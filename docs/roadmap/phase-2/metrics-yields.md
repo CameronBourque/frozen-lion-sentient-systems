@@ -1,6 +1,6 @@
 # Yield and empire metrics
 
-Add each player's yields and the size of its empire to the [metrics line](metrics-line.md). The design is in [evaluation.md](../../design/evaluation.md#metrics-line). Part of [phase 2](README.md).
+Add each player's yields and the size of its empire to the [metrics line](done/metrics.md#metrics-line). The design is in [evaluation.md](../../design/evaluation.md#metrics-line). Part of [phase 2](README.md).
 
 ## Tasks
 

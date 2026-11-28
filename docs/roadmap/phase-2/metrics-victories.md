@@ -1,6 +1,6 @@
 # Era and victory metrics
 
-Add each player's era and its progress toward each victory to the [metrics line](metrics-line.md). The design is in [evaluation.md](../../design/evaluation.md#metrics-line). Part of [phase 2](README.md).
+Add each player's era and its progress toward each victory to the [metrics line](done/metrics.md#metrics-line). The design is in [evaluation.md](../../design/evaluation.md#metrics-line). Part of [phase 2](README.md).
 
 ## Tasks
 
