@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.41.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.40.0...core-v0.41.0) (2026-11-28)
+
+
+### Features
+
+* **core:** add the metrics line ([#162](https://github.com/CameronBourque/frozen-lion-sentient-systems/issues/162)) ([6bdc0c6](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/6bdc0c64e4fc335e637cc430b6d802697d859889))
+
 ## [0.40.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.39.0...core-v0.40.0) (2026-11-28)
 
 
