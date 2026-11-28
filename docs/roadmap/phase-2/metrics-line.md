@@ -11,7 +11,11 @@ Write a metrics line with the score for each player after each agent turn, so th
 
 ## Done when
 
-After 3 agent turns in a running game, the `.metrics.jsonl` file holds 3 lines for each major player, and the agent's score matches the **Score** tab.
+After 3 agent turns in a running game, the `.metrics.jsonl` file holds 3 lines for each major player, and the agent's score matches the **Score** tab. With score victory off, the tab is hidden, so the categories match the raw counts instead.
+
+On 2026-11-28, 3 agent turns on a save at turn 391, with 18 living major players and score victory off, wrote 3 lines for each player. The game cancelled one end turn and started that turn again.
+
+So the lines cover turn 391 twice and turn 392 once. The categories matched the raw counts, as [scoreboard.md](../../findings/state/scoreboard.md#results) records.
 
 ## Record
 

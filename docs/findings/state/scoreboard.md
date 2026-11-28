@@ -26,6 +26,10 @@ The calls the scoreboard uses, as the Score tab in `WorldRankings.lua` and the l
 
   Their names are `Civics`, `Empire`, `Great People`, `Religion`, `Technology`, `Wonders`, and `Era Score`. Iterating `GameInfo.ScoringCategories()` with `row.Index` finds them, as the other state files do.
 
+  Each of the 7 has a multiplier of 1, so the multiplier only says whether a category counts. The points come from elsewhere: 2 for each tech, 3 for each civic, 15 for each wonder, 5 for each great person, and the player's era score.
+- **Score during a turn.** `GetCategoryScore` changes as soon as the player earns something, and `GetScore` only when the game processes the turn. So during a player's turn its categories can add up to more than its score.
+- **Score victory off.** `GetScore` and `GetCategoryScore` still give the numbers when `Game.IsVictoryEnabled("VICTORY_SCORE")` is false, though the game hides the Score tab.
+
 ### Leader panel
 
 - **Players.** `UpdateLeaders` shows the player first, then each living major player they have met. A multiplayer human the player hasn't met shows masked.
@@ -48,4 +52,11 @@ A single-player game with Gathering Storm, on turn 15, in `SentientSystemsCore_S
   The state's categories matched the details of the player (Empire 13, Era Score 9) and of an unmet player with 13 (Empire 7, Era Score 6). Only the player and the one met player had the leader panel's numbers.
 - **Rounding.** The faith of 591 and the culture of 4 matched the panel.
 
-Date checked: game files and a running game on Windows on 2026-10-30.
+A save at turn 391 with 18 living major players and score victory off, through `SentientSystems_GetMetrics`, during the agent's turn:
+
+- **Raw counts.** The categories matched the counts for the agent and two players it hadn't met. The agent had 30 techs for Technology 60, 21 civics for Civics 63, 3 wonders for Wonders 45, 8 great people for Great People 40, and era score 76.
+
+  The two players had 3 techs and 1 tech, 1 civic each, and 0 and 2 great people, with matching categories.
+- **Score during the turn.** The agent's categories added up to 497 while its score was 492. The other players' categories added up to their scores.
+
+Date checked: game files and a running game on Windows on 2026-10-30, and the metrics on 2026-11-28.

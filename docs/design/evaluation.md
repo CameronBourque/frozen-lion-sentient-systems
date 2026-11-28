@@ -34,6 +34,10 @@ The metrics include players the agent has not met. The agent never reads the met
 
 The checkpoint ID lets the review follow only the lines of the branch that finished the game, because turns repeat after a reload. Phase 2 has no checkpoint IDs, so its lines carry the turn only.
 
+A turn that the game starts again, after it cancels the end turn, writes its lines again. The review keeps the last line for each turn and player.
+
+The score on a line is the one from the start of the turn, and its categories are from the end, because the game updates the categories at once and the score only when it processes the turn. See [scoreboard.md](../findings/state/scoreboard.md#score-tab). So the categories of the agent's own line can add up to more than its score.
+
 When the metrics can't be read or written, or there is no log file to put them next to, the bridge logs `metrics_failed` as a warning and writes no lines for that turn, so the game goes on.
 
 ## Agent numbers
