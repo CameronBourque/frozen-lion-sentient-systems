@@ -24,6 +24,12 @@ Each line is a few hundred bytes, so a full game with eight players stays a few 
 
 The scoreboard gives the leader panel's numbers only for players the agent has met, so the metrics line needs a core mod call of its own that reads them for every player.
 
+That call is `SentientSystems_GetMetrics()` in `Scripts/Metrics/SentientSystemsCore_Metrics.lua`. It lists every living major player in ID order, with the score and its categories by type. The bridge reads it with `readMetrics(client)` in `src/metrics/metrics.ts`, through the [stash](core/mod/json.md#stash).
+
+`GetScore` and `GetCategoryScore` give a player the agent hasn't met the same numbers that the Score tab shows, as [scoreboard.md](../findings/state/scoreboard.md#score-tab) confirms.
+
+Each later group of metrics, such as yields, gets its own file in `Scripts/Metrics/`, and its schema its own file in the bridge's `src/metrics/`, so no one file grows large.
+
 The metrics include players the agent has not met. The agent never reads the metrics file during the game, so the file leaks nothing to the agent's play.
 
 The checkpoint ID lets the review follow only the lines of the branch that finished the game, because turns repeat after a reload. Phase 2 has no checkpoint IDs, so its lines carry the turn only.

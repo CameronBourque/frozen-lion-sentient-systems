@@ -2,20 +2,19 @@
 -- numbers. Follows ViewScore in WorldRankings.lua and UpdateStatValues in
 -- DiplomacyRibbon.lua. Shape: bridge/src/state/scoreboard.ts.
 
+SentientSystems_Include("SentientSystemsCore_Score")
+
 -- Returns the scoring categories that add to a score, each with its type, name,
--- and the player's points. The tab's details list only the categories with a
--- multiplier.
+-- and the player's points.
 local function GetCategories(other)
 	local categories = {}
 
-	for row in GameInfo.ScoringCategories() do
-		if row.Multiplier > 0 then
-			categories[#categories + 1] = {
-				type = row.CategoryType,
-				name = Locale.Lookup(row.Name),
-				score = other:GetCategoryScore(row.Index),
-			}
-		end
+	for _, row in ipairs(SentientSystems_GetScoredCategories()) do
+		categories[#categories + 1] = {
+			type = row.CategoryType,
+			name = Locale.Lookup(row.Name),
+			score = other:GetCategoryScore(row.Index),
+		}
 	end
 
 	return categories
