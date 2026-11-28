@@ -8,7 +8,7 @@ The bridge records raw numbers during a game and judges nothing. The game review
 
 ## Metrics line
 
-After each agent turn, the bridge writes one metrics line for each living major player to `metrics.jsonl`, next to the game's [log file](core/logs.md). A line holds these numbers:
+After each agent turn ends, the bridge writes one metrics line for each living major player to a file next to the game's [log file](core/logs.md), with the same name and the ending `.metrics.jsonl`. The two files of a game pair up by name. A line holds these numbers:
 
 - the turn, the era, and the checkpoint ID of the turn,
 - the score and its 7 categories, as the Score tab shows them,
@@ -24,9 +24,21 @@ Each line is a few hundred bytes, so a full game with eight players stays a few 
 
 The scoreboard gives the leader panel's numbers only for players the agent has met, so the metrics line needs a core mod call of its own that reads them for every player.
 
+That call is `SentientSystems_GetMetrics()` in `Scripts/Metrics/SentientSystemsCore_Metrics.lua`. It lists every living major player in ID order, with the score and its categories by type. The bridge reads it with `readMetrics(client)` in `src/metrics/metrics.ts`, through the [stash](core/mod/json.md#stash).
+
+`GetScore` and `GetCategoryScore` give a player the agent hasn't met the same numbers that the Score tab shows, as [scoreboard.md](../findings/state/scoreboard.md#score-tab) confirms.
+
+Each later group of metrics, such as yields, gets its own file in `Scripts/Metrics/`, and its schema its own file in the bridge's `src/metrics/`, so no one file grows large.
+
 The metrics include players the agent has not met. The agent never reads the metrics file during the game, so the file leaks nothing to the agent's play.
 
 The checkpoint ID lets the review follow only the lines of the branch that finished the game, because turns repeat after a reload. Phase 2 has no checkpoint IDs, so its lines carry the turn only.
+
+A turn that the game starts again, after it cancels the end turn, writes its lines again. The review keeps the last line for each turn and player.
+
+The score on a line is the one from the start of the turn, and its categories are from the end, because the game updates the categories at once and the score only when it processes the turn. See [scoreboard.md](../findings/state/scoreboard.md#score-tab). So the categories of the agent's own line can add up to more than its score.
+
+When the metrics can't be read or written, or there is no log file to put them next to, the bridge logs `metrics_failed` as a warning and writes no lines for that turn, so the game goes on.
 
 ## Agent numbers
 

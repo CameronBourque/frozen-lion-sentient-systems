@@ -132,6 +132,11 @@ export class Logger {
 		}
 	}
 
+	// The open log file's path, so the metrics file can go next to it.
+	get filePath(): string | undefined {
+		return this.file?.path;
+	}
+
 	closeFile(): void {
 		if (this.file) {
 			fs.closeSync(this.file.fd);

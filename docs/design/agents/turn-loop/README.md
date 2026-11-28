@@ -52,6 +52,7 @@ With `--mcp`, the bridge skips the [picker](../../core/picker.md), logs `agents_
 3. It reads the agent's [memory](../../memory.md). On the agent's first turn after the bridge starts or a [game loads](../game-load.md#cancel-and-reset), it calls `startMemory`, so [stale memory](../../memory.md#stale-memory) moves aside. On later turns, it calls `readMemory`. It logs each warning either returns as `memory_warning`.
 4. It hands the [turn message](../prompt.md#two-calls) to the run mode's [runner](#runners), which plays the turn's tool calls.
 5. It turns how the runner's turn ended into the turn's result: it keeps the game turn on the agent after an `end_turn` that goes through, ends the turn with `force` at a limit, stops the turn or the run, or cancels it.
+6. After a turn that ends, it writes the [metrics lines](../../evaluation.md#metrics-line) for that game turn.
 
 ## Runners
 

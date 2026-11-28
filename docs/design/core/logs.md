@@ -18,6 +18,8 @@ The console prints the local time and `msg`, with `warning: ` or `error: ` in fr
 
   A quit to the main menu prints nothing, so the old game's file stays open until the next load. A line from the front end could close it there. See question 1 in [findings/lua/state-list.md](../../findings/lua/state-list.md#questions).
 
+  The [metrics lines](../evaluation.md#metrics-line) go to a file next to each log file, with the same name and the ending `.metrics.jsonl`, such as `logs/2026-10-23-181911.metrics.jsonl`.
+
   A config file that fails to load has no folder for logs, so its error goes to the console only. Each write is synchronous. If the folder or the file can't be written, the logger warns once and logs to the console only.
 
 ## Decisions

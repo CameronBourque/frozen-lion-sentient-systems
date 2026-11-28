@@ -98,6 +98,22 @@ test("sends the system prompt and the turn message, and ends when end_turn goes 
 	expect(lua().some((text) => text.includes("SentientSystems_EndTurn(3, true)"))).toBe(true);
 });
 
+test("an ended turn writes the metrics lines for its turn next to the log file", async () => {
+	const players = [{ player: 0, score: 48, categories: {} }, { player: 3, score: 25, categories: {} }];
+
+	logger.openFile(path.join(root, "game.log"));
+	answerStash(game, {
+		"SentientSystems_GetState(3)": MINIMAL_STATE,
+		"SentientSystems_EndTurn(3, true)": { ok: true },
+		"SentientSystems_GetMetrics()": { players },
+	});
+
+	await playTurn(await agent(), context(scripted([reply([endTurn("call-1", true)])])));
+	logger.closeFile();
+
+	expect(fs.readFileSync(path.join(root, "game.metrics.jsonl"), "utf8")).toBe(players.map((player) => `${JSON.stringify({ turn: 1, ...player })}\n`).join(""));
+});
+
 test("a blocked end_turn goes back to the model with its reason, and the model tries again", async () => {
 	const model = scripted([reply([endTurn("call-1", false)]), reply([endTurn("call-2", true)])]);
 
@@ -296,13 +312,13 @@ test("the time limit ends the turn with force before the next tool call", async 
 	}
 });
 
-test("a failed model call stops the turn with its reason, and sends no end turn", async () => {
+test("a failed model call stops the turn with its reason, and sends no end turn and reads no metrics", async () => {
 	const model = scripted([]);
 
 	model.doStream = () => Promise.reject(new APICallError({ message: "Bad key", url: "https://api.example.com", requestBodyValues: {}, statusCode: 401 }));
 
 	expect(await playTurn(await agent(), context(model))).toEqual({ ended: false, reason: expect.stringContaining("Bad key") as unknown });
-	expect(lua().some((text) => text.includes("EndTurn"))).toBe(false);
+	expect(lua().some((text) => text.includes("EndTurn") || text.includes("GetMetrics"))).toBe(false);
 });
 
 test("a plan's usage limit stops the run, and sends no end turn", async () => {
