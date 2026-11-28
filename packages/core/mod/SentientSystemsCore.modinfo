@@ -92,6 +92,7 @@
 			<File>Scripts/Trees/SentientSystemsCore_TreesResearch.lua</File>
 			<File>Scripts/Trees/SentientSystemsCore_TreesGovernors.lua</File>
 			<File>Scripts/Metrics/SentientSystemsCore_Metrics.lua</File>
+			<File>Scripts/Metrics/SentientSystemsCore_MetricsYields.lua</File>
 			<File>Scripts/State/SentientSystemsCore_State.lua</File>
 			<File>Scripts/State/SentientSystemsCore_StateBlockers.lua</File>
 			<File>Scripts/State/SentientSystemsCore_StateCities.lua</File>
@@ -200,6 +201,7 @@
 		<File>Scripts/Trees/SentientSystemsCore_TreesResearch.lua</File>
 		<File>Scripts/Trees/SentientSystemsCore_TreesGovernors.lua</File>
 		<File>Scripts/Metrics/SentientSystemsCore_Metrics.lua</File>
+		<File>Scripts/Metrics/SentientSystemsCore_MetricsYields.lua</File>
 		<File>Scripts/State/SentientSystemsCore_State.lua</File>
 		<File>Scripts/State/SentientSystemsCore_StateBlockers.lua</File>
 		<File>Scripts/State/SentientSystemsCore_StateCities.lua</File>

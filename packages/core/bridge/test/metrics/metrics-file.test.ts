@@ -9,12 +9,13 @@ import { Logger } from "../../src/log.js";
 import { metricsFilePath, metricsLines, writeMetrics } from "../../src/metrics/metrics-file.js";
 import type { TunerClient } from "../../src/tuner/client.js";
 import { answerStash } from "../mcp/tools.js";
+import { playerMetrics, YIELDS } from "./player-metrics.js";
 import { type FakeGame, startGame } from "../tuner/fake-game.js";
 
 const METRICS = {
 	players: [
-		{ player: 0, score: 48, categories: { CATEGORY_CIVICS: 3 } },
-		{ player: 1, score: 25, categories: { CATEGORY_CIVICS: 0 } },
+		playerMetrics(0, 48, { CATEGORY_CIVICS: 3 }),
+		playerMetrics(1, 25, { CATEGORY_CIVICS: 0 }),
 	],
 };
 
@@ -27,8 +28,8 @@ describe("metricsFilePath", () => {
 describe("metricsLines", () => {
 	test("writes one line for each player, with the turn first", () => {
 		expect(metricsLines(5, METRICS)).toBe(
-			"{\"turn\":5,\"player\":0,\"score\":48,\"categories\":{\"CATEGORY_CIVICS\":3}}\n"
-				+ "{\"turn\":5,\"player\":1,\"score\":25,\"categories\":{\"CATEGORY_CIVICS\":0}}\n",
+			`{"turn":5,"player":0,"score":48,"categories":{"CATEGORY_CIVICS":3},"yields":${JSON.stringify(YIELDS)}}\n`
+				+ `{"turn":5,"player":1,"score":25,"categories":{"CATEGORY_CIVICS":0},"yields":${JSON.stringify(YIELDS)}}\n`,
 		);
 	});
 });

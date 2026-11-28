@@ -16,6 +16,7 @@ import { Logger } from "../../src/log.js";
 import { addJournalEntry } from "../../src/memory/store.js";
 import { type TunerClient, TunerTimeoutError } from "../../src/tuner/client.js";
 import { answerStash } from "../mcp/tools.js";
+import { playerMetrics } from "../metrics/player-metrics.js";
 import { type Content, reply, scripted, waitingForAbort } from "../model/mock-model.js";
 import { MINIMAL_STATE } from "../state/minimal-state.js";
 import { type FakeGame, startGame } from "../tuner/fake-game.js";
@@ -99,7 +100,7 @@ test("sends the system prompt and the turn message, and ends when end_turn goes 
 });
 
 test("an ended turn writes the metrics lines for its turn next to the log file", async () => {
-	const players = [{ player: 0, score: 48, categories: {} }, { player: 3, score: 25, categories: {} }];
+	const players = [playerMetrics(0, 48), playerMetrics(3, 25)];
 
 	logger.openFile(path.join(root, "game.log"));
 	answerStash(game, {

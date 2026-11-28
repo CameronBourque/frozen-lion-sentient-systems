@@ -4,7 +4,9 @@ Add each player's yields and the size of its empire to the [metrics line](done/m
 
 ## Tasks
 
-1. **Yields.** Add science, culture, and faith per turn, gold per turn and the gold balance, production and food per turn summed over the player's cities, and favor and favor per turn with Gathering Storm. Grow the schema and the fixture with them. Commit: `feat(core): add yields to the metrics`.
+1. **Yields.** Add science, culture, and faith per turn, the gold balance, and gold per turn before and after upkeep. Add production and food per turn summed over the player's cities, and favor and favor per turn with Gathering Storm.
+
+   Grow the schema and the fixture with them. Commit: `feat(core): add yields to the metrics`.
 2. **Empire counts.** Add military strength, the number of cities, the total population, and the number of techs and civics researched. Grow the schema and the fixture with them. Commit: `feat(core): add empire counts to the metrics`.
 
 ## Done when
