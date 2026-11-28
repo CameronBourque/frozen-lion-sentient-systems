@@ -1,5 +1,5 @@
 // Plays one agent turn: reads the state and memory, has the runner play the
-// turn message, and ends the turn with force at a limit.
+// turn message, ends the turn with force at a limit, and writes the metrics.
 // docs/design/agents/turn-loop/README.md has the design.
 
 import type { Client } from "@modelcontextprotocol/client";
@@ -8,6 +8,7 @@ import type { Limits, ModelSetting } from "../config.js";
 import type { LogFields, Logger } from "../log.js";
 import type { ToolContext } from "../mcp/context.js";
 import { readMemory, startMemory } from "../memory/store.js";
+import { writeMetrics } from "../metrics/metrics-file.js";
 import type { ToolDefinition } from "../model/client.js";
 import { readState } from "../state/state.js";
 import type { TunerClient } from "../tuner/client.js";
@@ -120,6 +121,7 @@ export async function playTurn(agent: Agent, context: LoopContext, { again = fal
 
 	if (result.ended) {
 		agent.endedTurn = turn;
+		await writeMetrics(client, logger, turn);
 	}
 
 	return result;

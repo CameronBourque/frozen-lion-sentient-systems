@@ -8,7 +8,7 @@ The bridge records raw numbers during a game and judges nothing. The game review
 
 ## Metrics line
 
-After each agent turn, the bridge writes one metrics line for each living major player to `metrics.jsonl`, next to the game's [log file](core/logs.md). A line holds these numbers:
+After each agent turn ends, the bridge writes one metrics line for each living major player to a file next to the game's [log file](core/logs.md), with the same name and the ending `.metrics.jsonl`. The two files of a game pair up by name. A line holds these numbers:
 
 - the turn, the era, and the checkpoint ID of the turn,
 - the score and its 7 categories, as the Score tab shows them,
@@ -33,6 +33,8 @@ Each later group of metrics, such as yields, gets its own file in `Scripts/Metri
 The metrics include players the agent has not met. The agent never reads the metrics file during the game, so the file leaks nothing to the agent's play.
 
 The checkpoint ID lets the review follow only the lines of the branch that finished the game, because turns repeat after a reload. Phase 2 has no checkpoint IDs, so its lines carry the turn only.
+
+When the metrics can't be read or written, or there is no log file to put them next to, the bridge logs `metrics_failed` as a warning and writes no lines for that turn, so the game goes on.
 
 ## Agent numbers
 
