@@ -7,3 +7,11 @@ function SentientSystems_Round(number, places)
 
 	return math.floor(number * scale + 0.5) / scale
 end
+
+-- Returns the number rounded down to a number of decimal places, as the top
+-- bar and the city panel show yields.
+function SentientSystems_RoundDown(number, places)
+	local scale = 10 ^ places
+
+	return math.floor(number * scale) / scale
+end

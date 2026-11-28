@@ -26,10 +26,10 @@ local PLAYER = {
 }
 
 describe("SentientSystems_GetYieldMetrics", function()
-	it("gives the yields per turn, the gold before and after upkeep, and the sums over the cities", function()
+	it("gives the yields per turn rounded down, the gold before and after upkeep, and the sums of the cities' rounded yields", function()
 		assert.equal(
-			"{\"culture\":8.1,\"faith\":4.3,\"food\":8.5,\"gold\":{\"balance\":207,\"gross\":21.5,\"net\":12.5},"
-				.. "\"production\":12.4,\"science\":12.3}",
+			"{\"culture\":8,\"faith\":4.2,\"food\":8.5,\"gold\":{\"balance\":207,\"gross\":21.4,\"net\":12.4},"
+				.. "\"production\":12.3,\"science\":12.3}",
 			YieldsOf({ players = { [0] = PLAYER } })
 		)
 	end)

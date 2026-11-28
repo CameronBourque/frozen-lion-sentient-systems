@@ -18,17 +18,12 @@ local function GetCityProduction(city)
 	return { type = row and row.Type, turnsLeft = queue:GetTurnsLeft(hash) }
 end
 
--- Rounds a number down to one decimal place, as the city panel does.
-local function RoundDown(number)
-	return math.floor(number * 10) / 10
-end
-
 -- Returns each yield per turn, rounded down as the city panel shows it.
 local function GetYields(city)
 	local yields = {}
 
 	for key, name in pairs(SENTIENTSYSTEMS_YIELDS) do
-		yields[key] = RoundDown(city:GetYield(YieldTypes[name]))
+		yields[key] = SentientSystems_RoundDown(city:GetYield(YieldTypes[name]), 1)
 	end
 
 	return yields
@@ -60,8 +55,8 @@ end
 local function GetGrowth(city)
 	local growth = city:GetGrowth()
 	local result = {
-		foodSurplus = RoundDown(growth:GetFoodSurplus()),
-		housing = RoundDown(growth:GetHousing()),
+		foodSurplus = SentientSystems_RoundDown(growth:GetFoodSurplus(), 1),
+		housing = SentientSystems_RoundDown(growth:GetHousing(), 1),
 		rate = GetGrowthRate(city, growth),
 	}
 	local turnsUntilGrowth = growth:GetTurnsUntilGrowth()

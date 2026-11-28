@@ -30,7 +30,9 @@ That call is `SentientSystems_GetMetrics()` in `Scripts/Metrics/SentientSystemsC
 
 Each player's `yields` come from `SentientSystems_GetYieldMetrics` in `Scripts/Metrics/SentientSystemsCore_MetricsYields.lua`, and their schema is `YIELDS` in `src/metrics/yields.ts`.
 
-Science, culture, and faith are the totals that the top bar shows. Production and food are the sums of `city:GetYield` over the player's cities, as the city table of the **Reports** screen adds them. Favor is left out without Gathering Storm, whose players have no `GetFavorPerTurn`.
+Science, culture, and faith are the totals that the top bar shows. Production and food are the sums of `city:GetYield` over the player's cities.
+
+Each yield is rounded down to a tenth, as the top bar and the city table of the **Reports** screen show it, so a sum adds up the city table's numbers. Favor is left out without Gathering Storm, whose players have no `GetFavorPerTurn`.
 
 Gold carries both incomes. `gross` is `GetGoldYield`, before upkeep, and `net` is that less `GetTotalMaintenance`, which is the number on the top bar. The review needs both, because a strong economy grows the gross income while it keeps the net income above 0.
 
