@@ -4,6 +4,7 @@
 import { z } from "zod";
 import { readStash, type StashResult } from "../stash.js";
 import type { TunerClient } from "../tuner/client.js";
+import { EMPIRE } from "./empire.js";
 import { YIELDS } from "./yields.js";
 
 export const METRICS = z.object({
@@ -14,6 +15,7 @@ export const METRICS = z.object({
 			"The points in each category that adds to the score, by its type, such as CATEGORY_CIVICS, as the tab's details show them.",
 		),
 		yields: YIELDS,
+		empire: EMPIRE,
 	})).describe("One entry for each living major player, in ID order, whether the agent has met them or not."),
 });
 

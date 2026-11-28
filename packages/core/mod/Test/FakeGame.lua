@@ -127,7 +127,7 @@ local function BuildCity(data, hashes, indexes, ownerID)
 			return data.y or 0
 		end,
 		GetPopulation = function()
-			return data.population
+			return data.population or 1
 		end,
 	}
 end
