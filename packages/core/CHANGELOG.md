@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.44.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.43.0...core-v0.44.0) (2026-11-29)
+
+
+### Features
+
+* **core:** add the evaluator ([#169](https://github.com/CameronBourque/frozen-lion-sentient-systems/issues/169)) ([303b038](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/303b03804a3a369f9f582ad8fdf04c14c6b24e6e))
+
 ## [0.43.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.42.0...core-v0.43.0) (2026-11-29)
 
 
