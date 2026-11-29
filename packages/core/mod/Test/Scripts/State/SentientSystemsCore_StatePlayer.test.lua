@@ -14,10 +14,10 @@ local function PlayerWith(data, expansion2)
 end
 
 describe("SentientSystems_GetPlayerState", function()
-	it("gives the balances and the yields per turn as the top bar shows them", function()
+	it("gives the balances and the yields per turn rounded down, as the top bar shows them", function()
 		assert.equal(
 			"{\"culture\":216.6,\"faith\":{\"balance\":2357,\"perTurn\":109},\"favor\":{\"balance\":335,\"perTurn\":3},"
-				.. "\"gold\":{\"balance\":9610,\"perTurn\":265.1},\"science\":123.5,\"tourism\":92,"
+				.. "\"gold\":{\"balance\":9610,\"perTurn\":265},\"science\":123.5,\"tourism\":92,"
 				.. "\"tradeRoutes\":{\"active\":17,\"capacity\":20}}",
 			PlayerWith({
 				gold = 9610.84375,

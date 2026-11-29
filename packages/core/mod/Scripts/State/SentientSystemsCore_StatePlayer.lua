@@ -40,22 +40,22 @@ SentientSystems_Include("SentientSystemsCore_StatePlayerEra")
 SentientSystems_Include("SentientSystemsCore_StatePlayerResources")
 
 -- Returns the player's gold: the balance, rounded down, and the income less the
--- upkeep per turn. See RefreshYields in TopPanel.lua.
+-- upkeep per turn, rounded down to a tenth. See RefreshYields in TopPanel.lua.
 local function GetGold(player)
 	local treasury = player:GetTreasury()
 
 	return {
 		balance = math.floor(treasury:GetGoldBalance()),
-		perTurn = SentientSystems_Round(treasury:GetGoldYield() - treasury:GetTotalMaintenance(), 1),
+		perTurn = SentientSystems_RoundDown(treasury:GetGoldYield() - treasury:GetTotalMaintenance(), 1),
 	}
 end
 
--- Returns the player's faith, the balance and the income per turn. See
--- RefreshYields in TopPanel.lua.
+-- Returns the player's faith, the balance and the income per turn, which is
+-- rounded down to a tenth. See RefreshYields in TopPanel.lua.
 local function GetFaith(player)
 	local religion = player:GetReligion()
 
-	return { balance = SentientSystems_Round(religion:GetFaithBalance(), 1), perTurn = SentientSystems_Round(religion:GetFaithYield(), 1) }
+	return { balance = SentientSystems_Round(religion:GetFaithBalance(), 1), perTurn = SentientSystems_RoundDown(religion:GetFaithYield(), 1) }
 end
 
 -- Returns the player section. tradeRoutes is left out while the capacity is 0,
@@ -67,8 +67,8 @@ function SentientSystems_GetPlayerState(player)
 	local state = {
 		gold = GetGold(player),
 		faith = GetFaith(player),
-		science = SentientSystems_Round(player:GetTechs():GetScienceYield(), 1),
-		culture = SentientSystems_Round(player:GetCulture():GetCultureYield(), 1),
+		science = SentientSystems_RoundDown(player:GetTechs():GetScienceYield(), 1),
+		culture = SentientSystems_RoundDown(player:GetCulture():GetCultureYield(), 1),
 		tourism = SentientSystems_Round(player:GetStats():GetTourism(), 1),
 		income = SentientSystems_GetIncomeState(player),
 		resources = SentientSystems_GetResourcesState(player),
@@ -81,7 +81,7 @@ function SentientSystems_GetPlayerState(player)
 	end
 
 	if player.GetFavorPerTurn ~= nil then
-		state.favor = { balance = player:GetFavor(), perTurn = SentientSystems_Round(player:GetFavorPerTurn(), 1) }
+		state.favor = { balance = player:GetFavor(), perTurn = SentientSystems_RoundDown(player:GetFavorPerTurn(), 1) }
 	end
 
 	return state

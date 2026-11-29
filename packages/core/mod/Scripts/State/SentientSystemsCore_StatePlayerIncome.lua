@@ -67,12 +67,13 @@ local function ReadSource(lines, label)
 	return nil
 end
 
--- Returns one yield's total and its sources, each left out while it is 0. What
--- the lines don't give is added to other, when it is at least half a point. See
--- GetGoldTooltip in ToolTipHelper_PlayerYields.lua.
+-- Returns one yield's total, rounded down to a tenth as the Reports screen
+-- shows it, and its sources, each left out while it is 0. What the lines don't
+-- give is added to other, when it is at least half a point. See GetGoldTooltip
+-- in ToolTipHelper_PlayerYields.lua.
 local function GetYield(yield, total, tooltip)
 	local lines = SentientSystems_GetTooltipLines(tooltip)
-	local result = { total = SentientSystems_Round(total, 1) }
+	local result = { total = SentientSystems_RoundDown(total, 1) }
 	local found = 0
 
 	for _, list in ipairs({ COMMON_SOURCES, yield.extra }) do

@@ -7,3 +7,15 @@ function SentientSystems_Round(number, places)
 
 	return math.floor(number * scale + 0.5) / scale
 end
+
+-- A tolerance for rounding down, so a double just under a decimal place, which
+-- 10 - 14.3 gives, isn't taken down a whole step.
+local ROUND_DOWN_TOLERANCE = 1e-9
+
+-- Returns the number rounded down to a number of decimal places, as the top
+-- bar and the city panel show yields.
+function SentientSystems_RoundDown(number, places)
+	local scale = 10 ^ places
+
+	return math.floor(number * scale + ROUND_DOWN_TOLERANCE) / scale
+end

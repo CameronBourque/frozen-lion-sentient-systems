@@ -12,7 +12,7 @@ After each agent turn ends, the bridge writes one metrics line for each living m
 
 - the turn, the era, and the checkpoint ID of the turn,
 - the score and its 7 categories, as the Score tab shows them,
-- science, culture, and faith per turn, and gold per turn and the gold balance,
+- science, culture, and faith per turn, the gold balance, and gold per turn both before and after upkeep,
 - production and food per turn, summed over the player's cities,
 - favor and favor per turn, with Gathering Storm,
 - military strength,
@@ -28,7 +28,19 @@ That call is `SentientSystems_GetMetrics()` in `Scripts/Metrics/SentientSystemsC
 
 `GetScore` and `GetCategoryScore` give a player the agent hasn't met the same numbers that the Score tab shows, as [scoreboard.md](../findings/state/scoreboard.md#score-tab) confirms.
 
-Each later group of metrics, such as yields, gets its own file in `Scripts/Metrics/`, and its schema its own file in the bridge's `src/metrics/`, so no one file grows large.
+Each player's `yields` come from `SentientSystems_GetYieldMetrics` in `Scripts/Metrics/SentientSystemsCore_MetricsYields.lua`, and their schema is `YIELDS` in `src/metrics/yields.ts`.
+
+Science, culture, and faith are the totals that the top bar shows. Production and food are the sums of `city:GetYield` over the player's cities.
+
+Each yield is rounded down to a tenth, as the top bar and the city table of the **Reports** screen show it, so a sum adds up the city table's numbers. Favor is left out without Gathering Storm, whose players have no `GetFavorPerTurn`.
+
+Gold carries both incomes. `gross` is `GetGoldYield`, before upkeep, and `net` is that less `GetTotalMaintenance`, which is the number on the top bar. The review needs both, because a strong economy grows the gross income while it keeps the net income above 0.
+
+Each player's `empire` counts come from `SentientSystems_GetEmpireMetrics` in `Scripts/Metrics/SentientSystemsCore_MetricsEmpire.lua`, and their schema is `EMPIRE` in `src/metrics/empire.ts`.
+
+Military strength is `GetMilitaryStrengthWithoutTreasury`, rounded as the leader panel shows it. Population is the sum of `city:GetPopulation` over the player's cities. The tech and civic counts are the rows of the game's tech and civic tables that `HasTech` and `HasCivic` report as researched.
+
+Each later group of metrics, such as the victory progress, gets its own file in `Scripts/Metrics/`, and its schema its own file in the bridge's `src/metrics/`, so no one file grows large.
 
 The metrics include players the agent has not met. The agent never reads the metrics file during the game, so the file leaks nothing to the agent's play.
 

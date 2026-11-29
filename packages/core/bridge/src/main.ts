@@ -4,6 +4,8 @@
 
 import path from "node:path";
 import { getAsset, getAssetKeys, isSea } from "node:sea";
+import { endTurnOnlyRunner } from "./agents/runners/end-turn-only-runner.js";
+import type { AgentRunner } from "./agents/runners/shared.js";
 import { describeSpend, noSpend, spendWarnings } from "./agents/spend.js";
 import { type TurnSignal, turnSignal } from "./agents/turn-signal.js";
 import { KEY_VARIABLES } from "./config.js";
@@ -127,21 +129,43 @@ const startAgents = async (): Promise<boolean> => {
 	const built = agentRunner(started.config, mode, offered);
 
 	if (built.ok) {
-		const { config } = started;
-
 		// After the picker, which may have filled in the price.
-		spendWarnings(config.limits, config.model.price).forEach((warning) => logger.warn("spend_warning", warning));
-
-		const onStopRun = (reason: string): void => {
-			void stopBridge(reason);
-		};
-
-		agents = turnSignal({ client, logger, runner: built.runner, model: config.model, journalEntries: config.journalEntries, limits: config.limits, runSpend, now: () => new Date(), knowledge, memory, onTurnEnded, onStopRun });
+		spendWarnings(started.config.limits, started.config.model.price).forEach((warning) => logger.warn("spend_warning", warning));
+		playTurns(built.runner);
 	} else {
 		logger.warn("agents_off", `Agents won't play their turns: ${built.error}`, { reason: built.error });
 	}
 
 	return true;
+};
+
+// Sets the agent loop to play each agent's turn with the runner.
+const playTurns = (runner: AgentRunner): void => {
+	const { config } = started;
+
+	const onStopRun = (reason: string): void => {
+		void stopBridge(reason);
+	};
+
+	agents = turnSignal({ client, logger, runner, model: config.model, journalEntries: config.journalEntries, limits: config.limits, runSpend, now: () => new Date(), knowledge, memory, onTurnEnded, onStopRun });
+};
+
+// With --end-turn-only, no model plays, so the bridge skips the picker and
+// spends nothing. docs/design/agents/turn-loop/README.md#runners has the
+// design.
+const endTurnsOnly = (): Promise<boolean> => {
+	logger.info("end_turn_only", "Agents will end each turn with force and call no model, because of --end-turn-only");
+	playTurns(endTurnOnlyRunner());
+
+	return Promise.resolve(true);
+};
+
+const startTurns = (): Promise<boolean> => {
+	if (started.mcp) {
+		return skipAgents();
+	}
+
+	return started.endTurnOnly ? endTurnsOnly() : startAgents();
 };
 
 // With --mcp, the MCP client plays the turns, so a model playing them too would
@@ -153,7 +177,7 @@ const skipAgents = (): Promise<boolean> => {
 };
 
 // No top-level await, because the executable's bundle is CommonJS.
-void (started.mcp ? skipAgents() : startAgents()).then((go) => {
+void startTurns().then((go) => {
 	if (!go) {
 		logger.closeFile();
 		process.exit(0);

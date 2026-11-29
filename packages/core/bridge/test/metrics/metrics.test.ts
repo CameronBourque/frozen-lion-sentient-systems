@@ -4,13 +4,14 @@
 import { beforeEach, describe, expect, test } from "vitest";
 import { readMetrics } from "../../src/metrics/metrics.js";
 import type { TunerClient } from "../../src/tuner/client.js";
+import { playerMetrics } from "./player-metrics.js";
 import { type CommandResult, type FakeGame, startGame } from "../tuner/fake-game.js";
 
 const STASH = "SentientSystems_Stash(SentientSystems_GetMetrics())";
 const PIECE = "SentientSystems_PrintPiece(1)";
 
 // The schemas are checked in contract.test.ts.
-const METRICS = { players: [{ player: 0, score: 48, categories: { CATEGORY_CIVICS: 3 } }] };
+const METRICS = { players: [playerMetrics(0, 48, { CATEGORY_CIVICS: 3 })] };
 
 describe("readMetrics", () => {
 	let game: FakeGame;

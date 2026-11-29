@@ -14,34 +14,34 @@ describe("findConfigPath", () => {
 	test("reads the path in --config, from the current folder", () => {
 		const found = findConfigPath({ args: ["--config", "../tmp/my.yaml"], cwd: CWD, execPath: EXECUTABLE, isExecutable: true, env: {} });
 
-		expect(found).toEqual({ ok: true, path: path.resolve("/work/tmp/my.yaml"), mcp: false });
+		expect(found).toEqual({ ok: true, path: path.resolve("/work/tmp/my.yaml"), mcp: false, endTurnOnly: false });
 	});
 
 	test("reads --config in its = form", () => {
 		const found = findConfigPath({ args: ["--config=my.yaml"], cwd: CWD, execPath: EXECUTABLE, isExecutable: false, env: {} });
 
-		expect(found).toEqual({ ok: true, path: path.join(CWD, "my.yaml"), mcp: false });
+		expect(found).toEqual({ ok: true, path: path.join(CWD, "my.yaml"), mcp: false, endTurnOnly: false });
 	});
 
 	test("looks next to the executable", () => {
 		const found = findConfigPath({ args: [], cwd: CWD, execPath: EXECUTABLE, isExecutable: true, env: {} });
 
-		expect(found).toEqual({ ok: true, path: path.join(path.dirname(EXECUTABLE), CONFIG_NAME), mcp: false });
+		expect(found).toEqual({ ok: true, path: path.join(path.dirname(EXECUTABLE), CONFIG_NAME), mcp: false, endTurnOnly: false });
 	});
 
 	test("looks in the current folder when tsx runs the bridge", () => {
 		const found = findConfigPath({ args: [], cwd: CWD, execPath: EXECUTABLE, isExecutable: false, env: {} });
 
-		expect(found).toEqual({ ok: true, path: path.join(CWD, CONFIG_NAME), mcp: false });
+		expect(found).toEqual({ ok: true, path: path.join(CWD, CONFIG_NAME), mcp: false, endTurnOnly: false });
 	});
 
 	test("reads --mcp, with or without --config", () => {
-		expect(findConfigPath({ args: ["--mcp"], cwd: CWD, execPath: EXECUTABLE, isExecutable: false, env: {} })).toEqual({ ok: true, path: path.join(CWD, CONFIG_NAME), mcp: true });
-		expect(findConfigPath({ args: ["--config", "my.yaml", "--mcp"], cwd: CWD, execPath: EXECUTABLE, isExecutable: false, env: {} })).toEqual({ ok: true, path: path.join(CWD, "my.yaml"), mcp: true });
+		expect(findConfigPath({ args: ["--mcp"], cwd: CWD, execPath: EXECUTABLE, isExecutable: false, env: {} })).toEqual({ ok: true, path: path.join(CWD, CONFIG_NAME), mcp: true, endTurnOnly: false });
+		expect(findConfigPath({ args: ["--config", "my.yaml", "--mcp"], cwd: CWD, execPath: EXECUTABLE, isExecutable: false, env: {} })).toEqual({ ok: true, path: path.join(CWD, "my.yaml"), mcp: true, endTurnOnly: false });
 	});
 
 	test("reads --turns as a whole number", () => {
-		expect(findConfigPath({ args: ["--turns", "2"], cwd: CWD, execPath: EXECUTABLE, isExecutable: false, env: {} })).toEqual({ ok: true, path: path.join(CWD, CONFIG_NAME), mcp: false, turns: 2 });
+		expect(findConfigPath({ args: ["--turns", "2"], cwd: CWD, execPath: EXECUTABLE, isExecutable: false, env: {} })).toEqual({ ok: true, path: path.join(CWD, CONFIG_NAME), mcp: false, endTurnOnly: false, turns: 2 });
 	});
 
 	test.each(["0", "-1", "1.5", "two", ""])("fails on --turns %j", (turns) => {
@@ -147,6 +147,7 @@ describe("startConfig", () => {
 			config: { schemaVersion: 1, logLevel: "decisions", providers: {}, model: NO_MODEL, mcpPort: DEFAULT_MCP_PORT, journalEntries: DEFAULT_JOURNAL_ENTRIES, limits: DEFAULT_LIMITS },
 			path: path.join(folder, CONFIG_NAME),
 			mcp: false,
+			endTurnOnly: false,
 			warnings: [expect.stringContaining("No provider has an API key") as unknown],
 			environmentKeys: [],
 		});
@@ -180,7 +181,14 @@ describe("startConfig", () => {
 	});
 
 	test("names the options after an unknown one", () => {
-		expect(start(["--confg", "x"])).toEqual({ ok: false, error: expect.stringContaining("The options are --config <path>, --mcp, and --turns <n>") as unknown });
+		expect(start(["--confg", "x"])).toEqual({ ok: false, error: expect.stringContaining("The options are --config <path>, --mcp, --end-turn-only, and --turns <n>") as unknown });
+	});
+
+	test("passes --end-turn-only on, skips the missing key warning, and warns that --mcp makes it do nothing", () => {
+		fs.writeFileSync(path.join(folder, CONFIG_NAME), "schemaVersion: 1");
+
+		expect(start(["--end-turn-only"])).toMatchObject({ ok: true, endTurnOnly: true, warnings: [] });
+		expect(start(["--end-turn-only", "--mcp"])).toMatchObject({ ok: true, endTurnOnly: true, warnings: ["--end-turn-only does nothing with --mcp, because the bridge plays no agent turns"] });
 	});
 
 	test("passes --turns on, and warns that --mcp makes it do nothing", () => {

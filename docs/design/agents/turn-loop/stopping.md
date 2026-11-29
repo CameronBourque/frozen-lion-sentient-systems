@@ -9,7 +9,7 @@ The bridge stops a run in three ways:
 - **Stop key.** Press Ctrl+C in the bridge's console. The bridge aborts the model call in progress, waits for the Lua command in progress, logs `stopped`, and exits with code 0. It sends no end turn, so the game waits on the agent's turn.
 
   Each running turn logs `turn_cancelled`, as a turn does when a [game loads](../game-load.md), and no new turn starts. A second Ctrl+C exits at once with code 1.
-- **Turn count.** `--turns <n>` stops the bridge the same way after the agent ends its n-th turn. Live tests use it to play a fixed number of turns.
+- **Turn count.** `--turns <n>` stops the bridge the same way after the agent ends its n-th turn. Live tests use it to play a fixed number of turns, with `--end-turn-only` when the check needs no model. See [runners](README.md#runners).
 
   The count covers every agent's turns since the bridge started. A turn ended with force counts, and a skipped or stopped turn doesn't. With `--mcp`, no agent turn ends, so the bridge warns that `--turns` does nothing.
 - **Spending limits.** `limits` in the [config file](../../core/settings.md) caps the tokens of model calls, their cost in dollars, or both, for each turn and each run. A cost limit needs the model's price in the config file.

@@ -11,6 +11,13 @@ local function MetricsOf(world)
 	return env.SentientSystems_GetMetrics()
 end
 
+-- The empire JSON of a player with no cities, units, or research.
+local NO_EMPIRE = ",\"empire\":{\"cities\":0,\"civics\":0,\"military\":0,\"population\":0,\"techs\":0}"
+
+-- The yields JSON of a player with no yields.
+local NO_YIELDS = ",\"yields\":{\"culture\":0,\"faith\":0,\"food\":0,"
+	.. "\"gold\":{\"balance\":0,\"gross\":0,\"net\":0},\"production\":0,\"science\":0}"
+
 -- Returns the categories JSON of a player with the points in civics and empire,
 -- and 0 in the rest.
 local function Categories(civics, empire)
@@ -29,8 +36,8 @@ describe("SentientSystems_GetMetrics", function()
 		})
 
 		assert.equal(
-			"{\"players\":[{\"categories\":" .. Categories(3, 7) .. ",\"player\":0,\"score\":10},"
-				.. "{\"categories\":" .. Categories(0, 30) .. ",\"player\":1,\"score\":30}]}",
+			"{\"players\":[{\"categories\":" .. Categories(3, 7) .. NO_EMPIRE .. ",\"player\":0,\"score\":10" .. NO_YIELDS .. "},"
+				.. "{\"categories\":" .. Categories(0, 30) .. NO_EMPIRE .. ",\"player\":1,\"score\":30" .. NO_YIELDS .. "}]}",
 			json
 		)
 	end)

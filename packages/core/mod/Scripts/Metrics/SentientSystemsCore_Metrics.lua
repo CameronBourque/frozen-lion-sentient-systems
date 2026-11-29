@@ -4,6 +4,8 @@
 include("SentientSystemsCore_Common")
 SentientSystems_Include("SentientSystemsCore_Json")
 SentientSystems_Include("SentientSystemsCore_Score")
+SentientSystems_Include("SentientSystemsCore_MetricsYields")
+SentientSystems_Include("SentientSystemsCore_MetricsEmpire")
 
 -- Returns a player's points in each scoring category that adds to the score,
 -- by the category's type.
@@ -28,6 +30,8 @@ function SentientSystems_GetMetrics()
 			player = player:GetID(),
 			score = player:GetScore(),
 			categories = GetCategoryScores(player),
+			yields = SentientSystems_GetYieldMetrics(player),
+			empire = SentientSystems_GetEmpireMetrics(player),
 		}
 	end
 
