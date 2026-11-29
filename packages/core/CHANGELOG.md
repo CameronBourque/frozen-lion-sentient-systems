@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.43.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.42.0...core-v0.43.0) (2026-11-29)
+
+
+### Features
+
+* **core:** add the era and victory progress to the metrics ([#166](https://github.com/CameronBourque/frozen-lion-sentient-systems/issues/166)) ([12b089e](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/12b089ed9b30446564a51969154dcbd7f39261e3))
+
 ## [0.42.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.41.0...core-v0.42.0) (2026-11-29)
 
 
