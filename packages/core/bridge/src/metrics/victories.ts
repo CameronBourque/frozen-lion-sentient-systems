@@ -27,8 +27,7 @@ export const VICTORY_METRICS = z.object({
 		capitals: z.object({ captured: z.number(), needed: z.number() }).describe(
 			"The other major players' original capitals that the player holds, out of all of them in the game.",
 		),
-		rivalsHoldingCapital: z.number().describe("The other major players that still hold their own original capital. The victory comes at 0."),
-		hasOriginalCapital: z.boolean(),
+		hasOriginalCapital: z.boolean().describe("The victory needs it too."),
 	}).optional(),
 	religion: z.object({
 		progress: PROGRESS,

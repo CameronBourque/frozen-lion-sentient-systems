@@ -33,25 +33,14 @@ local function CountOtherCapitals(holders, id)
 	return held, total
 end
 
--- Returns the domination metrics. The victory comes when no other major player
--- holds their own original capital, so rivalsHoldingCapital counts down to 0,
--- while a capital that a third player holds counts in neither capital count.
+-- Returns the domination metrics. The victory needs every original capital in
+-- the game, so the captured capitals count up to the number needed.
 local function GetDominationMetrics(player, holders)
 	local id = player:GetID()
 	local captured, total = CountOtherCapitals(holders, id)
-	local rivals = 0
-
-	for _, rival in ipairs(PlayerManager.GetAliveMajors()) do
-		local rivalID = rival:GetID()
-
-		if rivalID ~= id and HoldsCapitalOf(holders, rivalID, rivalID) then
-			rivals = rivals + 1
-		end
-	end
 
 	return {
 		capitals = { captured = captured, needed = total },
-		rivalsHoldingCapital = rivals,
 		hasOriginalCapital = HoldsCapitalOf(holders, id, id),
 	}
 end

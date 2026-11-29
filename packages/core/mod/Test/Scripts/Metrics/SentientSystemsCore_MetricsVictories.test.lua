@@ -58,7 +58,7 @@ describe("SentientSystems_GetVictoryMetrics", function()
 		assert.equal("{\"progress\":0,\"tourists\":{\"domestic\":12,\"needed\":56,\"visiting\":40}}", json)
 	end)
 
-	it("counts the capitals captured out of all the others, and the rivals that still hold their own", function()
+	it("counts the capitals captured out of all the others, wherever they are held", function()
 		local json = VictoryOf("domination", {
 			players = {
 				[0] = { cities = {
@@ -73,7 +73,7 @@ describe("SentientSystems_GetVictoryMetrics", function()
 		})
 
 		assert.equal(
-			"{\"capitals\":{\"captured\":1,\"needed\":3},\"hasOriginalCapital\":true,\"progress\":0,\"rivalsHoldingCapital\":1}",
+			"{\"capitals\":{\"captured\":1,\"needed\":3},\"hasOriginalCapital\":true,\"progress\":0}",
 			json
 		)
 	end)
@@ -87,7 +87,7 @@ describe("SentientSystems_GetVictoryMetrics", function()
 		})
 
 		assert.equal(
-			"{\"capitals\":{\"captured\":0,\"needed\":1},\"hasOriginalCapital\":false,\"progress\":0,\"rivalsHoldingCapital\":1}",
+			"{\"capitals\":{\"captured\":0,\"needed\":1},\"hasOriginalCapital\":false,\"progress\":0}",
 			json
 		)
 	end)

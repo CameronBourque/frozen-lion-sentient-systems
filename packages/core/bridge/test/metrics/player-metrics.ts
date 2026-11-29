@@ -22,7 +22,7 @@ export const ERA: PlayerMetrics["era"] = { type: "ERA_CLASSICAL", score: 31, age
 export const VICTORIES: PlayerMetrics["victories"] = {
 	science: { progress: 0.1, stages: { done: 1, needed: 4 }, lightYears: { current: 0, needed: 50 } },
 	culture: { progress: 0, tourists: { visiting: 40, needed: 56, domestic: 12 } },
-	domination: { progress: 0.083, capitals: { captured: 1, needed: 5 }, rivalsHoldingCapital: 4, hasOriginalCapital: true },
+	domination: { progress: 0.083, capitals: { captured: 1, needed: 5 }, hasOriginalCapital: true },
 	religion: { progress: 0, civs: { converted: 2, needed: 6 } },
 	diplomatic: { progress: 0.1, points: { current: 2, needed: 20 } },
 };
