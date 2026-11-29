@@ -150,11 +150,17 @@ function snapshotLines(turn: MetricsTurn | undefined, last: boolean): Map<number
 }
 
 // The turns of the game are the ones with metrics lines and the ones the
-// agent ended, so a turn that stopped before its end still counts. A game with
-// no metrics file still gets its snapshots, with every measure missing.
-export function measureGame(game: GameData): MeasureSnapshot[] {
+// agent ended, so a turn that stopped before its end still counts.
+export function gameSnapshotTurns(game: GameData): number[] {
 	const ended = game.records.flatMap((record) => record.event === "turn_ended" && record.player === game.player ? [record.turn] : []);
-	const turns = snapshotTurns([...ended, ...(game.metrics?.keys() ?? [])]);
+
+	return snapshotTurns([...ended, ...(game.metrics?.keys() ?? [])]);
+}
+
+// A game with no metrics file still gets its snapshots, with every measure
+// missing.
+export function measureGame(game: GameData): MeasureSnapshot[] {
+	const turns = gameSnapshotTurns(game);
 	const last = turns.at(-1);
 
 	return turns.map((turn) => ({

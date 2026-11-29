@@ -62,22 +62,7 @@ The other measures of that snapshot still count, so one missing number doesn't d
 
 ## Reliability
 
-The reliability numbers show how cleanly the agent played its turns, from the [agent numbers](README.md#agent-numbers) in the game's log. The evaluator reads them from these log events, for the agent's player:
-
-- **Failed action rate.** The `action` records with `ok` false, over all the agent's `action` records. A blocked `end_turn` counts as a failed action, as [failure-handling.md](../agents/turn-loop/failure-handling.md) says.
-- **Forced turns.** The number of `turn_forced` records, with a count for each `limit`.
-- **Stopped turns.** The number of `turn_stopped` records, which include a stop at a [spending limit](../agents/turn-loop/stopping.md).
-- **Cost per turn.** The `cost` of the `model_call` records, over the turns that ended. The input and output tokens per turn sit beside it.
-
-A turn that ended is a game turn with a `turn_ended` record. A turn that the game starts again counts once.
-
-The evaluator gives each number for the whole game, and for each 10 turns that end at a snapshot turn, so the reliability numbers line up with the measures.
-
-The `action` and `model_call` records are at the `decisions` level, which is the default [log level](../core/logs.md). A log at `info` or quieter holds neither, and the report marks those numbers missing.
-
-A model with no price logs no `cost`, as on a [subscription plan](../core/subscription-token.md). The report then shows the tokens per turn and marks the cost missing.
-
-A `model_call` record carries no player. The evaluator gives each call to the agent's next `turn_ended` record, which holds while one agent plays.
+The report holds the agent's reliability numbers beside the measures, for the whole game and for each snapshot's window. [reliability.md](reliability.md) says how they're computed.
 
 ## Report
 
@@ -98,7 +83,7 @@ The JSON file holds these fields:
 - `game`, the log file's name, and `player`, the agent's player ID,
 - `models`, the model IDs from the `model_call` records,
 - `lastTurn`, the last turn with a metrics line,
-- `snapshots`, one for each snapshot turn, each with its `turn`, its `measures`, and the `reliability` numbers of the 10 turns that end at it,
+- `snapshots`, one for each snapshot turn, each with its `turn`, its `measures`, and the `reliability` numbers of its window,
 - `reliability`, the numbers for the whole game.
 
 A missing number is `null`. Each snapshot and each `reliability` has a `missing` list that names each missing number and its reason, such as `median is 0` or `no metrics lines`.
@@ -107,7 +92,6 @@ The Markdown file starts with the game, the player, the models, and the last tur
 
 ## Open questions
 
-- With several agents in a game, `model_call` needs the player, so the cost and tokens go to the right agent.
 - Could a native AI play the agent's own slot on the same preset and seeds, as a reference run? Its skill measure would show what a native AI gets from the same start. The AI's choices may change the game's random rolls, so the two games may part ways early.
 
 ## Decisions
@@ -121,9 +105,6 @@ The Markdown file starts with the game, the player, the models, and the last tur
 | The Markdown table shows every 50th turn, and the JSON every snapshot | The table stays short enough to read, and the JSON keeps the curve |
 | Cities and population carry both the count and the ratio | The count reads on its own, and the ratio compares across map sizes |
 | A ratio with a median or highest number of 0 is left out and marked missing | Dividing by 0 gives no number, and the rest of the snapshot still counts |
-| The reliability numbers come from the log's `action`, `turn_forced`, `turn_stopped`, `model_call`, and `turn_ended` records | The bridge already writes them at the default level, so no new logging is needed |
-| Each reliability number is given for the game and for each 10 turns | The windows line up with the snapshots, so a rise in failures shows beside the measures of the same turns |
-| Cost per turn counts only the turns that ended | A stopped or cancelled turn plays again, and its calls add to the turn that ends |
 | The report goes next to the game's log file, as JSON and as Markdown | The game's files stay in one place. The JSON is for code that compares runs, and the Markdown is for a person |
 | The agent's player comes from the `turn_ended` records | The metrics lines list every player the same way, and only the agent ends turns through the bridge |
 | A missing number is `null` with a reason, and the report is still written | One missing number or file doesn't hide the rest of the game |
