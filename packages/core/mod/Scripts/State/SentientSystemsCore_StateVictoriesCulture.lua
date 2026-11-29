@@ -1,23 +1,7 @@
 -- The culture part of the victories section, as the Culture tab of World
 -- Rankings shows it. Shape: bridge/src/state/victories.ts.
 
--- Returns the tourists a player needs: one more than the most domestic
--- tourists of any player on another team, as GatherCultureData counts them.
-local function GetRequiredTourists(other)
-	local required = 0
-
-	for _, rival in ipairs(PlayerManager.GetAliveMajors()) do
-		if rival:GetTeam() ~= other:GetTeam() then
-			local staycationers = rival:GetCulture():GetStaycationers()
-
-			if staycationers >= required then
-				required = staycationers + 1
-			end
-		end
-	end
-
-	return required
-end
+SentientSystems_Include("SentientSystemsCore_Victories")
 
 -- Returns the cultural dominance keys of a player: for the viewing player,
 -- the counts of players that they dominate and that dominate them, and for
@@ -63,7 +47,7 @@ function SentientSystems_GetCultureDetails(player, other, met)
 	local details = {
 		domesticTourists = culture:GetStaycationers(),
 		visitingTourists = culture:GetTouristsTo(),
-		requiredTourists = GetRequiredTourists(other),
+		requiredTourists = SentientSystems_GetRequiredTourists(other),
 	}
 
 	if id ~= player:GetID() then

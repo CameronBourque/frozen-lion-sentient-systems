@@ -42,9 +42,25 @@ Military strength is `GetMilitaryStrengthWithoutTreasury`, rounded as the leader
 
 Each player's `era` comes from `SentientSystems_GetEraMetrics` in `Scripts/Metrics/SentientSystemsCore_MetricsEra.lua`, and its schema is `ERA` in `src/metrics/era.ts`. It uses the same calls as the era part of the state, from [eras.md](../findings/state/eras.md#era-progress-panel).
 
-The era type is the same for every player. The era score and the age are each player's own, and the thresholds are the era scores that the next normal and golden ages need, so the review can tell how far a player is from a golden age or how close to a dark one.
+The era type is the same for every player. The era score and the age are each player's own, and the thresholds are the era scores that the next normal and golden ages need.
 
 The thresholds are left out in the final era, and the normal one in the Dramatic Ages mode, as the Era Progress panel hides them. The whole `era` is left out without Rise and Fall, whose game has no ages.
+
+Each player's `victories` come from `SentientSystems_GetVictoryMetrics` in `Scripts/Metrics/SentientSystemsCore_MetricsVictories.lua`, and their schema is `VICTORY_METRICS` in `src/metrics/victories.ts`.
+
+The rules they share with the state's victories section live in `Scripts/SentientSystemsCore_Victories.lua`.
+
+Each victory that is on and that the player can win has the game's `progress`, and each count sits beside the number the victory needs:
+
+- **Science.** The stages done out of the 3 of the base game or the 4 of Gathering Storm, and with Gathering Storm, the light years out of the player's own total.
+- **Culture.** The visiting tourists out of the number needed, one more than the most domestic tourists of any rival, and the player's own domestic tourists, which set the rivals' numbers.
+- **Domination.** The other major players' original capitals that the player holds, out of all of them, and `rivalsHoldingCapital`, the other major players that still hold their own.
+
+  A capital that a third player or a free city holds counts in neither capital count. Question 5 of [victories.md](../findings/state/victories.md#questions) asks which count the victory needs.
+- **Religion.** The living major players that follow the player's religion in most of their cities, out of all of them.
+- **Diplomatic.** The diplomatic points out of the points needed, with Gathering Storm.
+
+Numbers the line already holds, such as techs and military strength, aren't repeated. `victories` is left out when no victory is left, as the JSON writes an empty table as a list.
 
 Each later group of metrics, such as the victory progress, gets its own file in `Scripts/Metrics/`, and its schema its own file in the bridge's `src/metrics/`, so no one file grows large.
 

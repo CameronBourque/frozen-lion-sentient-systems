@@ -6,6 +6,7 @@ import { readStash, type StashResult } from "../stash.js";
 import type { TunerClient } from "../tuner/client.js";
 import { EMPIRE } from "./empire.js";
 import { ERA } from "./era.js";
+import { VICTORY_METRICS } from "./victories.js";
 import { YIELDS } from "./yields.js";
 
 export const METRICS = z.object({
@@ -18,6 +19,7 @@ export const METRICS = z.object({
 		yields: YIELDS,
 		empire: EMPIRE,
 		era: ERA,
+		victories: VICTORY_METRICS,
 	})).describe("One entry for each living major player, in ID order, whether the agent has met them or not."),
 });
 

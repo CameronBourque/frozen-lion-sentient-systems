@@ -14,6 +14,7 @@ The calls the victories use, as the Overall tab in `WorldRankings.lua` and its G
 2. Does the light years bar match the Science tab? The state read 4 of 150 at 4 per turn once the expedition was launched, and the tab was not open at the time.
 3. How are the teams of a team game listed? The tab ranks teams, and the state lists each player with their own numbers.
 4. Does it matter that the Culture, Domination, and Religion tabs order players differently from the Overall tab? They sort by tourists over the number required, captured capitals, and civs converted. The state keeps the Overall order for every victory.
+5. Does the domination victory come once no other major player holds their own original capital, even when the winner doesn't hold all of them? The metrics count `rivalsHoldingCapital` toward 0 on that reading.
 
 ## What we know now
 

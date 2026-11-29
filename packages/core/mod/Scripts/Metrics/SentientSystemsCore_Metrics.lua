@@ -7,6 +7,7 @@ SentientSystems_Include("SentientSystemsCore_Score")
 SentientSystems_Include("SentientSystemsCore_MetricsYields")
 SentientSystems_Include("SentientSystemsCore_MetricsEmpire")
 SentientSystems_Include("SentientSystemsCore_MetricsEra")
+SentientSystems_Include("SentientSystemsCore_MetricsVictories")
 
 -- Returns a player's points in each scoring category that adds to the score,
 -- by the category's type.
@@ -25,6 +26,7 @@ end
 -- SentientSystems_Stash(SentientSystems_GetMetrics()).
 function SentientSystems_GetMetrics()
 	local players = {}
+	local holders = SentientSystems_GetCapitalHolders()
 
 	for _, player in ipairs(PlayerManager.GetAliveMajors()) do
 		players[#players + 1] = {
@@ -34,6 +36,7 @@ function SentientSystems_GetMetrics()
 			yields = SentientSystems_GetYieldMetrics(player),
 			empire = SentientSystems_GetEmpireMetrics(player),
 			era = SentientSystems_GetEraMetrics(player),
+			victories = SentientSystems_GetVictoryMetrics(player, holders),
 		}
 	end
 

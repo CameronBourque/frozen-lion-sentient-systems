@@ -18,6 +18,15 @@ local NO_EMPIRE = ",\"empire\":{\"cities\":0,\"civics\":0,\"military\":0,\"popul
 local NO_YIELDS = ",\"yields\":{\"culture\":0,\"faith\":0,\"food\":0,"
 	.. "\"gold\":{\"balance\":0,\"gross\":0,\"net\":0},\"production\":0,\"science\":0}"
 
+-- The victories turned off, so a player's metrics leave them out.
+local NO_VICTORIES = {
+	VICTORY_TECHNOLOGY = true,
+	VICTORY_CULTURE = true,
+	VICTORY_CONQUEST = true,
+	VICTORY_RELIGIOUS = true,
+	VICTORY_DIPLOMATIC = true,
+}
+
 -- Returns the categories JSON of a player with the points in civics and empire,
 -- and 0 in the rest.
 local function Categories(civics, empire)
@@ -29,6 +38,7 @@ end
 describe("SentientSystems_GetMetrics", function()
 	it("gives every major player's score and categories, met or not, in ID order", function()
 		local json = MetricsOf({
+			disabledVictories = NO_VICTORIES,
 			players = {
 				[0] = { score = 10, categories = { CATEGORY_CIVICS = 3, CATEGORY_EMPIRE = 7 }, met = {} },
 				[1] = { score = 30, categories = { CATEGORY_EMPIRE = 30 }, met = {} },

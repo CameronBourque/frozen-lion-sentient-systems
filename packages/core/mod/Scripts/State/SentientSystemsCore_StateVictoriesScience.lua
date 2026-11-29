@@ -2,23 +2,7 @@
 -- Rankings shows it (PopulateScienceInstance, GetTooltipForScienceProject).
 -- Shape: bridge/src/state/victories.ts.
 
--- The projects of each stage. Gathering Storm has four stages of one project,
--- and the base game three.
-local function GetStageProjects()
-	local stages = {
-		{ "PROJECT_LAUNCH_EARTH_SATELLITE" },
-		{ "PROJECT_LAUNCH_MOON_LANDING" },
-	}
-
-	if SentientSystems_HasExpansion2() then
-		stages[3] = { "PROJECT_LAUNCH_MARS_BASE" }
-		stages[4] = { "PROJECT_LAUNCH_EXOPLANET_EXPEDITION" }
-	else
-		stages[3] = { "PROJECT_LAUNCH_MARS_REACTOR", "PROJECT_LAUNCH_MARS_HABITATION", "PROJECT_LAUNCH_MARS_HYDROPONICS" }
-	end
-
-	return stages
-end
+SentientSystems_Include("SentientSystemsCore_Victories")
 
 local function HasSpaceport(other)
 	local spaceport = GameInfo.Districts["DISTRICT_SPACEPORT"].Index
@@ -30,38 +14,6 @@ local function HasSpaceport(other)
 	end
 
 	return false
-end
-
--- Returns the progress of a stage over the player's cities, its total cost, and
--- which of its projects are finished, by the last city, as the tab counts them.
--- The first two stages count only a city that has progress.
-local function GetStageProgress(other, projects, counted)
-	local stats = other:GetStats()
-	local total, progress, finished = 0, 0, {}
-
-	for _, city in other:GetCities():Members() do
-		local queue = city:GetBuildQueue()
-
-		for i, projectType in ipairs(projects) do
-			local index = GameInfo.Projects[projectType].Index
-			local cost = queue:GetProjectCost(index)
-			local done = cost
-
-			if stats:GetNumProjectsAdvanced(index) == 0 then
-				done = queue:GetProjectProgress(index)
-			end
-
-			finished[i] = false
-
-			if counted or done ~= 0 then
-				total = total + cost
-				progress = progress + done
-				finished[i] = done == cost
-			end
-		end
-	end
-
-	return progress, total, finished
 end
 
 -- Returns the tasks of a stage, in the tooltip's order: the Spaceport for the
@@ -95,12 +47,12 @@ function SentientSystems_GetScienceDetails(player, other)
 	local details = { stages = {} }
 	local stats = other:GetStats()
 
-	for i, projects in ipairs(GetStageProjects()) do
-		local progress, total, finished = GetStageProgress(other, projects, i > 2)
+	for i, projects in ipairs(SentientSystems_GetScienceStageProjects()) do
+		local progress, total, finished = SentientSystems_GetScienceStageProgress(other, projects, i > 2)
 
 		details.stages[i] = {
 			progress = total == 0 and 0 or SentientSystems_Round(progress / total, 3),
-			done = total ~= 0 and progress == total,
+			done = SentientSystems_IsScienceStageDone(progress, total),
 			tasks = GetTasks(other, projects, finished, i == 1),
 		}
 	end

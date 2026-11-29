@@ -23,6 +23,7 @@
 			<File>Scripts/SentientSystemsCore_Score.lua</File>
 			<File>Scripts/SentientSystemsCore_Governors.lua</File>
 			<File>Scripts/SentientSystemsCore_Eras.lua</File>
+			<File>Scripts/SentientSystemsCore_Victories.lua</File>
 			<File>Scripts/SentientSystemsCore_Research.lua</File>
 			<File>Scripts/SentientSystemsCore_Government.lua</File>
 			<File>Scripts/SentientSystemsCore_Religion.lua</File>
@@ -95,6 +96,7 @@
 			<File>Scripts/Metrics/SentientSystemsCore_MetricsYields.lua</File>
 			<File>Scripts/Metrics/SentientSystemsCore_MetricsEmpire.lua</File>
 			<File>Scripts/Metrics/SentientSystemsCore_MetricsEra.lua</File>
+			<File>Scripts/Metrics/SentientSystemsCore_MetricsVictories.lua</File>
 			<File>Scripts/State/SentientSystemsCore_State.lua</File>
 			<File>Scripts/State/SentientSystemsCore_StateBlockers.lua</File>
 			<File>Scripts/State/SentientSystemsCore_StateCities.lua</File>
@@ -134,6 +136,7 @@
 		<File>Scripts/SentientSystemsCore_Score.lua</File>
 		<File>Scripts/SentientSystemsCore_Governors.lua</File>
 		<File>Scripts/SentientSystemsCore_Eras.lua</File>
+		<File>Scripts/SentientSystemsCore_Victories.lua</File>
 		<File>Scripts/SentientSystemsCore_Research.lua</File>
 		<File>Scripts/SentientSystemsCore_Government.lua</File>
 		<File>Scripts/SentientSystemsCore_Religion.lua</File>
@@ -206,6 +209,7 @@
 		<File>Scripts/Metrics/SentientSystemsCore_MetricsYields.lua</File>
 		<File>Scripts/Metrics/SentientSystemsCore_MetricsEmpire.lua</File>
 		<File>Scripts/Metrics/SentientSystemsCore_MetricsEra.lua</File>
+		<File>Scripts/Metrics/SentientSystemsCore_MetricsVictories.lua</File>
 		<File>Scripts/State/SentientSystemsCore_State.lua</File>
 		<File>Scripts/State/SentientSystemsCore_StateBlockers.lua</File>
 		<File>Scripts/State/SentientSystemsCore_StateCities.lua</File>
