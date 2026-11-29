@@ -1,5 +1,5 @@
 // Schemas and types that several sections of the state, the choices, the
-// placement, and the actions share.
+// placement, the actions, and the metrics share.
 
 import { z } from "zod";
 
@@ -26,6 +26,9 @@ export const GREAT_WORK_SLOT_REF = z.object({
 export const POSITION = z.object({ x: z.number(), y: z.number() });
 
 export type Position = z.infer<typeof POSITION>;
+
+// The age a player is in, as the Era Progress panel shows it.
+export const AGE = z.enum(["dark", "normal", "golden", "heroic"]);
 
 // A World Congress resolution's two options, by the letter the choice and the
 // vote action name them by. SENTIENTSYSTEMS_RESOLUTION_OPTIONS in

@@ -17,7 +17,7 @@ After each agent turn ends, the bridge writes one metrics line for each living m
 - favor and favor per turn, with Gathering Storm,
 - military strength,
 - the number of cities, the total population, and the number of techs and civics researched,
-- era score, and the age the player is in: dark, normal, golden, or heroic,
+- era score, the age the player is in: dark, normal, golden, or heroic, and the era scores the next ages need,
 - progress toward each victory, as the [victories](../findings/state/victories.md) section of the state reads it.
 
 Each line is a few hundred bytes, so a full game with eight players stays a few megabytes. Most numbers come from the same calls as the [scoreboard](../findings/state/scoreboard.md) and the victories section.
@@ -39,6 +39,12 @@ Gold carries both incomes. `gross` is `GetGoldYield`, before upkeep, and `net` i
 Each player's `empire` counts come from `SentientSystems_GetEmpireMetrics` in `Scripts/Metrics/SentientSystemsCore_MetricsEmpire.lua`, and their schema is `EMPIRE` in `src/metrics/empire.ts`.
 
 Military strength is `GetMilitaryStrengthWithoutTreasury`, rounded as the leader panel shows it. Population is the sum of `city:GetPopulation` over the player's cities. The tech and civic counts are the rows of the game's tech and civic tables that `HasTech` and `HasCivic` report as researched.
+
+Each player's `era` comes from `SentientSystems_GetEraMetrics` in `Scripts/Metrics/SentientSystemsCore_MetricsEra.lua`, and its schema is `ERA` in `src/metrics/era.ts`. It uses the same calls as the era part of the state, from [eras.md](../findings/state/eras.md#era-progress-panel).
+
+The era type is the same for every player. The era score and the age are each player's own, and the thresholds are the era scores that the next normal and golden ages need, so the review can tell how far a player is from a golden age or how close to a dark one.
+
+The thresholds are left out in the final era, and the normal one in the Dramatic Ages mode, as the Era Progress panel hides them. The whole `era` is left out without Rise and Fall, whose game has no ages.
 
 Each later group of metrics, such as the victory progress, gets its own file in `Scripts/Metrics/`, and its schema its own file in the bridge's `src/metrics/`, so no one file grows large.
 
