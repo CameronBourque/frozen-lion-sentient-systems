@@ -13,11 +13,11 @@ const BALANCE = z.object({ balance: z.number(), perTurn: z.number() });
 export const PLAYER = z.object({
 	gold: BALANCE.extend({
 		balance: z.number().describe("Rounded down."),
-		perTurn: z.number().describe("Net of the upkeep."),
+		perTurn: z.number().describe("Net of the upkeep, rounded down to a tenth as the top bar shows it."),
 	}),
 	faith: BALANCE,
-	science: z.number().describe("Per turn, to one decimal."),
-	culture: z.number().describe("Per turn, to one decimal."),
+	science: z.number().describe("Per turn, rounded down to a tenth as the top bar shows it."),
+	culture: z.number().describe("Per turn, rounded down to a tenth as the top bar shows it."),
 	tourism: z.number().describe("Per turn, to one decimal."),
 	income: INCOME,
 	resources: RESOURCES,

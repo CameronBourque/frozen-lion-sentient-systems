@@ -38,7 +38,7 @@ describe("SentientSystems_GetIncomeState", function()
 			culture = 3,
 		})
 
-		assert.truthy(json:find("\"gold\":{\"cities\":420,\"deals\":22,\"envoys\":33,\"total\":475.1}", 1, true))
+		assert.truthy(json:find("\"gold\":{\"cities\":420,\"deals\":22,\"envoys\":33,\"total\":475}", 1, true))
 		assert.truthy(json:find("\"faith\":{\"cities\":4,\"founders\":5.5,\"total\":9.5}", 1, true))
 		assert.truthy(json:find("\"science\":{\"other\":12,\"total\":12}", 1, true))
 		assert.truthy(json:find("\"culture\":{\"other\":3,\"total\":3}", 1, true))

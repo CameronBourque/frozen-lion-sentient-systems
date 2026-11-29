@@ -31,6 +31,7 @@ describe("SentientSystems_RoundDown", function()
 
 	it("keeps a number that has no more places", function()
 		assert.equal(37.3, env.SentientSystems_RoundDown(37.3, 1))
+		assert.equal(-4.3, env.SentientSystems_RoundDown(10 - 14.3, 1))
 	end)
 
 	it("rounds a negative number down, away from 0", function()
