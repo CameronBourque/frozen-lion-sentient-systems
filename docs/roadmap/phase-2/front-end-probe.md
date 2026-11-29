@@ -2,20 +2,19 @@
 
 Find how the game's front end sets up and starts a game, and whether the core mod can drive it, so the [preset launcher](preset-launcher.md) can be built on known calls. Part of [phase 2](README.md).
 
-This step answers questions 1 and 2 in [lua/state-list.md](../../findings/lua/state-list.md#questions).
+This step answers question 1 in [lua/state-list.md](../../findings/lua/state-list.md#questions). The calls that set up and start a game are in [lua/front-end.md](../../findings/lua/front-end.md).
 
 ## Tasks
 
-1. **Front-end calls.** Read `<game>\Base\Assets\UI\FrontEnd\` to find how the setup screen sets the map, players, seed, and options, and how **Start Game** starts the game.
-
-   Check from the tuner which calls work in the `MainMenu` or `FrontEnd` state. Commit: `docs: record the front-end calls that start a game`.
-2. **Front-end report.** Test whether the core mod can run Lua in the front end. If it can, print `FRONT_END <screen>` when the player moves between the main menu, the setup screen, and a game. This answers question 2. Commit: `feat(core): report the front-end screen`.
-3. **Loading screen.** Test whether Lua can press the loading screen's button after `LOAD_READY` from the [load signal](../../design/core/mod/lines.md#load-signal). This answers question 2. If it can, add the call to the core mod. Commit: `feat(core): start the game from the loading screen`.
+1. **Front-end calls.** Record the calls that set up and start a game from the `MainMenu` state, auto-start, and the terms screens. Commit: `docs: record the front-end calls that start a game`.
+2. **Front-end report.** Test whether the core mod can run Lua in the front end. If it can, print `FRONT_END <screen>` when the player moves between the main menu, the setup screen, and a game. This answers question 1. Commit: `feat(core): report the front-end screen`.
+3. **Auto-start off.** In the core mod's `Events.LoadScreenClose` handler, call `Automation.SetAutoStartEnabled(false)`, so a launch doesn't leave [auto-start](../../findings/lua/front-end.md#auto-start) on for the player's next load. Commit: `feat(core): turn off auto-start after each load`.
 
 ## Done when
 
-Questions 1 and 2 in [lua/state-list.md](../../findings/lua/state-list.md#questions) are answered, and the front-end calls that set up and start a game are recorded.
+Question 1 in [lua/state-list.md](../../findings/lua/state-list.md#questions) is answered, and the core mod turns off auto-start after each load.
 
 ## Record
 
-- The front-end calls and the answers to questions 1 and 2, in [lua/state-list.md](../../findings/lua/state-list.md). Remove the answered questions.
+- The answer to question 1, in [lua/state-list.md](../../findings/lua/state-list.md). Remove the answered question.
+- The auto-start flag that the core mod clears, in the [load signal](../../design/core/mod/lines.md#load-signal).
