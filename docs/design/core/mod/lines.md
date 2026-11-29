@@ -43,6 +43,8 @@ The UI script prints two lines during a load:
 
 The socket resets right after the click, and the `GAME_READY` line reaches the bridge first. In hotseat and other games where the game clicks the button, the two lines come one right after the other. See [findings/lua/state-list.md](../../../findings/lua/state-list.md#state-list-over-a-session).
 
+`Events.LoadScreenClose` also calls `Automation.SetAutoStartEnabled(false)`. A test preset turns on [auto-start](../../../findings/lua/front-end.md#auto-start) so the loading screen clicks its own button, and the flag stays on through the load. With it off, the player's next load waits for their click.
+
 ## Exit line
 
 `Events.ExitToMainMenu` prints `GAME_EXIT <turn>`, with the turn from `Game.GetCurrentGameTurn()`, when the player exits to the main menu from the pause menu or the end-of-game screen. The socket stays open through the exit, and the line reaches the bridge before the in-game states close.
@@ -85,4 +87,5 @@ That happens when a file is added to the `.modinfo` and the game isn't restarted
 | The turn signal comes from the UI state | The gameplay and UI events both fire once per human turn. The bridge already calls the UI state for the version report and for actions |
 | The core mod checks the game options and prints a line, and the bridge only logs it | The options live in the game's `UserConfiguration`, which a UI state reads at no cost. The bridge would need a command on each turn to read them |
 | The load signal is two tagged lines from the loading screen's events | The bridge reads only tagged lines. `LOAD_READY` comes before the click, so the new log file starts there. `GAME_READY` arrives before the socket resets, so it needs no resync |
+| The core mod turns off auto-start on every `LoadScreenClose`, not only after a test preset | The flag stays on through a load, and the mod can't tell a preset's load from the player's. Turning it off after each load costs one call, and the player never has a load skip its button |
 | The exit line comes from `Events.ExitToMainMenu` in game, not from the front end or a poll of the state list | A mod's front-end UI context doesn't load. A poll would send a tuner request every few seconds and can't run during a load, and the in-game event fires on each exit button |

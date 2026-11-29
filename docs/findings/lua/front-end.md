@@ -60,6 +60,7 @@ The settings in `<game>\Base\Assets\Configuration\Data\SetupParameters.xml` that
   No other Lua file in `<game>\Base\Assets\UI\` reads the flag. From game files, 2026-11-29.
 - **Setting it.** `Automation.SetAutoStartEnabled(true)` in the `MainMenu` state before `Network.HostGame` starts the game with no click. The game reached turn 1 and answered in `InGame` 29 s after the host. Confirmed, one load, 2026-11-29.
 - **It stays on.** After that load, `Automation.IsAutoStartEnabled()` still returned true in `InGame`. `Automation.SetAutoStartEnabled(false)` there turned it off. Confirmed, 2026-11-29.
+- **Turned off in the load.** With the call in the core mod's `Events.LoadScreenClose` handler, a game hosted with auto-start on skipped its button, and the flag read false in `InGame` with no call from the tuner. Confirmed, one load, 2026-11-29.
 - **Player loads.** With the flag off, a save that the player loaded from the main menu waited at its button. Confirmed, one load, 2026-11-29.
 
 ### Terms screens

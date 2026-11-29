@@ -78,6 +78,12 @@ before_each(function()
 		end,
 	}
 	env.PlayerManager = {}
+	env.autoStart = true
+	env.Automation = {
+		SetAutoStartEnabled = function(enabled)
+			env.autoStart = enabled
+		end,
+	}
 	env.options = { QuickMovement = true, QuickCombat = true }
 	env.UserConfiguration = {
 		GetValue = function(name)
@@ -438,6 +444,12 @@ describe("the load signal", function()
 		Fire("LoadScreenClose")
 
 		assert.same({ "[SENTIENTSYSTEMS] GAME_READY 12" }, env.printed)
+	end)
+
+	it("turns off auto-start when the loading screen closes", function()
+		Fire("LoadScreenClose")
+
+		assert.is_false(env.autoStart)
 	end)
 
 	it("prints GAME_EXIT with the turn on an exit to the main menu", function()
