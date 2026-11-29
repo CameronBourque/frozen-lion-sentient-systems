@@ -3,13 +3,15 @@
 
 import type { z } from "zod";
 import { LOG_EVENTS, type LogEventName } from "../log-events.js";
-import { METRICS_LINE, type MetricsLine } from "../metrics/metrics-file.js";
+import { METRICS_LINE, type MetricsLine, type MetricsPoint } from "../metrics/metrics-file.js";
 
 // A log record of an event the evaluator reads, with the event's own fields.
 export type GameRecord = { [Name in LogEventName]: { event: Name } & z.infer<typeof LOG_EVENTS[Name]["fields"]> }[LogEventName];
 
-// The last metrics line of each turn, by turn, then by player.
-export type MetricsTurns = Map<number, Map<number, MetricsLine>>;
+// The lines of a turn's latest write at each point, by player.
+export type MetricsTurn = Partial<Record<MetricsPoint, Map<number, MetricsLine>>>;
+
+export type MetricsTurns = Map<number, MetricsTurn>;
 
 export interface Parsed<T> {
 	value: T;
@@ -82,8 +84,9 @@ export function parseLog(text: string, file: string): Parsed<GameRecord[]> {
 	return { value: records, warnings };
 }
 
-// A turn that the game starts again writes its lines again, so a later line
-// replaces an earlier one.
+// A turn replayed after a load writes its lines again. A write's lines share a
+// time, and the file holds the writes in order, so a write with a new time
+// replaces the whole earlier write, and a player who left drops out.
 export function parseMetrics(text: string, file: string): Parsed<MetricsTurns> {
 	const turns: MetricsTurns = new Map();
 	const warnings = readJsonLines(text, file, (value) => {
@@ -93,10 +96,14 @@ export function parseMetrics(text: string, file: string): Parsed<MetricsTurns> {
 			return "it doesn't match the metrics line schema";
 		}
 
-		const players = turns.get(parsed.data.turn) ?? new Map<number, MetricsLine>();
+		const line = parsed.data;
+		const turn = turns.get(line.turn) ?? {};
+		const kept = turn[line.point];
+		const players = kept !== undefined && [...kept.values()][0].time === line.time ? kept : new Map<number, MetricsLine>();
 
-		players.set(parsed.data.player, parsed.data);
-		turns.set(parsed.data.turn, players);
+		players.set(line.player, line);
+		turn[line.point] = players;
+		turns.set(line.turn, turn);
 
 		return undefined;
 	});

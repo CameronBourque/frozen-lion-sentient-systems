@@ -41,7 +41,7 @@ test("reads the log and the metrics file next to it", () => {
 
 	expect(result.game.player).toBe(3);
 	expect(result.game.records.map(({ event }) => event)).toEqual(["action", "turn_ended"]);
-	expect([...(result.game.metrics?.get(1)?.keys() ?? [])]).toEqual([3, 4]);
+	expect([...(result.game.metrics?.get(1)?.start?.keys() ?? [])]).toEqual([3, 4]);
 	expect(result.game.warnings).toEqual([]);
 });
 

@@ -80,7 +80,9 @@ Every line of one write has the same `time`, so the evaluator can tell two write
 
 A turn writes its `start` lines once in a bridge run. A turn that the game starts again, after it cancels the end turn, writes none, as the agent has already played part of it. So does the turn a load lands on, as a save can come from the middle of a turn.
 
-The turns after a load replay the game, so they write their `start` lines again. The review keeps the last line for each turn and player.
+The turns after a load replay the game, so they write their `start` lines again. The review keeps the latest write for each turn and point, so a player who left the game drops out of a replayed turn.
+
+The file holds the writes in the order they were made, so the latest is the last one in the file, whatever its `time`.
 
 The game updates the score categories at once and the score only when it processes the turn, as [scoreboard.md](../../findings/state/scoreboard.md#score-tab) says.
 
@@ -99,6 +101,7 @@ When the metrics can't be read or written, or there is no log file to put them n
 | The bridge writes a metrics line for each player on each turn | The lines are small, and they show where the agent fell behind without the full state |
 | The lines are written at the start of each agent turn, and once more when the bridge stops | Every game starts from its first turn, and the score and its categories agree. The stop keeps the last turn's numbers after the agent played |
 | Each line carries its point and the time of its write | A turn can have a start write, a replay after a load, and a final write, and the evaluator needs to keep them apart |
+| The review keeps the latest write of each turn and point, by its place in the file | A replayed turn's whole write replaces the old one, so a player who left drops out. The file's order can't move with the clock, as a `time` can |
 | A turn started again, or loaded onto, keeps the `start` lines it already has | The agent may have played part of it, so a second write would label a mid-turn reading as the start. Lines tied to a save would replace this, as memory and journals will be |
 | The metrics include players the agent has not met | The agent never reads the file during the game, and the review needs every player to rank the agent |
 | Each line carries a checkpoint ID | After a reload, the review follows the branch that finished the game |

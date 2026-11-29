@@ -22,9 +22,11 @@ The snapshots use the game's turn number, with no change for game speed, because
 
 Every 10 turns gives a curve that shows where the agent fell ahead or behind, and a short test run still gets a few snapshots. The report's JSON holds every snapshot. Its Markdown table shows every 50th turn and the last turn, so a full game stays about 10 rows.
 
-The game's turns are the ones the agent ended, from its `turn_ended` records. The snapshots start at the first multiple of 10 at or after the log's first turn, so a log that starts after a load still lines up with other runs.
+The game's turns are the ones with metrics lines and the ones the agent ended, from its `turn_ended` records, so a last turn that stopped before its end still counts.
 
-For each turn and player, the evaluator reads the last metrics line, as [metrics-line.md](metrics-line.md#turns-and-failures) says.
+The snapshots start at the first multiple of 10 at or after the log's first turn, so a log that starts after a load still lines up with other runs.
+
+For each turn and point, the evaluator reads the latest write, as [metrics-line.md](metrics-line.md#turns-and-failures) says. The last snapshot reads the `final` lines, so it holds the numbers after the agent played. A last turn with no `final` lines, and every other snapshot, reads the `start` lines.
 
 ## Measures
 
@@ -115,6 +117,7 @@ The Markdown file starts with the game, the player, the models, and the last tur
 | The agent is compared with every other living major player, without itself | The agent's own number would move the median, and a ratio above 1 shows how far the agent leads |
 | The measures take no account of the sweat level | The skill measure judges strength, and the targets judge the distance from a band |
 | Snapshots every 10 turns and at the last turn, with no change for game speed | A curve shows where the agent fell behind, and runs only compare on the same preset |
+| The last snapshot reads the `final` lines, and the others the `start` lines | The last turn's numbers after the agent played are the ones the bridge stops on. The others compare at the same point of each turn |
 | The Markdown table shows every 50th turn, and the JSON every snapshot | The table stays short enough to read, and the JSON keeps the curve |
 | Cities and population carry both the count and the ratio | The count reads on its own, and the ratio compares across map sizes |
 | A ratio with a median or highest number of 0 is left out and marked missing | Dividing by 0 gives no number, and the rest of the snapshot still counts |

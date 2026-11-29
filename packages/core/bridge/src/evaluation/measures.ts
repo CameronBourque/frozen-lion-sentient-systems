@@ -2,6 +2,7 @@
 // metrics lines. docs/design/evaluation/skill-measure.md has the design.
 
 import type { MetricsLine } from "../metrics/metrics-file.js";
+import type { MetricsTurn } from "./game-data.js";
 import type { GameData } from "./read-game.js";
 
 // The snapshots fall on each game turn that is a multiple of this, and on
@@ -101,7 +102,7 @@ function scoreRank(agent: MetricsLine, others: MetricsLine[]): number {
 	return 1 + others.filter((other) => other.score > agent.score).length;
 }
 
-// players is the turn's last metrics line for each living major player, and
+// players is the snapshot's metrics line for each living major player, and
 // undefined when the turn has none.
 export function measureTurn(players: Map<number, MetricsLine> | undefined, agentPlayer: number): Pick<MeasureSnapshot, "measures" | "missing"> {
 	const agent = players?.get(agentPlayer);
@@ -142,13 +143,22 @@ export function measureTurn(players: Map<number, MetricsLine> | undefined, agent
 	return { measures, missing: stillMissing };
 }
 
-// The turns of the game are the ones the agent ended. A game with no metrics
-// file still gets its snapshots, with every measure missing.
+// The last snapshot reads the numbers after the agent played, when the bridge
+// wrote them as it stopped, and the others the start of their turn.
+function snapshotLines(turn: MetricsTurn | undefined, last: boolean): Map<number, MetricsLine> | undefined {
+	return last ? turn?.final ?? turn?.start : turn?.start;
+}
+
+// The turns of the game are the ones with metrics lines and the ones the
+// agent ended, so a turn that stopped before its end still counts. A game with
+// no metrics file still gets its snapshots, with every measure missing.
 export function measureGame(game: GameData): MeasureSnapshot[] {
 	const ended = game.records.flatMap((record) => record.event === "turn_ended" && record.player === game.player ? [record.turn] : []);
+	const turns = snapshotTurns([...ended, ...(game.metrics?.keys() ?? [])]);
+	const last = turns.at(-1);
 
-	return snapshotTurns(ended).map((turn) => ({
+	return turns.map((turn) => ({
 		turn,
-		...(game.metrics === undefined ? allMissing("no metrics file") : measureTurn(game.metrics.get(turn), game.player)),
+		...(game.metrics === undefined ? allMissing("no metrics file") : measureTurn(snapshotLines(game.metrics.get(turn), turn === last), game.player)),
 	}));
 }

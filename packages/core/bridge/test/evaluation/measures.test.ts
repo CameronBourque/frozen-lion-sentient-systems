@@ -160,8 +160,8 @@ describe("measureGame", () => {
 
 	test("measures each snapshot of the agent's turns, and marks a turn with no lines", () => {
 		const metrics = new Map([
-			[10, players(line(10, 0, { score: 30 }), line(10, 1, { score: 60 }))],
-			[11, players(line(11, 0, { score: 31 }), line(11, 1, { score: 61 }))],
+			[10, { start: players(line(10, 0, { score: 30 }), line(10, 1, { score: 60 })) }],
+			[11, { start: players(line(11, 0, { score: 31 }), line(11, 1, { score: 61 })) }],
 		]);
 		const game: GameData = { player: 0, records: RECORDS, metrics, warnings: [] };
 		const snapshots = measureGame(game);
@@ -169,6 +169,30 @@ describe("measureGame", () => {
 		expect(snapshots.map(({ turn }) => turn)).toEqual([10, 12]);
 		expect(snapshots[0].measures.scoreRatio).toBe(0.5);
 		expect(snapshots[1].missing[0]).toEqual({ name: "scoreRank", reason: "no metrics lines" });
+	});
+
+	test("reads the last snapshot from the final lines, and the others from the start lines", () => {
+		const metrics = new Map([
+			[10, { start: players(line(10, 0, { score: 30 }), line(10, 1, { score: 60 })), final: players(line(10, 0, { score: 90 }), line(10, 1, { score: 60 })) }],
+			[12, { start: players(line(12, 0, { score: 30 }), line(12, 1, { score: 60 })), final: players(line(12, 0, { score: 120 }), line(12, 1, { score: 60 })) }],
+		]);
+		const snapshots = measureGame({ player: 0, records: RECORDS, metrics, warnings: [] });
+
+		expect(snapshots.map(({ measures }) => measures.scoreRatio)).toEqual([0.5, 2]);
+	});
+
+	test("reads the last snapshot from the start lines when there are no final lines", () => {
+		const metrics = new Map([[12, { start: players(line(12, 0, { score: 30 }), line(12, 1, { score: 60 })) }]]);
+
+		expect(measureGame({ player: 0, records: RECORDS, metrics, warnings: [] }).at(-1)?.measures.scoreRatio).toBe(0.5);
+	});
+
+	test("ends at a turn with metrics lines that the agent never ended", () => {
+		const metrics = new Map([[13, { start: players(line(13, 0, { score: 30 }), line(13, 1, { score: 60 })) }]]);
+		const snapshots = measureGame({ player: 0, records: RECORDS, metrics, warnings: [] });
+
+		expect(snapshots.map(({ turn }) => turn)).toEqual([10, 13]);
+		expect(snapshots[1].measures.scoreRatio).toBe(0.5);
 	});
 
 	test("marks every measure missing in a game with no metrics file", () => {

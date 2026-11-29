@@ -53,20 +53,44 @@ describe("parseLog", () => {
 });
 
 describe("parseMetrics", () => {
-	test("keeps the last line of each turn and player", () => {
+	const REPLAY = "2026-11-28T13:00:00.000Z";
+
+	test("keeps every player of a write, by turn and point", () => {
 		const text = lines(
 			metricsLine(10, 0, 40),
 			metricsLine(10, 1, 55),
-			metricsLine(10, 0, 42),
 			metricsLine(20, 0, 70),
 		);
 		const { value: turns, warnings } = parseMetrics(text, "game.metrics.jsonl");
 
 		expect(warnings).toEqual([]);
 		expect([...turns.keys()]).toEqual([10, 20]);
-		expect(turns.get(10)?.get(0)?.score).toBe(42);
-		expect(turns.get(10)?.get(1)?.score).toBe(55);
-		expect([...(turns.get(20)?.keys() ?? [])]).toEqual([0]);
+		expect(turns.get(10)?.start?.get(0)?.score).toBe(40);
+		expect(turns.get(10)?.start?.get(1)?.score).toBe(55);
+		expect([...(turns.get(20)?.start?.keys() ?? [])]).toEqual([0]);
+	});
+
+	test("replaces a turn's whole write with a later one, so a player who left drops out", () => {
+		const text = lines(
+			metricsLine(10, 0, 40),
+			metricsLine(10, 1, 55),
+			metricsLine(10, 0, 42, { time: REPLAY }),
+		);
+		const players = parseMetrics(text, "game.metrics.jsonl").value.get(10)?.start;
+
+		expect([...(players?.keys() ?? [])]).toEqual([0]);
+		expect(players?.get(0)?.score).toBe(42);
+	});
+
+	test("keeps a turn's start and final writes apart", () => {
+		const text = lines(
+			metricsLine(10, 0, 40),
+			metricsLine(10, 0, 45, { point: "final", time: REPLAY }),
+		);
+		const turn = parseMetrics(text, "game.metrics.jsonl").value.get(10);
+
+		expect(turn?.start?.get(0)?.score).toBe(40);
+		expect(turn?.final?.get(0)?.score).toBe(45);
 	});
 
 	test("skips a line that doesn't match the schema, and keeps the good lines", () => {
@@ -77,7 +101,7 @@ describe("parseMetrics", () => {
 		);
 		const { value: turns, warnings } = parseMetrics(text, "game.metrics.jsonl");
 
-		expect([...(turns.get(10)?.keys() ?? [])]).toEqual([0]);
+		expect([...(turns.get(10)?.start?.keys() ?? [])]).toEqual([0]);
 		expect(warnings).toEqual([
 			"Skipped line 2 of game.metrics.jsonl, because it doesn't match the metrics line schema",
 			"Skipped line 3 of game.metrics.jsonl, because it isn't valid JSON",
