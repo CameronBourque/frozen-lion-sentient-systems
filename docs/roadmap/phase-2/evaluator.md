@@ -1,6 +1,6 @@
 # Evaluator
 
-Add `npm run evaluate`, which turns a game's metrics lines and log into the [skill measure](skill-measure.md) report, so the smoke test and the MVP gate each record a baseline. The design is in [evaluation.md](../../design/evaluation.md). Part of [phase 2](README.md).
+Add `npm run evaluate`, which turns a game's metrics lines and log into the [skill measure](skill-measure.md) report, so the smoke test and the MVP gate each record a baseline. The design is in [evaluation/](../../design/evaluation/README.md). Part of [phase 2](README.md).
 
 ## Tasks
 
@@ -15,4 +15,4 @@ Add `npm run evaluate`, which turns a game's metrics lines and log into the [ski
 
 ## Record
 
-- The command, where the report goes, and any measure the data can't give, in [evaluation.md](../../design/evaluation.md).
+- The command, where the report goes, and any measure the data can't give, in [evaluation/](../../design/evaluation/README.md).

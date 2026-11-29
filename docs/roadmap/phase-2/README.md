@@ -34,7 +34,7 @@ The finished steps are in [done/](done/README.md).
 | 14 | Anthropic Agent SDK runner | The agent runner, and the Anthropic Agent SDK runner behind a flag | `feat(core): run Claude agents through the Agent SDK` | Done. See [models.md](done/models.md#anthropic-agent-sdk-runner) |
 | 15 | Metrics line | A line with each player's score after each agent turn, for the baseline | `feat(core): add the metrics line` | Done. See [metrics.md](done/metrics.md#metrics-line) |
 | 16 | Yield and empire metrics | Yields, military strength, cities, population, techs, and civics | `feat(core): add yields and empire counts to the metrics` | Done. See [metrics.md](done/metrics.md#yield-and-empire-metrics) |
-| 17 | [Era and victory metrics](metrics-victories.md) | The era, era score, age, and progress toward each victory | `feat(core): add the era and victory progress to the metrics` | |
+| 17 | Era and victory metrics | The era, era score, age, and progress toward each victory | `feat(core): add the era and victory progress to the metrics` | Done. See [metrics.md](done/metrics.md#era-and-victory-metrics) |
 | 18 | [Skill measure](skill-measure.md) | How strong and reliable the agent's play is, apart from the sweat level targets | `docs: add the skill measure` | |
 | 19 | [Evaluator](evaluator.md) | `npm run evaluate`, which writes the skill measure report for a game | `feat(core): add the evaluator` | |
 | 20 | [Front-end probe](front-end-probe.md) | How the front end starts a game, and whether the core mod can drive it | `feat(core): report the front-end screen` | |

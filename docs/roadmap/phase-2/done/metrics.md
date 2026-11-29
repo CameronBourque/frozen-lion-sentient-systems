@@ -14,7 +14,7 @@ On 2026-11-28, 3 agent turns on a save at turn 391, with 18 living major players
 
 Score victory hid the Score tab, so the categories were checked against the raw counts of techs, civics, wonders, great people, and era score. They matched for the agent and two players it hadn't met.
 
-- The call, the file, and the rule for a repeated turn are in [design/evaluation.md](../../../design/evaluation.md#metrics-line), and the file's name in [design/core/logs.md](../../../design/core/logs.md).
+- The call, the file, and the rule for a repeated turn are in [design/evaluation/metrics-line.md](../../../design/evaluation/metrics-line.md), and the file's name in [design/core/logs.md](../../../design/core/logs.md).
 - The points per item, the score that lags its categories during a turn, and the check's results are in [findings/state/scoreboard.md](../../../findings/state/scoreboard.md#results).
 
 ## Yield and empire metrics
@@ -31,5 +31,22 @@ The game shows yields rounded down to a tenth, not to the nearest tenth. The met
 
 On 2026-11-28, `--end-turn-only --turns 1` on a save at turn 30, with 6 living major players, wrote one line for each player with every field. The agent's line matched the top bar, the **Reports** screen, the leader panel, and the tech and civic counts.
 
-- The calls, the rounding, and the two gold incomes are in [design/evaluation.md](../../../design/evaluation.md#metrics-line), and the runner in [design/agents/turn-loop/](../../../design/agents/turn-loop/README.md#runners).
+- The calls, the rounding, and the two gold incomes are in [design/evaluation/metrics-line.md](../../../design/evaluation/metrics-line.md), and the runner in [design/agents/turn-loop/](../../../design/agents/turn-loop/README.md#runners).
 - The top bar's rounding, with the raw values, is in [findings/state/player.md](../../../findings/state/player.md#results).
+
+## Era and victory metrics
+
+Pull request: feat(core): add the era and victory progress to the metrics.
+
+Each player's metrics line holds `era` and `victories`. The era is the era type, the era score, the age, and the era scores that the next normal and golden ages need, left out without Rise and Fall.
+
+The victories are the game's progress toward each victory that is on, with each count beside the number it needs: the science stages and light years, the visiting tourists, the capitals captured, the civs converted, and the diplomatic points.
+
+The state's victories section and the metrics share their rules through `Scripts/SentientSystemsCore_Victories.lua`.
+
+On 2026-11-28, `--end-turn-only --turns 1` on a save at turn 114, with 12 living major players and Gathering Storm, wrote one line for each player with both fields. On turn 115 the agent's era and victories matched its state, and each player's era score matched the Era Score category.
+
+The game's progress follows the counts for diplomatic, domination, and religion, but not for culture, and science read 0 until the game processed the turn.
+
+- The calls, the counts, and what is left out are in [design/evaluation/metrics-line.md](../../../design/evaluation/metrics-line.md#era), with the victories in its [victories](../../../design/evaluation/metrics-line.md#victories) section.
+- The progress of each victory, the domination rule, and the open culture and science questions are in [findings/state/victories/](../../../findings/state/victories/README.md), one file for each victory.

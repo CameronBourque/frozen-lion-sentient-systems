@@ -3,8 +3,7 @@
 // Scripts/State/SentientSystemsCore_StatePlayerEra.lua.
 
 import { z } from "zod";
-
-const AGE = z.enum(["dark", "normal", "golden", "heroic"]);
+import { AGE } from "../schemas.js";
 
 export const ERA = z.object({
 	type: z.string().describe("The era, such as ERA_RENAISSANCE."),

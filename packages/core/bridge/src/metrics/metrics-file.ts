@@ -1,5 +1,5 @@
 // Appends the metrics lines after an agent turn ends, to a file next to the
-// game's log file. docs/design/evaluation.md has the design.
+// game's log file. docs/design/evaluation/metrics-line.md has the design.
 
 import fs from "node:fs";
 import type { Logger } from "../log.js";

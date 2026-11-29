@@ -56,7 +56,7 @@ sweat/
 	super-sweat.md
 ```
 
-`neutral.md` has no slant in its priorities. Runs that compare models or measure [skill](evaluation.md) use it, so the personality doesn't skew the numbers.
+`neutral.md` has no slant in its priorities. Runs that compare models or measure [skill](evaluation/README.md) use it, so the personality doesn't skew the numbers.
 
 An agent at runtime is a slot ID, a personality file, a sweat level, and a memory folder. There are no separate agent definitions and no subagents for strategy, tactics, or narration. A deep strategic review with a stronger model is a mode inside the same agent loop, and it uses the same memory.
 

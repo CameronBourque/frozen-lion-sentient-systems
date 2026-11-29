@@ -20,7 +20,7 @@ The review uses three things that need no grade:
 
 ## Metrics
 
-The review reads the metrics lines and the agent numbers from the log, and compares the agent with the other players through the relative measures and the targets for its sweat level. All of them are in [evaluation.md](../evaluation.md).
+The review reads the metrics lines and the agent numbers from the log, and compares the agent with the other players through the relative measures and the targets for its sweat level. All of them are in [evaluation/](../evaluation/README.md).
 
 ## Steps
 
