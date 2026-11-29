@@ -66,7 +66,11 @@ The report holds the agent's reliability numbers beside the measures, for the wh
 
 ## Report
 
-`npm run evaluate -- <log file>` reads one game's log file and the `.metrics.jsonl` file with the same name. It writes the report next to them, as `<name>.evaluation.json` and `<name>.evaluation.md`.
+`npm run evaluate -- <log file>` reads one game's log file and the `.metrics.jsonl` file with the same name. It writes the report next to them, as `<name>.evaluation.json` and `<name>.evaluation.md`, and a rerun replaces both.
+
+A relative path is read from the folder `npm` was started in, so a path from the repo root works.
+
+`writeReport` in `src/evaluation/report.ts` builds and writes the report, and `scripts/evaluate.ts` only prints its warnings and the files it wrote.
 
 The agent's player is the `player` of the log's `turn_ended` records, because the metrics lines don't mark which player is the agent. A log with no `turn_ended` record has no agent to measure, so the command writes no report and exits with code 1 and a message that says why.
 
@@ -82,13 +86,18 @@ The JSON file holds these fields:
 
 - `game`, the log file's name, and `player`, the agent's player ID,
 - `models`, the model IDs from the `model_call` records,
-- `lastTurn`, the last turn with a metrics line,
+- `lastTurn`, the game's last turn, which is the last snapshot's turn,
 - `snapshots`, one for each snapshot turn, each with its `turn`, its `measures`, and the `reliability` numbers of its window,
-- `reliability`, the numbers for the whole game.
+- `reliability`, the numbers for the whole game,
+- `warnings`, the lines the evaluator skipped and the files it couldn't read, which the command prints too.
 
 A missing number is `null`. Each snapshot and each `reliability` has a `missing` list that names each missing number and its reason, such as `median is 0` or `no metrics lines`.
 
-The Markdown file starts with the game, the player, the models, and the last turn. A table of the measures follows, with the rows that [snapshot turns](#snapshot-turns) names, and a table of the reliability numbers for the whole game. A missing number shows as `missing`.
+The Markdown file starts with the game, the player, the models, and the last turn. A table of the measures follows, with the rows that [snapshot turns](#snapshot-turns) names, and a table of the reliability numbers for the whole game.
+
+A table of the models follows, with each model's calls, turns, and tokens and cost per turn. A missing number shows as `missing`.
+
+Only the Markdown rounds. The ratios have 2 decimals, the failed action rate is a percentage with 1 decimal, the counts and tokens are whole numbers, and the cost is in dollars with 3 decimals. The JSON keeps every digit.
 
 ## Open questions
 
