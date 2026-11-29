@@ -6,7 +6,7 @@ How we measure an agent's game: the numbers the bridge records, the relative mea
 | --- | --- |
 | [metrics-line.md](metrics-line.md) | The numbers the bridge records for every player after each agent turn, and the calls that give them |
 | [measures.md](measures.md) | The relative measures, and the target band for each sweat level |
-| [skill-measure.md](skill-measure.md) | How strong the agent's play is, apart from the sweat level targets |
+| [skill-measure.md](skill-measure.md) | How strong and how reliable the agent's play is, apart from the sweat level targets |
 
 ## Record now, judge later
 

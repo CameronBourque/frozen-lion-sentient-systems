@@ -1,6 +1,6 @@
 # Skill measure
 
-How strong the agent's play is, from the [metrics line](metrics-line.md), apart from the sweat level targets. Each game gets a baseline that later runs and other models compare with.
+How strong the agent's play is, from the [metrics line](metrics-line.md), and how reliable, from the log, apart from the sweat level targets. Each game gets a baseline that later runs and other models compare with.
 
 The [targets](measures.md#targets) judge an agent by its distance from its sweat level's band, so a balanced agent far ahead of every rival misses its target. The skill measure judges only strength. Higher is better on every measure, whatever the sweat level.
 
@@ -50,6 +50,29 @@ A measure is left out of a snapshot, and the report marks it missing, in these c
 
 The other measures of that snapshot still count, so one missing number doesn't drop the whole turn.
 
+## Reliability
+
+The reliability numbers show how cleanly the agent played its turns, from the [agent numbers](README.md#agent-numbers) in the game's log. The evaluator reads them from these log events, for the agent's player:
+
+- **Failed action rate.** The `action` records with `ok` false, over all the agent's `action` records. A blocked `end_turn` counts as a failed action, as [failure-handling.md](../agents/turn-loop/failure-handling.md) says.
+- **Forced turns.** The number of `turn_forced` records, with a count for each `limit`.
+- **Stopped turns.** The number of `turn_stopped` records, which include a stop at a [spending limit](../agents/turn-loop/stopping.md).
+- **Cost per turn.** The `cost` of the `model_call` records, over the turns that ended. The input and output tokens per turn sit beside it.
+
+A turn that ended is a game turn with a `turn_ended` record. A turn that the game starts again counts once.
+
+The evaluator gives each number for the whole game, and for each 10 turns that end at a snapshot turn, so the reliability numbers line up with the measures.
+
+The `action` and `model_call` records are at the `decisions` level, which is the default [log level](../core/logs.md). A log at `info` or quieter holds neither, and the report marks those numbers missing.
+
+A model with no price logs no `cost`, as on a [subscription plan](../core/subscription-token.md). The report then shows the tokens per turn and marks the cost missing.
+
+A `model_call` record carries no player. The evaluator gives each call to the agent's next `turn_ended` record, which holds while one agent plays.
+
+## Open questions
+
+- With several agents in a game, `model_call` needs the player, so the cost and tokens go to the right agent.
+
 ## Decisions
 
 | Decision | Reason |
@@ -60,3 +83,6 @@ The other measures of that snapshot still count, so one missing number doesn't d
 | The Markdown table shows every 50th turn, and the JSON every snapshot | The table stays short enough to read, and the JSON keeps the curve |
 | Cities and population carry both the count and the ratio | The count reads on its own, and the ratio compares across map sizes |
 | A ratio with a median or highest number of 0 is left out and marked missing | Dividing by 0 gives no number, and the rest of the snapshot still counts |
+| The reliability numbers come from the log's `action`, `turn_forced`, `turn_stopped`, `model_call`, and `turn_ended` records | The bridge already writes them at the default level, so no new logging is needed |
+| Each reliability number is given for the game and for each 10 turns | The windows line up with the snapshots, so a rise in failures shows beside the measures of the same turns |
+| Cost per turn counts only the turns that ended | A stopped or cancelled turn plays again, and its calls add to the turn that ends |
