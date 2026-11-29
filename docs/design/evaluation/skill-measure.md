@@ -22,6 +22,8 @@ The snapshots use the game's turn number, with no change for game speed, because
 
 Every 10 turns gives a curve that shows where the agent fell ahead or behind, and a short test run still gets a few snapshots. The report's JSON holds every snapshot. Its Markdown table shows every 50th turn and the last turn, so a full game stays about 10 rows.
 
+The game's turns are the ones the agent ended, from its `turn_ended` records. The snapshots start at the first multiple of 10 at or after the log's first turn, so a log that starts after a load still lines up with other runs.
+
 For each turn and player, the evaluator reads the last metrics line, as [metrics-line.md](metrics-line.md#turns-and-failures) says.
 
 ## Measures
@@ -38,6 +40,10 @@ The evaluator computes these measures for the agent at each snapshot turn:
 
 The score is the one from the start of the turn, as the metrics line records it. The yields are the rounded numbers that the line holds.
 
+Players with the same score share a place, so two players tied for the lead both rank 1. The median of an even number of players is the mean of the two middle numbers.
+
+`measureGame` in `src/evaluation/measures.ts` computes the measures. Each ratio is a rule in its table, with the number it reads and whether it compares with the highest or the median.
+
 Cities and population carry the raw count beside the ratio. The count is easy to read on its own, and the ratio still compares when the map size or the player count changes.
 
 ## Missing numbers
@@ -46,7 +52,9 @@ A measure is left out of a snapshot, and the report marks it missing, in these c
 
 - The reference players' median or highest number is 0, such as culture in the first turns.
 - The game has no metrics lines for that turn, because the bridge logged `metrics_failed`.
-- No other major player is alive.
+- No other major player is alive. The city and population counts still count, and the rank and the ratios are missing.
+- The agent has no metrics line for that turn.
+- The game has no metrics file.
 
 The other measures of that snapshot still count, so one missing number doesn't drop the whole turn.
 
@@ -116,4 +124,5 @@ The Markdown file starts with the game, the player, the models, and the last tur
 | The report goes next to the game's log file, as JSON and as Markdown | The game's files stay in one place. The JSON is for code that compares runs, and the Markdown is for a person |
 | The agent's player comes from the `turn_ended` records | The metrics lines list every player the same way, and only the agent ends turns through the bridge |
 | A missing number is `null` with a reason, and the report is still written | One missing number or file doesn't hide the rest of the game |
+| Players with the same score share a place in score | A tie for the lead is still the lead, so the rank doesn't depend on the order of the lines |
 | A bad line in the log or the metrics file is skipped with a warning | A game that crashes mid-write can leave a cut-off last line, and one bad line shouldn't stop the report |
