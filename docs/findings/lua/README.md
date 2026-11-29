@@ -6,5 +6,6 @@ The Lua states in the running game, what each one can call, and how the list cha
 | --- | --- |
 | [contexts.md](contexts.md) | Lua states and what each one can call |
 | [dialect.md](dialect.md) | The game's Lua against Lua 5.1.5: version, numbers, library functions, and errors |
+| [front-end.md](front-end.md) | The calls that set up and start a game from the main menu, auto-start, and the terms screens |
 | [patterns.md](patterns.md) | How the game's Lua matches the character classes of a pattern against UTF-8 text |
 | [state-list.md](state-list.md) | The Lua state list, and how it changes over a session and during a load |

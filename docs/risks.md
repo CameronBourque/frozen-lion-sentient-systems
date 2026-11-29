@@ -13,7 +13,7 @@ What could go wrong, what it would cost, and the fallback. Open questions that a
 
   Commands then fail or run in the wrong state. Fallback or mitigation: The core mod's `GAME_READY` line drops the bridge's state list after each load, so the next command lists the states again.
 
-  Each command checks its state with `ContextPtr:GetID()`. On `ERR:Invalid Lua State`, the bridge lists the states again. Tracked in: [lua/state-list.md](findings/lua/state-list.md#state-list-over-a-session), question 1.
+  Each command checks its state with `ContextPtr:GetID()`. On `ERR:Invalid Lua State`, the bridge lists the states again. Tracked in: [lua/state-list.md](findings/lua/state-list.md#state-list-over-a-session).
 - **The tuner closes in hotseat.** Impact: Agents can't act in a hotseat game, so you can't play alongside agents. Fallback or mitigation: Phase 0 and the MVP stay single player.
 
   A later test puts an agent in a computer slot with the native AI held back. See [slot-type.md](design/agents/slot-type.md#computer-slot-test). Backups: live reload of a UI Lua file for input with `Lua.log` for output, then a hook DLL. Tracked in: [tuner/multiplayer.md](findings/tuner/multiplayer.md#hotseat).

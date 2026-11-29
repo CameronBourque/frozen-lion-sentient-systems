@@ -52,6 +52,10 @@ describe("describeEvent", () => {
 		expect(describeEvent({ type: "game_ready", turn: 1 })).toEqual({ level: "info", event: "game_ready", msg: "The game is ready on turn 1", fields: { turn: 1 } });
 	});
 
+	test("names the turn the player exited on", () => {
+		expect(describeEvent({ type: "game_exit", turn: 12 })).toEqual({ level: "info", event: "game_exit", msg: "The player exited to the main menu on turn 12", fields: { turn: 12 } });
+	});
+
 	test("warns about a game option that's off", () => {
 		expect(describeEvent({ type: "option_off", option: "QuickCombat" })).toEqual({
 			level: "warn",
@@ -107,6 +111,10 @@ describe("parseLine", () => {
 
 	test("reads the turn of a game line", () => {
 		expect(parseLine("[SENTIENTSYSTEMS] GAME_READY 152")).toEqual({ result: "event", event: { type: "game_ready", turn: 152 } });
+	});
+
+	test("reads the turn of an exit line", () => {
+		expect(parseLine("[SENTIENTSYSTEMS] GAME_EXIT 40")).toEqual({ result: "event", event: { type: "game_exit", turn: 40 } });
 	});
 
 	test("reads the option of an option line", () => {
@@ -217,6 +225,7 @@ describe("parseLine", () => {
 		{ name: "a game line with nil", line: "[SENTIENTSYSTEMS] GAME_READY nil", reason: "GAME_READY needs one turn, and got \"nil\"" },
 		{ name: "a negative turn", line: "[SENTIENTSYSTEMS] GAME_READY -1", reason: "GAME_READY needs one turn, and got \"-1\"" },
 		{ name: "two turns", line: "[SENTIENTSYSTEMS] GAME_READY 1 2", reason: "GAME_READY needs one turn, and got \"1 2\"" },
+		{ name: "an exit line with no turn", line: "[SENTIENTSYSTEMS] GAME_EXIT", reason: "GAME_EXIT needs one turn, and got \"\"" },
 		{ name: "an option line with no option", line: "[SENTIENTSYSTEMS] OPTION_OFF", reason: "OPTION_OFF needs one option, and got \"\"" },
 		{ name: "an option with a dot", line: "[SENTIENTSYSTEMS] OPTION_OFF Quick.Combat", reason: "OPTION_OFF needs one option, and got \"Quick.Combat\"" },
 		{ name: "two options", line: "[SENTIENTSYSTEMS] OPTION_OFF QuickCombat QuickMovement", reason: "OPTION_OFF needs one option, and got \"QuickCombat QuickMovement\"" },

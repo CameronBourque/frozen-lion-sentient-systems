@@ -69,6 +69,7 @@ export interface TurnOptions {
 // aborted with no reason is a game load.
 const CANCEL_TEXT = {
 	load: "a game loaded",
+	exit: "the player exited to the main menu",
 	stop: "the bridge is stopping",
 };
 
@@ -212,7 +213,7 @@ async function reachLimit(agent: Agent, context: LoopContext, limit: keyof Limit
 type StopFields = Omit<LogEventFields<"turn_stopped">, "player" | "reason">;
 
 function cancelTurn(logger: Logger, agent: Agent, signal: AbortSignal): TurnResult {
-	const reason: CancelReason = signal.reason === "stop" ? "stop" : "load";
+	const reason: CancelReason = signal.reason === "stop" ? "stop" : signal.reason === "exit" ? "exit" : "load";
 
 	logger.info("turn_cancelled", `Player ${agent.playerID}'s turn was cancelled, because ${CANCEL_TEXT[reason]}`, { player: agent.playerID });
 

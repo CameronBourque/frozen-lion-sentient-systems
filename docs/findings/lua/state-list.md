@@ -1,13 +1,12 @@
 # Lua state list
 
-Status: open. The state list, how it changes over a session, and what the tuner does during a load are confirmed in a running game on Windows. Whether a mod can run Lua in the front end, and whether Lua can press the loading screen's button, are open.
+Status: confirmed. The state list, how it changes over a session, and what the tuner does during a load are confirmed in a running game on Windows.
 
 The Lua states the tuner lists in a running game, and how the list changes when the player opens menus, quits to the main menu, or loads a save. What each state can call is in [lua/contexts.md](contexts.md).
 
 ## Questions
 
-1. Can a mod run Lua in the front end, so that it can report when the player moves between the main menu, the setup screen, and a game?
-2. Can Lua start a loaded game from the loading screen, in place of the player's click on its button? A tool that starts test presets needs this, because commands return nothing until after the click. The game clicks it for the player in some cases. See [state list over a session](#state-list-over-a-session).
+None open.
 
 ## What we know now
 
@@ -25,7 +24,7 @@ The Lua states the tuner lists in a running game, and how the list changes when 
   FireTuner reconnects too, and goes back to `Main State`. `Lua.log` has the two events in this order in every load. Confirmed, two loads, 2026-10-23.
 - **Auto-click.** `OnLoadGameViewStateDone` in `<game>\Base\Assets\UI\FrontEnd\LoadScreen.lua` clicks the button for the player in a resync load, in any multiplayer game, hotseat included, in World Builder, and when `Automation.IsAutoStartEnabled()` is true.
 
-  Then both events fire one after the other. From game files, 2026-10-23.
+  Then both events fire one after the other. From game files, 2026-10-23. A launch from the main menu turns on that flag, as [front-end.md](front-end.md#auto-start) describes.
 - **Indexes after a load.** After a reload of the same save, all 122 in-game states other than `Main State` and `DebugHotloadCache` had their old indexes.
 
   The core mod's state adds one: with the mod on, `SentientSystemsCore_UI` is 109, and every state after it moves up by one, so `InGame` is 120, not 119. Confirmed, 2026-10-21 and 2026-10-23.
