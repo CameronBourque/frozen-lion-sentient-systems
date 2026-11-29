@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.45.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.44.0...core-v0.45.0) (2026-11-29)
+
+
+### Features
+
+* **core:** report the exit to the main menu ([#171](https://github.com/CameronBourque/frozen-lion-sentient-systems/issues/171)) ([1bf232b](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/1bf232baa729a2414104b1e855c2d45a8f84f660))
+
 ## [0.44.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.43.0...core-v0.44.0) (2026-11-29)
 
 
