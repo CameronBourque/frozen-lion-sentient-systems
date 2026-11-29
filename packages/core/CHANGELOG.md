@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.42.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.41.0...core-v0.42.0) (2026-11-29)
+
+
+### Features
+
+* **core:** add yields and empire counts to the metrics ([#164](https://github.com/CameronBourque/frozen-lion-sentient-systems/issues/164)) ([535ffbd](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/535ffbd29f0e94a0a1ffe3aa8b37d1652c021444))
+
 ## [0.41.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.40.0...core-v0.41.0) (2026-11-28)
 
 
