@@ -1,10 +1,10 @@
 # Metrics line
 
-The numbers the bridge records for every living major player after each agent turn, for the [game review](../decision-support/game-review.md). How the review judges them is in [measures.md](measures.md).
+The numbers the bridge records for every living major player at the start of each agent turn, for the [game review](../decision-support/game-review.md). How the review judges them is in [measures.md](measures.md).
 
-After each agent turn ends, the bridge writes one metrics line for each living major player to a file next to the game's [log file](../core/logs.md), with the same name and the ending `.metrics.jsonl`. The two files of a game pair up by name. A line holds these numbers:
+At the start of each agent turn, before the model plays, the bridge writes one metrics line for each living major player to a file next to the game's [log file](../core/logs.md), with the same name and the ending `.metrics.jsonl`. The two files of a game pair up by name. A line holds these numbers:
 
-- the turn, the era, and the checkpoint ID of the turn,
+- the turn, the point, the time of the write, the era, and the checkpoint ID of the turn,
 - the score and its 7 categories, as the Score tab shows them,
 - science, culture, and faith per turn, the gold balance, and gold per turn both before and after upkeep,
 - production and food per turn, summed over the player's cities,
@@ -70,11 +70,23 @@ Numbers the line already holds, such as techs and military strength, aren't repe
 
 ## Turns and failures
 
-The checkpoint ID lets the review follow only the lines of the branch that finished the game, because turns repeat after a reload. Phase 2 has no checkpoint IDs, so its lines carry the turn only.
+The checkpoint ID lets the review follow only the lines of the branch that finished the game, because turns repeat after a reload. Phase 2 has no checkpoint IDs, so its lines carry the turn only, and the lines of turns that a load to an earlier save undid stay in the review.
 
-A turn that the game starts again, after it cancels the end turn, writes its lines again. The review keeps the last line for each turn and player.
+Each line's `point` says when it was written. `start` lines come at the start of each agent turn, so a game's lines begin at its first turn, and a log that starts after a load begins at the loaded turn.
 
-The score on a line is the one from the start of the turn, and its categories are from the end, because the game updates the categories at once and the score only when it processes the turn. See [scoreboard.md](../../findings/state/scoreboard.md#score-tab). So the categories of the agent's own line can add up to more than its score.
+`final` lines come once when the bridge stops, for the turn the game is on then, so the last turn of a run has its numbers after the agent played.
+
+Every line of one write has the same `time`, so the evaluator can tell two writes of one turn apart.
+
+A turn writes its `start` lines once in a bridge run. A turn that the game starts again, after it cancels the end turn, writes none, as the agent has already played part of it. So does the turn a load lands on, as a save can come from the middle of a turn.
+
+The turns after a load replay the game, so they write their `start` lines again. The review keeps the latest write for each turn and point, so a player who left the game drops out of a replayed turn.
+
+The file holds the writes in the order they were made, so the latest is the last one in the file, whatever its `time`.
+
+The game updates the score categories at once and the score only when it processes the turn, as [scoreboard.md](../../findings/state/scoreboard.md#score-tab) says.
+
+At the start of a turn the game has processed both, so the score and its categories agree. A `final` line comes in the middle of a turn, so the categories of the agent's own line can add up to more than its score.
 
 When the metrics can't be read or written, or there is no log file to put them next to, the bridge logs `metrics_failed` as a warning and writes no lines for that turn, so the game goes on.
 
@@ -87,5 +99,9 @@ When the metrics can't be read or written, or there is no log file to put them n
 | Decision | Reason |
 | --- | --- |
 | The bridge writes a metrics line for each player on each turn | The lines are small, and they show where the agent fell behind without the full state |
+| The lines are written at the start of each agent turn, and once more when the bridge stops | Every game starts from its first turn, and the score and its categories agree. The stop keeps the last turn's numbers after the agent played |
+| Each line carries its point and the time of its write | A turn can have a start write, a replay after a load, and a final write, and the evaluator needs to keep them apart |
+| The review keeps the latest write of each turn and point, by its place in the file | A replayed turn's whole write replaces the old one, so a player who left drops out. The file's order can't move with the clock, as a `time` can |
+| A turn started again, or loaded onto, keeps the `start` lines it already has | The agent may have played part of it, so a second write would label a mid-turn reading as the start. Lines tied to a save would replace this, as memory and journals will be |
 | The metrics include players the agent has not met | The agent never reads the file during the game, and the review needs every player to rank the agent |
 | Each line carries a checkpoint ID | After a reload, the review follows the branch that finished the game |

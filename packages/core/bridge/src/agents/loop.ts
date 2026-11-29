@@ -1,11 +1,12 @@
-// Plays one agent turn: reads the state and memory, has the runner play the
-// turn message, ends the turn with force at a limit, and writes the metrics.
+// Plays one agent turn: writes the metrics, reads the state and memory, has the
+// runner play the turn, and ends it with force at a limit.
 // docs/design/agents/turn-loop/README.md has the design.
 
 import type { Client } from "@modelcontextprotocol/client";
 import { endTurn } from "../actions/turn.js";
 import type { Limits, ModelSetting } from "../config.js";
-import type { LogFields, Logger } from "../log.js";
+import type { Logger } from "../log.js";
+import { type LogEventFields, logEvent } from "../log-events.js";
 import type { ToolContext } from "../mcp/context.js";
 import { readMemory, startMemory } from "../memory/store.js";
 import { writeMetrics } from "../metrics/metrics-file.js";
@@ -29,6 +30,8 @@ export interface Agent {
 	first: boolean;
 	// The game turn of its last end turn that went through.
 	endedTurn?: number;
+	// The game turns it wrote start metrics lines for since the bridge started.
+	metricsTurns: Set<number>;
 }
 
 export interface LoopContext {
@@ -110,6 +113,15 @@ export async function playTurn(agent: Agent, context: LoopContext, { again = fal
 		return { ended: false, skipped: true };
 	}
 
+	// At the start, so a game's lines begin at its first turn, and the score
+	// and its categories agree, as the game has processed both. A turn started
+	// again, or loaded onto again, keeps its first lines, as it may be partly
+	// played. The turns after a load replay the game, so they write again.
+	if (!again && !(agent.first && agent.metricsTurns.has(turn))) {
+		await writeMetrics(client, logger, { turn, point: "start", time: now() });
+		agent.metricsTurns.add(turn);
+	}
+
 	// The first turn moves memory from another game aside.
 	const read = agent.first ? startMemory(agent.memoryFolder, turn, now()) : readMemory(agent.memoryFolder, now());
 
@@ -121,7 +133,7 @@ export async function playTurn(agent: Agent, context: LoopContext, { again = fal
 
 	if (result.ended) {
 		agent.endedTurn = turn;
-		await writeMetrics(client, logger, turn);
+		logEvent(logger, "turn_ended", `Player ${agent.playerID} ended turn ${turn}`, { player: agent.playerID, turn });
 	}
 
 	return result;
@@ -180,7 +192,7 @@ async function reachLimit(agent: Agent, context: LoopContext, limit: keyof Limit
 		return stopTurn(logger, agent, `${reason}, and the forced end turn failed: ${result.reason}`, { limit });
 	}
 
-	logger.warn("turn_forced", `Player ${player}'s turn was ended with force: ${reason}`, { player, reason, limit });
+	logEvent(logger, "turn_forced", `Player ${player}'s turn was ended with force: ${reason}`, { player, reason, limit });
 
 	const blockers = result.skipped?.list ?? [];
 	const units = result.skipped?.units ?? [];
@@ -196,6 +208,9 @@ async function reachLimit(agent: Agent, context: LoopContext, limit: keyof Limit
 	return { ended: true };
 }
 
+// The fields a stopped turn adds to its turn_stopped record.
+type StopFields = Omit<LogEventFields<"turn_stopped">, "player" | "reason">;
+
 function cancelTurn(logger: Logger, agent: Agent, signal: AbortSignal): TurnResult {
 	const reason: CancelReason = signal.reason === "stop" ? "stop" : "load";
 
@@ -204,14 +219,14 @@ function cancelTurn(logger: Logger, agent: Agent, signal: AbortSignal): TurnResu
 	return { ended: false, cancelled: true };
 }
 
-function stopTurn(logger: Logger, agent: Agent, reason: string, fields: LogFields = {}): TurnResult {
-	logger.warn("turn_stopped", `Player ${agent.playerID}'s turn stopped without an end turn: ${reason}`, { player: agent.playerID, reason, ...fields });
+function stopTurn(logger: Logger, agent: Agent, reason: string, fields: StopFields = {}): TurnResult {
+	logEvent(logger, "turn_stopped", `Player ${agent.playerID}'s turn stopped without an end turn: ${reason}`, { player: agent.playerID, reason, ...fields });
 
 	return { ended: false, reason };
 }
 
 // The bridge stops once the turn returns, as it does for the stop key.
-function stopRun(logger: Logger, agent: Agent, reason: string, fields: LogFields = {}): TurnResult {
+function stopRun(logger: Logger, agent: Agent, reason: string, fields: StopFields = {}): TurnResult {
 	stopTurn(logger, agent, reason, { ...fields, stopRun: true });
 
 	return { ended: false, reason, stopRun: true };

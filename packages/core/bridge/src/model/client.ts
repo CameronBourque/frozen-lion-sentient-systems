@@ -2,6 +2,7 @@
 // The caller runs the tools. docs/design/core/model-client.md has the design.
 
 import { APICallError, type JSONSchema7, type LanguageModel, type ModelMessage, RetryError, type ToolSet, jsonSchema, streamText, tool } from "ai";
+import { z } from "zod";
 import { type Effort, KEY_VARIABLES, type Provider } from "../config.js";
 import type { RunMode } from "./providers/provider.js";
 
@@ -29,13 +30,15 @@ export interface ToolCall {
 	input: unknown;
 }
 
-// inputTokens counts every input token, cached or not.
-export interface Usage {
-	inputTokens: number;
-	cacheReadTokens: number;
-	cacheWriteTokens: number;
-	outputTokens: number;
-}
+// A model_call log record carries these fields, so they are a schema.
+export const USAGE = z.object({
+	inputTokens: z.number().describe("Every input token, cached or not."),
+	cacheReadTokens: z.number(),
+	cacheWriteTokens: z.number(),
+	outputTokens: z.number(),
+});
+
+export type Usage = z.infer<typeof USAGE>;
 
 // messages are the reply as the SDK records it, reasoning included, which
 // the next call in the turn sends back as they are.

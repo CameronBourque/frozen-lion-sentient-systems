@@ -49,10 +49,13 @@ With `--mcp`, the bridge skips the [picker](../../core/picker.md), logs `agents_
    An `again` signal still plays, because the game cancelled the end and the turn number stays the same. Its turn message tells the model so, because a model can't tell on its own, as [agent-runs.md](../../../findings/agent-runs.md#second-run) shows.
 
    Only an end turn that goes through counts, so a turn that stops plays again on the next signal.
-3. It reads the agent's [memory](../../memory.md). On the agent's first turn after the bridge starts or a [game loads](../game-load.md#cancel-and-reset), it calls `startMemory`, so [stale memory](../../memory.md#stale-memory) moves aside. On later turns, it calls `readMemory`. It logs each warning either returns as `memory_warning`.
-4. It hands the [turn message](../prompt.md#two-calls) to the run mode's [runner](#runners), which plays the turn's tool calls.
-5. It turns how the runner's turn ended into the turn's result: it keeps the game turn on the agent after an `end_turn` that goes through, ends the turn with `force` at a limit, stops the turn or the run, or cancels it.
-6. After a turn that ends, it writes the [metrics lines](../../evaluation/metrics-line.md) for that game turn.
+3. It writes the `start` [metrics lines](../../evaluation/metrics-line.md) for the game turn, before the model plays, so a turn that stops or fails still has them. A turn started again, or the first turn after a load when it already has them, skips this, so its lines stay the ones from its real start.
+4. It reads the agent's [memory](../../memory.md). On the agent's first turn after the bridge starts or a [game loads](../game-load.md#cancel-and-reset), it calls `startMemory`, so [stale memory](../../memory.md#stale-memory) moves aside. On later turns, it calls `readMemory`. It logs each warning either returns as `memory_warning`.
+5. It hands the [turn message](../prompt.md#two-calls) to the run mode's [runner](#runners), which plays the turn's tool calls.
+6. It turns how the runner's turn ended into the turn's result: it keeps the game turn on the agent after an `end_turn` that goes through, ends the turn with `force` at a limit, stops the turn or the run, or cancels it.
+7. After a turn that ends, it logs `turn_ended` with the game turn.
+
+When the bridge stops, `stop` in `src/agents/turn-signal.ts` writes the `final` metrics lines once the running turns end, if a turn started since the last game load.
 
 ## Runners
 

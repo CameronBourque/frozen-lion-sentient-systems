@@ -14,7 +14,7 @@ Rules for code in every package. Each architecture rule links to the design deci
 - [The API key never goes into a game setup parameter](../design/core/settings.md).
 - [A file format change bumps that file's schema version and ships a migration](../design/versioning.md#bump-rules).
 - [A helper that several core mod scripts share lives in the smallest file that every caller loads](../design/core/mod/README.md#decisions).
-- [A schema that several bridge files share lives in `src/schemas.ts`](../design/core/bridge.md#decisions).
+- [A schema that several bridge files share lives in `src/schemas.ts`, and a log event's fields in `src/log-events.ts`](../design/core/bridge.md#decisions).
 
 ## Conventions
 

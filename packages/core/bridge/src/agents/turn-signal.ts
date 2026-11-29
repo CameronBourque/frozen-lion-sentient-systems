@@ -6,6 +6,7 @@ import type { CoreEvent } from "../events.js";
 import type { Knowledge } from "../knowledge.js";
 import type { MemorySource, ToolContext } from "../mcp/context.js";
 import { connectClient, toolDefinitions } from "../mcp/in-process.js";
+import { writeFinalMetrics } from "../metrics/metrics-file.js";
 import { createServer } from "../mcp/server.js";
 import { DEFAULT_PROFILE, systemPrompt } from "./prompt.js";
 import { type Agent, type CancelReason, type LoopContext, playTurn } from "./loop.js";
@@ -20,8 +21,8 @@ export interface SignalContext extends LoopContext {
 	onStopRun?: (reason: string) => void;
 }
 
-// onEvent handles the core mod's events. stop cancels the running turns and
-// settles once they end, and no turn starts after it.
+// onEvent handles the core mod's events. stop cancels the running turns, writes
+// the final metrics, and settles once they end, and no turn starts after it.
 export interface TurnSignal {
 	onEvent: (event: CoreEvent) => Promise<void>;
 	stop: () => Promise<void>;
@@ -44,6 +45,9 @@ export function turnSignal(context: SignalContext): TurnSignal {
 	const loaded = new Set<number>();
 	let stopped = false;
 	let ended = 0;
+	// Whether a turn started in the game that is loaded, so a bridge that
+	// stops at the main menu writes no final metrics.
+	let playedSinceLoad = false;
 
 	const cancelAll = (reason: CancelReason): void => running.forEach(({ controller }) => controller.abort(reason));
 
@@ -52,6 +56,7 @@ export function turnSignal(context: SignalContext): TurnSignal {
 			const agent = agents.get(playerId) ?? await buildAgent(context, playerId);
 
 			agents.set(playerId, agent);
+			playedSinceLoad = true;
 
 			// The loaded game may be an earlier save of the same turn, or
 			// another game, so the agent starts over as it does on a restart.
@@ -63,7 +68,6 @@ export function turnSignal(context: SignalContext): TurnSignal {
 			const result = await playTurn(agent, context, { again, signal });
 
 			if (result.ended) {
-				logger.info("turn_ended", `Player ${playerId} ended turn ${agent.endedTurn}`, { player: playerId, turn: agent.endedTurn });
 				ended += 1;
 				context.onTurnEnded?.(ended);
 			} else if ("stopRun" in result && result.stopRun === true) {
@@ -82,11 +86,16 @@ export function turnSignal(context: SignalContext): TurnSignal {
 		stopped = true;
 		cancelAll("stop");
 		await Promise.all([...running.values()].map(({ done }) => done));
+
+		if (playedSinceLoad) {
+			await writeFinalMetrics(context.client, logger, context.now());
+		}
 	};
 
 	const onEvent = async (event: CoreEvent): Promise<void> => {
 		if (event.type === "game_ready") {
 			agents.forEach((_, playerId) => loaded.add(playerId));
+			playedSinceLoad = false;
 			cancelAll("load");
 
 			return;
@@ -137,5 +146,5 @@ async function buildAgent(context: SignalContext, playerID: number): Promise<Age
 	const toolContext: ToolContext = { client, player: () => Promise.resolve({ ok: true, playerID }), memory, logger };
 	const tools = await connectClient(createServer(toolContext));
 
-	return { playerID, system: system.text, tools, definitions: await toolDefinitions(tools), memoryFolder: memory(playerID), toolContext, first: true };
+	return { playerID, system: system.text, tools, definitions: await toolDefinitions(tools), memoryFolder: memory(playerID), toolContext, first: true, metricsTurns: new Set() };
 }
