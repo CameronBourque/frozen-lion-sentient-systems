@@ -12,7 +12,7 @@ After each agent turn ends, the bridge writes one metrics line for each living m
 - military strength,
 - the number of cities, the total population, and the number of techs and civics researched,
 - era score, the age the player is in: dark, normal, golden, or heroic, and the era scores the next ages need,
-- progress toward each victory, as the [victories](../../findings/state/victories.md) section of the state reads it.
+- progress toward each victory, as the [victories](../../findings/state/victories/README.md) section of the state reads it.
 
 Each line is a few hundred bytes, so a full game with eight players stays a few megabytes. Most numbers come from the same calls as the [scoreboard](../../findings/state/scoreboard.md) and the victories section.
 
@@ -62,9 +62,7 @@ Each victory that is on and that the player can win has the game's `progress`, a
 
 - **Science.** The stages done out of the 3 of the base game or the 4 of Gathering Storm, and with Gathering Storm, the light years out of the player's own total.
 - **Culture.** The visiting tourists out of the number needed, one more than the most domestic tourists of any rival, and the player's own domestic tourists, which set the rivals' numbers.
-- **Domination.** The other major players' original capitals that the player holds, out of all of them, and `rivalsHoldingCapital`, the other major players that still hold their own.
-
-  A capital that a third player or a free city holds counts in neither capital count. Question 5 of [victories.md](../../findings/state/victories.md#questions) asks which count the victory needs.
+- **Domination.** The other major players' original capitals that the player holds, out of all of them, and whether the player holds their own. The victory needs every one, as [domination.md](../../findings/state/victories/domination.md#what-we-know-now) says.
 - **Religion.** The living major players that follow the player's religion in most of their cities, out of all of them.
 - **Diplomatic.** The diplomatic points out of the points needed, with Gathering Storm.
 
@@ -82,7 +80,7 @@ When the metrics can't be read or written, or there is no log file to put them n
 
 ## Open questions
 
-- Which number stands for progress toward each victory? The victories section of the state has a number for each, and question 1 of [victories.md](../../findings/state/victories.md#questions) asks whether it rises as the screen's rings fill.
+- How does the game's progress for culture and science follow the counts? [culture.md](../../findings/state/victories/culture.md#questions) and [science.md](../../findings/state/victories/science.md#questions) ask. The counts and the numbers needed give the distance to each victory without it.
 
 ## Decisions
 

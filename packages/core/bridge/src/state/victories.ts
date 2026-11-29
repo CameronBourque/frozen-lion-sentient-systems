@@ -1,6 +1,6 @@
 // The schema for the victories section of the state: how close each major
 // player is to each victory. How each tab was checked:
-// docs/findings/state/victories.md.
+// docs/findings/state/victories/.
 
 import { z } from "zod";
 
