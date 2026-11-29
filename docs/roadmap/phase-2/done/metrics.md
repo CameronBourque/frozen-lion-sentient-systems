@@ -14,7 +14,7 @@ On 2026-11-28, 3 agent turns on a save at turn 391, with 18 living major players
 
 Score victory hid the Score tab, so the categories were checked against the raw counts of techs, civics, wonders, great people, and era score. They matched for the agent and two players it hadn't met.
 
-- The call, the file, and the rule for a repeated turn are in [design/evaluation.md](../../../design/evaluation.md#metrics-line), and the file's name in [design/core/logs.md](../../../design/core/logs.md).
+- The call, the file, and the rule for a repeated turn are in [design/evaluation/metrics-line.md](../../../design/evaluation/metrics-line.md), and the file's name in [design/core/logs.md](../../../design/core/logs.md).
 - The points per item, the score that lags its categories during a turn, and the check's results are in [findings/state/scoreboard.md](../../../findings/state/scoreboard.md#results).
 
 ## Yield and empire metrics
@@ -31,5 +31,5 @@ The game shows yields rounded down to a tenth, not to the nearest tenth. The met
 
 On 2026-11-28, `--end-turn-only --turns 1` on a save at turn 30, with 6 living major players, wrote one line for each player with every field. The agent's line matched the top bar, the **Reports** screen, the leader panel, and the tech and civic counts.
 
-- The calls, the rounding, and the two gold incomes are in [design/evaluation.md](../../../design/evaluation.md#metrics-line), and the runner in [design/agents/turn-loop/](../../../design/agents/turn-loop/README.md#runners).
+- The calls, the rounding, and the two gold incomes are in [design/evaluation/metrics-line.md](../../../design/evaluation/metrics-line.md), and the runner in [design/agents/turn-loop/](../../../design/agents/turn-loop/README.md#runners).
 - The top bar's rounding, with the raw values, is in [findings/state/player.md](../../../findings/state/player.md#results).

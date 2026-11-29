@@ -1,6 +1,6 @@
 # Era and victory metrics
 
-Add each player's era and its progress toward each victory to the [metrics line](done/metrics.md#metrics-line). The design is in [evaluation.md](../../design/evaluation.md#metrics-line). Part of [phase 2](README.md).
+Add each player's era and its progress toward each victory to the [metrics line](done/metrics.md#metrics-line). The design is in [metrics-line.md](../../design/evaluation/metrics-line.md). Part of [phase 2](README.md).
 
 ## Tasks
 
@@ -13,4 +13,4 @@ After an agent turn in a running game, the agent's era and age match the **Era**
 
 ## Record
 
-- Any field that the game can't give, and the calls that give the rest, in [evaluation.md](../../design/evaluation.md#metrics-line).
+- Any field that the game can't give, and the calls that give the rest, in [metrics-line.md](../../design/evaluation/metrics-line.md).

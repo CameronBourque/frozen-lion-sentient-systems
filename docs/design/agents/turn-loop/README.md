@@ -52,7 +52,7 @@ With `--mcp`, the bridge skips the [picker](../../core/picker.md), logs `agents_
 3. It reads the agent's [memory](../../memory.md). On the agent's first turn after the bridge starts or a [game loads](../game-load.md#cancel-and-reset), it calls `startMemory`, so [stale memory](../../memory.md#stale-memory) moves aside. On later turns, it calls `readMemory`. It logs each warning either returns as `memory_warning`.
 4. It hands the [turn message](../prompt.md#two-calls) to the run mode's [runner](#runners), which plays the turn's tool calls.
 5. It turns how the runner's turn ended into the turn's result: it keeps the game turn on the agent after an `end_turn` that goes through, ends the turn with `force` at a limit, stops the turn or the run, or cancels it.
-6. After a turn that ends, it writes the [metrics lines](../../evaluation.md#metrics-line) for that game turn.
+6. After a turn that ends, it writes the [metrics lines](../../evaluation/metrics-line.md) for that game turn.
 
 ## Runners
 
@@ -77,7 +77,7 @@ They share two more steps around the model's replies. `spendCall` adds a call to
 
 `anthropicAgentSdkRunner` plays a Claude turn through the Agent SDK's own loop, with hooks that keep the same limits, as [anthropic-agent-sdk-runner.md](../../core/anthropic-agent-sdk-runner.md) says.
 
-`endTurnOnlyRunner()` in `end-turn-only-runner.ts` calls no model. It calls `end_turn` with `force` through the MCP tools, as a model would, so the turn goes through the same `afterCall`, the same end, and the same [metrics line](../../evaluation.md#metrics-line).
+`endTurnOnlyRunner()` in `end-turn-only-runner.ts` calls no model. It calls `end_turn` with `force` through the MCP tools, as a model would, so the turn goes through the same `afterCall`, the same end, and the same [metrics line](../../evaluation/metrics-line.md).
 
 `--end-turn-only` starts the bridge with it and skips the model picker. Live checks of the loop and the metrics use it with `--turns`, so they spend no tokens. A forced end turn that fails stops the turn.
 

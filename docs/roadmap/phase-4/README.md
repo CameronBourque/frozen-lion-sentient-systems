@@ -11,7 +11,7 @@ This phase adds games with a human and several agents, the cover card, and memor
 - For an agent in a computer slot, remove the [diplomacy session](../phase-1/done/turn-actions.md#diplomacy-sessions) state, the closing of goodbye sessions, and their messages. No leader screen opens between two AIs or two humans. Give the agent only what the computer slot test finds a native AI gets, and match the messages in a human slot to it
 - Cover card during agent turns
 - Verify that no agent sees outside its fog of war
-- Checkpoint IDs and memory snapshots, and the checkpoint ID on each [metrics line](../../design/evaluation.md#metrics-line)
+- Checkpoint IDs and memory snapshots, and the checkpoint ID on each [metrics line](../../design/evaluation/metrics-line.md)
 - Remove the phase 2 rule that moves stale memory aside on turn 1 or an earlier turn, since a restored snapshot replaces it. See [memory.md](../../design/memory.md)
 - A `logs` command in the bridge executable that filters a log file by level, event, and player, since several agents write to one log
 

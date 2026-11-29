@@ -1,5 +1,5 @@
 // Reads the metrics of every major player, met or not, through the stash in
-// stash.ts. docs/design/evaluation.md says what the metrics are for.
+// stash.ts. docs/design/evaluation/metrics-line.md says what they are for.
 
 import { z } from "zod";
 import { readStash, type StashResult } from "../stash.js";
