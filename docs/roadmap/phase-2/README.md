@@ -37,7 +37,7 @@ The finished steps are in [done/](done/README.md).
 | 17 | Era and victory metrics | The era, era score, age, and progress toward each victory | `feat(core): add the era and victory progress to the metrics` | Done. See [metrics.md](done/metrics.md#era-and-victory-metrics) |
 | 18 | Skill measure | How strong and reliable the agent's play is, apart from the sweat level targets | `docs: add the skill measure` | Done. See [evaluation.md](done/evaluation.md#skill-measure) |
 | 19 | Evaluator | `npm run evaluate`, which writes the skill measure report for a game | `feat(core): add the evaluator` | Done. See [evaluation.md](done/evaluation.md#evaluator) |
-| 20 | [Front-end probe](front-end-probe.md) | How the front end starts a game, and how the bridge follows it | `feat(core): report the exit to the main menu` | |
+| 20 | Front-end probe | How the front end starts a game, and how the bridge follows it | `feat(core): report the exit to the main menu` | Done. See [front-end.md](done/front-end.md#front-end-probe) |
 | 21 | [Preset launcher](preset-launcher.md) | A bridge tool that starts a test preset from the main menu | `feat(core): add the preset launcher` | |
 | 22 | [Action changes](action-changes.md) | Action results that carry the records the action changed | `feat(core): report what each action changed` | |
 | 23 | [Smoke test](smoke-test.md) | Pass the smoke test preset, and record the first baseline | `docs: record the smoke test` | |
