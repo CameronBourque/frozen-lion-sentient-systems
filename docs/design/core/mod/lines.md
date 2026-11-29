@@ -43,6 +43,12 @@ The UI script prints two lines during a load:
 
 The socket resets right after the click, and the `GAME_READY` line reaches the bridge first. In hotseat and other games where the game clicks the button, the two lines come one right after the other. See [findings/lua/state-list.md](../../../findings/lua/state-list.md#state-list-over-a-session).
 
+## Exit line
+
+`Events.ExitToMainMenu` prints `GAME_EXIT <turn>`, with the turn from `Game.GetCurrentGameTurn()`, when the player exits to the main menu from the pause menu or the end-of-game screen. The socket stays open through the exit, and the line reaches the bridge before the in-game states close.
+
+No mod Lua runs in the front end, so this line is the bridge's only sign of the exit. See [findings/lua/front-end.md](../../../findings/lua/front-end.md#mod-lua-in-the-front-end). An exit to the desktop closes the socket, and the bridge logs `disconnected`.
+
 ## Errors
 
 ### Event handlers
@@ -79,3 +85,4 @@ That happens when a file is added to the `.modinfo` and the game isn't restarted
 | The turn signal comes from the UI state | The gameplay and UI events both fire once per human turn. The bridge already calls the UI state for the version report and for actions |
 | The core mod checks the game options and prints a line, and the bridge only logs it | The options live in the game's `UserConfiguration`, which a UI state reads at no cost. The bridge would need a command on each turn to read them |
 | The load signal is two tagged lines from the loading screen's events | The bridge reads only tagged lines. `LOAD_READY` comes before the click, so the new log file starts there. `GAME_READY` arrives before the socket resets, so it needs no resync |
+| The exit line comes from `Events.ExitToMainMenu` in game, not from the front end or a poll of the state list | A mod's front-end UI context doesn't load. A poll would send a tuner request every few seconds and can't run during a load, and the in-game event fires on each exit button |

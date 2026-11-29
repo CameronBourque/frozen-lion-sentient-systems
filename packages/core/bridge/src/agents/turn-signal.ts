@@ -101,6 +101,15 @@ export function turnSignal(context: SignalContext): TurnSignal {
 			return;
 		}
 
+		// The game is gone, so a turn in progress can't go on, and a stop
+		// has no game to read the final metrics from.
+		if (event.type === "game_exit") {
+			playedSinceLoad = false;
+			cancelAll("exit");
+
+			return;
+		}
+
 		if (event.type !== "turn") {
 			return;
 		}

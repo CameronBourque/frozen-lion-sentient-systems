@@ -16,6 +16,8 @@ export type CoreEvent =
 	// The loading screen's button was clicked, by the player or the game, so
 	// commands run from now on.
 	| { type: "game_ready"; turn: number }
+	// The player exited to the main menu on this turn. The socket stays open.
+	| { type: "game_exit"; turn: number }
 	// A game option that slows an agent's turn is off, by its UserConfiguration
 	// key.
 	| { type: "option_off"; option: string }
@@ -124,6 +126,13 @@ export const KINDS: Kind[] = [
 			: `GAME_READY needs one turn, and got "${args.join(" ")}"`,
 	},
 	{
+		name: "GAME_EXIT",
+		example: "[SENTIENTSYSTEMS] GAME_EXIT 12",
+		parse: (args) => args.length === 1 && TURN.test(args[0])
+			? { type: "game_exit", turn: Number(args[0]) }
+			: `GAME_EXIT needs one turn, and got "${args.join(" ")}"`,
+	},
+	{
 		name: "OPTION_OFF",
 		example: "[SENTIENTSYSTEMS] OPTION_OFF QuickCombat",
 		parse: (args) => args.length === 1 && OPTION.test(args[0])
@@ -170,6 +179,8 @@ export function describeEvent(event: CoreEvent): EventLog {
 			return { level: "info", event: "load_ready", msg: "The game has loaded, and waits for the click on the loading screen's button", fields: {} };
 		case "game_ready":
 			return { level: "info", event: "game_ready", msg: `The game is ready on turn ${event.turn}`, fields: { turn: event.turn } };
+		case "game_exit":
+			return { level: "info", event: "game_exit", msg: `The player exited to the main menu on turn ${event.turn}`, fields: { turn: event.turn } };
 		case "option_off":
 			return {
 				level: "warn",

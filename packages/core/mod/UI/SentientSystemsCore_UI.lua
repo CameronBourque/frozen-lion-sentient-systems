@@ -213,6 +213,15 @@ end
 
 Events.LoadScreenClose.Add(SentientSystems_CatchErrors("OnLoadScreenClose", OnLoadScreenClose))
 
+-- Prints "[SENTIENTSYSTEMS] GAME_EXIT <turn>" when the player exits to the main
+-- menu. The socket stays open, and no Lua of a mod runs in the front end, so
+-- this line is the bridge's only sign of the exit.
+local function OnExitToMainMenu()
+	SentientSystems_Print("GAME_EXIT", Game.GetCurrentGameTurn())
+end
+
+Events.ExitToMainMenu.Add(SentientSystems_CatchErrors("OnExitToMainMenu", OnExitToMainMenu))
+
 -- Prints "[SENTIENTSYSTEMS] CORE_LOADED <state>" each time the script loads,
 -- including after a live reload, so the log shows where the core mod started.
 SentientSystems_Print("CORE_LOADED", ContextPtr:GetID())

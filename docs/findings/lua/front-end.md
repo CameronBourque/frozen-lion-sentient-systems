@@ -80,6 +80,8 @@ The settings in `<game>\Base\Assets\Configuration\Data\SetupParameters.xml` that
 - **Front-end actions in other mods.** The game's own `.modinfo` files use `UpdateDatabase`, `UpdateText`, `UpdateIcons`, `UpdateArt`, `UpdateColors`, `AddMap`, and `ImportFiles` in `<FrontEndActions>`, and import no Lua.
 
   The mod manager mod in Steam Workshop item 1601259406 changes a front-end screen by importing its own `UI/mods.lua` and `mods.xml` in place of the game's. From game files, 2026-11-29.
+- **The exit event.** `OnYes` in `<game>\Base\Assets\UI\Menus\InGameTopOptionsMenu.lua`, `EndGameMenu.lua`, and `ActionPanel.lua` call `Events.ExitToMainMenu()` to exit to the main menu. `ARXManager.lua` listens for it in game. From game files, 2026-11-29.
+- **A print on the exit gets through.** A print from an `Events.ExitToMainMenu` handler in the core mod's UI state reached the tuner client 0.27 s before the first front-end output. The socket stayed open. Confirmed, one exit from the pause menu, 2026-11-29.
 - **The tuner reaches the front end.** The bridge can run Lua in `MainMenu` and list the states, as [game setup](#game-setup) and [state-list.md](state-list.md#state-list-over-a-session) describe. Confirmed, 2026-11-29.
 
 ## Method
@@ -90,6 +92,7 @@ The settings in `<game>\Base\Assets\Configuration\Data\SetupParameters.xml` that
 4. Turn the flag off in `InGame`. Quit to the main menu, load a save, and check that the button waits.
 5. To check the terms screens, wait for a boot that shows one. List the states, and run the accept calls from [terms screens](#terms-screens) in the screen's state.
 6. To check a mod's front-end Lua, add an `AddUserInterfaces` action with `<Context>FrontEnd</Context>` to `<FrontEndActions>` in a test copy of the core mod's `.modinfo`, with a script that prints a line. Restart the game. Check the state list, `Lua.log`, and `Modding.log`.
+7. To check the exit, start a game, and listen to the tuner's output with a script that logs each line with its time. Exit to the main menu from the pause menu. Check that the core mod's `GAME_EXIT` line comes before the front-end output.
 
 ## Results
 

@@ -142,6 +142,20 @@ test("a game load cancels the running turn, and the next signal plays the loaded
 	expect(model.doStreamCalls).toHaveLength(2);
 });
 
+test("an exit to the main menu cancels the running turn", async () => {
+	const info = vi.spyOn(logger, "info");
+	const { model, started } = waitingForAbort([endTurn()]);
+	const { onEvent } = turnSignal(context(model));
+	const cancelled = onEvent(TURN_3);
+
+	await started;
+	await onEvent({ type: "game_exit", turn: 1 });
+	await cancelled;
+
+	expect(info).toHaveBeenCalledWith("turn_cancelled", "Player 3's turn was cancelled, because the player exited to the main menu", { player: 3 });
+	expect(sent().some((lua) => lua.includes("SentientSystems_EndTurn"))).toBe(false);
+});
+
 test("after a game load, the agent plays a turn it already ended, and checks its memory again", async () => {
 	const warn = vi.spyOn(logger, "warn");
 	const model = scripted([endTurn(), endTurn()]);
@@ -289,6 +303,16 @@ test("a stop with no turn since the last game load writes no final metrics", asy
 	await loaded.onEvent(TURN_3);
 	await loaded.onEvent({ type: "game_ready", turn: 1 });
 	await loaded.stop();
+
+	expect(sent()).not.toContain("print(Game.GetCurrentGameTurn())");
+});
+
+test("a stop after an exit to the main menu writes no final metrics", async () => {
+	const signal = turnSignal(context(scripted([endTurn()])));
+
+	await signal.onEvent(TURN_3);
+	await signal.onEvent({ type: "game_exit", turn: 1 });
+	await signal.stop();
 
 	expect(sent()).not.toContain("print(Game.GetCurrentGameTurn())");
 });

@@ -439,4 +439,10 @@ describe("the load signal", function()
 
 		assert.same({ "[SENTIENTSYSTEMS] GAME_READY 12" }, env.printed)
 	end)
+
+	it("prints GAME_EXIT with the turn on an exit to the main menu", function()
+		Fire("ExitToMainMenu")
+
+		assert.same({ "[SENTIENTSYSTEMS] GAME_EXIT 12" }, env.printed)
+	end)
 end)
