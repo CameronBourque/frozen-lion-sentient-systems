@@ -11,6 +11,9 @@ The console prints the local time and `msg`, with `warning: ` or `error: ` in fr
 - **Levels.** From quietest to noisiest, the levels are `error`, `warn`, `info`, `decisions`, and `debug`. `logLevel` in the config file names the noisiest level the logger writes, to the console and to the file alike.
 
   `decisions` holds each agent action and its reason, as an `action` record from the [MCP server](mcp-server.md), and `debug` adds each prompt and response. Until the config file loads, the logger writes at `decisions`.
+- **Event table.** The events that the [evaluator](../evaluation/skill-measure.md#reliability) reads back are `turn_ended`, `action`, `model_call`, `turn_forced`, `turn_stopped`, and `metrics_failed`.
+
+  Each has an entry in `LOG_EVENTS` in `src/log-events.ts`, with its level and a zod schema of its fields, and its code writes it with `logEvent`. The types check each record's fields where it is written, and the evaluator parses the record with the same schema.
 - **Home folder.** Before it writes a record, the logger replaces the user's home folder with `~` in `msg` and in every string field, such as `~\OneDrive\Documents\sentient-systems.yaml`. The match ignores case, and it only matches a whole folder name.
 - **Log files.** The logger writes each record as one JSON line to `logs/<date>-<time>.log` in the config file's folder, such as `logs/2026-10-23-181911.log`, named by local time. The first file opens when the config file loads, so it holds the startup lines.
 
@@ -33,4 +36,5 @@ The console prints the local time and `msg`, with `warning: ` or `error: ` in fr
 | One JSON line per record, and one file per game | A JSON line appends without rewriting the file, and `ConvertFrom-Json` in PowerShell or `jq` reads it. One file per game keeps each game's log in one place |
 | Synchronous writes to the log file | Records stay in order, and none is lost when the bridge exits right after an error. A write takes microseconds, next to model calls that take seconds. A worker thread would need a flush before exit |
 | A log file that can't be written warns, and the bridge keeps logging to the console | The bridge plays without its log file, so a full disk or a locked folder shouldn't stop a game |
+| The events the evaluator reads have a table of levels and field schemas, which their code writes through | A renamed field or a changed level fails the type check where the event is written, rather than leaving the evaluator with a field that is never there |
 | The logger replaces the home folder with `~` in every record | Players share logs in bug reports, and a path under the home folder holds the user's name. The logger covers every path, including ones that later code logs |

@@ -5,6 +5,7 @@
 import type { CallToolResult, McpServer, ToolCallback } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import type { ActionResult } from "../actions/actions.js";
+import { logEvent } from "../log-events.js";
 import type { Position } from "../schemas.js";
 import type { ToolContext } from "./context.js";
 import { errorResult, forPlayer, textResult } from "./results.js";
@@ -54,7 +55,7 @@ export function registerAction<Input extends z.ZodObject>(
 		// are the action's fields.
 		const result = await run(playerID, args as z.infer<Input>);
 
-		logger.decision("action", `${name}: ${reason}`, { tool: name, player: playerID, reason, args, ok: result.ok, ...(result.ok ? {} : { failure: result.reason }) });
+		logEvent(logger, "action", `${name}: ${reason}`, { tool: name, player: playerID, reason, args, ok: result.ok, ...(result.ok ? {} : { failure: result.reason }) });
 
 		return actionResult(result);
 	});

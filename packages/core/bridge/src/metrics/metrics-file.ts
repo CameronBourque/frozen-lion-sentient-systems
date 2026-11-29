@@ -3,6 +3,7 @@
 
 import fs from "node:fs";
 import type { Logger } from "../log.js";
+import { logEvent } from "../log-events.js";
 import type { TunerClient } from "../tuner/client.js";
 import { type Metrics, readMetrics } from "./metrics.js";
 
@@ -23,7 +24,7 @@ export async function writeMetrics(client: TunerClient, logger: Logger, turn: nu
 	const logFile = logger.filePath;
 
 	if (logFile === undefined) {
-		logger.warn("metrics_failed", `Wrote no metrics for turn ${turn}, because there is no log file to put them next to`, { turn, reason: "no log file" });
+		logEvent(logger, "metrics_failed", `Wrote no metrics for turn ${turn}, because there is no log file to put them next to`, { turn, reason: "no log file" });
 
 		return;
 	}
@@ -31,7 +32,7 @@ export async function writeMetrics(client: TunerClient, logger: Logger, turn: nu
 	const metrics = await readMetrics(client);
 
 	if (!metrics.ok) {
-		logger.warn("metrics_failed", `Wrote no metrics for turn ${turn}: ${metrics.error}`, { turn, reason: metrics.error });
+		logEvent(logger, "metrics_failed", `Wrote no metrics for turn ${turn}: ${metrics.error}`, { turn, reason: metrics.error });
 
 		return;
 	}
@@ -44,6 +45,6 @@ export async function writeMetrics(client: TunerClient, logger: Logger, turn: nu
 		// fs only throws Errors.
 		const reason = (error as Error).message;
 
-		logger.warn("metrics_failed", `Can't write the metrics file ${file}: ${reason}`, { turn, path: file, reason });
+		logEvent(logger, "metrics_failed", `Can't write the metrics file ${file}: ${reason}`, { turn, path: file, reason });
 	}
 }

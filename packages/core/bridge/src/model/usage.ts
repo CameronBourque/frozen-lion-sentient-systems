@@ -3,6 +3,7 @@
 
 import { type ModelSetting, type Price, UNSET } from "../config.js";
 import type { Logger } from "../log.js";
+import { logEvent } from "../log-events.js";
 import type { Usage } from "./client.js";
 
 // The cache prices are optional, since they fall back to the input price.
@@ -48,7 +49,7 @@ export function logModelCall(logger: Logger, model: ModelSetting, usage: Usage):
 	const input = `${usage.inputTokens} input${cached === 0 ? "" : ` (${usage.cacheReadTokens} read from the cache, ${usage.cacheWriteTokens} written to it)`}`;
 	const tokens = `${input} and ${usage.outputTokens} output tokens`;
 
-	logger.decision("model_call", `${model.id}: ${tokens}${cost === undefined ? "" : `, $${cost.toFixed(4)}`}`, {
+	logEvent(logger, "model_call", `${model.id}: ${tokens}${cost === undefined ? "" : `, $${cost.toFixed(4)}`}`, {
 		provider: model.provider,
 		id: model.id,
 		...usage,

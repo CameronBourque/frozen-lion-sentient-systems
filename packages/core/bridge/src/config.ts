@@ -118,7 +118,7 @@ const COST_LIMIT = numberOrUnset("no limit", (value) => Number.isFinite(value) &
 
 // When the loop reaches a turn limit, it ends the turn, so one stuck turn can't
 // stop a game. A run limit stops the bridge.
-const LIMITS = z.strictObject({
+export const LIMITS = z.strictObject({
 	retriesPerAction: z.int().min(0).default(DEFAULT_LIMITS.retriesPerAction),
 	actionsPerTurn: z.int().min(1).default(DEFAULT_LIMITS.actionsPerTurn),
 	turnMinutes: z.number().positive().default(DEFAULT_LIMITS.turnMinutes),

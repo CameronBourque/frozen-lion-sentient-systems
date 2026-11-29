@@ -63,7 +63,6 @@ export function turnSignal(context: SignalContext): TurnSignal {
 			const result = await playTurn(agent, context, { again, signal });
 
 			if (result.ended) {
-				logger.info("turn_ended", `Player ${playerId} ended turn ${agent.endedTurn}`, { player: playerId, turn: agent.endedTurn });
 				ended += 1;
 				context.onTurnEnded?.(ended);
 			} else if ("stopRun" in result && result.stopRun === true) {
