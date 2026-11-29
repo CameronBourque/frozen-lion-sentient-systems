@@ -2,10 +2,16 @@
 // game's log file. docs/design/evaluation/metrics-line.md has the design.
 
 import fs from "node:fs";
+import { z } from "zod";
 import type { Logger } from "../log.js";
 import { logEvent } from "../log-events.js";
 import type { TunerClient } from "../tuner/client.js";
-import { type Metrics, readMetrics } from "./metrics.js";
+import { type Metrics, PLAYER_METRICS, readMetrics } from "./metrics.js";
+
+// One line of the metrics file, which the evaluator reads back.
+export const METRICS_LINE = z.object({ turn: z.number(), ...PLAYER_METRICS.shape });
+
+export type MetricsLine = z.infer<typeof METRICS_LINE>;
 
 // The metrics file shares the log file's name, so a game's two files pair up.
 export function metricsFilePath(logFile: string): string {
@@ -15,7 +21,7 @@ export function metricsFilePath(logFile: string): string {
 // One JSON line for each player. Phase 2 has no checkpoint IDs, so a line
 // carries the turn only.
 export function metricsLines(turn: number, metrics: Metrics): string {
-	return metrics.players.map((player) => `${JSON.stringify({ turn, ...player })}\n`).join("");
+	return metrics.players.map((player) => `${JSON.stringify({ turn, ...player } satisfies MetricsLine)}\n`).join("");
 }
 
 // Warns and writes nothing when there is no log file, or when the metrics

@@ -77,6 +77,12 @@ The agent's player is the `player` of the log's `turn_ended` records, because th
 
 A game with no metrics file still gets a report. The command warns, marks every measure missing, and writes the reliability numbers.
 
+`readGame` in `src/evaluation/read-game.ts` reads the two files. A line that isn't JSON, or a record that doesn't match its schema, is skipped with a warning that names the file and the line.
+
+The log records are checked with the schemas in `src/log-events.ts`, which the code that writes them uses too, and the metrics lines with `METRICS_LINE` in `src/metrics/metrics-file.ts`.
+
+If more than one player ends turns, the evaluator measures the first and warns.
+
 The JSON file holds these fields:
 
 - `game`, the log file's name, and `player`, the agent's player ID,
@@ -110,3 +116,4 @@ The Markdown file starts with the game, the player, the models, and the last tur
 | The report goes next to the game's log file, as JSON and as Markdown | The game's files stay in one place. The JSON is for code that compares runs, and the Markdown is for a person |
 | The agent's player comes from the `turn_ended` records | The metrics lines list every player the same way, and only the agent ends turns through the bridge |
 | A missing number is `null` with a reason, and the report is still written | One missing number or file doesn't hide the rest of the game |
+| A bad line in the log or the metrics file is skipped with a warning | A game that crashes mid-write can leave a cut-off last line, and one bad line shouldn't stop the report |
