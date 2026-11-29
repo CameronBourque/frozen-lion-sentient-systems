@@ -1,0 +1,62 @@
+# Skill measure
+
+How strong the agent's play is, from the [metrics line](metrics-line.md), apart from the sweat level targets. Each game gets a baseline that later runs and other models compare with.
+
+The [targets](measures.md#targets) judge an agent by its distance from its sweat level's band, so a balanced agent far ahead of every rival misses its target. The skill measure judges only strength. Higher is better on every measure, whatever the sweat level.
+
+## Reference players
+
+The agent is compared with every other living major player on the same turn. A player that is gone by a turn drops out of that turn's numbers.
+
+The agent is left out of its own reference group. If the agent were in the group, its own number would move the median it is measured against, and a ratio to the leader would stop at 1 when the agent leads. Without the agent, a ratio above 1 shows how far ahead the agent is.
+
+In phase 2 the other players are all native AI. In a game with several agents, the other agents are in each agent's reference group too.
+
+The comparison only holds between runs on the same preset and seeds. The native AI's bonuses at higher difficulties skew every ratio, as [measures.md](measures.md#relative-measures) says.
+
+## Snapshot turns
+
+The evaluator takes the measures at each game turn that is a multiple of 10, and at the last turn of the game. Two runs on the same preset start on the same turn, so their snapshots compare turn for turn.
+
+The snapshots use the game's turn number, with no change for game speed, because runs on different speeds aren't compared.
+
+Every 10 turns gives a curve that shows where the agent fell ahead or behind, and a short test run still gets a few snapshots. The report's JSON holds every snapshot. Its Markdown table shows every 50th turn and the last turn, so a full game stays about 10 rows.
+
+For each turn and player, the evaluator reads the last metrics line, as [metrics-line.md](metrics-line.md#turns-and-failures) says.
+
+## Measures
+
+The evaluator computes these measures for the agent at each snapshot turn:
+
+- **Score rank.** The agent's place in score among all the living major players, with 1 the highest.
+- **Score ratio.** The agent's score over the highest score among the reference players.
+- **Science ratio.** The agent's science per turn over the reference players' median.
+- **Culture ratio.** The agent's culture per turn over the reference players' median.
+- **Production ratio.** The agent's production per turn, summed over its cities, over the reference players' median.
+- **Cities.** The agent's number of cities, and that number over the reference players' median.
+- **Population.** The agent's total population, and that number over the reference players' median.
+
+The score is the one from the start of the turn, as the metrics line records it. The yields are the rounded numbers that the line holds.
+
+Cities and population carry the raw count beside the ratio. The count is easy to read on its own, and the ratio still compares when the map size or the player count changes.
+
+## Missing numbers
+
+A measure is left out of a snapshot, and the report marks it missing, in these cases:
+
+- The reference players' median or highest number is 0, such as culture in the first turns.
+- The game has no metrics lines for that turn, because the bridge logged `metrics_failed`.
+- No other major player is alive.
+
+The other measures of that snapshot still count, so one missing number doesn't drop the whole turn.
+
+## Decisions
+
+| Decision | Reason |
+| --- | --- |
+| The agent is compared with every other living major player, without itself | The agent's own number would move the median, and a ratio above 1 shows how far the agent leads |
+| The measures take no account of the sweat level | The skill measure judges strength, and the targets judge the distance from a band |
+| Snapshots every 10 turns and at the last turn, with no change for game speed | A curve shows where the agent fell behind, and runs only compare on the same preset |
+| The Markdown table shows every 50th turn, and the JSON every snapshot | The table stays short enough to read, and the JSON keeps the curve |
+| Cities and population carry both the count and the ratio | The count reads on its own, and the ratio compares across map sizes |
+| A ratio with a median or highest number of 0 is left out and marked missing | Dividing by 0 gives no number, and the rest of the snapshot still counts |

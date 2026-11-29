@@ -6,9 +6,9 @@ The sweat level targets judge an agent by its distance from its band, so a balan
 
 ## Tasks
 
-1. **Skill measures.** Add `skill-measure.md` to [evaluation/](../../design/evaluation/README.md), with a row in its index. It compares the agent with the native AI players on the same game at fixed turns, such as 50, 100, 150, and the last turn, so runs on the same preset and seeds compare turn for turn.
+1. **Skill measures.** Add [skill-measure.md](../../design/evaluation/skill-measure.md), with a row in its index. It compares the agent with every other living major player on the same game every 10 turns and at the last turn, so runs on the same preset and seeds compare turn for turn.
 
-   It lists the measures: score rank and the score ratio to the best native AI, science, culture, and production per turn as ratios to the median, and the number of cities and the total population. Commit: `docs: add the skill measure`.
+   It lists the measures: score rank and the score ratio to the best other player, science, culture, and production per turn as ratios to the median, and the number of cities and the total population. Commit: `docs: add the skill measure`.
 2. **Reliability.** Add the reliability numbers to the file, from the [agent numbers](../../design/evaluation/README.md#agent-numbers) in the log: the failed action rate, the turns that hit a limit or ended with `force`, and the cost per turn. Commit: `docs: add reliability to the skill measure`.
 3. **Report.** Describe the evaluation report: what `npm run evaluate` reads, and the fields of its JSON and Markdown files. Add an open question on whether a native AI could play the agent's own slot on the same seed as a reference run. Commit: `docs: design the evaluation report`.
 
