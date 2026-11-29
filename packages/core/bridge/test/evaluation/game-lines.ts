@@ -10,7 +10,7 @@ export function logLine<Name extends LogEventName>(event: Name, fields: LogEvent
 }
 
 export function metricsLine(turn: number, player: number, score: number): string {
-	return JSON.stringify({ turn, ...playerMetrics(player, score) });
+	return JSON.stringify({ turn, point: "start", time: "2026-11-28T12:00:00.000Z", ...playerMetrics(player, score) });
 }
 
 export function lines(...content: string[]): string {

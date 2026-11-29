@@ -19,6 +19,8 @@ function line(turn: number, player: number, numbers: Numbers): MetricsLine {
 
 	return {
 		turn,
+		point: "start",
+		time: "2026-11-28T12:00:00.000Z",
 		...playerMetrics(player, score),
 		yields: { ...YIELDS, science, culture, production },
 		empire: { ...EMPIRE, cities, population },

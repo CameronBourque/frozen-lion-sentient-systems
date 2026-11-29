@@ -6,7 +6,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { Logger } from "../../src/log.js";
-import { metricsFilePath, metricsLines, writeMetrics } from "../../src/metrics/metrics-file.js";
+import { metricsFilePath, metricsLines, type MetricsWrite, writeFinalMetrics, writeMetrics } from "../../src/metrics/metrics-file.js";
 import type { TunerClient } from "../../src/tuner/client.js";
 import { answerStash } from "../mcp/tools.js";
 import { EMPIRE, ERA, playerMetrics, VICTORIES, YIELDS } from "./player-metrics.js";
@@ -19,6 +19,12 @@ const METRICS = {
 	],
 };
 
+const TIME = new Date("2026-11-28T12:00:00Z");
+
+function start(turn: number): MetricsWrite {
+	return { turn, point: "start", time: TIME };
+}
+
 describe("metricsFilePath", () => {
 	test("shares the log file's name", () => {
 		expect(metricsFilePath(path.join("logs", "2026-11-28-154633.log"))).toBe(path.join("logs", "2026-11-28-154633.metrics.jsonl"));
@@ -26,10 +32,10 @@ describe("metricsFilePath", () => {
 });
 
 describe("metricsLines", () => {
-	test("writes one line for each player, with the turn first", () => {
-		expect(metricsLines(5, METRICS)).toBe(
-			`{"turn":5,"player":0,"score":48,"categories":{"CATEGORY_CIVICS":3},"yields":${JSON.stringify(YIELDS)},"empire":${JSON.stringify(EMPIRE)},"era":${JSON.stringify(ERA)},"victories":${JSON.stringify(VICTORIES)}}\n`
-				+ `{"turn":5,"player":1,"score":25,"categories":{"CATEGORY_CIVICS":0},"yields":${JSON.stringify(YIELDS)},"empire":${JSON.stringify(EMPIRE)},"era":${JSON.stringify(ERA)},"victories":${JSON.stringify(VICTORIES)}}\n`,
+	test("writes one line for each player, with the turn, the point, and the time first", () => {
+		expect(metricsLines(start(5), METRICS)).toBe(
+			`{"turn":5,"point":"start","time":"2026-11-28T12:00:00.000Z","player":0,"score":48,"categories":{"CATEGORY_CIVICS":3},"yields":${JSON.stringify(YIELDS)},"empire":${JSON.stringify(EMPIRE)},"era":${JSON.stringify(ERA)},"victories":${JSON.stringify(VICTORIES)}}\n`
+				+ `{"turn":5,"point":"start","time":"2026-11-28T12:00:00.000Z","player":1,"score":25,"categories":{"CATEGORY_CIVICS":0},"yields":${JSON.stringify(YIELDS)},"empire":${JSON.stringify(EMPIRE)},"era":${JSON.stringify(ERA)},"victories":${JSON.stringify(VICTORIES)}}\n`,
 		);
 	});
 });
@@ -59,8 +65,8 @@ describe("writeMetrics", () => {
 		logger.openFile(path.join(folder, "game.log"));
 		answerStash(game, { "SentientSystems_GetMetrics()": METRICS });
 
-		await writeMetrics(client, logger, 1);
-		await writeMetrics(client, logger, 2);
+		await writeMetrics(client, logger, start(1));
+		await writeMetrics(client, logger, start(2));
 
 		const lines = fs.readFileSync(metricsFile(), "utf8").trimEnd().split("\n").map((line) => JSON.parse(line) as { turn: number });
 
@@ -70,9 +76,9 @@ describe("writeMetrics", () => {
 	test("warns and writes nothing without a log file", async () => {
 		const warn = vi.spyOn(logger, "warn");
 
-		await writeMetrics(client, logger, 1);
+		await writeMetrics(client, logger, start(1));
 
-		expect(warn).toHaveBeenCalledWith("metrics_failed", "Wrote no metrics for turn 1, because there is no log file to put them next to", { turn: 1, reason: "no log file" });
+		expect(warn).toHaveBeenCalledWith("metrics_failed", "Wrote no start metrics for turn 1, because there is no log file to put them next to", { turn: 1, reason: "no log file" });
 		expect(game.commands).toEqual([]);
 	});
 
@@ -82,9 +88,9 @@ describe("writeMetrics", () => {
 
 		const warn = vi.spyOn(logger, "warn");
 
-		await writeMetrics(client, logger, 1);
+		await writeMetrics(client, logger, start(1));
 
-		expect(warn).toHaveBeenCalledWith("metrics_failed", "Wrote no metrics for turn 1: The metrics request failed in the game: no metrics", {
+		expect(warn).toHaveBeenCalledWith("metrics_failed", "Wrote no start metrics for turn 1: The metrics request failed in the game: no metrics", {
 			turn: 1,
 			reason: "The metrics request failed in the game: no metrics",
 		});
@@ -99,8 +105,41 @@ describe("writeMetrics", () => {
 
 		const warn = vi.spyOn(logger, "warn");
 
-		await writeMetrics(client, logger, 1);
+		await writeMetrics(client, logger, start(1));
 
 		expect(warn).toHaveBeenCalledWith("metrics_failed", expect.stringContaining(`Can't write the metrics file ${metricsFile()}: `), expect.objectContaining({ turn: 1, path: metricsFile() }));
+	});
+	describe("writeFinalMetrics", () => {
+		function answerTurn(output: string[]): void {
+			const stash = game.onCommand;
+
+			game.onCommand = (stateIndex, lua) => (lua === "print(Game.GetCurrentGameTurn())" ? { output } : stash(stateIndex, lua));
+		}
+
+		test("writes the final lines for the game's current turn", async () => {
+			logger.openFile(path.join(folder, "game.log"));
+			answerStash(game, { "SentientSystems_GetMetrics()": METRICS });
+			answerTurn(["42"]);
+
+			await writeFinalMetrics(client, logger, TIME);
+
+			const lines = fs.readFileSync(metricsFile(), "utf8").trimEnd().split("\n").map((line) => JSON.parse(line) as { turn: number; point: string });
+
+			expect(lines.map(({ turn, point }) => [turn, point])).toEqual([[42, "final"], [42, "final"]]);
+		});
+
+		test("warns and writes nothing when the turn can't be read", async () => {
+			logger.openFile(path.join(folder, "game.log"));
+			answerTurn(["nil"]);
+
+			const warn = vi.spyOn(logger, "warn");
+
+			await writeFinalMetrics(client, logger, TIME);
+
+			expect(warn).toHaveBeenCalledWith("metrics_failed", "Wrote no final metrics: Game.GetCurrentGameTurn() printed [\"nil\"], not a turn", {
+				reason: "Game.GetCurrentGameTurn() printed [\"nil\"], not a turn",
+			});
+			expect(fs.existsSync(metricsFile())).toBe(false);
+		});
 	});
 });

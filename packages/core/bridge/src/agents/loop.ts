@@ -1,5 +1,5 @@
-// Plays one agent turn: reads the state and memory, has the runner play the
-// turn message, ends the turn with force at a limit, and writes the metrics.
+// Plays one agent turn: writes the metrics, reads the state and memory, has the
+// runner play the turn, and ends it with force at a limit.
 // docs/design/agents/turn-loop/README.md has the design.
 
 import type { Client } from "@modelcontextprotocol/client";
@@ -30,6 +30,8 @@ export interface Agent {
 	first: boolean;
 	// The game turn of its last end turn that went through.
 	endedTurn?: number;
+	// The game turns it wrote start metrics lines for since the bridge started.
+	metricsTurns: Set<number>;
 }
 
 export interface LoopContext {
@@ -111,6 +113,15 @@ export async function playTurn(agent: Agent, context: LoopContext, { again = fal
 		return { ended: false, skipped: true };
 	}
 
+	// At the start, so a game's lines begin at its first turn, and the score
+	// and its categories agree, as the game has processed both. A turn started
+	// again, or loaded onto again, keeps its first lines, as it may be partly
+	// played. The turns after a load replay the game, so they write again.
+	if (!again && !(agent.first && agent.metricsTurns.has(turn))) {
+		await writeMetrics(client, logger, { turn, point: "start", time: now() });
+		agent.metricsTurns.add(turn);
+	}
+
 	// The first turn moves memory from another game aside.
 	const read = agent.first ? startMemory(agent.memoryFolder, turn, now()) : readMemory(agent.memoryFolder, now());
 
@@ -122,7 +133,6 @@ export async function playTurn(agent: Agent, context: LoopContext, { again = fal
 
 	if (result.ended) {
 		agent.endedTurn = turn;
-		await writeMetrics(client, logger, turn);
 		logEvent(logger, "turn_ended", `Player ${agent.playerID} ended turn ${turn}`, { player: agent.playerID, turn });
 	}
 

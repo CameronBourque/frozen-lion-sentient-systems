@@ -32,7 +32,7 @@ The one name for each thing in this project, and what it means. Use these names 
 | Lua state | One Lua environment in the running game, such as `InGame` or `GameCore_Tuner`. The tuner lists the states and runs Lua in one of them. Use "context" only for the `.modinfo` `Context` attribute | [lua/contexts.md](findings/lua/contexts.md) |
 | Map quiz | An automatic test that asks each model tier questions about saved maps, with answers that code computed, to pick the map format | [map-format.md](design/decision-support/map-format.md#map-quiz) |
 | Marker wrapper | The Lua the tuner client puts around each command. It prints `@@ss:begin:<id>` and `@@ss:end:<id>:<result>`, so the bridge knows which output belongs to which command | [tuner/commands.md](findings/tuner/commands.md#probe-results) |
-| Metrics line | One line of numbers, such as score, yields, and victory progress, that the bridge writes for each player after each agent turn | [metrics-line.md](design/evaluation/metrics-line.md) |
+| Metrics line | One line of numbers, such as score, yields, and victory progress, that the bridge writes for each player at the start of each agent turn | [metrics-line.md](design/evaluation/metrics-line.md) |
 | Model tier | One of three levels of model, light, standard, and strong, that model routing picks for a model turn. Each tier is a model the user picks | [model-routing.md](design/decision-support/model-routing.md#tiers) |
 | MVP | The minimum viable product: one agent finishes a full single-player game against the native AI. It is phase 2 | [phase-2/](roadmap/phase-2/README.md) |
 | Native AI | The game's built-in computer players | [slot-type.md](design/agents/slot-type.md) |

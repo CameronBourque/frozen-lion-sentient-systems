@@ -50,7 +50,7 @@ test("ends the turn with force and no model, and writes the metrics lines", asyn
 
 	expect(await playTurn(await testAgent(client, logger, path.join(root, "player-3")), context())).toEqual({ ended: true });
 	expect(lua().filter((text) => text.includes(FORCED_END))).toHaveLength(1);
-	expect(fs.readFileSync(path.join(root, "game.metrics.jsonl"), "utf8")).toBe(`${JSON.stringify({ turn: 1, ...players[0] })}\n`);
+	expect(fs.readFileSync(path.join(root, "game.metrics.jsonl"), "utf8")).toBe(`${JSON.stringify({ turn: 1, point: "start", time: "2026-11-28T12:00:00.000Z", ...players[0] })}\n`);
 });
 
 test("stops the turn when the forced end turn fails", async () => {

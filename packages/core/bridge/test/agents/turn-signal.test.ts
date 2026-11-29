@@ -269,3 +269,26 @@ test("a turn that throws warns, and the next signal tries again", async () => {
 
 	expect(model.doStreamCalls).toHaveLength(1);
 });
+
+test("a stop after a turn writes the final metrics for the game's current turn", async () => {
+	const signal = turnSignal(context(scripted([endTurn()])));
+
+	await signal.onEvent(TURN_3);
+	await signal.stop();
+
+	expect(sent().at(-1)).toBe("print(Game.GetCurrentGameTurn())");
+});
+
+test("a stop with no turn since the last game load writes no final metrics", async () => {
+	const signal = turnSignal(context(scripted([endTurn()])));
+
+	await signal.stop();
+
+	const loaded = turnSignal(context(scripted([endTurn()])));
+
+	await loaded.onEvent(TURN_3);
+	await loaded.onEvent({ type: "game_ready", turn: 1 });
+	await loaded.stop();
+
+	expect(sent()).not.toContain("print(Game.GetCurrentGameTurn())");
+});

@@ -99,20 +99,21 @@ test("sends the system prompt and the turn message, and ends when end_turn goes 
 	expect(lua().some((text) => text.includes("SentientSystems_EndTurn(3, true)"))).toBe(true);
 });
 
-test("an ended turn writes the metrics lines for its turn next to the log file", async () => {
+test("a turn writes the start metrics lines for its turn next to the log file, before the model plays", async () => {
 	const players = [playerMetrics(0, 48), playerMetrics(3, 25)];
+	const model = scripted([]);
 
+	model.doStream = () => Promise.reject(new APICallError({ message: "Bad key", url: "https://api.example.com", requestBodyValues: {}, statusCode: 401 }));
 	logger.openFile(path.join(root, "game.log"));
 	answerStash(game, {
 		"SentientSystems_GetState(3)": MINIMAL_STATE,
-		"SentientSystems_EndTurn(3, true)": { ok: true },
 		"SentientSystems_GetMetrics()": { players },
 	});
 
-	await playTurn(await agent(), context(scripted([reply([endTurn("call-1", true)])])));
+	await playTurn(await agent(), context(model));
 	logger.closeFile();
 
-	expect(fs.readFileSync(path.join(root, "game.metrics.jsonl"), "utf8")).toBe(players.map((player) => `${JSON.stringify({ turn: 1, ...player })}\n`).join(""));
+	expect(fs.readFileSync(path.join(root, "game.metrics.jsonl"), "utf8")).toBe(players.map((player) => `${JSON.stringify({ turn: 1, point: "start", time: "2026-11-25T12:00:00.000Z", ...player })}\n`).join(""));
 });
 
 test("a blocked end_turn goes back to the model with its reason, and the model tries again", async () => {
@@ -313,13 +314,13 @@ test("the time limit ends the turn with force before the next tool call", async 
 	}
 });
 
-test("a failed model call stops the turn with its reason, and sends no end turn and reads no metrics", async () => {
+test("a failed model call stops the turn with its reason, and sends no end turn", async () => {
 	const model = scripted([]);
 
 	model.doStream = () => Promise.reject(new APICallError({ message: "Bad key", url: "https://api.example.com", requestBodyValues: {}, statusCode: 401 }));
 
 	expect(await playTurn(await agent(), context(model))).toEqual({ ended: false, reason: expect.stringContaining("Bad key") as unknown });
-	expect(lua().some((text) => text.includes("EndTurn") || text.includes("GetMetrics"))).toBe(false);
+	expect(lua().some((text) => text.includes("EndTurn"))).toBe(false);
 });
 
 test("a plan's usage limit stops the run, and sends no end turn", async () => {
@@ -428,6 +429,56 @@ test("a turn started again plays, though the agent already ended it", async () =
 	expect(model.doStreamCalls).toHaveLength(2);
 	expect(JSON.stringify(model.doStreamCalls[0].prompt)).not.toContain("still the same turn");
 	expect(JSON.stringify(model.doStreamCalls[1].prompt)).toContain("still the same turn");
+});
+
+test("a turn started again keeps its first start metrics lines", async () => {
+	const player = await agent();
+	const model = scripted([reply([endTurn("call-1", true)]), reply([endTurn("call-2", true)])]);
+
+	logger.openFile(path.join(root, "game.log"));
+	answerStash(game, {
+		"SentientSystems_GetState(3)": MINIMAL_STATE,
+		"SentientSystems_EndTurn(3, true)": { ok: true },
+		"SentientSystems_GetMetrics()": { players: [playerMetrics(3, 25)] },
+	});
+
+	await playTurn(player, context(model));
+	await playTurn(player, context(model), { again: true });
+	logger.closeFile();
+
+	expect(fs.readFileSync(path.join(root, "game.metrics.jsonl"), "utf8").trimEnd().split("\n")).toHaveLength(1);
+});
+
+test("a load onto a turn with start metrics lines keeps them, and the turns after it write again", async () => {
+	const player = await agent();
+	const model = scripted([1, 2, 3, 4].map((call) => reply([endTurn(`call-${String(call)}`, true)])));
+	const onTurn = (turn: number): void => answerStash(game, {
+		"SentientSystems_GetState(3)": { ...MINIMAL_STATE, turn },
+		"SentientSystems_EndTurn(3, true)": { ok: true },
+		"SentientSystems_GetMetrics()": { players: [playerMetrics(3, 25)] },
+	});
+
+	logger.openFile(path.join(root, "game.log"));
+
+	for (const turn of [1, 2]) {
+		onTurn(turn);
+		await playTurn(player, context(model));
+	}
+
+	// What the turn signal does on a game load.
+	player.first = true;
+	player.endedTurn = undefined;
+
+	for (const turn of [1, 2]) {
+		onTurn(turn);
+		await playTurn(player, context(model));
+	}
+
+	logger.closeFile();
+
+	const turns = fs.readFileSync(path.join(root, "game.metrics.jsonl"), "utf8").trimEnd().split("\n").map((line) => (JSON.parse(line) as { turn: number }).turn);
+
+	expect(turns).toEqual([1, 2, 2]);
 });
 
 test("a game load during the model call cancels the turn, without a stop warning", async () => {

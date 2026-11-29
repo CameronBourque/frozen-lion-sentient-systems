@@ -50,7 +50,7 @@ export const LOG_EVENTS = {
 	metrics_failed: {
 		level: "warn",
 		fields: z.object({
-			turn: z.number(),
+			turn: z.number().optional().describe("Left out when the game's turn couldn't be read."),
 			reason: z.string(),
 			path: z.string().optional().describe("The metrics file, when it couldn't be written."),
 		}),
