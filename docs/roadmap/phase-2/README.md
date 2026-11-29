@@ -35,7 +35,7 @@ The finished steps are in [done/](done/README.md).
 | 15 | Metrics line | A line with each player's score after each agent turn, for the baseline | `feat(core): add the metrics line` | Done. See [metrics.md](done/metrics.md#metrics-line) |
 | 16 | Yield and empire metrics | Yields, military strength, cities, population, techs, and civics | `feat(core): add yields and empire counts to the metrics` | Done. See [metrics.md](done/metrics.md#yield-and-empire-metrics) |
 | 17 | Era and victory metrics | The era, era score, age, and progress toward each victory | `feat(core): add the era and victory progress to the metrics` | Done. See [metrics.md](done/metrics.md#era-and-victory-metrics) |
-| 18 | [Skill measure](skill-measure.md) | How strong and reliable the agent's play is, apart from the sweat level targets | `docs: add the skill measure` | |
+| 18 | Skill measure | How strong and reliable the agent's play is, apart from the sweat level targets | `docs: add the skill measure` | Done. See [evaluation.md](done/evaluation.md#skill-measure) |
 | 19 | [Evaluator](evaluator.md) | `npm run evaluate`, which writes the skill measure report for a game | `feat(core): add the evaluator` | |
 | 20 | [Front-end probe](front-end-probe.md) | How the front end starts a game, and whether the core mod can drive it | `feat(core): report the front-end screen` | |
 | 21 | [Preset launcher](preset-launcher.md) | A bridge tool that starts a test preset from the main menu | `feat(core): add the preset launcher` | |
