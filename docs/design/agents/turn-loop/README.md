@@ -77,6 +77,10 @@ They share two more steps around the model's replies. `spendCall` adds a call to
 
 `anthropicAgentSdkRunner` plays a Claude turn through the Agent SDK's own loop, with hooks that keep the same limits, as [anthropic-agent-sdk-runner.md](../../core/anthropic-agent-sdk-runner.md) says.
 
+`endTurnOnlyRunner()` in `end-turn-only-runner.ts` calls no model. It calls `end_turn` with `force` through the MCP tools, as a model would, so the turn goes through the same `afterCall`, the same end, and the same [metrics line](../../evaluation.md#metrics-line).
+
+`--end-turn-only` starts the bridge with it and skips the model picker. Live checks of the loop and the metrics use it with `--turns`, so they spend no tokens. A forced end turn that fails stops the turn.
+
 An aborted `signal` cancels the turn after the state read, during the model call, or before the next tool call, so no call from the old game acts in the new one. After a failed tool call, the turn waits for a [silent game](../game-load.md#silent-game) before it goes on.
 
 The loop sends each reply back as the SDK's own messages, so a model's reasoning stays in the conversation. Anthropic refuses a tool call conversation with extended thinking that drops it.
@@ -103,6 +107,7 @@ Every action tool has a required `reason` field. See [narration-and-messaging.md
 
 | Decision | Reason |
 | --- | --- |
+| `--end-turn-only` plays turns with a runner that calls `end_turn` and no model | A live check of the turn loop or the metrics needs turns to end, not good play. The runner keeps the real path from the tool call to the metrics line, and a check costs no tokens |
 | One tool per kind of decision | A small set of general tools is easier for the model to use, and it still covers every action |
 | The bridge plays every player that `AGENT_TURN` names, with no list of agents in the config | The core mod decides which players are agents, and agent slots save with the game, as [settings.md](../../core/settings.md) says. A computer slot agent needs no bridge change |
 | The loop sends replies back as the SDK's own messages | The messages keep the model's reasoning, which Anthropic needs back in a tool call conversation with extended thinking |
