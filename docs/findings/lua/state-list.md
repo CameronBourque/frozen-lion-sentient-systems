@@ -1,12 +1,12 @@
 # Lua state list
 
-Status: open. The state list, how it changes over a session, and what the tuner does during a load are confirmed in a running game on Windows. Whether a mod can run Lua in the front end is open.
+Status: confirmed. The state list, how it changes over a session, and what the tuner does during a load are confirmed in a running game on Windows.
 
 The Lua states the tuner lists in a running game, and how the list changes when the player opens menus, quits to the main menu, or loads a save. What each state can call is in [lua/contexts.md](contexts.md).
 
 ## Questions
 
-1. Can a mod run Lua in the front end, so that it can report when the player moves between the main menu, the setup screen, and a game?
+None open.
 
 ## What we know now
 

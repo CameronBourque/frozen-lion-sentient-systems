@@ -1,8 +1,8 @@
 # Front-end calls
 
-Status: open. Setting up, starting, and auto-starting a game from the `MainMenu` state are confirmed in a running game on Windows. Accepting the two terms screens is read from the game files and not tested.
+Status: open. Setting up, starting, and auto-starting a game from the `MainMenu` state are confirmed in a running game on Windows, and so is a mod's front-end UI context that doesn't load. Accepting the two terms screens is read from the game files and not tested.
 
-The calls that set up and start a game from the main menu, how a launch skips the loading screen's button, and how the two terms screens are accepted. The Lua states that the front end lists are in [state-list.md](state-list.md).
+The calls that set up and start a game from the main menu, how a launch skips the loading screen's button, how the two terms screens are accepted, and what a mod can run in the front end. The Lua states that the front end lists are in [state-list.md](state-list.md).
 
 ## Questions
 
@@ -73,6 +73,15 @@ The settings in `<game>\Base\Assets\Configuration\Data\SetupParameters.xml` that
 
   `OnReturn()` is a global. It closes the screen and returns the dialog data, so the tuner can read the IDs from it. From game files, 2026-11-29.
 
+### Mod Lua in the front end
+
+- **A front-end UI context doesn't load.** An `AddUserInterfaces` action with `<Context>FrontEnd</Context>` in a mod's `<FrontEndActions>` made no Lua state, and its script printed nothing to `Lua.log`. The mod was on, and `Modding.log` had no line for the action. Confirmed, one boot, 2026-11-29.
+- **No front-end hook loads extra files.** In `<game>\Base\Assets\UI\`, the files that call `include("Name_", true)` to load the files that match a prefix are all in-game screens. None is in `FrontEnd\`. From game files, 2026-11-29.
+- **Front-end actions in other mods.** The game's own `.modinfo` files use `UpdateDatabase`, `UpdateText`, `UpdateIcons`, `UpdateArt`, `UpdateColors`, `AddMap`, and `ImportFiles` in `<FrontEndActions>`, and import no Lua.
+
+  The mod manager mod in Steam Workshop item 1601259406 changes a front-end screen by importing its own `UI/mods.lua` and `mods.xml` in place of the game's. From game files, 2026-11-29.
+- **The tuner reaches the front end.** The bridge can run Lua in `MainMenu` and list the states, as [game setup](#game-setup) and [state-list.md](state-list.md#state-list-over-a-session) describe. Confirmed, 2026-11-29.
+
 ## Method
 
 1. Start the game, and wait at the main menu. Write a Lua file, and run it in a state with a script under `packages/core/bridge/scripts/` that calls `TunerClient.run`. Delete the script after the check.
@@ -80,6 +89,7 @@ The settings in `<game>\Base\Assets\Configuration\Data\SetupParameters.xml` that
 3. To check auto-start, run the same calls with `Automation.SetAutoStartEnabled(true)` before `Network.HostGame`. Don't click. List the states until `InGame` answers, then print `Automation.IsAutoStartEnabled()`.
 4. Turn the flag off in `InGame`. Quit to the main menu, load a save, and check that the button waits.
 5. To check the terms screens, wait for a boot that shows one. List the states, and run the accept calls from [terms screens](#terms-screens) in the screen's state.
+6. To check a mod's front-end Lua, add an `AddUserInterfaces` action with `<Context>FrontEnd</Context>` to `<FrontEndActions>` in a test copy of the core mod's `.modinfo`, with a script that prints a line. Restart the game. Check the state list, `Lua.log`, and `Modding.log`.
 
 ## Results
 
