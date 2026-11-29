@@ -70,7 +70,7 @@ Numbers the line already holds, such as techs and military strength, aren't repe
 
 ## Turns and failures
 
-The checkpoint ID lets the review follow only the lines of the branch that finished the game, because turns repeat after a reload. Phase 2 has no checkpoint IDs, so its lines carry the turn only.
+The checkpoint ID lets the review follow only the lines of the branch that finished the game, because turns repeat after a reload. Phase 2 has no checkpoint IDs, so its lines carry the turn only, and the lines of turns that a load to an earlier save undid stay in the review.
 
 Each line's `point` says when it was written. `start` lines come at the start of each agent turn, so a game's lines begin at its first turn, and a log that starts after a load begins at the loaded turn.
 
