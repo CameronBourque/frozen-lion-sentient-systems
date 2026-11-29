@@ -69,9 +69,30 @@ A model with no price logs no `cost`, as on a [subscription plan](../core/subscr
 
 A `model_call` record carries no player. The evaluator gives each call to the agent's next `turn_ended` record, which holds while one agent plays.
 
+## Report
+
+`npm run evaluate -- <log file>` reads one game's log file and the `.metrics.jsonl` file with the same name. It writes the report next to them, as `<name>.evaluation.json` and `<name>.evaluation.md`.
+
+The agent's player is the `player` of the log's `turn_ended` records, because the metrics lines don't mark which player is the agent. A log with no `turn_ended` record has no agent to measure, so the command writes no report and exits with code 1 and a message that says why.
+
+A game with no metrics file still gets a report. The command warns, marks every measure missing, and writes the reliability numbers.
+
+The JSON file holds these fields:
+
+- `game`, the log file's name, and `player`, the agent's player ID,
+- `models`, the model IDs from the `model_call` records,
+- `lastTurn`, the last turn with a metrics line,
+- `snapshots`, one for each snapshot turn, each with its `turn`, its `measures`, and the `reliability` numbers of the 10 turns that end at it,
+- `reliability`, the numbers for the whole game.
+
+A missing number is `null`. Each snapshot and each `reliability` has a `missing` list that names each missing number and its reason, such as `median is 0` or `no metrics lines`.
+
+The Markdown file starts with the game, the player, the models, and the last turn. A table of the measures follows, with the rows that [snapshot turns](#snapshot-turns) names, and a table of the reliability numbers for the whole game. A missing number shows as `missing`.
+
 ## Open questions
 
 - With several agents in a game, `model_call` needs the player, so the cost and tokens go to the right agent.
+- Could a native AI play the agent's own slot on the same preset and seeds, as a reference run? Its skill measure would show what a native AI gets from the same start. The AI's choices may change the game's random rolls, so the two games may part ways early.
 
 ## Decisions
 
@@ -86,3 +107,6 @@ A `model_call` record carries no player. The evaluator gives each call to the ag
 | The reliability numbers come from the log's `action`, `turn_forced`, `turn_stopped`, `model_call`, and `turn_ended` records | The bridge already writes them at the default level, so no new logging is needed |
 | Each reliability number is given for the game and for each 10 turns | The windows line up with the snapshots, so a rise in failures shows beside the measures of the same turns |
 | Cost per turn counts only the turns that ended | A stopped or cancelled turn plays again, and its calls add to the turn that ends |
+| The report goes next to the game's log file, as JSON and as Markdown | The game's files stay in one place. The JSON is for code that compares runs, and the Markdown is for a person |
+| The agent's player comes from the `turn_ended` records | The metrics lines list every player the same way, and only the agent ends turns through the bridge |
+| A missing number is `null` with a reason, and the report is still written | One missing number or file doesn't hide the rest of the game |
