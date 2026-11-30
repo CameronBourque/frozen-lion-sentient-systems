@@ -6,8 +6,16 @@ Tests use fixed presets with a fixed map seed, so a rerun shows whether a change
 
 | Preset | Map | Players | Speed and difficulty | Seeds | Other settings |
 | --- | --- | --- | --- | --- | --- |
-| Smoke test | Duel, Pangaea | One agent, one AI | Online, Settler or Chieftain | Map seed `1796629901`, game random seed `1796629900` | Barbarians off, 0 city-states, disaster intensity 0 |
-| MVP gate | Tiny, Pangaea | One agent, three AIs, a few city-states | Online, Prince | Not set yet | Barbarians on, all victory types, Gathering Storm rules, no optional game modes, autosave every turn |
+| Smoke test | Duel, Pangaea | One agent, one AI | Online, Settler | Map seed `1796629901`, game random seed `1796629900` | Barbarians off, 0 city-states, disaster intensity 0 |
+| MVP gate | Tiny, Pangaea | One agent, three AIs, 4 city-states | Online, Prince | Map seed `1796629911`, game random seed `1796629910` | Barbarians on, all victory types, Gathering Storm rules, no optional game modes, autosave every turn |
+
+Each preset is a file in `packages/core/bridge/presets/`, which `src/presets.ts` checks. Its `map` and `game` fields are keyed by the config IDs in [lua/front-end.md](../findings/lua/front-end.md#game-setup), and a field left out keeps the game's default. A game type, such as a map size, is written as its type name.
+
+`npm run preset -- <name>` sets up and starts the game from the main menu or the copyright screen, with no click.
+
+It accepts the terms screens, reads each value back after the setup, and logs a `preset_mismatch` warning for each one the game changed.
+
+A preset's `autosave` sets the game's autosave options. The game starts when the core mod prints `GAME_READY`, and player 0 is the agent.
 
 ## Test matrix
 

@@ -1,0 +1,17 @@
+# The smoke test preset, from docs/design/testing.md#presets. A quick game
+# that finds the bugs that stop a game, before the MVP gate costs a full one.
+map:
+  MAP_SCRIPT: Pangaea.lua
+  MAP_SIZE: MAPSIZE_DUEL
+  RANDOM_SEED: 1796629901
+game:
+  RULESET: RULESET_EXPANSION_2
+  GAME_HANDICAP: DIFFICULTY_SETTLER
+  GAME_SPEED_TYPE: GAMESPEED_ONLINE
+  GAME_SYNC_RANDOM_SEED: 1796629900
+  CITY_STATE_COUNT: 0
+  GAME_NO_BARBARIANS: true
+  GAME_REALISM: 0
+players:
+  agents: 1
+  ais: 1

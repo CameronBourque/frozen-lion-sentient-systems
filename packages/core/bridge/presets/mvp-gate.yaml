@@ -1,0 +1,20 @@
+# The MVP gate preset, from docs/design/testing.md#presets. A full game with
+# barbarians, disasters, and every victory type, which the game sets by default.
+map:
+  MAP_SCRIPT: Pangaea.lua
+  MAP_SIZE: MAPSIZE_TINY
+  RANDOM_SEED: 1796629911
+game:
+  RULESET: RULESET_EXPANSION_2
+  GAME_HANDICAP: DIFFICULTY_PRINCE
+  GAME_SPEED_TYPE: GAMESPEED_ONLINE
+  GAME_SYNC_RANDOM_SEED: 1796629910
+  CITY_STATE_COUNT: 4
+  GAME_NO_BARBARIANS: false
+players:
+  agents: 1
+  ais: 3
+# Every turn, and all of them, so a game review can replay each turn.
+autosave:
+  frequency: 1
+  keepCount: 999999

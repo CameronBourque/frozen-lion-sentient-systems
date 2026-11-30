@@ -13,6 +13,7 @@
     "state": "tsx scripts/state.ts",
     "ask": "tsx scripts/ask.ts --config ../../../tmp/sentient-systems.yaml",
     "evaluate": "tsx scripts/evaluate.ts",
+    "preset": "tsx scripts/preset.ts",
     "tool-reference": "tsx scripts/tool-reference.ts",
     "typecheck": "tsc",
     "build:exe": "node scripts/build-exe.mjs"

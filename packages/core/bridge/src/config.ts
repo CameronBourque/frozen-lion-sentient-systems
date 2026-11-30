@@ -5,9 +5,9 @@
 import type { streamText } from "ai";
 import { parseDocument } from "yaml";
 import { z } from "zod";
-import { describeIssue } from "./errors.js";
 import { DEFAULT_LOG_LEVEL, LOG_LEVELS } from "./log.js";
 import { RUN_MODE_NAMES } from "./model/providers/provider.js";
+import { parseYaml } from "./yaml.js";
 
 // Bump this when the format changes, and migrate older files when they load.
 export const SCHEMA_VERSION = 1;
@@ -153,17 +153,9 @@ export type ConfigResult =
 
 // Parses the file's text. Each error names the field it is about.
 export function parseConfig(text: string): ConfigResult {
-	const document = parseDocument(text);
+	const parsed = parseYaml(text, CONFIG);
 
-	if (document.errors.length > 0) {
-		return { ok: false, errors: document.errors.map((error) => `The file isn't valid YAML: ${error.message}`) };
-	}
-
-	const parsed = CONFIG.safeParse(document.toJS());
-
-	return parsed.success
-		? { ok: true, config: parsed.data }
-		: { ok: false, errors: parsed.error.issues.flatMap((issue) => describeIssue(issue, "The file")) };
+	return parsed.ok ? { ok: true, config: parsed.data } : parsed;
 }
 
 // Returns the file's text with a new model, keeping its comments and the rest

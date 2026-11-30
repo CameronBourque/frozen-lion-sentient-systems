@@ -19,4 +19,20 @@ A save loaded by the player afterward waited at its button, and a print on the e
 - The setup calls, the setting IDs, auto-start, the terms screens, and the front-end Lua result are in [findings/lua/front-end.md](../../../findings/lua/front-end.md).
 - The exit line and the auto-start call are in [design/core/mod/lines.md](../../../design/core/mod/lines.md#exit-line).
 - What the bridge does on the exit line is in [design/core/bridge.md](../../../design/core/bridge.md), [logs.md](../../../design/core/logs.md), and [agents/game-load.md](../../../design/agents/game-load.md).
-- The open questions on the terms screens move to the [preset launcher](../preset-launcher.md).
+- The open questions on the terms screens moved to the preset launcher.
+
+## Preset launcher
+
+Pull request: feat(core): add the preset launcher.
+
+`npm run preset -- <name>` starts a test preset from the main menu with no click. It accepts the copyright screen and the 2K legal screen, sets up the game with the Play Now calls, reads each value back.
+
+Then it hosts with auto-start on, and waits for `GAME_READY`.
+
+The setup writes the city-state count again after the refresh, which resets it, and gives each player the preset's difficulty.
+
+On 2026-11-30, two runs of the smoke test preset started on turn 1 in about 30 s each, with the same terrain and the same starting positions. Player 0 was human, and every value matched the preset.
+
+- The preset files and the launcher are in [design/testing.md](../../../design/testing.md#presets).
+- The terms screens, the setup values, the player difficulty, and autosaves are in [findings/lua/front-end.md](../../../findings/lua/front-end.md). The question on the 2K legal screen stays open there.
+- Which player is human after a host, and the all-computer test, are in [findings/lua/slots.md](../../../findings/lua/slots.md). The proposal to put agents only in computer slots is in [design/agents/slot-type.md](../../../design/agents/slot-type.md#agents-only-in-computer-slots).
