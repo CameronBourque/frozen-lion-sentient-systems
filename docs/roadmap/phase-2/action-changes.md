@@ -9,7 +9,9 @@ Today `sendAction` in `src/actions/actions.ts` reads `{ ok: true }` or `{ ok: fa
 1. **Timing.** Find how long after a request the game shows its effect, for a move, a unit order, a production change, a purchase, and a choice such as a tech. Record it in a finding in [findings/actions/](../../findings/actions/README.md). Commit: `docs: record when an action's effect shows`.
 2. **Design.** Add a `changed` field to the action result in [actions/README.md](../../design/core/mod/actions/README.md#results). It holds the records the action touched, in the state's shapes, built with the state's own functions.
 
-   The records are the unit after a move or an order, the city after production or a purchase, and the blockers after every action. Say how the core mod waits for the effect from task 1. Commit: `docs: design the action changes`.
+   The records are the unit after a move or an order, the city after production or a purchase, and the blockers after every action. Say how the core mod waits for the effect from task 1.
+
+   The bridge waits for an action's events only after it sends that action, and takes only the events with the action's player and unit or city ID. The game fires the same events on its own, such as when a unit is built at the start of a turn. Commit: `docs: design the action changes`.
 3. **Units.** Return the changed unit from the unit actions, and show `changed` as JSON in the tool result in place of "The game took the request." Commit: `feat(core): report the unit an action changed`.
 
    `found_city` returns the new city, because the settler is gone and the turn's state was read before the city existed. In the [end turn run](../../findings/agent-runs.md#end-turn-run), the model guessed the new city's ID for `get_choices`, and the call failed.
