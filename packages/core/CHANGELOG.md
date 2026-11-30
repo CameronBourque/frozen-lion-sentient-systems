@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.46.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.45.0...core-v0.46.0) (2026-11-30)
+
+
+### Features
+
+* **core:** add the preset launcher ([#173](https://github.com/CameronBourque/frozen-lion-sentient-systems/issues/173)) ([dacad88](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/dacad881cc62a32cd66cb9e3454b875e4b391406))
+
 ## [0.45.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.44.0...core-v0.45.0) (2026-11-29)
 
 
