@@ -21,6 +21,8 @@ export type CoreEvent =
 	// A game option that slows an agent's turn is off, by its UserConfiguration
 	// key.
 	| { type: "option_off"; option: string }
+	// A game event showed the effect of the action whose watch has the token.
+	| { type: "action_done"; token: number }
 	// A Lua error that SentientSystems_CatchErrors caught in a core mod event
 	// handler.
 	| { type: "error"; handler: string; message: string; traceback?: string };
@@ -47,6 +49,8 @@ const TURN = /^\d+$/;
 const VERSION = /^\d+\.\d+\.\d+(-[\w.]+)?$/;
 // A Lua state's name, from ContextPtr:GetID().
 const CONTEXT = /^\w+$/;
+// A watch's token, from the core mod's counter.
+const TOKEN = /^\d+$/;
 // An event handler's name.
 const HANDLER = /^\w+$/;
 // A game option's key in UserConfiguration.
@@ -140,6 +144,13 @@ export const KINDS: Kind[] = [
 			: `OPTION_OFF needs one option, and got "${args.join(" ")}"`,
 	},
 	{
+		name: "ACTION_DONE",
+		example: "[SENTIENTSYSTEMS] ACTION_DONE 4",
+		parse: (args) => args.length === 1 && TOKEN.test(args[0])
+			? { type: "action_done", token: Number(args[0]) }
+			: `ACTION_DONE needs one token, and got "${args.join(" ")}"`,
+	},
+	{
 		name: "ERROR",
 		example: "[SENTIENTSYSTEMS] ERROR OnPlayerTurnActivated attempt to index a nil value",
 		parse: parseError,
@@ -188,6 +199,8 @@ export function describeEvent(event: CoreEvent): EventLog {
 				msg: `The game option ${event.option} is off, so the agent's turns run slower. Turn it on in the game's Gameplay options`,
 				fields: { option: event.option },
 			};
+		case "action_done":
+			return { level: "debug", event: "action_done", msg: `The game showed the effect of the action with watch ${event.token}`, fields: { token: event.token } };
 		case "error":
 			return {
 				level: "error",

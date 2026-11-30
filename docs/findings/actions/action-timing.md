@@ -47,6 +47,10 @@ The probe added a handler to each event below with `Events.<name>.Add` in `Senti
   - When it stopped short: `UnitOperationSegmentComplete`.
 - A gold purchase fired these events for the new unit, with its new ID: `UnitAddedToMap` and `UnitTeleported`, three `UnitMovementPointsChanged`, and one `UnitMovementPointsCleared`.
 - A move to (45, 30) two tiles away stopped at (44, 29) with 2 moves left. `UnitMoved` and `UnitMoveComplete` both named (44, 29), not the target.
+- Through the bridge's watches, `fortify`, and `wake` on a unit with a queued move, each ended its `UnitActivityChanged` watch, as `sleep` and a plain `wake` did. Each tool returned the unit's new record 180 to 200 ms after the call.
+- `found_city` fired, about 180 ms after the call: `UnitActivityChanged` and `UnitOperationStarted` for the settler, `CityAddedToMap` and `CityInitialized` with the player ID, the new city's ID, and its tile, then `UnitRemovedFromMap` with the player ID and the settler's ID.
+
+  With the fixed 300 ms wait, the tool returned the settler as gone and the new city's record 482 ms after the call.
 - `Events[name]` wasn't `nil` for any of the 26 names, so a lookup that isn't `nil` doesn't show that the game fires an event.
 - These events never fired in the runs: `UnitMovementPointsRestored`, `UnitFortificationChanged`, `CityProductionUpdated`, `CityProductionCompleted`, `ResearchYieldChanged`, `CivicChanged`, and `CivicQueueChanged`. No run changed a civic.
 

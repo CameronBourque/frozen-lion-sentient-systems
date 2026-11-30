@@ -35,6 +35,18 @@ describe("registerAction", () => {
 		expect(await callTool(mcp, "move_unit", { reason: REASON, unitID: 7, x: 10, y: 12 })).toEqual(DONE);
 	});
 
+	test("returns the records an action changed once the game shows its effect", async () => {
+		const changed = { units: [{ id: 7, gone: true }], cities: [] };
+
+		answerStash(game, {
+			"SentientSystems_MoveUnit(3, 7, 10, 12)": { ok: true, watch: { token: 1, event: "UnitMoveComplete" } },
+			"SentientSystems_GetChanged(1)": { ...changed, shown: true },
+		});
+		await game.print(130, "[SENTIENTSYSTEMS] ACTION_DONE 1");
+
+		expect(await callTool(mcp, "move_unit", { reason: REASON, unitID: 7, x: 10, y: 12 })).toEqual({ text: JSON.stringify(changed), isError: false });
+	});
+
 	test("returns a failed action's reason as an error result", async () => {
 		answerStash(game, { "SentientSystems_MoveUnit(3, 7, 10, 12)": { ok: false, reason: "The unit has no moves left." } });
 

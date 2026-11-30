@@ -7,6 +7,7 @@ import path from "node:path";
 import { describe, expect, test } from "vitest";
 import type { z } from "zod";
 import { ACTION_RESULT } from "../src/actions/actions.js";
+import { CHANGED } from "../src/actions/changes.js";
 import { END_TURN_RESULT } from "../src/actions/turn.js";
 import { CHOICES } from "../src/choices/choices.js";
 import { PAGE_REPLY, SEARCH, SECTION_REPLY, SECTIONS } from "../src/lookup/lookup.js";
@@ -31,6 +32,8 @@ const CALLS: Record<string, z.ZodType> = {
 	GetPlacement: PLACEMENT,
 	GetMetrics: METRICS,
 	MoveUnit: ACTION_RESULT,
+	UnitAction: ACTION_RESULT,
+	GetChanged: CHANGED,
 	EndTurn: END_TURN_RESULT,
 	GetCityRoutes: CITY_ROUTES,
 	GetGreatWorkMoves: GREAT_WORK_MOVES,

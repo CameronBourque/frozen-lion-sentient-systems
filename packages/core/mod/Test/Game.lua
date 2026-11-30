@@ -33,6 +33,8 @@ local RECORDED = {
 	"GetCityRoutes",
 	"GetGreatWorkMoves",
 	"MoveUnit",
+	"UnitAction",
+	"GetChanged",
 	"EndTurn",
 	"Lookup",
 	"LookupPage",

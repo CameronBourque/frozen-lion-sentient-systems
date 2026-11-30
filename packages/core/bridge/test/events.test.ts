@@ -65,6 +65,10 @@ describe("describeEvent", () => {
 		});
 	});
 
+	test("logs an action's done line at the debug level", () => {
+		expect(describeEvent({ type: "action_done", token: 4 })).toEqual({ level: "debug", event: "action_done", msg: "The game showed the effect of the action with watch 4", fields: { token: 4 } });
+	});
+
 	test("names the handler and the message of an error", () => {
 		expect(describeEvent({ type: "error", handler: "OnPlayerTurnActivated", message: "boom" })).toEqual({
 			level: "error",

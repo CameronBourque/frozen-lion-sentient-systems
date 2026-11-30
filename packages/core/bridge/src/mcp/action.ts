@@ -5,13 +5,14 @@
 import type { CallToolResult, McpServer, ToolCallback } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import type { ActionResult } from "../actions/actions.js";
+import { describeChanges, listenForDone } from "../actions/changes.js";
 import { logEvent } from "../log-events.js";
 import type { Position } from "../schemas.js";
 import type { ToolContext } from "./context.js";
 import { errorResult, forPlayer, textResult } from "./results.js";
 
-// An ok result means the game took the request, not that it is done, so the
-// model checks the state for the effect.
+// What an action with no records to report returns. An ok result means the
+// game took the request, not that it is done.
 export const TOOK_REQUEST = "The game took the request.";
 
 // The narrator panel shows the reason, so it is one short sentence.
@@ -23,10 +24,6 @@ export const REASON_MAX_LENGTH = 200;
 const REASON = z.string().min(1).max(REASON_MAX_LENGTH).describe(
 	"One sentence, in your own voice, on why you take this action. The narrator panel shows it, and the log keeps it.",
 );
-
-export function actionResult(result: ActionResult): CallToolResult {
-	return result.ok ? textResult(TOOK_REQUEST) : errorResult(result.reason);
-}
 
 // Returns the tile from an action's optional x and y, no tile when both are
 // left out, or a failure when only one is given.
@@ -51,13 +48,23 @@ export function registerAction<Input extends z.ZodObject>(
 ): void {
 	const schema = z.object({ reason: REASON, ...inputSchema.shape });
 	const handle = ({ reason, ...args }: z.infer<typeof schema>): Promise<CallToolResult> => forPlayer(client, player, async (playerID) => {
-		// The schema is the action's own fields with the reason, so the rest
-		// are the action's fields.
-		const result = await run(playerID, args as z.infer<Input>);
+		const listener = listenForDone(client);
 
-		logEvent(logger, "action", `${name}: ${reason}`, { tool: name, player: playerID, reason, args, ok: result.ok, ...(result.ok ? {} : { failure: result.reason }) });
+		try {
+			// The schema is the action's own fields with the reason, so the
+			// rest are the action's fields.
+			const result = await run(playerID, args as z.infer<Input>);
 
-		return actionResult(result);
+			logEvent(logger, "action", `${name}: ${reason}`, { tool: name, player: playerID, reason, args, ok: result.ok, ...(result.ok ? {} : { failure: result.reason }) });
+
+			if (!result.ok) {
+				return errorResult(result.reason);
+			}
+
+			return textResult(result.watch === undefined ? TOOK_REQUEST : await describeChanges(client, logger, name, result.watch, listener, TOOK_REQUEST));
+		} finally {
+			listener.stop();
+		}
 	});
 
 	// The SDK's callback type depends on the schema, which TypeScript can't
