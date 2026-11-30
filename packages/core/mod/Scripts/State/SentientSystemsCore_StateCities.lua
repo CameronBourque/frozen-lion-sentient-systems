@@ -271,29 +271,35 @@ function SentientSystems_GetCityReligion(city)
 	}
 end
 
+-- Returns one city's row of the cities section. An action's changes use it
+-- too. See docs/design/core/mod/actions/changes.md.
+function SentientSystems_GetCityState(player, city)
+	return {
+		id = city:GetID(),
+		name = Locale.Lookup(city:GetName()),
+		x = city:GetX(),
+		y = city:GetY(),
+		population = city:GetPopulation(),
+		amenities = GetAmenities(city),
+		defense = SentientSystems_GetCityDefense(player, city),
+		districts = GetCityDistricts(city),
+		governor = GetCityGovernor(city),
+		growth = GetGrowth(city),
+		loyalty = GetLoyalty(city),
+		power = GetPower(city),
+		production = GetCityProduction(city),
+		religion = SentientSystems_GetCityReligion(city),
+		yields = GetYields(city),
+	}
+end
+
 -- Returns a list of the player's cities, with each city's name in the game's
 -- language.
 function SentientSystems_GetCityStates(player)
 	local cities = {}
 
 	for _, city in player:GetCities():Members() do
-		cities[#cities + 1] = {
-			id = city:GetID(),
-			name = Locale.Lookup(city:GetName()),
-			x = city:GetX(),
-			y = city:GetY(),
-			population = city:GetPopulation(),
-			amenities = GetAmenities(city),
-			defense = SentientSystems_GetCityDefense(player, city),
-			districts = GetCityDistricts(city),
-			governor = GetCityGovernor(city),
-			growth = GetGrowth(city),
-			loyalty = GetLoyalty(city),
-			power = GetPower(city),
-			production = GetCityProduction(city),
-			religion = SentientSystems_GetCityReligion(city),
-			yields = GetYields(city),
-		}
+		cities[#cities + 1] = SentientSystems_GetCityState(player, city)
 	end
 
 	return cities
