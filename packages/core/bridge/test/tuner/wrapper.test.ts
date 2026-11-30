@@ -21,6 +21,10 @@ describe("wrap", () => {
 		expect(wrap(1, "InGame", "print(1) -- done").split("\n")[4]).toBe("print(1) -- done");
 	});
 
+	test("checks the copyright screen's context ID, not its state name", () => {
+		expect(wrap(1, "IntroScreen", "print(1)")).toContain("ContextPtr:GetID() ~= \"Intro\" then");
+	});
+
 	test("escapes quotes and backslashes in the state name", () => {
 		expect(wrap(1, "A \"B\" \\C", "print(1)")).toContain("~= \"A \\\"B\\\" \\\\C\" then");
 	});

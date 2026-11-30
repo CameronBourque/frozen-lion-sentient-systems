@@ -54,7 +54,7 @@ export class FakeGame extends EventEmitter {
 	onCommand: CommandHandler = () => ({});
 	// The state list the fake reports. A test can change it, like a game that
 	// loads a new save.
-	states = captured.states;
+	states: FakeState[] = captured.states;
 	// Frames with these tags get no reply, so a test can drop the client while
 	// a request waits.
 	readonly silentTags = new Set<number>();
@@ -186,10 +186,10 @@ export class FakeGame extends EventEmitter {
 			// A wrapped command with a syntax error fails before its first
 			// print.
 			frames.push(...(wrapped ? [] : output), encodeFrame(Tag.Command, [result.error]));
-		} else if (wrapped && stateIndex !== 0 && state.name !== wrapped[2]) {
+		} else if (wrapped && stateIndex !== 0 && (state.contextId ?? state.name) !== wrapped[2]) {
 			// ContextPtr:GetID() names the state at this index. Main State has
 			// no ContextPtr.
-			frames.push(print(`@@ss:begin:${id}`), print(`@@ss:end:${id}:state:${state.name}`), encodeFrame(Tag.Command, [""]));
+			frames.push(print(`@@ss:begin:${id}`), print(`@@ss:end:${id}:state:${state.contextId ?? state.name}`), encodeFrame(Tag.Command, [""]));
 		} else if (wrapped) {
 			const ending = result.luaError === undefined ? "ok" : `error:${result.luaError}`;
 
@@ -204,12 +204,20 @@ export class FakeGame extends EventEmitter {
 	}
 }
 
+// A state the fake lists. contextId is what ContextPtr:GetID() returns, when
+// it isn't the state's name.
+export interface FakeState {
+	index: number;
+	name: string;
+	contextId?: string;
+}
+
 // The states of a game with the core mod loaded.
 export const CORE_STATES = [{ index: 0, name: "Main State" }, { index: 130, name: CORE_STATE }];
 
 // Starts a fake game with the states and connects a client to it. Both close
 // when the test that called it ends, so a beforeEach or a test can call it.
-export async function startGame(states = CORE_STATES): Promise<{ game: FakeGame; client: TunerClient }> {
+export async function startGame(states: FakeState[] = CORE_STATES): Promise<{ game: FakeGame; client: TunerClient }> {
 	const game = await FakeGame.start();
 
 	game.states = states;
@@ -229,7 +237,7 @@ export async function startGame(states = CORE_STATES): Promise<{ game: FakeGame;
 
 // Every state but Main State puts its name before printed text, such as
 // "InGame: hello".
-function outputFrame(states: typeof captured.states, stateIndex: number, text: string): Buffer {
+function outputFrame(states: FakeState[], stateIndex: number, text: string): Buffer {
 	const name = states.find(({ index }) => index === stateIndex)?.name;
 	const prefix = stateIndex === 0 || !name ? "" : `${name}: `;
 

@@ -1,13 +1,14 @@
 # Front-end calls
 
-Status: open. Setting up, starting, and auto-starting a game from the `MainMenu` state are confirmed in a running game on Windows, and so is a mod's front-end UI context that doesn't load. Accepting the two terms screens is read from the game files and not tested.
+Status: open. Setting up, starting, and auto-starting a game from the `MainMenu` state are confirmed in a running game on Windows. So are a mod's front-end UI context that doesn't load, and accepting the copyright screen from the tuner.
+
+Accepting the 2K legal screen is read from the game files and not tested.
 
 The calls that set up and start a game from the main menu, how a launch skips the loading screen's button, how the two terms screens are accepted, and what a mod can run in the front end. The Lua states that the front end lists are in [state-list.md](state-list.md).
 
 ## Questions
 
-1. Does the copyright screen's Lua state answer the tuner, and under which name? It wasn't up on the boot of 2026-11-29, so the state list didn't show it.
-2. Does the 2K legal screen accept with `FiraxisLive.My2KLegalResponse` from the tuner, as [terms screens](#terms-screens) describes?
+1. Does the 2K legal screen accept with `FiraxisLive.My2KLegalResponse` from the tuner, as [terms screens](#terms-screens) describes?
 
 ## What we know now
 
@@ -70,11 +71,17 @@ The settings in `<game>\Base\Assets\Configuration\Data\SetupParameters.xml` that
 - **Copyright screen.** `<game>\Base\Assets\UI\FrontEnd\IntroScreen.lua` shows before the main menu. After a 5 s delay, it accepts by itself when the `Interface` user option `CopyrightAccept` equals `UI.GetAppVersion()`. Otherwise it waits for **Accept**.
 
   `AcceptEULA()` hides the button, calls `Events.UserAcceptsEULA()`, and saves the version with `Options.SetUserOption("Interface", "CopyrightAccept", version)` and `Options.SaveOptions()`. From game files, 2026-11-29.
+
+  The saved version is the `CopyrightAccept` line in `UserOptions.txt`, in the folder of `AppOptions.txt`. With the line removed, the next boot shows the screen. Confirmed, 2026-11-30.
+- **The copyright screen's state.** While the screen is up, the tuner lists 3 states: `Main State`, `DebugHotloadCache`, and `IntroScreen`. `ContextPtr:GetID()` in `IntroScreen` returns `Intro`, the `LuaContext` ID in `StartupScreen.xml`, so the state's name and its ID differ. Confirmed, 2026-11-30.
+- **Accepting it from the tuner.** `AcceptEULA()` in `IntroScreen` accepted the screen, and saved the version to `UserOptions.txt`. The main menu's 32 states replaced `IntroScreen` 1.3 s later. Confirmed, one boot, 2026-11-30.
 - **2K legal screen.** `ShowLegalDialog(dialogData)` in `<game>\Base\Assets\UI\FiraxisLive\My2K.lua` opens it in the `My2K` state. It has no cancel.
 
   Its agree button calls `FiraxisLive.My2KLegalResponse(agreeList)` with `AgreeCount` and each document's `ID` from `dialogData.documents`, then `OnReturn()`.
 
-  `OnReturn()` is a global. It closes the screen and returns the dialog data, so the tuner can read the IDs from it. From game files, 2026-11-29.
+  `OnReturn()` is a global. It closes the screen and returns the dialog data, so the tuner can read the IDs from it.
+
+  The data is local to `My2K.lua`, so the tuner calls `OnReturn()` before the accept, and `ShowLegalDialog(data)` to show the screen again when the accept fails. From game files, 2026-11-29.
 
 ### Mod Lua in the front end
 
@@ -93,7 +100,7 @@ The settings in `<game>\Base\Assets\Configuration\Data\SetupParameters.xml` that
 2. To check setup, run the [Play Now](#game-setup) calls in `MainMenu` with raw values written after `SetToDefaults()`, and print the values after each call. Then add `Network.HostGame`, click the button, and print the values in `InGame`.
 3. To check auto-start, run the same calls with `Automation.SetAutoStartEnabled(true)` before `Network.HostGame`. Don't click. List the states until `InGame` answers, then print `Automation.IsAutoStartEnabled()`.
 4. Turn the flag off in `InGame`. Quit to the main menu, load a save, and check that the button waits.
-5. To check the terms screens, wait for a boot that shows one. List the states, and run the accept calls from [terms screens](#terms-screens) in the screen's state.
+5. To check the terms screens, close the game and remove the `CopyrightAccept` line from `UserOptions.txt`, so the next boot shows the copyright screen. The 2K legal screen shows only when 2K sends new documents. List the states, and run the accept calls from [terms screens](#terms-screens) in the screen's state.
 6. To check a mod's front-end Lua, add an `AddUserInterfaces` action with `<Context>FrontEnd</Context>` to `<FrontEndActions>` in a test copy of the core mod's `.modinfo`, with a script that prints a line. Restart the game. Check the state list, `Lua.log`, and `Modding.log`.
 7. To check the exit, start a game, and listen to the tuner's output with a script that logs each line with its time. Exit to the main menu from the pause menu. Check that the core mod's `GAME_EXIT` line comes before the front-end output.
 
@@ -112,4 +119,4 @@ Hosted from `MainMenu` on 2026-11-29, with `RULESET` cleared and the four values
 
 The second host, with auto-start on, gave the same values.
 
-Date checked: running game on Windows on 2026-11-29, and the game files on 2026-11-29.
+Date checked: running game on Windows on 2026-11-29 and 2026-11-30, and the game files on 2026-11-29.

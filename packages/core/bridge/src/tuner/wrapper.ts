@@ -14,6 +14,13 @@ export type Marker =
 	| { kind: "begin"; id: number }
 	| { kind: "end"; id: number; ending: Ending };
 
+// The states whose ContextPtr:GetID() isn't the name the tuner lists. The
+// copyright screen's state takes its name from IntroScreen.xml, and its ID
+// from the LuaContext in StartupScreen.xml.
+const CONTEXT_IDS: Record<string, string> = {
+	IntroScreen: "Intro",
+};
+
 // The whole wrapper is one expression, so it runs both inside _cmdr = {...} and
 // as a plain chunk. The caller's Lua sits on lines of its own, so a -- comment
 // at its end can't hide the closing end. The pcall keeps a runtime error from
@@ -25,7 +32,7 @@ export function wrap(id: number, stateName: string, lua: string): string {
 		`print("@@ss:begin:${id}")`,
 		// JSON escapes quotes and backslashes the way Lua does, so it gives a
 		// Lua string for a state name.
-		`if ContextPtr and ContextPtr:GetID() ~= ${JSON.stringify(stateName)} then print("@@ss:end:${id}:state:" .. ContextPtr:GetID()) return end`,
+		`if ContextPtr and ContextPtr:GetID() ~= ${JSON.stringify(CONTEXT_IDS[stateName] ?? stateName)} then print("@@ss:end:${id}:state:" .. ContextPtr:GetID()) return end`,
 		"local ok, err = pcall(function()",
 		lua,
 		"end)",
