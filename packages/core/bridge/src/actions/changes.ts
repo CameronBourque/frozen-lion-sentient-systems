@@ -10,6 +10,10 @@ import { readStash } from "../stash.js";
 import type { TunerClient } from "../tuner/client.js";
 import type { Watch } from "./actions.js";
 
+// What an action with no records to report returns. An ok result means the
+// game took the request, not that it is done.
+export const TOOK_REQUEST = "The game took the request.";
+
 export const CHANGED = z.object({
 	units: z.array(z.union([z.object({ id: z.number(), gone: z.literal(true) }), UNIT])),
 	cities: z.array(CITY),
@@ -18,7 +22,7 @@ export const CHANGED = z.object({
 
 // The slowest effect in docs/findings/actions/action-timing.md showed after
 // 1.9 s, and every other one within 266 ms.
-export const WAITS = { eventMs: 3000, fixedMs: 300 };
+const WAITS = { eventMs: 3000, fixedMs: 300 };
 
 export interface DoneListener {
 	// True when the token's line came, and false when the time ran out.
@@ -65,7 +69,6 @@ export async function describeChanges(
 	tool: string,
 	watch: Watch,
 	listener: DoneListener,
-	tookRequest: string,
 	waits = WAITS,
 ): Promise<string> {
 	if (watch.event === undefined) {
@@ -79,7 +82,7 @@ export async function describeChanges(
 	if (!changed.ok) {
 		logger.warn("action_changes_failed", `Can't read what ${tool} changed, so it returns that the game took the request: ${changed.error}`, { tool, token: watch.token, reason: changed.error });
 
-		return tookRequest;
+		return TOOK_REQUEST;
 	}
 
 	const { shown, ...records } = changed.value;

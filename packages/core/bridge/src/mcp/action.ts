@@ -5,15 +5,11 @@
 import type { CallToolResult, McpServer, ToolCallback } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import type { ActionResult } from "../actions/actions.js";
-import { describeChanges, listenForDone } from "../actions/changes.js";
+import { describeChanges, listenForDone, TOOK_REQUEST } from "../actions/changes.js";
 import { logEvent } from "../log-events.js";
 import type { Position } from "../schemas.js";
 import type { ToolContext } from "./context.js";
 import { errorResult, forPlayer, textResult } from "./results.js";
-
-// What an action with no records to report returns. An ok result means the
-// game took the request, not that it is done.
-export const TOOK_REQUEST = "The game took the request.";
 
 // The narrator panel shows the reason, so it is one short sentence.
 // docs/design/agents/narration-and-messaging.md has the panel.
@@ -61,7 +57,7 @@ export function registerAction<Input extends z.ZodObject>(
 				return errorResult(result.reason);
 			}
 
-			return textResult(result.watch === undefined ? TOOK_REQUEST : await describeChanges(client, logger, name, result.watch, listener, TOOK_REQUEST));
+			return textResult(result.watch === undefined ? TOOK_REQUEST : await describeChanges(client, logger, name, result.watch, listener));
 		} finally {
 			listener.stop();
 		}

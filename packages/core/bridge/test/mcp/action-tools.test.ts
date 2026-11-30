@@ -5,7 +5,8 @@
 import type { Client } from "@modelcontextprotocol/client";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { Logger } from "../../src/log.js";
-import { REASON_MAX_LENGTH, TOOK_REQUEST } from "../../src/mcp/action.js";
+import { TOOK_REQUEST } from "../../src/actions/changes.js";
+import { REASON_MAX_LENGTH } from "../../src/mcp/action.js";
 import { NOT_CONNECTED } from "../../src/mcp/results.js";
 import type { TunerClient } from "../../src/tuner/client.js";
 import { type FakeGame, startGame } from "../tuner/fake-game.js";
