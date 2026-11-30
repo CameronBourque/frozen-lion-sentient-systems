@@ -32,7 +32,7 @@ describe("the stance, wake, delete, plunder, and promote actions", function()
 			local env = Load(Allowing({ action }))
 			local hash = env.GameInfo.UnitOperations["UNITOPERATION_" .. operation].Hash
 
-			assert.equal("{\"ok\":true}", env.SentientSystems_UnitAction(0, KNIGHT.id, action))
+			assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_UnitAction(0, KNIGHT.id, action)))
 			assert.same({ { unit = KNIGHT.id, operation = hash } }, env.requests)
 		end
 	end)
@@ -41,9 +41,9 @@ describe("the stance, wake, delete, plunder, and promote actions", function()
 		local wake = Load(Allowing({ "wake" }, { activity = "HOLD" }))
 		local delete = Load(Allowing({ "delete" }))
 
-		assert.equal("{\"ok\":true}", wake.SentientSystems_UnitAction(0, KNIGHT.id, "wake"))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(wake.SentientSystems_UnitAction(0, KNIGHT.id, "wake")))
 		assert.same({ { unit = KNIGHT.id, command = wake.UnitCommandTypes.WAKE } }, wake.requests)
-		assert.equal("{\"ok\":true}", delete.SentientSystems_UnitAction(0, KNIGHT.id, "delete"))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(delete.SentientSystems_UnitAction(0, KNIGHT.id, "delete")))
 		assert.same({ { unit = KNIGHT.id, command = delete.UnitCommandTypes.DELETE } }, delete.requests)
 	end)
 
@@ -65,7 +65,7 @@ describe("the stance, wake, delete, plunder, and promote actions", function()
 	it("requests the plunder command for a unit the game lets plunder now", function()
 		local env = Load(Allowing({ "plunder" }))
 
-		assert.equal("{\"ok\":true}", env.SentientSystems_UnitAction(0, KNIGHT.id, "plunder"))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_UnitAction(0, KNIGHT.id, "plunder")))
 		assert.same({ { unit = KNIGHT.id, command = env.UnitCommandTypes.PLUNDER_TRADE_ROUTE } }, env.requests)
 	end)
 
@@ -125,7 +125,7 @@ describe("the stance, wake, delete, plunder, and promote actions", function()
 	end)
 
 	it("lets a unit that isn't awake take the order that the game allows, such as alert", function()
-		assert.equal("{\"ok\":true}", Load(Allowing({ "alert" }, { activity = "SENTRY" })).SentientSystems_UnitAction(0, KNIGHT.id, "alert"))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(Load(Allowing({ "alert" }, { activity = "SENTRY" })).SentientSystems_UnitAction(0, KNIGHT.id, "alert")))
 	end)
 
 	it("fails to wake a unit that is awake, or that the game won't wake", function()
@@ -136,14 +136,14 @@ describe("the stance, wake, delete, plunder, and promote actions", function()
 	it("cancels an auto-explore or a queued move that wake can't stop", function()
 		local env = Load(With(KNIGHT, { canNow = { "cancel" } }))
 
-		assert.equal("{\"ok\":true}", env.SentientSystems_UnitAction(0, KNIGHT.id, "wake"))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_UnitAction(0, KNIGHT.id, "wake")))
 		assert.same({ { unit = KNIGHT.id, command = env.UnitCommandTypes.CANCEL } }, env.requests)
 	end)
 
 	it("wakes a unit that the game would both wake and cancel", function()
 		local env = Load(Allowing({ "wake", "cancel" }, { activity = "SLEEP" }))
 
-		assert.equal("{\"ok\":true}", env.SentientSystems_UnitAction(0, KNIGHT.id, "wake"))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_UnitAction(0, KNIGHT.id, "wake")))
 		assert.same({ { unit = KNIGHT.id, command = env.UnitCommandTypes.WAKE } }, env.requests)
 	end)
 
@@ -167,7 +167,7 @@ describe("the stance, wake, delete, plunder, and promote actions", function()
 				end
 			end
 
-			assert.equal("{\"ok\":true}", env.SentientSystems_UnitAction(0, KNIGHT.id, "promote", nil, nil, "PROMOTION_REINFORCED_HULL"))
+			assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_UnitAction(0, KNIGHT.id, "promote", nil, nil, "PROMOTION_REINFORCED_HULL")))
 			assert.same({ { unit = KNIGHT.id, command = env.UnitCommandTypes.PROMOTE, parameters = { [env.UnitCommandTypes.PARAM_PROMOTION_TYPE] = index } } }, env.requests)
 		end)
 

@@ -58,21 +58,21 @@ describe("a coastal raid", function()
 	it("is what a ranged ship's attack on a raid tile becomes", function()
 		local env = Load(SUBMARINE)
 
-		assert.equal("{\"ok\":true}", env.SentientSystems_UnitAction(0, SUBMARINE.id, "attack", 21, 20))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_UnitAction(0, SUBMARINE.id, "attack", 21, 20)))
 		assert.same(Raid(env, SUBMARINE, 21, 20), env.requests)
 	end)
 
 	it("is what a melee ship's attack on a raid tile becomes, with no move", function()
 		local env = Load(PRIVATEER)
 
-		assert.equal("{\"ok\":true}", env.SentientSystems_UnitAction(0, PRIVATEER.id, "attack", 21, 20))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_UnitAction(0, PRIVATEER.id, "attack", 21, 20)))
 		assert.same(Raid(env, PRIVATEER, 21, 20), env.requests)
 	end)
 
 	it("leaves a target in range to the ranged attack", function()
 		local env = Load(SUBMARINE)
 
-		assert.equal("{\"ok\":true}", env.SentientSystems_UnitAction(0, SUBMARINE.id, "attack", 22, 20))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_UnitAction(0, SUBMARINE.id, "attack", 22, 20)))
 		assert.equal(env.UnitOperationTypes.RANGE_ATTACK, env.requests[1].operation)
 	end)
 
@@ -93,7 +93,7 @@ describe("a coastal raid", function()
 	it("is for ships only", function()
 		local env = Load(With(KNIGHT, { raidTiles = { { x = 21, y = 20 } } }), nil, { Rival(21, 20) })
 
-		assert.equal("{\"ok\":true}", env.SentientSystems_UnitAction(0, KNIGHT.id, "attack", 21, 20))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_UnitAction(0, KNIGHT.id, "attack", 21, 20)))
 		assert.equal(env.UnitOperationTypes.MOVE_TO, env.requests[1].operation)
 	end)
 end)
@@ -127,7 +127,7 @@ describe("attack", function()
 			local env = Load(KNIGHT, nil, { Rival(21, 20, { hidden = false }) })
 			local M = env.UnitOperationMoveModifiers
 
-			assert.equal("{\"ok\":true}", env.SentientSystems_UnitAction(0, KNIGHT.id, "attack", 21, 20))
+			assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_UnitAction(0, KNIGHT.id, "attack", 21, 20)))
 			assert.same({ {
 				unit = KNIGHT.id,
 				operation = env.UnitOperationTypes.MOVE_TO,
@@ -143,14 +143,14 @@ describe("attack", function()
 			local inquisitor = With(KNIGHT, { type = "UNIT_INQUISITOR", combat = 0, religiousStrength = 75 })
 			local env = Load(inquisitor, nil, { Rival(21, 20, { type = "UNIT_MISSIONARY", religiousStrength = 100 }) })
 
-			assert.equal("{\"ok\":true}", env.SentientSystems_UnitAction(0, KNIGHT.id, "attack", 21, 20))
+			assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_UnitAction(0, KNIGHT.id, "attack", 21, 20)))
 			assert.equal(env.UnitOperationTypes.MOVE_TO, env.requests[1].operation)
 		end)
 
 		it("attacks a city of another player", function()
 			local env = Load(KNIGHT, nil, nil, { { id = 1, name = "LOC_CITY_NAME_ROME", x = 21, y = 20 } })
 
-			assert.equal("{\"ok\":true}", env.SentientSystems_UnitAction(0, KNIGHT.id, "attack", 21, 20))
+			assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_UnitAction(0, KNIGHT.id, "attack", 21, 20)))
 		end)
 
 		it("fails for a tile that isn't adjacent", function()
@@ -179,12 +179,12 @@ describe("attack", function()
 		it("shoots at a target in range", function()
 			local env = Load(CROSSBOW)
 
-			assert.equal("{\"ok\":true}", env.SentientSystems_UnitAction(0, CROSSBOW.id, "attack", 22, 20))
+			assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_UnitAction(0, CROSSBOW.id, "attack", 22, 20)))
 			assert.same({ { unit = CROSSBOW.id, operation = env.UnitOperationTypes.RANGE_ATTACK, parameters = { [env.UnitOperationTypes.PARAM_X] = 22, [env.UnitOperationTypes.PARAM_Y] = 20 } } }, env.requests)
 		end)
 
 		it("shoots with bombard strength too", function()
-			assert.equal("{\"ok\":true}", Load(With(CROSSBOW, { ranged = 0, bombard = 55 })).SentientSystems_UnitAction(0, CROSSBOW.id, "attack", 22, 20))
+			assert.equal("{\"ok\":true}", Helpers.Unwatched(Load(With(CROSSBOW, { ranged = 0, bombard = 55 })).SentientSystems_UnitAction(0, CROSSBOW.id, "attack", 22, 20)))
 		end)
 
 		it("fails for a tile that isn't a target, and lists the targets", function()
@@ -219,7 +219,7 @@ describe("attack", function()
 		it("flies at a target in range", function()
 			local env = Load(BOMBER)
 
-			assert.equal("{\"ok\":true}", env.SentientSystems_UnitAction(0, BOMBER.id, "attack", 22, 20))
+			assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_UnitAction(0, BOMBER.id, "attack", 22, 20)))
 			assert.equal(env.UnitOperationTypes.AIR_ATTACK, env.requests[1].operation)
 		end)
 
@@ -242,7 +242,7 @@ describe("priority_target", function()
 	it("requests the command with the tile of an escort", function()
 		local result, env = Run(READY, 22, 20)
 
-		assert.equal("{\"ok\":true}", result)
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(result))
 		assert.same({
 			{
 				unit = CROSSBOW.id,

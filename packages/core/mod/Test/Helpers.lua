@@ -22,6 +22,12 @@ function Helpers.Failed(reason)
 	return "{\"ok\":false,\"reason\":\"" .. reason .. "\"}"
 end
 
+-- Returns an action's JSON without its watch, whose token counts up in each
+-- test's game.
+function Helpers.Unwatched(json)
+	return (json:gsub(",\"watch\":%b{}", ""))
+end
+
 -- Returns the entry of a player in a list of entries, or the unmet one for nil.
 function Helpers.Entry(json, id)
 	for entry in json:gmatch("%b{}") do

@@ -27,7 +27,7 @@ describe("rebase and deploy", function()
 		for _, action in ipairs({ "rebase", "deploy" }) do
 			local result, env = Run(READY, action, 21, 20)
 
-			assert.equal("{\"ok\":true}", result)
+			assert.equal("{\"ok\":true}", Helpers.Unwatched(result))
 			assert.same({
 				{
 					unit = FIGHTER.id,
@@ -50,7 +50,7 @@ describe("rebase and deploy", function()
 		local still = With(READY, { moves = 0 })
 
 		assert.equal(Failed("The unit has no moves left."), (Run(still, "rebase", 21, 20)))
-		assert.equal("{\"ok\":true}", (Run(still, "deploy", 21, 20)))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched((Run(still, "deploy", 21, 20))))
 	end)
 
 	it("says the game lists no tile", function()

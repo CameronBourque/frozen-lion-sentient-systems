@@ -36,7 +36,7 @@ describe("found_city", function()
 	it("requests the operation the game allows", function()
 		local env = Load(With(SETTLER, { canNow = { "found_city" } }))
 
-		assert.equal("{\"ok\":true}", env.SentientSystems_UnitAction(0, UNIT.id, "found_city"))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_UnitAction(0, UNIT.id, "found_city")))
 		assert.same({ { unit = UNIT.id, operation = Hash(env, "UNITOPERATION_FOUND_CITY") } }, env.requests)
 	end)
 
@@ -84,7 +84,7 @@ describe("pillage", function()
 	it("requests the operation the game allows", function()
 		local env = Load(With(KNIGHT, { canNow = { "pillage" } }))
 
-		assert.equal("{\"ok\":true}", env.SentientSystems_UnitAction(0, UNIT.id, "pillage"))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_UnitAction(0, UNIT.id, "pillage")))
 		assert.same({ { unit = UNIT.id, operation = Hash(env, "UNITOPERATION_PILLAGE") } }, env.requests)
 	end)
 
@@ -113,9 +113,9 @@ describe("pillage", function()
 		local road = Load(With(KNIGHT, { canNow = { "pillage_route" } }))
 		local both = Load(With(KNIGHT, { canNow = { "pillage", "pillage_route" } }))
 
-		assert.equal("{\"ok\":true}", road.SentientSystems_UnitAction(0, UNIT.id, "pillage"))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(road.SentientSystems_UnitAction(0, UNIT.id, "pillage")))
 		assert.same({ { unit = UNIT.id, operation = Hash(road, "UNITOPERATION_PILLAGE_ROUTE") } }, road.requests)
-		assert.equal("{\"ok\":true}", both.SentientSystems_UnitAction(0, UNIT.id, "pillage"))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(both.SentientSystems_UnitAction(0, UNIT.id, "pillage")))
 		assert.same({ { unit = UNIT.id, operation = Hash(both, "UNITOPERATION_PILLAGE") } }, both.requests)
 	end)
 
@@ -141,7 +141,7 @@ describe("improve", function()
 		local env = Load(BUILDER)
 		local farm = env.GameInfo.Improvements["IMPROVEMENT_FARM"]
 
-		assert.equal("{\"ok\":true}", env.SentientSystems_UnitAction(0, UNIT.id, "improve", nil, nil, "IMPROVEMENT_FARM"))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_UnitAction(0, UNIT.id, "improve", nil, nil, "IMPROVEMENT_FARM")))
 		assert.same({ { unit = UNIT.id, operation = env.UnitOperationTypes.BUILD_IMPROVEMENT, parameters = {
 			[env.UnitOperationTypes.PARAM_X] = 20,
 			[env.UnitOperationTypes.PARAM_Y] = 20,
@@ -194,7 +194,7 @@ describe("concert", function()
 	it("requests the concert the game allows, by its hash", function()
 		local env = LoadBand(With(BAND, { canNow = { "concert" } }))
 
-		assert.equal("{\"ok\":true}", env.SentientSystems_UnitAction(0, UNIT.id, "concert"))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_UnitAction(0, UNIT.id, "concert")))
 		assert.same({ { unit = UNIT.id, operation = Hash(env, "UNITOPERATION_TOURISM_BOMB") } }, env.requests)
 	end)
 

@@ -13,7 +13,8 @@ local MAX_LISTED = 8
 -- for the bridge. The action returns nil when it worked, and the reason it
 -- failed as text otherwise. A Lua error in it comes back as a failure too, with
 -- the error's first line. An action that worked can return a table of fields
--- second, which the result holds beside ok.
+-- second, which the result holds beside ok. Its watch field opens a watch, and
+-- the result holds the watch's token in its place.
 function SentientSystems_RunAction(name, action, ...)
 	local ok, reason, fields = pcall(action, ...)
 
@@ -26,6 +27,10 @@ function SentientSystems_RunAction(name, action, ...)
 
 		for key, value in pairs(fields or {}) do
 			result[key] = value
+		end
+
+		if result.watch ~= nil then
+			result.watch = SentientSystems_OpenWatch(result.watch)
 		end
 
 		return SentientSystems_EncodeJson(result)
@@ -116,6 +121,7 @@ function SentientSystems_ListTiles(tiles)
 	return table.concat(listed, ", ") .. more
 end
 
+SentientSystems_Include("SentientSystemsCore_ActionsWatches")
 SentientSystems_Include("SentientSystemsCore_ActionsUnits")
 SentientSystems_Include("SentientSystemsCore_ActionsWmds")
 SentientSystems_Include("SentientSystemsCore_ActionsCities")

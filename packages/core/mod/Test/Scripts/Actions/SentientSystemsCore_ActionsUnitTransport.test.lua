@@ -26,7 +26,7 @@ describe("airlift", function()
 	it("requests the command with the tile", function()
 		local result, env = Run(READY, "airlift", 22, 20)
 
-		assert.equal("{\"ok\":true}", result)
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(result))
 		assert.same({
 			{
 				unit = KNIGHT.id,
@@ -67,7 +67,7 @@ describe("paradrop", function()
 	it("requests the command with the tile", function()
 		local result, env = Run(READY, "paradrop", 21, 20)
 
-		assert.equal("{\"ok\":true}", result)
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(result))
 		assert.equal(env.UnitCommandTypes.PARADROP, env.requests[1].command)
 	end)
 

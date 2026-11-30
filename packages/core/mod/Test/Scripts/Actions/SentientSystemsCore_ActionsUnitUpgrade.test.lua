@@ -55,13 +55,13 @@ describe("upgrade", function()
 	it("requests the command the game allows", function()
 		local result, env = Run(READY)
 
-		assert.equal("{\"ok\":true}", result)
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(result))
 		assert.same({ { unit = UNIT.id, command = env.UnitCommandTypes.UPGRADE } }, env.requests)
 	end)
 
 	it("upgrades a unit that is fortified or asleep", function()
-		assert.equal("{\"ok\":true}", (Run(With(READY, { activity = "SENTRY" }))))
-		assert.equal("{\"ok\":true}", (Run(With(READY, { activity = "SLEEP" }))))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched((Run(With(READY, { activity = "SENTRY" })))))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched((Run(With(READY, { activity = "SLEEP" })))))
 	end)
 
 	it("fails for a kind of unit with no upgrade", function()

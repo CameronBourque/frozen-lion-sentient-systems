@@ -62,7 +62,7 @@ describe("the wmd_strike unit action", function()
 		local env = Load()
 		local types = env.UnitOperationTypes
 
-		assert.equal("{\"ok\":true}", Strike(env, 30, 20, THERMO))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(Strike(env, 30, 20, THERMO)))
 		assert.same({
 			{ unit = BOMBER.id, operation = types.WMD_STRIKE, parameters = { [types.PARAM_X] = 30, [types.PARAM_Y] = 20, [types.PARAM_WMD_TYPE] = 1 } },
 		}, env.requests)

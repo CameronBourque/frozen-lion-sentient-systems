@@ -35,7 +35,7 @@ for _, order in ipairs(ORDERS) do
 		it("requests the operation the game allows", function()
 			local env = Load(With(order.unit, { canNow = { order.action } }))
 
-			assert.equal("{\"ok\":true}", env.SentientSystems_UnitAction(0, order.unit.id, order.action))
+			assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_UnitAction(0, order.unit.id, order.action)))
 			assert.same({ { unit = order.unit.id, operation = env.GameInfo.UnitOperations[order.operation].Hash } }, env.requests)
 		end)
 
@@ -58,7 +58,7 @@ describe("condemn_heretic", function()
 	it("requests the command the game allows", function()
 		local env = Load(With(APOSTLE, { canNow = { "condemn_heretic" } }))
 
-		assert.equal("{\"ok\":true}", env.SentientSystems_UnitAction(0, APOSTLE.id, "condemn_heretic"))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_UnitAction(0, APOSTLE.id, "condemn_heretic")))
 		assert.same({ { unit = APOSTLE.id, command = env.UnitCommandTypes.CONDEMN_HERETIC } }, env.requests)
 	end)
 
