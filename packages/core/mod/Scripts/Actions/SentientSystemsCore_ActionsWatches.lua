@@ -2,9 +2,9 @@
 -- changed records the bridge reads after. The UI script loads the state that
 -- builds the records. See docs/design/core/mod/actions/changes.md.
 
--- The events a watch can wait for. Each one's first two arguments are the
--- player ID and the ID of the unit or city it is about.
-local WATCHED_EVENTS = { "UnitMoveComplete", "UnitActivityChanged", "UnitRemovedFromMap" }
+-- The events with a handler, by name. Local, so a live reload, which drops
+-- the script's handlers, adds them again.
+local handledEvents = {}
 
 -- The open watches, by token. A global, so a live reload keeps them. They are
 -- lost when the game loads, which the bridge handles.
@@ -18,15 +18,6 @@ function SentientSystems_WatchUnit(playerID, unitID, event)
 	return { event = event, playerID = playerID, matchID = unitID, unitIDs = { unitID } }
 end
 
--- Opens a watch and returns what the result says of it: its token, and the
--- event it waits for.
-function SentientSystems_OpenWatch(watch)
-	SentientSystems_LastWatchToken = SentientSystems_LastWatchToken + 1
-	SentientSystems_OpenWatches[SentientSystems_LastWatchToken] = watch
-
-	return { token = SentientSystems_LastWatchToken, event = watch.event }
-end
-
 -- Ends each open watch that waits for this event on this player's unit or
 -- city, and prints its line once.
 local function EndWatches(event, playerID, id)
@@ -38,15 +29,34 @@ local function EndWatches(event, playerID, id)
 	end
 end
 
--- Adds one handler to each watched event. The UI script calls it once when it
--- loads.
-function SentientSystems_AddWatchHandlers()
-	for _, event in ipairs(WATCHED_EVENTS) do
-		Events[event].Add(SentientSystems_CatchErrors("EndWatches", function(playerID, id)
-			EndWatches(event, playerID, id)
-		end))
+-- Adds the handler that ends watches to the event, the first time a watch
+-- waits for it. The event's first two arguments are the player ID and the ID
+-- of the unit or city it is about. The game fires it only after the command
+-- that opened the watch returns, so the handler is always there in time.
+local function HandleEvent(event)
+	if handledEvents[event] then
+		return
 	end
+
+	handledEvents[event] = true
+	Events[event].Add(SentientSystems_CatchErrors("EndWatches", function(playerID, id)
+		EndWatches(event, playerID, id)
+	end))
 end
+
+-- Opens a watch and returns what the result says of it: its token, and the
+-- event it waits for.
+function SentientSystems_OpenWatch(watch)
+	if watch.event ~= nil then
+		HandleEvent(watch.event)
+	end
+
+	SentientSystems_LastWatchToken = SentientSystems_LastWatchToken + 1
+	SentientSystems_OpenWatches[SentientSystems_LastWatchToken] = watch
+
+	return { token = SentientSystems_LastWatchToken, event = watch.event }
+end
+
 
 -- Returns the unit's row, or a row that says it is gone when it left the map,
 -- such as a settler that founded a city.

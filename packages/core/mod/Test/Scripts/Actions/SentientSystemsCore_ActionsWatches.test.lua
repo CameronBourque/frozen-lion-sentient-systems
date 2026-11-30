@@ -8,36 +8,15 @@ local SCOUT = { id = 196608, type = "UNIT_SCOUT", x = 10, y = 10, moves = 3, pat
 local ROME = { id = 65536, name = "LOC_CITY_NAME_ROME", x = 10, y = 10, population = 1 }
 
 -- Returns an environment with the state and the actions loaded into a fake
--- game where player 0 has the units and the cities, and events record their
--- handlers so a test can fire them.
+-- game where player 0 has the units and the cities.
 local function Load(units, cities)
 	local env = Game.new()
 
 	FakeGame.Install(env, { players = { [0] = { units = units, cities = cities or {} } } })
-	env.Events = setmetatable({}, {
-		__index = function(events, name)
-			local event = { handlers = {} }
-
-			function event.Add(handler)
-				event.handlers[#event.handlers + 1] = handler
-			end
-
-			events[name] = event
-
-			return event
-		end,
-	})
 	Game.run(env, "Scripts/State/SentientSystemsCore_State.lua")
 	Game.run(env, "Scripts/Actions/SentientSystemsCore_Actions.lua")
-	env.SentientSystems_AddWatchHandlers()
 
 	return env
-end
-
-local function Fire(env, name, ...)
-	for _, handler in ipairs(env.Events[name].handlers) do
-		handler(...)
-	end
 end
 
 -- Returns the changed records the bridge would read, as JSON.
@@ -101,20 +80,31 @@ describe("the watch handlers", function()
 		local env = Load({ SCOUT })
 
 		env.SentientSystems_OpenWatch(env.SentientSystems_WatchUnit(0, SCOUT.id, "UnitMoveComplete"))
-		Fire(env, "UnitMoveComplete", 0, SCOUT.id, 11, 10)
-		Fire(env, "UnitMoveComplete", 0, SCOUT.id, 11, 10)
+		Helpers.Fire(env.Events, "UnitMoveComplete", 0, SCOUT.id, 11, 10)
+		Helpers.Fire(env.Events, "UnitMoveComplete", 0, SCOUT.id, 11, 10)
 
 		assert.same({ "[SENTIENTSYSTEMS] ACTION_DONE 1" }, env.printed)
+	end)
+
+	it("are added once per event, when a watch first waits for it", function()
+		local env = Load({ SCOUT })
+
+		assert.same({}, env.Events.UnitMoveComplete.handlers)
+		env.SentientSystems_OpenWatch(env.SentientSystems_WatchUnit(0, SCOUT.id, "UnitMoveComplete"))
+		env.SentientSystems_OpenWatch(env.SentientSystems_WatchUnit(0, SCOUT.id, "UnitMoveComplete"))
+		env.SentientSystems_OpenWatch(env.SentientSystems_WatchUnit(0, SCOUT.id))
+
+		assert.equal(1, #env.Events.UnitMoveComplete.handlers)
 	end)
 
 	it("ignore another event, player, or unit, and the game's events with no watch open", function()
 		local env = Load({ SCOUT })
 
-		Fire(env, "UnitMoveComplete", 0, SCOUT.id, 11, 10)
+		Helpers.Fire(env.Events, "UnitMoveComplete", 0, SCOUT.id, 11, 10)
 		env.SentientSystems_OpenWatch(env.SentientSystems_WatchUnit(0, SCOUT.id, "UnitMoveComplete"))
-		Fire(env, "UnitActivityChanged", 0, SCOUT.id, 1)
-		Fire(env, "UnitMoveComplete", 1, SCOUT.id, 11, 10)
-		Fire(env, "UnitMoveComplete", 0, 7, 11, 10)
+		Helpers.Fire(env.Events, "UnitActivityChanged", 0, SCOUT.id, 1)
+		Helpers.Fire(env.Events, "UnitMoveComplete", 1, SCOUT.id, 11, 10)
+		Helpers.Fire(env.Events, "UnitMoveComplete", 0, 7, 11, 10)
 
 		assert.same({}, env.printed)
 	end)
@@ -126,7 +116,7 @@ describe("SentientSystems_GetChanged", function()
 		local token = env.SentientSystems_OpenWatch(env.SentientSystems_WatchUnit(0, SCOUT.id, "UnitMoveComplete")).token
 		local row = env.SentientSystems_GetUnitState(env.UnitManager.GetUnit(0, SCOUT.id))
 
-		Fire(env, "UnitMoveComplete", 0, SCOUT.id, 10, 10)
+		Helpers.Fire(env.Events, "UnitMoveComplete", 0, SCOUT.id, 10, 10)
 
 		assert.equal(Changed(env, { row }, {}, true), env.SentientSystems_GetChanged(token))
 		assert.same({}, env.SentientSystems_OpenWatches)

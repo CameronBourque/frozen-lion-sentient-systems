@@ -17,6 +17,31 @@ function Helpers.With(original, changes)
 	return copy
 end
 
+-- Returns a table of events in which each event records its handlers, so a
+-- test can fire it.
+function Helpers.EventTable()
+	return setmetatable({}, {
+		__index = function(events, name)
+			local event = { handlers = {} }
+
+			function event.Add(handler)
+				event.handlers[#event.handlers + 1] = handler
+			end
+
+			events[name] = event
+
+			return event
+		end,
+	})
+end
+
+-- Runs each handler of the event in the table with the arguments.
+function Helpers.Fire(events, name, ...)
+	for _, handler in ipairs(events[name].handlers) do
+		handler(...)
+	end
+end
+
 -- Returns the JSON of an action that failed for the reason.
 function Helpers.Failed(reason)
 	return "{\"ok\":false,\"reason\":\"" .. reason .. "\"}"

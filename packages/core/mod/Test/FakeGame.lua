@@ -2,6 +2,8 @@
 -- makes. The core builds the shared GameInfo tables, cities, and units. Each
 -- area is a feature in FakeGame/ that registers at the end of this file.
 
+local Helpers = require("Helpers")
+
 local FakeGame = {}
 
 -- The features that Install runs, in registration order, and the hooks they add
@@ -240,6 +242,7 @@ end
 -- to its text. Locale.Lookup returns any other key as it is. GameInfo.Types
 -- holds each production type in world, under a made-up hash.
 function FakeGame.Install(env, world)
+	env.Events = Helpers.EventTable()
 	playerHooks, cityHooks, unitHooks, layouts = {}, {}, {}, setmetatable({}, { __mode = "k" })
 
 	local hashes, indexes = {}, {}

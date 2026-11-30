@@ -25,7 +25,7 @@ The game handles a request after the tuner command that sends it returns, so a r
 
    `SentientSystems_WatchUnit(playerID, unitID, event)` in `Scripts/Actions/SentientSystemsCore_ActionsWatches.lua` builds one for a unit. The spec names the event that ends the wait, or none, and the IDs whose records go in `changed`.
 2. `SentientSystems_RunAction` opens a watch with the next token from a counter, keeps it in a table of open watches, and puts `watch = { token, event }` in the result in place of the spec.
-3. The core mod adds one handler for each watched event when the UI script loads. The handler does nothing unless a watch is open. It ends an open watch only when the event's player ID, and its unit or city ID, match the watch.
+3. The first time a watch waits for an event, `SentientSystems_OpenWatch` adds one handler to it. The handler does nothing unless a watch is open. It ends an open watch only when the event's player ID, and its unit or city ID, match the watch.
 4. When a watch ends, the handler prints `ACTION_DONE <token>`, as [lines.md](../lines.md#action-lines) says.
 5. The bridge starts listening for the line before it sends the action, because the line can come before the result is read.
 
@@ -84,7 +84,7 @@ The events below fired for each action in the [event runs](../../../../findings/
 | --- | --- |
 | The core mod opens a watch for each action, and the bridge waits for the watch's line | Only the action knows the IDs to match, so the game's own events, such as at the start of a turn, never reach the bridge |
 | Watches, not polling | Polling would wait out the time limit for an action that changes nothing visible, such as the same production again |
-| One handler per watched event, added at load, ends any open watch that matches | A handler that removes itself while the game runs the event's handlers isn't tested. One handler per event also comes back after a live reload with the rest of the UI script |
+| One handler per watched event, added when a watch first waits for it, ends any open watch that matches | A handler that removes itself while the game runs the event's handlers isn't tested. Each event is named only by the action that waits for it, so no list of events can miss one |
 | The watch's token comes from a counter in the core mod | No action's arguments change, and the bridge reads the token from the result |
 | `changed` uses the state's shapes, built by the state's own single-record functions | The model reads one shape for a unit or a city, and the two can't drift apart |
 | Every action returns the blockers | Most actions change the blockers, and the model needs them to end the turn |

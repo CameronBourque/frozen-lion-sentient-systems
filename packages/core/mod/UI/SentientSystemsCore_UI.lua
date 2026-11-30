@@ -97,8 +97,6 @@ end
 
 Events.UnitMoveComplete.Add(SentientSystems_CatchErrors("OnUnitMoveComplete", OnUnitMoveComplete))
 
-SentientSystems_AddWatchHandlers()
-
 -- Closes a session that offers an agent player only a goodbye, and remembers
 -- the statement of any other. The AI turns wait while a session is open, and
 -- no one is at the leader screen.
