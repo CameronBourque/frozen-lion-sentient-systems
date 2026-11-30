@@ -25,4 +25,4 @@ In a running game, a `move_unit` result shows the unit at its new position, and 
 ## Record
 
 - When each kind of action shows its effect, in [findings/actions/](../../findings/actions/README.md).
-- The `changed` field, in [actions/README.md](../../design/core/mod/actions/README.md#results) and [mcp-server.md](../../design/core/mcp-server.md).
+- The `changed` field and the watches, in [actions/changes.md](../../design/core/mod/actions/changes.md), [lines.md](../../design/core/mod/lines.md#action-lines), and [mcp-server.md](../../design/core/mcp-server.md).

@@ -1,6 +1,6 @@
 # Core mod lines
 
-The lines the core mod prints for the bridge: turn signals, game option warnings, load lines, the version report, and errors. Part of the [core mod](README.md).
+The lines the core mod prints for the bridge: turn signals, game option warnings, load lines, action lines, the version report, and errors. Part of the [core mod](README.md).
 
 ## Tagged lines
 
@@ -50,6 +50,10 @@ The socket resets right after the click, and the `GAME_READY` line reaches the b
 `Events.ExitToMainMenu` prints `GAME_EXIT <turn>`, with the turn from `Game.GetCurrentGameTurn()`, when the player exits to the main menu from the pause menu or the end-of-game screen. The socket stays open through the exit, and the line reaches the bridge before the in-game states close.
 
 No mod Lua runs in the front end, so this line is the bridge's only sign of the exit. See [findings/lua/front-end.md](../../../findings/lua/front-end.md#mod-lua-in-the-front-end). An exit to the desktop closes the socket, and the bridge logs `disconnected`.
+
+## Action lines
+
+When a game event ends an open [watch](actions/changes.md#watches), the UI script prints `ACTION_DONE <token>`, with the token the action's result gave. The bridge waits for the line, then reads the changed records. The game's own events, with no watch open, print nothing.
 
 ## Errors
 

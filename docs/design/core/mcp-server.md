@@ -29,7 +29,9 @@ How the bridge serves its tools over MCP: one server, reached in process by the 
 
   `registerAction` adds it, and logs each action at the `decisions` level as an `action` record with the tool, the player, the reason, the fields, and the result.
 
-  A success returns "The game took the request.", because an ok result means the game took the request, not that it is done. The model reads the state for the effect. A failed action returns its reason as a result marked `isError`.
+  A success returns "The game took the request.", because an ok result means the game took the request, not that it is done. The model reads the state for the effect.
+
+  The [action changes](mod/actions/changes.md#tool-result) design returns the changed records in its place. A failed action returns its reason as a result marked `isError`.
   `unit_action` takes every order of the action API's `UnitOrder`, and its description lists them from one table, which TypeScript checks against the type. The core mod checks that an order has the fields it needs.
 
   An action with an optional tile, such as `unit_action` and `set_production`, refuses `x` without `y` through `optionalTile`.
@@ -63,5 +65,5 @@ How the bridge serves its tools over MCP: one server, reached in process by the 
 | Results are compact JSON text, with field notes in the descriptions | An `outputSchema` may not reach the model, and the state's schema would add several KB a turn. The Claude Code gate found two notes missing, the map's axes and the turn. See [agent-runs.md](../../findings/agent-runs.md) |
 | One action tool per verb, with set and queue in one tool | Each tool's schema holds only its own fields, so a model can't mix the fields of two actions. The tools cost more tokens in the tool list than one tool per area would |
 | `reason` is first in every action's schema, with a 200 character cap | A model writes the fields in schema order, so it gives the reason before it picks the action's fields. The narrator panel shows one sentence, as [narration-and-messaging.md](../agents/narration-and-messaging.md) says |
-| An action's success says the game took the request | The game finishes some actions after the call returns, such as a move. The [action changes](../../roadmap/phase-2/action-changes.md) step makes a result carry the effect, and [state-sections.md](../../tech-debt/state-sections.md) cuts the cost of reading it |
+| An action's success says the game took the request, until the action changes land | The game finishes some actions after the call returns, such as a move. [changes.md](mod/actions/changes.md) makes a result carry the effect, and [state-sections.md](../../tech-debt/state-sections.md) cuts the cost of reading it |
 | A taken port warns, and the bridge runs without HTTP | The tuner connection and the logs still work, and the warning names the port to change |
