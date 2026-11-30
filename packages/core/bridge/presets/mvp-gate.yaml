@@ -14,4 +14,7 @@ game:
 players:
   agents: 1
   ais: 3
-autosaveFrequency: 1
+# Every turn, and all of them, so a game review can replay each turn.
+autosave:
+  frequency: 1
+  keepCount: 999999

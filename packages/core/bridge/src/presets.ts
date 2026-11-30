@@ -31,15 +31,23 @@ const GAME = z.strictObject({
 });
 
 const PLAYERS = z.strictObject({
-	agents: z.int().min(1),
+	// The core mod plays each human slot, and a single-player game has one.
+	agents: z.literal(1),
 	ais: z.int().min(1),
+});
+
+// The Gameplay user options that the game's options screen sets. Its choices
+// are 1 to 10, 50, 100, and 999999 for all.
+const AUTOSAVE = z.strictObject({
+	frequency: z.int().min(1).describe("Turns between autosaves, the AutoSaveFrequency option"),
+	keepCount: z.int().min(1).describe("Autosaves the game keeps, the AutoSaveKeepCount option"),
 });
 
 const PRESET = z.strictObject({
 	map: MAP,
 	game: GAME,
 	players: PLAYERS,
-	autosaveFrequency: z.int().min(1).optional().describe("Turns between autosaves, the Gameplay user option AutoSaveFrequency"),
+	autosave: AUTOSAVE.optional(),
 });
 
 export type Preset = z.infer<typeof PRESET>;

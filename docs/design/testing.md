@@ -11,6 +11,8 @@ Tests use fixed presets with a fixed map seed, so a rerun shows whether a change
 
 Each preset is a file in `packages/core/bridge/presets/`, which `src/presets.ts` checks. Its `map` and `game` fields are keyed by the config IDs in [lua/front-end.md](../findings/lua/front-end.md#game-setup), and a field left out keeps the game's default. A game type, such as a map size, is written as its type name.
 
+`npm run preset -- <name>` sets up the game from the main menu. It reads each value back after the setup, and logs a `preset_mismatch` warning for each one the game changed. A preset's `autosave` sets the game's autosave options.
+
 ## Test matrix
 
 After phase 2, a test matrix changes one setting at a time: map size, player count, ruleset, optional game modes, and game mode.

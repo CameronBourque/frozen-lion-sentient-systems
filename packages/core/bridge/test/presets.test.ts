@@ -71,8 +71,8 @@ describe("parsePreset", () => {
 		expect(errorsFor(lines)).toEqual(["map.MAP_SCRIPT: Needs a map script file, such as Pangaea.lua"]);
 	});
 
-	test("rejects a misspelled config ID", () => {
-		expect(errorsFor([...MINIMAL, "autosave: 1"])).toEqual(["autosave: Unknown field"]);
+	test("rejects a misspelled field", () => {
+		expect(errorsFor([...MINIMAL, "autosaves: 1"])).toEqual(["autosaves: Unknown field"]);
 	});
 
 	test("rejects a disaster intensity above 4", () => {
