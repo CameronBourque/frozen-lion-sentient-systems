@@ -35,6 +35,8 @@ The calls that set up and start a game from the main menu, how a launch skips th
 - **Values written before the refresh.** A raw value written after `SetToDefaults()` and before `BuildHeadlessGameSetup()` stays through the refresh, and the game starts with it.
 
   A tiny map size also sets the player count to 4, through `MapSize_ValueChanged` in `GameSetupLogic.lua`. Confirmed, 2026-11-29.
+- **Online speed.** `GAMESPEED_ONLINE` has `SupportsSinglePlayer="0"` in `SetupParameters.xml`, so the setup screen doesn't offer it in a single-player game. Whether a raw value written before the refresh keeps it isn't tested. From game files, 2026-11-29.
+- **Autosaves.** The options screen in `<game>\Base\Assets\UI\Options.lua` sets the turns between autosaves with the `Gameplay` user option `AutoSaveFrequency`, not a setup parameter. From game files, 2026-11-29.
 - **Leaders.** `Player_WriteParameterValues` in `PlayerSetupLogic.lua` sets a leader with `SetLeaderName`, `SetLeaderTypeName`, and `SetLeaderRandomPoolID`, in that order. `GetPlayerParameters(id)` returns the parameters that make those calls. From game files, 2026-11-29.
 - **Save loads.** With the `Debug` app option `PlayNowSave` set, Play Now calls `Network.LeaveGame()` and `Network.LoadGame(save, ServerType.SERVER_TYPE_NONE)` in place of the setup. From game files, 2026-11-29.
 
