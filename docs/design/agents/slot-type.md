@@ -32,6 +32,14 @@ An agent gets the same bonuses in a human slot and a computer slot. Difficulty b
 
 If the test fails, the backups are in [risks.md](../../risks.md).
 
+### Agents only in computer slots
+
+A proposal for the phase that adds computer slots, not for the MVP. If an agent can play a computer slot, agents play only computer slots, and **Agent** in a human slot's dropdown turns that slot into a computer slot.
+
+A computer player gets no pop-ups or leader screens, so the core mod would handle fewer screens.
+
+A single-player host always makes player 0 human, even with every slot set to computer, as [findings/lua/slots.md](../../findings/lua/slots.md) shows. The game's own tests watch an AI-only game with `AutoplayManager`, which the test above would try first.
+
 ## Decisions
 
 | Decision | Reason |
