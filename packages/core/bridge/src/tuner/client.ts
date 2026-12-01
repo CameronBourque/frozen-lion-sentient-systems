@@ -42,7 +42,7 @@ export class TunerMissingStateError extends Error {
 }
 
 // The state's index changed again after the client listed the states once more.
-export class TunerStateError extends Error {
+class TunerStateError extends Error {
 	override name = "TunerStateError";
 }
 
@@ -330,7 +330,7 @@ export class TunerClient extends EventEmitter<ClientEvents> {
 	}
 }
 
-export function parseStates(strings: readonly string[]): LuaState[] {
+function parseStates(strings: readonly string[]): LuaState[] {
 	const states: LuaState[] = [];
 
 	for (let at = 0; at + 1 < strings.length; at += 2) {
