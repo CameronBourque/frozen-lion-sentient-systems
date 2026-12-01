@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.49.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.48.0...core-v0.49.0) (2026-12-01)
+
+
+### Features
+
+* **core:** test the bridge through public calls, and fail lint on test-only exports ([#179](https://github.com/CameronBourque/frozen-lion-sentient-systems/issues/179)) ([0ffa4e6](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/0ffa4e611499b32cea28fad2b7f797be888dce6d))
+
 ## [0.48.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.47.0...core-v0.48.0) (2026-12-01)
 
 
