@@ -16,7 +16,7 @@ The calls are in [findings/choices/research.md](../../../findings/choices/resear
 
 `SentientSystems_GetGovernorTree(playerID)` in `Scripts/Trees/SentientSystemsCore_TreesGovernors.lua` returns the governors and their promotion trees as the Governors panel and its details panel show them, as JSON.
 
-It is a call of its own, so the agent reads it only when it chooses a governor to appoint or a promotion to give. The UI script loads the file, and the bridge reads the call through the stash.
+It is a call of its own, so the agent reads it only when it chooses a governor to appoint or a promotion to give. The `get_governor_tree` tool serves it. The UI script loads the file, and the bridge reads the call through the stash.
 
 It includes the Secret Societies the player has discovered, and leaves out the governors the player could never appoint. Like the state, it is empty without Rise and Fall.
 

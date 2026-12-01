@@ -61,6 +61,14 @@ players lists you and each player you have met, with how many nodes they have re
 
 It takes no fields.
 
+## `get_governor_tree`
+
+Read every governor and their whole promotion tree as the Governors panel shows them, as JSON. Use it to choose which governor to appoint and to plan promotions further ahead than get_choices, which lists only what you can do now.
+
+governors lists your appointed governors, then the ones you could still appoint. Each promotion has its status: held, available, or locked. requires lists the promotions it follows, and it needs any one of them. It is empty without Rise and Fall.
+
+It takes no fields.
+
 ## `get_trade_routes`
 
 Read every trade route one of your cities could start, as JSON, as the Trade Overview's Available Routes tab lists them. Use it to plan where to build or send a trader. It needs no trader in the city.

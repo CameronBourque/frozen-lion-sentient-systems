@@ -25,7 +25,7 @@ test("the server lists every tool, each with a description", async () => {
 	const { tools } = await (await connectTools({} as TunerClient)).listTools();
 
 	expect(tools.map((tool) => tool.name)).toEqual([
-		"get_state", "get_choices", "get_placement", "get_tech_tree", "get_civic_tree", "get_trade_routes", "get_great_work_moves",
+		"get_state", "get_choices", "get_placement", "get_tech_tree", "get_civic_tree", "get_governor_tree", "get_trade_routes", "get_great_work_moves",
 		"search_civilopedia", "read_civilopedia",
 		"move_unit", "unit_action", "start_trade_route",
 		"set_production", "purchase", "purchase_tile", "city_attack", "silo_strike", "decide_city",
