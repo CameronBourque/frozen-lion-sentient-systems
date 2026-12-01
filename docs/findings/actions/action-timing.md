@@ -51,6 +51,8 @@ The probe added a handler to each event below with `Events.<name>.Add` in `Senti
 - `found_city` fired, about 180 ms after the call: `UnitActivityChanged` and `UnitOperationStarted` for the settler, `CityAddedToMap` and `CityInitialized` with the player ID, the new city's ID, and its tile, then `UnitRemovedFromMap` with the player ID and the settler's ID.
 
   With the fixed 300 ms wait, the tool returned the settler as gone and the new city's record 482 ms after the call.
+- Through the bridge's city watches, `set_production` and a gold purchase of a builder and of a building each returned the city's record 176 to 232 ms after the call. The builder's purchase also returned the new builder.
+- `set_production` with `queue` fired only `CityProductionQueueChanged`. A building purchase fired `TreasuryChanged`, `CityProductionChanged`, `CityProductionQueueChanged`, `BuildingAddedToMap`, and `CityMadePurchase`, in that order.
 - `Events[name]` wasn't `nil` for any of the 26 names, so a lookup that isn't `nil` doesn't show that the game fires an event.
 - These events never fired in the runs: `UnitMovementPointsRestored`, `UnitFortificationChanged`, `CityProductionUpdated`, `CityProductionCompleted`, `ResearchYieldChanged`, `CivicChanged`, and `CivicQueueChanged`. No run changed a civic.
 

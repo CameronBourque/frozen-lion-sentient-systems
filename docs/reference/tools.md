@@ -200,6 +200,8 @@ Set what one of your cities produces, from the type of an option in get_choices'
 
 A district or a wonder also needs its tile, x and y, from get_placement's tiles, unless the city has placed it already. With queue, the item goes to the end of the city's queue instead, and a full queue is refused.
 
+The result holds the city's record after the action, as get_state's cities show it.
+
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `reason` | string | yes | One sentence, in your own voice, on why you take this action. The narrator panel shows it, and the log keeps it. |
@@ -215,6 +217,8 @@ Buy a unit or a building in one of your cities, from the type of an option in ge
 
 A refusal gives the game's reasons, such as gold that falls short.
 
+The result holds the city's record after the action, as get_state's cities show it. A unit's purchase also holds the new unit's record, as get_state's units show it.
+
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `reason` | string | yes | One sentence, in your own voice, on why you take this action. The narrator panel shows it, and the log keeps it. |
@@ -226,6 +230,8 @@ A refusal gives the game's reasons, such as gold that falls short.
 
 Buy a tile for one of your cities with gold, from the tiles in get_choices' purchases.gold for that city.
 
+The result holds the city's record after the action, as get_state's cities show it.
+
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `reason` | string | yes | One sentence, in your own voice, on why you take this action. The narrator panel shows it, and the log keeps it. |
@@ -235,7 +241,9 @@ Buy a tile for one of your cities with gold, from the tiles in get_choices' purc
 
 ## `city_attack`
 
-Have one of your cities shoot at the tile at x and y in its range. Ok means the game took the order, not that the shot landed.
+Have one of your cities shoot at the tile at x and y in its range.
+
+The result holds the city's record after the action, as get_state's cities show it. It doesn't show the target's damage, so read get_state for that.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
