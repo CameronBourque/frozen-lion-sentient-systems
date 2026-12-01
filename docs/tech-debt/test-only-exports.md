@@ -18,7 +18,6 @@ These exports are imported only by tests:
 | --- | --- |
 | `src/config.ts` | `NO_MODEL` |
 | `src/load-config.ts` | `keyWarning` |
-| `src/model/providers/openai.ts` | `subscriptionMode` |
 | `src/preset/setup.ts` | `setupLua`, `findMismatches`, `waitForState` |
 | `src/preset/start.ts` | `HOST_LUA` |
 

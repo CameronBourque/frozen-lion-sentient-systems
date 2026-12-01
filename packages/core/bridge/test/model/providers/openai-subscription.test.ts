@@ -4,7 +4,8 @@
 
 import { expect, test, vi } from "vitest";
 import { type ModelRequest, callModel } from "../../../src/model/client.js";
-import { type Send, subscriptionMode } from "../../../src/model/providers/openai.js";
+import { type Send, openai } from "../../../src/model/providers/openai.js";
+import type { CallModeSupport } from "../../../src/model/providers/provider.js";
 import type { OpenAITokens } from "../../../src/model/sign-in/openai-tokens.js";
 import { type Call, fakeFetch } from "../fake-fetch.js";
 import { configWithKeys, realProviders } from "../fake-providers.js";
@@ -47,6 +48,17 @@ function fakeTokens(tokens: string[], { signedIn = true, refreshError = "" } = {
 			throw new Error("unused");
 		},
 	};
+}
+
+// The provider's plan mode, with a fake token store and send.
+function subscriptionMode(tokens: OpenAITokens, send: Send = recordingSend([], [])): CallModeSupport {
+	const mode = openai("", { info: () => undefined, warn: () => undefined }, { tokens, send }).modes.subscription;
+
+	if (mode === undefined) {
+		throw new Error("OpenAI has no plan mode");
+	}
+
+	return mode;
 }
 
 function json(body: unknown, status: number): Response {
