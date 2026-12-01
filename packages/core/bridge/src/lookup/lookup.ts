@@ -70,7 +70,7 @@ export const SECTION_REPLY = z.union([SECTION, NOT_FOUND]);
 // Returns the text as a Lua string literal. A query is the model's own text,
 // so each quote, backslash, and control character is escaped, as \ddd for a
 // control character, which Lua 5.1 reads.
-export function luaString(text: string): string {
+function luaString(text: string): string {
 	const escaped = [...text].map((character) => {
 		const code = character.charCodeAt(0);
 
