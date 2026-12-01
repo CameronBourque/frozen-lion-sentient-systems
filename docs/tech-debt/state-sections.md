@@ -1,6 +1,6 @@
 # State sections
 
-`get_state` returns the whole state, so a model that only needs its units or cities again after an action reads every section. A section argument would let it read only what changed.
+`get_state` returns the whole state, so a model that needs one section again reads every section. A section argument would let it read only the sections it needs.
 
 This debt blocks no phase or step. Pick it up when the smoke test shows that state reads cost too much.
 
@@ -8,7 +8,7 @@ This debt blocks no phase or step. Pick it up when the smoke test shows that sta
 
 - `get_state` in `packages/core/bridge/src/mcp/state-tools.ts` takes no arguments and returns all 21 sections that `STATE` in `src/state/state.ts` lists.
 - The state was 247,075 bytes on turn 24 and 282,928 bytes on turn 403 of a game on a Huge map. `tiles` was 63% of it, while `units` was 1% to 2% and `cities` 4% to 5%. See the sizes in [testing.md](../design/testing.md#state-size).
-- After an action, the tool returns "The game took the request." The model reads `get_state` again to see the result, such as a unit's new position.
+- After an action, the tool returns the units and cities it changed and the blockers, as [changes.md](../design/core/mod/actions/changes.md) says. The model reads `get_state` again only for what those don't show.
 - `get_choices` already takes an optional `cityID`, which cuts its largest part the same way.
 
 ## Proposal

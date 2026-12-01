@@ -24,7 +24,7 @@ The rest are helpers behind a public call that already takes its input and outpu
 | `src/tuner/framing.ts` | `encodeFrame`, `FrameDecoder` | `HEADER_BYTES`, `MAX_PAYLOAD_BYTES`, `FrameError` |
 | `src/lookup/lookup.ts` | `lookup` and the other readers | `luaString` |
 | `src/mcp/http.ts` | `startMcpHttp` | `mcpUrl`, `MCP_HOST`, `MCP_PATH` |
-| `src/mcp/action.ts` | `registerAction` | `actionResult`, `TOOK_REQUEST`, `REASON_MAX_LENGTH` |
+| `src/mcp/action.ts` | `registerAction` | `REASON_MAX_LENGTH` |
 
 `src/model/menu.ts` exports `startMenu`, `moveMenu`, `menuLines`, and `keyAction`, because `askMenu` needs a terminal. [code.md](../rules/code.md#conventions) asks for that split, so it stays.
 

@@ -54,7 +54,11 @@ local function RequestResearch(kind, store, playerID, row, append)
 	return nil
 end
 
-local function ChooseResearch(kindName, playerID, typeName, append)
+-- The event that shows a research change, by kind. Setting and queuing each
+-- fire it. See docs/findings/actions/action-timing.md.
+local QUEUE_EVENTS = { tech = "ResearchQueueChanged", civic = "CivicQueueChanged" }
+
+local function ChooseResearch(playerID, kindName, typeName, append)
 	local kind = SENTIENTSYSTEMS_RESEARCH_KINDS[kindName]
 	local store = kind.store(SentientSystems_GetPlayer(playerID))
 	local row, failure = FindResearchRow(kind, typeName)
@@ -69,19 +73,21 @@ local function ChooseResearch(kindName, playerID, typeName, append)
 		return failure
 	end
 
-	return RequestResearch(kind, store, playerID, row, append)
+	failure = RequestResearch(kind, store, playerID, row, append)
+
+	return SentientSystems_Watched(failure, SentientSystems_WatchPlayer(playerID, QUEUE_EVENTS[kindName]))
 end
 
 -- Researches the tech and the prerequisites it needs, in place of the queue,
 -- or after it when append is true, and returns the result as JSON. The tech is
 -- a type from the techs choice or the tech tree, such as TECH_MINING.
 function SentientSystems_SetResearch(playerID, tech, append)
-	return SentientSystems_RunAction("SetResearch", ChooseResearch, "tech", playerID, tech, append)
+	return SentientSystems_RunAction("SetResearch", ChooseResearch, playerID, "tech", tech, append)
 end
 
 -- Researches the civic and the prerequisites it needs, as SetResearch does for
 -- a tech, and returns the result as JSON. The civic is a type from the civics
 -- choice or the civic tree, such as CIVIC_MYSTICISM.
 function SentientSystems_SetCivic(playerID, civic, append)
-	return SentientSystems_RunAction("SetCivic", ChooseResearch, "civic", playerID, civic, append)
+	return SentientSystems_RunAction("SetCivic", ChooseResearch, playerID, "civic", civic, append)
 end

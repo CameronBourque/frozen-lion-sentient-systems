@@ -27,7 +27,7 @@ for _, order in ipairs(ORDERS) do
 		it("requests the command the game allows", function()
 			local env = Load(With(ENGINEER, { canNow = { order.action } }))
 
-			assert.equal("{\"ok\":true}", env.SentientSystems_UnitAction(0, ENGINEER.id, order.action))
+			assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_UnitAction(0, ENGINEER.id, order.action)))
 			assert.same({ { unit = ENGINEER.id, command = env.GameInfo.UnitCommands[order.command].Hash } }, env.requests)
 		end)
 

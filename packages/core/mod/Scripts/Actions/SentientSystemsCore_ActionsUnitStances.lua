@@ -1,16 +1,21 @@
 -- The unit orders that need no tile: stances, wake, delete, plunder, and
 -- promote. The calls are in docs/findings/actions/.
 
--- The stance actions, by action name, as unit operations. UnitPanel.lua reads
--- each hash from GameInfo.UnitOperations, because UnitOperationTypes lacks
--- sleep, skip, and heal. Explore is the panel's auto-explore.
+-- The event that shows a stance's or a wake's effect. See
+-- docs/findings/actions/action-timing.md.
+local ACTIVITY_CHANGED = "UnitActivityChanged"
+
+-- The stance actions, by action name, as unit operations, with the event that
+-- shows each one's effect where a running game confirmed it. UnitPanel.lua
+-- reads each hash from GameInfo.UnitOperations, because UnitOperationTypes
+-- lacks sleep, skip, and heal. Explore is the panel's auto-explore.
 local STANCES = {
-	fortify = "UNITOPERATION_FORTIFY",
-	sleep = "UNITOPERATION_SLEEP",
-	skip = "UNITOPERATION_SKIP_TURN",
-	alert = "UNITOPERATION_ALERT",
-	heal = "UNITOPERATION_HEAL",
-	explore = "UNITOPERATION_AUTOMATE_EXPLORE",
+	fortify = { operation = "UNITOPERATION_FORTIFY", event = ACTIVITY_CHANGED },
+	sleep = { operation = "UNITOPERATION_SLEEP", event = ACTIVITY_CHANGED },
+	skip = { operation = "UNITOPERATION_SKIP_TURN" },
+	alert = { operation = "UNITOPERATION_ALERT", event = ACTIVITY_CHANGED },
+	heal = { operation = "UNITOPERATION_HEAL", event = ACTIVITY_CHANGED },
+	explore = { operation = "UNITOPERATION_AUTOMATE_EXPLORE" },
 }
 
 -- How the reasons say an action, when its name is not the verb.
@@ -168,10 +173,10 @@ local function Promote(unit, promotionType)
 	return "The unit can't take " .. tostring(promotionType) .. ". It can take " .. table.concat(types, ", ") .. "."
 end
 
-for action, operationType in pairs(STANCES) do
+for action, stance in pairs(STANCES) do
 	SentientSystems_AddUnitAction(action, function(_, unit)
-		return SentientSystems_DoOperation(unit, action, operationType)
-	end)
+		return SentientSystems_DoOperation(unit, action, stance.operation)
+	end, stance.event)
 end
 
 -- Wakes the unit, or cancels its auto-explore or queued move, which wake can't
@@ -192,7 +197,7 @@ end
 
 SentientSystems_AddUnitAction("wake", function(_, unit)
 	return Wake(unit)
-end)
+end, ACTIVITY_CHANGED)
 
 SentientSystems_AddUnitAction("delete", function(_, unit)
 	return SentientSystems_DoCommand(unit, "delete")

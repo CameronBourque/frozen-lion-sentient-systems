@@ -21,7 +21,7 @@ describe("SentientSystems_MoveUnit", function()
 	it("requests a move to a tile with a route, without the attack modifier", function()
 		local env = Load(SCOUT)
 
-		assert.equal("{\"ok\":true}", env.SentientSystems_MoveUnit(0, SCOUT.id, 11, 10))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_MoveUnit(0, SCOUT.id, 11, 10)))
 		assert.same({ {
 			unit = SCOUT.id,
 			operation = env.UnitOperationTypes.MOVE_TO,
@@ -36,7 +36,7 @@ describe("SentientSystems_MoveUnit", function()
 	it("moves over more than one turn when the game has a route", function()
 		local env = Load(SCOUT)
 
-		assert.equal("{\"ok\":true}", env.SentientSystems_MoveUnit(0, SCOUT.id, 40, 40))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_MoveUnit(0, SCOUT.id, 40, 40)))
 		assert.equal(1, #env.requests)
 	end)
 
@@ -80,11 +80,11 @@ describe("SentientSystems_MoveUnit", function()
 	it("doesn't check for war on a tile the player can't see, as the game doesn't", function()
 		local env = Load(With(SCOUT, { startsWar = { { x = 11, y = 10, player = 4 } } }))
 
-		assert.equal("{\"ok\":true}", env.SentientSystems_MoveUnit(0, SCOUT.id, 11, 10))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_MoveUnit(0, SCOUT.id, 11, 10)))
 	end)
 
 	it("moves on a visible tile where no war starts", function()
-		assert.equal("{\"ok\":true}", Load(SCOUT, { { 11, 10 } }).SentientSystems_MoveUnit(0, SCOUT.id, 11, 10))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(Load(SCOUT, { { 11, 10 } }).SentientSystems_MoveUnit(0, SCOUT.id, 11, 10)))
 	end)
 
 	local NO_ROUTE = "The unit has no route to that tile. If an action just changed the map, such as founding a city, the game may still be updating, so try again."

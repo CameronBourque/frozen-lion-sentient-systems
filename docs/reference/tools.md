@@ -108,7 +108,7 @@ Open the Civilopedia by ID, as JSON. Use it for exact stats, costs, requirements
 
 Move one of your units to a tile at x and y, by the game's own path, over as many turns as it takes. It never attacks and never declares war, so attack with unit_action.
 
-The game may finish a move after the call returns, so read get_state for the unit's new position.
+The result holds the unit's record after the move, as get_state's units show it. It shows the tile where the unit stopped this turn, with its destination when the move goes on. shown is false when the game hadn't finished the move in time, so the record may be the old one.
 
 A path through unrevealed tiles assumes they can be crossed. If a revealed tile blocks the way, the move is cancelled, the events say so, and the unit needs new orders.
 
@@ -122,6 +122,8 @@ A path through unrevealed tiles assumes they can be crossed. If a revealed tile 
 ## `unit_action`
 
 Give one of your units an order. A failed order returns the game's reason, or the core mod's when the game gives none, such as which units can join a formation.
+
+The result holds the unit's record after the order, or gone: true when the order removed it. found_city also holds the new city's record, as get_state's cities show it.
 
 - fortify: Fortify until woken.
 - sleep: Sleep until woken.
@@ -198,6 +200,8 @@ Set what one of your cities produces, from the type of an option in get_choices'
 
 A district or a wonder also needs its tile, x and y, from get_placement's tiles, unless the city has placed it already. With queue, the item goes to the end of the city's queue instead, and a full queue is refused.
 
+The result holds the city's record after the action, as get_state's cities show it.
+
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `reason` | string | yes | One sentence, in your own voice, on why you take this action. The narrator panel shows it, and the log keeps it. |
@@ -213,6 +217,8 @@ Buy a unit or a building in one of your cities, from the type of an option in ge
 
 A refusal gives the game's reasons, such as gold that falls short.
 
+The result holds the city's record after the action, as get_state's cities show it. A unit's purchase also holds the new unit's record, as get_state's units show it.
+
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `reason` | string | yes | One sentence, in your own voice, on why you take this action. The narrator panel shows it, and the log keeps it. |
@@ -224,6 +230,8 @@ A refusal gives the game's reasons, such as gold that falls short.
 
 Buy a tile for one of your cities with gold, from the tiles in get_choices' purchases.gold for that city.
 
+The result holds the city's record after the action, as get_state's cities show it.
+
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `reason` | string | yes | One sentence, in your own voice, on why you take this action. The narrator panel shows it, and the log keeps it. |
@@ -233,7 +241,9 @@ Buy a tile for one of your cities with gold, from the tiles in get_choices' purc
 
 ## `city_attack`
 
-Have one of your cities shoot at the tile at x and y in its range. Ok means the game took the order, not that the shot landed.
+Have one of your cities shoot at the tile at x and y in its range.
+
+The result holds the city's record after the action, as get_state's cities show it. It doesn't show the target's damage, so read get_state for that.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |

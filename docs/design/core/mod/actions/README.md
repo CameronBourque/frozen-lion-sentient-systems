@@ -25,14 +25,15 @@ The game's UI Lua files ship as plain text and show which call each screen makes
 | [dedications.md](dedications.md) | Making an era's dedications |
 | [deals.md](deals.md) | Accepting or rejecting a deal another player proposes, declaring war, and proposing peace |
 | [turn.md](turn.md) | Ending the turn, with the blockers as the reason |
+| [changes.md](changes.md) | The records an action changed, in its result, and the watch that waits for the game to show them |
 
 ### Results
 
 Every action returns the same JSON, `{ "ok": true }` or `{ "ok": false, "reason": "<text>" }`, with no `reason` when it worked. `SentientSystems_RunAction(name, action, ...)` in `Scripts/Actions/SentientSystemsCore_Actions.lua` builds it, and the UI script loads the file.
 
-The action is a named local function that takes the arguments after it. It returns nothing when it worked and the reason as text when it failed.
+The action is a named local function that takes the arguments after it. Its first argument is the player ID, which the [default watch](changes.md#watches-with-no-event) reads. It returns nothing when it worked and the reason as text when it failed.
 
-An action that worked can return a table second, and its fields go in the result beside `ok`. The [end turn action](turn.md) lists the blockers that `force` skipped that way. The bridge reads such a result with the action's own schema, which `sendAction` takes.
+An action that worked can return a table second, and its fields go in the result beside `ok`. The [end turn action](turn.md) lists the blockers that `force` skipped that way. The bridge reads such a result with the action's own schema, which `sendAction` takes. [changes.md](changes.md) adds `changed` to an ok result.
 
 The public function is one line that passes its arguments to `RunAction`, so a search for the global finds its parameters and its comment. A Lua error in it comes back as a failure with the error's first line, so the bridge always reads a reason.
 

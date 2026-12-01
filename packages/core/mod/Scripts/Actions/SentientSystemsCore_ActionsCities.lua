@@ -200,7 +200,11 @@ local function SetProduction(playerID, cityID, item, x, y, append)
 		return failure
 	end
 
-	return StartBuild(city, parameters, buildQueue, checkParams, item)
+	failure = StartBuild(city, parameters, buildQueue, checkParams, item)
+
+	-- Setting the item and queuing it both fire it. Setting also fires
+	-- CityProductionChanged, which queuing doesn't.
+	return SentientSystems_Watched(failure, SentientSystems_WatchCity(playerID, cityID, "CityProductionQueueChanged"))
 end
 
 -- Replaces what the city is producing with the item, or adds the item to the
@@ -292,7 +296,7 @@ local function Purchase(playerID, cityID, item, yield)
 
 	CityManager.RequestCommand(city, CityCommandTypes.PURCHASE, params)
 
-	return nil
+	return SentientSystems_Watched(nil, SentientSystems_WatchCity(playerID, cityID, "CityMadePurchase", true))
 end
 
 -- Buys a unit or a building in the city with gold or faith, and returns the
@@ -372,7 +376,9 @@ local function PurchaseTile(playerID, cityID, x, y)
 
 	params[CityCommandTypes.PARAM_PLOT_PURCHASE] = UI.GetInterfaceModeParameter(CityCommandTypes.PARAM_PLOT_PURCHASE)
 
-	return RequestCityCommand(city, CityCommandTypes.PURCHASE, params, "The game won't buy (" .. x .. ", " .. y .. ") for this city.")
+	failure = RequestCityCommand(city, CityCommandTypes.PURCHASE, params, "The game won't buy (" .. x .. ", " .. y .. ") for this city.")
+
+	return SentientSystems_Watched(failure, SentientSystems_WatchCity(playerID, cityID))
 end
 
 -- Buys the tile at x and y for the city with gold, and returns the result as
@@ -409,7 +415,9 @@ local function CityAttack(playerID, cityID, x, y)
 		return failure
 	end
 
-	return RequestCityCommand(city, CityCommandTypes.RANGE_ATTACK, SentientSystems_GetTileParams(UnitOperationTypes, x, y), "The game won't start that attack.")
+	failure = RequestCityCommand(city, CityCommandTypes.RANGE_ATTACK, SentientSystems_GetTileParams(UnitOperationTypes, x, y), "The game won't start that attack.")
+
+	return SentientSystems_Watched(failure, SentientSystems_WatchCity(playerID, cityID))
 end
 
 -- Orders a city to shoot at a tile in its range, and returns the result as

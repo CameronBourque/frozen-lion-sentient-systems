@@ -184,26 +184,33 @@ local function AddDestination(unit, state)
 	end
 end
 
+-- Returns one unit's row of the units section. An action's changes use it
+-- too. See docs/design/core/mod/actions/changes.md.
+function SentientSystems_GetUnitState(unit)
+	local state = {
+		id = unit:GetID(),
+		type = GameInfo.Units[unit:GetType()].UnitType,
+		x = unit:GetX(),
+		y = unit:GetY(),
+		moves = { left = unit:GetMovesRemaining(), max = unit:GetMaxMoves() },
+		health = SentientSystems_GetHealth(unit:GetMaxDamage(), unit:GetDamage()),
+	}
+
+	AddActivity(unit, state)
+	AddDestination(unit, state)
+	AddReligion(unit, state)
+	AddGreatPerson(unit, state)
+	AddPromotions(unit, state)
+
+	return state
+end
+
 function SentientSystems_GetUnitStates(player)
 	local units = {}
 
 	for _, unit in player:GetUnits():Members() do
 		if SentientSystems_IsUnitOnMap(unit) then
-			local state = {
-				id = unit:GetID(),
-				type = GameInfo.Units[unit:GetType()].UnitType,
-				x = unit:GetX(),
-				y = unit:GetY(),
-				moves = { left = unit:GetMovesRemaining(), max = unit:GetMaxMoves() },
-				health = SentientSystems_GetHealth(unit:GetMaxDamage(), unit:GetDamage()),
-			}
-
-			AddActivity(unit, state)
-			AddDestination(unit, state)
-			AddReligion(unit, state)
-			AddGreatPerson(unit, state)
-			AddPromotions(unit, state)
-			units[#units + 1] = state
+			units[#units + 1] = SentientSystems_GetUnitState(unit)
 		end
 	end
 

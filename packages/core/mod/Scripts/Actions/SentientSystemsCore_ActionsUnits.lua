@@ -81,7 +81,10 @@ local function MoveUnit(playerID, unitID, x, y)
 
 	parameters[UnitOperationTypes.PARAM_MODIFIERS] = UnitOperationMoveModifiers.MOVE_IGNORE_UNEXPLORED_DESTINATION
 
-	return SentientSystems_RequestUnitOperation(unit, UnitOperationTypes.MOVE_TO, parameters, "The game won't start that move.")
+	failure = SentientSystems_RequestUnitOperation(unit, UnitOperationTypes.MOVE_TO, parameters, "The game won't start that move.")
+
+	-- It fires where the unit stops, which can be short of x, y.
+	return SentientSystems_Watched(failure, SentientSystems_WatchUnit(playerID, unitID, "UnitMoveComplete"))
 end
 
 -- Moves the unit to x, y by the game's own path, over as many turns as it
@@ -140,8 +143,15 @@ end
 -- The order files add theirs below.
 local ACTIONS = {}
 
-function SentientSystems_AddUnitAction(name, action)
+-- The event that shows each action's effect, by name, where a running game
+-- confirmed one. The other actions wait a fixed time. See
+-- docs/findings/actions/action-timing.md.
+local ACTION_EVENTS = {}
+
+-- Adds a unit action, with the event that ends its watch, or nil.
+function SentientSystems_AddUnitAction(name, action, event)
 	ACTIONS[name] = action
+	ACTION_EVENTS[name] = event
 end
 
 -- Returns whether the kind of unit in the row can pillage and plunder: it has
@@ -162,6 +172,18 @@ SentientSystems_Include("SentientSystemsCore_ActionsUnitTileOrders")
 SentientSystems_Include("SentientSystemsCore_ActionsUnitAir")
 SentientSystems_Include("SentientSystemsCore_ActionsUnitTransport")
 SentientSystems_Include("SentientSystemsCore_ActionsUnitAttacks")
+
+-- Returns the watch for an order that worked. found_city also names the
+-- settler's tile, where the new city stands.
+local function GetOrderWatch(playerID, unit, action)
+	local watch = SentientSystems_WatchUnit(playerID, unit:GetID(), ACTION_EVENTS[action])
+
+	if action == "found_city" then
+		watch.cityAt = { x = unit:GetX(), y = unit:GetY() }
+	end
+
+	return watch
+end
 
 -- Returns the names of the unit actions, sorted, for the reason an action name
 -- isn't one.
@@ -188,7 +210,9 @@ local function UnitAction(playerID, unitID, action, x, y, type)
 		return "Unknown unit action " .. tostring(action) .. ". The actions are " .. GetActionNames() .. "."
 	end
 
-	return ACTIONS[action](playerID, unit, x, y, type)
+	failure = ACTIONS[action](playerID, unit, x, y, type)
+
+	return SentientSystems_Watched(failure, GetOrderWatch(playerID, unit, action))
 end
 
 -- Gives a unit an order and returns the result as JSON. type is the promotion

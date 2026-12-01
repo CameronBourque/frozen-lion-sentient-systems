@@ -12,7 +12,19 @@ export const ACTION_FAILURE = z.object({
 	),
 });
 
-export const ACTION_RESULT = z.discriminatedUnion("ok", [z.object({ ok: z.literal(true) }), ACTION_FAILURE]);
+// The watch on an action's effect. docs/design/core/mod/actions/changes.md
+// has the design.
+export const WATCH = z.object({
+	token: z.number(),
+	event: z.string().optional().describe("The game event that ends the wait. Left out when the bridge waits a fixed time."),
+});
+
+export type Watch = z.infer<typeof WATCH>;
+
+export const ACTION_RESULT = z.discriminatedUnion("ok", [
+	z.object({ ok: z.literal(true), watch: WATCH.optional().describe("The watch that waits for the game to show the effect. Left out by an action with no records to report.") }),
+	ACTION_FAILURE,
+]);
 
 export type ActionFailure = z.infer<typeof ACTION_FAILURE>;
 
@@ -25,7 +37,7 @@ export type ActionResult = z.infer<typeof ACTION_RESULT>;
 export async function sendAction<Result extends ActionResult = ActionResult>(
 	client: TunerClient,
 	call: string,
-	schema: z.ZodType<Result> = ACTION_RESULT as z.ZodType<Result>,
+	schema: z.ZodType<Result> = ACTION_RESULT as unknown as z.ZodType<Result>,
 ): Promise<Result | ActionFailure> {
 	const result = await readStash(client, call, schema, "action result");
 

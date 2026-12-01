@@ -12,7 +12,9 @@ Each turn message gives you the turn number, your plan, your newest journal entr
 
 The state in the turn message is from the start of your turn, and it's large. Act from it, and don't read the state again after each action.
 
-Call `get_state` only when a decision needs something your earlier actions changed and no smaller tool gives it. `get_choices` lists a new city's options, and `end_turn` names each blocker and unit that is still left.
+Each action's result shows what it changed: the units and cities it touched, as `get_state` shows them, and the end-turn blockers left after it. When a result holds `shown: false`, the game hadn't finished the action in time, so its records may be the old ones.
+
+Call `get_state` only when a decision needs something an action's result doesn't show and no smaller tool gives it. `get_choices` lists a new city's options, and `end_turn` names each blocker and unit that is still left.
 
 ## Memory
 

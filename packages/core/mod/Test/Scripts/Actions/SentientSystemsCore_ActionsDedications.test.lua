@@ -46,7 +46,7 @@ describe("SentientSystems_ChooseDedications", function()
 	it("sends the popup's request for the one dedication of a golden age", function()
 		local env = Load(1)
 
-		assert.equal("{\"ok\":true}", env.SentientSystems_ChooseDedications(0, { "COMMEMORATION_CULTURAL" }))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_ChooseDedications(0, { "COMMEMORATION_CULTURAL" })))
 		assert.same(Requests(env, { "COMMEMORATION_CULTURAL" }), env.requests)
 	end)
 
@@ -54,7 +54,7 @@ describe("SentientSystems_ChooseDedications", function()
 		local env = Load(3)
 		local types = { "COMMEMORATION_RELIGIOUS", "COMMEMORATION_SCIENTIFIC", "COMMEMORATION_CULTURAL" }
 
-		assert.equal("{\"ok\":true}", env.SentientSystems_ChooseDedications(0, types))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_ChooseDedications(0, types)))
 		assert.same(Requests(env, types), env.requests)
 	end)
 

@@ -53,7 +53,7 @@ describe("add_production", function()
 	it("requests the command the game allows, with no parameters", function()
 		local result, env = Run(READY, FLOOD_BARRIER)
 
-		assert.equal("{\"ok\":true}", result)
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(result))
 		assert.same({ { unit = ENGINEER.id, command = env.GameInfo.UnitCommands["UNITCOMMAND_BUILDING_PRODUCTION"].Hash } }, env.requests)
 	end)
 
@@ -61,7 +61,7 @@ describe("add_production", function()
 		for _, name in ipairs({ "district_production", "wonder_production", "project_production" }) do
 			local result, env = Run(With(ENGINEER, { canNow = { name } }), FLOOD_BARRIER)
 
-			assert.equal("{\"ok\":true}", result)
+			assert.equal("{\"ok\":true}", Helpers.Unwatched(result))
 			assert.equal(env.GameInfo.UnitCommands["UNITCOMMAND_" .. name:upper()].Hash, env.requests[1].command)
 		end
 	end)

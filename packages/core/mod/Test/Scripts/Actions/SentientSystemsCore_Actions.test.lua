@@ -1,4 +1,5 @@
 local Game = require("Game")
+local Helpers = require("Helpers")
 
 local env
 
@@ -9,7 +10,7 @@ end)
 
 describe("SentientSystems_RunAction", function()
 	it("returns ok when the action returns nothing", function()
-		assert.equal("{\"ok\":true}", env.SentientSystems_RunAction("MoveUnit", function() end))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(Helpers.Unwatched(Helpers.Unwatched(Helpers.Unwatched(env.SentientSystems_RunAction("MoveUnit", function() end))))))
 	end)
 
 	it("returns the reason when the action returns one", function()
@@ -33,6 +34,31 @@ describe("SentientSystems_RunAction", function()
 	it("loads the JSON encoder without an ERROR line, so the bridge can stash the result", function()
 		assert.same({}, env.printed)
 		assert.equal(1, env.SentientSystems_Stash(env.SentientSystems_RunAction("MoveUnit", function() end)))
+	end)
+end)
+
+describe("the default watch", function()
+	it("watches the player in the first argument when an action that worked returns no watch", function()
+		assert.equal("{\"ok\":true,\"watch\":{\"token\":1}}", env.SentientSystems_RunAction("SetGovernment", function() end, 3))
+		assert.equal(3, env.SentientSystems_OpenWatches[1].playerID)
+	end)
+
+	it("opens none for ending the turn", function()
+		assert.equal("{\"ok\":true}", env.SentientSystems_RunAction("EndTurn", function() end, 3))
+		assert.same({}, env.SentientSystems_OpenWatches)
+	end)
+end)
+
+describe("SentientSystems_Watched", function()
+	it("returns the failure of an action that failed", function()
+		assert.equal("No moves left.", env.SentientSystems_Watched("No moves left.", { event = "UnitMoveComplete" }))
+	end)
+
+	it("returns nil and the watch of an action that worked", function()
+		local failure, fields = env.SentientSystems_Watched(nil, { event = "UnitMoveComplete" })
+
+		assert.is_nil(failure)
+		assert.same({ watch = { event = "UnitMoveComplete" } }, fields)
 	end)
 end)
 

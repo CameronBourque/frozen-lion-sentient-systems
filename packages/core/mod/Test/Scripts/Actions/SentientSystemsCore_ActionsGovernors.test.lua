@@ -123,7 +123,7 @@ describe("SentientSystems_AppointGovernor", function()
 		local env = Load()
 		local P = env.PlayerOperations
 
-		assert.equal("{\"ok\":true}", env.SentientSystems_AppointGovernor(0, "GOVERNOR_THE_DEFENDER"))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_AppointGovernor(0, "GOVERNOR_THE_DEFENDER")))
 		assert.same({
 			{ player = 0, operation = P.APPOINT_GOVERNOR, parameters = { [P.PARAM_GOVERNOR_TYPE] = env.GameInfo.Governors.GOVERNOR_THE_DEFENDER.Index } },
 		}, env.requests)
@@ -158,7 +158,7 @@ describe("SentientSystems_PromoteGovernor", function()
 			[P.PARAM_GOVERNOR_PROMOTION_TYPE] = env.GameInfo.GovernorPromotions.GOVERNOR_PROMOTION_MERCHANT_HARBORMASTER.Index,
 		}
 
-		assert.equal("{\"ok\":true}", env.SentientSystems_PromoteGovernor(0, "GOVERNOR_THE_MERCHANT", "GOVERNOR_PROMOTION_MERCHANT_HARBORMASTER"))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_PromoteGovernor(0, "GOVERNOR_THE_MERCHANT", "GOVERNOR_PROMOTION_MERCHANT_HARBORMASTER")))
 		assert.same({ { player = 0, operation = P.PROMOTE_GOVERNOR, parameters = parameters } }, env.requests)
 	end)
 
@@ -240,7 +240,7 @@ describe("SentientSystems_AssignGovernor", function()
 			local P = env.PlayerOperations
 			local parameters = { [P.PARAM_GOVERNOR_TYPE] = env.GameInfo.Governors[case[1]].Index, [P.PARAM_PLAYER_ONE] = case[2], [P.PARAM_CITY_DEST] = case[3] }
 
-			assert.equal("{\"ok\":true}", env.SentientSystems_AssignGovernor(0, case[1], case[2], case[3]))
+			assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_AssignGovernor(0, case[1], case[2], case[3])))
 			assert.same({ { player = 0, operation = P.ASSIGN_GOVERNOR, parameters = parameters } }, env.requests)
 		end
 	end)

@@ -10,17 +10,29 @@ import { siloStrike } from "../actions/wmds.js";
 import { optionalTile, registerAction } from "./action.js";
 import type { ToolContext } from "./context.js";
 
+// What the city actions return. See
+// docs/design/core/mod/actions/changes.md.
+const CITY_RESULT = "The result holds the city's record after the action, as get_state's cities show it.";
+
 const SET_PRODUCTION = `Set what one of your cities produces, from the type of an option in get_choices' production for that city, such as UNIT_BUILDER. A unit is a standard unit, not a corps or an army.
 
-A district or a wonder also needs its tile, x and y, from get_placement's tiles, unless the city has placed it already. With queue, the item goes to the end of the city's queue instead, and a full queue is refused.`;
+A district or a wonder also needs its tile, x and y, from get_placement's tiles, unless the city has placed it already. With queue, the item goes to the end of the city's queue instead, and a full queue is refused.
+
+${CITY_RESULT}`;
 
 const PURCHASE = `Buy a unit or a building in one of your cities, from the type of an option in get_choices' purchases for that city, such as UNIT_BUILDER. yield is the key it is listed under, gold or faith. No tool buys the districts that purchases lists yet, so produce them with set_production.
 
-A refusal gives the game's reasons, such as gold that falls short.`;
+A refusal gives the game's reasons, such as gold that falls short.
 
-const PURCHASE_TILE = `Buy a tile for one of your cities with gold, from the tiles in get_choices' purchases.gold for that city.`;
+${CITY_RESULT} A unit's purchase also holds the new unit's record, as get_state's units show it.`;
 
-const CITY_ATTACK = `Have one of your cities shoot at the tile at x and y in its range. Ok means the game took the order, not that the shot landed.`;
+const PURCHASE_TILE = `Buy a tile for one of your cities with gold, from the tiles in get_choices' purchases.gold for that city.
+
+${CITY_RESULT}`;
+
+const CITY_ATTACK = `Have one of your cities shoot at the tile at x and y in its range.
+
+${CITY_RESULT} It doesn't show the target's damage, so read get_state for that.`;
 
 const SILO_STRIKE = `Launch a nuclear device from one of your missile silos at the tile at x and y. get_state's wmdLaunchers lists, for each device, the silos that can launch it now.
 

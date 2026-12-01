@@ -35,7 +35,7 @@ describe("SentientSystems_ChooseArtifact", function()
 		for _, chosen in ipairs({ 0, 62 }) do
 			local env = Load(BATTLE)
 
-			assert.equal("{\"ok\":true}", env.SentientSystems_ChooseArtifact(0, chosen))
+			assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_ChooseArtifact(0, chosen)))
 			assert.same(Request(env, chosen), env.requests)
 		end
 	end)
@@ -43,7 +43,7 @@ describe("SentientSystems_ChooseArtifact", function()
 	it("sends the acting player for a site with one player", function()
 		local env = Load(VILLAGE)
 
-		assert.equal("{\"ok\":true}", env.SentientSystems_ChooseArtifact(0, 0))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_ChooseArtifact(0, 0)))
 		assert.same(Request(env, 0), env.requests)
 	end)
 

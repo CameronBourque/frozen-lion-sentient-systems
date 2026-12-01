@@ -39,7 +39,7 @@ The finished steps are in [done/](done/README.md).
 | 19 | Evaluator | `npm run evaluate`, which writes the skill measure report for a game | `feat(core): add the evaluator` | Done. See [evaluation.md](done/evaluation.md#evaluator) |
 | 20 | Front-end probe | How the front end starts a game, and how the bridge follows it | `feat(core): report the exit to the main menu` | Done. See [front-end.md](done/front-end.md#front-end-probe) |
 | 21 | Preset launcher | A script that starts a test preset from the main menu | `feat(core): add the preset launcher` | Done. See [front-end.md](done/front-end.md#preset-launcher) |
-| 22 | [Action changes](action-changes.md) | Action results that carry the records the action changed | `feat(core): report what each action changed` | |
+| 22 | Action changes | Action results that carry the records the action changed | `feat(core): report what each action changed` | Done. See [actions.md](done/actions.md#action-changes) |
 | 23 | [Smoke test](smoke-test.md) | Pass the smoke test preset, and record the first baseline | `docs: record the smoke test` | |
 | 24 | [MVP gate](mvp-gate.md) | Pass the MVP gate preset, and measure the state size, the cost, and the baseline | `docs: record phase 2 results` | |
 | 25 | [Close out phase 2](close-out.md) | Update the docs, and release core and the agent players mod | `docs: record phase 2 results` | |

@@ -98,12 +98,12 @@ describe("build_road", function()
 	it("requests the operation the game allows", function()
 		local result, env = Run(READY, "build_road")
 
-		assert.equal("{\"ok\":true}", result)
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(result))
 		assert.same({ { unit = UNIT.id, operation = Hash(env, "UNITOPERATION_BUILD_ROUTE") } }, env.requests)
 	end)
 
 	it("takes the route the game would build, and names it when type is another", function()
-		assert.equal("{\"ok\":true}", Run(READY, "build_road", nil, nil, nil, "ROUTE_RAILROAD"))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(Run(READY, "build_road", nil, nil, nil, "ROUTE_RAILROAD")))
 		assert.equal(Failed("The unit would build ROUTE_RAILROAD, not ROUTE_ANCIENT_ROAD."), (Run(READY, "build_road", nil, nil, nil, "ROUTE_ANCIENT_ROAD")))
 	end)
 
@@ -132,7 +132,7 @@ describe("remove_feature", function()
 	it("requests the operation the game allows", function()
 		local result, env = Run(READY, "remove_feature", FOREST, { "TECH_MINING" }, Setup)
 
-		assert.equal("{\"ok\":true}", result)
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(result))
 		assert.same({ { unit = UNIT.id, operation = Hash(env, "UNITOPERATION_REMOVE_FEATURE") } }, env.requests)
 	end)
 
@@ -178,7 +178,7 @@ describe("harvest", function()
 			AddHarvest(setup, "RESOURCE_WHEAT", "TECH_POTTERY")
 		end)
 
-		assert.equal("{\"ok\":true}", result)
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(result))
 		assert.same({ { unit = UNIT.id, operation = Hash(env, "UNITOPERATION_HARVEST_RESOURCE") } }, env.requests)
 	end)
 
@@ -207,7 +207,7 @@ describe("repair", function()
 	it("repairs a pillaged improvement", function()
 		local result, env = Run(With(UNIT, { canNow = { "repair" } }), "repair", PILLAGED)
 
-		assert.equal("{\"ok\":true}", result)
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(result))
 		assert.same({ { unit = UNIT.id, operation = Hash(env, "UNITOPERATION_REPAIR") } }, env.requests)
 	end)
 
@@ -215,7 +215,7 @@ describe("repair", function()
 		local plot = Plot({ route = "ROUTE_ANCIENT_ROAD", routePillaged = true })
 		local result, env = Run(With(ENGINEER, { canNow = { "repair_route" } }), "repair", plot)
 
-		assert.equal("{\"ok\":true}", result)
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(result))
 		assert.same({ { unit = UNIT.id, operation = Hash(env, "UNITOPERATION_REPAIR_ROUTE") } }, env.requests)
 	end)
 
@@ -245,7 +245,7 @@ describe("remove_improvement", function()
 	it("requests the operation the game allows", function()
 		local result, env = Run(With(UNIT, { canNow = { "remove_improvement" } }), "remove_improvement", FARM)
 
-		assert.equal("{\"ok\":true}", result)
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(result))
 		assert.same({ { unit = UNIT.id, operation = Hash(env, "UNITOPERATION_REMOVE_IMPROVEMENT") } }, env.requests)
 	end)
 
@@ -272,14 +272,14 @@ describe("clear_fallout", function()
 	it("requests the operation the game allows", function()
 		local result, env = Run(With(UNIT, { canNow = { "clear_fallout" } }), "clear_fallout", FALLOUT)
 
-		assert.equal("{\"ok\":true}", result)
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(result))
 		assert.same({ { unit = UNIT.id, operation = Hash(env, "UNITOPERATION_CLEAR_CONTAMINATION") } }, env.requests)
 	end)
 
 	it("lets any unit with build charges try, such as a legion", function()
 		local legion = With(UNIT, { type = "UNIT_ROMAN_LEGION", rowCharges = 1, charges = 1, canNow = { "clear_fallout" } })
 
-		assert.equal("{\"ok\":true}", (Run(legion, "clear_fallout", FALLOUT)))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched((Run(legion, "clear_fallout", FALLOUT))))
 	end)
 
 	it("fails for a unit that could never clear it", function()

@@ -62,7 +62,7 @@ describe("the wmd_strike unit action", function()
 		local env = Load()
 		local types = env.UnitOperationTypes
 
-		assert.equal("{\"ok\":true}", Strike(env, 30, 20, THERMO))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(Strike(env, 30, 20, THERMO)))
 		assert.same({
 			{ unit = BOMBER.id, operation = types.WMD_STRIKE, parameters = { [types.PARAM_X] = 30, [types.PARAM_Y] = 20, [types.PARAM_WMD_TYPE] = 1 } },
 		}, env.requests)
@@ -117,7 +117,7 @@ describe("SentientSystems_SiloStrike", function()
 		local env = Load()
 		local C = env.CityCommandTypes
 
-		assert.equal("{\"ok\":true}", env.SentientSystems_SiloStrike(0, 44, 30, 50, 30, NUKE))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_SiloStrike(0, 44, 30, 50, 30, NUKE)))
 		assert.same({
 			{ city = CITY.id, command = C.WMD_STRIKE, parameters = { [C.PARAM_WMD_TYPE] = 0, [C.PARAM_X0] = 44, [C.PARAM_Y0] = 30, [C.PARAM_X1] = 50, [C.PARAM_Y1] = 30 } },
 		}, env.requests)

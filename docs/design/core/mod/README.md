@@ -4,7 +4,7 @@ The core mod is core's in-game Lua. It signals turns, builds each player's view 
 
 | File | Covers |
 | --- | --- |
-| [lines.md](lines.md) | Tagged lines, turn events, resync, the load line and load signal, errors, and the version report |
+| [lines.md](lines.md) | Tagged lines, turn events, resync, the load line and load signal, action lines, errors, and the version report |
 | [json.md](json.md) | The JSON encoder and the stash |
 | [state.md](state.md) | The state serializer and `SentientSystems_GetState` |
 | [choices.md](choices.md) | The choices and the placement tiles |

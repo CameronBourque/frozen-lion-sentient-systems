@@ -5,7 +5,8 @@
 import type { Client } from "@modelcontextprotocol/client";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { Logger } from "../../src/log.js";
-import { REASON_MAX_LENGTH, TOOK_REQUEST } from "../../src/mcp/action.js";
+import { TOOK_REQUEST } from "../../src/actions/changes.js";
+import { REASON_MAX_LENGTH } from "../../src/mcp/action.js";
 import { NOT_CONNECTED } from "../../src/mcp/results.js";
 import type { TunerClient } from "../../src/tuner/client.js";
 import { type FakeGame, startGame } from "../tuner/fake-game.js";
@@ -33,6 +34,18 @@ describe("registerAction", () => {
 		answerStash(game, { "SentientSystems_MoveUnit(3, 7, 10, 12)": OK });
 
 		expect(await callTool(mcp, "move_unit", { reason: REASON, unitID: 7, x: 10, y: 12 })).toEqual(DONE);
+	});
+
+	test("returns the records an action changed once the game shows its effect", async () => {
+		const changed = { units: [{ id: 7, gone: true }], cities: [], blockers: { list: [], units: [] } };
+
+		answerStash(game, {
+			"SentientSystems_MoveUnit(3, 7, 10, 12)": { ok: true, watch: { token: 1, event: "UnitMoveComplete" } },
+			"SentientSystems_GetChanged(1)": { ...changed, shown: true },
+		});
+		await game.print(130, "[SENTIENTSYSTEMS] ACTION_DONE 1");
+
+		expect(await callTool(mcp, "move_unit", { reason: REASON, unitID: 7, x: 10, y: 12 })).toEqual({ text: JSON.stringify(changed), isError: false });
 	});
 
 	test("returns a failed action's reason as an error result", async () => {

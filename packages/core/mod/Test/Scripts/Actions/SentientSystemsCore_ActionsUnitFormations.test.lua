@@ -48,7 +48,7 @@ describe("form_corps and form_army", function()
 		for _, action in ipairs({ "form_corps", "form_army" }) do
 			local result, env = Run(READY, action, OTHER.id)
 
-			assert.equal("{\"ok\":true}", result)
+			assert.equal("{\"ok\":true}", Helpers.Unwatched(result))
 			assert.same({
 				{
 					unit = KNIGHT.id,
@@ -97,7 +97,7 @@ describe("enter_formation", function()
 		local unit = With(KNIGHT, { canNow = { "enter_formation" }, partners = { { player = 0, id = BUILDER.id } } })
 		local result, env = Run(unit, "enter_formation", BUILDER.id)
 
-		assert.equal("{\"ok\":true}", result)
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(result))
 		assert.equal(env.UnitCommandTypes.ENTER_FORMATION, env.requests[1].command)
 	end)
 
@@ -110,7 +110,7 @@ describe("exit_formation", function()
 	it("requests the command the game allows", function()
 		local result, env = Run(With(KNIGHT, { canNow = { "exit_formation" } }), "exit_formation")
 
-		assert.equal("{\"ok\":true}", result)
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(result))
 		assert.same({ { unit = KNIGHT.id, command = env.UnitCommandTypes.EXIT_FORMATION } }, env.requests)
 	end)
 

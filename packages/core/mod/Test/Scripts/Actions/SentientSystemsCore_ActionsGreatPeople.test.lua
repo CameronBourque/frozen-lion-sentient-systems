@@ -61,8 +61,8 @@ describe("SentientSystems_RecruitGreatPerson and SentientSystems_PassGreatPerson
 	it("send the screen's request for a great person the player has the points for", function()
 		local env = Load()
 
-		assert.equal("{\"ok\":true}", env.SentientSystems_RecruitGreatPerson(0, "GREAT_PERSON_INDIVIDUAL_ARYABHATA"))
-		assert.equal("{\"ok\":true}", env.SentientSystems_PassGreatPerson(0, "GREAT_PERSON_INDIVIDUAL_ARYABHATA"))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_RecruitGreatPerson(0, "GREAT_PERSON_INDIVIDUAL_ARYABHATA")))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_PassGreatPerson(0, "GREAT_PERSON_INDIVIDUAL_ARYABHATA")))
 		assert.same({
 			Request(env, "RECRUIT_GREAT_PERSON", "GREAT_PERSON_INDIVIDUAL_ARYABHATA"),
 			Request(env, "REJECT_GREAT_PERSON", "GREAT_PERSON_INDIVIDUAL_ARYABHATA"),
@@ -112,7 +112,7 @@ describe("SentientSystems_PatronizeGreatPerson", function()
 	it("sends the screen's request with the yield", function()
 		local env = Load()
 
-		assert.equal("{\"ok\":true}", env.SentientSystems_PatronizeGreatPerson(0, "GREAT_PERSON_INDIVIDUAL_SIDDHARTHA_GAUTAMA", "faith"))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_PatronizeGreatPerson(0, "GREAT_PERSON_INDIVIDUAL_SIDDHARTHA_GAUTAMA", "faith")))
 		assert.same({ Request(env, "PATRONIZE_GREAT_PERSON", "GREAT_PERSON_INDIVIDUAL_SIDDHARTHA_GAUTAMA", "FAITH") }, env.requests)
 	end)
 
