@@ -24,6 +24,14 @@ function SentientSystems_ForgetEndTurn()
 	requestedTurn = nil
 end
 
+-- Requests the end of the turn, and records it, so the end turn action
+-- refuses a second request in the same turn. The vote action ends the turn
+-- through it too.
+function SentientSystems_RequestEndTurn()
+	UI.RequestAction(ActionTypes.ACTION_ENDTURN)
+	requestedTurn = Game.GetCurrentGameTurn()
+end
+
 -- Returns the player's blockers, with the unit blockers left out of the list,
 -- since the units that need orders stand in for them.
 local function GetTurnBlockers(playerID)
@@ -115,8 +123,7 @@ local function EndTurn(playerID, force)
 		end
 	end
 
-	UI.RequestAction(ActionTypes.ACTION_ENDTURN)
-	requestedTurn = turn
+	SentientSystems_RequestEndTurn()
 
 	if force then
 		return nil, { skipped = blockers }
