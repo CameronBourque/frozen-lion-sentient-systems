@@ -1,7 +1,7 @@
 // Tests for events.ts.
 
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { describeEvent, KINDS, parseLine, readLine, stripState } from "../src/events.js";
+import { parseLine, readLine, stripState } from "../src/events.js";
 import { Logger } from "../src/log.js";
 
 afterEach(() => {
@@ -22,77 +22,75 @@ describe("stripState", () => {
 	});
 });
 
-describe("describeEvent", () => {
+describe("what readLine logs for each event", () => {
+	// Reads the line with a debug logger, and returns what it logged.
+	function logged(line: string): unknown[] {
+		const logger = new Logger("debug");
+		const log = vi.spyOn(logger, "log").mockImplementation(() => {});
+
+		readLine(line, logger);
+
+		expect(log).toHaveBeenCalledOnce();
+
+		return log.mock.calls[0];
+	}
+
 	test("names a turn by its player ID", () => {
-		expect(describeEvent({ type: "turn", playerId: 0, again: false })).toEqual({ level: "info", event: "turn", msg: "Player 0's turn started", fields: { playerId: 0 } });
+		expect(logged("[SENTIENTSYSTEMS] AGENT_TURN 0")).toEqual(["info", "turn", "Player 0's turn started", { playerId: 0 }]);
 	});
 
 	test("says when a turn starts again", () => {
-		expect(describeEvent({ type: "turn", playerId: 0, again: true })).toEqual({
-			level: "info",
-			event: "turn",
-			msg: "Player 0's turn started again, because the game cancelled its end",
-			fields: { playerId: 0, again: true },
-		});
+		expect(logged("[SENTIENTSYSTEMS] AGENT_TURN 0 again")).toEqual(["info", "turn", "Player 0's turn started again, because the game cancelled its end", { playerId: 0, again: true }]);
 	});
 
 	test("names the core version", () => {
-		expect(describeEvent({ type: "version", version: "0.1.0" })).toEqual({ level: "info", event: "core_version", msg: "Core mod version is 0.1.0", fields: { version: "0.1.0" } });
+		expect(logged("[SENTIENTSYSTEMS] CORE_VERSION 0.1.0")).toEqual(["info", "core_version", "Core mod version is 0.1.0", { version: "0.1.0" }]);
 	});
 
 	test("names the state the core mod loaded in", () => {
-		expect(describeEvent({ type: "loaded", context: "SentientSystemsCore_UI" })).toEqual({ level: "info", event: "core_loaded", msg: "Core mod loaded in the SentientSystemsCore_UI state", fields: { state: "SentientSystemsCore_UI" } });
+		expect(logged("[SENTIENTSYSTEMS] CORE_LOADED SentientSystemsCore_UI")).toEqual(["info", "core_loaded", "Core mod loaded in the SentientSystemsCore_UI state", { state: "SentientSystemsCore_UI" }]);
 	});
 
 	test("says the game waits for the click", () => {
-		expect(describeEvent({ type: "load_ready" })).toEqual({ level: "info", event: "load_ready", msg: "The game has loaded, and waits for the click on the loading screen's button", fields: {} });
+		expect(logged("[SENTIENTSYSTEMS] LOAD_READY")).toEqual(["info", "load_ready", "The game has loaded, and waits for the click on the loading screen's button", {}]);
 	});
 
 	test("names the turn a game is ready on", () => {
-		expect(describeEvent({ type: "game_ready", turn: 1 })).toEqual({ level: "info", event: "game_ready", msg: "The game is ready on turn 1", fields: { turn: 1 } });
+		expect(logged("[SENTIENTSYSTEMS] GAME_READY 1")).toEqual(["info", "game_ready", "The game is ready on turn 1", { turn: 1 }]);
 	});
 
 	test("names the turn the player exited on", () => {
-		expect(describeEvent({ type: "game_exit", turn: 12 })).toEqual({ level: "info", event: "game_exit", msg: "The player exited to the main menu on turn 12", fields: { turn: 12 } });
+		expect(logged("[SENTIENTSYSTEMS] GAME_EXIT 12")).toEqual(["info", "game_exit", "The player exited to the main menu on turn 12", { turn: 12 }]);
 	});
 
 	test("warns about a game option that's off", () => {
-		expect(describeEvent({ type: "option_off", option: "QuickCombat" })).toEqual({
-			level: "warn",
-			event: "option_off",
-			msg: "The game option QuickCombat is off, so the agent's turns run slower. Turn it on in the game's Gameplay options",
-			fields: { option: "QuickCombat" },
-		});
+		expect(logged("[SENTIENTSYSTEMS] OPTION_OFF QuickCombat")).toEqual([
+			"warn",
+			"option_off",
+			"The game option QuickCombat is off, so the agent's turns run slower. Turn it on in the game's Gameplay options",
+			{ option: "QuickCombat" },
+		]);
 	});
 
 	test("logs an action's done line at the debug level", () => {
-		expect(describeEvent({ type: "action_done", token: 4 })).toEqual({ level: "debug", event: "action_done", msg: "The game showed the effect of the action with watch 4", fields: { token: 4 } });
+		expect(logged("[SENTIENTSYSTEMS] ACTION_DONE 4")).toEqual(["debug", "action_done", "The game showed the effect of the action with watch 4", { token: 4 }]);
 	});
 
 	test("names the handler and the message of an error", () => {
-		expect(describeEvent({ type: "error", handler: "OnPlayerTurnActivated", message: "boom" })).toEqual({
-			level: "error",
-			event: "core_error",
-			msg: "Lua error in OnPlayerTurnActivated: boom",
-			fields: { handler: "OnPlayerTurnActivated", message: "boom" },
-		});
+		expect(logged("[SENTIENTSYSTEMS] ERROR OnPlayerTurnActivated boom")).toEqual(["error", "core_error", "Lua error in OnPlayerTurnActivated: boom", { handler: "OnPlayerTurnActivated", message: "boom" }]);
 	});
 
 	test("puts an error's traceback in the fields, not the message", () => {
-		expect(describeEvent({ type: "error", handler: "OnPlayerTurnActivated", message: "boom", traceback: "\t[C]: in function 'error'" })).toEqual({
-			level: "error",
-			event: "core_error",
-			msg: "Lua error in OnPlayerTurnActivated: boom",
-			fields: { handler: "OnPlayerTurnActivated", message: "boom", traceback: "\t[C]: in function 'error'" },
-		});
+		expect(logged(String.raw`[SENTIENTSYSTEMS] ERROR OnPlayerTurnActivated boom\nstack traceback:\n${"\t"}[C]: in function 'error'`)).toEqual([
+			"error",
+			"core_error",
+			"Lua error in OnPlayerTurnActivated: boom",
+			{ handler: "OnPlayerTurnActivated", message: "boom", traceback: "\t[C]: in function 'error'" },
+		]);
 	});
 });
 
 describe("parseLine", () => {
-	test.each(KINDS)("parses the $name example", ({ example }) => {
-		expect(parseLine(example).result).toBe("event");
-	});
-
 	test("reads the player ID of a turn line", () => {
 		expect(parseLine("[SENTIENTSYSTEMS] AGENT_TURN 12")).toEqual({ result: "event", event: { type: "turn", playerId: 12, again: false } });
 	});

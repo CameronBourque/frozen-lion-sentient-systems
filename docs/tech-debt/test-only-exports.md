@@ -17,7 +17,6 @@ These exports are imported only by tests:
 | File | Exports that only tests import |
 | --- | --- |
 | `src/config.ts` | `NO_MODEL` |
-| `src/events.ts` | `KINDS`, `describeEvent` |
 | `src/load-config.ts` | `keyWarning` |
 | `src/evaluation/measures.ts` | `median`, `snapshotTurns`, `measureTurn` |
 | `src/evaluation/report.ts` | `buildReport`, `reportMarkdown`, `reportFilePaths` |
