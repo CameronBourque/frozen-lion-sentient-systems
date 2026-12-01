@@ -4,10 +4,9 @@
 
 import type { Client } from "@modelcontextprotocol/client";
 import { beforeEach, describe, expect, test } from "vitest";
-import { NOT_CONNECTED } from "../../src/mcp/results.js";
 import type { TunerClient } from "../../src/tuner/client.js";
 import { type FakeGame, startGame } from "../tuner/fake-game.js";
-import { PLAYER_3, answerStash, callTool as call, connectTools } from "./tools.js";
+import { NOT_CONNECTED, PLAYER_3, answerStash, callTool as call, connectTools } from "./tools.js";
 
 const TREE = { nodes: [], players: [{ player: 3, researched: 0 }] };
 
@@ -92,7 +91,7 @@ test("every tool answers at once when the bridge isn't connected to the game", a
 	const mcp = await connect(PLAYER_3, { isConnected: false } as TunerClient);
 
 	for (const [name, args] of [["get_state", {}], ["search_civilopedia", { query: "x" }], ["read_civilopedia", {}]] as const) {
-		expect(await call(mcp, name, args)).toEqual({ text: NOT_CONNECTED, isError: true });
+		expect(await call(mcp, name, args)).toEqual(NOT_CONNECTED);
 	}
 });
 

@@ -22,8 +22,6 @@ These exports are imported only by tests:
 | `src/schemas.ts` | `BOOST` |
 | `src/evaluation/measures.ts` | `median`, `snapshotTurns`, `measureTurn` |
 | `src/evaluation/report.ts` | `buildReport`, `reportMarkdown`, `reportFilePaths` |
-| `src/mcp/in-process.ts` | `CLIENT_NAME` |
-| `src/mcp/results.ts` | `NOT_CONNECTED` |
 | `src/metrics/metrics-file.ts` | `metricsLines` |
 | `src/model/providers/anthropic.ts` | `CLAUDE_AGENT_SDK_ENABLED` |
 | `src/model/providers/openai.ts` | `SUBSCRIPTION_LISTER`, `subscriptionMode` |

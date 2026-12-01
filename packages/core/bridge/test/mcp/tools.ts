@@ -14,6 +14,9 @@ import type { FakeGame } from "../tuner/fake-game.js";
 
 export const PLAYER_3: PlayerSource = () => Promise.resolve({ ok: true, playerID: 3 });
 
+// What every tool answers while the bridge isn't connected to the game.
+export const NOT_CONNECTED = { text: "The bridge isn't connected to the game. Load a game with the tuner on, then try again", isError: true };
+
 // Logs only errors, so the decision lines of the tests don't print.
 export const QUIET = new Logger("error");
 

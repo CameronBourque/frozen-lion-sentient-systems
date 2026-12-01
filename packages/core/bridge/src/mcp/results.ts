@@ -11,7 +11,7 @@ type ReadResult = StashResult<unknown> | { ok: false; error: string };
 
 // A request waits for the game while the bridge isn't connected, so a tool
 // would never answer.
-export const NOT_CONNECTED = "The bridge isn't connected to the game. Load a game with the tuner on, then try again";
+const NOT_CONNECTED = "The bridge isn't connected to the game. Load a game with the tuner on, then try again";
 
 export function textResult(text: string): CallToolResult {
 	return { content: [{ type: "text", text }] };
