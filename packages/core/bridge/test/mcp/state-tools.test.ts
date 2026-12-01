@@ -36,6 +36,14 @@ describe("the player tools", () => {
 		expect(await call(mcp, "get_civic_tree")).toEqual({ text: JSON.stringify(TREE), isError: false });
 	});
 
+	test("get_governor_tree returns compact JSON for the server's player", async () => {
+		const tree = { governors: [] };
+
+		answer({ "SentientSystems_GetGovernorTree(3)": tree });
+
+		expect(await call(await connect(), "get_governor_tree")).toEqual({ text: JSON.stringify(tree), isError: false });
+	});
+
 	test("get_state and get_choices send their calls for the player, and a bad read is an error result", async () => {
 		answer({ "SentientSystems_GetState(3)": {}, "SentientSystems_GetChoices(3)": {} });
 

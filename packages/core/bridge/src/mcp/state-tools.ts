@@ -10,6 +10,7 @@ import { readPlacement } from "../placement/placement.js";
 import { readCityRoutes } from "../state/city-routes.js";
 import { readGreatWorkMoves } from "../state/great-work-moves.js";
 import { readState } from "../state/state.js";
+import { readGovernorTree } from "../trees/governors.js";
 import { readCivicTree, readTechTree } from "../trees/research.js";
 import type { TunerClient } from "../tuner/client.js";
 import type { ToolContext } from "./context.js";
@@ -49,6 +50,10 @@ const GET_CIVIC_TREE = `Read the whole civic tree as the tree screen shows it, a
 
 ${TREE_NOTES}`;
 
+const GET_GOVERNOR_TREE = `Read every governor and their whole promotion tree as the Governors panel shows them, as JSON. Use it to choose which governor to appoint and to plan promotions further ahead than get_choices, which lists only what you can do now.
+
+governors lists your appointed governors, then the ones you could still appoint. Each promotion has its status: held, available, or locked. requires lists the promotions it follows, and it needs any one of them. It is empty without Rise and Fall.`;
+
 const GET_TRADE_ROUTES = `Read every trade route one of your cities could start, as JSON, as the Trade Overview's Available Routes tab lists them. Use it to plan where to build or send a trader. It needs no trader in the city.
 
 Your own cities come first. Each destination has its distance, what the origin and the destination each receive, any religious pressure, and whether a city-state quest completes. get_choices lists the routes only for traders that stand idle in a city.`;
@@ -84,6 +89,7 @@ export function registerStateTools(server: McpServer, { client, player }: ToolCo
 	}, ({ cityID, type }) => readForPlayer(client, player, (playerID) => readPlacement(client, playerID, cityID, type)));
 	server.registerTool("get_tech_tree", { description: GET_TECH_TREE }, () => readForPlayer(client, player, (playerID) => readTechTree(client, playerID)));
 	server.registerTool("get_civic_tree", { description: GET_CIVIC_TREE }, () => readForPlayer(client, player, (playerID) => readCivicTree(client, playerID)));
+	server.registerTool("get_governor_tree", { description: GET_GOVERNOR_TREE }, () => readForPlayer(client, player, (playerID) => readGovernorTree(client, playerID)));
 	server.registerTool("get_trade_routes", {
 		description: GET_TRADE_ROUTES,
 		inputSchema: z.object({ cityID: z.int().describe("The id of one of your cities, from get_state.") }),
