@@ -31,7 +31,7 @@ The game's UI Lua files ship as plain text and show which call each screen makes
 
 Every action returns the same JSON, `{ "ok": true }` or `{ "ok": false, "reason": "<text>" }`, with no `reason` when it worked. `SentientSystems_RunAction(name, action, ...)` in `Scripts/Actions/SentientSystemsCore_Actions.lua` builds it, and the UI script loads the file.
 
-The action is a named local function that takes the arguments after it. It returns nothing when it worked and the reason as text when it failed.
+The action is a named local function that takes the arguments after it. Its first argument is the player ID, which the [default watch](changes.md#watches-with-no-event) reads. It returns nothing when it worked and the reason as text when it failed.
 
 An action that worked can return a table second, and its fields go in the result beside `ok`. The [end turn action](turn.md) lists the blockers that `force` skipped that way. The bridge reads such a result with the action's own schema, which `sendAction` takes. [changes.md](changes.md) adds `changed` to an ok result.
 

@@ -36,7 +36,7 @@ Each later model call in the turn sends the same conversation with the new tool 
 
 The bridge doesn't replace the state or add a new copy after each action. A state that changes in place would end the cache at the state on every call, and a new copy after each action would add a full state per action.
 
-The agent reads the state again with `get_state` only when a decision needs something its actions changed, as the rules of play say.
+Each action's result holds the records it changed and the blockers after it, as [changes.md](../core/mod/actions/changes.md) says. The agent reads the state again with `get_state` only when a decision needs something those results don't show, as the rules of play say.
 
 ## Profile
 

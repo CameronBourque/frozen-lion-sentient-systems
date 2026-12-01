@@ -9,7 +9,7 @@ The [action changes](../../roadmap/phase-2/action-changes.md) step reads the cha
 ## Questions
 
 1. Why did one move take 1,867 ms to show in `SentientSystemsCore_UI` when the other four took under 200 ms? It was the first action of the session, and it didn't repeat. The event runs had no slow move, so whether its events were late too is unknown.
-2. Do a move of several turns, a move that ends in combat, a purchase of a building, and a civic fire the same events in the same time as the cases below?
+2. Do a move of several turns and a move that ends in combat fire the same events in the same time as the cases below?
 
 ## What we know now
 
@@ -53,8 +53,10 @@ The probe added a handler to each event below with `Events.<name>.Add` in `Senti
   With the fixed 300 ms wait, the tool returned the settler as gone and the new city's record 482 ms after the call.
 - Through the bridge's city watches, `set_production` and a gold purchase of a builder and of a building each returned the city's record 176 to 232 ms after the call. The builder's purchase also returned the new builder.
 - `set_production` with `queue` fired only `CityProductionQueueChanged`. A building purchase fired `TreasuryChanged`, `CityProductionChanged`, `CityProductionQueueChanged`, `BuildingAddedToMap`, and `CityMadePurchase`, in that order.
+- `set_research` with `queue` fired only `ResearchQueueChanged`. `set_civic` fired `CivicChanged` and `CivicQueueChanged`, with or without `queue`.
+- Through the bridge's watches, `set_research`, `set_civic`, and a `sleep` each returned the blockers after them. The `sleep` cleared the unit from the blockers' units. The research and the `sleep` came 178 to 183 ms after the call, and the civic, before it had an event, 467 ms after.
 - `Events[name]` wasn't `nil` for any of the 26 names, so a lookup that isn't `nil` doesn't show that the game fires an event.
-- These events never fired in the runs: `UnitMovementPointsRestored`, `UnitFortificationChanged`, `CityProductionUpdated`, `CityProductionCompleted`, `ResearchYieldChanged`, `CivicChanged`, and `CivicQueueChanged`. No run changed a civic.
+- These events never fired in the runs: `UnitMovementPointsRestored`, `UnitFortificationChanged`, `CityProductionUpdated`, `CityProductionCompleted`, and `ResearchYieldChanged`.
 
 ## Method
 

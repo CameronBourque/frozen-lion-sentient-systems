@@ -12,7 +12,7 @@ An action that worked returns a `watch` beside `ok`, as [Watches](#watches) says
 
   `SentientSystems_GetUnitStates` and `SentientSystems_GetCityStates` call them for every unit and city, so the two can't drift apart.
 - **A record that is gone.** A unit the action removed, such as a settler that founds a city or a deleted unit, shows as `{ "id": <unitID>, "gone": true }`.
-- **`blockers`.** The blocker task of the step adds them. Every action then returns the blockers from `SentientSystems_GetBlockerState`, because most actions change them, such as a unit that no longer needs orders.
+- **`blockers`.** Every action returns the blockers from `SentientSystems_GetBlockerState`, because most actions change them, such as a unit that no longer needs orders.
 - **`shown`.** It is `false` when the time limit passed before the game showed the effect. The records are then the ones the game has at that moment.
 
 A failed action returns `{ "ok": false, "reason": "<text>" }` as before, with no `changed`, because it fires no events and changes nothing. See [findings/actions/action-timing.md](../../../../findings/actions/action-timing.md#events).
@@ -51,7 +51,9 @@ If `SentientSystems_GetChanged` fails, such as after a load clears the open watc
 
 A watch whose event isn't confirmed has no `event`, and no handler ends it. The bridge waits 300 ms, which covers every effect in the finding but the slow move, and then calls `SentientSystems_GetChanged(token)`. The result says `shown` is true, because nothing waited.
 
-An action with no `watch` in its result returns "The game took the request." The blocker task of the [action changes](../../../../roadmap/phase-2/action-changes.md) step give the other actions their watches.
+An action that worked without returning a watch gets one on its player, with no event, from `SentientSystems_RunAction`. Its changes hold only the blockers.
+
+Every action's first argument is its player ID, so `RunAction` reads it there. `end_turn` opens no watch, and its tool returns "The game took the request."
 
 ### Watches by action
 
@@ -66,8 +68,9 @@ The events below fired for each action in the [event runs](../../../../findings/
 | `set_production` | `CityProductionQueueChanged`, the city ID. Setting the item and queuing it both fire it. Setting also fires `CityProductionChanged` | The city |
 | `purchase` of a unit or a building | `CityMadePurchase`, the city ID | The city, and each unit of the player that `UnitAddedToMap` names while the watch is open. A purchase fires it before `CityMadePurchase` |
 | `purchase_tile` and `city_attack` | No event, a fixed wait | The city |
-| `set_research` | `ResearchChanged`. With `queue`, `ResearchQueueChanged` | None, only the blockers |
-| Every other action | No watch yet | None |
+| `set_research` | `ResearchQueueChanged`. Setting a tech and queuing it both fire it | The blockers |
+| `set_civic` | `CivicQueueChanged`. Setting a civic and queuing it both fire it | The blockers |
+| Every other action but `end_turn` | No event, a fixed wait | The blockers |
 
 `UnitMoveComplete` fires where the unit stops, which may be short of the target. The unit's record shows its tile and its `destination`, so the model sees that the move goes on.
 
@@ -78,8 +81,6 @@ The events below fired for each action in the [event runs](../../../../findings/
 ## Open questions
 
 - Which event ends a watch for an attack, a promotion, an upgrade, a builder job, and the other unit orders? Each order keeps the 300 ms wait until a running game shows its event.
-- Does `set_research` with `queue` fire only `ResearchQueueChanged`, as `set_production` with `queue` fires only `CityProductionQueueChanged`?
-- Do the civic actions fire `CivicChanged` and `CivicQueueChanged`? Neither fired in the runs, which changed no civic.
 - Why did one move take 1.9 seconds to show in the UI state, and did its event come late too?
 
 ## Decisions
