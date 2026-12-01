@@ -27,7 +27,7 @@ describe("SentientSystems_RespondToDeal", function()
 	it("accepts as the Accept button does, then closes the session", function()
 		local env = Load({ [4] = OPEN_BORDERS })
 
-		assert.equal("{\"ok\":true}", env.SentientSystems_RespondToDeal(0, 4, true))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_RespondToDeal(0, 4, true)))
 		assert.same({
 			{ copy = { 0, 4 } },
 			{ send = { env.DealProposalAction.ACCEPTED, 0, 4 } },
@@ -38,7 +38,7 @@ describe("SentientSystems_RespondToDeal", function()
 	it("rejects with the Refuse button's response, then closes the session", function()
 		local env = Load({ [4] = OPEN_BORDERS })
 
-		assert.equal("{\"ok\":true}", env.SentientSystems_RespondToDeal(0, 4, false))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_RespondToDeal(0, 4, false)))
 		assert.same({ { response = { 1, 0, "NEGATIVE" } }, { close = 1 } }, env.requests)
 	end)
 
@@ -128,7 +128,7 @@ describe("SentientSystems_RespondToSession", function()
 		Say(env, "WARNING_TROOPS")
 
 		for _, option in ipairs({ "CHOICE_POSITIVE", "CHOICE_NEGATIVE", "CHOICE_STOP_ASKING" }) do
-			assert.equal("{\"ok\":true}", env.SentientSystems_RespondToSession(0, 4, option))
+			assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_RespondToSession(0, 4, option)))
 		end
 
 		assert.same({
@@ -143,8 +143,8 @@ describe("SentientSystems_RespondToSession", function()
 
 		Say(env, "FIRST_MEET")
 
-		assert.equal("{\"ok\":true}", env.SentientSystems_RespondToSession(0, 4, "CHOICE_EXIT"))
-		assert.equal("{\"ok\":true}", env.SentientSystems_RespondToSession(0, 4, "CHOICE_FOLLOW"))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_RespondToSession(0, 4, "CHOICE_EXIT")))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_RespondToSession(0, 4, "CHOICE_FOLLOW")))
 		assert.same({ { close = 7 }, { response = { 7, 0, "CHOICE_FOLLOW" } } }, env.requests)
 	end)
 
@@ -175,7 +175,7 @@ describe("SentientSystems_RespondToSession", function()
 			Failed("The core mod didn't see what player 5 said, so only CHOICE_EXIT can answer it."),
 			unknown.SentientSystems_RespondToSession(0, 5, "CHOICE_POSITIVE")
 		)
-		assert.equal("{\"ok\":true}", unknown.SentientSystems_RespondToSession(0, 5, "CHOICE_EXIT"))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(unknown.SentientSystems_RespondToSession(0, 5, "CHOICE_EXIT")))
 		assert.same({ { close = 8 } }, unknown.requests)
 	end)
 
@@ -194,7 +194,7 @@ describe("SentientSystems_DeclareWar", function()
 	it("asks for the war popup's session for a major civ, then closes it", function()
 		local env = LoadWar()
 
-		assert.equal("{\"ok\":true}", env.SentientSystems_DeclareWar(0, 4))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_DeclareWar(0, 4)))
 		assert.same({ { session = { 0, 4, "DECLARE_SURPRISE_WAR" } }, { close = 1 } }, env.requests)
 	end)
 
@@ -203,14 +203,14 @@ describe("SentientSystems_DeclareWar", function()
 
 		assert.equal(Failed("A diplomacy session with player 5 is open. Answer it first."), env.SentientSystems_DeclareWar(0, 4))
 		assert.same({}, env.requests)
-		assert.equal("{\"ok\":true}", env.SentientSystems_DeclareWar(0, 12))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_DeclareWar(0, 12)))
 	end)
 
 	it("sends the war popup's player operation for a city-state", function()
 		local env = LoadWar()
 		local P = env.PlayerOperations
 
-		assert.equal("{\"ok\":true}", env.SentientSystems_DeclareWar(0, 12))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_DeclareWar(0, 12)))
 		assert.same({ { player = 0, operation = P.DIPLOMACY_DECLARE_WAR, parameters = { [P.PARAM_PLAYER_ONE] = 0, [P.PARAM_PLAYER_TWO] = 12 } } }, env.requests)
 	end)
 
@@ -260,7 +260,7 @@ describe("SentientSystems_ProposePeace", function()
 	it("proposes the leader screen's peace deal to a major civ, then closes the session", function()
 		local env = LoadPeace()
 
-		assert.equal("{\"ok\":true}", env.SentientSystems_ProposePeace(0, 4))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_ProposePeace(0, 4)))
 		assert.same({
 			{ clear = { env.DealDirection.OUTGOING, 0, 4 } },
 			{ item = { type = env.DealItemTypes.AGREEMENTS, from = 0, sub = env.DealAgreementTypes.MAKE_PEACE, locked = true } },
@@ -275,7 +275,7 @@ describe("SentientSystems_ProposePeace", function()
 		local env = LoadPeace()
 		local P = env.PlayerOperations
 
-		assert.equal("{\"ok\":true}", env.SentientSystems_ProposePeace(0, 12))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_ProposePeace(0, 12)))
 		assert.same({ { player = 0, operation = P.DIPLOMACY_MAKE_PEACE, parameters = { [P.PARAM_PLAYER_ONE] = 0, [P.PARAM_PLAYER_TWO] = 12 } } }, env.requests)
 	end)
 
@@ -309,7 +309,7 @@ describe("SentientSystems_ProposePeace", function()
 
 		assert.equal(Failed("A diplomacy session with player 5 is open. Answer it first."), env.SentientSystems_ProposePeace(0, 4))
 		assert.same({}, env.requests)
-		assert.equal("{\"ok\":true}", env.SentientSystems_ProposePeace(0, 12))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_ProposePeace(0, 12)))
 	end)
 end)
 
@@ -317,7 +317,7 @@ describe("SentientSystems_GetPeaceResult", function()
 	it("is ok once the war has ended, and fails while it goes on", function()
 		local env = LoadPeace()
 
-		assert.equal("{\"ok\":true}", env.SentientSystems_GetPeaceResult(0, 5))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_GetPeaceResult(0, 5)))
 		assert.equal(Failed("Player 4 hasn't accepted peace. You are still at war."), env.SentientSystems_GetPeaceResult(0, 4))
 	end)
 end)

@@ -50,14 +50,14 @@ describe("SentientSystems_VoteInCongress", function()
 		local env = Load()
 		local votes = { { type = "WC_EMERGENCY_BACKSTAB", target = 10, votes = 3 }, { type = "WC_EMERGENCY_REQUEST_AID", target = 3, votes = 2, against = true } }
 
-		assert.equal("{\"ok\":true}", env.SentientSystems_VoteInCongress(0, votes))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_VoteInCongress(0, votes)))
 		assert.same(Requests(env, { { 0, 10, 3 }, { 3, 3, -2 } }), env.requests)
 	end)
 
 	it("submits with no votes, abstaining on every proposal", function()
 		local env = Load()
 
-		assert.equal("{\"ok\":true}", env.SentientSystems_VoteInCongress(0, {}))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_VoteInCongress(0, {})))
 		assert.same(Requests(env, {}), env.requests)
 	end)
 
@@ -154,7 +154,7 @@ describe("SentientSystems_VoteInCongress in a regular session", function()
 			Vote("WC_RES_PATRONAGE", "A", 1, 1),
 		}
 
-		assert.equal("{\"ok\":true}", env.SentientSystems_VoteInCongress(0, votes))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_VoteInCongress(0, votes)))
 
 		local P = env.PlayerOperations
 
@@ -246,14 +246,14 @@ describe("SentientSystems_ProposeInCongress", function()
 		local env = LoadAvailable()
 		local proposals = { { type = "WC_EMERGENCY_REQUEST_AID", target = 0 }, { type = "WC_EMERGENCY_BACKSTAB", target = 10 } }
 
-		assert.equal("{\"ok\":true}", env.SentientSystems_ProposeInCongress(0, proposals))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_ProposeInCongress(0, proposals)))
 		assert.same(Requests(env, { { 0, -789239900 }, { 10, -1 } }), env.requests)
 	end)
 
 	it("only marks the congress as looked at with no proposals", function()
 		local env = LoadAvailable()
 
-		assert.equal("{\"ok\":true}", env.SentientSystems_ProposeInCongress(0, {}))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_ProposeInCongress(0, {})))
 		assert.same(Requests(env, {}), env.requests)
 	end)
 

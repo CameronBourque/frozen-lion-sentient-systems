@@ -88,7 +88,7 @@ describe("SentientSystems_MoveGreatWork", function()
 		local P = env.PlayerOperations
 		local work = IndexOf(env, "BUILDING_AMPHITHEATER", 0)
 
-		assert.equal("{\"ok\":true}", env.SentientSystems_MoveGreatWork(0, work, 1, "BUILDING_AMPHITHEATER", 1))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_MoveGreatWork(0, work, 1, "BUILDING_AMPHITHEATER", 1)))
 		assert.same({
 			{
 				player = 0,
@@ -110,7 +110,7 @@ describe("SentientSystems_MoveGreatWork", function()
 		local env = Load()
 		local P = env.PlayerOperations
 
-		assert.equal("{\"ok\":true}", env.SentientSystems_MoveGreatWork(0, IndexOf(env, "BUILDING_AMPHITHEATER", 0), 2, "BUILDING_GREAT_LIBRARY", 0))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_MoveGreatWork(0, IndexOf(env, "BUILDING_AMPHITHEATER", 0), 2, "BUILDING_GREAT_LIBRARY", 0)))
 		assert.equal(2, env.requests[1].parameters[P.PARAM_CITY_DEST])
 		assert.equal(env.GameInfo.Buildings.BUILDING_GREAT_LIBRARY.Index, env.requests[1].parameters[P.PARAM_BUILDING_DEST])
 	end)
@@ -118,7 +118,7 @@ describe("SentientSystems_MoveGreatWork", function()
 	it("swaps two artifacts of a full museum", function()
 		local env = Load()
 
-		assert.equal("{\"ok\":true}", env.SentientSystems_MoveGreatWork(0, IndexOf(env, "BUILDING_MUSEUM_ARTIFACT", 0), 1, "BUILDING_MUSEUM_ARTIFACT", 1))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_MoveGreatWork(0, IndexOf(env, "BUILDING_MUSEUM_ARTIFACT", 0), 1, "BUILDING_MUSEUM_ARTIFACT", 1)))
 		assert.equal(1, #env.requests)
 	end)
 

@@ -21,7 +21,7 @@ end
 
 -- Returns the changed records the bridge would read, as JSON.
 local function Changed(env, units, cities, shown)
-	return env.SentientSystems_EncodeJson({ units = units, cities = cities, shown = shown })
+	return env.SentientSystems_EncodeJson({ units = units, cities = cities, blockers = env.SentientSystems_GetBlockerState(0), shown = shown })
 end
 
 describe("SentientSystems_RunAction", function()
@@ -156,6 +156,16 @@ describe("SentientSystems_GetChanged", function()
 
 		assert.same({ "[SENTIENTSYSTEMS] ACTION_DONE 1" }, env.printed)
 		assert.equal(Changed(env, { { id = SCOUT.id, gone = true } }, { city }, true), env.SentientSystems_GetChanged(token))
+	end)
+
+	it("ends a player watch on an event that names only the player", function()
+		local env = Load({ SCOUT })
+
+		env.SentientSystems_OpenWatch(env.SentientSystems_WatchPlayer(0, "ResearchQueueChanged"))
+		Helpers.Fire(env.Events, "ResearchQueueChanged", 1)
+		Helpers.Fire(env.Events, "ResearchQueueChanged", 0)
+
+		assert.same({ "[SENTIENTSYSTEMS] ACTION_DONE 1" }, env.printed)
 	end)
 
 	it("adds no unit to a watch that doesn't take new units", function()

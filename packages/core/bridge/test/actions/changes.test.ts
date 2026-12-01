@@ -11,6 +11,7 @@ import { type FakeGame, startGame } from "../tuner/fake-game.js";
 
 const CORE_INDEX = 130;
 const GONE = { id: 7, gone: true };
+const NO_BLOCKERS = { list: [], units: [] };
 const WAITS = { eventMs: 200, fixedMs: 10 };
 
 let game: FakeGame;
@@ -63,19 +64,19 @@ describe("describeChanges", () => {
 	test("waits for the watch's line, then returns the records without shown", async () => {
 		const listener = listenForDone(client);
 
-		answerStash(game, { "SentientSystems_GetChanged(1)": { units: [GONE], cities: [], shown: true } });
+		answerStash(game, { "SentientSystems_GetChanged(1)": { units: [GONE], cities: [], blockers: NO_BLOCKERS, shown: true } });
 		await done(1);
 
-		expect(await describeChanges(client, logger, "move_unit", { token: 1, event: "UnitMoveComplete" }, listener, WAITS)).toBe(JSON.stringify({ units: [GONE], cities: [] }));
+		expect(await describeChanges(client, logger, "move_unit", { token: 1, event: "UnitMoveComplete" }, listener, WAITS)).toBe(JSON.stringify({ units: [GONE], cities: [], blockers: NO_BLOCKERS }));
 		listener.stop();
 	});
 
 	test("waits a fixed time for a watch with no event", async () => {
 		const listener = listenForDone(client);
 
-		answerStash(game, { "SentientSystems_GetChanged(2)": { units: [GONE], cities: [], shown: true } });
+		answerStash(game, { "SentientSystems_GetChanged(2)": { units: [GONE], cities: [], blockers: NO_BLOCKERS, shown: true } });
 
-		expect(await describeChanges(client, logger, "unit_action", { token: 2 }, listener, WAITS)).toBe(JSON.stringify({ units: [GONE], cities: [] }));
+		expect(await describeChanges(client, logger, "unit_action", { token: 2 }, listener, WAITS)).toBe(JSON.stringify({ units: [GONE], cities: [], blockers: NO_BLOCKERS }));
 		listener.stop();
 	});
 
@@ -83,9 +84,9 @@ describe("describeChanges", () => {
 		const listener = listenForDone(client);
 		const warn = vi.spyOn(logger, "warn");
 
-		answerStash(game, { "SentientSystems_GetChanged(3)": { units: [GONE], cities: [], shown: false } });
+		answerStash(game, { "SentientSystems_GetChanged(3)": { units: [GONE], cities: [], blockers: NO_BLOCKERS, shown: false } });
 
-		expect(await describeChanges(client, logger, "move_unit", { token: 3, event: "UnitMoveComplete" }, listener, WAITS)).toBe(JSON.stringify({ units: [GONE], cities: [], shown: false }));
+		expect(await describeChanges(client, logger, "move_unit", { token: 3, event: "UnitMoveComplete" }, listener, WAITS)).toBe(JSON.stringify({ units: [GONE], cities: [], blockers: NO_BLOCKERS, shown: false }));
 		expect(warn).toHaveBeenCalledWith("action_late", expect.stringContaining("move_unit"), { tool: "move_unit", token: 3 });
 		listener.stop();
 	});

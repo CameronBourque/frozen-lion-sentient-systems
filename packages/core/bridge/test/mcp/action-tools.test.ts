@@ -37,7 +37,7 @@ describe("registerAction", () => {
 	});
 
 	test("returns the records an action changed once the game shows its effect", async () => {
-		const changed = { units: [{ id: 7, gone: true }], cities: [] };
+		const changed = { units: [{ id: 7, gone: true }], cities: [], blockers: { list: [], units: [] } };
 
 		answerStash(game, {
 			"SentientSystems_MoveUnit(3, 7, 10, 12)": { ok: true, watch: { token: 1, event: "UnitMoveComplete" } },

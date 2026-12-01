@@ -117,7 +117,7 @@ describe("SentientSystems_SiloStrike", function()
 		local env = Load()
 		local C = env.CityCommandTypes
 
-		assert.equal("{\"ok\":true}", env.SentientSystems_SiloStrike(0, 44, 30, 50, 30, NUKE))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_SiloStrike(0, 44, 30, 50, 30, NUKE)))
 		assert.same({
 			{ city = CITY.id, command = C.WMD_STRIKE, parameters = { [C.PARAM_WMD_TYPE] = 0, [C.PARAM_X0] = 44, [C.PARAM_Y0] = 30, [C.PARAM_X1] = 50, [C.PARAM_Y1] = 30 } },
 		}, env.requests)

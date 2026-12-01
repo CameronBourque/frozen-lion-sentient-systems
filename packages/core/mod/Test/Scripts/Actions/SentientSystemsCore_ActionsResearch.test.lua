@@ -54,21 +54,21 @@ describe("SentientSystems_SetResearch", function()
 	it("replaces the queue with a tech the player can research", function()
 		local env = Load()
 
-		assert.equal("{\"ok\":true}", env.SentientSystems_SetResearch(0, "TECH_SAILING"))
+		assert.equal("{\"ok\":true,\"watch\":{\"event\":\"ResearchQueueChanged\",\"token\":1}}", env.SentientSystems_SetResearch(0, "TECH_SAILING"))
 		assert.same({ Request(env, { "TECH_SAILING" }, "RESEARCH", "PARAM_TECH_TYPE", "VALUE_EXCLUSIVE") }, env.requests)
 	end)
 
 	it("sends the path through the prerequisites of a later tech", function()
 		local env = Load()
 
-		assert.equal("{\"ok\":true}", env.SentientSystems_SetResearch(0, "TECH_BRONZE_WORKING"))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_SetResearch(0, "TECH_BRONZE_WORKING")))
 		assert.same({ Request(env, { "TECH_MINING", "TECH_BRONZE_WORKING" }, "RESEARCH", "PARAM_TECH_TYPE", "VALUE_EXCLUSIVE") }, env.requests)
 	end)
 
 	it("adds the path to the end of the queue with append", function()
 		local env = Load()
 
-		assert.equal("{\"ok\":true}", env.SentientSystems_SetResearch(0, "TECH_BRONZE_WORKING", true))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_SetResearch(0, "TECH_BRONZE_WORKING", true)))
 		assert.same({ Request(env, { "TECH_MINING", "TECH_BRONZE_WORKING" }, "RESEARCH", "PARAM_TECH_TYPE", "VALUE_APPEND") }, env.requests)
 	end)
 
@@ -109,14 +109,14 @@ describe("SentientSystems_SetCivic", function()
 	it("sends the path through the prerequisites of a civic", function()
 		local env = Load()
 
-		assert.equal("{\"ok\":true}", env.SentientSystems_SetCivic(0, "CIVIC_THEOLOGY"))
+		assert.equal("{\"ok\":true,\"watch\":{\"event\":\"CivicQueueChanged\",\"token\":1}}", env.SentientSystems_SetCivic(0, "CIVIC_THEOLOGY"))
 		assert.same({ Request(env, { "CIVIC_MYSTICISM", "CIVIC_THEOLOGY" }, "PROGRESS_CIVIC", "PARAM_CIVIC_TYPE", "VALUE_EXCLUSIVE") }, env.requests)
 	end)
 
 	it("adds the civic to the end of the queue with append", function()
 		local env = Load()
 
-		assert.equal("{\"ok\":true}", env.SentientSystems_SetCivic(0, "CIVIC_MYSTICISM", true))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_SetCivic(0, "CIVIC_MYSTICISM", true)))
 		assert.same({ Request(env, { "CIVIC_MYSTICISM" }, "PROGRESS_CIVIC", "PARAM_CIVIC_TYPE", "VALUE_APPEND") }, env.requests)
 	end)
 end)

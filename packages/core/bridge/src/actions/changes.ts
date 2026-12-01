@@ -4,6 +4,7 @@
 import { z } from "zod";
 import { parseLine, stripState } from "../events.js";
 import type { Logger } from "../log.js";
+import { BLOCKERS } from "../schemas.js";
 import { CITY } from "../state/cities.js";
 import { UNIT } from "../state/units.js";
 import { readStash } from "../stash.js";
@@ -17,6 +18,7 @@ export const TOOK_REQUEST = "The game took the request.";
 export const CHANGED = z.object({
 	units: z.array(z.union([z.object({ id: z.number(), gone: z.literal(true) }), UNIT])),
 	cities: z.array(CITY),
+	blockers: BLOCKERS,
 	shown: z.boolean().describe("False when the time ran out before the game showed the effect, so the records may be the old ones."),
 });
 

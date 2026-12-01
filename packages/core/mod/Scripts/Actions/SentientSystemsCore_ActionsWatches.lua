@@ -18,6 +18,12 @@ function SentientSystems_WatchUnit(playerID, unitID, event)
 	return { event = event, playerID = playerID, matchID = unitID, unitIDs = { unitID } }
 end
 
+-- Returns a watch on the player alone, for an action that changes no unit or
+-- city. Its event names the player and nothing more.
+function SentientSystems_WatchPlayer(playerID, event)
+	return { event = event, playerID = playerID, unitIDs = {} }
+end
+
 -- Returns a watch on the player's city, as SentientSystems_WatchUnit does for a
 -- unit. newUnits puts the units the action adds, such as a purchase's, in the
 -- changes.
@@ -47,9 +53,9 @@ local function OnWatchedEvent(event, playerID, id)
 end
 
 -- Adds the handler for watches to the event, the first time a watch needs it.
--- The event's first two arguments are the player ID and the ID of the unit or
--- city it is about. The game fires it only after the command that opened the
--- watch returns, so the handler is always there in time.
+-- The event's first argument is the player ID, and its second the ID of the
+-- unit or city it is about, if any. The game fires it only after the command
+-- that opened the watch returns, so the handler is always there in time.
 local function HandleEvent(event)
 	if event == nil or handledEvents[event] then
 		return
@@ -128,7 +134,12 @@ local function GetChanged(token)
 		units[#units + 1] = GetChangedUnit(watch.playerID, unitID)
 	end
 
-	return { units = units, cities = GetChangedCities(watch), shown = watch.event == nil or watch.ended == true }
+	return {
+		units = units,
+		cities = GetChangedCities(watch),
+		blockers = SentientSystems_GetBlockerState(watch.playerID),
+		shown = watch.event == nil or watch.ended == true,
+	}
 end
 
 -- Closes the watch and returns the records it names as JSON, read now. shown

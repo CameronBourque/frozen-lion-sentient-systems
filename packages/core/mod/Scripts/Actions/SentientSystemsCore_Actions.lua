@@ -9,13 +9,20 @@ SentientSystems_Include("SentientSystemsCore_Lookups")
 -- The most tiles a reason lists before it gives a count.
 local MAX_LISTED = 8
 
--- Runs an action with the arguments after it and returns its result as JSON
--- for the bridge. The action returns nil when it worked, and the reason it
--- failed as text otherwise. A Lua error in it comes back as a failure too, with
--- the error's first line. An action that worked can return a table of fields
--- second, which the result holds beside ok. Its watch field opens a watch, and
--- the result holds the watch's token in its place.
+-- The actions that open no watch. Ending the turn changes no record the agent
+-- reads in the same turn.
+local UNWATCHED_ACTIONS = { EndTurn = true }
+
+-- Runs an action with the arguments after it and returns its result as JSON for
+-- the bridge. The first argument is the player ID. The action returns nil when
+-- it worked, and the reason it failed as text otherwise. A Lua error in it
+-- comes back as a failure too, with the error's first line. An action that
+-- worked can return a table of fields second, which the result holds beside ok.
+-- Its watch field opens a watch, and the result holds the watch's token in its
+-- place. An action that worked with no watch gets one on its player, so its
+-- changes hold the blockers.
 function SentientSystems_RunAction(name, action, ...)
+	local playerID = ...
 	local ok, reason, fields = pcall(action, ...)
 
 	if not ok then
@@ -27,6 +34,10 @@ function SentientSystems_RunAction(name, action, ...)
 
 		for key, value in pairs(fields or {}) do
 			result[key] = value
+		end
+
+		if result.watch == nil and not UNWATCHED_ACTIONS[name] then
+			result.watch = SentientSystems_WatchPlayer(playerID)
 		end
 
 		if result.watch ~= nil then

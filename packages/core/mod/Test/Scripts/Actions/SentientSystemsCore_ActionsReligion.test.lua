@@ -33,7 +33,7 @@ describe("SentientSystems_FoundPantheon", function()
 		local P = env.PlayerOperations
 		local hash = env.GameInfo.Beliefs.BELIEF_RELIGIOUS_SETTLEMENTS.Hash
 
-		assert.equal("{\"ok\":true}", env.SentientSystems_FoundPantheon(0, "BELIEF_RELIGIOUS_SETTLEMENTS"))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_FoundPantheon(0, "BELIEF_RELIGIOUS_SETTLEMENTS")))
 		assert.same({
 			{ player = 0, operation = P.FOUND_PANTHEON, parameters = { [P.PARAM_BELIEF_TYPE] = hash, [P.PARAM_INSERT_MODE] = P.VALUE_EXCLUSIVE } },
 		}, env.requests)
@@ -159,21 +159,21 @@ describe("SentientSystems_FoundReligion", function()
 	it("sends the religion screen's requests for the religion and each belief", function()
 		local env = LoadReligion()
 
-		assert.equal("{\"ok\":true}", env.SentientSystems_FoundReligion(0, "RELIGION_BUDDHISM", BELIEFS_OK))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_FoundReligion(0, "RELIGION_BUDDHISM", BELIEFS_OK)))
 		assert.same(ReligionRequests(env, "RELIGION_BUDDHISM", nil, BELIEFS_OK), env.requests)
 	end)
 
 	it("sends the player's name for a religion that asks for one", function()
 		local env = LoadReligion()
 
-		assert.equal("{\"ok\":true}", env.SentientSystems_FoundReligion(0, "RELIGION_CUSTOM_1", BELIEFS_OK, "Way of the Lion"))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_FoundReligion(0, "RELIGION_CUSTOM_1", BELIEFS_OK, "Way of the Lion")))
 		assert.same(ReligionRequests(env, "RELIGION_CUSTOM_1", "Way of the Lion", BELIEFS_OK), env.requests)
 	end)
 
 	it("sends the religion's own name when the game allows no renaming", function()
 		local env = LoadReligion(nil, { rename = false })
 
-		assert.equal("{\"ok\":true}", env.SentientSystems_FoundReligion(0, "RELIGION_CUSTOM_1", BELIEFS_OK))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_FoundReligion(0, "RELIGION_CUSTOM_1", BELIEFS_OK)))
 		assert.same(ReligionRequests(env, "RELIGION_CUSTOM_1", "Custom Religion", BELIEFS_OK), env.requests)
 	end)
 
@@ -251,7 +251,7 @@ describe("SentientSystems_AddBelief", function()
 		local P = env.PlayerOperations
 		local hash = env.GameInfo.Beliefs.BELIEF_TITHE.Hash
 
-		assert.equal("{\"ok\":true}", env.SentientSystems_AddBelief(0, "BELIEF_TITHE"))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_AddBelief(0, "BELIEF_TITHE")))
 		assert.same({
 			{ player = 0, operation = P.ADD_BELIEF, parameters = { [P.PARAM_BELIEF_TYPE] = hash, [P.PARAM_INSERT_MODE] = P.VALUE_EXCLUSIVE } },
 		}, env.requests)

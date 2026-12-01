@@ -33,7 +33,7 @@ describe("SentientSystems_TradeRoute", function()
 			local env = Load(TRADER)
 			local types = env.UnitOperationTypes
 
-			assert.equal("{\"ok\":true}", env.SentientSystems_TradeRoute(0, 100, destination[1], destination[2]))
+			assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_TradeRoute(0, 100, destination[1], destination[2])))
 			assert.same({
 				{
 					unit = 100,

@@ -63,7 +63,7 @@ describe("SentientSystems_SpyMission", function()
 	it("requests an offensive mission in the city the spy stands in, with no target as the briefing does", function()
 		local env = Load(Spy(30, 10))
 
-		assert.equal("{\"ok\":true}", env.SentientSystems_SpyMission(0, 700, "UNITOPERATION_SPY_LISTENING_POST"))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_SpyMission(0, 700, "UNITOPERATION_SPY_LISTENING_POST")))
 		assert.same({ { unit = 700, operation = env.GameInfo.UnitOperations["UNITOPERATION_SPY_LISTENING_POST"].Hash } }, env.requests)
 	end)
 
@@ -71,7 +71,7 @@ describe("SentientSystems_SpyMission", function()
 		local env = Load(Spy(10, 10))
 		local types = env.UnitOperationTypes
 
-		assert.equal("{\"ok\":true}", env.SentientSystems_SpyMission(0, 700, "UNITOPERATION_SPY_COUNTERSPY", "DISTRICT_CAMPUS"))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_SpyMission(0, 700, "UNITOPERATION_SPY_COUNTERSPY", "DISTRICT_CAMPUS")))
 		assert.same({ { unit = 700, operation = types.SPY_COUNTERSPY, parameters = { [types.PARAM_X] = 11, [types.PARAM_Y] = 10 } } }, env.requests)
 	end)
 
@@ -131,7 +131,7 @@ describe("SentientSystems_SpyTravel", function()
 		local env = Load(Spy(10, 10))
 		local types = env.UnitOperationTypes
 
-		assert.equal("{\"ok\":true}", env.SentientSystems_SpyTravel(0, 700, 1, 1))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_SpyTravel(0, 700, 1, 1)))
 		assert.same({ { unit = 700, operation = types.SPY_TRAVEL_NEW_CITY, parameters = { [types.PARAM_X] = 30, [types.PARAM_Y] = 10 } } }, env.requests)
 	end)
 
@@ -197,7 +197,7 @@ describe("SentientSystems_ChooseEscapeRoute", function()
 		for _, district in ipairs({ "DISTRICT_HARBOR", "DISTRICT_CITY_CENTER" }) do
 			local env = LoadEscape(ESCAPING)
 
-			assert.equal("{\"ok\":true}", env.SentientSystems_ChooseEscapeRoute(0, district))
+			assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_ChooseEscapeRoute(0, district)))
 			assert.same(Request(env, district), env.requests)
 		end
 	end)
@@ -205,7 +205,7 @@ describe("SentientSystems_ChooseEscapeRoute", function()
 	it("sends the request for a dragnet priority too, which opens the same screen", function()
 		local env = LoadEscape(ESCAPING, { "ENDTURN_BLOCKING_SPY_CHOOSE_DRAGNET_PRIORITY" })
 
-		assert.equal("{\"ok\":true}", env.SentientSystems_ChooseEscapeRoute(0, "DISTRICT_HARBOR"))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_ChooseEscapeRoute(0, "DISTRICT_HARBOR")))
 		assert.same(Request(env, "DISTRICT_HARBOR"), env.requests)
 	end)
 

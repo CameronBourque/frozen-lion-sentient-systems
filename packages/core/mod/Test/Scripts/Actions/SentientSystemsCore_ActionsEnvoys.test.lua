@@ -42,12 +42,12 @@ describe("SentientSystems_SendEnvoys", function()
 	it("sends the screen's request once for each envoy, one when the count is left out", function()
 		local env = Load()
 
-		assert.equal("{\"ok\":true}", env.SentientSystems_SendEnvoys(0, 12))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_SendEnvoys(0, 12)))
 		assert.same(Requests(env, 12, 1), env.requests)
 
 		env = Load()
 
-		assert.equal("{\"ok\":true}", env.SentientSystems_SendEnvoys(0, 12, 2))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_SendEnvoys(0, 12, 2)))
 		assert.same(Requests(env, 12, 2), env.requests)
 	end)
 

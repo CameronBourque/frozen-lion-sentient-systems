@@ -54,22 +54,22 @@ describe("SentientSystems_SetPolicies", function()
 	it("clears every slot and adds each slot's policy, as the screen does", function()
 		local env = Load()
 
-		assert.equal("{\"ok\":true}", env.SentientSystems_SetPolicies(0, { [0] = "POLICY_DISCIPLINE", [1] = "POLICY_GOD_KING", [2] = false }))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_SetPolicies(0, { [0] = "POLICY_DISCIPLINE", [1] = "POLICY_GOD_KING", [2] = false })))
 		assert.same({ Request(env, { [0] = "POLICY_DISCIPLINE", [1] = "POLICY_GOD_KING" }) }, env.requests)
 	end)
 
 	it("moves a slotted policy and empties its slot", function()
 		local env = Load()
 
-		assert.equal("{\"ok\":true}", env.SentientSystems_SetPolicies(0, { [0] = false, [1] = false, [2] = "POLICY_GOD_KING" }))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_SetPolicies(0, { [0] = false, [1] = false, [2] = "POLICY_GOD_KING" })))
 		assert.same({ Request(env, { [2] = "POLICY_GOD_KING" }) }, env.requests)
 	end)
 
 	it("takes any policy in a wildcard slot, and a great person policy only there", function()
 		local env = Load()
 
-		assert.equal("{\"ok\":true}", env.SentientSystems_SetPolicies(0, { [0] = "POLICY_SURVEY", [1] = "POLICY_GOD_KING", [2] = "POLICY_CHARISMATIC_LEADER" }))
-		assert.equal("{\"ok\":true}", env.SentientSystems_SetPolicies(0, { [0] = false, [1] = "POLICY_GOD_KING", [2] = "POLICY_INSPIRATION" }))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_SetPolicies(0, { [0] = "POLICY_SURVEY", [1] = "POLICY_GOD_KING", [2] = "POLICY_CHARISMATIC_LEADER" })))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_SetPolicies(0, { [0] = false, [1] = "POLICY_GOD_KING", [2] = "POLICY_INSPIRATION" })))
 		assert.equal(
 			Failed("Slot 0 is a SLOT_MILITARY slot, which can't hold POLICY_INSPIRATION, a SLOT_GREAT_PERSON policy."),
 			env.SentientSystems_SetPolicies(0, { [0] = "POLICY_INSPIRATION", [1] = "POLICY_GOD_KING", [2] = false })
@@ -133,7 +133,7 @@ describe("SentientSystems_SetPolicies", function()
 	it("allows a change with an empty slot and no civic this turn", function()
 		local env = Load(With(NO_CIVIC, { slotsOpen = 1 }))
 
-		assert.equal("{\"ok\":true}", env.SentientSystems_SetPolicies(0, { [0] = "POLICY_SURVEY", [1] = "POLICY_GOD_KING", [2] = false }))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_SetPolicies(0, { [0] = "POLICY_SURVEY", [1] = "POLICY_GOD_KING", [2] = false })))
 	end)
 end)
 
@@ -144,7 +144,7 @@ describe("SentientSystems_UnlockPolicies", function()
 	it("sends the unlock button's request", function()
 		local env = Load(LOCKED, { gold = 50 })
 
-		assert.equal("{\"ok\":true}", env.SentientSystems_UnlockPolicies(0))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_UnlockPolicies(0)))
 		assert.same({ { player = 0, operation = env.PlayerOperations.UNLOCK_POLICIES, parameters = {} } }, env.requests)
 	end)
 
@@ -159,7 +159,7 @@ describe("SentientSystems_UnlockPolicies", function()
 	it("pays after a policy change this turn while the governments choice shows the unlock", function()
 		local env = Load(With(LOCKED, { changeMade = true, unlocked = { "GOVERNMENT_AUTOCRACY" } }), { gold = 50 }, { governments = { { type = "GOVERNMENT_AUTOCRACY" } } })
 
-		assert.equal("{\"ok\":true}", env.SentientSystems_UnlockPolicies(0))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_UnlockPolicies(0)))
 	end)
 
 	it("fails while the World Congress is in session", function()
@@ -192,7 +192,7 @@ describe("SentientSystems_SetGovernment", function()
 	it("sends the screen's request with the government's hash", function()
 		local env = LoadGovernment()
 
-		assert.equal("{\"ok\":true}", env.SentientSystems_SetGovernment(0, "GOVERNMENT_AUTOCRACY"))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_SetGovernment(0, "GOVERNMENT_AUTOCRACY")))
 		assert.same({ { player = 0, government = env.GameInfo.Governments.GOVERNMENT_AUTOCRACY.Hash } }, env.requests)
 	end)
 
@@ -228,6 +228,6 @@ describe("SentientSystems_SetGovernment", function()
 	it("allows a change with no government, as before the first one", function()
 		local env = LoadGovernment({ canChangeAtAll = true, unlocked = { "GOVERNMENT_AUTOCRACY" } })
 
-		assert.equal("{\"ok\":true}", env.SentientSystems_SetGovernment(0, "GOVERNMENT_AUTOCRACY"))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_SetGovernment(0, "GOVERNMENT_AUTOCRACY")))
 	end)
 end)

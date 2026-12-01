@@ -37,7 +37,7 @@ describe("SentientSystems_DecideCity", function()
 		for _, directive in ipairs({ "KEEP", "RAZE" }) do
 			local env = Load({ captured = CAPTURED })
 
-			assert.equal("{\"ok\":true}", env.SentientSystems_DecideCity(0, 131073, directive))
+			assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_DecideCity(0, 131073, directive)))
 			assert.same(Request(env, 131073, directive), env.requests)
 		end
 	end)
@@ -45,7 +45,7 @@ describe("SentientSystems_DecideCity", function()
 	it("sends the request to liberate a captured city the screen offers to liberate", function()
 		local env = Load({ captured = Helpers.With(CAPTURED, { originalOwner = 2, conqueredFrom = 3 }), liberate = { 1, 2 } })
 
-		assert.equal("{\"ok\":true}", env.SentientSystems_DecideCity(0, 131073, "LIBERATE_FOUNDER"))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_DecideCity(0, 131073, "LIBERATE_FOUNDER")))
 		assert.same(Request(env, 131073, "LIBERATE_FOUNDER"), env.requests)
 	end)
 
@@ -53,7 +53,7 @@ describe("SentientSystems_DecideCity", function()
 		for _, directive in ipairs({ "KEEP", "REJECT" }) do
 			local env = Load({ captured = CAPTURED, rebelled = REBELLED })
 
-			assert.equal("{\"ok\":true}", env.SentientSystems_DecideCity(0, 589832, directive))
+			assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_DecideCity(0, 589832, directive)))
 			assert.same(Request(env, 589832, directive), env.requests)
 		end
 	end)
