@@ -74,7 +74,7 @@ local function GetClaimFailure(claim, greatPeople, playerID, entry)
 		or "You can't " .. claim.name .. " " .. typeName .. " yet. It costs " .. entry.Cost .. " points, and you have " .. math.floor(points) .. "."
 end
 
-local function ClaimGreatPerson(claimName, playerID, typeName)
+local function ClaimGreatPerson(playerID, claimName, typeName)
 	local claim = CLAIMS[claimName]
 	local greatPeople = Game.GetGreatPeople()
 	local entry, failure = FindOffer(greatPeople, typeName)
@@ -169,13 +169,13 @@ end
 -- JSON. The great person is a type from the greatPeople choice, such as
 -- GREAT_PERSON_INDIVIDUAL_ARYABHATA.
 function SentientSystems_RecruitGreatPerson(playerID, greatPerson)
-	return SentientSystems_RunAction("RecruitGreatPerson", ClaimGreatPerson, "recruit", playerID, greatPerson)
+	return SentientSystems_RunAction("RecruitGreatPerson", ClaimGreatPerson, playerID, "recruit", greatPerson)
 end
 
 -- Passes on the great person, as RecruitGreatPerson takes them, and returns the
 -- result as JSON.
 function SentientSystems_PassGreatPerson(playerID, greatPerson)
-	return SentientSystems_RunAction("PassGreatPerson", ClaimGreatPerson, "pass", playerID, greatPerson)
+	return SentientSystems_RunAction("PassGreatPerson", ClaimGreatPerson, playerID, "pass", greatPerson)
 end
 
 -- Recruits the great person with gold or faith, the yield, and returns the
