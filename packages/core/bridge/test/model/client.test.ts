@@ -7,7 +7,7 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import type { Effort, Provider } from "../../src/config.js";
 import type { RunMode } from "../../src/model/providers/provider.js";
 import { USAGE, done, partsOf, reply, replying, stream } from "./mock-model.js";
-import { MAX_RETRIES, type ModelRequest, type ModelTarget, type ToolDefinition, callModel, isCallMode, modelFailure } from "../../src/model/client.js";
+import { type ModelRequest, type ModelTarget, type ToolDefinition, callModel, isCallMode } from "../../src/model/client.js";
 
 const END_TURN: ToolDefinition = {
 	name: "end_turn",
@@ -39,6 +39,9 @@ function subscriptionError(statusCode: number, code: string): APICallError {
 	return apiError(statusCode, "Plan error", JSON.stringify({ error: { code, message: "Plan error" } }));
 }
 
+// The first try and 3 retries.
+const TRIES = 4;
+
 // A model that fails to start the stream with each error in turn, then
 // answers.
 function failingModel(errors: Error[]): MockLanguageModelV4 {
@@ -49,6 +52,15 @@ function failingModel(errors: Error[]): MockLanguageModelV4 {
 			return error === undefined ? Promise.resolve(done()) : Promise.reject(error);
 		},
 	});
+}
+
+// A model whose stream fails after it starts, which the SDK doesn't retry.
+function failingMidStream(error: unknown): MockLanguageModelV4 {
+	return replying(() => stream([
+		{ type: "stream-start", warnings: [] },
+		...partsOf({ type: "text", text: "Ending" }),
+		{ type: "error", error },
+	]));
 }
 
 test("sends the system prompt, the messages, and the tools", async () => {
@@ -180,7 +192,7 @@ describe("failures", () => {
 	test("gives up after the last retry", async () => {
 		vi.useFakeTimers();
 
-		const model = failingModel(Array.from({ length: MAX_RETRIES + 1 }, () => apiError(500, "Internal error")));
+		const model = failingModel(Array.from({ length: TRIES }, () => apiError(500, "Internal error")));
 		const result = callModel(target(model), REQUEST);
 
 		// 2, 4, and 8 seconds.
@@ -189,9 +201,9 @@ describe("failures", () => {
 		expect(await result).toEqual({
 			ok: false,
 			kind: "other",
-			error: `The anthropic model call failed after ${MAX_RETRIES + 1} tries: Internal error`,
+			error: `The anthropic model call failed after ${TRIES} tries: Internal error`,
 		});
-		expect(model.doStreamCalls).toHaveLength(MAX_RETRIES + 1);
+		expect(model.doStreamCalls).toHaveLength(TRIES);
 	});
 
 	test("doesn't retry a refused key, and names the key to check", async () => {
@@ -238,21 +250,17 @@ describe("failures", () => {
 	});
 });
 
-describe("modelFailure", () => {
-	test("passes on any other error's message", () => {
-		expect(modelFailure("openai", "api-key", new Error("fetch failed"))).toEqual({ ok: false, kind: "other", error: "The openai model call failed: fetch failed" });
+describe("the failure's kind and message", () => {
+	test("names an error that isn't an Error", async () => {
+		expect(await callModel(target(failingMidStream("socket closed"), "", "openai"), REQUEST)).toEqual({ ok: false, kind: "other", error: "The openai model call failed: socket closed" });
 	});
 
-	test("names an error that isn't an Error", () => {
-		expect(modelFailure("openai", "api-key", "socket closed")).toEqual({ ok: false, kind: "other", error: "The openai model call failed: socket closed" });
+	test("treats an API error without a refused key as a failure", async () => {
+		expect(await callModel(target(failingModel([apiError(400, "Bad request")]), "", "openai"), REQUEST)).toEqual({ ok: false, kind: "other", error: "The openai model call failed: Bad request" });
 	});
 
-	test("treats an API error without a refused key as a failure", () => {
-		expect(modelFailure("openai", "api-key", apiError(400, "Bad request"))).toEqual({ ok: false, kind: "other", error: "The openai model call failed: Bad request" });
-	});
-
-	test("tells a plan user to sign in again when the plan refuses the token", () => {
-		expect(modelFailure("openai", "subscription", apiError(401, "Expired"))).toEqual({
+	test("tells a plan user to sign in again when the plan refuses the token", async () => {
+		expect(await callModel({ ...target(failingModel([apiError(401, "Expired")]), "", "openai"), mode: "subscription" }, REQUEST)).toEqual({
 			ok: false,
 			kind: "auth",
 			error: "openai refused the plan sign-in with 401: Expired. Sign in again from the Run mode menu",
@@ -264,8 +272,10 @@ describe("modelFailure", () => {
 		[403, "subscription_sharing_user_not_eligible", "not-eligible", "This ChatGPT account's plan can't be used by other apps: Plan error"],
 		[503, "subscription_sharing_usage_unavailable", "unavailable", "ChatGPT plan usage is unavailable right now: Plan error"],
 		[400, "subscription_sharing_unsupported_capability", "unsupported", "The ChatGPT plan rejected a field the bridge sent, which is a bridge bug. Report it with this message: Plan error"],
-	])("marks a %i with %s as its own kind", (status, code, kind, error) => {
-		expect(modelFailure("openai", "subscription", subscriptionError(status, code))).toEqual({ ok: false, kind, error });
+	])("marks a %i with %s as its own kind", async (status, code, kind, error) => {
+		const model = failingMidStream(subscriptionError(status, code));
+
+		expect(await callModel({ ...target(model, "", "openai"), mode: "subscription" }, REQUEST)).toEqual({ ok: false, kind, error });
 	});
 });
 
