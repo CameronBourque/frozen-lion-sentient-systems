@@ -7,7 +7,7 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { EFFORTS, NO_PRICE } from "../../src/config.js";
 import type { Fetch } from "../../src/model/list-models.js";
-import { MODELS_URL, cachedFacts, callsTools, effortsFor, factsCachePath, fetchFacts, priceFor, priceLabel } from "../../src/model/model-facts.js";
+import { cachedFacts, callsTools, effortsFor, factsCachePath, priceFor, priceLabel } from "../../src/model/model-facts.js";
 
 const CLAUDE = {
 	id: "anthropic/claude-a.5",
@@ -20,7 +20,8 @@ const BATCH = { id: "anthropic/claude-a.5:batch", pricing: { prompt: "0.0000015"
 
 const LIST = { data: [CLAUDE, GEMINI, VARIABLE, NO_PRICING, BATCH] };
 
-// The list's facts, as fetchFacts indexes them.
+// The list's facts, indexed by provider and ID, with dots as dashes and
+// without variants.
 const FACTS = {
 	"anthropic/claude-a-5": CLAUDE,
 	"google/gemini-a": GEMINI,
@@ -29,39 +30,6 @@ const FACTS = {
 };
 
 const answer: Fetch = () => Promise.resolve(new Response(JSON.stringify(LIST)));
-
-describe("fetchFacts", () => {
-	test("indexes each model by provider and ID, with dots as dashes", async () => {
-		const urls: string[] = [];
-
-		const fetchFile: Fetch = (url) => {
-			urls.push(url);
-
-			return answer(url, { headers: {} });
-		};
-
-		expect(await fetchFacts(fetchFile)).toEqual({ ok: true, facts: FACTS });
-		expect(urls).toEqual([MODELS_URL]);
-	});
-
-	test("names the status when the list can't be read", async () => {
-		const missing: Fetch = () => Promise.resolve(new Response("", { status: 503 }));
-
-		expect(await fetchFacts(missing)).toEqual({ ok: false, error: "OpenRouter's model list answered with 503" });
-	});
-
-	test("names the reason when the request fails", async () => {
-		const offline: Fetch = () => Promise.reject(new Error("getaddrinfo ENOTFOUND"));
-
-		expect(await fetchFacts(offline)).toEqual({ ok: false, error: "Couldn't read OpenRouter's model list: getaddrinfo ENOTFOUND" });
-	});
-
-	test("fails on an answer that isn't a model list", async () => {
-		const wrong: Fetch = () => Promise.resolve(new Response("[1, 2]"));
-
-		expect(await fetchFacts(wrong)).toMatchObject({ ok: false, error: expect.stringMatching(/^Couldn't read OpenRouter's model list: /) as unknown });
-	});
-});
 
 describe("priceFor", () => {
 	test("converts the price per token to the price per million tokens", () => {
@@ -155,11 +123,11 @@ describe("cachedFacts", () => {
 	const HOUR = 60 * 60 * 1000;
 	let folder: string;
 	let file: string;
-	let fetches: number;
+	let urls: string[];
 
-	// Answers with the list, and counts the fetches.
+	// Answers with the list, and keeps the URL of each fetch.
 	const fetchFile: Fetch = (url, init) => {
-		fetches += 1;
+		urls.push(url);
 
 		return answer(url, init);
 	};
@@ -179,7 +147,7 @@ describe("cachedFacts", () => {
 	beforeEach(() => {
 		folder = fs.mkdtempSync(path.join(os.tmpdir(), "sentient-systems-"));
 		file = factsCachePath(path.join(folder, "sentient-systems.yaml"));
-		fetches = 0;
+		urls = [];
 	});
 
 	afterEach(() => {
@@ -190,9 +158,9 @@ describe("cachedFacts", () => {
 		expect(file).toBe(path.join(folder, "cache", "models.json"));
 	});
 
-	test("fetches and saves the facts when there is no cache", async () => {
+	test("fetches OpenRouter's list and saves its facts when there is no cache", async () => {
 		expect(await cachedFacts(file, fetchFile, NOW)).toEqual({ ok: true, facts: FACTS });
-		expect(fetches).toBe(1);
+		expect(urls).toEqual(["https://openrouter.ai/api/v1/models"]);
 		expect(JSON.parse(fs.readFileSync(file, "utf8"))).toEqual(FACTS);
 	});
 
@@ -200,14 +168,14 @@ describe("cachedFacts", () => {
 		saveCache({ "openai/cached": {} }, 23);
 
 		expect(await cachedFacts(file, fetchFile, NOW)).toEqual({ ok: true, facts: { "openai/cached": {} } });
-		expect(fetches).toBe(0);
+		expect(urls).toEqual([]);
 	});
 
 	test("fetches again when the cache is a day old", async () => {
 		saveCache({ "openai/cached": {} }, 24);
 
 		expect(await cachedFacts(file, fetchFile, NOW)).toEqual({ ok: true, facts: FACTS });
-		expect(fetches).toBe(1);
+		expect(urls).toHaveLength(1);
 	});
 
 	test("falls back to an old cache when the fetch fails", async () => {
@@ -216,15 +184,27 @@ describe("cachedFacts", () => {
 		expect(await cachedFacts(file, offline, NOW)).toEqual({ ok: true, facts: { "openai/cached": {} } });
 	});
 
-	test("fails when the fetch fails and there is no cache", async () => {
+	test("fails with the reason when the fetch fails and there is no cache", async () => {
 		expect(await cachedFacts(file, offline, NOW)).toEqual({ ok: false, error: "Couldn't read OpenRouter's model list: offline" });
+	});
+
+	test("names the status when the list can't be read", async () => {
+		const missing: Fetch = () => Promise.resolve(new Response("", { status: 503 }));
+
+		expect(await cachedFacts(file, missing, NOW)).toEqual({ ok: false, error: "OpenRouter's model list answered with 503" });
+	});
+
+	test("fails on an answer that isn't a model list", async () => {
+		const wrong: Fetch = () => Promise.resolve(new Response("[1, 2]"));
+
+		expect(await cachedFacts(file, wrong, NOW)).toMatchObject({ ok: false, error: expect.stringMatching(/^Couldn't read OpenRouter's model list: /) as unknown });
 	});
 
 	test("fetches over a cache that isn't valid", async () => {
 		saveCache([1, 2], 1);
 
 		expect(await cachedFacts(file, fetchFile, NOW)).toEqual({ ok: true, facts: FACTS });
-		expect(fetches).toBe(1);
+		expect(urls).toHaveLength(1);
 	});
 
 	test("still returns the facts when the cache can't be written", async () => {
