@@ -37,7 +37,7 @@ const CONSOLE_LABELS: Record<LogLevel, string> = {
 	debug: "",
 };
 
-export function makeRecord(time: Date, level: LogLevel, event: string, msg: string, fields: LogFields = {}): LogRecord {
+function makeRecord(time: Date, level: LogLevel, event: string, msg: string, fields: LogFields = {}): LogRecord {
 	return { time: time.toISOString(), level, event, msg, ...fields };
 }
 
@@ -52,7 +52,7 @@ const FOLDER_END = String.raw`(?=[\\/]|$)`;
 // Replaces the home folder with "~" in the message and in each string field, so
 // a shared log doesn't hold the user's name. Windows paths ignore case, so the
 // match does too.
-export function hideHome(record: LogRecord, home: string): LogRecord {
+function hideHome(record: LogRecord, home: string): LogRecord {
 	if (home === "") {
 		return record;
 	}
@@ -62,11 +62,11 @@ export function hideHome(record: LogRecord, home: string): LogRecord {
 	return Object.fromEntries(Object.entries(record).map(([key, value]) => [key, typeof value === "string" ? value.replace(pattern, "~") : value])) as LogRecord;
 }
 
-export function writesLevel(loggerLevel: LogLevel, recordLevel: LogLevel): boolean {
+function writesLevel(loggerLevel: LogLevel, recordLevel: LogLevel): boolean {
 	return LOG_LEVELS.indexOf(recordLevel) <= LOG_LEVELS.indexOf(loggerLevel);
 }
 
-export function formatConsole(record: LogRecord): string {
+function formatConsole(record: LogRecord): string {
 	return `${new Date(record.time).toLocaleTimeString("en-US")}  ${CONSOLE_LABELS[record.level]}${record.msg}`;
 }
 

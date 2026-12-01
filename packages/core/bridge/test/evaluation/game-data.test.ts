@@ -1,12 +1,11 @@
 import { describe, expect, test } from "vitest";
 import { agentPlayer, parseLog, parseMetrics } from "../../src/evaluation/game-data.js";
-import { makeRecord } from "../../src/log.js";
 import { lines, logLine, metricsLine } from "./game-lines.js";
 
 describe("parseLog", () => {
 	test("keeps the table's events in log order, with their fields, and drops the rest", () => {
 		const text = lines(
-			JSON.stringify(makeRecord(new Date(0), "info", "connected", "Connected")),
+			JSON.stringify({ time: new Date(0).toISOString(), level: "info", event: "connected", msg: "Connected" }),
 			logLine("model_call", { provider: "anthropic", id: "claude-x", inputTokens: 10, cacheReadTokens: 0, cacheWriteTokens: 0, outputTokens: 5, cost: 0.01 }),
 			logLine("action", { tool: "move_unit", player: 3, reason: "Scout ahead", args: { x: 1, y: 2 }, ok: false, failure: "Blocked" }),
 			logLine("turn_ended", { player: 3, turn: 1 }),
