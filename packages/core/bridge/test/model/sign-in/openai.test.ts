@@ -6,8 +6,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, expect, test } from "vitest";
-import { DISCOVERY_URL, readCallback, signIn, type SignInIo } from "../../../src/model/sign-in/openai.js";
-import { type Post, authFilePath, openAITokens } from "../../../src/model/sign-in/openai-tokens.js";
+import { signIn, type SignInIo } from "../../../src/model/sign-in/openai.js";
+import { type Post, openAITokens } from "../../../src/model/sign-in/openai-tokens.js";
 import { ISSUER, PUBLIC_JWK, signedToken } from "./fake-id-token.js";
 
 const NOW = 1_000_000_000_000;
@@ -17,6 +17,11 @@ const HOST_ID = "urn:uuid:00000000-0000-4000-8000-000000000000";
 const SUBSCRIPTION_SCOPES = "openid offline_access chatgpt.tokens.use.direct";
 
 let folder: string;
+
+// Where the sign-in is saved, under the config file's folder.
+function authFilePath(): string {
+	return path.join(folder, "auth", "openai.json");
+}
 
 beforeEach(() => {
 	folder = fs.mkdtempSync(path.join(os.tmpdir(), "sentient-systems-"));
@@ -28,11 +33,11 @@ afterEach(() => {
 
 function writeAuth(auth: unknown): void {
 	fs.mkdirSync(path.join(folder, "auth"));
-	fs.writeFileSync(authFilePath(folder), JSON.stringify(auth));
+	fs.writeFileSync(authFilePath(), JSON.stringify(auth));
 }
 
 function readAuth(): unknown {
-	return JSON.parse(fs.readFileSync(authFilePath(folder), "utf8"));
+	return JSON.parse(fs.readFileSync(authFilePath(), "utf8"));
 }
 
 function json(body: unknown, status = 200): Response {
@@ -91,7 +96,7 @@ function setUp(options: Options = {}): { io: SignInIo; seen: Seen } {
 	};
 
 	const replies: Record<string, Response> = {
-		[DISCOVERY_URL]: json({ issuer: ISSUER, jwks_uri: JWKS_URL }),
+		"https://auth.openai.com/.well-known/openid-configuration": json({ issuer: ISSUER, jwks_uri: JWKS_URL }),
 		[JWKS_URL]: options.keys ?? json({ keys: [PUBLIC_JWK] }),
 	};
 
@@ -255,6 +260,9 @@ test("fails when the browser never comes back", async () => {
 	expect(await run(io, seen)).toEqual({ ok: false, error: "The ChatGPT sign-in timed out" });
 });
 
-test("ignores a callback for another attempt", () => {
-	expect(readCallback(new URLSearchParams("code=x"), "state-1")).toBeUndefined();
+test("ignores a callback for another attempt, and keeps waiting", async () => {
+	const { io, seen } = setUp({ visit: () => ["/auth/callback?state=other&code=x"], timeoutMs: 100 });
+
+	expect(await run(io, seen)).toEqual({ ok: false, error: "The ChatGPT sign-in timed out" });
+	expect(seen.pages).toEqual([{ status: 404, text: "This isn't the current sign-in." }]);
 });

@@ -9,7 +9,8 @@ import { z } from "zod";
 import type { Logger } from "../../log.js";
 import type { SecretResult } from "../providers/mode.js";
 
-export const TOKEN_URL = "https://auth.openai.com/api/accounts/oauth/token";
+const TOKEN_URL = "https://auth.openai.com/api/accounts/oauth/token";
+
 export const RESOURCE = "https://api.openai.com/v1";
 
 const SCHEMA_VERSION = 1;
@@ -85,7 +86,7 @@ export interface OpenAITokens {
 	saveSignIn: (clientId: string, reply: SignedInReply) => string;
 }
 
-export function authFilePath(folder: string): string {
+function authFilePath(folder: string): string {
 	return path.join(folder, "auth", "openai.json");
 }
 

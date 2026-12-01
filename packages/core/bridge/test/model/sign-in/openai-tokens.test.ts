@@ -5,7 +5,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, expect, test } from "vitest";
-import { type Post, type TokenIo, TOKEN_URL, authFilePath, openAITokens } from "../../../src/model/sign-in/openai-tokens.js";
+import { type Post, type TokenIo, openAITokens } from "../../../src/model/sign-in/openai-tokens.js";
 
 const NOW = 1_000_000;
 const HOUR_MS = 3_600_000;
@@ -35,6 +35,11 @@ afterEach(() => {
 	fs.rmSync(folder, { recursive: true, force: true });
 });
 
+// Where the sign-in is saved, under the config file's folder.
+function authFilePath(folder: string): string {
+	return path.join(folder, "auth", "openai.json");
+}
+
 function writeAuth(auth: unknown): void {
 	fs.mkdirSync(path.join(folder, "auth"));
 	fs.writeFileSync(authFilePath(folder), typeof auth === "string" ? auth : JSON.stringify(auth));
@@ -52,7 +57,7 @@ function expiring(): typeof SAVED {
 // A reply that is a promise lets a test hold the request open.
 function fakePost(replies: (Response | Promise<Response>)[], forms: Record<string, string>[]): Post {
 	return (url, init) => {
-		expect(url).toBe(TOKEN_URL);
+		expect(url).toBe("https://auth.openai.com/api/accounts/oauth/token");
 		expect(init.headers).toEqual({ "Content-Type": "application/x-www-form-urlencoded" });
 		forms.push(Object.fromEntries(new URLSearchParams(init.body)));
 

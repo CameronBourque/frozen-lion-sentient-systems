@@ -18,10 +18,7 @@ These exports are imported only by tests:
 | --- | --- |
 | `src/config.ts` | `NO_MODEL` |
 | `src/load-config.ts` | `keyWarning` |
-| `src/model/providers/openai.ts` | `SUBSCRIPTION_LISTER`, `subscriptionMode` |
-| `src/model/sign-in/browser.ts` | `browserCommand` |
-| `src/model/sign-in/openai-tokens.ts` | `TOKEN_URL`, `authFilePath` |
-| `src/model/sign-in/openai.ts` | `DISCOVERY_URL`, `authorizeUrl`, `readCallback` |
+| `src/model/providers/openai.ts` | `subscriptionMode` |
 | `src/preset/setup.ts` | `setupLua`, `findMismatches`, `waitForState` |
 | `src/preset/start.ts` | `HOST_LUA` |
 

@@ -12,7 +12,7 @@ import { type OpenAITokens, RESOURCE, type SignInHints, type SignedInReply, type
 
 const AUTHORIZE_URL = "https://auth.openai.com/api/accounts/authorize";
 
-export const DISCOVERY_URL = "https://auth.openai.com/.well-known/openid-configuration";
+const DISCOVERY_URL = "https://auth.openai.com/.well-known/openid-configuration";
 
 const SCOPES = "openid profile email offline_access resource.invoke chatgpt.tokens.use.direct";
 const SUBSCRIPTION_SCOPE = "chatgpt.tokens.use.direct";
@@ -50,7 +50,7 @@ function randomText(): string {
 	return crypto.randomBytes(32).toString("base64url");
 }
 
-export function authorizeUrl(hints: SignInHints, attempt: Attempt, redirectUri: string): string {
+function authorizeUrl(hints: SignInHints, attempt: Attempt, redirectUri: string): string {
 	const url = new URL(AUTHORIZE_URL);
 	const params: Record<string, string | undefined> = {
 		client_id: hints.clientId ?? FIRST_CLIENT_ID,
@@ -79,7 +79,7 @@ export function authorizeUrl(hints: SignInHints, attempt: Attempt, redirectUri: 
 
 // Reads the callback's query. The state comes first, so a stray or old link
 // changes nothing, and the caller keeps waiting.
-export function readCallback(query: URLSearchParams, state: string): Callback | undefined {
+function readCallback(query: URLSearchParams, state: string): Callback | undefined {
 	if (query.get("state") !== state) {
 		return undefined;
 	}

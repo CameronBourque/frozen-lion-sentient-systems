@@ -45,7 +45,7 @@ const SUBSCRIPTION_PAGE = z.object({
 
 // On a ChatGPT plan, the same URL answers with the plan's own shape, in
 // OpenAI's order. A model it doesn't mark "list" isn't for the user to pick.
-export const SUBSCRIPTION_LISTER: Lister = {
+const SUBSCRIPTION_LISTER: Lister = {
 	url: API_KEY_LISTER.url,
 	headers: API_KEY_LISTER.headers,
 	parse: (body) => ({
