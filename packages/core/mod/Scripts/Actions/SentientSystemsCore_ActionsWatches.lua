@@ -18,37 +18,56 @@ function SentientSystems_WatchUnit(playerID, unitID, event)
 	return { event = event, playerID = playerID, matchID = unitID, unitIDs = { unitID } }
 end
 
+-- Returns a watch on the player's city, as SentientSystems_WatchUnit does for a
+-- unit. newUnits puts the units the action adds, such as a purchase's, in the
+-- changes.
+function SentientSystems_WatchCity(playerID, cityID, event, newUnits)
+	return { event = event, playerID = playerID, matchID = cityID, unitIDs = {}, cityIDs = { cityID }, newUnits = newUnits }
+end
+
+-- The event that adds a unit to the map, with the player ID and the unit's
+-- ID. A purchase fires it before CityMadePurchase. See
+-- docs/findings/actions/action-timing.md.
+local NEW_UNIT_EVENT = "UnitAddedToMap"
+
 -- Ends each open watch that waits for this event on this player's unit or
--- city, and prints its line once.
-local function EndWatches(event, playerID, id)
+-- city, and prints its line once. A new unit of the player goes in each open
+-- watch that takes new units.
+local function OnWatchedEvent(event, playerID, id)
 	for token, watch in pairs(SentientSystems_OpenWatches) do
-		if not watch.ended and watch.event == event and watch.playerID == playerID and watch.matchID == id then
+		local isPlayer = not watch.ended and watch.playerID == playerID
+
+		if isPlayer and watch.event == event and watch.matchID == id then
 			watch.ended = true
 			SentientSystems_Print("ACTION_DONE", token)
+		elseif isPlayer and watch.newUnits and event == NEW_UNIT_EVENT then
+			table.insert(watch.unitIDs, id)
 		end
 	end
 end
 
--- Adds the handler that ends watches to the event, the first time a watch
--- waits for it. The event's first two arguments are the player ID and the ID
--- of the unit or city it is about. The game fires it only after the command
--- that opened the watch returns, so the handler is always there in time.
+-- Adds the handler for watches to the event, the first time a watch needs it.
+-- The event's first two arguments are the player ID and the ID of the unit or
+-- city it is about. The game fires it only after the command that opened the
+-- watch returns, so the handler is always there in time.
 local function HandleEvent(event)
-	if handledEvents[event] then
+	if event == nil or handledEvents[event] then
 		return
 	end
 
 	handledEvents[event] = true
-	Events[event].Add(SentientSystems_CatchErrors("EndWatches", function(playerID, id)
-		EndWatches(event, playerID, id)
+	Events[event].Add(SentientSystems_CatchErrors("OnWatchedEvent", function(playerID, id)
+		OnWatchedEvent(event, playerID, id)
 	end))
 end
 
 -- Opens a watch and returns what the result says of it: its token, and the
 -- event it waits for.
 function SentientSystems_OpenWatch(watch)
-	if watch.event ~= nil then
-		HandleEvent(watch.event)
+	HandleEvent(watch.event)
+
+	if watch.newUnits then
+		HandleEvent(NEW_UNIT_EVENT)
 	end
 
 	SentientSystems_LastWatchToken = SentientSystems_LastWatchToken + 1
@@ -57,11 +76,10 @@ function SentientSystems_OpenWatch(watch)
 	return { token = SentientSystems_LastWatchToken, event = watch.event }
 end
 
-
 -- Returns the unit's row, or a row that says it is gone when it left the map,
 -- such as a settler that founded a city.
 local function GetChangedUnit(playerID, unitID)
-	local unit = UnitManager.GetUnit(playerID, unitID)
+	local unit = SentientSystems_FindUnit(playerID, unitID)
 
 	if unit == nil or not SentientSystems_IsUnitOnMap(unit) then
 		return { id = unitID, gone = true }
@@ -70,17 +88,29 @@ local function GetChangedUnit(playerID, unitID)
 	return SentientSystems_GetUnitState(unit)
 end
 
--- Returns the rows of the cities the watch names: the player's city on its
--- tile, which a founded city stands on.
+-- Returns the rows of the cities the watch names: its cities by ID, and the
+-- player's city on its tile, which a founded city stands on.
 local function GetChangedCities(watch)
-	local tile = watch.cityAt
-	local city = tile and Cities.GetCityInPlot(tile.x, tile.y)
+	local cities = {}
 
-	if city == nil or city:GetOwner() ~= watch.playerID then
-		return {}
+	for _, cityID in ipairs(watch.cityIDs or {}) do
+		cities[#cities + 1] = SentientSystems_FindCity(watch.playerID, cityID)
 	end
 
-	return { SentientSystems_GetCityState(Players[watch.playerID], city) }
+	local tile = watch.cityAt
+	local founded = tile and Cities.GetCityInPlot(tile.x, tile.y)
+
+	if founded ~= nil and founded:GetOwner() == watch.playerID then
+		cities[#cities + 1] = founded
+	end
+
+	local rows = {}
+
+	for _, city in ipairs(cities) do
+		rows[#rows + 1] = SentientSystems_GetCityState(Players[watch.playerID], city)
+	end
+
+	return rows
 end
 
 local function GetChanged(token)
@@ -94,7 +124,7 @@ local function GetChanged(token)
 
 	local units = {}
 
-	for _, unitID in ipairs(watch.unitIDs or {}) do
+	for _, unitID in ipairs(watch.unitIDs) do
 		units[#units + 1] = GetChangedUnit(watch.playerID, unitID)
 	end
 

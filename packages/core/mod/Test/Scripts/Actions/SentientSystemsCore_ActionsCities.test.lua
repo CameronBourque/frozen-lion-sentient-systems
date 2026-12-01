@@ -28,7 +28,7 @@ describe("SentientSystems_CityAttack", function()
 	it("orders the shot at a target in range", function()
 		local env = Load(CITY)
 
-		assert.equal("{\"ok\":true}", env.SentientSystems_CityAttack(0, CITY.id, 22, 20))
+		assert.equal("{\"ok\":true,\"watch\":{\"token\":1}}", env.SentientSystems_CityAttack(0, CITY.id, 22, 20))
 		assert.same({ { city = CITY.id, command = env.CityCommandTypes.RANGE_ATTACK, parameters = { [env.UnitOperationTypes.PARAM_X] = 22, [env.UnitOperationTypes.PARAM_Y] = 20 } } }, env.requests)
 	end)
 
@@ -91,9 +91,9 @@ describe("SentientSystems_SetProduction", function()
 		local env = Load(PRODUCER)
 		local O = env.CityOperationTypes
 
-		assert.equal("{\"ok\":true}", env.SentientSystems_SetProduction(0, PRODUCER.id, "UNIT_BUILDER"))
-		assert.equal("{\"ok\":true}", env.SentientSystems_SetProduction(0, PRODUCER.id, "BUILDING_GRANARY"))
-		assert.equal("{\"ok\":true}", env.SentientSystems_SetProduction(0, PRODUCER.id, "PROJECT_SEND_AID"))
+		assert.equal("{\"ok\":true,\"watch\":{\"event\":\"CityProductionQueueChanged\",\"token\":1}}", env.SentientSystems_SetProduction(0, PRODUCER.id, "UNIT_BUILDER"))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_SetProduction(0, PRODUCER.id, "BUILDING_GRANARY")))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_SetProduction(0, PRODUCER.id, "PROJECT_SEND_AID")))
 		assert.equal(3, #env.requests)
 
 		for index, key in ipairs({ O.PARAM_UNIT_TYPE, O.PARAM_BUILDING_TYPE, O.PARAM_PROJECT_TYPE }) do
@@ -141,8 +141,8 @@ describe("SentientSystems_SetProduction", function()
 		local env = Load(PRODUCER)
 		local O = env.CityOperationTypes
 
-		assert.equal("{\"ok\":true}", env.SentientSystems_SetProduction(0, PRODUCER.id, "DISTRICT_CAMPUS", 21, 20))
-		assert.equal("{\"ok\":true}", env.SentientSystems_SetProduction(0, PRODUCER.id, "BUILDING_PYRAMIDS", 19, 20))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_SetProduction(0, PRODUCER.id, "DISTRICT_CAMPUS", 21, 20)))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_SetProduction(0, PRODUCER.id, "BUILDING_PYRAMIDS", 19, 20)))
 		assert.equal(2, #env.requests)
 		assert.equal(21, env.requests[1].parameters[O.PARAM_X])
 		assert.equal(20, env.requests[1].parameters[O.PARAM_Y])
@@ -171,7 +171,7 @@ describe("SentientSystems_SetProduction", function()
 	it("takes a district the city has placed with no tile", function()
 		local env = Load(PRODUCER)
 
-		assert.equal("{\"ok\":true}", env.SentientSystems_SetProduction(0, PRODUCER.id, "DISTRICT_PLACED"))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_SetProduction(0, PRODUCER.id, "DISTRICT_PLACED")))
 		assert.is_nil(env.requests[1].parameters[env.CityOperationTypes.PARAM_X])
 	end)
 
@@ -187,8 +187,8 @@ describe("SentientSystems_SetProduction", function()
 		local env = Load(PRODUCER)
 		local O = env.CityOperationTypes
 
-		assert.equal("{\"ok\":true}", env.SentientSystems_SetProduction(0, PRODUCER.id, "UNIT_BUILDER", nil, nil, true))
-		assert.equal("{\"ok\":true}", env.SentientSystems_SetProduction(0, PRODUCER.id, "DISTRICT_CAMPUS", 21, 20, true))
+		assert.equal("{\"ok\":true,\"watch\":{\"event\":\"CityProductionQueueChanged\",\"token\":1}}", env.SentientSystems_SetProduction(0, PRODUCER.id, "UNIT_BUILDER", nil, nil, true))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_SetProduction(0, PRODUCER.id, "DISTRICT_CAMPUS", 21, 20, true)))
 		assert.equal(O.VALUE_APPEND, env.requests[1].parameters[O.PARAM_INSERT_MODE])
 		assert.is_nil(env.requests[1].parameters[O.PARAM_QUEUE_DESTINATION_LOCATION])
 		assert.equal(O.VALUE_APPEND, env.requests[2].parameters[O.PARAM_INSERT_MODE])
@@ -201,8 +201,8 @@ describe("SentientSystems_SetProduction", function()
 
 		assert.equal(Failed("This city's production queue is full. It holds 7 items after the current one."), full.SentientSystems_SetProduction(0, PRODUCER.id, "UNIT_BUILDER", nil, nil, true))
 		assert.same({}, full.requests)
-		assert.equal("{\"ok\":true}", last.SentientSystems_SetProduction(0, PRODUCER.id, "UNIT_BUILDER", nil, nil, true))
-		assert.equal("{\"ok\":true}", full.SentientSystems_SetProduction(0, PRODUCER.id, "UNIT_BUILDER"))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(last.SentientSystems_SetProduction(0, PRODUCER.id, "UNIT_BUILDER", nil, nil, true)))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(full.SentientSystems_SetProduction(0, PRODUCER.id, "UNIT_BUILDER")))
 	end)
 
 	it("fails when the game won't start the build", function()
@@ -241,9 +241,10 @@ describe("SentientSystems_Purchase", function()
 		local env = Load(BUYER)
 		local C = env.CityCommandTypes
 
-		assert.equal("{\"ok\":true}", env.SentientSystems_Purchase(0, BUYER.id, "UNIT_BUILDER", "gold"))
-		assert.equal("{\"ok\":true}", env.SentientSystems_Purchase(0, BUYER.id, "BUILDING_GRANARY", "gold"))
-		assert.equal("{\"ok\":true}", env.SentientSystems_Purchase(0, BUYER.id, "UNIT_MISSIONARY", "faith"))
+		assert.equal("{\"ok\":true,\"watch\":{\"event\":\"CityMadePurchase\",\"token\":1}}", env.SentientSystems_Purchase(0, BUYER.id, "UNIT_BUILDER", "gold"))
+		assert.is_true(env.SentientSystems_OpenWatches[1].newUnits)
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_Purchase(0, BUYER.id, "BUILDING_GRANARY", "gold")))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_Purchase(0, BUYER.id, "UNIT_MISSIONARY", "faith")))
 		assert.equal(3, #env.requests)
 
 		for _, request in ipairs(env.requests) do
@@ -326,7 +327,7 @@ describe("SentientSystems_PurchaseTile", function()
 		local env = LoadWithTiles(107)
 		local C = env.CityCommandTypes
 
-		assert.equal("{\"ok\":true}", env.SentientSystems_PurchaseTile(0, CITY.id, 19, 14))
+		assert.equal("{\"ok\":true,\"watch\":{\"token\":1}}", env.SentientSystems_PurchaseTile(0, CITY.id, 19, 14))
 		assert.equal(1, #env.requests)
 		assert.equal(C.PURCHASE, env.requests[1].command)
 		assert.equal(19, env.requests[1].parameters[C.PARAM_X])

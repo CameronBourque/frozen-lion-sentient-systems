@@ -143,6 +143,29 @@ describe("SentientSystems_GetChanged", function()
 		assert.equal(Changed(env, { { id = SCOUT.id, gone = true } }, { city }, true), env.SentientSystems_GetChanged(token))
 	end)
 
+	it("returns a city watch's city, and the units a purchase added before its event", function()
+		local env = Load({}, { ROME })
+		local token = env.SentientSystems_OpenWatch(env.SentientSystems_WatchCity(0, ROME.id, "CityMadePurchase", true)).token
+
+		Helpers.Fire(env.Events, "UnitAddedToMap", 1, 40, 10, 10)
+		Helpers.Fire(env.Events, "UnitAddedToMap", 0, SCOUT.id, 10, 10)
+		Helpers.Fire(env.Events, "CityMadePurchase", 0, ROME.id, 10, 10)
+		Helpers.Fire(env.Events, "UnitAddedToMap", 0, 41, 10, 10)
+
+		local city = env.SentientSystems_GetCityState(env.Players[0], env.Players[0]:GetCities():FindID(ROME.id))
+
+		assert.same({ "[SENTIENTSYSTEMS] ACTION_DONE 1" }, env.printed)
+		assert.equal(Changed(env, { { id = SCOUT.id, gone = true } }, { city }, true), env.SentientSystems_GetChanged(token))
+	end)
+
+	it("adds no unit to a watch that doesn't take new units", function()
+		local env = Load({ SCOUT }, { ROME })
+		local token = env.SentientSystems_OpenWatch(env.SentientSystems_WatchCity(0, ROME.id, "CityProductionQueueChanged")).token
+
+		assert.same({}, env.Events.UnitAddedToMap.handlers)
+		assert.truthy(env.SentientSystems_GetChanged(token):find("\"units\":[]", 1, true))
+	end)
+
 	it("returns no city when none stands on the watched tile", function()
 		local env = Load({ SCOUT })
 		local watch = env.SentientSystems_WatchUnit(0, SCOUT.id)
