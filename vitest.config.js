@@ -25,6 +25,9 @@ export default defineConfig({
 				// Only lists the yml files and prints. Its logic is in
 				// check.mjs, which the tests cover.
 				"scripts/yml-comments/src/index.mjs",
+				// Only lists the bridge's files and prints. Its logic is in
+				// check.mjs, which the tests cover.
+				"scripts/test-only-exports/src/index.mjs",
 				// Only runs busted and luacov and reads the report. Its logic
 				// is in summary.mjs, which the tests cover.
 				"scripts/lua-coverage/src/index.mjs",
