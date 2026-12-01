@@ -2,7 +2,7 @@
 // and the flag on the Agent SDK mode.
 
 import { expect, test } from "vitest";
-import { CLAUDE_AGENT_SDK_ENABLED, anthropic } from "../../../src/model/providers/anthropic.js";
+import { anthropic } from "../../../src/model/providers/anthropic.js";
 import type { ModeSupport } from "../../../src/model/providers/provider.js";
 import { type Call, fakeFetch } from "../fake-fetch.js";
 import { configWithKeys } from "../fake-providers.js";
@@ -27,7 +27,6 @@ test("lists every page, with the key and the API version", async () => {
 });
 
 test("has no Agent SDK mode while the flag is off, as it ships", () => {
-	expect(CLAUDE_AGENT_SDK_ENABLED).toBe(false);
 	expect(anthropic().modes["agent-sdk"]).toBeUndefined();
 });
 

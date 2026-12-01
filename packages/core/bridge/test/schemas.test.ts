@@ -1,7 +1,7 @@
 // Tests for schemas.ts.
 
 import { describe, expect, test } from "vitest";
-import { BOOST, CITY_ID, CITY_REF, POSITION, RESEARCH_ITEM, YIELD_AMOUNT, YIELDS } from "../src/schemas.js";
+import { CITY_ID, CITY_REF, POSITION, RESEARCH_ITEM, YIELD_AMOUNT, YIELDS } from "../src/schemas.js";
 
 describe("CITY_REF", () => {
 	test("reads a city's owner, ID, and name", () => {
@@ -29,23 +29,21 @@ describe("POSITION", () => {
 	});
 });
 
-describe("BOOST", () => {
-	test("reads a boost's share, trigger, and whether it has triggered", () => {
-		const boost = { percent: 40, trigger: "Build a Quarry.", triggered: false };
-
-		expect(BOOST.parse(boost)).toEqual(boost);
-	});
-
-	test("rejects a boost with no trigger", () => {
-		expect(BOOST.safeParse({ percent: 40, triggered: false }).success).toBe(false);
-	});
-});
-
 describe("RESEARCH_ITEM", () => {
 	test("reads a tech with its queue place, and leaves out what it doesn't have", () => {
 		const item = { type: "TECH_MINING", cost: 25, turns: 3, queue: 2 };
 
 		expect(RESEARCH_ITEM.parse(item)).toEqual(item);
+	});
+
+	test("reads a tech's boost: its share, trigger, and whether it has triggered", () => {
+		const item = { type: "TECH_MINING", cost: 25, turns: 3, boost: { percent: 40, trigger: "Build a Quarry.", triggered: false } };
+
+		expect(RESEARCH_ITEM.parse(item)).toEqual(item);
+	});
+
+	test("rejects a boost with no trigger", () => {
+		expect(RESEARCH_ITEM.safeParse({ type: "TECH_MINING", cost: 25, turns: 3, boost: { percent: 40, triggered: false } }).success).toBe(false);
 	});
 
 	test("rejects a tech with no cost", () => {

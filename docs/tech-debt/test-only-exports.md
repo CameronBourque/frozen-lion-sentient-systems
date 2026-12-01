@@ -19,11 +19,9 @@ These exports are imported only by tests:
 | `src/config.ts` | `NO_MODEL` |
 | `src/events.ts` | `KINDS`, `describeEvent` |
 | `src/load-config.ts` | `keyWarning` |
-| `src/schemas.ts` | `BOOST` |
 | `src/evaluation/measures.ts` | `median`, `snapshotTurns`, `measureTurn` |
 | `src/evaluation/report.ts` | `buildReport`, `reportMarkdown`, `reportFilePaths` |
 | `src/metrics/metrics-file.ts` | `metricsLines` |
-| `src/model/providers/anthropic.ts` | `CLAUDE_AGENT_SDK_ENABLED` |
 | `src/model/providers/openai.ts` | `SUBSCRIPTION_LISTER`, `subscriptionMode` |
 | `src/model/sign-in/browser.ts` | `browserCommand` |
 | `src/model/sign-in/openai-tokens.ts` | `TOKEN_URL`, `authFilePath` |
