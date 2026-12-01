@@ -22,7 +22,6 @@ The rest are helpers behind a public call that already takes its input and outpu
 | `src/tuner/framing.ts` | `encodeFrame`, `FrameDecoder` | `MAX_PAYLOAD_BYTES`, `FrameError` |
 | `src/lookup/lookup.ts` | `lookup` and the other readers | `luaString` |
 | `src/mcp/http.ts` | `startMcpHttp` | `mcpUrl`, `MCP_HOST` |
-| `src/mcp/action.ts` | `registerAction` | `REASON_MAX_LENGTH` |
 
 `test/evaluation/game-lines.ts` builds log fixtures with `makeRecord`, and `test/model/choose.test.ts` uses the `src/load-config.ts` helpers, so those files change along with their own tests.
 

@@ -6,7 +6,6 @@ import type { Client } from "@modelcontextprotocol/client";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { Logger } from "../../src/log.js";
 import { TOOK_REQUEST } from "../../src/actions/changes.js";
-import { REASON_MAX_LENGTH } from "../../src/mcp/action.js";
 import { NOT_CONNECTED } from "../../src/mcp/results.js";
 import type { TunerClient } from "../../src/tuner/client.js";
 import { type FakeGame, startGame } from "../tuner/fake-game.js";
@@ -72,9 +71,12 @@ describe("the reason", () => {
 		expect(actions.every((tool) => tool.inputSchema.required?.includes("reason") === true && Object.keys(tool.inputSchema.properties ?? {})[0] === "reason")).toBe(true);
 	});
 
-	test("a call without it, or with one over the cap, fails and sends nothing", async () => {
+	test("a call without it, or with one over the cap the schema shows, fails and sends nothing", async () => {
+		const { tools } = await mcp.listTools();
+		const reason = tools.find((tool) => tool.name === "end_turn")?.inputSchema.properties?.reason as { maxLength: number };
+
 		expect(await callTool(mcp, "end_turn")).toMatchObject({ isError: true });
-		expect(await callTool(mcp, "end_turn", { reason: "x".repeat(REASON_MAX_LENGTH + 1) })).toMatchObject({ isError: true });
+		expect(await callTool(mcp, "end_turn", { reason: "x".repeat(reason.maxLength + 1) })).toMatchObject({ isError: true });
 		expect(game.commands).toEqual([]);
 	});
 
