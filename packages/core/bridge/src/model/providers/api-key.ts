@@ -7,7 +7,7 @@ import type { Lister } from "../list-models.js";
 import { type Credential, type Factory, credentialMode } from "./mode.js";
 import type { CallModeSupport } from "./provider.js";
 
-export function apiKeyCredential(name: Provider): Credential<string> {
+function apiKeyCredential(name: Provider): Credential<string> {
 	const keyOf = (config: Config) => config.providers[name]?.apiKey ?? "";
 
 	return {

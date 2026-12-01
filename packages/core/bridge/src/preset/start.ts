@@ -8,7 +8,7 @@ import type { Logger } from "../log.js";
 import type { TunerClient } from "../tuner/client.js";
 import { MENU_STATE } from "./setup.js";
 
-export const START_WAIT_MS = 180_000;
+const START_WAIT_MS = 180_000;
 
 // The core mod turns auto-start off again in its LoadScreenClose handler, so
 // the player's next load waits for its click.

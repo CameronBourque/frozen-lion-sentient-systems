@@ -7,7 +7,7 @@ import type { GameData } from "./read-game.js";
 
 // The snapshots fall on each game turn that is a multiple of this, and on
 // the last turn.
-export const SNAPSHOT_EVERY = 10;
+const SNAPSHOT_EVERY = 10;
 
 export interface Measures {
 	scoreRank: number | null;

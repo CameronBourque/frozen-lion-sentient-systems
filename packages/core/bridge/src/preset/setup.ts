@@ -12,11 +12,11 @@ import type { TunerClient } from "../tuner/client.js";
 export const MENU_STATE = "MainMenu";
 
 // The id in packages/core/mod/SentientSystemsCore.modinfo.
-export const CORE_MOD_ID = "5D4B5856-E71F-492C-A434-A0938AF49451";
+const CORE_MOD_ID = "5D4B5856-E71F-492C-A434-A0938AF49451";
 
-export const MENU_WAIT_MS = 120_000;
+const MENU_WAIT_MS = 120_000;
 
-export const CONNECT_WAIT_MS = 30_000;
+const CONNECT_WAIT_MS = 30_000;
 
 const POLL_MS = 1000;
 

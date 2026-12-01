@@ -14,7 +14,7 @@ export const ACTION_FAILURE = z.object({
 
 // The watch on an action's effect. docs/design/core/mod/actions/changes.md
 // has the design.
-export const WATCH = z.object({
+const WATCH = z.object({
 	token: z.number(),
 	event: z.string().optional().describe("The game event that ends the wait. Left out when the bridge waits a fixed time."),
 });

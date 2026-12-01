@@ -10,7 +10,7 @@ import { measureReliability, type ModelUse, type Reliability } from "./reliabili
 
 // The Markdown table of the measures shows each multiple of this, and the
 // last turn, so a full game stays about 10 rows.
-export const TABLE_EVERY = 50;
+const TABLE_EVERY = 50;
 
 export interface ReportSnapshot extends MeasureSnapshot {
 	reliability: Reliability;

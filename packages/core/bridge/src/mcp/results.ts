@@ -21,7 +21,7 @@ export function errorResult(text: string): CallToolResult {
 	return { ...textResult(text), isError: true };
 }
 
-export function toolResult(result: ReadResult): CallToolResult {
+function toolResult(result: ReadResult): CallToolResult {
 	return result.ok ? textResult(JSON.stringify(result.value)) : errorResult(result.error);
 }
 

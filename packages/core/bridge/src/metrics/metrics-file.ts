@@ -11,7 +11,7 @@ import type { TunerClient } from "../tuner/client.js";
 import { type Metrics, PLAYER_METRICS, readMetrics } from "./metrics.js";
 
 // When in the turn the lines were written.
-export const METRICS_POINT = z.enum(["start", "final"]);
+const METRICS_POINT = z.enum(["start", "final"]);
 
 export type MetricsPoint = z.infer<typeof METRICS_POINT>;
 

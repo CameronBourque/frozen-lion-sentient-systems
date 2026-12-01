@@ -10,7 +10,8 @@ import type { SecretResult } from "../providers/mode.js";
 import { JWKS, checkIdToken } from "./id-token.js";
 import { type OpenAITokens, RESOURCE, type SignInHints, type SignedInReply, type TokenIo, requestTokens } from "./openai-tokens.js";
 
-export const AUTHORIZE_URL = "https://auth.openai.com/api/accounts/authorize";
+const AUTHORIZE_URL = "https://auth.openai.com/api/accounts/authorize";
+
 export const DISCOVERY_URL = "https://auth.openai.com/.well-known/openid-configuration";
 
 const SCOPES = "openid profile email offline_access resource.invoke chatgpt.tokens.use.direct";
