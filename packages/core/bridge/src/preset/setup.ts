@@ -60,7 +60,7 @@ function readBack(name: string, written: string, read: string): string {
 // preset's ruleset wins. Each player's own difficulty defaults to Prince, so
 // it gets the game's difficulty after the refresh. Then each value prints a
 // read-back line.
-export function setupLua(preset: Preset): string {
+function setupLua(preset: Preset): string {
 	const settings = Object.entries({ ...preset.map, ...preset.game }).map(([id, value]) => {
 		const { config, hash, again } = SETTINGS[id as SettingID];
 
@@ -88,7 +88,7 @@ export function setupLua(preset: Preset): string {
 	].join("\n");
 }
 
-export interface Mismatch {
+interface Mismatch {
 	id: string;
 	written: string;
 	read: string;
@@ -98,7 +98,7 @@ export interface Mismatch {
 // lines that setupLua prints. The game prints lines of its own in the setup,
 // which have no tab. A read-back line that doesn't split in three is a
 // mismatch too.
-export function findMismatches(lines: string[]): Mismatch[] {
+function findMismatches(lines: string[]): Mismatch[] {
 	return lines
 		.filter((line) => line.includes("\t"))
 		.map((line) => line.split("\t"))
@@ -127,7 +127,7 @@ export async function connectToGame(client: TunerClient, logger: Logger, waitMs 
 
 // Returns true once the state is up, or false after the wait. A game that
 // doesn't answer yet, such as during the boot, counts as not up.
-export async function waitForState(client: TunerClient, name: string, waitMs = MENU_WAIT_MS, pollMs = POLL_MS): Promise<boolean> {
+async function waitForState(client: TunerClient, name: string, waitMs = MENU_WAIT_MS, pollMs = POLL_MS): Promise<boolean> {
 	const deadline = Date.now() + waitMs;
 
 	for (;;) {

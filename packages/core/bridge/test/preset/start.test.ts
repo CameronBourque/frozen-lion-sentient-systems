@@ -3,7 +3,7 @@
 
 import { beforeEach, expect, test, vi } from "vitest";
 import { Logger } from "../../src/log.js";
-import { HOST_LUA, startPreset } from "../../src/preset/start.js";
+import { startPreset } from "../../src/preset/start.js";
 import type { TunerClient } from "../../src/tuner/client.js";
 import { type FakeGame, type FakeState, startGame } from "../tuner/fake-game.js";
 
@@ -33,8 +33,8 @@ test("hosts with auto-start on, and waits for GAME_READY", async () => {
 	};
 
 	expect(await startPreset(client, logger, 1000)).toBe(true);
-	expect(game.commands.map(({ stateIndex, lua }) => [stateIndex, lua])).toEqual([[MENU, HOST_LUA]]);
-	expect(HOST_LUA.indexOf("SetAutoStartEnabled(true)")).toBeLessThan(HOST_LUA.indexOf("Network.HostGame"));
+	// Auto-start goes on before the host, so the loading screen needs no click.
+	expect(game.commands.map(({ stateIndex, lua }) => [stateIndex, lua])).toEqual([[MENU, "Automation.SetAutoStartEnabled(true)\nNetwork.HostGame(ServerType.SERVER_TYPE_NONE)"]]);
 	expect(info).toHaveBeenCalledWith("preset_started", "The game started on turn 1", { turn: 1 });
 });
 

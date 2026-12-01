@@ -18,8 +18,6 @@ These exports are imported only by tests:
 | --- | --- |
 | `src/config.ts` | `NO_MODEL` |
 | `src/load-config.ts` | `keyWarning` |
-| `src/preset/setup.ts` | `setupLua`, `findMismatches`, `waitForState` |
-| `src/preset/start.ts` | `HOST_LUA` |
 
 ## Proposal
 

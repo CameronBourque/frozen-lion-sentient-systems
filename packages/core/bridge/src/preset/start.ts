@@ -12,7 +12,7 @@ const START_WAIT_MS = 180_000;
 
 // The core mod turns auto-start off again in its LoadScreenClose handler, so
 // the player's next load waits for its click.
-export const HOST_LUA = [
+const HOST_LUA = [
 	"Automation.SetAutoStartEnabled(true)",
 	"Network.HostGame(ServerType.SERVER_TYPE_NONE)",
 ].join("\n");
