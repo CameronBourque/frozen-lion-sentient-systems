@@ -20,7 +20,6 @@ The rest are helpers behind a public call that already takes its input and outpu
 | `src/model/model-facts.ts` | `cachedFacts` | `fetchFacts`, `MODELS_URL` |
 | `src/tuner/client.ts` | `TunerClient` | `parseStates`, `TunerStateError` |
 | `src/tuner/framing.ts` | `encodeFrame`, `FrameDecoder` | `MAX_PAYLOAD_BYTES`, `FrameError` |
-| `src/mcp/http.ts` | `startMcpHttp` | `mcpUrl`, `MCP_HOST` |
 
 `test/evaluation/game-lines.ts` builds log fixtures with `makeRecord`, and `test/model/choose.test.ts` uses the `src/load-config.ts` helpers, so those files change along with their own tests.
 
