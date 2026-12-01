@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.47.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.46.0...core-v0.47.0) (2026-12-01)
+
+
+### Features
+
+* **core:** report what each action changed ([#175](https://github.com/CameronBourque/frozen-lion-sentient-systems/issues/175)) ([0465fe4](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/0465fe494e6fd88da21336a606f80b2c7a67a2d3))
+
 ## [0.46.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.45.0...core-v0.46.0) (2026-11-30)
 
 
