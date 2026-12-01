@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.48.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.47.0...core-v0.48.0) (2026-12-01)
+
+
+### Features
+
+* **core:** serve the governor tree ([#177](https://github.com/CameronBourque/frozen-lion-sentient-systems/issues/177)) ([1a05aff](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/1a05aff379730b7ef6e223d16ae377bd00f3d277))
+
 ## [0.47.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.46.0...core-v0.47.0) (2026-12-01)
 
 
