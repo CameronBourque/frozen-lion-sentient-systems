@@ -1,9 +1,9 @@
-// Tests for preset/setup.ts: the setup Lua, its read-back, and the setup from
-// the main menu, through the fake game.
+// Tests for preset/setup.ts: the setup from the main menu, its Lua, and its
+// read-back, through the fake game.
 
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { Logger } from "../../src/log.js";
-import { connectToGame, findMismatches, setUpGame, setupLua, waitForState } from "../../src/preset/setup.js";
+import { connectToGame, setUpGame } from "../../src/preset/setup.js";
 import type { Preset } from "../../src/presets.js";
 import { TunerClient } from "../../src/tuner/client.js";
 import { FakeGame, type FakeState, startGame } from "../tuner/fake-game.js";
@@ -24,8 +24,25 @@ beforeEach(() => {
 	logger = new Logger("error");
 });
 
-describe("setupLua", () => {
-	const lines = setupLua(PRESET).split("\n");
+// Starts a game at the main menu that answers the mod check with enabled, and
+// the setup with the lines.
+async function startMenu(enabled: string, setupLines: string[]): Promise<{ game: FakeGame; client: TunerClient }> {
+	const started = await startGame(MAIN_MENU);
+
+	started.game.onCommand = (_, lua) => ({ output: lua.includes("Modding.IsModEnabled") ? [enabled] : lua.includes("HideGameSetup") ? setupLines : [] });
+
+	return started;
+}
+
+describe("the setup Lua", () => {
+	let lines: string[];
+
+	beforeEach(async () => {
+		const { game, client } = await startMenu("true", []);
+
+		await setUpGame(client, logger, PRESET, 100, 1);
+		lines = (game.commands.find(({ lua }) => lua.includes("HideGameSetup"))?.lua ?? "").split("\n");
+	});
 
 	test("writes each value after RULESET is cleared, and before the refresh", () => {
 		const cleared = lines.indexOf("GameConfiguration.SetValue(\"RULESET\", nil)");
@@ -36,7 +53,6 @@ describe("setupLua", () => {
 		expect(cleared).toBeLessThan(write);
 		expect(write).toBeLessThan(refresh);
 	});
-
 	test("hashes type names that the game stores as hashes", () => {
 		expect(lines).toContain("MapConfiguration.SetValue(\"MAP_SIZE\", DB.MakeHash(\"MAPSIZE_DUEL\"))");
 		expect(lines).toContain("GameConfiguration.SetValue(\"RULESET\", \"RULESET_EXPANSION_2\")");
@@ -66,49 +82,6 @@ describe("setupLua", () => {
 	});
 });
 
-describe("findMismatches", () => {
-	test("lists only the values the game changed", () => {
-		expect(findMismatches(["RANDOM_SEED\t11\t11", "CITY_STATE_COUNT\t0\t2"])).toEqual([{ id: "CITY_STATE_COUNT", written: "0", read: "2" }]);
-	});
-
-	test("skips the game's own prints, which have no tab", () => {
-		expect(findMismatches(["Building Headless Game Setup", "PLAYERS\t2\t2"])).toEqual([]);
-	});
-
-	test("counts a read-back line that doesn't split in three", () => {
-		expect(findMismatches(["PLAYERS\t2"])).toEqual([{ id: "PLAYERS", written: "2", read: "" }]);
-	});
-});
-
-describe("waitForState", () => {
-	test("waits until the state is up", async () => {
-		const { game, client } = await startGame(BOOTING);
-		let polls = 0;
-		const listStates = client.listStates.bind(client);
-
-		vi.spyOn(client, "listStates").mockImplementation(() => {
-			polls += 1;
-
-			if (polls === 3) {
-				game.states = MAIN_MENU;
-			}
-
-			return listStates();
-		});
-
-		expect(await waitForState(client, "MainMenu", 1000, 1)).toBe(true);
-		expect(polls).toBe(3);
-	});
-
-	test("gives up after the wait, and counts a failed list as not up", async () => {
-		const { client } = await startGame(BOOTING);
-
-		vi.spyOn(client, "listStates").mockRejectedValueOnce(new Error("no reply"));
-
-		expect(await waitForState(client, "MainMenu", 20, 1)).toBe(false);
-	});
-});
-
 describe("connectToGame", () => {
 	test("connects to a game that answers", async () => {
 		const game = await FakeGame.start();
@@ -134,14 +107,8 @@ describe("setUpGame", () => {
 	let game: FakeGame;
 	let client: TunerClient;
 
-	// Answers the mod check with enabled, and the setup with the lines.
-	async function startMenu(enabled: string, setupLines: string[]): Promise<void> {
-		({ game, client } = await startGame(MAIN_MENU));
-		game.onCommand = (_, lua) => ({ output: lua.includes("Modding.IsModEnabled") ? [enabled] : lua.includes("HideGameSetup") ? setupLines : [] });
-	}
-
-	test("sets up the game and logs no warning when every value stays", async () => {
-		await startMenu("true", ["RANDOM_SEED\t11\t11", "PLAYERS\t2\t2"]);
+	test("sets up the game and logs no warning when every value stays, past the game's own prints", async () => {
+		({ game, client } = await startMenu("true", ["Building Headless Game Setup", "RANDOM_SEED\t11\t11", "PLAYERS\t2\t2"]));
 		const warn = vi.spyOn(logger, "warn");
 		const info = vi.spyOn(logger, "info");
 
@@ -152,7 +119,7 @@ describe("setUpGame", () => {
 	});
 
 	test("warns about a value the game changed, and about the core mod being off", async () => {
-		await startMenu("false", ["CITY_STATE_COUNT\t0\t2"]);
+		({ game, client } = await startMenu("false", ["CITY_STATE_COUNT\t0\t2"]));
 		const warn = vi.spyOn(logger, "warn");
 
 		expect(await setUpGame(client, logger, PRESET, 100, 1)).toBe(true);
@@ -161,7 +128,7 @@ describe("setUpGame", () => {
 	});
 
 	test("sets the autosave options and saves them", async () => {
-		await startMenu("true", []);
+		({ game, client } = await startMenu("true", []));
 		const info = vi.spyOn(logger, "info");
 
 		await setUpGame(client, logger, { ...PRESET, autosave: { frequency: 1, keepCount: 999999 } }, 100, 1);
@@ -176,8 +143,37 @@ describe("setUpGame", () => {
 		expect(info).toHaveBeenCalledWith("autosave_set", "Set autosaves to every 1 turns, keeping 999999", { frequency: 1, keepCount: 999999 });
 	});
 
-	test("fails when the main menu doesn't come up", async () => {
+	test("warns about a read-back line that doesn't split in three", async () => {
+		({ game, client } = await startMenu("true", ["PLAYERS\t2"]));
+		const warn = vi.spyOn(logger, "warn");
+
+		expect(await setUpGame(client, logger, PRESET, 100, 1)).toBe(true);
+		expect(warn).toHaveBeenCalledWith("preset_mismatch", "The game changed PLAYERS from 2 to  in the setup", { id: "PLAYERS", written: "2", read: "" });
+	});
+
+	test("waits until the main menu is up", async () => {
+		({ game, client } = await startMenu("true", []));
+		game.states = BOOTING;
+		let polls = 0;
+		const listStates = client.listStates.bind(client);
+
+		vi.spyOn(client, "listStates").mockImplementation(() => {
+			polls += 1;
+
+			if (polls === 3) {
+				game.states = MAIN_MENU;
+			}
+
+			return listStates();
+		});
+
+		expect(await setUpGame(client, logger, PRESET, 1000, 1)).toBe(true);
+		expect(polls).toBe(3);
+	});
+
+	test("fails when the main menu doesn't come up, and counts a failed list as not up", async () => {
 		({ client } = await startGame(BOOTING));
+		vi.spyOn(client, "listStates").mockRejectedValueOnce(new Error("no reply"));
 		const error = vi.spyOn(logger, "error");
 
 		expect(await setUpGame(client, logger, PRESET, 10, 1)).toBe(false);

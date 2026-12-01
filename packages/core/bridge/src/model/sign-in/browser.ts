@@ -6,7 +6,7 @@ export type Spawn = (command: string, args: string[], options: SpawnOptions) => 
 
 // On Windows, start would go through cmd, which reads each & in the URL as a
 // new command. rundll32 hands the URL to the default browser as it is.
-export function browserCommand(platform: NodeJS.Platform): [string, string[]] {
+function browserCommand(platform: NodeJS.Platform): [string, string[]] {
 	if (platform === "win32") {
 		return ["rundll32", ["url.dll,FileProtocolHandler"]];
 	}

@@ -30,7 +30,7 @@ const API_KEY_LISTER: Lister = {
 
 // Off until Anthropic approves claude.ai login for the bridge. A setting would
 // let anyone turn it on, so it is a constant, and tests pass enabled.
-export const CLAUDE_AGENT_SDK_ENABLED = false;
+const CLAUDE_AGENT_SDK_ENABLED = false;
 
 export function anthropic(enabled = CLAUDE_AGENT_SDK_ENABLED, sdk?: AgentSdk): ProviderDef {
 	return {

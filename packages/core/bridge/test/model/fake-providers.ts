@@ -4,7 +4,8 @@
 import crypto from "node:crypto";
 import os from "node:os";
 import path from "node:path";
-import { type Config, DEFAULT_JOURNAL_ENTRIES, DEFAULT_LIMITS, DEFAULT_MCP_PORT, NO_MODEL, type Provider } from "../../src/config.js";
+import { type Config, DEFAULT_JOURNAL_ENTRIES, DEFAULT_LIMITS, DEFAULT_MCP_PORT, type Provider } from "../../src/config.js";
+import { NO_MODEL } from "../no-model.js";
 import type { ListResult } from "../../src/model/list-models.js";
 import { providers } from "../../src/model/providers/index.js";
 import type { CallModeSupport, ProviderDef } from "../../src/model/providers/provider.js";

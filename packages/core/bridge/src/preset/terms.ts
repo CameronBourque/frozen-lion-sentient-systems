@@ -7,9 +7,9 @@ import type { Logger } from "../log.js";
 import { type TunerClient, TunerMissingStateError } from "../tuner/client.js";
 
 // The state exists only while the screen is up.
-export const COPYRIGHT_STATE = "IntroScreen";
+const COPYRIGHT_STATE = "IntroScreen";
 
-export const LEGAL_STATE = "My2K";
+const LEGAL_STATE = "My2K";
 
 // A saved accept for this version accepts by itself after the screen's delay,
 // so AcceptEULA would fire the accept event twice.

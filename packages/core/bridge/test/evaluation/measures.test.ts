@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import type { GameRecord } from "../../src/evaluation/game-data.js";
-import { measureGame, measureTurn, median, snapshotTurns } from "../../src/evaluation/measures.js";
+import type { MeasureName, Measures, Missing } from "../../src/evaluation/measures.js";
+import { measureGame } from "../../src/evaluation/measures.js";
 import type { GameData } from "../../src/evaluation/read-game.js";
 import type { MetricsLine } from "../../src/metrics/metrics-file.js";
 import { EMPIRE, playerMetrics, YIELDS } from "../metrics/player-metrics.js";
@@ -31,6 +32,22 @@ function players(...lines: MetricsLine[]): Map<number, MetricsLine> {
 	return new Map(lines.map((entry) => [entry.player, entry]));
 }
 
+function ended(player: number, turn: number): GameRecord {
+	return { event: "turn_ended", player, turn };
+}
+
+// The snapshot turns of a game whose agent, player 0, ended these turns.
+function snapshotTurns(turns: number[]): number[] {
+	return measureGame({ player: 0, records: turns.map((turn) => ended(0, turn)), warnings: [] }).map(({ turn }) => turn);
+}
+
+// The measures of a one-turn game, with these lines at the start of its turn.
+function measureTurn(lines: MetricsLine[], agentPlayer: number): { measures: Measures; missing: Missing<MeasureName>[] } {
+	const [{ measures, missing }] = measureGame({ player: agentPlayer, records: [], metrics: new Map([[10, { start: players(...lines) }]]), warnings: [] });
+
+	return { measures, missing };
+}
+
 describe("snapshotTurns", () => {
 	test("takes each multiple of 10 and the last turn", () => {
 		expect(snapshotTurns([1, 2, 3, 10, 11, 20, 25])).toEqual([10, 20, 25]);
@@ -55,23 +72,28 @@ describe("snapshotTurns", () => {
 });
 
 describe("median", () => {
+	// The agent's science is 10, so its ratio is 10 over the others' median.
+	function scienceRatio(others: number[]): number | null {
+		return measureTurn([line(10, 0, { score: 1, science: 10 }), ...others.map((science, index) => line(10, index + 1, { score: 1, science }))], 0).measures.scienceRatio;
+	}
+
 	test("is the middle number of an odd count, in any order", () => {
-		expect(median([9, 1, 5])).toBe(5);
+		expect(scienceRatio([9, 1, 5])).toBe(2);
 	});
 
 	test("is the mean of the two middle numbers of an even count", () => {
-		expect(median([1, 8, 4, 2])).toBe(3);
+		expect(scienceRatio([1, 8, 4, 2])).toBe(10 / 3);
 	});
 });
 
 describe("measureTurn", () => {
 	test("compares the agent with the other players, without itself", () => {
-		const turn = players(
+		const turn = [
 			line(10, 0, { score: 60, science: 12, culture: 6, production: 30, cities: 5, population: 30 }),
 			line(10, 1, { score: 80, science: 6, culture: 2, production: 10, cities: 2, population: 10 }),
 			line(10, 2, { score: 40, science: 10, culture: 4, production: 20, cities: 4, population: 20 }),
 			line(10, 3, { score: 20, science: 2, culture: 3, production: 40, cities: 6, population: 30 }),
-		);
+		];
 
 		expect(measureTurn(turn, 0)).toEqual({
 			measures: {
@@ -90,24 +112,24 @@ describe("measureTurn", () => {
 	});
 
 	test("gives a leading agent a score ratio above 1", () => {
-		const turn = players(line(10, 0, { score: 90 }), line(10, 1, { score: 60 }));
+		const turn = [line(10, 0, { score: 90 }), line(10, 1, { score: 60 })];
 
 		expect(measureTurn(turn, 0).measures).toMatchObject({ scoreRank: 1, scoreRatio: 1.5 });
 	});
 
 	test("shares a place in score between players with the same score", () => {
-		const turn = players(line(10, 0, { score: 50 }), line(10, 1, { score: 50 }), line(10, 2, { score: 70 }));
+		const turn = [line(10, 0, { score: 50 }), line(10, 1, { score: 50 }), line(10, 2, { score: 70 })];
 
 		expect(measureTurn(turn, 0).measures.scoreRank).toBe(2);
 		expect(measureTurn(turn, 1).measures.scoreRank).toBe(2);
 	});
 
 	test("leaves out a ratio whose median or highest number is 0, and keeps the rest", () => {
-		const turn = players(
+		const turn = [
 			line(1, 0, { score: 0, culture: 1 }),
 			line(1, 1, { score: 0, culture: 0 }),
 			line(1, 2, { score: 0, culture: 0 }),
-		);
+		];
 		const { measures, missing } = measureTurn(turn, 0);
 
 		expect(measures).toMatchObject({ scoreRank: 1, scoreRatio: null, cultureRatio: null, scienceRatio: 1 });
@@ -118,7 +140,7 @@ describe("measureTurn", () => {
 	});
 
 	test("keeps only the counts when no other major player is alive", () => {
-		const { measures, missing } = measureTurn(players(line(10, 0, { score: 90, cities: 9, population: 60 })), 0);
+		const { measures, missing } = measureTurn([line(10, 0, { score: 90, cities: 9, population: 60 })], 0);
 
 		expect(measures).toEqual({
 			scoreRank: null,
@@ -136,7 +158,7 @@ describe("measureTurn", () => {
 	});
 
 	test("marks every measure missing on a turn with no metrics lines", () => {
-		const { measures, missing } = measureTurn(undefined, 0);
+		const { measures, missing } = measureTurn([], 0);
 
 		expect(Object.values(measures).every((value) => value === null)).toBe(true);
 		expect(missing).toHaveLength(9);
@@ -144,7 +166,7 @@ describe("measureTurn", () => {
 	});
 
 	test("marks every measure missing when the agent has no line", () => {
-		const { missing } = measureTurn(players(line(10, 1, { score: 40 })), 0);
+		const { missing } = measureTurn([line(10, 1, { score: 40 })], 0);
 
 		expect(missing).toHaveLength(9);
 		expect(missing[0].reason).toBe("no metrics line for the agent");
@@ -152,10 +174,6 @@ describe("measureTurn", () => {
 });
 
 describe("measureGame", () => {
-	function ended(player: number, turn: number): GameRecord {
-		return { event: "turn_ended", player, turn };
-	}
-
 	const RECORDS: GameRecord[] = [ended(0, 9), ended(5, 30), ended(0, 10), ended(0, 11), ended(0, 12)];
 
 	test("measures each snapshot of the agent's turns, and marks a turn with no lines", () => {

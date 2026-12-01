@@ -2,7 +2,7 @@
 
 import { once } from "node:events";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { parseStates, TunerClient, TunerLuaError, TunerMissingStateError, TunerStateError, TunerTimeoutError } from "../../src/tuner/client.js";
+import { TunerClient, TunerLuaError, TunerMissingStateError, TunerTimeoutError } from "../../src/tuner/client.js";
 import { encodeFrame, Tag } from "../../src/tuner/framing.js";
 import { errorReply, states } from "./captured.js";
 import { FakeGame } from "./fake-game.js";
@@ -44,6 +44,18 @@ describe("TunerClient", () => {
 		await connect();
 
 		expect(await client.listStates()).toEqual(states);
+	});
+
+	test("drops an index with no name from the list", async () => {
+		await connect();
+		game.silentTags.add(Tag.StateList);
+
+		const listed = client.listStates();
+
+		await once(game, "frame");
+		await game.send(encodeFrame(Tag.StateList, ["0", "Main State", "1"]));
+
+		expect(await listed).toEqual([{ index: 0, name: "Main State" }]);
 	});
 
 	test("waits for the handshake before listing", async () => {
@@ -313,7 +325,7 @@ describe("TunerClient.run", () => {
 			}
 		});
 
-		await expect(client.run("InGame", "print(2)")).rejects.toThrow(TunerStateError);
+		await expect(client.run("InGame", "print(2)")).rejects.toThrow("The Lua state InGame moved again after a fresh state list");
 	});
 
 	test("rejects a state name it can't find", async () => {
@@ -378,18 +390,5 @@ describe("TunerClient.run", () => {
 		await game.dropClient();
 
 		await expect(result).rejects.toThrow("Disconnected from the tuner");
-	});
-});
-
-describe("parseStates", () => {
-	test("pairs each index with its name", () => {
-		expect(parseStates(["0", "Main State", "119", "InGame"])).toEqual([
-			{ index: 0, name: "Main State" },
-			{ index: 119, name: "InGame" },
-		]);
-	});
-
-	test("drops an index with no name", () => {
-		expect(parseStates(["0", "Main State", "1"])).toEqual([{ index: 0, name: "Main State" }]);
 	});
 });

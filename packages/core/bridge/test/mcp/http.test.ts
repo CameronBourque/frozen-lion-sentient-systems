@@ -5,7 +5,7 @@ import type { AddressInfo } from "node:net";
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { Logger } from "../../src/log.js";
-import { MCP_HOST, type McpHttp, mcpUrl, startMcpHttp } from "../../src/mcp/http.js";
+import { type McpHttp, startMcpHttp } from "../../src/mcp/http.js";
 import { SERVER_NAME } from "../../src/mcp/server.js";
 import type { ToolContext } from "../../src/mcp/context.js";
 import type { TunerClient } from "../../src/tuner/client.js";
@@ -23,10 +23,6 @@ afterEach(() => {
 	vi.restoreAllMocks();
 });
 
-test("mcpUrl is on the loopback address", () => {
-	expect(mcpUrl(4320)).toBe("http://127.0.0.1:4320/mcp");
-});
-
 describe("startMcpHttp", () => {
 	let http: McpHttp | undefined;
 
@@ -36,6 +32,10 @@ describe("startMcpHttp", () => {
 
 	afterEach(async () => {
 		await http?.close();
+	});
+
+	test("serves on the loopback address", () => {
+		expect(http?.url).toMatch(/^http:\/\/127\.0\.0\.1:\d+\/mcp$/);
 	});
 
 	test("serves the MCP server to a client, and logs its URL", async () => {
@@ -77,7 +77,7 @@ describe("startMcpHttp", () => {
 test("warns and returns undefined when the port is taken", async () => {
 	const taken = createHttpServer();
 
-	await new Promise<void>((done) => taken.listen(0, MCP_HOST, done));
+	await new Promise<void>((done) => taken.listen(0, "127.0.0.1", done));
 
 	const port = (taken.address() as AddressInfo).port;
 

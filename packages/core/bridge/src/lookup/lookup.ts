@@ -24,7 +24,7 @@ export const SEARCH = z.object({
 
 export type Search = z.infer<typeof SEARCH>;
 
-export const PAGE = z.object({
+const PAGE = z.object({
 	sectionID: SECTION_ID,
 	pageID: PAGE_ID,
 	title: z.string().describe("In the game's language."),
@@ -45,7 +45,7 @@ export const SECTIONS = z.object({
 
 export type Sections = z.infer<typeof SECTIONS>;
 
-export const SECTION = z.object({
+const SECTION = z.object({
 	sectionID: SECTION_ID,
 	title: z.string().describe("In the game's language."),
 	groups: z.array(z.object({
@@ -70,7 +70,7 @@ export const SECTION_REPLY = z.union([SECTION, NOT_FOUND]);
 // Returns the text as a Lua string literal. A query is the model's own text,
 // so each quote, backslash, and control character is escaped, as \ddd for a
 // control character, which Lua 5.1 reads.
-export function luaString(text: string): string {
+function luaString(text: string): string {
 	const escaped = [...text].map((character) => {
 		const code = character.charCodeAt(0);
 

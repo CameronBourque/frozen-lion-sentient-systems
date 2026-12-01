@@ -7,7 +7,7 @@ import type { GameData } from "./read-game.js";
 
 // The snapshots fall on each game turn that is a multiple of this, and on
 // the last turn.
-export const SNAPSHOT_EVERY = 10;
+const SNAPSHOT_EVERY = 10;
 
 export interface Measures {
 	scoreRank: number | null;
@@ -61,7 +61,7 @@ const COUNTS: { name: MeasureName; value: (line: MetricsLine) => number }[] = [
 
 const MEASURE_NAMES: MeasureName[] = ["scoreRank", ...RATIOS.map(({ name }) => name), ...COUNTS.map(({ name }) => name)];
 
-export function median(values: number[]): number {
+function median(values: number[]): number {
 	const sorted = [...values].sort((a, b) => a - b);
 	const middle = Math.floor(sorted.length / 2);
 
@@ -74,7 +74,7 @@ function referenceValue(values: number[], reference: Reference): number {
 
 // Each multiple of SNAPSHOT_EVERY from the first turn to the last, and the
 // last turn, in order.
-export function snapshotTurns(turns: number[]): number[] {
+function snapshotTurns(turns: number[]): number[] {
 	if (turns.length === 0) {
 		return [];
 	}
@@ -104,7 +104,7 @@ function scoreRank(agent: MetricsLine, others: MetricsLine[]): number {
 
 // players is the snapshot's metrics line for each living major player, and
 // undefined when the turn has none.
-export function measureTurn(players: Map<number, MetricsLine> | undefined, agentPlayer: number): Pick<MeasureSnapshot, "measures" | "missing"> {
+function measureTurn(players: Map<number, MetricsLine> | undefined, agentPlayer: number): Pick<MeasureSnapshot, "measures" | "missing"> {
 	const agent = players?.get(agentPlayer);
 
 	if (players === undefined || players.size === 0) {

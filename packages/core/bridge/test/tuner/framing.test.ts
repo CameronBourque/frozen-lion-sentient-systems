@@ -2,7 +2,7 @@
 // docs/findings/tuner/protocol.md#message-examples.
 
 import { describe, expect, test } from "vitest";
-import { encodeFrame, FrameDecoder, FrameError, MAX_PAYLOAD_BYTES, Tag } from "../../src/tuner/framing.js";
+import { encodeFrame, FrameDecoder, Tag } from "../../src/tuner/framing.js";
 import { appReply } from "./captured.js";
 
 function hex(dump: string): Buffer {
@@ -53,11 +53,14 @@ describe("encodeFrame", () => {
 	});
 
 	test("rejects a string with a null byte", () => {
-		expect(() => encodeFrame(Tag.Command, ["CMD:0:a\0b"])).toThrow(FrameError);
+		expect(() => encodeFrame(Tag.Command, ["CMD:0:a\0b"])).toThrow("A tuner frame string can't contain a null byte");
 	});
 });
 
 describe("FrameDecoder", () => {
+	// The largest payload the decoder waits for, 64 MiB.
+	const LIMIT = 64 * 1024 * 1024;
+
 	// All the captured frames back to back, as if they arrived on one
 	// connection.
 	const stream = Buffer.concat(capturedFrames.map(({ bytes }) => hex(bytes)));
@@ -108,13 +111,13 @@ describe("FrameDecoder", () => {
 
 	test("rejects a payload that doesn't end in a null byte", () => {
 		// "O\0hello" with the last null missing.
-		expect(() => new FrameDecoder().push(hex("07000000 ffffffff 4f0068656c6c6f"))).toThrow(FrameError);
+		expect(() => new FrameDecoder().push(hex("07000000 ffffffff 4f0068656c6c6f"))).toThrow("Tuner frame payload doesn't end in a null byte");
 	});
 
 	test("waits for a frame at the length limit", () => {
 		const header = Buffer.alloc(8);
 
-		header.writeUInt32LE(MAX_PAYLOAD_BYTES, 0);
+		header.writeUInt32LE(LIMIT, 0);
 
 		expect(new FrameDecoder().push(header)).toEqual([]);
 	});
@@ -122,8 +125,8 @@ describe("FrameDecoder", () => {
 	test("rejects a length over the limit as soon as the header arrives", () => {
 		const header = Buffer.alloc(8);
 
-		header.writeUInt32LE(MAX_PAYLOAD_BYTES + 1, 0);
+		header.writeUInt32LE(LIMIT + 1, 0);
 
-		expect(() => new FrameDecoder().push(header)).toThrow(FrameError);
+		expect(() => new FrameDecoder().push(header)).toThrow(`Tuner frame length ${LIMIT + 1} is over the ${LIMIT}-byte limit`);
 	});
 });

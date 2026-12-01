@@ -9,11 +9,11 @@ import { type Config, DEFAULT_JOURNAL_ENTRIES, DEFAULT_LIMITS, DEFAULT_MCP_PORT,
 import { DEFAULT_LOG_LEVEL, LOG_LEVELS } from "./log.js";
 import { RUN_MODE_NAMES } from "./model/providers/provider.js";
 
-export const CONFIG_NAME = "sentient-systems.yaml";
+const CONFIG_NAME = "sentient-systems.yaml";
 
 // What the bridge writes when the file is missing. It must pass parseConfig,
 // and a test checks it.
-export const EXAMPLE_CONFIG = `# Settings for the Sentient Systems bridge. Agent slots, personalities, and sweat levels are
+const EXAMPLE_CONFIG = `# Settings for the Sentient Systems bridge. Agent slots, personalities, and sweat levels are
 # chosen in the game's setup screen and saved with the game, so they aren't here.
 
 # The version of this file's format. Leave it as it is. The bridge updates older files when it
@@ -90,7 +90,7 @@ export interface Runtime {
 
 // turns is how many agent turns the bridge plays before it stops, with no
 // limit when it is undefined.
-export type FindResult =
+type FindResult =
 	| { ok: true; path: string; mcp: boolean; endTurnOnly: boolean; turns: number | undefined }
 	| { ok: false; error: string };
 
@@ -100,7 +100,7 @@ const TURN_COUNT = /^[1-9]\d*$/;
 // bridge runs: next to the executable, or in the current folder when tsx runs
 // it. Also says whether --mcp and --end-turn-only are set, and the --turns
 // count.
-export function findConfigPath(runtime: Runtime): FindResult {
+function findConfigPath(runtime: Runtime): FindResult {
 	let config: string | undefined;
 	let mcp: boolean | undefined;
 	let endTurnOnly: boolean | undefined;
@@ -127,14 +127,14 @@ export function findConfigPath(runtime: Runtime): FindResult {
 	return { ok: true, path: file, mcp: mcp ?? false, endTurnOnly: endTurnOnly ?? false, turns: turns === undefined ? undefined : Number(turns) };
 }
 
-export type LoadResult =
+type LoadResult =
 	| { result: "loaded"; config: Config }
 	| { result: "created" }
 	| { result: "invalid"; errors: string[] };
 
 // Reads the config file at a path. A missing file gets the example, in a new
 // folder if needed.
-export function loadConfig(file: string): LoadResult {
+function loadConfig(file: string): LoadResult {
 	if (!fs.existsSync(file)) {
 		fs.mkdirSync(path.dirname(file), { recursive: true });
 		fs.writeFileSync(file, EXAMPLE_CONFIG);
@@ -161,7 +161,7 @@ export function saveModel(file: string, model: ModelSetting): string | undefined
 
 // A warning when no provider has a key, since agents can't call a model without
 // one.
-export function keyWarning(config: Config, file: string): string | undefined {
+function keyWarning(config: Config, file: string): string | undefined {
 	const hasKey = Object.values(config.providers).some((provider) => provider.apiKey !== "");
 
 	return hasKey ? undefined : `No provider has an API key, so agents can't play yet. Add one in ${file}, or set ${Object.values(KEY_VARIABLES).join(", ")}`;

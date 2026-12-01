@@ -4,7 +4,7 @@ import { McpServer } from "@modelcontextprotocol/server";
 import { expect, test } from "vitest";
 import { z } from "zod";
 import packageJson from "../../package.json" with { type: "json" };
-import { CLIENT_NAME, callTool, connectClient, toolDefinitions } from "../../src/mcp/in-process.js";
+import { callTool, connectClient, toolDefinitions } from "../../src/mcp/in-process.js";
 import { createServer } from "../../src/mcp/server.js";
 import type { TunerClient } from "../../src/tuner/client.js";
 import { PLAYER_3, QUIET } from "./tools.js";
@@ -18,7 +18,7 @@ test("the server sees the agent client's name and the bridge's version", async (
 	const server = bridgeServer();
 	const client = await connectClient(server);
 
-	expect(server.server.getClientVersion()).toEqual({ name: CLIENT_NAME, version: packageJson.version });
+	expect(server.server.getClientVersion()).toEqual({ name: "sentient-systems-agent", version: packageJson.version });
 
 	await client.close();
 });

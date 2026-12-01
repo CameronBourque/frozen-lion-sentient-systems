@@ -45,7 +45,7 @@ const SUBSCRIPTION_PAGE = z.object({
 
 // On a ChatGPT plan, the same URL answers with the plan's own shape, in
 // OpenAI's order. A model it doesn't mark "list" isn't for the user to pick.
-export const SUBSCRIPTION_LISTER: Lister = {
+const SUBSCRIPTION_LISTER: Lister = {
 	url: API_KEY_LISTER.url,
 	headers: API_KEY_LISTER.headers,
 	parse: (body) => ({
@@ -134,7 +134,7 @@ function subscriptionCredential(tokens: OpenAITokens): Credential<OpenAITokens> 
 
 // The base URL is fixed, so OPENAI_BASE_URL can't send the plan's token to
 // another server.
-export function subscriptionMode(tokens: OpenAITokens, send: Send = fetch): CallModeSupport {
+function subscriptionMode(tokens: OpenAITokens, send: Send): CallModeSupport {
 	const factory = (store: OpenAITokens) => (modelId: string) => wrapLanguageModel({
 		model: createOpenAI({ baseURL: OPENAI_API_URL, apiKey: () => currentToken(store), fetch: subscriptionFetch(store, send) })(modelId),
 		middleware: SUBSCRIPTION_MIDDLEWARE,
@@ -143,17 +143,18 @@ export function subscriptionMode(tokens: OpenAITokens, send: Send = fetch): Call
 	return credentialMode("openai", "subscription", subscriptionCredential(tokens), factory, SUBSCRIPTION_LISTER);
 }
 
-// The folder is the config file's, where the plan's tokens are saved.
-export function openai(folder: string, log: Pick<Logger, "info" | "warn">): ProviderDef {
+// The folder is the config file's, where the plan's tokens are saved. A test
+// passes its own token store and send.
+export function openai(folder: string, log: Pick<Logger, "info" | "warn">, plan: { tokens?: OpenAITokens; send?: Send } = {}): ProviderDef {
 	const io: TokenIo = { post: fetch, now: Date.now, log };
-	const tokens = openAITokens(folder, io);
+	const tokens = plan.tokens ?? openAITokens(folder, io);
 
 	return {
 		name: "openai",
 		modes: {
 			"api-key": apiKeyMode("openai", (apiKey) => createOpenAI({ apiKey }), API_KEY_LISTER),
 			subscription: {
-				...subscriptionMode(tokens),
+				...subscriptionMode(tokens, plan.send ?? fetch),
 				signIn: { label: "Continue with ChatGPT", run: () => signIn(tokens, { ...io, get: (url) => fetch(url), openBrowser: (url) => openBrowser(url) }) },
 			},
 		},

@@ -8,7 +8,7 @@ import type { JSONSchema7 } from "ai";
 import packageJson from "../../package.json" with { type: "json" };
 import type { ToolDefinition } from "../model/client.js";
 
-export const CLIENT_NAME = "sentient-systems-agent";
+const CLIENT_NAME = "sentient-systems-agent";
 
 // Closing the client closes the server's side too.
 export async function connectClient(server: McpServer): Promise<Client> {

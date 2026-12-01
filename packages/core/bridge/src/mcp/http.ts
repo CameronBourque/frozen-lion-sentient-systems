@@ -10,16 +10,12 @@ import { createServer } from "./server.js";
 import type { ToolContext } from "./context.js";
 
 // Loopback only, so no other machine can call the tools.
-export const MCP_HOST = "127.0.0.1";
-export const MCP_PATH = "/mcp";
+const MCP_HOST = "127.0.0.1";
+const MCP_PATH = "/mcp";
 
 export interface McpHttp {
 	url: string;
 	close: () => Promise<void>;
-}
-
-export function mcpUrl(port: number): string {
-	return `http://${MCP_HOST}:${port}${MCP_PATH}`;
 }
 
 // Starts the HTTP server on a port, or on a free one for port 0. If the port
@@ -55,7 +51,7 @@ export function startMcpHttp(port: number, context: ToolContext): Promise<McpHtt
 			resolve(undefined);
 		});
 		server.listen(port, MCP_HOST, () => {
-			const url = mcpUrl((server.address() as AddressInfo).port);
+			const url = `http://${MCP_HOST}:${(server.address() as AddressInfo).port}${MCP_PATH}`;
 
 			logger.info("mcp_started", `Serving the MCP tools at ${url}`, { url });
 			resolve({

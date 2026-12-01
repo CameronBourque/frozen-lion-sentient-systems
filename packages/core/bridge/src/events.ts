@@ -3,7 +3,7 @@
 
 import type { LogFields, Logger, LogLevel } from "./log.js";
 
-export const TAG = "[SENTIENTSYSTEMS]";
+const TAG = "[SENTIENTSYSTEMS]";
 
 export type CoreEvent =
 	// again is true when the game starts a turn that already started, as it
@@ -93,7 +93,7 @@ function parseError(args: string[]): CoreEvent | string {
 		: { type: "error", handler, message: text.slice(0, split), traceback: text.slice(split + TRACEBACK.length) };
 }
 
-export const KINDS: Kind[] = [
+const KINDS: Kind[] = [
 	{
 		name: "AGENT_TURN",
 		example: "[SENTIENTSYSTEMS] AGENT_TURN 0",
@@ -176,7 +176,7 @@ export interface EventLog {
 	fields: LogFields;
 }
 
-export function describeEvent(event: CoreEvent): EventLog {
+function describeEvent(event: CoreEvent): EventLog {
 	switch (event.type) {
 		case "turn":
 			return event.again

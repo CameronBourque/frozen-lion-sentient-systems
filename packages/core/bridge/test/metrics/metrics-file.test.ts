@@ -6,7 +6,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { Logger } from "../../src/log.js";
-import { metricsFilePath, metricsLines, type MetricsWrite, writeFinalMetrics, writeMetrics } from "../../src/metrics/metrics-file.js";
+import { metricsFilePath, type MetricsWrite, writeFinalMetrics, writeMetrics } from "../../src/metrics/metrics-file.js";
 import type { TunerClient } from "../../src/tuner/client.js";
 import { answerStash } from "../mcp/tools.js";
 import { EMPIRE, ERA, playerMetrics, VICTORIES, YIELDS } from "./player-metrics.js";
@@ -31,15 +31,6 @@ describe("metricsFilePath", () => {
 	});
 });
 
-describe("metricsLines", () => {
-	test("writes one line for each player, with the turn, the point, and the time first", () => {
-		expect(metricsLines(start(5), METRICS)).toBe(
-			`{"turn":5,"point":"start","time":"2026-11-28T12:00:00.000Z","player":0,"score":48,"categories":{"CATEGORY_CIVICS":3},"yields":${JSON.stringify(YIELDS)},"empire":${JSON.stringify(EMPIRE)},"era":${JSON.stringify(ERA)},"victories":${JSON.stringify(VICTORIES)}}\n`
-				+ `{"turn":5,"point":"start","time":"2026-11-28T12:00:00.000Z","player":1,"score":25,"categories":{"CATEGORY_CIVICS":0},"yields":${JSON.stringify(YIELDS)},"empire":${JSON.stringify(EMPIRE)},"era":${JSON.stringify(ERA)},"victories":${JSON.stringify(VICTORIES)}}\n`,
-		);
-	});
-});
-
 describe("writeMetrics", () => {
 	let game: FakeGame;
 	let client: TunerClient;
@@ -60,6 +51,18 @@ describe("writeMetrics", () => {
 	function metricsFile(): string {
 		return path.join(folder, "game.metrics.jsonl");
 	}
+
+	test("writes one line for each player, with the turn, the point, and the time first", async () => {
+		logger.openFile(path.join(folder, "game.log"));
+		answerStash(game, { "SentientSystems_GetMetrics()": METRICS });
+
+		await writeMetrics(client, logger, start(5));
+
+		expect(fs.readFileSync(metricsFile(), "utf8")).toBe(
+			`{"turn":5,"point":"start","time":"2026-11-28T12:00:00.000Z","player":0,"score":48,"categories":{"CATEGORY_CIVICS":3},"yields":${JSON.stringify(YIELDS)},"empire":${JSON.stringify(EMPIRE)},"era":${JSON.stringify(ERA)},"victories":${JSON.stringify(VICTORIES)}}\n`
+				+ `{"turn":5,"point":"start","time":"2026-11-28T12:00:00.000Z","player":1,"score":25,"categories":{"CATEGORY_CIVICS":0},"yields":${JSON.stringify(YIELDS)},"empire":${JSON.stringify(EMPIRE)},"era":${JSON.stringify(ERA)},"victories":${JSON.stringify(VICTORIES)}}\n`,
+		);
+	});
 
 	test("appends each turn's lines next to the log file", async () => {
 		logger.openFile(path.join(folder, "game.log"));

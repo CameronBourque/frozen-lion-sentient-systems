@@ -11,7 +11,7 @@ import type { TunerClient } from "../tuner/client.js";
 import { type Metrics, PLAYER_METRICS, readMetrics } from "./metrics.js";
 
 // When in the turn the lines were written.
-export const METRICS_POINT = z.enum(["start", "final"]);
+const METRICS_POINT = z.enum(["start", "final"]);
 
 export type MetricsPoint = z.infer<typeof METRICS_POINT>;
 
@@ -38,7 +38,7 @@ export function metricsFilePath(logFile: string): string {
 
 // One JSON line for each player. Phase 2 has no checkpoint IDs, so a line
 // carries the turn only.
-export function metricsLines({ turn, point, time }: MetricsWrite, metrics: Metrics): string {
+function metricsLines({ turn, point, time }: MetricsWrite, metrics: Metrics): string {
 	return metrics.players.map((player) => `${JSON.stringify({ turn, point, time: time.toISOString(), ...player } satisfies MetricsLine)}\n`).join("");
 }
 

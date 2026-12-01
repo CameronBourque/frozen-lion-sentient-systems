@@ -2,26 +2,12 @@
 // in state.test.ts, through readState, and the schemas in contract.test.ts.
 
 import { beforeEach, describe, expect, test } from "vitest";
-import { lookup, lookupPage, lookupSection, lookupSections, luaString } from "../../src/lookup/lookup.js";
+import { lookup, lookupPage, lookupSection, lookupSections } from "../../src/lookup/lookup.js";
 import type { TunerClient } from "../../src/tuner/client.js";
 import { type FakeGame, startGame } from "../tuner/fake-game.js";
 
 const PAGE = { sectionID: "UNITS", pageID: "UNIT_SETTLER", title: "Settler", text: "## Traits\n- 2 Movement Points" };
 const SECTION = { sectionID: "CONCEPTS", title: "Concepts", groups: [{ title: "Movement", pages: [{ pageID: "MOVEMENT_1", title: "Movement Points" }] }] };
-
-describe("luaString", () => {
-	test("quotes plain text as it is", () => {
-		expect(luaString("zone of control")).toBe("\"zone of control\"");
-	});
-
-	test("escapes quotes, backslashes, and control characters as \\ddd", () => {
-		expect(luaString("a\"b\\c\nd\u007f")).toBe("\"a\\034b\\092c\\010d\\127\"");
-	});
-
-	test("keeps text in other languages as it is", () => {
-		expect(luaString("Warak’aq")).toBe("\"Warak’aq\"");
-	});
-});
 
 describe("the lookup calls", () => {
 	let game: FakeGame;
@@ -50,6 +36,18 @@ describe("the lookup calls", () => {
 
 		expect(await lookup(client, "\"zone\"")).toMatchObject({ ok: true, value: search });
 		expect(game.commands[0]).toMatchObject({ stateIndex: 130 });
+	});
+
+	test("lookup escapes backslashes and control characters as \\ddd", async () => {
+		answer("SentientSystems_Lookup(\"a\\092b\\010c\\127\")", { results: [] });
+
+		expect(await lookup(client, "a\\b\nc\u007f")).toMatchObject({ ok: true });
+	});
+
+	test("lookup keeps text in other languages as it is", async () => {
+		answer("SentientSystems_Lookup(\"Warak’aq\")", { results: [] });
+
+		expect(await lookup(client, "Warak’aq")).toMatchObject({ ok: true });
 	});
 
 	test("lookupPage reads a page by its ID alone", async () => {

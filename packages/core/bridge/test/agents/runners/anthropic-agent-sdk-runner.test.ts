@@ -10,7 +10,8 @@ import { anthropicAgentSdkRunner } from "../../../src/agents/runners/anthropic-a
 import { type LoopContext, playTurn } from "../../../src/agents/loop.js";
 import { NUDGE } from "../../../src/agents/runners/shared.js";
 import { noSpend } from "../../../src/agents/spend.js";
-import { DEFAULT_LIMITS, type Limits, type ModelSetting, NO_MODEL } from "../../../src/config.js";
+import { DEFAULT_LIMITS, type Limits, type ModelSetting } from "../../../src/config.js";
+import { NO_MODEL } from "../../no-model.js";
 import { Logger } from "../../../src/log.js";
 import * as http from "../../../src/mcp/http.js";
 import { type TunerClient, TunerTimeoutError } from "../../../src/tuner/client.js";

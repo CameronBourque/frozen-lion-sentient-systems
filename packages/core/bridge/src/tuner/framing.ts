@@ -15,17 +15,17 @@ export interface Frame {
 	strings: string[];
 }
 
-export const HEADER_BYTES = 8;
+const HEADER_BYTES = 8;
 
 // No real reply comes near this. The probe's largest output test prints
 // 1,000,000 characters. A bigger length means the header is garbage, and
 // waiting for that many bytes would never end.
-export const MAX_PAYLOAD_BYTES = 64 * 1024 * 1024;
+const MAX_PAYLOAD_BYTES = 64 * 1024 * 1024;
 
 // Bytes that can't be a tuner frame. The connection drops the socket and starts
 // over, because after a bad frame there's no way to find where the next one
 // begins.
-export class FrameError extends Error {
+class FrameError extends Error {
 	override name = "FrameError";
 }
 

@@ -29,7 +29,7 @@ export function declareWar(client: TunerClient, playerID: number, otherPlayerID:
 
 // How long proposePeace waits for an AI to answer, and how often it asks. An
 // AI answered within a second in a single-player game.
-export const PEACE_WAIT = { timeoutMs: 5000, intervalMs: 250 };
+const PEACE_WAIT = { timeoutMs: 5000, intervalMs: 250 };
 
 // Proposes peace to the other player, a major civ or a city-state, then waits
 // for the war to end. An ok result means peace is in place. It fails with the

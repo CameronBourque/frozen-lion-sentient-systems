@@ -7,7 +7,7 @@ import { CORE_STATE } from "../connect.js";
 import type { Logger } from "../log.js";
 import { type TunerClient, TunerLuaError } from "../tuner/client.js";
 
-export const GAME_WAIT_MS = 2000;
+const GAME_WAIT_MS = 2000;
 
 // A Lua error is still an answer. A missing core state means a load is under
 // way, so the game isn't ready yet.

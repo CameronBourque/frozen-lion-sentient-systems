@@ -1,13 +1,13 @@
 // Builds the lines of a fixture game's log and metrics file, so each test
 // gives only the numbers it checks.
 
-import { makeRecord } from "../../src/log.js";
 import { LOG_EVENTS, type LogEventFields, type LogEventName } from "../../src/log-events.js";
 import type { MetricsPoint } from "../../src/metrics/metrics-file.js";
 import { playerMetrics } from "../metrics/player-metrics.js";
 
+// A record as the log file holds it.
 export function logLine<Name extends LogEventName>(event: Name, fields: LogEventFields<Name>): string {
-	return JSON.stringify(makeRecord(new Date(0), LOG_EVENTS[event].level, event, `A ${event} record`, fields));
+	return JSON.stringify({ time: new Date(0).toISOString(), level: LOG_EVENTS[event].level, event, msg: `A ${event} record`, ...fields });
 }
 
 const WRITE_TIME = "2026-11-28T12:00:00.000Z";

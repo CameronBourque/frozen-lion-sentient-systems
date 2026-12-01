@@ -9,7 +9,7 @@ import { EFFORTS, type Effort, type Price, type Provider, UNSET } from "../confi
 import type { Fetch } from "./list-models.js";
 import { hasPrice } from "./usage.js";
 
-export const MODELS_URL = "https://openrouter.ai/api/v1/models";
+const MODELS_URL = "https://openrouter.ai/api/v1/models";
 
 // The list as OpenRouter sends it. Each entry is checked only when the picker
 // asks for it, so one odd entry can't spoil the rest.
@@ -40,7 +40,7 @@ const PRICED = z.object({
 });
 
 // Prices change rarely, and the list is about a megabyte.
-export const CACHE_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+const CACHE_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 
 // OpenRouter names a model "anthropic/claude-opus-5.5" where Anthropic's API
 // says "claude-opus-5-5", so a dot and a dash count as the same.
@@ -69,7 +69,7 @@ function indexFacts(list: ModelList): Facts {
 		}));
 }
 
-export async function fetchFacts(fetchFile: Fetch = fetch): Promise<FactsResult> {
+async function fetchFacts(fetchFile: Fetch = fetch): Promise<FactsResult> {
 	try {
 		const response = await fetchFile(MODELS_URL, { headers: {} });
 

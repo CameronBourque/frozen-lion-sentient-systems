@@ -13,7 +13,7 @@ import { errorResult, forPlayer, textResult } from "./results.js";
 
 // The narrator panel shows the reason, so it is one short sentence.
 // docs/design/agents/narration-and-messaging.md has the panel.
-export const REASON_MAX_LENGTH = 200;
+const REASON_MAX_LENGTH = 200;
 
 // Every action tool takes it. docs/tech-debt/optional-reason.md would make it
 // optional here.

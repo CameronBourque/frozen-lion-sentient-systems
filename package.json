@@ -20,7 +20,7 @@
     "ask": "npm run ask --workspace packages/core/bridge",
     "evaluate": "npm run evaluate --workspace packages/core/bridge --",
     "preset": "npm run preset --workspace packages/core/bridge --",
-    "lint": "eslint . && node scripts/lua-comments/src/index.mjs && node scripts/lua-patterns/src/index.mjs && node scripts/yml-comments/src/index.mjs",
+    "lint": "eslint . && node scripts/lua-comments/src/index.mjs && node scripts/lua-patterns/src/index.mjs && node scripts/yml-comments/src/index.mjs && node scripts/test-only-exports/src/index.mjs",
     "test": "vitest run",
     "test:lua": "node scripts/clean-lua-fixtures/src/index.mjs && busted",
     "tool-reference": "npm run tool-reference --workspace packages/core/bridge",

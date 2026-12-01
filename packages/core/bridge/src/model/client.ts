@@ -7,7 +7,7 @@ import { type Effort, KEY_VARIABLES, type Provider } from "../config.js";
 import type { RunMode } from "./providers/provider.js";
 
 // Retries after a rate limit or a server error, with backoff from 2 seconds.
-export const MAX_RETRIES = 3;
+const MAX_RETRIES = 3;
 
 // A tool the model may call. The input schema is JSON Schema, which the MCP
 // tools already have.
@@ -151,7 +151,7 @@ function toToolSet(tools: ToolDefinition[]): ToolSet {
 // The SDK wraps the last error in a RetryError after a retry. A known failure
 // gets its own message, and the rest give the last error's message. A
 // provider may put something other than an error in the stream.
-export function modelFailure(provider: Provider, mode: CallMode, error: unknown): ModelResult {
+function modelFailure(provider: Provider, mode: CallMode, error: unknown): ModelResult {
 	const tries = RetryError.isInstance(error) ? error.errors.length : 1;
 	const cause = RetryError.isInstance(error) ? error.lastError : error;
 	const message = cause instanceof Error ? cause.message : String(cause);

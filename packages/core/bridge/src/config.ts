@@ -97,7 +97,7 @@ const MODEL = z.strictObject({
 
 export type ModelSetting = z.infer<typeof MODEL>;
 
-export const NO_MODEL: ModelSetting = { mode: "api-key", provider: "", id: "", effort: "", price: NO_PRICE };
+const NO_MODEL: ModelSetting = { mode: "api-key", provider: "", id: "", effort: "", price: NO_PRICE };
 
 // A late-game turn moves many units and runs many cities, so the actions per
 // turn leave room for it. There is no spending limit until the user sets one.

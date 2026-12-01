@@ -4,7 +4,8 @@
 
 import { expect, test, vi } from "vitest";
 import { type ModelRequest, callModel } from "../../../src/model/client.js";
-import { type Send, subscriptionMode } from "../../../src/model/providers/openai.js";
+import { type Send, openai } from "../../../src/model/providers/openai.js";
+import type { CallModeSupport } from "../../../src/model/providers/provider.js";
 import type { OpenAITokens } from "../../../src/model/sign-in/openai-tokens.js";
 import { type Call, fakeFetch } from "../fake-fetch.js";
 import { configWithKeys, realProviders } from "../fake-providers.js";
@@ -47,6 +48,17 @@ function fakeTokens(tokens: string[], { signedIn = true, refreshError = "" } = {
 			throw new Error("unused");
 		},
 	};
+}
+
+// The provider's plan mode, with a fake token store and send.
+function subscriptionMode(tokens: OpenAITokens, send: Send = recordingSend([], [])): CallModeSupport {
+	const mode = openai("", { info: () => undefined, warn: () => undefined }, { tokens, send }).modes.subscription;
+
+	if (mode === undefined) {
+		throw new Error("OpenAI has no plan mode");
+	}
+
+	return mode;
 }
 
 function json(body: unknown, status: number): Response {
@@ -135,12 +147,29 @@ test("doesn't retry a usage limit", async () => {
 	expect(sent).toHaveLength(1);
 });
 
-test("lists the plan's models with the current token", async () => {
+test("lists the plan's models marked list, in OpenAI's order, with their display names and the current token", async () => {
 	const calls: Call[] = [];
-	const fetchPage = fakeFetch({ "https://api.openai.com/v1/models": { models: [{ slug: "gpt-plan", display_name: "GPT Plan", visibility: "list" }] } }, calls);
+	const fetchPage = fakeFetch({
+		"https://api.openai.com/v1/models": {
+			models: [
+				{ slug: "gpt-new", display_name: "GPT New", visibility: "list" },
+				{ slug: "gpt-hidden", display_name: "GPT Hidden", visibility: "hide" },
+				{ slug: "gpt-old", display_name: "GPT Old", visibility: "list" },
+			],
+		},
+	}, calls);
 
-	expect(await subscriptionMode(fakeTokens(["token-1"])).listModels(CONFIG, fetchPage)).toEqual({ ok: true, models: [{ id: "gpt-plan", name: "GPT Plan" }] });
+	expect(await subscriptionMode(fakeTokens(["token-1"])).listModels(CONFIG, fetchPage)).toEqual({
+		ok: true,
+		models: [{ id: "gpt-new", name: "GPT New" }, { id: "gpt-old", name: "GPT Old" }],
+	});
 	expect(calls[0].headers).toEqual({ Authorization: "Bearer token-1" });
+});
+
+test("fails to list the plan's models on the API key mode's shape", async () => {
+	const result = await subscriptionMode(fakeTokens(["token-1"])).listModels(CONFIG, fakeFetch({ "https://api.openai.com/v1/models": { data: [] } }));
+
+	expect(result).toMatchObject({ ok: false, error: expect.stringMatching(/^Couldn't list the openai models: /) as unknown });
 });
 
 test("isn't ready until signed in", () => {
