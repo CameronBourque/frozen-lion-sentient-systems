@@ -29,7 +29,7 @@ export interface Report {
 
 export type WriteResult = { ok: true; files: string[]; warnings: string[] } | { ok: false; error: string };
 
-export function buildReport(game: GameData, logFile: string): Report {
+function buildReport(game: GameData, logFile: string): Report {
 	const { game: whole, windows } = measureReliability(game);
 	const models = [...new Set(game.records.flatMap((record) => record.event === "model_call" ? [record.id] : []))];
 
@@ -102,7 +102,7 @@ function table(headings: string[], rows: string[][]): string[] {
 }
 
 // The ratios are rounded here only, so the JSON keeps every digit.
-export function reportMarkdown(report: Report): string {
+function reportMarkdown(report: Report): string {
 	const shown = report.snapshots.filter(({ turn }) => turn % TABLE_EVERY === 0 || turn === report.lastTurn);
 	const measure = (measures: Measures, name: MeasureName, format: (value: number) => string): string => cell(measures[name], format);
 	const models = report.reliability.models;
@@ -133,7 +133,7 @@ export function reportMarkdown(report: Report): string {
 }
 
 // The report files share the log file's name.
-export function reportFilePaths(logFile: string): { json: string; markdown: string } {
+function reportFilePaths(logFile: string): { json: string; markdown: string } {
 	const base = logFile.replace(/\.log$/, "");
 
 	return { json: `${base}.evaluation.json`, markdown: `${base}.evaluation.md` };

@@ -18,9 +18,6 @@ These exports are imported only by tests:
 | --- | --- |
 | `src/config.ts` | `NO_MODEL` |
 | `src/load-config.ts` | `keyWarning` |
-| `src/evaluation/measures.ts` | `median`, `snapshotTurns`, `measureTurn` |
-| `src/evaluation/report.ts` | `buildReport`, `reportMarkdown`, `reportFilePaths` |
-| `src/metrics/metrics-file.ts` | `metricsLines` |
 | `src/model/providers/openai.ts` | `SUBSCRIPTION_LISTER`, `subscriptionMode` |
 | `src/model/sign-in/browser.ts` | `browserCommand` |
 | `src/model/sign-in/openai-tokens.ts` | `TOKEN_URL`, `authFilePath` |
