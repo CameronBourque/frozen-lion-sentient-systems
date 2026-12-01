@@ -1,4 +1,5 @@
 local Game = require("Game")
+local Helpers = require("Helpers")
 
 local MOD_ID = "5D4B5856-E71F-492C-A434-A0938AF49451"
 
@@ -31,30 +32,6 @@ local function SetPlayers(players)
 	end
 end
 
--- Returns a table of events in which each event records its handlers, so a
--- test can fire it.
-local function EventTable()
-	return setmetatable({}, {
-		__index = function(events, name)
-			local event = { handlers = {} }
-
-			function event.Add(handler)
-				event.handlers[#event.handlers + 1] = handler
-			end
-
-			events[name] = event
-
-			return event
-		end,
-	})
-end
-
-local function Fire(event, ...)
-	for _, handler in ipairs(env.Events[event].handlers) do
-		handler(...)
-	end
-end
-
 before_each(function()
 	env = Game.new()
 	env.ContextPtr = {
@@ -62,8 +39,8 @@ before_each(function()
 			return "SentientSystemsCore_UI"
 		end,
 	}
-	env.Events = EventTable()
-	env.LuaEvents = EventTable()
+	env.Events = Helpers.EventTable()
+	env.LuaEvents = Helpers.EventTable()
 	env.Game = {
 		GetCurrentGameTurn = function()
 			return 12
@@ -130,7 +107,7 @@ describe("the turn event", function()
 	it("prints AGENT_TURN when a human player's turn starts", function()
 		SetPlayers({ [0] = Player(0, true, true) })
 
-		Fire("PlayerTurnActivated", 0, true)
+		Helpers.Fire(env.Events, "PlayerTurnActivated", 0, true)
 
 		assert.same({ "[SENTIENTSYSTEMS] AGENT_TURN 0" }, env.printed)
 	end)
@@ -139,7 +116,7 @@ describe("the turn event", function()
 		env.options = { QuickMovement = false, QuickCombat = 0 }
 		SetPlayers({ [0] = Player(0, true, true) })
 
-		Fire("PlayerTurnActivated", 0, true)
+		Helpers.Fire(env.Events, "PlayerTurnActivated", 0, true)
 
 		assert.same({
 			"[SENTIENTSYSTEMS] OPTION_OFF QuickMovement",
@@ -152,7 +129,7 @@ describe("the turn event", function()
 		env.options = { QuickMovement = 1, QuickCombat = false }
 		SetPlayers({ [0] = Player(0, true, true) })
 
-		Fire("PlayerTurnActivated", 0, true)
+		Helpers.Fire(env.Events, "PlayerTurnActivated", 0, true)
 
 		assert.same({
 			"[SENTIENTSYSTEMS] OPTION_OFF QuickCombat",
@@ -164,7 +141,7 @@ describe("the turn event", function()
 		env.options = {}
 		SetPlayers({ [0] = Player(0, true, true) })
 
-		Fire("PlayerTurnActivated", 0, true)
+		Helpers.Fire(env.Events, "PlayerTurnActivated", 0, true)
 
 		assert.same({ "[SENTIENTSYSTEMS] AGENT_TURN 0" }, env.printed)
 	end)
@@ -177,7 +154,7 @@ describe("the turn event", function()
 		end
 		SetPlayers({ [0] = Player(0, true, true) })
 
-		Fire("PlayerTurnActivated", 0, false)
+		Helpers.Fire(env.Events, "PlayerTurnActivated", 0, false)
 
 		assert.equal(1, forgot)
 		assert.same({ "[SENTIENTSYSTEMS] AGENT_TURN 0 again" }, env.printed)
@@ -191,14 +168,14 @@ describe("the turn event", function()
 		end
 		SetPlayers({ [5] = Player(5, false, true) })
 
-		Fire("PlayerTurnActivated", 5, true)
+		Helpers.Fire(env.Events, "PlayerTurnActivated", 5, true)
 
 		assert.same({}, env.printed)
 		assert.equal(0, forgot)
 	end)
 
 	it("prints nothing for a player that doesn't exist", function()
-		Fire("PlayerTurnActivated", 7, true)
+		Helpers.Fire(env.Events, "PlayerTurnActivated", 7, true)
 
 		assert.same({}, env.printed)
 	end)
@@ -210,7 +187,7 @@ describe("the turn event", function()
 			end,
 		})
 
-		Fire("PlayerTurnActivated", 0, true)
+		Helpers.Fire(env.Events, "PlayerTurnActivated", 0, true)
 
 		assert.same({ "[SENTIENTSYSTEMS] ERROR OnPlayerTurnActivated no players" }, env.printed)
 	end)
@@ -225,9 +202,9 @@ describe("the move checks", function()
 		end
 		SetPlayers({ [0] = Player(0, true, true), [5] = Player(5, false, true) })
 
-		Fire("PlayerTurnActivated", 0, true)
-		Fire("PlayerTurnActivated", 0, false)
-		Fire("PlayerTurnActivated", 5, true)
+		Helpers.Fire(env.Events, "PlayerTurnActivated", 0, true)
+		Helpers.Fire(env.Events, "PlayerTurnActivated", 0, false)
+		Helpers.Fire(env.Events, "PlayerTurnActivated", 5, true)
 
 		assert.same({ 0, 0 }, checked)
 	end)
@@ -240,8 +217,8 @@ describe("the move checks", function()
 		end
 		SetPlayers({ [0] = Player(0, true, true), [5] = Player(5, false, true) })
 
-		Fire("UnitMoveComplete", 0, 131073, 11, 17)
-		Fire("UnitMoveComplete", 5, 22, 1, 1)
+		Helpers.Fire(env.Events, "UnitMoveComplete", 0, 131073, 11, 17)
+		Helpers.Fire(env.Events, "UnitMoveComplete", 5, 22, 1, 1)
 
 		assert.same({ { 0, 131073 } }, checked)
 	end)
@@ -261,7 +238,7 @@ describe("the diplomacy statement event", function()
 	it("passes a statement to a human player on, to close a goodbye or remember it", function()
 		SetPlayers({ [0] = Player(0, true, true) })
 
-		Fire("DiplomacyStatement", 4, 0, { SessionID = 7 })
+		Helpers.Fire(env.Events, "DiplomacyStatement", 4, 0, { SessionID = 7 })
 
 		assert.same({ { 4, 0, 7 } }, closed)
 	end)
@@ -269,8 +246,8 @@ describe("the diplomacy statement event", function()
 	it("leaves a statement to an AI player or a player that doesn't exist", function()
 		SetPlayers({ [5] = Player(5, false, true) })
 
-		Fire("DiplomacyStatement", 4, 5, { SessionID = 7 })
-		Fire("DiplomacyStatement", 4, 9, { SessionID = 8 })
+		Helpers.Fire(env.Events, "DiplomacyStatement", 4, 5, { SessionID = 7 })
+		Helpers.Fire(env.Events, "DiplomacyStatement", 4, 9, { SessionID = 8 })
 
 		assert.same({}, closed)
 	end)
@@ -281,7 +258,7 @@ describe("the diplomacy session closed event", function()
 		env.SentientSystems_OpenStatements[7] = { from = 4, to = 0 }
 		env.SentientSystems_OpenStatements[8] = { from = 5, to = 0 }
 
-		Fire("DiplomacySessionClosed", 7)
+		Helpers.Fire(env.Events, "DiplomacySessionClosed", 7)
 
 		assert.same({ [8] = { from = 5, to = 0 } }, env.SentientSystems_OpenStatements)
 	end)
@@ -303,13 +280,13 @@ describe("the popups", function()
 		SetPlayers({ [0] = Player(0, true, true), [5] = Player(5, false, true) })
 
 		SetLocalPlayer(0)
-		Fire("GameCoreEventPublishComplete")
-		Fire("LoadScreenClose")
-		Fire("UIIdle")
+		Helpers.Fire(env.Events, "GameCoreEventPublishComplete")
+		Helpers.Fire(env.Events, "LoadScreenClose")
+		Helpers.Fire(env.Events, "UIIdle")
 		SetLocalPlayer(5)
-		Fire("GameCoreEventPublishComplete")
-		Fire("LoadScreenClose")
-		Fire("UIIdle")
+		Helpers.Fire(env.Events, "GameCoreEventPublishComplete")
+		Helpers.Fire(env.Events, "LoadScreenClose")
+		Helpers.Fire(env.Events, "UIIdle")
 
 		assert.equal(3, sweeps)
 	end)
@@ -323,13 +300,9 @@ describe("the popups", function()
 		SetPlayers({ [0] = Player(0, true, true), [5] = Player(5, false, true) })
 
 		SetLocalPlayer(0)
-		for _, handler in ipairs(env.LuaEvents.OnRaisePopupInGame.handlers) do
-			handler("UnitCaptured", {})
-		end
+		Helpers.Fire(env.LuaEvents, "OnRaisePopupInGame", "UnitCaptured", {})
 		SetLocalPlayer(5)
-		for _, handler in ipairs(env.LuaEvents.OnRaisePopupInGame.handlers) do
-			handler("UnitCaptured", {})
-		end
+		Helpers.Fire(env.LuaEvents, "OnRaisePopupInGame", "UnitCaptured", {})
 
 		assert.same({ "UnitCaptured" }, noted)
 	end)
@@ -345,9 +318,9 @@ describe("the popups", function()
 		end
 		SetPlayers({ [0] = Player(0, true, true), [5] = Player(5, false, true) })
 
-		Fire("UnitCaptured", 0, 77, 0, 5)
-		Fire("UnitCaptured", 5, 78, 5, 0)
-		Fire("UnitCaptured", 5, 79, 5, 63)
+		Helpers.Fire(env.Events, "UnitCaptured", 0, 77, 0, 5)
+		Helpers.Fire(env.Events, "UnitCaptured", 5, 78, 5, 0)
+		Helpers.Fire(env.Events, "UnitCaptured", 5, 79, 5, 63)
 
 		assert.same({ { "lost", 0, 5 }, { "captured", 0, 5 } }, noted)
 	end)
@@ -360,8 +333,8 @@ describe("the popups", function()
 		end
 		SetPlayers({ [0] = Player(0, true, true), [5] = Player(5, false, true) })
 
-		Fire("GoodyHutReward", 0, 196608, 11, 12)
-		Fire("GoodyHutReward", 5, 22, 11, 12)
+		Helpers.Fire(env.Events, "GoodyHutReward", 0, 196608, 11, 12)
+		Helpers.Fire(env.Events, "GoodyHutReward", 5, 22, 11, 12)
 
 		assert.same({ { 0, 196608, 12 } }, noted)
 	end)
@@ -374,8 +347,8 @@ describe("the popups", function()
 		end
 		SetPlayers({ [0] = Player(0, true, true), [5] = Player(5, false, true) })
 
-		Fire("PostTourismBomb", 0, 21, 4, 5, 2, 1000)
-		Fire("PostTourismBomb", 5, 22, 4, 5, 2, 1000)
+		Helpers.Fire(env.Events, "PostTourismBomb", 0, 21, 4, 5, 2, 1000)
+		Helpers.Fire(env.Events, "PostTourismBomb", 5, 22, 4, 5, 2, 1000)
 
 		assert.same({ { 0, 21, 2, 1000 } }, noted)
 	end)
@@ -389,9 +362,9 @@ describe("the popups", function()
 		SetPlayers({ [0] = Player(0, true, true), [5] = Player(5, false, true) })
 
 		SetLocalPlayer(0)
-		Fire("LoadGameViewStateDone")
+		Helpers.Fire(env.Events, "LoadGameViewStateDone")
 		SetLocalPlayer(5)
-		Fire("LoadGameViewStateDone")
+		Helpers.Fire(env.Events, "LoadGameViewStateDone")
 
 		assert.equal(1, turnedOff)
 	end)
@@ -435,25 +408,25 @@ end)
 
 describe("the load signal", function()
 	it("prints LOAD_READY when the loading screen shows its button", function()
-		Fire("LoadGameViewStateDone")
+		Helpers.Fire(env.Events, "LoadGameViewStateDone")
 
 		assert.same({ "[SENTIENTSYSTEMS] LOAD_READY" }, env.printed)
 	end)
 
 	it("prints GAME_READY with the turn when the loading screen closes", function()
-		Fire("LoadScreenClose")
+		Helpers.Fire(env.Events, "LoadScreenClose")
 
 		assert.same({ "[SENTIENTSYSTEMS] GAME_READY 12" }, env.printed)
 	end)
 
 	it("turns off auto-start when the loading screen closes", function()
-		Fire("LoadScreenClose")
+		Helpers.Fire(env.Events, "LoadScreenClose")
 
 		assert.is_false(env.autoStart)
 	end)
 
 	it("prints GAME_EXIT with the turn on an exit to the main menu", function()
-		Fire("ExitToMainMenu")
+		Helpers.Fire(env.Events, "ExitToMainMenu")
 
 		assert.same({ "[SENTIENTSYSTEMS] GAME_EXIT 12" }, env.printed)
 	end)
