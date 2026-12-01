@@ -15,7 +15,7 @@ export interface Frame {
 	strings: string[];
 }
 
-export const HEADER_BYTES = 8;
+const HEADER_BYTES = 8;
 
 // No real reply comes near this. The probe's largest output test prints
 // 1,000,000 characters. A bigger length means the header is garbage, and

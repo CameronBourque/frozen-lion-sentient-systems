@@ -3,7 +3,7 @@
 
 import type { LogFields, Logger, LogLevel } from "./log.js";
 
-export const TAG = "[SENTIENTSYSTEMS]";
+const TAG = "[SENTIENTSYSTEMS]";
 
 export type CoreEvent =
 	// again is true when the game starts a turn that already started, as it

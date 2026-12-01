@@ -10,8 +10,6 @@ A scan of `packages/core/bridge/src/` found 97 exports that no other source file
 - the exports of `src/agents/prompt.ts`, which the agent loop will call,
 - types that only describe a public function's parameters or result.
 
-Four exports have no users outside their own file, not even tests: `TAG` in `src/events.ts`, `CACHE_MAX_AGE_MS` in `src/model/model-facts.ts`, `HEADER_BYTES` in `src/tuner/framing.ts`, and `MCP_PATH` in `src/mcp/http.ts`. They only need `export` dropped.
-
 The rest are helpers behind a public call that already takes its input and output as parameters, so a test can reach them through it:
 
 | File | Public call | Helpers that tests call |

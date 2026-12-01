@@ -40,7 +40,7 @@ const PRICED = z.object({
 });
 
 // Prices change rarely, and the list is about a megabyte.
-export const CACHE_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+const CACHE_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 
 // OpenRouter names a model "anthropic/claude-opus-5.5" where Anthropic's API
 // says "claude-opus-5-5", so a dot and a dash count as the same.

@@ -11,7 +11,7 @@ import type { ToolContext } from "./context.js";
 
 // Loopback only, so no other machine can call the tools.
 export const MCP_HOST = "127.0.0.1";
-export const MCP_PATH = "/mcp";
+const MCP_PATH = "/mcp";
 
 export interface McpHttp {
 	url: string;
