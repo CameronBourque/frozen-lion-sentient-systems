@@ -6,7 +6,7 @@ Add each new debt as a file, and list it in a table of File and Debt, in the ord
 
 | File | Debt |
 | --- | --- |
-| [congress-vote-turn-end.md](congress-vote-turn-end.md) | `vote_in_congress` ends the game turn, but the agent loop plays on and can lose the next turn |
+| [congress-vote-turn-end.md](congress-vote-turn-end.md) | The core mod takes a second vote or an `end_turn` after a `vote_in_congress` ends the turn |
 | [headless-run-mode.md](headless-run-mode.md) | Without a terminal, the bridge plays in API key mode even when the saved model is on a plan |
 | [evaluate-several-logs.md](evaluate-several-logs.md) | `npm run evaluate` reads one log file, but a full game spans several |
 | [stash-overlap.md](stash-overlap.md) | Two stash reads at the same time can get each other's JSON |

@@ -37,7 +37,11 @@ export interface AgentRunner {
 	runTurn: (turn: RunnerTurn, signal: AbortSignal) => Promise<RunnerResult>;
 }
 
-const END_TURN = "end_turn";
+export const END_TURN = "end_turn";
+
+// The tools that end the game turn when they go through. A congress vote ends
+// the turn too, so the player can't vote again.
+const TURN_ENDING_TOOLS = new Set([END_TURN, "vote_in_congress"]);
 
 export const NUDGE = "You wrote no tool call. Take your next action, or call end_turn when you are done.";
 
@@ -74,9 +78,9 @@ export function beforeCall({ signal }: TurnRun): TurnEnd | undefined {
 	return signal.aborted ? { aborted: true } : undefined;
 }
 
-// Logs a call that ran, and returns the end it brings, if any. Once end_turn
-// goes through, it's another player's turn, so no later call runs, and none
-// runs past a limit.
+// Logs a call that ran, and returns the end it brings, if any. Once a
+// turn-ending tool goes through, it's another player's turn, so no later call
+// runs, and none runs past a limit.
 export async function afterCall(run: TurnRun, name: string, input: unknown, output: ToolOutput): Promise<TurnEnd | undefined> {
 	const { agent, context, signal, actions, tally } = run;
 	const { client, logger } = context;
@@ -87,7 +91,7 @@ export async function afterCall(run: TurnRun, name: string, input: unknown, outp
 
 	logger.debug("tool_call", `${name}: ${outcome}`, { player: agent.playerID, tool: name, input, ok: !output.isError, ...(output.isError ? { failure: output.text } : {}) });
 
-	if (name === END_TURN && !output.isError) {
+	if (TURN_ENDING_TOOLS.has(name) && !output.isError) {
 		return { ended: true };
 	}
 
