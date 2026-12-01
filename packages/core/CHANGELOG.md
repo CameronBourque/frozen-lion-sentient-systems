@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.49.1](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.49.0...core-v0.49.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* **core:** end the turn cleanly after a congress vote ([#183](https://github.com/CameronBourque/frozen-lion-sentient-systems/issues/183)) ([77a84e9](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/77a84e93552f487dd38ade463f4845172f06b852))
+
 ## [0.49.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.48.0...core-v0.49.0) (2026-12-01)
 
 
