@@ -147,8 +147,15 @@ end
 -- The order files add theirs below.
 local ACTIONS = {}
 
-function SentientSystems_AddUnitAction(name, action)
+-- The event that shows each action's effect, by name, where a running game
+-- confirmed one. The other actions wait a fixed time. See
+-- docs/findings/actions/action-timing.md.
+local ACTION_EVENTS = {}
+
+-- Adds a unit action, with the event that ends its watch, or nil.
+function SentientSystems_AddUnitAction(name, action, event)
 	ACTIONS[name] = action
+	ACTION_EVENTS[name] = event
 end
 
 -- Returns whether the kind of unit in the row can pillage and plunder: it has
@@ -170,23 +177,10 @@ SentientSystems_Include("SentientSystemsCore_ActionsUnitAir")
 SentientSystems_Include("SentientSystemsCore_ActionsUnitTransport")
 SentientSystems_Include("SentientSystemsCore_ActionsUnitAttacks")
 
--- The event that shows each order's effect, where a running game confirmed
--- one. The other orders wait a fixed time. See
--- docs/findings/actions/action-timing.md.
-local ORDER_EVENTS = {
-	alert = "UnitActivityChanged",
-	fortify = "UnitActivityChanged",
-	-- It fires after the new city's events, so the city is there to read.
-	found_city = "UnitRemovedFromMap",
-	heal = "UnitActivityChanged",
-	sleep = "UnitActivityChanged",
-	wake = "UnitActivityChanged",
-}
-
 -- Returns the watch for an order that worked. found_city also names the
 -- settler's tile, where the new city stands.
 local function GetOrderWatch(playerID, unit, action)
-	local watch = SentientSystems_WatchUnit(playerID, unit:GetID(), ORDER_EVENTS[action])
+	local watch = SentientSystems_WatchUnit(playerID, unit:GetID(), ACTION_EVENTS[action])
 
 	if action == "found_city" then
 		watch.cityAt = { x = unit:GetX(), y = unit:GetY() }

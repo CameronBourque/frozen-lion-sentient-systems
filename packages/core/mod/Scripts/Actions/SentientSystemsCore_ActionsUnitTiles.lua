@@ -154,6 +154,8 @@ local function Improve(unit, improvementType)
 	return GetImproveFailure(unit, improvementType, improvements)
 end
 
+-- UnitRemovedFromMap fires after the new city's events, so the city is there
+-- to read when the watch ends.
 SentientSystems_AddUnitAction("found_city", function(_, unit)
 	return SentientSystems_DoOperation(unit, "found_city", "UNITOPERATION_FOUND_CITY", {
 		kind = function(row)
@@ -161,7 +163,7 @@ SentientSystems_AddUnitAction("found_city", function(_, unit)
 		end,
 		hint = GetFoundCityHint,
 	})
-end)
+end, "UnitRemovedFromMap")
 
 -- Pillage takes the tile's improvement or district, and when the game won't
 -- but a road is there to take, it pillages the road. UnitPanel.lua lists them
