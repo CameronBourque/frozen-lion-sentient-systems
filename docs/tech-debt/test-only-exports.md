@@ -1,10 +1,10 @@
 # Test-only exports
 
-Some bridge files export inner helpers only so tests can call them. Test each file through its public calls instead, and make the helpers private, so a file's insides can change without a change to its tests. Then a lint check stops new ones.
+Bridge files used to export inner helpers only so tests could call them. Their tests now go through the public calls, and the helpers are private, so a file's insides can change without a change to its tests. A lint check would stop new ones.
 
 ## Now
 
-A check that reads the imports of `packages/core/bridge/src/` and the scripts finds the exports that no other source file or script imports. Some are fine as they are:
+No file in `packages/core/bridge/src/` exports a helper that only its tests import. Some exports that no other source file or script imports are fine as they are:
 
 - the schemas that `test/contract.test.ts` checks the Lua fixtures with, such as `STATE` and `SEARCH`,
 - the exports of `src/agents/prompt.ts`, which the agent loop will call,
@@ -12,23 +12,16 @@ A check that reads the imports of `packages/core/bridge/src/` and the scripts fi
 
 `src/model/menu.ts` exports `startMenu`, `moveMenu`, `menuLines`, `keyAction`, `screenRows`, and `WINDOW_SIZE`, because `askMenu` needs a terminal. [code.md](../rules/code.md#conventions) asks for that split, so it stays.
 
-These exports are imported only by tests:
-
-| File | Exports that only tests import |
-| --- | --- |
-| `src/config.ts` | `NO_MODEL` |
-| `src/load-config.ts` | `keyWarning` |
+Nothing stops a new export that only tests import.
 
 ## Proposal
 
-For each file in the table, rewrite its tests to go through its public calls, then drop `export` from the helpers. One commit per file.
+Add a check to `npm run lint`, in `scripts/`, that fails on an export that no other source file or script imports, with an allow list for the kinds of export above that stay. It reads imports with regexes, so it also fails on an import or export form it can't read.
 
-Then add a check to `npm run lint`, in `scripts/`, that fails on an export that no other source file or script imports, with an allow list for the kinds of export above that stay. It reads imports with regexes, so it also fails on an import or export form it can't read.
+## Tasks
 
-## Questions
-
-- Nine test files build configs with `NO_MODEL`. Do they each write the empty model out, or share one in a test helper?
+- Add the check, its tests, and its rules in [code.md](../rules/code.md#lint).
 
 ## Done when
 
-No file in the table exports a helper that only its tests use, and `npm run lint` fails on a new one.
+`npm run lint` fails on a new export that only tests import.

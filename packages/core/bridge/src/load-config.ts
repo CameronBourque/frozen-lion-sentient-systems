@@ -161,7 +161,7 @@ export function saveModel(file: string, model: ModelSetting): string | undefined
 
 // A warning when no provider has a key, since agents can't call a model without
 // one.
-export function keyWarning(config: Config, file: string): string | undefined {
+function keyWarning(config: Config, file: string): string | undefined {
 	const hasKey = Object.values(config.providers).some((provider) => provider.apiKey !== "");
 
 	return hasKey ? undefined : `No provider has an API key, so agents can't play yet. Add one in ${file}, or set ${Object.values(KEY_VARIABLES).join(", ")}`;

@@ -4,32 +4,15 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
-import { DEFAULT_JOURNAL_ENTRIES, DEFAULT_LIMITS, DEFAULT_MCP_PORT, NO_MODEL, NO_PRICE } from "../src/config.js";
-import { type Runtime, keyWarning, saveModel, startConfig } from "../src/load-config.js";
+import { DEFAULT_JOURNAL_ENTRIES, DEFAULT_LIMITS, DEFAULT_MCP_PORT, NO_PRICE } from "../src/config.js";
+import { NO_MODEL } from "./no-model.js";
+import { type Runtime, saveModel, startConfig } from "../src/load-config.js";
 
 // The file the bridge looks for when --config doesn't name one.
 const CONFIG_NAME = "sentient-systems.yaml";
 
 // The example the bridge writes for a missing file, as it loads.
 const EXAMPLE = { schemaVersion: 1, logLevel: "decisions", providers: { anthropic: { apiKey: "" }, openai: { apiKey: "" }, google: { apiKey: "" }, xai: { apiKey: "" } }, model: NO_MODEL, mcpPort: DEFAULT_MCP_PORT, journalEntries: DEFAULT_JOURNAL_ENTRIES, limits: DEFAULT_LIMITS };
-
-describe("keyWarning", () => {
-	test("warns when no provider has a key, and names the file", () => {
-		const config = { schemaVersion: 1 as const, logLevel: "decisions" as const, providers: { anthropic: { apiKey: "" } }, model: NO_MODEL, mcpPort: DEFAULT_MCP_PORT, journalEntries: DEFAULT_JOURNAL_ENTRIES, limits: DEFAULT_LIMITS };
-
-		expect(keyWarning(config, "C:/bridge/sentient-systems.yaml")).toContain("C:/bridge/sentient-systems.yaml");
-	});
-
-	test("warns when there are no providers", () => {
-		expect(keyWarning({ schemaVersion: 1, logLevel: "decisions", providers: {}, model: NO_MODEL, mcpPort: DEFAULT_MCP_PORT, journalEntries: DEFAULT_JOURNAL_ENTRIES, limits: DEFAULT_LIMITS }, "x.yaml")).toBeDefined();
-	});
-
-	test("lets a config with one key through", () => {
-		const config = { schemaVersion: 1 as const, logLevel: "decisions" as const, providers: { anthropic: { apiKey: "" }, openai: { apiKey: "key" } }, model: NO_MODEL, mcpPort: DEFAULT_MCP_PORT, journalEntries: DEFAULT_JOURNAL_ENTRIES, limits: DEFAULT_LIMITS };
-
-		expect(keyWarning(config, "x.yaml")).toBeUndefined();
-	});
-});
 
 describe("startConfig", () => {
 	let folder: string;
@@ -76,6 +59,18 @@ describe("startConfig", () => {
 			warnings: [],
 			environmentKeys: ["anthropic"],
 		});
+	});
+
+	test("warns when no provider has a key, and names the file", () => {
+		fs.writeFileSync(path.join(folder, CONFIG_NAME), "schemaVersion: 1\nproviders:\n  anthropic:\n    apiKey: \"\"");
+
+		expect(start()).toMatchObject({ ok: true, warnings: [expect.stringContaining(path.join(folder, CONFIG_NAME)) as unknown] });
+	});
+
+	test("has no warnings for a config with one key among blank ones", () => {
+		fs.writeFileSync(path.join(folder, CONFIG_NAME), "schemaVersion: 1\nproviders:\n  anthropic:\n    apiKey: \"\"\n  openai:\n    apiKey: key");
+
+		expect(start()).toMatchObject({ ok: true, warnings: [] });
 	});
 
 	test("has no warnings for a config with a key", () => {

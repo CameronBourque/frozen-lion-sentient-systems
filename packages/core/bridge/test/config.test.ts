@@ -1,7 +1,8 @@
 // Tests for config.ts.
 
 import { describe, expect, test } from "vitest";
-import { DEFAULT_JOURNAL_ENTRIES, DEFAULT_LIMITS, DEFAULT_MCP_PORT, NO_MODEL, NO_PRICE, parseConfig, withEnvironmentKeys, withModel } from "../src/config.js";
+import { DEFAULT_JOURNAL_ENTRIES, DEFAULT_LIMITS, DEFAULT_MCP_PORT, NO_PRICE, parseConfig, withEnvironmentKeys, withModel } from "../src/config.js";
+import { NO_MODEL } from "./no-model.js";
 
 // Returns the errors for a file the test expects to fail.
 function errorsFor(text: string): string[] {
