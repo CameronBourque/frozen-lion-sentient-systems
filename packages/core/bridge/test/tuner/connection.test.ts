@@ -4,7 +4,7 @@ import { once } from "node:events";
 import net from "node:net";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { type ConnectionEvents, TunerConnection } from "../../src/tuner/connection.js";
-import { encodeFrame, FrameError, Tag } from "../../src/tuner/framing.js";
+import { encodeFrame, Tag } from "../../src/tuner/framing.js";
 import { appReply } from "./captured.js";
 import { FakeGame } from "./fake-game.js";
 
@@ -77,7 +77,7 @@ describe("TunerConnection", () => {
 
 		const [error] = await next("disconnected");
 
-		expect(error).toBeInstanceOf(FrameError);
+		expect(error).toMatchObject({ name: "FrameError" });
 		expect(connection.connected).toBe(false);
 	});
 
