@@ -6,8 +6,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { type Config, DEFAULT_JOURNAL_ENTRIES, DEFAULT_LIMITS, DEFAULT_MCP_PORT, type ModelSetting, NO_MODEL, NO_PRICE } from "../../src/config.js";
-import { CONFIG_NAME, EXAMPLE_CONFIG, loadConfig } from "../../src/load-config.js";
+import { type Config, DEFAULT_JOURNAL_ENTRIES, DEFAULT_LIMITS, DEFAULT_MCP_PORT, type ModelSetting, NO_MODEL, NO_PRICE, parseConfig } from "../../src/config.js";
+import { startConfig } from "../../src/load-config.js";
 import { Logger } from "../../src/log.js";
 import { type ChooseIo, chooseModel } from "../../src/model/choose.js";
 import type { CallModeSupport } from "../../src/model/providers/provider.js";
@@ -18,12 +18,15 @@ const FACTS: ChooseIo["facts"] = () => Promise.resolve({ ok: true, facts: { "ope
 
 let folder: string;
 let file: string;
+// The example config the bridge writes, which each test starts from.
+let example: string;
 let logger: Logger;
 
 beforeEach(() => {
 	folder = fs.mkdtempSync(path.join(os.tmpdir(), "sentient-systems-"));
-	file = path.join(folder, CONFIG_NAME);
-	fs.writeFileSync(file, EXAMPLE_CONFIG);
+	file = path.join(folder, "sentient-systems.yaml");
+	startConfig({ args: ["--config", file], cwd: folder, execPath: "", isExecutable: false, env: {} });
+	example = fs.readFileSync(file, "utf8");
 	logger = new Logger("debug", "");
 });
 
@@ -49,7 +52,7 @@ describe("in a terminal", () => {
 		const picked = { mode: "api-key", provider: "openai", id: "model-a", effort: "provider-default", price: NO_PRICE };
 
 		expect(config.model).toEqual(picked);
-		expect(loadConfig(file)).toMatchObject({ result: "loaded", config: { model: picked } });
+		expect(parseConfig(fs.readFileSync(file, "utf8"))).toMatchObject({ ok: true, config: { model: picked } });
 		expect(info).toHaveBeenCalledWith("model_chosen", "Agents use openai model-a in API key mode, with provider-default effort", { mode: "api-key", provider: "openai", id: "model-a", effort: "provider-default" });
 	});
 
@@ -110,13 +113,13 @@ describe("in a terminal", () => {
 
 		expect(await chooseModel(configWith(saved), file, logger, { ask: use, providers: failing, facts: FACTS })).toBe("api-key");
 		expect(info).toHaveBeenCalledWith("model_chosen", expect.stringMatching(/^Agents use openai model-a in API key mode/), expect.objectContaining({ mode: "api-key" }));
-		expect(fs.readFileSync(file, "utf8")).toBe(EXAMPLE_CONFIG);
+		expect(fs.readFileSync(file, "utf8")).toBe(example);
 	});
 
 	test("warns when it can't save the choice", async () => {
 		const warn = vi.spyOn(logger, "warn");
 
-		await chooseModel(configWith(NO_MODEL), path.join(folder, "missing", CONFIG_NAME), logger, { ask: FIRST_ROWS, providers: LISTING, facts: FACTS });
+		await chooseModel(configWith(NO_MODEL), path.join(folder, "missing", "sentient-systems.yaml"), logger, { ask: FIRST_ROWS, providers: LISTING, facts: FACTS });
 
 		expect(warn).toHaveBeenCalledWith("model_warning", expect.stringMatching(/^Couldn't save the model/));
 	});
@@ -147,6 +150,6 @@ describe("without a terminal", () => {
 		await chooseModel(configWith(NO_MODEL), file, logger, { providers: LISTING, facts: FACTS });
 
 		expect(warn).toHaveBeenCalledWith("model_warning", expect.stringMatching(/^No model is picked/));
-		expect(fs.readFileSync(file, "utf8")).toBe(EXAMPLE_CONFIG);
+		expect(fs.readFileSync(file, "utf8")).toBe(example);
 	});
 });
