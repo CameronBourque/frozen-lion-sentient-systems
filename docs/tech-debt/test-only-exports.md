@@ -10,21 +10,23 @@ A scan of `packages/core/bridge/src/` found 97 exports that no other source file
 - the exports of `src/agents/prompt.ts`, which the agent loop will call,
 - types that only describe a public function's parameters or result.
 
+Four exports have no users outside their own file, not even tests: `TAG` in `src/events.ts`, `CACHE_MAX_AGE_MS` in `src/model/model-facts.ts`, `HEADER_BYTES` in `src/tuner/framing.ts`, and `MCP_PATH` in `src/mcp/http.ts`. They only need `export` dropped.
+
 The rest are helpers behind a public call that already takes its input and output as parameters, so a test can reach them through it:
 
 | File | Public call | Helpers that tests call |
 | --- | --- | --- |
-| `src/events.ts` | `readLine` | `parseLine`, `stripState`, `TAG` |
 | `src/log.ts` | `Logger` | `makeRecord`, `hideHome`, `writesLevel`, `formatConsole` |
 | `src/load-config.ts` | `startConfig` | `findConfigPath`, `loadConfig`, `CONFIG_NAME`, `EXAMPLE_CONFIG` |
 | `src/model/client.ts` | `callModel` | `modelFailure`, `MAX_RETRIES` |
-| `src/model/model-facts.ts` | `cachedFacts` | `fetchFacts`, `MODELS_URL`, `CACHE_MAX_AGE_MS` |
-| `src/model/usage.ts` | `logModelCall` | `callCost` |
+| `src/model/model-facts.ts` | `cachedFacts` | `fetchFacts`, `MODELS_URL` |
 | `src/tuner/client.ts` | `TunerClient` | `parseStates`, `TunerStateError` |
-| `src/tuner/framing.ts` | `encodeFrame`, `FrameDecoder` | `HEADER_BYTES`, `MAX_PAYLOAD_BYTES`, `FrameError` |
+| `src/tuner/framing.ts` | `encodeFrame`, `FrameDecoder` | `MAX_PAYLOAD_BYTES`, `FrameError` |
 | `src/lookup/lookup.ts` | `lookup` and the other readers | `luaString` |
-| `src/mcp/http.ts` | `startMcpHttp` | `mcpUrl`, `MCP_HOST`, `MCP_PATH` |
+| `src/mcp/http.ts` | `startMcpHttp` | `mcpUrl`, `MCP_HOST` |
 | `src/mcp/action.ts` | `registerAction` | `REASON_MAX_LENGTH` |
+
+`test/evaluation/game-lines.ts` builds log fixtures with `makeRecord`, and `test/model/choose.test.ts` uses the `src/load-config.ts` helpers, so those files change along with their own tests.
 
 `src/model/menu.ts` exports `startMenu`, `moveMenu`, `menuLines`, and `keyAction`, because `askMenu` needs a terminal. [code.md](../rules/code.md#conventions) asks for that split, so it stays.
 
@@ -36,7 +38,7 @@ Add a check to `npm run lint`, in `scripts/`, that fails on an export that no ot
 
 ## Questions
 
-- Does a helper with many cases, such as `parseLine` with every event kind, read better through `readLine` with a fake logger, or does it keep its own tests?
+- Does a helper with many cases, such as `makeRecord` with its 17 calls in tests, read better through `Logger` with a fake output, or does it keep its own tests?
 - Does the check read imports with the TypeScript compiler API, or is a search for each name enough?
 
 ## Done when
