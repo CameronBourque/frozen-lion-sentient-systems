@@ -3,9 +3,7 @@
 // loop and the metrics use it, so they spend no tokens.
 
 import { callTool } from "../../mcp/in-process.js";
-import { type AgentRunner, type TurnEnd, type TurnRun, afterCall, beforeCall, startRun } from "./shared.js";
-
-const END_TURN = "end_turn";
+import { type AgentRunner, END_TURN, type TurnEnd, type TurnRun, afterCall, beforeCall, startRun } from "./shared.js";
 
 // The narrator panel shows it, as it shows a model's reason.
 const END_TURN_ONLY_REASON = "Ending the turn with no model, for a test run.";

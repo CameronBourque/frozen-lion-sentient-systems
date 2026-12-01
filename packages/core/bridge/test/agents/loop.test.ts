@@ -165,6 +165,37 @@ test("the calls after an end_turn that goes through don't run", async () => {
 	expect(fs.existsSync(path.join(folder, "plan.md"))).toBe(false);
 });
 
+test("a congress vote that goes through ends the turn, and the model isn't called again", async () => {
+	const info = vi.spyOn(logger, "info");
+	const vote: Content = { type: "tool-call", toolCallId: "call-1", toolName: "vote_in_congress", input: JSON.stringify({ reason: REASON, votes: [] }) };
+	const model = scripted([reply([vote]), reply([endTurn("call-2", false)])]);
+
+	answerStash(game, {
+		"SentientSystems_GetState(3)": MINIMAL_STATE,
+		"SentientSystems_VoteInCongress(3, {})": { ok: true },
+	});
+
+	expect(await playTurn(await agent(), context(model))).toEqual({ ended: true });
+	expect(model.doStreamCalls).toHaveLength(1);
+	expect(lua().some((text) => text.includes("SentientSystems_EndTurn"))).toBe(false);
+	expect(info).toHaveBeenCalledWith("turn_ended", "Player 3 ended turn 1", { player: 3, turn: 1 });
+});
+
+test("a congress vote that fails goes back to the model, and the turn plays on", async () => {
+	const vote: Content = { type: "tool-call", toolCallId: "call-1", toolName: "vote_in_congress", input: JSON.stringify({ reason: REASON, votes: [] }) };
+	const model = scripted([reply([vote]), reply([endTurn("call-2", true)])]);
+
+	answerStash(game, {
+		"SentientSystems_GetState(3)": MINIMAL_STATE,
+		"SentientSystems_VoteInCongress(3, {})": { ok: false, reason: "There is no World Congress session to vote in." },
+		"SentientSystems_EndTurn(3, true)": { ok: true },
+	});
+
+	expect(await playTurn(await agent(), context(model))).toEqual({ ended: true });
+	expect(model.doStreamCalls).toHaveLength(2);
+	expect(forcedEnds()).toHaveLength(1);
+});
+
 test("a reply with no tool call gets a nudge, and the model acts", async () => {
 	const model = scripted([reply([{ type: "text", text: "Let me think." }]), reply([endTurn("call-1", true)])]);
 

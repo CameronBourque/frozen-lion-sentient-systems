@@ -14,7 +14,11 @@ The screen's **Accept** sends one `WORLD_CONGRESS_RESOLUTION_VOTE` for each reso
 
 The submit alone clears the session blocker, but no player acts after voting. Without the end turn, the agent's end turn action would refuse, since it had already ended that turn number before the session. See [congress-popups.md](../../../../findings/actions/congress-popups.md).
 
-Its reasons, in order, name no session to vote in, votes that aren't a list, a vote that isn't a table, and an item voted on twice.
+The action ends the turn through `SentientSystems_RequestEndTurn`, so the [end turn action](turn.md#end-the-turn) refuses a call after the vote. It also keeps the turn of the vote, and refuses a second vote in that turn.
+
+The session can still show before the turn changes, and a second submit breaks the votes and the Favor they cost.
+
+Its reasons, in order, name a vote already made this turn, no session to vote in, votes that aren't a list, a vote that isn't a table, and an item voted on twice.
 
 For a resolution, they name an option that isn't A or B and a target index out of range. For a proposal, they name one that isn't on the floor, with those that are. For either, they name a number of votes outside 1 to the most the session allows.
 
@@ -51,7 +55,9 @@ On the bridge, `RESOLUTION_OPTION` in `src/schemas.ts` holds the same letters fo
 | One action casts every vote and submits | The screen sends the votes as one batch, and the Favor check needs all of them |
 | A vote's type says whether it is on a resolution or a proposal | The agent copies the type from the choice, and the two never share one |
 | A resolution's target is the index of one of its targets | Targets can be players, resources, or great person classes, and the index names any of them |
-| The vote action ends the turn after the submit, as the screen's **Submit** does | No player acts after voting, and the end turn action refuses a turn number it already ended before the session |
+| The vote action ends the turn after the submit, as the screen's **Submit** does | No player acts after voting, and the end turn action refuses a turn number it already ended before the session. A player who submits again breaks the votes and their Favor |
+| The vote keeps its own turn, apart from the end turn request | The session reopens a turn the player already ended, so the end turn request's turn can't refuse the first vote |
+| The bridge's agent loop ends the agent's turn after a vote that goes through | The game turn is over, so a later call would end the next turn before the agent reads it, or vote again |
 | A vote names a proposal by its type and target | The agent copies both from the choice, and the action finds the sender the request needs |
 | A proposal takes the type, not its hash | The agent copies the type from the choice, and the action finds the hash in `GameInfo.Discussions` |
 | Proposing marks the congress as looked at | The screen does so when it closes, and an agent has no screen to close |

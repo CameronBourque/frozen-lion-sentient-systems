@@ -156,6 +156,19 @@ test("an end turn that goes through ends the turn, and the calls after it don't 
 	expect(fs.existsSync(path.join(folder, "plan.md"))).toBe(false);
 });
 
+test("a congress vote that goes through ends the turn, and the calls after it don't run", async () => {
+	answerStash(game, {
+		"SentientSystems_GetState(3)": MINIMAL_STATE,
+		"SentientSystems_VoteInCongress(3, {})": { ok: true },
+	});
+
+	const { fake, result } = await play({ calls: [{ name: "vote_in_congress", input: { reason: REASON, votes: [] } }, END_TURN] });
+
+	expect(result).toEqual({ ended: true });
+	expect(fake.called).toEqual(["vote_in_congress"]);
+	expect(lua().some((text) => text.includes("SentientSystems_EndTurn"))).toBe(false);
+});
+
 test("a blocked end turn goes back to the model, which acts and tries again", async () => {
 	const debug = vi.spyOn(logger, "debug");
 	const answer = game.onCommand;

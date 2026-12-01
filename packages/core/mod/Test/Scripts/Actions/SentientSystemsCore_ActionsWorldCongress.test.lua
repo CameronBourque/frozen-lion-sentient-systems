@@ -111,6 +111,33 @@ describe("SentientSystems_VoteInCongress", function()
 	it("fails for an ID with no player", function()
 		assert.equal(Failed("VoteInCongress failed: no player 3"), Load().SentientSystems_VoteInCongress(3, {}))
 	end)
+
+	it("refuses a second vote in the turn it ended, while the session still shows", function()
+		local env = Load()
+
+		env.SentientSystems_VoteInCongress(0, {})
+
+		assert.equal(Failed("You already voted and ended turn 1. Wait for your next turn."), env.SentientSystems_VoteInCongress(0, {}))
+		assert.same(Requests(env, {}), env.requests)
+	end)
+
+	it("refuses an end turn after the vote ended the turn", function()
+		local env = Load()
+
+		env.SentientSystems_VoteInCongress(0, {})
+
+		assert.equal(Failed("You already ended turn 1. Wait for your next turn."), env.SentientSystems_EndTurn(0, true))
+		assert.same(Requests(env, {}), env.requests)
+	end)
+
+	it("votes in a session that reopened a turn the player already ended", function()
+		local env = Load()
+
+		env.SentientSystems_EndTurn(0, true)
+
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_VoteInCongress(0, {})))
+		assert.same(env.ActionTypes.ACTION_ENDTURN, env.requests[#env.requests].action)
+	end)
 end)
 
 describe("SentientSystems_VoteInCongress in a regular session", function()

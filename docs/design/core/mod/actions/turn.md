@@ -20,6 +20,8 @@ The open session comes from `SentientSystems_FindOpenSession`, which the war and
 
 The action keeps the turn of its last request, and fails for a second call in that turn, with or without `force`. The turn is kept in the UI script's Lua state, so a reload clears it.
 
+`SentientSystems_RequestEndTurn` sends the request and keeps its turn. The [vote action](world-congress.md#vote-in-a-session) ends the turn through it too, so an end turn after a vote fails the same way.
+
 The turn signal's handler also clears it, because the game can cancel the end of a turn and start the same turn again.
 
 Its reasons, in order, name a turn already ended, an open session, then the blockers, each with the choice that resolves it, and the IDs of the units that need orders.

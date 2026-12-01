@@ -4,6 +4,12 @@
 
 SentientSystems_Include("SentientSystemsCore_WorldCongress")
 
+-- The turn of the last vote, which ended it. The session can still show
+-- before the turn changes, and a second submit breaks the votes and their
+-- Favor. The end turn request has its own record, since the session reopens
+-- a turn the player already ended.
+local votedTurn = nil
+
 local function NameProposal(type, target)
 	return tostring(type) .. " with target " .. tostring(target)
 end
@@ -171,6 +177,12 @@ end
 
 local function VoteInCongress(playerID, votes)
 	local player = SentientSystems_GetPlayer(playerID)
+	local turn = Game.GetCurrentGameTurn()
+
+	if votedTurn == turn then
+		return "You already voted and ended turn " .. turn .. ". Wait for your next turn."
+	end
+
 	local session = SentientSystems_GetCongressSession(player)
 
 	if session == nil then
@@ -199,7 +211,8 @@ local function VoteInCongress(playerID, votes)
 	-- The screen submits after its votes, with any proposal left out as an
 	-- abstention, then ends the turn. No player acts after voting.
 	UI.RequestPlayerOperation(playerID, PlayerOperations.WORLD_CONGRESS_SUBMIT_TURN, {})
-	UI.RequestAction(ActionTypes.ACTION_ENDTURN)
+	SentientSystems_RequestEndTurn()
+	votedTurn = turn
 
 	return nil
 end
