@@ -36,6 +36,19 @@ describe("SentientSystems_RunAction", function()
 	end)
 end)
 
+describe("SentientSystems_Watched", function()
+	it("returns the failure of an action that failed", function()
+		assert.equal("No moves left.", env.SentientSystems_Watched("No moves left.", { event = "UnitMoveComplete" }))
+	end)
+
+	it("returns nil and the watch of an action that worked", function()
+		local failure, fields = env.SentientSystems_Watched(nil, { event = "UnitMoveComplete" })
+
+		assert.is_nil(failure)
+		assert.same({ watch = { event = "UnitMoveComplete" } }, fields)
+	end)
+end)
+
 describe("SentientSystems_HasTile", function()
 	local TILES = { { x = 3, y = 4 }, { x = 5, y = 6 } }
 

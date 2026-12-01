@@ -1,16 +1,20 @@
 -- The unit orders that need no tile: stances, wake, delete, plunder, and
 -- promote. The calls are in docs/findings/actions/.
 
+-- The event that shows a stance's or a wake's effect. See
+-- docs/findings/actions/action-timing.md.
+local ACTIVITY_CHANGED = "UnitActivityChanged"
+
 -- The stance actions, by action name, as unit operations, with the event that
 -- shows each one's effect where a running game confirmed it. UnitPanel.lua
 -- reads each hash from GameInfo.UnitOperations, because UnitOperationTypes
 -- lacks sleep, skip, and heal. Explore is the panel's auto-explore.
 local STANCES = {
-	fortify = { operation = "UNITOPERATION_FORTIFY", event = "UnitActivityChanged" },
-	sleep = { operation = "UNITOPERATION_SLEEP", event = "UnitActivityChanged" },
+	fortify = { operation = "UNITOPERATION_FORTIFY", event = ACTIVITY_CHANGED },
+	sleep = { operation = "UNITOPERATION_SLEEP", event = ACTIVITY_CHANGED },
 	skip = { operation = "UNITOPERATION_SKIP_TURN" },
-	alert = { operation = "UNITOPERATION_ALERT", event = "UnitActivityChanged" },
-	heal = { operation = "UNITOPERATION_HEAL", event = "UnitActivityChanged" },
+	alert = { operation = "UNITOPERATION_ALERT", event = ACTIVITY_CHANGED },
+	heal = { operation = "UNITOPERATION_HEAL", event = ACTIVITY_CHANGED },
 	explore = { operation = "UNITOPERATION_AUTOMATE_EXPLORE" },
 }
 
@@ -193,7 +197,7 @@ end
 
 SentientSystems_AddUnitAction("wake", function(_, unit)
 	return Wake(unit)
-end, "UnitActivityChanged")
+end, ACTIVITY_CHANGED)
 
 SentientSystems_AddUnitAction("delete", function(_, unit)
 	return SentientSystems_DoCommand(unit, "delete")

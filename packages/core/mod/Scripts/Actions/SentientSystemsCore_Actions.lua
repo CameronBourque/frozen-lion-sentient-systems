@@ -39,6 +39,16 @@ function SentientSystems_RunAction(name, action, ...)
 	return SentientSystems_EncodeJson({ ok = false, reason = tostring(reason) })
 end
 
+-- Returns an action's failure, or, when it worked, nil and the fields that
+-- open the watch on its effect. See docs/design/core/mod/actions/changes.md.
+function SentientSystems_Watched(failure, watch)
+	if failure ~= nil then
+		return failure
+	end
+
+	return nil, { watch = watch }
+end
+
 -- Returns the player's unit by ID, or nil and the reason.
 function SentientSystems_FindUnit(playerID, unitID)
 	local unit = UnitManager.GetUnit(playerID, unitID)

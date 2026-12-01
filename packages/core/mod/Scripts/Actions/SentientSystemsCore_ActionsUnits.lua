@@ -83,12 +83,8 @@ local function MoveUnit(playerID, unitID, x, y)
 
 	failure = SentientSystems_RequestUnitOperation(unit, UnitOperationTypes.MOVE_TO, parameters, "The game won't start that move.")
 
-	if failure ~= nil then
-		return failure
-	end
-
 	-- It fires where the unit stops, which can be short of x, y.
-	return nil, { watch = SentientSystems_WatchUnit(playerID, unitID, "UnitMoveComplete") }
+	return SentientSystems_Watched(failure, SentientSystems_WatchUnit(playerID, unitID, "UnitMoveComplete"))
 end
 
 -- Moves the unit to x, y by the game's own path, over as many turns as it
@@ -216,11 +212,7 @@ local function UnitAction(playerID, unitID, action, x, y, type)
 
 	failure = ACTIONS[action](playerID, unit, x, y, type)
 
-	if failure ~= nil then
-		return failure
-	end
-
-	return nil, { watch = GetOrderWatch(playerID, unit, action) }
+	return SentientSystems_Watched(failure, GetOrderWatch(playerID, unit, action))
 end
 
 -- Gives a unit an order and returns the result as JSON. type is the promotion
