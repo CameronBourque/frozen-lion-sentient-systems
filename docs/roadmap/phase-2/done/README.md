@@ -10,3 +10,4 @@ The steps of [phase 2](../README.md) that are done, each with the pull request i
 | [metrics.md](metrics.md) | The metrics line, the yield and empire metrics, and the era and victory metrics |
 | [evaluation.md](evaluation.md) | The skill measure and the evaluator |
 | [front-end.md](front-end.md) | The front-end probe |
+| [actions.md](actions.md) | The action changes |

@@ -4,7 +4,7 @@ Status: confirmed. Timed, with the game events each fires, for moves, unit order
 
 How long after an action request the game shows its effect, in the core mod's UI state and in `GameCore_Tuner`, and which game events fire in the UI state when it does.
 
-The [action changes](../../roadmap/phase-2/action-changes.md) step reads the changed records after an action, so it needs these times. The other actions are in the [actions index](README.md).
+The [action changes](../../design/core/mod/actions/changes.md) wait for these effects before they read the changed records. The other actions are in the [actions index](README.md).
 
 ## Questions
 
