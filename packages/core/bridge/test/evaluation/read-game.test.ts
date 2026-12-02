@@ -116,7 +116,10 @@ test("joins a game's files in the order they started, and a replayed turn keeps 
 	expect(result.game.records.map((record) => record.event === "action" ? record.reason : record.event)).toEqual(["turn_ended", "First try", "Replay", "turn_ended"]);
 	expect(result.game.metrics?.get(1)?.start?.get(3)?.score).toBe(10);
 	expect(result.game.metrics?.get(2)?.start?.get(3)?.score).toBe(20);
-	expect(result.game.warnings).toEqual([]);
+	expect(result.game.warnings).toEqual([]);	expect(result.logs).toEqual([
+		{ file: earlierLog, start: EARLIER, firstTurn: 1, lastTurn: 1 },
+		{ file: laterLog, start: LATER, firstTurn: 2, lastTurn: 2 },
+	]);
 });
 
 test("reads the files that have metrics when another has none", () => {
@@ -139,4 +142,32 @@ test("reads the files that have metrics when another has none", () => {
 		`Skipped line 1 of ${otherLog}, because it isn't valid JSON`,
 		expect.stringContaining(`Can't read the metrics file ${path.join(folder, "other.metrics.jsonl")}: `),
 	]);
+});
+
+test("reads every .log file in a named folder", () => {
+	const game = path.join(folder, "game");
+
+	fs.mkdirSync(game);
+	fs.writeFileSync(path.join(game, "1.log"), lines(logLine("turn_ended", { player: 3, turn: 1 }, EARLIER)));
+	fs.writeFileSync(path.join(game, "2.log"), lines(logLine("turn_ended", { player: 3, turn: 2 }, LATER)));
+	fs.writeFileSync(path.join(game, "1.metrics.jsonl"), lines(metricsLine(1, 3, 12)));
+
+	const result = readGame([game]);
+
+	expect(result.ok && result.logs.map(({ file }) => path.basename(file))).toEqual(["1.log", "2.log"]);
+});
+
+test("fails when a named folder has no .log files", () => {
+	expect(readGame([folder])).toEqual({ ok: false, error: `The folder ${folder} has no .log files` });
+});
+
+test("puts a file with no timed record last, with no start or turns", () => {
+	const emptyLog = path.join(folder, "empty.log");
+
+	fs.writeFileSync(emptyLog, "");
+	fs.writeFileSync(logFile, LOG);
+
+	const result = readGame([emptyLog, logFile]);
+
+	expect(result.ok && result.logs[1]).toEqual({ file: emptyLog, start: null, firstTurn: null, lastTurn: null });
 });

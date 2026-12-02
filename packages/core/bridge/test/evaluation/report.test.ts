@@ -54,9 +54,10 @@ describe("writeReport", () => {
 		}
 	}
 
-	// Writes the report, and reads back its JSON and Markdown.
-	function report(): { json: Report; markdown: string } {
-		const result = writeReport(logFile);
+	// Writes the report of the paths, the game's log file unless paths names
+	// others, and reads back its JSON and Markdown.
+	function report(paths = [logFile]): { json: Report; markdown: string } {
+		const result = writeReport(paths);
 
 		expect(result.ok).toBe(true);
 
@@ -69,7 +70,7 @@ describe("writeReport", () => {
 	test("writes the JSON and the Markdown next to the log file, named after it", () => {
 		writeGame([ended(1)], [metricsLine(1, 3, 12), metricsLine(1, 4, 24)]);
 
-		expect(writeReport(logFile)).toEqual({ ok: true, files: [path.join(folder, "game.evaluation.json"), path.join(folder, "game.evaluation.md")], warnings: [] });
+		expect(writeReport([logFile])).toEqual({ ok: true, files: [path.join(folder, "game.evaluation.json"), path.join(folder, "game.evaluation.md")], warnings: [] });
 		expect(JSON.parse(fs.readFileSync(path.join(folder, "game.evaluation.json"), "utf8"))).toMatchObject({ game: "game.log", player: 3, lastTurn: 1, snapshots: [{ turn: 1, measures: { scoreRatio: 0.5 } }] });
 		expect(fs.readFileSync(path.join(folder, "game.evaluation.md"), "utf8")).toMatch(/^# Evaluation of game\.log\n/);
 	});
@@ -129,16 +130,47 @@ describe("writeReport", () => {
 	test("writes a report with a warning when there is no metrics file", () => {
 		writeGame([ended(1)]);
 
-		const result = writeReport(logFile);
+		const result = writeReport([logFile]);
 
 		expect(result.ok).toBe(true);
 		expect(result.ok && result.warnings).toContain("The game has no metrics file, so every measure is missing");
 	});
 
+	test("joins a game's log files, names it after the first, and lists each file", () => {
+		const resumed = path.join(folder, "resumed");
+		const laterLog = path.join(resumed, "after.log");
+
+		fs.mkdirSync(resumed);
+		fs.writeFileSync(laterLog, lines(logLine("turn_ended", { player: 3, turn: 2 }, "2026-11-29T12:00:00.000Z"), logLine("turn_ended", { player: 3, turn: 3 }, "2026-11-29T12:00:00.000Z")));
+		writeGame([ended(1)]);
+
+		expect(writeReport([laterLog, logFile])).toMatchObject({ ok: true, files: [path.join(folder, "game.evaluation.json"), path.join(folder, "game.evaluation.md")] });
+
+		const { json, markdown } = report([laterLog, logFile]);
+
+		expect(json).toMatchObject({ game: "game.log", lastTurn: 3, reliability: { turnsEnded: 3 } });
+		expect(json.logs).toEqual([
+			{ file: "game.log", start: new Date(0).toISOString(), firstTurn: 1, lastTurn: 1 },
+			{ file: path.join("resumed", "after.log"), start: "2026-11-29T12:00:00.000Z", firstTurn: 2, lastTurn: 3 },
+		]);
+		expect(markdown).toContain(`| File | Started | Turns |
+| --- | --- | --- |
+| game.log | 1970-01-01T00:00:00.000Z | 1 to 1 |
+| ${path.join("resumed", "after.log")} | 2026-11-29T12:00:00.000Z | 2 to 3 |
+`);
+	});
+
+	test("marks a log file with no start or turns", () => {
+		writeGame([ended(1)]);
+		fs.writeFileSync(path.join(folder, "empty.log"), "");
+
+		expect(report([logFile, path.join(folder, "empty.log")]).markdown).toContain("| empty.log | missing | none |");
+	});
+
 	test("writes nothing for a log with no agent", () => {
 		fs.writeFileSync(logFile, "");
 
-		expect(writeReport(logFile)).toEqual({ ok: false, error: `No turn_ended record in ${logFile}, so there is no agent to measure` });
+		expect(writeReport([logFile])).toEqual({ ok: false, error: `No turn_ended record in ${logFile}, so there is no agent to measure` });
 		expect(fs.existsSync(path.join(folder, "game.evaluation.json"))).toBe(false);
 	});
 
@@ -147,7 +179,7 @@ describe("writeReport", () => {
 		// A folder in the file's place can't be written to.
 		fs.mkdirSync(path.join(folder, "game.evaluation.json"));
 
-		const result = writeReport(logFile);
+		const result = writeReport([logFile]);
 
 		expect(result.ok).toBe(false);
 		expect(!result.ok && result.error).toContain("Can't write the report: ");
