@@ -48,7 +48,7 @@ The check covers the blast, not only the target tile. For the same jet bomber, 9
 
 1. Send `Scripts/SentientSystemsCore_Wmds.lua`, `Scripts/State/SentientSystemsCore_StateWmdLaunchers.lua`, and `Scripts/Actions/SentientSystemsCore_ActionsWmds.lua` to `SentientSystemsCore_UI`, each without its comments and `include` lines.
 2. Load a save at war with a major, with devices and launchers. To find the tiles to hit, list each launcher's targets that the enemy owns, and keep those where `IsAttackChangeWarState` with the device returns an empty list.
-3. Call `unitAction` with `wmd_strike` and `siloStrike` from the bridge. Wait 25 seconds, then read the stockpile, `GetFalloutTurnsRemaining` of the target, and the city's population.
+3. Call the bridge's `unit_action` tool with `wmd_strike`, and its `silo_strike` tool. Wait 25 seconds, then read the stockpile, `GetFalloutTurnsRemaining` of the target, and the city's population.
 
 ## Results
 

@@ -4,9 +4,9 @@
 
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
+import { sendAction } from "../actions/actions.js";
 import { cityAttack, purchase, purchaseTile, queueProduction, setProduction } from "../actions/cities.js";
-import { CITY_DIRECTIVES, decideCity } from "../actions/city-fate.js";
-import { siloStrike } from "../actions/wmds.js";
+import { luaCall } from "../lua.js";
 import { optionalTile, registerAction } from "./action.js";
 import type { ToolContext } from "./context.js";
 
@@ -43,6 +43,10 @@ const DECIDE_CITY = `Decide the fate of a captured or rebelled city, from get_ch
 directive is the type of one of that city's options: KEEP, RAZE, LIBERATE_FOUNDER, or LIBERATE_PREVIOUS_OWNER for a captured city, and KEEP or REJECT for a rebelled one. A refusal lists the city's options.`;
 
 const CITY_ID = z.int().describe("The city's id, from get_state.");
+
+// What to do with a captured or rebelled city: the type of an option of the
+// cityFates choice.
+const CITY_DIRECTIVES = ["LIBERATE_FOUNDER", "LIBERATE_PREVIOUS_OWNER", "KEEP", "RAZE", "REJECT"] as const;
 
 export function registerCityTools(server: McpServer, context: ToolContext): void {
 	const { client } = context;
@@ -83,9 +87,9 @@ export function registerCityTools(server: McpServer, context: ToolContext): void
 		x: z.int().describe("The target tile."),
 		y: z.int(),
 		device: z.string().describe("Such as WMD_NUCLEAR_DEVICE or WMD_THERMONUCLEAR_DEVICE."),
-	}), (playerID, { siloX, siloY, x, y, device }) => siloStrike(client, playerID, { x: siloX, y: siloY }, { x, y }, device));
+	}), (playerID, { siloX, siloY, x, y, device }) => sendAction(client, luaCall("SentientSystems_SiloStrike", playerID, siloX, siloY, x, y, device)));
 	registerAction(server, context, "decide_city", DECIDE_CITY, z.object({
 		cityID: z.int().describe("The city in cityFates."),
 		directive: z.enum(CITY_DIRECTIVES),
-	}), (playerID, { cityID, directive }) => decideCity(client, playerID, cityID, directive));
+	}), (playerID, { cityID, directive }) => sendAction(client, luaCall("SentientSystems_DecideCity", playerID, cityID, directive)));
 }
