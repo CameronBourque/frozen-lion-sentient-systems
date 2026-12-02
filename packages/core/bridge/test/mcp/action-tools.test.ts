@@ -129,8 +129,8 @@ describe("end_turn", () => {
 describe("the city tools", () => {
 	test("set_production replaces, or queues with queue, with or without a tile", async () => {
 		answerStash(game, {
-			"SentientSystems_SetProduction(3, 65536, \"UNIT_BUILDER\")": OK,
-			"SentientSystems_SetProduction(3, 65536, \"DISTRICT_CAMPUS\", 4, 5)": OK,
+			"SentientSystems_SetProduction(3, 65536, \"UNIT_BUILDER\", nil, nil, nil)": OK,
+			"SentientSystems_SetProduction(3, 65536, \"DISTRICT_CAMPUS\", 4, 5, nil)": OK,
 			"SentientSystems_SetProduction(3, 65536, \"UNIT_BUILDER\", nil, nil, true)": OK,
 		});
 
