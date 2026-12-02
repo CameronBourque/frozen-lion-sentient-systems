@@ -175,9 +175,9 @@ describe("the strike and city fate tools", () => {
 describe("the research and government tools", () => {
 	test("set_research and set_civic replace the queue, or add to it with queue", async () => {
 		answerStash(game, {
-			"SentientSystems_SetResearch(3, \"TECH_MINING\")": OK,
+			"SentientSystems_SetResearch(3, \"TECH_MINING\", nil)": OK,
 			"SentientSystems_SetResearch(3, \"TECH_MINING\", true)": OK,
-			"SentientSystems_SetCivic(3, \"CIVIC_MYSTICISM\")": OK,
+			"SentientSystems_SetCivic(3, \"CIVIC_MYSTICISM\", nil)": OK,
 			"SentientSystems_SetCivic(3, \"CIVIC_MYSTICISM\", true)": OK,
 		});
 

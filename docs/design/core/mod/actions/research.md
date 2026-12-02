@@ -16,7 +16,7 @@ Its reasons, in order, name a type that is no tech or civic, a tech or civic the
 
 The choice and the tree give each queued tech or civic its place in the queue, so the agent sees what it queued.
 
-On the bridge, `src/actions/research.ts` has `setResearch` and `setCivic`, and `queueResearch` and `queueCivic`, which pass `append`. All four share one helper, `sendResearch`.
+On the bridge, the `set_research` and `set_civic` tools in `src/mcp/research-tools.ts` send the calls, with the tool's `queue` as `append`.
 
 ## Decisions
 

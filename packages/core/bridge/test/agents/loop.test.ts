@@ -277,7 +277,7 @@ test("an action that goes through resets the failures in a row", async () => {
 		"SentientSystems_GetState(3)": MINIMAL_STATE,
 		"SentientSystems_EndTurn(3, false)": { ok: false, reason: "Choose a research." },
 		"SentientSystems_EndTurn(3, true)": { ok: true },
-		"SentientSystems_SetResearch(3, \"TECH_MINING\")": { ok: true },
+		"SentientSystems_SetResearch(3, \"TECH_MINING\", nil)": { ok: true },
 	});
 
 	const model = scripted([reply([THINK]), reply([research("call-1")]), reply([endTurn("call-2", false)]), reply([endTurn("call-3", true)])]);
