@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.50.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.49.2...core-v0.50.0) (2026-12-02)
+
+
+### Features
+
+* **core:** evaluate a game from several log files ([#187](https://github.com/CameronBourque/frozen-lion-sentient-systems/issues/187)) ([5bf7054](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/5bf70544336ebb175c70741bea3094da5875aa44))
+
 ## [0.49.2](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.49.1...core-v0.49.2) (2026-12-02)
 
 
