@@ -1,6 +1,8 @@
-// The policy actions, which run the calls in
-// Scripts/Actions/SentientSystemsCore_ActionsPolicies.lua.
+// The policies action, which runs the call in
+// Scripts/Actions/SentientSystemsCore_ActionsPolicies.lua. The core mod reads
+// the slots by their numbers from 0, which luaCall can't write.
 
+import { luaString } from "../lua.js";
 import type { TunerClient } from "../tuner/client.js";
 import { type ActionResult, sendAction } from "./actions.js";
 
@@ -9,21 +11,7 @@ import { type ActionResult, sendAction } from "./actions.js";
 // as POLICY_DISCIPLINE, or null to leave it empty. An ok result means the game
 // took the change.
 export function setPolicies(client: TunerClient, playerID: number, slots: (string | null)[]): Promise<ActionResult> {
-	const entries = slots.map((policy, slot) => `[${slot}] = ${policy === null ? "false" : JSON.stringify(policy)}`);
+	const entries = slots.map((policy, slot) => `[${slot}] = ${policy === null ? "false" : luaString(policy)}`);
 
 	return sendAction(client, `SentientSystems_SetPolicies(${playerID}, {${entries.join(", ")}})`);
-}
-
-// Pays the cost of the policies choice's unlock, which lets the player change
-// policies on a turn with no civic completed. An ok result means the game took
-// the request.
-export function unlockPolicies(client: TunerClient, playerID: number): Promise<ActionResult> {
-	return sendAction(client, `SentientSystems_UnlockPolicies(${playerID})`);
-}
-
-// Changes the player's government to a type from the governments choice, such
-// as GOVERNMENT_AUTOCRACY. An ok result means the game took the change. A
-// government with anarchy turns starts after them.
-export function setGovernment(client: TunerClient, playerID: number, government: string): Promise<ActionResult> {
-	return sendAction(client, `SentientSystems_SetGovernment(${playerID}, ${JSON.stringify(government)})`);
 }

@@ -7,8 +7,9 @@ export type LuaValue = number | boolean | string | null | undefined | LuaValue[]
 
 // Returns the text as a Lua string literal. Text can be the model's own, so
 // each quote, backslash, and control character is escaped, as \ddd, because
-// Lua 5.1 has no \u escape.
-function luaString(text: string): string {
+// Lua 5.1 has no \u escape. A table that luaCall can't write, with keys from
+// 0, quotes its text with it.
+export function luaString(text: string): string {
 	const escaped = [...text].map((character) => {
 		const code = character.charCodeAt(0);
 
