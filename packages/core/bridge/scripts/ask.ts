@@ -51,13 +51,13 @@ async function main(): Promise<void> {
 
 	const offered = providers(path.dirname(started.path), logger);
 
-	const mode = await chooseModel(config, started.path, logger, { ask, providers: offered, facts: () => cachedFacts(factsCachePath(started.path)) });
+	const chosen = await chooseModel(config, started.path, logger, { ask, providers: offered, facts: () => cachedFacts(factsCachePath(started.path)) });
 
-	if (mode === undefined) {
+	if (chosen.result === "cancelled") {
 		return;
 	}
 
-	const built = modelTarget(config, mode, offered);
+	const built = chosen.result === "play" ? modelTarget(config, chosen.mode, offered) : { ok: false as const, error: chosen.reason };
 
 	if (!built.ok) {
 		logger.error("model_failed", built.error);

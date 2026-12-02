@@ -4,7 +4,9 @@ How you pick the run mode, provider, model, and effort when the bridge starts, a
 
 ## Menus
 
-When the bridge starts, `chooseModel` in `src/model/choose.ts` runs the picker in a terminal, or checks the saved model without one. It returns the run mode, which is API key without a terminal, or nothing when the user cancels. With `--mcp`, the bridge skips the picker, as [turn-loop/](../agents/turn-loop/README.md#turn-signal) says.
+When the bridge starts, `chooseModel` in `src/model/choose.ts` runs the picker in a terminal, or checks the saved model without one.
+
+It returns the run mode to play in, the reason the saved model can't play without a terminal, or that the user cancelled. With `--mcp`, the bridge skips the picker, as [turn-loop/](../agents/turn-loop/README.md#turn-signal) says.
 
 In a terminal, `pickModel(config, io)` in `src/model/picker.ts` first asks for the **Run mode**, from `RUN_MODES` in `src/model/providers/provider.ts`, as [run-modes.md](run-modes.md#picker) describes. Then it asks three menus, each starting on the saved choice:
 
@@ -32,7 +34,13 @@ The first row is never the saved model, and the saved model is a row only when i
 
 Each key press draws the menu over the last drawing. A line wider than the terminal wraps onto more rows, such as a model with its price in a narrow panel, so the menu counts the rows each line fills at the terminal's width.
 
-Without a terminal, the bridge uses the saved model. `savedModelWarning` warns when no model is picked, or when its provider has no key, because then agents can't play.
+Without a terminal, the bridge plays the saved model in its saved run mode, `model.mode`, and never in another. `savedModelWarning` gives the reason it can't: no model is picked, the provider has no such mode, or the mode's `ready` fails, such as no API key or no saved plan token.
+
+When the saved model can't play, the bridge logs `agents_off` with that reason, keeps running, and plays no turns.
+
+A signed-out plan can't sign in without a terminal, because the sign-in asks in the browser and the bridge has no one to ask. A saved plan token counts as ready, so a token that fails to refresh fails on the first turn.
+
+A Claude plan's login isn't checked without a terminal, since `planLogin.check()` runs only in the picker, so a missing login fails on the first turn.
 
 ## Model facts
 
@@ -74,5 +82,7 @@ A new provider with a plan login of its own adds a `planLogin` to its mode, and 
 | The model facts are cached for a day | The list is about a megabyte, and prices change rarely. Without the cache, every start in a terminal waits for it |
 | Each price the user saved for the same model wins over the list, and an unset one takes the list's | The user may have entered it, such as a discount the list doesn't know. A price saved before the cache prices existed gains them |
 | Picking another model replaces the price | The price belonged to the old model, and a stale price gives a wrong cost |
+| Without a terminal, the saved model plays only in its saved run mode, or not at all | A plan model on a paid API key has no price, so the cost limits never count a dollar. A run started from a script has no one to see the switch |
+| Without a terminal, a model that can't play leaves the bridge running with agents off | A run started from a script or a scheduled task logs why, as a missing runner does, and the game still connects |
 | After a failed list, the user chooses the saved model, and Enter never does | The saved model may cost more than the user meant to spend. A switch the user didn't see could run it for a whole game |
 | The effort menu offers only the model's own levels | The SDK swaps an unsupported level for another without asking, so a pick of `minimal` can run at `low`. OpenRouter lists each model's levels |

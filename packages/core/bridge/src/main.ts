@@ -120,13 +120,13 @@ const offered = providers(path.dirname(started.path), logger);
 // Asks for the model and sets the agent loop to play each agent's turn with
 // it. Returns false when the person quits the picker.
 const startAgents = async (): Promise<boolean> => {
-	const mode = await chooseModel(started.config, started.path, logger, { ask, providers: offered, facts: () => cachedFacts(factsCachePath(started.path)) });
+	const chosen = await chooseModel(started.config, started.path, logger, { ask, providers: offered, facts: () => cachedFacts(factsCachePath(started.path)) });
 
-	if (mode === undefined) {
+	if (chosen.result === "cancelled") {
 		return false;
 	}
 
-	const built = agentRunner(started.config, mode, offered);
+	const built = chosen.result === "play" ? agentRunner(started.config, chosen.mode, offered) : { ok: false as const, error: chosen.reason };
 
 	if (built.ok) {
 		// After the picker, which may have filled in the price.

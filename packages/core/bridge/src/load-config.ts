@@ -159,12 +159,12 @@ export function saveModel(file: string, model: ModelSetting): string | undefined
 	}
 }
 
-// A warning when no provider has a key, since agents can't call a model without
-// one.
+// A warning when the saved run mode is API key and no provider has a key. A
+// plan's run mode plays with no key.
 function keyWarning(config: Config, file: string): string | undefined {
 	const hasKey = Object.values(config.providers).some((provider) => provider.apiKey !== "");
 
-	return hasKey ? undefined : `No provider has an API key, so agents can't play yet. Add one in ${file}, or set ${Object.values(KEY_VARIABLES).join(", ")}`;
+	return hasKey || config.model.mode !== "api-key" ? undefined :`No provider has an API key, so agents can't play yet. Add one in ${file}, or set ${Object.values(KEY_VARIABLES).join(", ")}`;
 }
 
 // What the bridge does with its config when it starts: run with the config and
