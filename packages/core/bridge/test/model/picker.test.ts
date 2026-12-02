@@ -544,6 +544,11 @@ describe("savedModelWarning", () => {
 
 	test("warns when the model's provider has no key", () => {
 		expect(savedModelWarning(configWith(["anthropic"], { mode: "api-key", provider: "openai", id: "model-a", effort: "", price: NO_PRICE }), "x.yaml", realProviders()))
-			.toMatch(/^The picked model is from openai, which has no API key/);
+			.toMatch(/^openai model-a can't play in API key mode: No API key for openai/);
+	});
+
+	test("checks the saved run mode, not API key mode", () => {
+		expect(savedModelWarning(configWith(["openai"], { mode: "subscription", provider: "openai", id: "model-a", effort: "", price: NO_PRICE }), "x.yaml", realProviders()))
+			.toMatch(/^openai model-a can't play in Subscription token mode/);
 	});
 });

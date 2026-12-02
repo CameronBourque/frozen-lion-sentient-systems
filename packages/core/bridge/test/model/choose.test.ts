@@ -43,12 +43,24 @@ function configWith(model: ModelSetting): Config {
 // Answers every menu with its first row.
 const FIRST_ROWS: ChooseIo["ask"] = () => Promise.resolve(0);
 
+// LISTING, with an OpenAI plan that lists model-a.
+function withPlan(ready: CallModeSupport["ready"]): ChooseIo["providers"] {
+	const plan: CallModeSupport = {
+		ready,
+		listModels: () => Promise.resolve({ ok: true, models: [{ id: "model-a", name: "model-a" }] }),
+		model: () => ({ ok: false, error: "unused" }),
+		runner: () => ({ ok: false, error: "unused" }),
+	};
+
+	return LISTING.map((provider) => provider.name === "openai" ? { ...provider, modes: { ...provider.modes, subscription: plan } } : provider);
+}
+
 describe("in a terminal", () => {
 	test("uses, saves, and logs the picked model", async () => {
 		const config = configWith(NO_MODEL);
 		const info = vi.spyOn(logger, "info");
 
-		expect(await chooseModel(config, file, logger, { ask: FIRST_ROWS, providers: LISTING, facts: FACTS })).toBe("api-key");
+		expect(await chooseModel(config, file, logger, { ask: FIRST_ROWS, providers: LISTING, facts: FACTS })).toEqual({ result: "play", mode: "api-key" });
 
 		const picked = { mode: "api-key", provider: "openai", id: "model-a", effort: "provider-default", price: NO_PRICE };
 
@@ -58,41 +70,29 @@ describe("in a terminal", () => {
 	});
 
 	test("names the picked run mode in the log", async () => {
-		const plan: CallModeSupport = {
-			ready: () => ({ ok: true }),
-			listModels: () => Promise.resolve({ ok: true, models: [{ id: "model-a", name: "model-a" }] }),
-			model: () => ({ ok: false, error: "unused" }),
-			runner: () => ({ ok: false, error: "unused" }),
-		};
-		const providers = LISTING.map((provider) => provider.name === "openai" ? { ...provider, modes: { ...provider.modes, subscription: plan } } : provider);
+		const providers = withPlan(() => ({ ok: true }));
 		// Subscription token, then the first row of each menu after it.
 		const subscription: ChooseIo["ask"] = (title) => Promise.resolve(title === "Run mode" ? 1 : 0);
 		const info = vi.spyOn(logger, "info");
 
-		expect(await chooseModel(configWith(NO_MODEL), file, logger, { ask: subscription, providers, facts: FACTS })).toBe("subscription");
+		expect(await chooseModel(configWith(NO_MODEL), file, logger, { ask: subscription, providers, facts: FACTS })).toEqual({ result: "play", mode: "subscription" });
 
 		expect(info).toHaveBeenCalledWith("model_chosen", "Agents use openai model-a in Subscription token mode, with provider-default effort", expect.objectContaining({ mode: "subscription" }));
 	});
 
 	test("logs a plan's model when no provider has an API key", async () => {
-		const plan: CallModeSupport = {
-			ready: () => ({ ok: true }),
-			listModels: () => Promise.resolve({ ok: true, models: [{ id: "model-a", name: "model-a" }] }),
-			model: () => ({ ok: false, error: "unused" }),
-			runner: () => ({ ok: false, error: "unused" }),
-		};
-		const providers = LISTING.map((provider) => provider.name === "openai" ? { ...provider, modes: { ...provider.modes, subscription: plan } } : provider);
+		const providers = withPlan(() => ({ ok: true }));
 		const subscription: ChooseIo["ask"] = (title) => Promise.resolve(title === "Run mode" ? 1 : 0);
 		const info = vi.spyOn(logger, "info");
 
-		expect(await chooseModel({ ...configWith(NO_MODEL), providers: {} }, file, logger, { ask: subscription, providers, facts: FACTS })).toBe("subscription");
+		expect(await chooseModel({ ...configWith(NO_MODEL), providers: {} }, file, logger, { ask: subscription, providers, facts: FACTS })).toEqual({ result: "play", mode: "subscription" });
 		expect(info).toHaveBeenCalledWith("model_chosen", expect.stringMatching(/in Subscription token mode/), expect.objectContaining({ mode: "subscription" }));
 	});
 
 	test("returns no mode when the user cancels", async () => {
 		const cancel: ChooseIo["ask"] = () => Promise.resolve(undefined);
 
-		expect(await chooseModel(configWith(NO_MODEL), file, logger, { ask: cancel, providers: LISTING, facts: FACTS })).toBeUndefined();
+		expect(await chooseModel(configWith(NO_MODEL), file, logger, { ask: cancel, providers: LISTING, facts: FACTS })).toEqual({ result: "cancelled" });
 	});
 
 	test("returns no mode when the user quits after the list fails", async () => {
@@ -101,7 +101,7 @@ describe("in a terminal", () => {
 		// API key, then Quit after the failed list.
 		const quit: ChooseIo["ask"] = (title, labels) => Promise.resolve(title === "Run mode" ? 0 : labels.indexOf("Quit"));
 
-		expect(await chooseModel(configWith(NO_MODEL), file, logger, { ask: quit, providers: failing, facts: FACTS })).toBeUndefined();
+		expect(await chooseModel(configWith(NO_MODEL), file, logger, { ask: quit, providers: failing, facts: FACTS })).toEqual({ result: "cancelled" });
 		expect(warn).toHaveBeenCalledWith("model_warning", "offline");
 	});
 
@@ -112,7 +112,7 @@ describe("in a terminal", () => {
 		// API key, then Use after the failed list.
 		const use: ChooseIo["ask"] = (title, labels) => Promise.resolve(title === "Run mode" ? 0 : labels.findIndex((label) => label.startsWith("Use")));
 
-		expect(await chooseModel(configWith(saved), file, logger, { ask: use, providers: failing, facts: FACTS })).toBe("api-key");
+		expect(await chooseModel(configWith(saved), file, logger, { ask: use, providers: failing, facts: FACTS })).toEqual({ result: "play", mode: "api-key" });
 		expect(info).toHaveBeenCalledWith("model_chosen", expect.stringMatching(/^Agents use openai model-a in API key mode/), expect.objectContaining({ mode: "api-key" }));
 		expect(fs.readFileSync(file, "utf8")).toBe(example);
 	});
@@ -127,30 +127,47 @@ describe("in a terminal", () => {
 });
 
 describe("without a terminal", () => {
+	const PLAN_MODEL: ModelSetting = { mode: "subscription", provider: "openai", id: "model-a", effort: "", price: NO_PRICE };
+
 	test("logs the saved model, with the provider's default effort when it is blank", async () => {
 		const info = vi.spyOn(logger, "info");
 		const saved: ModelSetting = { mode: "api-key", provider: "openai", id: "model-a", effort: "", price: NO_PRICE };
 
-		expect(await chooseModel(configWith(saved), file, logger, { providers: LISTING, facts: FACTS })).toBe("api-key");
+		expect(await chooseModel(configWith(saved), file, logger, { providers: LISTING, facts: FACTS })).toEqual({ result: "play", mode: "api-key" });
 		expect(info).toHaveBeenCalledWith("model_chosen", "Agents use openai model-a in API key mode, with the provider's default effort", { mode: "api-key", provider: "openai", id: "model-a", effort: "" });
 	});
 
-	test("logs nothing about the model when no provider has a key", async () => {
+	test("plays a saved plan model in its own run mode", async () => {
 		const info = vi.spyOn(logger, "info");
-		const warn = vi.spyOn(logger, "warn");
-		const config = { ...configWith({ mode: "api-key", provider: "openai", id: "model-a", effort: "", price: NO_PRICE }), providers: {} };
 
-		expect(await chooseModel(config, file, logger, { providers: LISTING, facts: FACTS })).toBe("api-key");
-		expect(info).not.toHaveBeenCalled();
-		expect(warn).not.toHaveBeenCalled();
+		expect(await chooseModel(configWith(PLAN_MODEL), file, logger, { providers: withPlan(() => ({ ok: true })), facts: FACTS })).toEqual({ result: "play", mode: "subscription" });
+		expect(info).toHaveBeenCalledWith("model_chosen", expect.stringMatching(/in Subscription token mode/), expect.objectContaining({ mode: "subscription" }));
 	});
 
-	test("warns when no model is saved, and doesn't write the file", async () => {
-		const warn = vi.spyOn(logger, "warn");
+	// The bug this guards: a plan model played on the paid key with no price.
+	test("never plays a signed-out plan model on an API key", async () => {
+		const info = vi.spyOn(logger, "info");
+		const signedOut = withPlan(() => ({ ok: false, reason: "Not signed in to a ChatGPT plan" }));
 
-		await chooseModel(configWith(NO_MODEL), file, logger, { providers: LISTING, facts: FACTS });
+		expect(await chooseModel(configWith(PLAN_MODEL), file, logger, { providers: signedOut, facts: FACTS })).toEqual({
+			result: "cant-play",
+			reason: "openai model-a can't play in Subscription token mode: Not signed in to a ChatGPT plan. Start the bridge in a terminal to fix it or pick another model",
+		});
+		expect(info).not.toHaveBeenCalled();
+	});
 
-		expect(warn).toHaveBeenCalledWith("model_warning", expect.stringMatching(/^No model is picked/));
+	test("can't play a saved mode that the provider doesn't have", async () => {
+		expect(await chooseModel(configWith(PLAN_MODEL), file, logger, { providers: LISTING, facts: FACTS })).toEqual({ result: "cant-play", reason: expect.stringMatching(/^openai model-a can't play in Subscription token mode: openai has no Subscription token mode\./) as unknown });
+	});
+
+	test("can't play an API key model when its provider has no key", async () => {
+		const config = { ...configWith({ mode: "api-key", provider: "openai", id: "model-a", effort: "", price: NO_PRICE }), providers: {} };
+
+		expect(await chooseModel(config, file, logger, { providers: LISTING, facts: FACTS })).toEqual({ result: "cant-play", reason: expect.stringMatching(/in API key mode: No API key for openai/) as unknown });
+	});
+
+	test("can't play when no model is saved, and doesn't write the file", async () => {
+		expect(await chooseModel(configWith(NO_MODEL), file, logger, { providers: LISTING, facts: FACTS })).toEqual({ result: "cant-play", reason: expect.stringMatching(/^No model is picked/) as unknown });
 		expect(fs.readFileSync(file, "utf8")).toBe(example);
 	});
 });

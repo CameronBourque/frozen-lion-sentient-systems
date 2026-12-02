@@ -36,7 +36,7 @@ interface Offered {
 
 // The providers that can play in a run mode. One that signs in is offered
 // while signed out too, since picking it signs in.
-export function offeredProviders(config: Config, providers: ProviderDef[], mode: RunMode): Offered[] {
+function offeredProviders(config: Config, providers: ProviderDef[], mode: RunMode): Offered[] {
 	return providers.flatMap<Offered>(({ name, modes }) => {
 		const support = modes[mode];
 
@@ -316,16 +316,21 @@ function canPlay(config: Config, offered: Offered[]): boolean {
 	return provider !== "" && id !== "" && offered.some(({ name, ready }) => ready && name === provider);
 }
 
-// Says why the saved choice can't play in API key mode, which the bridge uses
-// without a terminal, or nothing when it can.
+// Says why the saved choice can't play in its own run mode, which the bridge
+// uses without a terminal, or nothing when it can.
 export function savedModelWarning(config: Config, file: string, providers: ProviderDef[]): string | undefined {
-	const { provider, id } = config.model;
+	const { mode, provider, id } = config.model;
 
-	if (canPlay(config, offeredProviders(config, providers, "api-key"))) {
+	if (canPlay(config, offeredProviders(config, providers, mode))) {
 		return undefined;
 	}
 
-	return provider === "" || id === ""
-		? `No model is picked, so agents can't play. Start the bridge in a terminal to pick one, or set model in ${file}`
-		: `The picked model is from ${provider}, which has no API key, so agents can't play. Add one in ${file}, or start the bridge in a terminal to pick another model`;
+	if (provider === "" || id === "") {
+		return `No model is picked. Start the bridge in a terminal to pick one, or set model in ${file}`;
+	}
+
+	const ready = providers.find(({ name }) => name === provider)?.modes[mode]?.ready(config);
+	const reason = ready?.ok === false ? ready.reason : `${provider} has no ${runModeLabel(mode)} mode`;
+
+	return `${provider} ${id} can't play in ${runModeLabel(mode)} mode: ${reason}. Start the bridge in a terminal to fix it or pick another model`;
 }

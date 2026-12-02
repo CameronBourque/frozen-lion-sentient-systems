@@ -4,7 +4,7 @@
 import type { Config } from "../config.js";
 import { saveModel } from "../load-config.js";
 import type { Logger } from "../log.js";
-import { type PickerIo, offeredProviders, pickModel, savedModelWarning } from "./picker.js";
+import { type PickerIo, pickModel, savedModelWarning } from "./picker.js";
 import { type RunMode, runModeLabel } from "./providers/provider.js";
 
 // With no ask, there is no terminal to ask in.
@@ -14,6 +14,11 @@ export interface ChooseIo {
 	facts: PickerIo["facts"];
 }
 
+export type Chosen =
+	| { result: "play"; mode: RunMode }
+	| { result: "cant-play"; reason: string }
+	| { result: "cancelled" };
+
 function logChosen(logger: Logger, config: Config, mode: RunMode): void {
 	const { provider, id, effort } = config.model;
 
@@ -21,29 +26,25 @@ function logChosen(logger: Logger, config: Config, mode: RunMode): void {
 }
 
 // Sets config.model to the choice, saves a new one, and logs the model agents
-// use, or why they can't play. Returns the run mode, or undefined when the
-// user cancels.
-export async function chooseModel(config: Config, file: string, logger: Logger, { ask, providers, facts }: ChooseIo): Promise<RunMode | undefined> {
-	// Without a terminal, the bridge uses API key mode with the saved model.
+// use. Without a terminal, the saved model plays only in its own run mode, so
+// a plan model never falls back to a paid API key.
+export async function chooseModel(config: Config, file: string, logger: Logger, { ask, providers, facts }: ChooseIo): Promise<Chosen> {
 	if (ask === undefined) {
-		// With no key at all, keyWarning already says what to do.
-		if (offeredProviders(config, providers, "api-key").length > 0) {
-			const warning = savedModelWarning(config, file, providers);
+		const reason = savedModelWarning(config, file, providers);
 
-			if (warning === undefined) {
-				logChosen(logger, config, "api-key");
-			} else {
-				logger.warn("model_warning", warning);
-			}
+		if (reason !== undefined) {
+			return { result: "cant-play", reason };
 		}
 
-		return "api-key";
+		logChosen(logger, config, config.model.mode);
+
+		return { result: "play", mode: config.model.mode };
 	}
 
 	const picked = await pickModel(config, { ask, providers, facts, warn: (text) => logger.warn("model_warning", text), debug: (event, text) => logger.debug(event, text) });
 
 	if (picked.result === "cancelled") {
-		return undefined;
+		return picked;
 	}
 
 	// A kept model may differ from the saved one in its price.
@@ -60,5 +61,5 @@ export async function chooseModel(config: Config, file: string, logger: Logger, 
 	// The picker returns only a model that can play in its mode.
 	logChosen(logger, config, picked.mode);
 
-	return picked.mode;
+	return { result: "play", mode: picked.mode };
 }
