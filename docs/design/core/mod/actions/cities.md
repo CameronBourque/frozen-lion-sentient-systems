@@ -58,7 +58,7 @@ Its reasons name no spy escaping, a district that isn't a route, with the open r
 
 The choice and the action read the spy and its routes from `SentientSystems_GetNextEscape` in `Scripts/SentientSystemsCore_Espionage.lua`. The dragnet priority opens the same screen, so the same action answers it.
 
-On the bridge, `chooseEscapeRoute` in `src/actions/spies.ts` sends the call.
+On the bridge, the `choose_escape_route` tool in `src/mcp/espionage-tools.ts` sends the call.
 
 ## Decisions
 
