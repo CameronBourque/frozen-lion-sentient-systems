@@ -132,13 +132,13 @@ describe("writeReport", () => {
 		const result = writeReport(logFile);
 
 		expect(result.ok).toBe(true);
-		expect(result.ok && result.warnings[0]).toContain("so every measure is missing");
+		expect(result.ok && result.warnings).toContain("The game has no metrics file, so every measure is missing");
 	});
 
 	test("writes nothing for a log with no agent", () => {
 		fs.writeFileSync(logFile, "");
 
-		expect(writeReport(logFile)).toEqual({ ok: false, error: `The log file ${logFile} has no turn_ended record, so it has no agent to measure` });
+		expect(writeReport(logFile)).toEqual({ ok: false, error: `No turn_ended record in ${logFile}, so there is no agent to measure` });
 		expect(fs.existsSync(path.join(folder, "game.evaluation.json"))).toBe(false);
 	});
 

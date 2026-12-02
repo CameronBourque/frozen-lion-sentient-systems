@@ -141,7 +141,7 @@ function reportFilePaths(logFile: string): { json: string; markdown: string } {
 
 // A rerun replaces both files, as they come only from the game's files.
 export function writeReport(logFile: string): WriteResult {
-	const result = readGame(logFile);
+	const result = readGame([logFile]);
 
 	if (!result.ok) {
 		return result;
