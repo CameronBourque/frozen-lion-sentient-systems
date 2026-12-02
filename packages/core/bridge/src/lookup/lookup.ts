@@ -3,6 +3,7 @@
 // docs/design/core/mod/civilopedia.md describes the lookup.
 
 import { z } from "zod";
+import { luaCall } from "../lua.js";
 import { readStash, type StashResult } from "../stash.js";
 import type { TunerClient } from "../tuner/client.js";
 
@@ -67,19 +68,6 @@ export const PAGE_REPLY = z.union([PAGE, NOT_FOUND]);
 // The section call's JSON, a section or an error.
 export const SECTION_REPLY = z.union([SECTION, NOT_FOUND]);
 
-// Returns the text as a Lua string literal. A query is the model's own text,
-// so each quote, backslash, and control character is escaped, as \ddd for a
-// control character, which Lua 5.1 reads.
-function luaString(text: string): string {
-	const escaped = [...text].map((character) => {
-		const code = character.charCodeAt(0);
-
-		return code < 32 || code === 127 || character === "\"" || character === "\\" ? `\\${String(code).padStart(3, "0")}` : character;
-	});
-
-	return `"${escaped.join("")}"`;
-}
-
 // Returns the read with a not-found reply turned into a failure with its
 // error.
 function failNotFound<T extends object>(result: StashResult<T | { error: string }>): StashResult<T> {
@@ -92,15 +80,13 @@ function failNotFound<T extends object>(result: StashResult<T | { error: string 
 
 // Searches the Civilopedia's page IDs, titles, and text for the query.
 export function lookup(client: TunerClient, query: string): Promise<StashResult<Search>> {
-	return readStash(client, `SentientSystems_Lookup(${luaString(query)})`, SEARCH, "lookup");
+	return readStash(client, luaCall("SentientSystems_Lookup", query), SEARCH, "lookup");
 }
 
 // Reads one page by its page ID, in any case. The section is needed only for
 // a page ID that more than one section has, such as INTRO.
 export async function lookupPage(client: TunerClient, pageID: string, sectionID?: string): Promise<StashResult<Page>> {
-	const args = sectionID === undefined ? luaString(pageID) : `${luaString(pageID)}, ${luaString(sectionID)}`;
-
-	return failNotFound(await readStash(client, `SentientSystems_LookupPage(${args})`, PAGE_REPLY, "Civilopedia page"));
+	return failNotFound(await readStash(client, luaCall("SentientSystems_LookupPage", pageID, sectionID), PAGE_REPLY, "Civilopedia page"));
 }
 
 export function lookupSections(client: TunerClient): Promise<StashResult<Sections>> {
@@ -109,5 +95,5 @@ export function lookupSections(client: TunerClient): Promise<StashResult<Section
 
 // Reads one section's pages by group, by its section ID, in any case.
 export async function lookupSection(client: TunerClient, sectionID: string): Promise<StashResult<Section>> {
-	return failNotFound(await readStash(client, `SentientSystems_LookupSection(${luaString(sectionID)})`, SECTION_REPLY, "Civilopedia section"));
+	return failNotFound(await readStash(client, luaCall("SentientSystems_LookupSection", sectionID), SECTION_REPLY, "Civilopedia section"));
 }

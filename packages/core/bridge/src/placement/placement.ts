@@ -2,6 +2,7 @@
 // as the placement view shows it, through the stash in stash.ts.
 
 import { z } from "zod";
+import { luaCall } from "../lua.js";
 import { POSITION, YIELDS } from "../schemas.js";
 import { readStash, type StashResult } from "../stash.js";
 import type { TunerClient } from "../tuner/client.js";
@@ -23,14 +24,6 @@ export const PLACEMENT = z.object({
 
 export type Placement = z.infer<typeof PLACEMENT>;
 
-// A district's or a wonder's type, such as DISTRICT_CAMPUS. It goes into the
-// Lua call as a string, so it must hold nothing that needs escaping.
-const TYPE_NAME = /^[A-Z0-9_]+$/;
-
-export async function readPlacement(client: TunerClient, playerID: number, cityID: number, typeName: string): Promise<StashResult<Placement>> {
-	if (!TYPE_NAME.test(typeName)) {
-		return { ok: false, error: `${JSON.stringify(typeName)} isn't a type name, such as DISTRICT_CAMPUS` };
-	}
-
-	return readStash(client, `SentientSystems_GetPlacement(${playerID}, ${cityID}, "${typeName}")`, PLACEMENT, "placement");
+export function readPlacement(client: TunerClient, playerID: number, cityID: number, typeName: string): Promise<StashResult<Placement>> {
+	return readStash(client, luaCall("SentientSystems_GetPlacement", playerID, cityID, typeName), PLACEMENT, "placement");
 }
