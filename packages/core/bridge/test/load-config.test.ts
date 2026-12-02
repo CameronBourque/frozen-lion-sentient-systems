@@ -67,6 +67,12 @@ describe("startConfig", () => {
 		expect(start()).toMatchObject({ ok: true, warnings: [expect.stringContaining(path.join(folder, CONFIG_NAME)) as unknown] });
 	});
 
+	test("doesn't warn about keys when the saved model is on a plan", () => {
+		fs.writeFileSync(path.join(folder, CONFIG_NAME), "schemaVersion: 1\nmodel:\n  mode: subscription");
+
+		expect(start()).toMatchObject({ ok: true, warnings: [] });
+	});
+
 	test("has no warnings for a config with one key among blank ones", () => {
 		fs.writeFileSync(path.join(folder, CONFIG_NAME), "schemaVersion: 1\nproviders:\n  anthropic:\n    apiKey: \"\"\n  openai:\n    apiKey: key");
 
