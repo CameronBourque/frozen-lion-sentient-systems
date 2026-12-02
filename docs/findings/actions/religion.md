@@ -58,7 +58,7 @@ The screen offers this once `GetNumBeliefsEarned()` is more than the beliefs the
 2. Send `Scripts/SentientSystemsCore_Religion.lua`, then `Scripts/Actions/SentientSystemsCore_ActionsReligion.lua`, to `SentientSystemsCore_UI`, as in [choices/production.md](../choices/production.md#method), step 4.
 3. Call `foundPantheon` from the bridge. Wait 1.5 seconds, then read `GetPantheon()`, `CanCreatePantheon()`, and `GetFaithBalance()` on `Players[0]:GetReligion()`.
 4. To see what the game takes, call `UI.CanStartPlayerOperation` with the pantheon chooser's parameters and a belief of another class.
-5. To found a religion, get a Great Prophet with `patronizeGreatPerson`, as in [great-people-screen.md](great-people-screen.md#method). A prophet that appeared this turn has no moves.
+5. To found a religion, get a Great Prophet with the `recruit_great_person` tool's patronize action, as in [great-people-screen.md](great-people-screen.md#method). A prophet that appeared this turn has no moves.
 
    In `GameCore_Tuner`, send `UnitManager.PlaceUnit(unit, x, y)` to put it on a Holy Site, then `UnitManager.RestoreMovement(unit)`.
 6. Activate the prophet with `unitAction` and `found_religion`. Then call `foundReligion` from the bridge, wait 1.5 seconds, and read `Game.GetReligion():GetReligions()`.
