@@ -81,7 +81,7 @@ The core mod presses it at the end of a batch of game events while no session is
 ## Method
 
 1. To run the actions before the `.modinfo` loads them, send `SentientSystemsCore_ActionsDeals.lua` without its comment and include lines.
-2. To declare war, call `declareWar` for a city-state and a major civ at peace, then again for each. Read `IsAtWarWith` and `FindOpenSessionID` for each player.
+2. To declare war, call the bridge's `declare_war` tool for a city-state and a major civ at peace, then again for each. Read `IsAtWarWith` and `FindOpenSessionID` for each player.
 3. To test the session close, send `RequestSession` with `DECLARE_SURPRISE_WAR` and `CloseSession` in one call, with and without another session open, and read `IsAtWarWith` 3 s later.
 4. To propose peace, read each occupied city's owner, call `proposePeace` for a major civ at war for more than 10 turns, and read them again. Call it for a major civ and a city-state at war for less.
 5. To time the leader screen, add listeners in `SentientSystemsCore_UI` to `Events.DiplomacyStatement`, `Events.LeaderScreenFinishedLoading`, `Events.LeaderAnimationComplete`, and `Events.DiplomacySessionClosed` that log `os.clock()`. Close the war session from one of them, and look at the screen.

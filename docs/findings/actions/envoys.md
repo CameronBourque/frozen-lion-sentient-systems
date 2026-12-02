@@ -38,7 +38,7 @@ The requests don't touch `IsGivingTokensConsidered()` on the player's influence.
 
 1. Send `Scripts/Actions/SentientSystemsCore_ActionsEnvoys.lua` to `SentientSystemsCore_UI`, as in [choices/production.md](../choices/production.md#method), step 4.
 2. To get envoys, follow [choices/city-states.md](../choices/city-states.md#method), step 3.
-3. Call `sendEnvoys` from the bridge. Wait 1.5 seconds, then read the player's `GetTokensToGive()` and `IsGivingTokensConsidered()` on `Players[0]:GetInfluence()`, and each city-state's `GetInfluence():GetTokensReceived(0)`.
+3. Call the bridge's `send_envoys` tool. Wait 1.5 seconds, then read the player's `GetTokensToGive()` and `IsGivingTokensConsidered()` on `Players[0]:GetInfluence()`, and each city-state's `GetInfluence():GetTokensReceived(0)`.
 
 ## Results
 

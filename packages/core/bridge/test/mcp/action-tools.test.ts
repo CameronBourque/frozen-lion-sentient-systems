@@ -129,8 +129,8 @@ describe("end_turn", () => {
 describe("the city tools", () => {
 	test("set_production replaces, or queues with queue, with or without a tile", async () => {
 		answerStash(game, {
-			"SentientSystems_SetProduction(3, 65536, \"UNIT_BUILDER\")": OK,
-			"SentientSystems_SetProduction(3, 65536, \"DISTRICT_CAMPUS\", 4, 5)": OK,
+			"SentientSystems_SetProduction(3, 65536, \"UNIT_BUILDER\", nil, nil, nil)": OK,
+			"SentientSystems_SetProduction(3, 65536, \"DISTRICT_CAMPUS\", 4, 5, nil)": OK,
 			"SentientSystems_SetProduction(3, 65536, \"UNIT_BUILDER\", nil, nil, true)": OK,
 		});
 
@@ -175,9 +175,9 @@ describe("the strike and city fate tools", () => {
 describe("the research and government tools", () => {
 	test("set_research and set_civic replace the queue, or add to it with queue", async () => {
 		answerStash(game, {
-			"SentientSystems_SetResearch(3, \"TECH_MINING\")": OK,
+			"SentientSystems_SetResearch(3, \"TECH_MINING\", nil)": OK,
 			"SentientSystems_SetResearch(3, \"TECH_MINING\", true)": OK,
-			"SentientSystems_SetCivic(3, \"CIVIC_MYSTICISM\")": OK,
+			"SentientSystems_SetCivic(3, \"CIVIC_MYSTICISM\", nil)": OK,
 			"SentientSystems_SetCivic(3, \"CIVIC_MYSTICISM\", true)": OK,
 		});
 
@@ -216,7 +216,7 @@ describe("the religion tools", () => {
 	test("found_pantheon, found_religion with and without a name, and add_belief send their calls", async () => {
 		answerStash(game, {
 			"SentientSystems_FoundPantheon(3, \"BELIEF_RELIGIOUS_SETTLEMENTS\")": OK,
-			"SentientSystems_FoundReligion(3, \"RELIGION_BUDDHISM\", {\"BELIEF_CHORAL_MUSIC\", \"BELIEF_TITHE\"})": OK,
+			"SentientSystems_FoundReligion(3, \"RELIGION_BUDDHISM\", {\"BELIEF_CHORAL_MUSIC\", \"BELIEF_TITHE\"}, nil)": OK,
 			"SentientSystems_FoundReligion(3, \"RELIGION_CUSTOM\", {\"BELIEF_CHORAL_MUSIC\"}, \"Lionism\")": OK,
 			"SentientSystems_AddBelief(3, \"BELIEF_TITHE\")": OK,
 		});
@@ -305,7 +305,7 @@ describe("the espionage tools", () => {
 describe("the World Congress tools", () => {
 	test("vote_in_congress sends a resolution vote by its option, and a proposal vote with against", async () => {
 		answerStash(game, {
-			"SentientSystems_VoteInCongress(3, {{ type = \"RESOLUTION_LUXURY_POLICY\", target = 1, votes = 2, option = \"B\" }, { type = \"WC_EMERGENCY_BACKSTAB\", target = 5, votes = 1, against = true }})": OK,
+			"SentientSystems_VoteInCongress(3, {{ type = \"RESOLUTION_LUXURY_POLICY\", option = \"B\", target = 1, votes = 2 }, { type = \"WC_EMERGENCY_BACKSTAB\", target = 5, votes = 1, against = true }})": OK,
 		});
 
 		expect(await callTool(mcp, "vote_in_congress", { reason: REASON, votes: [

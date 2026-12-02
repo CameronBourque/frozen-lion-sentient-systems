@@ -1,7 +1,7 @@
 // Tests for units.ts, against the fake game.
 
 import { beforeEach, describe, expect, test } from "vitest";
-import { moveUnit, unitAction } from "../../src/actions/units.js";
+import { unitAction } from "../../src/actions/units.js";
 import type { TunerClient } from "../../src/tuner/client.js";
 import { type FakeGame, startGame } from "../tuner/fake-game.js";
 
@@ -20,13 +20,6 @@ describe("unit actions", () => {
 
 		game.onCommand = (_stateIndex, lua) => ({ [stash]: { output: ["1"] }, "SentientSystems_PrintPiece(1)": { output: [json] } })[lua] ?? {};
 	}
-
-	test("moveUnit asks the core mod to move the player's unit to the tile", async () => {
-		answer("SentientSystems_MoveUnit(0, 196608, 11, 10)", FAILED);
-
-		expect(await moveUnit(client, 0, 196608, { x: 11, y: 10 })).toEqual({ ok: false, reason: "The unit has no moves left." });
-		expect(game.commands[0]?.lua).toBe("SentientSystems_Stash(SentientSystems_MoveUnit(0, 196608, 11, 10))");
-	});
 
 	test("unitAction asks the core mod for a stance", async () => {
 		answer("SentientSystems_UnitAction(0, 6160397, \"fortify\", nil, nil, nil)", "{\"ok\":true}");
@@ -108,7 +101,7 @@ describe("unit actions", () => {
 	});
 
 	test("unitAction passes a promotion as text, with its quotes escaped", async () => {
-		answer("SentientSystems_UnitAction(0, 5636113, \"promote\", nil, nil, \"PROMOTION_\\\"HULL\")", FAILED);
+		answer("SentientSystems_UnitAction(0, 5636113, \"promote\", nil, nil, \"PROMOTION_\\034HULL\")", FAILED);
 
 		expect(await unitAction(client, 0, 5636113, { action: "promote", promotion: "PROMOTION_\"HULL" })).toEqual({ ok: false, reason: "The unit has no moves left." });
 	});

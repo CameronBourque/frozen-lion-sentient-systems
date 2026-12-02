@@ -88,7 +88,7 @@ After the session, the `WORLD_CONGRESS_RESULTS` and `EMERGENCY_DECLARED` notific
 
    Do so as in [choices/production.md](../choices/production.md#method), step 4.
 2. Load a save with `ENDTURN_BLOCKING_WORLD_CONGRESS_SESSION` up. For a Special Session, see [choices/emergencies.md](../choices/emergencies.md#method).
-3. To change the Favor, send `Players[0]:GetDiplomacy():ChangeFavor(amount)` in `GameCore_Tuner`. Call `voteInCongress` from the bridge, wait 3 seconds, and read the blockers and the Favor.
+3. To change the Favor, send `Players[0]:GetDiplomacy():ChangeFavor(amount)` in `GameCore_Tuner`. Call the bridge's `vote_in_congress` tool, wait 3 seconds, and read the blockers and the Favor.
 
 ## Results
 

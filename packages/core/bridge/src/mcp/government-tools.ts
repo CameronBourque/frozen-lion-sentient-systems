@@ -4,7 +4,9 @@
 
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
-import { setGovernment, setPolicies, unlockPolicies } from "../actions/policies.js";
+import { sendAction } from "../actions/actions.js";
+import { setPolicies } from "../actions/policies.js";
+import { luaCall } from "../lua.js";
 import { registerAction } from "./action.js";
 import type { ToolContext } from "./context.js";
 
@@ -22,8 +24,8 @@ export function registerGovernmentTools(server: McpServer, context: ToolContext)
 	registerAction(server, context, "set_policies", SET_POLICIES, z.object({
 		slots: z.array(z.string().nullable()).describe("A policy type, such as POLICY_DISCIPLINE, or null, for each slot from 0."),
 	}), (playerID, { slots }) => setPolicies(context.client, playerID, slots));
-	registerAction(server, context, "unlock_policies", UNLOCK_POLICIES, z.object({}), (playerID) => unlockPolicies(context.client, playerID));
+	registerAction(server, context, "unlock_policies", UNLOCK_POLICIES, z.object({}), (playerID) => sendAction(context.client, luaCall("SentientSystems_UnlockPolicies", playerID)));
 	registerAction(server, context, "set_government", SET_GOVERNMENT, z.object({
 		government: z.string().describe("The government's type, such as GOVERNMENT_AUTOCRACY."),
-	}), (playerID, { government }) => setGovernment(context.client, playerID, government));
+	}), (playerID, { government }) => sendAction(context.client, luaCall("SentientSystems_SetGovernment", playerID, government)));
 }

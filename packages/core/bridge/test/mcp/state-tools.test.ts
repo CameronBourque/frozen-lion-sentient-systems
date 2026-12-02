@@ -104,7 +104,7 @@ describe("the Civilopedia tools", () => {
 		answer({
 			"SentientSystems_Lookup(\"settler\")": { results: [{ ...PAGE }] },
 			"SentientSystems_LookupPage(\"INTRO\", \"UNITS\")": PAGE,
-			"SentientSystems_LookupPage(\"UNIT_SETTLER\")": PAGE,
+			"SentientSystems_LookupPage(\"UNIT_SETTLER\", nil)": PAGE,
 			"SentientSystems_LookupSection(\"UNITS\")": SECTION,
 			"SentientSystems_LookupSections()": SECTIONS,
 		});

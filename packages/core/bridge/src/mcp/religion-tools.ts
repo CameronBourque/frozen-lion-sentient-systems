@@ -4,7 +4,8 @@
 
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
-import { addBelief, foundPantheon, foundReligion } from "../actions/religion.js";
+import { sendAction } from "../actions/actions.js";
+import { luaCall } from "../lua.js";
 import { registerAction } from "./action.js";
 import type { ToolContext } from "./context.js";
 
@@ -23,11 +24,11 @@ const BELIEF = z.string().describe("The belief's type, such as BELIEF_TITHE.");
 export function registerReligionTools(server: McpServer, context: ToolContext): void {
 	const { client } = context;
 
-	registerAction(server, context, "found_pantheon", FOUND_PANTHEON, z.object({ belief: BELIEF }), (playerID, { belief }) => foundPantheon(client, playerID, belief));
+	registerAction(server, context, "found_pantheon", FOUND_PANTHEON, z.object({ belief: BELIEF }), (playerID, { belief }) => sendAction(client, luaCall("SentientSystems_FoundPantheon", playerID, belief)));
 	registerAction(server, context, "found_religion", FOUND_RELIGION, z.object({
 		religion: z.string().describe("The religion's type, such as RELIGION_BUDDHISM."),
 		beliefs: z.array(z.string()).describe("The beliefs' types, a follower belief first."),
 		name: z.string().optional().describe("The religion's name, only when its customName is true."),
-	}), (playerID, { religion, beliefs, name }) => foundReligion(client, playerID, religion, beliefs, name));
-	registerAction(server, context, "add_belief", ADD_BELIEF, z.object({ belief: BELIEF }), (playerID, { belief }) => addBelief(client, playerID, belief));
+	}), (playerID, { religion, beliefs, name }) => sendAction(client, luaCall("SentientSystems_FoundReligion", playerID, religion, beliefs, name)));
+	registerAction(server, context, "add_belief", ADD_BELIEF, z.object({ belief: BELIEF }), (playerID, { belief }) => sendAction(client, luaCall("SentientSystems_AddBelief", playerID, belief)));
 }

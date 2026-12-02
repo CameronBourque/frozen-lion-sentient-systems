@@ -12,7 +12,7 @@ The popup's **Confirm** sends one `COMMEMORATE` request for each pick, with the 
 
 Its reasons, in order, name no dedication waiting, dedications that aren't a list, a dedication that isn't offered, with those that are, one chosen twice, and a number of dedications other than the picks.
 
-On the bridge, `chooseDedications` in `src/actions/dedications.ts` sends the call.
+On the bridge, the `choose_dedications` tool in `src/mcp/era-tools.ts` sends the call.
 
 ## Shared rules
 

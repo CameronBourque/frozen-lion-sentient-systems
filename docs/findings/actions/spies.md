@@ -65,7 +65,7 @@ Within 2 seconds of the request, in `SentientSystemsCore_UI`, `ENDTURN_BLOCKING_
 ## Method
 
 1. Send the files' code to `SentientSystemsCore_UI` as in [choices/production.md](../choices/production.md#method), step 4. Call `SentientSystems_SpyMission(playerID, unitID, mission, district)` and `SentientSystems_SpyTravel(playerID, unitID, ownerID, cityID)`.
-2. For an escape route, load a save with `ENDTURN_BLOCKING_SPY_CHOOSE_ESCAPE_ROUTE` up, send `Scripts/SentientSystemsCore_Espionage.lua` too, and call `chooseEscapeRoute` from the bridge.
+2. For an escape route, load a save with `ENDTURN_BLOCKING_SPY_CHOOSE_ESCAPE_ROUTE` up, send `Scripts/SentientSystemsCore_Espionage.lua` too, and call the bridge's `choose_escape_route` tool.
 3. To get a ready spy, send `UnitManager.InitUnit(0, "UNIT_SPY", x, y)` in `GameCore_Tuner` on a city's tile. It ignores the spy capacity. To put a spy in another player's city, see [choices/spy-missions.md](../choices/spy-missions.md#method).
 
 ## Results

@@ -18,7 +18,7 @@ Its reasons, in order, name a work the player doesn't have, a slot the player do
 
 Then they name a work that is locked or an artifact in a museum that isn't full, a slot that doesn't take the work's kind, and an artifact moved to an empty slot. The last names a swap whose other work doesn't fit the source slot or can't move.
 
-On the bridge, `moveGreatWork` in `src/actions/great-works.ts` sends the call.
+On the bridge, the `move_great_work` tool in `src/mcp/great-people-tools.ts` sends the call.
 
 ## Choose an artifact
 
@@ -28,7 +28,7 @@ The screen's buttons each send one `CHOOSE_ARTIFACT_PLAYER` request with their p
 
 The game takes a player the artifact doesn't offer, so the action checks the options first. Its reasons name an artifact that isn't waiting, and a player that isn't one of the artifact's players.
 
-On the bridge, `chooseArtifact` in `src/actions/great-works.ts` sends the call.
+On the bridge, the `choose_artifact` tool in `src/mcp/great-people-tools.ts` sends the call.
 
 ## Shared rules
 

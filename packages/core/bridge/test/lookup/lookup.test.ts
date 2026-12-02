@@ -38,20 +38,8 @@ describe("the lookup calls", () => {
 		expect(game.commands[0]).toMatchObject({ stateIndex: 130 });
 	});
 
-	test("lookup escapes backslashes and control characters as \\ddd", async () => {
-		answer("SentientSystems_Lookup(\"a\\092b\\010c\\127\")", { results: [] });
-
-		expect(await lookup(client, "a\\b\nc\u007f")).toMatchObject({ ok: true });
-	});
-
-	test("lookup keeps text in other languages as it is", async () => {
-		answer("SentientSystems_Lookup(\"Warak’aq\")", { results: [] });
-
-		expect(await lookup(client, "Warak’aq")).toMatchObject({ ok: true });
-	});
-
 	test("lookupPage reads a page by its ID alone", async () => {
-		answer("SentientSystems_LookupPage(\"UNIT_SETTLER\")", PAGE);
+		answer("SentientSystems_LookupPage(\"UNIT_SETTLER\", nil)", PAGE);
 
 		expect(await lookupPage(client, "UNIT_SETTLER")).toMatchObject({ ok: true, value: PAGE });
 	});
@@ -67,7 +55,7 @@ describe("the lookup calls", () => {
 	test("lookupPage fails with the core mod's error for a page it can't find", async () => {
 		const error = "INTRO is in more than one section. Give one of: CONCEPTS, UNITS.";
 
-		answer("SentientSystems_LookupPage(\"INTRO\")", { error });
+		answer("SentientSystems_LookupPage(\"INTRO\", nil)", { error });
 
 		expect(await lookupPage(client, "INTRO")).toEqual({ ok: false, error });
 	});

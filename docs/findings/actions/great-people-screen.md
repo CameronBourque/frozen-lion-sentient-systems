@@ -42,7 +42,7 @@ The requests run in `SentientSystemsCore_UI`. Each one below was read 1.5 second
 
 1. Send `Scripts/SentientSystemsCore_GreatPeople.lua`, then `Scripts/Actions/SentientSystemsCore_ActionsGreatPeople.lua`, to `SentientSystemsCore_UI`, as in [choices/production.md](../choices/production.md#method), step 4.
 2. To give a player the points to recruit, follow [choices/great-people.md](../choices/great-people.md#method), step 2.
-3. Call `recruitGreatPerson`, `passGreatPerson`, and `patronizeGreatPerson` from the bridge. Wait 1.5 seconds, then read the player's units, faith, points, and `Game.GetGreatPeople():GetTimeline()`.
+3. Call the bridge's `recruit_great_person` tool with each action: recruit, pass, and patronize. Wait 1.5 seconds, then read the player's units, faith, points, and `Game.GetGreatPeople():GetTimeline()`.
 4. To see what the game takes, call `UI.CanStartPlayerOperation` with the screen's parameters for a great person the player can't claim.
 
 ## Results

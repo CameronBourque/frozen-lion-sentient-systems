@@ -6,7 +6,6 @@ Add each new debt as a file, and list it in a table of File and Debt, in the ord
 
 | File | Debt |
 | --- | --- |
-| [action-wrappers.md](action-wrappers.md) | Most action files only build a Lua call string, and text goes into Lua in three ways |
 | [unused-run-code.md](unused-run-code.md) | A CLI run mode that no provider has, and a runner `spend` that nothing reads |
 | [atomic-file-writes.md](atomic-file-writes.md) | The memory store and the config file overwrite their files in place |
 | [decision-read.md](decision-read.md) | The decision tools read the plan and the whole journal to get the decision records |

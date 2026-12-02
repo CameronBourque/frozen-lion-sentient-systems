@@ -12,7 +12,7 @@ A deal is waiting when `SentientSystems_GetProposedDeal` returns one, the same c
 
 Its reasons, in order, name no deal waiting from that player, and a deal that is no longer valid, which can only be rejected.
 
-On the bridge, `respondToDeal` in `src/actions/deals.ts` sends the call.
+On the bridge, the `respond_to_deal` tool in `src/mcp/diplomacy-tools.ts` sends the call.
 
 ## Respond to a session
 
@@ -26,7 +26,7 @@ The action checks the answer against `SentientSystems_GetSessionEntry`, the same
 
 Its reasons, in order, name a session that holds a deal, no session, a queued session, an unknown one, where only `CHOICE_EXIT` works, an option the session doesn't offer, with the ones it does, and a disabled option, with the game's reason.
 
-On the bridge, `respondToSession` in `src/actions/deals.ts` sends the call.
+On the bridge, the `respond_to_session` tool in `src/mcp/diplomacy-tools.ts` sends the call.
 
 ## Declare war
 
@@ -36,7 +36,7 @@ For a major civ, it asks for the `DECLARE_SURPRISE_WAR` session and closes it at
 
 Its reasons, in order, name a player not met, a player already at war, the game's own reasons from `IsDiplomaticActionValid`, or its own when the game gives none, and another diplomacy session that is open, for a major civ.
 
-On the bridge, `declareWar` in `src/actions/deals.ts` sends the call.
+On the bridge, the `declare_war` tool in `src/mcp/diplomacy-tools.ts` sends the call.
 
 ## Propose peace
 

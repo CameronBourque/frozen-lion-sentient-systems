@@ -43,8 +43,8 @@ Its button label, `LOC_RAZE_CITY_LIBERATE_PREWAR_OWNER_BUTTON_LABEL`, reads **Li
 ## Method
 
 1. Send `Scripts/SentientSystemsCore_CityFate.lua`, the choice file, `Scripts/Choices/SentientSystemsCore_Choices.lua`, and `Scripts/Actions/SentientSystemsCore_ActionsCityFate.lua` to `SentientSystemsCore_UI`, each without its comments and `include` lines, as in [choices/production.md](../choices/production.md#method), step 4.
-2. For a disloyal city, load a save where a city has rebelled to join the player. Call `decideCity` from the bridge, wait 2 seconds, and read the blockers and the choice.
-3. For a captured city, in `GameCore_Tuner`, send `Players[0]:GetDiplomacy():DeclareWarOn(owner, WarTypes.FORMAL_WAR, true)`, then capture the city as in [choices/city-fate.md](../choices/city-fate.md#method), step 2. Call `decideCity` as in step 2.
+2. For a disloyal city, load a save where a city has rebelled to join the player. Call the bridge's `decide_city` tool, wait 2 seconds, and read the blockers and the choice.
+3. For a captured city, in `GameCore_Tuner`, send `Players[0]:GetDiplomacy():DeclareWarOn(owner, WarTypes.FORMAL_WAR, true)`, then capture the city as in [choices/city-fate.md](../choices/city-fate.md#method), step 2. Call `decide_city` as in step 2.
 
 ## Results
 

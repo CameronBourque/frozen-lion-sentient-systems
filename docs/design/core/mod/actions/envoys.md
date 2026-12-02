@@ -12,7 +12,7 @@ The game takes envoys for a city-state the screen turns off, so the action check
 
 Its reasons, in order, name a player with no envoys to send, a count that isn't a whole number of at least 1, and a count over the envoys the player has. Then they name an ID that is no city-state, such as the Free Cities, a city-state the player hasn't met, and one they are at war with.
 
-On the bridge, `sendEnvoys` in `src/actions/envoys.ts` sends the call, with a count of 1 by default.
+On the bridge, the `send_envoys` tool in `src/mcp/diplomacy-tools.ts` sends the call, with a count of 1 by default.
 
 ## Decisions
 

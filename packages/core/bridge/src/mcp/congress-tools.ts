@@ -4,7 +4,8 @@
 
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
-import { type CongressVote, proposeInCongress, voteInCongress } from "../actions/world-congress.js";
+import { sendAction } from "../actions/actions.js";
+import { luaCall } from "../lua.js";
 import { RESOLUTION_OPTION } from "../schemas.js";
 import { registerAction } from "./action.js";
 import type { ToolContext } from "./context.js";
@@ -33,14 +34,11 @@ export function registerCongressTools(server: McpServer, context: ToolContext): 
 
 	registerAction(server, context, "vote_in_congress", VOTE_IN_CONGRESS, z.object({
 		votes: z.array(VOTE),
-	}), (playerID, { votes }) => voteInCongress(client, playerID, votes.map(({ option, against, ...vote }): CongressVote => (
-		// A vote with an option is on a resolution, as the action reads it.
-		option === undefined ? { ...vote, against } : { ...vote, option }
-	))));
+	}), (playerID, { votes }) => sendAction(client, luaCall("SentientSystems_VoteInCongress", playerID, votes)));
 	registerAction(server, context, "propose_in_congress", PROPOSE_IN_CONGRESS, z.object({
 		proposals: z.array(z.object({
 			type: z.string().describe("The proposal's type."),
 			target: z.int().describe("The proposal's target."),
 		})),
-	}), (playerID, { proposals }) => proposeInCongress(client, playerID, proposals));
+	}), (playerID, { proposals }) => sendAction(client, luaCall("SentientSystems_ProposeInCongress", playerID, proposals)));
 }

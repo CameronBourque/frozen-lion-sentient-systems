@@ -12,7 +12,7 @@ The game takes a liberation the raze screen hides, so the action checks the choi
 
 Its reasons, in order, name no city waiting for a decision, a city that isn't one of the waiting ones, and a directive that isn't one of the city's options. A raze option the screen turns off gives the screen's own reason, and the list of options in a reason leaves it out.
 
-On the bridge, `decideCity` in `src/actions/city-fate.ts` sends the call.
+On the bridge, the `decide_city` tool in `src/mcp/city-tools.ts` sends the call.
 
 ## Shared rules
 

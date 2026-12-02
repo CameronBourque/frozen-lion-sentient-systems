@@ -2,6 +2,7 @@
 // Scripts/Actions/SentientSystemsCore_ActionsTurn.lua.
 
 import { z } from "zod";
+import { luaCall } from "../lua.js";
 import { BLOCKERS } from "../schemas.js";
 import type { TunerClient } from "../tuner/client.js";
 import { ACTION_FAILURE, sendAction } from "./actions.js";
@@ -24,5 +25,5 @@ export type EndTurnResult = z.infer<typeof END_TURN_RESULT>;
 // with force, and for a second call in one turn, because a second request can
 // skip a turn.
 export function endTurn(client: TunerClient, playerID: number, force = false): Promise<EndTurnResult> {
-	return sendAction(client, `SentientSystems_EndTurn(${playerID}, ${force})`, END_TURN_RESULT);
+	return sendAction(client, luaCall("SentientSystems_EndTurn", playerID, force), END_TURN_RESULT);
 }

@@ -4,8 +4,8 @@
 
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
-import { passGreatPerson, patronizeGreatPerson, recruitGreatPerson } from "../actions/great-people.js";
-import { chooseArtifact, moveGreatWork } from "../actions/great-works.js";
+import { sendAction } from "../actions/actions.js";
+import { luaCall } from "../lua.js";
 import { registerAction } from "./action.js";
 import type { ToolContext } from "./context.js";
 
@@ -32,24 +32,24 @@ export function registerGreatPeopleTools(server: McpServer, context: ToolContext
 		yield: z.enum(["gold", "faith"]).optional().describe("For patronize."),
 	}), (playerID, { greatPerson, action, yield: yieldKey }) => {
 		if (action === "pass") {
-			return passGreatPerson(client, playerID, greatPerson);
+			return sendAction(client, luaCall("SentientSystems_PassGreatPerson", playerID, greatPerson));
 		}
 
 		if (action !== "patronize") {
-			return recruitGreatPerson(client, playerID, greatPerson);
+			return sendAction(client, luaCall("SentientSystems_RecruitGreatPerson", playerID, greatPerson));
 		}
 
 		return yieldKey === undefined
 			? Promise.resolve({ ok: false, reason: "Give patronize a yield, gold or faith." })
-			: patronizeGreatPerson(client, playerID, greatPerson, yieldKey);
+			: sendAction(client, luaCall("SentientSystems_PatronizeGreatPerson", playerID, greatPerson, yieldKey));
 	});
 	registerAction(server, context, "move_great_work", MOVE_GREAT_WORK, z.object({
 		workIndex: z.int().describe("The work's index, from get_state's greatWorks."),
 		cityID: z.int().describe("The slot's city id, from get_great_work_moves."),
 		building: z.string().describe("The slot's building, such as BUILDING_MUSEUM_ART."),
 		slot: z.int().describe("The slot's index in its building."),
-	}), (playerID, { workIndex, cityID, building, slot }) => moveGreatWork(client, playerID, workIndex, { city: cityID, building, slot }));
+	}), (playerID, { workIndex, cityID, building, slot }) => sendAction(client, luaCall("SentientSystems_MoveGreatWork", playerID, workIndex, cityID, building, slot)));
 	registerAction(server, context, "choose_artifact", CHOOSE_ARTIFACT, z.object({
 		player: z.int().describe("The player, from the artifact's options."),
-	}), (playerID, { player }) => chooseArtifact(client, playerID, player));
+	}), (playerID, { player }) => sendAction(client, luaCall("SentientSystems_ChooseArtifact", playerID, player)));
 }

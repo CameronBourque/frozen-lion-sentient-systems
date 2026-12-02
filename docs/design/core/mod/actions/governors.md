@@ -28,7 +28,7 @@ Each action first names a game where the panel is closed, and a type that is no 
 - **Promote** names a governor not yet appointed, a promotion that isn't theirs, one they hold, and a player with no title to spend. Then it names the era a promotion waits for, such as a Secret Society's, or a promotion they can't earn yet.
 - **Assign** names a governor not yet appointed, a Secret Society, and a neutralized governor with its turns left. Then it names the city the governor is in, a city the chooser doesn't list, and a city the chooser turns off, with the game's reasons.
 
-On the bridge, `src/actions/governors.ts` has `appointGovernor`, `promoteGovernor`, and `assignGovernor`.
+On the bridge, `src/mcp/governor-tools.ts` sends each call from its tool.
 
 ## Decisions
 

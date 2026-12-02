@@ -49,7 +49,7 @@ The bridge is one TypeScript program that connects to the game over FireTuner, r
   Each kind of tree has its own file in `src/trees/`, to match the core mod's file in `Scripts/Trees/`: `research.ts` for the tech and civic trees, and `governors.ts` for the governor tree.
 - **Placement.** `readPlacement(client, playerID, cityID, type)` in `src/placement/placement.ts` reads where a city can place one district or wonder, through the stash reader, with the call `SentientSystems_GetPlacement(<playerID>, <cityID>, "<type>")`.
 
-  It refuses a type with anything but capital letters, digits, and `_`, such as `DISTRICT_CAMPUS`, without sending a command, because the type goes into the Lua call as a string.
+  `luaCall` from `src/lua.ts` quotes the type, so any text stays inside the Lua string. The [actions](mod/actions/README.md) and the lookup build their calls the same way.
 - **MCP server.** It serves the action API and lookup as tools. See [mcp-server.md](mcp-server.md).
 - **Model client.** It calls the configured provider through one interface, the Vercel AI SDK, so any provider works. See [model-client.md](model-client.md). The [run mode](run-modes.md) decides whether it uses an API key or a plan's token, or whether a provider's agent SDK or CLI runs the turn instead.
 - **Memory store.** It reads and writes each agent's memory files and snapshots them under the current checkpoint ID. See [memory.md](../memory.md).

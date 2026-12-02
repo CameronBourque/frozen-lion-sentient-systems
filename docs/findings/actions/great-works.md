@@ -57,11 +57,11 @@ The new artifact was a great work of the chosen player, in the first empty slot 
 ## Method
 
 1. Send `Scripts/SentientSystemsCore_GreatWorks.lua`, `Scripts/State/SentientSystemsCore_StateGreatWorks.lua`, and `Scripts/Actions/SentientSystemsCore_ActionsGreatWorks.lua` to `SentientSystemsCore_UI`, each without its comments and `include` lines, as in [choices/production.md](../choices/production.md#method), step 4.
-2. Call `moveGreatWork` from the bridge. Wait 1.5 seconds, then read `SentientSystems_GetAllGreatWorkSlots(Players[0])`.
+2. Call the bridge's `move_great_work` tool. Wait 1.5 seconds, then read `SentientSystems_GetAllGreatWorkSlots(Players[0])`.
 3. To see what the game takes, send `UI.RequestPlayerOperation` with a rule-breaking request, and read the slots again.
 4. For the artifact, load a save where an archaeologist has dug up a site, so the artifact blocker is up.
 
-   Send `Scripts/SentientSystemsCore_Artifacts.lua`, the choice file, and `Scripts/Actions/SentientSystemsCore_ActionsArtifacts.lua` the same way, and call `chooseArtifact` with a player from the choice.
+   Send `Scripts/SentientSystemsCore_Artifacts.lua`, the choice file, and `Scripts/Actions/SentientSystemsCore_ActionsArtifacts.lua` the same way, and call the bridge's `choose_artifact` tool with a player from the choice.
 
 ## Results
 

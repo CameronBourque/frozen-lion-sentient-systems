@@ -37,14 +37,10 @@ describe("readPlacement", () => {
 		]);
 	});
 
-	test("fails without a command for a type name that isn't one", async () => {
-		const typeName = "DISTRICT_CAMPUS\") os.exit() --";
+	test("quotes a type name that isn't one, so the game's own check refuses it", async () => {
+		await readPlacement(client, 0, 65536, "X\") os.exit() --");
 
-		expect(await readPlacement(client, 0, 65536, typeName)).toEqual({
-			ok: false,
-			error: `${JSON.stringify(typeName)} isn't a type name, such as DISTRICT_CAMPUS`,
-		});
-		expect(game.commands).toEqual([]);
+		expect(game.commands[0]?.lua).toBe("SentientSystems_Stash(SentientSystems_GetPlacement(0, 65536, \"X\\034) os.exit() --\"))");
 	});
 
 	test("names the placement in the game's error", async () => {

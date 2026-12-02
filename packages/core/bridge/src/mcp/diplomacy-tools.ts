@@ -4,8 +4,9 @@
 
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
-import { declareWar, proposePeace, respondToDeal, respondToSession } from "../actions/deals.js";
-import { sendEnvoys } from "../actions/envoys.js";
+import { sendAction } from "../actions/actions.js";
+import { proposePeace } from "../actions/deals.js";
+import { luaCall } from "../lua.js";
 import { registerAction } from "./action.js";
 import type { ToolContext } from "./context.js";
 
@@ -35,15 +36,15 @@ export function registerDiplomacyTools(server: McpServer, context: ToolContext):
 	registerAction(server, context, "send_envoys", SEND_ENVOYS, z.object({
 		cityState: z.int().describe("The city-state's player id."),
 		count: z.int().min(1).optional().describe("How many envoys, 1 when left out."),
-	}), (playerID, { cityState, count }) => sendEnvoys(context.client, playerID, cityState, count));
+	}), (playerID, { cityState, count }) => sendAction(context.client, luaCall("SentientSystems_SendEnvoys", playerID, cityState, count ?? 1)));
 	registerAction(server, context, "respond_to_deal", RESPOND_TO_DEAL, z.object({
 		player: OTHER_PLAYER.describe("The player who proposed the deal, from in proposals."),
 		accept: z.boolean(),
-	}), (playerID, { player, accept }) => respondToDeal(context.client, playerID, player, accept));
+	}), (playerID, { player, accept }) => sendAction(context.client, luaCall("SentientSystems_RespondToDeal", playerID, player, accept)));
 	registerAction(server, context, "respond_to_session", RESPOND_TO_SESSION, z.object({
 		player: OTHER_PLAYER.describe("The player with the session open, from in sessions."),
 		option: z.string().describe("An option's key, such as CHOICE_POSITIVE or CHOICE_EXIT."),
-	}), (playerID, { player, option }) => respondToSession(context.client, playerID, player, option));
-	registerAction(server, context, "declare_war", DECLARE_WAR, z.object({ player: OTHER_PLAYER }), (playerID, { player }) => declareWar(context.client, playerID, player));
+	}), (playerID, { player, option }) => sendAction(context.client, luaCall("SentientSystems_RespondToSession", playerID, player, option)));
+	registerAction(server, context, "declare_war", DECLARE_WAR, z.object({ player: OTHER_PLAYER }), (playerID, { player }) => sendAction(context.client, luaCall("SentientSystems_DeclareWar", playerID, player)));
 	registerAction(server, context, "propose_peace", PROPOSE_PEACE, z.object({ player: OTHER_PLAYER }), (playerID, { player }) => proposePeace(context.client, playerID, player));
 }

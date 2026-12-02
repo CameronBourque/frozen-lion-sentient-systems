@@ -42,7 +42,7 @@ The core mod's result format is in [design/core/mod/actions/README.md](../../des
 ## Method
 
 1. Send the file's code to `SentientSystemsCore_UI` as in [choices/production.md](../choices/production.md#method), step 4. Send `Scripts/SentientSystemsCore_Research.lua` first, then the research choices, trees, and actions files.
-2. Call `setResearch`, `setCivic`, `queueResearch`, and `queueCivic` from the bridge. Wait 1.5 seconds, then read `GetResearchQueue()` and `GetCivicQueue()`, and look up each index in `GameInfo.Technologies` and `GameInfo.Civics`.
+2. Call the bridge's `set_research` and `set_civic` tools, each without and with `queue`. Wait 1.5 seconds, then read `GetResearchQueue()` and `GetCivicQueue()`, and look up each index in `GameInfo.Technologies` and `GameInfo.Civics`.
 3. To see the queue move on, append a tech after a tech that is 1 turn from done. End the turn as in [actions/end-turn.md](end-turn.md), then read the queue.
 4. To see what the game takes, send `UI.RequestPlayerOperation` with a tech's hash alone, for a tech that `CanResearch` refuses.
 
