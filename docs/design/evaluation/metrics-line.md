@@ -82,6 +82,8 @@ A turn writes its `start` lines once in a bridge run. A turn that the game start
 
 The turns after a load replay the game, so they write their `start` lines again. The review keeps the latest write for each turn and point, so a player who left the game drops out of a replayed turn.
 
+A load starts new files, so the replay is often in a later file, and the evaluator [joins a game's files](skill-measure.md#report) in the order they started.
+
 The file holds the writes in the order they were made, so the latest is the last one in the file, whatever its `time`.
 
 The game updates the score categories at once and the score only when it processes the turn, as [scoreboard.md](../../findings/state/scoreboard.md#score-tab) says.

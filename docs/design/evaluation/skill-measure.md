@@ -66,7 +66,13 @@ The report holds the agent's reliability numbers beside the measures, for the wh
 
 ## Report
 
-`npm run evaluate -- <log file>` reads one game's log file and the `.metrics.jsonl` file with the same name. It writes the report next to them, as `<name>.evaluation.json` and `<name>.evaluation.md`, and a rerun replaces both.
+`npm run evaluate -- <log file or folder>...` reads one game's log files and the `.metrics.jsonl` file with the same name as each. A folder stands for every `.log` file in it.
+
+The bridge starts a new log file at each start and each load, so a game that spans a restart or a load has several. The files don't say which game they belong to, so you name them. Name only one game's files, or move them into a folder of their own.
+
+The evaluator joins the files in the order of each file's first record. A file with no timed record goes last. A turn replayed in a later file then replaces the earlier try, as it does within one file.
+
+The report goes next to the earliest log file, as `<name>.evaluation.json` and `<name>.evaluation.md`, and a rerun replaces both.
 
 A relative path is read from the folder `npm` was started in, so a path from the repo root works.
 
@@ -74,9 +80,9 @@ A relative path is read from the folder `npm` was started in, so a path from the
 
 The agent's player is the `player` of the log's `turn_ended` records, because the metrics lines don't mark which player is the agent. A log with no `turn_ended` record has no agent to measure, so the command writes no report and exits with code 1 and a message that says why.
 
-A game with no metrics file still gets a report. The command warns, marks every measure missing, and writes the reliability numbers.
+A game with no metrics file still gets a report. The command warns, marks every measure missing, and writes the reliability numbers. A log file with no metrics file gets a warning, and the other files' metrics still count.
 
-`readGame` in `src/evaluation/read-game.ts` reads the two files. A line that isn't JSON, or a record that doesn't match its schema, is skipped with a warning that names the file and the line.
+`readGame` in `src/evaluation/read-game.ts` reads the files. A line that isn't JSON, or a record that doesn't match its schema, is skipped with a warning that names the file and the line.
 
 The log records are checked with the schemas in `src/log-events.ts`, which the code that writes them uses too, and the metrics lines with `METRICS_LINE` in `src/metrics/metrics-file.ts`.
 
@@ -84,7 +90,8 @@ If more than one player ends turns, the evaluator measures the first and warns.
 
 The JSON file holds these fields:
 
-- `game`, the log file's name, and `player`, the agent's player ID,
+- `game`, the earliest log file's name, and `player`, the agent's player ID,
+- `logs`, each log file in the order it was read, with its path from the report's folder, the time of its first record, and the first and last turn the agent ended in it,
 - `models`, the model IDs from the `model_call` records,
 - `lastTurn`, the game's last turn, which is the last snapshot's turn,
 - `snapshots`, one for each snapshot turn, each with its `turn`, its `measures`, and the `reliability` numbers of its window,
@@ -95,7 +102,7 @@ A missing number is `null`. Each snapshot and each `reliability` has a `missing`
 
 The Markdown file starts with the game, the player, the models, and the last turn. A table of the measures follows, with the rows that [snapshot turns](#snapshot-turns) names, and a table of the reliability numbers for the whole game.
 
-A table of the models follows, with each model's calls, turns, and tokens and cost per turn. A missing number shows as `missing`.
+A table of the models follows, with each model's calls, turns, and tokens and cost per turn. A table of the log files ends the report, with each file's start and turns, so a gap between runs shows there. A missing number shows as `missing`.
 
 Only the Markdown rounds. The ratios have 2 decimals, the failed action rate is a percentage with 1 decimal, the counts and tokens are whole numbers, and the cost is in dollars with 3 decimals. The JSON keeps every digit.
 
@@ -114,7 +121,9 @@ Only the Markdown rounds. The ratios have 2 decimals, the failed action rate is 
 | The Markdown table shows every 50th turn, and the JSON every snapshot | The table stays short enough to read, and the JSON keeps the curve |
 | Cities and population carry both the count and the ratio | The count reads on its own, and the ratio compares across map sizes |
 | A ratio with a median or highest number of 0 is left out and marked missing | Dividing by 0 gives no number, and the rest of the snapshot still counts |
-| The report goes next to the game's log file, as JSON and as Markdown | The game's files stay in one place. The JSON is for code that compares runs, and the Markdown is for a person |
+| The report goes next to the game's earliest log file, as JSON and as Markdown | The game's files stay in one place, and a game with one log file gets the same name as before. The JSON is for code that compares runs, and the Markdown is for a person |
+| You name a game's log files, and the evaluator joins them in the order they started | No file says which game it belongs to, and a replayed turn has to come after its first try |
+| A gap between log files gets no note of its own | The log files table shows each file's start and turns, so a gap already shows |
 | The agent's player comes from the `turn_ended` records | The metrics lines list every player the same way, and only the agent ends turns through the bridge |
 | A missing number is `null` with a reason, and the report is still written | One missing number or file doesn't hide the rest of the game |
 | Players with the same score share a place in score | A tie for the lead is still the lead, so the rank doesn't depend on the order of the lines |
