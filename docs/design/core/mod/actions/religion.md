@@ -12,7 +12,7 @@ The game takes a belief of any class, so the action checks the chooser's rules f
 
 Its reasons, in order, name a player with a pantheon already, a player who can't found one yet, a type that is no belief, a belief that isn't a pantheon belief, and a belief another player has. The last three point at the `pantheon` choice.
 
-On the bridge, `foundPantheon` in `src/actions/religion.ts` sends the call.
+On the bridge, the `found_pantheon` tool in `src/mcp/religion-tools.ts` sends the call.
 
 ## Religion
 
@@ -30,7 +30,7 @@ Then they name a missing name, or a name for a religion with a fixed one. Withou
 
 Last, they name a count of beliefs that isn't the `picks`. Then, for each belief in order, a type that is no belief, a pantheon belief, a class the religion has too many of, and a belief another player has. Then a first belief that isn't a follower belief, and a second belief of one class.
 
-On the bridge, `foundReligion` in `src/actions/religion.ts` takes the beliefs as a list and the name last, and leaves the name out when it isn't given.
+On the bridge, the `found_religion` tool in `src/mcp/religion-tools.ts` sends the beliefs as a list and the name last, as nil when it isn't given.
 
 ## Add a belief
 
@@ -38,7 +38,7 @@ On the bridge, `foundReligion` in `src/actions/religion.ts` takes the beliefs as
 
 Its reasons, in order, name a player with no religion, and a religion with no pick left, which points at the Apostle's `evangelize_belief`. Then they name a type that is no belief, a pantheon belief, a class the religion has, and a belief another player has, the same checks as founding.
 
-On the bridge, `addBelief` in `src/actions/religion.ts` sends the call.
+On the bridge, the `add_belief` tool in `src/mcp/religion-tools.ts` sends the call.
 
 ## Decisions
 

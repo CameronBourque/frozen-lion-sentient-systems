@@ -216,7 +216,7 @@ describe("the religion tools", () => {
 	test("found_pantheon, found_religion with and without a name, and add_belief send their calls", async () => {
 		answerStash(game, {
 			"SentientSystems_FoundPantheon(3, \"BELIEF_RELIGIOUS_SETTLEMENTS\")": OK,
-			"SentientSystems_FoundReligion(3, \"RELIGION_BUDDHISM\", {\"BELIEF_CHORAL_MUSIC\", \"BELIEF_TITHE\"})": OK,
+			"SentientSystems_FoundReligion(3, \"RELIGION_BUDDHISM\", {\"BELIEF_CHORAL_MUSIC\", \"BELIEF_TITHE\"}, nil)": OK,
 			"SentientSystems_FoundReligion(3, \"RELIGION_CUSTOM\", {\"BELIEF_CHORAL_MUSIC\"}, \"Lionism\")": OK,
 			"SentientSystems_AddBelief(3, \"BELIEF_TITHE\")": OK,
 		});
