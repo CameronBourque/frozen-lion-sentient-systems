@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.49.2](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.49.1...core-v0.49.2) (2026-12-02)
+
+
+### Bug Fixes
+
+* **core:** play the saved run mode without a terminal ([#185](https://github.com/CameronBourque/frozen-lion-sentient-systems/issues/185)) ([15e046c](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/15e046cb52c44cedfa48345a7db742c7b3559a61))
+
 ## [0.49.1](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.49.0...core-v0.49.1) (2026-12-01)
 
 
