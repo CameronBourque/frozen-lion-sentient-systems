@@ -1,11 +1,11 @@
-// Builds one game's evaluation report, and writes it next to the game's log
-// file as JSON and as Markdown.
+// Builds one game's evaluation report, and writes it next to the game's first
+// log file as JSON and as Markdown.
 // docs/design/evaluation/skill-measure.md has the design.
 
 import fs from "node:fs";
 import path from "node:path";
 import { gameSnapshotTurns, type MeasureName, measureGame, type MeasureSnapshot, type Measures } from "./measures.js";
-import { readGame, type GameData } from "./read-game.js";
+import { readGame, type GameData, type LogFile } from "./read-game.js";
 import { measureReliability, type ModelUse, type Reliability } from "./reliability.js";
 
 // The Markdown table of the measures shows each multiple of this, and the
@@ -16,9 +16,11 @@ export interface ReportSnapshot extends MeasureSnapshot {
 	reliability: Reliability;
 }
 
-// lastTurn is the last snapshot's turn, and null in a game with no turns.
+// lastTurn is the last snapshot's turn, and null in a game with no turns. Each
+// of logs names its file from the report's folder.
 export interface Report {
 	game: string;
+	logs: LogFile[];
 	player: number;
 	models: string[];
 	lastTurn: number | null;
@@ -29,12 +31,14 @@ export interface Report {
 
 export type WriteResult = { ok: true; files: string[]; warnings: string[] } | { ok: false; error: string };
 
-function buildReport(game: GameData, logFile: string): Report {
+function buildReport(game: GameData, logs: LogFile[]): Report {
 	const { game: whole, windows } = measureReliability(game);
 	const models = [...new Set(game.records.flatMap((record) => record.event === "model_call" ? [record.id] : []))];
+	const folder = path.dirname(logs[0].file);
 
 	return {
-		game: path.basename(logFile),
+		game: path.basename(logs[0].file),
+		logs: logs.map((log) => ({ ...log, file: path.relative(folder, log.file) })),
 		player: game.player,
 		models,
 		lastTurn: gameSnapshotTurns(game).at(-1) ?? null,
@@ -90,6 +94,13 @@ const MODEL_COLUMNS: { heading: string; value: (use: ModelUse) => string }[] = [
 	{ heading: "Cost per turn", value: (use) => cell(use.costPerTurn, dollars) },
 ];
 
+// The log files table's columns, in order.
+const LOG_COLUMNS: { heading: string; value: (log: LogFile) => string }[] = [
+	{ heading: "File", value: (log) => log.file },
+	{ heading: "Started", value: (log) => log.start ?? "missing" },
+	{ heading: "Turns", value: (log) => log.firstTurn === null ? "none" : `${String(log.firstTurn)} to ${String(log.lastTurn)}` },
+];
+
 // The count, then in brackets the count for each limit that was reached.
 function forcedTurns({ forcedTurns: total, forcedByLimit }: Reliability): string {
 	const limits = Object.entries(forcedByLimit).map(([limit, limitCount]) => `${limit} ${String(limitCount)}`);
@@ -129,26 +140,31 @@ function reportMarkdown(report: Report): string {
 		"",
 		...(models.length === 0 ? ["No model calls."] : table(MODEL_COLUMNS.map(({ heading }) => heading), models.map((use) => MODEL_COLUMNS.map(({ value }) => value(use))))),
 		"",
+		"## Log files",
+		"",
+		...table(LOG_COLUMNS.map(({ heading }) => heading), report.logs.map((log) => LOG_COLUMNS.map(({ value }) => value(log)))),
+		"",
 	].join("\n");
 }
 
-// The report files share the log file's name.
+// The report files share the first log file's name.
 function reportFilePaths(logFile: string): { json: string; markdown: string } {
 	const base = logFile.replace(/\.log$/, "");
 
 	return { json: `${base}.evaluation.json`, markdown: `${base}.evaluation.md` };
 }
 
-// A rerun replaces both files, as they come only from the game's files.
-export function writeReport(logFile: string): WriteResult {
-	const result = readGame(logFile);
+// Each path is a log file or a folder of them. A rerun replaces both files, as
+// they come only from the game's files.
+export function writeReport(paths: string[]): WriteResult {
+	const result = readGame(paths);
 
 	if (!result.ok) {
 		return result;
 	}
 
-	const report = buildReport(result.game, logFile);
-	const { json, markdown } = reportFilePaths(logFile);
+	const report = buildReport(result.game, result.logs);
+	const { json, markdown } = reportFilePaths(result.logs[0].file);
 
 	try {
 		fs.writeFileSync(json, `${JSON.stringify(report, null, 2)}\n`);
