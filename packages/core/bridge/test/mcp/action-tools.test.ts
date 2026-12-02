@@ -305,7 +305,7 @@ describe("the espionage tools", () => {
 describe("the World Congress tools", () => {
 	test("vote_in_congress sends a resolution vote by its option, and a proposal vote with against", async () => {
 		answerStash(game, {
-			"SentientSystems_VoteInCongress(3, {{ type = \"RESOLUTION_LUXURY_POLICY\", target = 1, votes = 2, option = \"B\" }, { type = \"WC_EMERGENCY_BACKSTAB\", target = 5, votes = 1, against = true }})": OK,
+			"SentientSystems_VoteInCongress(3, {{ type = \"RESOLUTION_LUXURY_POLICY\", option = \"B\", target = 1, votes = 2 }, { type = \"WC_EMERGENCY_BACKSTAB\", target = 5, votes = 1, against = true }})": OK,
 		});
 
 		expect(await callTool(mcp, "vote_in_congress", { reason: REASON, votes: [

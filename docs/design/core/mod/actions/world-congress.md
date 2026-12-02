@@ -24,7 +24,7 @@ For a resolution, they name an option that isn't A or B and a target index out o
 
 The last name a resolution with no vote, and votes whose total cost is more than the player's Favor.
 
-On the bridge, `voteInCongress` in `src/actions/world-congress.ts` sends the call.
+On the bridge, the `vote_in_congress` tool in `src/mcp/congress-tools.ts` sends the call, with each vote as a table.
 
 ## Make a proposal
 
@@ -34,7 +34,7 @@ The screen sends one `WORLD_CONGRESS_DISCUSSION_SELECTION` for each ticked propo
 
 Its reasons, in order, name a congress in session, proposals that aren't a list, and a proposal that isn't a table. Then they name a proposal that isn't available, with those that are, one proposed twice, a disabled one, and proposals whose total cost is more than the player's Favor.
 
-On the bridge, `proposeInCongress` in `src/actions/world-congress.ts` sends the call.
+On the bridge, the `propose_in_congress` tool in `src/mcp/congress-tools.ts` sends the call.
 
 ## Shared rules
 
