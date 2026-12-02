@@ -5,7 +5,7 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { sendAction } from "../actions/actions.js";
-import { moveUnit, unitAction, type UnitOrder } from "../actions/units.js";
+import { unitAction, type UnitOrder } from "../actions/units.js";
 import { luaCall } from "../lua.js";
 import { optionalTile, registerAction } from "./action.js";
 import type { ToolContext } from "./context.js";
@@ -87,7 +87,7 @@ export function registerUnitTools(server: McpServer, context: ToolContext): void
 		unitID: UNIT_ID,
 		x: z.int(),
 		y: z.int(),
-	}), (playerID, { unitID, x, y }) => moveUnit(client, playerID, unitID, { x, y }));
+	}), (playerID, { unitID, x, y }) => sendAction(client, luaCall("SentientSystems_MoveUnit", playerID, unitID, x, y)));
 	registerAction(server, context, "unit_action", UNIT_ACTION, z.object({
 		unitID: UNIT_ID,
 		action: z.enum(ACTIONS),
