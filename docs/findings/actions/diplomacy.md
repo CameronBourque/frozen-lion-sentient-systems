@@ -41,7 +41,7 @@ It rejected Qin's deal and accepted player 5's, and the leader screen closed aft
 1. Load a save, and end the turn until an AI proposes a deal. Read `SentientSystems_GetProposalState(Players[0])`.
 2. To reject, send `DiplomacyManager.AddResponse(sessionID, 0, "NEGATIVE")`, then `DiplomacyManager.CloseSession(sessionID)`, with the session from `DiplomacyManager.FindOpenSessionID(0, other)`. Read the proposals again.
 3. To accept, send the copy and `SendWorkingDeal` with `ACCEPTED`, then `CloseSession`. Read `DealManager.GetPlayerDeals(0, other)` and the proposals.
-4. To run the action before the `.modinfo` loads it, send `SentientSystemsCore_StateProposals.lua` and `SentientSystemsCore_ActionsDeals.lua` without their comment and include lines. Call `respondToDeal` from the bridge twice for each deal.
+4. To run the action before the `.modinfo` loads it, send `SentientSystemsCore_StateProposals.lua` and `SentientSystemsCore_ActionsDeals.lua` without their comment and include lines. Call the bridge's `respond_to_deal` tool twice for each deal.
 
 ## Results
 
