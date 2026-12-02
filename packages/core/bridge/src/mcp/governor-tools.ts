@@ -4,7 +4,8 @@
 
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
-import { appointGovernor, assignGovernor, promoteGovernor } from "../actions/governors.js";
+import { sendAction } from "../actions/actions.js";
+import { luaCall } from "../lua.js";
 import { registerAction } from "./action.js";
 import type { ToolContext } from "./context.js";
 
@@ -21,14 +22,14 @@ const GOVERNOR = z.string().describe("The governor's type, such as GOVERNOR_THE_
 export function registerGovernorTools(server: McpServer, context: ToolContext): void {
 	const { client } = context;
 
-	registerAction(server, context, "appoint_governor", APPOINT_GOVERNOR, z.object({ governor: GOVERNOR }), (playerID, { governor }) => appointGovernor(client, playerID, governor));
+	registerAction(server, context, "appoint_governor", APPOINT_GOVERNOR, z.object({ governor: GOVERNOR }), (playerID, { governor }) => sendAction(client, luaCall("SentientSystems_AppointGovernor", playerID, governor)));
 	registerAction(server, context, "promote_governor", PROMOTE_GOVERNOR, z.object({
 		governor: GOVERNOR,
 		promotion: z.string().describe("The promotion's type, from governors.promote."),
-	}), (playerID, { governor, promotion }) => promoteGovernor(client, playerID, governor, promotion));
+	}), (playerID, { governor, promotion }) => sendAction(client, luaCall("SentientSystems_PromoteGovernor", playerID, governor, promotion)));
 	registerAction(server, context, "assign_governor", ASSIGN_GOVERNOR, z.object({
 		governor: GOVERNOR,
 		owner: z.int().describe("The city's owner, from governors.assign."),
 		cityID: z.int().describe("The city's id, from governors.assign."),
-	}), (playerID, { governor, owner, cityID }) => assignGovernor(client, playerID, governor, owner, cityID));
+	}), (playerID, { governor, owner, cityID }) => sendAction(client, luaCall("SentientSystems_AssignGovernor", playerID, governor, owner, cityID)));
 }
