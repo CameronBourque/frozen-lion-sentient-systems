@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.50.1](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.50.0...core-v0.50.1) (2026-12-02)
+
+
+### Bug Fixes
+
+* **core:** keep each stash read's commands together ([#189](https://github.com/CameronBourque/frozen-lion-sentient-systems/issues/189)) ([9b9b356](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/9b9b3568631dea3946af055d3cfbace61c9e4a1e))
+
 ## [0.50.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.49.2...core-v0.50.0) (2026-12-02)
 
 
