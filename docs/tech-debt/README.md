@@ -6,7 +6,6 @@ Add each new debt as a file, and list it in a table of File and Debt, in the ord
 
 | File | Debt |
 | --- | --- |
-| [headless-run-mode.md](headless-run-mode.md) | Without a terminal, the bridge plays in API key mode even when the saved model is on a plan |
 | [evaluate-several-logs.md](evaluate-several-logs.md) | `npm run evaluate` reads one log file, but a full game spans several |
 | [stash-overlap.md](stash-overlap.md) | Two stash reads at the same time can get each other's JSON |
 | [action-wrappers.md](action-wrappers.md) | Most action files only build a Lua call string, and text goes into Lua in three ways |

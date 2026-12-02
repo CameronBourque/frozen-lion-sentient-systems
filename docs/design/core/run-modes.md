@@ -75,7 +75,7 @@ A provider menu with one provider is skipped, unless that provider needs a sign-
 
 When the sign-in or the model list fails, the **What now?** menu offers **Pick another run mode**, which goes back to the **Run mode** menu, beside **Pick another provider**, which stays in the same mode.
 
-The exe always runs in a console, so the picker has a terminal to ask in. Without one, such as when another program pipes the bridge's input, the bridge uses API key mode with the saved model.
+The exe always runs in a console, so the picker has a terminal to ask in. Without one, such as when another program pipes the bridge's input, the bridge plays the saved model in its saved mode or not at all, as [picker.md](picker.md#menus) says.
 
 ## Subscription token
 

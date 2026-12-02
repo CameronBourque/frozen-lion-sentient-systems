@@ -28,7 +28,9 @@ A plan's sign-in lives apart from the config file, in `auth/` in the config file
 
 Never share `auth/`: anyone with a copy can use the plan until the tokens run out. Deleting the file signs the bridge out.
 
-If no provider has a key, the bridge warns and keeps running. Agent slots, personalities, and sweat levels aren't in the file, because they come from the [setup screen](../agents/slot-type.md) and save with the game. The key never goes into a game setup parameter, because saves and multiplayer games share those.
+If the saved run mode is API key and no provider has a key, the bridge warns and keeps running.
+
+Agent slots, personalities, and sweat levels aren't in the file, because they come from the [setup screen](../agents/slot-type.md) and save with the game. The key never goes into a game setup parameter, because saves and multiplayer games share those.
 
 ## Decisions
 
