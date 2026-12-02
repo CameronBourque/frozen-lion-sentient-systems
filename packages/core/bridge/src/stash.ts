@@ -11,13 +11,18 @@ export type StashResult<T> =
 	| { ok: true; value: T; bytes: number }
 	| { ok: false; error: string };
 
+// The end of each client's chain of reads. The core mod keeps one stash, which
+// each build replaces, so a read runs from its build to its last piece before
+// the next one starts.
+const lastRead = new WeakMap<TunerClient, Promise<unknown>>();
+
 // Runs the call, reads its JSON through the stash, and checks the schema. what
 // names the JSON in errors. A failure comes back as an error, not an exception.
 export async function readStash<T>(client: TunerClient, call: string, schema: z.ZodType<T>, what: string): Promise<StashResult<T>> {
 	let json: string;
 
 	try {
-		json = await readPieces(client, call);
+		json = await readInTurn(client, call);
 	} catch (error) {
 		return { ok: false, error: explainFailure(error, `${what} request`) };
 	}
@@ -37,6 +42,15 @@ export async function readStash<T>(client: TunerClient, call: string, schema: z.
 	}
 
 	return { ok: true, value: parsed.data, bytes: Buffer.byteLength(json) };
+}
+
+function readInTurn(client: TunerClient, call: string): Promise<string> {
+	const read = (lastRead.get(client) ?? Promise.resolve()).then(() => readPieces(client, call));
+
+	// A failed read must not stop the ones after it.
+	lastRead.set(client, read.catch(() => {}));
+
+	return read;
 }
 
 // Asks the core mod to build and keep the JSON, then reads each piece with its
