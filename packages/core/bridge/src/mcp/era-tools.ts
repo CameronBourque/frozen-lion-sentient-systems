@@ -3,7 +3,8 @@
 
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
-import { chooseDedications } from "../actions/dedications.js";
+import { sendAction } from "../actions/actions.js";
+import { luaCall } from "../lua.js";
 import { registerAction } from "./action.js";
 import type { ToolContext } from "./context.js";
 
@@ -14,5 +15,5 @@ Give as many as dedications.picks: 1, or 3 in a heroic age. A refusal names the 
 export function registerEraTools(server: McpServer, context: ToolContext): void {
 	registerAction(server, context, "choose_dedications", CHOOSE_DEDICATIONS, z.object({
 		dedications: z.array(z.string()).describe("The dedications' types, as many as the picks."),
-	}), (playerID, { dedications }) => chooseDedications(context.client, playerID, dedications));
+	}), (playerID, { dedications }) => sendAction(context.client, luaCall("SentientSystems_ChooseDedications", playerID, dedications)));
 }

@@ -30,7 +30,7 @@ In `SentientSystemsCore_UI`, within 3 seconds of the requests, `ENDTURN_BLOCKING
 
    Do so as in [choices/production.md](../choices/production.md#method), step 4.
 2. Load a save with `ENDTURN_BLOCKING_COMMEMORATION_AVAILABLE` up. To reach one, see [choices/dedications.md](../choices/dedications.md#method).
-3. Call `chooseDedications` from the bridge, wait 3 seconds, and read the blockers and `GetPlayerActiveCommemorations(0)`.
+3. Call the bridge's `choose_dedications` tool, wait 3 seconds, and read the blockers and `GetPlayerActiveCommemorations(0)`.
 
 ## Results
 
