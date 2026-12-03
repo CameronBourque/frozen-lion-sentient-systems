@@ -2,7 +2,7 @@
 
 Each Lua test reads and compiles the core mod's files from disk again, and one load runs some files many times.
 
-This debt blocks no phase or step. It is one of four CI speed debts, and with [lua-coverage-hook.md](lua-coverage-hook.md) it targets the slowest step.
+This debt blocks no phase or step. It is one of three CI speed debts, and it targets the slowest step.
 
 ## Now
 
@@ -20,7 +20,7 @@ In `Game.run`, keep each file's compiled code in a table the first time, and loa
 ## Questions
 
 - Does luacov count the lines of a chunk loaded from `string.dump` the same as one from `loadfile`? Compare the coverage report before and after.
-- How much of the 97 seconds does the change save with coverage on? The first CI run answers this.
+- How much of the 17.5 seconds that busted took in the CI run of 2026-12-03, with coverage on, does the change save? The first CI run answers this.
 
 ## Done when
 
