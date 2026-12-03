@@ -84,6 +84,7 @@ The bridge's TypeScript setup. Why each choice was made is in [design/core/toolc
   Some exports stay with no importer, each with its reason in the script's allow list: `src/agents/prompt.ts`, which the agent loop will call, and `src/model/menu.ts`, whose parts `askMenu` splits from the terminal.
 
   It reads imports with regexes, so it fails on a form it can't read. In `src/`, write each import on one line, use no dynamic `import()`, and export only declarations, with no `export { … }`, `export * from`, or `export default`.
+- These scripts and `scripts/check-docs/` list and read the repo's files through `scripts/repo-files/`. Each entry file holds only its file patterns and its check. Lint runs each script with its own `node` call, so a failure names its script.
 - Lint also checks these [comment rules](#comments), in Lua and in TypeScript, from the shared code in `scripts/comment-rules/`. A broken rule fails the build.
   - A file header over three lines. The header is the first comment before any code, up to the first blank line.
   - A comment block of two or more lines with no code on the line after it. A block sits directly above the code it describes, so a blank line after it fails, and so does a header that goes on in a second block. A one-line comment can stand alone.
