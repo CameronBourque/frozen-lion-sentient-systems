@@ -6,8 +6,7 @@ Add each new debt as a file, and list it in a table of File and Debt, in the ord
 
 | File | Debt |
 | --- | --- |
-| [legacy-percent-scan.md](legacy-percent-scan.md) | The governments choice scans `ModifierArguments` for each government on every `get_choices` |
-| [duplicate-file-listing.md](duplicate-file-listing.md) | Five scripts repeat the file listing code, and two trade route functions repeat a player list |
+| [duplicate-file-listing.md](duplicate-file-listing.md) | Five scripts repeat the file listing code |
 | [lua-coverage-hook.md](lua-coverage-hook.md) | luacov runs its line hook in Lua, because CI doesn't install `cluacov` |
 | [lua-test-loads.md](lua-test-loads.md) | Each Lua test compiles the core mod's files from disk again |
 | [ci-test-jobs.md](ci-test-jobs.md) | The TypeScript tests wait for the Lua tests in one CI job |

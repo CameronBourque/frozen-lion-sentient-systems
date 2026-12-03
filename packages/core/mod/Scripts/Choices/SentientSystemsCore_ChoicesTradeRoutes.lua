@@ -19,18 +19,6 @@ function SentientSystems_GetBusyTraders(player)
 	return busy
 end
 
--- Returns the parameters of a route from the trader's tile to the destination
--- city, as RequestTradeRoute in TradeRouteChooser.lua builds them. The trade
--- route action uses this too.
-function SentientSystems_GetRouteParams(destination, trader)
-	return {
-		[UnitOperationTypes.PARAM_X0] = destination:GetX(),
-		[UnitOperationTypes.PARAM_Y0] = destination:GetY(),
-		[UnitOperationTypes.PARAM_X1] = trader:GetX(),
-		[UnitOperationTypes.PARAM_Y1] = trader:GetY(),
-	}
-end
-
 -- Returns what one end of a potential route receives, as the yields the screen
 -- lists and the religious pressure on that end, and whether a trading post on
 -- the path adds to the origin. See GetYieldsForRoute and
@@ -95,9 +83,8 @@ local function GetQuest(playerID, city)
 end
 
 -- Returns one destination entry for a city that a route can go to, or nil when
--- the city has no path from the origin. See RefreshChooserPanel. The
--- destinations of a city use it too.
-function SentientSystems_GetRouteDestination(player, originCity, city)
+-- the city has no path from the origin. See RefreshChooserPanel.
+local function GetRouteDestination(player, originCity, city)
 	local path = Game.GetTradeManager():GetTradeRoutePath(originCity:GetOwner(), originCity:GetID(), city:GetOwner(), city:GetID())
 
 	if path == nil or #path == 0 then
@@ -119,33 +106,11 @@ function SentientSystems_GetRouteDestination(player, originCity, city)
 	}
 end
 
--- Returns the destinations the unit can start a route to, the player's own
--- cities first. See CheckTradeRoute in TradeRouteChooser.lua.
-local function GetDestinations(player, unit, originCity)
-	local owners = { player }
-
-	for _, other in ipairs(Game.GetPlayers()) do
-		if other:GetID() ~= player:GetID() then
-			owners[#owners + 1] = other
-		end
-	end
-
-	local destinations = {}
-
-	for _, owner in ipairs(owners) do
-		for _, city in owner:GetCities():Members() do
-			if UnitManager.CanStartOperation(unit, UnitOperationTypes.MAKE_TRADE_ROUTE, nil, SentientSystems_GetRouteParams(city, unit)) then
-				destinations[#destinations + 1] = SentientSystems_GetRouteDestination(player, originCity, city)
-			end
-		end
-	end
-
-	return destinations
-end
-
--- Returns the trade route choice: each idle trader standing in a city, with its
--- destinations. Returns nil when there is none. The chooser opens only for a
--- trader in a city, and an idle one is the only one that can start a route.
+-- Returns the trade route choice: each idle trader standing in a city. Returns
+-- nil when there is none. The chooser opens only for a trader in a city, and an
+-- idle one is the only one that can start a route. Its destinations are
+-- SentientSystems_GetCityRoutes of that city, because checking every city in
+-- the world for each trader is most of the choices' time.
 function SentientSystems_GetTradeRouteChoices(player)
 	local busy = SentientSystems_GetBusyTraders(player)
 	local choices = {}
@@ -159,7 +124,6 @@ function SentientSystems_GetTradeRouteChoices(player)
 					unit = unit:GetID(),
 					name = Locale.Lookup(unit:GetName()),
 					city = { owner = originCity:GetOwner(), id = originCity:GetID(), name = Locale.Lookup(originCity:GetName()) },
-					destinations = GetDestinations(player, unit, originCity),
 				}
 			end
 		end
@@ -194,7 +158,7 @@ function SentientSystems_GetCityRoutes(playerID, cityID)
 	for _, owner in ipairs(owners) do
 		for _, city in owner:GetCities():Members() do
 			if manager:CanStartRoute(originCity:GetOwner(), originCity:GetID(), city:GetOwner(), city:GetID(), true) then
-				destinations[#destinations + 1] = SentientSystems_GetRouteDestination(player, originCity, city)
+				destinations[#destinations + 1] = GetRouteDestination(player, originCity, city)
 			end
 		end
 	end

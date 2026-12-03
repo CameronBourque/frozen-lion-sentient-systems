@@ -53,38 +53,14 @@ local FAR = City(3, "Far", 40, 10)
 local NEAR = City(4, "Near", 11, 10)
 
 describe("SentientSystems_GetTradeRouteChoices", function()
-	it("lists the cities an idle trader can start a route to, the player's own first, with what each end receives", function()
-		local trader = Trader(100, 10, 10, { { player = 0, id = 2 }, { player = 0, id = 3 }, { player = 1, id = 1 } })
-
+	it("lists each idle trader in a city with its city, and no destinations", function()
 		assert.equal(
-			"[{\"city\":{\"id\":1,\"name\":\"Home\",\"owner\":0},\"destinations\":["
-				.. "{\"destination\":{\"yields\":[]},\"distance\":3,\"id\":2,\"name\":\"Own\","
-				.. "\"origin\":{\"pressure\":{\"amount\":0.5,\"religion\":\"RELIGION_SHINTO\"},"
-				.. "\"yields\":[{\"amount\":1,\"type\":\"YIELD_FOOD\"},{\"amount\":3,\"type\":\"YIELD_GOLD\"}]},"
-				.. "\"owner\":0,\"pathBonus\":true,\"tradingPost\":true},"
-				.. "{\"destination\":{\"pressure\":{\"amount\":1,\"religion\":\"RELIGION_SHINTO\"},\"yields\":[{\"amount\":3,\"type\":\"YIELD_GOLD\"}]},"
-				.. "\"distance\":20,\"id\":1,\"name\":\"Foreign\","
-				.. "\"origin\":{\"yields\":[{\"amount\":2.9,\"type\":\"YIELD_GOLD\"},{\"amount\":1,\"type\":\"YIELD_FAITH\"}]},"
-				.. "\"owner\":1,\"pathBonus\":false,\"quest\":\"Send a route\",\"tradingPost\":false}],"
-				.. "\"name\":\"Trader\",\"unit\":100}]",
+			"[{\"city\":{\"id\":1,\"name\":\"Home\",\"owner\":0},\"name\":\"Trader\",\"unit\":100}]",
 			ChoicesWith({
-				cities = { HOME, OWN, FAR, NEAR },
-				units = { trader },
-				trade = { multipliers = { GOLD = 1.25 } },
-			}, {
-				Route({ 0, 2 }, 3, { route = { FOOD = 1 }, path = { GOLD = 2 }, modifiers = { GOLD = 1 }, pressure = 0.5 }),
-				Route({ 1, 1 }, 5, { route = { GOLD = 2.33 }, modifiers = { FAITH = 1 } }, { route = { GOLD = 1.5 }, pressure = 1 }),
-			})
+				cities = { HOME, OWN },
+				units = { Trader(100, 10, 10, { { player = 0, id = 2 } }) },
+			}, { Route({ 0, 2 }, 3, { route = { FOOD = 1 } }) })
 		)
-	end)
-
-	it("leaves out a city with no path, and a city the game won't let the trader reach", function()
-		local result = ChoicesWith({
-			cities = { HOME, OWN, FAR, NEAR },
-			units = { Trader(100, 10, 10, { { player = 0, id = 3 } }) },
-		}, {})
-
-		assert.truthy(result:find("\"destinations\":[],", 1, true))
 	end)
 
 	it("leaves out a trader that has a route, one outside a city, and a unit that isn't a trader", function()
@@ -105,11 +81,11 @@ end)
 
 describe("SentientSystems_GetCityRoutes", function()
 	-- Returns the routes JSON of player 0's city, with no trader needed.
-	local function CityRoutes(cityID, routes)
+	local function CityRoutes(cityID, routes, player)
 		local env = Game.new()
 
 		FakeGame.Install(env, {
-			players = { [0] = { cities = { HOME, OWN, FAR } }, [1] = FOREIGN },
+			players = { [0] = player or { cities = { HOME, OWN, FAR } }, [1] = FOREIGN },
 			routes = routes,
 			religions = { { type = "RELIGION_NONE" }, { type = "RELIGION_SHINTO" } },
 		})
@@ -118,16 +94,26 @@ describe("SentientSystems_GetCityRoutes", function()
 		return env.SentientSystems_GetCityRoutes(0, cityID)
 	end
 
-	it("lists the cities the game lets a route go to, the player's own first, with no trader", function()
-		local json = CityRoutes(1, {
-			Route({ 1, 1 }, 5, { route = { GOLD = 2 } }),
-			Route({ 0, 2 }, 3, { route = { FOOD = 1 } }),
-		})
+	it("lists the cities the game lets a route go to, the player's own first, with what each end receives", function()
+		assert.equal(
+			"{\"city\":{\"id\":1,\"name\":\"Home\",\"owner\":0},\"destinations\":["
+				.. "{\"destination\":{\"yields\":[]},\"distance\":3,\"id\":2,\"name\":\"Own\","
+				.. "\"origin\":{\"pressure\":{\"amount\":0.5,\"religion\":\"RELIGION_SHINTO\"},"
+				.. "\"yields\":[{\"amount\":1,\"type\":\"YIELD_FOOD\"},{\"amount\":3,\"type\":\"YIELD_GOLD\"}]},"
+				.. "\"owner\":0,\"pathBonus\":true,\"tradingPost\":true},"
+				.. "{\"destination\":{\"pressure\":{\"amount\":1,\"religion\":\"RELIGION_SHINTO\"},\"yields\":[{\"amount\":3,\"type\":\"YIELD_GOLD\"}]},"
+				.. "\"distance\":20,\"id\":1,\"name\":\"Foreign\","
+				.. "\"origin\":{\"yields\":[{\"amount\":2.9,\"type\":\"YIELD_GOLD\"},{\"amount\":1,\"type\":\"YIELD_FAITH\"}]},"
+				.. "\"owner\":1,\"pathBonus\":false,\"quest\":\"Send a route\",\"tradingPost\":false}]}",
+			CityRoutes(1, {
+				Route({ 1, 1 }, 5, { route = { GOLD = 2.33 }, modifiers = { FAITH = 1 } }, { route = { GOLD = 1.5 }, pressure = 1 }),
+				Route({ 0, 2 }, 3, { route = { FOOD = 1 }, path = { GOLD = 2 }, modifiers = { GOLD = 1 }, pressure = 0.5 }),
+			}, { cities = { HOME, OWN, FAR, NEAR }, trade = { multipliers = { GOLD = 1.25 } } })
+		)
+	end)
 
-		assert.truthy(json:find("\"city\":{\"id\":1,\"name\":\"Home\",\"owner\":0}", 1, true))
-		assert.truthy(json:find("\"distance\":3,\"id\":2,\"name\":\"Own\"", 1, true))
-		assert.truthy(json:find("\"distance\":20,\"id\":1,\"name\":\"Foreign\"", 1, true))
-		assert.truthy(json:find("\"name\":\"Own\".-\"name\":\"Foreign\""))
+	it("leaves out a city the game allows but has no path to", function()
+		assert.truthy(CityRoutes(1, { Route({ 0, 2 }, nil, {}) }):find("\"destinations\":[]", 1, true))
 	end)
 
 	it("lists no destinations for a city with none", function()

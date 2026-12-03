@@ -8,7 +8,7 @@ The calls that list the legal options for each choice, and the tiles where a dis
 
 `SentientSystems_GetChoices(playerID, cityID)` lists only that city in `production` and `purchases`, the two choices with an entry for each city. They are the largest part of the choices. It raises an error for a city the player doesn't have.
 
-The options include production and gold, faith, and tile purchases for each city, techs, civics, policies, the destinations of each idle trader, and the options for each other end-turn blocker. Each blocker in the state names the choice that resolves it.
+The options include production and gold, faith, and tile purchases for each city, techs, civics, policies, each idle trader with its city, and the options for each other end-turn blocker. Each blocker in the state names the choice that resolves it.
 
 An option lists what its screen shows, such as turns to complete, boost status or the boost requirement, resource requirements, and prerequisites. Tile purchases list the tiles to buy, and the tiles where a district or a wonder can go come from the [placement call](#placement).
 
@@ -60,4 +60,8 @@ The calls are in [findings/choices/placement.md](../../../findings/choices/place
 | The tiles for districts and wonders are a call of their own, for one district or wonder | Tiles were about two thirds of the production choice, and a mid-game empire would send about 100 KB of them. The agent needs the tiles only for the one item it places |
 | The choices are a call of their own, not part of the state | Production options for every city are large, and the agent needs them only when it decides. Keeping them out of the state keeps each turn's context small |
 | The room for a purchased unit is the reason on each purchase option, not a field of the city | A unit appears on a tile that depends on its kind, so a city can have room for one unit and none for another. The game's check handles each kind, and its reason names the cause, as [the finding](../../../findings/choices/purchases.md#room-for-a-unit) shows |
+| The trade route choice lists each idle trader and its city, and `SentientSystems_GetCityRoutes` lists the destinations | Checking each city in the world took 45 ms for one trader at turn 85, a sixth of `get_choices`, and grows with traders and cities. `CanStartRoute` passed the same 32 cities |
+| Production and purchases build every city's options on each call, with no cache | At turn 85, measured on 2026-12-02, production took 76 ms and purchases 21 ms for 13 cities, about 0.05 ms for each listed item, with no slow step. `cityID` limits both to one city |
+| The core mod encodes the choices to JSON on each call | Encoding took 26 ms at turn 85, under a tenth of `get_choices` |
 | A greyed-out option carries the screen's own text | It needs no upkeep and matches what a player reads. Our own codes would need a mapping for every reason, including those from DLC and mods. If agents misread the text, codes come next |
+| The governments choice reads each legacy percent from the game data on each call, with no cache | The scan of 3,783 `ModifierArguments` rows for 9 governments took 0.2 ms more than an empty command, measured on 2026-12-02. It reads only game data, so its time doesn't grow over a game |

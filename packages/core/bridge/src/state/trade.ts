@@ -3,8 +3,7 @@
 // Scripts/State/SentientSystemsCore_StateTrade.lua.
 
 import { z } from "zod";
-import { ROUTE_END } from "../choices/trade-routes.js";
-import { CITY_REF } from "../schemas.js";
+import { CITY_REF, ROUTE_END } from "../schemas.js";
 
 const ROUTE = z.object({
 	trader: z.number().describe("The trader's unit ID."),

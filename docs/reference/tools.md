@@ -71,9 +71,9 @@ It takes no fields.
 
 ## `get_trade_routes`
 
-Read every trade route one of your cities could start, as JSON, as the Trade Overview's Available Routes tab lists them. Use it to plan where to build or send a trader. It needs no trader in the city.
+Read every trade route one of your cities could start, as JSON, as the Trade Overview's Available Routes tab lists them. Use it to pick the destination of a trader in the city, or to plan where to build or send a trader. It needs no trader in the city.
 
-Your own cities come first. Each destination has its distance, what the origin and the destination each receive, any religious pressure, and whether a city-state quest completes. get_choices lists the routes only for traders that stand idle in a city.
+Your own cities come first. Each destination has its distance, what the origin and the destination each receive, any religious pressure, and whether a city-state quest completes. get_choices' tradeRoutes lists the idle traders, each with its city.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -191,9 +191,9 @@ The result holds the unit's record after the order, or gone: true when the order
 
 ## `start_trade_route`
 
-Start a trade route from the city a trader stands in, to a destination from get_choices' tradeRoutes for that trader. A destination is named by its owner and id. The trader then travels the route.
+Start a trade route from the city a trader stands in, to a destination from get_trade_routes for that city. A destination is named by its owner and id. The trader then travels the route.
 
-get_trade_routes lists a city's destinations before a trader is there. A refusal names why, such as a trader that already has a route or no free route slot.
+get_choices' tradeRoutes lists each idle trader with its city. A refusal names why, such as a trader that already has a route or no free route slot.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |

@@ -73,9 +73,9 @@ The result holds the unit's record after the order, or gone: true when the order
 
 ${ACTIONS.map((action) => `- ${action}: ${ORDERS[action]}`).join("\n")}`;
 
-const START_TRADE_ROUTE = `Start a trade route from the city a trader stands in, to a destination from get_choices' tradeRoutes for that trader. A destination is named by its owner and id. The trader then travels the route.
+const START_TRADE_ROUTE = `Start a trade route from the city a trader stands in, to a destination from get_trade_routes for that city. A destination is named by its owner and id. The trader then travels the route.
 
-get_trade_routes lists a city's destinations before a trader is there. A refusal names why, such as a trader that already has a route or no free route slot.`;
+get_choices' tradeRoutes lists each idle trader with its city. A refusal names why, such as a trader that already has a route or no free route slot.`;
 
 const UNIT_ID = z.int().describe("The unit's id, from get_state.");
 const COORDINATE = z.int().optional();

@@ -54,9 +54,9 @@ const GET_GOVERNOR_TREE = `Read every governor and their whole promotion tree as
 
 governors lists your appointed governors, then the ones you could still appoint. Each promotion has its status: held, available, or locked. requires lists the promotions it follows, and it needs any one of them. It is empty without Rise and Fall.`;
 
-const GET_TRADE_ROUTES = `Read every trade route one of your cities could start, as JSON, as the Trade Overview's Available Routes tab lists them. Use it to plan where to build or send a trader. It needs no trader in the city.
+const GET_TRADE_ROUTES = `Read every trade route one of your cities could start, as JSON, as the Trade Overview's Available Routes tab lists them. Use it to pick the destination of a trader in the city, or to plan where to build or send a trader. It needs no trader in the city.
 
-Your own cities come first. Each destination has its distance, what the origin and the destination each receive, any religious pressure, and whether a city-state quest completes. get_choices lists the routes only for traders that stand idle in a city.`;
+Your own cities come first. Each destination has its distance, what the origin and the destination each receive, any religious pressure, and whether a city-state quest completes. get_choices' tradeRoutes lists the idle traders, each with its city.`;
 
 const GET_GREAT_WORK_MOVES = `Read the slots one of your great works can move to, as JSON, as the Great Works screen lights them up when you pick the work up. Call it before you move a great work.
 
