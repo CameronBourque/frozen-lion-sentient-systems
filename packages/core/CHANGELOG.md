@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.50.9](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.50.8...core-v0.50.9) (2026-12-03)
+
+
+### Bug Fixes
+
+* **core:** have the agent answer AI leader screens, during and between turns ([#215](https://github.com/CameronBourque/frozen-lion-sentient-systems/issues/215)) ([db0cb76](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/db0cb76f6603b0ca58cf3b0f299da0e183dc3574))
+
 ## [0.50.8](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.50.7...core-v0.50.8) (2026-12-03)
 
 
