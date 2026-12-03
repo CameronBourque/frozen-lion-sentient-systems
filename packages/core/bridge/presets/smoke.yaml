@@ -15,3 +15,8 @@ game:
 players:
   agents: 1
   ais: 1
+# Every turn, and all of them, so a run can resume from the turn before a bug
+# instead of starting again from turn 1.
+autosave:
+  frequency: 1
+  keepCount: 999999
