@@ -198,8 +198,18 @@ function Game.fileLists()
 	}
 end
 
+-- Each mod file's compiled chunk, by path, so a busted run compiles each file
+-- once. setfenv before each run gives the run its own environment, and the
+-- functions the file defines keep the environment they were made in.
+local chunks = {}
+
 function Game.run(env, path)
-	local chunk = assert(loadfile(MOD_ROOT .. path))
+	local chunk = chunks[path]
+
+	if chunk == nil then
+		chunk = assert(loadfile(MOD_ROOT .. path))
+		chunks[path] = chunk
+	end
 
 	setfenv(chunk, env)
 	chunk()
