@@ -12,7 +12,7 @@ How the tests run, where they go, and the coverage they need, in every package. 
 - `npm run coverage` runs the tests and measures coverage. Statements, branches, functions, and lines must each stay at 98% or more, or the run fails.
 
   To leave a file out, add it to the coverage `exclude` list in `vitest.config.js` with a comment that gives the reason. It runs `npm run coverage:lua` first, which writes the Lua fixtures that `test/contract.test.ts` reads.
-- The CI `test` job installs Lua 5.1.5, LuaRocks, busted, and luacov, and runs `npm run coverage`. It puts the TypeScript and Lua coverage tables in the job summary and uploads the HTML report as the `coverage-report` artifact.
+- The CI `test` job installs Lua 5.1.5, LuaRocks, busted, luacov, and cluacov, and runs `npm run coverage`. It puts the TypeScript and Lua coverage tables in the job summary and uploads the HTML report as the `coverage-report` artifact.
 - CI runs lint, typecheck, and test as separate jobs in `.github/workflows/ci.yml`, plus an `actionlint` job that checks the workflow files. Lint and test need Node 26 or later. `.nvmrc` sets the Node version for CI.
 - `npm run test:lua` runs busted on the core mod's Lua tests, with the settings in `.busted`. Lua tests go in `packages/core/mod/Test/`, which mirrors the mod folder and uses PascalCase, as `Scripts/` and `UI/` do.
 
@@ -37,3 +37,5 @@ How the tests run, where they go, and the coverage they need, in every package. 
   2. Run `python -m hererocks <folder> -l 5.1 -r latest`. On Windows, hererocks builds Lua with the Visual Studio C++ tools.
   3. Add `<folder>\bin` to your `PATH`.
   4. Run `luarocks install busted` and `luarocks install luacov`.
+
+  Don't install `cluacov` on Windows. CI installs it, because its line hook in C cuts busted's time by more than half. On Windows, its hook names each file with `/` and the report adds the same file with `\` at 0%, so `npm run coverage:lua` fails.

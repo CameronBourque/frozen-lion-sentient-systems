@@ -2,7 +2,7 @@
 
 Each Lua test reads and compiles the core mod's files from disk again, and one load runs some files many times.
 
-This debt blocks no phase or step. It is one of four CI speed debts, and with [lua-coverage-hook.md](lua-coverage-hook.md) it targets the slowest step.
+This debt blocks no phase or step. It is one of three CI speed debts, and it targets the slowest step.
 
 ## Now
 

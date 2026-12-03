@@ -1,12 +1,12 @@
 # Lua install cache
 
-The `test` job builds Lua and installs busted and luacov from source on every run.
+The `test` job builds Lua and installs busted, luacov, and cluacov from source on every run.
 
-This debt blocks no phase or step. It is one of four CI speed debts, and the last to pick up.
+This debt blocks no phase or step. It is one of three CI speed debts, and the last to pick up.
 
 ## Now
 
-- The `test` job in `.github/workflows/ci.yml` runs `leafo/gh-actions-lua@v13` with Lua 5.1.5, then `leafo/gh-actions-luarocks@v6`, then `luarocks install busted && luarocks install luacov`.
+- The `test` job in `.github/workflows/ci.yml` runs `leafo/gh-actions-lua@v13` with Lua 5.1.5, then `leafo/gh-actions-luarocks@v6`, then `luarocks install busted && luarocks install luacov && luarocks install cluacov`.
 - In the runs of 2026-12-01, building Lua took 10 to 21 seconds and installing the rocks 9 to 12 seconds, so about 20 to 30 seconds of each run.
 - busted installs eight dependency rocks, such as `penlight` and `luassert`, each from luarocks.org.
 - `actions/setup-node` already caches the npm downloads with `cache: npm`.

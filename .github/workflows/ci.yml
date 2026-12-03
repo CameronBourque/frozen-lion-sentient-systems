@@ -50,7 +50,9 @@ jobs:
         with:
           luaVersion: "5.1.5"
       - uses: leafo/gh-actions-luarocks@v6
-      - run: luarocks install busted && luarocks install luacov
+      # cluacov gives luacov a line hook written in C, which cuts busted's time. See
+      # docs/rules/testing.md for why it's CI only.
+      - run: luarocks install busted && luarocks install luacov && luarocks install cluacov
       - run: npm run coverage
       - name: Add the coverage report to the job summary
         if: ${{ !cancelled() && hashFiles('coverage/coverage.txt') != '' }}
