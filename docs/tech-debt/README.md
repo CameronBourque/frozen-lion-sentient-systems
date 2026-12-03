@@ -6,7 +6,6 @@ Add each new debt as a file, and list it in a table of File and Debt, in the ord
 
 | File | Debt |
 | --- | --- |
-| [decision-read.md](decision-read.md) | The decision tools read the plan and the whole journal to get the decision records |
 | [civilopedia-section-case.md](civilopedia-section-case.md) | `read_civilopedia` matches a section ID with a page ID only in the exact case |
 | [snippet-utf8-cut.md](snippet-utf8-cut.md) | A Civilopedia search snippet can end inside a UTF-8 character |
 | [legacy-percent-scan.md](legacy-percent-scan.md) | The governments choice scans `ModifierArguments` for each government on every `get_choices` |
