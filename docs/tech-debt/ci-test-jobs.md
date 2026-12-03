@@ -7,7 +7,7 @@ This debt blocks no phase or step. It is one of three CI speed debts. Pick it up
 ## Now
 
 - `npm run coverage` in `package.json` runs `npm run coverage:lua`, then `vitest run --coverage`.
-- In the run of 2026-12-01, the Lua tests took 97 seconds and the TypeScript tests 19 seconds, one after the other, in the `test` job of `.github/workflows/ci.yml`.
+- In the run of 2026-12-03, the Lua tests took 17.5 seconds and the TypeScript tests about 12 seconds, one after the other, in the `test` job of `.github/workflows/ci.yml`. The whole job took 70 seconds.
 - The same job installs Lua, LuaRocks, busted, and luacov, which the TypeScript tests don't need.
 - The job puts both coverage tables in one job summary and uploads one `coverage-report` artifact. [testing.md](../rules/testing.md) describes them.
 - `packages/core/bridge/test/contract.test.ts` reads the fixtures in `packages/core/bridge/test/lua-fixtures/`, which the Lua tests write through `Record` in `packages/core/mod/Test/Game.lua`. So the TypeScript tests need the Lua tests to run first.
@@ -16,7 +16,7 @@ This debt blocks no phase or step. It is one of three CI speed debts. Pick it up
 
 Split the `test` job into `test-lua`, which runs `npm run coverage:lua`, and `test-ts`, which runs `vitest run --coverage`. Each job writes its own summary and uploads its own artifact.
 
-Because of the contract test, either `test-ts` waits for `test-lua` and downloads the fixtures as an artifact, which saves little time, or `contract.test.ts` moves into `test-lua` and the rest of `test-ts` runs at once. Only the second saves about 20 seconds.
+Because of the contract test, either `test-ts` waits for `test-lua` and downloads the fixtures as an artifact, which saves little time, or `contract.test.ts` moves into `test-lua` and the rest of `test-ts` runs at once. Only the second saves time, about 12 seconds.
 
 ## Questions
 
