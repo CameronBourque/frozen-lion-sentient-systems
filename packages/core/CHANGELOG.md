@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.50.7](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.50.6...core-v0.50.7) (2026-12-03)
+
+
+### Bug Fixes
+
+* **deps:** bump @ai-sdk/xai from 5.0.51 to 5.0.53 ([#204](https://github.com/CameronBourque/frozen-lion-sentient-systems/issues/204)) ([214d4ea](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/214d4ea0f9fd2f85f114b8506209727d224ddbc3))
+
 ## [0.50.6](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.50.5...core-v0.50.6) (2026-12-03)
 
 
