@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.50.2](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.50.1...core-v0.50.2) (2026-12-03)
+
+
+### Bug Fixes
+
+* **core:** replace whole files through a temporary file ([#193](https://github.com/CameronBourque/frozen-lion-sentient-systems/issues/193)) ([12531db](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/12531db0bec2cb3df8e8b52d0b177eae28b0ccbe))
+
 ## [0.50.1](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.50.0...core-v0.50.1) (2026-12-02)
 
 
