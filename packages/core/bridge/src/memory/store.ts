@@ -6,6 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 import YAML from "yaml";
 import { z } from "zod";
+import { replaceFile } from "../files/replace-file.js";
 
 // The format of the memory files. A change bumps it and adds a migration, as
 // docs/design/versioning.md says.
@@ -94,8 +95,7 @@ export function startMemory(folder: string, turn: number, now: Date): { memory: 
 }
 
 export function writePlan(folder: string, plan: string): void {
-	fs.mkdirSync(folder, { recursive: true });
-	fs.writeFileSync(path.join(folder, PLAN_FILE), withFrontMatter(`${plan.trim()}\n`));
+	replaceFile(path.join(folder, PLAN_FILE), withFrontMatter(`${plan.trim()}\n`));
 }
 
 // Appends to the file, so an entry costs the same however long the journal
@@ -132,7 +132,7 @@ export function setDecisionResult(folder: string, decisions: DecisionRecord[], i
 
 	const updated = decisions.map((record) => (record.id === id ? { ...record, result } : record));
 
-	fs.writeFileSync(path.join(folder, DECISIONS_FILE), updated.map(formatDecision).join(""));
+	replaceFile(path.join(folder, DECISIONS_FILE), updated.map(formatDecision).join(""));
 
 	return true;
 }
