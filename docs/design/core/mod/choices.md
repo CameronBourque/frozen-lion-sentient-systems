@@ -6,7 +6,7 @@ The calls that list the legal options for each choice, and the tiles where a dis
 
 `SentientSystems_GetChoices(playerID)` returns the legal options for each discrete choice as JSON, in a call of its own, so the agent reads them only when it decides.
 
-`SentientSystems_GetChoices(playerID, cityID)` lists only that city in `production` and `purchases`, the two choices with an entry for each city. They are the largest part of the choices. It raises an error for a city the player doesn't have.
+`SentientSystems_GetChoices(playerID, cityID)` lists only that city in `production` and `purchases`, the choices with an entry for each city. They are the largest part of the choices. It raises an error for a city the player doesn't have.
 
 The options include production and gold, faith, and tile purchases for each city, techs, civics, policies, each idle trader with its city, and the options for each other end-turn blocker. Each blocker in the state names the choice that resolves it.
 

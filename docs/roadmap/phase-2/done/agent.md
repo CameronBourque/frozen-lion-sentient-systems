@@ -30,5 +30,5 @@ A test runs two fake turns through the tools and checks all three files. The age
 - The files, their formats, unreadable files, and stale memory are in [design/memory.md](../../../design/memory.md#files-on-disk).
 - The decision records and their results are in [design/agents/turn-loop/decision-records.md](../../../design/agents/turn-loop/decision-records.md).
 - The memory tools and the `memory` source are in [design/core/mcp-server.md](../../../design/core/mcp-server.md).
-- The plan, journal, and decision parts of the turn message are in [design/agents/prompt.md](../../../design/agents/prompt.md#two-calls).
+- The plan, journal, and decision parts of the turn message are in [design/agents/prompt.md](../../../design/agents/prompt.md#public-calls).
 - The `journalEntries` cap is in [design/core/settings.md](../../../design/core/settings.md).

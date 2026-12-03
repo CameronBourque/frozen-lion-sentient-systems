@@ -63,7 +63,7 @@ With another `mcpPort` in the [config file](core/settings.md), change the URL in
 
 ## Playtests
 
-Two checks cannot be automated. Agent players must be more fun to play against than the native AI. Advisors must give advice that a player can follow and then judge as good or bad. Playtests with short notes after each game answer both.
+Code can't check fun or advice. Agent players must be more fun to play against than the native AI. Advisors must give advice that a player can follow and then judge as good or bad. Playtests with short notes after each game answer both.
 
 ## State size
 
@@ -114,5 +114,5 @@ The tiles are the largest part of the state, at about two thirds on both turns, 
 | Each scenario runs several times and reports a pass rate | A model does not give the same answer each time |
 | Only a few scenarios, run on demand | Each save needs upkeep, and each run needs the game and costs model calls |
 | Live tests call the MCP tools from Claude Code, not probe scripts | They test the path the agent loop uses, and a tool needs no script of its own |
-| Playtests judge fun and advice quality | These two checks cannot be automated |
+| Playtests judge fun and advice quality | Code can't check fun or advice |
 | Phase 2 sends the full state, measures it, and then trims it | The state size per turn is unknown until it is measured |

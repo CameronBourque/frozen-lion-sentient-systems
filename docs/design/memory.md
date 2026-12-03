@@ -1,6 +1,6 @@
 # Agent memory and save branching
 
-The bridge owns agent memory, not the model. Each agent has three private memory files, and a checkpoint ID stored in each save lets the bridge restore the right memory after a reload or a branch.
+The bridge owns agent memory, not the model. Each agent has private [memory files](#memory-files), and a checkpoint ID stored in each save lets the bridge restore the right memory after a reload or a branch.
 
 ## Memory files
 
@@ -28,7 +28,7 @@ Phase 2 has no relationships file. Each file carries `schemaVersion`, as [versio
 
 A missing file reads as empty. A file with no front matter, a line that doesn't parse, or another schema version moves to `<name>.unreadable-<time>` with a warning, and reads as empty. A later write then can't replace it.
 
-The [MCP server](core/mcp-server.md) gets the folder from its context's `memory` function, and the [prompt](agents/prompt.md#two-calls) shows the files' contents each turn.
+The [MCP server](core/mcp-server.md) gets the folder from its context's `memory` function, and the [prompt](agents/prompt.md#public-calls) shows the files' contents each turn.
 
 ## Stale memory
 

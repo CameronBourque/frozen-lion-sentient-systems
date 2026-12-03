@@ -12,7 +12,7 @@ The review narrows the records to the turns that did matter, and turns them into
 
 Chess engines grade a move against the best move they can find. Civ VI has no engine that finds the best move, and the result of one move shows up only many turns later, mixed with the results of every other move. A model asked to grade each move would guess.
 
-The review uses three things that need no grade:
+The review uses these things that need no grade:
 
 - **Turning points.** Turns where the agent's numbers fell behind the other players.
 - **Blunders.** Mistakes that code can find with a rule.

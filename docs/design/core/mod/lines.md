@@ -34,7 +34,7 @@ Each time the UI script loads, including after a live reload, it prints `CORE_LO
 
 ## Load signal
 
-The UI script prints two lines during a load:
+The UI script prints these lines during a load:
 
 - **`LOAD_READY`.** `Events.LoadGameViewStateDone` prints it when the loading screen shows its button. The tuner carries the line, but runs no commands until the click.
 - **`GAME_READY <turn>`.** `Events.LoadScreenClose` prints it, with the turn from `Game.GetCurrentGameTurn()`, when the button is clicked, by the player or by the game. Commands work from then on.
@@ -90,6 +90,6 @@ That happens when a file is added to the `.modinfo` and the game isn't restarted
 | The error helper escapes newlines and backslashes | The tuner sends each line of a print as its own line, and only the first one has the state's name. Without the escapes, the trace would arrive as untagged lines |
 | The turn signal comes from the UI state | The gameplay and UI events both fire once per human turn. The bridge already calls the UI state for the version report and for actions |
 | The core mod checks the game options and prints a line, and the bridge only logs it | The options live in the game's `UserConfiguration`, which a UI state reads at no cost. The bridge would need a command on each turn to read them |
-| The load signal is two tagged lines from the loading screen's events | The bridge reads only tagged lines. `LOAD_READY` comes before the click, so the new log file starts there. `GAME_READY` arrives before the socket resets, so it needs no resync |
+| The load signal is tagged lines from the loading screen's events | The bridge reads only tagged lines. `LOAD_READY` comes before the click, so the new log file starts there. `GAME_READY` arrives before the socket resets, so it needs no resync |
 | The core mod turns off auto-start on every `LoadScreenClose`, not only after a test preset | The flag stays on through a load, and the mod can't tell a preset's load from the player's. Turning it off after each load costs one call, and the player never has a load skip its button |
 | The exit line comes from `Events.ExitToMainMenu` in game, not from the front end or a poll of the state list | A mod's front-end UI context doesn't load. A poll would send a tuner request every few seconds and can't run during a load, and the in-game event fires on each exit button |

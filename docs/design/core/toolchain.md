@@ -4,7 +4,7 @@ How the bridge is built, checked, and released, and the workflow that keeps its 
 
 The TypeScript setup is in [rules/code.md](../../rules/code.md#typescript), and [findings/build-tooling.md](../../findings/build-tooling.md) tracks the executable build.
 
-- **Tool reference.** `npm run tool-reference` runs `packages/core/bridge/scripts/tool-reference.ts`, which generates `docs/reference/tools.md` from the MCP tool schemas. The `pull_request` workflow `.github/workflows/tool-reference.yml` keeps it current in two jobs.
+- **Tool reference.** `npm run tool-reference` runs `packages/core/bridge/scripts/tool-reference.ts`, which generates `docs/reference/tools.md` from the MCP tool schemas. The `pull_request` workflow `.github/workflows/tool-reference.yml` keeps it current.
 
   The first job checks out the PR's head commit, installs packages, runs the script, and uploads the file as an artifact, with no app token.
 
