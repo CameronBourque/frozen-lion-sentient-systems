@@ -14,6 +14,7 @@ Core is the core mod and the bridge. The core mod is the in-game Lua, and the br
 | [subscription-token.md](subscription-token.md) | How agents play on a ChatGPT plan: the browser sign-in, the token refresh, and the plan calls |
 | [logs.md](logs.md) | The bridge's log records, levels, and log files |
 | [settings.md](settings.md) | The bridge's config file |
+| [files.md](files.md) | How the bridge handles files themselves: YAML parsing and whole-file writes |
 | [toolchain.md](toolchain.md) | How the bridge is built, checked, and released, and the tool reference workflow |
 
 Code: [packages/core/](../../../packages/core/README.md).
