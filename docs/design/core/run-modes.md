@@ -1,17 +1,16 @@
 # Run modes
 
-How agents reach a model: with an API key, a subscription token, a provider's agent SDK, or a provider's CLI. The picker asks for the run mode first, and each mode lists only the providers that support it. Part of the [bridge](bridge.md).
+How agents reach a model: with an API key, a subscription token, or a provider's agent SDK, and later a provider's CLI. The picker asks for the run mode first, and each mode lists only the providers that support it. Part of the [bridge](bridge.md).
 
 ## Modes
 
-The four run modes differ in who runs the tool loop and how the user signs in.
+The three run modes differ in who runs the tool loop and how the user signs in. A [CLI](#cli) mode is planned.
 
 | Run mode | `RunMode` | Who runs the tool loop | Sign-in | Providers |
 | --- | --- | --- | --- | --- |
 | **API key** | `api-key` | The bridge's [agent loop](../agents/turn-loop/README.md), through the [model client](model-client.md) | An API key in `providers` in the [config file](settings.md) | Anthropic, OpenAI, Google, xAI |
 | **Subscription token** | `subscription` | The bridge's agent loop, through the model client | The provider's browser sign-in for the user's plan | OpenAI, on a ChatGPT plan |
 | **Agent SDK** | `agent-sdk` | The provider's agent SDK | The provider's own login for the user's plan | Anthropic, behind a flag |
-| **CLI** | `cli` | The provider's CLI, started once per turn | The CLI's own login | None |
 
 For a provider with more than one plan mode, the bridge offers the first that works, in this order:
 
@@ -55,7 +54,7 @@ To add a provider, add its file and its entry in `providers`. To add a run mode 
 
 ## Picker
 
-The [picker](picker.md) starts with a **Run mode** menu that lists all four modes and **Quit**, starting on **API key**. **Quit** exits the bridge, as Ctrl+C does, and saves nothing. Each start asks again, and one run uses one mode.
+The [picker](picker.md) starts with a **Run mode** menu that lists every run mode and **Quit**, starting on **API key**. **Quit** exits the bridge, as Ctrl+C does, and saves nothing. Each start asks again, and one run uses one mode.
 
 A picked model is saved with its run mode, in `model.mode` in the [config file](settings.md). After a failed list, **Use** runs the saved model in that mode, not the one that failed, and the row names it.
 
@@ -69,7 +68,6 @@ The menus after it depend on the mode:
 - **API key.** Provider, model, and effort, as today.
 - **Subscription token.** Provider, then the mode's `signIn`, then model and effort from the provider's own list. A signed-out provider's row shows its sign-in label, such as "Continue with ChatGPT". A failed sign-in warns with its reason and shows the **What now?** menu.
 - **Agent SDK.** Provider, a login check, the [sign-in](anthropic-agent-sdk-runner.md#sign-in) menu when there is both a key and a login, then model and effort from the SDK's list.
-- **CLI.** Provider, a check that the CLI is installed and logged in, then model and effort.
 
 A provider menu with one provider is skipped, unless that provider needs a sign-in, so the browser never opens before the user picks its row.
 
@@ -85,7 +83,7 @@ The bridge's loop and the model client stay the same, and the provider model get
 
 The agent SDK and CLI modes run their own tool loop, so they replace the bridge's agent loop for a turn. The model client stays out of it.
 
-An `AgentRunner` in `src/agents/runners/` runs one turn. `runTurn(turn, signal)` takes the system prompt, the turn message, the MCP tools, and the turn limits. It returns how the turn ended and its usage. [turn-loop/](../agents/turn-loop/README.md#runners) has the interface.
+An `AgentRunner` in `src/agents/runners/` runs one turn. `runTurn(turn, signal)` takes the system prompt, the turn message, the MCP tools, and the turn limits. It returns how the turn ended. [turn-loop/](../agents/turn-loop/README.md#runners) has the interface.
 
 The API key and subscription token modes share one runner, the bridge's own loop. Each agent SDK and each CLI adds one.
 
@@ -109,14 +107,17 @@ An agent SDK or a CLI becomes a run mode for a provider only when it does everyt
 
 ### CLI
 
-No provider uses the CLI mode yet, so its menu row reads `(not available yet)`. The OpenAI subscription token does all that Codex CLI would, and Gemini CLI no longer serves personal accounts.
+A planned run mode, `cli`, that starts the provider's CLI once per turn and signs in with the CLI's own login. Its picker menus would be provider, a check that the CLI is installed and logged in, then model and effort.
+
+No provider needs it yet, so it has no row in `RUN_MODES` in `src/model/providers/provider.ts`, and the config file doesn't accept it. The OpenAI subscription token does all that Codex CLI would, and Gemini CLI no longer serves personal accounts. The mode's row comes back with its first provider.
 
 ## Decisions
 
 | Decision | Reason |
 | --- | --- |
-| Four run modes in one menu, before the provider | Users choose how they pay before what they run. The modes have different sign-ins, and a provider can be in more than one |
+| The run modes in one menu, before the provider | Users choose how they pay before what they run. The modes have different sign-ins, and a provider can be in more than one |
 | A mode with no ready provider stays in the menu, marked not available | Each mode's step turns it on with one entry in a provider's `modes`. Users see what is coming instead of a menu that changes shape |
+| A planned mode that no provider has gets no menu row and no config value until its first provider | A row that no provider can ever fill, and a saved mode that can't play, are code that does nothing. Adding the mode back is one row in `RUN_MODES` |
 | Each provider is one object that lists the run modes it supports | A new provider is one file, and a new mode is one entry, with no change to the picker. `credentialMode` shares the code of every mode that uses the bridge's loop with no base class, like the rest of the bridge's plain functions |
 | The menu starts on **API key**, and the run mode is saved only with the model | How to pay is a choice for each run, and the exe always has a console to ask in. A run mode for each subagent waits for the [bridge GUI](../../roadmap/phase-3/README.md) |
 | **Use** runs the saved model in the run mode it was picked in | A model picked on a plan may not be on the API, and the API key may not work. Running it in the failed mode spent a 401 on a model that only the plan could run |

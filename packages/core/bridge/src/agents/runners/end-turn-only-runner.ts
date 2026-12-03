@@ -12,9 +12,8 @@ export function endTurnOnlyRunner(): AgentRunner {
 	return {
 		runTurn: async ({ agent, context }, signal) => {
 			const run = startRun(agent, context, signal);
-			const end = beforeCall(run) ?? await forceEndTurn(run);
 
-			return { end, spend: run.tally.spend };
+			return beforeCall(run) ?? await forceEndTurn(run);
 		},
 	};
 }
