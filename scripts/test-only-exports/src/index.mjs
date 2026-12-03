@@ -2,22 +2,8 @@
 // script imports. Prints one line per problem as file:line: message, and exits
 // 1 if there are any. The logic is in check.mjs.
 
-import { execFileSync } from "node:child_process";
-import fs from "node:fs";
-import path from "node:path";
+import { readRepoFiles, report } from "../../repo-files/src/repo-files.mjs";
 import { checkExports } from "./check.mjs";
-
-const root = path.resolve(import.meta.dirname, "../../..");
-
-// Committed files plus new files that git doesn't ignore, as check-docs lists
-// them.
-function read(...patterns) {
-	const paths = execFileSync("git", ["ls-files", "-z", "--cached", "--others", "--exclude-standard", ...patterns], { cwd: root, encoding: "utf8" })
-		.split("\0")
-		.filter((p) => p && fs.existsSync(path.join(root, p)));
-
-	return Object.fromEntries(paths.map((p) => [p, fs.readFileSync(path.join(root, p), "utf8")]));
-}
 
 const SRC = "packages/core/bridge/src";
 
@@ -31,9 +17,6 @@ const ALLOWED = {
 
 // The bridge's scripts and the repo's scripts count as users, and so does the
 // contract test, which checks the schemas against the Lua fixtures.
-const users = read("packages/core/bridge/scripts/*", "scripts/*/src/*", "packages/core/bridge/test/contract.test.ts");
-const { lines, exitCode } = checkExports(read(`${SRC}/*.ts`), users, ALLOWED);
+const users = readRepoFiles(["packages/core/bridge/scripts/*", "scripts/*/src/*", "packages/core/bridge/test/contract.test.ts"]);
 
-for (const line of lines) console.log(line);
-
-process.exitCode = exitCode;
+report(checkExports(readRepoFiles([`${SRC}/*.ts`]), users, ALLOWED));

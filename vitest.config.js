@@ -10,8 +10,8 @@ export default defineConfig({
 			include: ["scripts/**/src/**/*.mjs", "packages/**/src/**/*.{ts,mjs}"],
 			// Each exception needs a reason.
 			exclude: [
-				// Only reads files and prints. Its logic is in run.mjs, which
-				// the tests cover.
+				// Only names its files and calls run.mjs and repo-files.mjs,
+				// which the tests cover.
 				"scripts/check-docs/src/index.mjs",
 				// Only reads the registry and prints. Its logic is in
 				// documents.mjs and link.mjs, which the tests cover.
@@ -19,14 +19,17 @@ export default defineConfig({
 				// Only empties a folder and makes its subfolders. Nothing in it
 				// needs a test.
 				"scripts/clean-lua-fixtures/src/index.mjs",
-				// Only lists the Lua files and prints. Its logic is in
-				// check.mjs, which the tests cover.
+				// Only names its files and calls check.mjs and repo-files.mjs,
+				// which the tests cover.
 				"scripts/lua-comments/src/index.mjs",
-				// Only lists the yml files and prints. Its logic is in
-				// check.mjs, which the tests cover.
+				// Only names its files and calls check.mjs and repo-files.mjs,
+				// which the tests cover.
+				"scripts/lua-patterns/src/index.mjs",
+				// Only names its files and calls check.mjs and repo-files.mjs,
+				// which the tests cover.
 				"scripts/yml-comments/src/index.mjs",
-				// Only lists the bridge's files and prints. Its logic is in
-				// check.mjs, which the tests cover.
+				// Only names its files and calls check.mjs and repo-files.mjs,
+				// which the tests cover.
 				"scripts/test-only-exports/src/index.mjs",
 				// Only runs busted and luacov and reads the report. Its logic
 				// is in summary.mjs, which the tests cover.
