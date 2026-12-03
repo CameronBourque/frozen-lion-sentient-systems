@@ -11,10 +11,10 @@ import type { ToolContext } from "../mcp/context.js";
 import { readMemory, startMemory } from "../memory/store.js";
 import { writeMetrics } from "../metrics/metrics-file.js";
 import type { ToolDefinition } from "../model/client.js";
-import { readState } from "../state/state.js";
+import { type State, readState } from "../state/state.js";
 import type { TunerClient } from "../tuner/client.js";
 import { turnMessage } from "./prompt.js";
-import type { AgentRunner, TurnEnd } from "./runners/shared.js";
+import type { AgentRunner, Answered, TurnEnd } from "./runners/shared.js";
 import type { Spend } from "./spend.js";
 
 // What stays the same for an agent from turn to turn. first is true until
@@ -140,25 +140,79 @@ export async function playTurn(agent: Agent, context: LoopContext, { again = fal
 	return result;
 }
 
+// Whether another player's leader screen or deal waits on the player. The
+// sessions section lists queued screens and unknown ones too.
+function isWaiting(state: State): boolean {
+	return state.sessions.length > 0 || state.proposals.length > 0;
+}
+
+// Plays an answer turn: the agent answers the leader screens that wait on it
+// outside its turn, while the AI turns wait. It ends once nothing waits, with
+// no end turn, so it writes no metrics and counts as no ended turn. Nothing
+// waiting, as when another answer turn got there first, plays nothing.
+export async function answerSessions(agent: Agent, context: LoopContext, { signal }: TurnOptions = {}): Promise<TurnResult> {
+	const { client, logger, now } = context;
+	const player = agent.playerID;
+	const state = await readState(client, player);
+
+	if (signal?.aborted === true) {
+		return cancelTurn(logger, agent, signal);
+	}
+
+	if (!state.ok) {
+		return stopTurn(logger, agent, `The state couldn't be read: ${state.error}`);
+	}
+
+	if (!isWaiting(state.value)) {
+		logger.info("answer_skipped", `No leader screen waits on player ${player}`, { player });
+
+		return { ended: false, skipped: true };
+	}
+
+	// After a restart between turns, this is the agent's first call, so it
+	// checks its memory as a first turn does.
+	const read = agent.first ? startMemory(agent.memoryFolder, state.value.turn, now()) : readMemory(agent.memoryFolder, now());
+
+	agent.first = false;
+	read.warnings.forEach((warning) => logger.warn("memory_warning", warning, { player }));
+
+	// A failed read keeps the turn going, so the agent can answer again.
+	const answered = async (): Promise<boolean> => {
+		const after = await readState(client, player);
+
+		return after.ok && !isWaiting(after.value);
+	};
+
+	const message = turnMessage({ state: state.value, memory: read.memory, journalEntries: context.journalEntries, again: false, answer: true });
+	const result = await runInTime(agent, context, message, signal, answered);
+
+	if (result.ended) {
+		logger.info("sessions_answered", `Player ${player} answered every leader screen waiting on turn ${state.value.turn}`, { player, turn: state.value.turn });
+	}
+
+	return result;
+}
+
 // The turn's signal aborts at the time limit too, so it stops the call in
 // progress. A combined signal takes the reason of the first one to abort.
-async function runInTime(agent: Agent, context: LoopContext, message: string, cancel: AbortSignal | undefined): Promise<TurnResult> {
+async function runInTime(agent: Agent, context: LoopContext, message: string, cancel: AbortSignal | undefined, answered?: Answered): Promise<TurnResult> {
 	const clock = new AbortController();
 	const timer = setTimeout(() => clock.abort(TIME_LIMIT), context.limits.turnMinutes * 60_000);
 	const signal = cancel === undefined ? clock.signal : AbortSignal.any([cancel, clock.signal]);
 
 	try {
-		const end = await context.runner.runTurn({ agent, message, context }, signal);
+		const end = await context.runner.runTurn({ agent, message, context, answered }, signal);
 
-		return await finishTurn(agent, context, end, signal);
+		return await finishTurn(agent, context, end, signal, answered !== undefined);
 	} finally {
 		clearTimeout(timer);
 	}
 }
 
 // Turns how the runner's turn ended into the turn's result. A game load or a
-// stop cancels the turn, and the time limit forces its end.
-async function finishTurn(agent: Agent, context: LoopContext, end: TurnEnd, signal: AbortSignal): Promise<TurnResult> {
+// stop cancels the turn, and the time limit forces its end. An answer turn
+// has no turn to end, so a limit stops it, and the game waits on the agent.
+async function finishTurn(agent: Agent, context: LoopContext, end: TurnEnd, signal: AbortSignal, answer: boolean): Promise<TurnResult> {
 	const { logger } = context;
 
 	if ("ended" in end) {
@@ -173,11 +227,13 @@ async function finishTurn(agent: Agent, context: LoopContext, end: TurnEnd, sign
 		return end.stopRun ? stopRun(logger, agent, end.failed) : stopTurn(logger, agent, end.failed);
 	}
 
-	if ("limit" in end) {
-		return await reachLimit(agent, context, end.limit);
+	const limit = "limit" in end ? end.limit : signal.reason === TIME_LIMIT ? TIME_LIMIT : undefined;
+
+	if (limit === undefined) {
+		return cancelTurn(logger, agent, signal);
 	}
 
-	return signal.reason === TIME_LIMIT ? await reachLimit(agent, context, TIME_LIMIT) : cancelTurn(logger, agent, signal);
+	return answer ? stopTurn(logger, agent, LIMIT_TEXT[limit](context.limits), { limit }) : await reachLimit(agent, context, limit);
 }
 
 // Ends the turn with force, so one stuck turn can't stop the game, and warns

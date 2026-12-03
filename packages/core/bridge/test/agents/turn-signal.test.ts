@@ -308,6 +308,89 @@ test("a stop with no turn since the last game load writes no final metrics", asy
 	expect(sent()).not.toContain("print(Game.GetCurrentGameTurn())");
 });
 
+const SESSION_3: CoreEvent = { type: "session", playerId: 3 };
+const ANSWER = "SentientSystems_RespondToSession(3, 4, \"CHOICE_POSITIVE\")";
+
+function answer(): StreamResult {
+	return reply([{ type: "tool-call", toolCallId: "call-1", toolName: "respond_to_session", input: JSON.stringify({ reason: "Yes.", player: 4, option: "CHOICE_POSITIVE" }) }]);
+}
+
+// Player 4's leader screens wait on player 3, one fewer after each answer.
+function waitingScreens(count: number): void {
+	let left = count;
+
+	answerStash(game, {
+		get "SentientSystems_GetState(3)"() {
+			return { ...MINIMAL_STATE, sessions: Array.from({ length: left }, () => ({ from: 4, statement: "DIPLOMATIC_DELEGATION" })) };
+		},
+		get [ANSWER]() {
+			left -= 1;
+
+			return { ok: true };
+		},
+		"SentientSystems_EndTurn(3, false)": { ok: true },
+	});
+}
+
+test("a session signal plays an answer turn, which ends once no screen waits, with no end turn and no ended turn", async () => {
+	const info = vi.spyOn(logger, "info");
+	const counts: number[] = [];
+	const model = scripted([answer()]);
+
+	waitingScreens(1);
+	await turnSignal({ ...context(model), onTurnEnded: (ended) => counts.push(ended) }).onEvent(SESSION_3);
+
+	expect(JSON.stringify(model.doStreamCalls[0].prompt)).toContain("It isn't your turn");
+	expect(sent().some((lua) => lua.includes("SentientSystems_EndTurn"))).toBe(false);
+	expect(info).toHaveBeenCalledWith("sessions_answered", "Player 3 answered every leader screen waiting on turn 1", { player: 3, turn: 1 });
+	expect(info).not.toHaveBeenCalledWith("turn_ended", expect.anything(), expect.anything());
+	expect(counts).toEqual([]);
+});
+
+test("an answer turn goes on while another screen still waits", async () => {
+	const model = scripted([answer(), answer()]);
+
+	waitingScreens(2);
+	await turnSignal(context(model)).onEvent(SESSION_3);
+
+	expect(sent().filter((lua) => lua.includes(ANSWER))).toHaveLength(2);
+	expect(model.doStreamCalls).toHaveLength(2);
+});
+
+test("a session signal with no screen waiting plays nothing", async () => {
+	const info = vi.spyOn(logger, "info");
+	const model = scripted([]);
+
+	await turnSignal(context(model)).onEvent(SESSION_3);
+
+	expect(info).toHaveBeenCalledWith("answer_skipped", "No leader screen waits on player 3", { player: 3 });
+	expect(model.doStreamCalls).toEqual([]);
+});
+
+test("an answer turn at a limit stops with no end turn, and the game waits", async () => {
+	const warn = vi.spyOn(logger, "warn");
+	const limits = { ...DEFAULT_LIMITS, retriesPerAction: 0 };
+
+	waitingScreens(1);
+	await turnSignal({ ...context(scripted([reply([{ type: "text", text: "Hmm." }])])), limits }).onEvent(SESSION_3);
+
+	expect(warn).toHaveBeenCalledWith("turn_stopped", expect.stringContaining("retries per action limit"), expect.objectContaining({ player: 3, limit: "retriesPerAction" }));
+	expect(sent().some((lua) => lua.includes("SentientSystems_EndTurn"))).toBe(false);
+});
+
+test("a turn signal during an answer turn waits for it, then plays the turn", async () => {
+	const info = vi.spyOn(logger, "info");
+	const model = scripted([answer(), endTurn()]);
+	const { onEvent } = turnSignal(context(model));
+
+	waitingScreens(1);
+	await Promise.all([onEvent(SESSION_3), onEvent(TURN_3)]);
+
+	expect(info).toHaveBeenCalledWith("sessions_answered", expect.anything(), expect.anything());
+	expect(info).toHaveBeenCalledWith("turn_ended", "Player 3 ended turn 1", { player: 3, turn: 1 });
+	expect(info).not.toHaveBeenCalledWith("turn_skipped", expect.anything(), expect.anything());
+});
+
 test("a stop after an exit to the main menu writes no final metrics", async () => {
 	const signal = turnSignal(context(scripted([endTurn()])));
 

@@ -68,8 +68,8 @@ const GO_ON: HookJSONOutput = {};
 // resultWaitMs is shorter in tests.
 export function anthropicAgentSdkRunner(model: AgentSdkModel, query: QueryFunction = sdkQuery, resultWaitMs = RESULT_WAIT_MS): AgentRunner {
 	return {
-		runTurn: async ({ agent, message, context }, signal) => {
-			const sdkRun: SdkRun = { run: startRun(agent, context, signal), prompt: prompt(message), waitForResult: () => undefined, counted: new Set(), round: noUsage(), outputTokens: 0 };
+		runTurn: async (turn, signal) => {
+			const sdkRun: SdkRun = { run: startRun(turn, signal), prompt: prompt(turn.message), waitForResult: () => undefined, counted: new Set(), round: noUsage(), outputTokens: 0 };
 
 			return await runQuery(query, model, sdkRun, resultWaitMs);
 		},

@@ -7,6 +7,7 @@ What an agent does on its turn: resolve the end-turn blockers, act through a sma
 | [failure-handling.md](failure-handling.md) | The retry, action, and time limits, and the forced end turn at a limit |
 | [stopping.md](stopping.md) | The stop key, the turn count, the spending limits, and resuming |
 | [decision-records.md](decision-records.md) | The decisions the agent records during testing, and their results |
+| [answer-turns.md](answer-turns.md) | Answering a leader screen that opens outside the agent's turn |
 
 ## Steps
 

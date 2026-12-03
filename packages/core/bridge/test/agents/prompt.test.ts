@@ -82,6 +82,15 @@ describe("turnMessage", () => {
 		expect(text).not.toContain("It's your turn.");
 	});
 
+	test("says an answer turn isn't the agent's turn, and leaves out the blockers and last turn's decisions", () => {
+		const decisions = [{ id: 1, turn: 0, decision: "Settle the coast.", reason: "Fish." }];
+
+		expect(turnMessage({ state: MINIMAL_STATE, memory: { ...NO_MEMORY, decisions }, journalEntries: 10, again: false, answer: true })).toMatch(
+			/^# Turn 1\n\nIt isn't your turn: .*respond_to_session.*respond_to_deal.*there is no end_turn to call\..*\n\n## Your plan\n\n.*\n\n## Your journal\n\n.*\n\n## State\n\n/s,
+		);
+		expect(turnMessage({ state: MINIMAL_STATE, memory: { ...NO_MEMORY, decisions }, journalEntries: 10, again: false, answer: true })).not.toMatch(/End-turn blockers|Last turn's decisions/);
+	});
+
 	test("asks for a plan and an entry when memory is empty", () => {
 		expect(message()).toContain("## Your plan\n\nYou have no plan yet. Make one with update_plan.\n\n## Your journal\n\nNo entries yet. Add one with add_journal_entry");
 	});

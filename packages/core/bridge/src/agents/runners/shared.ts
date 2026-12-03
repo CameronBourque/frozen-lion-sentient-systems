@@ -8,12 +8,17 @@ import { waitForGame } from "../game-wait.js";
 import type { Agent, LoopContext } from "../loop.js";
 import { type Spend, type SpendLimit, addSpend, noSpend, reachedSpendLimit } from "../spend.js";
 
-// What a runner gets for one turn. limits are in context.
+// What a runner gets for one turn. limits are in context. answered is set for
+// an answer turn between turns, which has no end turn: it tells whether any
+// leader screen still waits, and the turn ends once none does.
 export interface RunnerTurn {
 	agent: Agent;
 	message: string;
 	context: LoopContext;
+	answered?: Answered;
 }
+
+export type Answered = () => Promise<boolean>;
 
 // How a runner's turn ended. The runner only reports it, and the turn loop
 // ends the turn with force, logs, or cancels. aborted means the signal
@@ -37,6 +42,10 @@ export const END_TURN = "end_turn";
 // the turn too, so the player can't vote again.
 const TURN_ENDING_TOOLS = new Set([END_TURN, "vote_in_congress"]);
 
+// The tools that answer a leader screen. An answer turn checks after each one
+// that goes through whether any screen still waits.
+const ANSWER_TOOLS = new Set(["respond_to_session", "respond_to_deal"]);
+
 export const NUDGE = "You wrote no tool call. Take your next action, or call end_turn when you are done.";
 
 // What a turn has spent against its limits. failures counts the failed
@@ -54,10 +63,11 @@ export interface TurnRun {
 	signal: AbortSignal;
 	actions: Set<string>;
 	tally: Tally;
+	answered?: Answered;
 }
 
-export function startRun(agent: Agent, context: LoopContext, signal: AbortSignal): TurnRun {
-	return { agent, context, signal, actions: actionTools(agent.definitions), tally: { actions: 0, failures: 0, spend: noSpend() } };
+export function startRun({ agent, context, answered }: RunnerTurn, signal: AbortSignal): TurnRun {
+	return { agent, context, signal, actions: actionTools(agent.definitions), tally: { actions: 0, failures: 0, spend: noSpend() }, answered };
 }
 
 // The action tools are the ones with a reason, which every action takes.
@@ -86,6 +96,10 @@ export async function afterCall(run: TurnRun, name: string, input: unknown, outp
 	logger.debug("tool_call", `${name}: ${outcome}`, { player: agent.playerID, tool: name, input, ok: !output.isError, ...(output.isError ? { failure: output.text } : {}) });
 
 	if (TURN_ENDING_TOOLS.has(name) && !output.isError) {
+		return { ended: true };
+	}
+
+	if (run.answered !== undefined && ANSWER_TOOLS.has(name) && !output.isError && await run.answered()) {
 		return { ended: true };
 	}
 

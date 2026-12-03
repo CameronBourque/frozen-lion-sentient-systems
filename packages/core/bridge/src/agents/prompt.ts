@@ -16,13 +16,23 @@ export const DEFAULT_PROFILE: AgentProfile = { personality: "neutral", sweatLeve
 
 // What a turn message is built from. journalEntries is the config file's cap
 // on the newest entries it holds. again is true when the game cancelled the
-// end of the turn and started it again.
+// end of the turn and started it again. answer is true for an answer turn,
+// when a leader screen waits on the agent outside its turn.
 export interface TurnInput {
 	state: State;
 	memory: Memory;
 	journalEntries: number;
 	again: boolean;
+	answer?: boolean;
 }
+
+// An answer turn has no end turn and no blockers, so it ends once nothing
+// waits. The core mod refuses every other action while a screen waits.
+const ANSWER = [
+	"It isn't your turn: you ended it, and the other players are taking theirs. Another leader is waiting for your answer, and the game waits with them.",
+	"Answer each leader screen in the sessions section with respond_to_session, and each deal in the proposals section with respond_to_deal.",
+	"No other action works until then, and there is no end_turn to call. Once nothing waits, the other players go on.",
+].join(" ");
 
 // A model can't tell a turn started again from the next one, and counts every
 // later turn one too high. docs/findings/agent-runs.md has the run.
@@ -31,11 +41,11 @@ const AGAIN = "The game cancelled your end turn, so this is still the same turn.
 // The turn message's parts, in order. A part with nothing to say returns
 // undefined, and the message leaves it out.
 const TURN_PARTS: ((input: TurnInput) => string | undefined)[] = [
-	({ state, again }) => `# Turn ${state.turn}\n\n${again ? AGAIN : "It's your turn."}`,
+	({ state, again, answer }) => `# Turn ${state.turn}\n\n${answer === true ? ANSWER : again ? AGAIN : "It's your turn."}`,
 	({ memory }) => `## Your plan\n\n${memory.plan === "" ? "You have no plan yet. Make one with update_plan." : memory.plan}`,
 	({ memory, journalEntries }) => `## Your journal\n\n${journalText(memory.journal, journalEntries)}`,
-	({ state, memory }) => decisionsText(memory.decisions, state.turn),
-	({ state }) => `## End-turn blockers\n\n${blockersText(state.blockers)}`,
+	({ state, memory, answer }) => (answer === true ? undefined : decisionsText(memory.decisions, state.turn)),
+	({ state, answer }) => (answer === true ? undefined : `## End-turn blockers\n\n${blockersText(state.blockers)}`),
 	({ state }) => `## State\n\n${stateText(state)}`,
 ];
 
