@@ -6,6 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { type Config, DEFAULT_JOURNAL_ENTRIES, DEFAULT_LIMITS, DEFAULT_MCP_PORT, EFFORTS, KEY_VARIABLES, type ModelSetting, PROVIDER_NAMES, type Provider, SCHEMA_VERSION, UNSET, parseConfig, withEnvironmentKeys, withModel } from "./config.js";
+import { replaceFile } from "./files/replace-file.js";
 import { DEFAULT_LOG_LEVEL, LOG_LEVELS } from "./log.js";
 import { RUN_MODE_NAMES } from "./model/providers/provider.js";
 
@@ -151,7 +152,7 @@ function loadConfig(file: string): LoadResult {
 // as a file that is read-only.
 export function saveModel(file: string, model: ModelSetting): string | undefined {
 	try {
-		fs.writeFileSync(file, withModel(fs.readFileSync(file, "utf8"), model));
+		replaceFile(file, withModel(fs.readFileSync(file, "utf8"), model));
 
 		return undefined;
 	} catch (error) {

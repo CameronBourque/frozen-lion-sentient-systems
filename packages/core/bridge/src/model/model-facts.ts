@@ -6,6 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { z } from "zod";
 import { EFFORTS, type Effort, type Price, type Provider, UNSET } from "../config.js";
+import { replaceFile } from "../files/replace-file.js";
 import type { Fetch } from "./list-models.js";
 import { hasPrice } from "./usage.js";
 
@@ -102,8 +103,7 @@ function readCache(file: string): { facts: Facts; savedAt: number } | undefined 
 // A cache that can't be written only means the next start fetches again.
 function writeCache(file: string, facts: Facts): void {
 	try {
-		fs.mkdirSync(path.dirname(file), { recursive: true });
-		fs.writeFileSync(file, JSON.stringify(facts));
+		replaceFile(file, JSON.stringify(facts));
 	} catch {
 		// Nothing to do.
 	}
