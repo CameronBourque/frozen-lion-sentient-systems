@@ -2,6 +2,10 @@ name: CI
 
 on:
   pull_request:
+  # A pull request restores caches only from its own ref and from main, so runs on main save the
+  # caches every pull request uses. See docs/rules/testing.md.
+  push:
+    branches: [main]
 
 permissions:
   contents: read
