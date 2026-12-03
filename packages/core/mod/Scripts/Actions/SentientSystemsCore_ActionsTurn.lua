@@ -81,23 +81,6 @@ local function GetBlockedFailure(blockers)
 	return "Resolve the blockers first, or pass force to end the turn anyway." .. table.concat(parts)
 end
 
--- Returns why the turn can't end while a diplomacy session is open, or nil.
--- The request would only close the leader screen, and the AI turns wait for
--- the session. See docs/findings/actions/end-turn.md.
-local function GetSessionFailure(playerID)
-	local otherID = SentientSystems_FindOpenSession(playerID)
-
-	if otherID == nil then
-		return nil
-	end
-
-	if SentientSystems_GetProposedDeal(playerID, otherID) ~= nil then
-		return "Player " .. otherID .. " has a deal waiting for you. Answer it with the deal response first."
-	end
-
-	return "Player " .. otherID .. " has a leader screen open with you. Answer it with the session response first."
-end
-
 local function EndTurn(playerID, force)
 	SentientSystems_GetPlayer(playerID)
 
@@ -107,7 +90,9 @@ local function EndTurn(playerID, force)
 		return "You already ended turn " .. turn .. ". Wait for your next turn."
 	end
 
-	local sessionFailure = GetSessionFailure(playerID)
+	-- The request would only close the leader screen, and the AI turns wait
+	-- for the session. See docs/findings/actions/end-turn.md.
+	local sessionFailure = SentientSystems_GetOpenSessionFailure(playerID)
 
 	if sessionFailure ~= nil then
 		return sessionFailure

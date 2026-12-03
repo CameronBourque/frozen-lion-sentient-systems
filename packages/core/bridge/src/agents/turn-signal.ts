@@ -9,7 +9,7 @@ import { connectClient, toolDefinitions } from "../mcp/in-process.js";
 import { writeFinalMetrics } from "../metrics/metrics-file.js";
 import { createServer } from "../mcp/server.js";
 import { DEFAULT_PROFILE, systemPrompt } from "./prompt.js";
-import { type Agent, type CancelReason, type LoopContext, playTurn } from "./loop.js";
+import { type Agent, type CancelReason, type LoopContext, type TurnResult, answerSessions, playTurn } from "./loop.js";
 
 // onTurnEnded gets the count of agent turns ended since the bridge started,
 // across all agents, each time one ends. onStopRun gets why a turn asked the
@@ -28,15 +28,18 @@ export interface TurnSignal {
 	stop: () => Promise<void>;
 }
 
-// A turn in progress, and the controller that cancels it.
+// A turn in progress, and the controller that cancels it. answer is true for
+// an answer turn.
 interface RunningTurn {
 	controller: AbortController;
 	done: Promise<void>;
+	answer: boolean;
 }
 
 // One turn runs at a time for each agent, so a signal for a turn that is still
-// running is skipped. A game load cancels the running turns. The promise
-// onEvent returns settles when the turn it started ends, and never rejects.
+// running is skipped. A session signal starts an answer turn, which counts as
+// no ended turn. A game load cancels the running turns. The promise onEvent
+// returns settles when the turn it started ends, and never rejects.
 export function turnSignal(context: SignalContext): TurnSignal {
 	const { logger } = context;
 	const agents = new Map<number, Agent>();
@@ -51,7 +54,8 @@ export function turnSignal(context: SignalContext): TurnSignal {
 
 	const cancelAll = (reason: CancelReason): void => running.forEach(({ controller }) => controller.abort(reason));
 
-	const play = async (playerId: number, again: boolean, signal: AbortSignal): Promise<void> => {
+	// answer is true for an answer turn, and again for a turn started again.
+	const play = async (playerId: number, mode: { answer: boolean; again: boolean }, signal: AbortSignal): Promise<void> => {
 		try {
 			const agent = agents.get(playerId) ?? await buildAgent(context, playerId);
 
@@ -65,9 +69,11 @@ export function turnSignal(context: SignalContext): TurnSignal {
 				agent.endedTurn = undefined;
 			}
 
-			const result = await playTurn(agent, context, { again, signal });
+			const result: TurnResult = mode.answer
+				? await answerSessions(agent, context, { signal })
+				: await playTurn(agent, context, { again: mode.again, signal });
 
-			if (result.ended) {
+			if (result.ended && !mode.answer) {
 				ended += 1;
 				context.onTurnEnded?.(ended);
 			} else if ("stopRun" in result && result.stopRun === true) {
@@ -110,7 +116,7 @@ export function turnSignal(context: SignalContext): TurnSignal {
 			return;
 		}
 
-		if (event.type !== "turn") {
+		if (event.type !== "turn" && event.type !== "session") {
 			return;
 		}
 
@@ -118,8 +124,10 @@ export function turnSignal(context: SignalContext): TurnSignal {
 		const current = running.get(playerId);
 
 		// A cancelled turn may still wait on a call. The new turn waits for it,
-		// so the two never share the agent.
-		if (current?.controller.signal.aborted === true) {
+		// so the two never share the agent. The AI turns go on once the last
+		// screen is answered, so the agent's turn can start before its answer
+		// turn returns, and waits for it too.
+		if (current?.controller.signal.aborted === true || (current?.answer === true && event.type === "turn")) {
 			await current.done;
 		}
 
@@ -136,9 +144,10 @@ export function turnSignal(context: SignalContext): TurnSignal {
 		}
 
 		const controller = new AbortController();
-		const done = play(playerId, event.again, controller.signal);
+		const mode = event.type === "session" ? { answer: true, again: false } : { answer: false, again: event.again };
+		const done = play(playerId, mode, controller.signal);
 
-		running.set(playerId, { controller, done });
+		running.set(playerId, { controller, done, answer: mode.answer });
 		await done;
 	};
 

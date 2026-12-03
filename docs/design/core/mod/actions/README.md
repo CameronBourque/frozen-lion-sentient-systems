@@ -35,6 +35,18 @@ The action is a named local function that takes the arguments after it. Its firs
 
 An action that worked can return a table second, and its fields go in the result beside `ok`. The [end turn action](turn.md) lists the blockers that `force` skipped that way. The bridge reads such a result with the action's own schema, which `sendAction` takes. [changes.md](changes.md) adds `changed` to an ok result.
 
+### Answer a leader screen first
+
+`RunAction` refuses every action while another player's leader screen or deal waits on the player, and the action doesn't run.
+
+The reason names the player and points to the session response or the deal response, as the [end turn](turn.md) does. `SentientSystems_GetOpenSessionFailure` in `SentientSystemsCore_ActionsDeals.lua` gives it for both.
+
+The answers, `RespondToSession` and `RespondToDeal`, still run, and so do `GetPeaceResult`, which only reads, and `EndTurn`, which first fails for a turn already ended.
+
+When the core mod saw the statement of one session, the reason names that one. A session queued behind it waits, so answering it would fail. A session the core mod didn't see, as after a load, can still be closed with `CHOICE_EXIT`.
+
+### The public function
+
 The public function is one line that passes its arguments to `RunAction`, so a search for the global finds its parameters and its comment. A Lua error in it comes back as a failure with the error's first line, so the bridge always reads a reason.
 
 The bridge reads the result through the stash. `sendAction` in [actions.ts](../../../../../packages/core/bridge/src/actions/actions.ts) turns a failure to reach the game, or a reply that isn't a result, into a failed result with that error as the reason. The shape is the schema in the same file.
@@ -47,6 +59,7 @@ A file in `src/actions/` holds only an action with logic of its own, such as the
 
 | Decision | Reason |
 | --- | --- |
+| Every action but the answers refuses while a leader screen waits on the player | The AI turns wait for the answer. A first meeting opens in the middle of a move, and an agent that keeps acting can forget it. One check in `RunAction` covers every action, now and later |
 | Every failed action returns a reason | The agent can decide again instead of repeating a mistake |
 | Each action is a named local function, and its public function is a written-out one-line wrapper | A search for the global finds its definition, its parameters, and its comment. A helper that defines the global by name would hide all three |
 | An action calls one named function per major step, and each step returns the reason or nil | A step can be read alone, and a later action can reuse it. A step that several action files call moves to `SentientSystemsCore_Actions.lua` |

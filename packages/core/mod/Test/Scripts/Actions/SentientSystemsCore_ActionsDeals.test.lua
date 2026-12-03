@@ -190,6 +190,64 @@ describe("SentientSystems_RespondToSession", function()
 	end)
 end)
 
+describe("an action while a leader screen waits", function()
+	local ran
+
+	-- An action that notes it ran.
+	local function Act()
+		ran = true
+	end
+
+	before_each(function()
+		ran = false
+	end)
+
+	it("refuses, and names the screen whose statement the core mod saw over one queued behind it", function()
+		local env = LoadSessions()
+
+		env.SentientSystems_HandleStatement(5, 0, { SessionID = 8, StatementType = "FIRST_MEET", StatementSubType = "NONE", Initiator = 5 })
+
+		assert.equal(
+			Failed("Player 5 has a leader screen open with you. Answer it with the session response first."),
+			env.SentientSystems_RunAction("MoveUnit", Act, 0)
+		)
+		assert.is_false(ran)
+	end)
+
+	it("refuses for a screen the core mod didn't see, as after a load", function()
+		assert.equal(
+			Failed("Player 4 has a leader screen open with you. Answer it with the session response first."),
+			LoadSessions().SentientSystems_RunAction("SetResearch", Act, 0)
+		)
+		assert.is_false(ran)
+	end)
+
+	it("refuses while a deal waits, and points to the deal response", function()
+		assert.equal(
+			Failed("Player 4 has a deal waiting for you. Answer it with the deal response first."),
+			Load({ [4] = OPEN_BORDERS }).SentientSystems_RunAction("SetResearch", Act, 0)
+		)
+		assert.is_false(ran)
+	end)
+
+	it("runs the answers and the peace check", function()
+		local env = LoadSessions()
+
+		for _, name in ipairs({ "RespondToSession", "RespondToDeal", "GetPeaceResult" }) do
+			ran = false
+			env.SentientSystems_RunAction(name, Act, 0)
+
+			assert.is_true(ran)
+		end
+	end)
+
+	it("runs once no screen waits", function()
+		Helpers.Unwatched(LoadSessions({}).SentientSystems_RunAction("SetResearch", Act, 0))
+
+		assert.is_true(ran)
+	end)
+end)
+
 describe("SentientSystems_DeclareWar", function()
 	it("asks for the war popup's session for a major civ, then closes it", function()
 		local env = LoadWar()
@@ -198,12 +256,13 @@ describe("SentientSystems_DeclareWar", function()
 		assert.same({ { session = { 0, 4, "DECLARE_SURPRISE_WAR" } }, { close = 1 } }, env.requests)
 	end)
 
-	it("fails while another diplomacy session is open, except for a city-state", function()
+	it("fails while a deal waits on the player, for a city-state too", function()
 		local env = LoadWar(nil, { [5] = OPEN_BORDERS })
+		local waiting = Failed("Player 5 has a deal waiting for you. Answer it with the deal response first.")
 
-		assert.equal(Failed("A diplomacy session with player 5 is open. Answer it first."), env.SentientSystems_DeclareWar(0, 4))
+		assert.equal(waiting, env.SentientSystems_DeclareWar(0, 4))
+		assert.equal(waiting, env.SentientSystems_DeclareWar(0, 12))
 		assert.same({}, env.requests)
-		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_DeclareWar(0, 12)))
 	end)
 
 	it("sends the war popup's player operation for a city-state", function()
@@ -304,12 +363,19 @@ describe("SentientSystems_ProposePeace", function()
 		assert.equal(Failed("The game doesn't allow peace with player 4 now."), env.SentientSystems_ProposePeace(0, 4))
 	end)
 
-	it("fails while another diplomacy session is open, except for a city-state", function()
+	it("fails while a deal waits on the player, for a city-state too", function()
+		local env = LoadPeace(nil, { [5] = OPEN_BORDERS })
+		local waiting = Failed("Player 5 has a deal waiting for you. Answer it with the deal response first.")
+
+		assert.equal(waiting, env.SentientSystems_ProposePeace(0, 4))
+		assert.equal(waiting, env.SentientSystems_ProposePeace(0, 12))
+		assert.same({}, env.requests)
+	end)
+
+	it("reads the peace result while a deal waits on the player", function()
 		local env = LoadPeace(nil, { [5] = OPEN_BORDERS })
 
-		assert.equal(Failed("A diplomacy session with player 5 is open. Answer it first."), env.SentientSystems_ProposePeace(0, 4))
-		assert.same({}, env.requests)
-		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_ProposePeace(0, 12)))
+		assert.equal(Failed("Player 4 hasn't accepted peace. You are still at war."), env.SentientSystems_GetPeaceResult(0, 4))
 	end)
 end)
 

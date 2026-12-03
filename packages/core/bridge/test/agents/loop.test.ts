@@ -7,7 +7,7 @@ import path from "node:path";
 import { APICallError } from "ai";
 import type { MockLanguageModelV4 } from "ai/test";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { type Agent, type LoopContext, playTurn } from "../../src/agents/loop.js";
+import { type Agent, type LoopContext, answerSessions, playTurn } from "../../src/agents/loop.js";
 import { modelClientRunner } from "../../src/agents/runners/model-client-runner.js";
 import { noSpend } from "../../src/agents/spend.js";
 import { DEFAULT_LIMITS, type Limits, type ModelSetting } from "../../src/config.js";
@@ -560,6 +560,20 @@ test("a game load during a tool call runs none of the reply's later calls", asyn
 	expect(await playTurn(await agent(), context(model), { signal: controller.signal })).toEqual({ ended: false, cancelled: true });
 	expect(fs.existsSync(path.join(folder, "plan.md"))).toBe(false);
 	expect(model.doStreamCalls).toHaveLength(1);
+});
+
+test("an answer turn stops when the state can't be read, and a load while it is read cancels it, before the model is called", async () => {
+	const controller = new AbortController();
+	const model = scripted([]);
+
+	answerStash(game, { "SentientSystems_GetState(3)": {} });
+
+	expect(await answerSessions(await agent(), context(model))).toMatchObject({ ended: false, reason: expect.stringContaining("The state couldn't be read") as unknown });
+
+	controller.abort();
+
+	expect(await answerSessions(await agent(), context(model), { signal: controller.signal })).toEqual({ ended: false, cancelled: true });
+	expect(model.doStreamCalls).toEqual([]);
 });
 
 test("a game load while the state is read cancels the turn before the model is called", async () => {

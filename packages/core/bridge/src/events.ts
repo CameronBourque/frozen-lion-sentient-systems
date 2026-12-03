@@ -9,6 +9,9 @@ export type CoreEvent =
 	// again is true when the game starts a turn that already started, as it
 	// does when it cancels the end of the turn.
 	| { type: "turn"; playerId: number; again: boolean }
+	// An AI's leader screen waits on an agent player outside its turn, and the
+	// AI turns wait for the answer.
+	| { type: "session"; playerId: number }
 	| { type: "version"; version: string }
 	| { type: "loaded"; context: string }
 	// The loading screen shows its button. Commands don't run until the click.
@@ -102,6 +105,13 @@ const KINDS: Kind[] = [
 			: `AGENT_TURN needs one player ID and an optional "again", and got "${args.join(" ")}"`,
 	},
 	{
+		name: "AGENT_SESSION",
+		example: "[SENTIENTSYSTEMS] AGENT_SESSION 0",
+		parse: (args) => args.length === 1 && PLAYER_ID.test(args[0])
+			? { type: "session", playerId: Number(args[0]) }
+			: `AGENT_SESSION needs one player ID, and got "${args.join(" ")}"`,
+	},
+	{
 		name: "CORE_VERSION",
 		example: "[SENTIENTSYSTEMS] CORE_VERSION 0.1.0",
 		parse: (args) => args.length === 1 && VERSION.test(args[0])
@@ -182,6 +192,8 @@ function describeEvent(event: CoreEvent): EventLog {
 			return event.again
 				? { level: "info", event: "turn", msg: `Player ${event.playerId}'s turn started again, because the game cancelled its end`, fields: { playerId: event.playerId, again: true } }
 				: { level: "info", event: "turn", msg: `Player ${event.playerId}'s turn started`, fields: { playerId: event.playerId } };
+		case "session":
+			return { level: "info", event: "session", msg: `A leader screen waits on player ${event.playerId}'s answer outside its turn`, fields: { playerId: event.playerId } };
 		case "version":
 			return { level: "info", event: "core_version", msg: `Core mod version is ${event.version}`, fields: { version: event.version } };
 		case "loaded":

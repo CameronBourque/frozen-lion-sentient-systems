@@ -13,6 +13,30 @@ local MAX_LISTED = 8
 -- reads in the same turn.
 local UNWATCHED_ACTIONS = { EndTurn = true }
 
+-- The actions that run while a leader screen waits on the player: the answers,
+-- the peace check, which only reads, and the end turn, which checks first that
+-- the turn isn't already over.
+local SESSION_ACTIONS = { RespondToSession = true, RespondToDeal = true, GetPeaceResult = true, EndTurn = true }
+
+-- Wraps an action so that it refuses while a leader screen waits on the
+-- player. The AI turns wait for the answer, so the agent answers it before it
+-- does anything else.
+local function AnswerSessionsFirst(name, action)
+	if SESSION_ACTIONS[name] then
+		return action
+	end
+
+	return function(playerID, ...)
+		local failure = SentientSystems_GetOpenSessionFailure(playerID)
+
+		if failure ~= nil then
+			return failure
+		end
+
+		return action(playerID, ...)
+	end
+end
+
 -- Runs an action with the arguments after it and returns its result as JSON for
 -- the bridge. The first argument is the player ID. The action returns nil when
 -- it worked, and the reason it failed as text otherwise. A Lua error in it
@@ -20,10 +44,11 @@ local UNWATCHED_ACTIONS = { EndTurn = true }
 -- worked can return a table of fields second, which the result holds beside ok.
 -- Its watch field opens a watch, and the result holds the watch's token in its
 -- place. An action that worked with no watch gets one on its player, so its
--- changes hold the blockers.
+-- changes hold the blockers. Every action but the answers refuses while a
+-- leader screen waits on the player.
 function SentientSystems_RunAction(name, action, ...)
 	local playerID = ...
-	local ok, reason, fields = pcall(action, ...)
+	local ok, reason, fields = pcall(AnswerSessionsFirst(name, action), ...)
 
 	if not ok then
 		reason = name .. " failed: " .. tostring(reason):match("[^\n]*")

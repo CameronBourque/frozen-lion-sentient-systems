@@ -251,6 +251,40 @@ describe("the diplomacy statement event", function()
 
 		assert.same({}, closed)
 	end)
+
+	describe("the session signal", function()
+		-- Keeps each statement open, as a request or a deal stays.
+		before_each(function()
+			env.SentientSystems_HandleStatement = function(fromID, toID, statement)
+				env.SentientSystems_OpenStatements[statement.SessionID] = { from = fromID, to = toID }
+			end
+		end)
+
+		it("prints AGENT_SESSION when a session stays open outside the human player's turn", function()
+			SetPlayers({ [0] = Player(0, true, false) })
+
+			Helpers.Fire(env.Events, "DiplomacyStatement", 4, 0, { SessionID = 7 })
+
+			assert.same({ "[SENTIENTSYSTEMS] AGENT_SESSION 0" }, env.printed)
+		end)
+
+		it("prints nothing during the human player's turn, which answers the session itself", function()
+			SetPlayers({ [0] = Player(0, true, true) })
+
+			Helpers.Fire(env.Events, "DiplomacyStatement", 4, 0, { SessionID = 7 })
+
+			assert.same({}, env.printed)
+		end)
+
+		it("prints nothing when the session closed, as a goodbye does", function()
+			env.SentientSystems_HandleStatement = function() end
+			SetPlayers({ [0] = Player(0, true, false) })
+
+			Helpers.Fire(env.Events, "DiplomacyStatement", 4, 0, { SessionID = 7 })
+
+			assert.same({}, env.printed)
+		end)
+	end)
 end)
 
 describe("the diplomacy session closed event", function()
@@ -403,6 +437,19 @@ describe("SentientSystems_Resync", function()
 		env.SentientSystems_Resync()
 
 		assert.same({}, env.printed)
+	end)
+
+	it("prints AGENT_SESSION between turns for a human player with a leader screen waiting", function()
+		env.SentientSystems_OpenStatements[7] = { from = 4, to = 1 }
+		SetPlayers({
+			[0] = Player(0, true, false),
+			[1] = Player(1, true, false),
+			[5] = Player(5, false, false),
+		})
+
+		env.SentientSystems_Resync()
+
+		assert.same({ "[SENTIENTSYSTEMS] AGENT_SESSION 1" }, env.printed)
 	end)
 end)
 
