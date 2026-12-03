@@ -6,7 +6,7 @@ Add each new debt as a file, and list it in a table of File and Debt, in the ord
 
 | File | Debt |
 | --- | --- |
-| [unused-run-code.md](unused-run-code.md) | A CLI run mode that no provider has, and a runner `spend` that nothing reads |
+| [unused-run-code.md](unused-run-code.md) | A runner `spend` that nothing reads |
 | [atomic-file-writes.md](atomic-file-writes.md) | The memory store and the config file overwrite their files in place |
 | [decision-read.md](decision-read.md) | The decision tools read the plan and the whole journal to get the decision records |
 | [civilopedia-section-case.md](civilopedia-section-case.md) | `read_civilopedia` matches a section ID with a page ID only in the exact case |

@@ -13,7 +13,6 @@ export const RUN_MODES = [
 	{ mode: "api-key", label: "API key" },
 	{ mode: "subscription", label: "Subscription token" },
 	{ mode: "agent-sdk", label: "Agent SDK" },
-	{ mode: "cli", label: "CLI" },
 ] as const;
 
 export type RunModeRow = typeof RUN_MODES[number];

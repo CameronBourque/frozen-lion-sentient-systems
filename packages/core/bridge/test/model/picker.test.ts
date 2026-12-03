@@ -205,7 +205,7 @@ describe("pickModel", () => {
 
 			expect(modesAsked).toEqual([{
 				title: "Run mode",
-				labels: ["API key", "Subscription token (not available yet)", "Agent SDK (not available yet)", "CLI (not available yet)", "Quit"],
+				labels: ["API key", "Subscription token (not available yet)", "Agent SDK (not available yet)", "Quit"],
 				start: 0,
 			}]);
 		});
@@ -219,7 +219,7 @@ describe("pickModel", () => {
 		});
 
 		test.each([
-			["Quit", 4],
+			["Quit", 3],
 			["Ctrl+C", undefined],
 		])("is cancelled by %s", async (_key, row) => {
 			const { io, asked } = scriptedIo([], MODELS, TOOL_FACTS, [row]);
@@ -229,7 +229,7 @@ describe("pickModel", () => {
 		});
 
 		test("warns with each provider's reason and asks again when none can play", async () => {
-			const { io, asked, modesAsked, warnings } = scriptedIo([], MODELS, TOOL_FACTS, [0, 4]);
+			const { io, asked, modesAsked, warnings } = scriptedIo([], MODELS, TOOL_FACTS, [0, 3]);
 
 			expect(await pickModel(configWith([]), io)).toEqual({ result: "cancelled" });
 			expect(asked).toEqual([]);

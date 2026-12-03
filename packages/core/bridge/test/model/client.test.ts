@@ -294,5 +294,5 @@ test("marks a plan's usage limit that arrives mid-stream", async () => {
 });
 
 test("calls the model only in the modes that use the bridge's loop", () => {
-	expect(["api-key", "subscription", "agent-sdk", "cli"].filter((mode) => isCallMode(mode as RunMode))).toEqual(["api-key", "subscription"]);
+	expect(["api-key", "subscription", "agent-sdk"].filter((mode) => isCallMode(mode as RunMode))).toEqual(["api-key", "subscription"]);
 });
