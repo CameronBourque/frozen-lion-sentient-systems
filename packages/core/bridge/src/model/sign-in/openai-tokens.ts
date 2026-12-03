@@ -6,6 +6,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { z } from "zod";
+import { replaceFile } from "../../files/replace-file.js";
 import type { Logger } from "../../log.js";
 import type { SecretResult } from "../providers/mode.js";
 
@@ -149,15 +150,12 @@ export function openAITokens(folder: string, io: TokenIo): OpenAITokens {
 		return auth;
 	}
 
-	// Writes a temporary file first, so a crash mid-write can't lose the
-	// refresh token. A failed write keeps the tokens in memory for this run.
+	// A failed write keeps the tokens in memory for this run.
 	function save(next: AuthFile): void {
 		auth = next;
 
 		try {
-			fs.mkdirSync(path.dirname(file), { recursive: true });
-			fs.writeFileSync(`${file}.tmp`, JSON.stringify(next, null, "\t"), { mode: 0o600 });
-			fs.renameSync(`${file}.tmp`, file);
+			replaceFile(file, JSON.stringify(next, null, "\t"), 0o600);
 		} catch (error) {
 			io.log.warn("auth_file_unsaved", `Couldn't save ${file}, so the next start may ask to sign in again: ${(error as Error).message}`, { path: file });
 		}

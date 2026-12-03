@@ -7,7 +7,7 @@ import { parseDocument } from "yaml";
 import { z } from "zod";
 import { DEFAULT_LOG_LEVEL, LOG_LEVELS } from "./log.js";
 import { RUN_MODE_NAMES } from "./model/providers/provider.js";
-import { parseYaml } from "./yaml.js";
+import { parseYaml } from "./files/yaml.js";
 
 // Bump this when the format changes, and migrate older files when they load.
 export const SCHEMA_VERSION = 1;
