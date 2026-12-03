@@ -3,7 +3,7 @@
 
 import { parseDocument } from "yaml";
 import type { z } from "zod";
-import { describeIssue } from "./errors.js";
+import { describeIssue } from "../errors.js";
 
 export type YamlResult<T> =
 	| { ok: true; data: T }

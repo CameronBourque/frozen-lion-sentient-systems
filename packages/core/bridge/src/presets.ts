@@ -2,7 +2,7 @@
 // menu. docs/design/testing.md#presets has the table.
 
 import { z } from "zod";
-import { type YamlResult, parseYaml } from "./yaml.js";
+import { type YamlResult, parseYaml } from "./files/yaml.js";
 
 // A game type name, which the launcher hashes with DB.MakeHash.
 function typeName(prefix: string) {
