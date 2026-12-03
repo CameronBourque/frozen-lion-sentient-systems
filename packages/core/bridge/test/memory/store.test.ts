@@ -4,7 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
-import { addDecision, addJournalEntry, memoryFolder, readMemory, setDecisionResult, startMemory, writePlan } from "../../src/memory/store.js";
+import { addDecision, addJournalEntry, memoryFolder, readDecisions, readMemory, setDecisionResult, startMemory, writePlan } from "../../src/memory/store.js";
 
 const NOW = new Date("2026-11-21T10:20:30.456Z");
 const STAMP = "2026-11-21T10-20-30-456Z";
@@ -138,8 +138,8 @@ describe("decision records", () => {
 	const WAR = { turn: 5, decision: "Declare war on Rome.", reason: "Their capital is weak." };
 	const WALL = { turn: 5, decision: "Build a wall.", reason: "Rome is close." };
 
-	function decisions(): ReturnType<typeof readMemory>["memory"]["decisions"] {
-		return readMemory(folder, NOW).memory.decisions;
+	function decisions(): ReturnType<typeof readDecisions>["decisions"] {
+		return readDecisions(folder, NOW).decisions;
 	}
 
 	test("appends one JSON line per record, with the schema version and the next id", () => {
@@ -186,6 +186,15 @@ describe("decision records", () => {
 		expect(memory.decisions).toEqual([]);
 		expect(warnings).toEqual([expect.stringContaining(reason)]);
 		expect(fs.existsSync(path.join(folder, `decisions.jsonl.unreadable-${STAMP}`))).toBe(true);
+	});
+
+	test("readDecisions reads only decisions.jsonl, and leaves the other files in place", () => {
+		writeFile("plan.md", "Take the coast.\n");
+		writeFile("journal.md", "## Turn 4\n\nMet Rome.\n");
+		addDecision(folder, [], WAR);
+
+		expect(readDecisions(folder, NOW)).toEqual({ decisions: [{ id: 1, ...WAR }], warnings: [] });
+		expect(fs.readdirSync(folder).sort()).toEqual(["decisions.jsonl", "journal.md", "plan.md"]);
 	});
 });
 

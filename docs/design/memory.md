@@ -62,4 +62,5 @@ Whether the property API works from the needed Lua state is still open. See [fin
 | All of an agent's memory in one folder | A snapshot is a copy of the folder, and a restore points the store at the copy |
 | The plan and journal are Markdown with YAML front matter | You read and edit them while you tune agents, and the front matter holds the schema version |
 | A file the store can't read moves aside instead of being replaced | A hand edit or a newer bridge's file isn't lost, and the agent still plays |
+| The decision tools read only `decisions.jsonl`, through the same function `readMemory` uses | A record costs the same however long the journal grows, and the two reads can't drift apart |
 | Stale memory moves aside on turn 1 or an earlier turn, until checkpoint IDs exist | A new game or an older save otherwise hands the agent memories of turns that no longer exist |

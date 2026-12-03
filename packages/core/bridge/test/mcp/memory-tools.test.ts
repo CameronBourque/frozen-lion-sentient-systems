@@ -143,6 +143,15 @@ describe("record_decision and record_result", () => {
 		expect(await call(await connect(), "record_decision", WAR)).toEqual({ text: "Recorded decision 1.", isError: false });
 		expect(fs.readdirSync(folder(3)).some((name) => name.startsWith("decisions.jsonl.unreadable-"))).toBe(true);
 	});
+
+	test("record_decision leaves a journal it can't read in place", async () => {
+		fs.mkdirSync(folder(3), { recursive: true });
+		fs.writeFileSync(path.join(folder(3), "journal.md"), "## Turn 4\n\nMet Rome.\n");
+		answerTurn(["5"]);
+
+		expect(await call(await connect(), "record_decision", WAR)).toEqual({ text: "Recorded decision 1.", isError: false });
+		expect(fs.readdirSync(folder(3)).sort()).toEqual(["decisions.jsonl", "journal.md"]);
+	});
 });
 
 // The check that closed the memory step of phase 2.

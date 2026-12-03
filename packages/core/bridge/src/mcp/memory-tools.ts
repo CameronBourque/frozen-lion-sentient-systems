@@ -5,7 +5,7 @@
 import type { CallToolResult, McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import type { Logger } from "../log.js";
-import { type Memory, addDecision, addJournalEntry, readMemory, setDecisionResult, writePlan } from "../memory/store.js";
+import { type DecisionRecord, addDecision, addJournalEntry, readDecisions, setDecisionResult, writePlan } from "../memory/store.js";
 import type { TunerClient } from "../tuner/client.js";
 import type { ToolContext } from "./context.js";
 import { readGameNumber } from "./game-number.js";
@@ -70,7 +70,7 @@ export function registerMemoryTools(server: McpServer, context: ToolContext): vo
 		}),
 	}, ({ decision, reason }) => forPlayer(client, player, (playerID) => withTurn(client, (turn) => {
 		const folder = memory(playerID);
-		const written = tryWrite(() => addDecision(folder, readDecisions(folder, logger), { turn, decision, reason }), "decision");
+		const written = tryWrite(() => addDecision(folder, decisionsFor(folder, logger), { turn, decision, reason }), "decision");
 
 		logger.decision("decision", `record_decision: ${decision}`, { tool: "record_decision", player: playerID, turn, decision, reason, ...(written.ok ? { id: written.value } : {}), ok: written.ok });
 
@@ -85,7 +85,7 @@ export function registerMemoryTools(server: McpServer, context: ToolContext): vo
 		}),
 	}, ({ id, result }) => forPlayer(client, player, (playerID) => {
 		const folder = memory(playerID);
-		const written = tryWrite(() => setDecisionResult(folder, readDecisions(folder, logger), id, result), "result");
+		const written = tryWrite(() => setDecisionResult(folder, decisionsFor(folder, logger), id, result), "result");
 		const found = written.ok && written.value;
 
 		logger.decision("decision_result", `record_result: ${result}`, { tool: "record_result", player: playerID, id, result, ok: found });
@@ -106,16 +106,16 @@ async function withTurn(client: TunerClient, run: (turn: number) => CallToolResu
 	return turn.ok ? run(turn.value) : errorResult(turn.error);
 }
 
-// The records the next write builds on, after a file the store can't read has
-// moved aside.
-function readDecisions(folder: string, logger: Logger): Memory["decisions"] {
-	const { memory, warnings } = readMemory(folder, new Date());
+// The records the next write builds on, after a decisions.jsonl the store can't
+// read has moved aside.
+function decisionsFor(folder: string, logger: Logger): DecisionRecord[] {
+	const { decisions, warnings } = readDecisions(folder, new Date());
 
 	for (const warning of warnings) {
 		logger.warn("memory_unreadable", warning, { folder });
 	}
 
-	return memory.decisions;
+	return decisions;
 }
 
 // A memory file the bridge can't write, such as one on a full disk, fails the

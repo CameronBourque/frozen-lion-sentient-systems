@@ -64,15 +64,21 @@ export function memoryFolder(configFile: string, playerID: number): string {
 export function readMemory(folder: string, now: Date): { memory: Memory; warnings: string[] } {
 	const warnings: string[] = [];
 	const read = <T>(name: string, parse: (text: string) => ReadResult<T>, empty: T): T => readFile(folder, name, parse, now, warnings) ?? empty;
+	const plan = read(PLAN_FILE, (text) => mapBody(text, (body) => body.trim()), EMPTY.plan);
+	const journal = read(JOURNAL_FILE, (text) => mapBody(text, parseJournal), EMPTY.journal);
+	const { decisions, warnings: decisionWarnings } = readDecisions(folder, now);
 
-	return {
-		memory: {
-			plan: read(PLAN_FILE, (text) => mapBody(text, (body) => body.trim()), EMPTY.plan),
-			journal: read(JOURNAL_FILE, (text) => mapBody(text, parseJournal), EMPTY.journal),
-			decisions: read(DECISIONS_FILE, parseDecisions, EMPTY.decisions),
-		},
-		warnings,
-	};
+	return { memory: { plan, journal, decisions }, warnings: [...warnings, ...decisionWarnings] };
+}
+
+// Returns only the decision records, and a warning if the store couldn't read
+// decisions.jsonl. The decision tools call it, so they don't parse the journal
+// or move aside a file they don't use.
+export function readDecisions(folder: string, now: Date): { decisions: DecisionRecord[]; warnings: string[] } {
+	const warnings: string[] = [];
+	const decisions = readFile(folder, DECISIONS_FILE, parseDecisions, now, warnings) ?? EMPTY.decisions;
+
+	return { decisions, warnings };
 }
 
 // Reads the memory for the agent's first turn after the bridge starts. Memory
@@ -113,7 +119,7 @@ export function addJournalEntry(folder: string, entry: JournalEntry): void {
 }
 
 // Appends a record with the next id, and returns the id. decisions is the list
-// that readMemory returned.
+// that readDecisions returned.
 export function addDecision(folder: string, decisions: DecisionRecord[], record: Omit<DecisionRecord, "id" | "result">): number {
 	const id = (decisions.at(-1)?.id ?? 0) + 1;
 
