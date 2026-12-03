@@ -12,7 +12,7 @@ The goal is text that a tired engineer understands on the first read.
 - **Say what it does, not how it feels.** Name the mechanism or a number: "a failed action returns the game's reason", not "the agent stays informed". If a sentence could appear unchanged in another project's docs, it says nothing about this one. Cut it.
 - **Don't count what the repo holds.** "All three providers" goes wrong when a fourth is added, and nothing flags it. Link to the list, or name the things. Don't swap the count for a vague word such as "a few", which says no more and still goes stale.
 
-  Keep measurements with their date, limits that rules set, counts in a finding's evidence, and counts of fixed sets outside the repo, such as the game's appeal levels.
+  Keep measurements with their date, limits that rules set, counts in a finding's evidence, and counts of fixed sets outside the repo, such as the game's appeal levels. Keep counts in the record of a finished roadmap step too, because its pull request dates them.
 - **Don't reword what didn't change.** Every rewording makes a reader check whether the meaning changed.
 - **When a rule makes a sentence worse, fix the sentence another way or leave it alone.** The rules serve the reader.
 
