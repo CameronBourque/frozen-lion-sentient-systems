@@ -7,7 +7,7 @@ This phase makes agents distinct and better. It adds personalities, all sweat le
 ## Scope
 
 - Personality files and concept guides
-- Descriptions for all three sweat levels
+- Descriptions for every [sweat level](../../design/agents/sweat-level.md)
 - Civ notes for Gathering Storm civs, generation and cache for other civs, and the `overrides/` folder
 - Relationships memory and journal compaction
 - Deep strategic reviews with a stronger model

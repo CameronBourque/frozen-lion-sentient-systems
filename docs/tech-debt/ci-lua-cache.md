@@ -2,7 +2,7 @@
 
 The `test` job builds Lua and installs busted, luacov, and cluacov from source on every run.
 
-This debt blocks no phase or step. It is one of two CI speed debts, and the last to pick up.
+This debt blocks no phase or step. It is a CI speed debt, and the last in the [index](README.md) to pick up.
 
 ## Now
 
