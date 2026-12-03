@@ -11,8 +11,9 @@
   ],
   "scripts": {
     "check-docs": "node scripts/check-docs/src/index.mjs",
-    "coverage": "npm run coverage:lua && vitest run --coverage",
+    "coverage": "npm run coverage:lua && npm run test:contract && npm run coverage:ts",
     "coverage:lua": "node scripts/clean-lua-fixtures/src/index.mjs && node scripts/lua-coverage/src/index.mjs",
+    "coverage:ts": "vitest run --coverage --exclude packages/core/bridge/test/contract.test.ts",
     "dev": "npm run dev --workspace packages/core/bridge",
     "mcp": "npm run mcp --workspace packages/core/bridge",
     "link-mod": "node scripts/link-mod/src/index.mjs",
@@ -22,6 +23,7 @@
     "preset": "npm run preset --workspace packages/core/bridge --",
     "lint": "eslint . && node scripts/lua-comments/src/index.mjs && node scripts/lua-patterns/src/index.mjs && node scripts/yml-comments/src/index.mjs && node scripts/test-only-exports/src/index.mjs",
     "test": "vitest run",
+    "test:contract": "vitest run packages/core/bridge/test/contract.test.ts",
     "test:lua": "node scripts/clean-lua-fixtures/src/index.mjs && busted",
     "tool-reference": "npm run tool-reference --workspace packages/core/bridge",
     "typecheck": "npm run typecheck --workspaces --if-present"

@@ -11,7 +11,9 @@ How the tests run, where they go, and the coverage they need, in every package. 
   `startGame` in `test/tuner/fake-game.ts` starts the fake game and connects a client for a test, and closes both when the test ends.
 - `npm run coverage` runs the tests and measures coverage. Statements, branches, functions, and lines must each stay at 98% or more, or the run fails.
 
-  To leave a file out, add it to the coverage `exclude` list in `vitest.config.js` with a comment that gives the reason. It runs `npm run coverage:lua` first, which writes the Lua fixtures that `test/contract.test.ts` reads.
+  To leave a file out, add it to the coverage `exclude` list in `vitest.config.js` with a comment that gives the reason.
+
+  `npm run coverage` runs `npm run coverage:lua`, `npm run test:contract`, and `npm run coverage:ts` in that order. `coverage:lua` writes the Lua fixtures that `test/contract.test.ts` reads. `test:contract` runs only that test, without coverage. `coverage:ts` runs the other tests with coverage.
 - The CI `test` job installs Lua 5.1.5, LuaRocks, busted, luacov, and cluacov, and runs `npm run coverage`. It puts the TypeScript and Lua coverage tables in the job summary and uploads the HTML report as the `coverage-report` artifact.
 - CI runs lint, typecheck, and test as separate jobs in `.github/workflows/ci.yml`, plus an `actionlint` job that checks the workflow files. Lint and test need Node 26 or later. `.nvmrc` sets the Node version for CI.
 - CI runs on each pull request and on each push to `main`. A pull request restores caches only from its own ref and from `main`, so the runs on `main` save the caches that every pull request restores.
