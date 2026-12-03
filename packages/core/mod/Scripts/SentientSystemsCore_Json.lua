@@ -184,27 +184,16 @@ end
 
 -- Returns text in pieces of at most PIECE_BYTES bytes, and at least one piece.
 -- The bridge decodes each print as UTF-8 on its own, so a piece never ends
--- inside a character: the cut moves back past UTF-8 continuation bytes, 0x80 to
--- 0xBF.
+-- inside a character.
 local function Split(text)
 	local pieces = {}
 	local start = 1
 
 	repeat
-		local finish = math.min(start + PIECE_BYTES - 1, #text)
+		local piece = SentientSystems_CutText(text:sub(start), PIECE_BYTES)
 
-		while finish < #text and finish > start do
-			local nextByte = text:byte(finish + 1)
-
-			if nextByte < 0x80 or nextByte > 0xBF then
-				break
-			end
-
-			finish = finish - 1
-		end
-
-		pieces[#pieces + 1] = text:sub(start, finish)
-		start = finish + 1
+		pieces[#pieces + 1] = piece
+		start = start + #piece
 	until start > #text
 
 	return pieces
