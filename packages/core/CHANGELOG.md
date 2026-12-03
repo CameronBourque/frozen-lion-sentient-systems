@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.50.4](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.50.3...core-v0.50.4) (2026-12-03)
+
+
+### Bug Fixes
+
+* **core:** match a Civilopedia section ID in any case ([#197](https://github.com/CameronBourque/frozen-lion-sentient-systems/issues/197)) ([bf2f049](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/bf2f049626ac9b803cf2ed9e73ca3d25457381cd))
+
 ## [0.50.3](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.50.2...core-v0.50.3) (2026-12-03)
 
 
