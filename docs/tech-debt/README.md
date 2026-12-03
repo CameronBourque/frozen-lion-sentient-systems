@@ -6,6 +6,7 @@ Add each new debt as a file, and list it in a table of File and Debt, in the ord
 
 | File | Debt |
 | --- | --- |
+| [doc-counts.md](doc-counts.md) | Docs state counts of what the repo holds, which go stale when it changes |
 | [ci-test-jobs.md](ci-test-jobs.md) | The TypeScript tests wait for the Lua tests in one CI job |
 | [ci-lua-cache.md](ci-lua-cache.md) | CI builds Lua and installs busted, luacov, and cluacov on every run |
 | [state-sections.md](state-sections.md) | A `sections` argument on `get_state`, so a model re-reads only the sections an action changed |
