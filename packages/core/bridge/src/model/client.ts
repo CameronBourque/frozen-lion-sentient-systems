@@ -96,6 +96,12 @@ export function hasCode(code: string): (cause: unknown) => cause is APICallError
 
 export const USAGE_LIMIT_CODE = "subscription_sharing_usage_limit_exceeded";
 
+// A provider's message, without the period it may end with, for a message
+// that adds its own sentence after it.
+function clause(message: string): string {
+	return message.replace(/[.\s]+$/, "");
+}
+
 function refused(cause: unknown): boolean {
 	return APICallError.isInstance(cause) && (cause.statusCode === 401 || cause.statusCode === 403);
 }
@@ -106,7 +112,7 @@ const FAILURES = [
 	{
 		kind: "limit",
 		matches: hasCode(USAGE_LIMIT_CODE),
-		message: ({ message }: Failed) => `The ChatGPT plan's usage limit is reached: ${message}. ${SUBSCRIPTION_USAGE_URL} shows when it resets`,
+		message: ({ message }: Failed) => `The ChatGPT plan's usage limit is reached: ${clause(message)}. ${SUBSCRIPTION_USAGE_URL} shows when it resets`,
 	},
 	{
 		kind: "not-eligible",
@@ -126,7 +132,7 @@ const FAILURES = [
 	{
 		kind: "auth",
 		matches: refused,
-		message: ({ provider, mode, cause, message }: Failed) => `${provider} refused ${AUTH_FIXES[mode].credential} with ${(cause as APICallError).statusCode}: ${message}. ${AUTH_FIXES[mode].fix(provider)}`,
+		message: ({ provider, mode, cause, message }: Failed) => `${provider} refused ${AUTH_FIXES[mode].credential} with ${(cause as APICallError).statusCode}: ${clause(message)}. ${AUTH_FIXES[mode].fix(provider)}`,
 	},
 ] as const;
 

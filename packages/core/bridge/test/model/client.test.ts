@@ -267,6 +267,17 @@ describe("the failure's kind and message", () => {
 		});
 	});
 
+	test("writes one period after a plan's message that ends with its own", async () => {
+		const failed = apiError(429, "Try again later.", JSON.stringify({ error: { code: "subscription_sharing_usage_limit_exceeded", message: "Try again later." } }));
+
+		expect(await callModel({ ...target(failingMidStream(failed), "", "openai"), mode: "subscription" }, REQUEST)).toMatchObject({
+			error: "The ChatGPT plan's usage limit is reached: Try again later. https://chatgpt.com/settings/usage shows when it resets",
+		});
+		expect(await callModel({ ...target(failingModel([apiError(401, "Expired.")]), "", "openai"), mode: "subscription" }, REQUEST)).toMatchObject({
+			error: "openai refused the plan sign-in with 401: Expired. Sign in again from the Run mode menu",
+		});
+	});
+
 	test.each([
 		[429, "subscription_sharing_usage_limit_exceeded", "limit", "The ChatGPT plan's usage limit is reached: Plan error. https://chatgpt.com/settings/usage shows when it resets"],
 		[403, "subscription_sharing_user_not_eligible", "not-eligible", "This ChatGPT account's plan can't be used by other apps: Plan error"],

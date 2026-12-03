@@ -143,8 +143,10 @@ const startAgents = async (): Promise<boolean> => {
 const playTurns = (runner: AgentRunner): void => {
 	const { config } = started;
 
-	const onStopRun = (reason: string): void => {
-		void stopBridge(reason);
+	// The turn's turn_stopped warning already holds the reason, so the stopped
+	// line points to it instead of repeating it.
+	const onStopRun = (): void => {
+		void stopBridge("A turn stopped the run, as its turn_stopped warning says");
 	};
 
 	agents = turnSignal({ client, logger, runner, model: config.model, journalEntries: config.journalEntries, limits: config.limits, runSpend, now: () => new Date(), knowledge, memory, onTurnEnded, onStopRun });
