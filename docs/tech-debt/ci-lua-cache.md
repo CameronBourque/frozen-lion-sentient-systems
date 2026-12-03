@@ -1,6 +1,6 @@
 # Lua install cache
 
-The `test` job builds Lua and installs busted, luacov, and cluacov from source on every run.
+The `test` job builds Lua and installs busted, luacov, and cluacov from source on almost every run, because pull requests can't restore each other's caches.
 
 This debt blocks no phase or step. It is a CI speed debt, and the first in the [index](README.md) to pick up, because the install takes longer than the tests.
 
@@ -10,17 +10,28 @@ This debt blocks no phase or step. It is a CI speed debt, and the first in the [
 - In the runs of 2026-12-01, building Lua took 10 to 21 seconds and installing the rocks 9 to 12 seconds, so about 20 to 30 seconds of each run.
 - In the last run of 2026-12-03, after `cluacov` joined the rocks, building Lua took 35 seconds and installing the rocks 16 seconds, out of 112 seconds for the whole job. The Lua and TypeScript tests together took 27 seconds.
 - busted installs eight dependency rocks, such as `penlight` and `luassert`, each from luarocks.org.
-- `actions/setup-node` already caches the npm downloads with `cache: npm`.
+- `leafo/gh-actions-lua@v13` caches its build in `.lua/` by default, under the key `lua:5.1.5:linux:x64:`. Its `buildCache` input turns the cache off.
+- `leafo/gh-actions-luarocks@v6` builds LuaRocks in about 1 second, installs the rocks into `.luarocks/` in the workspace, and caches nothing. It also sets `PATH`, `LUA_PATH`, and `LUA_CPATH`.
+- `actions/setup-node` caches the npm downloads with `cache: npm`, but the log of the last run says `npm cache is not found`.
+- CI runs only on `pull_request`, so each run saves its caches under its pull request's ref, such as `refs/pull/197/merge`.
+- A pull request restores caches only from its own ref and from `main`, and `main` has none. In the 8 runs before 2026-12-03 20:00 UTC, the Lua cache hit twice, both on a second push to one pull request.
+- On 2026-12-03, the repo's caches used 10.48 GB against the GitHub limit of 10 GB, so GitHub evicts the oldest. Most of that is one npm cache of about 392 MiB for each pull request.
 
 ## Proposal
 
-Cache the Lua install and the `.luarocks` folder with `actions/cache`, keyed on the Lua version and the list of rocks. On a hit, skip the build and the install.
+Run CI on pushes to `main`, so every pull request restores the Lua build and the npm downloads from `main`. Then cache `.luarocks/` with `actions/cache`, keyed on the Lua version and pinned rock versions, and skip the install on a hit.
 
-## Questions
+The pinned versions sit in one `env` value in `ci.yml`, which both the install and the cache key read. Only CI uses them, so they need no file of their own.
 
-- Does `leafo/gh-actions-lua` already cache its build? Its README at the tagged version answers this.
-- Does a pinned list of rock versions belong in a file, so the cache key changes when a version changes?
+## Tasks
+
+1. **Run CI on main.** In `.github/workflows/ci.yml`, add `push: branches: [main]` to `on`. Commit: `ci: run CI on pushes to main so pull requests restore its caches`.
+2. **Cache the rocks.** In the `test` job, add a `ROCKS` value to `env` with busted `2.3.0-1`, luacov `0.17.0-1`, and cluacov `1.0.0-1`. After the LuaRocks step, restore `.luarocks/` with `actions/cache`, keyed on the runner OS, the Lua version, and `ROCKS`.
+
+   Run `luarocks install` only on a miss. In [testing.md](../rules/testing.md), say that CI caches the Lua build and the rocks, and where to change the rock versions. Update the numbers in [ci-test-jobs.md](ci-test-jobs.md#now), then delete this file and its index row. Commit: `ci: cache the LuaRocks tree`.
+
+Each task is its own pull request. Merge the first before you open the second, so that the second can restore caches from `main`.
 
 ## Done when
 
-A CI run with a warm cache skips building Lua and installing the rocks, and the Lua tests pass.
+On the second push to the pull request for task 2, the `test` job log shows `gh-actions-lua: Cache restored`, an npm cache hit, and a hit on the `.luarocks/` cache with no `luarocks install`, and the Lua tests pass.
