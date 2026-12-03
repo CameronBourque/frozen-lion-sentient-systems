@@ -22,7 +22,9 @@ Its chapters are those of its layout except `HISTORY`, `CAPSULE`, and `DETAILED`
 4. The game's `Search` results, from a context named `SentientSystemsLookup` that holds each page's title, text, and search terms.
 5. Page IDs that hold the query.
 
-Each result has its section, page ID, title, and a snippet. A `Search` result's snippet is the game's excerpt around the match, and any other result's is the first sentence of its text, cut to 200 characters. Without `Search`, the lookup prints one `ERROR` line and uses the other lists.
+Each result has its section, page ID, title, and a snippet. A `Search` result's snippet is the game's excerpt around the match, and any other result's is the first sentence of its text, cut to 200 bytes. The cut never ends inside a UTF-8 character.
+
+Without `Search`, the lookup prints one `ERROR` line and uses the other lists.
 
 ## Pages
 

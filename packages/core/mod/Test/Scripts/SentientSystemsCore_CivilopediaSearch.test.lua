@@ -66,6 +66,14 @@ describe("SentientSystems_Lookup", function()
 		assert.equal("{\"results\":[{\"pageID\":\"UNIT_SETTLER\",\"sectionID\":\"UNITS\",\"title\":\"Settler\"}]}", env.SentientSystems_Lookup("Settler"))
 	end)
 
+	it("never ends a cut snippet inside a UTF-8 character", function()
+		-- "é" is 2 bytes, at bytes 200 and 201, across the cut.
+		local body = string.rep("a", 199) .. "é" .. string.rep("b", 50) .. ". More."
+		local env = Load({ tables = {} }, { LOC_PEDIA_CONCEPTS_PAGE_MOVEMENT_4_CHAPTER_CONTENT_BODY = body })
+
+		assert.truthy(env.SentientSystems_Lookup("Naval"):find("\"snippet\":\"" .. string.rep("a", 199) .. "...\"", 1, true))
+	end)
+
 	it("gives at most 10 results, each once", function()
 		local pages = {}
 

@@ -8,7 +8,7 @@ SentientSystems_Include("SentientSystemsCore_Civilopedia")
 -- The most results a search returns.
 local MAX_RESULTS = 10
 
--- The longest first sentence a snippet keeps, in characters.
+-- The longest first sentence a snippet keeps, in bytes.
 local MAX_SNIPPET = 200
 
 -- Our own search context, apart from the Civilopedia screen's.
@@ -40,8 +40,8 @@ local function IndexPages()
 	return true
 end
 
--- Returns the first sentence of the text, cut to MAX_SNIPPET characters, or
--- nil for no text.
+-- Returns the first sentence of the text, cut to MAX_SNIPPET bytes, or nil for
+-- no text.
 local function GetFirstSentence(text)
 	if text == nil then
 		return nil
@@ -50,7 +50,7 @@ local function GetFirstSentence(text)
 	local sentence = text:match("^(.-[%.!?])[" .. SENTIENTSYSTEMS_CHARS.space .. "]") or text:match("^[^\n]*")
 
 	if #sentence > MAX_SNIPPET then
-		sentence = sentence:sub(1, MAX_SNIPPET) .. "..."
+		sentence = SentientSystems_CutText(sentence, MAX_SNIPPET) .. "..."
 	end
 
 	return sentence
