@@ -6,7 +6,7 @@ Tests use fixed presets with a fixed map seed, so a rerun shows whether a change
 
 | Preset | Map | Players | Speed and difficulty | Seeds | Other settings |
 | --- | --- | --- | --- | --- | --- |
-| Smoke test | Duel, Pangaea | One agent, one AI | Online, Settler | Map seed `1796629901`, game random seed `1796629900` | Barbarians off, 0 city-states, disaster intensity 0 |
+| Smoke test | Duel, Pangaea | One agent, one AI | Online, Settler | Map seed `1796629901`, game random seed `1796629900` | Barbarians off, 0 city-states, disaster intensity 0, autosave every turn |
 | MVP gate | Tiny, Pangaea | One agent, three AIs, 4 city-states | Online, Prince | Map seed `1796629911`, game random seed `1796629910` | Barbarians on, all victory types, Gathering Storm rules, no optional game modes, autosave every turn |
 
 Each preset is a file in `packages/core/bridge/presets/`, which `src/presets.ts` checks. Its `map` and `game` fields are keyed by the config IDs in [lua/front-end.md](../findings/lua/front-end.md#game-setup), and a field left out keeps the game's default. A game type, such as a map size, is written as its type name.
