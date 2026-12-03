@@ -88,7 +88,7 @@ describe("SentientSystems_TradeRoute", function()
 	end)
 
 	it("fails for a city the game doesn't allow, or one with no path", function()
-		local reason = Failed("The trader can't reach Foreign. Pick a city from its destinations in the trade route choices.")
+		local reason = Failed("The trader can't reach Foreign. Pick a city from the trade routes of the city it stands in.")
 		local refused = With(TRADER, { tradeTo = { { player = 0, id = 2 } } })
 
 		assert.equal(reason, Load(refused).SentientSystems_TradeRoute(0, 100, 1, 1))

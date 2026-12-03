@@ -1,6 +1,6 @@
 # Game trade routes
 
-Status: confirmed. The `tradeRoutes` key of `SentientSystems_GetChoices`, the destinations of each idle trader in a city, is confirmed in a running game, with the file sent through the tuner.
+Status: confirmed. The destinations of each idle trader in a city, which the `tradeRoutes` key of `SentientSystems_GetChoices` listed until 2026-12-03, are confirmed in a running game, with the file sent through the tuner. `SentientSystems_GetCityRoutes` lists them now.
 
 Its yields match the game's own `GetYieldsForRoute` for every destination checked, and the open route chooser lists the same number of destinations in the same order.
 

@@ -74,6 +74,20 @@ export const RESEARCH_ITEM = z.object({
 // An amount of one yield, for a list that names each yield it holds.
 export const YIELD_AMOUNT = z.object({ type: z.string().describe("A yield type, such as YIELD_CULTURE."), amount: z.number() });
 
+// What one end of a trade route receives, as the route chooser and the Trade
+// Overview show it.
+export const ROUTE_END = z.object({
+	yields: z.array(YIELD_AMOUNT.extend({
+		amount: z.number().describe("Rounded to one decimal, as the chooser shows it."),
+	})).describe("What this end of the route receives. Yields of zero are left out."),
+	pressure: z.object({
+		religion: z.string().describe("Such as RELIGION_BUDDHISM."),
+		amount: z.number(),
+	}).optional().describe(
+		"The religious pressure this end receives from the origin's majority religion. Left out when there is none.",
+	),
+});
+
 // An amount of each of the six yields. A yield can be left out.
 export const YIELDS = z.object({
 	food: z.number().optional(),
