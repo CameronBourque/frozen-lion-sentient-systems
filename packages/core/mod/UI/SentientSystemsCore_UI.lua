@@ -99,10 +99,18 @@ Events.UnitMoveComplete.Add(SentientSystems_CatchErrors("OnUnitMoveComplete", On
 
 -- Closes a session that offers an agent player only a goodbye, and remembers
 -- the statement of any other. The AI turns wait while a session is open, and
--- no one is at the leader screen.
+-- no one is at the leader screen. A session left open outside the agent's turn
+-- prints "[SENTIENTSYSTEMS] AGENT_SESSION <playerID>", so the bridge has the
+-- agent answer it. During the agent's turn, the running turn answers it.
 local function OnDiplomacyStatement(fromID, toID, statement)
-	if IsAgentID(toID) then
-		SentientSystems_HandleStatement(fromID, toID, statement)
+	if not IsAgentID(toID) then
+		return
+	end
+
+	SentientSystems_HandleStatement(fromID, toID, statement)
+
+	if SentientSystems_OpenStatements[statement.SessionID] ~= nil and not Players[toID]:IsTurnActive() then
+		SentientSystems_Print("AGENT_SESSION", toID)
 	end
 end
 
@@ -180,15 +188,18 @@ Events.LoadGameViewStateDone.Add(SentientSystems_CatchErrors("TurnOffTechAndCivi
 -- Prints the turn signal again for each agent player whose turn is active now,
 -- after the lines for the fast turn options that are off, so a bridge that
 -- connects in the middle of a turn learns of it. After a load, the turn event
--- may not fire, and this is the only turn start the bridge sees. Prints
--- nothing between turns or during AI turns. PlayerManager.GetAlive() lists
--- every living player, AI and city-states too, so the loop needs no change when
--- agents can play other slots.
+-- may not fire, and this is the only turn start the bridge sees. Between turns
+-- or during AI turns, it prints the session signal for each agent player with a
+-- leader screen waiting on it, and nothing for the rest.
+-- PlayerManager.GetAlive() lists every living player, AI and city-states too,
+-- so the loop needs no change when agents can play other slots.
 function SentientSystems_Resync()
 	for _, player in ipairs(PlayerManager.GetAlive()) do
 		if IsAgentPlayer(player) and player:IsTurnActive() then
 			PrintOptionsOff()
 			SentientSystems_Print("AGENT_TURN", player:GetID())
+		elseif IsAgentPlayer(player) and SentientSystems_HasOpenStatement(player:GetID()) then
+			SentientSystems_Print("AGENT_SESSION", player:GetID())
 		end
 	end
 end

@@ -43,6 +43,10 @@ describe("what readLine logs for each event", () => {
 		expect(logged("[SENTIENTSYSTEMS] AGENT_TURN 0 again")).toEqual(["info", "turn", "Player 0's turn started again, because the game cancelled its end", { playerId: 0, again: true }]);
 	});
 
+	test("names the player a leader screen waits on", () => {
+		expect(logged("[SENTIENTSYSTEMS] AGENT_SESSION 0")).toEqual(["info", "session", "A leader screen waits on player 0's answer outside its turn", { playerId: 0 }]);
+	});
+
 	test("names the core version", () => {
 		expect(logged("[SENTIENTSYSTEMS] CORE_VERSION 0.1.0")).toEqual(["info", "core_version", "Core mod version is 0.1.0", { version: "0.1.0" }]);
 	});
@@ -97,6 +101,10 @@ describe("parseLine", () => {
 
 	test("reads a turn that starts again", () => {
 		expect(parseLine("[SENTIENTSYSTEMS] AGENT_TURN 0 again")).toEqual({ result: "event", event: { type: "turn", playerId: 0, again: true } });
+	});
+
+	test("reads the player ID of a session line", () => {
+		expect(parseLine("[SENTIENTSYSTEMS] AGENT_SESSION 3")).toEqual({ result: "event", event: { type: "session", playerId: 3 } });
 	});
 
 	test.each(["0.1.0", "12.0.3", "1.0.0-beta.1"])("reads the version %s", (version) => {
@@ -216,6 +224,8 @@ describe("parseLine", () => {
 		{ name: "a negative player ID", line: "[SENTIENTSYSTEMS] AGENT_TURN -1", reason: "AGENT_TURN needs one player ID and an optional \"again\", and got \"-1\"" },
 		{ name: "a word other than again", line: "[SENTIENTSYSTEMS] AGENT_TURN 0 later", reason: "AGENT_TURN needs one player ID and an optional \"again\", and got \"0 later\"" },
 		{ name: "two player IDs", line: "[SENTIENTSYSTEMS] AGENT_TURN 0 1", reason: "AGENT_TURN needs one player ID and an optional \"again\", and got \"0 1\"" },
+		{ name: "a session with no player ID", line: "[SENTIENTSYSTEMS] AGENT_SESSION", reason: "AGENT_SESSION needs one player ID, and got \"\"" },
+		{ name: "a session with two player IDs", line: "[SENTIENTSYSTEMS] AGENT_SESSION 0 1", reason: "AGENT_SESSION needs one player ID, and got \"0 1\"" },
 		{ name: "a missing version", line: "[SENTIENTSYSTEMS] CORE_VERSION nil", reason: "CORE_VERSION needs one version, and got \"nil\"" },
 		{ name: "a version with two parts", line: "[SENTIENTSYSTEMS] CORE_VERSION 0.1", reason: "CORE_VERSION needs one version, and got \"0.1\"" },
 		{ name: "two versions", line: "[SENTIENTSYSTEMS] CORE_VERSION 0.1.0 0.2.0", reason: "CORE_VERSION needs one version, and got \"0.1.0 0.2.0\"" },

@@ -1,6 +1,6 @@
 # Core mod lines
 
-The lines the core mod prints for the bridge: turn signals, game option warnings, load lines, action lines, the version report, and errors. Part of the [core mod](README.md).
+The lines the core mod prints for the bridge: turn and session signals, game option warnings, load lines, action lines, the version report, and errors. Part of the [core mod](README.md).
 
 ## Tagged lines
 
@@ -20,9 +20,19 @@ It reads each option with `UserConfiguration.GetValue(<option>)`, which returned
 
 One function, `IsAgentPlayer`, decides which players are agent players. For now it picks the human players. When agents can play any slot, only that function changes.
 
+## Session signal
+
+The UI script prints `AGENT_SESSION <playerID>` when an AI opens a leader screen with a choice or a deal for an agent player outside that player's turn.
+
+The AI turns wait until the screen is answered, so the bridge has the agent answer it. See [findings/actions/ai-sessions.md](../../../findings/actions/ai-sessions.md#comments).
+
+It prints the line from `Events.DiplomacyStatement`, after the [sessions file](state.md) closes a goodbye or keeps the statement. A goodbye closes, so it prints nothing. During the agent's own turn the line isn't printed, because the running turn answers the screen.
+
 ## Resync
 
-`SentientSystems_Resync()` in the UI script prints `AGENT_TURN <playerID>` for each living agent player whose turn is active, after the same `OPTION_OFF` lines, as the turn event does. Between turns it prints nothing.
+`SentientSystems_Resync()` in the UI script prints `AGENT_TURN <playerID>` for each living agent player whose turn is active, after the same `OPTION_OFF` lines, as the turn event does.
+
+Between turns it prints `AGENT_SESSION <playerID>` for each agent player with a leader screen waiting, and nothing for the rest.
 
 After a load, the turn event can fire during the socket reset or not at all, so the resync's lines may be the only turn start the bridge gets. See [end-turn.md](../../../findings/actions/end-turn.md#with-a-queued-move-that-stops-short).
 
@@ -88,6 +98,7 @@ That happens when a file is added to the `.modinfo` and the game isn't restarted
 | Event handlers report Lua errors as tagged `ERROR` lines | An uncaught error reaches the bridge only as an untagged game line, which it ignores. The bridge would wait for a turn signal that never comes, and nothing would say why |
 | The error helper uses `pcall`, not `xpcall` with `debug.traceback` | The error message already holds the stack trace, and UI states have no `debug` library. `pcall` also passes the handler's arguments, so the helper needs no closure |
 | The error helper escapes newlines and backslashes | The tuner sends each line of a print as its own line, and only the first one has the state's name. Without the escapes, the trace would arrive as untagged lines |
+| A leader screen with a choice outside the agent's turn prints its own line, not a turn signal | The AI turns wait for the answer, and no turn signal comes until then. The bridge skips a turn signal on a turn the agent already ended, and a session needs only the answer tools |
 | The turn signal comes from the UI state | The gameplay and UI events both fire once per human turn. The bridge already calls the UI state for the version report and for actions |
 | The core mod checks the game options and prints a line, and the bridge only logs it | The options live in the game's `UserConfiguration`, which a UI state reads at no cost. The bridge would need a command on each turn to read them |
 | The load signal is tagged lines from the loading screen's events | The bridge reads only tagged lines. `LOAD_READY` comes before the click, so the new log file starts there. `GAME_READY` arrives before the socket resets, so it needs no resync |
