@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.50.10](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.50.9...core-v0.50.10) (2026-12-03)
+
+
+### Bug Fixes
+
+* **core:** log a plan's usage limit once, with one period ([#217](https://github.com/CameronBourque/frozen-lion-sentient-systems/issues/217)) ([e0a74ee](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/e0a74eeaab051ad18b9ee27abfffc085854466f6))
+
 ## [0.50.9](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.50.8...core-v0.50.9) (2026-12-03)
 
 
