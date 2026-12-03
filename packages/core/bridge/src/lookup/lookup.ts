@@ -83,8 +83,8 @@ export function lookup(client: TunerClient, query: string): Promise<StashResult<
 	return readStash(client, luaCall("SentientSystems_Lookup", query), SEARCH, "lookup");
 }
 
-// Reads one page by its page ID, in any case. The section is needed only for
-// a page ID that more than one section has, such as INTRO.
+// Reads one page by its page ID and section ID, both in any case. The section
+// is needed only for a page ID that more than one section has, such as INTRO.
 export async function lookupPage(client: TunerClient, pageID: string, sectionID?: string): Promise<StashResult<Page>> {
 	return failNotFound(await readStash(client, luaCall("SentientSystems_LookupPage", pageID, sectionID), PAGE_REPLY, "Civilopedia page"));
 }
