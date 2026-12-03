@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.50.6](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.50.5...core-v0.50.6) (2026-12-03)
+
+
+### Bug Fixes
+
+* **core:** leave trade route destinations out of get_choices ([#205](https://github.com/CameronBourque/frozen-lion-sentient-systems/issues/205)) ([19b687b](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/19b687be9a4838dec243c709750d8fa9bf2f0fa7))
+
 ## [0.50.5](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.50.4...core-v0.50.5) (2026-12-03)
 
 
