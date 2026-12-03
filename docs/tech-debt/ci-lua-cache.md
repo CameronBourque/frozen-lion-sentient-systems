@@ -30,8 +30,10 @@ The pinned versions sit in one `env` value in `ci.yml`, which both the install a
 
    Run `luarocks install` only on a miss. In [testing.md](../rules/testing.md), say that CI caches the Lua build and the rocks, and where to change the rock versions. Update the numbers in [ci-test-jobs.md](ci-test-jobs.md#now), then delete this file and its index row. Commit: `ci: cache the LuaRocks tree`.
 
-Each task is its own pull request. Merge the first before you open the second, so that the second can restore caches from `main`.
+Both tasks go in one pull request.
 
 ## Done when
 
-On the second push to the pull request for task 2, the `test` job log shows `gh-actions-lua: Cache restored`, an npm cache hit, and a hit on the `.luarocks/` cache with no `luarocks install`, and the Lua tests pass.
+On the second push to that pull request, the `test` job log shows a hit on the `.luarocks/` cache with no `luarocks install`, and the Lua tests pass.
+
+On the first pull request opened after it merges, the log shows `gh-actions-lua: Cache restored`, an npm cache hit, and the `.luarocks/` hit, all restored from `main`.
