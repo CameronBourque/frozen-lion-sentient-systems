@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.50.3](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.50.2...core-v0.50.3) (2026-12-03)
+
+
+### Bug Fixes
+
+* **core:** read only decisions.jsonl in the decision tools ([#195](https://github.com/CameronBourque/frozen-lion-sentient-systems/issues/195)) ([17db096](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/17db09641879f83554c4d9e553f8ae40ce08b556))
+
 ## [0.50.2](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.50.1...core-v0.50.2) (2026-12-03)
 
 
