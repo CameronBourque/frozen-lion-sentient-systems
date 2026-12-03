@@ -11,7 +11,7 @@ What we learn about Civ VI, FireTuner, and our tools while we build the bridge. 
 | [choices/](choices/README.md) | The game calls the choices use to list each choice's legal options, as the game's screens list them. |
 | [plan-access/](plan-access/README.md) | Which providers let the bridge use a user's paid plan in place of an API key, and how. |
 
-Four files sit at the top, because each has no topic folder yet:
+These files sit at the top, because each has no topic folder yet:
 
 | File | Topic |
 | --- | --- |
