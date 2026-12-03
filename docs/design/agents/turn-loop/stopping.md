@@ -4,7 +4,7 @@ How you stop an agent with the stop key, a turn count, or spending limits, and h
 
 Every model call costs money, so you can stop the agent at any moment, and spending limits stop it for you. A run is one start of the bridge.
 
-The bridge stops a run in three ways:
+The bridge stops a run in these ways:
 
 - **Stop key.** Press Ctrl+C in the bridge's console. The bridge aborts the model call in progress, waits for the Lua command in progress, logs `stopped`, and exits with code 0. It sends no end turn, so the game waits on the agent's turn.
 

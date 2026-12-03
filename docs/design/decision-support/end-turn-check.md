@@ -12,7 +12,7 @@ The check lists the blockers and the waste together in one result, so the agent 
 
 ## What the check finds
 
-The check has two kinds of item:
+The check has these kinds of item:
 
 - **Blockers.** The game's end-turn blockers, such as a research choice or a unit that needs orders. The turn cannot end while one is left, except by a forced end at the loop limit.
 - **Waste.** Resources that sit unused. The turn can end with waste left.

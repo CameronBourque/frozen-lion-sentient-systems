@@ -1,8 +1,8 @@
 # Distribution
 
-How a nontechnical user gets and runs the project: three mods on the Steam Workshop, and a bridge executable on GitHub releases that launches the game and sets itself up. Version rules are in [versioning.md](versioning.md).
+How a nontechnical user gets and runs the project: the mods on the Steam Workshop, and a bridge executable on GitHub releases that launches the game and sets itself up. Version rules are in [versioning.md](versioning.md).
 
-- The three mods ship on the Steam Workshop.
+- The mods ship on the Steam Workshop.
 - The bridge ships as a single executable on GitHub releases. The Workshop description links to it. After the first install, the bridge [updates itself](core/bridge.md).
 - The executable carries the [knowledge files](knowledge-files.md#file-layout) as Node SEA assets, so the user installs no folder next to it. `scripts/build-exe.mjs` adds every file in `packages/core/bridge/knowledge/`. In development, npm runs the bridge in its own folder, where it reads `knowledge/`. See [build-tooling.md](../findings/build-tooling.md).
 - The mod detects a missing bridge and shows an in-game message with setup steps.

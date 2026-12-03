@@ -8,7 +8,7 @@ When the bridge starts, `chooseModel` in `src/model/choose.ts` runs the picker i
 
 It returns the run mode to play in, the reason the saved model can't play without a terminal, or that the user cancelled. With `--mcp`, the bridge skips the picker, as [turn-loop/](../agents/turn-loop/README.md#turn-signal) says.
 
-In a terminal, `pickModel(config, io)` in `src/model/picker.ts` first asks for the **Run mode**, from `RUN_MODES` in `src/model/providers/provider.ts`, as [run-modes.md](run-modes.md#picker) describes. Then it asks three menus, each starting on the saved choice:
+In a terminal, `pickModel(config, io)` in `src/model/picker.ts` first asks for the **Run mode**, from `RUN_MODES` in `src/model/providers/provider.ts`, as [run-modes.md](run-modes.md#picker) describes. Then it asks these menus, each starting on the saved choice:
 
 1. **Provider**, from the providers that can play in the run mode. With only one, the picker skips this menu, unless it needs a sign-in.
 2. **Model**, from the provider's list, by name, ID, and price. Any other mode shows no price and leaves it unset.
@@ -75,7 +75,7 @@ A new provider with a plan login of its own adds a `planLogin` to its mode, and 
 | --- | --- |
 | You pick the model, with no model table in the repo | Models change faster than releases. The providers' own lists are current, and no one has to keep a table up to date |
 | The model menu keeps the models OpenRouter lists with tools | The providers' lists say nothing about tools, or mix in speech, image, and embedding models. A brand-new model shows once OpenRouter lists it, usually the same day |
-| The picker asks on each start, from the saved choice | Enter three times keeps the model, and a new model is a few keys away. A choice made once and hidden in the file is easy to forget |
+| The picker asks on each start, from the saved choice | Enter at each menu keeps the model, and a new model is a few keys away. A choice made once and hidden in the file is easy to forget |
 | A long menu scrolls in a window of 5 rows, not pages | The newest models come first and the menu starts on the saved choice, so most picks need little scrolling. 10 rows didn't fit VS Code's default terminal panel |
 | The menu uses `node:readline`, with no prompt package | Raw mode and keypress events are in Node. The menu is short, and its logic is tested without a terminal |
 | Model facts come from OpenRouter's public model list | No library or provider API gives a price. Its prices match the providers' own, it needs no key, and it also lists each model's tool support and effort levels |

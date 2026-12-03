@@ -4,7 +4,7 @@ How each part of the system works. Each file ends with a `## Decisions` table th
 
 | File | Covers |
 | --- | --- |
-| [architecture.md](architecture.md) | The six hops from agent to game, the turn signal, and the core boundary rule |
+| [architecture.md](architecture.md) | The hops from agent to game, the turn signal, and the core boundary rule |
 | [core/](core/README.md) | Core: the in-game core mod and the external bridge |
 | [agents/](agents/README.md) | The agent players mod: slots, turn loop, cover card, narration, messaging, sweat level |
 | [advisors.md](advisors.md) | The read-only advisors mod (later project) |

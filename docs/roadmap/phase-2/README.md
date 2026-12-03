@@ -21,7 +21,7 @@ The finished steps are in [done/](done/README.md).
 | 1 | Model client | The Vercel AI SDK behind one interface, and the model picker | `feat(core): add the model client` | Done. See [models.md](done/models.md#model-client) |
 | 2 | Personality and sweat level | The neutral personality, the balanced sweat level, and the prompt | `feat(core): add the neutral personality and the balanced sweat level` | Done. See [agent.md](done/agent.md#personality-and-sweat-level) |
 | 3 | Memory and decision records | Plan and journal files, their tools, and decision records | `feat(core): add plan and journal memory` | Done. See [agent.md](done/agent.md#memory-and-decision-records) |
-| 4 | Run mode menu | A file for each provider and the four run modes in the picker, with only the API key working | `feat(core): add the run mode menu` | Done. See [models.md](done/models.md#run-mode-menu) |
+| 4 | Run mode menu | A file for each provider and the run modes in the picker, with only the API key working | `feat(core): add the run mode menu` | Done. See [models.md](done/models.md#run-mode-menu) |
 | 5 | ChatGPT plan | The subscription token mode for OpenAI: sign-in, token refresh, and plan calls | `feat(core): run agents on a ChatGPT plan` | Done. See [models.md](done/models.md#chatgpt-plan) |
 | 6 | xAI provider | xAI as a fourth provider in the API key mode, for Grok models | `feat(core): add xAI as a provider` | Done. See [models.md](done/models.md#xai-provider) |
 | 7 | Agent loop | The MCP tools for the model, one agent turn, and the turn signal | `feat(core): add the agent loop` | Done. See [turn-loop.md](done/turn-loop.md#agent-loop) |

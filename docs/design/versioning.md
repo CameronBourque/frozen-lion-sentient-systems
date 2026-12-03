@@ -1,6 +1,6 @@
 # Versioning
 
-One repository with four packages. The bridge and core mod share one version, and each feature mod has its own version plus a required core range. Commit messages decide the bumps.
+One repository with the packages that [overview.md](../overview.md#parts) lists. The bridge and core mod share one version, and each feature mod has its own version plus a required core range. Commit messages decide the bumps.
 
 ## Packages
 

@@ -1,6 +1,6 @@
 # Roadmap
 
-The work runs in eight phases. Each phase ends at a gate, a test that must pass before the next phase starts. Phase 1 serves the game as MCP tools, the MVP is phase 2, and phase 3 gives the bridge a window. Phases 4 to 6 add features in priority order, and phase 7 is the advisors mod.
+The work runs in phases. Each phase ends at a gate, a test that must pass before the next phase starts. Phase 1 serves the game as MCP tools, the MVP is phase 2, and phase 3 gives the bridge a window. Phases 4 to 6 add features in priority order, and phase 7 is the advisors mod.
 
 Each phase is a folder. When work on a phase starts, we break it into step files. See [rules/docs.md](../rules/docs.md#roadmap).
 

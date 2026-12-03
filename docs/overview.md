@@ -4,7 +4,7 @@ What the project builds, why, and what comes first. For how each part works, see
 
 ## What we build
 
-We build three Civilization VI mods and one external program that let LLM agents play Civ VI as full players. The agents play against the native AI in single-player games.
+We build Civilization VI mods and an external program that let LLM agents play Civ VI as full players. The agents play against the native AI in single-player games.
 
 Later phases add games against you and games where you watch agents play each other. How those games run is open. See [design/agents/slot-type.md](design/agents/slot-type.md).
 
@@ -12,7 +12,7 @@ The native AI is predictable after a few games. Agents with personalities, memor
 
 ## Parts
 
-The project has four parts:
+The project has these parts:
 
 - Core, which is the core mod and the external bridge program. Together they read game state, run actions, and store agent memory. See [design/core/](design/core/README.md).
 - The agent players mod. It adds the **Agent** player type, the turn loop, spectator mode, the narrator panel, and messaging. See [design/agents/](design/agents/README.md).
@@ -30,4 +30,4 @@ The mods target the Steam Workshop, and nontechnical users must be able to set t
 | Decision | Reason |
 | --- | --- |
 | Build on Civ VI, not a custom game | Its mechanics are the reason for the project |
-| Three mods: core, agent players, advisors | Each mod has one job. Features stay separate |
+| Separate mods for core, agent players, and advisors | Each mod has one job. Features stay separate |

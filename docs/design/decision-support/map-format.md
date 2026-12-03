@@ -8,7 +8,7 @@ The `tiles` section is 63% of the state on both turns measured in [testing.md](.
 
 Size is half the problem. Models are weak at spatial reasoning over a list of coordinates. Civ VI uses a hex grid with offset coordinates, so even the distance between two tiles takes a calculation that models often get wrong.
 
-Three parts of this design already take load off the map:
+These parts of this design already take load off the map:
 
 - [Decision helpers](helpers.md) do most of the spatial work, such as picking settle sites and district tiles, so the model needs less of the map.
 - The [state diff](standing-orders.md#state-diff) sends only the tiles that changed.

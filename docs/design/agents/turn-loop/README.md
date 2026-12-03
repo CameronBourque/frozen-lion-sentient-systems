@@ -51,7 +51,7 @@ With `--mcp`, the bridge skips the [picker](../../core/picker.md), logs `agents_
    Only an end turn that goes through counts, so a turn that stops plays again on the next signal.
 3. It writes the `start` [metrics lines](../../evaluation/metrics-line.md) for the game turn, before the model plays, so a turn that stops or fails still has them. A turn started again, or the first turn after a load when it already has them, skips this, so its lines stay the ones from its real start.
 4. It reads the agent's [memory](../../memory.md). On the agent's first turn after the bridge starts or a [game loads](../game-load.md#cancel-and-reset), it calls `startMemory`, so [stale memory](../../memory.md#stale-memory) moves aside. On later turns, it calls `readMemory`. It logs each warning either returns as `memory_warning`.
-5. It hands the [turn message](../prompt.md#two-calls) to the run mode's [runner](#runners), which plays the turn's tool calls.
+5. It hands the [turn message](../prompt.md#public-calls) to the run mode's [runner](#runners), which plays the turn's tool calls.
 6. It turns how the runner's turn ended into the turn's result: it keeps the game turn on the agent after an `end_turn` that goes through, ends the turn with `force` at a limit, stops the turn or the run, or cancels it.
 7. After a turn that ends, it logs `turn_ended` with the game turn.
 
@@ -65,12 +65,12 @@ An `AgentRunner` plays one turn's tool calls. Each runner has its own file in `s
 
 The runner only reports the end: an `end_turn` that went through, a turn limit, a run spending limit, a failed model call, or an aborted signal. `playTurn` acts on it, so each runner shares the forced end turn, the logs, and the cancel. [run-modes.md](../../core/run-modes.md#runners) says which run mode uses which runner.
 
-Every runner plays each tool call through the same two steps in `src/agents/runners/shared.ts`, on a `TurnRun` from `startRun`:
+Every runner plays each tool call through the same steps in `src/agents/runners/shared.ts`, on a `TurnRun` from `startRun`:
 
 - `beforeCall` ends the turn after an abort, so no call acts in a new game or a stopped run.
 - `afterCall` logs the call as `tool_call`, ends the turn after an `end_turn` or a `vote_in_congress` that goes through, since the vote ends the game turn too, counts an action against the turn limits, and waits for a [silent game](../game-load.md#silent-game) after a failed call.
 
-They share two more steps around the model's replies. `spendCall` adds a call to the turn's and the run's spend, and ends the turn at a spending limit. `countNoToolCall` counts a reply with no tool call as a failure, which gets `NUDGE`.
+They also share the steps around the model's replies. `spendCall` adds a call to the turn's and the run's spend, and ends the turn at a spending limit. `countNoToolCall` counts a reply with no tool call as a failure, which gets `NUDGE`.
 
 `modelClientRunner(target)` in `model-client-runner.ts` is the bridge's own loop, which calls the model through the [model client](../../core/model-client.md). The API key and subscription token modes build it with their model:
 

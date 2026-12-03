@@ -31,7 +31,7 @@ Every tier uses the same prompt, personality, memory, and tools. The bridge owns
 
 ## Significance score
 
-At the start of each model turn, the bridge scores the turn from three sources:
+At the start of each model turn, the bridge scores the turn from these sources:
 
 - **Wake triggers.** Each [wake trigger](standing-orders.md#wake-triggers) has a weight. A war declaration weighs more than an order that finished.
 - **Decisions waiting.** Permanent choices weigh the most, such as founding beliefs, a change of government, an era dedication, or a World Congress vote.

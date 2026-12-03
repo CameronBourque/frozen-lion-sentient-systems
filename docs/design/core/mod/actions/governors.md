@@ -4,7 +4,7 @@ How the core mod runs the actions on the Governors panel: appoint, promote, and 
 
 ## Appoint, promote, and assign
 
-`Scripts/Actions/SentientSystemsCore_ActionsGovernors.lua` has three actions, one for each request the panel sends:
+`Scripts/Actions/SentientSystemsCore_ActionsGovernors.lua` has one action for each request the panel sends:
 
 - `SentientSystems_AppointGovernor(playerID, governor)` spends a title on a governor from the `appoint` list of the `governors` choice, such as `GOVERNOR_THE_DEFENDER`.
 - `SentientSystems_PromoteGovernor(playerID, governor, promotion)` spends a title on a promotion from the `promote` list.
@@ -34,7 +34,7 @@ On the bridge, `src/mcp/governor-tools.ts` sends each call from its tool.
 
 | Decision | Reason |
 | --- | --- |
-| Three actions, one for each request | Each takes different parameters, as the great people actions do, and a bridge function for each keeps its types plain |
+| One action for each request | Each takes different parameters, as the great people actions do, and a bridge function for each keeps its types plain |
 | The checks live in `SentientSystemsCore_Governors.lua`, and the choice uses them too | The choice and the actions can't disagree on what the panel allows |
 | Assign sends the assignment chooser's request, with the city's owner | It reaches city-states and other players' capitals, where the panel's own request reaches only the player's cities |
 | Promote counts the titles left instead of trusting `CanPromoteGovernor` | The game's check is `false` both without a title and while no promotion can be earned, so its answer alone can't name the reason |

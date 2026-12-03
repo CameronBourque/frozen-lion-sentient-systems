@@ -1,12 +1,12 @@
 # Architecture
 
-An agent action passes through six hops between the model and the game engine. Only core, which is the core mod and the bridge, talks to the game. The feature mods go through the core API.
+An agent action passes through a chain of hops between the model and the game engine. Only core, which is the core mod and the bridge, talks to the game. The feature mods go through the core API.
 
-## The six hops
+## Hops
 
 This project builds the boxes with a solid border. The dashed boxes already exist.
 
-&#91;embedded content: Architecture and the six hops from agent to game\]
+&#91;embedded content: Architecture and the hops from agent to game\]
 
 The numbers in the diagram match these hops:
 

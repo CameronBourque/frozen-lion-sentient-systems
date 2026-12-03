@@ -4,7 +4,7 @@ How agents reach a model: with an API key, a subscription token, or a provider's
 
 ## Modes
 
-The three run modes differ in who runs the tool loop and how the user signs in. A [CLI](#cli) mode is planned.
+The run modes differ in who runs the tool loop and how the user signs in. A [CLI](#cli) mode is planned.
 
 | Run mode | `RunMode` | Who runs the tool loop | Sign-in | Providers |
 | --- | --- | --- | --- | --- |
@@ -40,13 +40,13 @@ A run mode missing from a provider's `modes` isn't available for that provider.
 
 `agentRunner(config, mode, providers)` in `src/model/target.ts` finds the chosen provider's mode and builds its runner, and the bridge plays every turn with it. `modelTarget` finds the same mode and builds its model target, for a single call.
 
-`credentialMode(name, mode, credential, factory, lister)` in `src/model/providers/mode.ts` builds a `CallModeSupport` from three parts. Its runner is `modelClientRunner`, with the model target from the factory:
+`credentialMode(name, mode, credential, factory, lister)` in `src/model/providers/mode.ts` builds a `CallModeSupport` from these parts. Its runner is `modelClientRunner`, with the model target from the factory:
 
 - a `Credential`, whose `ready` says whether it is ready, `source` gives what a model is built from, and `secret` gives the string a request sends now, or why it can't, such as a refused refresh,
 - a factory, which builds the model from the credential's source through the provider's AI SDK package,
 - a [lister](model-client.md), which lists the models with the credential's secret. A provider file names each lister and its page shape after the run mode, such as `API_KEY_LISTER` and `SUBSCRIPTION_PAGE`, since one URL may answer in another shape in each mode.
 
-`apiKeyMode(name, factory, lister)` in `src/model/providers/api-key.ts` uses `apiKeyCredential`, whose source and secret are both the key in `providers`, as [settings.md](settings.md) fills it. All three providers use it.
+`apiKeyMode(name, factory, lister)` in `src/model/providers/api-key.ts` uses `apiKeyCredential`, whose source and secret are both the key in `providers`, as [settings.md](settings.md) fills it. Every provider's API key mode uses it.
 
 A subscription token's source is a token store, which its factory reads on each request, as `subscriptionMode` in `src/model/providers/openai.ts` does.
 
@@ -58,7 +58,7 @@ The [picker](picker.md) starts with a **Run mode** menu that lists every run mod
 
 A picked model is saved with its run mode, in `model.mode` in the [config file](settings.md). After a failed list, **Use** runs the saved model in that mode, not the one that failed, and the row names it.
 
-The picker finds a mode's providers in two passes over `providers`:
+The picker finds a mode's providers in these passes over `providers`:
 
 1. The providers that have the mode in `modes`. With none, the mode's row reads `(not available yet)`, and choosing it warns and shows the menu again.
 2. Of those, the providers whose `ready` passes, or whose mode has `signIn`, since picking one signs in. With none, the picker warns with the reason, such as no API key, and shows the **Run mode** menu again.
@@ -91,7 +91,7 @@ The API key and subscription token modes share one runner, the bridge's own loop
 
 An agent SDK or a CLI becomes a run mode for a provider only when it does everything the bridge's own loop does:
 
-- replace the system prompt with the one from [prompt.md](../agents/prompt.md#two-calls),
+- replace the system prompt with the one from [prompt.md](../agents/prompt.md#public-calls),
 - offer only the bridge's MCP tools, with every built-in tool off,
 - load no user or project files, such as `CLAUDE.md` or `AGENTS.md`,
 - show each tool call and its input as it happens, so the log has each `reason`,

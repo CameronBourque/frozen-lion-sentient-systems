@@ -4,7 +4,7 @@ The bridge is one TypeScript program that connects to the game over FireTuner, r
 
 - **Tuner client.** It connects to the FireTuner socket, which the game opens when `EnableTuner` is `1` in `AppOptions.txt`. It sends Lua to run and reads console output. The protocol has no official documentation. The community reverse-engineered it, and phase 0 confirmed it.
 
-  See [findings/tuner/protocol.md](../../findings/tuner/protocol.md) and [findings/tuner/commands.md](../../findings/tuner/commands.md). The client is three layers in `src/tuner/`. `framing.ts` turns bytes into frames. `connection.ts` holds the socket and reconnects with backoff. `client.ts` does the handshake, finds Lua states by name, and runs Lua.
+  See [findings/tuner/protocol.md](../../findings/tuner/protocol.md) and [findings/tuner/commands.md](../../findings/tuner/commands.md). The client's layers are in `src/tuner/`. `framing.ts` turns bytes into frames. `connection.ts` holds the socket and reconnects with backoff. `client.ts` does the handshake, finds Lua states by name, and runs Lua.
 
   It sends one request at a time, and wraps each command in the marker wrapper from `wrapper.ts`. Only lines between a command's markers, from the command's own state, are its result. Every other print goes out as an `output` event.
 
@@ -65,7 +65,7 @@ The agent and advisor features are modules in the same codebase, not plugins. Th
 | The bridge is one TypeScript program, with no plugin system | TypeScript has the reference MCP SDK and builds a single executable. Two consumers do not justify plugins |
 | Resync and version check when the bridge connects | A restart can miss events, and the mod and bridge update separately |
 | The bridge updates itself to the mod's version, after the user agrees | Nontechnical users should not install updates by hand. A matching version beats the latest one |
-| The tuner client has three layers: framing, connection, and client | Each layer is tested on its own. Framing does no input or output, and the connection knows framing but not the protocol |
+| The tuner client has a framing layer, a connection layer, and a client layer | Each layer is tested on its own. Framing does no input or output, and the connection knows framing but not the protocol |
 | Each command runs inside the marker wrapper | Replies carry no request ID, and an unprompted print looks the same as a command's output. The markers tie each line to its command. The wrapper is one expression, so it runs whichever way the game runs a command |
 | One request at a time, through one queue | Replies carry no request ID. A round trip takes 18 to 54 ms, which is small next to a model call |
 | A request that times out keeps the socket open, and its late reply is dropped | Replies always come back in order. A load holds every reply for about a minute, so dropping the socket on each timeout would reconnect over and over |

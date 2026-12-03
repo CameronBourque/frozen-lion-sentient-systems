@@ -2,9 +2,9 @@
 
 How the bridge builds an agent's prompt: a system prompt from the parts that stay the same for the whole game, and a turn message from the parts that change each turn. The code is `src/agents/prompt.ts` in the bridge.
 
-## Two calls
+## Public calls
 
-The file exports two functions, and everything else in it is private.
+The file exports these functions, and everything else in it is private.
 
 - **`systemPrompt(knowledge, profile)`** runs once per agent. It joins `rules/play.md`, the personality file, and the sweat level file from the [knowledge files](../knowledge-files.md#file-layout), in that order. It returns the text and any warnings.
 - **`turnMessage({ state, memory, journalEntries, again })`** runs each turn. It joins these parts, in order:
@@ -52,7 +52,7 @@ The rules of play name tools, such as `end_turn`. A test checks that each tool n
 
 | Decision | Reason |
 | --- | --- |
-| Two public calls, one for the system prompt and one for the turn message | They change at different rates, so the loop builds the system prompt once and warns once. The tests go through the two calls, so the parts inside can change freely |
+| One public call for the system prompt and one for the turn message | They change at different rates, so the loop builds the system prompt once and warns once. The tests go through the public calls, so the parts inside can change freely |
 | `systemPrompt` takes no state | A system prompt that changes each turn loses the prompt cache |
 | The system prompt is a list of knowledge files | Each later part, such as a concept guide or a civ note, is one more file in the list |
 | The rules of play are a knowledge file | Tuning them is a text change with no code change, like a personality |

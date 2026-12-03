@@ -8,7 +8,7 @@ The forced end logs `turn_forced` as a warning, with the limit's name in `limit`
 
 A forced end can still fail, such as with a deal waiting or a game that doesn't answer. The turn then stops and logs `turn_stopped`, with the limit's reason and the failure, and the next signal plays it again.
 
-`limits` in the [config file](../../core/settings.md) sets the three limits:
+`limits` in the [config file](../../core/settings.md) sets the limits:
 
 | Field | Default | What it counts |
 | --- | --- | --- |

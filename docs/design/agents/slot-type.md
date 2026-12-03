@@ -2,7 +2,7 @@
 
 How the setup screen marks a player as an agent, and which game mode each mix of players runs in. Games with you and an agent, or agents only, are open, because the tuner closes in hotseat.
 
-The setup screen gets an **Agent** option in each slot's player-type dropdown. The engine's slot types are fixed enums, so **Agent** is a label over one of them. Each **Agent** slot also gets two dropdowns, one for personality and one for [sweat level](sweat-level.md).
+The setup screen gets an **Agent** option in each slot's player-type dropdown. The engine's slot types are fixed enums, so **Agent** is a label over one of them. Each **Agent** slot also gets a dropdown for personality and one for [sweat level](sweat-level.md).
 
 The personality dropdown has a **Random** option. The game picks a personality for it when the game starts, and the pick saves with the game, so the agent keeps it for the whole game. The bridge always gets a named personality.
 

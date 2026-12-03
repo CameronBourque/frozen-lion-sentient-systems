@@ -49,7 +49,7 @@ Conditions come from a fixed list, as [wake triggers](standing-orders.md#wake-tr
 
 ## Picking an opening
 
-A helper, `suggest_opening`, scores each opening on turn 1. The score adds two parts:
+A helper, `suggest_opening`, scores each opening on turn 1. The score adds these parts:
 
 - **Personality.** Weights from the personality file, such as expansion or military, times the opening's weights for them.
 - **Start.** Checks on what the agent can see on turn 1, such as a coast, a river, hills, luxuries, and open land. The civ note adds checks for its civ, such as an early unique unit that suits a rush.
