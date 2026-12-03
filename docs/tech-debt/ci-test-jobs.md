@@ -2,15 +2,19 @@
 
 The `test` job runs the Lua tests and then the TypeScript tests in one job, so the TypeScript tests wait for the Lua tests.
 
-This debt blocks no phase or step. It is a CI speed debt. Pick it up if the job is still slow with the `cluacov` hook and with the Lua test loader compiling each mod file once.
+This debt blocks no phase or step. It is a CI speed debt. Pick it up after [ci-lua-cache.md](ci-lua-cache.md), and only if the job is still slow with the Lua install cached.
 
 ## Now
 
 - `npm run coverage` in `package.json` runs `npm run coverage:lua`, then `vitest run --coverage`.
-- In the run of 2026-12-03, the Lua tests took 17.5 seconds and the TypeScript tests about 12 seconds, one after the other, in the `test` job of `.github/workflows/ci.yml`. The whole job took 70 seconds.
+- In the last run of 2026-12-03, the whole `test` job of `.github/workflows/ci.yml` took 112 seconds. That run had the `cluacov` hook and the Lua test loader that compiles each mod file once.
+- In that run, building Lua took 35 seconds and installing the rocks 16 seconds. The Lua tests took 10.5 seconds and the TypeScript tests 14.5 seconds, one after the other.
+- So the split takes about 15 seconds off the longest path, while the Lua install takes about 50 seconds.
 - The same job installs Lua, LuaRocks, busted, and luacov, which the TypeScript tests don't need.
 - The job puts both coverage tables in one job summary and uploads one `coverage-report` artifact. [testing.md](../rules/testing.md) describes them.
-- `packages/core/bridge/test/contract.test.ts` reads the fixtures in `packages/core/bridge/test/lua-fixtures/`, which the Lua tests write through `Record` in `packages/core/mod/Test/Game.lua`. So the TypeScript tests need the Lua tests to run first.
+- `packages/core/bridge/test/contract.test.ts` reads the fixtures in `packages/core/bridge/test/lua-fixtures/`, which Git ignores.
+- The Lua tests write those fixtures through `Record` in `packages/core/mod/Test/Game.lua`. So the TypeScript tests need the Lua tests to run first in the same job, or a fixtures artifact from the Lua job.
+- The `main-protection` ruleset requires a check named `test`, with `actionlint`, `lint`, `typecheck`, `check-docs`, and `pr-title`.
 
 ## Proposal
 
@@ -21,8 +25,7 @@ Because of the contract test, either `test-ts` waits for `test-lua` and download
 ## Questions
 
 - Does `contract.test.ts` run in the Lua job after busted, with vitest installed there, or wait in its own small job?
-- Does the branch protection on `main` name the `test` job? Its required checks change with the job names.
 
 ## Done when
 
-The Lua and TypeScript tests run in separate jobs, each reports its coverage, and the required checks on `main` name the new jobs.
+The Lua and TypeScript tests run in separate jobs, each reports its coverage, and the `main-protection` ruleset requires the new jobs in place of `test`.
