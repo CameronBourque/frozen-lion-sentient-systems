@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.50.8](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.50.7...core-v0.50.8) (2026-12-03)
+
+
+### Bug Fixes
+
+* **deps:** bump @ai-sdk/anthropic from 4.0.107 to 4.0.112 ([#201](https://github.com/CameronBourque/frozen-lion-sentient-systems/issues/201)) ([7576d6f](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/7576d6fefedbf16df0a7f368af1c2fe50d0e45b4))
+
 ## [0.50.7](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.50.6...core-v0.50.7) (2026-12-03)
 
 
