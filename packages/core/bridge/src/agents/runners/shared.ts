@@ -25,16 +25,10 @@ export type TurnEnd =
 	| { failed: string; stopRun: boolean }
 	| { aborted: true };
 
-// spend is what the turn's model calls spent.
-export interface RunnerResult {
-	end: TurnEnd;
-	spend: Spend;
-}
-
 // signal aborts at the time limit, a game load, or a stop, and the runner
 // stops the call in progress.
 export interface AgentRunner {
-	runTurn: (turn: RunnerTurn, signal: AbortSignal) => Promise<RunnerResult>;
+	runTurn: (turn: RunnerTurn, signal: AbortSignal) => Promise<TurnEnd>;
 }
 
 export const END_TURN = "end_turn";

@@ -61,7 +61,7 @@ When the bridge stops, `stop` in `src/agents/turn-signal.ts` writes the `final` 
 
 An `AgentRunner` plays one turn's tool calls. Each runner has its own file in `src/agents/runners/`, named for the run modes it serves, and `shared.ts` beside them holds what they share.
 
-`runTurn({ agent, message, context }, signal)` takes the agent's system prompt and MCP tools, the turn message, and the turn limits. It returns how the turn ended and what its model calls spent.
+`runTurn({ agent, message, context }, signal)` takes the agent's system prompt and MCP tools, the turn message, and the turn limits. It returns how the turn ended.
 
 The runner only reports the end: an `end_turn` that went through, a turn limit, a run spending limit, a failed model call, or an aborted signal. `playTurn` acts on it, so each runner shares the forced end turn, the logs, and the cancel. [run-modes.md](../../core/run-modes.md#runners) says which run mode uses which runner.
 
@@ -111,6 +111,7 @@ Every action tool has a required `reason` field. See [narration-and-messaging.md
 | Decision | Reason |
 | --- | --- |
 | `--end-turn-only` plays turns with a runner that calls `end_turn` and no model | A live check of the turn loop or the metrics needs turns to end, not good play. The runner keeps the real path from the tool call to the metrics line, and a check costs no tokens |
+| A runner returns only how the turn ended, not what it spent | The loop reads only the end, and the spending limits count each call as it happens. Each `model_call` log record holds the call's tokens and cost, so a report of spend per turn adds them up from the log |
 | One tool per kind of decision | A small set of general tools is easier for the model to use, and it still covers every action |
 | The bridge plays every player that `AGENT_TURN` names, with no list of agents in the config | The core mod decides which players are agents, and agent slots save with the game, as [settings.md](../../core/settings.md) says. A computer slot agent needs no bridge change |
 | The loop sends replies back as the SDK's own messages | The messages keep the model's reasoning, which Anthropic needs back in a tool call conversation with extended thinking |

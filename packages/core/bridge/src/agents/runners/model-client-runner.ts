@@ -15,12 +15,7 @@ const RUN_FAILURE = "limit";
 // Each mode builds it with its own model.
 export function modelClientRunner(target: ModelTarget): AgentRunner {
 	return {
-		runTurn: async ({ agent, message, context }, signal) => {
-			const run = startRun(agent, context, signal);
-			const end = await converse(run, target, [{ role: "user", content: message }]);
-
-			return { end, spend: run.tally.spend };
-		},
+		runTurn: async ({ agent, message, context }, signal) => await converse(startRun(agent, context, signal), target, [{ role: "user", content: message }]),
 	};
 }
 

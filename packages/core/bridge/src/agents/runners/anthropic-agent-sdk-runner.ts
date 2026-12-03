@@ -70,9 +70,8 @@ export function anthropicAgentSdkRunner(model: AgentSdkModel, query: QueryFuncti
 	return {
 		runTurn: async ({ agent, message, context }, signal) => {
 			const sdkRun: SdkRun = { run: startRun(agent, context, signal), prompt: prompt(message), waitForResult: () => undefined, counted: new Set(), round: noUsage(), outputTokens: 0 };
-			const end = await runQuery(query, model, sdkRun, resultWaitMs);
 
-			return { end, spend: sdkRun.run.tally.spend };
+			return await runQuery(query, model, sdkRun, resultWaitMs);
 		},
 	};
 }

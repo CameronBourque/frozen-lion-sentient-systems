@@ -68,6 +68,6 @@ test("sends no end turn after an abort", async () => {
 
 	const turn = await endTurnOnlyRunner().runTurn({ agent: await testAgent(client, logger, path.join(root, "player-3")), message: "", context: context() }, AbortSignal.abort());
 
-	expect(turn).toEqual({ end: { aborted: true }, spend: noSpend() });
+	expect(turn).toEqual({ aborted: true });
 	expect(lua().some((text) => text.includes("EndTurn"))).toBe(false);
 });

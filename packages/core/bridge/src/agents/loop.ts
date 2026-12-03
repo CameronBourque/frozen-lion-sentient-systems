@@ -148,7 +148,7 @@ async function runInTime(agent: Agent, context: LoopContext, message: string, ca
 	const signal = cancel === undefined ? clock.signal : AbortSignal.any([cancel, clock.signal]);
 
 	try {
-		const { end } = await context.runner.runTurn({ agent, message, context }, signal);
+		const end = await context.runner.runTurn({ agent, message, context }, signal);
 
 		return await finishTurn(agent, context, end, signal);
 	} finally {
