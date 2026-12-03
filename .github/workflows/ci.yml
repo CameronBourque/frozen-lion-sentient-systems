@@ -37,7 +37,7 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
 
-  test:
+  test-lua:
     runs-on: ubuntu-latest
     env:
       # The game's Lua matches Lua 5.1.5. See docs/findings/lua/dialect.md#lua-51-comparison.
@@ -54,7 +54,7 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      # npm run coverage also runs the Lua tests. gh-actions-lua caches its build of Lua.
+      # gh-actions-lua caches its build of Lua.
       - uses: leafo/gh-actions-lua@v13
         with:
           luaVersion: ${{ env.LUA_VERSION }}
@@ -69,7 +69,37 @@ jobs:
       # docs/rules/testing.md for why it's CI only.
       - if: steps.rocks.outputs.cache-hit != 'true'
         run: for rock in $ROCKS; do luarocks install "${rock%%=*}" "${rock#*=}"; done
-      - run: npm run coverage
+      - run: npm run coverage:lua
+      # The contract test reads the fixtures that the Lua tests just wrote, so it runs here and
+      # not in test-ts.
+      - run: npm run test:contract
+      - name: Add the Lua coverage report to the job summary
+        if: ${{ !cancelled() && hashFiles('coverage/lua/summary.txt') != '' }}
+        run: |
+          {
+            echo '## Lua coverage'
+            echo '```'
+            cat coverage/lua/summary.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: lua-coverage-report
+          path: coverage/lua/
+
+  test-ts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run coverage:ts
       - name: Add the coverage report to the job summary
         if: ${{ !cancelled() && hashFiles('coverage/coverage.txt') != '' }}
         run: |
@@ -78,12 +108,6 @@ jobs:
             echo '```'
             cat coverage/coverage-summary.txt coverage/coverage.txt
             echo '```'
-            if [ -f coverage/lua/summary.txt ]; then
-              echo '## Lua coverage'
-              echo '```'
-              cat coverage/lua/summary.txt
-              echo '```'
-            fi
           } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
