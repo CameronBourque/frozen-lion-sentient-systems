@@ -129,6 +129,29 @@ describe("SentientSystems_EncodeJson", function()
 	end)
 end)
 
+describe("SentientSystems_CutText", function()
+	it("keeps text no longer than the bytes whole", function()
+		assert.equal("Kraków", env.SentientSystems_CutText("Kraków", 7))
+		assert.equal("Kraków", env.SentientSystems_CutText("Kraków", 10))
+		assert.equal("", env.SentientSystems_CutText("", 5))
+	end)
+
+	it("cuts ASCII text at the bytes", function()
+		assert.equal("Krak", env.SentientSystems_CutText("Krakow", 4))
+	end)
+
+	it("moves the cut back before a character that crosses it", function()
+		-- "ó" is 2 bytes, at bytes 5 and 6.
+		assert.equal("Krak", env.SentientSystems_CutText("Kraków", 5))
+		-- "語" is 3 bytes, at bytes 1 to 3.
+		assert.equal("", env.SentientSystems_CutText("語", 2))
+	end)
+
+	it("keeps a character that ends at the cut", function()
+		assert.equal("Krakó", env.SentientSystems_CutText("Kraków", 6))
+	end)
+end)
+
 -- Stashes text, reads every piece the way the bridge does, and returns the
 -- count and the pieces.
 local function StashAndRead(text)

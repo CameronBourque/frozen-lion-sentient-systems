@@ -163,6 +163,25 @@ function SentientSystems_EncodeJson(value)
 	return table.concat(parts)
 end
 
+-- Returns the longest start of the text of at most the given bytes that doesn't
+-- end inside a character. The bridge decodes text as UTF-8, so the cut moves
+-- back past UTF-8 continuation bytes, 0x80 to 0xBF.
+function SentientSystems_CutText(text, bytes)
+	local finish = math.min(bytes, #text)
+
+	while finish < #text and finish > 0 do
+		local nextByte = text:byte(finish + 1)
+
+		if nextByte < 0x80 or nextByte > 0xBF then
+			break
+		end
+
+		finish = finish - 1
+	end
+
+	return text:sub(1, finish)
+end
+
 -- Returns text in pieces of at most PIECE_BYTES bytes, and at least one piece.
 -- The bridge decodes each print as UTF-8 on its own, so a piece never ends
 -- inside a character: the cut moves back past UTF-8 continuation bytes, 0x80 to
