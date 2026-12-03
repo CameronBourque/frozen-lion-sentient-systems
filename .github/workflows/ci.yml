@@ -2,6 +2,10 @@ name: CI
 
 on:
   pull_request:
+  # A pull request restores caches only from its own ref and from main, so runs on main save the
+  # caches every pull request uses. See docs/rules/testing.md.
+  push:
+    branches: [main]
 
 permissions:
   contents: read
@@ -35,6 +39,12 @@ jobs:
 
   test:
     runs-on: ubuntu-latest
+    env:
+      # The game's Lua matches Lua 5.1.5. See docs/findings/lua/dialect.md#lua-51-comparison.
+      LUA_VERSION: "5.1.5"
+      # The rocks to install, as name=version. The rocks cache key includes this value, so a
+      # change here installs the rocks again.
+      ROCKS: busted=2.3.0-1 luacov=0.17.0-1 cluacov=1.0.0-1
     steps:
       - uses: actions/checkout@v7
         with:
@@ -44,15 +54,21 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      # npm run coverage also runs the Lua tests. The game's Lua matches Lua 5.1.5. See
-      # docs/findings/lua/dialect.md#lua-51-comparison.
+      # npm run coverage also runs the Lua tests. gh-actions-lua caches its build of Lua.
       - uses: leafo/gh-actions-lua@v13
         with:
-          luaVersion: "5.1.5"
+          luaVersion: ${{ env.LUA_VERSION }}
       - uses: leafo/gh-actions-luarocks@v6
+      # The rocks install into .luarocks/, which gh-actions-luarocks doesn't cache.
+      - uses: actions/cache@v6
+        id: rocks
+        with:
+          path: .luarocks
+          key: luarocks-${{ runner.os }}-lua-${{ env.LUA_VERSION }}-${{ env.ROCKS }}
       # cluacov gives luacov a line hook written in C, which cuts busted's time. See
       # docs/rules/testing.md for why it's CI only.
-      - run: luarocks install busted && luarocks install luacov && luarocks install cluacov
+      - if: steps.rocks.outputs.cache-hit != 'true'
+        run: for rock in $ROCKS; do luarocks install "${rock%%=*}" "${rock#*=}"; done
       - run: npm run coverage
       - name: Add the coverage report to the job summary
         if: ${{ !cancelled() && hashFiles('coverage/coverage.txt') != '' }}
