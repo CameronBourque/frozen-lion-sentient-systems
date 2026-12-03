@@ -6,6 +6,12 @@ local env
 before_each(function()
 	env = Game.new()
 	Game.run(env, "Scripts/Actions/SentientSystemsCore_Actions.lua")
+	-- No leader screen is open, so no action waits for an answer.
+	env.DiplomacyManager = {
+		FindOpenSessionID = function()
+			return -1
+		end,
+	}
 end)
 
 describe("SentientSystems_RunAction", function()

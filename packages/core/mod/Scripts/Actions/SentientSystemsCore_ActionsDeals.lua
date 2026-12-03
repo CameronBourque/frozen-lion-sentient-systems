@@ -151,6 +151,36 @@ function SentientSystems_RespondToSession(playerID, otherPlayerID, option)
 	return SentientSystems_RunAction("RespondToSession", RespondToSession, playerID, otherPlayerID, option)
 end
 
+-- Returns the other player of the session to answer first: the one whose
+-- statement the core mod saw, since the others wait behind it, or else the
+-- first open one. Returns nil when no session is open.
+local function FindSessionToAnswer(playerID)
+	for _, statement in pairs(SentientSystems_OpenStatements) do
+		if statement.to == playerID and SentientSystems_GetOpenStatement(playerID, statement.from) ~= nil then
+			return statement.from
+		end
+	end
+
+	return SentientSystems_FindOpenSession(playerID)
+end
+
+-- Returns why the player must answer a leader screen before acting, or nil.
+-- The AI turns wait while a session is open, and the end turn would only close
+-- the screen. The end turn and every action but the answers check it.
+function SentientSystems_GetOpenSessionFailure(playerID)
+	local otherID = FindSessionToAnswer(playerID)
+
+	if otherID == nil then
+		return nil
+	end
+
+	if SentientSystems_GetProposedDeal(playerID, otherID) ~= nil then
+		return "Player " .. otherID .. " has a deal waiting for you. Answer it with the deal response first."
+	end
+
+	return "Player " .. otherID .. " has a leader screen open with you. Answer it with the session response first."
+end
+
 -- Returns whether the player is a city-state, which the war popup and the
 -- city-state screen tell apart from a major civ by its level.
 local function IsCityState(playerID)
@@ -170,23 +200,6 @@ local function GetActionFailure(diplomacy, actionType, otherPlayerID, fallback)
 	end
 
 	return SentientSystems_GetFailureReasons(results, "FailureReasons", " ") or fallback
-end
-
--- Returns why the player can't open a diplomacy session with the other player
--- now, or nil. A new session waits behind an open one, and closing it there
--- cancels it. A city-state's operation opens no session.
-local function GetOpenSessionFailure(playerID, otherPlayerID)
-	if IsCityState(otherPlayerID) then
-		return nil
-	end
-
-	local otherID = SentientSystems_FindOpenSession(playerID)
-
-	if otherID ~= nil then
-		return "A diplomacy session with player " .. otherID .. " is open. Answer it first."
-	end
-
-	return nil
 end
 
 -- Returns why the player can't declare a surprise war on the other player, or
@@ -221,7 +234,7 @@ local function DeclareWar(playerID, otherPlayerID)
 
 	SentientSystems_GetPlayer(otherPlayerID)
 
-	local failure = GetWarFailure(player:GetDiplomacy(), otherPlayerID) or GetOpenSessionFailure(playerID, otherPlayerID)
+	local failure = GetWarFailure(player:GetDiplomacy(), otherPlayerID)
 
 	if failure ~= nil then
 		return failure
@@ -291,7 +304,7 @@ local function ProposePeace(playerID, otherPlayerID)
 
 	SentientSystems_GetPlayer(otherPlayerID)
 
-	local failure = GetPeaceFailure(player:GetDiplomacy(), otherPlayerID) or GetOpenSessionFailure(playerID, otherPlayerID)
+	local failure = GetPeaceFailure(player:GetDiplomacy(), otherPlayerID)
 
 	if failure ~= nil then
 		return failure
