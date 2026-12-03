@@ -2,7 +2,7 @@
 
 The `test` job runs the Lua tests and then the TypeScript tests in one job, so the TypeScript tests wait for the Lua tests.
 
-This debt blocks no phase or step. It is one of three CI speed debts. Pick it up if the `cluacov` hook in CI and the fix in [lua-test-loads.md](lua-test-loads.md) leave the job slow.
+This debt blocks no phase or step. It is one of two CI speed debts. Pick it up if the job is still slow with the `cluacov` hook and with the Lua test loader compiling each mod file once.
 
 ## Now
 
