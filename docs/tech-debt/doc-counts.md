@@ -14,18 +14,20 @@ This debt blocks no phase or step. Pick it up before the docs grow further, beca
 
 ## Proposal
 
-Add a rule to writing.md: don't state how many of something the repo holds. Link to the list, or name the thing. Keep measured numbers with their date, limits that rules set, and counts in a finding's evidence.
+Add a rule to writing.md that forbids counts of what the repo holds, then sweep the docs for them. Counts of a fixed set outside the repo, such as the game's appeal levels, stay, because they change only when the game does.
 
-Don't swap a count for a vague word such as "a few", which carries no more and still goes stale.
+`scripts/check-docs/` gets no count check. On 2026-12-03, a search of `docs/` for a number word after "the", "all", or "one of the" found 138 hits in 79 files, and most were game facts or a finding's evidence, which the rule keeps.
 
-Change the docs.md debt rule to "paths and measurements", and narrow the writing.md count rule to measurements and line numbers.
+## Tasks
 
-Then sweep the docs for counts the rule forbids, as a second commit.
-
-## Questions
-
-- Does a count of a fixed set outside the repo, such as the game's appeal levels, stay? It changes only when the game does.
-- Can `scripts/check-docs/` flag the common shapes, such as "one of" a number, without too many false hits? The sweep shows how often each shape appears.
+1. Change the rules, as these items list:
+   - Add a rule to [writing.md](../rules/writing.md): don't state how many of something the repo holds. Link to the list, or name the thing.
+   - Have the rule keep measured numbers with their date, limits that rules set, counts in a finding's evidence, and counts of fixed sets outside the repo.
+   - Have the rule forbid swapping a count for a vague word such as "a few", which carries no more and still goes stale.
+   - Narrow the writing.md rule "Make every count, path, and line number true" to paths and line numbers, and change the docs.md debt rule to "paths and measurements".
+2. Sweep `docs/design/`, `docs/rules/`, `docs/overview.md`, `docs/glossary.md`, `AGENTS.md`, and the package READMEs for counts the rule forbids. Link to the list or name the things in place of each count.
+3. Sweep `docs/roadmap/` and `docs/tech-debt/` the same way, including the totals of CI speed debts and of tests.
+4. Sweep `docs/findings/` the same way. Then delete this file and its row in the [tech-debt index](README.md).
 
 ## Done when
 
