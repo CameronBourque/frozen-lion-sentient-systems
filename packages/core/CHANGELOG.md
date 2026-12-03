@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.50.5](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.50.4...core-v0.50.5) (2026-12-03)
+
+
+### Bug Fixes
+
+* **core:** cut a search snippet at a UTF-8 character boundary ([#199](https://github.com/CameronBourque/frozen-lion-sentient-systems/issues/199)) ([f174752](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/f174752dbb9f4c4c42d37418cf2f2f8f341ccf4e))
+
 ## [0.50.4](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.50.3...core-v0.50.4) (2026-12-03)
 
 
