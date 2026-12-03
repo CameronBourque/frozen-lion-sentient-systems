@@ -10,6 +10,9 @@ The goal is text that a tired engineer understands on the first read.
 - **Use the short, everyday word.** "Use", not "utilize" or "leverage". "Help", not "facilitate". "Many", not "numerous". "If", not "in the event that".
 - **Use the real name.** Write the actual symbol, file, flag, or command, such as `SentientSystems_Resync()`, not a synonym or a description of it.
 - **Say what it does, not how it feels.** Name the mechanism or a number: "a failed action returns the game's reason", not "the agent stays informed". If a sentence could appear unchanged in another project's docs, it says nothing about this one. Cut it.
+- **Don't count what the repo holds.** "All three providers" goes wrong when a fourth is added, and nothing flags it. Link to the list, or name the things. Don't swap the count for a vague word such as "a few", which says no more and still goes stale.
+
+  Keep measurements with their date, limits that rules set, counts in a finding's evidence, and counts of fixed sets outside the repo, such as the game's appeal levels.
 - **Don't reword what didn't change.** Every rewording makes a reader check whether the meaning changed.
 - **When a rule makes a sentence worse, fix the sentence another way or leave it alone.** The rules serve the reader.
 
@@ -64,7 +67,7 @@ A how-to has no explanation beyond one clause and a link. Reference has no instr
 - Put code, paths, commands, and settings in code font. Put UI elements and defined terms, such as **Agent**, in bold.
 - The only other bold is a lead-in that ends in a period, followed by new detail: "**Tuner client.** It connects to the FireTuner socket." Don't bold words for emphasis, and don't write a bold label with a colon.
 - Indent code snippets with tabs, except in YAML, which doesn't allow them.
-- Make every count, path, and line number true at the commit that adds it.
+- Make every path and line number true at the commit that adds it.
 
 ## Patterns to cut
 
