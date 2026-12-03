@@ -279,13 +279,13 @@ local function DrawPage(page, templates)
 	return text ~= "" and text or nil
 end
 
--- Returns the pages with the page ID, in any case, in the section if it is
--- given.
+-- Returns the pages with the page ID in the section, if it is given. Both IDs
+-- match in any case.
 local function FindPages(pageID, sectionID)
 	local found = {}
 
 	for _, page in ipairs(SentientSystems_GetCivilopedia().pages) do
-		if page.pageID:upper() == pageID:upper() and (sectionID == nil or page.sectionID == sectionID) then
+		if page.pageID:upper() == pageID:upper() and (sectionID == nil or page.sectionID:upper() == sectionID:upper()) then
 			found[#found + 1] = page
 		end
 	end

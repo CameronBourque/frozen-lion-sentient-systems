@@ -26,7 +26,7 @@ Each result has its section, page ID, title, and a snippet. A `Search` result's 
 
 ## Pages
 
-`SentientSystems_LookupPage(pageID, sectionID)` in `SentientSystemsCore_CivilopediaPage.lua` returns one page's section, page ID, title, and text. It finds the page ID in any case.
+`SentientSystems_LookupPage(pageID, sectionID)` in `SentientSystemsCore_CivilopediaPage.lua` returns one page's section, page ID, title, and text. It finds the page ID and the section ID in any case.
 
 `sectionID` is needed only for a page ID that more than one section has, such as `INTRO`. A page that isn't found, or an ID in more than one section with no section given, returns an `error` that says what to do.
 

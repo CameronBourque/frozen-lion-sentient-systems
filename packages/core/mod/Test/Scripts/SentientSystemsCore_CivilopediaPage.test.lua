@@ -231,6 +231,19 @@ describe("SentientSystems_LookupPage", function()
 		assert.equal("{\"pageID\":\"INTRO\",\"sectionID\":\"UNITS\",\"title\":\"Holy Site\"}", env.SentientSystems_LookupPage("INTRO", "UNITS"))
 	end)
 
+	it("finds a page with its section ID in any case, and answers in the game's case", function()
+		local env = Load({
+			pages = {
+				{ SectionId = "CONCEPTS", PageId = "INTRO", PageLayoutId = "Simple", Name = "LOC_A" },
+				{ SectionId = "UNITS", PageId = "INTRO", PageLayoutId = "Simple", Name = "LOC_B" },
+			},
+			queries = {},
+			layoutChapters = {},
+		})
+
+		assert.equal("{\"pageID\":\"INTRO\",\"sectionID\":\"UNITS\",\"title\":\"Holy Site\"}", env.SentientSystems_LookupPage("intro", "units"))
+	end)
+
 	it("gives an error for a page ID that no page has", function()
 		local env = Load()
 

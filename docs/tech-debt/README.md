@@ -6,7 +6,6 @@ Add each new debt as a file, and list it in a table of File and Debt, in the ord
 
 | File | Debt |
 | --- | --- |
-| [civilopedia-section-case.md](civilopedia-section-case.md) | `read_civilopedia` matches a section ID with a page ID only in the exact case |
 | [snippet-utf8-cut.md](snippet-utf8-cut.md) | A Civilopedia search snippet can end inside a UTF-8 character |
 | [legacy-percent-scan.md](legacy-percent-scan.md) | The governments choice scans `ModifierArguments` for each government on every `get_choices` |
 | [duplicate-file-listing.md](duplicate-file-listing.md) | Five scripts repeat the file listing code, and two trade route functions repeat a player list |
