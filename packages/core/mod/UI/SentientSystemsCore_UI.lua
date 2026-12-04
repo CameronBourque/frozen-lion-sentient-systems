@@ -67,10 +67,10 @@ local function PrintOptionsOff()
 	end
 end
 
--- Prints the turn signal, "[SENTIENTSYSTEMS] AGENT_TURN <playerID>", when an
--- agent player's turn starts, after a line for each fast turn option that's
--- off. It also forgets the end turn request, and cancels the moves that no
--- path reaches. isFirstTime is false when the event fires again for a turn
+-- Prints the turn signal, "[SENTIENTSYSTEMS] AGENT_TURN <playerID> <turn>",
+-- when an agent player's turn starts, after a line for each fast turn option
+-- that's off. It also forgets the end turn request, and cancels the moves that
+-- no path reaches. isFirstTime is false when the event fires again for a turn
 -- that already started, as it does when the game cancels the end of the turn.
 -- Then the line ends with "again".
 local function OnPlayerTurnActivated(playerID, isFirstTime)
@@ -80,9 +80,9 @@ local function OnPlayerTurnActivated(playerID, isFirstTime)
 		PrintOptionsOff()
 
 		if isFirstTime == false then
-			SentientSystems_Print("AGENT_TURN", playerID, "again")
+			SentientSystems_Print("AGENT_TURN", playerID, Game.GetCurrentGameTurn(), "again")
 		else
-			SentientSystems_Print("AGENT_TURN", playerID)
+			SentientSystems_Print("AGENT_TURN", playerID, Game.GetCurrentGameTurn())
 		end
 	end
 end
@@ -197,7 +197,7 @@ function SentientSystems_Resync()
 	for _, player in ipairs(PlayerManager.GetAlive()) do
 		if IsAgentPlayer(player) and player:IsTurnActive() then
 			PrintOptionsOff()
-			SentientSystems_Print("AGENT_TURN", player:GetID())
+			SentientSystems_Print("AGENT_TURN", player:GetID(), Game.GetCurrentGameTurn())
 		elseif IsAgentPlayer(player) and SentientSystems_HasOpenStatement(player:GetID()) then
 			SentientSystems_Print("AGENT_SESSION", player:GetID())
 		end

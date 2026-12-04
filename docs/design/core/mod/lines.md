@@ -10,9 +10,11 @@ The tuner adds the state's name in front, so the bridge receives lines such as `
 
 ## Turn events
 
-The UI script listens for `Events.PlayerTurnActivated` and prints `AGENT_TURN <playerID>` when an agent player's turn starts. The tuner connection carries that line to the bridge.
+The UI script listens for `Events.PlayerTurnActivated` and prints `AGENT_TURN <playerID> <turn>` when an agent player's turn starts, with the game turn. The tuner connection carries that line to the bridge, which logs the turn number as the turn starts.
 
-When the event's `isFirstTime` is false, the line is `AGENT_TURN <playerID> again`. The game fires the event again when it cancels the end of a turn, such as when a queued move stops short. The bridge logs that the turn started again. See [findings/actions/end-turn.md](../../../findings/actions/end-turn.md#with-a-queued-move-that-stops-short).
+The bridge also reads a line with no turn, from a core mod before the turn was added, and logs the start without a number.
+
+When the event's `isFirstTime` is false, the line is `AGENT_TURN <playerID> <turn> again`. The game fires the event again when it cancels the end of a turn, such as when a queued move stops short. The bridge logs that the turn started again. See [findings/actions/end-turn.md](../../../findings/actions/end-turn.md#with-a-queued-move-that-stops-short).
 
 Before the turn line, the script prints `OPTION_OFF <option>` for each [fast turn option](../../agents/turn-loop/README.md#game-options) that's off.
 
@@ -30,7 +32,7 @@ It prints the line from `Events.DiplomacyStatement`, after the [sessions file](s
 
 ## Resync
 
-`SentientSystems_Resync()` in the UI script prints `AGENT_TURN <playerID>` for each living agent player whose turn is active, after the same `OPTION_OFF` lines, as the turn event does.
+`SentientSystems_Resync()` in the UI script prints `AGENT_TURN <playerID> <turn>` for each living agent player whose turn is active, after the same `OPTION_OFF` lines, as the turn event does.
 
 Between turns it prints `AGENT_SESSION <playerID>` for each agent player with a leader screen waiting, and nothing for the rest.
 
@@ -93,6 +95,7 @@ That happens when a file is added to the `.modinfo` and the game isn't restarted
 
 | Decision | Reason |
 | --- | --- |
+| The turn signal names the game turn | The bridge logs a turn's start before it reads the state. With the turn in the line, a turn that starts while the last one ends reads as the next turn, not the same one |
 | Lines for the bridge start with `[SENTIENTSYSTEMS]` | The tuner carries every print from every state, including the game's and other mods'. The tag lets the bridge pick out its own lines, and another mod's `AGENT_TURN` print can't start an agent turn |
 | A file that `include` can't find prints an `ERROR` line | `include` returns an empty list with no error. The first sign would come later, as a call to a `nil` function, with nothing to say which file is missing |
 | Event handlers report Lua errors as tagged `ERROR` lines | An uncaught error reaches the bridge only as an untagged game line, which it ignores. The bridge would wait for a turn signal that never comes, and nothing would say why |

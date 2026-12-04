@@ -7,8 +7,9 @@ const TAG = "[SENTIENTSYSTEMS]";
 
 export type CoreEvent =
 	// again is true when the game starts a turn that already started, as it
-	// does when it cancels the end of the turn.
-	| { type: "turn"; playerId: number; again: boolean }
+	// does when it cancels the end of the turn. A core mod before the game
+	// turn was in the line sends no turn.
+	| { type: "turn"; playerId: number; turn?: number; again: boolean }
 	// An AI's leader screen waits on an agent player outside its turn, and the
 	// AI turns wait for the answer.
 	| { type: "session"; playerId: number }
@@ -96,13 +97,24 @@ function parseError(args: string[]): CoreEvent | string {
 		: { type: "error", handler, message: text.slice(0, split), traceback: text.slice(split + TRACEBACK.length) };
 }
 
+// "<playerID> <turn>", then "again" for a turn started again. An older core
+// mod sends no turn.
+function parseTurn(args: string[]): CoreEvent | string {
+	const again = args.at(-1) === "again";
+	const [player, turn, ...rest] = again ? args.slice(0, -1) : args;
+
+	if (!PLAYER_ID.test(player ?? "") || rest.length > 0 || (turn !== undefined && !PLAYER_ID.test(turn))) {
+		return `AGENT_TURN needs a player ID, the turn, and an optional "again", and got "${args.join(" ")}"`;
+	}
+
+	return { type: "turn", playerId: Number(player), ...(turn === undefined ? {} : { turn: Number(turn) }), again };
+}
+
 const KINDS: Kind[] = [
 	{
 		name: "AGENT_TURN",
-		example: "[SENTIENTSYSTEMS] AGENT_TURN 0",
-		parse: (args) => PLAYER_ID.test(args[0] ?? "") && (args.length === 1 || (args.length === 2 && args[1] === "again"))
-			? { type: "turn", playerId: Number(args[0]), again: args.length === 2 }
-			: `AGENT_TURN needs one player ID and an optional "again", and got "${args.join(" ")}"`,
+		example: "[SENTIENTSYSTEMS] AGENT_TURN 0 54",
+		parse: parseTurn,
 	},
 	{
 		name: "AGENT_SESSION",
@@ -186,12 +198,22 @@ export interface EventLog {
 	fields: LogFields;
 }
 
+// A log record's turn field, left out when the signal named no turn.
+export function turnField(turn: number | undefined): { turn?: number } {
+	return turn === undefined ? {} : { turn };
+}
+
+// "Player 0's turn 54", or "Player 0's turn" from an older core mod.
+export function turnName({ playerId, turn }: { playerId: number; turn?: number }): string {
+	return `Player ${playerId}'s turn${turn === undefined ? "" : ` ${turn}`}`;
+}
+
 function describeEvent(event: CoreEvent): EventLog {
 	switch (event.type) {
 		case "turn":
 			return event.again
-				? { level: "info", event: "turn", msg: `Player ${event.playerId}'s turn started again, because the game cancelled its end`, fields: { playerId: event.playerId, again: true } }
-				: { level: "info", event: "turn", msg: `Player ${event.playerId}'s turn started`, fields: { playerId: event.playerId } };
+				? { level: "info", event: "turn", msg: `${turnName(event)} started again, because the game cancelled its end`, fields: { playerId: event.playerId, ...turnField(event.turn), again: true } }
+				: { level: "info", event: "turn", msg: `${turnName(event)} started`, fields: { playerId: event.playerId, ...turnField(event.turn) } };
 		case "session":
 			return { level: "info", event: "session", msg: `A leader screen waits on player ${event.playerId}'s answer outside its turn`, fields: { playerId: event.playerId } };
 		case "version":

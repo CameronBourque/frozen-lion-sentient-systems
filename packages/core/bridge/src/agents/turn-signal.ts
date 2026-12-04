@@ -2,7 +2,7 @@
 // only for agent players, so each player it names gets an agent, built the
 // first time. docs/design/agents/turn-loop/README.md has the design.
 
-import type { CoreEvent } from "../events.js";
+import { type CoreEvent, turnField, turnName } from "../events.js";
 import type { Knowledge } from "../knowledge.js";
 import type { MemorySource, ToolContext } from "../mcp/context.js";
 import { connectClient, toolDefinitions } from "../mcp/in-process.js";
@@ -31,11 +31,12 @@ export interface TurnSignal {
 }
 
 // A turn in progress, and the controller that cancels it. answer is true for
-// an answer turn.
+// an answer turn. turn is the game turn its signal named, if any, for the logs.
 interface RunningTurn {
 	controller: AbortController;
 	done: Promise<void>;
 	answer: boolean;
+	turn?: number;
 }
 
 // One turn runs at a time for each agent. A turn signal that comes while the
@@ -150,12 +151,14 @@ export function turnSignal(context: SignalContext): TurnSignal {
 			return;
 		}
 
-		if (running.has(playerId)) {
+		const busy = running.get(playerId);
+
+		if (busy !== undefined) {
 			if (event.type === "turn") {
 				waiting.set(playerId, event);
-				logger.info("turn_waiting", `Player ${playerId}'s turn signal waits for the turn in progress to end`, { player: playerId });
+				logger.info("turn_waiting", `${turnName(event)} waits for the turn in progress to end`, { player: playerId, ...turnField(event.turn) });
 			} else {
-				logger.info("turn_skipped", `Player ${playerId}'s turn is already being played`, { player: playerId });
+				logger.info("turn_skipped", `${turnName({ playerId, turn: busy.turn })} is already being played`, { player: playerId, ...turnField(busy.turn) });
 			}
 
 			return;
@@ -165,7 +168,7 @@ export function turnSignal(context: SignalContext): TurnSignal {
 		const mode = event.type === "session" ? { answer: true, again: false } : { answer: false, again: event.again };
 		const done = play(playerId, mode, controller.signal);
 
-		running.set(playerId, { controller, done, answer: mode.answer });
+		running.set(playerId, { controller, done, answer: mode.answer, turn: event.type === "turn" ? event.turn : undefined });
 		await done;
 
 		// A signal for a turn the agent just ended plays nothing, as the loop

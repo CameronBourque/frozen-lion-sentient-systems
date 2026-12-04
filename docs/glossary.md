@@ -59,7 +59,7 @@ The one name for each thing in this project, and what it means. Use these names 
 | Sweat level | How hard an agent pushes toward victory: no sweat, balanced, or super sweat | [sweat-level.md](design/agents/sweat-level.md) |
 | Target band | The range of relative measures that counts as on target for one sweat level | [measures.md](design/evaluation/measures.md#targets) |
 | Tuner | The debug server inside the game. FireTuner and the bridge connect to it over TCP | [tuner/setup.md](findings/tuner/setup.md) |
-| Turn signal | The tagged line that the core mod prints when a human player's turn starts, such as `[SENTIENTSYSTEMS] AGENT_TURN 0` | [architecture.md](design/architecture.md#turn-signal) |
+| Turn signal | The tagged line that the core mod prints when a human player's turn starts, such as `[SENTIENTSYSTEMS] AGENT_TURN 0 54` | [architecture.md](design/architecture.md#turn-signal) |
 | Turning point | A window of turns where the agent fell behind the other players, found by the game review | [game-review.md](design/decision-support/game-review.md#steps) |
 | Wake trigger | An event that makes the bridge run the model on an agent turn, such as a war declaration or a failed order step. With no wake trigger, standing orders play the turn | [standing-orders.md](design/decision-support/standing-orders.md#wake-triggers) |
 | Windows Sandbox | A clean, throwaway copy of Windows built into Windows 10 and 11 Pro, Enterprise, and Education. It tests the executable on a machine with no Node | [build-tooling.md](findings/build-tooling.md#method) |

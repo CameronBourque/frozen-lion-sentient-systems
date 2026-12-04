@@ -35,11 +35,16 @@ describe("what readLine logs for each event", () => {
 		return log.mock.calls[0];
 	}
 
-	test("names a turn by its player ID", () => {
-		expect(logged("[SENTIENTSYSTEMS] AGENT_TURN 0")).toEqual(["info", "turn", "Player 0's turn started", { playerId: 0 }]);
+	test("names a turn by its player ID and game turn", () => {
+		expect(logged("[SENTIENTSYSTEMS] AGENT_TURN 0 54")).toEqual(["info", "turn", "Player 0's turn 54 started", { playerId: 0, turn: 54 }]);
 	});
 
 	test("says when a turn starts again", () => {
+		expect(logged("[SENTIENTSYSTEMS] AGENT_TURN 0 54 again")).toEqual(["info", "turn", "Player 0's turn 54 started again, because the game cancelled its end", { playerId: 0, turn: 54, again: true }]);
+	});
+
+	test("names a turn from an older core mod by its player ID alone", () => {
+		expect(logged("[SENTIENTSYSTEMS] AGENT_TURN 0")).toEqual(["info", "turn", "Player 0's turn started", { playerId: 0 }]);
 		expect(logged("[SENTIENTSYSTEMS] AGENT_TURN 0 again")).toEqual(["info", "turn", "Player 0's turn started again, because the game cancelled its end", { playerId: 0, again: true }]);
 	});
 
@@ -95,11 +100,16 @@ describe("what readLine logs for each event", () => {
 });
 
 describe("parseLine", () => {
-	test("reads the player ID of a turn line", () => {
-		expect(parseLine("[SENTIENTSYSTEMS] AGENT_TURN 12")).toEqual({ result: "event", event: { type: "turn", playerId: 12, again: false } });
+	test("reads the player ID and the game turn of a turn line", () => {
+		expect(parseLine("[SENTIENTSYSTEMS] AGENT_TURN 12 54")).toEqual({ result: "event", event: { type: "turn", playerId: 12, turn: 54, again: false } });
 	});
 
 	test("reads a turn that starts again", () => {
+		expect(parseLine("[SENTIENTSYSTEMS] AGENT_TURN 0 54 again")).toEqual({ result: "event", event: { type: "turn", playerId: 0, turn: 54, again: true } });
+	});
+
+	test("reads a turn line from an older core mod, with no game turn", () => {
+		expect(parseLine("[SENTIENTSYSTEMS] AGENT_TURN 12")).toEqual({ result: "event", event: { type: "turn", playerId: 12, again: false } });
 		expect(parseLine("[SENTIENTSYSTEMS] AGENT_TURN 0 again")).toEqual({ result: "event", event: { type: "turn", playerId: 0, again: true } });
 	});
 
@@ -219,11 +229,12 @@ describe("parseLine", () => {
 		{ name: "the tag alone", line: "[SENTIENTSYSTEMS]", reason: "The line has no kind" },
 		{ name: "the tag and a space", line: "[SENTIENTSYSTEMS] ", reason: "The line has no kind" },
 		{ name: "an unknown kind", line: "[SENTIENTSYSTEMS] STATE_READY", reason: "STATE_READY is not a known kind" },
-		{ name: "a turn with no player ID", line: "[SENTIENTSYSTEMS] AGENT_TURN", reason: "AGENT_TURN needs one player ID and an optional \"again\", and got \"\"" },
-		{ name: "a turn with nil", line: "[SENTIENTSYSTEMS] AGENT_TURN nil", reason: "AGENT_TURN needs one player ID and an optional \"again\", and got \"nil\"" },
-		{ name: "a negative player ID", line: "[SENTIENTSYSTEMS] AGENT_TURN -1", reason: "AGENT_TURN needs one player ID and an optional \"again\", and got \"-1\"" },
-		{ name: "a word other than again", line: "[SENTIENTSYSTEMS] AGENT_TURN 0 later", reason: "AGENT_TURN needs one player ID and an optional \"again\", and got \"0 later\"" },
-		{ name: "two player IDs", line: "[SENTIENTSYSTEMS] AGENT_TURN 0 1", reason: "AGENT_TURN needs one player ID and an optional \"again\", and got \"0 1\"" },
+		{ name: "a turn with no player ID", line: "[SENTIENTSYSTEMS] AGENT_TURN", reason: "AGENT_TURN needs a player ID, the turn, and an optional \"again\", and got \"\"" },
+		{ name: "a turn with nil", line: "[SENTIENTSYSTEMS] AGENT_TURN nil", reason: "AGENT_TURN needs a player ID, the turn, and an optional \"again\", and got \"nil\"" },
+		{ name: "a negative player ID", line: "[SENTIENTSYSTEMS] AGENT_TURN -1", reason: "AGENT_TURN needs a player ID, the turn, and an optional \"again\", and got \"-1\"" },
+		{ name: "a word other than again", line: "[SENTIENTSYSTEMS] AGENT_TURN 0 later", reason: "AGENT_TURN needs a player ID, the turn, and an optional \"again\", and got \"0 later\"" },
+		{ name: "a third number", line: "[SENTIENTSYSTEMS] AGENT_TURN 0 1 2", reason: "AGENT_TURN needs a player ID, the turn, and an optional \"again\", and got \"0 1 2\"" },
+		{ name: "a turn that isn't a number", line: "[SENTIENTSYSTEMS] AGENT_TURN 0 soon", reason: "AGENT_TURN needs a player ID, the turn, and an optional \"again\", and got \"0 soon\"" },
 		{ name: "a session with no player ID", line: "[SENTIENTSYSTEMS] AGENT_SESSION", reason: "AGENT_SESSION needs one player ID, and got \"\"" },
 		{ name: "a session with two player IDs", line: "[SENTIENTSYSTEMS] AGENT_SESSION 0 1", reason: "AGENT_SESSION needs one player ID, and got \"0 1\"" },
 		{ name: "a missing version", line: "[SENTIENTSYSTEMS] CORE_VERSION nil", reason: "CORE_VERSION needs one version, and got \"nil\"" },
@@ -297,7 +308,7 @@ describe("readLine", () => {
 		const print = vi.spyOn(console, "warn").mockImplementation(() => {});
 
 		expect(readLine("SentientSystemsCore_UI: [SENTIENTSYSTEMS] AGENT_TURN nil", logger)).toBeUndefined();
-		expect(print).toHaveBeenCalledWith(expect.stringMatching(/warning: AGENT_TURN needs one player ID and an optional "again", and got "nil": SentientSystemsCore_UI: \[SENTIENTSYSTEMS\] AGENT_TURN nil$/));
+		expect(print).toHaveBeenCalledWith(expect.stringMatching(/warning: AGENT_TURN needs a player ID, the turn, and an optional "again", and got "nil": SentientSystemsCore_UI: \[SENTIENTSYSTEMS\] AGENT_TURN nil$/));
 	});
 
 	test("ignores an untagged line", () => {

@@ -20,7 +20,7 @@ import { type StreamResult, reply, replying, scripted, waitingForAbort } from ".
 import { MINIMAL_STATE } from "../state/minimal-state.js";
 import { type FakeGame, startGame } from "../tuner/fake-game.js";
 
-const TURN_3: CoreEvent = { type: "turn", playerId: 3, again: false };
+const TURN_3: CoreEvent = { type: "turn", playerId: 3, turn: 1, again: false };
 
 let game: FakeGame;
 let client: TunerClient;
@@ -94,7 +94,7 @@ test("a turn signal while the player's turn is still running waits, and plays on
 				"SentientSystems_GetState(3)": { ...MINIMAL_STATE, turn: 2 },
 				"SentientSystems_EndTurn(3, false)": { ok: true },
 			});
-			next = onTurn(TURN_3);
+			next = onTurn({ ...TURN_3, turn: 2 });
 		}
 
 		return endTurn();
@@ -104,7 +104,7 @@ test("a turn signal while the player's turn is still running waits, and plays on
 	await onTurn(TURN_3);
 	await next;
 
-	expect(info).toHaveBeenCalledWith("turn_waiting", "Player 3's turn signal waits for the turn in progress to end", { player: 3 });
+	expect(info).toHaveBeenCalledWith("turn_waiting", "Player 3's turn 2 waits for the turn in progress to end", { player: 3, turn: 2 });
 	expect(info).toHaveBeenCalledWith("turn_ended", "Player 3 ended turn 1", { player: 3, turn: 1 });
 	expect(info).toHaveBeenCalledWith("turn_ended", "Player 3 ended turn 2", { player: 3, turn: 2 });
 	expect(model.doStreamCalls).toHaveLength(2);
@@ -118,7 +118,7 @@ test("a session signal while the player's turn is still running is skipped", asy
 	await Promise.all([onEvent(TURN_3), onEvent({ type: "session", playerId: 3 })]);
 
 	expect(model.doStreamCalls).toHaveLength(1);
-	expect(info).toHaveBeenCalledWith("turn_skipped", "Player 3's turn is already being played", { player: 3 });
+	expect(info).toHaveBeenCalledWith("turn_skipped", "Player 3's turn 1 is already being played", { player: 3, turn: 1 });
 });
 
 test("each agent is built once, and later turns reuse it", async () => {
@@ -210,7 +210,7 @@ test("two signals after a cancelled turn play the loaded turn once, as the waiti
 	await Promise.all([cancelled, onTurn(TURN_3), onTurn(TURN_3)]);
 
 	expect(model.doStreamCalls).toHaveLength(2);
-	expect(info).toHaveBeenCalledWith("turn_waiting", expect.anything(), { player: 3 });
+	expect(info).toHaveBeenCalledWith("turn_waiting", expect.anything(), { player: 3, turn: 1 });
 	expect(info).toHaveBeenCalledWith("turn_skipped", "Player 3 already ended turn 1", { player: 3, turn: 1 });
 });
 
