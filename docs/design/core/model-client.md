@@ -54,6 +54,8 @@ The target's `cache` turns the key into the provider's own options, on the syste
 
 - **OpenAI** sends the key as its prompt cache key, in both run modes. OpenAI sends calls with the same key to the same cache, and calls without one can land on another cache and miss. Without the key, almost no call read from the cache.
 - **Anthropic** caches only up to a breakpoint, so every call marks two. One on the system prompt caches it with the tools before it, which a turn's first call reads. One on the call caches up to its last message, which the next call in the turn reads.
+- **xAI** sends the key as its prompt cache key, as OpenAI does.
+- **Google** has none. Gemini caches repeated prompt starts on its own. Its explicit cache is a stored resource the bridge would create and pay to keep.
 
 A cache read or write with no cache price counts as plain input, at the input price. When the call used input or output with no price, the record has no cost.
 
@@ -76,6 +78,7 @@ It exits with code 1 when the config has errors, no model can be built, the call
 | The model lists come from each provider's API, with `fetch` | The SDK packages hold their model names only as types. `fetch` is in Node, so the lists need no package |
 | Two Anthropic breakpoints, on the system prompt and on the call | The request's breakpoint moves to each call's last message, so a turn reads its own calls. The system prompt's stays put across turns, so a new turn message doesn't lose the system prompt and tools. Anthropic allows 4 |
 | Each provider file has its cache options, and the client only sends them | The options are facts about each provider. The client stays one path for every provider, and a provider adds its caching in its own file |
+| No Google cache options | Gemini already caches a repeated start on its own. An explicit cache would add a stored resource to create, renew, and pay for, for a start that the implicit cache already covers |
 | One OpenAI prompt cache key per agent, not per turn | The system prompt and tools are the same on every turn, so a turn's first call can still read them from the cache |
 | Cached tokens with no cache price count as plain input, and the log shows a cost only when input and output have prices | Every cached token is still an input token, so the input price is a fair stand-in. Without an input or output price there is nothing to stand in |
 | Retries use the SDK's own retry, with `maxRetries` set to 3 | It already backs off, honors `Retry-After`, and knows which status codes are worth a retry |
