@@ -5,7 +5,7 @@
 import type { LanguageModel } from "ai";
 import { modelClientRunner } from "../../agents/runners/model-client-runner.js";
 import type { Config, Provider } from "../../config.js";
-import type { CallMode } from "../client.js";
+import type { Cache, CallMode } from "../client.js";
 import { type Lister, listModels } from "../list-models.js";
 import type { CallModeSupport, ModelResult, Ready } from "./provider.js";
 
@@ -25,8 +25,9 @@ export interface Credential<Source> {
 
 export type Factory<Source> = (source: Source) => (modelId: string) => LanguageModel;
 
-// The mode plays turns through the bridge's own loop, with the model.
-export function credentialMode<Source>(name: Provider, mode: CallMode, credential: Credential<Source>, factory: Factory<Source>, lister: Lister): CallModeSupport {
+// The mode plays turns through the bridge's own loop, with the model and the
+// provider's cache options.
+export function credentialMode<Source>(name: Provider, mode: CallMode, credential: Credential<Source>, factory: Factory<Source>, lister: Lister, cache?: Cache): CallModeSupport {
 	const model = (config: Config, modelId: string): ModelResult => {
 		const checked = credential.ready(config);
 
@@ -41,11 +42,12 @@ export function credentialMode<Source>(name: Provider, mode: CallMode, credentia
 			return secret.ok ? listModels(name, lister, secret.secret, fetchPage) : { ok: false, error: secret.error };
 		},
 		model,
+		cache,
 		runner: (config) => {
 			const { id, effort } = config.model;
 			const built = model(config, id);
 
-			return built.ok ? { ok: true, runner: modelClientRunner({ model: built.model, provider: name, mode, effort }) } : built;
+			return built.ok ? { ok: true, runner: modelClientRunner({ model: built.model, provider: name, mode, effort, cache }) } : built;
 		},
 	};
 }

@@ -80,13 +80,14 @@ function recordingSend(replies: Response[], sent: Sent[]): Send {
 }
 
 async function call(tokens: OpenAITokens, replies: Response[], sent: Sent[]) {
-	const built = subscriptionMode(tokens, recordingSend(replies, sent)).model(CONFIG, "gpt-plan");
+	const mode = subscriptionMode(tokens, recordingSend(replies, sent));
+	const built = mode.model(CONFIG, "gpt-plan");
 
 	if (!built.ok) {
 		throw new Error(built.error);
 	}
 
-	return callModel({ model: built.model, provider: "openai", mode: "subscription", effort: "" }, REQUEST);
+	return callModel({ model: built.model, provider: "openai", mode: "subscription", effort: "", cache: mode.cache }, REQUEST);
 }
 
 test("sends the token, store false, the system prompt as instructions, and the cache key", async () => {

@@ -1,14 +1,13 @@
 // Tests for model/client.ts, with the AI SDK's mock model in place of a
 // provider, and fake timers for the retries.
 
-import { createAnthropic } from "@ai-sdk/anthropic";
 import { APICallError } from "ai";
 import { MockLanguageModelV4 } from "ai/test";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import type { Effort, Provider } from "../../src/config.js";
 import type { RunMode } from "../../src/model/providers/provider.js";
 import { USAGE, done, partsOf, reply, replying, stream } from "./mock-model.js";
-import { type ModelRequest, type ModelTarget, type ToolDefinition, callModel, isCallMode } from "../../src/model/client.js";
+import { type Cache, type ModelRequest, type ModelTarget, type ToolDefinition, callModel, isCallMode } from "../../src/model/client.js";
 
 const END_TURN: ToolDefinition = {
 	name: "end_turn",
@@ -72,7 +71,7 @@ test("sends the system prompt, the messages, and the tools", async () => {
 	const [call] = model.doStreamCalls;
 
 	expect(call.prompt).toEqual([
-		{ role: "system", content: "You play Civilization VI.", providerOptions: ANTHROPIC_CACHE },
+		{ role: "system", content: "You play Civilization VI." },
 		{ role: "user", content: [{ type: "text", text: "Your turn." }] },
 	]);
 	expect(call.tools).toEqual([expect.objectContaining({
@@ -83,44 +82,24 @@ test("sends the system prompt, the messages, and the tools", async () => {
 	})]);
 });
 
-const ANTHROPIC_CACHE = { anthropic: { cacheControl: { type: "ephemeral" } } };
-
-test("sends the cache key as OpenAI's prompt cache key, and none without one", async () => {
+test("sends the target's cache options for the cache key, on the system prompt and the call", async () => {
 	const model = replying(done);
+	const cache: Cache = (key) => ({ system: { test: { on: "system", key } }, call: { test: { on: "call", key } } });
 
-	await callModel(target(model), { ...REQUEST, cacheKey: "player-0" });
-	await callModel(target(model), REQUEST);
-
-	expect(model.doStreamCalls.map(({ providerOptions }) => providerOptions)).toEqual([{ ...ANTHROPIC_CACHE, openai: { promptCacheKey: "player-0" } }, ANTHROPIC_CACHE]);
-});
-
-test("marks Anthropic cache breakpoints on the system prompt and the request", async () => {
-	const model = replying(done);
-
-	await callModel(target(model), REQUEST);
+	await callModel({ ...target(model), cache }, { ...REQUEST, cacheKey: "player-0" });
 
 	const [call] = model.doStreamCalls;
 
-	expect(call.prompt[0]).toEqual({ role: "system", content: "You play Civilization VI.", providerOptions: ANTHROPIC_CACHE });
-	expect(call.providerOptions).toEqual(ANTHROPIC_CACHE);
+	expect(call.prompt[0]).toEqual({ role: "system", content: "You play Civilization VI.", providerOptions: { test: { on: "system", key: "player-0" } } });
+	expect(call.providerOptions).toEqual({ test: { on: "call", key: "player-0" } });
 });
 
-test("Anthropic's package sends the breakpoints in the request body", async () => {
-	let body: Record<string, unknown> = {};
+test("sends no cache options for a target without them", async () => {
+	const model = replying(done);
 
-	const model = createAnthropic({
-		apiKey: "test-key",
-		fetch: (_input, init) => {
-			body = JSON.parse(String(init?.body)) as Record<string, unknown>;
+	await callModel(target(model), { ...REQUEST, cacheKey: "player-0" });
 
-			return Promise.resolve(new Response(JSON.stringify({ type: "error", error: { type: "invalid_request_error", message: "Stop here" } }), { status: 400 }));
-		},
-	})("claude-test");
-
-	await callModel({ model, provider: "anthropic", mode: "api-key", effort: "" }, REQUEST);
-
-	expect(body.cache_control).toEqual({ type: "ephemeral" });
-	expect(body.system).toEqual([{ type: "text", text: "You play Civilization VI.", cache_control: { type: "ephemeral" } }]);
+	expect(model.doStreamCalls[0].providerOptions).toBeUndefined();
 });
 
 test("leaves the provider's effort when the effort is blank", async () => {

@@ -3,6 +3,7 @@
 // the game. docs/design/core/run-modes.md has the design.
 
 import { type Config, KEY_VARIABLES, type Provider } from "../../config.js";
+import type { Cache } from "../client.js";
 import type { Lister } from "../list-models.js";
 import { type Credential, type Factory, credentialMode } from "./mode.js";
 import type { CallModeSupport } from "./provider.js";
@@ -21,6 +22,6 @@ function apiKeyCredential(name: Provider): Credential<string> {
 	};
 }
 
-export function apiKeyMode(name: Provider, factory: Factory<string>, lister: Lister): CallModeSupport {
-	return credentialMode(name, "api-key", apiKeyCredential(name), factory, lister);
+export function apiKeyMode(name: Provider, factory: Factory<string>, lister: Lister, cache?: Cache): CallModeSupport {
+	return credentialMode(name, "api-key", apiKeyCredential(name), factory, lister, cache);
 }
