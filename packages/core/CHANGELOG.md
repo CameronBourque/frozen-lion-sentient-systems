@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.50.12](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.50.11...core-v0.50.12) (2026-12-04)
+
+
+### Bug Fixes
+
+* **core:** make model calls hit the prompt cache ([#222](https://github.com/CameronBourque/frozen-lion-sentient-systems/issues/222)) ([015e93a](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/015e93ad92d3520b6dd7f44892521703ce5a61cb))
+
 ## [0.50.11](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.50.10...core-v0.50.11) (2026-12-04)
 
 
