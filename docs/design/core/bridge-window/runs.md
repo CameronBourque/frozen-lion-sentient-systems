@@ -1,0 +1,22 @@
+# Runs
+
+How **Start**, **Stop**, and **Quit** start, end, and resume runs, while the bridge stays open between them. Part of the [bridge window](README.md).
+
+## Start and stop
+
+A run is one press of **Start**, from start to stop. When a run stops, the bridge stays open, still connected to the game.
+
+**Start** builds a new turn signal for the chosen model, sets the run's spend to zero, and calls `SentientSystems_Resync()`.
+
+The resync prints `AGENT_TURN` for the turn in progress, so the agent picks up where the last run left it, as a restart of the bridge does today. **Start** is the same button for a first start and a resume.
+
+**Stop** ends the run as the [stop key](../../agents/turn-loop/stopping.md) does. It aborts the model call, waits for the Lua command in progress, and sends no end turn. The tuner connection stays open. A spending limit, the [turn count](limits.md), or a plan's usage limit ends the run the same way.
+
+**Quit** in the tray menu stops the run and then exits. Closing the window doesn't stop anything.
+
+## Decisions
+
+| Decision | Reason |
+| --- | --- |
+| A run is one press of **Start**, and the run spending limits count one run | The bridge now stays open between runs, possibly for days. A limit for one start of the bridge would stop runs the user started much later |
+| The bridge stays open, still connected, after a run stops | **Start** resumes without a restart or a new tuner connection, and the resync already finds the turn in progress |

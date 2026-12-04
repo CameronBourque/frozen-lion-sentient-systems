@@ -14,7 +14,7 @@ This phase gives the bridge a window, so you set up and control an agent without
 - A status view: the turn, the agent's actions, the cost so far, and the newest log lines
 - A console redesign on the shared layer: keys that run the window's buttons and switch its toggles, such as start, stop, and the limits, in place of the prompts that only the console has
 
-Design: [core/bridge-window.md](../../design/core/bridge-window.md), [core/run-modes.md](../../design/core/run-modes.md), [core/picker.md](../../design/core/picker.md), [core/settings.md](../../design/core/settings.md), [core/subscription-token.md](../../design/core/subscription-token.md), [agents/turn-loop/stopping.md](../../design/agents/turn-loop/stopping.md), [core/logs.md](../../design/core/logs.md).
+Design: [core/bridge-window/](../../design/core/bridge-window/README.md), [core/run-modes.md](../../design/core/run-modes.md), [core/picker.md](../../design/core/picker.md), [core/settings.md](../../design/core/settings.md), [core/subscription-token.md](../../design/core/subscription-token.md), [agents/turn-loop/stopping.md](../../design/agents/turn-loop/stopping.md), [core/logs.md](../../design/core/logs.md).
 
 ## Steps
 
