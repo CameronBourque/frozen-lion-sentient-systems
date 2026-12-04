@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.52.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.51.0...core-v0.52.0) (2026-12-04)
+
+
+### Features
+
+* **core:** write the game's replay data when the bridge stops ([#231](https://github.com/CameronBourque/frozen-lion-sentient-systems/issues/231)) ([4c7415d](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/4c7415d94ad0de6da20739fafd03c1589479ead8))
+
 ## [0.51.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.50.14...core-v0.51.0) (2026-12-04)
 
 
