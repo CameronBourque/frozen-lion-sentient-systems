@@ -30,6 +30,7 @@ local RECORDED = {
 	"GetGovernorTree",
 	"GetPlacement",
 	"GetMetrics",
+	"GetReplayData",
 	"GetCityRoutes",
 	"GetGreatWorkMoves",
 	"MoveUnit",

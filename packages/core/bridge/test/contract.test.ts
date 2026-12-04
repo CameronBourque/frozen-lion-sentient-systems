@@ -12,6 +12,7 @@ import { END_TURN_RESULT } from "../src/actions/turn.js";
 import { CHOICES } from "../src/choices/choices.js";
 import { PAGE_REPLY, SEARCH, SECTION_REPLY, SECTIONS } from "../src/lookup/lookup.js";
 import { METRICS } from "../src/metrics/metrics.js";
+import { REPLAY } from "../src/metrics/replay.js";
 import { PLACEMENT } from "../src/placement/placement.js";
 import { CITY_ROUTES } from "../src/state/city-routes.js";
 import { GREAT_WORK_MOVES } from "../src/state/great-work-moves.js";
@@ -31,6 +32,7 @@ const CALLS: Record<string, z.ZodType> = {
 	GetGovernorTree: GOVERNOR_TREE,
 	GetPlacement: PLACEMENT,
 	GetMetrics: METRICS,
+	GetReplayData: REPLAY,
 	MoveUnit: ACTION_RESULT,
 	UnitAction: ACTION_RESULT,
 	GetChanged: CHANGED,

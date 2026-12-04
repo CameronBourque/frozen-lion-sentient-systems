@@ -98,6 +98,7 @@
 			<File>Scripts/Metrics/SentientSystemsCore_MetricsEmpire.lua</File>
 			<File>Scripts/Metrics/SentientSystemsCore_MetricsEra.lua</File>
 			<File>Scripts/Metrics/SentientSystemsCore_MetricsVictories.lua</File>
+			<File>Scripts/Metrics/SentientSystemsCore_MetricsReplay.lua</File>
 			<File>Scripts/State/SentientSystemsCore_State.lua</File>
 			<File>Scripts/State/SentientSystemsCore_StateBlockers.lua</File>
 			<File>Scripts/State/SentientSystemsCore_StateCities.lua</File>
@@ -212,6 +213,7 @@
 		<File>Scripts/Metrics/SentientSystemsCore_MetricsEmpire.lua</File>
 		<File>Scripts/Metrics/SentientSystemsCore_MetricsEra.lua</File>
 		<File>Scripts/Metrics/SentientSystemsCore_MetricsVictories.lua</File>
+		<File>Scripts/Metrics/SentientSystemsCore_MetricsReplay.lua</File>
 		<File>Scripts/State/SentientSystemsCore_State.lua</File>
 		<File>Scripts/State/SentientSystemsCore_StateBlockers.lua</File>
 		<File>Scripts/State/SentientSystemsCore_StateCities.lua</File>

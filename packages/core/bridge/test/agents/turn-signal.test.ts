@@ -357,14 +357,15 @@ test("a stop with no turn since the last game load writes no final metrics", asy
 
 const GAME_OVER: CoreEvent = { type: "game_over", turn: 91, victory: "VICTORY_CULTURE", winners: [3] };
 
-// Opens a log file, so the final metrics have a file to go next to, and
-// answers the metrics and the game turn that they read.
+// Opens a log file, so the final metrics and the replay data have a file to go
+// next to, and answers what they read.
 function finalMetricsFile(): string {
 	logger.openFile(path.join(root, "game.log"));
 	answerStash(game, {
 		"SentientSystems_GetState(3)": MINIMAL_STATE,
 		"SentientSystems_EndTurn(3, false)": { ok: true },
 		"SentientSystems_GetMetrics()": { players: [playerMetrics(3, 40), playerMetrics(4, 20)] },
+		"SentientSystems_GetReplayData()": { firstTurn: 1, lastTurn: 91, dataSets: [] },
 	});
 
 	const stash = game.onCommand;
@@ -383,7 +384,7 @@ function finalEndings(file: string): unknown[] {
 	return lines.filter(({ point }) => point === "final").map(({ ending }) => ending);
 }
 
-test("a game over asks the bridge to stop, and the stop writes who won and how on the final lines", async () => {
+test("a game over asks the bridge to stop, and the stop writes who won and how on the final lines, and the replay data", async () => {
 	const file = finalMetricsFile();
 	const reasons: string[] = [];
 	const signal = turnSignal({ ...context(scripted([endTurn()])), onGameOver: (reason) => reasons.push(reason) });
@@ -394,6 +395,7 @@ test("a game over asks the bridge to stop, and the stop writes who won and how o
 
 	expect(reasons).toEqual(["The game ended with VICTORY_CULTURE"]);
 	expect(finalEndings(file)).toEqual([{ victory: "VICTORY_CULTURE", won: true }, { victory: "VICTORY_CULTURE", won: false }]);
+	expect(JSON.parse(fs.readFileSync(path.join(root, "game.replay.json"), "utf8"))).toEqual({ firstTurn: 1, lastTurn: 91, dataSets: [] });
 });
 
 test("a game load forgets how the last game ended", async () => {

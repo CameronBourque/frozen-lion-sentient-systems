@@ -21,7 +21,7 @@ The console prints the local time and `msg`, with `warning: ` or `error: ` in fr
 
   An exit to the main menu starts a new file on the [exit line](mod/lines.md#exit-line), `GAME_EXIT`, so the game's file ends there, and the main menu's lines go to a file of their own until the next load.
 
-  The [metrics lines](../evaluation/metrics-line.md) go to a file next to each log file, with the same name and the ending `.metrics.jsonl`, such as `logs/2026-10-23-181911.metrics.jsonl`.
+  The [metrics lines](../evaluation/metrics-line.md) go to a file next to each log file, with the same name and the ending `.metrics.jsonl`, such as `logs/2026-10-23-181911.metrics.jsonl`. The [replay data](../evaluation/replay-data.md) goes beside them, ending in `.replay.json`.
 
   A config file that fails to load has no folder for logs, so its error goes to the console only. Each write is synchronous. If the folder or the file can't be written, the logger warns once and logs to the console only.
 
