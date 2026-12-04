@@ -50,9 +50,11 @@ A refused request, a network error, or an answer of the wrong shape fails the wh
 
 A request can carry a `cacheKey`. The agent loop sends one key per agent, `player-<id>`. Every call of its turns starts with the same system prompt and tools, and every call in a turn with the same turn message.
 
-The target's `cache` turns the key into the provider's own options, on the system message and on the call. Each provider file has its own, which its run modes put in the target, and `callModel` sends what it returns without knowing the provider:
+The target's `cache` turns the key into the provider's own options, on the system message, on the call, and in the request's headers. Each provider file has its own, which its run modes put in the target, and `callModel` sends what it returns without knowing the provider:
 
-- **OpenAI** sends the key as its prompt cache key, in both run modes. OpenAI sends calls with the same key to the same cache, and calls without one can land on another cache and miss. Without the key, almost no call read from the cache.
+- **OpenAI** sends the key as its prompt cache key, in both run modes. OpenAI sends calls with the same key to the same cache, and calls without one can land on another cache and miss.
+
+  A ChatGPT plan ignores that key and gives each call a random one, so plan mode also sends the key as a `session-id` header, as Codex does. [subscription-token.md](subscription-token.md) has the check that found it.
 - **Anthropic** caches only up to a breakpoint, so every call marks two. One on the system prompt caches it with the tools before it, which a turn's first call reads. One on the call caches up to its last message, which the next call in the turn reads.
 - **xAI** sends the key as its prompt cache key, as OpenAI does.
 - **Google** has none. Gemini caches repeated prompt starts on its own. Its explicit cache is a stored resource the bridge would create and pay to keep.
@@ -79,6 +81,7 @@ It exits with code 1 when the config has errors, no model can be built, the call
 | Two Anthropic breakpoints, on the system prompt and on the call | The request's breakpoint moves to each call's last message, so a turn reads its own calls. The system prompt's stays put across turns, so a new turn message doesn't lose the system prompt and tools. Anthropic allows 4 |
 | Each provider file has its cache options, and the client only sends them | The options are facts about each provider. The client stays one path for every provider, and a provider adds its caching in its own file |
 | No Google cache options | Gemini already caches a repeated start on its own. An explicit cache would add a stored resource to create, renew, and pay for, for a start that the implicit cache already covers |
+| The cache options can set headers | A ChatGPT plan takes its cache key only from a header |
 | One OpenAI prompt cache key per agent, not per turn | The system prompt and tools are the same on every turn, so a turn's first call can still read them from the cache |
 | Cached tokens with no cache price count as plain input, and the log shows a cost only when input and output have prices | Every cached token is still an input token, so the input price is a fair stand-in. Without an input or output price there is nothing to stand in |
 | Retries use the SDK's own retry, with `maxRetries` set to 3 | It already backs off, honors `Retry-After`, and knows which status codes are worth a retry |

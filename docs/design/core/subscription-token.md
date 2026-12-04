@@ -34,6 +34,10 @@ The bridge's loop and the [model client](model-client.md) stay the same. The pro
   The model's base URL is fixed to `https://api.openai.com/v1`, so an `OPENAI_BASE_URL` set for the API key mode can't send the plan's token to another server.
 
   A middleware sends each call to the Responses API with `store: false` and moves the system prompt from the messages to `instructions`. It also marks a usage limit as not to retry, since every retry fails until the plan resets. Each call streams, with none of the fields the plan rejects.
+
+  The plan ignores the body's `prompt_cache_key` and gives each call a random key, so almost no call read from the cache. Plan mode also sends the key as a `session-id` header, as Codex does.
+
+  A check on 2026-12-04 sent one prompt 3 times each way. With the header, the second and third calls read 4,736 of 4,834 tokens from the cache, and without it none did.
 - **Model list.** The picker lists the models right after `signIn`, so the list's request uses that token.
 
   `SUBSCRIPTION_LISTER` in `src/model/providers/openai.ts` reads `/v1/models`, which has its own reply shape on a plan. It keeps the entries whose `visibility` is `list`, in OpenAI's order, with `display_name` as the name.
@@ -56,6 +60,7 @@ The bridge's loop and the [model client](model-client.md) stay the same. The pro
 | The plan model's API key is a function that returns the current token | The picker builds the model once, and a game lasts longer than the hour a token lasts. A fixed placeholder key would need a `fetch` to replace it on every request |
 | The plan model's base URL is fixed | The SDK reads `OPENAI_BASE_URL`, which a user may set for a proxy in the API key mode. The plan's token is for OpenAI only |
 | The system prompt goes in `instructions`, not a `developer` message | Both have the same authority, and OpenAI's own clients use `instructions`. It always comes first, apart from the messages the bridge may trim |
+| The plan's cache key goes in a `session-id` header too | The plan uses only the header's key. The body's key stays for when the plan starts to read it |
 | The plan's request rules live in a middleware on the model | `callModel` stays the same in every run mode, and OpenAI's plan rules stay in OpenAI's file |
 | The sign-in code is OpenAI's own until a second plan provider exists | [Plan access](../../findings/plan-access/README.md) finds no second provider, and OpenAI's flow is unusual. A second one moves the callback server and PKCE to a shared file, and OpenAI's URLs, scopes, and refresh codes to a description object, like a lister |
 | The browser opens with `rundll32 url.dll,FileProtocolHandler` on Windows | `start` runs through `cmd`, which reads each `&` in the sign-in URL as a new command |

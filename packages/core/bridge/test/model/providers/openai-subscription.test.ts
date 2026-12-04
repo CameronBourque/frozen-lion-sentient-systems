@@ -22,6 +22,7 @@ const REQUEST: ModelRequest = {
 interface Sent {
 	url: string;
 	authorization: string | null;
+	sessionId: string | null;
 	body: Record<string, unknown>;
 }
 
@@ -72,6 +73,7 @@ function recordingSend(replies: Response[], sent: Sent[]): Send {
 		sent.push({
 			url: String(input),
 			authorization: new Headers(init?.headers).get("Authorization"),
+			sessionId: new Headers(init?.headers).get("session-id"),
 			body: JSON.parse(String(init?.body)) as Record<string, unknown>,
 		});
 
@@ -90,13 +92,14 @@ async function call(tokens: OpenAITokens, replies: Response[], sent: Sent[]) {
 	return callModel({ model: built.model, provider: "openai", mode: "subscription", effort: "", cache: mode.cache }, REQUEST);
 }
 
-test("sends the token, store false, the system prompt as instructions, and the cache key", async () => {
+test("sends the token, store false, the system prompt as instructions, and the cache key in the body and as session-id", async () => {
 	const sent: Sent[] = [];
 
 	await call(fakeTokens(["token-1"]), [json({ error: { message: "Bad request" } }, 400)], sent);
 
 	expect(sent[0].url).toBe("https://api.openai.com/v1/responses");
 	expect(sent[0].authorization).toBe("Bearer token-1");
+	expect(sent[0].sessionId).toBe("player-0");
 	expect(sent[0].body).toMatchObject({ model: "gpt-plan", store: false, stream: true, instructions: "You play Civilization VI.", prompt_cache_key: "player-0" });
 	expect(sent[0].body.input).toEqual([{ role: "user", content: [{ type: "input_text", text: "Your turn." }] }]);
 });
