@@ -9,6 +9,12 @@ import type { RunMode } from "./providers/provider.js";
 // Retries after a rate limit or a server error, with backoff from 2 seconds.
 const MAX_RETRIES = 3;
 
+// Anthropic caches only up to a breakpoint. One on the system prompt caches it
+// with the tools before it, which a turn's first call reads. The same option
+// on the request caches up to its last message, which the next call in the
+// turn reads. Other providers ignore Anthropic's options.
+const ANTHROPIC_CACHE = { anthropic: { cacheControl: { type: "ephemeral" } } };
+
 // A tool the model may call. The input schema is JSON Schema, which the MCP
 // tools already have.
 export interface ToolDefinition {
@@ -197,11 +203,10 @@ export async function callModel({ model, provider, mode, effort }: ModelTarget, 
 		const result = streamText({
 			model,
 			reasoning: effort === "" ? undefined : effort,
-			instructions: request.system,
+			instructions: { role: "system", content: request.system, providerOptions: ANTHROPIC_CACHE },
 			messages: request.messages,
 			tools: toToolSet(request.tools),
-			// Other providers ignore OpenAI's options.
-			providerOptions: request.cacheKey === undefined ? undefined : { openai: { promptCacheKey: request.cacheKey } },
+			providerOptions: { ...ANTHROPIC_CACHE, ...(request.cacheKey === undefined ? {} : { openai: { promptCacheKey: request.cacheKey } }) },
 			maxRetries: MAX_RETRIES,
 			abortSignal: request.signal,
 			onError: ({ error }) => {

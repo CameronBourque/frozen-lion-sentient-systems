@@ -52,6 +52,8 @@ A request can carry a `cacheKey`, which goes to OpenAI as its prompt cache key. 
 
 The agent loop sends one key per agent, `player-<id>`. Every call of its turns starts with the same system prompt and tools, and every call in a turn with the same turn message. Without the key, almost no call read from the cache.
 
+Anthropic caches only up to a breakpoint, so every call marks two. One on the system prompt caches it with the tools before it, which a turn's first call reads. One on the request caches up to its last message, which the next call in the turn reads. Other providers ignore them.
+
 A cache read or write with no cache price counts as plain input, at the input price. When the call used input or output with no price, the record has no cost.
 
 ## Checking a model
@@ -71,6 +73,7 @@ It exits with code 1 when the config has errors, no model can be built, the call
 | An empty key fails before the SDK sees it | The SDK falls back to its own environment variable, such as `GOOGLE_GENERATIVE_AI_API_KEY`, when the key is empty. The bridge reads only the variables in [settings.md](settings.md), so the log always says where a key came from |
 | The effort levels are a record checked against the SDK's `reasoning` type | The SDK exports the levels only as a type. A record needs every level and allows no others, so typecheck fails when an SDK update adds or drops one |
 | The model lists come from each provider's API, with `fetch` | The SDK packages hold their model names only as types. `fetch` is in Node, so the lists need no package |
+| Two Anthropic breakpoints, on the system prompt and on the request | The request's breakpoint moves to each call's last message, so a turn reads its own calls. The system prompt's stays put across turns, so a new turn message doesn't lose the system prompt and tools. Anthropic allows 4 |
 | One OpenAI prompt cache key per agent, not per turn | The system prompt and tools are the same on every turn, so a turn's first call can still read them from the cache |
 | Cached tokens with no cache price count as plain input, and the log shows a cost only when input and output have prices | Every cached token is still an input token, so the input price is a fair stand-in. Without an input or output price there is nothing to stand in |
 | Retries use the SDK's own retry, with `maxRetries` set to 3 | It already backs off, honors `Retry-After`, and knows which status codes are worth a retry |

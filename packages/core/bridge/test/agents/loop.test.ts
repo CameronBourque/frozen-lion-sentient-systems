@@ -95,8 +95,8 @@ test("sends the system prompt and the turn message, and ends when end_turn goes 
 
 	const [system, turn] = model.doStreamCalls[0].prompt;
 
-	expect(system).toEqual({ role: "system", content: SYSTEM });
-	expect(model.doStreamCalls[0].providerOptions).toEqual({ openai: { promptCacheKey: "player-3" } });
+	expect(system).toMatchObject({ role: "system", content: SYSTEM });
+	expect(model.doStreamCalls[0].providerOptions).toMatchObject({ openai: { promptCacheKey: "player-3" } });
 	expect(turn).toMatchObject({ role: "user", content: [{ type: "text", text: expect.stringContaining("# Turn 1") as unknown }] });
 	expect(lua().some((text) => text.includes("SentientSystems_EndTurn(3, true)"))).toBe(true);
 });
