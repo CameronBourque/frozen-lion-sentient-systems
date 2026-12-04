@@ -1,6 +1,6 @@
 {
   "name": "@sentient-systems/bridge",
-  "version": "0.50.13",
+  "version": "0.50.14",
   "private": true,
   "license": "Apache-2.0",
   "type": "module",

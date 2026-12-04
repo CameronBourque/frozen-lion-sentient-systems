@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.50.14](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.50.13...core-v0.50.14) (2026-12-04)
+
+
+### Bug Fixes
+
+* **core:** play a turn whose signal comes while the last one ends ([#226](https://github.com/CameronBourque/frozen-lion-sentient-systems/issues/226)) ([17887d3](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/17887d33028c837854a5e4fd7230fac89d152b8b))
+
 ## [0.50.13](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.50.12...core-v0.50.13) (2026-12-04)
 
 
