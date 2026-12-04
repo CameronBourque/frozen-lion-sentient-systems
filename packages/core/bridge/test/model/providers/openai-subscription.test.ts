@@ -16,6 +16,7 @@ const REQUEST: ModelRequest = {
 	system: "You play Civilization VI.",
 	messages: [{ role: "user", content: "Your turn." }],
 	tools: [],
+	cacheKey: "player-0",
 };
 
 interface Sent {
@@ -79,23 +80,24 @@ function recordingSend(replies: Response[], sent: Sent[]): Send {
 }
 
 async function call(tokens: OpenAITokens, replies: Response[], sent: Sent[]) {
-	const built = subscriptionMode(tokens, recordingSend(replies, sent)).model(CONFIG, "gpt-plan");
+	const mode = subscriptionMode(tokens, recordingSend(replies, sent));
+	const built = mode.model(CONFIG, "gpt-plan");
 
 	if (!built.ok) {
 		throw new Error(built.error);
 	}
 
-	return callModel({ model: built.model, provider: "openai", mode: "subscription", effort: "" }, REQUEST);
+	return callModel({ model: built.model, provider: "openai", mode: "subscription", effort: "", cache: mode.cache }, REQUEST);
 }
 
-test("sends the token, store false, and the system prompt as instructions", async () => {
+test("sends the token, store false, the system prompt as instructions, and the cache key", async () => {
 	const sent: Sent[] = [];
 
 	await call(fakeTokens(["token-1"]), [json({ error: { message: "Bad request" } }, 400)], sent);
 
 	expect(sent[0].url).toBe("https://api.openai.com/v1/responses");
 	expect(sent[0].authorization).toBe("Bearer token-1");
-	expect(sent[0].body).toMatchObject({ model: "gpt-plan", store: false, stream: true, instructions: "You play Civilization VI." });
+	expect(sent[0].body).toMatchObject({ model: "gpt-plan", store: false, stream: true, instructions: "You play Civilization VI.", prompt_cache_key: "player-0" });
 	expect(sent[0].body.input).toEqual([{ role: "user", content: [{ type: "input_text", text: "Your turn." }] }]);
 });
 

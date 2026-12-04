@@ -7,7 +7,7 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import type { Effort, Provider } from "../../src/config.js";
 import type { RunMode } from "../../src/model/providers/provider.js";
 import { USAGE, done, partsOf, reply, replying, stream } from "./mock-model.js";
-import { type ModelRequest, type ModelTarget, type ToolDefinition, callModel, isCallMode } from "../../src/model/client.js";
+import { type Cache, type ModelRequest, type ModelTarget, type ToolDefinition, callModel, isCallMode } from "../../src/model/client.js";
 
 const END_TURN: ToolDefinition = {
 	name: "end_turn",
@@ -80,6 +80,26 @@ test("sends the system prompt, the messages, and the tools", async () => {
 		description: "Ends the turn.",
 		inputSchema: END_TURN.inputSchema,
 	})]);
+});
+
+test("sends the target's cache options for the cache key, on the system prompt and the call", async () => {
+	const model = replying(done);
+	const cache: Cache = (key) => ({ system: { test: { on: "system", key } }, call: { test: { on: "call", key } } });
+
+	await callModel({ ...target(model), cache }, { ...REQUEST, cacheKey: "player-0" });
+
+	const [call] = model.doStreamCalls;
+
+	expect(call.prompt[0]).toEqual({ role: "system", content: "You play Civilization VI.", providerOptions: { test: { on: "system", key: "player-0" } } });
+	expect(call.providerOptions).toEqual({ test: { on: "call", key: "player-0" } });
+});
+
+test("sends no cache options for a target without them", async () => {
+	const model = replying(done);
+
+	await callModel(target(model), { ...REQUEST, cacheKey: "player-0" });
+
+	expect(model.doStreamCalls[0].providerOptions).toBeUndefined();
 });
 
 test("leaves the provider's effort when the effort is blank", async () => {

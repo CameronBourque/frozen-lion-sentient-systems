@@ -1,9 +1,11 @@
-// Tests for model/providers/anthropic.ts: its model list, with a fake fetch,
-// and the flag on the Agent SDK mode.
+// Tests for model/providers/anthropic.ts: its model list and its cache
+// breakpoints, with a fake fetch, and the flag on the Agent SDK mode.
 
+import { createAnthropic } from "@ai-sdk/anthropic";
 import { expect, test } from "vitest";
+import { callModel } from "../../../src/model/client.js";
 import { anthropic } from "../../../src/model/providers/anthropic.js";
-import type { ModeSupport } from "../../../src/model/providers/provider.js";
+import type { CallModeSupport, ModeSupport } from "../../../src/model/providers/provider.js";
 import { type Call, fakeFetch } from "../fake-fetch.js";
 import { configWithKeys } from "../fake-providers.js";
 
@@ -32,4 +34,24 @@ test("has no Agent SDK mode while the flag is off, as it ships", () => {
 
 test("has the Agent SDK mode with the flag on", () => {
 	expect(anthropic(true).modes["agent-sdk"]).toBeDefined();
+});
+
+test("the API key mode marks cache breakpoints, which the package sends in the request body", async () => {
+	let body: Record<string, unknown> = {};
+
+	const model = createAnthropic({
+		apiKey: "test-key",
+		fetch: (_input, init) => {
+			body = JSON.parse(String(init?.body)) as Record<string, unknown>;
+
+			return Promise.resolve(new Response(JSON.stringify({ type: "error", error: { type: "invalid_request_error", message: "Stop here" } }), { status: 400 }));
+		},
+	})("claude-test");
+
+	const { cache } = anthropic().modes["api-key"] as CallModeSupport;
+
+	await callModel({ model, provider: "anthropic", mode: "api-key", effort: "", cache }, { system: "You play Civilization VI.", messages: [{ role: "user", content: "Your turn." }], tools: [] });
+
+	expect(body.cache_control).toEqual({ type: "ephemeral" });
+	expect(body.system).toEqual([{ type: "text", text: "You play Civilization VI.", cache_control: { type: "ephemeral" } }]);
 });

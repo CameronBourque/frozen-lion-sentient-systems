@@ -3,6 +3,7 @@
 
 import { createXai } from "@ai-sdk/xai";
 import { z } from "zod";
+import type { Cache } from "../client.js";
 import type { Lister } from "../list-models.js";
 import { apiKeyMode } from "./api-key.js";
 import type { ProviderDef } from "./provider.js";
@@ -23,9 +24,13 @@ const API_KEY_LISTER: Lister = {
 	}),
 };
 
+// xAI caches prompt starts on its own, and sends calls with the same prompt
+// cache key to the same cache, as OpenAI does.
+const xaiCache: Cache = (key) => key === undefined ? {} : { call: { xai: { promptCacheKey: key } } };
+
 export const xai: ProviderDef = {
 	name: "xai",
 	modes: {
-		"api-key": apiKeyMode("xai", (apiKey) => createXai({ apiKey }), API_KEY_LISTER),
+		"api-key": apiKeyMode("xai", (apiKey) => createXai({ apiKey }), API_KEY_LISTER, xaiCache),
 	},
 };

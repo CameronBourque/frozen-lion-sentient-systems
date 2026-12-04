@@ -4,7 +4,7 @@
 import { createOpenAI } from "@ai-sdk/openai";
 import { APICallError, type LanguageModelMiddleware, wrapLanguageModel } from "ai";
 import { z } from "zod";
-import { USAGE_LIMIT_CODE, hasCode } from "../client.js";
+import { type Cache, USAGE_LIMIT_CODE, hasCode } from "../client.js";
 import type { Lister } from "../list-models.js";
 import type { Logger } from "../../log.js";
 import { openBrowser } from "../sign-in/browser.js";
@@ -54,6 +54,10 @@ const SUBSCRIPTION_LISTER: Lister = {
 			.map(({ slug, display_name }) => ({ id: slug, name: display_name })),
 	}),
 };
+
+// OpenAI sends calls with the same prompt cache key to the same cache, where
+// calls without one may land on another cache and miss.
+const openAICache: Cache = (key) => key === undefined ? {} : { call: { openai: { promptCacheKey: key } } };
 
 export type Send = (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 
@@ -140,7 +144,7 @@ function subscriptionMode(tokens: OpenAITokens, send: Send): CallModeSupport {
 		middleware: SUBSCRIPTION_MIDDLEWARE,
 	});
 
-	return credentialMode("openai", "subscription", subscriptionCredential(tokens), factory, SUBSCRIPTION_LISTER);
+	return credentialMode("openai", "subscription", subscriptionCredential(tokens), factory, SUBSCRIPTION_LISTER, openAICache);
 }
 
 // The folder is the config file's, where the plan's tokens are saved. A test
@@ -152,7 +156,7 @@ export function openai(folder: string, log: Pick<Logger, "info" | "warn">, plan:
 	return {
 		name: "openai",
 		modes: {
-			"api-key": apiKeyMode("openai", (apiKey) => createOpenAI({ apiKey }), API_KEY_LISTER),
+			"api-key": apiKeyMode("openai", (apiKey) => createOpenAI({ apiKey }), API_KEY_LISTER, openAICache),
 			subscription: {
 				...subscriptionMode(tokens, plan.send ?? fetch),
 				signIn: { label: "Continue with ChatGPT", run: () => signIn(tokens, { ...io, get: (url) => fetch(url), openBrowser: (url) => openBrowser(url) }) },

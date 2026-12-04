@@ -4,7 +4,7 @@
 import type { LanguageModel } from "ai";
 import type { AgentRunner } from "../../agents/runners/shared.js";
 import type { Config, Provider } from "../../config.js";
-import type { CallMode } from "../client.js";
+import type { Cache, CallMode } from "../client.js";
 import type { Fetch, ListResult } from "../list-models.js";
 import type { SecretResult } from "./mode.js";
 
@@ -69,9 +69,10 @@ export interface ModeSupport {
 }
 
 // A mode the model client calls also builds the model on its own, for a
-// single call.
+// single call, and has its provider's cache options, if any.
 export interface CallModeSupport extends ModeSupport {
 	model: (config: Config, modelId: string) => ModelResult;
+	cache?: Cache;
 }
 
 export type ModeSupports = { [Mode in RunMode]?: Mode extends CallMode ? CallModeSupport : ModeSupport };

@@ -12,7 +12,7 @@ import { modelClientRunner } from "../../src/agents/runners/model-client-runner.
 import { noSpend } from "../../src/agents/spend.js";
 import { DEFAULT_LIMITS, type Limits, type ModelSetting } from "../../src/config.js";
 import { NO_MODEL } from "../no-model.js";
-import { USAGE_LIMIT_CODE } from "../../src/model/client.js";
+import { type Cache, USAGE_LIMIT_CODE } from "../../src/model/client.js";
 import { Logger } from "../../src/log.js";
 import { addJournalEntry } from "../../src/memory/store.js";
 import { type TunerClient, TunerTimeoutError } from "../../src/tuner/client.js";
@@ -52,8 +52,11 @@ function agent(first = false): Promise<Agent> {
 	return testAgent(client, logger, folder, first);
 }
 
+// Cache options that show the key the runner sent.
+const CACHE: Cache = (key) => ({ call: { test: { key } } });
+
 function context(model: MockLanguageModelV4, limits: Partial<Limits> = {}, setting: ModelSetting = NO_MODEL): LoopContext {
-	return { client, logger, runner: modelClientRunner({ model, provider: "anthropic", mode: "api-key", effort: "" }), model: setting, journalEntries: 5, limits: { ...DEFAULT_LIMITS, ...limits }, runSpend: noSpend(), now: () => new Date("2026-11-25T12:00:00Z") };
+	return { client, logger, runner: modelClientRunner({ model, provider: "anthropic", mode: "api-key", effort: "", cache: CACHE }), model: setting, journalEntries: 5, limits: { ...DEFAULT_LIMITS, ...limits }, runSpend: noSpend(), now: () => new Date("2026-11-25T12:00:00Z") };
 }
 
 function endTurn(id: string, force: boolean): Content {
@@ -95,7 +98,8 @@ test("sends the system prompt and the turn message, and ends when end_turn goes 
 
 	const [system, turn] = model.doStreamCalls[0].prompt;
 
-	expect(system).toEqual({ role: "system", content: SYSTEM });
+	expect(system).toMatchObject({ role: "system", content: SYSTEM });
+	expect(model.doStreamCalls[0].providerOptions).toEqual({ test: { key: "player-3" } });
 	expect(turn).toMatchObject({ role: "user", content: [{ type: "text", text: expect.stringContaining("# Turn 1") as unknown }] });
 	expect(lua().some((text) => text.includes("SentientSystems_EndTurn(3, true)"))).toBe(true);
 });

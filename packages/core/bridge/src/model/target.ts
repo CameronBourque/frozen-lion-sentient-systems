@@ -49,5 +49,5 @@ export function modelTarget(config: Config, mode: RunMode, offered: ProviderDef[
 	const { id, effort } = config.model;
 	const built = found.support.model(config, id);
 
-	return built.ok ? { ok: true, target: { model: built.model, provider: found.provider, mode, effort } } : built;
+	return built.ok ? { ok: true, target: { model: built.model, provider: found.provider, mode, effort, cache: found.support.cache } } : built;
 }

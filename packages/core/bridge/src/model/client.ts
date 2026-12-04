@@ -1,7 +1,7 @@
 // Calls a model through the Vercel AI SDK, so any provider works the same.
 // The caller runs the tools. docs/design/core/model-client.md has the design.
 
-import { APICallError, type JSONSchema7, type LanguageModel, type ModelMessage, RetryError, type ToolSet, jsonSchema, streamText, tool } from "ai";
+import { APICallError, type JSONSchema7, type LanguageModel, type ModelMessage, RetryError, type SystemModelMessage, type ToolSet, jsonSchema, streamText, tool } from "ai";
 import { z } from "zod";
 import { type Effort, KEY_VARIABLES, type Provider } from "../config.js";
 import type { RunMode } from "./providers/provider.js";
@@ -17,11 +17,14 @@ export interface ToolDefinition {
 	inputSchema: JSONSchema7;
 }
 
+// cacheKey ties calls that share a start to one prompt cache. The target's
+// cache options say how its provider uses it.
 export interface ModelRequest {
 	system: string;
 	messages: ModelMessage[];
 	tools: ToolDefinition[];
 	signal?: AbortSignal;
+	cacheKey?: string;
 }
 
 export interface ToolCall {
@@ -70,13 +73,28 @@ export function isCallMode(mode: RunMode): mode is CallMode {
 	return mode in AUTH_FIXES;
 }
 
+// What a provider sends to read and write its prompt cache, on the system
+// message and on the call, for a request's cache key. Each provider file has
+// its own, and a provider that caches on its own has none.
+// The SDK exports its provider options type only on its messages.
+type ProviderOptions = SystemModelMessage["providerOptions"];
+
+export interface CacheOptions {
+	system?: ProviderOptions;
+	call?: ProviderOptions;
+}
+
+export type Cache = (key: string | undefined) => CacheOptions;
+
 // The model, its provider for the messages, the run mode for the auth
-// message, and the effort, where blank leaves the provider's default.
+// message, the effort, where blank leaves the provider's default, and the
+// provider's cache options.
 export interface ModelTarget {
 	model: LanguageModel;
 	provider: Provider;
 	mode: CallMode;
 	effort: Effort | "";
+	cache?: Cache;
 }
 
 export const SUBSCRIPTION_USAGE_URL = "https://chatgpt.com/settings/usage";
@@ -186,16 +204,18 @@ function modelFailure(provider: Provider, mode: CallMode, error: unknown): Model
 // Streams the call, because a ChatGPT plan takes only streamed calls. The SDK
 // retries only before the stream starts, and passes a later error to onError
 // instead of throwing it.
-export async function callModel({ model, provider, mode, effort }: ModelTarget, request: ModelRequest): Promise<ModelResult> {
+export async function callModel({ model, provider, mode, effort, cache }: ModelTarget, request: ModelRequest): Promise<ModelResult> {
 	let streamError: { error: unknown } | undefined;
+	const cacheOptions = cache?.(request.cacheKey) ?? {};
 
 	try {
 		const result = streamText({
 			model,
 			reasoning: effort === "" ? undefined : effort,
-			instructions: request.system,
+			instructions: { role: "system", content: request.system, providerOptions: cacheOptions.system },
 			messages: request.messages,
 			tools: toToolSet(request.tools),
+			providerOptions: cacheOptions.call,
 			maxRetries: MAX_RETRIES,
 			abortSignal: request.signal,
 			onError: ({ error }) => {

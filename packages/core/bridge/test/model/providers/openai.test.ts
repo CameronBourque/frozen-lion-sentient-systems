@@ -2,7 +2,7 @@
 // on a ChatGPT plan, with a fake fetch.
 
 import { expect, test } from "vitest";
-import type { ModeSupport } from "../../../src/model/providers/provider.js";
+import type { CallModeSupport, ModeSupport } from "../../../src/model/providers/provider.js";
 import { type Call, fakeFetch } from "../fake-fetch.js";
 import { configWithKeys, realProviders } from "../fake-providers.js";
 
@@ -56,4 +56,13 @@ test("fails on an answer of the wrong shape", async () => {
 	const result = await mode.listModels(CONFIG, fakeFetch({ [URL]: { models: [] } }));
 
 	expect(result).toMatchObject({ ok: false, error: expect.stringMatching(/^Couldn't list the openai models: /) as unknown });
+});
+
+test("sends the cache key as the prompt cache key, in both modes", () => {
+	const modes = realProviders().find(({ name }) => name === "openai")?.modes;
+
+	for (const mode of [modes?.["api-key"], modes?.subscription] as CallModeSupport[]) {
+		expect(mode.cache?.("player-0")).toEqual({ call: { openai: { promptCacheKey: "player-0" } } });
+		expect(mode.cache?.(undefined)).toEqual({});
+	}
 });
