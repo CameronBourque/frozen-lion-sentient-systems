@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.51.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.50.14...core-v0.51.0) (2026-12-04)
+
+
+### Features
+
+* **core:** write the final metrics when the game ends ([#228](https://github.com/CameronBourque/frozen-lion-sentient-systems/issues/228)) ([31df158](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/31df15816c8518eec9a1ebada35c11a0f92b2f6d))
+
 ## [0.50.14](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.50.13...core-v0.50.14) (2026-12-04)
 
 
