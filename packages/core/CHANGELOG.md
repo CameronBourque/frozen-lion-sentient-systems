@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.50.11](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.50.10...core-v0.50.11) (2026-12-04)
+
+
+### Bug Fixes
+
+* **core:** stop the run on a stopped turn, and retry model outages ([#220](https://github.com/CameronBourque/frozen-lion-sentient-systems/issues/220)) ([33223ad](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/33223ad65b6036e61e3e737d8df24bd182ccda86))
+
 ## [0.50.10](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.50.9...core-v0.50.10) (2026-12-03)
 
 
