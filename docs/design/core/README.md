@@ -12,6 +12,7 @@ Core is the core mod and the bridge. The core mod is the in-game Lua, and the br
 | [run-modes.md](run-modes.md) | How agents reach a model: an API key, a subscription token, or an agent SDK, and later a CLI |
 | [anthropic-agent-sdk-runner.md](anthropic-agent-sdk-runner.md) | How Anthropic agents play through the Claude Agent SDK: the `query()` options, the sign-in menu, and the flag |
 | [subscription-token.md](subscription-token.md) | How agents play on a ChatGPT plan: the browser sign-in, the token refresh, and the plan calls |
+| [bridge-window.md](bridge-window.md) | How the bridge window and the console drive the bridge through one control layer: the Tauri app, the control API, setup, runs, and the status view |
 | [logs.md](logs.md) | The bridge's log records, levels, and log files |
 | [settings.md](settings.md) | The bridge's config file |
 | [files.md](files.md) | How the bridge handles files themselves: YAML parsing and whole-file writes |

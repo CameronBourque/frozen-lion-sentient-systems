@@ -11,7 +11,9 @@ The one name for each thing in this project, and what it means. Use these names 
 | Agent loop | The bridge code that runs an agent's turn. It sends the model a prompt and passes the model's tool calls to the MCP server | [turn-loop/](design/agents/turn-loop/README.md) |
 | Agent players mod | The feature mod that adds agents, the turn loop, spectator mode, the narrator panel, and messaging | [agents/](design/agents/README.md) |
 | Bridge | The external TypeScript program that connects to the tuner, runs the agent loop, and stores agent memory. It ships as one executable, and it is part of core | [bridge.md](design/core/bridge.md) |
+| Bridge window | The Tauri app that shows the bridge in a window and starts the bridge as its sidecar | [bridge-window.md](design/core/bridge-window.md) |
 | Checkpoint ID | A UUID that a gameplay script writes into the save after each agent turn, so the bridge can restore the matching memory | [memory.md](design/memory.md#checkpoint-ids) |
+| Control layer | The bridge code in `src/control/` that the bridge window and the console both call to set up, start, and stop runs | [bridge-window.md](design/core/bridge-window.md#control-layer) |
 | Core | The core mod and the bridge together. They are one package, `packages/core`, with one version. Core is the only code that talks to the game | [core/](design/core/README.md) |
 | Core API | What core offers the feature mods. Feature mods reach the game only through it | [architecture.md](design/architecture.md#core-boundary) |
 | Core mod | The in-game Lua and `.modinfo` in `packages/core/mod`. It does not include the bridge | [design/core/mod/](design/core/mod/README.md) |
@@ -45,7 +47,7 @@ The one name for each thing in this project, and what it means. Use these names 
 | Request function | A game function, such as `UnitManager.RequestOperation`, that asks the engine to do an action. The engine checks that the action is legal | [game-api.md](findings/game-api.md) |
 | Run mode | How agents reach a model: an API key, a subscription token, or a provider's agent SDK, and later a provider's CLI. The picker asks for it first | [run-modes.md](design/core/run-modes.md) |
 | Scenario test | A test that loads a save at one hard moment, lets the agent play a few turns, and checks the outcome with code | [testing.md](design/testing.md#scenario-tests) |
-| Sidecar | A program that a Tauri app bundles and starts as a child process. The bridge window would start the bridge as one | [tauri-window.md](findings/tauri-window.md) |
+| Sidecar | A program that a Tauri app bundles and starts as a child process. The bridge window starts the bridge as one | [bridge-window.md](design/core/bridge-window.md#parts) |
 | Significance score | The bridge's score for how much a model turn matters, from its wake triggers, the decisions waiting, and the scoreboard. It sets the model tier | [model-routing.md](design/decision-support/model-routing.md#significance-score) |
 | Single executable application (SEA) | Node's way to build one executable that holds the Node runtime and a bundled program. The bridge ships as one | [build-tooling.md](findings/build-tooling.md) |
 | Skill measure | The measures of how strong the agent's play is against the other living major players, apart from the sweat level targets | [skill-measure.md](design/evaluation/skill-measure.md) |
