@@ -6,7 +6,7 @@ How you pick the run mode, provider, model, and effort when the bridge starts, a
 
 When the bridge starts, `chooseModel` in `src/model/choose.ts` runs the picker in a terminal, or checks the saved model without one.
 
-It returns the run mode to play in, the reason the saved model can't play without a terminal, or that the user cancelled. With `--mcp`, the bridge skips the picker, as [turn-loop/](../agents/turn-loop/README.md#turn-signal) says.
+It returns the run mode to play in, the reason the saved model can't play without a terminal, or that the user cancelled. With `--mcp`, the bridge skips the picker, as [turn-loop/](../agents/turn-loop/turn-signal.md) says.
 
 In a terminal, `pickModel(config, io)` in `src/model/picker.ts` first asks for the **Run mode**, from `RUN_MODES` in `src/model/providers/provider.ts`, as [run-modes.md](run-modes.md#picker) describes. Then it asks these menus, each starting on the saved choice:
 

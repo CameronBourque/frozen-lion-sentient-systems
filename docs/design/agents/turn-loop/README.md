@@ -4,6 +4,7 @@ What an agent does on its turn: resolve the end-turn blockers, act through a sma
 
 | File | Covers |
 | --- | --- |
+| [turn-signal.md](turn-signal.md) | Which turn each signal starts, one turn at a time, and when the agents play |
 | [failure-handling.md](failure-handling.md) | The turn limits, the forced end turn, and model outages |
 | [stopping.md](stopping.md) | The stop key, the turn count, the spending limits, and resuming |
 | [decision-records.md](decision-records.md) | The decisions the agent records during testing, and their results |
@@ -25,20 +26,6 @@ The model gives every unit order, including fortify and auto-explore. Plain code
 Two game options slow an agent's turn when they're off: `QuickMovement` and `QuickCombat`, the quick movement and quick combat options in the game's Gameplay options. Each unit move or fight then plays its full animation before the next action.
 
 When an agent turn starts, the core mod checks both and prints an `OPTION_OFF` line for each one that's off, before the turn signal, as [lines.md](../../core/mod/lines.md#turn-events) says. The bridge logs it as an `option_off` warning and plays the turn anyway. Nothing turns the options on, because they're the user's settings.
-
-## Turn signal
-
-`turnSignal(context)` in `src/agents/turn-signal.ts` starts a turn on each `AGENT_TURN` line, from the game's turn event or from the [resync on connect](../../core/bridge.md). The core mod prints the line only for agent players, so the bridge plays every player it names, and keeps no list of its own.
-
-The first signal for a player builds its agent: the system prompt, an in-process MCP server whose tools act for that player, and the player's memory folder. Later turns reuse it.
-
-One turn runs at a time for each agent. A signal for a turn that is still running logs `turn_skipped`, and so does a signal on a turn the agent already ended, as [one turn](#one-turn) says.
-
-A game load cancels the running turns and resets the agents, as [game-load.md](../game-load.md) says. A turn that ends logs `turn_ended` with the game turn it ended, and one that throws logs `turn_failed` as a warning and [stops the run](stopping.md), as a turn that stops does.
-
-The agents play in any run mode with a [runner](#runners). With no model, or without a terminal when the saved model can't play in its run mode, the bridge logs `agents_off` once and plays no turns.
-
-With `--mcp`, the bridge skips the [picker](../../core/picker.md), logs `agents_off`, and plays no turns, because the MCP client plays them. A model playing too would act on the same turn and cost model calls.
 
 ## One turn
 
@@ -114,7 +101,6 @@ Every action tool has a required `reason` field. See [narration-and-messaging.md
 | `--end-turn-only` plays turns with a runner that calls `end_turn` and no model | A live check of the turn loop or the metrics needs turns to end, not good play. The runner keeps the real path from the tool call to the metrics line, and a check costs no tokens |
 | A runner returns only how the turn ended, not what it spent | The loop reads only the end, and the spending limits count each call as it happens. Each `model_call` log record holds the call's tokens and cost, so a report of spend per turn adds them up from the log |
 | One tool per kind of decision | A small set of general tools is easier for the model to use, and it still covers every action |
-| The bridge plays every player that `AGENT_TURN` names, with no list of agents in the config | The core mod decides which players are agents, and agent slots save with the game, as [settings.md](../../core/settings.md) says. A computer slot agent needs no bridge change |
 | The loop sends replies back as the SDK's own messages | The messages keep the model's reasoning, which Anthropic needs back in a tool call conversation with extended thinking |
 | The model gives every unit order | A unit built this turn may need another order. A fresh fortify can't be undone until the turn changes, as [unit-orders.md](../../../findings/actions/unit-orders.md#unit-orders) shows. A fortified unit also leaves the `units` blocker list, so the model misses it |
 | `--mcp` turns the agent loop off | The MCP client plays the turns in a live test. A model playing too acts on the same turn and spends model calls no one asked for |

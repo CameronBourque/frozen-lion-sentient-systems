@@ -109,7 +109,7 @@ describe("the turn event", function()
 
 		Helpers.Fire(env.Events, "PlayerTurnActivated", 0, true)
 
-		assert.same({ "[SENTIENTSYSTEMS] AGENT_TURN 0" }, env.printed)
+		assert.same({ "[SENTIENTSYSTEMS] AGENT_TURN 0 12" }, env.printed)
 	end)
 
 	it("prints OPTION_OFF before AGENT_TURN for each option that's off", function()
@@ -121,7 +121,7 @@ describe("the turn event", function()
 		assert.same({
 			"[SENTIENTSYSTEMS] OPTION_OFF QuickMovement",
 			"[SENTIENTSYSTEMS] OPTION_OFF QuickCombat",
-			"[SENTIENTSYSTEMS] AGENT_TURN 0",
+			"[SENTIENTSYSTEMS] AGENT_TURN 0 12",
 		}, env.printed)
 	end)
 
@@ -133,7 +133,7 @@ describe("the turn event", function()
 
 		assert.same({
 			"[SENTIENTSYSTEMS] OPTION_OFF QuickCombat",
-			"[SENTIENTSYSTEMS] AGENT_TURN 0",
+			"[SENTIENTSYSTEMS] AGENT_TURN 0 12",
 		}, env.printed)
 	end)
 
@@ -143,7 +143,7 @@ describe("the turn event", function()
 
 		Helpers.Fire(env.Events, "PlayerTurnActivated", 0, true)
 
-		assert.same({ "[SENTIENTSYSTEMS] AGENT_TURN 0" }, env.printed)
+		assert.same({ "[SENTIENTSYSTEMS] AGENT_TURN 0 12" }, env.printed)
 	end)
 
 	it("forgets the end turn request when a human player's turn starts again", function()
@@ -157,7 +157,7 @@ describe("the turn event", function()
 		Helpers.Fire(env.Events, "PlayerTurnActivated", 0, false)
 
 		assert.equal(1, forgot)
-		assert.same({ "[SENTIENTSYSTEMS] AGENT_TURN 0 again" }, env.printed)
+		assert.same({ "[SENTIENTSYSTEMS] AGENT_TURN 0 12 again" }, env.printed)
 	end)
 
 	it("prints nothing for an AI player's turn", function()
@@ -414,7 +414,7 @@ describe("SentientSystems_Resync", function()
 
 		env.SentientSystems_Resync()
 
-		assert.same({ "[SENTIENTSYSTEMS] AGENT_TURN 0" }, env.printed)
+		assert.same({ "[SENTIENTSYSTEMS] AGENT_TURN 0 12" }, env.printed)
 	end)
 
 	-- The game read 0 for both options when they were off, on 2026-11-27.
@@ -426,7 +426,7 @@ describe("SentientSystems_Resync", function()
 
 		assert.same({
 			"[SENTIENTSYSTEMS] OPTION_OFF QuickCombat",
-			"[SENTIENTSYSTEMS] AGENT_TURN 0",
+			"[SENTIENTSYSTEMS] AGENT_TURN 0 12",
 		}, env.printed)
 	end)
 
