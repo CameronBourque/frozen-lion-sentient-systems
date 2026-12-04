@@ -26,9 +26,9 @@ The core mod refuses every other action while a screen waits, as [actions/README
 
 An answer turn writes no metrics, sets no ended turn, and logs no `turn_ended`, so the turn count of `--turns` and the evaluator see only real turns. Its model calls count against the run's spending limits.
 
-A [turn limit](failure-handling.md) stops an answer turn with `turn_stopped`, with no forced end turn, since the agent already ended its turn. The game then waits on the agent.
+A [turn limit](failure-handling.md) stops an answer turn with `turn_stopped`, with no forced end turn, since the agent already ended its turn. The run then stops, as for any stopped turn.
 
-`--end-turn-only` has no model to answer with, so its answer turn fails at its end turn, and the game waits.
+`--end-turn-only` has no model to answer with, so its answer turn fails at its end turn, and the run stops.
 
 ## Decisions
 

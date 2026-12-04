@@ -18,7 +18,7 @@ import { addJournalEntry } from "../../src/memory/store.js";
 import { type TunerClient, TunerTimeoutError } from "../../src/tuner/client.js";
 import { answerStash } from "../mcp/tools.js";
 import { playerMetrics } from "../metrics/player-metrics.js";
-import { type Content, reply, scripted, waitingForAbort } from "../model/mock-model.js";
+import { type Content, type StreamResult, reply, scripted, stream, waitingForAbort } from "../model/mock-model.js";
 import { MINIMAL_STATE } from "../state/minimal-state.js";
 import { type FakeGame, startGame } from "../tuner/fake-game.js";
 import { SYSTEM, testAgent } from "./agent.js";
@@ -362,6 +362,66 @@ test("a plan's usage limit stops the run, and sends no end turn", async () => {
 
 	expect(await playTurn(await agent(), context(model))).toEqual({ ended: false, reason: expect.stringContaining("usage limit") as unknown, stopRun: true });
 	expect(lua().some((text) => text.includes("EndTurn"))).toBe(false);
+});
+
+// A model whose stream fails mid-reply with an overloaded server for the
+// first calls, which the SDK doesn't retry, then gives each reply in turn.
+function overloaded(failures: number, replies: StreamResult[]): MockLanguageModelV4 {
+	const model = scripted(replies);
+	const answer = model.doStream.bind(model);
+	let left = failures;
+
+	model.doStream = (options) => {
+		if (left === 0) {
+			return answer(options);
+		}
+
+		left -= 1;
+		model.doStreamCalls.push(options);
+
+		return Promise.resolve(stream([
+			{ type: "stream-start", warnings: [] },
+			{ type: "error", error: new APICallError({ message: "Our servers are currently overloaded.", url: "https://api.example.com", requestBodyValues: {}, statusCode: 503 }) },
+		]));
+	};
+
+	return model;
+}
+
+test("a model call that fails mid-stream on a passing failure is called again after a wait that doubles", async () => {
+	const warn = vi.spyOn(logger, "warn");
+	const model = overloaded(2, [reply([endTurn("call-1", true)])]);
+
+	expect(await playTurn(await agent(), { ...context(model), retryWaitMs: 5 })).toEqual({ ended: true });
+	expect(model.doStreamCalls).toHaveLength(3);
+	expect(warn.mock.calls.filter(([event]) => event === "model_retry").map(([, message, fields]) => [message, fields])).toEqual([
+		["The anthropic model call failed: Our servers are currently overloaded. Player 3's turn calls it again in 0 seconds", expect.objectContaining({ player: 3, waitMs: 5 })],
+		["The anthropic model call failed: Our servers are currently overloaded. Player 3's turn calls it again in 0 seconds", expect.objectContaining({ player: 3, waitMs: 10 })],
+	]);
+});
+
+test("a passing failure stops the turn once the next wait would end past the time limit", async () => {
+	const warn = vi.spyOn(logger, "warn");
+	const model = overloaded(1, []);
+
+	expect(await playTurn(await agent(), { ...context(model, { turnMinutes: 1 }), retryWaitMs: 60_001 })).toEqual({ ended: false, reason: "The anthropic model call failed: Our servers are currently overloaded." });
+	expect(model.doStreamCalls).toHaveLength(1);
+	expect(warn).not.toHaveBeenCalledWith("model_retry", expect.anything(), expect.anything());
+	expect(lua().some((text) => text.includes("EndTurn"))).toBe(false);
+});
+
+test("a game load during the wait before a model call is made again cancels the turn", async () => {
+	const controller = new AbortController();
+	const model = overloaded(1, []);
+
+	vi.spyOn(logger, "warn").mockImplementation((event) => {
+		if (event === "model_retry") {
+			controller.abort("load");
+		}
+	});
+
+	expect(await playTurn(await agent(), { ...context(model), retryWaitMs: 60_000 }, { signal: controller.signal })).toEqual({ ended: false, cancelled: true });
+	expect(model.doStreamCalls).toHaveLength(1);
 });
 
 // Each mock call spends 10 input and 5 output tokens.

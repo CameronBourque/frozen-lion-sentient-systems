@@ -12,8 +12,8 @@ import { DEFAULT_PROFILE, systemPrompt } from "./prompt.js";
 import { type Agent, type CancelReason, type LoopContext, type TurnResult, answerSessions, playTurn } from "./loop.js";
 
 // onTurnEnded gets the count of agent turns ended since the bridge started,
-// across all agents, each time one ends. onStopRun gets why a turn asked the
-// bridge to stop, such as a run spending limit.
+// across all agents, each time one ends. onStopRun gets why a turn stopped
+// without an end turn, or threw, which stops the bridge.
 export interface SignalContext extends LoopContext {
 	knowledge: Knowledge;
 	memory: MemorySource;
@@ -76,13 +76,15 @@ export function turnSignal(context: SignalContext): TurnSignal {
 			if (result.ended && !mode.answer) {
 				ended += 1;
 				context.onTurnEnded?.(ended);
-			} else if ("stopRun" in result && result.stopRun === true) {
+			} else if ("reason" in result) {
+				// The game waits on the agent, so no signal would come to play
+				// the turn again. The run stops, and a restart resumes it.
 				context.onStopRun?.(result.reason);
 			}
 		} catch (error) {
-			// A turn that throws must not stop the bridge, and the next signal
-			// tries again.
+			// A turn that throws stops the run the same way.
 			logger.warn("turn_failed", `Player ${playerId}'s turn failed: ${String(error)}`, { player: playerId, reason: String(error) });
+			context.onStopRun?.(String(error));
 		} finally {
 			running.delete(playerId);
 		}

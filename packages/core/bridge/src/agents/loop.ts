@@ -46,6 +46,9 @@ export interface LoopContext {
 	now: () => Date;
 	// How long a turn waits between checks on a game that doesn't answer.
 	gameWaitMs?: number;
+	// The first wait before a model call is made again after a failure that
+	// may pass, such as an overloaded server.
+	retryWaitMs?: number;
 }
 
 // A turn that stops without an end turn leaves the game waiting on the agent,
