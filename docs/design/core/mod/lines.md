@@ -63,6 +63,14 @@ The socket resets right after the click, and the `GAME_READY` line reaches the b
 
 No mod Lua runs in the front end, so this line is the bridge's only sign of the exit. See [findings/lua/front-end.md](../../../findings/lua/front-end.md#mod-lua-in-the-front-end). An exit to the desktop closes the socket, and the bridge logs `disconnected`.
 
+## Game over lines
+
+`Events.TeamVictory` prints `GAME_OVER <turn> <victory> <playerID>...` when a team wins, such as `GAME_OVER 91 VICTORY_CULTURE 0`. It names the victory's type and each living player on the winning team.
+
+`Events.PlayerDefeat` prints `AGENT_DEFEATED <playerID> <turn> <defeat>` when an agent player is out of the game, such as `AGENT_DEFEATED 0 40 DEFEAT_DEFAULT`. It prints nothing for an AI player.
+
+Both read the type as the end-of-game screen does, as [game-end.md](../../../findings/state/victories/game-end.md) says. The bridge stops on them, as [stopping.md](../../agents/turn-loop/stopping.md) says.
+
 ## Action lines
 
 When a game event ends an open [watch](actions/changes.md#watches), the UI script prints `ACTION_DONE <token>`, with the token the action's result gave. The bridge waits for the line, then reads the changed records. The game's own events, with no watch open, print nothing.
@@ -106,4 +114,5 @@ That happens when a file is added to the `.modinfo` and the game isn't restarted
 | The core mod checks the game options and prints a line, and the bridge only logs it | The options live in the game's `UserConfiguration`, which a UI state reads at no cost. The bridge would need a command on each turn to read them |
 | The load signal is tagged lines from the loading screen's events | The bridge reads only tagged lines. `LOAD_READY` comes before the click, so the new log file starts there. `GAME_READY` arrives before the socket resets, so it needs no resync |
 | The core mod turns off auto-start on every `LoadScreenClose`, not only after a test preset | The flag stays on through a load, and the mod can't tell a preset's load from the player's. Turning it off after each load costs one call, and the player never has a load skip its button |
+| The game over line names the winning team's players, not the team | The bridge knows players, not teams, and a final metrics line says whether its player won |
 | The exit line comes from `Events.ExitToMainMenu` in game, not from the front end or a poll of the state list | A mod's front-end UI context doesn't load. A poll would send a tuner request every few seconds and can't run during a load, and the in-game event fires on each exit button |

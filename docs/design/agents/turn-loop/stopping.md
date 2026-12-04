@@ -27,6 +27,10 @@ The bridge stops a run in these ways:
 
   The game waits on the agent, so no turn signal would come to play the turn again, and the bridge would sit idle. A cancelled or skipped turn doesn't stop it.
 
+- **Game over.** A [game over line](../../core/mod/lines.md#game-over-lines) stops the bridge as the stop key does: on `GAME_OVER`, or on `AGENT_DEFEATED` once every agent the bridge has played is defeated. The game pauses on its end screen, so no turn signal would come.
+
+  The `final` [metrics lines](../../evaluation/metrics-line.md#turns-and-failures) then say who won and how. A game load forgets both, since the loaded save may come before the end.
+
 Every stop logs the run's total tokens, and its cost when the model has a price, on the `stopped` line.
 
 When a turn stops the run, the `stopped` line points to the turn's `turn_stopped` or `turn_failed` warning instead of repeating its reason, so the reason appears once in the log.
@@ -39,6 +43,7 @@ The limits start at `-1`, so there is no limit until you set one. After the pick
 
 | Decision | Reason |
 | --- | --- |
+| A game over stops the bridge | The game pauses on its end screen, so the bridge would wait for a turn that never comes. A game's end is a valid end to a test playthrough, and the final metrics record it |
 | The stop key aborts the model call and sends no end turn | Stopping costs nothing more, and the turn resumes from the state when the bridge starts again |
 | The stop key cancels a turn the way a game load does | Both end the turn with no end turn and wait for the Lua command in progress, so they share one abort signal, and its reason picks the log text |
 | `--turns` counts every agent's turns, not each agent's own | One agent plays in phase 2, and a live test wants a fixed amount of play, so one count stops one run |

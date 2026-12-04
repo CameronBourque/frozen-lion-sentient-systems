@@ -22,6 +22,11 @@ export type CoreEvent =
 	| { type: "game_ready"; turn: number }
 	// The player exited to the main menu on this turn. The socket stays open.
 	| { type: "game_exit"; turn: number }
+	// A team won on this turn, with the victory's type and the IDs of the
+	// players on the winning team. The game pauses on its end screen.
+	| { type: "game_over"; turn: number; victory: string; winners: number[] }
+	// An agent player is out of the game on this turn, with the defeat's type.
+	| { type: "agent_defeated"; playerId: number; turn: number; defeat: string }
 	// A game option that slows an agent's turn is off, by its UserConfiguration
 	// key.
 	| { type: "option_off"; option: string }
@@ -57,6 +62,8 @@ const CONTEXT = /^\w+$/;
 const TOKEN = /^\d+$/;
 // An event handler's name.
 const HANDLER = /^\w+$/;
+// A victory's or a defeat's type, from the game's Victories or Defeats table.
+const END_TYPE = /^[A-Z_]+$/;
 // A game option's key in UserConfiguration.
 const OPTION = /^\w+$/;
 // The escapes SentientSystems_CatchErrors writes, so an error with newlines
@@ -110,6 +117,17 @@ function parseTurn(args: string[]): CoreEvent | string {
 	return { type: "turn", playerId: Number(player), ...(turn === undefined ? {} : { turn: Number(turn) }), again };
 }
 
+// "<turn> <victory> <playerID>...", with at least one winner.
+function parseGameOver(args: string[]): CoreEvent | string {
+	const [turn = "", victory = "", ...winners] = args;
+
+	if (!TURN.test(turn) || !END_TYPE.test(victory) || winners.length === 0 || !winners.every((id) => PLAYER_ID.test(id))) {
+		return `GAME_OVER needs the turn, the victory, and the winners' player IDs, and got "${args.join(" ")}"`;
+	}
+
+	return { type: "game_over", turn: Number(turn), victory, winners: winners.map(Number) };
+}
+
 const KINDS: Kind[] = [
 	{
 		name: "AGENT_TURN",
@@ -157,6 +175,18 @@ const KINDS: Kind[] = [
 		parse: (args) => args.length === 1 && TURN.test(args[0])
 			? { type: "game_exit", turn: Number(args[0]) }
 			: `GAME_EXIT needs one turn, and got "${args.join(" ")}"`,
+	},
+	{
+		name: "GAME_OVER",
+		example: "[SENTIENTSYSTEMS] GAME_OVER 91 VICTORY_CULTURE 0",
+		parse: parseGameOver,
+	},
+	{
+		name: "AGENT_DEFEATED",
+		example: "[SENTIENTSYSTEMS] AGENT_DEFEATED 0 40 DEFEAT_DEFAULT",
+		parse: (args) => args.length === 3 && PLAYER_ID.test(args[0]) && TURN.test(args[1]) && END_TYPE.test(args[2])
+			? { type: "agent_defeated", playerId: Number(args[0]), turn: Number(args[1]), defeat: args[2] }
+			: `AGENT_DEFEATED needs a player ID, the turn, and the defeat, and got "${args.join(" ")}"`,
 	},
 	{
 		name: "OPTION_OFF",
@@ -208,6 +238,11 @@ export function turnName({ playerId, turn }: { playerId: number; turn?: number }
 	return `Player ${playerId}'s turn${turn === undefined ? "" : ` ${turn}`}`;
 }
 
+// "player 0", or "players 0 and 1" for a team.
+function playersName(ids: number[]): string {
+	return ids.length === 1 ? `player ${ids[0]}` : `players ${ids.slice(0, -1).join(", ")} and ${ids.at(-1)}`;
+}
+
 function describeEvent(event: CoreEvent): EventLog {
 	switch (event.type) {
 		case "turn":
@@ -226,6 +261,20 @@ function describeEvent(event: CoreEvent): EventLog {
 			return { level: "info", event: "game_ready", msg: `The game is ready on turn ${event.turn}`, fields: { turn: event.turn } };
 		case "game_exit":
 			return { level: "info", event: "game_exit", msg: `The player exited to the main menu on turn ${event.turn}`, fields: { turn: event.turn } };
+		case "game_over":
+			return {
+				level: "info",
+				event: "game_over",
+				msg: `The game ended on turn ${event.turn} with ${event.victory}, won by ${playersName(event.winners)}`,
+				fields: { turn: event.turn, victory: event.victory, winners: event.winners },
+			};
+		case "agent_defeated":
+			return {
+				level: "info",
+				event: "agent_defeated",
+				msg: `Player ${event.playerId} was defeated on turn ${event.turn} with ${event.defeat}`,
+				fields: { playerId: event.playerId, turn: event.turn, defeat: event.defeat },
+			};
 		case "option_off":
 			return {
 				level: "warn",

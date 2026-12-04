@@ -6,7 +6,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { Logger } from "../../src/log.js";
-import { metricsFilePath, type MetricsWrite, writeFinalMetrics, writeMetrics } from "../../src/metrics/metrics-file.js";
+import { METRICS_LINE, metricsFilePath, type MetricsWrite, writeFinalMetrics, writeMetrics } from "../../src/metrics/metrics-file.js";
 import type { TunerClient } from "../../src/tuner/client.js";
 import { answerStash } from "../mcp/tools.js";
 import { EMPIRE, ERA, playerMetrics, VICTORIES, YIELDS } from "./player-metrics.js";
@@ -129,6 +129,31 @@ describe("writeMetrics", () => {
 			const lines = fs.readFileSync(metricsFile(), "utf8").trimEnd().split("\n").map((line) => JSON.parse(line) as { turn: number; point: string });
 
 			expect(lines.map(({ turn, point }) => [turn, point])).toEqual([[42, "final"], [42, "final"]]);
+		});
+
+		test("adds the ending, and whether each player's team won it, to a game a team won", async () => {
+			logger.openFile(path.join(folder, "game.log"));
+			answerStash(game, { "SentientSystems_GetMetrics()": METRICS });
+			answerTurn(["91"]);
+
+			await writeFinalMetrics(client, logger, TIME, { victory: "VICTORY_CULTURE", winners: [0] });
+
+			const lines = fs.readFileSync(metricsFile(), "utf8").trimEnd().split("\n").map((line) => METRICS_LINE.parse(JSON.parse(line)));
+
+			expect(lines.map(({ player, ending }) => [player, ending])).toEqual([
+				[0, { victory: "VICTORY_CULTURE", won: true }],
+				[1, { victory: "VICTORY_CULTURE", won: false }],
+			]);
+		});
+
+		test("leaves the ending out when no team won", async () => {
+			logger.openFile(path.join(folder, "game.log"));
+			answerStash(game, { "SentientSystems_GetMetrics()": METRICS });
+			answerTurn(["42"]);
+
+			await writeFinalMetrics(client, logger, TIME);
+
+			expect(fs.readFileSync(metricsFile(), "utf8")).not.toContain("ending");
 		});
 
 		test("warns and writes nothing when the turn can't be read", async () => {
