@@ -58,11 +58,12 @@ test("fails on an answer of the wrong shape", async () => {
 	expect(result).toMatchObject({ ok: false, error: expect.stringMatching(/^Couldn't list the openai models: /) as unknown });
 });
 
-test("sends the cache key as the prompt cache key, in both modes", () => {
+test("sends the cache key as the prompt cache key, and on a plan as session-id too", () => {
 	const modes = realProviders().find(({ name }) => name === "openai")?.modes;
+	const apiKey = (modes?.["api-key"] as CallModeSupport).cache;
+	const plan = (modes?.subscription as CallModeSupport).cache;
 
-	for (const mode of [modes?.["api-key"], modes?.subscription] as CallModeSupport[]) {
-		expect(mode.cache?.("player-0")).toEqual({ call: { openai: { promptCacheKey: "player-0" } } });
-		expect(mode.cache?.(undefined)).toEqual({});
-	}
+	expect(apiKey?.("player-0")).toEqual({ call: { openai: { promptCacheKey: "player-0" } } });
+	expect(plan?.("player-0")).toEqual({ call: { openai: { promptCacheKey: "player-0" } }, headers: { "session-id": "player-0" } });
+	expect([apiKey?.(undefined), plan?.(undefined)]).toEqual([{}, {}]);
 });

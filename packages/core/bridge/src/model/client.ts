@@ -74,7 +74,8 @@ export function isCallMode(mode: RunMode): mode is CallMode {
 }
 
 // What a provider sends to read and write its prompt cache, on the system
-// message and on the call, for a request's cache key. Each provider file has
+// message, on the call, and in the request's headers, for a request's cache
+// key. Each provider file has
 // its own, and a provider that caches on its own has none.
 // The SDK exports its provider options type only on its messages.
 type ProviderOptions = SystemModelMessage["providerOptions"];
@@ -82,6 +83,7 @@ type ProviderOptions = SystemModelMessage["providerOptions"];
 export interface CacheOptions {
 	system?: ProviderOptions;
 	call?: ProviderOptions;
+	headers?: Record<string, string>;
 }
 
 export type Cache = (key: string | undefined) => CacheOptions;
@@ -216,6 +218,7 @@ export async function callModel({ model, provider, mode, effort, cache }: ModelT
 			messages: request.messages,
 			tools: toToolSet(request.tools),
 			providerOptions: cacheOptions.call,
+			headers: cacheOptions.headers,
 			maxRetries: MAX_RETRIES,
 			abortSignal: request.signal,
 			onError: ({ error }) => {

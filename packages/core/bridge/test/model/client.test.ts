@@ -84,7 +84,7 @@ test("sends the system prompt, the messages, and the tools", async () => {
 
 test("sends the target's cache options for the cache key, on the system prompt and the call", async () => {
 	const model = replying(done);
-	const cache: Cache = (key) => ({ system: { test: { on: "system", key } }, call: { test: { on: "call", key } } });
+	const cache: Cache = (key) => ({ system: { test: { on: "system", key } }, call: { test: { on: "call", key } }, headers: { "test-key": key ?? "" } });
 
 	await callModel({ ...target(model), cache }, { ...REQUEST, cacheKey: "player-0" });
 
@@ -92,6 +92,7 @@ test("sends the target's cache options for the cache key, on the system prompt a
 
 	expect(call.prompt[0]).toEqual({ role: "system", content: "You play Civilization VI.", providerOptions: { test: { on: "system", key: "player-0" } } });
 	expect(call.providerOptions).toEqual({ test: { on: "call", key: "player-0" } });
+	expect(call.headers).toMatchObject({ "test-key": "player-0" });
 });
 
 test("sends no cache options for a target without them", async () => {

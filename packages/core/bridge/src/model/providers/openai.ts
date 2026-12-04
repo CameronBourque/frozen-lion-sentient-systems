@@ -59,6 +59,10 @@ const SUBSCRIPTION_LISTER: Lister = {
 // calls without one may land on another cache and miss.
 const openAICache: Cache = (key) => key === undefined ? {} : { call: { openai: { promptCacheKey: key } } };
 
+// A ChatGPT plan ignores the body's key and gives each call a random one,
+// unless the call sends the key as a session-id header, as Codex does.
+const subscriptionCache: Cache = (key) => key === undefined ? {} : { ...openAICache(key), headers: { "session-id": key } };
+
 export type Send = (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 
 function withToken(init: RequestInit | undefined, token: string): RequestInit {
@@ -144,7 +148,7 @@ function subscriptionMode(tokens: OpenAITokens, send: Send): CallModeSupport {
 		middleware: SUBSCRIPTION_MIDDLEWARE,
 	});
 
-	return credentialMode("openai", "subscription", subscriptionCredential(tokens), factory, SUBSCRIPTION_LISTER, openAICache);
+	return credentialMode("openai", "subscription", subscriptionCredential(tokens), factory, SUBSCRIPTION_LISTER, subscriptionCache);
 }
 
 // The folder is the config file's, where the plan's tokens are saved. A test
