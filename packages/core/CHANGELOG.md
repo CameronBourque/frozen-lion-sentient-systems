@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.50.13](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.50.12...core-v0.50.13) (2026-12-04)
+
+
+### Bug Fixes
+
+* **core:** send the ChatGPT plan's cache key as a session-id header ([#224](https://github.com/CameronBourque/frozen-lion-sentient-systems/issues/224)) ([9da8631](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/9da86316908930b8412b42aacde8f34d8c029693))
+
 ## [0.50.12](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.50.11...core-v0.50.12) (2026-12-04)
 
 
