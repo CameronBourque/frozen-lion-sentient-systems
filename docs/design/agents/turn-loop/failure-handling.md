@@ -6,7 +6,7 @@ When an action fails, the agent gets the reason and decides again. The loop limi
 
 The forced end logs `turn_forced` as a warning, with the limit's name in `limit`. It then logs the blockers it skipped as one `blockers_skipped` warning, and the units that needed orders as one `units_skipped` warning, from the list that the [end turn action](../../core/mod/actions/turn.md) returns. An empty list logs nothing.
 
-A forced end can still fail, such as with a deal waiting or a game that doesn't answer. The turn then stops and logs `turn_stopped`, with the limit's reason and the failure, and the next signal plays it again.
+A forced end can still fail, such as with a deal waiting or a game that doesn't answer. The turn then stops and logs `turn_stopped`, with the limit's reason and the failure, and the run stops. A restart plays the turn again.
 
 `limits` in the [config file](../../core/settings.md) sets the limits:
 

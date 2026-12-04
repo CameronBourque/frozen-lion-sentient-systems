@@ -34,7 +34,7 @@ The first signal for a player builds its agent: the system prompt, an in-process
 
 One turn runs at a time for each agent. A signal for a turn that is still running logs `turn_skipped`, and so does a signal on a turn the agent already ended, as [one turn](#one-turn) says.
 
-A game load cancels the running turns and resets the agents, as [game-load.md](../game-load.md) says. A turn that ends logs `turn_ended` with the game turn it ended, and one that throws logs `turn_failed` as a warning, so the bridge keeps running and the next signal tries again.
+A game load cancels the running turns and resets the agents, as [game-load.md](../game-load.md) says. A turn that ends logs `turn_ended` with the game turn it ended, and one that throws logs `turn_failed` as a warning and [stops the run](stopping.md), as a turn that stops does.
 
 The agents play in any run mode with a [runner](#runners). With no model, or without a terminal when the saved model can't play in its run mode, the bridge logs `agents_off` once and plays no turns.
 
@@ -49,7 +49,7 @@ With `--mcp`, the bridge skips the [picker](../../core/picker.md), logs `agents_
 
    An `again` signal still plays, because the game cancelled the end and the turn number stays the same. Its turn message tells the model so, because a model can't tell on its own, as [agent-runs.md](../../../findings/agent-runs.md#second-run) shows.
 
-   Only an end turn that goes through counts, so a turn that stops plays again on the next signal.
+   Only an end turn that goes through counts, so a turn that stops plays again after a restart.
 3. It writes the `start` [metrics lines](../../evaluation/metrics-line.md) for the game turn, before the model plays, so a turn that stops or fails still has them. A turn started again, or the first turn after a load when it already has them, skips this, so its lines stay the ones from its real start.
 4. It reads the agent's [memory](../../memory.md). On the agent's first turn after the bridge starts or a [game loads](../game-load.md#cancel-and-reset), it calls `startMemory`, so [stale memory](../../memory.md#stale-memory) moves aside. On later turns, it calls `readMemory`. It logs each warning either returns as `memory_warning`.
 5. It hands the [turn message](../prompt.md#public-calls) to the run mode's [runner](#runners), which plays the turn's tool calls.
@@ -91,7 +91,7 @@ The loop sends each reply back as the SDK's own messages, so a model's reasoning
 
 A reply with no tool call gets a nudge to act or to call `end_turn`. It counts as a failure against the [turn limits](failure-handling.md).
 
-A [turn limit](failure-handling.md) ends the turn with `force`. A failed model call stops the turn with a message that says why. A turn that stops logs `turn_stopped` as a warning, and sends no end turn, so the game waits on the agent.
+A [turn limit](failure-handling.md) ends the turn with `force`. A failed model call stops the turn with a message that says why. A turn that stops logs `turn_stopped` as a warning, sends no end turn, and stops the run.
 
 The action tools log each action with its `reason`, and the loop logs every tool call at the debug level as `tool_call`. Each model call logs its tokens and cost as `model_call`.
 

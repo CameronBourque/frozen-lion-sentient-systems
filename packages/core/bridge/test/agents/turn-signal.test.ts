@@ -250,17 +250,34 @@ test("each ended turn reports the count of turns ended so far, and a skipped tur
 	expect(counts).toEqual([1, 2]);
 });
 
-test("a turn that stops logs no end", async () => {
+test("a turn that stops logs no end, and asks the bridge to stop, since no signal would play it again", async () => {
 	const info = vi.spyOn(logger, "info");
-	const thinking = (): StreamResult => reply([{ type: "text", text: "Hmm." }]);
+	const reasons: string[] = [];
 
-	await turnSignal(context(scripted([thinking(), thinking()]))).onEvent(TURN_3);
+	answerStash(game, { "SentientSystems_GetState(3)": {} });
+	await turnSignal({ ...context(scripted([])), onStopRun: (reason) => reasons.push(reason) }).onEvent(TURN_3);
 
 	expect(info).not.toHaveBeenCalledWith("turn_ended", expect.anything(), expect.anything());
+	expect(reasons).toEqual([expect.stringContaining("The state couldn't be read")]);
 });
 
-test("a turn that throws warns, and the next signal tries again", async () => {
+test("a skipped turn and a cancelled one don't stop the bridge", async () => {
+	const reasons: string[] = [];
+	const { model, started } = waitingForAbort([endTurn()]);
+	const { onEvent } = turnSignal({ ...context(model), onStopRun: (reason) => reasons.push(reason) });
+	const cancelled = onEvent(TURN_3);
+
+	await started;
+	await onEvent({ type: "game_ready", turn: 1 });
+	await cancelled;
+	await onEvent(SESSION_3);
+
+	expect(reasons).toEqual([]);
+});
+
+test("a turn that throws warns and asks the bridge to stop, and a later signal tries again", async () => {
 	const warn = vi.spyOn(logger, "warn");
+	const reasons: string[] = [];
 	let calls = 0;
 
 	const memory = (playerID: number): string => {
@@ -274,11 +291,12 @@ test("a turn that throws warns, and the next signal tries again", async () => {
 	};
 
 	const model = scripted([endTurn()]);
-	const { onEvent: onTurn } = turnSignal(context(model, memory));
+	const { onEvent: onTurn } = turnSignal({ ...context(model, memory), onStopRun: (reason) => reasons.push(reason) });
 
 	await onTurn(TURN_3);
 
 	expect(warn).toHaveBeenCalledWith("turn_failed", "Player 3's turn failed: Error: No memory folder", { player: 3, reason: "Error: No memory folder" });
+	expect(reasons).toEqual(["Error: No memory folder"]);
 
 	await onTurn(TURN_3);
 
