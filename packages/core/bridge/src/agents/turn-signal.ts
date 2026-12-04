@@ -11,6 +11,8 @@ import { createServer } from "../mcp/server.js";
 import { DEFAULT_PROFILE, systemPrompt } from "./prompt.js";
 import { type Agent, type CancelReason, type LoopContext, type TurnResult, answerSessions, playTurn } from "./loop.js";
 
+type TurnEvent = Extract<CoreEvent, { type: "turn" }>;
+
 // onTurnEnded gets the count of agent turns ended since the bridge started,
 // across all agents, each time one ends. onStopRun gets why a turn stopped
 // without an end turn, or threw, which stops the bridge.
@@ -36,14 +38,19 @@ interface RunningTurn {
 	answer: boolean;
 }
 
-// One turn runs at a time for each agent, so a signal for a turn that is still
-// running is skipped. A session signal starts an answer turn, which counts as
-// no ended turn. A game load cancels the running turns. The promise onEvent
-// returns settles when the turn it started ends, and never rejects.
+// One turn runs at a time for each agent. A turn signal that comes while the
+// player's turn is still running waits, and plays once that turn ends, since
+// the game can start the next turn before the last one's end returns. A
+// session signal then is skipped. A session signal starts an answer turn,
+// which counts as no ended turn. A game load cancels the running turns. The
+// promise onEvent returns settles when the turns it started end, and never
+// rejects.
 export function turnSignal(context: SignalContext): TurnSignal {
 	const { logger } = context;
 	const agents = new Map<number, Agent>();
 	const running = new Map<number, RunningTurn>();
+	// The last turn signal that came while the player's turn was running.
+	const waiting = new Map<number, TurnEvent>();
 	// The agents whose game loaded since their last turn.
 	const loaded = new Set<number>();
 	let stopped = false;
@@ -52,7 +59,11 @@ export function turnSignal(context: SignalContext): TurnSignal {
 	// stops at the main menu writes no final metrics.
 	let playedSinceLoad = false;
 
-	const cancelAll = (reason: CancelReason): void => running.forEach(({ controller }) => controller.abort(reason));
+	// A waiting signal belongs to the game or the run that is ending.
+	const cancelAll = (reason: CancelReason): void => {
+		waiting.clear();
+		running.forEach(({ controller }) => controller.abort(reason));
+	};
 
 	// answer is true for an answer turn, and again for a turn started again.
 	const play = async (playerId: number, mode: { answer: boolean; again: boolean }, signal: AbortSignal): Promise<void> => {
@@ -140,7 +151,12 @@ export function turnSignal(context: SignalContext): TurnSignal {
 		}
 
 		if (running.has(playerId)) {
-			logger.info("turn_skipped", `Player ${playerId}'s turn is already being played`, { player: playerId });
+			if (event.type === "turn") {
+				waiting.set(playerId, event);
+				logger.info("turn_waiting", `Player ${playerId}'s turn signal waits for the turn in progress to end`, { player: playerId });
+			} else {
+				logger.info("turn_skipped", `Player ${playerId}'s turn is already being played`, { player: playerId });
+			}
 
 			return;
 		}
@@ -151,6 +167,15 @@ export function turnSignal(context: SignalContext): TurnSignal {
 
 		running.set(playerId, { controller, done, answer: mode.answer });
 		await done;
+
+		// A signal for a turn the agent just ended plays nothing, as the loop
+		// skips a turn it already ended.
+		const next = waiting.get(playerId);
+
+		if (next !== undefined) {
+			waiting.delete(playerId);
+			await onEvent(next);
+		}
 	};
 
 	return { onEvent, stop };

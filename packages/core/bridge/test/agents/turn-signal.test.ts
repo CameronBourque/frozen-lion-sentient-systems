@@ -16,7 +16,7 @@ import { Logger } from "../../src/log.js";
 import { addJournalEntry } from "../../src/memory/store.js";
 import type { TunerClient } from "../../src/tuner/client.js";
 import { answerStash } from "../mcp/tools.js";
-import { type StreamResult, reply, scripted, waitingForAbort } from "../model/mock-model.js";
+import { type StreamResult, reply, replying, scripted, waitingForAbort } from "../model/mock-model.js";
 import { MINIMAL_STATE } from "../state/minimal-state.js";
 import { type FakeGame, startGame } from "../tuner/fake-game.js";
 
@@ -83,12 +83,39 @@ test("other events start no turn", async () => {
 	expect(sent()).toEqual([]);
 });
 
-test("a signal while the player's turn is still running is skipped", async () => {
+// As after a World Congress vote, which ends the turn: the game starts the
+// next turn before the last one's end returns.
+test("a turn signal while the player's turn is still running waits, and plays once that turn ends", async () => {
 	const info = vi.spyOn(logger, "info");
-	const model = scripted([endTurn()]);
+	let next: Promise<void> | undefined;
+	const model = replying(() => {
+		if (next === undefined) {
+			answerStash(game, {
+				"SentientSystems_GetState(3)": { ...MINIMAL_STATE, turn: 2 },
+				"SentientSystems_EndTurn(3, false)": { ok: true },
+			});
+			next = onTurn(TURN_3);
+		}
+
+		return endTurn();
+	});
 	const { onEvent: onTurn } = turnSignal(context(model));
 
-	await Promise.all([onTurn(TURN_3), onTurn({ ...TURN_3, again: true })]);
+	await onTurn(TURN_3);
+	await next;
+
+	expect(info).toHaveBeenCalledWith("turn_waiting", "Player 3's turn signal waits for the turn in progress to end", { player: 3 });
+	expect(info).toHaveBeenCalledWith("turn_ended", "Player 3 ended turn 1", { player: 3, turn: 1 });
+	expect(info).toHaveBeenCalledWith("turn_ended", "Player 3 ended turn 2", { player: 3, turn: 2 });
+	expect(model.doStreamCalls).toHaveLength(2);
+});
+
+test("a session signal while the player's turn is still running is skipped", async () => {
+	const info = vi.spyOn(logger, "info");
+	const model = scripted([endTurn()]);
+	const { onEvent } = turnSignal(context(model));
+
+	await Promise.all([onEvent(TURN_3), onEvent({ type: "session", playerId: 3 })]);
 
 	expect(model.doStreamCalls).toHaveLength(1);
 	expect(info).toHaveBeenCalledWith("turn_skipped", "Player 3's turn is already being played", { player: 3 });
@@ -172,7 +199,7 @@ test("after a game load, the agent plays a turn it already ended, and checks its
 	expect(warn).toHaveBeenCalledWith("memory_warning", expect.stringContaining("another game"), { player: 3 });
 });
 
-test("two signals after a cancelled turn play the loaded turn once", async () => {
+test("two signals after a cancelled turn play the loaded turn once, as the waiting one finds it ended", async () => {
 	const info = vi.spyOn(logger, "info");
 	const { model, started } = waitingForAbort([endTurn()]);
 	const { onEvent: onTurn } = turnSignal(context(model));
@@ -183,7 +210,8 @@ test("two signals after a cancelled turn play the loaded turn once", async () =>
 	await Promise.all([cancelled, onTurn(TURN_3), onTurn(TURN_3)]);
 
 	expect(model.doStreamCalls).toHaveLength(2);
-	expect(info).toHaveBeenCalledWith("turn_skipped", "Player 3's turn is already being played", { player: 3 });
+	expect(info).toHaveBeenCalledWith("turn_waiting", expect.anything(), { player: 3 });
+	expect(info).toHaveBeenCalledWith("turn_skipped", "Player 3 already ended turn 1", { player: 3, turn: 1 });
 });
 
 test("a stop cancels a model call that never answers, sends no end turn, and settles once the turn ends", async () => {

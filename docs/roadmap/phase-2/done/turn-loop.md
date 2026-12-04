@@ -12,7 +12,7 @@ It added the agent loop: `playTurn` in `src/agents/loop.ts` reads the state and 
 
 On 2026-11-26, the bridge executable, alone in an empty folder, played turn 1 of a saved game on a ChatGPT plan with no manual help, and logged each action with its reason. It played on to turn 5, because nothing yet stops it after an end turn.
 
-- The turn signal and one turn are in [design/agents/turn-loop/](../../../design/agents/turn-loop/README.md#turn-signal).
+- The turn signal and one turn are in [design/agents/turn-loop/](../../../design/agents/turn-loop/turn-signal.md).
 - `connectClient`, `toolDefinitions`, and `callTool` are in [design/core/mcp-server.md](../../../design/core/mcp-server.md), and the reply's messages are in [design/core/model-client.md](../../../design/core/model-client.md).
 - The live run, its tokens, its plan usage, and the prompt cache question are in [findings/agent-runs.md](../../../findings/agent-runs.md#agent-loop-run).
 
@@ -76,7 +76,7 @@ On 2026-11-27, with both options off in a running game, the bridge logged both w
 
 - The options the loop checks are in [design/agents/turn-loop/](../../../design/agents/turn-loop/README.md#game-options), and the `OPTION_OFF` line and the value the game returns in [design/core/mod/lines.md](../../../design/core/mod/lines.md#turn-events).
 - The load that fired no turn event is in [findings/actions/end-turn.md](../../../findings/actions/end-turn.md#with-a-queued-move-that-stops-short).
-- `--mcp` turning the agent loop off is in [design/agents/turn-loop/](../../../design/agents/turn-loop/README.md#turn-signal).
+- `--mcp` turning the agent loop off is in [design/agents/turn-loop/](../../../design/agents/turn-loop/turn-signal.md).
 
 ## Stopping and spending limits
 
