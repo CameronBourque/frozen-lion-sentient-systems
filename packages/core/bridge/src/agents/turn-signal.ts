@@ -8,6 +8,7 @@ import type { MemorySource, ToolContext } from "../mcp/context.js";
 import { connectClient, toolDefinitions } from "../mcp/in-process.js";
 import { type GameEnding, writeFinalMetrics } from "../metrics/metrics-file.js";
 import { createServer } from "../mcp/server.js";
+import { writeReplay } from "../metrics/replay.js";
 import { DEFAULT_PROFILE, systemPrompt } from "./prompt.js";
 import { type Agent, type CancelReason, type LoopContext, type TurnResult, answerSessions, playTurn } from "./loop.js";
 
@@ -26,7 +27,8 @@ export interface SignalContext extends LoopContext {
 }
 
 // onEvent handles the core mod's events. stop cancels the running turns, writes
-// the final metrics, and settles once they end, and no turn starts after it.
+// the final metrics and the replay data, and settles once they end, and no turn
+// starts after it.
 export interface TurnSignal {
 	onEvent: (event: CoreEvent) => Promise<void>;
 	stop: () => Promise<void>;
@@ -115,6 +117,7 @@ export function turnSignal(context: SignalContext): TurnSignal {
 
 		if (playedSinceLoad) {
 			await writeFinalMetrics(context.client, logger, context.now(), ending);
+			await writeReplay(context.client, logger);
 		}
 	};
 

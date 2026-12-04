@@ -5,6 +5,7 @@ How we measure an agent's game: the numbers the bridge records, the relative mea
 | File | Covers |
 | --- | --- |
 | [metrics-line.md](metrics-line.md) | The numbers the bridge records for every player at the start of each agent turn, and the calls that give them |
+| [replay-data.md](replay-data.md) | The numbers the game records each turn for its end screen's graphs, which the bridge writes when it stops |
 | [measures.md](measures.md) | The relative measures, and the target band for each sweat level |
 | [skill-measure.md](skill-measure.md) | How strong and how reliable the agent's play is, apart from the sweat level targets, and the report that holds both |
 | [reliability.md](reliability.md) | How the reliability numbers come from the log: failed actions, forced and stopped turns, and tokens and cost by model |
