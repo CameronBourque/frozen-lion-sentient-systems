@@ -45,6 +45,7 @@ The one name for each thing in this project, and what it means. Use these names 
 | Request function | A game function, such as `UnitManager.RequestOperation`, that asks the engine to do an action. The engine checks that the action is legal | [game-api.md](findings/game-api.md) |
 | Run mode | How agents reach a model: an API key, a subscription token, or a provider's agent SDK, and later a provider's CLI. The picker asks for it first | [run-modes.md](design/core/run-modes.md) |
 | Scenario test | A test that loads a save at one hard moment, lets the agent play a few turns, and checks the outcome with code | [testing.md](design/testing.md#scenario-tests) |
+| Sidecar | A program that a Tauri app bundles and starts as a child process. The bridge window would start the bridge as one | [tauri-window.md](findings/tauri-window.md) |
 | Significance score | The bridge's score for how much a model turn matters, from its wake triggers, the decisions waiting, and the scoreboard. It sets the model tier | [model-routing.md](design/decision-support/model-routing.md#significance-score) |
 | Single executable application (SEA) | Node's way to build one executable that holds the Node runtime and a bundled program. The bridge ships as one | [build-tooling.md](findings/build-tooling.md) |
 | Skill measure | The measures of how strong the agent's play is against the other living major players, apart from the sweat level targets | [skill-measure.md](design/evaluation/skill-measure.md) |

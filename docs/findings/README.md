@@ -18,6 +18,7 @@ These files sit at the top, because each has no topic folder yet:
 | [game-api.md](game-api.md) | Game calls for cities, units, turns, and properties |
 | [civilopedia.md](civilopedia.md) | How the Civilopedia builds its pages, text, and search, and which of its calls the core mod's UI state can make |
 | [build-tooling.md](build-tooling.md) | The single-executable build tool |
+| [tauri-window.md](tauri-window.md) | A Tauri window over a Node sidecar: the start, the stop, the localhost link, and the memory |
 | [agent-runs.md](agent-runs.md) | Runs of a model playing through the MCP tools: setup, calls per turn, failures, and guesses |
 
 ## Local paths
