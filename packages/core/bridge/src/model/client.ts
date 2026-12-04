@@ -98,7 +98,7 @@ export const USAGE_LIMIT_CODE = "subscription_sharing_usage_limit_exceeded";
 
 // A provider's message, without the period it may end with, for a message
 // that adds its own sentence after it.
-function clause(message: string): string {
+export function clause(message: string): string {
 	return message.replace(/[.\s]+$/, "");
 }
 
@@ -136,11 +136,24 @@ const FAILURES = [
 	},
 ] as const;
 
-export type FailureKind = typeof FAILURES[number]["kind"] | "other";
+export type FailureKind = typeof FAILURES[number]["kind"] | "passing" | "other";
+
+// A failure that may pass on its own: an overloaded or failing server, a rate
+// limit, or a lost connection. The provider's package marks them retryable,
+// mid-stream too, and fetch throws "terminated" when a stream's connection
+// drops.
+function passing(cause: unknown): boolean {
+	if (cause instanceof TypeError) {
+		return cause.message === "terminated";
+	}
+
+	return typeof cause === "object" && cause !== null && "isRetryable" in cause && cause.isRetryable === true;
+}
 
 // A failure that the agent loop handles, instead of an exception. Its kind
-// says what the loop does next. An auth failure stops the turn, because a
-// retry would fail the same way.
+// says what the loop does next. A passing failure is called again after a
+// wait. An auth failure stops the turn, because a retry would fail the same
+// way.
 export type ModelResult =
 	| { ok: true; reply: ModelReply }
 	| { ok: false; kind: FailureKind; error: string };
@@ -167,7 +180,7 @@ function modelFailure(provider: Provider, mode: CallMode, error: unknown): Model
 		return { ok: false, kind: known.kind, error: known.message({ provider, mode, cause, message }) };
 	}
 
-	return { ok: false, kind: "other", error: `The ${provider} model call failed${tries > 1 ? ` after ${tries} tries` : ""}: ${message}` };
+	return { ok: false, kind: passing(cause) ? "passing" : "other", error: `The ${provider} model call failed${tries > 1 ? ` after ${tries} tries` : ""}: ${message}` };
 }
 
 // Streams the call, because a ChatGPT plan takes only streamed calls. The SDK

@@ -4,7 +4,7 @@ What an agent does on its turn: resolve the end-turn blockers, act through a sma
 
 | File | Covers |
 | --- | --- |
-| [failure-handling.md](failure-handling.md) | The retry, action, and time limits, and the forced end turn at a limit |
+| [failure-handling.md](failure-handling.md) | The turn limits, the forced end turn, and model outages |
 | [stopping.md](stopping.md) | The stop key, the turn count, the spending limits, and resuming |
 | [decision-records.md](decision-records.md) | The decisions the agent records during testing, and their results |
 | [answer-turns.md](answer-turns.md) | Answering a leader screen that opens outside the agent's turn |
@@ -91,7 +91,7 @@ The loop sends each reply back as the SDK's own messages, so a model's reasoning
 
 A reply with no tool call gets a nudge to act or to call `end_turn`. It counts as a failure against the [turn limits](failure-handling.md).
 
-A [turn limit](failure-handling.md) ends the turn with `force`. A failed model call stops the turn with a message that says why. A turn that stops logs `turn_stopped` as a warning, sends no end turn, and stops the run.
+A [turn limit](failure-handling.md) ends the turn with `force`. A failed model call stops the turn with a message that says why, once [retries](failure-handling.md#passing-failures) don't help. A turn that stops logs `turn_stopped` as a warning, sends no end turn, and stops the run.
 
 The action tools log each action with its `reason`, and the loop logs every tool call at the debug level as `tool_call`. Each model call logs its tokens and cost as `model_call`.
 

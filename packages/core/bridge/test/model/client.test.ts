@@ -200,7 +200,7 @@ describe("failures", () => {
 
 		expect(await result).toEqual({
 			ok: false,
-			kind: "other",
+			kind: "passing",
 			error: `The anthropic model call failed after ${TRIES} tries: Internal error`,
 		});
 		expect(model.doStreamCalls).toHaveLength(TRIES);
@@ -228,17 +228,13 @@ describe("failures", () => {
 		expect(await result).toMatchObject({ ok: false, kind: "auth", error: expect.stringMatching(/^google refused the API key with 403: Forbidden\. Check providers\.google\.apiKey/) as unknown });
 	});
 
-	test("doesn't retry an error after the stream starts, and gives its message", async () => {
-		const model = replying(() => stream([
-			{ type: "stream-start", warnings: [] },
-			...partsOf({ type: "text", text: "Ending" }),
-			{ type: "error", error: apiError(429, "Usage limit reached") },
-		]));
+	test("doesn't retry an error after the stream starts, and marks a rate limit as passing", async () => {
+		const model = failingMidStream(apiError(429, "Rate limit reached"));
 
 		expect(await callModel(target(model, "", "openai"), REQUEST)).toEqual({
 			ok: false,
-			kind: "other",
-			error: "The openai model call failed: Usage limit reached",
+			kind: "passing",
+			error: "The openai model call failed: Rate limit reached",
 		});
 		expect(model.doStreamCalls).toHaveLength(1);
 	});
@@ -253,6 +249,16 @@ describe("failures", () => {
 describe("the failure's kind and message", () => {
 	test("names an error that isn't an Error", async () => {
 		expect(await callModel(target(failingMidStream("socket closed"), "", "openai"), REQUEST)).toEqual({ ok: false, kind: "other", error: "The openai model call failed: socket closed" });
+	});
+
+	test("marks a dropped stream connection as passing, and another type error as not", async () => {
+		expect(await callModel(target(failingMidStream(new TypeError("terminated")), "", "openai"), REQUEST)).toMatchObject({ kind: "passing" });
+		expect(await callModel(target(failingMidStream(new TypeError("x is undefined")), "", "openai"), REQUEST)).toMatchObject({ kind: "other" });
+	});
+
+	test("marks a stream error the provider calls retryable as passing", async () => {
+		expect(await callModel(target(failingMidStream({ message: "Overloaded", isRetryable: true }), "", "openai"), REQUEST)).toMatchObject({ kind: "passing" });
+		expect(await callModel(target(failingMidStream({ message: "Bad input", isRetryable: false }), "", "openai"), REQUEST)).toMatchObject({ kind: "other" });
 	});
 
 	test("treats an API error without a refused key as a failure", async () => {

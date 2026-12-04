@@ -2,15 +2,21 @@
 // tool loop, which calls the model through the model client.
 // docs/design/agents/turn-loop/README.md#runners has the design.
 
+import { setTimeout as sleep } from "node:timers/promises";
 import type { ModelMessage, ToolModelMessage } from "ai";
 import { callTool } from "../../mcp/in-process.js";
-import { type ModelTarget, type ToolCall, callModel } from "../../model/client.js";
+import { type ModelResult, type ModelTarget, type ToolCall, callModel, clause } from "../../model/client.js";
 import { logModelCall } from "../../model/usage.js";
 import { type AgentRunner, NUDGE, type TurnEnd, type TurnRun, afterCall, beforeCall, countNoToolCall, spendCall, startRun } from "./shared.js";
 
 // The model call failure that stops the run: a plan's usage limit, which fails
 // every call until the plan resets.
 const RUN_FAILURE = "limit";
+
+// The model call failure that is called again after a wait, and the first
+// wait, which doubles each time: 30 seconds, 1 minute, 2 minutes, and on.
+const PASSING = "passing";
+const RETRY_WAIT_MS = 30_000;
 
 // Each mode builds it with its own model.
 export function modelClientRunner(target: ModelTarget): AgentRunner {
@@ -22,10 +28,11 @@ export function modelClientRunner(target: ModelTarget): AgentRunner {
 // Calls the model and runs its tool calls until end_turn goes through, or
 // the turn reaches a limit. A reply with no tool call gets a nudge.
 async function converse(run: TurnRun, target: ModelTarget, messages: ModelMessage[]): Promise<TurnEnd> {
-	const { agent, signal } = run;
+	const { agent, context, signal } = run;
+	const deadline = context.now().getTime() + context.limits.turnMinutes * 60_000;
 
 	for (;;) {
-		const result = await callModel(target, { system: agent.system, messages, tools: agent.definitions, signal });
+		const result = await callAgain(run, deadline, () => callModel(target, { system: agent.system, messages, tools: agent.definitions, signal }));
 
 		// An aborted call fails, and that failure isn't the model's.
 		if (signal.aborted) {
@@ -65,6 +72,43 @@ async function converse(run: TurnRun, target: ModelTarget, messages: ModelMessag
 
 		messages.push(ran);
 	}
+}
+
+// Calls the model again after a failure that may pass, such as an overloaded
+// server, with a wait that doubles each time. The SDK's own retries cover only
+// the start of a stream, and wait seconds, where an outage lasts minutes. The
+// call fails once the next wait would end past the turn's time limit, so the
+// turn stops instead of ending with force, and an abort ends the wait.
+async function callAgain(run: TurnRun, deadline: number, call: () => Promise<ModelResult>): Promise<ModelResult> {
+	const { agent, context, signal } = run;
+
+	for (let waitMs = context.retryWaitMs ?? RETRY_WAIT_MS; ; waitMs *= 2) {
+		const result = await call();
+
+		if (result.ok || result.kind !== PASSING || signal.aborted || context.now().getTime() + waitMs > deadline) {
+			return result;
+		}
+
+		context.logger.warn("model_retry", `${clause(result.error)}. Player ${agent.playerID}'s turn calls it again in ${waitText(waitMs)}`, { player: agent.playerID, waitMs, failure: result.error });
+
+		try {
+			await sleep(waitMs, undefined, { signal });
+		} catch {
+			return result;
+		}
+	}
+}
+
+function waitText(waitMs: number): string {
+	const seconds = Math.round(waitMs / 1000);
+
+	if (seconds < 60) {
+		return `${seconds} seconds`;
+	}
+
+	const minutes = Math.round(seconds / 60);
+
+	return minutes === 1 ? "1 minute" : `${minutes} minutes`;
 }
 
 // Runs the calls in order, and stops at the first that ends the turn.
