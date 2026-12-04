@@ -4,18 +4,46 @@ This phase gives the bridge a window, so you set up and control an agent without
 
 **Gate.** You set up a single-agent game, start it, stop it, and resume it from the bridge window, without a terminal.
 
-## Scope
+## Starting point
 
-- One shared control layer for setup and control, which both the window and the console call, so each adds only its own way to show and ask
-- The setup screens: the run mode, the provider, the [model picker](../../design/core/picker.md), the API key, and the ChatGPT sign-in, in place of the console prompts
-- The opt-in to save plan tokens, which [subscription-token.md](../../design/core/subscription-token.md#decisions) leaves to a GUI
-- A start button that also resumes. When a run stops, the bridge process stays open, and start begins a new run from the turn in progress, as [stopping.md](../../design/agents/turn-loop/stopping.md) describes for a restart today
-- A stop button in place of the stop key, and settings for the turn count and the spending limits
-- A status view: the turn, the agent's actions, the cost so far, and the newest log lines
-- A console redesign on the shared layer: keys that run the window's buttons and switch its toggles, such as start, stop, and the limits, in place of the prompts that only the console has
+The bridge runs in a console. The picker asks for the model at each start, the stop key or a limit stops the run and exits, and a restart resumes the turn. [findings/tauri-window.md](../../findings/tauri-window.md) proves the Tauri window, its sidecar, and its memory.
 
 Design: [core/bridge-window/](../../design/core/bridge-window/README.md), [core/run-modes.md](../../design/core/run-modes.md), [core/picker.md](../../design/core/picker.md), [core/settings.md](../../design/core/settings.md), [core/subscription-token.md](../../design/core/subscription-token.md), [agents/turn-loop/stopping.md](../../design/agents/turn-loop/stopping.md), [core/logs.md](../../design/core/logs.md).
 
 ## Steps
 
-Not broken down yet. When it is, the scope items become steps, and we remove this list.
+The `#` column sets the order, and a step's file has no number. A step is one pull request, and its tasks are its commits.
+
+| # | Step | Covers | Pull request title | Status |
+| --- | --- | --- | --- | --- |
+| 1 | [Run lifecycle](run-lifecycle.md) | Runs in the control layer, a new run after a stop, the status, and log records | `feat(core): start and stop runs from the control layer` | |
+| 2 | [Limit overrides](limit-overrides.md) | Spending limits and a turn count set for a session, counted from the turn in progress | `feat(core): set limits for a session` | |
+| 3 | [Console keys](console-keys.md) | The status line, and the `s`, `x`, and `q` keys | `feat(core): start and stop runs with keys in the console` | |
+| 4 | [Console limits menu](console-limits.md) | The `l` key and the **Limits** menu | `feat(core): add the console limits menu` | |
+| 5 | [Control API](control-api.md) | `--window`, the localhost routes, the event stream, and the exit on stdin | `feat(core): serve the control layer to the bridge window` | |
+| 6 | [Picker over the control API](window-picker.md) | Picker questions as events, answers, provider readiness, and saving an API key | `feat(core): answer the picker over the control API` | |
+| 7 | [Keep me signed in](plan-sign-in.md) | The setting, plan tokens in memory only, and the question | `feat(core): ask before keeping a ChatGPT sign-in` | |
+| 8 | [App shell](app-shell.md) | The Tauri app, its sidecar, the tray, the Rust pins, the build script, and CI | `feat(core): add the bridge window app` | |
+| 9 | [Window status view](window-status.md) | The page build, the event reader, the status panel, actions, and log lines | `feat(core): show the run status in the bridge window` | |
+| 10 | [Window controls](window-controls.md) | **Start**, **Stop**, and the limits panel | `feat(core): start, stop, and set limits from the bridge window` | |
+| 11 | [Window setup](window-setup.md) | The picker steps, the API key field, and the sign-in | `feat(core): set up the agent in the bridge window` | |
+| 12 | [Installer](installer.md) | The NSIS installer, the app's version, and the release | `feat(core): release the bridge window installer` | |
+| 13 | [Phase 3 gate](gate.md) | Pass the gate, and measure the window with the game running | `docs: record the phase 3 gate` | |
+| 14 | [Close out phase 3](close-out.md) | Update the docs, and release core | `docs: close phase 3` | |
+
+These steps depend on others:
+
+- Limit overrides, console keys, and the control API need the run lifecycle.
+- The console limits menu needs limit overrides and console keys.
+- The picker over the control API needs the control API, and keep me signed in needs the picker over it.
+- The app shell needs the control API. The window status view and window controls follow it in order, and window controls also need limit overrides.
+- Window setup needs keep me signed in and window controls.
+- The installer needs the app shell, and the gate needs every step before it.
+
+So the console steps and the app shell can run beside each other once the control API is in.
+
+## Commits and pull requests
+
+Each task in a step file is one commit, and the task names its subject line. Each commit holds its own tests and passes `npm run lint`, `npm run coverage`, `npm run typecheck`, and `npm run check-docs` by itself. Titles follow [rules/commits.md](../../rules/commits.md).
+
+A commit that changes a design also updates the files in the step's `## Record`.
