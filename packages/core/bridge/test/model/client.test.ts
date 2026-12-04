@@ -82,6 +82,15 @@ test("sends the system prompt, the messages, and the tools", async () => {
 	})]);
 });
 
+test("sends the cache key as OpenAI's prompt cache key, and no provider options without one", async () => {
+	const model = replying(done);
+
+	await callModel(target(model), { ...REQUEST, cacheKey: "player-0" });
+	await callModel(target(model), REQUEST);
+
+	expect(model.doStreamCalls.map(({ providerOptions }) => providerOptions)).toEqual([{ openai: { promptCacheKey: "player-0" } }, undefined]);
+});
+
 test("leaves the provider's effort when the effort is blank", async () => {
 	const model = replying(done);
 

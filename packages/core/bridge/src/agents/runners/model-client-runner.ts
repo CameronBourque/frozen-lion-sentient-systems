@@ -30,9 +30,13 @@ export function modelClientRunner(target: ModelTarget): AgentRunner {
 async function converse(run: TurnRun, target: ModelTarget, messages: ModelMessage[]): Promise<TurnEnd> {
 	const { agent, context, signal } = run;
 	const deadline = context.now().getTime() + context.limits.turnMinutes * 60_000;
+	// Every call of the agent's turns starts with its system prompt and tools,
+	// and every call in a turn with its turn message too, so one key per agent
+	// keeps them in one cache.
+	const cacheKey = `player-${agent.playerID}`;
 
 	for (;;) {
-		const result = await callAgain(run, deadline, () => callModel(target, { system: agent.system, messages, tools: agent.definitions, signal }));
+		const result = await callAgain(run, deadline, () => callModel(target, { system: agent.system, messages, tools: agent.definitions, signal, cacheKey }));
 
 		// An aborted call fails, and that failure isn't the model's.
 		if (signal.aborted) {

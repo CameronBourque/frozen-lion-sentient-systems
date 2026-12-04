@@ -48,6 +48,10 @@ A refused request, a network error, or an answer of the wrong shape fails the wh
 
 `logModelCall` in `src/model/usage.ts` logs the tokens at the decisions level, as `model_call`. The record also has the call's cost in US dollars, with uncached input, cache reads, cache writes, and output each at its own price in `model.price`.
 
+A request can carry a `cacheKey`, which goes to OpenAI as its prompt cache key. OpenAI sends calls with the same key to the same cache, and calls without one can land on another cache and miss. Other providers ignore the key.
+
+The agent loop sends one key per agent, `player-<id>`. Every call of its turns starts with the same system prompt and tools, and every call in a turn with the same turn message. Without the key, almost no call read from the cache.
+
 A cache read or write with no cache price counts as plain input, at the input price. When the call used input or output with no price, the record has no cost.
 
 ## Checking a model
@@ -67,6 +71,7 @@ It exits with code 1 when the config has errors, no model can be built, the call
 | An empty key fails before the SDK sees it | The SDK falls back to its own environment variable, such as `GOOGLE_GENERATIVE_AI_API_KEY`, when the key is empty. The bridge reads only the variables in [settings.md](settings.md), so the log always says where a key came from |
 | The effort levels are a record checked against the SDK's `reasoning` type | The SDK exports the levels only as a type. A record needs every level and allows no others, so typecheck fails when an SDK update adds or drops one |
 | The model lists come from each provider's API, with `fetch` | The SDK packages hold their model names only as types. `fetch` is in Node, so the lists need no package |
+| One OpenAI prompt cache key per agent, not per turn | The system prompt and tools are the same on every turn, so a turn's first call can still read them from the cache |
 | Cached tokens with no cache price count as plain input, and the log shows a cost only when input and output have prices | Every cached token is still an input token, so the input price is a fair stand-in. Without an input or output price there is nothing to stand in |
 | Retries use the SDK's own retry, with `maxRetries` set to 3 | It already backs off, honors `Retry-After`, and knows which status codes are worth a retry |
 | A failure that may pass is its own kind, `passing`, and the agent loop retries it | The SDK retries only before the stream starts, and waits seconds, where an outage lasts minutes. The loop knows the turn's time limit, so it decides how long to wait |

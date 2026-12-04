@@ -17,11 +17,15 @@ export interface ToolDefinition {
 	inputSchema: JSONSchema7;
 }
 
+// cacheKey ties calls that share a start to one prompt cache. OpenAI sends
+// calls with the same key to the same cache, where calls without one may land
+// on another cache and miss.
 export interface ModelRequest {
 	system: string;
 	messages: ModelMessage[];
 	tools: ToolDefinition[];
 	signal?: AbortSignal;
+	cacheKey?: string;
 }
 
 export interface ToolCall {
@@ -196,6 +200,8 @@ export async function callModel({ model, provider, mode, effort }: ModelTarget, 
 			instructions: request.system,
 			messages: request.messages,
 			tools: toToolSet(request.tools),
+			// Other providers ignore OpenAI's options.
+			providerOptions: request.cacheKey === undefined ? undefined : { openai: { promptCacheKey: request.cacheKey } },
 			maxRetries: MAX_RETRIES,
 			abortSignal: request.signal,
 			onError: ({ error }) => {
