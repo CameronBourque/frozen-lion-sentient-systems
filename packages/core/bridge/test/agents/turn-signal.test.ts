@@ -16,6 +16,7 @@ import { Logger } from "../../src/log.js";
 import { addJournalEntry } from "../../src/memory/store.js";
 import type { TunerClient } from "../../src/tuner/client.js";
 import { answerStash } from "../mcp/tools.js";
+import { playerMetrics } from "../metrics/player-metrics.js";
 import { type StreamResult, reply, replying, scripted, waitingForAbort } from "../model/mock-model.js";
 import { MINIMAL_STATE } from "../state/minimal-state.js";
 import { type FakeGame, startGame } from "../tuner/fake-game.js";
@@ -352,6 +353,74 @@ test("a stop with no turn since the last game load writes no final metrics", asy
 	await loaded.stop();
 
 	expect(sent()).not.toContain("print(Game.GetCurrentGameTurn())");
+});
+
+const GAME_OVER: CoreEvent = { type: "game_over", turn: 91, victory: "VICTORY_CULTURE", winners: [3] };
+
+// Opens a log file, so the final metrics have a file to go next to, and
+// answers the metrics and the game turn that they read.
+function finalMetricsFile(): string {
+	logger.openFile(path.join(root, "game.log"));
+	answerStash(game, {
+		"SentientSystems_GetState(3)": MINIMAL_STATE,
+		"SentientSystems_EndTurn(3, false)": { ok: true },
+		"SentientSystems_GetMetrics()": { players: [playerMetrics(3, 40), playerMetrics(4, 20)] },
+	});
+
+	const stash = game.onCommand;
+
+	game.onCommand = (stateIndex, lua) => (lua === "print(Game.GetCurrentGameTurn())" ? { output: ["91"] } : stash(stateIndex, lua));
+
+	return path.join(root, "game.metrics.jsonl");
+}
+
+// The ending on each final line, or undefined where it has none.
+function finalEndings(file: string): unknown[] {
+	logger.closeFile();
+
+	const lines = fs.readFileSync(file, "utf8").trimEnd().split("\n").map((line) => JSON.parse(line) as { point: string; ending?: unknown });
+
+	return lines.filter(({ point }) => point === "final").map(({ ending }) => ending);
+}
+
+test("a game over asks the bridge to stop, and the stop writes who won and how on the final lines", async () => {
+	const file = finalMetricsFile();
+	const reasons: string[] = [];
+	const signal = turnSignal({ ...context(scripted([endTurn()])), onGameOver: (reason) => reasons.push(reason) });
+
+	await signal.onEvent(TURN_3);
+	await signal.onEvent(GAME_OVER);
+	await signal.stop();
+
+	expect(reasons).toEqual(["The game ended with VICTORY_CULTURE"]);
+	expect(finalEndings(file)).toEqual([{ victory: "VICTORY_CULTURE", won: true }, { victory: "VICTORY_CULTURE", won: false }]);
+});
+
+test("a game load forgets how the last game ended", async () => {
+	const file = finalMetricsFile();
+	const signal = turnSignal(context(scripted([endTurn(), endTurn()])));
+
+	await signal.onEvent(TURN_3);
+	await signal.onEvent(GAME_OVER);
+	await signal.onEvent({ type: "game_ready", turn: 1 });
+	await signal.onEvent(TURN_3);
+	await signal.stop();
+
+	expect(finalEndings(file)).toEqual([undefined, undefined]);
+});
+
+test("the bridge stops once every agent is defeated, and not while one is left", async () => {
+	const reasons: string[] = [];
+	const signal = turnSignal({ ...context(scripted([endTurn()])), onGameOver: (reason) => reasons.push(reason) });
+
+	await signal.onEvent(TURN_3);
+	await signal.onEvent({ type: "agent_defeated", playerId: 5, turn: 2, defeat: "DEFEAT_DEFAULT" });
+
+	expect(reasons).toEqual([]);
+
+	await signal.onEvent({ type: "agent_defeated", playerId: 3, turn: 2, defeat: "DEFEAT_DEFAULT" });
+
+	expect(reasons).toEqual(["Every agent was defeated"]);
 });
 
 const SESSION_3: CoreEvent = { type: "session", playerId: 3 };

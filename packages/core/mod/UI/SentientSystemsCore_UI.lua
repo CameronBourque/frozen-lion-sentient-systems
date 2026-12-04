@@ -242,6 +242,47 @@ end
 
 Events.ExitToMainMenu.Add(SentientSystems_CatchErrors("OnExitToMainMenu", OnExitToMainMenu))
 
+-- The IDs of the living players on the team. A city-state has a team of its
+-- own, so the list holds only the team's major players.
+local function GetTeamPlayerIDs(team)
+	local ids = {}
+
+	for _, player in ipairs(PlayerManager.GetAlive()) do
+		if player:GetTeam() == team then
+			ids[#ids + 1] = player:GetID()
+		end
+	end
+
+	return ids
+end
+
+-- Prints "[SENTIENTSYSTEMS] GAME_OVER <turn> <victory> <playerID>..." when a
+-- team wins, with each player on the winning team. The game pauses on its end
+-- screen, so no turn signal comes after it. The victory reads as OnTeamVictory
+-- in EndGameMenu.lua reads it.
+local function OnTeamVictory(team, victory)
+	local row = GameInfo.Victories[victory]
+	local victoryType = row and row.VictoryType or "VICTORY_DEFAULT"
+
+	SentientSystems_Print("GAME_OVER", Game.GetCurrentGameTurn(), victoryType, unpack(GetTeamPlayerIDs(team)))
+end
+
+Events.TeamVictory.Add(SentientSystems_CatchErrors("OnTeamVictory", OnTeamVictory))
+
+-- Prints "[SENTIENTSYSTEMS] AGENT_DEFEATED <playerID> <turn> <defeat>" when an
+-- agent player is out of the game before any team wins. The defeat reads as
+-- OnPlayerDefeat in EndGameMenu.lua reads it.
+local function OnPlayerDefeat(playerID, defeat)
+	if IsAgentID(playerID) then
+		local row = GameInfo.Defeats[defeat]
+		local defeatType = row and row.DefeatType or "DEFEAT_DEFAULT"
+
+		SentientSystems_Print("AGENT_DEFEATED", playerID, Game.GetCurrentGameTurn(), defeatType)
+	end
+end
+
+Events.PlayerDefeat.Add(SentientSystems_CatchErrors("OnPlayerDefeat", OnPlayerDefeat))
+
 -- Prints "[SENTIENTSYSTEMS] CORE_LOADED <state>" each time the script loads,
 -- including after a live reload, so the log shows where the core mod started.
 SentientSystems_Print("CORE_LOADED", ContextPtr:GetID())

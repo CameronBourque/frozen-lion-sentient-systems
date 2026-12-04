@@ -149,7 +149,11 @@ const playTurns = (runner: AgentRunner): void => {
 		void stopBridge("A turn stopped the run, as its warning says");
 	};
 
-	agents = turnSignal({ client, logger, runner, model: config.model, journalEntries: config.journalEntries, limits: config.limits, runSpend, now: () => new Date(), knowledge, memory, onTurnEnded, onStopRun });
+	const onGameOver = (reason: string): void => {
+		void stopBridge(reason);
+	};
+
+	agents = turnSignal({ client, logger, runner, model: config.model, journalEntries: config.journalEntries, limits: config.limits, runSpend, now: () => new Date(), knowledge, memory, onTurnEnded, onStopRun, onGameOver });
 };
 
 // With --end-turn-only, no model plays, so the bridge skips the picker and

@@ -72,6 +72,28 @@ describe("what readLine logs for each event", () => {
 		expect(logged("[SENTIENTSYSTEMS] GAME_EXIT 12")).toEqual(["info", "game_exit", "The player exited to the main menu on turn 12", { turn: 12 }]);
 	});
 
+	test("names the victory and the winners of a game that ended", () => {
+		expect(logged("[SENTIENTSYSTEMS] GAME_OVER 91 VICTORY_CULTURE 0")).toEqual([
+			"info",
+			"game_over",
+			"The game ended on turn 91 with VICTORY_CULTURE, won by player 0",
+			{ turn: 91, victory: "VICTORY_CULTURE", winners: [0] },
+		]);
+	});
+
+	test("names every player on a winning team", () => {
+		expect(logged("[SENTIENTSYSTEMS] GAME_OVER 91 VICTORY_CULTURE 0 2 5")[2]).toBe("The game ended on turn 91 with VICTORY_CULTURE, won by players 0, 2 and 5");
+	});
+
+	test("names the defeat of an agent player", () => {
+		expect(logged("[SENTIENTSYSTEMS] AGENT_DEFEATED 0 40 DEFEAT_DEFAULT")).toEqual([
+			"info",
+			"agent_defeated",
+			"Player 0 was defeated on turn 40 with DEFEAT_DEFAULT",
+			{ playerId: 0, turn: 40, defeat: "DEFEAT_DEFAULT" },
+		]);
+	});
+
 	test("warns about a game option that's off", () => {
 		expect(logged("[SENTIENTSYSTEMS] OPTION_OFF QuickCombat")).toEqual([
 			"warn",
@@ -131,6 +153,14 @@ describe("parseLine", () => {
 
 	test("reads the turn of a game line", () => {
 		expect(parseLine("[SENTIENTSYSTEMS] GAME_READY 152")).toEqual({ result: "event", event: { type: "game_ready", turn: 152 } });
+	});
+
+	test("reads the turn, the victory, and the winners of a game over line", () => {
+		expect(parseLine("[SENTIENTSYSTEMS] GAME_OVER 91 VICTORY_CULTURE 0 1")).toEqual({ result: "event", event: { type: "game_over", turn: 91, victory: "VICTORY_CULTURE", winners: [0, 1] } });
+	});
+
+	test("reads the player, the turn, and the defeat of a defeat line", () => {
+		expect(parseLine("[SENTIENTSYSTEMS] AGENT_DEFEATED 3 40 DEFEAT_DEFAULT")).toEqual({ result: "event", event: { type: "agent_defeated", playerId: 3, turn: 40, defeat: "DEFEAT_DEFAULT" } });
 	});
 
 	test("reads the turn of an exit line", () => {
@@ -249,6 +279,13 @@ describe("parseLine", () => {
 		{ name: "a negative turn", line: "[SENTIENTSYSTEMS] GAME_READY -1", reason: "GAME_READY needs one turn, and got \"-1\"" },
 		{ name: "two turns", line: "[SENTIENTSYSTEMS] GAME_READY 1 2", reason: "GAME_READY needs one turn, and got \"1 2\"" },
 		{ name: "an exit line with no turn", line: "[SENTIENTSYSTEMS] GAME_EXIT", reason: "GAME_EXIT needs one turn, and got \"\"" },
+		{ name: "a game over line with no winner", line: "[SENTIENTSYSTEMS] GAME_OVER 91 VICTORY_CULTURE", reason: "GAME_OVER needs the turn, the victory, and the winners' player IDs, and got \"91 VICTORY_CULTURE\"" },
+		{ name: "a game over line with no turn", line: "[SENTIENTSYSTEMS] GAME_OVER VICTORY_CULTURE 0", reason: "GAME_OVER needs the turn, the victory, and the winners' player IDs, and got \"VICTORY_CULTURE 0\"" },
+		{ name: "a victory in lowercase", line: "[SENTIENTSYSTEMS] GAME_OVER 91 culture 0", reason: "GAME_OVER needs the turn, the victory, and the winners' player IDs, and got \"91 culture 0\"" },
+		{ name: "a winner that isn't an ID", line: "[SENTIENTSYSTEMS] GAME_OVER 91 VICTORY_CULTURE 0 nil", reason: "GAME_OVER needs the turn, the victory, and the winners' player IDs, and got \"91 VICTORY_CULTURE 0 nil\"" },
+		{ name: "an empty game over line", line: "[SENTIENTSYSTEMS] GAME_OVER", reason: "GAME_OVER needs the turn, the victory, and the winners' player IDs, and got \"\"" },
+		{ name: "a defeat line with no defeat", line: "[SENTIENTSYSTEMS] AGENT_DEFEATED 0 40", reason: "AGENT_DEFEATED needs a player ID, the turn, and the defeat, and got \"0 40\"" },
+		{ name: "a defeat line with a bad player", line: "[SENTIENTSYSTEMS] AGENT_DEFEATED x 40 DEFEAT_DEFAULT", reason: "AGENT_DEFEATED needs a player ID, the turn, and the defeat, and got \"x 40 DEFEAT_DEFAULT\"" },
 		{ name: "an option line with no option", line: "[SENTIENTSYSTEMS] OPTION_OFF", reason: "OPTION_OFF needs one option, and got \"\"" },
 		{ name: "an option with a dot", line: "[SENTIENTSYSTEMS] OPTION_OFF Quick.Combat", reason: "OPTION_OFF needs one option, and got \"Quick.Combat\"" },
 		{ name: "two options", line: "[SENTIENTSYSTEMS] OPTION_OFF QuickCombat QuickMovement", reason: "OPTION_OFF needs one option, and got \"QuickCombat QuickMovement\"" },

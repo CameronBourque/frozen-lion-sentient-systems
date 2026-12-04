@@ -10,3 +10,4 @@ The calls the victories section of the state and the victory metrics use, as Wor
 | [domination.md](domination.md) | The original capitals of the Domination tab, and the win condition |
 | [religion.md](religion.md) | The religions and civs converted of the Religion tab |
 | [diplomatic.md](diplomatic.md) | The diplomatic points of the Diplomacy tab |
+| [game-end.md](game-end.md) | The events and calls that say who won the game and how, and the pause of the end screen |

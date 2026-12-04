@@ -6,7 +6,7 @@ import { type CoreEvent, turnField, turnName } from "../events.js";
 import type { Knowledge } from "../knowledge.js";
 import type { MemorySource, ToolContext } from "../mcp/context.js";
 import { connectClient, toolDefinitions } from "../mcp/in-process.js";
-import { writeFinalMetrics } from "../metrics/metrics-file.js";
+import { type GameEnding, writeFinalMetrics } from "../metrics/metrics-file.js";
 import { createServer } from "../mcp/server.js";
 import { DEFAULT_PROFILE, systemPrompt } from "./prompt.js";
 import { type Agent, type CancelReason, type LoopContext, type TurnResult, answerSessions, playTurn } from "./loop.js";
@@ -15,12 +15,14 @@ type TurnEvent = Extract<CoreEvent, { type: "turn" }>;
 
 // onTurnEnded gets the count of agent turns ended since the bridge started,
 // across all agents, each time one ends. onStopRun gets why a turn stopped
-// without an end turn, or threw, which stops the bridge.
+// without an end turn, or threw, which stops the bridge. onGameOver gets why
+// the game is over for the agents: a team won, or every agent was defeated.
 export interface SignalContext extends LoopContext {
 	knowledge: Knowledge;
 	memory: MemorySource;
 	onTurnEnded?: (ended: number) => void;
 	onStopRun?: (reason: string) => void;
+	onGameOver?: (reason: string) => void;
 }
 
 // onEvent handles the core mod's events. stop cancels the running turns, writes
@@ -59,6 +61,10 @@ export function turnSignal(context: SignalContext): TurnSignal {
 	// Whether a turn started in the game that is loaded, so a bridge that
 	// stops at the main menu writes no final metrics.
 	let playedSinceLoad = false;
+	// How the loaded game ended, for the final metrics.
+	let ending: GameEnding | undefined;
+	// The agents defeated in the loaded game.
+	const defeated = new Set<number>();
 
 	// A waiting signal belongs to the game or the run that is ending.
 	const cancelAll = (reason: CancelReason): void => {
@@ -108,7 +114,7 @@ export function turnSignal(context: SignalContext): TurnSignal {
 		await Promise.all([...running.values()].map(({ done }) => done));
 
 		if (playedSinceLoad) {
-			await writeFinalMetrics(context.client, logger, context.now());
+			await writeFinalMetrics(context.client, logger, context.now(), ending);
 		}
 	};
 
@@ -116,7 +122,29 @@ export function turnSignal(context: SignalContext): TurnSignal {
 		if (event.type === "game_ready") {
 			agents.forEach((_, playerId) => loaded.add(playerId));
 			playedSinceLoad = false;
+			ending = undefined;
+			defeated.clear();
 			cancelAll("load");
+
+			return;
+		}
+
+		// The game pauses on its end screen, so no turn comes after it.
+		if (event.type === "game_over") {
+			ending = { victory: event.victory, winners: event.winners };
+			context.onGameOver?.(`The game ended with ${event.victory}`);
+
+			return;
+		}
+
+		// A defeated player gets no more turns. Once no agent is left, the
+		// bridge would wait for a turn that never comes.
+		if (event.type === "agent_defeated") {
+			defeated.add(event.playerId);
+
+			if ([...agents.keys()].every((playerId) => defeated.has(playerId))) {
+				context.onGameOver?.("Every agent was defeated");
+			}
 
 			return;
 		}

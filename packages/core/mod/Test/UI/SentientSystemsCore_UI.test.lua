@@ -5,10 +5,13 @@ local MOD_ID = "5D4B5856-E71F-492C-A434-A0938AF49451"
 
 local env
 
-local function Player(id, isHuman, isTurnActive)
+local function Player(id, isHuman, isTurnActive, team)
 	return {
 		GetID = function()
 			return id
+		end,
+		GetTeam = function()
+			return team or id
 		end,
 		IsHuman = function()
 			return isHuman
@@ -27,6 +30,11 @@ local function SetPlayers(players)
 		for _, player in pairs(players) do
 			alive[#alive + 1] = player
 		end
+
+		-- In ID order, so a test that lists several players has a fixed order.
+		table.sort(alive, function(a, b)
+			return a:GetID() < b:GetID()
+		end)
 
 		return alive
 	end
@@ -476,5 +484,45 @@ describe("the load signal", function()
 		Helpers.Fire(env.Events, "ExitToMainMenu")
 
 		assert.same({ "[SENTIENTSYSTEMS] GAME_EXIT 12" }, env.printed)
+	end)
+end)
+
+describe("the game over signal", function()
+	before_each(function()
+		env.GameInfo = {
+			Victories = { [3] = { VictoryType = "VICTORY_CULTURE" } },
+			Defeats = { [1] = { DefeatType = "DEFEAT_ELIMINATED" } },
+		}
+		SetPlayers({ [0] = Player(0, true, false), [1] = Player(1, false, false, 0), [2] = Player(2, false, false) })
+	end)
+
+	it("prints GAME_OVER with the victory and each player on the winning team", function()
+		Helpers.Fire(env.Events, "TeamVictory", 0, 3, 7)
+
+		assert.same({ "[SENTIENTSYSTEMS] GAME_OVER 12 VICTORY_CULTURE 0 1" }, env.printed)
+	end)
+
+	it("prints the default victory for one the game has no row for", function()
+		Helpers.Fire(env.Events, "TeamVictory", 2, 99, 7)
+
+		assert.same({ "[SENTIENTSYSTEMS] GAME_OVER 12 VICTORY_DEFAULT 2" }, env.printed)
+	end)
+
+	it("prints AGENT_DEFEATED with the defeat when an agent player is defeated", function()
+		Helpers.Fire(env.Events, "PlayerDefeat", 0, 1, 7)
+
+		assert.same({ "[SENTIENTSYSTEMS] AGENT_DEFEATED 0 12 DEFEAT_ELIMINATED" }, env.printed)
+	end)
+
+	it("prints the default defeat for one the game has no row for", function()
+		Helpers.Fire(env.Events, "PlayerDefeat", 0, 99, 7)
+
+		assert.same({ "[SENTIENTSYSTEMS] AGENT_DEFEATED 0 12 DEFEAT_DEFAULT" }, env.printed)
+	end)
+
+	it("prints nothing when an AI player is defeated", function()
+		Helpers.Fire(env.Events, "PlayerDefeat", 2, 1, 7)
+
+		assert.same({}, env.printed)
 	end)
 end)
