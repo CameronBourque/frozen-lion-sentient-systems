@@ -73,6 +73,85 @@ describe("the stance, wake, delete, plunder, and promote actions", function()
 		assert.equal(Failed("This kind of unit can't plunder."), Load(With(KNIGHT, { type = "UNIT_SCOUT" })).SentientSystems_UnitAction(0, KNIGHT.id, "plunder"))
 	end)
 
+	describe("a unit that shares its tile", function()
+		local CHARIOT = { id = 655365, type = "UNIT_HEAVY_CHARIOT", x = 10, y = 10, moves = 3 }
+
+		-- Returns the knight's reason for the order, with player 0's other
+		-- units, and player 1's.
+		local function OrderWith(action, own, theirs)
+			local env = Game.new()
+			local units = { KNIGHT }
+
+			for _, unit in ipairs(own) do
+				units[#units + 1] = unit
+			end
+
+			FakeGame.Install(env, { players = { [0] = { units = units }, [1] = { units = theirs or {} } } })
+			Game.run(env, "Scripts/Actions/SentientSystemsCore_Actions.lua")
+
+			return env.SentientSystems_UnitAction(0, KNIGHT.id, action)
+		end
+
+		local STACKED = "The unit shares its tile with your UNIT_HEAVY_CHARIOT 655365, and two units of its class can't take orders"
+			.. " on one tile. Move one of them to another tile first."
+
+		it("says to move one off the tile, for another of the player's units of its class", function()
+			assert.equal(Failed(STACKED), OrderWith("fortify", { CHARIOT }))
+			assert.equal(Failed(STACKED), OrderWith("skip", { CHARIOT }))
+		end)
+
+		it("blames the kind of unit as before, for a unit on another tile, another class, or another player", function()
+			local KIND = Failed("This kind of unit can't fortify.")
+
+			assert.equal(KIND, OrderWith("fortify", { With(CHARIOT, { x = 11 }) }))
+			assert.equal(KIND, OrderWith("fortify", { { id = 7, type = "UNIT_BUILDER", x = 10, y = 10, formationClass = "FORMATION_CLASS_CIVILIAN" } }))
+			assert.equal(KIND, OrderWith("fortify", {}, { CHARIOT }))
+		end)
+
+		it("gives a tile reason first, as the unit having no moves", function()
+			local env = Game.new()
+
+			FakeGame.Install(env, { players = { [0] = { units = { With(KNIGHT, { moves = 0 }), CHARIOT } } } })
+			Game.run(env, "Scripts/Actions/SentientSystemsCore_Actions.lua")
+
+			assert.equal(Failed("The unit has no moves left."), env.SentientSystems_UnitAction(0, KNIGHT.id, "plunder"))
+		end)
+
+		-- Returns the reason the first unit can't fortify, with the second on
+		-- its tile, both player 0's.
+		local function Pair(first, second)
+			local env = Game.new()
+
+			FakeGame.Install(env, { players = { [0] = { units = { first, second } } } })
+			Game.run(env, "Scripts/Actions/SentientSystemsCore_Actions.lua")
+
+			return env.SentientSystems_UnitAction(0, first.id, "fortify")
+		end
+
+		local BUILDER = { id = 7, type = "UNIT_BUILDER", x = 10, y = 10, formationClass = "FORMATION_CLASS_CIVILIAN" }
+
+		it("counts two civilians on the main layer", function()
+			assert.equal(
+				Failed("The unit shares its tile with your UNIT_BUILDER 8, and two units of its class can't take orders on one tile. Move one of them to another tile first."),
+				Pair(BUILDER, With(BUILDER, { id = 8 }))
+			)
+		end)
+
+		it("doesn't count a unit on a layer of its own, such as a trader's, either way", function()
+			local TRADER = { id = 9, type = "UNIT_TRADER", x = 10, y = 10, formationClass = "FORMATION_CLASS_CIVILIAN", layer = "trade" }
+			local KIND = Failed("This kind of unit can't fortify.")
+
+			assert.equal(KIND, Pair(BUILDER, TRADER))
+			assert.equal(KIND, Pair(TRADER, BUILDER))
+		end)
+
+		it("doesn't count air units, which share a city or a carrier", function()
+			local FIGHTER = { id = 10, type = "UNIT_FIGHTER", x = 10, y = 10, formationClass = "FORMATION_CLASS_AIR" }
+
+			assert.equal(Failed("This kind of unit can't fortify."), Pair(FIGHTER, With(FIGHTER, { id = 11 })))
+		end)
+	end)
+
 	describe("the plunder reason", function()
 		local TRADER = { id = 100, type = "UNIT_TRADER", x = 10, y = 10, trader = true }
 

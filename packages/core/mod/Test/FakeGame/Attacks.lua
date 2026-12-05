@@ -32,21 +32,40 @@ return function(env, world, ctx)
 	-- game's GetUnitsInPlot leaves out the religious, trade, and spy layers, so
 	-- the fake has only the call that asks every layer.
 	env.MapLayers = { ANY = -1 }
+
+	-- The layer each unit's data names, for the units that have a layer of
+	-- their own, such as a trader.
+	local layers = {}
+
+	ctx.OnUnit(function(unit, data)
+		layers[unit] = data.layer
+	end)
+
+	-- The units on the tile, with those on a layer of their own left out unless
+	-- every layer is asked.
+	local function UnitsAt(x, y, everyLayer)
+		local found = {}
+
+		for _, player in pairs(env.Players) do
+			for _, unit in player:GetUnits():Members() do
+				if unit.GetX() == x and unit.GetY() == y and (everyLayer or layers[unit] == nil) then
+					found[#found + 1] = unit
+				end
+			end
+		end
+
+		return found
+	end
+
 	env.Units = {
 		GetUnitsInPlotLayerID = function(x, y, layer)
 			assert(layer == env.MapLayers.ANY, "no fake for this layer")
 
-			local found = {}
-
-			for _, player in pairs(env.Players) do
-				for _, unit in player:GetUnits():Members() do
-					if unit.GetX() == x and unit.GetY() == y then
-						found[#found + 1] = unit
-					end
-				end
-			end
-
-			return found
+			return UnitsAt(x, y, true)
+		end,
+		-- The main layer only, as the game's call.
+		GetUnitsInPlot = function(plot)
+			return UnitsAt(plot:GetX(), plot:GetY(), false)
 		end,
 	}
 
