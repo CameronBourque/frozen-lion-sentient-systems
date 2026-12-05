@@ -2,13 +2,14 @@ import { describe, expect, test } from "vitest";
 import type { GameRecord } from "../../src/evaluation/game-data.js";
 import type { GameData } from "../../src/evaluation/read-game.js";
 import { measureStateSize } from "../../src/evaluation/state-size.js";
+import type { RunMode } from "../../src/model/providers/provider.js";
 
 function ended(turn: number): GameRecord {
 	return { event: "turn_ended", player: 3, turn };
 }
 
-function call(inputTokens: number, id = "claude-x"): GameRecord {
-	return { event: "model_call", provider: "anthropic", id, inputTokens, cacheReadTokens: 0, cacheWriteTokens: 0, outputTokens: 10 };
+function call(inputTokens: number, id = "claude-x", mode?: RunMode): GameRecord {
+	return { event: "model_call", ...(mode === undefined ? {} : { mode }), provider: "anthropic", id, inputTokens, cacheReadTokens: 0, cacheWriteTokens: 0, outputTokens: 10 };
 }
 
 // A state of 100 bytes in two sections, unless kind gives other fields.
@@ -43,6 +44,28 @@ describe("measureStateSize", () => {
 			{ provider: "anthropic", id: "claude-x", points: 3, fixedTokens: expect.closeTo(1200) as unknown, tokensPerByte: expect.closeTo(0.3) as unknown, missing: [] },
 			{ provider: "anthropic", id: "gpt-y", points: 1, fixedTokens: null, tokensPerByte: null, missing: [{ name: "fixedTokens", reason: "fewer than 2 turn messages" }, { name: "tokensPerByte", reason: "fewer than 2 turn messages" }] },
 		]);
+	});
+
+	test("fits each run mode on its own, and leaves the mode out when the log doesn't name it", () => {
+		const { fits } = measureStateSize(game(
+			state(1, 1000),
+			call(1500, "claude-x", "api-key"),
+			state(2, 2000),
+			call(1800, "claude-x", "api-key"),
+			state(3, 1000),
+			call(9000, "claude-x", "agent-sdk"),
+			state(4, 2000),
+			call(12000, "claude-x", "agent-sdk"),
+			state(5, 1000),
+			call(1500),
+		));
+
+		expect(fits).toMatchObject([
+			{ mode: "api-key", points: 2, tokensPerByte: expect.closeTo(0.3) as unknown },
+			{ mode: "agent-sdk", points: 2, tokensPerByte: expect.closeTo(3) as unknown },
+			{ points: 1 },
+		]);
+		expect(fits[2]).not.toHaveProperty("mode");
 	});
 
 	test("skips a turn message no call read, and another player's", () => {

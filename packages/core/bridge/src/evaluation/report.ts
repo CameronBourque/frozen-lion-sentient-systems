@@ -7,6 +7,7 @@ import path from "node:path";
 import { gameSnapshotTurns, type MeasureName, measureGame, type MeasureSnapshot, type Measures } from "./measures.js";
 import { readGame, type GameData, type LogFile } from "./read-game.js";
 import { measureReliability, type ModelUse, type Reliability } from "./reliability.js";
+import { runModeLabel } from "../model/providers/provider.js";
 import { measureStateSize, type StateSnapshot, type TokenFit } from "./state-size.js";
 
 // The Markdown table of the measures shows each multiple of this, and the
@@ -111,6 +112,7 @@ const MODEL_COLUMNS: { heading: string; value: (use: ModelUse) => string }[] = [
 // The token fit table's columns, in order.
 const FIT_COLUMNS: { heading: string; value: (fit: TokenFit) => string }[] = [
 	{ heading: "Model", value: (fit) => `${fit.provider} ${fit.id}` },
+	{ heading: "Run mode", value: (fit) => fit.mode === undefined ? "unknown" : runModeLabel(fit.mode) },
 	{ heading: "Turn messages", value: (fit) => count(fit.points) },
 	{ heading: "Fixed tokens", value: (fit) => cell(fit.fixedTokens, count) },
 	{ heading: "Tokens per byte", value: (fit) => cell(fit.tokensPerByte, perByte) },

@@ -1,7 +1,8 @@
-// Fits each model's input tokens against the bytes of its turn messages, and
-// gives the state's size at each snapshot turn, in bytes and in tokens.
+// Fits each model's input tokens against its turn messages' bytes, and gives
+// the state's size at each snapshot turn, in bytes and in tokens.
 // docs/design/evaluation/state-size.md has the design.
 
+import type { RunMode } from "../model/providers/provider.js";
 import type { GameRecord } from "./game-data.js";
 import { gameSnapshotTurns, type Missing } from "./measures.js";
 import type { GameData } from "./read-game.js";
@@ -14,7 +15,10 @@ export type FitName = "fixedTokens" | "tokensPerByte";
 
 // A model's input tokens on the first call after a turn message, as a fixed
 // part plus tokens per byte of the message. points is the messages it fits.
+// mode is left out when the log doesn't name it. The Agent SDK logs a round
+// of calls as one call, so its fit doesn't compare with the other modes.
 export interface TokenFit {
+	mode?: RunMode;
 	provider: string;
 	id: string;
 	points: number;
@@ -51,8 +55,8 @@ interface Pair {
 	call: ModelCall;
 }
 
-function modelKey({ provider, id }: { provider: string; id: string }): string {
-	return `${provider}/${id}`;
+function modelKey({ mode, provider, id }: { mode?: RunMode; provider: string; id: string }): string {
+	return `${mode ?? ""}/${provider}/${id}`;
 }
 
 // A state_size with no model call before the next one is a turn that stopped
@@ -75,8 +79,8 @@ function pairCalls(records: GameRecord[], player: number): Pair[] {
 
 // Least squares through each message's bytes and its call's input tokens.
 function fitModel(pairs: Pair[]): TokenFit {
-	const { provider, id } = pairs[0].call;
-	const fit: TokenFit = { provider, id, points: pairs.length, fixedTokens: null, tokensPerByte: null, missing: [] };
+	const { mode, provider, id } = pairs[0].call;
+	const fit: TokenFit = { ...(mode === undefined ? {} : { mode }), provider, id, points: pairs.length, fixedTokens: null, tokensPerByte: null, missing: [] };
 	const bytes = pairs.map(({ state }) => state.messageBytes);
 	const tokens = pairs.map(({ call }) => call.inputTokens);
 	const meanBytes = bytes.reduce((total, value) => total + value, 0) / bytes.length;

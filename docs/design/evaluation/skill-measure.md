@@ -100,7 +100,7 @@ The JSON file holds these fields:
 - `lastTurn`, the game's last turn, which is the last snapshot's turn,
 - `snapshots`, one for each snapshot turn, each with its `turn`, its `measures`, the `reliability` numbers of its window, and its `state`, with its bytes, its tokens, and each section's, largest first,
 - `reliability`, the numbers for the whole game,
-- `tokenFits`, each model's [state size](#state-size) line, with its turn messages, its fixed tokens, and its tokens per byte,
+- `tokenFits`, each model's [state size](#state-size) line in each run mode, with its turn messages, its fixed tokens, and its tokens per byte,
 - `warnings`, the lines the evaluator skipped and the files it couldn't read, which the command prints too.
 
 A missing number is `null`. Each snapshot and each `reliability` has a `missing` list that names each missing number and its reason, such as `median is 0` or `no metrics lines`.

@@ -121,7 +121,7 @@ describe("writeReport", () => {
 		const sections = ["tiles", "player", "victories", "religion"].map((name, index) => ({ name, bytes: 400 - index * 100 }));
 		const state = (turn: number): GameRecord => ({ event: "state_size", player: 3, turn, stateBytes: 1000, messageBytes: 1000 * turn, sections });
 		// 1200 tokens and 0.3 tokens per byte of the turn message.
-		const read = (turn: number): GameRecord => ({ event: "model_call", provider: "anthropic", id: "claude-x", inputTokens: 1200 + 300 * turn, cacheReadTokens: 0, cacheWriteTokens: 0, outputTokens: 100 });
+		const read = (turn: number): GameRecord => ({ event: "model_call", mode: "api-key", provider: "anthropic", id: "claude-x", inputTokens: 1200 + 300 * turn, cacheReadTokens: 0, cacheWriteTokens: 0, outputTokens: 100 });
 
 		writeGame(turns(50, (turn) => [state(turn), read(turn)]));
 
@@ -129,8 +129,16 @@ describe("writeReport", () => {
 
 		expect(json.tokenFits).toMatchObject([{ id: "claude-x", points: 50, fixedTokens: expect.closeTo(1200) as unknown, tokensPerByte: expect.closeTo(0.3) as unknown }]);
 		expect(json.snapshots[0].state).toMatchObject({ bytes: 1000, tokens: expect.closeTo(300) as unknown });
-		expect(markdown).toContain("| Model | Turn messages | Fixed tokens | Tokens per byte |\n| --- | --- | --- | --- |\n| anthropic claude-x | 50 | 1200 | 0.300 |");
+		expect(markdown).toContain("| Model | Run mode | Turn messages | Fixed tokens | Tokens per byte |\n| --- | --- | --- | --- | --- |\n| anthropic claude-x | API key | 50 | 1200 | 0.300 |");
 		expect(markdown).toContain("| 50 | 1000 | 300 | tiles 400, player 300, victories 200 |");
+	});
+
+	test("names the run mode unknown for a log from before model calls logged it", () => {
+		const state = (turn: number): GameRecord => ({ event: "state_size", player: 3, turn, stateBytes: 1000, messageBytes: 1000 * turn, sections: [] });
+
+		writeGame(turns(2, (turn) => [state(turn), call("claude-x")]));
+
+		expect(report().markdown).toContain("| anthropic claude-x | unknown | 2 | 1000 | 0.000 |");
 	});
 
 	test("says so when there are no models", () => {
