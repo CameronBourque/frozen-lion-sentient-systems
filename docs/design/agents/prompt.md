@@ -38,6 +38,16 @@ The bridge doesn't replace the state or add a new copy after each action. A stat
 
 Each action's result holds the records it changed and the blockers after it, as [changes.md](../core/mod/actions/changes.md) says. The agent reads the state again with `get_state` only when a decision needs something those results don't show, as the rules of play say.
 
+### Across turns
+
+Between turns, the prompt cache keeps only the system prompt and the tools. A provider caches a prefix, up to the first byte that differs. The turn message starts with the turn number, the memory, and the decisions, which change every turn, so each turn's first call pays for the whole state again.
+
+[Phase 4](../../roadmap/phase-4/README.md#scope) plans to order the state for the cache.
+
+The parts that rarely change, such as the terrain, features, and resources of known tiles, would come first and in a fixed order, with newly seen tiles added at their end. The parts that change each turn would follow. The agent still gets the whole state.
+
+The [MVP gate](../../roadmap/phase-2/mvp-gate.md) run measures the cost first: each turn's first call's `cacheReadTokens` against its `inputTokens`, and the state's tokens from the [evaluator](../evaluation/state-size.md). A rerun of its autosaves with the new order measures the saving.
+
 ## Profile
 
 An agent's profile is the names of its personality and sweat level files. The [setup screen](slot-type.md) will set them, and resolves **Random** to a personality when the game starts. Until it has its dropdowns, every agent gets `neutral` and `balanced`.
