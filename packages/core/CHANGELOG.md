@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.55.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.54.0...core-v0.55.0) (2026-12-05)
+
+
+### Features
+
+* **core:** trim the state ([#242](https://github.com/CameronBourque/frozen-lion-sentient-systems/issues/242)) ([bf5f1ef](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/bf5f1ef1bfb1915ed083b5aad293a9a4d981fb85))
+
 ## [0.54.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.53.0...core-v0.54.0) (2026-12-05)
 
 
