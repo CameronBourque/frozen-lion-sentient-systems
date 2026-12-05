@@ -54,6 +54,7 @@ describe("logModelCall", () => {
 		logModelCall(logger, MODEL, usage(200_000, 10_000));
 
 		expect(decision).toHaveBeenCalledWith("model_call", "claude-x: 200000 input and 10000 output tokens, $0.7500", {
+			mode: "api-key",
 			provider: "anthropic",
 			id: "claude-x",
 			inputTokens: 200_000,
