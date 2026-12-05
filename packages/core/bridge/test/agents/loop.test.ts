@@ -20,7 +20,7 @@ import { type TunerClient, TunerTimeoutError } from "../../src/tuner/client.js";
 import { answerStash } from "../mcp/tools.js";
 import { playerMetrics } from "../metrics/player-metrics.js";
 import { type Content, type StreamResult, reply, scripted, stream, waitingForAbort } from "../model/mock-model.js";
-import { MINIMAL_STATE } from "../state/minimal-state.js";
+import { MINIMAL_MODEL_STATE, MINIMAL_STATE } from "../state/minimal-state.js";
 import { type FakeGame, startGame } from "../tuner/fake-game.js";
 import { SYSTEM, testAgent } from "./agent.js";
 
@@ -549,7 +549,7 @@ test("a turn logs the bytes of its state and its turn message, and of each secti
 	const [record] = stateSizes(info);
 	const bytes = record?.sections.map((section) => section.bytes);
 
-	expect(record).toMatchObject({ player: 3, turn: 1, stateBytes: Buffer.byteLength(JSON.stringify(MINIMAL_STATE)), messageBytes: Buffer.byteLength(firstMessage(model)) });
+	expect(record).toMatchObject({ player: 3, turn: 1, stateBytes: Buffer.byteLength(JSON.stringify(MINIMAL_MODEL_STATE)), messageBytes: Buffer.byteLength(firstMessage(model)) });
 	expect(record?.sections).toContainEqual({ name: "blockers", bytes: Buffer.byteLength(JSON.stringify(MINIMAL_STATE.blockers)) });
 	expect(bytes).toEqual(bytes?.toSorted((a, b) => b - a));
 	expect(record).not.toHaveProperty("again");

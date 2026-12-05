@@ -5,10 +5,10 @@ import { describe, expect, test } from "vitest";
 import { DEFAULT_PROFILE, systemPrompt, turnMessage } from "../../src/agents/prompt.js";
 import { knowledgeFromFolder } from "../../src/knowledge.js";
 import type { Memory } from "../../src/memory/store.js";
-import type { State } from "../../src/state/state.js";
+import type { ModelState } from "../../src/state/state.js";
 import type { TunerClient } from "../../src/tuner/client.js";
 import { connectTools } from "../mcp/tools.js";
-import { MINIMAL_STATE } from "../state/minimal-state.js";
+import { MINIMAL_MODEL_STATE, MINIMAL_STATE } from "../state/minimal-state.js";
 
 const KNOWLEDGE = knowledgeFromFolder(path.join(import.meta.dirname, "..", "..", "knowledge"));
 
@@ -49,8 +49,8 @@ describe("systemPrompt", () => {
 
 describe("turnMessage", () => {
 	// The state part, which leaves out the turn and the blockers.
-	function statePart(state: State): string {
-		const rest: Partial<State> = { ...state };
+	function statePart(state: ModelState): string {
+		const rest: Partial<ModelState> = { ...state };
 
 		delete rest.turn;
 		delete rest.blockers;
@@ -71,7 +71,7 @@ describe("turnMessage", () => {
 			"## Your plan\n\nTake the coast.",
 			"## Your journal\n\n### Turn 3\n\nMet Rome.",
 			"## End-turn blockers\n\n- ENDTURN_BLOCKING_RESEARCH",
-			statePart(MINIMAL_STATE),
+			statePart(MINIMAL_MODEL_STATE),
 		].join("\n\n"));
 	});
 

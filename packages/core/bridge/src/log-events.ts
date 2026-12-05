@@ -20,7 +20,7 @@ export const LOG_EVENTS = {
 		fields: z.object({
 			player: z.number(),
 			turn: z.number(),
-			stateBytes: z.number().describe("The state's bytes as the game sent it."),
+			stateBytes: z.number().describe("The state's bytes as the model reads it, with the tiles as rows. Logs from before the rows hold the bytes as the game sent them."),
 			messageBytes: z.number().describe("The turn message's bytes, with the state in it."),
 			sections: z.array(z.object({ name: z.string(), bytes: z.number() })).describe("Each section of the state, largest first."),
 			again: z.literal(true).optional().describe("Whether the game started the turn again."),

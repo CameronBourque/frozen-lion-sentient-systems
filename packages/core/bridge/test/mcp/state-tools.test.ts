@@ -6,6 +6,7 @@ import type { Client } from "@modelcontextprotocol/client";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { Logger } from "../../src/log.js";
 import type { TunerClient } from "../../src/tuner/client.js";
+import { MINIMAL_MODEL_STATE, MINIMAL_STATE, TILE_COLUMNS } from "../state/minimal-state.js";
 import { type FakeGame, startGame } from "../tuner/fake-game.js";
 import { NOT_CONNECTED, PLAYER_3, answerStash, callTool as call, connectTools } from "./tools.js";
 
@@ -51,6 +52,12 @@ describe("the player tools", () => {
 
 		expect(await call(mcp, "get_state")).toMatchObject({ text: expect.stringContaining("state JSON doesn't match") as unknown, isError: true });
 		expect(await call(mcp, "get_choices")).toMatchObject({ text: expect.stringContaining("choices JSON doesn't match") as unknown, isError: true });
+	});
+
+	test("get_state gives the tiles as rows", async () => {
+		answer({ "SentientSystems_GetState(3)": { ...MINIMAL_STATE, tiles: [{ x: 1, y: 2, terrain: "TERRAIN_PLAINS", visible: true }] } });
+
+		expect(JSON.parse((await call(await connect(), "get_state")).text)).toEqual({ ...MINIMAL_MODEL_STATE, tiles: { columns: TILE_COLUMNS, rows: [[1, 2, "PLAINS", 1]] } });
 	});
 
 	test("get_choices passes the city when it is given", async () => {

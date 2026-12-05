@@ -8,9 +8,10 @@ import { readChoices } from "../choices/choices.js";
 import type { Logger } from "../log.js";
 import { lookup, lookupPage, lookupSection, lookupSections } from "../lookup/lookup.js";
 import { readPlacement } from "../placement/placement.js";
+import type { StashResult } from "../stash.js";
 import { readCityRoutes } from "../state/city-routes.js";
 import { readGreatWorkMoves } from "../state/great-work-moves.js";
-import { readState } from "../state/state.js";
+import { type ModelState, modelState, readState } from "../state/state.js";
 import { readGovernorTree } from "../trees/governors.js";
 import { readCivicTree, readTechTree } from "../trees/research.js";
 import type { TunerClient } from "../tuner/client.js";
@@ -74,7 +75,7 @@ const READ_CIVILOPEDIA = `Open the Civilopedia by ID, as JSON. Use it for exact 
 - Neither: lists the sections.`;
 
 export function registerStateTools(server: McpServer, { client, player, logger }: ToolContext): void {
-	server.registerTool("get_state", { description: GET_STATE }, () => logRead(logger, "get_state", {}, readForPlayer(client, player, (playerID) => readState(client, playerID))));
+	server.registerTool("get_state", { description: GET_STATE }, () => logRead(logger, "get_state", {}, readForPlayer(client, player, (playerID) => readModelState(client, playerID))));
 	server.registerTool("get_choices", {
 		description: GET_CHOICES,
 		inputSchema: z.object({
@@ -123,6 +124,12 @@ async function logRead(logger: Logger, tool: string, args: Record<string, unknow
 	logger.decision("read", `${tool}: ${bytes} bytes`, { tool, args, ok: result.isError !== true, bytes });
 
 	return result;
+}
+
+async function readModelState(client: TunerClient, playerID: number): Promise<StashResult<ModelState>> {
+	const read = await readState(client, playerID);
+
+	return read.ok ? { ...read, value: modelState(read.value) } : read;
 }
 
 // A page with an optional section, a section's pages, or the sections.

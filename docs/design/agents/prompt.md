@@ -13,7 +13,7 @@ The file exports these functions, and everything else in it is private.
   3. the newest journal entries, oldest first, up to the config file's `journalEntries`, with a line that says how many it left out,
   4. last turn's [decision records](turn-loop/decision-records.md) that have no result yet, each with its id,
   5. each end-turn blocker with the `get_choices` key that resolves it, and the units that need orders,
-  6. the rest of the state as compact JSON. The state part leaves out the turn and the blockers, so each fact appears once.
+  6. the rest of the state as compact JSON, with the [tiles as rows](#tile-rows). The state part leaves out the turn and the blockers, so each fact appears once.
 
   An empty plan or journal names the tool that fills it. With no open decision records, the message leaves their part out.
 
@@ -50,6 +50,22 @@ The parts that rarely change, such as the terrain, features, and resources of kn
 
 The [MVP gate](../../roadmap/phase-2/mvp-gate.md) run measures the cost first: each turn's first call's `cacheReadTokens` against its `inputTokens`, and the state's tokens from the [evaluator](../evaluation/state-size.md). A rerun of its autosaves with the new order measures the saving.
 
+## Tile rows
+
+The tiles are half the state or more, so the model gets them as rows, not as one object per tile. `modelState` in `src/state/state.ts` writes them, for the turn message and for `get_state`, and `state_size` measures the state in this form.
+
+The core mod and the state's schema keep one object per tile.
+
+`tiles` holds `columns`, the field names once, and `rows`, one for each revealed tile in plot index order:
+
+- A row's values follow the columns: `x`, `y`, `terrain`, `visible`, `continent`, `appeal`, `feature`, `owner`, `resource`, `improvement`, `route`, and `district`. The columns most tiles have come first.
+- A row stops after its last value, and `null` marks a missing value before it.
+- A type loses its prefix, such as `TERRAIN_`, because the column names its kind. A type with another prefix, as a mod may add, stays whole.
+- `visible` is 1 or 0.
+- The fields that few tiles have, such as tourism, a pillaged improvement or route, and fallout, go in an object at the end of the row.
+
+The [rules of play](#rules-of-play) say how to read a row, and that a Civilopedia page needs the prefix back. On two saved states of a Huge map, the rows were 62% and 64% smaller than the tile objects.
+
 ## Profile
 
 An agent's profile is the names of its personality and sweat level files. The [setup screen](slot-type.md) will set them, and resolves **Random** to a personality when the game starts. Until it has its dropdowns, every agent gets `neutral` and `balanced`.
@@ -69,7 +85,8 @@ The rules of play name tools, such as `end_turn`. A test checks that each tool n
 | The system prompt is a list of knowledge files | Each later part, such as a concept guide or a civ note, is one more file in the list |
 | The rules of play are a knowledge file | Tuning them is a text change with no code change, like a personality |
 | A missing personality or sweat level falls back to the default with a warning | A typo or a removed file shouldn't stop a game |
-| The state goes into the turn message as the same JSON `get_state` returns | The model reads one format. A more compact format can replace the one part later |
+| The state goes into the turn message as the same JSON `get_state` returns | The model reads one format |
+| The tiles go to the model as rows under their column names, and stay objects in the core mod and the schema | The keys and prefixes repeated on every tile were most of their bytes. The [MVP gate run](../../findings/agent-runs/mvp-gate.md#pauses) tripled its tokens per turn as they grew. The core mod and the schema stay as they are |
 | The state part leaves out the turn and the blockers | Each fact appears once in the turn message |
 | A turn started again says so in the turn message | The turn number stays the same, and a model that isn't told takes it for the next turn and counts every later turn one too high |
 | Memory goes in the turn message, not the system prompt | The plan and journal change during a game. In the system prompt, each change would end the prompt cache for the rules and the profile |
