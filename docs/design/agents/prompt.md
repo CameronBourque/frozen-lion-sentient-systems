@@ -21,6 +21,7 @@ The agent loop passes them to `callModel` as the system prompt and the first mes
 
 Later steps add these parts:
 
+- the game's text for the agent's civ and leader, from [knowledge-files.md](../knowledge-files.md#civ-notes), in the system prompt,
 - the concept guides, civ notes, and chosen opening, as more files in the system prompt,
 - the wake triggers from [standing orders](../decision-support/standing-orders.md#wake-triggers), in the turn message.
 

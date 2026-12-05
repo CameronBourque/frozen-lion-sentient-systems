@@ -8,6 +8,7 @@ This phase makes agents distinct and better. It adds personalities, all sweat le
 
 - Personality files and concept guides
 - Descriptions for every [sweat level](../../design/agents/sweat-level.md)
+- The game's text for the agent's civ and leader abilities and unique items in the system prompt, first, since the [MVP gate run](../../findings/agent-runs/mvp-gate.md#play) agent wasn't told its own bonuses. See [knowledge-files.md](../../design/knowledge-files.md#civ-notes)
 - Civ notes for Gathering Storm civs, generation and cache for other civs, and the `overrides/` folder
 - Relationships memory and journal compaction
 - Deep strategic reviews with a stronger model
