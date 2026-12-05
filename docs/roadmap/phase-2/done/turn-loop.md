@@ -14,7 +14,7 @@ On 2026-11-26, the bridge executable, alone in an empty folder, played turn 1 of
 
 - The turn signal and one turn are in [design/agents/turn-loop/](../../../design/agents/turn-loop/turn-signal.md).
 - `connectClient`, `toolDefinitions`, and `callTool` are in [design/core/mcp-server.md](../../../design/core/mcp-server.md), and the reply's messages are in [design/core/model-client.md](../../../design/core/model-client.md).
-- The live run, its tokens, its plan usage, and the prompt cache question are in [findings/agent-runs.md](../../../findings/agent-runs.md#agent-loop-run).
+- The live run, its tokens, its plan usage, and the prompt cache question are in [findings/agent-runs/agent-loop.md](../../../findings/agent-runs/agent-loop.md#agent-loop-run).
 
 ## End turn
 
@@ -28,7 +28,7 @@ On 2026-11-26, the bridge executable ended turns 1 to 10 in a row with no manual
 
 - The turn change, the `again` case, and the tool call log are in [design/agents/turn-loop/](../../../design/agents/turn-loop/README.md#one-turn), and the turn message's `again` line in [design/agents/prompt.md](../../../design/agents/prompt.md#public-calls).
 - The cancel, the reset, and the wait for a silent game are in [design/agents/game-load.md](../../../design/agents/game-load.md), and the stale memory check after a load in [design/memory.md](../../../design/memory.md#stale-memory).
-- The run, its tokens, its plan usage, and the load signal's turn are in [findings/agent-runs.md](../../../findings/agent-runs.md#end-turn-run).
+- The run, its tokens, its plan usage, and the load signal's turn are in [findings/agent-runs/agent-loop.md](../../../findings/agent-runs/agent-loop.md#end-turn-run).
 
 ## Turn limits
 

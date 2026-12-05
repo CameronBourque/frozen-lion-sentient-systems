@@ -6,7 +6,7 @@ How an open-source app signs in to a user's ChatGPT plan and calls OpenAI's API 
 
 ## Questions
 
-1. Does a plan reply report cached tokens? The live call's prompt was too short to cache.
+None open.
 
 ## What we know now
 
@@ -39,6 +39,7 @@ How an open-source app signs in to a user's ChatGPT plan and calls OpenAI's API 
 - **Tools.** Function and custom tools work. Image generation, file search, Code Interpreter, computer use, hosted MCP, and tool search don't.
 - **Models.** `GET https://api.openai.com/v1/models` with the token. The reply is a `models` array, and each entry has `slug`, `display_name`, and `visibility`. Keep each entry whose `visibility` is `list`. The page names no other field or value.
 - **Plans and limits.** The docs don't list which plans are eligible. They name Plus and Pro: a Plus plan's five-hour limit is shared by every app that uses the plan, and Pro has no five-hour limit. Source: [profiles-and-sessions](https://developers.openai.com/siwc/token-sharing-open-source/profiles-and-sessions).
+- **Prompt cache.** A plan reply reports the input tokens it read from the cache. The plan reads only the cache key in a `session-id` header and ignores the body's `prompt_cache_key`, as [subscription-token.md](../../design/core/subscription-token.md) says.
 - **Errors.** `subscription_sharing_usage_limit_exceeded` (429), `subscription_sharing_usage_unavailable` (503), `subscription_sharing_user_not_eligible` (403), and `subscription_sharing_unsupported_capability` (400).
 
   A limit can arrive mid-stream as `response.failed`. The docs say not to guess a reset time from the code. Source: [errors-and-recovery](https://developers.openai.com/siwc/token-sharing-open-source/errors-and-recovery).
@@ -46,8 +47,6 @@ How an open-source app signs in to a user's ChatGPT plan and calls OpenAI's API 
 - **Codex SDK.** `@openai/codex-sdk` spawns the `codex` CLI and streams its events. Its docs show no way to abort a run. Source: [codex-sdk](https://learn.chatgpt.com/docs/codex-sdk).
 
 ## Method
-
-1. To answer question 1, run the bridge's agent loop on a plan for a few turns, and check the `model_call` records for nonzero cache reads.
 
 The live check signed in with a ChatGPT Plus plan, ran `npm run ask` with a reasoning model, and read the `model_call` record and `auth/openai.json`.
 
@@ -60,6 +59,7 @@ On a ChatGPT Plus trial with `gpt-6.2-sol` at medium effort:
 - **Reasoning.** The plan accepts `include: ["reasoning.encrypted_content"]`, which the AI SDK adds to a reasoning model's call.
 - **`earliest_refresh_at`.** A Unix time in seconds, 6 minutes before the access token expires.
 - **No plan.** An account with no plan got through the browser sign-in, then the code exchange failed with `invalid_grant`, not `subscription_sharing_user_not_eligible`.
+- **Cache reads.** In the [smoke test run](../agent-runs/smoke-test.md#play), the `model_call` records showed cache reads on a plan, and 88% of the input tokens came from the cache once the `session-id` header was sent.
 - **Usage cap.** ChatGPT's settings let the user cap how much of the plan each app may use.
 
-Date checked: 2026-11-25.
+Date checked: 2026-12-04.

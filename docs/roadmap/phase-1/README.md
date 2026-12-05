@@ -12,7 +12,7 @@ The gate passed on 2026-11-19, and the phase is done. It made no release of its 
 - It lists the legal options for every decision, and runs every action a player can take from its UI state. Each failed action returns a reason, from the game where it gives one and from the core mod where it doesn't.
 - It closes the popups that wait for a click for an agent player, and answers the leader screens that need no decision.
 - The bridge serves the state, the choices, the actions, and a Civilopedia lookup as the MCP tools in [reference/tools.md](../../reference/tools.md), over local HTTP, with a required `reason` on every action and a generated tool reference.
-- Claude Code played 10 turns of the smoke test preset through those tools, with only a prompt at the start of each turn, a `reason` on every action, and no `ERROR` lines. The runs are in [findings/agent-runs.md](../../findings/agent-runs.md).
+- Claude Code played 10 turns of the smoke test preset through those tools, with only a prompt at the start of each turn, a `reason` on every action, and no `ERROR` lines. The runs are in [findings/agent-runs/claude-code-gate.md](../../findings/agent-runs/claude-code-gate.md).
 - When a queued move stops short, the game cancels the end of the turn and starts it again. The core mod prints `AGENT_TURN` with `again`, but a model that isn't told can't see it, so the phase 2 loop tells it.
 
 The results are in [done/](done/README.md).

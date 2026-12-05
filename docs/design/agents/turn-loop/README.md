@@ -34,7 +34,7 @@ When an agent turn starts, the core mod checks both and prints an `OPTION_OFF` l
 1. It reads the state for the agent's player. A state it can't read stops the turn before any model call.
 2. It skips the turn when the agent already ended that game turn, so a later signal on the same turn, such as one from the resync, never sends a second end turn. It logs `turn_skipped` with the turn and calls no model.
 
-   An `again` signal still plays, because the game cancelled the end and the turn number stays the same. Its turn message tells the model so, because a model can't tell on its own, as [agent-runs.md](../../../findings/agent-runs.md#second-run) shows.
+   An `again` signal still plays, because the game cancelled the end and the turn number stays the same. Its turn message tells the model so, because a model can't tell on its own, as [claude-code-gate.md](../../../findings/agent-runs/claude-code-gate.md#second-run) shows.
 
    Only an end turn that goes through counts, so a turn that stops plays again after a restart.
 3. It writes the `start` [metrics lines](../../evaluation/metrics-line.md) for the game turn, before the model plays, so a turn that stops or fails still has them. A turn started again, or the first turn after a load when it already has them, skips this, so its lines stay the ones from its real start.

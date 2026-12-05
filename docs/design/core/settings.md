@@ -22,6 +22,10 @@ Git ignores `tmp/`. `src/config.ts` holds the `zod` schema, and `src/load-config
 
   Any other limit must be above 0, and a quoted number is an error. A cost limit needs `model.price`.
 
+  As a guide, the [smoke test run](../../findings/agent-runs/smoke-test.md#play) spent about 200,000 tokens per turn before turn 48 and about 550,000 after, on a small map with one AI.
+
+  A 100-turn game like it needs a `tokensPerRun` of about 40,000,000, and its costliest turn spent about 1,300,000, so a `tokensPerTurn` below that can force turns.
+
 The schema rejects unknown fields, so a misspelled field is an error instead of a silent default. If the file is missing, the bridge writes a commented example there, names its path, and exits. A bad file exits with one error per field, such as `logLevel: Invalid option`.
 
 A plan's sign-in lives apart from the config file, in `auth/` in the config file's folder. `auth/openai.json` holds the ChatGPT plan's host ID, issued client ID, and tokens, with its own `schemaVersion`, as [subscription-token.md](subscription-token.md) describes.

@@ -35,7 +35,8 @@ const ANSWER = [
 ].join(" ");
 
 // A model can't tell a turn started again from the next one, and counts every
-// later turn one too high. docs/findings/agent-runs.md has the run.
+// later turn one too high. docs/findings/agent-runs/claude-code-gate.md has the
+// run.
 const AGAIN = "The game cancelled your end turn, so this is still the same turn. Something changed after you ended it, such as a queued move that stopped short. Resolve the blockers below, and call end_turn again.";
 
 // The turn message's parts, in order. A part with nothing to say returns
