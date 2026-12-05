@@ -75,11 +75,11 @@ These helpers are candidates, grouped by how much judgment their scoring needs. 
 | `suggest_victory` | Which victory to pursue, from the scoreboard, civ traits, the map, and rivals' progress | Medium. Runs at the deep strategic review |
 | `assess_threats` | Enemy units near each city and its borders, the weak ones that can be attacked first, barbarian scouts that have seen a city, defense against likely attacks, and loyalty pressure | Medium |
 | `assess_rivals` | Who is close to which victory, and who is likely to attack | Medium |
-| `suggest_attacks` | Attacks with their predicted damage, and safe tiles for wounded units | High. Moving several units in a war is the hardest part of the game for an agent |
+| `suggest_attacks` | Attacks with their predicted damage from the game's combat preview, an order for several units around one target, and safe tiles for wounded units, away from where attacks came from | High. Moving several units in a war is the hardest part of the game for an agent |
 
 ## Build order
 
-We build a helper when decision records show agents losing on that decision. The [smoke test](../../findings/agent-runs/smoke-test.md) and the [MVP gate](../../roadmap/phase-2/mvp-gate.md) give the first records. The MVP gate run points to settling, threats, and builders, as [its play](../../findings/agent-runs/mvp-gate.md#play) shows.
+We build a helper when decision records show agents losing on that decision. The [smoke test](../../findings/agent-runs/smoke-test.md) and the [MVP gate](../../roadmap/phase-2/mvp-gate.md) give the first records. The MVP gate run points to settling, threats, attacks, and builders, as [its play](../../findings/agent-runs/mvp-gate.md#play) shows.
 
 The settle site loyalty comes from the game, as the settler lens shows it. Its call needs a finding first. The low-judgment helpers come first among the decisions that fail, because they are mostly arithmetic on state the serializer already produces.
 

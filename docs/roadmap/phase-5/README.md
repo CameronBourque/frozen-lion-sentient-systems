@@ -15,6 +15,7 @@ This phase makes agents distinct and better. It adds personalities, all sweat le
 - Recommend models from testing in the model picker
 - The decision support parts that the smoke test and MVP gate records point to, and the scenario tests that measure them. See [decision-support/](../../design/decision-support/README.md) and [testing.md](../../design/testing.md#scenario-tests)
 - A tool that puts each policy in a slot of the right type, so the agent can call `setPolicies` without matching every slot itself
+- The attacks on the agent's units and cities since its last turn, in the turn message: the attacker's unit and tile as the animation showed them, even once fog hides them, and the damage. A player gets these, and the [MVP gate run](../../findings/agent-runs/mvp-gate.md#play) lost a scout without them. The combat event needs a finding first
 - Citizen focus and worked tiles in the state, with an action that changes them
 - Each city's next border expansion in the state
 - Gossip, and climate and disasters in the state, with the climate stage

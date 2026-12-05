@@ -23,6 +23,7 @@ Later steps add these parts:
 
 - the game's text for the agent's civ and leader, from [knowledge-files.md](../knowledge-files.md#civ-notes), in the system prompt,
 - the concept guides, civ notes, and chosen opening, as more files in the system prompt,
+- the attacks on the agent's units and cities since its last turn, in the turn message, as [phase 5](../../roadmap/phase-5/README.md#scope) plans,
 - the wake triggers from [standing orders](../decision-support/standing-orders.md#wake-triggers), in the turn message.
 
 ## System prompt
