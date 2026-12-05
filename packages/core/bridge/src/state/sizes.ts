@@ -1,6 +1,6 @@
 // Measures how many bytes each section of the state or of the choices takes as
-// JSON, for `npm run state`. docs/design/testing.md#state-size has the sizes of
-// a game.
+// JSON, for `npm run state` and each turn's state_size log record.
+// docs/design/testing.md#state-size has the sizes of a game.
 
 export type SectionSize = { name: string; bytes: number; share: number };
 
