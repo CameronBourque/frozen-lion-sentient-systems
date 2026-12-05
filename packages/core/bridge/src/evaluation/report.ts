@@ -7,13 +7,18 @@ import path from "node:path";
 import { gameSnapshotTurns, type MeasureName, measureGame, type MeasureSnapshot, type Measures } from "./measures.js";
 import { readGame, type GameData, type LogFile } from "./read-game.js";
 import { measureReliability, type ModelUse, type Reliability } from "./reliability.js";
+import { measureStateSize, type StateSnapshot, type TokenFit } from "./state-size.js";
 
 // The Markdown table of the measures shows each multiple of this, and the
 // last turn, so a full game stays about 10 rows.
 const TABLE_EVERY = 50;
 
+// The state size table names this many of the largest sections.
+const LARGEST_SECTIONS = 3;
+
 export interface ReportSnapshot extends MeasureSnapshot {
 	reliability: Reliability;
+	state: StateSnapshot;
 }
 
 // lastTurn is the last snapshot's turn, and null in a game with no turns. Each
@@ -26,6 +31,7 @@ export interface Report {
 	lastTurn: number | null;
 	snapshots: ReportSnapshot[];
 	reliability: Reliability;
+	tokenFits: TokenFit[];
 	warnings: string[];
 }
 
@@ -33,6 +39,7 @@ export type WriteResult = { ok: true; files: string[]; warnings: string[] } | { 
 
 function buildReport(game: GameData, logs: LogFile[]): Report {
 	const { game: whole, windows } = measureReliability(game);
+	const stateSize = measureStateSize(game);
 	const models = [...new Set(game.records.flatMap((record) => record.event === "model_call" ? [record.id] : []))];
 	const folder = path.dirname(logs[0].file);
 
@@ -42,9 +49,15 @@ function buildReport(game: GameData, logs: LogFile[]): Report {
 		player: game.player,
 		models,
 		lastTurn: gameSnapshotTurns(game).at(-1) ?? null,
-		// Each snapshot turn has a window, as both come from the same turns.
-		snapshots: measureGame(game).map((snapshot) => ({ ...snapshot, reliability: windows.get(snapshot.turn) as Reliability })),
+		// Each snapshot turn has a window and a state, as all three come from
+		// the same turns.
+		snapshots: measureGame(game).map((snapshot) => ({
+			...snapshot,
+			reliability: windows.get(snapshot.turn) as Reliability,
+			state: stateSize.snapshots.get(snapshot.turn) as StateSnapshot,
+		})),
 		reliability: whole,
+		tokenFits: stateSize.fits,
 		warnings: game.warnings,
 	};
 }
@@ -57,6 +70,7 @@ const ratio = (value: number): string => value.toFixed(2);
 const count = (value: number): string => String(Math.round(value));
 const percent = (value: number): string => `${(value * 100).toFixed(1)}%`;
 const dollars = (value: number): string => `$${value.toFixed(3)}`;
+const perByte = (value: number): string => value.toFixed(3);
 
 // The measures table's columns, in order.
 const MEASURE_COLUMNS: { heading: string; name: MeasureName; format: (value: number) => string }[] = [
@@ -94,6 +108,21 @@ const MODEL_COLUMNS: { heading: string; value: (use: ModelUse) => string }[] = [
 	{ heading: "Cost per turn", value: (use) => cell(use.costPerTurn, dollars) },
 ];
 
+// The token fit table's columns, in order.
+const FIT_COLUMNS: { heading: string; value: (fit: TokenFit) => string }[] = [
+	{ heading: "Model", value: (fit) => `${fit.provider} ${fit.id}` },
+	{ heading: "Turn messages", value: (fit) => count(fit.points) },
+	{ heading: "Fixed tokens", value: (fit) => cell(fit.fixedTokens, count) },
+	{ heading: "Tokens per byte", value: (fit) => cell(fit.tokensPerByte, perByte) },
+];
+
+// The state size table's columns, in order.
+const STATE_COLUMNS: { heading: string; value: (state: StateSnapshot) => string }[] = [
+	{ heading: "State bytes", value: (state) => cell(state.bytes, count) },
+	{ heading: "State tokens", value: (state) => cell(state.tokens, count) },
+	{ heading: "Largest sections, in bytes", value: (state) => largestSections(state) },
+];
+
 // The log files table's columns, in order.
 const LOG_COLUMNS: { heading: string; value: (log: LogFile) => string }[] = [
 	{ heading: "File", value: (log) => log.file },
@@ -106,6 +135,12 @@ function forcedTurns({ forcedTurns: total, forcedByLimit }: Reliability): string
 	const limits = Object.entries(forcedByLimit).map(([limit, limitCount]) => `${limit} ${String(limitCount)}`);
 
 	return limits.length === 0 ? count(total) : `${count(total)} (${limits.join(", ")})`;
+}
+
+function largestSections({ sections }: StateSnapshot): string {
+	const largest = sections.slice(0, LARGEST_SECTIONS).map(({ name, bytes }) => `${name} ${count(bytes)}`);
+
+	return largest.length === 0 ? "missing" : largest.join(", ");
 }
 
 function table(headings: string[], rows: string[][]): string[] {
@@ -139,6 +174,12 @@ function reportMarkdown(report: Report): string {
 		"## Models",
 		"",
 		...(models.length === 0 ? ["No model calls."] : table(MODEL_COLUMNS.map(({ heading }) => heading), models.map((use) => MODEL_COLUMNS.map(({ value }) => value(use))))),
+		"",
+		"## State size",
+		"",
+		...(report.tokenFits.length === 0 ? ["No turn message was read by a model call."] : table(FIT_COLUMNS.map(({ heading }) => heading), report.tokenFits.map((fit) => FIT_COLUMNS.map(({ value }) => value(fit))))),
+		"",
+		...table(["Turn", ...STATE_COLUMNS.map(({ heading }) => heading)], shown.map(({ turn, state }) => [String(turn), ...STATE_COLUMNS.map(({ value }) => value(state))])),
 		"",
 		"## Log files",
 		"",

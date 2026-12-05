@@ -9,6 +9,7 @@ How we measure an agent's game: the numbers the bridge records, the relative mea
 | [measures.md](measures.md) | The relative measures, and the target band for each sweat level |
 | [skill-measure.md](skill-measure.md) | How strong and how reliable the agent's play is, apart from the sweat level targets, and the report that holds both |
 | [reliability.md](reliability.md) | How the reliability numbers come from the log: failed actions, forced and stopped turns, and tokens and cost by model |
+| [state-size.md](state-size.md) | The state's size at each snapshot, in bytes and in tokens, from each model's tokens per byte |
 
 ## Record now, judge later
 

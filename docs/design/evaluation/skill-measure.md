@@ -64,6 +64,10 @@ The other measures of that snapshot still count, so one missing number doesn't d
 
 The report holds the agent's reliability numbers beside the measures, for the whole game and for each snapshot's window. [reliability.md](reliability.md) says how they're computed.
 
+## State size
+
+The report holds the state's size at each snapshot, in bytes and in tokens, and each model's tokens per byte. [state-size.md](state-size.md) says how they're computed.
+
 ## Report
 
 `npm run evaluate -- <log file or folder>...` reads one game's log files and the `.metrics.jsonl` file with the same name as each. A folder stands for every `.log` file in it.
@@ -94,17 +98,22 @@ The JSON file holds these fields:
 - `logs`, each log file in the order it was read, with its path from the report's folder, the time of its first record, and the first and last turn the agent ended in it,
 - `models`, the model IDs from the `model_call` records,
 - `lastTurn`, the game's last turn, which is the last snapshot's turn,
-- `snapshots`, one for each snapshot turn, each with its `turn`, its `measures`, and the `reliability` numbers of its window,
+- `snapshots`, one for each snapshot turn, each with its `turn`, its `measures`, the `reliability` numbers of its window, and its `state`, with its bytes, its tokens, and each section's, largest first,
 - `reliability`, the numbers for the whole game,
+- `tokenFits`, each model's [state size](#state-size) line, with its turn messages, its fixed tokens, and its tokens per byte,
 - `warnings`, the lines the evaluator skipped and the files it couldn't read, which the command prints too.
 
 A missing number is `null`. Each snapshot and each `reliability` has a `missing` list that names each missing number and its reason, such as `median is 0` or `no metrics lines`.
 
 The Markdown file starts with the game, the player, the models, and the last turn. A table of the measures follows, with the rows that [snapshot turns](#snapshot-turns) names, and a table of the reliability numbers for the whole game.
 
-A table of the models follows, with each model's calls, turns, and tokens and cost per turn. A table of the log files ends the report, with each file's start and turns, so a gap between runs shows there. A missing number shows as `missing`.
+A table of the models follows, with each model's calls, turns, and tokens and cost per turn.
 
-Only the Markdown rounds. The ratios have 2 decimals, the failed action rate is a percentage with 1 decimal, the counts and tokens are whole numbers, and the cost is in dollars with 3 decimals. The JSON keeps every digit.
+The state size section follows, with a table of each model's line and a table of the state's bytes, its tokens, and its 3 largest sections in bytes.
+
+That table has the same turns as the measures table. A table of the log files ends the report, with each file's start and turns, so a gap between runs shows there. A missing number shows as `missing`.
+
+Only the Markdown rounds. The ratios have 2 decimals, the failed action rate is a percentage with 1 decimal, the tokens per byte have 3 decimals, the counts, bytes, and tokens are whole numbers, and the cost is in dollars with 3 decimals. The JSON keeps every digit.
 
 ## Open questions
 
