@@ -6,7 +6,6 @@ How the bridge's agent loop plays the game with no one prompting it: what the mo
 
 ## Questions
 
-- Why do most calls of a turn on a ChatGPT plan read nothing from the prompt cache, when each call starts with the same system prompt and turn message? The [smoke test](../../roadmap/phase-2/smoke-test.md) measures the cost per turn.
 - Does the agent read the state at the start of every turn when no one prompts it? In the second [Claude Code gate run](claude-code-gate.md#second-run), it skipped `get_state` on 3 of 11 prompts and called `end_turn` to find the blockers. The [agent loop](../../design/agents/turn-loop/README.md#one-turn) reads the state for it.
 - Does `GAME_READY` always carry one turn less than the turn that starts after the load, and why? The end turn run saw it on two loads.
 
@@ -23,6 +22,8 @@ The turn signal started turn 1 when the bridge connected, through the resync. Th
 The next `AGENT_TURN` came 0.5 s after each end turn, so the bridge played on until it was stopped. On turn 2 the model recorded the result of turn 1's decision. On turn 5, `end_turn` came back blocked by a unit that needed orders, and the model was called again with the reason.
 
 The first call of a turn sent about 14,000 input tokens. Each later call in the turn sent the same start plus the new calls and results, up to about 18,500. Only 4 of the 24 calls read from the provider's prompt cache, 9,216 tokens each, and none of the calls on turn 1 did.
+
+The plan reads only the cache key in a `session-id` header, and the fix came during the [smoke test](smoke-test.md#play) run.
 
 The run used 10% of a ChatGPT Plus plan's 5-hour limit and 2% of its weekly limit, as the plan's usage page showed after it. Nothing else used the plan in that 5-hour window, and an earlier `npm run ask` check moved neither limit.
 
