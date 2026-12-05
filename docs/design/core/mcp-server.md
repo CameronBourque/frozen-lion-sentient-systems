@@ -16,6 +16,8 @@ How the bridge serves its tools over MCP: one server, reached in process by the 
   `get_trade_routes` and `get_great_work_moves` read one city's routes or one work's moves, which are too large for the state. Their schemas are in `src/state/city-routes.ts` and `src/state/great-work-moves.ts`.
 
   `read_civilopedia` opens a page by `pageID`, lists a section's pages by `sectionID`, or lists the sections with neither.
+
+  Each call is logged at the `decisions` level as a `read` record with the tool, its fields, whether it worked, and the bytes of its result.
 - **Results.** `src/mcp/results.ts` returns a read as compact JSON text. A failed read, or a missing player, is a result marked `isError` with the error text, not a protocol error, so the model reads why.
 
   While the bridge isn't connected to the game, every tool answers at once that it isn't. A request would otherwise wait for the game's handshake, and the tool would never answer.
@@ -61,6 +63,7 @@ How the bridge serves its tools over MCP: one server, reached in process by the 
 | The server, not each tool, holds the player | A model can't name another player, and the calls cost no tokens for a player ID. An agent per computer slot gets its own server with the same tools |
 | Separate Civilopedia tools for search and open: `search_civilopedia` and `read_civilopedia` | One tool with four modes chosen by its fields lets a model mix them, such as a query with a page ID. Search and open-by-ID are two ideas a model tells apart |
 | Results are compact JSON text, with field notes in the descriptions | An `outputSchema` may not reach the model, and the state's schema would add several KB a turn. The Claude Code gate found two notes missing, the map's axes and the turn. See [claude-code-gate.md](../../findings/agent-runs/claude-code-gate.md) |
+| Each read is logged with the bytes it returned | Every read stays in the turn's conversation and is sent again with each later call, so a log shows how often the agent reads and what each read costs. The [MVP gate run](../../findings/agent-runs/mvp-gate.md) couldn't tell how often the agent read the state |
 | One action tool per verb, with set and queue in one tool | Each tool's schema holds only its own fields, so a model can't mix the fields of two actions. The tools cost more tokens in the tool list than one tool per area would |
 | `reason` is first in every action's schema, with a 200 character cap | A model writes the fields in schema order, so it gives the reason before it picks the action's fields. The narrator panel shows one sentence, as [narration-and-messaging.md](../agents/narration-and-messaging.md) says |
 | An action's success returns what it changed | The game finishes some actions after the call returns, such as a move, so the result waits for the effect. The model doesn't read the whole state again to see it. See [changes.md](mod/actions/changes.md) |

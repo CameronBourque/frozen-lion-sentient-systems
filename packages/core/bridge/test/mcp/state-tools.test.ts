@@ -3,7 +3,8 @@
 // The readers and their schemas have their own tests.
 
 import type { Client } from "@modelcontextprotocol/client";
-import { beforeEach, describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vitest";
+import { Logger } from "../../src/log.js";
 import type { TunerClient } from "../../src/tuner/client.js";
 import { type FakeGame, startGame } from "../tuner/fake-game.js";
 import { NOT_CONNECTED, PLAYER_3, answerStash, callTool as call, connectTools } from "./tools.js";
@@ -17,8 +18,8 @@ beforeEach(async () => {
 	({ game, client } = await startGame());
 });
 
-function connect(player = PLAYER_3, tuner = client): Promise<Client> {
-	return connectTools(tuner, player);
+function connect(player = PLAYER_3, tuner = client, logger?: Logger): Promise<Client> {
+	return connectTools(tuner, player, logger);
 }
 
 function answer(values: Record<string, unknown>): void {
@@ -85,6 +86,25 @@ describe("the player tools", () => {
 		expect(await call(mcp, "get_state")).toEqual({ text: "No game is loaded", isError: true });
 		expect(game.commands).toEqual([]);
 	});
+});
+
+test("each read logs its tool, arguments, result, and bytes at the decisions level", async () => {
+	vi.spyOn(console, "log").mockImplementation(() => {});
+
+	const logger = new Logger("decisions", "");
+	const logged = vi.spyOn(logger, "decision");
+
+	answer({ "SentientSystems_GetTechTree(3)": TREE, "SentientSystems_GetChoices(3, 65536)": {} });
+
+	const mcp = await connect(PLAYER_3, client, logger);
+	const choices = await call(mcp, "get_choices", { cityID: 65536 });
+
+	await call(mcp, "get_tech_tree");
+
+	expect(logged.mock.calls).toEqual([
+		["read", `get_choices: ${Buffer.byteLength(choices.text)} bytes`, { tool: "get_choices", args: { cityID: 65536 }, ok: false, bytes: Buffer.byteLength(choices.text) }],
+		["read", `get_tech_tree: ${JSON.stringify(TREE).length} bytes`, { tool: "get_tech_tree", args: {}, ok: true, bytes: JSON.stringify(TREE).length }],
+	]);
 });
 
 test("every tool answers at once when the bridge isn't connected to the game", async () => {
