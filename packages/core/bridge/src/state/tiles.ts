@@ -1,5 +1,6 @@
-// The schema for the tiles section of the state. The core mod builds it in
-// Scripts/State/SentientSystemsCore_StateTiles.lua.
+// The schema for the tiles section of the state, which the core mod builds in
+// Scripts/State/SentientSystemsCore_StateTiles.lua, and the rows the model
+// reads it as. docs/design/agents/prompt.md has the format.
 
 import { z } from "zod";
 import { POSITION } from "../schemas.js";
@@ -44,3 +45,62 @@ export const TILE = z.object({
 }).describe(
 	"Values come from the live plot, as the tooltip shows them, not from the player's visibility layers, which the map's icons use.",
 );
+
+export type Tile = z.infer<typeof TILE>;
+
+type Cell = number | string | null;
+
+// A row's values follow the columns, and an object at its end holds the fields
+// that few tiles have, such as tourism or fallout.
+type TileRow = (Cell | Record<string, unknown>)[];
+
+export interface TileRows {
+	columns: string[];
+	rows: TileRow[];
+}
+
+// The column names the kind, so a type loses its prefix. A modded type with
+// another prefix stays whole.
+function shortType(type: string | undefined, prefix: string): string | null {
+	if (type === undefined) {
+		return null;
+	}
+
+	return type.startsWith(prefix) ? type.slice(prefix.length) : type;
+}
+
+// Most tiles have the first columns, so a row that stops early saves the most.
+const COLUMNS: { name: keyof Tile; value: (tile: Tile) => Cell }[] = [
+	{ name: "x", value: (tile) => tile.x },
+	{ name: "y", value: (tile) => tile.y },
+	{ name: "terrain", value: (tile) => shortType(tile.terrain, "TERRAIN_") },
+	{ name: "visible", value: (tile) => (tile.visible ? 1 : 0) },
+	{ name: "continent", value: (tile) => tile.continent ?? null },
+	{ name: "appeal", value: (tile) => tile.appeal ?? null },
+	{ name: "feature", value: (tile) => shortType(tile.feature, "FEATURE_") },
+	{ name: "owner", value: (tile) => tile.owner ?? null },
+	{ name: "resource", value: (tile) => shortType(tile.resource, "RESOURCE_") },
+	{ name: "improvement", value: (tile) => shortType(tile.improvement, "IMPROVEMENT_") },
+	{ name: "route", value: (tile) => shortType(tile.route, "ROUTE_") },
+	{ name: "district", value: (tile) => shortType(tile.district, "DISTRICT_") },
+];
+
+const COLUMN_NAMES = new Set<string>(COLUMNS.map(({ name }) => name));
+
+function tileRow(tile: Tile): TileRow {
+	const row: TileRow = COLUMNS.map(({ value }) => value(tile));
+
+	while (row.at(-1) === null) {
+		row.pop();
+	}
+
+	const rare = Object.fromEntries(Object.entries(tile).filter(([name]) => !COLUMN_NAMES.has(name)));
+
+	return Object.keys(rare).length > 0 ? [...row, rare] : row;
+}
+
+// The same facts as the tiles, at about a third of their JSON's size, since
+// the keys and the type prefixes aren't repeated on every tile.
+export function tileRows(tiles: Tile[]): TileRows {
+	return { columns: COLUMNS.map(({ name }) => name), rows: tiles.map(tileRow) };
+}

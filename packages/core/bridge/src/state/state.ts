@@ -21,7 +21,7 @@ import { RELIGION } from "./religion.js";
 import { RIVAL_CITY, RIVAL_UNIT } from "./rivals.js";
 import { SCOREBOARD } from "./scoreboard.js";
 import { SESSIONS } from "./sessions.js";
-import { TILE } from "./tiles.js";
+import { TILE, type TileRows, tileRows } from "./tiles.js";
 import { TRADE } from "./trade.js";
 import { UNIT } from "./units.js";
 import { VICTORIES } from "./victories.js";
@@ -60,6 +60,14 @@ export const STATE = z.object({
 });
 
 export type State = z.infer<typeof STATE>;
+
+export type ModelState = Omit<State, "tiles"> & { tiles: TileRows };
+
+// The state as the model reads it, in the turn message and from get_state,
+// with the tiles as rows.
+export function modelState(state: State): ModelState {
+	return { ...state, tiles: tileRows(state.tiles) };
+}
 
 export function readState(client: TunerClient, playerID: number): Promise<StashResult<State>> {
 	return readStash(client, `SentientSystems_GetState(${playerID})`, STATE, "state");

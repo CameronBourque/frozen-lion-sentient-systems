@@ -12,7 +12,7 @@ import { readMemory, startMemory } from "../memory/store.js";
 import { writeMetrics } from "../metrics/metrics-file.js";
 import type { ToolDefinition } from "../model/client.js";
 import { sectionSizes } from "../state/sizes.js";
-import { type State, readState } from "../state/state.js";
+import { type State, modelState, readState } from "../state/state.js";
 import type { TunerClient } from "../tuner/client.js";
 import { turnMessage } from "./prompt.js";
 import type { AgentRunner, Answered, TurnEnd } from "./runners/shared.js";
@@ -135,7 +135,7 @@ export async function playTurn(agent: Agent, context: LoopContext, { again = fal
 
 	const message = turnMessage({ state: state.value, memory: read.memory, journalEntries: context.journalEntries, again });
 
-	logStateSize(logger, agent.playerID, state, message, again ? { again } : {});
+	logStateSize(logger, agent.playerID, state.value, message, again ? { again } : {});
 
 	const result = await runInTime(agent, context, message, signal);
 
@@ -150,14 +150,17 @@ export async function playTurn(agent: Agent, context: LoopContext, { again = fal
 // The fields that say which kind of turn sent the message.
 type TurnKind = Pick<LogEventFields<"state_size">, "again" | "answer">;
 
-// Logs the size of the state and of the turn message, so the evaluator can
-// fit the model's input tokens against the message's bytes.
-function logStateSize(logger: Logger, player: number, state: { value: State; bytes: number }, message: string, kind: TurnKind): void {
-	const sections = sectionSizes(state.value, state.bytes).map(({ name, bytes }) => ({ name, bytes }));
+// Logs the size of the state as the model reads it and of the turn message,
+// so the evaluator can fit the model's input tokens against the message's
+// bytes.
+function logStateSize(logger: Logger, player: number, state: State, message: string, kind: TurnKind): void {
+	const read = modelState(state);
+	const stateBytes = Buffer.byteLength(JSON.stringify(read));
+	const sections = sectionSizes(read, stateBytes).map(({ name, bytes }) => ({ name, bytes }));
 	const messageBytes = Buffer.byteLength(message);
-	const { turn } = state.value;
+	const { turn } = state;
 
-	logEvent(logger, "state_size", `Player ${player}'s state on turn ${turn} is ${state.bytes} bytes, in a turn message of ${messageBytes} bytes`, { player, turn, stateBytes: state.bytes, messageBytes, sections, ...kind });
+	logEvent(logger, "state_size", `Player ${player}'s state on turn ${turn} is ${stateBytes} bytes, in a turn message of ${messageBytes} bytes`, { player, turn, stateBytes, messageBytes, sections, ...kind });
 }
 
 // Whether another player's leader screen or deal waits on the player. The
@@ -205,7 +208,7 @@ export async function answerSessions(agent: Agent, context: LoopContext, { signa
 
 	const message = turnMessage({ state: state.value, memory: read.memory, journalEntries: context.journalEntries, again: false, answer: true });
 
-	logStateSize(logger, player, state, message, { answer: true });
+	logStateSize(logger, player, state.value, message, { answer: true });
 
 	const result = await runInTime(agent, context, message, signal, answered);
 

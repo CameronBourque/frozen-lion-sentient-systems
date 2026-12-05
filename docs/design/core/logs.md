@@ -10,12 +10,12 @@ The console prints the local time and `msg`, with `warning: ` or `error: ` in fr
 
 - **Levels.** From quietest to noisiest, the levels are `error`, `warn`, `info`, `decisions`, and `debug`. `logLevel` in the config file names the noisiest level the logger writes, to the console and to the file alike.
 
-  `decisions` holds each agent action and its reason, as an `action` record from the [MCP server](mcp-server.md), and `debug` adds each prompt and response. Until the config file loads, the logger writes at `decisions`.
+  `decisions` holds each agent action and its reason, as an `action` record from the [MCP server](mcp-server.md), and each read, as a `read` record. `debug` adds each prompt and response. Until the config file loads, the logger writes at `decisions`.
 - **Event table.** The events that the [evaluator](../evaluation/reliability.md) reads back are `turn_ended`, `state_size`, `action`, `model_call`, `turn_forced`, `turn_stopped`, and `metrics_failed`.
 
   `state_size` comes before the model's first call on each turn the agent plays, answer turns and turns started again included.
 
-  It holds the state's bytes as the game sent it, the turn message's bytes, and each section's bytes, largest first, as [state size](../testing.md#state-size) measures them. `again` or `answer` marks a turn of those kinds, so a report can keep one record for each turn.
+  It holds the state's bytes as the model reads it, with the [tiles as rows](../agents/prompt.md#tile-rows), the turn message's bytes, and each section's bytes, largest first, as [state size](../testing.md#state-size) measures them. `again` or `answer` marks a turn of those kinds, so a report can keep one record for each turn.
 
   Each has an entry in `LOG_EVENTS` in `src/log-events.ts`, with its level and a zod schema of its fields, and its code writes it with `logEvent`. The types check each record's fields where it is written, and the evaluator parses the record with the same schema.
 - **Home folder.** Before it writes a record, the logger replaces the user's home folder with `~` in `msg` and in every string field, such as `~\OneDrive\Documents\sentient-systems.yaml`. The match ignores case, and it only matches a whole folder name.

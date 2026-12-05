@@ -3,7 +3,7 @@
 
 import type { Knowledge } from "../knowledge.js";
 import type { DecisionRecord, JournalEntry, Memory } from "../memory/store.js";
-import type { State } from "../state/state.js";
+import { type State, modelState } from "../state/state.js";
 
 // The names of an agent's personality and sweat level files, without ".md".
 export interface AgentProfile {
@@ -118,5 +118,5 @@ function blockersText(blockers: State["blockers"]): string {
 
 // The state as get_state returns it, without the fields that have parts.
 function stateText(state: State): string {
-	return JSON.stringify(Object.fromEntries(Object.entries(state).filter(([field]) => !STATE_PARTS_SEPARATED.has(field))));
+	return JSON.stringify(Object.fromEntries(Object.entries(modelState(state)).filter(([field]) => !STATE_PARTS_SEPARATED.has(field))));
 }

@@ -71,7 +71,7 @@ Measurement sets the state size per turn. Phase 2 sends the full state, measures
 
 `npm run state` prints the size in bytes of the state, the choices, and each tree, and under the state and the choices, the size and share of each section, largest first. During a game, the bridge logs the state's sizes on each turn in a `state_size` record, as [logs.md](core/logs.md) says.
 
-A section's size is its compact JSON. The sections add up to a little less than the total, which includes the braces and keys around them. The sizes are in bytes, not tokens.
+A section's size is its compact JSON. `npm run state` measures the state as the game sends it, and `state_size` as the model reads it, with the [tiles as rows](agents/prompt.md#tile-rows). The sections add up to a little less than the total, which includes the braces and keys around them. The sizes are in bytes, not tokens.
 
 ### Sizes on turns 24 and 403
 
