@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.54.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.53.0...core-v0.54.0) (2026-12-05)
+
+
+### Features
+
+* **core:** report the state size in the evaluator ([#238](https://github.com/CameronBourque/frozen-lion-sentient-systems/issues/238)) ([bf72631](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/bf72631833a40468e1dddf78ef4d396fc548d768))
+
 ## [0.53.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.52.1...core-v0.53.0) (2026-12-05)
 
 
