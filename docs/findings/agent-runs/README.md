@@ -1,0 +1,8 @@
+# Agent runs
+
+Runs of a model playing Civ VI through the MCP tools, in a running game on Windows: the setup, what it called each turn, which calls failed and why, and what it had to guess. See the [findings index](../README.md).
+
+| File | Topic |
+| --- | --- |
+| [claude-code-gate.md](claude-code-gate.md) | Two runs of Claude Code for the phase 1 gate, with a person prompting each turn |
+| [agent-loop.md](agent-loop.md) | Two runs of the bridge's agent loop with no one prompting it: the agent loop run and the end turn run |

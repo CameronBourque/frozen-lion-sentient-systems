@@ -22,6 +22,6 @@ The agent plays the smoke test preset to turn 100 or later with no manual help, 
 
 ## Record
 
-- The run's numbers and its evaluation report, in `docs/findings/agent-runs.md`.
+- The run's numbers and its evaluation report, in `docs/findings/agent-runs/smoke-test.md*`.
 - Any new limit defaults, in [turn-loop/](../../design/agents/turn-loop/README.md).
 - The measured tokens and cost per turn, as a guide for setting the spending limits, in [settings.md](../../design/core/settings.md).
