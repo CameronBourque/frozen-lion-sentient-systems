@@ -50,6 +50,7 @@ export function logModelCall(logger: Logger, model: ModelSetting, usage: Usage):
 	const tokens = `${input} and ${usage.outputTokens} output tokens`;
 
 	logEvent(logger, "model_call", `${model.id}: ${tokens}${cost === undefined ? "" : `, $${cost.toFixed(4)}`}`, {
+		mode: model.mode,
 		provider: model.provider,
 		id: model.id,
 		...usage,

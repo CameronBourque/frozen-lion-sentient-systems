@@ -6,6 +6,7 @@ import { z } from "zod";
 import { LIMITS } from "./config.js";
 import type { Logger, LogLevel } from "./log.js";
 import { USAGE } from "./model/client.js";
+import { RUN_MODE_NAMES } from "./model/providers/provider.js";
 
 const LIMIT = LIMITS.keyof();
 
@@ -40,6 +41,7 @@ export const LOG_EVENTS = {
 	model_call: {
 		level: "decisions",
 		fields: z.object({
+			mode: z.enum(RUN_MODE_NAMES).optional().describe("How the bridge ran the model. Left out in logs from before it was logged."),
 			provider: z.string(),
 			id: z.string(),
 			...USAGE.shape,

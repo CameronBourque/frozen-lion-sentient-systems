@@ -48,6 +48,8 @@ A refused request, a network error, or an answer of the wrong shape fails the wh
 
 `logModelCall` in `src/model/usage.ts` logs the tokens at the decisions level, as `model_call`. The record also has the call's cost in US dollars, with uncached input, cache reads, cache writes, and output each at its own price in `model.price`.
 
+The record names the run mode too, as `mode`, because the bridge logs `model_chosen` only once, at startup, in a log file of its own. A game's log files then say how each call ran. Logs from before the field have no `mode`.
+
 A request can carry a `cacheKey`. The agent loop sends one key per agent, `player-<id>`. Every call of its turns starts with the same system prompt and tools, and every call in a turn with the same turn message.
 
 The target's `cache` turns the key into the provider's own options, on the system message, on the call, and in the request's headers. Each provider file has its own, which its run modes put in the target, and `callModel` sends what it returns without knowing the provider:
