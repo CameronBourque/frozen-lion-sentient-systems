@@ -64,22 +64,24 @@ These helpers are candidates, grouped by how much judgment their scoring needs. 
 
 | Helper | Decision | Judgment |
 | --- | --- | --- |
-| `suggest_settle_sites` | Where to found the next city | Low. Yields, water, resources, and spacing |
+| `suggest_settle_sites` | Where to found the next city | Low. Yields, the housing from fresh water or the coast, the loyalty the city would lose from its founding, resources, and spacing |
 | `suggest_district_tiles` | Which tile gets a district, counting future districts | Low. Adjacency from the game |
-| `suggest_improvements` | Which tile a builder improves next | Low. Yield gain for each charge |
+| `suggest_improvements` | Which tile a builder improves next, or whether a charge adds production to a district where the civ allows it | Low. Yield gain for each charge |
 | `suggest_research_path` | The shortest route to a target tech or civic, with cheap eurekas and inspirations | Low. A graph search over the trees |
 | `suggest_trade_routes` | The best trade route destination | Low. Yields from the game |
 | `suggest_purchases` | What to buy with gold or faith | Low. Turns saved for each unit of cost |
 | `suggest_policies` | Which policy cards fit the current goals | Medium |
 | `suggest_production` | What each city builds next | Medium |
 | `suggest_victory` | Which victory to pursue, from the scoreboard, civ traits, the map, and rivals' progress | Medium. Runs at the deep strategic review |
-| `assess_threats` | Enemy units near each city, defense against likely attacks, and loyalty pressure | Medium |
-| `assess_rivals` | Who is close to which victory, and who is likely to attack | Medium |
-| `suggest_attacks` | Attacks with their predicted damage, and safe tiles for wounded units | High. Moving several units in a war is the hardest part of the game for an agent |
+| `assess_threats` | Enemy units near each city and its borders, the weak ones that can be attacked first, barbarian scouts that have seen a city, defense against likely attacks, the units to upgrade before a fight, and each city's loyalty trend with the turns until it falls | Medium |
+| `assess_rivals` | Who is close to which victory, and who is likely to attack, from their troops near the border, their grievances, and their agendas | Medium |
+| `suggest_attacks` | Attacks with their predicted damage from the game's combat preview, an order for several units around one target, and safe tiles for wounded units, away from where attacks came from | High. Moving several units in a war is the hardest part of the game for an agent |
 
 ## Build order
 
 We build a helper when decision records show agents losing on that decision. The [smoke test](../../findings/agent-runs/smoke-test.md) and the [MVP gate](../../roadmap/phase-2/mvp-gate.md) give the first records. The low-judgment helpers come first among the decisions that fail, because they are mostly arithmetic on state the serializer already produces.
+
+The MVP gate run points to settling, threats, rivals, attacks, and builders, as [its play](../../findings/agent-runs/mvp-gate.md#play) shows. The settle site loyalty comes from the game, as the settler lens shows it. Its call needs a finding first.
 
 ## Open questions
 

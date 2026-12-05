@@ -1,6 +1,6 @@
 # Builder jobs and added production
 
-Status: open. The builder jobs, and adding production to a building or a district, are confirmed in a running game. Adding production to a wonder or a project is not.
+Status: open. The builder jobs, and adding production to a building or a district, are confirmed in a running game, and so is an Aztec builder adding to a district. Adding production to a wonder or a project is not.
 
 The game calls the builder job and add production actions wrap, with the Lua state each runs in and where we found each call.
 
@@ -10,7 +10,7 @@ The other unit actions are in the [actions index](README.md).
 
 ## Questions
 
-1. Do a builder or an engineer get the wonder, district, and project production commands, with Qin Shi Huang of China, Montezuma of the Aztecs, or a Royal Society built in a Government Plaza? See [Add production](#add-production).
+1. Do a builder or an engineer get the wonder and project production commands, with Qin Shi Huang of China or a Royal Society built in a Government Plaza? See [Add production](#add-production).
 
 ## What we know now
 
@@ -60,7 +60,8 @@ The game has four unit commands that add production to the item a city is buildi
   `GetBuildQueue():GetConstructionPlot(hash)` gives the plot index of the district or wonder being built, and -1 for a building in the city and for a project. `Cities.GetPlotPurchaseCity(x, y)` returns the city that owns a tile, including a district's.
 - **Wonder and project.** An engineer, a builder, and a Great Engineer got neither command, on the tile of Statue of Zeus, on the tile of Statue of Liberty, and in the city that was building the Manhattan Project. No unit I tried passed them.
 
-  A player reports that a builder gets the wonder command under Qin Shi Huang of China, the district command under Montezuma of the Aztecs, and the project command when the Royal Society was built in a Government Plaza. None of this was tested, because the save has no such leader or building.
+  A player reports that a builder gets the wonder command under Qin Shi Huang of China, and the project command when the Royal Society was built in a Government Plaza. Neither was tested, because the save has no such leader or building.
+- **Aztec builders.** Under Montezuma of the Aztecs, a builder gets the district command, as the Civilopedia's Aztec ability says. In the [MVP gate run](../agent-runs/mvp-gate.md#play), the agent's builders used `add_production` on districts 12 times, and each passed.
 - The checks give no reasons and no results.
 
 ## Method
@@ -92,5 +93,6 @@ The bridge ran these steps in a single-player game.
 - **`SentientSystems_UnitAction` for `add_production` by two military engineers and a builder.** An engineer in a city building a Flood Barrier added 20% of its cost, and one on the tile of an Aqueduct added 52 of 180, each for a charge.
 
   Each other case gave a reason: a builder, an engineer in a city building something else, an engineer off the tile of a district, an engineer outside a city, and a Great Engineer. Run in `SentientSystemsCore_UI` on 2026-11-05.
+- **`SentientSystems_UnitAction` for `add_production` by Aztec builders.** 12 requests by the agent on districts each took effect, in the MVP gate run. Run on 2026-12-05.
 
-Date checked: game files on 2026-10-16, 2026-10-23, and 2026-11-11. Running game on Windows on 2026-11-05 and 2026-11-11.
+Date checked: game files on 2026-10-16, 2026-10-23, and 2026-11-11. Running game on Windows on 2026-11-05, 2026-11-11, and 2026-12-05.

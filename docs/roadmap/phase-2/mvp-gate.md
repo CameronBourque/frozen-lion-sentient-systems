@@ -25,6 +25,6 @@ The agent finishes a full game on the MVP gate preset with no manual help, and t
 
 - The game's end events, and how the core mod reads them, in [findings/state/victories/](../../findings/state/victories/README.md). Done in `feat(core): write the final metrics when the game ends`, before this step's run.
 - The `state_size` record, in [logs.md](../../design/core/logs.md), and the state size report, in [skill-measure.md](../../design/evaluation/skill-measure.md#report).
-- The game's numbers and its evaluation report, in `docs/findings/agent-runs/mvp-gate.md*`.
+- The game's numbers and its evaluation report, in [findings/agent-runs/mvp-gate.md](../../findings/agent-runs/mvp-gate.md).
 - The state size and any trims, in [testing.md](../../design/testing.md#state-size) and [design/core/mod/state.md](../../design/core/mod/state.md).
 - The cost per game, for the mod description, in [distribution.md](../../design/distribution.md#decisions).

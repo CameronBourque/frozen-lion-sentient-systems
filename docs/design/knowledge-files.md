@@ -6,10 +6,10 @@ Agents learn the game from files and the Civilopedia, not from web research. The
 
 | Layer | Contents | Maintained by |
 | --- | --- | --- |
-| Concept guides | Strategy for any civ: expansion, district planning, eurekas, and archetypes such as domination or faith civs | Hand-written, tuned by trial and error |
+| Concept guides | Strategy for any civ: expansion, district planning, eurekas, barbarians and border watch, war preparation and city defense, and archetypes such as domination or faith civs | Hand-written, tuned by trial and error |
 | Civ notes | Strategy for one civ: its ability, leader, unique units, and unique buildings | Shipped for Gathering Storm civs. Generated and cached for other civs |
 | Opening books | Plans for the first turns of a game, as trees that branch. See [decision-support/opening-books.md](decision-support/opening-books.md) | Hand-written, tuned from decision records |
-| Personalities | Priorities, behavior rules, narrator voice | Hand-written. The game's leader agendas are a starting point |
+| Personalities | Priorities, such as how wide to expand, behavior rules, narrator voice | Hand-written. The game's leader agendas are a starting point |
 | Sweat levels | The mindset for each level. See [agents/sweat-level.md](agents/sweat-level.md) | Hand-written, tuned from logs and playtests |
 
 When the agent needs a stat, a requirement, or a rule, it calls the `search_civilopedia` and `read_civilopedia` tools.
@@ -17,6 +17,10 @@ When the agent needs a stat, a requirement, or a rule, it calls the `search_civi
 Concept guides hold judgment, and [decision helpers](decision-support/helpers.md#helpers-and-knowledge-files) hold arithmetic. A guide says when to call a helper and what the helper cannot judge.
 
 ## Civ notes
+
+Before any note, the system prompt holds the game's own text for the agent's civ and leader: their abilities, unique units, unique buildings, districts, and improvements, read from `GameInfo` at the start of the game.
+
+They stay the same all game, so the prompt cache keeps them, and a modded civ gets them too. A civ note adds the strategy.
 
 The mod ships notes for every Gathering Storm civ. A script generates them from the Civilopedia once, and you review them.
 
@@ -69,6 +73,7 @@ An agent at runtime is a slot ID, a personality file, a sweat level, and a memor
 | Generate the setup screen's dropdown options from the knowledge files | The game's Lua can't read the files, and one home for the list keeps the dropdowns and the bridge in step |
 | Personality and sweat level files are plain Markdown with no frontmatter | Their body is prompt text. Weights for the [decision helpers](decision-support/helpers.md#weights) get a format when a helper reads them |
 | Ship a neutral personality | Baseline runs need a personality that doesn't push the agent toward one victory or playstyle |
+| The system prompt holds the game's text for the agent's own civ and leader | An agent that isn't told its bonuses finds them by chance, as the [MVP gate run](../findings/agent-runs/mvp-gate.md#play) did. The text is a game fact, so it comes from `GameInfo`, not a file |
 | Ship civ notes for Gathering Storm civs, generate the rest | The base game gets reviewed notes, and a modded civ still gets a note |
 | Empty `overrides/` folder for hand-written civ notes | Curated notes without asking mod authors for anything |
 | Mod authors improve agent play through Civilopedia entries | The same text helps human players |
