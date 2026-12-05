@@ -6,7 +6,7 @@ import os from "node:os";
 import path from "node:path";
 import { APICallError } from "ai";
 import type { MockLanguageModelV4 } from "ai/test";
-import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { type MockInstance, afterEach, beforeEach, expect, test, vi } from "vitest";
 import { type Agent, type LoopContext, answerSessions, playTurn } from "../../src/agents/loop.js";
 import { modelClientRunner } from "../../src/agents/runners/model-client-runner.js";
 import { noSpend } from "../../src/agents/spend.js";
@@ -14,6 +14,7 @@ import { DEFAULT_LIMITS, type Limits, type ModelSetting } from "../../src/config
 import { NO_MODEL } from "../no-model.js";
 import { type Cache, USAGE_LIMIT_CODE } from "../../src/model/client.js";
 import { Logger } from "../../src/log.js";
+import { LOG_EVENTS, type LogEventFields } from "../../src/log-events.js";
 import { addJournalEntry } from "../../src/memory/store.js";
 import { type TunerClient, TunerTimeoutError } from "../../src/tuner/client.js";
 import { answerStash } from "../mcp/tools.js";
@@ -527,6 +528,45 @@ test("a turn started again plays, though the agent already ended it", async () =
 	expect(JSON.stringify(model.doStreamCalls[1].prompt)).toContain("still the same turn");
 });
 
+// The fields of each state_size record the turns logged.
+function stateSizes(info: MockInstance<Logger["info"]>): LogEventFields<"state_size">[] {
+	return info.mock.calls.filter(([event]) => event === "state_size").map(([, , fields]) => LOG_EVENTS.state_size.fields.parse(fields));
+}
+
+// The text of the first turn message the model was sent.
+function firstMessage(model: MockLanguageModelV4): string {
+	const part = model.doStreamCalls[0]?.prompt[1]?.content[0];
+
+	return typeof part === "object" && part.type === "text" ? part.text : "";
+}
+
+test("a turn logs the bytes of its state and its turn message, and of each section, largest first", async () => {
+	const info = vi.spyOn(logger, "info");
+	const model = scripted([reply([endTurn("call-1", true)])]);
+
+	await playTurn(await agent(), context(model));
+
+	const [record] = stateSizes(info);
+	const bytes = record?.sections.map((section) => section.bytes);
+
+	expect(record).toMatchObject({ player: 3, turn: 1, stateBytes: Buffer.byteLength(JSON.stringify(MINIMAL_STATE)), messageBytes: Buffer.byteLength(firstMessage(model)) });
+	expect(record?.sections).toContainEqual({ name: "blockers", bytes: Buffer.byteLength(JSON.stringify(MINIMAL_STATE.blockers)) });
+	expect(bytes).toEqual(bytes?.toSorted((a, b) => b - a));
+	expect(record).not.toHaveProperty("again");
+	expect(record).not.toHaveProperty("answer");
+});
+
+test("a turn started again logs its state size again, marked as started again", async () => {
+	const info = vi.spyOn(logger, "info");
+	const player = await agent();
+	const model = scripted([reply([endTurn("call-1", true)]), reply([endTurn("call-2", true)])]);
+
+	await playTurn(player, context(model));
+	await playTurn(player, context(model), { again: true });
+
+	expect(stateSizes(info).map(({ turn, again }) => ({ turn, again }))).toEqual([{ turn: 1, again: undefined }, { turn: 1, again: true }]);
+});
+
 test("a turn started again keeps its first start metrics lines", async () => {
 	const player = await agent();
 	const model = scripted([reply([endTurn("call-1", true)]), reply([endTurn("call-2", true)])]);
@@ -638,6 +678,22 @@ test("an answer turn stops when the state can't be read, and a load while it is 
 
 	expect(await answerSessions(await agent(), context(model), { signal: controller.signal })).toEqual({ ended: false, cancelled: true });
 	expect(model.doStreamCalls).toEqual([]);
+});
+
+test("an answer turn logs its state size, marked as an answer turn, with its sections in bytes, not characters", async () => {
+	const info = vi.spyOn(logger, "info");
+	const sessions = [{ from: 4, statement: "Grüß Gott" }];
+	const model = scripted([]);
+
+	model.doStream = () => Promise.reject(new APICallError({ message: "Bad key", url: "https://api.example.com", requestBodyValues: {}, statusCode: 401 }));
+	answerStash(game, { "SentientSystems_GetState(3)": { ...MINIMAL_STATE, sessions } });
+	await answerSessions(await agent(), context(model));
+
+	const [record] = stateSizes(info);
+
+	expect(record).toMatchObject({ player: 3, turn: 1, answer: true });
+	expect(record?.sections).toContainEqual({ name: "sessions", bytes: Buffer.byteLength(JSON.stringify(sessions)) });
+	expect(record).not.toHaveProperty("again");
 });
 
 test("a game load while the state is read cancels the turn before the model is called", async () => {

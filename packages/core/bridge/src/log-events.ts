@@ -14,6 +14,18 @@ export const LOG_EVENTS = {
 		level: "info",
 		fields: z.object({ player: z.number(), turn: z.number() }),
 	},
+	state_size: {
+		level: "info",
+		fields: z.object({
+			player: z.number(),
+			turn: z.number(),
+			stateBytes: z.number().describe("The state's bytes as the game sent it."),
+			messageBytes: z.number().describe("The turn message's bytes, with the state in it."),
+			sections: z.array(z.object({ name: z.string(), bytes: z.number() })).describe("Each section of the state, largest first."),
+			again: z.literal(true).optional().describe("Whether the game started the turn again."),
+			answer: z.literal(true).optional().describe("Whether it is an answer turn, outside the agent's own turn."),
+		}),
+	},
 	action: {
 		level: "decisions",
 		fields: z.object({
