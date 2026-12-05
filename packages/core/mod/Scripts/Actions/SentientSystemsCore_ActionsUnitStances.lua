@@ -55,10 +55,40 @@ local function GetActivityText(unit)
 	return ACTIVITIES[UnitManager.GetActivityType(unit)]
 end
 
+-- Air units share a city or a carrier by design.
+local STACKING_CLASSES = { FORMATION_CLASS_AIR = true }
+
+-- Returns another of the player's units on the unit's tile in the same
+-- formation class, or nil. Two can share a tile only until one moves, such as
+-- after a unit is bought in a city that a unit already holds. GetUnitsInPlot
+-- lists only the main layer, so the religious units, traders, and spies, which
+-- share tiles freely on their own layers, are never stacked. See
+-- docs/findings/actions/stacked-units.md.
+local function GetStackedUnit(unit)
+	local class = GameInfo.Units[unit:GetUnitType()].FormationClass
+	local isListed, stacked = false, nil
+
+	if STACKING_CLASSES[class] then
+		return nil
+	end
+
+	for _, other in ipairs(Units.GetUnitsInPlot(Map.GetPlot(unit:GetX(), unit:GetY()))) do
+		if other:GetOwner() == unit:GetOwner() then
+			if other:GetID() == unit:GetID() then
+				isListed = true
+			elseif GameInfo.Units[other:GetUnitType()].FormationClass == class then
+				stacked = other
+			end
+		end
+	end
+
+	return isListed and stacked or nil
+end
+
 -- Returns why an order can't start. A unit that isn't awake takes a wake order,
--- when the game allows it. canEver is the game's loose check, which fails only
--- when the unit could never do it. hint, when given, returns a reason that
--- fits the unit's tile, or nil. The order files use this.
+-- when the game allows it. canEver is the game's loose check, which fails when
+-- the unit could never do it, and for a stacked unit. hint, when given,
+-- returns a reason that fits the unit's tile, or nil. The order files use this.
 function SentientSystems_GetOrderFailure(unit, action, canEver, hint)
 	local activity = GetActivityText(unit)
 
@@ -77,12 +107,28 @@ function SentientSystems_GetOrderFailure(unit, action, canEver, hint)
 	end
 
 	local verb = VERBS[action] or action
+	local hinted = canEver and hint and hint(unit)
+
+	if hinted then
+		return hinted
+	end
+
+	-- The game's checks fail for a stacked unit as if its kind could never
+	-- take the order, so the tile goes before the reasons that blame the unit.
+	local stacked = GetStackedUnit(unit)
+
+	if stacked ~= nil then
+		local other = GameInfo.Units[stacked:GetUnitType()].UnitType .. " " .. stacked:GetID()
+
+		return "The unit shares its tile with your " .. other .. ", and two units of its class can't take orders"
+			.. " on one tile. Move one of them to another tile first."
+	end
 
 	if not canEver then
 		return "This kind of unit can't " .. verb .. "."
 	end
 
-	return hint and hint(unit) or "The unit can't " .. verb .. " now."
+	return "The unit can't " .. verb .. " now."
 end
 
 -- Requests a unit operation that takes no parameters, such as a stance, or

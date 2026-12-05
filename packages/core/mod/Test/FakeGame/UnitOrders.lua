@@ -157,6 +157,12 @@ return function(env, world, ctx)
 			GetIndex = function()
 				return index
 			end,
+			GetX = function()
+				return x
+			end,
+			GetY = function()
+				return y
+			end,
 		}, { __index = ctx.plots[index] or EMPTY_PLOT })
 	end
 

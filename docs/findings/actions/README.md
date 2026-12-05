@@ -8,6 +8,7 @@ The game calls the action API wraps, with the reasons their checks give. See the
 | [action-timing.md](action-timing.md) | How long after an action request the game shows its effect, in the core mod's UI state and in `GameCore_Tuner` |
 | [move-routes.md](move-routes.md) | The route the game draws for a move, the gap after founding a city, and moves whose route breaks in unrevealed tiles |
 | [unit-orders.md](unit-orders.md) | The game calls the unit orders, the orders on a unit's tile, and upgrades use, and the reasons their checks give |
+| [stacked-units.md](stacked-units.md) | What the game's checks say about a unit that shares its tile with another of its formation class, and the reason the core mod gives |
 | [builder-jobs.md](builder-jobs.md) | The game calls the builder jobs and adding production use, and the reasons their checks give |
 | [formations.md](formations.md) | The game calls that form corps, armies, and formations, and the units each lists |
 | [air-moves.md](air-moves.md) | The game calls rebase, deploy, airlift, and paradrop use, and the tiles each lists |

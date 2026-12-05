@@ -38,6 +38,12 @@ return function(env, world, ctx)
 				GetIndex = function()
 					return PlotIndex(x, y)
 				end,
+				GetX = function()
+					return x
+				end,
+				GetY = function()
+					return y
+				end,
 			}
 		end,
 		GetPlotCount = function()
