@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.52.1](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.52.0...core-v0.52.1) (2026-12-05)
+
+
+### Bug Fixes
+
+* **core:** say when a unit can't take orders because it shares its tile ([#233](https://github.com/CameronBourque/frozen-lion-sentient-systems/issues/233)) ([0d7e53c](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/0d7e53c563b54d927cc949d1fb9d2ae014a36aec))
+
 ## [0.52.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.51.0...core-v0.52.0) (2026-12-04)
 
 
