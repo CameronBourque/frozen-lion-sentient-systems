@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.53.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.52.1...core-v0.53.0) (2026-12-05)
+
+
+### Features
+
+* **core:** log the state size per turn ([#236](https://github.com/CameronBourque/frozen-lion-sentient-systems/issues/236)) ([0f4b4b4](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/0f4b4b4ddc6895202f5984f95099f3c51ca69fcd))
+
 ## [0.52.1](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.52.0...core-v0.52.1) (2026-12-05)
 
 
