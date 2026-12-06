@@ -24,6 +24,7 @@ The bridge runs with `logLevel: decisions`, `tokensPerRun` at 50,000,000, and `t
 | 2 | 70 to 103 | The plan's usage limit, during turn 103 |
 | 3 | 103 to 138 | The plan's weekly usage limit, during turn 138 |
 | 4 | 138 to 159 | The plan's usage limit, during turn 159, on a fresh weekly usage |
+| 5 | 159 to 180 | The plan's usage limit, during turn 180 |
 
 No start logged an `ERROR` line. Starts 1 and 2 each used up one fresh 5-hour usage window, and the first also used about 15% of the plan's weekly usage. Start 3 used up the last 14% of the weekly usage.
 
@@ -31,12 +32,15 @@ One turn was forced, turn 143 in start 4, at the limit of failed actions in a ro
 
 The forced end skipped four units that needed orders. The agent tried `alert` 7 times in start 4 and it never worked.
 
+Start 5 ran with the reasons for alert and skip, and no turn was forced. Alert failed once, naming the enemy in sight, and the agent fortified the unit instead.
+
 | Start | Turns played | Time | Tokens | Tokens per turn | Read from the cache | State at the end |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | 70 | 27 min | 17,357,966 | 248,000 | 83% | 90,238 bytes on turn 70 |
 | 2 | 33 | 23 min | 23,104,621 | 700,000 | 89% | 131,625 bytes on turn 103 |
 | 3 | 35 | 21 min | 19,400,443 | 554,000 | 88% | 107,737 bytes on turn 138 |
 | 4 | 21 | 17 min | 22,097,430 | 1,052,000 | 88% | 163,936 bytes on turn 159 |
+| 5 | 21 | 16 min | 21,314,305 | 1,015,000 | 87% | 172,908 bytes on turn 180 |
 
 The tokens per turn nearly tripled. The state grew from 13,835 bytes on turn 1, and the tiles grew most, from 42,948 bytes on turn 70 to 66,454 on turn 103, half the state.
 
@@ -54,9 +58,11 @@ In start 4 the Earth satellite project revealed the whole map on turn 140. The t
 
 The map can't grow past that, so the tiles stay near 78,000 bytes, half the state. The tokens per turn nearly doubled, and the model calls per turn grew to 13.3.
 
+In start 5 the model calls per turn fell to 11.8, but each sent 85,884 input tokens on average, and the last ones passed 100,000.
+
 ### Play
 
-These are where the agent's play fell short in turns 1 to 103, seen in the game. Later turns follow in [turns 103 to 138](#turns-103-to-138) and [turns 138 to 159](#turns-138-to-159). Each points to a [decision helper](../../design/decision-support/helpers.md#candidate-helpers) or a [concept guide](../../design/knowledge-files.md#layers).
+These are where the agent's play fell short in turns 1 to 103, seen in the game. Later turns follow in [turns 103 to 138](#turns-103-to-138), [turns 138 to 159](#turns-138-to-159), and [turns 159 to 180](#turns-159-to-180). Each points to a [decision helper](../../design/decision-support/helpers.md#candidate-helpers) or a [concept guide](../../design/knowledge-files.md#layers).
 
 - **Settling.** The agent settled sites where the new city loses loyalty from its founding, which the game's settler lens shows. It also didn't weigh fresh water or the coast, which set a city's housing, so a city with no water grows slowly.
 - **Threats.** The agent attacked barbarians only once they crossed its borders. It let weak units close in, and didn't chase a barbarian scout that had found a city. A scout that gets back to its camp sends waves of units until the camp is cleared.
@@ -92,6 +98,14 @@ The Khmer had no units left to attack with, but they refused peace. The agent of
 
   The builders would do more improving the land for growth and production, while the projects finish at their normal pace.
 
+#### Turns 159 to 180
+
+The agent built a spaceport in a second city, finished the third of the four science victory stages, and stopped keeping builders for the Mars colony. India, player 1, is the threat now: its tourists grew from 27 of the 125 it needs to 55 of 144, and its score passed the agent's, 956 to 924.
+
+- **Expansion.** The agent founded no city after turn 71. With more cities near its own, it could have settled aluminum, which the player reports speeds the exoplanet expedition, and held its loyalty better. By now a new city would flip in a few turns.
+- **Archaeologists.** No action lets an archaeologist excavate an antiquity site, so the agent can't take artifacts, which a culture victory needs. The [artifacts choice](../choices/artifacts.md) only answers a dig the player started.
+- **Rivals' victories.** On turn 176 the culture victory screen gave India 34 turns to win, and the state had the same `turnsToVictory`. The agent never named India's tourists or culture in its reasons, so it didn't weigh how close India was to winning.
+
 ## Method
 
 1. Start the preset with `npm run preset -- mvp-gate`, with the limits in [Setup](#setup).
@@ -104,5 +118,6 @@ The Khmer had no units left to attack with, but they refused peace. The agent of
 - **Start 2.** Turns 70 to 103, stopped by the plan's usage limit, with no `ERROR` lines, at 700,000 tokens per turn. Run on Windows on 2026-12-05.
 - **Start 3.** Turns 103 to 138, stopped by the plan's weekly usage limit, with no `ERROR` lines, at 554,000 tokens per turn with the tiles as rows. Run on Windows on 2026-12-06.
 - **Start 4.** Turns 138 to 159, stopped by the plan's usage limit, with no `ERROR` lines and one forced turn, at 1,052,000 tokens per turn once the map was revealed. Run on Windows on 2026-12-06.
+- **Start 5.** Turns 159 to 180, stopped by the plan's usage limit, with no `ERROR` lines and no forced turn, at 1,015,000 tokens per turn. Run on Windows on 2026-12-06.
 
 Date checked: running game on Windows on 2026-12-06.

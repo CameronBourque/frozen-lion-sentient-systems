@@ -178,6 +178,34 @@ describe("improve", function()
 	end)
 end)
 
+describe("excavate", function()
+	local ARCHAEOLOGIST = With(UNIT, { type = "UNIT_ARCHAEOLOGIST" })
+
+	it("requests the operation the game allows", function()
+		local env = Load(With(ARCHAEOLOGIST, { canNow = { "excavate" } }))
+
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_UnitAction(0, UNIT.id, "excavate")))
+		assert.same({ { unit = UNIT.id, operation = Hash(env, "UNITOPERATION_EXCAVATE") } }, env.requests)
+	end)
+
+	it("fails for a unit that could never excavate", function()
+		assert.equal(Failed("This kind of unit can't excavate."), Load(UNIT).SentientSystems_UnitAction(0, UNIT.id, "excavate"))
+	end)
+
+	it("explains the tile", function()
+		local site = Plot({ resource = "RESOURCE_ANTIQUITY_SITE" })
+		local function Reason(unit, plot)
+			return Load(unit, plot and { plot } or nil).SentientSystems_UnitAction(0, UNIT.id, "excavate")
+		end
+
+		assert.equal(Failed("The unit has no moves left."), Reason(With(ARCHAEOLOGIST, { moves = 0 }), site))
+		assert.equal(Failed("There is no antiquity site or shipwreck on the tile."), Reason(ARCHAEOLOGIST))
+		assert.equal(Failed("There is no antiquity site or shipwreck on the tile."), Reason(ARCHAEOLOGIST, Plot({ resource = "RESOURCE_IRON" })))
+		assert.equal(Failed("The unit can't excavate now."), Reason(ARCHAEOLOGIST, site))
+		assert.equal(Failed("The unit can't excavate now."), Reason(ARCHAEOLOGIST, Plot({ resource = "RESOURCE_SHIPWRECK" })))
+	end)
+end)
+
 describe("concert", function()
 	local BAND = With(UNIT, { type = "UNIT_ROCK_BAND" })
 

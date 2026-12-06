@@ -143,6 +143,7 @@ The result holds the unit's record after the order, or gone: true when the order
 - delete: Disband the unit.
 - found_city: Found a city on the unit's tile.
 - pillage: Pillage the improvement or district on the unit's tile, then the road on a second order.
+- excavate: Dig up the antiquity site or shipwreck on an archaeologist's tile, at once. Then choose whose artifact it is with choose_artifact.
 - plunder: Plunder the enemy trade route on the unit's tile.
 - concert: Start a rock band's concert on its tile.
 - activate: Use a great person's ability on its tile, such as a great engineer's production for a wonder.
@@ -180,7 +181,7 @@ The result holds the unit's record after the order, or gone: true when the order
 | --- | --- | --- | --- |
 | `reason` | string | yes | One sentence, in your own voice, on why you take this action. The narrator panel shows it, and the log keeps it. |
 | `unitID` | integer | yes | The unit's id, from get_state. |
-| `action` | one of 42 values | yes |  |
+| `action` | one of 43 values | yes |  |
 | `x` | integer | no | The target tile, for the orders that take one. |
 | `y` | integer | no |  |
 | `with` | integer | no | The other unit's id, for form_corps, form_army, and enter_formation. |

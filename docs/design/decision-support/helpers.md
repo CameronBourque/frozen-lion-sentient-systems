@@ -74,7 +74,7 @@ These helpers are candidates, grouped by how much judgment their scoring needs. 
 | `suggest_production` | What each city builds next, including what a later step needs, such as spaceports before the exoplanet expedition | Medium |
 | `suggest_victory` | Which victory to pursue, from the scoreboard, civ traits, the map, and rivals' progress | Medium. Runs at the deep strategic review |
 | `assess_threats` | Enemy units near each city and its borders, the weak ones that can be attacked first, barbarian scouts that have seen a city, defense against likely attacks, the units to upgrade before a fight, and each city's loyalty trend with the turns until it falls | Medium |
-| `assess_rivals` | Who is close to which victory, and who is likely to attack, from their troops near the border, their grievances, and their agendas. A city-state is no threat alone, but joins its suzerain's wars, so a rival likely to attack brings its city-states' troops | Medium |
+| `assess_rivals` | Who wins before the player, from their progress and turns to a culture victory, and who is likely to attack, from their border troops, grievances, and agendas. A city-state is no threat alone, but joins its suzerain's wars, so an attacking rival brings their troops | Medium |
 | `suggest_attacks` | Attacks with their predicted damage from the game's combat preview, an order for several units around one target, and safe tiles for wounded units, away from where attacks came from | High. Moving several units in a war is the hardest part of the game for an agent |
 
 ## Build order
