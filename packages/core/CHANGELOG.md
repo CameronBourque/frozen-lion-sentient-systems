@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.55.1](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.55.0...core-v0.55.1) (2026-12-06)
+
+
+### Bug Fixes
+
+* **core:** say why a unit can't go on alert or skip ([#245](https://github.com/CameronBourque/frozen-lion-sentient-systems/issues/245)) ([f7122d1](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/f7122d12990d527e23e61ad96b8af9807aecc0cf))
+
 ## [0.55.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.54.0...core-v0.55.0) (2026-12-05)
 
 
