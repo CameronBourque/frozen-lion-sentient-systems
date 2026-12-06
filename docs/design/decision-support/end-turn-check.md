@@ -22,8 +22,9 @@ The first waste items are in this table. The list is partial.
 | Item | Found when |
 | --- | --- |
 | Sleeping builder | A builder with charges sleeps or skips its turn, and no order covers it |
-| Sleeping army | A military unit sleeps, skips its turn, or follows a path while an enemy unit is in sight |
+| Sleeping army | A military unit sleeps, fortifies, skips its turn, or follows a path while an enemy unit is in sight |
 | City attack | A city that can shoot has an enemy unit in range |
+| Upgrade | A unit can upgrade, and the agent has the gold |
 | Gold | The treasury is over a threshold, and the agent can buy something |
 | Faith | Faith is over a threshold, and the agent can buy something with it |
 | Empty policy slot | A policy slot is empty, and a card fits it |
@@ -33,7 +34,7 @@ The first waste items are in this table. The list is partial.
 
 A unit with moves left and no orders is already a game blocker, so the waste items cover units the agent put to sleep or sent on a path and forgot.
 
-The [MVP gate run](../../findings/agent-runs/mvp-gate.md#play) missed both a crossbowman on a path and its city attacks. The check skips a unit or a city that a [standing order](standing-orders.md) covers. A unit that follows an order is not idle.
+The [MVP gate run](../../findings/agent-runs/mvp-gate.md#play) missed both a crossbowman on a path and its city attacks. Later it left fortified units out of its fights, and a pike and shot that could have upgraded to an AT crew. The check skips a unit or a city that a [standing order](standing-orders.md) covers. A unit that follows an order is not idle.
 
 Thresholds scale with the agent's income. For example, the gold threshold is a number of turns of gold income, not a fixed amount. The sweat level sets the thresholds, so a super sweat agent gets a stricter check than a no sweat agent.
 
