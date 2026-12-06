@@ -66,15 +66,15 @@ These helpers are candidates, grouped by how much judgment their scoring needs. 
 | --- | --- | --- |
 | `suggest_settle_sites` | Where to found the next city | Low. Yields, the housing from fresh water or the coast, the loyalty the city would lose from its founding, resources, and spacing |
 | `suggest_district_tiles` | Which tile gets a district, counting future districts | Low. Adjacency from the game |
-| `suggest_improvements` | Which tile a builder improves next, or whether a charge adds production to a district where the civ allows it | Low. Yield gain for each charge |
+| `suggest_improvements` | Which tile a builder improves next, or whether a charge adds production to a district where the civ allows it, or to a space project with the Royal Society | Low. Yield gain for each charge |
 | `suggest_research_path` | The shortest route to a target tech or civic, with cheap eurekas and inspirations | Low. A graph search over the trees |
 | `suggest_trade_routes` | The best trade route destination | Low. Yields from the game |
 | `suggest_purchases` | What to buy with gold or faith | Low. Turns saved for each unit of cost |
 | `suggest_policies` | Which policy cards fit the current goals | Medium |
-| `suggest_production` | What each city builds next | Medium |
+| `suggest_production` | What each city builds next, including what a later step needs, such as spaceports before the exoplanet expedition | Medium |
 | `suggest_victory` | Which victory to pursue, from the scoreboard, civ traits, the map, and rivals' progress | Medium. Runs at the deep strategic review |
 | `assess_threats` | Enemy units near each city and its borders, the weak ones that can be attacked first, barbarian scouts that have seen a city, defense against likely attacks, the units to upgrade before a fight, and each city's loyalty trend with the turns until it falls | Medium |
-| `assess_rivals` | Who is close to which victory, and who is likely to attack, from their troops near the border, their grievances, and their agendas | Medium |
+| `assess_rivals` | Who is close to which victory, and who is likely to attack, from their troops near the border, their grievances, and their agendas. A city-state is no threat alone, but joins its suzerain's wars, so a rival likely to attack brings its city-states' troops | Medium |
 | `suggest_attacks` | Attacks with their predicted damage from the game's combat preview, an order for several units around one target, and safe tiles for wounded units, away from where attacks came from | High. Moving several units in a war is the hardest part of the game for an agent |
 
 ## Build order

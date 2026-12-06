@@ -6,7 +6,7 @@ Agents learn the game from files and the Civilopedia, not from web research. The
 
 | Layer | Contents | Maintained by |
 | --- | --- | --- |
-| Concept guides | Strategy for any civ: expansion, district planning, eurekas, barbarians and border watch, war preparation and city defense, and archetypes such as domination or faith civs | Hand-written, tuned by trial and error |
+| Concept guides | Strategy for any civ: expansion, district planning, eurekas, barbarians and border watch, war preparation and city defense, which enemy units to kill first, pillaging, and archetypes such as domination or faith civs | Hand-written, tuned by trial and error |
 | Civ notes | Strategy for one civ: its ability, leader, unique units, and unique buildings | Shipped for Gathering Storm civs. Generated and cached for other civs |
 | Opening books | Plans for the first turns of a game, as trees that branch. See [decision-support/opening-books.md](decision-support/opening-books.md) | Hand-written, tuned from decision records |
 | Personalities | Priorities, such as how wide to expand, behavior rules, narrator voice | Hand-written. The game's leader agendas are a starting point |
