@@ -4,7 +4,7 @@ Status: open. A stacked military unit's checks, and the reason the core mod give
 
 What the game's checks say about a unit that shares its tile with another of the player's units of its formation class.
 
-The reason the core mod gives is in `SentientSystems_GetOrderFailure`, in `Scripts/Actions/SentientSystemsCore_ActionsUnitStances.lua`. The other unit orders are in [unit-orders.md](unit-orders.md).
+The reason the core mod gives is in `SentientSystems_GetOrderFailure`, in `Scripts/Actions/SentientSystemsCore_ActionsUnitStances.lua`. The other unit orders are in [unit-orders/](unit-orders/README.md).
 
 ## Questions
 

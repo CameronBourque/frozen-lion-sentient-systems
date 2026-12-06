@@ -5,15 +5,91 @@
 -- docs/findings/actions/action-timing.md.
 local ACTIVITY_CHANGED = "UnitActivityChanged"
 
+-- Returns a visible enemy unit within the unit's sight range, or nil. Every
+-- player at war counts. IsAtWarWith was true for the barbarians and the free
+-- cities in a running game.
+local function FindEnemyInSight(unit)
+	local playerID = unit:GetOwner()
+	local diplomacy = Players[playerID]:GetDiplomacy()
+	local range = GameInfo.Units[unit:GetUnitType()].BaseSightRange
+
+	for _, player in ipairs(PlayerManager.GetAlive()) do
+		if diplomacy:IsAtWarWith(player:GetID()) then
+			for _, other in player:GetUnits():Members() do
+				local near = Map.GetPlotDistance(unit:GetX(), unit:GetY(), other:GetX(), other:GetY()) <= range
+
+				if near and PlayersVisibility[playerID]:IsUnitVisible(other) then
+					return other
+				end
+			end
+		end
+	end
+
+	return nil
+end
+
+-- The orders that keep a unit in place, for the reasons alert and skip can't
+-- start.
+local HOLDS = { "fortify", "sleep" }
+
+-- Returns the reason with the first order of HOLDS the game allows the unit
+-- now, or the reason alone.
+local function AddHold(unit, reason)
+	for _, hold in ipairs(HOLDS) do
+		local hash = GameInfo.UnitOperations["UNITOPERATION_" .. hold:upper()].Hash
+
+		if UnitManager.CanStartOperation(unit, hash, nil, false, OperationResultsTypes.NO_TARGETS) then
+			return reason .. " It can " .. hold .. " instead."
+		end
+	end
+
+	return reason
+end
+
+-- Returns why an awake unit can't go on alert, or nil when nothing here
+-- explains it. The game refuses alert while an enemy unit is in the unit's
+-- sight, even a civilian. See docs/findings/actions/unit-orders/stances.md.
+local function GetAlertHint(unit)
+	local enemy = FindEnemyInSight(unit)
+
+	if enemy == nil then
+		return nil
+	end
+
+	return AddHold(unit, "An enemy unit at (" .. enemy:GetX() .. ", " .. enemy:GetY() .. ") is in the unit's sight,"
+		.. " so it can't go on alert.")
+end
+
+-- Returns why an awake unit can't skip its turn, or nil when nothing here
+-- explains it. A unit woken from fortify or alert keeps its fortify turns
+-- until it moves, and the game refuses skip, even in the loose check, until
+-- then. See docs/findings/actions/unit-orders/stances.md.
+local function GetSkipHint(unit)
+	if unit:GetFortifyTurns() <= 0 then
+		return nil
+	end
+
+	return AddHold(unit, "The unit is awake but still fortified, and it can't skip until it moves.")
+end
+
+-- Every kind of unit can skip, since skip's loose check fails for a
+-- fortified unit too.
+local function CanAlwaysSkip()
+	return true
+end
+
 -- The stance actions, by action name, as unit operations, with the event that
 -- shows each one's effect where a running game confirmed it. UnitPanel.lua
 -- reads each hash from GameInfo.UnitOperations, because UnitOperationTypes
--- lacks sleep, skip, and heal. Explore is the panel's auto-explore.
+-- lacks sleep, skip, and heal. Explore is the panel's auto-explore. hint is the
+-- reason for a refusal that the game's checks don't give, and kind whether the
+-- kind of unit could ever take the stance, as SentientSystems_DoOperation
+-- takes them.
 local STANCES = {
 	fortify = { operation = "UNITOPERATION_FORTIFY", event = ACTIVITY_CHANGED },
 	sleep = { operation = "UNITOPERATION_SLEEP", event = ACTIVITY_CHANGED },
-	skip = { operation = "UNITOPERATION_SKIP_TURN" },
-	alert = { operation = "UNITOPERATION_ALERT", event = ACTIVITY_CHANGED },
+	skip = { operation = "UNITOPERATION_SKIP_TURN", hint = GetSkipHint, kind = CanAlwaysSkip },
+	alert = { operation = "UNITOPERATION_ALERT", event = ACTIVITY_CHANGED, hint = GetAlertHint },
 	heal = { operation = "UNITOPERATION_HEAL", event = ACTIVITY_CHANGED },
 	explore = { operation = "UNITOPERATION_AUTOMATE_EXPLORE" },
 }
@@ -221,13 +297,13 @@ end
 
 for action, stance in pairs(STANCES) do
 	SentientSystems_AddUnitAction(action, function(_, unit)
-		return SentientSystems_DoOperation(unit, action, stance.operation)
+		return SentientSystems_DoOperation(unit, action, stance.operation, { hint = stance.hint, kind = stance.kind })
 	end, stance.event)
 end
 
 -- Wakes the unit, or cancels its auto-explore or queued move, which wake can't
 -- stop. The panel's cancel does both. A spy's cancel ends its mission, which
--- the spy tools own. See docs/findings/actions/unit-orders.md.
+-- the spy tools own. See docs/findings/actions/unit-orders/auto-explore.md.
 local function Wake(unit)
 	local isSpy = GameInfo.Units[unit:GetUnitType()].Spy
 
