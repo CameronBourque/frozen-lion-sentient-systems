@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.56.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.55.1...core-v0.56.0) (2026-12-06)
+
+
+### Features
+
+* **core:** let an archaeologist excavate ([#247](https://github.com/CameronBourque/frozen-lion-sentient-systems/issues/247)) ([11ac943](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/11ac943ddb75ab9155e3b66e78d81d6505bf6d11))
+
 ## [0.55.1](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.55.0...core-v0.55.1) (2026-12-06)
 
 
