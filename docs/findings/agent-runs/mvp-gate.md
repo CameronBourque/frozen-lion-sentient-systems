@@ -104,7 +104,7 @@ The agent built a spaceport in a second city, finished the third of the four sci
 
 - **Expansion.** The agent founded no city after turn 71. With more cities near its own, it could have settled aluminum, which the player reports speeds the exoplanet expedition, and held its loyalty better. By now a new city would flip in a few turns.
 - **Archaeologists.** No action lets an archaeologist excavate an antiquity site, so the agent can't take artifacts, which a culture victory needs. The [artifacts choice](../choices/artifacts.md) only answers a dig the player started.
-- **Rivals' victories.** The state gives each rival's progress, but not how many turns it needs to win. The culture victory screen sometimes shows those turns, and they would tell the agent when to stop a rival.
+- **Rivals' victories.** On turn 176 the culture victory screen gave India 34 turns to win, and the state had the same `turnsToVictory`. The agent never named India's tourists or culture in its reasons, so it didn't weigh how close India was to winning.
 
 ## Method
 
