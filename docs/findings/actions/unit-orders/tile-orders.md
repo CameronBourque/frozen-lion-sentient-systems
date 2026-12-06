@@ -1,14 +1,14 @@
 # Orders on the unit's tile
 
-Status: confirmed. Tested in a running game.
+Status: open. Tested in a running game, but excavate's failure reasons aren't known.
 
-The game calls found city, build improvement, and pillage use, and the reasons their checks give. Part of the [unit orders](README.md).
+The game calls found city, build improvement, pillage, and excavate use, and the reasons their checks give. Part of the [unit orders](README.md).
 
 "Confirmed in files" means what it means in [game-api.md](../../game-api.md). The core mod's result format is in [design/core/mod/actions/README.md](../../../design/core/mod/actions/README.md).
 
 ## Questions
 
-None open.
+1. Why does excavate fail on an antiquity site? The site may be in another civ's land without open borders, or the archaeologist's home museum may be full. Neither was tested, and the check gave no reasons.
 
 ## What we know now
 
@@ -33,12 +33,18 @@ Found city, build improvement, and pillage all act on the tile the unit stands o
     A district comes with its road, as the player reports, so the road is part of the district and the district's pillage takes it. A railroad under a district may differ, and that was not tested.
 - A pillage takes `GlobalParameters.PILLAGE_MOVEMENT_COST`, 3 moves. A knight with 3 moves could, and one with 2 couldn't. `PILLAGE_ADVANCED_MOVEMENT_COST` is 1, for a unit with the advanced pillaging modifier. A Cavalry, a light cavalry unit, did not have it with 1 move left.
 - Units placed with `GameCore_Tuner`'s `UnitManager.InitUnit` take these orders like any other.
+- Excavate is `UNITOPERATION_EXCAVATE`, which the game's text calls "Excavate Artifact", for a unit whose row in `GameInfo.Units` has `ExtractsArtifacts`. Confirmed on Windows on 2026-12-06, with a sleeping archaeologist with 5 moves on an antiquity site in its own land:
+
+  - The loose check and the real check passed while it slept.
+  - `RequestOperation(unit, hash)` dug at once. The site was gone, the archaeologist had 0 moves, and `GetNextExtractingArchaeologist()` gave it, so the [artifacts choice](../../choices/artifacts.md) listed the dig.
+  - Afterward both checks failed, with nothing in the results.
+  - `GetActionCharges()` was 0. The unit has `GetArchaeologyHomeCity`, so its home museum may limit the digs rather than charges, which is untested.
 
 ## Method
 
 Run each step through the tuner, and record the Lua state you ran it in. Steps 1 and 2 of [game-api.md](../../game-api.md#method) give a unit ID.
 
-1. Call the check and the request for found city, build improvement, and pillage with the unit on a tile that allows the order and on one that doesn't, and print `FAILURE_REASONS`.
+1. Call the check and the request for found city, build improvement, pillage, and excavate with the unit on a tile that allows the order and on one that doesn't, and print `FAILURE_REASONS`.
 
 ## Results
 
@@ -49,4 +55,4 @@ The bridge ran these steps in a single-player game.
 
   On a road with an intact improvement it pillaged the improvement first. With 1 move left it was refused, and with full moves again it pillaged the road. The next request said "Nothing on the tile is left to pillage.". Run in `SentientSystemsCore_UI` on 2026-11-06.
 
-Date checked: game files on 2026-10-16 and 2026-10-23. Running game on Windows on 2026-11-04, and on 2026-11-06 for pillaging roads.
+Date checked: game files on 2026-10-16 and 2026-10-23. Running game on Windows on 2026-11-04, on 2026-11-06 for pillaging roads, and on 2026-12-06 for excavate.
