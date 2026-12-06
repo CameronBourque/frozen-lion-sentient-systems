@@ -28,22 +28,13 @@ local function FindEnemyInSight(unit)
 	return nil
 end
 
--- The orders that keep a unit in place, for the reason alert can't start.
+-- The orders that keep a unit in place, for the reasons alert and skip can't
+-- start.
 local HOLDS = { "fortify", "sleep" }
 
--- Returns why an awake unit can't go on alert, or nil when nothing here
--- explains it. The game refuses alert while an enemy unit is in the unit's
--- sight, even a civilian. See docs/findings/actions/unit-orders.md.
-local function GetAlertHint(unit)
-	local enemy = FindEnemyInSight(unit)
-
-	if enemy == nil then
-		return nil
-	end
-
-	local reason = "An enemy unit at (" .. enemy:GetX() .. ", " .. enemy:GetY() .. ") is in the unit's sight,"
-		.. " so it can't go on alert."
-
+-- Returns the reason with the first order of HOLDS the game allows the unit
+-- now, or the reason alone.
+local function AddHold(unit, reason)
 	for _, hold in ipairs(HOLDS) do
 		local hash = GameInfo.UnitOperations["UNITOPERATION_" .. hold:upper()].Hash
 
@@ -55,15 +46,49 @@ local function GetAlertHint(unit)
 	return reason
 end
 
+-- Returns why an awake unit can't go on alert, or nil when nothing here
+-- explains it. The game refuses alert while an enemy unit is in the unit's
+-- sight, even a civilian. See docs/findings/actions/unit-orders.md.
+local function GetAlertHint(unit)
+	local enemy = FindEnemyInSight(unit)
+
+	if enemy == nil then
+		return nil
+	end
+
+	return AddHold(unit, "An enemy unit at (" .. enemy:GetX() .. ", " .. enemy:GetY() .. ") is in the unit's sight,"
+		.. " so it can't go on alert.")
+end
+
+-- Returns why an awake unit can't skip its turn, or nil when nothing here
+-- explains it. A unit woken from fortify or alert keeps its fortify turns
+-- until it moves, and the game refuses skip, even in the loose check, until
+-- then. See docs/findings/actions/unit-orders.md.
+local function GetSkipHint(unit)
+	if unit:GetFortifyTurns() <= 0 then
+		return nil
+	end
+
+	return AddHold(unit, "The unit is awake but still fortified, and it can't skip until it moves.")
+end
+
+-- Every kind of unit can skip, since skip's loose check fails for a
+-- fortified unit too.
+local function CanAlwaysSkip()
+	return true
+end
+
 -- The stance actions, by action name, as unit operations, with the event that
 -- shows each one's effect where a running game confirmed it. UnitPanel.lua
 -- reads each hash from GameInfo.UnitOperations, because UnitOperationTypes
 -- lacks sleep, skip, and heal. Explore is the panel's auto-explore. hint is the
--- reason for a refusal that the game's checks don't give.
+-- reason for a refusal that the game's checks don't give, and kind whether the
+-- kind of unit could ever take the stance, as SentientSystems_DoOperation
+-- takes them.
 local STANCES = {
 	fortify = { operation = "UNITOPERATION_FORTIFY", event = ACTIVITY_CHANGED },
 	sleep = { operation = "UNITOPERATION_SLEEP", event = ACTIVITY_CHANGED },
-	skip = { operation = "UNITOPERATION_SKIP_TURN" },
+	skip = { operation = "UNITOPERATION_SKIP_TURN", hint = GetSkipHint, kind = CanAlwaysSkip },
 	alert = { operation = "UNITOPERATION_ALERT", event = ACTIVITY_CHANGED, hint = GetAlertHint },
 	heal = { operation = "UNITOPERATION_HEAL", event = ACTIVITY_CHANGED },
 	explore = { operation = "UNITOPERATION_AUTOMATE_EXPLORE" },
@@ -272,7 +297,7 @@ end
 
 for action, stance in pairs(STANCES) do
 	SentientSystems_AddUnitAction(action, function(_, unit)
-		return SentientSystems_DoOperation(unit, action, stance.operation, { hint = stance.hint })
+		return SentientSystems_DoOperation(unit, action, stance.operation, { hint = stance.hint, kind = stance.kind })
 	end, stance.event)
 end
 

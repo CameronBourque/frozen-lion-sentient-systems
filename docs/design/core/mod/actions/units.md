@@ -26,6 +26,8 @@ Each order file registers its orders with `SentientSystems_AddUnitAction` in `Se
 
 An awake unit can't go on alert while a visible enemy unit is in its sight, as [unit-orders.md](../../../../findings/actions/unit-orders.md#unit-orders) says. The reason names that enemy's tile, and the order of fortify or sleep that the unit can take instead.
 
+An awake unit that is still fortified can't skip until it moves, and the game's checks blame the kind of unit. Every kind can skip, so the reason says the unit is still fortified, with the order it can take instead.
+
 Wake can't stop an auto-explore or a queued move, so `wake` sends the game's cancel command when the game refuses wake and allows cancel. It never cancels a spy's mission, which the [spy actions](cities.md#spies) own.
 
 ## Attacks

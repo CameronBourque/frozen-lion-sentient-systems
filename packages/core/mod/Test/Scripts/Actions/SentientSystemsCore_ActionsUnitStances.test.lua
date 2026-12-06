@@ -230,6 +230,24 @@ describe("the stance, wake, delete, plunder, and promote actions", function()
 		end)
 	end)
 
+	describe("the skip reason", function()
+		-- The knight fails skip's loose check too, as a fortified unit does.
+		local FORTIFIED = With(KNIGHT, { fortifyTurns = 2, canNow = { "fortify" } })
+		local REFUSED = "The unit is awake but still fortified, and it can't skip until it moves."
+
+		it("says an awake unit is still fortified, and names the order it can take instead", function()
+			assert.equal(Failed(REFUSED .. " It can fortify instead."), Load(FORTIFIED).SentientSystems_UnitAction(0, KNIGHT.id, "skip"))
+		end)
+
+		it("names no other order when the unit can take neither", function()
+			assert.equal(Failed(REFUSED), Load(With(FORTIFIED, { canNow = {} })).SentientSystems_UnitAction(0, KNIGHT.id, "skip"))
+		end)
+
+		it("gives the general reason, not the kind's, for a unit that isn't fortified", function()
+			assert.equal(Failed("The unit can't skip now."), Load(KNIGHT).SentientSystems_UnitAction(0, KNIGHT.id, "skip"))
+		end)
+	end)
+
 	it("tells a unit that isn't awake to wake first, when the game would wake it", function()
 		for activity, text in pairs({ SLEEP = "sleeping", HOLD = "skipping its turn", SENTRY = "fortified or on alert" }) do
 			local env = Load(With(KNIGHT, { activity = activity, canEver = { "fortify", "wake" }, canNow = { "wake" } }))

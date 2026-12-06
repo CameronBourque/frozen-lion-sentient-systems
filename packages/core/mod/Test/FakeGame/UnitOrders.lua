@@ -240,6 +240,10 @@ return function(env, world, ctx)
 		unit.upgrade = data.upgrade
 		unit.partners = data.partners or {}
 
+		function unit.GetFortifyTurns()
+			return data.fortifyTurns or 0
+		end
+
 		function unit.GetBuildCharges()
 			return data.charges or 0
 		end
