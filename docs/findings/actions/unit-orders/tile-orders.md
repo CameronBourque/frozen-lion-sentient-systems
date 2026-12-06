@@ -54,5 +54,6 @@ The bridge ran these steps in a single-player game.
 - **`SentientSystems_UnitAction` for `pillage` on roads.** A knight on a road with no improvement pillaged the road, spending 3 moves.
 
   On a road with an intact improvement it pillaged the improvement first. With 1 move left it was refused, and with full moves again it pillaged the road. The next request said "Nothing on the tile is left to pillage.". Run in `SentientSystemsCore_UI` on 2026-11-06.
+- **`SentientSystems_UnitAction` for `excavate` on a sleeping archaeologist on an antiquity site.** It dug the site, and the `artifacts` choice listed the dig. A second order said "The unit has no moves left.". Run in `SentientSystemsCore_UI` on 2026-12-06.
 
 Date checked: game files on 2026-10-16 and 2026-10-23. Running game on Windows on 2026-11-04, on 2026-11-06 for pillaging roads, and on 2026-12-06 for excavate.
