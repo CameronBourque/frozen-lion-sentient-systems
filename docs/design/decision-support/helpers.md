@@ -79,9 +79,9 @@ These helpers are candidates, grouped by how much judgment their scoring needs. 
 
 ## Build order
 
-We build a helper when decision records show agents losing on that decision. The [smoke test](../../findings/agent-runs/smoke-test.md) and the [MVP gate](../../roadmap/phase-2/mvp-gate.md) give the first records. The low-judgment helpers come first among the decisions that fail, because they are mostly arithmetic on state the serializer already produces.
+We build a helper when decision records show agents losing on that decision. The [smoke test](../../findings/agent-runs/smoke-test.md) and the [MVP gate](../../findings/agent-runs/mvp-gate/README.md) give the first records. The low-judgment helpers come first among the decisions that fail, because they are mostly arithmetic on state the serializer already produces.
 
-The MVP gate run points to settling, threats, rivals, attacks, and builders, as [its play](../../findings/agent-runs/mvp-gate.md#play) shows. The settle site loyalty comes from the game, as the settler lens shows it. Its call needs a finding first.
+The MVP gate run points to settling, threats, rivals, attacks, and builders, as [its play](../../findings/agent-runs/mvp-gate/play.md) shows. The settle site loyalty comes from the game, as the settler lens shows it. Its call needs a finding first.
 
 ## Open questions
 

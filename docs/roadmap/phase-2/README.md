@@ -41,7 +41,7 @@ The finished steps are in [done/](done/README.md).
 | 21 | Preset launcher | A script that starts a test preset from the main menu | `feat(core): add the preset launcher` | Done. See [front-end.md](done/front-end.md#preset-launcher) |
 | 22 | Action changes | Action results that carry the records the action changed | `feat(core): report what each action changed` | Done. See [actions.md](done/actions.md#action-changes) |
 | 23 | Smoke test | Pass the smoke test preset, and record the first baseline | `docs: record the smoke test` | Done. See [runs.md](done/runs.md#smoke-test) |
-| 24 | [MVP gate](mvp-gate.md) | Pass the MVP gate preset, and measure the state size, the cost, and the baseline | `docs: record phase 2 results` | |
+| 24 | MVP gate | Pass the MVP gate preset, and measure the state size, the cost, and the baseline | `docs: record phase 2 results` | Done. See [runs.md](done/runs.md#mvp-gate) |
 | 25 | [Close out phase 2](close-out.md) | Update the docs, and release core and the agent players mod | `docs: record phase 2 results` | |
 
 The model client, personality and sweat level, memory, run mode menu, ChatGPT plan, xAI provider, and skill measure steps don't need the game, so they can run beside the steps that do.

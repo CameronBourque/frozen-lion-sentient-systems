@@ -73,7 +73,7 @@ An agent at runtime is a slot ID, a personality file, a sweat level, and a memor
 | Generate the setup screen's dropdown options from the knowledge files | The game's Lua can't read the files, and one home for the list keeps the dropdowns and the bridge in step |
 | Personality and sweat level files are plain Markdown with no frontmatter | Their body is prompt text. Weights for the [decision helpers](decision-support/helpers.md#weights) get a format when a helper reads them |
 | Ship a neutral personality | Baseline runs need a personality that doesn't push the agent toward one victory or playstyle |
-| The system prompt holds the game's text for the agent's own civ and leader | An agent that isn't told its bonuses finds them by chance, as the [MVP gate run](../findings/agent-runs/mvp-gate.md#play) did. The text is a game fact, so it comes from `GameInfo`, not a file |
+| The system prompt holds the game's text for the agent's own civ and leader | An agent that isn't told its bonuses finds them by chance, as the [MVP gate run](../findings/agent-runs/mvp-gate/play.md) did. The text is a game fact, so it comes from `GameInfo`, not a file |
 | Ship civ notes for Gathering Storm civs, generate the rest | The base game gets reviewed notes, and a modded civ still gets a note |
 | Empty `overrides/` folder for hand-written civ notes | Curated notes without asking mod authors for anything |
 | Mod authors improve agent play through Civilopedia entries | The same text helps human players |

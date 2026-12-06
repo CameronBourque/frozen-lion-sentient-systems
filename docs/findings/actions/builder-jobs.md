@@ -61,7 +61,7 @@ The game has four unit commands that add production to the item a city is buildi
 - **Wonder and project.** An engineer, a builder, and a Great Engineer got neither command, on the tile of Statue of Zeus, on the tile of Statue of Liberty, and in the city that was building the Manhattan Project. No unit I tried passed them.
 
   A player reports that a builder gets the wonder command under Qin Shi Huang of China, and the project command when the Royal Society was built in a Government Plaza. Neither was tested, because the save has no such leader or building.
-- **Aztec builders.** Under Montezuma of the Aztecs, a builder gets the district command, as the Civilopedia's Aztec ability says. In the [MVP gate run](../agent-runs/mvp-gate.md#play), the agent's builders used `add_production` on districts 12 times, and each passed.
+- **Aztec builders.** Under Montezuma of the Aztecs, a builder gets the district command, as the Civilopedia's Aztec ability says. In the [MVP gate run](../agent-runs/mvp-gate/play.md), the agent's builders used `add_production` on districts 12 times, and each passed.
 - The checks give no reasons and no results.
 
 ## Method
