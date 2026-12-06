@@ -10,7 +10,7 @@ The other unit actions are in the [actions index](README.md).
 
 ## Questions
 
-None open.
+1. Why did awake cavalry fail skip's loose check when a field cannon passed?
 
 ## What we know now
 
@@ -27,6 +27,7 @@ It then checks for real, with `CanStartOperation(unit, hash, nil, false, Operati
 - `UnitManager.GetActivityType(unit)` returns `ActivityTypes.ACTIVITY_AWAKE`, `SLEEP`, `HOLD` (skip turn), `SENTRY` (fortified or on alert), or `OPERATION`. A unit that isn't awake refused fortify, sleep, and skip until `UnitCommandTypes.WAKE` ran. A unit on alert still accepted alert.
 - Fortify made the unit's activity `OPERATION` with 0 fortify turns, and the unit refused wake and sleep until the turn changed. A trader on its route was `OPERATION` too, and refused every order.
 - Sleep was allowed for an air unit and refused for land units that can fortify.
+- An awake unit failed alert's real check while a visible enemy unit, even a civilian, was within its sight of 2 tiles.
 - `UnitManager.CanStartCommand(unit, UnitCommandTypes.PROMOTE, true, true)` returns the promotions in `UnitCommandResults.PROMOTIONS`.
 
   `RequestCommand(unit, PROMOTE, { [UnitCommandTypes.PARAM_PROMOTION_TYPE] = index })` took the promotion, with the `GameInfo.UnitPromotions` index. A second request for the same promotion found none to pick.
@@ -116,4 +117,4 @@ The bridge ran these steps in a single-player game.
 
 - **`SentientSystems_UnitAction` for `explore` and `wake` on a scout.** Explore moved the scout and took it off the unit blockers. On the next turn, wake returned ok, and the scout was awake and on the unit blockers again. Run in `SentientSystemsCore_UI` on 2026-11-27.
 
-Date checked: game files on 2026-10-16, 2026-10-23, and 2026-11-27. Running game on Windows on 2026-11-04 for the unit orders and the orders on a unit's tile, on 2026-11-05 for upgrades, on 2026-11-06 for pillaging roads, and on 2026-11-27 for auto-explore.
+Date checked: game files on 2026-10-16, 2026-10-23, and 2026-11-27. Running game on Windows on 2026-11-04 for the unit orders and the orders on a unit's tile, on 2026-11-05 for upgrades, on 2026-11-06 for pillaging roads, on 2026-11-27 for auto-explore, and 2026-12-06 for alert.

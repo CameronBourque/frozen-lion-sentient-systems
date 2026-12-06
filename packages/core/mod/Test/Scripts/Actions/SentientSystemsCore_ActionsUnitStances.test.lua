@@ -189,6 +189,47 @@ describe("the stance, wake, delete, plunder, and promote actions", function()
 		end)
 	end)
 
+	describe("the alert reason", function()
+		local ADMIRAL = { id = 300, type = "UNIT_GREAT_ADMIRAL", x = 12, y = 10 }
+
+		-- Returns the reason the knight can't go on alert, with player 1's
+		-- unit when given, and player 0 at war with the players in atWar.
+		local function Alert(knight, enemy, atWar)
+			local env = Game.new()
+
+			FakeGame.Install(env, { players = { [0] = { units = { knight }, atWar = atWar }, [1] = { units = { enemy } } } })
+			Game.run(env, "Scripts/Actions/SentientSystemsCore_Actions.lua")
+
+			return env.SentientSystems_UnitAction(0, knight.id, "alert")
+		end
+
+		local REFUSED = "An enemy unit at (12, 10) is in the unit's sight, so it can't go on alert."
+		local KNIGHT_AWAKE = With(KNIGHT, { canEver = { "alert" }, canNow = { "fortify" } })
+
+		it("names the enemy in sight, even a civilian, and the order the unit can take instead", function()
+			assert.equal(Failed(REFUSED .. " It can fortify instead."), Alert(KNIGHT_AWAKE, ADMIRAL, { 1 }))
+			assert.equal(Failed(REFUSED .. " It can sleep instead."), Alert(With(KNIGHT_AWAKE, { canNow = { "sleep" } }), ADMIRAL, { 1 }))
+		end)
+
+		it("names no other order when the unit can take neither", function()
+			assert.equal(Failed(REFUSED), Alert(With(KNIGHT_AWAKE, { canNow = {} }), ADMIRAL, { 1 }))
+		end)
+
+		it("gives the general reason for an enemy out of sight, unseen, or at peace", function()
+			local general = Failed("The unit can't alert now.")
+
+			assert.equal(general, Alert(KNIGHT_AWAKE, With(ADMIRAL, { x = 13 }), { 1 }))
+			assert.equal(general, Alert(With(KNIGHT_AWAKE, { sight = 3 }), With(ADMIRAL, { x = 14 }), { 1 }))
+			assert.equal(general, Alert(KNIGHT_AWAKE, With(ADMIRAL, { hidden = true }), { 1 }))
+			assert.equal(general, Alert(KNIGHT_AWAKE, ADMIRAL, {}))
+		end)
+
+		it("counts a longer sight range", function()
+			assert.equal(Failed("An enemy unit at (13, 10) is in the unit's sight, so it can't go on alert. It can fortify instead."),
+				Alert(With(KNIGHT_AWAKE, { sight = 3 }), With(ADMIRAL, { x = 13 }), { 1 }))
+		end)
+	end)
+
 	it("tells a unit that isn't awake to wake first, when the game would wake it", function()
 		for activity, text in pairs({ SLEEP = "sleeping", HOLD = "skipping its turn", SENTRY = "fortified or on alert" }) do
 			local env = Load(With(KNIGHT, { activity = activity, canEver = { "fortify", "wake" }, canNow = { "wake" } }))

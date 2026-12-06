@@ -5,15 +5,66 @@
 -- docs/findings/actions/action-timing.md.
 local ACTIVITY_CHANGED = "UnitActivityChanged"
 
+-- Returns a visible enemy unit within the unit's sight range, or nil. Every
+-- player at war counts. IsAtWarWith was true for the barbarians and the free
+-- cities in a running game.
+local function FindEnemyInSight(unit)
+	local playerID = unit:GetOwner()
+	local diplomacy = Players[playerID]:GetDiplomacy()
+	local range = GameInfo.Units[unit:GetUnitType()].BaseSightRange
+
+	for _, player in ipairs(PlayerManager.GetAlive()) do
+		if diplomacy:IsAtWarWith(player:GetID()) then
+			for _, other in player:GetUnits():Members() do
+				local near = Map.GetPlotDistance(unit:GetX(), unit:GetY(), other:GetX(), other:GetY()) <= range
+
+				if near and PlayersVisibility[playerID]:IsUnitVisible(other) then
+					return other
+				end
+			end
+		end
+	end
+
+	return nil
+end
+
+-- The orders that keep a unit in place, for the reason alert can't start.
+local HOLDS = { "fortify", "sleep" }
+
+-- Returns why an awake unit can't go on alert, or nil when nothing here
+-- explains it. The game refuses alert while an enemy unit is in the unit's
+-- sight, even a civilian. See docs/findings/actions/unit-orders.md.
+local function GetAlertHint(unit)
+	local enemy = FindEnemyInSight(unit)
+
+	if enemy == nil then
+		return nil
+	end
+
+	local reason = "An enemy unit at (" .. enemy:GetX() .. ", " .. enemy:GetY() .. ") is in the unit's sight,"
+		.. " so it can't go on alert."
+
+	for _, hold in ipairs(HOLDS) do
+		local hash = GameInfo.UnitOperations["UNITOPERATION_" .. hold:upper()].Hash
+
+		if UnitManager.CanStartOperation(unit, hash, nil, false, OperationResultsTypes.NO_TARGETS) then
+			return reason .. " It can " .. hold .. " instead."
+		end
+	end
+
+	return reason
+end
+
 -- The stance actions, by action name, as unit operations, with the event that
 -- shows each one's effect where a running game confirmed it. UnitPanel.lua
 -- reads each hash from GameInfo.UnitOperations, because UnitOperationTypes
--- lacks sleep, skip, and heal. Explore is the panel's auto-explore.
+-- lacks sleep, skip, and heal. Explore is the panel's auto-explore. hint is the
+-- reason for a refusal that the game's checks don't give.
 local STANCES = {
 	fortify = { operation = "UNITOPERATION_FORTIFY", event = ACTIVITY_CHANGED },
 	sleep = { operation = "UNITOPERATION_SLEEP", event = ACTIVITY_CHANGED },
 	skip = { operation = "UNITOPERATION_SKIP_TURN" },
-	alert = { operation = "UNITOPERATION_ALERT", event = ACTIVITY_CHANGED },
+	alert = { operation = "UNITOPERATION_ALERT", event = ACTIVITY_CHANGED, hint = GetAlertHint },
 	heal = { operation = "UNITOPERATION_HEAL", event = ACTIVITY_CHANGED },
 	explore = { operation = "UNITOPERATION_AUTOMATE_EXPLORE" },
 }
@@ -221,7 +272,7 @@ end
 
 for action, stance in pairs(STANCES) do
 	SentientSystems_AddUnitAction(action, function(_, unit)
-		return SentientSystems_DoOperation(unit, action, stance.operation)
+		return SentientSystems_DoOperation(unit, action, stance.operation, { hint = stance.hint })
 	end, stance.event)
 end
 

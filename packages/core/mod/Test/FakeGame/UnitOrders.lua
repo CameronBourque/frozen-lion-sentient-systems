@@ -83,6 +83,7 @@ return function(env, world, ctx)
 			row.LaunchInquisition = unit.type == "UNIT_APOSTLE"
 			row.Spy = unit.type == "UNIT_SPY"
 			row.FormationClass = unit.formationClass or "FORMATION_CLASS_LAND_COMBAT"
+			row.BaseSightRange = unit.sight or 2
 
 			-- An upgrade is a chain of steps, and a step may need a tech.
 			local from = unit.type
