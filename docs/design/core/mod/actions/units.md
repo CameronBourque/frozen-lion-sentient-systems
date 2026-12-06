@@ -24,7 +24,7 @@ Each order file registers its orders with `SentientSystems_AddUnitAction` in `Se
 
 `SentientSystems_UnitAction` gives a unit a stance (`fortify`, `sleep`, `skip`, `alert`, `heal`, `explore`), `wake`, `delete`, or `promote`, with the promotion in `type`. The game gives no reasons for these, so the reason says what the unit is doing and whether to wake it first.
 
-An awake unit can't go on alert while a visible enemy unit is in its sight, as [unit-orders.md](../../../../findings/actions/unit-orders.md#unit-orders) says. The reason names that enemy's tile, and the order of fortify or sleep that the unit can take instead.
+An awake unit can't go on alert while a visible enemy unit is in its sight, as [stances.md](../../../../findings/actions/unit-orders/stances.md#near-an-enemy) says. The reason names that enemy's tile, and the order of fortify or sleep that the unit can take instead.
 
 An awake unit that is still fortified can't skip until it moves, and the game's checks blame the kind of unit. Every kind can skip, so the reason says the unit is still fortified, with the order it can take instead.
 

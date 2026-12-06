@@ -62,7 +62,7 @@ The model can now set a unit to auto-explore with `unit_action`, and `wake` stop
 On 2026-11-27, a scout set to explore moved at once and left the unit blockers. On the next turn, `wake` returned ok, and the scout needed orders again.
 
 - The explore order and the wake fallback are in [design/core/mod/actions/units.md](../../../design/core/mod/actions/units.md#stances), and the rule that the model gives every unit order is in [design/agents/turn-loop/](../../../design/agents/turn-loop/README.md#decisions).
-- How auto-explore behaves is in [findings/actions/unit-orders.md](../../../findings/actions/unit-orders.md#auto-explore).
+- How auto-explore behaves is in [findings/actions/unit-orders/auto-explore.md](../../../findings/actions/unit-orders/auto-explore.md).
 
 ## Game options
 

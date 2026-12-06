@@ -48,7 +48,7 @@ end
 
 -- Returns why an awake unit can't go on alert, or nil when nothing here
 -- explains it. The game refuses alert while an enemy unit is in the unit's
--- sight, even a civilian. See docs/findings/actions/unit-orders.md.
+-- sight, even a civilian. See docs/findings/actions/unit-orders/stances.md.
 local function GetAlertHint(unit)
 	local enemy = FindEnemyInSight(unit)
 
@@ -63,7 +63,7 @@ end
 -- Returns why an awake unit can't skip its turn, or nil when nothing here
 -- explains it. A unit woken from fortify or alert keeps its fortify turns
 -- until it moves, and the game refuses skip, even in the loose check, until
--- then. See docs/findings/actions/unit-orders.md.
+-- then. See docs/findings/actions/unit-orders/stances.md.
 local function GetSkipHint(unit)
 	if unit:GetFortifyTurns() <= 0 then
 		return nil
@@ -303,7 +303,7 @@ end
 
 -- Wakes the unit, or cancels its auto-explore or queued move, which wake can't
 -- stop. The panel's cancel does both. A spy's cancel ends its mission, which
--- the spy tools own. See docs/findings/actions/unit-orders.md.
+-- the spy tools own. See docs/findings/actions/unit-orders/auto-explore.md.
 local function Wake(unit)
 	local isSpy = GameInfo.Units[unit:GetUnitType()].Spy
 
