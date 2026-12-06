@@ -48,7 +48,7 @@ Between turns, the prompt cache keeps only the system prompt and the tools. A pr
 
 The parts that rarely change, such as the terrain, features, and resources of known tiles, would come first and in a fixed order, with newly seen tiles added at their end. The parts that change each turn would follow. The agent still gets the whole state.
 
-The [MVP gate](../../roadmap/phase-2/mvp-gate.md) run measures the cost first: each turn's first call's `cacheReadTokens` against its `inputTokens`, and the state's tokens from the [evaluator](../evaluation/state-size.md). A rerun of its autosaves with the new order measures the saving.
+The [MVP gate run](../../findings/agent-runs/mvp-gate/README.md#pauses) measured the cost: each turn's first call read only 9,472 tokens from the cache, and the rest of its input, up to 61,000 tokens a turn, was new. A rerun of its autosaves with the new order measures the saving.
 
 ## Tile rows
 
@@ -86,7 +86,7 @@ The rules of play name tools, such as `end_turn`. A test checks that each tool n
 | The rules of play are a knowledge file | Tuning them is a text change with no code change, like a personality |
 | A missing personality or sweat level falls back to the default with a warning | A typo or a removed file shouldn't stop a game |
 | The state goes into the turn message as the same JSON `get_state` returns | The model reads one format |
-| The tiles go to the model as rows under their column names, and stay objects in the core mod and the schema | The keys and prefixes repeated on every tile were most of their bytes. The [MVP gate run](../../findings/agent-runs/mvp-gate.md#pauses) tripled its tokens per turn as they grew. The core mod and the schema stay as they are |
+| The tiles go to the model as rows under their column names, and stay objects in the core mod and the schema | The keys and prefixes repeated on every tile were most of their bytes. The [MVP gate run](../../findings/agent-runs/mvp-gate/README.md#pauses) tripled its tokens per turn as they grew. The core mod and the schema stay as they are |
 | The state part leaves out the turn and the blockers | Each fact appears once in the turn message |
 | A turn started again says so in the turn message | The turn number stays the same, and a model that isn't told takes it for the next turn and counts every later turn one too high |
 | Memory goes in the turn message, not the system prompt | The plan and journal change during a game. In the system prompt, each change would end the prompt cache for the rules and the profile |

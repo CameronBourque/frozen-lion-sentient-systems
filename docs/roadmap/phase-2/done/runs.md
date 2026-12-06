@@ -17,3 +17,18 @@ The game over lines and the replay data were added after the victory, and the tu
 - The setup, the pauses, the numbers per turn, and the first baseline are in [findings/agent-runs/smoke-test.md](../../../findings/agent-runs/smoke-test.md).
 - The ChatGPT plan's cache answer is in [findings/plan-access/openai.md](../../../findings/plan-access/openai.md), and the guide to the token limits is in [design/core/settings.md](../../../design/core/settings.md).
 - The game end is in [findings/state/victories/game-end.md](../../../findings/state/victories/game-end.md), and the replay data in [design/evaluation/replay-data.md](../../../design/evaluation/replay-data.md).
+
+## MVP gate
+
+Pull request: docs: record the MVP gate results.
+
+The agent played the MVP gate preset from turn 1 to a science victory on turn 200, with no manual help in the game and no `ERROR` lines, over 6 starts of the bridge. It spent 118,716,137 tokens, about 597,000 a turn.
+
+Turn 143 was forced at the retries per action limit, by alert orders with no reason. Its fix, `fix(core): say why a unit can't go on alert or skip`, merged before the run went on.
+
+The state was trimmed on turn 103 with `feat(core): trim the state`, and `feat(core): let an archaeologist excavate` added an order a culture victory needs.
+
+- The setup, the pauses, the numbers per turn, the state size per era, and the evaluation report, the baseline for phase 5, are in [findings/agent-runs/mvp-gate/](../../../findings/agent-runs/mvp-gate/README.md).
+- Where the play fell short is in [play.md](../../../findings/agent-runs/mvp-gate/play.md).
+- The `state_size` record is in [design/core/logs.md](../../../design/core/logs.md), and its report in [design/evaluation/skill-measure.md](../../../design/evaluation/skill-measure.md#report).
+- The state size of the game and the trim are in [design/testing.md](../../../design/testing.md#the-mvp-gate-game), and the cost per game in [design/distribution.md](../../../design/distribution.md#decisions).

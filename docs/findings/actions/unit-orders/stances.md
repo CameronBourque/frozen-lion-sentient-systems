@@ -30,7 +30,7 @@ It then checks for real, with `CanStartOperation(unit, hash, nil, false, Operati
 
 ### Near an enemy
 
-Confirmed on Windows on 2026-12-06, on the [MVP gate run](../../agent-runs/mvp-gate.md)'s turn 143 autosave:
+Confirmed on Windows on 2026-12-06, on the [MVP gate run](../../agent-runs/mvp-gate/README.md)'s turn 143 autosave:
 
 - An awake unit failed the real check for alert while a visible enemy unit was within its sight range, 2 tiles, even a great admiral, a civilian. It passed the loose check. Units with the nearest enemy 3 or more tiles away passed both, and so did a unit already on alert.
 - `Players[id]:GetDiplomacy():IsAtWarWith(id)` was `true` for the barbarians, player 63, and the free cities, player 62.

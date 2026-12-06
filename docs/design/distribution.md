@@ -34,3 +34,7 @@ How a nontechnical user gets and runs the project: the mods on the Steam Worksho
 | Gathering Storm first | One ruleset to support at the start |
 | Apache-2.0 for the whole repo | OpenAI allows plan usage only for open-source apps, and Apache-2.0 is one. It lets anyone build on the project, as the AI SDK and MCP SDK it uses do, and gives a patent grant from each contributor. One license is simpler than a separate one for the knowledge files |
 | Publish measured costs in the mod description | Users pay their own API bills and should know the cost before they play |
+
+The first measured game is the [MVP gate run](../findings/agent-runs/mvp-gate/README.md#the-game): 199 turns on a Tiny map to a science victory, with `gpt-6.2-sol` on low effort.
+
+It spent 118,716,137 tokens, about 597,000 a turn with 87% read from the cache, over 6 starts of the bridge, 5 of them ended by the ChatGPT Plus plan's usage limits. An API price per game needs a run with an API key.

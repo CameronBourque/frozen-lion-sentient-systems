@@ -104,6 +104,15 @@ The turn 24 save has 19 major players, 10 of them known to the player. The turn 
 
 The tiles are the largest part of the state, at about two thirds on both turns, and the production options the largest of the choices. The state grows by about a seventh over 380 turns, and the choices by about three quarters, mostly in production and policies.
 
+### The MVP gate game
+
+On the MVP gate preset's Tiny map, the state grew from 13,835 bytes on turn 1 to 177,177 on turn 199, and the tiles were about half of it. Two changes set its size:
+
+- **The trim.** Sending the [tiles as rows](agents/prompt.md#tile-rows) cut the state on turn 103 from 131,625 bytes to 90,037, and the tokens per turn by 21%.
+- **The map reveal.** The Earth satellite project revealed the whole map on turn 140, and the tiles grew from 32,874 bytes to 76,359 in one turn.
+
+Each turn's model calls send the state again, so the tokens per turn grew with it, from 248,000 in the first 70 turns to over 1,000,000 after the reveal. The sizes per era are in [findings/agent-runs/mvp-gate/](../findings/agent-runs/mvp-gate/README.md#the-game).
+
 ## Decisions
 
 | Decision | Reason |
