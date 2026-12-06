@@ -1,6 +1,6 @@
 -- The unit orders that act on the unit's own tile: found city, improve,
--- pillage, of an improvement or a road, and a rock band's concert. Uses the
--- stances file's helpers. The calls are in docs/findings/actions/.
+-- pillage, of an improvement or a road, excavate, and a rock band's concert.
+-- Uses the stances file's helpers. The calls are in docs/findings/actions/.
 
 -- Returns whether the player has revealed the tile. A city on a revealed tile
 -- shows its banner, so the player knows it.
@@ -193,6 +193,36 @@ end)
 
 SentientSystems_AddUnitAction("improve", function(_, unit, _, _, type)
 	return Improve(unit, type)
+end)
+
+-- The resources an archaeologist digs up.
+local DIG_SITES = { RESOURCE_ANTIQUITY_SITE = true, RESOURCE_SHIPWRECK = true }
+
+-- Returns why the unit can't excavate its tile, or nil when nothing here
+-- explains it. The game gives no reasons for the check.
+local function GetExcavateHint(unit)
+	local resource = Map.GetPlot(unit:GetX(), unit:GetY()):GetResourceType()
+
+	if unit:GetMovesRemaining() <= 0 then
+		return "The unit has no moves left."
+	end
+
+	if resource == -1 or not DIG_SITES[GameInfo.Resources[resource].ResourceType] then
+		return "There is no antiquity site or shipwreck on the tile."
+	end
+
+	return nil
+end
+
+-- An archaeologist's dig, which takes the site at once. The game then waits on
+-- the artifacts choice. See docs/findings/actions/unit-orders/tile-orders.md.
+SentientSystems_AddUnitAction("excavate", function(_, unit)
+	return SentientSystems_DoOperation(unit, "excavate", "UNITOPERATION_EXCAVATE", {
+		kind = function(row)
+			return row.ExtractsArtifacts
+		end,
+		hint = GetExcavateHint,
+	})
 end)
 
 -- A rock band's concert, in Gathering Storm. UnitOperationTypes has no

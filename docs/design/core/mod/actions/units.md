@@ -56,6 +56,8 @@ A unit with no moves left can't launch, though the game's check allows it, becau
 
 `pillage` takes the improvement or district first and the road when the game won't pillage the tile otherwise, so a tile with both takes two orders.
 
+`excavate` digs up the antiquity site or shipwreck on an archaeologist's tile at once, and the game then waits on the `artifacts` choice. With no reason from the game, the core mod names the moves or the missing site. See [findings/actions/unit-orders/tile-orders.md](../../../../findings/actions/unit-orders/tile-orders.md).
+
 `concert` starts a rock band's concert on its tile, in Gathering Storm. `UnitOperationTypes` has no entry for it, so the request uses the operation's hash from `GameInfo.UnitOperations`. With no reason from the game, the core mod says what a concert needs. See [findings/actions/popups.md](../../../../findings/actions/popups.md#rock-band-popups).
 
 ## Upgrade

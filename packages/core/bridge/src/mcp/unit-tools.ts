@@ -25,6 +25,7 @@ const ORDERS: Record<OrderAction, string> = {
 	delete: "Disband the unit.",
 	found_city: "Found a city on the unit's tile.",
 	pillage: "Pillage the improvement or district on the unit's tile, then the road on a second order.",
+	excavate: "Dig up the antiquity site or shipwreck on an archaeologist's tile, at once. Then choose whose artifact it is with choose_artifact.",
 	plunder: "Plunder the enemy trade route on the unit's tile.",
 	concert: "Start a rock band's concert on its tile.",
 	activate: "Use a great person's ability on its tile, such as a great engineer's production for a wonder.",
