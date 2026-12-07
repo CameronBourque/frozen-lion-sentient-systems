@@ -27,6 +27,9 @@ Add the `l` key and the **Limits** menu, so a terminal user sets the turn count 
 11. **Pause for the menu.** `l` pauses the run while the menu is open and resumes it when the menu closes, on **Back**, Esc, or after an error.
 
     It resumes only a run it paused, so a run paused with Space stays paused. The status lines print again when the menu closes, so the console shows it is back. Commit: `feat(core): pause the run while the limits menu is open`.
+12. **Fewer status lines.** `showStatus` prints the status lines only when the phase changes, not on each new turn or turn count, since the log lines already name each turn. The menu's close still prints them with `show`.
+
+    Enter prints them on demand, with `[enter] Status` on the key line. Commit: `feat(core): print the console status lines only when the phase changes`.
 
 ## Done when
 
@@ -37,10 +40,11 @@ In a running game, with a model:
 - opening the menu during a turn holds the agent at its next step, and no model call starts,
 - Esc in the menu goes back to the status line,
 - a turn count of 1 set from the menu stops the run after one turn once the menu closes,
-- a turn paused longer than `turnMinutes` isn't forced to end.
+- a turn paused longer than `turnMinutes` isn't forced to end,
+- a run with a turn count prints the status lines when it starts and stops, not on each turn, and Enter prints them.
 
 ## Record
 
 - Held output: [console.md](../../design/core/bridge-window/console.md#held-output), with links from [logs.md](../../design/core/logs.md) and [picker.md](../../design/core/picker.md).
 - `l` waiting for its menu, and the questions for a value: [console.md](../../design/core/bridge-window/console.md), and `askText` in [picker.md](../../design/core/picker.md).
-- The pause, its held steps, and the turn clock: [stopping.md](../../design/agents/turn-loop/stopping.md). `pause()`, `resume()`, and the `paused` phase: [control.md](../../design/core/bridge-window/control.md) and [runs.md](../../design/core/bridge-window/runs.md). The pause while the menu is open: [console.md](../../design/core/bridge-window/console.md).
+- The pause, its held steps, and the turn clock: [stopping.md](../../design/agents/turn-loop/stopping.md). `pause()`, `resume()`, and the `paused` phase: [control.md](../../design/core/bridge-window/control.md) and [runs.md](../../design/core/bridge-window/runs.md). The pause while the menu is open, and when the status lines print: [console.md](../../design/core/bridge-window/console.md).
