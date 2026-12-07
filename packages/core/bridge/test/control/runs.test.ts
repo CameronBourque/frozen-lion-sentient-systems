@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { endTurnOnlyRunner } from "../../src/agents/runners/end-turn-only-runner.js";
 import { modelClientRunner } from "../../src/agents/runners/model-client-runner.js";
 import type { AgentRunner } from "../../src/agents/runners/shared.js";
-import { type Config, NO_PRICE } from "../../src/config.js";
+import { type Config, DEFAULT_LIMITS, NO_PRICE } from "../../src/config.js";
 import { type ControlContext, type RunStatus, createControl } from "../../src/control/runs.js";
 import type { CoreEvent } from "../../src/events.js";
 import { Logger } from "../../src/log.js";
@@ -444,7 +444,7 @@ describe("status", () => {
 		const { control: runs } = control();
 		const phases: string[] = [];
 
-		expect(runs.status()).toEqual({ phase: "setup", model: undefined, mode: undefined, turn: undefined, spend: { tokens: 0, cost: 0 } });
+		expect(runs.status()).toEqual({ phase: "setup", model: undefined, mode: undefined, turn: undefined, spend: { tokens: 0, cost: 0 }, limits: { turns: -1, turnsLeft: -1, spending: { tokensPerTurn: -1, tokensPerRun: -1, costPerTurn: -1, costPerRun: -1 }, overrides: [] } });
 
 		runs.onStatus(({ phase }) => phases.push(phase));
 		await runs.start();
@@ -483,6 +483,49 @@ describe("status", () => {
 		await runs.start();
 
 		expect(statuses.at(-1)).toMatchObject({ phase: "running", turn: 1, spend: { tokens: 0, cost: 0 } });
+	});
+
+	test("counts down the turns left as turns end, and shows the whole count again after a stop", async () => {
+		const info = vi.spyOn(logger, "info");
+		const statuses: RunStatus[] = [];
+		const { control: runs } = control({ turns: 3 });
+
+		expect(runs.status().limits).toMatchObject({ turns: 3, turnsLeft: 3, overrides: ["turns"] });
+
+		runs.onStatus((status) => statuses.push(status));
+		await runs.start();
+		runs.onEvent(onTurn(1));
+		await vi.waitFor(() => expect(info).toHaveBeenCalledWith("turn_ended", expect.any(String), { player: 3, turn: 1 }));
+
+		expect(statuses.at(-1)?.limits).toMatchObject({ turns: 3, turnsLeft: 2 });
+
+		await runs.stop("Ctrl+C was pressed");
+
+		expect(runs.status().limits).toMatchObject({ turns: 3, turnsLeft: 3 });
+	});
+
+	test("reports the spending limits that apply and the overrides, on each change", () => {
+		const config = { ...configWithKeys({}), limits: { ...DEFAULT_LIMITS, tokensPerRun: 1000 } };
+		const statuses: RunStatus[] = [];
+		const { control: runs } = control({ config });
+
+		runs.onStatus((status) => statuses.push(status));
+		runs.setLimits({ costPerRun: 5 });
+		runs.setLimits({ costPerRun: 0 });
+		runs.setTurns(0);
+
+		expect(statuses).toHaveLength(1);
+		expect(statuses[0]?.limits).toEqual({ turns: -1, turnsLeft: -1, spending: { tokensPerTurn: -1, tokensPerRun: 1000, costPerTurn: -1, costPerRun: 5 }, overrides: ["costPerRun"] });
+
+		runs.setTurns(4);
+
+		expect(statuses.at(-1)?.limits).toMatchObject({ turns: 4, turnsLeft: 4, overrides: ["turns", "costPerRun"] });
+
+		runs.useConfigValue("turns");
+		runs.useConfigValue("costPerRun");
+
+		expect(statuses).toHaveLength(4);
+		expect(statuses.at(-1)?.limits).toEqual({ turns: -1, turnsLeft: -1, spending: { tokensPerTurn: -1, tokensPerRun: 1000, costPerTurn: -1, costPerRun: -1 }, overrides: [] });
 	});
 
 	test("stops calling a listener once it is removed", async () => {

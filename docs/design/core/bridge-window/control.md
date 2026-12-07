@@ -11,7 +11,7 @@ The control layer has these calls:
 - `status()`, a snapshot: the phase (`setup`, `idle`, `running`, or `stopping`), the model and run mode, the turn, the turns left, the run's spend from `src/agents/spend.ts`, and the limits,
 - `start()`, which starts a run from the turn in progress, as [runs.md](runs.md) describes,
 - `stop()`, which stops the run as the stop key does today,
-- `setLimits(limits)` and `setTurns(n)`, which check and apply the [spending limits](../../agents/turn-loop/stopping.md) and the turn count, and `useConfigValue(name)`, which removes a spending limit's override, as [limits.md](limits.md) describes,
+- `setLimits(limits)` and `setTurns(n)`, which check and apply the [spending limits](../../agents/turn-loop/stopping.md) and the turn count, and `useConfigValue(name)`, which removes a limit's override, as [limits.md](limits.md) describes,
 - `saveApiKey(provider, key)`, which writes the key to `providers` in the [config file](../settings.md) and keeps its comments,
 - `answer(questionId, choice)`, which answers the question the [picker](setup.md) asks,
 - `quit()`, which stops the run and exits the bridge.
