@@ -2,6 +2,8 @@
 
 Build the bridge window's NSIS installer in CI, and release it beside the bridge executable. Part of [phase 3](README.md).
 
+Its release is the first one meant for other people. The core releases before it are development builds.
+
 ## Tasks
 
 1. **Installer build.** Add `npm run build:app`, which builds the executable, copies it to `src-tauri/binaries/`, and runs `cargo tauri build` for the NSIS target. Install it on the game machine, and check that the installed app finds its sidecar.
@@ -18,3 +20,4 @@ A core release has the installer and the executable, and the installer, download
 
 - [findings/tauri-window.md](../../findings/tauri-window.md): answer question 4, and add the Sandbox check, with SmartScreen's behavior.
 - [design/core/bridge-window/README.md](../../design/core/bridge-window/README.md): name `npm run build:app`.
+- [design/versioning.md](../../design/versioning.md#release-flow): say that the first release with the installer is the first one for other people, and the core releases before it are development builds.
