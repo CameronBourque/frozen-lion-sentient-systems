@@ -72,6 +72,7 @@ const PHASES: Record<RunPhase, string> = {
 	setup: "setting up",
 	idle: "idle",
 	running: "running",
+	paused: "paused",
 	stopping: "stopping",
 };
 

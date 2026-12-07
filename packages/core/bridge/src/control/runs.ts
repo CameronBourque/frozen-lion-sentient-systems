@@ -35,8 +35,8 @@ export interface ControlContext {
 }
 
 // setup until a model is chosen, or while one is chosen. idle between runs,
-// and when agents can't play.
-export type RunPhase = "setup" | "idle" | "running" | "stopping";
+// and when agents can't play. paused while a run is held between its steps.
+export type RunPhase = "setup" | "idle" | "running" | "paused" | "stopping";
 
 // model and mode are undefined until agents can play. turn is the last game
 // turn an agent's turn signal named. limits are the ones that apply now.
@@ -50,15 +50,19 @@ export interface RunStatus {
 }
 
 // start returns false when the person quits the picker. It does nothing while a
-// run plays or stops, or while the picker asks. stop does nothing unless a run
-// plays, and resolves once the run has stopped. quit stops the run, then exits
-// the bridge. onEvent passes the core mod's
-// events to the run's turns. onStatus calls the listener with the status on
-// each change, and returns a call that stops it. setLimits, useConfigValue, and
-// setTurns set the limits for the session, as limits.ts says.
+// run plays, pauses, or stops, or while the picker asks. pause holds a run that
+// plays, and resume plays a paused one on; each does nothing in any other
+// phase. stop does nothing unless a run plays or pauses, and resolves once the
+// run has stopped. quit stops the run, then exits the bridge. onEvent passes
+// the core mod's events to the run's turns. onStatus calls the listener with
+// the status on each change, and returns a call that stops it. setLimits,
+// useConfigValue, and setTurns set the limits for the session, as limits.ts
+// says.
 export interface Control extends Pick<SessionLimits, "setLimits" | "useConfigValue" | "setTurns"> {
 	start: () => Promise<boolean>;
 	stop: (reason: string) => Promise<void>;
+	pause: () => void;
+	resume: () => void;
 	quit: (reason: string) => Promise<void>;
 	status: () => RunStatus;
 	onStatus: (listener: (status: RunStatus) => void) => () => void;
@@ -81,7 +85,7 @@ export function createControl(context: ControlContext): Control {
 	const listeners = new Set<(status: RunStatus) => void>();
 	const limits = sessionLimits(config.limits);
 	// The control layer pauses and resumes the run, and the turns read it.
-	const pause = runPause();
+	const runHold = runPause();
 
 	// --turns was checked as it was read.
 	if (turns !== undefined) {
@@ -133,6 +137,8 @@ export function createControl(context: ControlContext): Control {
 		// client after them. The client stays open for the next run.
 		await agents?.stop();
 		agents = undefined;
+		// The stop ended the turns' waits, so the next run starts unpaused.
+		runHold.resume();
 		limits.countAgain();
 		logger.warn("stopped", `Stopped the run: ${reason}. The run spent ${describeSpend(runSpend)}`, { reason, ...runSpend });
 
@@ -148,11 +154,29 @@ export function createControl(context: ControlContext): Control {
 	let stopping = Promise.resolve();
 
 	const stop = (reason: string): Promise<void> => {
-		if (phase === "running") {
+		if (phase === "running" || phase === "paused") {
 			stopping = stopRun(reason);
 		}
 
 		return stopping;
+	};
+
+	// A model call in progress finishes, and the run holds at its next step.
+	// docs/design/agents/turn-loop/stopping.md#pause has the design.
+	const pause = (): void => {
+		if (phase === "running") {
+			runHold.pause();
+			logger.info("paused", "Paused the run. It holds at its next step until it resumes");
+			setPhase("paused");
+		}
+	};
+
+	const resume = (): void => {
+		if (phase === "paused") {
+			runHold.resume();
+			logger.info("resumed", "Resumed the run");
+			setPhase("running");
+		}
 	};
 
 	const quit = async (reason: string): Promise<void> => {
@@ -203,7 +227,7 @@ export function createControl(context: ControlContext): Control {
 
 		runSpend = noSpend();
 		limits.countAgain();
-		agents = turnSignal({ client, logger, runner, model: config.model, journalEntries: config.journalEntries, limits: limits.limits, runSpend, now: context.now, pause, knowledge: context.knowledge, memory: context.memory, onTurnEnded, onStopRun, onGameOver, onSpend: changed });
+		agents = turnSignal({ client, logger, runner, model: config.model, journalEntries: config.journalEntries, limits: limits.limits, runSpend, now: context.now, pause: runHold, knowledge: context.knowledge, memory: context.memory, onTurnEnded, onStopRun, onGameOver, onSpend: changed });
 		setPhase("running");
 
 		if (client.isConnected) {
@@ -291,7 +315,7 @@ export function createControl(context: ControlContext): Control {
 	let choosing = false;
 
 	const start = async (): Promise<boolean> => {
-		if (phase === "running" || phase === "stopping" || choosing) {
+		if (phase === "running" || phase === "paused" || phase === "stopping" || choosing) {
 			return true;
 		}
 
@@ -323,5 +347,5 @@ export function createControl(context: ControlContext): Control {
 		void agents?.onEvent(event);
 	};
 
-	return { start, stop, quit, status, onStatus, onEvent, setLimits, useConfigValue, setTurns };
+	return { start, stop, pause, resume, quit, status, onStatus, onEvent, setLimits, useConfigValue, setTurns };
 }

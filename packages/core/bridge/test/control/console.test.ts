@@ -79,6 +79,10 @@ describe("showStatus", () => {
 		expect(lines(runStatus({ phase: "idle", model: undefined, mode: "end-turn-only" }))[0]).toBe("Sentient Systems   end turn only   idle   turn 42");
 	});
 
+	test("shows a paused run", () => {
+		expect(lines(runStatus({ phase: "paused" }))[0]).toBe("Sentient Systems   model-a   paused   turn 42");
+	});
+
 	test("prints again on each change but the spend", () => {
 		const statuses = [
 			runStatus(),
