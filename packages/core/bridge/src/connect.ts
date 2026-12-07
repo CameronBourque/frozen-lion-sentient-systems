@@ -21,6 +21,16 @@ export async function onConnect(client: TunerClient, logger: Logger, onEvent?: (
 	}
 }
 
+// Asks the core mod again whose turn is active, so a new run starts from the
+// turn in progress. Warns and never throws, as onConnect does.
+export async function resync(client: TunerClient, logger: Logger, onEvent: (event: CoreEvent) => void): Promise<void> {
+	try {
+		await callCore(client, logger, "SentientSystems_Resync()", onEvent);
+	} catch (error) {
+		logger.warn("resync_failed", explainFailure(error, "resync", ". The bridge resyncs again when it reconnects"));
+	}
+}
+
 // Runs Lua in the core mod's state and reads each line it prints.
 async function callCore(client: TunerClient, logger: Logger, lua: string, onEvent?: (event: CoreEvent) => void): Promise<void> {
 	const { lines } = await client.run(CORE_STATE, lua);

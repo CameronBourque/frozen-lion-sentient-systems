@@ -4,9 +4,15 @@ How **Start**, **Stop**, and **Quit** start, end, and resume runs, while the bri
 
 ## Start and stop
 
+`createControl` in `src/control/runs.ts` starts and stops the runs, as the [control layer](control.md) does for each call.
+
 A run is one press of **Start**, from start to stop. When a run stops, the bridge stays open, still connected to the game.
 
 **Start** builds a new turn signal for the chosen model, sets the run's spend to zero, and calls `SentientSystems_Resync()`.
+
+A start after a stop first asks whether to use the same model or pick a new one. A new pick asks the [picker](../picker.md)'s questions, as at startup. Without a terminal to ask in, the run keeps the model.
+
+The resync runs only when the game is already connected. On the first start, the connect runs it instead.
 
 The resync prints `AGENT_TURN` for the turn in progress, so the agent picks up where the last run left it, as a restart of the bridge does today. **Start** is the same button for a first start and a resume.
 
@@ -19,4 +25,5 @@ The resync prints `AGENT_TURN` for the turn in progress, so the agent picks up w
 | Decision | Reason |
 | --- | --- |
 | A run is one press of **Start**, and the run spending limits count one run | The bridge now stays open between runs, possibly for days. A limit for one start of the bridge would stop runs the user started much later |
+| A start after a stop asks whether to keep the model | A run is often a resume of the last one, so the model stays one key away, and the picker is still there for a change |
 | The bridge stays open, still connected, after a run stops | **Start** resumes without a restart or a new tuner connection, and the resync already finds the turn in progress |

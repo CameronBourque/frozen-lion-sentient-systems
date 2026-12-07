@@ -138,6 +138,7 @@ function countAction(tally: Tally, failed: boolean, limits: Limits): keyof Limit
 export function spendCall({ context, tally }: TurnRun, usage: Usage): TurnEnd | undefined {
 	addSpend(tally.spend, usage, context.model.price);
 	addSpend(context.runSpend, usage, context.model.price);
+	context.onSpend?.();
 
 	const runLimit = reachedSpendLimit(context.runSpend, context.limits, "run");
 
