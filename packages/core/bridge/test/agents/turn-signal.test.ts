@@ -6,6 +6,7 @@ import os from "node:os";
 import path from "node:path";
 import type { MockLanguageModelV4 } from "ai/test";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { runPause } from "../../src/agents/pause.js";
 import { modelClientRunner } from "../../src/agents/runners/model-client-runner.js";
 import { noSpend } from "../../src/agents/spend.js";
 import { type SignalContext, turnSignal } from "../../src/agents/turn-signal.js";
@@ -56,7 +57,7 @@ function context(model: MockLanguageModelV4, memory = (playerID: number) => path
 		journalEntries: 5,
 		limits: () => DEFAULT_LIMITS,
 		runSpend: noSpend(),
-		now: () => new Date("2026-11-26T12:00:00Z"),
+		pause: runPause(), now: () => new Date("2026-11-26T12:00:00Z"),
 		knowledge: new Map(),
 		memory,
 	};

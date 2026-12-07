@@ -1,6 +1,6 @@
 # Stopping
 
-How you stop an agent with the stop key, a turn count, or spending limits, and how it resumes. Part of the [turn loop](README.md).
+How you stop an agent with the stop key, a turn count, or spending limits, how it resumes, and how a run pauses. Part of the [turn loop](README.md).
 
 Every model call costs money, so you can stop the agent at any moment, and spending limits stop it for you. A run is one press of `s` in the [console](../../core/bridge-window/console.md) or **Start** in the [bridge window](../../core/bridge-window/runs.md), or one start of a bridge that reads no keys.
 
@@ -41,10 +41,19 @@ To resume, press `s` in the console, or start the bridge again once it has exite
 
 The limits start at `-1`, so there is no limit until you set one. After the picker, the bridge warns when no spending limit is set, and for each cost limit when `model.price` has no input or output price. The smoke test's measured tokens and cost per turn are a guide.
 
+## Pause
+
+A pause keeps the run, where a stop ends it. The run's spend and its turn count carry on after the resume.
+
+`runPause` in `src/agents/pause.ts` makes the run's pause. The [control layer](../../core/bridge-window/control.md) holds its switch, and each turn of the run reads it through the loop context.
+
+While the run is paused, the [turn clock](failure-handling.md) stands still, so the time in a pause never counts toward `turnMinutes`, and a pause never ends a turn with force. On the resume, the clock counts on from the time it had left.
+
 ## Decisions
 
 | Decision | Reason |
 | --- | --- |
+| A pause stops the turn clock | A turn paused while the user sets limits would reach `turnMinutes` and end with force, and the evaluator would count a `turn_forced` that the model never caused |
 | A game over stops the run | The game pauses on its end screen, so the bridge would wait for a turn that never comes. A game's end is a valid end to a test playthrough, and the final metrics record it |
 | The stop key aborts the model call and sends no end turn | Stopping costs nothing more, and the turn resumes from the state when the next run starts |
 | The stop key cancels a turn the way a game load does | Both end the turn with no end turn and wait for the Lua command in progress, so they share one abort signal, and its reason picks the log text |

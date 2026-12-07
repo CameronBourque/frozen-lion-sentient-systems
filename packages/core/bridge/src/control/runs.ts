@@ -3,6 +3,7 @@
 // design.
 
 import { endTurnOnlyRunner } from "../agents/runners/end-turn-only-runner.js";
+import { runPause } from "../agents/pause.js";
 import type { AgentRunner } from "../agents/runners/shared.js";
 import { type Spend, describeSpend, noSpend, spendWarnings } from "../agents/spend.js";
 import { type TurnSignal, turnSignal } from "../agents/turn-signal.js";
@@ -79,6 +80,8 @@ export function createControl(context: ControlContext): Control {
 	let runSpend = noSpend();
 	const listeners = new Set<(status: RunStatus) => void>();
 	const limits = sessionLimits(config.limits);
+	// The control layer pauses and resumes the run, and the turns read it.
+	const pause = runPause();
 
 	// --turns was checked as it was read.
 	if (turns !== undefined) {
@@ -200,7 +203,7 @@ export function createControl(context: ControlContext): Control {
 
 		runSpend = noSpend();
 		limits.countAgain();
-		agents = turnSignal({ client, logger, runner, model: config.model, journalEntries: config.journalEntries, limits: limits.limits, runSpend, now: context.now, knowledge: context.knowledge, memory: context.memory, onTurnEnded, onStopRun, onGameOver, onSpend: changed });
+		agents = turnSignal({ client, logger, runner, model: config.model, journalEntries: config.journalEntries, limits: limits.limits, runSpend, now: context.now, pause, knowledge: context.knowledge, memory: context.memory, onTurnEnded, onStopRun, onGameOver, onSpend: changed });
 		setPhase("running");
 
 		if (client.isConnected) {

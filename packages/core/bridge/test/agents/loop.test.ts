@@ -7,6 +7,7 @@ import path from "node:path";
 import { APICallError } from "ai";
 import type { MockLanguageModelV4 } from "ai/test";
 import { type MockInstance, afterEach, beforeEach, expect, test, vi } from "vitest";
+import { runPause } from "../../src/agents/pause.js";
 import { type Agent, type LoopContext, answerSessions, playTurn } from "../../src/agents/loop.js";
 import { modelClientRunner } from "../../src/agents/runners/model-client-runner.js";
 import { noSpend } from "../../src/agents/spend.js";
@@ -57,7 +58,9 @@ function agent(first = false): Promise<Agent> {
 const CACHE: Cache = (key) => ({ call: { test: { key } } });
 
 function context(model: MockLanguageModelV4, limits: Partial<Limits> = {}, setting: ModelSetting = NO_MODEL): LoopContext {
-	return { client, logger, runner: modelClientRunner({ model, provider: "anthropic", mode: "api-key", effort: "", cache: CACHE }), model: setting, journalEntries: 5, limits: () => ({ ...DEFAULT_LIMITS, ...limits }), runSpend: noSpend(), now: () => new Date("2026-11-25T12:00:00Z") };
+	const runner = modelClientRunner({ model, provider: "anthropic", mode: "api-key", effort: "", cache: CACHE });
+
+	return { client, logger, runner, model: setting, journalEntries: 5, limits: () => ({ ...DEFAULT_LIMITS, ...limits }), runSpend: noSpend(), pause: runPause(), now: () => new Date("2026-11-25T12:00:00Z") };
 }
 
 function endTurn(id: string, force: boolean): Content {

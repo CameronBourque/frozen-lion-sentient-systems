@@ -6,6 +6,7 @@ import os from "node:os";
 import path from "node:path";
 import type { SDKMessage } from "@anthropic-ai/claude-agent-sdk";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { runPause } from "../../../src/agents/pause.js";
 import { anthropicAgentSdkRunner } from "../../../src/agents/runners/anthropic-agent-sdk-runner.js";
 import { type LoopContext, playTurn } from "../../../src/agents/loop.js";
 import { NUDGE } from "../../../src/agents/runners/shared.js";
@@ -62,7 +63,7 @@ function context(fake: FakeQuery, limits: Partial<Limits> = {}, model: ModelSett
 		journalEntries: 5,
 		limits: () => ({ ...DEFAULT_LIMITS, ...limits }),
 		runSpend: noSpend(),
-		now: () => new Date("2026-11-27T12:00:00Z"),
+		pause: runPause(), now: () => new Date("2026-11-27T12:00:00Z"),
 	};
 }
 

@@ -16,7 +16,7 @@ A forced end can still fail, such as with a deal waiting or a game that doesn't 
 | `actionsPerTurn` | `250` | Calls to the action tools, the tools with a `reason` field, whether they fail or go through. Tools that read the state, look up rules, or change memory don't count |
 | `turnMinutes` | `15` | Time from the first model call of the turn. The limit aborts the model call in progress |
 
-`startTurnClock` in `src/agents/turn-clock.ts` times `turnMinutes` for each turn. Its signal aborts the turn at the limit, and the runners read the time left from it.
+`startTurnClock` in `src/agents/turn-clock.ts` times `turnMinutes` for each turn. Its signal aborts the turn at the limit, and the runners read the time left from it. It stands still while the run is [paused](stopping.md#pause).
 
 The token and cost limits for each turn end the turn the same way. They are in [stopping.md](stopping.md), with the run limits that stop the bridge.
 

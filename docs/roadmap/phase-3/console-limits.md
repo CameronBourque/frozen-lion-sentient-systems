@@ -18,11 +18,12 @@ Add the `l` key and the **Limits** menu, so a terminal user sets the turn count 
 
    A row with an override first asks **New value** or **Use config value**. A refused value shows the control layer's message, without the field's name, and asks again. Esc goes back to the menu. Commit: `feat(core): set a limit from the console menu`.
 6. **Turn clock.** Time each turn with one clock in place of the time limit's `setTimeout` in `runInTime` and the retry deadline in `model-client-runner.ts`, so the next task can stop it in one place. Commit: `refactor(core): time each turn with one turn clock`.
-7. **Held steps.** Add a pause that the agent loop waits on before a turn starts, before each model call, and before each tool call. A model call in progress finishes, and its spend counts. The turn clock stops while the run is paused, so a pause never forces an end turn.
+7. **Paused clock.** Add the run's pause, which the control layer holds and each turn reads, and stop the turn clock while the run is paused, so a pause never forces an end turn. Commit: `feat(core): stop the turn clock while a run is paused`.
+8. **Held steps.** The agent loop waits on the pause before a turn starts, before each model call, and before each tool call. A model call in progress finishes, and its spend counts.
 
    A stop ends the wait. In the Agent SDK runner, the `PreToolUse` hook waits, with a hook timeout long enough for a pause. Commit: `feat(core): hold a run's steps while it is paused`.
-8. **Pause calls.** Add `pause()` and `resume()` to the control layer, and a `paused` phase to the status, which the status line shows. A stop works while paused. Commit: `feat(core): pause and resume a run from the control layer`.
-9. **Pause for the menu.** `l` pauses the run while the menu is open and resumes it when the menu closes, on **Back**, Esc, or after an error. The status lines print again when the menu closes, so the console shows it is back. Commit: `feat(core): pause the run while the limits menu is open`.
+9. **Pause calls.** Add `pause()` and `resume()` to the control layer, and a `paused` phase to the status, which the status line shows. A stop works while paused. Commit: `feat(core): pause and resume a run from the control layer`.
+10. **Pause for the menu.** `l` pauses the run while the menu is open and resumes it when the menu closes, on **Back**, Esc, or after an error. The status lines print again when the menu closes, so the console shows it is back. Commit: `feat(core): pause the run while the limits menu is open`.
 
 ## Done when
 
