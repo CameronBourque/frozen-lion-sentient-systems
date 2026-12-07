@@ -17,7 +17,7 @@ import { logFilePath, Logger } from "./log.js";
 import { type McpHttp, startMcpHttp } from "./mcp/http.js";
 import { localPlayer } from "./mcp/player.js";
 import { memoryFolder } from "./memory/store.js";
-import { askMenu, processTerminal } from "./model/menu.js";
+import { processTerminal, terminalAsk } from "./model/menu.js";
 import { cachedFacts, factsCachePath } from "./model/model-facts.js";
 import { providers } from "./model/providers/index.js";
 import { TunerClient } from "./tuner/client.js";
@@ -56,7 +56,7 @@ let mcp: McpHttp | undefined;
 
 const terminal = processTerminal(output);
 // Without a terminal, such as a piped input, the bridge can't ask.
-const ask = process.stdin.isTTY ? (title: string, labels: string[], start: number) => askMenu(title, labels, start, terminal) : undefined;
+const ask = process.stdin.isTTY ? terminalAsk(terminal) : undefined;
 const offered = providers(path.dirname(started.path), logger);
 const keys = readsKeys(ask !== undefined, started);
 

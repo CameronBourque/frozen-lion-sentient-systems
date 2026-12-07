@@ -164,6 +164,14 @@ export async function askMenu(title: string, labels: string[], start: number, te
 	}
 }
 
+// A menu question: returns the chosen row, or undefined when the user cancels.
+// back is the menu's Back row, which Esc chooses.
+export type Ask = (title: string, labels: string[], start: number, back?: number) => Promise<number | undefined>;
+
+export function terminalAsk(terminal: Terminal): Ask {
+	return (title, labels, start, back) => askMenu(title, labels, start, terminal, back);
+}
+
 async function chooseRow(title: string, labels: string[], start: number, terminal: Terminal, back: number | undefined): Promise<number | undefined> {
 	let state = startMenu(labels.length, start);
 	let drawn = drawMenu(terminal, menuLines(title, labels, state, back !== undefined), 0);

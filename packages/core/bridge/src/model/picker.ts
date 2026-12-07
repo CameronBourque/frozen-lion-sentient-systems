@@ -4,13 +4,13 @@
 
 import { type Config, type Effort, type ModelSetting, NO_PRICE, type Price, type Provider, UNSET } from "../config.js";
 import type { ModelInfo } from "./list-models.js";
+import type { Ask } from "./menu.js";
 import { type Facts, type FactsResult, callsTools, effortsFor, priceFor, priceLabel } from "./model-facts.js";
 import { type ModeSupport, type ProviderDef, RUN_MODES, type Ready, type RunMode, type RunModeRow, type SignInChoice, runModeLabel } from "./providers/provider.js";
 import { hasPrice } from "./usage.js";
 
 export interface PickerIo {
-	// Returns the chosen row, or undefined when the user cancels.
-	ask: (title: string, labels: string[], start: number) => Promise<number | undefined>;
+	ask: Ask;
 	// providers(), or fakes in tests.
 	providers: ProviderDef[];
 	facts: () => Promise<FactsResult>;

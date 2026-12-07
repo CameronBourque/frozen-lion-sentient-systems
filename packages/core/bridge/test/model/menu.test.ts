@@ -2,7 +2,7 @@
 // the keys that answer it, through a fake terminal.
 
 import { describe, expect, test, vi } from "vitest";
-import { WINDOW_SIZE, askMenu, menuLines, moveMenu, processTerminal, screenRows, startMenu } from "../../src/model/menu.js";
+import { WINDOW_SIZE, askMenu, menuLines, moveMenu, processTerminal, screenRows, startMenu, terminalAsk } from "../../src/model/menu.js";
 import { fakeTerminal } from "./fake-terminal.js";
 
 const LONG = Array.from({ length: 25 }, (_, index) => `item ${index}`);
@@ -190,6 +190,18 @@ describe("askMenu", () => {
 		await answer;
 
 		expect(terminal.output).toContain("\x1b[5A");
+	});
+});
+
+describe("terminalAsk", () => {
+	test("asks a menu in the terminal, with its back row", async () => {
+		const terminal = fakeTerminal();
+		const answer = terminalAsk(terminal)("Pick", ["a", "Back"], 0, 1);
+
+		terminal.press({ name: "escape" });
+
+		expect(await answer).toBe(1);
+		expect(terminal.output).toContain("Pick (arrow keys, then Enter, or Esc to go back)");
 	});
 });
 
