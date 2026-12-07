@@ -4,19 +4,22 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { endTurnOnlyRunner } from "../../src/agents/runners/end-turn-only-runner.js";
+import { modelClientRunner } from "../../src/agents/runners/model-client-runner.js";
+import type { AgentRunner } from "../../src/agents/runners/shared.js";
 import { type Config, NO_PRICE } from "../../src/config.js";
 import { type ControlContext, createControl } from "../../src/control/runs.js";
 import type { CoreEvent } from "../../src/events.js";
 import { Logger } from "../../src/log.js";
 import type { ChooseIo } from "../../src/model/choose.js";
 import type { CallModeSupport, ProviderDef } from "../../src/model/providers/provider.js";
-import type { TunerClient } from "../../src/tuner/client.js";
+import { TunerClient } from "../../src/tuner/client.js";
 import { answerStash } from "../mcp/tools.js";
 import { configWithKeys, realProviders } from "../model/fake-providers.js";
+import { type StreamResult, reply, replying } from "../model/mock-model.js";
 import { MINIMAL_STATE } from "../state/minimal-state.js";
-import { type FakeGame, startGame } from "../tuner/fake-game.js";
+import { type CommandResult, type FakeGame, startGame } from "../tuner/fake-game.js";
 
 const TURN_3: CoreEvent = { type: "turn", playerId: 3, turn: 1, again: false };
 const FORCED_END = "SentientSystems_EndTurn(3, true)";
@@ -39,12 +42,28 @@ afterEach(() => {
 });
 
 // The real providers, with an OpenAI API key mode that is always ready and
-// plays with the end-turn-only runner.
-function readyOpenAi(): ProviderDef[] {
+// plays with the runner, the end-turn-only runner if none is given.
+function readyOpenAi(runner: AgentRunner = endTurnOnlyRunner()): ProviderDef[] {
 	return realProviders().map(({ name, modes }) => ({
 		name,
-		modes: { "api-key": { ...modes["api-key"] as CallModeSupport, ready: () => ({ ok: true }), runner: () => ({ ok: true, runner: endTurnOnlyRunner() }) } },
+		modes: { "api-key": { ...modes["api-key"] as CallModeSupport, ready: () => ({ ok: true }), runner: () => ({ ok: true, runner }) } },
 	}));
+}
+
+// A runner whose mock model ends each turn, with the mock's usage.
+function endingRunner(): AgentRunner {
+	const endTurn = (): StreamResult => reply([{ type: "tool-call", toolCallId: "call-1", toolName: "end_turn", input: JSON.stringify({ reason: "Done." }) }]);
+
+	return modelClientRunner({ model: replying(endTurn), provider: "openai", mode: "api-key", effort: "" });
+}
+
+// Answers the stash calls, and the resync with the lines given.
+function answerWithResync(values: Record<string, unknown>, resync: CommandResult): void {
+	answerStash(game, values);
+
+	const stash = game.onCommand;
+
+	game.onCommand = (stateIndex, lua) => lua === "SentientSystems_Resync()" ? resync : stash(stateIndex, lua);
 }
 
 function pickedConfig(): Config {
@@ -59,8 +78,9 @@ interface Options {
 	choose?: Partial<ChooseIo>;
 }
 
-// A control with no terminal, whose onStopped is a mock.
-function control({ config = configWithKeys({}), mcp = false, endTurnOnly = true, turns, choose = {} }: Options = {}): { control: ReturnType<typeof createControl>; onStopped: ReturnType<typeof vi.fn> } {
+// A control with no terminal, whose onStopped is a mock. A test can give it a
+// terminal later through its context.
+function control({ config = configWithKeys({}), mcp = false, endTurnOnly = true, turns, choose = {} }: Options = {}): { control: ReturnType<typeof createControl>; onStopped: ReturnType<typeof vi.fn>; context: ControlContext } {
 	const onStopped = vi.fn();
 	const context: ControlContext = {
 		started: { config, path: path.join(root, "sentient-systems.yaml"), mcp, endTurnOnly, turns },
@@ -73,7 +93,7 @@ function control({ config = configWithKeys({}), mcp = false, endTurnOnly = true,
 		now: () => new Date("2026-12-07T12:00:00Z"),
 	};
 
-	return { control: createControl(context), onStopped };
+	return { control: createControl(context), onStopped, context };
 }
 
 function sent(): string[] {
@@ -85,15 +105,17 @@ function stopped(onStopped: ReturnType<typeof vi.fn>): Promise<void> {
 	return vi.waitFor(() => expect(onStopped).toHaveBeenCalledOnce());
 }
 
+// A turn short of --turns plays on.
 test("with --end-turn-only, a run ends each turn with force and calls no model", async () => {
 	const info = vi.spyOn(logger, "info");
-	const { control: runs } = control();
+	const { control: runs, onStopped } = control({ turns: 2 });
 
 	expect(await runs.start()).toBe(true);
 	runs.onEvent(TURN_3);
 
 	await vi.waitFor(() => expect(sent()).toContain(`SentientSystems_Stash(${FORCED_END})`));
 	expect(info).toHaveBeenCalledWith("end_turn_only", expect.any(String));
+	expect(onStopped).not.toHaveBeenCalled();
 });
 
 test("with --mcp, no agent plays", async () => {
@@ -145,10 +167,15 @@ test("a run stops at --turns, once, and reports what it spent", async () => {
 	runs.onEvent(TURN_3);
 	await stopped(onStopped);
 
-	expect(runs.stopping()).toBe(true);
+	expect(runs.stopping()).toBe(false);
 	expect(warn).toHaveBeenCalledWith("stopped", "Stopped the bridge: The agents reached --turns 1. The run spent 0 tokens", { reason: "The agents reached --turns 1", tokens: 0, cost: 0 });
+});
 
-	await runs.stop("Ctrl+C was pressed");
+test("a stop while the run stops does nothing more", async () => {
+	const { control: runs, onStopped } = control();
+
+	await runs.start();
+	await Promise.all([runs.stop("Ctrl+C was pressed"), runs.stop("Ctrl+C was pressed")]);
 
 	expect(onStopped).toHaveBeenCalledOnce();
 });
@@ -185,4 +212,138 @@ test("a stop before any run starts stops nothing but still reports it", async ()
 
 	expect(onStopped).toHaveBeenCalledOnce();
 	expect(sent()).toEqual([]);
+});
+
+// The game goes on to turn 2 while no run plays, as an AI's turn would.
+test("a start after a stop plays a new run from the resync's turn, with its own spend", async () => {
+	answerWithResync({ "SentientSystems_GetState(3)": MINIMAL_STATE, "SentientSystems_EndTurn(3, false)": { ok: true } }, { output: ["[SENTIENTSYSTEMS] AGENT_TURN 3 1"] });
+
+	const warn = vi.spyOn(logger, "warn");
+	const { control: runs, onStopped } = control({ config: pickedConfig(), endTurnOnly: false, turns: 1, choose: { providers: readyOpenAi(endingRunner()) } });
+
+	await runs.start();
+	await stopped(onStopped);
+	onStopped.mockClear();
+	answerWithResync({ "SentientSystems_GetState(3)": { ...MINIMAL_STATE, turn: 2 }, "SentientSystems_EndTurn(3, false)": { ok: true } }, { output: ["[SENTIENTSYSTEMS] AGENT_TURN 3 2"] });
+
+	expect(await runs.start()).toBe(true);
+	await stopped(onStopped);
+
+	const ends = sent().filter((lua) => lua === "SentientSystems_Stash(SentientSystems_EndTurn(3, false))");
+	const spends = warn.mock.calls.filter(([event]) => event === "stopped").map(([, msg]) => msg);
+
+	expect(sent().filter((lua) => lua === "SentientSystems_Resync()")).toHaveLength(2);
+	expect(ends).toHaveLength(2);
+	expect(sent().indexOf("SentientSystems_Resync()", sent().indexOf("SentientSystems_Stash(SentientSystems_EndTurn(3, false))"))).toBeGreaterThan(0);
+	expect(spends).toHaveLength(2);
+	expect(spends[1]).toBe(spends[0]);
+	expect(spends[0]).not.toContain("spent 0 tokens");
+});
+
+test("a start while a run plays does nothing", async () => {
+	answerWithResync({}, {});
+
+	const { control: runs } = control();
+
+	await runs.start();
+
+	expect(await runs.start()).toBe(true);
+	expect(sent().filter((lua) => lua === "SentientSystems_Resync()")).toHaveLength(1);
+});
+
+test("a start before the game connects leaves the resync to the connect", async () => {
+	client = new TunerClient();
+
+	const { control: runs } = control();
+
+	await runs.start();
+
+	expect(sent()).toEqual([]);
+});
+
+test("a resync that fails warns, and the run goes on", async () => {
+	answerWithResync({}, { luaError: "boom" });
+
+	const warn = vi.spyOn(logger, "warn");
+	const { control: runs } = control();
+
+	expect(await runs.start()).toBe(true);
+	expect(warn).toHaveBeenCalledWith("resync_failed", expect.stringContaining("The resync failed in the game"));
+});
+
+describe("a start after a stop, in a terminal", () => {
+	// Starts and stops a run with the saved model, then starts again in a
+	// terminal with the answers given to each question, and returns the titles
+	// it asked.
+	async function restart(answers: (number | undefined)[]): Promise<{ go: boolean; titles: string[] }> {
+		answerWithResync({}, {});
+
+		const titles: string[] = [];
+		const { control: runs, context } = control({ config: pickedConfig(), endTurnOnly: false, choose: { providers: readyOpenAi() } });
+
+		await runs.start();
+		await runs.stop("Ctrl+C was pressed");
+
+		context.choose.ask = (title) => {
+			titles.push(title);
+
+			return Promise.resolve(answers.shift());
+		};
+
+		return { go: await runs.start(), titles };
+	}
+
+	test("keeps the model when the person says so", async () => {
+		expect(await restart([0])).toEqual({ go: true, titles: ["Model"] });
+		expect(sent().filter((lua) => lua === "SentientSystems_Resync()")).toHaveLength(2);
+	});
+
+	test("asks the picker's questions again for a new model", async () => {
+		expect(await restart([1, undefined])).toEqual({ go: false, titles: ["Model", "Run mode"] });
+	});
+
+	test("starts no run when the person quits", async () => {
+		expect(await restart([undefined])).toEqual({ go: false, titles: ["Model"] });
+		expect(sent().filter((lua) => lua === "SentientSystems_Resync()")).toHaveLength(1);
+	});
+});
+
+test("with --end-turn-only, a start after a stop keeps the runner and asks nothing", async () => {
+	answerWithResync({}, {});
+
+	const info = vi.spyOn(logger, "info");
+	const { control: runs } = control();
+
+	await runs.start();
+	await runs.stop("Ctrl+C was pressed");
+
+	expect(await runs.start()).toBe(true);
+	expect(info.mock.calls.filter(([event]) => event === "end_turn_only")).toHaveLength(1);
+	expect(sent().filter((lua) => lua === "SentientSystems_Resync()")).toHaveLength(2);
+});
+
+test("without a terminal, a start after a stop keeps the model", async () => {
+	answerWithResync({}, {});
+
+	const info = vi.spyOn(logger, "info");
+	const { control: runs } = control({ config: pickedConfig(), endTurnOnly: false, choose: { providers: readyOpenAi() } });
+
+	await runs.start();
+	await runs.stop("Ctrl+C was pressed");
+
+	expect(await runs.start()).toBe(true);
+	expect(info.mock.calls.filter(([event]) => event === "model_chosen")).toHaveLength(1);
+});
+
+test("a model that couldn't play is checked again on the next start", async () => {
+	answerWithResync({}, {});
+
+	const warn = vi.spyOn(logger, "warn");
+	const { control: runs } = control({ endTurnOnly: false });
+
+	await runs.start();
+	await runs.stop("Ctrl+C was pressed");
+	await runs.start();
+
+	expect(warn.mock.calls.filter(([event]) => event === "agents_off")).toHaveLength(2);
 });

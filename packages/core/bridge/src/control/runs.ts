@@ -5,6 +5,7 @@ import { endTurnOnlyRunner } from "../agents/runners/end-turn-only-runner.js";
 import type { AgentRunner } from "../agents/runners/shared.js";
 import { describeSpend, noSpend, spendWarnings } from "../agents/spend.js";
 import { type TurnSignal, turnSignal } from "../agents/turn-signal.js";
+import { resync } from "../connect.js";
 import type { CoreEvent } from "../events.js";
 import type { Knowledge } from "../knowledge.js";
 import type { StartResult } from "../load-config.js";
@@ -23,11 +24,11 @@ export interface ControlContext {
 	memory: MemorySource;
 	choose: ChooseIo;
 	onStopped: () => Promise<void> | void;
-	now?: () => Date;
+	now: () => Date;
 }
 
-// start returns false when the person quits the picker. onEvent passes the core
-// mod's events to the run's turns.
+// start returns false when the person quits the picker. It does nothing while a
+// run plays or stops. onEvent passes the core mod's events to the run's turns.
 export interface Control {
 	start: () => Promise<boolean>;
 	stop: (reason: string) => Promise<void>;
@@ -38,11 +39,14 @@ export interface Control {
 export function createControl(context: ControlContext): Control {
 	const { started, client, logger } = context;
 	const { config, turns } = started;
-	const now = context.now ?? (() => new Date());
-	// Undefined until the model is chosen, and when agents can't play.
+	// The run's turns. Undefined when no run plays.
 	let agents: TurnSignal | undefined;
+	// What the agents play with. Undefined until a model is chosen, and when
+	// agents can't play.
+	let runner: AgentRunner | undefined;
 	let stopping = false;
-	const runSpend = noSpend();
+	// Each run counts its own spend, so a run's limits count from its start.
+	let runSpend = noSpend();
 
 	// Sends no end turn, so the game waits on the agent's turn, and a restart
 	// resumes it. docs/design/agents/turn-loop/stopping.md has the design.
@@ -54,11 +58,13 @@ export function createControl(context: ControlContext): Control {
 
 		stopping = true;
 		logger.info("stopping", "Stopping once the Lua command in progress ends. Press Ctrl+C again to exit at once.");
-		// Each turn waits for its Lua command, so the caller closes the client
-		// after them.
+		// Each turn waits for its Lua command, so the caller can close the
+		// client after them. The client stays open for the next run.
 		await agents?.stop();
+		agents = undefined;
 		logger.warn("stopped", `Stopped the bridge: ${reason}. The run spent ${describeSpend(runSpend)}`, { reason, ...runSpend });
 		await context.onStopped();
+		stopping = false;
 	};
 
 	const onTurnEnded = turns === undefined ? undefined : (ended: number): void => {
@@ -67,8 +73,14 @@ export function createControl(context: ControlContext): Control {
 		}
 	};
 
-	// Sets the agent loop to play each agent's turn with the runner.
-	const playTurns = (runner: AgentRunner): void => {
+	// Starts a run: a new turn signal plays each agent's turn with the runner.
+	// A connected game is asked again for the turn in progress. On the first
+	// start, the connect asks instead.
+	const playTurns = async (): Promise<void> => {
+		if (runner === undefined) {
+			return;
+		}
+
 		// The turn's turn_stopped or turn_failed warning already holds the
 		// reason, so the stopped line points to it instead of repeating it.
 		const onStopRun = (): void => {
@@ -79,12 +91,17 @@ export function createControl(context: ControlContext): Control {
 			void stop(reason);
 		};
 
-		agents = turnSignal({ client, logger, runner, model: config.model, journalEntries: config.journalEntries, limits: config.limits, runSpend, now, knowledge: context.knowledge, memory: context.memory, onTurnEnded, onStopRun, onGameOver });
+		runSpend = noSpend();
+		agents = turnSignal({ client, logger, runner, model: config.model, journalEntries: config.journalEntries, limits: config.limits, runSpend, now: context.now, knowledge: context.knowledge, memory: context.memory, onTurnEnded, onStopRun, onGameOver });
+
+		if (client.isConnected) {
+			await resync(client, logger, onEvent);
+		}
 	};
 
-	// Asks for the model and sets the agent loop to play each agent's turn
-	// with it. Returns false when the person quits the picker.
-	const startAgents = async (): Promise<boolean> => {
+	// Asks for the model and builds the runner for it. Returns false when the
+	// person quits the picker.
+	const chooseRunner = async (): Promise<boolean> => {
 		const chosen = await chooseModel(config, started.path, logger, context.choose);
 
 		if (chosen.result === "cancelled") {
@@ -96,38 +113,81 @@ export function createControl(context: ControlContext): Control {
 		if (built.ok) {
 			// After the picker, which may have filled in the price.
 			spendWarnings(config.limits, config.model.price).forEach((warning) => logger.warn("spend_warning", warning));
-			playTurns(built.runner);
+			runner = built.runner;
 		} else {
+			runner = undefined;
 			logger.warn("agents_off", `Agents won't play their turns: ${built.error}`, { reason: built.error });
 		}
 
 		return true;
 	};
 
+	// After a run, the person keeps the model or picks again. Without a
+	// terminal, the run keeps it. Returns false when the person quits.
+	const keepOrChooseRunner = async (): Promise<boolean> => {
+		const { ask } = context.choose;
+
+		if (ask === undefined) {
+			return true;
+		}
+
+		const { provider, id } = config.model;
+		const row = await ask("Model", [`Use the same model, ${provider} ${id}`, "Pick a new model"], 0);
+
+		if (row === undefined) {
+			return false;
+		}
+
+		return row === 0 || await chooseRunner();
+	};
+
 	// With --end-turn-only, no model plays, so the bridge skips the picker and
 	// spends nothing. docs/design/agents/turn-loop/README.md#runners has the
 	// design.
-	const endTurnsOnly = (): Promise<boolean> => {
+	const endTurnsOnly = (): boolean => {
 		logger.info("end_turn_only", "Agents will end each turn with force and call no model, because of --end-turn-only");
-		playTurns(endTurnOnlyRunner());
+		runner = endTurnOnlyRunner();
 
-		return Promise.resolve(true);
+		return true;
 	};
 
 	// With --mcp, the MCP client plays the turns, so a model playing them too
 	// would act on the same turn and cost model calls.
-	const skipAgents = (): Promise<boolean> => {
+	const skipAgents = (): boolean => {
 		logger.info("agents_off", "Agents won't play their turns, because the MCP client plays them with --mcp", { reason: "mcp" });
 
-		return Promise.resolve(true);
+		return true;
 	};
 
-	const start = (): Promise<boolean> => {
+	// The first start sets up the runner, and a start after a run keeps it.
+	const setUp = (first: boolean): boolean | Promise<boolean> => {
 		if (started.mcp) {
 			return skipAgents();
 		}
 
-		return started.endTurnOnly ? endTurnsOnly() : startAgents();
+		if (started.endTurnOnly) {
+			return first ? endTurnsOnly() : true;
+		}
+
+		return first || runner === undefined ? chooseRunner() : keepOrChooseRunner();
+	};
+
+	let first = true;
+
+	const start = async (): Promise<boolean> => {
+		if (agents !== undefined || stopping) {
+			return true;
+		}
+
+		const go = await setUp(first);
+
+		first = false;
+
+		if (go) {
+			await playTurns();
+		}
+
+		return go;
 	};
 
 	// The turn's own promise never rejects, so nothing waits on it.

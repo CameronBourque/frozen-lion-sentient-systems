@@ -14,7 +14,7 @@ import { type Agent, type CancelReason, type LoopContext, type TurnResult, answe
 
 type TurnEvent = Extract<CoreEvent, { type: "turn" }>;
 
-// onTurnEnded gets the count of agent turns ended since the bridge started,
+// onTurnEnded gets the count of agent turns ended since the run started,
 // across all agents, each time one ends. onStopRun gets why a turn stopped
 // without an end turn, or threw, which stops the bridge. onGameOver gets why
 // the game is over for the agents: a team won, or every agent was defeated.

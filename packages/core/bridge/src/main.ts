@@ -62,6 +62,7 @@ const control = createControl({
 	knowledge,
 	memory,
 	choose: { ask, providers: offered, facts: () => cachedFacts(factsCachePath(started.path)) },
+	now: () => new Date(),
 	onStopped: async () => {
 		client.close();
 		// Closes the MCP server first, so no request is cut off mid-reply.
