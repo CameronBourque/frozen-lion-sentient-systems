@@ -4,17 +4,18 @@
 import { reachesLimit } from "../agents/spend.js";
 import { UNSET } from "../config.js";
 import type { ConsoleOutput } from "../console-output.js";
-import { type Ask, type Key, type Terminal, readKeys } from "../model/menu.js";
+import { type Ask, type AskText, type Key, type Terminal, readKeys } from "../model/menu.js";
 import { dollars, tokenCount } from "./amounts.js";
 import { openLimits } from "./limits-menu.js";
 import type { Control, RunPhase, RunStatus } from "./runs.js";
 
-// ask asks a menu in the terminal. exitAtOnce exits with no wait for the Lua
-// command in progress.
+// ask and askText ask a menu and a line of text in the terminal. exitAtOnce
+// exits with no wait for the Lua command in progress.
 export interface ConsoleIo {
-	control: Pick<Control, "start" | "stop" | "quit" | "status" | "onStatus">;
+	control: Pick<Control, "start" | "stop" | "quit" | "status" | "onStatus" | "setLimits" | "setTurns" | "useConfigValue">;
 	terminal: Terminal;
 	ask: Ask;
+	askText: AskText;
 	exitAtOnce: () => void;
 }
 

@@ -17,7 +17,7 @@ import { logFilePath, Logger } from "./log.js";
 import { type McpHttp, startMcpHttp } from "./mcp/http.js";
 import { localPlayer } from "./mcp/player.js";
 import { memoryFolder } from "./memory/store.js";
-import { processTerminal, terminalAsk } from "./model/menu.js";
+import { processTerminal, terminalAsk, terminalAskText } from "./model/menu.js";
 import { cachedFacts, factsCachePath } from "./model/model-facts.js";
 import { providers } from "./model/providers/index.js";
 import { TunerClient } from "./tuner/client.js";
@@ -116,7 +116,7 @@ void control.start().then((go) => {
 	client.connect();
 
 	if (keys) {
-		void readConsoleKeys({ control, terminal, ask: terminalAsk(terminal), exitAtOnce });
+		void readConsoleKeys({ control, terminal, ask: terminalAsk(terminal), askText: terminalAskText(terminal), exitAtOnce });
 	}
 
 	if (started.mcp) {

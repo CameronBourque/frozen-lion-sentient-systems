@@ -14,9 +14,9 @@ Add the `l` key and the **Limits** menu, so a terminal user sets the turn count 
 4. **Text question.** Add `askText` beside `askMenu` in `src/model/menu.ts`, read with `readKeys` and held as a menu is, so it sees Esc, with a warning line above the question. Commit: `feat(core): ask for a line of text in the terminal`.
 5. **Ask for a value.** Choosing a row asks for its value with `askText`, with the unit and the current value in the question, then shows the menu again on that row.
 
-   Blank means no limit, and commas and a leading `$` are dropped, so a value can be typed as the menu shows it. Other text goes to the control layer as it is.
+   Blank means no limit, and commas and a leading `$` are dropped, so a value can be typed as the menu shows it. Other text goes to the control layer as a number, so it is refused.
 
-   A row with an override first asks **New value** or **Use config value**. A refused value prints the control layer's message and asks again. Esc goes back to the menu. Commit: `feat(core): set a limit from the console menu`.
+   A row with an override first asks **New value** or **Use config value**. A refused value shows the control layer's message, without the field's name, and asks again. Esc goes back to the menu. Commit: `feat(core): set a limit from the console menu`.
 
 ## Done when
 

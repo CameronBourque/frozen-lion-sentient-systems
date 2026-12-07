@@ -103,9 +103,13 @@ function fakeIo(phase: RunPhase = "running", started: Promise<boolean> = Promise
 			quit: vi.fn(() => Promise.resolve()),
 			status: () => runStatus({ phase }),
 			onStatus: () => () => undefined,
+			setLimits: vi.fn(() => ({ ok: true as const })),
+			setTurns: vi.fn(() => ({ ok: true as const })),
+			useConfigValue: vi.fn(),
 		},
 		terminal: fakeTerminal(),
 		ask: vi.fn(() => answer),
+		askText: vi.fn(() => Promise.resolve(undefined)),
 		exitAtOnce: vi.fn(),
 	};
 }

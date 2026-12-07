@@ -46,9 +46,13 @@ Limits (arrow keys, then Enter, or Esc to go back)
   ↓ more
 ```
 
-The console passes the menu in as `ask`, as the picker gets it, so the tests answer it with a fake. Ctrl+C in the menu stops the run and exits, as it does anywhere in the console.
+The console passes the menu in as `ask`, and the text question as `askText`, as the picker gets `ask`, so the tests answer them with fakes. Ctrl+C in any of its questions stops the run and exits, as it does anywhere in the console.
 
-Choosing a row asks for its value, with the unit and the current value, such as "Cost per run in US dollars, blank for no limit". A row with an override also offers **Use config value**. A bad value warns and asks again. Esc or **Back** goes back to the status line.
+Choosing a row asks for its value with `askText`, with the unit and the current value, such as "Cost per run in US dollars, blank for no limit. Now $5.00". Then the menu shows again on that row, with the new value. Esc or **Back** goes back to the status line.
+
+- **Typed values.** Blank sets no limit. Commas and a leading `$` are dropped, so a value can be typed as the menu shows it. Other text goes to `setLimits` or `setTurns` as a number, so text that isn't one is refused.
+- **Refused values.** The question asks again, with the control layer's message above it, such as "Write -1 for no limit, or a whole number above 0, with no quotes". It leaves out the field's name before the message, since the question names the limit. Esc goes back to the menu.
+- **Overrides.** A row with an override first asks **New value**, **Use config value**, or **Back**. **Use config value** calls `useConfigValue`.
 
 ## Held output
 
@@ -58,7 +62,7 @@ A menu draws over its last drawing, so a line printed while it asks would break 
 
 - **What it holds.** Only the console. The logger still writes each record to the log file and to its record listeners as it happens, so the file and the bridge window see no wait.
 - **Streams.** Each line keeps its console call, so held errors and warnings still go to stderr.
-- **Holds.** Each hold returns its own release, and the lines print once every hold is released.
+- **Holds.** Each hold returns its own release, and the lines print once every hold is released. The **Limits** menu asks one question after another, so lines held during one print before the next.
 
 ## Without a terminal
 
@@ -76,6 +80,7 @@ A menu draws over its last drawing, so a line printed while it asks would break 
 | The keys are one table of key, label, and call | The key line and the key reader read the same rows, so the line never offers a key that does nothing, and a new key is one row |
 | The key reader stops while a key asks | The picker and the **Limits** menu read the same keys. A reader that kept listening would act on the keys meant for them |
 | The **Limits** menu's rows are a record keyed by limit name | A new limit in [limits.md](limits.md) fails the type check until it has a row, so the menu never leaves one out |
+| A typed value goes to the control layer as a number, and the console checks nothing itself | The config file's checks are the only rules for a limit, so the console and the window refuse the same values with the same message |
 | One key for each action, and one menu for every limit | The actions fit on one line of keys. The limits grow with the config file, so a menu lists them without a new key for each |
 | Without a terminal or with `--turns`, a stopped run still exits the bridge | Live tests and scripts wait for the exit, and nobody is there to press **Start** |
 | One rule decides both the keys and the exit after a stop | A bridge that reads no keys can't start a run again, and one that reads them must stay open for `s`. Two rules could leave a bridge open with no way to start a run |
