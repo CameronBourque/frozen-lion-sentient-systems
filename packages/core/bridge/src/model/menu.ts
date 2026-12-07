@@ -1,9 +1,10 @@
-// Reads keys in raw mode, and a terminal menu that the arrow keys and Enter
-// answer, with a window that scrolls through a long list.
+// Reads keys in raw mode, a terminal menu that the arrow keys and Enter
+// answer, with a window that scrolls through a long list, and a text question.
 // docs/design/core/picker.md has the design.
 
 import { on } from "node:events";
 import { emitKeypressEvents } from "node:readline";
+import type { ConsoleOutput } from "../console-output.js";
 
 // Small enough for VS Code's default terminal panel, so the terminal itself
 // never scrolls.
@@ -33,9 +34,10 @@ export function moveMenu(state: MenuState, count: number, step: number): MenuSta
 }
 
 // In a list that scrolls, a more marker leaves a blank line when there is no
-// more, so the menu keeps its height.
-export function menuLines(title: string, labels: string[], state: MenuState): string[] {
-	const heading = `${title} (arrow keys, then Enter)`;
+// more, so the menu keeps its height. The heading names Esc only in a menu
+// with a Back row.
+export function menuLines(title: string, labels: string[], state: MenuState, back = false): string[] {
+	const heading = `${title} (arrow keys, then Enter${back ? ", or Esc to go back" : ""})`;
 	const rows = labels.slice(state.top, state.top + WINDOW_SIZE)
 		.map((label, row) => `${state.top + row === state.selected ? ">" : " "} ${label}`);
 
@@ -51,26 +53,79 @@ export function menuLines(title: string, labels: string[], state: MenuState): st
 	];
 }
 
+// sequence is the text the key types, and meta is set for Esc.
 export interface Key {
 	name?: string;
 	ctrl?: boolean;
+	meta?: boolean;
+	sequence?: string;
 }
 
 // The parts of process.stdin and process.stdout the menu uses. columns is
 // read at each drawing, since the user may resize the terminal, and is
-// undefined when the output isn't a terminal.
-export interface Terminal {
+// undefined when the output isn't a terminal. hold holds the console's other
+// lines while a menu asks. interrupt takes a Ctrl+C that comes while nothing
+// reads keys, since raw mode turns it into a key, not a signal.
+export interface Terminal extends Pick<ConsoleOutput, "hold"> {
 	input: NodeJS.ReadableStream & { setRawMode: (raw: boolean) => unknown };
 	write: (text: string) => void;
 	columns: () => number | undefined;
+	interrupt: () => void;
 }
 
-export function processTerminal(): Terminal {
+export function processTerminal({ hold }: Pick<ConsoleOutput, "hold">, interrupt: () => void): Terminal {
 	return {
 		input: process.stdin,
 		write: (text) => process.stdout.write(text),
 		columns: () => process.stdout.columns,
+		hold,
+		interrupt,
 	};
+}
+
+// Each terminal in raw mode, with the listener that takes a Ctrl+C while no
+// reader listens.
+const rawTerminals = new WeakMap<Terminal, (input: unknown, key: Key | undefined) => void>();
+
+// Turns raw mode on the first time anything reads keys, and keeps it on, with
+// the input reading, until closeKeys. Turning it off and on between keys
+// leaves the Windows console echoing keys that no reader gets, Ctrl+C too.
+// docs/design/core/picker.md#raw-mode has the design.
+function openKeys(terminal: Terminal): void {
+	if (rawTerminals.has(terminal)) {
+		return;
+	}
+
+	const { input } = terminal;
+
+	// The readers come and go, and this listener stays, so it alone means
+	// no reader listens.
+	const unread = (_input: unknown, key: Key | undefined): void => {
+		if (key?.ctrl === true && key.name === "c" && input.listenerCount("keypress") === 1) {
+			terminal.interrupt();
+		}
+	};
+
+	rawTerminals.set(terminal, unread);
+	emitKeypressEvents(input);
+	input.on("keypress", unread);
+	input.setRawMode(true);
+	input.resume();
+}
+
+// Turns raw mode off and stops reading the input, so the process can exit by
+// itself. Does nothing when no key was read.
+export function closeKeys(terminal: Terminal): void {
+	const unread = rawTerminals.get(terminal);
+
+	if (unread === undefined) {
+		return;
+	}
+
+	rawTerminals.delete(terminal);
+	terminal.input.removeListener("keypress", unread);
+	terminal.input.setRawMode(false);
+	terminal.input.pause();
 }
 
 // Up and down a row, a window, or to either end.
@@ -83,9 +138,9 @@ const STEPS: Record<string, number> = {
 	end: Infinity,
 };
 
-// What a key does: cancel, choose the selected row, move by a step, or
-// nothing. Raw mode turns Ctrl+C into a key, so the menu handles it.
-export function keyAction(key: Key | undefined): "cancel" | "choose" | number | undefined {
+// What a key does: cancel, choose the selected row, go back, move by a step,
+// or nothing. Raw mode turns Ctrl+C into a key, so the menu handles it.
+export function keyAction(key: Key | undefined): "cancel" | "choose" | "back" | number | undefined {
 	const name = key?.name ?? "";
 
 	if (key?.ctrl === true && name === "c") {
@@ -94,6 +149,10 @@ export function keyAction(key: Key | undefined): "cancel" | "choose" | number | 
 
 	if (name === "return") {
 		return "choose";
+	}
+
+	if (name === "escape") {
+		return "back";
 	}
 
 	return Object.hasOwn(STEPS, name) ? STEPS[name] : undefined;
@@ -109,7 +168,7 @@ export function screenRows(lines: string[], columns: number | undefined): number
 
 // Draws over the last drawing: up to its first row, then clear below.
 // Returns the number of rows drawn, for the next drawing.
-function drawMenu(terminal: Terminal, lines: string[], previous: number): number {
+function drawLines(terminal: Terminal, lines: string[], previous: number): number {
 	terminal.write(`${previous > 0 ? `\x1b[${previous}A` : ""}\x1b[0J${lines.join("\n")}\n`);
 
 	return screenRows(lines, terminal.columns());
@@ -117,36 +176,54 @@ function drawMenu(terminal: Terminal, lines: string[], previous: number): number
 
 // Reads keys in raw mode until onKey returns a result, and returns it, or
 // undefined once the input closes. Only one reader runs at a time, so a menu
-// asked between reads gets every key.
+// asked between reads gets every key. Raw mode stays on after it returns.
 export async function readKeys<T>(terminal: Terminal, onKey: (key: Key | undefined) => T | undefined): Promise<T | undefined> {
 	// Listens before the first await, so no key is missed.
 	const keys = on(terminal.input, "keypress", { close: ["end"] }) as AsyncIterableIterator<[unknown, Key | undefined]>;
 
-	emitKeypressEvents(terminal.input);
-	terminal.input.setRawMode(true);
-	terminal.input.resume();
+	openKeys(terminal);
+
+	for await (const [, key] of keys) {
+		const result = onKey(key);
+
+		if (result !== undefined) {
+			return result;
+		}
+	}
+
+	return undefined;
+}
+
+// A line printed while a question asks would break its next drawing, so the
+// console's other lines wait until it closes.
+async function whileHeld<T>(terminal: Terminal, ask: () => Promise<T>): Promise<T> {
+	const release = terminal.hold();
 
 	try {
-		for await (const [, key] of keys) {
-			const result = onKey(key);
-
-			if (result !== undefined) {
-				return result;
-			}
-		}
-
-		return undefined;
+		return await ask();
 	} finally {
-		terminal.input.setRawMode(false);
-		terminal.input.pause();
+		release();
 	}
 }
 
 // Returns the chosen row, or undefined when the user presses Ctrl+C or the
-// input closes.
-export async function askMenu(title: string, labels: string[], start: number, terminal: Terminal): Promise<number | undefined> {
+// input closes. Esc chooses the back row, the menu's Back, and does nothing
+// in a menu without one.
+export async function askMenu(title: string, labels: string[], start: number, terminal: Terminal, back?: number): Promise<number | undefined> {
+	return whileHeld(terminal, () => chooseRow(title, labels, start, terminal, back));
+}
+
+// A menu question: returns the chosen row, or undefined when the user cancels.
+// back is the menu's Back row, which Esc chooses.
+export type Ask = (title: string, labels: string[], start: number, back?: number) => Promise<number | undefined>;
+
+export function terminalAsk(terminal: Terminal): Ask {
+	return (title, labels, start, back) => askMenu(title, labels, start, terminal, back);
+}
+
+async function chooseRow(title: string, labels: string[], start: number, terminal: Terminal, back: number | undefined): Promise<number | undefined> {
 	let state = startMenu(labels.length, start);
-	let drawn = drawMenu(terminal, menuLines(title, labels, state), 0);
+	let drawn = drawLines(terminal, menuLines(title, labels, state, back !== undefined), 0);
 
 	// The row is wrapped, since a cancel ends the reading with no row.
 	const chosen = await readKeys(terminal, (key) => {
@@ -160,13 +237,84 @@ export async function askMenu(title: string, labels: string[], start: number, te
 			return { row: state.selected };
 		}
 
+		if (action === "back") {
+			return back === undefined ? undefined : { row: back };
+		}
+
 		if (action !== undefined) {
 			state = moveMenu(state, labels.length, action);
-			drawn = drawMenu(terminal, menuLines(title, labels, state), drawn);
+			drawn = drawLines(terminal, menuLines(title, labels, state, back !== undefined), drawn);
 		}
 
 		return undefined;
 	});
 
 	return chosen?.row;
+}
+
+// What a text question returns: the typed text, "back" on Esc, or undefined
+// when the user presses Ctrl+C or the input closes.
+export type TextAnswer = { text: string } | "back" | undefined;
+
+// A text question. warning shows above it, such as why the last answer was
+// refused.
+export type AskText = (question: string, warning?: string) => Promise<TextAnswer>;
+
+export function textLines(question: string, text: string, warning?: string): string[] {
+	return [...(warning === undefined ? [] : [warning]), `${question} (Enter to set, or Esc to go back)`, `> ${text}`];
+}
+
+// The text after a key, or undefined when the key types nothing. A key types
+// its sequence when that is one printable character, so arrow keys and Esc
+// type nothing.
+export function typedText(text: string, key: Key | undefined): string | undefined {
+	if (key?.name === "backspace") {
+		return [...text].slice(0, -1).join("");
+	}
+
+	const typed = key?.sequence ?? "";
+	const printable = [...typed].length === 1 && typed >= " ";
+
+	return printable && key?.ctrl !== true && key?.meta !== true ? text + typed : undefined;
+}
+
+export async function askText(question: string, terminal: Terminal, warning?: string): Promise<TextAnswer> {
+	return whileHeld(terminal, () => typeText(question, terminal, warning));
+}
+
+export function terminalAskText(terminal: Terminal): AskText {
+	return (question, warning) => askText(question, terminal, warning);
+}
+
+async function typeText(question: string, terminal: Terminal, warning: string | undefined): Promise<TextAnswer> {
+	let text = "";
+	let drawn = drawLines(terminal, textLines(question, text, warning), 0);
+
+	// The answer is wrapped, since a cancel ends the reading with no answer.
+	const typed = await readKeys(terminal, (key): { answer: TextAnswer } | undefined => {
+		const action = keyAction(key);
+
+		if (action === "cancel") {
+			return { answer: undefined };
+		}
+
+		if (action === "choose") {
+			return { answer: { text } };
+		}
+
+		if (action === "back") {
+			return { answer: "back" };
+		}
+
+		const next = typedText(text, key);
+
+		if (next !== undefined) {
+			text = next;
+			drawn = drawLines(terminal, textLines(question, text, warning), drawn);
+		}
+
+		return undefined;
+	});
+
+	return typed?.answer;
 }

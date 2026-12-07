@@ -77,6 +77,10 @@ export function turnSignal(context: SignalContext): TurnSignal {
 	// answer is true for an answer turn, and again for a turn started again.
 	const play = async (playerId: number, mode: { answer: boolean; again: boolean }, signal: AbortSignal): Promise<void> => {
 		try {
+			// A turn that comes in a pause starts once the run resumes. A stop
+			// ends the wait, and the turn then finds its signal aborted.
+			await context.pause.wait(signal);
+
 			const agent = agents.get(playerId) ?? await buildAgent(context, playerId);
 
 			agents.set(playerId, agent);

@@ -6,6 +6,7 @@ import path from "node:path";
 import { getAsset, getAssetKeys, isSea } from "node:sea";
 import { KEY_VARIABLES } from "./config.js";
 import { onConnect } from "./connect.js";
+import { consoleOutput } from "./console-output.js";
 import { interrupt, readConsoleKeys, readsKeys, showStatus } from "./control/console.js";
 import { createControl } from "./control/runs.js";
 import { type CoreEvent, readLine } from "./events.js";
@@ -16,14 +17,16 @@ import { logFilePath, Logger } from "./log.js";
 import { type McpHttp, startMcpHttp } from "./mcp/http.js";
 import { localPlayer } from "./mcp/player.js";
 import { memoryFolder } from "./memory/store.js";
-import { askMenu, processTerminal } from "./model/menu.js";
+import { closeKeys, processTerminal, terminalAsk, terminalAskText } from "./model/menu.js";
 import { cachedFacts, factsCachePath } from "./model/model-facts.js";
 import { providers } from "./model/providers/index.js";
 import { TunerClient } from "./tuner/client.js";
 
+// The console lines, held while a menu asks.
+const output = consoleOutput();
 // The default level until the config file sets one. Lines before then go to the
 // console only, because the log folder is next to the config file.
-const logger = new Logger();
+const logger = new Logger(undefined, undefined, output);
 
 // Start by loading the configuration.
 const started = startConfig({ args: process.argv.slice(2), cwd: process.cwd(), execPath: process.execPath, isExecutable: isSea(), env: process.env });
@@ -51,9 +54,16 @@ const memory = (playerID: number): string => memoryFolder(started.path, playerID
 // Undefined until the MCP server starts, and without --mcp.
 let mcp: McpHttp | undefined;
 
-const terminal = processTerminal();
+// A Ctrl+C while no key reader listens, such as during a start's resync,
+// still stops the bridge. control and exitAtOnce are set before any key is
+// read.
+const terminal = processTerminal(output, () => interrupt({ control, exitAtOnce }));
+
+// Raw mode stays on while the console reads keys, so the terminal gets it
+// back on each exit.
+process.on("exit", () => closeKeys(terminal));
 // Without a terminal, such as a piped input, the bridge can't ask.
-const ask = process.stdin.isTTY ? (title: string, labels: string[], start: number) => askMenu(title, labels, start, terminal) : undefined;
+const ask = process.stdin.isTTY ? terminalAsk(terminal) : undefined;
 const offered = providers(path.dirname(started.path), logger);
 const keys = readsKeys(ask !== undefined, started);
 
@@ -79,9 +89,8 @@ const control = createControl({
 // It may cut off a Lua command, so a script can tell it from a clean exit.
 const exitAtOnce = (): void => process.exit(1);
 
-if (keys) {
-	showStatus(control, terminal.write);
-}
+// The status lines show only while the console reads keys.
+const view = keys ? showStatus(control, output.print) : undefined;
 
 const onEvent = (event: CoreEvent): void => {
 	onLoadEvent(event, client, logger, () => logFilePath(started.path, new Date()));
@@ -112,8 +121,8 @@ void control.start().then((go) => {
 	logger.info("started", "Sentient Systems bridge. Waiting for the game's tuner. Press Ctrl+C to stop.");
 	client.connect();
 
-	if (keys) {
-		void readConsoleKeys({ control, terminal, exitAtOnce });
+	if (view !== undefined) {
+		void readConsoleKeys({ control, terminal, ask: terminalAsk(terminal), askText: terminalAskText(terminal), showStatus: view.show, exitAtOnce });
 	}
 
 	if (started.mcp) {

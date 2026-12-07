@@ -16,9 +16,9 @@ The resync runs only when the game is already connected. On the first start, the
 
 The resync prints `AGENT_TURN` for the turn in progress, so the agent picks up where the last run left it, as a restart of the bridge does. **Start** is the same button for a first start and a resume.
 
-**Stop** ends the run as the [stop key](../../agents/turn-loop/stopping.md) does. It aborts the model call, waits for the Lua command in progress, and sends no end turn. The tuner connection stays open. A spending limit, the [turn count](limits.md), or a plan's usage limit ends the run the same way.
+**Stop** ends the run as the [stop key](../../agents/turn-loop/stopping.md) does, also while it is [paused](../../agents/turn-loop/stopping.md#pause). It aborts the model call, waits for the Lua command in progress, and sends no end turn. The tuner connection stays open. A spending limit, the [turn count](limits.md), or a plan's usage limit ends the run the same way.
 
-**Quit** in the tray menu stops the run and then exits. Closing the window doesn't stop anything.
+**Quit** in the tray menu stops the run and then exits, before the run goes idle, as the [control layer](control.md#calls) says. Closing the window doesn't stop anything.
 
 ## Decisions
 

@@ -18,11 +18,11 @@ Pull request: feat(core): set limits for a session.
 
 It added `sessionLimits` to the control layer, which holds the turn count and the spending limit overrides for one session in memory, and never writes the config file. A spending limit set during a run applies from the next model call, and the turn count counts from the turn in progress.
 
-The status reports the turns left, the limits that apply, and the overrides. Nothing calls them outside the tests until [Console limits menu](console-limits.md) and [Window controls](window-controls.md).
+The status reports the turns left, the limits that apply, and the overrides. Nothing calls them outside the tests until [Console limits menu](#console-limits-menu) and [Window controls](window-controls.md).
 
 - The overrides, the turn count, and the status are in [design/core/bridge-window/limits.md](../../design/core/bridge-window/limits.md), and the calls in [design/core/bridge-window/control.md](../../design/core/bridge-window/control.md#calls).
 - The turn count's scope, one run, is in [design/agents/turn-loop/stopping.md](../../design/agents/turn-loop/stopping.md).
-- The tests ran against the fake game. The [Console limits menu](console-limits.md) step checks a turn count in a running game.
+- The tests ran against the fake game. The [Console limits menu](#console-limits-menu) step checks a turn count in a running game.
 
 ## Console keys
 
@@ -37,3 +37,21 @@ Without a terminal, or with `--turns` or `--mcp`, the console reads no keys and 
 - A stop that keeps the bridge open, and the resume with `s`, are in [design/agents/turn-loop/stopping.md](../../design/agents/turn-loop/stopping.md).
 - On 2026-12-07, with `--end-turn-only` in a running game, `x` stopped the run with the bridge open, the game waited on the next turn, and `s` played that turn.
 - In the same check, `q` and one Ctrl+C each stopped the run and exited. `--turns 1`, and `--turns 1` with a piped input, exited after one turn.
+
+## Console limits menu
+
+Pull request: feat(core): add the console limits menu.
+
+It added the `l` key and the **Limits** menu, which sets the turn count and the spending limits for the session from the console, with **Use config value** for an override.
+
+While the menu asks, the console holds its other lines, and the run pauses, so it spends nothing and its turn clock stands still.
+
+The run's pause also came with the Space key, which pauses and resumes a run. The status lines now print only when the phase changes, and Enter prints them on demand.
+
+- Held output, the **Limits** menu, the keys, and when the status lines print are in [design/core/bridge-window/console.md](../../design/core/bridge-window/console.md). The Back row, Esc, `askText`, and raw mode are in [design/core/picker.md](../../design/core/picker.md).
+- The pause, its held steps, and the turn clock are in [design/agents/turn-loop/stopping.md](../../design/agents/turn-loop/stopping.md#pause). `pause()`, `resume()`, the `paused` phase, and what follows a stop are in [design/core/bridge-window/control.md](../../design/core/bridge-window/control.md#calls).
+- On 2026-12-07, in a running game with `gpt-6.2-sol`, opening the menu during a turn let the model call in progress finish and held the next step until the menu closed. Esc went back to the status lines. A turn count of 1 set from the menu stopped the run after that turn.
+- In the same session, with `turnMinutes: 1`, a turn paused for 1 minute 44 seconds resumed and ended with the agent's own `end_turn`, with no `turn_forced`.
+- A first live check found that the console stopped reading keys after a few presses on Windows, Ctrl+C included. A probe showed that turning raw mode off and on around each key caused it.
+
+  The fix keeps raw mode on for the session. After the fix, `x`, `q`, and Ctrl+C each stopped runs after menus and pauses.

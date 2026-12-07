@@ -7,14 +7,17 @@ import type { ToolDefinition, Usage } from "../../model/client.js";
 import { waitForGame } from "../game-wait.js";
 import type { Agent, LoopContext } from "../loop.js";
 import { type Spend, type SpendLimit, addSpend, noSpend, reachedSpendLimit } from "../spend.js";
+import type { TurnClock } from "../turn-clock.js";
 
-// What a runner gets for one turn. limits are in context. answered is set for
-// an answer turn between turns, which has no end turn: it tells whether any
-// leader screen still waits, and the turn ends once none does.
+// What a runner gets for one turn. limits are in context, and clock holds the
+// time left in the turn. answered is set for an answer turn between turns,
+// which has no end turn: it tells whether any leader screen still waits, and
+// the turn ends once none does.
 export interface RunnerTurn {
 	agent: Agent;
 	message: string;
 	context: LoopContext;
+	clock: TurnClock;
 	answered?: Answered;
 }
 
@@ -61,13 +64,14 @@ export interface TurnRun {
 	agent: Agent;
 	context: LoopContext;
 	signal: AbortSignal;
+	clock: TurnClock;
 	actions: Set<string>;
 	tally: Tally;
 	answered?: Answered;
 }
 
-export function startRun({ agent, context, answered }: RunnerTurn, signal: AbortSignal): TurnRun {
-	return { agent, context, signal, actions: actionTools(agent.definitions), tally: { actions: 0, failures: 0, spend: noSpend() }, answered };
+export function startRun({ agent, context, clock, answered }: RunnerTurn, signal: AbortSignal): TurnRun {
+	return { agent, context, signal, clock, actions: actionTools(agent.definitions), tally: { actions: 0, failures: 0, spend: noSpend() }, answered };
 }
 
 // The action tools are the ones with a reason, which every action takes.
@@ -75,10 +79,13 @@ function actionTools(definitions: ToolDefinition[]): Set<string> {
 	return new Set(definitions.filter(({ inputSchema }) => inputSchema.properties?.reason !== undefined).map(({ name }) => name));
 }
 
-// After an abort, a call would act in a new game or a stopped run, so it
-// doesn't run. An abort waits for the call in progress, so no Lua command is
-// cut off.
-export function beforeCall({ signal }: TurnRun): TurnEnd | undefined {
+// Runs before each model call and each tool call. It waits while the run is
+// paused, so no step starts in a pause. After an abort, a step would act in a
+// new game or a stopped run, so it doesn't run. An abort waits for the call in
+// progress, so no Lua command is cut off.
+export async function beforeStep({ context, signal }: TurnRun): Promise<TurnEnd | undefined> {
+	await context.pause.wait(signal);
+
 	return signal.aborted ? { aborted: true } : undefined;
 }
 

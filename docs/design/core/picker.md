@@ -32,7 +32,22 @@ The first row is never the saved model, and the saved model is a row only when i
 
 `askMenu` in `src/model/menu.ts` draws a menu that the arrow keys and Enter answer. It reads them with `readKeys`, which the [console](bridge-window/console.md)'s keys share. Page Up, Page Down, Home, and End jump. A list longer than 5 rows scrolls in a window, with a marker when there are more rows above or below.
 
+A menu with a **Back** row, such as the console's [Limits menu](bridge-window/console.md#limits-menu), names it as its back row, and Esc chooses it. The picker's menus have none, so Esc does nothing there.
+
+`askText` beside it asks for a line of text, such as a limit's value, with the question above the typed text and an optional warning above the question.
+
+A key types its text when that is one printable character, and Backspace removes the last one. Enter answers, Esc goes back, and Ctrl+C cancels, as in a menu. It holds the console's other lines as a menu does.
+
 Each key press draws the menu over the last drawing. A line wider than the terminal wraps onto more rows, such as a model with its price in a narrow panel, so the menu counts the rows each line fills at the terminal's width.
+
+While a menu asks, it holds the console's other lines, as [held output](bridge-window/console.md#held-output) says.
+
+### Raw mode
+
+`readKeys` turns the terminal's raw mode on the first time anything reads keys, and leaves it on, with stdin reading, until `closeKeys`. Each reader only adds and removes its listener on stdin.
+
+- **Ctrl+C.** Raw mode makes Ctrl+C a key, not a signal. A reader takes it as a cancel. When no reader listens, such as during a start's resync, the terminal passes it to its `interrupt`, which `processTerminal` takes. The bridge's `interrupt` stops the run and exits, as the [console](bridge-window/console.md#status-line-and-keys) says.
+- **Exit.** The bridge calls `closeKeys` on exit, so the terminal gets its mode back. `scripts/ask.ts` calls it once the picker ends, so the process exits by itself.
 
 Without a terminal, the bridge plays the saved model in its saved run mode, `model.mode`, and never in another. `savedModelWarning` gives the reason it can't: no model is picked, the provider has no such mode, or the mode's `ready` fails, such as no API key or no saved plan token.
 
@@ -73,6 +88,8 @@ A new provider with a plan login of its own adds a `planLogin` to its mode, and 
 
 | Decision | Reason |
 | --- | --- |
+| Raw mode stays on for the session, not one read | Turning raw mode off and on around each key left the Windows console echoing the keys after a few presses,. No reader got a key again, and Ctrl+C no longer stopped the bridge. A probe that kept raw mode on read every key |
+| Esc chooses a menu's **Back** row, and Ctrl+C still cancels | In the console, Ctrl+C stops the run and exits, so a menu opened during a run can't use it to go back. A menu without **Back** ignores Esc, so a stray Esc never closes the picker |
 | You pick the model, with no model table in the repo | Models change faster than releases. The providers' own lists are current, and no one has to keep a table up to date |
 | The model menu keeps the models OpenRouter lists with tools | The providers' lists say nothing about tools, or mix in speech, image, and embedding models. A brand-new model shows once OpenRouter lists it, usually the same day |
 | The picker asks on each start, from the saved choice | Enter at each menu keeps the model, and a new model is a few keys away. A choice made once and hidden in the file is easy to forget |

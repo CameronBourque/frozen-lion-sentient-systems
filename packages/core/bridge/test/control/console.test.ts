@@ -21,20 +21,30 @@ function runStatus(changes: Partial<RunStatus> = {}): RunStatus {
 	};
 }
 
-// The text each status prints, in order.
-function printed(statuses: RunStatus[]): string[] {
+// The text each status prints, in order, and the text show prints after
+// them, if show is true.
+function printed(statuses: RunStatus[], show = false): string[] {
 	const written: string[] = [];
 	let listener: ((status: RunStatus) => void) | undefined;
-	const stop = showStatus({ onStatus: (added) => {
-		listener = added;
+	const view = showStatus({
+		onStatus: (added) => {
+			listener = added;
 
-		return () => {
-			listener = undefined;
-		};
-	} }, (text) => written.push(text));
+			return () => {
+				listener = undefined;
+			};
+		},
+		status: () => statuses.at(-1) ?? runStatus(),
+	}, (text) => written.push(text));
 
 	statuses.forEach((status) => listener?.(status));
-	stop();
+
+	if (show) {
+		view.show();
+	}
+
+	view.stop();
+	statuses.forEach((status) => listener?.(status));
 
 	return written;
 }
@@ -56,7 +66,7 @@ describe("showStatus", () => {
 			"Sentient Systems   model-a   running   turn 42",
 			"Run spend: 41,200 tokens",
 			"",
-			"[s] Start   [x] Stop   [q] Quit",
+			"[s] Start   [x] Stop   [space] Pause   [l] Limits   [enter] Status   [q] Quit",
 		]);
 	});
 
@@ -79,31 +89,62 @@ describe("showStatus", () => {
 		expect(lines(runStatus({ phase: "idle", model: undefined, mode: "end-turn-only" }))[0]).toBe("Sentient Systems   end turn only   idle   turn 42");
 	});
 
-	test("prints again on each change but the spend", () => {
+	test("shows a paused run, and Space to resume it", () => {
+		expect(lines(runStatus({ phase: "paused" }))[0]).toBe("Sentient Systems   model-a   paused   turn 42");
+		expect(lines(runStatus({ phase: "paused" }))[3]).toBe("[s] Start   [x] Stop   [space] Resume   [l] Limits   [enter] Status   [q] Quit");
+	});
+
+	test("show prints the status lines again, with no change", () => {
+		const written = printed([runStatus()], true);
+
+		expect(written).toHaveLength(2);
+		expect(written[1]).toBe(written[0]);
+	});
+
+	test("prints again only when the phase changes, not on a new turn, a turn count, or a spend", () => {
+		const limits = { turns: 10, turnsLeft: 9, spending: NO_LIMITS, overrides: ["turns" as const] };
 		const statuses = [
 			runStatus(),
+			runStatus({ turn: 43 }),
+			runStatus({ turn: 43, limits }),
 			runStatus({ spend: { tokens: 100, cost: 0 } }),
 			runStatus({ phase: "stopping", spend: { tokens: 100, cost: 0 } }),
 		];
 
 		expect(printed(statuses)).toEqual([
-			"\nSentient Systems   model-a   running   turn 42\nRun spend: 0 tokens\n\n[s] Start   [x] Stop   [q] Quit\n\n",
-			"\nSentient Systems   model-a   stopping   turn 42\nRun spend: 100 tokens\n\n[s] Start   [x] Stop   [q] Quit\n\n",
+			"\nSentient Systems   model-a   running   turn 42\nRun spend: 0 tokens\n\n[s] Start   [x] Stop   [space] Pause   [l] Limits   [enter] Status   [q] Quit\n",
+			"\nSentient Systems   model-a   stopping   turn 42\nRun spend: 100 tokens\n\n[s] Start   [x] Stop   [space] Pause   [l] Limits   [enter] Status   [q] Quit\n",
 		]);
 	});
 });
 
-// A control in the phase given, whose start answers as given.
-function fakeIo(phase: RunPhase = "running", started: Promise<boolean> = Promise.resolve(true)): ConsoleIo & { terminal: ReturnType<typeof fakeTerminal> } {
+// A control in the phase given, whose start answers as given, and a menu that
+// answers as given. A pause and a resume change the phase as the control
+// layer's do.
+function fakeIo(phase: RunPhase = "running", started: Promise<boolean> = Promise.resolve(true), answer: Promise<number | undefined> = Promise.resolve(0)): ConsoleIo & { terminal: ReturnType<typeof fakeTerminal> } {
+	let current = phase;
+
 	return {
 		control: {
 			start: vi.fn(() => started),
 			stop: vi.fn(() => Promise.resolve()),
+			pause: vi.fn(() => {
+				current = current === "running" ? "paused" : current;
+			}),
+			resume: vi.fn(() => {
+				current = current === "paused" ? "running" : current;
+			}),
 			quit: vi.fn(() => Promise.resolve()),
-			status: () => runStatus({ phase }),
+			status: () => runStatus({ phase: current }),
 			onStatus: () => () => undefined,
+			setLimits: vi.fn(() => ({ ok: true as const })),
+			setTurns: vi.fn(() => ({ ok: true as const })),
+			useConfigValue: vi.fn(),
 		},
 		terminal: fakeTerminal(),
+		ask: vi.fn(() => answer),
+		askText: vi.fn(() => Promise.resolve(undefined)),
+		showStatus: vi.fn(),
 		exitAtOnce: vi.fn(),
 	};
 }
@@ -111,13 +152,13 @@ function fakeIo(phase: RunPhase = "running", started: Promise<boolean> = Promise
 // A key pressed while no reader listens is lost, as in a real terminal, so a
 // press waits for the next reader.
 async function press(io: ReturnType<typeof fakeIo>, name: string, ctrl = false): Promise<void> {
-	await vi.waitFor(() => expect(io.terminal.input.listenerCount("keypress")).toBe(1));
+	await vi.waitFor(() => expect(io.terminal.readers()).toBe(1));
 	io.terminal.press({ name, ctrl });
 }
 
 // Closes the input, which ends the reading.
 async function close(io: ReturnType<typeof fakeIo>, reading: Promise<void>): Promise<void> {
-	await vi.waitFor(() => expect(io.terminal.input.listenerCount("keypress")).toBe(1));
+	await vi.waitFor(() => expect(io.terminal.readers()).toBe(1));
 	io.terminal.input.emit("end");
 	await reading;
 }
@@ -137,7 +178,24 @@ describe("readConsoleKeys", () => {
 		expect(io.control.start).toHaveBeenCalledOnce();
 		expect(io.control.stop).toHaveBeenCalledWith("x was pressed");
 		expect(io.control.quit).toHaveBeenCalledWith("q was pressed");
-		expect(io.terminal.raw.at(-1)).toBe(false);
+		// Raw mode turns on once and stays on between the keys.
+		expect(io.terminal.raw).toEqual([true]);
+	});
+
+	test("Space pauses a run that plays, and resumes a paused one", async () => {
+		const running = fakeIo("running");
+		const paused = fakeIo("paused");
+		const readings = [readConsoleKeys(running), readConsoleKeys(paused)];
+
+		await press(running, "space");
+		await press(paused, "space");
+		await close(running, readings[0]);
+		await close(paused, readings[1]);
+
+		expect(running.control.pause).toHaveBeenCalledOnce();
+		expect(running.control.resume).not.toHaveBeenCalled();
+		expect(paused.control.resume).toHaveBeenCalledOnce();
+		expect(paused.control.pause).not.toHaveBeenCalled();
 	});
 
 	test("reads no key while a start asks, so its picker gets them, and quits when the picker closes", async () => {
@@ -150,12 +208,114 @@ describe("readConsoleKeys", () => {
 		await press(io, "s");
 		await vi.waitFor(() => expect(io.control.start).toHaveBeenCalledOnce());
 
-		expect(io.terminal.input.listenerCount("keypress")).toBe(0);
+		expect(io.terminal.readers()).toBe(0);
 
 		answer(false);
 		await close(io, reading);
 
 		expect(io.control.quit).toHaveBeenCalledWith("The picker was closed");
+	});
+
+	test("reads no key while the Limits menu asks, so the menu gets them", async () => {
+		let answer: (row: number) => void = () => undefined;
+		const io = fakeIo("running", undefined, new Promise((resolve) => {
+			answer = resolve;
+		}));
+		const reading = readConsoleKeys(io);
+
+		await press(io, "l");
+		await vi.waitFor(() => expect(io.ask).toHaveBeenCalledOnce());
+
+		expect(io.terminal.readers()).toBe(0);
+
+		answer(5);
+		await close(io, reading);
+
+		expect(io.control.quit).not.toHaveBeenCalled();
+	});
+
+	test("l pauses a run that plays while the menu is open, and resumes it on Back, whose status change prints the status lines", async () => {
+		let answer: (row: number) => void = () => undefined;
+		const io = fakeIo("running", undefined, new Promise((resolve) => {
+			answer = resolve;
+		}));
+		const reading = readConsoleKeys(io);
+
+		await press(io, "l");
+		await vi.waitFor(() => expect(io.ask).toHaveBeenCalledOnce());
+
+		expect(io.control.status().phase).toBe("paused");
+
+		answer(5);
+		await close(io, reading);
+
+		expect(io.control.resume).toHaveBeenCalledOnce();
+		expect(io.control.status().phase).toBe("running");
+		expect(io.showStatus).not.toHaveBeenCalled();
+	});
+
+	test.each<RunPhase>(["paused", "idle"])("l leaves a run that is %s as it is, and prints the status lines when the menu closes", async (phase) => {
+		const io = fakeIo(phase, undefined, Promise.resolve(5));
+		const reading = readConsoleKeys(io);
+
+		await press(io, "l");
+		await close(io, reading);
+
+		expect(io.control.pause).not.toHaveBeenCalled();
+		expect(io.control.resume).not.toHaveBeenCalled();
+		expect(io.control.status().phase).toBe(phase);
+		expect(io.showStatus).toHaveBeenCalledOnce();
+	});
+
+	test("a run that stops while the menu is open isn't resumed, and the status lines print", async () => {
+		let answer: (row: number) => void = () => undefined;
+		const io = fakeIo("running", undefined, new Promise((resolve) => {
+			answer = resolve;
+		}));
+		const reading = readConsoleKeys(io);
+
+		await press(io, "l");
+		await vi.waitFor(() => expect(io.ask).toHaveBeenCalledOnce());
+		io.control.status = () => runStatus({ phase: "idle" });
+		answer(5);
+		await close(io, reading);
+
+		expect(io.control.resume).not.toHaveBeenCalled();
+		expect(io.showStatus).toHaveBeenCalledOnce();
+	});
+
+	test("a menu that throws still resumes the run it paused", async () => {
+		const io = fakeIo("running", undefined, Promise.reject(new Error("menu failed")));
+		const reading = readConsoleKeys(io);
+
+		await press(io, "l");
+
+		await expect(reading).rejects.toThrow("menu failed");
+		expect(io.control.resume).toHaveBeenCalledOnce();
+		expect(io.control.status().phase).toBe("running");
+	});
+
+	test("Ctrl+C in the Limits menu quits, and leaves the run paused for the stop", async () => {
+		const io = fakeIo("running", undefined, Promise.resolve(undefined));
+		const reading = readConsoleKeys(io);
+
+		await press(io, "l");
+		await close(io, reading);
+
+		expect(io.control.quit).toHaveBeenCalledWith("Ctrl+C was pressed");
+		expect(io.control.resume).not.toHaveBeenCalled();
+		expect(io.showStatus).not.toHaveBeenCalled();
+	});
+
+	test("Enter prints the status lines", async () => {
+		const io = fakeIo();
+		const reading = readConsoleKeys(io);
+
+		await press(io, "return");
+		await close(io, reading);
+
+		expect(io.control.quit).not.toHaveBeenCalled();
+		expect(io.showStatus).toHaveBeenCalledOnce();
 	});
 
 	test("Ctrl+C quits", async () => {

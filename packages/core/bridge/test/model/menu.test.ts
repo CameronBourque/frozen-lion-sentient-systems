@@ -2,7 +2,7 @@
 // the keys that answer it, through a fake terminal.
 
 import { describe, expect, test, vi } from "vitest";
-import { WINDOW_SIZE, askMenu, menuLines, moveMenu, processTerminal, screenRows, startMenu } from "../../src/model/menu.js";
+import { WINDOW_SIZE, askMenu, closeKeys, askText, menuLines, moveMenu, processTerminal, screenRows, startMenu, terminalAsk, terminalAskText, textLines, typedText } from "../../src/model/menu.js";
 import { fakeTerminal } from "./fake-terminal.js";
 
 const LONG = Array.from({ length: 25 }, (_, index) => `item ${index}`);
@@ -46,6 +46,10 @@ describe("menuLines", () => {
 		expect(menuLines("Pick", ["a", "b"], { selected: 1, top: 0 })).toEqual(["Pick (arrow keys, then Enter)", "  a", "> b"]);
 	});
 
+	test("names Esc in a menu with a Back row", () => {
+		expect(menuLines("Pick", ["a", "Back"], { selected: 0, top: 0 }, true)[0]).toBe("Pick (arrow keys, then Enter, or Esc to go back)");
+	});
+
 	test("shows more below at the top of a long list", () => {
 		const lines = menuLines("Pick", LONG, { selected: 0, top: 0 });
 
@@ -75,7 +79,18 @@ describe("askMenu", () => {
 		terminal.press({ name: "return" });
 
 		expect(await answer).toBe(1);
-		expect(terminal.raw).toEqual([true, false]);
+		expect(terminal.raw).toEqual([true]);
+	});
+
+	test("holds the console's other lines until it closes", async () => {
+		const terminal = fakeTerminal();
+		const answer = askMenu("Pick", ["a"], 0, terminal);
+
+		expect(terminal.holds).toBe(1);
+		terminal.input.emit("end");
+		await answer;
+
+		expect(terminal.holds).toBe(0);
 	});
 
 	test("starts on the saved choice", async () => {
@@ -107,7 +122,28 @@ describe("askMenu", () => {
 		terminal.press({ name: "c", ctrl: true });
 
 		expect(await answer).toBeUndefined();
-		expect(terminal.raw).toEqual([true, false]);
+		expect(terminal.raw).toEqual([true]);
+	});
+
+	test("chooses the back row on Esc", async () => {
+		const terminal = fakeTerminal();
+		const answer = askMenu("Pick", ["a", "b", "Back"], 0, terminal, 2);
+
+		terminal.press({ name: "escape" });
+
+		expect(await answer).toBe(2);
+	});
+
+	test("ignores Esc in a menu without a back row", async () => {
+		const terminal = fakeTerminal();
+		const answer = askMenu("Pick", ["a", "b"], 0, terminal);
+
+		terminal.press({ name: "escape" });
+		terminal.press({ name: "down" });
+		terminal.press({ name: "return" });
+
+		expect(await answer).toBe(1);
+		expect(terminal.output).not.toContain("Esc");
 	});
 
 	test("returns nothing when the input closes", async () => {
@@ -117,7 +153,7 @@ describe("askMenu", () => {
 		terminal.input.emit("end");
 
 		expect(await answer).toBeUndefined();
-		expect(terminal.raw).toEqual([true, false]);
+		expect(terminal.raw).toEqual([true]);
 	});
 
 	test("ignores other keys and keypresses with no key", async () => {
@@ -157,6 +193,18 @@ describe("askMenu", () => {
 	});
 });
 
+describe("terminalAsk", () => {
+	test("asks a menu in the terminal, with its back row", async () => {
+		const terminal = fakeTerminal();
+		const answer = terminalAsk(terminal)("Pick", ["a", "Back"], 0, 1);
+
+		terminal.press({ name: "escape" });
+
+		expect(await answer).toBe(1);
+		expect(terminal.output).toContain("Pick (arrow keys, then Enter, or Esc to go back)");
+	});
+});
+
 describe("screenRows", () => {
 	test("counts one row for each line that fits, and more for a line that wraps", () => {
 		expect(screenRows(["abc", "", "abcd"], 4)).toBe(3);
@@ -175,13 +223,151 @@ describe("screenRows", () => {
 });
 
 describe("processTerminal", () => {
-	test("writes to the process's output, and reads its width", () => {
+	test("writes to the process's output, reads its width, and holds through the console output", () => {
 		const write = vi.spyOn(process.stdout, "write").mockReturnValue(true);
+		const release = vi.fn();
+		const interrupt = vi.fn();
+		const terminal = processTerminal({ hold: () => release }, interrupt);
 
-		processTerminal().write("menu");
+		terminal.write("menu");
 
 		expect(write).toHaveBeenCalledWith("menu");
-		expect(processTerminal().columns()).toBe(process.stdout.columns);
+		expect(terminal.columns()).toBe(process.stdout.columns);
+		expect(terminal.hold()).toBe(release);
+		expect(terminal.interrupt).toBe(interrupt);
 		write.mockRestore();
+	});
+});
+
+describe("raw mode", () => {
+	test("turns on once across menus, and stays on between them", async () => {
+		const terminal = fakeTerminal();
+		const first = askMenu("Pick", ["a"], 0, terminal);
+
+		terminal.press({ name: "return" });
+		await first;
+
+		const second = askMenu("Pick", ["a"], 0, terminal);
+
+		terminal.press({ name: "return" });
+		await second;
+
+		expect(terminal.raw).toEqual([true]);
+		expect(terminal.input.isPaused()).toBe(false);
+	});
+
+	test("a Ctrl+C while no menu reads interrupts, and one that a menu reads cancels the menu", async () => {
+		const terminal = fakeTerminal();
+		const answer = askMenu("Pick", ["a"], 0, terminal);
+
+		terminal.press({ name: "c", ctrl: true });
+		await answer;
+
+		expect(terminal.interrupts).toBe(0);
+
+		terminal.press({ name: "c", ctrl: true });
+		terminal.press({ name: "x" });
+
+		expect(terminal.interrupts).toBe(1);
+	});
+
+	test("closeKeys turns raw mode off and stops reading, once, and a closed terminal no longer interrupts", async () => {
+		const terminal = fakeTerminal();
+
+		closeKeys(terminal);
+		expect(terminal.raw).toEqual([]);
+
+		const answer = askMenu("Pick", ["a"], 0, terminal);
+
+		terminal.press({ name: "return" });
+		await answer;
+		closeKeys(terminal);
+		closeKeys(terminal);
+		terminal.press({ name: "c", ctrl: true });
+
+		expect(terminal.raw).toEqual([true, false]);
+		expect(terminal.input.isPaused()).toBe(true);
+		expect(terminal.interrupts).toBe(0);
+	});
+});
+
+describe("textLines", () => {
+	test("draws the question, then the typed text", () => {
+		expect(textLines("Cost per run", "5")).toEqual(["Cost per run (Enter to set, or Esc to go back)", "> 5"]);
+	});
+
+	test("draws a warning above the question", () => {
+		expect(textLines("Cost per run", "", "Too big")).toEqual(["Too big", "Cost per run (Enter to set, or Esc to go back)", "> "]);
+	});
+});
+
+describe("typedText", () => {
+	test("adds a printable character", () => {
+		expect(typedText("1", { name: "2", sequence: "2" })).toBe("12");
+		expect(typedText("1", { sequence: "," })).toBe("1,");
+		expect(typedText("", { name: "space", sequence: " " })).toBe(" ");
+	});
+
+	test("removes the last character on Backspace, and nothing from no text", () => {
+		expect(typedText("$5", { name: "backspace", sequence: "\b" })).toBe("$");
+		expect(typedText("", { name: "backspace" })).toBe("");
+	});
+
+	test("types nothing for Ctrl, Esc, control characters, or a key with no text", () => {
+		expect(typedText("1", { name: "a", ctrl: true, sequence: "\x01" })).toBeUndefined();
+		expect(typedText("1", { name: "u", ctrl: true, sequence: "u" })).toBeUndefined();
+		expect(typedText("1", { name: "escape", meta: true, sequence: "\x1b" })).toBeUndefined();
+		expect(typedText("1", { name: "up", sequence: "\x1b[A" })).toBeUndefined();
+		expect(typedText("1", { name: "tab", sequence: "\t" })).toBeUndefined();
+		expect(typedText("1", undefined)).toBeUndefined();
+	});
+});
+
+describe("askText", () => {
+	test("returns the typed text on Enter, and draws it as it is typed", async () => {
+		const terminal = fakeTerminal();
+		const answer = askText("Turns", terminal);
+
+		terminal.press({ name: "1", sequence: "1" });
+		terminal.press({ name: "2", sequence: "2" });
+		terminal.press({ name: "backspace" });
+		terminal.press({ name: "up", sequence: "\x1b[A" });
+		terminal.press({ name: "return", sequence: "\r" });
+
+		expect(await answer).toEqual({ text: "1" });
+		expect(terminal.output).toContain("> 12\n");
+		expect(terminal.raw).toEqual([true]);
+	});
+
+	test("goes back on Esc, and returns nothing on Ctrl+C or a closed input", async () => {
+		const back = fakeTerminal();
+		const backed = askText("Turns", back);
+
+		back.press({ name: "escape", meta: true });
+		expect(await backed).toBe("back");
+
+		const cancel = fakeTerminal();
+		const cancelled = askText("Turns", cancel);
+
+		cancel.press({ name: "c", ctrl: true });
+		expect(await cancelled).toBeUndefined();
+
+		const closed = fakeTerminal();
+		const ended = askText("Turns", closed);
+
+		closed.input.emit("end");
+		expect(await ended).toBeUndefined();
+	});
+
+	test("holds the console's other lines until it closes, and shows its warning", async () => {
+		const terminal = fakeTerminal();
+		const answer = terminalAskText(terminal)("Turns", "Too big");
+
+		expect(terminal.holds).toBe(1);
+		terminal.press({ name: "return" });
+		await answer;
+
+		expect(terminal.holds).toBe(0);
+		expect(terminal.output).toContain("Too big\nTurns");
 	});
 });

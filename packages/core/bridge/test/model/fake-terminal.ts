@@ -3,9 +3,10 @@
 import { PassThrough } from "node:stream";
 import type { Key, Terminal } from "../../src/model/menu.js";
 
-// A terminal whose input takes keypress events, and whose output and raw mode
-// the test reads.
-export function fakeTerminal(columns?: number): Terminal & { output: string; raw: boolean[]; press: (key: Key) => void } {
+// A terminal whose input takes keypress events, and whose output, raw mode,
+// holds on the console's other lines, and interrupts the test reads. readers
+// counts the key readers, without the listener raw mode keeps.
+export function fakeTerminal(columns?: number): Terminal & { output: string; raw: boolean[]; holds: number; interrupts: number; readers: () => number; press: (key: Key) => void } {
 	const input = Object.assign(new PassThrough(), {
 		setRawMode: (raw: boolean) => {
 			terminal.raw.push(raw);
@@ -15,11 +16,24 @@ export function fakeTerminal(columns?: number): Terminal & { output: string; raw
 		input,
 		output: "",
 		raw: [] as boolean[],
+		holds: 0,
+		interrupts: 0,
+		interrupt: () => {
+			terminal.interrupts += 1;
+		},
 		write: (text: string) => {
 			terminal.output += text;
 		},
 		press: (key: Key) => input.emit("keypress", undefined, key),
+		readers: () => input.listenerCount("keypress") - (terminal.raw.at(-1) === true ? 1 : 0),
 		columns: () => columns,
+		hold: () => {
+			terminal.holds += 1;
+
+			return () => {
+				terminal.holds -= 1;
+			};
+		},
 	};
 
 	return terminal;

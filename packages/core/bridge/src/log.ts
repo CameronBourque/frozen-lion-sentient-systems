@@ -5,6 +5,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { type ConsoleLevel, type ConsoleOutput, consoleOutput } from "./console-output.js";
 
 // From quietest to noisiest. A logger writes the records at its level and every
 // quieter level.
@@ -28,13 +29,15 @@ export interface LogRecord {
 	[field: string]: unknown;
 }
 
-// What the console puts after the time for each level.
-const CONSOLE_LABELS: Record<LogLevel, string> = {
-	error: "error: ",
-	warn: "warning: ",
-	info: "",
-	decisions: "",
-	debug: "",
+// What the console puts after the time for each level, and its console call,
+// so errors and warnings go to stderr and show even when stdout goes
+// elsewhere.
+const CONSOLE_LEVELS: Record<LogLevel, { label: string; level: ConsoleLevel }> = {
+	error: { label: "error: ", level: "error" },
+	warn: { label: "warning: ", level: "warn" },
+	info: { label: "", level: "log" },
+	decisions: { label: "", level: "log" },
+	debug: { label: "", level: "log" },
 };
 
 function makeRecord(time: Date, level: LogLevel, event: string, msg: string, fields: LogFields = {}): LogRecord {
@@ -67,7 +70,7 @@ function writesLevel(loggerLevel: LogLevel, recordLevel: LogLevel): boolean {
 }
 
 function formatConsole(record: LogRecord): string {
-	return `${new Date(record.time).toLocaleTimeString("en-US")}  ${CONSOLE_LABELS[record.level]}${record.msg}`;
+	return `${new Date(record.time).toLocaleTimeString("en-US")}  ${CONSOLE_LEVELS[record.level].label}${record.msg}`;
 }
 
 // The log file for a game that starts at a time, in a logs folder next to the
@@ -93,9 +96,13 @@ export class Logger {
 
 	private readonly listeners = new Set<(record: LogRecord) => void>();
 
-	constructor(level: LogLevel = DEFAULT_LOG_LEVEL, home = os.homedir()) {
+	// Prints the console lines, held while a menu asks.
+	private readonly output: Pick<ConsoleOutput, "print">;
+
+	constructor(level: LogLevel = DEFAULT_LOG_LEVEL, home = os.homedir(), output: Pick<ConsoleOutput, "print"> = consoleOutput()) {
 		this.level = level;
 		this.home = home;
+		this.output = output;
 	}
 
 	error(event: string, msg: string, fields?: LogFields): void {
@@ -187,16 +194,6 @@ export class Logger {
 
 		this.listeners.forEach((listener) => listener(record));
 
-		const line = formatConsole(record);
-
-		// stderr for errors and warnings, so they show even when stdout goes
-		// elsewhere.
-		if (level === "error") {
-			console.error(line);
-		} else if (level === "warn") {
-			console.warn(line);
-		} else {
-			console.log(line);
-		}
+		this.output.print(formatConsole(record), CONSOLE_LEVELS[level].level);
 	}
 }

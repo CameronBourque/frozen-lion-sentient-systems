@@ -6,6 +6,7 @@ import os from "node:os";
 import path from "node:path";
 import type { SDKMessage } from "@anthropic-ai/claude-agent-sdk";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { runPause } from "../../../src/agents/pause.js";
 import { anthropicAgentSdkRunner } from "../../../src/agents/runners/anthropic-agent-sdk-runner.js";
 import { type LoopContext, playTurn } from "../../../src/agents/loop.js";
 import { NUDGE } from "../../../src/agents/runners/shared.js";
@@ -62,6 +63,7 @@ function context(fake: FakeQuery, limits: Partial<Limits> = {}, model: ModelSett
 		journalEntries: 5,
 		limits: () => ({ ...DEFAULT_LIMITS, ...limits }),
 		runSpend: noSpend(),
+		pause: runPause(),
 		now: () => new Date("2026-11-27T12:00:00Z"),
 	};
 }
@@ -407,4 +409,24 @@ test("a run at its token limit stops the run without an end turn", async () => {
 
 	expect(result).toEqual({ ended: false, reason: "The run reached the tokens per run limit of 50", stopRun: true });
 	expect(forcedEnds()).toEqual([]);
+});
+
+test("a pause holds the next tool call in the hook, which waits up to a day, until the resume", async () => {
+	endTurnGoesThrough();
+
+	const pause = runPause();
+	const fake = fakeQuery({ calls: [END_TURN] });
+
+	pause.pause();
+
+	const turn = playTurn(await testAgent(client, logger, folder), { ...context(fake), pause });
+
+	await vi.waitFor(() => expect(fake.options).toHaveLength(1));
+	await new Promise((resolve) => setTimeout(resolve, 20));
+	expect(lua().some((text) => text.includes("EndTurn"))).toBe(false);
+	expect(fake.options[0].hooks?.PreToolUse?.[0].timeout).toBe(24 * 60 * 60);
+
+	pause.resume();
+
+	expect(await turn).toEqual({ ended: true });
 });

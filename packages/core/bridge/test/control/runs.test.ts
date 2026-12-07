@@ -333,6 +333,51 @@ test("in a terminal, a stop keeps the bridge open, and a quit stops the run and 
 	expect(exit).toHaveBeenCalledOnce();
 });
 
+// The phase each exit sees.
+function phasesAtExit(runs: ReturnType<typeof createControl>, exit: ReturnType<typeof vi.fn>): string[] {
+	const phases: string[] = [];
+
+	exit.mockImplementation(() => {
+		phases.push(runs.status().phase);
+	});
+
+	return phases;
+}
+
+test("a quit exits before the run goes idle", async () => {
+	const { control: runs, exit } = control({ exitAfterStop: false });
+	const phases = phasesAtExit(runs, exit);
+
+	await runs.start();
+	await runs.quit("q was pressed");
+
+	expect(phases).toEqual(["stopping"]);
+});
+
+test("a quit while a stop is in progress exits before the run goes idle", async () => {
+	const { control: runs, exit } = control({ exitAfterStop: false });
+	const phases = phasesAtExit(runs, exit);
+
+	await runs.start();
+
+	const stopping = runs.stop("x was pressed");
+
+	await runs.quit("Ctrl+C was pressed");
+	await stopping;
+
+	expect(phases).toEqual(["stopping"]);
+});
+
+test("a stop with exitAfterStop exits before the run goes idle", async () => {
+	const { control: runs, exit } = control();
+	const phases = phasesAtExit(runs, exit);
+
+	await runs.start();
+	await runs.stop("Ctrl+C was pressed");
+
+	expect(phases).toEqual(["stopping"]);
+});
+
 test("a stop called while the run stops resolves once the run has stopped", async () => {
 	const { control: runs } = control({ exitAfterStop: false });
 
@@ -382,6 +427,84 @@ test("a start while a run plays does nothing", async () => {
 
 	expect(await runs.start()).toBe(true);
 	expect(sent().filter((lua) => lua === "SentientSystems_Resync()")).toHaveLength(1);
+});
+
+describe("pause", () => {
+	const FORCED_STASH = `SentientSystems_Stash(${FORCED_END})`;
+
+	// Gives the turn time to move on, if the pause doesn't hold it.
+	const settle = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 20));
+
+	test("holds the run's turn until the resume, and logs both", async () => {
+		const info = vi.spyOn(logger, "info");
+		const { control: runs } = control({ exitAfterStop: false });
+
+		await runs.start();
+		runs.pause();
+		runs.onEvent(TURN_3);
+		await settle();
+
+		expect(runs.status().phase).toBe("paused");
+		expect(sent()).not.toContain(FORCED_STASH);
+
+		runs.resume();
+
+		await vi.waitFor(() => expect(sent()).toContain(FORCED_STASH));
+		expect(runs.status().phase).toBe("running");
+		expect(info).toHaveBeenCalledWith("paused", expect.any(String));
+		expect(info).toHaveBeenCalledWith("resumed", expect.any(String));
+	});
+
+	test("does nothing with no run, and a repeat pause or resume changes nothing", async () => {
+		const { control: runs } = control({ exitAfterStop: false });
+		const phases: string[] = [];
+
+		runs.onStatus(({ phase }) => phases.push(phase));
+		runs.pause();
+		runs.resume();
+		await runs.start();
+		runs.resume();
+		runs.pause();
+		runs.pause();
+		runs.resume();
+		runs.resume();
+
+		expect(phases).toEqual(["setup", "running", "paused", "running"]);
+	});
+
+	test("a stop while paused cancels the held turn, and the next run plays unpaused", async () => {
+		const { control: runs } = control({ exitAfterStop: false });
+
+		await runs.start();
+		runs.pause();
+		runs.onEvent(TURN_3);
+		runs.pause();
+		await runs.stop("x was pressed");
+
+		expect(runs.status().phase).toBe("idle");
+		expect(sent()).not.toContain(FORCED_STASH);
+		runs.pause();
+		expect(runs.status().phase).toBe("idle");
+
+		await runs.start();
+		runs.onEvent(TURN_3);
+
+		await vi.waitFor(() => expect(sent()).toContain(FORCED_STASH));
+		expect(runs.status().phase).toBe("running");
+	});
+
+	test("a start while paused does nothing", async () => {
+		answerWithResync({}, {});
+
+		const { control: runs } = control({ exitAfterStop: false });
+
+		await runs.start();
+		runs.pause();
+
+		expect(await runs.start()).toBe(true);
+		expect(runs.status().phase).toBe("paused");
+		expect(sent().filter((lua) => lua === "SentientSystems_Resync()")).toHaveLength(1);
+	});
 });
 
 test("a start before the game connects leaves the resync to the connect", async () => {

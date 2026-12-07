@@ -14,9 +14,11 @@ import type { ToolDefinition } from "../model/client.js";
 import { sectionSizes } from "../state/sizes.js";
 import { type State, modelState, readState } from "../state/state.js";
 import type { TunerClient } from "../tuner/client.js";
+import type { RunPause } from "./pause.js";
 import { turnMessage } from "./prompt.js";
 import type { AgentRunner, Answered, TurnEnd } from "./runners/shared.js";
 import type { Spend } from "./spend.js";
+import { TIME_LIMIT, startTurnClock } from "./turn-clock.js";
 
 // What stays the same for an agent from turn to turn. first is true until
 // its first turn after the bridge starts.
@@ -49,6 +51,8 @@ export interface LoopContext {
 	// Called after each model call adds to runSpend.
 	onSpend?: () => void;
 	now: () => Date;
+	// The run's pause, which the turn clock stands still for.
+	pause: RunPause;
 	// How long a turn waits between checks on a game that doesn't answer.
 	gameWaitMs?: number;
 	// The first wait before a model call is made again after a failure that
@@ -93,10 +97,6 @@ const LIMIT_TEXT: Record<keyof Limits, (limits: Limits) => string> = {
 	tokensPerRun: ({ tokensPerRun }) => `The run reached the tokens per run limit of ${tokensPerRun}`,
 	costPerRun: ({ costPerRun }) => `The run reached the cost per run limit of $${costPerRun}`,
 };
-
-// The abort reason of a turn that reaches its time limit. Any other reason
-// cancels the turn.
-const TIME_LIMIT: keyof Limits = "turnMinutes";
 
 // A turn started again keeps its turn number, so the agent plays it and is
 // told so.
@@ -226,16 +226,15 @@ export async function answerSessions(agent: Agent, context: LoopContext, { signa
 // The turn's signal aborts at the time limit too, so it stops the call in
 // progress. A combined signal takes the reason of the first one to abort.
 async function runInTime(agent: Agent, context: LoopContext, message: string, cancel: AbortSignal | undefined, answered?: Answered): Promise<TurnResult> {
-	const clock = new AbortController();
-	const timer = setTimeout(() => clock.abort(TIME_LIMIT), context.limits().turnMinutes * 60_000);
+	const clock = startTurnClock(context.limits().turnMinutes * 60_000, context.now, context.pause);
 	const signal = cancel === undefined ? clock.signal : AbortSignal.any([cancel, clock.signal]);
 
 	try {
-		const end = await context.runner.runTurn({ agent, message, context, answered }, signal);
+		const end = await context.runner.runTurn({ agent, message, context, answered, clock }, signal);
 
 		return await finishTurn(agent, context, end, signal, answered !== undefined);
 	} finally {
-		clearTimeout(timer);
+		clock.stop();
 	}
 }
 

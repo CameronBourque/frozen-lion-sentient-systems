@@ -4,9 +4,11 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, expect, test } from "vitest";
+import { runPause } from "../../../src/agents/pause.js";
 import { type LoopContext, playTurn } from "../../../src/agents/loop.js";
 import { endTurnOnlyRunner } from "../../../src/agents/runners/end-turn-only-runner.js";
 import { noSpend } from "../../../src/agents/spend.js";
+import { startTurnClock } from "../../../src/agents/turn-clock.js";
 import { DEFAULT_LIMITS } from "../../../src/config.js";
 import { NO_MODEL } from "../../no-model.js";
 import { Logger } from "../../../src/log.js";
@@ -36,7 +38,7 @@ afterEach(() => {
 });
 
 function context(): LoopContext {
-	return { client, logger, runner: endTurnOnlyRunner(), model: NO_MODEL, journalEntries: 5, limits: () => DEFAULT_LIMITS, runSpend: noSpend(), now: () => new Date("2026-11-28T12:00:00Z") };
+	return { client, logger, runner: endTurnOnlyRunner(), model: NO_MODEL, journalEntries: 5, limits: () => DEFAULT_LIMITS, runSpend: noSpend(), pause: runPause(), now: () => new Date("2026-11-28T12:00:00Z") };
 }
 
 function lua(): string[] {
@@ -66,7 +68,10 @@ test("stops the turn when the forced end turn fails", async () => {
 test("sends no end turn after an abort", async () => {
 	answerStash(game, { "SentientSystems_GetState(3)": MINIMAL_STATE });
 
-	const turn = await endTurnOnlyRunner().runTurn({ agent: await testAgent(client, logger, path.join(root, "player-3")), message: "", context: context() }, AbortSignal.abort());
+	const clock = startTurnClock(60_000, context().now, runPause());
+	const turn = await endTurnOnlyRunner().runTurn({ agent: await testAgent(client, logger, path.join(root, "player-3")), message: "", context: context(), clock }, AbortSignal.abort());
+
+	clock.stop();
 
 	expect(turn).toEqual({ aborted: true });
 	expect(lua().some((text) => text.includes("EndTurn"))).toBe(false);

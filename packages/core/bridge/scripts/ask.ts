@@ -4,11 +4,12 @@
 
 import path from "node:path";
 import { isSea } from "node:sea";
+import { consoleOutput } from "../src/console-output.js";
 import { startConfig } from "../src/load-config.js";
 import { Logger } from "../src/log.js";
 import { chooseModel } from "../src/model/choose.js";
 import { type ModelRequest, callModel } from "../src/model/client.js";
-import { askMenu, processTerminal } from "../src/model/menu.js";
+import { closeKeys, processTerminal, terminalAsk } from "../src/model/menu.js";
 import { cachedFacts, factsCachePath } from "../src/model/model-facts.js";
 import { providers } from "../src/model/providers/index.js";
 import { modelTarget } from "../src/model/target.js";
@@ -30,7 +31,9 @@ const REQUEST: ModelRequest = {
 	}],
 };
 
-const logger = new Logger();
+// The console lines, held while the picker asks.
+const output = consoleOutput();
+const logger = new Logger(undefined, undefined, output);
 
 async function main(): Promise<void> {
 	const started = startConfig({ args: process.argv.slice(2), cwd: process.cwd(), execPath: process.execPath, isExecutable: isSea(), env: process.env });
@@ -43,8 +46,9 @@ async function main(): Promise<void> {
 	}
 
 	const { config } = started;
-	const terminal = processTerminal();
-	const ask = process.stdin.isTTY ? (title: string, labels: string[], start: number) => askMenu(title, labels, start, terminal) : undefined;
+	// A Ctrl+C after the picker, while no menu reads keys, exits.
+	const terminal = processTerminal(output, () => process.exit(130));
+	const ask = process.stdin.isTTY ? terminalAsk(terminal) : undefined;
 
 	logger.level = config.logLevel;
 	started.warnings.forEach((warning) => logger.warn("config_warning", warning));
@@ -52,6 +56,10 @@ async function main(): Promise<void> {
 	const offered = providers(path.dirname(started.path), logger);
 
 	const chosen = await chooseModel(config, started.path, logger, { ask, providers: offered, facts: () => cachedFacts(factsCachePath(started.path)) });
+
+	// The picker is the script's only question, so the process can exit once
+	// it ends.
+	closeKeys(terminal);
 
 	if (chosen.result === "cancelled") {
 		return;

@@ -3,14 +3,29 @@
 
 import { reachesLimit } from "../agents/spend.js";
 import { UNSET } from "../config.js";
-import { type Key, type Terminal, readKeys } from "../model/menu.js";
+import type { ConsoleOutput } from "../console-output.js";
+import { type Ask, type AskText, type Key, type Terminal, readKeys } from "../model/menu.js";
+import { dollars, tokenCount } from "./amounts.js";
+import { openLimits } from "./limits-menu.js";
 import type { Control, RunPhase, RunStatus } from "./runs.js";
 
-// exitAtOnce exits with no wait for the Lua command in progress.
+// ask and askText ask a menu and a line of text in the terminal. showStatus
+// prints the status lines again. exitAtOnce exits with no wait for the Lua
+// command in progress.
 export interface ConsoleIo {
-	control: Pick<Control, "start" | "stop" | "quit" | "status" | "onStatus">;
+	control: Pick<Control, "start" | "stop" | "pause" | "resume" | "quit" | "status" | "onStatus" | "setLimits" | "setTurns" | "useConfigValue">;
 	terminal: Terminal;
+	ask: Ask;
+	askText: AskText;
+	showStatus: () => void;
 	exitAtOnce: () => void;
+}
+
+// show prints the status lines now, and stop stops printing them on each
+// change.
+export interface StatusView {
+	show: () => void;
+	stop: () => void;
 }
 
 // The console reads keys, and the bridge stays open between runs, only in a
@@ -38,15 +53,60 @@ async function startRun({ control }: ConsoleIo): Promise<void> {
 	}
 }
 
-// key names the key, with a ctrl+ before it when Ctrl is held. A key with no
-// label stays off the key line. Only a start waits, so the picker it may ask
-// gets the keys, and a stop in progress still takes q and Ctrl+C.
-const KEYS: { key: string; label?: string; press: (io: ConsoleIo) => Promise<void> | void }[] = [
-	{ key: "s", label: "Start", press: startRun },
-	{ key: "x", label: "Stop", press: ({ control }) => {
+// A run that plays pauses while the menu is open, so it spends nothing while
+// its limits change, and resumes when the menu closes, also after an error. A
+// run paused before stays paused. The status lines print again after the
+// menu's last drawing: the resume's status change prints them, or show does.
+// Ctrl+C in the menu means what it means anywhere else in the console, and
+// the run stops still paused.
+async function showLimits(io: ConsoleIo): Promise<void> {
+	const { control } = io;
+	const held = control.status().phase === "running";
+	let closed = true;
+
+	if (held) {
+		control.pause();
+	}
+
+	try {
+		closed = await openLimits(io);
+	} finally {
+		if (closed && held && control.status().phase === "paused") {
+			control.resume();
+		} else if (closed) {
+			io.showStatus();
+		}
+	}
+
+	if (!closed) {
+		interrupt(io);
+	}
+}
+
+// Space plays a paused run on, and pauses any other, which does nothing
+// unless a run plays.
+function togglePause({ control }: ConsoleIo): void {
+	if (control.status().phase === "paused") {
+		control.resume();
+	} else {
+		control.pause();
+	}
+}
+
+// key names the key as readline does, with a ctrl+ before it when Ctrl is
+// held, and shown names it on the key line when the two differ. label names
+// what a press does now, from the status. A key with no label stays off the
+// key line. A key that asks waits, so its menu gets the keys, and a stop in
+// progress still takes q and Ctrl+C.
+const KEYS: { key: string; shown?: string; label?: (status: RunStatus) => string; press: (io: ConsoleIo) => Promise<void> | void }[] = [
+	{ key: "s", label: () => "Start", press: startRun },
+	{ key: "x", label: () => "Stop", press: ({ control }) => {
 		void control.stop("x was pressed");
 	} },
-	{ key: "q", label: "Quit", press: ({ control }) => {
+	{ key: "space", label: ({ phase }) => phase === "paused" ? "Resume" : "Pause", press: togglePause },
+	{ key: "l", label: () => "Limits", press: showLimits },
+	{ key: "return", shown: "enter", label: () => "Status", press: ({ showStatus }) => showStatus() },
+	{ key: "q", label: () => "Quit", press: ({ control }) => {
 		void control.quit("q was pressed");
 	} },
 	{ key: "ctrl+c", press: interrupt },
@@ -58,11 +118,9 @@ const PHASES: Record<RunPhase, string> = {
 	setup: "setting up",
 	idle: "idle",
 	running: "running",
+	paused: "paused",
 	stopping: "stopping",
 };
-
-const tokens = (count: number): string => count.toLocaleString("en-US");
-const dollars = (cost: number): string => `$${cost.toFixed(2)}`;
 
 // Agents play with a model, end each turn with no model, or don't play.
 function agentName(status: RunStatus): string {
@@ -98,7 +156,7 @@ function statusLine(status: RunStatus): string {
 // price never counts a dollar.
 function spendLine(status: RunStatus): string {
 	const { spend, limits: { spending } } = status;
-	const parts = [againstLimit(spend.tokens, spending.tokensPerRun, tokens, " tokens")];
+	const parts = [againstLimit(spend.tokens, spending.tokensPerRun, tokenCount, " tokens")];
 
 	if (spend.cost > 0 || spending.costPerRun !== UNSET) {
 		parts.push(againstLimit(spend.cost, spending.costPerRun, dollars, ""));
@@ -107,27 +165,33 @@ function spendLine(status: RunStatus): string {
 	return `Run spend: ${parts.join(", ")}`;
 }
 
-function keyLine(): string {
-	return KEYS.filter(({ label }) => label !== undefined).map(({ key, label }) => `[${key}] ${label}`).join("   ");
+function keyLine(status: RunStatus): string {
+	return KEYS.flatMap(({ key, shown, label }) => label === undefined ? [] : [`[${shown ?? key}] ${label(status)}`]).join("   ");
 }
 
 function statusLines(status: RunStatus): string[] {
-	return [statusLine(status), spendLine(status), "", keyLine()];
+	return [statusLine(status), spendLine(status), "", keyLine(status)];
 }
 
-// Prints the status lines on each change but the spend, so each model call
-// doesn't print them again. Returns a call that stops it.
-export function showStatus(control: Pick<Control, "onStatus">, write: (text: string) => void): () => void {
-	let shown: string | undefined;
+// Prints the status lines when the phase changes, which changes what the keys
+// do. A new turn, a turn that ends, or a model call prints nothing, since the
+// log lines already name each turn, and Enter prints them on demand. They
+// print through the console output, so a menu holds them.
+export function showStatus(control: Pick<Control, "onStatus" | "status">, print: ConsoleOutput["print"]): StatusView {
+	let shown: RunPhase | undefined;
 
-	return control.onStatus((status) => {
-		const key = JSON.stringify({ ...status, spend: undefined });
+	const printStatus = (status: RunStatus): void => {
+		shown = status.phase;
+		print(`\n${statusLines(status).join("\n")}\n`);
+	};
 
-		if (key !== shown) {
-			shown = key;
-			write(`\n${statusLines(status).join("\n")}\n\n`);
+	const stop = control.onStatus((status) => {
+		if (status.phase !== shown) {
+			printStatus(status);
 		}
 	});
+
+	return { show: () => printStatus(control.status()), stop };
 }
 
 // Reads the keys until the input closes.

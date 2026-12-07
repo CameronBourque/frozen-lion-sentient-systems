@@ -27,9 +27,11 @@ The one name for each thing in this project, and what it means. Use these names 
 | First meeting | The diplomacy session an AI opens when it and the player meet. Its statements depend on who found whom and where | [first-meetings.md](findings/actions/first-meetings.md) |
 | Exit line | The tagged line `GAME_EXIT <turn>` that the core mod prints when the player exits to the main menu | [design/core/mod/lines.md](design/core/mod/lines.md#exit-line) |
 | FireTuner | The SDK's debug program, `FireTuner2.exe`. The FireTuner protocol is the wire protocol it uses | [tuner/protocol.md](findings/tuner/protocol.md) |
+| Full-screen console | The console drawn on the terminal's whole screen, with a log pane that scrolls, a status bar, the key line at the bottom, and menus in a box | [full-screen-console.md](design/core/bridge-window/full-screen-console.md) |
 | Game review | The review after a game ends that finds turning points and blunders from the metrics lines and decision records, and writes lessons for you to review | [game-review.md](design/decision-support/game-review.md) |
 | Gate | The test at the end of a phase. It must pass before the next phase starts | [roadmap/](roadmap/README.md) |
 | Knowledge files | The concept guides, civ notes, opening books, personalities, and sweat level files that teach agents the game | [knowledge-files.md](design/knowledge-files.md) |
+| Line console | The console that prints the log lines and the status lines one after another, and asks the menus in place. The fallback for the full-screen console | [console.md](design/core/bridge-window/console.md) |
 | Load signal | The tagged lines the core mod prints during a load: `LOAD_READY` when the loading screen shows its button, and `GAME_READY <turn>` after the click | [design/core/mod/lines.md](design/core/mod/lines.md#load-signal) |
 | Log record | One entry in the bridge's log: the time, the level, a fixed event name, a message, and any fields. A log file holds one record on each line, as JSON | [logs.md](design/core/logs.md) |
 | Lua state | One Lua environment in the running game, such as `InGame` or `GameCore_Tuner`. The tuner lists the states and runs Lua in one of them. Use "context" only for the `.modinfo` `Context` attribute | [lua/contexts.md](findings/lua/contexts.md) |
