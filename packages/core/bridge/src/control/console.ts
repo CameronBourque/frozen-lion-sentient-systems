@@ -4,13 +4,17 @@
 import { reachesLimit } from "../agents/spend.js";
 import { UNSET } from "../config.js";
 import type { ConsoleOutput } from "../console-output.js";
-import { type Key, type Terminal, readKeys } from "../model/menu.js";
+import { type Ask, type Key, type Terminal, readKeys } from "../model/menu.js";
+import { dollars, tokenCount } from "./amounts.js";
+import { openLimits } from "./limits-menu.js";
 import type { Control, RunPhase, RunStatus } from "./runs.js";
 
-// exitAtOnce exits with no wait for the Lua command in progress.
+// ask asks a menu in the terminal. exitAtOnce exits with no wait for the Lua
+// command in progress.
 export interface ConsoleIo {
 	control: Pick<Control, "start" | "stop" | "quit" | "status" | "onStatus">;
 	terminal: Terminal;
+	ask: Ask;
 	exitAtOnce: () => void;
 }
 
@@ -39,14 +43,22 @@ async function startRun({ control }: ConsoleIo): Promise<void> {
 	}
 }
 
+// Ctrl+C in the menu means what it means anywhere else in the console.
+async function showLimits(io: ConsoleIo): Promise<void> {
+	if (!await openLimits(io)) {
+		interrupt(io);
+	}
+}
+
 // key names the key, with a ctrl+ before it when Ctrl is held. A key with no
-// label stays off the key line. Only a start waits, so the picker it may ask
-// gets the keys, and a stop in progress still takes q and Ctrl+C.
+// label stays off the key line. A key that asks waits, so its menu gets the
+// keys, and a stop in progress still takes q and Ctrl+C.
 const KEYS: { key: string; label?: string; press: (io: ConsoleIo) => Promise<void> | void }[] = [
 	{ key: "s", label: "Start", press: startRun },
 	{ key: "x", label: "Stop", press: ({ control }) => {
 		void control.stop("x was pressed");
 	} },
+	{ key: "l", label: "Limits", press: showLimits },
 	{ key: "q", label: "Quit", press: ({ control }) => {
 		void control.quit("q was pressed");
 	} },
@@ -61,9 +73,6 @@ const PHASES: Record<RunPhase, string> = {
 	running: "running",
 	stopping: "stopping",
 };
-
-const tokens = (count: number): string => count.toLocaleString("en-US");
-const dollars = (cost: number): string => `$${cost.toFixed(2)}`;
 
 // Agents play with a model, end each turn with no model, or don't play.
 function agentName(status: RunStatus): string {
@@ -99,7 +108,7 @@ function statusLine(status: RunStatus): string {
 // price never counts a dollar.
 function spendLine(status: RunStatus): string {
 	const { spend, limits: { spending } } = status;
-	const parts = [againstLimit(spend.tokens, spending.tokensPerRun, tokens, " tokens")];
+	const parts = [againstLimit(spend.tokens, spending.tokensPerRun, tokenCount, " tokens")];
 
 	if (spend.cost > 0 || spending.costPerRun !== UNSET) {
 		parts.push(againstLimit(spend.cost, spending.costPerRun, dollars, ""));

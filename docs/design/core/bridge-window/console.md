@@ -27,23 +27,26 @@ After the first start, `readConsoleKeys` reads the keys in raw mode with `readKe
 - `l` opens the **Limits** menu,
 - `q` stops the run and exits, with `quit()`.
 
-Only `s` waits for its call, so the picker it may ask reads the keys alone. A stop in progress still takes `q` and Ctrl+C.
+`s` and `l` wait for their call, so the picker or the menu they ask reads the keys alone. The other keys don't wait, so a stop in progress still takes `q` and Ctrl+C.
 
 Ctrl+C keeps its meaning, through `interrupt`. One press stops the run and exits, and a press while a run stops exits at once with code 1. Raw mode turns Ctrl+C into a key while the console reads keys, and the bridge gets the signal the rest of the time, so both call `interrupt`.
 
 ## Limits menu
 
-The **Limits** menu is an `askMenu` with one row for each limit in [limits.md](limits.md), with its value, and **Back**:
+`openLimits` in `src/control/limits-menu.ts` asks an `askMenu` with one row for each limit in [limits.md](limits.md), with its value, and **Back**, which Esc chooses. It reads the values from `status()`. The menu scrolls, so **Back** is below the first five rows:
 
 ```
-Limits
+Limits (arrow keys, then Enter, or Esc to go back)
+
 > Stop after turns    10 (set for this session)
   Tokens per turn     no limit
   Tokens per run      2,000,000
   Cost per turn       no limit
   Cost per run        $5.00
-  Back
+  ↓ more
 ```
+
+The console passes the menu in as `ask`, as the picker gets it, so the tests answer it with a fake. Ctrl+C in the menu stops the run and exits, as it does anywhere in the console.
 
 Choosing a row asks for its value, with the unit and the current value, such as "Cost per run in US dollars, blank for no limit". A row with an override also offers **Use config value**. A bad value warns and asks again. Esc or **Back** goes back to the status line.
 
@@ -71,7 +74,8 @@ A menu draws over its last drawing, so a line printed while it asks would break 
 | The status lines print again on each change except the spend | A run's spend changes on each model call, so printing them for it would bury the log lines. The next change shows the spend |
 | One console output holds every console line while a menu asks, rather than the menu drawing again after each line | A run plays while the **Limits** menu is open. A menu drawn again after each log line would jump, and tie the logger to the menu. A held line waits only while the menu is open |
 | The keys are one table of key, label, and call | The key line and the key reader read the same rows, so the line never offers a key that does nothing, and a new key is one row |
-| The key reader stops while a start asks | The picker reads the same keys. A reader that kept listening would act on the keys meant for the picker |
+| The key reader stops while a key asks | The picker and the **Limits** menu read the same keys. A reader that kept listening would act on the keys meant for them |
+| The **Limits** menu's rows are a record keyed by limit name | A new limit in [limits.md](limits.md) fails the type check until it has a row, so the menu never leaves one out |
 | One key for each action, and one menu for every limit | The actions fit on one line of keys. The limits grow with the config file, so a menu lists them without a new key for each |
 | Without a terminal or with `--turns`, a stopped run still exits the bridge | Live tests and scripts wait for the exit, and nobody is there to press **Start** |
 | One rule decides both the keys and the exit after a stop | A bridge that reads no keys can't start a run again, and one that reads them must stay open for `s`. Two rules could leave a bridge open with no way to start a run |

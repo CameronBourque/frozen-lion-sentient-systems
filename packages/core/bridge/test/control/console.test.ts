@@ -56,7 +56,7 @@ describe("showStatus", () => {
 			"Sentient Systems   model-a   running   turn 42",
 			"Run spend: 41,200 tokens",
 			"",
-			"[s] Start   [x] Stop   [q] Quit",
+			"[s] Start   [x] Stop   [l] Limits   [q] Quit",
 		]);
 	});
 
@@ -87,14 +87,15 @@ describe("showStatus", () => {
 		];
 
 		expect(printed(statuses)).toEqual([
-			"\nSentient Systems   model-a   running   turn 42\nRun spend: 0 tokens\n\n[s] Start   [x] Stop   [q] Quit\n",
-			"\nSentient Systems   model-a   stopping   turn 42\nRun spend: 100 tokens\n\n[s] Start   [x] Stop   [q] Quit\n",
+			"\nSentient Systems   model-a   running   turn 42\nRun spend: 0 tokens\n\n[s] Start   [x] Stop   [l] Limits   [q] Quit\n",
+			"\nSentient Systems   model-a   stopping   turn 42\nRun spend: 100 tokens\n\n[s] Start   [x] Stop   [l] Limits   [q] Quit\n",
 		]);
 	});
 });
 
-// A control in the phase given, whose start answers as given.
-function fakeIo(phase: RunPhase = "running", started: Promise<boolean> = Promise.resolve(true)): ConsoleIo & { terminal: ReturnType<typeof fakeTerminal> } {
+// A control in the phase given, whose start answers as given, and a menu that
+// answers as given.
+function fakeIo(phase: RunPhase = "running", started: Promise<boolean> = Promise.resolve(true), answer: Promise<number | undefined> = Promise.resolve(0)): ConsoleIo & { terminal: ReturnType<typeof fakeTerminal> } {
 	return {
 		control: {
 			start: vi.fn(() => started),
@@ -104,6 +105,7 @@ function fakeIo(phase: RunPhase = "running", started: Promise<boolean> = Promise
 			onStatus: () => () => undefined,
 		},
 		terminal: fakeTerminal(),
+		ask: vi.fn(() => answer),
 		exitAtOnce: vi.fn(),
 	};
 }
@@ -156,6 +158,34 @@ describe("readConsoleKeys", () => {
 		await close(io, reading);
 
 		expect(io.control.quit).toHaveBeenCalledWith("The picker was closed");
+	});
+
+	test("reads no key while the Limits menu asks, so the menu gets them", async () => {
+		let answer: (row: number) => void = () => undefined;
+		const io = fakeIo("running", undefined, new Promise((resolve) => {
+			answer = resolve;
+		}));
+		const reading = readConsoleKeys(io);
+
+		await press(io, "l");
+		await vi.waitFor(() => expect(io.ask).toHaveBeenCalledOnce());
+
+		expect(io.terminal.input.listenerCount("keypress")).toBe(0);
+
+		answer(5);
+		await close(io, reading);
+
+		expect(io.control.quit).not.toHaveBeenCalled();
+	});
+
+	test("Ctrl+C in the Limits menu quits", async () => {
+		const io = fakeIo("running", undefined, Promise.resolve(undefined));
+		const reading = readConsoleKeys(io);
+
+		await press(io, "l");
+		await close(io, reading);
+
+		expect(io.control.quit).toHaveBeenCalledWith("Ctrl+C was pressed");
 	});
 
 	test("Ctrl+C quits", async () => {

@@ -116,7 +116,7 @@ void control.start().then((go) => {
 	client.connect();
 
 	if (keys) {
-		void readConsoleKeys({ control, terminal, exitAtOnce });
+		void readConsoleKeys({ control, terminal, ask: terminalAsk(terminal), exitAtOnce });
 	}
 
 	if (started.mcp) {
