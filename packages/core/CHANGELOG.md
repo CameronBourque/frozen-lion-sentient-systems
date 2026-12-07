@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.57.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.56.0...core-v0.57.0) (2026-12-07)
+
+
+### Features
+
+* **core:** start and stop runs from the control layer ([#251](https://github.com/CameronBourque/frozen-lion-sentient-systems/issues/251)) ([25a3e9a](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/25a3e9aacf08d8f076252f538fbb16d059100766))
+
 ## [0.56.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.55.1...core-v0.56.0) (2026-12-06)
 
 
