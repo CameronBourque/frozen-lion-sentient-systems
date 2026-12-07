@@ -1,5 +1,6 @@
-// A terminal menu that the arrow keys and Enter answer, with a window that
-// scrolls through a long list. docs/design/core/picker.md has the design.
+// Reads keys in raw mode, and a terminal menu that the arrow keys and Enter
+// answer, with a window that scrolls through a long list.
+// docs/design/core/picker.md has the design.
 
 import { on } from "node:events";
 import { emitKeypressEvents } from "node:readline";
@@ -114,11 +115,10 @@ function drawMenu(terminal: Terminal, lines: string[], previous: number): number
 	return screenRows(lines, terminal.columns());
 }
 
-// Returns the chosen row, or undefined when the user presses Ctrl+C or the
-// input closes.
-export async function askMenu(title: string, labels: string[], start: number, terminal: Terminal): Promise<number | undefined> {
-	let state = startMenu(labels.length, start);
-	let drawn = drawMenu(terminal, menuLines(title, labels, state), 0);
+// Reads keys in raw mode until onKey returns a result, and returns it, or
+// undefined once the input closes. Only one reader runs at a time, so a menu
+// asked between reads gets every key.
+export async function readKeys<T>(terminal: Terminal, onKey: (key: Key | undefined) => T | undefined): Promise<T | undefined> {
 	// Listens before the first await, so no key is missed.
 	const keys = on(terminal.input, "keypress", { close: ["end"] }) as AsyncIterableIterator<[unknown, Key | undefined]>;
 
@@ -128,19 +128,10 @@ export async function askMenu(title: string, labels: string[], start: number, te
 
 	try {
 		for await (const [, key] of keys) {
-			const action = keyAction(key);
+			const result = onKey(key);
 
-			if (action === "cancel") {
-				return undefined;
-			}
-
-			if (action === "choose") {
-				return state.selected;
-			}
-
-			if (action !== undefined) {
-				state = moveMenu(state, labels.length, action);
-				drawn = drawMenu(terminal, menuLines(title, labels, state), drawn);
+			if (result !== undefined) {
+				return result;
 			}
 		}
 
@@ -149,4 +140,33 @@ export async function askMenu(title: string, labels: string[], start: number, te
 		terminal.input.setRawMode(false);
 		terminal.input.pause();
 	}
+}
+
+// Returns the chosen row, or undefined when the user presses Ctrl+C or the
+// input closes.
+export async function askMenu(title: string, labels: string[], start: number, terminal: Terminal): Promise<number | undefined> {
+	let state = startMenu(labels.length, start);
+	let drawn = drawMenu(terminal, menuLines(title, labels, state), 0);
+
+	// The row is wrapped, since a cancel ends the reading with no row.
+	const chosen = await readKeys(terminal, (key) => {
+		const action = keyAction(key);
+
+		if (action === "cancel") {
+			return { row: undefined };
+		}
+
+		if (action === "choose") {
+			return { row: state.selected };
+		}
+
+		if (action !== undefined) {
+			state = moveMenu(state, labels.length, action);
+			drawn = drawMenu(terminal, menuLines(title, labels, state), drawn);
+		}
+
+		return undefined;
+	});
+
+	return chosen?.row;
 }

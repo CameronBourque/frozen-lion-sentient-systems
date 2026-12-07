@@ -19,7 +19,8 @@ import { agentRunner } from "../model/target.js";
 import type { TunerClient } from "../tuner/client.js";
 import { type LimitName, type LimitsStatus, type SessionLimits, type SetLimitsResult, sessionLimits } from "./limits.js";
 
-// onStopped runs once a run has stopped, so the caller can exit.
+// exit closes the bridge. exitAfterStop exits it once any run stops, for a
+// bridge that nobody is there to start again.
 export interface ControlContext {
 	started: Pick<Extract<StartResult, { ok: true }>, "config" | "path" | "mcp" | "endTurnOnly" | "turns">;
 	client: TunerClient;
@@ -27,7 +28,8 @@ export interface ControlContext {
 	knowledge: Knowledge;
 	memory: MemorySource;
 	choose: ChooseIo;
-	onStopped: () => Promise<void> | void;
+	exit: () => Promise<void> | void;
+	exitAfterStop: boolean;
 	now: () => Date;
 }
 
@@ -47,13 +49,16 @@ export interface RunStatus {
 }
 
 // start returns false when the person quits the picker. It does nothing while a
-// run plays or stops, or while the picker asks. onEvent passes the core mod's
+// run plays or stops, or while the picker asks. stop does nothing unless a run
+// plays, and resolves once the run has stopped. quit stops the run, then exits
+// the bridge. onEvent passes the core mod's
 // events to the run's turns. onStatus calls the listener with the status on
 // each change, and returns a call that stops it. setLimits, useConfigValue, and
 // setTurns set the limits for the session, as limits.ts says.
 export interface Control extends Pick<SessionLimits, "setLimits" | "useConfigValue" | "setTurns"> {
 	start: () => Promise<boolean>;
 	stop: (reason: string) => Promise<void>;
+	quit: (reason: string) => Promise<void>;
 	status: () => RunStatus;
 	onStatus: (listener: (status: RunStatus) => void) => () => void;
 	onEvent: (event: CoreEvent) => void;
@@ -106,24 +111,50 @@ export function createControl(context: ControlContext): Control {
 		return () => listeners.delete(listener);
 	};
 
-	// Sends no end turn, so the game waits on the agent's turn, and a restart
-	// resumes it. docs/design/agents/turn-loop/stopping.md has the design.
-	const stop = async (reason: string): Promise<void> => {
-		// A turn that ends while the bridge stops may reach the turn count.
-		if (phase === "stopping") {
-			return;
-		}
+	// A quit after a stop that exits the bridge exits it once.
+	let exiting: Promise<void> | undefined;
 
+	const exit = (): Promise<void> => {
+		exiting ??= Promise.resolve(context.exit());
+
+		return exiting;
+	};
+
+	// Sends no end turn, so the game waits on the agent's turn, and the next
+	// start resumes it. docs/design/agents/turn-loop/stopping.md has the
+	// design.
+	const stopRun = async (reason: string): Promise<void> => {
 		setPhase("stopping");
-		logger.info("stopping", "Stopping once the Lua command in progress ends. Press Ctrl+C again to exit at once.");
+		logger.info("stopping", "Stopping once the Lua command in progress ends. Press Ctrl+C to exit at once.");
 		// Each turn waits for its Lua command, so the caller can close the
 		// client after them. The client stays open for the next run.
 		await agents?.stop();
 		agents = undefined;
 		limits.countAgain();
-		logger.warn("stopped", `Stopped the bridge: ${reason}. The run spent ${describeSpend(runSpend)}`, { reason, ...runSpend });
-		await context.onStopped();
+		logger.warn("stopped", `Stopped the run: ${reason}. The run spent ${describeSpend(runSpend)}`, { reason, ...runSpend });
+
+		if (context.exitAfterStop) {
+			await exit();
+		}
+
 		setPhase("idle");
+	};
+
+	// A turn that ends while the run stops may reach the turn count, and gets
+	// the stop in progress.
+	let stopping = Promise.resolve();
+
+	const stop = (reason: string): Promise<void> => {
+		if (phase === "running") {
+			stopping = stopRun(reason);
+		}
+
+		return stopping;
+	};
+
+	const quit = async (reason: string): Promise<void> => {
+		await stop(reason);
+		await exit();
 	};
 
 	const onTurnEnded = (): void => {
@@ -289,5 +320,5 @@ export function createControl(context: ControlContext): Control {
 		void agents?.onEvent(event);
 	};
 
-	return { start, stop, status, onStatus, onEvent, setLimits, useConfigValue, setTurns };
+	return { start, stop, quit, status, onStatus, onEvent, setLimits, useConfigValue, setTurns };
 }

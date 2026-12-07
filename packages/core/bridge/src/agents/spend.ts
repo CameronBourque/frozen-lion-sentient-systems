@@ -35,7 +35,7 @@ export function addSpend(spend: Spend, usage: Usage, price: Price): void {
 }
 
 // Every check goes through here, since a spend is always at or above UNSET.
-function reaches(spent: number, limit: number): boolean {
+export function reachesLimit(spent: number, limit: number): boolean {
 	return limit !== UNSET && spent >= limit;
 }
 
@@ -43,11 +43,11 @@ function reaches(spent: number, limit: number): boolean {
 export function reachedSpendLimit(spend: Spend, limits: Limits, scope: SpendScope): SpendLimit | undefined {
 	const [tokens, cost] = SPEND_LIMITS[scope];
 
-	if (reaches(spend.tokens, limits[tokens])) {
+	if (reachesLimit(spend.tokens, limits[tokens])) {
 		return tokens;
 	}
 
-	return reaches(spend.cost, limits[cost]) ? cost : undefined;
+	return reachesLimit(spend.cost, limits[cost]) ? cost : undefined;
 }
 
 export function describeSpend(spend: Spend): string {

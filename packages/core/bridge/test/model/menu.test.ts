@@ -1,9 +1,9 @@
 // Tests for model/menu.ts: the window that scrolls, the lines it draws, and
 // the keys that answer it, through a fake terminal.
 
-import { PassThrough } from "node:stream";
 import { describe, expect, test, vi } from "vitest";
-import { type Key, type Terminal, WINDOW_SIZE, askMenu, menuLines, moveMenu, processTerminal, screenRows, startMenu } from "../../src/model/menu.js";
+import { WINDOW_SIZE, askMenu, menuLines, moveMenu, processTerminal, screenRows, startMenu } from "../../src/model/menu.js";
+import { fakeTerminal } from "./fake-terminal.js";
 
 const LONG = Array.from({ length: 25 }, (_, index) => `item ${index}`);
 
@@ -63,28 +63,6 @@ describe("menuLines", () => {
 		expect(lines.at(-1)).toBe("");
 	});
 });
-
-// A terminal whose input takes keypress events, and whose output and raw mode
-// the test reads.
-function fakeTerminal(columns?: number): Terminal & { output: string; raw: boolean[]; press: (key: Key) => void } {
-	const input = Object.assign(new PassThrough(), {
-		setRawMode: (raw: boolean) => {
-			terminal.raw.push(raw);
-		},
-	});
-	const terminal = {
-		input,
-		output: "",
-		raw: [] as boolean[],
-		write: (text: string) => {
-			terminal.output += text;
-		},
-		press: (key: Key) => input.emit("keypress", undefined, key),
-		columns: () => columns,
-	};
-
-	return terminal;
-}
 
 describe("askMenu", () => {
 	test("returns the row chosen with the arrow keys and Enter", async () => {

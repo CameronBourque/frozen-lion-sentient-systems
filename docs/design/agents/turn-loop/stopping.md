@@ -2,13 +2,15 @@
 
 How you stop an agent with the stop key, a turn count, or spending limits, and how it resumes. Part of the [turn loop](README.md).
 
-Every model call costs money, so you can stop the agent at any moment, and spending limits stop it for you. A run is one start of the bridge, or one press of **Start** in the [bridge window](../../core/bridge-window/runs.md).
+Every model call costs money, so you can stop the agent at any moment, and spending limits stop it for you. A run is one press of `s` in the [console](../../core/bridge-window/console.md) or **Start** in the [bridge window](../../core/bridge-window/runs.md), or one start of a bridge that reads no keys.
+
+Each way below stops the run. When the console reads keys, the bridge then stays open, still connected to the game. Otherwise, without a terminal, or with `--turns` or `--mcp`, it exits with code 0, as [console.md](../../core/bridge-window/console.md#without-a-terminal) says.
 
 The bridge stops a run in these ways:
 
-- **Stop key.** Press Ctrl+C in the bridge's console. The bridge aborts the model call in progress, waits for the Lua command in progress, logs `stopped`, and exits with code 0. It sends no end turn, so the game waits on the agent's turn.
+- **Stop key.** Press Ctrl+C in the bridge's console. The bridge aborts the model call in progress, waits for the Lua command in progress, logs `stopped`, and exits with code 0, in a terminal too. It sends no end turn, so the game waits on the agent's turn.
 
-  Each running turn logs `turn_cancelled`, as a turn does when a [game loads](../game-load.md), and no new turn starts. A second Ctrl+C exits at once with code 1.
+  Each running turn logs `turn_cancelled`, as a turn does when a [game loads](../game-load.md), and no new turn starts. Ctrl+C while a run stops, by any cause, exits at once with code 1. The console's `x` key stops the run the same way and keeps the bridge open, and `q` stops it and exits.
 - **Turn count.** `--turns <n>` stops the bridge the same way after the agent ends its n-th turn. Live tests use it to play a fixed number of turns, with `--end-turn-only` when the check needs no model. See [runners](README.md#runners).
 
   The count covers every agent's turns since the run started. A turn ended with force counts, and a skipped or stopped turn doesn't. With `--mcp`, no agent turn ends, so the bridge warns that `--turns` does nothing.
@@ -20,14 +22,14 @@ The bridge stops a run in these ways:
 
   `src/agents/spend.ts` adds each call's input and output tokens, and its cost at `model.price`, to the turn's total and the run's. The loop checks the totals after each model call, so a limit is reached at or above its value, and the last call can go past it. The reply's tool calls don't run.
 
-  When a call reaches a run limit and a turn limit at once, the run limit wins, because a forced end turn would only start the next turn. The turn logs `turn_stopped` with `stopRun`, and the bridge stops.
+  When a call reaches a run limit and a turn limit at once, the run limit wins, because a forced end turn would only start the next turn. The turn logs `turn_stopped` with `stopRun`, and the run stops.
 
   A [plan's usage limit](../../core/subscription-token.md) stops the run the same way, because every later call fails until the plan resets.
 - **A stopped turn.** Any turn that stops without an end turn, or throws, stops the run too, such as a failed model call or a state that can't be read.
 
-  The game waits on the agent, so no turn signal would come to play the turn again, and the bridge would sit idle. A cancelled or skipped turn doesn't stop it.
+  The game waits on the agent, so no turn signal would come to play the turn again, and the run would never end. A cancelled or skipped turn doesn't stop it.
 
-- **Game over.** A [game over line](../../core/mod/lines.md#game-over-lines) stops the bridge as the stop key does: on `GAME_OVER`, or on `AGENT_DEFEATED` once every agent the bridge has played is defeated. The game pauses on its end screen, so no turn signal would come.
+- **Game over.** A [game over line](../../core/mod/lines.md#game-over-lines) stops the run as the stop key does: on `GAME_OVER`, or on `AGENT_DEFEATED` once every agent the bridge has played is defeated. The game pauses on its end screen, so no turn signal would come.
 
   The `final` [metrics lines](../../evaluation/metrics-line.md#turns-and-failures) then say who won and how. A game load forgets both, since the loaded save may come before the end.
 
@@ -35,7 +37,7 @@ Every stop logs the run's total tokens, and its cost when the model has a price,
 
 When a turn stops the run, the `stopped` line points to the turn's `turn_stopped` or `turn_failed` warning instead of repeating its reason, so the reason appears once in the log.
 
-To resume, start the bridge again. [Resync on connect](../../core/bridge.md) prints `AGENT_TURN` for the active turn, and the agent reads the state, which already holds the actions it took before the stop.
+To resume, press `s` in the console, or start the bridge again once it has exited. Each start calls the resync, and on a new bridge [resync on connect](../../core/bridge.md) does. It prints `AGENT_TURN` for the active turn, and the agent reads the state, which already holds the actions it took before the stop.
 
 The limits start at `-1`, so there is no limit until you set one. After the picker, the bridge warns when no spending limit is set, and for each cost limit when `model.price` has no input or output price. The smoke test's measured tokens and cost per turn are a guide.
 
@@ -43,16 +45,16 @@ The limits start at `-1`, so there is no limit until you set one. After the pick
 
 | Decision | Reason |
 | --- | --- |
-| A game over stops the bridge | The game pauses on its end screen, so the bridge would wait for a turn that never comes. A game's end is a valid end to a test playthrough, and the final metrics record it |
-| The stop key aborts the model call and sends no end turn | Stopping costs nothing more, and the turn resumes from the state when the bridge starts again |
+| A game over stops the run | The game pauses on its end screen, so the bridge would wait for a turn that never comes. A game's end is a valid end to a test playthrough, and the final metrics record it |
+| The stop key aborts the model call and sends no end turn | Stopping costs nothing more, and the turn resumes from the state when the next run starts |
 | The stop key cancels a turn the way a game load does | Both end the turn with no end turn and wait for the Lua command in progress, so they share one abort signal, and its reason picks the log text |
 | `--turns` counts every agent's turns, not each agent's own | One agent plays in phase 2, and a live test wants a fixed amount of play, so one count stops one run |
-| A second Ctrl+C exits with code 1 | It may cut off a Lua command, so a script that starts the bridge can tell it apart from a clean stop |
+| Ctrl+C while a run stops exits with code 1 | It may cut off a Lua command, so a script that starts the bridge can tell it apart from a clean stop |
 | The run spending limit counts one run, not one game | A game outlives restarts, so a total per game needs stored totals. Each call's cost is already in the log. [bridge-window/runs.md](../../core/bridge-window/runs.md#decisions) says why a run is one press of **Start** |
 | Spending limits in tokens, dollars, or both, with no limit to start | Users pay in dollars, but neither the AI SDK nor the providers' model lists give a price, so a dollar limit needs a price that the user enters. A token limit needs nothing |
 | `-1` means no spending limit, not a blank string | A user who quotes a limit gets an error that says to drop the quotes. A blank string would make a quoted number look valid. Every check goes through one function in `spend.ts`, which skips `-1` |
 | The loop checks the spend after each model call, not before | A call's tokens are known only once it answers, so a run can go past its limit by at most one call |
 | A reply at a spending limit runs none of its tool calls | The limit means the agent should stop acting. The forced end turn or the stop ends the turn the same way whatever the reply held |
-| Every stopped turn stops the run | The game waits on the agent, and nothing but a restart's resync would play the turn again. An exit shows the problem at once, where an idle bridge hides it |
+| Every stopped turn stops the run | The game waits on the agent, and nothing but a new start's resync would play the turn again. The `stopped` line and the status show the problem at once, where a run waiting for a turn signal hides it |
 | A run stopped by a turn names the turn's warning on its `stopped` line, not the reason | The `turn_stopped` warning holds the reason, and the evaluator reads it there. Two warnings with the same long reason read as two problems |
 | The warnings come after the picker | The picker may fill in `model.price`, so a cost limit can only be checked once the model is chosen |

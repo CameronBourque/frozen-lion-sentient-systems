@@ -6,6 +6,7 @@ import path from "node:path";
 import { getAsset, getAssetKeys, isSea } from "node:sea";
 import { KEY_VARIABLES } from "./config.js";
 import { onConnect } from "./connect.js";
+import { interrupt, readConsoleKeys, readsKeys, showStatus } from "./control/console.js";
 import { createControl } from "./control/runs.js";
 import { type CoreEvent, readLine } from "./events.js";
 import { onLoadEvent } from "./game-load.js";
@@ -54,6 +55,7 @@ const terminal = processTerminal();
 // Without a terminal, such as a piped input, the bridge can't ask.
 const ask = process.stdin.isTTY ? (title: string, labels: string[], start: number) => askMenu(title, labels, start, terminal) : undefined;
 const offered = providers(path.dirname(started.path), logger);
+const keys = readsKeys(ask !== undefined, started);
 
 const control = createControl({
 	started,
@@ -63,14 +65,23 @@ const control = createControl({
 	memory,
 	choose: { ask, providers: offered, facts: () => cachedFacts(factsCachePath(started.path)) },
 	now: () => new Date(),
-	onStopped: async () => {
+	exit: async () => {
 		client.close();
 		// Closes the MCP server first, so no request is cut off mid-reply.
 		await mcp?.close();
 		logger.closeFile();
 		process.exit(0);
 	},
+	// Nobody is there to start a run again.
+	exitAfterStop: !keys,
 });
+
+// It may cut off a Lua command, so a script can tell it from a clean exit.
+const exitAtOnce = (): void => process.exit(1);
+
+if (keys) {
+	showStatus(control, terminal.write);
+}
 
 const onEvent = (event: CoreEvent): void => {
 	onLoadEvent(event, client, logger, () => logFilePath(started.path, new Date()));
@@ -86,23 +97,24 @@ client.on("disconnected", () => logger.info("disconnected", "Disconnected from t
 // Each load starts a new log file.
 client.on("output", (line) => readLine(line, logger, onEvent));
 
-process.on("SIGINT", () => {
-	if (control.status().phase === "stopping") {
-		process.exit(1);
-	}
-
-	void control.stop("Ctrl+C was pressed");
-});
+// Raw mode turns Ctrl+C into a key while the console reads keys, and the
+// signal comes the rest of the time.
+process.on("SIGINT", () => interrupt({ control, exitAtOnce }));
 
 // No top-level await, because the executable's bundle is CommonJS.
 void control.start().then((go) => {
 	if (!go) {
-		logger.closeFile();
-		process.exit(0);
+		void control.quit("The picker was closed");
+
+		return;
 	}
 
 	logger.info("started", "Sentient Systems bridge. Waiting for the game's tuner. Press Ctrl+C to stop.");
 	client.connect();
+
+	if (keys) {
+		void readConsoleKeys({ control, terminal, exitAtOnce });
+	}
 
 	if (started.mcp) {
 		void startMcpHttp(started.config.mcpPort, { client, player: localPlayer(client), memory, logger }).then((http) => {

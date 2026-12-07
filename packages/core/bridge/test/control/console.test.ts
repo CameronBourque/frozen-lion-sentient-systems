@@ -1,0 +1,191 @@
+// Tests for control/console.ts: the status lines that a fake control's status
+// changes print, and the keys that call it through a fake terminal.
+
+import { describe, expect, test, vi } from "vitest";
+import { type ConsoleIo, interrupt, readConsoleKeys, readsKeys, showStatus } from "../../src/control/console.js";
+import type { RunPhase, RunStatus } from "../../src/control/runs.js";
+import { fakeTerminal } from "../model/fake-terminal.js";
+
+const NO_LIMITS = { tokensPerTurn: -1, tokensPerRun: -1, costPerTurn: -1, costPerRun: -1 };
+
+// A run of model-a on turn 42, with no limits and nothing spent.
+function runStatus(changes: Partial<RunStatus> = {}): RunStatus {
+	return {
+		phase: "running",
+		model: { provider: "openai", id: "model-a", effort: "" },
+		mode: "api-key",
+		turn: 42,
+		spend: { tokens: 0, cost: 0 },
+		limits: { turns: -1, turnsLeft: -1, spending: NO_LIMITS, overrides: [] },
+		...changes,
+	};
+}
+
+// The text each status prints, in order.
+function printed(statuses: RunStatus[]): string[] {
+	const written: string[] = [];
+	let listener: ((status: RunStatus) => void) | undefined;
+	const stop = showStatus({ onStatus: (added) => {
+		listener = added;
+
+		return () => {
+			listener = undefined;
+		};
+	} }, (text) => written.push(text));
+
+	statuses.forEach((status) => listener?.(status));
+	stop();
+
+	return written;
+}
+
+// The status lines one status prints.
+function lines(status: RunStatus): string[] {
+	return printed([status])[0].trim().split("\n");
+}
+
+describe("showStatus", () => {
+	test("counts down the turns left", () => {
+		const limits = { turns: 10, turnsLeft: 3, spending: NO_LIMITS, overrides: ["turns" as const] };
+
+		expect(lines(runStatus({ limits }))[0]).toBe("Sentient Systems   model-a   running   turn 42   3 of 10 turns left");
+	});
+
+	test("leaves out the turns left and the cost with no limit", () => {
+		expect(lines(runStatus({ spend: { tokens: 41200, cost: 0 } }))).toEqual([
+			"Sentient Systems   model-a   running   turn 42",
+			"Run spend: 41,200 tokens",
+			"",
+			"[s] Start   [x] Stop   [q] Quit",
+		]);
+	});
+
+	test("shows the spend against its limits", () => {
+		const spending = { ...NO_LIMITS, tokensPerRun: 2000000, costPerRun: 5 };
+		const status = runStatus({ spend: { tokens: 41200, cost: 0.375 }, limits: { turns: -1, turnsLeft: -1, spending, overrides: [] } });
+
+		expect(lines(status)[1]).toBe("Run spend: 41,200 of 2,000,000 tokens, $0.38 of $5.00");
+	});
+
+	test("marks a spend over its limit", () => {
+		const spending = { ...NO_LIMITS, tokensPerRun: 40000 };
+		const status = runStatus({ spend: { tokens: 41200, cost: 0.38 }, limits: { turns: -1, turnsLeft: -1, spending, overrides: [] } });
+
+		expect(lines(status)[1]).toBe("Run spend: 41,200 of 40,000 tokens (limit reached), $0.38");
+	});
+
+	test("names the agents with no model, and leaves out an unknown turn", () => {
+		expect(lines(runStatus({ phase: "setup", model: undefined, mode: undefined, turn: undefined }))[0]).toBe("Sentient Systems   no model   setting up");
+		expect(lines(runStatus({ phase: "idle", model: undefined, mode: "end-turn-only" }))[0]).toBe("Sentient Systems   end turn only   idle   turn 42");
+	});
+
+	test("prints again on each change but the spend", () => {
+		const statuses = [
+			runStatus(),
+			runStatus({ spend: { tokens: 100, cost: 0 } }),
+			runStatus({ phase: "stopping", spend: { tokens: 100, cost: 0 } }),
+		];
+
+		expect(printed(statuses)).toEqual([
+			"\nSentient Systems   model-a   running   turn 42\nRun spend: 0 tokens\n\n[s] Start   [x] Stop   [q] Quit\n\n",
+			"\nSentient Systems   model-a   stopping   turn 42\nRun spend: 100 tokens\n\n[s] Start   [x] Stop   [q] Quit\n\n",
+		]);
+	});
+});
+
+// A control in the phase given, whose start answers as given.
+function fakeIo(phase: RunPhase = "running", started: Promise<boolean> = Promise.resolve(true)): ConsoleIo & { terminal: ReturnType<typeof fakeTerminal> } {
+	return {
+		control: {
+			start: vi.fn(() => started),
+			stop: vi.fn(() => Promise.resolve()),
+			quit: vi.fn(() => Promise.resolve()),
+			status: () => runStatus({ phase }),
+			onStatus: () => () => undefined,
+		},
+		terminal: fakeTerminal(),
+		exitAtOnce: vi.fn(),
+	};
+}
+
+// A key pressed while no reader listens is lost, as in a real terminal, so a
+// press waits for the next reader.
+async function press(io: ReturnType<typeof fakeIo>, name: string, ctrl = false): Promise<void> {
+	await vi.waitFor(() => expect(io.terminal.input.listenerCount("keypress")).toBe(1));
+	io.terminal.press({ name, ctrl });
+}
+
+// Closes the input, which ends the reading.
+async function close(io: ReturnType<typeof fakeIo>, reading: Promise<void>): Promise<void> {
+	await vi.waitFor(() => expect(io.terminal.input.listenerCount("keypress")).toBe(1));
+	io.terminal.input.emit("end");
+	await reading;
+}
+
+describe("readConsoleKeys", () => {
+	test("s starts, x stops, and q quits, and other keys do nothing", async () => {
+		const io = fakeIo();
+		const reading = readConsoleKeys(io);
+
+		await press(io, "a");
+		io.terminal.input.emit("keypress", "1", undefined);
+		await press(io, "s");
+		await press(io, "x");
+		await press(io, "q");
+		await close(io, reading);
+
+		expect(io.control.start).toHaveBeenCalledOnce();
+		expect(io.control.stop).toHaveBeenCalledWith("x was pressed");
+		expect(io.control.quit).toHaveBeenCalledWith("q was pressed");
+		expect(io.terminal.raw.at(-1)).toBe(false);
+	});
+
+	test("reads no key while a start asks, so its picker gets them, and quits when the picker closes", async () => {
+		let answer: (go: boolean) => void = () => undefined;
+		const io = fakeIo("idle", new Promise((resolve) => {
+			answer = resolve;
+		}));
+		const reading = readConsoleKeys(io);
+
+		await press(io, "s");
+		await vi.waitFor(() => expect(io.control.start).toHaveBeenCalledOnce());
+
+		expect(io.terminal.input.listenerCount("keypress")).toBe(0);
+
+		answer(false);
+		await close(io, reading);
+
+		expect(io.control.quit).toHaveBeenCalledWith("The picker was closed");
+	});
+
+	test("Ctrl+C quits", async () => {
+		const io = fakeIo();
+		const reading = readConsoleKeys(io);
+
+		await press(io, "c", true);
+		await close(io, reading);
+
+		expect(io.control.quit).toHaveBeenCalledWith("Ctrl+C was pressed");
+		expect(io.exitAtOnce).not.toHaveBeenCalled();
+	});
+});
+
+describe("readsKeys", () => {
+	test("reads keys in a terminal, but not with --turns or --mcp", () => {
+		expect(readsKeys(true, { turns: undefined, mcp: false })).toBe(true);
+		expect(readsKeys(false, { turns: undefined, mcp: false })).toBe(false);
+		expect(readsKeys(true, { turns: 1, mcp: false })).toBe(false);
+		expect(readsKeys(true, { turns: undefined, mcp: true })).toBe(false);
+	});
+});
+
+describe("interrupt", () => {
+	test("exits at once while a run stops", () => {
+		const io = fakeIo("stopping");
+
+		interrupt(io);
+
+		expect(io.exitAtOnce).toHaveBeenCalledOnce();
+		expect(io.control.quit).not.toHaveBeenCalled();
+	});
+});
