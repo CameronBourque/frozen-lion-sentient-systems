@@ -36,7 +36,7 @@ afterEach(() => {
 });
 
 function context(): LoopContext {
-	return { client, logger, runner: endTurnOnlyRunner(), model: NO_MODEL, journalEntries: 5, limits: DEFAULT_LIMITS, runSpend: noSpend(), now: () => new Date("2026-11-28T12:00:00Z") };
+	return { client, logger, runner: endTurnOnlyRunner(), model: NO_MODEL, journalEntries: 5, limits: () => DEFAULT_LIMITS, runSpend: noSpend(), now: () => new Date("2026-11-28T12:00:00Z") };
 }
 
 function lua(): string[] {

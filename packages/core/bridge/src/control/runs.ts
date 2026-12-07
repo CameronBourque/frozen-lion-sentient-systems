@@ -136,7 +136,7 @@ export function createControl(context: ControlContext): Control {
 		};
 
 		runSpend = noSpend();
-		agents = turnSignal({ client, logger, runner, model: config.model, journalEntries: config.journalEntries, limits: config.limits, runSpend, now: context.now, knowledge: context.knowledge, memory: context.memory, onTurnEnded, onStopRun, onGameOver, onSpend: changed });
+		agents = turnSignal({ client, logger, runner, model: config.model, journalEntries: config.journalEntries, limits: () => config.limits, runSpend, now: context.now, knowledge: context.knowledge, memory: context.memory, onTurnEnded, onStopRun, onGameOver, onSpend: changed });
 		setPhase("running");
 
 		if (client.isConnected) {

@@ -29,7 +29,7 @@ export function modelClientRunner(target: ModelTarget): AgentRunner {
 // the turn reaches a limit. A reply with no tool call gets a nudge.
 async function converse(run: TurnRun, target: ModelTarget, messages: ModelMessage[]): Promise<TurnEnd> {
 	const { agent, context, signal } = run;
-	const deadline = context.now().getTime() + context.limits.turnMinutes * 60_000;
+	const deadline = context.now().getTime() + context.limits().turnMinutes * 60_000;
 	// Every call of the agent's turns starts with its system prompt and tools,
 	// and every call in a turn with its turn message too, so one key per agent
 	// keeps them in one cache.

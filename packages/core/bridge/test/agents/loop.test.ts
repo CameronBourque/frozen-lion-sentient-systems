@@ -57,7 +57,7 @@ function agent(first = false): Promise<Agent> {
 const CACHE: Cache = (key) => ({ call: { test: { key } } });
 
 function context(model: MockLanguageModelV4, limits: Partial<Limits> = {}, setting: ModelSetting = NO_MODEL): LoopContext {
-	return { client, logger, runner: modelClientRunner({ model, provider: "anthropic", mode: "api-key", effort: "", cache: CACHE }), model: setting, journalEntries: 5, limits: { ...DEFAULT_LIMITS, ...limits }, runSpend: noSpend(), now: () => new Date("2026-11-25T12:00:00Z") };
+	return { client, logger, runner: modelClientRunner({ model, provider: "anthropic", mode: "api-key", effort: "", cache: CACHE }), model: setting, journalEntries: 5, limits: () => ({ ...DEFAULT_LIMITS, ...limits }), runSpend: noSpend(), now: () => new Date("2026-11-25T12:00:00Z") };
 }
 
 function endTurn(id: string, force: boolean): Content {
