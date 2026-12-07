@@ -4,7 +4,7 @@ Show only the keys that act in the run's phase, so the key line never offers a k
 
 ## Tasks
 
-1. **Keys for the phase.** A key's label in the table in `src/control/console.ts` gives no label in a phase where its press does nothing, so the key line leaves the key out. The key still reads, and its press still does nothing there.
+1. **Keys for the phase.** Each row of the table in `src/control/console.ts` names the phases its key acts in. The key line leaves a key out in any other phase, and the key reader passes over its press there. A label takes the phase, since the key line prints again only when the phase changes.
 
    The key line shows these keys in each phase:
 

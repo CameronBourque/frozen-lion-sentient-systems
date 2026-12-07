@@ -66,8 +66,18 @@ describe("showStatus", () => {
 			"Sentient Systems   model-a   running   turn 42",
 			"Run spend: 41,200 tokens",
 			"",
-			"[s] Start   [x] Stop   [space] Pause   [l] Limits   [enter] Status   [q] Quit",
+			"[x] Stop   [space] Pause   [l] Limits   [enter] Status   [q] Quit",
 		]);
+	});
+
+	test.each<[RunPhase, string]>([
+		["setup", "[s] Start   [l] Limits   [enter] Status   [q] Quit"],
+		["idle", "[s] Start   [l] Limits   [enter] Status   [q] Quit"],
+		["running", "[x] Stop   [space] Pause   [l] Limits   [enter] Status   [q] Quit"],
+		["paused", "[x] Stop   [space] Resume   [l] Limits   [enter] Status   [q] Quit"],
+		["stopping", "[l] Limits   [enter] Status   [q] Quit"],
+	])("offers only the keys that act while %s", (phase, keys) => {
+		expect(lines(runStatus({ phase }))[3]).toBe(keys);
 	});
 
 	test("shows the spend against its limits", () => {
@@ -89,9 +99,8 @@ describe("showStatus", () => {
 		expect(lines(runStatus({ phase: "idle", model: undefined, mode: "end-turn-only" }))[0]).toBe("Sentient Systems   end turn only   idle   turn 42");
 	});
 
-	test("shows a paused run, and Space to resume it", () => {
+	test("shows a paused run", () => {
 		expect(lines(runStatus({ phase: "paused" }))[0]).toBe("Sentient Systems   model-a   paused   turn 42");
-		expect(lines(runStatus({ phase: "paused" }))[3]).toBe("[s] Start   [x] Stop   [space] Resume   [l] Limits   [enter] Status   [q] Quit");
 	});
 
 	test("show prints the status lines again, with no change", () => {
@@ -112,8 +121,8 @@ describe("showStatus", () => {
 		];
 
 		expect(printed(statuses)).toEqual([
-			"\nSentient Systems   model-a   running   turn 42\nRun spend: 0 tokens\n\n[s] Start   [x] Stop   [space] Pause   [l] Limits   [enter] Status   [q] Quit\n",
-			"\nSentient Systems   model-a   stopping   turn 42\nRun spend: 100 tokens\n\n[s] Start   [x] Stop   [space] Pause   [l] Limits   [enter] Status   [q] Quit\n",
+			"\nSentient Systems   model-a   running   turn 42\nRun spend: 0 tokens\n\n[x] Stop   [space] Pause   [l] Limits   [enter] Status   [q] Quit\n",
+			"\nSentient Systems   model-a   stopping   turn 42\nRun spend: 100 tokens\n\n[l] Limits   [enter] Status   [q] Quit\n",
 		]);
 	});
 });
@@ -164,22 +173,40 @@ async function close(io: ReturnType<typeof fakeIo>, reading: Promise<void>): Pro
 }
 
 describe("readConsoleKeys", () => {
-	test("s starts, x stops, and q quits, and other keys do nothing", async () => {
-		const io = fakeIo();
-		const reading = readConsoleKeys(io);
+	test("s starts with no run, x stops a run, and q quits, and other keys do nothing", async () => {
+		const idle = fakeIo("idle");
+		const running = fakeIo("running");
+		const readings = [readConsoleKeys(idle), readConsoleKeys(running)];
 
-		await press(io, "a");
-		io.terminal.input.emit("keypress", "1", undefined);
-		await press(io, "s");
-		await press(io, "x");
-		await press(io, "q");
-		await close(io, reading);
+		await press(idle, "a");
+		idle.terminal.input.emit("keypress", "1", undefined);
+		await press(idle, "s");
+		await press(running, "x");
+		await press(running, "q");
+		await close(idle, readings[0]);
+		await close(running, readings[1]);
 
-		expect(io.control.start).toHaveBeenCalledOnce();
-		expect(io.control.stop).toHaveBeenCalledWith("x was pressed");
-		expect(io.control.quit).toHaveBeenCalledWith("q was pressed");
+		expect(idle.control.start).toHaveBeenCalledOnce();
+		expect(running.control.stop).toHaveBeenCalledWith("x was pressed");
+		expect(running.control.quit).toHaveBeenCalledWith("q was pressed");
 		// Raw mode turns on once and stays on between the keys.
-		expect(io.terminal.raw).toEqual([true]);
+		expect(idle.terminal.raw).toEqual([true]);
+	});
+
+	test("passes over a key in a phase where the key line leaves it out", async () => {
+		const idle = fakeIo("idle");
+		const running = fakeIo("running");
+		const readings = [readConsoleKeys(idle), readConsoleKeys(running)];
+
+		await press(idle, "x");
+		await press(idle, "space");
+		await press(running, "s");
+		await close(idle, readings[0]);
+		await close(running, readings[1]);
+
+		expect(idle.control.stop).not.toHaveBeenCalled();
+		expect(idle.control.pause).not.toHaveBeenCalled();
+		expect(running.control.start).not.toHaveBeenCalled();
 	});
 
 	test("Space pauses a run that plays, and resumes a paused one", async () => {
