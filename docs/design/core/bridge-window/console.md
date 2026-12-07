@@ -13,6 +13,13 @@ Run spend: 41,200 tokens, $0.38 of $5.00
 [s] Start   [x] Stop   [l] Limits   [q] Quit
 ```
 
+`showStatus` in `src/control/console.ts` prints the status line and the spend line again on each status change except a change in spend alone, so a model call doesn't print them. They print below the log lines and aren't pinned to the bottom of the terminal.
+
+- The status line names the model, or "end turn only", or "no model" when agents can't play. It leaves out the turn until a turn signal names one, and the turns left when no turn count is set.
+- The spend line shows the run's tokens, and its cost once there is one or a cost limit is set, since a model with no price never counts a dollar. Each part shows its run limit when one is set, and "(limit reached)" once the spend reaches it.
+
+The keys:
+
 - `s` starts or resumes a [run](runs.md),
 - `x` stops the run and keeps the bridge open,
 - `l` opens the **Limits** menu,
@@ -44,5 +51,6 @@ Without a terminal, or with `--turns`, the bridge starts a run at once and exits
 
 | Decision | Reason |
 | --- | --- |
+| The status lines print again on each change except the spend | A run's spend changes on each model call, so printing them for it would bury the log lines. The next change shows the spend |
 | One key for each action, and one menu for every limit | The actions fit on one line of keys. The limits grow with the config file, so a menu lists them without a new key for each |
 | Without a terminal or with `--turns`, a stopped run still exits the bridge | Live tests and scripts wait for the exit, and nobody is there to press **Start** |
