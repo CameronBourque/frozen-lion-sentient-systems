@@ -4,7 +4,7 @@ Core reads the game, runs every action a player can take, and serves both as MCP
 
 **Gate.** From Claude Code, play 10 turns of a single-player game through the MCP server, with a `reason` on every action.
 
-The gate passed on 2026-11-19, and the phase is done. It made no release of its own: core and the agent players mod release together when phase 2 closes.
+The gate passed on 2026-11-19, and the phase is done.
 
 ## What it proved
 

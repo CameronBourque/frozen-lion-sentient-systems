@@ -20,7 +20,11 @@ What could go wrong, what it would cost, and the fallback. Open questions that a
 - **The tuner closes in online games.** Impact: Advisors can't read your state through the tuner in an online game. Fallback or mitigation: Advisors start in single player.
 
   The core mod still runs online and its prints reach `Lua.log`, so a read-only channel through the log may work. See [advisors.md](design/advisors.md#open-questions). Backup: a hook DLL. Tracked in: [tuner/multiplayer.md](findings/tuner/multiplayer.md#online).
-- **Game state is large.** Impact: Too much state makes turns slow and expensive. Fallback or mitigation: Measure, then trim. Facts go through `read_civilopedia`. Tracked in: [testing.md](design/testing.md#state-size), [phase 2](roadmap/phase-2/README.md).
+- **Game state is large.** Impact: Too much state makes turns slow and expensive. In the MVP gate run the state grew from 13,835 bytes on turn 1 to about 177,000 once the map was revealed, and the tiles were half of it.
+
+  Each byte costs about 0.4 tokens, and each model call sends the turn's state again, so the tokens per turn grew from 248,000 to over 1,000,000.
+
+  Fallback or mitigation: Trim the state, and order it for the cache. Tiles as rows cut the state by a third on turn 103. Facts go through `read_civilopedia`. Tracked in: [testing.md](design/testing.md#state-size), [prompt.md](design/agents/prompt.md#across-turns), [mvp-gate/](findings/agent-runs/mvp-gate/README.md#pauses).
 - **Agent turns may run one after another.** Impact: Several agents can make you wait minutes between your turns. Fallback or mitigation: Handle trivial actions in plain code, run fewer deep reviews, and use smaller models where tests allow. Tracked in: [turn-loop/](design/agents/turn-loop/README.md).
 - **No sweat is hard to steer.** Impact: Models default to reasonable play. Fallback or mitigation: Tune from logs, decision records, and playtests. Tracked in: [sweat-level.md](design/agents/sweat-level.md).
 - **Some map-reveal mods change game data.** Impact: A reveal could leak information to an agent. Fallback or mitigation: Pick a rendering-only reveal and test it. Tracked in: [cover-and-spectator.md](design/agents/cover-and-spectator.md#map-reveal), [phase 6](roadmap/phase-6/README.md).
@@ -42,4 +46,8 @@ What could go wrong, what it would cost, and the fallback. Open questions that a
 - **The Agent SDK's Claude Code binary is large.** Impact: The SDK installs a native binary of about 385 MB on Windows, too big to embed in the bridge executable.
 
   Fallback or mitigation: Point `pathToClaudeCodeExecutable` at the user's installed Claude Code, or ship the binary beside the executable. Decide before the Agent SDK mode ships. Tracked in: [anthropic-agent-sdk-runner.md](design/core/anthropic-agent-sdk-runner.md).
-- **Cost per game.** Impact: Users pay their own API bills. Fallback or mitigation: Measure in phase 2 and publish the results. Spending limits per turn and per run stop the agent, as [turn-loop/stopping.md](design/agents/turn-loop/stopping.md) describes. Tracked in: [distribution.md](design/distribution.md#decisions), [phase 2](roadmap/phase-2/README.md).
+- **Cost per game.** Impact: Users pay their own API bills. The MVP gate run spent 118,716,137 tokens over 199 turns, about 597,000 a turn with 87% read from the cache.
+
+  On a ChatGPT Plus plan that cost nothing, but 5 of its 6 starts ended at the plan's usage limits, and the game used more than a week's usage. An API price per game needs a run with an API key.
+
+  Fallback or mitigation: Publish the measured costs. Spending limits per turn and per run stop the agent, as [turn-loop/stopping.md](design/agents/turn-loop/stopping.md) describes. Trimming the state cuts the tokens per turn. Tracked in: [distribution.md](design/distribution.md#decisions), [mvp-gate/](findings/agent-runs/mvp-gate/README.md#the-game).
