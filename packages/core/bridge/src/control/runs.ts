@@ -17,6 +17,7 @@ import { type ChooseIo, chooseModel } from "../model/choose.js";
 import type { RunMode } from "../model/providers/provider.js";
 import { agentRunner } from "../model/target.js";
 import type { TunerClient } from "../tuner/client.js";
+import { type SessionLimits, sessionLimits } from "./limits.js";
 
 // onStopped runs once a run has stopped, so the caller can exit.
 export interface ControlContext {
@@ -47,8 +48,9 @@ export interface RunStatus {
 // start returns false when the person quits the picker. It does nothing while a
 // run plays or stops, or while the picker asks. onEvent passes the core mod's
 // events to the run's turns. onStatus calls the listener with the status on
-// each change, and returns a call that stops it.
-export interface Control {
+// each change, and returns a call that stops it. setLimits and useConfigValue
+// set the spending limits for the session, as limits.ts says.
+export interface Control extends Pick<SessionLimits, "setLimits" | "useConfigValue"> {
 	start: () => Promise<boolean>;
 	stop: (reason: string) => Promise<void>;
 	status: () => RunStatus;
@@ -70,6 +72,7 @@ export function createControl(context: ControlContext): Control {
 	// Each run counts its own spend, so a run's limits count from its start.
 	let runSpend = noSpend();
 	const listeners = new Set<(status: RunStatus) => void>();
+	const limits = sessionLimits(config.limits);
 
 	const status = (): RunStatus => ({
 		phase,
@@ -136,7 +139,7 @@ export function createControl(context: ControlContext): Control {
 		};
 
 		runSpend = noSpend();
-		agents = turnSignal({ client, logger, runner, model: config.model, journalEntries: config.journalEntries, limits: () => config.limits, runSpend, now: context.now, knowledge: context.knowledge, memory: context.memory, onTurnEnded, onStopRun, onGameOver, onSpend: changed });
+		agents = turnSignal({ client, logger, runner, model: config.model, journalEntries: config.journalEntries, limits: limits.limits, runSpend, now: context.now, knowledge: context.knowledge, memory: context.memory, onTurnEnded, onStopRun, onGameOver, onSpend: changed });
 		setPhase("running");
 
 		if (client.isConnected) {
@@ -157,7 +160,7 @@ export function createControl(context: ControlContext): Control {
 
 		if (built.ok) {
 			// After the picker, which may have filled in the price.
-			spendWarnings(config.limits, config.model.price).forEach((warning) => logger.warn("spend_warning", warning));
+			spendWarnings(limits.limits(), config.model.price).forEach((warning) => logger.warn("spend_warning", warning));
 			runner = built.runner;
 			mode = config.model.mode;
 		} else {
@@ -256,5 +259,5 @@ export function createControl(context: ControlContext): Control {
 		void agents?.onEvent(event);
 	};
 
-	return { start, stop, status, onStatus, onEvent };
+	return { start, stop, status, onStatus, onEvent, setLimits: limits.setLimits, useConfigValue: limits.useConfigValue };
 }

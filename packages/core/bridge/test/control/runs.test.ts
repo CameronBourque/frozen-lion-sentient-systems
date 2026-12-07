@@ -193,6 +193,33 @@ test("a run stops when a turn stops it", async () => {
 	expect(warn).toHaveBeenCalledWith("stopped", expect.stringContaining("A turn stopped the run"), expect.anything());
 });
 
+// The limit is set while the turn reads the game's state, before its first
+// model call.
+test("a spending limit set during a run stops it at the next model call, and writes no config file", async () => {
+	answerStash(game, { "SentientSystems_GetState(3)": MINIMAL_STATE, "SentientSystems_EndTurn(3, false)": { ok: true } });
+
+	const warn = vi.spyOn(logger, "warn");
+	const { control: runs, onStopped, context } = control({ config: pickedConfig(), endTurnOnly: false, choose: { providers: readyOpenAi(endingRunner()) } });
+	const stash = game.onCommand;
+
+	game.onCommand = (stateIndex, lua) => {
+		if (lua.includes("SentientSystems_GetState(3)")) {
+			expect(runs.setLimits({ tokensPerRun: 1 })).toEqual({ ok: true });
+		}
+
+		return stash(stateIndex, lua);
+	};
+
+	await runs.start();
+	runs.onEvent(TURN_3);
+	await stopped(onStopped);
+
+	expect(warn).toHaveBeenCalledWith("turn_stopped", expect.stringContaining("tokens per run limit of 1"), expect.objectContaining({ limit: "tokensPerRun", stopRun: true }));
+	expect(sent()).not.toContain("SentientSystems_Stash(SentientSystems_EndTurn(3, false))");
+	expect(context.started.config.limits.tokensPerRun).toBe(-1);
+	expect(fs.existsSync(context.started.path)).toBe(false);
+});
+
 test("a run stops when the game is over", async () => {
 	const warn = vi.spyOn(logger, "warn");
 	const { control: runs, onStopped } = control();

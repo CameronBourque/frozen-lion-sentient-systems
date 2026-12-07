@@ -6,6 +6,8 @@ The turn count and spending limits that you set in the window or the console for
 
 The window and the console set the same limits through `setLimits` and `setTurns` in the [control layer](control.md): the turn count, and the four spending limits in `limits` in the [config file](../settings.md). The window shows them beside **Start**, with the run's spend.
 
+`sessionLimits` in `src/control/limits.ts` holds the spending limit overrides, and the agent loop reads the limits through it.
+
 - **Overrides.** A limit you set is an override held in memory. It never writes the config file. It lasts until the bridge exits, across runs, and the next start of the bridge reads the config file's values again.
 - **Reset.** Each limit with an override is marked as set for this session, and **Use config value** removes the override.
 - **Checks.** A value goes through the config file's own checks, so a bad value is refused with the same message the config file gets.
