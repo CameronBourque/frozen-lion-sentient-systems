@@ -1,9 +1,10 @@
 // Tests for control/console.ts: the status lines that a fake control's status
-// changes print.
+// changes print, and the keys that call it through a fake terminal.
 
-import { describe, expect, test } from "vitest";
-import { showStatus } from "../../src/control/console.js";
-import type { RunStatus } from "../../src/control/runs.js";
+import { describe, expect, test, vi } from "vitest";
+import { type ConsoleIo, interrupt, readConsoleKeys, showStatus } from "../../src/control/console.js";
+import type { RunPhase, RunStatus } from "../../src/control/runs.js";
+import { fakeTerminal } from "../model/fake-terminal.js";
 
 const NO_LIMITS = { tokensPerTurn: -1, tokensPerRun: -1, costPerTurn: -1, costPerRun: -1 };
 
@@ -54,6 +55,8 @@ describe("showStatus", () => {
 		expect(lines(runStatus({ spend: { tokens: 41200, cost: 0 } }))).toEqual([
 			"Sentient Systems   model-a   running   turn 42",
 			"Run spend: 41,200 tokens",
+			"",
+			"[s] Start   [x] Stop   [q] Quit",
 		]);
 	});
 
@@ -84,8 +87,96 @@ describe("showStatus", () => {
 		];
 
 		expect(printed(statuses)).toEqual([
-			"\nSentient Systems   model-a   running   turn 42\nRun spend: 0 tokens\n\n",
-			"\nSentient Systems   model-a   stopping   turn 42\nRun spend: 100 tokens\n\n",
+			"\nSentient Systems   model-a   running   turn 42\nRun spend: 0 tokens\n\n[s] Start   [x] Stop   [q] Quit\n\n",
+			"\nSentient Systems   model-a   stopping   turn 42\nRun spend: 100 tokens\n\n[s] Start   [x] Stop   [q] Quit\n\n",
 		]);
+	});
+});
+
+// A control in the phase given, whose start answers as given.
+function fakeIo(phase: RunPhase = "running", started: Promise<boolean> = Promise.resolve(true)): ConsoleIo & { terminal: ReturnType<typeof fakeTerminal> } {
+	return {
+		control: {
+			start: vi.fn(() => started),
+			stop: vi.fn(() => Promise.resolve()),
+			quit: vi.fn(() => Promise.resolve()),
+			status: () => runStatus({ phase }),
+			onStatus: () => () => undefined,
+		},
+		terminal: fakeTerminal(),
+		exitAtOnce: vi.fn(),
+	};
+}
+
+// A key pressed while no reader listens is lost, as in a real terminal, so a
+// press waits for the next reader.
+async function press(io: ReturnType<typeof fakeIo>, name: string, ctrl = false): Promise<void> {
+	await vi.waitFor(() => expect(io.terminal.input.listenerCount("keypress")).toBe(1));
+	io.terminal.press({ name, ctrl });
+}
+
+// Closes the input, which ends the reading.
+async function close(io: ReturnType<typeof fakeIo>, reading: Promise<void>): Promise<void> {
+	await vi.waitFor(() => expect(io.terminal.input.listenerCount("keypress")).toBe(1));
+	io.terminal.input.emit("end");
+	await reading;
+}
+
+describe("readConsoleKeys", () => {
+	test("s starts, x stops, and q quits, and other keys do nothing", async () => {
+		const io = fakeIo();
+		const reading = readConsoleKeys(io);
+
+		await press(io, "a");
+		io.terminal.input.emit("keypress", "1", undefined);
+		await press(io, "s");
+		await press(io, "x");
+		await press(io, "q");
+		await close(io, reading);
+
+		expect(io.control.start).toHaveBeenCalledOnce();
+		expect(io.control.stop).toHaveBeenCalledWith("x was pressed");
+		expect(io.control.quit).toHaveBeenCalledWith("q was pressed");
+		expect(io.terminal.raw.at(-1)).toBe(false);
+	});
+
+	test("reads no key while a start asks, so its picker gets them, and quits when the picker closes", async () => {
+		let answer: (go: boolean) => void = () => undefined;
+		const io = fakeIo("idle", new Promise((resolve) => {
+			answer = resolve;
+		}));
+		const reading = readConsoleKeys(io);
+
+		await press(io, "s");
+		await vi.waitFor(() => expect(io.control.start).toHaveBeenCalledOnce());
+
+		expect(io.terminal.input.listenerCount("keypress")).toBe(0);
+
+		answer(false);
+		await close(io, reading);
+
+		expect(io.control.quit).toHaveBeenCalledWith("The picker was closed");
+	});
+
+	test("Ctrl+C quits", async () => {
+		const io = fakeIo();
+		const reading = readConsoleKeys(io);
+
+		await press(io, "c", true);
+		await close(io, reading);
+
+		expect(io.control.quit).toHaveBeenCalledWith("Ctrl+C was pressed");
+		expect(io.exitAtOnce).not.toHaveBeenCalled();
+	});
+});
+
+describe("interrupt", () => {
+	test("exits at once while a run stops", () => {
+		const io = fakeIo("stopping");
+
+		interrupt(io);
+
+		expect(io.exitAtOnce).toHaveBeenCalledOnce();
+		expect(io.control.quit).not.toHaveBeenCalled();
 	});
 });

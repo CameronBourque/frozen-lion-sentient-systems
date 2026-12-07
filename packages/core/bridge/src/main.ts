@@ -6,7 +6,7 @@ import path from "node:path";
 import { getAsset, getAssetKeys, isSea } from "node:sea";
 import { KEY_VARIABLES } from "./config.js";
 import { onConnect } from "./connect.js";
-import { showStatus } from "./control/console.js";
+import { interrupt, readConsoleKeys, showStatus } from "./control/console.js";
 import { createControl } from "./control/runs.js";
 import { type CoreEvent, readLine } from "./events.js";
 import { onLoadEvent } from "./game-load.js";
@@ -64,14 +64,18 @@ const control = createControl({
 	memory,
 	choose: { ask, providers: offered, facts: () => cachedFacts(factsCachePath(started.path)) },
 	now: () => new Date(),
-	onStopped: async () => {
+	exit: async () => {
 		client.close();
 		// Closes the MCP server first, so no request is cut off mid-reply.
 		await mcp?.close();
 		logger.closeFile();
 		process.exit(0);
 	},
+	exitAfterStop: true,
 });
+
+// It may cut off a Lua command, so a script can tell it from a clean exit.
+const exitAtOnce = (): void => process.exit(1);
 
 if (ask !== undefined) {
 	showStatus(control, terminal.write);
@@ -91,23 +95,24 @@ client.on("disconnected", () => logger.info("disconnected", "Disconnected from t
 // Each load starts a new log file.
 client.on("output", (line) => readLine(line, logger, onEvent));
 
-process.on("SIGINT", () => {
-	if (control.status().phase === "stopping") {
-		process.exit(1);
-	}
-
-	void control.stop("Ctrl+C was pressed");
-});
+// Raw mode turns Ctrl+C into a key while the console reads keys, and the
+// signal comes the rest of the time.
+process.on("SIGINT", () => interrupt({ control, exitAtOnce }));
 
 // No top-level await, because the executable's bundle is CommonJS.
 void control.start().then((go) => {
 	if (!go) {
-		logger.closeFile();
-		process.exit(0);
+		void control.quit("The picker was closed");
+
+		return;
 	}
 
 	logger.info("started", "Sentient Systems bridge. Waiting for the game's tuner. Press Ctrl+C to stop.");
 	client.connect();
+
+	if (ask !== undefined) {
+		void readConsoleKeys({ control, terminal, exitAtOnce });
+	}
 
 	if (started.mcp) {
 		void startMcpHttp(started.config.mcpPort, { client, player: localPlayer(client), memory, logger }).then((http) => {

@@ -76,12 +76,14 @@ interface Options {
 	endTurnOnly?: boolean;
 	turns?: number;
 	choose?: Partial<ChooseIo>;
+	exitAfterStop?: boolean;
 }
 
-// A control with no terminal, whose onStopped is a mock. A test can give it a
-// terminal later through its context.
-function control({ config = configWithKeys({}), mcp = false, endTurnOnly = true, turns, choose = {} }: Options = {}): { control: ReturnType<typeof createControl>; onStopped: ReturnType<typeof vi.fn>; context: ControlContext } {
-	const onStopped = vi.fn();
+// A control with no terminal, whose exit is a mock, and that exits after each
+// stop unless the options say not to. A test can give it a terminal later
+// through its context.
+function control({ config = configWithKeys({}), mcp = false, endTurnOnly = true, turns, choose = {}, exitAfterStop = true }: Options = {}): { control: ReturnType<typeof createControl>; exit: ReturnType<typeof vi.fn>; context: ControlContext } {
+	const exit = vi.fn();
 	const context: ControlContext = {
 		started: { config, path: path.join(root, "sentient-systems.yaml"), mcp, endTurnOnly, turns },
 		client,
@@ -89,33 +91,39 @@ function control({ config = configWithKeys({}), mcp = false, endTurnOnly = true,
 		knowledge: new Map(),
 		memory: (playerID) => path.join(root, `player-${playerID}`),
 		choose: { providers: [], facts: () => Promise.resolve({ ok: true, facts: {} }), ...choose },
-		onStopped,
+		exit,
+		exitAfterStop,
 		now: () => new Date("2026-12-07T12:00:00Z"),
 	};
 
-	return { control: createControl(context), onStopped, context };
+	return { control: createControl(context), exit, context };
 }
 
 function sent(): string[] {
 	return game.commands.map(({ lua }) => lua);
 }
 
-// Resolves once onStopped is called.
-function stopped(onStopped: ReturnType<typeof vi.fn>): Promise<void> {
-	return vi.waitFor(() => expect(onStopped).toHaveBeenCalledOnce());
+// Resolves once exit is called.
+function stopped(exit: ReturnType<typeof vi.fn>): Promise<void> {
+	return vi.waitFor(() => expect(exit).toHaveBeenCalledOnce());
+}
+
+// Resolves once a run of a bridge that stays open has stopped.
+function idle(runs: ReturnType<typeof createControl>): Promise<void> {
+	return vi.waitFor(() => expect(runs.status().phase).toBe("idle"));
 }
 
 // A turn short of --turns plays on.
 test("with --end-turn-only, a run ends each turn with force and calls no model", async () => {
 	const info = vi.spyOn(logger, "info");
-	const { control: runs, onStopped } = control({ turns: 2 });
+	const { control: runs, exit } = control({ turns: 2 });
 
 	expect(await runs.start()).toBe(true);
 	runs.onEvent(TURN_3);
 
 	await vi.waitFor(() => expect(sent()).toContain(`SentientSystems_Stash(${FORCED_END})`));
 	expect(info).toHaveBeenCalledWith("end_turn_only", expect.any(String));
-	expect(onStopped).not.toHaveBeenCalled();
+	expect(exit).not.toHaveBeenCalled();
 });
 
 test("with --mcp, no agent plays", async () => {
@@ -161,14 +169,14 @@ test("quitting the picker starts no run", async () => {
 
 test("a run stops at --turns, once, and reports what it spent", async () => {
 	const warn = vi.spyOn(logger, "warn");
-	const { control: runs, onStopped } = control({ turns: 1 });
+	const { control: runs, exit } = control({ turns: 1 });
 
 	await runs.start();
 	runs.onEvent(TURN_3);
-	await stopped(onStopped);
+	await stopped(exit);
 
 	expect(runs.status().phase).toBe("idle");
-	expect(warn).toHaveBeenCalledWith("stopped", "Stopped the bridge: The agents played the turn count of 1. The run spent 0 tokens", { reason: "The agents played the turn count of 1", tokens: 0, cost: 0 });
+	expect(warn).toHaveBeenCalledWith("stopped", "Stopped the run: The agents played the turn count of 1. The run spent 0 tokens", { reason: "The agents played the turn count of 1", tokens: 0, cost: 0 });
 });
 
 // Answers the stash calls for the game turn given, which the next turn
@@ -182,7 +190,7 @@ function onTurn(turn: number): CoreEvent {
 // A count from the run's start would stop after the second turn.
 test("a turn count set during a run counts from there", async () => {
 	const info = vi.spyOn(logger, "info");
-	const { control: runs, onStopped } = control();
+	const { control: runs, exit } = control();
 	const endedTurns = (count: number): Promise<void> => vi.waitFor(() => expect(info.mock.calls.filter(([event]) => event === "turn_ended")).toHaveLength(count));
 
 	await runs.start();
@@ -197,13 +205,13 @@ test("a turn count set during a run counts from there", async () => {
 	expect(runs.status().phase).toBe("running");
 
 	runs.onEvent(onTurn(3));
-	await stopped(onStopped);
+	await stopped(exit);
 });
 
 // A count that went on from the first run would stop after turn 3.
 test("each start counts the turn count again, and a refused count changes nothing", async () => {
 	const info = vi.spyOn(logger, "info");
-	const { control: runs, onStopped } = control({ turns: 2 });
+	const { control: runs } = control({ turns: 2, exitAfterStop: false });
 
 	expect(runs.setTurns(0)).toEqual({ ok: false, errors: ["turns: Write -1 for no limit, or a whole number above 0, with no quotes"] });
 
@@ -211,8 +219,7 @@ test("each start counts the turn count again, and a refused count changes nothin
 	runs.onEvent(onTurn(1));
 	await vi.waitFor(() => expect(info).toHaveBeenCalledWith("turn_ended", expect.any(String), { player: 3, turn: 1 }));
 	runs.onEvent(onTurn(2));
-	await stopped(onStopped);
-	onStopped.mockClear();
+	await idle(runs);
 	await runs.start();
 	runs.onEvent(onTurn(3));
 	await vi.waitFor(() => expect(info).toHaveBeenCalledWith("turn_ended", expect.any(String), { player: 3, turn: 3 }));
@@ -220,39 +227,39 @@ test("each start counts the turn count again, and a refused count changes nothin
 	expect(runs.status().phase).toBe("running");
 
 	runs.onEvent(onTurn(4));
-	await stopped(onStopped);
+	await idle(runs);
 });
 
 test("a turn count of -1 plays on", async () => {
 	const info = vi.spyOn(logger, "info");
-	const { control: runs, onStopped } = control({ turns: 1 });
+	const { control: runs, exit } = control({ turns: 1 });
 
 	runs.setTurns(-1);
 	await runs.start();
 	runs.onEvent(TURN_3);
 	await vi.waitFor(() => expect(info).toHaveBeenCalledWith("turn_ended", expect.any(String), expect.anything()));
 
-	expect(onStopped).not.toHaveBeenCalled();
+	expect(exit).not.toHaveBeenCalled();
 });
 
 test("a stop while the run stops does nothing more", async () => {
-	const { control: runs, onStopped } = control();
+	const { control: runs, exit } = control();
 
 	await runs.start();
 	await Promise.all([runs.stop("Ctrl+C was pressed"), runs.stop("Ctrl+C was pressed")]);
 
-	expect(onStopped).toHaveBeenCalledOnce();
+	expect(exit).toHaveBeenCalledOnce();
 });
 
 test("a run stops when a turn stops it", async () => {
 	answerStash(game, { "SentientSystems_GetState(3)": MINIMAL_STATE, [FORCED_END]: { ok: false, reason: "A diplomacy session is open." } });
 
 	const warn = vi.spyOn(logger, "warn");
-	const { control: runs, onStopped } = control();
+	const { control: runs, exit } = control();
 
 	await runs.start();
 	runs.onEvent(TURN_3);
-	await stopped(onStopped);
+	await stopped(exit);
 
 	expect(warn).toHaveBeenCalledWith("stopped", expect.stringContaining("A turn stopped the run"), expect.anything());
 });
@@ -263,7 +270,7 @@ test("a spending limit set during a run stops it at the next model call, and wri
 	answerStash(game, { "SentientSystems_GetState(3)": MINIMAL_STATE, "SentientSystems_EndTurn(3, false)": { ok: true } });
 
 	const warn = vi.spyOn(logger, "warn");
-	const { control: runs, onStopped, context } = control({ config: pickedConfig(), endTurnOnly: false, choose: { providers: readyOpenAi(endingRunner()) } });
+	const { control: runs, exit, context } = control({ config: pickedConfig(), endTurnOnly: false, choose: { providers: readyOpenAi(endingRunner()) } });
 	const stash = game.onCommand;
 
 	game.onCommand = (stateIndex, lua) => {
@@ -276,7 +283,7 @@ test("a spending limit set during a run stops it at the next model call, and wri
 
 	await runs.start();
 	runs.onEvent(TURN_3);
-	await stopped(onStopped);
+	await stopped(exit);
 
 	expect(warn).toHaveBeenCalledWith("turn_stopped", expect.stringContaining("tokens per run limit of 1"), expect.objectContaining({ limit: "tokensPerRun", stopRun: true }));
 	expect(sent()).not.toContain("SentientSystems_Stash(SentientSystems_EndTurn(3, false))");
@@ -286,23 +293,59 @@ test("a spending limit set during a run stops it at the next model call, and wri
 
 test("a run stops when the game is over", async () => {
 	const warn = vi.spyOn(logger, "warn");
-	const { control: runs, onStopped } = control();
+	const { control: runs, exit } = control();
 
 	await runs.start();
 	runs.onEvent({ type: "game_over", turn: 91, victory: "VICTORY_CULTURE", winners: [3] });
-	await stopped(onStopped);
+	await stopped(exit);
 
 	expect(warn).toHaveBeenCalledWith("stopped", expect.stringContaining("The game ended with VICTORY_CULTURE"), expect.anything());
 });
 
-test("a stop before any run starts stops nothing but still reports it", async () => {
-	const { control: runs, onStopped } = control();
+test("a stop with no run does nothing, and a quit exits", async () => {
+	const warn = vi.spyOn(logger, "warn");
+	const { control: runs, exit } = control();
 
 	runs.onEvent(TURN_3);
-	await runs.stop("Ctrl+C was pressed");
+	await runs.stop("x was pressed");
 
-	expect(onStopped).toHaveBeenCalledOnce();
+	expect(exit).not.toHaveBeenCalled();
+
+	await runs.quit("q was pressed");
+
+	expect(exit).toHaveBeenCalledOnce();
+	expect(warn).not.toHaveBeenCalledWith("stopped", expect.any(String), expect.anything());
 	expect(sent()).toEqual([]);
+});
+
+test("in a terminal, a stop keeps the bridge open, and a quit stops the run and exits once", async () => {
+	const { control: runs, exit } = control({ exitAfterStop: false });
+
+	await runs.start();
+	await runs.stop("x was pressed");
+
+	expect(runs.status().phase).toBe("idle");
+	expect(exit).not.toHaveBeenCalled();
+
+	await runs.start();
+	await Promise.all([runs.quit("q was pressed"), runs.quit("q was pressed")]);
+
+	expect(exit).toHaveBeenCalledOnce();
+});
+
+test("a stop called while the run stops resolves once the run has stopped", async () => {
+	const { control: runs } = control({ exitAfterStop: false });
+
+	await runs.start();
+
+	const first = runs.stop("x was pressed");
+
+	expect(runs.status().phase).toBe("stopping");
+
+	await runs.stop("q was pressed");
+
+	expect(runs.status().phase).toBe("idle");
+	await first;
 });
 
 // The game goes on to turn 2 while no run plays, as an AI's turn would.
@@ -310,15 +353,14 @@ test("a start after a stop plays a new run from the resync's turn, with its own 
 	answerWithResync({ "SentientSystems_GetState(3)": MINIMAL_STATE, "SentientSystems_EndTurn(3, false)": { ok: true } }, { output: ["[SENTIENTSYSTEMS] AGENT_TURN 3 1"] });
 
 	const warn = vi.spyOn(logger, "warn");
-	const { control: runs, onStopped } = control({ config: pickedConfig(), endTurnOnly: false, turns: 1, choose: { providers: readyOpenAi(endingRunner()) } });
+	const { control: runs } = control({ config: pickedConfig(), endTurnOnly: false, turns: 1, choose: { providers: readyOpenAi(endingRunner()) }, exitAfterStop: false });
 
 	await runs.start();
-	await stopped(onStopped);
-	onStopped.mockClear();
+	await idle(runs);
 	answerWithResync({ "SentientSystems_GetState(3)": { ...MINIMAL_STATE, turn: 2 }, "SentientSystems_EndTurn(3, false)": { ok: true } }, { output: ["[SENTIENTSYSTEMS] AGENT_TURN 3 2"] });
 
 	expect(await runs.start()).toBe(true);
-	await stopped(onStopped);
+	await idle(runs);
 
 	const ends = sent().filter((lua) => lua === "SentientSystems_Stash(SentientSystems_EndTurn(3, false))");
 	const spends = warn.mock.calls.filter(([event]) => event === "stopped").map(([, msg]) => msg);
@@ -466,11 +508,11 @@ describe("status", () => {
 		answerWithResync({ "SentientSystems_GetState(3)": MINIMAL_STATE, "SentientSystems_EndTurn(3, false)": { ok: true } }, { output: ["[SENTIENTSYSTEMS] AGENT_TURN 3 1"] });
 
 		const statuses: RunStatus[] = [];
-		const { control: runs, onStopped } = control({ config: pickedConfig(), endTurnOnly: false, turns: 1, choose: { providers: readyOpenAi(endingRunner()) } });
+		const { control: runs, exit } = control({ config: pickedConfig(), endTurnOnly: false, turns: 1, choose: { providers: readyOpenAi(endingRunner()) } });
 
 		runs.onStatus((status) => statuses.push(status));
 		await runs.start();
-		await stopped(onStopped);
+		await stopped(exit);
 
 		const spent = runs.status().spend;
 

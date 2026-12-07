@@ -18,14 +18,16 @@ Run spend: 41,200 tokens, $0.38 of $5.00
 - The status line names the model, or "end turn only", or "no model" when agents can't play. It leaves out the turn until a turn signal names one, and the turns left when no turn count is set.
 - The spend line shows the run's tokens, and its cost once there is one or a cost limit is set, since a model with no price never counts a dollar. Each part shows its run limit when one is set, and "(limit reached)" once the spend reaches it.
 
-The keys:
+After the first start, `readConsoleKeys` reads the keys in raw mode with `readKeys` in `src/model/menu.ts`, which the picker's menus read with too. A table in `console.ts` holds each key with its label and its call, and the key line lists the keys that have a label:
 
-- `s` starts or resumes a [run](runs.md),
+- `s` starts or resumes a [run](runs.md). Closing the picker that a start asks quits, as at startup,
 - `x` stops the run and keeps the bridge open,
 - `l` opens the **Limits** menu,
-- `q` stops the run and exits.
+- `q` stops the run and exits, with `quit()`.
 
-Ctrl+C keeps its meaning. One press stops the run and exits, and a second exits at once.
+Only `s` waits for its call, so the picker it may ask reads the keys alone. A stop in progress still takes `q` and Ctrl+C.
+
+Ctrl+C keeps its meaning, through `interrupt`. One press stops the run and exits, and a press while a run stops exits at once with code 1. Raw mode turns Ctrl+C into a key while the console reads keys, and the bridge gets the signal the rest of the time, so both call `interrupt`.
 
 ## Limits menu
 
@@ -52,5 +54,7 @@ Without a terminal, or with `--turns`, the bridge starts a run at once and exits
 | Decision | Reason |
 | --- | --- |
 | The status lines print again on each change except the spend | A run's spend changes on each model call, so printing them for it would bury the log lines. The next change shows the spend |
+| The keys are one table of key, label, and call | The key line and the key reader read the same rows, so the line never offers a key that does nothing, and a new key is one row |
+| The key reader stops while a start asks | The picker reads the same keys. A reader that kept listening would act on the keys meant for the picker |
 | One key for each action, and one menu for every limit | The actions fit on one line of keys. The limits grow with the config file, so a menu lists them without a new key for each |
 | Without a terminal or with `--turns`, a stopped run still exits the bridge | Live tests and scripts wait for the exit, and nobody is there to press **Start** |
