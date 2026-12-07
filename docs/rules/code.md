@@ -63,6 +63,8 @@ The bridge's TypeScript setup. Why each choice was made is in [design/core/toolc
 - **Pass a script's arguments after `--`.** Write `npm run state -- 1` in docs and comments. In PowerShell, write the `--` as `'--'`: `npm run state '--' 1`.
 
   On Windows, `npm` in PowerShell is the script `npm.ps1`, and PowerShell drops a bare `--` before it calls a script. npm then reads the arguments as its own settings, and the script never gets them. cmd keeps the quotes, so it needs the bare `--`.
+
+  A root script that runs a workspace script that reads arguments ends with `--`, such as `npm run state --workspace packages/core/bridge --`. Without it, the inner `npm run` reads the arguments as its own settings, and a person has to type the `--` twice.
 - **`tsc` only type-checks.** `npm run typecheck` runs it with `noEmit`, as its own CI job. esbuild bundles the release, so nothing uses compiled output.
 - **TypeScript 6 loads no `@types` packages by default.** The bridge `tsconfig.json` lists `"types": ["node"]`. Add a package there when its types are needed.
 - **ES modules, with no namespaces.** Group code by file, and import what each file needs. `declare namespace` in a `.d.ts` file is still allowed, to describe a library's types.
