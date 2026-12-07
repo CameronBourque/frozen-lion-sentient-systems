@@ -3,7 +3,7 @@
 
 import { parseDocument } from "yaml";
 import type { z } from "zod";
-import { describeIssue } from "../errors.js";
+import { describeIssues } from "../errors.js";
 
 export type YamlResult<T> =
 	| { ok: true; data: T }
@@ -21,5 +21,5 @@ export function parseYaml<T>(text: string, schema: z.ZodType<T>): YamlResult<T> 
 
 	return parsed.success
 		? { ok: true, data: parsed.data }
-		: { ok: false, errors: parsed.error.issues.flatMap((issue) => describeIssue(issue, "The file")) };
+		: { ok: false, errors: describeIssues(parsed.error, "The file") };
 }

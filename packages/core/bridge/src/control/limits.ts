@@ -3,11 +3,11 @@
 // the design.
 
 import { z } from "zod";
-import type { SpendLimit } from "../agents/spend.js";
+import { SPEND_LIMIT_NAMES, type SpendLimit, type SpendLimits } from "../agents/spend.js";
 import { COUNT_LIMIT, LIMITS, type Limits, UNSET } from "../config.js";
-import { describeIssue } from "../errors.js";
+import { describeIssues } from "../errors.js";
 
-export type LimitChanges = Partial<Record<SpendLimit, number>>;
+export type LimitChanges = Partial<SpendLimits>;
 
 // The config file has no turn count, so its config value is no count.
 export type LimitName = SpendLimit | "turns";
@@ -22,7 +22,7 @@ export type SetLimitsResult =
 export interface LimitsStatus {
 	turns: number;
 	turnsLeft: number;
-	spending: Pick<Limits, SpendLimit>;
+	spending: SpendLimits;
 	overrides: LimitName[];
 }
 
@@ -38,12 +38,10 @@ export interface SessionLimits {
 	status: () => LimitsStatus;
 }
 
-const SPEND_LIMITS = ["tokensPerTurn", "tokensPerRun", "costPerTurn", "costPerRun"] as const satisfies SpendLimit[];
-
 // Nested under limits, so a refused value gets the message the config file
 // gets for it.
 const CHANGES = z.strictObject({
-	limits: LIMITS.pick({ tokensPerTurn: true, tokensPerRun: true, costPerTurn: true, costPerRun: true }),
+	limits: LIMITS.pick(Object.fromEntries(SPEND_LIMIT_NAMES.map((name) => [name, true])) as Record<SpendLimit, true>),
 });
 
 // A change with a refused value sets none of its values. Nothing writes the
@@ -62,7 +60,7 @@ export function sessionLimits(config: Limits): SessionLimits {
 		const parsed = CHANGES.safeParse({ limits: changes });
 
 		if (!parsed.success) {
-			return { ok: false, errors: parsed.error.issues.flatMap((issue) => describeIssue(issue, "limits")) };
+			return { ok: false, errors: describeIssues(parsed.error, "limits") };
 		}
 
 		// The parsed value fills in the limits the change leaves out, so the
@@ -86,7 +84,7 @@ export function sessionLimits(config: Limits): SessionLimits {
 		const parsed = COUNT_LIMIT.safeParse(count);
 
 		if (!parsed.success) {
-			return { ok: false, errors: parsed.error.issues.flatMap((issue) => describeIssue(issue, "turns")) };
+			return { ok: false, errors: describeIssues(parsed.error, "turns") };
 		}
 
 		turns = count;
@@ -108,12 +106,12 @@ export function sessionLimits(config: Limits): SessionLimits {
 
 	const status = (): LimitsStatus => {
 		const effective = limits();
-		const spendOverrides = SPEND_LIMITS.filter((name) => overrides[name] !== undefined);
+		const spendOverrides = SPEND_LIMIT_NAMES.filter((name) => overrides[name] !== undefined);
 
 		return {
 			turns,
 			turnsLeft: turns === UNSET ? UNSET : Math.max(turns - (ended - from), 0),
-			spending: Object.fromEntries(SPEND_LIMITS.map((name) => [name, effective[name]])) as LimitsStatus["spending"],
+			spending: Object.fromEntries(SPEND_LIMIT_NAMES.map((name) => [name, effective[name]])) as SpendLimits,
 			overrides: turns === UNSET ? spendOverrides : ["turns", ...spendOverrides],
 		};
 	};

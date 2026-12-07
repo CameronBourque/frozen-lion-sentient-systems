@@ -2,17 +2,17 @@
 
 import { describe, expect, test } from "vitest";
 import { z } from "zod";
-import { describeIssue, explainFailure } from "../src/errors.js";
+import { describeIssues, explainFailure } from "../src/errors.js";
 import { TunerLuaError, TunerMissingStateError, TunerTimeoutError } from "../src/tuner/client.js";
 
 // Returns the lines for every issue of parsing value with schema.
 function lines(schema: z.ZodType, value: unknown): string[] {
 	const parsed = schema.safeParse(value);
 
-	return parsed.success ? [] : parsed.error.issues.flatMap((issue) => describeIssue(issue, "the state"));
+	return parsed.success ? [] : describeIssues(parsed.error, "the state");
 }
 
-describe("describeIssue", () => {
+describe("describeIssues", () => {
 	test("names the path of a field", () => {
 		expect(lines(z.object({ a: z.object({ b: z.number() }) }), { a: { b: "1" } })).toEqual(["a.b: Invalid input: expected number, received string"]);
 	});

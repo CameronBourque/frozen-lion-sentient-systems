@@ -44,7 +44,7 @@ test("refuses every bad value at once, and a limit it doesn't set", () => {
 	const session = sessionLimits(CONFIG);
 	const changes = { costPerTurn: 0, tokensPerRun: -2, turnMinutes: 1 } as LimitChanges;
 
-	expect(session.setLimits(changes)).toEqual({ ok: false, errors: ["limits.tokensPerRun: Write -1 for no limit, or a whole number above 0, with no quotes", "limits.costPerTurn: Write -1 for no limit, or a dollar amount above 0, with no quotes", "limits.turnMinutes: Unknown field"] });
+	expect(session.setLimits(changes)).toEqual({ ok: false, errors: ["limits.costPerTurn: Write -1 for no limit, or a dollar amount above 0, with no quotes", "limits.tokensPerRun: Write -1 for no limit, or a whole number above 0, with no quotes", "limits.turnMinutes: Unknown field"] });
 	expect(session.limits()).toEqual(CONFIG);
 });
 
