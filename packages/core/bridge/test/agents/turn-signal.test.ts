@@ -57,7 +57,8 @@ function context(model: MockLanguageModelV4, memory = (playerID: number) => path
 		journalEntries: 5,
 		limits: () => DEFAULT_LIMITS,
 		runSpend: noSpend(),
-		pause: runPause(), now: () => new Date("2026-11-26T12:00:00Z"),
+		pause: runPause(),
+		now: () => new Date("2026-11-26T12:00:00Z"),
 		knowledge: new Map(),
 		memory,
 	};
@@ -517,4 +518,37 @@ test("a stop after an exit to the main menu writes no final metrics", async () =
 	await signal.stop();
 
 	expect(sent()).not.toContain("print(Game.GetCurrentGameTurn())");
+});
+
+test("a turn signal in a pause starts the turn once the run resumes", async () => {
+	const pause = runPause();
+	const model = scripted([endTurn()]);
+
+	pause.pause();
+
+	const turn = turnSignal({ ...context(model), pause }).onEvent(TURN_3);
+
+	await new Promise((resolve) => setTimeout(resolve, 20));
+	expect(sent().some((lua) => lua.includes("SentientSystems_GetState"))).toBe(false);
+
+	pause.resume();
+	await turn;
+
+	expect(sent().some((lua) => lua.includes("SentientSystems_EndTurn(3, false)"))).toBe(true);
+});
+
+test("a stop in a pause cancels the turn that waits for the resume, before any model call", async () => {
+	const pause = runPause();
+	const model = scripted([endTurn()]);
+
+	pause.pause();
+
+	const { onEvent, stop } = turnSignal({ ...context(model), pause });
+	const turn = onEvent(TURN_3);
+
+	await stop();
+	await turn;
+
+	expect(model.doStreamCalls).toHaveLength(0);
+	expect(sent().some((lua) => lua.includes("SentientSystems_EndTurn"))).toBe(false);
 });

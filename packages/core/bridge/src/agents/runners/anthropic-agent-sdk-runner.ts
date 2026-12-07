@@ -11,7 +11,7 @@ import type { ToolOutput } from "../../mcp/in-process.js";
 import type { Usage } from "../../model/client.js";
 import { logModelCall } from "../../model/usage.js";
 import { SERVER_NAME } from "../../mcp/server.js";
-import { type AgentRunner, NUDGE, type TurnEnd, type TurnRun, afterCall, beforeCall, countNoToolCall, spendCall, startRun } from "./shared.js";
+import { type AgentRunner, NUDGE, type TurnEnd, type TurnRun, afterCall, beforeStep, countNoToolCall, spendCall, startRun } from "./shared.js";
 
 // The SDK's query(), or a fake that a test passes in.
 export type QueryFunction = (params: { prompt: AsyncIterable<SDKUserMessage>; options: Options }) => AsyncIterable<SDKMessage>;
@@ -30,6 +30,11 @@ const NO_END_TURN = "The model stopped without calling end_turn";
 // How long the runner reads on after a hook stops the run, for the result
 // that holds the round's output.
 const RESULT_WAIT_MS = 5000;
+
+// How long the SDK lets the PreToolUse hook run, in seconds. The hook waits
+// out a pause, and the SDK lets the call go ahead once a hook times out, so
+// the limit is a day, longer than any pause while someone sets limits.
+const PAUSE_HOOK_SECONDS = 24 * 60 * 60;
 
 // The efforts that leave the SDK's own default.
 const NO_EFFORT = new Set<AgentSdkModel["effort"]>(["", "provider-default"]);
@@ -135,7 +140,7 @@ function queryOptions(sdkRun: SdkRun, { id, effort, env }: AgentSdkModel, url: s
 		env,
 		abortController,
 		hooks: {
-			PreToolUse: [{ hooks: [hook(sdkRun, beforeHook)] }],
+			PreToolUse: [{ hooks: [hook(sdkRun, beforeHook)], timeout: PAUSE_HOOK_SECONDS }],
 			PostToolUse: [{ hooks: [hook(sdkRun, afterHook)] }],
 			PostToolUseFailure: [{ hooks: [hook(sdkRun, afterFailureHook)] }],
 		},
@@ -317,21 +322,22 @@ function prompt(first: string): Prompt {
 	};
 }
 
-// Only the bridge's tools run. After an abort, the call is denied too.
-function beforeHook(sdkRun: SdkRun, input: PreToolUseHookInput): HookOutcome {
-	const aborted = beforeCall(sdkRun.run);
+// Only the bridge's tools run. The hook waits while the run is paused, so the
+// SDK makes no call until the resume. After an abort, the call is denied too.
+async function beforeHook(sdkRun: SdkRun, input: PreToolUseHookInput): HookOutcome {
+	const aborted = await beforeStep(sdkRun.run);
 
 	if (aborted !== undefined) {
 		stopRun(sdkRun, aborted);
 
-		return Promise.resolve({ ...STOP, hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: "The turn was cancelled." } });
+		return { ...STOP, hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: "The turn was cancelled." } };
 	}
 
 	const allowed = input.tool_name.startsWith(TOOL_PREFIX);
 
-	return Promise.resolve({
+	return {
 		hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: allowed ? "allow" : "deny", ...(allowed ? {} : { permissionDecisionReason: OUTSIDE_TOOL }) },
-	});
+	};
 }
 
 function afterHook(sdkRun: SdkRun, input: PostToolUseHookInput): HookOutcome {

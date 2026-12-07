@@ -7,7 +7,7 @@ import type { ModelMessage, ToolModelMessage } from "ai";
 import { callTool } from "../../mcp/in-process.js";
 import { type ModelResult, type ModelTarget, type ToolCall, callModel, clause } from "../../model/client.js";
 import { logModelCall } from "../../model/usage.js";
-import { type AgentRunner, NUDGE, type TurnEnd, type TurnRun, afterCall, beforeCall, countNoToolCall, spendCall, startRun } from "./shared.js";
+import { type AgentRunner, NUDGE, type TurnEnd, type TurnRun, afterCall, beforeStep, countNoToolCall, spendCall, startRun } from "./shared.js";
 
 // The model call failure that stops the run: a plan's usage limit, which fails
 // every call until the plan resets.
@@ -35,6 +35,12 @@ async function converse(run: TurnRun, target: ModelTarget, messages: ModelMessag
 	const cacheKey = `player-${agent.playerID}`;
 
 	for (;;) {
+		const held = await beforeStep(run);
+
+		if (held !== undefined) {
+			return held;
+		}
+
 		const result = await callAgain(run, () => callModel(target, { system: agent.system, messages, tools: agent.definitions, signal, cacheKey }));
 
 		// An aborted call fails, and that failure isn't the model's.
@@ -99,6 +105,10 @@ async function callAgain(run: TurnRun, call: () => Promise<ModelResult>): Promis
 		} catch {
 			return result;
 		}
+
+		// A pause during the wait holds the next call too. An abort in the
+		// pause fails the call at once.
+		await context.pause.wait(signal);
 	}
 }
 
@@ -119,7 +129,7 @@ async function runCalls(run: TurnRun, calls: ToolCall[]): Promise<TurnEnd | Tool
 	const message: ToolModelMessage = { role: "tool", content: [] };
 
 	for (const call of calls) {
-		const aborted = beforeCall(run);
+		const aborted = await beforeStep(run);
 
 		if (aborted !== undefined) {
 			return aborted;

@@ -47,12 +47,21 @@ A pause keeps the run, where a stop ends it. The run's spend and its turn count 
 
 `runPause` in `src/agents/pause.ts` makes the run's pause. The [control layer](../../core/bridge-window/control.md) holds its switch, and each turn of the run reads it through the loop context.
 
-While the run is paused, the [turn clock](failure-handling.md) stands still, so the time in a pause never counts toward `turnMinutes`, and a pause never ends a turn with force. On the resume, the clock counts on from the time it had left.
+While the run is paused, the agent loop starts no new step:
+
+- `play` in `src/agents/turn-signal.ts` waits before a turn starts, answer turns too,
+- `beforeStep` in `src/agents/runners/shared.ts` waits before each model call and each tool call,
+- the model client runner waits again after a wait for a [passing failure](failure-handling.md#passing-failures), before it calls the model again.
+
+A model call in progress finishes, and its spend counts. A stop ends each wait, and the turn is cancelled as the stop key cancels it.
+
+The [turn clock](failure-handling.md) stands still too, so the time in a pause never counts toward `turnMinutes`, and a pause never ends a turn with force. On the resume, the clock counts on from the time it had left.
 
 ## Decisions
 
 | Decision | Reason |
 | --- | --- |
+| A pause holds the run at its next step, and lets a model call in progress finish | An aborted call still costs its tokens, and the agent would make it again after the resume. The step after it waits, so a pause spends at most the call in progress |
 | A pause stops the turn clock | A turn paused while the user sets limits would reach `turnMinutes` and end with force, and the evaluator would count a `turn_forced` that the model never caused |
 | A game over stops the run | The game pauses on its end screen, so the bridge would wait for a turn that never comes. A game's end is a valid end to a test playthrough, and the final metrics record it |
 | The stop key aborts the model call and sends no end turn | Stopping costs nothing more, and the turn resumes from the state when the next run starts |

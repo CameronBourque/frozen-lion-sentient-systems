@@ -34,9 +34,11 @@ The log never copies the SDK's field. The label never holds the key, but CodeQL'
 
 ## Hooks
 
-The hooks are adapters. They play each call through the `beforeCall` and `afterCall` steps that every [runner](../agents/turn-loop/README.md#runners) shares, on a `TurnRun` from `startRun`, so the logs and the limits match the bridge's own loop:
+The hooks are adapters. They play each call through the `beforeStep` and `afterCall` steps that every [runner](../agents/turn-loop/README.md#runners) shares, on a `TurnRun` from `startRun`, so the logs and the limits match the bridge's own loop:
 
-- **`PreToolUse`** calls `beforeCall`, which ends the run after an abort, and denies the call. Otherwise it allows each of the bridge's tools and denies any other.
+- **`PreToolUse`** calls `beforeStep`, which waits while the run is paused, and ends the run after an abort and denies the call. Otherwise it allows each of the bridge's tools and denies any other.
+
+  The SDK lets a call go ahead once its hook times out, so the hook's `timeout` is a day, longer than any pause. The SDK makes no model call while the hook waits.
 - **`PostToolUse`** calls `afterCall` with a success.
 - **`PostToolUseFailure`** calls `afterCall` with the failure's text, so a failed action counts against the retries limit and the run waits for a silent game.
 
@@ -108,6 +110,7 @@ Anthropic's terms bar a third-party app from offering claude.ai login without ap
 
 | Decision | Reason |
 | --- | --- |
+| A pause waits in the `PreToolUse` hook | The SDK makes its model calls itself, and the hook is the only step the bridge runs between them. Holding a tool call there also holds the next model call |
 | `cwd` is the agent's memory folder | The SDK's `cc-plugin-agents-md` plugin loads even with `settingSources: []`. A folder the bridge owns holds no `AGENTS.md`, wherever the user starts the bridge |
 | A **Sign-in** menu when both the key and the login are ready | The binary picks the key over the login on its own, so the user would pay API prices with no sign of it. The menu makes it the user's choice |
 | The tools reach the SDK over HTTP, not as an in-process server | The in-process server needs MCP SDK version 1. HTTP uses the bridge's own server, which the tools check proved |

@@ -79,10 +79,13 @@ function actionTools(definitions: ToolDefinition[]): Set<string> {
 	return new Set(definitions.filter(({ inputSchema }) => inputSchema.properties?.reason !== undefined).map(({ name }) => name));
 }
 
-// After an abort, a call would act in a new game or a stopped run, so it
-// doesn't run. An abort waits for the call in progress, so no Lua command is
-// cut off.
-export function beforeCall({ signal }: TurnRun): TurnEnd | undefined {
+// Runs before each model call and each tool call. It waits while the run is
+// paused, so no step starts in a pause. After an abort, a step would act in a
+// new game or a stopped run, so it doesn't run. An abort waits for the call in
+// progress, so no Lua command is cut off.
+export async function beforeStep({ context, signal }: TurnRun): Promise<TurnEnd | undefined> {
+	await context.pause.wait(signal);
+
 	return signal.aborted ? { aborted: true } : undefined;
 }
 

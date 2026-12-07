@@ -772,3 +772,100 @@ test("the first turn moves memory from another game aside, and later turns read 
 	expect(JSON.stringify(model.doStreamCalls[0].prompt)).toContain("Kept.");
 	expect(fs.existsSync(player.memoryFolder)).toBe(true);
 });
+
+// Pauses the run once a model call answers, before its tool calls run.
+function pauseAfterModelCall(pause: ReturnType<typeof runPause>): void {
+	vi.spyOn(logger, "log").mockImplementation((_level, event) => {
+		if (event === "model_call") {
+			pause.pause();
+		}
+	});
+}
+
+// Gives the turn time to move on, if a pause doesn't hold it.
+const settle = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 20));
+
+test("a pause holds the turn's next model call until the resume", async () => {
+	const pause = runPause();
+	const model = scripted([reply([endTurn("call-1", true)])]);
+
+	pause.pause();
+
+	const turn = playTurn(await agent(), { ...context(model), pause });
+
+	await settle();
+	expect(model.doStreamCalls).toHaveLength(0);
+
+	pause.resume();
+
+	expect(await turn).toEqual({ ended: true });
+});
+
+test("a pause during a model call lets it answer, and holds its tool calls until the resume", async () => {
+	const pause = runPause();
+	const model = scripted([reply([endTurn("call-1", true)])]);
+
+	pauseAfterModelCall(pause);
+
+	const turn = playTurn(await agent(), { ...context(model), pause });
+
+	await settle();
+	expect(model.doStreamCalls).toHaveLength(1);
+	expect(lua().some((text) => text.includes("EndTurn"))).toBe(false);
+
+	pause.resume();
+
+	expect(await turn).toEqual({ ended: true });
+});
+
+test("a stop during a pause cancels the held turn, and sends no end turn", async () => {
+	const pause = runPause();
+	const controller = new AbortController();
+
+	pauseAfterModelCall(pause);
+
+	const turn = playTurn(await agent(), { ...context(scripted([reply([endTurn("call-1", true)])])), pause }, { signal: controller.signal });
+
+	await settle();
+	controller.abort("stop");
+
+	expect(await turn).toEqual({ ended: false, cancelled: true });
+	expect(lua().some((text) => text.includes("EndTurn"))).toBe(false);
+});
+
+test("a pause during a wait for a passing failure holds the next call until the resume", async () => {
+	const pause = runPause();
+	const model = overloaded(1, [reply([endTurn("call-1", true)])]);
+
+	vi.spyOn(logger, "warn").mockImplementation((event) => {
+		if (event === "model_retry") {
+			pause.pause();
+		}
+	});
+
+	const turn = playTurn(await agent(), { ...context(model), pause, retryWaitMs: 1 });
+
+	await settle();
+	expect(model.doStreamCalls).toHaveLength(1);
+
+	pause.resume();
+
+	expect(await turn).toEqual({ ended: true });
+	expect(model.doStreamCalls).toHaveLength(2);
+});
+
+test("a stop in a pause before the first model call cancels the turn, with no model call", async () => {
+	const pause = runPause();
+	const controller = new AbortController();
+	const model = scripted([reply([endTurn("call-1", true)])]);
+
+	pause.pause();
+
+	const turn = playTurn(await agent(), { ...context(model), pause }, { signal: controller.signal });
+
+	await settle();
+	controller.abort("stop");
+
+	expect(await turn).toEqual({ ended: false, cancelled: true });
+	expect(model.doStreamCalls).toHaveLength(0);
+});
