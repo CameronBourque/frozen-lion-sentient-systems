@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.58.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.57.0...core-v0.58.0) (2026-12-07)
+
+
+### Features
+
+* **core:** set limits for a session ([#253](https://github.com/CameronBourque/frozen-lion-sentient-systems/issues/253)) ([c4dddcb](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/c4dddcbbc6c79fd66a60e2a19b1f2f4dda6290b8))
+
 ## [0.57.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.56.0...core-v0.57.0) (2026-12-07)
 
 
