@@ -10,7 +10,7 @@ The console runs the same [control layer](control.md), so it does what the windo
 Sentient Systems   claude-opus-5-5   running   turn 42   3 of 10 turns left
 Run spend: 41,200 tokens, $0.38 of $5.00
 
-[s] Start   [x] Stop   [l] Limits   [q] Quit
+[s] Start   [x] Stop   [space] Pause   [l] Limits   [q] Quit
 ```
 
 `showStatus` in `src/control/console.ts` prints the status line and the spend line again on each status change except a change in spend alone, so a model call doesn't print them. They print below the log lines and aren't pinned to the bottom of the terminal.
@@ -20,10 +20,13 @@ A menu holds them, as [held output](#held-output) says.
 - The status line names the model, or "end turn only", or "no model" when agents can't play. It leaves out the turn until a turn signal names one, and the turns left when no turn count is set.
 - The spend line shows the run's tokens, and its cost once there is one or a cost limit is set, since a model with no price never counts a dollar. Each part shows its run limit when one is set, and "(limit reached)" once the spend reaches it.
 
-After the first start, `readConsoleKeys` reads the keys in raw mode with `readKeys` in `src/model/menu.ts`, which the picker's menus read with too. A table in `console.ts` holds each key with its label and its call, and the key line lists the keys that have a label:
+After the first start, `readConsoleKeys` reads the keys in raw mode with `readKeys` in `src/model/menu.ts`, which the picker's menus read with too.
+
+A table in `console.ts` holds each key with its label and its call. A label comes from the status, so it can name what a press does in the phase. The key line lists the keys that have a label:
 
 - `s` starts or resumes a [run](runs.md). Closing the picker that a start asks quits, as at startup,
-- `x` stops the run and keeps the bridge open,
+- `x` stops the run and keeps the bridge open, also while it is paused,
+- Space [pauses](../../agents/turn-loop/stopping.md#pause) a run that plays, and resumes a paused one, with `pause()` and `resume()`. Its label reads **Pause**, or **Resume** while the run is paused,
 - `l` opens the **Limits** menu,
 - `q` stops the run and exits, with `quit()`.
 
@@ -77,6 +80,7 @@ A menu draws over its last drawing, so a line printed while it asks would break 
 | --- | --- |
 | The status lines print again on each change except the spend | A run's spend changes on each model call, so printing them for it would bury the log lines. The next change shows the spend |
 | One console output holds every console line while a menu asks, rather than the menu drawing again after each line | A run plays while the **Limits** menu is open. A menu drawn again after each log line would jump, and tie the logger to the menu. A held line waits only while the menu is open |
+| One key pauses and resumes, with a label from the status | A pause and a resume never apply at once, so one key covers both and the line stays short. The label names what the next press does, so the key line never offers a pause to a paused run |
 | The keys are one table of key, label, and call | The key line and the key reader read the same rows, so the line never offers a key that does nothing, and a new key is one row |
 | The key reader stops while a key asks | The picker and the **Limits** menu read the same keys. A reader that kept listening would act on the keys meant for them |
 | The **Limits** menu's rows are a record keyed by limit name | A new limit in [limits.md](limits.md) fails the type check until it has a row, so the menu never leaves one out |

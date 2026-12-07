@@ -12,7 +12,7 @@ import type { Control, RunPhase, RunStatus } from "./runs.js";
 // ask and askText ask a menu and a line of text in the terminal. exitAtOnce
 // exits with no wait for the Lua command in progress.
 export interface ConsoleIo {
-	control: Pick<Control, "start" | "stop" | "quit" | "status" | "onStatus" | "setLimits" | "setTurns" | "useConfigValue">;
+	control: Pick<Control, "start" | "stop" | "pause" | "resume" | "quit" | "status" | "onStatus" | "setLimits" | "setTurns" | "useConfigValue">;
 	terminal: Terminal;
 	ask: Ask;
 	askText: AskText;
@@ -51,16 +51,28 @@ async function showLimits(io: ConsoleIo): Promise<void> {
 	}
 }
 
-// key names the key, with a ctrl+ before it when Ctrl is held. A key with no
-// label stays off the key line. A key that asks waits, so its menu gets the
-// keys, and a stop in progress still takes q and Ctrl+C.
-const KEYS: { key: string; label?: string; press: (io: ConsoleIo) => Promise<void> | void }[] = [
-	{ key: "s", label: "Start", press: startRun },
-	{ key: "x", label: "Stop", press: ({ control }) => {
+// Space plays a paused run on, and pauses any other, which does nothing
+// unless a run plays.
+function togglePause({ control }: ConsoleIo): void {
+	if (control.status().phase === "paused") {
+		control.resume();
+	} else {
+		control.pause();
+	}
+}
+
+// key names the key, with a ctrl+ before it when Ctrl is held. label names
+// what a press does now, from the status. A key with no label stays off the
+// key line. A key that asks waits, so its menu gets the keys, and a stop in
+// progress still takes q and Ctrl+C.
+const KEYS: { key: string; label?: (status: RunStatus) => string; press: (io: ConsoleIo) => Promise<void> | void }[] = [
+	{ key: "s", label: () => "Start", press: startRun },
+	{ key: "x", label: () => "Stop", press: ({ control }) => {
 		void control.stop("x was pressed");
 	} },
-	{ key: "l", label: "Limits", press: showLimits },
-	{ key: "q", label: "Quit", press: ({ control }) => {
+	{ key: "space", label: ({ phase }) => phase === "paused" ? "Resume" : "Pause", press: togglePause },
+	{ key: "l", label: () => "Limits", press: showLimits },
+	{ key: "q", label: () => "Quit", press: ({ control }) => {
 		void control.quit("q was pressed");
 	} },
 	{ key: "ctrl+c", press: interrupt },
@@ -119,12 +131,12 @@ function spendLine(status: RunStatus): string {
 	return `Run spend: ${parts.join(", ")}`;
 }
 
-function keyLine(): string {
-	return KEYS.filter(({ label }) => label !== undefined).map(({ key, label }) => `[${key}] ${label}`).join("   ");
+function keyLine(status: RunStatus): string {
+	return KEYS.flatMap(({ key, label }) => label === undefined ? [] : [`[${key}] ${label(status)}`]).join("   ");
 }
 
 function statusLines(status: RunStatus): string[] {
-	return [statusLine(status), spendLine(status), "", keyLine()];
+	return [statusLine(status), spendLine(status), "", keyLine(status)];
 }
 
 // Prints the status lines on each change but the spend, so each model call

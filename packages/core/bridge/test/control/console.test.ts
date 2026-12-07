@@ -56,7 +56,7 @@ describe("showStatus", () => {
 			"Sentient Systems   model-a   running   turn 42",
 			"Run spend: 41,200 tokens",
 			"",
-			"[s] Start   [x] Stop   [l] Limits   [q] Quit",
+			"[s] Start   [x] Stop   [space] Pause   [l] Limits   [q] Quit",
 		]);
 	});
 
@@ -79,8 +79,9 @@ describe("showStatus", () => {
 		expect(lines(runStatus({ phase: "idle", model: undefined, mode: "end-turn-only" }))[0]).toBe("Sentient Systems   end turn only   idle   turn 42");
 	});
 
-	test("shows a paused run", () => {
+	test("shows a paused run, and Space to resume it", () => {
 		expect(lines(runStatus({ phase: "paused" }))[0]).toBe("Sentient Systems   model-a   paused   turn 42");
+		expect(lines(runStatus({ phase: "paused" }))[3]).toBe("[s] Start   [x] Stop   [space] Resume   [l] Limits   [q] Quit");
 	});
 
 	test("prints again on each change but the spend", () => {
@@ -91,8 +92,8 @@ describe("showStatus", () => {
 		];
 
 		expect(printed(statuses)).toEqual([
-			"\nSentient Systems   model-a   running   turn 42\nRun spend: 0 tokens\n\n[s] Start   [x] Stop   [l] Limits   [q] Quit\n",
-			"\nSentient Systems   model-a   stopping   turn 42\nRun spend: 100 tokens\n\n[s] Start   [x] Stop   [l] Limits   [q] Quit\n",
+			"\nSentient Systems   model-a   running   turn 42\nRun spend: 0 tokens\n\n[s] Start   [x] Stop   [space] Pause   [l] Limits   [q] Quit\n",
+			"\nSentient Systems   model-a   stopping   turn 42\nRun spend: 100 tokens\n\n[s] Start   [x] Stop   [space] Pause   [l] Limits   [q] Quit\n",
 		]);
 	});
 });
@@ -104,6 +105,8 @@ function fakeIo(phase: RunPhase = "running", started: Promise<boolean> = Promise
 		control: {
 			start: vi.fn(() => started),
 			stop: vi.fn(() => Promise.resolve()),
+			pause: vi.fn(),
+			resume: vi.fn(),
 			quit: vi.fn(() => Promise.resolve()),
 			status: () => runStatus({ phase }),
 			onStatus: () => () => undefined,
@@ -148,6 +151,22 @@ describe("readConsoleKeys", () => {
 		expect(io.control.stop).toHaveBeenCalledWith("x was pressed");
 		expect(io.control.quit).toHaveBeenCalledWith("q was pressed");
 		expect(io.terminal.raw.at(-1)).toBe(false);
+	});
+
+	test("Space pauses a run that plays, and resumes a paused one", async () => {
+		const running = fakeIo("running");
+		const paused = fakeIo("paused");
+		const readings = [readConsoleKeys(running), readConsoleKeys(paused)];
+
+		await press(running, "space");
+		await press(paused, "space");
+		await close(running, readings[0]);
+		await close(paused, readings[1]);
+
+		expect(running.control.pause).toHaveBeenCalledOnce();
+		expect(running.control.resume).not.toHaveBeenCalled();
+		expect(paused.control.resume).toHaveBeenCalledOnce();
+		expect(paused.control.pause).not.toHaveBeenCalled();
 	});
 
 	test("reads no key while a start asks, so its picker gets them, and quits when the picker closes", async () => {
