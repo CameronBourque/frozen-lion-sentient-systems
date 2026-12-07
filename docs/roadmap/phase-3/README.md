@@ -27,7 +27,7 @@ The `#` column sets the order, and a step's file has no number. A step is one pu
 | 9 | [Window status view](window-status.md) | The page build, the event reader, the status panel, actions, and log lines | `feat(core): show the run status in the bridge window` | |
 | 10 | [Window controls](window-controls.md) | **Start**, **Stop**, and the limits panel | `feat(core): start, stop, and set limits from the bridge window` | |
 | 11 | [Window setup](window-setup.md) | The picker steps, the API key field, and the sign-in | `feat(core): set up the agent in the bridge window` | |
-| 12 | [Installer](installer.md) | The NSIS installer, the app's version, and the release | `feat(core): release the bridge window installer` | |
+| 12 | [Installer](installer.md) | The NSIS installer, the app's version, and the first release for other people | `feat(core): release the bridge window installer` | |
 | 13 | [Phase 3 gate](gate.md) | Pass the gate, and measure the window with the game running | `docs: record the phase 3 gate` | |
 | 14 | [Close out phase 3](close-out.md) | Update the docs, and release core | `docs: close phase 3` | |
 
