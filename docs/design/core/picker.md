@@ -34,6 +34,8 @@ The first row is never the saved model, and the saved model is a row only when i
 
 Each key press draws the menu over the last drawing. A line wider than the terminal wraps onto more rows, such as a model with its price in a narrow panel, so the menu counts the rows each line fills at the terminal's width.
 
+While a menu asks, it holds the console's other lines, as [held output](bridge-window/console.md#held-output) says.
+
 Without a terminal, the bridge plays the saved model in its saved run mode, `model.mode`, and never in another. `savedModelWarning` gives the reason it can't: no model is picked, the provider has no such mode, or the mode's `ready` fails, such as no API key or no saved plan token.
 
 When the saved model can't play, the bridge logs `agents_off` with that reason, keeps running, and plays no turns.

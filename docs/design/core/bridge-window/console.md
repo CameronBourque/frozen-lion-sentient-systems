@@ -1,6 +1,6 @@
 # Console
 
-How the console drives the same control layer as the window: its status line, its keys, and its **Limits** menu. Part of the [bridge window](README.md).
+How the console drives the same control layer as the window: its status line, its keys, its **Limits** menu, and the lines it holds while a menu asks. Part of the [bridge window](README.md).
 
 ## Status line and keys
 
@@ -14,6 +14,8 @@ Run spend: 41,200 tokens, $0.38 of $5.00
 ```
 
 `showStatus` in `src/control/console.ts` prints the status line and the spend line again on each status change except a change in spend alone, so a model call doesn't print them. They print below the log lines and aren't pinned to the bottom of the terminal.
+
+A menu holds them, as [held output](#held-output) says.
 
 - The status line names the model, or "end turn only", or "no model" when agents can't play. It leaves out the turn until a turn signal names one, and the turns left when no turn count is set.
 - The spend line shows the run's tokens, and its cost once there is one or a cost limit is set, since a model with no price never counts a dollar. Each part shows its run limit when one is set, and "(limit reached)" once the spend reaches it.
@@ -45,6 +47,16 @@ Limits
 
 Choosing a row asks for its value, with the unit and the current value, such as "Cost per run in US dollars, blank for no limit". A row with an override also offers **Use config value**. A bad value warns and asks again. Esc or **Back** goes back to the status line.
 
+## Held output
+
+A menu draws over its last drawing, so a line printed while it asks would break the next drawing. A run keeps playing while the **Limits** menu is open, and its log lines and status lines would print over it.
+
+`consoleOutput` in `src/console-output.ts` prints every console line that isn't a menu's own drawing: the logger's lines and the status lines. `askMenu` holds it while it asks, and the lines it holds print in order once the menu closes.
+
+- **What it holds.** Only the console. The logger still writes each record to the log file and to its record listeners as it happens, so the file and the bridge window see no wait.
+- **Streams.** Each line keeps its console call, so held errors and warnings still go to stderr.
+- **Holds.** Each hold returns its own release, and the lines print once every hold is released.
+
 ## Without a terminal
 
 `readsKeys` in `console.ts` decides whether the console reads keys. It reads them in a terminal, unless `--turns` or `--mcp` is given. When it doesn't, the bridge shows no status lines, starts a run at once, and exits when the run stops. Ctrl+C still quits through the signal.
@@ -57,6 +69,7 @@ Choosing a row asks for its value, with the unit and the current value, such as 
 | Decision | Reason |
 | --- | --- |
 | The status lines print again on each change except the spend | A run's spend changes on each model call, so printing them for it would bury the log lines. The next change shows the spend |
+| One console output holds every console line while a menu asks, rather than the menu drawing again after each line | A run plays while the **Limits** menu is open. A menu drawn again after each log line would jump, and tie the logger to the menu. A held line waits only while the menu is open |
 | The keys are one table of key, label, and call | The key line and the key reader read the same rows, so the line never offers a key that does nothing, and a new key is one row |
 | The key reader stops while a start asks | The picker reads the same keys. A reader that kept listening would act on the keys meant for the picker |
 | One key for each action, and one menu for every limit | The actions fit on one line of keys. The limits grow with the config file, so a menu lists them without a new key for each |

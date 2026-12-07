@@ -78,6 +78,17 @@ describe("askMenu", () => {
 		expect(terminal.raw).toEqual([true, false]);
 	});
 
+	test("holds the console's other lines until it closes", async () => {
+		const terminal = fakeTerminal();
+		const answer = askMenu("Pick", ["a"], 0, terminal);
+
+		expect(terminal.holds).toBe(1);
+		terminal.input.emit("end");
+		await answer;
+
+		expect(terminal.holds).toBe(0);
+	});
+
 	test("starts on the saved choice", async () => {
 		const terminal = fakeTerminal();
 		const answer = askMenu("Pick", LONG, 20, terminal);
@@ -175,13 +186,16 @@ describe("screenRows", () => {
 });
 
 describe("processTerminal", () => {
-	test("writes to the process's output, and reads its width", () => {
+	test("writes to the process's output, reads its width, and holds through the console output", () => {
 		const write = vi.spyOn(process.stdout, "write").mockReturnValue(true);
+		const release = vi.fn();
+		const terminal = processTerminal({ hold: () => release });
 
-		processTerminal().write("menu");
+		terminal.write("menu");
 
 		expect(write).toHaveBeenCalledWith("menu");
-		expect(processTerminal().columns()).toBe(process.stdout.columns);
+		expect(terminal.columns()).toBe(process.stdout.columns);
+		expect(terminal.hold()).toBe(release);
 		write.mockRestore();
 	});
 });

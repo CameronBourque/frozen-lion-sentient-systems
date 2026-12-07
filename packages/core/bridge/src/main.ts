@@ -54,7 +54,7 @@ const memory = (playerID: number): string => memoryFolder(started.path, playerID
 // Undefined until the MCP server starts, and without --mcp.
 let mcp: McpHttp | undefined;
 
-const terminal = processTerminal();
+const terminal = processTerminal(output);
 // Without a terminal, such as a piped input, the bridge can't ask.
 const ask = process.stdin.isTTY ? (title: string, labels: string[], start: number) => askMenu(title, labels, start, terminal) : undefined;
 const offered = providers(path.dirname(started.path), logger);

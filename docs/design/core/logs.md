@@ -6,7 +6,7 @@ How the bridge logs: one record for each line, log levels, the home folder hidde
 
 `time` is UTC in ISO 8601 form. `event` is a fixed name for each kind of line, such as `connected`, `core_version`, `turn`, `bad_line`, or `core_error`, so a filter matches the name and not the message.
 
-The console prints the local time and `msg`, with `warning: ` or `error: ` in front, and sends warnings and errors to stderr.
+The console prints the local time and `msg`, with `warning: ` or `error: ` in front, and sends warnings and errors to stderr. It prints through the console output, which holds the lines while a menu asks, as [console.md](bridge-window/console.md#held-output) says.
 
 - **Levels.** From quietest to noisiest, the levels are `error`, `warn`, `info`, `decisions`, and `debug`. `logLevel` in the config file names the noisiest level the logger writes, to the console and to the file alike.
 

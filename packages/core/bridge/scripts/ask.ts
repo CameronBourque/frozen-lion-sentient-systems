@@ -46,7 +46,7 @@ async function main(): Promise<void> {
 	}
 
 	const { config } = started;
-	const terminal = processTerminal();
+	const terminal = processTerminal(output);
 	const ask = process.stdin.isTTY ? (title: string, labels: string[], start: number) => askMenu(title, labels, start, terminal) : undefined;
 
 	logger.level = config.logLevel;

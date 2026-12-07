@@ -4,6 +4,7 @@
 
 import { on } from "node:events";
 import { emitKeypressEvents } from "node:readline";
+import type { ConsoleOutput } from "../console-output.js";
 
 // Small enough for VS Code's default terminal panel, so the terminal itself
 // never scrolls.
@@ -58,18 +59,20 @@ export interface Key {
 
 // The parts of process.stdin and process.stdout the menu uses. columns is
 // read at each drawing, since the user may resize the terminal, and is
-// undefined when the output isn't a terminal.
-export interface Terminal {
+// undefined when the output isn't a terminal. hold holds the console's other
+// lines while a menu asks.
+export interface Terminal extends Pick<ConsoleOutput, "hold"> {
 	input: NodeJS.ReadableStream & { setRawMode: (raw: boolean) => unknown };
 	write: (text: string) => void;
 	columns: () => number | undefined;
 }
 
-export function processTerminal(): Terminal {
+export function processTerminal({ hold }: Pick<ConsoleOutput, "hold">): Terminal {
 	return {
 		input: process.stdin,
 		write: (text) => process.stdout.write(text),
 		columns: () => process.stdout.columns,
+		hold,
 	};
 }
 
@@ -143,8 +146,19 @@ export async function readKeys<T>(terminal: Terminal, onKey: (key: Key | undefin
 }
 
 // Returns the chosen row, or undefined when the user presses Ctrl+C or the
-// input closes.
+// input closes. A line printed while the menu asks would break its next
+// drawing, so the console's other lines wait until it closes.
 export async function askMenu(title: string, labels: string[], start: number, terminal: Terminal): Promise<number | undefined> {
+	const release = terminal.hold();
+
+	try {
+		return await chooseRow(title, labels, start, terminal);
+	} finally {
+		release();
+	}
+}
+
+async function chooseRow(title: string, labels: string[], start: number, terminal: Terminal): Promise<number | undefined> {
 	let state = startMenu(labels.length, start);
 	let drawn = drawMenu(terminal, menuLines(title, labels, state), 0);
 
