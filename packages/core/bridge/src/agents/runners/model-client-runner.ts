@@ -28,15 +28,14 @@ export function modelClientRunner(target: ModelTarget): AgentRunner {
 // Calls the model and runs its tool calls until end_turn goes through, or
 // the turn reaches a limit. A reply with no tool call gets a nudge.
 async function converse(run: TurnRun, target: ModelTarget, messages: ModelMessage[]): Promise<TurnEnd> {
-	const { agent, context, signal } = run;
-	const deadline = context.now().getTime() + context.limits().turnMinutes * 60_000;
+	const { agent, signal } = run;
 	// Every call of the agent's turns starts with its system prompt and tools,
 	// and every call in a turn with its turn message too, so one key per agent
 	// keeps them in one cache.
 	const cacheKey = `player-${agent.playerID}`;
 
 	for (;;) {
-		const result = await callAgain(run, deadline, () => callModel(target, { system: agent.system, messages, tools: agent.definitions, signal, cacheKey }));
+		const result = await callAgain(run, () => callModel(target, { system: agent.system, messages, tools: agent.definitions, signal, cacheKey }));
 
 		// An aborted call fails, and that failure isn't the model's.
 		if (signal.aborted) {
@@ -83,13 +82,13 @@ async function converse(run: TurnRun, target: ModelTarget, messages: ModelMessag
 // the start of a stream, and wait seconds, where an outage lasts minutes. The
 // call fails once the next wait would end past the turn's time limit, so the
 // turn stops instead of ending with force, and an abort ends the wait.
-async function callAgain(run: TurnRun, deadline: number, call: () => Promise<ModelResult>): Promise<ModelResult> {
-	const { agent, context, signal } = run;
+async function callAgain(run: TurnRun, call: () => Promise<ModelResult>): Promise<ModelResult> {
+	const { agent, context, signal, clock } = run;
 
 	for (let waitMs = context.retryWaitMs ?? RETRY_WAIT_MS; ; waitMs *= 2) {
 		const result = await call();
 
-		if (result.ok || result.kind !== PASSING || signal.aborted || context.now().getTime() + waitMs > deadline) {
+		if (result.ok || result.kind !== PASSING || signal.aborted || waitMs > clock.remainingMs()) {
 			return result;
 		}
 
