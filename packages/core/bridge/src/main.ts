@@ -82,9 +82,8 @@ const control = createControl({
 // It may cut off a Lua command, so a script can tell it from a clean exit.
 const exitAtOnce = (): void => process.exit(1);
 
-if (keys) {
-	showStatus(control, output.print);
-}
+// The status lines show only while the console reads keys.
+const view = keys ? showStatus(control, output.print) : undefined;
 
 const onEvent = (event: CoreEvent): void => {
 	onLoadEvent(event, client, logger, () => logFilePath(started.path, new Date()));
@@ -115,8 +114,8 @@ void control.start().then((go) => {
 	logger.info("started", "Sentient Systems bridge. Waiting for the game's tuner. Press Ctrl+C to stop.");
 	client.connect();
 
-	if (keys) {
-		void readConsoleKeys({ control, terminal, ask: terminalAsk(terminal), askText: terminalAskText(terminal), exitAtOnce });
+	if (view !== undefined) {
+		void readConsoleKeys({ control, terminal, ask: terminalAsk(terminal), askText: terminalAskText(terminal), showStatus: view.show, exitAtOnce });
 	}
 
 	if (started.mcp) {

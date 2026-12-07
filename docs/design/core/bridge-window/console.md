@@ -27,7 +27,7 @@ A table in `console.ts` holds each key with its label and its call. A label come
 - `s` starts or resumes a [run](runs.md). Closing the picker that a start asks quits, as at startup,
 - `x` stops the run and keeps the bridge open, also while it is paused,
 - Space [pauses](../../agents/turn-loop/stopping.md#pause) a run that plays, and resumes a paused one, with `pause()` and `resume()`. Its label reads **Pause**, or **Resume** while the run is paused,
-- `l` opens the **Limits** menu,
+- `l` opens the **Limits** menu, and pauses the run while it is open,
 - `q` stops the run and exits, with `quit()`.
 
 `s` and `l` wait for their call, so the picker or the menu they ask reads the keys alone. The other keys don't wait, so a stop in progress still takes `q` and Ctrl+C.
@@ -51,7 +51,15 @@ Limits (arrow keys, then Enter, or Esc to go back)
 
 The console passes the menu in as `ask`, and the text question as `askText`, as the picker gets `ask`, so the tests answer them with fakes. Ctrl+C in any of its questions stops the run and exits, as it does anywhere in the console.
 
-Choosing a row asks for its value with `askText`, with the unit and the current value, such as "Cost per run in US dollars, blank for no limit. Now $5.00". Then the menu shows again on that row, with the new value. Esc or **Back** goes back to the status line.
+Choosing a row asks for its value with `askText`, with the unit and the current value, such as "Cost per run in US dollars, blank for no limit. Now $5.00". Then the menu shows again on that row, with the new value.
+
+Esc or **Back** goes back to the status line, and the status lines print again below the menu.
+
+`showLimits` in `console.ts` [pauses](../../agents/turn-loop/stopping.md#pause) a run that plays while the menu is open, so the run spends nothing while its limits change. It resumes the run when the menu closes, also after an error.
+
+- **A run paused before.** It resumes only a run it paused, so a run paused with Space stays paused, and a run that stopped while the menu was open stays stopped.
+- **Ctrl+C.** It quits with the run still paused, so the stop starts no step first.
+- **The status lines.** A resume prints them through its status change. Otherwise the console calls `show` on the view that `showStatus` returns, which prints them with no change.
 
 - **Typed values.** Blank sets no limit. Commas and a leading `$` are dropped, so a value can be typed as the menu shows it. Other text goes to `setLimits` or `setTurns` as a number, so text that isn't one is refused.
 - **Refused values.** The question asks again, with the control layer's message above it, such as "Write -1 for no limit, or a whole number above 0, with no quotes". It leaves out the field's name before the message, since the question names the limit. Esc goes back to the menu.
@@ -59,7 +67,9 @@ Choosing a row asks for its value with `askText`, with the unit and the current 
 
 ## Held output
 
-A menu draws over its last drawing, so a line printed while it asks would break the next drawing. A run keeps playing while the **Limits** menu is open, and its log lines and status lines would print over it.
+A menu draws over its last drawing, so a line printed while it asks would break the next drawing. A paused run still prints while the **Limits** menu is open. The model call in progress finishes and logs, and the game's events and a stop log too.
+
+Its log lines and status lines would print over the menu.
 
 `consoleOutput` in `src/console-output.ts` prints every console line that isn't a menu's own drawing: the logger's lines and the status lines. `askMenu` holds it while it asks, and the lines it holds print in order once the menu closes.
 
@@ -79,7 +89,8 @@ A menu draws over its last drawing, so a line printed while it asks would break 
 | Decision | Reason |
 | --- | --- |
 | The status lines print again on each change except the spend | A run's spend changes on each model call, so printing them for it would bury the log lines. The next change shows the spend |
-| One console output holds every console line while a menu asks, rather than the menu drawing again after each line | A run plays while the **Limits** menu is open. A menu drawn again after each log line would jump, and tie the logger to the menu. A held line waits only while the menu is open |
+| One console output holds every console line while a menu asks, rather than the menu drawing again after each line | A paused run still logs while a menu is open. A menu drawn again after each log line would jump, and tie the logger to the menu. A held line waits only while the menu is open |
+| The **Limits** menu pauses a run that plays, and resumes only a run it paused | A turn can spend many tokens while someone types a lower limit. The pause holds the run at its next step, so the new limits apply before it spends more. A run paused with Space stays paused |
 | One key pauses and resumes, with a label from the status | A pause and a resume never apply at once, so one key covers both and the line stays short. The label names what the next press does, so the key line never offers a pause to a paused run |
 | The keys are one table of key, label, and call | The key line and the key reader read the same rows, so the line never offers a key that does nothing, and a new key is one row |
 | The key reader stops while a key asks | The picker and the **Limits** menu read the same keys. A reader that kept listening would act on the keys meant for them |

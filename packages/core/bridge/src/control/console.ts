@@ -9,14 +9,23 @@ import { dollars, tokenCount } from "./amounts.js";
 import { openLimits } from "./limits-menu.js";
 import type { Control, RunPhase, RunStatus } from "./runs.js";
 
-// ask and askText ask a menu and a line of text in the terminal. exitAtOnce
-// exits with no wait for the Lua command in progress.
+// ask and askText ask a menu and a line of text in the terminal. showStatus
+// prints the status lines again. exitAtOnce exits with no wait for the Lua
+// command in progress.
 export interface ConsoleIo {
 	control: Pick<Control, "start" | "stop" | "pause" | "resume" | "quit" | "status" | "onStatus" | "setLimits" | "setTurns" | "useConfigValue">;
 	terminal: Terminal;
 	ask: Ask;
 	askText: AskText;
+	showStatus: () => void;
 	exitAtOnce: () => void;
+}
+
+// show prints the status lines now, and stop stops printing them on each
+// change.
+export interface StatusView {
+	show: () => void;
+	stop: () => void;
 }
 
 // The console reads keys, and the bridge stays open between runs, only in a
@@ -44,9 +53,32 @@ async function startRun({ control }: ConsoleIo): Promise<void> {
 	}
 }
 
-// Ctrl+C in the menu means what it means anywhere else in the console.
+// A run that plays pauses while the menu is open, so it spends nothing while
+// its limits change, and resumes when the menu closes, also after an error. A
+// run paused before stays paused. The status lines print again after the
+// menu's last drawing: the resume's status change prints them, or show does.
+// Ctrl+C in the menu means what it means anywhere else in the console, and
+// the run stops still paused.
 async function showLimits(io: ConsoleIo): Promise<void> {
-	if (!await openLimits(io)) {
+	const { control } = io;
+	const held = control.status().phase === "running";
+	let closed = true;
+
+	if (held) {
+		control.pause();
+	}
+
+	try {
+		closed = await openLimits(io);
+	} finally {
+		if (closed && held && control.status().phase === "paused") {
+			control.resume();
+		} else if (closed) {
+			io.showStatus();
+		}
+	}
+
+	if (!closed) {
 		interrupt(io);
 	}
 }
@@ -141,18 +173,22 @@ function statusLines(status: RunStatus): string[] {
 
 // Prints the status lines on each change but the spend, so each model call
 // doesn't print them again. They print through the console output, so a menu
-// holds them. Returns a call that stops it.
-export function showStatus(control: Pick<Control, "onStatus">, print: ConsoleOutput["print"]): () => void {
+// holds them.
+export function showStatus(control: Pick<Control, "onStatus" | "status">, print: ConsoleOutput["print"]): StatusView {
 	let shown: string | undefined;
 
-	return control.onStatus((status) => {
-		const key = JSON.stringify({ ...status, spend: undefined });
+	const printStatus = (status: RunStatus): void => {
+		shown = JSON.stringify({ ...status, spend: undefined });
+		print(`\n${statusLines(status).join("\n")}\n`);
+	};
 
-		if (key !== shown) {
-			shown = key;
-			print(`\n${statusLines(status).join("\n")}\n`);
+	const stop = control.onStatus((status) => {
+		if (JSON.stringify({ ...status, spend: undefined }) !== shown) {
+			printStatus(status);
 		}
 	});
+
+	return { show: () => printStatus(control.status()), stop };
 }
 
 // Reads the keys until the input closes.
