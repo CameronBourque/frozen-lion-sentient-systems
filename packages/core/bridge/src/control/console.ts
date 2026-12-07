@@ -93,17 +93,19 @@ function togglePause({ control }: ConsoleIo): void {
 	}
 }
 
-// key names the key, with a ctrl+ before it when Ctrl is held. label names
+// key names the key as readline does, with a ctrl+ before it when Ctrl is
+// held, and shown names it on the key line when the two differ. label names
 // what a press does now, from the status. A key with no label stays off the
 // key line. A key that asks waits, so its menu gets the keys, and a stop in
 // progress still takes q and Ctrl+C.
-const KEYS: { key: string; label?: (status: RunStatus) => string; press: (io: ConsoleIo) => Promise<void> | void }[] = [
+const KEYS: { key: string; shown?: string; label?: (status: RunStatus) => string; press: (io: ConsoleIo) => Promise<void> | void }[] = [
 	{ key: "s", label: () => "Start", press: startRun },
 	{ key: "x", label: () => "Stop", press: ({ control }) => {
 		void control.stop("x was pressed");
 	} },
 	{ key: "space", label: ({ phase }) => phase === "paused" ? "Resume" : "Pause", press: togglePause },
 	{ key: "l", label: () => "Limits", press: showLimits },
+	{ key: "return", shown: "enter", label: () => "Status", press: ({ showStatus }) => showStatus() },
 	{ key: "q", label: () => "Quit", press: ({ control }) => {
 		void control.quit("q was pressed");
 	} },
@@ -164,26 +166,27 @@ function spendLine(status: RunStatus): string {
 }
 
 function keyLine(status: RunStatus): string {
-	return KEYS.flatMap(({ key, label }) => label === undefined ? [] : [`[${key}] ${label(status)}`]).join("   ");
+	return KEYS.flatMap(({ key, shown, label }) => label === undefined ? [] : [`[${shown ?? key}] ${label(status)}`]).join("   ");
 }
 
 function statusLines(status: RunStatus): string[] {
 	return [statusLine(status), spendLine(status), "", keyLine(status)];
 }
 
-// Prints the status lines on each change but the spend, so each model call
-// doesn't print them again. They print through the console output, so a menu
-// holds them.
+// Prints the status lines when the phase changes, which changes what the keys
+// do. A new turn, a turn that ends, or a model call prints nothing, since the
+// log lines already name each turn, and Enter prints them on demand. They
+// print through the console output, so a menu holds them.
 export function showStatus(control: Pick<Control, "onStatus" | "status">, print: ConsoleOutput["print"]): StatusView {
-	let shown: string | undefined;
+	let shown: RunPhase | undefined;
 
 	const printStatus = (status: RunStatus): void => {
-		shown = JSON.stringify({ ...status, spend: undefined });
+		shown = status.phase;
 		print(`\n${statusLines(status).join("\n")}\n`);
 	};
 
 	const stop = control.onStatus((status) => {
-		if (JSON.stringify({ ...status, spend: undefined }) !== shown) {
+		if (status.phase !== shown) {
 			printStatus(status);
 		}
 	});

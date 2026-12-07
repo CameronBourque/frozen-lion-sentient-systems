@@ -66,7 +66,7 @@ describe("showStatus", () => {
 			"Sentient Systems   model-a   running   turn 42",
 			"Run spend: 41,200 tokens",
 			"",
-			"[s] Start   [x] Stop   [space] Pause   [l] Limits   [q] Quit",
+			"[s] Start   [x] Stop   [space] Pause   [l] Limits   [enter] Status   [q] Quit",
 		]);
 	});
 
@@ -91,7 +91,7 @@ describe("showStatus", () => {
 
 	test("shows a paused run, and Space to resume it", () => {
 		expect(lines(runStatus({ phase: "paused" }))[0]).toBe("Sentient Systems   model-a   paused   turn 42");
-		expect(lines(runStatus({ phase: "paused" }))[3]).toBe("[s] Start   [x] Stop   [space] Resume   [l] Limits   [q] Quit");
+		expect(lines(runStatus({ phase: "paused" }))[3]).toBe("[s] Start   [x] Stop   [space] Resume   [l] Limits   [enter] Status   [q] Quit");
 	});
 
 	test("show prints the status lines again, with no change", () => {
@@ -101,16 +101,19 @@ describe("showStatus", () => {
 		expect(written[1]).toBe(written[0]);
 	});
 
-	test("prints again on each change but the spend", () => {
+	test("prints again only when the phase changes, not on a new turn, a turn count, or a spend", () => {
+		const limits = { turns: 10, turnsLeft: 9, spending: NO_LIMITS, overrides: ["turns" as const] };
 		const statuses = [
 			runStatus(),
+			runStatus({ turn: 43 }),
+			runStatus({ turn: 43, limits }),
 			runStatus({ spend: { tokens: 100, cost: 0 } }),
 			runStatus({ phase: "stopping", spend: { tokens: 100, cost: 0 } }),
 		];
 
 		expect(printed(statuses)).toEqual([
-			"\nSentient Systems   model-a   running   turn 42\nRun spend: 0 tokens\n\n[s] Start   [x] Stop   [space] Pause   [l] Limits   [q] Quit\n",
-			"\nSentient Systems   model-a   stopping   turn 42\nRun spend: 100 tokens\n\n[s] Start   [x] Stop   [space] Pause   [l] Limits   [q] Quit\n",
+			"\nSentient Systems   model-a   running   turn 42\nRun spend: 0 tokens\n\n[s] Start   [x] Stop   [space] Pause   [l] Limits   [enter] Status   [q] Quit\n",
+			"\nSentient Systems   model-a   stopping   turn 42\nRun spend: 100 tokens\n\n[s] Start   [x] Stop   [space] Pause   [l] Limits   [enter] Status   [q] Quit\n",
 		]);
 	});
 });
@@ -301,6 +304,17 @@ describe("readConsoleKeys", () => {
 		expect(io.control.quit).toHaveBeenCalledWith("Ctrl+C was pressed");
 		expect(io.control.resume).not.toHaveBeenCalled();
 		expect(io.showStatus).not.toHaveBeenCalled();
+	});
+
+	test("Enter prints the status lines", async () => {
+		const io = fakeIo();
+		const reading = readConsoleKeys(io);
+
+		await press(io, "return");
+		await close(io, reading);
+
+		expect(io.control.quit).not.toHaveBeenCalled();
+		expect(io.showStatus).toHaveBeenCalledOnce();
 	});
 
 	test("Ctrl+C quits", async () => {
