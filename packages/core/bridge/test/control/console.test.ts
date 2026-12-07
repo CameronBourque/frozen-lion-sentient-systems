@@ -87,8 +87,8 @@ describe("showStatus", () => {
 		];
 
 		expect(printed(statuses)).toEqual([
-			"\nSentient Systems   model-a   running   turn 42\nRun spend: 0 tokens\n\n[s] Start   [x] Stop   [q] Quit\n\n",
-			"\nSentient Systems   model-a   stopping   turn 42\nRun spend: 100 tokens\n\n[s] Start   [x] Stop   [q] Quit\n\n",
+			"\nSentient Systems   model-a   running   turn 42\nRun spend: 0 tokens\n\n[s] Start   [x] Stop   [q] Quit\n",
+			"\nSentient Systems   model-a   stopping   turn 42\nRun spend: 100 tokens\n\n[s] Start   [x] Stop   [q] Quit\n",
 		]);
 	});
 });

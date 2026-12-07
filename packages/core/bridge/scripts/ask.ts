@@ -4,6 +4,7 @@
 
 import path from "node:path";
 import { isSea } from "node:sea";
+import { consoleOutput } from "../src/console-output.js";
 import { startConfig } from "../src/load-config.js";
 import { Logger } from "../src/log.js";
 import { chooseModel } from "../src/model/choose.js";
@@ -30,7 +31,9 @@ const REQUEST: ModelRequest = {
 	}],
 };
 
-const logger = new Logger();
+// The console lines, held while the picker asks.
+const output = consoleOutput();
+const logger = new Logger(undefined, undefined, output);
 
 async function main(): Promise<void> {
 	const started = startConfig({ args: process.argv.slice(2), cwd: process.cwd(), execPath: process.execPath, isExecutable: isSea(), env: process.env });

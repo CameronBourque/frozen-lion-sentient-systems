@@ -55,6 +55,15 @@ describe("Logger", () => {
 		expect(print.log.mock.calls).toEqual([["2:05:09 PM  connected"], ["2:05:09 PM  moved"], ["2:05:09 PM  prompt"]]);
 	});
 
+	test("prints through the console output it is given, so a menu can hold the lines", () => {
+		const print = vi.fn();
+
+		vi.useFakeTimers({ now: new Date(2026, 9, 22, 14, 5, 9) });
+		new Logger("info", "", { print }).warn("bad_line", "bad");
+
+		expect(print.mock.calls).toEqual([["2:05:09 PM  warning: bad", "warn"]]);
+	});
+
 	test("marks a morning time with AM, and leaves the fields out", () => {
 		const print = spyAll();
 

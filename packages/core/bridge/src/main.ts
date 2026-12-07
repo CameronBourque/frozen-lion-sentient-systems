@@ -6,6 +6,7 @@ import path from "node:path";
 import { getAsset, getAssetKeys, isSea } from "node:sea";
 import { KEY_VARIABLES } from "./config.js";
 import { onConnect } from "./connect.js";
+import { consoleOutput } from "./console-output.js";
 import { interrupt, readConsoleKeys, readsKeys, showStatus } from "./control/console.js";
 import { createControl } from "./control/runs.js";
 import { type CoreEvent, readLine } from "./events.js";
@@ -21,9 +22,11 @@ import { cachedFacts, factsCachePath } from "./model/model-facts.js";
 import { providers } from "./model/providers/index.js";
 import { TunerClient } from "./tuner/client.js";
 
+// The console lines, held while a menu asks.
+const output = consoleOutput();
 // The default level until the config file sets one. Lines before then go to the
 // console only, because the log folder is next to the config file.
-const logger = new Logger();
+const logger = new Logger(undefined, undefined, output);
 
 // Start by loading the configuration.
 const started = startConfig({ args: process.argv.slice(2), cwd: process.cwd(), execPath: process.execPath, isExecutable: isSea(), env: process.env });
@@ -80,7 +83,7 @@ const control = createControl({
 const exitAtOnce = (): void => process.exit(1);
 
 if (keys) {
-	showStatus(control, terminal.write);
+	showStatus(control, output.print);
 }
 
 const onEvent = (event: CoreEvent): void => {

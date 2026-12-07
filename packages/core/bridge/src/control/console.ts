@@ -3,6 +3,7 @@
 
 import { reachesLimit } from "../agents/spend.js";
 import { UNSET } from "../config.js";
+import type { ConsoleOutput } from "../console-output.js";
 import { type Key, type Terminal, readKeys } from "../model/menu.js";
 import type { Control, RunPhase, RunStatus } from "./runs.js";
 
@@ -116,8 +117,9 @@ function statusLines(status: RunStatus): string[] {
 }
 
 // Prints the status lines on each change but the spend, so each model call
-// doesn't print them again. Returns a call that stops it.
-export function showStatus(control: Pick<Control, "onStatus">, write: (text: string) => void): () => void {
+// doesn't print them again. They print through the console output, so a menu
+// holds them. Returns a call that stops it.
+export function showStatus(control: Pick<Control, "onStatus">, print: ConsoleOutput["print"]): () => void {
 	let shown: string | undefined;
 
 	return control.onStatus((status) => {
@@ -125,7 +127,7 @@ export function showStatus(control: Pick<Control, "onStatus">, write: (text: str
 
 		if (key !== shown) {
 			shown = key;
-			write(`\n${statusLines(status).join("\n")}\n\n`);
+			print(`\n${statusLines(status).join("\n")}\n`);
 		}
 	});
 }
