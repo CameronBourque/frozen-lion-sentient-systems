@@ -23,7 +23,10 @@ Add the `l` key and the **Limits** menu, so a terminal user sets the turn count 
 
    A stop ends the wait. In the Agent SDK runner, the `PreToolUse` hook waits, with a hook timeout long enough for a pause. Commit: `feat(core): hold a run's steps while it is paused`.
 9. **Pause calls.** Add `pause()` and `resume()` to the control layer, and a `paused` phase to the status, which the status line shows. A stop works while paused. Commit: `feat(core): pause and resume a run from the control layer`.
-10. **Pause for the menu.** `l` pauses the run while the menu is open and resumes it when the menu closes, on **Back**, Esc, or after an error. The status lines print again when the menu closes, so the console shows it is back. Commit: `feat(core): pause the run while the limits menu is open`.
+10. **Pause key.** Space pauses a run that plays and resumes a paused one. The key line shows `[space] Pause` or `[space] Resume`, from the status, so a key's label can depend on the phase. Commit: `feat(core): pause and resume a run with Space`.
+11. **Pause for the menu.** `l` pauses the run while the menu is open and resumes it when the menu closes, on **Back**, Esc, or after an error.
+
+    It resumes only a run it paused, so a run paused with Space stays paused. The status lines print again when the menu closes, so the console shows it is back. Commit: `feat(core): pause the run while the limits menu is open`.
 
 ## Done when
 
