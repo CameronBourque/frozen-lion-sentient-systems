@@ -1,20 +1,26 @@
 # Console limits menu
 
-Add the `l` key and the **Limits** menu, so a terminal user sets the turn count and spending limits for the session. Part of [phase 3](README.md).
+Add the `l` key and the **Limits** menu, so a terminal user sets the turn count and spending limits for the session, during a run or between runs. Part of [phase 3](README.md).
 
 ## Tasks
 
-1. **Menu rows.** Add `limitRows(status)`, a pure function that returns the label of each row that [console.md](../../design/core/bridge-window/console.md#limits-menu) shows, with each value, `(set for this session)` on an override, and **Back**. `l` shows them with `askMenu`.
+1. **Held output.** Add `consoleOutput` in `src/console-output.ts`, which the logger's console lines and the status lines print through, and which `askMenu` holds while it asks, as [console.md](../../design/core/bridge-window/console.md#held-output) describes.
 
-   Commit: `feat(core): list the limits in a console menu`.
-2. **Ask for a value.** Choosing a row asks for its value with `node:readline`, with the unit and the current value in the question. Blank means no limit. A row with an override first asks **New value** or **Use config value**. A refused value prints the control layer's message and asks again.
+   Commit: `feat(core): hold console output while a menu asks`.
+2. **Menu rows.** Add one table of limit rows, each with its limit's name, label, unit, and format, and `limitRows(status)`, a pure function that returns the label of each row that [console.md](../../design/core/bridge-window/console.md#limits-menu) shows, with each value, `(set for this session)` on an override, and **Back**.
 
-   Esc goes back to the menu. Commit: `feat(core): set a limit from the console menu`.
+   `l` shows them with `askMenu`, and waits for the menu as `s` waits for the picker, so the key reader leaves the keys to it. Commit: `feat(core): list the limits in a console menu`.
+3. **Ask for a value.** Add `askText` beside `askMenu` in `src/model/menu.ts`, read with `readKeys` and held as a menu is, so it sees Esc. Choosing a row asks for its value, with the unit and the current value in the question.
+
+   Blank means no limit, and commas and a leading `$` are dropped, so a value can be typed as the menu shows it. Other text goes to the control layer as it is.
+
+   A row with an override first asks **New value** or **Use config value**. A refused value prints the control layer's message and asks again. Esc goes back to the menu. Commit: `feat(core): set a limit from the console menu`.
 
 ## Done when
 
-Tests cover each row's label, a set value, a refused value, a blank value, and **Use config value**. In a running game, a turn count of 1 set from the menu stops the run after one turn.
+Tests cover held lines, each row's label, a set value, a refused value, a blank value, Esc, and **Use config value**. In a running game, a turn count of 1 set from the menu stops the run after one turn, and the log lines that the run printed while the menu was open print once it closes.
 
 ## Record
 
-Nothing new. [console.md](../../design/core/bridge-window/console.md) already describes it.
+- Held output: [console.md](../../design/core/bridge-window/console.md#held-output), with links from [logs.md](../../design/core/logs.md) and [picker.md](../../design/core/picker.md).
+- `l` waiting for its menu, and the questions for a value: [console.md](../../design/core/bridge-window/console.md), and `askText` in [picker.md](../../design/core/picker.md).
