@@ -6,7 +6,7 @@ import path from "node:path";
 import { getAsset, getAssetKeys, isSea } from "node:sea";
 import { KEY_VARIABLES } from "./config.js";
 import { onConnect } from "./connect.js";
-import { interrupt, readConsoleKeys, showStatus } from "./control/console.js";
+import { interrupt, readConsoleKeys, readsKeys, showStatus } from "./control/console.js";
 import { createControl } from "./control/runs.js";
 import { type CoreEvent, readLine } from "./events.js";
 import { onLoadEvent } from "./game-load.js";
@@ -55,6 +55,7 @@ const terminal = processTerminal();
 // Without a terminal, such as a piped input, the bridge can't ask.
 const ask = process.stdin.isTTY ? (title: string, labels: string[], start: number) => askMenu(title, labels, start, terminal) : undefined;
 const offered = providers(path.dirname(started.path), logger);
+const keys = readsKeys(ask !== undefined, started);
 
 const control = createControl({
 	started,
@@ -71,13 +72,14 @@ const control = createControl({
 		logger.closeFile();
 		process.exit(0);
 	},
-	exitAfterStop: true,
+	// Nobody is there to start a run again.
+	exitAfterStop: !keys,
 });
 
 // It may cut off a Lua command, so a script can tell it from a clean exit.
 const exitAtOnce = (): void => process.exit(1);
 
-if (ask !== undefined) {
+if (keys) {
 	showStatus(control, terminal.write);
 }
 
@@ -110,7 +112,7 @@ void control.start().then((go) => {
 	logger.info("started", "Sentient Systems bridge. Waiting for the game's tuner. Press Ctrl+C to stop.");
 	client.connect();
 
-	if (ask !== undefined) {
+	if (keys) {
 		void readConsoleKeys({ control, terminal, exitAtOnce });
 	}
 

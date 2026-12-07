@@ -10,7 +10,7 @@ Give the console a status line and the `s`, `x`, and `q` keys, so a terminal use
 2. **Keys.** Add `quit()` to the control layer, and the key table and `readConsoleKeys` in `src/control/console.ts`, which [console.md](../../design/core/bridge-window/console.md#status-line-and-keys) describes. Until the next task, every stop still exits the bridge.
 
    Commit: `feat(core): start and stop runs with keys in the console`.
-3. **Headless runs.** Without a terminal, or with `--turns`, start a run at once and exit when it stops, as today. In `src/main.ts`, set `exitAfterStop` for those runs only. Commit: `feat(core): keep the bridge open after a run stops in a terminal`.
+3. **Headless runs.** Add `readsKeys`, which reads keys only in a terminal with no `--turns` or `--mcp`, and set `exitAfterStop` for the other runs. Commit: `feat(core): keep the bridge open after a run stops in a terminal`.
 
 ## Done when
 

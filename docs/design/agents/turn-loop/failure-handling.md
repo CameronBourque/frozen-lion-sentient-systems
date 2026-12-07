@@ -26,7 +26,7 @@ A model call can fail on something that passes on its own, such as an overloaded
 
 The model client runner calls the model again after a wait: 30 seconds, then 1 minute, 2 minutes, and on, doubling each time. Each wait logs `model_retry` as a warning, with the failure and the wait. A load or a stop ends the wait and cancels the turn.
 
-Once the next wait would end past the turn's time limit, the turn stops with the failure instead, and the [run stops](stopping.md). A turn that ended with force would skip its play, where a restart plays it once the provider is back.
+Once the next wait would end past the turn's time limit, the turn stops with the failure instead, and the [run stops](stopping.md). A turn that ended with force would skip its play, where the next start plays it once the provider is back.
 
 The Agent SDK runner keeps its own retries.
 
@@ -36,8 +36,8 @@ The Agent SDK runner keeps its own retries.
 | --- | --- |
 | Retry, action, and time limits per turn | One stuck turn cannot stop a game |
 | A turn limit ends the turn with `force`, and a failed model call stops it | A stuck model at a limit would otherwise hold the game for every player. A model that can't be called would only force turn after turn with no play, as [subscription-token.md](../../core/subscription-token.md#decisions) says of a usage limit |
-| A passing model failure waits and calls again, doubling the wait from 30 seconds | An outage often lasts minutes, and a stopped turn needs a restart. A wait that doubles asks the provider little while it is down |
-| A passing failure stops the turn before its wait would pass the time limit | The turn would end with force at the limit and skip its play. A stopped turn plays again after a restart |
+| A passing model failure waits and calls again, doubling the wait from 30 seconds | An outage often lasts minutes, and a stopped turn needs a new start. A wait that doubles asks the provider little while it is down |
+| A passing failure stops the turn before its wait would pass the time limit | The turn would end with force at the limit and skip its play. A stopped turn plays again on the next start |
 | A forced end logs the blockers it skipped on one line, and the units on another | A forced turn can skip research or production, and the log shows which, so a review finds what the model couldn't resolve. A line per unit would bury the turn's other lines in a large empire |
 | A reply with no tool call gets a nudge, and counts as a failure | A model that only writes may still act when asked, and one that only talks stops after a few replies |
 | Only the action tools count against the actions limit | A turn reads the state and the rules many times between actions |
