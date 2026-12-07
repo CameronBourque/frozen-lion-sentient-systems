@@ -1,6 +1,6 @@
 # Console limits menu
 
-Add the `l` key and the **Limits** menu, so a terminal user sets the turn count and spending limits for the session, during a run or between runs. Part of [phase 3](README.md).
+Add the `l` key and the **Limits** menu, so a terminal user sets the turn count and spending limits for the session, during a run or between runs. The run pauses while the menu is open, so it spends nothing and its turn timer waits. Part of [phase 3](README.md).
 
 ## Tasks
 
@@ -17,12 +17,26 @@ Add the `l` key and the **Limits** menu, so a terminal user sets the turn count 
    Blank means no limit, and commas and a leading `$` are dropped, so a value can be typed as the menu shows it. Other text goes to the control layer as a number, so it is refused.
 
    A row with an override first asks **New value** or **Use config value**. A refused value shows the control layer's message, without the field's name, and asks again. Esc goes back to the menu. Commit: `feat(core): set a limit from the console menu`.
+6. **Turn clock.** Time each turn with one clock in place of the time limit's `setTimeout` in `runInTime` and the retry deadline in `model-client-runner.ts`, so the next task can stop it in one place. Commit: `refactor(core): time each turn with one turn clock`.
+7. **Held steps.** Add a pause that the agent loop waits on before a turn starts, before each model call, and before each tool call. A model call in progress finishes, and its spend counts. The turn clock stops while the run is paused, so a pause never forces an end turn.
+
+   A stop ends the wait. In the Agent SDK runner, the `PreToolUse` hook waits, with a hook timeout long enough for a pause. Commit: `feat(core): hold a run's steps while it is paused`.
+8. **Pause calls.** Add `pause()` and `resume()` to the control layer, and a `paused` phase to the status, which the status line shows. A stop works while paused. Commit: `feat(core): pause and resume a run from the control layer`.
+9. **Pause for the menu.** `l` pauses the run while the menu is open and resumes it when the menu closes, on **Back**, Esc, or after an error. The status lines print again when the menu closes, so the console shows it is back. Commit: `feat(core): pause the run while the limits menu is open`.
 
 ## Done when
 
-Tests cover held lines, each row's label, a set value, a refused value, a blank value, Esc, and **Use config value**. In a running game, a turn count of 1 set from the menu stops the run after one turn, and the log lines that the run printed while the menu was open print once it closes.
+Tests cover held lines, each row's label, a set value, a refused value, a blank value, Esc, **Use config value**, a step held while paused, a stop while paused, and a turn clock that waits while paused.
+
+In a running game, with a model:
+
+- opening the menu during a turn holds the agent at its next step, and no model call starts,
+- Esc in the menu goes back to the status line,
+- a turn count of 1 set from the menu stops the run after one turn once the menu closes,
+- a turn paused longer than `turnMinutes` isn't forced to end.
 
 ## Record
 
 - Held output: [console.md](../../design/core/bridge-window/console.md#held-output), with links from [logs.md](../../design/core/logs.md) and [picker.md](../../design/core/picker.md).
 - `l` waiting for its menu, and the questions for a value: [console.md](../../design/core/bridge-window/console.md), and `askText` in [picker.md](../../design/core/picker.md).
+- The pause, its held steps, and the turn clock: [stopping.md](../../design/agents/turn-loop/stopping.md). `pause()`, `resume()`, and the `paused` phase: [control.md](../../design/core/bridge-window/control.md) and [runs.md](../../design/core/bridge-window/runs.md). The pause while the menu is open: [console.md](../../design/core/bridge-window/console.md).
