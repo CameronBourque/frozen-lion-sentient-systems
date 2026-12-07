@@ -9,7 +9,7 @@ import { endTurnOnlyRunner } from "../../src/agents/runners/end-turn-only-runner
 import { modelClientRunner } from "../../src/agents/runners/model-client-runner.js";
 import type { AgentRunner } from "../../src/agents/runners/shared.js";
 import { type Config, NO_PRICE } from "../../src/config.js";
-import { type ControlContext, createControl } from "../../src/control/runs.js";
+import { type ControlContext, type RunStatus, createControl } from "../../src/control/runs.js";
 import type { CoreEvent } from "../../src/events.js";
 import { Logger } from "../../src/log.js";
 import type { ChooseIo } from "../../src/model/choose.js";
@@ -167,7 +167,7 @@ test("a run stops at --turns, once, and reports what it spent", async () => {
 	runs.onEvent(TURN_3);
 	await stopped(onStopped);
 
-	expect(runs.stopping()).toBe(false);
+	expect(runs.status().phase).toBe("idle");
 	expect(warn).toHaveBeenCalledWith("stopped", "Stopped the bridge: The agents reached --turns 1. The run spent 0 tokens", { reason: "The agents reached --turns 1", tokens: 0, cost: 0 });
 });
 
@@ -346,4 +346,95 @@ test("a model that couldn't play is checked again on the next start", async () =
 	await runs.start();
 
 	expect(warn.mock.calls.filter(([event]) => event === "agents_off")).toHaveLength(2);
+});
+
+describe("status", () => {
+	test("goes from setup to running, stopping, and idle, with --end-turn-only and no model", async () => {
+		const { control: runs } = control();
+		const phases: string[] = [];
+
+		expect(runs.status()).toEqual({ phase: "setup", model: undefined, mode: undefined, turn: undefined, spend: { tokens: 0, cost: 0 } });
+
+		runs.onStatus(({ phase }) => phases.push(phase));
+		await runs.start();
+		await runs.stop("Ctrl+C was pressed");
+
+		expect(phases).toEqual(["setup", "running", "stopping", "idle"]);
+		expect(runs.status()).toMatchObject({ phase: "idle", model: undefined, mode: "end-turn-only" });
+	});
+
+	test("names the chosen model and run mode", async () => {
+		const { control: runs } = control({ config: pickedConfig(), endTurnOnly: false, choose: { providers: readyOpenAi() } });
+
+		await runs.start();
+
+		expect(runs.status()).toMatchObject({ phase: "running", model: { provider: "openai", id: "model-a", effort: "" }, mode: "api-key" });
+	});
+
+	test("reports the turn and each model call's spend as they change, and a new run's spend from zero", async () => {
+		answerWithResync({ "SentientSystems_GetState(3)": MINIMAL_STATE, "SentientSystems_EndTurn(3, false)": { ok: true } }, { output: ["[SENTIENTSYSTEMS] AGENT_TURN 3 1"] });
+
+		const statuses: RunStatus[] = [];
+		const { control: runs, onStopped } = control({ config: pickedConfig(), endTurnOnly: false, turns: 1, choose: { providers: readyOpenAi(endingRunner()) } });
+
+		runs.onStatus((status) => statuses.push(status));
+		await runs.start();
+		await stopped(onStopped);
+
+		const spent = runs.status().spend;
+
+		expect(spent.tokens).toBeGreaterThan(0);
+		expect(statuses).toContainEqual(expect.objectContaining({ phase: "running", turn: 1, spend: spent }));
+		expect(runs.status().turn).toBe(1);
+
+		statuses.length = 0;
+		answerWithResync({}, {});
+		await runs.start();
+
+		expect(statuses.at(-1)).toMatchObject({ phase: "running", turn: 1, spend: { tokens: 0, cost: 0 } });
+	});
+
+	test("stops calling a listener once it is removed", async () => {
+		const { control: runs } = control();
+		const listener = vi.fn();
+
+		runs.onStatus(listener)();
+		await runs.start();
+
+		expect(listener).not.toHaveBeenCalled();
+	});
+
+	test("stays idle with --mcp, and when the model can't play", async () => {
+		const mcp = control({ mcp: true }).control;
+		const off = control({ endTurnOnly: false }).control;
+
+		await mcp.start();
+		await off.start();
+
+		expect(mcp.status()).toMatchObject({ phase: "idle", mode: undefined });
+		expect(off.status()).toMatchObject({ phase: "idle", model: undefined, mode: undefined });
+	});
+
+	test("stays in setup when the person quits the first picker", async () => {
+		const { control: runs } = control({ endTurnOnly: false, choose: { ask: () => Promise.resolve(undefined) } });
+
+		await runs.start();
+
+		expect(runs.status().phase).toBe("setup");
+	});
+
+	test("a start while the picker asks does nothing", async () => {
+		let answer: (row: number | undefined) => void = () => undefined;
+		const ask = vi.fn(() => new Promise<number | undefined>((resolve) => {
+			answer = resolve;
+		}));
+		const { control: runs } = control({ endTurnOnly: false, choose: { ask } });
+		const first = runs.start();
+
+		expect(await runs.start()).toBe(true);
+		answer(undefined);
+
+		expect(await first).toBe(false);
+		expect(ask).toHaveBeenCalledOnce();
+	});
 });

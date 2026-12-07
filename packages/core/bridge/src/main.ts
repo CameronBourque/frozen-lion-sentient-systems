@@ -87,7 +87,7 @@ client.on("disconnected", () => logger.info("disconnected", "Disconnected from t
 client.on("output", (line) => readLine(line, logger, onEvent));
 
 process.on("SIGINT", () => {
-	if (control.stopping()) {
+	if (control.status().phase === "stopping") {
 		process.exit(1);
 	}
 

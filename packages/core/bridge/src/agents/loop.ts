@@ -44,6 +44,8 @@ export interface LoopContext {
 	limits: Limits;
 	// What every agent's model calls spent since the run started.
 	runSpend: Spend;
+	// Called after each model call adds to runSpend.
+	onSpend?: () => void;
 	now: () => Date;
 	// How long a turn waits between checks on a game that doesn't answer.
 	gameWaitMs?: number;
