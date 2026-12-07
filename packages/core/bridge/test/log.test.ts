@@ -4,7 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, type MockInstance, test, vi } from "vitest";
-import { logFilePath, Logger, type LogLevel } from "../src/log.js";
+import { logFilePath, Logger, type LogLevel, type LogRecord } from "../src/log.js";
 
 afterEach(() => {
 	vi.restoreAllMocks();
@@ -170,6 +170,31 @@ describe("Logger", () => {
 		logger.info("connected", "connected");
 
 		expect(print.log).not.toHaveBeenCalled();
+	});
+
+	test("passes each record it writes to its record listeners, with the home folder hidden", () => {
+		spyAll();
+
+		const logger = new Logger("info", String.raw`C:\Users\me`);
+		const records: LogRecord[] = [];
+
+		logger.onRecord((record) => records.push(record));
+		logger.info("config_loaded", String.raw`Read C:\Users\me\a.yaml`, { path: String.raw`C:\Users\me\a.yaml` });
+		logger.debug("prompt", "Not written at the info level");
+
+		expect(records).toEqual([{ time: expect.any(String) as string, level: "info", event: "config_loaded", msg: String.raw`Read ~\a.yaml`, path: String.raw`~\a.yaml` }]);
+	});
+
+	test("stops passing records to a listener once it is removed", () => {
+		spyAll();
+
+		const logger = new Logger("info");
+		const listener = vi.fn();
+
+		logger.onRecord(listener)();
+		logger.info("connected", "connected");
+
+		expect(listener).not.toHaveBeenCalled();
 	});
 });
 

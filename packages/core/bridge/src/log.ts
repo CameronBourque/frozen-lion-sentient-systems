@@ -91,6 +91,8 @@ export class Logger {
 	// The folder that hideHome replaces with "~".
 	private readonly home: string;
 
+	private readonly listeners = new Set<(record: LogRecord) => void>();
+
 	constructor(level: LogLevel = DEFAULT_LOG_LEVEL, home = os.homedir()) {
 		this.level = level;
 		this.home = home;
@@ -130,6 +132,14 @@ export class Logger {
 		} catch (error) {
 			this.fileFailed(file, error);
 		}
+	}
+
+	// Calls the listener with each record the logger writes, after hideHome,
+	// so the bridge window can show the log. Returns a call that stops it.
+	onRecord(listener: (record: LogRecord) => void): () => void {
+		this.listeners.add(listener);
+
+		return () => this.listeners.delete(listener);
 	}
 
 	// The open log file's path, so the metrics file can go next to it.
@@ -174,6 +184,8 @@ export class Logger {
 				this.fileFailed(file, error);
 			}
 		}
+
+		this.listeners.forEach((listener) => listener(record));
 
 		const line = formatConsole(record);
 
