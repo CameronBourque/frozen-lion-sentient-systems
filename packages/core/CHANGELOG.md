@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.59.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.58.0...core-v0.59.0) (2026-12-07)
+
+
+### Features
+
+* **core:** start and stop runs with keys in the console ([#255](https://github.com/CameronBourque/frozen-lion-sentient-systems/issues/255)) ([3fbc729](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/3fbc72929b55de90bde46cea185777f546df47a1))
+
 ## [0.58.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.57.0...core-v0.58.0) (2026-12-07)
 
 
