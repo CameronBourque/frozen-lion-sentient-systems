@@ -8,7 +8,7 @@ Let the control layer set the turn count and the spending limits for the session
 2. **Spending limit overrides.** Add `setLimits(changes)` and `useConfigValue(name)` in `src/control/limits.ts` for `tokensPerTurn`, `tokensPerRun`, `costPerTurn`, and `costPerRun`. Each value goes through `LIMITS` in `src/config.ts`, and a refused value returns the schema's message.
 
    Nothing writes the config file. Commit: `feat(core): override the spending limits for a session`.
-3. **Turn count from the turn in progress.** Add `setTurns(n)`, which counts n agent turns from the turn in progress, or from the next `start()`. Each `start()` counts again. `--turns` calls `setTurns` before the first run. Replace the `ended === turns` check in `src/main.ts`.
+3. **Turn count from the turn in progress.** Add `setTurns(n)`, which counts n agent turns from the turn in progress, or from the next `start()`. Each `start()` counts again. `--turns` calls `setTurns` before the first run. Replace the `ended === turns` check in `src/control/runs.ts`.
 
    Commit: `feat(core): count the turn limit from the turn in progress`.
 4. **Status.** Add the turns left, the effective limits, and which limits are overrides to `status()`. Commit: `feat(core): report the turns left and the limit overrides`.

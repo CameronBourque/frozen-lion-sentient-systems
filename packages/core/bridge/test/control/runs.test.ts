@@ -168,7 +168,71 @@ test("a run stops at --turns, once, and reports what it spent", async () => {
 	await stopped(onStopped);
 
 	expect(runs.status().phase).toBe("idle");
-	expect(warn).toHaveBeenCalledWith("stopped", "Stopped the bridge: The agents reached --turns 1. The run spent 0 tokens", { reason: "The agents reached --turns 1", tokens: 0, cost: 0 });
+	expect(warn).toHaveBeenCalledWith("stopped", "Stopped the bridge: The agents played the turn count of 1. The run spent 0 tokens", { reason: "The agents played the turn count of 1", tokens: 0, cost: 0 });
+});
+
+// Answers the stash calls for the game turn given, which the next turn
+// signal names.
+function onTurn(turn: number): CoreEvent {
+	answerStash(game, { "SentientSystems_GetState(3)": { ...MINIMAL_STATE, turn }, [FORCED_END]: { ok: true } });
+
+	return { type: "turn", playerId: 3, turn, again: false };
+}
+
+// A count from the run's start would stop after the second turn.
+test("a turn count set during a run counts from there", async () => {
+	const info = vi.spyOn(logger, "info");
+	const { control: runs, onStopped } = control();
+	const endedTurns = (count: number): Promise<void> => vi.waitFor(() => expect(info.mock.calls.filter(([event]) => event === "turn_ended")).toHaveLength(count));
+
+	await runs.start();
+	runs.onEvent(TURN_3);
+	await endedTurns(1);
+
+	expect(runs.setTurns(2)).toEqual({ ok: true });
+
+	runs.onEvent(onTurn(2));
+	await endedTurns(2);
+
+	expect(runs.status().phase).toBe("running");
+
+	runs.onEvent(onTurn(3));
+	await stopped(onStopped);
+});
+
+// A count that went on from the first run would stop after turn 3.
+test("each start counts the turn count again, and a refused count changes nothing", async () => {
+	const info = vi.spyOn(logger, "info");
+	const { control: runs, onStopped } = control({ turns: 2 });
+
+	expect(runs.setTurns(0)).toEqual({ ok: false, errors: ["turns: Write -1 for no limit, or a whole number above 0, with no quotes"] });
+
+	await runs.start();
+	runs.onEvent(onTurn(1));
+	await vi.waitFor(() => expect(info).toHaveBeenCalledWith("turn_ended", expect.any(String), { player: 3, turn: 1 }));
+	runs.onEvent(onTurn(2));
+	await stopped(onStopped);
+	onStopped.mockClear();
+	await runs.start();
+	runs.onEvent(onTurn(3));
+	await vi.waitFor(() => expect(info).toHaveBeenCalledWith("turn_ended", expect.any(String), { player: 3, turn: 3 }));
+
+	expect(runs.status().phase).toBe("running");
+
+	runs.onEvent(onTurn(4));
+	await stopped(onStopped);
+});
+
+test("a turn count of -1 plays on", async () => {
+	const info = vi.spyOn(logger, "info");
+	const { control: runs, onStopped } = control({ turns: 1 });
+
+	runs.setTurns(-1);
+	await runs.start();
+	runs.onEvent(TURN_3);
+	await vi.waitFor(() => expect(info).toHaveBeenCalledWith("turn_ended", expect.any(String), expect.anything()));
+
+	expect(onStopped).not.toHaveBeenCalled();
 });
 
 test("a stop while the run stops does nothing more", async () => {

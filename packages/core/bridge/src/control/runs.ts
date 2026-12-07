@@ -48,9 +48,9 @@ export interface RunStatus {
 // start returns false when the person quits the picker. It does nothing while a
 // run plays or stops, or while the picker asks. onEvent passes the core mod's
 // events to the run's turns. onStatus calls the listener with the status on
-// each change, and returns a call that stops it. setLimits and useConfigValue
-// set the spending limits for the session, as limits.ts says.
-export interface Control extends Pick<SessionLimits, "setLimits" | "useConfigValue"> {
+// each change, and returns a call that stops it. setLimits, useConfigValue, and
+// setTurns set the limits for the session, as limits.ts says.
+export interface Control extends Pick<SessionLimits, "setLimits" | "useConfigValue" | "setTurns"> {
 	start: () => Promise<boolean>;
 	stop: (reason: string) => Promise<void>;
 	status: () => RunStatus;
@@ -73,6 +73,11 @@ export function createControl(context: ControlContext): Control {
 	let runSpend = noSpend();
 	const listeners = new Set<(status: RunStatus) => void>();
 	const limits = sessionLimits(config.limits);
+
+	// --turns was checked as it was read.
+	if (turns !== undefined) {
+		limits.setTurns(turns);
+	}
 
 	const status = (): RunStatus => ({
 		phase,
@@ -118,9 +123,11 @@ export function createControl(context: ControlContext): Control {
 		setPhase("idle");
 	};
 
-	const onTurnEnded = turns === undefined ? undefined : (ended: number): void => {
-		if (ended === turns) {
-			void stop(`The agents reached --turns ${turns}`);
+	const onTurnEnded = (): void => {
+		const count = limits.turnEnded();
+
+		if (count !== undefined) {
+			void stop(`The agents played the turn count of ${count}`);
 		}
 	};
 
@@ -139,6 +146,7 @@ export function createControl(context: ControlContext): Control {
 		};
 
 		runSpend = noSpend();
+		limits.startRun();
 		agents = turnSignal({ client, logger, runner, model: config.model, journalEntries: config.journalEntries, limits: limits.limits, runSpend, now: context.now, knowledge: context.knowledge, memory: context.memory, onTurnEnded, onStopRun, onGameOver, onSpend: changed });
 		setPhase("running");
 
@@ -259,5 +267,5 @@ export function createControl(context: ControlContext): Control {
 		void agents?.onEvent(event);
 	};
 
-	return { start, stop, status, onStatus, onEvent, setLimits: limits.setLimits, useConfigValue: limits.useConfigValue };
+	return { start, stop, status, onStatus, onEvent, setLimits: limits.setLimits, useConfigValue: limits.useConfigValue, setTurns: limits.setTurns };
 }

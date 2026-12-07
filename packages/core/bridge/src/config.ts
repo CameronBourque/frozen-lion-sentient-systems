@@ -111,7 +111,10 @@ export const DEFAULT_LIMITS = {
 	costPerRun: UNSET,
 };
 
-const TOKEN_LIMIT = numberOrUnset("no limit", (value) => Number.isInteger(value) && value > 0, "a whole number above 0").default(UNSET);
+// A token limit, or the turn count set for a session.
+export const COUNT_LIMIT = numberOrUnset("no limit", (value) => Number.isInteger(value) && value > 0, "a whole number above 0");
+
+const TOKEN_LIMIT = COUNT_LIMIT.default(UNSET);
 
 // In US dollars, which needs the model's price.
 const COST_LIMIT = numberOrUnset("no limit", (value) => Number.isFinite(value) && value > 0, "a dollar amount above 0").default(UNSET);
