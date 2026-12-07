@@ -30,6 +30,8 @@ Add the `l` key and the **Limits** menu, so a terminal user sets the turn count 
 12. **Fewer status lines.** `showStatus` prints the status lines only when the phase changes, not on each new turn or turn count, since the log lines already name each turn. The menu's close still prints them with `show`.
 
     Enter prints them on demand, with `[enter] Status` on the key line. Commit: `feat(core): print the console status lines only when the phase changes`.
+13. **Raw mode.** Keep the terminal in raw mode while the console reads keys, since turning it off and on around each key stopped the Windows console reading keys. Commit: `fix(core): keep the terminal in raw mode while the console reads keys`.
+14. **Exit before idle.** A stop reads what follows it, idle or the exit, so a quit, also one during a stop, exits before the run goes idle and prints no idle status lines. Commit: `fix(core): exit a quit before the run goes idle`.
 
 ## Done when
 

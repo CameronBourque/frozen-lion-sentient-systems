@@ -19,6 +19,8 @@ The control layer has these calls:
 
 `createControl` takes `exit`, which closes the bridge, and `exitAfterStop`, which exits it once any run stops. `quit()` and `exitAfterStop` exit it only once between them.
 
+Both set what follows a stop: the run goes idle, or the bridge exits. A `quit()` during a stop in progress changes it to the exit. A stop that leads to the exit calls `exit` before the run goes idle, so the status never shows `idle` before the bridge closes.
+
 It also sends events: each status change, each picker question, and each log record at the config file's `logLevel` or quieter.
 
 ## Control API
@@ -36,6 +38,7 @@ The bridge reads stdin and exits when the pipe closes, so no bridge outlives a c
 | Decision | Reason |
 | --- | --- |
 | A paused run is a phase of its own, not a flag beside `running` | The status line, the keys, and **Start** each read one phase. A paused run can't be started again, and a stop ends it as it ends a run that plays |
+| A stop reads what follows it, idle or the exit, when it ends | `exitAfterStop` and a quit both end in an exit, so one value covers both, and a quit during a stop still counts. A bridge that went idle before it exited printed status lines whose keys no longer did anything |
 | One control layer for the window and the console | Two front ends that each drive the bridge drift apart. With one layer, a new setting reaches both, and the tests cover it once |
 | The page talks to the bridge over localhost HTTP, not through Tauri's IPC | Each IPC call would need a Rust command that forwards it, so every new button would add Rust code. The console's control layer is already in the bridge |
 | A random port, a token from stdout, and a `Host` check | The port never clashes with the game's or `mcpPort`. Only the app reads the bridge's stdout, so another program on the machine or a web page can't call the bridge |

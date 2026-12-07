@@ -120,6 +120,11 @@ export function createControl(context: ControlContext): Control {
 
 	// A quit after a stop that exits the bridge exits it once.
 	let exiting: Promise<void> | undefined;
+	// What follows a stop: the run goes idle, or the bridge exits. A bridge
+	// with nobody to start a run again exits after each stop, and a quit asks
+	// for the exit, also while a stop is in progress. A bridge that exits never
+	// shows the run idle first, since no key acts after the exit.
+	let afterStop: "idle" | "exit" = context.exitAfterStop ? "exit" : "idle";
 
 	const exit = (): Promise<void> => {
 		exiting ??= Promise.resolve(context.exit());
@@ -142,7 +147,7 @@ export function createControl(context: ControlContext): Control {
 		limits.countAgain();
 		logger.warn("stopped", `Stopped the run: ${reason}. The run spent ${describeSpend(runSpend)}`, { reason, ...runSpend });
 
-		if (context.exitAfterStop) {
+		if (afterStop === "exit") {
 			await exit();
 		}
 
@@ -180,6 +185,7 @@ export function createControl(context: ControlContext): Control {
 	};
 
 	const quit = async (reason: string): Promise<void> => {
+		afterStop = "exit";
 		await stop(reason);
 		await exit();
 	};

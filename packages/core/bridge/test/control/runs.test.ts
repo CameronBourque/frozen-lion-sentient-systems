@@ -333,6 +333,51 @@ test("in a terminal, a stop keeps the bridge open, and a quit stops the run and 
 	expect(exit).toHaveBeenCalledOnce();
 });
 
+// The phase each exit sees.
+function phasesAtExit(runs: ReturnType<typeof createControl>, exit: ReturnType<typeof vi.fn>): string[] {
+	const phases: string[] = [];
+
+	exit.mockImplementation(() => {
+		phases.push(runs.status().phase);
+	});
+
+	return phases;
+}
+
+test("a quit exits before the run goes idle", async () => {
+	const { control: runs, exit } = control({ exitAfterStop: false });
+	const phases = phasesAtExit(runs, exit);
+
+	await runs.start();
+	await runs.quit("q was pressed");
+
+	expect(phases).toEqual(["stopping"]);
+});
+
+test("a quit while a stop is in progress exits before the run goes idle", async () => {
+	const { control: runs, exit } = control({ exitAfterStop: false });
+	const phases = phasesAtExit(runs, exit);
+
+	await runs.start();
+
+	const stopping = runs.stop("x was pressed");
+
+	await runs.quit("Ctrl+C was pressed");
+	await stopping;
+
+	expect(phases).toEqual(["stopping"]);
+});
+
+test("a stop with exitAfterStop exits before the run goes idle", async () => {
+	const { control: runs, exit } = control();
+	const phases = phasesAtExit(runs, exit);
+
+	await runs.start();
+	await runs.stop("Ctrl+C was pressed");
+
+	expect(phases).toEqual(["stopping"]);
+});
+
 test("a stop called while the run stops resolves once the run has stopped", async () => {
 	const { control: runs } = control({ exitAfterStop: false });
 

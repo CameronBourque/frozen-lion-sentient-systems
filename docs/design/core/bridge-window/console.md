@@ -15,6 +15,8 @@ Run spend: 41,200 tokens, $0.38 of $5.00
 
 `showStatus` in `src/control/console.ts` prints the status lines again only when the phase changes, since the phase decides what the keys do. A new turn, a turn that ends, and a model call print nothing, since the log lines already name each turn. Enter prints them on demand.
 
+A quit prints them once, for `stopping`, since the bridge exits before the run goes idle.
+
 They print below the log lines and aren't pinned to the bottom of the terminal.
 
 A menu holds them, as [held output](#held-output) says.
