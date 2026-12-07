@@ -21,6 +21,10 @@ export type SpendScope = keyof typeof SPEND_LIMITS;
 
 export type SpendLimit = typeof SPEND_LIMITS[SpendScope][number];
 
+export type SpendLimits = Pick<Limits, SpendLimit>;
+
+export const SPEND_LIMIT_NAMES: SpendLimit[] = Object.values(SPEND_LIMITS).flat();
+
 export function noSpend(): Spend {
 	return { tokens: 0, cost: 0 };
 }
@@ -53,7 +57,7 @@ export function describeSpend(spend: Spend): string {
 // A cost limit with no price never counts a dollar, so it never stops the
 // agent. With no limit at all, the agent spends until the stop key.
 export function spendWarnings(limits: Limits, price: Price): string[] {
-	const set = Object.values(SPEND_LIMITS).flat().filter((limit) => limits[limit] !== UNSET);
+	const set = SPEND_LIMIT_NAMES.filter((limit) => limits[limit] !== UNSET);
 
 	if (set.length === 0) {
 		return ["No spending limit is set, so the agents spend until you stop the bridge. Set one in limits in the config file"];

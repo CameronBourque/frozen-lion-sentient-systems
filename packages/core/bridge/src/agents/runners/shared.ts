@@ -103,7 +103,7 @@ export async function afterCall(run: TurnRun, name: string, input: unknown, outp
 		return { ended: true };
 	}
 
-	const limit = actions.has(name) ? countAction(tally, output.isError, context.limits) : undefined;
+	const limit = actions.has(name) ? countAction(tally, output.isError, context.limits()) : undefined;
 
 	if (limit !== undefined) {
 		return { limit };
@@ -140,13 +140,14 @@ export function spendCall({ context, tally }: TurnRun, usage: Usage): TurnEnd | 
 	addSpend(context.runSpend, usage, context.model.price);
 	context.onSpend?.();
 
-	const runLimit = reachedSpendLimit(context.runSpend, context.limits, "run");
+	const limits = context.limits();
+	const runLimit = reachedSpendLimit(context.runSpend, limits, "run");
 
 	if (runLimit !== undefined) {
 		return { runLimit };
 	}
 
-	const limit = reachedSpendLimit(tally.spend, context.limits, "turn");
+	const limit = reachedSpendLimit(tally.spend, limits, "turn");
 
 	return limit === undefined ? undefined : { limit };
 }
@@ -156,5 +157,5 @@ export function spendCall({ context, tally }: TurnRun, usage: Usage): TurnEnd | 
 export function countNoToolCall({ context, tally }: TurnRun): TurnEnd | undefined {
 	tally.failures += 1;
 
-	return tally.failures > context.limits.retriesPerAction ? { limit: "retriesPerAction" } : undefined;
+	return tally.failures > context.limits().retriesPerAction ? { limit: "retriesPerAction" } : undefined;
 }

@@ -17,6 +17,7 @@ import { type ChooseIo, chooseModel } from "../model/choose.js";
 import type { RunMode } from "../model/providers/provider.js";
 import { agentRunner } from "../model/target.js";
 import type { TunerClient } from "../tuner/client.js";
+import { type LimitName, type LimitsStatus, type SessionLimits, type SetLimitsResult, sessionLimits } from "./limits.js";
 
 // onStopped runs once a run has stopped, so the caller can exit.
 export interface ControlContext {
@@ -35,20 +36,22 @@ export interface ControlContext {
 export type RunPhase = "setup" | "idle" | "running" | "stopping";
 
 // model and mode are undefined until agents can play. turn is the last game
-// turn an agent's turn signal named.
+// turn an agent's turn signal named. limits are the ones that apply now.
 export interface RunStatus {
 	phase: RunPhase;
 	model: Pick<ModelSetting, "provider" | "id" | "effort"> | undefined;
 	mode: RunMode | "end-turn-only" | undefined;
 	turn: number | undefined;
 	spend: Spend;
+	limits: LimitsStatus;
 }
 
 // start returns false when the person quits the picker. It does nothing while a
 // run plays or stops, or while the picker asks. onEvent passes the core mod's
 // events to the run's turns. onStatus calls the listener with the status on
-// each change, and returns a call that stops it.
-export interface Control {
+// each change, and returns a call that stops it. setLimits, useConfigValue, and
+// setTurns set the limits for the session, as limits.ts says.
+export interface Control extends Pick<SessionLimits, "setLimits" | "useConfigValue" | "setTurns"> {
 	start: () => Promise<boolean>;
 	stop: (reason: string) => Promise<void>;
 	status: () => RunStatus;
@@ -70,6 +73,12 @@ export function createControl(context: ControlContext): Control {
 	// Each run counts its own spend, so a run's limits count from its start.
 	let runSpend = noSpend();
 	const listeners = new Set<(status: RunStatus) => void>();
+	const limits = sessionLimits(config.limits);
+
+	// --turns was checked as it was read.
+	if (turns !== undefined) {
+		limits.setTurns(turns);
+	}
 
 	const status = (): RunStatus => ({
 		phase,
@@ -77,6 +86,7 @@ export function createControl(context: ControlContext): Control {
 		mode,
 		turn,
 		spend: { ...runSpend },
+		limits: limits.status(),
 	});
 
 	const changed = (): void => {
@@ -110,15 +120,37 @@ export function createControl(context: ControlContext): Control {
 		// client after them. The client stays open for the next run.
 		await agents?.stop();
 		agents = undefined;
+		limits.countAgain();
 		logger.warn("stopped", `Stopped the bridge: ${reason}. The run spent ${describeSpend(runSpend)}`, { reason, ...runSpend });
 		await context.onStopped();
 		setPhase("idle");
 	};
 
-	const onTurnEnded = turns === undefined ? undefined : (ended: number): void => {
-		if (ended === turns) {
-			void stop(`The agents reached --turns ${turns}`);
+	const onTurnEnded = (): void => {
+		const count = limits.turnEnded();
+
+		if (count === undefined) {
+			changed();
+		} else {
+			void stop(`The agents played the turn count of ${count}`);
 		}
+	};
+
+	// A refused value changes nothing, so it sends no status.
+	const applied = (result: SetLimitsResult): SetLimitsResult => {
+		if (result.ok) {
+			changed();
+		}
+
+		return result;
+	};
+
+	const setLimits: Control["setLimits"] = (changes) => applied(limits.setLimits(changes));
+	const setTurns: Control["setTurns"] = (count) => applied(limits.setTurns(count));
+
+	const useConfigValue = (name: LimitName): void => {
+		limits.useConfigValue(name);
+		changed();
 	};
 
 	// Starts a run: a new turn signal plays each agent's turn with the runner.
@@ -136,7 +168,8 @@ export function createControl(context: ControlContext): Control {
 		};
 
 		runSpend = noSpend();
-		agents = turnSignal({ client, logger, runner, model: config.model, journalEntries: config.journalEntries, limits: config.limits, runSpend, now: context.now, knowledge: context.knowledge, memory: context.memory, onTurnEnded, onStopRun, onGameOver, onSpend: changed });
+		limits.countAgain();
+		agents = turnSignal({ client, logger, runner, model: config.model, journalEntries: config.journalEntries, limits: limits.limits, runSpend, now: context.now, knowledge: context.knowledge, memory: context.memory, onTurnEnded, onStopRun, onGameOver, onSpend: changed });
 		setPhase("running");
 
 		if (client.isConnected) {
@@ -157,7 +190,7 @@ export function createControl(context: ControlContext): Control {
 
 		if (built.ok) {
 			// After the picker, which may have filled in the price.
-			spendWarnings(config.limits, config.model.price).forEach((warning) => logger.warn("spend_warning", warning));
+			spendWarnings(limits.limits(), config.model.price).forEach((warning) => logger.warn("spend_warning", warning));
 			runner = built.runner;
 			mode = config.model.mode;
 		} else {
@@ -256,5 +289,5 @@ export function createControl(context: ControlContext): Control {
 		void agents?.onEvent(event);
 	};
 
-	return { start, stop, status, onStatus, onEvent };
+	return { start, stop, status, onStatus, onEvent, setLimits, useConfigValue, setTurns };
 }

@@ -60,7 +60,7 @@ function context(fake: FakeQuery, limits: Partial<Limits> = {}, model: ModelSett
 		runner: anthropicAgentSdkRunner({ id: model.id, effort: model.effort, env: ENV }, fake.query, SHORT_RESULT_WAIT_MS),
 		model,
 		journalEntries: 5,
-		limits: { ...DEFAULT_LIMITS, ...limits },
+		limits: () => ({ ...DEFAULT_LIMITS, ...limits }),
 		runSpend: noSpend(),
 		now: () => new Date("2026-11-27T12:00:00Z"),
 	};

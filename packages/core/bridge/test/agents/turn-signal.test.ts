@@ -54,7 +54,7 @@ function context(model: MockLanguageModelV4, memory = (playerID: number) => path
 		runner: modelClientRunner({ model, provider: "anthropic", mode: "api-key", effort: "" }),
 		model: NO_MODEL,
 		journalEntries: 5,
-		limits: DEFAULT_LIMITS,
+		limits: () => DEFAULT_LIMITS,
 		runSpend: noSpend(),
 		now: () => new Date("2026-11-26T12:00:00Z"),
 		knowledge: new Map(),
@@ -234,7 +234,7 @@ test("a turn at the run's spending limit asks the bridge to stop, and counts as 
 	const reasons: string[] = [];
 	const counts: number[] = [];
 	const limits = { ...DEFAULT_LIMITS, tokensPerRun: 1 };
-	const { onEvent } = turnSignal({ ...context(scripted([endTurn()])), limits, onStopRun: (reason) => reasons.push(reason), onTurnEnded: (ended) => counts.push(ended) });
+	const { onEvent } = turnSignal({ ...context(scripted([endTurn()])), limits: () => limits, onStopRun: (reason) => reasons.push(reason), onTurnEnded: (ended) => counts.push(ended) });
 
 	await onEvent(TURN_3);
 
@@ -489,7 +489,7 @@ test("an answer turn at a limit stops with no end turn, and the game waits", asy
 	const limits = { ...DEFAULT_LIMITS, retriesPerAction: 0 };
 
 	waitingScreens(1);
-	await turnSignal({ ...context(scripted([reply([{ type: "text", text: "Hmm." }])])), limits }).onEvent(SESSION_3);
+	await turnSignal({ ...context(scripted([reply([{ type: "text", text: "Hmm." }])])), limits: () => limits }).onEvent(SESSION_3);
 
 	expect(warn).toHaveBeenCalledWith("turn_stopped", expect.stringContaining("retries per action limit"), expect.objectContaining({ player: 3, limit: "retriesPerAction" }));
 	expect(sent().some((lua) => lua.includes("SentientSystems_EndTurn"))).toBe(false);

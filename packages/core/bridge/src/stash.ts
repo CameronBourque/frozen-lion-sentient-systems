@@ -4,7 +4,7 @@
 
 import type { z } from "zod";
 import { CORE_STATE } from "./connect.js";
-import { describeIssue, explainFailure } from "./errors.js";
+import { describeIssues, explainFailure } from "./errors.js";
 import type { TunerClient } from "./tuner/client.js";
 
 export type StashResult<T> =
@@ -38,7 +38,7 @@ export async function readStash<T>(client: TunerClient, call: string, schema: z.
 	const parsed = schema.safeParse(value);
 
 	if (!parsed.success) {
-		return { ok: false, error: `The core mod's ${what} JSON doesn't match the schema: ${parsed.error.issues.flatMap((issue) => describeIssue(issue, `the ${what}`)).join("; ")}` };
+		return { ok: false, error: `The core mod's ${what} JSON doesn't match the schema: ${describeIssues(parsed.error, `the ${what}`).join("; ")}` };
 	}
 
 	return { ok: true, value: parsed.data, bytes: Buffer.byteLength(json) };

@@ -41,7 +41,9 @@ export interface LoopContext {
 	runner: AgentRunner;
 	model: ModelSetting;
 	journalEntries: number;
-	limits: Limits;
+	// Read at each check, so a limit set during a run applies from the next
+	// model call.
+	limits: () => Limits;
 	// What every agent's model calls spent since the run started.
 	runSpend: Spend;
 	// Called after each model call adds to runSpend.
@@ -225,7 +227,7 @@ export async function answerSessions(agent: Agent, context: LoopContext, { signa
 // progress. A combined signal takes the reason of the first one to abort.
 async function runInTime(agent: Agent, context: LoopContext, message: string, cancel: AbortSignal | undefined, answered?: Answered): Promise<TurnResult> {
 	const clock = new AbortController();
-	const timer = setTimeout(() => clock.abort(TIME_LIMIT), context.limits.turnMinutes * 60_000);
+	const timer = setTimeout(() => clock.abort(TIME_LIMIT), context.limits().turnMinutes * 60_000);
 	const signal = cancel === undefined ? clock.signal : AbortSignal.any([cancel, clock.signal]);
 
 	try {
@@ -248,7 +250,7 @@ async function finishTurn(agent: Agent, context: LoopContext, end: TurnEnd, sign
 	}
 
 	if ("runLimit" in end) {
-		return stopRun(logger, agent, LIMIT_TEXT[end.runLimit](context.limits), { limit: end.runLimit });
+		return stopRun(logger, agent, LIMIT_TEXT[end.runLimit](context.limits()), { limit: end.runLimit });
 	}
 
 	if ("failed" in end) {
@@ -261,7 +263,7 @@ async function finishTurn(agent: Agent, context: LoopContext, end: TurnEnd, sign
 		return cancelTurn(logger, agent, signal);
 	}
 
-	return answer ? stopTurn(logger, agent, LIMIT_TEXT[limit](context.limits), { limit }) : await reachLimit(agent, context, limit);
+	return answer ? stopTurn(logger, agent, LIMIT_TEXT[limit](context.limits()), { limit }) : await reachLimit(agent, context, limit);
 }
 
 // Ends the turn with force, so one stuck turn can't stop the game, and warns
@@ -270,7 +272,7 @@ async function finishTurn(agent: Agent, context: LoopContext, end: TurnEnd, sign
 async function reachLimit(agent: Agent, context: LoopContext, limit: keyof Limits): Promise<TurnResult> {
 	const { client, logger } = context;
 	const player = agent.playerID;
-	const reason = LIMIT_TEXT[limit](context.limits);
+	const reason = LIMIT_TEXT[limit](context.limits());
 	const result = await endTurn(client, player, true);
 
 	if (!result.ok) {

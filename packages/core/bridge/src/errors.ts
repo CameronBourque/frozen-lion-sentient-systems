@@ -4,10 +4,15 @@ import type { z } from "zod";
 import { CORE_STATE } from "./connect.js";
 import { TunerLuaError, TunerMissingStateError, TunerTimeoutError } from "./tuner/client.js";
 
-// Returns one line for a schema issue: its path, or whole when the issue is
-// about the whole value, and the message. One issue lists every unknown field
-// in an object, so each field gets a line of its own.
-export function describeIssue(issue: z.core.$ZodIssue, whole: string): string[] {
+// Returns one line for each of a schema error's issues: its path, or whole
+// when the issue is about the whole value, and the message.
+export function describeIssues(error: z.ZodError, whole: string): string[] {
+	return error.issues.flatMap((issue) => describeIssue(issue, whole));
+}
+
+// One issue lists every unknown field in an object, so each field gets a line
+// of its own.
+function describeIssue(issue: z.core.$ZodIssue, whole: string): string[] {
 	const path = issue.path.join(".");
 
 	if (issue.code === "unrecognized_keys") {

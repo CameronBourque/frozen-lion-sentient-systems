@@ -11,7 +11,7 @@ The bridge stops a run in these ways:
   Each running turn logs `turn_cancelled`, as a turn does when a [game loads](../game-load.md), and no new turn starts. A second Ctrl+C exits at once with code 1.
 - **Turn count.** `--turns <n>` stops the bridge the same way after the agent ends its n-th turn. Live tests use it to play a fixed number of turns, with `--end-turn-only` when the check needs no model. See [runners](README.md#runners).
 
-  The count covers every agent's turns since the bridge started. A turn ended with force counts, and a skipped or stopped turn doesn't. With `--mcp`, no agent turn ends, so the bridge warns that `--turns` does nothing.
+  The count covers every agent's turns since the run started. A turn ended with force counts, and a skipped or stopped turn doesn't. With `--mcp`, no agent turn ends, so the bridge warns that `--turns` does nothing.
 
   A count set in the [bridge window](../../core/bridge-window/limits.md) or the console's **Limits** menu counts from the turn in progress instead.
 - **Spending limits.** `limits` in the [config file](../../core/settings.md) caps the tokens of model calls, their cost in dollars, or both, for each turn and each run. The bridge window and the console can [override](../../core/bridge-window/limits.md) them until the bridge exits. A cost limit needs the model's price in the config file.

@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { endTurnOnlyRunner } from "../../src/agents/runners/end-turn-only-runner.js";
 import { modelClientRunner } from "../../src/agents/runners/model-client-runner.js";
 import type { AgentRunner } from "../../src/agents/runners/shared.js";
-import { type Config, NO_PRICE } from "../../src/config.js";
+import { type Config, DEFAULT_LIMITS, NO_PRICE } from "../../src/config.js";
 import { type ControlContext, type RunStatus, createControl } from "../../src/control/runs.js";
 import type { CoreEvent } from "../../src/events.js";
 import { Logger } from "../../src/log.js";
@@ -168,7 +168,71 @@ test("a run stops at --turns, once, and reports what it spent", async () => {
 	await stopped(onStopped);
 
 	expect(runs.status().phase).toBe("idle");
-	expect(warn).toHaveBeenCalledWith("stopped", "Stopped the bridge: The agents reached --turns 1. The run spent 0 tokens", { reason: "The agents reached --turns 1", tokens: 0, cost: 0 });
+	expect(warn).toHaveBeenCalledWith("stopped", "Stopped the bridge: The agents played the turn count of 1. The run spent 0 tokens", { reason: "The agents played the turn count of 1", tokens: 0, cost: 0 });
+});
+
+// Answers the stash calls for the game turn given, which the next turn
+// signal names.
+function onTurn(turn: number): CoreEvent {
+	answerStash(game, { "SentientSystems_GetState(3)": { ...MINIMAL_STATE, turn }, [FORCED_END]: { ok: true } });
+
+	return { type: "turn", playerId: 3, turn, again: false };
+}
+
+// A count from the run's start would stop after the second turn.
+test("a turn count set during a run counts from there", async () => {
+	const info = vi.spyOn(logger, "info");
+	const { control: runs, onStopped } = control();
+	const endedTurns = (count: number): Promise<void> => vi.waitFor(() => expect(info.mock.calls.filter(([event]) => event === "turn_ended")).toHaveLength(count));
+
+	await runs.start();
+	runs.onEvent(TURN_3);
+	await endedTurns(1);
+
+	expect(runs.setTurns(2)).toEqual({ ok: true });
+
+	runs.onEvent(onTurn(2));
+	await endedTurns(2);
+
+	expect(runs.status().phase).toBe("running");
+
+	runs.onEvent(onTurn(3));
+	await stopped(onStopped);
+});
+
+// A count that went on from the first run would stop after turn 3.
+test("each start counts the turn count again, and a refused count changes nothing", async () => {
+	const info = vi.spyOn(logger, "info");
+	const { control: runs, onStopped } = control({ turns: 2 });
+
+	expect(runs.setTurns(0)).toEqual({ ok: false, errors: ["turns: Write -1 for no limit, or a whole number above 0, with no quotes"] });
+
+	await runs.start();
+	runs.onEvent(onTurn(1));
+	await vi.waitFor(() => expect(info).toHaveBeenCalledWith("turn_ended", expect.any(String), { player: 3, turn: 1 }));
+	runs.onEvent(onTurn(2));
+	await stopped(onStopped);
+	onStopped.mockClear();
+	await runs.start();
+	runs.onEvent(onTurn(3));
+	await vi.waitFor(() => expect(info).toHaveBeenCalledWith("turn_ended", expect.any(String), { player: 3, turn: 3 }));
+
+	expect(runs.status().phase).toBe("running");
+
+	runs.onEvent(onTurn(4));
+	await stopped(onStopped);
+});
+
+test("a turn count of -1 plays on", async () => {
+	const info = vi.spyOn(logger, "info");
+	const { control: runs, onStopped } = control({ turns: 1 });
+
+	runs.setTurns(-1);
+	await runs.start();
+	runs.onEvent(TURN_3);
+	await vi.waitFor(() => expect(info).toHaveBeenCalledWith("turn_ended", expect.any(String), expect.anything()));
+
+	expect(onStopped).not.toHaveBeenCalled();
 });
 
 test("a stop while the run stops does nothing more", async () => {
@@ -191,6 +255,33 @@ test("a run stops when a turn stops it", async () => {
 	await stopped(onStopped);
 
 	expect(warn).toHaveBeenCalledWith("stopped", expect.stringContaining("A turn stopped the run"), expect.anything());
+});
+
+// The limit is set while the turn reads the game's state, before its first
+// model call.
+test("a spending limit set during a run stops it at the next model call, and writes no config file", async () => {
+	answerStash(game, { "SentientSystems_GetState(3)": MINIMAL_STATE, "SentientSystems_EndTurn(3, false)": { ok: true } });
+
+	const warn = vi.spyOn(logger, "warn");
+	const { control: runs, onStopped, context } = control({ config: pickedConfig(), endTurnOnly: false, choose: { providers: readyOpenAi(endingRunner()) } });
+	const stash = game.onCommand;
+
+	game.onCommand = (stateIndex, lua) => {
+		if (lua.includes("SentientSystems_GetState(3)")) {
+			expect(runs.setLimits({ tokensPerRun: 1 })).toEqual({ ok: true });
+		}
+
+		return stash(stateIndex, lua);
+	};
+
+	await runs.start();
+	runs.onEvent(TURN_3);
+	await stopped(onStopped);
+
+	expect(warn).toHaveBeenCalledWith("turn_stopped", expect.stringContaining("tokens per run limit of 1"), expect.objectContaining({ limit: "tokensPerRun", stopRun: true }));
+	expect(sent()).not.toContain("SentientSystems_Stash(SentientSystems_EndTurn(3, false))");
+	expect(context.started.config.limits.tokensPerRun).toBe(-1);
+	expect(fs.existsSync(context.started.path)).toBe(false);
 });
 
 test("a run stops when the game is over", async () => {
@@ -353,7 +444,7 @@ describe("status", () => {
 		const { control: runs } = control();
 		const phases: string[] = [];
 
-		expect(runs.status()).toEqual({ phase: "setup", model: undefined, mode: undefined, turn: undefined, spend: { tokens: 0, cost: 0 } });
+		expect(runs.status()).toEqual({ phase: "setup", model: undefined, mode: undefined, turn: undefined, spend: { tokens: 0, cost: 0 }, limits: { turns: -1, turnsLeft: -1, spending: { tokensPerTurn: -1, tokensPerRun: -1, costPerTurn: -1, costPerRun: -1 }, overrides: [] } });
 
 		runs.onStatus(({ phase }) => phases.push(phase));
 		await runs.start();
@@ -392,6 +483,49 @@ describe("status", () => {
 		await runs.start();
 
 		expect(statuses.at(-1)).toMatchObject({ phase: "running", turn: 1, spend: { tokens: 0, cost: 0 } });
+	});
+
+	test("counts down the turns left as turns end, and shows the whole count again after a stop", async () => {
+		const info = vi.spyOn(logger, "info");
+		const statuses: RunStatus[] = [];
+		const { control: runs } = control({ turns: 3 });
+
+		expect(runs.status().limits).toMatchObject({ turns: 3, turnsLeft: 3, overrides: ["turns"] });
+
+		runs.onStatus((status) => statuses.push(status));
+		await runs.start();
+		runs.onEvent(onTurn(1));
+		await vi.waitFor(() => expect(info).toHaveBeenCalledWith("turn_ended", expect.any(String), { player: 3, turn: 1 }));
+
+		expect(statuses.at(-1)?.limits).toMatchObject({ turns: 3, turnsLeft: 2 });
+
+		await runs.stop("Ctrl+C was pressed");
+
+		expect(runs.status().limits).toMatchObject({ turns: 3, turnsLeft: 3 });
+	});
+
+	test("reports the spending limits that apply and the overrides, on each change", () => {
+		const config = { ...configWithKeys({}), limits: { ...DEFAULT_LIMITS, tokensPerRun: 1000 } };
+		const statuses: RunStatus[] = [];
+		const { control: runs } = control({ config });
+
+		runs.onStatus((status) => statuses.push(status));
+		runs.setLimits({ costPerRun: 5 });
+		runs.setLimits({ costPerRun: 0 });
+		runs.setTurns(0);
+
+		expect(statuses).toHaveLength(1);
+		expect(statuses[0]?.limits).toEqual({ turns: -1, turnsLeft: -1, spending: { tokensPerTurn: -1, tokensPerRun: 1000, costPerTurn: -1, costPerRun: 5 }, overrides: ["costPerRun"] });
+
+		runs.setTurns(4);
+
+		expect(statuses.at(-1)?.limits).toMatchObject({ turns: 4, turnsLeft: 4, overrides: ["turns", "costPerRun"] });
+
+		runs.useConfigValue("turns");
+		runs.useConfigValue("costPerRun");
+
+		expect(statuses).toHaveLength(4);
+		expect(statuses.at(-1)?.limits).toEqual({ turns: -1, turnsLeft: -1, spending: { tokensPerTurn: -1, tokensPerRun: 1000, costPerTurn: -1, costPerRun: -1 }, overrides: [] });
 	});
 
 	test("stops calling a listener once it is removed", async () => {
