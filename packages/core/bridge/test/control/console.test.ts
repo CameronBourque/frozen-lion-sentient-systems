@@ -152,13 +152,13 @@ function fakeIo(phase: RunPhase = "running", started: Promise<boolean> = Promise
 // A key pressed while no reader listens is lost, as in a real terminal, so a
 // press waits for the next reader.
 async function press(io: ReturnType<typeof fakeIo>, name: string, ctrl = false): Promise<void> {
-	await vi.waitFor(() => expect(io.terminal.input.listenerCount("keypress")).toBe(1));
+	await vi.waitFor(() => expect(io.terminal.readers()).toBe(1));
 	io.terminal.press({ name, ctrl });
 }
 
 // Closes the input, which ends the reading.
 async function close(io: ReturnType<typeof fakeIo>, reading: Promise<void>): Promise<void> {
-	await vi.waitFor(() => expect(io.terminal.input.listenerCount("keypress")).toBe(1));
+	await vi.waitFor(() => expect(io.terminal.readers()).toBe(1));
 	io.terminal.input.emit("end");
 	await reading;
 }
@@ -178,7 +178,8 @@ describe("readConsoleKeys", () => {
 		expect(io.control.start).toHaveBeenCalledOnce();
 		expect(io.control.stop).toHaveBeenCalledWith("x was pressed");
 		expect(io.control.quit).toHaveBeenCalledWith("q was pressed");
-		expect(io.terminal.raw.at(-1)).toBe(false);
+		// Raw mode turns on once and stays on between the keys.
+		expect(io.terminal.raw).toEqual([true]);
 	});
 
 	test("Space pauses a run that plays, and resumes a paused one", async () => {
@@ -207,7 +208,7 @@ describe("readConsoleKeys", () => {
 		await press(io, "s");
 		await vi.waitFor(() => expect(io.control.start).toHaveBeenCalledOnce());
 
-		expect(io.terminal.input.listenerCount("keypress")).toBe(0);
+		expect(io.terminal.readers()).toBe(0);
 
 		answer(false);
 		await close(io, reading);
@@ -225,7 +226,7 @@ describe("readConsoleKeys", () => {
 		await press(io, "l");
 		await vi.waitFor(() => expect(io.ask).toHaveBeenCalledOnce());
 
-		expect(io.terminal.input.listenerCount("keypress")).toBe(0);
+		expect(io.terminal.readers()).toBe(0);
 
 		answer(5);
 		await close(io, reading);

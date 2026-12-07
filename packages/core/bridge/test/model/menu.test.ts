@@ -2,7 +2,7 @@
 // the keys that answer it, through a fake terminal.
 
 import { describe, expect, test, vi } from "vitest";
-import { WINDOW_SIZE, askMenu, askText, menuLines, moveMenu, processTerminal, screenRows, startMenu, terminalAsk, terminalAskText, textLines, typedText } from "../../src/model/menu.js";
+import { WINDOW_SIZE, askMenu, closeKeys, askText, menuLines, moveMenu, processTerminal, screenRows, startMenu, terminalAsk, terminalAskText, textLines, typedText } from "../../src/model/menu.js";
 import { fakeTerminal } from "./fake-terminal.js";
 
 const LONG = Array.from({ length: 25 }, (_, index) => `item ${index}`);
@@ -79,7 +79,7 @@ describe("askMenu", () => {
 		terminal.press({ name: "return" });
 
 		expect(await answer).toBe(1);
-		expect(terminal.raw).toEqual([true, false]);
+		expect(terminal.raw).toEqual([true]);
 	});
 
 	test("holds the console's other lines until it closes", async () => {
@@ -122,7 +122,7 @@ describe("askMenu", () => {
 		terminal.press({ name: "c", ctrl: true });
 
 		expect(await answer).toBeUndefined();
-		expect(terminal.raw).toEqual([true, false]);
+		expect(terminal.raw).toEqual([true]);
 	});
 
 	test("chooses the back row on Esc", async () => {
@@ -153,7 +153,7 @@ describe("askMenu", () => {
 		terminal.input.emit("end");
 
 		expect(await answer).toBeUndefined();
-		expect(terminal.raw).toEqual([true, false]);
+		expect(terminal.raw).toEqual([true]);
 	});
 
 	test("ignores other keys and keypresses with no key", async () => {
@@ -226,14 +226,68 @@ describe("processTerminal", () => {
 	test("writes to the process's output, reads its width, and holds through the console output", () => {
 		const write = vi.spyOn(process.stdout, "write").mockReturnValue(true);
 		const release = vi.fn();
-		const terminal = processTerminal({ hold: () => release });
+		const interrupt = vi.fn();
+		const terminal = processTerminal({ hold: () => release }, interrupt);
 
 		terminal.write("menu");
 
 		expect(write).toHaveBeenCalledWith("menu");
 		expect(terminal.columns()).toBe(process.stdout.columns);
 		expect(terminal.hold()).toBe(release);
+		expect(terminal.interrupt).toBe(interrupt);
 		write.mockRestore();
+	});
+});
+
+describe("raw mode", () => {
+	test("turns on once across menus, and stays on between them", async () => {
+		const terminal = fakeTerminal();
+		const first = askMenu("Pick", ["a"], 0, terminal);
+
+		terminal.press({ name: "return" });
+		await first;
+
+		const second = askMenu("Pick", ["a"], 0, terminal);
+
+		terminal.press({ name: "return" });
+		await second;
+
+		expect(terminal.raw).toEqual([true]);
+		expect(terminal.input.isPaused()).toBe(false);
+	});
+
+	test("a Ctrl+C while no menu reads interrupts, and one that a menu reads cancels the menu", async () => {
+		const terminal = fakeTerminal();
+		const answer = askMenu("Pick", ["a"], 0, terminal);
+
+		terminal.press({ name: "c", ctrl: true });
+		await answer;
+
+		expect(terminal.interrupts).toBe(0);
+
+		terminal.press({ name: "c", ctrl: true });
+		terminal.press({ name: "x" });
+
+		expect(terminal.interrupts).toBe(1);
+	});
+
+	test("closeKeys turns raw mode off and stops reading, once, and a closed terminal no longer interrupts", async () => {
+		const terminal = fakeTerminal();
+
+		closeKeys(terminal);
+		expect(terminal.raw).toEqual([]);
+
+		const answer = askMenu("Pick", ["a"], 0, terminal);
+
+		terminal.press({ name: "return" });
+		await answer;
+		closeKeys(terminal);
+		closeKeys(terminal);
+		terminal.press({ name: "c", ctrl: true });
+
+		expect(terminal.raw).toEqual([true, false]);
+		expect(terminal.input.isPaused()).toBe(true);
+		expect(terminal.interrupts).toBe(0);
 	});
 });
 
@@ -282,7 +336,7 @@ describe("askText", () => {
 
 		expect(await answer).toEqual({ text: "1" });
 		expect(terminal.output).toContain("> 12\n");
-		expect(terminal.raw).toEqual([true, false]);
+		expect(terminal.raw).toEqual([true]);
 	});
 
 	test("goes back on Esc, and returns nothing on Ctrl+C or a closed input", async () => {

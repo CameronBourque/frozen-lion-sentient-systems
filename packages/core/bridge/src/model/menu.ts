@@ -64,20 +64,68 @@ export interface Key {
 // The parts of process.stdin and process.stdout the menu uses. columns is
 // read at each drawing, since the user may resize the terminal, and is
 // undefined when the output isn't a terminal. hold holds the console's other
-// lines while a menu asks.
+// lines while a menu asks. interrupt takes a Ctrl+C that comes while nothing
+// reads keys, since raw mode turns it into a key, not a signal.
 export interface Terminal extends Pick<ConsoleOutput, "hold"> {
 	input: NodeJS.ReadableStream & { setRawMode: (raw: boolean) => unknown };
 	write: (text: string) => void;
 	columns: () => number | undefined;
+	interrupt: () => void;
 }
 
-export function processTerminal({ hold }: Pick<ConsoleOutput, "hold">): Terminal {
+export function processTerminal({ hold }: Pick<ConsoleOutput, "hold">, interrupt: () => void): Terminal {
 	return {
 		input: process.stdin,
 		write: (text) => process.stdout.write(text),
 		columns: () => process.stdout.columns,
 		hold,
+		interrupt,
 	};
+}
+
+// Each terminal in raw mode, with the listener that takes a Ctrl+C while no
+// reader listens.
+const rawTerminals = new WeakMap<Terminal, (input: unknown, key: Key | undefined) => void>();
+
+// Turns raw mode on the first time anything reads keys, and keeps it on, with
+// the input reading, until closeKeys. Turning it off and on between keys
+// leaves the Windows console echoing keys that no reader gets, Ctrl+C too.
+// docs/design/core/picker.md#raw-mode has the design.
+function openKeys(terminal: Terminal): void {
+	if (rawTerminals.has(terminal)) {
+		return;
+	}
+
+	const { input } = terminal;
+
+	// The readers come and go, and this listener stays, so it alone means
+	// no reader listens.
+	const unread = (_input: unknown, key: Key | undefined): void => {
+		if (key?.ctrl === true && key.name === "c" && input.listenerCount("keypress") === 1) {
+			terminal.interrupt();
+		}
+	};
+
+	rawTerminals.set(terminal, unread);
+	emitKeypressEvents(input);
+	input.on("keypress", unread);
+	input.setRawMode(true);
+	input.resume();
+}
+
+// Turns raw mode off and stops reading the input, so the process can exit by
+// itself. Does nothing when no key was read.
+export function closeKeys(terminal: Terminal): void {
+	const unread = rawTerminals.get(terminal);
+
+	if (unread === undefined) {
+		return;
+	}
+
+	rawTerminals.delete(terminal);
+	terminal.input.removeListener("keypress", unread);
+	terminal.input.setRawMode(false);
+	terminal.input.pause();
 }
 
 // Up and down a row, a window, or to either end.
@@ -128,29 +176,22 @@ function drawLines(terminal: Terminal, lines: string[], previous: number): numbe
 
 // Reads keys in raw mode until onKey returns a result, and returns it, or
 // undefined once the input closes. Only one reader runs at a time, so a menu
-// asked between reads gets every key.
+// asked between reads gets every key. Raw mode stays on after it returns.
 export async function readKeys<T>(terminal: Terminal, onKey: (key: Key | undefined) => T | undefined): Promise<T | undefined> {
 	// Listens before the first await, so no key is missed.
 	const keys = on(terminal.input, "keypress", { close: ["end"] }) as AsyncIterableIterator<[unknown, Key | undefined]>;
 
-	emitKeypressEvents(terminal.input);
-	terminal.input.setRawMode(true);
-	terminal.input.resume();
+	openKeys(terminal);
 
-	try {
-		for await (const [, key] of keys) {
-			const result = onKey(key);
+	for await (const [, key] of keys) {
+		const result = onKey(key);
 
-			if (result !== undefined) {
-				return result;
-			}
+		if (result !== undefined) {
+			return result;
 		}
-
-		return undefined;
-	} finally {
-		terminal.input.setRawMode(false);
-		terminal.input.pause();
 	}
+
+	return undefined;
 }
 
 // A line printed while a question asks would break its next drawing, so the

@@ -9,7 +9,7 @@ import { startConfig } from "../src/load-config.js";
 import { Logger } from "../src/log.js";
 import { chooseModel } from "../src/model/choose.js";
 import { type ModelRequest, callModel } from "../src/model/client.js";
-import { processTerminal, terminalAsk } from "../src/model/menu.js";
+import { closeKeys, processTerminal, terminalAsk } from "../src/model/menu.js";
 import { cachedFacts, factsCachePath } from "../src/model/model-facts.js";
 import { providers } from "../src/model/providers/index.js";
 import { modelTarget } from "../src/model/target.js";
@@ -46,7 +46,8 @@ async function main(): Promise<void> {
 	}
 
 	const { config } = started;
-	const terminal = processTerminal(output);
+	// A Ctrl+C after the picker, while no menu reads keys, exits.
+	const terminal = processTerminal(output, () => process.exit(130));
 	const ask = process.stdin.isTTY ? terminalAsk(terminal) : undefined;
 
 	logger.level = config.logLevel;
@@ -55,6 +56,10 @@ async function main(): Promise<void> {
 	const offered = providers(path.dirname(started.path), logger);
 
 	const chosen = await chooseModel(config, started.path, logger, { ask, providers: offered, facts: () => cachedFacts(factsCachePath(started.path)) });
+
+	// The picker is the script's only question, so the process can exit once
+	// it ends.
+	closeKeys(terminal);
 
 	if (chosen.result === "cancelled") {
 		return;

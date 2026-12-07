@@ -35,7 +35,9 @@ A table in `console.ts` holds each key with its label and its call. A label come
 
 `s` and `l` wait for their call, so the picker or the menu they ask reads the keys alone. The other keys don't wait, so a stop in progress still takes `q` and Ctrl+C.
 
-Ctrl+C keeps its meaning, through `interrupt`. One press stops the run and exits, and a press while a run stops exits at once with code 1. Raw mode turns Ctrl+C into a key while the console reads keys, and the bridge gets the signal the rest of the time, so both call `interrupt`.
+Ctrl+C keeps its meaning, through `interrupt`. One press stops the run and exits, and a press while a run stops exits at once with code 1.
+
+Once the console reads keys, [raw mode](../picker.md#raw-mode) stays on and turns Ctrl+C into a key. The key table takes it, and the terminal passes it to `interrupt` while no reader listens. Before the first key is read, the bridge gets the signal, which calls `interrupt` too.
 
 ## Limits menu
 

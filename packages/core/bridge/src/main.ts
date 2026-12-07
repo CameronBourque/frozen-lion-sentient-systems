@@ -17,7 +17,7 @@ import { logFilePath, Logger } from "./log.js";
 import { type McpHttp, startMcpHttp } from "./mcp/http.js";
 import { localPlayer } from "./mcp/player.js";
 import { memoryFolder } from "./memory/store.js";
-import { processTerminal, terminalAsk, terminalAskText } from "./model/menu.js";
+import { closeKeys, processTerminal, terminalAsk, terminalAskText } from "./model/menu.js";
 import { cachedFacts, factsCachePath } from "./model/model-facts.js";
 import { providers } from "./model/providers/index.js";
 import { TunerClient } from "./tuner/client.js";
@@ -54,7 +54,14 @@ const memory = (playerID: number): string => memoryFolder(started.path, playerID
 // Undefined until the MCP server starts, and without --mcp.
 let mcp: McpHttp | undefined;
 
-const terminal = processTerminal(output);
+// A Ctrl+C while no key reader listens, such as during a start's resync,
+// still stops the bridge. control and exitAtOnce are set before any key is
+// read.
+const terminal = processTerminal(output, () => interrupt({ control, exitAtOnce }));
+
+// Raw mode stays on while the console reads keys, so the terminal gets it
+// back on each exit.
+process.on("exit", () => closeKeys(terminal));
 // Without a terminal, such as a piped input, the bridge can't ask.
 const ask = process.stdin.isTTY ? terminalAsk(terminal) : undefined;
 const offered = providers(path.dirname(started.path), logger);
