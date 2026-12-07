@@ -34,6 +34,10 @@ The first row is never the saved model, and the saved model is a row only when i
 
 A menu with a **Back** row, such as the console's [Limits menu](bridge-window/console.md#limits-menu), names it as its back row, and Esc chooses it. The picker's menus have none, so Esc does nothing there.
 
+`askText` beside it asks for a line of text, such as a limit's value, with the question above the typed text and an optional warning above the question.
+
+A key types its text when that is one printable character, and Backspace removes the last one. Enter answers, Esc goes back, and Ctrl+C cancels, as in a menu. It holds the console's other lines as a menu does.
+
 Each key press draws the menu over the last drawing. A line wider than the terminal wraps onto more rows, such as a model with its price in a narrow panel, so the menu counts the rows each line fills at the terminal's width.
 
 While a menu asks, it holds the console's other lines, as [held output](bridge-window/console.md#held-output) says.

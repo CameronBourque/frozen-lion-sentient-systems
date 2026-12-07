@@ -2,7 +2,7 @@
 // the keys that answer it, through a fake terminal.
 
 import { describe, expect, test, vi } from "vitest";
-import { WINDOW_SIZE, askMenu, menuLines, moveMenu, processTerminal, screenRows, startMenu, terminalAsk } from "../../src/model/menu.js";
+import { WINDOW_SIZE, askMenu, askText, menuLines, moveMenu, processTerminal, screenRows, startMenu, terminalAsk, terminalAskText, textLines, typedText } from "../../src/model/menu.js";
 import { fakeTerminal } from "./fake-terminal.js";
 
 const LONG = Array.from({ length: 25 }, (_, index) => `item ${index}`);
@@ -234,5 +234,86 @@ describe("processTerminal", () => {
 		expect(terminal.columns()).toBe(process.stdout.columns);
 		expect(terminal.hold()).toBe(release);
 		write.mockRestore();
+	});
+});
+
+describe("textLines", () => {
+	test("draws the question, then the typed text", () => {
+		expect(textLines("Cost per run", "5")).toEqual(["Cost per run (Enter to set, or Esc to go back)", "> 5"]);
+	});
+
+	test("draws a warning above the question", () => {
+		expect(textLines("Cost per run", "", "Too big")).toEqual(["Too big", "Cost per run (Enter to set, or Esc to go back)", "> "]);
+	});
+});
+
+describe("typedText", () => {
+	test("adds a printable character", () => {
+		expect(typedText("1", { name: "2", sequence: "2" })).toBe("12");
+		expect(typedText("1", { sequence: "," })).toBe("1,");
+		expect(typedText("", { name: "space", sequence: " " })).toBe(" ");
+	});
+
+	test("removes the last character on Backspace, and nothing from no text", () => {
+		expect(typedText("$5", { name: "backspace", sequence: "\b" })).toBe("$");
+		expect(typedText("", { name: "backspace" })).toBe("");
+	});
+
+	test("types nothing for Ctrl, Esc, control characters, or a key with no text", () => {
+		expect(typedText("1", { name: "a", ctrl: true, sequence: "\x01" })).toBeUndefined();
+		expect(typedText("1", { name: "u", ctrl: true, sequence: "u" })).toBeUndefined();
+		expect(typedText("1", { name: "escape", meta: true, sequence: "\x1b" })).toBeUndefined();
+		expect(typedText("1", { name: "up", sequence: "\x1b[A" })).toBeUndefined();
+		expect(typedText("1", { name: "tab", sequence: "\t" })).toBeUndefined();
+		expect(typedText("1", undefined)).toBeUndefined();
+	});
+});
+
+describe("askText", () => {
+	test("returns the typed text on Enter, and draws it as it is typed", async () => {
+		const terminal = fakeTerminal();
+		const answer = askText("Turns", terminal);
+
+		terminal.press({ name: "1", sequence: "1" });
+		terminal.press({ name: "2", sequence: "2" });
+		terminal.press({ name: "backspace" });
+		terminal.press({ name: "up", sequence: "\x1b[A" });
+		terminal.press({ name: "return", sequence: "\r" });
+
+		expect(await answer).toEqual({ text: "1" });
+		expect(terminal.output).toContain("> 12\n");
+		expect(terminal.raw).toEqual([true, false]);
+	});
+
+	test("goes back on Esc, and returns nothing on Ctrl+C or a closed input", async () => {
+		const back = fakeTerminal();
+		const backed = askText("Turns", back);
+
+		back.press({ name: "escape", meta: true });
+		expect(await backed).toBe("back");
+
+		const cancel = fakeTerminal();
+		const cancelled = askText("Turns", cancel);
+
+		cancel.press({ name: "c", ctrl: true });
+		expect(await cancelled).toBeUndefined();
+
+		const closed = fakeTerminal();
+		const ended = askText("Turns", closed);
+
+		closed.input.emit("end");
+		expect(await ended).toBeUndefined();
+	});
+
+	test("holds the console's other lines until it closes, and shows its warning", async () => {
+		const terminal = fakeTerminal();
+		const answer = terminalAskText(terminal)("Turns", "Too big");
+
+		expect(terminal.holds).toBe(1);
+		terminal.press({ name: "return" });
+		await answer;
+
+		expect(terminal.holds).toBe(0);
+		expect(terminal.output).toContain("Too big\nTurns");
 	});
 });
