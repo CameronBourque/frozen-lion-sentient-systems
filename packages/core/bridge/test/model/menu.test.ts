@@ -46,6 +46,10 @@ describe("menuLines", () => {
 		expect(menuLines("Pick", ["a", "b"], { selected: 1, top: 0 })).toEqual(["Pick (arrow keys, then Enter)", "  a", "> b"]);
 	});
 
+	test("names Esc in a menu with a Back row", () => {
+		expect(menuLines("Pick", ["a", "Back"], { selected: 0, top: 0 }, true)[0]).toBe("Pick (arrow keys, then Enter, or Esc to go back)");
+	});
+
 	test("shows more below at the top of a long list", () => {
 		const lines = menuLines("Pick", LONG, { selected: 0, top: 0 });
 
@@ -119,6 +123,27 @@ describe("askMenu", () => {
 
 		expect(await answer).toBeUndefined();
 		expect(terminal.raw).toEqual([true, false]);
+	});
+
+	test("chooses the back row on Esc", async () => {
+		const terminal = fakeTerminal();
+		const answer = askMenu("Pick", ["a", "b", "Back"], 0, terminal, 2);
+
+		terminal.press({ name: "escape" });
+
+		expect(await answer).toBe(2);
+	});
+
+	test("ignores Esc in a menu without a back row", async () => {
+		const terminal = fakeTerminal();
+		const answer = askMenu("Pick", ["a", "b"], 0, terminal);
+
+		terminal.press({ name: "escape" });
+		terminal.press({ name: "down" });
+		terminal.press({ name: "return" });
+
+		expect(await answer).toBe(1);
+		expect(terminal.output).not.toContain("Esc");
 	});
 
 	test("returns nothing when the input closes", async () => {

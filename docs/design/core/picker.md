@@ -32,6 +32,8 @@ The first row is never the saved model, and the saved model is a row only when i
 
 `askMenu` in `src/model/menu.ts` draws a menu that the arrow keys and Enter answer. It reads them with `readKeys`, which the [console](bridge-window/console.md)'s keys share. Page Up, Page Down, Home, and End jump. A list longer than 5 rows scrolls in a window, with a marker when there are more rows above or below.
 
+A menu with a **Back** row, such as the console's [Limits menu](bridge-window/console.md#limits-menu), names it as its back row, and Esc chooses it. The picker's menus have none, so Esc does nothing there.
+
 Each key press draws the menu over the last drawing. A line wider than the terminal wraps onto more rows, such as a model with its price in a narrow panel, so the menu counts the rows each line fills at the terminal's width.
 
 While a menu asks, it holds the console's other lines, as [held output](bridge-window/console.md#held-output) says.
@@ -75,6 +77,7 @@ A new provider with a plan login of its own adds a `planLogin` to its mode, and 
 
 | Decision | Reason |
 | --- | --- |
+| Esc chooses a menu's **Back** row, and Ctrl+C still cancels | In the console, Ctrl+C stops the run and exits, so a menu opened during a run can't use it to go back. A menu without **Back** ignores Esc, so a stray Esc never closes the picker |
 | You pick the model, with no model table in the repo | Models change faster than releases. The providers' own lists are current, and no one has to keep a table up to date |
 | The model menu keeps the models OpenRouter lists with tools | The providers' lists say nothing about tools, or mix in speech, image, and embedding models. A brand-new model shows once OpenRouter lists it, usually the same day |
 | The picker asks on each start, from the saved choice | Enter at each menu keeps the model, and a new model is a few keys away. A choice made once and hidden in the file is easy to forget |

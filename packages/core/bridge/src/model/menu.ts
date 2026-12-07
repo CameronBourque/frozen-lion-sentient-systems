@@ -34,9 +34,10 @@ export function moveMenu(state: MenuState, count: number, step: number): MenuSta
 }
 
 // In a list that scrolls, a more marker leaves a blank line when there is no
-// more, so the menu keeps its height.
-export function menuLines(title: string, labels: string[], state: MenuState): string[] {
-	const heading = `${title} (arrow keys, then Enter)`;
+// more, so the menu keeps its height. The heading names Esc only in a menu
+// with a Back row.
+export function menuLines(title: string, labels: string[], state: MenuState, back = false): string[] {
+	const heading = `${title} (arrow keys, then Enter${back ? ", or Esc to go back" : ""})`;
 	const rows = labels.slice(state.top, state.top + WINDOW_SIZE)
 		.map((label, row) => `${state.top + row === state.selected ? ">" : " "} ${label}`);
 
@@ -86,9 +87,9 @@ const STEPS: Record<string, number> = {
 	end: Infinity,
 };
 
-// What a key does: cancel, choose the selected row, move by a step, or
-// nothing. Raw mode turns Ctrl+C into a key, so the menu handles it.
-export function keyAction(key: Key | undefined): "cancel" | "choose" | number | undefined {
+// What a key does: cancel, choose the selected row, go back, move by a step,
+// or nothing. Raw mode turns Ctrl+C into a key, so the menu handles it.
+export function keyAction(key: Key | undefined): "cancel" | "choose" | "back" | number | undefined {
 	const name = key?.name ?? "";
 
 	if (key?.ctrl === true && name === "c") {
@@ -97,6 +98,10 @@ export function keyAction(key: Key | undefined): "cancel" | "choose" | number | 
 
 	if (name === "return") {
 		return "choose";
+	}
+
+	if (name === "escape") {
+		return "back";
 	}
 
 	return Object.hasOwn(STEPS, name) ? STEPS[name] : undefined;
@@ -146,21 +151,22 @@ export async function readKeys<T>(terminal: Terminal, onKey: (key: Key | undefin
 }
 
 // Returns the chosen row, or undefined when the user presses Ctrl+C or the
-// input closes. A line printed while the menu asks would break its next
-// drawing, so the console's other lines wait until it closes.
-export async function askMenu(title: string, labels: string[], start: number, terminal: Terminal): Promise<number | undefined> {
+// input closes. Esc chooses the back row, the menu's Back, and does nothing
+// in a menu without one. A line printed while the menu asks would break its
+// next drawing, so the console's other lines wait until it closes.
+export async function askMenu(title: string, labels: string[], start: number, terminal: Terminal, back?: number): Promise<number | undefined> {
 	const release = terminal.hold();
 
 	try {
-		return await chooseRow(title, labels, start, terminal);
+		return await chooseRow(title, labels, start, terminal, back);
 	} finally {
 		release();
 	}
 }
 
-async function chooseRow(title: string, labels: string[], start: number, terminal: Terminal): Promise<number | undefined> {
+async function chooseRow(title: string, labels: string[], start: number, terminal: Terminal, back: number | undefined): Promise<number | undefined> {
 	let state = startMenu(labels.length, start);
-	let drawn = drawMenu(terminal, menuLines(title, labels, state), 0);
+	let drawn = drawMenu(terminal, menuLines(title, labels, state, back !== undefined), 0);
 
 	// The row is wrapped, since a cancel ends the reading with no row.
 	const chosen = await readKeys(terminal, (key) => {
@@ -174,9 +180,13 @@ async function chooseRow(title: string, labels: string[], start: number, termina
 			return { row: state.selected };
 		}
 
+		if (action === "back") {
+			return back === undefined ? undefined : { row: back };
+		}
+
 		if (action !== undefined) {
 			state = moveMenu(state, labels.length, action);
-			drawn = drawMenu(terminal, menuLines(title, labels, state), drawn);
+			drawn = drawMenu(terminal, menuLines(title, labels, state, back !== undefined), drawn);
 		}
 
 		return undefined;

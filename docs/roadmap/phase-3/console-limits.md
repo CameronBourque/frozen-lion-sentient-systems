@@ -7,10 +7,11 @@ Add the `l` key and the **Limits** menu, so a terminal user sets the turn count 
 1. **Held output.** Add `consoleOutput` in `src/console-output.ts`, which the logger's console lines and the status lines print through, and which `askMenu` holds while it asks, as [console.md](../../design/core/bridge-window/console.md#held-output) describes.
 
    Commit: `feat(core): hold console output while a menu asks`.
-2. **Menu rows.** Add one table of limit rows, each with its limit's name, label, unit, and format, and `limitRows(status)`, a pure function that returns the label of each row that [console.md](../../design/core/bridge-window/console.md#limits-menu) shows, with each value, `(set for this session)` on an override, and **Back**.
+2. **Esc.** `askMenu` takes an optional back row, which Esc chooses, and its heading names Esc. Without one, Esc does nothing, so the picker doesn't change. Commit: `feat(core): go back from a menu with Esc`.
+3. **Menu rows.** Add one table of limit rows, each with its limit's name, label, unit, and format, and `limitRows(status)`, a pure function that returns the label of each row that [console.md](../../design/core/bridge-window/console.md#limits-menu) shows, with each value, `(set for this session)` on an override, and **Back**.
 
    `l` shows them with `askMenu`, and waits for the menu as `s` waits for the picker, so the key reader leaves the keys to it. Commit: `feat(core): list the limits in a console menu`.
-3. **Ask for a value.** Add `askText` beside `askMenu` in `src/model/menu.ts`, read with `readKeys` and held as a menu is, so it sees Esc. Choosing a row asks for its value, with the unit and the current value in the question.
+4. **Ask for a value.** Add `askText` beside `askMenu` in `src/model/menu.ts`, read with `readKeys` and held as a menu is, so it sees Esc. Choosing a row asks for its value, with the unit and the current value in the question.
 
    Blank means no limit, and commas and a leading `$` are dropped, so a value can be typed as the menu shows it. Other text goes to the control layer as it is.
 
