@@ -11,4 +11,4 @@ The steps of [phase 2](../README.md) that are done, each with the pull request i
 | [evaluation.md](evaluation.md) | The skill measure and the evaluator |
 | [front-end.md](front-end.md) | The front-end probe |
 | [actions.md](actions.md) | The action changes |
-| [runs.md](runs.md) | The smoke test |
+| [runs.md](runs.md) | The smoke test and the MVP gate |
