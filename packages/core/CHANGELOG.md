@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.60.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.59.0...core-v0.60.0) (2026-12-07)
+
+
+### Features
+
+* **core:** add the console limits menu ([#257](https://github.com/CameronBourque/frozen-lion-sentient-systems/issues/257)) ([bfc16a4](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/bfc16a4abf26220418db7089876ed03da86f9862))
+
 ## [0.59.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.58.0...core-v0.59.0) (2026-12-07)
 
 
