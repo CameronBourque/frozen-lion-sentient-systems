@@ -1,13 +1,13 @@
 // The console's status lines and keys over the control layer, the same one the
 // window drives. docs/design/core/bridge-window/console.md has the design.
 
-import { reachesLimit } from "../agents/spend.js";
-import { UNSET } from "../config.js";
-import type { ConsoleOutput } from "../console-output.js";
-import { type Ask, type AskText, type Key, type Terminal, readKeys } from "../model/menu.js";
+import { reachesLimit } from "../../agents/spend.js";
+import { UNSET } from "../../config.js";
+import type { ConsoleOutput } from "../../console-output.js";
+import { type Ask, type AskText, type Key, type Terminal, readKeys } from "../../model/menu.js";
 import { dollars, tokenCount } from "./amounts.js";
 import { openLimits } from "./limits-menu.js";
-import type { Control, RunPhase, RunStatus } from "./runs.js";
+import type { Control, RunPhase, RunStatus } from "../runs.js";
 
 // ask and askText ask a menu and a line of text in the terminal. showStatus
 // prints the status lines again. exitAtOnce exits with no wait for the Lua
@@ -26,13 +26,6 @@ export interface ConsoleIo {
 export interface StatusView {
 	show: () => void;
 	stop: () => void;
-}
-
-// The console reads keys, and the bridge stays open between runs, only in a
-// terminal. --turns plays one run for a script or a live test, and with --mcp
-// the MCP client plays, so no run starts.
-export function readsKeys(terminal: boolean, started: { turns: number | undefined; mcp: boolean }): boolean {
-	return terminal && started.turns === undefined && !started.mcp;
 }
 
 // One press quits. A press while a run stops exits at once, so a stop stuck on

@@ -32,7 +32,7 @@ It gave the console status lines and the `s`, `x`, and `q` keys, so a terminal u
 
 Without a terminal, or with `--turns` or `--mcp`, the console reads no keys and the bridge still exits when the run stops.
 
-- The status lines, the keys, Ctrl+C, and `readsKeys` are in [design/core/bridge-window/console.md](../../design/core/bridge-window/console.md).
+- The status lines, the keys, Ctrl+C, and when the console reads keys are in [design/core/bridge-window/console.md](../../design/core/bridge-window/console.md).
 - `quit()`, `exit`, and `exitAfterStop` are in [design/core/bridge-window/control.md](../../design/core/bridge-window/control.md).
 - A stop that keeps the bridge open, and the resume with `s`, are in [design/agents/turn-loop/stopping.md](../../design/agents/turn-loop/stopping.md).
 - On 2026-12-07, with `--end-turn-only` in a running game, `x` stopped the run with the bridge open, the game waited on the next turn, and `s` played that turn.
@@ -65,3 +65,20 @@ It gave each key in the console's key table the phases it acts in. The key line 
 - The keys' phases and the key line in each phase are in [design/core/bridge-window/console.md](../../design/core/bridge-window/console.md#status-line-and-keys).
 - On 2026-12-07, in a running game with `gpt-6.2-sol`, the key line showed `[x] Stop` and **Pause** while the run played, **Resume** while paused, only `l`, Enter, and `q` while it stopped, and `[s] Start` when idle. `x`, `s` again, the **Limits** menu on a paused run, and `q` each acted as before.
 - That check found the `setup` key line printed above the picker, where the console reads no key, so the step took the keys out of `setup`. The tests cover it.
+
+## Control API
+
+Pull request: feat(core): serve the control layer to the bridge window.
+
+It added `--window`, which starts the bridge for the bridge window. The bridge connects to the game and waits in `setup` until the window starts a run, reads no keys, asks nothing in the terminal, and stays open after a stop.
+
+It serves the control layer on `127.0.0.1` with a token from its `READY` line: the status, the calls that start, stop, pause, and resume a run and set the limits, and a stream of status changes and log records. A `quit` line on stdin, or the end of stdin, quits the bridge.
+
+The console's and the window's control files moved into `src/control/console/` and `src/control/window/`, apart from the shared layer.
+
+- `--window`, the routes, their replies, the checks on each request, the events, and stdin are in [design/core/bridge-window/control.md](../../design/core/bridge-window/control.md#control-api). `frontEnd`, which decides when the console reads keys, is in [design/core/bridge-window/console.md](../../design/core/bridge-window/console.md).
+- The tests call each route through `node:http` with and without the token, with a wrong `Host` and `Origin`, and with refused values. A test starts the bridge as its own process, reads the `READY` line, and checks that it exits with code 0 when stdin closes and on a `quit` line.
+- On 2026-12-08, in a running game with `--window --end-turn-only`, the status read `setup` until the first start. With a turn count of 1 set over the API, `POST /start` played one turn and went `idle` with the bridge still open.
+- In the same check, a second start played the next turn, `turns: 0` got 400, and a `quit` line exited the bridge.
+- The stream showed each phase change from `setup` to `running`, `stopping`, and `idle`, with the log records between them.
+- That check first failed on a game with every victory off, where the state sent `victories` as `[]`. The state now leaves the section out, as the metrics already did, and [design/core/mod/json.md](../../design/core/mod/json.md) says to do so for any object that can be empty.

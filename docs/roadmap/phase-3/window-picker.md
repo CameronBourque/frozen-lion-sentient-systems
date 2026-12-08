@@ -4,7 +4,7 @@ Let the window answer the existing picker, and save an API key, over the control
 
 ## Tasks
 
-1. **Question events.** Add `questionIo` in `src/control/questions.ts`, a `PickerIo["ask"]` that sends a `question` event with an ID, the title, the labels, and the start row, and settles on `answer(id, choice)`. `quit()` settles it as cancelled. With `--window`, `chooseModel` gets `questionIo`.
+1. **Question events.** Add `questionIo` in `src/control/window/questions.ts`, a `PickerIo["ask"]` that sends a `question` event with an ID, title, labels, and start row, and settles on `answer(id, choice)`. `quit()` settles it as cancelled. With `--window`, `chooseModel` gets `questionIo`.
 
    Commit: `feat(core): ask the picker's questions as control events`.
 2. **Answers.** Add `POST /answer`. An answer to an unknown or settled question returns status 409. Commit: `feat(core): answer picker questions over the control API`.
@@ -17,4 +17,4 @@ A test runs the whole picker over HTTP, from the run mode to the effort, with a 
 
 ## Record
 
-- [design/core/bridge-window/setup.md](../../design/core/bridge-window/setup.md): name `src/control/questions.ts`, and add the readiness field.
+- [design/core/bridge-window/setup.md](../../design/core/bridge-window/setup.md): name `src/control/window/questions.ts`, and add the readiness field.

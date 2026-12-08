@@ -45,6 +45,7 @@ describe("startConfig", () => {
 			path: path.join(folder, CONFIG_NAME),
 			mcp: false,
 			endTurnOnly: false,
+			window: false,
 			warnings: [expect.stringContaining("No provider has an API key") as unknown],
 			environmentKeys: [],
 		});
@@ -96,7 +97,7 @@ describe("startConfig", () => {
 	});
 
 	test("names the options after an unknown one", () => {
-		expect(start(["--confg", "x"])).toEqual({ ok: false, error: expect.stringMatching(/--confg.*The options are --config <path>, --mcp, --end-turn-only, and --turns <n>$/s) as unknown });
+		expect(start(["--confg", "x"])).toEqual({ ok: false, error: expect.stringMatching(/--confg.*The options are --config <path>, --mcp, --end-turn-only, --turns <n>, and --window$/s) as unknown });
 	});
 
 	test("reads the path in --config, from the current folder, in either form", () => {
@@ -123,8 +124,15 @@ describe("startConfig", () => {
 		expect(start(["--config", "my.yaml", "--mcp"])).toMatchObject({ ok: true, path: path.join(folder, "my.yaml"), mcp: true });
 	});
 
+	test("reads --window", () => {
+		writeConfig(path.join(folder, CONFIG_NAME));
+
+		expect(start()).toMatchObject({ ok: true, window: false });
+		expect(start(["--window"])).toMatchObject({ ok: true, window: true });
+	});
+
 	test.each(["0", "-1", "1.5", "two", ""])("fails on --turns %j", (turns) => {
-		expect(start([`--turns=${turns}`])).toEqual({ ok: false, error: `--turns needs a whole number above 0, and got "${turns}". The options are --config <path>, --mcp, --end-turn-only, and --turns <n>` });
+		expect(start([`--turns=${turns}`])).toEqual({ ok: false, error: `--turns needs a whole number above 0, and got "${turns}". The options are --config <path>, --mcp, --end-turn-only, --turns <n>, and --window` });
 	});
 
 	test("fails on --config with no path, and names the options", () => {

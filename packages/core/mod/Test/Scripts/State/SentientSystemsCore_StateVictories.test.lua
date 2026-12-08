@@ -68,6 +68,17 @@ describe("SentientSystems_GetVictoryState", function()
 		assert.truthy(json:find("\"science\"", 1, true))
 	end)
 
+	it("leaves out the whole section when every victory is off", function()
+		local env = Game.new()
+
+		FakeGame.Install(env, {
+			disabledVictories = { VICTORY_TECHNOLOGY = true, VICTORY_CULTURE = true, VICTORY_CONQUEST = true, VICTORY_RELIGIOUS = true, VICTORY_DIPLOMATIC = true },
+			players = { [0] = {} },
+		})
+		Game.run(env, "Scripts/State/SentientSystemsCore_State.lua")
+		assert.is_nil(env.SentientSystems_GetState(0):find("\"victories\"", 1, true))
+	end)
+
 	it("lists the diplomatic points of every player, and the lines of their tooltip without icons", function()
 		local json = VictoriesOf({
 			expansion2 = true,

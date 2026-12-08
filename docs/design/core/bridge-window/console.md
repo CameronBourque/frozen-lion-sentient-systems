@@ -13,7 +13,7 @@ Run spend: 41,200 tokens, $0.38 of $5.00
 [x] Stop   [space] Pause   [l] Limits   [enter] Status   [q] Quit
 ```
 
-`showStatus` in `src/control/console.ts` prints the status lines again only when the phase changes, since the phase decides what the keys do. A new turn, a turn that ends, and a model call print nothing, since the log lines already name each turn. Enter prints them on demand.
+`showStatus` in `src/control/console/console.ts` prints the status lines again only when the phase changes, since the phase decides what the keys do. A new turn, a turn that ends, and a model call print nothing, since the log lines already name each turn. Enter prints them on demand.
 
 A quit prints them once, for `stopping`, since the bridge exits before the run goes idle.
 
@@ -53,7 +53,7 @@ Once the console reads keys, [raw mode](../picker.md#raw-mode) stays on and turn
 
 ## Limits menu
 
-`openLimits` in `src/control/limits-menu.ts` asks an `askMenu` with one row for each limit in [limits.md](limits.md), with its value, and **Back**, which Esc chooses. It reads the values from `status()`. The menu scrolls, so **Back** is below the first five rows:
+`openLimits` in `src/control/console/limits-menu.ts` asks an `askMenu` with one row for each limit in [limits.md](limits.md), with its value, and **Back**, which Esc chooses. It reads the values from `status()`. The menu scrolls, so **Back** is below the first five rows:
 
 ```
 Limits (arrow keys, then Enter, or Esc to go back)
@@ -96,7 +96,9 @@ Its log lines and status lines would print over the menu.
 
 ## Without a terminal
 
-`readsKeys` in `console.ts` decides whether the console reads keys. It reads them in a terminal, unless `--turns` or `--mcp` is given. When it doesn't, the bridge shows no status lines, starts a run at once, and exits when the run stops. Ctrl+C still quits through the signal.
+`frontEnd` in `src/control/front-end.ts` decides whether the console reads keys. It reads them in a terminal, unless `--turns`, `--mcp`, or [`--window`](control.md#control-api) is given.
+
+Without a terminal, or with `--turns` or `--mcp`, the bridge shows no status lines, starts a run at once, and exits when the run stops. Ctrl+C still quits through the signal.
 
 - Scripts and live tests depend on the exit, and they run with no terminal or with `--turns`.
 - With `--mcp`, the MCP client plays the turns, so no run starts and the keys would have nothing to start or stop.
