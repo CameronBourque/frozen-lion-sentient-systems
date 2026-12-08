@@ -55,3 +55,13 @@ The run's pause also came with the Space key, which pauses and resumes a run. Th
 - A first live check found that the console stopped reading keys after a few presses on Windows, Ctrl+C included. A probe showed that turning raw mode off and on around each key caused it.
 
   The fix keeps raw mode on for the session. After the fix, `x`, `q`, and Ctrl+C each stopped runs after menus and pauses.
+
+## Console key line
+
+Pull request: feat(core): show only the keys that act in the run's phase.
+
+It gave each key in the console's key table the phases it acts in. The key line offers a key only in those phases, and the key reader passes over its press in the others. During `setup` the picker reads the keys, so the status lines show no key line and only Ctrl+C acts.
+
+- The keys' phases and the key line in each phase are in [design/core/bridge-window/console.md](../../design/core/bridge-window/console.md#status-line-and-keys).
+- On 2026-12-07, in a running game with `gpt-6.2-sol`, the key line showed `[x] Stop` and **Pause** while the run played, **Resume** while paused, only `l`, Enter, and `q` while it stopped, and `[s] Start` when idle. `x`, `s` again, the **Limits** menu on a paused run, and `q` each acted as before.
+- That check found the `setup` key line printed above the picker, where the console reads no key, so the step took the keys out of `setup`. The tests cover it.

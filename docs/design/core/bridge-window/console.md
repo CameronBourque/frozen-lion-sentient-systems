@@ -28,18 +28,19 @@ After the first start, `readConsoleKeys` reads the keys in raw mode with `readKe
 
 A table in `console.ts` holds each key with the phases it acts in, its label, and its call. The key line lists the keys that act in the phase and have a label, and the key reader passes over a key pressed in any other phase. A label comes from the phase, so it can name what a press does there:
 
-- `s` starts or resumes a [run](runs.md), in `setup` and `idle`. Closing the picker that a start asks quits, as at startup,
+- `s` starts or resumes a [run](runs.md), in `idle`. Closing the picker that a start asks quits, as at startup,
 - `x` stops the run and keeps the bridge open, in `running` and `paused`,
 - Space [pauses](../../agents/turn-loop/stopping.md#pause) a run that plays, and resumes a paused one, with `pause()` and `resume()`, in `running` and `paused`. Its label reads **Pause**, or **Resume** while the run is paused,
-- `l` opens the **Limits** menu, and pauses the run while it is open, in every phase,
-- Enter prints the status lines, in every phase,
-- `q` stops the run and exits, with `quit()`, in every phase.
+- `l` opens the **Limits** menu, and pauses the run while it is open, in every phase after `setup`,
+- Enter prints the status lines, in every phase after `setup`,
+- `q` stops the run and exits, with `quit()`, in every phase after `setup`.
 
-So the key line in each phase is:
+During `setup` the picker reads the keys, so only Ctrl+C acts, and the status lines leave out the key line. So the key line in each phase is:
 
 | Phase | Key line |
 | --- | --- |
-| `setup`, `idle` | `[s] Start   [l] Limits   [enter] Status   [q] Quit` |
+| `setup` | none |
+| `idle` | `[s] Start   [l] Limits   [enter] Status   [q] Quit` |
 | `running` | `[x] Stop   [space] Pause   [l] Limits   [enter] Status   [q] Quit` |
 | `paused` | `[x] Stop   [space] Resume   [l] Limits   [enter] Status   [q] Quit` |
 | `stopping` | `[l] Limits   [enter] Status   [q] Quit` |
@@ -111,6 +112,7 @@ Its log lines and status lines would print over the menu.
 | The status lines print when the phase changes, not on each new turn | A run that ends a turn each second printed a block of status lines for each turn, more lines than the log itself. The log lines already name each turn, and Enter shows the turns left and the spend |
 | The keys are one table of key, phases, label, and call | The key line and the key reader read the same rows, so the line never offers a key that does nothing, and a new key is one row |
 | Each key names the phases it acts in, for the key line and the key reader | A line that shows `s` while a run plays offers a press that does nothing. One list decides what the line offers and what the reader takes, so the two agree. The control layer still checks each call, for the window |
+| No key but Ctrl+C acts during `setup` | `setup` lasts only while the picker asks, or before the first start, and the picker reads the keys then. A key line above the picker would offer keys that the console never reads |
 | A label takes the phase, not the whole status | The key line prints again only when the phase changes, so a label that read the turn or the spend would go stale on the screen |
 | The key reader stops while a key asks | The picker and the **Limits** menu read the same keys. A reader that kept listening would act on the keys meant for them |
 | The **Limits** menu's rows are a record keyed by limit name | A new limit in [limits.md](limits.md) fails the type check until it has a row, so the menu never leaves one out |

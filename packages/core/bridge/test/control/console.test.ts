@@ -71,13 +71,19 @@ describe("showStatus", () => {
 	});
 
 	test.each<[RunPhase, string]>([
-		["setup", "[s] Start   [l] Limits   [enter] Status   [q] Quit"],
 		["idle", "[s] Start   [l] Limits   [enter] Status   [q] Quit"],
 		["running", "[x] Stop   [space] Pause   [l] Limits   [enter] Status   [q] Quit"],
 		["paused", "[x] Stop   [space] Resume   [l] Limits   [enter] Status   [q] Quit"],
 		["stopping", "[l] Limits   [enter] Status   [q] Quit"],
 	])("offers only the keys that act while %s", (phase, keys) => {
 		expect(lines(runStatus({ phase }))[3]).toBe(keys);
+	});
+
+	test("offers no keys during setup, since the picker reads them", () => {
+		expect(lines(runStatus({ phase: "setup" }))).toEqual([
+			"Sentient Systems   model-a   setting up   turn 42",
+			"Run spend: 0 tokens",
+		]);
 	});
 
 	test("shows the spend against its limits", () => {
@@ -207,6 +213,24 @@ describe("readConsoleKeys", () => {
 		expect(idle.control.stop).not.toHaveBeenCalled();
 		expect(idle.control.pause).not.toHaveBeenCalled();
 		expect(running.control.start).not.toHaveBeenCalled();
+	});
+
+	test("passes over every key during setup but Ctrl+C", async () => {
+		const io = fakeIo("setup");
+		const reading = readConsoleKeys(io);
+
+		for (const name of ["s", "l", "return", "q"]) {
+			await press(io, name);
+		}
+
+		await press(io, "c", true);
+		await close(io, reading);
+
+		expect(io.control.start).not.toHaveBeenCalled();
+		expect(io.ask).not.toHaveBeenCalled();
+		expect(io.showStatus).not.toHaveBeenCalled();
+		expect(io.control.quit).toHaveBeenCalledOnce();
+		expect(io.control.quit).toHaveBeenCalledWith("Ctrl+C was pressed");
 	});
 
 	test("Space pauses a run that plays, and resumes a paused one", async () => {
