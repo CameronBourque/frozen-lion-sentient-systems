@@ -52,7 +52,7 @@ The token is 32 random hex characters, made on each start, and it never goes int
 - A wrong `Host` or `Origin` gets 403, a missing or wrong token 401, and an unknown method and path 404. A preflight `OPTIONS` from a Tauri origin gets 204 with no token, because the browser sends none with it.
 - A server that can't start logs the error and quits the bridge, because nothing else can drive it.
 
-The bridge reads stdin and exits when the pipe closes, so no bridge outlives a crashed app.
+`src/control/window/stdin.ts` reads the app's lines on stdin. A `quit` line calls `quit()`, and the end of stdin calls it too, so no bridge outlives a crashed app. Any other line logs a warning, and the bridge keeps running.
 
 ## Decisions
 

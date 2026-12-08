@@ -10,6 +10,7 @@ import { consoleOutput } from "./console-output.js";
 import { interrupt, readConsoleKeys, showStatus } from "./control/console/console.js";
 import { frontEnd } from "./control/front-end.js";
 import { type ControlHttp, startControlHttp } from "./control/window/http.js";
+import { readAppInput } from "./control/window/stdin.js";
 import { createControl } from "./control/runs.js";
 import { type CoreEvent, readLine } from "./events.js";
 import { onLoadEvent } from "./game-load.js";
@@ -129,6 +130,8 @@ const launch = (): void => {
 	}
 
 	if (started.window) {
+		// No bridge outlives its app, even one that crashed.
+		readAppInput(process.stdin, control, logger);
 		void startControlHttp(control, logger).then((http) => {
 			if (http === undefined) {
 				void control.quit("The control API couldn't start");
