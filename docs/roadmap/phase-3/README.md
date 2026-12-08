@@ -20,7 +20,7 @@ The `#` column sets the order, and a step's file has no number. A step is one pu
 | 2 | Limit overrides | Spending limits and a turn count set for a session, counted from the turn in progress | `feat(core): set limits for a session` | Done. See [done.md](done.md#limit-overrides) |
 | 3 | Console keys | The status line, and the `s`, `x`, and `q` keys | `feat(core): start and stop runs with keys in the console` | Done. See [done.md](done.md#console-keys) |
 | 4 | Console limits menu | Held console output, the `l` key, the **Limits** menu, and a pause while it is open | `feat(core): add the console limits menu` | Done. See [done.md](done.md#console-limits-menu) |
-| 5 | [Console key line](console-key-line.md) | Only the keys that act in the run's phase | `feat(core): show only the keys that act in the run's phase` | |
+| 5 | Console key line | Only the keys that act in the run's phase | `feat(core): show only the keys that act in the run's phase` | Done. See [done.md](done.md#console-key-line) |
 | 6 | [Control API](control-api.md) | `--window`, the localhost routes, the event stream, and the exit on stdin | `feat(core): serve the control layer to the bridge window` | |
 | 7 | [Picker over the control API](window-picker.md) | Picker questions as events, answers, provider readiness, and saving an API key | `feat(core): answer the picker over the control API` | |
 | 8 | [Keep me signed in](plan-sign-in.md) | The setting, plan tokens in memory only, and the question | `feat(core): ask before keeping a ChatGPT sign-in` | |

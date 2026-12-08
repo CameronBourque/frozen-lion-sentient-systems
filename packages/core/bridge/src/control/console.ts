@@ -83,8 +83,6 @@ async function showLimits(io: ConsoleIo): Promise<void> {
 	}
 }
 
-// Space plays a paused run on, and pauses any other, which does nothing
-// unless a run plays.
 function togglePause({ control }: ConsoleIo): void {
 	if (control.status().phase === "paused") {
 		control.resume();
@@ -93,27 +91,6 @@ function togglePause({ control }: ConsoleIo): void {
 	}
 }
 
-// key names the key as readline does, with a ctrl+ before it when Ctrl is
-// held, and shown names it on the key line when the two differ. label names
-// what a press does now, from the status. A key with no label stays off the
-// key line. A key that asks waits, so its menu gets the keys, and a stop in
-// progress still takes q and Ctrl+C.
-const KEYS: { key: string; shown?: string; label?: (status: RunStatus) => string; press: (io: ConsoleIo) => Promise<void> | void }[] = [
-	{ key: "s", label: () => "Start", press: startRun },
-	{ key: "x", label: () => "Stop", press: ({ control }) => {
-		void control.stop("x was pressed");
-	} },
-	{ key: "space", label: ({ phase }) => phase === "paused" ? "Resume" : "Pause", press: togglePause },
-	{ key: "l", label: () => "Limits", press: showLimits },
-	{ key: "return", shown: "enter", label: () => "Status", press: ({ showStatus }) => showStatus() },
-	{ key: "q", label: () => "Quit", press: ({ control }) => {
-		void control.quit("q was pressed");
-	} },
-	{ key: "ctrl+c", press: interrupt },
-];
-
-const keyName = (key: Key | undefined): string => `${key?.ctrl === true ? "ctrl+" : ""}${key?.name ?? ""}`;
-
 const PHASES: Record<RunPhase, string> = {
 	setup: "setting up",
 	idle: "idle",
@@ -121,6 +98,37 @@ const PHASES: Record<RunPhase, string> = {
 	paused: "paused",
 	stopping: "stopping",
 };
+
+const EVERY_PHASE = Object.keys(PHASES) as RunPhase[];
+// The picker reads the keys while a model is chosen, so the console's own
+// keys, all but Ctrl+C, act only after setup.
+const AFTER_SETUP = EVERY_PHASE.filter((phase) => phase !== "setup");
+const RUN_PLAYS: RunPhase[] = ["running", "paused"];
+
+// key names the key as readline does, with a ctrl+ before it when Ctrl is
+// held, and shown names it on the key line when the two differ. A key acts
+// only in its phases: the key line offers it there, and the reader passes over
+// it elsewhere. label names what a press does in the phase, since the key line
+// prints again only when the phase changes. A key with no label stays off the
+// key line. A key that asks waits, so its menu gets the keys, and a stop in
+// progress still takes q and Ctrl+C.
+const KEYS: { key: string; shown?: string; phases: RunPhase[]; label?: (phase: RunPhase) => string; press: (io: ConsoleIo) => Promise<void> | void }[] = [
+	{ key: "s", phases: ["idle"], label: () => "Start", press: startRun },
+	{ key: "x", phases: RUN_PLAYS, label: () => "Stop", press: ({ control }) => {
+		void control.stop("x was pressed");
+	} },
+	{ key: "space", phases: RUN_PLAYS, label: (phase) => phase === "paused" ? "Resume" : "Pause", press: togglePause },
+	{ key: "l", phases: AFTER_SETUP, label: () => "Limits", press: showLimits },
+	{ key: "return", shown: "enter", phases: AFTER_SETUP, label: () => "Status", press: ({ showStatus }) => showStatus() },
+	{ key: "q", phases: AFTER_SETUP, label: () => "Quit", press: ({ control }) => {
+		void control.quit("q was pressed");
+	} },
+	{ key: "ctrl+c", phases: EVERY_PHASE, press: interrupt },
+];
+
+const keyName = (key: Key | undefined): string => `${key?.ctrl === true ? "ctrl+" : ""}${key?.name ?? ""}`;
+
+const keysFor = (phase: RunPhase): typeof KEYS => KEYS.filter(({ phases }) => phases.includes(phase));
 
 // Agents play with a model, end each turn with no model, or don't play.
 function agentName(status: RunStatus): string {
@@ -165,12 +173,16 @@ function spendLine(status: RunStatus): string {
 	return `Run spend: ${parts.join(", ")}`;
 }
 
-function keyLine(status: RunStatus): string {
-	return KEYS.flatMap(({ key, shown, label }) => label === undefined ? [] : [`[${shown ?? key}] ${label(status)}`]).join("   ");
+// The keys that act in the phase, after a blank line, or nothing in a phase
+// with none.
+function keyLines(phase: RunPhase): string[] {
+	const keys = keysFor(phase).flatMap(({ key, shown, label }) => label === undefined ? [] : [`[${shown ?? key}] ${label(phase)}`]);
+
+	return keys.length === 0 ? [] : ["", keys.join("   ")];
 }
 
 function statusLines(status: RunStatus): string[] {
-	return [statusLine(status), spendLine(status), "", keyLine(status)];
+	return [statusLine(status), spendLine(status), ...keyLines(status.phase)];
 }
 
 // Prints the status lines when the phase changes, which changes what the keys
@@ -194,10 +206,11 @@ export function showStatus(control: Pick<Control, "onStatus" | "status">, print:
 	return { show: () => printStatus(control.status()), stop };
 }
 
-// Reads the keys until the input closes.
+// Reads the keys until the input closes. A key is matched against the phase
+// at its press, so it acts only where the key line offers it.
 export async function readConsoleKeys(io: ConsoleIo): Promise<void> {
 	for (;;) {
-		const pressed = await readKeys(io.terminal, (key) => KEYS.find((row) => row.key === keyName(key)));
+		const pressed = await readKeys(io.terminal, (key) => keysFor(io.control.status().phase).find((row) => row.key === keyName(key)));
 
 		if (pressed === undefined) {
 			return;
