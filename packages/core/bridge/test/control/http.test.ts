@@ -3,7 +3,9 @@
 
 import { type IncomingHttpHeaders, type OutgoingHttpHeaders, request, Server } from "node:http";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { type ControlHttp, startControlHttp } from "../../src/control/http.js";
+import { DEFAULT_LIMITS } from "../../src/config.js";
+import { type ControlCalls, type ControlHttp, startControlHttp } from "../../src/control/http.js";
+import { sessionLimits } from "../../src/control/limits.js";
 import type { RunStatus } from "../../src/control/runs.js";
 import { Logger } from "../../src/log.js";
 
@@ -23,7 +25,23 @@ interface Reply {
 	body: string;
 }
 
-const control = { status: (): RunStatus => STATUS };
+// Each call is a spy, and the limits are real, so a refused value gets the
+// control layer's own message.
+function fakeControl(): ControlCalls {
+	const limits = sessionLimits(DEFAULT_LIMITS);
+
+	return {
+		status: vi.fn(() => STATUS),
+		start: vi.fn(() => Promise.resolve(true)),
+		stop: vi.fn(() => Promise.resolve()),
+		pause: vi.fn(),
+		resume: vi.fn(),
+		quit: vi.fn(() => Promise.resolve()),
+		setLimits: vi.fn(limits.setLimits),
+		setTurns: vi.fn(limits.setTurns),
+		useConfigValue: vi.fn(),
+	};
+}
 
 beforeEach(() => {
 	vi.spyOn(console, "log").mockImplementation(() => {});
@@ -37,8 +55,10 @@ afterEach(() => {
 describe("startControlHttp", () => {
 	let http: ControlHttp | undefined;
 	let port: number;
+	let control: ControlCalls;
 
 	beforeEach(async () => {
+		control = fakeControl();
 		http = await startControlHttp(control, new Logger("debug"), TOKEN);
 		port = Number(http?.ready.split(" ")[1]);
 	});
@@ -47,9 +67,9 @@ describe("startControlHttp", () => {
 		await http?.close();
 	});
 
-	// Sends a request with the right Host and token, and the given changes. A
-	// header changed to undefined is left out.
-	const call = (method: string, path: string, changes: OutgoingHttpHeaders = {}): Promise<Reply> => {
+	// Sends a request with the right Host and token, and the given changes and
+	// body. A header changed to undefined is left out.
+	const call = (method: string, path: string, changes: OutgoingHttpHeaders = {}, body = ""): Promise<Reply> => {
 		const all = { host: `127.0.0.1:${port}`, authorization: `Bearer ${TOKEN}`, ...changes };
 		const headers = Object.fromEntries(Object.entries(all).filter(([, value]) => value !== undefined));
 
@@ -59,7 +79,7 @@ describe("startControlHttp", () => {
 
 				response.on("data", (chunk: Buffer) => body += chunk.toString());
 				response.on("end", () => done({ status: response.statusCode, headers: response.headers, body }));
-			}).end();
+			}).end(body);
 		});
 	};
 
@@ -117,14 +137,81 @@ describe("startControlHttp", () => {
 		expect(reply.headers["access-control-allow-methods"]).toBe("GET, POST");
 	});
 
-	test.each([["GET", "/other"], ["POST", "/status"]])("answers %s %s with 404", async (method, path) => {
+	const post = (path: string, body?: unknown): Promise<Reply> => call("POST", path, {}, body === undefined ? "" : JSON.stringify(body));
+
+	test.each([
+		["/start", undefined, "start", []],
+		["/start", {}, "start", []],
+		["/stop", undefined, "stop", ["The window stopped the run"]],
+		["/pause", undefined, "pause", []],
+		["/resume", undefined, "resume", []],
+		["/limits", { tokensPerTurn: 1000, costPerRun: 2.5 }, "setLimits", [{ tokensPerTurn: 1000, costPerRun: 2.5 }]],
+		["/turns", { turns: 3 }, "setTurns", [3]],
+		["/use-config-value", { name: "costPerRun" }, "useConfigValue", ["costPerRun"]],
+		["/use-config-value", { name: "turns" }, "useConfigValue", ["turns"]],
+	] as const)("calls the control layer for POST %s with %j, and replies with the status", async (path, body, name, args) => {
+		const reply = await post(path, body);
+
+		expect(reply.status).toBe(200);
+		expect(JSON.parse(reply.body)).toEqual(STATUS);
+		expect(control[name]).toHaveBeenCalledWith(...args);
+	});
+
+	test("quits once the reply has gone out", async () => {
+		const reply = await post("/quit");
+
+		expect(reply.status).toBe(200);
+		expect(control.quit).toHaveBeenCalledWith("The window quit the bridge");
+	});
+
+	test.each([
+		["/limits", { tokensPerTurn: 0 }],
+		["/turns", { turns: 0 }],
+	])("refuses a value the control layer refuses at POST %s, with its message", async (path, body) => {
+		const reply = await post(path, body);
+
+		expect(reply.status).toBe(400);
+		expect(JSON.parse(reply.body)).toEqual({ errors: [expect.stringMatching(/^(limits\.tokensPerTurn|turns): /) as unknown] });
+	});
+
+	test.each([
+		["/limits", { tokensPerTurn: "5" }, /^tokensPerTurn: /],
+		["/limits", { retriesPerAction: 2 }, /^retriesPerAction: Unknown field$/],
+		["/turns", {}, /^turns: /],
+		["/use-config-value", { name: "retriesPerAction" }, /^name: /],
+		["/start", { now: true }, /^now: Unknown field$/],
+	])("refuses a body of the wrong shape at POST %s", async (path, body, message) => {
+		const reply = await post(path, body);
+
+		expect(reply.status).toBe(400);
+		expect(JSON.parse(reply.body)).toEqual({ errors: [expect.stringMatching(message) as unknown] });
+		expect(control.setLimits).not.toHaveBeenCalled();
+		expect(control.start).not.toHaveBeenCalled();
+	});
+
+	test("refuses a body that isn't JSON", async () => {
+		const reply = await call("POST", "/start", {}, "{start");
+
+		expect(reply.status).toBe(400);
+		expect(JSON.parse(reply.body)).toEqual({ errors: [expect.stringMatching(/^The body isn't JSON: /) as unknown] });
+		expect(control.start).not.toHaveBeenCalled();
+	});
+
+	test("refuses a body over 16 KB unread", async () => {
+		const reply = await post("/limits", { padding: "x".repeat(20_000) });
+
+		expect(reply.status).toBe(413);
+		expect(control.setLimits).not.toHaveBeenCalled();
+	});
+
+	test.each([["GET", "/other"], ["GET", "/start"], ["POST", "/status"]])("answers %s %s with 404", async (method, path) => {
 		expect((await call(method, path)).status).toBe(404);
 	});
 });
 
 test("makes a token of 32 hex characters on each start", async () => {
-	const first = await startControlHttp(control, new Logger("debug"));
-	const second = await startControlHttp(control, new Logger("debug"));
+	const first = await startControlHttp(fakeControl(), new Logger("debug"));
+	const second = await startControlHttp(fakeControl(), new Logger("debug"));
 
 	expect(first?.ready).toMatch(/^READY \d+ [0-9a-f]{32}$/);
 	expect(first?.ready.split(" ")[2]).not.toBe(second?.ready.split(" ")[2]);
@@ -140,6 +227,6 @@ test("logs the error and returns undefined when the server can't start", async (
 		return this;
 	});
 
-	expect(await startControlHttp(control, new Logger("debug"), TOKEN)).toBeUndefined();
+	expect(await startControlHttp(fakeControl(), new Logger("debug"), TOKEN)).toBeUndefined();
 	expect(console.error).toHaveBeenCalledWith(expect.stringContaining("Can't serve the control API for the bridge window: no sockets"));
 });
