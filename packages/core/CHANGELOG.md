@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.62.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.61.0...core-v0.62.0) (2026-12-08)
+
+
+### Features
+
+* **core:** serve the control layer to the bridge window ([#261](https://github.com/CameronBourque/frozen-lion-sentient-systems/issues/261)) ([cdd42b4](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/cdd42b4ba4f6697cbb8ba056f0061785757831ea))
+
 ## [0.61.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.60.0...core-v0.61.0) (2026-12-08)
 
 
