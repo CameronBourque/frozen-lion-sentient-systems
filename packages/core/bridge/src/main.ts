@@ -9,6 +9,7 @@ import { onConnect } from "./connect.js";
 import { consoleOutput } from "./console-output.js";
 import { interrupt, readConsoleKeys, showStatus } from "./control/console.js";
 import { frontEnd } from "./control/front-end.js";
+import { type ControlHttp, startControlHttp } from "./control/http.js";
 import { createControl } from "./control/runs.js";
 import { type CoreEvent, readLine } from "./events.js";
 import { onLoadEvent } from "./game-load.js";
@@ -54,6 +55,8 @@ const client = new TunerClient();
 const memory = (playerID: number): string => memoryFolder(started.path, playerID);
 // Undefined until the MCP server starts, and without --mcp.
 let mcp: McpHttp | undefined;
+// Undefined until the control API starts, and without --window.
+let controlHttp: ControlHttp | undefined;
 
 // A Ctrl+C while no key reader listens, such as during a start's resync,
 // still stops the bridge. control and exitAtOnce are set before any key is
@@ -77,8 +80,9 @@ const control = createControl({
 	now: () => new Date(),
 	exit: async () => {
 		client.close();
-		// Closes the MCP server first, so no request is cut off mid-reply.
+		// Closes the servers first, so no request is cut off mid-reply.
 		await mcp?.close();
+		await controlHttp?.close();
 		logger.closeFile();
 		process.exit(0);
 	},
@@ -121,6 +125,20 @@ const launch = (): void => {
 	if (started.mcp) {
 		void startMcpHttp(started.config.mcpPort, { client, player: localPlayer(client), memory, logger }).then((http) => {
 			mcp = http;
+		});
+	}
+
+	if (started.window) {
+		void startControlHttp(control, logger).then((http) => {
+			if (http === undefined) {
+				void control.quit("The control API couldn't start");
+
+				return;
+			}
+
+			controlHttp = http;
+			// The app reads this line, so it goes to stdout as it is.
+			process.stdout.write(`${http.ready}\n`);
 		});
 	}
 };

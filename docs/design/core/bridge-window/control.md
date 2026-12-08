@@ -27,11 +27,15 @@ It also sends events: each status change, each picker question, and each log rec
 
 With `--window`, the bridge connects to the game and waits in the `setup` phase, with no run, until the window starts one. It reads no keys, and the picker asks nothing in the terminal. A stop leaves the run idle, so the window can start it again.
 
-The bridge serves the control layer over HTTP on `127.0.0.1`, on a port the OS picks. It prints `READY <port> <token>` on stdout, and the app passes the line to the page. The token is 32 random hex characters, made on each start, and it never goes into a file or the log.
+`src/control/http.ts` serves the control layer over HTTP on `127.0.0.1`, on a port the OS picks. Once it listens, the bridge prints `READY <port> <token>` on stdout, and the app passes the line to the page. Log lines share stdout, so the app looks for the line that starts with `READY`.
+
+The token is 32 random hex characters, made on each start, and it never goes into a file or the log.
 
 - Each call is a `POST` with a JSON body, and `GET /status` returns the snapshot.
 - `GET /events` streams the events as server-sent events. The page reads it with `fetch`, not `EventSource`, because `EventSource` can't send the `Authorization` header.
 - Every request needs `Authorization: Bearer <token>` and a `Host` of `127.0.0.1:<port>`, which blocks DNS rebinding. CORS allows only the Tauri origins, `http://tauri.localhost` on Windows and `tauri://localhost` on the others.
+- A wrong `Host` or `Origin` gets 403, a missing or wrong token 401, and an unknown method and path 404. A preflight `OPTIONS` from a Tauri origin gets 204 with no token, because the browser sends none with it.
+- A server that can't start logs the error and quits the bridge, because nothing else can drive it.
 
 The bridge reads stdin and exits when the pipe closes, so no bridge outlives a crashed app.
 
