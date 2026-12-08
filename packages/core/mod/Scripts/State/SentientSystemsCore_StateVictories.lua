@@ -146,16 +146,18 @@ local function GetRanking(player, victory)
 end
 
 -- Returns a table with a list for each victory that is on and that a player can
--- win. The keys that the tabs show for every player are in the details of each
--- victory.
+-- win, or nil when there is none, as the JSON would write an empty table as a
+-- list. The keys that the tabs show for every player are in the details of
+-- each victory.
 function SentientSystems_GetVictoryState(player)
-	local victories = {}
+	local victories = nil
 
 	for _, victory in ipairs(VICTORIES) do
 		if Game.IsVictoryEnabled(victory.type) and (not victory.expansion2 or SentientSystems_HasExpansion2()) then
 			local ranking = GetRanking(player, victory)
 
 			if #ranking > 0 then
+				victories = victories or {}
 				victories[victory.key] = ranking
 			end
 		end

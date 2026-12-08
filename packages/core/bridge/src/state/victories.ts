@@ -78,6 +78,6 @@ export const VICTORIES = z.object({
 		required: z.number().describe("The points that win it."),
 		breakdown: z.array(z.string()).optional().describe("The lines of its tooltip without icons."),
 	})).optional().describe("Left out without Gathering Storm."),
-}).describe(
-	"Each victory is left out when it is off or when no player can win it. Keys are left out when empty, such as the captured capitals of a player that has none.",
+}).optional().describe(
+	"Each victory is left out when it is off or when no player can win it, and the whole section when none is left. Keys are left out when empty, such as the captured capitals of a player that has none.",
 );

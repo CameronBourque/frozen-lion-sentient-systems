@@ -7,6 +7,8 @@ How the core mod encodes its replies as JSON, and how long JSON crosses the tune
 `Scripts/SentientSystemsCore_Json.lua` has `SentientSystems_EncodeJson(value)`, which returns a value as JSON on one line. It encodes values by these rules:
 
 - **Tables.** A table whose keys are 1 to n is a list, and an empty table is an empty list. Any other table is an object with sorted keys, and a number key, such as a unit ID, becomes text.
+
+  An object that can be empty, such as the state's `victories` with every victory off, is returned as nil when it is, so the field is left out, and its schema marks it optional.
 - **Numbers.** Whole numbers up to 2^53 keep every digit, other numbers keep 14 significant digits, and infinity and NaN become `null`.
 - **Text.** The encoder escapes quotes, backslashes, and control characters, so text with newlines stays on one line. It writes each percent sign as `\u0025`.
 - **Errors.** A function, a userdata, a boolean key, or a table that holds itself raises an error that names where, such as `value.cities[1].name`.
