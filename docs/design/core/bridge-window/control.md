@@ -46,7 +46,8 @@ The token is 32 random hex characters, made on each start, and it never goes int
 
 - A call replies with the status once it is made, without waiting for a start or a stop to end. The events show the rest.
 - A body of the wrong shape, or a value the control layer refuses, gets 400 and `{ "errors": [...] }`, with the message the console gets. The zod body schemas in `src/control/window/http.ts` check only the shape. A body over 16 KB gets 413.
-- `GET /events` streams the events as server-sent events. The page reads it with `fetch`, not `EventSource`, because `EventSource` can't send the `Authorization` header.
+- `GET /events` streams the events as server-sent events, one `data:` line of JSON each: `{ "type": "status", "status": ... }` with the snapshot, or `{ "type": "log", "record": ... }` with a [log record](../logs.md). The first event is the status at the time, so the page needs no `GET /status` first.
+- The page reads the stream with `fetch`, not `EventSource`, because `EventSource` can't send the `Authorization` header. A client that disconnects stops getting events.
 - Every request needs `Authorization: Bearer <token>` and a `Host` of `127.0.0.1:<port>`, which blocks DNS rebinding. CORS allows only the Tauri origins, `http://tauri.localhost` on Windows and `tauri://localhost` on the others.
 - A wrong `Host` or `Origin` gets 403, a missing or wrong token 401, and an unknown method and path 404. A preflight `OPTIONS` from a Tauri origin gets 204 with no token, because the browser sends none with it.
 - A server that can't start logs the error and quits the bridge, because nothing else can drive it.

@@ -7,9 +7,9 @@ import type { AddressInfo } from "node:net";
 import { z } from "zod";
 import { SPEND_LIMIT_NAMES } from "../../agents/spend.js";
 import { describeIssues } from "../../errors.js";
-import type { Logger } from "../../log.js";
+import type { Logger, LogRecord } from "../../log.js";
 import type { SetLimitsResult } from "../limits.js";
-import type { Control } from "../runs.js";
+import type { Control, RunStatus } from "../runs.js";
 
 // Loopback only, so no other machine can reach the bridge.
 const CONTROL_HOST = "127.0.0.1";
@@ -28,7 +28,7 @@ const LIMITS_BODY = z.strictObject(Object.fromEntries(SPEND_LIMIT_NAMES.map((nam
 const TURNS_BODY = z.strictObject({ turns: z.number() });
 const LIMIT_NAME_BODY = z.strictObject({ name: z.enum(["turns", ...SPEND_LIMIT_NAMES]) });
 
-export type ControlCalls = Pick<Control, "status" | "start" | "stop" | "pause" | "resume" | "quit" | "setLimits" | "setTurns" | "useConfigValue">;
+export type ControlCalls = Pick<Control, "status" | "onStatus" | "start" | "stop" | "pause" | "resume" | "quit" | "setLimits" | "setTurns" | "useConfigValue">;
 
 export interface ControlHttp {
 	ready: string;
@@ -36,6 +36,30 @@ export interface ControlHttp {
 }
 
 type Route = (body: unknown, res: ServerResponse) => void;
+
+// What GET /events sends: each status change and each log record.
+export type ControlEvent =
+	| { type: "status"; status: RunStatus }
+	| { type: "log"; record: LogRecord };
+
+// Streams the events as server-sent events, one data line of JSON each. The
+// first is the status now, so the page needs no GET /status before it. A
+// client that disconnects stops getting them.
+function streamEvents(control: ControlCalls, logger: Logger, res: ServerResponse): void {
+	const send = (event: ControlEvent): void => {
+		res.write(`data: ${JSON.stringify(event)}\n\n`);
+	};
+
+	res.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-cache" });
+	send({ type: "status", status: control.status() });
+
+	const stops = [
+		control.onStatus((status) => send({ type: "status", status })),
+		logger.onRecord((record) => send({ type: "log", record })),
+	];
+
+	res.once("close", () => stops.forEach((stop) => stop()));
+}
 
 // A command parses its body and calls the control layer, then replies with the
 // status. A refused body or value gets 400 and the reasons. A start or a stop
@@ -65,11 +89,12 @@ function command<T>(control: ControlCalls, schema: z.ZodType<T>, call: (body: T)
 
 // Each route by its method and path. A quit waits for its reply to go out,
 // because the exit closes every connection.
-function controlRoutes(control: ControlCalls): Record<string, Route> {
+function controlRoutes(control: ControlCalls, logger: Logger): Record<string, Route> {
 	const quit = command(control, NO_BODY, () => {});
 
 	return {
 		"GET /status": (_body, res) => sendJson(res, 200, control.status()),
+		"GET /events": (_body, res) => streamEvents(control, logger, res),
 		"POST /start": command(control, NO_BODY, () => void control.start()),
 		"POST /stop": command(control, NO_BODY, () => void control.stop("The window stopped the run")),
 		"POST /pause": command(control, NO_BODY, () => control.pause()),
@@ -180,7 +205,7 @@ async function handle(req: IncomingMessage, res: ServerResponse, port: number, t
 // from stdout. If the server can't start, logs the error and returns
 // undefined, since nothing else can drive the bridge.
 export function startControlHttp(control: ControlCalls, logger: Logger, token = randomBytes(16).toString("hex")): Promise<ControlHttp | undefined> {
-	const routes = controlRoutes(control);
+	const routes = controlRoutes(control, logger);
 	let port = 0;
 	const server = createServer((req, res) => void handle(req, res, port, token, routes));
 
