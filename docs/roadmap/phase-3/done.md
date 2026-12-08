@@ -78,3 +78,7 @@ The console's and the window's control files moved into `src/control/console/` a
 
 - `--window`, the routes, their replies, the checks on each request, the events, and stdin are in [design/core/bridge-window/control.md](../../design/core/bridge-window/control.md#control-api). `frontEnd`, which decides when the console reads keys, is in [design/core/bridge-window/console.md](../../design/core/bridge-window/console.md).
 - The tests call each route through `node:http` with and without the token, with a wrong `Host` and `Origin`, and with refused values. A test starts the bridge as its own process, reads the `READY` line, and checks that it exits with code 0 when stdin closes and on a `quit` line.
+- On 2026-12-08, in a running game with `--window --end-turn-only`, the status read `setup` until the first start. With a turn count of 1 set over the API, `POST /start` played one turn and went `idle` with the bridge still open.
+- In the same check, a second start played the next turn, `turns: 0` got 400, and a `quit` line exited the bridge.
+- The stream showed each phase change from `setup` to `running`, `stopping`, and `idle`, with the log records between them.
+- That check first failed on a game with every victory off, where the state sent `victories` as `[]`. The state now leaves the section out, as the metrics already did, and [design/core/mod/json.md](../../design/core/mod/json.md) says to do so for any object that can be empty.
