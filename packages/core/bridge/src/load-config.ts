@@ -92,25 +92,26 @@ export interface Runtime {
 // turns is how many agent turns the bridge plays before it stops, with no
 // limit when it is undefined.
 type FindResult =
-	| { ok: true; path: string; mcp: boolean; endTurnOnly: boolean; turns: number | undefined }
+	| { ok: true; path: string; mcp: boolean; endTurnOnly: boolean; turns: number | undefined; window: boolean }
 	| { ok: false; error: string };
 
 const TURN_COUNT = /^[1-9]\d*$/;
 
 // Returns the config file's path from --config, or the default for how the
 // bridge runs: next to the executable, or in the current folder when tsx runs
-// it. Also says whether --mcp and --end-turn-only are set, and the --turns
-// count.
+// it. Also says whether --mcp, --end-turn-only, and --window are set, and the
+// --turns count.
 function findConfigPath(runtime: Runtime): FindResult {
 	let config: string | undefined;
 	let mcp: boolean | undefined;
 	let endTurnOnly: boolean | undefined;
 	let turns: string | undefined;
+	let window: boolean | undefined;
 
 	try {
-		({ values: { config, mcp, "end-turn-only": endTurnOnly, turns } } = parseArgs({
+		({ values: { config, mcp, "end-turn-only": endTurnOnly, turns, window } } = parseArgs({
 			args: runtime.args,
-			options: { config: { type: "string" }, mcp: { type: "boolean" }, "end-turn-only": { type: "boolean" }, turns: { type: "string" } },
+			options: { config: { type: "string" }, mcp: { type: "boolean" }, "end-turn-only": { type: "boolean" }, turns: { type: "string" }, window: { type: "boolean" } },
 		}));
 	} catch (error) {
 		// parseArgs throws for an unknown or incomplete option, such as a
@@ -125,7 +126,7 @@ function findConfigPath(runtime: Runtime): FindResult {
 	const folder = runtime.isExecutable ? path.dirname(runtime.execPath) : runtime.cwd;
 	const file = config === undefined ? path.join(folder, CONFIG_NAME) : path.resolve(runtime.cwd, config);
 
-	return { ok: true, path: file, mcp: mcp ?? false, endTurnOnly: endTurnOnly ?? false, turns: turns === undefined ? undefined : Number(turns) };
+	return { ok: true, path: file, mcp: mcp ?? false, endTurnOnly: endTurnOnly ?? false, turns: turns === undefined ? undefined : Number(turns), window: window ?? false };
 }
 
 type LoadResult =
@@ -171,10 +172,10 @@ function keyWarning(config: Config, file: string): string | undefined {
 // What the bridge does with its config when it starts: run with the config and
 // print the warnings, or print the error and exit.
 export type StartResult =
-	| { ok: true; config: Config; path: string; mcp: boolean; endTurnOnly: boolean; turns: number | undefined; warnings: string[]; environmentKeys: Provider[] }
+	| { ok: true; config: Config; path: string; mcp: boolean; endTurnOnly: boolean; turns: number | undefined; window: boolean; warnings: string[]; environmentKeys: Provider[] }
 	| { ok: false; error: string };
 
-const OPTIONS = "The options are --config <path>, --mcp, --end-turn-only, and --turns <n>";
+const OPTIONS = "The options are --config <path>, --mcp, --end-turn-only, --turns <n>, and --window";
 
 // Finds and loads the config file, and says what the user should do about each
 // problem.
@@ -202,7 +203,7 @@ export function startConfig(runtime: Runtime): StartResult {
 		endTurnOnlyWarning(found.mcp, found.endTurnOnly),
 	].filter((warning) => warning !== undefined);
 
-	return { ok: true, config, path: found.path, mcp: found.mcp, endTurnOnly: found.endTurnOnly, turns: found.turns, warnings, environmentKeys: providers };
+	return { ok: true, config, path: found.path, mcp: found.mcp, endTurnOnly: found.endTurnOnly, turns: found.turns, window: found.window, warnings, environmentKeys: providers };
 }
 
 // With --mcp, the MCP client plays the turns, so no agent turn ends and the

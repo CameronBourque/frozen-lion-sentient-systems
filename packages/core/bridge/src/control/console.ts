@@ -28,13 +28,6 @@ export interface StatusView {
 	stop: () => void;
 }
 
-// The console reads keys, and the bridge stays open between runs, only in a
-// terminal. --turns plays one run for a script or a live test, and with --mcp
-// the MCP client plays, so no run starts.
-export function readsKeys(terminal: boolean, started: { turns: number | undefined; mcp: boolean }): boolean {
-	return terminal && started.turns === undefined && !started.mcp;
-}
-
 // One press quits. A press while a run stops exits at once, so a stop stuck on
 // a Lua command never holds the bridge open.
 export function interrupt({ control, exitAtOnce }: Pick<ConsoleIo, "control" | "exitAtOnce">): void {

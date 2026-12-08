@@ -32,7 +32,7 @@ It gave the console status lines and the `s`, `x`, and `q` keys, so a terminal u
 
 Without a terminal, or with `--turns` or `--mcp`, the console reads no keys and the bridge still exits when the run stops.
 
-- The status lines, the keys, Ctrl+C, and `readsKeys` are in [design/core/bridge-window/console.md](../../design/core/bridge-window/console.md).
+- The status lines, the keys, Ctrl+C, and when the console reads keys are in [design/core/bridge-window/console.md](../../design/core/bridge-window/console.md).
 - `quit()`, `exit`, and `exitAfterStop` are in [design/core/bridge-window/control.md](../../design/core/bridge-window/control.md).
 - A stop that keeps the bridge open, and the resume with `s`, are in [design/agents/turn-loop/stopping.md](../../design/agents/turn-loop/stopping.md).
 - On 2026-12-07, with `--end-turn-only` in a running game, `x` stopped the run with the bridge open, the game waited on the next turn, and `s` played that turn.

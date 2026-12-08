@@ -25,7 +25,9 @@ It also sends events: each status change, each picker question, and each log rec
 
 ## Control API
 
-With `--window`, the bridge serves the control layer over HTTP on `127.0.0.1`, on a port the OS picks. It prints `READY <port> <token>` on stdout, and the app passes the line to the page. The token is 32 random hex characters, made on each start, and it never goes into a file or the log.
+With `--window`, the bridge connects to the game and waits in the `setup` phase, with no run, until the window starts one. It reads no keys, and the picker asks nothing in the terminal. A stop leaves the run idle, so the window can start it again.
+
+The bridge serves the control layer over HTTP on `127.0.0.1`, on a port the OS picks. It prints `READY <port> <token>` on stdout, and the app passes the line to the page. The token is 32 random hex characters, made on each start, and it never goes into a file or the log.
 
 - Each call is a `POST` with a JSON body, and `GET /status` returns the snapshot.
 - `GET /events` streams the events as server-sent events. The page reads it with `fetch`, not `EventSource`, because `EventSource` can't send the `Authorization` header.
@@ -42,4 +44,5 @@ The bridge reads stdin and exits when the pipe closes, so no bridge outlives a c
 | One control layer for the window and the console | Two front ends that each drive the bridge drift apart. With one layer, a new setting reaches both, and the tests cover it once |
 | The page talks to the bridge over localhost HTTP, not through Tauri's IPC | Each IPC call would need a Rust command that forwards it, so every new button would add Rust code. The console's control layer is already in the bridge |
 | A random port, a token from stdout, and a `Host` check | The port never clashes with the game's or `mcpPort`. Only the app reads the bridge's stdout, so another program on the machine or a web page can't call the bridge |
+| With `--window`, the bridge connects but starts no run until the window asks | The window sets up the model and limits before the first run, as the console's picker does at startup. The picker can't ask in a terminal that nobody watches |
 | The bridge exits when its stdin closes | Tauri can't run cleanup code when the app is killed. The closed pipe still stops the bridge, as the [finding](../../../findings/tauri-window.md#what-we-know-now) shows |

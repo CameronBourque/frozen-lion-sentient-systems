@@ -2,7 +2,7 @@
 
 The bridge's config file: where it lives, what it holds, and what happens when it is missing or wrong. Part of the [bridge](bridge.md).
 
-The bridge reads its settings from `sentient-systems.yaml`, next to the executable. `--config <path>` reads another file, and `npm run dev` passes `tmp/sentient-systems.yaml` at the repo root.
+The bridge reads its settings from `sentient-systems.yaml`, next to the executable. `--config <path>` reads another file, and `npm run dev` passes `tmp/sentient-systems.yaml` at the repo root. `--window` starts the bridge for the [bridge window](bridge-window/control.md#control-api).
 
 Git ignores `tmp/`. `src/config.ts` holds the `zod` schema, and `src/load-config.ts` finds and reads the file. The file holds settings for the whole bridge:
 

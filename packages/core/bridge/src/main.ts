@@ -1,13 +1,14 @@
 // Starts the bridge: reads the config, asks for the model, connects to the
 // tuner, logs each core mod event to a file per game, and plays each agent's
-// turn on its signal. With --mcp, it serves the MCP tools and plays no turns.
+// turn on its signal. --mcp serves the MCP tools, and --window waits for runs.
 
 import path from "node:path";
 import { getAsset, getAssetKeys, isSea } from "node:sea";
 import { KEY_VARIABLES } from "./config.js";
 import { onConnect } from "./connect.js";
 import { consoleOutput } from "./console-output.js";
-import { interrupt, readConsoleKeys, readsKeys, showStatus } from "./control/console.js";
+import { interrupt, readConsoleKeys, showStatus } from "./control/console.js";
+import { frontEnd } from "./control/front-end.js";
 import { createControl } from "./control/runs.js";
 import { type CoreEvent, readLine } from "./events.js";
 import { onLoadEvent } from "./game-load.js";
@@ -62,10 +63,9 @@ const terminal = processTerminal(output, () => interrupt({ control, exitAtOnce }
 // Raw mode stays on while the console reads keys, so the terminal gets it
 // back on each exit.
 process.on("exit", () => closeKeys(terminal));
-// Without a terminal, such as a piped input, the bridge can't ask.
-const ask = process.stdin.isTTY ? terminalAsk(terminal) : undefined;
+const front = frontEnd(process.stdin.isTTY === true, started);
+const ask = front.asks ? terminalAsk(terminal) : undefined;
 const offered = providers(path.dirname(started.path), logger);
-const keys = readsKeys(ask !== undefined, started);
 
 const control = createControl({
 	started,
@@ -82,15 +82,14 @@ const control = createControl({
 		logger.closeFile();
 		process.exit(0);
 	},
-	// Nobody is there to start a run again.
-	exitAfterStop: !keys,
+	exitAfterStop: front.exitAfterStop,
 });
 
 // It may cut off a Lua command, so a script can tell it from a clean exit.
 const exitAtOnce = (): void => process.exit(1);
 
 // The status lines show only while the console reads keys.
-const view = keys ? showStatus(control, output.print) : undefined;
+const view = front.keys ? showStatus(control, output.print) : undefined;
 
 const onEvent = (event: CoreEvent): void => {
 	onLoadEvent(event, client, logger, () => logFilePath(started.path, new Date()));
@@ -110,14 +109,8 @@ client.on("output", (line) => readLine(line, logger, onEvent));
 // signal comes the rest of the time.
 process.on("SIGINT", () => interrupt({ control, exitAtOnce }));
 
-// No top-level await, because the executable's bundle is CommonJS.
-void control.start().then((go) => {
-	if (!go) {
-		void control.quit("The picker was closed");
-
-		return;
-	}
-
+// Connects to the game, and reads keys or serves MCP when asked to.
+const launch = (): void => {
 	logger.info("started", "Sentient Systems bridge. Waiting for the game's tuner. Press Ctrl+C to stop.");
 	client.connect();
 
@@ -130,4 +123,18 @@ void control.start().then((go) => {
 			mcp = http;
 		});
 	}
-});
+};
+
+// The window starts the first run, so the bridge only connects. No top-level
+// await, because the executable's bundle is CommonJS.
+if (front.startAtLaunch) {
+	void control.start().then((go) => {
+		if (go) {
+			launch();
+		} else {
+			void control.quit("The picker was closed");
+		}
+	});
+} else {
+	launch();
+}

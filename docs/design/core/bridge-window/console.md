@@ -96,7 +96,9 @@ Its log lines and status lines would print over the menu.
 
 ## Without a terminal
 
-`readsKeys` in `console.ts` decides whether the console reads keys. It reads them in a terminal, unless `--turns` or `--mcp` is given. When it doesn't, the bridge shows no status lines, starts a run at once, and exits when the run stops. Ctrl+C still quits through the signal.
+`frontEnd` in `src/control/front-end.ts` decides whether the console reads keys. It reads them in a terminal, unless `--turns`, `--mcp`, or [`--window`](control.md#control-api) is given.
+
+Without a terminal, or with `--turns` or `--mcp`, the bridge shows no status lines, starts a run at once, and exits when the run stops. Ctrl+C still quits through the signal.
 
 - Scripts and live tests depend on the exit, and they run with no terminal or with `--turns`.
 - With `--mcp`, the MCP client plays the turns, so no run starts and the keys would have nothing to start or stop.

@@ -2,7 +2,7 @@
 // changes print, and the keys that call it through a fake terminal.
 
 import { describe, expect, test, vi } from "vitest";
-import { type ConsoleIo, interrupt, readConsoleKeys, readsKeys, showStatus } from "../../src/control/console.js";
+import { type ConsoleIo, interrupt, readConsoleKeys, showStatus } from "../../src/control/console.js";
 import type { RunPhase, RunStatus } from "../../src/control/runs.js";
 import { fakeTerminal } from "../model/fake-terminal.js";
 
@@ -378,15 +378,6 @@ describe("readConsoleKeys", () => {
 
 		expect(io.control.quit).toHaveBeenCalledWith("Ctrl+C was pressed");
 		expect(io.exitAtOnce).not.toHaveBeenCalled();
-	});
-});
-
-describe("readsKeys", () => {
-	test("reads keys in a terminal, but not with --turns or --mcp", () => {
-		expect(readsKeys(true, { turns: undefined, mcp: false })).toBe(true);
-		expect(readsKeys(false, { turns: undefined, mcp: false })).toBe(false);
-		expect(readsKeys(true, { turns: 1, mcp: false })).toBe(false);
-		expect(readsKeys(true, { turns: undefined, mcp: true })).toBe(false);
 	});
 });
 
