@@ -1,13 +1,13 @@
-// Tests for control/http.ts: each route and check, called through node:http,
-// which lets a test set the Host header.
+// Tests for control/window/http.ts: each route and check, called through
+// node:http, which lets a test set the Host header.
 
 import { type IncomingHttpHeaders, type OutgoingHttpHeaders, request, Server } from "node:http";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { DEFAULT_LIMITS } from "../../src/config.js";
-import { type ControlCalls, type ControlHttp, startControlHttp } from "../../src/control/http.js";
-import { sessionLimits } from "../../src/control/limits.js";
-import type { RunStatus } from "../../src/control/runs.js";
-import { Logger } from "../../src/log.js";
+import { DEFAULT_LIMITS } from "../../../src/config.js";
+import { type ControlCalls, type ControlHttp, startControlHttp } from "../../../src/control/window/http.js";
+import { sessionLimits } from "../../../src/control/limits.js";
+import type { RunStatus } from "../../../src/control/runs.js";
+import { Logger } from "../../../src/log.js";
 
 const TOKEN = "0123456789abcdef0123456789abcdef";
 const STATUS: RunStatus = {

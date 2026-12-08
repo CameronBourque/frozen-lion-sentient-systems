@@ -4,7 +4,7 @@ Serve the control layer on localhost with `--window`, for the bridge window. Par
 
 ## Tasks
 
-1. **Server and status.** Add `--window` to `startConfig` in `src/load-config.ts`. With it, `src/control/http.ts` serves on `127.0.0.1` at port 0, prints `READY <port> <token>`, and answers `GET /status`.
+1. **Server and status.** Add `--window` to `startConfig` in `src/load-config.ts`. With it, `src/control/window/http.ts` serves on `127.0.0.1` at port 0, prints `READY <port> <token>`, and answers `GET /status`.
 
    It checks the token, the `Host` header, and the CORS origins that [control.md](../../design/core/bridge-window/control.md#control-api) lists. With `--window`, the bridge runs no console menus or keys. Commit: `feat(core): serve the run status on localhost with --window`.
 2. **Commands.** Add `POST /start`, `/stop`, `/pause`, `/resume`, `/limits`, `/turns`, `/use-config-value`, and `/quit`, each with a zod body schema. A refused value returns status 400 with the control layer's message. Commit: `feat(core): start, stop, and set limits over the control API`.

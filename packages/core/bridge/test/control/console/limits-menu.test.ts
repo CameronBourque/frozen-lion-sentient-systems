@@ -1,12 +1,13 @@
-// Tests for control/limits-menu.ts: the menu and the questions it asks, through
-// scripted answers, over the session limits the control layer holds.
+// Tests for control/console/limits-menu.ts: the menu and the questions it
+// asks, through scripted answers, over the session limits the control layer
+// holds.
 
 import { describe, expect, test, vi } from "vitest";
-import { DEFAULT_LIMITS } from "../../src/config.js";
-import { sessionLimits } from "../../src/control/limits.js";
-import { openLimits } from "../../src/control/limits-menu.js";
-import type { RunStatus } from "../../src/control/runs.js";
-import type { Ask, AskText, TextAnswer } from "../../src/model/menu.js";
+import { DEFAULT_LIMITS } from "../../../src/config.js";
+import { sessionLimits } from "../../../src/control/limits.js";
+import { openLimits } from "../../../src/control/console/limits-menu.js";
+import type { RunStatus } from "../../../src/control/runs.js";
+import type { Ask, AskText, TextAnswer } from "../../../src/model/menu.js";
 
 const BACK = 5;
 

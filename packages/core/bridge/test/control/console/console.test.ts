@@ -1,10 +1,11 @@
-// Tests for control/console.ts: the status lines that a fake control's status
-// changes print, and the keys that call it through a fake terminal.
+// Tests for control/console/console.ts: the status lines that a fake
+// control's status changes print, and the keys that call it through a fake
+// terminal.
 
 import { describe, expect, test, vi } from "vitest";
-import { type ConsoleIo, interrupt, readConsoleKeys, showStatus } from "../../src/control/console.js";
-import type { RunPhase, RunStatus } from "../../src/control/runs.js";
-import { fakeTerminal } from "../model/fake-terminal.js";
+import { type ConsoleIo, interrupt, readConsoleKeys, showStatus } from "../../../src/control/console/console.js";
+import type { RunPhase, RunStatus } from "../../../src/control/runs.js";
+import { fakeTerminal } from "../../model/fake-terminal.js";
 
 const NO_LIMITS = { tokensPerTurn: -1, tokensPerRun: -1, costPerTurn: -1, costPerRun: -1 };
 

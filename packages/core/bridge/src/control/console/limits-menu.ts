@@ -2,11 +2,11 @@
 // the session, with its value, and Back. Choosing a row asks for its value.
 // docs/design/core/bridge-window/console.md has the design.
 
-import { UNSET } from "../config.js";
-import type { Ask, AskText } from "../model/menu.js";
+import { UNSET } from "../../config.js";
+import type { Ask, AskText } from "../../model/menu.js";
 import { dollars, tokenCount } from "./amounts.js";
-import type { LimitName, LimitsStatus, SetLimitsResult } from "./limits.js";
-import type { Control } from "./runs.js";
+import type { LimitName, LimitsStatus, SetLimitsResult } from "../limits.js";
+import type { Control } from "../runs.js";
 
 export interface LimitsMenuIo {
 	control: Pick<Control, "status" | "setLimits" | "setTurns" | "useConfigValue">;

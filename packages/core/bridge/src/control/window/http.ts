@@ -5,11 +5,11 @@ import { randomBytes, timingSafeEqual } from "node:crypto";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { z } from "zod";
-import { SPEND_LIMIT_NAMES } from "../agents/spend.js";
-import { describeIssues } from "../errors.js";
-import type { Logger } from "../log.js";
-import type { SetLimitsResult } from "./limits.js";
-import type { Control } from "./runs.js";
+import { SPEND_LIMIT_NAMES } from "../../agents/spend.js";
+import { describeIssues } from "../../errors.js";
+import type { Logger } from "../../log.js";
+import type { SetLimitsResult } from "../limits.js";
+import type { Control } from "../runs.js";
 
 // Loopback only, so no other machine can reach the bridge.
 const CONTROL_HOST = "127.0.0.1";
