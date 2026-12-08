@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.61.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.60.0...core-v0.61.0) (2026-12-08)
+
+
+### Features
+
+* **core:** show only the keys that act in the run's phase ([#259](https://github.com/CameronBourque/frozen-lion-sentient-systems/issues/259)) ([ec29a94](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/ec29a94801b700cab86c4d874925ff976ee6cb6c))
+
 ## [0.60.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.59.0...core-v0.60.0) (2026-12-07)
 
 
