@@ -5,7 +5,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import { type Config, DEFAULT_JOURNAL_ENTRIES, DEFAULT_LIMITS, DEFAULT_MCP_PORT, EFFORTS, KEY_VARIABLES, type ModelSetting, PROVIDER_NAMES, type Provider, SCHEMA_VERSION, UNSET, parseConfig, withEnvironmentKeys, withModel } from "./config.js";
+import { type Config, DEFAULT_JOURNAL_ENTRIES, DEFAULT_LIMITS, DEFAULT_MCP_PORT, EFFORTS, KEY_VARIABLES, type ModelSetting, PROVIDER_NAMES, type Provider, SCHEMA_VERSION, UNSET, migrateConfig, parseConfig, withEnvironmentKeys, withModel } from "./config.js";
 import { replaceFile } from "./files/replace-file.js";
 import { DEFAULT_LOG_LEVEL, LOG_LEVELS } from "./log.js";
 import { RUN_MODE_NAMES } from "./model/providers/provider.js";
@@ -66,17 +66,18 @@ journalEntries: ${DEFAULT_JOURNAL_ENTRIES}
 #
 # The spending limits cap the model calls, so an agent never spends more than you allow. Tokens
 # count input and output. Cost is in US dollars, and needs the model's price. A turn that reaches
-# its limit ends as it does at the limits above. A run, which is one start of the bridge, stops at
-# its limit, and the game waits on the agent's turn until you start the bridge again. ${UNSET} is no
+# its limit ends as it does at the limits above. A session runs from the bridge's start to its
+# exit, and its limits count across every run in it. At a session limit, the run stops, and the game
+# waits on the agent's turn until you raise the limit or start the bridge again. ${UNSET} is no
 # limit. Write each limit as a plain number, with no quotes.
 limits:
   retriesPerAction: ${DEFAULT_LIMITS.retriesPerAction}
   actionsPerTurn: ${DEFAULT_LIMITS.actionsPerTurn}
   turnMinutes: ${DEFAULT_LIMITS.turnMinutes}
   tokensPerTurn: ${UNSET}
-  tokensPerRun: ${UNSET}
+  tokensPerSession: ${UNSET}
   costPerTurn: ${UNSET}
-  costPerRun: ${UNSET}
+  costPerSession: ${UNSET}
 `;
 
 // Where the bridge runs from. In development, tsx runs the bridge with
@@ -129,13 +130,27 @@ function findConfigPath(runtime: Runtime): FindResult {
 	return { ok: true, path: file, mcp: mcp ?? false, endTurnOnly: endTurnOnly ?? false, turns: turns === undefined ? undefined : Number(turns), window: window ?? false };
 }
 
+// warning says why a migrated file couldn't be written back.
 type LoadResult =
-	| { result: "loaded"; config: Config }
+	| { result: "loaded"; config: Config; warning: string | undefined }
 	| { result: "created" }
 	| { result: "invalid"; errors: string[] };
 
-// Reads the config file at a path. A missing file gets the example, in a new
-// folder if needed.
+// Writes a file migrated to SCHEMA_VERSION back, so a later save writes its
+// new keys. A file that can't be written still loads, migrated again at each
+// start.
+function writeMigrated(file: string, text: string): string | undefined {
+	try {
+		replaceFile(file, text);
+
+		return undefined;
+	} catch (error) {
+		return `Couldn't update ${file} to schema version ${SCHEMA_VERSION}, so the bridge updates it again at each start: ${(error as Error).message}`;
+	}
+}
+
+// Reads the config file at a path, migrated to SCHEMA_VERSION. A missing file
+// gets the example, in a new folder if needed.
 function loadConfig(file: string): LoadResult {
 	if (!fs.existsSync(file)) {
 		fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -144,9 +159,15 @@ function loadConfig(file: string): LoadResult {
 		return { result: "created" };
 	}
 
-	const parsed = parseConfig(fs.readFileSync(file, "utf8"));
+	const text = fs.readFileSync(file, "utf8");
+	const migrated = migrateConfig(text);
+	const parsed = parseConfig(migrated);
 
-	return parsed.ok ? { result: "loaded", config: parsed.config } : { result: "invalid", errors: parsed.errors };
+	if (!parsed.ok) {
+		return { result: "invalid", errors: parsed.errors };
+	}
+
+	return { result: "loaded", config: parsed.config, warning: migrated === text ? undefined : writeMigrated(file, migrated) };
 }
 
 // Saves the picked model to the config file, or returns why it couldn't, such
@@ -198,6 +219,7 @@ export function startConfig(runtime: Runtime): StartResult {
 
 	const { config, providers } = withEnvironmentKeys(loaded.config, runtime.env);
 	const warnings = [
+		loaded.warning,
 		found.endTurnOnly ? undefined : keyWarning(config, found.path),
 		turnsWarning(found.mcp, found.turns),
 		endTurnOnlyWarning(found.mcp, found.endTurnOnly),

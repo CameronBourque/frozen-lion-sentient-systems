@@ -62,7 +62,7 @@ function context(fake: FakeQuery, limits: Partial<Limits> = {}, model: ModelSett
 		model,
 		journalEntries: 5,
 		limits: () => ({ ...DEFAULT_LIMITS, ...limits }),
-		runSpend: noSpend(),
+		sessionSpend: noSpend(),
 		pause: runPause(),
 		now: () => new Date("2026-11-27T12:00:00Z"),
 	};
@@ -361,7 +361,7 @@ test("each model call counts once against the spend, and each round logs as one 
 	const turn = context(fake);
 
 	expect(await playTurn(await testAgent(client, logger, folder), turn)).toEqual({ ended: true });
-	expect(turn.runSpend.tokens).toBe(125 + 40 + 10 + 30);
+	expect(turn.sessionSpend.tokens).toBe(125 + 40 + 10 + 30);
 	expect(decision).toHaveBeenCalledWith("model_call", ": 125 input (20 read from the cache, 5 written to it) and 40 output tokens", expect.anything());
 });
 
@@ -373,7 +373,7 @@ test("the round an end turn stops still logs and counts its output, from the SDK
 	const turn = context(fake);
 
 	expect(await playTurn(await testAgent(client, logger, folder), turn)).toEqual({ ended: true });
-	expect(turn.runSpend.tokens).toBe(160);
+	expect(turn.sessionSpend.tokens).toBe(160);
 	expect(decision).toHaveBeenCalledWith("model_call", ": 100 input and 60 output tokens", expect.anything());
 });
 
@@ -384,7 +384,7 @@ test("a run that sends no last result after an end turn still ends the turn, aft
 	const turn = context(fake);
 
 	expect(await playTurn(await testAgent(client, logger, folder), turn)).toEqual({ ended: true });
-	expect(turn.runSpend.tokens).toBe(100);
+	expect(turn.sessionSpend.tokens).toBe(100);
 });
 
 test("the output a round adds is the change in the session's total", async () => {
@@ -393,7 +393,7 @@ test("the output a round adds is the change in the session's total", async () =>
 
 	await playTurn(await testAgent(client, logger, folder), turn);
 
-	expect(turn.runSpend.tokens).toBe(70);
+	expect(turn.sessionSpend.tokens).toBe(70);
 });
 
 test("a turn at its token limit ends with force, and the round's calls don't run", async () => {
@@ -404,10 +404,10 @@ test("a turn at its token limit ends with force, and the round's calls don't run
 	expect(forcedEnds()).toHaveLength(1);
 });
 
-test("a run at its token limit stops the run without an end turn", async () => {
-	const { result } = await play({ assistant: modelCall("m1", 100, 0, 0), calls: [RESEARCH] }, { tokensPerRun: 50 });
+test("a session at its token limit stops the run without an end turn", async () => {
+	const { result } = await play({ assistant: modelCall("m1", 100, 0, 0), calls: [RESEARCH] }, { tokensPerSession: 50 });
 
-	expect(result).toEqual({ ended: false, reason: "The run reached the tokens per run limit of 50", stopRun: true });
+	expect(result).toEqual({ ended: false, reason: "The session reached its token limit of 50", stopRun: true });
 	expect(forcedEnds()).toEqual([]);
 });
 

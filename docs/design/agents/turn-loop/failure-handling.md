@@ -18,7 +18,7 @@ A forced end can still fail, such as with a deal waiting or a game that doesn't 
 
 `startTurnClock` in `src/agents/turn-clock.ts` times `turnMinutes` for each turn. Its signal aborts the turn at the limit, and the runners read the time left from it. It stands still while the run is [paused](stopping.md#pause).
 
-The token and cost limits for each turn end the turn the same way. They are in [stopping.md](stopping.md), with the run limits that stop the bridge.
+The token and cost limits for each turn end the turn the same way. They are in [stopping.md](stopping.md), with the session limits that stop the run.
 
 A blocked `end_turn` counts as a failed action, and one that goes through ends the turn even at the actions limit. A [game load](../game-load.md) still cancels the turn, and sends no end turn.
 

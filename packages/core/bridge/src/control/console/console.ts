@@ -172,7 +172,7 @@ function statusLine(status: RunStatus): string {
 		agentName(status),
 		phaseName(status),
 		turn === undefined ? undefined : `turn ${turn}`,
-		limits.turns === UNSET ? undefined : `${limits.turnsLeft} of ${limits.turns} turns left`,
+		limits.values.turns === UNSET ? undefined : `${limits.counted.turns} of ${limits.values.turns} turns`,
 	];
 
 	return parts.filter((part) => part !== undefined).join("   ");
@@ -181,14 +181,14 @@ function statusLine(status: RunStatus): string {
 // The cost shows once there is one or a limit for it, since a model with no
 // price never counts a dollar.
 function spendLine(status: RunStatus): string {
-	const { spend, limits: { spending } } = status;
-	const parts = [againstLimit(spend.tokens, spending.tokensPerRun, tokenCount, " tokens")];
+	const { counted, values } = status.limits;
+	const parts = [againstLimit(counted.tokensPerSession, values.tokensPerSession, tokenCount, " tokens")];
 
-	if (spend.cost > 0 || spending.costPerRun !== UNSET) {
-		parts.push(againstLimit(spend.cost, spending.costPerRun, dollars, ""));
+	if (counted.costPerSession > 0 || values.costPerSession !== UNSET) {
+		parts.push(againstLimit(counted.costPerSession, values.costPerSession, dollars, ""));
 	}
 
-	return `Run spend: ${parts.join(", ")}`;
+	return `Session spend: ${parts.join(", ")}`;
 }
 
 // The keys that act in the status, after a blank line, or nothing when none

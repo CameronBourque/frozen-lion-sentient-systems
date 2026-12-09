@@ -12,7 +12,7 @@ import { type Runtime, saveModel, startConfig } from "../src/load-config.js";
 const CONFIG_NAME = "sentient-systems.yaml";
 
 // The example the bridge writes for a missing file, as it loads.
-const EXAMPLE = { schemaVersion: 1, logLevel: "decisions", providers: { anthropic: { apiKey: "" }, openai: { apiKey: "" }, google: { apiKey: "" }, xai: { apiKey: "" } }, model: NO_MODEL, mcpPort: DEFAULT_MCP_PORT, journalEntries: DEFAULT_JOURNAL_ENTRIES, limits: DEFAULT_LIMITS };
+const EXAMPLE = { schemaVersion: 2, logLevel: "decisions", providers: { anthropic: { apiKey: "" }, openai: { apiKey: "" }, google: { apiKey: "" }, xai: { apiKey: "" } }, model: NO_MODEL, mcpPort: DEFAULT_MCP_PORT, journalEntries: DEFAULT_JOURNAL_ENTRIES, limits: DEFAULT_LIMITS };
 
 describe("startConfig", () => {
 	let folder: string;
@@ -25,7 +25,7 @@ describe("startConfig", () => {
 	// Writes a config with a key, so a start has no warnings.
 	function writeConfig(file: string): void {
 		fs.mkdirSync(path.dirname(file), { recursive: true });
-		fs.writeFileSync(file, "schemaVersion: 1\nproviders:\n  anthropic:\n    apiKey: key");
+		fs.writeFileSync(file, "schemaVersion: 2\nproviders:\n  anthropic:\n    apiKey: key");
 	}
 
 	beforeEach(() => {
@@ -37,11 +37,11 @@ describe("startConfig", () => {
 	});
 
 	test("returns the config, its path, and the missing key warning", () => {
-		fs.writeFileSync(path.join(folder, CONFIG_NAME), "schemaVersion: 1");
+		fs.writeFileSync(path.join(folder, CONFIG_NAME), "schemaVersion: 2");
 
 		expect(start()).toEqual({
 			ok: true,
-			config: { schemaVersion: 1, logLevel: "decisions", providers: {}, model: NO_MODEL, mcpPort: DEFAULT_MCP_PORT, journalEntries: DEFAULT_JOURNAL_ENTRIES, limits: DEFAULT_LIMITS },
+			config: { schemaVersion: 2, logLevel: "decisions", providers: {}, model: NO_MODEL, mcpPort: DEFAULT_MCP_PORT, journalEntries: DEFAULT_JOURNAL_ENTRIES, limits: DEFAULT_LIMITS },
 			path: path.join(folder, CONFIG_NAME),
 			mcp: false,
 			endTurnOnly: false,
@@ -52,7 +52,7 @@ describe("startConfig", () => {
 	});
 
 	test("takes a blank key from the environment, with no warning", () => {
-		fs.writeFileSync(path.join(folder, CONFIG_NAME), "schemaVersion: 1");
+		fs.writeFileSync(path.join(folder, CONFIG_NAME), "schemaVersion: 2");
 
 		expect(start([], { ANTHROPIC_API_KEY: "env-key" })).toMatchObject({
 			ok: true,
@@ -63,25 +63,25 @@ describe("startConfig", () => {
 	});
 
 	test("warns when no provider has a key, and names the file", () => {
-		fs.writeFileSync(path.join(folder, CONFIG_NAME), "schemaVersion: 1\nproviders:\n  anthropic:\n    apiKey: \"\"");
+		fs.writeFileSync(path.join(folder, CONFIG_NAME), "schemaVersion: 2\nproviders:\n  anthropic:\n    apiKey: \"\"");
 
 		expect(start()).toMatchObject({ ok: true, warnings: [expect.stringContaining(path.join(folder, CONFIG_NAME)) as unknown] });
 	});
 
 	test("doesn't warn about keys when the saved model is on a plan", () => {
-		fs.writeFileSync(path.join(folder, CONFIG_NAME), "schemaVersion: 1\nmodel:\n  mode: subscription");
+		fs.writeFileSync(path.join(folder, CONFIG_NAME), "schemaVersion: 2\nmodel:\n  mode: subscription");
 
 		expect(start()).toMatchObject({ ok: true, warnings: [] });
 	});
 
 	test("has no warnings for a config with one key among blank ones", () => {
-		fs.writeFileSync(path.join(folder, CONFIG_NAME), "schemaVersion: 1\nproviders:\n  anthropic:\n    apiKey: \"\"\n  openai:\n    apiKey: key");
+		fs.writeFileSync(path.join(folder, CONFIG_NAME), "schemaVersion: 2\nproviders:\n  anthropic:\n    apiKey: \"\"\n  openai:\n    apiKey: key");
 
 		expect(start()).toMatchObject({ ok: true, warnings: [] });
 	});
 
 	test("has no warnings for a config with a key", () => {
-		fs.writeFileSync(path.join(folder, CONFIG_NAME), "schemaVersion: 1\nproviders:\n  anthropic:\n    apiKey: key");
+		fs.writeFileSync(path.join(folder, CONFIG_NAME), "schemaVersion: 2\nproviders:\n  anthropic:\n    apiKey: key");
 
 		expect(start()).toMatchObject({ ok: true, warnings: [] });
 	});
@@ -91,7 +91,7 @@ describe("startConfig", () => {
 	});
 
 	test("lists each error in a bad file", () => {
-		fs.writeFileSync(path.join(folder, CONFIG_NAME), "schemaVersion: 1\nlogLevel: loud\nloglevel: debug");
+		fs.writeFileSync(path.join(folder, CONFIG_NAME), "schemaVersion: 2\nlogLevel: loud\nloglevel: debug");
 
 		expect(start()).toEqual({ ok: false, error: expect.stringMatching(/has errors:\nlogLevel: .*\nloglevel: Unknown field$/) as unknown });
 	});
@@ -147,17 +147,37 @@ describe("startConfig", () => {
 	});
 
 	test("passes --end-turn-only on, skips the missing key warning, and warns that --mcp makes it do nothing", () => {
-		fs.writeFileSync(path.join(folder, CONFIG_NAME), "schemaVersion: 1");
+		fs.writeFileSync(path.join(folder, CONFIG_NAME), "schemaVersion: 2");
 
 		expect(start(["--end-turn-only"])).toMatchObject({ ok: true, endTurnOnly: true, warnings: [] });
 		expect(start(["--end-turn-only", "--mcp"])).toMatchObject({ ok: true, endTurnOnly: true, warnings: ["--end-turn-only does nothing with --mcp, because the bridge plays no agent turns"] });
 	});
 
 	test("passes --turns on, and warns that --mcp makes it do nothing", () => {
-		fs.writeFileSync(path.join(folder, CONFIG_NAME), "schemaVersion: 1\nproviders:\n  anthropic:\n    apiKey: key");
+		fs.writeFileSync(path.join(folder, CONFIG_NAME), "schemaVersion: 2\nproviders:\n  anthropic:\n    apiKey: key");
 
 		expect(start(["--turns", "2"])).toMatchObject({ ok: true, turns: 2, warnings: [] });
 		expect(start(["--turns", "2", "--mcp"])).toMatchObject({ ok: true, turns: 2, warnings: ["--turns does nothing with --mcp, because the bridge plays no agent turns"] });
+	});
+
+	test("loads a version 1 file with its run limits as session limits, and writes it back with its comments", () => {
+		const file = path.join(folder, CONFIG_NAME);
+
+		fs.writeFileSync(file, "schemaVersion: 1\nproviders:\n  anthropic:\n    apiKey: key\nlimits:\n  # Stops the bridge.\n  tokensPerRun: 5000\n  costPerRun: 2\n");
+
+		expect(start()).toMatchObject({ ok: true, config: { schemaVersion: 2, limits: { tokensPerSession: 5000, costPerSession: 2 } }, warnings: [] });
+		expect(fs.readFileSync(file, "utf8")).toBe("schemaVersion: 2\nproviders:\n  anthropic:\n    apiKey: key\nlimits:\n  # Stops the bridge.\n  tokensPerSession: 5000\n  costPerSession: 2\n");
+	});
+
+	test("still loads a version 1 file it can't write back, and says why", () => {
+		const file = path.join(folder, CONFIG_NAME);
+
+		fs.writeFileSync(file, "schemaVersion: 1\nproviders:\n  anthropic:\n    apiKey: key\nlimits:\n  tokensPerRun: 5000\n");
+		// A folder where the temporary file goes makes the write fail.
+		fs.mkdirSync(`${file}.tmp`);
+
+		expect(start()).toMatchObject({ ok: true, config: { limits: { tokensPerSession: 5000 } }, warnings: [expect.stringMatching(/^Couldn't update .* to schema version 2, so the bridge updates it again at each start: /) as unknown] });
+		expect(fs.readFileSync(file, "utf8")).toContain("tokensPerRun: 5000");
 	});
 });
 

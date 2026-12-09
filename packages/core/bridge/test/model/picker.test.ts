@@ -28,7 +28,7 @@ const TOOL_FACTS: FactsResult = {
 
 function configWith(keys: string[], model: ModelSetting = NO_MODEL): Config {
 	return {
-		schemaVersion: 1,
+		schemaVersion: 2,
 		logLevel: "decisions",
 		providers: Object.fromEntries(keys.map((provider) => [provider, { apiKey: `${provider}-key` }])),
 		model,

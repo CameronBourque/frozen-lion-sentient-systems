@@ -20,8 +20,11 @@ const STATUS: RunStatus = {
 	model: undefined,
 	mode: undefined,
 	turn: undefined,
-	spend: { tokens: 0, cost: 0 },
-	limits: { turns: -1, turnsLeft: -1, spending: { tokensPerTurn: -1, tokensPerRun: -1, costPerTurn: -1, costPerRun: -1 }, overrides: [] },
+	limits: {
+		values: { turns: -1, tokensPerTurn: -1, tokensPerSession: -1, costPerTurn: -1, costPerSession: -1 },
+		counted: { turns: 0, tokensPerSession: 0, costPerSession: 0 },
+		overrides: [],
+	},
 };
 
 interface Reply {
@@ -161,9 +164,9 @@ describe("startControlHttp", () => {
 		["/stop", undefined, "stop", ["The window stopped the run"]],
 		["/pause", undefined, "pause", []],
 		["/resume", undefined, "resume", []],
-		["/limits", { tokensPerTurn: 1000, costPerRun: 2.5 }, "setLimits", [{ tokensPerTurn: 1000, costPerRun: 2.5 }]],
+		["/limits", { tokensPerTurn: 1000, costPerSession: 2.5 }, "setLimits", [{ tokensPerTurn: 1000, costPerSession: 2.5 }]],
 		["/turns", { turns: 3 }, "setTurns", [3]],
-		["/use-config-value", { name: "costPerRun" }, "useConfigValue", ["costPerRun"]],
+		["/use-config-value", { name: "costPerSession" }, "useConfigValue", ["costPerSession"]],
 		["/use-config-value", { name: "turns" }, "useConfigValue", ["turns"]],
 	] as const)("calls the control layer for POST %s with %j, and replies with the status", async (path, body, name, args) => {
 		const reply = await post(path, body);

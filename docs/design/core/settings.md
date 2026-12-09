@@ -18,15 +18,19 @@ Git ignores `tmp/`. `src/config.ts` holds the `zod` schema, and `src/load-config
 - `journalEntries`, how many of an agent's newest journal entries each turn's [prompt](../agents/prompt.md#public-calls) holds, with `10` as the default,
 - `limits`, the [turn limits](../agents/turn-loop/failure-handling.md): `retriesPerAction`, `actionsPerTurn`, and `turnMinutes`, with `3`, `250`, and `15` as the defaults.
 
-  `limits` also holds the [spending limits](../agents/turn-loop/stopping.md): `tokensPerTurn` and `tokensPerRun`, a whole number of input and output tokens, and `costPerTurn` and `costPerRun`, in US dollars. Each is `-1` by default, which is no limit.
+  `limits` also holds the [spending limits](../agents/turn-loop/stopping.md): `tokensPerTurn` and `tokensPerSession`, a whole number of input and output tokens, and `costPerTurn` and `costPerSession`, in US dollars. Each is `-1` by default, which is no limit. The session limits count over the bridge's [session](bridge-window/limits.md#session-count).
 
   Any other limit must be above 0, and a quoted number is an error. A cost limit needs `model.price`.
 
   As a guide, the [smoke test run](../../findings/agent-runs/smoke-test.md#play) spent about 200,000 tokens per turn before turn 48 and about 550,000 after, on a small map with one AI.
 
-  A 100-turn game like it needs a `tokensPerRun` of about 40,000,000, and its costliest turn spent about 1,300,000, so a `tokensPerTurn` below that can force turns.
+  A 100-turn game like it needs a `tokensPerSession` of about 40,000,000, and its costliest turn spent about 1,300,000, so a `tokensPerTurn` below that can force turns.
 
 The schema rejects unknown fields, so a misspelled field is an error instead of a silent default. If the file is missing, the bridge writes a commented example there, names its path, and exits. A bad file exits with one error per field, such as `logLevel: Invalid option`.
+
+`migrateConfig` in `src/config.ts` moves an older file to the current `schemaVersion` before it is parsed, one version at a time, and keeps its comments. Version 1 named the session limits `tokensPerRun` and `costPerRun`, and version 2 renames them.
+
+The bridge writes a migrated file back. When it can't, it warns and migrates the file again at each start.
 
 A plan's sign-in lives apart from the config file, in `auth/` in the config file's folder. `auth/openai.json` holds the ChatGPT plan's host ID, issued client ID, and tokens, with its own `schemaVersion`, as [subscription-token.md](subscription-token.md) describes.
 
@@ -46,5 +50,6 @@ Agent slots, personalities, and sweat levels aren't in the file, because they co
 | One API key per provider in `providers` | An agent and its subagents can each use a model from a different provider |
 | An unset price or spending limit is `-1`, not a blank string | A user who quotes a number gets an error that says to drop the quotes. A blank string would make a quoted number look valid |
 | A blank price from an older file reads as `-1`, with no schema version bump | Files saved before the change keep loading with no migration, and the picker's next save writes `-1` |
+| A migrated config file is written back | A later save, such as the picker's model, writes the current keys, and a file left at the old version would then hold old and new names together. A file that can't be written still loads, so a read-only file costs only a warning |
 | A blank key comes from an environment variable, and a key in the file wins | A key in the environment stays out of the file, which users may share or show. A key in the file is the one the user chose for the bridge |
 | A missing config file gets an example and exits, and an empty key only warns | The example shows every field. Without a terminal, the parts that don't call a model still run with no key. In a terminal, the **Run mode** menu asks again until you pick a mode that can play or **Quit** |

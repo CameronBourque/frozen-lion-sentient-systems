@@ -5,7 +5,7 @@
 import { UNSET } from "../../config.js";
 import type { Ask, AskText } from "../../model/menu.js";
 import { dollars, tokenCount } from "./amounts.js";
-import type { LimitName, LimitsStatus, SetLimitsResult } from "../limits.js";
+import { type LimitName, type LimitsStatus, type SetLimitsResult, isSessionLimit } from "../limits.js";
 import type { Control } from "../runs.js";
 
 export interface LimitsMenuIo {
@@ -15,13 +15,14 @@ export interface LimitsMenuIo {
 }
 
 // A record, so a new limit fails the type check until it has a row. The menu
-// lists them in this order. question asks for the value, with its unit.
+// lists them in this order. question asks for the value, with its unit. A
+// session limit counts from now, so its question says so.
 const ROWS: Record<LimitName, { label: string; question: string; format: (value: number) => string }> = {
-	turns: { label: "Stop after turns", question: "Turns to play from the turn in progress", format: String },
+	turns: { label: "Turns per session", question: "Turns to play from now", format: String },
 	tokensPerTurn: { label: "Tokens per turn", question: "Tokens per turn", format: tokenCount },
-	tokensPerRun: { label: "Tokens per run", question: "Tokens per run", format: tokenCount },
+	tokensPerSession: { label: "Tokens per session", question: "Tokens to spend from now", format: tokenCount },
 	costPerTurn: { label: "Cost per turn", question: "Cost per turn in US dollars", format: dollars },
-	costPerRun: { label: "Cost per run", question: "Cost per run in US dollars", format: dollars },
+	costPerSession: { label: "Cost per session", question: "US dollars to spend from now", format: dollars },
 };
 
 const NAMES = Object.keys(ROWS) as LimitName[];
@@ -32,10 +33,16 @@ const VALUE_COLUMN = Math.max(...NAMES.map((name) => ROWS[name].label.length)) +
 // The rows of the menu that a row with an override asks first.
 const OVERRIDE_ROWS = ["New value", "Use config value", "Back"];
 
+// A session limit shows what the session counted toward it.
 function shownValue(limits: LimitsStatus, name: LimitName): string {
-	const value = name === "turns" ? limits.turns : limits.spending[name];
+	const value = limits.values[name];
+	const { format } = ROWS[name];
 
-	return value === UNSET ? "no limit" : ROWS[name].format(value);
+	if (value === UNSET) {
+		return "no limit";
+	}
+
+	return isSessionLimit(name) ? `${format(limits.counted[name])} of ${format(value)}` : format(value);
 }
 
 function rowLabel(limits: LimitsStatus, name: LimitName): string {

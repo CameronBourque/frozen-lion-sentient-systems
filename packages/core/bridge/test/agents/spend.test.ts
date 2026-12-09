@@ -36,7 +36,7 @@ describe("reachedSpendLimit", () => {
 
 	test("returns no limit when none is set", () => {
 		expect(reachedSpendLimit(spend, DEFAULT_LIMITS, "turn")).toBeUndefined();
-		expect(reachedSpendLimit(spend, DEFAULT_LIMITS, "run")).toBeUndefined();
+		expect(reachedSpendLimit(spend, DEFAULT_LIMITS, "session")).toBeUndefined();
 	});
 
 	test("reaches a token limit at its value, not below it", () => {
@@ -45,12 +45,12 @@ describe("reachedSpendLimit", () => {
 	});
 
 	test("reaches a cost limit at its value, not below it", () => {
-		expect(reachedSpendLimit(spend, limits({ costPerRun: 0.01 }), "run")).toBe("costPerRun");
-		expect(reachedSpendLimit(spend, limits({ costPerRun: 0.02 }), "run")).toBeUndefined();
+		expect(reachedSpendLimit(spend, limits({ costPerSession: 0.01 }), "session")).toBe("costPerSession");
+		expect(reachedSpendLimit(spend, limits({ costPerSession: 0.02 }), "session")).toBeUndefined();
 	});
 
 	test("checks only the scope's limits, and the token limit wins over the cost limit", () => {
-		expect(reachedSpendLimit(spend, limits({ tokensPerRun: 1 }), "turn")).toBeUndefined();
+		expect(reachedSpendLimit(spend, limits({ tokensPerSession: 1 }), "turn")).toBeUndefined();
 		expect(reachedSpendLimit(spend, limits({ tokensPerTurn: 1, costPerTurn: 0.01 }), "turn")).toBe("tokensPerTurn");
 	});
 });
@@ -68,15 +68,15 @@ describe("spendWarnings", () => {
 	});
 
 	test("warns about each cost limit with no price, and not about token limits", () => {
-		expect(spendWarnings(limits({ tokensPerRun: 1000, costPerTurn: 1, costPerRun: 5 }), NO_PRICE)).toEqual([
+		expect(spendWarnings(limits({ tokensPerSession: 1000, costPerTurn: 1, costPerSession: 5 }), NO_PRICE)).toEqual([
 			expect.stringMatching(/^limits\.costPerTurn needs the input and output prices/) as unknown,
-			expect.stringMatching(/^limits\.costPerRun needs the input and output prices/) as unknown,
+			expect.stringMatching(/^limits\.costPerSession needs the input and output prices/) as unknown,
 		]);
-		expect(spendWarnings(limits({ costPerRun: 5 }), { ...PRICE, output: -1 })).toHaveLength(1);
+		expect(spendWarnings(limits({ costPerSession: 5 }), { ...PRICE, output: -1 })).toHaveLength(1);
 	});
 
 	test("has no warning for limits that can apply", () => {
-		expect(spendWarnings(limits({ tokensPerRun: 1000 }), NO_PRICE)).toEqual([]);
-		expect(spendWarnings(limits({ costPerRun: 5 }), PRICE)).toEqual([]);
+		expect(spendWarnings(limits({ tokensPerSession: 1000 }), NO_PRICE)).toEqual([]);
+		expect(spendWarnings(limits({ costPerSession: 5 }), PRICE)).toEqual([]);
 	});
 });

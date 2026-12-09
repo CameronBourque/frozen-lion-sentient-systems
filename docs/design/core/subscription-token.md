@@ -44,7 +44,7 @@ The bridge's loop and the [model client](model-client.md) stay the same. The pro
 - **First use.** After each sign-in through the browser, the bridge logs "You're using your ChatGPT plan", with the usage page.
 - **Failures.** Each of the plan's error codes is its own [failure kind](model-client.md#failures). A 401 or 403 with none of these codes is `auth`, and its message says to sign in again.
 
-  - `limit`, for `subscription_sharing_usage_limit_exceeded`. Its message gives `https://chatgpt.com/settings/usage`, and the agent loop stops the run as a run spending limit does.
+  - `limit`, for `subscription_sharing_usage_limit_exceeded`. Its message gives `https://chatgpt.com/settings/usage`, and the agent loop stops the run as a session spending limit does.
   - `not-eligible`, for `subscription_sharing_user_not_eligible`. Its message says the account's plan can't be used by other apps, and the agent loop stops the turn.
   - `unavailable`, for `subscription_sharing_usage_unavailable`. The SDK retries it as a server error, and the agent loop treats it as `other`.
   - `unsupported`, for `subscription_sharing_unsupported_capability`. The bridge sent a field the plan rejects, which is a bridge bug, so its message asks the user to report it. The agent loop stops the turn.
@@ -67,4 +67,4 @@ The bridge's loop and the [model client](model-client.md) stay the same. The pro
 | The ID token check uses `node:crypto`, with no JWT package | The check is one RS256 signature and the claims in `CLAIM_RULES`, and Node reads a JWK |
 | Plan tokens live in `auth/`, not the config file | Users may share the config file. The refresh token changes on each refresh, and rewriting the config file each hour would risk the user's edits |
 | Only a GUI asks before saving plan tokens | A terminal user runs the bridge on their own computer, and a question on every start adds a step. A GUI has room for the setting, and a user on a shared computer may not want a sign-in kept on disk |
-| A usage limit stops the run as a run spending limit does | Every later call fails until the plan resets, and the bridge can't tell when that is. Forced end turns would play turn after turn with no model. A stopped run resumes the same turn on the next start |
+| A usage limit stops the run as a session spending limit does | Every later call fails until the plan resets, and the bridge can't tell when that is. Forced end turns would play turn after turn with no model. A stopped run resumes the same turn on the next start |

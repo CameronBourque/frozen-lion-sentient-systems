@@ -56,7 +56,7 @@ function context(model: MockLanguageModelV4, memory = (playerID: number) => path
 		model: NO_MODEL,
 		journalEntries: 5,
 		limits: () => DEFAULT_LIMITS,
-		runSpend: noSpend(),
+		sessionSpend: noSpend(),
 		pause: runPause(),
 		now: () => new Date("2026-11-26T12:00:00Z"),
 		knowledge: new Map(),
@@ -232,15 +232,15 @@ test("a stop cancels a model call that never answers, sends no end turn, and set
 	await turn;
 });
 
-test("a turn at the run's spending limit asks the bridge to stop, and counts as no ended turn", async () => {
+test("a turn at the session's spending limit asks the bridge to stop, and counts as no ended turn", async () => {
 	const reasons: string[] = [];
 	const counts: number[] = [];
-	const limits = { ...DEFAULT_LIMITS, tokensPerRun: 1 };
+	const limits = { ...DEFAULT_LIMITS, tokensPerSession: 1 };
 	const { onEvent } = turnSignal({ ...context(scripted([endTurn()])), limits: () => limits, onStopRun: (reason) => reasons.push(reason), onTurnEnded: (ended) => counts.push(ended) });
 
 	await onEvent(TURN_3);
 
-	expect(reasons).toEqual(["The run reached the tokens per run limit of 1"]);
+	expect(reasons).toEqual(["The session reached its token limit of 1"]);
 	expect(counts).toEqual([]);
 });
 

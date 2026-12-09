@@ -12,8 +12,9 @@ export type Action =
 
 export type Actions = Record<ActionName, Action>;
 
-// What the actions depend on: the session, the run's phase, and the setup.
-export type ActionState = Pick<RunStatus, "session" | "phase" | "setup">;
+// What the actions depend on: the session, the run's phase, the setup, and
+// why no run may start while a session limit is reached.
+export type ActionState = Pick<RunStatus, "session" | "phase" | "setup"> & { reached?: string };
 
 const EVERY_PHASE: RunPhase[] = ["idle", "running", "paused", "stopping"];
 const NO_RUN = "No run plays";
@@ -26,9 +27,10 @@ const NO_SETUP = "No setup is applied";
 // and a phase with no reason gets STOPPING or NO_RUN. Only quit acts while
 // launching, so an app that closes during the launch still stops the bridge.
 // A start or a setup while a setup is checked would race it, and a start
-// with no setup has nothing to play.
-const RULES: Record<ActionName, { phases: RunPhase[]; reasons: Partial<Record<RunPhase, string>>; whileLaunching?: true; notWhileChecking?: true; needsSetup?: true }> = {
-	start: { phases: ["idle"], reasons: { running: RUN_PLAYS, paused: RUN_PLAYS }, notWhileChecking: true, needsSetup: true },
+// with no setup has nothing to play. A start at a session limit would stop at
+// once.
+const RULES: Record<ActionName, { phases: RunPhase[]; reasons: Partial<Record<RunPhase, string>>; whileLaunching?: true; notWhileChecking?: true; needsSetup?: true; withinLimits?: true }> = {
+	start: { phases: ["idle"], reasons: { running: RUN_PLAYS, paused: RUN_PLAYS }, notWhileChecking: true, needsSetup: true, withinLimits: true },
 	stop: { phases: ["running", "paused"], reasons: {} },
 	pause: { phases: ["running"], reasons: { paused: "The run is paused" } },
 	resume: { phases: ["paused"], reasons: { running: "The run isn't paused" } },
@@ -42,8 +44,8 @@ const SESSION_REASONS: Record<Exclude<RunStatus["session"], "ready">, string> = 
 	quitting: "The bridge is quitting",
 };
 
-function actionFor(name: ActionName, { session, phase, setup }: ActionState): Action {
-	const { phases, reasons, whileLaunching, notWhileChecking, needsSetup } = RULES[name];
+function actionFor(name: ActionName, { session, phase, setup, reached }: ActionState): Action {
+	const { phases, reasons, whileLaunching, notWhileChecking, needsSetup, withinLimits } = RULES[name];
 
 	if (session === "quitting" || (session === "launching" && whileLaunching !== true)) {
 		return { acts: false, reason: SESSION_REASONS[session] };
@@ -57,7 +59,11 @@ function actionFor(name: ActionName, { session, phase, setup }: ActionState): Ac
 		return { acts: false, reason: CHECKING };
 	}
 
-	return setup === "none" && needsSetup === true ? { acts: false, reason: NO_SETUP } : { acts: true };
+	if (setup === "none" && needsSetup === true) {
+		return { acts: false, reason: NO_SETUP };
+	}
+
+	return reached !== undefined && withinLimits === true ? { acts: false, reason: reached } : { acts: true };
 }
 
 export function actionsFor(state: ActionState): Actions {

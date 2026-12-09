@@ -51,7 +51,7 @@ An `AgentRunner` plays one turn's tool calls. Each runner has its own file in `s
 
 `runTurn({ agent, message, context }, signal)` takes the agent's system prompt and MCP tools, the turn message, and the turn limits. It returns how the turn ended.
 
-The runner only reports the end: an `end_turn` that went through, a turn limit, a run spending limit, a failed model call, or an aborted signal. `playTurn` acts on it, so each runner shares the forced end turn, the logs, and the cancel. [run-modes.md](../../core/run-modes.md#runners) says which run mode uses which runner.
+The runner only reports the end: an `end_turn` that went through, a turn limit, a session spending limit, a failed model call, or an aborted signal. `playTurn` acts on it, so each runner shares the forced end turn, the logs, and the cancel. [run-modes.md](../../core/run-modes.md#runners) says which run mode uses which runner.
 
 Every runner plays each tool call through the same steps in `src/agents/runners/shared.ts`, on a `TurnRun` from `startRun`:
 

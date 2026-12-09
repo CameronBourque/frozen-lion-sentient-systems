@@ -44,11 +44,11 @@ export interface LoopContext {
 	model: ModelSetting;
 	journalEntries: number;
 	// Read at each check, so a limit set during a run applies from the next
-	// model call.
+	// model call. A session limit is the session's spend it stops at.
 	limits: () => Limits;
-	// What every agent's model calls spent since the run started.
-	runSpend: Spend;
-	// Called after each model call adds to runSpend.
+	// What every agent's model calls spent since the bridge started.
+	sessionSpend: Spend;
+	// Called after each model call adds to sessionSpend.
 	onSpend?: () => void;
 	now: () => Date;
 	// The run's pause, which the turn clock stands still for.
@@ -94,8 +94,8 @@ const LIMIT_TEXT: Record<keyof Limits, (limits: Limits) => string> = {
 	turnMinutes: ({ turnMinutes }) => `It reached the time per turn limit of ${turnMinutes} minutes`,
 	tokensPerTurn: ({ tokensPerTurn }) => `It reached the tokens per turn limit of ${tokensPerTurn}`,
 	costPerTurn: ({ costPerTurn }) => `It reached the cost per turn limit of $${costPerTurn}`,
-	tokensPerRun: ({ tokensPerRun }) => `The run reached the tokens per run limit of ${tokensPerRun}`,
-	costPerRun: ({ costPerRun }) => `The run reached the cost per run limit of $${costPerRun}`,
+	tokensPerSession: ({ tokensPerSession }) => `The session reached its token limit of ${tokensPerSession}`,
+	costPerSession: ({ costPerSession }) => `The session reached its cost limit of $${costPerSession}`,
 };
 
 // A turn started again keeps its turn number, so the agent plays it and is
@@ -248,8 +248,8 @@ async function finishTurn(agent: Agent, context: LoopContext, end: TurnEnd, sign
 		return end;
 	}
 
-	if ("runLimit" in end) {
-		return stopRun(logger, agent, LIMIT_TEXT[end.runLimit](context.limits()), { limit: end.runLimit });
+	if ("sessionLimit" in end) {
+		return stopRun(logger, agent, LIMIT_TEXT[end.sessionLimit](context.limits()), { limit: end.sessionLimit });
 	}
 
 	if ("failed" in end) {

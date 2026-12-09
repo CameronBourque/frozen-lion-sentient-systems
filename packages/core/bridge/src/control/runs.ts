@@ -4,7 +4,7 @@
 
 import { endTurnOnlyRunner } from "../agents/runners/end-turn-only-runner.js";
 import { runPause } from "../agents/pause.js";
-import { type Spend, describeSpend, noSpend, spendWarnings } from "../agents/spend.js";
+import { type Spend, describeSpend, spendWarnings } from "../agents/spend.js";
 import { type TurnSignal, turnSignal } from "../agents/turn-signal.js";
 import { resync } from "../connect.js";
 import type { ModelSetting } from "../config.js";
@@ -49,7 +49,7 @@ export type GameLink = "connected" | "disconnected";
 
 // model and mode are the applied setup's, and undefined until one is applied.
 // turn is the last game turn an agent's turn signal named. limits are the ones
-// that apply now.
+// that apply now, with what the session has counted toward them.
 export interface RunStatus {
 	session: BridgeSession;
 	game: GameLink;
@@ -59,7 +59,6 @@ export interface RunStatus {
 	model: Pick<ModelSetting, "provider" | "id" | "effort"> | undefined;
 	mode: AppliedSetup["mode"] | undefined;
 	turn: number | undefined;
-	spend: Spend;
 	limits: LimitsStatus;
 }
 
@@ -121,8 +120,8 @@ export function createControl(context: ControlContext): Control {
 	let session: BridgeSession = "launching";
 	let game: GameLink = client.isConnected ? "connected" : "disconnected";
 	let turn: number | undefined;
-	// Each run counts its own spend, so a run's limits count from its start.
-	let runSpend = noSpend();
+	// The session's spend when the run started, so the stop can name the run's.
+	let spendAtStart: Spend = { tokens: 0, cost: 0 };
 	const listeners = new Set<(status: RunStatus) => void>();
 	const limits = sessionLimits(config.limits);
 	// The control layer pauses and resumes the run, and the turns read it.
@@ -143,16 +142,19 @@ export function createControl(context: ControlContext): Control {
 
 	const playsModel = (setup: AppliedSetup | undefined): setup is AppliedSetup => setup !== undefined && setup.mode !== "end-turn-only";
 
+	const actionState = () => ({ session, phase, setup: setupState(), reached: limits.reached() });
+
+	const runSpend = (): Spend => ({ tokens: limits.spend.tokens - spendAtStart.tokens, cost: limits.spend.cost - spendAtStart.cost });
+
 	const status = (): RunStatus => ({
 		session,
 		game,
 		phase,
 		setup: setupState(),
-		actions: actionsFor({ session, phase, setup: setupState() }),
+		actions: actionsFor(actionState()),
 		model: playsModel(applied) ? { provider: applied.model.provider, id: applied.model.id, effort: applied.model.effort } : undefined,
 		mode: applied?.mode,
 		turn,
-		spend: { ...runSpend },
 		limits: limits.status(),
 	});
 
@@ -218,8 +220,7 @@ export function createControl(context: ControlContext): Control {
 		agents = undefined;
 		// The stop ended the turns' waits, so the next run starts unpaused.
 		runHold.resume();
-		limits.countAgain();
-		logger.warn("stopped", `Stopped the run: ${reason}. The run spent ${describeSpend(runSpend)}`, { reason, ...runSpend });
+		logger.warn("stopped", `Stopped the run: ${reason}. The run spent ${describeSpend(runSpend())}`, { reason, ...runSpend() });
 
 		if (afterStop === "exit") {
 			await exit();
@@ -230,7 +231,7 @@ export function createControl(context: ControlContext): Control {
 
 	// Each call that a front end makes acts only when its action does, so a
 	// call and the status never disagree.
-	const actionNow = (name: ActionName): Action => actionsFor({ session, phase, setup: setupState() })[name];
+	const actionNow = (name: ActionName): Action => actionsFor(actionState())[name];
 
 	// A turn that ends while the run stops may reach the turn count, and gets
 	// the stop in progress.
@@ -285,12 +286,12 @@ export function createControl(context: ControlContext): Control {
 	};
 
 	const onTurnEnded = (): void => {
-		const count = limits.turnEnded();
+		const reached = limits.turnEnded();
 
-		if (count === undefined) {
+		if (reached === undefined) {
 			changed();
 		} else {
-			void endRun(`The agents played the turn count of ${count}`);
+			void endRun(reached);
 		}
 	};
 
@@ -332,9 +333,8 @@ export function createControl(context: ControlContext): Control {
 			void endRun(reason);
 		};
 
-		runSpend = noSpend();
-		limits.countAgain();
-		agents = turnSignal({ client, logger, runner, model, journalEntries: config.journalEntries, limits: limits.limits, runSpend, now: context.now, pause: runHold, knowledge: context.knowledge, memory: context.memory, onTurnEnded, onStopRun, onGameOver, onSpend: changed });
+		spendAtStart = { ...limits.spend };
+		agents = turnSignal({ client, logger, runner, model, journalEntries: config.journalEntries, limits: limits.limits, sessionSpend: limits.spend, now: context.now, pause: runHold, knowledge: context.knowledge, memory: context.memory, onTurnEnded, onStopRun, onGameOver, onSpend: changed });
 		setPhase("running");
 
 		if (client.isConnected) {

@@ -5,10 +5,22 @@
 import { describe, expect, test, vi } from "vitest";
 import { type ConsoleIo, interrupt, readConsoleKeys, showStatus } from "../../../src/control/console/console.js";
 import { actionsFor } from "../../../src/control/actions.js";
+import type { LimitsStatus } from "../../../src/control/limits.js";
 import type { RunPhase, RunStatus } from "../../../src/control/runs.js";
 import { fakeTerminal } from "../../model/fake-terminal.js";
 
-const NO_LIMITS = { tokensPerTurn: -1, tokensPerRun: -1, costPerTurn: -1, costPerRun: -1 };
+const NO_LIMITS = { turns: -1, tokensPerTurn: -1, tokensPerSession: -1, costPerTurn: -1, costPerSession: -1 };
+const NOTHING_COUNTED = { turns: 0, tokensPerSession: 0, costPerSession: 0 };
+
+// The limits status with these limits set and these counts, and the rest none.
+function limitsWith(values: Partial<LimitsStatus["values"]>, counted: Partial<LimitsStatus["counted"]> = {}, overrides: LimitsStatus["overrides"] = []): LimitsStatus {
+	return { values: { ...NO_LIMITS, ...values }, counted: { ...NOTHING_COUNTED, ...counted }, overrides };
+}
+
+// What the session spent, with no limits.
+function spent(tokensPerSession: number, costPerSession = 0): LimitsStatus {
+	return limitsWith({}, { tokensPerSession, costPerSession });
+}
 
 // A run of model-a on turn 42, with no limits and nothing spent, and the
 // actions of its session and phase.
@@ -24,8 +36,7 @@ function runStatus(changes: Partial<RunStatus> = {}): RunStatus {
 		model: { provider: "openai", id: "model-a", effort: "" },
 		mode: "api-key",
 		turn: 42,
-		spend: { tokens: 0, cost: 0 },
-		limits: { turns: -1, turnsLeft: -1, spending: NO_LIMITS, overrides: [] },
+		limits: limitsWith({}),
 		...changes,
 	};
 }
@@ -64,16 +75,16 @@ function lines(status: RunStatus): string[] {
 }
 
 describe("showStatus", () => {
-	test("counts down the turns left", () => {
-		const limits = { turns: 10, turnsLeft: 3, spending: NO_LIMITS, overrides: ["turns" as const] };
+	test("shows the turns the session played against its turn limit", () => {
+		const limits = limitsWith({ turns: 10 }, { turns: 7 }, ["turns"]);
 
-		expect(lines(runStatus({ limits }))[0]).toBe("Sentient Systems   model-a   running   turn 42   3 of 10 turns left");
+		expect(lines(runStatus({ limits }))[0]).toBe("Sentient Systems   model-a   running   turn 42   7 of 10 turns");
 	});
 
 	test("leaves out the turns left and the cost with no limit", () => {
-		expect(lines(runStatus({ spend: { tokens: 41200, cost: 0 } }))).toEqual([
+		expect(lines(runStatus({ limits: spent(41200) }))).toEqual([
 			"Sentient Systems   model-a   running   turn 42",
-			"Run spend: 41,200 tokens",
+			"Session spend: 41,200 tokens",
 			"",
 			"[x] Stop   [space] Pause   [l] Limits   [enter] Status   [q] Quit",
 		]);
@@ -101,7 +112,7 @@ describe("showStatus", () => {
 	test("offers no Start with no setup applied", () => {
 		expect(lines(runStatus({ phase: "idle", setup: "none", model: undefined, mode: undefined }))).toEqual([
 			"Sentient Systems   no model   idle   turn 42",
-			"Run spend: 0 tokens",
+			"Session spend: 0 tokens",
 			"",
 			"[e] Setup   [l] Limits   [enter] Status   [q] Quit",
 		]);
@@ -110,24 +121,22 @@ describe("showStatus", () => {
 	test("shows a setup that is checked in place of the phase, with no Start or Setup", () => {
 		expect(lines(runStatus({ phase: "idle", setup: "checking" }))).toEqual([
 			"Sentient Systems   model-a   checking setup   turn 42",
-			"Run spend: 0 tokens",
+			"Session spend: 0 tokens",
 			"",
 			"[l] Limits   [enter] Status   [q] Quit",
 		]);
 	});
 
 	test("shows the spend against its limits", () => {
-		const spending = { ...NO_LIMITS, tokensPerRun: 2000000, costPerRun: 5 };
-		const status = runStatus({ spend: { tokens: 41200, cost: 0.375 }, limits: { turns: -1, turnsLeft: -1, spending, overrides: [] } });
+		const status = runStatus({ limits: limitsWith({ tokensPerSession: 2000000, costPerSession: 5 }, { tokensPerSession: 41200, costPerSession: 0.375 }) });
 
-		expect(lines(status)[1]).toBe("Run spend: 41,200 of 2,000,000 tokens, $0.38 of $5.00");
+		expect(lines(status)[1]).toBe("Session spend: 41,200 of 2,000,000 tokens, $0.38 of $5.00");
 	});
 
 	test("marks a spend over its limit", () => {
-		const spending = { ...NO_LIMITS, tokensPerRun: 40000 };
-		const status = runStatus({ spend: { tokens: 41200, cost: 0.38 }, limits: { turns: -1, turnsLeft: -1, spending, overrides: [] } });
+		const status = runStatus({ limits: limitsWith({ tokensPerSession: 40000 }, { tokensPerSession: 41200, costPerSession: 0.38 }) });
 
-		expect(lines(status)[1]).toBe("Run spend: 41,200 of 40,000 tokens (limit reached), $0.38");
+		expect(lines(status)[1]).toBe("Session spend: 41,200 of 40,000 tokens (limit reached), $0.38");
 	});
 
 	test("names the agents with no model, and leaves out an unknown turn", () => {
@@ -147,18 +156,18 @@ describe("showStatus", () => {
 	});
 
 	test("prints again only when the phase changes, not on a new turn, a turn count, or a spend", () => {
-		const limits = { turns: 10, turnsLeft: 9, spending: NO_LIMITS, overrides: ["turns" as const] };
+		const limits = limitsWith({ turns: 10 }, { turns: 1 }, ["turns"]);
 		const statuses = [
 			runStatus(),
 			runStatus({ turn: 43 }),
 			runStatus({ turn: 43, limits }),
-			runStatus({ spend: { tokens: 100, cost: 0 } }),
-			runStatus({ phase: "stopping", spend: { tokens: 100, cost: 0 } }),
+			runStatus({ limits: spent(100) }),
+			runStatus({ phase: "stopping", limits: spent(100) }),
 		];
 
 		expect(printed(statuses)).toEqual([
-			"\nSentient Systems   model-a   running   turn 42\nRun spend: 0 tokens\n\n[x] Stop   [space] Pause   [l] Limits   [enter] Status   [q] Quit\n",
-			"\nSentient Systems   model-a   stopping   turn 42\nRun spend: 100 tokens\n\n[l] Limits   [enter] Status   [q] Quit\n",
+			"\nSentient Systems   model-a   running   turn 42\nSession spend: 0 tokens\n\n[x] Stop   [space] Pause   [l] Limits   [enter] Status   [q] Quit\n",
+			"\nSentient Systems   model-a   stopping   turn 42\nSession spend: 100 tokens\n\n[l] Limits   [enter] Status   [q] Quit\n",
 		]);
 	});
 

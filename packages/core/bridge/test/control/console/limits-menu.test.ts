@@ -11,14 +11,14 @@ import type { Ask, AskText, TextAnswer } from "../../../src/model/menu.js";
 
 const BACK = 5;
 
-// A token limit per run from the config file, and a turn count and a cost per
-// run set for the session. The menu and the text questions answer in turn
-// from the lists, and an answer past the end cancels.
+// A token limit per session from the config file, and a turn count and a cost
+// per session set for the session. The menu and the text questions answer in
+// turn from the lists, and an answer past the end cancels.
 function menuIo(rows: (number | undefined)[], texts: TextAnswer[] = []) {
-	const session = sessionLimits({ ...DEFAULT_LIMITS, tokensPerRun: 2000000 });
+	const session = sessionLimits({ ...DEFAULT_LIMITS, tokensPerSession: 2000000 });
 
 	session.setTurns(10);
-	session.setLimits({ costPerRun: 5 });
+	session.setLimits({ costPerSession: 5 });
 
 	return {
 		session,
@@ -39,11 +39,11 @@ describe("openLimits", () => {
 
 		expect(await openLimits(io)).toBe(true);
 		expect(io.ask).toHaveBeenCalledWith("Limits", [
-			"Stop after turns    10 (set for this session)",
-			"Tokens per turn     no limit",
-			"Tokens per run      2,000,000",
-			"Cost per turn       no limit",
-			"Cost per run        $5.00 (set for this session)",
+			"Turns per session     0 of 10 (set for this session)",
+			"Tokens per turn       no limit",
+			"Tokens per session    0 of 2,000,000",
+			"Cost per turn         no limit",
+			"Cost per session      $0.00 of $5.00 (set for this session)",
 			"Back",
 		], 0, BACK);
 	});
@@ -56,9 +56,9 @@ describe("openLimits", () => {
 		const io = menuIo([2, 3, BACK], [{ text: " 1,500,000 " }, { text: "$0.25" }]);
 
 		expect(await openLimits(io)).toBe(true);
-		expect(io.askText).toHaveBeenCalledWith("Tokens per run, blank for no limit. Now 2,000,000", undefined);
+		expect(io.askText).toHaveBeenCalledWith("Tokens to spend from now, blank for no limit. Now 0 of 2,000,000", undefined);
 		expect(io.askText).toHaveBeenCalledWith("Cost per turn in US dollars, blank for no limit. Now no limit", undefined);
-		expect(io.session.limits()).toMatchObject({ tokensPerRun: 1500000, costPerTurn: 0.25 });
+		expect(io.session.limits()).toMatchObject({ tokensPerSession: 1500000, costPerTurn: 0.25 });
 		expect(io.ask.mock.calls.map((call) => call[2])).toEqual([0, 2, 3]);
 	});
 
@@ -67,7 +67,7 @@ describe("openLimits", () => {
 
 		await openLimits(io);
 
-		expect(io.session.limits().tokensPerRun).toBe(-1);
+		expect(io.session.limits().tokensPerSession).toBe(-1);
 	});
 
 	test("asks again with the refusal, without the field's name, until a value is taken", async () => {
@@ -85,7 +85,7 @@ describe("openLimits", () => {
 		const back = menuIo([2, BACK], ["back"]);
 
 		expect(await openLimits(back)).toBe(true);
-		expect(back.session.limits().tokensPerRun).toBe(2000000);
+		expect(back.session.limits().tokensPerSession).toBe(2000000);
 
 		expect(await openLimits(menuIo([2], [undefined]))).toBe(false);
 	});
@@ -95,17 +95,17 @@ describe("openLimits", () => {
 
 		await openLimits(io);
 
-		expect(io.ask).toHaveBeenCalledWith("Stop after turns", ["New value", "Use config value", "Back"], 0, 2);
-		expect(io.askText).toHaveBeenCalledWith("Turns to play from the turn in progress, blank for no limit. Now 10", undefined);
-		expect(io.session.status()).toMatchObject({ turns: 3, overrides: ["turns"] });
-		expect(io.session.limits().costPerRun).toBe(-1);
+		expect(io.ask).toHaveBeenCalledWith("Turns per session", ["New value", "Use config value", "Back"], 0, 2);
+		expect(io.askText).toHaveBeenCalledWith("Turns to play from now, blank for no limit. Now 0 of 10", undefined);
+		expect(io.session.status()).toMatchObject({ values: { turns: 3 }, overrides: ["turns"] });
+		expect(io.session.limits().costPerSession).toBe(-1);
 	});
 
 	test("goes back to the menu, or cancels, from an override's menu", async () => {
 		const io = menuIo([0, 2, BACK]);
 
 		expect(await openLimits(io)).toBe(true);
-		expect(io.session.status().turns).toBe(10);
+		expect(io.session.status().values.turns).toBe(10);
 
 		expect(await openLimits(menuIo([0, undefined]))).toBe(false);
 	});

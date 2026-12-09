@@ -29,7 +29,7 @@ export type Answered = () => Promise<boolean>;
 export type TurnEnd =
 	| { ended: true }
 	| { limit: keyof Limits }
-	| { runLimit: SpendLimit }
+	| { sessionLimit: SpendLimit }
 	| { failed: string; stopRun: boolean }
 	| { aborted: true };
 
@@ -139,19 +139,19 @@ function countAction(tally: Tally, failed: boolean, limits: Limits): keyof Limit
 	return tally.actions >= limits.actionsPerTurn ? "actionsPerTurn" : undefined;
 }
 
-// Adds a model call to the turn's and the run's spend. At a spending limit, no
-// more tool calls run. A run at its limit stops, which wins over a turn at its
-// limit, since a forced end would start more turns.
+// Adds a model call to the turn's and the session's spend. At a spending
+// limit, no more tool calls run. A session at its limit stops the run, which
+// wins over a turn at its limit, since a forced end would start more turns.
 export function spendCall({ context, tally }: TurnRun, usage: Usage): TurnEnd | undefined {
 	addSpend(tally.spend, usage, context.model.price);
-	addSpend(context.runSpend, usage, context.model.price);
+	addSpend(context.sessionSpend, usage, context.model.price);
 	context.onSpend?.();
 
 	const limits = context.limits();
-	const runLimit = reachedSpendLimit(context.runSpend, limits, "run");
+	const sessionLimit = reachedSpendLimit(context.sessionSpend, limits, "session");
 
-	if (runLimit !== undefined) {
-		return { runLimit };
+	if (sessionLimit !== undefined) {
+		return { sessionLimit };
 	}
 
 	const limit = reachedSpendLimit(tally.spend, limits, "turn");
