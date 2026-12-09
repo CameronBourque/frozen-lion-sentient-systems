@@ -14,14 +14,13 @@ The control layer has these calls:
 - `stop()`, which stops the run as the stop key does, also while it is paused, does nothing when no run plays, and resolves once the run has stopped,
 - `setLimits(limits)` and `setTurns(n)`, which check and apply the [spending limits](../../agents/turn-loop/stopping.md) and the turn count, and `useConfigValue(name)`, which removes a limit's override, as [limits.md](limits.md) describes,
 - `saveApiKey(provider, key)`, which writes the key to `providers` in the [config file](../settings.md) and keeps its comments,
-- `answer(questionId, choice)`, which answers the question the [picker](setup.md) asks,
 - `quit()`, which stops the run and exits the bridge.
 
 `createControl` takes `exit`, which closes the bridge, and `exitAfterStop`, which exits it once any run stops. `quit()` and `exitAfterStop` exit it only once between them.
 
 Both set what follows a stop: the run goes idle, or the bridge exits. A `quit()` during a stop in progress changes it to the exit. A stop that leads to the exit calls `exit` before the run goes idle, so the status never shows `idle` before the bridge closes.
 
-It also sends events: each status change, each picker question, and each log record at the config file's `logLevel` or quieter.
+It also sends events: each status change and each log record at the config file's `logLevel` or quieter.
 
 ## Control API
 

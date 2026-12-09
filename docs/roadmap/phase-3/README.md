@@ -10,7 +10,7 @@ In both, you pick the built-in agent or MCP on the **Main menu**, set up the age
 
 The bridge runs in a console. The picker asks for the model at each start, the stop key or a limit stops the run and exits, and a restart resumes the turn. [findings/tauri-window.md](../../findings/tauri-window.md) proves the Tauri window, its sidecar, and its memory.
 
-Design: [core/bridge-window/](../../design/core/bridge-window/README.md), [core/run-modes.md](../../design/core/run-modes.md), [core/picker.md](../../design/core/picker.md), [core/settings.md](../../design/core/settings.md), [core/subscription-token.md](../../design/core/subscription-token.md), [core/mcp-server.md](../../design/core/mcp-server.md), [agents/turn-loop/stopping.md](../../design/agents/turn-loop/stopping.md), [core/logs.md](../../design/core/logs.md).
+Design: [core/bridge-window/](../../design/core/bridge-window/README.md), [core/run-modes.md](../../design/core/run-modes.md), [core/picker.md](../../design/core/picker.md), [core/setup-module.md](../../design/core/setup-module.md), [core/settings.md](../../design/core/settings.md), [core/subscription-token.md](../../design/core/subscription-token.md), [core/mcp-server.md](../../design/core/mcp-server.md), [agents/turn-loop/stopping.md](../../design/agents/turn-loop/stopping.md), [core/logs.md](../../design/core/logs.md).
 
 ## Shape after the redesign
 
@@ -32,7 +32,7 @@ The `#` column sets the order, and a step's file has no number. A step is one pu
 | 4 | Console limits menu | Held console output, the `l` key, the **Limits** menu, and a pause while it is open | `feat(core): add the console limits menu` | Done. See [done.md](done.md#console-limits-menu) |
 | 5 | Console key line | Only the keys that act in the run's phase | `feat(core): show only the keys that act in the run's phase` | Done. See [done.md](done.md#console-key-line) |
 | 6 | Control API | `--window`, the localhost routes, the event stream, and the exit on stdin | `feat(core): serve the control layer to the bridge window` | Done. See [done.md](done.md#control-api) |
-| 7 | [Setup module](setup-module.md) | The picker's rules apart from its menus | `refactor(core): split the picker's rules from its menus` | |
+| 7 | Setup module | The picker's rules apart from its menus | `refactor(core): split the picker's rules from its menus` | Done. See [done.md](done.md#setup-module) |
 | 8 | [Actions in the status](status-actions.md) | The session, the game link, and the actions that act now, and the key line from them | `feat(core): list the actions that act now in the status` | |
 | 9 | [Setup command](setup-command.md) | `applySetup`, a start that refuses with a reason, and the `e` key | `feat(core): set up the model apart from starting a run` | |
 | 10 | [No start at launch](no-start-at-launch.md) | Connect before setup, and no start at launch | `feat(core): wait for Start after setup` | |
