@@ -1,0 +1,19 @@
+# Console main menu
+
+Let the console choose the built-in agent or MCP, and show the MCP screens. Part of [phase 3](README.md).
+
+## Tasks
+
+1. **Main menu.** The console opens on the **Main menu** at every launch, which asks how the agent connects.
+
+   **Built-in agent** with a saved setup goes to the stopped screen, where `e` edits it. Without one, it walks the setup menus, and Esc in the first one returns to the **Main menu**. Commit: `feat(core): add the console main menu`.
+2. **MCP screens.** **MCP** shows the configuration from the status, and Enter goes on to the log lines with a header of the turn and whether an agent is connected. The footer has `c` for the configuration, the scroll keys, and `q`. Commit: `feat(core): show the MCP screens in the console`.
+3. **Esc.** Esc on the stopped screen and in MCP returns to the **Main menu**. While a run plays, Esc does nothing. Commit: `feat(core): return to the console main menu with Esc`.
+
+## Done when
+
+Tests cover each screen's keys. In a running game, the console switches to MCP, Claude Code plays a turn with the configuration it shows, and Esc returns to the **Main menu**.
+
+## Record
+
+- [design/core/bridge-window/console.md](../../design/core/bridge-window/console.md): the **Main menu** and the MCP screens.

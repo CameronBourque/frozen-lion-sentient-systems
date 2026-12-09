@@ -1,0 +1,18 @@
+# Console screens
+
+Show the **Limits** screen and the setup menus in the full-screen console's pane, with one key reader for the session. Part of [phase 3](README.md).
+
+## Tasks
+
+1. **Focus.** Run one key reader for the session, which passes each key to the screen in the pane, or else to the footer's keys, as [full-screen-console.md](../../design/core/bridge-window/full-screen-console.md#keys-and-focus) describes. Commit: `feat(core): pass the console keys to the screen in the pane`.
+2. **Limits screen.** `l` puts the **Limits** screen in place of the log lines, and Esc brings them back. Commit: `feat(core): show the limits screen in the console's pane`.
+3. **Setup menus.** The setup menus fill the pane, with the same top and bottom rows as the log pane when there are more rows. Esc goes back one menu. Commit: `feat(core): show the setup menus in the console's pane`.
+
+## Done when
+
+Tests cover keys that reach the screen and not the footer, and a menu with more rows than the pane. In a running game, `l` and Esc swap the pane, and `e` walks the setup menus in the pane, with Esc back one menu.
+
+## Record
+
+- [design/core/bridge-window/full-screen-console.md](../../design/core/bridge-window/full-screen-console.md#menus): the screens in the pane and the focus.
+- [design/core/bridge-window/console.md](../../design/core/bridge-window/console.md#held-output): held output only in the line console.
