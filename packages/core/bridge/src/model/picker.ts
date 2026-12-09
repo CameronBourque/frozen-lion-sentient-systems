@@ -2,12 +2,15 @@
 // the bridge starts in a terminal. docs/design/core/run-modes.md and
 // docs/design/core/picker.md have the design.
 
-import { type Config, type ModelSetting, NO_PRICE, type Provider } from "../config.js";
+import type { Config, Provider } from "../config.js";
 import type { Ask } from "./menu.js";
 import type { FactsResult } from "./model-facts.js";
-import type { ModeSupport, PlanLogin, ProviderDef, Ready, RunMode } from "./providers/provider.js";
+import type { ModeSupport, PlanLogin, ProviderDef, Ready, RunMode, SignInChoice } from "./providers/provider.js";
 import { runModeLabel } from "./providers/provider.js";
-import { type ModelOption, type RunModeOption, checkSetup, isPricedMode, modelOptions, setupOptions, signInOptions } from "./setup.js";
+import { type ModelOption, type RunModeOption, type SetupChoice, checkSetup, modelOptions, setupOptions, signInOptions } from "./setup.js";
+
+// The plan login's sign-in, when the mode has one.
+type SignedIn = { ok: true; signIn: SignInChoice | undefined } | { ok: false; reason: string };
 
 export interface PickerIo {
 	ask: Ask;
@@ -19,11 +22,11 @@ export interface PickerIo {
 	debug: (event: string, text: string) => void;
 }
 
-// The new choice, or the saved one when the user keeps it, each with its run
-// mode, or cancelled when the user quit or pressed Ctrl+C.
+// The new choice, or the saved one when the user keeps it, or cancelled when
+// the user quit or pressed Ctrl+C. The choice has no price, since applying it
+// takes the price from the provider's list.
 export type PickResult =
-	| { result: "picked"; mode: RunMode; model: ModelSetting }
-	| { result: "kept"; mode: RunMode; model: ModelSetting }
+	| { result: "picked" | "kept"; choice: SetupChoice }
 	| { result: "cancelled" };
 
 interface Offered {
@@ -172,7 +175,7 @@ async function pickProvider(config: Config, io: PickerIo, runMode: RunMode): Pro
 	}
 
 	if (listed.ok) {
-		return pickFromList(config, io, runMode, provider, listed.models);
+		return pickFromList(config, io, { mode: runMode, provider, signIn: chosen.signIn }, listed.models);
 	}
 
 	io.warn(listed.error);
@@ -181,10 +184,10 @@ async function pickProvider(config: Config, io: PickerIo, runMode: RunMode): Pro
 }
 
 // A mode that can play on a plan's own login or on the provider's API key asks
-// which, when both are ready.
-async function chooseSignIn(config: Config, io: PickerIo, runMode: RunMode, provider: Provider, login: PlanLogin | undefined): Promise<Ready | "cancelled"> {
+// which, when both are ready. A mode without a plan login has no sign-in.
+async function chooseSignIn(config: Config, io: PickerIo, runMode: RunMode, provider: Provider, login: PlanLogin | undefined): Promise<SignedIn | "cancelled"> {
 	if (login === undefined) {
-		return { ok: true };
+		return { ok: true, signIn: undefined };
 	}
 
 	const options = await signInOptions(config, io.providers, runMode, provider);
@@ -208,7 +211,7 @@ async function chooseSignIn(config: Config, io: PickerIo, runMode: RunMode, prov
 
 	login.use(choice);
 
-	return { ok: true };
+	return { ok: true, signIn: choice };
 }
 
 // Asks what now after a failed sign-in or model list, with the providers as
@@ -228,13 +231,15 @@ async function pickAfterFailure(config: Config, io: PickerIo, runMode: RunMode):
 		return { result: "cancelled" };
 	}
 
-	const { mode } = config.model;
+	const { mode, provider, id, effort } = config.model;
 
-	return { result: "kept", mode, model: isPricedMode(mode) ? config.model : { ...config.model, price: NO_PRICE } };
+	return { result: "kept", choice: { mode, provider, id, effort } };
 }
 
-// Asks for the model and the effort from a provider's list.
-async function pickFromList(config: Config, io: PickerIo, runMode: RunMode, provider: Provider, models: ModelOption[]): Promise<PickResult> {
+// Asks for the model and the effort from a provider's list. Applying the choice
+// warns about a model with no price, so the picker doesn't.
+async function pickFromList(config: Config, io: PickerIo, picked: Pick<SetupChoice, "mode" | "provider" | "signIn">, models: ModelOption[]): Promise<PickResult> {
+	const { provider } = picked;
 	const saved = config.model;
 	const ids = models.map(({ id }) => id);
 	const id = await askFor(io, `${provider} model`, ids, models.map(({ label }) => label), saved.id);
@@ -250,11 +255,7 @@ async function pickFromList(config: Config, io: PickerIo, runMode: RunMode, prov
 		return { result: "cancelled" };
 	}
 
-	if (chosen.warning !== undefined) {
-		io.warn(chosen.warning);
-	}
-
-	return { result: "picked", mode: runMode, model: { mode: runMode, provider, id, effort, price: chosen.price } };
+	return { result: "picked", choice: { ...picked, id, effort } };
 }
 
 // The saved choice can play in its own run mode, with no list to check it by.

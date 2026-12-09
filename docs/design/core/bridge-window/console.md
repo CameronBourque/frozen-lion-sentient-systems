@@ -26,11 +26,11 @@ A menu holds them, as [held output](#held-output) says.
 - The status line names the model, or "end turn only", or "no model" when agents can't play. It leaves out the turn until a turn signal names one, and the turns left when no turn count is set.
 - The spend line shows the run's tokens, and its cost once there is one or a cost limit is set, since a model with no price never counts a dollar. Each part shows its run limit when one is set, and "(limit reached)" once the spend reaches it.
 
-After the first start, `readConsoleKeys` reads the keys in raw mode with `readKeys` in `src/model/menu.ts`, which the picker's menus read with too.
+Once the setup at launch is applied, `readConsoleKeys` reads the keys in raw mode with `readKeys` in `src/model/menu.ts`, which the picker's menus read with too.
 
 A table in `console.ts` holds each key with what a press does in a status. A key for a control call acts while its [action](control.md#actions) in the status's `actions` acts. The key line lists the keys that act and have a label, and the key reader passes over any other key:
 
-- `s` starts or resumes a [run](runs.md), for `start`. Closing the picker that a start asks quits, as at startup,
+- `s` starts or resumes a [run](runs.md) with the applied setup, for `start`,
 - `x` stops the run and keeps the bridge open, for `stop`,
 - Space [pauses](../../agents/turn-loop/stopping.md#pause) a run that plays, and resumes a paused one, for `pause` and `resume`. It acts as the first of the two that acts, so its label reads **Pause**, or **Resume** while the run is paused,
 - `l` opens the **Limits** menu, and pauses the run while it is open, for `limits`,

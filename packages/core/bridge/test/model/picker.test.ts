@@ -110,8 +110,7 @@ describe("pickModel", () => {
 
 		expect(await pickModel(configWith(["anthropic", "openai"]), io)).toEqual({
 			result: "picked",
-			mode: "api-key",
-			model: { mode: "api-key", provider: "openai", id: "model-b", effort: "high", price: NO_PRICE },
+			choice: { mode: "api-key", provider: "openai", id: "model-b", effort: "high" },
 		});
 		expect(asked.map(({ title }) => title)).toEqual(["Provider", "openai model", "Effort"]);
 		expect(asked[0].labels).toEqual(["anthropic", "openai"]);
@@ -124,8 +123,7 @@ describe("pickModel", () => {
 
 		expect(await pickModel(configWith(["google"]), io)).toEqual({
 			result: "picked",
-			mode: "api-key",
-			model: { mode: "api-key", provider: "google", id: "model-a", effort: "provider-default", price: NO_PRICE },
+			choice: { mode: "api-key", provider: "google", id: "model-a", effort: "provider-default" },
 		});
 		expect(asked.map(({ title }) => title)).toEqual(["google model", "Effort"]);
 	});
@@ -137,58 +135,6 @@ describe("pickModel", () => {
 		await pickModel(configWith(["anthropic", "openai"], saved), io);
 
 		expect(asked.map(({ start }) => start)).toEqual([1, 1, 3]);
-	});
-
-	test("keeps the price when the model stays the same, and clears it when the model changes", async () => {
-		const saved: ModelSetting = { mode: "api-key", provider: "openai", id: "model-a", effort: "", price: { input: 1, output: 2, cacheRead: -1, cacheWrite: -1 } };
-		const same = scriptedIo([0, 0]);
-		const other = scriptedIo([1, 0]);
-
-		expect(await pickModel(configWith(["openai"], saved), same.io)).toMatchObject({ model: { id: "model-a", price: { input: 1, output: 2 } } });
-		expect(await pickModel(configWith(["openai"], saved), other.io)).toMatchObject({ model: { id: "model-b", price: NO_PRICE } });
-	});
-
-	describe("prices", () => {
-		const LISTED: FactsResult = {
-			ok: true,
-			facts: { "openai/model-a": { ...TOOLS, pricing: { prompt: "0.000003", completion: "0.000015", input_cache_read: "0.0000003" } }, "openai/model-b": TOOLS },
-		};
-
-		test("shows each model's price and saves the picked one's", async () => {
-			const { io, asked, warnings } = scriptedIo([0, 0], MODELS, LISTED);
-
-			expect(await pickModel(configWith(["openai"]), io)).toMatchObject({ model: { id: "model-a", price: { input: 3, output: 15 } } });
-			expect(asked[0].labels).toEqual(["Model A (model-a), $3 in, $15 out per million tokens", "model-b, no price"]);
-			expect(warnings).toEqual([]);
-		});
-
-		test("keeps each price the user saved for the same model, and fills the blank ones", async () => {
-			const saved: ModelSetting = { mode: "api-key", provider: "openai", id: "model-a", effort: "", price: { input: 1, output: 2, cacheRead: -1, cacheWrite: -1 } };
-			const { io } = scriptedIo([0, 0], MODELS, LISTED);
-
-			expect(await pickModel(configWith(["openai"], saved), io)).toMatchObject({ model: { price: { input: 1, output: 2, cacheRead: 0.3, cacheWrite: -1 } } });
-		});
-
-		test("fills a blank saved price for the same model from the list", async () => {
-			const saved: ModelSetting = { mode: "api-key", provider: "openai", id: "model-a", effort: "", price: NO_PRICE };
-			const { io } = scriptedIo([0, 0], MODELS, LISTED);
-
-			expect(await pickModel(configWith(["openai"], saved), io)).toMatchObject({ model: { price: { input: 3, output: 15 } } });
-		});
-
-		test("warns when the list has no price for the picked model", async () => {
-			const { io, warnings } = scriptedIo([1, 0], MODELS, LISTED);
-
-			expect(await pickModel(configWith(["openai"]), io)).toMatchObject({ model: { id: "model-b", price: NO_PRICE } });
-			expect(warnings).toEqual(["OpenRouter lists no price for model-b, so the log shows no cost. Set model.price in the config file to see it"]);
-		});
-
-		test("warns once and picks with no price when the list fails", async () => {
-			const { io, warnings } = scriptedIo([0, 0], MODELS, { ok: false, error: "OpenRouter's model list answered with 503" });
-
-			expect(await pickModel(configWith(["openai"]), io)).toMatchObject({ model: { price: NO_PRICE } });
-			expect(warnings).toEqual(["OpenRouter's model list answered with 503, so the menu lists every model openai has, with no prices"]);
-		});
 	});
 
 	test("starts on the first row when the saved choice isn't listed", async () => {
@@ -216,7 +162,7 @@ describe("pickModel", () => {
 		test("warns and asks again when the mode isn't available yet", async () => {
 			const { io, modesAsked, warnings } = scriptedIo([0, 0], MODELS, TOOL_FACTS, [2, 0]);
 
-			expect(await pickModel(configWith(["openai"]), io)).toMatchObject({ result: "picked", mode: "api-key" });
+			expect(await pickModel(configWith(["openai"]), io)).toMatchObject({ result: "picked", choice: { mode: "api-key" } });
 			expect(modesAsked).toHaveLength(2);
 			expect(warnings[0]).toBe("Agent SDK isn't available yet, so pick another run mode");
 		});
@@ -251,7 +197,7 @@ describe("pickModel", () => {
 
 			io.providers = io.providers.map((provider) => provider.name === "openai" ? { ...provider, modes: { ...provider.modes, subscription: plan } } : provider);
 
-			expect(await pickModel(configWith(["anthropic", "openai"]), io)).toMatchObject({ result: "picked", mode: "subscription", model: { mode: "subscription", provider: "openai" } });
+			expect(await pickModel(configWith(["anthropic", "openai"]), io)).toMatchObject({ result: "picked", choice: { mode: "subscription", provider: "openai" } });
 			expect(modesAsked[0].labels[1]).toBe("Subscription token");
 			expect(asked.map(({ title }) => title)).toEqual(["openai model", "Effort"]);
 		});
@@ -267,7 +213,7 @@ describe("pickModel", () => {
 
 			io.providers = io.providers.map((provider) => provider.name === "anthropic" ? { ...provider, modes: { ...provider.modes, "agent-sdk": sdk } } : provider);
 
-			expect(await pickModel(configWith(["anthropic"]), io)).toMatchObject({ result: "picked", mode: "agent-sdk", model: { provider: "anthropic", id: "opus", effort: "high" } });
+			expect(await pickModel(configWith(["anthropic"]), io)).toMatchObject({ result: "picked", choice: { mode: "agent-sdk", provider: "anthropic", id: "opus", effort: "high" } });
 			expect(asked.map(({ labels }) => labels)).toEqual([["Opus (opus)"], ["provider-default", "high"]]);
 		});
 
@@ -275,7 +221,7 @@ describe("pickModel", () => {
 			const { io, asked } = scriptedIo([0, 0, 0], MODELS, TOOL_FACTS, [1]);
 			const signIns = withPlan(io, false);
 
-			expect(await pickModel(configWith([]), io)).toMatchObject({ result: "picked", mode: "subscription", model: { mode: "subscription", provider: "openai" } });
+			expect(await pickModel(configWith([]), io)).toMatchObject({ result: "picked", choice: { mode: "subscription", provider: "openai" } });
 			expect(asked[0]).toEqual({ title: "Provider", labels: ["Continue with ChatGPT"], start: 0 });
 			expect(signIns).toEqual(["openai"]);
 		});
@@ -284,7 +230,7 @@ describe("pickModel", () => {
 			const { io, asked } = scriptedIo([0, 0], MODELS, TOOL_FACTS, [1]);
 			const signIns = withPlan(io, true);
 
-			expect(await pickModel(configWith([]), io)).toMatchObject({ result: "picked", mode: "subscription" });
+			expect(await pickModel(configWith([]), io)).toMatchObject({ result: "picked", choice: { mode: "subscription" } });
 			expect(asked.map(({ title }) => title)).toEqual(["openai model", "Effort"]);
 			expect(signIns).toEqual(["openai"]);
 		});
@@ -300,26 +246,26 @@ describe("pickModel", () => {
 			expect(asked[1]).toEqual({ title: "What now?", labels: ["Try again", "Pick another run mode", "Quit"], start: 0 });
 		});
 
-		test("shows no prices on a plan, and saves none, with no warning", async () => {
+		test("shows no prices on a plan, with no warning", async () => {
 			const priced: FactsResult = { ok: true, facts: { "openai/model-a": { ...TOOLS, pricing: { prompt: "0.000002", completion: "0.00001" } }, "openai/model-b": TOOLS } };
 			const saved: ModelSetting = { mode: "subscription", provider: "openai", id: "model-a", effort: "", price: { ...NO_PRICE, input: 2, output: 10 } };
 			const { io, asked, warnings } = scriptedIo([0, 0], MODELS, priced, [1]);
 
 			withPlan(io, true);
 
-			expect(await pickModel(configWith([], saved), io)).toMatchObject({ result: "picked", model: { id: "model-a", price: NO_PRICE } });
+			expect(await pickModel(configWith([], saved), io)).toMatchObject({ result: "picked", choice: { id: "model-a" } });
 			expect(asked[0].labels).toEqual(["Model A (model-a)", "model-b"]);
 			expect(warnings).toEqual([]);
 		});
 
-		test("keeps the saved model on a plan without its price", async () => {
+		test("keeps the saved model on a plan", async () => {
 			const saved: ModelSetting = { mode: "subscription", provider: "openai", id: "model-a", effort: "", price: { ...NO_PRICE, input: 2, output: 10 } };
 			const { io } = scriptedIo([2], { ok: false, error: "offline" }, TOOL_FACTS, [1]);
 
 			withPlan(io, true);
 			io.providers = io.providers.map((provider) => provider.name === "openai" ? { ...provider, modes: { ...provider.modes, subscription: { ...provider.modes.subscription as CallModeSupport, listModels: () => Promise.resolve({ ok: false as const, error: "offline" }) } } } : provider);
 
-			expect(await pickModel(configWith([], saved), io)).toEqual({ result: "kept", mode: "subscription", model: { ...saved, price: NO_PRICE } });
+			expect(await pickModel(configWith([], saved), io)).toEqual({ result: "kept", choice: { mode: "subscription", provider: "openai", id: "model-a", effort: "" } });
 		});
 	});
 
@@ -329,7 +275,7 @@ describe("pickModel", () => {
 			const facts: FactsResult = { ok: true, facts: { "openai/model-a": { ...TOOLS, reasoning } } };
 			const { io, asked } = scriptedIo([0, 2], MODELS, facts);
 
-			expect(await pickModel(configWith(["openai"]), io)).toMatchObject({ model: { effort: "high" } });
+			expect(await pickModel(configWith(["openai"]), io)).toMatchObject({ choice: { effort: "high" } });
 			expect(asked[1].labels).toEqual(["provider-default (high)", "low", "high"]);
 		});
 
@@ -338,7 +284,7 @@ describe("pickModel", () => {
 			const facts: FactsResult = { ok: true, facts: { "openai/model-a": { ...TOOLS, reasoning: { supported_efforts: ["low"] } } } };
 			const { io, asked } = scriptedIo([0, 0], MODELS, facts);
 
-			expect(await pickModel(configWith(["openai"], saved), io)).toMatchObject({ model: { effort: "provider-default" } });
+			expect(await pickModel(configWith(["openai"], saved), io)).toMatchObject({ choice: { effort: "provider-default" } });
 			expect(asked[1].start).toBe(0);
 		});
 	});
@@ -348,7 +294,7 @@ describe("pickModel", () => {
 			const facts: FactsResult = { ok: true, facts: { "openai/model-b": TOOLS, "openai/model-a": { supported_parameters: [] } } };
 			const { io, asked } = scriptedIo([0, 0], MODELS, facts);
 
-			expect(await pickModel(configWith(["openai"]), io)).toMatchObject({ model: { id: "model-b" } });
+			expect(await pickModel(configWith(["openai"]), io)).toMatchObject({ choice: { id: "model-b" } });
 			expect(asked[0].labels).toEqual(["model-b, no price"]);
 		});
 
@@ -388,7 +334,7 @@ describe("pickModel", () => {
 
 			withPlan(io, true);
 
-			expect(await pickModel(configWith(["openai"], onPlan), io)).toEqual({ result: "kept", mode: "subscription", model: onPlan });
+			expect(await pickModel(configWith(["openai"], onPlan), io)).toEqual({ result: "kept", choice: { mode: "subscription", provider: "openai", id: "model-a", effort: "" } });
 			expect(asked[0].labels[2]).toBe("Use model-a (openai, Subscription token)");
 		});
 
@@ -404,20 +350,20 @@ describe("pickModel", () => {
 		test("uses the saved model only when the user picks it", async () => {
 			const { io } = scriptedIo([2], REFUSED);
 
-			expect(await pickModel(configWith(["openai"], SAVED), io)).toEqual({ result: "kept", mode: "api-key", model: SAVED });
+			expect(await pickModel(configWith(["openai"], SAVED), io)).toEqual({ result: "kept", choice: { mode: "api-key", provider: "openai", id: "model-a", effort: "" } });
 		});
 
 		test("tries the list again", async () => {
 			const { io, listed } = scriptedIo([0, 1, 0], [REFUSED, MODELS]);
 
-			expect(await pickModel(configWith(["openai"], SAVED), io)).toMatchObject({ result: "picked", model: { id: "model-b" } });
+			expect(await pickModel(configWith(["openai"], SAVED), io)).toMatchObject({ result: "picked", choice: { id: "model-b" } });
 			expect(listed).toHaveLength(2);
 		});
 
 		test("picks another provider in the same run mode when several have a key", async () => {
 			const { io, asked, modesAsked, listed } = scriptedIo([1, 0, 0, 0, 0], [REFUSED, MODELS]);
 
-			expect(await pickModel(configWith(["anthropic", "openai"], SAVED), io)).toMatchObject({ result: "picked", model: { mode: "api-key", provider: "anthropic" } });
+			expect(await pickModel(configWith(["anthropic", "openai"], SAVED), io)).toMatchObject({ result: "picked", choice: { mode: "api-key", provider: "anthropic" } });
 			expect(asked[1].labels[0]).toBe("Pick another provider");
 			expect(modesAsked).toHaveLength(1);
 			expect(listed).toEqual(["openai openai-key", "anthropic anthropic-key"]);
@@ -426,7 +372,7 @@ describe("pickModel", () => {
 		test("goes back to the Run mode menu", async () => {
 			const { io, modesAsked, listed } = scriptedIo([1, 0, 0], [REFUSED, MODELS]);
 
-			expect(await pickModel(configWith(["openai"], SAVED), io)).toMatchObject({ result: "picked", model: { id: "model-a" } });
+			expect(await pickModel(configWith(["openai"], SAVED), io)).toMatchObject({ result: "picked", choice: { id: "model-a" } });
 			expect(modesAsked).toHaveLength(2);
 			expect(listed).toHaveLength(2);
 		});
@@ -489,7 +435,7 @@ describe("the Sign-in menu", () => {
 		const { io, asked, debugs } = scriptedIo([1, 0, 0], MODELS, TOOL_FACTS, [2]);
 		const used = withPlanLogin(io, PLAN_READY);
 
-		expect(await pickModel(configWith(["anthropic"]), io)).toMatchObject({ result: "picked", mode: "agent-sdk", model: { id: "opus" } });
+		expect(await pickModel(configWith(["anthropic"]), io)).toMatchObject({ result: "picked", choice: { mode: "agent-sdk", id: "opus", signIn: "api-key" } });
 		expect(asked[0]).toEqual({ title: "Sign-in", labels: ["Claude plan", "API key"], start: 0 });
 		expect(used).toEqual(["api-key"]);
 		expect(debugs).toEqual([]);
@@ -499,8 +445,7 @@ describe("the Sign-in menu", () => {
 		const { io, asked, debugs } = scriptedIo([0, 0], MODELS, TOOL_FACTS, [2]);
 		const used = withPlanLogin(io, PLAN_READY);
 
-		await pickModel(configWith([]), io);
-
+		expect(await pickModel(configWith([]), io)).toMatchObject({ choice: { signIn: "plan" } });
 		expect(asked.map(({ title }) => title)).toEqual(["anthropic model", "Effort"]);
 		expect(used).toEqual(["plan"]);
 		expect(debugs).toEqual([expect.stringMatching(/^sign_in_skipped: Skipped the Sign-in menu: No API key for anthropic/)]);

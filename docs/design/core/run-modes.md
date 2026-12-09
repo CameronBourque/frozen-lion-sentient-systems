@@ -54,7 +54,7 @@ To add a provider, add its file and its entry in `providers`. To add a run mode 
 
 ## Picker
 
-The [picker](picker.md) starts with a **Run mode** menu that lists every run mode and **Quit**, starting on **API key**. **Quit** exits the bridge, as Ctrl+C does, and saves nothing. Each start asks again, and one run uses one mode.
+The [picker](picker.md) starts with a **Run mode** menu that lists every run mode and **Quit**, starting on **API key**. **Quit** exits the bridge, as Ctrl+C does, and saves nothing. Each launch in a terminal asks again, and one run uses one mode.
 
 A picked model is saved with its run mode, in `model.mode` in the [config file](settings.md). After a failed list, **Use** runs the saved model in that mode, not the one that failed, and the row names it.
 

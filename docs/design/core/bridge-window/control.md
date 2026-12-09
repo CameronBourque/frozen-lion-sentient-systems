@@ -28,7 +28,7 @@ It also sends events: each status change and each log record at the config file'
 
 The status holds the bridge session and the game link apart from the run's phase, because each changes on its own. The game can drop during a run, and a quit can come in any phase.
 
-- **Session.** It is `launching` until `main.ts` calls `ready()`, once the front end is attached. The console is attached before the start at launch, since that start asks its picker. The window is attached once the control API listens, before the `READY` line. A second `ready()` does nothing.
+- **Session.** It is `launching` until `main.ts` calls `ready()`, once the front end is attached. The console is attached before the setup at launch, since a setup applies only after that. The window is attached once the control API listens, before the `READY` line. A second `ready()` does nothing.
 - The session is `quitting` from a `quit()`, and from the start of a stop that exits the bridge. It never goes back to `ready`.
 - **Game link.** It is `connected` between the tuner client's handshake and the next disconnect, from the client's `connected` and `disconnected` events, and `disconnected` the rest of the time.
 - The link changes nothing in a run. A run that starts while the game is away waits for it, as [runs.md](runs.md) describes.

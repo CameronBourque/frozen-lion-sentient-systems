@@ -4,9 +4,13 @@ How you pick the run mode, provider, model, and effort when the bridge starts, a
 
 ## Menus
 
-When the bridge starts, `chooseModel` in `src/model/choose.ts` runs the picker in a terminal, or checks the saved model without one.
+When the bridge starts, `setUpAtLaunch` in `src/control/setup-at-launch.ts` sets up the agents by its flags:
 
-It returns the run mode to play in, the reason the saved model can't play without a terminal, or that the user cancelled. With `--mcp`, the bridge skips the picker, as [turn-loop/](../agents/turn-loop/turn-signal.md) says.
+- In a terminal, `pickSetup` in `src/control/console/pick-setup.ts` runs the picker and applies its choice with `applySetup`, as the [applied setup](bridge-window/setup.md#applied-setup) describes. A choice that can't play warns with the reasons, and the picker asks again. Quitting the picker quits the bridge.
+- Without a terminal, it applies the saved model in its own run mode, or logs why the saved model can't play.
+- With `--mcp`, `--end-turn-only`, or `--window`, it runs no picker. With `--mcp`, the MCP client plays the turns, as [turn-loop/](../agents/turn-loop/turn-signal.md) says.
+
+`pickModel` returns a [setup choice](setup-module.md#check), or that the user cancelled. The choice has no price, and names the sign-in in a mode with a [plan login](#plan-login).
 
 In a terminal, `pickModel(config, io)` in `src/model/picker.ts` first asks for the **Run mode**, from `RUN_MODES` in `src/model/providers/provider.ts`, as [run-modes.md](run-modes.md#picker) describes. It reads each menu's rows from the [setup module](setup-module.md). Then it asks these menus, each starting on the saved choice:
 
@@ -24,7 +28,7 @@ The model menu lists the provider's models from its own API, as [model-client.md
 
 That drops speech, image, embedding, and realtime models, which OpenRouter lists without tools or not at all. When OpenRouter's list can't be read and there is no cache, the menu lists every model, with a warning.
 
-The bridge saves the choice and its run mode to `model` in the config file with `saveModel`, which keeps the file's comments. Ctrl+C in a menu exits the bridge.
+Once a new pick is applied, the bridge saves it and its run mode to `model` in the config file with `saveModel`, which keeps the file's comments. A saved model that you keep isn't written again. Ctrl+C in a menu exits the bridge.
 
 When the list fails, the picker logs a warning and asks what to do: pick another provider, or try again when only one can play, pick another run mode, use the saved model, or quit.
 
@@ -67,7 +71,7 @@ It also finds a model whose ID ends in a release date, which Anthropic uses for 
 
 The bridge keeps the facts in `cache/models.json` in the config file's folder, and fetches it again once the copy is a day old. When the fetch fails, an older copy still serves.
 
-The picked model gets the list's price, unless you saved a price for the same model. When the file can't be read, or has no price for the model, the picker warns and the price stays unset.
+Applying a choice gives the model the list's price, unless you saved a price for the same model. When the file can't be read, or has no price for the model, the apply warns and the price stays unset.
 
 ## Plan login
 
@@ -80,7 +84,7 @@ With both ready, the picker shows a **Sign-in** menu with the plan's `label` and
 
 With one ready, it skips the menu, picks that one, and logs the other's reason at the debug level as `sign_in_skipped`. You chose no plan login, or set no key, so a warning would only be noise.
 
-With neither, it warns with both reasons and shows the **What now?** menu, as after a failed sign-in. It then tells the mode the pick with `planLogin.use()`. Each start asks again, as the **Run mode** menu does.
+With neither, it warns with both reasons and shows the **What now?** menu, as after a failed sign-in. It then tells the mode the pick with `planLogin.use()`, and names it in the choice, so applying the choice tells the mode again. Each pick asks again, as the **Run mode** menu does.
 
 A new provider with a plan login of its own adds a `planLogin` to its mode, and the picker needs no change.
 
@@ -92,12 +96,13 @@ A new provider with a plan login of its own adds a `planLogin` to its mode, and 
 | Esc chooses a menu's **Back** row, and Ctrl+C still cancels | In the console, Ctrl+C stops the run and exits, so a menu opened during a run can't use it to go back. A menu without **Back** ignores Esc, so a stray Esc never closes the picker |
 | You pick the model, with no model table in the repo | Models change faster than releases. The providers' own lists are current, and no one has to keep a table up to date |
 | The model menu keeps the models OpenRouter lists with tools | The providers' lists say nothing about tools, or mix in speech, image, and embedding models. A brand-new model shows once OpenRouter lists it, usually the same day |
-| The picker asks on each start, from the saved choice | Enter at each menu keeps the model, and a new model is a few keys away. A choice made once and hidden in the file is easy to forget |
+| The picker asks at each launch in a terminal, from the saved choice | Enter at each menu keeps the model, and a new model is a few keys away. A choice made once and hidden in the file is easy to forget |
 | A long menu scrolls in a window of 5 rows, not pages | The newest models come first and the menu starts on the saved choice, so most picks need little scrolling. 10 rows didn't fit VS Code's default terminal panel |
 | The menu uses `node:readline`, with no prompt package | Raw mode and keypress events are in Node. The menu is short, and its logic is tested without a terminal |
 | Model facts come from OpenRouter's public model list | No library or provider API gives a price. Its prices match the providers' own, it needs no key, and it also lists each model's tool support and effort levels |
 | The model facts are cached for a day | The list is about a megabyte, and prices change rarely. Without the cache, every start in a terminal waits for it |
 | Each price the user saved for the same model wins over the list, and an unset one takes the list's | The user may have entered it, such as a discount the list doesn't know. A price saved before the cache prices existed gains them |
+| The picker returns a choice with no price, and applying it gives the price | One path checks and prices a choice for the console, the window, and `npm run ask`, so a price can't come from a list that changed after the menu |
 | Picking another model replaces the price | The price belonged to the old model, and a stale price gives a wrong cost |
 | Without a terminal, the saved model plays only in its saved run mode, or not at all | A plan model on a paid API key has no price, so the cost limits never count a dollar. A run started from a script has no one to see the switch |
 | Without a terminal, a model that can't play leaves the bridge running with agents off | A run started from a script or a scheduled task logs why, as a missing runner does, and the game still connects |

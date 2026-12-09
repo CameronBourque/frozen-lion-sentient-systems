@@ -231,3 +231,47 @@ function modelProblems({ provider, id, effort }: SetupChoice, models: ModelOptio
 
 	return model.efforts.some((option) => option.effort === effort) ? {} : { effort: `${id} has no ${effort} effort` };
 }
+
+// problems names the field each error is about, when there is one. warnings
+// hold what still lets the model play, such as a model with no price.
+export type ResolvedChoice =
+	| { ok: true; model: ModelSetting; warnings: string[] }
+	| { ok: false; errors: string[]; problems: SetupProblems; warnings: string[] };
+
+function refused(problems: SetupProblems, warnings: string[] = []): ResolvedChoice {
+	return { ok: false, errors: Object.values(problems), problems, warnings };
+}
+
+// Checks a choice against the provider's own list and takes its price from
+// there, so a price that a front end sent never plays. A provider that isn't
+// ready fetches nothing. The choice sets the plan login's sign-in, the plan
+// when it names none, before the list, since the list depends on it.
+export async function resolveChoice(config: Config, providers: ProviderDef[], facts: () => Promise<FactsResult>, choice: SetupChoice): Promise<ResolvedChoice> {
+	const { signIn, ...chosen } = choice;
+	const { provider, mode } = chosen;
+	const first = checkSetup(config, providers, choice);
+
+	// checkSetup names no provider as a problem too.
+	if (provider === "" || Object.keys(first).length > 0) {
+		return refused(first);
+	}
+
+	providers.find(({ name }) => name === provider)?.modes[mode]?.planLogin?.use(signIn ?? "plan");
+
+	const listed = await modelOptions(config, providers, mode, provider, facts);
+
+	if (!listed.ok) {
+		return refused({ id: listed.error }, listed.warnings);
+	}
+
+	const problems = checkSetup(config, providers, choice, { models: listed.models });
+	const option = listed.models.find(({ id }) => id === chosen.id);
+
+	if (Object.keys(problems).length > 0 || option === undefined) {
+		return refused(problems, listed.warnings);
+	}
+
+	const warnings = option.warning === undefined ? listed.warnings : [...listed.warnings, option.warning];
+
+	return { ok: true, model: { ...chosen, price: option.price }, warnings };
+}

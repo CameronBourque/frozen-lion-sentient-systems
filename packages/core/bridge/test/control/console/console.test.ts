@@ -152,10 +152,10 @@ describe("showStatus", () => {
 	});
 });
 
-// A control in the phase and session given, whose start answers as given, and
-// a menu that answers as given. A pause and a resume change the phase as the
+// A control in the phase and session given, whose start ends as given, and a
+// menu that answers as given. A pause and a resume change the phase as the
 // control layer's do.
-function fakeIo(phase: RunPhase = "running", started: Promise<boolean> = Promise.resolve(true), answer: Promise<number | undefined> = Promise.resolve(0), session: RunStatus["session"] = "ready"): ConsoleIo & { terminal: ReturnType<typeof fakeTerminal> } {
+function fakeIo(phase: RunPhase = "running", started: Promise<void> = Promise.resolve(), answer: Promise<number | undefined> = Promise.resolve(0), session: RunStatus["session"] = "ready"): ConsoleIo & { terminal: ReturnType<typeof fakeTerminal> } {
 	let current = phase;
 
 	return {
@@ -282,10 +282,10 @@ describe("readConsoleKeys", () => {
 		expect(paused.control.pause).not.toHaveBeenCalled();
 	});
 
-	test("reads no key while a start asks, so its picker gets them, and quits when the picker closes", async () => {
-		let answer: (go: boolean) => void = () => undefined;
+	test("reads no key until a start has asked the game for its turn", async () => {
+		let resynced: () => void = () => undefined;
 		const io = fakeIo("idle", new Promise((resolve) => {
-			answer = resolve;
+			resynced = resolve;
 		}));
 		const reading = readConsoleKeys(io);
 
@@ -294,10 +294,11 @@ describe("readConsoleKeys", () => {
 
 		expect(io.terminal.readers()).toBe(0);
 
-		answer(false);
+		resynced();
+		await vi.waitFor(() => expect(io.terminal.readers()).toBe(1));
 		await close(io, reading);
 
-		expect(io.control.quit).toHaveBeenCalledWith("The picker was closed");
+		expect(io.control.quit).not.toHaveBeenCalled();
 	});
 
 	test("reads no key while the Limits menu asks, so the menu gets them", async () => {

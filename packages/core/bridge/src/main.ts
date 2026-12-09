@@ -12,6 +12,7 @@ import { frontEnd } from "./control/front-end.js";
 import { type ControlHttp, startControlHttp } from "./control/window/http.js";
 import { readAppInput } from "./control/window/stdin.js";
 import { createControl } from "./control/runs.js";
+import { setUpAtLaunch } from "./control/setup-at-launch.js";
 import { type CoreEvent, readLine } from "./events.js";
 import { onLoadEvent } from "./game-load.js";
 import { KNOWLEDGE_FOLDER, knowledgeFromAssets, knowledgeFromFolder } from "./knowledge.js";
@@ -70,6 +71,7 @@ process.on("exit", () => closeKeys(terminal));
 const front = frontEnd(process.stdin.isTTY === true, started);
 const ask = front.asks ? terminalAsk(terminal) : undefined;
 const offered = providers(path.dirname(started.path), logger);
+const facts = () => cachedFacts(factsCachePath(started.path));
 
 const control = createControl({
 	started,
@@ -77,7 +79,8 @@ const control = createControl({
 	logger,
 	knowledge,
 	memory,
-	choose: { ask, providers: offered, facts: () => cachedFacts(factsCachePath(started.path)) },
+	providers: offered,
+	facts,
 	now: () => new Date(),
 	exit: async () => {
 		client.close();
@@ -92,9 +95,6 @@ const control = createControl({
 
 // It may cut off a Lua command, so a script can tell it from a clean exit.
 const exitAtOnce = (): void => process.exit(1);
-
-// The status lines show only while the console reads keys.
-const view = front.keys ? showStatus(control, output.print) : undefined;
 
 const onEvent = (event: CoreEvent): void => {
 	onLoadEvent(event, client, logger, () => logFilePath(started.path, new Date()));
@@ -119,7 +119,11 @@ const launch = (): void => {
 	logger.info("started", "Sentient Systems bridge. Waiting for the game's tuner. Press Ctrl+C to stop.");
 	client.connect();
 
-	if (view !== undefined) {
+	// The status lines show only while the console reads keys, so none print
+	// above the picker.
+	if (front.keys) {
+		const view = showStatus(control, output.print);
+
 		void readConsoleKeys({ control, terminal, ask: terminalAsk(terminal), askText: terminalAskText(terminal), showStatus: view.show, exitAtOnce });
 	}
 
@@ -147,18 +151,22 @@ const launch = (): void => {
 	}
 };
 
-// The window starts the first run, so the bridge only connects, and its front
-// end is attached once the control API listens. The picker that the first
-// start asks is the console's. No top-level await, because the executable's
-// bundle is CommonJS.
+// The bridge sets up before it connects, and the console is attached before
+// its picker asks, since a setup applies only once a front end is. The window
+// sets up and starts each run, so the bridge only connects, and the window is
+// attached once the control API listens. No top-level await, because the
+// executable's bundle is CommonJS.
 if (front.startAtLaunch) {
 	control.ready();
-	void control.start().then((go) => {
-		if (go) {
-			launch();
-		} else {
+	void setUpAtLaunch({ control, started, ask, providers: offered, facts, logger }).then((go) => {
+		if (!go) {
 			void control.quit("The picker was closed");
+
+			return;
 		}
+
+		launch();
+		void control.start();
 	});
 } else {
 	launch();

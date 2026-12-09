@@ -46,7 +46,7 @@ function fakeControl(): FakeControl {
 
 			return () => statusListeners.delete(listener);
 		},
-		start: vi.fn(() => Promise.resolve(true)),
+		start: vi.fn(() => Promise.resolve()),
 		stop: vi.fn(() => Promise.resolve()),
 		pause: vi.fn(),
 		resume: vi.fn(),

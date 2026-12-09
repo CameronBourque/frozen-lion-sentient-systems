@@ -39,14 +39,6 @@ export function interrupt({ control, exitAtOnce }: Pick<ConsoleIo, "control" | "
 	}
 }
 
-// A person who quits the picker that a start asks quits the bridge, as at
-// startup.
-async function startRun({ control }: ConsoleIo): Promise<void> {
-	if (!await control.start()) {
-		await control.quit("The picker was closed");
-	}
-}
-
 // A run that plays pauses while the menu is open, so it spends nothing while
 // its limits change, and resumes when the menu closes, also after an error. A
 // run paused before stays paused. The status lines print again after the
@@ -111,7 +103,7 @@ const onAction = (...calls: KeyCall[]) => (status: RunStatus): KeyPress | undefi
 // elsewhere. A key that asks waits, so its menu gets the keys. Enter and
 // Ctrl+C are the console's own, with no action in the status.
 const KEYS: { key: string; shown?: string; acts: (status: RunStatus) => KeyPress | undefined }[] = [
-	{ key: "s", acts: onAction({ action: "start", label: "Start", press: startRun }) },
+	{ key: "s", acts: onAction({ action: "start", label: "Start", press: ({ control }) => control.start() }) },
 	{ key: "x", acts: onAction({ action: "stop", label: "Stop", press: ({ control }) => void control.stop("x was pressed") }) },
 	{ key: "space", acts: onAction({ action: "pause", label: "Pause", press: ({ control }) => control.pause() }, { action: "resume", label: "Resume", press: ({ control }) => control.resume() }) },
 	{ key: "l", acts: onAction({ action: "limits", label: "Limits", press: showLimits }) },

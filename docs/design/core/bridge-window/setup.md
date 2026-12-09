@@ -6,18 +6,18 @@ How the control layer applies a setup for the next start, and how the window set
 
 The applied setup is what the next start plays: the model with its price, the run mode, and the runner built for them. The control layer holds it apart from `config.model`, which is the config file's model.
 
-`applySetup` builds it with `buildSetup` in `src/control/setup.ts`:
+`applySetup` builds it with `buildSetup` in `src/control/setup.ts`, which checks and prices the choice with `resolveChoice` in the [setup module](../setup-module.md), then builds the runner:
 
 1. `checkSetup` checks the provider with nothing fetched, so a provider that isn't ready fetches nothing.
 2. In a mode with a [plan login](../picker.md#plan-login), the plan login gets the sign-in that the choice names, or the plan when it names none. The model list depends on it.
 3. `modelOptions` fetches the provider's list, and `checkSetup` checks the choice against it.
 4. The price comes from the model's entry in the list, and the provider builds the runner for the model.
 
-- The status's `setup` is `none` until a setup is applied, `checking` while one is checked, and `applied` after. It is `checking` also while the picker asks inside a start.
+- The status's `setup` is `none` until a setup is applied, `checking` while one is checked, and `applied` after.
 - A choice that can't play returns `errors` and `problems`, which names the field each error is about, and changes nothing. A runner keeps the sign-in it was built with, so the applied setup still plays as before.
 - With `save`, the model goes to the config file and to `config.model`. A save that fails logs a warning, and the setup still applies.
 - The action is read again once the check ends, so a quit during the check applies nothing.
-- A start with a setup applied plays it. A start with none asks the picker, as [runs.md](runs.md) describes.
+- A start plays the applied setup. A start with none plays nothing, as [runs.md](runs.md) describes.
 
 ## Form
 

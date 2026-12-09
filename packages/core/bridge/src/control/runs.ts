@@ -13,9 +13,9 @@ import type { Knowledge } from "../knowledge.js";
 import { type StartResult, saveModel } from "../load-config.js";
 import type { Logger } from "../log.js";
 import type { MemorySource } from "../mcp/context.js";
-import { type ChooseIo, chooseModel, logChosen } from "../model/choose.js";
+import type { FactsResult } from "../model/model-facts.js";
+import { type ProviderDef, runModeLabel } from "../model/providers/provider.js";
 import type { SetupChoice, SetupProblems } from "../model/setup.js";
-import { agentRunner } from "../model/target.js";
 import type { TunerClient } from "../tuner/client.js";
 import { type Action, type ActionName, type Actions, actionsFor } from "./actions.js";
 import { type LimitName, type LimitsStatus, type SessionLimits, type SetLimitsResult, sessionLimits } from "./limits.js";
@@ -29,14 +29,15 @@ export interface ControlContext {
 	logger: Logger;
 	knowledge: Knowledge;
 	memory: MemorySource;
-	choose: ChooseIo;
+	providers: ProviderDef[];
+	facts: () => Promise<FactsResult>;
 	exit: () => Promise<void> | void;
 	exitAfterStop: boolean;
 	now: () => Date;
 }
 
-// setup until a model is chosen, or while one is chosen. idle between runs,
-// and when agents can't play. paused while a run is held between its steps.
+// setup until the first start. idle between runs, and after a start with no
+// setup applied. paused while a run is held between its steps.
 export type RunPhase = "setup" | "idle" | "running" | "paused" | "stopping";
 
 // launching until the front end is attached, and quitting once the bridge
@@ -71,16 +72,16 @@ export type ApplySetupResult =
 // action in the status doesn't act, and setLimits, setTurns, and applySetup
 // return the action's reason. applySetup checks a choice and applies it for
 // the next start, and saves its model to the config file with save. start
-// returns false when the person quits the picker. pause holds a run that
-// plays, and resume plays a paused one on. stop resolves once the run has
-// stopped. quit stops the run, then exits the bridge. onEvent passes the core
-// mod's events to the run's turns. onStatus calls the listener with the
-// status on each change, and returns a call that stops it. setLimits,
-// useConfigValue, and setTurns set the limits for the session, as limits.ts
-// says. ready marks the front end attached, and does nothing after the launch.
+// plays the applied setup. pause holds a run that plays, and resume plays a
+// paused one on. stop resolves once the run has stopped. quit stops the run,
+// then exits the bridge. onEvent passes the core mod's events to the run's
+// turns. onStatus calls the listener with the status on each change, and
+// returns a call that stops it. setLimits, useConfigValue, and setTurns set
+// the limits for the session, as limits.ts says. ready marks the front end
+// attached, and does nothing after the launch.
 export interface Control extends Pick<SessionLimits, "setLimits" | "useConfigValue" | "setTurns"> {
 	ready: () => void;
-	start: () => Promise<boolean>;
+	start: () => Promise<void>;
 	stop: (reason: string) => Promise<void>;
 	pause: () => void;
 	resume: () => void;
@@ -91,15 +92,30 @@ export interface Control extends Pick<SessionLimits, "setLimits" | "useConfigVal
 	onEvent: (event: CoreEvent) => void;
 }
 
+// With --end-turn-only, no model plays, so the bridge asks for no model and
+// spends nothing. docs/design/agents/turn-loop/README.md#runners has the
+// design.
+function endTurnsOnly({ started, logger }: ControlContext): AppliedSetup {
+	logger.info("end_turn_only", "Agents will end each turn with force and call no model, because of --end-turn-only");
+
+	return { model: started.config.model, mode: "end-turn-only", runner: endTurnOnlyRunner() };
+}
+
+// A setup always names its effort, since checkSetup refuses one with none.
+function logChosen(logger: Logger, { mode, provider, id, effort }: ModelSetting): void {
+	logger.info("model_chosen", `Agents use ${provider} ${id} in ${runModeLabel(mode)} mode, with ${effort} effort`, { mode, provider, id, effort });
+}
+
 export function createControl(context: ControlContext): Control {
 	const { started, client, logger } = context;
 	const { config, turns } = started;
 	// The run's turns. Undefined when no run plays.
 	let agents: TurnSignal | undefined;
-	// What the next start plays. Undefined until a setup is applied, and when
-	// agents can't play. Apart from config.model, which is the config file's.
-	let applied: AppliedSetup | undefined;
-	// While a setup is checked, or the picker asks.
+	// What the next start plays. Undefined until a setup is applied. Apart from
+	// config.model, which is the config file's. --end-turn-only applies its
+	// own, unless the MCP client plays.
+	let applied = started.endTurnOnly && !started.mcp ? endTurnsOnly(context) : undefined;
+	// While a setup is checked.
 	let checking = false;
 	let phase: RunPhase = "setup";
 	let session: BridgeSession = "launching";
@@ -330,106 +346,15 @@ export function createControl(context: ControlContext): Control {
 		spendWarnings(limits.limits(), model.price).forEach((warning) => logger.warn("spend_warning", warning));
 	};
 
-	// Asks for the model and builds the runner for it. Returns false when the
-	// person quits the picker.
-	const chooseRunner = async (): Promise<boolean> => {
-		const chosen = await chooseModel(config, started.path, logger, context.choose);
-
-		if (chosen.result === "cancelled") {
-			return false;
-		}
-
-		const built = chosen.result === "play" ? agentRunner(config, chosen.mode, context.choose.providers) : { ok: false as const, error: chosen.reason };
-
-		if (built.ok) {
-			// After the picker, which may have filled in the price.
-			warnSpend(config.model);
-			applied = { model: config.model, mode: config.model.mode, runner: built.runner };
-		} else {
-			applied = undefined;
-			logger.warn("agents_off", `Agents won't play their turns: ${built.error}`, { reason: built.error });
-		}
-
-		return true;
-	};
-
-	// After a run, the person keeps the model or picks again. Without a
-	// terminal, the run keeps it. Returns false when the person quits.
-	const keepOrChooseRunner = async (): Promise<boolean> => {
-		const { ask } = context.choose;
-
-		if (ask === undefined) {
-			return true;
-		}
-
-		const { provider, id } = applied?.model ?? config.model;
-		const row = await ask("Model", [`Use the same model, ${provider} ${id}`, "Pick a new model"], 0);
-
-		if (row === undefined) {
-			return false;
-		}
-
-		return row === 0 || await chooseRunner();
-	};
-
-	// With --end-turn-only, no model plays, so the bridge skips the picker and
-	// spends nothing. docs/design/agents/turn-loop/README.md#runners has the
-	// design.
-	const endTurnsOnly = (): boolean => {
-		logger.info("end_turn_only", "Agents will end each turn with force and call no model, because of --end-turn-only");
-		applied = { model: config.model, mode: "end-turn-only", runner: endTurnOnlyRunner() };
-
-		return true;
-	};
-
-	// With --mcp, the MCP client plays the turns, so a model playing them too
-	// would act on the same turn and cost model calls.
-	const skipAgents = (): boolean => {
-		logger.info("agents_off", "Agents won't play their turns, because the MCP client plays them with --mcp", { reason: "mcp" });
-
-		return true;
-	};
-
-	// A start with no setup applied sets one up, and a start with one keeps it
-	// or picks again.
-	const setUp = (): boolean | Promise<boolean> => {
-		if (started.mcp) {
-			return skipAgents();
-		}
-
-		if (started.endTurnOnly) {
-			return applied === undefined ? endTurnsOnly() : true;
-		}
-
-		return applied === undefined ? chooseRunner() : keepOrChooseRunner();
-	};
-
-	// The picker asks while the setup is checked, where start doesn't act, so
-	// a second start doesn't ask again.
-	const start = async (): Promise<boolean> => {
-		if (!actionNow("start").acts) {
-			return true;
-		}
-
-		checking = true;
-		setPhase("setup");
-
-		const go = await setUp();
-
-		checking = false;
-
-		if (go && applied !== undefined) {
+	// Plays the applied setup. With none, a start does nothing.
+	const start = async (): Promise<void> => {
+		if (actionNow("start").acts && applied !== undefined) {
 			await playTurns(applied);
-		} else {
-			// A person who quits the first picker has no model yet.
-			setPhase(applied === undefined && !go ? "setup" : "idle");
 		}
-
-		return go;
 	};
 
 	// Saves the model only once it is applied. A save that fails still plays
-	// the setup, as the picker's does.
+	// the setup.
 	const saveSetup = (model: ModelSetting): void => {
 		const error = saveModel(started.path, model);
 
@@ -452,7 +377,7 @@ export function createControl(context: ControlContext): Control {
 		checking = true;
 		changed();
 
-		const built = await buildSetup(config, context.choose.providers, context.choose.facts, choice);
+		const built = await buildSetup(config, context.providers, context.facts, choice);
 
 		checking = false;
 		built.warnings.forEach((warning) => logger.warn("model_warning", warning));
@@ -477,7 +402,7 @@ export function createControl(context: ControlContext): Control {
 			saveSetup(built.setup.model);
 		}
 
-		logChosen(logger, built.setup.model, choice.mode);
+		logChosen(logger, built.setup.model);
 		warnSpend(built.setup.model);
 		changed();
 

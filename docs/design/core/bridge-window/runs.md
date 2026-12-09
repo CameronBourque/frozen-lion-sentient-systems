@@ -10,7 +10,7 @@ A run is one press of **Start**, from start to stop. When a run stops, the bridg
 
 **Start** builds a new turn signal for the chosen model, sets the run's spend to zero, and calls `SentientSystems_Resync()`.
 
-A start with no [applied setup](setup.md#applied-setup) asks the [picker](../picker.md)'s questions. A start after a stop, or with a setup applied, first asks whether to use the same model or pick a new one. A new pick asks the [picker](../picker.md)'s questions, as at startup. Without a terminal to ask in, the run keeps the model.
+A start plays the [applied setup](setup.md#applied-setup) and asks nothing, so a start after a stop plays the same model. A start with none plays nothing. To play another model, apply another setup between runs.
 
 The resync runs only when the game is already connected. On the first start, the connect runs it instead.
 
@@ -25,5 +25,5 @@ The resync prints `AGENT_TURN` for the turn in progress, so the agent picks up w
 | Decision | Reason |
 | --- | --- |
 | A run is one press of **Start**, and the run spending limits count one run | The bridge now stays open between runs, possibly for days. A limit for one start of the bridge would stop runs the user started much later |
-| A start after a stop asks whether to keep the model | A run is often a resume of the last one, so the model stays one key away, and the picker is still there for a change |
+| A start plays the applied setup and asks nothing | The setup changes only through `applySetup`, so a start in the window and one in the console play the same model. A start that asked would hold the window's request on a question in the terminal |
 | The bridge stays open, still connected, after a run stops | **Start** resumes without a restart or a new tuner connection, and the resync already finds the turn in progress |

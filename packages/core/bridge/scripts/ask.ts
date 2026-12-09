@@ -5,13 +5,14 @@
 import path from "node:path";
 import { isSea } from "node:sea";
 import { consoleOutput } from "../src/console-output.js";
-import { startConfig } from "../src/load-config.js";
+import { saveModel, startConfig } from "../src/load-config.js";
 import { Logger } from "../src/log.js";
-import { chooseModel } from "../src/model/choose.js";
 import { type ModelRequest, callModel } from "../src/model/client.js";
 import { closeKeys, processTerminal, terminalAsk } from "../src/model/menu.js";
 import { cachedFacts, factsCachePath } from "../src/model/model-facts.js";
+import { type PickResult, pickModel, savedModelWarning } from "../src/model/picker.js";
 import { providers } from "../src/model/providers/index.js";
+import { resolveChoice } from "../src/model/setup.js";
 import { modelTarget } from "../src/model/target.js";
 import { logModelCall } from "../src/model/usage.js";
 
@@ -54,8 +55,11 @@ async function main(): Promise<void> {
 	started.warnings.forEach((warning) => logger.warn("config_warning", warning));
 
 	const offered = providers(path.dirname(started.path), logger);
-
-	const chosen = await chooseModel(config, started.path, logger, { ask, providers: offered, facts: () => cachedFacts(factsCachePath(started.path)) });
+	const facts = () => cachedFacts(factsCachePath(started.path));
+	const { mode, provider, id, effort } = config.model;
+	// Without a terminal, the saved model plays in its own run mode.
+	const saved: PickResult = { result: "kept", choice: { mode, provider, id, effort } };
+	const chosen = ask === undefined ? saved : await pickModel(config, { ask, providers: offered, facts, warn: (text) => logger.warn("model_warning", text), debug: (event, text) => logger.debug(event, text) });
 
 	// The picker is the script's only question, so the process can exit once
 	// it ends.
@@ -65,7 +69,26 @@ async function main(): Promise<void> {
 		return;
 	}
 
-	const built = chosen.result === "play" ? modelTarget(config, chosen.mode, offered) : { ok: false as const, error: chosen.reason };
+	const warning = ask === undefined ? savedModelWarning(config, started.path, offered) : undefined;
+	const resolved = warning === undefined ? await resolveChoice(config, offered, facts, chosen.choice) : { ok: false as const, errors: [warning], warnings: [] };
+
+	resolved.warnings.forEach((text) => logger.warn("model_warning", text));
+
+	if (!resolved.ok) {
+		logger.error("model_failed", resolved.errors.join(". "));
+		process.exitCode = 1;
+
+		return;
+	}
+
+	const { model } = resolved;
+	const saveError = chosen.result === "picked" ? saveModel(started.path, model) : undefined;
+
+	if (saveError !== undefined) {
+		logger.warn("model_warning", saveError);
+	}
+
+	const built = modelTarget({ ...config, model }, model.mode, offered);
 
 	if (!built.ok) {
 		logger.error("model_failed", built.error);
@@ -83,7 +106,7 @@ async function main(): Promise<void> {
 		return;
 	}
 
-	logModelCall(logger, config.model, result.reply.usage);
+	logModelCall(logger, model, result.reply.usage);
 
 	for (const call of result.reply.toolCalls) {
 		console.log(`${call.name}(${JSON.stringify(call.input)})`);
