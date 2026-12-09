@@ -9,6 +9,7 @@ import { endTurnOnlyRunner } from "../../src/agents/runners/end-turn-only-runner
 import { modelClientRunner } from "../../src/agents/runners/model-client-runner.js";
 import type { AgentRunner } from "../../src/agents/runners/shared.js";
 import { type Config, DEFAULT_LIMITS, NO_PRICE } from "../../src/config.js";
+import { actionsFor } from "../../src/control/actions.js";
 import { type ControlContext, type RunStatus, createControl } from "../../src/control/runs.js";
 import type { CoreEvent } from "../../src/events.js";
 import { Logger } from "../../src/log.js";
@@ -77,12 +78,13 @@ interface Options {
 	turns?: number;
 	choose?: Partial<ChooseIo>;
 	exitAfterStop?: boolean;
+	ready?: boolean;
 }
 
 // A control with no terminal, whose exit is a mock, and that exits after each
-// stop unless the options say not to. A test can give it a terminal later
-// through its context.
-function control({ config = configWithKeys({}), mcp = false, endTurnOnly = true, turns, choose = {}, exitAfterStop = true }: Options = {}): { control: ReturnType<typeof createControl>; exit: ReturnType<typeof vi.fn>; context: ControlContext } {
+// stop unless the options say not to. Its front end is attached unless the
+// options say not to. A test can give it a terminal later through its context.
+function control({ config = configWithKeys({}), mcp = false, endTurnOnly = true, turns, choose = {}, exitAfterStop = true, ready = true }: Options = {}): { control: ReturnType<typeof createControl>; exit: ReturnType<typeof vi.fn>; context: ControlContext } {
 	const exit = vi.fn();
 	const context: ControlContext = {
 		started: { config, path: path.join(root, "sentient-systems.yaml"), mcp, endTurnOnly, turns },
@@ -96,7 +98,13 @@ function control({ config = configWithKeys({}), mcp = false, endTurnOnly = true,
 		now: () => new Date("2026-12-07T12:00:00Z"),
 	};
 
-	return { control: createControl(context), exit, context };
+	const runs = createControl(context);
+
+	if (ready) {
+		runs.ready();
+	}
+
+	return { control: runs, exit, context };
 }
 
 function sent(): string[] {
@@ -535,7 +543,7 @@ describe("a start after a stop, in a terminal", () => {
 		answerWithResync({}, {});
 
 		const titles: string[] = [];
-		const { control: runs, context } = control({ config: pickedConfig(), endTurnOnly: false, choose: { providers: readyOpenAi() } });
+		const { control: runs, context } = control({ config: pickedConfig(), endTurnOnly: false, choose: { providers: readyOpenAi() }, exitAfterStop: false });
 
 		await runs.start();
 		await runs.stop("Ctrl+C was pressed");
@@ -568,7 +576,7 @@ test("with --end-turn-only, a start after a stop keeps the runner and asks nothi
 	answerWithResync({}, {});
 
 	const info = vi.spyOn(logger, "info");
-	const { control: runs } = control();
+	const { control: runs } = control({ exitAfterStop: false });
 
 	await runs.start();
 	await runs.stop("Ctrl+C was pressed");
@@ -582,12 +590,13 @@ test("without a terminal, a start after a stop keeps the model", async () => {
 	answerWithResync({}, {});
 
 	const info = vi.spyOn(logger, "info");
-	const { control: runs } = control({ config: pickedConfig(), endTurnOnly: false, choose: { providers: readyOpenAi() } });
+	const { control: runs } = control({ config: pickedConfig(), endTurnOnly: false, choose: { providers: readyOpenAi() }, exitAfterStop: false });
 
 	await runs.start();
 	await runs.stop("Ctrl+C was pressed");
 
 	expect(await runs.start()).toBe(true);
+	expect(runs.status().phase).toBe("running");
 	expect(info.mock.calls.filter(([event]) => event === "model_chosen")).toHaveLength(1);
 });
 
@@ -604,14 +613,79 @@ test("a model that couldn't play is checked again on the next start", async () =
 	expect(warn.mock.calls.filter(([event]) => event === "agents_off")).toHaveLength(2);
 });
 
+describe("actions", () => {
+	test("while launching, a call refuses with the reason and only a quit acts", async () => {
+		const { control: runs, exit } = control({ ready: false });
+
+		expect(await runs.start()).toBe(true);
+		expect(runs.setLimits({ costPerRun: 5 })).toEqual({ ok: false, errors: ["The bridge is starting"] });
+		expect(runs.setTurns(3)).toEqual({ ok: false, errors: ["The bridge is starting"] });
+		runs.useConfigValue("costPerRun");
+		expect(runs.status()).toMatchObject({ phase: "setup", limits: { turns: -1, overrides: [] }, actions: { start: { acts: false, reason: "The bridge is starting" }, quit: { acts: true } } });
+
+		await runs.quit("The control API couldn't start");
+
+		expect(exit).toHaveBeenCalledOnce();
+	});
+
+	test("while quitting, a call does nothing, and a second quit resolves with the first", async () => {
+		const { control: runs, exit } = control({ exitAfterStop: false });
+		let release: () => void = () => undefined;
+		const held = new Promise<void>((resolve) => {
+			release = resolve;
+		});
+
+		exit.mockReturnValue(held);
+		await runs.start();
+
+		const first = runs.quit("q was pressed");
+		const second = runs.quit("Ctrl+C was pressed");
+
+		expect(runs.setTurns(3)).toEqual({ ok: false, errors: ["The bridge is quitting"] });
+		expect(runs.status().actions.quit).toEqual({ acts: false, reason: "The bridge is quitting" });
+
+		await vi.waitFor(() => expect(exit).toHaveBeenCalledOnce());
+		release();
+		await Promise.all([first, second]);
+		runs.pause();
+		await runs.stop("x was pressed");
+
+		expect(exit).toHaveBeenCalledOnce();
+		expect(runs.status().phase).toBe("idle");
+	});
+
+	test("a quit while a stop that exits the bridge is in progress resolves with that stop", async () => {
+		const { control: runs, exit } = control();
+
+		await runs.start();
+
+		const stopping = runs.stop("x was pressed");
+
+		await runs.quit("q was pressed");
+
+		expect(exit).toHaveBeenCalledOnce();
+		await stopping;
+	});
+
+	test("the status lists the actions on each change", async () => {
+		const { control: runs } = control({ exitAfterStop: false });
+		const actions: RunStatus["actions"][] = [];
+
+		runs.onStatus((status) => actions.push(status.actions));
+		await runs.start();
+		runs.pause();
+
+		expect(actions).toEqual([actionsFor("ready", "setup"), actionsFor("ready", "running"), actionsFor("ready", "paused")]);
+	});
+});
+
 describe("status", () => {
 	test("goes from setup to running, stopping, and idle, with --end-turn-only and no model", async () => {
 		const { control: runs } = control();
 		const phases: string[] = [];
-
 		const noLimits = { turns: -1, turnsLeft: -1, spending: { tokensPerTurn: -1, tokensPerRun: -1, costPerTurn: -1, costPerRun: -1 }, overrides: [] };
 
-		expect(runs.status()).toEqual({ session: "launching", game: "connected", phase: "setup", model: undefined, mode: undefined, turn: undefined, spend: { tokens: 0, cost: 0 }, limits: noLimits });
+		expect(runs.status()).toEqual({ session: "ready", game: "connected", phase: "setup", actions: actionsFor("ready", "setup"), model: undefined, mode: undefined, turn: undefined, spend: { tokens: 0, cost: 0 }, limits: noLimits });
 
 		runs.onStatus(({ phase }) => phases.push(phase));
 		await runs.start();
@@ -621,9 +695,11 @@ describe("status", () => {
 		expect(runs.status()).toMatchObject({ phase: "idle", model: undefined, mode: "end-turn-only" });
 	});
 
-	test("the session is ready once the front end is attached, and a second ready changes nothing", () => {
-		const { control: runs } = control();
+	test("the session is launching until the front end is attached, and a second ready changes nothing", () => {
+		const { control: runs } = control({ ready: false });
 		const sessions: string[] = [];
+
+		expect(runs.status().session).toBe("launching");
 
 		runs.onStatus(({ session }) => sessions.push(session));
 		runs.ready();
@@ -639,7 +715,6 @@ describe("status", () => {
 		exit.mockImplementation(() => {
 			sessions.push(runs.status().session);
 		});
-		runs.ready();
 		await runs.quit("q was pressed");
 
 		expect(sessions).toEqual(["quitting"]);
@@ -649,7 +724,6 @@ describe("status", () => {
 		const { control: runs } = control({ exitAfterStop: false });
 		const statuses: Pick<RunStatus, "session" | "phase">[] = [];
 
-		runs.ready();
 		await runs.start();
 		runs.onStatus(({ session, phase }) => statuses.push({ session, phase }));
 		await runs.quit("q was pressed");
@@ -663,7 +737,6 @@ describe("status", () => {
 		const stays = control({ exitAfterStop: false });
 
 		for (const { control: runs } of [exits, stays]) {
-			runs.ready();
 			await runs.start();
 			await runs.stop("x was pressed");
 		}
@@ -699,11 +772,11 @@ describe("status", () => {
 		answerWithResync({ "SentientSystems_GetState(3)": MINIMAL_STATE, "SentientSystems_EndTurn(3, false)": { ok: true } }, { output: ["[SENTIENTSYSTEMS] AGENT_TURN 3 1"] });
 
 		const statuses: RunStatus[] = [];
-		const { control: runs, exit } = control({ config: pickedConfig(), endTurnOnly: false, turns: 1, choose: { providers: readyOpenAi(endingRunner()) } });
+		const { control: runs } = control({ config: pickedConfig(), endTurnOnly: false, turns: 1, choose: { providers: readyOpenAi(endingRunner()) }, exitAfterStop: false });
 
 		runs.onStatus((status) => statuses.push(status));
 		await runs.start();
-		await stopped(exit);
+		await idle(runs);
 
 		const spent = runs.status().spend;
 

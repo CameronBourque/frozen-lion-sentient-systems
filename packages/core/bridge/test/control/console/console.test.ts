@@ -4,6 +4,7 @@
 
 import { describe, expect, test, vi } from "vitest";
 import { type ConsoleIo, interrupt, readConsoleKeys, showStatus } from "../../../src/control/console/console.js";
+import { actionsFor } from "../../../src/control/actions.js";
 import type { RunPhase, RunStatus } from "../../../src/control/runs.js";
 import { fakeTerminal } from "../../model/fake-terminal.js";
 
@@ -15,6 +16,7 @@ function runStatus(changes: Partial<RunStatus> = {}): RunStatus {
 		session: "ready",
 		game: "connected",
 		phase: "running",
+		actions: actionsFor("ready", "running"),
 		model: { provider: "openai", id: "model-a", effort: "" },
 		mode: "api-key",
 		turn: 42,

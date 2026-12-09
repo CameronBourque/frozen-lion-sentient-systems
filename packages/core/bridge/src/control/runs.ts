@@ -18,6 +18,7 @@ import { type ChooseIo, chooseModel } from "../model/choose.js";
 import type { RunMode } from "../model/providers/provider.js";
 import { agentRunner } from "../model/target.js";
 import type { TunerClient } from "../tuner/client.js";
+import { type Action, type ActionName, type Actions, actionsFor } from "./actions.js";
 import { type LimitName, type LimitsStatus, type SessionLimits, type SetLimitsResult, sessionLimits } from "./limits.js";
 
 // exit closes the bridge. exitAfterStop exits it once any run stops, for a
@@ -51,6 +52,7 @@ export interface RunStatus {
 	session: BridgeSession;
 	game: GameLink;
 	phase: RunPhase;
+	actions: Actions;
 	model: Pick<ModelSetting, "provider" | "id" | "effort"> | undefined;
 	mode: RunMode | "end-turn-only" | undefined;
 	turn: number | undefined;
@@ -58,15 +60,16 @@ export interface RunStatus {
 	limits: LimitsStatus;
 }
 
-// start returns false when the person quits the picker. It does nothing while a
-// run plays, pauses, or stops, or while the picker asks. pause holds a run that
-// plays, and resume plays a paused one on; each does nothing in any other
-// phase. stop does nothing unless a run plays or pauses, and resolves once the
-// run has stopped. quit stops the run, then exits the bridge. onEvent passes
-// the core mod's events to the run's turns. onStatus calls the listener with
-// the status on each change, and returns a call that stops it. setLimits,
-// useConfigValue, and setTurns set the limits for the session, as limits.ts
-// says. ready marks the front end attached, and does nothing after the launch.
+// Each call but ready, status, onStatus, and onEvent does nothing while its
+// action in the status doesn't act, and setLimits and setTurns return the
+// action's reason. start returns false when the person quits the picker, and
+// does nothing while the picker asks. pause holds a run that plays, and resume
+// plays a paused one on. stop resolves once the run has stopped. quit stops
+// the run, then exits the bridge. onEvent passes the core mod's events to the
+// run's turns. onStatus calls the listener with the status on each change, and
+// returns a call that stops it. setLimits, useConfigValue, and setTurns set
+// the limits for the session, as limits.ts says. ready marks the front end
+// attached, and does nothing after the launch.
 export interface Control extends Pick<SessionLimits, "setLimits" | "useConfigValue" | "setTurns"> {
 	ready: () => void;
 	start: () => Promise<boolean>;
@@ -108,6 +111,7 @@ export function createControl(context: ControlContext): Control {
 		session,
 		game,
 		phase,
+		actions: actionsFor(session, phase),
 		model: mode === undefined || mode === "end-turn-only" ? undefined : { provider: config.model.provider, id: config.model.id, effort: config.model.effort },
 		mode,
 		turn,
@@ -187,11 +191,18 @@ export function createControl(context: ControlContext): Control {
 		setPhase("idle");
 	};
 
+	// Each call that a front end makes acts only when its action does, so a
+	// call and the status never disagree.
+	const actionNow = (name: ActionName): Action => actionsFor(session, phase)[name];
+
 	// A turn that ends while the run stops may reach the turn count, and gets
 	// the stop in progress.
 	let stopping = Promise.resolve();
 
-	const stop = (reason: string): Promise<void> => {
+	// The bridge's own stops: a quit, the turn count, a turn, and the game's
+	// end. They read only the phase, so a quit, which sets the session first,
+	// still stops the run.
+	const endRun = (reason: string): Promise<void> => {
 		if (phase === "running" || phase === "paused") {
 			stopping = stopRun(reason);
 		}
@@ -199,10 +210,12 @@ export function createControl(context: ControlContext): Control {
 		return stopping;
 	};
 
+	const stop = (reason: string): Promise<void> => actionNow("stop").acts ? endRun(reason) : stopping;
+
 	// A model call in progress finishes, and the run holds at its next step.
 	// docs/design/agents/turn-loop/stopping.md#pause has the design.
 	const pause = (): void => {
-		if (phase === "running") {
+		if (actionNow("pause").acts) {
 			runHold.pause();
 			logger.info("paused", "Paused the run. It holds at its next step until it resumes");
 			setPhase("paused");
@@ -210,23 +223,28 @@ export function createControl(context: ControlContext): Control {
 	};
 
 	const resume = (): void => {
-		if (phase === "paused") {
+		if (actionNow("resume").acts) {
 			runHold.resume();
 			logger.info("resumed", "Resumed the run");
 			setPhase("running");
 		}
 	};
 
-	const quit = async (reason: string): Promise<void> => {
-		afterStop = "exit";
+	// Undefined until the first quit. A quit while the bridge quits gets the
+	// quit or the stop that exits it.
+	let quitting: Promise<void> | undefined;
 
-		if (session !== "quitting") {
-			session = "quitting";
-			changed();
+	const quit = (reason: string): Promise<void> => {
+		if (!actionNow("quit").acts) {
+			return quitting ?? stopping;
 		}
 
-		await stop(reason);
-		await exit();
+		afterStop = "exit";
+		session = "quitting";
+		changed();
+		quitting = endRun(reason).then(exit);
+
+		return quitting;
 	};
 
 	const onTurnEnded = (): void => {
@@ -235,12 +253,16 @@ export function createControl(context: ControlContext): Control {
 		if (count === undefined) {
 			changed();
 		} else {
-			void stop(`The agents played the turn count of ${count}`);
+			void endRun(`The agents played the turn count of ${count}`);
 		}
 	};
 
-	// A refused value changes nothing, so it sends no status.
-	const applied = (result: SetLimitsResult): SetLimitsResult => {
+	// A refused value changes nothing, so it sends no status. A change while
+	// the limits action doesn't act is refused with its reason.
+	const applyLimits = (change: () => SetLimitsResult): SetLimitsResult => {
+		const action = actionNow("limits");
+		const result = action.acts ? change() : { ok: false as const, errors: [action.reason] };
+
 		if (result.ok) {
 			changed();
 		}
@@ -248,12 +270,15 @@ export function createControl(context: ControlContext): Control {
 		return result;
 	};
 
-	const setLimits: Control["setLimits"] = (changes) => applied(limits.setLimits(changes));
-	const setTurns: Control["setTurns"] = (count) => applied(limits.setTurns(count));
+	const setLimits: Control["setLimits"] = (changes) => applyLimits(() => limits.setLimits(changes));
+	const setTurns: Control["setTurns"] = (count) => applyLimits(() => limits.setTurns(count));
 
 	const useConfigValue = (name: LimitName): void => {
-		limits.useConfigValue(name);
-		changed();
+		applyLimits(() => {
+			limits.useConfigValue(name);
+
+			return { ok: true };
+		});
 	};
 
 	// Starts a run: a new turn signal plays each agent's turn with the runner.
@@ -263,11 +288,11 @@ export function createControl(context: ControlContext): Control {
 		// The turn's turn_stopped or turn_failed warning already holds the
 		// reason, so the stopped line points to it instead of repeating it.
 		const onStopRun = (): void => {
-			void stop("A turn stopped the run, as its warning says");
+			void endRun("A turn stopped the run, as its warning says");
 		};
 
 		const onGameOver = (reason: string): void => {
-			void stop(reason);
+			void endRun(reason);
 		};
 
 		runSpend = noSpend();
@@ -359,8 +384,10 @@ export function createControl(context: ControlContext): Control {
 	let first = true;
 	let choosing = false;
 
+	// The picker asks in the setup phase, where start acts, so choosing keeps a
+	// second start from asking again.
 	const start = async (): Promise<boolean> => {
-		if (phase === "running" || phase === "paused" || phase === "stopping" || choosing) {
+		if (!actionNow("start").acts || choosing) {
 			return true;
 		}
 
