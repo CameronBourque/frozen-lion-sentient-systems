@@ -33,7 +33,7 @@ describe("pickSetup", () => {
 	test("applies and saves a new pick", async () => {
 		const control = fakeControl();
 
-		expect(await pickSetup(control, { ...configWithKeys({ openai: { apiKey: "key" } }), model: SAVED }, pickerIo(FIRST_ROWS))).toBe(true);
+		expect(await pickSetup(control, { ...configWithKeys({ openai: { apiKey: "key" } }), model: SAVED }, pickerIo(FIRST_ROWS))).toBe("applied");
 		expect(control.applySetup).toHaveBeenCalledWith(PICKED, { save: true });
 	});
 
@@ -42,7 +42,7 @@ describe("pickSetup", () => {
 		// API key, then Use after the failed list.
 		const use: Ask = (title, labels) => Promise.resolve(title === "Run mode" ? 0 : labels.findIndex((label) => label.startsWith("Use")));
 
-		expect(await pickSetup(control, { ...configWithKeys({ openai: { apiKey: "key" } }), model: SAVED }, pickerIo(use, FAILING))).toBe(true);
+		expect(await pickSetup(control, { ...configWithKeys({ openai: { apiKey: "key" } }), model: SAVED }, pickerIo(use, FAILING))).toBe("applied");
 		expect(control.applySetup).toHaveBeenCalledWith({ mode: "api-key", provider: "openai", id: "model-a", effort: "" }, { save: false });
 	});
 
@@ -50,15 +50,23 @@ describe("pickSetup", () => {
 		const control = fakeControl({ ok: false, errors: ["openai answered with 401"], problems: { id: "openai answered with 401" } });
 		const io = pickerIo(FIRST_ROWS);
 
-		expect(await pickSetup(control, configWithKeys({ openai: { apiKey: "key" } }), io)).toBe(true);
+		expect(await pickSetup(control, configWithKeys({ openai: { apiKey: "key" } }), io)).toBe("applied");
 		expect(control.applySetup).toHaveBeenCalledTimes(2);
 		expect(io.warnings).toEqual(["openai model-a can't play, so pick again: openai answered with 401"]);
 	});
 
-	test("applies nothing when the person quits", async () => {
+	test("applies nothing on Ctrl+C", async () => {
 		const control = fakeControl();
 
-		expect(await pickSetup(control, configWithKeys({ openai: { apiKey: "key" } }), pickerIo(() => Promise.resolve(undefined)))).toBe(false);
+		expect(await pickSetup(control, configWithKeys({ openai: { apiKey: "key" } }), pickerIo(() => Promise.resolve(undefined)))).toBe("interrupted");
+		expect(control.applySetup).not.toHaveBeenCalled();
+	});
+
+	test("applies nothing when the person goes back", async () => {
+		const control = fakeControl();
+		const back: Ask = (_title, labels) => Promise.resolve(labels.indexOf("Back"));
+
+		expect(await pickSetup(control, configWithKeys({ openai: { apiKey: "key" } }), pickerIo(back), { leave: "back" })).toBe("cancelled");
 		expect(control.applySetup).not.toHaveBeenCalled();
 	});
 });

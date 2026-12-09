@@ -10,6 +10,7 @@ import type { FactsResult } from "../../src/model/model-facts.js";
 import { type PickerIo, pickModel, savedModelWarning } from "../../src/model/picker.js";
 import type { SecretResult } from "../../src/model/providers/mode.js";
 import type { CallModeSupport, ModeSupport, Ready, SignInChoice } from "../../src/model/providers/provider.js";
+import type { SetupChoice } from "../../src/model/setup.js";
 import { providersListing, realProviders } from "./fake-providers.js";
 
 const MODELS: ListResult = {
@@ -37,10 +38,12 @@ function configWith(keys: string[], model: ModelSetting = NO_MODEL): Config {
 	};
 }
 
+// back is the row Esc chooses, recorded only when the menu has one.
 interface Asked {
 	title: string;
 	labels: string[];
 	start: number;
+	back?: number;
 }
 
 // Answers each menu with the next row in the script, and records what it
@@ -54,14 +57,16 @@ function scriptedIo(rows: (number | undefined)[], list: ListResult | ListResult[
 	const debugs: string[] = [];
 	const listed: string[] = [];
 	const io: PickerIo = {
-		ask: (title, labels, start) => {
+		ask: (title, labels, start, back) => {
+			const menu = { title, labels, start, ...(back === undefined ? {} : { back }) };
+
 			if (title === "Run mode") {
-				modesAsked.push({ title, labels, start });
+				modesAsked.push(menu);
 
 				return Promise.resolve(modeRows.length > 0 ? modeRows.shift() : 0);
 			}
 
-			asked.push({ title, labels, start });
+			asked.push(menu);
 
 			return Promise.resolve(rows.shift());
 		},
@@ -137,6 +142,15 @@ describe("pickModel", () => {
 		expect(asked.map(({ start }) => start)).toEqual([1, 1, 3]);
 	});
 
+	test("starts each menu on the choice it is given, not the saved model", async () => {
+		const from: SetupChoice = { mode: "api-key", provider: "openai", id: "model-b", effort: "low" };
+		const { io, asked } = scriptedIo([1, 1, 3]);
+
+		await pickModel(configWith(["anthropic", "openai"]), io, { from });
+
+		expect(asked.map(({ start }) => start)).toEqual([1, 1, 3]);
+	});
+
 	test("starts on the first row when the saved choice isn't listed", async () => {
 		const saved: ModelSetting = { mode: "api-key", provider: "openai", id: "retired", effort: "", price: NO_PRICE };
 		const { io, asked } = scriptedIo([0, 0]);
@@ -168,12 +182,12 @@ describe("pickModel", () => {
 		});
 
 		test.each([
-			["Quit", 3],
-			["Ctrl+C", undefined],
-		])("is cancelled by %s", async (_key, row) => {
+			["Quit", 3, "cancelled"],
+			["Ctrl+C", undefined, "interrupted"],
+		])("ends by %s", async (_key, row, result) => {
 			const { io, asked } = scriptedIo([], MODELS, TOOL_FACTS, [row]);
 
-			expect(await pickModel(configWith(["openai"]), io)).toEqual({ result: "cancelled" });
+			expect(await pickModel(configWith(["openai"]), io)).toEqual({ result });
 			expect(asked).toEqual([]);
 		});
 
@@ -384,10 +398,25 @@ describe("pickModel", () => {
 			expect(asked[0].labels).toEqual(["Try again", "Pick another run mode", "Quit"]);
 		});
 
-		test("quits on Ctrl+C", async () => {
+		test("is interrupted by Ctrl+C", async () => {
 			const { io } = scriptedIo([undefined], REFUSED);
 
-			expect(await pickModel(configWith(["openai"], SAVED), io)).toEqual({ result: "cancelled" });
+			expect(await pickModel(configWith(["openai"], SAVED), io)).toEqual({ result: "interrupted" });
+		});
+
+		test("offers and keeps the choice the pick started from, not the saved model", async () => {
+			const from: SetupChoice = { mode: "api-key", provider: "openai", id: "model-b", effort: "low" };
+			const { io, asked } = scriptedIo([2], REFUSED);
+
+			expect(await pickModel(configWith(["openai"], SAVED), io, { from })).toEqual({ result: "kept", choice: from });
+			expect(asked[0].labels).toEqual(["Try again", "Pick another run mode", "Use model-b (openai, API key)", "Quit"]);
+		});
+
+		test("ends with Back in place of Quit, which Esc chooses", async () => {
+			const { io, asked } = scriptedIo([3], REFUSED);
+
+			expect(await pickModel(configWith(["openai"], SAVED), io, { leave: "back" })).toEqual({ result: "cancelled" });
+			expect(asked[0]).toMatchObject({ labels: ["Try again", "Pick another run mode", "Use model-a (openai, API key)", "Back"], back: 3 });
 		});
 
 		test("names an empty list", async () => {
@@ -403,10 +432,10 @@ describe("pickModel", () => {
 		["provider", [undefined]],
 		["model", [0, undefined]],
 		["effort", [0, 0, undefined]],
-	])("is cancelled at the %s menu", async (_menu, rows) => {
+	])("is interrupted by Ctrl+C at the %s menu", async (_menu, rows) => {
 		const { io } = scriptedIo(rows);
 
-		expect(await pickModel(configWith(["anthropic", "openai"]), io)).toEqual({ result: "cancelled" });
+		expect(await pickModel(configWith(["anthropic", "openai"]), io)).toEqual({ result: "interrupted" });
 	});
 });
 
@@ -465,17 +494,17 @@ describe("the Sign-in menu", () => {
 		const { io, asked, warnings } = scriptedIo([undefined], MODELS, TOOL_FACTS, [2]);
 		const used = withPlanLogin(io, NO_PLAN);
 
-		expect(await pickModel(configWith([]), io)).toEqual({ result: "cancelled" });
+		expect(await pickModel(configWith([]), io)).toEqual({ result: "interrupted" });
 		expect(warnings[0]).toMatch(/^anthropic can't sign in\. No Claude plan is logged in\. No API key for anthropic/);
 		expect(asked[0].title).toBe("What now?");
 		expect(used).toEqual([]);
 	});
 
-	test("a cancel in the menu cancels the pick", async () => {
+	test("Ctrl+C in the menu interrupts the pick", async () => {
 		const { io } = scriptedIo([undefined], MODELS, TOOL_FACTS, [2]);
 		const used = withPlanLogin(io, PLAN_READY);
 
-		expect(await pickModel(configWith(["anthropic"]), io)).toEqual({ result: "cancelled" });
+		expect(await pickModel(configWith(["anthropic"]), io)).toEqual({ result: "interrupted" });
 		expect(used).toEqual([]);
 	});
 });

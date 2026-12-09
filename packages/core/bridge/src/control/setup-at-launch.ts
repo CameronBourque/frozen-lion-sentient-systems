@@ -37,7 +37,8 @@ async function applySavedSetup({ control, started: { config, path }, providers, 
 // With --end-turn-only, the control layer applies its setup as it is made.
 // With --mcp, the MCP client plays the turns, so a model playing them too
 // would act on the same turn and cost model calls. The window applies its own
-// setups. Returns false when the person quits the picker.
+// setups. Returns false when the person leaves the picker, with Quit or
+// Ctrl+C.
 export async function setUpAtLaunch(launch: LaunchSetup): Promise<boolean> {
 	const { started, ask, logger } = launch;
 
@@ -52,7 +53,9 @@ export async function setUpAtLaunch(launch: LaunchSetup): Promise<boolean> {
 	}
 
 	if (ask !== undefined) {
-		return pickSetup(launch.control, started.config, { ask, providers: launch.providers, facts: launch.facts, warn: (text) => logger.warn("model_warning", text), debug: (event, text) => logger.debug(event, text) });
+		const picked = await pickSetup(launch.control, started.config, { ask, providers: launch.providers, facts: launch.facts, warn: (text) => logger.warn("model_warning", text), debug: (event, text) => logger.debug(event, text) });
+
+		return picked === "applied";
 	}
 
 	await applySavedSetup(launch);

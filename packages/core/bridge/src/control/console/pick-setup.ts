@@ -1,26 +1,28 @@
-// Picks a setup with the picker's menus and applies it, so a console start
-// plays it. docs/design/core/picker.md has the design.
+// Picks a setup with the picker's menus and applies it, at launch and from
+// the console. docs/design/core/picker.md has the design.
 
 import type { Config } from "../../config.js";
-import { type PickerIo, pickModel } from "../../model/picker.js";
+import { type PickOptions, type PickerIo, pickModel } from "../../model/picker.js";
 import type { Control } from "../runs.js";
 
-// A new pick is saved, and a kept one isn't. A choice that can't play warns
-// with the reasons, and the picker asks again. Returns false when the person
-// quits the picker.
-export async function pickSetup(control: Pick<Control, "applySetup">, config: Config, io: PickerIo): Promise<boolean> {
-	for (;;) {
-		const picked = await pickModel(config, io);
+// How a pick ended: applied, left with Quit or Back, or Ctrl+C.
+export type PickOutcome = "applied" | "cancelled" | "interrupted";
 
-		if (picked.result === "cancelled") {
-			return false;
+// A new pick is saved, and a kept one isn't. A choice that can't play warns
+// with the reasons, and the picker asks again.
+export async function pickSetup(control: Pick<Control, "applySetup">, config: Config, io: PickerIo, options: Partial<PickOptions> = {}): Promise<PickOutcome> {
+	for (;;) {
+		const picked = await pickModel(config, io, options);
+
+		if (picked.result === "cancelled" || picked.result === "interrupted") {
+			return picked.result;
 		}
 
 		const { choice } = picked;
 		const applied = await control.applySetup(choice, { save: picked.result === "picked" });
 
 		if (applied.ok) {
-			return true;
+			return "applied";
 		}
 
 		io.warn(`${choice.provider} ${choice.id} can't play, so pick again: ${applied.errors.join(". ")}`);

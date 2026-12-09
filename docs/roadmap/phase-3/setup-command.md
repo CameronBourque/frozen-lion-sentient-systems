@@ -11,7 +11,9 @@ Make setup its own command, so a start only plays what is set up and the setup c
 
    Remove the question that asks whether to keep the model after a stop, and `src/model/choose.ts`. Commit: `refactor(core): set up at launch apart from the start`.
 3. **Start.** Remove the `setup` phase, since the picker no longer asks inside a start. A bridge with no setup applied is `idle`, and `start` is off with the reason in `actions`. Commit: `feat(core): start only a run that is set up`.
-4. **Edit key.** Add the `e` key to the console while no run plays. It walks the picker from the applied setup and applies the result. Commit: `feat(core): edit the setup with a key in the console`.
+4. **Picker start.** `pickModel` starts from a given choice, ends with **Quit** or **Back**, and tells Ctrl+C apart from leaving. Commit: `refactor(core): start the picker from a given setup`.
+5. **Run mode start.** The **Run mode** menu starts on the mode of the choice the pick starts from, as the other menus do. Commit: `feat(core): start the run mode menu on the setup's mode`.
+6. **Edit key.** Add the `e` key to the console while no run plays. It walks the picker from the applied setup and applies the result. **Back** keeps the setup. Commit: `feat(core): edit the setup with a key in the console`.
 
 ## Done when
 

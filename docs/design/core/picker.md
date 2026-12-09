@@ -6,13 +6,18 @@ How you pick the run mode, provider, model, and effort when the bridge starts, a
 
 When the bridge starts, `setUpAtLaunch` in `src/control/setup-at-launch.ts` sets up the agents by its flags:
 
-- In a terminal, `pickSetup` in `src/control/console/pick-setup.ts` runs the picker and applies its choice with `applySetup`, as the [applied setup](bridge-window/setup.md#applied-setup) describes. A choice that can't play warns with the reasons, and the picker asks again. Quitting the picker quits the bridge.
+- In a terminal, `pickSetup` in `src/control/console/pick-setup.ts` runs the picker and applies its choice with `applySetup`, as the [applied setup](bridge-window/setup.md#applied-setup) describes. A choice that can't play warns with the reasons, and the picker asks again.
+- `pickSetup` says whether the choice was applied, the person left, or Ctrl+C was pressed. At launch, the last two quit the bridge.
 - Without a terminal, it applies the saved model in its own run mode, or logs why the saved model can't play.
 - With `--mcp`, `--end-turn-only`, or `--window`, it runs no picker. With `--mcp`, the MCP client plays the turns, as [turn-loop/](../agents/turn-loop/turn-signal.md) says.
 
-`pickModel` returns a [setup choice](setup-module.md#check), or that the user cancelled. The choice has no price, and names the sign-in in a mode with a [plan login](#plan-login).
+`pickModel` returns a [setup choice](setup-module.md#check), `cancelled` when the user left with **Quit** or **Back**, or `interrupted` on Ctrl+C. The choice has no price, and names the sign-in in a mode with a [plan login](#plan-login).
 
-In a terminal, `pickModel(config, io)` in `src/model/picker.ts` first asks for the **Run mode**, from `RUN_MODES` in `src/model/providers/provider.ts`, as [run-modes.md](run-modes.md#picker) describes. It reads each menu's rows from the [setup module](setup-module.md). Then it asks these menus, each starting on the saved choice:
+`pickModel(config, io, options)` in `src/model/picker.ts` takes `from`, the choice the pick starts from, which is the saved model by default.
+
+`leave` names the last row of **Run mode** and **What now?**: **Quit** by default, or **Back**, which Esc chooses too. `config.model` stays the file's model, whose prices the list reads.
+
+In a terminal, `pickModel` first asks for the **Run mode**, from `RUN_MODES` in `src/model/providers/provider.ts`, as [run-modes.md](run-modes.md#picker) describes. It reads each menu's rows from the [setup module](setup-module.md). Then it asks these menus, each starting on `from`:
 
 1. **Provider**, from the providers that can play in the run mode. With only one, the picker skips this menu, unless it needs a sign-in.
 2. **Model**, from the provider's list, by name, ID, and price. Any other mode shows no price and leaves it unset.
@@ -28,11 +33,11 @@ The model menu lists the provider's models from its own API, as [model-client.md
 
 That drops speech, image, embedding, and realtime models, which OpenRouter lists without tools or not at all. When OpenRouter's list can't be read and there is no cache, the menu lists every model, with a warning.
 
-Once a new pick is applied, the bridge saves it and its run mode to `model` in the config file with `saveModel`, which keeps the file's comments. A saved model that you keep isn't written again. Ctrl+C in a menu exits the bridge.
+Once a new pick is applied, the bridge saves it and its run mode to `model` in the config file with `saveModel`, which keeps the file's comments. A saved model that you keep isn't written again. At launch, Ctrl+C in a menu exits the bridge.
 
-When the list fails, the picker logs a warning and asks what to do: pick another provider, or try again when only one can play, pick another run mode, use the saved model, or quit.
+When the list fails, the picker logs a warning and asks what to do: pick another provider, or try again when only one can play, pick another run mode, use `from`, or leave.
 
-The first row is never the saved model, and the saved model is a row only when it can play in its own [run mode](run-modes.md#picker), which the row names.
+The first row is never `from`, and `from` is a row only when it can play in its own [run mode](run-modes.md#picker), which the row names.
 
 `askMenu` in `src/model/menu.ts` draws a menu that the arrow keys and Enter answer. It reads them with `readKeys`, which the [console](bridge-window/console.md)'s keys share. Page Up, Page Down, Home, and End jump. A list longer than 5 rows scrolls in a window, with a marker when there are more rows above or below.
 

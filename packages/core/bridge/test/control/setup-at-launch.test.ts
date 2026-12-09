@@ -44,7 +44,7 @@ describe("setUpAtLaunch", () => {
 		expect(setup.control.applySetup).not.toHaveBeenCalled();
 	});
 
-	test("in a terminal, applies the picker's choice, and is false when the person quits", async () => {
+	test("in a terminal, applies the picker's choice, and is false on Ctrl+C", async () => {
 		const picked = launch({ ask: () => Promise.resolve(0) });
 		const quit = launch({ ask: () => Promise.resolve(undefined) });
 

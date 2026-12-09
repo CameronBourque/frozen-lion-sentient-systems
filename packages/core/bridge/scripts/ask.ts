@@ -65,7 +65,7 @@ async function main(): Promise<void> {
 	// it ends.
 	closeKeys(terminal);
 
-	if (chosen.result === "cancelled") {
+	if (chosen.result === "cancelled" || chosen.result === "interrupted") {
 		return;
 	}
 
