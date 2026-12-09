@@ -14,7 +14,7 @@ Set up the agent in the window with one form that you fill in and save at once. 
    The form lists every limit, from the config value or blank for -1, with the cost limits only in API key mode. Commit: `feat(core): enter an API key and limits in the setup form`.
 3. **Sign-in.** **Sign in with ChatGPT** calls `POST /sign-in`, with the **Keep me signed in on this computer** checkbox, and the form shows that it waits for the browser. Once the sign-in ends, the form lists the models.
 
-   The Agent SDK mode shows whether the Claude plan is logged in. Commit: `feat(core): sign in from the bridge window's setup form`.
+   In the Agent SDK mode, the form shows whether the Claude plan is logged in, from `GET /sign-in-options`. Commit: `feat(core): sign in from the bridge window's setup form`.
 
 ## Done when
 

@@ -2,6 +2,13 @@
 
 How you pick the run mode, provider, model, and effort when the bridge starts, and where the model's price comes from. Part of the [model client](model-client.md).
 
+## Setup module
+
+`src/model/setup.ts` holds the choices that the picker's menus and the [window's form](bridge-window/setup.md) both offer, apart from how either asks:
+
+- `setupOptions(config, providers)` lists each run mode with its providers, whether each is ready, the reason when it isn't, and its sign-in label when it signs in through the browser. It reads no model list and checks no plan login.
+- `signInOptions(config, providers, mode, provider)` lists the plan login and the API key for one provider's mode, each ready or with its reason, as [plan login](#plan-login) describes.
+
 ## Menus
 
 When the bridge starts, `chooseModel` in `src/model/choose.ts` runs the picker in a terminal, or checks the saved model without one.
@@ -88,6 +95,7 @@ A new provider with a plan login of its own adds a `planLogin` to its mode, and 
 
 | Decision | Reason |
 | --- | --- |
+| The setup module checks a plan login only for the chosen provider | The Agent SDK's check opens a session, which starts Claude Code. Checking it in `setupOptions` would hold up the **Run mode** menu and each open of the window's form |
 | Raw mode stays on for the session, not one read | Turning raw mode off and on around each key left the Windows console echoing the keys after a few presses,. No reader got a key again, and Ctrl+C no longer stopped the bridge. A probe that kept raw mode on read every key |
 | Esc chooses a menu's **Back** row, and Ctrl+C still cancels | In the console, Ctrl+C stops the run and exits, so a menu opened during a run can't use it to go back. A menu without **Back** ignores Esc, so a stray Esc never closes the picker |
 | You pick the model, with no model table in the repo | Models change faster than releases. The providers' own lists are current, and no one has to keep a table up to date |

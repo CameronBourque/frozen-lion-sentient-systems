@@ -6,7 +6,9 @@ import { type Config, type Effort, type ModelSetting, NO_PRICE, type Price, type
 import type { ModelInfo } from "./list-models.js";
 import type { Ask } from "./menu.js";
 import { type Facts, type FactsResult, callsTools, effortsFor, priceFor, priceLabel } from "./model-facts.js";
-import { type ModeSupport, type ProviderDef, RUN_MODES, type Ready, type RunMode, type RunModeRow, type SignInChoice, runModeLabel } from "./providers/provider.js";
+import type { ModeSupport, PlanLogin, ProviderDef, Ready, RunMode } from "./providers/provider.js";
+import { runModeLabel } from "./providers/provider.js";
+import { type RunModeOption, setupOptions, signInOptions } from "./setup.js";
 import { hasPrice } from "./usage.js";
 
 export interface PickerIo {
@@ -34,31 +36,33 @@ interface Offered {
 	label: string;
 }
 
+// setupOptions lists every run mode.
+function modeOption(config: Config, providers: ProviderDef[], mode: RunMode): RunModeOption {
+	return setupOptions(config, providers).find((option) => option.mode === mode) as RunModeOption;
+}
+
 // The providers that can play in a run mode. One that signs in is offered
 // while signed out too, since picking it signs in.
 function offeredProviders(config: Config, providers: ProviderDef[], mode: RunMode): Offered[] {
-	return providers.flatMap<Offered>(({ name, modes }) => {
-		const support = modes[mode];
+	return modeOption(config, providers, mode).providers.flatMap<Offered>(({ name, ready, signIn }) => {
+		// setupOptions lists only the providers that have the mode.
+		const support = providers.find((provider) => provider.name === name)?.modes[mode] as ModeSupport;
 
-		if (support === undefined) {
-			return [];
-		}
-
-		if (support.ready(config).ok) {
+		if (ready.ok) {
 			return [{ name, mode: support, ready: true, label: name }];
 		}
 
-		return support.signIn === undefined ? [] : [{ name, mode: support, ready: false, label: support.signIn.label }];
+		return signIn === undefined ? [] : [{ name, mode: support, ready: false, label: signIn }];
 	});
+}
+
+function reasons(readies: Ready[]): string[] {
+	return readies.flatMap((ready) => ready.ok ? [] : [ready.reason]);
 }
 
 // Why each provider that has a run mode can't play in it.
 function notReadyReasons(config: Config, providers: ProviderDef[], mode: RunMode): string[] {
-	return providers.flatMap(({ modes }) => {
-		const ready = modes[mode]?.ready(config);
-
-		return ready?.ok === false ? [ready.reason] : [];
-	});
+	return reasons(modeOption(config, providers, mode).providers.map(({ ready }) => ready));
 }
 
 // Only the API key mode pays per token. A plan has no price per token, and an
@@ -131,37 +135,37 @@ function usableModels(models: ModelInfo[], provider: Provider, fetched: FactsRes
 
 // Asks for the run mode until the user picks one that a provider has, or
 // quits. Quit is the last row, after the modes.
-async function askRunMode(io: PickerIo): Promise<RunModeRow | undefined> {
-	const available = (mode: RunMode) => io.providers.some(({ modes }) => modes[mode] !== undefined);
-	const labels = RUN_MODES.map(({ mode, label }) => available(mode) ? label : `${label} (not available yet)`);
+async function askRunMode(config: Config, io: PickerIo): Promise<RunModeOption | undefined> {
+	const options = setupOptions(config, io.providers);
+	const labels = options.map(({ label, providers }) => providers.length > 0 ? label : `${label} (not available yet)`);
 	const row = await io.ask("Run mode", [...labels, "Quit"], 0);
 
-	if (row === undefined || row === RUN_MODES.length) {
+	if (row === undefined || row === options.length) {
 		return undefined;
 	}
 
-	const chosen = RUN_MODES[row];
+	const chosen = options[row];
 
-	if (!available(chosen.mode)) {
+	if (chosen.providers.length === 0) {
 		io.warn(`${chosen.label} isn't available yet, so pick another run mode`);
 
-		return askRunMode(io);
+		return askRunMode(config, io);
 	}
 
 	return chosen;
 }
 
 export async function pickModel(config: Config, io: PickerIo): Promise<PickResult> {
-	const run = await askRunMode(io);
+	const run = await askRunMode(config, io);
 
 	if (run === undefined) {
 		return { result: "cancelled" };
 	}
 
 	if (offeredProviders(config, io.providers, run.mode).length === 0) {
-		const reasons = notReadyReasons(config, io.providers, run.mode);
+		const why = notReadyReasons(config, io.providers, run.mode);
 
-		io.warn(`No provider can play in ${run.label}, so pick another run mode or Quit. ${reasons.join(". ")}`);
+		io.warn(`No provider can play in ${run.label}, so pick another run mode or Quit. ${why.join(". ")}`);
 
 		return pickModel(config, io);
 	}
@@ -190,7 +194,7 @@ async function pickProvider(config: Config, io: PickerIo, runMode: RunMode): Pro
 		return pickAfterFailure(config, io, runMode);
 	}
 
-	const chosen = await chooseSignIn(config, io, provider, mode);
+	const chosen = await chooseSignIn(config, io, runMode, provider, mode.planLogin);
 
 	if (chosen === "cancelled") {
 		return { result: "cancelled" };
@@ -219,33 +223,27 @@ async function pickProvider(config: Config, io: PickerIo, runMode: RunMode): Pro
 	return pickAfterFailure(config, io, runMode);
 }
 
-const SIGN_INS: SignInChoice[] = ["plan", "api-key"];
-
 // A mode that can play on a plan's own login or on the provider's API key asks
-// which, when both are ready. The key is ready when the provider's API key
-// mode is, so the check is the same for every provider.
-async function chooseSignIn(config: Config, io: PickerIo, provider: Provider, mode: ModeSupport): Promise<Ready | "cancelled"> {
-	const login = mode.planLogin;
-
+// which, when both are ready.
+async function chooseSignIn(config: Config, io: PickerIo, runMode: RunMode, provider: Provider, login: PlanLogin | undefined): Promise<Ready | "cancelled"> {
 	if (login === undefined) {
 		return { ok: true };
 	}
 
-	const plan = await login.check();
-	const key = io.providers.find(({ name }) => name === provider)?.modes["api-key"]?.ready(config) ?? { ok: false, reason: `${provider} has no API key mode` };
+	const options = await signInOptions(config, io.providers, runMode, provider);
+	const ready = options.filter((option) => option.ready.ok);
+	const notReady = reasons(options.map((option) => option.ready));
 
-	if (!plan.ok && !key.ok) {
-		return { ok: false, reason: `${provider} can't sign in. ${plan.reason}. ${key.reason}` };
+	if (ready.length === 0) {
+		return { ok: false, reason: `${provider} can't sign in. ${notReady.join(". ")}` };
 	}
 
 	// Only one is ready here, so the reason is the other one's.
-	const skipped = plan.ok ? key : plan;
-
-	if (!skipped.ok) {
-		io.debug("sign_in_skipped", `Skipped the Sign-in menu: ${skipped.reason}`);
+	if (ready.length === 1) {
+		io.debug("sign_in_skipped", `Skipped the Sign-in menu: ${notReady[0]}`);
 	}
 
-	const choice = plan.ok && key.ok ? await askFor(io, "Sign-in", SIGN_INS, [login.label, "API key"], "plan") : plan.ok ? "plan" : "api-key";
+	const choice = ready.length > 1 ? await askFor(io, "Sign-in", ready.map((option) => option.choice), ready.map(({ label }) => label), "plan") : ready[0].choice;
 
 	if (choice === undefined) {
 		return "cancelled";

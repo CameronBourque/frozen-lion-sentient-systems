@@ -4,7 +4,9 @@ Serve the setup, the connection, the sign-in, and saved limits over the control 
 
 ## Tasks
 
-1. **Setup.** Add `GET /setup-options`, which returns `setupOptions`, and `GET /models` with the run mode and the provider, which returns `modelOptions`. Add `POST /setup` with the whole choice and `save`. Commit: `feat(core): set up the agent over the control API`.
+1. **Setup.** Add `GET /setup-options`, which returns `setupOptions`, and `GET /sign-in-options` and `GET /models`, each with the run mode and the provider, which return `signInOptions` and `modelOptions`.
+
+   Add `POST /setup` with the whole choice and `save`. Commit: `feat(core): set up the agent over the control API`.
 2. **API key.** Add `setApiKey(provider, key)` to the control layer, in place of `saveApiKey`, and `POST /api-key`, which calls it.
 
    The bridge holds the key in memory, so the provider is ready and its models list. `applySetup` with `save` writes the key to the config file. The key never goes into a log record. Commit: `feat(core): hold an API key before the setup is saved`.
