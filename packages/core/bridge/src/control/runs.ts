@@ -1,6 +1,6 @@
-// Starts and stops the agents' runs, and reports their status, for the console
-// and the bridge window alike. docs/design/core/bridge-window/runs.md has the
-// design.
+// Starts and stops the agents' runs, and reports their status with the session
+// and the game link, for the console and the bridge window alike.
+// docs/design/core/bridge-window/runs.md has the design.
 
 import { endTurnOnlyRunner } from "../agents/runners/end-turn-only-runner.js";
 import { runPause } from "../agents/pause.js";
@@ -38,9 +38,18 @@ export interface ControlContext {
 // and when agents can't play. paused while a run is held between its steps.
 export type RunPhase = "setup" | "idle" | "running" | "paused" | "stopping";
 
+// launching until the front end is attached, and quitting once the bridge
+// decides to exit, apart from the run's phase.
+export type BridgeSession = "launching" | "ready" | "quitting";
+
+// Connected between the tuner's handshake and the next disconnect.
+export type GameLink = "connected" | "disconnected";
+
 // model and mode are undefined until agents can play. turn is the last game
 // turn an agent's turn signal named. limits are the ones that apply now.
 export interface RunStatus {
+	session: BridgeSession;
+	game: GameLink;
 	phase: RunPhase;
 	model: Pick<ModelSetting, "provider" | "id" | "effort"> | undefined;
 	mode: RunMode | "end-turn-only" | undefined;
@@ -57,8 +66,9 @@ export interface RunStatus {
 // the core mod's events to the run's turns. onStatus calls the listener with
 // the status on each change, and returns a call that stops it. setLimits,
 // useConfigValue, and setTurns set the limits for the session, as limits.ts
-// says.
+// says. ready marks the front end attached, and does nothing after the launch.
 export interface Control extends Pick<SessionLimits, "setLimits" | "useConfigValue" | "setTurns"> {
+	ready: () => void;
 	start: () => Promise<boolean>;
 	stop: (reason: string) => Promise<void>;
 	pause: () => void;
@@ -79,6 +89,8 @@ export function createControl(context: ControlContext): Control {
 	let runner: AgentRunner | undefined;
 	let mode: RunStatus["mode"];
 	let phase: RunPhase = "setup";
+	let session: BridgeSession = "launching";
+	let game: GameLink = client.isConnected ? "connected" : "disconnected";
 	let turn: number | undefined;
 	// Each run counts its own spend, so a run's limits count from its start.
 	let runSpend = noSpend();
@@ -93,6 +105,8 @@ export function createControl(context: ControlContext): Control {
 	}
 
 	const status = (): RunStatus => ({
+		session,
+		game,
 		phase,
 		model: mode === undefined || mode === "end-turn-only" ? undefined : { provider: config.model.provider, id: config.model.id, effort: config.model.effort },
 		mode,
@@ -118,6 +132,21 @@ export function createControl(context: ControlContext): Control {
 		return () => listeners.delete(listener);
 	};
 
+	const setGame = (next: GameLink): void => {
+		game = next;
+		changed();
+	};
+
+	client.on("connected", () => setGame("connected"));
+	client.on("disconnected", () => setGame("disconnected"));
+
+	const ready = (): void => {
+		if (session === "launching") {
+			session = "ready";
+			changed();
+		}
+	};
+
 	// A quit after a stop that exits the bridge exits it once.
 	let exiting: Promise<void> | undefined;
 	// What follows a stop: the run goes idle, or the bridge exits. A bridge
@@ -136,6 +165,10 @@ export function createControl(context: ControlContext): Control {
 	// start resumes it. docs/design/agents/turn-loop/stopping.md has the
 	// design.
 	const stopRun = async (reason: string): Promise<void> => {
+		if (afterStop === "exit") {
+			session = "quitting";
+		}
+
 		setPhase("stopping");
 		logger.info("stopping", "Stopping once the Lua command in progress ends. Press Ctrl+C to exit at once.");
 		// Each turn waits for its Lua command, so the caller can close the
@@ -186,6 +219,12 @@ export function createControl(context: ControlContext): Control {
 
 	const quit = async (reason: string): Promise<void> => {
 		afterStop = "exit";
+
+		if (session !== "quitting") {
+			session = "quitting";
+			changed();
+		}
+
 		await stop(reason);
 		await exit();
 	};
@@ -353,5 +392,5 @@ export function createControl(context: ControlContext): Control {
 		void agents?.onEvent(event);
 	};
 
-	return { start, stop, pause, resume, quit, status, onStatus, onEvent, setLimits, useConfigValue, setTurns };
+	return { ready, start, stop, pause, resume, quit, status, onStatus, onEvent, setLimits, useConfigValue, setTurns };
 }

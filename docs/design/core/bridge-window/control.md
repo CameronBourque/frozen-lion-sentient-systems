@@ -8,7 +8,8 @@ The bridge code that the window and the console share, and the localhost API tha
 
 The control layer has these calls:
 
-- `status()`, a snapshot: the phase (`setup`, `idle`, `running`, `paused`, or `stopping`), the model and run mode, the turn, the turns left, the run's spend from `src/agents/spend.ts`, and the limits,
+- `status()`, a snapshot: the [session](#session-and-game-link), the game link, the run's phase (`setup`, `idle`, `running`, `paused`, or `stopping`), the model and run mode, the turn, the turns left, the run's spend from `src/agents/spend.ts`, and the limits,
+- `ready()`, which marks the front end attached, as the [session](#session-and-game-link) describes,
 - `start()`, which starts a run from the turn in progress, as [runs.md](runs.md) describes,
 - `pause()` and `resume()`, which hold the run between its steps and play it on, as the [pause](../../agents/turn-loop/stopping.md#pause) describes, and do nothing in any other phase,
 - `stop()`, which stops the run as the stop key does, also while it is paused, does nothing when no run plays, and resolves once the run has stopped,
@@ -21,6 +22,15 @@ The control layer has these calls:
 Both set what follows a stop: the run goes idle, or the bridge exits. A `quit()` during a stop in progress changes it to the exit. A stop that leads to the exit calls `exit` before the run goes idle, so the status never shows `idle` before the bridge closes.
 
 It also sends events: each status change and each log record at the config file's `logLevel` or quieter.
+
+## Session and game link
+
+The status holds the bridge session and the game link apart from the run's phase, because each changes on its own. The game can drop during a run, and a quit can come in any phase.
+
+- **Session.** It is `launching` until `main.ts` calls `ready()`, once the front end is attached. The console is attached before the start at launch, since that start asks its picker. The window is attached once the control API listens, before the `READY` line. A second `ready()` does nothing.
+- The session is `quitting` from a `quit()`, and from the start of a stop that exits the bridge. It never goes back to `ready`.
+- **Game link.** It is `connected` between the tuner client's handshake and the next disconnect, from the client's `connected` and `disconnected` events, and `disconnected` the rest of the time.
+- The link changes nothing in a run. A run that starts while the game is away waits for it, as [runs.md](runs.md) describes.
 
 ## Control API
 
@@ -58,6 +68,8 @@ The token is 32 random hex characters, made on each start, and it never goes int
 | Decision | Reason |
 | --- | --- |
 | A paused run is a phase of its own, not a flag beside `running` | The status line, the keys, and **Start** each read one phase. A paused run can't be started again, and a stop ends it as it ends a run that plays |
+| The session and the game link are fields apart from the phase | A run can play while the game drops or the bridge quits. One phase for all three would need a value for each mix of them |
+| The session is `launching` until the front end is attached | A front end that isn't attached yet can't act on the status, so a status from before then says so in place of `ready` |
 | A stop reads what follows it, idle or the exit, when it ends | `exitAfterStop` and a quit both end in an exit, so one value covers both, and a quit during a stop still counts. A bridge that went idle before it exited printed status lines whose keys no longer did anything |
 | One control layer for the window and the console | Two front ends that each drive the bridge drift apart. With one layer, a new setting reaches both, and the tests cover it once |
 | The page talks to the bridge over localhost HTTP, not through Tauri's IPC | Each IPC call would need a Rust command that forwards it, so every new button would add Rust code. The console's control layer is already in the bridge |

@@ -609,7 +609,9 @@ describe("status", () => {
 		const { control: runs } = control();
 		const phases: string[] = [];
 
-		expect(runs.status()).toEqual({ phase: "setup", model: undefined, mode: undefined, turn: undefined, spend: { tokens: 0, cost: 0 }, limits: { turns: -1, turnsLeft: -1, spending: { tokensPerTurn: -1, tokensPerRun: -1, costPerTurn: -1, costPerRun: -1 }, overrides: [] } });
+		const noLimits = { turns: -1, turnsLeft: -1, spending: { tokensPerTurn: -1, tokensPerRun: -1, costPerTurn: -1, costPerRun: -1 }, overrides: [] };
+
+		expect(runs.status()).toEqual({ session: "launching", game: "connected", phase: "setup", model: undefined, mode: undefined, turn: undefined, spend: { tokens: 0, cost: 0 }, limits: noLimits });
 
 		runs.onStatus(({ phase }) => phases.push(phase));
 		await runs.start();
@@ -617,6 +619,72 @@ describe("status", () => {
 
 		expect(phases).toEqual(["setup", "running", "stopping", "idle"]);
 		expect(runs.status()).toMatchObject({ phase: "idle", model: undefined, mode: "end-turn-only" });
+	});
+
+	test("the session is ready once the front end is attached, and a second ready changes nothing", () => {
+		const { control: runs } = control();
+		const sessions: string[] = [];
+
+		runs.onStatus(({ session }) => sessions.push(session));
+		runs.ready();
+		runs.ready();
+
+		expect(sessions).toEqual(["ready"]);
+	});
+
+	test("a quit with no run makes the session quitting before the exit", async () => {
+		const { control: runs, exit } = control({ exitAfterStop: false });
+		const sessions: string[] = [];
+
+		exit.mockImplementation(() => {
+			sessions.push(runs.status().session);
+		});
+		runs.ready();
+		await runs.quit("q was pressed");
+
+		expect(sessions).toEqual(["quitting"]);
+	});
+
+	test("a quit during a run is quitting while the run stops, and a later ready changes nothing", async () => {
+		const { control: runs } = control({ exitAfterStop: false });
+		const statuses: Pick<RunStatus, "session" | "phase">[] = [];
+
+		runs.ready();
+		await runs.start();
+		runs.onStatus(({ session, phase }) => statuses.push({ session, phase }));
+		await runs.quit("q was pressed");
+		runs.ready();
+
+		expect(statuses).toEqual([{ session: "quitting", phase: "running" }, { session: "quitting", phase: "stopping" }, { session: "quitting", phase: "idle" }]);
+	});
+
+	test("a stop that exits the bridge is quitting, and one that keeps it open stays ready", async () => {
+		const exits = control();
+		const stays = control({ exitAfterStop: false });
+
+		for (const { control: runs } of [exits, stays]) {
+			runs.ready();
+			await runs.start();
+			await runs.stop("x was pressed");
+		}
+
+		expect(exits.control.status().session).toBe("quitting");
+		expect(stays.control.status().session).toBe("ready");
+	});
+
+	test("follows the game link as the game drops the client and it connects again", async () => {
+		const { control: runs } = control();
+		const links: string[] = [];
+
+		runs.onStatus(({ game: link }) => links.push(link));
+		await game.dropClient();
+		await vi.waitFor(() => expect(links).toEqual(["disconnected", "connected"]));
+	});
+
+	test("the game link starts disconnected before the game connects", () => {
+		client = new TunerClient();
+
+		expect(control().control.status().game).toBe("disconnected");
 	});
 
 	test("names the chosen model and run mode", async () => {

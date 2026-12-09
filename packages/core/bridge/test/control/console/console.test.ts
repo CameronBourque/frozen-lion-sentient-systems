@@ -12,6 +12,8 @@ const NO_LIMITS = { tokensPerTurn: -1, tokensPerRun: -1, costPerTurn: -1, costPe
 // A run of model-a on turn 42, with no limits and nothing spent.
 function runStatus(changes: Partial<RunStatus> = {}): RunStatus {
 	return {
+		session: "ready",
+		game: "connected",
 		phase: "running",
 		model: { provider: "openai", id: "model-a", effort: "" },
 		mode: "api-key",

@@ -11,6 +11,7 @@ The one name for each thing in this project, and what it means. Use these names 
 | Agent loop | The bridge code that runs an agent's turn. It sends the model a prompt and passes the model's tool calls to the MCP server | [turn-loop/](design/agents/turn-loop/README.md) |
 | Agent players mod | The feature mod that adds agents, the turn loop, spectator mode, the narrator panel, and messaging | [agents/](design/agents/README.md) |
 | Bridge | The external TypeScript program that connects to the tuner, runs the agent loop, and stores agent memory. It ships as one executable, and it is part of core | [bridge.md](design/core/bridge.md) |
+| Bridge session | One run of the bridge, from its launch to its exit. Its status is `launching`, `ready`, or `quitting`, apart from the run's phase | [control.md](design/core/bridge-window/control.md#session-and-game-link) |
 | Bridge window | The Tauri app that shows the bridge in a window and starts the bridge as its sidecar | [bridge-window/](design/core/bridge-window/README.md) |
 | Checkpoint ID | A UUID that a gameplay script writes into the save after each agent turn, so the bridge can restore the matching memory | [memory.md](design/memory.md#checkpoint-ids) |
 | Control layer | The bridge code in `src/control/` that the bridge window and the console both call to set up, start, and stop runs | [control.md](design/core/bridge-window/control.md) |
@@ -28,6 +29,7 @@ The one name for each thing in this project, and what it means. Use these names 
 | Exit line | The tagged line `GAME_EXIT <turn>` that the core mod prints when the player exits to the main menu | [design/core/mod/lines.md](design/core/mod/lines.md#exit-line) |
 | FireTuner | The SDK's debug program, `FireTuner2.exe`. The FireTuner protocol is the wire protocol it uses | [tuner/protocol.md](findings/tuner/protocol.md) |
 | Full-screen console | The console drawn on the terminal's whole screen, with a log pane that scrolls, a status bar, the key line at the bottom, and menus in a box | [full-screen-console.md](design/core/bridge-window/full-screen-console.md) |
+| Game link | The bridge's link to the game's tuner, `connected` after the handshake and `disconnected` the rest of the time | [control.md](design/core/bridge-window/control.md#session-and-game-link) |
 | Game review | The review after a game ends that finds turning points and blunders from the metrics lines and decision records, and writes lessons for you to review | [game-review.md](design/decision-support/game-review.md) |
 | Gate | The test at the end of a phase. It must pass before the next phase starts | [roadmap/](roadmap/README.md) |
 | Knowledge files | The concept guides, civ notes, opening books, personalities, and sweat level files that teach agents the game | [knowledge-files.md](design/knowledge-files.md) |

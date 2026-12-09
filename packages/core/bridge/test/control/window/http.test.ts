@@ -11,6 +11,8 @@ import { Logger } from "../../../src/log.js";
 
 const TOKEN = "0123456789abcdef0123456789abcdef";
 const STATUS: RunStatus = {
+	session: "ready",
+	game: "connected",
 	phase: "setup",
 	model: undefined,
 	mode: undefined,
