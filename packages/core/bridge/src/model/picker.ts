@@ -7,7 +7,7 @@ import type { Ask } from "./menu.js";
 import type { FactsResult } from "./model-facts.js";
 import type { ModeSupport, PlanLogin, ProviderDef, Ready, RunMode } from "./providers/provider.js";
 import { runModeLabel } from "./providers/provider.js";
-import { type ModelOption, type RunModeOption, isPricedMode, modelOptions, setupOptions, signInOptions } from "./setup.js";
+import { type ModelOption, type RunModeOption, checkSetup, isPricedMode, modelOptions, setupOptions, signInOptions } from "./setup.js";
 
 export interface PickerIo {
 	ask: Ask;
@@ -79,7 +79,7 @@ type AfterFailure = "provider" | "mode" | "use" | "quit";
 // may not be the one that failed.
 async function askAfterFailure(io: PickerIo, config: Config, offered: Offered[]): Promise<AfterFailure> {
 	const { mode, provider, id } = config.model;
-	const savedCanPlay = canPlay(config, offeredProviders(config, io.providers, mode));
+	const savedCanPlay = canPlay(config, io.providers);
 	const choices: AfterFailure[] = ["provider", "mode", ...(savedCanPlay ? ["use" as const] : []), "quit"];
 	const labels: Record<AfterFailure, string> = {
 		provider: offered.length > 1 ? "Pick another provider" : "Try again",
@@ -257,19 +257,18 @@ async function pickFromList(config: Config, io: PickerIo, runMode: RunMode, prov
 	return { result: "picked", mode: runMode, model: { mode: runMode, provider, id, effort, price: chosen.price } };
 }
 
-// A saved model can play when it is picked and its provider is ready.
-function canPlay(config: Config, offered: Offered[]): boolean {
-	const { provider, id } = config.model;
-
-	return provider !== "" && id !== "" && offered.some(({ name, ready }) => ready && name === provider);
+// The saved choice can play in its own run mode, with no list to check it by.
+function canPlay(config: Config, providers: ProviderDef[]): boolean {
+	return Object.keys(checkSetup(config, providers, config.model)).length === 0;
 }
 
 // Says why the saved choice can't play in its own run mode, which the bridge
 // uses without a terminal, or nothing when it can.
 export function savedModelWarning(config: Config, file: string, providers: ProviderDef[]): string | undefined {
 	const { mode, provider, id } = config.model;
+	const problems = Object.values(checkSetup(config, providers, config.model));
 
-	if (canPlay(config, offeredProviders(config, providers, mode))) {
+	if (problems.length === 0) {
 		return undefined;
 	}
 
@@ -277,8 +276,5 @@ export function savedModelWarning(config: Config, file: string, providers: Provi
 		return `No model is picked. Start the bridge in a terminal to pick one, or set model in ${file}`;
 	}
 
-	const ready = providers.find(({ name }) => name === provider)?.modes[mode]?.ready(config);
-	const reason = ready?.ok === false ? ready.reason : `${provider} has no ${runModeLabel(mode)} mode`;
-
-	return `${provider} ${id} can't play in ${runModeLabel(mode)} mode: ${reason}. Start the bridge in a terminal to fix it or pick another model`;
+	return `${provider} ${id} can't play in ${runModeLabel(mode)} mode: ${problems.join(". ")}. Start the bridge in a terminal to fix it or pick another model`;
 }

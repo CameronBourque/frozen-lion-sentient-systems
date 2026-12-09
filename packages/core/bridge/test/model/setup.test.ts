@@ -6,7 +6,7 @@ import { type Config, type ModelSetting, NO_PRICE } from "../../src/config.js";
 import type { ListResult } from "../../src/model/list-models.js";
 import type { FactsResult } from "../../src/model/model-facts.js";
 import type { CallModeSupport, PlanLogin, ProviderDef, Ready, RunMode } from "../../src/model/providers/provider.js";
-import { modelOptions, setupOptions, signInOptions } from "../../src/model/setup.js";
+import { type ModelOption, type SetupChoice, type SignInOption, checkSetup, modelOptions, setupOptions, signInOptions } from "../../src/model/setup.js";
 import { configWithKeys } from "./fake-providers.js";
 
 const READY: Ready = { ok: true };
@@ -252,5 +252,49 @@ describe("modelOptions", () => {
 		const listed = await modelOptions(configWithKeys({}), providers, "agent-sdk", "openai", () => Promise.resolve(FACTS));
 
 		expect(listed.ok && listed.models[0].efforts).toEqual([{ effort: "provider-default", label: "provider-default" }, { effort: "high", label: "high" }]);
+	});
+});
+
+const CHOICE: SetupChoice = { mode: "api-key", provider: "openai", id: "model-a", effort: "low" };
+
+const LISTED: ModelOption[] = [{ id: "model-a", label: "Model A", price: NO_PRICE, efforts: [{ effort: "provider-default", label: "provider-default" }, { effort: "low", label: "low" }] }];
+
+const SIGN_INS: SignInOption[] = [{ choice: "plan", label: "Claude plan", ready: NO_PLAN }, { choice: "api-key", label: "API key", ready: READY }];
+
+describe("checkSetup", () => {
+	const { providers } = listing(READY, MODELS);
+
+	test("finds nothing in a choice that can play", () => {
+		expect(checkSetup(configWithKeys({}), providers, CHOICE, { models: LISTED })).toEqual({});
+	});
+
+	test.each([
+		["no provider", { provider: "" }, { provider: "No provider is picked" }],
+		["a provider without the mode", { mode: "subscription" }, { provider: "openai has no Subscription token mode" }],
+		["no model", { id: "" }, { id: "No model is picked" }],
+		["a saved model that is gone", { id: "model-gone" }, { id: "openai lists no model model-gone that calls tools" }],
+		["no effort", { effort: "" }, { effort: "No effort is picked" }],
+		["an effort the model doesn't have", { effort: "high" }, { effort: "model-a has no high effort" }],
+	] as const)("names the field for %s", (_case, change, problems) => {
+		expect(checkSetup(configWithKeys({}), providers, { ...CHOICE, ...change }, { models: LISTED })).toEqual(problems);
+	});
+
+	test("gives the provider's reason when it isn't ready, beside the other fields", () => {
+		const notReady = listing(NO_KEY, MODELS).providers;
+
+		expect(checkSetup(configWithKeys({}), notReady, { ...CHOICE, id: "" })).toEqual({ provider: "No API key", id: "No model is picked" });
+	});
+
+	test("skips the model list and effort checks without the models", () => {
+		expect(checkSetup(configWithKeys({}), providers, { ...CHOICE, id: "model-gone", effort: "" })).toEqual({});
+	});
+
+	test("checks the sign-in against the sign-ins it is given", () => {
+		const config = configWithKeys({});
+
+		expect(checkSetup(config, providers, { ...CHOICE, signIn: "api-key" }, { signIns: SIGN_INS })).toEqual({});
+		expect(checkSetup(config, providers, { ...CHOICE, signIn: "plan" }, { signIns: SIGN_INS })).toEqual({ signIn: "No plan" });
+		expect(checkSetup(config, providers, CHOICE, { signIns: SIGN_INS })).toEqual({ signIn: "Pick Claude plan or API key" });
+		expect(checkSetup(config, providers, CHOICE, { signIns: [] })).toEqual({});
 	});
 });

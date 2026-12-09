@@ -167,3 +167,67 @@ function chosenPrice(saved: ModelSetting, provider: Provider, id: string, facts:
 
 	return Object.fromEntries(fields.map((field) => [field, saved.price[field] === UNSET ? listed[field] : saved.price[field]])) as Price;
 }
+
+// What a front end sets up: a model setting without its price, which the
+// model's option gives, and the sign-in for a mode with a plan login.
+export type SetupChoice = Omit<ModelSetting, "price"> & { signIn?: SignInChoice };
+
+// The reason for each field that can't play. An empty one can play.
+export type SetupProblems = Partial<Record<"provider" | "signIn" | "id" | "effort", string>>;
+
+// What the front end already fetched. Without the sign-ins or the models,
+// checkSetup skips their checks, so it never fetches.
+export interface Fetched {
+	signIns?: SignInOption[];
+	models?: ModelOption[];
+}
+
+export function checkSetup(config: Config, providers: ProviderDef[], choice: SetupChoice, { signIns, models }: Fetched = {}): SetupProblems {
+	return { ...providerProblem(config, providers, choice), ...signInProblem(choice, signIns), ...modelProblems(choice, models) };
+}
+
+function providerProblem(config: Config, providers: ProviderDef[], { mode, provider }: SetupChoice): SetupProblems {
+	if (provider === "") {
+		return { provider: "No provider is picked" };
+	}
+
+	const ready = providers.find(({ name }) => name === provider)?.modes[mode]?.ready(config) ?? { ok: false, reason: `${provider} has no ${runModeLabel(mode)} mode` };
+
+	return ready.ok ? {} : { provider: ready.reason };
+}
+
+function signInProblem({ signIn }: SetupChoice, signIns: SignInOption[] = []): SetupProblems {
+	if (signIns.length === 0) {
+		return {};
+	}
+
+	const picked = signIns.find(({ choice }) => choice === signIn);
+
+	if (picked === undefined) {
+		return { signIn: `Pick ${signIns.map(({ label }) => label).join(" or ")}` };
+	}
+
+	return picked.ready.ok ? {} : { signIn: picked.ready.reason };
+}
+
+function modelProblems({ provider, id, effort }: SetupChoice, models: ModelOption[] | undefined): SetupProblems {
+	if (id === "") {
+		return { id: "No model is picked" };
+	}
+
+	if (models === undefined) {
+		return {};
+	}
+
+	const model = models.find((option) => option.id === id);
+
+	if (model === undefined) {
+		return { id: `${provider} lists no model ${id} that calls tools` };
+	}
+
+	if (effort === "") {
+		return { effort: "No effort is picked" };
+	}
+
+	return model.efforts.some((option) => option.effort === effort) ? {} : { effort: `${id} has no ${effort} effort` };
+}

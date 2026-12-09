@@ -19,10 +19,26 @@ How the bridge lists the setup choices that the console's [picker](picker.md) an
 
 When OpenRouter's list fails, `modelOptions` still lists every model, with a warning. When the provider's list fails or keeps no model, it refuses with the reason.
 
+## Check
+
+A `SetupChoice` is the run mode, the provider, the model, the effort, and the sign-in for a mode with a plan login. It has no price, since the model's option gives it.
+
+`checkSetup(config, providers, choice, fetched)` returns the reason for each field that can't play, and an empty result when the choice can play:
+
+- the provider, when none is picked, it has no such mode, or the mode isn't ready,
+- the sign-in, when it isn't one of the sign-ins, or isn't ready,
+- the model, when none is picked or the list doesn't hold it,
+- the effort, when none is picked or the model doesn't offer it.
+
+`fetched` holds the sign-ins and the models that the front end already read. Without the sign-ins, `checkSetup` skips the sign-in check. Without the models, it skips the check that the list holds the model, and the effort check.
+
+`savedModelWarning` and the picker's **What now?** menu check the saved model this way, with neither.
+
 ## Decisions
 
 | Decision | Reason |
 | --- | --- |
 | The setup module checks a plan login only for the chosen provider | The Agent SDK's check opens a session, which starts Claude Code. Checking it in `setupOptions` would hold up the **Run mode** menu and each open of the window's form |
 | `modelOptions` refuses while the provider isn't ready | The provider's list needs its key or its plan's token. An empty key gets the provider's 401 in place of the reason, and the window shows the reason on the model and effort fields |
+| `checkSetup` checks only what it is given, and never fetches | The plan check opens an Agent SDK session, and the model list is a request to the provider. The front end has already read both for its menus or its form, and a launch without a terminal has neither |
 | The rules return data and warnings, and never ask | The picker asks in menus and the window in a form. Each reads the same options, so neither copies the rules |
