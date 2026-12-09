@@ -2,14 +2,12 @@
 // the bridge starts in a terminal. docs/design/core/run-modes.md and
 // docs/design/core/picker.md have the design.
 
-import { type Config, type Effort, type ModelSetting, NO_PRICE, type Price, type Provider, UNSET } from "../config.js";
-import type { ModelInfo } from "./list-models.js";
+import { type Config, type ModelSetting, NO_PRICE, type Provider } from "../config.js";
 import type { Ask } from "./menu.js";
-import { type Facts, type FactsResult, callsTools, effortsFor, priceFor, priceLabel } from "./model-facts.js";
+import type { FactsResult } from "./model-facts.js";
 import type { ModeSupport, PlanLogin, ProviderDef, Ready, RunMode } from "./providers/provider.js";
 import { runModeLabel } from "./providers/provider.js";
-import { type RunModeOption, setupOptions, signInOptions } from "./setup.js";
-import { hasPrice } from "./usage.js";
+import { type ModelOption, type RunModeOption, isPricedMode, modelOptions, setupOptions, signInOptions } from "./setup.js";
 
 export interface PickerIo {
 	ask: Ask;
@@ -65,38 +63,6 @@ function notReadyReasons(config: Config, providers: ProviderDef[], mode: RunMode
 	return reasons(modeOption(config, providers, mode).providers.map(({ ready }) => ready));
 }
 
-// Only the API key mode pays per token. A plan has no price per token, and an
-// API price would make cost limits stop runs that cost the user nothing more.
-function isPricedMode(mode: RunMode): boolean {
-	return mode === "api-key";
-}
-
-function modelLabel({ id, name }: ModelInfo, provider: Provider, facts: Facts, priced: boolean): string {
-	const named = name === id ? id : `${name} (${id})`;
-
-	return priced ? `${named}, ${priceLabel(priceFor(facts, provider, id))}` : named;
-}
-
-// Names the level that provider-default means, when OpenRouter says.
-function effortLabel(effort: Effort, defaultEffort: string | undefined): string {
-	return effort === "provider-default" && defaultEffort !== undefined ? `${effort} (${defaultEffort})` : effort;
-}
-
-// Each price the user saved for the same model wins, since they may have
-// entered it themselves. An unset one takes OpenRouter's, so a price saved
-// before the cache prices existed gains them.
-function chosenPrice(saved: ModelSetting, provider: Provider, id: string, facts: Facts): Price {
-	const listed = priceFor(facts, provider, id) ?? NO_PRICE;
-
-	if (provider !== saved.provider || id !== saved.id) {
-		return listed;
-	}
-
-	const fields = Object.keys(listed) as (keyof Price)[];
-
-	return Object.fromEntries(fields.map((field) => [field, saved.price[field] === UNSET ? listed[field] : saved.price[field]])) as Price;
-}
-
 // Asks one menu, starting on the saved choice, or on the first row when the
 // saved choice isn't in the list.
 async function askFor<T>(io: PickerIo, title: string, choices: readonly T[], labels: string[], saved: unknown): Promise<T | undefined> {
@@ -124,13 +90,6 @@ async function askAfterFailure(io: PickerIo, config: Config, offered: Offered[])
 	const row = await io.ask("What now?", choices.map((choice) => labels[choice]), 0);
 
 	return row === undefined ? "quit" : choices[row];
-}
-
-// The models that call tools. Without OpenRouter's facts there is nothing to
-// go on, so every model stays.
-function usableModels(models: ModelInfo[], provider: Provider, fetched: FactsResult): ModelInfo[] {
-	// A list that gives the efforts lists only the models its mode can play.
-	return fetched.ok ? models.filter(({ id, efforts }) => efforts !== undefined || callsTools(fetched.facts, provider, id)) : models;
 }
 
 // Asks for the run mode until the user picks one that a provider has, or
@@ -206,19 +165,17 @@ async function pickProvider(config: Config, io: PickerIo, runMode: RunMode): Pro
 		return pickAfterFailure(config, io, runMode);
 	}
 
-	const [listed, fetched] = await Promise.all([mode.listModels(config), io.facts()]);
+	const listed = await modelOptions(config, io.providers, runMode, provider, io.facts);
 
-	if (!fetched.ok) {
-		io.warn(`${fetched.error}, so the menu lists every model ${provider} has, with no prices`);
+	for (const warning of listed.warnings) {
+		io.warn(warning);
 	}
 
-	const models = listed.ok ? usableModels(listed.models, provider, fetched) : [];
-
-	if (models.length > 0) {
-		return pickFromList(config, io, runMode, provider, models, fetched);
+	if (listed.ok) {
+		return pickFromList(config, io, runMode, provider, listed.models);
 	}
 
-	io.warn(listed.ok ? `${provider} listed no models that call tools` : listed.error);
+	io.warn(listed.error);
 
 	return pickAfterFailure(config, io, runMode);
 }
@@ -277,34 +234,27 @@ async function pickAfterFailure(config: Config, io: PickerIo, runMode: RunMode):
 }
 
 // Asks for the model and the effort from a provider's list.
-async function pickFromList(config: Config, io: PickerIo, runMode: RunMode, provider: Provider, models: ModelInfo[], fetched: FactsResult): Promise<PickResult> {
+async function pickFromList(config: Config, io: PickerIo, runMode: RunMode, provider: Provider, models: ModelOption[]): Promise<PickResult> {
 	const saved = config.model;
-	const facts = fetched.ok ? fetched.facts : {};
 	const ids = models.map(({ id }) => id);
-	const priced = isPricedMode(runMode);
-	const labels = models.map((model) => modelLabel(model, provider, facts, priced));
-	const id = await askFor(io, `${provider} model`, ids, labels, saved.id);
+	const id = await askFor(io, `${provider} model`, ids, models.map(({ label }) => label), saved.id);
 
 	if (id === undefined) {
 		return { result: "cancelled" };
 	}
 
-	const listed = models[ids.indexOf(id)].efforts;
-	const { efforts, defaultEffort } = listed === undefined ? effortsFor(facts, provider, id) : { efforts: listed, defaultEffort: undefined };
-	const effortLabels = efforts.map((effort) => effortLabel(effort, defaultEffort));
-	const effort = await askFor(io, "Effort", efforts, effortLabels, saved.effort);
+	const chosen = models[ids.indexOf(id)];
+	const effort = await askFor(io, "Effort", chosen.efforts.map(({ effort }) => effort), chosen.efforts.map(({ label }) => label), saved.effort);
 
 	if (effort === undefined) {
 		return { result: "cancelled" };
 	}
 
-	const price = priced ? chosenPrice(saved, provider, id, facts) : NO_PRICE;
-
-	if (priced && fetched.ok && !hasPrice(price)) {
-		io.warn(`OpenRouter lists no price for ${id}, so the log shows no cost. Set model.price in the config file to see it`);
+	if (chosen.warning !== undefined) {
+		io.warn(chosen.warning);
 	}
 
-	return { result: "picked", mode: runMode, model: { mode: runMode, provider, id, effort, price } };
+	return { result: "picked", mode: runMode, model: { mode: runMode, provider, id, effort, price: chosen.price } };
 }
 
 // A saved model can play when it is picked and its provider is ready.

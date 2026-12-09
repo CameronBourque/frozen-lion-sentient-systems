@@ -78,15 +78,18 @@ function scriptedIo(rows: (number | undefined)[], list: ListResult | ListResult[
 	return { io, asked, modesAsked, warnings, debugs, listed };
 }
 
-// A plan mode for openai only, which records each sign-in.
+// A plan mode for openai only, which records each sign-in. A sign-in that
+// works makes it ready, as saving the tokens does.
 function withPlan(io: PickerIo, ready: boolean, signedIn: SecretResult = { ok: true, secret: "token" }): string[] {
 	const signIns: string[] = [];
+	let isReady = ready;
 	const plan: CallModeSupport = {
-		ready: () => ready ? { ok: true } : { ok: false, reason: "Not signed in" },
+		ready: () => isReady ? { ok: true } : { ok: false, reason: "Not signed in" },
 		signIn: {
 			label: "Continue with ChatGPT",
 			run: () => {
 				signIns.push("openai");
+				isReady ||= signedIn.ok;
 
 				return Promise.resolve(signedIn);
 			},

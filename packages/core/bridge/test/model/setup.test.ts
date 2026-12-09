@@ -1,9 +1,12 @@
 // Tests for model/setup.ts, with fake providers whose modes say whether they
-// are ready, and a plan login that counts its checks.
+// are ready, a plan login that counts its checks, and fake model lists.
 
 import { describe, expect, test } from "vitest";
-import type { CallModeSupport, PlanLogin, ProviderDef, Ready } from "../../src/model/providers/provider.js";
-import { setupOptions, signInOptions } from "../../src/model/setup.js";
+import { type Config, type ModelSetting, NO_PRICE } from "../../src/config.js";
+import type { ListResult } from "../../src/model/list-models.js";
+import type { FactsResult } from "../../src/model/model-facts.js";
+import type { CallModeSupport, PlanLogin, ProviderDef, Ready, RunMode } from "../../src/model/providers/provider.js";
+import { modelOptions, setupOptions, signInOptions } from "../../src/model/setup.js";
 import { configWithKeys } from "./fake-providers.js";
 
 const READY: Ready = { ok: true };
@@ -121,5 +124,133 @@ describe("signInOptions", () => {
 
 		expect(await signInOptions(configWithKeys({}), fakeProviders(login), runMode, provider)).toEqual([]);
 		expect(checks()).toBe(0);
+	});
+});
+
+const MODELS: ListResult = { ok: true, models: [{ id: "model-a", name: "Model A" }, { id: "model-b", name: "model-b" }] };
+
+const TOOLS = { supported_parameters: ["tools"], reasoning: {} };
+
+// model-a has a price and names its default effort, and model-b has neither.
+const FACTS: FactsResult = {
+	ok: true,
+	facts: {
+		"openai/model-a": { ...TOOLS, pricing: { prompt: "0.000003", completion: "0.000015", input_cache_read: "0.0000003" }, reasoning: { supported_efforts: ["low", "high"], default_effort: "high" } },
+		"openai/model-b": TOOLS,
+	},
+};
+
+const FACTS_FAILED: FactsResult = { ok: false, error: "OpenRouter's model list answered with 503" };
+
+// openai in the given mode, ready or not, with a list that counts its calls.
+function listing(ready: Ready, list: ListResult, runMode: RunMode = "api-key"): { providers: ProviderDef[]; calls: () => number } {
+	let calls = 0;
+
+	const listModels = () => {
+		calls += 1;
+
+		return Promise.resolve(list);
+	};
+
+	return { providers: [{ name: "openai", modes: { [runMode]: mode(ready, { listModels }) } }], calls: () => calls };
+}
+
+function savedConfig(model: ModelSetting): Config {
+	return { ...configWithKeys({}), model };
+}
+
+describe("modelOptions", () => {
+	test("lists each model with its label, price, and efforts in API key mode", async () => {
+		const { providers } = listing(READY, MODELS);
+		const listed = await modelOptions(configWithKeys({}), providers, "api-key", "openai", () => Promise.resolve(FACTS));
+
+		expect(listed).toEqual({
+			ok: true,
+			warnings: [],
+			models: [
+				{
+					id: "model-a",
+					label: "Model A (model-a), $3 in, $15 out per million tokens",
+					price: { input: 3, output: 15, cacheRead: 0.3, cacheWrite: -1 },
+					efforts: [{ effort: "provider-default", label: "provider-default (high)" }, { effort: "low", label: "low" }, { effort: "high", label: "high" }],
+				},
+				expect.objectContaining({ id: "model-b", label: "model-b, no price", price: NO_PRICE, warning: "OpenRouter lists no price for model-b, so the log shows no cost. Set model.price in the config file to see it" }) as unknown,
+			],
+		});
+	});
+
+	test("shows no price and gives no warning outside API key mode", async () => {
+		const { providers } = listing(READY, MODELS, "subscription");
+		const listed = await modelOptions(configWithKeys({}), providers, "subscription", "openai", () => Promise.resolve(FACTS));
+
+		expect(listed.ok && listed.models.map(({ label, price, warning }) => ({ label, price, warning }))).toEqual([
+			{ label: "Model A (model-a)", price: NO_PRICE, warning: undefined },
+			{ label: "model-b", price: NO_PRICE, warning: undefined },
+		]);
+	});
+
+	test("keeps each price the user saved for the same model, and fills the blank ones", async () => {
+		const saved: ModelSetting = { mode: "api-key", provider: "openai", id: "model-a", effort: "", price: { input: 1, output: 2, cacheRead: -1, cacheWrite: -1 } };
+		const { providers } = listing(READY, MODELS);
+		const listed = await modelOptions(savedConfig(saved), providers, "api-key", "openai", () => Promise.resolve(FACTS));
+
+		expect(listed.ok && listed.models[0].price).toEqual({ input: 1, output: 2, cacheRead: 0.3, cacheWrite: -1 });
+	});
+
+	test("refuses with the reason, and fetches nothing, while the provider isn't ready", async () => {
+		const { providers, calls } = listing(NO_KEY, MODELS);
+		let factsRead = 0;
+
+		const facts = () => {
+			factsRead += 1;
+
+			return Promise.resolve(FACTS);
+		};
+
+		expect(await modelOptions(configWithKeys({}), providers, "api-key", "openai", facts)).toEqual({ ok: false, error: "No API key", warnings: [] });
+		expect([calls(), factsRead]).toEqual([0, 0]);
+	});
+
+	test("refuses a provider without the mode", async () => {
+		const { providers } = listing(READY, MODELS);
+
+		expect(await modelOptions(configWithKeys({}), providers, "subscription", "openai", () => Promise.resolve(FACTS))).toEqual({ ok: false, error: "openai has no Subscription token mode", warnings: [] });
+	});
+
+	test("refuses with the list's error, and warns when OpenRouter's list fails too", async () => {
+		const { providers } = listing(READY, { ok: false, error: "openai answered the model list with 401" });
+
+		expect(await modelOptions(configWithKeys({}), providers, "api-key", "openai", () => Promise.resolve(FACTS_FAILED))).toEqual({
+			ok: false,
+			error: "openai answered the model list with 401",
+			warnings: ["OpenRouter's model list answered with 503, so the menu lists every model openai has, with no prices"],
+		});
+	});
+
+	test("keeps only the models that call tools, and refuses when none does", async () => {
+		const { providers } = listing(READY, MODELS);
+		const facts: FactsResult = { ok: true, facts: { "openai/model-b": TOOLS } };
+		const listed = await modelOptions(configWithKeys({}), providers, "api-key", "openai", () => Promise.resolve(facts));
+
+		expect(listed.ok && listed.models.map(({ id }) => id)).toEqual(["model-b"]);
+		expect(await modelOptions(configWithKeys({}), providers, "api-key", "openai", () => Promise.resolve({ ok: true, facts: {} }))).toEqual({ ok: false, error: "openai listed no models that call tools", warnings: [] });
+	});
+
+	test("lists every model with no price or price warning when OpenRouter's list fails", async () => {
+		const { providers } = listing(READY, MODELS);
+		const listed = await modelOptions(configWithKeys({}), providers, "api-key", "openai", () => Promise.resolve(FACTS_FAILED));
+
+		expect(listed.warnings).toHaveLength(1);
+		expect(listed.ok && listed.models.map(({ id, price, warning }) => ({ id, price, warning }))).toEqual([
+			{ id: "model-a", price: NO_PRICE, warning: undefined },
+			{ id: "model-b", price: NO_PRICE, warning: undefined },
+		]);
+	});
+
+	test("keeps a model whose list gives its efforts, and offers those", async () => {
+		const { providers } = listing(READY, { ok: true, models: [{ id: "opus", name: "Opus", efforts: ["provider-default", "high"] }] }, "agent-sdk");
+		const listed = await modelOptions(configWithKeys({}), providers, "agent-sdk", "openai", () => Promise.resolve(FACTS));
+
+		expect(listed.ok && listed.models[0].efforts).toEqual([{ effort: "provider-default", label: "provider-default" }, { effort: "high", label: "high" }]);
 	});
 });

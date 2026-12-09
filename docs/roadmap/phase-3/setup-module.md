@@ -28,6 +28,7 @@ Tests also cover `modelOptions` for a ready provider, a provider that isn't read
 
 ## Record
 
-- [design/core/picker.md](../../design/core/picker.md): the setup module, and the picker as one dialogue over it.
+- [design/core/setup-module.md](../../design/core/setup-module.md): each call, and `checkSetup`.
+- [design/core/picker.md](../../design/core/picker.md): the picker as one dialogue over the setup module.
 - [design/core/bridge-window/setup.md](../../design/core/bridge-window/setup.md): the window reads `setupOptions`, `signInOptions`, and `modelOptions` for its form, in place of answering the picker's questions.
 - [design/core/bridge-window/control.md](../../design/core/bridge-window/control.md#calls): drop `answer` and the picker question events.

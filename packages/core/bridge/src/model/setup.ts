@@ -1,9 +1,12 @@
 // The setup choices that the console's picker and the window's form both
-// offer: the run modes, the providers in each, and the sign-ins.
-// docs/design/core/picker.md has the design.
+// offer: the run modes, the providers in each, the sign-ins, and the models.
+// docs/design/core/setup-module.md has the design.
 
-import type { Config, Provider } from "../config.js";
-import { type ProviderDef, RUN_MODES, type Ready, type RunMode, type SignInChoice } from "./providers/provider.js";
+import { type Config, type Effort, type ModelSetting, NO_PRICE, type Price, type Provider, UNSET } from "../config.js";
+import type { ModelInfo } from "./list-models.js";
+import { type Facts, type FactsResult, callsTools, effortsFor, priceFor, priceLabel } from "./model-facts.js";
+import { type ProviderDef, RUN_MODES, type Ready, type RunMode, type SignInChoice, runModeLabel } from "./providers/provider.js";
+import { hasPrice } from "./usage.js";
 
 export interface ProviderOption {
 	name: Provider;
@@ -57,4 +60,110 @@ export async function signInOptions(config: Config, providers: ProviderDef[], mo
 		{ choice: "plan", label: login.label, ready: await login.check() },
 		{ choice: "api-key", label: "API key", ready: key },
 	];
+}
+
+export interface EffortOption {
+	effort: Effort;
+	label: string;
+}
+
+// price is the one a pick saves: none outside API key mode. warning says why
+// the log would show no cost.
+export interface ModelOption {
+	id: string;
+	label: string;
+	price: Price;
+	efforts: EffortOption[];
+	warning?: string;
+}
+
+// warnings hold what still lets the list show, such as OpenRouter's list
+// failing.
+export type ModelOptions =
+	| { ok: true; models: ModelOption[]; warnings: string[] }
+	| { ok: false; error: string; warnings: string[] };
+
+// Only the API key mode pays per token. A plan has no price per token, and an
+// API price would make cost limits stop runs that cost the user nothing more.
+export function isPricedMode(mode: RunMode): boolean {
+	return mode === "api-key";
+}
+
+// The provider's own list needs its key or its plan's token, so a provider
+// that isn't ready lists nothing.
+export async function modelOptions(config: Config, providers: ProviderDef[], mode: RunMode, provider: Provider, facts: () => Promise<FactsResult>): Promise<ModelOptions> {
+	const support = providers.find(({ name }) => name === provider)?.modes[mode];
+
+	if (support === undefined) {
+		return { ok: false, error: `${provider} has no ${runModeLabel(mode)} mode`, warnings: [] };
+	}
+
+	const ready = support.ready(config);
+
+	if (!ready.ok) {
+		return { ok: false, error: ready.reason, warnings: [] };
+	}
+
+	const [listed, fetched] = await Promise.all([support.listModels(config), facts()]);
+	const warnings = fetched.ok ? [] : [`${fetched.error}, so the menu lists every model ${provider} has, with no prices`];
+
+	if (!listed.ok) {
+		return { ok: false, error: listed.error, warnings };
+	}
+
+	const models = usableModels(listed.models, provider, fetched);
+
+	if (models.length === 0) {
+		return { ok: false, error: `${provider} listed no models that call tools`, warnings };
+	}
+
+	return { ok: true, models: models.map((model) => modelOption(config.model, mode, provider, model, fetched)), warnings };
+}
+
+// The models that call tools. Without OpenRouter's facts there is nothing to
+// go on, so every model stays.
+function usableModels(models: ModelInfo[], provider: Provider, fetched: FactsResult): ModelInfo[] {
+	// A list that gives the efforts lists only the models its mode can play.
+	return fetched.ok ? models.filter(({ id, efforts }) => efforts !== undefined || callsTools(fetched.facts, provider, id)) : models;
+}
+
+function modelOption(saved: ModelSetting, mode: RunMode, provider: Provider, model: ModelInfo, fetched: FactsResult): ModelOption {
+	const facts = fetched.ok ? fetched.facts : {};
+	const priced = isPricedMode(mode);
+	const { efforts, defaultEffort } = model.efforts === undefined ? effortsFor(facts, provider, model.id) : { efforts: model.efforts, defaultEffort: undefined };
+	const price = priced ? chosenPrice(saved, provider, model.id, facts) : NO_PRICE;
+	const option: ModelOption = {
+		id: model.id,
+		label: modelLabel(model, provider, facts, priced),
+		price,
+		efforts: efforts.map((effort) => ({ effort, label: effortLabel(effort, defaultEffort) })),
+	};
+
+	return priced && fetched.ok && !hasPrice(price) ? { ...option, warning: `OpenRouter lists no price for ${model.id}, so the log shows no cost. Set model.price in the config file to see it` } : option;
+}
+
+function modelLabel({ id, name }: ModelInfo, provider: Provider, facts: Facts, priced: boolean): string {
+	const named = name === id ? id : `${name} (${id})`;
+
+	return priced ? `${named}, ${priceLabel(priceFor(facts, provider, id))}` : named;
+}
+
+// Names the level that provider-default means, when OpenRouter says.
+function effortLabel(effort: Effort, defaultEffort: string | undefined): string {
+	return effort === "provider-default" && defaultEffort !== undefined ? `${effort} (${defaultEffort})` : effort;
+}
+
+// Each price the user saved for the same model wins, since they may have
+// entered it themselves. An unset one takes OpenRouter's, so a price saved
+// before the cache prices existed gains them.
+function chosenPrice(saved: ModelSetting, provider: Provider, id: string, facts: Facts): Price {
+	const listed = priceFor(facts, provider, id) ?? NO_PRICE;
+
+	if (provider !== saved.provider || id !== saved.id) {
+		return listed;
+	}
+
+	const fields = Object.keys(listed) as (keyof Price)[];
+
+	return Object.fromEntries(fields.map((field) => [field, saved.price[field] === UNSET ? listed[field] : saved.price[field]])) as Price;
 }
