@@ -18,6 +18,8 @@ Git ignores `tmp/`. `src/config.ts` holds the `zod` schema, and `src/load-config
 - `journalEntries`, how many of an agent's newest journal entries each turn's [prompt](../agents/prompt.md#public-calls) holds, with `10` as the default,
 - `limits`, the [turn limits](../agents/turn-loop/failure-handling.md): `retriesPerAction`, `actionsPerTurn`, and `turnMinutes`, with `3`, `250`, and `15` as the defaults.
 
+  `limits` also holds `turnsPerSession`, the [turn count](../agents/turn-loop/stopping.md): how many turns the agents play in a session before the run stops. It is a whole number, `-1` by default, which is no limit.
+
   `limits` also holds the [spending limits](../agents/turn-loop/stopping.md): `tokensPerTurn` and `tokensPerSession`, a whole number of input and output tokens, and `costPerTurn` and `costPerSession`, in US dollars. Each is `-1` by default, which is no limit. The session limits count over the bridge's [session](bridge-window/limits.md#session-count).
 
   Any other limit must be above 0, and a quoted number is an error. A cost limit needs `model.price`.

@@ -9,8 +9,8 @@ import type { LimitsStatus } from "../../../src/control/limits.js";
 import type { RunPhase, RunStatus } from "../../../src/control/runs.js";
 import { fakeTerminal } from "../../model/fake-terminal.js";
 
-const NO_LIMITS = { turns: -1, tokensPerTurn: -1, tokensPerSession: -1, costPerTurn: -1, costPerSession: -1 };
-const NOTHING_COUNTED = { turns: 0, tokensPerSession: 0, costPerSession: 0 };
+const NO_LIMITS = { turnsPerSession: -1, tokensPerTurn: -1, tokensPerSession: -1, costPerTurn: -1, costPerSession: -1 };
+const NOTHING_COUNTED = { turnsPerSession: 0, tokensPerSession: 0, costPerSession: 0 };
 
 // The limits status with these limits set and these counts, and the rest none.
 function limitsWith(values: Partial<LimitsStatus["values"]>, counted: Partial<LimitsStatus["counted"]> = {}, overrides: LimitsStatus["overrides"] = []): LimitsStatus {
@@ -76,7 +76,7 @@ function lines(status: RunStatus): string[] {
 
 describe("showStatus", () => {
 	test("shows the turns the session played against its turn limit", () => {
-		const limits = limitsWith({ turns: 10 }, { turns: 7 }, ["turns"]);
+		const limits = limitsWith({ turnsPerSession: 10 }, { turnsPerSession: 7 }, ["turnsPerSession"]);
 
 		expect(lines(runStatus({ limits }))[0]).toBe("Sentient Systems   model-a   running   turn 42   7 of 10 turns");
 	});
@@ -156,7 +156,7 @@ describe("showStatus", () => {
 	});
 
 	test("prints again only when the phase changes, not on a new turn, a turn count, or a spend", () => {
-		const limits = limitsWith({ turns: 10 }, { turns: 1 }, ["turns"]);
+		const limits = limitsWith({ turnsPerSession: 10 }, { turnsPerSession: 1 }, ["turnsPerSession"]);
 		const statuses = [
 			runStatus(),
 			runStatus({ turn: 43 }),
@@ -208,7 +208,6 @@ function fakeIo(phase: RunPhase = "running", started: Promise<void> = Promise.re
 			status: () => runStatus({ phase: current, session }),
 			onStatus: () => () => undefined,
 			setLimits: vi.fn(() => ({ ok: true as const })),
-			setTurns: vi.fn(() => ({ ok: true as const })),
 			useConfigValue: vi.fn(),
 		},
 		terminal: fakeTerminal(),

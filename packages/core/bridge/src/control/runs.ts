@@ -68,17 +68,17 @@ export type ApplySetupResult =
 	| { ok: false; errors: string[]; problems: SetupProblems };
 
 // Each call but ready, status, onStatus, and onEvent does nothing while its
-// action in the status doesn't act, and setLimits, setTurns, and applySetup
+// action in the status doesn't act, and setLimits and applySetup
 // return the action's reason. applySetup checks a choice and applies it for
 // the next start, and saves its model to the config file with save. start
 // plays the applied setup. pause holds a run that plays, and resume plays a
 // paused one on. stop resolves once the run has stopped. quit stops the run,
 // then exits the bridge. onEvent passes the core mod's events to the run's
 // turns. onStatus calls the listener with the status on each change, and
-// returns a call that stops it. setLimits, useConfigValue, and setTurns set
-// the limits for the session, as limits.ts says. ready marks the front end
+// returns a call that stops it. setLimits and useConfigValue set the limits
+// for the session, as limits.ts says. ready marks the front end
 // attached, and does nothing after the launch.
-export interface Control extends Pick<SessionLimits, "setLimits" | "useConfigValue" | "setTurns"> {
+export interface Control extends Pick<SessionLimits, "setLimits" | "useConfigValue"> {
 	ready: () => void;
 	start: () => Promise<void>;
 	stop: (reason: string) => Promise<void>;
@@ -129,7 +129,7 @@ export function createControl(context: ControlContext): Control {
 
 	// --turns was checked as it was read.
 	if (turns !== undefined) {
-		limits.setTurns(turns);
+		limits.setLimits({ turnsPerSession: turns });
 	}
 
 	const setupState = (): SetupState => {
@@ -309,7 +309,6 @@ export function createControl(context: ControlContext): Control {
 	};
 
 	const setLimits: Control["setLimits"] = (changes) => applyLimits(() => limits.setLimits(changes));
-	const setTurns: Control["setTurns"] = (count) => applyLimits(() => limits.setTurns(count));
 
 	const useConfigValue = (name: LimitName): void => {
 		applyLimits(() => {
@@ -419,5 +418,5 @@ export function createControl(context: ControlContext): Control {
 		void agents?.onEvent(event);
 	};
 
-	return { ready, start, stop, pause, resume, quit, applySetup, status, onStatus, onEvent, setLimits, useConfigValue, setTurns };
+	return { ready, start, stop, pause, resume, quit, applySetup, status, onStatus, onEvent, setLimits, useConfigValue };
 }

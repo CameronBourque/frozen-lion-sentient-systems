@@ -17,7 +17,7 @@ const BACK = 5;
 function menuIo(rows: (number | undefined)[], texts: TextAnswer[] = []) {
 	const session = sessionLimits({ ...DEFAULT_LIMITS, tokensPerSession: 2000000 });
 
-	session.setTurns(10);
+	session.setLimits({ turnsPerSession: 10 });
 	session.setLimits({ costPerSession: 5 });
 
 	return {
@@ -25,7 +25,6 @@ function menuIo(rows: (number | undefined)[], texts: TextAnswer[] = []) {
 		control: {
 			status: () => ({ limits: session.status() }) as RunStatus,
 			setLimits: session.setLimits,
-			setTurns: session.setTurns,
 			useConfigValue: session.useConfigValue,
 		},
 		ask: vi.fn<Ask>(() => Promise.resolve(rows.shift())),
@@ -97,7 +96,7 @@ describe("openLimits", () => {
 
 		expect(io.ask).toHaveBeenCalledWith("Turns per session", ["New value", "Use config value", "Back"], 0, 2);
 		expect(io.askText).toHaveBeenCalledWith("Turns to play from now, blank for no limit. Now 0 of 10", undefined);
-		expect(io.session.status()).toMatchObject({ values: { turns: 3 }, overrides: ["turns"] });
+		expect(io.session.status()).toMatchObject({ values: { turnsPerSession: 3 }, overrides: ["turnsPerSession"] });
 		expect(io.session.limits().costPerSession).toBe(-1);
 	});
 
@@ -105,7 +104,7 @@ describe("openLimits", () => {
 		const io = menuIo([0, 2, BACK]);
 
 		expect(await openLimits(io)).toBe(true);
-		expect(io.session.status().values.turns).toBe(10);
+		expect(io.session.status().values.turnsPerSession).toBe(10);
 
 		expect(await openLimits(menuIo([0, undefined]))).toBe(false);
 	});

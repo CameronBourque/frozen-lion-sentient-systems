@@ -12,7 +12,7 @@ Add the sidebar beside the feed, with the **Setup** and **Limits** frames, which
 
 ## Done when
 
-In a running game, a turn limit of 1 set in the sidebar stops the run after one turn, and the header shows it first. **Edit** is off during the run and on after it stops.
+In a running game, a turn count of 1 set in the sidebar stops the run after one turn, and the header shows it first. **Edit** is off during the run and on after it stops.
 
 ## Record
 

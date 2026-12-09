@@ -17,7 +17,7 @@ import type { Control, RunPhase, RunStatus } from "../runs.js";
 // walks the picker and applies its choice. showStatus prints the status lines
 // again. exitAtOnce exits with no wait for the Lua command in progress.
 export interface ConsoleIo {
-	control: Pick<Control, "start" | "stop" | "pause" | "resume" | "quit" | "status" | "onStatus" | "setLimits" | "setTurns" | "useConfigValue">;
+	control: Pick<Control, "start" | "stop" | "pause" | "resume" | "quit" | "status" | "onStatus" | "setLimits" | "useConfigValue">;
 	terminal: Terminal;
 	ask: Ask;
 	askText: AskText;
@@ -172,7 +172,7 @@ function statusLine(status: RunStatus): string {
 		agentName(status),
 		phaseName(status),
 		turn === undefined ? undefined : `turn ${turn}`,
-		limits.values.turns === UNSET ? undefined : `${limits.counted.turns} of ${limits.values.turns} turns`,
+		limits.values.turnsPerSession === UNSET ? undefined : `${limits.counted.turnsPerSession} of ${limits.values.turnsPerSession} turns`,
 	];
 
 	return parts.filter((part) => part !== undefined).join("   ");

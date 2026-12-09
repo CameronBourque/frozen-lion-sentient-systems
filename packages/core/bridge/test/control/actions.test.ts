@@ -38,7 +38,7 @@ describe("a ready session", () => {
 	});
 
 	test("refuses only a start at a session limit, with the limit's reason", () => {
-		const reached = "The session reached its turn limit of 2";
+		const reached = "The session played its turn count of 2";
 
 		expect(actionsFor({ session: "ready", phase: "idle", setup: "applied", reached })).toEqual({ ...READY.idle, start: off(reached) });
 		expect(actionsFor({ session: "ready", phase: "running", setup: "applied", reached })).toEqual(READY.running);

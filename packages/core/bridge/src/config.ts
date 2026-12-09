@@ -105,28 +105,29 @@ export const DEFAULT_LIMITS = {
 	retriesPerAction: 3,
 	actionsPerTurn: 250,
 	turnMinutes: 15,
+	turnsPerSession: UNSET,
 	tokensPerTurn: UNSET,
 	tokensPerSession: UNSET,
 	costPerTurn: UNSET,
 	costPerSession: UNSET,
 };
 
-// A token limit, or the turn count set for a session.
-export const COUNT_LIMIT = numberOrUnset("no limit", (value) => Number.isInteger(value) && value > 0, "a whole number above 0");
-
-const TOKEN_LIMIT = COUNT_LIMIT.default(UNSET);
+// A limit on turns or tokens.
+const COUNT_LIMIT = numberOrUnset("no limit", (value) => Number.isInteger(value) && value > 0, "a whole number above 0").default(UNSET);
 
 // In US dollars, which needs the model's price.
 const COST_LIMIT = numberOrUnset("no limit", (value) => Number.isFinite(value) && value > 0, "a dollar amount above 0").default(UNSET);
 
 // When the loop reaches a turn limit, it ends the turn, so one stuck turn can't
-// stop a game. A session limit stops the run.
+// stop a game. A session limit stops the run, and the turns per session are
+// counted by the control layer.
 export const LIMITS = z.strictObject({
 	retriesPerAction: z.int().min(0).default(DEFAULT_LIMITS.retriesPerAction),
 	actionsPerTurn: z.int().min(1).default(DEFAULT_LIMITS.actionsPerTurn),
 	turnMinutes: z.number().positive().default(DEFAULT_LIMITS.turnMinutes),
-	tokensPerTurn: TOKEN_LIMIT,
-	tokensPerSession: TOKEN_LIMIT,
+	turnsPerSession: COUNT_LIMIT,
+	tokensPerTurn: COUNT_LIMIT,
+	tokensPerSession: COUNT_LIMIT,
 	costPerTurn: COST_LIMIT,
 	costPerSession: COST_LIMIT,
 });

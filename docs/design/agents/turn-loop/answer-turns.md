@@ -24,7 +24,7 @@ The AI turns go on as soon as the last screen is answered, so the agent's next `
 
 The core mod refuses every other action while a screen waits, as [actions/README.md](../../core/mod/actions/README.md#answer-a-leader-screen-first) says, so the runner needs no list of its own tools.
 
-An answer turn writes no metrics, sets no ended turn, and logs no `turn_ended`, so the turn count of `--turns` and the evaluator see only real turns. Its model calls count against the run's spending limits.
+An answer turn writes no metrics, sets no ended turn, and logs no `turn_ended`, so the turn count and the evaluator see only real turns. Its model calls count against the session's spending limits.
 
 A [turn limit](failure-handling.md) stops an answer turn with `turn_stopped`, with no forced end turn, since the agent already ended its turn. The run then stops, as for any stopped turn.
 

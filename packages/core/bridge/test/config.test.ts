@@ -35,6 +35,7 @@ describe("parseConfig", () => {
 			"  retriesPerAction: 2",
 			"  actionsPerTurn: 40",
 			"  turnMinutes: 2.5",
+			"  turnsPerSession: 20",
 			"  tokensPerTurn: 50000",
 			"  tokensPerSession: -1",
 			"  costPerTurn: 0.5",
@@ -50,7 +51,7 @@ describe("parseConfig", () => {
 				model: { mode: "api-key", provider: "openai", id: "some-model", effort: "high", price: NO_PRICE },
 				mcpPort: 5000,
 				journalEntries: 4,
-				limits: { retriesPerAction: 2, actionsPerTurn: 40, turnMinutes: 2.5, tokensPerTurn: 50000, tokensPerSession: -1, costPerTurn: 0.5, costPerSession: 10 },
+				limits: { retriesPerAction: 2, actionsPerTurn: 40, turnMinutes: 2.5, turnsPerSession: 20, tokensPerTurn: 50000, tokensPerSession: -1, costPerTurn: 0.5, costPerSession: 10 },
 			},
 		});
 	});
@@ -127,6 +128,8 @@ describe("parseConfig", () => {
 		expect(errorsFor("schemaVersion: 2\nlimits:\n  retriesPerAction: -1")[0]).toMatch(/^limits\.retriesPerAction: /);
 		expect(errorsFor("schemaVersion: 2\nlimits:\n  actionsPerTurn: 0")[0]).toMatch(/^limits\.actionsPerTurn: /);
 		expect(errorsFor("schemaVersion: 2\nlimits:\n  turnMinutes: 0")[0]).toMatch(/^limits\.turnMinutes: /);
+		expect(errorsFor("schemaVersion: 2\nlimits:\n  turnsPerSession: 0")[0]).toMatch(/^limits\.turnsPerSession: /);
+		expect(errorsFor("schemaVersion: 2\nlimits:\n  turnsPerSession: 2.5")[0]).toMatch(/^limits\.turnsPerSession: /);
 		expect(errorsFor("schemaVersion: 2\nlimits:\n  tokensPerTurn: 0")[0]).toMatch(/^limits\.tokensPerTurn: /);
 		expect(errorsFor("schemaVersion: 2\nlimits:\n  tokensPerSession: 1.5")[0]).toMatch(/^limits\.tokensPerSession: /);
 		expect(errorsFor("schemaVersion: 2\nlimits:\n  costPerTurn: 0")[0]).toMatch(/^limits\.costPerTurn: /);

@@ -5,11 +5,11 @@
 import { UNSET } from "../../config.js";
 import type { Ask, AskText } from "../../model/menu.js";
 import { dollars, tokenCount } from "./amounts.js";
-import { type LimitName, type LimitsStatus, type SetLimitsResult, isSessionLimit } from "../limits.js";
+import { type LimitName, type LimitsStatus, isSessionLimit } from "../limits.js";
 import type { Control } from "../runs.js";
 
 export interface LimitsMenuIo {
-	control: Pick<Control, "status" | "setLimits" | "setTurns" | "useConfigValue">;
+	control: Pick<Control, "status" | "setLimits" | "useConfigValue">;
 	ask: Ask;
 	askText: AskText;
 }
@@ -18,7 +18,7 @@ export interface LimitsMenuIo {
 // lists them in this order. question asks for the value, with its unit. A
 // session limit counts from now, so its question says so.
 const ROWS: Record<LimitName, { label: string; question: string; format: (value: number) => string }> = {
-	turns: { label: "Turns per session", question: "Turns to play from now", format: String },
+	turnsPerSession: { label: "Turns per session", question: "Turns to play from now", format: String },
 	tokensPerTurn: { label: "Tokens per turn", question: "Tokens per turn", format: tokenCount },
 	tokensPerSession: { label: "Tokens per session", question: "Tokens to spend from now", format: tokenCount },
 	costPerTurn: { label: "Cost per turn", question: "Cost per turn in US dollars", format: dollars },
@@ -60,10 +60,6 @@ function typedValue(text: string): number {
 	return trimmed === "" ? UNSET : Number(trimmed.replaceAll(",", "").replace(/^\$/, ""));
 }
 
-function setLimit(control: LimitsMenuIo["control"], name: LimitName, value: number): SetLimitsResult {
-	return name === "turns" ? control.setTurns(value) : control.setLimits({ [name]: value });
-}
-
 // The control layer names the field before each message, as the config file
 // gets it. The question already names the limit, so the warning leaves the
 // field out.
@@ -84,7 +80,7 @@ async function askValue({ control, askText }: LimitsMenuIo, name: LimitName): Pr
 			return answer === "back";
 		}
 
-		const result = setLimit(control, name, typedValue(answer.text));
+		const result = control.setLimits({ [name]: typedValue(answer.text) });
 
 		if (result.ok) {
 			return true;

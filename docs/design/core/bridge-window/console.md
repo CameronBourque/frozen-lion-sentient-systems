@@ -84,7 +84,7 @@ Esc or **Back** goes back to the status line, and the status lines print again b
 - **Ctrl+C.** It quits with the run still paused, so the stop starts no step first.
 - **The status lines.** A resume prints them through its status change. Otherwise the console calls `show` on the view that `showStatus` returns, which prints them with no change.
 
-- **Typed values.** Blank sets no limit. Commas and a leading `$` are dropped, so a value can be typed as the menu shows it. Other text goes to `setLimits` or `setTurns` as a number, so text that isn't one is refused.
+- **Typed values.** Blank sets no limit. Commas and a leading `$` are dropped, so a value can be typed as the menu shows it. Other text goes to `setLimits` as a number, so text that isn't one is refused.
 - **Refused values.** The question asks again, with the control layer's message above it, such as "Write -1 for no limit, or a whole number above 0, with no quotes". It leaves out the field's name before the message, since the question names the limit. Esc goes back to the menu.
 - **Overrides.** A row with an override first asks **New value**, **Use config value**, or **Back**. **Use config value** calls `useConfigValue`.
 

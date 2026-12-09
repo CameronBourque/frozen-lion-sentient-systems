@@ -23,12 +23,16 @@ export interface RunnerTurn {
 
 export type Answered = () => Promise<boolean>;
 
+// The limits the agent loop checks. The control layer counts the turns per
+// session, since a turn ends before the count can stop the run.
+export type LoopLimit = Exclude<keyof Limits, "turnsPerSession">;
+
 // How a runner's turn ended. The runner only reports it, and the turn loop
 // ends the turn with force, logs, or cancels. aborted means the signal
 // aborted, and its reason says why.
 export type TurnEnd =
 	| { ended: true }
-	| { limit: keyof Limits }
+	| { limit: LoopLimit }
 	| { sessionLimit: SpendLimit }
 	| { failed: string; stopRun: boolean }
 	| { aborted: true };
@@ -128,7 +132,7 @@ export async function afterCall(run: TurnRun, name: string, input: unknown, outp
 
 // Adds an action to the tally, and returns the limit it reaches, if any. A
 // success resets the failures in a row.
-function countAction(tally: Tally, failed: boolean, limits: Limits): keyof Limits | undefined {
+function countAction(tally: Tally, failed: boolean, limits: Limits): LoopLimit | undefined {
 	tally.actions += 1;
 	tally.failures = failed ? tally.failures + 1 : 0;
 

@@ -68,22 +68,22 @@ function play(session: ReturnType<typeof sessionLimits>, turns: number, tokens =
 test("a turn count set before turns are played stops at it, and counts across runs", () => {
 	const session = sessionLimits(DEFAULT_LIMITS);
 
-	session.setTurns(3);
+	session.setLimits({ turnsPerSession: 3 });
 
 	expect(play(session, 2)).toEqual([undefined, undefined]);
 	expect(session.reached()).toBeUndefined();
-	expect(play(session, 1)).toEqual(["The session reached its turn limit of 3"]);
-	expect(session.reached()).toBe("The session reached its turn limit of 3");
+	expect(play(session, 1)).toEqual(["The session played its turn count of 3"]);
+	expect(session.reached()).toBe("The session played its turn count of 3");
 });
 
 test("a turn count set after turns are played counts from then", () => {
 	const session = sessionLimits(DEFAULT_LIMITS);
 
 	play(session, 5);
-	session.setTurns(3);
+	session.setLimits({ turnsPerSession: 3 });
 
-	expect(session.status()).toMatchObject({ values: { turns: 8 }, counted: { turns: 5 } });
-	expect(play(session, 3)).toEqual([undefined, undefined, "The session reached its turn limit of 8"]);
+	expect(session.status()).toMatchObject({ values: { turnsPerSession: 8 }, counted: { turnsPerSession: 5 } });
+	expect(play(session, 3)).toEqual([undefined, undefined, "The session played its turn count of 8"]);
 });
 
 test("a spending limit counts from the launch, and one set later from then", () => {
@@ -106,10 +106,10 @@ test("useConfigValue counts the config value from then", () => {
 	session.setLimits({ costPerSession: 1 });
 	session.spend.cost += 2;
 	session.useConfigValue("costPerSession");
-	session.useConfigValue("turns");
+	session.useConfigValue("turnsPerSession");
 
 	expect(session.limits().costPerSession).toBe(7);
-	expect(session.status()).toMatchObject({ values: { turns: -1, costPerSession: 7 }, overrides: [] });
+	expect(session.status()).toMatchObject({ values: { turnsPerSession: -1, costPerSession: 7 }, overrides: [] });
 	expect(session.reached()).toBeUndefined();
 });
 
@@ -119,4 +119,12 @@ test("names a reached cost limit", () => {
 	session.spend.cost += 5;
 
 	expect(session.reached()).toBe("The session reached its cost limit of $5");
+});
+
+test("a turn limit from the config file counts from the launch, with no override", () => {
+	const session = sessionLimits({ ...DEFAULT_LIMITS, turnsPerSession: 2 });
+
+	expect(play(session, 2)).toEqual([undefined, "The session played its turn count of 2"]);
+	expect(session.status()).toMatchObject({ values: { turnsPerSession: 2 }, counted: { turnsPerSession: 2 }, overrides: [] });
+	expect(session.limits().turnsPerSession).toBe(2);
 });

@@ -16,7 +16,7 @@ import { type State, modelState, readState } from "../state/state.js";
 import type { TunerClient } from "../tuner/client.js";
 import type { RunPause } from "./pause.js";
 import { turnMessage } from "./prompt.js";
-import type { AgentRunner, Answered, TurnEnd } from "./runners/shared.js";
+import type { AgentRunner, Answered, LoopLimit, TurnEnd } from "./runners/shared.js";
 import type { Spend } from "./spend.js";
 import { TIME_LIMIT, startTurnClock } from "./turn-clock.js";
 
@@ -88,7 +88,7 @@ const CANCEL_TEXT = {
 export type CancelReason = keyof typeof CANCEL_TEXT;
 
 // How each limit reads in the log when the turn reaches it.
-const LIMIT_TEXT: Record<keyof Limits, (limits: Limits) => string> = {
+const LIMIT_TEXT: Record<LoopLimit, (limits: Limits) => string> = {
 	retriesPerAction: ({ retriesPerAction }) => `It reached the retries per action limit of ${retriesPerAction}, with ${retriesPerAction + 1} failures in a row`,
 	actionsPerTurn: ({ actionsPerTurn }) => `It reached the actions per turn limit of ${actionsPerTurn}`,
 	turnMinutes: ({ turnMinutes }) => `It reached the time per turn limit of ${turnMinutes} minutes`,
@@ -268,7 +268,7 @@ async function finishTurn(agent: Agent, context: LoopContext, end: TurnEnd, sign
 // Ends the turn with force, so one stuck turn can't stop the game, and warns
 // of the blockers and the units it skipped. A forced end that fails, such as
 // with a deal waiting, stops the turn, and the game waits on the agent.
-async function reachLimit(agent: Agent, context: LoopContext, limit: keyof Limits): Promise<TurnResult> {
+async function reachLimit(agent: Agent, context: LoopContext, limit: LoopLimit): Promise<TurnResult> {
 	const { client, logger } = context;
 	const player = agent.playerID;
 	const reason = LIMIT_TEXT[limit](context.limits());

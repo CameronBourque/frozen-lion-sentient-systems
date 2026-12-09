@@ -66,14 +66,18 @@ journalEntries: ${DEFAULT_JOURNAL_ENTRIES}
 #
 # The spending limits cap the model calls, so an agent never spends more than you allow. Tokens
 # count input and output. Cost is in US dollars, and needs the model's price. A turn that reaches
-# its limit ends as it does at the limits above. A session runs from the bridge's start to its
-# exit, and its limits count across every run in it. At a session limit, the run stops, and the game
-# waits on the agent's turn until you raise the limit or start the bridge again. ${UNSET} is no
-# limit. Write each limit as a plain number, with no quotes.
+# its limit ends as it does at the limits above.
+#
+# A session runs from the bridge's start to its exit. turnsPerSession, tokensPerSession, and
+# costPerSession count across every run in it. At one of them, the run stops, and the game waits on
+# the agent's turn until you raise the limit or start the bridge again.
+#
+# ${UNSET} is no limit. Write each limit as a plain number, with no quotes.
 limits:
   retriesPerAction: ${DEFAULT_LIMITS.retriesPerAction}
   actionsPerTurn: ${DEFAULT_LIMITS.actionsPerTurn}
   turnMinutes: ${DEFAULT_LIMITS.turnMinutes}
+  turnsPerSession: ${UNSET}
   tokensPerTurn: ${UNSET}
   tokensPerSession: ${UNSET}
   costPerTurn: ${UNSET}
