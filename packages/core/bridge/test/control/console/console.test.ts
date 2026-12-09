@@ -13,13 +13,14 @@ const NO_LIMITS = { tokensPerTurn: -1, tokensPerRun: -1, costPerTurn: -1, costPe
 // A run of model-a on turn 42, with no limits and nothing spent, and the
 // actions of its session and phase.
 function runStatus(changes: Partial<RunStatus> = {}): RunStatus {
-	const { session = "ready", phase = "running" } = changes;
+	const { session = "ready", phase = "running", setup = "applied" } = changes;
 
 	return {
 		session,
 		game: "connected",
 		phase,
-		actions: actionsFor(session, phase),
+		setup,
+		actions: actionsFor({ session, phase, setup }),
 		model: { provider: "openai", id: "model-a", effort: "" },
 		mode: "api-key",
 		turn: 42,
@@ -92,7 +93,7 @@ describe("showStatus", () => {
 	});
 
 	test("offers a key whose action acts by the status's actions, not the phase", () => {
-		const actions = { ...actionsFor("ready", "running"), limits: { acts: false as const, reason: "test" } };
+		const actions = { ...actionsFor({ session: "ready", phase: "running", setup: "applied" }), limits: { acts: false as const, reason: "test" } };
 
 		expect(lines(runStatus({ actions }))[3]).toBe("[x] Stop   [space] Pause   [enter] Status   [q] Quit");
 	});

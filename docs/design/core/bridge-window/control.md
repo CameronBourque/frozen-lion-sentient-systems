@@ -8,8 +8,9 @@ The bridge code that the window and the console share, and the localhost API tha
 
 The control layer has these calls:
 
-- `status()`, a snapshot: the [session](#session-and-game-link), the game link, the run's phase (`setup`, `idle`, `running`, `paused`, or `stopping`), the [actions](#actions), the model and run mode, the turn, the turns left, the run's spend from `src/agents/spend.ts`, and the limits,
+- `status()`, a snapshot: the [session](#session-and-game-link), the game link, the run's phase (`setup`, `idle`, `running`, `paused`, or `stopping`), the [setup state](setup.md#applied-setup), the [actions](#actions), the applied setup's model and run mode, the turn, the turns left, the run's spend from `src/agents/spend.ts`, and the limits,
 - `ready()`, which marks the front end attached, as the [session](#session-and-game-link) describes,
+- `applySetup(choice, { save })`, which checks a [setup choice](../setup-module.md#check) and applies it for the next start, as the [applied setup](setup.md#applied-setup) describes,
 - `start()`, which starts a run from the turn in progress, as [runs.md](runs.md) describes,
 - `pause()` and `resume()`, which hold the run between its steps and play it on, as the [pause](../../agents/turn-loop/stopping.md#pause) describes,
 - `stop()`, which stops the run as the stop key does, also while it is paused, and resolves once the run has stopped,
@@ -34,12 +35,13 @@ The status holds the bridge session and the game link apart from the run's phase
 
 ## Actions
 
-`actions` in the status has one entry for each call that a front end makes: `start`, `stop`, `pause`, `resume`, `limits`, and `quit`. Each entry says whether the call acts now, and the reason when it doesn't.
+`actions` in the status has one entry for each call that a front end makes: `start`, `stop`, `pause`, `resume`, `limits`, `setup`, and `quit`. Each entry says whether the call acts now, and the reason when it doesn't.
 
-`actionsFor` in `src/control/actions.ts` works them out from the session and the phase, with one rule for each action.
+`actionsFor` in `src/control/actions.ts` works them out from the session, the phase, and the setup state, with one rule for each action.
 
-- A call does nothing while its action doesn't act. `setLimits` and `setTurns` return the reason as their error, so the control API replies 400 with it.
-- In a `ready` session, `start` acts in `setup` and `idle`, `stop` in `running` and `paused`, `pause` in `running`, and `resume` in `paused`. `limits` and `quit` act in every phase.
+- A call does nothing while its action doesn't act. `setLimits`, `setTurns`, and `applySetup` return the reason as their error, so the control API replies 400 with it.
+- In a `ready` session, `start` and `setup` act in `setup` and `idle`, `stop` in `running` and `paused`, `pause` in `running`, and `resume` in `paused`. `limits` and `quit` act in every phase.
+- While a setup is checked, `start` and `setup` don't act, so neither races the check.
 - While the session is `launching`, only `quit` acts, so a closed stdin or a control API that can't start still stops the bridge. While it is `quitting`, nothing acts, and a second `quit()` resolves with the first.
 - The bridge's own stops, from a quit, the turn count, a turn, and the game's end, read only the phase, so a quit stops the run after it sets the session.
 - `actions` covers only the calls. The console's Enter and Ctrl+C keys aren't calls, and stay the console's own.

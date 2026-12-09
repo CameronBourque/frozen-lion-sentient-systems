@@ -14,6 +14,7 @@ import { type ControlContext, type RunStatus, createControl } from "../../src/co
 import type { CoreEvent } from "../../src/events.js";
 import { Logger } from "../../src/log.js";
 import type { ChooseIo } from "../../src/model/choose.js";
+import type { FactsResult } from "../../src/model/model-facts.js";
 import type { CallModeSupport, ProviderDef } from "../../src/model/providers/provider.js";
 import { TunerClient } from "../../src/tuner/client.js";
 import { answerStash } from "../mcp/tools.js";
@@ -675,7 +676,7 @@ describe("actions", () => {
 		await runs.start();
 		runs.pause();
 
-		expect(actions).toEqual([actionsFor("ready", "setup"), actionsFor("ready", "running"), actionsFor("ready", "paused")]);
+		expect(actions).toEqual([actionsFor({ session: "ready", phase: "setup", setup: "checking" }), actionsFor({ session: "ready", phase: "running", setup: "applied" }), actionsFor({ session: "ready", phase: "paused", setup: "applied" })]);
 	});
 });
 
@@ -685,7 +686,7 @@ describe("status", () => {
 		const phases: string[] = [];
 		const noLimits = { turns: -1, turnsLeft: -1, spending: { tokensPerTurn: -1, tokensPerRun: -1, costPerTurn: -1, costPerRun: -1 }, overrides: [] };
 
-		expect(runs.status()).toEqual({ session: "ready", game: "connected", phase: "setup", actions: actionsFor("ready", "setup"), model: undefined, mode: undefined, turn: undefined, spend: { tokens: 0, cost: 0 }, limits: noLimits });
+		expect(runs.status()).toEqual({ session: "ready", game: "connected", phase: "setup", setup: "none", actions: actionsFor({ session: "ready", phase: "setup", setup: "none" }), model: undefined, mode: undefined, turn: undefined, spend: { tokens: 0, cost: 0 }, limits: noLimits });
 
 		runs.onStatus(({ phase }) => phases.push(phase));
 		await runs.start();
@@ -876,5 +877,112 @@ describe("status", () => {
 
 		expect(await first).toBe(false);
 		expect(ask).toHaveBeenCalledOnce();
+	});
+});
+
+describe("applySetup", () => {
+	const CHOICE = { mode: "api-key", provider: "openai", id: "model-a", effort: "provider-default" } as const;
+
+	// openai with a ready API key mode that lists model-a, with its efforts,
+	// and plays with the end-turn-only runner.
+	const listing: ProviderDef[] = [{
+		name: "openai",
+		modes: { "api-key": { ...readyOpenAi()[0].modes["api-key"] as CallModeSupport, listModels: () => Promise.resolve({ ok: true, models: [{ id: "model-a", name: "model-a", efforts: ["provider-default"] }] }) } },
+	}];
+
+	// A bridge that stays open, with a config file that holds model-z, and
+	// facts that wait for release, so a test can act during the check.
+	function setUp(): { runs: ReturnType<typeof createControl>; context: ControlContext; file: string; release: () => void } {
+		let release: () => void = () => undefined;
+		const held = new Promise<FactsResult>((resolve) => {
+			release = () => resolve({ ok: true, facts: {} });
+		});
+		const { control: runs, context } = control({ config: pickedConfig(), endTurnOnly: false, exitAfterStop: false, choose: { providers: listing, facts: () => held } });
+		const file = context.started.path;
+
+		fs.writeFileSync(file, "model:\n  provider: openai\n  id: model-z\n");
+
+		return { runs, context, file, release };
+	}
+
+	test("checks the choice, then applies it for the next start, which plays it", async () => {
+		const { runs, release } = setUp();
+		const setups: string[] = [];
+
+		runs.onStatus(({ setup }) => setups.push(setup));
+
+		const applying = runs.applySetup(CHOICE, { save: false });
+
+		expect(runs.status().actions).toMatchObject({ start: { acts: false, reason: "A setup is being checked" }, setup: { acts: false, reason: "A setup is being checked" } });
+		expect(await runs.applySetup(CHOICE, { save: false })).toEqual({ ok: false, errors: ["A setup is being checked"], problems: {} });
+		release();
+		expect(await applying).toEqual({ ok: true });
+		expect(setups).toEqual(["checking", "applied"]);
+		expect(runs.status()).toMatchObject({ model: { provider: "openai", id: "model-a", effort: "provider-default" }, mode: "api-key" });
+
+		await runs.start();
+
+		expect(runs.status()).toMatchObject({ phase: "running", setup: "applied", model: { effort: "provider-default" } });
+	});
+
+	test("saves the model to the config file only with save", async () => {
+		const kept = setUp();
+
+		kept.release();
+		await kept.runs.applySetup(CHOICE, { save: false });
+
+		expect(fs.readFileSync(kept.file, "utf8")).toContain("model-z");
+		expect(kept.context.started.config.model.effort).toBe("");
+
+		const saved = setUp();
+
+		saved.release();
+		await saved.runs.applySetup(CHOICE, { save: true });
+
+		expect(fs.readFileSync(saved.file, "utf8")).toContain("id: model-a");
+		expect(saved.context.started.config.model).toMatchObject({ id: "model-a", effort: "provider-default" });
+	});
+
+	test("warns when the save fails, and still applies the setup", async () => {
+		const warn = vi.spyOn(logger, "warn");
+		const { runs, file, release } = setUp();
+
+		fs.rmSync(file);
+		release();
+
+		expect(await runs.applySetup(CHOICE, { save: true })).toEqual({ ok: true });
+		expect(warn).toHaveBeenCalledWith("model_warning", expect.stringContaining("Couldn't save the model"));
+		expect(runs.status().setup).toBe("applied");
+	});
+
+	test("refuses a choice that can't play, and changes nothing", async () => {
+		const { runs, release } = setUp();
+
+		release();
+
+		expect(await runs.applySetup({ ...CHOICE, id: "model-z" }, { save: true })).toEqual({ ok: false, errors: ["openai lists no model model-z that calls tools"], problems: { id: "openai lists no model model-z that calls tools" } });
+		expect(runs.status()).toMatchObject({ setup: "none", model: undefined });
+	});
+
+	test("refuses while a run plays, with the reason", async () => {
+		const { runs, release } = setUp();
+
+		release();
+		await runs.applySetup(CHOICE, { save: false });
+		await runs.start();
+
+		expect(await runs.applySetup({ ...CHOICE, effort: "low" }, { save: false })).toEqual({ ok: false, errors: ["A run plays"], problems: {} });
+		expect(runs.status().model).toMatchObject({ effort: "provider-default" });
+	});
+
+	test("applies nothing when the bridge quits while the setup is checked", async () => {
+		const { runs, release } = setUp();
+		const applying = runs.applySetup(CHOICE, { save: false });
+
+		await runs.quit("q was pressed");
+		release();
+
+		expect(await applying).toEqual({ ok: false, errors: ["The bridge is quitting"], problems: {} });
+		expect(runs.status().model).toBeUndefined();
 	});
 });

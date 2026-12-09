@@ -1,7 +1,7 @@
 // Chooses the model when the bridge starts: the picker in a terminal, or the
 // saved model without one. docs/design/core/picker.md has the design.
 
-import type { Config } from "../config.js";
+import type { Config, ModelSetting } from "../config.js";
 import { saveModel } from "../load-config.js";
 import type { Logger } from "../log.js";
 import { type PickerIo, pickModel, savedModelWarning } from "./picker.js";
@@ -19,8 +19,8 @@ export type Chosen =
 	| { result: "cant-play"; reason: string }
 	| { result: "cancelled" };
 
-function logChosen(logger: Logger, config: Config, mode: RunMode): void {
-	const { provider, id, effort } = config.model;
+export function logChosen(logger: Logger, model: ModelSetting, mode: RunMode): void {
+	const { provider, id, effort } = model;
 
 	logger.info("model_chosen", `Agents use ${provider} ${id} in ${runModeLabel(mode)} mode, with ${effort === "" ? "the provider's default" : effort} effort`, { mode, provider, id, effort });
 }
@@ -36,7 +36,7 @@ export async function chooseModel(config: Config, file: string, logger: Logger, 
 			return { result: "cant-play", reason };
 		}
 
-		logChosen(logger, config, config.model.mode);
+		logChosen(logger, config.model, config.model.mode);
 
 		return { result: "play", mode: config.model.mode };
 	}
@@ -59,7 +59,7 @@ export async function chooseModel(config: Config, file: string, logger: Logger, 
 	}
 
 	// The picker returns only a model that can play in its mode.
-	logChosen(logger, config, picked.mode);
+	logChosen(logger, config.model, picked.mode);
 
 	return { result: "play", mode: picked.mode };
 }

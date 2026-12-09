@@ -32,7 +32,7 @@ A `SetupChoice` is the run mode, the provider, the model, the effort, and the si
 
 `fetched` holds the sign-ins and the models that the front end already read. Without the sign-ins, `checkSetup` skips the sign-in check. Without the models, it skips the check that the list holds the model, and the effort check.
 
-`savedModelWarning` and the picker's **What now?** menu check the saved model this way, with neither.
+`savedModelWarning` and the picker's **What now?** menu check the saved model this way, with neither. `applySetup` fetches the models first, as the [applied setup](bridge-window/setup.md#applied-setup) describes.
 
 ## Decisions
 

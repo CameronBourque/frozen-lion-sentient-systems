@@ -10,7 +10,7 @@ A run is one press of **Start**, from start to stop. When a run stops, the bridg
 
 **Start** builds a new turn signal for the chosen model, sets the run's spend to zero, and calls `SentientSystems_Resync()`.
 
-A start after a stop first asks whether to use the same model or pick a new one. A new pick asks the [picker](../picker.md)'s questions, as at startup. Without a terminal to ask in, the run keeps the model.
+A start with no [applied setup](setup.md#applied-setup) asks the [picker](../picker.md)'s questions. A start after a stop, or with a setup applied, first asks whether to use the same model or pick a new one. A new pick asks the [picker](../picker.md)'s questions, as at startup. Without a terminal to ask in, the run keeps the model.
 
 The resync runs only when the game is already connected. On the first start, the connect runs it instead.
 
