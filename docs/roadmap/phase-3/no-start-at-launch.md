@@ -14,5 +14,5 @@ Tests cover the launch with and without `--end-turn-only`. In a running game, th
 ## Record
 
 - [design/core/bridge-window/runs.md](../../design/core/bridge-window/runs.md): no start at launch.
-- [design/core/bridge-window/console.md](../../design/core/bridge-window/console.md): the launch order.
+- [design/core/bridge-window/launch.md](../../design/core/bridge-window/launch.md): the launch order.
 - [design/core/bridge.md](../../design/core/bridge.md): connect before setup.

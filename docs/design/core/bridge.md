@@ -2,7 +2,7 @@
 
 The bridge is one TypeScript program that connects to the game over FireTuner, runs the agent loop through an MCP server, calls the model, and stores agent memory. It ships as a single executable.
 
-- **Tuner client.** It connects to the FireTuner socket, which the game opens when `EnableTuner` is `1` in `AppOptions.txt`. It sends Lua to run and reads console output. The protocol has no official documentation. The community reverse-engineered it, and phase 0 confirmed it.
+- **Tuner client.** It connects first, before the setup, to the FireTuner socket, which the game opens when `EnableTuner` is `1` in `AppOptions.txt`. It runs Lua and reads console output. The protocol has no official documentation. The community reverse-engineered it, and phase 0 confirmed it.
 
   See [findings/tuner/protocol.md](../../findings/tuner/protocol.md) and [findings/tuner/commands.md](../../findings/tuner/commands.md). The client's layers are in `src/tuner/`. `framing.ts` turns bytes into frames. `connection.ts` holds the socket and reconnects with backoff. `client.ts` does the handshake, finds Lua states by name, and runs Lua.
 

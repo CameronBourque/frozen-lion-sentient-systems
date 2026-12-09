@@ -19,6 +19,6 @@ Tests cover each removed flag as an unknown option, the launch with no terminal,
 
 ## Record
 
-- [design/core/bridge-window/console.md](../../design/core/bridge-window/console.md#without-a-terminal) and [design/core/bridge-window/full-screen-console.md](../../design/core/bridge-window/full-screen-console.md#fallback): the launch with no terminal.
+- [design/core/bridge-window/launch.md](../../design/core/bridge-window/launch.md#without-a-terminal) and [design/core/bridge-window/full-screen-console.md](../../design/core/bridge-window/full-screen-console.md#fallback): the launch with no terminal.
 - [design/agents/turn-loop/README.md](../../design/agents/turn-loop/README.md) and [design/agents/turn-loop/stopping.md](../../design/agents/turn-loop/stopping.md): the flags, and how an `--end-turn-only` run ends.
 - [design/core/bridge-window/README.md](../../design/core/bridge-window/README.md) and [design/distribution.md](../../design/distribution.md): what the bare executable is for.

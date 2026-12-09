@@ -9,6 +9,7 @@ How you set up, start, stop, and watch an agent in a window instead of a termina
 | [runs.md](runs.md) | How **Start**, **Stop**, and **Quit** start, end, and resume runs |
 | [limits.md](limits.md) | The turn count and spending limits that you set for a session, and the countdown |
 | [status-view.md](status-view.md) | What the window shows while a run plays |
+| [launch.md](launch.md) | The order the bridge launches in, and which front end starts a run at once or exits after a stop |
 | [console.md](console.md) | The console's status line, keys, and **Limits** menu |
 | [full-screen-console.md](full-screen-console.md) | The console on the terminal's whole screen: the log pane, the bars, the menus in a box, and the fallback to the line console |
 
