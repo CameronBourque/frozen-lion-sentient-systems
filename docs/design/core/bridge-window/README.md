@@ -17,7 +17,7 @@ How you set up, start, stop, and watch an agent in a window instead of a termina
 The bridge window has three parts:
 
 - **The bridge**, the same executable that runs alone today. With `--window`, it serves the [control API](control.md#control-api) on localhost and prints its address on stdout, in place of the console menus.
-- **The app**, a Tauri 2 program in `packages/core/app/src-tauri/`. Its Rust code only starts the bridge as a [sidecar](../../../glossary.md), passes its address to the page, and handles the window, the tray icon, and quitting. It holds no game or model logic.
+- **The app**, a Tauri 2 program in `packages/core/app/src-tauri/`. Its Rust code only starts the bridge as a [sidecar](../../../glossary/core.md), passes its address to the page, and handles the window, the tray icon, and quitting. It holds no game or model logic.
 - **The page**, plain HTML, CSS, and TypeScript in `packages/core/app/ui/`, which esbuild bundles. It talks to the bridge directly over the control API.
 
 The bridge does the work and the window only shows it. So you can close the window during a run, and the bridge keeps playing with the app in the tray.

@@ -26,4 +26,4 @@ Tests cover the actions in each phase and session state, the game link as the cl
 
 - [design/core/bridge-window/control.md](../../design/core/bridge-window/control.md#calls): the session, the game link, `ready()`, and `actions`, with the reason for one guard for each call in `## Decisions`.
 - [design/core/bridge-window/console.md](../../design/core/bridge-window/console.md#status-line-and-keys): the key line reads `actions`.
-- [glossary.md](../../glossary.md): add **Bridge session** and **Game link**.
+- [glossary/core.md](../../glossary/core.md): add **Bridge session** and **Game link**.

@@ -34,7 +34,7 @@ Where each kind of fact lives:
 | What an MCP tool does and the fields it takes | The tool's code. [reference/](../reference/README.md) has the generated page |
 | What could go wrong, and the fallback | [risks.md](../risks.md) |
 | Rules | [rules/](README.md) |
-| What a term means | [glossary.md](../glossary.md) |
+| What a term means | [glossary/](../glossary/README.md) |
 
 ## Decisions
 
