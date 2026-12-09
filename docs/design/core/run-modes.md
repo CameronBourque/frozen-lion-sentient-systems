@@ -54,7 +54,7 @@ To add a provider, add its file and its entry in `providers`. To add a run mode 
 
 ## Picker
 
-The [picker](picker.md) starts with a **Run mode** menu that lists every run mode and **Quit**, starting on **API key**. **Quit** exits the bridge, as Ctrl+C does, and saves nothing. Each launch in a terminal asks again, and one run uses one mode.
+The [picker](picker.md) starts with a **Run mode** menu that lists every run mode and **Quit**, starting on the mode of the choice the pick starts from: at launch, the saved model's. **Quit** exits the bridge, as Ctrl+C does, and saves nothing. Each launch in a terminal asks again, and one run uses one mode.
 
 A picked model is saved with its run mode, in `model.mode` in the [config file](settings.md). After a failed list, **Use** runs the saved model in that mode, not the one that failed, and the row names it.
 
@@ -119,7 +119,7 @@ No provider needs it yet, so it has no row in `RUN_MODES` in `src/model/provider
 | A mode with no ready provider stays in the menu, marked not available | Each mode's step turns it on with one entry in a provider's `modes`. Users see what is coming instead of a menu that changes shape |
 | A planned mode that no provider has gets no menu row and no config value until its first provider | A row that no provider can ever fill, and a saved mode that can't play, are code that does nothing. Adding the mode back is one row in `RUN_MODES` |
 | Each provider is one object that lists the run modes it supports | A new provider is one file, and a new mode is one entry, with no change to the picker. `credentialMode` shares the code of every mode that uses the bridge's loop with no base class, like the rest of the bridge's plain functions |
-| The menu starts on **API key**, and the run mode is saved only with the model | How to pay is a choice for each run, and the exe always has a console to ask in. A run mode for each subagent waits for the [bridge GUI](../../roadmap/phase-3/README.md) |
+| The menu starts on the mode of the pick's starting choice, and the mode is saved only with the model | Enter through every menu keeps the setup. How to pay is still asked each run, and the exe always has a console to ask in. A run mode for each subagent waits for the [bridge GUI](../../roadmap/phase-3/README.md) |
 | **Use** runs the saved model in the run mode it was picked in | A model picked on a plan may not be on the API, and the API key may not work. Running it in the failed mode spent a 401 on a model that only the plan could run |
 | A subscription token comes first, then an agent SDK, then a CLI | A token keeps the bridge's own loop, so nothing is lost. An SDK runs its own loop, and a CLI adds a process and output to parse |
 | An agent SDK or a CLI must pass the parity check | Users get the same game in every mode. A mode that loses the log, the limits, or the stop key isn't worth offering |

@@ -17,7 +17,7 @@ When the bridge starts, `setUpAtLaunch` in `src/control/setup-at-launch.ts` sets
 
 `leave` names the last row of **Run mode** and **What now?**: **Quit** by default, or **Back**, which Esc chooses too. `config.model` stays the file's model, whose prices the list reads.
 
-In a terminal, `pickModel` first asks for the **Run mode**, from `RUN_MODES` in `src/model/providers/provider.ts`, as [run-modes.md](run-modes.md#picker) describes. It reads each menu's rows from the [setup module](setup-module.md). Then it asks these menus, each starting on `from`:
+In a terminal, `pickModel` first asks for the **Run mode**, starting on `from`'s mode, from `RUN_MODES` in `src/model/providers/provider.ts`, as [run-modes.md](run-modes.md#picker) describes. It reads each menu's rows from the [setup module](setup-module.md). Then it asks these menus, each starting on `from`:
 
 1. **Provider**, from the providers that can play in the run mode. With only one, the picker skips this menu, unless it needs a sign-in.
 2. **Model**, from the provider's list, by name, ID, and price. Any other mode shows no price and leaves it unset.

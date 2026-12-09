@@ -129,12 +129,14 @@ async function askAfterFailure(picking: Picking, offered: Offered[]): Promise<Af
 }
 
 // Asks for the run mode until the user picks one that a provider has, or
-// leaves. The leaving row is last, after the modes.
+// leaves. It starts on from's mode, as the other menus start on from. The
+// leaving row is last, after the modes.
 async function askRunMode(picking: Picking): Promise<RunModeOption | "leave" | "interrupted"> {
 	const { config, io } = picking;
 	const options = setupOptions(config, io.providers);
 	const labels = options.map(({ label, providers }) => providers.length > 0 ? label : `${label} (not available yet)`);
-	const row = await askLeaving(picking, "Run mode", labels, 0);
+	const start = Math.max(options.findIndex(({ mode }) => mode === picking.from.mode), 0);
+	const row = await askLeaving(picking, "Run mode", labels, start);
 
 	if (typeof row !== "number") {
 		return row;

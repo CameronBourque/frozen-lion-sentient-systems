@@ -161,7 +161,7 @@ describe("pickModel", () => {
 	});
 
 	describe("run mode", () => {
-		test("lists every mode and Quit, starting on API key", async () => {
+		test("lists every mode and Quit, starting on the saved mode", async () => {
 			const { io, modesAsked } = scriptedIo([0, 0]);
 
 			await pickModel(configWith(["openai"]), io);
@@ -171,6 +171,15 @@ describe("pickModel", () => {
 				labels: ["API key", "Subscription token (not available yet)", "Agent SDK (not available yet)", "Quit"],
 				start: 0,
 			}]);
+		});
+
+		test("starts on the mode of the choice it is given", async () => {
+			const from: SetupChoice = { mode: "subscription", provider: "openai", id: "model-a", effort: "" };
+			const { io, modesAsked } = scriptedIo([0, 0], MODELS, TOOL_FACTS, [0]);
+
+			await pickModel(configWith(["openai"]), io, { from });
+
+			expect(modesAsked[0].start).toBe(1);
 		});
 
 		test("warns and asks again when the mode isn't available yet", async () => {
