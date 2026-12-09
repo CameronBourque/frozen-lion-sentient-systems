@@ -6,12 +6,16 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { DEFAULT_LIMITS } from "../../../src/config.js";
 import { type ControlCalls, type ControlEvent, type ControlHttp, startControlHttp } from "../../../src/control/window/http.js";
 import { sessionLimits } from "../../../src/control/limits.js";
+import { actionsFor } from "../../../src/control/actions.js";
 import type { RunStatus } from "../../../src/control/runs.js";
 import { Logger } from "../../../src/log.js";
 
 const TOKEN = "0123456789abcdef0123456789abcdef";
 const STATUS: RunStatus = {
+	session: "ready",
+	game: "connected",
 	phase: "setup",
+	actions: actionsFor("ready", "setup"),
 	model: undefined,
 	mode: undefined,
 	turn: undefined,

@@ -51,7 +51,7 @@ A how-to has no explanation beyond one clause and a link. Reference has no instr
 - Write whole sentences, with their verbs and articles. "Remove backup file" reads two ways. "Remove the backup file" reads one.
 - Don't use arrows, symbols, or abbreviations in place of words. "Parse the line, then exit with code 2", not "parse → exit 2".
 - Repeat the article for two separate things: "the client and the host".
-- Call each thing by one name everywhere. [glossary.md](../glossary.md) lists the names. Add a term there before you use it. Write "phase 0" in lowercase in running text, and capitalize it only at the start of a sentence or a title.
+- Call each thing by one name everywhere. [glossary/](../glossary/README.md) lists the names. Add a term there before you use it. Write "phase 0" in lowercase in running text, and capitalize it only at the start of a sentence or a title.
 - Pick one word for each action and keep it. Don't write "start" in one place and "initiate" in another.
 - Skip idioms, metaphors, and Latin abbreviations such as "e.g.", "i.e.", "etc.", and "via". If a list is partial, say so before it starts.
 

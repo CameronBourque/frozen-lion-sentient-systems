@@ -7,6 +7,7 @@ import type { ConsoleOutput } from "../../console-output.js";
 import { type Ask, type AskText, type Key, type Terminal, readKeys } from "../../model/menu.js";
 import { dollars, tokenCount } from "./amounts.js";
 import { openLimits } from "./limits-menu.js";
+import type { ActionName } from "../actions.js";
 import type { Control, RunPhase, RunStatus } from "../runs.js";
 
 // ask and askText ask a menu and a line of text in the terminal. showStatus
@@ -76,14 +77,6 @@ async function showLimits(io: ConsoleIo): Promise<void> {
 	}
 }
 
-function togglePause({ control }: ConsoleIo): void {
-	if (control.status().phase === "paused") {
-		control.resume();
-	} else {
-		control.pause();
-	}
-}
-
 const PHASES: Record<RunPhase, string> = {
 	setup: "setting up",
 	idle: "idle",
@@ -92,36 +85,49 @@ const PHASES: Record<RunPhase, string> = {
 	stopping: "stopping",
 };
 
-const EVERY_PHASE = Object.keys(PHASES) as RunPhase[];
-// The picker reads the keys while a model is chosen, so the console's own
-// keys, all but Ctrl+C, act only after setup.
-const AFTER_SETUP = EVERY_PHASE.filter((phase) => phase !== "setup");
-const RUN_PLAYS: RunPhase[] = ["running", "paused"];
+// What a key does now. A key with no label stays off the key line.
+interface KeyPress {
+	label?: string;
+	press: (io: ConsoleIo) => Promise<void> | void;
+}
+
+// A key's press for one control call, which acts while its action does.
+interface KeyCall extends Required<KeyPress> {
+	action: ActionName;
+}
+
+// The picker reads the keys while a model is chosen, so the console's keys,
+// all but Ctrl+C, act only once it closes.
+const pickerAsks = (status: RunStatus): boolean => status.phase === "setup";
+
+// A key for one or more control calls acts as the first call whose action
+// acts, so Space pauses a run that plays and resumes a paused one.
+const onAction = (...calls: KeyCall[]) => (status: RunStatus): KeyPress | undefined => pickerAsks(status) ? undefined : calls.find(({ action }) => status.actions[action].acts);
 
 // key names the key as readline does, with a ctrl+ before it when Ctrl is
-// held, and shown names it on the key line when the two differ. A key acts
-// only in its phases: the key line offers it there, and the reader passes over
-// it elsewhere. label names what a press does in the phase, since the key line
-// prints again only when the phase changes. A key with no label stays off the
-// key line. A key that asks waits, so its menu gets the keys, and a stop in
-// progress still takes q and Ctrl+C.
-const KEYS: { key: string; shown?: string; phases: RunPhase[]; label?: (phase: RunPhase) => string; press: (io: ConsoleIo) => Promise<void> | void }[] = [
-	{ key: "s", phases: ["idle"], label: () => "Start", press: startRun },
-	{ key: "x", phases: RUN_PLAYS, label: () => "Stop", press: ({ control }) => {
-		void control.stop("x was pressed");
-	} },
-	{ key: "space", phases: RUN_PLAYS, label: (phase) => phase === "paused" ? "Resume" : "Pause", press: togglePause },
-	{ key: "l", phases: AFTER_SETUP, label: () => "Limits", press: showLimits },
-	{ key: "return", shown: "enter", phases: AFTER_SETUP, label: () => "Status", press: ({ showStatus }) => showStatus() },
-	{ key: "q", phases: AFTER_SETUP, label: () => "Quit", press: ({ control }) => {
-		void control.quit("q was pressed");
-	} },
-	{ key: "ctrl+c", phases: EVERY_PHASE, press: interrupt },
+// held, and shown names it on the key line when the two differ. acts gives
+// what a press does in the status, or undefined where the key doesn't act: the
+// key line offers it only where it acts, and the reader passes over it
+// elsewhere. A key that asks waits, so its menu gets the keys. Enter and
+// Ctrl+C are the console's own, with no action in the status.
+const KEYS: { key: string; shown?: string; acts: (status: RunStatus) => KeyPress | undefined }[] = [
+	{ key: "s", acts: onAction({ action: "start", label: "Start", press: startRun }) },
+	{ key: "x", acts: onAction({ action: "stop", label: "Stop", press: ({ control }) => void control.stop("x was pressed") }) },
+	{ key: "space", acts: onAction({ action: "pause", label: "Pause", press: ({ control }) => control.pause() }, { action: "resume", label: "Resume", press: ({ control }) => control.resume() }) },
+	{ key: "l", acts: onAction({ action: "limits", label: "Limits", press: showLimits }) },
+	{ key: "return", shown: "enter", acts: (status) => pickerAsks(status) ? undefined : { label: "Status", press: ({ showStatus }) => showStatus() } },
+	{ key: "q", acts: onAction({ action: "quit", label: "Quit", press: ({ control }) => void control.quit("q was pressed") }) },
+	{ key: "ctrl+c", acts: () => ({ press: interrupt }) },
 ];
 
 const keyName = (key: Key | undefined): string => `${key?.ctrl === true ? "ctrl+" : ""}${key?.name ?? ""}`;
 
-const keysFor = (phase: RunPhase): typeof KEYS => KEYS.filter(({ phases }) => phases.includes(phase));
+// Each key that acts in the status, with what a press does.
+const keysFor = (status: RunStatus): { key: string; shown?: string; now: KeyPress }[] => KEYS.flatMap(({ key, shown, acts }) => {
+	const now = acts(status);
+
+	return now === undefined ? [] : [{ key, shown, now }];
+});
 
 // Agents play with a model, end each turn with no model, or don't play.
 function agentName(status: RunStatus): string {
@@ -166,22 +172,24 @@ function spendLine(status: RunStatus): string {
 	return `Run spend: ${parts.join(", ")}`;
 }
 
-// The keys that act in the phase, after a blank line, or nothing in a phase
-// with none.
-function keyLines(phase: RunPhase): string[] {
-	const keys = keysFor(phase).flatMap(({ key, shown, label }) => label === undefined ? [] : [`[${shown ?? key}] ${label(phase)}`]);
+// The keys that act in the status, after a blank line, or nothing when none
+// does.
+function keyLines(status: RunStatus): string[] {
+	const keys = keysFor(status).flatMap(({ key, shown, now }) => now.label === undefined ? [] : [`[${shown ?? key}] ${now.label}`]);
 
 	return keys.length === 0 ? [] : ["", keys.join("   ")];
 }
 
 function statusLines(status: RunStatus): string[] {
-	return [statusLine(status), spendLine(status), ...keyLines(status.phase)];
+	return [statusLine(status), spendLine(status), ...keyLines(status)];
 }
 
-// Prints the status lines when the phase changes, which changes what the keys
-// do. A new turn, a turn that ends, or a model call prints nothing, since the
-// log lines already name each turn, and Enter prints them on demand. They
-// print through the console output, so a menu holds them.
+// Prints the status lines when the phase changes. In a ready session the
+// phase decides the actions, so the key line changes with it. A quit changes
+// the session first, and its stopping lines show the keys that still act. A
+// new turn, a turn that ends, or a model call prints nothing, since the log
+// lines already name each turn, and Enter prints them on demand. They print
+// through the console output, so a menu holds them.
 export function showStatus(control: Pick<Control, "onStatus" | "status">, print: ConsoleOutput["print"]): StatusView {
 	let shown: RunPhase | undefined;
 
@@ -199,16 +207,16 @@ export function showStatus(control: Pick<Control, "onStatus" | "status">, print:
 	return { show: () => printStatus(control.status()), stop };
 }
 
-// Reads the keys until the input closes. A key is matched against the phase
+// Reads the keys until the input closes. A key is matched against the status
 // at its press, so it acts only where the key line offers it.
 export async function readConsoleKeys(io: ConsoleIo): Promise<void> {
 	for (;;) {
-		const pressed = await readKeys(io.terminal, (key) => keysFor(io.control.status().phase).find((row) => row.key === keyName(key)));
+		const pressed = await readKeys(io.terminal, (key) => keysFor(io.control.status()).find((row) => row.key === keyName(key)));
 
 		if (pressed === undefined) {
 			return;
 		}
 
-		await pressed.press(io);
+		await pressed.now.press(io);
 	}
 }

@@ -140,15 +140,19 @@ const launch = (): void => {
 			}
 
 			controlHttp = http;
+			control.ready();
 			// The app reads this line, so it goes to stdout as it is.
 			process.stdout.write(`${http.ready}\n`);
 		});
 	}
 };
 
-// The window starts the first run, so the bridge only connects. No top-level
-// await, because the executable's bundle is CommonJS.
+// The window starts the first run, so the bridge only connects, and its front
+// end is attached once the control API listens. The picker that the first
+// start asks is the console's. No top-level await, because the executable's
+// bundle is CommonJS.
 if (front.startAtLaunch) {
+	control.ready();
 	void control.start().then((go) => {
 		if (go) {
 			launch();

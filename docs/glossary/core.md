@@ -1,0 +1,30 @@
+# Core and bridge terms
+
+The names for the core mod, the bridge, the tuner, and the bridge window. Part of the [glossary](README.md).
+
+| Term | Meaning | Details |
+| --- | --- | --- |
+| Action API | The core mod's Lua functions that wrap the game's request functions. A failed action returns a reason | [design/core/mod/actions/README.md](../design/core/mod/actions/README.md) |
+| Bridge | The external TypeScript program that connects to the tuner, runs the agent loop, and stores agent memory. It ships as one executable, and it is part of core | [bridge.md](../design/core/bridge.md) |
+| Bridge session | One run of the bridge, from its launch to its exit. Its status is `launching`, `ready`, or `quitting`, apart from the run's phase | [control.md](../design/core/bridge-window/control.md#session-and-game-link) |
+| Bridge window | The Tauri app that shows the bridge in a window and starts the bridge as its sidecar | [bridge-window/](../design/core/bridge-window/README.md) |
+| Control layer | The bridge code in `src/control/` that the bridge window and the console both call to set up, start, and stop runs | [control.md](../design/core/bridge-window/control.md) |
+| Core | The core mod and the bridge together. They are one package, `packages/core`, with one version. Core is the only code that talks to the game | [core/](../design/core/README.md) |
+| Core API | What core offers the feature mods. Feature mods reach the game only through it | [architecture.md](../design/architecture.md#core-boundary) |
+| Core mod | The in-game Lua and `.modinfo` in `packages/core/mod`. It does not include the bridge | [design/core/mod/](../design/core/mod/README.md) |
+| Exit line | The tagged line `GAME_EXIT <turn>` that the core mod prints when the player exits to the main menu | [design/core/mod/lines.md](../design/core/mod/lines.md#exit-line) |
+| FireTuner | The SDK's debug program, `FireTuner2.exe`. The FireTuner protocol is the wire protocol it uses | [tuner/protocol.md](../findings/tuner/protocol.md) |
+| Full-screen console | The console drawn on the terminal's whole screen, with a log pane that scrolls, a status bar, the key line at the bottom, and menus in a box | [full-screen-console.md](../design/core/bridge-window/full-screen-console.md) |
+| Game link | The bridge's link to the game's tuner, `connected` after the handshake and `disconnected` the rest of the time | [control.md](../design/core/bridge-window/control.md#session-and-game-link) |
+| Line console | The console that prints the log lines and the status lines one after another, and asks the menus in place. The fallback for the full-screen console | [console.md](../design/core/bridge-window/console.md) |
+| Load signal | The tagged lines the core mod prints during a load: `LOAD_READY` when the loading screen shows its button, and `GAME_READY <turn>` after the click | [design/core/mod/lines.md](../design/core/mod/lines.md#load-signal) |
+| Log record | One entry in the bridge's log: the time, the level, a fixed event name, a message, and any fields. A log file holds one record on each line, as JSON | [logs.md](../design/core/logs.md) |
+| Lua state | One Lua environment in the running game, such as `InGame` or `GameCore_Tuner`. The tuner lists the states and runs Lua in one of them. Use "context" only for the `.modinfo` `Context` attribute | [lua/contexts.md](../findings/lua/contexts.md) |
+| Marker wrapper | The Lua the tuner client puts around each command. It prints `@@ss:begin:<id>` and `@@ss:end:<id>:<result>`, so the bridge knows which output belongs to which command | [tuner/commands.md](../findings/tuner/commands.md#probe-results) |
+| Request function | A game function, such as `UnitManager.RequestOperation`, that asks the engine to do an action. The engine checks that the action is legal | [game-api.md](../findings/game-api.md) |
+| Run mode | How agents reach a model: an API key, a subscription token, or a provider's agent SDK, and later a provider's CLI. The picker asks for it first | [run-modes.md](../design/core/run-modes.md) |
+| Sidecar | A program that a Tauri app bundles and starts as a child process. The bridge window starts the bridge as one | [bridge-window/](../design/core/bridge-window/README.md#parts) |
+| Single executable application (SEA) | Node's way to build one executable that holds the Node runtime and a bundled program. The bridge ships as one | [build-tooling.md](../findings/build-tooling.md) |
+| Tuner | The debug server inside the game. FireTuner and the bridge connect to it over TCP | [tuner/setup.md](../findings/tuner/setup.md) |
+| Turn signal | The tagged line that the core mod prints when a human player's turn starts, such as `[SENTIENTSYSTEMS] AGENT_TURN 0 54` | [architecture.md](../design/architecture.md#turn-signal) |
+| Windows Sandbox | A clean, throwaway copy of Windows built into Windows 10 and 11 Pro, Enterprise, and Education. It tests the executable on a machine with no Node | [build-tooling.md](../findings/build-tooling.md#method) |

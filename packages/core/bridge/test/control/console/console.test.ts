@@ -4,15 +4,22 @@
 
 import { describe, expect, test, vi } from "vitest";
 import { type ConsoleIo, interrupt, readConsoleKeys, showStatus } from "../../../src/control/console/console.js";
+import { actionsFor } from "../../../src/control/actions.js";
 import type { RunPhase, RunStatus } from "../../../src/control/runs.js";
 import { fakeTerminal } from "../../model/fake-terminal.js";
 
 const NO_LIMITS = { tokensPerTurn: -1, tokensPerRun: -1, costPerTurn: -1, costPerRun: -1 };
 
-// A run of model-a on turn 42, with no limits and nothing spent.
+// A run of model-a on turn 42, with no limits and nothing spent, and the
+// actions of its session and phase.
 function runStatus(changes: Partial<RunStatus> = {}): RunStatus {
+	const { session = "ready", phase = "running" } = changes;
+
 	return {
-		phase: "running",
+		session,
+		game: "connected",
+		phase,
+		actions: actionsFor(session, phase),
 		model: { provider: "openai", id: "model-a", effort: "" },
 		mode: "api-key",
 		turn: 42,
@@ -80,6 +87,16 @@ describe("showStatus", () => {
 		expect(lines(runStatus({ phase }))[3]).toBe(keys);
 	});
 
+	test("offers only Enter while the bridge quits, since no call acts", () => {
+		expect(lines(runStatus({ session: "quitting", phase: "stopping" }))[3]).toBe("[enter] Status");
+	});
+
+	test("offers a key whose action acts by the status's actions, not the phase", () => {
+		const actions = { ...actionsFor("ready", "running"), limits: { acts: false as const, reason: "test" } };
+
+		expect(lines(runStatus({ actions }))[3]).toBe("[x] Stop   [space] Pause   [enter] Status   [q] Quit");
+	});
+
 	test("offers no keys during setup, since the picker reads them", () => {
 		expect(lines(runStatus({ phase: "setup" }))).toEqual([
 			"Sentient Systems   model-a   setting up   turn 42",
@@ -134,10 +151,10 @@ describe("showStatus", () => {
 	});
 });
 
-// A control in the phase given, whose start answers as given, and a menu that
-// answers as given. A pause and a resume change the phase as the control
-// layer's do.
-function fakeIo(phase: RunPhase = "running", started: Promise<boolean> = Promise.resolve(true), answer: Promise<number | undefined> = Promise.resolve(0)): ConsoleIo & { terminal: ReturnType<typeof fakeTerminal> } {
+// A control in the phase and session given, whose start answers as given, and
+// a menu that answers as given. A pause and a resume change the phase as the
+// control layer's do.
+function fakeIo(phase: RunPhase = "running", started: Promise<boolean> = Promise.resolve(true), answer: Promise<number | undefined> = Promise.resolve(0), session: RunStatus["session"] = "ready"): ConsoleIo & { terminal: ReturnType<typeof fakeTerminal> } {
 	let current = phase;
 
 	return {
@@ -151,7 +168,7 @@ function fakeIo(phase: RunPhase = "running", started: Promise<boolean> = Promise
 				current = current === "paused" ? "running" : current;
 			}),
 			quit: vi.fn(() => Promise.resolve()),
-			status: () => runStatus({ phase: current }),
+			status: () => runStatus({ phase: current, session }),
 			onStatus: () => () => undefined,
 			setLimits: vi.fn(() => ({ ok: true as const })),
 			setTurns: vi.fn(() => ({ ok: true as const })),
@@ -214,6 +231,20 @@ describe("readConsoleKeys", () => {
 		expect(idle.control.stop).not.toHaveBeenCalled();
 		expect(idle.control.pause).not.toHaveBeenCalled();
 		expect(running.control.start).not.toHaveBeenCalled();
+	});
+
+	test("passes over a key whose action doesn't act while the bridge quits, and Enter still prints", async () => {
+		const io = fakeIo("stopping", undefined, undefined, "quitting");
+		const reading = readConsoleKeys(io);
+
+		await press(io, "q");
+		await press(io, "l");
+		await press(io, "return");
+		await close(io, reading);
+
+		expect(io.control.quit).not.toHaveBeenCalled();
+		expect(io.ask).not.toHaveBeenCalled();
+		expect(io.showStatus).toHaveBeenCalledOnce();
 	});
 
 	test("passes over every key during setup but Ctrl+C", async () => {

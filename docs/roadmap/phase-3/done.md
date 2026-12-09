@@ -95,3 +95,18 @@ It moved the picker's rules into `src/model/setup.ts`, apart from its menus, so 
 - The picker's tests passed with their expectations unchanged. Their ChatGPT plan fake became ready after a sign-in that works, as the real token store does, since `modelOptions` refuses a provider that isn't ready.
 - New tests cover `setupOptions` for each run mode, `signInOptions` with the plan and the key each ready or not, `modelOptions` for a ready provider, one that isn't ready, and a failed list, and `checkSetup` for each field, with a saved model that is gone.
 - The step found that a plan check opens an Agent SDK session, so `setupOptions` checks no plan login, and that a model list needs the provider's key or token, so the window holds a typed key in memory before **Save**. Both changed the window steps.
+
+## Actions in the status
+
+Pull request: feat(core): list the actions that act now in the status.
+
+It gave the status the bridge session, the game link, and `actions`, one entry for each control call with whether it acts now and the reason when it doesn't. Each control call checks its own entry, and the console's key line and key reader read the same entries.
+
+The session is `launching` until `ready()`, which `main.ts` calls once the front end is attached, and `quitting` from a quit or a stop that exits the bridge. Only `quit` acts while launching, and nothing acts while quitting.
+
+- The session, the game link, `ready()`, and `actions` are in [design/core/bridge-window/control.md](../../design/core/bridge-window/control.md#session-and-game-link). The key line from `actions` is in [design/core/bridge-window/console.md](../../design/core/bridge-window/console.md#status-line-and-keys).
+- **Bridge session** and **Game link** are in [glossary/core.md](../../glossary/core.md). The glossary passed the file length limit, so the step split it into [glossary/](../../glossary/README.md) by topic.
+- New tests cover the actions in each session and phase, the refusals while launching and quitting, and the game link as the fake game drops the client and it connects again. The console's key line tests passed with their expected lines unchanged.
+- Five tests had started a second run after a stop that exits the bridge, which the session now refuses. They use a bridge that stays open, as the console and the window do.
+- The bridge's own stops, from a quit, the turn count, a turn, and the game's end, read only the phase, since a quit sets the session before it stops the run.
+- The step found that `setup` means both "the picker asks" and "nothing is set up", so `actions` can't keep the console's keys out of `setup`. The console keeps that check, and [Setup command](setup-command.md) removes the phase.

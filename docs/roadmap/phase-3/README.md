@@ -33,7 +33,7 @@ The `#` column sets the order, and a step's file has no number. A step is one pu
 | 5 | Console key line | Only the keys that act in the run's phase | `feat(core): show only the keys that act in the run's phase` | Done. See [done.md](done.md#console-key-line) |
 | 6 | Control API | `--window`, the localhost routes, the event stream, and the exit on stdin | `feat(core): serve the control layer to the bridge window` | Done. See [done.md](done.md#control-api) |
 | 7 | Setup module | The picker's rules apart from its menus | `refactor(core): split the picker's rules from its menus` | Done. See [done.md](done.md#setup-module) |
-| 8 | [Actions in the status](status-actions.md) | The session, the game link, and the actions that act now, and the key line from them | `feat(core): list the actions that act now in the status` | |
+| 8 | Actions in the status | The session, the game link, and the actions that act now, and the key line from them | `feat(core): list the actions that act now in the status` | Done. See [done.md](done.md#actions-in-the-status) |
 | 9 | [Setup command](setup-command.md) | `applySetup`, a start that refuses with a reason, and the `e` key | `feat(core): set up the model apart from starting a run` | |
 | 10 | [No start at launch](no-start-at-launch.md) | Connect before setup, and no start at launch | `feat(core): wait for Start after setup` | |
 | 11 | [Session limits](session-limits.md) | Limits counted over the session, a turn limit in the config file, and saving limits | `feat(core): count limits over the session and save them` | |

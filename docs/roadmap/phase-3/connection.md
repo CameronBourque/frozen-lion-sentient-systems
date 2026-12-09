@@ -19,4 +19,4 @@ Tests cover each switch, a refused switch during a run, and the server's state a
 - [design/core/bridge-window/control.md](../../design/core/bridge-window/control.md#calls): the connection and its calls.
 - [design/core/mcp-server.md](../../design/core/mcp-server.md): the server's lifetime and state.
 - [design/agents/turn-loop/turn-signal.md](../../design/agents/turn-loop/turn-signal.md): MCP turns the agent loop off.
-- [glossary.md](../../glossary.md): add **Connection** and the bridge's **Main menu**.
+- [glossary/core.md](../../glossary/core.md): add **Connection** and the bridge's **Main menu**.
