@@ -85,7 +85,7 @@ export type ModelOptions =
 
 // Only the API key mode pays per token. A plan has no price per token, and an
 // API price would make cost limits stop runs that cost the user nothing more.
-export function isPricedMode(mode: RunMode): boolean {
+function isPricedMode(mode: RunMode): boolean {
 	return mode === "api-key";
 }
 
