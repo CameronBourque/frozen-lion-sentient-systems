@@ -70,7 +70,6 @@ async function showLimits(io: ConsoleIo): Promise<void> {
 }
 
 const PHASES: Record<RunPhase, string> = {
-	setup: "setting up",
 	idle: "idle",
 	running: "running",
 	paused: "paused",
@@ -88,13 +87,9 @@ interface KeyCall extends Required<KeyPress> {
 	action: ActionName;
 }
 
-// The picker reads the keys while a model is chosen, so the console's keys,
-// all but Ctrl+C, act only once it closes.
-const pickerAsks = (status: RunStatus): boolean => status.phase === "setup";
-
 // A key for one or more control calls acts as the first call whose action
 // acts, so Space pauses a run that plays and resumes a paused one.
-const onAction = (...calls: KeyCall[]) => (status: RunStatus): KeyPress | undefined => pickerAsks(status) ? undefined : calls.find(({ action }) => status.actions[action].acts);
+const onAction = (...calls: KeyCall[]) => (status: RunStatus): KeyPress | undefined => calls.find(({ action }) => status.actions[action].acts);
 
 // key names the key as readline does, with a ctrl+ before it when Ctrl is
 // held, and shown names it on the key line when the two differ. acts gives
@@ -107,7 +102,7 @@ const KEYS: { key: string; shown?: string; acts: (status: RunStatus) => KeyPress
 	{ key: "x", acts: onAction({ action: "stop", label: "Stop", press: ({ control }) => void control.stop("x was pressed") }) },
 	{ key: "space", acts: onAction({ action: "pause", label: "Pause", press: ({ control }) => control.pause() }, { action: "resume", label: "Resume", press: ({ control }) => control.resume() }) },
 	{ key: "l", acts: onAction({ action: "limits", label: "Limits", press: showLimits }) },
-	{ key: "return", shown: "enter", acts: (status) => pickerAsks(status) ? undefined : { label: "Status", press: ({ showStatus }) => showStatus() } },
+	{ key: "return", shown: "enter", acts: () => ({ label: "Status", press: ({ showStatus }) => showStatus() }) },
 	{ key: "q", acts: onAction({ action: "quit", label: "Quit", press: ({ control }) => void control.quit("q was pressed") }) },
 	{ key: "ctrl+c", acts: () => ({ press: interrupt }) },
 ];

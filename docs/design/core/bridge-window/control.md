@@ -8,7 +8,7 @@ The bridge code that the window and the console share, and the localhost API tha
 
 The control layer has these calls:
 
-- `status()`, a snapshot: the [session](#session-and-game-link), the game link, the run's phase (`setup`, `idle`, `running`, `paused`, or `stopping`), the [setup state](setup.md#applied-setup), the [actions](#actions), the applied setup's model and run mode, the turn, the turns left, the run's spend from `src/agents/spend.ts`, and the limits,
+- `status()`, a snapshot: the [session](#session-and-game-link), the game link, the run's phase (`idle`, `running`, `paused`, or `stopping`), the [setup state](setup.md#applied-setup), the [actions](#actions), the applied setup's model and run mode, the turn, the turns left, the run's spend from `src/agents/spend.ts`, and the limits,
 - `ready()`, which marks the front end attached, as the [session](#session-and-game-link) describes,
 - `applySetup(choice, { save })`, which checks a [setup choice](../setup-module.md#check) and applies it for the next start, as the [applied setup](setup.md#applied-setup) describes,
 - `start()`, which starts a run from the turn in progress, as [runs.md](runs.md) describes,
@@ -40,7 +40,8 @@ The status holds the bridge session and the game link apart from the run's phase
 `actionsFor` in `src/control/actions.ts` works them out from the session, the phase, and the setup state, with one rule for each action.
 
 - A call does nothing while its action doesn't act. `setLimits`, `setTurns`, and `applySetup` return the reason as their error, so the control API replies 400 with it.
-- In a `ready` session, `start` and `setup` act in `setup` and `idle`, `stop` in `running` and `paused`, `pause` in `running`, and `resume` in `paused`. `limits` and `quit` act in every phase.
+- In a `ready` session, `start` and `setup` act in `idle`, `stop` in `running` and `paused`, `pause` in `running`, and `resume` in `paused`. `limits` and `quit` act in every phase.
+- `start` acts only with a setup applied, and refuses with "No setup is applied" otherwise.
 - While a setup is checked, `start` and `setup` don't act, so neither races the check.
 - While the session is `launching`, only `quit` acts, so a closed stdin or a control API that can't start still stops the bridge. While it is `quitting`, nothing acts, and a second `quit()` resolves with the first.
 - The bridge's own stops, from a quit, the turn count, a turn, and the game's end, read only the phase, so a quit stops the run after it sets the session.
@@ -48,7 +49,7 @@ The status holds the bridge session and the game link apart from the run's phase
 
 ## Control API
 
-With `--window`, the bridge connects to the game and waits in the `setup` phase, with no run, until the window starts one. It reads no keys, and the picker asks nothing in the terminal. A stop leaves the run idle, so the window can start it again.
+With `--window`, the bridge connects to the game and waits `idle`, with no setup applied, until the window applies one and starts a run. It reads no keys, and the picker asks nothing in the terminal. A stop leaves the run idle, so the window can start it again.
 
 `src/control/window/http.ts` serves the control layer over HTTP on `127.0.0.1`, on a port the OS picks. Once it listens, the bridge prints `READY <port> <token>` on stdout, and the app passes the line to the page. Log lines share stdout, so the app looks for the line that starts with `READY`.
 

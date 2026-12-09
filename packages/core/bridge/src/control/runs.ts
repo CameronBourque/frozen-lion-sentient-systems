@@ -36,9 +36,9 @@ export interface ControlContext {
 	now: () => Date;
 }
 
-// setup until the first start. idle between runs, and after a start with no
-// setup applied. paused while a run is held between its steps.
-export type RunPhase = "setup" | "idle" | "running" | "paused" | "stopping";
+// idle while no run plays. paused while a run is held between its steps. The
+// setup is apart from the phase, in the status's setup.
+export type RunPhase = "idle" | "running" | "paused" | "stopping";
 
 // launching until the front end is attached, and quitting once the bridge
 // decides to exit, apart from the run's phase.
@@ -117,7 +117,7 @@ export function createControl(context: ControlContext): Control {
 	let applied = started.endTurnOnly && !started.mcp ? endTurnsOnly(context) : undefined;
 	// While a setup is checked.
 	let checking = false;
-	let phase: RunPhase = "setup";
+	let phase: RunPhase = "idle";
 	let session: BridgeSession = "launching";
 	let game: GameLink = client.isConnected ? "connected" : "disconnected";
 	let turn: number | undefined;
@@ -346,10 +346,10 @@ export function createControl(context: ControlContext): Control {
 		spendWarnings(limits.limits(), model.price).forEach((warning) => logger.warn("spend_warning", warning));
 	};
 
-	// Plays the applied setup. With none, a start does nothing.
+	// The start action acts only with a setup applied.
 	const start = async (): Promise<void> => {
-		if (actionNow("start").acts && applied !== undefined) {
-			await playTurns(applied);
+		if (actionNow("start").acts) {
+			await playTurns(applied as AppliedSetup);
 		}
 	};
 

@@ -17,7 +17,7 @@ The applied setup is what the next start plays: the model with its price, the ru
 - A choice that can't play returns `errors` and `problems`, which names the field each error is about, and changes nothing. A runner keeps the sign-in it was built with, so the applied setup still plays as before.
 - With `save`, the model goes to the config file and to `config.model`. A save that fails logs a warning, and the setup still applies.
 - The action is read again once the check ends, so a quit during the check applies nothing.
-- A start plays the applied setup. A start with none plays nothing, as [runs.md](runs.md) describes.
+- A start plays the applied setup. With none, the `start` action refuses with the reason, as the [actions](control.md#actions) say.
 
 ## Form
 

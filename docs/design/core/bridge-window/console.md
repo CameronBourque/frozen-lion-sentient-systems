@@ -13,7 +13,7 @@ Run spend: 41,200 tokens, $0.38 of $5.00
 [x] Stop   [space] Pause   [l] Limits   [enter] Status   [q] Quit
 ```
 
-`showStatus` in `src/control/console/console.ts` prints the status lines again only when the phase changes, since in a `ready` session the phase decides the actions and so the keys.
+`showStatus` in `src/control/console/console.ts` prints the status lines again only when the phase changes, since while the console reads keys in a `ready` session, only the phase changes the actions and so the keys.
 
 A new turn, a turn that ends, and a model call print nothing, since the log lines already name each turn. Enter prints them on demand.
 
@@ -37,19 +37,18 @@ A table in `console.ts` holds each key with what a press does in a status. A key
 - `q` stops the run and exits, for `quit`,
 - Enter prints the status lines. It is the console's own key, with no action.
 
-During `setup` the picker reads the keys, so only Ctrl+C acts, and the status lines leave out the key line. In a `ready` session, the key line in each phase is:
+The key reader starts only once the setup at launch is applied, so the picker reads the keys alone. In a `ready` session with a setup applied, the key line in each phase is:
 
 | Phase | Key line |
 | --- | --- |
-| `setup` | none |
 | `idle` | `[s] Start   [l] Limits   [enter] Status   [q] Quit` |
 | `running` | `[x] Stop   [space] Pause   [l] Limits   [enter] Status   [q] Quit` |
 | `paused` | `[x] Stop   [space] Resume   [l] Limits   [enter] Status   [q] Quit` |
 | `stopping` | `[l] Limits   [enter] Status   [q] Quit` |
 
-While the bridge quits, no call acts, so the key line shows only `[enter] Status`.
+With no setup applied, `idle` offers no `[s] Start`. While the bridge quits, no call acts, so the key line shows only `[enter] Status`.
 
-`s` and `l` wait for their call, so the picker or the menu they ask reads the keys alone. The other keys don't wait, so a stop in progress still takes `q` and Ctrl+C.
+`s` and `l` wait for their call, so no key acts during the start's resync, and the menu that `l` asks reads the keys alone. The other keys don't wait, so a stop in progress still takes `q` and Ctrl+C.
 
 Ctrl+C keeps its meaning, through `interrupt`. One press stops the run and exits, and a press while a run stops exits at once with code 1.
 
@@ -118,7 +117,7 @@ Without a terminal, or with `--turns` or `--mcp`, the bridge shows no status lin
 | The status lines print when the phase changes, not on each new turn | A run that ends a turn each second printed a block of status lines for each turn, more lines than the log itself. The log lines already name each turn, and Enter shows the turns left and the spend |
 | The keys are one table of key, label, and call | The key line and the key reader read the same rows, so the line never offers a key that does nothing, and a new key is one row |
 | A key for a call acts by the status's `actions`, not by phases of its own | The control layer refuses a call by the same rule, so the key line, the key reader, and the window's buttons never disagree with the call. A phase list in the console could drift |
-| No key but Ctrl+C acts during `setup` | `setup` lasts only while the picker asks, or before the first start, and the picker reads the keys then. A key line above the picker would offer keys that the console never reads. `actions` can't say this, since the window's **Start** acts in `setup` |
+| The key reader and the status lines start once the setup at launch is applied | The picker reads the keys alone, so the console needs no phase of its own to hide its keys, and no key line prints above the picker |
 | A label is fixed for each action, not taken from the turn or the spend | The key line prints again only when the phase changes, so a label that read the turn or the spend would go stale on the screen |
 | The key reader stops while a key asks | The picker and the **Limits** menu read the same keys. A reader that kept listening would act on the keys meant for them |
 | The **Limits** menu's rows are a record keyed by limit name | A new limit in [limits.md](limits.md) fails the type check until it has a row, so the menu never leaves one out |

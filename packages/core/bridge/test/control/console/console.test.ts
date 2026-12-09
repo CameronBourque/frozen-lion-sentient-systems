@@ -98,10 +98,12 @@ describe("showStatus", () => {
 		expect(lines(runStatus({ actions }))[3]).toBe("[x] Stop   [space] Pause   [enter] Status   [q] Quit");
 	});
 
-	test("offers no keys during setup, since the picker reads them", () => {
-		expect(lines(runStatus({ phase: "setup" }))).toEqual([
-			"Sentient Systems   model-a   setting up   turn 42",
+	test("offers no Start with no setup applied", () => {
+		expect(lines(runStatus({ phase: "idle", setup: "none", model: undefined, mode: undefined }))).toEqual([
+			"Sentient Systems   no model   idle   turn 42",
 			"Run spend: 0 tokens",
+			"",
+			"[l] Limits   [enter] Status   [q] Quit",
 		]);
 	});
 
@@ -120,7 +122,7 @@ describe("showStatus", () => {
 	});
 
 	test("names the agents with no model, and leaves out an unknown turn", () => {
-		expect(lines(runStatus({ phase: "setup", model: undefined, mode: undefined, turn: undefined }))[0]).toBe("Sentient Systems   no model   setting up");
+		expect(lines(runStatus({ phase: "idle", model: undefined, mode: undefined, turn: undefined }))[0]).toBe("Sentient Systems   no model   idle");
 		expect(lines(runStatus({ phase: "idle", model: undefined, mode: "end-turn-only" }))[0]).toBe("Sentient Systems   end turn only   idle   turn 42");
 	});
 
@@ -246,24 +248,6 @@ describe("readConsoleKeys", () => {
 		expect(io.control.quit).not.toHaveBeenCalled();
 		expect(io.ask).not.toHaveBeenCalled();
 		expect(io.showStatus).toHaveBeenCalledOnce();
-	});
-
-	test("passes over every key during setup but Ctrl+C", async () => {
-		const io = fakeIo("setup");
-		const reading = readConsoleKeys(io);
-
-		for (const name of ["s", "l", "return", "q"]) {
-			await press(io, name);
-		}
-
-		await press(io, "c", true);
-		await close(io, reading);
-
-		expect(io.control.start).not.toHaveBeenCalled();
-		expect(io.ask).not.toHaveBeenCalled();
-		expect(io.showStatus).not.toHaveBeenCalled();
-		expect(io.control.quit).toHaveBeenCalledOnce();
-		expect(io.control.quit).toHaveBeenCalledWith("Ctrl+C was pressed");
 	});
 
 	test("Space pauses a run that plays, and resumes a paused one", async () => {

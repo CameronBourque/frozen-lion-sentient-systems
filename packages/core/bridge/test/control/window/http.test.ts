@@ -14,9 +14,9 @@ const TOKEN = "0123456789abcdef0123456789abcdef";
 const STATUS: RunStatus = {
 	session: "ready",
 	game: "connected",
-	phase: "setup",
+	phase: "idle",
 	setup: "none",
-	actions: actionsFor({ session: "ready", phase: "setup", setup: "none" }),
+	actions: actionsFor({ session: "ready", phase: "idle", setup: "none" }),
 	model: undefined,
 	mode: undefined,
 	turn: undefined,

@@ -10,7 +10,6 @@ const off = (reason: string): Action => ({ acts: false, reason });
 
 // The actions of a ready session in each phase, with a setup applied.
 const READY: Record<RunPhase, Actions> = {
-	setup: { start: ACTS, stop: off("No run plays"), pause: off("No run plays"), resume: off("No run plays"), limits: ACTS, setup: ACTS, quit: ACTS },
 	idle: { start: ACTS, stop: off("No run plays"), pause: off("No run plays"), resume: off("No run plays"), limits: ACTS, setup: ACTS, quit: ACTS },
 	running: { start: off("A run plays"), stop: ACTS, pause: ACTS, resume: off("The run isn't paused"), limits: ACTS, setup: off("A run plays"), quit: ACTS },
 	paused: { start: off("A run plays"), stop: ACTS, pause: off("The run is paused"), resume: ACTS, limits: ACTS, setup: off("A run plays"), quit: ACTS },
@@ -24,14 +23,18 @@ describe("a ready session", () => {
 		expect(actionsFor({ session: "ready", phase, setup: "applied" })).toEqual(READY[phase]);
 	});
 
-	test.each(PHASES)("in the %s phase with no setup acts as with one", (phase) => {
+	test("refuses a start with no setup, and acts as with one otherwise", () => {
+		expect(actionsFor({ session: "ready", phase: "idle", setup: "none" })).toEqual({ ...READY.idle, start: off("No setup is applied") });
+	});
+
+	test.each(["running", "paused", "stopping"] as const)("in the %s phase with no setup acts as with one", (phase) => {
 		expect(actionsFor({ session: "ready", phase, setup: "none" })).toEqual(READY[phase]);
 	});
 
-	test.each(["setup", "idle"] as const)("in the %s phase refuses a start and a setup while a setup is checked", (phase) => {
+	test("refuses a start and a setup while a setup is checked", () => {
 		const checking = off("A setup is being checked");
 
-		expect(actionsFor({ session: "ready", phase, setup: "checking" })).toEqual({ ...READY[phase], start: checking, setup: checking });
+		expect(actionsFor({ session: "ready", phase: "idle", setup: "checking" })).toEqual({ ...READY.idle, start: checking, setup: checking });
 	});
 });
 

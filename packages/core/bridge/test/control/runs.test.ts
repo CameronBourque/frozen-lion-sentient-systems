@@ -173,7 +173,7 @@ test("a start with no setup applied plays nothing", async () => {
 	await new Promise((resolve) => setTimeout(resolve, 20));
 
 	expect(sent()).toEqual([]);
-	expect(runs.status()).toMatchObject({ phase: "setup", setup: "none" });
+	expect(runs.status()).toMatchObject({ phase: "idle", setup: "none", actions: { start: { acts: false, reason: "No setup is applied" } } });
 });
 
 test("a run stops at --turns, once, and reports what it spent", async () => {
@@ -576,7 +576,7 @@ describe("actions", () => {
 		expect(runs.setLimits({ costPerRun: 5 })).toEqual({ ok: false, errors: ["The bridge is starting"] });
 		expect(runs.setTurns(3)).toEqual({ ok: false, errors: ["The bridge is starting"] });
 		runs.useConfigValue("costPerRun");
-		expect(runs.status()).toMatchObject({ phase: "setup", limits: { turns: -1, overrides: [] }, actions: { start: { acts: false, reason: "The bridge is starting" }, quit: { acts: true } } });
+		expect(runs.status()).toMatchObject({ phase: "idle", limits: { turns: -1, overrides: [] }, actions: { start: { acts: false, reason: "The bridge is starting" }, quit: { acts: true } } });
 
 		await runs.quit("The control API couldn't start");
 
@@ -635,12 +635,12 @@ describe("actions", () => {
 });
 
 describe("status", () => {
-	test("goes from setup to running, stopping, and idle, with --end-turn-only applied from the start", async () => {
+	test("goes from idle to running, stopping, and idle, with --end-turn-only applied from the start", async () => {
 		const { control: runs } = control();
 		const phases: string[] = [];
 		const noLimits = { turns: -1, turnsLeft: -1, spending: { tokensPerTurn: -1, tokensPerRun: -1, costPerTurn: -1, costPerRun: -1 }, overrides: [] };
 
-		expect(runs.status()).toEqual({ session: "ready", game: "connected", phase: "setup", setup: "applied", actions: actionsFor({ session: "ready", phase: "setup", setup: "applied" }), model: undefined, mode: "end-turn-only", turn: undefined, spend: { tokens: 0, cost: 0 }, limits: noLimits });
+		expect(runs.status()).toEqual({ session: "ready", game: "connected", phase: "idle", setup: "applied", actions: actionsFor({ session: "ready", phase: "idle", setup: "applied" }), model: undefined, mode: "end-turn-only", turn: undefined, spend: { tokens: 0, cost: 0 }, limits: noLimits });
 
 		runs.onStatus(({ phase }) => phases.push(phase));
 		await runs.start();
