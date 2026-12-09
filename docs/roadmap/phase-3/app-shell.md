@@ -1,6 +1,6 @@
 # App shell
 
-Add the Tauri app that starts the bridge with `--window` and shows an empty page, with its build and CI. Part of [phase 3](README.md).
+Add the Tauri app that starts the bridge with `--window` and shows an empty page, with its build script. Part of [phase 3](README.md).
 
 ## Tasks
 
@@ -13,11 +13,10 @@ Add the Tauri app that starts the bridge with `--window` and shows an empty page
 
    Commit: `chore(core): pin Rust and the app's crates`.
 3. **Build script.** Add `npm run app`, which runs `build:exe`, copies the executable to `src-tauri/binaries/` under the sidecar's target name, and runs `cargo tauri dev`. Commit: `chore(core): add the npm run app script`.
-4. **CI and rules.** Add `cargo fmt --check` and `cargo clippy -- -D warnings` to the `lint` job, and a `windows-latest` job that runs `cargo build`. Add a Rust section to [rules/code.md](../../rules/code.md). Commit: `ci: check and build the bridge window app`.
 
 ## Done when
 
-`npm run app` opens the window, the tray icon appears, and closing the window leaves the bridge running. CI passes on the pull request.
+`npm run app` opens the window, the tray icon appears, and closing the window leaves the bridge running.
 
 ## Record
 

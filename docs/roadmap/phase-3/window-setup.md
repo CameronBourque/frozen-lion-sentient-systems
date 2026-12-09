@@ -1,12 +1,18 @@
 # Window setup
 
-Show the picker's questions, the API key field, and the sign-in in the window. Part of [phase 3](README.md).
+Set up the agent in the window with one form that you fill in and save at once. Part of [phase 3](README.md).
 
 ## Tasks
 
-1. **Question steps.** Show each `question` event as one step: its title, its labels as a list with the start row selected, and **Next**, which calls `POST /answer`. **Quit** in a question cancels it, as Ctrl+C does in the console. Commit: `feat(core): answer the picker in the bridge window`.
-2. **API key field.** In a provider question, a row whose `ready` result says the key is missing shows a password field. **Save** calls `POST /api-key`, then answers the question with that row. Commit: `feat(core): enter an API key in the bridge window`.
-3. **Sign-in.** While a sign-in waits for the browser, show that it waits, with the provider's name. Show the "Keep me signed in on this computer?" question as a checkbox and **Continue**. Commit: `feat(core): show the ChatGPT sign-in in the bridge window`.
+1. **Form.** **Set up** and **Edit** open a form from `GET /setup-options`. The run mode radio buttons change which fields show.
+
+   Each field but the limits is required, so **Save** stays off until each one is filled. A price shows only in API key mode. **Save** calls `POST /setup`. Commit: `feat(core): set up the agent in the bridge window`.
+2. **API key and limits.** In API key mode, the form shows the key from the config file, hidden.
+
+   The form lists every limit, from the config value or blank for -1, with the cost limits only in API key mode. Commit: `feat(core): enter an API key and limits in the setup form`.
+3. **Sign-in.** **Sign in with ChatGPT** calls `POST /sign-in`, with the **Keep me signed in on this computer** checkbox, and the form shows that it waits for the browser.
+
+   The Agent SDK mode shows whether the Claude plan is logged in. Commit: `feat(core): sign in from the bridge window's setup form`.
 
 ## Done when
 
@@ -14,4 +20,4 @@ With no model saved and no API key, the window sets up an API key model, and the
 
 ## Record
 
-Nothing new. [setup.md](../../design/core/bridge-window/setup.md) already describes it.
+- [design/core/bridge-window/setup.md](../../design/core/bridge-window/setup.md): the form, its fields in each run mode, and the sign-in.

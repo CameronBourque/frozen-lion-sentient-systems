@@ -1,0 +1,19 @@
+# Window main menu
+
+Let the window choose the built-in agent or MCP, and show the MCP configuration. Part of [phase 3](README.md).
+
+## Tasks
+
+1. **Main menu.** The window opens on the **Main menu** at every launch, with **Built-in agent** and **MCP** buttons. Commit: `feat(core): add the bridge window main menu`.
+2. **Connection frame.** The sidebar's first frame shows the connection and a switch to the other one, off with "Stop the run to switch" while a run plays. Commit: `feat(core): switch the connection from the bridge window sidebar`.
+3. **MCP configuration.** For MCP, the sidebar shows the configuration from the status with **Copy** in place of the **Setup** and **Limits** frames,
+
+   The header shows the turn and whether an agent is connected, with **Stop**, which returns to the **Main menu**. Commit: `feat(core): show the MCP configuration in the bridge window`.
+
+## Done when
+
+In a running game, the window switches to MCP, Claude Code connects with the copied configuration and plays a turn, and the window switches back to the built-in agent with **Start** off until there is a setup.
+
+## Record
+
+- [design/core/bridge-window/status-view.md](../../design/core/bridge-window/status-view.md): the **Main menu** and MCP.
