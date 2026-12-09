@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.65.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.64.0...core-v0.65.0) (2026-12-09)
+
+
+### Features
+
+* **core:** wait for Start after setup ([#269](https://github.com/CameronBourque/frozen-lion-sentient-systems/issues/269)) ([ba81ce5](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/ba81ce51c3bbc623bf3266fc75219b399bcb3ff7))
+
 ## [0.64.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.63.0...core-v0.64.0) (2026-12-09)
 
 
