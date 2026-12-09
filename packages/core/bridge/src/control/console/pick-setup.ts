@@ -2,11 +2,20 @@
 // the console. docs/design/core/picker.md has the design.
 
 import type { Config } from "../../config.js";
+import type { Logger } from "../../log.js";
+import type { Ask } from "../../model/menu.js";
+import type { FactsResult } from "../../model/model-facts.js";
 import { type PickOptions, type PickerIo, pickModel } from "../../model/picker.js";
+import type { ProviderDef } from "../../model/providers/provider.js";
 import type { Control } from "../runs.js";
 
 // How a pick ended: applied, left with Quit or Back, or Ctrl+C.
 export type PickOutcome = "applied" | "cancelled" | "interrupted";
+
+// The picker's menus in the terminal, with its warnings in the log.
+export function pickerIo(ask: Ask, providers: ProviderDef[], facts: () => Promise<FactsResult>, logger: Logger): PickerIo {
+	return { ask, providers, facts, warn: (text) => logger.warn("model_warning", text), debug: (event, text) => logger.debug(event, text) };
+}
 
 // A new pick is saved, and a kept one isn't. A choice that can't play warns
 // with the reasons, and the picker asks again.

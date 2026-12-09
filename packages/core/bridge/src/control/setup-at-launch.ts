@@ -7,7 +7,7 @@ import type { Ask } from "../model/menu.js";
 import type { FactsResult } from "../model/model-facts.js";
 import { savedModelWarning } from "../model/picker.js";
 import type { ProviderDef } from "../model/providers/provider.js";
-import { pickSetup } from "./console/pick-setup.js";
+import { pickSetup, pickerIo } from "./console/pick-setup.js";
 import type { Control } from "./runs.js";
 
 // ask is undefined when no terminal can ask.
@@ -53,7 +53,7 @@ export async function setUpAtLaunch(launch: LaunchSetup): Promise<boolean> {
 	}
 
 	if (ask !== undefined) {
-		const picked = await pickSetup(launch.control, started.config, { ask, providers: launch.providers, facts: launch.facts, warn: (text) => logger.warn("model_warning", text), debug: (event, text) => logger.debug(event, text) });
+		const picked = await pickSetup(launch.control, started.config, pickerIo(ask, launch.providers, launch.facts, logger));
 
 		return picked === "applied";
 	}

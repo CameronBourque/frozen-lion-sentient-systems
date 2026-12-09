@@ -4,7 +4,8 @@
 
 import { describe, expect, test, vi } from "vitest";
 import { type ModelSetting, NO_PRICE } from "../../../src/config.js";
-import { pickSetup } from "../../../src/control/console/pick-setup.js";
+import { pickSetup, pickerIo } from "../../../src/control/console/pick-setup.js";
+import { Logger } from "../../../src/log.js";
 import type { ApplySetupResult } from "../../../src/control/runs.js";
 import type { Ask } from "../../../src/model/menu.js";
 import type { PickerIo } from "../../../src/model/picker.js";
@@ -23,7 +24,7 @@ function fakeControl(...results: ApplySetupResult[]) {
 	return { applySetup: vi.fn(() => Promise.resolve(results.shift() ?? { ok: true as const })) };
 }
 
-function pickerIo(ask: Ask, providers = LISTING): PickerIo & { warnings: string[] } {
+function scriptedPickerIo(ask: Ask, providers = LISTING): PickerIo & { warnings: string[] } {
 	const warnings: string[] = [];
 
 	return { ask, providers, facts: () => Promise.resolve({ ok: true, facts: {} }), warn: (text) => warnings.push(text), debug: () => undefined, warnings };
@@ -33,7 +34,7 @@ describe("pickSetup", () => {
 	test("applies and saves a new pick", async () => {
 		const control = fakeControl();
 
-		expect(await pickSetup(control, { ...configWithKeys({ openai: { apiKey: "key" } }), model: SAVED }, pickerIo(FIRST_ROWS))).toBe("applied");
+		expect(await pickSetup(control, { ...configWithKeys({ openai: { apiKey: "key" } }), model: SAVED }, scriptedPickerIo(FIRST_ROWS))).toBe("applied");
 		expect(control.applySetup).toHaveBeenCalledWith(PICKED, { save: true });
 	});
 
@@ -42,13 +43,13 @@ describe("pickSetup", () => {
 		// API key, then Use after the failed list.
 		const use: Ask = (title, labels) => Promise.resolve(title === "Run mode" ? 0 : labels.findIndex((label) => label.startsWith("Use")));
 
-		expect(await pickSetup(control, { ...configWithKeys({ openai: { apiKey: "key" } }), model: SAVED }, pickerIo(use, FAILING))).toBe("applied");
+		expect(await pickSetup(control, { ...configWithKeys({ openai: { apiKey: "key" } }), model: SAVED }, scriptedPickerIo(use, FAILING))).toBe("applied");
 		expect(control.applySetup).toHaveBeenCalledWith({ mode: "api-key", provider: "openai", id: "model-a", effort: "" }, { save: false });
 	});
 
 	test("warns with the reasons and asks again when the choice can't play", async () => {
 		const control = fakeControl({ ok: false, errors: ["openai answered with 401"], problems: { id: "openai answered with 401" } });
-		const io = pickerIo(FIRST_ROWS);
+		const io = scriptedPickerIo(FIRST_ROWS);
 
 		expect(await pickSetup(control, configWithKeys({ openai: { apiKey: "key" } }), io)).toBe("applied");
 		expect(control.applySetup).toHaveBeenCalledTimes(2);
@@ -58,7 +59,7 @@ describe("pickSetup", () => {
 	test("applies nothing on Ctrl+C", async () => {
 		const control = fakeControl();
 
-		expect(await pickSetup(control, configWithKeys({ openai: { apiKey: "key" } }), pickerIo(() => Promise.resolve(undefined)))).toBe("interrupted");
+		expect(await pickSetup(control, configWithKeys({ openai: { apiKey: "key" } }), scriptedPickerIo(() => Promise.resolve(undefined)))).toBe("interrupted");
 		expect(control.applySetup).not.toHaveBeenCalled();
 	});
 
@@ -66,7 +67,22 @@ describe("pickSetup", () => {
 		const control = fakeControl();
 		const back: Ask = (_title, labels) => Promise.resolve(labels.indexOf("Back"));
 
-		expect(await pickSetup(control, configWithKeys({ openai: { apiKey: "key" } }), pickerIo(back), { leave: "back" })).toBe("cancelled");
+		expect(await pickSetup(control, configWithKeys({ openai: { apiKey: "key" } }), scriptedPickerIo(back), { leave: "back" })).toBe("cancelled");
 		expect(control.applySetup).not.toHaveBeenCalled();
+	});
+});
+
+describe("pickerIo", () => {
+	test("logs the picker's warnings as model warnings, and its skipped menus for debugging", () => {
+		const logger = new Logger("error");
+		const warn = vi.spyOn(logger, "warn");
+		const debug = vi.spyOn(logger, "debug");
+		const io = pickerIo(FIRST_ROWS, LISTING, () => Promise.resolve({ ok: true, facts: {} }), logger);
+
+		io.warn("no price");
+		io.debug("sign_in_skipped", "Skipped the Sign-in menu");
+
+		expect(warn).toHaveBeenCalledWith("model_warning", "no price");
+		expect(debug).toHaveBeenCalledWith("sign_in_skipped", "Skipped the Sign-in menu");
 	});
 });

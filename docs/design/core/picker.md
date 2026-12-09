@@ -33,7 +33,7 @@ The model menu lists the provider's models from its own API, as [model-client.md
 
 That drops speech, image, embedding, and realtime models, which OpenRouter lists without tools or not at all. When OpenRouter's list can't be read and there is no cache, the menu lists every model, with a warning.
 
-Once a new pick is applied, the bridge saves it and its run mode to `model` in the config file with `saveModel`, which keeps the file's comments. A saved model that you keep isn't written again. At launch, Ctrl+C in a menu exits the bridge.
+Once a new pick is applied, the bridge saves it and its run mode to `model` in the config file with `saveModel`, which keeps the file's comments. A saved model that you keep isn't written again. Ctrl+C in a menu exits the bridge.
 
 When the list fails, the picker logs a warning and asks what to do: pick another provider, or try again when only one can play, pick another run mode, use `from`, or leave.
 

@@ -12,6 +12,7 @@ import { frontEnd } from "./control/front-end.js";
 import { type ControlHttp, startControlHttp } from "./control/window/http.js";
 import { readAppInput } from "./control/window/stdin.js";
 import { createControl } from "./control/runs.js";
+import { pickSetup, pickerIo } from "./control/console/pick-setup.js";
 import { setUpAtLaunch } from "./control/setup-at-launch.js";
 import { type CoreEvent, readLine } from "./events.js";
 import { onLoadEvent } from "./game-load.js";
@@ -124,7 +125,10 @@ const launch = (): void => {
 	if (front.keys) {
 		const view = showStatus(control, output.print);
 
-		void readConsoleKeys({ control, terminal, ask: terminalAsk(terminal), askText: terminalAskText(terminal), showStatus: view.show, exitAtOnce });
+		const keysAsk = terminalAsk(terminal);
+		const picker = pickerIo(keysAsk, offered, facts, logger);
+
+		void readConsoleKeys({ control, terminal, ask: keysAsk, askText: terminalAskText(terminal), pickSetup: (options) => pickSetup(control, started.config, picker, options), showStatus: view.show, exitAtOnce });
 	}
 
 	if (started.mcp) {
