@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.64.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.63.0...core-v0.64.0) (2026-12-09)
+
+
+### Features
+
+* **core:** set up the model apart from starting a run ([#267](https://github.com/CameronBourque/frozen-lion-sentient-systems/issues/267)) ([fff194f](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/fff194fd4f6c1511e985baf2aa5e9fc852d90254))
+
 ## [0.63.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.62.0...core-v0.63.0) (2026-12-09)
 
 
