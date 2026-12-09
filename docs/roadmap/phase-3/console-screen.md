@@ -27,4 +27,4 @@ In a running game, in Windows Terminal and in the VS Code terminal, the footer s
 ## Record
 
 - [design/core/bridge-window/full-screen-console.md](../../design/core/bridge-window/full-screen-console.md): the layout, the terminal handling, and the fallback.
-- [design/core/bridge-window/console.md](../../design/core/bridge-window/console.md#without-a-terminal): which console the bridge picks.
+- [design/core/bridge-window/launch.md](../../design/core/bridge-window/launch.md#without-a-terminal): which console the bridge picks.

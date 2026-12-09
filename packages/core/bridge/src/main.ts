@@ -1,5 +1,5 @@
-// Starts the bridge: reads the config, asks for the model, connects to the
-// tuner, logs each core mod event to a file per game, and plays each agent's
+// Starts the bridge: reads the config, connects to the tuner, asks for the
+// model, logs each core mod event to a file per game, and plays each agent's
 // turn on its signal. --mcp serves the MCP tools, and --window waits for runs.
 
 import path from "node:path";
@@ -9,6 +9,7 @@ import { onConnect } from "./connect.js";
 import { consoleOutput } from "./console-output.js";
 import { interrupt, readConsoleKeys, showStatus } from "./control/console/console.js";
 import { frontEnd } from "./control/front-end.js";
+import { launch } from "./control/launch.js";
 import { type ControlHttp, startControlHttp } from "./control/window/http.js";
 import { readAppInput } from "./control/window/stdin.js";
 import { createControl } from "./control/runs.js";
@@ -115,21 +116,10 @@ client.on("output", (line) => readLine(line, logger, onEvent));
 // signal comes the rest of the time.
 process.on("SIGINT", () => interrupt({ control, exitAtOnce }));
 
-// Connects to the game, and reads keys or serves MCP when asked to.
-const launch = (): void => {
+// Connects to the game, and serves MCP or the control API when asked to.
+const connect = (): void => {
 	logger.info("started", "Sentient Systems bridge. Waiting for the game's tuner. Press Ctrl+C to stop.");
 	client.connect();
-
-	// The status lines show only while the console reads keys, so none print
-	// above the picker.
-	if (front.keys) {
-		const view = showStatus(control, output.print);
-
-		const keysAsk = terminalAsk(terminal);
-		const picker = pickerIo(keysAsk, offered, facts, logger);
-
-		void readConsoleKeys({ control, terminal, ask: keysAsk, askText: terminalAskText(terminal), pickSetup: (options) => pickSetup(control, started.config, picker, options), showStatus: view.show, exitAtOnce });
-	}
 
 	if (started.mcp) {
 		void startMcpHttp(started.config.mcpPort, { client, player: localPlayer(client), memory, logger }).then((http) => {
@@ -155,23 +145,15 @@ const launch = (): void => {
 	}
 };
 
-// The bridge sets up before it connects, and the console is attached before
-// its picker asks, since a setup applies only once a front end is. The window
-// sets up and starts each run, so the bridge only connects, and the window is
-// attached once the control API listens. No top-level await, because the
-// executable's bundle is CommonJS.
-if (front.startAtLaunch) {
-	control.ready();
-	void setUpAtLaunch({ control, started, ask, providers: offered, facts, logger }).then((go) => {
-		if (!go) {
-			void control.quit("The picker was closed");
+// The status lines show only while the console reads keys, so none print
+// above the picker.
+const readKeys = (): void => {
+	const view = showStatus(control, output.print);
+	const keysAsk = terminalAsk(terminal);
+	const picker = pickerIo(keysAsk, offered, facts, logger);
 
-			return;
-		}
+	void readConsoleKeys({ control, terminal, ask: keysAsk, askText: terminalAskText(terminal), pickSetup: (options) => pickSetup(control, started.config, picker, options), showStatus: view.show, exitAtOnce });
+};
 
-		launch();
-		void control.start();
-	});
-} else {
-	launch();
-}
+// No top-level await, because the executable's bundle is CommonJS.
+void launch({ front, control, connect, setUp: () => setUpAtLaunch({ control, started, ask, providers: offered, facts, logger }), readKeys });

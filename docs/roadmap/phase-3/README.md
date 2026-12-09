@@ -35,7 +35,7 @@ The `#` column sets the order, and a step's file has no number. A step is one pu
 | 7 | Setup module | The picker's rules apart from its menus | `refactor(core): split the picker's rules from its menus` | Done. See [setup.md](done/setup.md#setup-module) |
 | 8 | Actions in the status | The session, the game link, and the actions that act now, and the key line from them | `feat(core): list the actions that act now in the status` | Done. See [control.md](done/control.md#actions-in-the-status) |
 | 9 | Setup command | `applySetup`, a start that refuses with a reason, and the `e` key | `feat(core): set up the model apart from starting a run` | Done. See [setup.md](done/setup.md#setup-command) |
-| 10 | [No start at launch](no-start-at-launch.md) | Connect before setup, and no start at launch | `feat(core): wait for Start after setup` | |
+| 10 | No start at launch | Connect before setup, and no start at launch | `feat(core): wait for Start after setup` | Done. See [setup.md](done/setup.md#no-start-at-launch) |
 | 11 | [Session limits](session-limits.md) | Limits counted over the session, a turn limit in the config file, and saving limits | `feat(core): count limits over the session and save them` | |
 | 12 | [Keep me signed in](plan-sign-in.md) | The setting, plan tokens in memory only, and the sign-in as a setup action | `feat(core): ask before keeping a ChatGPT sign-in` | |
 | 13 | [Connection](connection.md) | The built-in agent or MCP, chosen while the bridge runs, and the MCP server's state | `feat(core): choose the built-in agent or MCP while the bridge runs` | |

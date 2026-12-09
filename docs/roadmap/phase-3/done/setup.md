@@ -30,3 +30,15 @@ The picker runs at launch before the start, and the console's `e` key walks it a
 - Tests cover a start with no setup and its reason in `actions`, a setup refused while a run plays, a setup saved and not saved, and each way a pick through `e` ends.
 - On 2026-12-09, in a running game on a subscription token, `e` between two runs switched gpt-6.2-sol to gpt-6.1-terra. The second run's model calls named gpt-6.1-terra, and the config file saved it. **Back** kept the setup, and Ctrl+C in the picker exited.
 - A second run on turn 1 sets the first run's memory aside, since the memory store reads any memory on turn 1 as another game's until phase 4's checkpoint IDs.
+
+## No start at launch
+
+Pull request: feat(core): wait for Start after setup.
+
+It made the bridge connect to the game before its setup in every front end, and play nothing until the user presses **Start**. `launch` in `src/control/launch.ts` holds the launch order that `main.ts` held, so tests now cover it.
+
+- The launch order, which launch starts a run at once, and why `startAtLaunch` stays until the launch flags step are in [design/core/bridge-window/launch.md](../../../design/core/bridge-window/launch.md). The console's "Without a terminal" section moved there with them.
+- The console prints its status lines as the key reader starts, since a run that waits idle changes nothing that would print them, as [design/core/bridge-window/console.md](../../../design/core/bridge-window/console.md#status-line-and-keys) says.
+- Tests cover each front end's launch steps, the console waiting for **Start**, `--end-turn-only` starting at once with keys or not, the window waiting even with `--end-turn-only`, and leaving the picker.
+- On 2026-12-09, in a running game on a subscription token, the console connected while the picker asked, then showed `idle` on turn 1 with `[s] Start` and played nothing. With a turn count of 1, `s` played turn 1 and went `idle` with the bridge open.
+- With `--end-turn-only`, a run started with no key before the tuner connected. It waited for the game, and the connect's resync started turn 2.

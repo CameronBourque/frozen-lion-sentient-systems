@@ -230,8 +230,11 @@ export function showStatus(control: Pick<Control, "onStatus" | "status">, print:
 }
 
 // Reads the keys until the input closes. A key is matched against the status
-// at its press, so it acts only where the key line offers it.
+// at its press, so it acts only where the key line offers it. The status lines
+// print first, since the run waits idle and nothing else would show the keys.
 export async function readConsoleKeys(io: ConsoleIo): Promise<void> {
+	io.showStatus();
+
 	for (;;) {
 		const pressed = await readKeys(io.terminal, (key) => keysFor(io.control.status()).find((row) => row.key === keyName(key)));
 

@@ -4,7 +4,7 @@ How you stop an agent with the stop key, a turn count, or spending limits, how i
 
 Every model call costs money, so you can stop the agent at any moment, and spending limits stop it for you. A run is one press of `s` in the [console](../../core/bridge-window/console.md) or **Start** in the [bridge window](../../core/bridge-window/runs.md), or one start of a bridge that reads no keys.
 
-Each way below stops the run. When the console reads keys, the bridge then stays open, still connected to the game. Otherwise, without a terminal, or with `--turns` or `--mcp`, it exits with code 0, as [console.md](../../core/bridge-window/console.md#without-a-terminal) says.
+Each way below stops the run. When the console reads keys, the bridge then stays open, still connected to the game. Otherwise, without a terminal, or with `--turns` or `--mcp`, it exits with code 0, as [launch.md](../../core/bridge-window/launch.md#without-a-terminal) says.
 
 The bridge stops a run in these ways:
 
