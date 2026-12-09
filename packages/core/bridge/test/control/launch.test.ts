@@ -5,7 +5,7 @@ import { describe, expect, test } from "vitest";
 import { type FrontEnd, frontEnd } from "../../src/control/front-end.js";
 import { launch } from "../../src/control/launch.js";
 
-const CONSOLE = { turns: undefined, mcp: false, window: false };
+const CONSOLE = { turns: undefined, mcp: false, endTurnOnly: false, window: false };
 
 // Launches with the front end, a setup that answers go, and steps that each
 // add their name to the list they return.
@@ -32,8 +32,12 @@ async function launchSteps(front: FrontEnd, go = true): Promise<string[]> {
 }
 
 describe("launch", () => {
-	test("in the console, connects before the setup, then reads keys and starts", async () => {
-		expect(await launchSteps(frontEnd(true, CONSOLE))).toEqual(["connect", "ready", "setUp", "readKeys", "start"]);
+	test("in the console, connects before the setup, then reads keys and waits for Start", async () => {
+		expect(await launchSteps(frontEnd(true, CONSOLE))).toEqual(["connect", "ready", "setUp", "readKeys"]);
+	});
+
+	test("in the console with --end-turn-only, reads keys and starts at once", async () => {
+		expect(await launchSteps(frontEnd(true, { ...CONSOLE, endTurnOnly: true }))).toEqual(["connect", "ready", "setUp", "readKeys", "start"]);
 	});
 
 	test("without a terminal, connects and starts with no keys", async () => {

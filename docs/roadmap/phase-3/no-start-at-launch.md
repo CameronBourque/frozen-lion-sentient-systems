@@ -4,8 +4,10 @@ Connect to the game before setup in every front end, and play nothing until the 
 
 ## Tasks
 
-1. **Connect first.** In `src/main.ts`, connect to the game before the console's setup, as `--window` already does, so the setup runs while the game loads. Commit: `feat(core): connect to the game before setup`.
-2. **No start at launch.** Remove `startAtLaunch` from `frontEnd` in `src/control/front-end.ts`. After setup, the console waits with the run idle, and `s` starts it. `--end-turn-only` still starts at once. Commit: `feat(core): wait for Start after setup`.
+1. **Connect first.** Move the launch order from `src/main.ts` to `launch` in `src/control/launch.ts`, which connects to the game before the console's setup, as `--window` already does, so the setup runs while the game loads. Commit: `feat(core): connect to the game before setup`.
+2. **No start at launch.** `startAtLaunch` in `src/control/front-end.ts` is true only where nobody can press **Start**, and with `--end-turn-only`. After setup, the console prints its status lines and waits with the run idle, and `s` starts it.
+
+   The launches with no terminal, `--turns`, and `--mcp` still start at once until [launch flags](launch-flags.md) removes them and `startAtLaunch`. Commit: `feat(core): wait for Start after setup`.
 
 ## Done when
 

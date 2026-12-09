@@ -6,7 +6,7 @@ How **Start**, **Stop**, and **Quit** start, end, and resume runs, while the bri
 
 `createControl` in `src/control/runs.ts` starts and stops the runs, as the [control layer](control.md) does for each call.
 
-A run is one press of **Start**, from start to stop. When a run stops, the bridge stays open, still connected to the game.
+A run is one press of **Start**, from start to stop. No run starts at launch, as the [launch order](launch.md#order) says, except where nobody can press **Start**. When a run stops, the bridge stays open, still connected to the game.
 
 **Start** builds a new turn signal for the chosen model, sets the run's spend to zero, and calls `SentientSystems_Resync()`.
 

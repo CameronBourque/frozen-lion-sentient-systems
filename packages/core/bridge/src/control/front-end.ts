@@ -17,13 +17,14 @@ export interface FrontEnd {
 // asks nothing even when there is one. It is attached once the control API
 // listens. Otherwise the console reads keys, and the bridge stays open between
 // runs, only in a terminal. --turns plays one run for a script or a live test,
-// and with --mcp the MCP client plays, so no run starts again.
-export function frontEnd(terminal: boolean, started: { turns: number | undefined; mcp: boolean; window: boolean }): FrontEnd {
+// and with --mcp the MCP client plays, so no run starts again. A run starts at
+// launch only where nobody can press Start, and with --end-turn-only.
+export function frontEnd(terminal: boolean, started: { turns: number | undefined; mcp: boolean; endTurnOnly: boolean; window: boolean }): FrontEnd {
 	if (started.window) {
 		return { asks: false, keys: false, exitAfterStop: false, attachAtLaunch: false, startAtLaunch: false };
 	}
 
 	const keys = terminal && started.turns === undefined && !started.mcp;
 
-	return { asks: terminal, keys, exitAfterStop: !keys, attachAtLaunch: true, startAtLaunch: true };
+	return { asks: terminal, keys, exitAfterStop: !keys, attachAtLaunch: true, startAtLaunch: !keys || started.endTurnOnly };
 }

@@ -4,7 +4,7 @@ How the console drives the same control layer as the window: its status line, it
 
 ## Status line and keys
 
-The console runs the same [control layer](control.md), so it does what the window does. When the bridge starts in a terminal, it runs the picker and then shows a status line and the keys:
+The console runs the same [control layer](control.md), so it does what the window does. When the bridge starts in a terminal, it runs the picker, then shows a status line and the keys, and waits idle for `s`, as the [launch order](launch.md#order) says:
 
 ```
 Sentient Systems   claude-opus-5-5   running   turn 42   3 of 10 turns left
@@ -26,7 +26,7 @@ A menu holds them, as [held output](#held-output) says.
 - The status line names the model, or "end turn only", or "no model" when agents can't play. "checking setup" replaces `idle` while a setup is checked. It leaves out the turn until a turn signal names one, and the turns left when no turn count is set.
 - The spend line shows the run's tokens, and its cost once there is one or a cost limit is set, since a model with no price never counts a dollar. Each part shows its run limit when one is set, and "(limit reached)" once the spend reaches it.
 
-Once the setup at launch is applied, `readConsoleKeys` reads the keys in raw mode with `readKeys` in `src/model/menu.ts`, which the picker's menus read with too.
+Once the setup at launch is applied, `readConsoleKeys` prints the status lines, since nothing else changes while the run waits. It then reads the keys in raw mode with `readKeys` in `src/model/menu.ts`, which the picker's menus read with too.
 
 A table in `console.ts` holds each key with what a press does in a status. A key for a control call acts while its [action](control.md#actions) in the status's `actions` acts. The key line lists the keys that act and have a label, and the key reader passes over any other key:
 
