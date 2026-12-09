@@ -7,4 +7,5 @@ Add each new debt as a file, and list it in a table of File and Debt, in the ord
 | File | Debt |
 | --- | --- |
 | [state-sections.md](state-sections.md) | A `sections` argument on `get_state`, so a model re-reads only the sections an action changed |
+| [one-list-fetch.md](one-list-fetch.md) | One fetch of the provider's model list for each pick, in place of one for the menu and one to apply it |
 | [optional-reason.md](optional-reason.md) | A setting that makes the `reason` field optional on the action tools, to save output tokens |

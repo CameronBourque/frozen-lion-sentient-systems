@@ -55,7 +55,7 @@ test("prints the ready line, serves the status, and exits with code 0 when stdin
 	const { port, token } = await startBridge();
 	const response = await fetch(`http://127.0.0.1:${port}/status`, { headers: { authorization: `Bearer ${token}` } });
 
-	expect(await response.json()).toMatchObject({ phase: "setup" });
+	expect(await response.json()).toMatchObject({ phase: "idle", setup: "none" });
 
 	const exited = exitCode();
 

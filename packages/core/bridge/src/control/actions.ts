@@ -1,10 +1,10 @@
-// Which control calls act now, and why each other one doesn't, from the session
-// and the run's phase. docs/design/core/bridge-window/control.md has the
-// design.
+// Which control calls act now, and why each other one doesn't, from the
+// session, the run's phase, and the setup.
+// docs/design/core/bridge-window/control.md has the design.
 
-import type { BridgeSession, RunPhase } from "./runs.js";
+import type { RunPhase, RunStatus } from "./runs.js";
 
-export type ActionName = "start" | "stop" | "pause" | "resume" | "limits" | "quit";
+export type ActionName = "start" | "stop" | "pause" | "resume" | "limits" | "setup" | "quit";
 
 export type Action =
 	| { acts: true }
@@ -12,43 +12,56 @@ export type Action =
 
 export type Actions = Record<ActionName, Action>;
 
-const EVERY_PHASE: RunPhase[] = ["setup", "idle", "running", "paused", "stopping"];
+// What the actions depend on: the session, the run's phase, and the setup.
+export type ActionState = Pick<RunStatus, "session" | "phase" | "setup">;
+
+const EVERY_PHASE: RunPhase[] = ["idle", "running", "paused", "stopping"];
 const NO_RUN = "No run plays";
+const RUN_PLAYS = "A run plays";
 const STOPPING = "The run is stopping";
+const CHECKING = "A setup is being checked";
+const NO_SETUP = "No setup is applied";
 
 // phases are where the action acts. reasons name why it doesn't in a phase,
 // and a phase with no reason gets STOPPING or NO_RUN. Only quit acts while
 // launching, so an app that closes during the launch still stops the bridge.
-const RULES: Record<ActionName, { phases: RunPhase[]; reasons: Partial<Record<RunPhase, string>>; whileLaunching?: true }> = {
-	start: { phases: ["setup", "idle"], reasons: { running: "A run plays", paused: "A run plays" } },
+// A start or a setup while a setup is checked would race it, and a start
+// with no setup has nothing to play.
+const RULES: Record<ActionName, { phases: RunPhase[]; reasons: Partial<Record<RunPhase, string>>; whileLaunching?: true; notWhileChecking?: true; needsSetup?: true }> = {
+	start: { phases: ["idle"], reasons: { running: RUN_PLAYS, paused: RUN_PLAYS }, notWhileChecking: true, needsSetup: true },
 	stop: { phases: ["running", "paused"], reasons: {} },
 	pause: { phases: ["running"], reasons: { paused: "The run is paused" } },
 	resume: { phases: ["paused"], reasons: { running: "The run isn't paused" } },
 	limits: { phases: EVERY_PHASE, reasons: {} },
+	setup: { phases: ["idle"], reasons: { running: RUN_PLAYS, paused: RUN_PLAYS }, notWhileChecking: true },
 	quit: { phases: EVERY_PHASE, reasons: {}, whileLaunching: true },
 };
 
-const SESSION_REASONS: Record<Exclude<BridgeSession, "ready">, string> = {
+const SESSION_REASONS: Record<Exclude<RunStatus["session"], "ready">, string> = {
 	launching: "The bridge is starting",
 	quitting: "The bridge is quitting",
 };
 
-function actionFor(name: ActionName, session: BridgeSession, phase: RunPhase): Action {
-	const { phases, reasons, whileLaunching } = RULES[name];
+function actionFor(name: ActionName, { session, phase, setup }: ActionState): Action {
+	const { phases, reasons, whileLaunching, notWhileChecking, needsSetup } = RULES[name];
 
 	if (session === "quitting" || (session === "launching" && whileLaunching !== true)) {
 		return { acts: false, reason: SESSION_REASONS[session] };
 	}
 
-	if (phases.includes(phase)) {
-		return { acts: true };
+	if (!phases.includes(phase)) {
+		return { acts: false, reason: reasons[phase] ?? (phase === "stopping" ? STOPPING : NO_RUN) };
 	}
 
-	return { acts: false, reason: reasons[phase] ?? (phase === "stopping" ? STOPPING : NO_RUN) };
+	if (setup === "checking" && notWhileChecking === true) {
+		return { acts: false, reason: CHECKING };
+	}
+
+	return setup === "none" && needsSetup === true ? { acts: false, reason: NO_SETUP } : { acts: true };
 }
 
-export function actionsFor(session: BridgeSession, phase: RunPhase): Actions {
+export function actionsFor(state: ActionState): Actions {
 	const names = Object.keys(RULES) as ActionName[];
 
-	return Object.fromEntries(names.map((name) => [name, actionFor(name, session, phase)])) as Actions;
+	return Object.fromEntries(names.map((name) => [name, actionFor(name, state)])) as Actions;
 }

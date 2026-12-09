@@ -14,8 +14,9 @@ const TOKEN = "0123456789abcdef0123456789abcdef";
 const STATUS: RunStatus = {
 	session: "ready",
 	game: "connected",
-	phase: "setup",
-	actions: actionsFor("ready", "setup"),
+	phase: "idle",
+	setup: "none",
+	actions: actionsFor({ session: "ready", phase: "idle", setup: "none" }),
 	model: undefined,
 	mode: undefined,
 	turn: undefined,
@@ -45,7 +46,7 @@ function fakeControl(): FakeControl {
 
 			return () => statusListeners.delete(listener);
 		},
-		start: vi.fn(() => Promise.resolve(true)),
+		start: vi.fn(() => Promise.resolve()),
 		stop: vi.fn(() => Promise.resolve()),
 		pause: vi.fn(),
 		resume: vi.fn(),

@@ -39,7 +39,7 @@ When a turn stops the run, the `stopped` line points to the turn's `turn_stopped
 
 To resume, press `s` in the console, or start the bridge again once it has exited. Each start calls the resync, and on a new bridge [resync on connect](../../core/bridge.md) does. It prints `AGENT_TURN` for the active turn, and the agent reads the state, which already holds the actions it took before the stop.
 
-The limits start at `-1`, so there is no limit until you set one. After the picker, the bridge warns when no spending limit is set, and for each cost limit when `model.price` has no input or output price. The smoke test's measured tokens and cost per turn are a guide.
+The limits start at `-1`, so there is no limit until you set one. When a setup is applied, the bridge warns when no spending limit is set, and for each cost limit when `model.price` has no input or output price. The smoke test's measured tokens and cost per turn are a guide.
 
 ## Pause
 

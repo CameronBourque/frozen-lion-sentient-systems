@@ -13,13 +13,14 @@ const NO_LIMITS = { tokensPerTurn: -1, tokensPerRun: -1, costPerTurn: -1, costPe
 // A run of model-a on turn 42, with no limits and nothing spent, and the
 // actions of its session and phase.
 function runStatus(changes: Partial<RunStatus> = {}): RunStatus {
-	const { session = "ready", phase = "running" } = changes;
+	const { session = "ready", phase = "running", setup = "applied" } = changes;
 
 	return {
 		session,
 		game: "connected",
 		phase,
-		actions: actionsFor(session, phase),
+		setup,
+		actions: actionsFor({ session, phase, setup }),
 		model: { provider: "openai", id: "model-a", effort: "" },
 		mode: "api-key",
 		turn: 42,
@@ -79,7 +80,7 @@ describe("showStatus", () => {
 	});
 
 	test.each<[RunPhase, string]>([
-		["idle", "[s] Start   [l] Limits   [enter] Status   [q] Quit"],
+		["idle", "[s] Start   [e] Setup   [l] Limits   [enter] Status   [q] Quit"],
 		["running", "[x] Stop   [space] Pause   [l] Limits   [enter] Status   [q] Quit"],
 		["paused", "[x] Stop   [space] Resume   [l] Limits   [enter] Status   [q] Quit"],
 		["stopping", "[l] Limits   [enter] Status   [q] Quit"],
@@ -92,15 +93,26 @@ describe("showStatus", () => {
 	});
 
 	test("offers a key whose action acts by the status's actions, not the phase", () => {
-		const actions = { ...actionsFor("ready", "running"), limits: { acts: false as const, reason: "test" } };
+		const actions = { ...actionsFor({ session: "ready", phase: "running", setup: "applied" }), limits: { acts: false as const, reason: "test" } };
 
 		expect(lines(runStatus({ actions }))[3]).toBe("[x] Stop   [space] Pause   [enter] Status   [q] Quit");
 	});
 
-	test("offers no keys during setup, since the picker reads them", () => {
-		expect(lines(runStatus({ phase: "setup" }))).toEqual([
-			"Sentient Systems   model-a   setting up   turn 42",
+	test("offers no Start with no setup applied", () => {
+		expect(lines(runStatus({ phase: "idle", setup: "none", model: undefined, mode: undefined }))).toEqual([
+			"Sentient Systems   no model   idle   turn 42",
 			"Run spend: 0 tokens",
+			"",
+			"[e] Setup   [l] Limits   [enter] Status   [q] Quit",
+		]);
+	});
+
+	test("shows a setup that is checked in place of the phase, with no Start or Setup", () => {
+		expect(lines(runStatus({ phase: "idle", setup: "checking" }))).toEqual([
+			"Sentient Systems   model-a   checking setup   turn 42",
+			"Run spend: 0 tokens",
+			"",
+			"[l] Limits   [enter] Status   [q] Quit",
 		]);
 	});
 
@@ -119,7 +131,7 @@ describe("showStatus", () => {
 	});
 
 	test("names the agents with no model, and leaves out an unknown turn", () => {
-		expect(lines(runStatus({ phase: "setup", model: undefined, mode: undefined, turn: undefined }))[0]).toBe("Sentient Systems   no model   setting up");
+		expect(lines(runStatus({ phase: "idle", model: undefined, mode: undefined, turn: undefined }))[0]).toBe("Sentient Systems   no model   idle");
 		expect(lines(runStatus({ phase: "idle", model: undefined, mode: "end-turn-only" }))[0]).toBe("Sentient Systems   end turn only   idle   turn 42");
 	});
 
@@ -149,12 +161,28 @@ describe("showStatus", () => {
 			"\nSentient Systems   model-a   stopping   turn 42\nRun spend: 100 tokens\n\n[l] Limits   [enter] Status   [q] Quit\n",
 		]);
 	});
+
+	test("prints again when a setup is checked and applied, or the model changes, with the phase unchanged", () => {
+		const statuses = [
+			runStatus({ phase: "idle", setup: "none", model: undefined, mode: undefined }),
+			runStatus({ phase: "idle", setup: "checking", model: undefined, mode: undefined }),
+			runStatus({ phase: "idle" }),
+			runStatus({ phase: "idle", model: { provider: "openai", id: "model-b", effort: "" } }),
+		];
+
+		expect(printed(statuses).map((text) => text.split("\n")[1])).toEqual([
+			"Sentient Systems   no model   idle   turn 42",
+			"Sentient Systems   no model   checking setup   turn 42",
+			"Sentient Systems   model-a   idle   turn 42",
+			"Sentient Systems   model-b   idle   turn 42",
+		]);
+	});
 });
 
-// A control in the phase and session given, whose start answers as given, and
-// a menu that answers as given. A pause and a resume change the phase as the
+// A control in the phase and session given, whose start ends as given, and a
+// menu that answers as given. A pause and a resume change the phase as the
 // control layer's do.
-function fakeIo(phase: RunPhase = "running", started: Promise<boolean> = Promise.resolve(true), answer: Promise<number | undefined> = Promise.resolve(0), session: RunStatus["session"] = "ready"): ConsoleIo & { terminal: ReturnType<typeof fakeTerminal> } {
+function fakeIo(phase: RunPhase = "running", started: Promise<void> = Promise.resolve(), answer: Promise<number | undefined> = Promise.resolve(0), session: RunStatus["session"] = "ready"): ConsoleIo & { terminal: ReturnType<typeof fakeTerminal> } {
 	let current = phase;
 
 	return {
@@ -177,6 +205,7 @@ function fakeIo(phase: RunPhase = "running", started: Promise<boolean> = Promise
 		terminal: fakeTerminal(),
 		ask: vi.fn(() => answer),
 		askText: vi.fn(() => Promise.resolve(undefined)),
+		pickSetup: vi.fn<ConsoleIo["pickSetup"]>(() => Promise.resolve("applied")),
 		showStatus: vi.fn(),
 		exitAtOnce: vi.fn(),
 	};
@@ -225,12 +254,14 @@ describe("readConsoleKeys", () => {
 		await press(idle, "x");
 		await press(idle, "space");
 		await press(running, "s");
+		await press(running, "e");
 		await close(idle, readings[0]);
 		await close(running, readings[1]);
 
 		expect(idle.control.stop).not.toHaveBeenCalled();
 		expect(idle.control.pause).not.toHaveBeenCalled();
 		expect(running.control.start).not.toHaveBeenCalled();
+		expect(running.pickSetup).not.toHaveBeenCalled();
 	});
 
 	test("passes over a key whose action doesn't act while the bridge quits, and Enter still prints", async () => {
@@ -245,24 +276,6 @@ describe("readConsoleKeys", () => {
 		expect(io.control.quit).not.toHaveBeenCalled();
 		expect(io.ask).not.toHaveBeenCalled();
 		expect(io.showStatus).toHaveBeenCalledOnce();
-	});
-
-	test("passes over every key during setup but Ctrl+C", async () => {
-		const io = fakeIo("setup");
-		const reading = readConsoleKeys(io);
-
-		for (const name of ["s", "l", "return", "q"]) {
-			await press(io, name);
-		}
-
-		await press(io, "c", true);
-		await close(io, reading);
-
-		expect(io.control.start).not.toHaveBeenCalled();
-		expect(io.ask).not.toHaveBeenCalled();
-		expect(io.showStatus).not.toHaveBeenCalled();
-		expect(io.control.quit).toHaveBeenCalledOnce();
-		expect(io.control.quit).toHaveBeenCalledWith("Ctrl+C was pressed");
 	});
 
 	test("Space pauses a run that plays, and resumes a paused one", async () => {
@@ -281,10 +294,10 @@ describe("readConsoleKeys", () => {
 		expect(paused.control.pause).not.toHaveBeenCalled();
 	});
 
-	test("reads no key while a start asks, so its picker gets them, and quits when the picker closes", async () => {
-		let answer: (go: boolean) => void = () => undefined;
+	test("reads no key until a start has asked the game for its turn", async () => {
+		let resynced: () => void = () => undefined;
 		const io = fakeIo("idle", new Promise((resolve) => {
-			answer = resolve;
+			resynced = resolve;
 		}));
 		const reading = readConsoleKeys(io);
 
@@ -293,10 +306,11 @@ describe("readConsoleKeys", () => {
 
 		expect(io.terminal.readers()).toBe(0);
 
-		answer(false);
+		resynced();
+		await vi.waitFor(() => expect(io.terminal.readers()).toBe(1));
 		await close(io, reading);
 
-		expect(io.control.quit).toHaveBeenCalledWith("The picker was closed");
+		expect(io.control.quit).not.toHaveBeenCalled();
 	});
 
 	test("reads no key while the Limits menu asks, so the menu gets them", async () => {
@@ -388,6 +402,69 @@ describe("readConsoleKeys", () => {
 		expect(io.control.quit).toHaveBeenCalledWith("Ctrl+C was pressed");
 		expect(io.control.resume).not.toHaveBeenCalled();
 		expect(io.showStatus).not.toHaveBeenCalled();
+	});
+
+	test("e walks the picker from the applied setup, whose status change prints the status lines", async () => {
+		const io = fakeIo("idle");
+		const reading = readConsoleKeys(io);
+
+		await press(io, "e");
+		await close(io, reading);
+
+		expect(io.pickSetup).toHaveBeenCalledWith({ from: { mode: "api-key", provider: "openai", id: "model-a", effort: "" }, leave: "back" });
+		expect(io.showStatus).not.toHaveBeenCalled();
+	});
+
+	test("e starts from the saved model with no model applied", async () => {
+		const io = fakeIo("idle");
+		const reading = readConsoleKeys(io);
+
+		io.control.status = () => runStatus({ phase: "idle", model: undefined, mode: "end-turn-only" });
+		await press(io, "e");
+		await close(io, reading);
+
+		expect(io.pickSetup).toHaveBeenCalledWith({ leave: "back" });
+	});
+
+	test("Back in the picker keeps the setup and prints the status lines", async () => {
+		const io = fakeIo("idle");
+		const reading = readConsoleKeys(io);
+
+		vi.mocked(io.pickSetup).mockResolvedValue("cancelled");
+		await press(io, "e");
+		await close(io, reading);
+
+		expect(io.showStatus).toHaveBeenCalledOnce();
+		expect(io.control.quit).not.toHaveBeenCalled();
+	});
+
+	test("Ctrl+C in the picker quits", async () => {
+		const io = fakeIo("idle");
+		const reading = readConsoleKeys(io);
+
+		vi.mocked(io.pickSetup).mockResolvedValue("interrupted");
+		await press(io, "e");
+		await close(io, reading);
+
+		expect(io.control.quit).toHaveBeenCalledWith("Ctrl+C was pressed");
+		expect(io.showStatus).not.toHaveBeenCalled();
+	});
+
+	test("reads no key while the picker asks, so the picker gets them", async () => {
+		let picked: () => void = () => undefined;
+		const io = fakeIo("idle");
+		const reading = readConsoleKeys(io);
+
+		vi.mocked(io.pickSetup).mockReturnValue(new Promise((resolve) => {
+			picked = () => resolve("applied");
+		}));
+		await press(io, "e");
+		await vi.waitFor(() => expect(io.pickSetup).toHaveBeenCalledOnce());
+
+		expect(io.terminal.readers()).toBe(0);
+
+		picked();
+		await close(io, reading);
 	});
 
 	test("Enter prints the status lines", async () => {

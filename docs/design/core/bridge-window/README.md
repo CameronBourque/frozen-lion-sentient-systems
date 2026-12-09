@@ -5,7 +5,7 @@ How you set up, start, stop, and watch an agent in a window instead of a termina
 | File | Covers |
 | --- | --- |
 | [control.md](control.md) | The control layer that the window and the console share, and the localhost API that serves it to the window |
-| [setup.md](setup.md) | The setup form over the setup module, the API key, and the ChatGPT sign-in |
+| [setup.md](setup.md) | The applied setup that the next start plays, the setup form over the setup module, the API key, and the ChatGPT sign-in |
 | [runs.md](runs.md) | How **Start**, **Stop**, and **Quit** start, end, and resume runs |
 | [limits.md](limits.md) | The turn count and spending limits that you set for a session, and the countdown |
 | [status-view.md](status-view.md) | What the window shows while a run plays |

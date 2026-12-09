@@ -5,6 +5,7 @@ The names for the core mod, the bridge, the tuner, and the bridge window. Part o
 | Term | Meaning | Details |
 | --- | --- | --- |
 | Action API | The core mod's Lua functions that wrap the game's request functions. A failed action returns a reason | [design/core/mod/actions/README.md](../design/core/mod/actions/README.md) |
+| Applied setup | The model with its price, the run mode, and the runner that the next start plays. The control layer holds it apart from the config file's model | [setup.md](../design/core/bridge-window/setup.md#applied-setup) |
 | Bridge | The external TypeScript program that connects to the tuner, runs the agent loop, and stores agent memory. It ships as one executable, and it is part of core | [bridge.md](../design/core/bridge.md) |
 | Bridge session | One run of the bridge, from its launch to its exit. Its status is `launching`, `ready`, or `quitting`, apart from the run's phase | [control.md](../design/core/bridge-window/control.md#session-and-game-link) |
 | Bridge window | The Tauri app that shows the bridge in a window and starts the bridge as its sidecar | [bridge-window/](../design/core/bridge-window/README.md) |

@@ -13,7 +13,7 @@ Run spend: 41,200 tokens, $0.38 of $5.00
 [x] Stop   [space] Pause   [l] Limits   [enter] Status   [q] Quit
 ```
 
-`showStatus` in `src/control/console/console.ts` prints the status lines again only when the phase changes, since in a `ready` session the phase decides the actions and so the keys.
+`showStatus` in `src/control/console/console.ts` prints the status lines again when the model, the phase, or the key line changes, such as when a setup is checked or applied.
 
 A new turn, a turn that ends, and a model call print nothing, since the log lines already name each turn. Enter prints them on demand.
 
@@ -23,33 +23,33 @@ They print below the log lines and aren't pinned to the bottom of the terminal.
 
 A menu holds them, as [held output](#held-output) says.
 
-- The status line names the model, or "end turn only", or "no model" when agents can't play. It leaves out the turn until a turn signal names one, and the turns left when no turn count is set.
+- The status line names the model, or "end turn only", or "no model" when agents can't play. "checking setup" replaces `idle` while a setup is checked. It leaves out the turn until a turn signal names one, and the turns left when no turn count is set.
 - The spend line shows the run's tokens, and its cost once there is one or a cost limit is set, since a model with no price never counts a dollar. Each part shows its run limit when one is set, and "(limit reached)" once the spend reaches it.
 
-After the first start, `readConsoleKeys` reads the keys in raw mode with `readKeys` in `src/model/menu.ts`, which the picker's menus read with too.
+Once the setup at launch is applied, `readConsoleKeys` reads the keys in raw mode with `readKeys` in `src/model/menu.ts`, which the picker's menus read with too.
 
 A table in `console.ts` holds each key with what a press does in a status. A key for a control call acts while its [action](control.md#actions) in the status's `actions` acts. The key line lists the keys that act and have a label, and the key reader passes over any other key:
 
-- `s` starts or resumes a [run](runs.md), for `start`. Closing the picker that a start asks quits, as at startup,
+- `s` starts or resumes a [run](runs.md) with the applied setup, for `start`,
 - `x` stops the run and keeps the bridge open, for `stop`,
 - Space [pauses](../../agents/turn-loop/stopping.md#pause) a run that plays, and resumes a paused one, for `pause` and `resume`. It acts as the first of the two that acts, so its label reads **Pause**, or **Resume** while the run is paused,
+- `e` walks the [picker](../picker.md) from the applied setup, or the saved model with none, for `setup`. **Back** keeps the setup,
 - `l` opens the **Limits** menu, and pauses the run while it is open, for `limits`,
 - `q` stops the run and exits, for `quit`,
 - Enter prints the status lines. It is the console's own key, with no action.
 
-During `setup` the picker reads the keys, so only Ctrl+C acts, and the status lines leave out the key line. In a `ready` session, the key line in each phase is:
+The key reader starts only once the setup at launch is applied, so the picker reads the keys alone. In a `ready` session with a setup applied, the key line in each phase is:
 
 | Phase | Key line |
 | --- | --- |
-| `setup` | none |
-| `idle` | `[s] Start   [l] Limits   [enter] Status   [q] Quit` |
+| `idle` | `[s] Start   [e] Setup   [l] Limits   [enter] Status   [q] Quit` |
 | `running` | `[x] Stop   [space] Pause   [l] Limits   [enter] Status   [q] Quit` |
 | `paused` | `[x] Stop   [space] Resume   [l] Limits   [enter] Status   [q] Quit` |
 | `stopping` | `[l] Limits   [enter] Status   [q] Quit` |
 
-While the bridge quits, no call acts, so the key line shows only `[enter] Status`.
+With no setup applied, `idle` offers no `[s] Start`. While the bridge quits, no call acts, so the key line shows only `[enter] Status`.
 
-`s` and `l` wait for their call, so the picker or the menu they ask reads the keys alone. The other keys don't wait, so a stop in progress still takes `q` and Ctrl+C.
+`s`, `e`, and `l` wait for their call, so no key acts during the start's resync, and the picker or menu they ask reads the keys alone. Ctrl+C in either means what it means in the console. The other keys don't wait, so a stop in progress still takes `q` and Ctrl+C.
 
 Ctrl+C keeps its meaning, through `interrupt`. One press stops the run and exits, and a press while a run stops exits at once with code 1.
 
@@ -114,12 +114,13 @@ Without a terminal, or with `--turns` or `--mcp`, the bridge shows no status lin
 | The status lines print again on each change except the spend | A run's spend changes on each model call, so printing them for it would bury the log lines. The next change shows the spend |
 | One console output holds every console line while a menu asks, rather than the menu drawing again after each line | A paused run still logs while a menu is open. A menu drawn again after each log line would jump, and tie the logger to the menu. A held line waits only while the menu is open |
 | The **Limits** menu pauses a run that plays, and resumes only a run it paused | A turn can spend many tokens while someone types a lower limit. The pause holds the run at its next step, so the new limits apply before it spends more. A run paused with Space stays paused |
+| In the picker from `e`, **Back** keeps the setup, and Ctrl+C quits | A pick that changes nothing should leave the bridge as it was. Ctrl+C means the same in every menu of the console |
 | One key pauses and resumes, with the label of the action that acts | A pause and a resume never act at once, so one key covers both and the line stays short. The label names what the next press does, so the key line never offers a pause to a paused run |
-| The status lines print when the phase changes, not on each new turn | A run that ends a turn each second printed a block of status lines for each turn, more lines than the log itself. The log lines already name each turn, and Enter shows the turns left and the spend |
+| The status lines print when the model, phase, or keys change, not on each new turn | A run that ends a turn each second printed a block of status lines for each turn, more lines than the log itself. The log lines already name each turn, and Enter shows the turns left and the spend |
 | The keys are one table of key, label, and call | The key line and the key reader read the same rows, so the line never offers a key that does nothing, and a new key is one row |
 | A key for a call acts by the status's `actions`, not by phases of its own | The control layer refuses a call by the same rule, so the key line, the key reader, and the window's buttons never disagree with the call. A phase list in the console could drift |
-| No key but Ctrl+C acts during `setup` | `setup` lasts only while the picker asks, or before the first start, and the picker reads the keys then. A key line above the picker would offer keys that the console never reads. `actions` can't say this, since the window's **Start** acts in `setup` |
-| A label is fixed for each action, not taken from the turn or the spend | The key line prints again only when the phase changes, so a label that read the turn or the spend would go stale on the screen |
+| The key reader and the status lines start once the setup at launch is applied | The picker reads the keys alone, so the console needs no phase of its own to hide its keys, and no key line prints above the picker |
+| A label is fixed for each action, not taken from the turn or the spend | The key line prints again only when the keys change, so a label that read the turn or the spend would go stale on the screen |
 | The key reader stops while a key asks | The picker and the **Limits** menu read the same keys. A reader that kept listening would act on the keys meant for them |
 | The **Limits** menu's rows are a record keyed by limit name | A new limit in [limits.md](limits.md) fails the type check until it has a row, so the menu never leaves one out |
 | A typed value goes to the control layer as a number, and the console checks nothing itself | The config file's checks are the only rules for a limit, so the console and the window refuse the same values with the same message |

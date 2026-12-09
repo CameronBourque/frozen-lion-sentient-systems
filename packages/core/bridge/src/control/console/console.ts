@@ -5,19 +5,23 @@ import { reachesLimit } from "../../agents/spend.js";
 import { UNSET } from "../../config.js";
 import type { ConsoleOutput } from "../../console-output.js";
 import { type Ask, type AskText, type Key, type Terminal, readKeys } from "../../model/menu.js";
+import type { PickOptions } from "../../model/picker.js";
+import type { SetupChoice } from "../../model/setup.js";
 import { dollars, tokenCount } from "./amounts.js";
 import { openLimits } from "./limits-menu.js";
+import type { PickOutcome } from "./pick-setup.js";
 import type { ActionName } from "../actions.js";
 import type { Control, RunPhase, RunStatus } from "../runs.js";
 
-// ask and askText ask a menu and a line of text in the terminal. showStatus
-// prints the status lines again. exitAtOnce exits with no wait for the Lua
-// command in progress.
+// ask and askText ask a menu and a line of text in the terminal. pickSetup
+// walks the picker and applies its choice. showStatus prints the status lines
+// again. exitAtOnce exits with no wait for the Lua command in progress.
 export interface ConsoleIo {
 	control: Pick<Control, "start" | "stop" | "pause" | "resume" | "quit" | "status" | "onStatus" | "setLimits" | "setTurns" | "useConfigValue">;
 	terminal: Terminal;
 	ask: Ask;
 	askText: AskText;
+	pickSetup: (options: Partial<PickOptions>) => Promise<PickOutcome>;
 	showStatus: () => void;
 	exitAtOnce: () => void;
 }
@@ -36,14 +40,6 @@ export function interrupt({ control, exitAtOnce }: Pick<ConsoleIo, "control" | "
 		exitAtOnce();
 	} else {
 		void control.quit("Ctrl+C was pressed");
-	}
-}
-
-// A person who quits the picker that a start asks quits the bridge, as at
-// startup.
-async function startRun({ control }: ConsoleIo): Promise<void> {
-	if (!await control.start()) {
-		await control.quit("The picker was closed");
 	}
 }
 
@@ -77,8 +73,28 @@ async function showLimits(io: ConsoleIo): Promise<void> {
 	}
 }
 
+// The applied setup as a choice for the picker to start from. With no model
+// applied, such as with --end-turn-only, the picker starts from the saved one.
+function appliedChoice({ model, mode }: RunStatus): SetupChoice | undefined {
+	return model === undefined || mode === undefined || mode === "end-turn-only" ? undefined : { mode, ...model };
+}
+
+// The picker starts from the applied setup, and Back keeps it. An applied pick
+// prints the status lines through its status change, so only Back prints them
+// again. Ctrl+C in the picker means what it means anywhere else in the
+// console.
+async function editSetup(io: ConsoleIo): Promise<void> {
+	const from = appliedChoice(io.control.status());
+	const outcome = await io.pickSetup(from === undefined ? { leave: "back" } : { from, leave: "back" });
+
+	if (outcome === "interrupted") {
+		interrupt(io);
+	} else if (outcome === "cancelled") {
+		io.showStatus();
+	}
+}
+
 const PHASES: Record<RunPhase, string> = {
-	setup: "setting up",
 	idle: "idle",
 	running: "running",
 	paused: "paused",
@@ -96,13 +112,9 @@ interface KeyCall extends Required<KeyPress> {
 	action: ActionName;
 }
 
-// The picker reads the keys while a model is chosen, so the console's keys,
-// all but Ctrl+C, act only once it closes.
-const pickerAsks = (status: RunStatus): boolean => status.phase === "setup";
-
 // A key for one or more control calls acts as the first call whose action
 // acts, so Space pauses a run that plays and resumes a paused one.
-const onAction = (...calls: KeyCall[]) => (status: RunStatus): KeyPress | undefined => pickerAsks(status) ? undefined : calls.find(({ action }) => status.actions[action].acts);
+const onAction = (...calls: KeyCall[]) => (status: RunStatus): KeyPress | undefined => calls.find(({ action }) => status.actions[action].acts);
 
 // key names the key as readline does, with a ctrl+ before it when Ctrl is
 // held, and shown names it on the key line when the two differ. acts gives
@@ -111,11 +123,12 @@ const onAction = (...calls: KeyCall[]) => (status: RunStatus): KeyPress | undefi
 // elsewhere. A key that asks waits, so its menu gets the keys. Enter and
 // Ctrl+C are the console's own, with no action in the status.
 const KEYS: { key: string; shown?: string; acts: (status: RunStatus) => KeyPress | undefined }[] = [
-	{ key: "s", acts: onAction({ action: "start", label: "Start", press: startRun }) },
+	{ key: "s", acts: onAction({ action: "start", label: "Start", press: ({ control }) => control.start() }) },
 	{ key: "x", acts: onAction({ action: "stop", label: "Stop", press: ({ control }) => void control.stop("x was pressed") }) },
 	{ key: "space", acts: onAction({ action: "pause", label: "Pause", press: ({ control }) => control.pause() }, { action: "resume", label: "Resume", press: ({ control }) => control.resume() }) },
+	{ key: "e", acts: onAction({ action: "setup", label: "Setup", press: editSetup }) },
 	{ key: "l", acts: onAction({ action: "limits", label: "Limits", press: showLimits }) },
-	{ key: "return", shown: "enter", acts: (status) => pickerAsks(status) ? undefined : { label: "Status", press: ({ showStatus }) => showStatus() } },
+	{ key: "return", shown: "enter", acts: () => ({ label: "Status", press: ({ showStatus }) => showStatus() }) },
 	{ key: "q", acts: onAction({ action: "quit", label: "Quit", press: ({ control }) => void control.quit("q was pressed") }) },
 	{ key: "ctrl+c", acts: () => ({ press: interrupt }) },
 ];
@@ -146,12 +159,18 @@ function againstLimit(spent: number, limit: number, format: (value: number) => s
 	return `${format(spent)}${of}${unit}${reached}`;
 }
 
+// A setup that is checked shows in place of the idle phase, since no start
+// acts until the check ends.
+function phaseName({ phase, setup }: RunStatus): string {
+	return setup === "checking" ? "checking setup" : PHASES[phase];
+}
+
 function statusLine(status: RunStatus): string {
 	const { turn, limits } = status;
 	const parts = [
 		"Sentient Systems",
 		agentName(status),
-		PHASES[status.phase],
+		phaseName(status),
 		turn === undefined ? undefined : `turn ${turn}`,
 		limits.turns === UNSET ? undefined : `${limits.turnsLeft} of ${limits.turns} turns left`,
 	];
@@ -184,22 +203,25 @@ function statusLines(status: RunStatus): string[] {
 	return [statusLine(status), spendLine(status), ...keyLines(status)];
 }
 
-// Prints the status lines when the phase changes. In a ready session the
-// phase decides the actions, so the key line changes with it. A quit changes
-// the session first, and its stopping lines show the keys that still act. A
-// new turn, a turn that ends, or a model call prints nothing, since the log
-// lines already name each turn, and Enter prints them on demand. They print
-// through the console output, so a menu holds them.
+// What a change prints the status lines again for: the agents, the phase,
+// and the keys that act. A new turn, a turn that ends, or a model call prints
+// nothing, since the log lines already name each turn, and Enter prints them
+// on demand.
+const shownState = (status: RunStatus): string => [agentName(status), phaseName(status), ...keyLines(status)].join("\n");
+
+// Prints the status lines when what they show changes, such as a phase, a
+// setup that is checked or applied, or a quit, whose lines show the keys that
+// still act. They print through the console output, so a menu holds them.
 export function showStatus(control: Pick<Control, "onStatus" | "status">, print: ConsoleOutput["print"]): StatusView {
-	let shown: RunPhase | undefined;
+	let shown: string | undefined;
 
 	const printStatus = (status: RunStatus): void => {
-		shown = status.phase;
+		shown = shownState(status);
 		print(`\n${statusLines(status).join("\n")}\n`);
 	};
 
 	const stop = control.onStatus((status) => {
-		if (status.phase !== shown) {
+		if (shownState(status) !== shown) {
 			printStatus(status);
 		}
 	});

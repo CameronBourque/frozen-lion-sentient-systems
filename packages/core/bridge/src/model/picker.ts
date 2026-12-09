@@ -1,13 +1,16 @@
-// Asks the user for the run mode, the provider, the model, and the effort when
-// the bridge starts in a terminal. docs/design/core/run-modes.md and
-// docs/design/core/picker.md have the design.
+// Asks the user for the run mode, the provider, the model, and the effort, at
+// launch in a terminal and from the console. docs/design/core/run-modes.md
+// and docs/design/core/picker.md have the design.
 
-import { type Config, type ModelSetting, NO_PRICE, type Provider } from "../config.js";
+import type { Config, Provider } from "../config.js";
 import type { Ask } from "./menu.js";
 import type { FactsResult } from "./model-facts.js";
-import type { ModeSupport, PlanLogin, ProviderDef, Ready, RunMode } from "./providers/provider.js";
+import type { ModeSupport, PlanLogin, ProviderDef, Ready, RunMode, SignInChoice } from "./providers/provider.js";
 import { runModeLabel } from "./providers/provider.js";
-import { type ModelOption, type RunModeOption, checkSetup, isPricedMode, modelOptions, setupOptions, signInOptions } from "./setup.js";
+import { type ModelOption, type RunModeOption, type SetupChoice, checkSetup, modelOptions, setupOptions, signInOptions } from "./setup.js";
+
+// The plan login's sign-in, when the mode has one.
+type SignedIn = { ok: true; signIn: SignInChoice | undefined } | { ok: false; reason: string };
 
 export interface PickerIo {
 	ask: Ask;
@@ -19,12 +22,33 @@ export interface PickerIo {
 	debug: (event: string, text: string) => void;
 }
 
-// The new choice, or the saved one when the user keeps it, each with its run
-// mode, or cancelled when the user quit or pressed Ctrl+C.
+// The new choice, or the one it started from when the user keeps it. cancelled
+// when the user chose Quit or Back, and interrupted on Ctrl+C. The choice has
+// no price, since applying it takes the price from the provider's list.
 export type PickResult =
-	| { result: "picked"; mode: RunMode; model: ModelSetting }
-	| { result: "kept"; mode: RunMode; model: ModelSetting }
-	| { result: "cancelled" };
+	| { result: "picked" | "kept"; choice: SetupChoice }
+	| { result: "cancelled" }
+	| { result: "interrupted" };
+
+// from is the choice each menu starts on and Use keeps, the saved model by
+// default. leave names the row that leaves the picker: Quit at launch, or
+// Back, which Esc chooses too, where leaving keeps the setup.
+export interface PickOptions {
+	from: SetupChoice;
+	leave: "quit" | "back";
+}
+
+// One pick: config is the config file's, whose saved prices the model list
+// reads.
+interface Picking extends PickOptions {
+	config: Config;
+	io: PickerIo;
+}
+
+const LEAVE_LABELS: Record<PickOptions["leave"], string> = { quit: "Quit", back: "Back" };
+
+const CANCELLED: PickResult = { result: "cancelled" };
+const INTERRUPTED: PickResult = { result: "interrupted" };
 
 interface Offered {
 	name: Provider;
@@ -63,44 +87,59 @@ function notReadyReasons(config: Config, providers: ProviderDef[], mode: RunMode
 	return reasons(modeOption(config, providers, mode).providers.map(({ ready }) => ready));
 }
 
-// Asks one menu, starting on the saved choice, or on the first row when the
-// saved choice isn't in the list.
-async function askFor<T>(io: PickerIo, title: string, choices: readonly T[], labels: string[], saved: unknown): Promise<T | undefined> {
-	const row = await io.ask(title, labels, Math.max(choices.findIndex((choice) => choice === saved), 0));
+// Asks one menu, starting on the given choice, or on the first row when the
+// choice isn't in the list. Undefined is Ctrl+C.
+async function askFor<T>(io: PickerIo, title: string, choices: readonly T[], labels: string[], from: unknown): Promise<T | undefined> {
+	const row = await io.ask(title, labels, Math.max(choices.findIndex((choice) => choice === from), 0));
 
 	return row === undefined ? undefined : choices[row];
 }
 
-type AfterFailure = "provider" | "mode" | "use" | "quit";
+// Asks a menu whose last row leaves the picker. Esc chooses Back, and does
+// nothing beside Quit, so a stray Esc never quits the bridge.
+async function askLeaving(picking: Picking, title: string, labels: string[], start: number): Promise<number | "leave" | "interrupted"> {
+	const leaveRow = labels.length;
+	const row = await picking.io.ask(title, [...labels, LEAVE_LABELS[picking.leave]], start, picking.leave === "back" ? leaveRow : undefined);
+
+	if (row === undefined) {
+		return "interrupted";
+	}
+
+	return row === leaveRow ? "leave" : row;
+}
+
+type AfterFailure = "provider" | "mode" | "use";
 
 // After a failed model list, the user decides. The first row is never the
-// saved model, so Enter never spends money on a model the user didn't pick.
-// Use appears only when the saved model can play in its own run mode, which
-// may not be the one that failed.
-async function askAfterFailure(io: PickerIo, config: Config, offered: Offered[]): Promise<AfterFailure> {
-	const { mode, provider, id } = config.model;
-	const savedCanPlay = canPlay(config, io.providers);
-	const choices: AfterFailure[] = ["provider", "mode", ...(savedCanPlay ? ["use" as const] : []), "quit"];
+// model the pick started from, so Enter never spends money on a model the
+// user didn't pick. Use appears only when that model can play in its own run
+// mode, which may not be the one that failed.
+async function askAfterFailure(picking: Picking, offered: Offered[]): Promise<AfterFailure | "leave" | "interrupted"> {
+	const { config, io, from: { mode, provider, id } } = picking;
+	const fromCanPlay = Object.keys(checkSetup(config, io.providers, picking.from)).length === 0;
+	const choices: AfterFailure[] = ["provider", "mode", ...(fromCanPlay ? ["use" as const] : [])];
 	const labels: Record<AfterFailure, string> = {
 		provider: offered.length > 1 ? "Pick another provider" : "Try again",
 		mode: "Pick another run mode",
 		use: `Use ${id} (${provider}, ${runModeLabel(mode)})`,
-		quit: "Quit",
 	};
-	const row = await io.ask("What now?", choices.map((choice) => labels[choice]), 0);
+	const row = await askLeaving(picking, "What now?", choices.map((choice) => labels[choice]), 0);
 
-	return row === undefined ? "quit" : choices[row];
+	return typeof row === "number" ? choices[row] : row;
 }
 
 // Asks for the run mode until the user picks one that a provider has, or
-// quits. Quit is the last row, after the modes.
-async function askRunMode(config: Config, io: PickerIo): Promise<RunModeOption | undefined> {
+// leaves. It starts on from's mode, as the other menus start on from. The
+// leaving row is last, after the modes.
+async function askRunMode(picking: Picking): Promise<RunModeOption | "leave" | "interrupted"> {
+	const { config, io } = picking;
 	const options = setupOptions(config, io.providers);
 	const labels = options.map(({ label, providers }) => providers.length > 0 ? label : `${label} (not available yet)`);
-	const row = await io.ask("Run mode", [...labels, "Quit"], 0);
+	const start = Math.max(options.findIndex(({ mode }) => mode === picking.from.mode), 0);
+	const row = await askLeaving(picking, "Run mode", labels, start);
 
-	if (row === undefined || row === options.length) {
-		return undefined;
+	if (typeof row !== "number") {
+		return row;
 	}
 
 	const chosen = options[row];
@@ -108,40 +147,48 @@ async function askRunMode(config: Config, io: PickerIo): Promise<RunModeOption |
 	if (chosen.providers.length === 0) {
 		io.warn(`${chosen.label} isn't available yet, so pick another run mode`);
 
-		return askRunMode(config, io);
+		return askRunMode(picking);
 	}
 
 	return chosen;
 }
 
-export async function pickModel(config: Config, io: PickerIo): Promise<PickResult> {
-	const run = await askRunMode(config, io);
+const LEFT: Record<"leave" | "interrupted", PickResult> = { leave: CANCELLED, interrupted: INTERRUPTED };
 
-	if (run === undefined) {
-		return { result: "cancelled" };
+export function pickModel(config: Config, io: PickerIo, { from = config.model, leave = "quit" }: Partial<PickOptions> = {}): Promise<PickResult> {
+	return pickRunMode({ config, io, from, leave });
+}
+
+async function pickRunMode(picking: Picking): Promise<PickResult> {
+	const { config, io } = picking;
+	const run = await askRunMode(picking);
+
+	if (typeof run === "string") {
+		return LEFT[run];
 	}
 
 	if (offeredProviders(config, io.providers, run.mode).length === 0) {
 		const why = notReadyReasons(config, io.providers, run.mode);
 
-		io.warn(`No provider can play in ${run.label}, so pick another run mode or Quit. ${why.join(". ")}`);
+		io.warn(`No provider can play in ${run.label}, so pick another run mode or ${LEAVE_LABELS[picking.leave]}. ${why.join(". ")}`);
 
-		return pickModel(config, io);
+		return pickRunMode(picking);
 	}
 
-	return pickProvider(config, io, run.mode);
+	return pickProvider(picking, run.mode);
 }
 
 // Asks for the provider in a run mode, then its model and effort.
-async function pickProvider(config: Config, io: PickerIo, runMode: RunMode): Promise<PickResult> {
+async function pickProvider(picking: Picking, runMode: RunMode): Promise<PickResult> {
+	const { config, io } = picking;
 	const offered = offeredProviders(config, io.providers, runMode);
 	const names = offered.map(({ name }) => name);
 	// The menu shows even for one provider when it needs a sign-in, so the
 	// browser never opens before the user asks.
-	const provider = names.length === 1 && offered[0].ready ? names[0] : await askFor(io, "Provider", names, offered.map(({ label }) => label), config.model.provider);
+	const provider = names.length === 1 && offered[0].ready ? names[0] : await askFor(io, "Provider", names, offered.map(({ label }) => label), picking.from.provider);
 
 	if (provider === undefined) {
-		return { result: "cancelled" };
+		return INTERRUPTED;
 	}
 
 	const { mode } = offered[names.indexOf(provider)];
@@ -150,19 +197,19 @@ async function pickProvider(config: Config, io: PickerIo, runMode: RunMode): Pro
 	if (signedIn?.ok === false) {
 		io.warn(signedIn.error);
 
-		return pickAfterFailure(config, io, runMode);
+		return pickAfterFailure(picking, runMode);
 	}
 
 	const chosen = await chooseSignIn(config, io, runMode, provider, mode.planLogin);
 
-	if (chosen === "cancelled") {
-		return { result: "cancelled" };
+	if (chosen === "interrupted") {
+		return INTERRUPTED;
 	}
 
 	if (!chosen.ok) {
 		io.warn(chosen.reason);
 
-		return pickAfterFailure(config, io, runMode);
+		return pickAfterFailure(picking, runMode);
 	}
 
 	const listed = await modelOptions(config, io.providers, runMode, provider, io.facts);
@@ -172,19 +219,19 @@ async function pickProvider(config: Config, io: PickerIo, runMode: RunMode): Pro
 	}
 
 	if (listed.ok) {
-		return pickFromList(config, io, runMode, provider, listed.models);
+		return pickFromList(picking, { mode: runMode, provider, signIn: chosen.signIn }, listed.models);
 	}
 
 	io.warn(listed.error);
 
-	return pickAfterFailure(config, io, runMode);
+	return pickAfterFailure(picking, runMode);
 }
 
 // A mode that can play on a plan's own login or on the provider's API key asks
-// which, when both are ready.
-async function chooseSignIn(config: Config, io: PickerIo, runMode: RunMode, provider: Provider, login: PlanLogin | undefined): Promise<Ready | "cancelled"> {
+// which, when both are ready. A mode without a plan login has no sign-in.
+async function chooseSignIn(config: Config, io: PickerIo, runMode: RunMode, provider: Provider, login: PlanLogin | undefined): Promise<SignedIn | "interrupted"> {
 	if (login === undefined) {
-		return { ok: true };
+		return { ok: true, signIn: undefined };
 	}
 
 	const options = await signInOptions(config, io.providers, runMode, provider);
@@ -203,63 +250,56 @@ async function chooseSignIn(config: Config, io: PickerIo, runMode: RunMode, prov
 	const choice = ready.length > 1 ? await askFor(io, "Sign-in", ready.map((option) => option.choice), ready.map(({ label }) => label), "plan") : ready[0].choice;
 
 	if (choice === undefined) {
-		return "cancelled";
+		return "interrupted";
 	}
 
 	login.use(choice);
 
-	return { ok: true };
+	return { ok: true, signIn: choice };
 }
 
 // Asks what now after a failed sign-in or model list, with the providers as
 // they are now, since a sign-in may have changed them.
-async function pickAfterFailure(config: Config, io: PickerIo, runMode: RunMode): Promise<PickResult> {
-	const next = await askAfterFailure(io, config, offeredProviders(config, io.providers, runMode));
+async function pickAfterFailure(picking: Picking, runMode: RunMode): Promise<PickResult> {
+	const { config, io } = picking;
+	const next = await askAfterFailure(picking, offeredProviders(config, io.providers, runMode));
 
 	if (next === "provider") {
-		return pickProvider(config, io, runMode);
+		return pickProvider(picking, runMode);
 	}
 
 	if (next === "mode") {
-		return pickModel(config, io);
+		return pickRunMode(picking);
 	}
 
 	if (next !== "use") {
-		return { result: "cancelled" };
+		return LEFT[next];
 	}
 
-	const { mode } = config.model;
+	const { mode, provider, id, effort } = picking.from;
 
-	return { result: "kept", mode, model: isPricedMode(mode) ? config.model : { ...config.model, price: NO_PRICE } };
+	return { result: "kept", choice: { mode, provider, id, effort } };
 }
 
-// Asks for the model and the effort from a provider's list.
-async function pickFromList(config: Config, io: PickerIo, runMode: RunMode, provider: Provider, models: ModelOption[]): Promise<PickResult> {
-	const saved = config.model;
+// Asks for the model and the effort from a provider's list. Applying the choice
+// warns about a model with no price, so the picker doesn't.
+async function pickFromList({ io, from }: Picking, picked: Pick<SetupChoice, "mode" | "provider" | "signIn">, models: ModelOption[]): Promise<PickResult> {
+	const { provider } = picked;
 	const ids = models.map(({ id }) => id);
-	const id = await askFor(io, `${provider} model`, ids, models.map(({ label }) => label), saved.id);
+	const id = await askFor(io, `${provider} model`, ids, models.map(({ label }) => label), from.id);
 
 	if (id === undefined) {
-		return { result: "cancelled" };
+		return INTERRUPTED;
 	}
 
 	const chosen = models[ids.indexOf(id)];
-	const effort = await askFor(io, "Effort", chosen.efforts.map(({ effort }) => effort), chosen.efforts.map(({ label }) => label), saved.effort);
+	const effort = await askFor(io, "Effort", chosen.efforts.map(({ effort }) => effort), chosen.efforts.map(({ label }) => label), from.effort);
 
 	if (effort === undefined) {
-		return { result: "cancelled" };
+		return INTERRUPTED;
 	}
 
-	if (chosen.warning !== undefined) {
-		io.warn(chosen.warning);
-	}
-
-	return { result: "picked", mode: runMode, model: { mode: runMode, provider, id, effort, price: chosen.price } };
-}
-
-// The saved choice can play in its own run mode, with no list to check it by.
-function canPlay(config: Config, providers: ProviderDef[]): boolean {
-	return Object.keys(checkSetup(config, providers, config.model)).length === 0;
+	return { result: "picked", choice: { ...picked, id, effort } };
 }
 
 // Says why the saved choice can't play in its own run mode, which the bridge

@@ -13,7 +13,8 @@ import { actionsFor } from "../../src/control/actions.js";
 import { type ControlContext, type RunStatus, createControl } from "../../src/control/runs.js";
 import type { CoreEvent } from "../../src/events.js";
 import { Logger } from "../../src/log.js";
-import type { ChooseIo } from "../../src/model/choose.js";
+import type { FactsResult } from "../../src/model/model-facts.js";
+import type { SetupChoice } from "../../src/model/setup.js";
 import type { CallModeSupport, ProviderDef } from "../../src/model/providers/provider.js";
 import { TunerClient } from "../../src/tuner/client.js";
 import { answerStash } from "../mcp/tools.js";
@@ -42,14 +43,19 @@ afterEach(() => {
 	fs.rmSync(root, { recursive: true, force: true, maxRetries: 3 });
 });
 
-// The real providers, with an OpenAI API key mode that is always ready and
-// plays with the runner, the end-turn-only runner if none is given.
+// The real providers, with an OpenAI API key mode that is always ready, lists
+// model-a, and plays with the runner, the end-turn-only runner if none is
+// given.
 function readyOpenAi(runner: AgentRunner = endTurnOnlyRunner()): ProviderDef[] {
 	return realProviders().map(({ name, modes }) => ({
 		name,
-		modes: { "api-key": { ...modes["api-key"] as CallModeSupport, ready: () => ({ ok: true }), runner: () => ({ ok: true, runner }) } },
+		modes: { "api-key": { ...modes["api-key"] as CallModeSupport, ready: () => ({ ok: true }), listModels: () => Promise.resolve({ ok: true, models: [{ id: "model-a", name: "model-a", efforts: ["provider-default", "low"] }] }), runner: () => ({ ok: true, runner }) } },
 	}));
 }
+
+const NO_FACTS = (): Promise<FactsResult> => Promise.resolve({ ok: true, facts: {} });
+
+const CHOICE: SetupChoice = { mode: "api-key", provider: "openai", id: "model-a", effort: "provider-default" };
 
 // A runner whose mock model ends each turn, with the mock's usage.
 function endingRunner(): AgentRunner {
@@ -76,15 +82,16 @@ interface Options {
 	mcp?: boolean;
 	endTurnOnly?: boolean;
 	turns?: number;
-	choose?: Partial<ChooseIo>;
+	providers?: ProviderDef[];
+	facts?: () => Promise<FactsResult>;
 	exitAfterStop?: boolean;
 	ready?: boolean;
 }
 
-// A control with no terminal, whose exit is a mock, and that exits after each
-// stop unless the options say not to. Its front end is attached unless the
-// options say not to. A test can give it a terminal later through its context.
-function control({ config = configWithKeys({}), mcp = false, endTurnOnly = true, turns, choose = {}, exitAfterStop = true, ready = true }: Options = {}): { control: ReturnType<typeof createControl>; exit: ReturnType<typeof vi.fn>; context: ControlContext } {
+// A control whose exit is a mock, and that exits after each stop unless the
+// options say not to. Its front end is attached unless the options say not
+// to.
+function control({ config = configWithKeys({}), mcp = false, endTurnOnly = true, turns, providers = readyOpenAi(), facts = NO_FACTS, exitAfterStop = true, ready = true }: Options = {}): { control: ReturnType<typeof createControl>; exit: ReturnType<typeof vi.fn>; context: ControlContext } {
 	const exit = vi.fn();
 	const context: ControlContext = {
 		started: { config, path: path.join(root, "sentient-systems.yaml"), mcp, endTurnOnly, turns },
@@ -92,7 +99,8 @@ function control({ config = configWithKeys({}), mcp = false, endTurnOnly = true,
 		logger,
 		knowledge: new Map(),
 		memory: (playerID) => path.join(root, `player-${playerID}`),
-		choose: { providers: [], facts: () => Promise.resolve({ ok: true, facts: {} }), ...choose },
+		providers,
+		facts,
 		exit,
 		exitAfterStop,
 		now: () => new Date("2026-12-07T12:00:00Z"),
@@ -126,7 +134,7 @@ test("with --end-turn-only, a run ends each turn with force and calls no model",
 	const info = vi.spyOn(logger, "info");
 	const { control: runs, exit } = control({ turns: 2 });
 
-	expect(await runs.start()).toBe(true);
+	await runs.start();
 	runs.onEvent(TURN_3);
 
 	await vi.waitFor(() => expect(sent()).toContain(`SentientSystems_Stash(${FORCED_END})`));
@@ -134,45 +142,38 @@ test("with --end-turn-only, a run ends each turn with force and calls no model",
 	expect(exit).not.toHaveBeenCalled();
 });
 
-test("with --mcp, no agent plays", async () => {
-	const info = vi.spyOn(logger, "info");
+test("with --mcp and --end-turn-only, no setup is applied and no agent plays", async () => {
 	const { control: runs } = control({ mcp: true });
 
-	expect(await runs.start()).toBe(true);
+	await runs.start();
 	runs.onEvent(TURN_3);
 	await new Promise((resolve) => setTimeout(resolve, 20));
 
 	expect(sent()).toEqual([]);
-	expect(info).toHaveBeenCalledWith("agents_off", expect.any(String), { reason: "mcp" });
+	expect(runs.status()).toMatchObject({ setup: "none", mode: undefined });
 });
 
-test("a model the picker chooses plays the turns, and warns that no spending limit is set", async () => {
+test("an applied setup plays the turns, and warns that no spending limit is set", async () => {
 	const warn = vi.spyOn(logger, "warn");
-	const { control: runs } = control({ config: pickedConfig(), endTurnOnly: false, choose: { providers: readyOpenAi() } });
+	const { control: runs } = control({ config: pickedConfig(), endTurnOnly: false });
 
-	expect(await runs.start()).toBe(true);
+	await runs.applySetup(CHOICE, { save: false });
+	await runs.start();
 	runs.onEvent(TURN_3);
 
 	await vi.waitFor(() => expect(sent()).toContain(`SentientSystems_Stash(${FORCED_END})`));
 	expect(warn).toHaveBeenCalledWith("spend_warning", expect.stringContaining("No spending limit is set"));
 });
 
-test("a model that can't play turns the agents off", async () => {
-	const warn = vi.spyOn(logger, "warn");
+test("a start with no setup applied plays nothing", async () => {
 	const { control: runs } = control({ endTurnOnly: false });
 
-	expect(await runs.start()).toBe(true);
+	await runs.start();
 	runs.onEvent(TURN_3);
 	await new Promise((resolve) => setTimeout(resolve, 20));
 
 	expect(sent()).toEqual([]);
-	expect(warn).toHaveBeenCalledWith("agents_off", expect.stringContaining("No model is picked"), { reason: expect.any(String) as string });
-});
-
-test("quitting the picker starts no run", async () => {
-	const { control: runs } = control({ endTurnOnly: false, choose: { ask: () => Promise.resolve(undefined), providers: readyOpenAi() } });
-
-	expect(await runs.start()).toBe(false);
+	expect(runs.status()).toMatchObject({ phase: "idle", setup: "none", actions: { start: { acts: false, reason: "No setup is applied" } } });
 });
 
 test("a run stops at --turns, once, and reports what it spent", async () => {
@@ -278,8 +279,10 @@ test("a spending limit set during a run stops it at the next model call, and wri
 	answerStash(game, { "SentientSystems_GetState(3)": MINIMAL_STATE, "SentientSystems_EndTurn(3, false)": { ok: true } });
 
 	const warn = vi.spyOn(logger, "warn");
-	const { control: runs, exit, context } = control({ config: pickedConfig(), endTurnOnly: false, choose: { providers: readyOpenAi(endingRunner()) } });
+	const { control: runs, exit, context } = control({ config: pickedConfig(), endTurnOnly: false, providers: readyOpenAi(endingRunner()) });
 	const stash = game.onCommand;
+
+	await runs.applySetup(CHOICE, { save: false });
 
 	game.onCommand = (stateIndex, lua) => {
 		if (lua.includes("SentientSystems_GetState(3)")) {
@@ -406,13 +409,14 @@ test("a start after a stop plays a new run from the resync's turn, with its own 
 	answerWithResync({ "SentientSystems_GetState(3)": MINIMAL_STATE, "SentientSystems_EndTurn(3, false)": { ok: true } }, { output: ["[SENTIENTSYSTEMS] AGENT_TURN 3 1"] });
 
 	const warn = vi.spyOn(logger, "warn");
-	const { control: runs } = control({ config: pickedConfig(), endTurnOnly: false, turns: 1, choose: { providers: readyOpenAi(endingRunner()) }, exitAfterStop: false });
+	const { control: runs } = control({ config: pickedConfig(), endTurnOnly: false, turns: 1, providers: readyOpenAi(endingRunner()), exitAfterStop: false });
 
+	await runs.applySetup(CHOICE, { save: false });
 	await runs.start();
 	await idle(runs);
 	answerWithResync({ "SentientSystems_GetState(3)": { ...MINIMAL_STATE, turn: 2 }, "SentientSystems_EndTurn(3, false)": { ok: true } }, { output: ["[SENTIENTSYSTEMS] AGENT_TURN 3 2"] });
 
-	expect(await runs.start()).toBe(true);
+	await runs.start();
 	await idle(runs);
 
 	const ends = sent().filter((lua) => lua === "SentientSystems_Stash(SentientSystems_EndTurn(3, false))");
@@ -433,7 +437,7 @@ test("a start while a run plays does nothing", async () => {
 
 	await runs.start();
 
-	expect(await runs.start()).toBe(true);
+	await runs.start();
 	expect(sent().filter((lua) => lua === "SentientSystems_Resync()")).toHaveLength(1);
 });
 
@@ -477,7 +481,7 @@ describe("pause", () => {
 		runs.resume();
 		runs.resume();
 
-		expect(phases).toEqual(["setup", "running", "paused", "running"]);
+		expect(phases).toEqual(["running", "paused", "running"]);
 	});
 
 	test("a stop while paused cancels the held turn, and the next run plays unpaused", async () => {
@@ -509,7 +513,7 @@ describe("pause", () => {
 		await runs.start();
 		runs.pause();
 
-		expect(await runs.start()).toBe(true);
+		await runs.start();
 		expect(runs.status().phase).toBe("paused");
 		expect(sent().filter((lua) => lua === "SentientSystems_Resync()")).toHaveLength(1);
 	});
@@ -531,45 +535,8 @@ test("a resync that fails warns, and the run goes on", async () => {
 	const warn = vi.spyOn(logger, "warn");
 	const { control: runs } = control();
 
-	expect(await runs.start()).toBe(true);
+	await runs.start();
 	expect(warn).toHaveBeenCalledWith("resync_failed", expect.stringContaining("The resync failed in the game"));
-});
-
-describe("a start after a stop, in a terminal", () => {
-	// Starts and stops a run with the saved model, then starts again in a
-	// terminal with the answers given to each question, and returns the titles
-	// it asked.
-	async function restart(answers: (number | undefined)[]): Promise<{ go: boolean; titles: string[] }> {
-		answerWithResync({}, {});
-
-		const titles: string[] = [];
-		const { control: runs, context } = control({ config: pickedConfig(), endTurnOnly: false, choose: { providers: readyOpenAi() }, exitAfterStop: false });
-
-		await runs.start();
-		await runs.stop("Ctrl+C was pressed");
-
-		context.choose.ask = (title) => {
-			titles.push(title);
-
-			return Promise.resolve(answers.shift());
-		};
-
-		return { go: await runs.start(), titles };
-	}
-
-	test("keeps the model when the person says so", async () => {
-		expect(await restart([0])).toEqual({ go: true, titles: ["Model"] });
-		expect(sent().filter((lua) => lua === "SentientSystems_Resync()")).toHaveLength(2);
-	});
-
-	test("asks the picker's questions again for a new model", async () => {
-		expect(await restart([1, undefined])).toEqual({ go: false, titles: ["Model", "Run mode"] });
-	});
-
-	test("starts no run when the person quits", async () => {
-		expect(await restart([undefined])).toEqual({ go: false, titles: ["Model"] });
-		expect(sent().filter((lua) => lua === "SentientSystems_Resync()")).toHaveLength(1);
-	});
 });
 
 test("with --end-turn-only, a start after a stop keeps the runner and asks nothing", async () => {
@@ -581,47 +548,35 @@ test("with --end-turn-only, a start after a stop keeps the runner and asks nothi
 	await runs.start();
 	await runs.stop("Ctrl+C was pressed");
 
-	expect(await runs.start()).toBe(true);
+	await runs.start();
 	expect(info.mock.calls.filter(([event]) => event === "end_turn_only")).toHaveLength(1);
 	expect(sent().filter((lua) => lua === "SentientSystems_Resync()")).toHaveLength(2);
 });
 
-test("without a terminal, a start after a stop keeps the model", async () => {
+test("a start after a stop plays the applied setup again", async () => {
 	answerWithResync({}, {});
 
 	const info = vi.spyOn(logger, "info");
-	const { control: runs } = control({ config: pickedConfig(), endTurnOnly: false, choose: { providers: readyOpenAi() }, exitAfterStop: false });
+	const { control: runs } = control({ config: pickedConfig(), endTurnOnly: false, exitAfterStop: false });
 
+	await runs.applySetup(CHOICE, { save: false });
 	await runs.start();
 	await runs.stop("Ctrl+C was pressed");
 
-	expect(await runs.start()).toBe(true);
+	await runs.start();
 	expect(runs.status().phase).toBe("running");
 	expect(info.mock.calls.filter(([event]) => event === "model_chosen")).toHaveLength(1);
-});
-
-test("a model that couldn't play is checked again on the next start", async () => {
-	answerWithResync({}, {});
-
-	const warn = vi.spyOn(logger, "warn");
-	const { control: runs } = control({ endTurnOnly: false });
-
-	await runs.start();
-	await runs.stop("Ctrl+C was pressed");
-	await runs.start();
-
-	expect(warn.mock.calls.filter(([event]) => event === "agents_off")).toHaveLength(2);
 });
 
 describe("actions", () => {
 	test("while launching, a call refuses with the reason and only a quit acts", async () => {
 		const { control: runs, exit } = control({ ready: false });
 
-		expect(await runs.start()).toBe(true);
+		await runs.start();
 		expect(runs.setLimits({ costPerRun: 5 })).toEqual({ ok: false, errors: ["The bridge is starting"] });
 		expect(runs.setTurns(3)).toEqual({ ok: false, errors: ["The bridge is starting"] });
 		runs.useConfigValue("costPerRun");
-		expect(runs.status()).toMatchObject({ phase: "setup", limits: { turns: -1, overrides: [] }, actions: { start: { acts: false, reason: "The bridge is starting" }, quit: { acts: true } } });
+		expect(runs.status()).toMatchObject({ phase: "idle", limits: { turns: -1, overrides: [] }, actions: { start: { acts: false, reason: "The bridge is starting" }, quit: { acts: true } } });
 
 		await runs.quit("The control API couldn't start");
 
@@ -675,23 +630,23 @@ describe("actions", () => {
 		await runs.start();
 		runs.pause();
 
-		expect(actions).toEqual([actionsFor("ready", "setup"), actionsFor("ready", "running"), actionsFor("ready", "paused")]);
+		expect(actions).toEqual([actionsFor({ session: "ready", phase: "running", setup: "applied" }), actionsFor({ session: "ready", phase: "paused", setup: "applied" })]);
 	});
 });
 
 describe("status", () => {
-	test("goes from setup to running, stopping, and idle, with --end-turn-only and no model", async () => {
+	test("goes from idle to running, stopping, and idle, with --end-turn-only applied from the start", async () => {
 		const { control: runs } = control();
 		const phases: string[] = [];
 		const noLimits = { turns: -1, turnsLeft: -1, spending: { tokensPerTurn: -1, tokensPerRun: -1, costPerTurn: -1, costPerRun: -1 }, overrides: [] };
 
-		expect(runs.status()).toEqual({ session: "ready", game: "connected", phase: "setup", actions: actionsFor("ready", "setup"), model: undefined, mode: undefined, turn: undefined, spend: { tokens: 0, cost: 0 }, limits: noLimits });
+		expect(runs.status()).toEqual({ session: "ready", game: "connected", phase: "idle", setup: "applied", actions: actionsFor({ session: "ready", phase: "idle", setup: "applied" }), model: undefined, mode: "end-turn-only", turn: undefined, spend: { tokens: 0, cost: 0 }, limits: noLimits });
 
 		runs.onStatus(({ phase }) => phases.push(phase));
 		await runs.start();
 		await runs.stop("Ctrl+C was pressed");
 
-		expect(phases).toEqual(["setup", "running", "stopping", "idle"]);
+		expect(phases).toEqual(["running", "stopping", "idle"]);
 		expect(runs.status()).toMatchObject({ phase: "idle", model: undefined, mode: "end-turn-only" });
 	});
 
@@ -761,19 +716,21 @@ describe("status", () => {
 	});
 
 	test("names the chosen model and run mode", async () => {
-		const { control: runs } = control({ config: pickedConfig(), endTurnOnly: false, choose: { providers: readyOpenAi() } });
+		const { control: runs } = control({ config: pickedConfig(), endTurnOnly: false });
 
+		await runs.applySetup(CHOICE, { save: false });
 		await runs.start();
 
-		expect(runs.status()).toMatchObject({ phase: "running", model: { provider: "openai", id: "model-a", effort: "" }, mode: "api-key" });
+		expect(runs.status()).toMatchObject({ phase: "running", model: { provider: "openai", id: "model-a", effort: "provider-default" }, mode: "api-key" });
 	});
 
 	test("reports the turn and each model call's spend as they change, and a new run's spend from zero", async () => {
 		answerWithResync({ "SentientSystems_GetState(3)": MINIMAL_STATE, "SentientSystems_EndTurn(3, false)": { ok: true } }, { output: ["[SENTIENTSYSTEMS] AGENT_TURN 3 1"] });
 
 		const statuses: RunStatus[] = [];
-		const { control: runs } = control({ config: pickedConfig(), endTurnOnly: false, turns: 1, choose: { providers: readyOpenAi(endingRunner()) }, exitAfterStop: false });
+		const { control: runs } = control({ config: pickedConfig(), endTurnOnly: false, turns: 1, providers: readyOpenAi(endingRunner()), exitAfterStop: false });
 
+		await runs.applySetup(CHOICE, { save: false });
 		runs.onStatus((status) => statuses.push(status));
 		await runs.start();
 		await idle(runs);
@@ -844,37 +801,112 @@ describe("status", () => {
 		expect(listener).not.toHaveBeenCalled();
 	});
 
-	test("stays idle with --mcp, and when the model can't play", async () => {
-		const mcp = control({ mcp: true }).control;
-		const off = control({ endTurnOnly: false }).control;
+});
 
-		await mcp.start();
-		await off.start();
+describe("applySetup", () => {
+	// A bridge that stays open, with a config file that holds model-z, and
+	// facts that wait for release, so a test can act during the check.
+	function setUp(): { runs: ReturnType<typeof createControl>; context: ControlContext; file: string; release: () => void } {
+		let release: () => void = () => undefined;
+		const held = new Promise<FactsResult>((resolve) => {
+			release = () => resolve({ ok: true, facts: {} });
+		});
+		const { control: runs, context } = control({ config: pickedConfig(), endTurnOnly: false, exitAfterStop: false, facts: () => held });
+		const file = context.started.path;
 
-		expect(mcp.status()).toMatchObject({ phase: "idle", mode: undefined });
-		expect(off.status()).toMatchObject({ phase: "idle", model: undefined, mode: undefined });
-	});
+		fs.writeFileSync(file, "model:\n  provider: openai\n  id: model-z\n");
 
-	test("stays in setup when the person quits the first picker", async () => {
-		const { control: runs } = control({ endTurnOnly: false, choose: { ask: () => Promise.resolve(undefined) } });
+		return { runs, context, file, release };
+	}
+
+	test("checks the choice, then applies it for the next start, which plays it", async () => {
+		const { runs, release } = setUp();
+		const setups: string[] = [];
+
+		runs.onStatus(({ setup }) => setups.push(setup));
+
+		const applying = runs.applySetup(CHOICE, { save: false });
+
+		expect(runs.status().actions).toMatchObject({ start: { acts: false, reason: "A setup is being checked" }, setup: { acts: false, reason: "A setup is being checked" } });
+		expect(await runs.applySetup(CHOICE, { save: false })).toEqual({ ok: false, errors: ["A setup is being checked"], problems: {} });
+		release();
+		expect(await applying).toEqual({ ok: true });
+		expect(setups).toEqual(["checking", "applied"]);
+		expect(runs.status()).toMatchObject({ model: { provider: "openai", id: "model-a", effort: "provider-default" }, mode: "api-key" });
 
 		await runs.start();
 
-		expect(runs.status().phase).toBe("setup");
+		expect(runs.status()).toMatchObject({ phase: "running", setup: "applied", model: { effort: "provider-default" } });
 	});
 
-	test("a start while the picker asks does nothing", async () => {
-		let answer: (row: number | undefined) => void = () => undefined;
-		const ask = vi.fn(() => new Promise<number | undefined>((resolve) => {
-			answer = resolve;
-		}));
-		const { control: runs } = control({ endTurnOnly: false, choose: { ask } });
-		const first = runs.start();
+	test("logs the model it applies", async () => {
+		const info = vi.spyOn(logger, "info");
+		const { runs, release } = setUp();
 
-		expect(await runs.start()).toBe(true);
-		answer(undefined);
+		release();
+		await runs.applySetup(CHOICE, { save: false });
 
-		expect(await first).toBe(false);
-		expect(ask).toHaveBeenCalledOnce();
+		expect(info).toHaveBeenCalledWith("model_chosen", "Agents use openai model-a in API key mode, with provider-default effort", { mode: "api-key", provider: "openai", id: "model-a", effort: "provider-default" });
+	});
+
+	test("saves the model to the config file only with save", async () => {
+		const kept = setUp();
+
+		kept.release();
+		await kept.runs.applySetup(CHOICE, { save: false });
+
+		expect(fs.readFileSync(kept.file, "utf8")).toContain("model-z");
+		expect(kept.context.started.config.model.effort).toBe("");
+
+		const saved = setUp();
+
+		saved.release();
+		await saved.runs.applySetup(CHOICE, { save: true });
+
+		expect(fs.readFileSync(saved.file, "utf8")).toContain("id: model-a");
+		expect(saved.context.started.config.model).toMatchObject({ id: "model-a", effort: "provider-default" });
+	});
+
+	test("warns when the save fails, and still applies the setup", async () => {
+		const warn = vi.spyOn(logger, "warn");
+		const { runs, file, release } = setUp();
+
+		fs.rmSync(file);
+		release();
+
+		expect(await runs.applySetup(CHOICE, { save: true })).toEqual({ ok: true });
+		expect(warn).toHaveBeenCalledWith("model_warning", expect.stringContaining("Couldn't save the model"));
+		expect(runs.status().setup).toBe("applied");
+	});
+
+	test("refuses a choice that can't play, and changes nothing", async () => {
+		const { runs, release } = setUp();
+
+		release();
+
+		expect(await runs.applySetup({ ...CHOICE, id: "model-z" }, { save: true })).toEqual({ ok: false, errors: ["openai lists no model model-z that calls tools"], problems: { id: "openai lists no model model-z that calls tools" } });
+		expect(runs.status()).toMatchObject({ setup: "none", model: undefined });
+	});
+
+	test("refuses while a run plays, with the reason", async () => {
+		const { runs, release } = setUp();
+
+		release();
+		await runs.applySetup(CHOICE, { save: false });
+		await runs.start();
+
+		expect(await runs.applySetup({ ...CHOICE, effort: "low" }, { save: false })).toEqual({ ok: false, errors: ["A run plays"], problems: {} });
+		expect(runs.status().model).toMatchObject({ effort: "provider-default" });
+	});
+
+	test("applies nothing when the bridge quits while the setup is checked", async () => {
+		const { runs, release } = setUp();
+		const applying = runs.applySetup(CHOICE, { save: false });
+
+		await runs.quit("q was pressed");
+		release();
+
+		expect(await applying).toEqual({ ok: false, errors: ["The bridge is quitting"], problems: {} });
+		expect(runs.status().model).toBeUndefined();
 	});
 });
