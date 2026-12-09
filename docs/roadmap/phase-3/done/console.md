@@ -1,0 +1,45 @@
+# Phase 3: console steps
+
+The finished steps of [phase 3](../README.md) that build the console's status lines, keys, and menus. The step table's `#` column sets their order.
+
+## Console keys
+
+Pull request: feat(core): start and stop runs with keys in the console.
+
+It gave the console status lines and the `s`, `x`, and `q` keys, so a terminal user starts, stops, and resumes runs in one bridge. Ctrl+C quits, and a press while a run stops exits at once.
+
+Without a terminal, or with `--turns` or `--mcp`, the console reads no keys and the bridge still exits when the run stops.
+
+- The status lines, the keys, Ctrl+C, and when the console reads keys are in [design/core/bridge-window/console.md](../../../design/core/bridge-window/console.md).
+- `quit()`, `exit`, and `exitAfterStop` are in [design/core/bridge-window/control.md](../../../design/core/bridge-window/control.md).
+- A stop that keeps the bridge open, and the resume with `s`, are in [design/agents/turn-loop/stopping.md](../../../design/agents/turn-loop/stopping.md).
+- On 2026-12-07, with `--end-turn-only` in a running game, `x` stopped the run with the bridge open, the game waited on the next turn, and `s` played that turn.
+- In the same check, `q` and one Ctrl+C each stopped the run and exited. `--turns 1`, and `--turns 1` with a piped input, exited after one turn.
+
+## Console limits menu
+
+Pull request: feat(core): add the console limits menu.
+
+It added the `l` key and the **Limits** menu, which sets the turn count and the spending limits for the session from the console, with **Use config value** for an override.
+
+While the menu asks, the console holds its other lines, and the run pauses, so it spends nothing and its turn clock stands still.
+
+The run's pause also came with the Space key, which pauses and resumes a run. The status lines now print only when the phase changes, and Enter prints them on demand.
+
+- Held output, the **Limits** menu, the keys, and when the status lines print are in [design/core/bridge-window/console.md](../../../design/core/bridge-window/console.md). The Back row, Esc, `askText`, and raw mode are in [design/core/picker.md](../../../design/core/picker.md).
+- The pause, its held steps, and the turn clock are in [design/agents/turn-loop/stopping.md](../../../design/agents/turn-loop/stopping.md#pause). `pause()`, `resume()`, the `paused` phase, and what follows a stop are in [design/core/bridge-window/control.md](../../../design/core/bridge-window/control.md#calls).
+- On 2026-12-07, in a running game with `gpt-6.2-sol`, opening the menu during a turn let the model call in progress finish and held the next step until the menu closed. Esc went back to the status lines. A turn count of 1 set from the menu stopped the run after that turn.
+- In the same session, with `turnMinutes: 1`, a turn paused for 1 minute 44 seconds resumed and ended with the agent's own `end_turn`, with no `turn_forced`.
+- A first live check found that the console stopped reading keys after a few presses on Windows, Ctrl+C included. A probe showed that turning raw mode off and on around each key caused it.
+
+  The fix keeps raw mode on for the session. After the fix, `x`, `q`, and Ctrl+C each stopped runs after menus and pauses.
+
+## Console key line
+
+Pull request: feat(core): show only the keys that act in the run's phase.
+
+It gave each key in the console's key table the phases it acts in. The key line offers a key only in those phases, and the key reader passes over its press in the others. During `setup` the picker reads the keys, so the status lines show no key line and only Ctrl+C acts.
+
+- The keys' phases and the key line in each phase are in [design/core/bridge-window/console.md](../../../design/core/bridge-window/console.md#status-line-and-keys).
+- On 2026-12-07, in a running game with `gpt-6.2-sol`, the key line showed `[x] Stop` and **Pause** while the run played, **Resume** while paused, only `l`, Enter, and `q` while it stopped, and `[s] Start` when idle. `x`, `s` again, the **Limits** menu on a paused run, and `q` each acted as before.
+- That check found the `setup` key line printed above the picker, where the console reads no key, so the step took the keys out of `setup`. The tests cover it.

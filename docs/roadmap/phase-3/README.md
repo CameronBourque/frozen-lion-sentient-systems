@@ -22,19 +22,19 @@ Steps 1 to 6 built the control layer on the console's flow. The steps after them
 
 ## Steps
 
-The `#` column sets the order, and a step's file has no number. A step is one pull request, and its tasks are its commits.
+The `#` column sets the order, and a step's file has no number. A step is one pull request, and its tasks are its commits. The finished steps are in [done/](done/README.md).
 
 | # | Step | Covers | Pull request title | Status |
 | --- | --- | --- | --- | --- |
-| 1 | Run lifecycle | Runs in the control layer, a new run after a stop, the status, and log records | `feat(core): start and stop runs from the control layer` | Done. See [done.md](done.md#run-lifecycle) |
-| 2 | Limit overrides | Spending limits and a turn count set for a session, counted from the turn in progress | `feat(core): set limits for a session` | Done. See [done.md](done.md#limit-overrides) |
-| 3 | Console keys | The status line, and the `s`, `x`, and `q` keys | `feat(core): start and stop runs with keys in the console` | Done. See [done.md](done.md#console-keys) |
-| 4 | Console limits menu | Held console output, the `l` key, the **Limits** menu, and a pause while it is open | `feat(core): add the console limits menu` | Done. See [done.md](done.md#console-limits-menu) |
-| 5 | Console key line | Only the keys that act in the run's phase | `feat(core): show only the keys that act in the run's phase` | Done. See [done.md](done.md#console-key-line) |
-| 6 | Control API | `--window`, the localhost routes, the event stream, and the exit on stdin | `feat(core): serve the control layer to the bridge window` | Done. See [done.md](done.md#control-api) |
-| 7 | Setup module | The picker's rules apart from its menus | `refactor(core): split the picker's rules from its menus` | Done. See [done.md](done.md#setup-module) |
-| 8 | Actions in the status | The session, the game link, and the actions that act now, and the key line from them | `feat(core): list the actions that act now in the status` | Done. See [done.md](done.md#actions-in-the-status) |
-| 9 | [Setup command](setup-command.md) | `applySetup`, a start that refuses with a reason, and the `e` key | `feat(core): set up the model apart from starting a run` | |
+| 1 | Run lifecycle | Runs in the control layer, a new run after a stop, the status, and log records | `feat(core): start and stop runs from the control layer` | Done. See [control.md](done/control.md#run-lifecycle) |
+| 2 | Limit overrides | Spending limits and a turn count set for a session, counted from the turn in progress | `feat(core): set limits for a session` | Done. See [control.md](done/control.md#limit-overrides) |
+| 3 | Console keys | The status line, and the `s`, `x`, and `q` keys | `feat(core): start and stop runs with keys in the console` | Done. See [console.md](done/console.md#console-keys) |
+| 4 | Console limits menu | Held console output, the `l` key, the **Limits** menu, and a pause while it is open | `feat(core): add the console limits menu` | Done. See [console.md](done/console.md#console-limits-menu) |
+| 5 | Console key line | Only the keys that act in the run's phase | `feat(core): show only the keys that act in the run's phase` | Done. See [console.md](done/console.md#console-key-line) |
+| 6 | Control API | `--window`, the localhost routes, the event stream, and the exit on stdin | `feat(core): serve the control layer to the bridge window` | Done. See [control.md](done/control.md#control-api) |
+| 7 | Setup module | The picker's rules apart from its menus | `refactor(core): split the picker's rules from its menus` | Done. See [setup.md](done/setup.md#setup-module) |
+| 8 | Actions in the status | The session, the game link, and the actions that act now, and the key line from them | `feat(core): list the actions that act now in the status` | Done. See [control.md](done/control.md#actions-in-the-status) |
+| 9 | Setup command | `applySetup`, a start that refuses with a reason, and the `e` key | `feat(core): set up the model apart from starting a run` | Done. See [setup.md](done/setup.md#setup-command) |
 | 10 | [No start at launch](no-start-at-launch.md) | Connect before setup, and no start at launch | `feat(core): wait for Start after setup` | |
 | 11 | [Session limits](session-limits.md) | Limits counted over the session, a turn limit in the config file, and saving limits | `feat(core): count limits over the session and save them` | |
 | 12 | [Keep me signed in](plan-sign-in.md) | The setting, plan tokens in memory only, and the sign-in as a setup action | `feat(core): ask before keeping a ChatGPT sign-in` | |

@@ -1,0 +1,9 @@
+# Phase 3: done steps
+
+The steps of [phase 3](../README.md) that are done, each with the pull request it merged in, what it delivered, and where its results live. The step table's `#` column sets their order. A file holds each kind of step.
+
+| File | Steps |
+| --- | --- |
+| [control.md](control.md) | The run lifecycle, the limit overrides, the control API, and the actions in the status |
+| [console.md](console.md) | The console keys, the console limits menu, and the console key line |
+| [setup.md](setup.md) | The setup module and the setup command |
