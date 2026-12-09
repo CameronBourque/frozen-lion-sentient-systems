@@ -4,7 +4,9 @@ Make setup its own command, so a start only plays what is set up and the setup c
 
 ## Tasks
 
-1. **Apply.** Add `applySetup(choice, { save })` to the control layer. It checks the choice with `checkSetup`, builds the runner, and writes the model to the config file only when `save` is set. It refuses while a run plays or is paused. Commit: `feat(core): apply a setup apart from a start`.
+1. **Apply.** Add `applySetup(choice, { save })` to the control layer. It checks the choice with `checkSetup`, tells a mode with a plan login which sign-in the choice names, and builds the runner. It writes the model to the config file only when `save` is set.
+
+   It refuses while a run plays or is paused. Commit: `feat(core): apply a setup apart from a start`.
 2. **Start.** `start()` plays the setup that is applied, or refuses with the reason when there is none. Remove the question that asks whether to keep the model after a stop. The status's `actions` carries the reason. Commit: `feat(core): start only a run that is set up`.
 3. **Edit key.** Add the `e` key to the console while no run plays. It walks the picker from the applied setup and applies the result. Commit: `feat(core): edit the setup with a key in the console`.
 

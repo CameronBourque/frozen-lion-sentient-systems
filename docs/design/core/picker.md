@@ -8,7 +8,7 @@ When the bridge starts, `chooseModel` in `src/model/choose.ts` runs the picker i
 
 It returns the run mode to play in, the reason the saved model can't play without a terminal, or that the user cancelled. With `--mcp`, the bridge skips the picker, as [turn-loop/](../agents/turn-loop/turn-signal.md) says.
 
-In a terminal, `pickModel(config, io)` in `src/model/picker.ts` first asks for the **Run mode**, from `RUN_MODES` in `src/model/providers/provider.ts`, as [run-modes.md](run-modes.md#picker) describes. Then it asks these menus, each starting on the saved choice:
+In a terminal, `pickModel(config, io)` in `src/model/picker.ts` first asks for the **Run mode**, from `RUN_MODES` in `src/model/providers/provider.ts`, as [run-modes.md](run-modes.md#picker) describes. It reads each menu's rows from the [setup module](setup-module.md). Then it asks these menus, each starting on the saved choice:
 
 1. **Provider**, from the providers that can play in the run mode. With only one, the picker skips this menu, unless it needs a sign-in.
 2. **Model**, from the provider's list, by name, ID, and price. Any other mode shows no price and leaves it unset.

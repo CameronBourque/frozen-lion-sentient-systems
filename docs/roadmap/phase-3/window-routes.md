@@ -4,14 +4,21 @@ Serve the setup, the connection, the sign-in, and saved limits over the control 
 
 ## Tasks
 
-1. **Setup.** Add `GET /setup-options`, which returns `setupOptions`, and `POST /setup` with the whole choice, an API key in API key mode, and `save`. The key goes to the config file and never into a log record. Commit: `feat(core): set up the agent over the control API`.
-2. **Connection and sign-in.** Add `POST /connection` and `POST /main-menu`, which call `connect` and `toMainMenu`, and `POST /sign-in`, which calls `signIn`. Commit: `feat(core): choose the connection and sign in over the control API`.
-3. **Saved limits.** Accept `save` in the bodies of `POST /limits` and `POST /turns`. Commit: `feat(core): save limits over the control API`.
+1. **Setup.** Add `GET /setup-options`, which returns `setupOptions`, and `GET /sign-in-options` and `GET /models`, each with the run mode and the provider, which return `signInOptions` and `modelOptions`.
+
+   Add `POST /setup` with the whole choice and `save`. Commit: `feat(core): set up the agent over the control API`.
+2. **API key.** Add `setApiKey(provider, key)` to the control layer, in place of `saveApiKey`, and `POST /api-key`, which calls it.
+
+   The bridge holds the key in memory, so the provider is ready and its models list. `applySetup` with `save` writes the key to the config file. The key never goes into a log record. Commit: `feat(core): hold an API key before the setup is saved`.
+3. **Connection and sign-in.** Add `POST /connection` and `POST /main-menu`, which call `connect` and `toMainMenu`, and `POST /sign-in`, which calls `signIn`. Commit: `feat(core): choose the connection and sign in over the control API`.
+4. **Saved limits.** Accept `save` in the bodies of `POST /limits` and `POST /turns`. Commit: `feat(core): save limits over the control API`.
 
 ## Done when
 
-A test sets up an API key model over HTTP with a provider that has no key, switches to MCP and back, and saves a limit, and the config file then holds the key, the model, and the limit with its comments kept.
+A test sets up an API key model over HTTP with a provider that has no key. `GET /models` refuses until `POST /api-key`, and lists the models after it. The test then switches to MCP and back and saves a limit. The config file then holds the key, the model, and the limit with its comments kept.
+
+A setup applied without `save` leaves no key in the config file.
 
 ## Record
 
-- [design/core/bridge-window/control.md](../../design/core/bridge-window/control.md#control-api): the new routes.
+- [design/core/bridge-window/control.md](../../design/core/bridge-window/control.md#control-api): the new routes, and `setApiKey` in place of `saveApiKey`.

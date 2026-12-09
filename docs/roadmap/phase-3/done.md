@@ -82,3 +82,16 @@ The console's and the window's control files moved into `src/control/console/` a
 - In the same check, a second start played the next turn, `turns: 0` got 400, and a `quit` line exited the bridge.
 - The stream showed each phase change from `setup` to `running`, `stopping`, and `idle`, with the log records between them.
 - That check first failed on a game with every victory off, where the state sent `victories` as `[]`. The state now leaves the section out, as the metrics already did, and [design/core/mod/json.md](../../design/core/mod/json.md) says to do so for any object that can be empty.
+
+## Setup module
+
+Pull request: refactor(core): split the picker's rules from its menus.
+
+It moved the picker's rules into `src/model/setup.ts`, apart from its menus, so the console's picker and the window's form read one copy.
+
+`setupOptions` lists the run modes and providers with no I/O. `signInOptions` checks one provider's plan login. `modelOptions` lists a ready provider's models with their prices and efforts, and `checkSetup` names each field of a choice that can't play.
+
+- The calls and their decisions are in [design/core/setup-module.md](../../design/core/setup-module.md). The picker reads its menus from them, as [design/core/picker.md](../../design/core/picker.md#menus) says, and the window's form will, as [design/core/bridge-window/setup.md](../../design/core/bridge-window/setup.md) says.
+- The picker's tests passed with their expectations unchanged. Their ChatGPT plan fake became ready after a sign-in that works, as the real token store does, since `modelOptions` refuses a provider that isn't ready.
+- New tests cover `setupOptions` for each run mode, `signInOptions` with the plan and the key each ready or not, `modelOptions` for a ready provider, one that isn't ready, and a failed list, and `checkSetup` for each field, with a saved model that is gone.
+- The step found that a plan check opens an Agent SDK session, so `setupOptions` checks no plan login, and that a model list needs the provider's key or token, so the window holds a typed key in memory before **Save**. Both changed the window steps.
