@@ -5,10 +5,12 @@ import { randomBytes, timingSafeEqual } from "node:crypto";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { z } from "zod";
-import { LIMIT_NAMES } from "../limits.js";
+import { EFFORTS, PROVIDER_NAMES } from "../../config.js";
 import { describeIssues } from "../../errors.js";
 import type { Logger, LogRecord } from "../../log.js";
-import type { SetLimitsResult } from "../limits.js";
+import { RUN_MODE_NAMES, SIGN_IN_CHOICES } from "../../model/providers/provider.js";
+import type { SetupProblems } from "../../model/setup.js";
+import { LIMIT_NAMES, type LimitName } from "../limits.js";
 import type { Control, RunStatus } from "../runs.js";
 
 // Loopback only, so no other machine can reach the bridge.
@@ -21,20 +23,45 @@ const ALLOWED_METHODS = "GET, POST";
 // No body the window sends comes near this, so a larger one is refused unread.
 const MAX_BODY_BYTES = 16 * 1024;
 
-// The bodies only check their shape. The control layer checks the values, so
-// a refused value gets the message the console and the config file get.
+// The bodies and queries only check their shape. The control layer checks the
+// values, so a refused value gets the message the console and the config file
+// get.
 const NO_BODY = z.strictObject({});
-const LIMITS_BODY = z.strictObject(Object.fromEntries(LIMIT_NAMES.map((name) => [name, z.number().optional()])));
+const LIMIT_FIELDS = Object.fromEntries(LIMIT_NAMES.map((name) => [name, z.number().optional()])) as Record<LimitName, z.ZodOptional<z.ZodNumber>>;
+const LIMITS_BODY = z.strictObject({ ...LIMIT_FIELDS, save: z.boolean().optional() });
 const LIMIT_NAME_BODY = z.strictObject({ name: z.enum(LIMIT_NAMES) });
+const PICKED_QUERY = z.strictObject({ mode: z.enum(RUN_MODE_NAMES), provider: z.enum(PROVIDER_NAMES) });
+const LISTED_QUERY = PICKED_QUERY.extend({ signIn: z.enum(SIGN_IN_CHOICES).optional() });
+// No provider or model picked is a value that checkSetup refuses with its
+// field, so the form can show it there.
+const SETUP_BODY = z.strictObject({
+	mode: z.enum(RUN_MODE_NAMES),
+	provider: z.union([z.literal(""), z.enum(PROVIDER_NAMES)]),
+	id: z.string(),
+	effort: z.union([z.literal(""), z.enum(EFFORTS)]),
+	signIn: z.enum(SIGN_IN_CHOICES).optional(),
+	save: z.boolean().optional(),
+});
+const API_KEY_BODY = z.strictObject({ provider: z.enum(PROVIDER_NAMES), key: z.string() });
+const CONNECTION_BODY = z.strictObject({ kind: z.enum(["agent", "mcp"]) });
+const SIGN_IN_BODY = z.strictObject({ provider: z.enum(PROVIDER_NAMES), keep: z.boolean() });
 
-export type ControlCalls = Pick<Control, "status" | "onStatus" | "start" | "stop" | "pause" | "resume" | "quit" | "setLimits" | "useConfigValue">;
+export type ControlCalls = Pick<Control, "status" | "onStatus" | "start" | "stop" | "pause" | "resume" | "quit" | "setLimits" | "useConfigValue" | "setupOptions" | "signInOptions" | "modelOptions" | "applySetup" | "setApiKey" | "connect" | "toMainMenu" | "signIn">;
 
 export interface ControlHttp {
 	ready: string;
 	close: () => Promise<void>;
 }
 
-type Route = (body: unknown, res: ServerResponse) => void;
+// input is the JSON body of a POST, and the query of a GET.
+type Route = (input: unknown, res: ServerResponse) => Promise<void> | void;
+
+// What a command's call returns: a ControlResult, where a refused setup also
+// names the field each error is about.
+type CallResult =
+	| { ok: true }
+	| { ok: false; errors: string[]; problems?: SetupProblems }
+	| void;
 
 // What GET /events sends: each status change and each log record.
 export type ControlEvent =
@@ -60,30 +87,62 @@ function streamEvents(control: ControlCalls, logger: Logger, res: ServerResponse
 	res.once("close", () => stops.forEach((stop) => stop()));
 }
 
-// A command parses its body and calls the control layer, then replies with the
-// status. A refused body or value gets 400 and the reasons. A start or a stop
-// isn't waited for, so the reply shows the phase it began, and the events show
-// the rest.
-function command<T>(control: ControlCalls, schema: z.ZodType<T>, call: (body: T) => SetLimitsResult | void): Route {
-	return (body, res) => {
-		const parsed = schema.safeParse(body);
+// Parses a route's input, the body or the query that whole names, or replies
+// 400 with the reasons and returns undefined.
+function parseInput<T>(schema: z.ZodType<T>, input: unknown, whole: string, res: ServerResponse): T | undefined {
+	const parsed = schema.safeParse(input);
 
-		if (!parsed.success) {
-			sendJson(res, 400, { errors: describeIssues(parsed.error, "body") });
+	if (parsed.success) {
+		return parsed.data;
+	}
 
+	sendJson(res, 400, { errors: describeIssues(parsed.error, whole) });
+
+	return undefined;
+}
+
+// A command parses its input and calls the control layer, then replies with
+// the status. A refused input or value gets 400 and the reasons. A start or a
+// stop isn't waited for, so the reply shows the phase it began, and the events
+// show the rest. A setup is waited for, so a refusal can name its fields.
+function command<T>(control: ControlCalls, schema: z.ZodType<T>, call: (input: T) => CallResult | Promise<CallResult>): Route {
+	return async (input, res) => {
+		const parsed = parseInput(schema, input, "body", res);
+
+		if (parsed === undefined) {
 			return;
 		}
 
-		const result = call(parsed.data);
+		const result = await call(parsed);
 
 		if (result !== undefined && !result.ok) {
-			sendJson(res, 400, { errors: result.errors });
+			sendJson(res, 400, { errors: result.errors, problems: result.problems });
 
 			return;
 		}
 
 		sendJson(res, 200, control.status());
 	};
+}
+
+// A read parses its query and replies with what the control layer gives.
+function read<T>(schema: z.ZodType<T>, call: (input: T) => unknown): Route {
+	return async (input, res) => {
+		const parsed = parseInput(schema, input, "query", res);
+
+		if (parsed !== undefined) {
+			sendJson(res, 200, await call(parsed));
+		}
+	};
+}
+
+// A sign-in may wait minutes for the browser, so only a refusal, which comes
+// before the wait, is waited for. The status then shows the sign-in waiting,
+// and the log says why one that ran failed.
+async function startSignIn(control: ControlCalls, { provider, keep }: z.infer<typeof SIGN_IN_BODY>): Promise<CallResult> {
+	const signing = control.signIn(provider, { keep });
+
+	return control.status().signIn === "waiting" ? undefined : signing;
 }
 
 // Each route by its method and path. A quit waits for its reply to go out,
@@ -94,15 +153,23 @@ function controlRoutes(control: ControlCalls, logger: Logger): Record<string, Ro
 	return {
 		"GET /status": (_body, res) => sendJson(res, 200, control.status()),
 		"GET /events": (_body, res) => streamEvents(control, logger, res),
+		"GET /setup-options": read(NO_BODY, () => control.setupOptions()),
+		"GET /sign-in-options": read(PICKED_QUERY, (picked) => control.signInOptions(picked)),
+		"GET /models": read(LISTED_QUERY, (listed) => control.modelOptions(listed)),
+		"POST /setup": command(control, SETUP_BODY, ({ save = false, ...choice }) => control.applySetup(choice, { save })),
+		"POST /api-key": command(control, API_KEY_BODY, ({ provider, key }) => control.setApiKey(provider, key)),
+		"POST /connection": command(control, CONNECTION_BODY, ({ kind }) => control.connect(kind)),
+		"POST /main-menu": command(control, NO_BODY, () => control.toMainMenu()),
+		"POST /sign-in": command(control, SIGN_IN_BODY, (body) => startSignIn(control, body)),
 		"POST /start": command(control, NO_BODY, () => void control.start()),
 		"POST /stop": command(control, NO_BODY, () => void control.stop("The window stopped the run")),
 		"POST /pause": command(control, NO_BODY, () => control.pause()),
 		"POST /resume": command(control, NO_BODY, () => control.resume()),
-		"POST /limits": command(control, LIMITS_BODY, (limits) => control.setLimits(limits, { save: false })),
+		"POST /limits": command(control, LIMITS_BODY, ({ save = false, ...limits }) => control.setLimits(limits, { save })),
 		"POST /use-config-value": command(control, LIMIT_NAME_BODY, ({ name }) => control.useConfigValue(name)),
-		"POST /quit": (body, res) => {
+		"POST /quit": async (body, res) => {
 			res.once("finish", () => void control.quit("The window quit the bridge"));
-			quit(body, res);
+			await quit(body, res);
 		},
 	};
 }
@@ -154,6 +221,11 @@ function corsHeaders(origin: string): Record<string, string> {
 	return { "Access-Control-Allow-Origin": origin, "Access-Control-Allow-Headers": ALLOWED_HEADERS, "Access-Control-Allow-Methods": ALLOWED_METHODS, Vary: "Origin" };
 }
 
+// The input of a GET is its query, and of a POST its JSON body.
+async function readInput(req: IncomingMessage, url: URL): Promise<BodyResult> {
+	return req.method === "GET" ? { ok: true, value: Object.fromEntries(url.searchParams) } : readBody(req);
+}
+
 // The Host check blocks DNS rebinding, and the Origin check blocks any page
 // but the window's. A preflight carries no token, so it is answered before the
 // token check.
@@ -182,7 +254,8 @@ async function handle(req: IncomingMessage, res: ServerResponse, port: number, t
 		return;
 	}
 
-	const route = routes[`${req.method} ${new URL(req.url ?? "/", `http://${CONTROL_HOST}`).pathname}`];
+	const url = new URL(req.url ?? "/", `http://${CONTROL_HOST}`);
+	const route = routes[`${req.method} ${url.pathname}`];
 
 	if (route === undefined) {
 		res.writeHead(404).end();
@@ -190,12 +263,12 @@ async function handle(req: IncomingMessage, res: ServerResponse, port: number, t
 		return;
 	}
 
-	const body = await readBody(req);
+	const input = await readInput(req, url);
 
-	if (body.ok) {
-		route(body.value, res);
+	if (input.ok) {
+		await route(input.value, res);
 	} else {
-		sendJson(res, body.status, { errors: body.errors });
+		sendJson(res, input.status, { errors: input.errors });
 	}
 }
 
@@ -205,7 +278,11 @@ async function handle(req: IncomingMessage, res: ServerResponse, port: number, t
 export function startControlHttp(control: ControlCalls, logger: Logger, token = randomBytes(16).toString("hex")): Promise<ControlHttp | undefined> {
 	const routes = controlRoutes(control, logger);
 	let port = 0;
-	const server = createServer((req, res) => void handle(req, res, port, token, routes));
+	// A call that throws gets 500, and the bridge keeps serving.
+	const server = createServer((req, res) => void handle(req, res, port, token, routes).catch((error: unknown) => {
+		logger.error("control_request_failed", `The control API couldn't answer ${req.method} ${req.url}: ${String(error)}`, { reason: String(error) });
+		sendJson(res, 500, { errors: [String(error)] });
+	}));
 
 	return new Promise((resolve) => {
 		server.once("error", (error) => {

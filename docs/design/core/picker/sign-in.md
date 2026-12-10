@@ -10,7 +10,7 @@ Before each sign-in that opens the browser, the picker asks **Keep me signed in 
 
 A provider that is signed in already, with its tokens kept, opens no browser, so the picker signs in with the saved answer and asks nothing. It still asks while the setting is blank. Ctrl+C at the question stops the pick and signs in to nothing.
 
-A failed sign-in warns with its reason and shows the **What now?** menu.
+A failed sign-in shows the **What now?** menu. The control layer's [sign-in](../bridge-window/control/setup.md#sign-in) has already logged its reason.
 
 ## Plan login
 
@@ -23,7 +23,9 @@ With both ready, the picker shows a **Sign-in** menu with the plan's `label` and
 
 With one ready, it skips the menu, picks that one, and logs the other's reason at the debug level as `sign_in_skipped`.
 
-With neither, it warns with both reasons and shows the **What now?** menu, as after a failed sign-in. It then tells the mode the pick with `planLogin.use()`, and names it in the choice, so applying the choice tells the mode again. Each pick asks again, as the **Run mode** menu does.
+With neither, it warns with both reasons and shows the **What now?** menu, as after a failed sign-in.
+
+The picker names the pick in the choice. Each read of the [model list](../bridge-window/control/setup.md#model-lists) for it tells the mode the pick with `planLogin.use()`, the model menu's and then the apply's. Each pick asks again, as the **Run mode** menu does.
 
 A new provider with a plan login of its own adds a `planLogin` to its mode, and the picker needs no change.
 

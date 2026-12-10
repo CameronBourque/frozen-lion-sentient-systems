@@ -9,6 +9,8 @@ import { sessionLimits } from "../../../src/control/limits.js";
 import { actionsFor } from "../../../src/control/actions.js";
 import type { RunStatus } from "../../../src/control/runs.js";
 import { Logger } from "../../../src/log.js";
+import { type Reply, callControl } from "./control-client.js";
+import type { ModelOptions, RunModeOption, SignInOption } from "../../../src/model/setup.js";
 
 const TOKEN = "0123456789abcdef0123456789abcdef";
 const STATUS: RunStatus = {
@@ -30,23 +32,26 @@ const STATUS: RunStatus = {
 	},
 };
 
-interface Reply {
-	status: number | undefined;
-	headers: IncomingHttpHeaders;
-	body: string;
-}
+const SETUP_OPTIONS: RunModeOption[] = [{ mode: "api-key", label: "API key", providers: [{ name: "openai", ready: { ok: true } }] }];
+const SIGN_IN_OPTIONS: SignInOption[] = [{ choice: "plan", label: "Claude plan", ready: { ok: true } }, { choice: "api-key", label: "API key", ready: { ok: false, reason: "No API key for anthropic" } }];
+const MODEL_OPTIONS: ModelOptions = { ok: false, error: "No API key for openai", warnings: [] };
+const CHOICE = { mode: "api-key", provider: "openai", id: "model-a", effort: "low" } as const;
 
 type FakeControl = ControlCalls & { statusListeners: Set<(status: RunStatus) => void> };
 
 // Each call is a spy, and the limits are real, so a refused value gets the
-// control layer's own message. statusListeners holds the onStatus listeners.
+// control layer's own message. The option reads answer with the options above,
+// and a setup applies. A sign-in to google is refused, as google has no plan,
+// and one to another provider waits for good. statusListeners holds the
+// onStatus listeners.
 function fakeControl(): FakeControl {
 	const limits = sessionLimits(DEFAULT_LIMITS);
 	const statusListeners = new Set<(status: RunStatus) => void>();
+	let signingIn = false;
 
 	return {
 		statusListeners,
-		status: vi.fn(() => STATUS),
+		status: vi.fn(() => signingIn ? { ...STATUS, signIn: "waiting" as const } : STATUS),
 		onStatus: (listener) => {
 			statusListeners.add(listener);
 
@@ -59,6 +64,22 @@ function fakeControl(): FakeControl {
 		quit: vi.fn(() => Promise.resolve()),
 		setLimits: vi.fn(limits.setLimits),
 		useConfigValue: vi.fn(),
+		setupOptions: vi.fn(() => SETUP_OPTIONS),
+		signInOptions: vi.fn(() => Promise.resolve(SIGN_IN_OPTIONS)),
+		modelOptions: vi.fn(() => Promise.resolve(MODEL_OPTIONS)),
+		applySetup: vi.fn(() => Promise.resolve({ ok: true as const })),
+		connect: vi.fn(() => ({ ok: true as const })),
+		toMainMenu: vi.fn(() => ({ ok: true as const })),
+		signIn: vi.fn<ControlCalls["signIn"]>((provider) => {
+			if (provider === "google") {
+				return Promise.resolve({ ok: false, errors: ["google has no plan to sign in to"] });
+			}
+
+			signingIn = true;
+
+			return new Promise(() => undefined);
+		}),
+		setApiKey: vi.fn((_provider, key: string) => key === "" ? { ok: false as const, errors: ["The API key for openai is empty"] } : { ok: true as const }),
 	};
 }
 
@@ -88,21 +109,7 @@ describe("startControlHttp", () => {
 		await http?.close();
 	});
 
-	// Sends a request with the right Host and token, and the given changes and
-	// body. A header changed to undefined is left out.
-	const call = (method: string, path: string, changes: OutgoingHttpHeaders = {}, body = ""): Promise<Reply> => {
-		const all = { host: `127.0.0.1:${port}`, authorization: `Bearer ${TOKEN}`, ...changes };
-		const headers = Object.fromEntries(Object.entries(all).filter(([, value]) => value !== undefined));
-
-		return new Promise((done) => {
-			request({ host: "127.0.0.1", port, method, path, headers }, (response) => {
-				let body = "";
-
-				response.on("data", (chunk: Buffer) => body += chunk.toString());
-				response.on("end", () => done({ status: response.statusCode, headers: response.headers, body }));
-			}).end(body);
-		});
-	};
+	const call = (method: string, path: string, changes: OutgoingHttpHeaders = {}, body = ""): Promise<Reply> => callControl(port, TOKEN, method, path, changes, body);
 
 	test("names its port and token in the ready line, and logs the port only", () => {
 		expect(http?.ready).toMatch(new RegExp(`^READY \\d+ ${TOKEN}$`));
@@ -168,14 +175,96 @@ describe("startControlHttp", () => {
 		["/resume", undefined, "resume", []],
 		["/limits", { tokensPerTurn: 1000, costPerSession: 2.5 }, "setLimits", [{ tokensPerTurn: 1000, costPerSession: 2.5 }, { save: false }]],
 		["/limits", { turnsPerSession: 3 }, "setLimits", [{ turnsPerSession: 3 }, { save: false }]],
+		["/limits", { costPerSession: 5, save: true }, "setLimits", [{ costPerSession: 5 }, { save: true }]],
 		["/use-config-value", { name: "costPerSession" }, "useConfigValue", ["costPerSession"]],
 		["/use-config-value", { name: "turnsPerSession" }, "useConfigValue", ["turnsPerSession"]],
+		["/api-key", { provider: "openai", key: "sk-test" }, "setApiKey", ["openai", "sk-test"]],
+		["/connection", { kind: "mcp" }, "connect", ["mcp"]],
+		["/connection", { kind: "agent" }, "connect", ["agent"]],
+		["/main-menu", undefined, "toMainMenu", []],
 	] as const)("calls the control layer for POST %s with %j, and replies with the status", async (path, body, name, args) => {
 		const reply = await post(path, body);
 
 		expect(reply.status).toBe(200);
 		expect(JSON.parse(reply.body)).toEqual(STATUS);
 		expect(control[name]).toHaveBeenCalledWith(...args);
+	});
+
+	test.each([
+		["/setup-options", "setupOptions", [], SETUP_OPTIONS],
+		["/sign-in-options?mode=agent-sdk&provider=anthropic", "signInOptions", [{ mode: "agent-sdk", provider: "anthropic" }], SIGN_IN_OPTIONS],
+		["/models?mode=api-key&provider=openai", "modelOptions", [{ mode: "api-key", provider: "openai" }], MODEL_OPTIONS],
+		["/models?mode=agent-sdk&provider=anthropic&signIn=plan", "modelOptions", [{ mode: "agent-sdk", provider: "anthropic", signIn: "plan" }], MODEL_OPTIONS],
+	] as const)("answers GET %s with the control layer's %s", async (path, name, args, value) => {
+		const reply = await call("GET", path);
+
+		expect(reply.status).toBe(200);
+		expect(JSON.parse(reply.body)).toEqual(value);
+		expect(control[name]).toHaveBeenCalledWith(...args);
+	});
+
+	test.each([
+		["/sign-in-options?mode=api-key", /^provider: /],
+		["/models?mode=api-key&provider=openai&signIn=browser", /^signIn: /],
+		["/models?mode=api-key&provider=openai&effort=low", /^effort: Unknown field$/],
+		["/setup-options?mode=api-key", /^mode: Unknown field$/],
+	])("refuses a query of the wrong shape at GET %s", async (path, message) => {
+		const reply = await call("GET", path);
+
+		expect(reply.status).toBe(400);
+		expect(JSON.parse(reply.body)).toEqual({ errors: [expect.stringMatching(message) as unknown] });
+		expect(control.modelOptions).not.toHaveBeenCalled();
+	});
+
+	// save is false when the body leaves it out.
+	test.each([
+		{ ...CHOICE, save: true },
+		CHOICE,
+		{ ...CHOICE, mode: "agent-sdk", provider: "anthropic", signIn: "api-key", save: false },
+	])("applies the setup at POST /setup with %j once it is checked", async (body) => {
+		const { save = false, ...choice } = body as typeof body & { save?: boolean };
+		const reply = await post("/setup", body);
+
+		expect(reply.status).toBe(200);
+		expect(JSON.parse(reply.body)).toEqual(STATUS);
+		expect(control.applySetup).toHaveBeenCalledWith(choice, { save });
+	});
+
+	test("refuses a setup the control layer refuses, with the field each error is about", async () => {
+		vi.mocked(control.applySetup).mockResolvedValueOnce({ ok: false, errors: ["No API key for openai"], problems: { provider: "No API key for openai" } });
+
+		const reply = await post("/setup", CHOICE);
+
+		expect(reply.status).toBe(400);
+		expect(JSON.parse(reply.body)).toEqual({ errors: ["No API key for openai"], problems: { provider: "No API key for openai" } });
+	});
+
+	test("answers a call that throws with 500, logs it, and keeps serving", async () => {
+		vi.mocked(control.applySetup).mockRejectedValueOnce(new Error("lost"));
+
+		const reply = await post("/setup", CHOICE);
+
+		expect(reply.status).toBe(500);
+		expect(JSON.parse(reply.body)).toEqual({ errors: ["Error: lost"] });
+		expect(console.error).toHaveBeenCalledWith(expect.stringContaining("The control API couldn't answer POST /setup: Error: lost"));
+		expect((await call("GET", "/status")).status).toBe(200);
+	});
+
+	test("replies to a sign-in once it waits, without waiting for the browser", async () => {
+		const reply = await post("/sign-in", { provider: "openai", keep: true });
+
+		expect(reply.status).toBe(200);
+		expect(JSON.parse(reply.body)).toEqual({ ...STATUS, signIn: "waiting" });
+		expect(control.signIn).toHaveBeenCalledWith("openai", { keep: true });
+	});
+
+	test("refuses a connection the control layer refuses, with its reason", async () => {
+		vi.mocked(control.connect).mockReturnValueOnce({ ok: false, errors: ["A run plays"] });
+
+		const reply = await post("/connection", { kind: "mcp" });
+
+		expect(reply.status).toBe(400);
+		expect(JSON.parse(reply.body)).toEqual({ errors: ["A run plays"] });
 	});
 
 	test("quits once the reply has gone out", async () => {
@@ -186,10 +275,12 @@ describe("startControlHttp", () => {
 	});
 
 	test.each([
-		[{ tokensPerTurn: 0 }, /^limits\.tokensPerTurn: /],
-		[{ turnsPerSession: 0 }, /^limits\.turnsPerSession: /],
-	])("refuses a value the control layer refuses at POST /limits, with its message: %j", async (body, message) => {
-		const reply = await post("/limits", body);
+		["/limits", { tokensPerTurn: 0 }, /^limits\.tokensPerTurn: /],
+		["/limits", { turnsPerSession: 0 }, /^limits\.turnsPerSession: /],
+		["/api-key", { provider: "openai", key: "" }, /^The API key for openai is empty$/],
+		["/sign-in", { provider: "google", keep: true }, /^google has no plan to sign in to$/],
+	])("refuses a value the control layer refuses at POST %s, with its message: %j", async (path, body, message) => {
+		const reply = await post(path, body);
 
 		expect(reply.status).toBe(400);
 		expect(JSON.parse(reply.body)).toEqual({ errors: [expect.stringMatching(message) as unknown] });
@@ -200,6 +291,14 @@ describe("startControlHttp", () => {
 		["/limits", { retriesPerAction: 2 }, /^retriesPerAction: Unknown field$/],
 		["/use-config-value", { name: "retriesPerAction" }, /^name: /],
 		["/start", { now: true }, /^now: Unknown field$/],
+		["/setup", { mode: "api-key", provider: "openai", effort: "low" }, /^id: /],
+		["/setup", { ...CHOICE, effort: "extreme" }, /^effort: /],
+		["/setup", { ...CHOICE, save: "yes" }, /^save: /],
+		["/api-key", { provider: "mistral", key: "sk-test" }, /^provider: /],
+		["/api-key", { provider: "openai" }, /^key: /],
+		["/limits", { costPerSession: 5, save: "yes" }, /^save: /],
+		["/connection", { kind: "none" }, /^kind: /],
+		["/sign-in", { provider: "openai" }, /^keep: /],
 	])("refuses a body of the wrong shape at POST %s", async (path, body, message) => {
 		const reply = await post(path, body);
 
@@ -207,6 +306,7 @@ describe("startControlHttp", () => {
 		expect(JSON.parse(reply.body)).toEqual({ errors: [expect.stringMatching(message) as unknown] });
 		expect(control.setLimits).not.toHaveBeenCalled();
 		expect(control.start).not.toHaveBeenCalled();
+		expect(control.applySetup).not.toHaveBeenCalled();
 	});
 
 	test("refuses a body that isn't JSON", async () => {

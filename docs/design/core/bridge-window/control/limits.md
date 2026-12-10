@@ -21,7 +21,7 @@ A saved value is the config value from then on, so it is no longer marked as an 
 
 The value is checked before the save, so a refused value saves nothing. A save that fails, such as on a read-only file, still applies the value as an override for the session, and logs a `limits_warning`.
 
-The console's **Limits** menu asks whether to save each new value, as [console.md](../console.md#limits-menu) says.
+The console's **Limits** menu asks whether to save each new value, as [console.md](../console.md#limits-menu) says. The window sends `save` with the values to [`POST /limits`](control-api.md).
 
 ## Session count
 

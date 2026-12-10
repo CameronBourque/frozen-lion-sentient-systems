@@ -733,15 +733,15 @@ describe("connection", () => {
 		await runs.start();
 		hold(runs);
 
-		expect(runs.connect("mcp")).toEqual({ ok: false, error: "A run plays" });
-		expect(runs.toMainMenu()).toEqual({ ok: false, error: "A run plays" });
+		expect(runs.connect("mcp")).toEqual({ ok: false, errors: ["A run plays"] });
+		expect(runs.toMainMenu()).toEqual({ ok: false, errors: ["A run plays"] });
 		expect(runs.status().connection).toBe("agent");
 		await runs.stop("x was pressed");
 	});
 
 	test("refuses the Main menu while it is open, and a switch while launching", () => {
-		expect(control({ connection: "none" }).control.toMainMenu()).toEqual({ ok: false, error: "No connection is chosen" });
-		expect(control({ connection: "none", ready: false }).control.connect("agent")).toEqual({ ok: false, error: "The bridge is starting" });
+		expect(control({ connection: "none" }).control.toMainMenu()).toEqual({ ok: false, errors: ["No connection is chosen"] });
+		expect(control({ connection: "none", ready: false }).control.connect("agent")).toEqual({ ok: false, errors: ["The bridge is starting"] });
 	});
 
 	test("with MCP, refuses the limits and the setup with the reason", async () => {
@@ -750,7 +750,7 @@ describe("connection", () => {
 
 		expect(runs.setLimits({ costPerSession: 5 }, { save: false })).toEqual({ ok: false, errors: [reason] });
 		expect(await runs.applySetup(CHOICE, { save: false })).toEqual({ ok: false, errors: [reason], problems: {} });
-		expect(await runs.signIn("openai", { keep: false })).toEqual({ ok: false, error: reason });
+		expect(await runs.signIn("openai", { keep: false })).toEqual({ ok: false, errors: [reason] });
 	});
 });
 
@@ -1143,7 +1143,7 @@ describe("signIn", () => {
 		const signingIn = runs.signIn("openai", { keep: true });
 
 		expect(runs.status()).toMatchObject({ signIn: "waiting", actions: { "sign-in": { acts: false, reason: "A sign-in is waiting" } } });
-		expect(await runs.signIn("openai", { keep: false })).toEqual({ ok: false, error: "A sign-in is waiting" });
+		expect(await runs.signIn("openai", { keep: false })).toEqual({ ok: false, errors: ["A sign-in is waiting"] });
 		expect(fs.readFileSync(file, "utf8")).toBe("# Asked once.\nkeepPlanSignIn: true\n");
 		expect(context.started.config.keepPlanSignIn).toBe(true);
 		plan.answer();
@@ -1158,9 +1158,32 @@ describe("signIn", () => {
 
 		fs.writeFileSync(context.started.path, "keepPlanSignIn: \"\"\n");
 		plan.answer();
-		expect(await runs.signIn("openai", { keep: false })).toEqual({ ok: false, error: "The ChatGPT sign-in was cancelled" });
+		expect(await runs.signIn("openai", { keep: false })).toEqual({ ok: false, errors: ["The ChatGPT sign-in was cancelled"] });
 		expect(fs.readFileSync(context.started.path, "utf8")).toBe("keepPlanSignIn: false\n");
 		expect(plan.keeps).toEqual([false]);
+	});
+
+	test("logs why a sign-in that ran failed", async () => {
+		const warn = vi.spyOn(logger, "warn");
+		const plan = withPlanSignIn({ ok: false, error: "The ChatGPT sign-in was cancelled" });
+		const { control: runs } = control({ providers: plan.providers });
+
+		plan.answer();
+		await runs.signIn("openai", { keep: false });
+
+		expect(warn).toHaveBeenCalledWith("sign_in_failed", "The ChatGPT sign-in was cancelled");
+	});
+
+	test("ends a sign-in that throws as a failure, and stops waiting", async () => {
+		const warn = vi.spyOn(logger, "warn");
+		const plan = realProviders().find(({ name }) => name === "openai")?.modes.subscription as CallModeSupport;
+		const signIn: SignIn = { label: "Continue with ChatGPT", run: () => Promise.reject(new Error("port in use")) };
+		const providers = readyOpenAi().map((provider) => provider.name === "openai" ? { ...provider, modes: { ...provider.modes, subscription: { ...plan, signIn } } } : provider);
+		const { control: runs } = control({ providers });
+
+		expect(await runs.signIn("openai", { keep: false })).toEqual({ ok: false, errors: ["The sign-in failed: Error: port in use"] });
+		expect(runs.status().signIn).toBe("none");
+		expect(warn).toHaveBeenCalledWith("sign_in_failed", "The sign-in failed: Error: port in use");
 	});
 
 	test("warns and still signs in when the answer can't be saved", async () => {
@@ -1182,16 +1205,173 @@ describe("signIn", () => {
 		const { control: runs, context } = control({ providers: plan.providers, exitAfterStop: false });
 
 		await runs.start();
-		expect(await runs.signIn("openai", { keep: true })).toEqual({ ok: false, error: "A run plays" });
+		expect(await runs.signIn("openai", { keep: true })).toEqual({ ok: false, errors: ["A run plays"] });
 		expect(fs.existsSync(context.started.path)).toBe(false);
 		expect(plan.keeps).toEqual([]);
 	});
 
-	test("refuses a provider with no plan sign-in, or none in the list", async () => {
+	test("refuses a provider with no plan sign-in, or none in the list, before it waits", async () => {
 		const { control: runs, context } = control();
+		const refused = runs.signIn("google", { keep: true });
 
-		expect(await runs.signIn("google", { keep: true })).toEqual({ ok: false, error: "google has no plan to sign in to" });
-		expect(await control({ providers: [] }).control.signIn("openai", { keep: true })).toEqual({ ok: false, error: "openai has no plan to sign in to" });
+		expect(runs.status().signIn).toBe("none");
+		expect(await refused).toEqual({ ok: false, errors: ["google has no plan to sign in to"] });
+		expect(await control({ providers: [] }).control.signIn("openai", { keep: true })).toEqual({ ok: false, errors: ["openai has no plan to sign in to"] });
 		expect(fs.existsSync(context.started.path)).toBe(false);
+	});
+});
+
+// The providers given, with each list call of OpenAI's API key mode counted.
+function countingLists(given: ProviderDef[]): { providers: ProviderDef[]; lists: () => number } {
+	let lists = 0;
+	const providers = given.map((provider) => {
+		const apiKey = provider.modes["api-key"] as CallModeSupport;
+
+		return provider.name === "openai" ? { ...provider, modes: { ...provider.modes, "api-key": { ...apiKey, listModels: (config: Config) => {
+			lists += 1;
+
+			return apiKey.listModels(config);
+		} } } } : provider;
+	});
+
+	return { providers, lists: () => lists };
+}
+
+describe("setupOptions and signInOptions", () => {
+	test("list the run modes and providers, and a provider's sign-ins, with the MCP connection too", async () => {
+		const { control: runs } = control({ connection: "mcp", endTurnOnly: false });
+
+		expect(runs.setupOptions().find(({ mode }) => mode === "api-key")?.providers).toContainEqual({ name: "openai", ready: { ok: true }, signIn: undefined });
+		expect(await runs.signInOptions({ mode: "api-key", provider: "openai" })).toEqual([]);
+	});
+});
+
+describe("modelOptions", () => {
+	test("gives the menu the list that the setup then checks against, so a pick fetches it once", async () => {
+		const counted = countingLists(readyOpenAi());
+		const { control: runs } = control({ config: pickedConfig(), endTurnOnly: false, providers: counted.providers });
+
+		expect(await runs.modelOptions({ mode: "api-key", provider: "openai" })).toMatchObject({ ok: true, models: [{ id: "model-a" }] });
+		expect(await runs.applySetup(CHOICE, { save: false })).toEqual({ ok: true });
+		expect(counted.lists()).toBe(1);
+	});
+
+	test("reads a list with the MCP connection, where the setup refuses", async () => {
+		const { control: runs } = control({ connection: "mcp", endTurnOnly: false });
+
+		expect(await runs.modelOptions({ mode: "api-key", provider: "openai" })).toMatchObject({ ok: true });
+	});
+
+	test("fetches again after a sign-in, which may change what the list holds", async () => {
+		const plan = withPlanSignIn({ ok: false, error: "The ChatGPT sign-in was cancelled" });
+		const counted = countingLists(plan.providers);
+		const { control: runs } = control({ providers: counted.providers });
+
+		await runs.modelOptions({ mode: "api-key", provider: "openai" });
+		plan.answer();
+		await runs.signIn("openai", { keep: false });
+		await runs.modelOptions({ mode: "api-key", provider: "openai" });
+
+		expect(counted.lists()).toBe(2);
+	});
+});
+
+// readyOpenAi, with the real key check for OpenAI's API key mode, so OpenAI
+// is ready only with a key.
+function keyedOpenAi(): ProviderDef[] {
+	const real = realProviders().find(({ name }) => name === "openai")?.modes["api-key"] as CallModeSupport;
+
+	return readyOpenAi().map((provider) => provider.name === "openai" ? { ...provider, modes: { "api-key": { ...provider.modes["api-key"] as CallModeSupport, ready: real.ready } } } : provider);
+}
+
+const KEY = "sk-test-0123456789";
+
+describe("setApiKey", () => {
+	test("holds the key, so the provider is ready and its models list, and logs no key", async () => {
+		const records: string[] = [];
+		const { control: runs, context } = control({ endTurnOnly: false, providers: keyedOpenAi() });
+
+		logger.level = "debug";
+		logger.onRecord((record) => records.push(JSON.stringify(record)));
+
+		expect(await runs.modelOptions({ mode: "api-key", provider: "openai" })).toMatchObject({ ok: false, error: expect.stringMatching(/^No API key for openai/) as unknown });
+		expect(runs.setApiKey("openai", ` ${KEY} `)).toEqual({ ok: true });
+		expect(await runs.modelOptions({ mode: "api-key", provider: "openai" })).toMatchObject({ ok: true });
+		expect(context.started.config.providers.openai?.apiKey).toBe(KEY);
+		expect(records.some((record) => record.includes("api_key_set"))).toBe(true);
+		expect(records.filter((record) => record.includes(KEY))).toEqual([]);
+		expect(fs.existsSync(context.started.path)).toBe(false);
+	});
+
+	test("drops the kept model lists", async () => {
+		const counted = countingLists(readyOpenAi());
+		const { control: runs } = control({ endTurnOnly: false, providers: counted.providers });
+
+		await runs.modelOptions({ mode: "api-key", provider: "openai" });
+		runs.setApiKey("openai", KEY);
+		await runs.modelOptions({ mode: "api-key", provider: "openai" });
+
+		expect(counted.lists()).toBe(2);
+	});
+
+	test("writes the key to the config file with its comments once a setup with its provider is saved", async () => {
+		const { control: runs, context } = control({ endTurnOnly: false, providers: keyedOpenAi() });
+		const file = context.started.path;
+
+		fs.writeFileSync(file, "providers:\n  openai:\n    # From the provider's site.\n    apiKey: \"\"\n");
+		runs.setApiKey("openai", KEY);
+
+		expect(await runs.applySetup(CHOICE, { save: false })).toEqual({ ok: true });
+		expect(fs.readFileSync(file, "utf8")).not.toContain(KEY);
+		expect(await runs.applySetup(CHOICE, { save: true })).toEqual({ ok: true });
+		// The key keeps the quotes of the value it replaced.
+		expect(fs.readFileSync(file, "utf8")).toContain(`providers:\n  openai:\n    # From the provider's site.\n    apiKey: "${KEY}"\n`);
+	});
+
+	test("writes no held key of another provider, and a saved key only once", async () => {
+		const { control: runs, context } = control({ endTurnOnly: false, providers: keyedOpenAi() });
+		const file = context.started.path;
+
+		fs.writeFileSync(file, "providers: {}\n");
+		runs.setApiKey("openai", KEY);
+		runs.setApiKey("google", "google-key");
+		await runs.applySetup(CHOICE, { save: true });
+		expect(fs.readFileSync(file, "utf8")).not.toContain("google-key");
+
+		// A key written by hand after the save stays, as nothing is held now.
+		fs.writeFileSync(file, fs.readFileSync(file, "utf8").replace(KEY, "hand-written"));
+		await runs.applySetup(CHOICE, { save: true });
+		expect(fs.readFileSync(file, "utf8")).toContain("apiKey: hand-written");
+	});
+
+	test("keeps a key it couldn't save held, warns, and saves it with the next saved setup", async () => {
+		const warn = vi.spyOn(logger, "warn");
+		const { control: runs, context } = control({ endTurnOnly: false, providers: keyedOpenAi() });
+		const file = context.started.path;
+
+		fs.writeFileSync(file, "providers: {}\n");
+		runs.setApiKey("openai", KEY);
+		// A folder where the temporary file goes makes the write fail.
+		fs.mkdirSync(`${file}.tmp`);
+		expect(await runs.applySetup(CHOICE, { save: true })).toEqual({ ok: true });
+		expect(warn).toHaveBeenCalledWith("api_key_warning", expect.stringMatching(/^Couldn't save the API key for openai to .*, so it holds for this session only: /));
+		expect(warn.mock.calls.flat().filter((text) => String(text).includes(KEY))).toEqual([]);
+
+		fs.rmdirSync(`${file}.tmp`);
+		await runs.applySetup(CHOICE, { save: true });
+		expect(fs.readFileSync(file, "utf8")).toContain(`apiKey: ${KEY}`);
+	});
+
+	test("refuses an empty key, and a key while the setup action doesn't act", async () => {
+		const { control: runs, context } = control({ endTurnOnly: false, providers: keyedOpenAi(), exitAfterStop: false });
+
+		expect(runs.setApiKey("openai", "  ")).toEqual({ ok: false, errors: ["The API key for openai is empty"] });
+		expect(control({ connection: "mcp" }).control.setApiKey("openai", KEY)).toEqual({ ok: false, errors: ["The MCP client plays the turns"] });
+
+		runs.setApiKey("openai", KEY);
+		await runs.applySetup(CHOICE, { save: false });
+		await runs.start();
+		expect(runs.setApiKey("openai", "sk-other")).toEqual({ ok: false, errors: ["A run plays"] });
+		expect(context.started.config.providers.openai?.apiKey).toBe(KEY);
 	});
 });

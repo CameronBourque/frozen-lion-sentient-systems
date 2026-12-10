@@ -149,10 +149,10 @@ const connect = (): void => {
 const readKeys = (): void => {
 	const view = showStatus(control, output.print);
 	const keysAsk = terminalAsk(terminal);
-	const picker = pickerIo(keysAsk, control, offered, facts, logger);
+	const picker = pickerIo(keysAsk, control, offered, logger);
 
 	void readConsoleKeys({ control, terminal, ask: keysAsk, askText: terminalAskText(terminal), pickSetup: (options) => pickSetup(control, started.config, picker, options), showStatus: view.show, exitAtOnce });
 };
 
 // No top-level await, because the executable's bundle is CommonJS.
-void launch({ front, control, endTurnOnly: started.endTurnOnly, connect, setUp: () => setUpAtLaunch({ control, started, ask: terminalAsk(terminal), providers: offered, facts, logger }), readKeys });
+void launch({ front, control, endTurnOnly: started.endTurnOnly, connect, setUp: () => setUpAtLaunch({ control, started, ask: terminalAsk(terminal), providers: offered, logger }), readKeys });

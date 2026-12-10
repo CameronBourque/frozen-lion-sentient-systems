@@ -4,10 +4,9 @@
 
 import type { Config, Provider } from "../config.js";
 import type { Ask } from "./menu.js";
-import type { FactsResult } from "./model-facts.js";
-import type { ModeSupport, PlanLogin, ProviderDef, Ready, RunMode, SignInChoice, SignInResult } from "./providers/provider.js";
+import type { ModeSupport, PlanLogin, ProviderDef, Ready, RunMode, SignInChoice } from "./providers/provider.js";
 import { runModeLabel } from "./providers/provider.js";
-import { type ModelOption, type RunModeOption, type SetupChoice, checkSetup, modelOptions, setupOptions, signInOptions } from "./setup.js";
+import { type ModelList, type ModelOption, type RunModeOption, type SetupChoice, checkSetup, setupOptions, signInOptions } from "./setup.js";
 
 // The plan login's sign-in, when the mode has one.
 type SignedIn = { ok: true; signIn: SignInChoice | undefined } | { ok: false; reason: string };
@@ -16,9 +15,12 @@ export interface PickerIo {
 	ask: Ask;
 	// providers(), or fakes in tests.
 	providers: ProviderDef[];
-	facts: () => Promise<FactsResult>;
-	// The control layer's signIn, which saves keep and signs in to the plan.
-	signIn: (provider: Provider, options: { keep: boolean }) => Promise<SignInResult>;
+	// The control layer's modelOptions, which logs the list's warnings and
+	// keeps the list for the setup that applies the pick.
+	listModels: ModelList;
+	// The control layer's signIn, which saves keep, signs in to the plan, and
+	// logs why a sign-in failed.
+	signIn: (provider: Provider, options: { keep: boolean }) => Promise<{ ok: boolean }>;
 	warn: (text: string) => void;
 	// Says why the picker skipped a menu, for the debug log.
 	debug: (event: string, text: string) => void;
@@ -188,7 +190,7 @@ async function pickRunMode(picking: Picking): Promise<PickResult> {
 // is signed in already asks only while no answer is saved, since the sign-in
 // saves one. With none, the question starts on No, as the window's checkbox
 // starts off.
-async function signInTo({ config, io }: Picking, provider: Provider, signedIn: boolean): Promise<SignInResult | "interrupted"> {
+async function signInTo({ config, io }: Picking, provider: Provider, signedIn: boolean): Promise<{ ok: boolean } | "interrupted"> {
 	const saved = config.keepPlanSignIn === true;
 	const asks = !signedIn || config.keepPlanSignIn === "";
 	const keep = asks ? await askFor(io, KEEP_QUESTION, [true, false], KEEP_LABELS, saved) : saved;
@@ -217,8 +219,6 @@ async function pickProvider(picking: Picking, runMode: RunMode): Promise<PickRes
 	}
 
 	if (signedIn?.ok === false) {
-		io.warn(signedIn.error);
-
 		return pickAfterFailure(picking, runMode);
 	}
 
@@ -234,11 +234,7 @@ async function pickProvider(picking: Picking, runMode: RunMode): Promise<PickRes
 		return pickAfterFailure(picking, runMode);
 	}
 
-	const listed = await modelOptions(config, io.providers, runMode, provider, io.facts);
-
-	for (const warning of listed.warnings) {
-		io.warn(warning);
-	}
+	const listed = await io.listModels({ mode: runMode, provider, signIn: chosen.signIn });
 
 	if (listed.ok) {
 		return pickFromList(picking, { mode: runMode, provider, signIn: chosen.signIn }, listed.models);
@@ -271,13 +267,7 @@ async function chooseSignIn(config: Config, io: PickerIo, runMode: RunMode, prov
 
 	const choice = ready.length > 1 ? await askFor(io, "Sign-in", ready.map((option) => option.choice), ready.map(({ label }) => label), "plan") : ready[0].choice;
 
-	if (choice === undefined) {
-		return "interrupted";
-	}
-
-	login.use(choice);
-
-	return { ok: true, signIn: choice };
+	return choice === undefined ? "interrupted" : { ok: true, signIn: choice };
 }
 
 // Asks what now after a failed sign-in or model list, with the providers as

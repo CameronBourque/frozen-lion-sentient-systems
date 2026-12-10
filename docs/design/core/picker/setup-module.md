@@ -19,6 +19,8 @@ How the bridge lists the setup choices that the console's [picker](README.md) an
 
 When OpenRouter's list fails, `modelOptions` still lists every model, with a warning. When the provider's list fails or keeps no model, it refuses with the reason.
 
+The front ends don't call `modelOptions` themselves. They read the lists through the control layer's [model lists](../bridge-window/control/setup.md#model-lists), which keep each one for the setup that applies the pick.
+
 ## Check
 
 A `SetupChoice` is the run mode, the provider, the model, the effort, and the sign-in for a mode with a plan login. It has no price, since the model's option gives it.
@@ -34,7 +36,9 @@ A `SetupChoice` is the run mode, the provider, the model, the effort, and the si
 
 `savedModelWarning` and the picker's **What now?** menu check the saved model this way, with neither.
 
-`resolveChoice(config, providers, facts, choice)` fetches the models first, then checks the choice against them and gives the model its price from them, as the [applied setup](../bridge-window/control/setup.md#applied-setup) describes. `applySetup` and `npm run ask` call it.
+`resolveChoice(config, providers, list, choice)` reads the models with `list` first, then checks the choice against them and gives the model its price from them, as the [applied setup](../bridge-window/control/setup.md#applied-setup) describes.
+
+`applySetup` and `npm run ask` call it, each with its model lists. It returns only the model's own warning, since the list logged its warnings when it was read.
 
 ## Decisions
 

@@ -223,7 +223,7 @@ describe("modelOptions", () => {
 		expect(await modelOptions(configWithKeys({}), providers, "api-key", "openai", () => Promise.resolve(FACTS_FAILED))).toEqual({
 			ok: false,
 			error: "openai answered the model list with 401",
-			warnings: ["OpenRouter's model list answered with 503, so the menu lists every model openai has, with no prices"],
+			warnings: ["OpenRouter's model list answered with 503, so the list holds every model openai has, with no prices"],
 		});
 	});
 

@@ -21,17 +21,21 @@ The control layer has these calls:
 - `ready()`, which marks the front end attached, as the [session](session.md) describes,
 - `connect(kind)`, which chooses the built-in agent or MCP, and `toMainMenu()`, which chooses neither, as the [connection](session.md#connection) describes,
 - `applySetup(choice, { save })`, which checks a [setup choice](../../picker/setup-module.md#check) and applies it for the next start, as the [applied setup](setup.md#applied-setup) describes,
+- `setupOptions()` and `signInOptions({ mode, provider })`, which give the menus and the form the [setup module's](../../picker/setup-module.md) run modes, providers, and sign-ins,
+- `modelOptions(listed)`, which reads the provider's models for the menus and the form, from the lists that `applySetup` checks against too, as the [model lists](setup.md#model-lists) describe,
 - `signIn(provider, { keep })`, which saves `keep` to the config file and signs in to the provider's plan, as [sign-in](setup.md#sign-in) describes,
 - `start()`, which starts a run from the turn in progress, as [runs.md](runs.md) describes,
 - `pause()` and `resume()`, which hold the run between its steps and play it on, as the [pause](../../../agents/turn-loop/stopping.md#pause) describes,
 - `stop()`, which stops the run as the stop key does, also while it is paused, and resolves once the run has stopped,
 - `setLimits(limits, { save })`, which checks and applies the turn count and the [spending limits](../../../agents/turn-loop/stopping.md), and saves them to the config file with `save`, and `useConfigValue(name)`, which removes a limit's override, as [limits.md](limits.md) describes,
-- `saveApiKey(provider, key)`, which writes the key to `providers` in the [config file](../../settings.md) and keeps its comments,
+- `setApiKey(provider, key)`, which holds a key for the session until a saved setup with its provider writes it to the [config file](../../settings.md), as the [API key](setup.md#api-key) describes,
 - `quit()`, which stops the run and exits the bridge.
 
 `createControl` takes `exit`, which closes the bridge, and `exitAfterStop`, which exits it once any run stops. `quit()` and `exitAfterStop` exit it only once between them.
 
 Both set what follows a stop: the run goes idle, or the bridge exits. A `quit()` during a stop in progress changes it to the exit. A stop that leads to the exit calls `exit` before the run goes idle, so the status never shows `idle` before the bridge closes.
+
+Each call that can refuse returns a `ControlResult`, `{ ok: true }` or `{ ok: false, errors: [...] }`, with the action's reason or the values it can't take. A refused setup also names the field each error is about.
 
 It also sends events: each status change and each log record at the config file's `logLevel` or quieter.
 
@@ -41,5 +45,6 @@ It also sends events: each status change and each log record at the config file'
 | --- | --- |
 | A paused run is a phase of its own, not a flag beside `running` | The status line, the keys, and **Start** each read one phase. A paused run can't be started again, and a stop ends it as it ends a run that plays |
 | A stop reads what follows it, idle or the exit, when it ends | `exitAfterStop` and a quit both end in an exit, so one value covers both, and a quit during a stop still counts. A bridge that went idle before it exited printed status lines whose keys no longer did anything |
+| Every call refuses in one shape, `errors` | The window gets each refusal over HTTP, and the console shows it in the log. One shape needs no adapter for each call in either front end |
 | One control layer for the window and the console | Two front ends that each drive the bridge drift apart. With one layer, a new setting reaches both, and the tests cover it once |
 | The console's and the window's files each have a subfolder of `src/control/` | Each front end adds several files in this phase. Apart, the shared layer stays easy to find, and a file's folder says which front end it serves |
