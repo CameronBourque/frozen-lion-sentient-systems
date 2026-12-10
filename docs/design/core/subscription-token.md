@@ -21,7 +21,7 @@ The bridge's loop and the [model client](model-client.md) stay the same. The pro
 
   The ID token stays when a spent refresh clears the tokens, so the next sign-in can still send it.
 
-  The terminal bridge saves the tokens with no question. The [bridge window](bridge-window/setup.md) asks the user to opt in to saving them, and without it the user signs in on each start.
+  The console's picker and the [bridge window](bridge-window/setup.md) ask once whether to keep the sign-in on this computer, and the config file remembers the answer. Without it, the tokens stay in memory, and the user signs in on each start.
 - **Refresh.** Before each request, the bridge checks the access token's expiry. With less than a minute left, it refreshes the token first. A request that comes during a refresh waits for that refresh, so only one runs at a time.
 
   A request refused with 401 refreshes once and tries again, unless another request already replaced that token. A refresh refused as spent, such as `invalid_grant`, clears the tokens, and `invalid_client` clears the client ID too. The picker then asks to sign in again on the next pick.
@@ -66,5 +66,5 @@ The bridge's loop and the [model client](model-client.md) stay the same. The pro
 | The browser opens with `rundll32 url.dll,FileProtocolHandler` on Windows | `start` runs through `cmd`, which reads each `&` in the sign-in URL as a new command |
 | The ID token check uses `node:crypto`, with no JWT package | The check is one RS256 signature and the claims in `CLAIM_RULES`, and Node reads a JWK |
 | Plan tokens live in `auth/`, not the config file | Users may share the config file. The refresh token changes on each refresh, and rewriting the config file each hour would risk the user's edits |
-| Only a GUI asks before saving plan tokens | A terminal user runs the bridge on their own computer, and a question on every start adds a step. A GUI has room for the setting, and a user on a shared computer may not want a sign-in kept on disk |
+| Both front ends ask once before saving plan tokens, and the config file keeps the answer | A user on a shared computer may not want a sign-in kept on disk, and the console runs there as well as the window. One answer costs one question, not one on each start |
 | A usage limit stops the run as a session spending limit does | Every later call fails until the plan resets, and the bridge can't tell when that is. Forced end turns would play turn after turn with no model. A stopped run resumes the same turn on the next start |

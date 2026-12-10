@@ -35,7 +35,9 @@ The window adds what the console doesn't ask:
 
 - **API key.** When a provider has no key, the form shows a key field. The bridge holds a new key in memory, so the provider is ready and its models list, and writes it to the config file only when the setup is saved.
 - **ChatGPT sign-in.** The [sign-in](../subscription-token.md) opens the browser as it does today, and the window shows that it waits for it. Once it ends, the form lists the models.
-- **Keep me signed in.** A checkbox at the sign-in, off by default. When it is off, the bridge keeps the plan tokens in memory only, and you sign in on each start of the bridge. The config file remembers the answer. The console still saves the tokens with no question.
+- **Keep me signed in.** A checkbox at the sign-in, off by default. When it is off, the bridge keeps the plan tokens in memory only, and you sign in on each start of the bridge. The config file remembers the answer.
+
+  The console's picker asks the same question once, before its first sign-in through the browser.
 
 ## Decisions
 
