@@ -4,7 +4,7 @@
 import { describe, expect, test } from "vitest";
 import { frontEnd } from "../../src/control/front-end.js";
 
-const CONSOLE = { turns: undefined, mcp: false, endTurnOnly: false, window: false };
+const CONSOLE = { mcp: false, endTurnOnly: false, window: false };
 
 describe("frontEnd", () => {
 	test("reads keys and asks in a terminal, stays open between runs, and waits for Start", () => {
@@ -20,11 +20,8 @@ describe("frontEnd", () => {
 		expect(frontEnd(false, CONSOLE)).toEqual({ asks: false, keys: false, exitAfterStop: true, attachAtLaunch: true, connection: "agent", startAtLaunch: true });
 	});
 
-	test.each([
-		["--turns", { ...CONSOLE, turns: 1 }, "agent"],
-		["--mcp", { ...CONSOLE, mcp: true }, "mcp"],
-	] as const)("asks but reads no keys, starts at launch, and exits after a stop, with %s", (_option, started, connection) => {
-		expect(frontEnd(true, started)).toEqual({ asks: true, keys: false, exitAfterStop: true, attachAtLaunch: true, connection, startAtLaunch: true });
+	test("asks but reads no keys, starts at launch, and exits after a stop, with --mcp", () => {
+		expect(frontEnd(true, { ...CONSOLE, mcp: true })).toEqual({ asks: true, keys: false, exitAfterStop: true, attachAtLaunch: true, connection: "mcp", startAtLaunch: true });
 	});
 
 	test.each([true, false])("waits for the window with --window, in a terminal or not (%s), also with --end-turn-only", (terminal) => {

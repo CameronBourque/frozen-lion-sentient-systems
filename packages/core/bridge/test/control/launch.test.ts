@@ -5,7 +5,7 @@ import { describe, expect, test } from "vitest";
 import { type FrontEnd, frontEnd } from "../../src/control/front-end.js";
 import { launch } from "../../src/control/launch.js";
 
-const CONSOLE = { turns: undefined, mcp: false, endTurnOnly: false, window: false };
+const CONSOLE = { mcp: false, endTurnOnly: false, window: false };
 
 // Launches with the front end, a setup that answers go, and steps that each
 // add their name to the list they return.

@@ -28,7 +28,7 @@ import { signInToPlan } from "./sign-in.js";
 // bridge that nobody is there to start again. startMcp serves the MCP server,
 // over HTTP unless a test passes its own.
 export interface ControlContext {
-	started: Pick<Extract<StartResult, { ok: true }>, "config" | "path" | "endTurnOnly" | "turns">;
+	started: Pick<Extract<StartResult, { ok: true }>, "config" | "path" | "endTurnOnly">;
 	client: TunerClient;
 	logger: Logger;
 	knowledge: Knowledge;
@@ -141,7 +141,7 @@ function logChosen(logger: Logger, { mode, provider, id, effort }: ModelSetting)
 
 export function createControl(context: ControlContext): Control {
 	const { started, client, logger } = context;
-	const { config, turns } = started;
+	const { config } = started;
 	// The run's turns. Undefined when no run plays.
 	let agents: TurnSignal | undefined;
 	// What the next start plays. Undefined until a setup is applied. Apart from
@@ -164,11 +164,6 @@ export function createControl(context: ControlContext): Control {
 	const runHold = runPause();
 	// Serves the MCP tools while the connection is MCP, for the local player.
 	const server = mcpServer(config.mcpPort, { client, player: localPlayer(client), memory: context.memory, logger }, () => changed(), context.startMcp);
-
-	// --turns was checked as it was read.
-	if (turns !== undefined) {
-		limits.setLimits({ turnsPerSession: turns });
-	}
 
 	const setupState = (): SetupState => {
 		if (checking) {

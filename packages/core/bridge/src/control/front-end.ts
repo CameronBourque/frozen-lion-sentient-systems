@@ -20,16 +20,15 @@ export interface FrontEnd {
 // The window starts each run, and asks over the control API, so the terminal
 // asks nothing even when there is one. It is attached once the control API
 // listens, and chooses the connection itself. Otherwise the console reads
-// keys, and the bridge stays open between runs, only in a terminal. --turns
-// plays one run for a script or a live test, and --mcp chooses MCP, whose
-// client plays, so no run starts again. A run starts at launch only where
-// nobody can press Start, and with --end-turn-only.
-export function frontEnd(terminal: boolean, started: { turns: number | undefined; mcp: boolean; endTurnOnly: boolean; window: boolean }): FrontEnd {
+// keys, and the bridge stays open between runs, only in a terminal. --mcp
+// chooses MCP, whose client plays, so no run starts again. A run starts at
+// launch only where nobody can press Start, and with --end-turn-only.
+export function frontEnd(terminal: boolean, started: { mcp: boolean; endTurnOnly: boolean; window: boolean }): FrontEnd {
 	if (started.window) {
 		return { asks: false, keys: false, exitAfterStop: false, attachAtLaunch: false, connection: undefined, startAtLaunch: false };
 	}
 
-	const keys = terminal && started.turns === undefined && !started.mcp;
+	const keys = terminal && !started.mcp;
 
 	return { asks: terminal, keys, exitAfterStop: !keys, attachAtLaunch: true, connection: started.mcp ? "mcp" : "agent", startAtLaunch: !keys || started.endTurnOnly };
 }
