@@ -14,6 +14,7 @@ Git ignores `tmp/`. `src/config.ts` holds the `zod` schema, and `src/load-config
   `price` has `input`, `output`, `cacheRead`, and `cacheWrite`, in US dollars per million tokens. The cache prices are for input read from or written to the provider's prompt cache. The picker fills it from OpenRouter's public model list, and you can change it. See [picker.md](picker.md#model-facts).
 
   Each price is `-1` until it is set, which is no price, and a cache price of `-1` uses the input price. A blank string, which older files hold, reads as `-1`, and the next model save writes `-1`,
+- `keepPlanSignIn`, whether the bridge keeps a plan's sign-in on this computer: `true`, `false`, or blank until the bridge asks. Only `true` saves the plan's tokens, as [subscription-token.md](subscription-token.md) describes. A quoted `true` or `false` is an error,
 - `mcpPort`, where `--mcp` serves the [MCP server](bridge.md), with `4320` as the default. The game listens on 4318 and 4319 ([protocol.md](../../findings/tuner/protocol.md)), so the default is the next port,
 - `journalEntries`, how many of an agent's newest journal entries each turn's [prompt](../agents/prompt.md#public-calls) holds, with `10` as the default,
 - `limits`, the [turn limits](../agents/turn-loop/failure-handling.md): `retriesPerAction`, `actionsPerTurn`, and `turnMinutes`, with `3`, `250`, and `15` as the defaults.
@@ -50,6 +51,7 @@ Agent slots, personalities, and sweat levels aren't in the file, because they co
 | The `yaml` package parses the config file | It ships its own types and keeps comments when it rewrites a file, which the in-game key box needs. `js-yaml` drops comments when it writes |
 | The config file holds only settings for the whole bridge | Agent slots, personalities, and sweat levels belong to a game, so they save with it. A player ID in the config would point at the wrong player after loading another save |
 | One API key per provider in `providers` | An agent and its subagents can each use a model from a different provider |
+| `keepPlanSignIn` has a blank value apart from `false` | Blank tells the bridge to ask. A default of `false` would keep the user's tokens in memory only, with no question |
 | An unset price or spending limit is `-1`, not a blank string | A user who quotes a number gets an error that says to drop the quotes. A blank string would make a quoted number look valid |
 | A blank price from an older file reads as `-1`, with no schema version bump | Files saved before the change keep loading with no migration, and the picker's next save writes `-1` |
 | A migrated config file is written back | A later save, such as the picker's model, writes the current keys, and a file left at the old version would then hold old and new names together. A file that can't be written still loads, so a read-only file costs only a warning |

@@ -12,7 +12,7 @@ import { type Runtime, saveLimits, saveModel, startConfig } from "../src/load-co
 const CONFIG_NAME = "sentient-systems.yaml";
 
 // The example the bridge writes for a missing file, as it loads.
-const EXAMPLE = { schemaVersion: 2, logLevel: "decisions", providers: { anthropic: { apiKey: "" }, openai: { apiKey: "" }, google: { apiKey: "" }, xai: { apiKey: "" } }, model: NO_MODEL, mcpPort: DEFAULT_MCP_PORT, journalEntries: DEFAULT_JOURNAL_ENTRIES, limits: DEFAULT_LIMITS };
+const EXAMPLE = { schemaVersion: 2, logLevel: "decisions", providers: { anthropic: { apiKey: "" }, openai: { apiKey: "" }, google: { apiKey: "" }, xai: { apiKey: "" } }, model: NO_MODEL, keepPlanSignIn: "", mcpPort: DEFAULT_MCP_PORT, journalEntries: DEFAULT_JOURNAL_ENTRIES, limits: DEFAULT_LIMITS };
 
 describe("startConfig", () => {
 	let folder: string;
@@ -41,7 +41,7 @@ describe("startConfig", () => {
 
 		expect(start()).toEqual({
 			ok: true,
-			config: { schemaVersion: 2, logLevel: "decisions", providers: {}, model: NO_MODEL, mcpPort: DEFAULT_MCP_PORT, journalEntries: DEFAULT_JOURNAL_ENTRIES, limits: DEFAULT_LIMITS },
+			config: { schemaVersion: 2, logLevel: "decisions", providers: {}, model: NO_MODEL, keepPlanSignIn: "", mcpPort: DEFAULT_MCP_PORT, journalEntries: DEFAULT_JOURNAL_ENTRIES, limits: DEFAULT_LIMITS },
 			path: path.join(folder, CONFIG_NAME),
 			mcp: false,
 			endTurnOnly: false,

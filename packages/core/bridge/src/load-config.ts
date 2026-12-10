@@ -51,6 +51,11 @@ model:
     cacheRead: ${UNSET}
     cacheWrite: ${UNSET}
 
+# Whether the bridge keeps a plan's sign-in on this computer, such as a ChatGPT plan, so you don't
+# sign in again on each start. With false, you sign in on each start. The bridge asks the first
+# time you sign in, and saves your answer here. "" is not asked yet.
+keepPlanSignIn: ""
+
 # The port where the bridge serves its MCP tools when it starts with --mcp, for Claude Code and
 # the MCP Inspector. Change it if another program uses it.
 mcpPort: ${DEFAULT_MCP_PORT}
