@@ -1,17 +1,17 @@
 # MCP configuration formats
 
-Give the MCP configuration in each file format that MCP clients read, so the front ends can switch between them. Part of [phase 3](README.md).
+Give the MCP configuration in each file type and shape that MCP clients read, so the front ends can switch between them. Part of [phase 3](README.md).
 
 ## Tasks
 
-1. **Formats.** Add a row to the formats table in `src/mcp/configuration.ts` for each file format that MCP clients read beside JSON, such as TOML. Name each row for its file type, not for a client.
+1. **Shapes.** Give each entry of `mcpConfigurations(url)` its `fileType`, `shape`, and `clients` in place of `format` and `label`, as [design/core/mcp-server.md](../../design/core/mcp-server.md) says.
 
-   Take each format's shape from the docs of a client that reads it, and link them in the design. Commit: `feat(core): give the MCP configuration in more formats`.
+   Add a row to the table in `src/mcp/configuration.ts` for each shape in [findings/mcp-client-configs.md](../../findings/mcp-client-configs.md#results), with the clients that read it. Commit: `feat(core): give the MCP configuration in more formats`.
 
 ## Done when
 
-Tests cover each format's text for a URL. In a running game, an MCP client that reads a format other than JSON connects with its configuration from the status, moves a unit, and ends the turn.
+Tests cover each shape's text for a URL, and the order of the file types and shapes. No client is tested in a running game in this step, so the formats stay unconfirmed in [findings/mcp-client-configs.md](../../findings/mcp-client-configs.md).
 
 ## Record
 
-- [design/core/mcp-server.md](../../design/core/mcp-server.md): the formats, and the docs each one comes from.
+- [design/core/mcp-server.md](../../design/core/mcp-server.md): the shapes, with a link to the finding they come from.
