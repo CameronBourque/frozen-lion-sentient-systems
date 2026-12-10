@@ -8,7 +8,7 @@ Let the window choose the built-in agent or MCP, and show the MCP configuration.
 2. **Connection frame.** The sidebar's first frame shows the connection and a switch to the other one, off with "Stop the run to switch" while a run plays. Commit: `feat(core): switch the connection from the bridge window sidebar`.
 3. **MCP configuration.** For MCP, the sidebar shows the configuration from the status with **Copy** in place of the **Setup** and **Limits** frames,
 
-   The header shows the turn and whether an agent is connected, with **Stop**, which returns to the **Main menu**. Commit: `feat(core): show the MCP configuration in the bridge window`.
+   The header shows the turn and the game link, with **Stop**, which returns to the **Main menu**. Commit: `feat(core): show the MCP configuration in the bridge window`.
 
 ## Done when
 
