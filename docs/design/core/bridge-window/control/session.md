@@ -13,7 +13,7 @@ The status holds the bridge session and the game link apart from the run's phase
 
 The connection says who plays the turns: `agent`, the built-in agent, or `mcp`, an MCP client that the user prompts. It is `none` while the **Main menu** asks, and at launch.
 
-- `connect(kind)` and `toMainMenu()` return `{ ok: true }`, or the action's reason as `error`. A choice of the connection that is already chosen changes nothing. Each switch logs `connection` with the new value.
+- `connect(kind)` and `toMainMenu()` return `{ ok: true }`, or the action's reason in `errors`, as each [call that refuses](README.md#calls) does. A choice of the connection that is already chosen changes nothing. Each switch logs `connection` with the new value.
 - The setup, the runs, the limits, and the sign-in are the built-in agent's. With `mcp` or `none`, their [actions](actions.md) refuse with the reason.
 - A switch keeps the applied setup. The **Main menu** is for switching the connection, and the setup has its own action, so the built-in agent plays the same setup when it is chosen again.
 - The console chooses its connection at launch, after `ready()`: `mcp` with `--mcp`, and `agent` otherwise, as the [launch order](../launch.md#order) says. The window chooses its own.

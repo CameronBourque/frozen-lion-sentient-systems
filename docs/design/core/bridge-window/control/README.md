@@ -35,6 +35,8 @@ The control layer has these calls:
 
 Both set what follows a stop: the run goes idle, or the bridge exits. A `quit()` during a stop in progress changes it to the exit. A stop that leads to the exit calls `exit` before the run goes idle, so the status never shows `idle` before the bridge closes.
 
+Each call that can refuse returns a `ControlResult`, `{ ok: true }` or `{ ok: false, errors: [...] }`, with the action's reason or the values it can't take. A refused setup also names the field each error is about.
+
 It also sends events: each status change and each log record at the config file's `logLevel` or quieter.
 
 ## Decisions
@@ -43,5 +45,6 @@ It also sends events: each status change and each log record at the config file'
 | --- | --- |
 | A paused run is a phase of its own, not a flag beside `running` | The status line, the keys, and **Start** each read one phase. A paused run can't be started again, and a stop ends it as it ends a run that plays |
 | A stop reads what follows it, idle or the exit, when it ends | `exitAfterStop` and a quit both end in an exit, so one value covers both, and a quit during a stop still counts. A bridge that went idle before it exited printed status lines whose keys no longer did anything |
+| Every call refuses in one shape, `errors` | The window gets each refusal over HTTP, and the console shows it in the log. One shape needs no adapter for each call in either front end |
 | One control layer for the window and the console | Two front ends that each drive the bridge drift apart. With one layer, a new setting reaches both, and the tests cover it once |
 | The console's and the window's files each have a subfolder of `src/control/` | Each front end adds several files in this phase. Apart, the shared layer stays easy to find, and a file's folder says which front end it serves |

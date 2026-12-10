@@ -15,15 +15,15 @@ import type { Logger } from "../log.js";
 import type { MemorySource } from "../mcp/context.js";
 import { localPlayer } from "../mcp/player.js";
 import type { FactsResult } from "../model/model-facts.js";
-import { type ProviderDef, type SignInResult, runModeLabel } from "../model/providers/provider.js";
+import { type ProviderDef, runModeLabel } from "../model/providers/provider.js";
 import { type ListedFor, type ModelList, type RunModeOption, type SetupChoice, type SetupProblems, type SignInOption, setupOptions, signInOptions } from "../model/setup.js";
 import type { TunerClient } from "../tuner/client.js";
-import { type Action, type ActionName, type Actions, actionsFor } from "./actions.js";
-import { type LimitChanges, type LimitName, type LimitsStatus, type SessionLimits, type SetLimitsResult, sessionLimits } from "./limits.js";
+import { type Action, type ActionName, type Actions, type ControlResult, actionsFor } from "./actions.js";
+import { type LimitChanges, type LimitName, type LimitsStatus, type SessionLimits, sessionLimits } from "./limits.js";
 import { type McpServerState, type StartMcp, mcpServer } from "./mcp-server.js";
 import { modelLists } from "./model-lists.js";
 import { type AppliedSetup, type SetupState, buildSetup } from "./setup.js";
-import { signInToPlan } from "./sign-in.js";
+import { noPlanReason, planSignInOf, signInToPlan } from "./sign-in.js";
 
 // exit closes the bridge. exitAfterStop exits it once any run stops, for a
 // bridge that nobody is there to start again. startMcp serves the MCP server,
@@ -58,10 +58,6 @@ export type GameLink = "connected" | "disconnected";
 export type ConnectionKind = "agent" | "mcp";
 export type Connection = ConnectionKind | "none";
 
-export type ConnectResult =
-	| { ok: true }
-	| { ok: false; error: string };
-
 // waiting while a plan's sign-in runs, which may wait on the browser.
 export type SignInState = "none" | "waiting";
 
@@ -83,18 +79,14 @@ export interface RunStatus {
 	limits: LimitsStatus;
 }
 
-export type SetApiKeyResult =
-	| { ok: true }
-	| { ok: false; errors: string[] };
-
 // problems names the field each error is about, when there is one.
 export type ApplySetupResult =
 	| { ok: true }
 	| { ok: false; errors: string[]; problems: SetupProblems };
 
 // Each call but ready, status, onStatus, onEvent, and the option reads does
-// nothing while its action in the status doesn't act, and setLimits,
-// applySetup, connect, and toMainMenu return the action's reason. The option
+// nothing while its action in the status doesn't act. Each call that can
+// refuse returns a ControlResult with the action's reason. The option
 // reads, setupOptions, signInOptions, and modelOptions, give the menus and the
 // form their choices. modelOptions reads from the lists that applySetup checks
 // against too. connect chooses who plays the turns,
@@ -103,7 +95,8 @@ export type ApplySetupResult =
 // the config file with save, and its provider's held key. setApiKey holds a
 // key for the session, as the setup action allows. setLimits
 // saves its values with save. signIn saves keep to the config file, then signs
-// in to the provider's plan, and returns the action's reason too. start
+// in to the provider's plan. It refuses before it waits, and logs why a
+// sign-in that ran failed. start
 // plays the applied setup. pause holds a run that plays, and resume plays a
 // paused one on. stop resolves once the run has stopped. quit stops the run,
 // then exits the bridge. onEvent passes the core mod's events to the run's
@@ -112,18 +105,18 @@ export type ApplySetupResult =
 // for the session, as limits.ts says. ready marks the front end
 // attached, and does nothing after the launch.
 export interface Control extends Pick<SessionLimits, "useConfigValue"> {
-	setLimits: (changes: LimitChanges, options: { save: boolean }) => SetLimitsResult;
+	setLimits: (changes: LimitChanges, options: { save: boolean }) => ControlResult;
 	ready: () => void;
-	connect: (kind: ConnectionKind) => ConnectResult;
-	toMainMenu: () => ConnectResult;
+	connect: (kind: ConnectionKind) => ControlResult;
+	toMainMenu: () => ControlResult;
 	start: () => Promise<void>;
 	stop: (reason: string) => Promise<void>;
 	pause: () => void;
 	resume: () => void;
 	quit: (reason: string) => Promise<void>;
 	applySetup: (choice: SetupChoice, options: { save: boolean }) => Promise<ApplySetupResult>;
-	setApiKey: (provider: Provider, key: string) => SetApiKeyResult;
-	signIn: (provider: Provider, options: { keep: boolean }) => Promise<SignInResult>;
+	setApiKey: (provider: Provider, key: string) => ControlResult;
+	signIn: (provider: Provider, options: { keep: boolean }) => Promise<ControlResult>;
 	setupOptions: () => RunModeOption[];
 	signInOptions: (picked: Pick<ListedFor, "mode" | "provider">) => Promise<SignInOption[]>;
 	modelOptions: ModelList;
@@ -351,7 +344,7 @@ export function createControl(context: ControlContext): Control {
 
 	// A refused value changes nothing, so it sends no status. A change while
 	// the limits action doesn't act is refused with its reason.
-	const applyLimits = (change: () => SetLimitsResult): SetLimitsResult => {
+	const applyLimits = (change: () => ControlResult): ControlResult => {
 		const action = actionNow("limits");
 		const result = action.acts ? change() : { ok: false as const, errors: [action.reason] };
 
@@ -461,7 +454,7 @@ export function createControl(context: ControlContext): Control {
 	// The key goes into the config in memory, as a key from the environment
 	// does, so the provider is ready and its models list. The kept lists drop,
 	// since a new key can list other models. The log names only the provider.
-	const setApiKey = (provider: Provider, key: string): SetApiKeyResult => {
+	const setApiKey = (provider: Provider, key: string): ControlResult => {
 		const action = actionNow("setup");
 		const trimmed = key.trim();
 
@@ -525,11 +518,17 @@ export function createControl(context: ControlContext): Control {
 		return { ok: true };
 	};
 
-	const signIn = async (provider: Provider, { keep }: { keep: boolean }): Promise<SignInResult> => {
+	// A refused sign-in returns before it waits, so the status shows waiting
+	// only for one that runs.
+	const signIn = async (provider: Provider, { keep }: { keep: boolean }): Promise<ControlResult> => {
 		const action = actionNow("sign-in");
 
 		if (!action.acts) {
-			return { ok: false, error: action.reason };
+			return { ok: false, errors: [action.reason] };
+		}
+
+		if (planSignInOf(context.providers, provider) === undefined) {
+			return { ok: false, errors: [noPlanReason(provider)] };
 		}
 
 		signInState = "waiting";
@@ -548,11 +547,11 @@ export function createControl(context: ControlContext): Control {
 	// Sets the connection while its action acts. A choice of the one that is
 	// already chosen changes nothing. The MCP server starts with MCP and
 	// closes when the connection leaves it, and its change sends the status.
-	const choose = (action: ActionName, next: Connection): ConnectResult => {
+	const choose = (action: ActionName, next: Connection): ControlResult => {
 		const now = actionNow(action);
 
 		if (!now.acts) {
-			return { ok: false, error: now.reason };
+			return { ok: false, errors: [now.reason] };
 		}
 
 		if (connection !== next) {
@@ -573,9 +572,9 @@ export function createControl(context: ControlContext): Control {
 		return { ok: true };
 	};
 
-	const connect = (kind: ConnectionKind): ConnectResult => choose("connect", kind);
+	const connect = (kind: ConnectionKind): ControlResult => choose("connect", kind);
 
-	const toMainMenu = (): ConnectResult => choose("main-menu", "none");
+	const toMainMenu = (): ControlResult => choose("main-menu", "none");
 
 	// The turn's own promise never rejects, so nothing waits on it. The turns
 	// cancel on the exit line first, so the stop writes no final metrics. A

@@ -42,8 +42,10 @@ const SETUP_BODY = z.strictObject({
 	save: z.boolean().optional(),
 });
 const API_KEY_BODY = z.strictObject({ provider: z.enum(PROVIDER_NAMES), key: z.string() });
+const CONNECTION_BODY = z.strictObject({ kind: z.enum(["agent", "mcp"]) });
+const SIGN_IN_BODY = z.strictObject({ provider: z.enum(PROVIDER_NAMES), keep: z.boolean() });
 
-export type ControlCalls = Pick<Control, "status" | "onStatus" | "start" | "stop" | "pause" | "resume" | "quit" | "setLimits" | "useConfigValue" | "setupOptions" | "signInOptions" | "modelOptions" | "applySetup" | "setApiKey">;
+export type ControlCalls = Pick<Control, "status" | "onStatus" | "start" | "stop" | "pause" | "resume" | "quit" | "setLimits" | "useConfigValue" | "setupOptions" | "signInOptions" | "modelOptions" | "applySetup" | "setApiKey" | "connect" | "toMainMenu" | "signIn">;
 
 export interface ControlHttp {
 	ready: string;
@@ -53,8 +55,8 @@ export interface ControlHttp {
 // input is the JSON body of a POST, and the query of a GET.
 type Route = (input: unknown, res: ServerResponse) => Promise<void> | void;
 
-// What a command's call returns. A refusal names its errors, and a setup's
-// also names the field each one is about.
+// What a command's call returns: a ControlResult, where a refused setup also
+// names the field each error is about.
 type CallResult =
 	| { ok: true }
 	| { ok: false; errors: string[]; problems?: SetupProblems }
@@ -133,6 +135,15 @@ function read<T>(schema: z.ZodType<T>, call: (input: T) => unknown): Route {
 	};
 }
 
+// A sign-in may wait minutes for the browser, so only a refusal, which comes
+// before the wait, is waited for. The status then shows the sign-in waiting,
+// and the log says why one that ran failed.
+async function startSignIn(control: ControlCalls, { provider, keep }: z.infer<typeof SIGN_IN_BODY>): Promise<CallResult> {
+	const signing = control.signIn(provider, { keep });
+
+	return control.status().signIn === "waiting" ? undefined : signing;
+}
+
 // Each route by its method and path. A quit waits for its reply to go out,
 // because the exit closes every connection.
 function controlRoutes(control: ControlCalls, logger: Logger): Record<string, Route> {
@@ -146,6 +157,9 @@ function controlRoutes(control: ControlCalls, logger: Logger): Record<string, Ro
 		"GET /models": read(LISTED_QUERY, (listed) => control.modelOptions(listed)),
 		"POST /setup": command(control, SETUP_BODY, ({ save = false, ...choice }) => control.applySetup(choice, { save })),
 		"POST /api-key": command(control, API_KEY_BODY, ({ provider, key }) => control.setApiKey(provider, key)),
+		"POST /connection": command(control, CONNECTION_BODY, ({ kind }) => control.connect(kind)),
+		"POST /main-menu": command(control, NO_BODY, () => control.toMainMenu()),
+		"POST /sign-in": command(control, SIGN_IN_BODY, (body) => startSignIn(control, body)),
 		"POST /start": command(control, NO_BODY, () => void control.start()),
 		"POST /stop": command(control, NO_BODY, () => void control.stop("The window stopped the run")),
 		"POST /pause": command(control, NO_BODY, () => control.pause()),

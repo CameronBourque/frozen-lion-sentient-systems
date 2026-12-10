@@ -42,8 +42,10 @@ The picker's model menu, the window's form, and `applySetup` all read through it
 
 ## Sign-in
 
-`signIn(provider, { keep })` calls `signInToPlan` in `src/control/sign-in.ts`, which saves `keep` to [`keepPlanSignIn`](../../settings.md), then runs the sign-in of the provider's [subscription token](../../run-modes/subscription-token.md) mode with it. It returns the sign-in's reason when it fails, and a provider with no such mode gets a reason too.
+`signIn(provider, { keep })` calls `signInToPlan` in `src/control/sign-in.ts`, which saves `keep` to [`keepPlanSignIn`](../../settings.md), then runs the sign-in of the provider's [subscription token](../../run-modes/subscription-token.md) mode with it.
 
+- A refusal comes before the wait: the `sign-in` action's reason, or a provider with no such mode. The status shows `waiting` only for a sign-in that runs.
+- A sign-in that fails or throws logs `sign_in_failed` with its reason, and returns it in `errors`. Each front end shows the reason from the log, since the window's reply comes before the browser does.
 - The answer saves before the sign-in, so a cancelled sign-in still keeps it. A save that fails logs a warning, and the sign-in still runs with `keep`.
 - `npm run ask` calls `signInToPlan` itself, since it has no control layer.
 - The status's `signIn` is `waiting` while the sign-in runs, which may wait up to five minutes for the browser, and `none` otherwise.

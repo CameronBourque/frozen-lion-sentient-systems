@@ -10,7 +10,7 @@ Before each sign-in that opens the browser, the picker asks **Keep me signed in 
 
 A provider that is signed in already, with its tokens kept, opens no browser, so the picker signs in with the saved answer and asks nothing. It still asks while the setting is blank. Ctrl+C at the question stops the pick and signs in to nothing.
 
-A failed sign-in warns with its reason and shows the **What now?** menu.
+A failed sign-in shows the **What now?** menu. The control layer's [sign-in](../bridge-window/control/setup.md#sign-in) has already logged its reason.
 
 ## Plan login
 

@@ -6,6 +6,7 @@ import { z } from "zod";
 import { SPEND_LIMIT_NAMES, type Spend, noSpend, reachesLimit } from "../agents/spend.js";
 import { LIMITS, type Limits, UNSET } from "../config.js";
 import { describeIssues } from "../errors.js";
+import type { ControlResult } from "./actions.js";
 
 // The limits that the window and the console set, in the order they show
 // them. The others hold for every session the config file starts.
@@ -20,10 +21,6 @@ export type SessionLimit = "turnsPerSession" | "tokensPerSession" | "costPerSess
 
 const SESSION_LIMITS: SessionLimit[] = ["turnsPerSession", "tokensPerSession", "costPerSession"];
 
-export type SetLimitsResult =
-	| { ok: true }
-	| { ok: false; errors: string[] };
-
 // values holds each limit that applies, -1 for none. A session limit's value is
 // the count it stops at, which is its counted value when it took effect plus
 // the value set, so 3 turns set after 5 reads 5 of 8.
@@ -37,7 +34,7 @@ export interface LimitsStatus {
 export interface SessionLimits {
 	limits: () => Limits;
 	spend: Spend;
-	setLimits: (changes: LimitChanges) => SetLimitsResult;
+	setLimits: (changes: LimitChanges) => ControlResult;
 	// The config file now holds these values, so they are the config values
 	// and no longer overrides. Each keeps counting from when it was set.
 	saved: (changes: LimitChanges) => void;
@@ -95,7 +92,7 @@ export function sessionLimits(launched: Limits): SessionLimits {
 
 	const limits = (): Limits => ({ ...config, ...values() });
 
-	const setLimits = (changes: LimitChanges): SetLimitsResult => {
+	const setLimits = (changes: LimitChanges): ControlResult => {
 		const parsed = CHANGES.safeParse({ limits: changes });
 
 		if (!parsed.success) {

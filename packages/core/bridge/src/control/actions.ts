@@ -12,6 +12,12 @@ export type Action =
 
 export type Actions = Record<ActionName, Action>;
 
+// What a control call that can refuse returns: ok, or each reason it refused,
+// such as the action's reason or a value it can't take.
+export type ControlResult =
+	| { ok: true }
+	| { ok: false; errors: string[] };
+
 // What the actions depend on: the session, the connection, the run's phase,
 // the setup, the sign-in, and why no run may start while a session limit is
 // reached.

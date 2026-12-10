@@ -26,11 +26,15 @@ The token is 32 random hex characters, made on each start, and it never goes int
 | `POST /resume` | none | `resume()` |
 | `POST /limits` | any of the limits in [limits.md](limits.md), such as `{ "turnsPerSession": 3, "costPerSession": 5 }` | `setLimits(limits, { save: false })` |
 | `POST /use-config-value` | `{ "name": "costPerSession" }` | `useConfigValue(name)` |
+| `POST /connection` | `{ "kind": "mcp" }`, or `agent` | `connect(kind)` |
+| `POST /main-menu` | none | `toMainMenu()` |
+| `POST /sign-in` | `{ "provider": "openai", "keep": true }` | `signIn(provider, { keep })`, replying once the sign-in waits |
 | `POST /api-key` | `{ "provider": "openai", "key": "sk-..." }` | `setApiKey(provider, key)` |
 | `POST /setup` | the [setup choice](../../picker/setup-module.md#check) and an optional `save`, such as `{ "mode": "api-key", "provider": "openai", "id": "gpt-5", "effort": "low", "save": true }` | `applySetup(choice, { save })`, with `save` false when it is left out |
 | `POST /quit` | none | `quit()`, once the reply has gone out |
 
-- A call replies with the status once it is made, without waiting for a start or a stop to end. The events show the rest. `POST /setup` replies once the setup is checked.
+- A call replies with the status once it is made, without waiting for a start or a stop to end. The events show the rest.
+- `POST /setup` replies once the setup is checked. `POST /sign-in` replies at once with a refusal, or once the status shows the sign-in waiting, and the log says why a sign-in that ran failed.
 - A body or a query of the wrong shape, or a value the control layer refuses, gets 400 and `{ "errors": [...] }`, with the message the console gets. A refused setup also names the field each error is about, in `problems`.
 - The zod schemas in `src/control/window/http.ts` check only the shape. A body over 16 KB gets 413.
 - A call that throws gets 500 with its error, and logs `control_request_failed`. The bridge keeps serving.
@@ -50,6 +54,7 @@ The token is 32 random hex characters, made on each start, and it never goes int
 | A random port, a token from stdout, and a `Host` check | The port never clashes with the game's or `mcpPort`. Only the app reads the bridge's stdout, so another program on the machine or a web page can't call the bridge |
 | With `--window`, the bridge connects but starts no run until the window asks | The window sets up the model and limits before the first run, as the console's picker does at startup. The picker can't ask in a terminal that nobody watches |
 | A call replies once it is made, not once a start or a stop ends | A stop waits for the Lua command in progress, and a start for the resync. The events already report each phase, so a reply that waited would only hold the request open |
+| `POST /sign-in` doesn't wait for the browser | The browser may take up to five minutes. A refusal comes before the wait, so the reply still carries it, and the status and the log report the rest, as for a start |
 | `POST /setup` waits for the check | The check takes about one request for the model list, often none, since the [model lists](setup.md#model-lists) keep the form's. The form shows each refusal on its field, which only the reply carries |
 | The reads are `GET` routes with their input in the query | They change no setting, so the page can read them again as the form changes, and a query keeps them apart from the commands |
 | A failed model list answers 200, with the list's error | A list that fails is the answer the form shows on the model field, not a request the page got wrong |

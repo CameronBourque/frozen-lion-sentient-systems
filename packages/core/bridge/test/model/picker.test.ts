@@ -9,7 +9,7 @@ import type { ListResult, ModelInfo } from "../../src/model/list-models.js";
 import type { FactsResult } from "../../src/model/model-facts.js";
 import { modelLists } from "../../src/control/model-lists.js";
 import { type PickOptions, type PickResult, type PickerIo, pickModel, savedModelWarning } from "../../src/model/picker.js";
-import type { CallModeSupport, ModeSupport, Ready, SignInChoice, SignInResult } from "../../src/model/providers/provider.js";
+import type { CallModeSupport, ModeSupport, Ready, SignInChoice } from "../../src/model/providers/provider.js";
 import type { SetupChoice } from "../../src/model/setup.js";
 import { providersListing, realProviders } from "./fake-providers.js";
 
@@ -100,7 +100,7 @@ function scriptedIo(rows: (number | undefined)[], list: ListResult | ListResult[
 // A plan mode for openai only, and the control layer's sign-in, which records
 // each sign-in with its keep. A sign-in that works makes the plan ready, as
 // saving the tokens does.
-function withPlan(io: PickerIo, ready: boolean, signedIn: SignInResult = { ok: true }): string[] {
+function withPlan(io: PickerIo, ready: boolean, signedIn: { ok: boolean } = { ok: true }): string[] {
 	const signIns: string[] = [];
 	let isReady = ready;
 	const plan: CallModeSupport = {
@@ -307,14 +307,14 @@ describe("pickModel", () => {
 			expect(signIns).toEqual([]);
 		});
 
-		test("warns when the sign-in fails, and doesn't offer the saved model", async () => {
+		test("asks what now when the sign-in fails, leaves its warning to the control layer, and doesn't offer the saved model", async () => {
 			const saved: ModelSetting = { mode: "subscription", provider: "openai", id: "model-a", effort: "", price: NO_PRICE };
 			const { io, asked, warnings } = scriptedIo([0, 1, 2], MODELS, TOOL_FACTS, [1]);
 
-			withPlan(io, false, { ok: false, error: "The browser never came back" });
+			withPlan(io, false, { ok: false });
 
 			expect(await pick(configWith([], saved), io)).toEqual({ result: "cancelled" });
-			expect(warnings).toEqual(["The browser never came back"]);
+			expect(warnings).toEqual([]);
 			expect(asked[2]).toEqual({ title: "What now?", labels: ["Try again", "Pick another run mode", "Quit"], start: 0 });
 		});
 

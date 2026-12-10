@@ -4,7 +4,7 @@
 
 import type { Config, Provider } from "../config.js";
 import type { Ask } from "./menu.js";
-import type { ModeSupport, PlanLogin, ProviderDef, Ready, RunMode, SignInChoice, SignInResult } from "./providers/provider.js";
+import type { ModeSupport, PlanLogin, ProviderDef, Ready, RunMode, SignInChoice } from "./providers/provider.js";
 import { runModeLabel } from "./providers/provider.js";
 import { type ModelList, type ModelOption, type RunModeOption, type SetupChoice, checkSetup, setupOptions, signInOptions } from "./setup.js";
 
@@ -18,8 +18,9 @@ export interface PickerIo {
 	// The control layer's modelOptions, which logs the list's warnings and
 	// keeps the list for the setup that applies the pick.
 	listModels: ModelList;
-	// The control layer's signIn, which saves keep and signs in to the plan.
-	signIn: (provider: Provider, options: { keep: boolean }) => Promise<SignInResult>;
+	// The control layer's signIn, which saves keep, signs in to the plan, and
+	// logs why a sign-in failed.
+	signIn: (provider: Provider, options: { keep: boolean }) => Promise<{ ok: boolean }>;
 	warn: (text: string) => void;
 	// Says why the picker skipped a menu, for the debug log.
 	debug: (event: string, text: string) => void;
@@ -189,7 +190,7 @@ async function pickRunMode(picking: Picking): Promise<PickResult> {
 // is signed in already asks only while no answer is saved, since the sign-in
 // saves one. With none, the question starts on No, as the window's checkbox
 // starts off.
-async function signInTo({ config, io }: Picking, provider: Provider, signedIn: boolean): Promise<SignInResult | "interrupted"> {
+async function signInTo({ config, io }: Picking, provider: Provider, signedIn: boolean): Promise<{ ok: boolean } | "interrupted"> {
 	const saved = config.keepPlanSignIn === true;
 	const asks = !signedIn || config.keepPlanSignIn === "";
 	const keep = asks ? await askFor(io, KEEP_QUESTION, [true, false], KEEP_LABELS, saved) : saved;
@@ -218,8 +219,6 @@ async function pickProvider(picking: Picking, runMode: RunMode): Promise<PickRes
 	}
 
 	if (signedIn?.ok === false) {
-		io.warn(signedIn.error);
-
 		return pickAfterFailure(picking, runMode);
 	}
 
