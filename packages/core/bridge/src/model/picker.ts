@@ -183,11 +183,15 @@ async function pickRunMode(picking: Picking): Promise<PickResult> {
 	return pickProvider(picking, run.mode);
 }
 
-// Asks whether to keep the sign-in only while the config file has no answer,
-// since the sign-in saves it. The question starts on No, as the window's
-// checkbox starts off.
-async function signInTo({ config, io }: Picking, provider: Provider): Promise<SignInResult | "interrupted"> {
-	const keep = config.keepPlanSignIn === "" ? await askFor(io, KEEP_QUESTION, [true, false], KEEP_LABELS, false) : config.keepPlanSignIn;
+// Asks whether to keep the sign-in each time the browser opens for it,
+// starting on the saved answer, so the user can change it there. A plan that
+// is signed in already asks only while no answer is saved, since the sign-in
+// saves one. With none, the question starts on No, as the window's checkbox
+// starts off.
+async function signInTo({ config, io }: Picking, provider: Provider, signedIn: boolean): Promise<SignInResult | "interrupted"> {
+	const saved = config.keepPlanSignIn === true;
+	const asks = !signedIn || config.keepPlanSignIn === "";
+	const keep = asks ? await askFor(io, KEEP_QUESTION, [true, false], KEEP_LABELS, saved) : saved;
 
 	return keep === undefined ? "interrupted" : io.signIn(provider, { keep });
 }
@@ -205,8 +209,8 @@ async function pickProvider(picking: Picking, runMode: RunMode): Promise<PickRes
 		return INTERRUPTED;
 	}
 
-	const { mode } = offered[names.indexOf(provider)];
-	const signedIn = mode.signIn === undefined ? undefined : await signInTo(picking, provider);
+	const { mode, ready } = offered[names.indexOf(provider)];
+	const signedIn = mode.signIn === undefined ? undefined : await signInTo(picking, provider, ready);
 
 	if (signedIn === "interrupted") {
 		return INTERRUPTED;

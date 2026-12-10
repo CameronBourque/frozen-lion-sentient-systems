@@ -45,7 +45,7 @@ The window adds what the console doesn't ask:
 - **ChatGPT sign-in.** The [sign-in](../run-modes/subscription-token.md) opens the browser as it does today, and the window shows that it waits for it. Once it ends, the form lists the models.
 - **Keep me signed in.** A checkbox at the sign-in, off by default. When it is off, the bridge keeps the plan tokens in memory only, and you sign in on each start of the bridge. The config file remembers the answer.
 
-  The console's picker asks the same question while the config file has no answer, as its [sign-in](../picker/sign-in.md#browser-sign-in) says.
+  The console's picker asks the same question before each sign-in that opens the browser, as its [sign-in](../picker/sign-in.md#browser-sign-in) says.
 
 ## Decisions
 

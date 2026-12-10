@@ -25,8 +25,8 @@ const TOOL_FACTS: FactsResult = {
 	facts: Object.fromEntries(["anthropic", "openai", "google"].flatMap((provider) => [[`${provider}/model-a`, TOOLS], [`${provider}/model-b`, TOOLS]])),
 };
 
-// The config file has an answer on keeping a plan's sign-in, so only the
-// tests of the question ask it.
+// The config file has an answer on keeping a plan's sign-in, so a plan that
+// is signed in signs in with no question.
 function configWith(keys: string[], model: ModelSetting = NO_MODEL): Config {
 	return {
 		schemaVersion: 2,
@@ -244,7 +244,7 @@ describe("pickModel", () => {
 		});
 
 		test("asks before signing in, with the sign-in row, even for one provider", async () => {
-			const { io, asked } = scriptedIo([0, 0, 0], MODELS, TOOL_FACTS, [1]);
+			const { io, asked } = scriptedIo([0, 1, 0, 0], MODELS, TOOL_FACTS, [1]);
 			const signIns = withPlan(io, false);
 
 			expect(await pickModel(configWith([]), io)).toMatchObject({ result: "picked", choice: { mode: "subscription", provider: "openai" } });
@@ -261,7 +261,7 @@ describe("pickModel", () => {
 			expect(signIns).toEqual(["openai false"]);
 		});
 
-		test("asks whether to keep the sign-in while the config file has no answer, starting on No", async () => {
+		test("asks whether to keep the sign-in before the browser opens, starting on No with no answer saved", async () => {
 			const { io, asked } = scriptedIo([0, 0, 0, 0], MODELS, TOOL_FACTS, [1]);
 			const signIns = withPlan(io, false);
 
@@ -270,13 +270,22 @@ describe("pickModel", () => {
 			expect(signIns).toEqual(["openai true"]);
 		});
 
-		test("signs in with the saved answer, and asks nothing", async () => {
-			const { io, asked } = scriptedIo([0, 0, 0], MODELS, TOOL_FACTS, [1]);
+		test("asks again each time the browser opens, starting on the saved answer, which the user can change", async () => {
+			const { io, asked } = scriptedIo([0, 1, 0, 0], MODELS, TOOL_FACTS, [1]);
 			const signIns = withPlan(io, false);
 
 			await pickModel({ ...configWith([]), keepPlanSignIn: true }, io);
-			expect(asked.map(({ title }) => title)).toEqual(["Provider", "openai model", "Effort"]);
-			expect(signIns).toEqual(["openai true"]);
+			expect(asked[1]).toMatchObject({ title: "Keep me signed in on this computer?", start: 0 });
+			expect(signIns).toEqual(["openai false"]);
+		});
+
+		test("asks a signed-in plan only while no answer is saved", async () => {
+			const { io, asked } = scriptedIo([1, 0, 0], MODELS, TOOL_FACTS, [1]);
+			const signIns = withPlan(io, true);
+
+			await pickModel({ ...configWith([]), keepPlanSignIn: "" }, io);
+			expect(asked.map(({ title }) => title)).toEqual(["Keep me signed in on this computer?", "openai model", "Effort"]);
+			expect(signIns).toEqual(["openai false"]);
 		});
 
 		test("stops on Ctrl+C at the question, and doesn't sign in", async () => {
@@ -289,13 +298,13 @@ describe("pickModel", () => {
 
 		test("warns when the sign-in fails, and doesn't offer the saved model", async () => {
 			const saved: ModelSetting = { mode: "subscription", provider: "openai", id: "model-a", effort: "", price: NO_PRICE };
-			const { io, asked, warnings } = scriptedIo([0, 2], MODELS, TOOL_FACTS, [1]);
+			const { io, asked, warnings } = scriptedIo([0, 1, 2], MODELS, TOOL_FACTS, [1]);
 
 			withPlan(io, false, { ok: false, error: "The browser never came back" });
 
 			expect(await pickModel(configWith([], saved), io)).toEqual({ result: "cancelled" });
 			expect(warnings).toEqual(["The browser never came back"]);
-			expect(asked[1]).toEqual({ title: "What now?", labels: ["Try again", "Pick another run mode", "Quit"], start: 0 });
+			expect(asked[2]).toEqual({ title: "What now?", labels: ["Try again", "Pick another run mode", "Quit"], start: 0 });
 		});
 
 		test("shows no prices on a plan, with no warning", async () => {
