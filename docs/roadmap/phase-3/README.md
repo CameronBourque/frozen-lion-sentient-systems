@@ -39,32 +39,33 @@ The `#` column sets the order, and a step's file has no number. A step is one pu
 | 11 | Session limits | Limits counted over the session, the run limits renamed to session limits, a turn count in the config file, and saving limits | `feat(core): count limits over the session and save them` | Done. See [control.md](done/control.md#session-limits) |
 | 12 | Keep me signed in | The setting, plan tokens in memory only, the sign-in as a setup action, and the console's question | `feat(core): ask before keeping a ChatGPT sign-in` | Done. See [setup.md](done/setup.md#keep-me-signed-in) |
 | 13 | [Connection](connection.md) | The built-in agent or MCP, chosen while the bridge runs, and the MCP server's state | `feat(core): choose the built-in agent or MCP while the bridge runs` | |
-| 14 | [Launch flags](launch-flags.md) | Drop `--turns`, `--mcp`, and runs with no terminal, and hide `--end-turn-only` | `feat(core)!: drop --turns, --mcp, and runs with no terminal` | |
-| 15 | [Window routes](window-routes.md) | Setup, connection, sign-in, and saved limits over the control API | `feat(core): set up the agent over the control API` | |
-| 16 | [App shell](app-shell.md) | The Tauri app, its sidecar, the tray, the Rust pins, and the build script | `feat(core): add the bridge window app` | |
-| 17 | [App CI](app-ci.md) | Rust checks and the Windows build in CI, and the Rust rules | `ci: check and build the bridge window app` | |
-| 18 | [Window main screen](window-main-screen.md) | The page build, the event reader, the header, and the feed | `feat(core): show the run in the bridge window` | |
-| 19 | [Window sidebar](window-sidebar.md) | The sidebar, and its Setup and Limits frames | `feat(core): add the bridge window sidebar` | |
-| 20 | [Window main menu](window-main-menu.md) | The **Main menu**, the **Connection** frame, and the MCP configuration | `feat(core): choose the connection in the bridge window` | |
-| 21 | [Window setup](window-setup.md) | The setup form, its run modes, and the sign-in | `feat(core): set up the agent in the bridge window` | |
-| 22 | [Full-screen console layout](console-screen.md) | The alternate screen, the header, pane, and footer, resizing, and the fallback | `feat(core): draw the console on the full screen` | |
-| 23 | [Console log pane](console-log-pane.md) | Filling and following the pane, scrolling, and the more-above and more-below rows | `feat(core): scroll the full-screen console's log lines` | |
-| 24 | [Console header](console-header.md) | The phase, the model, the turn, and each limit as played over the limit | `feat(core): show the run status in the full-screen console's header` | |
-| 25 | [Console screens](console-screens.md) | The **Limits** screen and the setup menus in the pane, and one key reader | `feat(core): show the menus in the full-screen console's pane` | |
-| 26 | [Console main menu](console-main-menu.md) | The **Main menu**, the MCP screens, and Esc | `feat(core): add the console main menu` | |
-| 27 | [Installer](installer.md) | The NSIS installer, the app's version, and the first release for other people | `feat(core): release the bridge window installer` | |
-| 28 | [Phase 3 gate](gate.md) | Pass the gate, and measure the window with the game running | `docs: record the phase 3 gate` | |
-| 29 | [Close out phase 3](close-out.md) | Update the docs, and release core | `docs: close phase 3` | |
+| 14 | [MCP client formats](mcp-formats.md) | The MCP configuration in each client's format | `feat(core): give the MCP configuration for more clients` | |
+| 15 | [Launch flags](launch-flags.md) | Drop `--turns`, `--mcp`, and runs with no terminal, and hide `--end-turn-only` | `feat(core)!: drop --turns, --mcp, and runs with no terminal` | |
+| 16 | [Window routes](window-routes.md) | Setup, connection, sign-in, and saved limits over the control API | `feat(core): set up the agent over the control API` | |
+| 17 | [App shell](app-shell.md) | The Tauri app, its sidecar, the tray, the Rust pins, and the build script | `feat(core): add the bridge window app` | |
+| 18 | [App CI](app-ci.md) | Rust checks and the Windows build in CI, and the Rust rules | `ci: check and build the bridge window app` | |
+| 19 | [Window main screen](window-main-screen.md) | The page build, the event reader, the header, and the feed | `feat(core): show the run in the bridge window` | |
+| 20 | [Window sidebar](window-sidebar.md) | The sidebar, and its Setup and Limits frames | `feat(core): add the bridge window sidebar` | |
+| 21 | [Window main menu](window-main-menu.md) | The **Main menu**, the **Connection** frame, and the MCP configuration | `feat(core): choose the connection in the bridge window` | |
+| 22 | [Window setup](window-setup.md) | The setup form, its run modes, and the sign-in | `feat(core): set up the agent in the bridge window` | |
+| 23 | [Full-screen console layout](console-screen.md) | The alternate screen, the header, pane, and footer, resizing, and the fallback | `feat(core): draw the console on the full screen` | |
+| 24 | [Console log pane](console-log-pane.md) | Filling and following the pane, scrolling, and the more-above and more-below rows | `feat(core): scroll the full-screen console's log lines` | |
+| 25 | [Console header](console-header.md) | The phase, the model, the turn, and each limit as played over the limit | `feat(core): show the run status in the full-screen console's header` | |
+| 26 | [Console screens](console-screens.md) | The **Limits** screen and the setup menus in the pane, and one key reader | `feat(core): show the menus in the full-screen console's pane` | |
+| 27 | [Console main menu](console-main-menu.md) | The **Main menu**, the MCP screens, and Esc | `feat(core): add the console main menu` | |
+| 28 | [Installer](installer.md) | The NSIS installer, the app's version, and the first release for other people | `feat(core): release the bridge window installer` | |
+| 29 | [Phase 3 gate](gate.md) | Pass the gate, and measure the window with the game running | `docs: record the phase 3 gate` | |
+| 30 | [Close out phase 3](close-out.md) | Update the docs, and release core | `docs: close phase 3` | |
 
 These steps depend on others:
 
 - The setup command needs the setup module and the actions in the status. No start at launch and keep me signed in need the setup command.
 - Session limits need the actions in the status.
-- The connection needs no start at launch. The launch flags need the connection and session limits.
+- The connection needs no start at launch. The MCP client formats need the connection. The launch flags need the connection and session limits.
 - The window routes need session limits, keep me signed in, and the connection.
 - The app shell needs only the control API, so it can run beside the steps before it. App CI follows it.
-- The window main screen needs app CI and the actions in the status. The window sidebar needs the main screen and the window routes, and the window main menu and window setup follow it in order.
-- The full-screen console layout needs the launch flags. The console log pane, the console header, the console screens, and the console main menu follow it in order. They need none of the window steps, so they can run beside them.
+- The window main screen needs app CI and the actions in the status. The window sidebar needs the main screen and the window routes, and the window main menu and window setup follow it in order. The window main menu also needs the MCP client formats.
+- The full-screen console layout needs the launch flags. The console log pane, the console header, the console screens, and the console main menu follow it in order. The console main menu also needs the MCP client formats. They need none of the window steps, so they can run beside them.
 - The installer needs app CI, and the gate needs every step before it.
 
 ## Commits and pull requests
