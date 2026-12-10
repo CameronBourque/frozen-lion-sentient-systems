@@ -9,6 +9,7 @@ import { sessionLimits } from "../../../src/control/limits.js";
 import { actionsFor } from "../../../src/control/actions.js";
 import type { RunStatus } from "../../../src/control/runs.js";
 import { Logger } from "../../../src/log.js";
+import type { ModelOptions, RunModeOption, SignInOption } from "../../../src/model/setup.js";
 
 const TOKEN = "0123456789abcdef0123456789abcdef";
 const STATUS: RunStatus = {
@@ -30,6 +31,11 @@ const STATUS: RunStatus = {
 	},
 };
 
+const SETUP_OPTIONS: RunModeOption[] = [{ mode: "api-key", label: "API key", providers: [{ name: "openai", ready: { ok: true } }] }];
+const SIGN_IN_OPTIONS: SignInOption[] = [{ choice: "plan", label: "Claude plan", ready: { ok: true } }, { choice: "api-key", label: "API key", ready: { ok: false, reason: "No API key for anthropic" } }];
+const MODEL_OPTIONS: ModelOptions = { ok: false, error: "No API key for openai", warnings: [] };
+const CHOICE = { mode: "api-key", provider: "openai", id: "model-a", effort: "low" } as const;
+
 interface Reply {
 	status: number | undefined;
 	headers: IncomingHttpHeaders;
@@ -39,7 +45,8 @@ interface Reply {
 type FakeControl = ControlCalls & { statusListeners: Set<(status: RunStatus) => void> };
 
 // Each call is a spy, and the limits are real, so a refused value gets the
-// control layer's own message. statusListeners holds the onStatus listeners.
+// control layer's own message. The option reads answer with the options above,
+// and a setup applies. statusListeners holds the onStatus listeners.
 function fakeControl(): FakeControl {
 	const limits = sessionLimits(DEFAULT_LIMITS);
 	const statusListeners = new Set<(status: RunStatus) => void>();
@@ -59,6 +66,10 @@ function fakeControl(): FakeControl {
 		quit: vi.fn(() => Promise.resolve()),
 		setLimits: vi.fn(limits.setLimits),
 		useConfigValue: vi.fn(),
+		setupOptions: vi.fn(() => SETUP_OPTIONS),
+		signInOptions: vi.fn(() => Promise.resolve(SIGN_IN_OPTIONS)),
+		modelOptions: vi.fn(() => Promise.resolve(MODEL_OPTIONS)),
+		applySetup: vi.fn(() => Promise.resolve({ ok: true as const })),
 	};
 }
 
@@ -178,6 +189,66 @@ describe("startControlHttp", () => {
 		expect(control[name]).toHaveBeenCalledWith(...args);
 	});
 
+	test.each([
+		["/setup-options", "setupOptions", [], SETUP_OPTIONS],
+		["/sign-in-options?mode=agent-sdk&provider=anthropic", "signInOptions", [{ mode: "agent-sdk", provider: "anthropic" }], SIGN_IN_OPTIONS],
+		["/models?mode=api-key&provider=openai", "modelOptions", [{ mode: "api-key", provider: "openai" }], MODEL_OPTIONS],
+		["/models?mode=agent-sdk&provider=anthropic&signIn=plan", "modelOptions", [{ mode: "agent-sdk", provider: "anthropic", signIn: "plan" }], MODEL_OPTIONS],
+	] as const)("answers GET %s with the control layer's %s", async (path, name, args, value) => {
+		const reply = await call("GET", path);
+
+		expect(reply.status).toBe(200);
+		expect(JSON.parse(reply.body)).toEqual(value);
+		expect(control[name]).toHaveBeenCalledWith(...args);
+	});
+
+	test.each([
+		["/sign-in-options?mode=api-key", /^provider: /],
+		["/models?mode=api-key&provider=openai&signIn=browser", /^signIn: /],
+		["/models?mode=api-key&provider=openai&effort=low", /^effort: Unknown field$/],
+		["/setup-options?mode=api-key", /^mode: Unknown field$/],
+	])("refuses a query of the wrong shape at GET %s", async (path, message) => {
+		const reply = await call("GET", path);
+
+		expect(reply.status).toBe(400);
+		expect(JSON.parse(reply.body)).toEqual({ errors: [expect.stringMatching(message) as unknown] });
+		expect(control.modelOptions).not.toHaveBeenCalled();
+	});
+
+	// save is false when the body leaves it out.
+	test.each([
+		{ ...CHOICE, save: true },
+		CHOICE,
+		{ ...CHOICE, mode: "agent-sdk", provider: "anthropic", signIn: "api-key", save: false },
+	])("applies the setup at POST /setup with %j once it is checked", async (body) => {
+		const { save = false, ...choice } = body as typeof body & { save?: boolean };
+		const reply = await post("/setup", body);
+
+		expect(reply.status).toBe(200);
+		expect(JSON.parse(reply.body)).toEqual(STATUS);
+		expect(control.applySetup).toHaveBeenCalledWith(choice, { save });
+	});
+
+	test("refuses a setup the control layer refuses, with the field each error is about", async () => {
+		vi.mocked(control.applySetup).mockResolvedValueOnce({ ok: false, errors: ["No API key for openai"], problems: { provider: "No API key for openai" } });
+
+		const reply = await post("/setup", CHOICE);
+
+		expect(reply.status).toBe(400);
+		expect(JSON.parse(reply.body)).toEqual({ errors: ["No API key for openai"], problems: { provider: "No API key for openai" } });
+	});
+
+	test("answers a call that throws with 500, logs it, and keeps serving", async () => {
+		vi.mocked(control.applySetup).mockRejectedValueOnce(new Error("lost"));
+
+		const reply = await post("/setup", CHOICE);
+
+		expect(reply.status).toBe(500);
+		expect(JSON.parse(reply.body)).toEqual({ errors: ["Error: lost"] });
+		expect(console.error).toHaveBeenCalledWith(expect.stringContaining("The control API couldn't answer POST /setup: Error: lost"));
+		expect((await call("GET", "/status")).status).toBe(200);
+	});
+
 	test("quits once the reply has gone out", async () => {
 		const reply = await post("/quit");
 
@@ -200,6 +271,9 @@ describe("startControlHttp", () => {
 		["/limits", { retriesPerAction: 2 }, /^retriesPerAction: Unknown field$/],
 		["/use-config-value", { name: "retriesPerAction" }, /^name: /],
 		["/start", { now: true }, /^now: Unknown field$/],
+		["/setup", { mode: "api-key", provider: "openai", effort: "low" }, /^id: /],
+		["/setup", { ...CHOICE, effort: "extreme" }, /^effort: /],
+		["/setup", { ...CHOICE, save: "yes" }, /^save: /],
 	])("refuses a body of the wrong shape at POST %s", async (path, body, message) => {
 		const reply = await post(path, body);
 
@@ -207,6 +281,7 @@ describe("startControlHttp", () => {
 		expect(JSON.parse(reply.body)).toEqual({ errors: [expect.stringMatching(message) as unknown] });
 		expect(control.setLimits).not.toHaveBeenCalled();
 		expect(control.start).not.toHaveBeenCalled();
+		expect(control.applySetup).not.toHaveBeenCalled();
 	});
 
 	test("refuses a body that isn't JSON", async () => {

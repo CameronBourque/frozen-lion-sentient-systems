@@ -16,7 +16,7 @@ import type { MemorySource } from "../mcp/context.js";
 import { localPlayer } from "../mcp/player.js";
 import type { FactsResult } from "../model/model-facts.js";
 import { type ProviderDef, type SignInResult, runModeLabel } from "../model/providers/provider.js";
-import type { ModelList, SetupChoice, SetupProblems } from "../model/setup.js";
+import { type ListedFor, type ModelList, type RunModeOption, type SetupChoice, type SetupProblems, type SignInOption, setupOptions, signInOptions } from "../model/setup.js";
 import type { TunerClient } from "../tuner/client.js";
 import { type Action, type ActionName, type Actions, actionsFor } from "./actions.js";
 import { type LimitChanges, type LimitName, type LimitsStatus, type SessionLimits, type SetLimitsResult, sessionLimits } from "./limits.js";
@@ -88,11 +88,12 @@ export type ApplySetupResult =
 	| { ok: true }
 	| { ok: false; errors: string[]; problems: SetupProblems };
 
-// Each call but ready, status, onStatus, onEvent, and modelOptions does
+// Each call but ready, status, onStatus, onEvent, and the option reads does
 // nothing while its action in the status doesn't act, and setLimits,
-// applySetup, connect, and toMainMenu return the action's reason. modelOptions
-// reads a provider's models for the menus and the form, from the lists that
-// applySetup checks against too. connect chooses who plays the turns,
+// applySetup, connect, and toMainMenu return the action's reason. The option
+// reads, setupOptions, signInOptions, and modelOptions, give the menus and the
+// form their choices. modelOptions reads from the lists that applySetup checks
+// against too. connect chooses who plays the turns,
 // and toMainMenu chooses none, and both keep the applied setup. applySetup
 // checks a choice and applies it for the next start, and saves its model to
 // the config file with save. setLimits
@@ -117,6 +118,8 @@ export interface Control extends Pick<SessionLimits, "useConfigValue"> {
 	quit: (reason: string) => Promise<void>;
 	applySetup: (choice: SetupChoice, options: { save: boolean }) => Promise<ApplySetupResult>;
 	signIn: (provider: Provider, options: { keep: boolean }) => Promise<SignInResult>;
+	setupOptions: () => RunModeOption[];
+	signInOptions: (picked: Pick<ListedFor, "mode" | "provider">) => Promise<SignInOption[]>;
 	modelOptions: ModelList;
 	status: () => RunStatus;
 	onStatus: (listener: (status: RunStatus) => void) => () => void;
@@ -538,5 +541,12 @@ export function createControl(context: ControlContext): Control {
 		}
 	};
 
-	return { ready, connect, toMainMenu, start, stop, pause, resume, quit, applySetup, signIn, modelOptions: lists.read, status, onStatus, onEvent, setLimits, useConfigValue };
+	// The setup module's options, with the config file and the providers.
+	const options: Pick<Control, "setupOptions" | "signInOptions" | "modelOptions"> = {
+		setupOptions: () => setupOptions(config, context.providers),
+		signInOptions: ({ mode, provider }) => signInOptions(config, context.providers, mode, provider),
+		modelOptions: lists.read,
+	};
+
+	return { ready, connect, toMainMenu, start, stop, pause, resume, quit, applySetup, signIn, ...options, status, onStatus, onEvent, setLimits, useConfigValue };
 }

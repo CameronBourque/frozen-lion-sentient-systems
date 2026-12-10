@@ -40,7 +40,7 @@ The picker's model menu, the window's form, and `applySetup` all read through it
 
 ## Form
 
-The window starts on setup, with one form that reads the [setup module](../../picker/setup-module.md), as the console's [picker](../../picker/README.md) does:
+The window starts on setup, with one form that reads the [setup module](../../picker/setup-module.md) through the control layer's option reads and the [control API](control-api.md), as the console's [picker](../../picker/README.md) does:
 
 - The run modes and their providers come from `setupOptions`. A provider that isn't ready shows its reason.
 - In a mode with a plan login, the sign-in choices come from `signInOptions` once the provider is picked.

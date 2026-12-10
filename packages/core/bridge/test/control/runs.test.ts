@@ -1212,6 +1212,15 @@ function countingLists(given: ProviderDef[]): { providers: ProviderDef[]; lists:
 	return { providers, lists: () => lists };
 }
 
+describe("setupOptions and signInOptions", () => {
+	test("list the run modes and providers, and a provider's sign-ins, with the MCP connection too", async () => {
+		const { control: runs } = control({ connection: "mcp", endTurnOnly: false });
+
+		expect(runs.setupOptions().find(({ mode }) => mode === "api-key")?.providers).toContainEqual({ name: "openai", ready: { ok: true }, signIn: undefined });
+		expect(await runs.signInOptions({ mode: "api-key", provider: "openai" })).toEqual([]);
+	});
+});
+
 describe("modelOptions", () => {
 	test("gives the menu the list that the setup then checks against, so a pick fetches it once", async () => {
 		const counted = countingLists(readyOpenAi());
