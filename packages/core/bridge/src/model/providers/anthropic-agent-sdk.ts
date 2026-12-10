@@ -1,6 +1,6 @@
 // Anthropic's Agent SDK run mode: the SDK checks the login and lists the
 // models, and the Agent SDK runner plays the turns.
-// docs/design/core/anthropic-agent-sdk-runner.md has the design.
+// docs/design/core/run-modes/anthropic-agent-sdk-runner.md has the design.
 
 import { type AccountInfo, type ModelInfo as SdkModel, type Options, type SDKUserMessage, query as sdkQuery } from "@anthropic-ai/claude-agent-sdk";
 import { type QueryFunction, anthropicAgentSdkRunner } from "../../agents/runners/anthropic-agent-sdk-runner.js";

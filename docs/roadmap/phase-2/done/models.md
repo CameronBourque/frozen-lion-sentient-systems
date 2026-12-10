@@ -10,7 +10,7 @@ It added the model client, which calls Anthropic, OpenAI, or Google through the 
 
 Each model's price, tool support, and effort levels come from OpenRouter's public model list. Each call logs its tokens and cost, and retries a rate limit or a server error. `npm run ask` returned a tool call from each provider, and a refused key named its config field.
 
-- The client, the providers, the model list, the failures, and `npm run ask` are in [design/core/model-client.md](../../../design/core/model-client.md). The picker and the prices are in [design/core/picker.md](../../../design/core/picker.md).
+- The client, the providers, the model list, the failures, and `npm run ask` are in [design/core/model-client.md](../../../design/core/model-client.md). The picker and the prices are in [design/core/picker/](../../../design/core/picker/README.md).
 - The `providers` and `model` fields, and the environment variables that fill a blank key, are in [design/core/settings.md](../../../design/core/settings.md).
 
 ## Run mode menu
@@ -23,8 +23,8 @@ A mode that no provider has reads `(not available yet)`. **What now?** gained **
 
 `npm run ask` passed every case in a terminal on 2026-11-23.
 
-- The provider files and the menu's rules are in [design/core/run-modes.md](../../../design/core/run-modes.md#providers).
-- The menus, in order, are in [design/core/picker.md](../../../design/core/picker.md#menus).
+- The provider files and the menu's rules are in [design/core/run-modes/providers.md](../../../design/core/run-modes/providers.md).
+- The menus, in order, are in [design/core/picker/menus.md](../../../design/core/picker/menus.md).
 
 ## ChatGPT plan
 
@@ -38,8 +38,8 @@ On 2026-11-25, `npm run ask` signed in on a ChatGPT Plus plan, listed the plan's
 
 In the API key mode it printed the tool call for Anthropic. OpenAI and Google wait for an API key to check.
 
-- The sign-in, the tokens, the refresh, and the calls are in [design/core/subscription-token.md](../../../design/core/subscription-token.md).
-- The credential, `subscriptionMode`, and the picker's sign-in row are in [design/core/run-modes.md](../../../design/core/run-modes.md#providers).
+- The sign-in, the tokens, the refresh, and the calls are in [design/core/run-modes/subscription-token.md](../../../design/core/run-modes/subscription-token.md).
+- The credential, `subscriptionMode`, and the picker's sign-in row are in [design/core/run-modes/providers.md](../../../design/core/run-modes/providers.md).
 - The failure kinds are in [design/core/model-client.md](../../../design/core/model-client.md#failures), and `auth/` is in [design/core/settings.md](../../../design/core/settings.md).
 - The live check's results are in [findings/plan-access/openai.md](../../../findings/plan-access/openai.md#results), and the license and why are in [design/distribution.md](../../../design/distribution.md).
 
@@ -54,7 +54,7 @@ The saved model now keeps the run mode it was picked in, as `model.mode`. After 
 On 2026-11-25, `npm run ask` named a refused OpenAI key's config field, and **Use** ran the saved plan model on the plan. The xAI list and a Grok call wait for an xAI API key to check.
 
 - The xAI lister is in [design/core/model-client.md](../../../design/core/model-client.md#model-lists), and its key is in [design/core/settings.md](../../../design/core/settings.md).
-- The saved run mode and **Use** are in [design/core/run-modes.md](../../../design/core/run-modes.md#picker), and the menus are in [design/core/picker.md](../../../design/core/picker.md#menus).
+- The saved run mode and **Use** are in [design/core/run-modes/run-mode-menu.md](../../../design/core/run-modes/run-mode-menu.md), and the menus are in [design/core/picker/menus.md](../../../design/core/picker/menus.md).
 
 ## Anthropic Agent SDK runner
 
@@ -70,6 +70,6 @@ On 2026-11-28, a local build with the flag on played turns on `haiku` with an AP
 
 The SDK listed no built-in tool, an `AGENTS.md` in the memory folder never reached the model, and Ctrl+C during a turn exited within 6 seconds.
 
-- The runners and their shared steps are in [design/agents/turn-loop/](../../../design/agents/turn-loop/README.md#runners), and each mode's runner in [design/core/run-modes.md](../../../design/core/run-modes.md#runners).
-- The SDK's options, hooks, spend, sign-in, and flag are in [design/core/anthropic-agent-sdk-runner.md](../../../design/core/anthropic-agent-sdk-runner.md), and the **Sign-in** menu in [design/core/picker.md](../../../design/core/picker.md#plan-login).
+- The runners and their shared steps are in [design/agents/turn-loop/](../../../design/agents/turn-loop/README.md#runners), and each mode's runner in [design/core/run-modes/runners.md](../../../design/core/run-modes/runners.md).
+- The SDK's options, hooks, spend, sign-in, and flag are in [design/core/run-modes/anthropic-agent-sdk-runner.md](../../../design/core/run-modes/anthropic-agent-sdk-runner.md), and the **Sign-in** menu in [design/core/picker/sign-in.md](../../../design/core/picker/sign-in.md#plan-login).
 - The tools check and the live turns are in [findings/plan-access/anthropic.md](../../../findings/plan-access/anthropic.md#results). The AGENTS.md check used a marker word in place of the input tokens, which varied with each turn's calls.

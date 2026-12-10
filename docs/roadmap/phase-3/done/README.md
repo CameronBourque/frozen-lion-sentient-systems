@@ -6,4 +6,4 @@ The steps of [phase 3](../README.md) that are done, each with the pull request i
 | --- | --- |
 | [control.md](control.md) | The run lifecycle, the limit overrides, the control API, the actions in the status, and the session limits |
 | [console.md](console.md) | The console keys, the console limits menu, and the console key line |
-| [setup.md](setup.md) | The setup module, the setup command, and no start at launch |
+| [setup.md](setup.md) | The setup module, the setup command, no start at launch, and keep me signed in |

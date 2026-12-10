@@ -1,6 +1,6 @@
 // Plays an Anthropic agent's turn in the Agent SDK run mode. The SDK runs its
 // own tool loop, and its hooks play each call through the shared steps.
-// docs/design/core/anthropic-agent-sdk-runner.md has the design.
+// docs/design/core/run-modes/anthropic-agent-sdk-runner.md has the design.
 
 import fs from "node:fs";
 import type { ApiKeySource, EffortLevel, HookCallback, HookInput, HookJSONOutput, Options, PostToolUseFailureHookInput, PostToolUseHookInput, PreToolUseHookInput, SDKAssistantMessage, SDKMessage, SDKResultMessage, SDKSystemMessage, SDKUserMessage } from "@anthropic-ai/claude-agent-sdk";
@@ -121,7 +121,7 @@ async function runQuery(query: QueryFunction, model: AgentSdkModel, sdkRun: SdkR
 }
 
 // The options keep the SDK to the bridge's tools and prompt, as
-// docs/design/core/run-modes.md#parity-check says.
+// docs/design/core/run-modes/runners.md#parity-check says.
 function queryOptions(sdkRun: SdkRun, { id, effort, env }: AgentSdkModel, url: string, abortController: AbortController): Options {
 	const { agent } = sdkRun.run;
 

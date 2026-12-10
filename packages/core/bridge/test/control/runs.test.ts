@@ -15,7 +15,8 @@ import type { CoreEvent } from "../../src/events.js";
 import { Logger } from "../../src/log.js";
 import type { FactsResult } from "../../src/model/model-facts.js";
 import type { SetupChoice } from "../../src/model/setup.js";
-import type { CallModeSupport, ProviderDef } from "../../src/model/providers/provider.js";
+import type { SecretResult } from "../../src/model/providers/mode.js";
+import type { CallModeSupport, ProviderDef, SignIn } from "../../src/model/providers/provider.js";
 import { TunerClient } from "../../src/tuner/client.js";
 import { answerStash } from "../mcp/tools.js";
 import { configWithKeys, realProviders } from "../model/fake-providers.js";
@@ -634,7 +635,7 @@ describe("actions", () => {
 		await runs.start();
 		runs.pause();
 
-		expect(actions).toEqual([actionsFor({ session: "ready", phase: "running", setup: "applied" }), actionsFor({ session: "ready", phase: "paused", setup: "applied" })]);
+		expect(actions).toEqual([actionsFor({ session: "ready", phase: "running", setup: "applied", signIn: "none" }), actionsFor({ session: "ready", phase: "paused", setup: "applied", signIn: "none" })]);
 	});
 });
 
@@ -644,7 +645,7 @@ describe("status", () => {
 		const phases: string[] = [];
 		const noLimits = { values: { turnsPerSession: -1, tokensPerTurn: -1, tokensPerSession: -1, costPerTurn: -1, costPerSession: -1 }, counted: { turnsPerSession: 0, tokensPerSession: 0, costPerSession: 0 }, overrides: [] };
 
-		expect(runs.status()).toEqual({ session: "ready", game: "connected", phase: "idle", setup: "applied", actions: actionsFor({ session: "ready", phase: "idle", setup: "applied" }), model: undefined, mode: "end-turn-only", turn: undefined, limits: noLimits });
+		expect(runs.status()).toEqual({ session: "ready", game: "connected", phase: "idle", setup: "applied", signIn: "none", actions: actionsFor({ session: "ready", phase: "idle", setup: "applied", signIn: "none" }), model: undefined, mode: "end-turn-only", turn: undefined, limits: noLimits });
 
 		runs.onStatus(({ phase }) => phases.push(phase));
 		await runs.start();
@@ -950,6 +951,93 @@ describe("setLimits with save", () => {
 		const { control: runs, context } = control({ exitAfterStop: false });
 
 		expect(runs.setLimits({ turnsPerSession: 0 }, { save: true })).toMatchObject({ ok: false });
+		expect(fs.existsSync(context.started.path)).toBe(false);
+	});
+});
+
+// The providers of readyOpenAi, with an OpenAI plan sign-in that records each
+// keep, and returns the result once the test answers.
+function withPlanSignIn(result: SecretResult): { providers: ProviderDef[]; keeps: boolean[]; answer: () => void } {
+	const keeps: boolean[] = [];
+	let answer: () => void = () => undefined;
+	const answered = new Promise<void>((resolve) => {
+		answer = resolve;
+	});
+	const plan = realProviders().find(({ name }) => name === "openai")?.modes.subscription as CallModeSupport;
+	const signIn: SignIn = {
+		label: "Continue with ChatGPT",
+		run: async ({ keep }) => {
+			keeps.push(keep);
+			await answered;
+
+			return result;
+		},
+	};
+	const providers = readyOpenAi().map((provider) => provider.name === "openai" ? { ...provider, modes: { ...provider.modes, subscription: { ...plan, signIn } } } : provider);
+
+	return { providers, keeps, answer: () => answer() };
+}
+
+describe("signIn", () => {
+	test("saves keep with its comments, and waits in the status until the sign-in ends", async () => {
+		const plan = withPlanSignIn({ ok: true, secret: "token" });
+		const { control: runs, context } = control({ providers: plan.providers });
+		const file = context.started.path;
+
+		fs.writeFileSync(file, "# Asked once.\nkeepPlanSignIn: \"\"\n");
+
+		const signingIn = runs.signIn("openai", { keep: true });
+
+		expect(runs.status()).toMatchObject({ signIn: "waiting", actions: { "sign-in": { acts: false, reason: "A sign-in is waiting" } } });
+		expect(await runs.signIn("openai", { keep: false })).toEqual({ ok: false, error: "A sign-in is waiting" });
+		expect(fs.readFileSync(file, "utf8")).toBe("# Asked once.\nkeepPlanSignIn: true\n");
+		expect(context.started.config.keepPlanSignIn).toBe(true);
+		plan.answer();
+		expect(await signingIn).toEqual({ ok: true });
+		expect(plan.keeps).toEqual([true]);
+		expect(runs.status()).toMatchObject({ signIn: "none", actions: { "sign-in": { acts: true } } });
+	});
+
+	test("keeps the answer when the sign-in fails, and returns its reason", async () => {
+		const plan = withPlanSignIn({ ok: false, error: "The ChatGPT sign-in was cancelled" });
+		const { control: runs, context } = control({ providers: plan.providers });
+
+		fs.writeFileSync(context.started.path, "keepPlanSignIn: \"\"\n");
+		plan.answer();
+		expect(await runs.signIn("openai", { keep: false })).toEqual({ ok: false, error: "The ChatGPT sign-in was cancelled" });
+		expect(fs.readFileSync(context.started.path, "utf8")).toBe("keepPlanSignIn: false\n");
+		expect(plan.keeps).toEqual([false]);
+	});
+
+	test("warns and still signs in when the answer can't be saved", async () => {
+		const warn = vi.spyOn(logger, "warn");
+		const plan = withPlanSignIn({ ok: true, secret: "token" });
+		const { control: runs, context } = control({ providers: plan.providers });
+
+		// A folder where the temporary file goes makes the write fail.
+		fs.mkdirSync(`${context.started.path}.tmp`);
+		plan.answer();
+		expect(await runs.signIn("openai", { keep: true })).toEqual({ ok: true });
+		expect(warn).toHaveBeenCalledWith("sign_in_warning", expect.stringMatching(/^Couldn't save whether to keep the plan's sign-in to .*, so the bridge will ask again next time: /));
+		expect(context.started.config.keepPlanSignIn).toBe("");
+		expect(plan.keeps).toEqual([true]);
+	});
+
+	test("refuses while a run plays, and saves nothing", async () => {
+		const plan = withPlanSignIn({ ok: true, secret: "token" });
+		const { control: runs, context } = control({ providers: plan.providers, exitAfterStop: false });
+
+		await runs.start();
+		expect(await runs.signIn("openai", { keep: true })).toEqual({ ok: false, error: "A run plays" });
+		expect(fs.existsSync(context.started.path)).toBe(false);
+		expect(plan.keeps).toEqual([]);
+	});
+
+	test("refuses a provider with no plan sign-in, or none in the list", async () => {
+		const { control: runs, context } = control();
+
+		expect(await runs.signIn("google", { keep: true })).toEqual({ ok: false, error: "google has no plan to sign in to" });
+		expect(await control({ providers: [] }).control.signIn("openai", { keep: true })).toEqual({ ok: false, error: "openai has no plan to sign in to" });
 		expect(fs.existsSync(context.started.path)).toBe(false);
 	});
 });

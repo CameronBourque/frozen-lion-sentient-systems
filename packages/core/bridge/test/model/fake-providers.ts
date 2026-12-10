@@ -11,13 +11,13 @@ import { providers } from "../../src/model/providers/index.js";
 import type { CallModeSupport, ProviderDef } from "../../src/model/providers/provider.js";
 
 export function configWithKeys(providers: Config["providers"]): Config {
-	return { schemaVersion: 2, logLevel: "decisions", providers, model: NO_MODEL, mcpPort: DEFAULT_MCP_PORT, journalEntries: DEFAULT_JOURNAL_ENTRIES, limits: DEFAULT_LIMITS };
+	return { schemaVersion: 2, logLevel: "decisions", providers, model: NO_MODEL, keepPlanSignIn: "", mcpPort: DEFAULT_MCP_PORT, journalEntries: DEFAULT_JOURNAL_ENTRIES, limits: DEFAULT_LIMITS };
 }
 
 // The real providers, signed out of every plan, since their folder has no
 // saved tokens.
 export function realProviders(): ProviderDef[] {
-	return providers(path.join(os.tmpdir(), crypto.randomUUID()), { info: () => undefined, warn: () => undefined });
+	return providers(path.join(os.tmpdir(), crypto.randomUUID()), { info: () => undefined, warn: () => undefined }, false);
 }
 
 export function providersListing(list: (provider: Provider, config: Config) => Promise<ListResult>): ProviderDef[] {

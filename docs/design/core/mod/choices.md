@@ -20,7 +20,7 @@ An item the screen greys out is listed with the screen's reason, in the game's l
 
 Each choice has its own file in `Scripts/Choices/`, such as `SentientSystemsCore_ChoicesProduction.lua`, which defines one global, such as `SentientSystems_GetProductionChoices(player)`. The choices file loads each one and puts them together.
 
-The production choice counts the tiles from the placement file to decide what the panel greys out. The shape of each choice is in the schemas in [packages/core/bridge/src/choices/](../../../../packages/core/bridge/src/choices/).
+The production choice counts the tiles from the placement file to decide what the panel greys out. The shape of each choice is in the schemas in [packages/core/bridge/src/choices/](../../../../packages/core/bridge/src/choices).
 
 ### Findings
 
@@ -50,7 +50,7 @@ The calls for each choice are in these findings:
 
 The UI script loads the file, and the bridge reads the call through the stash. It raises an error for an ID with no player or city, and for a type that isn't a district or a wonder.
 
-The calls are in [findings/choices/placement.md](../../../findings/choices/placement.md). The shape is in [packages/core/bridge/src/placement/](../../../../packages/core/bridge/src/placement/).
+The calls are in [findings/choices/placement.md](../../../findings/choices/placement.md). The shape is in [packages/core/bridge/src/placement/](../../../../packages/core/bridge/src/placement).
 
 ## Decisions
 

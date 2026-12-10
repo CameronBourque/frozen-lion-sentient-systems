@@ -15,8 +15,9 @@ const FLAGS = { mcp: false, endTurnOnly: false, window: false };
 // A launch with no terminal, the saved model, and no flags, unless given.
 function launch({ config = { ...configWithKeys({ openai: { apiKey: "key" } }), model: SAVED }, flags = {}, result = { ok: true }, ask }: { config?: Config; flags?: Partial<typeof FLAGS>; result?: ApplySetupResult; ask?: LaunchSetup["ask"] } = {}) {
 	const applySetup = vi.fn<Control["applySetup"]>(() => Promise.resolve(result));
+	const signIn = vi.fn<Control["signIn"]>(() => Promise.resolve({ ok: true }));
 	const setup: LaunchSetup = {
-		control: { applySetup },
+		control: { applySetup, signIn },
 		started: { config, path: "sentient-systems.yaml", ...FLAGS, ...flags },
 		ask,
 		providers: LISTING,
@@ -24,7 +25,7 @@ function launch({ config = { ...configWithKeys({ openai: { apiKey: "key" } }), m
 		logger: new Logger("error"),
 	};
 
-	return { ...setup, control: { applySetup } };
+	return { ...setup, control: { applySetup, signIn } };
 }
 
 describe("setUpAtLaunch", () => {

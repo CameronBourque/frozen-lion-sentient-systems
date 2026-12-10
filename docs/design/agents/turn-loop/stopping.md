@@ -26,7 +26,7 @@ The bridge stops a run in these ways:
 
   When a call reaches a session limit and a turn limit at once, the session limit wins, because a forced end turn would only start the next turn. The turn logs `turn_stopped` with `stopRun`, and the run stops.
 
-  A [plan's usage limit](../../core/subscription-token.md) stops the run the same way, because every later call fails until the plan resets.
+  A [plan's usage limit](../../core/run-modes/subscription-token.md) stops the run the same way, because every later call fails until the plan resets.
 - **A stopped turn.** Any turn that stops without an end turn, or throws, stops the run too, such as a failed model call or a state that can't be read.
 
   The game waits on the agent, so no turn signal would come to play the turn again, and the run would never end. A cancelled or skipped turn doesn't stop it.

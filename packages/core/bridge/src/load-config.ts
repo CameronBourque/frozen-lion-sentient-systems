@@ -5,7 +5,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import { type Config, DEFAULT_JOURNAL_ENTRIES, DEFAULT_LIMITS, DEFAULT_MCP_PORT, EFFORTS, KEY_VARIABLES, type Limits, type ModelSetting, PROVIDER_NAMES, type Provider, SCHEMA_VERSION, UNSET, migrateConfig, parseConfig, withEnvironmentKeys, withLimits, withModel } from "./config.js";
+import { type Config, DEFAULT_JOURNAL_ENTRIES, DEFAULT_LIMITS, DEFAULT_MCP_PORT, EFFORTS, KEY_VARIABLES, type Limits, type ModelSetting, PROVIDER_NAMES, type Provider, SCHEMA_VERSION, UNSET, migrateConfig, parseConfig, withEnvironmentKeys, withLimits, withModel, withValues } from "./config.js";
 import { replaceFile } from "./files/replace-file.js";
 import { DEFAULT_LOG_LEVEL, LOG_LEVELS } from "./log.js";
 import { RUN_MODE_NAMES } from "./model/providers/provider.js";
@@ -50,6 +50,11 @@ model:
     output: ${UNSET}
     cacheRead: ${UNSET}
     cacheWrite: ${UNSET}
+
+# Whether the bridge keeps a plan's sign-in on this computer, such as a ChatGPT plan, so you don't
+# sign in again on each start. With false, you sign in on each start. The bridge asks the first
+# time you sign in, and saves your answer here. "" is not asked yet.
+keepPlanSignIn: ""
 
 # The port where the bridge serves its MCP tools when it starts with --mcp, for Claude Code and
 # the MCP Inspector. Change it if another program uses it.
@@ -196,6 +201,12 @@ export function saveLimits(file: string, limits: Partial<Limits>): string | unde
 	const error = editConfig(file, (text) => withLimits(text, limits));
 
 	return error === undefined ? undefined : `Couldn't save the limits to ${file}, so they hold for this session only: ${error}`;
+}
+
+export function saveKeepPlanSignIn(file: string, keep: boolean): string | undefined {
+	const error = editConfig(file, (text) => withValues(text, [[["keepPlanSignIn"], keep]]));
+
+	return error === undefined ? undefined : `Couldn't save whether to keep the plan's sign-in to ${file}, so the bridge will ask again next time: ${error}`;
 }
 
 // A warning when the saved run mode is API key and no provider has a key. A

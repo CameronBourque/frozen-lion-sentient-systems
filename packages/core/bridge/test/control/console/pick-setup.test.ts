@@ -6,7 +6,7 @@ import { describe, expect, test, vi } from "vitest";
 import { type ModelSetting, NO_PRICE } from "../../../src/config.js";
 import { pickSetup, pickerIo } from "../../../src/control/console/pick-setup.js";
 import { Logger } from "../../../src/log.js";
-import type { ApplySetupResult } from "../../../src/control/runs.js";
+import type { ApplySetupResult, Control } from "../../../src/control/runs.js";
 import type { Ask } from "../../../src/model/menu.js";
 import type { PickerIo } from "../../../src/model/picker.js";
 import { configWithKeys, providersListing } from "../../model/fake-providers.js";
@@ -27,7 +27,7 @@ function fakeControl(...results: ApplySetupResult[]) {
 function scriptedPickerIo(ask: Ask, providers = LISTING): PickerIo & { warnings: string[] } {
 	const warnings: string[] = [];
 
-	return { ask, providers, facts: () => Promise.resolve({ ok: true, facts: {} }), warn: (text) => warnings.push(text), debug: () => undefined, warnings };
+	return { ask, providers, facts: () => Promise.resolve({ ok: true, facts: {} }), signIn: () => Promise.reject(new Error("unused")), warn: (text) => warnings.push(text), debug: () => undefined, warnings };
 }
 
 describe("pickSetup", () => {
@@ -73,11 +73,20 @@ describe("pickSetup", () => {
 });
 
 describe("pickerIo", () => {
+	test("signs in through the control layer", async () => {
+		const signIn = vi.fn<Control["signIn"]>(() => Promise.resolve({ ok: true }));
+		const io = pickerIo(FIRST_ROWS, { signIn }, LISTING, () => Promise.resolve({ ok: true, facts: {} }), new Logger("error"));
+
+		expect(await io.signIn("openai", { keep: true })).toEqual({ ok: true });
+		expect(signIn).toHaveBeenCalledWith("openai", { keep: true });
+	});
+
 	test("logs the picker's warnings as model warnings, and its skipped menus for debugging", () => {
 		const logger = new Logger("error");
 		const warn = vi.spyOn(logger, "warn");
 		const debug = vi.spyOn(logger, "debug");
-		const io = pickerIo(FIRST_ROWS, LISTING, () => Promise.resolve({ ok: true, facts: {} }), logger);
+		const unused = { signIn: () => Promise.reject(new Error("unused")) };
+		const io = pickerIo(FIRST_ROWS, unused, LISTING, () => Promise.resolve({ ok: true, facts: {} }), logger);
 
 		io.warn("no price");
 		io.debug("sign_in_skipped", "Skipped the Sign-in menu");

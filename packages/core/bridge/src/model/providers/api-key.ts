@@ -1,6 +1,6 @@
 // The API key run mode. The key comes from the config file, which
 // withEnvironmentKeys fills from the environment when it is blank, never from
-// the game. docs/design/core/run-modes.md has the design.
+// the game. docs/design/core/run-modes/providers.md has the design.
 
 import { type Config, KEY_VARIABLES, type Provider } from "../../config.js";
 import type { Cache } from "../client.js";

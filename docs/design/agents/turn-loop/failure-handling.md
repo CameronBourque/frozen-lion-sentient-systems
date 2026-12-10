@@ -37,7 +37,7 @@ The Agent SDK runner keeps its own retries.
 | Decision | Reason |
 | --- | --- |
 | Retry, action, and time limits per turn | One stuck turn cannot stop a game |
-| A turn limit ends the turn with `force`, and a failed model call stops it | A stuck model at a limit would otherwise hold the game for every player. A model that can't be called would only force turn after turn with no play, as [subscription-token.md](../../core/subscription-token.md#decisions) says of a usage limit |
+| A turn limit ends the turn with `force`, and a failed model call stops it | A stuck model at a limit would otherwise hold the game for every player. A model that can't be called would only force turn after turn with no play, as [run-modes/subscription-token.md](../../core/run-modes/subscription-token.md#decisions) says of a usage limit |
 | A passing model failure waits and calls again, doubling the wait from 30 seconds | An outage often lasts minutes, and a stopped turn needs a new start. A wait that doubles asks the provider little while it is down |
 | One turn clock times the limit, for the loop and the runners | The abort at the limit and the retry wait read the same time left, so the time a turn may take is counted in one place |
 | A passing failure stops the turn before its wait would pass the time limit | The turn would end with force at the limit and skip its play. A stopped turn plays again on the next start |

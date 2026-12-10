@@ -72,7 +72,7 @@ const terminal = processTerminal(output, () => interrupt({ control, exitAtOnce }
 process.on("exit", () => closeKeys(terminal));
 const front = frontEnd(process.stdin.isTTY === true, started);
 const ask = front.asks ? terminalAsk(terminal) : undefined;
-const offered = providers(path.dirname(started.path), logger);
+const offered = providers(path.dirname(started.path), logger, started.config.keepPlanSignIn === true);
 const facts = () => cachedFacts(factsCachePath(started.path));
 
 const control = createControl({
@@ -150,7 +150,7 @@ const connect = (): void => {
 const readKeys = (): void => {
 	const view = showStatus(control, output.print);
 	const keysAsk = terminalAsk(terminal);
-	const picker = pickerIo(keysAsk, offered, facts, logger);
+	const picker = pickerIo(keysAsk, control, offered, facts, logger);
 
 	void readConsoleKeys({ control, terminal, ask: keysAsk, askText: terminalAskText(terminal), pickSetup: (options) => pickSetup(control, started.config, picker, options), showStatus: view.show, exitAtOnce });
 };

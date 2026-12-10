@@ -10,7 +10,7 @@ It moved the picker's rules into `src/model/setup.ts`, apart from its menus, so 
 
 `setupOptions` lists the run modes and providers with no I/O. `signInOptions` checks one provider's plan login. `modelOptions` lists a ready provider's models with their prices and efforts, and `checkSetup` names each field of a choice that can't play.
 
-- The calls and their decisions are in [design/core/setup-module.md](../../../design/core/setup-module.md). The picker reads its menus from them, as [design/core/picker.md](../../../design/core/picker.md#menus) says, and the window's form will, as [design/core/bridge-window/setup.md](../../../design/core/bridge-window/setup.md) says.
+- The calls and their decisions are in [design/core/picker/setup-module.md](../../../design/core/picker/setup-module.md). The picker reads its menus from them, as [design/core/picker/menus.md](../../../design/core/picker/menus.md) says, and the window's form will, as [design/core/bridge-window/setup.md](../../../design/core/bridge-window/setup.md) says.
 - The picker's tests passed with their expectations unchanged. Their ChatGPT plan fake became ready after a sign-in that works, as the real token store does, since `modelOptions` refuses a provider that isn't ready.
 - New tests cover `setupOptions` for each run mode, `signInOptions` with the plan and the key each ready or not, `modelOptions` for a ready provider, one that isn't ready, and a failed list, and `checkSetup` for each field, with a saved model that is gone.
 - The step found that a plan check opens an Agent SDK session, so `setupOptions` checks no plan login, and that a model list needs the provider's key or token, so the window holds a typed key in memory before **Save**. Both changed the window steps.
@@ -25,7 +25,7 @@ The picker runs at launch before the start, and the console's `e` key walks it a
 
 - `applySetup`, the setup state, and the applied setup are in [design/core/bridge-window/setup.md](../../../design/core/bridge-window/setup.md#applied-setup), and the phases and the `start` refusal in [design/core/bridge-window/control.md](../../../design/core/bridge-window/control.md#actions).
 - A start that plays the applied setup, with no question after a stop, is in [design/core/bridge-window/runs.md](../../../design/core/bridge-window/runs.md).
-- The setup at launch, the choice the picker starts from, **Back**, and Ctrl+C apart from leaving are in [design/core/picker.md](../../../design/core/picker.md). The **Run mode** menu starts on the setup's mode, as [design/core/run-modes.md](../../../design/core/run-modes.md#picker) says.
+- The setup at launch, the choice the picker starts from, **Back**, and Ctrl+C apart from leaving are in [design/core/picker/menus.md](../../../design/core/picker/menus.md). The **Run mode** menu starts on the setup's mode, as [design/core/run-modes/run-mode-menu.md](../../../design/core/run-modes/run-mode-menu.md) says.
 - The `e` key, "checking setup", and the status lines that print when the model, the phase, or the keys change are in [design/core/bridge-window/console.md](../../../design/core/bridge-window/console.md#status-line-and-keys).
 - Tests cover a start with no setup and its reason in `actions`, a setup refused while a run plays, a setup saved and not saved, and each way a pick through `e` ends.
 - On 2026-12-09, in a running game on a subscription token, `e` between two runs switched gpt-6.2-sol to gpt-6.1-terra. The second run's model calls named gpt-6.1-terra, and the config file saved it. **Back** kept the setup, and Ctrl+C in the picker exited.
@@ -42,3 +42,18 @@ It made the bridge connect to the game before its setup in every front end, and 
 - Tests cover each front end's launch steps, the console waiting for **Start**, `--end-turn-only` starting at once with keys or not, the window waiting even with `--end-turn-only`, and leaving the picker.
 - On 2026-12-09, in a running game on a subscription token, the console connected while the picker asked, then showed `idle` on turn 1 with `[s] Start` and played nothing. With a turn count of 1, `s` played turn 1 and went `idle` with the bridge open.
 - With `--end-turn-only`, a run started with no key before the tuner connected. It waited for the game, and the connect's resync started turn 2.
+
+## Keep me signed in
+
+Pull request: feat(core): ask before keeping a ChatGPT sign-in.
+
+It made the ChatGPT sign-in a setup action that both front ends call, and it asks whether to keep the plan's tokens on disk before each sign-in that opens the browser. Without that answer, the tokens stay in memory, and you sign in on each start.
+
+- `keepPlanSignIn` and why it has a blank value are in [design/core/settings.md](../../../design/core/settings.md). The tokens kept in memory, and the start that removes tokens that aren't kept, are in [design/core/run-modes/subscription-token.md](../../../design/core/run-modes/subscription-token.md).
+- `signIn`, `signInToPlan`, the status's `signIn`, and the checkbox are in [design/core/bridge-window/setup.md](../../../design/core/bridge-window/setup.md#sign-in), and the `sign-in` action in [design/core/bridge-window/control.md](../../../design/core/bridge-window/control.md#actions).
+- The question in the console's picker is in [design/core/picker/sign-in.md](../../../design/core/picker/sign-in.md#browser-sign-in), and `run({ keep })` in [design/core/run-modes/providers.md](../../../design/core/run-modes/providers.md).
+- The step found that the picker's question had to come back, so a user who answered can change the answer from the console. It asks before each sign-in that opens the browser, starting on the saved answer.
+- Tests cover each value of `keepPlanSignIn`, a sign-in and a refresh that save no tokens, a start that removes saved tokens, a change from `true` to `false`, the `sign-in` action's refusals, and the question, the saved answer, and Ctrl+C in the picker.
+- On 2026-12-09, with `npm run dev` and a ChatGPT plan, the first sign-in asked the question, starting on **No**. After **No**, `auth/openai.json` held the host ID, the client ID, and the ID token but no `tokens`, and the next start opened the browser again.
+- On the same day, **Yes** saved `keepPlanSignIn: true` and wrote `tokens` to the file. The next start skipped the provider menu, the question, and the browser, and went to the model menu.
+- The step split `design/core/picker.md` and `design/core/run-modes.md` into folders, since each was near the length limit.

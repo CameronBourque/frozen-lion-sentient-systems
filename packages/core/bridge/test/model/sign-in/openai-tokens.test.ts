@@ -1,5 +1,5 @@
 // Tests for model/sign-in/openai-tokens.ts: the saved token, its refresh, and
-// what a refused or failed refresh leaves in auth/openai.json.
+// what a refresh or a sign-in that isn't kept leaves in auth/openai.json.
 
 import fs from "node:fs";
 import os from "node:os";
@@ -84,7 +84,7 @@ test("gives the saved token while more than a minute is left, with no request", 
 	const forms: Record<string, string>[] = [];
 
 	writeAuth(SAVED);
-	const tokens = openAITokens(folder, ioWith(fakePost([], forms)));
+	const tokens = openAITokens(folder, ioWith(fakePost([], forms)), true);
 
 	expect(tokens.signedIn()).toBe(true);
 	expect(await tokens.secret()).toEqual({ ok: true, secret: "access-1" });
@@ -96,7 +96,7 @@ test("refreshes with less than a minute left, and saves the new tokens", async (
 	const logged: Logged[] = [];
 
 	writeAuth(expiring());
-	const tokens = openAITokens(folder, ioWith(fakePost([json(REFRESHED)], forms), logged));
+	const tokens = openAITokens(folder, ioWith(fakePost([json(REFRESHED)], forms), logged), true);
 
 	expect(await tokens.secret()).toEqual({ ok: true, secret: "access-2" });
 	expect(forms).toEqual([{ grant_type: "refresh_token", client_id: "oaiapp_1", refresh_token: "refresh-1", resource: "https://api.openai.com/v1" }]);
@@ -112,7 +112,7 @@ test("refreshes with less than a minute left, and saves the new tokens", async (
 
 test("keeps the refresh token, the ID token, and the scopes a refresh leaves out", async () => {
 	writeAuth(expiring());
-	const tokens = openAITokens(folder, ioWith(fakePost([json({ access_token: "access-2", expires_in: 60 })], [])));
+	const tokens = openAITokens(folder, ioWith(fakePost([json({ access_token: "access-2", expires_in: 60 })], [])), true);
 
 	expect(await tokens.secret()).toEqual({ ok: true, secret: "access-2" });
 	expect(readAuth()).toEqual({ ...SAVED, tokens: { ...SAVED.tokens, access: "access-2", expiresAt: NOW + 60_000 } });
@@ -125,7 +125,7 @@ test("runs one refresh for two requests at once", async () => {
 	writeAuth(expiring());
 	const tokens = openAITokens(folder, ioWith(fakePost([new Promise((resolve) => {
 		answer = resolve;
-	})], forms)));
+	})], forms)), true);
 	const first = tokens.secret();
 	const second = tokens.secret();
 
@@ -136,7 +136,7 @@ test("runs one refresh for two requests at once", async () => {
 
 test.each(["invalid_grant", "refresh_token_reused"])("clears the tokens on %s, and keeps the client", async (code) => {
 	writeAuth(expiring());
-	const tokens = openAITokens(folder, ioWith(fakePost([json({ error: code }, 400)], [])));
+	const tokens = openAITokens(folder, ioWith(fakePost([json({ error: code }, 400)], [])), true);
 
 	expect(await tokens.secret()).toEqual({ ok: false, error: `OpenAI refused the ChatGPT token request with 400: ${code}` });
 	expect(readAuth()).toEqual({ schemaVersion: 1, hostId: SAVED.hostId, clientId: "oaiapp_1", idToken: "id-1" });
@@ -146,7 +146,7 @@ test.each(["invalid_grant", "refresh_token_reused"])("clears the tokens on %s, a
 
 test("clears the client and the tokens on invalid_client, and keeps the host ID and the ID token", async () => {
 	writeAuth(expiring());
-	const tokens = openAITokens(folder, ioWith(fakePost([json({ error: "invalid_client" }, 401)], [])));
+	const tokens = openAITokens(folder, ioWith(fakePost([json({ error: "invalid_client" }, 401)], [])), true);
 
 	expect((await tokens.secret()).ok).toBe(false);
 	expect(readAuth()).toEqual({ schemaVersion: 1, hostId: SAVED.hostId, idToken: "id-1" });
@@ -158,7 +158,7 @@ test.each([
 	["a reply in the wrong shape", json({ access_token: 1 }), expect.stringMatching(/^Couldn't get a ChatGPT token: /) as string],
 ])("keeps the tokens after %s", async (_name, reply, error) => {
 	writeAuth(expiring());
-	const tokens = openAITokens(folder, ioWith(fakePost([reply], [])));
+	const tokens = openAITokens(folder, ioWith(fakePost([reply], [])), true);
 
 	expect(await tokens.secret()).toEqual({ ok: false, error });
 	expect(readAuth()).toEqual(expiring());
@@ -166,7 +166,7 @@ test.each([
 
 test("keeps the tokens when OpenAI can't be reached", async () => {
 	writeAuth(expiring());
-	const tokens = openAITokens(folder, ioWith(() => Promise.reject(new Error("offline"))));
+	const tokens = openAITokens(folder, ioWith(() => Promise.reject(new Error("offline"))), true);
 
 	expect(await tokens.secret()).toEqual({ ok: false, error: "Couldn't get a ChatGPT token: offline" });
 	expect(readAuth()).toEqual(expiring());
@@ -176,7 +176,7 @@ test("refreshes once after a 401 on the current token", async () => {
 	const forms: Record<string, string>[] = [];
 
 	writeAuth(SAVED);
-	const tokens = openAITokens(folder, ioWith(fakePost([json(REFRESHED)], forms)));
+	const tokens = openAITokens(folder, ioWith(fakePost([json(REFRESHED)], forms)), true);
 
 	expect(await tokens.refreshAfterRefusal("access-1")).toEqual({ ok: true, secret: "access-2" });
 	expect(await tokens.refreshAfterRefusal("access-1")).toEqual({ ok: true, secret: "access-2" });
@@ -190,7 +190,7 @@ test("waits for a running refresh after a 401", async () => {
 	writeAuth(expiring());
 	const tokens = openAITokens(folder, ioWith(fakePost([new Promise((resolve) => {
 		answer = resolve;
-	})], forms)));
+	})], forms)), true);
 	const refreshing = tokens.secret();
 	const refused = tokens.refreshAfterRefusal("access-1");
 
@@ -200,7 +200,7 @@ test("waits for a running refresh after a 401", async () => {
 });
 
 test("is signed out with no file", async () => {
-	const tokens = openAITokens(folder, ioWith(fakePost([], [])));
+	const tokens = openAITokens(folder, ioWith(fakePost([], [])), true);
 
 	expect(tokens.signedIn()).toBe(false);
 	expect(await tokens.refreshAfterRefusal("access-1")).toEqual({ ok: false, error: "Not signed in to a ChatGPT plan" });
@@ -213,7 +213,7 @@ test.each([
 	const logged: Logged[] = [];
 
 	writeAuth(contents);
-	const tokens = openAITokens(folder, ioWith(fakePost([], []), logged));
+	const tokens = openAITokens(folder, ioWith(fakePost([], []), logged), true);
 
 	expect(tokens.signedIn()).toBe(false);
 	expect(tokens.signedIn()).toBe(false);
@@ -226,9 +226,56 @@ test("warns and keeps the new token for this run when the file can't be saved", 
 	writeAuth(expiring());
 	// A folder where the temporary file goes makes the write fail.
 	fs.mkdirSync(`${authFilePath(folder)}.tmp`);
-	const tokens = openAITokens(folder, ioWith(fakePost([json(REFRESHED)], []), logged));
+	const tokens = openAITokens(folder, ioWith(fakePost([json(REFRESHED)], []), logged), true);
 
 	expect(await tokens.secret()).toEqual({ ok: true, secret: "access-2" });
 	expect(await tokens.secret()).toEqual({ ok: true, secret: "access-2" });
 	expect(logged.map(({ event }) => event)).toEqual(["auth_file_unsaved", "chatgpt_token_refreshed"]);
+});
+
+// A sign-in's reply whose access token is close to running out.
+const SIGNED_IN = { access_token: "access-1", refresh_token: "refresh-1", id_token: "id-1", expires_in: 30, scope: "openid chatgpt.tokens.use.direct" };
+
+test("keeps the tokens in memory only with keep false, through a sign-in and a refresh", async () => {
+	const tokens = openAITokens(folder, ioWith(fakePost([json(REFRESHED)], [])), false);
+	const { hostId } = tokens.signInHints();
+
+	expect(tokens.saveSignIn("oaiapp_1", SIGNED_IN)).toBe("access-1");
+	expect(readAuth()).toEqual({ schemaVersion: 1, hostId, clientId: "oaiapp_1", idToken: "id-1" });
+	expect(await tokens.secret()).toEqual({ ok: true, secret: "access-2" });
+	expect(readAuth()).toEqual({ schemaVersion: 1, hostId, clientId: "oaiapp_1", idToken: "id-2" });
+	expect(tokens.signedIn()).toBe(true);
+});
+
+test("removes saved tokens and is signed out when a start doesn't keep them", () => {
+	writeAuth(SAVED);
+	const tokens = openAITokens(folder, ioWith(fakePost([], [])), false);
+
+	expect(tokens.signedIn()).toBe(false);
+	expect(readAuth()).toEqual({ schemaVersion: 1, hostId: SAVED.hostId, clientId: "oaiapp_1", idToken: "id-1" });
+});
+
+test("writes the tokens when keep turns true, and removes them when it turns false", async () => {
+	const tokens = openAITokens(folder, ioWith(fakePost([], [])), false);
+
+	tokens.saveSignIn("oaiapp_1", { ...SIGNED_IN, expires_in: 3600 });
+	tokens.setKeep(true);
+	expect(readAuth()).toMatchObject({ tokens: { access: "access-1", refresh: "refresh-1" } });
+	tokens.setKeep(false);
+	expect(readAuth()).not.toHaveProperty("tokens");
+	expect(await tokens.secret()).toEqual({ ok: true, secret: "access-1" });
+});
+
+test("writes nothing when keep doesn't change or nothing is saved", () => {
+	const logged: Logged[] = [];
+	const unsaved = openAITokens(folder, ioWith(fakePost([], []), logged), true);
+
+	unsaved.setKeep(false);
+	expect(fs.existsSync(authFilePath(folder))).toBe(false);
+
+	writeAuth(SAVED);
+	// A folder where the temporary file goes makes any write fail.
+	fs.mkdirSync(`${authFilePath(folder)}.tmp`);
+	openAITokens(folder, ioWith(fakePost([], []), logged), true).setKeep(true);
+	expect(logged).toEqual([]);
 });

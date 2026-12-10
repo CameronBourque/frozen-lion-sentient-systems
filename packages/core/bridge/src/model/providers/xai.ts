@@ -1,5 +1,5 @@
 // xAI, in each run mode it supports. Its plan sign-in waits on xAI, so it is
-// API key only. docs/design/core/run-modes.md has the design.
+// API key only. docs/design/core/run-modes/providers.md has the design.
 
 import { createXai } from "@ai-sdk/xai";
 import { z } from "zod";

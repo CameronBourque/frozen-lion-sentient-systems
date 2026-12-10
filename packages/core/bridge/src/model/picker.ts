@@ -1,11 +1,11 @@
-// Asks the user for the run mode, the provider, the model, and the effort, at
-// launch in a terminal and from the console. docs/design/core/run-modes.md
-// and docs/design/core/picker.md have the design.
+// Asks for the run mode, the provider, the model, and the effort, at launch
+// in a terminal and from the console. docs/design/core/picker/menus.md and
+// docs/design/core/run-modes/run-mode-menu.md have the design.
 
 import type { Config, Provider } from "../config.js";
 import type { Ask } from "./menu.js";
 import type { FactsResult } from "./model-facts.js";
-import type { ModeSupport, PlanLogin, ProviderDef, Ready, RunMode, SignInChoice } from "./providers/provider.js";
+import type { ModeSupport, PlanLogin, ProviderDef, Ready, RunMode, SignInChoice, SignInResult } from "./providers/provider.js";
 import { runModeLabel } from "./providers/provider.js";
 import { type ModelOption, type RunModeOption, type SetupChoice, checkSetup, modelOptions, setupOptions, signInOptions } from "./setup.js";
 
@@ -17,6 +17,8 @@ export interface PickerIo {
 	// providers(), or fakes in tests.
 	providers: ProviderDef[];
 	facts: () => Promise<FactsResult>;
+	// The control layer's signIn, which saves keep and signs in to the plan.
+	signIn: (provider: Provider, options: { keep: boolean }) => Promise<SignInResult>;
 	warn: (text: string) => void;
 	// Says why the picker skipped a menu, for the debug log.
 	debug: (event: string, text: string) => void;
@@ -46,6 +48,9 @@ interface Picking extends PickOptions {
 }
 
 const LEAVE_LABELS: Record<PickOptions["leave"], string> = { quit: "Quit", back: "Back" };
+
+const KEEP_QUESTION = "Keep me signed in on this computer?";
+const KEEP_LABELS = ["Yes, keep me signed in", "No, sign in on each start"];
 
 const CANCELLED: PickResult = { result: "cancelled" };
 const INTERRUPTED: PickResult = { result: "interrupted" };
@@ -178,6 +183,19 @@ async function pickRunMode(picking: Picking): Promise<PickResult> {
 	return pickProvider(picking, run.mode);
 }
 
+// Asks whether to keep the sign-in each time the browser opens for it,
+// starting on the saved answer, so the user can change it there. A plan that
+// is signed in already asks only while no answer is saved, since the sign-in
+// saves one. With none, the question starts on No, as the window's checkbox
+// starts off.
+async function signInTo({ config, io }: Picking, provider: Provider, signedIn: boolean): Promise<SignInResult | "interrupted"> {
+	const saved = config.keepPlanSignIn === true;
+	const asks = !signedIn || config.keepPlanSignIn === "";
+	const keep = asks ? await askFor(io, KEEP_QUESTION, [true, false], KEEP_LABELS, saved) : saved;
+
+	return keep === undefined ? "interrupted" : io.signIn(provider, { keep });
+}
+
 // Asks for the provider in a run mode, then its model and effort.
 async function pickProvider(picking: Picking, runMode: RunMode): Promise<PickResult> {
 	const { config, io } = picking;
@@ -191,8 +209,12 @@ async function pickProvider(picking: Picking, runMode: RunMode): Promise<PickRes
 		return INTERRUPTED;
 	}
 
-	const { mode } = offered[names.indexOf(provider)];
-	const signedIn = await mode.signIn?.run();
+	const { mode, ready } = offered[names.indexOf(provider)];
+	const signedIn = mode.signIn === undefined ? undefined : await signInTo(picking, provider, ready);
+
+	if (signedIn === "interrupted") {
+		return INTERRUPTED;
+	}
 
 	if (signedIn?.ok === false) {
 		io.warn(signedIn.error);

@@ -1,6 +1,6 @@
 # Plan access
 
-Which providers let the bridge use a user's paid plan, such as ChatGPT Plus or Claude Max, in place of an API key, and through what: a token for the provider's API, an agent SDK, or a CLI. [design/core/run-modes.md](../../design/core/run-modes.md) uses these facts. See the [findings index](../README.md).
+Which providers let the bridge use a user's paid plan, such as ChatGPT Plus or Claude Max, in place of an API key, and through what: a token for the provider's API, an agent SDK, or a CLI. [design/core/run-modes/](../../design/core/run-modes/README.md) uses these facts. See the [findings index](../README.md).
 
 | File | Topic |
 | --- | --- |

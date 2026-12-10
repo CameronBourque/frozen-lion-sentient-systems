@@ -1,5 +1,5 @@
 // The shape every provider has: the run modes it supports, and what each mode
-// does. docs/design/core/run-modes.md has the design.
+// does. docs/design/core/run-modes/providers.md has the design.
 
 import type { LanguageModel } from "ai";
 import type { AgentRunner } from "../../agents/runners/shared.js";
@@ -38,11 +38,17 @@ export type BuiltRunner =
 	| { ok: false; error: string };
 
 // A plan mode's sign-in: its row in the provider menu, and what picking it
-// runs.
+// runs. keep says whether the plan's tokens save to disk.
 export interface SignIn {
 	label: string;
-	run: () => Promise<SecretResult>;
+	run: (options: { keep: boolean }) => Promise<SecretResult>;
 }
+
+// How a sign-in through the control layer ended. It holds no token, since the
+// window gets it over HTTP.
+export type SignInResult =
+	| { ok: true }
+	| { ok: false; error: string };
 
 // Which login a mode with a plan login plays on: the plan's, or the
 // provider's API key.

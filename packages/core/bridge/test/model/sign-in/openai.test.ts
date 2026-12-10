@@ -125,7 +125,7 @@ function setUp(options: Options = {}): { io: SignInIo; seen: Seen } {
 }
 
 async function run(io: SignInIo, seen: Seen) {
-	const result = await signIn(openAITokens(folder, io), io);
+	const result = await signIn(openAITokens(folder, io, true), io);
 
 	await Promise.all(seen.visits);
 

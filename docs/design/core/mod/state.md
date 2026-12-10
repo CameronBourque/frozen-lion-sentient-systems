@@ -63,7 +63,7 @@ A village reward names its kind, not its amount, as [village-rewards.md](../../.
 
 Each section of the view has its own file in `Scripts/State/`, such as `SentientSystemsCore_StateCities.lua`, which defines one global, such as `SentientSystems_GetCityStates(player)`. The state file loads each one and puts the sections together.
 
-The shape of each section is in the schemas in [packages/core/bridge/src/state/](../../../../packages/core/bridge/src/state/).
+The shape of each section is in the schemas in [packages/core/bridge/src/state/](../../../../packages/core/bridge/src/state).
 
 ## Decisions
 

@@ -1,6 +1,6 @@
 // Builds a run mode from where its credential comes from, how a model is made
 // from it, and how its models are listed.
-// docs/design/core/run-modes.md has the design.
+// docs/design/core/run-modes/providers.md has the design.
 
 import type { LanguageModel } from "ai";
 import { modelClientRunner } from "../../agents/runners/model-client-runner.js";

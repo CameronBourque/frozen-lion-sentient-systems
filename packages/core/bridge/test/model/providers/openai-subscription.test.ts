@@ -27,14 +27,16 @@ interface Sent {
 }
 
 // A store whose secret hands out each token in turn, and whose refresh after
-// a refusal hands out the next.
-function fakeTokens(tokens: string[], { signedIn = true, refreshError = "" } = {}): OpenAITokens & { refused: string[] } {
+// a refusal hands out the next. It records each keep it is given.
+function fakeTokens(tokens: string[], { signedIn = true, refreshError = "" } = {}): OpenAITokens & { refused: string[]; keeps: boolean[] } {
 	const refused: string[] = [];
+	const keeps: boolean[] = [];
 	let current = 0;
 	const secretAt = (index: number) => Promise.resolve(index < tokens.length ? { ok: true as const, secret: tokens[index] } : { ok: false as const, error: "Sign in again" });
 
 	return {
 		refused,
+		keeps,
 		signedIn: () => signedIn,
 		secret: () => secretAt(current),
 		refreshAfterRefusal: (rejected) => {
@@ -49,12 +51,15 @@ function fakeTokens(tokens: string[], { signedIn = true, refreshError = "" } = {
 		saveSignIn: () => {
 			throw new Error("unused");
 		},
+		setKeep: (keep) => {
+			keeps.push(keep);
+		},
 	};
 }
 
 // The provider's plan mode, with a fake token store and send.
 function subscriptionMode(tokens: OpenAITokens, send: Send = recordingSend([], [])): CallModeSupport {
-	const mode = openai("", { info: () => undefined, warn: () => undefined }, { tokens, send }).modes.subscription;
+	const mode = openai("", { info: () => undefined, warn: () => undefined }, false, { tokens, send }).modes.subscription;
 
 	if (mode === undefined) {
 		throw new Error("OpenAI has no plan mode");
@@ -175,6 +180,13 @@ test("fails to list the plan's models on the API key mode's shape", async () => 
 	const result = await subscriptionMode(fakeTokens(["token-1"])).listModels(CONFIG, fakeFetch({ "https://api.openai.com/v1/models": { data: [] } }));
 
 	expect(result).toMatchObject({ ok: false, error: expect.stringMatching(/^Couldn't list the openai models: /) as unknown });
+});
+
+test("sets keep on the store before it signs in with the saved token", async () => {
+	const tokens = fakeTokens(["token-1"]);
+
+	expect(await subscriptionMode(tokens).signIn?.run({ keep: false })).toEqual({ ok: true, secret: "token-1" });
+	expect(tokens.keeps).toEqual([false]);
 });
 
 test("isn't ready until signed in", () => {

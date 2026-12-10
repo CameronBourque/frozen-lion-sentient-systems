@@ -1,6 +1,6 @@
 // The setup choices that the console's picker and the window's form both
 // offer: the run modes, the providers in each, the sign-ins, and the models.
-// docs/design/core/setup-module.md has the design.
+// docs/design/core/picker/setup-module.md has the design.
 
 import { type Config, type Effort, type ModelSetting, NO_PRICE, type Price, type Provider, UNSET } from "../config.js";
 import type { ModelInfo } from "./list-models.js";

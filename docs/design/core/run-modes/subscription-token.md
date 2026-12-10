@@ -1,10 +1,12 @@
 # Subscription token
 
-How agents play on a user's paid plan with a token from the provider's browser sign-in, through the bridge's own agent loop. OpenAI's ChatGPT plan is the one provider. Part of [run modes](run-modes.md).
+How agents play on a user's paid plan with a token from the provider's browser sign-in, through the bridge's own agent loop. OpenAI's ChatGPT plan is the one provider. Part of [run modes](README.md).
 
-The bridge's loop and the [model client](model-client.md) stay the same. The provider model gets a token in place of an API key, and the model client streams the call.
+The bridge's loop and the [model client](../model-client.md) stay the same. The provider model gets a token in place of an API key, and the model client streams the call.
 
-- **Sign-in.** `signIn` in `src/model/sign-in/openai.ts` uses the saved token when it works or refreshes. A refresh that fails with the tokens kept, such as with no network, fails the sign-in too, since the browser can't do better.
+- **Sign-in.** `signIn` in `src/model/sign-in/openai.ts` uses the saved token when it works or refreshes.
+
+  The mode's sign-in sets `keep` on the token store first, from the [control layer's](../bridge-window/setup.md#sign-in) `signIn`. A refresh that fails with the tokens kept, such as with no network, fails the sign-in too, since the browser can't do better.
 
   Otherwise it opens the default browser to OpenAI's OAuth page with PKCE, logs the URL in case no browser opens, and listens on `127.0.0.1` on a free port for the callback.
 
@@ -21,7 +23,9 @@ The bridge's loop and the [model client](model-client.md) stay the same. The pro
 
   The ID token stays when a spent refresh clears the tokens, so the next sign-in can still send it.
 
-  The terminal bridge saves the tokens with no question. The [bridge window](bridge-window/setup.md) asks the user to opt in to saving them, and without it the user signs in on each start.
+  The tokens go to the file only while [`keepPlanSignIn`](../settings.md) is `true`. The console's picker asks for it before each sign-in that opens the browser, and the [bridge window](../bridge-window/setup.md) has a checkbox for it. Otherwise the tokens stay in memory, and the user signs in on each start.
+
+  A start that doesn't keep them removes any tokens the file holds, and a change of the setting writes or removes them at once. The host ID, the client ID, and the ID token save either way, since each sign-in sends them.
 - **Refresh.** Before each request, the bridge checks the access token's expiry. With less than a minute left, it refreshes the token first. A request that comes during a refresh waits for that refresh, so only one runs at a time.
 
   A request refused with 401 refreshes once and tries again, unless another request already replaced that token. A refresh refused as spent, such as `invalid_grant`, clears the tokens, and `invalid_client` clears the client ID too. The picker then asks to sign in again on the next pick.
@@ -42,15 +46,15 @@ The bridge's loop and the [model client](model-client.md) stay the same. The pro
 
   `SUBSCRIPTION_LISTER` in `src/model/providers/openai.ts` reads `/v1/models`, which has its own reply shape on a plan. It keeps the entries whose `visibility` is `list`, in OpenAI's order, with `display_name` as the name.
 - **First use.** After each sign-in through the browser, the bridge logs "You're using your ChatGPT plan", with the usage page.
-- **Failures.** Each of the plan's error codes is its own [failure kind](model-client.md#failures). A 401 or 403 with none of these codes is `auth`, and its message says to sign in again.
+- **Failures.** Each of the plan's error codes is its own [failure kind](../model-client.md#failures). A 401 or 403 with none of these codes is `auth`, and its message says to sign in again.
 
   - `limit`, for `subscription_sharing_usage_limit_exceeded`. Its message gives `https://chatgpt.com/settings/usage`, and the agent loop stops the run as a session spending limit does.
   - `not-eligible`, for `subscription_sharing_user_not_eligible`. Its message says the account's plan can't be used by other apps, and the agent loop stops the turn.
   - `unavailable`, for `subscription_sharing_usage_unavailable`. The SDK retries it as a server error, and the agent loop treats it as `other`.
   - `unsupported`, for `subscription_sharing_unsupported_capability`. The bridge sent a field the plan rejects, which is a bridge bug, so its message asks the user to report it. The agent loop stops the turn.
-- **Price.** A plan has no price per token, so the model menu shows none and `model.price` stays unset. The log shows tokens with no cost, and only the token [spending limits](../agents/turn-loop/stopping.md) apply.
+- **Price.** A plan has no price per token, so the model menu shows none and `model.price` stays unset. The log shows tokens with no cost, and only the token [spending limits](../../agents/turn-loop/stopping.md) apply.
 
-[findings/plan-access/openai.md](../../findings/plan-access/openai.md) has OpenAI's URLs, fields, and error codes.
+[findings/plan-access/openai.md](../../../findings/plan-access/openai.md) has OpenAI's URLs, fields, and error codes.
 
 ## Decisions
 
@@ -62,9 +66,10 @@ The bridge's loop and the [model client](model-client.md) stay the same. The pro
 | The system prompt goes in `instructions`, not a `developer` message | Both have the same authority, and OpenAI's own clients use `instructions`. It always comes first, apart from the messages the bridge may trim |
 | The plan's cache key goes in a `session-id` header too | The plan uses only the header's key. The body's key stays for when the plan starts to read it |
 | The plan's request rules live in a middleware on the model | `callModel` stays the same in every run mode, and OpenAI's plan rules stay in OpenAI's file |
-| The sign-in code is OpenAI's own until a second plan provider exists | [Plan access](../../findings/plan-access/README.md) finds no second provider, and OpenAI's flow is unusual. A second one moves the callback server and PKCE to a shared file, and OpenAI's URLs, scopes, and refresh codes to a description object, like a lister |
+| The sign-in code is OpenAI's own until a second plan provider exists | [Plan access](../../../findings/plan-access/README.md) finds no second provider, and OpenAI's flow is unusual. A second one moves the callback server and PKCE to a shared file, and OpenAI's URLs, scopes, and refresh codes to a description object, like a lister |
 | The browser opens with `rundll32 url.dll,FileProtocolHandler` on Windows | `start` runs through `cmd`, which reads each `&` in the sign-in URL as a new command |
 | The ID token check uses `node:crypto`, with no JWT package | The check is one RS256 signature and the claims in `CLAIM_RULES`, and Node reads a JWK |
 | Plan tokens live in `auth/`, not the config file | Users may share the config file. The refresh token changes on each refresh, and rewriting the config file each hour would risk the user's edits |
-| Only a GUI asks before saving plan tokens | A terminal user runs the bridge on their own computer, and a question on every start adds a step. A GUI has room for the setting, and a user on a shared computer may not want a sign-in kept on disk |
+| A start that doesn't keep the tokens removes them from the file and signs out | The user chose to sign in on each start. A setting changed by hand then leaves no token on disk |
+| Both front ends ask before saving plan tokens, and the config file keeps the answer | A user on a shared computer may not want a sign-in kept on disk, and the console runs there as well as the window. A kept sign-in opens no browser, so it adds no question to each start |
 | A usage limit stops the run as a session spending limit does | Every later call fails until the plan resets, and the bridge can't tell when that is. Forced end turns would play turn after turn with no model. A stopped run resumes the same turn on the next start |

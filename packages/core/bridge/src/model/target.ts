@@ -1,6 +1,6 @@
 // Builds what agents play with, from the chosen model and run mode: the runner
 // for their turns, or the model target for a single call.
-// docs/design/core/run-modes.md has the design.
+// docs/design/core/run-modes/providers.md has the design.
 
 import type { Config, Provider } from "../config.js";
 import { type ModelTarget, isCallMode } from "./client.js";

@@ -26,7 +26,7 @@ While the menu asks, the console holds its other lines, and the run pauses, so i
 
 The run's pause also came with the Space key, which pauses and resumes a run. The status lines now print only when the phase changes, and Enter prints them on demand.
 
-- Held output, the **Limits** menu, the keys, and when the status lines print are in [design/core/bridge-window/console.md](../../../design/core/bridge-window/console.md). The Back row, Esc, `askText`, and raw mode are in [design/core/picker.md](../../../design/core/picker.md).
+- Held output, the **Limits** menu, the keys, and when the status lines print are in [design/core/bridge-window/console.md](../../../design/core/bridge-window/console.md). The Back row, Esc, `askText`, and raw mode are in [design/core/picker/terminal-menus.md](../../../design/core/picker/terminal-menus.md).
 - The pause, its held steps, and the turn clock are in [design/agents/turn-loop/stopping.md](../../../design/agents/turn-loop/stopping.md#pause). `pause()`, `resume()`, the `paused` phase, and what follows a stop are in [design/core/bridge-window/control.md](../../../design/core/bridge-window/control.md#calls).
 - On 2026-12-07, in a running game with `gpt-6.2-sol`, opening the menu during a turn let the model call in progress finish and held the next step until the menu closed. Esc went back to the status lines. A turn count of 1 set from the menu stopped the run after that turn.
 - In the same session, with `turnMinutes: 1`, a turn paused for 1 minute 44 seconds resumed and ended with the agent's own `end_turn`, with no `turn_forced`.

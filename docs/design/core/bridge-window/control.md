@@ -8,9 +8,10 @@ The bridge code that the window and the console share, and the localhost API tha
 
 The control layer has these calls:
 
-- `status()`, a snapshot: the [session](#session-and-game-link), the game link, the run's phase (`idle`, `running`, `paused`, or `stopping`), the [setup state](setup.md#applied-setup), the [actions](#actions), the applied setup's model and run mode, the turn, and the [limits](limits.md#status) with the session's count toward them,
+- `status()`, a snapshot: the [session](#session-and-game-link), the game link, the run's phase (`idle`, `running`, `paused`, or `stopping`), the [setup state](setup.md#applied-setup), the [sign-in state](setup.md#sign-in), the [actions](#actions), the applied setup's model and run mode, the turn, and the [limits](limits.md#status) with the session's count toward them,
 - `ready()`, which marks the front end attached, as the [session](#session-and-game-link) describes,
-- `applySetup(choice, { save })`, which checks a [setup choice](../setup-module.md#check) and applies it for the next start, as the [applied setup](setup.md#applied-setup) describes,
+- `applySetup(choice, { save })`, which checks a [setup choice](../picker/setup-module.md#check) and applies it for the next start, as the [applied setup](setup.md#applied-setup) describes,
+- `signIn(provider, { keep })`, which saves `keep` to the config file and signs in to the provider's plan, as [sign-in](setup.md#sign-in) describes,
 - `start()`, which starts a run from the turn in progress, as [runs.md](runs.md) describes,
 - `pause()` and `resume()`, which hold the run between its steps and play it on, as the [pause](../../agents/turn-loop/stopping.md#pause) describes,
 - `stop()`, which stops the run as the stop key does, also while it is paused, and resolves once the run has stopped,
@@ -35,14 +36,15 @@ The status holds the bridge session and the game link apart from the run's phase
 
 ## Actions
 
-`actions` in the status has one entry for each call that a front end makes: `start`, `stop`, `pause`, `resume`, `limits`, `setup`, and `quit`. Each entry says whether the call acts now, and the reason when it doesn't.
+`actions` in the status has one entry for each call that a front end makes: `start`, `stop`, `pause`, `resume`, `limits`, `setup`, `sign-in`, and `quit`. Each entry says whether the call acts now, and the reason when it doesn't.
 
-`actionsFor` in `src/control/actions.ts` works them out from the session, the phase, the setup state, and the session limit that is reached, with one rule for each action.
+`actionsFor` in `src/control/actions.ts` works them out from the session, the phase, the setup state, the sign-in state, and the session limit that is reached, with one rule for each action.
 
-- A call does nothing while its action doesn't act. `setLimits` and `applySetup` return the reason as their error, so the control API replies 400 with it.
-- In a `ready` session, `start` and `setup` act in `idle`, `stop` in `running` and `paused`, `pause` in `running`, and `resume` in `paused`. `limits` and `quit` act in every phase.
+- A call does nothing while its action doesn't act. `setLimits`, `applySetup`, and `signIn` return the reason as their error, so the control API replies 400 with it.
+- In a `ready` session, `start`, `setup`, and `sign-in` act in `idle`, `stop` in `running` and `paused`, `pause` in `running`, and `resume` in `paused`. `limits` and `quit` act in every phase.
 - `start` acts only with a setup applied, and refuses with "No setup is applied" otherwise. It also refuses while a [session limit](limits.md#session-count) is reached, with the limit as its reason.
-- While a setup is checked, `start` and `setup` don't act, so neither races the check.
+- While a setup is checked, `start`, `setup`, and `sign-in` don't act, so none races the check.
+- While a sign-in waits, `setup` and `sign-in` don't act, since a setup check reads the plan's tokens and a second sign-in replaces them.
 - While the session is `launching`, only `quit` acts, so a closed stdin or a control API that can't start still stops the bridge. While it is `quitting`, nothing acts, and a second `quit()` resolves with the first.
 - The bridge's own stops, from a quit, the turn count, a turn, and the game's end, read only the phase, so a quit stops the run after it sets the session.
 - `actions` covers only the calls. The console's Enter and Ctrl+C keys aren't calls, and stay the console's own.

@@ -1,6 +1,6 @@
-// Keeps the ChatGPT plan's tokens in auth/openai.json beside the config file,
-// and refreshes the access token before it runs out.
-// docs/design/core/subscription-token.md has the design.
+// Keeps the ChatGPT plan's tokens, in auth/openai.json beside the config file
+// or in memory only, and refreshes the access token before it runs out.
+// docs/design/core/run-modes/subscription-token.md has the design.
 
 import crypto from "node:crypto";
 import fs from "node:fs";
@@ -85,6 +85,8 @@ export interface OpenAITokens {
 	// here has to send the same one.
 	signInHints: () => SignInHints;
 	saveSignIn: (clientId: string, reply: SignedInReply) => string;
+	// Writes the tokens to the file, or removes them from it, at once.
+	setKeep: (keep: boolean) => void;
 }
 
 function authFilePath(folder: string): string {
@@ -126,14 +128,32 @@ function tokensFrom(reply: TokenReply, previous: Pick<Tokens, "refresh" | "scope
 	};
 }
 
-export function openAITokens(folder: string, io: TokenIo): OpenAITokens {
+// With keep false, the tokens stay in memory, and the user signs in on each
+// start. The rest of the file saves either way, since every sign-in sends it.
+export function openAITokens(folder: string, io: TokenIo, keep: boolean): OpenAITokens {
 	const file = authFilePath(folder);
+	let kept = keep;
 	let auth: AuthFile | undefined;
 	let loaded = false;
 	let refreshing: Promise<SecretResult> | undefined;
 
+	// A failed write keeps the tokens in memory for this run.
+	function write(next: AuthFile): void {
+		try {
+			replaceFile(file, JSON.stringify(next, null, "\t"), 0o600);
+		} catch (error) {
+			io.log.warn("auth_file_unsaved", `Couldn't save ${file}, so the next start may ask to sign in again: ${(error as Error).message}`, { path: file });
+		}
+	}
+
+	function save(next: AuthFile): void {
+		auth = next;
+		write(kept ? next : { ...next, tokens: undefined });
+	}
+
 	// A missing file means signed out. A file that can't be read is the same,
-	// with a warning, and the next sign-in replaces it.
+	// with a warning, and the next sign-in replaces it. Tokens that a kept
+	// sign-in left are signed out too when they are no longer kept.
 	function load(): AuthFile | undefined {
 		if (!loaded) {
 			loaded = true;
@@ -145,20 +165,13 @@ export function openAITokens(folder: string, io: TokenIo): OpenAITokens {
 					io.log.warn("auth_file_unreadable", `Couldn't read ${file}, so the ChatGPT plan is signed out: ${(error as Error).message}`, { path: file });
 				}
 			}
+
+			if (!kept && auth?.tokens !== undefined) {
+				save({ ...auth, tokens: undefined });
+			}
 		}
 
 		return auth;
-	}
-
-	// A failed write keeps the tokens in memory for this run.
-	function save(next: AuthFile): void {
-		auth = next;
-
-		try {
-			replaceFile(file, JSON.stringify(next, null, "\t"), 0o600);
-		} catch (error) {
-			io.log.warn("auth_file_unsaved", `Couldn't save ${file}, so the next start may ask to sign in again: ${(error as Error).message}`, { path: file });
-		}
 	}
 
 	async function refresh(current: AuthFile, clientId: string, tokens: Tokens): Promise<SecretResult> {
@@ -228,11 +241,25 @@ export function openAITokens(folder: string, io: TokenIo): OpenAITokens {
 		return tokens.access;
 	}
 
+	// Loads first, so tokens on disk are read under the setting they were
+	// saved with.
+	function setKeep(next: boolean): void {
+		const current = load();
+		const changed = next !== kept;
+
+		kept = next;
+
+		if (changed && current !== undefined) {
+			save(current);
+		}
+	}
+
 	return {
 		signedIn: () => load()?.tokens !== undefined,
 		secret: () => settled((tokens) => tokens.expiresAt - io.now() > REFRESH_MARGIN_MS),
 		refreshAfterRefusal: (rejected) => settled((tokens) => tokens.access !== rejected),
 		signInHints,
 		saveSignIn,
+		setKeep,
 	};
 }
