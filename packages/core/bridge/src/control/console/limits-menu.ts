@@ -67,11 +67,16 @@ function warningFor(errors: string[]): string {
 	return errors.map((error) => error.slice(error.indexOf(": ") + 2)).join(" ");
 }
 
-// Asks until the control layer takes the value. Returns false when the user
-// cancels, and true once the value is set or the user goes back.
-async function askValue({ control, askText }: LimitsMenuIo, name: LimitName): Promise<boolean> {
+// The rows of the question that asks how long a new value holds.
+const SAVE_ROWS = ["This session only", "Save to the config file", "Back"];
+
+// Asks until the control layer takes the value, and asks once whether to save
+// it. Returns false when the user cancels, and true once the value is set or
+// the user goes back.
+async function askValue({ control, ask, askText }: LimitsMenuIo, name: LimitName): Promise<boolean> {
 	const question = `${ROWS[name].question}, blank for no limit. Now ${shownValue(control.status().limits, name)}`;
 	let warning: string | undefined;
+	let save: boolean | undefined;
 
 	for (;;) {
 		const answer = await askText(question, warning);
@@ -80,7 +85,17 @@ async function askValue({ control, askText }: LimitsMenuIo, name: LimitName): Pr
 			return answer === "back";
 		}
 
-		const result = control.setLimits({ [name]: typedValue(answer.text) });
+		if (save === undefined) {
+			const row = await ask(ROWS[name].label, SAVE_ROWS, 0, SAVE_ROWS.length - 1);
+
+			if (row === undefined || row === SAVE_ROWS.length - 1) {
+				return row !== undefined;
+			}
+
+			save = row === 1;
+		}
+
+		const result = control.setLimits({ [name]: typedValue(answer.text) }, { save });
 
 		if (result.ok) {
 			return true;

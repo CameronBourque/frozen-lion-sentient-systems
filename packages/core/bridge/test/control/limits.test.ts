@@ -128,3 +128,15 @@ test("a turn limit from the config file counts from the launch, with no override
 	expect(session.status()).toMatchObject({ values: { turnsPerSession: 2 }, counted: { turnsPerSession: 2 }, overrides: [] });
 	expect(session.limits().turnsPerSession).toBe(2);
 });
+
+test("a saved value becomes the config value, and keeps counting from when it was set", () => {
+	const session = sessionLimits(CONFIG);
+
+	play(session, 0, 500);
+	session.setLimits({ tokensPerSession: 300, tokensPerTurn: 40 });
+	play(session, 0, 100);
+	session.saved({ tokensPerSession: 300 });
+
+	expect(session.status()).toMatchObject({ values: { tokensPerSession: 800, tokensPerTurn: 40 }, counted: { tokensPerSession: 600 }, overrides: ["tokensPerTurn"] });
+	expect(CONFIG.tokensPerSession).toBe(1000);
+});

@@ -10,7 +10,7 @@ import { resync } from "../connect.js";
 import type { ModelSetting } from "../config.js";
 import type { CoreEvent } from "../events.js";
 import type { Knowledge } from "../knowledge.js";
-import { type StartResult, saveModel } from "../load-config.js";
+import { type StartResult, saveLimits, saveModel } from "../load-config.js";
 import type { Logger } from "../log.js";
 import type { MemorySource } from "../mcp/context.js";
 import type { FactsResult } from "../model/model-facts.js";
@@ -18,7 +18,7 @@ import { type ProviderDef, runModeLabel } from "../model/providers/provider.js";
 import type { SetupChoice, SetupProblems } from "../model/setup.js";
 import type { TunerClient } from "../tuner/client.js";
 import { type Action, type ActionName, type Actions, actionsFor } from "./actions.js";
-import { type LimitName, type LimitsStatus, type SessionLimits, type SetLimitsResult, sessionLimits } from "./limits.js";
+import { type LimitChanges, type LimitName, type LimitsStatus, type SessionLimits, type SetLimitsResult, sessionLimits } from "./limits.js";
 import { type AppliedSetup, type SetupState, buildSetup } from "./setup.js";
 
 // exit closes the bridge. exitAfterStop exits it once any run stops, for a
@@ -70,7 +70,8 @@ export type ApplySetupResult =
 // Each call but ready, status, onStatus, and onEvent does nothing while its
 // action in the status doesn't act, and setLimits and applySetup
 // return the action's reason. applySetup checks a choice and applies it for
-// the next start, and saves its model to the config file with save. start
+// the next start, and saves its model to the config file with save. setLimits
+// saves its values with save. start
 // plays the applied setup. pause holds a run that plays, and resume plays a
 // paused one on. stop resolves once the run has stopped. quit stops the run,
 // then exits the bridge. onEvent passes the core mod's events to the run's
@@ -78,7 +79,8 @@ export type ApplySetupResult =
 // returns a call that stops it. setLimits and useConfigValue set the limits
 // for the session, as limits.ts says. ready marks the front end
 // attached, and does nothing after the launch.
-export interface Control extends Pick<SessionLimits, "setLimits" | "useConfigValue"> {
+export interface Control extends Pick<SessionLimits, "useConfigValue"> {
+	setLimits: (changes: LimitChanges, options: { save: boolean }) => SetLimitsResult;
 	ready: () => void;
 	start: () => Promise<void>;
 	stop: (reason: string) => Promise<void>;
@@ -308,7 +310,26 @@ export function createControl(context: ControlContext): Control {
 		return result;
 	};
 
-	const setLimits: Control["setLimits"] = (changes) => applyLimits(() => limits.setLimits(changes));
+	// A save that fails still applies the values, for this session only.
+	const saveChanges = (changes: LimitChanges): void => {
+		const error = saveLimits(started.path, changes);
+
+		if (error === undefined) {
+			limits.saved(changes);
+		} else {
+			logger.warn("limits_warning", error);
+		}
+	};
+
+	const setLimits: Control["setLimits"] = (changes, { save }) => applyLimits(() => {
+		const result = limits.setLimits(changes);
+
+		if (result.ok && save) {
+			saveChanges(changes);
+		}
+
+		return result;
+	});
 
 	const useConfigValue = (name: LimitName): void => {
 		applyLimits(() => {

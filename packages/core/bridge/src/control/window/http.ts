@@ -98,7 +98,7 @@ function controlRoutes(control: ControlCalls, logger: Logger): Record<string, Ro
 		"POST /stop": command(control, NO_BODY, () => void control.stop("The window stopped the run")),
 		"POST /pause": command(control, NO_BODY, () => control.pause()),
 		"POST /resume": command(control, NO_BODY, () => control.resume()),
-		"POST /limits": command(control, LIMITS_BODY, (limits) => control.setLimits(limits)),
+		"POST /limits": command(control, LIMITS_BODY, (limits) => control.setLimits(limits, { save: false })),
 		"POST /use-config-value": command(control, LIMIT_NAME_BODY, ({ name }) => control.useConfigValue(name)),
 		"POST /quit": (body, res) => {
 			res.once("finish", () => void control.quit("The window quit the bridge"));

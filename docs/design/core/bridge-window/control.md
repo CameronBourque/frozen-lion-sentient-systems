@@ -14,7 +14,7 @@ The control layer has these calls:
 - `start()`, which starts a run from the turn in progress, as [runs.md](runs.md) describes,
 - `pause()` and `resume()`, which hold the run between its steps and play it on, as the [pause](../../agents/turn-loop/stopping.md#pause) describes,
 - `stop()`, which stops the run as the stop key does, also while it is paused, and resolves once the run has stopped,
-- `setLimits(limits)`, which checks and applies the turn count and the [spending limits](../../agents/turn-loop/stopping.md), and `useConfigValue(name)`, which removes a limit's override, as [limits.md](limits.md) describes,
+- `setLimits(limits, { save })`, which checks and applies the turn count and the [spending limits](../../agents/turn-loop/stopping.md), and saves them to the config file with `save`, and `useConfigValue(name)`, which removes a limit's override, as [limits.md](limits.md) describes,
 - `saveApiKey(provider, key)`, which writes the key to `providers` in the [config file](../settings.md) and keeps its comments,
 - `quit()`, which stops the run and exits the bridge.
 
@@ -63,7 +63,7 @@ The token is 32 random hex characters, made on each start, and it never goes int
 | `POST /stop` | none | `stop()` |
 | `POST /pause` | none | `pause()` |
 | `POST /resume` | none | `resume()` |
-| `POST /limits` | any of the limits in [limits.md](limits.md), such as `{ "turnsPerSession": 3, "costPerSession": 5 }` | `setLimits(limits)` |
+| `POST /limits` | any of the limits in [limits.md](limits.md), such as `{ "turnsPerSession": 3, "costPerSession": 5 }` | `setLimits(limits, { save: false })` |
 | `POST /use-config-value` | `{ "name": "costPerSession" }` | `useConfigValue(name)` |
 | `POST /quit` | none | `quit()`, once the reply has gone out |
 

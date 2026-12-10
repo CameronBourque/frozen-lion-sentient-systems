@@ -202,22 +202,28 @@ export function parseConfig(text: string): ConfigResult {
 	return parsed.ok ? { ok: true, config: parsed.data } : parsed;
 }
 
-// Returns the file's text with a new model, keeping its comments and the rest
-// of its fields. Each price is set on its own, so the comments inside price
-// stay too.
-export function withModel(text: string, model: ModelSetting): string {
+// Returns the file's text with each value set at its path, keeping its
+// comments and the rest of its fields. Each value is set on its own, so the
+// comments beside the others stay too.
+function withValues(text: string, values: [string[], unknown][]): string {
 	const document = parseDocument(text);
-	const { price, ...rest } = model;
 
-	for (const [field, value] of Object.entries(rest)) {
-		document.setIn(["model", field], value);
-	}
-
-	for (const [field, value] of Object.entries(price)) {
-		document.setIn(["model", "price", field], value);
-	}
+	values.forEach(([path, value]) => document.setIn(path, value));
 
 	return document.toString();
+}
+
+export function withModel(text: string, model: ModelSetting): string {
+	const { price, ...rest } = model;
+
+	return withValues(text, [
+		...Object.entries(rest).map(([field, value]): [string[], unknown] => [["model", field], value]),
+		...Object.entries(price).map(([field, value]): [string[], unknown] => [["model", "price", field], value]),
+	]);
+}
+
+export function withLimits(text: string, limits: Partial<Limits>): string {
+	return withValues(text, Object.entries(limits).map(([field, value]) => [["limits", field], value]));
 }
 
 export interface EnvironmentKeys {

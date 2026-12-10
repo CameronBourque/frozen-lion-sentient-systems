@@ -74,7 +74,9 @@ The console passes the menu in as `ask`, and the text question as `askText`, as 
 
 A session limit's row shows the session's count against the limit. Choosing a row asks for its value with `askText`, with the unit and the current value, such as "US dollars to spend from now, blank for no limit. Now $0.38 of $5.00".
 
-A session limit's question says "from now", since the value counts from when it is set. Then the menu shows again on that row, with the new value.
+A session limit's question says "from now", since the value counts from when it is set.
+
+After the value, the menu asks **This session only**, **Save to the config file**, or **Back**, and passes the choice to `setLimits` as `save`, as [limits.md](limits.md#save) says. Then the menu shows again on that row, with the new value.
 
 Esc or **Back** goes back to the status line, and the status lines print again below the menu.
 
@@ -85,7 +87,9 @@ Esc or **Back** goes back to the status line, and the status lines print again b
 - **The status lines.** A resume prints them through its status change. Otherwise the console calls `show` on the view that `showStatus` returns, which prints them with no change.
 
 - **Typed values.** Blank sets no limit. Commas and a leading `$` are dropped, so a value can be typed as the menu shows it. Other text goes to `setLimits` as a number, so text that isn't one is refused.
-- **Refused values.** The question asks again, with the control layer's message above it, such as "Write -1 for no limit, or a whole number above 0, with no quotes". It leaves out the field's name before the message, since the question names the limit. Esc goes back to the menu.
+- **Refused values.** The question asks again, with the control layer's message above it, such as "Write -1 for no limit, or a whole number above 0, with no quotes". It leaves out the field's name, since the question names the limit. Esc goes back to the menu.
+
+  The menu keeps the save choice while it asks again, so it asks that once.
 - **Overrides.** A row with an override first asks **New value**, **Use config value**, or **Back**. **Use config value** calls `useConfigValue`.
 
 ## Held output
@@ -115,6 +119,7 @@ Its log lines and status lines would print over the menu.
 | The key reader and the status lines start once the setup at launch is applied | The picker reads the keys alone, so the console needs no phase of its own to hide its keys, and no key line prints above the picker |
 | A label is fixed for each action, not taken from the turn or the spend | The key line prints again only when the keys change, so a label that read the turn or the spend would go stale on the screen |
 | The key reader stops while a key asks | The picker and the **Limits** menu read the same keys. A reader that kept listening would act on the keys meant for them |
+| The **Limits** menu asks whether to save after the value, not before | The user decides to keep a value once they have typed it. The choice holds while a refused value is asked again, so a typo costs no second question |
 | The **Limits** menu's rows are a record keyed by limit name | A new limit in [limits.md](limits.md) fails the type check until it has a row, so the menu never leaves one out |
 | A typed value goes to the control layer as a number, and the console checks nothing itself | The config file's checks are the only rules for a limit, so the console and the window refuse the same values with the same message |
 | One key for each action, and one menu for every limit | The actions fit on one line of keys. The limits grow with the config file, so a menu lists them without a new key for each |

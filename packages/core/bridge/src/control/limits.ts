@@ -38,6 +38,9 @@ export interface SessionLimits {
 	limits: () => Limits;
 	spend: Spend;
 	setLimits: (changes: LimitChanges) => SetLimitsResult;
+	// The config file now holds these values, so they are the config values
+	// and no longer overrides. Each keeps counting from when it was set.
+	saved: (changes: LimitChanges) => void;
 	useConfigValue: (name: LimitName) => void;
 	// Returns why the session stops once the ended turns reach the turn count.
 	turnEnded: () => string | undefined;
@@ -63,11 +66,12 @@ export function isSessionLimit(name: LimitName): name is SessionLimit {
 	return (SESSION_LIMITS as LimitName[]).includes(name);
 }
 
-// A change with a refused value sets none of its values. Nothing writes the
-// config file, so the next start of the bridge reads its values again. A
-// session limit counts from when it takes effect: the config file's at the
-// launch, and one set or reset later from then.
-export function sessionLimits(config: Limits): SessionLimits {
+// A change with a refused value sets none of its values. Only a saved value
+// reaches the config file, so the next start of the bridge reads the others
+// from it again. A session limit counts from when it takes effect: the config
+// file's at the launch, and one set or reset later from then.
+export function sessionLimits(launched: Limits): SessionLimits {
+	const config = { ...launched };
 	const overrides: LimitChanges = {};
 	const spend = noSpend();
 	let played = 0;
@@ -108,6 +112,13 @@ export function sessionLimits(config: Limits): SessionLimits {
 		return { ok: true };
 	};
 
+	const saved = (changes: LimitChanges): void => {
+		LIMIT_NAMES.filter((name) => changes[name] !== undefined).forEach((name) => {
+			config[name] = changes[name] as number;
+			delete overrides[name];
+		});
+	};
+
 	const useConfigValue = (name: LimitName): void => {
 		delete overrides[name];
 		startCount(name);
@@ -133,5 +144,5 @@ export function sessionLimits(config: Limits): SessionLimits {
 		overrides: LIMIT_NAMES.filter((name) => overrides[name] !== undefined),
 	});
 
-	return { limits, spend, setLimits, useConfigValue, turnEnded, reached, status };
+	return { limits, spend, setLimits, saved, useConfigValue, turnEnded, reached, status };
 }

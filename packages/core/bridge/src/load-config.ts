@@ -5,7 +5,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import { type Config, DEFAULT_JOURNAL_ENTRIES, DEFAULT_LIMITS, DEFAULT_MCP_PORT, EFFORTS, KEY_VARIABLES, type ModelSetting, PROVIDER_NAMES, type Provider, SCHEMA_VERSION, UNSET, migrateConfig, parseConfig, withEnvironmentKeys, withModel } from "./config.js";
+import { type Config, DEFAULT_JOURNAL_ENTRIES, DEFAULT_LIMITS, DEFAULT_MCP_PORT, EFFORTS, KEY_VARIABLES, type Limits, type ModelSetting, PROVIDER_NAMES, type Provider, SCHEMA_VERSION, UNSET, migrateConfig, parseConfig, withEnvironmentKeys, withLimits, withModel } from "./config.js";
 import { replaceFile } from "./files/replace-file.js";
 import { DEFAULT_LOG_LEVEL, LOG_LEVELS } from "./log.js";
 import { RUN_MODE_NAMES } from "./model/providers/provider.js";
@@ -174,16 +174,28 @@ function loadConfig(file: string): LoadResult {
 	return { result: "loaded", config: parsed.config, warning: migrated === text ? undefined : writeMigrated(file, migrated) };
 }
 
-// Saves the picked model to the config file, or returns why it couldn't, such
-// as a file that is read-only.
-export function saveModel(file: string, model: ModelSetting): string | undefined {
+// Rewrites the config file with an edit of its text, or returns why it
+// couldn't, such as a file that is read-only.
+function editConfig(file: string, edit: (text: string) => string): string | undefined {
 	try {
-		replaceFile(file, withModel(fs.readFileSync(file, "utf8"), model));
+		replaceFile(file, edit(fs.readFileSync(file, "utf8")));
 
 		return undefined;
 	} catch (error) {
-		return `Couldn't save the model to ${file}, so the bridge will ask again next time: ${(error as Error).message}`;
+		return (error as Error).message;
 	}
+}
+
+export function saveModel(file: string, model: ModelSetting): string | undefined {
+	const error = editConfig(file, (text) => withModel(text, model));
+
+	return error === undefined ? undefined : `Couldn't save the model to ${file}, so the bridge will ask again next time: ${error}`;
+}
+
+export function saveLimits(file: string, limits: Partial<Limits>): string | undefined {
+	const error = editConfig(file, (text) => withLimits(text, limits));
+
+	return error === undefined ? undefined : `Couldn't save the limits to ${file}, so they hold for this session only: ${error}`;
 }
 
 // A warning when the saved run mode is API key and no provider has a key. A

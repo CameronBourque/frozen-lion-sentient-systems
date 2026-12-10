@@ -163,8 +163,8 @@ describe("startControlHttp", () => {
 		["/stop", undefined, "stop", ["The window stopped the run"]],
 		["/pause", undefined, "pause", []],
 		["/resume", undefined, "resume", []],
-		["/limits", { tokensPerTurn: 1000, costPerSession: 2.5 }, "setLimits", [{ tokensPerTurn: 1000, costPerSession: 2.5 }]],
-		["/limits", { turnsPerSession: 3 }, "setLimits", [{ turnsPerSession: 3 }]],
+		["/limits", { tokensPerTurn: 1000, costPerSession: 2.5 }, "setLimits", [{ tokensPerTurn: 1000, costPerSession: 2.5 }, { save: false }]],
+		["/limits", { turnsPerSession: 3 }, "setLimits", [{ turnsPerSession: 3 }, { save: false }]],
 		["/use-config-value", { name: "costPerSession" }, "useConfigValue", ["costPerSession"]],
 		["/use-config-value", { name: "turnsPerSession" }, "useConfigValue", ["turnsPerSession"]],
 	] as const)("calls the control layer for POST %s with %j, and replies with the status", async (path, body, name, args) => {

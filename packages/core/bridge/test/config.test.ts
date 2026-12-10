@@ -1,7 +1,7 @@
 // Tests for config.ts.
 
 import { describe, expect, test } from "vitest";
-import { DEFAULT_JOURNAL_ENTRIES, DEFAULT_LIMITS, DEFAULT_MCP_PORT, NO_PRICE, migrateConfig, parseConfig, withEnvironmentKeys, withModel } from "../src/config.js";
+import { DEFAULT_JOURNAL_ENTRIES, DEFAULT_LIMITS, DEFAULT_MCP_PORT, NO_PRICE, migrateConfig, parseConfig, withEnvironmentKeys, withLimits, withModel } from "../src/config.js";
 import { NO_MODEL } from "./no-model.js";
 
 // Returns the errors for a file the test expects to fail.
@@ -195,6 +195,18 @@ describe("migrateConfig", () => {
 		["text that isn't YAML", "schemaVersion: [1"],
 	])("leaves %s as it is", (_, text) => {
 		expect(migrateConfig(text)).toBe(text);
+	});
+});
+
+describe("withLimits", () => {
+	test("sets each limit given, and keeps the comments and the other limits", () => {
+		const text = "limits:\n  # Per session.\n  turnsPerSession: -1\n  costPerSession: 2\n";
+
+		expect(withLimits(text, { turnsPerSession: 30 })).toBe("limits:\n  # Per session.\n  turnsPerSession: 30\n  costPerSession: 2\n");
+	});
+
+	test("adds limits to a file with none", () => {
+		expect(parseConfig(withLimits("schemaVersion: 2\n", { costPerSession: 4.5 }))).toMatchObject({ ok: true, config: { limits: { costPerSession: 4.5, tokensPerSession: -1 } } });
 	});
 });
 
