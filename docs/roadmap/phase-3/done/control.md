@@ -94,7 +94,7 @@ The console chooses its connection at launch: MCP with `--mcp`, and the built-in
 - The server's lifetime and the taken port are in [design/core/mcp-server/transports.md](../../../design/core/mcp-server/transports.md), and the configuration formats in [design/core/mcp-server/configuration.md](../../../design/core/mcp-server/configuration.md). The MCP connection turns the agent loop off, as [design/agents/turn-loop/turn-signal.md](../../../design/agents/turn-loop/turn-signal.md) says.
 - **Built-in agent**, **Connection**, the bridge's **Main menu**, **MCP server**, and **SDK MCP server** are in [glossary/core.md](../../../glossary/core.md).
 - The control layer's design passed the file length limit, so the step split it into [design/core/bridge-window/control/](../../../design/core/bridge-window/control/README.md), with the runs, the limits, and the setup.
-- The step found that a server can't tell whether an MCP client is still connected, so the status gives the game link in place of a connected client. It also planned [MCP configuration formats](../mcp-formats.md), which names each format by its file type.
+- The step found that a server can't tell whether an MCP client is still connected, so the status gives the game link in place of a connected client. It also planned the [MCP configuration formats](mcp.md#mcp-configuration-formats) step.
 - New tests cover each switch, a switch refused during a run and while paused, the setup kept across the **Main menu**, and the built-in agent's calls refused under MCP.
 - Tests also cover the server's state as the connection switches, a taken port, a quick switch away and back, and a close before the exit.
 - A test checks that the repo's `.mcp.json` matches the JSON configuration at the default `mcpPort`.
