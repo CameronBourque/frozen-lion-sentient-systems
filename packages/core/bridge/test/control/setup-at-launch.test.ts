@@ -4,6 +4,7 @@
 
 import { describe, expect, test, vi } from "vitest";
 import { type Config, type ModelSetting, NO_PRICE } from "../../src/config.js";
+import { modelLists } from "../../src/control/model-lists.js";
 import type { ApplySetupResult, Connection, Control, RunStatus } from "../../src/control/runs.js";
 import { type LaunchSetup, setUpAtLaunch } from "../../src/control/setup-at-launch.js";
 import { Logger } from "../../src/log.js";
@@ -28,16 +29,17 @@ function launch({ config = { ...configWithKeys({ openai: { apiKey: "key" } }), m
 	const applySetup = vi.fn<Control["applySetup"]>(() => Promise.resolve(result));
 	const signIn = vi.fn<Control["signIn"]>(() => Promise.resolve({ ok: true }));
 	const status = (): RunStatus => ({ connection }) as RunStatus;
+	const logger = new Logger("error");
+	const { read: modelOptions } = modelLists({ config, providers: LISTING, facts: () => Promise.resolve({ ok: true, facts: {} }), logger, now: () => new Date() });
 	const setup: LaunchSetup = {
-		control: { applySetup, signIn, status },
+		control: { applySetup, signIn, modelOptions, status },
 		started: { config, path: "sentient-systems.yaml", endTurnOnly },
 		ask,
 		providers: LISTING,
-		facts: () => Promise.resolve({ ok: true, facts: {} }),
-		logger: new Logger("error"),
+		logger,
 	};
 
-	return { ...setup, control: { applySetup, signIn, status } };
+	return { ...setup, control: { applySetup, signIn, modelOptions, status } };
 }
 
 describe("setUpAtLaunch", () => {

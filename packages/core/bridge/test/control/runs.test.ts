@@ -1195,3 +1195,49 @@ describe("signIn", () => {
 		expect(fs.existsSync(context.started.path)).toBe(false);
 	});
 });
+
+// The providers given, with each list call of OpenAI's API key mode counted.
+function countingLists(given: ProviderDef[]): { providers: ProviderDef[]; lists: () => number } {
+	let lists = 0;
+	const providers = given.map((provider) => {
+		const apiKey = provider.modes["api-key"] as CallModeSupport;
+
+		return provider.name === "openai" ? { ...provider, modes: { ...provider.modes, "api-key": { ...apiKey, listModels: (config: Config) => {
+			lists += 1;
+
+			return apiKey.listModels(config);
+		} } } } : provider;
+	});
+
+	return { providers, lists: () => lists };
+}
+
+describe("modelOptions", () => {
+	test("gives the menu the list that the setup then checks against, so a pick fetches it once", async () => {
+		const counted = countingLists(readyOpenAi());
+		const { control: runs } = control({ config: pickedConfig(), endTurnOnly: false, providers: counted.providers });
+
+		expect(await runs.modelOptions({ mode: "api-key", provider: "openai" })).toMatchObject({ ok: true, models: [{ id: "model-a" }] });
+		expect(await runs.applySetup(CHOICE, { save: false })).toEqual({ ok: true });
+		expect(counted.lists()).toBe(1);
+	});
+
+	test("reads a list with the MCP connection, where the setup refuses", async () => {
+		const { control: runs } = control({ connection: "mcp", endTurnOnly: false });
+
+		expect(await runs.modelOptions({ mode: "api-key", provider: "openai" })).toMatchObject({ ok: true });
+	});
+
+	test("fetches again after a sign-in, which may change what the list holds", async () => {
+		const plan = withPlanSignIn({ ok: false, error: "The ChatGPT sign-in was cancelled" });
+		const counted = countingLists(plan.providers);
+		const { control: runs } = control({ providers: counted.providers });
+
+		await runs.modelOptions({ mode: "api-key", provider: "openai" });
+		plan.answer();
+		await runs.signIn("openai", { keep: false });
+		await runs.modelOptions({ mode: "api-key", provider: "openai" });
+
+		expect(counted.lists()).toBe(2);
+	});
+});

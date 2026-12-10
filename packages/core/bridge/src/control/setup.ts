@@ -1,12 +1,11 @@
 // Builds the setup that runs play, from a front end's choice, with the model
-// list fetched for it.
+// list read for it.
 // docs/design/core/bridge-window/control/setup.md has the design.
 
 import type { AgentRunner } from "../agents/runners/shared.js";
 import type { Config, ModelSetting } from "../config.js";
-import type { FactsResult } from "../model/model-facts.js";
 import type { ProviderDef, RunMode } from "../model/providers/provider.js";
-import { type SetupChoice, type SetupProblems, resolveChoice } from "../model/setup.js";
+import { type ModelList, type SetupChoice, type SetupProblems, resolveChoice } from "../model/setup.js";
 import { agentRunner } from "../model/target.js";
 
 // What runs play with: the model with its price, the run mode, and the runner
@@ -28,8 +27,8 @@ export type BuiltSetup =
 
 // The provider builds the runner for the model that resolveChoice checked
 // and priced.
-export async function buildSetup(config: Config, providers: ProviderDef[], facts: () => Promise<FactsResult>, choice: SetupChoice): Promise<BuiltSetup> {
-	const resolved = await resolveChoice(config, providers, facts, choice);
+export async function buildSetup(config: Config, providers: ProviderDef[], list: ModelList, choice: SetupChoice): Promise<BuiltSetup> {
+	const resolved = await resolveChoice(config, providers, list, choice);
 
 	if (!resolved.ok) {
 		return resolved;

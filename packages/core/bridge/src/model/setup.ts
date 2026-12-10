@@ -105,7 +105,7 @@ export async function modelOptions(config: Config, providers: ProviderDef[], mod
 	}
 
 	const [listed, fetched] = await Promise.all([support.listModels(config), facts()]);
-	const warnings = fetched.ok ? [] : [`${fetched.error}, so the menu lists every model ${provider} has, with no prices`];
+	const warnings = fetched.ok ? [] : [`${fetched.error}, so the list holds every model ${provider} has, with no prices`];
 
 	if (!listed.ok) {
 		return { ok: false, error: listed.error, warnings };
@@ -232,23 +232,31 @@ function modelProblems({ provider, id, effort }: SetupChoice, models: ModelOptio
 	return model.efforts.some((option) => option.effort === effort) ? {} : { effort: `${id} has no ${effort} effort` };
 }
 
+// What a model list is read for: the run mode, a picked provider, and the
+// sign-in for a mode with a plan login.
+export type ListedFor = Pick<SetupChoice, "mode" | "signIn"> & { provider: Provider };
+
+// Reads the provider's models for a choice, and tells the plan login the
+// sign-in first, the plan when the choice names none, since the list and the
+// runner depend on it. The control layer's modelLists is the one in use.
+export type ModelList = (listed: ListedFor) => Promise<ModelOptions>;
+
 // problems names the field each error is about, when there is one. warnings
 // hold what still lets the model play, such as a model with no price.
 export type ResolvedChoice =
 	| { ok: true; model: ModelSetting; warnings: string[] }
 	| { ok: false; errors: string[]; problems: SetupProblems; warnings: string[] };
 
-function refused(problems: SetupProblems, warnings: string[] = []): ResolvedChoice {
-	return { ok: false, errors: Object.values(problems), problems, warnings };
+function refused(problems: SetupProblems): ResolvedChoice {
+	return { ok: false, errors: Object.values(problems), problems, warnings: [] };
 }
 
 // Checks a choice against the provider's own list and takes its price from
 // there, so a price that a front end sent never plays. A provider that isn't
-// ready fetches nothing. The choice sets the plan login's sign-in, the plan
-// when it names none, before the list, since the list depends on it.
-export async function resolveChoice(config: Config, providers: ProviderDef[], facts: () => Promise<FactsResult>, choice: SetupChoice): Promise<ResolvedChoice> {
-	const { signIn, ...chosen } = choice;
-	const { provider, mode } = chosen;
+// ready reads no list. The list's own warnings are the reader's to give, so
+// only the model's warning comes back.
+export async function resolveChoice(config: Config, providers: ProviderDef[], list: ModelList, choice: SetupChoice): Promise<ResolvedChoice> {
+	const { mode, provider, id, effort, signIn } = choice;
 	const first = checkSetup(config, providers, choice);
 
 	// checkSetup names no provider as a problem too.
@@ -256,22 +264,18 @@ export async function resolveChoice(config: Config, providers: ProviderDef[], fa
 		return refused(first);
 	}
 
-	providers.find(({ name }) => name === provider)?.modes[mode]?.planLogin?.use(signIn ?? "plan");
-
-	const listed = await modelOptions(config, providers, mode, provider, facts);
+	const listed = await list({ mode, provider, signIn });
 
 	if (!listed.ok) {
-		return refused({ id: listed.error }, listed.warnings);
+		return refused({ id: listed.error });
 	}
 
 	const problems = checkSetup(config, providers, choice, { models: listed.models });
-	const option = listed.models.find(({ id }) => id === chosen.id);
+	const option = listed.models.find((model) => model.id === id);
 
 	if (Object.keys(problems).length > 0 || option === undefined) {
-		return refused(problems, listed.warnings);
+		return refused(problems);
 	}
 
-	const warnings = option.warning === undefined ? listed.warnings : [...listed.warnings, option.warning];
-
-	return { ok: true, model: { ...chosen, price: option.price }, warnings };
+	return { ok: true, model: { mode, provider, id, effort, price: option.price }, warnings: option.warning === undefined ? [] : [option.warning] };
 }

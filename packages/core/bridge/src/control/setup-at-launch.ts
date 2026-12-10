@@ -4,17 +4,15 @@
 import type { Config } from "../config.js";
 import type { Logger } from "../log.js";
 import type { Ask } from "../model/menu.js";
-import type { FactsResult } from "../model/model-facts.js";
 import type { ProviderDef } from "../model/providers/provider.js";
 import { pickSetup, pickerIo } from "./console/pick-setup.js";
 import type { Control } from "./runs.js";
 
 export interface LaunchSetup {
-	control: Pick<Control, "applySetup" | "signIn" | "status">;
+	control: Pick<Control, "applySetup" | "signIn" | "modelOptions" | "status">;
 	started: { config: Config; path: string; endTurnOnly: boolean };
 	ask: Ask;
 	providers: ProviderDef[];
-	facts: () => Promise<FactsResult>;
 	logger: Logger;
 }
 
@@ -37,7 +35,7 @@ export async function setUpAtLaunch(launch: LaunchSetup): Promise<boolean> {
 		return true;
 	}
 
-	const picked = await pickSetup(launch.control, started.config, pickerIo(launch.ask, launch.control, launch.providers, launch.facts, logger));
+	const picked = await pickSetup(launch.control, started.config, pickerIo(launch.ask, launch.control, launch.providers, logger));
 
 	return picked === "applied";
 }

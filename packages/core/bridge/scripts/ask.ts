@@ -5,6 +5,7 @@
 import path from "node:path";
 import { isSea } from "node:sea";
 import { consoleOutput } from "../src/console-output.js";
+import { modelLists } from "../src/control/model-lists.js";
 import { signInToPlan } from "../src/control/sign-in.js";
 import { saveModel, startConfig } from "../src/load-config.js";
 import { Logger } from "../src/log.js";
@@ -56,13 +57,14 @@ async function main(): Promise<void> {
 	started.warnings.forEach((warning) => logger.warn("config_warning", warning));
 
 	const offered = providers(path.dirname(started.path), logger, config.keepPlanSignIn === true);
-	const facts = () => cachedFacts(factsCachePath(started.path));
+	// The pick and the check share one read of the list.
+	const lists = modelLists({ config, providers: offered, facts: () => cachedFacts(factsCachePath(started.path)), logger, now: () => new Date() });
 	const { mode, provider, id, effort } = config.model;
 	// Without a terminal, the saved model plays in its own run mode.
 	const saved: PickResult = { result: "kept", choice: { mode, provider, id, effort } };
 	// The script has no control layer, so it signs in to a plan directly.
 	const signIn: PickerIo["signIn"] = (provider, { keep }) => signInToPlan({ config, path: started.path, providers: offered, logger }, provider, keep);
-	const chosen = ask === undefined ? saved : await pickModel(config, { ask, providers: offered, facts, signIn, warn: (text) => logger.warn("model_warning", text), debug: (event, text) => logger.debug(event, text) });
+	const chosen = ask === undefined ? saved : await pickModel(config, { ask, providers: offered, listModels: lists.read, signIn, warn: (text) => logger.warn("model_warning", text), debug: (event, text) => logger.debug(event, text) });
 
 	// The picker is the script's only question, so the process can exit once
 	// it ends.
@@ -73,7 +75,7 @@ async function main(): Promise<void> {
 	}
 
 	const warning = ask === undefined ? savedModelWarning(config, started.path, offered) : undefined;
-	const resolved = warning === undefined ? await resolveChoice(config, offered, facts, chosen.choice) : { ok: false as const, errors: [warning], warnings: [] };
+	const resolved = warning === undefined ? await resolveChoice(config, offered, lists.read, chosen.choice) : { ok: false as const, errors: [warning], warnings: [] };
 
 	resolved.warnings.forEach((text) => logger.warn("model_warning", text));
 

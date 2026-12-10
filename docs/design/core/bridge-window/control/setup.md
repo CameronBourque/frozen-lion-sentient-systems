@@ -9,15 +9,26 @@ The applied setup is what the next start plays: the model with its price, the ru
 `applySetup` builds it with `buildSetup` in `src/control/setup.ts`, which checks and prices the choice with `resolveChoice` in the [setup module](../../picker/setup-module.md), then builds the runner:
 
 1. `checkSetup` checks the provider with nothing fetched, so a provider that isn't ready fetches nothing.
-2. In a mode with a [plan login](../../picker/sign-in.md#plan-login), the plan login gets the sign-in that the choice names, or the plan when it names none. The model list depends on it.
-3. `modelOptions` fetches the provider's list, and `checkSetup` checks the choice against it.
-4. The price comes from the model's entry in the list, and the provider builds the runner for the model.
+2. The [model lists](#model-lists) give the provider's list for the choice, the same one the menu or the form read, and `checkSetup` checks the choice against it.
+3. The price comes from the model's entry in the list, and the provider builds the runner for the model.
 
 - The status's `setup` is `none` until a setup is applied, `checking` while one is checked, and `applied` after.
 - A choice that can't play returns `errors` and `problems`, which names the field each error is about, and changes nothing. A runner keeps the sign-in it was built with, so the applied setup still plays as before.
 - With `save`, the model goes to the config file and to `config.model`. A save that fails logs a warning, and the setup still applies.
 - The action is read again once the check ends, so a quit during the check applies nothing.
 - A start plays the applied setup. With none, the `start` action refuses with the reason, as the [actions](actions.md) say.
+
+## Model lists
+
+`modelOptions(listed)` reads the provider's models for a run mode, a provider, and a sign-in, through `modelLists` in `src/control/model-lists.ts`.
+
+The picker's model menu, the window's form, and `applySetup` all read through it, so a pick fetches the list once. `npm run ask` makes its own, since it has no control layer.
+
+- Each read first gives a [plan login](../../picker/sign-in.md#plan-login) the sign-in that the choice names, or the plan when it names none, because the list and the runner depend on it.
+- A list that loaded is kept for 5 minutes, one for each run mode, provider, and sign-in. A later read in that time fetches nothing. A list that failed isn't kept.
+- A fetch logs the list's warnings as `model_warning`, such as OpenRouter's list failing, once. A kept list still returns them, and logs nothing.
+- A sign-in drops every kept list, since it can change the token that a list needs.
+- `modelOptions` acts in every state, since it only reads. A list read while a run plays changes the plan login's sign-in, but a runner keeps the one it was built with.
 
 ## Sign-in
 
@@ -33,7 +44,7 @@ The window starts on setup, with one form that reads the [setup module](../../pi
 
 - The run modes and their providers come from `setupOptions`. A provider that isn't ready shows its reason.
 - In a mode with a plan login, the sign-in choices come from `signInOptions` once the provider is picked.
-- The model and effort fields stay off, with the provider's reason, until the provider is ready. Then the form fills the model field from `modelOptions`, and the effort field from the chosen model.
+- The model and effort fields stay off, with the provider's reason, until the provider is ready. Then the form fills the model field from the control layer's [`modelOptions`](#model-lists), and the effort field from the chosen model.
 - `checkSetup` names each field that can't play, with the sign-ins and the models the form has read.
 - **Save** sends the choice to `applySetup`, which checks it again against the provider's own list, as the [applied setup](#applied-setup) describes.
 
@@ -51,7 +62,10 @@ The window adds what the console doesn't ask:
 
 | Decision | Reason |
 | --- | --- |
-| `applySetup` fetches the provider's model list itself, and takes the price from it | The bridge never plays a price that a front end sent, and the window sends its setup over HTTP. The cost is a second request for the list after the console's picker |
+| `applySetup` checks the choice against the provider's list in the control layer, and takes the price from it | The bridge never plays a price that a front end sent, and the window sends its setup over HTTP |
+| The control layer keeps each model list for 5 minutes, and both the menus and `applySetup` read it | The list can't travel with a choice that the window sends over HTTP, so the bridge keeps the one it read. A second fetch for the apply cost a request and logged a failed OpenRouter list twice |
+| A kept list lasts 5 minutes | It covers a menu or a form left open while the user decides, and a list older than that fetches again, in case the provider changed it |
+| A sign-in drops the kept lists | A new plan token can change which models the provider lists |
 | The sign-in is a control call with its own state, not a step of the picker | The window signs in from its form, apart from any setup, and shows that it waits. One call gives both front ends the same saved answer and the same refusals |
 | `sign-in` acts only in `idle` | A sign-in replaces the tokens that a playing run calls the model with |
 | The applied setup is held apart from `config.model` | A setup applied without `save` leaves the config file's model as it was, so the picker and the config file still show the saved one |

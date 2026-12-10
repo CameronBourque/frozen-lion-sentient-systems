@@ -1,9 +1,11 @@
 // Tests for control/setup.ts: a setup built from a choice, with fake providers
-// whose model lists count their calls and whose plan login records its sign-in.
+// whose model lists count their calls and whose plan login records its sign-in,
+// read through the control layer's model lists.
 
 import { describe, expect, test } from "vitest";
 import { endTurnOnlyRunner } from "../../src/agents/runners/end-turn-only-runner.js";
 import type { Config } from "../../src/config.js";
+import { modelLists } from "../../src/control/model-lists.js";
 import { buildSetup } from "../../src/control/setup.js";
 import type { ListResult } from "../../src/model/list-models.js";
 import type { FactsResult } from "../../src/model/model-facts.js";
@@ -63,8 +65,12 @@ function fake({ ready = READY, list = MODELS, built = true }: { ready?: Ready; l
 	return { providers: [{ name: "openai", modes: { "api-key": mode(), "agent-sdk": mode({ planLogin: { label: "Plan", check: () => Promise.resolve(READY), use } }) } }], calls };
 }
 
-function build({ providers }: Fake, choice: SetupChoice = CHOICE, facts: FactsResult = FACTS): ReturnType<typeof buildSetup> {
-	return buildSetup(configWithKeys({}), providers, () => Promise.resolve(facts), choice);
+// Each list's warnings go to logged.
+function build({ providers }: Fake, choice: SetupChoice = CHOICE, facts: FactsResult = FACTS, logged: string[] = []): ReturnType<typeof buildSetup> {
+	const config = configWithKeys({});
+	const lists = modelLists({ config, providers, facts: () => Promise.resolve(facts), logger: { warn: (_event, text) => logged.push(text) }, now: () => new Date() });
+
+	return buildSetup(config, providers, lists.read, choice);
 }
 
 describe("a setup that can play", () => {
@@ -79,11 +85,13 @@ describe("a setup that can play", () => {
 		expect(providers.calls).toEqual(["list", "runner model-a"]);
 	});
 
-	test("keeps the model's warning and the list's", async () => {
-		const built = await build(fake(), { ...CHOICE, id: "model-b" }, { ok: false, error: "OpenRouter is down" });
+	test("keeps the model's warning, and leaves the list's to the list", async () => {
+		const logged: string[] = [];
+		const built = await build(fake(), { ...CHOICE, id: "model-b" }, { ok: false, error: "OpenRouter is down" }, logged);
 
 		expect(built.ok && built.setup.model.price).toEqual({ input: -1, output: -1, cacheRead: -1, cacheWrite: -1 });
-		expect(built.warnings).toEqual(["OpenRouter is down, so the menu lists every model openai has, with no prices"]);
+		expect(built.warnings).toEqual([]);
+		expect(logged).toEqual(["OpenRouter is down, so the list holds every model openai has, with no prices"]);
 		expect((await build(fake(), { ...CHOICE, id: "model-b" })).warnings).toEqual(["OpenRouter lists no price for model-b, so the log shows no cost. Set model.price in the config file to see it"]);
 	});
 

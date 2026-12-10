@@ -16,11 +16,12 @@ import type { MemorySource } from "../mcp/context.js";
 import { localPlayer } from "../mcp/player.js";
 import type { FactsResult } from "../model/model-facts.js";
 import { type ProviderDef, type SignInResult, runModeLabel } from "../model/providers/provider.js";
-import type { SetupChoice, SetupProblems } from "../model/setup.js";
+import type { ModelList, SetupChoice, SetupProblems } from "../model/setup.js";
 import type { TunerClient } from "../tuner/client.js";
 import { type Action, type ActionName, type Actions, actionsFor } from "./actions.js";
 import { type LimitChanges, type LimitName, type LimitsStatus, type SessionLimits, type SetLimitsResult, sessionLimits } from "./limits.js";
 import { type McpServerState, type StartMcp, mcpServer } from "./mcp-server.js";
+import { modelLists } from "./model-lists.js";
 import { type AppliedSetup, type SetupState, buildSetup } from "./setup.js";
 import { signInToPlan } from "./sign-in.js";
 
@@ -87,9 +88,11 @@ export type ApplySetupResult =
 	| { ok: true }
 	| { ok: false; errors: string[]; problems: SetupProblems };
 
-// Each call but ready, status, onStatus, and onEvent does nothing while its
-// action in the status doesn't act, and setLimits, applySetup, connect, and
-// toMainMenu return the action's reason. connect chooses who plays the turns,
+// Each call but ready, status, onStatus, onEvent, and modelOptions does
+// nothing while its action in the status doesn't act, and setLimits,
+// applySetup, connect, and toMainMenu return the action's reason. modelOptions
+// reads a provider's models for the menus and the form, from the lists that
+// applySetup checks against too. connect chooses who plays the turns,
 // and toMainMenu chooses none, and both keep the applied setup. applySetup
 // checks a choice and applies it for the next start, and saves its model to
 // the config file with save. setLimits
@@ -114,6 +117,7 @@ export interface Control extends Pick<SessionLimits, "useConfigValue"> {
 	quit: (reason: string) => Promise<void>;
 	applySetup: (choice: SetupChoice, options: { save: boolean }) => Promise<ApplySetupResult>;
 	signIn: (provider: Provider, options: { keep: boolean }) => Promise<SignInResult>;
+	modelOptions: ModelList;
 	status: () => RunStatus;
 	onStatus: (listener: (status: RunStatus) => void) => () => void;
 	onEvent: (event: CoreEvent) => void;
@@ -164,6 +168,7 @@ export function createControl(context: ControlContext): Control {
 	const runHold = runPause();
 	// Serves the MCP tools while the connection is MCP, for the local player.
 	const server = mcpServer(config.mcpPort, { client, player: localPlayer(client), memory: context.memory, logger }, () => changed(), context.startMcp);
+	const lists = modelLists({ config, providers: context.providers, facts: context.facts, logger, now: context.now });
 
 	const setupState = (): SetupState => {
 		if (checking) {
@@ -432,7 +437,7 @@ export function createControl(context: ControlContext): Control {
 		checking = true;
 		changed();
 
-		const built = await buildSetup(config, context.providers, context.facts, choice);
+		const built = await buildSetup(config, context.providers, lists.read, choice);
 
 		checking = false;
 		built.warnings.forEach((warning) => logger.warn("model_warning", warning));
@@ -476,6 +481,8 @@ export function createControl(context: ControlContext): Control {
 
 		const result = await signInToPlan({ config, path: started.path, providers: context.providers, logger }, provider, keep);
 
+		// A sign-in, even one that fails, may change the tokens a list needs.
+		lists.forget();
 		signInState = "none";
 		changed();
 
@@ -531,5 +538,5 @@ export function createControl(context: ControlContext): Control {
 		}
 	};
 
-	return { ready, connect, toMainMenu, start, stop, pause, resume, quit, applySetup, signIn, status, onStatus, onEvent, setLimits, useConfigValue };
+	return { ready, connect, toMainMenu, start, stop, pause, resume, quit, applySetup, signIn, modelOptions: lists.read, status, onStatus, onEvent, setLimits, useConfigValue };
 }
