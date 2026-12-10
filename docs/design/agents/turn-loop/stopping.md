@@ -34,6 +34,9 @@ The bridge stops a run in these ways:
 - **Game over.** A [game over line](../../core/mod/lines.md#game-over-lines) stops the run as the stop key does: on `GAME_OVER`, or on `AGENT_DEFEATED` once every agent the bridge has played is defeated. The game pauses on its end screen, so no turn signal would come.
 
   The `final` [metrics lines](../../evaluation/metrics-line.md#turns-and-failures) then say who won and how. A game load forgets both, since the loaded save may come before the end.
+- **Exit line.** Without a terminal, the [exit line](../../core/mod/lines.md#exit-line) stops the run as the stop key does, and the bridge exits. Nobody is there to load another game, so no turn signal would come. The turns cancel first, so the stop writes no final metrics.
+
+  When the console reads keys or the window drives the bridge, the exit line only cancels the turns, as a [game load](../game-load.md) does, and the run plays on in the next game loaded.
 
 Every stop logs the run's total tokens, and its cost when the model has a price, on the `stopped` line.
 
@@ -68,6 +71,7 @@ The [turn clock](failure-handling.md) stands still too, so the time in a pause n
 | A pause holds the run at its next step, and lets a model call in progress finish | An aborted call still costs its tokens, and the agent would make it again after the resume. The step after it waits, so a pause spends at most the call in progress |
 | A pause stops the turn clock | A turn paused while the user sets limits would reach `turnMinutes` and end with force, and the evaluator would count a `turn_forced` that the model never caused |
 | A game over stops the run | The game pauses on its end screen, so the bridge would wait for a turn that never comes. A game's end is a valid end to a test playthrough, and the final metrics record it |
+| The exit line stops the run only without a terminal | With no terminal, nobody loads another game, so a run with no turn count would wait forever. A person at the console or the window may load another game, and the run plays on there |
 | The stop key aborts the model call and sends no end turn | Stopping costs nothing more, and the turn resumes from the state when the next run starts |
 | The stop key cancels a turn the way a game load does | Both end the turn with no end turn and wait for the Lua command in progress, so they share one abort signal, and its reason picks the log text |
 | The turn count counts every agent's turns, not each agent's own | One agent plays in phase 2, and a live test wants a fixed amount of play, so one count stops one run |

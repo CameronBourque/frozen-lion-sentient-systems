@@ -18,7 +18,7 @@ The order the bridge launches in for every front end, and which front end starts
 
 Without a terminal and without [`--window`](control/control-api.md), the bridge logs `no_terminal` and exits with code 1, unless `--end-turn-only` is set. A run with no terminal and a model would spend with nobody to stop it.
 
-With `--end-turn-only` and no terminal, the bridge shows no status lines, starts a run at once, and exits when the run stops. Ctrl+C still quits through the signal. Scripts and live tests depend on the exit, and they set a turn count in the config file.
+With `--end-turn-only` and no terminal, the bridge shows no status lines, starts a run at once, and exits when the run stops: on the turn count, a game over, or the exit line, as [stopping.md](../../agents/turn-loop/stopping.md) says. Ctrl+C still quits through the signal. Scripts and live tests depend on the exit.
 
 In a terminal, the console reads keys, unless `--mcp` is given. With `--mcp`, the MCP client plays the turns, so no run starts and the keys would have nothing to start or stop.
 

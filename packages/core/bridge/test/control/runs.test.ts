@@ -336,6 +336,43 @@ test("a run stops when the game is over", async () => {
 	expect(warn).toHaveBeenCalledWith("stopped", expect.stringContaining("The game ended with VICTORY_CULTURE"), expect.anything());
 });
 
+const GAME_EXIT: CoreEvent = { type: "game_exit", turn: 1 };
+
+test("a bridge that exits after its stop stops the run and exits when the player exits to the main menu", async () => {
+	const warn = vi.spyOn(logger, "warn");
+	const { control: runs, exit } = control();
+
+	await runs.start();
+	runs.onEvent(TURN_3);
+	await vi.waitFor(() => expect(sent()).toContain(`SentientSystems_Stash(${FORCED_END})`));
+	runs.onEvent(GAME_EXIT);
+	await stopped(exit);
+
+	expect(warn).toHaveBeenCalledWith("stopped", "Stopped the run: The player exited to the main menu. The run spent 0 tokens", expect.anything());
+});
+
+// The player may load another game, and the run plays its turns.
+test("a bridge that stays open keeps the run when the player exits to the main menu", async () => {
+	const { control: runs, exit } = control({ exitAfterStop: false });
+
+	await runs.start();
+	runs.onEvent(GAME_EXIT);
+	await new Promise((resolve) => setTimeout(resolve, 20));
+
+	expect(runs.status().phase).toBe("running");
+	expect(exit).not.toHaveBeenCalled();
+});
+
+test("an exit line with no run stops nothing", async () => {
+	const { control: runs, exit } = control();
+
+	runs.onEvent(GAME_EXIT);
+	await new Promise((resolve) => setTimeout(resolve, 20));
+
+	expect(runs.status().phase).toBe("idle");
+	expect(exit).not.toHaveBeenCalled();
+});
+
 test("a stop with no run does nothing, and a quit exits", async () => {
 	const warn = vi.spyOn(logger, "warn");
 	const { control: runs, exit } = control();
