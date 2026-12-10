@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.67.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.66.0...core-v0.67.0) (2026-12-10)
+
+
+### Features
+
+* **core:** ask before keeping a ChatGPT sign-in ([#277](https://github.com/CameronBourque/frozen-lion-sentient-systems/issues/277)) ([194d4da](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/194d4dac9e6249b697200a0b5866077ff13696c1))
+
 ## [0.66.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.65.0...core-v0.66.0) (2026-12-10)
 
 
