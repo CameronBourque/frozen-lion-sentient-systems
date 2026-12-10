@@ -33,7 +33,7 @@ A table in `console.ts` holds each key with what a press does in a status. A key
 - `s` starts or resumes a [run](runs.md) with the applied setup, for `start`,
 - `x` stops the run and keeps the bridge open, for `stop`,
 - Space [pauses](../../agents/turn-loop/stopping.md#pause) a run that plays, and resumes a paused one, for `pause` and `resume`. It acts as the first of the two that acts, so its label reads **Pause**, or **Resume** while the run is paused,
-- `e` walks the [picker](../picker.md) from the applied setup, or the saved model with none, for `setup`. **Back** keeps the setup,
+- `e` walks the [picker](../picker/README.md) from the applied setup, or the saved model with none, for `setup`. **Back** keeps the setup,
 - `l` opens the **Limits** menu, and pauses the run while it is open, for `limits`,
 - `q` stops the run and exits, for `quit`,
 - Enter prints the status lines. It is the console's own key, with no action.
@@ -53,7 +53,7 @@ With no setup applied, `idle` offers no `[s] Start`. While the bridge quits, no 
 
 Ctrl+C keeps its meaning, through `interrupt`. One press stops the run and exits, and a press while a run stops exits at once with code 1.
 
-Once the console reads keys, [raw mode](../picker.md#raw-mode) stays on and turns Ctrl+C into a key. The key table takes it, and the terminal passes it to `interrupt` while no reader listens. Before the first key is read, the bridge gets the signal, which calls `interrupt` too.
+Once the console reads keys, [raw mode](../picker/terminal-menus.md#raw-mode) stays on and turns Ctrl+C into a key. The key table takes it, and the terminal passes it to `interrupt` while no reader listens. Before the first key is read, the bridge gets the signal, which calls `interrupt` too.
 
 ## Limits menu
 

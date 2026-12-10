@@ -1,5 +1,5 @@
 // Picks a setup with the picker's menus and applies it, at launch and from
-// the console. docs/design/core/picker.md has the design.
+// the console. docs/design/core/picker/menus.md has the design.
 
 import type { Config } from "../../config.js";
 import type { Logger } from "../../log.js";

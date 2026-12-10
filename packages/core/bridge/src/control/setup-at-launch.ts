@@ -1,5 +1,5 @@
 // Sets up the agents as the bridge launches, by its flags and whether a
-// terminal can ask. docs/design/core/picker.md has the design.
+// terminal can ask. docs/design/core/picker/menus.md has the design.
 
 import type { Config } from "../config.js";
 import type { Logger } from "../log.js";

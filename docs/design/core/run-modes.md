@@ -30,7 +30,7 @@ The object's type is `ProviderDef` in `src/model/providers/provider.ts`. It has 
 
 - `ready(config)`, which says whether the provider can play in that mode, or why not, such as a missing API key,
 - `signIn`, only in a subscription token mode, with the `label` of its row in the provider menu, and `run()`, which gets a valid token: the saved one, a refreshed one, or one from the browser sign-in,
-- `planLogin`, only in a mode that can play on a plan's own login as well as the provider's API key, as [picker.md](picker.md#plan-login) says,
+- `planLogin`, only in a mode that can play on a plan's own login as well as the provider's API key, as [picker/sign-in.md](picker/sign-in.md#plan-login) says,
 - `listModels(config)`, which lists the models for the picker,
 - `runner(config)`, which builds the [runner](#runners) that plays the agents' turns with the model in `config.model`, or says why it can't.
 
@@ -54,7 +54,7 @@ To add a provider, add its file and its entry in `providers`. To add a run mode 
 
 ## Picker
 
-The [picker](picker.md) starts with a **Run mode** menu that lists every run mode and **Quit**, starting on the mode of the choice the pick starts from: at launch, the saved model's. **Quit** exits the bridge, as Ctrl+C does, and saves nothing. Each launch in a terminal asks again, and one run uses one mode.
+The [picker](picker/README.md) starts with a **Run mode** menu that lists every run mode and **Quit**, starting on the mode of the choice the pick starts from: at launch, the saved model's. **Quit** exits the bridge, as Ctrl+C does, and saves nothing. Each launch in a terminal asks again, and one run uses one mode.
 
 A picked model is saved with its run mode, in `model.mode` in the [config file](settings.md). After a failed list, **Use** runs the saved model in that mode, not the one that failed, and the row names it.
 
@@ -73,7 +73,7 @@ A provider menu with one provider is skipped, unless that provider needs a sign-
 
 When the sign-in or the model list fails, the **What now?** menu offers **Pick another run mode**, which goes back to the **Run mode** menu, beside **Pick another provider**, which stays in the same mode.
 
-The exe always runs in a console, so the picker has a terminal to ask in. Without one, such as when another program pipes the bridge's input, the bridge plays the saved model in its saved mode or not at all, as [picker.md](picker.md#menus) says.
+The exe always runs in a console, so the picker has a terminal to ask in. Without one, such as when another program pipes the bridge's input, the bridge plays the saved model in its saved mode or not at all, as [picker/menus.md](picker/menus.md) says.
 
 ## Subscription token
 

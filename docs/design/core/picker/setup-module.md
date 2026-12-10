@@ -1,16 +1,16 @@
 # Setup module
 
-How the bridge lists the setup choices that the console's [picker](picker.md) and the [window's form](bridge-window/setup.md) both offer, apart from how either asks.
+How the bridge lists the setup choices that the console's [picker](README.md) and the [window's form](../bridge-window/setup.md) both offer, apart from how either asks.
 
 ## Calls
 
 `src/model/setup.ts` has these calls:
 
 - `setupOptions(config, providers)` lists each run mode with its providers, whether each is ready, the reason when it isn't, and its sign-in label when it signs in through the browser. It reads no model list and checks no plan login.
-- `signInOptions(config, providers, mode, provider)` lists the plan login and the API key for one provider's mode, each ready or with its reason, as [plan login](picker.md#plan-login) describes.
+- `signInOptions(config, providers, mode, provider)` lists the plan login and the API key for one provider's mode, each ready or with its reason, as [plan login](sign-in.md#plan-login) describes.
 - `modelOptions(config, providers, mode, provider, facts)` lists the provider's models. While the provider isn't ready, it refuses with the reason and fetches nothing.
 
-`modelOptions` fetches the provider's list and OpenRouter's facts at once, and keeps the models that the [model menu](picker.md#menus) offers. Each model has:
+`modelOptions` fetches the provider's list and OpenRouter's facts at once, and keeps the models that the [model menu](menus.md) offers. Each model has:
 
 - its label, with its price in API key mode,
 - the price that a pick saves, which is none outside API key mode,
@@ -34,7 +34,7 @@ A `SetupChoice` is the run mode, the provider, the model, the effort, and the si
 
 `savedModelWarning` and the picker's **What now?** menu check the saved model this way, with neither.
 
-`resolveChoice(config, providers, facts, choice)` fetches the models first, then checks the choice against them and gives the model its price from them, as the [applied setup](bridge-window/setup.md#applied-setup) describes. `applySetup` and `npm run ask` call it.
+`resolveChoice(config, providers, facts, choice)` fetches the models first, then checks the choice against them and gives the model its price from them, as the [applied setup](../bridge-window/setup.md#applied-setup) describes. `applySetup` and `npm run ask` call it.
 
 ## Decisions
 

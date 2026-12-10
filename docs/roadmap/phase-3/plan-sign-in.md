@@ -26,5 +26,5 @@ A change from `true` to `false` removes the saved tokens. The picker asks only w
 - [design/core/settings.md](../../design/core/settings.md): add `keepPlanSignIn`, and that `auth/openai.json` holds tokens only while it is `true`.
 - [design/core/subscription-token.md](../../design/core/subscription-token.md): the memory-only mode, and `keep` on the sign-in.
 - [design/core/bridge-window/control.md](../../design/core/bridge-window/control.md): `signIn`, the status's `signIn`, and the `sign-in` action.
-- [design/core/picker.md](../../design/core/picker.md): the question before the browser opens.
+- [design/core/picker/sign-in.md](../../design/core/picker/sign-in.md): the question before the browser opens.
 - [design/core/bridge-window/setup.md](../../design/core/bridge-window/setup.md): the checkbox sends `keep` to `signIn`.

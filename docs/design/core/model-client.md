@@ -2,7 +2,7 @@
 
 How the bridge calls a model: one interface over every provider, through the Vercel AI SDK. Part of the [bridge](bridge.md).
 
-You pick the model and its effort in `model` in the [config file](settings.md), through the [picker](picker.md) when the bridge starts. The picker lists each provider's models from its own API.
+You pick the model and its effort in `model` in the [config file](settings.md), through the [picker](picker/README.md) when the bridge starts. The picker lists each provider's models from its own API.
 
 `callModel(target, request)` in `src/model/client.ts` sends a system prompt, the messages, and the tools to the target's model, with the effort as the SDK's `reasoning` setting, and returns the model's text and tool calls.
 

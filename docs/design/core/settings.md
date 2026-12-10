@@ -11,7 +11,7 @@ Git ignores `tmp/`. `src/config.ts` holds the `zod` schema, and `src/load-config
 - `providers`, an API key for each provider: `anthropic`, `openai`, `google`, or `xai`, such as `anthropic: { apiKey: "..." }`. A blank key comes from `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GOOGLE_API_KEY`, or `XAI_API_KEY` when it is set, and the bridge logs which keys came from there,
 - `model`, the model the agents use: `mode`, `provider`, `id`, `effort`, and `price`. `mode` is the [run mode](run-modes.md) the model was picked in, `api-key` by default. The rest are blank until you pick them. `effort` is one of the AI SDK's reasoning levels, and blank leaves the provider's default.
 
-  `price` has `input`, `output`, `cacheRead`, and `cacheWrite`, in US dollars per million tokens. The cache prices are for input read from or written to the provider's prompt cache. The picker fills it from OpenRouter's public model list, and you can change it. See [picker.md](picker.md#model-facts).
+  `price` has `input`, `output`, `cacheRead`, and `cacheWrite`, in US dollars per million tokens. The cache prices are for input read from or written to the provider's prompt cache. The picker fills it from OpenRouter's public model list, and you can change it. See [picker/model-facts.md](picker/model-facts.md).
 
   Each price is `-1` until it is set, which is no price, and a cache price of `-1` uses the input price. A blank string, which older files hold, reads as `-1`, and the next model save writes `-1`,
 - `keepPlanSignIn`, whether the bridge keeps a plan's sign-in on this computer: `true`, `false`, or blank until the bridge asks. Only `true` saves the plan's tokens, as [subscription-token.md](subscription-token.md) describes. A quoted `true` or `false` is an error,

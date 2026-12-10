@@ -10,7 +10,7 @@ The control layer has these calls:
 
 - `status()`, a snapshot: the [session](#session-and-game-link), the game link, the run's phase (`idle`, `running`, `paused`, or `stopping`), the [setup state](setup.md#applied-setup), the [sign-in state](setup.md#sign-in), the [actions](#actions), the applied setup's model and run mode, the turn, and the [limits](limits.md#status) with the session's count toward them,
 - `ready()`, which marks the front end attached, as the [session](#session-and-game-link) describes,
-- `applySetup(choice, { save })`, which checks a [setup choice](../setup-module.md#check) and applies it for the next start, as the [applied setup](setup.md#applied-setup) describes,
+- `applySetup(choice, { save })`, which checks a [setup choice](../picker/setup-module.md#check) and applies it for the next start, as the [applied setup](setup.md#applied-setup) describes,
 - `signIn(provider, { keep })`, which saves `keep` to the config file and signs in to the provider's plan, as [sign-in](setup.md#sign-in) describes,
 - `start()`, which starts a run from the turn in progress, as [runs.md](runs.md) describes,
 - `pause()` and `resume()`, which hold the run between its steps and play it on, as the [pause](../../agents/turn-loop/stopping.md#pause) describes,

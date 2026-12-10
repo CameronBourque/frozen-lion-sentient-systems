@@ -6,10 +6,10 @@ How the control layer applies a setup for the next start and signs in to a plan,
 
 The applied setup is what the next start plays: the model with its price, the run mode, and the runner built for them. The control layer holds it apart from `config.model`, which is the config file's model.
 
-`applySetup` builds it with `buildSetup` in `src/control/setup.ts`, which checks and prices the choice with `resolveChoice` in the [setup module](../setup-module.md), then builds the runner:
+`applySetup` builds it with `buildSetup` in `src/control/setup.ts`, which checks and prices the choice with `resolveChoice` in the [setup module](../picker/setup-module.md), then builds the runner:
 
 1. `checkSetup` checks the provider with nothing fetched, so a provider that isn't ready fetches nothing.
-2. In a mode with a [plan login](../picker.md#plan-login), the plan login gets the sign-in that the choice names, or the plan when it names none. The model list depends on it.
+2. In a mode with a [plan login](../picker/sign-in.md#plan-login), the plan login gets the sign-in that the choice names, or the plan when it names none. The model list depends on it.
 3. `modelOptions` fetches the provider's list, and `checkSetup` checks the choice against it.
 4. The price comes from the model's entry in the list, and the provider builds the runner for the model.
 
@@ -28,7 +28,7 @@ The applied setup is what the next start plays: the model with its price, the ru
 
 ## Form
 
-The window starts on setup, with one form that reads the [setup module](../setup-module.md), as the console's [picker](../picker.md) does:
+The window starts on setup, with one form that reads the [setup module](../picker/setup-module.md), as the console's [picker](../picker/README.md) does:
 
 - The run modes and their providers come from `setupOptions`. A provider that isn't ready shows its reason.
 - In a mode with a plan login, the sign-in choices come from `signInOptions` once the provider is picked.

@@ -1,6 +1,6 @@
 // Reads keys in raw mode, a terminal menu that the arrow keys and Enter
 // answer, with a window that scrolls through a long list, and a text question.
-// docs/design/core/picker.md has the design.
+// docs/design/core/picker/terminal-menus.md has the design.
 
 import { on } from "node:events";
 import { emitKeypressEvents } from "node:readline";
@@ -90,7 +90,7 @@ const rawTerminals = new WeakMap<Terminal, (input: unknown, key: Key | undefined
 // Turns raw mode on the first time anything reads keys, and keeps it on, with
 // the input reading, until closeKeys. Turning it off and on between keys
 // leaves the Windows console echoing keys that no reader gets, Ctrl+C too.
-// docs/design/core/picker.md#raw-mode has the design.
+// docs/design/core/picker/terminal-menus.md#raw-mode has the design.
 function openKeys(terminal: Terminal): void {
 	if (rawTerminals.has(terminal)) {
 		return;

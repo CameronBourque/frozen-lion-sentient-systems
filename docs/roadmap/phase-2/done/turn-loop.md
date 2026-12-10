@@ -97,4 +97,4 @@ On 2026-11-27, the bridge executable passed each check in a running game:
 5. `costPerRun: 0.0005`, on Claude Haiku 5.5 in the API key mode, stopped the run after the first call, at $0.0028.
 
 - The stop key, the turn count, the spending limits, and resuming are in [design/agents/turn-loop/stopping.md](../../../design/agents/turn-loop/stopping.md), and the turn limits they join in [design/agents/turn-loop/failure-handling.md](../../../design/agents/turn-loop/failure-handling.md).
-- The `limits` fields, the price's `-1`, and their defaults are in [design/core/settings.md](../../../design/core/settings.md), and the menu's wrapped rows in [design/core/picker.md](../../../design/core/picker.md).
+- The `limits` fields, the price's `-1`, and their defaults are in [design/core/settings.md](../../../design/core/settings.md), and the menu's wrapped rows in [design/core/picker/terminal-menus.md](../../../design/core/picker/terminal-menus.md).

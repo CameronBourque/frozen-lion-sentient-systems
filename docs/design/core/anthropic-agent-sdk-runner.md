@@ -73,7 +73,7 @@ The price comes from the config file. On a Claude plan it stays unset, as with a
 
 The SDK runs the Claude Code binary, which signs in with `ANTHROPIC_API_KEY` when it is set, and with the user's claude.ai login when it isn't. The key wins, so a user with both would play on the key without knowing it.
 
-The mode's `planLogin` lets the user pick, as the [picker](picker.md#plan-login) does for any provider:
+The mode's `planLogin` lets the user pick, as the [picker](picker/sign-in.md#plan-login) does for any provider:
 
 - `label` is **Claude plan**.
 - `check` opens a session on the plan's environment and reads `accountInfo()`, with no model call. A Claude plan login has a `subscriptionType`.
