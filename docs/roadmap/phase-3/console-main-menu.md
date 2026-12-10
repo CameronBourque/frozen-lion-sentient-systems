@@ -13,11 +13,15 @@ Let the console choose the built-in agent or MCP, and show the MCP screens. Part
 
    Enter goes on to the log lines with a header of the turn and the game link. The footer has `c` for the configuration, the scroll keys, and `q`. Commit: `feat(core): show the MCP screens in the console`.
 3. **Esc.** Esc on the stopped screen and in MCP returns to the **Main menu**. While a run plays, Esc does nothing. Commit: `feat(core): return to the console main menu with Esc`.
+4. **Drop `--mcp`.** The **Main menu** chooses MCP, so remove `--mcp` from `parseArgs` in `src/load-config.ts`, with its warning with `--end-turn-only`. Remove the `mcp` script in `packages/core/bridge/package.json`, and the paths that use the flag in `frontEnd` and `setUpAtLaunch`.
+
+   Move each live check from `--mcp` to **MCP** on the **Main menu**. Commit: `feat(core)!: drop --mcp`.
 
 ## Done when
 
-Tests cover each screen's keys. In a running game, the console switches to MCP, Claude Code plays a turn with the configuration it shows, and Esc returns to the **Main menu**.
+Tests cover each screen's keys, and `--mcp` as an unknown option. In a running game, the console switches to MCP, Claude Code plays a turn with the configuration it shows, and Esc returns to the **Main menu**.
 
 ## Record
 
 - [design/core/bridge-window/console.md](../../design/core/bridge-window/console.md): the **Main menu** and the MCP screens.
+- [design/core/bridge-window/launch.md](../../design/core/bridge-window/launch.md) and [design/core/bridge-window/control/session.md](../../design/core/bridge-window/control/session.md#connection): the launch without `--mcp`.

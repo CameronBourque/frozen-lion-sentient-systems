@@ -29,7 +29,7 @@ Without a terminal, or with `--turns` or `--mcp`, the bridge shows no status lin
 | --- | --- |
 | The bridge connects to the game before the setup at launch | The game loads while the picker asks, so a run that starts after the setup finds the game ready. The window already connected before its setup, so both front ends launch in one order |
 | Nothing starts at launch where someone can press **Start**, except with `--end-turn-only` | A run spends from its first turn, so it starts only when the user asks, in the console as in the window. `--end-turn-only` spends nothing, and its live checks need no key press |
-| Until the [launch flags](../../../roadmap/phase-3/launch-flags.md) step, `startAtLaunch` stays in `frontEnd` | The launches with no terminal, `--turns`, and `--mcp` read no keys, so nothing else could start their run. That step removes them, and with them the field |
+| Until the [launch flags](../../../roadmap/phase-3/launch-flags.md) step, `startAtLaunch` stays in `frontEnd` | The launches with no terminal, `--turns`, and `--mcp` read no keys, so nothing else starts their run. That step drops `--turns`, and a launch with no terminal needs `--end-turn-only`. `--mcp` starts no run, so the field goes |
 | Without a terminal or with `--turns`, a stopped run still exits the bridge | Live tests and scripts wait for the exit, and nobody is there to press **Start** |
 | One rule decides both the keys and the exit after a stop | A bridge that reads no keys can't start a run again, and one that reads them must stay open for `s`. Two rules could leave a bridge open with no way to start a run |
 | With `--mcp`, the console reads no keys | No run starts with `--mcp`, so `s` and `x` would do nothing. Ctrl+C still exits |
