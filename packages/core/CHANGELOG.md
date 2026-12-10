@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.68.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.67.3...core-v0.68.0) (2026-12-10)
+
+
+### Features
+
+* **core:** choose the built-in agent or MCP while the bridge runs ([#282](https://github.com/CameronBourque/frozen-lion-sentient-systems/issues/282)) ([6b30456](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/6b304566f9c0bcce6591aa11603c272bfde2532d))
+
 ## [0.67.3](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.67.2...core-v0.67.3) (2026-12-10)
 
 
