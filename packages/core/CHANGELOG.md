@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.69.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.68.0...core-v0.69.0) (2026-12-10)
+
+
+### Features
+
+* **core:** give the MCP configuration in more formats ([#284](https://github.com/CameronBourque/frozen-lion-sentient-systems/issues/284)) ([840ee75](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/840ee75e2b37bc76a1f7ef869e08c4517b11b150))
+
 ## [0.68.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.67.3...core-v0.68.0) (2026-12-10)
 
 
