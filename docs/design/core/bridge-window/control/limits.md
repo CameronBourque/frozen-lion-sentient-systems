@@ -9,7 +9,7 @@ The window and the console set the same limits through `setLimits` in the [contr
 `sessionLimits` in `src/control/limits.ts` holds the overrides and the session's counts. The agent loop reads the limits through it.
 
 - **Overrides.** A limit you set is an override held in memory, unless you [save](#save) it. It lasts until the bridge exits, across runs, and the next start of the bridge reads the config file's values again.
-- **Reset.** Each limit with an override is marked as set for this session, and **Use config value** removes the override. `--turns` sets `turnsPerSession` as an override at the launch.
+- **Reset.** Each limit with an override is marked as set for this session, and **Use config value** removes the override.
 - **Checks.** A value goes through the config file's own checks, so a bad value is refused with the same message the config file gets.
 - **Turn limits.** `tokensPerTurn` and `costPerTurn` count one turn, as [stopping.md](../../../agents/turn-loop/stopping.md) says. A new value applies from the next model call.
 

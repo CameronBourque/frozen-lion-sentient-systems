@@ -84,7 +84,7 @@ interface Options {
 	config?: Config;
 	connection?: Connection;
 	endTurnOnly?: boolean;
-	turns?: number;
+	turnCount?: number;
 	providers?: ProviderDef[];
 	facts?: () => Promise<FactsResult>;
 	exitAfterStop?: boolean;
@@ -104,12 +104,13 @@ function fakeMcp(): { startMcp: StartMcp; close: ReturnType<typeof vi.fn> } {
 
 // A control whose exit is a mock, and that exits after each stop unless the
 // options say not to. Its front end is attached, and the built-in agent
-// connected, unless the options say not to.
+// connected, unless the options say not to. turnCount is the config file's.
 function control(options: Options = {}): { control: ReturnType<typeof createControl>; exit: ReturnType<typeof vi.fn>; context: ControlContext } {
-	const { config = configWithKeys({}), connection = "agent", endTurnOnly = true, turns, providers = readyOpenAi(), facts = NO_FACTS, exitAfterStop = true, ready = true, startMcp = fakeMcp().startMcp } = options;
+	const { config: given = configWithKeys({}), connection = "agent", endTurnOnly = true, turnCount, providers = readyOpenAi(), facts = NO_FACTS, exitAfterStop = true, ready = true, startMcp = fakeMcp().startMcp } = options;
+	const config = turnCount === undefined ? given : { ...given, limits: { ...given.limits, turnsPerSession: turnCount } };
 	const exit = vi.fn();
 	const context: ControlContext = {
-		started: { config, path: path.join(root, "sentient-systems.yaml"), endTurnOnly, turns },
+		started: { config, path: path.join(root, "sentient-systems.yaml"), endTurnOnly },
 		client,
 		logger,
 		knowledge: new Map(),
@@ -149,10 +150,10 @@ function idle(runs: ReturnType<typeof createControl>): Promise<void> {
 	return vi.waitFor(() => expect(runs.status().phase).toBe("idle"));
 }
 
-// A turn short of --turns plays on.
+// A turn short of the turn count plays on.
 test("with --end-turn-only, a run ends each turn with force and calls no model", async () => {
 	const info = vi.spyOn(logger, "info");
-	const { control: runs, exit } = control({ turns: 2 });
+	const { control: runs, exit } = control({ turnCount: 2 });
 
 	await runs.start();
 	runs.onEvent(TURN_3);
@@ -196,9 +197,9 @@ test("a start with no setup applied plays nothing", async () => {
 	expect(runs.status()).toMatchObject({ phase: "idle", setup: "none", actions: { start: { acts: false, reason: "No setup is applied" } } });
 });
 
-test("a run stops at --turns, once, and reports what it spent", async () => {
+test("a run stops at the config file's turn count, once, and reports what it spent", async () => {
 	const warn = vi.spyOn(logger, "warn");
-	const { control: runs, exit } = control({ turns: 1 });
+	const { control: runs, exit } = control({ turnCount: 1 });
 
 	await runs.start();
 	runs.onEvent(TURN_3);
@@ -239,7 +240,7 @@ test("a turn count set during a run counts from there", async () => {
 
 // A count from each start would let the second start play two more turns.
 test("the turn count goes on across runs, a start at it refuses, and a refused count changes nothing", async () => {
-	const { control: runs } = control({ turns: 2, exitAfterStop: false });
+	const { control: runs } = control({ turnCount: 2, exitAfterStop: false });
 
 	expect(runs.setLimits({ turnsPerSession: 0 }, { save: false })).toEqual({ ok: false, errors: ["limits.turnsPerSession: Write -1 for no limit, or a whole number above 0, with no quotes"] });
 
@@ -263,7 +264,7 @@ test("the turn count goes on across runs, a start at it refuses, and a refused c
 
 test("a turn count of -1 plays on", async () => {
 	const info = vi.spyOn(logger, "info");
-	const { control: runs, exit } = control({ turns: 1 });
+	const { control: runs, exit } = control({ turnCount: 1 });
 
 	runs.setLimits({ turnsPerSession: -1 }, { save: false });
 	await runs.start();
@@ -333,6 +334,43 @@ test("a run stops when the game is over", async () => {
 	await stopped(exit);
 
 	expect(warn).toHaveBeenCalledWith("stopped", expect.stringContaining("The game ended with VICTORY_CULTURE"), expect.anything());
+});
+
+const GAME_EXIT: CoreEvent = { type: "game_exit", turn: 1 };
+
+test("a bridge that exits after its stop stops the run and exits when the player exits to the main menu", async () => {
+	const warn = vi.spyOn(logger, "warn");
+	const { control: runs, exit } = control();
+
+	await runs.start();
+	runs.onEvent(TURN_3);
+	await vi.waitFor(() => expect(sent()).toContain(`SentientSystems_Stash(${FORCED_END})`));
+	runs.onEvent(GAME_EXIT);
+	await stopped(exit);
+
+	expect(warn).toHaveBeenCalledWith("stopped", "Stopped the run: The player exited to the main menu. The run spent 0 tokens", expect.anything());
+});
+
+// The player may load another game, and the run plays its turns.
+test("a bridge that stays open keeps the run when the player exits to the main menu", async () => {
+	const { control: runs, exit } = control({ exitAfterStop: false });
+
+	await runs.start();
+	runs.onEvent(GAME_EXIT);
+	await new Promise((resolve) => setTimeout(resolve, 20));
+
+	expect(runs.status().phase).toBe("running");
+	expect(exit).not.toHaveBeenCalled();
+});
+
+test("an exit line with no run stops nothing", async () => {
+	const { control: runs, exit } = control();
+
+	runs.onEvent(GAME_EXIT);
+	await new Promise((resolve) => setTimeout(resolve, 20));
+
+	expect(runs.status().phase).toBe("idle");
+	expect(exit).not.toHaveBeenCalled();
 });
 
 test("a stop with no run does nothing, and a quit exits", async () => {
@@ -431,7 +469,7 @@ test("a start after a stop plays a new run from the resync's turn, with its own 
 	answerWithResync({ "SentientSystems_GetState(3)": MINIMAL_STATE, "SentientSystems_EndTurn(3, false)": { ok: true } }, { output: ["[SENTIENTSYSTEMS] AGENT_TURN 3 1"] });
 
 	const warn = vi.spyOn(logger, "warn");
-	const { control: runs } = control({ config: pickedConfig(), endTurnOnly: false, turns: 1, providers: readyOpenAi(endingRunner()), exitAfterStop: false });
+	const { control: runs } = control({ config: pickedConfig(), endTurnOnly: false, turnCount: 1, providers: readyOpenAi(endingRunner()), exitAfterStop: false });
 
 	await runs.applySetup(CHOICE, { save: false });
 	await runs.start();
@@ -849,7 +887,7 @@ describe("status", () => {
 		answerWithResync({ "SentientSystems_GetState(3)": MINIMAL_STATE, "SentientSystems_EndTurn(3, false)": { ok: true } }, { output: ["[SENTIENTSYSTEMS] AGENT_TURN 3 1"] });
 
 		const statuses: RunStatus[] = [];
-		const { control: runs } = control({ config: pickedConfig(), endTurnOnly: false, turns: 1, providers: readyOpenAi(endingRunner()), exitAfterStop: false });
+		const { control: runs } = control({ config: pickedConfig(), endTurnOnly: false, turnCount: 1, providers: readyOpenAi(endingRunner()), exitAfterStop: false });
 
 		await runs.applySetup(CHOICE, { save: false });
 		runs.onStatus((status) => statuses.push(status));
@@ -873,9 +911,9 @@ describe("status", () => {
 	test("counts the turns played as turns end, and keeps the count after a stop", async () => {
 		const info = vi.spyOn(logger, "info");
 		const statuses: RunStatus[] = [];
-		const { control: runs } = control({ turns: 3 });
+		const { control: runs } = control({ turnCount: 3 });
 
-		expect(runs.status().limits).toMatchObject({ values: { turnsPerSession: 3 }, counted: { turnsPerSession: 0 }, overrides: ["turnsPerSession"] });
+		expect(runs.status().limits).toMatchObject({ values: { turnsPerSession: 3 }, counted: { turnsPerSession: 0 }, overrides: [] });
 
 		runs.onStatus((status) => statuses.push(status));
 		await runs.start();

@@ -28,7 +28,7 @@ import { signInToPlan } from "./sign-in.js";
 // bridge that nobody is there to start again. startMcp serves the MCP server,
 // over HTTP unless a test passes its own.
 export interface ControlContext {
-	started: Pick<Extract<StartResult, { ok: true }>, "config" | "path" | "endTurnOnly" | "turns">;
+	started: Pick<Extract<StartResult, { ok: true }>, "config" | "path" | "endTurnOnly">;
 	client: TunerClient;
 	logger: Logger;
 	knowledge: Knowledge;
@@ -141,7 +141,7 @@ function logChosen(logger: Logger, { mode, provider, id, effort }: ModelSetting)
 
 export function createControl(context: ControlContext): Control {
 	const { started, client, logger } = context;
-	const { config, turns } = started;
+	const { config } = started;
 	// The run's turns. Undefined when no run plays.
 	let agents: TurnSignal | undefined;
 	// What the next start plays. Undefined until a setup is applied. Apart from
@@ -164,11 +164,6 @@ export function createControl(context: ControlContext): Control {
 	const runHold = runPause();
 	// Serves the MCP tools while the connection is MCP, for the local player.
 	const server = mcpServer(config.mcpPort, { client, player: localPlayer(client), memory: context.memory, logger }, () => changed(), context.startMcp);
-
-	// --turns was checked as it was read.
-	if (turns !== undefined) {
-		limits.setLimits({ turnsPerSession: turns });
-	}
 
 	const setupState = (): SetupState => {
 		if (checking) {
@@ -279,9 +274,9 @@ export function createControl(context: ControlContext): Control {
 	// the stop in progress.
 	let stopping = Promise.resolve();
 
-	// The bridge's own stops: a quit, the turn count, a turn, and the game's
-	// end. They read only the phase, so a quit, which sets the session first,
-	// still stops the run.
+	// The bridge's own stops: a quit, the turn count, a turn, the game's end,
+	// and the exit line. They read only the phase, so a quit, which sets the
+	// session first, still stops the run.
 	const endRun = (reason: string): Promise<void> => {
 		if (phase === "running" || phase === "paused") {
 			stopping = stopRun(reason);
@@ -519,7 +514,10 @@ export function createControl(context: ControlContext): Control {
 
 	const toMainMenu = (): ConnectResult => choose("main-menu", "none");
 
-	// The turn's own promise never rejects, so nothing waits on it.
+	// The turn's own promise never rejects, so nothing waits on it. The turns
+	// cancel on the exit line first, so the stop writes no final metrics. A
+	// bridge that exits after its stop has nobody to load another game, so its
+	// run ends there too.
 	const onEvent = (event: CoreEvent): void => {
 		if (event.type === "turn" && event.turn !== undefined && event.turn !== turn) {
 			turn = event.turn;
@@ -527,6 +525,10 @@ export function createControl(context: ControlContext): Control {
 		}
 
 		void agents?.onEvent(event);
+
+		if (event.type === "game_exit" && context.exitAfterStop) {
+			void endRun("The player exited to the main menu");
+		}
 	};
 
 	return { ready, connect, toMainMenu, start, stop, pause, resume, quit, applySetup, signIn, status, onStatus, onEvent, setLimits, useConfigValue };

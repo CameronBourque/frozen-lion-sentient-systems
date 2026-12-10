@@ -97,7 +97,12 @@ describe("startConfig", () => {
 	});
 
 	test("names the options after an unknown one", () => {
-		expect(start(["--confg", "x"])).toEqual({ ok: false, error: expect.stringMatching(/--confg.*The options are --config <path>, --mcp, --end-turn-only, --turns <n>, and --window$/s) as unknown });
+		expect(start(["--confg", "x"])).toEqual({ ok: false, error: expect.stringMatching(/--confg.*The options are --config <path>, --mcp, and --window$/s) as unknown });
+	});
+
+	// The config file's turnsPerSession sets the turn count.
+	test.each([["--turns", "2"], ["--turns=2"]])("refuses %s as an unknown option", (...args) => {
+		expect(start(args)).toEqual({ ok: false, error: expect.stringMatching(/^Unknown option '--turns'.*The options are/s) as unknown });
 	});
 
 	test("reads the path in --config, from the current folder, in either form", () => {
@@ -131,10 +136,6 @@ describe("startConfig", () => {
 		expect(start(["--window"])).toMatchObject({ ok: true, window: true });
 	});
 
-	test.each(["0", "-1", "1.5", "two", ""])("fails on --turns %j", (turns) => {
-		expect(start([`--turns=${turns}`])).toEqual({ ok: false, error: `--turns needs a whole number above 0, and got "${turns}". The options are --config <path>, --mcp, --end-turn-only, --turns <n>, and --window` });
-	});
-
 	test("fails on --config with no path, and names the options", () => {
 		expect(start(["--config"])).toEqual({ ok: false, error: expect.stringMatching(/--config.*The options are/s) as unknown });
 	});
@@ -151,13 +152,6 @@ describe("startConfig", () => {
 
 		expect(start(["--end-turn-only"])).toMatchObject({ ok: true, endTurnOnly: true, warnings: [] });
 		expect(start(["--end-turn-only", "--mcp"])).toMatchObject({ ok: true, endTurnOnly: true, warnings: ["--end-turn-only does nothing with --mcp, because the bridge plays no agent turns"] });
-	});
-
-	test("passes --turns on, and warns that --mcp makes it do nothing", () => {
-		fs.writeFileSync(path.join(folder, CONFIG_NAME), "schemaVersion: 2\nproviders:\n  anthropic:\n    apiKey: key");
-
-		expect(start(["--turns", "2"])).toMatchObject({ ok: true, turns: 2, warnings: [] });
-		expect(start(["--turns", "2", "--mcp"])).toMatchObject({ ok: true, turns: 2, warnings: ["--turns does nothing with --mcp, because the bridge plays no agent turns"] });
 	});
 
 	test("loads a version 1 file with its run limits as session limits, and writes it back with its comments", () => {

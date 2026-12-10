@@ -18,7 +18,7 @@ Steps 1 to 6 built the control layer on the console's flow. The steps after them
 
 - The bridge holds one session with a game link, a **connection**, which is the built-in agent or MCP, a setup, a run, and the MCP server. The status lists the actions that act now, with the reason for each one that doesn't.
 - Setup is its own command, apart from **Start**. Nothing starts at launch, except under the dev flag `--end-turn-only`.
-- The console and the window are the only drivers. `--turns`, `--mcp`, and runs with no terminal go away.
+- The console and the window are the only drivers, apart from a headless `--end-turn-only` run for dev checks. `--turns` and other runs with no terminal go away, and `--mcp` goes once the console's **Main menu** chooses MCP.
 
 ## Steps
 
@@ -40,7 +40,7 @@ The `#` column sets the order, and a step's file has no number. A step is one pu
 | 12 | Keep me signed in | The setting, plan tokens in memory only, the sign-in as a setup action, and the console's question | `feat(core): ask before keeping a ChatGPT sign-in` | Done. See [setup.md](done/setup.md#keep-me-signed-in) |
 | 13 | Connection | The built-in agent or MCP, chosen while the bridge runs, and the MCP server's state | `feat(core): choose the built-in agent or MCP while the bridge runs` | Done. See [control.md](done/control.md#connection) |
 | 14 | MCP configuration formats | The MCP configuration in each file type and shape that clients read | `feat(core): give the MCP configuration in more formats` | Done. See [mcp.md](done/mcp.md#mcp-configuration-formats) |
-| 15 | [Launch flags](launch-flags.md) | Drop `--turns`, `--mcp`, and runs with no terminal, and hide `--end-turn-only` | `feat(core)!: drop --turns, --mcp, and runs with no terminal` | |
+| 15 | Launch flags | Drop `--turns` and runs with no terminal, and hide `--end-turn-only` | `feat(core)!: drop --turns and runs with no terminal` | Done. See [launch.md](done/launch.md#launch-flags) |
 | 16 | [Window routes](window-routes.md) | Setup, connection, sign-in, and saved limits over the control API | `feat(core): set up the agent over the control API` | |
 | 17 | [App shell](app-shell.md) | The Tauri app, its sidecar, the tray, the Rust pins, and the build script | `feat(core): add the bridge window app` | |
 | 18 | [App CI](app-ci.md) | Rust checks and the Windows build in CI, and the Rust rules | `ci: check and build the bridge window app` | |
@@ -52,7 +52,7 @@ The `#` column sets the order, and a step's file has no number. A step is one pu
 | 24 | [Console log pane](console-log-pane.md) | Filling and following the pane, scrolling, and the more-above and more-below rows | `feat(core): scroll the full-screen console's log lines` | |
 | 25 | [Console header](console-header.md) | The phase, the model, the turn, and each limit as played over the limit | `feat(core): show the run status in the full-screen console's header` | |
 | 26 | [Console screens](console-screens.md) | The **Limits** screen and the setup menus in the pane, and one key reader | `feat(core): show the menus in the full-screen console's pane` | |
-| 27 | [Console main menu](console-main-menu.md) | The **Main menu**, the MCP screens, and Esc | `feat(core): add the console main menu` | |
+| 27 | [Console main menu](console-main-menu.md) | The **Main menu**, the MCP screens, Esc, and dropping `--mcp` | `feat(core)!: add the console main menu` | |
 | 28 | [Installer](installer.md) | The NSIS installer, the app's version, and the first release for other people | `feat(core): release the bridge window installer` | |
 | 29 | [Phase 3 gate](gate.md) | Pass the gate, and measure the window with the game running | `docs: record the phase 3 gate` | |
 | 30 | [Close out phase 3](close-out.md) | Update the docs, and release core | `docs: close phase 3` | |

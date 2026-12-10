@@ -12,9 +12,19 @@ import { configWithKeys, providersListing } from "../model/fake-providers.js";
 const LISTING = providersListing(() => Promise.resolve({ ok: true, models: [{ id: "model-a", name: "model-a", efforts: ["provider-default"] }] }));
 const SAVED: ModelSetting = { mode: "api-key", provider: "openai", id: "model-a", effort: "", price: NO_PRICE };
 
-// A launch with no terminal, the saved model, the built-in agent, and no
-// --end-turn-only, unless given.
-function launch({ config = { ...configWithKeys({ openai: { apiKey: "key" } }), model: SAVED }, connection = "agent", endTurnOnly = false, result = { ok: true }, ask }: { config?: Config; connection?: Connection; endTurnOnly?: boolean; result?: ApplySetupResult; ask?: LaunchSetup["ask"] } = {}) {
+const FIRST_ROW: LaunchSetup["ask"] = () => Promise.resolve(0);
+
+interface LaunchOptions {
+	config?: Config;
+	connection?: Connection;
+	endTurnOnly?: boolean;
+	result?: ApplySetupResult;
+	ask?: LaunchSetup["ask"];
+}
+
+// A launch in a terminal that picks the first row, with the saved model, the
+// built-in agent, and no --end-turn-only, unless given.
+function launch({ config = { ...configWithKeys({ openai: { apiKey: "key" } }), model: SAVED }, connection = "agent", endTurnOnly = false, result = { ok: true }, ask = FIRST_ROW }: LaunchOptions = {}) {
 	const applySetup = vi.fn<Control["applySetup"]>(() => Promise.resolve(result));
 	const signIn = vi.fn<Control["signIn"]>(() => Promise.resolve({ ok: true }));
 	const status = (): RunStatus => ({ connection }) as RunStatus;
@@ -40,7 +50,7 @@ describe("setUpAtLaunch", () => {
 		expect(info).toHaveBeenCalledWith("agents_off", expect.any(String), { reason: "mcp" });
 	});
 
-	test.each([["--end-turn-only", { endTurnOnly: true }], ["no connection, as the window launches", { connection: "none" as const }]])("with %s, applies nothing", async (_case, options) => {
+	test.each([["--end-turn-only", { endTurnOnly: true }], ["no connection", { connection: "none" as const }]])("with %s, applies nothing", async (_case, options) => {
 		const setup = launch(options);
 
 		expect(await setUpAtLaunch(setup)).toBe(true);
@@ -54,44 +64,5 @@ describe("setUpAtLaunch", () => {
 		expect(await setUpAtLaunch(picked)).toBe(true);
 		expect(picked.control.applySetup).toHaveBeenCalledWith(expect.objectContaining({ id: "model-a", effort: "provider-default" }), { save: true });
 		expect(await setUpAtLaunch(quit)).toBe(false);
-	});
-
-	test("without a terminal, applies the saved model without saving it", async () => {
-		const setup = launch();
-		const warn = vi.spyOn(setup.logger, "warn");
-
-		expect(await setUpAtLaunch(setup)).toBe(true);
-		expect(setup.control.applySetup).toHaveBeenCalledWith({ mode: "api-key", provider: "openai", id: "model-a", effort: "" }, { save: false });
-		expect(warn).not.toHaveBeenCalled();
-	});
-
-	test("without a terminal, turns the agents off when the saved model is refused", async () => {
-		const setup = launch({ result: { ok: false, errors: ["No effort is picked"], problems: { effort: "No effort is picked" } } });
-		const warn = vi.spyOn(setup.logger, "warn");
-
-		await setUpAtLaunch(setup);
-
-		expect(warn).toHaveBeenCalledWith("agents_off", "Agents won't play their turns: No effort is picked", { reason: "No effort is picked" });
-	});
-
-	// The bug this guards: a plan model played on the paid key with no price.
-	test("without a terminal, never plays a saved model outside its own run mode", async () => {
-		const setup = launch({ config: { ...configWithKeys({ openai: { apiKey: "key" } }), model: { ...SAVED, mode: "subscription" } } });
-		const warn = vi.spyOn(setup.logger, "warn");
-
-		await setUpAtLaunch(setup);
-
-		expect(setup.control.applySetup).not.toHaveBeenCalled();
-		expect(warn).toHaveBeenCalledWith("agents_off", expect.stringMatching(/^Agents won't play their turns: openai model-a can't play in Subscription token mode/), expect.anything());
-	});
-
-	test("without a terminal, turns the agents off when no model is saved", async () => {
-		const setup = launch({ config: configWithKeys({ openai: { apiKey: "key" } }) });
-		const warn = vi.spyOn(setup.logger, "warn");
-
-		await setUpAtLaunch(setup);
-
-		expect(setup.control.applySetup).not.toHaveBeenCalled();
-		expect(warn).toHaveBeenCalledWith("agents_off", expect.stringContaining("No model is picked"), expect.anything());
 	});
 });

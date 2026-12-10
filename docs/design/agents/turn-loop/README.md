@@ -72,7 +72,7 @@ They also share the steps around the model's replies. `spendCall` adds a call to
 
 `endTurnOnlyRunner()` in `end-turn-only-runner.ts` calls no model. It calls `end_turn` with `force` through the MCP tools, as a model would, so the turn goes through the same `afterCall`, the same end, and the same [metrics line](../../evaluation/metrics-line.md).
 
-`--end-turn-only` starts the bridge with it and skips the model picker. Live checks of the loop and the metrics use it with `--turns`, so they spend no tokens. A forced end turn that fails stops the turn.
+`--end-turn-only` starts the bridge with it and skips the model picker. Live checks of the loop and the metrics use it with a turn count in the config file, so they spend no tokens. A forced end turn that fails stops the turn.
 
 An aborted `signal` cancels the turn after the state read, during the model call, or before the next tool call, so no call from the old game acts in the new one. After a failed tool call, the turn waits for a [silent game](../game-load.md#silent-game) before it goes on.
 

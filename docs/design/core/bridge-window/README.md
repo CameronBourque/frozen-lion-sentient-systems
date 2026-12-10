@@ -41,4 +41,4 @@ The webview starts with `--disable-gpu` in its browser arguments.
 | Closing the window keeps the bridge and the app in the tray | Every WebView2 process exits, which gives the game back about 100 MB, as the [finding](../../../findings/tauri-window.md#results) measured, and the run goes on. Quitting is a separate, explicit choice |
 | The webview starts with `--disable-gpu` | The page is static text, and the game needs the GPU. The flag cut the window's memory from about 165 MB to about 100 MB in the [finding](../../../findings/tauri-window.md#results) |
 | Plain HTML, CSS, and TypeScript, with no frontend framework | The page has a few screens and one event stream. A framework adds memory, a build step, and updates to keep up with |
-| The installer and the bare executable both ship | Most users want the window. Headless runs, live tests, and `--mcp` need no window and no Rust |
+| The installer and the bare executable both ship | Most users want the window. The console in a terminal, live tests, and `--mcp` need no window and no Rust |

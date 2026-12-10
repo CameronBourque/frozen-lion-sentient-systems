@@ -39,7 +39,7 @@ The calls the victories use, as the Overall tab in `WorldRankings.lua` and its G
 
 1. Send `SentientSystemsCore_Victories.lua` and `SentientSystemsCore_StateVictories.lua` through the tuner as in [choices/production.md](../../choices/production.md#method), step 4, then `print(SentientSystems_EncodeJson(SentientSystems_GetVictoryState(Players[Game.GetLocalPlayer()])))`.
 2. Open World Rankings, **Overall**, and compare the order of the icons of each victory and each tooltip with the state's.
-3. For the metrics, run the bridge with `--end-turn-only --turns 1`, and compare the agent's line in the `.metrics.jsonl` file with the state's victories section on the same turn.
+3. For the metrics, set `turnsPerSession` to `1` in the config file, and start a run with no model, as [design/testing.md](../../../design/testing.md#bridge-runs) says. Compare the agent's line in the `.metrics.jsonl` file with the state's victories section on the same turn.
 
 ## Results
 

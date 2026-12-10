@@ -8,3 +8,4 @@ The steps of [phase 3](../README.md) that are done, each with the pull request i
 | [console.md](console.md) | The console keys, the console limits menu, and the console key line |
 | [setup.md](setup.md) | The setup module, the setup command, no start at launch, and keep me signed in |
 | [mcp.md](mcp.md) | The MCP configuration formats |
+| [launch.md](launch.md) | The launch flags |

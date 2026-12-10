@@ -1,6 +1,6 @@
 // Starts the bridge: reads the config, connects to the tuner, asks for the
 // model, logs each core mod event to a file per game, and plays each agent's
-// turn on its signal. --mcp chooses MCP, and --window waits for runs.
+// turn on its signal. Without a terminal, only --end-turn-only launches.
 
 import path from "node:path";
 import { getAsset, getAssetKeys, isSea } from "node:sea";
@@ -15,7 +15,7 @@ import { readAppInput } from "./control/window/stdin.js";
 import { createControl } from "./control/runs.js";
 import { pickSetup, pickerIo } from "./control/console/pick-setup.js";
 import { setUpAtLaunch } from "./control/setup-at-launch.js";
-import { type CoreEvent, readLine } from "./events.js";
+import { type LineHandlers, readLine } from "./events.js";
 import { onLoadEvent } from "./game-load.js";
 import { KNOWLEDGE_FOLDER, knowledgeFromAssets, knowledgeFromFolder } from "./knowledge.js";
 import { startConfig } from "./load-config.js";
@@ -66,8 +66,15 @@ const terminal = processTerminal(output, () => interrupt({ control, exitAtOnce }
 // Raw mode stays on while the console reads keys, so the terminal gets it
 // back on each exit.
 process.on("exit", () => closeKeys(terminal));
-const front = frontEnd(process.stdin.isTTY === true, started);
-const ask = front.asks ? terminalAsk(terminal) : undefined;
+const chosenFront = frontEnd(process.stdin.isTTY === true, started);
+
+if (!chosenFront.ok) {
+	logger.error("no_terminal", chosenFront.error);
+	logger.closeFile();
+	process.exit(1);
+}
+
+const { front } = chosenFront;
 const offered = providers(path.dirname(started.path), logger, started.config.keepPlanSignIn === true);
 const facts = () => cachedFacts(factsCachePath(started.path));
 
@@ -94,19 +101,20 @@ const control = createControl({
 // It may cut off a Lua command, so a script can tell it from a clean exit.
 const exitAtOnce = (): void => process.exit(1);
 
-const onEvent = (event: CoreEvent): void => {
-	onLoadEvent(event, client, logger, () => logFilePath(started.path, new Date()));
-	control.onEvent(event);
+// Each load starts a new log file before its line is logged, and the control
+// layer acts after, so the log names the line before what it caused.
+const lineHandlers: LineHandlers = {
+	chooseLogFile: (event) => onLoadEvent(event, client, logger, () => logFilePath(started.path, new Date())),
+	onEvent: control.onEvent,
 };
 
 client.on("connected", () => {
 	logger.info("connected", "Connected to the game's tuner");
 	// onConnect warns about its own failures, so nothing waits on it.
-	void onConnect(client, logger, onEvent);
+	void onConnect(client, logger, lineHandlers);
 });
 client.on("disconnected", () => logger.info("disconnected", "Disconnected from the game's tuner"));
-// Each load starts a new log file.
-client.on("output", (line) => readLine(line, logger, onEvent));
+client.on("output", (line) => readLine(line, logger, lineHandlers));
 
 // Raw mode turns Ctrl+C into a key while the console reads keys, and the
 // signal comes the rest of the time.
@@ -147,4 +155,4 @@ const readKeys = (): void => {
 };
 
 // No top-level await, because the executable's bundle is CommonJS.
-void launch({ front, control, connect, setUp: () => setUpAtLaunch({ control, started, ask, providers: offered, facts, logger }), readKeys });
+void launch({ front, control, endTurnOnly: started.endTurnOnly, connect, setUp: () => setUpAtLaunch({ control, started, ask: terminalAsk(terminal), providers: offered, facts, logger }), readKeys });
