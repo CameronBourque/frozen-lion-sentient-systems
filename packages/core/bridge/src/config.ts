@@ -3,14 +3,14 @@
 // the save. docs/design/core/settings.md has the design.
 
 import type { streamText } from "ai";
-import { parseDocument } from "yaml";
+import { type Document, isMap, isScalar, parseDocument } from "yaml";
 import { z } from "zod";
 import { DEFAULT_LOG_LEVEL, LOG_LEVELS } from "./log.js";
 import { RUN_MODE_NAMES } from "./model/providers/provider.js";
 import { parseYaml } from "./files/yaml.js";
 
 // Bump this when the format changes, and migrate older files when they load.
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 export const PROVIDER_NAMES = ["anthropic", "openai", "google", "xai"] as const;
 
@@ -105,30 +105,31 @@ export const DEFAULT_LIMITS = {
 	retriesPerAction: 3,
 	actionsPerTurn: 250,
 	turnMinutes: 15,
+	turnsPerSession: UNSET,
 	tokensPerTurn: UNSET,
-	tokensPerRun: UNSET,
+	tokensPerSession: UNSET,
 	costPerTurn: UNSET,
-	costPerRun: UNSET,
+	costPerSession: UNSET,
 };
 
-// A token limit, or the turn count set for a session.
-export const COUNT_LIMIT = numberOrUnset("no limit", (value) => Number.isInteger(value) && value > 0, "a whole number above 0");
-
-const TOKEN_LIMIT = COUNT_LIMIT.default(UNSET);
+// A limit on turns or tokens.
+const COUNT_LIMIT = numberOrUnset("no limit", (value) => Number.isInteger(value) && value > 0, "a whole number above 0").default(UNSET);
 
 // In US dollars, which needs the model's price.
 const COST_LIMIT = numberOrUnset("no limit", (value) => Number.isFinite(value) && value > 0, "a dollar amount above 0").default(UNSET);
 
 // When the loop reaches a turn limit, it ends the turn, so one stuck turn can't
-// stop a game. A run limit stops the bridge.
+// stop a game. A session limit stops the run, and the turns per session are
+// counted by the control layer.
 export const LIMITS = z.strictObject({
 	retriesPerAction: z.int().min(0).default(DEFAULT_LIMITS.retriesPerAction),
 	actionsPerTurn: z.int().min(1).default(DEFAULT_LIMITS.actionsPerTurn),
 	turnMinutes: z.number().positive().default(DEFAULT_LIMITS.turnMinutes),
-	tokensPerTurn: TOKEN_LIMIT,
-	tokensPerRun: TOKEN_LIMIT,
+	turnsPerSession: COUNT_LIMIT,
+	tokensPerTurn: COUNT_LIMIT,
+	tokensPerSession: COUNT_LIMIT,
 	costPerTurn: COST_LIMIT,
-	costPerRun: COST_LIMIT,
+	costPerSession: COST_LIMIT,
 });
 
 export type Limits = z.infer<typeof LIMITS>;
@@ -154,6 +155,46 @@ export type ConfigResult =
 	| { ok: true; config: Config }
 	| { ok: false; errors: string[] };
 
+// Renames a key of a map in place, so the comments around it stay.
+function renameKey(document: Document, map: string, from: string, to: string): void {
+	const node = document.get(map, true);
+	const key = isMap(node) ? node.items.find((pair) => isScalar(pair.key) && pair.key.value === from)?.key : undefined;
+
+	if (isScalar(key)) {
+		key.value = to;
+	}
+}
+
+// Each migration moves a file from its version to the next. Version 1's run
+// limits count over the session from version 2.
+const MIGRATIONS: Record<number, (document: Document) => void> = {
+	1: (document) => {
+		renameKey(document, "limits", "tokensPerRun", "tokensPerSession");
+		renameKey(document, "limits", "costPerRun", "costPerSession");
+	},
+};
+
+// Returns the file's text at SCHEMA_VERSION, keeping its comments. Text that
+// isn't YAML, or has a version with no migration, comes back as it is, so
+// parseConfig names the problem.
+export function migrateConfig(text: string): string {
+	const document = parseDocument(text);
+	let version = document.get("schemaVersion");
+
+	if (document.errors.length > 0 || typeof version !== "number" || MIGRATIONS[version] === undefined) {
+		return text;
+	}
+
+	while (MIGRATIONS[version] !== undefined) {
+		MIGRATIONS[version](document);
+		version += 1;
+	}
+
+	document.set("schemaVersion", version);
+
+	return document.toString();
+}
+
 // Parses the file's text. Each error names the field it is about.
 export function parseConfig(text: string): ConfigResult {
 	const parsed = parseYaml(text, CONFIG);
@@ -161,22 +202,28 @@ export function parseConfig(text: string): ConfigResult {
 	return parsed.ok ? { ok: true, config: parsed.data } : parsed;
 }
 
-// Returns the file's text with a new model, keeping its comments and the rest
-// of its fields. Each price is set on its own, so the comments inside price
-// stay too.
-export function withModel(text: string, model: ModelSetting): string {
+// Returns the file's text with each value set at its path, keeping its
+// comments and the rest of its fields. Each value is set on its own, so the
+// comments beside the others stay too.
+function withValues(text: string, values: [string[], unknown][]): string {
 	const document = parseDocument(text);
-	const { price, ...rest } = model;
 
-	for (const [field, value] of Object.entries(rest)) {
-		document.setIn(["model", field], value);
-	}
-
-	for (const [field, value] of Object.entries(price)) {
-		document.setIn(["model", "price", field], value);
-	}
+	values.forEach(([path, value]) => document.setIn(path, value));
 
 	return document.toString();
+}
+
+export function withModel(text: string, model: ModelSetting): string {
+	const { price, ...rest } = model;
+
+	return withValues(text, [
+		...Object.entries(rest).map(([field, value]): [string[], unknown] => [["model", field], value]),
+		...Object.entries(price).map(([field, value]): [string[], unknown] => [["model", "price", field], value]),
+	]);
+}
+
+export function withLimits(text: string, limits: Partial<Limits>): string {
+	return withValues(text, Object.entries(limits).map(([field, value]) => [["limits", field], value]));
 }
 
 export interface EnvironmentKeys {

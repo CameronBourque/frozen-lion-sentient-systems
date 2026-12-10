@@ -11,10 +11,10 @@ export interface Spend {
 	cost: number;
 }
 
-// The token limit and the cost limit, for a turn and for a run.
+// The token limit and the cost limit, for a turn and for a session.
 const SPEND_LIMITS = {
 	turn: ["tokensPerTurn", "costPerTurn"],
-	run: ["tokensPerRun", "costPerRun"],
+	session: ["tokensPerSession", "costPerSession"],
 } as const;
 
 export type SpendScope = keyof typeof SPEND_LIMITS;

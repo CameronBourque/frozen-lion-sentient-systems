@@ -5,7 +5,7 @@ import { randomBytes, timingSafeEqual } from "node:crypto";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { z } from "zod";
-import { SPEND_LIMIT_NAMES } from "../../agents/spend.js";
+import { LIMIT_NAMES } from "../limits.js";
 import { describeIssues } from "../../errors.js";
 import type { Logger, LogRecord } from "../../log.js";
 import type { SetLimitsResult } from "../limits.js";
@@ -24,11 +24,10 @@ const MAX_BODY_BYTES = 16 * 1024;
 // The bodies only check their shape. The control layer checks the values, so
 // a refused value gets the message the console and the config file get.
 const NO_BODY = z.strictObject({});
-const LIMITS_BODY = z.strictObject(Object.fromEntries(SPEND_LIMIT_NAMES.map((name) => [name, z.number().optional()])));
-const TURNS_BODY = z.strictObject({ turns: z.number() });
-const LIMIT_NAME_BODY = z.strictObject({ name: z.enum(["turns", ...SPEND_LIMIT_NAMES]) });
+const LIMITS_BODY = z.strictObject(Object.fromEntries(LIMIT_NAMES.map((name) => [name, z.number().optional()])));
+const LIMIT_NAME_BODY = z.strictObject({ name: z.enum(LIMIT_NAMES) });
 
-export type ControlCalls = Pick<Control, "status" | "onStatus" | "start" | "stop" | "pause" | "resume" | "quit" | "setLimits" | "setTurns" | "useConfigValue">;
+export type ControlCalls = Pick<Control, "status" | "onStatus" | "start" | "stop" | "pause" | "resume" | "quit" | "setLimits" | "useConfigValue">;
 
 export interface ControlHttp {
 	ready: string;
@@ -99,8 +98,7 @@ function controlRoutes(control: ControlCalls, logger: Logger): Record<string, Ro
 		"POST /stop": command(control, NO_BODY, () => void control.stop("The window stopped the run")),
 		"POST /pause": command(control, NO_BODY, () => control.pause()),
 		"POST /resume": command(control, NO_BODY, () => control.resume()),
-		"POST /limits": command(control, LIMITS_BODY, (limits) => control.setLimits(limits)),
-		"POST /turns": command(control, TURNS_BODY, ({ turns }) => control.setTurns(turns)),
+		"POST /limits": command(control, LIMITS_BODY, (limits) => control.setLimits(limits, { save: false })),
 		"POST /use-config-value": command(control, LIMIT_NAME_BODY, ({ name }) => control.useConfigValue(name)),
 		"POST /quit": (body, res) => {
 			res.once("finish", () => void control.quit("The window quit the bridge"));

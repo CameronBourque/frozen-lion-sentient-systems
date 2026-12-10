@@ -5,23 +5,24 @@
 import { UNSET } from "../../config.js";
 import type { Ask, AskText } from "../../model/menu.js";
 import { dollars, tokenCount } from "./amounts.js";
-import type { LimitName, LimitsStatus, SetLimitsResult } from "../limits.js";
+import { type LimitName, type LimitsStatus, isSessionLimit } from "../limits.js";
 import type { Control } from "../runs.js";
 
 export interface LimitsMenuIo {
-	control: Pick<Control, "status" | "setLimits" | "setTurns" | "useConfigValue">;
+	control: Pick<Control, "status" | "setLimits" | "useConfigValue">;
 	ask: Ask;
 	askText: AskText;
 }
 
 // A record, so a new limit fails the type check until it has a row. The menu
-// lists them in this order. question asks for the value, with its unit.
+// lists them in this order. question asks for the value, with its unit. A
+// session limit counts from now, so its question says so.
 const ROWS: Record<LimitName, { label: string; question: string; format: (value: number) => string }> = {
-	turns: { label: "Stop after turns", question: "Turns to play from the turn in progress", format: String },
+	turnsPerSession: { label: "Turns per session", question: "Turns to play from now", format: String },
 	tokensPerTurn: { label: "Tokens per turn", question: "Tokens per turn", format: tokenCount },
-	tokensPerRun: { label: "Tokens per run", question: "Tokens per run", format: tokenCount },
+	tokensPerSession: { label: "Tokens per session", question: "Tokens to spend from now", format: tokenCount },
 	costPerTurn: { label: "Cost per turn", question: "Cost per turn in US dollars", format: dollars },
-	costPerRun: { label: "Cost per run", question: "Cost per run in US dollars", format: dollars },
+	costPerSession: { label: "Cost per session", question: "US dollars to spend from now", format: dollars },
 };
 
 const NAMES = Object.keys(ROWS) as LimitName[];
@@ -32,10 +33,16 @@ const VALUE_COLUMN = Math.max(...NAMES.map((name) => ROWS[name].label.length)) +
 // The rows of the menu that a row with an override asks first.
 const OVERRIDE_ROWS = ["New value", "Use config value", "Back"];
 
+// A session limit shows what the session counted toward it.
 function shownValue(limits: LimitsStatus, name: LimitName): string {
-	const value = name === "turns" ? limits.turns : limits.spending[name];
+	const value = limits.values[name];
+	const { format } = ROWS[name];
 
-	return value === UNSET ? "no limit" : ROWS[name].format(value);
+	if (value === UNSET) {
+		return "no limit";
+	}
+
+	return isSessionLimit(name) ? `${format(limits.counted[name])} of ${format(value)}` : format(value);
 }
 
 function rowLabel(limits: LimitsStatus, name: LimitName): string {
@@ -53,10 +60,6 @@ function typedValue(text: string): number {
 	return trimmed === "" ? UNSET : Number(trimmed.replaceAll(",", "").replace(/^\$/, ""));
 }
 
-function setLimit(control: LimitsMenuIo["control"], name: LimitName, value: number): SetLimitsResult {
-	return name === "turns" ? control.setTurns(value) : control.setLimits({ [name]: value });
-}
-
 // The control layer names the field before each message, as the config file
 // gets it. The question already names the limit, so the warning leaves the
 // field out.
@@ -64,11 +67,16 @@ function warningFor(errors: string[]): string {
 	return errors.map((error) => error.slice(error.indexOf(": ") + 2)).join(" ");
 }
 
-// Asks until the control layer takes the value. Returns false when the user
-// cancels, and true once the value is set or the user goes back.
-async function askValue({ control, askText }: LimitsMenuIo, name: LimitName): Promise<boolean> {
+// The rows of the question that asks how long a new value holds.
+const SAVE_ROWS = ["This session only", "Save to the config file", "Back"];
+
+// Asks until the control layer takes the value, and asks once whether to save
+// it. Returns false when the user cancels, and true once the value is set or
+// the user goes back.
+async function askValue({ control, ask, askText }: LimitsMenuIo, name: LimitName): Promise<boolean> {
 	const question = `${ROWS[name].question}, blank for no limit. Now ${shownValue(control.status().limits, name)}`;
 	let warning: string | undefined;
+	let save: boolean | undefined;
 
 	for (;;) {
 		const answer = await askText(question, warning);
@@ -77,7 +85,17 @@ async function askValue({ control, askText }: LimitsMenuIo, name: LimitName): Pr
 			return answer === "back";
 		}
 
-		const result = setLimit(control, name, typedValue(answer.text));
+		if (save === undefined) {
+			const row = await ask(ROWS[name].label, SAVE_ROWS, 0, SAVE_ROWS.length - 1);
+
+			if (row === undefined || row === SAVE_ROWS.length - 1) {
+				return row !== undefined;
+			}
+
+			save = row === 1;
+		}
+
+		const result = control.setLimits({ [name]: typedValue(answer.text) }, { save });
 
 		if (result.ok) {
 			return true;

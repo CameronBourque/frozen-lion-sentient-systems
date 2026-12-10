@@ -60,7 +60,7 @@ const CACHE: Cache = (key) => ({ call: { test: { key } } });
 function context(model: MockLanguageModelV4, limits: Partial<Limits> = {}, setting: ModelSetting = NO_MODEL): LoopContext {
 	const runner = modelClientRunner({ model, provider: "anthropic", mode: "api-key", effort: "", cache: CACHE });
 
-	return { client, logger, runner, model: setting, journalEntries: 5, limits: () => ({ ...DEFAULT_LIMITS, ...limits }), runSpend: noSpend(), pause: runPause(), now: () => new Date("2026-11-25T12:00:00Z") };
+	return { client, logger, runner, model: setting, journalEntries: 5, limits: () => ({ ...DEFAULT_LIMITS, ...limits }), sessionSpend: noSpend(), pause: runPause(), now: () => new Date("2026-11-25T12:00:00Z") };
 }
 
 function endTurn(id: string, force: boolean): Content {
@@ -462,27 +462,27 @@ test("a turn under its token limit plays on, and the next turn's count starts ov
 	nextTurn();
 	expect(await playTurn(await agent(), shared)).toEqual({ ended: true });
 	expect(forcedEnds()).toHaveLength(2);
-	expect(shared.runSpend).toEqual({ tokens: 45, cost: 0 });
+	expect(shared.sessionSpend).toEqual({ tokens: 45, cost: 0 });
 });
 
-test("a run at its token limit stops the run without an end turn, ahead of the turn's own limit", async () => {
+test("a session at its token limit stops the run without an end turn, ahead of the turn's own limit", async () => {
 	const model = scripted([reply([endTurn("call-1", true)]), reply([endTurn("call-2", true)])]);
 	// Each turn reaches its limit, and the run reaches its own on the second.
-	const shared = context(model, { tokensPerRun: 30, tokensPerTurn: 15 });
+	const shared = context(model, { tokensPerSession: 30, tokensPerTurn: 15 });
 
 	expect(await playTurn(await agent(), shared)).toEqual({ ended: true });
 	nextTurn();
-	expect(await playTurn(await agent(), shared)).toEqual({ ended: false, reason: "The run reached the tokens per run limit of 30", stopRun: true });
+	expect(await playTurn(await agent(), shared)).toEqual({ ended: false, reason: "The session reached its token limit of 30", stopRun: true });
 	expect(forcedEnds()).toHaveLength(1);
 });
 
-test("a run at its cost limit stops the run, with the model's price", async () => {
+test("a session at its cost limit stops the run, with the model's price", async () => {
 	const model = scripted([reply([endTurn("call-1", true)])]);
 	const priced = { ...NO_MODEL, price: { input: 1000, output: 1000, cacheRead: -1, cacheWrite: -1 } } as const;
-	const shared = context(model, { costPerRun: 0.01 }, priced);
+	const shared = context(model, { costPerSession: 0.01 }, priced);
 
-	expect(await playTurn(await agent(), shared)).toEqual({ ended: false, reason: "The run reached the cost per run limit of $0.01", stopRun: true });
-	expect(shared.runSpend).toEqual({ tokens: 15, cost: 0.015 });
+	expect(await playTurn(await agent(), shared)).toEqual({ ended: false, reason: "The session reached its cost limit of $0.01", stopRun: true });
+	expect(shared.sessionSpend).toEqual({ tokens: 15, cost: 0.015 });
 	expect(lua().some((text) => text.includes("EndTurn"))).toBe(false);
 });
 

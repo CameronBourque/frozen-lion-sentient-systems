@@ -20,8 +20,11 @@ const STATUS: RunStatus = {
 	model: undefined,
 	mode: undefined,
 	turn: undefined,
-	spend: { tokens: 0, cost: 0 },
-	limits: { turns: -1, turnsLeft: -1, spending: { tokensPerTurn: -1, tokensPerRun: -1, costPerTurn: -1, costPerRun: -1 }, overrides: [] },
+	limits: {
+		values: { turnsPerSession: -1, tokensPerTurn: -1, tokensPerSession: -1, costPerTurn: -1, costPerSession: -1 },
+		counted: { turnsPerSession: 0, tokensPerSession: 0, costPerSession: 0 },
+		overrides: [],
+	},
 };
 
 interface Reply {
@@ -52,7 +55,6 @@ function fakeControl(): FakeControl {
 		resume: vi.fn(),
 		quit: vi.fn(() => Promise.resolve()),
 		setLimits: vi.fn(limits.setLimits),
-		setTurns: vi.fn(limits.setTurns),
 		useConfigValue: vi.fn(),
 	};
 }
@@ -161,10 +163,10 @@ describe("startControlHttp", () => {
 		["/stop", undefined, "stop", ["The window stopped the run"]],
 		["/pause", undefined, "pause", []],
 		["/resume", undefined, "resume", []],
-		["/limits", { tokensPerTurn: 1000, costPerRun: 2.5 }, "setLimits", [{ tokensPerTurn: 1000, costPerRun: 2.5 }]],
-		["/turns", { turns: 3 }, "setTurns", [3]],
-		["/use-config-value", { name: "costPerRun" }, "useConfigValue", ["costPerRun"]],
-		["/use-config-value", { name: "turns" }, "useConfigValue", ["turns"]],
+		["/limits", { tokensPerTurn: 1000, costPerSession: 2.5 }, "setLimits", [{ tokensPerTurn: 1000, costPerSession: 2.5 }, { save: false }]],
+		["/limits", { turnsPerSession: 3 }, "setLimits", [{ turnsPerSession: 3 }, { save: false }]],
+		["/use-config-value", { name: "costPerSession" }, "useConfigValue", ["costPerSession"]],
+		["/use-config-value", { name: "turnsPerSession" }, "useConfigValue", ["turnsPerSession"]],
 	] as const)("calls the control layer for POST %s with %j, and replies with the status", async (path, body, name, args) => {
 		const reply = await post(path, body);
 
@@ -181,19 +183,18 @@ describe("startControlHttp", () => {
 	});
 
 	test.each([
-		["/limits", { tokensPerTurn: 0 }],
-		["/turns", { turns: 0 }],
-	])("refuses a value the control layer refuses at POST %s, with its message", async (path, body) => {
-		const reply = await post(path, body);
+		[{ tokensPerTurn: 0 }, /^limits\.tokensPerTurn: /],
+		[{ turnsPerSession: 0 }, /^limits\.turnsPerSession: /],
+	])("refuses a value the control layer refuses at POST /limits, with its message: %j", async (body, message) => {
+		const reply = await post("/limits", body);
 
 		expect(reply.status).toBe(400);
-		expect(JSON.parse(reply.body)).toEqual({ errors: [expect.stringMatching(/^(limits\.tokensPerTurn|turns): /) as unknown] });
+		expect(JSON.parse(reply.body)).toEqual({ errors: [expect.stringMatching(message) as unknown] });
 	});
 
 	test.each([
 		["/limits", { tokensPerTurn: "5" }, /^tokensPerTurn: /],
 		["/limits", { retriesPerAction: 2 }, /^retriesPerAction: Unknown field$/],
-		["/turns", {}, /^turns: /],
 		["/use-config-value", { name: "retriesPerAction" }, /^name: /],
 		["/start", { now: true }, /^now: Unknown field$/],
 	])("refuses a body of the wrong shape at POST %s", async (path, body, message) => {
@@ -296,7 +297,7 @@ describe("startControlHttp", () => {
 		logger.info("after", "After the client left");
 	});
 
-	test.each([["GET", "/other"], ["GET", "/start"], ["POST", "/status"]])("answers %s %s with 404", async (method, path) => {
+	test.each([["GET", "/other"], ["GET", "/start"], ["POST", "/status"], ["POST", "/turns"]])("answers %s %s with 404", async (method, path) => {
 		expect((await call(method, path)).status).toBe(404);
 	});
 });

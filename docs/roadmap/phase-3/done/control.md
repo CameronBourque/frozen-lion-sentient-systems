@@ -55,3 +55,25 @@ The session is `launching` until `ready()`, which `main.ts` calls once the front
 - Five tests had started a second run after a stop that exits the bridge, which the session now refuses. They use a bridge that stays open, as the console and the window do.
 - The bridge's own stops, from a quit, the turn count, a turn, and the game's end, read only the phase, since a quit sets the session before it stops the run.
 - The step found that `setup` means both "the picker asks" and "nothing is set up", so `actions` can't keep the console's keys out of `setup`. The console keeps that check, and [Setup command](setup.md#setup-command) removes the phase.
+
+## Session limits
+
+Pull request: feat(core): count limits over the session and save them.
+
+It made every limit count over the session, from the bridge's launch to its exit, so a stop and a new **Start** change no count. Each session limit counts from when it takes effect, and the start action refuses while one is reached.
+
+`sessionLimits` holds the session's spend and turns, and `countAgain` is gone.
+
+It renamed `tokensPerRun` and `costPerRun` to `tokensPerSession` and `costPerSession`, and set the config file's `schemaVersion` to 2. `migrateConfig` is the config file's first migration, and the bridge writes a migrated file back with its comments.
+
+It moved the turn count into the config file as `turnsPerSession`, so `setLimits` sets every limit, and `setTurns`, `POST /turns`, and the `"turns"` limit name are gone.
+
+`setLimits` takes `save`, which writes the values to the config file, and the console's **Limits** menu asks whether to save each new value.
+
+- The session count, the save, and their decisions are in [design/core/bridge-window/limits.md](../../../design/core/bridge-window/limits.md), and the calls and routes in [design/core/bridge-window/control.md](../../../design/core/bridge-window/control.md#calls).
+- `turnsPerSession`, the renamed keys, and the migration are in [design/core/settings.md](../../../design/core/settings.md). The turn count from the config file and the session spending limits are in [design/agents/turn-loop/stopping.md](../../../design/agents/turn-loop/stopping.md).
+- "Turn limit" already named the limits on one turn, so the docs call `turnsPerSession` the turn count.
+- New tests cover a limit set before and after turns are played, across runs, and **Use config value** after turns are played. They also cover a start refused at a limit, a version 1 file migrated and written back, a failed save, and a saved limit that the next start reads with the comments kept.
+- On 2026-12-09, in a running game with `--end-turn-only`, a version 1 dev config loaded as version 2 with its comments kept. A first run played turns 1 to 4 and stopped on `x`, and a turn count of 1 then read 4 of 5.
+- In the same check, the second run played one turn and stopped, and the key line dropped `[s] Start` at 5 of 5. A turn count of 1 saved from the menu read 5 of 6 with no override mark, and the file gained `turnsPerSession: 1`.
+- A new launch read the saved limit as 0 of 1, played one turn, and stopped.

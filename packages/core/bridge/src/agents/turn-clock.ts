@@ -7,7 +7,7 @@ import type { RunPause } from "./pause.js";
 
 // The abort reason of a turn that reaches its time limit. Any other reason
 // cancels the turn.
-export const TIME_LIMIT: keyof Limits = "turnMinutes";
+export const TIME_LIMIT = "turnMinutes" satisfies keyof Limits;
 
 // signal aborts with TIME_LIMIT once the time is up. stop clears the timer
 // when the turn ends first.

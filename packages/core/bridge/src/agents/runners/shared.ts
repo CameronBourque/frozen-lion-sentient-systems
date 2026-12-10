@@ -23,13 +23,17 @@ export interface RunnerTurn {
 
 export type Answered = () => Promise<boolean>;
 
+// The limits the agent loop checks. The control layer counts the turns per
+// session, since a turn ends before the count can stop the run.
+export type LoopLimit = Exclude<keyof Limits, "turnsPerSession">;
+
 // How a runner's turn ended. The runner only reports it, and the turn loop
 // ends the turn with force, logs, or cancels. aborted means the signal
 // aborted, and its reason says why.
 export type TurnEnd =
 	| { ended: true }
-	| { limit: keyof Limits }
-	| { runLimit: SpendLimit }
+	| { limit: LoopLimit }
+	| { sessionLimit: SpendLimit }
 	| { failed: string; stopRun: boolean }
 	| { aborted: true };
 
@@ -128,7 +132,7 @@ export async function afterCall(run: TurnRun, name: string, input: unknown, outp
 
 // Adds an action to the tally, and returns the limit it reaches, if any. A
 // success resets the failures in a row.
-function countAction(tally: Tally, failed: boolean, limits: Limits): keyof Limits | undefined {
+function countAction(tally: Tally, failed: boolean, limits: Limits): LoopLimit | undefined {
 	tally.actions += 1;
 	tally.failures = failed ? tally.failures + 1 : 0;
 
@@ -139,19 +143,19 @@ function countAction(tally: Tally, failed: boolean, limits: Limits): keyof Limit
 	return tally.actions >= limits.actionsPerTurn ? "actionsPerTurn" : undefined;
 }
 
-// Adds a model call to the turn's and the run's spend. At a spending limit, no
-// more tool calls run. A run at its limit stops, which wins over a turn at its
-// limit, since a forced end would start more turns.
+// Adds a model call to the turn's and the session's spend. At a spending
+// limit, no more tool calls run. A session at its limit stops the run, which
+// wins over a turn at its limit, since a forced end would start more turns.
 export function spendCall({ context, tally }: TurnRun, usage: Usage): TurnEnd | undefined {
 	addSpend(tally.spend, usage, context.model.price);
-	addSpend(context.runSpend, usage, context.model.price);
+	addSpend(context.sessionSpend, usage, context.model.price);
 	context.onSpend?.();
 
 	const limits = context.limits();
-	const runLimit = reachedSpendLimit(context.runSpend, limits, "run");
+	const sessionLimit = reachedSpendLimit(context.sessionSpend, limits, "session");
 
-	if (runLimit !== undefined) {
-		return { runLimit };
+	if (sessionLimit !== undefined) {
+		return { sessionLimit };
 	}
 
 	const limit = reachedSpendLimit(tally.spend, limits, "turn");

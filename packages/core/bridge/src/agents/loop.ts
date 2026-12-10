@@ -16,7 +16,7 @@ import { type State, modelState, readState } from "../state/state.js";
 import type { TunerClient } from "../tuner/client.js";
 import type { RunPause } from "./pause.js";
 import { turnMessage } from "./prompt.js";
-import type { AgentRunner, Answered, TurnEnd } from "./runners/shared.js";
+import type { AgentRunner, Answered, LoopLimit, TurnEnd } from "./runners/shared.js";
 import type { Spend } from "./spend.js";
 import { TIME_LIMIT, startTurnClock } from "./turn-clock.js";
 
@@ -44,11 +44,11 @@ export interface LoopContext {
 	model: ModelSetting;
 	journalEntries: number;
 	// Read at each check, so a limit set during a run applies from the next
-	// model call.
+	// model call. A session limit is the session's spend it stops at.
 	limits: () => Limits;
-	// What every agent's model calls spent since the run started.
-	runSpend: Spend;
-	// Called after each model call adds to runSpend.
+	// What every agent's model calls spent since the bridge started.
+	sessionSpend: Spend;
+	// Called after each model call adds to sessionSpend.
 	onSpend?: () => void;
 	now: () => Date;
 	// The run's pause, which the turn clock stands still for.
@@ -88,14 +88,14 @@ const CANCEL_TEXT = {
 export type CancelReason = keyof typeof CANCEL_TEXT;
 
 // How each limit reads in the log when the turn reaches it.
-const LIMIT_TEXT: Record<keyof Limits, (limits: Limits) => string> = {
+const LIMIT_TEXT: Record<LoopLimit, (limits: Limits) => string> = {
 	retriesPerAction: ({ retriesPerAction }) => `It reached the retries per action limit of ${retriesPerAction}, with ${retriesPerAction + 1} failures in a row`,
 	actionsPerTurn: ({ actionsPerTurn }) => `It reached the actions per turn limit of ${actionsPerTurn}`,
 	turnMinutes: ({ turnMinutes }) => `It reached the time per turn limit of ${turnMinutes} minutes`,
 	tokensPerTurn: ({ tokensPerTurn }) => `It reached the tokens per turn limit of ${tokensPerTurn}`,
 	costPerTurn: ({ costPerTurn }) => `It reached the cost per turn limit of $${costPerTurn}`,
-	tokensPerRun: ({ tokensPerRun }) => `The run reached the tokens per run limit of ${tokensPerRun}`,
-	costPerRun: ({ costPerRun }) => `The run reached the cost per run limit of $${costPerRun}`,
+	tokensPerSession: ({ tokensPerSession }) => `The session reached its token limit of ${tokensPerSession}`,
+	costPerSession: ({ costPerSession }) => `The session reached its cost limit of $${costPerSession}`,
 };
 
 // A turn started again keeps its turn number, so the agent plays it and is
@@ -248,8 +248,8 @@ async function finishTurn(agent: Agent, context: LoopContext, end: TurnEnd, sign
 		return end;
 	}
 
-	if ("runLimit" in end) {
-		return stopRun(logger, agent, LIMIT_TEXT[end.runLimit](context.limits()), { limit: end.runLimit });
+	if ("sessionLimit" in end) {
+		return stopRun(logger, agent, LIMIT_TEXT[end.sessionLimit](context.limits()), { limit: end.sessionLimit });
 	}
 
 	if ("failed" in end) {
@@ -268,7 +268,7 @@ async function finishTurn(agent: Agent, context: LoopContext, end: TurnEnd, sign
 // Ends the turn with force, so one stuck turn can't stop the game, and warns
 // of the blockers and the units it skipped. A forced end that fails, such as
 // with a deal waiting, stops the turn, and the game waits on the agent.
-async function reachLimit(agent: Agent, context: LoopContext, limit: keyof Limits): Promise<TurnResult> {
+async function reachLimit(agent: Agent, context: LoopContext, limit: LoopLimit): Promise<TurnResult> {
 	const { client, logger } = context;
 	const player = agent.playerID;
 	const reason = LIMIT_TEXT[limit](context.limits());

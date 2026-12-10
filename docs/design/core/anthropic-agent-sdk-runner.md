@@ -54,7 +54,7 @@ Past the retries per action limit, the turn ends with force.
 
 ## Spend
 
-The runner counts the spend from the SDK's messages, through `spendCall` in `shared.ts`, so the turn and run spending limits work as in the model client runner:
+The runner counts the spend from the SDK's messages, through `spendCall` in `shared.ts`, so the turn and session spending limits work as in the model client runner:
 
 - **Each assistant message** is one model call, counted once by its message id, since the SDK may send one call as several messages. Its input counts as it comes, so a long round stops at a limit.
 

@@ -8,13 +8,13 @@ The bridge code that the window and the console share, and the localhost API tha
 
 The control layer has these calls:
 
-- `status()`, a snapshot: the [session](#session-and-game-link), the game link, the run's phase (`idle`, `running`, `paused`, or `stopping`), the [setup state](setup.md#applied-setup), the [actions](#actions), the applied setup's model and run mode, the turn, the turns left, the run's spend from `src/agents/spend.ts`, and the limits,
+- `status()`, a snapshot: the [session](#session-and-game-link), the game link, the run's phase (`idle`, `running`, `paused`, or `stopping`), the [setup state](setup.md#applied-setup), the [actions](#actions), the applied setup's model and run mode, the turn, and the [limits](limits.md#status) with the session's count toward them,
 - `ready()`, which marks the front end attached, as the [session](#session-and-game-link) describes,
 - `applySetup(choice, { save })`, which checks a [setup choice](../setup-module.md#check) and applies it for the next start, as the [applied setup](setup.md#applied-setup) describes,
 - `start()`, which starts a run from the turn in progress, as [runs.md](runs.md) describes,
 - `pause()` and `resume()`, which hold the run between its steps and play it on, as the [pause](../../agents/turn-loop/stopping.md#pause) describes,
 - `stop()`, which stops the run as the stop key does, also while it is paused, and resolves once the run has stopped,
-- `setLimits(limits)` and `setTurns(n)`, which check and apply the [spending limits](../../agents/turn-loop/stopping.md) and the turn count, and `useConfigValue(name)`, which removes a limit's override, as [limits.md](limits.md) describes,
+- `setLimits(limits, { save })`, which checks and applies the turn count and the [spending limits](../../agents/turn-loop/stopping.md), and saves them to the config file with `save`, and `useConfigValue(name)`, which removes a limit's override, as [limits.md](limits.md) describes,
 - `saveApiKey(provider, key)`, which writes the key to `providers` in the [config file](../settings.md) and keeps its comments,
 - `quit()`, which stops the run and exits the bridge.
 
@@ -37,11 +37,11 @@ The status holds the bridge session and the game link apart from the run's phase
 
 `actions` in the status has one entry for each call that a front end makes: `start`, `stop`, `pause`, `resume`, `limits`, `setup`, and `quit`. Each entry says whether the call acts now, and the reason when it doesn't.
 
-`actionsFor` in `src/control/actions.ts` works them out from the session, the phase, and the setup state, with one rule for each action.
+`actionsFor` in `src/control/actions.ts` works them out from the session, the phase, the setup state, and the session limit that is reached, with one rule for each action.
 
-- A call does nothing while its action doesn't act. `setLimits`, `setTurns`, and `applySetup` return the reason as their error, so the control API replies 400 with it.
+- A call does nothing while its action doesn't act. `setLimits` and `applySetup` return the reason as their error, so the control API replies 400 with it.
 - In a `ready` session, `start` and `setup` act in `idle`, `stop` in `running` and `paused`, `pause` in `running`, and `resume` in `paused`. `limits` and `quit` act in every phase.
-- `start` acts only with a setup applied, and refuses with "No setup is applied" otherwise.
+- `start` acts only with a setup applied, and refuses with "No setup is applied" otherwise. It also refuses while a [session limit](limits.md#session-count) is reached, with the limit as its reason.
 - While a setup is checked, `start` and `setup` don't act, so neither races the check.
 - While the session is `launching`, only `quit` acts, so a closed stdin or a control API that can't start still stops the bridge. While it is `quitting`, nothing acts, and a second `quit()` resolves with the first.
 - The bridge's own stops, from a quit, the turn count, a turn, and the game's end, read only the phase, so a quit stops the run after it sets the session.
@@ -63,9 +63,8 @@ The token is 32 random hex characters, made on each start, and it never goes int
 | `POST /stop` | none | `stop()` |
 | `POST /pause` | none | `pause()` |
 | `POST /resume` | none | `resume()` |
-| `POST /limits` | any of the spending limits, such as `{ "costPerRun": 5 }` | `setLimits(limits)` |
-| `POST /turns` | `{ "turns": 3 }` | `setTurns(n)` |
-| `POST /use-config-value` | `{ "name": "costPerRun" }`, or `"turns"` | `useConfigValue(name)` |
+| `POST /limits` | any of the limits in [limits.md](limits.md), such as `{ "turnsPerSession": 3, "costPerSession": 5 }` | `setLimits(limits, { save: false })` |
+| `POST /use-config-value` | `{ "name": "costPerSession" }` | `useConfigValue(name)` |
 | `POST /quit` | none | `quit()`, once the reply has gone out |
 
 - A call replies with the status once it is made, without waiting for a start or a stop to end. The events show the rest.

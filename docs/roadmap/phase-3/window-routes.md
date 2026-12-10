@@ -11,7 +11,7 @@ Serve the setup, the connection, the sign-in, and saved limits over the control 
 
    The bridge holds the key in memory, so the provider is ready and its models list. `applySetup` with `save` writes the key to the config file. The key never goes into a log record. Commit: `feat(core): hold an API key before the setup is saved`.
 3. **Connection and sign-in.** Add `POST /connection` and `POST /main-menu`, which call `connect` and `toMainMenu`, and `POST /sign-in`, which calls `signIn`. Commit: `feat(core): choose the connection and sign in over the control API`.
-4. **Saved limits.** Accept `save` in the bodies of `POST /limits` and `POST /turns`. Commit: `feat(core): save limits over the control API`.
+4. **Saved limits.** Accept `save` in the body of `POST /limits`, which also sets the turn count. Commit: `feat(core): save limits over the control API`.
 
 ## Done when
 

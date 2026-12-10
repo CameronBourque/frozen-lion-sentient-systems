@@ -6,7 +6,7 @@ How the console fills the terminal: the log lines in a pane that scrolls, the ke
 
 The full-screen console draws the whole terminal on each change, from top to bottom:
 
-- the status bar, one row with the phase, the model, the turn, the turns left, and the run's spend against its limits,
+- the status bar, one row with the phase, the model, the turn, the turns played against the turn count, and the session's spend against its limits,
 - the log pane, which fills the rows between the bars with the newest log lines,
 - the key line, one row with the keys that act in the phase, as [console.md](console.md#status-line-and-keys) lists them.
 

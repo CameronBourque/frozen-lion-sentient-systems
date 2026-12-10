@@ -1,60 +1,99 @@
-// The turn count and the spending limits set for one session, held in memory
-// over the config file's values. docs/design/core/bridge-window/limits.md has
-// the design.
+// The limits for one session, held in memory over the config file's values,
+// and what the session has counted toward them since the bridge started.
+// docs/design/core/bridge-window/limits.md has the design.
 
 import { z } from "zod";
-import { SPEND_LIMIT_NAMES, type SpendLimit, type SpendLimits } from "../agents/spend.js";
-import { COUNT_LIMIT, LIMITS, type Limits, UNSET } from "../config.js";
+import { SPEND_LIMIT_NAMES, type Spend, noSpend, reachesLimit } from "../agents/spend.js";
+import { LIMITS, type Limits, UNSET } from "../config.js";
 import { describeIssues } from "../errors.js";
 
-export type LimitChanges = Partial<SpendLimits>;
+// The limits that the window and the console set, in the order they show
+// them. The others hold for every session the config file starts.
+export const LIMIT_NAMES = ["turnsPerSession", ...SPEND_LIMIT_NAMES] as const;
 
-// The config file has no turn count, so its config value is no count.
-export type LimitName = SpendLimit | "turns";
+export type LimitName = typeof LIMIT_NAMES[number];
+
+export type LimitChanges = Partial<Pick<Limits, LimitName>>;
+
+// The limits that count over the session rather than one turn.
+export type SessionLimit = "turnsPerSession" | "tokensPerSession" | "costPerSession";
+
+const SESSION_LIMITS: SessionLimit[] = ["turnsPerSession", "tokensPerSession", "costPerSession"];
 
 export type SetLimitsResult =
 	| { ok: true }
 	| { ok: false; errors: string[] };
 
-// turns and turnsLeft are -1 when no turn count is set. turnsLeft counts down
-// during a run, and is the whole count between runs, since each start counts
-// again.
+// values holds each limit that applies, -1 for none. A session limit's value is
+// the count it stops at, which is its counted value when it took effect plus
+// the value set, so 3 turns set after 5 reads 5 of 8.
 export interface LimitsStatus {
-	turns: number;
-	turnsLeft: number;
-	spending: SpendLimits;
+	values: Record<LimitName, number>;
+	counted: Record<SessionLimit, number>;
 	overrides: LimitName[];
 }
 
+// spend is the session's, which the agent loop adds each model call to.
 export interface SessionLimits {
 	limits: () => Limits;
+	spend: Spend;
 	setLimits: (changes: LimitChanges) => SetLimitsResult;
+	// The config file now holds these values, so they are the config values
+	// and no longer overrides. Each keeps counting from when it was set.
+	saved: (changes: LimitChanges) => void;
 	useConfigValue: (name: LimitName) => void;
-	setTurns: (turns: number) => SetLimitsResult;
-	// Called as a run starts and once it stops.
-	countAgain: () => void;
-	// Returns the turn count once the run's ended turns reach it.
-	turnEnded: () => number | undefined;
+	// Returns why the session stops once the ended turns reach the turn count.
+	turnEnded: () => string | undefined;
+	// Why no run may start, while a session limit is reached.
+	reached: () => string | undefined;
 	status: () => LimitsStatus;
 }
 
 // Nested under limits, so a refused value gets the message the config file
 // gets for it.
 const CHANGES = z.strictObject({
-	limits: LIMITS.pick(Object.fromEntries(SPEND_LIMIT_NAMES.map((name) => [name, true])) as Record<SpendLimit, true>),
+	limits: LIMITS.pick(Object.fromEntries(LIMIT_NAMES.map((name) => [name, true])) as Record<LimitName, true>),
 });
 
-// A change with a refused value sets none of its values. Nothing writes the
-// config file, so the next start of the bridge reads its values again.
-export function sessionLimits(config: Limits): SessionLimits {
-	const overrides: LimitChanges = {};
-	// The turns the run has ended, and how many it had ended when the turn
-	// count was set, so the count starts from the turn in progress.
-	let turns = UNSET;
-	let ended = 0;
-	let from = 0;
+// How each session limit reads once the session reaches it.
+const REACHED_TEXT: Record<SessionLimit, (limit: number) => string> = {
+	turnsPerSession: (limit) => `The session played its turn count of ${limit}`,
+	tokensPerSession: (limit) => `The session reached its token limit of ${limit}`,
+	costPerSession: (limit) => `The session reached its cost limit of $${limit}`,
+};
 
-	const limits = (): Limits => ({ ...config, ...overrides });
+export function isSessionLimit(name: LimitName): name is SessionLimit {
+	return (SESSION_LIMITS as LimitName[]).includes(name);
+}
+
+// A change with a refused value sets none of its values. Only a saved value
+// reaches the config file, so the next start of the bridge reads the others
+// from it again. A session limit counts from when it takes effect: the config
+// file's at the launch, and one set or reset later from then.
+export function sessionLimits(launched: Limits): SessionLimits {
+	const config = { ...launched };
+	const overrides: LimitChanges = {};
+	const spend = noSpend();
+	let played = 0;
+	const from: Record<SessionLimit, number> = { turnsPerSession: 0, tokensPerSession: 0, costPerSession: 0 };
+
+	const counted = (): Record<SessionLimit, number> => ({ turnsPerSession: played, tokensPerSession: spend.tokens, costPerSession: spend.cost });
+
+	const startCount = (name: LimitName): void => {
+		if (isSessionLimit(name)) {
+			from[name] = counted()[name];
+		}
+	};
+
+	const value = (name: LimitName): number => {
+		const set = overrides[name] ?? config[name];
+
+		return set === UNSET || !isSessionLimit(name) ? set : from[name] + set;
+	};
+
+	const values = (): Record<LimitName, number> => Object.fromEntries(LIMIT_NAMES.map((name) => [name, value(name)])) as Record<LimitName, number>;
+
+	const limits = (): Limits => ({ ...config, ...values() });
 
 	const setLimits = (changes: LimitChanges): SetLimitsResult => {
 		const parsed = CHANGES.safeParse({ limits: changes });
@@ -65,56 +104,45 @@ export function sessionLimits(config: Limits): SessionLimits {
 
 		// The parsed value fills in the limits the change leaves out, so the
 		// change itself is what applies.
-		Object.entries(changes).filter(([, value]) => value !== undefined).forEach(([name, value]) => {
-			overrides[name as SpendLimit] = value;
+		LIMIT_NAMES.filter((name) => changes[name] !== undefined).forEach((name) => {
+			overrides[name] = changes[name];
+			startCount(name);
 		});
 
 		return { ok: true };
 	};
 
-	const useConfigValue = (name: LimitName): void => {
-		if (name === "turns") {
-			turns = UNSET;
-		} else {
+	const saved = (changes: LimitChanges): void => {
+		LIMIT_NAMES.filter((name) => changes[name] !== undefined).forEach((name) => {
+			config[name] = changes[name] as number;
 			delete overrides[name];
-		}
+		});
 	};
 
-	const setTurns = (count: number): SetLimitsResult => {
-		const parsed = COUNT_LIMIT.safeParse(count);
-
-		if (!parsed.success) {
-			return { ok: false, errors: describeIssues(parsed.error, "turns") };
-		}
-
-		turns = count;
-		from = ended;
-
-		return { ok: true };
+	const useConfigValue = (name: LimitName): void => {
+		delete overrides[name];
+		startCount(name);
 	};
 
-	const countAgain = (): void => {
-		ended = 0;
-		from = 0;
+	const reachedLimit = (name: SessionLimit): boolean => reachesLimit(counted()[name], value(name));
+
+	const turnEnded = (): string | undefined => {
+		played += 1;
+
+		return reachedLimit("turnsPerSession") ? REACHED_TEXT.turnsPerSession(value("turnsPerSession")) : undefined;
 	};
 
-	const turnEnded = (): number | undefined => {
-		ended += 1;
+	const reached = (): string | undefined => {
+		const name = SESSION_LIMITS.find(reachedLimit);
 
-		return turns !== UNSET && ended - from >= turns ? turns : undefined;
+		return name === undefined ? undefined : REACHED_TEXT[name](value(name));
 	};
 
-	const status = (): LimitsStatus => {
-		const effective = limits();
-		const spendOverrides = SPEND_LIMIT_NAMES.filter((name) => overrides[name] !== undefined);
+	const status = (): LimitsStatus => ({
+		values: values(),
+		counted: counted(),
+		overrides: LIMIT_NAMES.filter((name) => overrides[name] !== undefined),
+	});
 
-		return {
-			turns,
-			turnsLeft: turns === UNSET ? UNSET : Math.max(turns - (ended - from), 0),
-			spending: Object.fromEntries(SPEND_LIMIT_NAMES.map((name) => [name, effective[name]])) as SpendLimits,
-			overrides: turns === UNSET ? spendOverrides : ["turns", ...spendOverrides],
-		};
-	};
-
-	return { limits, setLimits, useConfigValue, setTurns, countAgain, turnEnded, status };
+	return { limits, spend, setLimits, saved, useConfigValue, turnEnded, reached, status };
 }

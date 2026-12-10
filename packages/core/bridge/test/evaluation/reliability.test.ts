@@ -32,7 +32,7 @@ describe("measureReliability", () => {
 			ended(1),
 			action(true),
 			{ event: "turn_forced", player: 3, reason: "Busy", limit: "actionsPerTurn" },
-			{ event: "turn_stopped", player: 3, reason: "Out of money", limit: "costPerRun", stopRun: true },
+			{ event: "turn_stopped", player: 3, reason: "Out of money", limit: "costPerSession", stopRun: true },
 			ended(2),
 		));
 

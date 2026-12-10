@@ -15,7 +15,7 @@ let bridge: ChildProcessWithoutNullStreams | undefined;
 
 beforeEach(() => {
 	folder = fs.mkdtempSync(path.join(os.tmpdir(), "sentient-systems-"));
-	fs.writeFileSync(path.join(folder, "sentient-systems.yaml"), "schemaVersion: 1");
+	fs.writeFileSync(path.join(folder, "sentient-systems.yaml"), "schemaVersion: 2");
 });
 
 afterEach(() => {
