@@ -1,6 +1,6 @@
 // Turns a read from the core mod into an MCP tool result: compact JSON as
 // text, or the error as a result marked isError, not a protocol error.
-// docs/design/core/mcp-server.md has the design.
+// docs/design/core/mcp-server/tools.md has the design.
 
 import type { CallToolResult } from "@modelcontextprotocol/server";
 import type { StashResult } from "../stash.js";

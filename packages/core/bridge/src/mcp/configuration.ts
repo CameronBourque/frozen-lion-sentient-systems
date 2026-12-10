@@ -1,6 +1,6 @@
 // The text that a user pastes into an MCP client's settings to reach the
 // bridge's MCP server, in each file format that clients read.
-// docs/design/core/mcp-server.md has the design.
+// docs/design/core/mcp-server/configuration.md has the design.
 
 import { SERVER_NAME } from "./server.js";
 

@@ -13,7 +13,7 @@ It added the agent loop: `playTurn` in `src/agents/loop.ts` reads the state and 
 On 2026-11-26, the bridge executable, alone in an empty folder, played turn 1 of a saved game on a ChatGPT plan with no manual help, and logged each action with its reason. It played on to turn 5, because nothing yet stops it after an end turn.
 
 - The turn signal and one turn are in [design/agents/turn-loop/](../../../design/agents/turn-loop/turn-signal.md).
-- `connectClient`, `toolDefinitions`, and `callTool` are in [design/core/mcp-server.md](../../../design/core/mcp-server.md), and the reply's messages are in [design/core/model-client.md](../../../design/core/model-client.md).
+- `connectClient`, `toolDefinitions`, and `callTool` are in [design/core/mcp-server/transports.md](../../../design/core/mcp-server/transports.md), and the reply's messages are in [design/core/model-client.md](../../../design/core/model-client.md).
 - The live run, its tokens, its plan usage, and the prompt cache question are in [findings/agent-runs/agent-loop.md](../../../findings/agent-runs/agent-loop.md#agent-loop-run).
 
 ## End turn

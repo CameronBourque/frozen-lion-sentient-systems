@@ -1,6 +1,6 @@
 // Where an MCP server's tools get the player they act for. The tools only call
 // the source, so phase 4 can give each agent's server its own player.
-// docs/design/core/mcp-server.md has the design.
+// docs/design/core/mcp-server/README.md has the design.
 
 import type { TunerClient } from "../tuner/client.js";
 import { readGameNumber } from "./game-number.js";

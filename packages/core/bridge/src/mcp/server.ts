@@ -1,6 +1,6 @@
 // The bridge's MCP server. The agent loop connects to it in process, and the
 // MCP connection serves it over HTTP (src/mcp/http.ts).
-// docs/design/core/mcp-server.md has the design.
+// docs/design/core/mcp-server/README.md has the design.
 
 import { McpServer } from "@modelcontextprotocol/server";
 import packageJson from "../../package.json" with { type: "json" };

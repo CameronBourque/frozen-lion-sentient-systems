@@ -1,6 +1,6 @@
 // Connects a client to the MCP server in the same process, turns the server's
 // tools into the model client's tool definitions, and calls a tool.
-// docs/design/core/mcp-server.md has the design.
+// docs/design/core/mcp-server/transports.md has the design.
 
 import { Client, InMemoryTransport } from "@modelcontextprotocol/client";
 import type { McpServer } from "@modelcontextprotocol/server";

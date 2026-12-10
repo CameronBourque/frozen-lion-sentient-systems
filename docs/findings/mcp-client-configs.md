@@ -2,7 +2,7 @@
 
 Status: unconfirmed. Read from each client's docs, and no client was tested against the bridge. The file type and the shape of a remote HTTP server's entry differ from client to client, and four JSON shapes don't work with each other.
 
-The bridge's MCP server is one streamable HTTP endpoint on `127.0.0.1` with no sign-in, so this finding covers only that kind of entry. [design/core/mcp-server.md](../design/core/mcp-server.md) says how the bridge gives the text.
+The bridge's MCP server is one streamable HTTP endpoint on `127.0.0.1` with no sign-in, so this finding covers only that kind of entry. [design/core/mcp-server/configuration.md](../design/core/mcp-server/configuration.md) says how the bridge gives the text.
 
 ## Questions
 

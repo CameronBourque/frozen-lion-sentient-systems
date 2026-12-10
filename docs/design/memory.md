@@ -28,7 +28,7 @@ Phase 2 has no relationships file. Each file carries `schemaVersion`, as [versio
 
 A missing file reads as empty. A file with no front matter, a line that doesn't parse, or another schema version moves to `<name>.unreadable-<time>` with a warning, and reads as empty. A later write then can't replace it.
 
-The [MCP server](core/mcp-server.md) gets the folder from its context's `memory` function, and the [prompt](agents/prompt.md#public-calls) shows the files' contents each turn.
+The [MCP server](core/mcp-server/tools.md) gets the folder from its context's `memory` function, and the [prompt](agents/prompt.md#public-calls) shows the files' contents each turn.
 
 ## Stale memory
 

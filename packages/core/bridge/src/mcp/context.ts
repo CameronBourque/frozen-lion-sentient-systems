@@ -1,6 +1,6 @@
 // What an MCP server's tools need: the game, the player they act for, where
 // that player's memory lives, and the log that records each action.
-// docs/design/core/mcp-server.md has the design.
+// docs/design/core/mcp-server/README.md has the design.
 
 import type { Logger } from "../log.js";
 import type { TunerClient } from "../tuner/client.js";

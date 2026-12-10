@@ -10,7 +10,7 @@ In both, you pick the built-in agent or MCP on the **Main menu**, set up the age
 
 The bridge runs in a console. The picker asks for the model at each start, the stop key or a limit stops the run and exits, and a restart resumes the turn. [findings/tauri-window.md](../../findings/tauri-window.md) proves the Tauri window, its sidecar, and its memory.
 
-Design: [core/bridge-window/](../../design/core/bridge-window/README.md), [core/run-modes/](../../design/core/run-modes/README.md), [core/picker/](../../design/core/picker/README.md), [core/settings.md](../../design/core/settings.md), [core/run-modes/subscription-token.md](../../design/core/run-modes/subscription-token.md), [core/mcp-server.md](../../design/core/mcp-server.md), [agents/turn-loop/stopping.md](../../design/agents/turn-loop/stopping.md), [core/logs.md](../../design/core/logs.md).
+Design: [core/bridge-window/](../../design/core/bridge-window/README.md), [core/run-modes/](../../design/core/run-modes/README.md), [core/picker/](../../design/core/picker/README.md), [core/settings.md](../../design/core/settings.md), [core/run-modes/subscription-token.md](../../design/core/run-modes/subscription-token.md), [core/mcp-server/](../../design/core/mcp-server/README.md), [agents/turn-loop/stopping.md](../../design/agents/turn-loop/stopping.md), [core/logs.md](../../design/core/logs.md).
 
 ## Shape after the redesign
 
