@@ -8,8 +8,7 @@ import { NO_MODEL } from "../no-model.js";
 import type { ListResult, ModelInfo } from "../../src/model/list-models.js";
 import type { FactsResult } from "../../src/model/model-facts.js";
 import { type PickerIo, pickModel, savedModelWarning } from "../../src/model/picker.js";
-import type { SecretResult } from "../../src/model/providers/mode.js";
-import type { CallModeSupport, ModeSupport, Ready, SignInChoice } from "../../src/model/providers/provider.js";
+import type { CallModeSupport, ModeSupport, Ready, SignInChoice, SignInResult } from "../../src/model/providers/provider.js";
 import type { SetupChoice } from "../../src/model/setup.js";
 import { providersListing, realProviders } from "./fake-providers.js";
 
@@ -26,13 +25,15 @@ const TOOL_FACTS: FactsResult = {
 	facts: Object.fromEntries(["anthropic", "openai", "google"].flatMap((provider) => [[`${provider}/model-a`, TOOLS], [`${provider}/model-b`, TOOLS]])),
 };
 
+// The config file has an answer on keeping a plan's sign-in, so only the
+// tests of the question ask it.
 function configWith(keys: string[], model: ModelSetting = NO_MODEL): Config {
 	return {
 		schemaVersion: 2,
 		logLevel: "decisions",
 		providers: Object.fromEntries(keys.map((provider) => [provider, { apiKey: `${provider}-key` }])),
 		model,
-		keepPlanSignIn: "",
+		keepPlanSignIn: false,
 		mcpPort: DEFAULT_MCP_PORT,
 		journalEntries: DEFAULT_JOURNAL_ENTRIES,
 		limits: DEFAULT_LIMITS,
@@ -77,6 +78,7 @@ function scriptedIo(rows: (number | undefined)[], list: ListResult | ListResult[
 			return Promise.resolve(lists.length > 1 ? lists.shift() as ListResult : lists[0]);
 		}),
 		facts: () => Promise.resolve(facts),
+		signIn: () => Promise.reject(new Error("unused")),
 		warn: (text) => warnings.push(text),
 		debug: (event, text) => debugs.push(`${event}: ${text}`),
 	};
@@ -84,28 +86,28 @@ function scriptedIo(rows: (number | undefined)[], list: ListResult | ListResult[
 	return { io, asked, modesAsked, warnings, debugs, listed };
 }
 
-// A plan mode for openai only, which records each sign-in. A sign-in that
-// works makes it ready, as saving the tokens does.
-function withPlan(io: PickerIo, ready: boolean, signedIn: SecretResult = { ok: true, secret: "token" }): string[] {
+// A plan mode for openai only, and the control layer's sign-in, which records
+// each sign-in with its keep. A sign-in that works makes the plan ready, as
+// saving the tokens does.
+function withPlan(io: PickerIo, ready: boolean, signedIn: SignInResult = { ok: true }): string[] {
 	const signIns: string[] = [];
 	let isReady = ready;
 	const plan: CallModeSupport = {
 		ready: () => isReady ? { ok: true } : { ok: false, reason: "Not signed in" },
-		signIn: {
-			label: "Continue with ChatGPT",
-			run: () => {
-				signIns.push("openai");
-				isReady ||= signedIn.ok;
-
-				return Promise.resolve(signedIn);
-			},
-		},
+		signIn: { label: "Continue with ChatGPT", run: () => Promise.reject(new Error("unused")) },
 		listModels: () => Promise.resolve(MODELS),
 		model: () => ({ ok: false, error: "unused" }),
 		runner: () => ({ ok: false, error: "unused" }),
 	};
 
 	io.providers = io.providers.map((provider) => provider.name === "openai" ? { ...provider, modes: { ...provider.modes, subscription: plan } } : provider);
+
+	io.signIn = (provider, { keep }) => {
+		signIns.push(`${provider} ${keep}`);
+		isReady ||= signedIn.ok;
+
+		return Promise.resolve(signedIn);
+	};
 
 	return signIns;
 }
@@ -247,7 +249,7 @@ describe("pickModel", () => {
 
 			expect(await pickModel(configWith([]), io)).toMatchObject({ result: "picked", choice: { mode: "subscription", provider: "openai" } });
 			expect(asked[0]).toEqual({ title: "Provider", labels: ["Continue with ChatGPT"], start: 0 });
-			expect(signIns).toEqual(["openai"]);
+			expect(signIns).toEqual(["openai false"]);
 		});
 
 		test("skips the menu for one signed-in provider, and still signs in for a fresh token", async () => {
@@ -256,7 +258,33 @@ describe("pickModel", () => {
 
 			expect(await pickModel(configWith([]), io)).toMatchObject({ result: "picked", choice: { mode: "subscription" } });
 			expect(asked.map(({ title }) => title)).toEqual(["openai model", "Effort"]);
-			expect(signIns).toEqual(["openai"]);
+			expect(signIns).toEqual(["openai false"]);
+		});
+
+		test("asks whether to keep the sign-in while the config file has no answer, starting on No", async () => {
+			const { io, asked } = scriptedIo([0, 0, 0, 0], MODELS, TOOL_FACTS, [1]);
+			const signIns = withPlan(io, false);
+
+			expect(await pickModel({ ...configWith([]), keepPlanSignIn: "" }, io)).toMatchObject({ result: "picked", choice: { mode: "subscription" } });
+			expect(asked[1]).toEqual({ title: "Keep me signed in on this computer?", labels: ["Yes, keep me signed in", "No, sign in on each start"], start: 1 });
+			expect(signIns).toEqual(["openai true"]);
+		});
+
+		test("signs in with the saved answer, and asks nothing", async () => {
+			const { io, asked } = scriptedIo([0, 0, 0], MODELS, TOOL_FACTS, [1]);
+			const signIns = withPlan(io, false);
+
+			await pickModel({ ...configWith([]), keepPlanSignIn: true }, io);
+			expect(asked.map(({ title }) => title)).toEqual(["Provider", "openai model", "Effort"]);
+			expect(signIns).toEqual(["openai true"]);
+		});
+
+		test("stops on Ctrl+C at the question, and doesn't sign in", async () => {
+			const { io } = scriptedIo([0, undefined], MODELS, TOOL_FACTS, [1]);
+			const signIns = withPlan(io, false);
+
+			expect(await pickModel({ ...configWith([]), keepPlanSignIn: "" }, io)).toEqual({ result: "interrupted" });
+			expect(signIns).toEqual([]);
 		});
 
 		test("warns when the sign-in fails, and doesn't offer the saved model", async () => {

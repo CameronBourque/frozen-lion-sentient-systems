@@ -2,14 +2,14 @@
 
 How each provider lists the run modes it supports, and what each mode gives the picker and the runner. Part of [run modes](README.md).
 
-Each provider is one object in its own file in `src/model/providers/`: `anthropic.ts`, `openai.ts`, `google.ts`, and `xai.ts`. `providers(folder, log)` in `src/model/providers/index.ts` lists them.
+Each provider is one object in its own file in `src/model/providers/`: `anthropic.ts`, `openai.ts`, `google.ts`, and `xai.ts`. `providers(folder, log, keepPlanSignIn)` in `src/model/providers/index.ts` lists them.
 
-It takes the config file's folder and the logger, since OpenAI's token store keeps the plan's tokens in that folder and logs its warnings.
+It takes the config file's folder, the logger, and whether the config file keeps a plan's sign-in, since OpenAI's token store keeps the plan's tokens in that folder only when it is kept, and logs its warnings.
 
 The object's type is `ProviderDef` in `src/model/providers/provider.ts`. It has the provider's name and a `modes` record keyed by `RunMode`. Each entry in `modes` is a `ModeSupport` with these functions:
 
 - `ready(config)`, which says whether the provider can play in that mode, or why not, such as a missing API key,
-- `signIn`, only in a subscription token mode, with the `label` of its row in the provider menu, and `run()`, which gets a valid token: the saved one, a refreshed one, or one from the browser sign-in,
+- `signIn`, only in a subscription token mode, with the `label` of its row in the provider menu, and `run({ keep })`, which sets whether the tokens save, then gets a valid token: the saved one, a refreshed one, or one from the browser sign-in,
 - `planLogin`, only in a mode that can play on a plan's own login as well as the provider's API key, as [picker/sign-in.md](../picker/sign-in.md#plan-login) says,
 - `listModels(config)`, which lists the models for the picker,
 - `runner(config)`, which builds the [runner](runners.md) that plays the agents' turns with the model in `config.model`, or says why it can't.
@@ -38,4 +38,4 @@ To add a provider, add its file and its entry in `providers`. To add a run mode 
 | --- | --- |
 | Each provider is one object that lists the run modes it supports | A new provider is one file, and a new mode is one entry, with no change to the picker. `credentialMode` shares the code of every mode that uses the bridge's loop with no base class, like the rest of the bridge's plain functions |
 | Every run mode builds its own runner, and only a call mode builds a model | The bridge plays every mode the same way, with no case for who runs the tool loop. A new agent SDK is one entry in `modes`, like a new provider |
-| `signIn` is an optional part of `ModeSupport`, and the picker calls it when the mode has one | Only a subscription token mode signs in. A new plan provider is still one entry, with no change to the picker |
+| `signIn` is an optional part of `ModeSupport`, and the control layer calls it when the mode has one | Only a subscription token mode signs in. A new plan provider is still one entry, with no change to the picker or the control layer |

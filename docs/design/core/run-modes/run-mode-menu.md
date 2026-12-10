@@ -14,7 +14,7 @@ The picker finds a mode's providers in these passes over `providers`:
 The menus after it depend on the mode:
 
 - **API key.** Provider, model, and effort, as today.
-- **Subscription token.** Provider, then the mode's `signIn`, then model and effort from the provider's own list. A signed-out provider's row shows its sign-in label, such as "Continue with ChatGPT". A failed sign-in warns with its reason and shows the **What now?** menu.
+- **Subscription token.** Provider, then the [sign-in](../picker/sign-in.md#browser-sign-in), then model and effort from the provider's own list. A signed-out provider's row shows its sign-in label, such as "Continue with ChatGPT". A failed sign-in warns with its reason and shows the **What now?** menu.
 - **Agent SDK.** Provider, a login check, the [sign-in](anthropic-agent-sdk-runner.md#sign-in) menu when there is both a key and a login, then model and effort from the SDK's list.
 
 A provider menu with one provider is skipped, unless that provider needs a sign-in, so the browser never opens before the user picks its row.

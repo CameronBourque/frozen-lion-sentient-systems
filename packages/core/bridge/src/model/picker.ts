@@ -5,7 +5,7 @@
 import type { Config, Provider } from "../config.js";
 import type { Ask } from "./menu.js";
 import type { FactsResult } from "./model-facts.js";
-import type { ModeSupport, PlanLogin, ProviderDef, Ready, RunMode, SignInChoice } from "./providers/provider.js";
+import type { ModeSupport, PlanLogin, ProviderDef, Ready, RunMode, SignInChoice, SignInResult } from "./providers/provider.js";
 import { runModeLabel } from "./providers/provider.js";
 import { type ModelOption, type RunModeOption, type SetupChoice, checkSetup, modelOptions, setupOptions, signInOptions } from "./setup.js";
 
@@ -17,6 +17,8 @@ export interface PickerIo {
 	// providers(), or fakes in tests.
 	providers: ProviderDef[];
 	facts: () => Promise<FactsResult>;
+	// The control layer's signIn, which saves keep and signs in to the plan.
+	signIn: (provider: Provider, options: { keep: boolean }) => Promise<SignInResult>;
 	warn: (text: string) => void;
 	// Says why the picker skipped a menu, for the debug log.
 	debug: (event: string, text: string) => void;
@@ -46,6 +48,9 @@ interface Picking extends PickOptions {
 }
 
 const LEAVE_LABELS: Record<PickOptions["leave"], string> = { quit: "Quit", back: "Back" };
+
+const KEEP_QUESTION = "Keep me signed in on this computer?";
+const KEEP_LABELS = ["Yes, keep me signed in", "No, sign in on each start"];
 
 const CANCELLED: PickResult = { result: "cancelled" };
 const INTERRUPTED: PickResult = { result: "interrupted" };
@@ -178,6 +183,15 @@ async function pickRunMode(picking: Picking): Promise<PickResult> {
 	return pickProvider(picking, run.mode);
 }
 
+// Asks whether to keep the sign-in only while the config file has no answer,
+// since the sign-in saves it. The question starts on No, as the window's
+// checkbox starts off.
+async function signInTo({ config, io }: Picking, provider: Provider): Promise<SignInResult | "interrupted"> {
+	const keep = config.keepPlanSignIn === "" ? await askFor(io, KEEP_QUESTION, [true, false], KEEP_LABELS, false) : config.keepPlanSignIn;
+
+	return keep === undefined ? "interrupted" : io.signIn(provider, { keep });
+}
+
 // Asks for the provider in a run mode, then its model and effort.
 async function pickProvider(picking: Picking, runMode: RunMode): Promise<PickResult> {
 	const { config, io } = picking;
@@ -192,7 +206,11 @@ async function pickProvider(picking: Picking, runMode: RunMode): Promise<PickRes
 	}
 
 	const { mode } = offered[names.indexOf(provider)];
-	const signedIn = await mode.signIn?.run({ keep: config.keepPlanSignIn === true });
+	const signedIn = mode.signIn === undefined ? undefined : await signInTo(picking, provider);
+
+	if (signedIn === "interrupted") {
+		return INTERRUPTED;
+	}
 
 	if (signedIn?.ok === false) {
 		io.warn(signedIn.error);

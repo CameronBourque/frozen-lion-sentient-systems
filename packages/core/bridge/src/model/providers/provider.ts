@@ -44,6 +44,12 @@ export interface SignIn {
 	run: (options: { keep: boolean }) => Promise<SecretResult>;
 }
 
+// How a sign-in through the control layer ended. It holds no token, since the
+// window gets it over HTTP.
+export type SignInResult =
+	| { ok: true }
+	| { ok: false; error: string };
+
 // Which login a mode with a plan login plays on: the plan's, or the
 // provider's API key.
 export type SignInChoice = "plan" | "api-key";

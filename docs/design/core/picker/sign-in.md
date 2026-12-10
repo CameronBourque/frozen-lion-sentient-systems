@@ -1,6 +1,16 @@
 # Picker sign-in
 
-How the picker signs in to a plan: the plan login's **Sign-in** menu. Part of the [model picker](README.md).
+How the picker signs in to a plan: the browser sign-in with its keep question, and the plan login's **Sign-in** menu. Part of the [model picker](README.md).
+
+## Browser sign-in
+
+In a [subscription token](../run-modes/subscription-token.md) mode, the picker signs in once you pick the provider, through `io.signIn`. The console passes the control layer's `signIn`, and `npm run ask` passes `signInToPlan`, as the [sign-in](../bridge-window/setup.md#sign-in) describes.
+
+While `keepPlanSignIn` in the [config file](../settings.md) is blank, the picker first asks **Keep me signed in on this computer?**, with **Yes, keep me signed in** and **No, sign in on each start**, starting on **No**. The sign-in saves the answer, so the picker asks only once.
+
+With an answer saved, it signs in with that answer and asks nothing. Ctrl+C at the question stops the pick and signs in to nothing.
+
+A failed sign-in warns with its reason and shows the **What now?** menu.
 
 ## Plan login
 
@@ -21,4 +31,7 @@ A new provider with a plan login of its own adds a `planLogin` to its mode, and 
 
 | Decision | Reason |
 | --- | --- |
+| The picker asks whenever the setting is blank, not only before the browser opens | A blank setting keeps no tokens on disk, so the only sign-in that skips the browser is one whose answer failed to save. Asking then saves the user's own answer, not a `false` they never chose |
+| The question starts on **No** | The window's checkbox starts off, and a sign-in kept on a shared computer is the costlier mistake |
+| The picker signs in through `io.signIn`, not the mode's `signIn` | The control layer saves the answer, refuses while a run plays, and shows the wait in the status. The picker gets the same rules as the window |
 | With one login ready, the picker skips the **Sign-in** menu and logs the other's reason at the debug level | You chose no plan login, or set no key, so a warning would only be noise |

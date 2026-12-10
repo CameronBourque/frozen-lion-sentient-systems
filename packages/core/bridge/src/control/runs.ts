@@ -10,16 +10,17 @@ import { resync } from "../connect.js";
 import type { ModelSetting, Provider } from "../config.js";
 import type { CoreEvent } from "../events.js";
 import type { Knowledge } from "../knowledge.js";
-import { type StartResult, saveKeepPlanSignIn, saveLimits, saveModel } from "../load-config.js";
+import { type StartResult, saveLimits, saveModel } from "../load-config.js";
 import type { Logger } from "../log.js";
 import type { MemorySource } from "../mcp/context.js";
 import type { FactsResult } from "../model/model-facts.js";
-import { type ProviderDef, runModeLabel } from "../model/providers/provider.js";
+import { type ProviderDef, type SignInResult, runModeLabel } from "../model/providers/provider.js";
 import type { SetupChoice, SetupProblems } from "../model/setup.js";
 import type { TunerClient } from "../tuner/client.js";
 import { type Action, type ActionName, type Actions, actionsFor } from "./actions.js";
 import { type LimitChanges, type LimitName, type LimitsStatus, type SessionLimits, type SetLimitsResult, sessionLimits } from "./limits.js";
 import { type AppliedSetup, type SetupState, buildSetup } from "./setup.js";
+import { signInToPlan } from "./sign-in.js";
 
 // exit closes the bridge. exitAfterStop exits it once any run stops, for a
 // bridge that nobody is there to start again.
@@ -70,10 +71,6 @@ export interface RunStatus {
 export type ApplySetupResult =
 	| { ok: true }
 	| { ok: false; errors: string[]; problems: SetupProblems };
-
-export type SignInResult =
-	| { ok: true }
-	| { ok: false; error: string };
 
 // Each call but ready, status, onStatus, and onEvent does nothing while its
 // action in the status doesn't act, and setLimits and applySetup
@@ -441,42 +438,22 @@ export function createControl(context: ControlContext): Control {
 		return { ok: true };
 	};
 
-	// A save that fails still signs in, and keeps the tokens as asked for this
-	// session.
-	const saveKeep = (keep: boolean): void => {
-		const error = saveKeepPlanSignIn(started.path, keep);
-
-		if (error === undefined) {
-			config.keepPlanSignIn = keep;
-		} else {
-			logger.warn("sign_in_warning", error);
-		}
-	};
-
-	// The answer saves first, so a sign-in that fails still keeps it.
 	const signIn = async (provider: Provider, { keep }: { keep: boolean }): Promise<SignInResult> => {
 		const action = actionNow("sign-in");
-		const modes = context.providers.find(({ name }) => name === provider)?.modes ?? {};
-		const planSignIn = Object.values(modes).find((mode) => mode.signIn !== undefined)?.signIn;
 
 		if (!action.acts) {
 			return { ok: false, error: action.reason };
 		}
 
-		if (planSignIn === undefined) {
-			return { ok: false, error: `${provider} has no plan to sign in to` };
-		}
-
-		saveKeep(keep);
 		signInState = "waiting";
 		changed();
 
-		const result = await planSignIn.run({ keep });
+		const result = await signInToPlan({ config, path: started.path, providers: context.providers, logger }, provider, keep);
 
 		signInState = "none";
 		changed();
 
-		return result.ok ? { ok: true } : { ok: false, error: result.error };
+		return result;
 	};
 
 	// The turn's own promise never rejects, so nothing waits on it.

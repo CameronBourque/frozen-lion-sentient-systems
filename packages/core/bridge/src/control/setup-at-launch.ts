@@ -12,7 +12,7 @@ import type { Control } from "./runs.js";
 
 // ask is undefined when no terminal can ask.
 export interface LaunchSetup {
-	control: Pick<Control, "applySetup">;
+	control: Pick<Control, "applySetup" | "signIn">;
 	started: { config: Config; path: string; mcp: boolean; endTurnOnly: boolean; window: boolean };
 	ask: Ask | undefined;
 	providers: ProviderDef[];
@@ -53,7 +53,7 @@ export async function setUpAtLaunch(launch: LaunchSetup): Promise<boolean> {
 	}
 
 	if (ask !== undefined) {
-		const picked = await pickSetup(launch.control, started.config, pickerIo(ask, launch.providers, launch.facts, logger));
+		const picked = await pickSetup(launch.control, started.config, pickerIo(ask, launch.control, launch.providers, launch.facts, logger));
 
 		return picked === "applied";
 	}

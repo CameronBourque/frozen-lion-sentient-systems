@@ -5,12 +5,13 @@
 import path from "node:path";
 import { isSea } from "node:sea";
 import { consoleOutput } from "../src/console-output.js";
+import { signInToPlan } from "../src/control/sign-in.js";
 import { saveModel, startConfig } from "../src/load-config.js";
 import { Logger } from "../src/log.js";
 import { type ModelRequest, callModel } from "../src/model/client.js";
 import { closeKeys, processTerminal, terminalAsk } from "../src/model/menu.js";
 import { cachedFacts, factsCachePath } from "../src/model/model-facts.js";
-import { type PickResult, pickModel, savedModelWarning } from "../src/model/picker.js";
+import { type PickResult, type PickerIo, pickModel, savedModelWarning } from "../src/model/picker.js";
 import { providers } from "../src/model/providers/index.js";
 import { resolveChoice } from "../src/model/setup.js";
 import { modelTarget } from "../src/model/target.js";
@@ -59,7 +60,9 @@ async function main(): Promise<void> {
 	const { mode, provider, id, effort } = config.model;
 	// Without a terminal, the saved model plays in its own run mode.
 	const saved: PickResult = { result: "kept", choice: { mode, provider, id, effort } };
-	const chosen = ask === undefined ? saved : await pickModel(config, { ask, providers: offered, facts, warn: (text) => logger.warn("model_warning", text), debug: (event, text) => logger.debug(event, text) });
+	// The script has no control layer, so it signs in to a plan directly.
+	const signIn: PickerIo["signIn"] = (provider, { keep }) => signInToPlan({ config, path: started.path, providers: offered, logger }, provider, keep);
+	const chosen = ask === undefined ? saved : await pickModel(config, { ask, providers: offered, facts, signIn, warn: (text) => logger.warn("model_warning", text), debug: (event, text) => logger.debug(event, text) });
 
 	// The picker is the script's only question, so the process can exit once
 	// it ends.

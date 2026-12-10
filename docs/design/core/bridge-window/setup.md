@@ -21,9 +21,10 @@ The applied setup is what the next start plays: the model with its price, the ru
 
 ## Sign-in
 
-`signIn(provider, { keep })` saves `keep` to [`keepPlanSignIn`](../settings.md), then runs the sign-in of the provider's [subscription token](../run-modes/subscription-token.md) mode with it. It returns the sign-in's reason when it fails, and a provider with no such mode gets a reason too.
+`signIn(provider, { keep })` calls `signInToPlan` in `src/control/sign-in.ts`, which saves `keep` to [`keepPlanSignIn`](../settings.md), then runs the sign-in of the provider's [subscription token](../run-modes/subscription-token.md) mode with it. It returns the sign-in's reason when it fails, and a provider with no such mode gets a reason too.
 
 - The answer saves before the sign-in, so a cancelled sign-in still keeps it. A save that fails logs a warning, and the sign-in still runs with `keep`.
+- `npm run ask` calls `signInToPlan` itself, since it has no control layer.
 - The status's `signIn` is `waiting` while the sign-in runs, which may wait up to five minutes for the browser, and `none` otherwise.
 
 ## Form
@@ -44,7 +45,7 @@ The window adds what the console doesn't ask:
 - **ChatGPT sign-in.** The [sign-in](../run-modes/subscription-token.md) opens the browser as it does today, and the window shows that it waits for it. Once it ends, the form lists the models.
 - **Keep me signed in.** A checkbox at the sign-in, off by default. When it is off, the bridge keeps the plan tokens in memory only, and you sign in on each start of the bridge. The config file remembers the answer.
 
-  The console's picker asks the same question once, before its first sign-in through the browser.
+  The console's picker asks the same question while the config file has no answer, as its [sign-in](../picker/sign-in.md#browser-sign-in) says.
 
 ## Decisions
 
