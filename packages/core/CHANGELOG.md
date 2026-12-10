@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.66.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.65.0...core-v0.66.0) (2026-12-10)
+
+
+### Features
+
+* **core:** count limits over the session and save them ([#271](https://github.com/CameronBourque/frozen-lion-sentient-systems/issues/271)) ([aa7929f](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/aa7929f5af14916edb36b5688929131992a990c0))
+
 ## [0.65.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.64.0...core-v0.65.0) (2026-12-09)
 
 
