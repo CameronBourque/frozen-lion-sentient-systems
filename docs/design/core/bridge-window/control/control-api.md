@@ -24,7 +24,7 @@ The token is 32 random hex characters, made on each start, and it never goes int
 | `POST /stop` | none | `stop()` |
 | `POST /pause` | none | `pause()` |
 | `POST /resume` | none | `resume()` |
-| `POST /limits` | any of the limits in [limits.md](limits.md), such as `{ "turnsPerSession": 3, "costPerSession": 5 }` | `setLimits(limits, { save: false })` |
+| `POST /limits` | any of the limits in [limits.md](limits.md) and an optional `save`, such as `{ "turnsPerSession": 3, "costPerSession": 5, "save": true }` | `setLimits(limits, { save })`, with `save` false when it is left out |
 | `POST /use-config-value` | `{ "name": "costPerSession" }` | `useConfigValue(name)` |
 | `POST /connection` | `{ "kind": "mcp" }`, or `agent` | `connect(kind)` |
 | `POST /main-menu` | none | `toMainMenu()` |

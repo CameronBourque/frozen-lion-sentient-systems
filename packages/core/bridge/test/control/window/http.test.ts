@@ -9,6 +9,7 @@ import { sessionLimits } from "../../../src/control/limits.js";
 import { actionsFor } from "../../../src/control/actions.js";
 import type { RunStatus } from "../../../src/control/runs.js";
 import { Logger } from "../../../src/log.js";
+import { type Reply, callControl } from "./control-client.js";
 import type { ModelOptions, RunModeOption, SignInOption } from "../../../src/model/setup.js";
 
 const TOKEN = "0123456789abcdef0123456789abcdef";
@@ -35,12 +36,6 @@ const SETUP_OPTIONS: RunModeOption[] = [{ mode: "api-key", label: "API key", pro
 const SIGN_IN_OPTIONS: SignInOption[] = [{ choice: "plan", label: "Claude plan", ready: { ok: true } }, { choice: "api-key", label: "API key", ready: { ok: false, reason: "No API key for anthropic" } }];
 const MODEL_OPTIONS: ModelOptions = { ok: false, error: "No API key for openai", warnings: [] };
 const CHOICE = { mode: "api-key", provider: "openai", id: "model-a", effort: "low" } as const;
-
-interface Reply {
-	status: number | undefined;
-	headers: IncomingHttpHeaders;
-	body: string;
-}
 
 type FakeControl = ControlCalls & { statusListeners: Set<(status: RunStatus) => void> };
 
@@ -114,21 +109,7 @@ describe("startControlHttp", () => {
 		await http?.close();
 	});
 
-	// Sends a request with the right Host and token, and the given changes and
-	// body. A header changed to undefined is left out.
-	const call = (method: string, path: string, changes: OutgoingHttpHeaders = {}, body = ""): Promise<Reply> => {
-		const all = { host: `127.0.0.1:${port}`, authorization: `Bearer ${TOKEN}`, ...changes };
-		const headers = Object.fromEntries(Object.entries(all).filter(([, value]) => value !== undefined));
-
-		return new Promise((done) => {
-			request({ host: "127.0.0.1", port, method, path, headers }, (response) => {
-				let body = "";
-
-				response.on("data", (chunk: Buffer) => body += chunk.toString());
-				response.on("end", () => done({ status: response.statusCode, headers: response.headers, body }));
-			}).end(body);
-		});
-	};
+	const call = (method: string, path: string, changes: OutgoingHttpHeaders = {}, body = ""): Promise<Reply> => callControl(port, TOKEN, method, path, changes, body);
 
 	test("names its port and token in the ready line, and logs the port only", () => {
 		expect(http?.ready).toMatch(new RegExp(`^READY \\d+ ${TOKEN}$`));
@@ -194,6 +175,7 @@ describe("startControlHttp", () => {
 		["/resume", undefined, "resume", []],
 		["/limits", { tokensPerTurn: 1000, costPerSession: 2.5 }, "setLimits", [{ tokensPerTurn: 1000, costPerSession: 2.5 }, { save: false }]],
 		["/limits", { turnsPerSession: 3 }, "setLimits", [{ turnsPerSession: 3 }, { save: false }]],
+		["/limits", { costPerSession: 5, save: true }, "setLimits", [{ costPerSession: 5 }, { save: true }]],
 		["/use-config-value", { name: "costPerSession" }, "useConfigValue", ["costPerSession"]],
 		["/use-config-value", { name: "turnsPerSession" }, "useConfigValue", ["turnsPerSession"]],
 		["/api-key", { provider: "openai", key: "sk-test" }, "setApiKey", ["openai", "sk-test"]],
@@ -314,6 +296,7 @@ describe("startControlHttp", () => {
 		["/setup", { ...CHOICE, save: "yes" }, /^save: /],
 		["/api-key", { provider: "mistral", key: "sk-test" }, /^provider: /],
 		["/api-key", { provider: "openai" }, /^key: /],
+		["/limits", { costPerSession: 5, save: "yes" }, /^save: /],
 		["/connection", { kind: "none" }, /^kind: /],
 		["/sign-in", { provider: "openai" }, /^keep: /],
 	])("refuses a body of the wrong shape at POST %s", async (path, body, message) => {

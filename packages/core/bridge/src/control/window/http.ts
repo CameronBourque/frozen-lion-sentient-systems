@@ -10,7 +10,7 @@ import { describeIssues } from "../../errors.js";
 import type { Logger, LogRecord } from "../../log.js";
 import { RUN_MODE_NAMES, SIGN_IN_CHOICES } from "../../model/providers/provider.js";
 import type { SetupProblems } from "../../model/setup.js";
-import { LIMIT_NAMES } from "../limits.js";
+import { LIMIT_NAMES, type LimitName } from "../limits.js";
 import type { Control, RunStatus } from "../runs.js";
 
 // Loopback only, so no other machine can reach the bridge.
@@ -27,7 +27,8 @@ const MAX_BODY_BYTES = 16 * 1024;
 // values, so a refused value gets the message the console and the config file
 // get.
 const NO_BODY = z.strictObject({});
-const LIMITS_BODY = z.strictObject(Object.fromEntries(LIMIT_NAMES.map((name) => [name, z.number().optional()])));
+const LIMIT_FIELDS = Object.fromEntries(LIMIT_NAMES.map((name) => [name, z.number().optional()])) as Record<LimitName, z.ZodOptional<z.ZodNumber>>;
+const LIMITS_BODY = z.strictObject({ ...LIMIT_FIELDS, save: z.boolean().optional() });
 const LIMIT_NAME_BODY = z.strictObject({ name: z.enum(LIMIT_NAMES) });
 const PICKED_QUERY = z.strictObject({ mode: z.enum(RUN_MODE_NAMES), provider: z.enum(PROVIDER_NAMES) });
 const LISTED_QUERY = PICKED_QUERY.extend({ signIn: z.enum(SIGN_IN_CHOICES).optional() });
@@ -164,7 +165,7 @@ function controlRoutes(control: ControlCalls, logger: Logger): Record<string, Ro
 		"POST /stop": command(control, NO_BODY, () => void control.stop("The window stopped the run")),
 		"POST /pause": command(control, NO_BODY, () => control.pause()),
 		"POST /resume": command(control, NO_BODY, () => control.resume()),
-		"POST /limits": command(control, LIMITS_BODY, (limits) => control.setLimits(limits, { save: false })),
+		"POST /limits": command(control, LIMITS_BODY, ({ save = false, ...limits }) => control.setLimits(limits, { save })),
 		"POST /use-config-value": command(control, LIMIT_NAME_BODY, ({ name }) => control.useConfigValue(name)),
 		"POST /quit": async (body, res) => {
 			res.once("finish", () => void control.quit("The window quit the bridge"));
