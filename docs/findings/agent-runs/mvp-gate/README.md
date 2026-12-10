@@ -102,8 +102,8 @@ Where the agent's play fell short, by turns, is in [play.md](play.md).
 
 ## Method
 
-1. Start the preset with `npm run preset -- mvp-gate`, with the limits in [Setup](#setup).
-2. At each pause, note the turn and the cause, and copy that start's log, metrics, and replay files into one folder. Start the bridge again on the loaded game, or after a fix, load the autosave of the turn before the bug.
+1. Start the preset with `npm run preset -- mvp-gate`, with the limits in [Setup](#setup), and start a run with a model, as [design/testing.md](../../../design/testing.md#bridge-runs) says.
+2. At each pause, note the turn and the cause, and copy that start's log, metrics, and replay files into one folder. Start a run again on the loaded game, or after a fix, load the autosave of the turn before the bug.
 3. Count the builder charges from the `action` records of `unit_action`, by their `action` argument.
 
 ## Results

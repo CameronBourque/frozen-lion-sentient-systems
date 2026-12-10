@@ -22,7 +22,7 @@ How the game reports its end, as the end-of-game screen in `Base/Assets/UI/EndGa
 ## Method
 
 1. With the end-of-game screen up, run in the core mod's UI state through the tuner: `local team, victory = Game.GetWinningTeam(); print(team, victory, GameInfo.Victories[victory].VictoryType)`.
-2. For the events, load the autosave from the turn before the end and start the bridge with `--end-turn-only`. The bridge log shows the `game_over` line, or `agent_defeated` for a defeat.
+2. For the events, load the autosave from the turn before the end and start a run with no model, as [design/testing.md](../../../design/testing.md#bridge-runs) says. The bridge log shows the `game_over` line, or `agent_defeated` for a defeat.
 
 ## Results
 

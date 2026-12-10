@@ -90,8 +90,8 @@ The cache share rose after the restart on turn 48, when the cache fixes merged. 
 
 ## Method
 
-1. Set `tokensPerSession`, and start the preset with `npm run preset -- smoke`.
-2. Let the agent play. At each pause, fix the cause if it is a bug, then start the bridge again on the loaded game, or load the autosave of the turn before the bug.
+1. Set `tokensPerSession`, start the preset with `npm run preset -- smoke`, and start a run with a model, as [design/testing.md](../../design/testing.md#bridge-runs) says.
+2. Let the agent play. At each pause, fix the cause if it is a bug, then start a run again on the loaded game, or load the autosave of the turn before the bug.
 3. Copy the log and metrics files of each start of the bridge into one folder, and run `npm run evaluate -- <folder>`.
 4. Count the actions, failures, time, and tokens of each turn from the `action`, `model_call`, `turn`, and `turn_ended` records. For a turn played again after a load, keep only the last play.
 

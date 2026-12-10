@@ -17,7 +17,7 @@ Leave the console, `--window`, and a headless `--end-turn-only` run as the only 
    In a terminal, an `--end-turn-only` run reads keys and stays open after a stop, as any console run does. Commit: `feat(core): stop a headless end-turn-only run when the player leaves the game`.
 4. **Live checks.** Move each finding's `## Method` and each design file from `--turns` to the config file's turn count. A check with `--mcp` keeps it until the [console main menu](console-main-menu.md) step.
 
-   A live test that plays a model drives the control layer in process, with a turn count of 1. Commit: `docs: launch live checks without --turns`.
+   Give the ways to start a run for a live check one home in [design/testing.md](../../design/testing.md#bridge-runs), and link each `## Method` that plays turns there. Commit: `docs: launch live checks without --turns`.
 
 ## Done when
 

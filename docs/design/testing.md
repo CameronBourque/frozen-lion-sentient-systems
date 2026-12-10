@@ -61,6 +61,14 @@ A live test checks a tool or the core mod in a running game. Claude Code calls t
 
 With another `mcpPort` in the [config file](core/settings.md), change the URL in `.mcp.json` too. The status gives the [configuration](core/mcp-server/configuration.md) for the port the bridge serves. A probe script is still the way to test Lua that no tool runs yet.
 
+## Bridge runs
+
+A live check that plays turns starts a run in one of these ways, from the repo root, with a game loaded:
+
+- **With a model.** Run `npm run dev`, pick the setup, and press `s`. To stop after a fixed number of turns, set `turnsPerSession` in `limits` in the [config file](core/settings.md). The bridge stays open after the stop, and `q` exits.
+- **With no model.** Run `npm run dev -- --end-turn-only`. The run starts at once and ends each turn with force, as the [runners](agents/turn-loop/README.md#runners) say.
+- **With no model and no terminal.** For a check that waits for the exit, run `cmd /c "npm run dev -- --end-turn-only < nul"`. The bridge exits when the run stops, as [launch.md](core/bridge-window/launch.md#without-a-terminal) says.
+
 ## Playtests
 
 Code can't check fun or advice. Agent players must be more fun to play against than the native AI. Advisors must give advice that a player can follow and then judge as good or bad. Playtests with short notes after each game answer both.
