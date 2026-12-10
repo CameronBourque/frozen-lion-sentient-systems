@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.70.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.69.0...core-v0.70.0) (2026-12-10)
+
+
+### ⚠ BREAKING CHANGES
+
+* **core:** drop --turns and runs with no terminal ([#286](https://github.com/CameronBourque/frozen-lion-sentient-systems/issues/286))
+
+### Features
+
+* **core:** drop --turns and runs with no terminal ([#286](https://github.com/CameronBourque/frozen-lion-sentient-systems/issues/286)) ([2164bd9](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/2164bd9731f80e6ab959124ca3e3b225c5d4a547))
+
 ## [0.69.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.68.0...core-v0.69.0) (2026-12-10)
 
 
