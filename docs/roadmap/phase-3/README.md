@@ -42,7 +42,7 @@ The `#` column sets the order, and a step's file has no number. A step is one pu
 | 14 | MCP configuration formats | The MCP configuration in each file type and shape that clients read | `feat(core): give the MCP configuration in more formats` | Done. See [mcp.md](done/mcp.md#mcp-configuration-formats) |
 | 15 | Launch flags | Drop `--turns` and runs with no terminal, and hide `--end-turn-only` | `feat(core)!: drop --turns and runs with no terminal` | Done. See [launch.md](done/launch.md#launch-flags) |
 | 16 | Window routes | Setup, connection, sign-in, and saved limits over the control API | `feat(core): set up the agent over the control API` | Done. See [window.md](done/window.md#window-routes) |
-| 17 | [App shell](app-shell.md) | The Tauri app, its sidecar, the tray, the Rust pins, and the build script | `feat(core): add the bridge window app` | |
+| 17 | [App shell](app-shell.md) | The app's package, the Rust pins, the build script, the sidecar, and the tray | `feat(core): add the bridge window app` | |
 | 18 | [App CI](app-ci.md) | Rust checks and the Windows build in CI, and the Rust rules | `ci: check and build the bridge window app` | |
 | 19 | [Window main screen](window-main-screen.md) | The page build, the event reader, the header, and the feed | `feat(core): show the run in the bridge window` | |
 | 20 | [Window sidebar](window-sidebar.md) | The sidebar, and its Setup and Limits frames | `feat(core): add the bridge window sidebar` | |
