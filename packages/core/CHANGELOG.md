@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.71.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.70.0...core-v0.71.0) (2026-12-10)
+
+
+### Features
+
+* **core:** set up the agent over the control API ([#288](https://github.com/CameronBourque/frozen-lion-sentient-systems/issues/288)) ([18cd2f8](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/18cd2f8256e8edbf4d13cf10123a45baf51f54e1))
+
 ## [0.70.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.69.0...core-v0.70.0) (2026-12-10)
 
 
