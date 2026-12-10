@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.67.2](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.67.1...core-v0.67.2) (2026-12-10)
+
+
+### Bug Fixes
+
+* **deps:** bump @anthropic-ai/claude-agent-sdk from 0.3.332 to 0.3.337 ([#275](https://github.com/CameronBourque/frozen-lion-sentient-systems/issues/275)) ([f86c6da](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/f86c6daa5e808ea644530cb6a8aa0b6097502767))
+
 ## [0.67.1](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.67.0...core-v0.67.1) (2026-12-10)
 
 
