@@ -26,6 +26,8 @@ The console prints the local time and `msg`, with `warning: ` or `error: ` in fr
 
   An exit to the main menu starts a new file on the [exit line](mod/lines.md#exit-line), `GAME_EXIT`, so the game's file ends there, and the main menu's lines go to a file of their own until the next load.
 
+  `readLine` in `src/events.ts` calls `chooseLogFile` before it logs a line, so the line that starts a new file is the first record in it. It calls `onEvent` after, so what the bridge does about a line, such as stopping a run on `GAME_EXIT`, is logged after the line.
+
   The [metrics lines](../evaluation/metrics-line.md) go to a file next to each log file, with the same name and the ending `.metrics.jsonl`, such as `logs/2026-10-23-181911.metrics.jsonl`. The [replay data](../evaluation/replay-data.md) goes beside them, ending in `.replay.json`.
 
   A config file that fails to load has no folder for logs, so its error goes to the console only. Each write is synchronous. If the folder or the file can't be written, the logger warns once and logs to the console only.
@@ -38,6 +40,7 @@ The console prints the local time and `msg`, with `warning: ` or `error: ` in fr
 | A `decisions` level between `info` and `debug`, and `decisions` as the default | Prompts and responses make `debug` logs large. `decisions` shows each agent's actions and reasons without them, and those reasons are what a player watches for |
 | A small logger class of our own, with no logging library | The bridge needs one console format and one file. pino sends output through worker threads, which a single executable has to bundle |
 | A new log file starts on `LOAD_READY`, not on a reconnect or on `GAME_READY` | A quit to the main menu keeps the socket open, so a reconnect doesn't mark a new game. `LOAD_READY` comes before the click, so the new game's file holds its loading screen and the reconnect at the click |
+| A line's log file is chosen before the line is logged, and the bridge acts on the line after | The line that starts a game's file belongs in that file. A reaction logged before its cause reads backwards, such as a run stopping before the exit line that stopped it |
 | One JSON line per record, and one file per game | A JSON line appends without rewriting the file, and `ConvertFrom-Json` in PowerShell or `jq` reads it. One file per game keeps each game's log in one place |
 | Synchronous writes to the log file | Records stay in order, and none is lost when the bridge exits right after an error. A write takes microseconds, next to model calls that take seconds. A worker thread would need a flush before exit |
 | A log file that can't be written warns, and the bridge keeps logging to the console | The bridge plays without its log file, so a full disk or a locked folder shouldn't stop a game |

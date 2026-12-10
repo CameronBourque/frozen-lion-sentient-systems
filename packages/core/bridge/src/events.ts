@@ -313,20 +313,27 @@ export function parseLine(line: string): ParseResult {
 	return typeof parsed === "string" ? { result: "invalid", reason: parsed } : { result: "event", event: parsed };
 }
 
+// chooseLogFile runs before the event is logged, so a handler that starts a
+// new log file puts the event's own line in the new file. onEvent runs after,
+// so what the bridge does about a line is logged after the line.
+export interface LineHandlers {
+	chooseLogFile?: (event: CoreEvent) => void;
+	onEvent?: (event: CoreEvent) => void;
+}
+
 // Reads one line from the game, from an output event or from a command's
 // result. Logs the event and returns it, warns about a tagged line that doesn't
-// parse, and ignores an untagged line. onEvent runs before the event is logged,
-// so a handler that starts a new log file puts the event's own line in the new
-// file.
-export function readLine(line: string, logger: Logger, onEvent?: (event: CoreEvent) => void): CoreEvent | undefined {
+// parse, and ignores an untagged line.
+export function readLine(line: string, logger: Logger, handlers: LineHandlers = {}): CoreEvent | undefined {
 	const parsed = parseLine(stripState(line));
 
 	if (parsed.result === "event") {
-		onEvent?.(parsed.event);
+		handlers.chooseLogFile?.(parsed.event);
 
 		const { level, event, msg, fields } = describeEvent(parsed.event);
 
 		logger.log(level, event, msg, fields);
+		handlers.onEvent?.(parsed.event);
 
 		return parsed.event;
 	}

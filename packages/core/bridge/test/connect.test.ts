@@ -62,7 +62,7 @@ describe("onConnect", () => {
 
 		const onEvent = vi.fn();
 
-		await onConnect(client, logger, onEvent);
+		await onConnect(client, logger, { onEvent });
 
 		expect(onEvent.mock.calls).toEqual([[{ type: "version", version: "0.1.0" }], [{ type: "turn", playerId: 0, again: false }]]);
 	});

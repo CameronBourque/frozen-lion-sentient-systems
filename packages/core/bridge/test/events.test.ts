@@ -322,23 +322,26 @@ describe("readLine", () => {
 		expect(readLine("[SENTIENTSYSTEMS] CORE_VERSION 0.1.0", logger)).toEqual({ type: "version", version: "0.1.0" });
 	});
 
-	test("hands the event to onEvent before it logs the event", () => {
+	// The log file changes before a load's line, and the bridge's reaction
+	// comes after the line that caused it.
+	test("chooses the log file before it logs the event, and hands the event to onEvent after", () => {
 		const order: string[] = [];
 
 		vi.spyOn(console, "log").mockImplementation(() => order.push("logged"));
-		readLine("[SENTIENTSYSTEMS] LOAD_READY", logger, (event) => order.push(event.type));
+		readLine("[SENTIENTSYSTEMS] LOAD_READY", logger, { chooseLogFile: (event) => order.push(`file ${event.type}`), onEvent: (event) => order.push(`event ${event.type}`) });
 
-		expect(order).toEqual(["load_ready", "logged"]);
+		expect(order).toEqual(["file load_ready", "logged", "event load_ready"]);
 	});
 
-	test("doesn't call onEvent for a line with no event", () => {
-		const onEvent = vi.fn();
+	test("calls no handler for a line with no event", () => {
+		const handlers = { chooseLogFile: vi.fn(), onEvent: vi.fn() };
 
 		vi.spyOn(console, "warn").mockImplementation(() => {});
-		readLine("InGame: Loading InGame UI", logger, onEvent);
-		readLine("[SENTIENTSYSTEMS] GAME_READY nil", logger, onEvent);
+		readLine("InGame: Loading InGame UI", logger, handlers);
+		readLine("[SENTIENTSYSTEMS] GAME_READY nil", logger, handlers);
 
-		expect(onEvent).not.toHaveBeenCalled();
+		expect(handlers.chooseLogFile).not.toHaveBeenCalled();
+		expect(handlers.onEvent).not.toHaveBeenCalled();
 	});
 
 	test("warns about a tagged line that doesn't parse, with the whole line", () => {

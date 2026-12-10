@@ -15,7 +15,7 @@ import { readAppInput } from "./control/window/stdin.js";
 import { createControl } from "./control/runs.js";
 import { pickSetup, pickerIo } from "./control/console/pick-setup.js";
 import { setUpAtLaunch } from "./control/setup-at-launch.js";
-import { type CoreEvent, readLine } from "./events.js";
+import { type LineHandlers, readLine } from "./events.js";
 import { onLoadEvent } from "./game-load.js";
 import { KNOWLEDGE_FOLDER, knowledgeFromAssets, knowledgeFromFolder } from "./knowledge.js";
 import { startConfig } from "./load-config.js";
@@ -101,19 +101,20 @@ const control = createControl({
 // It may cut off a Lua command, so a script can tell it from a clean exit.
 const exitAtOnce = (): void => process.exit(1);
 
-const onEvent = (event: CoreEvent): void => {
-	onLoadEvent(event, client, logger, () => logFilePath(started.path, new Date()));
-	control.onEvent(event);
+// Each load starts a new log file before its line is logged, and the control
+// layer acts after, so the log names the line before what it caused.
+const lineHandlers: LineHandlers = {
+	chooseLogFile: (event) => onLoadEvent(event, client, logger, () => logFilePath(started.path, new Date())),
+	onEvent: control.onEvent,
 };
 
 client.on("connected", () => {
 	logger.info("connected", "Connected to the game's tuner");
 	// onConnect warns about its own failures, so nothing waits on it.
-	void onConnect(client, logger, onEvent);
+	void onConnect(client, logger, lineHandlers);
 });
 client.on("disconnected", () => logger.info("disconnected", "Disconnected from the game's tuner"));
-// Each load starts a new log file.
-client.on("output", (line) => readLine(line, logger, onEvent));
+client.on("output", (line) => readLine(line, logger, lineHandlers));
 
 // Raw mode turns Ctrl+C into a key while the console reads keys, and the
 // signal comes the rest of the time.
