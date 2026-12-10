@@ -8,7 +8,8 @@ import { openai } from "./openai.js";
 import type { ProviderDef } from "./provider.js";
 import { xai } from "./xai.js";
 
-// The folder is the config file's, where a plan's tokens are saved.
-export function providers(folder: string, log: Pick<Logger, "info" | "warn">): ProviderDef[] {
-	return [anthropic(), openai(folder, log), google, xai];
+// The folder is the config file's, where a plan's tokens are saved when the
+// config file keeps the plan's sign-in.
+export function providers(folder: string, log: Pick<Logger, "info" | "warn">, keepPlanSignIn: boolean): ProviderDef[] {
+	return [anthropic(), openai(folder, log, { keep: keepPlanSignIn }), google, xai];
 }

@@ -54,7 +54,7 @@ async function main(): Promise<void> {
 	logger.level = config.logLevel;
 	started.warnings.forEach((warning) => logger.warn("config_warning", warning));
 
-	const offered = providers(path.dirname(started.path), logger);
+	const offered = providers(path.dirname(started.path), logger, config.keepPlanSignIn === true);
 	const facts = () => cachedFacts(factsCachePath(started.path));
 	const { mode, provider, id, effort } = config.model;
 	// Without a terminal, the saved model plays in its own run mode.

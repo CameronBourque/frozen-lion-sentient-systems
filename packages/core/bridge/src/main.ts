@@ -72,7 +72,7 @@ const terminal = processTerminal(output, () => interrupt({ control, exitAtOnce }
 process.on("exit", () => closeKeys(terminal));
 const front = frontEnd(process.stdin.isTTY === true, started);
 const ask = front.asks ? terminalAsk(terminal) : undefined;
-const offered = providers(path.dirname(started.path), logger);
+const offered = providers(path.dirname(started.path), logger, started.config.keepPlanSignIn === true);
 const facts = () => cachedFacts(factsCachePath(started.path));
 
 const control = createControl({

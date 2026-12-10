@@ -17,7 +17,7 @@ export function configWithKeys(providers: Config["providers"]): Config {
 // The real providers, signed out of every plan, since their folder has no
 // saved tokens.
 export function realProviders(): ProviderDef[] {
-	return providers(path.join(os.tmpdir(), crypto.randomUUID()), { info: () => undefined, warn: () => undefined });
+	return providers(path.join(os.tmpdir(), crypto.randomUUID()), { info: () => undefined, warn: () => undefined }, false);
 }
 
 export function providersListing(list: (provider: Provider, config: Config) => Promise<ListResult>): ProviderDef[] {

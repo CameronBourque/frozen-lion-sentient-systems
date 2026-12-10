@@ -35,7 +35,7 @@ The schema rejects unknown fields, so a misspelled field is an error instead of 
 
 The bridge writes a migrated file back. When it can't, it warns and migrates the file again at each start.
 
-A plan's sign-in lives apart from the config file, in `auth/` in the config file's folder. `auth/openai.json` holds the ChatGPT plan's host ID, issued client ID, and tokens, with its own `schemaVersion`, as [subscription-token.md](subscription-token.md) describes.
+A plan's sign-in lives apart from the config file, in `auth/` in the config file's folder. `auth/openai.json` holds the ChatGPT plan's host ID, issued client ID, and kept tokens, with its own `schemaVersion`, as [subscription-token.md](subscription-token.md) describes.
 
 Never share `auth/`: anyone with a copy can use the plan until the tokens run out. Deleting the file signs the bridge out.
 

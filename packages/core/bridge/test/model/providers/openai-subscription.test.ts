@@ -49,6 +49,9 @@ function fakeTokens(tokens: string[], { signedIn = true, refreshError = "" } = {
 		saveSignIn: () => {
 			throw new Error("unused");
 		},
+		setKeep: () => {
+			throw new Error("unused");
+		},
 	};
 }
 

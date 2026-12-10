@@ -151,11 +151,11 @@ function subscriptionMode(tokens: OpenAITokens, send: Send): CallModeSupport {
 	return credentialMode("openai", "subscription", subscriptionCredential(tokens), factory, SUBSCRIPTION_LISTER, subscriptionCache);
 }
 
-// The folder is the config file's, where the plan's tokens are saved. A test
-// passes its own token store and send.
-export function openai(folder: string, log: Pick<Logger, "info" | "warn">, plan: { tokens?: OpenAITokens; send?: Send } = {}): ProviderDef {
+// The folder is the config file's, where the plan's tokens are saved while
+// keep is true. A test passes its own token store and send.
+export function openai(folder: string, log: Pick<Logger, "info" | "warn">, plan: { keep?: boolean; tokens?: OpenAITokens; send?: Send } = {}): ProviderDef {
 	const io: TokenIo = { post: fetch, now: Date.now, log };
-	const tokens = plan.tokens ?? openAITokens(folder, io);
+	const tokens = plan.tokens ?? openAITokens(folder, io, plan.keep ?? false);
 
 	return {
 		name: "openai",
