@@ -6,8 +6,8 @@ The order the bridge launches in for every front end, and which front end starts
 
 `launch` in `src/control/launch.ts` runs the same steps for every front end, in this order:
 
-1. It connects to the game, and starts the MCP server with `--mcp` or the [control API](control.md#control-api) with `--window`.
-2. It attaches the console, with `ready()`. The window is attached later, once the control API listens, as the [session](control.md#session-and-game-link) says.
+1. It connects to the game, and starts the MCP server with `--mcp` or the [control API](control/control-api.md) with `--window`.
+2. It attaches the console, with `ready()`. The window is attached later, once the control API listens, as the [session](control/session.md) says.
 3. It applies the setup at launch, with `setUpAtLaunch` in the [picker](../picker/menus.md). When the person leaves the picker, it quits the bridge.
 4. It starts the console's key reader, when the console reads keys.
 5. It starts a run, only where nobody can press **Start**: with no terminal, `--turns`, or `--mcp`, as [Without a terminal](#without-a-terminal) says. `--end-turn-only` starts one at once too, also in the console. The console and the window wait idle for **Start**.
@@ -16,7 +16,7 @@ The order the bridge launches in for every front end, and which front end starts
 
 ## Without a terminal
 
-The console reads keys in a terminal, unless `--turns`, `--mcp`, or [`--window`](control.md#control-api) is given.
+The console reads keys in a terminal, unless `--turns`, `--mcp`, or [`--window`](control/control-api.md) is given.
 
 Without a terminal, or with `--turns` or `--mcp`, the bridge shows no status lines, starts a run at once, and exits when the run stops. Ctrl+C still quits through the signal.
 

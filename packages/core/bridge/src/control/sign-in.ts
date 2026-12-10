@@ -1,6 +1,6 @@
 // Saves whether to keep a plan's sign-in, then signs in to the provider's
 // plan, for the control layer and npm run ask.
-// docs/design/core/bridge-window/setup.md#sign-in has the design.
+// docs/design/core/bridge-window/control/setup.md#sign-in has the design.
 
 import type { Config, Provider } from "../config.js";
 import { saveKeepPlanSignIn } from "../load-config.js";

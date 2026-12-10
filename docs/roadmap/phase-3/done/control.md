@@ -8,7 +8,7 @@ Pull request: feat(core): start and stop runs from the control layer.
 
 It moved the start and stop of a run from `src/main.ts` into the control layer, so one bridge can stop a run and start another from the turn in progress. It added the run status with its listener, and log record listeners. The bridge still exits after a stop until [Console keys](console.md#console-keys).
 
-- The runs, the restart prompt, and the resync are in [design/core/bridge-window/runs.md](../../../design/core/bridge-window/runs.md), and the calls in [design/core/bridge-window/control.md](../../../design/core/bridge-window/control.md#calls).
+- The runs, the restart prompt, and the resync are in [design/core/bridge-window/control/runs.md](../../../design/core/bridge-window/control/runs.md), and the calls in [design/core/bridge-window/control/README.md](../../../design/core/bridge-window/control/README.md#calls).
 - `onRecord` is in [design/core/logs.md](../../../design/core/logs.md).
 - A live game played a turn, stopped at `--turns 1`, and exited as before.
 
@@ -20,7 +20,7 @@ It added `sessionLimits` to the control layer, which holds the turn count and th
 
 The status reports the turns left, the limits that apply, and the overrides. Nothing calls them outside the tests until [Console limits menu](console.md#console-limits-menu) and [Window sidebar](../window-sidebar.md).
 
-- The overrides, the turn count, and the status are in [design/core/bridge-window/limits.md](../../../design/core/bridge-window/limits.md), and the calls in [design/core/bridge-window/control.md](../../../design/core/bridge-window/control.md#calls).
+- The overrides, the turn count, and the status are in [design/core/bridge-window/control/limits.md](../../../design/core/bridge-window/control/limits.md), and the calls in [design/core/bridge-window/control/README.md](../../../design/core/bridge-window/control/README.md#calls).
 - The turn count's scope, one run, is in [design/agents/turn-loop/stopping.md](../../../design/agents/turn-loop/stopping.md).
 - The tests ran against the fake game. The [Console limits menu](console.md#console-limits-menu) step checks a turn count in a running game.
 
@@ -34,7 +34,7 @@ It serves the control layer on `127.0.0.1` with a token from its `READY` line: t
 
 The console's and the window's control files moved into `src/control/console/` and `src/control/window/`, apart from the shared layer.
 
-- `--window`, the routes, their replies, the checks on each request, the events, and stdin are in [design/core/bridge-window/control.md](../../../design/core/bridge-window/control.md#control-api). `frontEnd`, which decides when the console reads keys, is in [design/core/bridge-window/console.md](../../../design/core/bridge-window/console.md).
+- `--window`, the routes, their replies, the checks on each request, the events, and stdin are in [design/core/bridge-window/control/control-api.md](../../../design/core/bridge-window/control/control-api.md). `frontEnd`, which decides when the console reads keys, is in [design/core/bridge-window/console.md](../../../design/core/bridge-window/console.md).
 - The tests call each route through `node:http` with and without the token, with a wrong `Host` and `Origin`, and with refused values. A test starts the bridge as its own process, reads the `READY` line, and checks that it exits with code 0 when stdin closes and on a `quit` line.
 - On 2026-12-08, in a running game with `--window --end-turn-only`, the status read `setup` until the first start. With a turn count of 1 set over the API, `POST /start` played one turn and went `idle` with the bridge still open.
 - In the same check, a second start played the next turn, `turns: 0` got 400, and a `quit` line exited the bridge.
@@ -49,7 +49,7 @@ It gave the status the bridge session, the game link, and `actions`, one entry f
 
 The session is `launching` until `ready()`, which `main.ts` calls once the front end is attached, and `quitting` from a quit or a stop that exits the bridge. Only `quit` acts while launching, and nothing acts while quitting.
 
-- The session, the game link, `ready()`, and `actions` are in [design/core/bridge-window/control.md](../../../design/core/bridge-window/control.md#session-and-game-link). The key line from `actions` is in [design/core/bridge-window/console.md](../../../design/core/bridge-window/console.md#status-line-and-keys).
+- The session, the game link, `ready()`, and `actions` are in [design/core/bridge-window/control/session.md](../../../design/core/bridge-window/control/session.md). The key line from `actions` is in [design/core/bridge-window/console.md](../../../design/core/bridge-window/console.md#status-line-and-keys).
 - **Bridge session** and **Game link** are in [glossary/core.md](../../../glossary/core.md). The glossary passed the file length limit, so the step split it into [glossary/](../../../glossary/README.md) by topic.
 - New tests cover the actions in each session and phase, the refusals while launching and quitting, and the game link as the fake game drops the client and it connects again. The console's key line tests passed with their expected lines unchanged.
 - Five tests had started a second run after a stop that exits the bridge, which the session now refuses. They use a bridge that stays open, as the console and the window do.
@@ -70,7 +70,7 @@ It moved the turn count into the config file as `turnsPerSession`, so `setLimits
 
 `setLimits` takes `save`, which writes the values to the config file, and the console's **Limits** menu asks whether to save each new value.
 
-- The session count, the save, and their decisions are in [design/core/bridge-window/limits.md](../../../design/core/bridge-window/limits.md), and the calls and routes in [design/core/bridge-window/control.md](../../../design/core/bridge-window/control.md#calls).
+- The session count, the save, and their decisions are in [design/core/bridge-window/control/limits.md](../../../design/core/bridge-window/control/limits.md), and the calls and routes in [design/core/bridge-window/control/README.md](../../../design/core/bridge-window/control/README.md#calls).
 - `turnsPerSession`, the renamed keys, and the migration are in [design/core/settings.md](../../../design/core/settings.md). The turn count from the config file and the session spending limits are in [design/agents/turn-loop/stopping.md](../../../design/agents/turn-loop/stopping.md).
 - "Turn limit" already named the limits on one turn, so the docs call `turnsPerSession` the turn count.
 - New tests cover a limit set before and after turns are played, across runs, and **Use config value** after turns are played. They also cover a start refused at a limit, a version 1 file migrated and written back, a failed save, and a saved limit that the next start reads with the comments kept.

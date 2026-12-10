@@ -1,6 +1,6 @@
 # Setup module
 
-How the bridge lists the setup choices that the console's [picker](README.md) and the [window's form](../bridge-window/setup.md) both offer, apart from how either asks.
+How the bridge lists the setup choices that the console's [picker](README.md) and the [window's form](../bridge-window/control/setup.md) both offer, apart from how either asks.
 
 ## Calls
 
@@ -34,7 +34,7 @@ A `SetupChoice` is the run mode, the provider, the model, the effort, and the si
 
 `savedModelWarning` and the picker's **What now?** menu check the saved model this way, with neither.
 
-`resolveChoice(config, providers, facts, choice)` fetches the models first, then checks the choice against them and gives the model its price from them, as the [applied setup](../bridge-window/setup.md#applied-setup) describes. `applySetup` and `npm run ask` call it.
+`resolveChoice(config, providers, facts, choice)` fetches the models first, then checks the choice against them and gives the model its price from them, as the [applied setup](../bridge-window/control/setup.md#applied-setup) describes. `applySetup` and `npm run ask` call it.
 
 ## Decisions
 

@@ -1,5 +1,6 @@
 // Builds the setup that runs play, from a front end's choice, with the model
-// list fetched for it. docs/design/core/bridge-window/setup.md has the design.
+// list fetched for it.
+// docs/design/core/bridge-window/control/setup.md has the design.
 
 import type { AgentRunner } from "../agents/runners/shared.js";
 import type { Config, ModelSetting } from "../config.js";

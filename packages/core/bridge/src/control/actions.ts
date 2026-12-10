@@ -1,6 +1,6 @@
 // Which control calls act now, and why each other one doesn't, from the
 // session, the run's phase, the setup, and the sign-in.
-// docs/design/core/bridge-window/control.md has the design.
+// docs/design/core/bridge-window/control/actions.md has the design.
 
 import type { RunPhase, RunStatus } from "./runs.js";
 

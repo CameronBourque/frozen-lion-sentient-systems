@@ -4,10 +4,7 @@ How you set up, start, stop, and watch an agent in a window instead of a termina
 
 | File | Covers |
 | --- | --- |
-| [control.md](control.md) | The control layer that the window and the console share, and the localhost API that serves it to the window |
-| [setup.md](setup.md) | The applied setup that the next start plays, the setup form over the setup module, the API key, and the ChatGPT sign-in |
-| [runs.md](runs.md) | How **Start**, **Stop**, and **Quit** start, end, and resume runs |
-| [limits.md](limits.md) | The turn count and spending limits that you set for a session, and what the session counts toward them |
+| [control/](control/README.md) | The control layer that the window and the console share: the session, the actions, runs, the setup, the limits, and the localhost API that serves it to the window |
 | [status-view.md](status-view.md) | What the window shows while a run plays |
 | [launch.md](launch.md) | The order the bridge launches in, and which front end starts a run at once or exits after a stop |
 | [console.md](console.md) | The console's status line, keys, and **Limits** menu |
@@ -17,7 +14,7 @@ How you set up, start, stop, and watch an agent in a window instead of a termina
 
 The bridge window has three parts:
 
-- **The bridge**, the same executable that runs alone today. With `--window`, it serves the [control API](control.md#control-api) on localhost and prints its address on stdout, in place of the console menus.
+- **The bridge**, the same executable that runs alone today. With `--window`, it serves the [control API](control/control-api.md) on localhost and prints its address on stdout, in place of the console menus.
 - **The app**, a Tauri 2 program in `packages/core/app/src-tauri/`. Its Rust code only starts the bridge as a [sidecar](../../../glossary/core.md), passes its address to the page, and handles the window, the tray icon, and quitting. It holds no game or model logic.
 - **The page**, plain HTML, CSS, and TypeScript in `packages/core/app/ui/`, which esbuild bundles. It talks to the bridge directly over the control API.
 

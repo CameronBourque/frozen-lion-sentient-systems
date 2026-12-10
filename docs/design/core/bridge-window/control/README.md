@@ -1,0 +1,44 @@
+# Control layer
+
+The bridge code that the window and the console share, and the localhost API that serves it to the window. Part of the [bridge window](../README.md).
+
+| File | Covers |
+| --- | --- |
+| [session.md](session.md) | The bridge session and the game link, apart from the run's phase |
+| [actions.md](actions.md) | Which calls act now, and the reason for each one that doesn't |
+| [runs.md](runs.md) | How **Start**, **Stop**, and **Quit** start, end, and resume runs |
+| [setup.md](setup.md) | The applied setup that the next start plays, the setup form over the setup module, the API key, and the ChatGPT sign-in |
+| [limits.md](limits.md) | The turn count and spending limits that you set for a session, and what the session counts toward them |
+| [control-api.md](control-api.md) | The localhost API that serves the control layer to the window, and the app's lines on stdin |
+
+## Calls
+
+`src/control/` holds every step that the window and the console share. Neither one starts a run, stops it, or changes a setting except through it. The console's own files are in `src/control/console/`, and the window's in `src/control/window/`.
+
+The control layer has these calls:
+
+- `status()`, a snapshot: the [session](session.md), the game link, the run's phase (`idle`, `running`, `paused`, or `stopping`), the [setup state](setup.md#applied-setup), the [sign-in state](setup.md#sign-in), the [actions](actions.md), the applied setup's model and run mode, the turn, and the [limits](limits.md#status) with the session's count toward them,
+- `ready()`, which marks the front end attached, as the [session](session.md) describes,
+- `applySetup(choice, { save })`, which checks a [setup choice](../../picker/setup-module.md#check) and applies it for the next start, as the [applied setup](setup.md#applied-setup) describes,
+- `signIn(provider, { keep })`, which saves `keep` to the config file and signs in to the provider's plan, as [sign-in](setup.md#sign-in) describes,
+- `start()`, which starts a run from the turn in progress, as [runs.md](runs.md) describes,
+- `pause()` and `resume()`, which hold the run between its steps and play it on, as the [pause](../../../agents/turn-loop/stopping.md#pause) describes,
+- `stop()`, which stops the run as the stop key does, also while it is paused, and resolves once the run has stopped,
+- `setLimits(limits, { save })`, which checks and applies the turn count and the [spending limits](../../../agents/turn-loop/stopping.md), and saves them to the config file with `save`, and `useConfigValue(name)`, which removes a limit's override, as [limits.md](limits.md) describes,
+- `saveApiKey(provider, key)`, which writes the key to `providers` in the [config file](../../settings.md) and keeps its comments,
+- `quit()`, which stops the run and exits the bridge.
+
+`createControl` takes `exit`, which closes the bridge, and `exitAfterStop`, which exits it once any run stops. `quit()` and `exitAfterStop` exit it only once between them.
+
+Both set what follows a stop: the run goes idle, or the bridge exits. A `quit()` during a stop in progress changes it to the exit. A stop that leads to the exit calls `exit` before the run goes idle, so the status never shows `idle` before the bridge closes.
+
+It also sends events: each status change and each log record at the config file's `logLevel` or quieter.
+
+## Decisions
+
+| Decision | Reason |
+| --- | --- |
+| A paused run is a phase of its own, not a flag beside `running` | The status line, the keys, and **Start** each read one phase. A paused run can't be started again, and a stop ends it as it ends a run that plays |
+| A stop reads what follows it, idle or the exit, when it ends | `exitAfterStop` and a quit both end in an exit, so one value covers both, and a quit during a stop still counts. A bridge that went idle before it exited printed status lines whose keys no longer did anything |
+| One control layer for the window and the console | Two front ends that each drive the bridge drift apart. With one layer, a new setting reaches both, and the tests cover it once |
+| The console's and the window's files each have a subfolder of `src/control/` | Each front end adds several files in this phase. Apart, the shared layer stays easy to find, and a file's folder says which front end it serves |

@@ -22,4 +22,4 @@ With no model saved and no API key, the window sets up an API key model, and the
 
 ## Record
 
-- [design/core/bridge-window/setup.md](../../design/core/bridge-window/setup.md): the form, its fields in each run mode, and the sign-in.
+- [design/core/bridge-window/control/setup.md](../../design/core/bridge-window/control/setup.md): the form, its fields in each run mode, and the sign-in.

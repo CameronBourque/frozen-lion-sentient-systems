@@ -4,7 +4,7 @@ How you pick the run mode, provider, model, and effort in a terminal, and what p
 
 When the bridge starts, `setUpAtLaunch` in `src/control/setup-at-launch.ts` sets up the agents by its flags:
 
-- In a terminal, `pickSetup` in `src/control/console/pick-setup.ts` runs the picker and applies its choice with `applySetup`, as the [applied setup](../bridge-window/setup.md#applied-setup) describes. A choice that can't play warns with the reasons, and the picker asks again.
+- In a terminal, `pickSetup` in `src/control/console/pick-setup.ts` runs the picker and applies its choice with `applySetup`, as the [applied setup](../bridge-window/control/setup.md#applied-setup) describes. A choice that can't play warns with the reasons, and the picker asks again.
 - `pickSetup` says whether the choice was applied, the person left, or Ctrl+C was pressed. At launch, the last two quit the bridge.
 - Without a terminal, it applies the saved model in its own run mode, or logs why the saved model can't play.
 - With `--mcp`, `--end-turn-only`, or `--window`, it runs no picker. With `--mcp`, the MCP client plays the turns, as [turn-loop/](../../agents/turn-loop/turn-signal.md) says.

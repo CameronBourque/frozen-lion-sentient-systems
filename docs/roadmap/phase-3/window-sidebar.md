@@ -17,4 +17,4 @@ In a running game, a turn count of 1 set in the sidebar stops the run after one 
 ## Record
 
 - [design/core/bridge-window/status-view.md](../../design/core/bridge-window/status-view.md): the sidebar.
-- [design/core/bridge-window/limits.md](../../design/core/bridge-window/limits.md): the limits frame.
+- [design/core/bridge-window/control/limits.md](../../design/core/bridge-window/control/limits.md): the limits frame.

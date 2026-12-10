@@ -1,6 +1,6 @@
 // Starts and stops the agents' runs, and reports their status with the session
 // and the game link, for the console and the bridge window alike.
-// docs/design/core/bridge-window/runs.md has the design.
+// docs/design/core/bridge-window/control/runs.md has the design.
 
 import { endTurnOnlyRunner } from "../agents/runners/end-turn-only-runner.js";
 import { runPause } from "../agents/pause.js";

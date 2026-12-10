@@ -1,5 +1,5 @@
 // Which front end drives the control layer: the console's keys, the bridge
-// window, or nothing. docs/design/core/bridge-window/control.md has the design.
+// window, or nothing. docs/design/core/bridge-window/launch.md has the design.
 
 // asks says whether the picker asks in the terminal. keys says whether the
 // console reads keys. exitAfterStop says whether a stop exits the bridge.

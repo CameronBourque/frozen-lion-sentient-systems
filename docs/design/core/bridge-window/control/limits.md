@@ -1,17 +1,17 @@
 # Limits
 
-The turn count and spending limits that you set in the window or the console for one session, and what the session has counted toward them. Part of the [bridge window](README.md).
+The turn count and spending limits that you set in the window or the console for one session, and what the session has counted toward them. Part of the [control layer](README.md).
 
 ## Overrides
 
-The window and the console set the same limits through `setLimits` in the [control layer](control.md): `turnsPerSession` and the four spending limits in `limits` in the [config file](../settings.md). `LIMIT_NAMES` in `src/control/limits.ts` lists them. The window shows them beside **Start**, with the session's spend.
+The window and the console set the same limits through `setLimits` in the [control layer](README.md): `turnsPerSession` and the four spending limits in `limits` in the [config file](../../settings.md). `LIMIT_NAMES` in `src/control/limits.ts` lists them. The window shows them beside **Start**, with the session's spend.
 
 `sessionLimits` in `src/control/limits.ts` holds the overrides and the session's counts. The agent loop reads the limits through it.
 
 - **Overrides.** A limit you set is an override held in memory, unless you [save](#save) it. It lasts until the bridge exits, across runs, and the next start of the bridge reads the config file's values again.
 - **Reset.** Each limit with an override is marked as set for this session, and **Use config value** removes the override. `--turns` sets `turnsPerSession` as an override at the launch.
 - **Checks.** A value goes through the config file's own checks, so a bad value is refused with the same message the config file gets.
-- **Turn limits.** `tokensPerTurn` and `costPerTurn` count one turn, as [stopping.md](../../agents/turn-loop/stopping.md) says. A new value applies from the next model call.
+- **Turn limits.** `tokensPerTurn` and `costPerTurn` count one turn, as [stopping.md](../../../agents/turn-loop/stopping.md) says. A new value applies from the next model call.
 
 ## Save
 
@@ -21,7 +21,7 @@ A saved value is the config value from then on, so it is no longer marked as an 
 
 The value is checked before the save, so a refused value saves nothing. A save that fails, such as on a read-only file, still applies the value as an override for the session, and logs a `limits_warning`.
 
-The console's **Limits** menu asks whether to save each new value, as [console.md](console.md#limits-menu) says.
+The console's **Limits** menu asks whether to save each new value, as [console.md](../console.md#limits-menu) says.
 
 ## Session count
 
@@ -35,11 +35,11 @@ The limit that applies is the count when it took effect plus the value set. So a
 
 The control layer checks `turnsPerSession` as each turn ends, since the agent loop plays one turn at a time and counts none. `LoopLimit` in `src/agents/runners/shared.ts` leaves it out of the limits the loop checks.
 
-While a session limit is reached, the start [action](control.md#actions) refuses, with the limit as its reason, such as `The session played its turn count of 8`. Raise the limit or reset it to start again.
+While a session limit is reached, the start [action](actions.md) refuses, with the limit as its reason, such as `The session played its turn count of 8`. Raise the limit or reset it to start again.
 
 ## Status
 
-The [status view](status-view.md) and the [console](console.md)'s status line show each session limit as counted against the limit, such as `5 of 8 turns`, and the session's spend against each spending limit.
+The [status view](../status-view.md) and the [console](../console.md)'s status line show each session limit as counted against the limit, such as `5 of 8 turns`, and the session's spend against each spending limit.
 
 `status()` holds the value of each limit that applies, the session's count toward each session limit, and the names of the limits with an override. Each change to a limit, each ended turn, and each model call sends a status.
 
