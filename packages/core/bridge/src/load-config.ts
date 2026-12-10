@@ -56,8 +56,8 @@ model:
 # time you sign in, and saves your answer here. "" is not asked yet.
 keepPlanSignIn: ""
 
-# The port where the bridge serves its MCP tools when it starts with --mcp, for Claude Code and
-# the MCP Inspector. Change it if another program uses it.
+# The port where the bridge serves its MCP tools while you choose MCP, for Claude Code and the
+# MCP Inspector. Change it if another program uses it.
 mcpPort: ${DEFAULT_MCP_PORT}
 
 # How many of an agent's newest journal entries each turn's prompt holds. More entries give the

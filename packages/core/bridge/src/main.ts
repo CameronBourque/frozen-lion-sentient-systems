@@ -1,6 +1,6 @@
 // Starts the bridge: reads the config, connects to the tuner, asks for the
 // model, logs each core mod event to a file per game, and plays each agent's
-// turn on its signal. --mcp serves the MCP tools, and --window waits for runs.
+// turn on its signal. --mcp chooses MCP, and --window waits for runs.
 
 import path from "node:path";
 import { getAsset, getAssetKeys, isSea } from "node:sea";
@@ -20,8 +20,6 @@ import { onLoadEvent } from "./game-load.js";
 import { KNOWLEDGE_FOLDER, knowledgeFromAssets, knowledgeFromFolder } from "./knowledge.js";
 import { startConfig } from "./load-config.js";
 import { logFilePath, Logger } from "./log.js";
-import { type McpHttp, startMcpHttp } from "./mcp/http.js";
-import { localPlayer } from "./mcp/player.js";
 import { memoryFolder } from "./memory/store.js";
 import { closeKeys, processTerminal, terminalAsk, terminalAskText } from "./model/menu.js";
 import { cachedFacts, factsCachePath } from "./model/model-facts.js";
@@ -57,8 +55,6 @@ logger.info("knowledge_loaded", `Read ${knowledge.size} knowledge files`, { coun
 
 const client = new TunerClient();
 const memory = (playerID: number): string => memoryFolder(started.path, playerID);
-// Undefined until the MCP server starts, and without --mcp.
-let mcp: McpHttp | undefined;
 // Undefined until the control API starts, and without --window.
 let controlHttp: ControlHttp | undefined;
 
@@ -86,8 +82,8 @@ const control = createControl({
 	now: () => new Date(),
 	exit: async () => {
 		client.close();
-		// Closes the servers first, so no request is cut off mid-reply.
-		await mcp?.close();
+		// Closes the control API first, so no request is cut off mid-reply. The
+		// control layer has closed the MCP server.
 		await controlHttp?.close();
 		logger.closeFile();
 		process.exit(0);
@@ -116,16 +112,11 @@ client.on("output", (line) => readLine(line, logger, onEvent));
 // signal comes the rest of the time.
 process.on("SIGINT", () => interrupt({ control, exitAtOnce }));
 
-// Connects to the game, and serves MCP or the control API when asked to.
+// Connects to the game, and serves the control API when asked to. The control
+// layer serves MCP while the connection is MCP.
 const connect = (): void => {
 	logger.info("started", "Sentient Systems bridge. Waiting for the game's tuner. Press Ctrl+C to stop.");
 	client.connect();
-
-	if (started.mcp) {
-		void startMcpHttp(started.config.mcpPort, { client, player: localPlayer(client), memory, logger }).then((http) => {
-			mcp = http;
-		});
-	}
 
 	if (started.window) {
 		// No bridge outlives its app, even one that crashed.

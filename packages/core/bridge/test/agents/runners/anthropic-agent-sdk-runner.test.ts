@@ -333,11 +333,11 @@ test("an SDK that throws stops the turn with why", async () => {
 });
 
 test("a port the tools can't be served on stops the turn before the SDK starts", async () => {
-	vi.spyOn(http, "startMcpHttp").mockResolvedValue(undefined);
+	vi.spyOn(http, "startMcpHttp").mockResolvedValue({ ok: false, reason: "Can't serve the MCP tools on port 0: taken" });
 
 	const { fake, result } = await play({ calls: [END_TURN] });
 
-	expect(result).toEqual({ ended: false, reason: "The game's tools couldn't be served to the Agent SDK" });
+	expect(result).toEqual({ ended: false, reason: "The game's tools couldn't be served to the Agent SDK: Can't serve the MCP tools on port 0: taken" });
 	expect(fake.options).toEqual([]);
 });
 

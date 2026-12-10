@@ -15,6 +15,7 @@ const STATUS: RunStatus = {
 	session: "ready",
 	game: "connected",
 	connection: "agent",
+	mcpServer: { state: "off" },
 	phase: "idle",
 	setup: "none",
 	signIn: "none",

@@ -31,6 +31,7 @@ function runStatus(changes: Partial<RunStatus> = {}): RunStatus {
 		session,
 		game: "connected",
 		connection,
+		mcpServer: { state: "off" },
 		phase,
 		setup,
 		signIn,

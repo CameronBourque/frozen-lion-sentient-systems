@@ -4,9 +4,9 @@
 import type { FrontEnd } from "./front-end.js";
 import type { Control } from "./runs.js";
 
-// connect connects to the game, and serves MCP or the control API when asked
-// to. setUp applies the setup at launch, and is false once the person leaves
-// the picker. readKeys starts the console's key reader.
+// connect connects to the game, and serves the control API when asked to.
+// setUp applies the setup at launch, and is false once the person leaves the
+// picker. readKeys starts the console's key reader.
 export interface LaunchSteps {
 	front: FrontEnd;
 	control: Pick<Control, "ready" | "connect" | "start" | "quit">;

@@ -45,13 +45,15 @@ How the bridge serves its tools over MCP: one server, reached in process by the 
   `connectClient(server)` in `src/mcp/in-process.ts` links a client to a server, and closing the client closes the server's side too. The tool reference script and the tests connect the same way.
 
   `toolDefinitions(client)` lists the server's tools as the [model client](model-client.md)'s tool definitions, each with its name, description, and input schema. The schemas are already JSON Schema, so they pass through as they are.
-- **Over HTTP.** With `--mcp`, `src/mcp/http.ts` also serves the server over Streamable HTTP at `http://127.0.0.1:<mcpPort>/mcp`, for Claude Code and the MCP Inspector. `npm run mcp` starts the bridge this way, and `mcpPort` is in the [config file](settings.md).
+- **Over HTTP.** While the [connection](bridge-window/control/session.md#connection) is MCP, `src/mcp/http.ts` also serves the server over Streamable HTTP at `http://127.0.0.1:<mcpPort>/mcp`, for Claude Code and the MCP Inspector. `npm run mcp` starts the bridge with that connection, and `mcpPort` is in the [config file](settings.md).
 
-  In this mode the client plays the turns, so the agent loop is off, as [turn-loop/](../agents/turn-loop/turn-signal.md) says.
+  The control layer starts the server when the connection becomes MCP, and closes it when the connection leaves MCP or the bridge exits. Its state is in the status, as the [MCP server state](bridge-window/control/session.md#mcp-server-state) says.
+
+  With this connection the client plays the turns, so the agent loop is off, as [turn-loop/](../agents/turn-loop/turn-signal.md) says.
 
   The SDK's handler builds a server for each request, so a server holds no state between calls. The bridge keeps its one tuner connection and its console logs, and every client shares them.
 - **Local only.** The HTTP server listens on `127.0.0.1`, so no other machine reaches it. The Host and Origin checks from `@modelcontextprotocol/node` refuse any other host name or web origin with a `403`, so a web page can't reach the tools through DNS rebinding. Any path but `/mcp` gets a `404`.
-- **Taken port.** If the port is taken, the bridge logs `mcp_failed` as a warning and runs without the HTTP server. A failed request logs `mcp_request_failed`.
+- **Taken port.** If the port is taken, the bridge logs `mcp_failed` as a warning, the status shows the server as `failed` with the reason, and the rest of the bridge runs on. A failed request logs `mcp_request_failed`.
 
 ## Decisions
 
@@ -67,4 +69,5 @@ How the bridge serves its tools over MCP: one server, reached in process by the 
 | One action tool per verb, with set and queue in one tool | Each tool's schema holds only its own fields, so a model can't mix the fields of two actions. The tools cost more tokens in the tool list than one tool per area would |
 | `reason` is first in every action's schema, with a 200 character cap | A model writes the fields in schema order, so it gives the reason before it picks the action's fields. The narrator panel shows one sentence, as [narration-and-messaging.md](../agents/narration-and-messaging.md) says |
 | An action's success returns what it changed | The game finishes some actions after the call returns, such as a move, so the result waits for the effect. The model doesn't read the whole state again to see it. See [changes.md](mod/actions/changes.md) |
-| A taken port warns, and the bridge runs without HTTP | The tuner connection and the logs still work, and the warning names the port to change |
+| A taken port shows in the status as `failed`, and the bridge runs on without HTTP | The tuner connection and the logs still work. The reason names the port to change, and the front end shows it where the user chose MCP |
+| The HTTP server runs only while the connection is MCP | A port stays open only while a client is meant to use it. The built-in agent reaches the tools in process, so it needs no port |

@@ -15,7 +15,7 @@ Git ignores `tmp/`. `src/config.ts` holds the `zod` schema, and `src/load-config
 
   Each price is `-1` until it is set, which is no price, and a cache price of `-1` uses the input price. A blank string, which older files hold, reads as `-1`, and the next model save writes `-1`,
 - `keepPlanSignIn`, whether the bridge keeps a plan's sign-in on this computer: `true`, `false`, or blank until the bridge asks. Only `true` saves the plan's tokens, as [run-modes/subscription-token.md](run-modes/subscription-token.md) describes. A quoted `true` or `false` is an error,
-- `mcpPort`, where `--mcp` serves the [MCP server](bridge.md), with `4320` as the default. The game listens on 4318 and 4319 ([protocol.md](../../findings/tuner/protocol.md)), so the default is the next port,
+- `mcpPort`, where the bridge serves the [MCP server](mcp-server.md) while the connection is MCP, with `4320` as the default. The game listens on 4318 and 4319 ([protocol.md](../../findings/tuner/protocol.md)), so the default is the next port,
 - `journalEntries`, how many of an agent's newest journal entries each turn's [prompt](../agents/prompt.md#public-calls) holds, with `10` as the default,
 - `limits`, the [turn limits](../agents/turn-loop/failure-handling.md): `retriesPerAction`, `actionsPerTurn`, and `turnMinutes`, with `3`, `250`, and `15` as the defaults.
 

@@ -10,6 +10,7 @@ import { modelClientRunner } from "../../src/agents/runners/model-client-runner.
 import type { AgentRunner } from "../../src/agents/runners/shared.js";
 import { type Config, DEFAULT_LIMITS, NO_PRICE } from "../../src/config.js";
 import { actionsFor } from "../../src/control/actions.js";
+import type { StartMcp } from "../../src/control/mcp-server.js";
 import { type Connection, type ControlContext, type RunStatus, createControl } from "../../src/control/runs.js";
 import type { CoreEvent } from "../../src/events.js";
 import { Logger } from "../../src/log.js";
@@ -87,12 +88,23 @@ interface Options {
 	facts?: () => Promise<FactsResult>;
 	exitAfterStop?: boolean;
 	ready?: boolean;
+	startMcp?: StartMcp;
+}
+
+const MCP_URL = "http://127.0.0.1:3000/mcp";
+
+// Serves at MCP_URL with no port, and records each close.
+function fakeMcp(): { startMcp: StartMcp; close: ReturnType<typeof vi.fn> } {
+	const close = vi.fn(() => Promise.resolve());
+
+	return { startMcp: () => Promise.resolve({ ok: true, http: { url: MCP_URL, close } }), close };
 }
 
 // A control whose exit is a mock, and that exits after each stop unless the
 // options say not to. Its front end is attached, and the built-in agent
 // connected, unless the options say not to.
-function control({ config = configWithKeys({}), connection = "agent", endTurnOnly = true, turns, providers = readyOpenAi(), facts = NO_FACTS, exitAfterStop = true, ready = true }: Options = {}): { control: ReturnType<typeof createControl>; exit: ReturnType<typeof vi.fn>; context: ControlContext } {
+function control(options: Options = {}): { control: ReturnType<typeof createControl>; exit: ReturnType<typeof vi.fn>; context: ControlContext } {
+	const { config = configWithKeys({}), connection = "agent", endTurnOnly = true, turns, providers = readyOpenAi(), facts = NO_FACTS, exitAfterStop = true, ready = true, startMcp = fakeMcp().startMcp } = options;
 	const exit = vi.fn();
 	const context: ControlContext = {
 		started: { config, path: path.join(root, "sentient-systems.yaml"), endTurnOnly, turns },
@@ -105,6 +117,7 @@ function control({ config = configWithKeys({}), connection = "agent", endTurnOnl
 		exit,
 		exitAfterStop,
 		now: () => new Date("2026-12-07T12:00:00Z"),
+		startMcp,
 	};
 
 	const runs = createControl(context);
@@ -701,6 +714,43 @@ describe("connection", () => {
 	});
 });
 
+describe("MCP server", () => {
+	test("serves while the connection is MCP, and closes when it leaves", async () => {
+		const { startMcp, close } = fakeMcp();
+		const { control: runs } = control({ connection: "none", startMcp });
+		const states: RunStatus["mcpServer"][] = [];
+
+		runs.onStatus(({ mcpServer }) => states.push(mcpServer));
+		runs.connect("mcp");
+		await vi.waitFor(() => expect(runs.status().mcpServer).toEqual({ state: "serving", url: MCP_URL }));
+		runs.connect("agent");
+		await vi.waitFor(() => expect(close).toHaveBeenCalledOnce());
+
+		expect(states).toEqual([{ state: "starting" }, { state: "serving", url: MCP_URL }, { state: "off" }]);
+	});
+
+	test("reports a server that can't start, and starts again from the Main menu", async () => {
+		const startMcp = vi.fn<StartMcp>().mockResolvedValueOnce({ ok: false, reason: "Port 3000 is taken" }).mockImplementation(fakeMcp().startMcp);
+		const { control: runs } = control({ connection: "mcp", startMcp });
+
+		await vi.waitFor(() => expect(runs.status().mcpServer).toEqual({ state: "failed", reason: "Port 3000 is taken" }));
+		runs.toMainMenu();
+		runs.connect("mcp");
+		await vi.waitFor(() => expect(runs.status().mcpServer).toEqual({ state: "serving", url: MCP_URL }));
+	});
+
+	test("closes before the bridge exits", async () => {
+		const { startMcp, close } = fakeMcp();
+		const { control: runs, exit } = control({ connection: "mcp", startMcp });
+
+		await vi.waitFor(() => expect(runs.status().mcpServer.state).toBe("serving"));
+		exit.mockImplementation(() => expect(close).toHaveBeenCalledOnce());
+		await runs.quit("q was pressed");
+
+		expect(exit).toHaveBeenCalledOnce();
+	});
+});
+
 describe("status", () => {
 	test("goes from idle to running, stopping, and idle, with --end-turn-only applied from the start", async () => {
 		const { control: runs } = control();
@@ -709,7 +759,7 @@ describe("status", () => {
 
 		const actions = actionsFor({ session: "ready", connection: "agent", phase: "idle", setup: "applied", signIn: "none" });
 
-		expect(runs.status()).toEqual({ session: "ready", game: "connected", connection: "agent", phase: "idle", setup: "applied", signIn: "none", actions, model: undefined, mode: "end-turn-only", turn: undefined, limits: noLimits });
+		expect(runs.status()).toEqual({ session: "ready", game: "connected", connection: "agent", mcpServer: { state: "off" }, phase: "idle", setup: "applied", signIn: "none", actions, model: undefined, mode: "end-turn-only", turn: undefined, limits: noLimits });
 
 		runs.onStatus(({ phase }) => phases.push(phase));
 		await runs.start();

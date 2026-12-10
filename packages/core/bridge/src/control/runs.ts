@@ -13,17 +13,20 @@ import type { Knowledge } from "../knowledge.js";
 import { type StartResult, saveLimits, saveModel } from "../load-config.js";
 import type { Logger } from "../log.js";
 import type { MemorySource } from "../mcp/context.js";
+import { localPlayer } from "../mcp/player.js";
 import type { FactsResult } from "../model/model-facts.js";
 import { type ProviderDef, type SignInResult, runModeLabel } from "../model/providers/provider.js";
 import type { SetupChoice, SetupProblems } from "../model/setup.js";
 import type { TunerClient } from "../tuner/client.js";
 import { type Action, type ActionName, type Actions, actionsFor } from "./actions.js";
 import { type LimitChanges, type LimitName, type LimitsStatus, type SessionLimits, type SetLimitsResult, sessionLimits } from "./limits.js";
+import { type McpServerState, type StartMcp, mcpServer } from "./mcp-server.js";
 import { type AppliedSetup, type SetupState, buildSetup } from "./setup.js";
 import { signInToPlan } from "./sign-in.js";
 
 // exit closes the bridge. exitAfterStop exits it once any run stops, for a
-// bridge that nobody is there to start again.
+// bridge that nobody is there to start again. startMcp serves the MCP server,
+// over HTTP unless a test passes its own.
 export interface ControlContext {
 	started: Pick<Extract<StartResult, { ok: true }>, "config" | "path" | "endTurnOnly" | "turns">;
 	client: TunerClient;
@@ -35,6 +38,7 @@ export interface ControlContext {
 	exit: () => Promise<void> | void;
 	exitAfterStop: boolean;
 	now: () => Date;
+	startMcp?: StartMcp;
 }
 
 // idle while no run plays. paused while a run is held between its steps. The
@@ -67,6 +71,7 @@ export interface RunStatus {
 	session: BridgeSession;
 	game: GameLink;
 	connection: Connection;
+	mcpServer: McpServerState;
 	phase: RunPhase;
 	setup: SetupState;
 	signIn: SignInState;
@@ -157,6 +162,8 @@ export function createControl(context: ControlContext): Control {
 	const limits = sessionLimits(config.limits);
 	// The control layer pauses and resumes the run, and the turns read it.
 	const runHold = runPause();
+	// Serves the MCP tools while the connection is MCP, for the local player.
+	const server = mcpServer(config.mcpPort, { client, player: localPlayer(client), memory: context.memory, logger }, () => changed(), context.startMcp);
 
 	// --turns was checked as it was read.
 	if (turns !== undefined) {
@@ -181,6 +188,7 @@ export function createControl(context: ControlContext): Control {
 		session,
 		game,
 		connection,
+		mcpServer: server.state(),
 		phase,
 		setup: setupState(),
 		signIn: signInState,
@@ -231,8 +239,9 @@ export function createControl(context: ControlContext): Control {
 	// shows the run idle first, since no key acts after the exit.
 	let afterStop: "idle" | "exit" = context.exitAfterStop ? "exit" : "idle";
 
+	// Closes the MCP server first, so no request is cut off mid-reply.
 	const exit = (): Promise<void> => {
-		exiting ??= Promise.resolve(context.exit());
+		exiting ??= server.close().then(() => context.exit());
 
 		return exiting;
 	};
@@ -479,7 +488,8 @@ export function createControl(context: ControlContext): Control {
 	};
 
 	// Sets the connection while its action acts. A choice of the one that is
-	// already chosen changes nothing.
+	// already chosen changes nothing. The MCP server starts with MCP and
+	// closes when the connection leaves it, and its change sends the status.
 	const choose = (action: ActionName, next: Connection): ConnectResult => {
 		const now = actionNow(action);
 
@@ -488,9 +498,18 @@ export function createControl(context: ControlContext): Control {
 		}
 
 		if (connection !== next) {
+			const was = connection;
+
 			connection = next;
 			logger.info("connection", CONNECTION_LINES[next], { connection: next });
-			changed();
+
+			if (next === "mcp") {
+				void server.start();
+			} else if (was === "mcp") {
+				void server.close();
+			} else {
+				changed();
+			}
 		}
 
 		return { ok: true };
