@@ -4,7 +4,9 @@ How agents play on a user's paid plan with a token from the provider's browser s
 
 The bridge's loop and the [model client](model-client.md) stay the same. The provider model gets a token in place of an API key, and the model client streams the call.
 
-- **Sign-in.** `signIn` in `src/model/sign-in/openai.ts` uses the saved token when it works or refreshes. A refresh that fails with the tokens kept, such as with no network, fails the sign-in too, since the browser can't do better.
+- **Sign-in.** `signIn` in `src/model/sign-in/openai.ts` uses the saved token when it works or refreshes.
+
+  The mode's sign-in sets `keep` on the token store first, from the [control layer's](bridge-window/setup.md#sign-in) `signIn`. A refresh that fails with the tokens kept, such as with no network, fails the sign-in too, since the browser can't do better.
 
   Otherwise it opens the default browser to OpenAI's OAuth page with PKCE, logs the URL in case no browser opens, and listens on `127.0.0.1` on a free port for the callback.
 

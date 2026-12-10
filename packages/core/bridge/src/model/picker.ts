@@ -192,7 +192,7 @@ async function pickProvider(picking: Picking, runMode: RunMode): Promise<PickRes
 	}
 
 	const { mode } = offered[names.indexOf(provider)];
-	const signedIn = await mode.signIn?.run();
+	const signedIn = await mode.signIn?.run({ keep: config.keepPlanSignIn === true });
 
 	if (signedIn?.ok === false) {
 		io.warn(signedIn.error);

@@ -38,10 +38,10 @@ export type BuiltRunner =
 	| { ok: false; error: string };
 
 // A plan mode's sign-in: its row in the provider menu, and what picking it
-// runs.
+// runs. keep says whether the plan's tokens save to disk.
 export interface SignIn {
 	label: string;
-	run: () => Promise<SecretResult>;
+	run: (options: { keep: boolean }) => Promise<SecretResult>;
 }
 
 // Which login a mode with a plan login plays on: the plan's, or the

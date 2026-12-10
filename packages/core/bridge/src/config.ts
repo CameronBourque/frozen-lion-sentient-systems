@@ -210,7 +210,7 @@ export function parseConfig(text: string): ConfigResult {
 // Returns the file's text with each value set at its path, keeping its
 // comments and the rest of its fields. Each value is set on its own, so the
 // comments beside the others stay too.
-function withValues(text: string, values: [string[], unknown][]): string {
+export function withValues(text: string, values: [string[], unknown][]): string {
 	const document = parseDocument(text);
 
 	values.forEach(([path, value]) => document.setIn(path, value));

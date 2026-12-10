@@ -1,6 +1,6 @@
 # Setup
 
-How the control layer applies a setup for the next start, and how the window sets up the run mode, provider, sign-in, model, and effort in one form. Part of the [bridge window](README.md).
+How the control layer applies a setup for the next start and signs in to a plan, and how the window sets up the run mode, provider, sign-in, model, and effort in one form. Part of the [bridge window](README.md).
 
 ## Applied setup
 
@@ -18,6 +18,13 @@ The applied setup is what the next start plays: the model with its price, the ru
 - With `save`, the model goes to the config file and to `config.model`. A save that fails logs a warning, and the setup still applies.
 - The action is read again once the check ends, so a quit during the check applies nothing.
 - A start plays the applied setup. With none, the `start` action refuses with the reason, as the [actions](control.md#actions) say.
+
+## Sign-in
+
+`signIn(provider, { keep })` saves `keep` to [`keepPlanSignIn`](../settings.md), then runs the sign-in of the provider's [subscription token](../subscription-token.md) mode with it. It returns the sign-in's reason when it fails, and a provider with no such mode gets a reason too.
+
+- The answer saves before the sign-in, so a cancelled sign-in still keeps it. A save that fails logs a warning, and the sign-in still runs with `keep`.
+- The status's `signIn` is `waiting` while the sign-in runs, which may wait up to five minutes for the browser, and `none` otherwise.
 
 ## Form
 
@@ -44,6 +51,8 @@ The window adds what the console doesn't ask:
 | Decision | Reason |
 | --- | --- |
 | `applySetup` fetches the provider's model list itself, and takes the price from it | The bridge never plays a price that a front end sent, and the window sends its setup over HTTP. The cost is a second request for the list after the console's picker |
+| The sign-in is a control call with its own state, not a step of the picker | The window signs in from its form, apart from any setup, and shows that it waits. One call gives both front ends the same saved answer and the same refusals |
+| `sign-in` acts only in `idle` | A sign-in replaces the tokens that a playing run calls the model with |
 | The applied setup is held apart from `config.model` | A setup applied without `save` leaves the config file's model as it was, so the picker and the config file still show the saved one |
 | A choice that can't play changes nothing | The run plays on the last setup that could play, as a refused limit keeps the last limit |
 | The setup state is a field of the status, not a phase | A check can run while no run plays, and the phase says only where the run is |

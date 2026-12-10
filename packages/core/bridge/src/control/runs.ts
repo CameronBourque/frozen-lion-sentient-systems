@@ -7,10 +7,10 @@ import { runPause } from "../agents/pause.js";
 import { type Spend, describeSpend, spendWarnings } from "../agents/spend.js";
 import { type TurnSignal, turnSignal } from "../agents/turn-signal.js";
 import { resync } from "../connect.js";
-import type { ModelSetting } from "../config.js";
+import type { ModelSetting, Provider } from "../config.js";
 import type { CoreEvent } from "../events.js";
 import type { Knowledge } from "../knowledge.js";
-import { type StartResult, saveLimits, saveModel } from "../load-config.js";
+import { type StartResult, saveKeepPlanSignIn, saveLimits, saveModel } from "../load-config.js";
 import type { Logger } from "../log.js";
 import type { MemorySource } from "../mcp/context.js";
 import type { FactsResult } from "../model/model-facts.js";
@@ -47,6 +47,9 @@ export type BridgeSession = "launching" | "ready" | "quitting";
 // Connected between the tuner's handshake and the next disconnect.
 export type GameLink = "connected" | "disconnected";
 
+// waiting while a plan's sign-in runs, which may wait on the browser.
+export type SignInState = "none" | "waiting";
+
 // model and mode are the applied setup's, and undefined until one is applied.
 // turn is the last game turn an agent's turn signal named. limits are the ones
 // that apply now, with what the session has counted toward them.
@@ -55,6 +58,7 @@ export interface RunStatus {
 	game: GameLink;
 	phase: RunPhase;
 	setup: SetupState;
+	signIn: SignInState;
 	actions: Actions;
 	model: Pick<ModelSetting, "provider" | "id" | "effort"> | undefined;
 	mode: AppliedSetup["mode"] | undefined;
@@ -67,11 +71,16 @@ export type ApplySetupResult =
 	| { ok: true }
 	| { ok: false; errors: string[]; problems: SetupProblems };
 
+export type SignInResult =
+	| { ok: true }
+	| { ok: false; error: string };
+
 // Each call but ready, status, onStatus, and onEvent does nothing while its
 // action in the status doesn't act, and setLimits and applySetup
 // return the action's reason. applySetup checks a choice and applies it for
 // the next start, and saves its model to the config file with save. setLimits
-// saves its values with save. start
+// saves its values with save. signIn saves keep to the config file, then signs
+// in to the provider's plan, and returns the action's reason too. start
 // plays the applied setup. pause holds a run that plays, and resume plays a
 // paused one on. stop resolves once the run has stopped. quit stops the run,
 // then exits the bridge. onEvent passes the core mod's events to the run's
@@ -88,6 +97,7 @@ export interface Control extends Pick<SessionLimits, "useConfigValue"> {
 	resume: () => void;
 	quit: (reason: string) => Promise<void>;
 	applySetup: (choice: SetupChoice, options: { save: boolean }) => Promise<ApplySetupResult>;
+	signIn: (provider: Provider, options: { keep: boolean }) => Promise<SignInResult>;
 	status: () => RunStatus;
 	onStatus: (listener: (status: RunStatus) => void) => () => void;
 	onEvent: (event: CoreEvent) => void;
@@ -118,6 +128,7 @@ export function createControl(context: ControlContext): Control {
 	let applied = started.endTurnOnly && !started.mcp ? endTurnsOnly(context) : undefined;
 	// While a setup is checked.
 	let checking = false;
+	let signInState: SignInState = "none";
 	let phase: RunPhase = "idle";
 	let session: BridgeSession = "launching";
 	let game: GameLink = client.isConnected ? "connected" : "disconnected";
@@ -144,7 +155,7 @@ export function createControl(context: ControlContext): Control {
 
 	const playsModel = (setup: AppliedSetup | undefined): setup is AppliedSetup => setup !== undefined && setup.mode !== "end-turn-only";
 
-	const actionState = () => ({ session, phase, setup: setupState(), reached: limits.reached() });
+	const actionState = () => ({ session, phase, setup: setupState(), signIn: signInState, reached: limits.reached() });
 
 	const runSpend = (): Spend => ({ tokens: limits.spend.tokens - spendAtStart.tokens, cost: limits.spend.cost - spendAtStart.cost });
 
@@ -153,6 +164,7 @@ export function createControl(context: ControlContext): Control {
 		game,
 		phase,
 		setup: setupState(),
+		signIn: signInState,
 		actions: actionsFor(actionState()),
 		model: playsModel(applied) ? { provider: applied.model.provider, id: applied.model.id, effort: applied.model.effort } : undefined,
 		mode: applied?.mode,
@@ -429,6 +441,44 @@ export function createControl(context: ControlContext): Control {
 		return { ok: true };
 	};
 
+	// A save that fails still signs in, and keeps the tokens as asked for this
+	// session.
+	const saveKeep = (keep: boolean): void => {
+		const error = saveKeepPlanSignIn(started.path, keep);
+
+		if (error === undefined) {
+			config.keepPlanSignIn = keep;
+		} else {
+			logger.warn("sign_in_warning", error);
+		}
+	};
+
+	// The answer saves first, so a sign-in that fails still keeps it.
+	const signIn = async (provider: Provider, { keep }: { keep: boolean }): Promise<SignInResult> => {
+		const action = actionNow("sign-in");
+		const modes = context.providers.find(({ name }) => name === provider)?.modes ?? {};
+		const planSignIn = Object.values(modes).find((mode) => mode.signIn !== undefined)?.signIn;
+
+		if (!action.acts) {
+			return { ok: false, error: action.reason };
+		}
+
+		if (planSignIn === undefined) {
+			return { ok: false, error: `${provider} has no plan to sign in to` };
+		}
+
+		saveKeep(keep);
+		signInState = "waiting";
+		changed();
+
+		const result = await planSignIn.run({ keep });
+
+		signInState = "none";
+		changed();
+
+		return result.ok ? { ok: true } : { ok: false, error: result.error };
+	};
+
 	// The turn's own promise never rejects, so nothing waits on it.
 	const onEvent = (event: CoreEvent): void => {
 		if (event.type === "turn" && event.turn !== undefined && event.turn !== turn) {
@@ -439,5 +489,5 @@ export function createControl(context: ControlContext): Control {
 		void agents?.onEvent(event);
 	};
 
-	return { ready, start, stop, pause, resume, quit, applySetup, status, onStatus, onEvent, setLimits, useConfigValue };
+	return { ready, start, stop, pause, resume, quit, applySetup, signIn, status, onStatus, onEvent, setLimits, useConfigValue };
 }
