@@ -77,3 +77,25 @@ It moved the turn count into the config file as `turnsPerSession`, so `setLimits
 - On 2026-12-09, in a running game with `--end-turn-only`, a version 1 dev config loaded as version 2 with its comments kept. A first run played turns 1 to 4 and stopped on `x`, and a turn count of 1 then read 4 of 5.
 - In the same check, the second run played one turn and stopped, and the key line dropped `[s] Start` at 5 of 5. A turn count of 1 saved from the menu read 5 of 6 with no override mark, and the file gained `turnsPerSession: 1`.
 - A new launch read the saved limit as 0 of 1, played one turn, and stopped.
+
+## Connection
+
+Pull request: feat(core): choose the built-in agent or MCP while the bridge runs.
+
+It added the connection to the status: `none`, the built-in agent, or `mcp`, with `connect(kind)` and `toMainMenu()` in the control layer. Both refuse while a run plays or is paused, and the setup, the runs, the limits, and the sign-in act only for the built-in agent.
+
+A switch keeps the applied setup.
+
+The control layer starts the MCP server when the connection becomes MCP and closes it when the connection leaves, in place of `main.ts` at launch. The status gives its state, `off`, `starting`, `serving`, or `failed` with the reason, and while it serves, the MCP configuration for its URL, as JSON.
+
+The console chooses its connection at launch: MCP with `--mcp`, and the built-in agent otherwise. The window chooses its own.
+
+- The connection, the MCP server state, and their decisions are in [design/core/bridge-window/control/session.md](../../../design/core/bridge-window/control/session.md#connection), the calls in [design/core/bridge-window/control/README.md](../../../design/core/bridge-window/control/README.md#calls). The actions are in [design/core/bridge-window/control/actions.md](../../../design/core/bridge-window/control/actions.md).
+- The server's lifetime, the taken port, and the configuration formats are in [design/core/mcp-server.md](../../../design/core/mcp-server.md). The MCP connection turns the agent loop off, as [design/agents/turn-loop/turn-signal.md](../../../design/agents/turn-loop/turn-signal.md) says.
+- **Built-in agent**, **Connection**, the bridge's **Main menu**, **MCP server**, and **SDK MCP server** are in [glossary/core.md](../../../glossary/core.md).
+- The control layer's design passed the file length limit, so the step split it into [design/core/bridge-window/control/](../../../design/core/bridge-window/control/README.md), with the runs, the limits, and the setup.
+- The step found that a server can't tell whether an MCP client is still connected, so the status gives the game link in place of a connected client. It also planned [MCP configuration formats](../mcp-formats.md), which names each format by its file type.
+- New tests cover each switch, a switch refused during a run and while paused, the setup kept across the **Main menu**, and the built-in agent's calls refused under MCP.
+- Tests also cover the server's state as the connection switches, a taken port, a quick switch away and back, and a close before the exit.
+- A test checks that the repo's `.mcp.json` matches the JSON configuration at the default `mcpPort`.
+- On 2026-12-10, in a running game with `npm run mcp`, the bridge served at `http://127.0.0.1:4320/mcp`, the URL in `.mcp.json`. Claude Code connected, read the state, moved a warrior, and ended the turn, and the game started turn 2.
