@@ -28,8 +28,9 @@ The webview starts with `--disable-gpu` in its browser arguments.
 
 ## Build and release
 
-- The app builds with `cargo tauri build`, after `npm run build:exe` builds the bridge into `src-tauri/binaries/` under the sidecar's target name.
-- Rust is pinned in `rust-toolchain.toml`. CI runs `cargo fmt --check` and `cargo clippy` in the lint job, and builds the app on `windows-latest`.
+- `npm run app` runs `tauri dev`, and the release runs `tauri build`, from the `@tauri-apps/cli` in the root dev dependencies.
+- Before each, Tauri runs `npm run app:prepare`. It puts the page in `ui/dist/`, and builds the bridge into `src-tauri/binaries/` under the sidecar's target name.
+- Rust 1.100 is pinned in `src-tauri/rust-toolchain.toml`, and `Cargo.lock` pins the crates. CI runs `cargo fmt --check` and `cargo clippy` in the lint job, and builds the app on `windows-latest`.
 - The release uploads the app's NSIS installer beside the bare bridge executable. [distribution.md](../../distribution.md) says what each one is for.
 
 ## Decisions
@@ -40,5 +41,7 @@ The webview starts with `--disable-gpu` in its browser arguments.
 | The bridge runs as the app's sidecar, unchanged in TypeScript | All the bridge's logic and tests stay in one language. Rust only starts the bridge and handles the window, so it needs little code and few tests |
 | Closing the window keeps the bridge and the app in the tray | Every WebView2 process exits, which gives the game back about 100 MB, as the [finding](../../../findings/tauri-window.md#results) measured, and the run goes on. Quitting is a separate, explicit choice |
 | The webview starts with `--disable-gpu` | The page is static text, and the game needs the GPU. The flag cut the window's memory from about 165 MB to about 100 MB in the [finding](../../../findings/tauri-window.md#results) |
+| The Tauri CLI comes from npm | `package-lock.json` pins its version on every machine and in CI, and npm installs it with no Rust build. `cargo install tauri-cli` builds it, and each machine keeps the version it last built |
+| Tauri runs `npm run app:prepare` before each dev run and build | The Rust build reads the page and the sidecar, so a build that starts without them fails |
 | Plain HTML, CSS, and TypeScript, with no frontend framework | The page has a few screens and one event stream. A framework adds memory, a build step, and updates to keep up with |
 | The installer and the bare executable both ship | Most users want the window. The console in a terminal, live tests, and `--mcp` need no window and no Rust |

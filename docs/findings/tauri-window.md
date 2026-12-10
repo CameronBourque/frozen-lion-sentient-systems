@@ -13,9 +13,9 @@ The spike tests a window for the [phase 3 bridge GUI](../roadmap/phase-3/README.
 
 ## What we know now
 
-- **Toolchain.** Tauri 2 builds on Rust 1.84 when Cargo picks crate versions that support it. Set `rust-version = "1.84"` in `Cargo.toml` and resolve with `CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS=fallback`.
+- **Toolchain.** Tauri 2 builds on Rust 1.100 with the newest crates, `tauri` 2.13.0, and no resolver fallback. Confirmed. Source: Local build of `packages/core/app/`, 2026-12-10.
 
-  The resolver picks `tauri` 2.11.6. Without the fallback, the newest crates need the `edition2024` Cargo feature, which Rust 1.84 lacks. Confirmed. Source: Local build, 2026-12-03.
+  On Rust 1.84 it builds only when Cargo resolves with `CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS=fallback`, which picks `tauri` 2.11.6. The newest crates need the `edition2024` Cargo feature, which Rust 1.84 lacks. Confirmed. Source: Local build, 2026-12-03.
 - **Size.** The release app is 7.8 MB, without the sidecar. The sidecar is a Node SEA of about 100 MB, as for the bridge in [build-tooling.md](build-tooling.md#what-we-know-now). Confirmed. Source: [Results](#results).
 - **Sidecar start.** `app.shell().sidecar("bridge-stub")` in `tauri-plugin-shell` starts the file that `bundle.externalBin` names.
 
