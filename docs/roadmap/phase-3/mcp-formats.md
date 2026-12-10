@@ -4,7 +4,7 @@ Give the MCP configuration in each file type and shape that MCP clients read, so
 
 ## Tasks
 
-1. **Shapes.** Give each entry of `mcpConfigurations(url)` its `fileType`, `shape`, and `clients` in place of `format` and `label`, as [design/core/mcp-server/configuration.md](../../design/core/mcp-server/configuration.md) says.
+1. **Shapes.** Make each entry of `mcpConfigurations(url)` a file type with its shapes, each shape with its `clients`, in place of one text for each format, as [design/core/mcp-server/configuration.md](../../design/core/mcp-server/configuration.md) says.
 
    Add a row to the table in `src/mcp/configuration.ts` for each shape in [findings/mcp-client-configs.md](../../findings/mcp-client-configs.md#results), with the clients that read it. Commit: `feat(core): give the MCP configuration in more formats`.
 
