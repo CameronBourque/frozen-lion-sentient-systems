@@ -1,5 +1,5 @@
 // Serves the control layer on localhost for the bridge window, with --window.
-// docs/design/core/bridge-window/control.md#control-api has the design.
+// docs/design/core/bridge-window/control/control-api.md has the design.
 
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";

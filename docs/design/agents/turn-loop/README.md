@@ -105,5 +105,5 @@ Every action tool has a required `reason` field. See [narration-and-messaging.md
 | One tool per kind of decision | A small set of general tools is easier for the model to use, and it still covers every action |
 | The loop sends replies back as the SDK's own messages | The messages keep the model's reasoning, which Anthropic needs back in a tool call conversation with extended thinking |
 | The model gives every unit order | A unit built this turn may need another order. A fresh fortify can't be undone until the turn changes, as [stances.md](../../../findings/actions/unit-orders/stances.md) shows. A fortified unit also leaves the `units` blocker list, so the model misses it |
-| `--mcp` turns the agent loop off | The MCP client plays the turns in a live test. A model playing too acts on the same turn and spends model calls no one asked for |
+| The MCP connection turns the agent loop off | The MCP client plays the turns in a live test. A model playing too acts on the same turn and spends model calls no one asked for |
 | The agent keeps the game turn it last ended, and skips a later signal on that turn | The turn signal drives the loop, so it needs no poll of the turn number and no timeout that a long AI turn could trip |

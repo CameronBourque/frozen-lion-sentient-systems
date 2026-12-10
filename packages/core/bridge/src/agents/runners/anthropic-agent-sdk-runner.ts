@@ -85,11 +85,13 @@ export function anthropicAgentSdkRunner(model: AgentSdkModel, query: QueryFuncti
 // no port stays open between turns.
 async function runQuery(query: QueryFunction, model: AgentSdkModel, sdkRun: SdkRun, resultWaitMs: number): Promise<TurnEnd> {
 	const { agent, signal } = sdkRun.run;
-	const http = await startMcpHttp(0, agent.toolContext);
+	const served = await startMcpHttp(0, agent.toolContext);
 
-	if (http === undefined) {
-		return { failed: "The game's tools couldn't be served to the Agent SDK", stopRun: false };
+	if (!served.ok) {
+		return { failed: `The game's tools couldn't be served to the Agent SDK: ${served.reason}`, stopRun: false };
 	}
+
+	const { http } = served;
 
 	const abortController = new AbortController();
 	const abort = (): void => abortController.abort();

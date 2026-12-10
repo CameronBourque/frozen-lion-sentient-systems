@@ -147,7 +147,7 @@ const CONFIG = z.strictObject({
 	providers: z.partialRecord(z.enum(PROVIDER_NAMES), PROVIDER).default({}),
 	model: MODEL.default(NO_MODEL),
 	keepPlanSignIn: KEEP_PLAN_SIGN_IN,
-	// Where --mcp serves the MCP tools.
+	// Where the MCP connection serves the MCP tools.
 	mcpPort: z.int().min(1).max(65535).default(DEFAULT_MCP_PORT),
 	// How many of the newest journal entries each turn's prompt holds.
 	journalEntries: z.int().min(0).default(DEFAULT_JOURNAL_ENTRIES),

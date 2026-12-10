@@ -7,7 +7,7 @@ This debt blocks no phase or step. Pick it up with [Window routes](../roadmap/ph
 ## Now
 
 - `pickModel` in `packages/core/bridge/src/model/picker.ts` calls `modelOptions` in `packages/core/bridge/src/model/setup.ts` to fill the model menu. It returns a choice with no price.
-- `applySetup` in `packages/core/bridge/src/control/runs.ts` calls `buildSetup`, which calls `resolveChoice`, which calls `modelOptions` again to check the choice and take its price, as the [applied setup](../design/core/bridge-window/setup.md#applied-setup) says.
+- `applySetup` in `packages/core/bridge/src/control/runs.ts` calls `buildSetup`, which calls `resolveChoice`, which calls `modelOptions` again to check the choice and take its price, as the [applied setup](../design/core/bridge-window/control/setup.md#applied-setup) says.
 - Each call fetches the provider's list, and reads OpenRouter's facts from the cache when the cache is fresh.
 - When OpenRouter's list can't be read and there is no cache, each call warns `<error>, so the menu lists every model <provider> has, with no prices`. The second warning logs after the menu has closed.
 

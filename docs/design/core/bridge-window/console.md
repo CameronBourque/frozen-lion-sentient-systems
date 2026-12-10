@@ -4,7 +4,7 @@ How the console drives the same control layer as the window: its status line, it
 
 ## Status line and keys
 
-The console runs the same [control layer](control.md), so it does what the window does. When the bridge starts in a terminal, it runs the picker, then shows a status line and the keys, and waits idle for `s`, as the [launch order](launch.md#order) says:
+The console runs the same [control layer](control/README.md), so it does what the window does. When the bridge starts in a terminal, it runs the picker, then shows a status line and the keys, and waits idle for `s`, as the [launch order](launch.md#order) says:
 
 ```
 Sentient Systems   claude-opus-5-5   running   turn 42   7 of 10 turns
@@ -23,14 +23,14 @@ They print below the log lines and aren't pinned to the bottom of the terminal.
 
 A menu holds them, as [held output](#held-output) says.
 
-- The status line names the model, or "end turn only", or "no model" when agents can't play. "checking setup" replaces `idle` while a setup is checked. It leaves out the turn until a turn signal names one, and the turns played against the [turn count](limits.md#session-count) when no turn count is set.
+- The status line names the model, or "end turn only", or "no model" when agents can't play. "checking setup" replaces `idle` while a setup is checked. It leaves out the turn until a turn signal names one, and the turns played against the [turn count](control/limits.md#session-count) when no turn count is set.
 - The spend line shows the session's tokens, and its cost once there is one or a cost limit is set, since a model with no price never counts a dollar. Each part shows its session limit when one is set, and "(limit reached)" once the spend reaches it.
 
 Once the setup at launch is applied, `readConsoleKeys` prints the status lines, since nothing else changes while the run waits. It then reads the keys in raw mode with `readKeys` in `src/model/menu.ts`, which the picker's menus read with too.
 
-A table in `console.ts` holds each key with what a press does in a status. A key for a control call acts while its [action](control.md#actions) in the status's `actions` acts. The key line lists the keys that act and have a label, and the key reader passes over any other key:
+A table in `console.ts` holds each key with what a press does in a status. A key for a control call acts while its [action](control/actions.md) in the status's `actions` acts. The key line lists the keys that act and have a label, and the key reader passes over any other key:
 
-- `s` starts or resumes a [run](runs.md) with the applied setup, for `start`,
+- `s` starts or resumes a [run](control/runs.md) with the applied setup, for `start`,
 - `x` stops the run and keeps the bridge open, for `stop`,
 - Space [pauses](../../agents/turn-loop/stopping.md#pause) a run that plays, and resumes a paused one, for `pause` and `resume`. It acts as the first of the two that acts, so its label reads **Pause**, or **Resume** while the run is paused,
 - `e` walks the [picker](../picker/README.md) from the applied setup, or the saved model with none, for `setup`. **Back** keeps the setup,
@@ -57,7 +57,7 @@ Once the console reads keys, [raw mode](../picker/terminal-menus.md#raw-mode) st
 
 ## Limits menu
 
-`openLimits` in `src/control/console/limits-menu.ts` asks an `askMenu` with one row for each limit in [limits.md](limits.md), with its value, and **Back**, which Esc chooses. It reads the values from `status()`. The menu scrolls, so **Back** is below the first five rows:
+`openLimits` in `src/control/console/limits-menu.ts` asks an `askMenu` with one row for each limit in [bridge-window/control/limits.md](control/limits.md), with its value, and **Back**, which Esc chooses. It reads the values from `status()`. The menu scrolls, so **Back** is below the first five rows:
 
 ```
 Limits (arrow keys, then Enter, or Esc to go back)
@@ -76,7 +76,7 @@ A session limit's row shows the session's count against the limit. Choosing a ro
 
 A session limit's question says "from now", since the value counts from when it is set.
 
-After the value, the menu asks **This session only**, **Save to the config file**, or **Back**, and passes the choice to `setLimits` as `save`, as [limits.md](limits.md#save) says. Then the menu shows again on that row, with the new value.
+After the value, the menu asks **This session only**, **Save to the config file**, or **Back**, and passes the choice to `setLimits` as `save`, as [bridge-window/control/limits.md](control/limits.md#save) says. Then the menu shows again on that row, with the new value.
 
 Esc or **Back** goes back to the status line, and the status lines print again below the menu.
 
@@ -120,6 +120,6 @@ Its log lines and status lines would print over the menu.
 | A label is fixed for each action, not taken from the turn or the spend | The key line prints again only when the keys change, so a label that read the turn or the spend would go stale on the screen |
 | The key reader stops while a key asks | The picker and the **Limits** menu read the same keys. A reader that kept listening would act on the keys meant for them |
 | The **Limits** menu asks whether to save after the value, not before | The user decides to keep a value once they have typed it. The choice holds while a refused value is asked again, so a typo costs no second question |
-| The **Limits** menu's rows are a record keyed by limit name | A new limit in [limits.md](limits.md) fails the type check until it has a row, so the menu never leaves one out |
+| The **Limits** menu's rows are a record keyed by limit name | A new limit in [bridge-window/control/limits.md](control/limits.md) fails the type check until it has a row, so the menu never leaves one out |
 | A typed value goes to the control layer as a number, and the console checks nothing itself | The config file's checks are the only rules for a limit, so the console and the window refuse the same values with the same message |
 | One key for each action, and one menu for every limit | The actions fit on one line of keys. The limits grow with the config file, so a menu lists them without a new key for each |

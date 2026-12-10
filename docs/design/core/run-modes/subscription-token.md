@@ -6,7 +6,7 @@ The bridge's loop and the [model client](../model-client.md) stay the same. The 
 
 - **Sign-in.** `signIn` in `src/model/sign-in/openai.ts` uses the saved token when it works or refreshes.
 
-  The mode's sign-in sets `keep` on the token store first, from the [control layer's](../bridge-window/setup.md#sign-in) `signIn`. A refresh that fails with the tokens kept, such as with no network, fails the sign-in too, since the browser can't do better.
+  The mode's sign-in sets `keep` on the token store first, from the [control layer's](../bridge-window/control/setup.md#sign-in) `signIn`. A refresh that fails with the tokens kept, such as with no network, fails the sign-in too, since the browser can't do better.
 
   Otherwise it opens the default browser to OpenAI's OAuth page with PKCE, logs the URL in case no browser opens, and listens on `127.0.0.1` on a free port for the callback.
 
@@ -23,7 +23,7 @@ The bridge's loop and the [model client](../model-client.md) stay the same. The 
 
   The ID token stays when a spent refresh clears the tokens, so the next sign-in can still send it.
 
-  The tokens go to the file only while [`keepPlanSignIn`](../settings.md) is `true`. The console's picker asks for it before each sign-in that opens the browser, and the [bridge window](../bridge-window/setup.md) has a checkbox for it. Otherwise the tokens stay in memory, and the user signs in on each start.
+  The tokens go to the file only while [`keepPlanSignIn`](../settings.md) is `true`. The console's picker asks for it before each sign-in that opens the browser, and the [bridge window](../bridge-window/control/setup.md) has a checkbox for it. Otherwise the tokens stay in memory, and the user signs in on each start.
 
   A start that doesn't keep them removes any tokens the file holds, and a change of the setting writes or removes them at once. The host ID, the client ID, and the ID token save either way, since each sign-in sends them.
 - **Refresh.** Before each request, the bridge checks the access token's expiry. With less than a minute left, it refreshes the token first. A request that comes during a refresh waits for that refresh, so only one runs at a time.

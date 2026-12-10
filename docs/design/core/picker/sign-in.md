@@ -4,7 +4,7 @@ How the picker signs in to a plan: the browser sign-in with its keep question, a
 
 ## Browser sign-in
 
-In a [subscription token](../run-modes/subscription-token.md) mode, the picker signs in once you pick the provider, through `io.signIn`. The console passes the control layer's `signIn`, and `npm run ask` passes `signInToPlan`, as the [sign-in](../bridge-window/setup.md#sign-in) describes.
+In a [subscription token](../run-modes/subscription-token.md) mode, the picker signs in once you pick the provider, through `io.signIn`. The console passes the control layer's `signIn`, and `npm run ask` passes `signInToPlan`, as the [sign-in](../bridge-window/control/setup.md#sign-in) describes.
 
 Before each sign-in that opens the browser, the picker asks **Keep me signed in on this computer?**, with **Yes, keep me signed in** and **No, sign in on each start**. It starts on the answer in `keepPlanSignIn` in the [config file](../settings.md), or on **No** when that is blank. The sign-in saves the new answer.
 

@@ -1,5 +1,5 @@
 // Reads the app's lines on stdin with --window, and quits when the app asks or
-// goes away. docs/design/core/bridge-window/control.md#control-api has the
+// goes away. docs/design/core/bridge-window/control/control-api.md has the
 // design.
 
 import { createInterface } from "node:readline";

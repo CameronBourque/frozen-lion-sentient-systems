@@ -1,6 +1,6 @@
 // Starts and stops the agents' runs, and reports their status with the session
 // and the game link, for the console and the bridge window alike.
-// docs/design/core/bridge-window/runs.md has the design.
+// docs/design/core/bridge-window/control/runs.md has the design.
 
 import { endTurnOnlyRunner } from "../agents/runners/end-turn-only-runner.js";
 import { runPause } from "../agents/pause.js";
@@ -13,19 +13,22 @@ import type { Knowledge } from "../knowledge.js";
 import { type StartResult, saveLimits, saveModel } from "../load-config.js";
 import type { Logger } from "../log.js";
 import type { MemorySource } from "../mcp/context.js";
+import { localPlayer } from "../mcp/player.js";
 import type { FactsResult } from "../model/model-facts.js";
 import { type ProviderDef, type SignInResult, runModeLabel } from "../model/providers/provider.js";
 import type { SetupChoice, SetupProblems } from "../model/setup.js";
 import type { TunerClient } from "../tuner/client.js";
 import { type Action, type ActionName, type Actions, actionsFor } from "./actions.js";
 import { type LimitChanges, type LimitName, type LimitsStatus, type SessionLimits, type SetLimitsResult, sessionLimits } from "./limits.js";
+import { type McpServerState, type StartMcp, mcpServer } from "./mcp-server.js";
 import { type AppliedSetup, type SetupState, buildSetup } from "./setup.js";
 import { signInToPlan } from "./sign-in.js";
 
 // exit closes the bridge. exitAfterStop exits it once any run stops, for a
-// bridge that nobody is there to start again.
+// bridge that nobody is there to start again. startMcp serves the MCP server,
+// over HTTP unless a test passes its own.
 export interface ControlContext {
-	started: Pick<Extract<StartResult, { ok: true }>, "config" | "path" | "mcp" | "endTurnOnly" | "turns">;
+	started: Pick<Extract<StartResult, { ok: true }>, "config" | "path" | "endTurnOnly" | "turns">;
 	client: TunerClient;
 	logger: Logger;
 	knowledge: Knowledge;
@@ -35,6 +38,7 @@ export interface ControlContext {
 	exit: () => Promise<void> | void;
 	exitAfterStop: boolean;
 	now: () => Date;
+	startMcp?: StartMcp;
 }
 
 // idle while no run plays. paused while a run is held between its steps. The
@@ -48,6 +52,15 @@ export type BridgeSession = "launching" | "ready" | "quitting";
 // Connected between the tuner's handshake and the next disconnect.
 export type GameLink = "connected" | "disconnected";
 
+// Who plays the turns: the built-in agent, or an MCP client. none while the
+// Main menu asks.
+export type ConnectionKind = "agent" | "mcp";
+export type Connection = ConnectionKind | "none";
+
+export type ConnectResult =
+	| { ok: true }
+	| { ok: false; error: string };
+
 // waiting while a plan's sign-in runs, which may wait on the browser.
 export type SignInState = "none" | "waiting";
 
@@ -57,6 +70,8 @@ export type SignInState = "none" | "waiting";
 export interface RunStatus {
 	session: BridgeSession;
 	game: GameLink;
+	connection: Connection;
+	mcpServer: McpServerState;
 	phase: RunPhase;
 	setup: SetupState;
 	signIn: SignInState;
@@ -73,9 +88,11 @@ export type ApplySetupResult =
 	| { ok: false; errors: string[]; problems: SetupProblems };
 
 // Each call but ready, status, onStatus, and onEvent does nothing while its
-// action in the status doesn't act, and setLimits and applySetup
-// return the action's reason. applySetup checks a choice and applies it for
-// the next start, and saves its model to the config file with save. setLimits
+// action in the status doesn't act, and setLimits, applySetup, connect, and
+// toMainMenu return the action's reason. connect chooses who plays the turns,
+// and toMainMenu chooses none, and both keep the applied setup. applySetup
+// checks a choice and applies it for the next start, and saves its model to
+// the config file with save. setLimits
 // saves its values with save. signIn saves keep to the config file, then signs
 // in to the provider's plan, and returns the action's reason too. start
 // plays the applied setup. pause holds a run that plays, and resume plays a
@@ -88,6 +105,8 @@ export type ApplySetupResult =
 export interface Control extends Pick<SessionLimits, "useConfigValue"> {
 	setLimits: (changes: LimitChanges, options: { save: boolean }) => SetLimitsResult;
 	ready: () => void;
+	connect: (kind: ConnectionKind) => ConnectResult;
+	toMainMenu: () => ConnectResult;
 	start: () => Promise<void>;
 	stop: (reason: string) => Promise<void>;
 	pause: () => void;
@@ -109,6 +128,12 @@ function endTurnsOnly({ started, logger }: ControlContext): AppliedSetup {
 	return { model: started.config.model, mode: "end-turn-only", runner: endTurnOnlyRunner() };
 }
 
+const CONNECTION_LINES: Record<Connection, string> = {
+	none: "Back at the Main menu. No agent plays the turns",
+	agent: "The built-in agent plays the turns",
+	mcp: "An MCP client plays the turns",
+};
+
 // A setup always names its effort, since checkSetup refuses one with none.
 function logChosen(logger: Logger, { mode, provider, id, effort }: ModelSetting): void {
 	logger.info("model_chosen", `Agents use ${provider} ${id} in ${runModeLabel(mode)} mode, with ${effort} effort`, { mode, provider, id, effort });
@@ -121,13 +146,14 @@ export function createControl(context: ControlContext): Control {
 	let agents: TurnSignal | undefined;
 	// What the next start plays. Undefined until a setup is applied. Apart from
 	// config.model, which is the config file's. --end-turn-only applies its
-	// own, unless the MCP client plays.
-	let applied = started.endTurnOnly && !started.mcp ? endTurnsOnly(context) : undefined;
+	// own.
+	let applied = started.endTurnOnly ? endTurnsOnly(context) : undefined;
 	// While a setup is checked.
 	let checking = false;
 	let signInState: SignInState = "none";
 	let phase: RunPhase = "idle";
 	let session: BridgeSession = "launching";
+	let connection: Connection = "none";
 	let game: GameLink = client.isConnected ? "connected" : "disconnected";
 	let turn: number | undefined;
 	// The session's spend when the run started, so the stop can name the run's.
@@ -136,6 +162,8 @@ export function createControl(context: ControlContext): Control {
 	const limits = sessionLimits(config.limits);
 	// The control layer pauses and resumes the run, and the turns read it.
 	const runHold = runPause();
+	// Serves the MCP tools while the connection is MCP, for the local player.
+	const server = mcpServer(config.mcpPort, { client, player: localPlayer(client), memory: context.memory, logger }, () => changed(), context.startMcp);
 
 	// --turns was checked as it was read.
 	if (turns !== undefined) {
@@ -152,13 +180,15 @@ export function createControl(context: ControlContext): Control {
 
 	const playsModel = (setup: AppliedSetup | undefined): setup is AppliedSetup => setup !== undefined && setup.mode !== "end-turn-only";
 
-	const actionState = () => ({ session, phase, setup: setupState(), signIn: signInState, reached: limits.reached() });
+	const actionState = () => ({ session, connection, phase, setup: setupState(), signIn: signInState, reached: limits.reached() });
 
 	const runSpend = (): Spend => ({ tokens: limits.spend.tokens - spendAtStart.tokens, cost: limits.spend.cost - spendAtStart.cost });
 
 	const status = (): RunStatus => ({
 		session,
 		game,
+		connection,
+		mcpServer: server.state(),
 		phase,
 		setup: setupState(),
 		signIn: signInState,
@@ -209,8 +239,9 @@ export function createControl(context: ControlContext): Control {
 	// shows the run idle first, since no key acts after the exit.
 	let afterStop: "idle" | "exit" = context.exitAfterStop ? "exit" : "idle";
 
+	// Closes the MCP server first, so no request is cut off mid-reply.
 	const exit = (): Promise<void> => {
-		exiting ??= Promise.resolve(context.exit());
+		exiting ??= server.close().then(() => context.exit());
 
 		return exiting;
 	};
@@ -456,6 +487,38 @@ export function createControl(context: ControlContext): Control {
 		return result;
 	};
 
+	// Sets the connection while its action acts. A choice of the one that is
+	// already chosen changes nothing. The MCP server starts with MCP and
+	// closes when the connection leaves it, and its change sends the status.
+	const choose = (action: ActionName, next: Connection): ConnectResult => {
+		const now = actionNow(action);
+
+		if (!now.acts) {
+			return { ok: false, error: now.reason };
+		}
+
+		if (connection !== next) {
+			const was = connection;
+
+			connection = next;
+			logger.info("connection", CONNECTION_LINES[next], { connection: next });
+
+			if (next === "mcp") {
+				void server.start();
+			} else if (was === "mcp") {
+				void server.close();
+			} else {
+				changed();
+			}
+		}
+
+		return { ok: true };
+	};
+
+	const connect = (kind: ConnectionKind): ConnectResult => choose("connect", kind);
+
+	const toMainMenu = (): ConnectResult => choose("main-menu", "none");
+
 	// The turn's own promise never rejects, so nothing waits on it.
 	const onEvent = (event: CoreEvent): void => {
 		if (event.type === "turn" && event.turn !== undefined && event.turn !== turn) {
@@ -466,5 +529,5 @@ export function createControl(context: ControlContext): Control {
 		void agents?.onEvent(event);
 	};
 
-	return { ready, start, stop, pause, resume, quit, applySetup, signIn, status, onStatus, onEvent, setLimits, useConfigValue };
+	return { ready, connect, toMainMenu, start, stop, pause, resume, quit, applySetup, signIn, status, onStatus, onEvent, setLimits, useConfigValue };
 }

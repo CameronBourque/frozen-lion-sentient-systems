@@ -1,36 +1,38 @@
 // Tests for control/setup-at-launch.ts: the setup each launch applies, with a
-// fake model list and a control whose applySetup answers as given.
+// fake model list and a control whose applySetup answers as given, and whose
+// status names the connection.
 
 import { describe, expect, test, vi } from "vitest";
 import { type Config, type ModelSetting, NO_PRICE } from "../../src/config.js";
-import type { ApplySetupResult, Control } from "../../src/control/runs.js";
+import type { ApplySetupResult, Connection, Control, RunStatus } from "../../src/control/runs.js";
 import { type LaunchSetup, setUpAtLaunch } from "../../src/control/setup-at-launch.js";
 import { Logger } from "../../src/log.js";
 import { configWithKeys, providersListing } from "../model/fake-providers.js";
 
 const LISTING = providersListing(() => Promise.resolve({ ok: true, models: [{ id: "model-a", name: "model-a", efforts: ["provider-default"] }] }));
 const SAVED: ModelSetting = { mode: "api-key", provider: "openai", id: "model-a", effort: "", price: NO_PRICE };
-const FLAGS = { mcp: false, endTurnOnly: false, window: false };
 
-// A launch with no terminal, the saved model, and no flags, unless given.
-function launch({ config = { ...configWithKeys({ openai: { apiKey: "key" } }), model: SAVED }, flags = {}, result = { ok: true }, ask }: { config?: Config; flags?: Partial<typeof FLAGS>; result?: ApplySetupResult; ask?: LaunchSetup["ask"] } = {}) {
+// A launch with no terminal, the saved model, the built-in agent, and no
+// --end-turn-only, unless given.
+function launch({ config = { ...configWithKeys({ openai: { apiKey: "key" } }), model: SAVED }, connection = "agent", endTurnOnly = false, result = { ok: true }, ask }: { config?: Config; connection?: Connection; endTurnOnly?: boolean; result?: ApplySetupResult; ask?: LaunchSetup["ask"] } = {}) {
 	const applySetup = vi.fn<Control["applySetup"]>(() => Promise.resolve(result));
 	const signIn = vi.fn<Control["signIn"]>(() => Promise.resolve({ ok: true }));
+	const status = (): RunStatus => ({ connection }) as RunStatus;
 	const setup: LaunchSetup = {
-		control: { applySetup, signIn },
-		started: { config, path: "sentient-systems.yaml", ...FLAGS, ...flags },
+		control: { applySetup, signIn, status },
+		started: { config, path: "sentient-systems.yaml", endTurnOnly },
 		ask,
 		providers: LISTING,
 		facts: () => Promise.resolve({ ok: true, facts: {} }),
 		logger: new Logger("error"),
 	};
 
-	return { ...setup, control: { applySetup, signIn } };
+	return { ...setup, control: { applySetup, signIn, status } };
 }
 
 describe("setUpAtLaunch", () => {
-	test("with --mcp, applies nothing and says the MCP client plays", async () => {
-		const setup = launch({ flags: { mcp: true, endTurnOnly: true } });
+	test("with MCP, applies nothing and says the MCP client plays", async () => {
+		const setup = launch({ connection: "mcp", endTurnOnly: true });
 		const info = vi.spyOn(setup.logger, "info");
 
 		expect(await setUpAtLaunch(setup)).toBe(true);
@@ -38,8 +40,8 @@ describe("setUpAtLaunch", () => {
 		expect(info).toHaveBeenCalledWith("agents_off", expect.any(String), { reason: "mcp" });
 	});
 
-	test.each([["--end-turn-only", { endTurnOnly: true }], ["--window", { window: true }]])("with %s, applies nothing", async (_flag, flags) => {
-		const setup = launch({ flags });
+	test.each([["--end-turn-only", { endTurnOnly: true }], ["no connection, as the window launches", { connection: "none" as const }]])("with %s, applies nothing", async (_case, options) => {
+		const setup = launch(options);
 
 		expect(await setUpAtLaunch(setup)).toBe(true);
 		expect(setup.control.applySetup).not.toHaveBeenCalled();

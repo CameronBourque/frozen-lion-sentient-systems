@@ -1,6 +1,6 @@
 // The limits for one session, held in memory over the config file's values,
 // and what the session has counted toward them since the bridge started.
-// docs/design/core/bridge-window/limits.md has the design.
+// docs/design/core/bridge-window/control/limits.md has the design.
 
 import { z } from "zod";
 import { SPEND_LIMIT_NAMES, type Spend, noSpend, reachesLimit } from "../agents/spend.js";

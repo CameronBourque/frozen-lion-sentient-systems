@@ -11,7 +11,7 @@ It gave the console status lines and the `s`, `x`, and `q` keys, so a terminal u
 Without a terminal, or with `--turns` or `--mcp`, the console reads no keys and the bridge still exits when the run stops.
 
 - The status lines, the keys, Ctrl+C, and when the console reads keys are in [design/core/bridge-window/console.md](../../../design/core/bridge-window/console.md).
-- `quit()`, `exit`, and `exitAfterStop` are in [design/core/bridge-window/control.md](../../../design/core/bridge-window/control.md).
+- `quit()`, `exit`, and `exitAfterStop` are in [design/core/bridge-window/control/README.md](../../../design/core/bridge-window/control/README.md).
 - A stop that keeps the bridge open, and the resume with `s`, are in [design/agents/turn-loop/stopping.md](../../../design/agents/turn-loop/stopping.md).
 - On 2026-12-07, with `--end-turn-only` in a running game, `x` stopped the run with the bridge open, the game waited on the next turn, and `s` played that turn.
 - In the same check, `q` and one Ctrl+C each stopped the run and exited. `--turns 1`, and `--turns 1` with a piped input, exited after one turn.
@@ -27,7 +27,7 @@ While the menu asks, the console holds its other lines, and the run pauses, so i
 The run's pause also came with the Space key, which pauses and resumes a run. The status lines now print only when the phase changes, and Enter prints them on demand.
 
 - Held output, the **Limits** menu, the keys, and when the status lines print are in [design/core/bridge-window/console.md](../../../design/core/bridge-window/console.md). The Back row, Esc, `askText`, and raw mode are in [design/core/picker/terminal-menus.md](../../../design/core/picker/terminal-menus.md).
-- The pause, its held steps, and the turn clock are in [design/agents/turn-loop/stopping.md](../../../design/agents/turn-loop/stopping.md#pause). `pause()`, `resume()`, the `paused` phase, and what follows a stop are in [design/core/bridge-window/control.md](../../../design/core/bridge-window/control.md#calls).
+- The pause, its held steps, and the turn clock are in [design/agents/turn-loop/stopping.md](../../../design/agents/turn-loop/stopping.md#pause). `pause()`, `resume()`, the `paused` phase, and what follows a stop are in [design/core/bridge-window/control/README.md](../../../design/core/bridge-window/control/README.md#calls).
 - On 2026-12-07, in a running game with `gpt-6.2-sol`, opening the menu during a turn let the model call in progress finish and held the next step until the menu closed. Esc went back to the status lines. A turn count of 1 set from the menu stopped the run after that turn.
 - In the same session, with `turnMinutes: 1`, a turn paused for 1 minute 44 seconds resumed and ended with the agent's own `end_turn`, with no `turn_forced`.
 - A first live check found that the console stopped reading keys after a few presses on Windows, Ctrl+C included. A probe showed that turning raw mode off and on around each key caused it.

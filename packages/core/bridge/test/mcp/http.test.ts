@@ -5,7 +5,7 @@ import type { AddressInfo } from "node:net";
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { Logger } from "../../src/log.js";
-import { type McpHttp, startMcpHttp } from "../../src/mcp/http.js";
+import { type McpHttp, type McpHttpResult, startMcpHttp } from "../../src/mcp/http.js";
 import { SERVER_NAME } from "../../src/mcp/server.js";
 import type { ToolContext } from "../../src/mcp/context.js";
 import type { TunerClient } from "../../src/tuner/client.js";
@@ -27,7 +27,9 @@ describe("startMcpHttp", () => {
 	let http: McpHttp | undefined;
 
 	beforeEach(async () => {
-		http = await startMcpHttp(0, context);
+		const served: McpHttpResult = await startMcpHttp(0, context);
+
+		http = served.ok ? served.http : undefined;
 	});
 
 	afterEach(async () => {
@@ -74,14 +76,14 @@ describe("startMcpHttp", () => {
 	});
 });
 
-test("warns and returns undefined when the port is taken", async () => {
+test("warns and returns the reason when the port is taken", async () => {
 	const taken = createHttpServer();
 
 	await new Promise<void>((done) => taken.listen(0, "127.0.0.1", done));
 
 	const port = (taken.address() as AddressInfo).port;
 
-	await expect(startMcpHttp(port, context)).resolves.toBeUndefined();
+	await expect(startMcpHttp(port, context)).resolves.toEqual({ ok: false, reason: expect.stringContaining(`Can't serve the MCP tools on port ${port}: `) as string });
 	expect(console.warn).toHaveBeenCalledWith(expect.stringContaining(`port ${port}`));
 
 	await new Promise((done) => taken.close(done));

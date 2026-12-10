@@ -1,5 +1,5 @@
-// Serves the MCP server over Streamable HTTP for --mcp, so Claude Code and the
-// MCP Inspector share the bridge's one tuner connection.
+// Serves the MCP server over Streamable HTTP while the connection is MCP, so
+// Claude Code and the MCP Inspector share the bridge's one tuner connection.
 // docs/design/core/mcp-server.md has the design.
 
 import { createServer as createHttpServer } from "node:http";
@@ -18,10 +18,14 @@ export interface McpHttp {
 	close: () => Promise<void>;
 }
 
+export type McpHttpResult =
+	| { ok: true; http: McpHttp }
+	| { ok: false; reason: string };
+
 // Starts the HTTP server on a port, or on a free one for port 0. If the port
-// can't be used, warns and returns undefined, and the bridge keeps running
+// can't be used, warns and returns the reason, and the bridge keeps running
 // without it.
-export function startMcpHttp(port: number, context: ToolContext): Promise<McpHttp | undefined> {
+export function startMcpHttp(port: number, context: ToolContext): Promise<McpHttpResult> {
 	const { logger } = context;
 	const onerror = (error: Error): void => logger.warn("mcp_request_failed", `An MCP request failed: ${error.message}`, { reason: error.message });
 	const mcp = createMcpHandler(() => createServer(context), { onerror });
@@ -47,19 +51,24 @@ export function startMcpHttp(port: number, context: ToolContext): Promise<McpHtt
 
 	return new Promise((resolve) => {
 		server.once("error", (error) => {
-			logger.warn("mcp_failed", `Can't serve the MCP tools on port ${port}, so the bridge runs without them: ${error.message}`, { port, reason: error.message });
-			resolve(undefined);
+			const reason = `Can't serve the MCP tools on port ${port}: ${error.message}`;
+
+			logger.warn("mcp_failed", reason, { port, reason: error.message });
+			resolve({ ok: false, reason });
 		});
 		server.listen(port, MCP_HOST, () => {
 			const url = `http://${MCP_HOST}:${(server.address() as AddressInfo).port}${MCP_PATH}`;
 
 			logger.info("mcp_started", `Serving the MCP tools at ${url}`, { url });
 			resolve({
-				url,
-				close: async () => {
-					await mcp.close();
-					server.closeAllConnections();
-					await new Promise((done) => server.close(done));
+				ok: true,
+				http: {
+					url,
+					close: async () => {
+						await mcp.close();
+						server.closeAllConnections();
+						await new Promise((done) => server.close(done));
+					},
 				},
 			});
 		});

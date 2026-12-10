@@ -2,7 +2,7 @@
 
 How you stop an agent with the stop key, a turn count, or spending limits, how it resumes, and how a run pauses. Part of the [turn loop](README.md).
 
-Every model call costs money, so you can stop the agent at any moment, and spending limits stop it for you. A run is one press of `s` in the [console](../../core/bridge-window/console.md) or **Start** in the [bridge window](../../core/bridge-window/runs.md), or one start of a bridge that reads no keys.
+Every model call costs money, so you can stop the agent at any moment, and spending limits stop it for you. A run is one press of `s` in the [console](../../core/bridge-window/console.md) or **Start** in the [bridge window](../../core/bridge-window/control/runs.md), or one start of a bridge that reads no keys.
 
 Each way below stops the run. When the console reads keys, the bridge then stays open, still connected to the game. Otherwise, without a terminal, or with `--turns` or `--mcp`, it exits with code 0, as [launch.md](../../core/bridge-window/launch.md#without-a-terminal) says.
 
@@ -17,8 +17,8 @@ The bridge stops a run in these ways:
 
   The count covers every agent's turns since the bridge started, across runs. A turn ended with force counts, and a skipped or stopped turn doesn't. With `--mcp`, no agent turn ends, so the bridge warns that `--turns` does nothing.
 
-  A count set in the [bridge window](../../core/bridge-window/limits.md) or the console's **Limits** menu counts from when it is set instead, as [limits.md](../../core/bridge-window/limits.md#session-count) says.
-- **Spending limits.** `limits` in the [config file](../../core/settings.md) caps the tokens of model calls, their cost in dollars, or both, for each turn and for the [session](../../core/bridge-window/limits.md#session-count). The bridge window and the console can [override](../../core/bridge-window/limits.md) them until the bridge exits. A cost limit needs the model's price in the config file.
+  A count set in the [bridge window](../../core/bridge-window/control/limits.md) or the console's **Limits** menu counts from when it is set instead, as [bridge-window/control/limits.md](../../core/bridge-window/control/limits.md#session-count) says.
+- **Spending limits.** `limits` in the [config file](../../core/settings.md) caps the tokens of model calls, their cost in dollars, or both, for each turn and for the [session](../../core/bridge-window/control/limits.md#session-count). The bridge window and the console can [override](../../core/bridge-window/control/limits.md) them until the bridge exits. A cost limit needs the model's price in the config file.
 
   A turn that reaches its limit ends like a turn that hits any other limit. A session that reaches its limit stops the run as the stop key does, and no run starts until the limit goes up.
 
@@ -47,7 +47,7 @@ The limits start at `-1`, so there is no limit until you set one. When a setup i
 
 A pause keeps the run, where a stop ends it. The run's spend and its turn count carry on after the resume.
 
-`runPause` in `src/agents/pause.ts` makes the run's pause. The [control layer](../../core/bridge-window/control.md) holds its switch, and each turn of the run reads it through the loop context.
+`runPause` in `src/agents/pause.ts` makes the run's pause. The [control layer](../../core/bridge-window/control/README.md) holds its switch, and each turn of the run reads it through the loop context.
 
 The control layer's `pause()` turns it on and its `resume()` turns it off, and the phase shows `paused` between them. A stop turns it off once the turns end, so the next run starts unpaused.
 
@@ -72,7 +72,7 @@ The [turn clock](failure-handling.md) stands still too, so the time in a pause n
 | The stop key cancels a turn the way a game load does | Both end the turn with no end turn and wait for the Lua command in progress, so they share one abort signal, and its reason picks the log text |
 | The turn count counts every agent's turns, not each agent's own | One agent plays in phase 2, and a live test wants a fixed amount of play, so one count stops one run |
 | Ctrl+C while a run stops exits with code 1 | It may cut off a Lua command, so a script that starts the bridge can tell it apart from a clean stop |
-| The session spending limit counts one session of the bridge, not one game | A game outlives restarts, so a total per game needs stored totals. Each call's cost is already in the log. [bridge-window/limits.md](../../core/bridge-window/limits.md#decisions) says why the count spans runs |
+| The session spending limit counts one session of the bridge, not one game | A game outlives restarts, so a total per game needs stored totals. Each call's cost is already in the log. [core/bridge-window/control/limits.md](../../core/bridge-window/control/limits.md#decisions) says why the count spans runs |
 | Spending limits in tokens, dollars, or both, with no limit to start | Users pay in dollars, but neither the AI SDK nor the providers' model lists give a price, so a dollar limit needs a price that the user enters. A token limit needs nothing |
 | `-1` means no spending limit, not a blank string | A user who quotes a limit gets an error that says to drop the quotes. A blank string would make a quoted number look valid. Every check goes through one function in `spend.ts`, which skips `-1` |
 | The loop checks the spend after each model call, not before | A call's tokens are known only once it answers, so a run can go past its limit by at most one call |

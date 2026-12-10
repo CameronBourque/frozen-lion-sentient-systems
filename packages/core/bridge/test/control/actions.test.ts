@@ -1,68 +1,89 @@
-// Tests for control/actions.ts: which calls act in each session, phase,
-// setup, and sign-in, and the reason for each one that doesn't.
+// Tests for control/actions.ts: which calls act in each session, connection,
+// phase, setup, and sign-in, and the reason for each one that doesn't.
 
 import { describe, expect, test } from "vitest";
-import { type Action, type Actions, actionsFor } from "../../src/control/actions.js";
+import { type Action, type ActionName, type Actions, actionsFor } from "../../src/control/actions.js";
 import type { RunPhase } from "../../src/control/runs.js";
 
 const ACTS: Action = { acts: true };
 const off = (reason: string): Action => ({ acts: false, reason });
+const NAMES: ActionName[] = ["connect", "main-menu", "start", "stop", "pause", "resume", "limits", "setup", "sign-in", "quit"];
+const RUN_PLAYS = off("A run plays");
 
-// The actions of a ready session in each phase, with a setup applied.
+// Every action as the one given.
+const allAs = (action: Action): Actions => Object.fromEntries(NAMES.map((name) => [name, action])) as Actions;
+
+// The actions of a ready session with the built-in agent in each phase, with
+// a setup applied.
 const READY: Record<RunPhase, Actions> = {
-	idle: { start: ACTS, stop: off("No run plays"), pause: off("No run plays"), resume: off("No run plays"), limits: ACTS, setup: ACTS, "sign-in": ACTS, quit: ACTS },
-	running: { start: off("A run plays"), stop: ACTS, pause: ACTS, resume: off("The run isn't paused"), limits: ACTS, setup: off("A run plays"), "sign-in": off("A run plays"), quit: ACTS },
-	paused: { start: off("A run plays"), stop: ACTS, pause: off("The run is paused"), resume: ACTS, limits: ACTS, setup: off("A run plays"), "sign-in": off("A run plays"), quit: ACTS },
-	stopping: { start: off("The run is stopping"), stop: off("The run is stopping"), pause: off("The run is stopping"), resume: off("The run is stopping"), limits: ACTS, setup: off("The run is stopping"), "sign-in": off("The run is stopping"), quit: ACTS },
+	idle: { connect: ACTS, "main-menu": ACTS, start: ACTS, stop: off("No run plays"), pause: off("No run plays"), resume: off("No run plays"), limits: ACTS, setup: ACTS, "sign-in": ACTS, quit: ACTS },
+	running: { connect: RUN_PLAYS, "main-menu": RUN_PLAYS, start: RUN_PLAYS, stop: ACTS, pause: ACTS, resume: off("The run isn't paused"), limits: ACTS, setup: RUN_PLAYS, "sign-in": RUN_PLAYS, quit: ACTS },
+	paused: { connect: RUN_PLAYS, "main-menu": RUN_PLAYS, start: RUN_PLAYS, stop: ACTS, pause: off("The run is paused"), resume: ACTS, limits: ACTS, setup: RUN_PLAYS, "sign-in": RUN_PLAYS, quit: ACTS },
+	stopping: { ...allAs(off("The run is stopping")), limits: ACTS, quit: ACTS },
 };
 
 const PHASES = Object.keys(READY) as RunPhase[];
 
 describe("a ready session", () => {
 	test.each(PHASES)("in the %s phase", (phase) => {
-		expect(actionsFor({ session: "ready", phase, setup: "applied", signIn: "none" })).toEqual(READY[phase]);
+		expect(actionsFor({ session: "ready", connection: "agent", phase, setup: "applied", signIn: "none" })).toEqual(READY[phase]);
 	});
 
 	test("refuses a start with no setup, and acts as with one otherwise", () => {
-		expect(actionsFor({ session: "ready", phase: "idle", setup: "none", signIn: "none" })).toEqual({ ...READY.idle, start: off("No setup is applied") });
+		expect(actionsFor({ session: "ready", connection: "agent", phase: "idle", setup: "none", signIn: "none" })).toEqual({ ...READY.idle, start: off("No setup is applied") });
 	});
 
 	test.each(["running", "paused", "stopping"] as const)("in the %s phase with no setup acts as with one", (phase) => {
-		expect(actionsFor({ session: "ready", phase, setup: "none", signIn: "none" })).toEqual(READY[phase]);
+		expect(actionsFor({ session: "ready", connection: "agent", phase, setup: "none", signIn: "none" })).toEqual(READY[phase]);
 	});
 
-	test("refuses a start and a setup while a setup is checked", () => {
+	test("refuses a start, a setup, and a switch of the connection while a setup is checked", () => {
 		const checking = off("A setup is being checked");
 
-		expect(actionsFor({ session: "ready", phase: "idle", setup: "checking", signIn: "none" })).toEqual({ ...READY.idle, start: checking, setup: checking, "sign-in": checking });
+		expect(actionsFor({ session: "ready", connection: "agent", phase: "idle", setup: "checking", signIn: "none" })).toEqual({ ...READY.idle, connect: checking, "main-menu": checking, start: checking, setup: checking, "sign-in": checking });
 	});
 
-	test("refuses a setup and a second sign-in while a sign-in waits", () => {
+	test("refuses a setup, a second sign-in, and a switch of the connection while a sign-in waits", () => {
 		const waiting = off("A sign-in is waiting");
 
-		expect(actionsFor({ session: "ready", phase: "idle", setup: "applied", signIn: "waiting" })).toEqual({ ...READY.idle, setup: waiting, "sign-in": waiting });
+		expect(actionsFor({ session: "ready", connection: "agent", phase: "idle", setup: "applied", signIn: "waiting" })).toEqual({ ...READY.idle, connect: waiting, "main-menu": waiting, setup: waiting, "sign-in": waiting });
 	});
 
 	test("refuses only a start at a session limit, with the limit's reason", () => {
 		const reached = "The session played its turn count of 2";
 
-		expect(actionsFor({ session: "ready", phase: "idle", setup: "applied", signIn: "none", reached })).toEqual({ ...READY.idle, start: off(reached) });
-		expect(actionsFor({ session: "ready", phase: "running", setup: "applied", signIn: "none", reached })).toEqual(READY.running);
+		expect(actionsFor({ session: "ready", connection: "agent", phase: "idle", setup: "applied", signIn: "none", reached })).toEqual({ ...READY.idle, start: off(reached) });
+		expect(actionsFor({ session: "ready", connection: "agent", phase: "running", setup: "applied", signIn: "none", reached })).toEqual(READY.running);
+	});
+});
+
+describe("the connection", () => {
+	const BUILT_IN = ["start", "limits", "setup", "sign-in"] as const;
+	const without = (reason: string): Partial<Actions> => Object.fromEntries(BUILT_IN.map((name) => [name, off(reason)]));
+
+	test("with none, acts only on a connect and a quit", () => {
+		const none = "No connection is chosen";
+
+		expect(actionsFor({ session: "ready", connection: "none", phase: "idle", setup: "applied", signIn: "none" })).toEqual({ ...READY.idle, ...without(none), "main-menu": off(none) });
+	});
+
+	test("with MCP, refuses the built-in agent's calls, and switches back or to the Main menu", () => {
+		expect(actionsFor({ session: "ready", connection: "mcp", phase: "idle", setup: "applied", signIn: "none" })).toEqual({ ...READY.idle, ...without("The MCP client plays the turns") });
+	});
+
+	test("with none, gives the session's reason before the connection's", () => {
+		expect(actionsFor({ session: "launching", connection: "none", phase: "idle", setup: "none", signIn: "none" }).start).toEqual(off("The bridge is starting"));
 	});
 });
 
 describe("a launching session", () => {
 	test.each(PHASES)("in the %s phase acts only on a quit", (phase) => {
-		const starting = off("The bridge is starting");
-
-		expect(actionsFor({ session: "launching", phase, setup: "none", signIn: "none" })).toEqual({ start: starting, stop: starting, pause: starting, resume: starting, limits: starting, setup: starting, "sign-in": starting, quit: ACTS });
+		expect(actionsFor({ session: "launching", connection: "agent", phase, setup: "none", signIn: "none" })).toEqual({ ...allAs(off("The bridge is starting")), quit: ACTS });
 	});
 });
 
 describe("a quitting session", () => {
 	test.each(PHASES)("in the %s phase acts on nothing", (phase) => {
-		const quitting = off("The bridge is quitting");
-
-		expect(actionsFor({ session: "quitting", phase, setup: "checking", signIn: "none" })).toEqual({ start: quitting, stop: quitting, pause: quitting, resume: quitting, limits: quitting, setup: quitting, "sign-in": quitting, quit: quitting });
+		expect(actionsFor({ session: "quitting", connection: "agent", phase, setup: "checking", signIn: "none" })).toEqual(allAs(off("The bridge is quitting")));
 	});
 });

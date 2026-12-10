@@ -21,4 +21,4 @@ A setup applied without `save` leaves no key in the config file.
 
 ## Record
 
-- [design/core/bridge-window/control.md](../../design/core/bridge-window/control.md#control-api): the new routes, and `setApiKey` in place of `saveApiKey`.
+- [design/core/bridge-window/control/control-api.md](../../design/core/bridge-window/control/control-api.md): the new routes, and `setApiKey` in place of `saveApiKey`.
