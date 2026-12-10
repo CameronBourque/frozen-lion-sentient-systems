@@ -8,20 +8,19 @@ The order the bridge launches in for every front end, and which front end starts
 
 1. It connects to the game, and starts the MCP server with `--mcp` or the [control API](control/control-api.md) with `--window`.
 2. It attaches the console, with `ready()`, and chooses the console's [connection](control/session.md#connection): MCP with `--mcp`, and the built-in agent otherwise. The window is attached later, once the control API listens, as the [session](control/session.md) says, and chooses its own connection.
-3. It applies the setup at launch, with `setUpAtLaunch` in the [picker](../picker/menus.md). When the person leaves the picker, it quits the bridge.
+3. It applies the setup at launch in a terminal, with `setUpAtLaunch` in the [picker](../picker/menus.md). When the person leaves the picker, it quits the bridge.
 4. It starts the console's key reader, when the console reads keys.
-5. It starts a run, only where nobody can press **Start**: with no terminal or with `--mcp`, as [Without a terminal](#without-a-terminal) says. `--end-turn-only` starts one at once too, also in the console. The console and the window wait idle for **Start**.
+5. It starts a run with `--end-turn-only`, in the console or with no terminal. The console and the window otherwise wait idle for **Start**, and the window waits with `--end-turn-only` too.
 
 `frontEnd` in `src/control/front-end.ts` says which steps each front end takes.
 
 ## Without a terminal
 
-The console reads keys in a terminal, unless `--mcp` or [`--window`](control/control-api.md) is given.
+Without a terminal and without [`--window`](control/control-api.md), the bridge logs `no_terminal` and exits with code 1, unless `--end-turn-only` is set. A run with no terminal and a model would spend with nobody to stop it.
 
-Without a terminal or with `--mcp`, the bridge shows no status lines, starts a run at once, and exits when the run stops. Ctrl+C still quits through the signal.
+With `--end-turn-only` and no terminal, the bridge shows no status lines, starts a run at once, and exits when the run stops. Ctrl+C still quits through the signal. Scripts and live tests depend on the exit, and they set a turn count in the config file.
 
-- Scripts and live tests depend on the exit, and they run with no terminal and a turn count in the config file.
-- With `--mcp`, the MCP client plays the turns, so no run starts and the keys would have nothing to start or stop.
+In a terminal, the console reads keys, unless `--mcp` is given. With `--mcp`, the MCP client plays the turns, so no run starts and the keys would have nothing to start or stop.
 
 ## Decisions
 
@@ -29,7 +28,8 @@ Without a terminal or with `--mcp`, the bridge shows no status lines, starts a r
 | --- | --- |
 | The bridge connects to the game before the setup at launch | The game loads while the picker asks, so a run that starts after the setup finds the game ready. The window already connected before its setup, so both front ends launch in one order |
 | Nothing starts at launch where someone can press **Start**, except with `--end-turn-only` | A run spends from its first turn, so it starts only when the user asks, in the console as in the window. `--end-turn-only` spends nothing, and its live checks need no key press |
-| Until the [launch flags](../../../roadmap/phase-3/launch-flags.md) step, `startAtLaunch` stays in `frontEnd` | The launches with no terminal and with `--mcp` read no keys, so nothing else starts their run. That step makes a launch with no terminal need `--end-turn-only`. `--mcp` starts no run, so the field goes |
+| A launch with no terminal needs `--end-turn-only` | A run with a model spends from its first turn, and with no terminal nobody can stop it. `--end-turn-only` spends nothing, so scripts and live tests keep a launch with no terminal |
+| `launch` decides the start at launch from `--end-turn-only`, with no field in `frontEnd` | Only `--end-turn-only` starts a run at launch, so a field would repeat the flag. The window is attached later and starts its own runs, so `launch` starts one only for a front end attached at launch |
 | Without a terminal, a stopped run still exits the bridge | Live tests and scripts wait for the exit, and nobody is there to press **Start** |
 | One rule decides both the keys and the exit after a stop | A bridge that reads no keys can't start a run again, and one that reads them must stay open for `s`. Two rules could leave a bridge open with no way to start a run |
 | With `--mcp`, the console reads no keys | No run starts with `--mcp`, so `s` and `x` would do nothing. Ctrl+C still exits |

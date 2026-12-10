@@ -24,7 +24,7 @@ After it leaves, it prints the last status lines and the log file's path, since 
 
 The bridge uses the line console in place of the full screen when it has no terminal to draw on:
 
-- with no terminal, such as piped output, or with `--mcp`, as `frontEnd` decides today,
+- with `--end-turn-only` and no terminal, such as piped output, or with `--mcp`, as `frontEnd` decides today,
 - with `--plain`, for a terminal that draws the full screen badly or a person who wants the terminal's own scrollback,
 - when the terminal is smaller than the menus need at the start.
 

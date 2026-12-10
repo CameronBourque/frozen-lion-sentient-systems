@@ -97,7 +97,7 @@ describe("startConfig", () => {
 	});
 
 	test("names the options after an unknown one", () => {
-		expect(start(["--confg", "x"])).toEqual({ ok: false, error: expect.stringMatching(/--confg.*The options are --config <path>, --mcp, --end-turn-only, and --window$/s) as unknown });
+		expect(start(["--confg", "x"])).toEqual({ ok: false, error: expect.stringMatching(/--confg.*The options are --config <path>, --mcp, and --window$/s) as unknown });
 	});
 
 	// The config file's turnsPerSession sets the turn count.

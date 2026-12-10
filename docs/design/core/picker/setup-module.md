@@ -42,5 +42,5 @@ A `SetupChoice` is the run mode, the provider, the model, the effort, and the si
 | --- | --- |
 | The setup module checks a plan login only for the chosen provider | The Agent SDK's check opens a session, which starts Claude Code. Checking it in `setupOptions` would hold up the **Run mode** menu and each open of the window's form |
 | `modelOptions` refuses while the provider isn't ready | The provider's list needs its key or its plan's token. An empty key gets the provider's 401 in place of the reason, and the window shows the reason on the model and effort fields |
-| `checkSetup` checks only what it is given, and never fetches | The plan check opens an Agent SDK session, and the model list is a request to the provider. The front end has already read both for its menus or its form, and a launch without a terminal has neither |
+| `checkSetup` checks only what it is given, and never fetches | The plan check opens an Agent SDK session, and the model list is a request to the provider. The front end has already read both for its menus or its form, and `npm run ask` without a terminal has neither |
 | The rules return data and warnings, and never ask | The picker asks in menus and the window in a form. Each reads the same options, so neither copies the rules |

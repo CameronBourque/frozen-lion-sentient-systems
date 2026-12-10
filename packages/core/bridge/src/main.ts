@@ -1,6 +1,6 @@
 // Starts the bridge: reads the config, connects to the tuner, asks for the
 // model, logs each core mod event to a file per game, and plays each agent's
-// turn on its signal. --mcp chooses MCP, and --window waits for runs.
+// turn on its signal. Without a terminal, only --end-turn-only launches.
 
 import path from "node:path";
 import { getAsset, getAssetKeys, isSea } from "node:sea";
@@ -66,8 +66,15 @@ const terminal = processTerminal(output, () => interrupt({ control, exitAtOnce }
 // Raw mode stays on while the console reads keys, so the terminal gets it
 // back on each exit.
 process.on("exit", () => closeKeys(terminal));
-const front = frontEnd(process.stdin.isTTY === true, started);
-const ask = front.asks ? terminalAsk(terminal) : undefined;
+const chosenFront = frontEnd(process.stdin.isTTY === true, started);
+
+if (!chosenFront.ok) {
+	logger.error("no_terminal", chosenFront.error);
+	logger.closeFile();
+	process.exit(1);
+}
+
+const { front } = chosenFront;
 const offered = providers(path.dirname(started.path), logger, started.config.keepPlanSignIn === true);
 const facts = () => cachedFacts(factsCachePath(started.path));
 
@@ -147,4 +154,4 @@ const readKeys = (): void => {
 };
 
 // No top-level await, because the executable's bundle is CommonJS.
-void launch({ front, control, connect, setUp: () => setUpAtLaunch({ control, started, ask, providers: offered, facts, logger }), readKeys });
+void launch({ front, control, endTurnOnly: started.endTurnOnly, connect, setUp: () => setUpAtLaunch({ control, started, ask: terminalAsk(terminal), providers: offered, facts, logger }), readKeys });

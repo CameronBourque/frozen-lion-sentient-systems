@@ -213,7 +213,8 @@ export type StartResult =
 	| { ok: true; config: Config; path: string; mcp: boolean; endTurnOnly: boolean; window: boolean; warnings: string[]; environmentKeys: Provider[] }
 	| { ok: false; error: string };
 
-const OPTIONS = "The options are --config <path>, --mcp, --end-turn-only, and --window";
+// --end-turn-only is for dev checks, so the help text leaves it out.
+const OPTIONS = "The options are --config <path>, --mcp, and --window";
 
 // Finds and loads the config file, and says what the user should do about each
 // problem.
