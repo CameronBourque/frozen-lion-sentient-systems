@@ -54,5 +54,6 @@ It made the ChatGPT sign-in a setup action that both front ends call, and it ask
 - The question in the console's picker is in [design/core/picker/sign-in.md](../../../design/core/picker/sign-in.md#browser-sign-in), and `run({ keep })` in [design/core/run-modes/providers.md](../../../design/core/run-modes/providers.md).
 - The step found that the picker's question had to come back, so a user who answered can change the answer from the console. It asks before each sign-in that opens the browser, starting on the saved answer.
 - Tests cover each value of `keepPlanSignIn`, a sign-in and a refresh that save no tokens, a start that removes saved tokens, a change from `true` to `false`, the `sign-in` action's refusals, and the question, the saved answer, and Ctrl+C in the picker.
-- No live sign-in to a ChatGPT plan has checked it yet.
+- On 2026-12-09, with `npm run dev` and a ChatGPT plan, the first sign-in asked the question, starting on **No**. After **No**, `auth/openai.json` held the host ID, the client ID, and the ID token but no `tokens`, and the next start opened the browser again.
+- On the same day, **Yes** saved `keepPlanSignIn: true` and wrote `tokens` to the file. The next start skipped the provider menu, the question, and the browser, and went to the model menu.
 - The step split `design/core/picker.md` and `design/core/run-modes.md` into folders, since each was near the length limit.
