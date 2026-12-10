@@ -25,7 +25,7 @@ The bridge is one TypeScript program that connects to the game over FireTuner, r
   If the version call fails, the resync is skipped, since it would fail the same way. Events cover everything after that. Without this step, a bridge restart in the middle of a turn misses the turn-start event.
 - **Load reset.** `src/game-load.ts` handles the [load signal](mod/lines.md#load-signal). On `LOAD_READY` and the [exit line](mod/lines.md#exit-line), the bridge starts a new log file, as [logs.md](logs.md) describes. On `GAME_READY` and the exit line, it drops the client's state list with `forgetStates()`, so the next command lists the states again.
 
-  `src/main.ts` passes the handler to `readLine` as `onEvent`, which runs before the event is logged, so the record that starts a file is its first line. Both lines also cancel any agent turn.
+  `src/main.ts` passes the handler to `readLine` as `chooseLogFile`, which runs before the line is logged, so the line that starts a file is its first. Both lines also cancel any agent turn.
 - **Version check on connect.** The bridge and the core mod share one version and release together. When the bridge connects, `src/connect.ts` calls `SentientSystems_GetVersion()` in the core mod's state, and the bridge logs the version. For now it only logs it.
 
   A failure, such as the core mod's state missing at the main menu or the game not answering during a load, logs a warning that says what to do, and the next connect tries again. On a mismatch, the bridge asks the user to update, then downloads the GitHub release that matches the core mod.
