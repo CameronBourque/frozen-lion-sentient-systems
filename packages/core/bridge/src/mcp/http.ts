@@ -1,6 +1,6 @@
 // Serves the MCP server over Streamable HTTP while the connection is MCP, so
 // Claude Code and the MCP Inspector share the bridge's one tuner connection.
-// docs/design/core/mcp-server.md has the design.
+// docs/design/core/mcp-server/transports.md has the design.
 
 import { createServer as createHttpServer } from "node:http";
 import type { AddressInfo } from "node:net";

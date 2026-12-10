@@ -50,7 +50,7 @@ The bridge is one TypeScript program that connects to the game over FireTuner, r
 - **Placement.** `readPlacement(client, playerID, cityID, type)` in `src/placement/placement.ts` reads where a city can place one district or wonder, through the stash reader, with the call `SentientSystems_GetPlacement(<playerID>, <cityID>, "<type>")`.
 
   `luaCall` from `src/lua.ts` quotes the type, so any text stays inside the Lua string. The [actions](mod/actions/README.md) and the lookup build their calls the same way.
-- **MCP server.** It serves the action API and lookup as tools. See [mcp-server.md](mcp-server.md).
+- **MCP server.** It serves the action API and lookup as tools. See [mcp-server/](mcp-server/README.md).
 - **Model client.** It calls the configured provider through one interface, the Vercel AI SDK, so any provider works. See [model-client.md](model-client.md). The [run mode](run-modes/README.md) decides whether it uses an API key or a plan's token, or whether a provider's agent SDK or CLI runs the turn instead.
 - **Memory store.** It reads and writes each agent's memory files and snapshots them under the current checkpoint ID. See [memory.md](../memory.md).
 

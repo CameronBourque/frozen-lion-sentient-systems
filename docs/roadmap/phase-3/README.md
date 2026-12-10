@@ -10,7 +10,7 @@ In both, you pick the built-in agent or MCP on the **Main menu**, set up the age
 
 The bridge runs in a console. The picker asks for the model at each start, the stop key or a limit stops the run and exits, and a restart resumes the turn. [findings/tauri-window.md](../../findings/tauri-window.md) proves the Tauri window, its sidecar, and its memory.
 
-Design: [core/bridge-window/](../../design/core/bridge-window/README.md), [core/run-modes/](../../design/core/run-modes/README.md), [core/picker/](../../design/core/picker/README.md), [core/settings.md](../../design/core/settings.md), [core/run-modes/subscription-token.md](../../design/core/run-modes/subscription-token.md), [core/mcp-server.md](../../design/core/mcp-server.md), [agents/turn-loop/stopping.md](../../design/agents/turn-loop/stopping.md), [core/logs.md](../../design/core/logs.md).
+Design: [core/bridge-window/](../../design/core/bridge-window/README.md), [core/run-modes/](../../design/core/run-modes/README.md), [core/picker/](../../design/core/picker/README.md), [core/settings.md](../../design/core/settings.md), [core/run-modes/subscription-token.md](../../design/core/run-modes/subscription-token.md), [core/mcp-server/](../../design/core/mcp-server/README.md), [agents/turn-loop/stopping.md](../../design/agents/turn-loop/stopping.md), [core/logs.md](../../design/core/logs.md).
 
 ## Shape after the redesign
 
@@ -39,7 +39,7 @@ The `#` column sets the order, and a step's file has no number. A step is one pu
 | 11 | Session limits | Limits counted over the session, the run limits renamed to session limits, a turn count in the config file, and saving limits | `feat(core): count limits over the session and save them` | Done. See [control.md](done/control.md#session-limits) |
 | 12 | Keep me signed in | The setting, plan tokens in memory only, the sign-in as a setup action, and the console's question | `feat(core): ask before keeping a ChatGPT sign-in` | Done. See [setup.md](done/setup.md#keep-me-signed-in) |
 | 13 | Connection | The built-in agent or MCP, chosen while the bridge runs, and the MCP server's state | `feat(core): choose the built-in agent or MCP while the bridge runs` | Done. See [control.md](done/control.md#connection) |
-| 14 | [MCP configuration formats](mcp-formats.md) | The MCP configuration in each file format that clients read | `feat(core): give the MCP configuration in more formats` | |
+| 14 | MCP configuration formats | The MCP configuration in each file type and shape that clients read | `feat(core): give the MCP configuration in more formats` | Done. See [mcp.md](done/mcp.md#mcp-configuration-formats) |
 | 15 | [Launch flags](launch-flags.md) | Drop `--turns`, `--mcp`, and runs with no terminal, and hide `--end-turn-only` | `feat(core)!: drop --turns, --mcp, and runs with no terminal` | |
 | 16 | [Window routes](window-routes.md) | Setup, connection, sign-in, and saved limits over the control API | `feat(core): set up the agent over the control API` | |
 | 17 | [App shell](app-shell.md) | The Tauri app, its sidecar, the tray, the Rust pins, and the build script | `feat(core): add the bridge window app` | |

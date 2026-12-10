@@ -16,5 +16,5 @@ On 2026-11-30, in a running game, moves, stance orders, `found_city`, production
 
 - When each action shows its effect, and the events each one fires, are in [findings/actions/action-timing.md](../../../findings/actions/action-timing.md).
 - The watches, the `changed` records, and the open questions are in [design/core/mod/actions/changes.md](../../../design/core/mod/actions/changes.md).
-- The `ACTION_DONE` line is in [design/core/mod/lines.md](../../../design/core/mod/lines.md#action-lines), and the tool result in [design/core/mcp-server.md](../../../design/core/mcp-server.md).
+- The `ACTION_DONE` line is in [design/core/mod/lines.md](../../../design/core/mod/lines.md#action-lines), and the tool result in [design/core/mcp-server/tools.md](../../../design/core/mcp-server/tools.md).
 - The rules of play say an action's result shows what changed, as [design/agents/prompt.md](../../../design/agents/prompt.md#one-state-per-turn) says.

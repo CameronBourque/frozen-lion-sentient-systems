@@ -1,6 +1,6 @@
 // Registers an action tool: it runs the action for the server's player with a
 // required reason, logs both at the decisions level, and returns the result.
-// docs/design/core/mcp-server.md has the design.
+// docs/design/core/mcp-server/tools.md has the design.
 
 import type { CallToolResult, McpServer, ToolCallback } from "@modelcontextprotocol/server";
 import { z } from "zod";

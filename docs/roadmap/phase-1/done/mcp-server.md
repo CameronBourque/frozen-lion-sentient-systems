@@ -20,7 +20,7 @@ The bridge serves 44 tools from one MCP server, built with the v2 MCP SDK. The a
 - **Claude Code.** `.mcp.json` points Claude Code at the bridge, and live tests call the tools in place of probe scripts. The phase 0 gate script is gone.
 - **Check.** The built executable, started with `--mcp`, listed Rome, moved a unit, and ended the turn with a `reason` on each action, from Claude Code and from the MCP Inspector. The log held each `action` record and no errors.
 
-- How the server, its transports, and its tools work, and why, in [design/core/mcp-server.md](../../../design/core/mcp-server.md).
+- How the server, its transports, and its tools work, and why, in [design/core/mcp-server/](../../../design/core/mcp-server/README.md).
 - `mcpPort`, in [design/core/settings.md](../../../design/core/settings.md), and the `action` record, in [design/core/logs.md](../../../design/core/logs.md).
 - How live tests reach the tools, in [design/testing.md](../../../design/testing.md#live-tests).
 - Four debts the step found, in [tech-debt/](../../../tech-debt/README.md): an optional `reason`, state sections, action changes, and the move refusal at a river.
