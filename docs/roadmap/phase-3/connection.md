@@ -12,11 +12,11 @@ Let the user pick the built-in agent or MCP while the bridge runs, with the MCP 
 
 ## Done when
 
-Tests cover each switch, a refused switch during a run, and the server's state as an MCP client connects. In a running game, Claude Code connects with the configuration from the status, moves a unit, and ends the turn.
+Tests cover each switch, a refused switch during a run, and the server's state as the connection switches and when its port is taken. In a running game, Claude Code connects with the configuration from the status, moves a unit, and ends the turn.
 
 ## Record
 
-- [design/core/bridge-window/control/README.md](../../design/core/bridge-window/control/README.md#calls): the connection and its calls.
+- [design/core/bridge-window/control/session.md](../../design/core/bridge-window/control/session.md#connection), [design/core/bridge-window/control/README.md](../../design/core/bridge-window/control/README.md#calls), and [design/core/bridge-window/control/actions.md](../../design/core/bridge-window/control/actions.md): the connection, its calls, and its actions.
 - [design/core/mcp-server.md](../../design/core/mcp-server.md): the server's lifetime and state.
 - [design/agents/turn-loop/turn-signal.md](../../design/agents/turn-loop/turn-signal.md): MCP turns the agent loop off.
 - [glossary/core.md](../../glossary/core.md): add **Connection** and the bridge's **Main menu**.

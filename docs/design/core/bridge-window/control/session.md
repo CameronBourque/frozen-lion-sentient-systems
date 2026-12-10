@@ -1,6 +1,6 @@
-# Session and game link
+# Session, game link, and connection
 
-The bridge session and the game link in the status, apart from the run's phase. Part of the [control layer](README.md).
+The bridge session, the game link, and the connection in the status, apart from the run's phase. Part of the [control layer](README.md).
 
 The status holds the bridge session and the game link apart from the run's phase, because each changes on its own. The game can drop during a run, and a quit can come in any phase.
 
@@ -9,9 +9,21 @@ The status holds the bridge session and the game link apart from the run's phase
 - **Game link.** It is `connected` between the tuner client's handshake and the next disconnect, from the client's `connected` and `disconnected` events, and `disconnected` the rest of the time.
 - The link changes nothing in a run. A run that starts while the game is away waits for it, as [runs.md](runs.md) describes.
 
+## Connection
+
+The connection says who plays the turns: `agent`, the built-in agent, or `mcp`, an MCP client that the user prompts. It is `none` while the **Main menu** asks, and at launch.
+
+- `connect(kind)` and `toMainMenu()` return `{ ok: true }`, or the action's reason as `error`. A choice of the connection that is already chosen changes nothing. Each switch logs `connection` with the new value.
+- The setup, the runs, the limits, and the sign-in are the built-in agent's. With `mcp` or `none`, their [actions](actions.md) refuse with the reason.
+- A switch keeps the applied setup. The **Main menu** is for switching the connection, and the setup has its own action, so the built-in agent plays the same setup when it is chosen again.
+- The console chooses its connection at launch, after `ready()`: `mcp` with `--mcp`, and `agent` otherwise, as the [launch order](../launch.md#order) says. The window chooses its own.
+
 ## Decisions
 
 | Decision | Reason |
 | --- | --- |
 | The session and the game link are fields apart from the phase | A run can play while the game drops or the bridge quits. One phase for all three would need a value for each mix of them |
 | The session is `launching` until the front end is attached | A front end that isn't attached yet can't act on the status, so a status from before then says so in place of `ready` |
+| The connection is a field of the status, chosen while the bridge runs, not a launch flag | The user switches between the built-in agent and MCP from the **Main menu** without a restart. The actions read it from the status, as they read the phase |
+| The setup, the runs, the limits, and the sign-in act only with the built-in agent | An MCP client plays its own turns, and the user prompts it, so the bridge spends nothing to limit. A run of the built-in agent at the same time would act on the same turn |
+| A switch of the connection keeps the applied setup | The **Main menu** switches who plays, and the setup has its own action. A setup lost on each switch would make the user pick the model again to switch back |

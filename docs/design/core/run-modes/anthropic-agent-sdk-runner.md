@@ -7,7 +7,7 @@ How Anthropic's Claude agents play through `@anthropic-ai/claude-agent-sdk`, in 
 `anthropicAgentSdkRunner(model, query)` in `src/agents/runners/anthropic-agent-sdk-runner.ts` builds the runner with the model and effort from `config.model`, as the Agent SDK mode's `runner` will. A test passes a fake `query()`. The runner calls `query()` with:
 
 - `systemPrompt` set to the system prompt, and a prompt stream that starts with the turn message, as [nudge](#nudge) says,
-- `tools: []`, the bridge's MCP server in `mcpServers`, `strictMcpConfig: true`, and `settingSources: []`,
+- `tools: []`, the SDK MCP server in `mcpServers`, `strictMcpConfig: true`, and `settingSources: []`,
 - `cwd` set to the agent's memory folder, which holds no `AGENTS.md` or `CLAUDE.md`. The SDK's built-in `cc-plugin-agents-md` plugin still loads with `settingSources: []`, as [plan-access/anthropic.md](../../../findings/plan-access/anthropic.md#question-1) shows,
 - `persistSession: false`, so each turn starts fresh and writes no session to disk,
 - `permissionMode: "dontAsk"`, so a call no hook allows is denied, and no prompt waits on a user,
@@ -20,7 +20,7 @@ The SDK's `total_cost_usd` is an estimate at API prices, not what a plan costs, 
 
 ## Tools
 
-Each turn serves the agent's MCP server over HTTP on a free loopback port, with `startMcpHttp`, and closes it when the turn ends. The SDK connects to it as an `http` server, as the [tools check](../../../findings/plan-access/anthropic.md#question-1) did.
+Each turn serves the agent's tools as the **SDK MCP server**, over HTTP on a free loopback port, with `startMcpHttp`, and closes it when the turn ends. It is apart from the [MCP server](../mcp-server.md) that the user connects to. The SDK connects to it as an `http` server, as the [tools check](../../../findings/plan-access/anthropic.md#question-1) did.
 
 The SDK's in-process `sdk` server type needs version 1 of the MCP SDK, and the bridge uses version 2. `query()` itself loads without version 1. npm still installs it, as a peer of the Agent SDK, but no bridge code loads it.
 

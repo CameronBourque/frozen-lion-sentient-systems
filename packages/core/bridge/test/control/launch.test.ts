@@ -20,10 +20,15 @@ async function launchSteps(front: FrontEnd, go = true): Promise<string[]> {
 		front,
 		control: {
 			ready: step("ready"),
+			connect: (kind) => {
+				calls.push(`connect ${kind}`);
+
+				return { ok: true };
+			},
 			start: () => Promise.resolve(step("start")()),
 			quit: (reason) => Promise.resolve(step(`quit: ${reason}`)()),
 		},
-		connect: step("connect"),
+		connect: step("connect game"),
 		setUp: () => Promise.resolve(step("setUp")()).then(() => go),
 		readKeys: step("readKeys"),
 	});
@@ -32,23 +37,27 @@ async function launchSteps(front: FrontEnd, go = true): Promise<string[]> {
 }
 
 describe("launch", () => {
-	test("in the console, connects before the setup, then reads keys and waits for Start", async () => {
-		expect(await launchSteps(frontEnd(true, CONSOLE))).toEqual(["connect", "ready", "setUp", "readKeys"]);
+	test("in the console, connects to the game, is attached, and chooses the built-in agent before the setup, then reads keys and waits for Start", async () => {
+		expect(await launchSteps(frontEnd(true, CONSOLE))).toEqual(["connect game", "ready", "connect agent", "setUp", "readKeys"]);
 	});
 
 	test("in the console with --end-turn-only, reads keys and starts at once", async () => {
-		expect(await launchSteps(frontEnd(true, { ...CONSOLE, endTurnOnly: true }))).toEqual(["connect", "ready", "setUp", "readKeys", "start"]);
+		expect(await launchSteps(frontEnd(true, { ...CONSOLE, endTurnOnly: true }))).toEqual(["connect game", "ready", "connect agent", "setUp", "readKeys", "start"]);
 	});
 
 	test("without a terminal, connects and starts with no keys", async () => {
-		expect(await launchSteps(frontEnd(false, CONSOLE))).toEqual(["connect", "ready", "setUp", "start"]);
+		expect(await launchSteps(frontEnd(false, CONSOLE))).toEqual(["connect game", "ready", "connect agent", "setUp", "start"]);
 	});
 
-	test("with --window, only connects, since the window is attached once the control API listens", async () => {
-		expect(await launchSteps(frontEnd(true, { ...CONSOLE, window: true }))).toEqual(["connect", "setUp"]);
+	test("with --window, only connects to the game, since the window is attached once the control API listens and chooses its own connection", async () => {
+		expect(await launchSteps(frontEnd(true, { ...CONSOLE, window: true }))).toEqual(["connect game", "setUp"]);
+	});
+
+	test("with --mcp, chooses MCP before the setup", async () => {
+		expect(await launchSteps(frontEnd(true, { ...CONSOLE, mcp: true }))).toEqual(["connect game", "ready", "connect mcp", "setUp", "start"]);
 	});
 
 	test("quits once the person leaves the picker, with no keys and no run", async () => {
-		expect(await launchSteps(frontEnd(true, CONSOLE), false)).toEqual(["connect", "ready", "setUp", "quit: The picker was closed"]);
+		expect(await launchSteps(frontEnd(true, CONSOLE), false)).toEqual(["connect game", "ready", "connect agent", "setUp", "quit: The picker was closed"]);
 	});
 });

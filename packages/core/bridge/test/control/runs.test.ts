@@ -10,7 +10,7 @@ import { modelClientRunner } from "../../src/agents/runners/model-client-runner.
 import type { AgentRunner } from "../../src/agents/runners/shared.js";
 import { type Config, DEFAULT_LIMITS, NO_PRICE } from "../../src/config.js";
 import { actionsFor } from "../../src/control/actions.js";
-import { type ControlContext, type RunStatus, createControl } from "../../src/control/runs.js";
+import { type Connection, type ControlContext, type RunStatus, createControl } from "../../src/control/runs.js";
 import type { CoreEvent } from "../../src/events.js";
 import { Logger } from "../../src/log.js";
 import type { FactsResult } from "../../src/model/model-facts.js";
@@ -80,7 +80,7 @@ function pickedConfig(): Config {
 
 interface Options {
 	config?: Config;
-	mcp?: boolean;
+	connection?: Connection;
 	endTurnOnly?: boolean;
 	turns?: number;
 	providers?: ProviderDef[];
@@ -90,12 +90,12 @@ interface Options {
 }
 
 // A control whose exit is a mock, and that exits after each stop unless the
-// options say not to. Its front end is attached unless the options say not
-// to.
-function control({ config = configWithKeys({}), mcp = false, endTurnOnly = true, turns, providers = readyOpenAi(), facts = NO_FACTS, exitAfterStop = true, ready = true }: Options = {}): { control: ReturnType<typeof createControl>; exit: ReturnType<typeof vi.fn>; context: ControlContext } {
+// options say not to. Its front end is attached, and the built-in agent
+// connected, unless the options say not to.
+function control({ config = configWithKeys({}), connection = "agent", endTurnOnly = true, turns, providers = readyOpenAi(), facts = NO_FACTS, exitAfterStop = true, ready = true }: Options = {}): { control: ReturnType<typeof createControl>; exit: ReturnType<typeof vi.fn>; context: ControlContext } {
 	const exit = vi.fn();
 	const context: ControlContext = {
-		started: { config, path: path.join(root, "sentient-systems.yaml"), mcp, endTurnOnly, turns },
+		started: { config, path: path.join(root, "sentient-systems.yaml"), endTurnOnly, turns },
 		client,
 		logger,
 		knowledge: new Map(),
@@ -111,6 +111,10 @@ function control({ config = configWithKeys({}), mcp = false, endTurnOnly = true,
 
 	if (ready) {
 		runs.ready();
+	}
+
+	if (connection !== "none") {
+		runs.connect(connection);
 	}
 
 	return { control: runs, exit, context };
@@ -143,15 +147,15 @@ test("with --end-turn-only, a run ends each turn with force and calls no model",
 	expect(exit).not.toHaveBeenCalled();
 });
 
-test("with --mcp and --end-turn-only, no setup is applied and no agent plays", async () => {
-	const { control: runs } = control({ mcp: true });
+test("with the MCP connection, a start plays no agent, also with --end-turn-only", async () => {
+	const { control: runs } = control({ connection: "mcp" });
 
 	await runs.start();
 	runs.onEvent(TURN_3);
 	await new Promise((resolve) => setTimeout(resolve, 20));
 
 	expect(sent()).toEqual([]);
-	expect(runs.status()).toMatchObject({ setup: "none", mode: undefined });
+	expect(runs.status()).toMatchObject({ phase: "idle", actions: { start: { acts: false, reason: "The MCP client plays the turns" } } });
 });
 
 test("an applied setup plays the turns, and warns that no spending limit is set", async () => {
@@ -635,7 +639,65 @@ describe("actions", () => {
 		await runs.start();
 		runs.pause();
 
-		expect(actions).toEqual([actionsFor({ session: "ready", phase: "running", setup: "applied", signIn: "none" }), actionsFor({ session: "ready", phase: "paused", setup: "applied", signIn: "none" })]);
+		expect(actions).toEqual([actionsFor({ session: "ready", connection: "agent", phase: "running", setup: "applied", signIn: "none" }), actionsFor({ session: "ready", connection: "agent", phase: "paused", setup: "applied", signIn: "none" })]);
+	});
+});
+
+describe("connection", () => {
+	test("is none until a connect, and each switch logs and sends the status once", () => {
+		const info = vi.spyOn(logger, "info");
+		const { control: runs } = control({ connection: "none" });
+		const connections: Connection[] = [];
+
+		expect(runs.status().connection).toBe("none");
+
+		runs.onStatus(({ connection }) => connections.push(connection));
+
+		expect(runs.connect("mcp")).toEqual({ ok: true });
+		expect(runs.connect("mcp")).toEqual({ ok: true });
+		expect(runs.connect("agent")).toEqual({ ok: true });
+		expect(runs.toMainMenu()).toEqual({ ok: true });
+		expect(connections).toEqual(["mcp", "agent", "none"]);
+		expect(info).toHaveBeenCalledWith("connection", expect.any(String), { connection: "mcp" });
+	});
+
+	test("the Main menu keeps the applied setup for the next built-in agent", async () => {
+		const { control: runs } = control({ config: pickedConfig(), endTurnOnly: false });
+
+		await runs.applySetup(CHOICE, { save: false });
+		runs.toMainMenu();
+
+		expect(runs.status()).toMatchObject({ setup: "applied", actions: { start: { acts: false, reason: "No connection is chosen" } } });
+
+		runs.connect("agent");
+
+		expect(runs.status()).toMatchObject({ setup: "applied", model: { id: "model-a" }, actions: { start: { acts: true } } });
+	});
+
+	test.each([["running", (): void => undefined], ["paused", (runs: ReturnType<typeof createControl>): void => runs.pause()]] as const)("refuses a switch while the run is %s, and changes nothing", async (_phase, hold) => {
+		const { control: runs } = control({ exitAfterStop: false });
+
+		await runs.start();
+		hold(runs);
+
+		expect(runs.connect("mcp")).toEqual({ ok: false, error: "A run plays" });
+		expect(runs.toMainMenu()).toEqual({ ok: false, error: "A run plays" });
+		expect(runs.status().connection).toBe("agent");
+		await runs.stop("x was pressed");
+	});
+
+	test("refuses the Main menu while it is open, and a switch while launching", () => {
+		expect(control({ connection: "none" }).control.toMainMenu()).toEqual({ ok: false, error: "No connection is chosen" });
+		expect(control({ connection: "none", ready: false }).control.connect("agent")).toEqual({ ok: false, error: "The bridge is starting" });
+	});
+
+	test("with MCP, refuses the limits and the setup with the reason", async () => {
+		const { control: runs } = control({ config: pickedConfig(), endTurnOnly: false, connection: "mcp" });
+		const reason = "The MCP client plays the turns";
+
+		expect(runs.setLimits({ costPerSession: 5 }, { save: false })).toEqual({ ok: false, errors: [reason] });
+		expect(await runs.applySetup(CHOICE, { save: false })).toEqual({ ok: false, errors: [reason], problems: {} });
+		expect(await runs.signIn("openai", { keep: false })).toEqual({ ok: false, error: reason });
 	});
 });
 
@@ -645,7 +707,9 @@ describe("status", () => {
 		const phases: string[] = [];
 		const noLimits = { values: { turnsPerSession: -1, tokensPerTurn: -1, tokensPerSession: -1, costPerTurn: -1, costPerSession: -1 }, counted: { turnsPerSession: 0, tokensPerSession: 0, costPerSession: 0 }, overrides: [] };
 
-		expect(runs.status()).toEqual({ session: "ready", game: "connected", phase: "idle", setup: "applied", signIn: "none", actions: actionsFor({ session: "ready", phase: "idle", setup: "applied", signIn: "none" }), model: undefined, mode: "end-turn-only", turn: undefined, limits: noLimits });
+		const actions = actionsFor({ session: "ready", connection: "agent", phase: "idle", setup: "applied", signIn: "none" });
+
+		expect(runs.status()).toEqual({ session: "ready", game: "connected", connection: "agent", phase: "idle", setup: "applied", signIn: "none", actions, model: undefined, mode: "end-turn-only", turn: undefined, limits: noLimits });
 
 		runs.onStatus(({ phase }) => phases.push(phase));
 		await runs.start();

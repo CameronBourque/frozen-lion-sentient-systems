@@ -7,7 +7,7 @@ The order the bridge launches in for every front end, and which front end starts
 `launch` in `src/control/launch.ts` runs the same steps for every front end, in this order:
 
 1. It connects to the game, and starts the MCP server with `--mcp` or the [control API](control/control-api.md) with `--window`.
-2. It attaches the console, with `ready()`. The window is attached later, once the control API listens, as the [session](control/session.md) says.
+2. It attaches the console, with `ready()`, and chooses the console's [connection](control/session.md#connection): MCP with `--mcp`, and the built-in agent otherwise. The window is attached later, once the control API listens, as the [session](control/session.md) says, and chooses its own connection.
 3. It applies the setup at launch, with `setUpAtLaunch` in the [picker](../picker/menus.md). When the person leaves the picker, it quits the bridge.
 4. It starts the console's key reader, when the console reads keys.
 5. It starts a run, only where nobody can press **Start**: with no terminal, `--turns`, or `--mcp`, as [Without a terminal](#without-a-terminal) says. `--end-turn-only` starts one at once too, also in the console. The console and the window wait idle for **Start**.

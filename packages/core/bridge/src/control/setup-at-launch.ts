@@ -12,8 +12,8 @@ import type { Control } from "./runs.js";
 
 // ask is undefined when no terminal can ask.
 export interface LaunchSetup {
-	control: Pick<Control, "applySetup" | "signIn">;
-	started: { config: Config; path: string; mcp: boolean; endTurnOnly: boolean; window: boolean };
+	control: Pick<Control, "applySetup" | "signIn" | "status">;
+	started: { config: Config; path: string; endTurnOnly: boolean };
 	ask: Ask | undefined;
 	providers: ProviderDef[];
 	facts: () => Promise<FactsResult>;
@@ -34,21 +34,23 @@ async function applySavedSetup({ control, started: { config, path }, providers, 
 	}
 }
 
-// With --end-turn-only, the control layer applies its setup as it is made.
-// With --mcp, the MCP client plays the turns, so a model playing them too
-// would act on the same turn and cost model calls. The window applies its own
-// setups. Returns false when the person leaves the picker, with Quit or
+// Sets up only the built-in agent. With the MCP connection, the MCP client
+// plays the turns, so a model playing them too would act on the same turn and
+// cost model calls. With no connection, the window chooses one and applies its
+// own setups. With --end-turn-only, the control layer applies its setup as it
+// is made. Returns false when the person leaves the picker, with Quit or
 // Ctrl+C.
 export async function setUpAtLaunch(launch: LaunchSetup): Promise<boolean> {
 	const { started, ask, logger } = launch;
+	const { connection } = launch.control.status();
 
-	if (started.mcp) {
-		logger.info("agents_off", "Agents won't play their turns, because the MCP client plays them with --mcp", { reason: "mcp" });
+	if (connection === "mcp") {
+		logger.info("agents_off", "Agents won't play their turns, because the MCP client plays them", { reason: "mcp" });
 
 		return true;
 	}
 
-	if (started.endTurnOnly || started.window) {
+	if (connection === "none" || started.endTurnOnly) {
 		return true;
 	}
 

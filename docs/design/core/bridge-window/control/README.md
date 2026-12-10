@@ -4,7 +4,7 @@ The bridge code that the window and the console share, and the localhost API tha
 
 | File | Covers |
 | --- | --- |
-| [session.md](session.md) | The bridge session and the game link, apart from the run's phase |
+| [session.md](session.md) | The bridge session, the game link, and the connection, apart from the run's phase |
 | [actions.md](actions.md) | Which calls act now, and the reason for each one that doesn't |
 | [runs.md](runs.md) | How **Start**, **Stop**, and **Quit** start, end, and resume runs |
 | [setup.md](setup.md) | The applied setup that the next start plays, the setup form over the setup module, the API key, and the ChatGPT sign-in |
@@ -17,8 +17,9 @@ The bridge code that the window and the console share, and the localhost API tha
 
 The control layer has these calls:
 
-- `status()`, a snapshot: the [session](session.md), the game link, the run's phase (`idle`, `running`, `paused`, or `stopping`), the [setup state](setup.md#applied-setup), the [sign-in state](setup.md#sign-in), the [actions](actions.md), the applied setup's model and run mode, the turn, and the [limits](limits.md#status) with the session's count toward them,
+- `status()`, a snapshot: the [session](session.md), the game link, the [connection](session.md#connection), the run's phase (`idle`, `running`, `paused`, or `stopping`), the [setup state](setup.md#applied-setup), the [sign-in state](setup.md#sign-in), the [actions](actions.md), the applied setup's model and run mode, the turn, and the [limits](limits.md#status) with the session's count toward them,
 - `ready()`, which marks the front end attached, as the [session](session.md) describes,
+- `connect(kind)`, which chooses the built-in agent or MCP, and `toMainMenu()`, which chooses neither, as the [connection](session.md#connection) describes,
 - `applySetup(choice, { save })`, which checks a [setup choice](../../picker/setup-module.md#check) and applies it for the next start, as the [applied setup](setup.md#applied-setup) describes,
 - `signIn(provider, { keep })`, which saves `keep` to the config file and signs in to the provider's plan, as [sign-in](setup.md#sign-in) describes,
 - `start()`, which starts a run from the turn in progress, as [runs.md](runs.md) describes,

@@ -12,7 +12,7 @@ A game load cancels the running turns and resets the agents, as [game-load.md](.
 
 The agents play in any run mode with a [runner](README.md#runners). With no model, or without a terminal when the saved model can't play in its run mode, the bridge logs `agents_off` once and plays no turns.
 
-With `--mcp`, the bridge skips the [picker](../../core/picker/README.md), logs `agents_off`, and plays no turns, because the MCP client plays them. A model playing too would act on the same turn and cost model calls.
+With the MCP [connection](../../core/bridge-window/control/session.md#connection), the bridge skips the [picker](../../core/picker/README.md) at launch, starts no run, and plays no turns, because the MCP client plays them. A model playing too would act on the same turn and cost model calls.
 
 ## Decisions
 

@@ -9,6 +9,8 @@ The names for the core mod, the bridge, the tuner, and the bridge window. Part o
 | Bridge | The external TypeScript program that connects to the tuner, runs the agent loop, and stores agent memory. It ships as one executable, and it is part of core | [bridge.md](../design/core/bridge.md) |
 | Bridge session | One run of the bridge, from its launch to its exit. Its status is `launching`, `ready`, or `quitting`, apart from the run's phase | [control/session.md](../design/core/bridge-window/control/session.md) |
 | Bridge window | The Tauri app that shows the bridge in a window and starts the bridge as its sidecar | [bridge-window/](../design/core/bridge-window/README.md) |
+| Built-in agent | The agent that the bridge runs itself, with the applied setup's model. One of the two connections | [control/session.md](../design/core/bridge-window/control/session.md#connection) |
+| Connection | Who plays the turns: the built-in agent, or an MCP client that the user prompts. It is none while the bridge's **Main menu** asks | [control/session.md](../design/core/bridge-window/control/session.md#connection) |
 | Control layer | The bridge code in `src/control/` that the bridge window and the console both call to set up, start, and stop runs | [control/README.md](../design/core/bridge-window/control/README.md) |
 | Core | The core mod and the bridge together. They are one package, `packages/core`, with one version. Core is the only code that talks to the game | [core/](../design/core/README.md) |
 | Core API | What core offers the feature mods. Feature mods reach the game only through it | [architecture.md](../design/architecture.md#core-boundary) |
@@ -21,10 +23,13 @@ The names for the core mod, the bridge, the tuner, and the bridge window. Part o
 | Load signal | The tagged lines the core mod prints during a load: `LOAD_READY` when the loading screen shows its button, and `GAME_READY <turn>` after the click | [design/core/mod/lines.md](../design/core/mod/lines.md#load-signal) |
 | Log record | One entry in the bridge's log: the time, the level, a fixed event name, a message, and any fields. A log file holds one record on each line, as JSON | [logs.md](../design/core/logs.md) |
 | Lua state | One Lua environment in the running game, such as `InGame` or `GameCore_Tuner`. The tuner lists the states and runs Lua in one of them. Use "context" only for the `.modinfo` `Context` attribute | [lua/contexts.md](../findings/lua/contexts.md) |
+| Main menu | The bridge's first screen, in the window and the console, where the user chooses the connection. Not the game's main menu | [control/session.md](../design/core/bridge-window/control/session.md#connection) |
 | Marker wrapper | The Lua the tuner client puts around each command. It prints `@@ss:begin:<id>` and `@@ss:end:<id>:<result>`, so the bridge knows which output belongs to which command | [tuner/commands.md](../findings/tuner/commands.md#probe-results) |
+| MCP server | The bridge's MCP tools, served over local HTTP for an MCP client that the user runs, such as Claude Code. Always the one the user connects to | [mcp-server.md](../design/core/mcp-server.md) |
 | Request function | A game function, such as `UnitManager.RequestOperation`, that asks the engine to do an action. The engine checks that the action is legal | [game-api.md](../findings/game-api.md) |
 | Run mode | How agents reach a model: an API key, a subscription token, or a provider's agent SDK, and later a provider's CLI. The picker asks for it first | [run-modes/](../design/core/run-modes/README.md) |
 | Sidecar | A program that a Tauri app bundles and starts as a child process. The bridge window starts the bridge as one | [bridge-window/](../design/core/bridge-window/README.md#parts) |
+| SDK MCP server | The short-lived MCP server that the Agent SDK runner starts for each turn, hidden from the user. Always named with the SDK prefix | [run-modes/anthropic-agent-sdk-runner.md](../design/core/run-modes/anthropic-agent-sdk-runner.md) |
 | Single executable application (SEA) | Node's way to build one executable that holds the Node runtime and a bundled program. The bridge ships as one | [build-tooling.md](../findings/build-tooling.md) |
 | Tuner | The debug server inside the game. FireTuner and the bridge connect to it over TCP | [tuner/setup.md](../findings/tuner/setup.md) |
 | Turn signal | The tagged line that the core mod prints when a human player's turn starts, such as `[SENTIENTSYSTEMS] AGENT_TURN 0 54` | [architecture.md](../design/architecture.md#turn-signal) |
