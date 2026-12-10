@@ -39,7 +39,7 @@ The `#` column sets the order, and a step's file has no number. A step is one pu
 | 11 | Session limits | Limits counted over the session, the run limits renamed to session limits, a turn count in the config file, and saving limits | `feat(core): count limits over the session and save them` | Done. See [control.md](done/control.md#session-limits) |
 | 12 | Keep me signed in | The setting, plan tokens in memory only, the sign-in as a setup action, and the console's question | `feat(core): ask before keeping a ChatGPT sign-in` | Done. See [setup.md](done/setup.md#keep-me-signed-in) |
 | 13 | [Connection](connection.md) | The built-in agent or MCP, chosen while the bridge runs, and the MCP server's state | `feat(core): choose the built-in agent or MCP while the bridge runs` | |
-| 14 | [MCP client formats](mcp-formats.md) | The MCP configuration in each client's format | `feat(core): give the MCP configuration for more clients` | |
+| 14 | [MCP configuration formats](mcp-formats.md) | The MCP configuration in each file format that clients read | `feat(core): give the MCP configuration in more formats` | |
 | 15 | [Launch flags](launch-flags.md) | Drop `--turns`, `--mcp`, and runs with no terminal, and hide `--end-turn-only` | `feat(core)!: drop --turns, --mcp, and runs with no terminal` | |
 | 16 | [Window routes](window-routes.md) | Setup, connection, sign-in, and saved limits over the control API | `feat(core): set up the agent over the control API` | |
 | 17 | [App shell](app-shell.md) | The Tauri app, its sidecar, the tray, the Rust pins, and the build script | `feat(core): add the bridge window app` | |
@@ -61,11 +61,11 @@ These steps depend on others:
 
 - The setup command needs the setup module and the actions in the status. No start at launch and keep me signed in need the setup command.
 - Session limits need the actions in the status.
-- The connection needs no start at launch. The MCP client formats need the connection. The launch flags need the connection and session limits.
+- The connection needs no start at launch. The MCP configuration formats need the connection. The launch flags need the connection and session limits.
 - The window routes need session limits, keep me signed in, and the connection.
 - The app shell needs only the control API, so it can run beside the steps before it. App CI follows it.
-- The window main screen needs app CI and the actions in the status. The window sidebar needs the main screen and the window routes, and the window main menu and window setup follow it in order. The window main menu also needs the MCP client formats.
-- The full-screen console layout needs the launch flags. The console log pane, the console header, the console screens, and the console main menu follow it in order. The console main menu also needs the MCP client formats. They need none of the window steps, so they can run beside them.
+- The window main screen needs app CI and the actions in the status. The window sidebar needs the main screen and the window routes, and the window main menu and window setup follow it in order. The window main menu also needs the MCP configuration formats.
+- The full-screen console layout needs the launch flags. The console log pane, the console header, the console screens, and the console main menu follow it in order. The console main menu also needs the MCP configuration formats. They need none of the window steps, so they can run beside them.
 - The installer needs app CI, and the gate needs every step before it.
 
 ## Commits and pull requests

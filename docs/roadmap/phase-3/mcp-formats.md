@@ -1,16 +1,16 @@
-# MCP client formats
+# MCP configuration formats
 
-Give the MCP configuration in the format of each MCP client a user may run, so the front ends can switch between them. Part of [phase 3](README.md).
+Give the MCP configuration in each file format that MCP clients read, so the front ends can switch between them. Part of [phase 3](README.md).
 
 ## Tasks
 
-1. **Formats.** Add a row to the formats table in `src/mcp/configuration.ts` for each MCP client whose settings differ from Claude Code's, such as Codex's TOML.
+1. **Formats.** Add a row to the formats table in `src/mcp/configuration.ts` for each file format that MCP clients read beside JSON, such as TOML. Name each row for its file type, not for a client.
 
-   Take each format from the client's own docs, and link them in the design. Commit: `feat(core): give the MCP configuration for more clients`.
+   Take each format's shape from the docs of a client that reads it, and link them in the design. Commit: `feat(core): give the MCP configuration in more formats`.
 
 ## Done when
 
-Tests cover each format's text for a URL. In a running game, an MCP client other than Claude Code connects with its configuration from the status, moves a unit, and ends the turn.
+Tests cover each format's text for a URL. In a running game, an MCP client that reads a format other than JSON connects with its configuration from the status, moves a unit, and ends the turn.
 
 ## Record
 
