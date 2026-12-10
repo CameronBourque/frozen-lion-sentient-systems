@@ -42,3 +42,17 @@ It made the bridge connect to the game before its setup in every front end, and 
 - Tests cover each front end's launch steps, the console waiting for **Start**, `--end-turn-only` starting at once with keys or not, the window waiting even with `--end-turn-only`, and leaving the picker.
 - On 2026-12-09, in a running game on a subscription token, the console connected while the picker asked, then showed `idle` on turn 1 with `[s] Start` and played nothing. With a turn count of 1, `s` played turn 1 and went `idle` with the bridge open.
 - With `--end-turn-only`, a run started with no key before the tuner connected. It waited for the game, and the connect's resync started turn 2.
+
+## Keep me signed in
+
+Pull request: feat(core): ask before keeping a ChatGPT sign-in.
+
+It made the ChatGPT sign-in a setup action that both front ends call, and it asks once whether to keep the plan's tokens on disk. Without that answer, the tokens stay in memory, and you sign in on each start.
+
+- `keepPlanSignIn` and why it has a blank value are in [design/core/settings.md](../../../design/core/settings.md). The tokens kept in memory, and the start that removes tokens that aren't kept, are in [design/core/run-modes/subscription-token.md](../../../design/core/run-modes/subscription-token.md).
+- `signIn`, `signInToPlan`, the status's `signIn`, and the checkbox are in [design/core/bridge-window/setup.md](../../../design/core/bridge-window/setup.md#sign-in), and the `sign-in` action in [design/core/bridge-window/control.md](../../../design/core/bridge-window/control.md#actions).
+- The question in the console's picker is in [design/core/picker/sign-in.md](../../../design/core/picker/sign-in.md#browser-sign-in), and `run({ keep })` in [design/core/run-modes/providers.md](../../../design/core/run-modes/providers.md).
+- The step found that a blank setting keeps no tokens on disk, so the picker asks whenever the setting is blank, not only before the browser opens.
+- Tests cover each value of `keepPlanSignIn`, a sign-in and a refresh that save no tokens, a start that removes saved tokens, a change from `true` to `false`, the `sign-in` action's refusals, and the question, the saved answer, and Ctrl+C in the picker.
+- No live sign-in to a ChatGPT plan has checked it yet.
+- The step split `design/core/picker.md` and `design/core/run-modes.md` into folders, since each was near the length limit.
