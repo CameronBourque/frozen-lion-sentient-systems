@@ -22,7 +22,7 @@ The connection says who plays the turns: `agent`, the built-in agent, or `mcp`, 
 
 `mcpServer` in the status says whether the [MCP server](../../mcp-server.md) serves over HTTP. `mcpServer(port, toolContext, onChange)` in `src/control/mcp-server.ts` starts and closes it, for the local player.
 
-- It is `off` until the connection becomes `mcp`, then `starting`, then `serving` with the `url`, or `failed` with the `reason`, such as a taken port.
+- It is `off` until the connection becomes `mcp`, then `starting`, then `serving` with the `url` and the [MCP configurations](../../mcp-server.md), or `failed` with the `reason`, such as a taken port.
 - It goes back to `off` when the connection leaves `mcp`, and the server closes. The bridge closes it before it exits, so no request is cut off mid-reply.
 - `connect` and `toMainMenu` return before the server starts or closes, and status events report each state.
 - Each start and close runs after the one before, so a close frees the port before the next start listens on it. A start that a switch away overtook starts nothing, and a server that started after the switch closes without showing `serving`.

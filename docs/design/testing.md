@@ -59,7 +59,7 @@ A live test checks a tool or the core mod in a running game. Claude Code calls t
 2. Run `npm run mcp` at the repo root.
 3. Open Claude Code at the repo root. `.mcp.json` points it at `http://127.0.0.1:4320/mcp`, the default `mcpPort`. Claude Code asks once before it uses the server.
 
-With another `mcpPort` in the [config file](core/settings.md), change the URL in `.mcp.json` too. A probe script is still the way to test Lua that no tool runs yet.
+With another `mcpPort` in the [config file](core/settings.md), change the URL in `.mcp.json` too. The status gives the [configuration](core/mcp-server.md) for the port the bridge serves. A probe script is still the way to test Lua that no tool runs yet.
 
 ## Playtests
 

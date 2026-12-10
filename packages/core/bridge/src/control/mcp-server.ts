@@ -1,13 +1,14 @@
 // Starts and closes the MCP server as the connection switches, and reports
 // its state. docs/design/core/bridge-window/control/session.md has the design.
 
+import { type McpConfiguration, mcpConfigurations } from "../mcp/configuration.js";
 import type { ToolContext } from "../mcp/context.js";
 import { type McpHttp, type McpHttpResult, startMcpHttp } from "../mcp/http.js";
 
 export type McpServerState =
 	| { state: "off" }
 	| { state: "starting" }
-	| { state: "serving"; url: string }
+	| { state: "serving"; url: string; configurations: McpConfiguration[] }
 	| { state: "failed"; reason: string };
 
 export type StartMcp = (port: number, context: ToolContext) => Promise<McpHttpResult>;
@@ -68,7 +69,7 @@ export function mcpServer(port: number, toolContext: ToolContext, onChange: () =
 			}
 
 			if (call === calls) {
-				setState(served.ok ? { state: "serving", url: served.http.url } : { state: "failed", reason: served.reason });
+				setState(served.ok ? { state: "serving", url: served.http.url, configurations: mcpConfigurations(served.http.url) } : { state: "failed", reason: served.reason });
 			}
 		});
 	};

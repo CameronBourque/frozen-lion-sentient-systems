@@ -52,6 +52,11 @@ How the bridge serves its tools over MCP: one server, reached in process by the 
   With this connection the client plays the turns, so the agent loop is off, as [turn-loop/](../agents/turn-loop/turn-signal.md) says.
 
   The SDK's handler builds a server for each request, so a server holds no state between calls. The bridge keeps its one tuner connection and its console logs, and every client shares them.
+- **Configuration.** `mcpConfigurations(url)` in `src/mcp/configuration.ts` gives the text that a user pastes into an MCP client's settings to reach the server. It has one entry for each file format, such as `json`, with its `format`, `label`, and `text`.
+
+  While the server serves, the [status](bridge-window/control/session.md#mcp-server-state) holds them, so both front ends show the same text.
+
+  The formats are rows of one table, in the order a front end lists them. Today the table has JSON, with the server's entry under `mcpServers`, named by `SERVER_NAME`. A test checks that the repo's `.mcp.json` matches it at the default `mcpPort`.
 - **Local only.** The HTTP server listens on `127.0.0.1`, so no other machine reaches it. The Host and Origin checks from `@modelcontextprotocol/node` refuse any other host name or web origin with a `403`, so a web page can't reach the tools through DNS rebinding. Any path but `/mcp` gets a `404`.
 - **Taken port.** If the port is taken, the bridge logs `mcp_failed` as a warning, the status shows the server as `failed` with the reason, and the rest of the bridge runs on. A failed request logs `mcp_request_failed`.
 
@@ -70,4 +75,7 @@ How the bridge serves its tools over MCP: one server, reached in process by the 
 | `reason` is first in every action's schema, with a 200 character cap | A model writes the fields in schema order, so it gives the reason before it picks the action's fields. The narrator panel shows one sentence, as [narration-and-messaging.md](../agents/narration-and-messaging.md) says |
 | An action's success returns what it changed | The game finishes some actions after the call returns, such as a move, so the result waits for the effect. The model doesn't read the whole state again to see it. See [changes.md](mod/actions/changes.md) |
 | A taken port shows in the status as `failed`, and the bridge runs on without HTTP | The tuner connection and the logs still work. The reason names the port to change, and the front end shows it where the user chose MCP |
+| The bridge writes each client's configuration, and the status holds it | The server knows its own URL and name, so the text can't name a port it doesn't serve. Both front ends show and copy the same text, so neither builds it |
+| The configurations are a list of file formats, not one text | Clients read different file formats, so the user picks theirs. A new format is a new row, and no front end or status field changes |
+| A format is named for its file type, not for a client | Many clients read the same file type, and new clients keep coming. A row for each file type stays few, and the user knows which one their client reads |
 | The HTTP server runs only while the connection is MCP | A port stays open only while a client is meant to use it. The built-in agent reaches the tools in process, so it needs no port |

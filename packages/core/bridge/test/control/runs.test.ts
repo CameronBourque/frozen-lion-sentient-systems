@@ -11,6 +11,7 @@ import type { AgentRunner } from "../../src/agents/runners/shared.js";
 import { type Config, DEFAULT_LIMITS, NO_PRICE } from "../../src/config.js";
 import { actionsFor } from "../../src/control/actions.js";
 import type { StartMcp } from "../../src/control/mcp-server.js";
+import { mcpConfigurations } from "../../src/mcp/configuration.js";
 import { type Connection, type ControlContext, type RunStatus, createControl } from "../../src/control/runs.js";
 import type { CoreEvent } from "../../src/events.js";
 import { Logger } from "../../src/log.js";
@@ -92,6 +93,7 @@ interface Options {
 }
 
 const MCP_URL = "http://127.0.0.1:3000/mcp";
+const SERVING: RunStatus["mcpServer"] = { state: "serving", url: MCP_URL, configurations: mcpConfigurations(MCP_URL) };
 
 // Serves at MCP_URL with no port, and records each close.
 function fakeMcp(): { startMcp: StartMcp; close: ReturnType<typeof vi.fn> } {
@@ -722,11 +724,11 @@ describe("MCP server", () => {
 
 		runs.onStatus(({ mcpServer }) => states.push(mcpServer));
 		runs.connect("mcp");
-		await vi.waitFor(() => expect(runs.status().mcpServer).toEqual({ state: "serving", url: MCP_URL }));
+		await vi.waitFor(() => expect(runs.status().mcpServer).toEqual(SERVING));
 		runs.connect("agent");
 		await vi.waitFor(() => expect(close).toHaveBeenCalledOnce());
 
-		expect(states).toEqual([{ state: "starting" }, { state: "serving", url: MCP_URL }, { state: "off" }]);
+		expect(states).toEqual([{ state: "starting" }, SERVING, { state: "off" }]);
 	});
 
 	test("reports a server that can't start, and starts again from the Main menu", async () => {
@@ -736,7 +738,7 @@ describe("MCP server", () => {
 		await vi.waitFor(() => expect(runs.status().mcpServer).toEqual({ state: "failed", reason: "Port 3000 is taken" }));
 		runs.toMainMenu();
 		runs.connect("mcp");
-		await vi.waitFor(() => expect(runs.status().mcpServer).toEqual({ state: "serving", url: MCP_URL }));
+		await vi.waitFor(() => expect(runs.status().mcpServer).toEqual(SERVING));
 	});
 
 	test("closes before the bridge exits", async () => {

@@ -5,10 +5,12 @@ import { expect, test, vi } from "vitest";
 import { type McpServerState, type StartMcp, mcpServer } from "../../src/control/mcp-server.js";
 import { Logger } from "../../src/log.js";
 import type { ToolContext } from "../../src/mcp/context.js";
+import { mcpConfigurations } from "../../src/mcp/configuration.js";
 import type { McpHttpResult } from "../../src/mcp/http.js";
 import type { TunerClient } from "../../src/tuner/client.js";
 
 const URL = "http://127.0.0.1:3000/mcp";
+const SERVING: McpServerState = { state: "serving", url: URL, configurations: mcpConfigurations(URL) };
 
 // No test here calls a tool, so the context needs no game.
 function toolContext(): ToolContext {
@@ -35,7 +37,7 @@ test("starts on the port, then serves at its URL, and a close closes it", async 
 	await made.close();
 
 	expect(startMcp).toHaveBeenCalledWith(3000, expect.anything());
-	expect(states).toEqual([{ state: "starting" }, { state: "serving", url: URL }, { state: "off" }]);
+	expect(states).toEqual([{ state: "starting" }, SERVING, { state: "off" }]);
 	expect(close).toHaveBeenCalledOnce();
 });
 
@@ -63,7 +65,7 @@ test("a switch away and back before the start runs starts once", async () => {
 	await made.start();
 
 	expect(startMcp).toHaveBeenCalledOnce();
-	expect(states.at(-1)).toEqual({ state: "serving", url: URL });
+	expect(states.at(-1)).toEqual(SERVING);
 });
 
 test("a close while the server starts closes it once it listens, and keeps it off", async () => {
@@ -96,5 +98,5 @@ test("a close that fails warns, and the next start still runs", async () => {
 
 	expect(warn).toHaveBeenCalledWith("mcp_failed", "The MCP server failed: Error: socket hang up", { reason: "Error: socket hang up" });
 	expect(startMcp).toHaveBeenCalledTimes(2);
-	expect(states.at(-1)).toEqual({ state: "serving", url: URL });
+	expect(states.at(-1)).toEqual(SERVING);
 });
