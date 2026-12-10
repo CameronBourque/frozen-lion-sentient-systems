@@ -1,5 +1,5 @@
 // Every provider the bridge can use. Adding one is a new file and an entry
-// here. docs/design/core/run-modes.md has the design.
+// here. docs/design/core/run-modes/providers.md has the design.
 
 import type { Logger } from "../../log.js";
 import { anthropic } from "./anthropic.js";

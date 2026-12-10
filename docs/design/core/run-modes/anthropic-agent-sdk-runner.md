@@ -1,6 +1,6 @@
 # Anthropic Agent SDK runner
 
-How Anthropic's Claude agents play through `@anthropic-ai/claude-agent-sdk`, in the **Agent SDK** run mode. It is for that one mode, the only way to play on a Claude plan. The SDK runs its own tool loop, so it replaces the bridge's loop for a turn, as [runners](run-modes.md#runners) says. Part of [run modes](run-modes.md).
+How Anthropic's Claude agents play through `@anthropic-ai/claude-agent-sdk`, in the **Agent SDK** run mode. It is for that one mode, the only way to play on a Claude plan. The SDK runs its own tool loop, so it replaces the bridge's loop for a turn, as [runners](runners.md) says. Part of [run modes](README.md).
 
 ## Options
 
@@ -8,7 +8,7 @@ How Anthropic's Claude agents play through `@anthropic-ai/claude-agent-sdk`, in 
 
 - `systemPrompt` set to the system prompt, and a prompt stream that starts with the turn message, as [nudge](#nudge) says,
 - `tools: []`, the bridge's MCP server in `mcpServers`, `strictMcpConfig: true`, and `settingSources: []`,
-- `cwd` set to the agent's memory folder, which holds no `AGENTS.md` or `CLAUDE.md`. The SDK's built-in `cc-plugin-agents-md` plugin still loads with `settingSources: []`, as [plan-access/anthropic.md](../../findings/plan-access/anthropic.md#question-1) shows,
+- `cwd` set to the agent's memory folder, which holds no `AGENTS.md` or `CLAUDE.md`. The SDK's built-in `cc-plugin-agents-md` plugin still loads with `settingSources: []`, as [plan-access/anthropic.md](../../../findings/plan-access/anthropic.md#question-1) shows,
 - `persistSession: false`, so each turn starts fresh and writes no session to disk,
 - `permissionMode: "dontAsk"`, so a call no hook allows is denied, and no prompt waits on a user,
 - an `env` that holds only the sign-in the user picked, as [sign-in](#sign-in) says,
@@ -20,7 +20,7 @@ The SDK's `total_cost_usd` is an estimate at API prices, not what a plan costs, 
 
 ## Tools
 
-Each turn serves the agent's MCP server over HTTP on a free loopback port, with `startMcpHttp`, and closes it when the turn ends. The SDK connects to it as an `http` server, as the [tools check](../../findings/plan-access/anthropic.md#question-1) did.
+Each turn serves the agent's MCP server over HTTP on a free loopback port, with `startMcpHttp`, and closes it when the turn ends. The SDK connects to it as an `http` server, as the [tools check](../../../findings/plan-access/anthropic.md#question-1) did.
 
 The SDK's in-process `sdk` server type needs version 1 of the MCP SDK, and the bridge uses version 2. `query()` itself loads without version 1. npm still installs it, as a peer of the Agent SDK, but no bridge code loads it.
 
@@ -34,7 +34,7 @@ The log never copies the SDK's field. The label never holds the key, but CodeQL'
 
 ## Hooks
 
-The hooks are adapters. They play each call through the `beforeStep` and `afterCall` steps that every [runner](../agents/turn-loop/README.md#runners) shares, on a `TurnRun` from `startRun`, so the logs and the limits match the bridge's own loop:
+The hooks are adapters. They play each call through the `beforeStep` and `afterCall` steps that every [runner](../../agents/turn-loop/README.md#runners) shares, on a `TurnRun` from `startRun`, so the logs and the limits match the bridge's own loop:
 
 - **`PreToolUse`** calls `beforeStep`, which waits while the run is paused, and ends the run after an abort and denies the call. Otherwise it allows each of the bridge's tools and denies any other.
 
@@ -44,7 +44,7 @@ The hooks are adapters. They play each call through the `beforeStep` and `afterC
 
 A hook ends the run with `continue: false`. The SDK then sends a last result, which the runner reads before it reports the end, so the stopped round's output logs and counts, as [spend](#spend) says. The runner waits 5 seconds for it, then aborts the SDK and reports the end anyway.
 
-The runner reports the end, and `playTurn` ends the turn with force at a limit, as [runners](../agents/turn-loop/README.md#runners) says. An SDK error stops the turn.
+The runner reports the end, and `playTurn` ends the turn with force at a limit, as [runners](../../agents/turn-loop/README.md#runners) says. An SDK error stops the turn.
 
 ## Nudge
 
@@ -73,7 +73,7 @@ The price comes from the config file. On a Claude plan it stays unset, as with a
 
 The SDK runs the Claude Code binary, which signs in with `ANTHROPIC_API_KEY` when it is set, and with the user's claude.ai login when it isn't. The key wins, so a user with both would play on the key without knowing it.
 
-The mode's `planLogin` lets the user pick, as the [picker](picker/sign-in.md#plan-login) does for any provider:
+The mode's `planLogin` lets the user pick, as the [picker](../picker/sign-in.md#plan-login) does for any provider:
 
 - `label` is **Claude plan**.
 - `check` opens a session on the plan's environment and reads `accountInfo()`, with no model call. A Claude plan login has a `subscriptionType`.

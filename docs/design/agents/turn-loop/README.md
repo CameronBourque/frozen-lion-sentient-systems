@@ -51,7 +51,9 @@ An `AgentRunner` plays one turn's tool calls. Each runner has its own file in `s
 
 `runTurn({ agent, message, context }, signal)` takes the agent's system prompt and MCP tools, the turn message, and the turn limits. It returns how the turn ended.
 
-The runner only reports the end: an `end_turn` that went through, a turn limit, a session spending limit, a failed model call, or an aborted signal. `playTurn` acts on it, so each runner shares the forced end turn, the logs, and the cancel. [run-modes.md](../../core/run-modes.md#runners) says which run mode uses which runner.
+The runner only reports the end: an `end_turn` that went through, a turn limit, a session spending limit, a failed model call, or an aborted signal. `playTurn` acts on it, so each runner shares the forced end turn, the logs, and the cancel.
+
+[run-modes/runners.md](../../core/run-modes/runners.md) says which run mode uses which runner.
 
 Every runner plays each tool call through the same steps in `src/agents/runners/shared.ts`, on a `TurnRun` from `startRun`:
 
@@ -66,7 +68,7 @@ They also share the steps around the model's replies. `spendCall` adds a call to
 2. It runs the reply's tool calls in order through the MCP server, and sends each result back, marked as an error when the tool failed. A blocked `end_turn` goes back the same way, so the model resolves the blocker and tries again.
 3. It calls the model again with the reply and the results added, until an `end_turn` goes through. The calls after it in the same reply don't run, because it is then another player's turn.
 
-`anthropicAgentSdkRunner` plays a Claude turn through the Agent SDK's own loop, with hooks that keep the same limits, as [anthropic-agent-sdk-runner.md](../../core/anthropic-agent-sdk-runner.md) says.
+`anthropicAgentSdkRunner` plays a Claude turn through the Agent SDK's own loop, with hooks that keep the same limits, as [run-modes/anthropic-agent-sdk-runner.md](../../core/run-modes/anthropic-agent-sdk-runner.md) says.
 
 `endTurnOnlyRunner()` in `end-turn-only-runner.ts` calls no model. It calls `end_turn` with `force` through the MCP tools, as a model would, so the turn goes through the same `afterCall`, the same end, and the same [metrics line](../../evaluation/metrics-line.md).
 

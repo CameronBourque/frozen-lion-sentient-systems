@@ -1,5 +1,5 @@
 // Anthropic, in each run mode it supports.
-// docs/design/core/run-modes.md has the design.
+// docs/design/core/run-modes/providers.md has the design.
 
 import { createAnthropic } from "@ai-sdk/anthropic";
 import { z } from "zod";

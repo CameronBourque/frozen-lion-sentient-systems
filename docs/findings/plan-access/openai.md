@@ -39,7 +39,7 @@ None open.
 - **Tools.** Function and custom tools work. Image generation, file search, Code Interpreter, computer use, hosted MCP, and tool search don't.
 - **Models.** `GET https://api.openai.com/v1/models` with the token. The reply is a `models` array, and each entry has `slug`, `display_name`, and `visibility`. Keep each entry whose `visibility` is `list`. The page names no other field or value.
 - **Plans and limits.** The docs don't list which plans are eligible. They name Plus and Pro: a Plus plan's five-hour limit is shared by every app that uses the plan, and Pro has no five-hour limit. Source: [profiles-and-sessions](https://developers.openai.com/siwc/token-sharing-open-source/profiles-and-sessions).
-- **Prompt cache.** A plan reply reports the input tokens it read from the cache. The plan reads only the cache key in a `session-id` header and ignores the body's `prompt_cache_key`, as [subscription-token.md](../../design/core/subscription-token.md) says.
+- **Prompt cache.** A plan reply reports the input tokens it read from the cache. The plan reads only the cache key in a `session-id` header and ignores the body's `prompt_cache_key`, as [run-modes/subscription-token.md](../../design/core/run-modes/subscription-token.md) says.
 - **Errors.** `subscription_sharing_usage_limit_exceeded` (429), `subscription_sharing_usage_unavailable` (503), `subscription_sharing_user_not_eligible` (403), and `subscription_sharing_unsupported_capability` (400).
 
   A limit can arrive mid-stream as `response.failed`. The docs say not to guess a reset time from the code. Source: [errors-and-recovery](https://developers.openai.com/siwc/token-sharing-open-source/errors-and-recovery).

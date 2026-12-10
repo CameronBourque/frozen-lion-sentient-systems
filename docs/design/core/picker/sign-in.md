@@ -4,7 +4,7 @@ How the picker signs in to a plan: the plan login's **Sign-in** menu. Part of th
 
 ## Plan login
 
-A [run mode](../run-modes.md#providers) with a `planLogin` can play on a plan's own login, such as a Claude plan in the Agent SDK, or on the provider's API key. After the provider menu, `chooseSignIn` in `src/model/picker.ts` checks both:
+A [run mode](../run-modes/providers.md) with a `planLogin` can play on a plan's own login, such as a Claude plan in the Agent SDK, or on the provider's API key. After the provider menu, `chooseSignIn` in `src/model/picker.ts` checks both:
 
 - the plan, with the mode's `planLogin.check()`,
 - the key, with the `ready(config)` of the same provider's **API key** mode, so no provider needs its own key check.

@@ -12,7 +12,7 @@ It also returns the reply as the SDK's messages, reasoning included, which the a
 
 Each tool has a name, a description, and a JSON Schema for its input, as the MCP tools do. The client returns each tool call without running it.
 
-Each provider's API key mode, from `apiKeyMode` in `src/model/providers/api-key.ts`, builds the model for that provider: Anthropic, OpenAI, Google, or xAI, each through its `@ai-sdk/` package. [run-modes.md](run-modes.md#providers) has the provider files.
+Each provider's API key mode, from `apiKeyMode` in `src/model/providers/api-key.ts`, builds the model for that provider: Anthropic, OpenAI, Google, or xAI, each through its `@ai-sdk/` package. [run-modes/providers.md](run-modes/providers.md) has the provider files.
 
 It reads the API key from `providers` in the [config file](settings.md), which an environment variable fills when it is blank, and fails with the field to set when the key is empty or missing.
 
@@ -39,7 +39,7 @@ A refused request, a network error, or an answer of the wrong shape fails the wh
   After the last try, the failure gives the number of tries and the last error. It is marked `passing`, and the [agent loop](../agents/turn-loop/failure-handling.md#passing-failures) calls the model again after a longer wait.
 - **A failure that may pass** after the stream starts is marked `passing` too: an error the provider's package marks retryable, such as an overloaded server, or a dropped connection, which fetch reports as `terminated`.
 - **A refused credential**, 401 or 403, doesn't retry. It is marked `auth`, with the fix for the run mode in `ModelTarget`. An API key's fix names `providers.<provider>.apiKey` and its variable, and a plan's says to sign in again. The agent loop stops the turn.
-- **A plan's error codes** each have a kind, matched in the error's `responseBody`, which also holds a mid-stream `response.failed` frame. [subscription-token.md](subscription-token.md) lists them.
+- **A plan's error codes** each have a kind, matched in the error's `responseBody`, which also holds a mid-stream `response.failed` frame. [run-modes/subscription-token.md](run-modes/subscription-token.md) lists them.
 - **Any other error** is marked `other` and gives its message.
 
 ## Usage
@@ -56,7 +56,7 @@ The target's `cache` turns the key into the provider's own options, on the syste
 
 - **OpenAI** sends the key as its prompt cache key, in both run modes. OpenAI sends calls with the same key to the same cache, and calls without one can land on another cache and miss.
 
-  A ChatGPT plan ignores that key and gives each call a random one, so plan mode also sends the key as a `session-id` header, as Codex does. [subscription-token.md](subscription-token.md) has the check that found it.
+  A ChatGPT plan ignores that key and gives each call a random one, so plan mode also sends the key as a `session-id` header, as Codex does. [run-modes/subscription-token.md](run-modes/subscription-token.md) has the check that found it.
 - **Anthropic** caches only up to a breakpoint, so every call marks two. One on the system prompt caches it with the tools before it, which a turn's first call reads. One on the call caches up to its last message, which the next call in the turn reads.
 - **xAI** sends the key as its prompt cache key, as OpenAI does.
 - **Google** has none. Gemini caches repeated prompt starts on its own. Its explicit cache is a stored resource the bridge would create and pay to keep.

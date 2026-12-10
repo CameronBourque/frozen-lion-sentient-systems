@@ -1,5 +1,5 @@
 // The shape every provider has: the run modes it supports, and what each mode
-// does. docs/design/core/run-modes.md has the design.
+// does. docs/design/core/run-modes/providers.md has the design.
 
 import type { LanguageModel } from "ai";
 import type { AgentRunner } from "../../agents/runners/shared.js";

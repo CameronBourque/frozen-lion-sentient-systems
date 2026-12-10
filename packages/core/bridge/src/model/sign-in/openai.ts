@@ -1,6 +1,6 @@
 // Signs in to a ChatGPT plan through the browser, with PKCE and a callback on
 // 127.0.0.1, or uses the saved token when it still works.
-// docs/design/core/subscription-token.md has the design.
+// docs/design/core/run-modes/subscription-token.md has the design.
 
 import crypto from "node:crypto";
 import http from "node:http";

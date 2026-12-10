@@ -1,6 +1,6 @@
 // Checks the ID token from a ChatGPT sign-in: OpenAI's signature, and that it
-// was made for this sign-in. docs/design/core/subscription-token.md has the
-// design.
+// was made for this sign-in.
+// docs/design/core/run-modes/subscription-token.md has the design.
 
 import crypto from "node:crypto";
 import { z } from "zod";

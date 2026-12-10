@@ -1,6 +1,6 @@
-// Asks the user for the run mode, the provider, the model, and the effort, at
-// launch in a terminal and from the console. docs/design/core/run-modes.md
-// and docs/design/core/picker/menus.md have the design.
+// Asks for the run mode, the provider, the model, and the effort, at launch
+// in a terminal and from the console. docs/design/core/picker/menus.md and
+// docs/design/core/run-modes/run-mode-menu.md have the design.
 
 import type { Config, Provider } from "../config.js";
 import type { Ask } from "./menu.js";

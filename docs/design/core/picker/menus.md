@@ -15,7 +15,7 @@ When the bridge starts, `setUpAtLaunch` in `src/control/setup-at-launch.ts` sets
 
 `leave` names the last row of **Run mode** and **What now?**: **Quit** by default, or **Back**, which Esc chooses too. `config.model` stays the file's model, whose prices the list reads.
 
-In a terminal, `pickModel` first asks for the **Run mode**, starting on `from`'s mode, from `RUN_MODES` in `src/model/providers/provider.ts`, as [run-modes.md](../run-modes.md#picker) describes. It reads each menu's rows from the [setup module](setup-module.md). Then it asks these menus, each starting on `from`:
+In a terminal, `pickModel` first asks for the **Run mode**, starting on `from`'s mode, from `RUN_MODES` in `src/model/providers/provider.ts`, as [run-modes/run-mode-menu.md](../run-modes/run-mode-menu.md) describes. It reads each menu's rows from the [setup module](setup-module.md). Then it asks these menus, each starting on `from`:
 
 1. **Provider**, from the providers that can play in the run mode. With only one, the picker skips this menu, unless it needs a sign-in.
 2. **Model**, from the provider's list, by name, ID, and price. Any other mode shows no price and leaves it unset.
@@ -25,7 +25,7 @@ In a terminal, `pickModel` first asks for the **Run mode**, starting on `from`'s
    - `provider-default` and the model's levels, when OpenRouter lists them, with the level that `provider-default` means, such as `provider-default (high)`,
    - otherwise every level, but `none` only when reasoning can be turned off.
 
-   A model list that gives each model its efforts, as the [Agent SDK](../anthropic-agent-sdk-runner.md#models) does, takes the place of OpenRouter's list for that model.
+   A model list that gives each model its efforts, as the [Agent SDK](../run-modes/anthropic-agent-sdk-runner.md#models) does, takes the place of OpenRouter's list for that model.
 
 The model menu lists the provider's models from its own API, as [model-client.md](../model-client.md#model-lists) describes. It keeps only the models that OpenRouter lists with `tools`, and every model whose list gives its efforts, since only a mode that plays them gives them.
 
@@ -35,7 +35,7 @@ Once a new pick is applied, the bridge saves it and its run mode to `model` in t
 
 When the list fails, the picker logs a warning and asks what to do: pick another provider, or try again when only one can play, pick another run mode, use `from`, or leave.
 
-The first row is never `from`, and `from` is a row only when it can play in its own [run mode](../run-modes.md#picker), which the row names.
+The first row is never `from`, and `from` is a row only when it can play in its own [run mode](../run-modes/run-mode-menu.md), which the row names.
 
 Without a terminal, the bridge plays the saved model in its saved run mode, `model.mode`, and never in another. `savedModelWarning` gives the reason it can't: no model is picked, the provider has no such mode, or the mode's `ready` fails, such as no API key or no saved plan token.
 

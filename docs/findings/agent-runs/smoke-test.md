@@ -65,7 +65,7 @@ The agent took 644 actions, and 34 failed. It made 812 model calls. The longest 
 
 The run spent 35,949,700 tokens across its 10 starts of the bridge. The plan has no price per token, so the run has no cost in dollars.
 
-The cache share rose after the restart on turn 48, when the cache fixes merged. Before them, most calls of a turn read nothing from the cache. The plan used only the cache key in a `session-id` header, as [subscription-token.md](../../design/core/subscription-token.md) says.
+The cache share rose after the restart on turn 48, when the cache fixes merged. Before them, most calls of a turn read nothing from the cache. The plan used only the cache key in a `session-id` header, as [run-modes/subscription-token.md](../../design/core/run-modes/subscription-token.md) says.
 
 ### Baseline
 

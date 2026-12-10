@@ -23,7 +23,7 @@ The names for the core mod, the bridge, the tuner, and the bridge window. Part o
 | Lua state | One Lua environment in the running game, such as `InGame` or `GameCore_Tuner`. The tuner lists the states and runs Lua in one of them. Use "context" only for the `.modinfo` `Context` attribute | [lua/contexts.md](../findings/lua/contexts.md) |
 | Marker wrapper | The Lua the tuner client puts around each command. It prints `@@ss:begin:<id>` and `@@ss:end:<id>:<result>`, so the bridge knows which output belongs to which command | [tuner/commands.md](../findings/tuner/commands.md#probe-results) |
 | Request function | A game function, such as `UnitManager.RequestOperation`, that asks the engine to do an action. The engine checks that the action is legal | [game-api.md](../findings/game-api.md) |
-| Run mode | How agents reach a model: an API key, a subscription token, or a provider's agent SDK, and later a provider's CLI. The picker asks for it first | [run-modes.md](../design/core/run-modes.md) |
+| Run mode | How agents reach a model: an API key, a subscription token, or a provider's agent SDK, and later a provider's CLI. The picker asks for it first | [run-modes/](../design/core/run-modes/README.md) |
 | Sidecar | A program that a Tauri app bundles and starts as a child process. The bridge window starts the bridge as one | [bridge-window/](../design/core/bridge-window/README.md#parts) |
 | Single executable application (SEA) | Node's way to build one executable that holds the Node runtime and a bundled program. The bridge ships as one | [build-tooling.md](../findings/build-tooling.md) |
 | Tuner | The debug server inside the game. FireTuner and the bridge connect to it over TCP | [tuner/setup.md](../findings/tuner/setup.md) |

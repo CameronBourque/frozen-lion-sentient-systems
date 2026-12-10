@@ -41,11 +41,11 @@ The `query()` had `tools: []`, `settingSources: []`, `strictMcpConfig: true`, an
 - **Model.** With no `model` set, it was `claude-opus-5-5`.
 - **Skills and plugins.** It still listed the SDK's bundled skills and slash commands, and four built-in plugins, one of them `cc-plugin-agents-md`. With no built-in tool, the model has no tool that runs a skill.
 
-  The init message doesn't say whether `cc-plugin-agents-md` loaded the repo's `AGENTS.md`. The [parity check](../../design/core/run-modes.md#parity-check) bars that, so the [Anthropic Agent SDK runner](../../design/core/anthropic-agent-sdk-runner.md) sets `cwd` to a folder with no `AGENTS.md`.
+  The init message doesn't say whether `cc-plugin-agents-md` loaded the repo's `AGENTS.md`. The [parity check](../../design/core/run-modes/runners.md#parity-check) bars that, so the [Anthropic Agent SDK runner](../../design/core/run-modes/anthropic-agent-sdk-runner.md) sets `cwd` to a folder with no `AGENTS.md`.
 
 ### Agent SDK runner
 
-The [Anthropic Agent SDK runner](../../design/core/anthropic-agent-sdk-runner.md) played live turns on 2026-11-28, in a local build with the flag on, on `haiku` at low effort, with the same SDK version. The bridge ran under `tsx` from `npm run dev`.
+The [Anthropic Agent SDK runner](../../design/core/run-modes/anthropic-agent-sdk-runner.md) played live turns on 2026-11-28, in a local build with the flag on, on `haiku` at low effort, with the same SDK version. The bridge ran under `tsx` from `npm run dev`.
 
 - **Turns.** Each turn that ran to its end played to an `end_turn` that went through, and each action logged its `reason`. A blocked `end_turn` went back to the model, which read the state again.
 - **Failed calls.** A tool result with `isError` reached `PostToolUseFailure`, so the failure logged with the game's reason and counted against the retries limit.

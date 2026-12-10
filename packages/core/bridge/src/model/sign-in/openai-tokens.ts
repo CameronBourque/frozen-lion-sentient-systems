@@ -1,6 +1,6 @@
 // Keeps the ChatGPT plan's tokens, in auth/openai.json beside the config file
 // or in memory only, and refreshes the access token before it runs out.
-// docs/design/core/subscription-token.md has the design.
+// docs/design/core/run-modes/subscription-token.md has the design.
 
 import crypto from "node:crypto";
 import fs from "node:fs";

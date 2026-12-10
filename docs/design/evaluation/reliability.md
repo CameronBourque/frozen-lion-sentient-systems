@@ -37,7 +37,7 @@ The `action` and `model_call` records are at the `decisions` level, which is the
 
 A window with no `action` records marks its failed action rate missing. A range with no turn that ended marks its tokens and cost per turn missing.
 
-A model with no price logs no `cost`, as on a [subscription plan](../core/subscription-token.md). If any call in a range has no price, the cost per turn is missing, and the tokens and each priced model's cost still show.
+A model with no price logs no `cost`, as on a [subscription plan](../core/run-modes/subscription-token.md). If any call in a range has no price, the cost per turn is missing, and the tokens and each priced model's cost still show.
 
 ## Open questions
 

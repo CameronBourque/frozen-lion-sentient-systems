@@ -1,0 +1,33 @@
+# Run mode menu
+
+How the picker asks for the run mode, and the menus that follow it in each mode. Part of [run modes](README.md).
+
+The [picker](../picker/README.md) starts with a **Run mode** menu that lists every run mode and **Quit**, starting on the mode of the choice the pick starts from: at launch, the saved model's. **Quit** exits the bridge, as Ctrl+C does, and saves nothing. Each launch in a terminal asks again, and one run uses one mode.
+
+A picked model is saved with its run mode, in `model.mode` in the [config file](../settings.md). After a failed list, **Use** runs the saved model in that mode, not the one that failed, and the row names it.
+
+The picker finds a mode's providers in these passes over `providers`:
+
+1. The providers that have the mode in `modes`. With none, the mode's row reads `(not available yet)`, and choosing it warns and shows the menu again.
+2. Of those, the providers whose `ready` passes, or whose mode has `signIn`, since picking one signs in. With none, the picker warns with the reason, such as no API key, and shows the **Run mode** menu again.
+
+The menus after it depend on the mode:
+
+- **API key.** Provider, model, and effort, as today.
+- **Subscription token.** Provider, then the mode's `signIn`, then model and effort from the provider's own list. A signed-out provider's row shows its sign-in label, such as "Continue with ChatGPT". A failed sign-in warns with its reason and shows the **What now?** menu.
+- **Agent SDK.** Provider, a login check, the [sign-in](anthropic-agent-sdk-runner.md#sign-in) menu when there is both a key and a login, then model and effort from the SDK's list.
+
+A provider menu with one provider is skipped, unless that provider needs a sign-in, so the browser never opens before the user picks its row.
+
+When the sign-in or the model list fails, the **What now?** menu offers **Pick another run mode**, which goes back to the **Run mode** menu, beside **Pick another provider**, which stays in the same mode.
+
+The exe always runs in a console, so the picker has a terminal to ask in. Without one, such as when another program pipes the bridge's input, the bridge plays the saved model in its saved mode or not at all, as [picker/menus.md](../picker/menus.md) says.
+
+## Decisions
+
+| Decision | Reason |
+| --- | --- |
+| The run modes in one menu, before the provider | Users choose how they pay before what they run. The modes have different sign-ins, and a provider can be in more than one |
+| A mode with no ready provider stays in the menu, marked not available | Each mode's step turns it on with one entry in a provider's `modes`. Users see what is coming instead of a menu that changes shape |
+| The menu starts on the mode of the pick's starting choice, and the mode is saved only with the model | Enter through every menu keeps the setup. How to pay is still asked each run, and the exe always has a console to ask in. A run mode for each subagent waits for the [bridge GUI](../../../roadmap/phase-3/README.md) |
+| **Use** runs the saved model in the run mode it was picked in | A model picked on a plan may not be on the API, and the API key may not work. Running it in the failed mode spent a 401 on a model that only the plan could run |

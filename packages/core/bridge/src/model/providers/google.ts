@@ -1,5 +1,5 @@
 // Google, in each run mode it supports. It has no plan mode, so it is API key
-// only. docs/design/core/run-modes.md has the design.
+// only. docs/design/core/run-modes/providers.md has the design.
 
 import { createGoogle } from "@ai-sdk/google";
 import { z } from "zod";

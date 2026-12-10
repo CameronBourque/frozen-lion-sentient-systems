@@ -1,5 +1,5 @@
 // OpenAI, in each run mode it supports.
-// docs/design/core/run-modes.md has the design.
+// docs/design/core/run-modes/providers.md has the design.
 
 import { createOpenAI } from "@ai-sdk/openai";
 import { APICallError, type LanguageModelMiddleware, wrapLanguageModel } from "ai";

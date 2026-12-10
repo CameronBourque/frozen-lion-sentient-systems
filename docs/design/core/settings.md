@@ -9,12 +9,12 @@ Git ignores `tmp/`. `src/config.ts` holds the `zod` schema, and `src/load-config
 - `schemaVersion`, which [versioning.md](../versioning.md#bump-rules) requires,
 - `logLevel`, one of the [log levels](logs.md), with `decisions` as the default,
 - `providers`, an API key for each provider: `anthropic`, `openai`, `google`, or `xai`, such as `anthropic: { apiKey: "..." }`. A blank key comes from `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GOOGLE_API_KEY`, or `XAI_API_KEY` when it is set, and the bridge logs which keys came from there,
-- `model`, the model the agents use: `mode`, `provider`, `id`, `effort`, and `price`. `mode` is the [run mode](run-modes.md) the model was picked in, `api-key` by default. The rest are blank until you pick them. `effort` is one of the AI SDK's reasoning levels, and blank leaves the provider's default.
+- `model`, the model the agents use: `mode`, `provider`, `id`, `effort`, and `price`. `mode` is the [run mode](run-modes/README.md) the model was picked in, `api-key` by default. The rest are blank until you pick them. `effort` is one of the AI SDK's reasoning levels, and blank leaves the provider's default.
 
   `price` has `input`, `output`, `cacheRead`, and `cacheWrite`, in US dollars per million tokens. The cache prices are for input read from or written to the provider's prompt cache. The picker fills it from OpenRouter's public model list, and you can change it. See [picker/model-facts.md](picker/model-facts.md).
 
   Each price is `-1` until it is set, which is no price, and a cache price of `-1` uses the input price. A blank string, which older files hold, reads as `-1`, and the next model save writes `-1`,
-- `keepPlanSignIn`, whether the bridge keeps a plan's sign-in on this computer: `true`, `false`, or blank until the bridge asks. Only `true` saves the plan's tokens, as [subscription-token.md](subscription-token.md) describes. A quoted `true` or `false` is an error,
+- `keepPlanSignIn`, whether the bridge keeps a plan's sign-in on this computer: `true`, `false`, or blank until the bridge asks. Only `true` saves the plan's tokens, as [run-modes/subscription-token.md](run-modes/subscription-token.md) describes. A quoted `true` or `false` is an error,
 - `mcpPort`, where `--mcp` serves the [MCP server](bridge.md), with `4320` as the default. The game listens on 4318 and 4319 ([protocol.md](../../findings/tuner/protocol.md)), so the default is the next port,
 - `journalEntries`, how many of an agent's newest journal entries each turn's [prompt](../agents/prompt.md#public-calls) holds, with `10` as the default,
 - `limits`, the [turn limits](../agents/turn-loop/failure-handling.md): `retriesPerAction`, `actionsPerTurn`, and `turnMinutes`, with `3`, `250`, and `15` as the defaults.
@@ -35,7 +35,7 @@ The schema rejects unknown fields, so a misspelled field is an error instead of 
 
 The bridge writes a migrated file back. When it can't, it warns and migrates the file again at each start.
 
-A plan's sign-in lives apart from the config file, in `auth/` in the config file's folder. `auth/openai.json` holds the ChatGPT plan's host ID, issued client ID, and kept tokens, with its own `schemaVersion`, as [subscription-token.md](subscription-token.md) describes.
+A plan's sign-in lives apart from the config file, in `auth/` in the config file's folder. `auth/openai.json` holds the ChatGPT plan's host ID, issued client ID, and kept tokens, with its own `schemaVersion`, as [run-modes/subscription-token.md](run-modes/subscription-token.md) describes.
 
 Never share `auth/`: anyone with a copy can use the plan until the tokens run out. Deleting the file signs the bridge out.
 

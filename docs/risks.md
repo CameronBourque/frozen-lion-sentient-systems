@@ -42,10 +42,10 @@ What could go wrong, what it would cost, and the fallback. Open questions that a
 
   xAI publishes no way for an app it hasn't announced to use its plan sign-in. Fallback or mitigation: API keys work for every provider.
 
-  The Claude agent SDK mode stays behind a flag until Anthropic approves. xAI's plan sign-in gets a step only once xAI answers. Tracked in: [plan-access/anthropic.md](findings/plan-access/anthropic.md), [plan-access/xai.md](findings/plan-access/xai.md), [anthropic-agent-sdk-runner.md](design/core/anthropic-agent-sdk-runner.md).
+  The Claude agent SDK mode stays behind a flag until Anthropic approves. xAI's plan sign-in gets a step only once xAI answers. Tracked in: [plan-access/anthropic.md](findings/plan-access/anthropic.md), [plan-access/xai.md](findings/plan-access/xai.md), [run-modes/anthropic-agent-sdk-runner.md](design/core/run-modes/anthropic-agent-sdk-runner.md).
 - **The Agent SDK's Claude Code binary is large.** Impact: The SDK installs a native binary of about 385 MB on Windows, too big to embed in the bridge executable.
 
-  Fallback or mitigation: Point `pathToClaudeCodeExecutable` at the user's installed Claude Code, or ship the binary beside the executable. Decide before the Agent SDK mode ships. Tracked in: [anthropic-agent-sdk-runner.md](design/core/anthropic-agent-sdk-runner.md).
+  Fallback or mitigation: Point `pathToClaudeCodeExecutable` at the user's installed Claude Code, or ship the binary beside the executable. Decide before the Agent SDK mode ships. Tracked in: [run-modes/anthropic-agent-sdk-runner.md](design/core/run-modes/anthropic-agent-sdk-runner.md).
 - **Cost per game.** Impact: Users pay their own API bills. The MVP gate run spent 118,716,137 tokens over 199 turns, about 597,000 a turn with 87% read from the cache.
 
   On a ChatGPT Plus plan that cost nothing, but 5 of its 6 starts ended at the plan's usage limits, and the game used more than a week's usage. An API price per game needs a run with an API key.
