@@ -10,7 +10,7 @@ import { resync } from "../connect.js";
 import type { ModelSetting, Provider } from "../config.js";
 import type { CoreEvent } from "../events.js";
 import type { Knowledge } from "../knowledge.js";
-import { type StartResult, saveLimits, saveModel } from "../load-config.js";
+import { type StartResult, saveApiKey, saveLimits, saveModel } from "../load-config.js";
 import type { Logger } from "../log.js";
 import type { MemorySource } from "../mcp/context.js";
 import { localPlayer } from "../mcp/player.js";
@@ -83,6 +83,10 @@ export interface RunStatus {
 	limits: LimitsStatus;
 }
 
+export type SetApiKeyResult =
+	| { ok: true }
+	| { ok: false; errors: string[] };
+
 // problems names the field each error is about, when there is one.
 export type ApplySetupResult =
 	| { ok: true }
@@ -96,7 +100,8 @@ export type ApplySetupResult =
 // against too. connect chooses who plays the turns,
 // and toMainMenu chooses none, and both keep the applied setup. applySetup
 // checks a choice and applies it for the next start, and saves its model to
-// the config file with save. setLimits
+// the config file with save, and its provider's held key. setApiKey holds a
+// key for the session, as the setup action allows. setLimits
 // saves its values with save. signIn saves keep to the config file, then signs
 // in to the provider's plan, and returns the action's reason too. start
 // plays the applied setup. pause holds a run that plays, and resume plays a
@@ -117,6 +122,7 @@ export interface Control extends Pick<SessionLimits, "useConfigValue"> {
 	resume: () => void;
 	quit: (reason: string) => Promise<void>;
 	applySetup: (choice: SetupChoice, options: { save: boolean }) => Promise<ApplySetupResult>;
+	setApiKey: (provider: Provider, key: string) => SetApiKeyResult;
 	signIn: (provider: Provider, options: { keep: boolean }) => Promise<SignInResult>;
 	setupOptions: () => RunModeOption[];
 	signInOptions: (picked: Pick<ListedFor, "mode" | "provider">) => Promise<SignInOption[]>;
@@ -172,6 +178,9 @@ export function createControl(context: ControlContext): Control {
 	// Serves the MCP tools while the connection is MCP, for the local player.
 	const server = mcpServer(config.mcpPort, { client, player: localPlayer(client), memory: context.memory, logger }, () => changed(), context.startMcp);
 	const lists = modelLists({ config, providers: context.providers, facts: context.facts, logger, now: context.now });
+	// The keys that setApiKey set, by provider, that no saved setup has
+	// written to the config file yet.
+	const heldKeys = new Map<Provider, string>();
 
 	const setupState = (): SetupState => {
 		if (checking) {
@@ -416,8 +425,20 @@ export function createControl(context: ControlContext): Control {
 		}
 	};
 
-	// Saves the model only once it is applied. A save that fails still plays
-	// the setup.
+	// A key that can't be saved stays held, so the next saved setup tries
+	// again.
+	const saveHeldKey = (provider: Provider, key: string): void => {
+		const error = saveApiKey(started.path, provider, key);
+
+		if (error === undefined) {
+			heldKeys.delete(provider);
+		} else {
+			logger.warn("api_key_warning", error);
+		}
+	};
+
+	// Saves the model only once it is applied, with its provider's held key.
+	// A save that fails still plays the setup.
 	const saveSetup = (model: ModelSetting): void => {
 		const error = saveModel(started.path, model);
 
@@ -426,6 +447,38 @@ export function createControl(context: ControlContext): Control {
 		} else {
 			logger.warn("model_warning", error);
 		}
+
+		// An applied setup always names its provider, since checkSetup refuses
+		// one with none.
+		const provider = model.provider as Provider;
+		const held = heldKeys.get(provider);
+
+		if (held !== undefined) {
+			saveHeldKey(provider, held);
+		}
+	};
+
+	// The key goes into the config in memory, as a key from the environment
+	// does, so the provider is ready and its models list. The kept lists drop,
+	// since a new key can list other models. The log names only the provider.
+	const setApiKey = (provider: Provider, key: string): SetApiKeyResult => {
+		const action = actionNow("setup");
+		const trimmed = key.trim();
+
+		if (!action.acts) {
+			return { ok: false, errors: [action.reason] };
+		}
+
+		if (trimmed === "") {
+			return { ok: false, errors: [`The API key for ${provider} is empty`] };
+		}
+
+		config.providers = { ...config.providers, [provider]: { ...config.providers[provider], apiKey: trimmed } };
+		heldKeys.set(provider, trimmed);
+		lists.forget();
+		logger.info("api_key_set", `Holding an API key for ${provider}. A saved setup with ${provider} writes it to the config file`, { provider });
+
+		return { ok: true };
 	};
 
 	// A refused setup changes nothing. The action is read again after the
@@ -548,5 +601,5 @@ export function createControl(context: ControlContext): Control {
 		modelOptions: lists.read,
 	};
 
-	return { ready, connect, toMainMenu, start, stop, pause, resume, quit, applySetup, signIn, ...options, status, onStatus, onEvent, setLimits, useConfigValue };
+	return { ready, connect, toMainMenu, start, stop, pause, resume, quit, applySetup, setApiKey, signIn, ...options, status, onStatus, onEvent, setLimits, useConfigValue };
 }

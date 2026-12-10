@@ -14,7 +14,7 @@ The applied setup is what the next start plays: the model with its price, the ru
 
 - The status's `setup` is `none` until a setup is applied, `checking` while one is checked, and `applied` after.
 - A choice that can't play returns `errors` and `problems`, which names the field each error is about, and changes nothing. A runner keeps the sign-in it was built with, so the applied setup still plays as before.
-- With `save`, the model goes to the config file and to `config.model`. A save that fails logs a warning, and the setup still applies.
+- With `save`, the model goes to the config file and to `config.model`, with its provider's [held API key](#api-key). A save that fails logs a warning, and the setup still applies.
 - The action is read again once the check ends, so a quit during the check applies nothing.
 - A start plays the applied setup. With none, the `start` action refuses with the reason, as the [actions](actions.md) say.
 
@@ -29,6 +29,16 @@ The picker's model menu, the window's form, and `applySetup` all read through it
 - A fetch logs the list's warnings as `model_warning`, such as OpenRouter's list failing, once. A kept list still returns them, and logs nothing.
 - A sign-in drops every kept list, since it can change the token that a list needs.
 - `modelOptions` acts in every state, since it only reads. A list read while a run plays changes the plan login's sign-in, but a runner keeps the one it was built with.
+
+## API key
+
+`setApiKey(provider, key)` holds a key for the session, for a provider that has none or a key to replace. It acts while the `setup` action does, since the key is part of the setup.
+
+- It trims the key and refuses an empty one. Otherwise it sets the key in the config in memory, where a key from the [environment](../../settings.md) goes, so the provider is ready and its models list.
+- It drops the kept [model lists](#model-lists), since a new key can list other models.
+- It logs `api_key_set` with the provider only. No log record holds the key.
+- A setup applied with `save` writes its own provider's held key to `providers` in the config file, keeping its comments. A key held for another provider stays off the disk until a setup with that provider is saved.
+- A key that can't be saved logs `api_key_warning`, stays held for the session, and the next saved setup tries again.
 
 ## Sign-in
 
@@ -52,7 +62,7 @@ The window starts on setup, with one form that reads the [setup module](../../pi
 
 The window adds what the console doesn't ask:
 
-- **API key.** When a provider has no key, the form shows a key field. The bridge holds a new key in memory, so the provider is ready and its models list, and writes it to the config file only when the setup is saved.
+- **API key.** When a provider has no key, the form shows a key field. The bridge [holds the key](#api-key) in memory, so the provider is ready and its models list, and writes it to the config file only when the setup is saved.
 - **ChatGPT sign-in.** The [sign-in](../../run-modes/subscription-token.md) opens the browser as it does today, and the window shows that it waits for it. Once it ends, the form lists the models.
 - **Keep me signed in.** A checkbox at the sign-in, off by default. When it is off, the bridge keeps the plan tokens in memory only, and you sign in on each start of the bridge. The config file remembers the answer.
 
@@ -74,3 +84,5 @@ The window adds what the console doesn't ask:
 | The window fills one form from the setup module, not the picker's questions | A form shows every field at once and changes any of them in any order, which the picker's one question at a time can't. Both read the setup module, so the rules have one copy, with its tests |
 | The model and effort fields stay off until the provider is ready | The provider's own list needs its key or its plan's token, and shows only the models that login can use. OpenRouter's list needs no key, but holds models the key may not reach, which would fail only when a run starts |
 | A typed key stays in memory until the setup is saved | The model list needs the key before **Save**, and a key that is never saved stays off the disk |
+| A saved setup writes only its own provider's held key | The user saves the setup they chose. A key typed for a provider they then didn't pick may be a mistake, and stays off the disk |
+| A typed key goes into the config in memory, where an environment key goes | Every provider already reads its key from there, so the key needs no path of its own to reach the readiness check, the model list, and the runner |

@@ -26,6 +26,7 @@ The token is 32 random hex characters, made on each start, and it never goes int
 | `POST /resume` | none | `resume()` |
 | `POST /limits` | any of the limits in [limits.md](limits.md), such as `{ "turnsPerSession": 3, "costPerSession": 5 }` | `setLimits(limits, { save: false })` |
 | `POST /use-config-value` | `{ "name": "costPerSession" }` | `useConfigValue(name)` |
+| `POST /api-key` | `{ "provider": "openai", "key": "sk-..." }` | `setApiKey(provider, key)` |
 | `POST /setup` | the [setup choice](../../picker/setup-module.md#check) and an optional `save`, such as `{ "mode": "api-key", "provider": "openai", "id": "gpt-5", "effort": "low", "save": true }` | `applySetup(choice, { save })`, with `save` false when it is left out |
 | `POST /quit` | none | `quit()`, once the reply has gone out |
 

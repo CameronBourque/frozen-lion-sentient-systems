@@ -193,6 +193,14 @@ export function saveLimits(file: string, limits: Partial<Limits>): string | unde
 	return error === undefined ? undefined : `Couldn't save the limits to ${file}, so they hold for this session only: ${error}`;
 }
 
+// The error never holds the key, since it comes from reading or writing the
+// file.
+export function saveApiKey(file: string, provider: Provider, key: string): string | undefined {
+	const error = editConfig(file, (text) => withValues(text, [[["providers", provider, "apiKey"], key]]));
+
+	return error === undefined ? undefined : `Couldn't save the API key for ${provider} to ${file}, so it holds for this session only: ${error}`;
+}
+
 export function saveKeepPlanSignIn(file: string, keep: boolean): string | undefined {
 	const error = editConfig(file, (text) => withValues(text, [[["keepPlanSignIn"], keep]]));
 

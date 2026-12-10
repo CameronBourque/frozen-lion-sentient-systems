@@ -41,8 +41,9 @@ const SETUP_BODY = z.strictObject({
 	signIn: z.enum(SIGN_IN_CHOICES).optional(),
 	save: z.boolean().optional(),
 });
+const API_KEY_BODY = z.strictObject({ provider: z.enum(PROVIDER_NAMES), key: z.string() });
 
-export type ControlCalls = Pick<Control, "status" | "onStatus" | "start" | "stop" | "pause" | "resume" | "quit" | "setLimits" | "useConfigValue" | "setupOptions" | "signInOptions" | "modelOptions" | "applySetup">;
+export type ControlCalls = Pick<Control, "status" | "onStatus" | "start" | "stop" | "pause" | "resume" | "quit" | "setLimits" | "useConfigValue" | "setupOptions" | "signInOptions" | "modelOptions" | "applySetup" | "setApiKey">;
 
 export interface ControlHttp {
 	ready: string;
@@ -144,6 +145,7 @@ function controlRoutes(control: ControlCalls, logger: Logger): Record<string, Ro
 		"GET /sign-in-options": read(PICKED_QUERY, (picked) => control.signInOptions(picked)),
 		"GET /models": read(LISTED_QUERY, (listed) => control.modelOptions(listed)),
 		"POST /setup": command(control, SETUP_BODY, ({ save = false, ...choice }) => control.applySetup(choice, { save })),
+		"POST /api-key": command(control, API_KEY_BODY, ({ provider, key }) => control.setApiKey(provider, key)),
 		"POST /start": command(control, NO_BODY, () => void control.start()),
 		"POST /stop": command(control, NO_BODY, () => void control.stop("The window stopped the run")),
 		"POST /pause": command(control, NO_BODY, () => control.pause()),

@@ -70,6 +70,7 @@ function fakeControl(): FakeControl {
 		signInOptions: vi.fn(() => Promise.resolve(SIGN_IN_OPTIONS)),
 		modelOptions: vi.fn(() => Promise.resolve(MODEL_OPTIONS)),
 		applySetup: vi.fn(() => Promise.resolve({ ok: true as const })),
+		setApiKey: vi.fn((_provider, key: string) => key === "" ? { ok: false as const, errors: ["The API key for openai is empty"] } : { ok: true as const }),
 	};
 }
 
@@ -181,6 +182,7 @@ describe("startControlHttp", () => {
 		["/limits", { turnsPerSession: 3 }, "setLimits", [{ turnsPerSession: 3 }, { save: false }]],
 		["/use-config-value", { name: "costPerSession" }, "useConfigValue", ["costPerSession"]],
 		["/use-config-value", { name: "turnsPerSession" }, "useConfigValue", ["turnsPerSession"]],
+		["/api-key", { provider: "openai", key: "sk-test" }, "setApiKey", ["openai", "sk-test"]],
 	] as const)("calls the control layer for POST %s with %j, and replies with the status", async (path, body, name, args) => {
 		const reply = await post(path, body);
 
@@ -257,10 +259,11 @@ describe("startControlHttp", () => {
 	});
 
 	test.each([
-		[{ tokensPerTurn: 0 }, /^limits\.tokensPerTurn: /],
-		[{ turnsPerSession: 0 }, /^limits\.turnsPerSession: /],
-	])("refuses a value the control layer refuses at POST /limits, with its message: %j", async (body, message) => {
-		const reply = await post("/limits", body);
+		["/limits", { tokensPerTurn: 0 }, /^limits\.tokensPerTurn: /],
+		["/limits", { turnsPerSession: 0 }, /^limits\.turnsPerSession: /],
+		["/api-key", { provider: "openai", key: "" }, /^The API key for openai is empty$/],
+	])("refuses a value the control layer refuses at POST %s, with its message: %j", async (path, body, message) => {
+		const reply = await post(path, body);
 
 		expect(reply.status).toBe(400);
 		expect(JSON.parse(reply.body)).toEqual({ errors: [expect.stringMatching(message) as unknown] });
@@ -274,6 +277,8 @@ describe("startControlHttp", () => {
 		["/setup", { mode: "api-key", provider: "openai", effort: "low" }, /^id: /],
 		["/setup", { ...CHOICE, effort: "extreme" }, /^effort: /],
 		["/setup", { ...CHOICE, save: "yes" }, /^save: /],
+		["/api-key", { provider: "mistral", key: "sk-test" }, /^provider: /],
+		["/api-key", { provider: "openai" }, /^key: /],
 	])("refuses a body of the wrong shape at POST %s", async (path, body, message) => {
 		const reply = await post(path, body);
 

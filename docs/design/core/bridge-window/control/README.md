@@ -28,7 +28,7 @@ The control layer has these calls:
 - `pause()` and `resume()`, which hold the run between its steps and play it on, as the [pause](../../../agents/turn-loop/stopping.md#pause) describes,
 - `stop()`, which stops the run as the stop key does, also while it is paused, and resolves once the run has stopped,
 - `setLimits(limits, { save })`, which checks and applies the turn count and the [spending limits](../../../agents/turn-loop/stopping.md), and saves them to the config file with `save`, and `useConfigValue(name)`, which removes a limit's override, as [limits.md](limits.md) describes,
-- `saveApiKey(provider, key)`, which writes the key to `providers` in the [config file](../../settings.md) and keeps its comments,
+- `setApiKey(provider, key)`, which holds a key for the session until a saved setup with its provider writes it to the [config file](../../settings.md), as the [API key](setup.md#api-key) describes,
 - `quit()`, which stops the run and exits the bridge.
 
 `createControl` takes `exit`, which closes the bridge, and `exitAfterStop`, which exits it once any run stops. `quit()` and `exitAfterStop` exit it only once between them.

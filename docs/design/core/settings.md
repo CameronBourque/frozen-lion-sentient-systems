@@ -8,7 +8,9 @@ Git ignores `tmp/`. `src/config.ts` holds the `zod` schema, and `src/load-config
 
 - `schemaVersion`, which [versioning.md](../versioning.md#bump-rules) requires,
 - `logLevel`, one of the [log levels](logs.md), with `decisions` as the default,
-- `providers`, an API key for each provider: `anthropic`, `openai`, `google`, or `xai`, such as `anthropic: { apiKey: "..." }`. A blank key comes from `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GOOGLE_API_KEY`, or `XAI_API_KEY` when it is set, and the bridge logs which keys came from there,
+- `providers`, an API key for each provider: `anthropic`, `openai`, `google`, or `xai`, such as `anthropic: { apiKey: "..." }`. A blank key comes from `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GOOGLE_API_KEY`, or `XAI_API_KEY` when it is set, and the bridge logs which keys came from there.
+
+  A key typed in the bridge window is held in memory the same way, and goes to the file once a setup with its provider is [saved](bridge-window/control/setup.md#api-key).
 - `model`, the model the agents use: `mode`, `provider`, `id`, `effort`, and `price`. `mode` is the [run mode](run-modes/README.md) the model was picked in, `api-key` by default. The rest are blank until you pick them. `effort` is one of the AI SDK's reasoning levels, and blank leaves the provider's default.
 
   `price` has `input`, `output`, `cacheRead`, and `cacheWrite`, in US dollars per million tokens. The cache prices are for input read from or written to the provider's prompt cache. The picker fills it from OpenRouter's public model list, and you can change it. See [picker/model-facts.md](picker/model-facts.md).
