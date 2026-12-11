@@ -21,6 +21,10 @@ await build({
 	platform: "node",
 	format: "cjs",
 	outfile: "build/main.cjs",
+	// A CJS bundle has no import.meta, and the Agent SDK passes its url to
+	// createRequire as it loads. In a SEA, __filename is the executable.
+	banner: { js: "const importMetaUrl = require(\"node:url\").pathToFileURL(__filename).href;" },
+	define: { "import.meta.url": "importMetaUrl" },
 });
 
 // Each asset's key is its path from the bridge folder with forward slashes,
