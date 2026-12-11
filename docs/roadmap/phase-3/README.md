@@ -42,7 +42,7 @@ The `#` column sets the order, and a step's file has no number. A step is one pu
 | 14 | MCP configuration formats | The MCP configuration in each file type and shape that clients read | `feat(core): give the MCP configuration in more formats` | Done. See [mcp.md](done/mcp.md#mcp-configuration-formats) |
 | 15 | Launch flags | Drop `--turns` and runs with no terminal, and hide `--end-turn-only` | `feat(core)!: drop --turns and runs with no terminal` | Done. See [launch.md](done/launch.md#launch-flags) |
 | 16 | Window routes | Setup, connection, sign-in, and saved limits over the control API | `feat(core): set up the agent over the control API` | Done. See [window.md](done/window.md#window-routes) |
-| 17 | [App shell](app-shell.md) | The app's package, the Rust pins, the build script, the sidecar, and the tray | `feat(core): add the bridge window app` | |
+| 17 | App shell | The app's package, the Rust pins, the build script, the sidecar, and the tray | `feat(core): add the bridge window app shell` | Done. See [window.md](done/window.md#app-shell) |
 | 18 | [App CI](app-ci.md) | Rust checks and the Windows build in CI, and the Rust rules | `ci: check and build the bridge window app` | |
 | 19 | [Window main screen](window-main-screen.md) | The page build, the event reader, the header, and the feed | `feat(core): show the run in the bridge window` | |
 | 20 | [Window sidebar](window-sidebar.md) | The sidebar, and its Setup and Limits frames | `feat(core): add the bridge window sidebar` | |
@@ -53,9 +53,10 @@ The `#` column sets the order, and a step's file has no number. A step is one pu
 | 25 | [Console header](console-header.md) | The phase, the model, the turn, and each limit as played over the limit | `feat(core): show the run status in the full-screen console's header` | |
 | 26 | [Console screens](console-screens.md) | The **Limits** screen and the setup menus in the pane, and one key reader | `feat(core): show the menus in the full-screen console's pane` | |
 | 27 | [Console main menu](console-main-menu.md) | The **Main menu**, the MCP screens, Esc, and dropping `--mcp` | `feat(core)!: add the console main menu` | |
-| 28 | [Installer](installer.md) | The NSIS installer, the app's version, and the first release for other people | `feat(core): release the bridge window installer` | |
-| 29 | [Phase 3 gate](gate.md) | Pass the gate, and measure the window with the game running | `docs: record the phase 3 gate` | |
-| 30 | [Close out phase 3](close-out.md) | Update the docs, and release core | `docs: close phase 3` | |
+| 28 | [First install](first-install.md) | The window with no config file, and the bridge's start error in a message box | `feat(core): start the bridge window on a first install` | |
+| 29 | [Installer](installer.md) | The NSIS installer, the app's version, and the first release for other people | `feat(core): release the bridge window installer` | |
+| 30 | [Phase 3 gate](gate.md) | Pass the gate, and measure the window with the game running | `docs: record the phase 3 gate` | |
+| 31 | [Close out phase 3](close-out.md) | Update the docs, and release core | `docs: close phase 3` | |
 
 These steps depend on others:
 
@@ -66,7 +67,7 @@ These steps depend on others:
 - The app shell needs only the control API, so it can run beside the steps before it. App CI follows it.
 - The window main screen needs app CI and the actions in the status. The window sidebar needs the main screen and the window routes, and the window main menu and window setup follow it in order. The window main menu also needs the MCP configuration formats.
 - The full-screen console layout needs the launch flags. The console log pane, the console header, the console screens, and the console main menu follow it in order. The console main menu also needs the MCP configuration formats. They need none of the window steps, so they can run beside them.
-- The installer needs app CI, and the gate needs every step before it.
+- The first install needs window setup. The installer needs app CI and the first install, and the gate needs every step before it.
 
 ## Commits and pull requests
 

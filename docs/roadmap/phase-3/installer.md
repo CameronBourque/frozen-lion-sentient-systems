@@ -6,7 +6,9 @@ Its release is the first one meant for other people. The core releases before it
 
 ## Tasks
 
-1. **Installer build.** Add `npm run build:app`, which runs `tauri build` for the NSIS target. Its `beforeBuildCommand` builds the executable and the page, as [app-shell.md](app-shell.md) sets up. Install it on the game machine, and check that the installed app finds its sidecar.
+1. **Installer build.** Add `npm run build:app`, which runs `tauri build` for the NSIS target. Its `beforeBuildCommand` runs `npm run app:prepare`, which builds the executable and the page, as the [build](../../design/core/bridge-window/README.md#build-and-release) says.
+
+   Install it on the game machine, and check that the installed app finds its sidecar, and that the bridge writes its config file and logs next to it, which needs a folder the user can write to.
 
    Commit: `chore(core): build the bridge window installer`.
 2. **Versions.** Add `app/src-tauri/Cargo.toml` and `app/src-tauri/tauri.conf.json` to the core package's `extra-files` in `release-please-config.json`, so the app has core's version. Commit: `chore(core): give the bridge window core's version`.
