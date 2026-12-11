@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.73.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.72.0...core-v0.73.0) (2026-12-11)
+
+
+### Features
+
+* **core:** bundle the bridge window page ([4ca6fd2](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/4ca6fd28db54b24c24c9dcf1b54e5f88a2b2aa3e))
+* **core:** connect the bridge window to the bridge ([4ca6fd2](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/4ca6fd28db54b24c24c9dcf1b54e5f88a2b2aa3e))
+* **core:** read control events in the bridge window ([4ca6fd2](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/4ca6fd28db54b24c24c9dcf1b54e5f88a2b2aa3e))
+
 ## [0.72.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.71.0...core-v0.72.0) (2026-12-11)
 
 
