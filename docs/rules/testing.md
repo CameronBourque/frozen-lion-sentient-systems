@@ -9,6 +9,11 @@ How the tests run, where they go, and the coverage they need, in every package. 
   `test/` mirrors `src/`, so the tests for `src/tuner/framing.ts` go in `test/tuner/framing.test.ts`. Shared test helpers go in `test/` too. Give each rule a case that it catches and a case that it lets through.
 
   `startGame` in `test/tuner/fake-game.ts` starts the fake game and connects a client for a test, and closes both when the test ends.
+- The bridge window app's Rust tests go in `packages/core/app/src-tauri/test/`, which mirrors `src/`. A test file ends in `.test.rs`, so the tests for `src/bridge.rs` go in `test/bridge.test.rs`.
+
+  The module loads its tests at its end with `#[cfg(test)]`, `#[path = "../test/bridge.test.rs"]`, and `mod tests;`. The tests are a child module, so they reach private functions, and the test file starts with `use super::*;`.
+
+  The folder is `test/`, not Cargo's `tests/`, because Cargo builds each file in `tests/` as its own crate. Run the tests with `cargo test` in `src-tauri/`, after `npm run app:prepare`.
 - `npm run coverage` runs the tests and measures coverage. Statements, branches, functions, and lines must each stay at 98% or more, or the run fails.
 
   To leave a file out, add it to the coverage `exclude` list in `vitest.config.js` with a comment that gives the reason.

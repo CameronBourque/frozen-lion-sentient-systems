@@ -8,7 +8,7 @@ Design: [docs/design/core/bridge-window/](../../../docs/design/core/bridge-windo
 
 | Folder | Holds |
 | --- | --- |
-| `src-tauri/` | The Rust app, its `tauri.conf.json`, and its Rust and crate pins |
+| `src-tauri/` | The Rust app, its `tauri.conf.json`, and its Rust and crate pins. Its `test/` holds the Rust tests, as [testing.md](../../../docs/rules/testing.md) says |
 | `ui/` | The page. `ui/dist/` is what the app shows, and git ignores it |
 | `scripts/` | Dev tools for the app. They don't ship, and coverage doesn't count them |
 
