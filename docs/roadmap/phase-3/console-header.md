@@ -4,7 +4,7 @@ Show the run's status in a header at the top of the full-screen console, with ea
 
 ## Tasks
 
-1. **Header layout.** Add a pure function that lays out the header's row from the [window page](window-page.md)'s status summary and the width: the phase, the model, the turn, and each limit as played over the limit, such as `5/8 turns played`.
+1. **Header layout.** Add a pure function that lays out the header's row from the [status summary](../../design/core/bridge-window/control/status-summary.md) and the width: the phase, the model, the turn, and each limit as played over the limit, such as `5/8 turns played`.
 
    A limit that isn't set shows the played amount alone. When the row is too narrow, it drops parts from the right, and the phase stays.
 

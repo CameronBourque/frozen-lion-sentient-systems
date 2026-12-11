@@ -4,7 +4,7 @@ Show the run in the window: the header with its buttons, and one feed of agent a
 
 ## Tasks
 
-1. **Header.** Show the phase, the model, the turn, and each limit as played over the limit, laid out from the [window page](window-page.md)'s status summary on each status event. Keep the layout in pure functions, and test them.
+1. **Header.** Show the phase, the model, the turn, and each limit as played over the limit, laid out from the [status summary](../../design/core/bridge-window/control/status-summary.md) on each status event. Keep the layout in pure functions, and test them.
 
    Drop the player whose turn it is from `status-view.md`, since the status has none. Commit: `feat(core): show the run status in the bridge window`.
 2. **Run buttons.** Draw **Start**, **Pause**, **Resume**, and **Stop** from the status's `actions`, off with the reason when they don't act. Each one posts its call to the control API.

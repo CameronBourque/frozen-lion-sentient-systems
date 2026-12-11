@@ -44,7 +44,7 @@ The `#` column sets the order, and a step's file has no number. A step is one pu
 | 16 | Window routes | Setup, connection, sign-in, and saved limits over the control API | `feat(core): set up the agent over the control API` | Done. See [window.md](done/window.md#window-routes) |
 | 17 | App shell | The app's package, the Rust pins, the build script, the sidecar, and the tray | `feat(core): add the bridge window app shell` | Done. See [window.md](done/window.md#app-shell) |
 | 18 | App CI | The Rust test layout, one Windows job for the Rust checks, tests, and build, and the Rust rules | `ci: check and build the bridge window app` | Done. See [window.md](done/window.md#app-ci) |
-| 19 | [Window page](window-page.md) | The shared status summary, the page build and its checks, the bridge address, and the event reader | `feat(core): read control events in the bridge window` | |
+| 19 | Window page | The shared status summary, the page build and its checks, the bridge address, and the event reader | `feat(core): read control events in the bridge window` | Done. See [window.md](done/window.md#window-page) |
 | 20 | [Window main screen](window-main-screen.md) | The header, the run buttons, and the feed | `feat(core): show the run in the bridge window` | |
 | 21 | [Window sidebar](window-sidebar.md) | The sidebar, and its Setup and Limits frames | `feat(core): add the bridge window sidebar` | |
 | 22 | [Window main menu](window-main-menu.md) | The **Main menu**, the **Connection** frame, and the MCP configuration | `feat(core): choose the connection in the bridge window` | |
