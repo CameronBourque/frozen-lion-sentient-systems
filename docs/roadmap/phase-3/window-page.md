@@ -4,7 +4,7 @@ Build the window's page, connect it to the bridge, and read the control events, 
 
 ## Tasks
 
-1. **Leaf limit rules.** Move `UNSET` and `reachesLimit` into a module with no imports, so the page can bundle them without yaml or zod. `config.ts` and `spend.ts` import them from it.
+1. **Leaf limit rules.** Move `UNSET` and `reachesLimit` into `src/unset.ts`, which imports nothing, so the page can bundle them without yaml or zod. Every file that uses them imports them from it.
 
    Commit: `refactor(core): move the limit rules the page needs into a leaf module`.
 2. **Status summary.** Add a pure module in `src/control/` that turns a `RunStatus` into parts: the phase, the agent, the turn, and each limit with its played amount, its value, and whether it is reached. A measure the run mode doesn't have, such as cost outside API key mode, has no part.

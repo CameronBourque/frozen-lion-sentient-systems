@@ -1,12 +1,11 @@
 // The console's status lines and keys over the control layer, the same one the
 // window drives. docs/design/core/bridge-window/console.md has the design.
 
-import { reachesLimit } from "../../agents/spend.js";
-import { UNSET } from "../../config.js";
 import type { ConsoleOutput } from "../../console-output.js";
 import { type Ask, type AskText, type Key, type Terminal, readKeys } from "../../model/menu.js";
 import type { PickOptions } from "../../model/picker.js";
 import type { SetupChoice } from "../../model/setup.js";
+import { UNSET, reachesLimit } from "../../unset.js";
 import { dollars, tokenCount } from "./amounts.js";
 import { openLimits } from "./limits-menu.js";
 import type { PickOutcome } from "./pick-setup.js";

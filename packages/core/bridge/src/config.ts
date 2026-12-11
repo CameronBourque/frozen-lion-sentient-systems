@@ -8,6 +8,7 @@ import { z } from "zod";
 import { DEFAULT_LOG_LEVEL, LOG_LEVELS } from "./log.js";
 import { RUN_MODE_NAMES } from "./model/providers/provider.js";
 import { parseYaml } from "./files/yaml.js";
+import { UNSET } from "./unset.js";
 
 // Bump this when the format changes, and migrate older files when they load.
 export const SCHEMA_VERSION = 2;
@@ -52,10 +53,6 @@ const EFFORT_LEVELS: Record<Effort, true> = {
 };
 
 export const EFFORTS = Object.keys(EFFORT_LEVELS) as Effort[];
-
-// A number setting with this value is unset: no price, or no limit. A number,
-// not a blank string, so a user who quotes a number gets an error.
-export const UNSET = -1;
 
 // Every bad value gets the same error, which says how to write a good one.
 function numberOrUnset(unset: string, valid: (value: number) => boolean, what: string): z.ZodNumber {

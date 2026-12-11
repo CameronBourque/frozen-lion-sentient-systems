@@ -2,7 +2,7 @@
 // the session, with its value, and Back. Choosing a row asks for its value.
 // docs/design/core/bridge-window/console.md has the design.
 
-import { UNSET } from "../../config.js";
+import { UNSET } from "../../unset.js";
 import type { Ask, AskText } from "../../model/menu.js";
 import { dollars, tokenCount } from "./amounts.js";
 import { type LimitName, type LimitsStatus, isSessionLimit } from "../limits.js";
