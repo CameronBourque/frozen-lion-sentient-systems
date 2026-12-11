@@ -8,11 +8,13 @@ Start at [docs/README.md](docs/README.md). It maps each folder to the questions 
 
 ## Rules
 
-Follow [docs/rules/](docs/rules/README.md): [docs](docs/rules/docs.md), [writing](docs/rules/writing.md), [code](docs/rules/code.md), [testing](docs/rules/testing.md), and [commits](docs/rules/commits.md).
+Follow [docs/rules/](docs/rules/README.md): [docs](docs/rules/docs.md), [writing](docs/rules/writing.md), [code](docs/rules/code/README.md), [testing](docs/rules/testing.md), and [commits](docs/rules/commits.md).
 
 ## Checks
 
-Before you open a pull request, run `npm run lint`, `npm run coverage`, and `npm run check-docs` from the repo root. [code.md](docs/rules/code.md#lint), [testing.md](docs/rules/testing.md), and [docs.md](docs/rules/docs.md#automated-check) describe them.
+Before you open a pull request, run `npm run lint`, `npm run coverage`, and `npm run check-docs` from the repo root. [code/lint.md](docs/rules/code/lint.md), [testing.md](docs/rules/testing.md), and [docs.md](docs/rules/docs.md#automated-check) describe them.
+
+If you changed the bridge window app, also run `npm run check --workspace packages/core/app`. [code/rust.md](docs/rules/code/rust.md) describes it.
 
 ## Layout
 

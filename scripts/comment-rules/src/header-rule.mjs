@@ -1,5 +1,5 @@
 // The file header rule, shared by the Lua check and the ESLint rule. The rule
-// is in docs/rules/code.md.
+// is in docs/rules/code/lint.md.
 
 export const HEADER_LIMIT = 3;
 

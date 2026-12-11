@@ -1,4 +1,4 @@
-// Lint rules for the repo's JavaScript and TypeScript. docs/rules/code.md
+// Lint rules for the repo's JavaScript and TypeScript. docs/rules/code/lint.md
 // describes the conventions these rules check.
 
 import js from "@eslint/js";

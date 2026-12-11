@@ -4,7 +4,7 @@
 import { describe, expect, test } from "vitest";
 import { checkExports } from "../src/check.mjs";
 
-const SEE = "See docs/rules/code.md#lint";
+const SEE = "See docs/rules/code/lint.md";
 
 // The problems for a source file a.ts that exports the text, with b.ts
 // importing it as the import says.

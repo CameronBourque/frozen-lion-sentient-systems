@@ -8,7 +8,7 @@ The release workflow runs `npm ci` at the repo root and `npm run build:exe` in t
 
 `build:exe` must therefore leave only the executable in `dist/`, and `smoke:exe` writes nothing there.
 
-The CI `bridge-exe` job builds the executable and runs `smoke:exe` on each pull request too, since the tests run the source with Node and miss a bundle that can't start.
+The CI `app` job builds the executable through `npm run app:prepare` and runs `smoke:exe` on each pull request too, since the tests run the source with Node and miss a bundle that can't start.
 
 ## Questions
 

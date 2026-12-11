@@ -6,6 +6,6 @@ The rules for working in this repo. Each file covers one area and is the only pl
 | --- | --- |
 | [docs.md](docs.md) | How docs are organized, and where each kind of fact lives |
 | [writing.md](writing.md) | How to write sentences in docs, pull requests, and commits |
-| [code.md](code.md) | Architecture rules, code conventions, comments, and lint |
+| [code/](code/README.md) | Architecture rules, code conventions, comments, lint, and each language's setup |
 | [testing.md](testing.md) | Where tests go, how they run, and the coverage they need |
 | [commits.md](commits.md) | Commit and pull request title format, and how commits bump versions |

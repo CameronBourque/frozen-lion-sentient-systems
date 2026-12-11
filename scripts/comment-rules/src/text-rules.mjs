@@ -1,5 +1,5 @@
 // Comment rules that read only the text of a comment, so the Lua check and the
-// ESLint rule for TypeScript share them. The rules are in docs/rules/code.md.
+// ESLint rule for TypeScript share them. docs/rules/code/lint.md has the rules.
 
 import { hasOptOut } from "./opt-out.mjs";
 

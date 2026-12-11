@@ -1,5 +1,5 @@
 // The opt-out marker that the heuristic comment rules share. The marker is
-// described in docs/rules/code.md.
+// described in docs/rules/code/lint.md.
 
 const OPT_OUT = /comment-lint-ignore:\s*\S/;
 
