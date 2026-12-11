@@ -19,3 +19,23 @@ Where the results live:
 - The model lists, the API key, and the sign-in are in [design/core/bridge-window/control/setup.md](../../../design/core/bridge-window/control/setup.md#model-lists), and a typed key in [design/core/settings.md](../../../design/core/settings.md).
 - A test sets up an API key model over HTTP for a provider with no key, switches to MCP and back, and saves a limit. The config file then holds the key, the model, and the limit, with its comments kept. A setup applied without `save` leaves the file as it was.
 - Other tests cover each route and its shape errors, the kept lists and their expiry, the held key and a save that fails, and a sign-in that fails, throws, or is refused before it waits.
+
+## App shell
+
+Pull request: feat(core): add the bridge window app shell.
+
+It added the Tauri app in `packages/core/app/`, which starts the bridge as its sidecar with `--window`, shows an empty page, and stays in the tray.
+
+- **Package and build.** `npm run app` runs `tauri dev --no-dev-server` from the Tauri CLI in the root dev dependencies, and Tauri waits for `npm run app:prepare` before each dev run and build. Rust 1.100 is pinned, and `Cargo.lock` resolves `tauri` 2.13.0 with no fallback.
+- **Sidecar.** The app reads the bridge's `READY` line and gives the page the address through the `bridge_address` command and the `bridge-ready` event. A debug build passes the repo's `tmp/sentient-systems.yaml`, and the app exits when the bridge does.
+- **Tray.** Closing the window keeps the app and the bridge in the tray. **Open** builds the window again from its `tauri.conf.json` entry, and **Quit** writes `quit` to the bridge's stdin and kills it after 5 seconds.
+- **Bridge executable.** The executable exited at once, because the Agent SDK passes `import.meta.url` to `createRequire` and the CJS bundle has none. `build-exe.mjs` defines it, and `npm run smoke:exe` now starts the built executable in CI and in the release workflow.
+
+Where the results live:
+
+- The app's parts, its build, and its decisions are in [design/core/bridge-window/README.md](../../../design/core/bridge-window/README.md), and the app's scripts in [packages/core/app/README.md](../../../../packages/core/app/README.md).
+- The toolchain and the tray checks are in [findings/tauri-window.md](../../../findings/tauri-window.md#what-we-know-now), and the `import.meta.url` fix in [findings/build-tooling.md](../../../findings/build-tooling.md#what-we-know-now).
+- A local run opened the window, wrote the bridge's log to `tmp/logs/`, and kept the bridge running with the window closed.
+
+  **Open** brought the window back with `--disable-gpu`, and **Quit** stopped the bridge with code 0 in 0.1 seconds, leaving no bridge or `msedgewebview2` process. The 5-second kill isn't tested.
+- Rust tests cover the `READY` line's parsing and the debug build's arguments.
