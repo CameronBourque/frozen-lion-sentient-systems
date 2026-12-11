@@ -5,12 +5,13 @@ import type { ConsoleOutput } from "../../console-output.js";
 import { type Ask, type AskText, type Key, type Terminal, readKeys } from "../../model/menu.js";
 import type { PickOptions } from "../../model/picker.js";
 import type { SetupChoice } from "../../model/setup.js";
-import { UNSET, reachesLimit } from "../../unset.js";
-import { dollars, tokenCount } from "./amounts.js";
 import { openLimits } from "./limits-menu.js";
 import type { PickOutcome } from "./pick-setup.js";
 import type { ActionName } from "../actions.js";
-import type { Control, RunPhase, RunStatus } from "../runs.js";
+import { dollars, tokenCount } from "../amounts.js";
+import type { SessionLimit } from "../limits.js";
+import type { Control, RunStatus } from "../runs.js";
+import { type StatusSummary, summarize } from "../status-summary.js";
 
 // ask and askText ask a menu and a line of text in the terminal. pickSetup
 // walks the picker and applies its choice. showStatus prints the status lines
@@ -93,13 +94,6 @@ async function editSetup(io: ConsoleIo): Promise<void> {
 	}
 }
 
-const PHASES: Record<RunPhase, string> = {
-	idle: "idle",
-	running: "running",
-	paused: "paused",
-	stopping: "stopping",
-};
-
 // What a key does now. A key with no label stays off the key line.
 interface KeyPress {
 	label?: string;
@@ -141,51 +135,40 @@ const keysFor = (status: RunStatus): { key: string; shown?: string; now: KeyPres
 	return now === undefined ? [] : [{ key, shown, now }];
 });
 
-// Agents play with a model, end each turn with no model, or don't play.
-function agentName(status: RunStatus): string {
-	if (status.mode === "end-turn-only") {
-		return "end turn only";
-	}
+// How the spend line writes each spending limit's part.
+const SPENT: Partial<Record<SessionLimit, { format: (value: number) => string; unit: string }>> = {
+	tokensPerSession: { format: tokenCount, unit: " tokens" },
+	costPerSession: { format: dollars, unit: "" },
+};
 
-	return status.model?.id ?? "no model";
-}
-
-// The spend, against its limit when one is set.
-function againstLimit(spent: number, limit: number, format: (value: number) => string, unit: string): string {
-	const of = limit === UNSET ? "" : ` of ${format(limit)}`;
-	const reached = reachesLimit(spent, limit) ? " (limit reached)" : "";
-
-	return `${format(spent)}${of}${unit}${reached}`;
-}
-
-// A setup that is checked shows in place of the idle phase, since no start
-// acts until the check ends.
-function phaseName({ phase, setup }: RunStatus): string {
-	return setup === "checking" ? "checking setup" : PHASES[phase];
-}
-
-function statusLine(status: RunStatus): string {
-	const { turn, limits } = status;
+// The turns show on the status line only against a turn count.
+function statusLine({ agents, phase, turn, limits }: StatusSummary): string {
+	const turns = limits.find(({ name }) => name === "turnsPerSession");
 	const parts = [
 		"Sentient Systems",
-		agentName(status),
-		phaseName(status),
+		agents,
+		phase,
 		turn === undefined ? undefined : `turn ${turn}`,
-		limits.values.turnsPerSession === UNSET ? undefined : `${limits.counted.turnsPerSession} of ${limits.values.turnsPerSession} turns`,
+		turns?.limit === undefined ? undefined : `${turns.played} of ${turns.limit} turns`,
 	];
 
 	return parts.filter((part) => part !== undefined).join("   ");
 }
 
-// The cost shows once there is one or a limit for it, since a model with no
-// price never counts a dollar.
-function spendLine(status: RunStatus): string {
-	const { counted, values } = status.limits;
-	const parts = [againstLimit(counted.tokensPerSession, values.tokensPerSession, tokenCount, " tokens")];
+// Each spend, against its limit when one is set.
+function spendLine({ limits }: StatusSummary): string {
+	const parts = limits.flatMap(({ name, played, limit, reached }) => {
+		const spent = SPENT[name];
 
-	if (counted.costPerSession > 0 || values.costPerSession !== UNSET) {
-		parts.push(againstLimit(counted.costPerSession, values.costPerSession, dollars, ""));
-	}
+		if (spent === undefined) {
+			return [];
+		}
+
+		const { format, unit } = spent;
+		const of = limit === undefined ? "" : ` of ${format(limit)}`;
+
+		return [`${format(played)}${of}${unit}${reached ? " (limit reached)" : ""}`];
+	});
 
 	return `Session spend: ${parts.join(", ")}`;
 }
@@ -199,14 +182,20 @@ function keyLines(status: RunStatus): string[] {
 }
 
 function statusLines(status: RunStatus): string[] {
-	return [statusLine(status), spendLine(status), ...keyLines(status)];
+	const summary = summarize(status);
+
+	return [statusLine(summary), spendLine(summary), ...keyLines(status)];
 }
 
 // What a change prints the status lines again for: the agents, the phase,
 // and the keys that act. A new turn, a turn that ends, or a model call prints
 // nothing, since the log lines already name each turn, and Enter prints them
 // on demand.
-const shownState = (status: RunStatus): string => [agentName(status), phaseName(status), ...keyLines(status)].join("\n");
+const shownState = (status: RunStatus): string => {
+	const { agents, phase } = summarize(status);
+
+	return [agents, phase, ...keyLines(status)].join("\n");
+};
 
 // Prints the status lines when what they show changes, such as a phase, a
 // setup that is checked or applied, or a quit, whose lines show the keys that

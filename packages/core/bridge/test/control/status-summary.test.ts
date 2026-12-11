@@ -1,0 +1,47 @@
+// Tests for control/status-summary.ts.
+
+import { describe, expect, test } from "vitest";
+import { summarize } from "../../src/control/status-summary.js";
+import { limitsWith, runStatus } from "./run-status.js";
+
+describe("summarize", () => {
+	test("names the model, the phase, and the turn", () => {
+		const { agents, phase, turn } = summarize(runStatus());
+
+		expect({ agents, phase, turn }).toEqual({ agents: "model-a", phase: "running", turn: 42 });
+	});
+
+	test("names agents that end each turn, or that can't play", () => {
+		expect(summarize(runStatus({ mode: "end-turn-only", model: undefined })).agents).toBe("end turn only");
+		expect(summarize(runStatus({ mode: undefined, model: undefined })).agents).toBe("no model");
+	});
+
+	test("shows a setup that is checked in place of the phase", () => {
+		expect(summarize(runStatus({ phase: "idle", setup: "checking" })).phase).toBe("checking setup");
+	});
+
+	test("leaves the turn out until a turn signal names one", () => {
+		expect(summarize(runStatus({ turn: undefined })).turn).toBeUndefined();
+	});
+
+	test("gives the turns and the tokens with no limit, and no cost", () => {
+		expect(summarize(runStatus({ limits: limitsWith({}, { turnsPerSession: 3, tokensPerSession: 41200 }) })).limits).toEqual([
+			{ name: "turnsPerSession", played: 3, limit: undefined, reached: false },
+			{ name: "tokensPerSession", played: 41200, limit: undefined, reached: false },
+		]);
+	});
+
+	test("gives the cost once there is one", () => {
+		expect(summarize(runStatus({ limits: limitsWith({}, { costPerSession: 0.38 }) })).limits[2]).toEqual({ name: "costPerSession", played: 0.38, limit: undefined, reached: false });
+	});
+
+	test("gives the cost when a cost limit is set, with nothing spent", () => {
+		expect(summarize(runStatus({ limits: limitsWith({ costPerSession: 5 }) })).limits[2]).toEqual({ name: "costPerSession", played: 0, limit: 5, reached: false });
+	});
+
+	test("marks a limit the session reached", () => {
+		const limits = limitsWith({ turnsPerSession: 8, tokensPerSession: 40000 }, { turnsPerSession: 8, tokensPerSession: 39999 });
+
+		expect(summarize(runStatus({ limits })).limits.map(({ reached }) => reached)).toEqual([true, false]);
+	});
+});

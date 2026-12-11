@@ -23,8 +23,10 @@ They print below the log lines and aren't pinned to the bottom of the terminal.
 
 A menu holds them, as [held output](#held-output) says.
 
-- The status line names the model, or "end turn only", or "no model" when agents can't play. "checking setup" replaces `idle` while a setup is checked. It leaves out the turn until a turn signal names one, and the turns played against the [turn count](control/limits.md#session-count) when no turn count is set.
-- The spend line shows the session's tokens, and its cost once there is one or a cost limit is set, since a model with no price never counts a dollar. Each part shows its session limit when one is set, and "(limit reached)" once the spend reaches it.
+The two lines lay out the parts of the [status summary](control/status-summary.md):
+
+- The status line shows the agents, the phase, and the turn. It shows the turns played against the [turn count](control/limits.md#session-count) only when a turn count is set.
+- The spend line shows the tokens and the cost parts. Each part shows its session limit when one is set, and "(limit reached)" once the spend reaches it.
 
 Once the setup at launch is applied, `readConsoleKeys` prints the status lines, since nothing else changes while the run waits. It then reads the keys in raw mode with `readKeys` in `src/model/menu.ts`, which the picker's menus read with too.
 

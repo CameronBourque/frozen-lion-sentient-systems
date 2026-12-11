@@ -1,0 +1,27 @@
+# Status summary
+
+What the front ends show of the status, as parts that the console and the window each lay out. Part of the [control layer](README.md).
+
+`summarize` in `src/control/status-summary.ts` turns a [status](README.md#calls) into these parts:
+
+- **Agents.** The model's id, or "end turn only", or "no model" when agents can't play.
+- **Phase.** The run's phase, or "checking setup" in its place while a setup is checked, since no start acts until the check ends.
+- **Turn.** The last game turn a turn signal named, and none until one does.
+- **Limits.** One part for each [session limit](limits.md#session-count), in the order turns, tokens, and cost. Each part has what the session counted toward the limit, the count it stops at or none, and whether the count reached it.
+
+  The turns and the tokens always have a part. The cost has one once there is one or a cost limit is set, since a model with no price never counts a dollar, as in a [plan mode](../../run-modes/modes.md).
+
+`tokenCount` and `dollars` in `src/control/amounts.ts` write a count of tokens and a cost, for every front end.
+
+Both files import nothing but types and `src/unset.ts`, which imports nothing, so the window's page bundles them with no yaml, zod, or Node module.
+
+Each front end decides its own layout from the parts, such as the console's [status lines](../console.md#status-line-and-keys).
+
+## Decisions
+
+| Decision | Reason |
+| --- | --- |
+| One summary for every front end, and a layout in each | The console's line, the full-screen console's header, and the window's header show the same facts in different space. Rules kept in each would drift, so a cost could show in one and not another |
+| The summary gives numbers, not text | The window marks a reached limit with color, and the console with words. Each front end writes the parts its own way, with the shared amount formats |
+| The cost shows by what the session counted and the cost limit, not by the run mode | The Agent SDK mode has a price with an API key and none on a plan, so the mode doesn't say whether a dollar counts. A cost limit with no price still shows, so the user sees it can't stop the run |
+| The summary imports only modules that import nothing | The window's page bundles it, and a value import of `config.ts` would pull in yaml and zod for one constant |

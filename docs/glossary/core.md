@@ -31,6 +31,7 @@ The names for the core mod, the bridge, the tuner, and the bridge window. Part o
 | Sidecar | A program that a Tauri app bundles and starts as a child process. The bridge window starts the bridge as one | [bridge-window/](../design/core/bridge-window/README.md#parts) |
 | SDK MCP server | The short-lived MCP server that the Agent SDK runner starts for each turn, hidden from the user. Always named with the SDK prefix | [run-modes/anthropic-agent-sdk-runner.md](../design/core/run-modes/anthropic-agent-sdk-runner.md) |
 | Single executable application (SEA) | Node's way to build one executable that holds the Node runtime and a bundled program. The bridge ships as one | [build-tooling.md](../findings/build-tooling.md) |
+| Status summary | The parts of the status that every front end shows: the agents, the phase, the turn, and the count toward each session limit. Each front end lays them out its own way | [control/status-summary.md](../design/core/bridge-window/control/status-summary.md) |
 | Tuner | The debug server inside the game. FireTuner and the bridge connect to it over TCP | [tuner/setup.md](../findings/tuner/setup.md) |
 | Turn signal | The tagged line that the core mod prints when a human player's turn starts, such as `[SENTIENTSYSTEMS] AGENT_TURN 0 54` | [architecture.md](../design/architecture.md#turn-signal) |
 | Windows Sandbox | A clean, throwaway copy of Windows built into Windows 10 and 11 Pro, Enterprise, and Education. It tests the executable on a machine with no Node | [build-tooling.md](../findings/build-tooling.md#method) |

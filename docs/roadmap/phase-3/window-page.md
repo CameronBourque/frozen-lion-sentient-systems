@@ -28,4 +28,4 @@ Build the window's page, connect it to the bridge, and read the control events, 
 ## Record
 
 - [design/core/bridge-window/README.md](../../design/core/bridge-window/README.md): the page build, how the page finds the bridge, and the types it imports.
-- `docs/design/core/bridge-window/control/status-summary.md*`: the parts that the console and the window lay out, moved from the status line rules in [console.md](../../design/core/bridge-window/console.md#status-line-and-keys).
+- [design/core/bridge-window/control/status-summary.md](../../design/core/bridge-window/control/status-summary.md): the parts that the console and the window lay out.
