@@ -20,7 +20,9 @@ Build the window's page, connect it to the bridge, and read the control events, 
    The CSP drops inline styles, and the window grows to 960 by 640.
 
    Commit: `feat(core): bundle the bridge window page`.
-5. **Bridge address.** Add `connect()` in `ui/src/`, which asks the `bridge_address` command, and waits for the `bridge-ready` event when the bridge isn't ready yet. Commit: `feat(core): connect the bridge window to the bridge`.
+5. **Bridge address.** Add `connect()` in `ui/src/bridge.ts`. It listens for the `bridge-ready` event, then asks the `bridge_address` command, and gives back a request function that adds the bridge's URL and token.
+
+   `main.ts` connects and logs the phase from `GET /status`. Commit: `feat(core): connect the bridge window to the bridge`.
 6. **Event reader.** Add `readEvents(response)` in `ui/src/events.ts`, which splits a `fetch` body from `GET /events` into `ControlEvent`s. The page imports `ControlEvent`, `RunStatus`, and `LogRecord` from the bridge as types only.
 
    Commit: `feat(core): read control events in the bridge window`.
