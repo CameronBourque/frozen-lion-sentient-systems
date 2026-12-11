@@ -1,7 +1,7 @@
 // Tests for bridge.ts.
 
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { connect } from "../src/bridge.js";
+import { type BridgeRequest, connect, post } from "../src/bridge.js";
 
 type Tauri = Parameters<typeof connect>[0] & object;
 
@@ -98,5 +98,32 @@ describe("connect", () => {
 
 		expect(url).toBe("http://127.0.0.1:51234/status");
 		expect(new Headers(init.headers).get("Authorization")).toBe("Bearer secret");
+	});
+});
+
+describe("post", () => {
+	// A request function that answers with the response, or throws the error.
+	const answering = (answer: Response | Error): BridgeRequest => vi.fn(() => answer instanceof Error ? Promise.reject(answer) : Promise.resolve(answer));
+
+	test("posts to the path, and gives no errors for a call that acts", async () => {
+		const request = answering(new Response("{}"));
+
+		expect(await post(request, "/start")).toEqual([]);
+		expect(request).toHaveBeenCalledWith("/start", { method: "POST" });
+	});
+
+	test("gives the errors of a refused call", async () => {
+		const refused = Response.json({ errors: ["A run plays"] }, { status: 400 });
+
+		expect(await post(answering(refused), "/start")).toEqual(["A run plays"]);
+	});
+
+	test("names the status of an answer with no errors", async () => {
+		expect(await post(answering(new Response("Bad gateway", { status: 502 })), "/stop")).toEqual(["The bridge answered 502 to POST /stop"]);
+		expect(await post(answering(Response.json({}, { status: 500 })), "/stop")).toEqual(["The bridge answered 500 to POST /stop"]);
+	});
+
+	test("says the bridge can't be reached when the request fails", async () => {
+		expect(await post(answering(new TypeError("Failed to fetch")), "/pause")).toEqual(["Can't reach the bridge: Failed to fetch"]);
 	});
 });

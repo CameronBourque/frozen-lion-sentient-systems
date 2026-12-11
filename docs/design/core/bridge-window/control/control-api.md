@@ -45,6 +45,7 @@ The token is 32 random hex characters, made on each start, and it never goes int
 - `GET /events` streams the events as server-sent events, one `data:` line of JSON each: `{ "type": "status", "status": ... }` with the snapshot, or `{ "type": "log", "record": ... }` with a [log record](../../logs.md). The first event is the status at the time, so the page needs no `GET /status` first.
 - The page reads the stream with `fetch`, not `EventSource`, because `EventSource` can't send the `Authorization` header. A client that disconnects stops getting events.
 - `readEvents()` in `ui/src/events.ts` yields the events of the response's body in order, and ends when the stream does. It joins the data lines of an event, skips other fields and comments, and warns and skips an event that isn't JSON.
+- `post()` in `ui/src/bridge.ts` posts a call with no body and gives the errors of a call that didn't act, or none. An answer that isn't 2xx and has no errors, or a request that fails, still gives one error that says what happened.
 - Every request needs `Authorization: Bearer <token>` and a `Host` of `127.0.0.1:<port>`, which blocks DNS rebinding. CORS allows only the Tauri origins, `http://tauri.localhost` on Windows and `tauri://localhost` on the others.
 - A wrong `Host` or `Origin` gets 403, a missing or wrong token 401, and an unknown method and path 404. A preflight `OPTIONS` from a Tauri origin gets 204 with no token, because the browser sends none with it.
 - A server that can't start logs the error and quits the bridge, because nothing else can drive it.

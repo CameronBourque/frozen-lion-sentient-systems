@@ -52,3 +52,39 @@ h1 {
 	color: var(--reached);
 	font-weight: 600;
 }
+
+#run-buttons {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin-top: 12px;
+}
+
+button {
+	padding: 4px 16px;
+	border: 1px solid var(--gold);
+	border-radius: 4px;
+	background: transparent;
+	color: var(--gold);
+	font: inherit;
+	cursor: pointer;
+}
+
+button:hover:enabled {
+	background: var(--gold);
+	color: var(--ground);
+}
+
+/* An off button keeps its title, which names the reason, on hover. */
+button:disabled {
+	border-color: var(--muted);
+	color: var(--muted);
+	opacity: .5;
+	cursor: default;
+}
+
+.refusal {
+	margin: 0;
+	color: var(--reached);
+}

@@ -4,17 +4,27 @@
 import { connect } from "./bridge.js";
 import { readEvents } from "./events.js";
 import { showHeader } from "./header.js";
+import { showRunButtons } from "./run-buttons.js";
 
-const fields = document.querySelector<HTMLElement>("#status");
+// An element that index.html holds.
+function pageElement(id: string): HTMLElement {
+	const element = document.getElementById(id);
 
-if (fields === null) {
-	throw new Error("index.html has no #status list for the header");
+	if (element === null) {
+		throw new Error(`index.html has no #${id}`);
+	}
+
+	return element;
 }
 
+const fields = pageElement("status");
+const buttons = pageElement("run-buttons");
 const request = await connect();
+const setRunButtons = showRunButtons(buttons, request);
 
 for await (const event of readEvents(await request("/events"))) {
 	if (event.type === "status") {
 		showHeader(fields, event.status);
+		setRunButtons(event.status);
 	}
 }

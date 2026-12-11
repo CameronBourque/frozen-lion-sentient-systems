@@ -24,6 +24,13 @@ The header shows the title, then one field for each part of the status summary, 
 
 The fields wrap onto a second row in a window too narrow for one.
 
+## Run buttons
+
+Under the fields, **Start**, **Pause**, **Resume**, and **Stop** each post their call to the [control API](control/control-api.md). Each one is on while its [action](control/actions.md) acts, and off with the action's reason as its title the rest of the time.
+
+- **Drawn once.** `showRunButtons` in `ui/src/run-buttons.ts` draws the buttons when the page starts, off until the first status. Each status event then turns them on or off.
+- **Refusals.** A call that didn't act shows its errors beside the buttons, from `post()` in `ui/src/bridge.ts`. The next status event clears them.
+
 ## Decisions
 
 | Decision | Reason |
@@ -34,4 +41,7 @@ The fields wrap onto a second row in a window too narrow for one.
 | Each status event replaces every header field | A status is a whole snapshot. Replacing the fields leaves no field from an older status, and the header has fewer than ten |
 | The turn keeps its field before the first turn signal | A field that showed up later would move the limits to its right while the user reads them |
 | The page writes text with `textContent`, never markup | A model's id and, later, a log line come from outside the page. The CSP refuses inline scripts, and text keeps them from adding elements at all |
+| The four run buttons always show, and the ones that don't act are off | A button that came and went with the phase would move the others under the pointer. A window has room for every button, unlike the console's key line, and the title on an off button says why it is off |
+| The buttons are drawn once, and a status only turns them on or off | A button replaced on each status would lose the focus and a press in progress |
+| A refusal shows until the next status event | A call is refused when the status changed before it arrived, so the reason holds only until the status changes again. The next status shows which buttons act now |
 | The header's layout is private to `header.ts`, and its tests read the DOM | Only `showHeader` has an importer, and lint refuses an export that only tests import. happy-dom gives the tests the DOM that the webview has |
