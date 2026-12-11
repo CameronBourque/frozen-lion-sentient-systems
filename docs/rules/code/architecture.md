@@ -13,3 +13,4 @@ The rules for how the parts fit together, in every package. Each rule links to t
 - [A file format change bumps that file's schema version and ships a migration](../../design/versioning.md#bump-rules).
 - [A helper that several core mod scripts share lives in the smallest file that every caller loads](../../design/core/mod/README.md#decisions).
 - [A schema that several bridge files share lives in `src/schemas.ts`, and a log event's fields in `src/log-events.ts`](../../design/core/bridge.md#decisions).
+- [The bridge window app's Rust only starts the bridge and handles the window. Game and model logic stay in the bridge's TypeScript](../../design/core/bridge-window/README.md#decisions).

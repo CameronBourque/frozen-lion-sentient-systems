@@ -14,6 +14,8 @@ Follow [docs/rules/](docs/rules/README.md): [docs](docs/rules/docs.md), [writing
 
 Before you open a pull request, run `npm run lint`, `npm run coverage`, and `npm run check-docs` from the repo root. [code/lint.md](docs/rules/code/lint.md), [testing.md](docs/rules/testing.md), and [docs.md](docs/rules/docs.md#automated-check) describe them.
 
+If you changed the bridge window app, also run `npm run check --workspace packages/core/app`. [code/rust.md](docs/rules/code/rust.md) describes it.
+
 ## Layout
 
 [docs/overview.md](docs/overview.md#parts) lists the packages and what each one holds.

@@ -9,3 +9,4 @@ Rules for code in every package, one file per topic. The tests and coverage are 
 | [comments.md](comments.md) | What a comment says and where it goes, in every language |
 | [lint.md](lint.md) | What `npm run lint` checks, and the scripts it runs |
 | [typescript.md](typescript.md) | The bridge's TypeScript setup |
+| [rust.md](rust.md) | The bridge window app's Rust setup |

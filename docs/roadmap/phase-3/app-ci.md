@@ -15,9 +15,9 @@ Clippy, the tests, and the build all compile the app, and compiling needs the pa
 
    Cache the cargo build with `Swatinem/rust-cache` on `src-tauri/`, and save it only on `main`. Describe both in [rules/testing.md](../../rules/testing.md). Rename `bridge-exe` to `app` in [findings/build-tooling.md](../../findings/build-tooling.md) and the [bridge README](../../../packages/core/bridge/README.md). Commit: `ci: check the bridge window app's Rust code`.
 3. **Windows build.** Add `cargo build --release` to the `app` job. `cargo test` already builds the debug app, so only the release build adds the LTO profile and the Windows subsystem that ship. Commit: `ci: build the bridge window app`.
-4. **Rust rules.** Add `docs/rules/code/rust.md*`: the pinned toolchain, rustfmt's defaults, clippy with `-D warnings`, and `npm run check --workspace packages/core/app` before a pull request that changes the app.
+4. **Rust rules.** Add [rules/code/rust.md](../../rules/code/rust.md): the pinned toolchain, rustfmt's defaults, clippy with `-D warnings`, and `npm run check --workspace packages/core/app` before a pull request that changes the app.
 
-   Name the script in `AGENTS.md`'s checks. Commit: `docs: add the Rust code rules`.
+   Add the Rust boundary to [rules/code/architecture.md](../../rules/code/architecture.md), give `.rs` files 4-space indents in `.editorconfig`, and name the script in `AGENTS.md`'s checks. Commit: `docs: add the Rust code rules`.
 
 ## Done when
 
@@ -28,5 +28,5 @@ Clippy, the tests, and the build all compile the app, and compiling needs the pa
 ## Record
 
 - [rules/testing.md](../../rules/testing.md): the Rust test layout, and the `app` job with its cache.
-- `docs/rules/code/rust.md*`: the Rust rules.
+- [rules/code/rust.md](../../rules/code/rust.md): the Rust rules.
 - [design/core/bridge-window/README.md](../../design/core/bridge-window/README.md#build-and-release) already has the `app` job, the test layout, and their decisions. Fix it where the work turns out different.
