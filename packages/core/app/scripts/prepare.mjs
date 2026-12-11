@@ -1,15 +1,48 @@
-// Builds the bridge into the sidecar that tauri.conf.json's externalBin names,
-// and puts the page where its frontendDist reads it. Tauri runs it before each
-// dev run and build. docs/design/core/bridge-window/README.md has the build.
+// Builds the page into ui/dist/ and the bridge into the sidecar, where
+// tauri.conf.json reads them. Tauri runs it before each dev run and build.
+// docs/design/core/bridge-window/README.md has the build.
 
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import { build } from "esbuild";
 
 const app = path.resolve(import.meta.dirname, "..");
 const bridge = path.resolve(app, "..", "bridge");
 const ui = path.join(app, "ui");
+const dist = path.join(ui, "dist");
 const binaries = path.join(app, "src-tauri", "binaries");
+
+// The page builds first, so an error in it stops the build before the bridge's.
+fs.rmSync(dist, { recursive: true, force: true });
+fs.mkdirSync(dist);
+
+for (const file of ["index.html", "style.css"]) {
+	fs.copyFileSync(path.join(ui, file), path.join(dist, file));
+}
+
+// The browser platform refuses Node's modules. The page bundles no package,
+// so a bridge module that brings in yaml or zod fails here, where lint can't
+// see it.
+const { metafile } = await build({
+	absWorkingDir: ui,
+	entryPoints: ["src/main.ts"],
+	bundle: true,
+	platform: "browser",
+	format: "esm",
+	target: "es2024",
+	outfile: "dist/main.js",
+	metafile: true,
+});
+const packages = new Set(Object.keys(metafile.inputs).flatMap((input) => {
+	const [, after] = input.split(/.*node_modules\//);
+
+	return after === undefined ? [] : [after.split("/").slice(0, after.startsWith("@") ? 2 : 1).join("/")];
+}));
+
+if (packages.size > 0) {
+	throw new Error(`The page bundles no package, but it bundled ${[...packages].join(", ")}.`);
+}
 
 execFileSync(process.execPath, [path.join(bridge, "scripts", "build-exe.mjs")], { stdio: "inherit" });
 
@@ -21,7 +54,3 @@ const { name, ext } = path.parse(executable);
 
 fs.mkdirSync(binaries, { recursive: true });
 fs.copyFileSync(executable, path.join(binaries, `${name}-${triple}${ext}`));
-
-fs.rmSync(path.join(ui, "dist"), { recursive: true, force: true });
-fs.mkdirSync(path.join(ui, "dist"));
-fs.copyFileSync(path.join(ui, "index.html"), path.join(ui, "dist", "index.html"));

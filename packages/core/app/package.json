@@ -9,6 +9,7 @@
   "scripts": {
     "app": "tauri dev --no-dev-server",
     "app:prepare": "node scripts/prepare.mjs",
-    "check": "cd src-tauri && cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test"
+    "check": "cd src-tauri && cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test",
+    "typecheck": "tsc -p ui"
   }
 }

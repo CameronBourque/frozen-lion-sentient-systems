@@ -58,3 +58,23 @@ Where the results live:
 
 - The `app` job, its cache, and the Rust test layout are in [rules/testing.md](../../../rules/testing.md), and the Rust rules in [rules/code/rust.md](../../../rules/code/rust.md).
 - The decisions for the job, the test layout, the release build, and no Rust coverage gate are in [design/core/bridge-window/README.md](../../../design/core/bridge-window/README.md#decisions).
+
+## Window page
+
+Pull request: feat(core): read control events in the bridge window.
+
+It gave the bridge window a page that type-checks, lints, and bundles, finds the bridge through the app, and reads the control events. The window main screen step was split in two, and this was its first half.
+
+- **Status summary.** `src/control/status-summary.ts` turns a `RunStatus` into the parts a front end lays out, and the console's status lines print from it as before. It imports only `src/unset.ts` and types, so the page can bundle it.
+- **Page checks.** The page has its own `tsconfig.json` with the DOM lib. Lint refuses `node:` imports and value imports of bridge modules outside a list of three, and allows type imports from the bridge.
+- **Page build.** `app:prepare` bundles the page for the browser before it builds the bridge, and fails on a Node module or a package in the bundle. On throwaway imports, it refused yaml, zod, and `load-config.ts`, and allowed `status-summary.ts`.
+
+  The CSS moved into `ui/style.css`, so the CSP allows no inline style, and the window opens at 960 by 640.
+- **Bridge address and events.** `connect()` listens for `bridge-ready` before it asks `bridge_address`, and returns a request function with the URL and the token. `readEvents()` yields the events of `GET /events`.
+- **Live run.** `npm run app` showed the header in gold under the new CSP. The page's console logged `Connected to the bridge, which is idle` from `GET /status`, then the first status event from `GET /events`: `idle`, with no connection chosen.
+
+Where the results live:
+
+- The page build and its check on the bundle, the window's size, and the CSP are in [design/core/bridge-window/README.md](../../../design/core/bridge-window/README.md).
+- How the page finds the bridge and reads the events is in [design/core/bridge-window/control/control-api.md](../../../design/core/bridge-window/control/control-api.md).
+- The parts, and the bridge modules the page imports, are in [design/core/bridge-window/control/status-summary.md](../../../design/core/bridge-window/control/status-summary.md). The page's lint and type check are in [rules/code/lint.md](../../../rules/code/lint.md) and [rules/code/typescript.md](../../../rules/code/typescript.md).

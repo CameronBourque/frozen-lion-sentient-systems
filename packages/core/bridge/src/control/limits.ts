@@ -3,9 +3,10 @@
 // docs/design/core/bridge-window/control/limits.md has the design.
 
 import { z } from "zod";
-import { SPEND_LIMIT_NAMES, type Spend, noSpend, reachesLimit } from "../agents/spend.js";
-import { LIMITS, type Limits, UNSET } from "../config.js";
+import { SPEND_LIMIT_NAMES, type Spend, noSpend } from "../agents/spend.js";
+import { LIMITS, type Limits } from "../config.js";
 import { describeIssues } from "../errors.js";
+import { UNSET, reachesLimit } from "../unset.js";
 import type { ControlResult } from "./actions.js";
 
 // The limits that the window and the console set, in the order they show

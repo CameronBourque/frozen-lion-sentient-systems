@@ -9,6 +9,7 @@ The bridge code that the window and the console share, and the localhost API tha
 | [runs.md](runs.md) | How **Start**, **Stop**, and **Quit** start, end, and resume runs |
 | [setup.md](setup.md) | The applied setup that the next start plays, the setup form over the setup module, the API key, and the ChatGPT sign-in |
 | [limits.md](limits.md) | The turn count and spending limits that you set for a session, and what the session counts toward them |
+| [status-summary.md](status-summary.md) | What the front ends show of the status, as parts that each one lays out |
 | [control-api.md](control-api.md) | The localhost API that serves the control layer to the window, and the app's lines on stdin |
 
 ## Calls

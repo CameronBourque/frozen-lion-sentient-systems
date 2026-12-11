@@ -4,11 +4,13 @@ What `npm run lint` checks, and the scripts it runs. Part of the [code rules](RE
 
 - `npm run lint` runs ESLint with the rules in `eslint.config.js`. It checks tabs, trailing spaces, and blank lines: one after a run of definitions, one before and after each block, and one before `return`.
 
+  In the bridge window's page, `packages/core/app/ui/src/`, it refuses a `node:` import, and a value import from the bridge except the modules that `eslint.config.js` lists. A type import from the bridge is allowed. The [status summary](../../design/core/bridge-window/control/status-summary.md) says why.
+
   It also runs `scripts/lua-comments/`, which fails on a full-line Lua comment over 80 columns, counting a tab as 4 and a character as 1. ESLint can't read Lua, and the CI `lint` job has no Lua tool.
 - It also runs `scripts/lua-patterns/`, which fails on a class such as `%a` in a pattern in the mods' Lua, outside their tests. It reads a string as a pattern when its line calls `find`, `match`, `gmatch`, or `gsub`, or sets a name with `pattern` in it.
 - It also runs `scripts/test-only-exports/`, which fails on a value export in `packages/core/bridge/src/` that no other source file imports. Types don't count, because they only describe a public call.
 
-  The bridge's scripts, the repo's scripts, and `test/contract.test.ts` count as importers too. Other tests don't, so an export that only tests import fails.
+  The bridge's scripts, the repo's scripts, the bridge window's page in `packages/core/app/ui/src/`, and `test/contract.test.ts` count as importers too. Other tests don't, so an export that only tests import fails.
 
   Some exports stay with no importer, each with its reason in the script's allow list: `src/agents/prompt.ts`, which the agent loop will call, and `src/model/menu.ts`, whose parts `askMenu` splits from the terminal.
 

@@ -2,7 +2,8 @@
 // offer: the run modes, the providers in each, the sign-ins, and the models.
 // docs/design/core/picker/setup-module.md has the design.
 
-import { type Config, type Effort, type ModelSetting, NO_PRICE, type Price, type Provider, UNSET } from "../config.js";
+import { type Config, type Effort, type ModelSetting, NO_PRICE, type Price, type Provider } from "../config.js";
+import { UNSET } from "../unset.js";
 import type { ModelInfo } from "./list-models.js";
 import { type Facts, type FactsResult, callsTools, effortsFor, priceFor, priceLabel } from "./model-facts.js";
 import { type ProviderDef, RUN_MODES, type Ready, type RunMode, type SignInChoice, runModeLabel } from "./providers/provider.js";

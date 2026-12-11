@@ -9,7 +9,7 @@ Design: [docs/design/core/bridge-window/](../../../docs/design/core/bridge-windo
 | Folder | Holds |
 | --- | --- |
 | `src-tauri/` | The Rust app, its `tauri.conf.json`, and its Rust and crate pins. Its `test/` holds the Rust tests, as [testing.md](../../../docs/rules/testing.md) says |
-| `ui/` | The page. `ui/dist/` is what the app shows, and git ignores it |
+| `ui/` | The page: `index.html`, `style.css`, and the TypeScript in `src/`. `ui/dist/` is what the app shows, and git ignores it |
 | `scripts/` | Dev tools for the app. They don't ship, and coverage doesn't count them |
 
 ## Scripts
@@ -21,7 +21,7 @@ Run each script from the repo root with `npm run <script> --workspace packages/c
   Closing the window keeps the app in the tray, where **Open** brings the window back and **Quit** stops the bridge and the app.
 
   It needs the Rust that `src-tauri/rust-toolchain.toml` names. To install it, run `rustup toolchain install` in `src-tauri/`.
-- **`app:prepare`.** Builds the bridge executable into `src-tauri/binaries/` as the sidecar, and copies `ui/index.html` to `ui/dist/`. Tauri runs it before each dev run and build. See `scripts/prepare.mjs`.
+- **`app:prepare`.** Builds the page into `ui/dist/`, and the bridge executable into `src-tauri/binaries/` as the sidecar. Tauri runs it before each dev run and build. See `scripts/prepare.mjs`.
 - **`check`.** Runs `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, and `cargo test` in `src-tauri/`, so rustup picks the pinned Rust. The CI `app` job runs it.
 
   Clippy and the tests compile the app, so run `app:prepare` or `app` once first.

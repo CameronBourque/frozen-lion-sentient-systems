@@ -37,6 +37,9 @@ export default defineConfig({
 				// Only starts the bridge. Its logic goes in the other files,
 				// which the tests cover.
 				"packages/core/bridge/src/main.ts",
+				// Only starts the page in the webview, which the tests have
+				// no Tauri for. Its logic goes in the other files.
+				"packages/core/app/ui/src/main.ts",
 			],
 			// The table in the log, the same text as files for the CI job
 			// summary, and HTML for the report artifact.

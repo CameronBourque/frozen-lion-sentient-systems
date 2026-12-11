@@ -1,7 +1,8 @@
 // Logs each model call's tokens, and its cost when the model has a price.
 // docs/design/core/model-client.md has the design.
 
-import { type ModelSetting, type Price, UNSET } from "../config.js";
+import type { ModelSetting, Price } from "../config.js";
+import { UNSET } from "../unset.js";
 import type { Logger } from "../log.js";
 import { logEvent } from "../log-events.js";
 import type { Usage } from "./client.js";

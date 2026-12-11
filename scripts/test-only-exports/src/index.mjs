@@ -15,8 +15,9 @@ const ALLOWED = {
 	[`${SRC}/model/menu.ts`]: ["*"],
 };
 
-// The bridge's scripts and the repo's scripts count as users, and so does the
-// contract test, which checks the schemas against the Lua fixtures.
-const users = readRepoFiles(["packages/core/bridge/scripts/*", "scripts/*/src/*", "packages/core/bridge/test/contract.test.ts"]);
+// The bridge's scripts, the repo's scripts, and the bridge window's page count
+// as users, and so does the contract test, which checks the schemas against
+// the Lua fixtures.
+const users = readRepoFiles(["packages/core/bridge/scripts/*", "scripts/*/src/*", "packages/core/app/ui/src/*", "packages/core/bridge/test/contract.test.ts"]);
 
 report(checkExports(readRepoFiles([`${SRC}/*.ts`]), users, ALLOWED));

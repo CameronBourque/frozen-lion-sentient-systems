@@ -5,7 +5,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { z } from "zod";
-import { EFFORTS, type Effort, type Price, type Provider, UNSET } from "../config.js";
+import { EFFORTS, type Effort, type Price, type Provider } from "../config.js";
+import { UNSET } from "../unset.js";
 import { replaceFile } from "../files/replace-file.js";
 import type { Fetch } from "./list-models.js";
 import { hasPrice } from "./usage.js";

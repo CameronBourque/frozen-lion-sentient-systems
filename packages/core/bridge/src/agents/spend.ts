@@ -1,9 +1,10 @@
 // What the model calls spend in tokens and dollars, and the spending limit the
 // spend reaches. docs/design/agents/turn-loop/stopping.md has the design.
 
-import { type Limits, type Price, UNSET } from "../config.js";
+import type { Limits, Price } from "../config.js";
 import type { Usage } from "../model/client.js";
 import { callCost, hasPrice } from "../model/usage.js";
+import { UNSET, reachesLimit } from "../unset.js";
 
 // cost counts only the calls with a price.
 export interface Spend {
@@ -32,11 +33,6 @@ export function noSpend(): Spend {
 export function addSpend(spend: Spend, usage: Usage, price: Price): void {
 	spend.tokens += usage.inputTokens + usage.outputTokens;
 	spend.cost += callCost(usage, price) ?? 0;
-}
-
-// Every check goes through here, since a spend is always at or above UNSET.
-export function reachesLimit(spent: number, limit: number): boolean {
-	return limit !== UNSET && spent >= limit;
 }
 
 // The token limit wins when the spend reaches both.

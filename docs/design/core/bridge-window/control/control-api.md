@@ -6,6 +6,10 @@ With `--window`, the bridge connects to the game and waits `idle`, with no setup
 
 `src/control/window/http.ts` serves the control layer over HTTP on `127.0.0.1`, on a port the OS picks. Once it listens, the bridge prints `READY <port> <token>` on stdout, and the app passes the line to the page. Log lines share stdout, so the app looks for the line that starts with `READY`.
 
+The app keeps the address for its `bridge_address` command, and sends it in a `bridge-ready` event. The page's `connect()` in `ui/src/bridge.ts` listens for the event, then asks the command, and takes whichever answers.
+
+It gives back a request function that adds the base URL and the token to each `fetch`.
+
 The token is 32 random hex characters, made on each start, and it never goes into a file or the log.
 
 - `GET /status` returns the snapshot. The other reads take their input in the query, and reply with what the control layer gives:
@@ -40,6 +44,7 @@ The token is 32 random hex characters, made on each start, and it never goes int
 - A call that throws gets 500 with its error, and logs `control_request_failed`. The bridge keeps serving.
 - `GET /events` streams the events as server-sent events, one `data:` line of JSON each: `{ "type": "status", "status": ... }` with the snapshot, or `{ "type": "log", "record": ... }` with a [log record](../../logs.md). The first event is the status at the time, so the page needs no `GET /status` first.
 - The page reads the stream with `fetch`, not `EventSource`, because `EventSource` can't send the `Authorization` header. A client that disconnects stops getting events.
+- `readEvents()` in `ui/src/events.ts` yields the events of the response's body in order, and ends when the stream does. It joins the data lines of an event, skips other fields and comments, and warns and skips an event that isn't JSON.
 - Every request needs `Authorization: Bearer <token>` and a `Host` of `127.0.0.1:<port>`, which blocks DNS rebinding. CORS allows only the Tauri origins, `http://tauri.localhost` on Windows and `tauri://localhost` on the others.
 - A wrong `Host` or `Origin` gets 403, a missing or wrong token 401, and an unknown method and path 404. A preflight `OPTIONS` from a Tauri origin gets 204 with no token, because the browser sends none with it.
 - A server that can't start logs the error and quits the bridge, because nothing else can drive it.
@@ -50,6 +55,11 @@ The token is 32 random hex characters, made on each start, and it never goes int
 
 | Decision | Reason |
 | --- | --- |
+| The page listens for `bridge-ready` before it asks `bridge_address` | A READY line that comes between an answer of none and the listen would never reach the page. Listening first leaves no gap |
+| The page reads the events as an async generator | The page's loop is one `for await`, which ends with the stream. Chunks that end inside a line or a character join before an event is parsed |
+| An event that isn't JSON is skipped with a warning | One bad event shouldn't end the feed, and the next status event brings the page up to date |
+| `connect()` gives a request function, not the port and token | Every request needs the same base URL and `Authorization` header, so one place adds them and the token stays out of the rest of the page |
+| The page uses the Tauri API on `window.__TAURI__` and types the part it calls | `withGlobalTauri` puts it there, so the page bundles no Tauri package, and the page build refuses packages |
 | The page talks to the bridge over localhost HTTP, not through Tauri's IPC | Each IPC call would need a Rust command that forwards it, so every new button would add Rust code. The console's control layer is already in the bridge |
 | A random port, a token from stdout, and a `Host` check | The port never clashes with the game's or `mcpPort`. Only the app reads the bridge's stdout, so another program on the machine or a web page can't call the bridge |
 | With `--window`, the bridge connects but starts no run until the window asks | The window sets up the model and limits before the first run, as the console's picker does at startup. The picker can't ask in a terminal that nobody watches |
