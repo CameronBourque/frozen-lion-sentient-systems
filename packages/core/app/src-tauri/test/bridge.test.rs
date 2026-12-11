@@ -47,7 +47,5 @@ fn passes_window_and_the_repo_config_in_debug() {
 
 #[test]
 fn fails_on_purpose() {
-    let x = 5;
-    let _ = x.clone();
     assert_eq!(1, 2);
 }

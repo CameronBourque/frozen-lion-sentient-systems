@@ -51,6 +51,9 @@ It checked, tested, and built the bridge window app in one `app` job on `windows
 - **Rules.** The code rules became the [rules/code/](../../../rules/code/README.md) folder, which adds `rust.md`. `.editorconfig` indents `.rs` files with 4 spaces, as rustfmt does.
 - **Times.** With no cargo cache, the pull request's `app` job took 7.5 minutes. The first run on `main` took 6 minutes 43 seconds: `npm run check` took 2 minutes 28 seconds, the release build 2 minutes 54 seconds, and saving the 895 MB cargo cache 26 seconds.
 
+  The close-out pull request's `app` job restored that cache with a full match and took 3 minutes 23 seconds. Restoring it took 29 seconds, `npm run check` 20 seconds, and the release build 1 minute 36 seconds, most of it the LTO link.
+- **Failing checks.** On a throwaway commit, `clone` on an `i32` failed the `app` job in clippy with `clippy::clone_on_copy`, before the tests ran.
+
 Where the results live:
 
 - The `app` job, its cache, and the Rust test layout are in [rules/testing.md](../../../rules/testing.md), and the Rust rules in [rules/code/rust.md](../../../rules/code/rust.md).
