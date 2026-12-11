@@ -18,6 +18,8 @@ How the tests run, where they go, and the coverage they need, in every package. 
   - The `test-lua` job installs Lua 5.1.5, LuaRocks, busted, luacov, and cluacov, and runs `npm run coverage:lua` and `npm run test:contract`. It puts the Lua coverage table in its job summary and uploads `coverage/lua/` as the `lua-coverage-report` artifact.
   - The `test-ts` job runs `npm run coverage:ts`. It puts the TypeScript coverage tables in its job summary and uploads the HTML report as the `coverage-report` artifact.
 - CI runs lint, typecheck, and the tests as separate jobs in `.github/workflows/ci.yml`, plus an `actionlint` job that checks the workflow files. Lint and the tests need Node 26 or later. `.nvmrc` sets the Node version for CI.
+
+  The `bridge-exe` job builds the bridge executable on Windows and runs `npm run smoke:exe`, which starts it, since the tests run the source with Node.
 - CI runs on each pull request and on each push to `main`. A pull request restores caches only from its own ref and from `main`, so the runs on `main` save the caches that every pull request restores.
 - Each job that runs `npm ci` caches the npm downloads. The `test-lua` job also caches the Lua build and the `.luarocks/` folder that holds the rocks. The `ROCKS` value in the job's `env` pins the rock versions, and the rocks cache key includes it. To change a rock version, edit `ROCKS`.
 - `npm run test:lua` runs busted on the core mod's Lua tests, with the settings in `.busted`. Lua tests go in `packages/core/mod/Test/`, which mirrors the mod folder and uses PascalCase, as `Scripts/` and `UI/` do.

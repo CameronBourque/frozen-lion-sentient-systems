@@ -4,7 +4,11 @@ Status: confirmed. The released executable runs in Windows Sandbox, a clean Wind
 
 The bridge ships as one executable that Node SEA builds. [design/core/toolchain.md](../design/core/toolchain.md#decisions) says why.
 
-The release workflow runs `npm ci` at the repo root and `npm run build:exe` in the bridge workspace on a `windows-latest` runner, then checksums and uploads every file in `dist/`. `build:exe` must therefore leave only the executable in `dist/`.
+The release workflow runs `npm ci` at the repo root and `npm run build:exe` in the bridge workspace on a `windows-latest` runner, runs `npm run smoke:exe` there, then checksums and uploads every file in `dist/`.
+
+`build:exe` must therefore leave only the executable in `dist/`, and `smoke:exe` writes nothing there.
+
+The CI `bridge-exe` job builds the executable and runs `smoke:exe` on each pull request too, since the tests run the source with Node and miss a bundle that can't start.
 
 ## Questions
 
@@ -20,6 +24,8 @@ None open.
   The Agent SDK passes `import.meta.url` to `createRequire` as it loads, so the executable exits at once with `ERR_INVALID_ARG_VALUE`.
 
   `build-exe.mjs` defines `import.meta.url` as the file URL of `__filename`, which is the executable in a SEA, and the executable starts. Confirmed with `@anthropic-ai/claude-agent-sdk` 0.3.332. Source: Local build, 2026-12-10.
+
+  `smoke:exe` fails on an executable built without that define. Confirmed. Source: Local build, 2026-12-10.
 - **Assets.** The config's `assets` field maps a key to a file. Its paths resolve from the folder that `--build-sea` runs in, not from the config's folder. `node:sea` has `getAssetKeys()` on Node 26, so the bridge needs no list of its own. Confirmed on Node 26.12.0. Source: Local build, 2026-11-21.
 - **Assets at runtime.** The executable, copied alone to an empty folder, read both knowledge files and logged `Read 2 knowledge files`. Confirmed. Source: Local build, 2026-11-21.
 - **Output folder.** `--build-sea` does not create the output folder. It fails with "no such file or directory", so the build script creates `dist/` first. Confirmed. Source: Local build, 2026-10-20.
