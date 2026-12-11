@@ -1,15 +1,19 @@
-// Starts the bridge as the app's sidecar, and keeps the address that its READY
-// line gives. docs/design/core/bridge-window/control/control-api.md has the
-// line and the bridge's side.
+// Starts the bridge as the app's sidecar, keeps the address that its READY
+// line gives, and quits it. docs/design/core/bridge-window/control/control-api.md
+// has the line, the quit line, and the bridge's side.
 
 use std::path::PathBuf;
 use std::sync::Mutex;
+use std::thread;
+use std::time::Duration;
 
 use tauri::{AppHandle, Emitter, Manager};
 use tauri_plugin_shell::ShellExt;
 use tauri_plugin_shell::process::{CommandChild, CommandEvent};
 
 const SIDECAR: &str = "sentient-systems-bridge";
+// How long a quit waits for the bridge to stop its run and exit.
+const QUIT_WAIT: Duration = Duration::from_secs(5);
 
 #[derive(Clone, Debug, PartialEq, serde::Serialize)]
 pub struct Address {
@@ -21,8 +25,7 @@ pub struct Address {
 pub struct Bridge {
     address: Mutex<Option<Address>>,
     // Holding the child keeps the bridge's stdin open, since the bridge exits
-    // when it closes.
-    #[allow(dead_code)]
+    // when it closes. None once the bridge has exited.
     child: Mutex<Option<CommandChild>>,
 }
 
@@ -83,6 +86,7 @@ pub fn start(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
                 CommandEvent::Stdout(bytes) => on_stdout(&handle, &String::from_utf8_lossy(&bytes)),
                 CommandEvent::Stderr(bytes) => echo(&String::from_utf8_lossy(&bytes)),
                 CommandEvent::Terminated(payload) => {
+                    handle.state::<Bridge>().child.lock().unwrap().take();
                     eprintln!("The bridge exited with code {:?}", payload.code);
                     handle.exit(payload.code.unwrap_or(1));
                 }
@@ -92,6 +96,31 @@ pub fn start(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
     });
 
     Ok(())
+}
+
+// Asks the bridge to quit, and kills it if it hasn't exited after QUIT_WAIT.
+// Either way its exit ends the app, as start says.
+pub fn quit(app: &AppHandle) {
+    if let Some(child) = app.state::<Bridge>().child.lock().unwrap().as_mut()
+        && let Err(error) = child.write(b"quit\n")
+    {
+        eprintln!("Couldn't ask the bridge to quit, so it is killed after the wait: {error}");
+    }
+
+    let handle = app.clone();
+
+    thread::spawn(move || {
+        thread::sleep(QUIT_WAIT);
+
+        let Some(child) = handle.state::<Bridge>().child.lock().unwrap().take() else {
+            return;
+        };
+
+        if let Err(error) = child.kill() {
+            eprintln!("Couldn't kill the bridge, so the app exits without it: {error}");
+            handle.exit(1);
+        }
+    });
 }
 
 // The READY line holds the token, so it is the one line not echoed.

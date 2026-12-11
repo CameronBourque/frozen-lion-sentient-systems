@@ -18,6 +18,6 @@ A core release has the installer and the executable, and the installer, download
 
 ## Record
 
-- [findings/tauri-window.md](../../findings/tauri-window.md): answer question 4, and add the Sandbox check, with SmartScreen's behavior.
+- [findings/tauri-window.md](../../findings/tauri-window.md): answer question 3, and add the Sandbox check, with SmartScreen's behavior.
 - [design/core/bridge-window/README.md](../../design/core/bridge-window/README.md): name `npm run build:app`.
 - [design/versioning.md](../../design/versioning.md#release-flow): say that the first release with the installer is the first one for other people, and the core releases before it are development builds.

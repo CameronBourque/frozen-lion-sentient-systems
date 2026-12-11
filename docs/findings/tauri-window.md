@@ -7,9 +7,8 @@ The spike tests a window for the [phase 3 bridge GUI](../roadmap/phase-3/README.
 ## Questions
 
 1. How much memory and GPU time does the open window take while Civ VI is running, and does the game's frame rate change?
-2. Does **Open** in the tray menu bring the window back, and does **Quit** stop the sidecar before the app exits? The spike has both, but only a click on the tray icon tests them.
-3. Does the same build run on Linux with WebKitGTK, and how much memory does it take there?
-4. Does `tauri build` bundle the sidecar into the NSIS installer, and does the installed app find it?
+2. Does the same build run on Linux with WebKitGTK, and how much memory does it take there?
+3. Does `tauri build` bundle the sidecar into the NSIS installer, and does the installed app find it?
 
 ## What we know now
 
@@ -28,6 +27,9 @@ The spike tests a window for the [phase 3 bridge GUI](../roadmap/phase-3/README.
 
   When the app is force-killed, the pipe closes, and the sidecar's `stdin` `end` event fires within 1 ms. No sidecar or WebView2 process outlives the app. Confirmed, with `Stop-Process -Force` on the app. Source: [Results](#results).
 - **Close to tray.** Closing the last window raises `RunEvent::ExitRequested` with no code. `api.prevent_exit()` keeps the app in the tray, and every `msedgewebview2` process exits. The sidecar keeps running and serving. Confirmed. Source: [Results](#results).
+- **Tray.** After the window is closed, **Open** in the tray menu builds it again from its `tauri.conf.json` entry, and its WebView2 processes start with `--disable-gpu`. **Quit** writes `quit` to the bridge's stdin. The bridge exits with code 0 within 0.1 seconds, and its exit ends the app.
+
+  No app, bridge, or `msedgewebview2` process remains. Confirmed with clicks on the tray icon in `packages/core/app/`. Source: Local run, 2026-12-10.
 - **Memory.** With the window open, the app and its WebView2 processes take about 165 MB private. With `--disable-gpu`, they take about 100 MB, and the page looks the same.
 
   In the tray, the app takes about 6 MB. The WebView2 GPU process is the largest single process, at about 82 MB private. Confirmed, without the game running. Source: [Results](#results).
