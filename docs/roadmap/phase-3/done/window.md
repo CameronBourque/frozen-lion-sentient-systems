@@ -39,3 +39,22 @@ Where the results live:
 
   **Open** brought the window back with `--disable-gpu`, and **Quit** stopped the bridge with code 0 in 0.1 seconds, leaving no bridge or `msedgewebview2` process. The 5-second kill isn't tested.
 - Rust tests cover the `READY` line's parsing and the debug build's arguments.
+
+## App CI
+
+Pull request: ci: check and build the bridge window app.
+
+It checked, tested, and built the bridge window app in one `app` job on `windows-latest`, which replaced the `bridge-exe` job, and added the Rust rules.
+
+- **One Windows job.** Clippy, the tests, and the build compile the app, which reads the page and the Windows sidecar that `npm run app:prepare` writes. The job runs `app:prepare` once, runs `smoke:exe` on the executable it built, then runs the app's `npm run check` and `cargo build --release`.
+- **Test layout.** The Rust tests moved to `src-tauri/test/bridge.test.rs`, and `bridge.rs` loads them with `#[path]`, so they still reach private functions.
+- **Rules.** The code rules became the [rules/code/](../../../rules/code/README.md) folder, which adds `rust.md`. `.editorconfig` indents `.rs` files with 4 spaces, as rustfmt does.
+- **Times.** With no cargo cache, the pull request's `app` job took 7.5 minutes. The first run on `main` took 6 minutes 43 seconds: `npm run check` took 2 minutes 28 seconds, the release build 2 minutes 54 seconds, and saving the 895 MB cargo cache 26 seconds.
+
+  The close-out pull request's `app` job restored that cache with a full match and took 3 minutes 23 seconds. Restoring it took 29 seconds, `npm run check` 20 seconds, and the release build 1 minute 36 seconds, most of it the LTO link.
+- **Failing checks.** On throwaway commits, `clone` on an `i32` failed the `app` job in clippy with `clippy::clone_on_copy`, before the tests ran. A test that asserts `1` equals `2` passed clippy and failed the job in `cargo test`.
+
+Where the results live:
+
+- The `app` job, its cache, and the Rust test layout are in [rules/testing.md](../../../rules/testing.md), and the Rust rules in [rules/code/rust.md](../../../rules/code/rust.md).
+- The decisions for the job, the test layout, the release build, and no Rust coverage gate are in [design/core/bridge-window/README.md](../../../design/core/bridge-window/README.md#decisions).
