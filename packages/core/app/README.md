@@ -16,5 +16,7 @@ Design: [docs/design/core/bridge-window/](../../../docs/design/core/bridge-windo
 
 Run each script from the repo root with `npm run <script> --workspace packages/core/app`, or from this folder with `npm run <script>`. The repo root has `npm run app` too.
 
-- **`app`.** Builds the app in debug and opens the window with `tauri dev`. It needs the Rust that `src-tauri/rust-toolchain.toml` names. To install it, run `rustup toolchain install` in `src-tauri/`.
-- **`app:prepare`.** Copies `ui/index.html` to `ui/dist/`. Tauri runs it before each dev run and build. See `scripts/prepare.mjs`.
+- **`app`.** Builds the app in debug and opens the window with `tauri dev --no-dev-server`. The bridge runs with the config file `tmp/sentient-systems.yaml` at the repo root, as for `npm run dev`, and its lines show in the terminal.
+
+  It needs the Rust that `src-tauri/rust-toolchain.toml` names. To install it, run `rustup toolchain install` in `src-tauri/`.
+- **`app:prepare`.** Builds the bridge executable into `src-tauri/binaries/` as the sidecar, and copies `ui/index.html` to `ui/dist/`. Tauri runs it before each dev run and build. See `scripts/prepare.mjs`.

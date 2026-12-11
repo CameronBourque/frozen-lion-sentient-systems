@@ -16,6 +16,10 @@ None open.
 - **Bundling.** A SEA runs one script, so esbuild bundles `src/main.ts` and every dependency into one CommonJS file, `build/main.cjs`, first. Confirmed with esbuild 0.28.2. Source: Local build, 2026-10-20.
 
   `import.meta` is empty in the CommonJS output, and esbuild warns where code uses it. Confirmed. Source: Local build, 2026-11-21.
+
+  The Agent SDK passes `import.meta.url` to `createRequire` as it loads, so the executable exits at once with `ERR_INVALID_ARG_VALUE`.
+
+  `build-exe.mjs` defines `import.meta.url` as the file URL of `__filename`, which is the executable in a SEA, and the executable starts. Confirmed with `@anthropic-ai/claude-agent-sdk` 0.3.332. Source: Local build, 2026-12-10.
 - **Assets.** The config's `assets` field maps a key to a file. Its paths resolve from the folder that `--build-sea` runs in, not from the config's folder. `node:sea` has `getAssetKeys()` on Node 26, so the bridge needs no list of its own. Confirmed on Node 26.12.0. Source: Local build, 2026-11-21.
 - **Assets at runtime.** The executable, copied alone to an empty folder, read both knowledge files and logged `Read 2 knowledge files`. Confirmed. Source: Local build, 2026-11-21.
 - **Output folder.** `--build-sea` does not create the output folder. It fails with "no such file or directory", so the build script creates `dist/` first. Confirmed. Source: Local build, 2026-10-20.

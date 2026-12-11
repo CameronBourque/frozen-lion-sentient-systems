@@ -16,6 +16,8 @@ The bridge window has three parts:
 
 - **The bridge**, the same executable that runs alone today. With `--window`, it serves the [control API](control/control-api.md) on localhost and prints its address on stdout, in place of the console menus.
 - **The app**, a Tauri 2 program in `packages/core/app/src-tauri/`. Its Rust code only starts the bridge as a [sidecar](../../../glossary/core.md), passes its address to the page, and handles the window, the tray icon, and quitting. It holds no game or model logic.
+
+  The app starts the bridge with `--window`. A debug build also passes `--config` with `tmp/sentient-systems.yaml` at the repo root, which `npm run dev` uses too. A release build passes none, so the bridge reads the config file next to it, as the bare executable does.
 - **The page**, plain HTML, CSS, and TypeScript in `packages/core/app/ui/`, which esbuild bundles. It talks to the bridge directly over the control API.
 
 The bridge does the work and the window only shows it. So you can close the window during a run, and the bridge keeps playing with the app in the tray.
@@ -28,8 +30,8 @@ The webview starts with `--disable-gpu` in its browser arguments.
 
 ## Build and release
 
-- `npm run app` runs `tauri dev`, and the release runs `tauri build`, from the `@tauri-apps/cli` in the root dev dependencies.
-- Before each, Tauri runs `npm run app:prepare`. It puts the page in `ui/dist/`, and builds the bridge into `src-tauri/binaries/` under the sidecar's target name.
+- `npm run app` runs `tauri dev --no-dev-server`, and the release runs `tauri build`, from the `@tauri-apps/cli` in the root dev dependencies.
+- Before each, Tauri runs `npm run app:prepare` and waits for it. It puts the page in `ui/dist/`, and builds the bridge into `src-tauri/binaries/` under the sidecar's target name.
 - Rust 1.100 is pinned in `src-tauri/rust-toolchain.toml`, and `Cargo.lock` pins the crates. CI runs `cargo fmt --check` and `cargo clippy` in the lint job, and builds the app on `windows-latest`.
 - The release uploads the app's NSIS installer beside the bare bridge executable. [distribution.md](../../distribution.md) says what each one is for.
 
@@ -42,6 +44,8 @@ The webview starts with `--disable-gpu` in its browser arguments.
 | Closing the window keeps the bridge and the app in the tray | Every WebView2 process exits, which gives the game back about 100 MB, as the [finding](../../../findings/tauri-window.md#results) measured, and the run goes on. Quitting is a separate, explicit choice |
 | The webview starts with `--disable-gpu` | The page is static text, and the game needs the GPU. The flag cut the window's memory from about 165 MB to about 100 MB in the [finding](../../../findings/tauri-window.md#results) |
 | The Tauri CLI comes from npm | `package-lock.json` pins its version on every machine and in CI, and npm installs it with no Rust build. `cargo install tauri-cli` builds it, and each machine keeps the version it last built |
-| Tauri runs `npm run app:prepare` before each dev run and build | The Rust build reads the page and the sidecar, so a build that starts without them fails |
+| Tauri runs `npm run app:prepare` before each dev run and build, and waits for it | The Rust build reads the page and the sidecar, and a build that starts before them copies the old sidecar. `tauri dev` doesn't wait for its before command unless the config sets `wait` |
+| `npm run app` turns off the Tauri CLI's dev server | The dev server serves the page from `http://127.0.0.1:1430`, which the control API's CORS refuses. Without it, the page comes from `http://tauri.localhost`, as in the installed app |
+| A debug build passes the repo's config file, and a release build passes none | Under `tauri dev`, the bridge runs from `src-tauri/target/debug/`. Its config, logs, and cache would land there, apart from those of `npm run dev`, and `cargo clean` would delete them |
 | Plain HTML, CSS, and TypeScript, with no frontend framework | The page has a few screens and one event stream. A framework adds memory, a build step, and updates to keep up with |
 | The installer and the bare executable both ship | Most users want the window. The console in a terminal, live tests, and `--mcp` need no window and no Rust |

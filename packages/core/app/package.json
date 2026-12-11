@@ -7,7 +7,7 @@
     "node": ">=26"
   },
   "scripts": {
-    "app": "tauri dev",
+    "app": "tauri dev --no-dev-server",
     "app:prepare": "node scripts/prepare.mjs"
   }
 }

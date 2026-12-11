@@ -11,7 +11,9 @@ Add the Tauri app that starts the bridge with `--window`, shows an empty page, a
    The window comes from `tauri.conf.json`, with `--disable-gpu` in its `additionalBrowserArgs`. Ignore `src-tauri/target/` and `src-tauri/gen/`.
 
    `beforeDevCommand` and `beforeBuildCommand` run `npm run app:prepare`, which copies `ui/index.html` to `ui/dist/`, the `frontendDist`. Commit: `chore(core): add the bridge window app's package`.
-2. **Sidecar.** Make `npm run app:prepare` also run `build:exe` and copy the executable to `src-tauri/binaries/` under its target name, and ignore that folder.
+2. **Sidecar.** Make `npm run app:prepare` also run `build:exe` and copy the executable to `src-tauri/binaries/` under its target name, and ignore that folder. Give `beforeDevCommand` `wait`, so the Rust build copies the new sidecar.
+
+   Run `tauri dev` with `--no-dev-server`, so the page has the installed app's origin, which the control API allows. Fix the executable's start, which the Agent SDK's `import.meta.url` stops.
 
    Start the bridge sidecar with `--window`. A debug build also passes `--config` with `tmp/sentient-systems.yaml` at the repo root, the file that `npm run dev` uses. A release build passes no `--config`, so the bridge reads the file next to it.
 
@@ -28,6 +30,7 @@ Add the Tauri app that starts the bridge with `--window`, shows an empty page, a
 
 ## Record
 
-- [design/core/bridge-window/README.md](../../design/core/bridge-window/README.md): in the app's part, the debug build's `--config`. In build and release, the app's workspace, `npm run app`, `npm run app:prepare` in the before commands, `tauri build` from the npm CLI, and Rust 1.100.
+- [design/core/bridge-window/README.md](../../design/core/bridge-window/README.md): in the app's part, the debug build's `--config`. In build and release, the app's workspace, `npm run app` with no dev server, `npm run app:prepare` in the before commands, `tauri build` from the npm CLI, and Rust 1.100.
+- [findings/build-tooling.md](../../findings/build-tooling.md): the Agent SDK's `import.meta.url`, which the sidecar needs to start.
 - [findings/tauri-window.md](../../findings/tauri-window.md): in the toolchain, Rust 1.100 with no fallback and the `tauri` version it resolves. Answer question 2 with the **Open** and **Quit** checks, and renumber the question that [installer.md](installer.md) cites.
 - [packages/core/README.md](../../../packages/core/README.md): add `app/`, with its own README.
