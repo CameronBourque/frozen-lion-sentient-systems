@@ -44,6 +44,7 @@ The token is 32 random hex characters, made on each start, and it never goes int
 - A call that throws gets 500 with its error, and logs `control_request_failed`. The bridge keeps serving.
 - `GET /events` streams the events as server-sent events, one `data:` line of JSON each: `{ "type": "status", "status": ... }` with the snapshot, or `{ "type": "log", "record": ... }` with a [log record](../../logs.md). The first event is the status at the time, so the page needs no `GET /status` first.
 - The page reads the stream with `fetch`, not `EventSource`, because `EventSource` can't send the `Authorization` header. A client that disconnects stops getting events.
+- `readEvents()` in `ui/src/events.ts` yields the events of the response's body in order, and ends when the stream does. It joins the data lines of an event, skips other fields and comments, and warns and skips an event that isn't JSON.
 - Every request needs `Authorization: Bearer <token>` and a `Host` of `127.0.0.1:<port>`, which blocks DNS rebinding. CORS allows only the Tauri origins, `http://tauri.localhost` on Windows and `tauri://localhost` on the others.
 - A wrong `Host` or `Origin` gets 403, a missing or wrong token 401, and an unknown method and path 404. A preflight `OPTIONS` from a Tauri origin gets 204 with no token, because the browser sends none with it.
 - A server that can't start logs the error and quits the bridge, because nothing else can drive it.
@@ -55,6 +56,8 @@ The token is 32 random hex characters, made on each start, and it never goes int
 | Decision | Reason |
 | --- | --- |
 | The page listens for `bridge-ready` before it asks `bridge_address` | A READY line that comes between an answer of none and the listen would never reach the page. Listening first leaves no gap |
+| The page reads the events as an async generator | The page's loop is one `for await`, which ends with the stream. Chunks that end inside a line or a character join before an event is parsed |
+| An event that isn't JSON is skipped with a warning | One bad event shouldn't end the feed, and the next status event brings the page up to date |
 | `connect()` gives a request function, not the port and token | Every request needs the same base URL and `Authorization` header, so one place adds them and the token stays out of the rest of the page |
 | The page uses the Tauri API on `window.__TAURI__` and types the part it calls | `withGlobalTauri` puts it there, so the page bundles no Tauri package, and the page build refuses packages |
 | The page talks to the bridge over localhost HTTP, not through Tauri's IPC | Each IPC call would need a Rust command that forwards it, so every new button would add Rust code. The console's control layer is already in the bridge |

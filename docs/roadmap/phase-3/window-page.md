@@ -23,7 +23,7 @@ Build the window's page, connect it to the bridge, and read the control events, 
 5. **Bridge address.** Add `connect()` in `ui/src/bridge.ts`. It listens for the `bridge-ready` event, then asks the `bridge_address` command, and gives back a request function that adds the bridge's URL and token.
 
    `main.ts` connects and logs the phase from `GET /status`. Commit: `feat(core): connect the bridge window to the bridge`.
-6. **Event reader.** Add `readEvents(response)` in `ui/src/events.ts`, which splits a `fetch` body from `GET /events` into `ControlEvent`s. The page imports `ControlEvent`, `RunStatus`, and `LogRecord` from the bridge as types only.
+6. **Event reader.** Add `readEvents(response)` in `ui/src/events.ts`, an async generator that splits the body of `GET /events` into `ControlEvent`s, which it imports from the bridge as a type. `main.ts` logs each event.
 
    Commit: `feat(core): read control events in the bridge window`.
 
@@ -33,5 +33,6 @@ Build the window's page, connect it to the bridge, and read the control events, 
 
 ## Record
 
-- [design/core/bridge-window/README.md](../../design/core/bridge-window/README.md): the page build, how the page finds the bridge, and the types it imports.
-- [design/core/bridge-window/control/status-summary.md](../../design/core/bridge-window/control/status-summary.md): the parts that the console and the window lay out.
+- [design/core/bridge-window/README.md](../../design/core/bridge-window/README.md): the page build and its check on the bundle, the window's size, and the CSP with no inline styles.
+- [design/core/bridge-window/control/control-api.md](../../design/core/bridge-window/control/control-api.md): how the page finds the bridge and reads the events.
+- [design/core/bridge-window/control/status-summary.md](../../design/core/bridge-window/control/status-summary.md): the parts that the console and the window lay out, and the bridge modules the page imports.
