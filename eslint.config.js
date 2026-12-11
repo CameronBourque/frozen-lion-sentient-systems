@@ -77,4 +77,25 @@ export default [
 			"@typescript-eslint/prefer-promise-reject-errors": "error",
 		},
 	},
+
+	// The bridge window's page runs in the webview and bundles what it imports.
+	// It reads the bridge's types, but bundles only the bridge modules listed
+	// here, which import no module outside the list.
+	{
+		files: ["packages/core/app/ui/src/**/*.ts"],
+		rules: {
+			"@typescript-eslint/no-restricted-imports": ["error", {
+				patterns: [
+					{ regex: "^node:", message: "The page runs in the webview, which has no Node." },
+					{
+						// Only files match, since gitignore patterns can't let
+						// a file back in once its folder matches.
+						group: ["**/bridge/src/**/*.js", "!**/bridge/src/unset.js", "!**/bridge/src/control/amounts.js", "!**/bridge/src/control/status-summary.js"],
+						allowTypeImports: true,
+						message: "Import this bridge module as a type. The page bundles only the bridge modules listed in eslint.config.js, so no Node module, yaml, or zod reaches the webview.",
+					},
+				],
+			}],
+		},
+	},
 ];

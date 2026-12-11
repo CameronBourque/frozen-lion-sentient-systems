@@ -13,7 +13,7 @@ What the front ends show of the status, as parts that the console and the window
 
 `tokenCount` and `dollars` in `src/control/amounts.ts` write a count of tokens and a cost, for every front end.
 
-Both files import nothing but types and `src/unset.ts`, which imports nothing, so the window's page bundles them with no yaml, zod, or Node module.
+Both files import nothing but types and `src/unset.ts`, which imports nothing, so the window's page bundles them with no yaml, zod, or Node module. Lint allows the page these three bridge modules as values, and any bridge module as types, as [lint.md](../../../../rules/code/lint.md) says.
 
 Each front end decides its own layout from the parts, such as the console's [status lines](../console.md#status-line-and-keys).
 
@@ -25,3 +25,5 @@ Each front end decides its own layout from the parts, such as the console's [sta
 | The summary gives numbers, not text | The window marks a reached limit with color, and the console with words. Each front end writes the parts its own way, with the shared amount formats |
 | The cost shows by what the session counted and the cost limit, not by the run mode | The Agent SDK mode has a price with an API key and none on a plan, so the mode doesn't say whether a dollar counts. A cost limit with no price still shows, so the user sees it can't stop the run |
 | The summary imports only modules that import nothing | The window's page bundles it, and a value import of `config.ts` would pull in yaml and zod for one constant |
+| Lint allows the page listed bridge modules as values, and any as types | Types keep the page in step with the control API, and the bundle drops them. Another bridge module would bundle Node code. Browser globals would catch nothing, since typescript-eslint turns off `no-undef` in `.ts` files |
+| The page's `tsconfig.json` loads Node's types | The bridge types it imports name the types of the bridge's dependencies, and those name Node's. Without them the type check fails in those packages, not in the page |

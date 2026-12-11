@@ -10,7 +10,9 @@ Build the window's page, connect it to the bridge, and read the control events, 
 2. **Status summary.** Add a pure module in `src/control/` that turns a `RunStatus` into parts: the phase, the agent, the turn, and each limit with its played amount, its value, and whether it is reached. A measure the run mode doesn't have, such as cost outside API key mode, has no part.
 
    The console's status lines use it, and print the same text. Commit: `refactor(core): share the status summary between the front ends`.
-3. **Page checks.** Add `ui/tsconfig.json` with the DOM lib, a `typecheck` script in the app workspace, browser globals for `ui/**` in `eslint.config.js`, and an empty `ui/src/main.ts`. Its tests go in `ui/test/`.
+3. **Page checks.** Add `ui/tsconfig.json` with the DOM lib, a `typecheck` script in the app workspace, and an empty `ui/src/main.ts`. Its tests go in `ui/test/`.
+
+   In `eslint.config.js`, refuse `node:` imports in the page, and value imports from the bridge but the modules with no other imports. The page counts as an importer in `scripts/test-only-exports/`.
 
    Commit: `chore(core): type-check and lint the bridge window page`.
 4. **Page build.** `prepare.mjs` bundles `ui/src/main.ts` into `ui/dist/` with esbuild, and copies `index.html` and a CSS file with the colors from the spike. Make the window big enough for a header and a feed.
