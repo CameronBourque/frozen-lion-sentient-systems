@@ -1,0 +1,31 @@
+# Window page
+
+Build the window's page, connect it to the bridge, and read the control events, with nothing new on screen yet. Part of [phase 3](README.md).
+
+## Tasks
+
+1. **Leaf limit rules.** Move `UNSET` and `reachesLimit` into a module with no imports, so the page can bundle them without yaml or zod. `config.ts` and `spend.ts` import them from it.
+
+   Commit: `refactor(core): move the limit rules the page needs into a leaf module`.
+2. **Status summary.** Add a pure module in `src/control/` that turns a `RunStatus` into parts: the phase, the agent, the turn, and each limit with its played amount, its value, and whether it is reached. A measure the run mode doesn't have, such as cost outside API key mode, has no part.
+
+   The console's status lines use it, and print the same text. Commit: `refactor(core): share the status summary between the front ends`.
+3. **Page checks.** Add `ui/tsconfig.json` with the DOM lib, a `typecheck` script in the app workspace, browser globals for `ui/**` in `eslint.config.js`, and an empty `ui/src/main.ts`. Its tests go in `ui/test/`.
+
+   Commit: `chore(core): type-check and lint the bridge window page`.
+4. **Page build.** `prepare.mjs` bundles `ui/src/main.ts` into `ui/dist/` with esbuild, and copies `index.html` and a CSS file with the colors from the spike. Make the window big enough for a header and a feed.
+
+   Commit: `feat(core): bundle the bridge window page`.
+5. **Bridge address.** Add `connect()` in `ui/src/`, which asks the `bridge_address` command, and waits for the `bridge-ready` event when the bridge isn't ready yet. Commit: `feat(core): connect the bridge window to the bridge`.
+6. **Event reader.** Add `readEvents(response)` in `ui/src/events.ts`, which splits a `fetch` body from `GET /events` into `ControlEvent`s. The page imports `ControlEvent`, `RunStatus`, and `LogRecord` from the bridge as types only.
+
+   Commit: `feat(core): read control events in the bridge window`.
+
+## Done when
+
+`npm run app` opens the window, and its console logs the first status event from the bridge. `npm run typecheck` and `npm run lint` check `ui/`, and the console's status lines print as before.
+
+## Record
+
+- [design/core/bridge-window/README.md](../../design/core/bridge-window/README.md): the page build, how the page finds the bridge, and the types it imports.
+- `docs/design/core/bridge-window/control/status-summary.md*`: the parts that the console and the window lay out, moved from the status line rules in [console.md](../../design/core/bridge-window/console.md#status-line-and-keys).

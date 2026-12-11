@@ -4,9 +4,9 @@ Show the run's status in a header at the top of the full-screen console, with ea
 
 ## Tasks
 
-1. **Header layout.** Add a pure function that lays out the header's row from the status and the width: the phase, the model, the turn, and each limit as played over the limit, such as `5/8 turns played`.
+1. **Header layout.** Add a pure function that lays out the header's row from the [window page](window-page.md)'s status summary and the width: the phase, the model, the turn, and each limit as played over the limit, such as `5/8 turns played`.
 
-   A limit that isn't set shows the played amount alone, and a measure the run mode doesn't have, such as cost outside API key mode, doesn't show. When the row is too narrow, it drops parts from the right, and the phase stays.
+   A limit that isn't set shows the played amount alone. When the row is too narrow, it drops parts from the right, and the phase stays.
 
    Commit: `feat(core): lay out the full-screen console's header`.
 2. **Live header.** Draw the header from each status change, the spend too, in place of the status line. Commit: `feat(core): show the run status in the full-screen console's header`.
