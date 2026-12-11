@@ -15,6 +15,8 @@ What the front ends show of the status, as parts that the console and the window
 
 Both files import nothing but types and `src/unset.ts`, which imports nothing, so the window's page bundles them with no yaml, zod, or Node module. Lint allows the page these three bridge modules as values, and any bridge module as types, as [lint.md](../../../../rules/code/lint.md) says.
 
+The page build fails if one of them brings in a package, as the [bridge window](../README.md#build-and-release) says.
+
 Each front end decides its own layout from the parts, such as the console's [status lines](../console.md#status-line-and-keys).
 
 ## Decisions

@@ -24,14 +24,15 @@ The bridge does the work and the window only shows it. So you can close the wind
 
 ## Look
 
-The window uses the dark blue and gold of the spike in `docs/findings/tauri-window.md`, with system fonts and no frontend framework. It draws its own shapes and colors, not the game's art, which Firaxis's terms cover.
+The window uses the dark blue and gold of the spike in `docs/findings/tauri-window.md`, with system fonts and no frontend framework. The colors sit in `ui/style.css`, so the CSP allows no inline style. It draws its own shapes and colors, not the game's art, which Firaxis's terms cover.
 
-The webview starts with `--disable-gpu` in its browser arguments.
+The window opens at 960 by 640 pixels, with room for a header above a feed, and shrinks to no less than 640 by 400. The webview starts with `--disable-gpu` in its browser arguments.
 
 ## Build and release
 
 - `npm run app` runs `tauri dev --no-dev-server`, and the release runs `tauri build`, from the `@tauri-apps/cli` in the root dev dependencies.
-- Before each, Tauri runs `npm run app:prepare` and waits for it. It puts the page in `ui/dist/`, and builds the bridge into `src-tauri/binaries/` under the sidecar's target name.
+- Before each, Tauri runs `npm run app:prepare` and waits for it. It builds the page into `ui/dist/` first, then the bridge into `src-tauri/binaries/` under the sidecar's target name.
+- The page build copies `ui/index.html` and `ui/style.css`, and esbuild bundles `ui/src/main.ts` into `main.js` for the browser. It fails if the bundle holds a Node module or any package, which catches a bridge module that brings in yaml or zod.
 - Rust 1.100 is pinned in `src-tauri/rust-toolchain.toml`, and `Cargo.lock` pins the crates. CI runs rustfmt, clippy, the Rust tests, and the release build in one `app` job on `windows-latest`, after `app:prepare`.
 - The Rust tests sit in `src-tauri/test/`, which mirrors `src/`, and each module loads its tests with `#[path]`.
 - The release uploads the app's NSIS installer beside the bare bridge executable. [distribution.md](../../distribution.md) says what each one is for.
@@ -50,6 +51,9 @@ The webview starts with `--disable-gpu` in its browser arguments.
 | Tauri runs `npm run app:prepare` before each dev run and build, and waits for it | The Rust build reads the page and the sidecar, and a build that starts before them copies the old sidecar. `tauri dev` doesn't wait for its before command unless the config sets `wait` |
 | `npm run app` turns off the Tauri CLI's dev server | The dev server serves the page from `http://127.0.0.1:1430`, which the control API's CORS refuses. Without it, the page comes from `http://tauri.localhost`, as in the installed app |
 | A debug build passes the repo's config file, and a release build passes none | Under `tauri dev`, the bridge runs from `src-tauri/target/debug/`. Its config, logs, and cache would land there, apart from those of `npm run dev`, and `cargo clean` would delete them |
+| The page build fails on a Node module or a package in the bundle | Lint checks only the page's own imports. A bridge module the page may import could later import one that brings in yaml or zod, and the bundle would grow with no error. The page needs no package, since Tauri's API is a global |
+| The page's CSS sits in a file, not in the HTML | The CSP can then refuse inline styles, so injected markup can't restyle the page |
+| The window opens at 960 by 640 | The spike's 720 by 360 held one header. The main screen adds the run buttons, the agent actions, and the log lines, and 960 pixels is half of a 1920 by 1080 screen, so the window fits beside a windowed game |
 | Plain HTML, CSS, and TypeScript, with no frontend framework | The page has a few screens and one event stream. A framework adds memory, a build step, and updates to keep up with |
 | Every Rust check runs in one Windows job after `app:prepare` | Clippy and the tests compile the app, which reads `ui/dist/` and the Windows sidecar that `app:prepare` writes. Linux would also need WebKitGTK. One job builds the executable once, for the smoke test and the sidecar |
 | CI builds the release app, not the debug app | `cargo test` already compiles and links the debug app. Only the release build has the LTO profile and the Windows subsystem that ship. A warm release build took 1 minute 46 seconds on 2026-12-11, most of it the LTO link |

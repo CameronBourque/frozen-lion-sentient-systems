@@ -15,7 +15,9 @@ Build the window's page, connect it to the bridge, and read the control events, 
    In `eslint.config.js`, refuse `node:` imports in the page, and value imports from the bridge but the modules with no other imports. The page counts as an importer in `scripts/test-only-exports/`.
 
    Commit: `chore(core): type-check and lint the bridge window page`.
-4. **Page build.** `prepare.mjs` bundles `ui/src/main.ts` into `ui/dist/` with esbuild, and copies `index.html` and a CSS file with the colors from the spike. Make the window big enough for a header and a feed.
+4. **Page build.** `prepare.mjs` builds the page before the bridge. It copies `index.html` and `style.css`, with the colors from the spike, and esbuild bundles `ui/src/main.ts` for the browser. The build fails if the bundle holds a package.
+
+   The CSP drops inline styles, and the window grows to 960 by 640.
 
    Commit: `feat(core): bundle the bridge window page`.
 5. **Bridge address.** Add `connect()` in `ui/src/`, which asks the `bridge_address` command, and waits for the `bridge-ready` event when the bridge isn't ready yet. Commit: `feat(core): connect the bridge window to the bridge`.
