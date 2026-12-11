@@ -7,9 +7,11 @@
     "node": ">=26"
   },
   "workspaces": [
-    "packages/core/bridge"
+    "packages/core/bridge",
+    "packages/core/app"
   ],
   "scripts": {
+    "app": "npm run app --workspace packages/core/app",
     "check-docs": "node scripts/check-docs/src/index.mjs",
     "coverage": "npm run coverage:lua && npm run test:contract && npm run coverage:ts",
     "coverage:lua": "node scripts/clean-lua-fixtures/src/index.mjs && node scripts/lua-coverage/src/index.mjs",
@@ -31,6 +33,7 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@stylistic/eslint-plugin": "^6.0.1",
+    "@tauri-apps/cli": "^2.13.0",
     "@types/node": "^26.6.11",
     "@vitest/coverage-v8": "^5.1.1",
     "esbuild": "^0.28.2",

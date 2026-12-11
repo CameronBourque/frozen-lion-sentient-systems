@@ -6,7 +6,7 @@ Its release is the first one meant for other people. The core releases before it
 
 ## Tasks
 
-1. **Installer build.** Add `npm run build:app`, which builds the executable, copies it to `src-tauri/binaries/`, and runs `cargo tauri build` for the NSIS target. Install it on the game machine, and check that the installed app finds its sidecar.
+1. **Installer build.** Add `npm run build:app`, which runs `tauri build` for the NSIS target. Its `beforeBuildCommand` builds the executable and the page, as [app-shell.md](app-shell.md) sets up. Install it on the game machine, and check that the installed app finds its sidecar.
 
    Commit: `chore(core): build the bridge window installer`.
 2. **Versions.** Add `app/src-tauri/Cargo.toml` and `app/src-tauri/tauri.conf.json` to the core package's `extra-files` in `release-please-config.json`, so the app has core's version. Commit: `chore(core): give the bridge window core's version`.
@@ -18,6 +18,6 @@ A core release has the installer and the executable, and the installer, download
 
 ## Record
 
-- [findings/tauri-window.md](../../findings/tauri-window.md): answer question 4, and add the Sandbox check, with SmartScreen's behavior.
+- [findings/tauri-window.md](../../findings/tauri-window.md): answer question 3, and add the Sandbox check, with SmartScreen's behavior.
 - [design/core/bridge-window/README.md](../../design/core/bridge-window/README.md): name `npm run build:app`.
 - [design/versioning.md](../../design/versioning.md#release-flow): say that the first release with the installer is the first one for other people, and the core releases before it are development builds.

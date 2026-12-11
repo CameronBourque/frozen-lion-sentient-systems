@@ -16,7 +16,8 @@
     "preset": "tsx scripts/preset.ts",
     "tool-reference": "tsx scripts/tool-reference.ts",
     "typecheck": "tsc",
-    "build:exe": "node scripts/build-exe.mjs"
+    "build:exe": "node scripts/build-exe.mjs",
+    "smoke:exe": "node scripts/smoke-exe.mjs"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.112",

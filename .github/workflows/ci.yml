@@ -115,6 +115,21 @@ jobs:
           name: coverage-report
           path: coverage/
 
+  # Tests run the source with Node, so only the built executable shows a bundle that can't start.
+  bridge-exe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build:exe --workspace packages/core/bridge
+      - run: npm run smoke:exe --workspace packages/core/bridge
+
   actionlint:
     runs-on: ubuntu-latest
     steps:

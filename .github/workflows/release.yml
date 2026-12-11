@@ -42,6 +42,7 @@ jobs:
           node-version-file: .nvmrc
       - run: npm ci
       - run: npm run build:exe --workspace packages/core/bridge
+      - run: npm run smoke:exe --workspace packages/core/bridge
       - name: Upload to the release
         working-directory: packages/core/bridge/dist
         shell: bash

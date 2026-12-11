@@ -6,5 +6,7 @@ return {
 	reportfile = "coverage/lua/luacov.report.out",
 	include = { "^packages/core/mod/" },
 	exclude = { "^packages/core/mod/Test/" },
-	includeuntestedfiles = true,
+	-- Only the mod, since luacov fails on a path it can't stat, as in Rust's
+	-- build folder.
+	includeuntestedfiles = { "packages/core/mod/" },
 }

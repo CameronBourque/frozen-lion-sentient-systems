@@ -16,4 +16,4 @@ The gate passes, and [tauri-window.md](../../findings/tauri-window.md) has no op
 
 ## Record
 
-- [findings/tauri-window.md](../../findings/tauri-window.md): answer questions 1 and 2, with the results.
+- [findings/tauri-window.md](../../findings/tauri-window.md): answer question 1, with the results.

@@ -1,11 +1,12 @@
 # Core
 
-Core is the bridge and the core mod. They share one version and release together. Core is the only code that talks to the game.
+Core is the bridge, the core mod, and the app that shows the bridge window. They share one version and release together. Core is the only code that talks to the game.
 
 | Folder | Contents |
 | --- | --- |
 | [bridge/](bridge/README.md) | The external TypeScript program |
 | [mod/](mod/README.md) | The in-game Lua and `.modinfo` |
+| [app/](app/README.md) | The Tauri app that shows the bridge window |
 
 Design: [docs/design/core/](../../docs/design/core/README.md).
 
