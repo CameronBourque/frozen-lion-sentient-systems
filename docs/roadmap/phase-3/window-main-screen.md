@@ -6,7 +6,7 @@ Show the run in the window: the header with its buttons, and one feed of the cur
 
 1. **Header.** Show the phase, the model, the turn, and each limit as played over the limit, laid out from the [status summary](../../design/core/bridge-window/control/status-summary.md) on each status event. Mark a reached limit in color.
 
-   Keep the layout in pure functions that return plain data. A render module writes it to the DOM with `textContent`. Test the render module under happy-dom, which a test file asks for, and add happy-dom to the root dev dependencies.
+   Keep the layout in pure functions that return plain data, and write it to the DOM with `textContent`. Test it through the DOM under happy-dom, which a test file asks for, and add happy-dom to the root dev dependencies.
 
    Drop the player whose turn it is from `status-view.md`, since the status has none. Commit: `feat(core): show the run status in the bridge window`.
 2. **Run buttons.** Draw **Start**, **Pause**, **Resume**, and **Stop** from the status's `actions`, off with the reason when they don't act. Each one posts its call to the control API.

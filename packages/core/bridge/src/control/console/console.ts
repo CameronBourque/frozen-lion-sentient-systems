@@ -8,7 +8,7 @@ import type { SetupChoice } from "../../model/setup.js";
 import { openLimits } from "./limits-menu.js";
 import type { PickOutcome } from "./pick-setup.js";
 import type { ActionName } from "../actions.js";
-import { dollars, tokenCount } from "../amounts.js";
+import { SESSION_AMOUNTS } from "../amounts.js";
 import type { SessionLimit } from "../limits.js";
 import type { Control, RunStatus } from "../runs.js";
 import { type StatusSummary, summarize } from "../status-summary.js";
@@ -135,10 +135,10 @@ const keysFor = (status: RunStatus): { key: string; shown?: string; now: KeyPres
 	return now === undefined ? [] : [{ key, shown, now }];
 });
 
-// How the spend line writes each spending limit's part.
-const SPENT: Partial<Record<SessionLimit, { format: (value: number) => string; unit: string }>> = {
-	tokensPerSession: { format: tokenCount, unit: " tokens" },
-	costPerSession: { format: dollars, unit: "" },
+// The unit after each spending limit's part on the spend line.
+const SPENT_UNITS: Partial<Record<SessionLimit, string>> = {
+	tokensPerSession: " tokens",
+	costPerSession: "",
 };
 
 // The turns show on the status line only against a turn count.
@@ -158,13 +158,13 @@ function statusLine({ agents, phase, turn, limits }: StatusSummary): string {
 // Each spend, against its limit when one is set.
 function spendLine({ limits }: StatusSummary): string {
 	const parts = limits.flatMap(({ name, played, limit, reached }) => {
-		const spent = SPENT[name];
+		const unit = SPENT_UNITS[name];
 
-		if (spent === undefined) {
+		if (unit === undefined) {
 			return [];
 		}
 
-		const { format, unit } = spent;
+		const format = SESSION_AMOUNTS[name];
 		const of = limit === undefined ? "" : ` of ${format(limit)}`;
 
 		return [`${format(played)}${of}${unit}${reached ? " (limit reached)" : ""}`];

@@ -5,7 +5,9 @@
 	color-scheme: dark;
 	--ground: #0f1a2b;
 	--text: #e8e2d0;
+	--muted: #9aa3b5;
 	--gold: #c9a646;
+	--reached: #e07a5f;
 }
 
 body {
@@ -16,9 +18,37 @@ body {
 }
 
 header {
-	padding: 16px 24px;
+	padding: 12px 24px;
 	border-bottom: 1px solid var(--gold);
+}
+
+h1 {
+	margin: 0 0 8px;
 	color: var(--gold);
 	font-size: 18px;
+	font-weight: normal;
 	letter-spacing: .04em;
+}
+
+/* The fields wrap onto a second row in a narrow window. */
+#status {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 24px;
+	margin: 0;
+}
+
+.field dt {
+	color: var(--muted);
+	font-size: 12px;
+}
+
+.field dd {
+	margin: 0;
+	font-variant-numeric: tabular-nums;
+}
+
+.field.reached dd {
+	color: var(--reached);
+	font-weight: 600;
 }
