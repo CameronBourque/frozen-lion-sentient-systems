@@ -45,19 +45,20 @@ The `#` column sets the order, and a step's file has no number. A step is one pu
 | 17 | App shell | The app's package, the Rust pins, the build script, the sidecar, and the tray | `feat(core): add the bridge window app shell` | Done. See [window.md](done/window.md#app-shell) |
 | 18 | App CI | The Rust test layout, one Windows job for the Rust checks, tests, and build, and the Rust rules | `ci: check and build the bridge window app` | Done. See [window.md](done/window.md#app-ci) |
 | 19 | Window page | The shared status summary, the page build and its checks, the bridge address, and the event reader | `feat(core): read control events in the bridge window` | Done. See [window.md](done/window.md#window-page) |
-| 20 | [Window main screen](window-main-screen.md) | The header, the run buttons, and the feed | `feat(core): show the run in the bridge window` | |
+| 20 | [Window main screen](window-main-screen.md) | The header, the run buttons, and the feed of the current game's recent records | `feat(core): show the run in the bridge window` | |
 | 21 | [Window sidebar](window-sidebar.md) | The sidebar, and its Setup and Limits frames | `feat(core): add the bridge window sidebar` | |
 | 22 | [Window main menu](window-main-menu.md) | The **Main menu**, the **Connection** frame, and the MCP configuration | `feat(core): choose the connection in the bridge window` | |
 | 23 | [Window setup](window-setup.md) | The setup form, its run modes, and the sign-in | `feat(core): set up the agent in the bridge window` | |
-| 24 | [Full-screen console layout](console-screen.md) | The alternate screen, the header, pane, and footer, resizing, and the fallback | `feat(core): draw the console on the full screen` | |
-| 25 | [Console log pane](console-log-pane.md) | Filling and following the pane, scrolling, and the more-above and more-below rows | `feat(core): scroll the full-screen console's log lines` | |
-| 26 | [Console header](console-header.md) | The phase, the model, the turn, and each limit as played over the limit | `feat(core): show the run status in the full-screen console's header` | |
-| 27 | [Console screens](console-screens.md) | The **Limits** screen and the setup menus in the pane, and one key reader | `feat(core): show the menus in the full-screen console's pane` | |
-| 28 | [Console main menu](console-main-menu.md) | The **Main menu**, the MCP screens, Esc, and dropping `--mcp` | `feat(core)!: add the console main menu` | |
-| 29 | [First install](first-install.md) | The window with no config file, and the bridge's start error in a message box | `feat(core): start the bridge window on a first install` | |
-| 30 | [Installer](installer.md) | The NSIS installer, the app's version, and the first release for other people | `feat(core): release the bridge window installer` | |
-| 31 | [Phase 3 gate](gate.md) | Pass the gate, and measure the window with the game running | `docs: record the phase 3 gate` | |
-| 32 | [Close out phase 3](close-out.md) | Update the docs, and release core | `docs: close phase 3` | |
+| 24 | [Window feed pages](window-feed-pages.md) | Record cursors, older records over the control API, and scrolling back through the current game's feed | `feat(core): page back through the bridge window's feed` | |
+| 25 | [Full-screen console layout](console-screen.md) | The alternate screen, the header, pane, and footer, resizing, and the fallback | `feat(core): draw the console on the full screen` | |
+| 26 | [Console log pane](console-log-pane.md) | Filling and following the pane, scrolling, and the more-above and more-below rows | `feat(core): scroll the full-screen console's log lines` | |
+| 27 | [Console header](console-header.md) | The phase, the model, the turn, and each limit as played over the limit | `feat(core): show the run status in the full-screen console's header` | |
+| 28 | [Console screens](console-screens.md) | The **Limits** screen and the setup menus in the pane, and one key reader | `feat(core): show the menus in the full-screen console's pane` | |
+| 29 | [Console main menu](console-main-menu.md) | The **Main menu**, the MCP screens, Esc, and dropping `--mcp` | `feat(core)!: add the console main menu` | |
+| 30 | [First install](first-install.md) | The window with no config file, and the bridge's start error in a message box | `feat(core): start the bridge window on a first install` | |
+| 31 | [Installer](installer.md) | The NSIS installer, the app's version, and the first release for other people | `feat(core): release the bridge window installer` | |
+| 32 | [Phase 3 gate](gate.md) | Pass the gate, and measure the window with the game running | `docs: record the phase 3 gate` | |
+| 33 | [Close out phase 3](close-out.md) | Update the docs, and release core | `docs: close phase 3` | |
 
 These steps depend on others:
 
@@ -67,6 +68,7 @@ These steps depend on others:
 - The window routes need session limits, keep me signed in, and the connection.
 - The app shell needs only the control API, so it can run beside the steps before it. App CI follows it.
 - The window page needs app CI and the actions in the status, and the window main screen follows it. The window sidebar needs the main screen and the window routes, and the window main menu and window setup follow it in order. The window main menu also needs the MCP configuration formats.
+- The window feed pages need only the window main screen, so they can run beside the other window steps.
 - The full-screen console layout needs the launch flags. The console log pane, the console header, the console screens, and the console main menu follow it in order. The console main menu also needs the MCP configuration formats.
 - The console header also needs the window page, for its status summary. The console steps need no other window step, so they can run beside them.
 - The first install needs window setup. The installer needs app CI and the first install, and the gate needs every step before it.
