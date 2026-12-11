@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.72.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.71.0...core-v0.72.0) (2026-12-11)
+
+
+### Features
+
+* **core:** add the bridge window app ([9c44aa5](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/9c44aa5dabd85579e55339c9597625745c9270f5))
+* **core:** keep the bridge window app in the tray ([9c44aa5](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/9c44aa5dabd85579e55339c9597625745c9270f5))
+
+
+### Bug Fixes
+
+* **core:** define import.meta.url in the bridge executable ([9c44aa5](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/9c44aa5dabd85579e55339c9597625745c9270f5))
+* scan only the mod for untested Lua files ([9c44aa5](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/9c44aa5dabd85579e55339c9597625745c9270f5))
+
 ## [0.71.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.70.0...core-v0.71.0) (2026-12-10)
 
 
