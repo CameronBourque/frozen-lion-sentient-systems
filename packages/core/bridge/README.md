@@ -23,7 +23,7 @@ Run each script from the repo root with `npm run <script> --workspace packages/c
 - **`build:exe`.** Builds `dist/sentient-systems-bridge.exe` with esbuild and Node SEA. The release workflow runs it. See `scripts/build-exe.mjs`.
 - **`smoke:exe`.** Runs the built executable twice in a temporary folder: once with no config file, which must write the template, and once with `--window`, which must print its `READY` line and quit when its input closes.
 
-  The CI `bridge-exe` job and the release workflow run it after `build:exe`. See `scripts/smoke-exe.mjs`.
+  The release workflow runs it after `build:exe`, and the CI `app` job after `npm run app:prepare`, which builds the executable. See `scripts/smoke-exe.mjs`.
 - **`state`.** Prints the local player's [state](../../../docs/design/core/mod/state.md), then their choices, then their tech and civic trees, from the running game as JSON, the way the agent will see them, each with its size in bytes. An argument such as `npm run state -- 1` reads another player's.
 
   The repo root has `npm run state` too. It needs a loaded game, and it exits with code 1 if any of them can't be read, with the reason. The sizes and messages go to stderr, so `npm run state --silent > state.json` saves only the JSON documents.

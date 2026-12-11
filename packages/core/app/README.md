@@ -22,3 +22,6 @@ Run each script from the repo root with `npm run <script> --workspace packages/c
 
   It needs the Rust that `src-tauri/rust-toolchain.toml` names. To install it, run `rustup toolchain install` in `src-tauri/`.
 - **`app:prepare`.** Builds the bridge executable into `src-tauri/binaries/` as the sidecar, and copies `ui/index.html` to `ui/dist/`. Tauri runs it before each dev run and build. See `scripts/prepare.mjs`.
+- **`check`.** Runs `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, and `cargo test` in `src-tauri/`, so rustup picks the pinned Rust. The CI `app` job runs it.
+
+  Clippy and the tests compile the app, so run `app:prepare` or `app` once first.

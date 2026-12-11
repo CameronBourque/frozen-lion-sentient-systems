@@ -24,9 +24,13 @@ How the tests run, where they go, and the coverage they need, in every package. 
   - The `test-ts` job runs `npm run coverage:ts`. It puts the TypeScript coverage tables in its job summary and uploads the HTML report as the `coverage-report` artifact.
 - CI runs lint, typecheck, and the tests as separate jobs in `.github/workflows/ci.yml`, plus an `actionlint` job that checks the workflow files. Lint and the tests need Node 26 or later. `.nvmrc` sets the Node version for CI.
 
-  The `bridge-exe` job builds the bridge executable on Windows and runs `npm run smoke:exe`, which starts it, since the tests run the source with Node.
+  The `app` job runs on Windows. It installs the Rust that `rust-toolchain.toml` names, runs `npm run app:prepare`, which builds the bridge executable and the page, and runs `npm run smoke:exe`, which starts the executable, since the tests run the source with Node.
+
+  Then it runs the app's `npm run check`, which runs rustfmt, clippy, and the Rust tests.
 - CI runs on each pull request and on each push to `main`. A pull request restores caches only from its own ref and from `main`, so the runs on `main` save the caches that every pull request restores.
 - Each job that runs `npm ci` caches the npm downloads. The `test-lua` job also caches the Lua build and the `.luarocks/` folder that holds the rocks. The `ROCKS` value in the job's `env` pins the rock versions, and the rocks cache key includes it. To change a rock version, edit `ROCKS`.
+
+  The `app` job also caches the cargo build in `src-tauri/target/` with `Swatinem/rust-cache`, keyed by the Rust version and `Cargo.lock`. It saves the cache only on `main`, since a pull request's cache is one that no other pull request restores.
 - `npm run test:lua` runs busted on the core mod's Lua tests, with the settings in `.busted`. Lua tests go in `packages/core/mod/Test/`, which mirrors the mod folder and uses PascalCase, as `Scripts/` and `UI/` do.
 
   A test file ends in `.test.lua`, so the tests for `Scripts/SentientSystemsCore_Common.lua` go in `Test/Scripts/SentientSystemsCore_Common.test.lua`.

@@ -11,7 +11,7 @@ Clippy, the tests, and the build all compile the app, and compiling needs the pa
    The folder is `test/`, not Cargo's `tests/`, because Cargo builds each file in `tests/` as an integration test crate that sees only a library's public items. Add the layout to [rules/testing.md](../../rules/testing.md). Commit: `test(core): move the app's Rust tests to test/`.
 2. **Rust checks.** Add a `check` script to the app package that runs `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, and `cargo test` from `src-tauri/`, so rustup picks the pinned Rust.
 
-   Replace the `bridge-exe` job with an `app` job on `windows-latest`. It runs `npm ci`, `rustup toolchain install` in `src-tauri/`, `cargo fmt --check`, `npm run app:prepare`, `npm run smoke:exe` on the executable that `app:prepare` built, then clippy and `cargo test`.
+   Replace the `bridge-exe` job with an `app` job on `windows-latest`. It runs `npm ci`, `rustup toolchain install` in `src-tauri/`, `npm run app:prepare`, `npm run smoke:exe` on the executable that `app:prepare` built, then the app's `check`, so CI and a local check run the same commands.
 
    Cache the cargo build with `Swatinem/rust-cache` on `src-tauri/`, and save it only on `main`. Describe both in [rules/testing.md](../../rules/testing.md). Rename `bridge-exe` to `app` in [findings/build-tooling.md](../../findings/build-tooling.md) and the [bridge README](../../../packages/core/bridge/README.md). Commit: `ci: check the bridge window app's Rust code`.
 3. **Windows build.** Add `cargo build` to the `app` job. Commit: `ci: build the bridge window app`.
