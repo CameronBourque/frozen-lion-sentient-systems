@@ -141,6 +141,10 @@ jobs:
       # start. app:prepare built it.
       - run: npm run smoke:exe --workspace packages/core/bridge
       - run: npm run check --workspace packages/core/app
+      # cargo test already built the debug app, so this builds the release app that ships, with
+      # its LTO profile and its Windows subsystem.
+      - run: cargo build --release
+        working-directory: packages/core/app/src-tauri
 
   actionlint:
     runs-on: ubuntu-latest

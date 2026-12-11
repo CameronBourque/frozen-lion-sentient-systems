@@ -14,7 +14,7 @@ Clippy, the tests, and the build all compile the app, and compiling needs the pa
    Replace the `bridge-exe` job with an `app` job on `windows-latest`. It runs `npm ci`, `rustup toolchain install` in `src-tauri/`, `npm run app:prepare`, `npm run smoke:exe` on the executable that `app:prepare` built, then the app's `check`, so CI and a local check run the same commands.
 
    Cache the cargo build with `Swatinem/rust-cache` on `src-tauri/`, and save it only on `main`. Describe both in [rules/testing.md](../../rules/testing.md). Rename `bridge-exe` to `app` in [findings/build-tooling.md](../../findings/build-tooling.md) and the [bridge README](../../../packages/core/bridge/README.md). Commit: `ci: check the bridge window app's Rust code`.
-3. **Windows build.** Add `cargo build` to the `app` job. Commit: `ci: build the bridge window app`.
+3. **Windows build.** Add `cargo build --release` to the `app` job. `cargo test` already builds the debug app, so only the release build adds the LTO profile and the Windows subsystem that ship. Commit: `ci: build the bridge window app`.
 4. **Rust rules.** Add a Rust section to [rules/code.md](../../rules/code.md): the pinned toolchain, rustfmt's defaults, clippy with `-D warnings`, and `npm run check --workspace packages/core/app` before a pull request that changes the app.
 
    Name the script in `AGENTS.md`'s checks. Commit: `docs: add the Rust code rules`.
