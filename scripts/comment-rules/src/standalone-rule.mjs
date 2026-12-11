@@ -1,6 +1,6 @@
 // The stray comment rule, shared by the Lua check and the ESLint rule. A
 // comment block sits directly above the code it describes. The rule is in
-// docs/rules/code.md.
+// docs/rules/code/lint.md.
 
 import { hasOptOut } from "./opt-out.mjs";
 

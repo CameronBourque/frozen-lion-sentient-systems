@@ -1,6 +1,6 @@
 # Test rules
 
-How the tests run, where they go, and the coverage they need, in every package. Lint is in [code.md](code.md#lint).
+How the tests run, where they go, and the coverage they need, in every package. Lint is in [code/lint.md](code/lint.md).
 
 ## Tests and coverage
 

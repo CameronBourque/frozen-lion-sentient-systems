@@ -1,6 +1,6 @@
 // Finds exports in the bridge's source that no other source file or script
 // imports, and the import and export forms its regexes can't read.
-// docs/rules/code.md#lint has the rule.
+// docs/rules/code/lint.md has the rule.
 
 import path from "node:path";
 
@@ -17,7 +17,7 @@ const IMPORT = new RegExp(String.raw`^import (?:type )?${IMPORTED} from "([^"]+)
 const SIDE_EFFECT_IMPORT = /^import "[^"]+";$/;
 const DYNAMIC_IMPORT = /\bimport\(/;
 
-const SEE = "See docs/rules/code.md#lint";
+const SEE = "See docs/rules/code/lint.md";
 
 // The value exports of a file, by name, with their line numbers.
 function findExports(file, lines, problems) {

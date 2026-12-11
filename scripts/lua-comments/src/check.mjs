@@ -1,4 +1,4 @@
-// Finds Lua comments that break the comment rules in docs/rules/code.md.
+// Finds Lua comments that break the rules in docs/rules/code/comments.md.
 // ESLint checks the TypeScript and JavaScript comments, and the CI lint job has
 // no Lua tool, so this covers the Lua ones.
 

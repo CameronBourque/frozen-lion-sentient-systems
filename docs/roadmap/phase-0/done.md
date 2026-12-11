@@ -15,4 +15,4 @@ What [phase 0](README.md) finished, and where its results live. The phase closed
 | The single executable and the release download | [build-tooling.md](../../findings/build-tooling.md#results) |
 | The bridge's design | [bridge.md](../../design/core/bridge.md) |
 | The core mod's Lua | [design/core/mod/](../../design/core/mod/README.md) |
-| TypeScript choices | [rules/code.md](../../rules/code.md#typescript) |
+| TypeScript choices | [rules/code/typescript.md](../../rules/code/typescript.md) |

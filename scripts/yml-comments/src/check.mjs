@@ -1,4 +1,4 @@
-// Finds yml comments that break the doc path rule in docs/rules/code.md.
+// Finds yml comments that break the doc path rule in docs/rules/code/lint.md.
 // ESLint can't read yml, so this covers the comments in the workflow files.
 
 import { findDocPathProblems } from "../../comment-rules/src/doc-path-rule.mjs";
