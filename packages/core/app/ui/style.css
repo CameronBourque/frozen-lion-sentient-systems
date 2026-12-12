@@ -138,15 +138,31 @@ button:disabled {
 
 .feed-list:empty::before {
 	color: var(--muted);
+}
+
+.feed-list.actions:empty::before {
 	content: "No agent actions in this game yet.";
 }
 
+.feed-list.logs:empty::before {
+	content: "No log lines in this game yet.";
+}
+
 .feed-list li {
+	padding: 4px 0;
+	border-bottom: 1px solid rgb(154 163 181 / 15%);
+}
+
+.feed-list.actions li {
 	display: grid;
 	grid-template-columns: auto auto 1fr;
 	gap: 0 12px;
-	padding: 4px 0;
-	border-bottom: 1px solid rgb(154 163 181 / 15%);
+}
+
+.feed-list.logs li {
+	display: flex;
+	gap: 12px;
+	padding: 2px 0;
 }
 
 .feed-list .time {
@@ -162,4 +178,18 @@ button:disabled {
 .feed-list .failure {
 	grid-column: 3;
 	color: var(--reached);
+}
+
+.feed-list .warn .level,
+.feed-list .warn .msg {
+	color: var(--gold);
+}
+
+.feed-list .error .level,
+.feed-list .error .msg {
+	color: var(--reached);
+}
+
+.feed-list .level {
+	font-weight: 600;
 }

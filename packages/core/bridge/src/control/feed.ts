@@ -3,12 +3,7 @@
 // docs/design/core/bridge-window/status-view.md has the feed.
 
 import type { LogRecord, Logger } from "../log.js";
-import { FEED_SIZE } from "./feed-size.js";
-
-export interface FeedLists {
-	actions: LogRecord[];
-	logs: LogRecord[];
-}
+import { FEED_SIZE, type FeedLists, feedListOf } from "./feed-lists.js";
 
 // A feed event replaces both lists, and a log event adds a record to one.
 export type FeedEvent =
@@ -32,7 +27,7 @@ export function createFeed(logger: Pick<Logger, "onRecord">, size = FEED_SIZE): 
 	const send = (event: FeedEvent): void => listeners.forEach((listener) => listener(event));
 
 	logger.onRecord((record) => {
-		const list = record.event === "action" ? lists.actions : lists.logs;
+		const list = lists[feedListOf(record)];
 
 		list.push(record);
 
