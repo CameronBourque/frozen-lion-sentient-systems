@@ -3,6 +3,7 @@
 
 import { connect } from "./bridge.js";
 import { readEvents } from "./events.js";
+import { showFeed } from "./feed.js";
 import { showHeader } from "./header.js";
 import { showRunButtons } from "./run-buttons.js";
 
@@ -19,6 +20,7 @@ function pageElement(id: string): HTMLElement {
 
 const fields = pageElement("status");
 const buttons = pageElement("run-buttons");
+const feed = showFeed(pageElement("feed"));
 const request = await connect();
 const setRunButtons = showRunButtons(buttons, request);
 
@@ -26,5 +28,10 @@ for await (const event of readEvents(await request("/events"))) {
 	if (event.type === "status") {
 		showHeader(fields, event.status);
 		setRunButtons(event.status);
+		feed.setStatus(event.status);
+	} else if (event.type === "feed") {
+		feed.replace(event);
+	} else {
+		feed.add(event.record);
 	}
 }

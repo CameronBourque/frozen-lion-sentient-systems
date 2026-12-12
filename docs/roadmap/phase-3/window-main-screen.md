@@ -19,8 +19,8 @@ Show the run in the window: the header with its buttons, and one feed of the cur
    Put the cap of 500 in a bridge module that imports nothing, and add it to the modules that lint lets the page import. Commit: `feat(core): send the game's recent log records to the bridge window`.
 4. **Agent actions.** One frame shows the feed, with **Agent actions** first. It lists each `action` record's action and reason, and the page keeps the newest 500. A `feed` event replaces the list.
 
-   Add the logger's level to the status. While it is quieter than `decisions`, **Agent actions** is off with the level as its reason, and the feed shows **Logs**. Commit: `feat(core): show agent actions in the bridge window`.
-5. **Logs.** A switch at the top of the feed shows **Logs** in place of **Agent actions**. It lists the newest 500 records apart from the actions, with warnings and errors marked. Commit: `feat(core): show log lines in the bridge window`.
+   Add the logger's level to the status. While it is quieter than `decisions`, **Agent actions** is off, and the frame says why. Commit: `feat(core): show agent actions in the bridge window`.
+5. **Logs.** A switch at the top of the feed shows **Logs** in place of **Agent actions**. It lists the newest 500 records apart from the actions, with warnings and errors marked. While **Agent actions** is off, the feed shows **Logs**. Commit: `feat(core): show log lines in the bridge window`.
 
 ## Done when
 

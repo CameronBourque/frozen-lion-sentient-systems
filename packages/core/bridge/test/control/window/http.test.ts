@@ -31,6 +31,7 @@ const STATUS: RunStatus = {
 		counted: { turnsPerSession: 0, tokensPerSession: 0, costPerSession: 0 },
 		overrides: [],
 	},
+	logLevel: "decisions",
 };
 
 const SETUP_OPTIONS: RunModeOption[] = [{ mode: "api-key", label: "API key", providers: [{ name: "openai", ready: { ok: true } }] }];

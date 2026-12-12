@@ -10,7 +10,11 @@
 	--reached: #e07a5f;
 }
 
+/* The header keeps its height, and the feed below it scrolls on its own. */
 body {
+	display: flex;
+	flex-direction: column;
+	height: 100vh;
 	margin: 0;
 	font: 14px/1.5 "Segoe UI", system-ui, sans-serif;
 	background: var(--ground);
@@ -86,5 +90,76 @@ button:disabled {
 
 .refusal {
 	margin: 0;
+	color: var(--reached);
+}
+
+#feed {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	min-height: 0;
+	padding: 12px 24px 16px;
+}
+
+.tabs {
+	display: flex;
+	gap: 4px;
+	border-bottom: 1px solid var(--muted);
+}
+
+.tab {
+	border: none;
+	border-bottom: 2px solid transparent;
+	border-radius: 0;
+	color: var(--muted);
+}
+
+.tab[aria-selected="true"] {
+	border-bottom-color: var(--gold);
+	color: var(--gold);
+}
+
+.tab:hover:enabled {
+	background: transparent;
+	color: var(--gold);
+}
+
+.feed-note {
+	color: var(--muted);
+}
+
+.feed-list {
+	flex: 1;
+	margin: 0;
+	padding: 8px 0 0;
+	overflow-y: auto;
+	list-style: none;
+}
+
+.feed-list:empty::before {
+	color: var(--muted);
+	content: "No agent actions in this game yet.";
+}
+
+.feed-list li {
+	display: grid;
+	grid-template-columns: auto auto 1fr;
+	gap: 0 12px;
+	padding: 4px 0;
+	border-bottom: 1px solid rgb(154 163 181 / 15%);
+}
+
+.feed-list .time {
+	color: var(--muted);
+	font-variant-numeric: tabular-nums;
+}
+
+.feed-list .tool {
+	color: var(--gold);
+}
+
+/* A failure goes under the reason. */
+.feed-list .failure {
+	grid-column: 3;
 	color: var(--reached);
 }

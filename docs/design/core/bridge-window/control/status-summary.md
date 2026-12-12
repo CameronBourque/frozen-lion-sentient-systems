@@ -13,9 +13,9 @@ What the front ends show of the status, as parts that the console and the window
 
 `tokenCount` and `dollars` in `src/control/amounts.ts` write a count of tokens and a cost, for every front end. `SESSION_AMOUNTS` there names the one that writes each session limit's count and limit.
 
-Both files import nothing but types and `src/unset.ts`, which imports nothing, so the window's page bundles them with no yaml, zod, or Node module. `src/control/feed-size.ts`, the [feed](../status-view.md#feed)'s size, imports nothing too.
+Both files import nothing but types and `src/unset.ts`, which imports nothing, so the window's page bundles them with no yaml, zod, or Node module. `src/control/feed-size.ts`, the [feed](../status-view.md#feed)'s size, and `src/log-levels.ts`, the [log levels](../../bridge/logs.md), import nothing too.
 
-Lint allows the page these four bridge modules as values, and any bridge module as types, as [lint.md](../../../../rules/code/lint.md) says.
+Lint allows the page these five bridge modules as values, and any bridge module as types, as [lint.md](../../../../rules/code/lint.md) says.
 
 The page build fails if one of them brings in a package, as the [bridge window](../README.md#build-and-release) says.
 

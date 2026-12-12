@@ -5,7 +5,8 @@
 import type { streamText } from "ai";
 import { type Document, isMap, isScalar, parseDocument } from "yaml";
 import { z } from "zod";
-import { DEFAULT_LOG_LEVEL, LOG_LEVELS } from "./log.js";
+import { DEFAULT_LOG_LEVEL } from "./log.js";
+import { LOG_LEVELS } from "./log-levels.js";
 import { RUN_MODE_NAMES } from "./model/providers/provider.js";
 import { parseYaml } from "./files/yaml.js";
 import { UNSET } from "./unset.js";

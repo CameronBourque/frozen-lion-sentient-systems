@@ -799,7 +799,7 @@ describe("status", () => {
 
 		const actions = actionsFor({ session: "ready", connection: "agent", phase: "idle", setup: "applied", signIn: "none" });
 
-		expect(runs.status()).toEqual({ session: "ready", game: "connected", connection: "agent", mcpServer: { state: "off" }, phase: "idle", setup: "applied", signIn: "none", actions, model: undefined, mode: "end-turn-only", turn: undefined, limits: noLimits });
+		expect(runs.status()).toEqual({ session: "ready", game: "connected", connection: "agent", mcpServer: { state: "off" }, phase: "idle", setup: "applied", signIn: "none", actions, model: undefined, mode: "end-turn-only", turn: undefined, limits: noLimits, logLevel: "error" });
 
 		runs.onStatus(({ phase }) => phases.push(phase));
 		await runs.start();
@@ -807,6 +807,14 @@ describe("status", () => {
 
 		expect(phases).toEqual(["running", "stopping", "idle"]);
 		expect(runs.status()).toMatchObject({ phase: "idle", model: undefined, mode: "end-turn-only" });
+	});
+
+	test("names the noisiest level the logger writes", () => {
+		const { control: runs } = control();
+
+		logger.level = "info";
+
+		expect(runs.status().logLevel).toBe("info");
 	});
 
 	test("the session is launching until the front end is attached, and a second ready changes nothing", () => {

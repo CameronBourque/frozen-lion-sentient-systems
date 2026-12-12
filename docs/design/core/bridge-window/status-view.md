@@ -41,6 +41,14 @@ The feed is the current game's newest [log records](../bridge/logs.md), in two l
 
 `main.ts` creates the feed right after the logger, so its lists hold the launch's first records. It holds them in the console too, which doesn't read them.
 
+## Feed frame
+
+Under the header, the feed's frame fills the rest of the window, with a tab for each list. **Agent actions** comes first.
+
+- **Agent actions.** `showFeed` in `ui/src/feed.ts` lists each `action` record's local time, tool, and reason, oldest at the top. A failed action is marked, with its failure under the reason. A `feed` event replaces the list, and each `log` event with an action adds one.
+- **Following.** While the list is scrolled to the bottom, a new action scrolls it to the new bottom. A list scrolled up stays where it is.
+- **Off.** The status names the logger's level. While the level is quieter than `ACTION_LEVEL` in `src/log-levels.ts`, which is `decisions`, the log holds no actions. **Agent actions** is then off, and the frame says why and which `logLevel` shows them.
+
 ## Decisions
 
 | Decision | Reason |
@@ -48,6 +56,9 @@ The feed is the current game's newest [log records](../bridge/logs.md), in two l
 | The status view reads the log records the bridge already writes | The `action` and `model_call` records hold each reason and each call's cost, so the view needs no second source that could disagree with the log |
 | The feed keeps the newest 500 records of each list, in the bridge and in the page | A long run writes thousands of lines, and the page's memory comes from the game's. The log file keeps the full record. One constant keeps the bridge and the page at one size |
 | The bridge keeps the feed, and sends it when the page connects | Closing the window gives the game back its memory, as the [bridge window](README.md#decisions) says. A page that opened again with an empty feed would lose the game's actions until the next one |
+| **Agent actions** turns off below the actions' level, with the reason | At `info` or quieter the log holds no actions, so an empty list would look like an agent that does nothing |
+| The page reads the actions' level from `src/log-levels.ts`, which the logger and the event table use too | The level of an `action` record and the order of the levels each have one definition, so the window can't disagree with the log |
+| A list scrolled up stays put as actions arrive | The user scrolled up to read an older action, and a jump to the bottom would lose it |
 | The agent actions have their own list | A turn writes far more other records than actions, so one list of 500 would push out the actions first |
 | A load empties the feed, and an exit keeps it | The feed shows one game, as its log file does, so a later step can page back through that game's files. After an exit, the game's records are still what the user wants to read |
 | The load handler empties the feed, not the `load_ready` record | The record reaches the feed only at a log level of `info` or noisier, and the load must empty the feed at every level |

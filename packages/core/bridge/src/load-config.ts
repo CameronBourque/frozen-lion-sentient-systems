@@ -7,7 +7,8 @@ import path from "node:path";
 import { parseArgs } from "node:util";
 import { type Config, DEFAULT_JOURNAL_ENTRIES, DEFAULT_LIMITS, DEFAULT_MCP_PORT, EFFORTS, KEY_VARIABLES, type Limits, type ModelSetting, PROVIDER_NAMES, type Provider, SCHEMA_VERSION, migrateConfig, parseConfig, withEnvironmentKeys, withLimits, withModel, withValues } from "./config.js";
 import { replaceFile } from "./files/replace-file.js";
-import { DEFAULT_LOG_LEVEL, LOG_LEVELS } from "./log.js";
+import { DEFAULT_LOG_LEVEL } from "./log.js";
+import { LOG_LEVELS } from "./log-levels.js";
 import { RUN_MODE_NAMES } from "./model/providers/provider.js";
 import { UNSET } from "./unset.js";
 

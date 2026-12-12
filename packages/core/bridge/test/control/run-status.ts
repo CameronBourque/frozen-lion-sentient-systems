@@ -12,8 +12,8 @@ export function limitsWith(values: Partial<LimitsStatus["values"]>, counted: Par
 	return { values: { ...NO_LIMITS, ...values }, counted: { ...NOTHING_COUNTED, ...counted }, overrides };
 }
 
-// A run of model-a on turn 42, with no limits and nothing spent, and the
-// actions of its session and phase.
+// A run of model-a on turn 42, with no limits and nothing spent, the actions
+// of its session and phase, and the default log level.
 export function runStatus(changes: Partial<RunStatus> = {}): RunStatus {
 	const { session = "ready", connection = "agent", phase = "running", setup = "applied", signIn = "none" } = changes;
 
@@ -30,6 +30,7 @@ export function runStatus(changes: Partial<RunStatus> = {}): RunStatus {
 		mode: "api-key",
 		turn: 42,
 		limits: limitsWith({}),
+		logLevel: "decisions",
 		...changes,
 	};
 }

@@ -10,6 +10,8 @@ The console prints the local time and `msg`, with `warning: ` or `error: ` in fr
 
 - **Levels.** From quietest to noisiest, the levels are `error`, `warn`, `info`, `decisions`, and `debug`. `logLevel` in the config file names the noisiest level the logger writes, to the console and to the file alike.
 
+  `src/log-levels.ts` holds the levels and their order, and imports nothing, so the bridge window's page bundles it.
+
   `decisions` holds each agent action and its reason, as an `action` record from the [MCP server](../mcp-server/tools.md), and each read, as a `read` record. `debug` adds each prompt and response. Until the config file loads, the logger writes at `decisions`.
 - **Event table.** The events that the [evaluator](../../evaluation/reliability.md) reads back are `turn_ended`, `state_size`, `action`, `model_call`, `turn_forced`, `turn_stopped`, and `metrics_failed`.
 

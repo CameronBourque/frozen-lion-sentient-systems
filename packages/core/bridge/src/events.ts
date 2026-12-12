@@ -1,7 +1,8 @@
 // Turns the core mod's tagged lines into typed events.
 // docs/design/core/mod/lines.md has the format.
 
-import type { LogFields, Logger, LogLevel } from "./log.js";
+import type { LogFields, Logger } from "./log.js";
+import type { LogLevel } from "./log-levels.js";
 
 const TAG = "[SENTIENTSYSTEMS]";
 

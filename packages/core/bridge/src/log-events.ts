@@ -4,7 +4,8 @@
 
 import { z } from "zod";
 import { LIMITS } from "./config.js";
-import type { Logger, LogLevel } from "./log.js";
+import type { Logger } from "./log.js";
+import { ACTION_LEVEL, type LogLevel } from "./log-levels.js";
 import { USAGE } from "./model/client.js";
 import { RUN_MODE_NAMES } from "./model/providers/provider.js";
 
@@ -28,7 +29,7 @@ export const LOG_EVENTS = {
 		}),
 	},
 	action: {
-		level: "decisions",
+		level: ACTION_LEVEL,
 		fields: z.object({
 			tool: z.string(),
 			player: z.number(),
