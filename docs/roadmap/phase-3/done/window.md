@@ -92,7 +92,7 @@ It gave the bridge window its main screen, the second half of the step split at 
 - **Saved setup.** Debug builds of the app pass `--saved-setup`, which applies the config file's model until window setup removes it.
 - **Live run.** On 2026-12-12, with `gpt-6.2-sol` on a ChatGPT plan, the window started, paused, resumed, and stopped runs, and a start resumed the turn. Each action showed as it was logged, a failed one in color, and the header counted 115,323 tokens.
 
-  The feed kept its lists through a reopen from the tray and an exit to the main menu, and a load emptied them. With `logLevel: info`, **Agent actions** was off with its reason. A **Logs** tab chosen after a reopen showed its oldest record, which [feed-scroll-position.md](../../../tech-debt/feed-scroll-position.md) records.
+  The feed kept its lists through a reopen from the tray and an exit to the main menu, and a load emptied them. With `logLevel: info`, **Agent actions** was off with its reason. A **Logs** tab chosen after a reopen showed its oldest record, until each list kept its place, as [status-view.md](../../../design/core/bridge-window/status-view.md#feed-frame) says.
 
 Where the results live:
 

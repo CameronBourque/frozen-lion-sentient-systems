@@ -50,6 +50,7 @@ Under the header, the feed's frame fills the rest of the window. `showFeed` in `
 - **Logs.** Each other record's local time and message. A warning or an error is marked in color, after the same word the console prints, `warning` or `error`.
 - **Events.** A `feed` event replaces both lists, and each `log` event adds its record to its list.
 - **Following.** While a list is scrolled to the bottom, a new record scrolls it to the new bottom. A list scrolled up stays where it is.
+- **Place.** A hidden list has no height, and the browser drops its scroll position. So each list keeps whether it follows, and its place, from its `scroll` events while it shows. A list that shows again goes back to them, and so does a list whose size changes, which wraps its text onto other lines.
 - **Off.** The status names the logger's level. While the level is quieter than `ACTION_LEVEL` in `src/log-levels.ts`, which is `decisions`, the log holds no actions. **Agent actions** is then off, the frame shows **Logs**, and it says why and which `logLevel` shows the actions.
 
   Once **Agent actions** is back on, the tab chosen last shows again.
@@ -66,6 +67,7 @@ Under the header, the feed's frame fills the rest of the window. `showFeed` in `
 | The page puts each record in its list with the bridge's `feedListOf` | The lists that a `feed` event sends and the lists that `log` events add to are split by one rule, so a record can't land in one list on connect and the other one live |
 | The frame shows **Logs** while **Agent actions** is off, and the chosen tab after | **Logs** is the only list that has records then. Turning **Agent actions** back on returns the user to the tab they picked |
 | A list scrolled up stays put as actions arrive | The user scrolled up to read an older action, and a jump to the bottom would lose it |
+| A list keeps whether it follows from its scroll events, not from its measured position | A hidden list measures 0, so a measure would stop a list on the other tab from following, and show its oldest record once its tab is chosen. A list keeps its place for when you come back |
 | The agent actions have their own list | A turn writes far more other records than actions, so one list of 500 would push out the actions first |
 | A load empties the feed, and an exit keeps it | The feed shows one game, as its log file does, so a later step can page back through that game's files. After an exit, the game's records are still what the user wants to read |
 | The load handler empties the feed, not the `load_ready` record | The record reaches the feed only at a log level of `info` or noisier, and the load must empty the feed at every level |

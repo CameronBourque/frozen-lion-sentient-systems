@@ -80,11 +80,17 @@ const LISTS: ListSpec[] = [
 
 const offReason = (level: string): string => `The log level is ${level}, which leaves out agent actions. Set logLevel to ${ACTION_LEVEL} or noisier in the config file to see them.`;
 
-// One tab and its list. show adds records, keeps the newest FEED_SIZE, and
-// follows the newest while the list is scrolled to the bottom.
+// One tab and its list. show adds records and keeps the newest FEED_SIZE.
+// The list follows the newest record while the user leaves it at the bottom.
+// A hidden list has no height, so it can't be measured or scrolled, and the
+// browser drops its scroll position. So the list keeps whether it follows,
+// and its place, from its scroll events while it shows, and scrolls to them
+// when it shows again or its size changes, as when the sidebar opens.
 function feedList(document: Document, { name, label, item }: ListSpec) {
 	const tab = document.createElement("button");
 	const list = document.createElement("ol");
+	let follows = true;
+	let place = 0;
 
 	tab.type = "button";
 	tab.className = "tab";
@@ -93,18 +99,31 @@ function feedList(document: Document, { name, label, item }: ListSpec) {
 	list.className = `feed-list ${name}`;
 	list.setAttribute("role", "tabpanel");
 
-	// Read before a change, since the change moves the bottom.
-	const following = (): boolean => list.scrollTop + list.clientHeight >= list.scrollHeight - 1;
+	const scrollToPlace = (): void => {
+		list.scrollTop = follows ? list.scrollHeight : place;
+	};
 
-	const show = (records: LogRecord[], follow: boolean): void => {
+	list.addEventListener("scroll", () => {
+		if (!list.hidden) {
+			follows = list.scrollTop + list.clientHeight >= list.scrollHeight - 1;
+			place = list.scrollTop;
+		}
+	});
+	new ResizeObserver(() => {
+		if (!list.hidden) {
+			scrollToPlace();
+		}
+	}).observe(list);
+
+	const show = (records: LogRecord[]): void => {
 		list.append(...records.map((record) => item(document, record)));
 
 		while (list.childElementCount > FEED_SIZE) {
 			(list.firstElementChild as Element).remove();
 		}
 
-		if (follow) {
-			list.scrollTop = list.scrollHeight;
+		if (follows) {
+			scrollToPlace();
 		}
 	};
 
@@ -114,9 +133,21 @@ function feedList(document: Document, { name, label, item }: ListSpec) {
 		list,
 		replace: (records: LogRecord[]): void => {
 			list.replaceChildren();
-			show(records, true);
+			follows = true;
+			show(records);
 		},
-		add: (record: LogRecord): void => show([record], following()),
+		add: (record: LogRecord): void => show([record]),
+		// Each status sets the tabs again, so only a list that was hidden
+		// scrolls, and a scroll in progress isn't moved.
+		setShown: (shown: boolean): void => {
+			const showsAgain = shown && list.hidden;
+
+			list.hidden = !shown;
+
+			if (showsAgain) {
+				scrollToPlace();
+			}
+		},
 	};
 }
 
@@ -135,9 +166,9 @@ export function showFeed(root: HTMLElement): FeedView {
 	const showChosen = (): void => {
 		const shown = actions.tab.disabled ? "logs" : chosen;
 
-		for (const { name, tab, list } of lists) {
+		for (const { name, tab, setShown } of lists) {
 			tab.setAttribute("aria-selected", String(name === shown));
-			list.hidden = name !== shown;
+			setShown(name === shown);
 		}
 	};
 

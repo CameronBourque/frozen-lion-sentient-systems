@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 // Tests for feed.ts.
 
-import { beforeEach, describe, expect, test } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import type { LogRecord } from "../../../bridge/src/log.js";
 import { FEED_SIZE } from "../../../bridge/src/control/feed-lists.js";
 import { type FeedView, showFeed } from "../src/feed.js";
@@ -9,12 +9,31 @@ import { runStatus } from "../../../bridge/test/control/run-status.js";
 
 let root: HTMLElement;
 let feed: FeedView;
+let resizeCallbacks: (() => void)[];
+
+// happy-dom lays nothing out, so no size changes on its own. resize() calls
+// each list's observer, as the browser does when a list's size changes.
+class FakeResizeObserver {
+	constructor(callback: () => void) {
+		resizeCallbacks.push(callback);
+	}
+
+	observe(): void {}
+}
+
+const resize = (): void => resizeCallbacks.forEach((callback) => callback());
 
 beforeEach(() => {
+	resizeCallbacks = [];
+	vi.stubGlobal("ResizeObserver", FakeResizeObserver);
 	document.body.innerHTML = "<section></section>";
 	root = document.querySelector("section")!;
 	feed = showFeed(root);
 	feed.setStatus(runStatus());
+});
+
+afterEach(() => {
+	vi.unstubAllGlobals();
 });
 
 const TIME = "2026-12-11T15:04:05.000Z";
@@ -31,6 +50,24 @@ const tab = (label: string): HTMLButtonElement => [...root.querySelectorAll<HTML
 
 // Each item's parts after its time, joined, so a test reads them in order.
 const shown = (name: "actions" | "logs"): string[] => [...list(name).children].map((item) => [...item.querySelectorAll(":scope > :not(.time)")].map((part) => part.textContent).join(" | "));
+
+// A list 1000 pixels tall that shows 200 of them, since happy-dom lays
+// nothing out.
+function sized(name: "actions" | "logs"): HTMLOListElement {
+	const element = list(name);
+
+	Object.defineProperty(element, "scrollHeight", { get: () => 1000 });
+	Object.defineProperty(element, "clientHeight", { get: () => 200 });
+
+	return element;
+}
+
+// Scrolls as the user does. happy-dom sends no scroll event for a set
+// scrollTop, and a browser does.
+function scrollTo(element: HTMLElement, top: number): void {
+	element.scrollTop = top;
+	element.dispatchEvent(new Event("scroll"));
+}
 
 // The list that shows, by its class.
 const showing = (): string[] => [...root.querySelectorAll<HTMLElement>(".feed-list")].filter((found) => !found.hidden).map((found) => found.classList[1]);
@@ -91,18 +128,72 @@ describe("showFeed", () => {
 	});
 
 	test("follows the newest record at the bottom, and stays put when scrolled up", () => {
-		const element = list("logs");
+		const element = sized("logs");
 
-		Object.defineProperty(element, "scrollHeight", { get: () => 1000 });
-		Object.defineProperty(element, "clientHeight", { get: () => 200 });
-
-		element.scrollTop = 800;
+		tab("Logs").click();
+		scrollTo(element, 800);
 		feed.add(line("info", "At the bottom"));
 		expect(element.scrollTop).toBe(1000);
 
-		element.scrollTop = 100;
+		scrollTo(element, 100);
 		feed.add(line("info", "Scrolled up"));
 		expect(element.scrollTop).toBe(100);
+	});
+
+	test("follows again after a feed event", () => {
+		const element = sized("actions");
+
+		scrollTo(element, 100);
+		feed.replace({ actions: [action("end_turn", "New game")], logs: [] });
+
+		expect(element.scrollTop).toBe(1000);
+	});
+
+	test("shows a list that followed at its newest record when its tab shows again", () => {
+		const element = sized("logs");
+
+		feed.add(line("info", "While hidden"));
+		// The browser drops a hidden list's place, and scrolls it to the top.
+		scrollTo(element, 0);
+		tab("Logs").click();
+
+		expect(element.scrollTop).toBe(1000);
+	});
+
+	test("keeps the place of a list scrolled up when its tab shows again", () => {
+		const element = sized("logs");
+
+		tab("Logs").click();
+		scrollTo(element, 100);
+		tab("Agent actions").click();
+		element.scrollTop = 0;
+		feed.add(line("info", "While hidden"));
+		tab("Logs").click();
+
+		expect(element.scrollTop).toBe(100);
+	});
+
+	test("keeps a shown list where it is on each status", () => {
+		const element = sized("actions");
+
+		scrollTo(element, 800);
+		element.scrollTop = 500;
+		feed.setStatus(runStatus());
+
+		expect(element.scrollTop).toBe(500);
+	});
+
+	test("scrolls a shown list that follows to its newest record when its size changes", () => {
+		const actions = sized("actions");
+		const logs = sized("logs");
+
+		// A narrower list wraps its text onto more lines, so its bottom moves.
+		actions.scrollTop = 600;
+		logs.scrollTop = 0;
+		resize();
+
+		expect(actions.scrollTop).toBe(1000);
+		expect(logs.scrollTop).toBe(0);
 	});
 
 	test("shows the list of the tab clicked", () => {
