@@ -3,6 +3,7 @@
 
 import { beforeEach, describe, expect, test } from "vitest";
 import { showSidebar } from "../src/sidebar.js";
+import { runStatus } from "../../../bridge/test/control/run-status.js";
 
 let root: HTMLElement;
 
@@ -20,7 +21,7 @@ const button = (label: string): HTMLButtonElement => root.querySelector(`button[
 
 describe("showSidebar", () => {
 	test("shows the sidebar at first, with the sliver hidden", () => {
-		showSidebar(root);
+		showSidebar(root, []);
 
 		expect(frame().hidden).toBe(false);
 		expect(sliver().hidden).toBe(true);
@@ -28,7 +29,7 @@ describe("showSidebar", () => {
 	});
 
 	test("hides the sidebar on its close button, and moves the focus to the sliver's open button", () => {
-		showSidebar(root);
+		showSidebar(root, []);
 		button("Hide the sidebar").click();
 
 		expect(frame().hidden).toBe(true);
@@ -38,7 +39,7 @@ describe("showSidebar", () => {
 	});
 
 	test("shows the sidebar on the sliver's open button, and moves the focus to the close button", () => {
-		showSidebar(root);
+		showSidebar(root, []);
 		button("Hide the sidebar").click();
 		button("Show the sidebar").click();
 
@@ -48,21 +49,32 @@ describe("showSidebar", () => {
 	});
 
 	test("starts as it was left at the last launch", () => {
-		showSidebar(root);
+		showSidebar(root, []);
 		button("Hide the sidebar").click();
-		showSidebar(root);
+		showSidebar(root, []);
 
 		expect(frame().hidden).toBe(true);
 
 		button("Show the sidebar").click();
-		showSidebar(root);
+		showSidebar(root, []);
 
 		expect(frame().hidden).toBe(false);
 	});
 
-	test("holds the frames under its close button", () => {
-		showSidebar(root);
+	test("holds each frame under its title, below the close button, and passes each status to them", () => {
+		const statuses: string[] = [];
+		const body = document.createElement("p");
+		const setStatus = showSidebar(root, [
+			{ title: "First", body: [body], setStatus: ({ phase }) => statuses.push(`First ${phase}`) },
+			{ title: "Second", body: [], setStatus: ({ phase }) => statuses.push(`Second ${phase}`) },
+		]);
 
 		expect([...frame().children].map((child) => child.className)).toEqual(["sidebar-close", "frames"]);
+		expect([...frame().querySelectorAll(".frame > h2")].map((heading) => heading.textContent)).toEqual(["First", "Second"]);
+		expect(body.parentElement?.className).toBe("frame");
+
+		setStatus(runStatus({ phase: "idle" }));
+
+		expect(statuses).toEqual(["First idle", "Second idle"]);
 	});
 });

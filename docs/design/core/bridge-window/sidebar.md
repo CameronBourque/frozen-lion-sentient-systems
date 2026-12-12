@@ -13,6 +13,24 @@ Under the header, `#panes` in `ui/index.html` holds the sidebar and the [feed's 
 - **Sliver.** While the frame is hidden, a strip 20 pixels wide at the window's left edge sits over the feed's padding, which is 24. Under the pointer, or the keyboard's focus, it widens to show the open button, which shows the frame again. A focus that a click moved there leaves it narrow.
 - **Focus.** Each button moves the focus to the one that shows next, so the focus never sits on a hidden button.
 
+## Frames
+
+Each frame is a `SidebarFrame` from `ui/src/sidebar.ts`: its title, what it shows under the title, and the call that sets it from a status. `main.ts` passes the frames to `showSidebar`, which puts each in a section under its title, in order.
+
+The call that `showSidebar` returns passes each status event to every frame.
+
+A button in a frame follows its [action](control/actions.md) in the status, as the [run buttons](status-view.md#run-buttons) do, through `actionButton` in `ui/src/action-button.ts`. It is on while the action acts, and off with the action's reason as its title the rest of the time.
+
+## Setup frame
+
+`setupFrame` in `ui/src/setup-frame.ts` shows the [status summary](control/status-summary.md)'s setup part:
+
+- **Model.** The applied model's id, provider, run mode, and effort, each with its label, and **Edit**.
+- **No setup.** "Not set up yet", and **Set up**. The frame shows this until the first status.
+- **End turn only.** A sentence that says the agents end each turn with no model, because of `--end-turn-only`, and **Edit**.
+
+The button follows the setup action, so it is off with the action's reason, such as "A run plays" or "The MCP client plays the turns". While the action acts, the button is still off, and its title says to set the model in the config file, since the window has no setup form yet.
+
 The feed's lists keep their place as the frame opens and closes, as [status-view.md](status-view.md#feed-frame) says.
 
 ## Saved choices
@@ -32,4 +50,7 @@ The page keeps whether the sidebar is hidden, and which feed tab is open, in `lo
 | A choice the page can't read or save falls back to its default | The choice is about the look. A window that stopped over it would lose the run's controls |
 | The sliver opens under the keyboard's focus too, not under a focus that a click moved there | A sliver that only the pointer opens leaves a keyboard user no way to show the sidebar. One held open after a click on the close button would cover the start of each record until the focus moved on |
 | The sliver sits over the feed's padding, and is almost as wide | The feed keeps the row's whole width, and a pointer that stops short of the window's edge still opens the sliver. The narrow strip covers no record, and the open one covers their start only while the pointer or the focus is on it |
+| The sidebar's buttons follow their action through the helper the run buttons use | The [actions](control/actions.md) already give the reason each call doesn't act, such as a run that plays, an MCP connection, or a sign-in that waits. A reason written in the frame would miss cases, and drift from the bridge's |
+| Each frame is set from each status, and the sidebar passes it on | `main.ts` passes a status to the sidebar once, however many frames it holds, and a frame can follow any part of the status, such as the connection |
+| The Setup frame reads the status summary's setup part | The summary names the run mode with the label that the bridge's log line uses, so the frame and the log can't name a mode two ways |
 | A hidden view sets `display: none` over its own `display` | `common.css` gives `[hidden]` that rule, so a view that sets `display`, such as the sidebar's frame, still hides |

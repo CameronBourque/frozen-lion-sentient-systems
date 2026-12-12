@@ -28,6 +28,8 @@ The fields wrap onto a second row in a window too narrow for one.
 
 Under the fields, **Start**, **Pause**, **Resume**, and **Stop** each post their call to the [control API](control/control-api.md). Each one is on while its [action](control/actions.md) acts, and off with the action's reason as its title the rest of the time.
 
+`actionButton` in `ui/src/action-button.ts` makes each one, and the [sidebar](sidebar.md#frames)'s buttons too.
+
 - **Drawn once.** `showRunButtons` in `ui/src/run-buttons.ts` draws the buttons when the page starts, off until the first status. Each status event then turns them on or off.
 - **Refusals.** A call that didn't act shows its errors beside the buttons, from `post()` in `ui/src/bridge.ts`. The next status event clears them.
 

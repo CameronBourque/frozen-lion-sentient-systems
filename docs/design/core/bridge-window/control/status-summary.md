@@ -10,10 +10,11 @@ What the front ends show of the status, as parts that the console and the window
 - **Limits.** One part for each [session limit](limits.md#session-count), in the order turns, tokens, and cost. Each part has what the session counted toward the limit, the count it stops at or none, and whether the count reached it.
 
   The turns and the tokens always have a part. The cost has one once there is one or a cost limit is set, since a model with no price never counts a dollar, as in a [plan mode](../../run-modes/modes.md).
+- **Setup.** The [applied setup](setup.md#applied-setup) that the next start plays: none yet, agents that end each turn with no model, or the model's id, its provider, its run mode's label, and its effort.
 
 `tokenCount` and `dollars` in `src/control/amounts.ts` write a count of tokens and a cost, for every front end. `SESSION_AMOUNTS` there names the one that writes each session limit's count and limit.
 
-Both files import nothing but types and `src/unset.ts`, which imports nothing, so the window's page bundles them with no yaml, zod, or Node module. `src/control/feed-lists.ts`, the [feed](../status-view.md#feed)'s lists, and `src/log-levels.ts`, the [log levels](../../bridge/logs.md), import nothing but types too.
+Both files import nothing but types, `src/unset.ts`, and `src/model/run-modes.ts`, which import nothing, so the window's page bundles them with no yaml, zod, or Node module. `src/control/feed-lists.ts`, the [feed](../status-view.md#feed)'s lists, and `src/log-levels.ts`, the [log levels](../../bridge/logs.md), import nothing but types too.
 
 Lint allows the page these five bridge modules as values, and any bridge module as types, as [lint.md](../../../../rules/code/lint.md) says.
 

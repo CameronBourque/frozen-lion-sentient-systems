@@ -16,6 +16,16 @@ describe("summarize", () => {
 		expect(summarize(runStatus({ mode: undefined, model: undefined })).agents).toBe("no model");
 	});
 
+	test("gives the applied model with its provider, its run mode's label, and its effort", () => {
+		expect(summarize(runStatus({ mode: "subscription", model: { provider: "openai", id: "model-a", effort: "low" } })).setup).toEqual({ kind: "model", id: "model-a", provider: "openai", runMode: "Subscription token", effort: "low" });
+	});
+
+	test("gives no setup until one is applied, and one that ends each turn", () => {
+		expect(summarize(runStatus({ mode: undefined, model: undefined })).setup).toEqual({ kind: "none" });
+		expect(summarize(runStatus({ model: undefined })).setup).toEqual({ kind: "none" });
+		expect(summarize(runStatus({ mode: "end-turn-only", model: undefined })).setup).toEqual({ kind: "end-turn-only" });
+	});
+
 	test("shows a setup that is checked in place of the phase", () => {
 		expect(summarize(runStatus({ phase: "idle", setup: "checking" })).phase).toBe("checking setup");
 	});

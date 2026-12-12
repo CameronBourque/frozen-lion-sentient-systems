@@ -2,6 +2,7 @@
 // bridge window's page bundles it, so it imports only modules with no imports.
 // docs/design/core/bridge-window/control/status-summary.md has the design.
 
+import { runModeLabel } from "../model/run-modes.js";
 import { UNSET, reachesLimit } from "../unset.js";
 import type { SessionLimit } from "./limits.js";
 import type { RunStatus } from "./runs.js";
@@ -15,6 +16,13 @@ export interface LimitPart {
 	reached: boolean;
 }
 
+// The setup that the next start plays: none yet, turns ended with no model, or
+// the model with its provider, its run mode's label, and its effort.
+export type SetupPart =
+	| { kind: "none" }
+	| { kind: "end-turn-only" }
+	| { kind: "model"; id: string; provider: string; runMode: string; effort: string };
+
 // agents names who plays the turns. turn is undefined until a turn signal
 // names one. limits holds a part for each session limit that shows, in the
 // order the front ends show them.
@@ -23,6 +31,7 @@ export interface StatusSummary {
 	phase: string;
 	turn: number | undefined;
 	limits: LimitPart[];
+	setup: SetupPart;
 }
 
 // Each session limit, and whether it shows. The cost shows once there is one
@@ -40,6 +49,19 @@ function agentsName({ mode, model }: RunStatus): string {
 	}
 
 	return model?.id ?? "no model";
+}
+
+// A status names a model only once a setup that plays one is applied.
+function setupPart({ mode, model }: RunStatus): SetupPart {
+	if (mode === "end-turn-only") {
+		return { kind: "end-turn-only" };
+	}
+
+	if (mode === undefined || model === undefined) {
+		return { kind: "none" };
+	}
+
+	return { kind: "model", id: model.id, provider: model.provider, runMode: runModeLabel(mode), effort: model.effort };
 }
 
 function limitPart({ limits }: RunStatus, name: SessionLimit): LimitPart {
@@ -61,5 +83,6 @@ export function summarize(status: RunStatus): StatusSummary {
 
 			return shows(part) ? [part] : [];
 		}),
+		setup: setupPart(status),
 	};
 }
