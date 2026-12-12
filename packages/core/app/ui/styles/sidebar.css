@@ -1,0 +1,57 @@
+/* The sidebar's frame, its close button, and the sliver that opens it again.
+   docs/design/core/bridge-window/sidebar.md has it. */
+
+#sidebar-frame {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	box-sizing: border-box;
+	width: 240px;
+	height: 100%;
+	padding: 8px 12px 16px 24px;
+	border-right: 1px solid var(--muted);
+	overflow-y: auto;
+}
+
+.sidebar-close,
+.sidebar-open {
+	padding: 0 8px;
+	border: none;
+	font-size: 18px;
+	line-height: 1.4;
+}
+
+.sidebar-close {
+	align-self: flex-end;
+}
+
+/* A strip at the window's left edge, over the feed's padding, that opens
+   under the pointer, or the keyboard's focus, to show its button. The close
+   button moves the focus to it, and a click there shouldn't hold it open. */
+.sliver {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	left: 0;
+	z-index: 1;
+	box-sizing: border-box;
+	width: 8px;
+	padding-top: 8px;
+	overflow: hidden;
+}
+
+.sliver:hover,
+.sliver:has(:focus-visible) {
+	width: 36px;
+	border-right: 1px solid var(--gold);
+	background: var(--ground);
+}
+
+.sidebar-open {
+	opacity: 0;
+}
+
+.sliver:hover .sidebar-open,
+.sidebar-open:focus-visible {
+	opacity: 1;
+}

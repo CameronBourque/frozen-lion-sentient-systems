@@ -26,6 +26,7 @@ const resize = (): void => resizeCallbacks.forEach((callback) => callback());
 beforeEach(() => {
 	resizeCallbacks = [];
 	vi.stubGlobal("ResizeObserver", FakeResizeObserver);
+	localStorage.clear();
 	document.body.innerHTML = "<section></section>";
 	root = document.querySelector("section")!;
 	feed = showFeed(root);
@@ -204,6 +205,18 @@ describe("showFeed", () => {
 		expect(tab("Agent actions").getAttribute("aria-selected")).toBe("false");
 
 		tab("Agent actions").click();
+
+		expect(showing()).toEqual(["actions"]);
+	});
+
+	test("opens on the tab chosen at the last launch", () => {
+		tab("Logs").click();
+		feed = showFeed(root);
+
+		expect(showing()).toEqual(["logs"]);
+
+		tab("Agent actions").click();
+		feed = showFeed(root);
 
 		expect(showing()).toEqual(["actions"]);
 	});

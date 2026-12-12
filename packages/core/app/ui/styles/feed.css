@@ -5,6 +5,7 @@
 	display: flex;
 	flex: 1;
 	flex-direction: column;
+	min-width: 0;
 	min-height: 0;
 	padding: 12px 24px 16px;
 }
@@ -73,8 +74,10 @@
 	padding: 2px 0;
 }
 
+/* A narrow feed, as beside the sidebar, wraps the message, not the time. */
 .feed-list .time {
 	color: var(--muted);
+	white-space: nowrap;
 	font-variant-numeric: tabular-nums;
 }
 

@@ -6,6 +6,7 @@ import { readEvents } from "./events.js";
 import { showFeed } from "./feed.js";
 import { showHeader } from "./header.js";
 import { showRunButtons } from "./run-buttons.js";
+import { showSidebar } from "./sidebar.js";
 
 // An element that index.html holds.
 function pageElement(id: string): HTMLElement {
@@ -20,6 +21,9 @@ function pageElement(id: string): HTMLElement {
 
 const fields = pageElement("status");
 const buttons = pageElement("run-buttons");
+
+showSidebar(pageElement("sidebar"));
+
 const feed = showFeed(pageElement("feed"));
 const request = await connect();
 const setRunButtons = showRunButtons(buttons, request);

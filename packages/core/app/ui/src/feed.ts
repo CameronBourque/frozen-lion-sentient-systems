@@ -7,6 +7,7 @@ import type { RunStatus } from "../../../bridge/src/control/runs.js";
 import type { LogEventFields } from "../../../bridge/src/log-events.js";
 import { ACTION_LEVEL, writesLevel } from "../../../bridge/src/log-levels.js";
 import type { LogRecord } from "../../../bridge/src/log.js";
+import { savedChoice } from "./saved.js";
 
 type ListName = keyof FeedLists;
 
@@ -77,6 +78,9 @@ const LISTS: ListSpec[] = [
 	{ name: "actions", label: "Agent actions", item: actionItem },
 	{ name: "logs", label: "Logs", item: logItem },
 ];
+
+// The tab saved between launches is one of these, and Agent actions by default.
+const LIST_NAMES = LISTS.map(({ name }) => name) as [ListName, ...ListName[]];
 
 const offReason = (level: string): string => `The log level is ${level}, which leaves out agent actions. Set logLevel to ${ACTION_LEVEL} or noisier in the config file to see them.`;
 
@@ -151,9 +155,9 @@ function feedList(document: Document, { name, label, item }: ListSpec) {
 	};
 }
 
-// Draws the frame once. A tab shows its list. While Agent actions is off, the
-// frame shows Logs and says why, and the tab chosen last shows again once it
-// is back on.
+// Draws the frame once, on the tab chosen last, which the page saves between
+// launches. A tab shows its list. While Agent actions is off, the frame shows
+// Logs and says why, and the tab chosen last shows again once it is back on.
 export function showFeed(root: HTMLElement): FeedView {
 	const document = root.ownerDocument;
 	const tabs = document.createElement("div");
@@ -161,7 +165,8 @@ export function showFeed(root: HTMLElement): FeedView {
 	const lists = LISTS.map((spec) => feedList(document, spec));
 	const byName = Object.fromEntries(lists.map((list) => [list.name, list])) as Record<ListName, typeof lists[number]>;
 	const actions = byName.actions;
-	let chosen: ListName = "actions";
+	const saved = savedChoice("feed-tab", LIST_NAMES);
+	let chosen = saved.value;
 
 	const showChosen = (): void => {
 		const shown = actions.tab.disabled ? "logs" : chosen;
@@ -175,6 +180,7 @@ export function showFeed(root: HTMLElement): FeedView {
 	for (const { name, tab } of lists) {
 		tab.addEventListener("click", () => {
 			chosen = name;
+			saved.save(name);
 			showChosen();
 		});
 	}

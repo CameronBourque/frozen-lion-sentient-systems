@@ -11,7 +11,7 @@
 	--reached: #e07a5f;
 }
 
-/* The header keeps its height, and the feed below it scrolls on its own. */
+/* The header keeps its height, and the panes below it fill the rest. */
 body {
 	display: flex;
 	flex-direction: column;
@@ -20,6 +20,20 @@ body {
 	font: 14px/1.5 "Segoe UI", system-ui, sans-serif;
 	background: var(--ground);
 	color: var(--text);
+}
+
+/* The panes: the sidebar, when it shows, and the feed, which scrolls on its
+   own. The sliver sits over the feed's left edge. */
+#panes {
+	position: relative;
+	display: flex;
+	flex: 1;
+	min-height: 0;
+}
+
+/* A view that sets its display would show while hidden. */
+[hidden] {
+	display: none !important;
 }
 
 button {

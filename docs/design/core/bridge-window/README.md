@@ -6,6 +6,7 @@ How you set up, start, stop, and watch an agent in a window instead of a termina
 | --- | --- |
 | [control/](control/README.md) | The control layer that the window and the console share: the session, the actions, runs, the setup, the limits, and the localhost API that serves it to the window |
 | [status-view.md](status-view.md) | What the window shows while a run plays |
+| [sidebar.md](sidebar.md) | The frame left of the feed that holds the other frames, and the choices the page keeps between launches |
 | [launch.md](launch.md) | The order the bridge launches in, and which front end starts a run at once or exits after a stop |
 | [console.md](console.md) | The console's status line, keys, and **Limits** menu |
 | [full-screen-console.md](full-screen-console.md) | The console on the terminal's whole screen: the log pane, the bars, the menus in a box, and the fallback to the line console |
@@ -30,7 +31,7 @@ The window uses the dark blue and gold of the spike in `docs/findings/tauri-wind
 
 The styles sit in `ui/styles/`, so the CSP allows no inline style. `common.css` holds the colors and the parts every view shares, and each view has its own file, such as `header.css` and `feed.css`. `index.css` imports them in order, shared parts first.
 
-The window opens at 960 by 640 pixels, with room for a header above a feed, and shrinks to no less than 640 by 400. The webview starts with `--disable-gpu` in its browser arguments.
+The window opens at 960 by 640 pixels, with room for a header above the [sidebar](sidebar.md) and a feed, and shrinks to no less than 640 by 400. The webview starts with `--disable-gpu` in its browser arguments.
 
 ## Build and release
 

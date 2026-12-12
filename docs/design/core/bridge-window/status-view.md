@@ -44,7 +44,7 @@ The feed is the current game's newest [log records](../bridge/logs.md), in two l
 
 ## Feed frame
 
-Under the header, the feed's frame fills the rest of the window. `showFeed` in `ui/src/feed.ts` draws a tab for each list, **Agent actions** first and **Logs** second, and a tab shows its list. Both lists put the oldest record at the top.
+Under the header, the feed's frame fills the rest of the window beside the [sidebar](sidebar.md), and opens on the tab chosen last. `showFeed` in `ui/src/feed.ts` draws a tab for each list, **Agent actions** first and **Logs** second, and a tab shows its list. Both lists put the oldest record at the top.
 
 - **Agent actions.** Each `action` record's local time, tool, and reason. A failed action is marked, with its failure under the reason.
 - **Logs.** Each other record's local time and message. A warning or an error is marked in color, after the same word the console prints, `warning` or `error`.
