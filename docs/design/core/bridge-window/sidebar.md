@@ -10,7 +10,7 @@ Under the header, `#panes` in `ui/index.html` holds the sidebar and the [feed's 
 
 - **Frame.** `#sidebar-frame` holds the close button at its top right, then the frames, which scroll as one when they pass the window's height.
 - **Close.** The close button hides the frame, and the feed takes the row's whole width.
-- **Sliver.** While the frame is hidden, a strip 8 pixels wide at the window's left edge sits over the feed's padding. Under the pointer, or the keyboard's focus, it widens to show the open button, which shows the frame again. A focus that a click moved there leaves it narrow.
+- **Sliver.** While the frame is hidden, a strip 20 pixels wide at the window's left edge sits over the feed's padding, which is 24. Under the pointer, or the keyboard's focus, it widens to show the open button, which shows the frame again. A focus that a click moved there leaves it narrow.
 - **Focus.** Each button moves the focus to the one that shows next, so the focus never sits on a hidden button.
 
 The feed's lists keep their place as the frame opens and closes, as [status-view.md](status-view.md#feed-frame) says.
@@ -31,5 +31,5 @@ The page keeps whether the sidebar is hidden, and which feed tab is open, in `lo
 | The page keeps its choices in `localStorage`, not in the config file | Whether the sidebar shows is about the window, not the agent, and the console has no sidebar. WebView2 keeps the storage between launches and when the window is built again from the tray. The bridge needs no route for it |
 | A choice the page can't read or save falls back to its default | The choice is about the look. A window that stopped over it would lose the run's controls |
 | The sliver opens under the keyboard's focus too, not under a focus that a click moved there | A sliver that only the pointer opens leaves a keyboard user no way to show the sidebar. One held open after a click on the close button would cover the start of each record until the focus moved on |
-| The sliver sits over the feed's padding | The feed keeps the row's whole width. The narrow strip covers no record, and the open one covers the start of the records only while the pointer or the focus is on it |
+| The sliver sits over the feed's padding, and is almost as wide | The feed keeps the row's whole width, and a pointer that stops short of the window's edge still opens the sliver. The narrow strip covers no record, and the open one covers their start only while the pointer or the focus is on it |
 | A hidden view sets `display: none` over its own `display` | `common.css` gives `[hidden]` that rule, so a view that sets `display`, such as the sidebar's frame, still hides |

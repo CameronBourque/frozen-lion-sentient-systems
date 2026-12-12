@@ -28,7 +28,8 @@
 /* A strip at the window's left edge, over the feed's padding, that opens
    under the pointer, or the keyboard's focus, to show its button in its
    middle. The close button moves the focus to it, and a click there
-   shouldn't hold it open. */
+   shouldn't hold it open. The strip is almost as wide as the feed's padding,
+   so a pointer that stops short of the window's edge still opens it. */
 .sliver {
 	position: absolute;
 	display: flex;
@@ -39,7 +40,7 @@
 	left: 0;
 	z-index: 1;
 	box-sizing: border-box;
-	width: 8px;
+	width: 20px;
 	padding-top: 8px;
 	overflow: hidden;
 }
