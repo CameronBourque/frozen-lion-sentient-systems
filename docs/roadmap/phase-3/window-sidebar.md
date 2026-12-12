@@ -10,9 +10,10 @@ Add the sidebar beside the feed, with the **Setup** and **Limits** frames, which
 2. **Setup frame.** Show the applied setup, or "Not set up yet", with **Edit** or **Set up**. The run buttons and the frame's button set themselves from their action in the status with one helper, so each one that doesn't act is off with the action's reason, such as "A run plays".
 
    Each frame takes the status as the header and the feed do, so a frame can show or hide by the connection. Until [Window setup](window-setup.md) adds the form, the button stays off with the reason that the form comes later. Commit: `feat(core): show the setup in the bridge window sidebar`.
-3. **Limits frame.** Show each limit with its value and a mark on each override, and **Change limits**, which follows the limits action.
+3. **Limits frame.** Show each limit with its value from the [limit rows](../../design/core/bridge-window/control/limits.md#limit-rows), and a mark on each override. Commit: `feat(core): show the limits in the bridge window sidebar`.
+4. **Change limits.** **Change limits** follows the limits action, and opens a field for each limit, labeled with its question. A session limit's field starts at what is left of it, and only the fields you change are sent.
 
-   **Change limits** opens the fields with **Save to config file** and **Use config value**. A 400 shows its message under the field. Commit: `feat(core): set limits from the bridge window sidebar`.
+   **Use for this session** and **Save to config file** send them, and **Use config value** resets an override. A 400 shows each message under its field. Commit: `feat(core): set limits from the bridge window sidebar`.
 
 ## Done when
 

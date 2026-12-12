@@ -59,7 +59,7 @@ Once the console reads keys, [raw mode](../picker/terminal-menus.md#raw-mode) st
 
 ## Limits menu
 
-`openLimits` in `src/control/console/limits-menu.ts` asks an `askMenu` with one row for each limit in [bridge-window/control/limits.md](control/limits.md), with its value, and **Back**, which Esc chooses. It reads the values from `status()`. The menu scrolls, so **Back** is below the first five rows:
+`openLimits` in `src/control/console/limits-menu.ts` asks an `askMenu` with one row for each [limit row](control/limits.md#limit-rows), with its value, and **Back**, which Esc chooses. It reads the values from `status()`. The menu scrolls, so **Back** is below the first five rows:
 
 ```
 Limits (arrow keys, then Enter, or Esc to go back)
@@ -122,6 +122,6 @@ Its log lines and status lines would print over the menu.
 | A label is fixed for each action, not taken from the turn or the spend | The key line prints again only when the keys change, so a label that read the turn or the spend would go stale on the screen |
 | The key reader stops while a key asks | The picker and the **Limits** menu read the same keys. A reader that kept listening would act on the keys meant for them |
 | The **Limits** menu asks whether to save after the value, not before | The user decides to keep a value once they have typed it. The choice holds while a refused value is asked again, so a typo costs no second question |
-| The **Limits** menu's rows are a record keyed by limit name | A new limit in [bridge-window/control/limits.md](control/limits.md) fails the type check until it has a row, so the menu never leaves one out |
+| The **Limits** menu's rows are a record keyed by limit name, shared with the window | A new limit in [bridge-window/control/limits.md](control/limits.md) fails the type check until it has a row, so neither front end leaves one out. The [limit rows](control/limits.md#limit-rows) give both the same labels, values, and typed values |
 | A typed value goes to the control layer as a number, and the console checks nothing itself | The config file's checks are the only rules for a limit, so the console and the window refuse the same values with the same message |
 | One key for each action, and one menu for every limit | The actions fit on one line of keys. The limits grow with the config file, so a menu lists them without a new key for each |

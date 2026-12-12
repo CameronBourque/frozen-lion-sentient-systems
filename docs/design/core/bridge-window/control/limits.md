@@ -13,6 +13,16 @@ The window and the console set the same limits through `setLimits` in the [contr
 - **Checks.** A value goes through the config file's own checks, so a bad value is refused with the same message the config file gets.
 - **Turn limits.** `tokensPerTurn` and `costPerTurn` count one turn, as [stopping.md](../../../agents/turn-loop/stopping.md) says. A new value applies from the next model call.
 
+## Limit rows
+
+`src/control/limit-rows.ts` holds what the console's [**Limits** menu](../console.md#limits-menu) and the window both show and read of each limit:
+
+- **Rows.** Each limit's label, such as "Turns per session", the question that asks for it, such as "Turns to play from now", and the format of its value, in the order `LIMIT_ROW_NAMES` lists them.
+- **Values.** `shownValue` writes a session limit as its count against the limit, such as `5 of 8`, a turn limit as its value, and "no limit" for -1. The status counts only the session limits, so the counts say which limits count over the session.
+- **Typed values.** `typedValue` reads blank as no limit, and drops commas and a leading `$`, so a value can be typed as it shows. `withoutField` drops the field's name from the control layer's message, for a front end that already names the limit.
+
+The file imports only `src/unset.ts`, `src/control/amounts.ts`, and types, so the window's page can bundle it.
+
 ## Save
 
 `setLimits(limits, { save })` saves the values to `limits` in the config file when `save` is true, as `applySetup` saves a model. `saveLimits` in `src/load-config.ts` writes them with `withLimits` in `src/config.ts`, which keeps the file's comments.
@@ -53,5 +63,6 @@ The [status view](../status-view.md) and the [console](../console.md)'s status l
 | The turn count is `turnsPerSession` in the config file, and `setLimits` sets it with the others | One call and one route set every limit, and the turn count gets the config file's checks and messages. A user who always plays a fixed number of turns sets it once |
 | The session limits count over the session, not one run | A stop and a new **Start** would otherwise reset the count, so a user who stops to change the setup gets a new budget each time. One count across runs makes a limit mean what the user set |
 | Each limit counts from when it takes effect | The user sets a limit while looking at the game, so "3 turns" means 3 more from there. A count from the launch would stop at once in a session that played more. The config file's limits take effect at the launch, so they count the whole session |
+| The console and the window read each limit's rows from one file | A label, a unit, or a typed `$` that one front end reads and the other refuses would make the same limit mean two things. A record keyed by limit name fails the type check until a new limit has its row |
 | The status shows the count against the limit, such as 5 of 8 | A run that stops on a limit looks like a failure unless the user saw it coming. The limit that applies is one number, so the window, the console, and the log name the same value |
 | A start at a session limit refuses with the limit as its reason | A run would stop at its first check, and the reason says which limit to raise |
