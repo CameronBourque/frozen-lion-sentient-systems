@@ -10,7 +10,7 @@
 	width: 240px;
 	height: 100%;
 	padding: 8px 6px 16px 24px;
-	border-right: 1px solid var(--muted);
+	border-right: 1px solid var(--gold);
 	overflow-y: auto;
 }
 
