@@ -6,7 +6,7 @@ import { describe, expect, test, vi } from "vitest";
 import { type Config, type ModelSetting, NO_PRICE } from "../../src/config.js";
 import { modelLists } from "../../src/control/model-lists.js";
 import type { ApplySetupResult, Connection, Control, RunStatus } from "../../src/control/runs.js";
-import { type LaunchSetup, setUpAtLaunch } from "../../src/control/setup-at-launch.js";
+import { type LaunchSetup, applySavedSetup, setUpAtLaunch } from "../../src/control/setup-at-launch.js";
 import { Logger } from "../../src/log.js";
 import { configWithKeys, providersListing } from "../model/fake-providers.js";
 
@@ -66,5 +66,45 @@ describe("setUpAtLaunch", () => {
 		expect(await setUpAtLaunch(picked)).toBe(true);
 		expect(picked.control.applySetup).toHaveBeenCalledWith(expect.objectContaining({ id: "model-a", effort: "provider-default" }), { save: true });
 		expect(await setUpAtLaunch(quit)).toBe(false);
+	});
+});
+
+describe("applySavedSetup", () => {
+	const CONFIG = { ...configWithKeys({ openai: { apiKey: "key" } }), model: { ...SAVED, price: { input: 1, output: 2, cacheRead: -1, cacheWrite: -1 } } };
+
+	function saved(connected: Awaited<ReturnType<Control["connect"]>>, applied: ApplySetupResult) {
+		const connect = vi.fn<Control["connect"]>(() => connected);
+		const applySetup = vi.fn<Control["applySetup"]>(() => Promise.resolve(applied));
+		const logger = new Logger("error");
+		const warn = vi.spyOn(logger, "warn");
+
+		return { control: { connect, applySetup }, logger, warn };
+	}
+
+	test("chooses the built-in agent and applies the saved model, unsaved, with no price", async () => {
+		const { control, logger, warn } = saved({ ok: true }, { ok: true });
+
+		await applySavedSetup(control, CONFIG, logger);
+
+		expect(control.connect).toHaveBeenCalledWith("agent");
+		expect(control.applySetup).toHaveBeenCalledWith({ mode: "api-key", provider: "openai", id: "model-a", effort: "" }, { save: false });
+		expect(warn).not.toHaveBeenCalled();
+	});
+
+	test("warns with the reasons when the setup is refused, and leaves the bridge idle", async () => {
+		const { control, logger, warn } = saved({ ok: true }, { ok: false, errors: ["No provider is picked"], problems: { provider: "No provider is picked" } });
+
+		await applySavedSetup(control, CONFIG, logger);
+
+		expect(warn).toHaveBeenCalledWith("saved_setup_failed", "The saved setup wasn't applied, so no run can start. Fix the model in the config file and launch again: No provider is picked");
+	});
+
+	test("warns and applies nothing when the connection is refused", async () => {
+		const { control, logger, warn } = saved({ ok: false, errors: ["A run plays"] }, { ok: true });
+
+		await applySavedSetup(control, CONFIG, logger);
+
+		expect(control.applySetup).not.toHaveBeenCalled();
+		expect(warn).toHaveBeenCalledWith("saved_setup_failed", expect.stringContaining("A run plays"));
 	});
 });

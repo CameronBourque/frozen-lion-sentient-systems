@@ -28,7 +28,7 @@ fn skips_other_lines() {
 }
 
 #[test]
-fn passes_window_and_the_repo_config_in_debug() {
+fn passes_window_the_repo_config_and_its_saved_setup_in_debug() {
     let args = bridge_args();
 
     assert_eq!(args[0], "--window");
@@ -43,4 +43,6 @@ fn passes_window_and_the_repo_config_in_debug() {
             .join("package.json")
             .exists()
     );
+    assert_eq!(args[3], "--saved-setup");
+    assert_eq!(args.len(), 4);
 }

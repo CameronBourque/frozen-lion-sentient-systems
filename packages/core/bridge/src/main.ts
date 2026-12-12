@@ -15,7 +15,7 @@ import { readAppInput } from "./control/window/stdin.js";
 import { createControl } from "./control/runs.js";
 import { createFeed } from "./control/feed.js";
 import { pickSetup, pickerIo } from "./control/console/pick-setup.js";
-import { setUpAtLaunch } from "./control/setup-at-launch.js";
+import { applySavedSetup, setUpAtLaunch } from "./control/setup-at-launch.js";
 import { type LineHandlers, readLine } from "./events.js";
 import { onLoadEvent } from "./game-load.js";
 import { KNOWLEDGE_FOLDER, knowledgeFromAssets, knowledgeFromFolder } from "./knowledge.js";
@@ -142,6 +142,11 @@ const connect = (): void => {
 
 			controlHttp = http;
 			control.ready();
+
+			if (started.savedSetup && !started.endTurnOnly) {
+				void applySavedSetup(control, started.config, logger);
+			}
+
 			// The app reads this line, so it goes to stdout as it is.
 			process.stdout.write(`${http.ready}\n`);
 		});

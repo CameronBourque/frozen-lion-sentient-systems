@@ -15,6 +15,7 @@ Set up the agent in the window with one form that you fill in and save at once. 
 3. **Sign-in.** **Sign in with ChatGPT** calls `POST /sign-in`, with the **Keep me signed in on this computer** checkbox, and the form shows that it waits for the browser. Once the sign-in ends, the form lists the models.
 
    In the Agent SDK mode, the form shows whether the Claude plan is logged in, from `GET /sign-in-options`. Commit: `feat(core): sign in from the bridge window's setup form`.
+4. **No saved setup flag.** Remove `--saved-setup`, which debug builds of the app pass in place of the form, with `applySavedSetup`, its warnings, its tests, and its [design](../../design/core/bridge-window/launch.md#saved-setup). Commit: `refactor(core): drop the saved setup flag`.
 
 ## Done when
 

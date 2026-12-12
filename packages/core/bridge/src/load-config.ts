@@ -102,22 +102,24 @@ export interface Runtime {
 }
 
 type FindResult =
-	| { ok: true; path: string; mcp: boolean; endTurnOnly: boolean; window: boolean }
+	| { ok: true; path: string; mcp: boolean; endTurnOnly: boolean; window: boolean; savedSetup: boolean }
 	| { ok: false; error: string };
 
 // Returns the config file's path from --config, or the default for how the
 // bridge runs: next to the executable, or in the current folder when tsx runs
-// it. Also says whether --mcp, --end-turn-only, and --window are set.
+// it. Also says whether --mcp, --end-turn-only, --window, and --saved-setup
+// are set.
 function findConfigPath(runtime: Runtime): FindResult {
 	let config: string | undefined;
 	let mcp: boolean | undefined;
 	let endTurnOnly: boolean | undefined;
 	let window: boolean | undefined;
+	let savedSetup: boolean | undefined;
 
 	try {
-		({ values: { config, mcp, "end-turn-only": endTurnOnly, window } } = parseArgs({
+		({ values: { config, mcp, "end-turn-only": endTurnOnly, window, "saved-setup": savedSetup } } = parseArgs({
 			args: runtime.args,
-			options: { config: { type: "string" }, mcp: { type: "boolean" }, "end-turn-only": { type: "boolean" }, window: { type: "boolean" } },
+			options: { config: { type: "string" }, mcp: { type: "boolean" }, "end-turn-only": { type: "boolean" }, window: { type: "boolean" }, "saved-setup": { type: "boolean" } },
 		}));
 	} catch (error) {
 		// parseArgs throws for an unknown or incomplete option, such as a
@@ -128,7 +130,7 @@ function findConfigPath(runtime: Runtime): FindResult {
 	const folder = runtime.isExecutable ? path.dirname(runtime.execPath) : runtime.cwd;
 	const file = config === undefined ? path.join(folder, CONFIG_NAME) : path.resolve(runtime.cwd, config);
 
-	return { ok: true, path: file, mcp: mcp ?? false, endTurnOnly: endTurnOnly ?? false, window: window ?? false };
+	return { ok: true, path: file, mcp: mcp ?? false, endTurnOnly: endTurnOnly ?? false, window: window ?? false, savedSetup: savedSetup ?? false };
 }
 
 // warning says why a migrated file couldn't be written back.
@@ -220,7 +222,7 @@ function keyWarning(config: Config, file: string): string | undefined {
 // What the bridge does with its config when it starts: run with the config and
 // print the warnings, or print the error and exit.
 export type StartResult =
-	| { ok: true; config: Config; path: string; mcp: boolean; endTurnOnly: boolean; window: boolean; warnings: string[]; environmentKeys: Provider[] }
+	| { ok: true; config: Config; path: string; mcp: boolean; endTurnOnly: boolean; window: boolean; savedSetup: boolean; warnings: string[]; environmentKeys: Provider[] }
 	| { ok: false; error: string };
 
 // --end-turn-only is for dev checks, so the help text leaves it out.
@@ -250,9 +252,24 @@ export function startConfig(runtime: Runtime): StartResult {
 		loaded.warning,
 		found.endTurnOnly ? undefined : keyWarning(config, found.path),
 		endTurnOnlyWarning(found.mcp, found.endTurnOnly),
+		savedSetupWarning(found),
 	].filter((warning) => warning !== undefined);
 
-	return { ok: true, config, path: found.path, mcp: found.mcp, endTurnOnly: found.endTurnOnly, window: found.window, warnings, environmentKeys: providers };
+	return { ok: true, config, path: found.path, mcp: found.mcp, endTurnOnly: found.endTurnOnly, window: found.window, savedSetup: found.savedSetup, warnings, environmentKeys: providers };
+}
+
+// --saved-setup stands in for the bridge window's setup form, so a console,
+// whose picker asks, and --end-turn-only, which plays no model, ignore it.
+function savedSetupWarning({ savedSetup, window, endTurnOnly }: Pick<Extract<FindResult, { ok: true }>, "savedSetup" | "window" | "endTurnOnly">): string | undefined {
+	if (!savedSetup) {
+		return undefined;
+	}
+
+	if (!window) {
+		return "--saved-setup does nothing without --window, because the console's picker asks for the setup";
+	}
+
+	return endTurnOnly ? "--saved-setup does nothing with --end-turn-only, because no model plays" : undefined;
 }
 
 // With --mcp, the MCP client plays the turns, so the bridge ends none.

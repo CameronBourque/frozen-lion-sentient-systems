@@ -46,6 +46,7 @@ describe("startConfig", () => {
 			mcp: false,
 			endTurnOnly: false,
 			window: false,
+			savedSetup: false,
 			warnings: [expect.stringContaining("No provider has an API key") as unknown],
 			environmentKeys: [],
 		});
@@ -152,6 +153,15 @@ describe("startConfig", () => {
 
 		expect(start(["--end-turn-only"])).toMatchObject({ ok: true, endTurnOnly: true, warnings: [] });
 		expect(start(["--end-turn-only", "--mcp"])).toMatchObject({ ok: true, endTurnOnly: true, warnings: ["--end-turn-only does nothing with --mcp, because the bridge plays no agent turns"] });
+	});
+
+	test("reads --saved-setup, and warns where it does nothing", () => {
+		writeConfig(path.join(folder, CONFIG_NAME));
+
+		expect(start(["--window"])).toMatchObject({ ok: true, savedSetup: false, warnings: [] });
+		expect(start(["--window", "--saved-setup"])).toMatchObject({ ok: true, savedSetup: true, warnings: [] });
+		expect(start(["--saved-setup"])).toMatchObject({ ok: true, savedSetup: true, warnings: ["--saved-setup does nothing without --window, because the console's picker asks for the setup"] });
+		expect(start(["--window", "--saved-setup", "--end-turn-only"])).toMatchObject({ ok: true, savedSetup: true, warnings: ["--saved-setup does nothing with --end-turn-only, because no model plays"] });
 	});
 
 	test("loads a version 1 file with its run limits as session limits, and writes it back with its comments", () => {

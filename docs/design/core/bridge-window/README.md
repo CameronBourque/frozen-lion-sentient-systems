@@ -18,6 +18,8 @@ The bridge window has three parts:
 - **The app**, a Tauri 2 program in `packages/core/app/src-tauri/`. Its Rust code only starts the bridge as a [sidecar](../../../glossary/core.md), passes its address to the page, and handles the window, the tray icon, and quitting. It holds no game or model logic.
 
   The app starts the bridge with `--window`. A debug build also passes `--config` with `tmp/sentient-systems.yaml` at the repo root, which `npm run dev` uses too. A release build passes none, so the bridge reads the config file next to it, as the bare executable does.
+
+  Until the window can set up the agent, a debug build also passes [`--saved-setup`](launch.md#saved-setup).
 - **The page**, plain HTML, CSS, and TypeScript in `packages/core/app/ui/`, which esbuild bundles. It talks to the bridge directly over the control API.
 
 The bridge does the work and the window only shows it. So you can close the window during a run, and the bridge keeps playing with the app in the tray.

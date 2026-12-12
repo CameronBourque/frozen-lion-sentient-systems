@@ -48,7 +48,8 @@ fn parse_ready(line: &str) -> Option<Address> {
 }
 
 // A debug build shares the config file that npm run dev uses, at the repo
-// root. A release build passes none, so the bridge reads the file next to it.
+// root, and applies its saved setup, since the window has no setup form yet.
+// A release build passes neither, so the bridge reads the file next to it.
 fn bridge_args() -> Vec<String> {
     let mut args = vec!["--window".to_string()];
 
@@ -66,6 +67,7 @@ fn bridge_args() -> Vec<String> {
                 .to_string_lossy()
                 .into_owned(),
         );
+        args.push("--saved-setup".to_string());
     }
 
     args
