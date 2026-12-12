@@ -1,5 +1,5 @@
-/* The header: the title, the status summary's fields, the run buttons, and
-   their refusals. docs/design/core/bridge-window/status-view.md has it. */
+/* The header: the title, the status summary's fields, and the run buttons.
+   docs/design/core/bridge-window/status-view.md has it. */
 
 header {
 	padding: 12px 24px;
@@ -45,7 +45,3 @@ h1 {
 	margin-top: 12px;
 }
 
-.refusal {
-	margin: 0;
-	color: var(--reached);
-}

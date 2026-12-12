@@ -5,7 +5,7 @@
 import { APICallError, type JSONSchema7, type LanguageModel, type ModelMessage, RetryError, type SystemModelMessage, type ToolSet, jsonSchema, streamText, tool } from "ai";
 import { z } from "zod";
 import { type Effort, KEY_VARIABLES, type Provider } from "../config.js";
-import type { RunMode } from "./providers/provider.js";
+import type { RunMode } from "./run-modes.js";
 
 // Retries after a rate limit or a server error, with backoff from 2 seconds.
 const MAX_RETRIES = 3;

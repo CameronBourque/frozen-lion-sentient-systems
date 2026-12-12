@@ -28,6 +28,8 @@ The fields wrap onto a second row in a window too narrow for one.
 
 Under the fields, **Start**, **Pause**, **Resume**, and **Stop** each post their call to the [control API](control/control-api.md). Each one is on while its [action](control/actions.md) acts, and off with the action's reason as its title the rest of the time.
 
+`actionButton` in `ui/src/action-button.ts` makes each one, and the [sidebar](sidebar.md#frames)'s buttons too.
+
 - **Drawn once.** `showRunButtons` in `ui/src/run-buttons.ts` draws the buttons when the page starts, off until the first status. Each status event then turns them on or off.
 - **Refusals.** A call that didn't act shows its errors beside the buttons, from `post()` in `ui/src/bridge.ts`. The next status event clears them.
 
@@ -44,12 +46,13 @@ The feed is the current game's newest [log records](../bridge/logs.md), in two l
 
 ## Feed frame
 
-Under the header, the feed's frame fills the rest of the window. `showFeed` in `ui/src/feed.ts` draws a tab for each list, **Agent actions** first and **Logs** second, and a tab shows its list. Both lists put the oldest record at the top.
+Under the header, the feed's frame fills the rest of the window beside the [sidebar](sidebar.md), and opens on the tab chosen last. `showFeed` in `ui/src/feed.ts` draws a tab for each list, **Agent actions** first and **Logs** second, and a tab shows its list. Both lists put the oldest record at the top.
 
 - **Agent actions.** Each `action` record's local time, tool, and reason. A failed action is marked, with its failure under the reason.
 - **Logs.** Each other record's local time and message. A warning or an error is marked in color, after the same word the console prints, `warning` or `error`.
 - **Events.** A `feed` event replaces both lists, and each `log` event adds its record to its list.
 - **Following.** While a list is scrolled to the bottom, a new record scrolls it to the new bottom. A list scrolled up stays where it is.
+- **Place.** A hidden list has no height, and the browser drops its scroll position. So each list keeps whether it follows, and its place, from its `scroll` events while it shows. A list that shows again goes back to them, and so does a list whose size changes, which wraps its text onto other lines.
 - **Off.** The status names the logger's level. While the level is quieter than `ACTION_LEVEL` in `src/log-levels.ts`, which is `decisions`, the log holds no actions. **Agent actions** is then off, the frame shows **Logs**, and it says why and which `logLevel` shows the actions.
 
   Once **Agent actions** is back on, the tab chosen last shows again.
@@ -66,6 +69,7 @@ Under the header, the feed's frame fills the rest of the window. `showFeed` in `
 | The page puts each record in its list with the bridge's `feedListOf` | The lists that a `feed` event sends and the lists that `log` events add to are split by one rule, so a record can't land in one list on connect and the other one live |
 | The frame shows **Logs** while **Agent actions** is off, and the chosen tab after | **Logs** is the only list that has records then. Turning **Agent actions** back on returns the user to the tab they picked |
 | A list scrolled up stays put as actions arrive | The user scrolled up to read an older action, and a jump to the bottom would lose it |
+| A list keeps whether it follows from its scroll events, not from its measured position | A hidden list measures 0, so a measure would stop a list on the other tab from following, and show its oldest record once its tab is chosen. A list keeps its place for when you come back |
 | The agent actions have their own list | A turn writes far more other records than actions, so one list of 500 would push out the actions first |
 | A load empties the feed, and an exit keeps it | The feed shows one game, as its log file does, so a later step can page back through that game's files. After an exit, the game's records are still what the user wants to read |
 | The load handler empties the feed, not the `load_ready` record | The record reaches the feed only at a log level of `info` or noisier, and the load must empty the feed at every level |

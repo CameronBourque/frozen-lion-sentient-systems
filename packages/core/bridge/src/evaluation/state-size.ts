@@ -2,7 +2,7 @@
 // the state's size at each snapshot turn, in bytes and in tokens.
 // docs/design/evaluation/state-size.md has the design.
 
-import type { RunMode } from "../model/providers/provider.js";
+import type { RunMode } from "../model/run-modes.js";
 import type { GameRecord } from "./game-data.js";
 import { gameSnapshotTurns, type Missing } from "./measures.js";
 import type { GameData } from "./read-game.js";

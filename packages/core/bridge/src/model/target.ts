@@ -4,7 +4,8 @@
 
 import type { Config, Provider } from "../config.js";
 import { type ModelTarget, isCallMode } from "./client.js";
-import { type BuiltRunner, type ModeSupports, type ProviderDef, type RunMode, runModeLabel } from "./providers/provider.js";
+import { type BuiltRunner, type ModeSupports, type ProviderDef } from "./providers/provider.js";
+import { type RunMode, runModeLabel } from "./run-modes.js";
 
 export type TargetResult =
 	| { ok: true; target: ModelTarget }

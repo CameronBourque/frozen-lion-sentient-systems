@@ -92,7 +92,7 @@ describe("openLimits", () => {
 
 		const warnings = io.askText.mock.calls.map((call) => call[1]);
 
-		expect(warnings).toEqual([undefined, "Write -1 for no limit, or a whole number above 0, with no quotes", "Write -1 for no limit, or a whole number above 0, with no quotes"]);
+		expect(warnings).toEqual([undefined, "Leave it blank for no limit, or write a whole number above 0.", "Leave it blank for no limit, or write a whole number above 0."]);
 		expect(io.session.limits().tokensPerTurn).toBe(300);
 		expect(io.ask).toHaveBeenCalledTimes(3);
 	});

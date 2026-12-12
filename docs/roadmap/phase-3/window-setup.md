@@ -4,7 +4,7 @@ Set up the agent in the window with one form that you fill in and save at once. 
 
 ## Tasks
 
-1. **Form.** **Set up** and **Edit** open a form from `GET /setup-options`. The run mode radio buttons change which fields show.
+1. **Form.** **Set up** and **Edit** turn on by the setup action, and open a form from `GET /setup-options`. The run mode radio buttons change which fields show.
 
    The model and effort fields stay off, with the provider's reason, until the provider is ready. Then the form fills them from `GET /models`, and the effort field from the chosen model.
 

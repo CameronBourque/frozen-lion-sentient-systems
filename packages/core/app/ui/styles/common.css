@@ -11,7 +11,7 @@
 	--reached: #e07a5f;
 }
 
-/* The header keeps its height, and the feed below it scrolls on its own. */
+/* The header keeps its height, and the panes below it fill the rest. */
 body {
 	display: flex;
 	flex-direction: column;
@@ -20,6 +20,27 @@ body {
 	font: 14px/1.5 "Segoe UI", system-ui, sans-serif;
 	background: var(--ground);
 	color: var(--text);
+}
+
+/* The panes: the sidebar, when it shows, and the feed, which scrolls on its
+   own. The sliver sits over the feed's left edge. */
+#panes {
+	position: relative;
+	display: flex;
+	flex: 1;
+	min-height: 0;
+}
+
+/* Each list or frame that scrolls, such as the sidebar at the window's
+   smallest height, gets a thin bar in the window's colors. */
+* {
+	scrollbar-width: thin;
+	scrollbar-color: rgb(154 163 181 / 40%) transparent;
+}
+
+/* A view that sets its display would show while hidden. */
+[hidden] {
+	display: none !important;
 }
 
 button {
@@ -43,4 +64,38 @@ button:disabled {
 	color: var(--muted);
 	opacity: .5;
 	cursor: default;
+}
+
+/* Why the bridge refused a call, beside its button, and a refused value's
+   message under its field. */
+.refusal,
+.field-error {
+	margin: 0;
+	color: var(--reached);
+}
+
+.refusal:empty,
+.field-error:empty {
+	display: none;
+}
+
+/* A text field, as in a frame's form. */
+input {
+	box-sizing: border-box;
+	width: 100%;
+	padding: 2px 8px;
+	border: 1px solid var(--muted);
+	border-radius: 4px;
+	background: transparent;
+	color: var(--text);
+	font: inherit;
+}
+
+input:focus {
+	border-color: var(--gold);
+	outline: none;
+}
+
+input::placeholder {
+	color: var(--muted);
 }

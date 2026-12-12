@@ -7,6 +7,7 @@ import type { RunStatus } from "../../../bridge/src/control/runs.js";
 import type { LogEventFields } from "../../../bridge/src/log-events.js";
 import { ACTION_LEVEL, writesLevel } from "../../../bridge/src/log-levels.js";
 import type { LogRecord } from "../../../bridge/src/log.js";
+import { savedChoice } from "./saved.js";
 
 type ListName = keyof FeedLists;
 
@@ -78,13 +79,22 @@ const LISTS: ListSpec[] = [
 	{ name: "logs", label: "Logs", item: logItem },
 ];
 
+// The tab saved between launches is one of these, and Agent actions by default.
+const LIST_NAMES = LISTS.map(({ name }) => name) as [ListName, ...ListName[]];
+
 const offReason = (level: string): string => `The log level is ${level}, which leaves out agent actions. Set logLevel to ${ACTION_LEVEL} or noisier in the config file to see them.`;
 
-// One tab and its list. show adds records, keeps the newest FEED_SIZE, and
-// follows the newest while the list is scrolled to the bottom.
+// One tab and its list. show adds records and keeps the newest FEED_SIZE.
+// The list follows the newest record while the user leaves it at the bottom.
+// A hidden list has no height, so it can't be measured or scrolled, and the
+// browser drops its scroll position. So the list keeps whether it follows,
+// and its place, from its scroll events while it shows, and scrolls to them
+// when it shows again or its size changes, as when the sidebar opens.
 function feedList(document: Document, { name, label, item }: ListSpec) {
 	const tab = document.createElement("button");
 	const list = document.createElement("ol");
+	let follows = true;
+	let place = 0;
 
 	tab.type = "button";
 	tab.className = "tab";
@@ -93,18 +103,31 @@ function feedList(document: Document, { name, label, item }: ListSpec) {
 	list.className = `feed-list ${name}`;
 	list.setAttribute("role", "tabpanel");
 
-	// Read before a change, since the change moves the bottom.
-	const following = (): boolean => list.scrollTop + list.clientHeight >= list.scrollHeight - 1;
+	const scrollToPlace = (): void => {
+		list.scrollTop = follows ? list.scrollHeight : place;
+	};
 
-	const show = (records: LogRecord[], follow: boolean): void => {
+	list.addEventListener("scroll", () => {
+		if (!list.hidden) {
+			follows = list.scrollTop + list.clientHeight >= list.scrollHeight - 1;
+			place = list.scrollTop;
+		}
+	});
+	new ResizeObserver(() => {
+		if (!list.hidden) {
+			scrollToPlace();
+		}
+	}).observe(list);
+
+	const show = (records: LogRecord[]): void => {
 		list.append(...records.map((record) => item(document, record)));
 
 		while (list.childElementCount > FEED_SIZE) {
 			(list.firstElementChild as Element).remove();
 		}
 
-		if (follow) {
-			list.scrollTop = list.scrollHeight;
+		if (follows) {
+			scrollToPlace();
 		}
 	};
 
@@ -114,15 +137,27 @@ function feedList(document: Document, { name, label, item }: ListSpec) {
 		list,
 		replace: (records: LogRecord[]): void => {
 			list.replaceChildren();
-			show(records, true);
+			follows = true;
+			show(records);
 		},
-		add: (record: LogRecord): void => show([record], following()),
+		add: (record: LogRecord): void => show([record]),
+		// Each status sets the tabs again, so only a list that was hidden
+		// scrolls, and a scroll in progress isn't moved.
+		setShown: (shown: boolean): void => {
+			const showsAgain = shown && list.hidden;
+
+			list.hidden = !shown;
+
+			if (showsAgain) {
+				scrollToPlace();
+			}
+		},
 	};
 }
 
-// Draws the frame once. A tab shows its list. While Agent actions is off, the
-// frame shows Logs and says why, and the tab chosen last shows again once it
-// is back on.
+// Draws the frame once, on the tab chosen last, which the page saves between
+// launches. A tab shows its list. While Agent actions is off, the frame shows
+// Logs and says why, and the tab chosen last shows again once it is back on.
 export function showFeed(root: HTMLElement): FeedView {
 	const document = root.ownerDocument;
 	const tabs = document.createElement("div");
@@ -130,20 +165,22 @@ export function showFeed(root: HTMLElement): FeedView {
 	const lists = LISTS.map((spec) => feedList(document, spec));
 	const byName = Object.fromEntries(lists.map((list) => [list.name, list])) as Record<ListName, typeof lists[number]>;
 	const actions = byName.actions;
-	let chosen: ListName = "actions";
+	const saved = savedChoice("feed-tab", LIST_NAMES);
+	let chosen = saved.value;
 
 	const showChosen = (): void => {
 		const shown = actions.tab.disabled ? "logs" : chosen;
 
-		for (const { name, tab, list } of lists) {
+		for (const { name, tab, setShown } of lists) {
 			tab.setAttribute("aria-selected", String(name === shown));
-			list.hidden = name !== shown;
+			setShown(name === shown);
 		}
 	};
 
 	for (const { name, tab } of lists) {
 		tab.addEventListener("click", () => {
 			chosen = name;
+			saved.save(name);
 			showChosen();
 		});
 	}

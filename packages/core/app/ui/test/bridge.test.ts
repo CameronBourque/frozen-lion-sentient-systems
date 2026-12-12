@@ -112,6 +112,13 @@ describe("post", () => {
 		expect(request).toHaveBeenCalledWith("/start", { method: "POST" });
 	});
 
+	test("posts a body as JSON", async () => {
+		const request = answering(new Response("{}"));
+
+		expect(await post(request, "/limits", { turnsPerSession: 3, save: false })).toEqual([]);
+		expect(request).toHaveBeenCalledWith("/limits", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{\"turnsPerSession\":3,\"save\":false}" });
+	});
+
 	test("gives the errors of a refused call", async () => {
 		const refused = Response.json({ errors: ["A run plays"] }, { status: 400 });
 

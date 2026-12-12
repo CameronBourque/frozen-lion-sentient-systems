@@ -9,7 +9,7 @@ import { type Config, DEFAULT_JOURNAL_ENTRIES, DEFAULT_LIMITS, DEFAULT_MCP_PORT,
 import { replaceFile } from "./files/replace-file.js";
 import { DEFAULT_LOG_LEVEL } from "./log.js";
 import { LOG_LEVELS } from "./log-levels.js";
-import { RUN_MODE_NAMES } from "./model/providers/provider.js";
+import { RUN_MODE_NAMES } from "./model/run-modes.js";
 import { UNSET } from "./unset.js";
 
 const CONFIG_NAME = "sentient-systems.yaml";

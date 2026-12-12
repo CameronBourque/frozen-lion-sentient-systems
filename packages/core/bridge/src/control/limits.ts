@@ -60,7 +60,7 @@ const REACHED_TEXT: Record<SessionLimit, (limit: number) => string> = {
 	costPerSession: (limit) => `The session reached its cost limit of $${limit}`,
 };
 
-export function isSessionLimit(name: LimitName): name is SessionLimit {
+function isSessionLimit(name: LimitName): name is SessionLimit {
 	return (SESSION_LIMITS as LimitName[]).includes(name);
 }
 

@@ -4,6 +4,7 @@
 
 import type { ActionName } from "../../../bridge/src/control/actions.js";
 import type { RunStatus } from "../../../bridge/src/control/runs.js";
+import { actionButton } from "./action-button.js";
 import { type BridgeRequest, post } from "./bridge.js";
 
 const RUN_BUTTONS: { action: ActionName; label: string; path: string }[] = [
@@ -21,16 +22,13 @@ export function showRunButtons(root: HTMLElement, request: BridgeRequest): (stat
 	const document = root.ownerDocument;
 	const refusal = document.createElement("p");
 	const buttons = RUN_BUTTONS.map(({ action, label, path }) => {
-		const button = document.createElement("button");
+		const { button, setAction } = actionButton(document, label);
 
-		button.type = "button";
-		button.textContent = label;
-		button.disabled = true;
 		button.addEventListener("click", () => void post(request, path).then((errors) => {
 			refusal.textContent = errors.join(" ");
 		}));
 
-		return { action, button };
+		return { action, button, setAction };
 	});
 
 	refusal.className = "refusal";
@@ -40,11 +38,8 @@ export function showRunButtons(root: HTMLElement, request: BridgeRequest): (stat
 	return ({ actions }) => {
 		refusal.textContent = "";
 
-		for (const { action, button } of buttons) {
-			const now = actions[action];
-
-			button.disabled = !now.acts;
-			button.title = now.acts ? "" : now.reason;
+		for (const { action, setAction } of buttons) {
+			setAction(actions[action]);
 		}
 	};
 }

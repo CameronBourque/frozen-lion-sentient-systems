@@ -49,15 +49,16 @@ export async function connect(tauri: Tauri = window.__TAURI__): Promise<BridgeRe
 	};
 }
 
-// Posts a call with no body, and returns the errors of a call that didn't
-// act, or none. A refusal and every other answer that isn't 2xx carry their
-// errors. A bridge that can't be reached, or an answer with no errors, still
-// gives one, so the page says why the call did nothing.
-export async function post(request: BridgeRequest, path: string): Promise<string[]> {
+// Posts a call, with its body as JSON when it has one, and returns the errors
+// of a call that didn't act, or none. A refusal and every other answer that
+// isn't 2xx carry their errors. A bridge that can't be reached, or an answer
+// with no errors, still gives one, so the page says why the call did nothing.
+export async function post(request: BridgeRequest, path: string, body?: object): Promise<string[]> {
+	const init: RequestInit = body === undefined ? { method: "POST" } : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
 	let response: Response;
 
 	try {
-		response = await request(path, { method: "POST" });
+		response = await request(path, init);
 	} catch (error) {
 		return [`Can't reach the bridge: ${(error as Error).message}`];
 	}

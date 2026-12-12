@@ -1,0 +1,154 @@
+/* The sidebar's frame, its close button, the sliver that opens it again, and
+   the frames it holds.
+   docs/design/core/bridge-window/sidebar.md has it. */
+
+#sidebar-frame {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	box-sizing: border-box;
+	width: 240px;
+	height: 100%;
+	padding: 8px 6px 16px 24px;
+	border-right: 1px solid var(--gold);
+	overflow-y: auto;
+}
+
+.sidebar-close,
+.sidebar-open {
+	padding: 0 8px;
+	border: none;
+	font-size: 18px;
+	line-height: 1.4;
+}
+
+.sidebar-close {
+	align-self: flex-end;
+}
+
+/* A strip at the window's left edge, over the feed's padding, that opens
+   under the pointer, or the keyboard's focus, to show its button in its
+   middle. The close button moves the focus to it, and a click there
+   shouldn't hold it open. The strip is almost as wide as the feed's padding,
+   so a pointer that stops short of the window's edge still opens it. */
+.sliver {
+	position: absolute;
+	display: flex;
+	align-items: flex-start;
+	justify-content: center;
+	top: 0;
+	bottom: 0;
+	left: 0;
+	z-index: 1;
+	box-sizing: border-box;
+	width: 20px;
+	padding-top: 8px;
+	overflow: hidden;
+}
+
+.sliver:hover,
+.sliver:has(:focus-visible) {
+	width: 36px;
+	border-right: 1px solid var(--gold);
+	background: var(--ground);
+}
+
+.sidebar-open {
+	opacity: 0;
+}
+
+.sliver:hover .sidebar-open,
+.sidebar-open:focus-visible {
+	opacity: 1;
+}
+
+/* The frames under the close button, each with its title, its rows or its
+   note, and its button. The close button sits nearer the edge than they do. */
+.frames {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+	padding-right: 6px;
+}
+
+.frame {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 8px;
+}
+
+.frame h2 {
+	margin: 0;
+	color: var(--gold);
+	font-size: 15px;
+	font-weight: normal;
+}
+
+.frame dl {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	gap: 2px 12px;
+	margin: 0;
+}
+
+.frame dt {
+	color: var(--muted);
+}
+
+/* A model's id has no spaces to break at. */
+.frame dd {
+	margin: 0;
+	overflow-wrap: anywhere;
+}
+
+.frame-note {
+	margin: 0;
+	color: var(--muted);
+}
+
+/* The Limits frame puts each value under its label, and the mark on an
+   override under the value. */
+.frame dl.limits {
+	grid-template-columns: 1fr;
+	gap: 0;
+}
+
+.limits dd + dt {
+	margin-top: 6px;
+}
+
+.limits .override {
+	display: block;
+	color: var(--gold);
+	font-size: 12px;
+}
+
+.reset-to-default {
+	margin-top: 2px;
+	padding: 0 8px;
+	font-size: 12px;
+}
+
+/* Change limits' form: each question over its field, with a refused value's
+   message under the field, then the buttons, which wrap in the narrow
+   sidebar. */
+.limits-form {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	align-self: stretch;
+}
+
+.limits-form .field {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	color: var(--muted);
+}
+
+.form-buttons {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}

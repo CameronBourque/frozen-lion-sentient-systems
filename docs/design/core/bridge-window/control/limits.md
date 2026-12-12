@@ -4,20 +4,33 @@ The turn count and spending limits that you set in the window or the console for
 
 ## Overrides
 
-The window and the console set the same limits through `setLimits` in the [control layer](README.md): `turnsPerSession` and the four spending limits in `limits` in the [config file](../../bridge/settings.md). `LIMIT_NAMES` in `src/control/limits.ts` lists them. The window shows them beside **Start**, with the session's spend.
+The window and the console set the same limits through `setLimits` in the [control layer](README.md): `turnsPerSession` and the four spending limits in `limits` in the [config file](../../bridge/settings.md). `LIMIT_NAMES` in `src/control/limits.ts` lists them.
+
+The window shows them in the [sidebar's **Limits** frame](../sidebar.md#limits-frame), with the session's spend.
 
 `sessionLimits` in `src/control/limits.ts` holds the overrides and the session's counts. The agent loop reads the limits through it.
 
 - **Overrides.** A limit you set is an override held in memory, unless you [save](#save) it. It lasts until the bridge exits, across runs, and the next start of the bridge reads the config file's values again.
-- **Reset.** Each limit with an override is marked as set for this session, and **Use config value** removes the override.
+- **Reset.** Each limit with an override is marked as set for this session, and a reset removes the override: **Use config value** in the console, or **Reset to default** in the window.
 - **Checks.** A value goes through the config file's own checks, so a bad value is refused with the same message the config file gets.
 - **Turn limits.** `tokensPerTurn` and `costPerTurn` count one turn, as [stopping.md](../../../agents/turn-loop/stopping.md) says. A new value applies from the next model call.
+
+## Limit rows
+
+`src/control/limit-rows.ts` holds what the console's [**Limits** menu](../console.md#limits-menu) and the window both show and read of each limit:
+
+- **Rows.** Each limit's label, such as "Turns per session", the question that asks for it, such as "Turns to play from now", and the format of its value, in the order `LIMIT_ROW_NAMES` lists them.
+- **Values.** `shownValue` writes a session limit as its count against the limit, such as `5 of 8`, a turn limit as its value, and "no limit" for -1. The status counts only the session limits, so the counts say which limits count over the session.
+- **Typed values.** `typedValue` reads blank as no limit, and drops commas and a leading `$`, so a value can be typed as it shows.
+- **Rules.** Each row has a rule that says which values the limit takes: a whole number above 0 for the turn count and the tokens, or a dollar amount above 0 for the costs. `refusalText` shows a refused value as its limit's rule, once per rule. `limitOf` names the limit an error is about.
+
+The file imports only `src/unset.ts`, `src/control/amounts.ts`, and types, so the window's page can bundle it.
 
 ## Save
 
 `setLimits(limits, { save })` saves the values to `limits` in the config file when `save` is true, as `applySetup` saves a model. `saveLimits` in `src/load-config.ts` writes them with `withLimits` in `src/config.ts`, which keeps the file's comments.
 
-A saved value is the config value from then on, so it is no longer marked as an override, and **Use config value** keeps it. It keeps counting from when it was set, and the next launch counts it from 0. So a turn count of 3 saved after 5 turns reads 5 of 8, and the next launch reads 0 of 3.
+A saved value is the config value from then on, so it is no longer marked as an override, and a reset keeps it. It keeps counting from when it was set, and the next launch counts it from 0. So a turn count of 3 saved after 5 turns reads 5 of 8, and the next launch reads 0 of 3.
 
 The value is checked before the save, so a refused value saves nothing. A save that fails, such as on a read-only file, still applies the value as an override for the session, and logs a `limits_warning`.
 
@@ -29,7 +42,7 @@ A session runs from the bridge's launch to its exit. `sessionLimits` counts the 
 
 The session limits are `turnsPerSession`, `tokensPerSession`, and `costPerSession`. Each counts from when it takes effect: the config file's limits at the launch, and a limit set or reset later from that moment.
 
-The limit that applies is the count when it took effect plus the value set. So a turn count of 3 set after 5 turns reads 5 of 8, and stops the run once the eighth turn ends. **Use config value** counts the config file's value from that moment too.
+The limit that applies is the count when it took effect plus the value set. So a turn count of 3 set after 5 turns reads 5 of 8, and stops the run once the eighth turn ends. A reset counts the config file's value from that moment too.
 
 `limits()` gives the agent loop each session limit as the count it stops at, so the loop compares the session's spend to one number and needs no offsets. A new value applies from the next model call, so you can change it during a run.
 
@@ -53,5 +66,7 @@ The [status view](../status-view.md) and the [console](../console.md)'s status l
 | The turn count is `turnsPerSession` in the config file, and `setLimits` sets it with the others | One call and one route set every limit, and the turn count gets the config file's checks and messages. A user who always plays a fixed number of turns sets it once |
 | The session limits count over the session, not one run | A stop and a new **Start** would otherwise reset the count, so a user who stops to change the setup gets a new budget each time. One count across runs makes a limit mean what the user set |
 | Each limit counts from when it takes effect | The user sets a limit while looking at the game, so "3 turns" means 3 more from there. A count from the launch would stop at once in a session that played more. The config file's limits take effect at the launch, so they count the whole session |
+| The console and the window read each limit's rows from one file | A label, a unit, or a typed `$` that one front end reads and the other refuses would make the same limit mean two things. A record keyed by limit name fails the type check until a new limit has its row |
+| A refused value shows its limit's rule, not the control layer's message | The message is written for the config file, where -1 is no limit and quotes make a value text. In a front end, blank is no limit, and a turn count and a dollar amount take different values |
 | The status shows the count against the limit, such as 5 of 8 | A run that stops on a limit looks like a failure unless the user saw it coming. The limit that applies is one number, so the window, the console, and the log name the same value |
 | A start at a session limit refuses with the limit as its reason | A run would stop at its first check, and the reason says which limit to raise |

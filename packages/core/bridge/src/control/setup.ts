@@ -4,7 +4,8 @@
 
 import type { AgentRunner } from "../agents/runners/shared.js";
 import type { Config, ModelSetting } from "../config.js";
-import type { ProviderDef, RunMode } from "../model/providers/provider.js";
+import type { ProviderDef } from "../model/providers/provider.js";
+import type { RunMode } from "../model/run-modes.js";
 import { type ModelList, type SetupChoice, type SetupProblems, resolveChoice } from "../model/setup.js";
 import { agentRunner } from "../model/target.js";
 

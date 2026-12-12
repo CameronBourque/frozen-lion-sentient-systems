@@ -6,7 +6,8 @@ import { type Config, type Effort, type ModelSetting, NO_PRICE, type Price, type
 import { UNSET } from "../unset.js";
 import type { ModelInfo } from "./list-models.js";
 import { type Facts, type FactsResult, callsTools, effortsFor, priceFor, priceLabel } from "./model-facts.js";
-import { type ProviderDef, RUN_MODES, type Ready, type RunMode, type SignInChoice, runModeLabel } from "./providers/provider.js";
+import { type ProviderDef, type Ready, type SignInChoice } from "./providers/provider.js";
+import { RUN_MODES, type RunMode, runModeLabel } from "./run-modes.js";
 import { hasPrice } from "./usage.js";
 
 export interface ProviderOption {
