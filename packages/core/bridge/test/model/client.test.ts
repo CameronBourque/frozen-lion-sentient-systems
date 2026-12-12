@@ -5,7 +5,7 @@ import { APICallError } from "ai";
 import { MockLanguageModelV4 } from "ai/test";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import type { Effort, Provider } from "../../src/config.js";
-import type { RunMode } from "../../src/model/providers/provider.js";
+import type { RunMode } from "../../src/model/run-modes.js";
 import { USAGE, done, partsOf, reply, replying, stream } from "./mock-model.js";
 import { type Cache, type ModelRequest, type ModelTarget, type ToolDefinition, callModel, isCallMode } from "../../src/model/client.js";
 

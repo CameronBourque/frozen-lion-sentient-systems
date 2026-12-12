@@ -4,8 +4,8 @@
 
 import type { Config, Provider } from "../config.js";
 import type { Ask } from "./menu.js";
-import type { ModeSupport, PlanLogin, ProviderDef, Ready, RunMode, SignInChoice } from "./providers/provider.js";
-import { runModeLabel } from "./providers/provider.js";
+import type { ModeSupport, PlanLogin, ProviderDef, Ready, SignInChoice } from "./providers/provider.js";
+import { type RunMode, runModeLabel } from "./run-modes.js";
 import { type ModelList, type ModelOption, type RunModeOption, type SetupChoice, checkSetup, setupOptions, signInOptions } from "./setup.js";
 
 // The plan login's sign-in, when the mode has one.

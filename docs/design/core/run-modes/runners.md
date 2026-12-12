@@ -30,7 +30,7 @@ An agent SDK or a CLI becomes a run mode for a provider only when it does everyt
 
 A planned run mode, `cli`, that starts the provider's CLI once per turn and signs in with the CLI's own login. Its picker menus would be provider, a check that the CLI is installed and logged in, then model and effort.
 
-No provider needs it yet, so it has no row in `RUN_MODES` in `src/model/providers/provider.ts`, and the config file doesn't accept it. The OpenAI subscription token does all that Codex CLI would, and Gemini CLI no longer serves personal accounts. The mode's row comes back with its first provider.
+No provider needs it yet, so it has no row in `RUN_MODES` in `src/model/run-modes.ts`, and the config file doesn't accept it. The OpenAI subscription token does all that Codex CLI would, and Gemini CLI no longer serves personal accounts. The mode's row comes back with its first provider.
 
 ## Decisions
 

@@ -5,7 +5,8 @@ import { describe, expect, test } from "vitest";
 import { type Config, type ModelSetting, NO_PRICE } from "../../src/config.js";
 import type { ListResult } from "../../src/model/list-models.js";
 import type { FactsResult } from "../../src/model/model-facts.js";
-import type { CallModeSupport, PlanLogin, ProviderDef, Ready, RunMode } from "../../src/model/providers/provider.js";
+import type { CallModeSupport, PlanLogin, ProviderDef, Ready } from "../../src/model/providers/provider.js";
+import type { RunMode } from "../../src/model/run-modes.js";
 import { type ModelOption, type SetupChoice, type SignInOption, checkSetup, modelOptions, setupOptions, signInOptions } from "../../src/model/setup.js";
 import { configWithKeys } from "./fake-providers.js";
 

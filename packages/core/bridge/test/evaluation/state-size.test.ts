@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import type { GameRecord } from "../../src/evaluation/game-data.js";
 import type { GameData } from "../../src/evaluation/read-game.js";
 import { measureStateSize } from "../../src/evaluation/state-size.js";
-import type { RunMode } from "../../src/model/providers/provider.js";
+import type { RunMode } from "../../src/model/run-modes.js";
 
 function ended(turn: number): GameRecord {
 	return { event: "turn_ended", player: 3, turn };

@@ -6,24 +6,8 @@ import type { AgentRunner } from "../../agents/runners/shared.js";
 import type { Config, Provider } from "../../config.js";
 import type { Cache, CallMode } from "../client.js";
 import type { Fetch, ListResult } from "../list-models.js";
+import type { RunMode } from "../run-modes.js";
 import type { SecretResult } from "./mode.js";
-
-// In the order the Run mode menu lists them.
-export const RUN_MODES = [
-	{ mode: "api-key", label: "API key" },
-	{ mode: "subscription", label: "Subscription token" },
-	{ mode: "agent-sdk", label: "Agent SDK" },
-] as const;
-
-export type RunModeRow = typeof RUN_MODES[number];
-
-export type RunMode = RunModeRow["mode"];
-
-export const RUN_MODE_NAMES = RUN_MODES.map(({ mode }) => mode);
-
-export function runModeLabel(mode: RunMode): string {
-	return (RUN_MODES.find((row) => row.mode === mode) as RunModeRow).label;
-}
 
 export type Ready =
 	| { ok: true }

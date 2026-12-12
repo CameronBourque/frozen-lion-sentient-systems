@@ -7,7 +7,7 @@ import path from "node:path";
 import { gameSnapshotTurns, type MeasureName, measureGame, type MeasureSnapshot, type Measures } from "./measures.js";
 import { readGame, type GameData, type LogFile } from "./read-game.js";
 import { measureReliability, type ModelUse, type Reliability } from "./reliability.js";
-import { runModeLabel } from "../model/providers/provider.js";
+import { runModeLabel } from "../model/run-modes.js";
 import { measureStateSize, type StateSnapshot, type TokenFit } from "./state-size.js";
 
 // The Markdown table of the measures shows each multiple of this, and the
