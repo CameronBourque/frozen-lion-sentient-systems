@@ -1,6 +1,6 @@
 # Reference
 
-Pages that scripts generate from the code. Change the code and run the script, not the page. How each page is kept current is in [design/core/toolchain.md](../design/core/toolchain.md).
+Pages that scripts generate from the code. Change the code and run the script, not the page. How each page is kept current is in [design/core/bridge/toolchain.md](../design/core/bridge/toolchain.md).
 
 | File | Answers | Script |
 | --- | --- | --- |

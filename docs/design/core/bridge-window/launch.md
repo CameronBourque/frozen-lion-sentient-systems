@@ -14,6 +14,14 @@ The order the bridge launches in for every front end, and which front end starts
 
 `frontEnd` in `src/control/front-end.ts` says which steps each front end takes.
 
+## Saved setup
+
+Until [window setup](../../../roadmap/phase-3/window-setup.md), the window has no Main menu and no setup form, so it can't choose a connection or apply a setup. A debug build of the app passes `--saved-setup` in their place. Window setup removes the flag.
+
+Once the window is attached, `applySavedSetup` in `src/control/setup-at-launch.ts` chooses the built-in agent and applies the config file's saved model, unsaved. When either is refused, the bridge logs `saved_setup_failed` with the reasons, and it waits idle with no setup.
+
+Without `--window`, the console's picker asks, so the flag only warns. With `--end-turn-only`, no model plays, so it warns too.
+
 ## Without a terminal
 
 Without a terminal and without [`--window`](control/control-api.md), the bridge logs `no_terminal` and exits with code 1, unless `--end-turn-only` is set. A run with no terminal and a model would spend with nobody to stop it.
@@ -29,6 +37,7 @@ In a terminal, the console reads keys, unless `--mcp` is given. With `--mcp`, th
 | The bridge connects to the game before the setup at launch | The game loads while the picker asks, so a run that starts after the setup finds the game ready. The window already connected before its setup, so both front ends launch in one order |
 | Nothing starts at launch where someone can press **Start**, except with `--end-turn-only` | A run spends from its first turn, so it starts only when the user asks, in the console as in the window. `--end-turn-only` spends nothing, and its live checks need no key press |
 | A launch with no terminal needs `--end-turn-only` | A run with a model spends from its first turn, and with no terminal nobody can stop it. `--end-turn-only` spends nothing, so scripts and live tests keep a launch with no terminal |
+| Debug builds of the app apply the saved setup with `--saved-setup` until window setup | The window's main screen can't be checked in a game without a setup, and its setup form comes three steps later. The flag adds no route, and window setup removes it with the code it calls |
 | `launch` decides the start at launch from `--end-turn-only`, with no field in `frontEnd` | Only `--end-turn-only` starts a run at launch, so a field would repeat the flag. The window is attached later and starts its own runs, so `launch` starts one only for a front end attached at launch |
 | Without a terminal, a stopped run still exits the bridge | Live tests and scripts wait for the exit, and nobody is there to press **Start** |
 | One rule decides both the keys and the exit after a stop | A bridge that reads no keys can't start a run again, and one that reads them must stay open for `s`. Two rules could leave a bridge open with no way to start a run |

@@ -26,7 +26,7 @@ In a terminal, `pickModel` first asks for the **Run mode**, starting on `from`'s
 
    A model list that gives each model its efforts, as the [Agent SDK](../run-modes/anthropic-agent-sdk-runner.md#models) does, takes the place of OpenRouter's list for that model.
 
-The model menu lists the provider's models from its own API, as [model-client.md](../model-client.md#model-lists) describes. It keeps only the models that OpenRouter lists with `tools`, and every model whose list gives its efforts, since only a mode that plays them gives them.
+The model menu lists the provider's models from its own API, as [model-client.md](../bridge/model-client.md#model-lists) describes. It keeps only the models that OpenRouter lists with `tools`, and every model whose list gives its efforts, since only a mode that plays them gives them.
 
 That drops speech, image, embedding, and realtime models, which OpenRouter lists without tools or not at all. When OpenRouter's list can't be read and there is no cache, the menu lists every model, with a warning.
 

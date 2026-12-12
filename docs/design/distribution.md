@@ -3,7 +3,7 @@
 How a nontechnical user gets and runs the project: the mods on the Steam Workshop, and a bridge executable on GitHub releases that launches the game and sets itself up. Version rules are in [versioning.md](versioning.md).
 
 - The mods ship on the Steam Workshop.
-- The bridge ships on GitHub releases in two forms: the [bridge window](core/bridge-window/README.md)'s installer, which holds the bridge as its sidecar, and the bare executable for the console in a terminal and for live tests. The Workshop description links to the installer. After the first install, the bridge [updates itself](core/bridge.md).
+- The bridge ships on GitHub releases in two forms: the [bridge window](core/bridge-window/README.md)'s installer, which holds the bridge as its sidecar, and the bare executable for the console in a terminal and for live tests. The Workshop description links to the installer. After the first install, the bridge [updates itself](core/bridge/connect-and-load.md).
 - The executable carries the [knowledge files](knowledge-files.md#file-layout) as Node SEA assets, so the user installs no folder next to it. `scripts/build-exe.mjs` adds every file in `packages/core/bridge/knowledge/`. In development, npm runs the bridge in its own folder, where it reads `knowledge/`. See [build-tooling.md](../findings/build-tooling.md).
 - The mod detects a missing bridge and shows an in-game message with setup steps.
 - The bridge launches the game. The user runs a "Civ VI with agents" shortcut, and the bridge starts Civ VI through Steam and waits for the tuner connection. Civ VI Lua cannot start programs, so the mod cannot start the bridge.

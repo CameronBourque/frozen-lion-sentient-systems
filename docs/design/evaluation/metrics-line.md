@@ -2,7 +2,7 @@
 
 The numbers the bridge records for every living major player at the start of each agent turn, for the [game review](../decision-support/game-review.md). How the review judges them is in [measures.md](measures.md).
 
-At the start of each agent turn, before the model plays, the bridge writes one metrics line for each living major player to a file next to the game's [log file](../core/logs.md), with the same name and the ending `.metrics.jsonl`. The two files of a game pair up by name. A line holds these numbers:
+At the start of each agent turn, before the model plays, the bridge writes one metrics line for each living major player to a file next to the game's [log file](../core/bridge/logs.md), with the same name and the ending `.metrics.jsonl`. The two files of a game pair up by name. A line holds these numbers:
 
 - the turn, the point, the time of the write, the era, and the checkpoint ID of the turn,
 - the score and its 7 categories, as the Score tab shows them,

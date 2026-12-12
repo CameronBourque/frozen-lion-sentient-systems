@@ -1,6 +1,6 @@
 # Model picker
 
-How you pick the run mode, provider, model, and effort when the bridge starts, and where the model's price comes from. Part of the [model client](../model-client.md).
+How you pick the run mode, provider, model, and effort when the bridge starts, and where the model's price comes from. Part of the [model client](../bridge/model-client.md).
 
 | File | Covers |
 | --- | --- |

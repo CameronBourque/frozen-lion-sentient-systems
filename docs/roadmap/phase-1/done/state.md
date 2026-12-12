@@ -9,7 +9,7 @@ Pull request: [feat(core): add the state serializer](https://github.com/CameronB
 It added the serializer for one player, filtered by visibility.
 
 - The state format is under **State serializer** in [design/core/mod/state.md](../../../design/core/mod/state.md), and the stash under **Stash** in [design/core/mod/json.md](../../../design/core/mod/json.md#stash).
-- Reading the state is under **State** in [bridge.md](../../../design/core/bridge.md).
+- Reading the state is under **State** in [reads.md](../../../design/core/bridge/reads.md).
 - The state calls are in [state/state.md](../../../findings/state/state.md) and [state/rivals.md](../../../findings/state/rivals.md).
 - What a player can know about each tile, the visibility layers, and the map reveal are in [state/tile-visibility.md](../../../findings/state/tile-visibility.md).
 - The Lua dialect is in [lua/dialect.md](../../../findings/lua/dialect.md#lua-51-comparison), and the output size limit in [tuner/printing.md](../../../findings/tuner/printing.md#what-we-know-now).
@@ -21,7 +21,7 @@ Pull request: [feat(core): add blockers, choices, trees, and the scoreboard](htt
 
 It added end-turn blockers, legal options and purchases with details, placement tiles, the tech and civic trees, the player's overview, diplomacy status, and victory progress.
 
-- The format of each is in [design/core/mod/](../../../design/core/mod/README.md), and `readPlacement` and the readers are in [bridge.md](../../../design/core/bridge.md).
+- The format of each is in [design/core/mod/](../../../design/core/mod/README.md), and `readPlacement` and the readers are in [reads.md](../../../design/core/bridge/reads.md).
 - The state calls are in [state/end-turn-blockers.md](../../../findings/state/end-turn-blockers.md), [state/player.md](../../../findings/state/player.md), [state/reports/](../../../findings/state/reports/README.md), [state/eras.md](../../../findings/state/eras.md), [state/diplomacy.md](../../../findings/state/diplomacy.md), [state/scoreboard.md](../../../findings/state/scoreboard.md), and [state/victories/](../../../findings/state/victories/README.md).
 - The choice calls are in [choices/production.md](../../../findings/choices/production.md), [choices/districts.md](../../../findings/choices/districts.md), [choices/purchases.md](../../../findings/choices/purchases.md), [choices/research.md](../../../findings/choices/research.md), and [choices/placement.md](../../../findings/choices/placement.md).
 - The state sizes are in [testing.md](../../../design/testing.md#state-size).

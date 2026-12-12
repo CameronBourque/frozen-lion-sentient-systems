@@ -4,7 +4,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, type MockInstance, test, vi } from "vitest";
-import { logFilePath, Logger, type LogLevel, type LogRecord } from "../src/log.js";
+import { logFilePath, Logger, type LogRecord } from "../src/log.js";
+import type { LogLevel } from "../src/log-levels.js";
 
 afterEach(() => {
 	vi.restoreAllMocks();

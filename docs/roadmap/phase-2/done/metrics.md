@@ -14,7 +14,7 @@ On 2026-11-28, 3 agent turns on a save at turn 391, with 18 living major players
 
 Score victory hid the Score tab, so the categories were checked against the raw counts of techs, civics, wonders, great people, and era score. They matched for the agent and two players it hadn't met.
 
-- The call, the file, and the rule for a repeated turn are in [design/evaluation/metrics-line.md](../../../design/evaluation/metrics-line.md), and the file's name in [design/core/logs.md](../../../design/core/logs.md).
+- The call, the file, and the rule for a repeated turn are in [design/evaluation/metrics-line.md](../../../design/evaluation/metrics-line.md), and the file's name in [design/core/bridge/logs.md](../../../design/core/bridge/logs.md).
 - The points per item, the score that lags its categories during a turn, and the check's results are in [findings/state/scoreboard.md](../../../findings/state/scoreboard.md#results).
 
 ## Yield and empire metrics

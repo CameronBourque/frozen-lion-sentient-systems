@@ -11,14 +11,14 @@ The bridge stops a run in these ways:
 - **Stop key.** Press Ctrl+C in the bridge's console. The bridge aborts the model call in progress, waits for the Lua command in progress, logs `stopped`, and exits with code 0, in a terminal too. It sends no end turn, so the game waits on the agent's turn.
 
   Each running turn logs `turn_cancelled`, as a turn does when a [game loads](../game-load.md), and no new turn starts. Ctrl+C while a run stops, by any cause, exits at once with code 1. The console's `x` key stops the run the same way and keeps the bridge open, and `q` stops it and exits.
-- **Turn count.** `turnsPerSession` in `limits` in the [config file](../../core/settings.md) stops the run the same way once the agents end that many turns in the session.
+- **Turn count.** `turnsPerSession` in `limits` in the [config file](../../core/bridge/settings.md) stops the run the same way once the agents end that many turns in the session.
 
   Live tests use it to play a fixed number of turns, with `--end-turn-only` when the check needs no model. See [runners](README.md#runners).
 
   The count covers every agent's turns since the bridge started, across runs. A turn ended with force counts, and a skipped or stopped turn doesn't.
 
   A count set in the [bridge window](../../core/bridge-window/control/limits.md) or the console's **Limits** menu counts from when it is set instead, as [bridge-window/control/limits.md](../../core/bridge-window/control/limits.md#session-count) says.
-- **Spending limits.** `limits` in the [config file](../../core/settings.md) caps the tokens of model calls, their cost in dollars, or both, for each turn and for the [session](../../core/bridge-window/control/limits.md#session-count). The bridge window and the console can [override](../../core/bridge-window/control/limits.md) them until the bridge exits. A cost limit needs the model's price in the config file.
+- **Spending limits.** `limits` in the [config file](../../core/bridge/settings.md) caps the tokens of model calls, their cost in dollars, or both, for each turn and for the [session](../../core/bridge-window/control/limits.md#session-count). The bridge window and the console can [override](../../core/bridge-window/control/limits.md) them until the bridge exits. A cost limit needs the model's price in the config file.
 
   A turn that reaches its limit ends like a turn that hits any other limit. A session that reaches its limit stops the run as the stop key does, and no run starts until the limit goes up.
 
@@ -42,7 +42,7 @@ Every stop logs the run's total tokens, and its cost when the model has a price,
 
 When a turn stops the run, the `stopped` line points to the turn's `turn_stopped` or `turn_failed` warning instead of repeating its reason, so the reason appears once in the log.
 
-To resume, press `s` in the console, or start the bridge again once it has exited. Each start calls the resync, and on a new bridge [resync on connect](../../core/bridge.md) does. It prints `AGENT_TURN` for the active turn, and the agent reads the state, which already holds the actions it took before the stop.
+To resume, press `s` in the console, or start the bridge again once it has exited. Each start calls the resync, and on a new bridge [resync on connect](../../core/bridge/connect-and-load.md) does. It prints `AGENT_TURN` for the active turn, and the agent reads the state, which already holds the actions it took before the stop.
 
 The limits start at `-1`, so there is no limit until you set one. When a setup is applied, the bridge warns when no spending limit is set, and for each cost limit when `model.price` has no input or output price. The smoke test's measured tokens and cost per turn are a guide.
 

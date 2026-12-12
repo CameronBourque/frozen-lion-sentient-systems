@@ -13,6 +13,6 @@ What [phase 0](README.md) finished, and where its results live. The phase closed
 | Cities, units, moves, and the active player | [game-api.md](../../findings/game-api.md#results) |
 | Hotseat and online games | [tuner/multiplayer.md](../../findings/tuner/multiplayer.md#results) |
 | The single executable and the release download | [build-tooling.md](../../findings/build-tooling.md#results) |
-| The bridge's design | [bridge.md](../../design/core/bridge.md) |
+| The bridge's design | [bridge/](../../design/core/bridge/README.md) |
 | The core mod's Lua | [design/core/mod/](../../design/core/mod/README.md) |
 | TypeScript choices | [rules/code/typescript.md](../../rules/code/typescript.md) |

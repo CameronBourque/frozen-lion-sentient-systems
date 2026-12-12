@@ -1,5 +1,6 @@
 // Calls a model through the Vercel AI SDK, so any provider works the same.
-// The caller runs the tools. docs/design/core/model-client.md has the design.
+// The caller runs the tools.
+// docs/design/core/bridge/model-client.md has the design.
 
 import { APICallError, type JSONSchema7, type LanguageModel, type ModelMessage, RetryError, type SystemModelMessage, type ToolSet, jsonSchema, streamText, tool } from "ai";
 import { z } from "zod";

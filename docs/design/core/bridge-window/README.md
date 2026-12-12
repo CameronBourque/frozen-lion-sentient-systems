@@ -1,6 +1,6 @@
 # Bridge window
 
-How you set up, start, stop, and watch an agent in a window instead of a terminal. A Tauri app shows the window and starts the bridge as its sidecar. The window and the console both drive the bridge through one control layer. Part of the [bridge](../bridge.md).
+How you set up, start, stop, and watch an agent in a window instead of a terminal. A Tauri app shows the window and starts the bridge as its sidecar. The window and the console both drive the bridge through one control layer. Part of the [bridge](../bridge/README.md).
 
 | File | Covers |
 | --- | --- |
@@ -18,13 +18,17 @@ The bridge window has three parts:
 - **The app**, a Tauri 2 program in `packages/core/app/src-tauri/`. Its Rust code only starts the bridge as a [sidecar](../../../glossary/core.md), passes its address to the page, and handles the window, the tray icon, and quitting. It holds no game or model logic.
 
   The app starts the bridge with `--window`. A debug build also passes `--config` with `tmp/sentient-systems.yaml` at the repo root, which `npm run dev` uses too. A release build passes none, so the bridge reads the config file next to it, as the bare executable does.
+
+  Until the window can set up the agent, a debug build also passes [`--saved-setup`](launch.md#saved-setup).
 - **The page**, plain HTML, CSS, and TypeScript in `packages/core/app/ui/`, which esbuild bundles. It talks to the bridge directly over the control API.
 
 The bridge does the work and the window only shows it. So you can close the window during a run, and the bridge keeps playing with the app in the tray.
 
 ## Look
 
-The window uses the dark blue and gold of the spike in `docs/findings/tauri-window.md`, with system fonts and no frontend framework. The colors sit in `ui/style.css`, so the CSP allows no inline style. It draws its own shapes and colors, not the game's art, which Firaxis's terms cover.
+The window uses the dark blue and gold of the spike in `docs/findings/tauri-window.md`, with system fonts and no frontend framework. It draws its own shapes and colors, not the game's art, which Firaxis's terms cover.
+
+The styles sit in `ui/styles/`, so the CSP allows no inline style. `common.css` holds the colors and the parts every view shares, and each view has its own file, such as `header.css` and `feed.css`. `index.css` imports them in order, shared parts first.
 
 The window opens at 960 by 640 pixels, with room for a header above a feed, and shrinks to no less than 640 by 400. The webview starts with `--disable-gpu` in its browser arguments.
 
@@ -32,7 +36,9 @@ The window opens at 960 by 640 pixels, with room for a header above a feed, and 
 
 - `npm run app` runs `tauri dev --no-dev-server`, and the release runs `tauri build`, from the `@tauri-apps/cli` in the root dev dependencies.
 - Before each, Tauri runs `npm run app:prepare` and waits for it. It builds the page into `ui/dist/` first, then the bridge into `src-tauri/binaries/` under the sidecar's target name.
-- The page build copies `ui/index.html` and `ui/style.css`, and esbuild bundles `ui/src/main.ts` into `main.js` for the browser. It fails if the bundle holds a Node module or any package, which catches a bridge module that brings in yaml or zod.
+- The page build copies `ui/index.html`, and esbuild bundles `ui/src/main.ts` into `main.js` for the browser and `ui/styles/index.css` into `style.css`, so the page loads one of each.
+
+  The build fails if the bundle holds a Node module or any package, which catches a bridge module that brings in yaml or zod.
 - Rust 1.100 is pinned in `src-tauri/rust-toolchain.toml`, and `Cargo.lock` pins the crates. CI runs rustfmt, clippy, the Rust tests, and the release build in one `app` job on `windows-latest`, after `app:prepare`.
 - The Rust tests sit in `src-tauri/test/`, which mirrors `src/`, and each module loads its tests with `#[path]`.
 - The release uploads the app's NSIS installer beside the bare bridge executable. [distribution.md](../../distribution.md) says what each one is for.
@@ -53,6 +59,7 @@ The window opens at 960 by 640 pixels, with room for a header above a feed, and 
 | A debug build passes the repo's config file, and a release build passes none | Under `tauri dev`, the bridge runs from `src-tauri/target/debug/`. Its config, logs, and cache would land there, apart from those of `npm run dev`, and `cargo clean` would delete them |
 | The page build fails on a Node module or a package in the bundle | Lint checks only the page's own imports. A bridge module the page may import could later import one that brings in yaml or zod, and the bundle would grow with no error. The page needs no package, since Tauri's API is a global |
 | The page's CSS sits in a file, not in the HTML | The CSP can then refuse inline styles, so injected markup can't restyle the page |
+| The CSS splits into a file for each view, and esbuild bundles them into one | Each view's rules sit beside the shared ones they build on, so a file stays small as views are added. The window still loads one style sheet, and esbuild already builds the page |
 | The window opens at 960 by 640 | The spike's 720 by 360 held one header. The main screen adds the run buttons, the agent actions, and the log lines, and 960 pixels is half of a 1920 by 1080 screen, so the window fits beside a windowed game |
 | Plain HTML, CSS, and TypeScript, with no frontend framework | The page has a few screens and one event stream. A framework adds memory, a build step, and updates to keep up with |
 | Every Rust check runs in one Windows job after `app:prepare` | Clippy and the tests compile the app, which reads `ui/dist/` and the Windows sidecar that `app:prepare` writes. Linux would also need WebKitGTK. One job builds the executable once, for the smoke test and the sidecar |

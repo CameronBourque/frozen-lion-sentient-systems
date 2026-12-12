@@ -19,6 +19,8 @@ The bridge code that the window and the console share, and the localhost API tha
 The control layer has these calls:
 
 - `status()`, a snapshot: the [session](session.md), the game link, the [connection](session.md#connection), the run's phase (`idle`, `running`, `paused`, or `stopping`), the [setup state](setup.md#applied-setup), the [sign-in state](setup.md#sign-in), the [actions](actions.md), the applied setup's model and run mode, the turn, and the [limits](limits.md#status) with the session's count toward them,
+
+  It also names the noisiest [log level](../../bridge/logs.md) the logger writes, so a front end knows whether the log holds the agent actions.
 - `ready()`, which marks the front end attached, as the [session](session.md) describes,
 - `connect(kind)`, which chooses the built-in agent or MCP, and `toMainMenu()`, which chooses neither, as the [connection](session.md#connection) describes,
 - `applySetup(choice, { save })`, which checks a [setup choice](../../picker/setup-module.md#check) and applies it for the next start, as the [applied setup](setup.md#applied-setup) describes,
@@ -29,7 +31,7 @@ The control layer has these calls:
 - `pause()` and `resume()`, which hold the run between its steps and play it on, as the [pause](../../../agents/turn-loop/stopping.md#pause) describes,
 - `stop()`, which stops the run as the stop key does, also while it is paused, and resolves once the run has stopped,
 - `setLimits(limits, { save })`, which checks and applies the turn count and the [spending limits](../../../agents/turn-loop/stopping.md), and saves them to the config file with `save`, and `useConfigValue(name)`, which removes a limit's override, as [limits.md](limits.md) describes,
-- `setApiKey(provider, key)`, which holds a key for the session until a saved setup with its provider writes it to the [config file](../../settings.md), as the [API key](setup.md#api-key) describes,
+- `setApiKey(provider, key)`, which holds a key for the session until a saved setup with its provider writes it to the [config file](../../bridge/settings.md), as the [API key](setup.md#api-key) describes,
 - `quit()`, which stops the run and exits the bridge.
 
 `createControl` takes `exit`, which closes the bridge, and `exitAfterStop`, which exits it once any run stops. `quit()` and `exitAfterStop` exit it only once between them.
@@ -38,7 +40,7 @@ Both set what follows a stop: the run goes idle, or the bridge exits. A `quit()`
 
 Each call that can refuse returns a `ControlResult`, `{ ok: true }` or `{ ok: false, errors: [...] }`, with the action's reason or the values it can't take. A refused setup also names the field each error is about.
 
-It also sends events: each status change and each log record at the config file's `logLevel` or quieter.
+It also sends events: each status change. The [feed](../status-view.md#feed) in `src/control/feed.ts` sends the current game's log records at the config file's `logLevel` or quieter.
 
 ## Decisions
 

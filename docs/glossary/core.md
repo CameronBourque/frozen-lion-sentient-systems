@@ -6,7 +6,7 @@ The names for the core mod, the bridge, the tuner, and the bridge window. Part o
 | --- | --- | --- |
 | Action API | The core mod's Lua functions that wrap the game's request functions. A failed action returns a reason | [design/core/mod/actions/README.md](../design/core/mod/actions/README.md) |
 | Applied setup | The model with its price, the run mode, and the runner that the next start plays. The control layer holds it apart from the config file's model | [control/setup.md](../design/core/bridge-window/control/setup.md#applied-setup) |
-| Bridge | The external TypeScript program that connects to the tuner, runs the agent loop, and stores agent memory. It ships as one executable, and it is part of core | [bridge.md](../design/core/bridge.md) |
+| Bridge | The external TypeScript program that connects to the tuner, runs the agent loop, and stores agent memory. It ships as one executable, and it is part of core | [bridge/](../design/core/bridge/README.md) |
 | Bridge session | One run of the bridge, from its launch to its exit. Its status is `launching`, `ready`, or `quitting`, apart from the run's phase | [control/session.md](../design/core/bridge-window/control/session.md) |
 | Bridge window | The Tauri app that shows the bridge in a window and starts the bridge as its sidecar | [bridge-window/](../design/core/bridge-window/README.md) |
 | Built-in agent | The agent that the bridge runs itself, with the applied setup's model. One of the two connections | [control/session.md](../design/core/bridge-window/control/session.md#connection) |
@@ -16,12 +16,13 @@ The names for the core mod, the bridge, the tuner, and the bridge window. Part o
 | Core API | What core offers the feature mods. Feature mods reach the game only through it | [architecture.md](../design/architecture.md#core-boundary) |
 | Core mod | The in-game Lua and `.modinfo` in `packages/core/mod`. It does not include the bridge | [design/core/mod/](../design/core/mod/README.md) |
 | Exit line | The tagged line `GAME_EXIT <turn>` that the core mod prints when the player exits to the main menu | [design/core/mod/lines.md](../design/core/mod/lines.md#exit-line) |
+| Feed | The current game's newest log records that the bridge window shows, in two lists: the agent actions, and the other records. A game's load empties it | [status-view.md](../design/core/bridge-window/status-view.md#feed) |
 | FireTuner | The SDK's debug program, `FireTuner2.exe`. The FireTuner protocol is the wire protocol it uses | [tuner/protocol.md](../findings/tuner/protocol.md) |
 | Full-screen console | The console drawn on the terminal's whole screen, with a log pane that scrolls, a status bar, the key line at the bottom, and menus in a box | [full-screen-console.md](../design/core/bridge-window/full-screen-console.md) |
 | Game link | The bridge's link to the game's tuner, `connected` after the handshake and `disconnected` the rest of the time | [control/session.md](../design/core/bridge-window/control/session.md) |
 | Line console | The console that prints the log lines and the status lines one after another, and asks the menus in place. The fallback for the full-screen console | [console.md](../design/core/bridge-window/console.md) |
 | Load signal | The tagged lines the core mod prints during a load: `LOAD_READY` when the loading screen shows its button, and `GAME_READY <turn>` after the click | [design/core/mod/lines.md](../design/core/mod/lines.md#load-signal) |
-| Log record | One entry in the bridge's log: the time, the level, a fixed event name, a message, and any fields. A log file holds one record on each line, as JSON | [logs.md](../design/core/logs.md) |
+| Log record | One entry in the bridge's log: the time, the level, a fixed event name, a message, and any fields. A log file holds one record on each line, as JSON | [logs.md](../design/core/bridge/logs.md) |
 | Lua state | One Lua environment in the running game, such as `InGame` or `GameCore_Tuner`. The tuner lists the states and runs Lua in one of them. Use "context" only for the `.modinfo` `Context` attribute | [lua/contexts.md](../findings/lua/contexts.md) |
 | Main menu | The bridge's first screen, in the window and the console, where the user chooses the connection. Not the game's main menu | [control/session.md](../design/core/bridge-window/control/session.md#connection) |
 | Marker wrapper | The Lua the tuner client puts around each command. It prints `@@ss:begin:<id>` and `@@ss:end:<id>:<result>`, so the bridge knows which output belongs to which command | [tuner/commands.md](../findings/tuner/commands.md#probe-results) |

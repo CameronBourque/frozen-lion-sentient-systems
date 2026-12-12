@@ -34,7 +34,7 @@ The picker's model menu, the window's form, and `applySetup` all read through it
 
 `setApiKey(provider, key)` holds a key for the session, for a provider that has none or a key to replace. It acts while the `setup` action does, since the key is part of the setup.
 
-- It trims the key and refuses an empty one. Otherwise it sets the key in the config in memory, where a key from the [environment](../../settings.md) goes, so the provider is ready and its models list.
+- It trims the key and refuses an empty one. Otherwise it sets the key in the config in memory, where a key from the [environment](../../bridge/settings.md) goes, so the provider is ready and its models list.
 - It drops the kept [model lists](#model-lists), since a new key can list other models.
 - It logs `api_key_set` with the provider only. No log record holds the key.
 - A setup applied with `save` writes its own provider's held key to `providers` in the config file, keeping its comments. A key held for another provider stays off the disk until a setup with that provider is saved.
@@ -42,7 +42,7 @@ The picker's model menu, the window's form, and `applySetup` all read through it
 
 ## Sign-in
 
-`signIn(provider, { keep })` calls `signInToPlan` in `src/control/sign-in.ts`, which saves `keep` to [`keepPlanSignIn`](../../settings.md), then runs the sign-in of the provider's [subscription token](../../run-modes/subscription-token.md) mode with it.
+`signIn(provider, { keep })` calls `signInToPlan` in `src/control/sign-in.ts`, which saves `keep` to [`keepPlanSignIn`](../../bridge/settings.md), then runs the sign-in of the provider's [subscription token](../../run-modes/subscription-token.md) mode with it.
 
 - A refusal comes before the wait: the `sign-in` action's reason, or a provider with no such mode. The status shows `waiting` only for a sign-in that runs.
 - A sign-in that fails or throws logs `sign_in_failed` with its reason, and returns it in `errors`. Each front end shows the reason from the log, since the window's reply comes before the browser does.

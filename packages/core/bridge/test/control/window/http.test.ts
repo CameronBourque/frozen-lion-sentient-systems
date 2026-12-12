@@ -5,6 +5,7 @@ import { type IncomingHttpHeaders, type OutgoingHttpHeaders, request, Server } f
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { DEFAULT_LIMITS } from "../../../src/config.js";
 import { type ControlCalls, type ControlEvent, type ControlHttp, startControlHttp } from "../../../src/control/window/http.js";
+import { type Feed, createFeed } from "../../../src/control/feed.js";
 import { sessionLimits } from "../../../src/control/limits.js";
 import { actionsFor } from "../../../src/control/actions.js";
 import type { RunStatus } from "../../../src/control/runs.js";
@@ -30,6 +31,7 @@ const STATUS: RunStatus = {
 		counted: { turnsPerSession: 0, tokensPerSession: 0, costPerSession: 0 },
 		overrides: [],
 	},
+	logLevel: "decisions",
 };
 
 const SETUP_OPTIONS: RunModeOption[] = [{ mode: "api-key", label: "API key", providers: [{ name: "openai", ready: { ok: true } }] }];
@@ -97,11 +99,13 @@ describe("startControlHttp", () => {
 	let port: number;
 	let control: FakeControl;
 	let logger: Logger;
+	let feed: Feed;
 
 	beforeEach(async () => {
 		control = fakeControl();
 		logger = new Logger("debug");
-		http = await startControlHttp(control, logger, TOKEN);
+		feed = createFeed(logger);
+		http = await startControlHttp(control, logger, feed, TOKEN);
 		port = Number(http?.ready.split(" ")[1]);
 	});
 
@@ -356,18 +360,19 @@ describe("startControlHttp", () => {
 		req.end();
 	});
 
-	test("streams the status now, then each status change and log record", async () => {
+	test("streams the status now, the feed's lists, then each status change and log record", async () => {
 		const stream = await openEvents();
 		const running = { ...STATUS, phase: "running" as const };
 
-		await stream.next(1);
+		await stream.next(2);
 		control.statusListeners.forEach((listener) => listener(running));
 		logger.info("test_event", "Something happened", { count: 2 });
-		await stream.next(3);
+		await stream.next(4);
 
 		expect(stream.headers["content-type"]).toBe("text/event-stream");
 		expect(stream.events).toEqual([
 			{ type: "status", status: STATUS },
+			{ type: "feed", actions: [], logs: [expect.objectContaining({ event: "control_started" }) as unknown] },
 			{ type: "status", status: running },
 			{ type: "log", record: expect.objectContaining({ level: "info", event: "test_event", msg: "Something happened", count: 2 }) as unknown },
 		]);
@@ -380,9 +385,38 @@ describe("startControlHttp", () => {
 		logger.level = "info";
 		logger.debug("hidden", "Not streamed");
 		logger.warn("shown", "Streamed");
+		await stream.next(3);
+
+		expect(stream.events.map((event) => event.type === "log" ? event.record.event : event.type)).toEqual(["status", "feed", "shown"]);
+		stream.close();
+	});
+
+	test("sends the records from before the client connected in the feed's lists", async () => {
+		logger.info("earlier", "Before the window opened");
+		logger.decision("action", "end_turn: done");
+
+		const stream = await openEvents();
+
 		await stream.next(2);
 
-		expect(stream.events.map((event) => event.type === "log" ? event.record.event : event.type)).toEqual(["status", "shown"]);
+		expect(stream.events[1]).toEqual({
+			type: "feed",
+			actions: [expect.objectContaining({ event: "action" }) as unknown],
+			logs: [expect.objectContaining({ event: "control_started" }) as unknown, expect.objectContaining({ event: "earlier" }) as unknown],
+		});
+		stream.close();
+	});
+
+	test("sends empty lists when a game loads", async () => {
+		logger.info("earlier", "Before the load");
+
+		const stream = await openEvents();
+
+		await stream.next(2);
+		feed.startGame();
+		await stream.next(3);
+
+		expect(stream.events[2]).toEqual({ type: "feed", actions: [], logs: [] });
 		stream.close();
 	});
 
@@ -390,7 +424,7 @@ describe("startControlHttp", () => {
 		const stream = await openEvents();
 		const stopped = vi.spyOn(control.statusListeners, "delete");
 
-		await stream.next(1);
+		await stream.next(2);
 		expect(control.statusListeners.size).toBe(1);
 
 		stream.close();
@@ -406,8 +440,9 @@ describe("startControlHttp", () => {
 });
 
 test("makes a token of 32 hex characters on each start", async () => {
-	const first = await startControlHttp(fakeControl(), new Logger("debug"));
-	const second = await startControlHttp(fakeControl(), new Logger("debug"));
+	const logger = new Logger("debug");
+	const first = await startControlHttp(fakeControl(), logger, createFeed(logger));
+	const second = await startControlHttp(fakeControl(), logger, createFeed(logger));
 
 	expect(first?.ready).toMatch(/^READY \d+ [0-9a-f]{32}$/);
 	expect(first?.ready.split(" ")[2]).not.toBe(second?.ready.split(" ")[2]);
@@ -423,6 +458,8 @@ test("logs the error and returns undefined when the server can't start", async (
 		return this;
 	});
 
-	expect(await startControlHttp(fakeControl(), new Logger("debug"), TOKEN)).toBeUndefined();
+	const logger = new Logger("debug");
+
+	expect(await startControlHttp(fakeControl(), logger, createFeed(logger), TOKEN)).toBeUndefined();
 	expect(console.error).toHaveBeenCalledWith(expect.stringContaining("Can't serve the control API for the bridge window: no sockets"));
 });

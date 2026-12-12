@@ -49,7 +49,7 @@ Pull request: feat(core): ask before keeping a ChatGPT sign-in.
 
 It made the ChatGPT sign-in a setup action that both front ends call, and it asks whether to keep the plan's tokens on disk before each sign-in that opens the browser. Without that answer, the tokens stay in memory, and you sign in on each start.
 
-- `keepPlanSignIn` and why it has a blank value are in [design/core/settings.md](../../../design/core/settings.md). The tokens kept in memory, and the start that removes tokens that aren't kept, are in [design/core/run-modes/subscription-token.md](../../../design/core/run-modes/subscription-token.md).
+- `keepPlanSignIn` and why it has a blank value are in [design/core/bridge/settings.md](../../../design/core/bridge/settings.md). The tokens kept in memory, and the start that removes tokens that aren't kept, are in [design/core/run-modes/subscription-token.md](../../../design/core/run-modes/subscription-token.md).
 - `signIn`, `signInToPlan`, the status's `signIn`, and the checkbox are in [design/core/bridge-window/control/setup.md](../../../design/core/bridge-window/control/setup.md#sign-in), and the `sign-in` action in [design/core/bridge-window/control/actions.md](../../../design/core/bridge-window/control/actions.md).
 - The question in the console's picker is in [design/core/picker/sign-in.md](../../../design/core/picker/sign-in.md#browser-sign-in), and `run({ keep })` in [design/core/run-modes/providers.md](../../../design/core/run-modes/providers.md).
 - The step found that the picker's question had to come back, so a user who answered can change the answer from the console. It asks before each sign-in that opens the browser, starting on the saved answer.

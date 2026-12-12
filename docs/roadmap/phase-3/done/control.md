@@ -9,7 +9,7 @@ Pull request: feat(core): start and stop runs from the control layer.
 It moved the start and stop of a run from `src/main.ts` into the control layer, so one bridge can stop a run and start another from the turn in progress. It added the run status with its listener, and log record listeners. The bridge still exits after a stop until [Console keys](console.md#console-keys).
 
 - The runs, the restart prompt, and the resync are in [design/core/bridge-window/control/runs.md](../../../design/core/bridge-window/control/runs.md), and the calls in [design/core/bridge-window/control/README.md](../../../design/core/bridge-window/control/README.md#calls).
-- `onRecord` is in [design/core/logs.md](../../../design/core/logs.md).
+- `onRecord` is in [design/core/bridge/logs.md](../../../design/core/bridge/logs.md).
 - A live game played a turn, stopped at `--turns 1`, and exited as before.
 
 ## Limit overrides
@@ -71,7 +71,7 @@ It moved the turn count into the config file as `turnsPerSession`, so `setLimits
 `setLimits` takes `save`, which writes the values to the config file, and the console's **Limits** menu asks whether to save each new value.
 
 - The session count, the save, and their decisions are in [design/core/bridge-window/control/limits.md](../../../design/core/bridge-window/control/limits.md), and the calls and routes in [design/core/bridge-window/control/README.md](../../../design/core/bridge-window/control/README.md#calls).
-- `turnsPerSession`, the renamed keys, and the migration are in [design/core/settings.md](../../../design/core/settings.md). The turn count from the config file and the session spending limits are in [design/agents/turn-loop/stopping.md](../../../design/agents/turn-loop/stopping.md).
+- `turnsPerSession`, the renamed keys, and the migration are in [design/core/bridge/settings.md](../../../design/core/bridge/settings.md). The turn count from the config file and the session spending limits are in [design/agents/turn-loop/stopping.md](../../../design/agents/turn-loop/stopping.md).
 - "Turn limit" already named the limits on one turn, so the docs call `turnsPerSession` the turn count.
 - New tests cover a limit set before and after turns are played, across runs, and **Use config value** after turns are played. They also cover a start refused at a limit, a version 1 file migrated and written back, a failed save, and a saved limit that the next start reads with the comments kept.
 - On 2026-12-09, in a running game with `--end-turn-only`, a version 1 dev config loaded as version 2 with its comments kept. A first run played turns 1 to 4 and stopped on `x`, and a turn count of 1 then read 4 of 5.

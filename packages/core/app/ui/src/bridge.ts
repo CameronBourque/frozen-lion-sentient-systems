@@ -48,3 +48,25 @@ export async function connect(tauri: Tauri = window.__TAURI__): Promise<BridgeRe
 		return fetch(`http://127.0.0.1:${port}${path}`, { ...init, headers });
 	};
 }
+
+// Posts a call with no body, and returns the errors of a call that didn't
+// act, or none. A refusal and every other answer that isn't 2xx carry their
+// errors. A bridge that can't be reached, or an answer with no errors, still
+// gives one, so the page says why the call did nothing.
+export async function post(request: BridgeRequest, path: string): Promise<string[]> {
+	let response: Response;
+
+	try {
+		response = await request(path, { method: "POST" });
+	} catch (error) {
+		return [`Can't reach the bridge: ${(error as Error).message}`];
+	}
+
+	if (response.ok) {
+		return [];
+	}
+
+	const reply = await response.json().catch(() => undefined) as { errors?: unknown } | undefined;
+
+	return Array.isArray(reply?.errors) ? reply.errors.map(String) : [`The bridge answered ${response.status} to POST ${path}`];
+}

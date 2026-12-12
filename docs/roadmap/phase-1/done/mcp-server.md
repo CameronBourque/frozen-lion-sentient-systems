@@ -21,7 +21,7 @@ The bridge serves 44 tools from one MCP server, built with the v2 MCP SDK. The a
 - **Check.** The built executable, started with `--mcp`, listed Rome, moved a unit, and ended the turn with a `reason` on each action, from Claude Code and from the MCP Inspector. The log held each `action` record and no errors.
 
 - How the server, its transports, and its tools work, and why, in [design/core/mcp-server/](../../../design/core/mcp-server/README.md).
-- `mcpPort`, in [design/core/settings.md](../../../design/core/settings.md), and the `action` record, in [design/core/logs.md](../../../design/core/logs.md).
+- `mcpPort`, in [design/core/bridge/settings.md](../../../design/core/bridge/settings.md), and the `action` record, in [design/core/bridge/logs.md](../../../design/core/bridge/logs.md).
 - How live tests reach the tools, in [design/testing.md](../../../design/testing.md#live-tests).
 - Four debts the step found, in [tech-debt/](../../../tech-debt/README.md): an optional `reason`, state sections, action changes, and the move refusal at a river.
 
@@ -37,5 +37,5 @@ Pull request: ci: generate the tool reference.
 
   It hasn't committed yet, as [gate.md](gate.md#claude-code-gate) says.
 
-- The script and the workflow, in [design/core/toolchain.md](../../../design/core/toolchain.md).
+- The script and the workflow, in [design/core/bridge/toolchain.md](../../../design/core/bridge/toolchain.md).
 - The `docs/reference/` exception, in [rules/docs.md](../../../rules/docs.md#automated-check).

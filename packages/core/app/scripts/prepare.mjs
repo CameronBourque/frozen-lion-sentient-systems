@@ -17,21 +17,20 @@ const binaries = path.join(app, "src-tauri", "binaries");
 fs.rmSync(dist, { recursive: true, force: true });
 fs.mkdirSync(dist);
 
-for (const file of ["index.html", "style.css"]) {
-	fs.copyFileSync(path.join(ui, file), path.join(dist, file));
-}
+fs.copyFileSync(path.join(ui, "index.html"), path.join(dist, "index.html"));
 
+// The script and the styles each bundle into one file, so the page loads two.
 // The browser platform refuses Node's modules. The page bundles no package,
 // so a bridge module that brings in yaml or zod fails here, where lint can't
 // see it.
 const { metafile } = await build({
 	absWorkingDir: ui,
-	entryPoints: ["src/main.ts"],
+	entryPoints: [{ in: "src/main.ts", out: "main" }, { in: "styles/index.css", out: "style" }],
 	bundle: true,
 	platform: "browser",
 	format: "esm",
 	target: "es2024",
-	outfile: "dist/main.js",
+	outdir: "dist",
 	metafile: true,
 });
 const packages = new Set(Object.keys(metafile.inputs).flatMap((input) => {

@@ -1,0 +1,51 @@
+/* The header: the title, the status summary's fields, the run buttons, and
+   their refusals. docs/design/core/bridge-window/status-view.md has it. */
+
+header {
+	padding: 12px 24px;
+	border-bottom: 1px solid var(--gold);
+}
+
+h1 {
+	margin: 0 0 8px;
+	color: var(--gold);
+	font-size: 18px;
+	font-weight: normal;
+	letter-spacing: .04em;
+}
+
+/* The fields wrap onto a second row in a narrow window. */
+#status {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 24px;
+	margin: 0;
+}
+
+.field dt {
+	color: var(--muted);
+	font-size: 12px;
+}
+
+.field dd {
+	margin: 0;
+	font-variant-numeric: tabular-nums;
+}
+
+.field.reached dd {
+	color: var(--reached);
+	font-weight: 600;
+}
+
+#run-buttons {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin-top: 12px;
+}
+
+.refusal {
+	margin: 0;
+	color: var(--reached);
+}

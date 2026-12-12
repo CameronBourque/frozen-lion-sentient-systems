@@ -1,6 +1,6 @@
 # State size
 
-The state's size at each snapshot, in bytes and in tokens, from the `state_size` records that [logs.md](../core/logs.md) describes. The [skill measure](skill-measure.md#report) report holds these numbers. `measureStateSize` in `src/evaluation/state-size.ts` computes them.
+The state's size at each snapshot, in bytes and in tokens, from the `state_size` records that [logs.md](../core/bridge/logs.md) describes. The [skill measure](skill-measure.md#report) report holds these numbers. `measureStateSize` in `src/evaluation/state-size.ts` computes them.
 
 ## Tokens per byte
 

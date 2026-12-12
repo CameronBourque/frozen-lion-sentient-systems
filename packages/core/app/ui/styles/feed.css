@@ -1,0 +1,103 @@
+/* The feed's frame: its tabs, its note, and the lists of agent actions and
+   log lines. docs/design/core/bridge-window/status-view.md has it. */
+
+#feed {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	min-height: 0;
+	padding: 12px 24px 16px;
+}
+
+.tabs {
+	display: flex;
+	gap: 4px;
+	border-bottom: 1px solid var(--muted);
+}
+
+.tab {
+	border: none;
+	border-bottom: 2px solid transparent;
+	border-radius: 0;
+	color: var(--muted);
+}
+
+.tab[aria-selected="true"] {
+	border-bottom-color: var(--gold);
+	color: var(--gold);
+}
+
+.tab:hover:enabled {
+	background: transparent;
+	color: var(--gold);
+}
+
+.feed-note {
+	color: var(--muted);
+}
+
+.feed-list {
+	flex: 1;
+	margin: 0;
+	padding: 8px 0 0;
+	overflow-y: auto;
+	list-style: none;
+}
+
+.feed-list:empty::before {
+	color: var(--muted);
+}
+
+.feed-list.actions:empty::before {
+	content: "No agent actions in this game yet.";
+}
+
+.feed-list.logs:empty::before {
+	content: "No log lines in this game yet.";
+}
+
+.feed-list li {
+	padding: 4px 0;
+	border-bottom: 1px solid rgb(154 163 181 / 15%);
+}
+
+.feed-list.actions li {
+	display: grid;
+	grid-template-columns: auto auto 1fr;
+	gap: 0 12px;
+}
+
+.feed-list.logs li {
+	display: flex;
+	gap: 12px;
+	padding: 2px 0;
+}
+
+.feed-list .time {
+	color: var(--muted);
+	font-variant-numeric: tabular-nums;
+}
+
+.feed-list .tool {
+	color: var(--gold);
+}
+
+/* A failure goes under the reason. */
+.feed-list .failure {
+	grid-column: 3;
+	color: var(--reached);
+}
+
+.feed-list .warn .level,
+.feed-list .warn .msg {
+	color: var(--gold);
+}
+
+.feed-list .error .level,
+.feed-list .error .msg {
+	color: var(--reached);
+}
+
+.feed-list .level {
+	font-weight: 600;
+}

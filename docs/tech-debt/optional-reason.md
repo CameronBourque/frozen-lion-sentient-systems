@@ -7,12 +7,12 @@ This debt blocks no phase or step. Pick it up when the token cost of `reason` ma
 ## Now
 
 - `registerAction` in `packages/core/bridge/src/mcp/action.ts` makes `reason` a required string of at most 200 characters on every action tool, through its `REASON` schema.
-- The [narrator panel](../design/agents/narration-and-messaging.md) shows the `reason` for each action, and the decisions level of the [logs](../design/core/logs.md) records it.
+- The [narrator panel](../design/agents/narration-and-messaging.md) shows the `reason` for each action, and the decisions level of the [logs](../design/core/bridge/logs.md) records it.
 - A reason is one sentence. At an estimated 20 to 40 output tokens for each action and 10 to 30 actions a turn, `reason` costs about 1,000 output tokens a turn.
 
 ## Proposal
 
-Add a setting to the [config file](../design/core/settings.md) that makes `reason` optional. `registerAction` reads the setting, so the change is in one place. When `reason` is optional, the narrator panel and the decisions log show the action without a reason.
+Add a setting to the [config file](../design/core/bridge/settings.md) that makes `reason` optional. `registerAction` reads the setting, so the change is in one place. When `reason` is optional, the narrator panel and the decisions log show the action without a reason.
 
 ## Questions
 

@@ -17,5 +17,5 @@ Start the bridge window on a first install with no config file, and show why the
 
 ## Record
 
-- [design/core/settings.md](../../design/core/settings.md): a missing file under `--window`, and the decision row for a missing file.
+- [design/core/bridge/settings.md](../../design/core/bridge/settings.md): a missing file under `--window`, and the decision row for a missing file.
 - [design/core/bridge-window/README.md](../../design/core/bridge-window/README.md): in the app's part, the message box when the bridge exits before its `READY` line.

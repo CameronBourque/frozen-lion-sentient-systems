@@ -1,17 +1,12 @@
 // The bridge's structured log: the console prints each record's local time and
 // message, and a log file gets it as one JSON line. Paths in the home folder
-// start with "~". docs/design/core/logs.md has the design.
+// start with "~". docs/design/core/bridge/logs.md has the design.
 
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { type ConsoleLevel, type ConsoleOutput, consoleOutput } from "./console-output.js";
-
-// From quietest to noisiest. A logger writes the records at its level and every
-// quieter level.
-export const LOG_LEVELS = ["error", "warn", "info", "decisions", "debug"] as const;
-
-export type LogLevel = typeof LOG_LEVELS[number];
+import { type LogLevel, writesLevel } from "./log-levels.js";
 
 export const DEFAULT_LOG_LEVEL: LogLevel = "decisions";
 
@@ -63,10 +58,6 @@ function hideHome(record: LogRecord, home: string): LogRecord {
 	const pattern = new RegExp(`${home.replace(REGEX_SPECIAL, String.raw`\$&`)}${FOLDER_END}`, "gi");
 
 	return Object.fromEntries(Object.entries(record).map(([key, value]) => [key, typeof value === "string" ? value.replace(pattern, "~") : value])) as LogRecord;
-}
-
-function writesLevel(loggerLevel: LogLevel, recordLevel: LogLevel): boolean {
-	return LOG_LEVELS.indexOf(recordLevel) <= LOG_LEVELS.indexOf(loggerLevel);
 }
 
 function formatConsole(record: LogRecord): string {

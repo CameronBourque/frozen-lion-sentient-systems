@@ -31,4 +31,4 @@ A test runs two fake turns through the tools and checks all three files. The age
 - The decision records and their results are in [design/agents/turn-loop/decision-records.md](../../../design/agents/turn-loop/decision-records.md).
 - The memory tools and the `memory` source are in [design/core/mcp-server/tools.md](../../../design/core/mcp-server/tools.md).
 - The plan, journal, and decision parts of the turn message are in [design/agents/prompt.md](../../../design/agents/prompt.md#public-calls).
-- The `journalEntries` cap is in [design/core/settings.md](../../../design/core/settings.md).
+- The `journalEntries` cap is in [design/core/bridge/settings.md](../../../design/core/bridge/settings.md).

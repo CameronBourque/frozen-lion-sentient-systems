@@ -12,6 +12,7 @@ import type { CoreEvent } from "../events.js";
 import type { Knowledge } from "../knowledge.js";
 import { type StartResult, saveApiKey, saveLimits, saveModel } from "../load-config.js";
 import type { Logger } from "../log.js";
+import type { LogLevel } from "../log-levels.js";
 import type { MemorySource } from "../mcp/context.js";
 import { localPlayer } from "../mcp/player.js";
 import type { FactsResult } from "../model/model-facts.js";
@@ -63,7 +64,9 @@ export type SignInState = "none" | "waiting";
 
 // model and mode are the applied setup's, and undefined until one is applied.
 // turn is the last game turn an agent's turn signal named. limits are the ones
-// that apply now, with what the session has counted toward them.
+// that apply now, with what the session has counted toward them. logLevel is
+// the noisiest level the logger writes, so a front end knows what the log
+// holds.
 export interface RunStatus {
 	session: BridgeSession;
 	game: GameLink;
@@ -77,6 +80,7 @@ export interface RunStatus {
 	mode: AppliedSetup["mode"] | undefined;
 	turn: number | undefined;
 	limits: LimitsStatus;
+	logLevel: LogLevel;
 }
 
 // problems names the field each error is about, when there is one.
@@ -202,6 +206,7 @@ export function createControl(context: ControlContext): Control {
 		mode: applied?.mode,
 		turn,
 		limits: limits.status(),
+		logLevel: logger.level,
 	});
 
 	const changed = (): void => {

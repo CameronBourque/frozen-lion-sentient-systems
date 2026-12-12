@@ -6,7 +6,7 @@ The run modes differ in who runs the tool loop and how the user signs in. A [CLI
 
 | Run mode | `RunMode` | Who runs the tool loop | Sign-in | Providers |
 | --- | --- | --- | --- | --- |
-| **API key** | `api-key` | The bridge's [agent loop](../../agents/turn-loop/README.md), through the [model client](../model-client.md) | An API key in `providers` in the [config file](../settings.md) | Anthropic, OpenAI, Google, xAI |
+| **API key** | `api-key` | The bridge's [agent loop](../../agents/turn-loop/README.md), through the [model client](../bridge/model-client.md) | An API key in `providers` in the [config file](../bridge/settings.md) | Anthropic, OpenAI, Google, xAI |
 | **Subscription token** | `subscription` | The bridge's agent loop, through the model client | The provider's browser sign-in for the user's plan | OpenAI, on a ChatGPT plan |
 | **Agent SDK** | `agent-sdk` | The provider's agent SDK | The provider's own login for the user's plan | Anthropic, behind a flag |
 

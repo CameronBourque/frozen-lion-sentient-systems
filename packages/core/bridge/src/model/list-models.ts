@@ -1,6 +1,6 @@
 // Lists a provider's models through its own API, which shows the models the
 // user's key can use. The picker keeps the ones that call tools.
-// docs/design/core/model-client.md has the design.
+// docs/design/core/bridge/model-client.md has the design.
 
 import { z } from "zod";
 import type { Effort, Provider } from "../config.js";

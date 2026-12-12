@@ -15,7 +15,7 @@ Turn 74 was forced at the retries per action limit, by two units that shared a t
 The game over lines and the replay data were added after the victory, and the turn 91 autosave was played again by hand to write the replay data.
 
 - The setup, the pauses, the numbers per turn, and the first baseline are in [findings/agent-runs/smoke-test.md](../../../findings/agent-runs/smoke-test.md).
-- The ChatGPT plan's cache answer is in [findings/plan-access/openai.md](../../../findings/plan-access/openai.md), and the guide to the token limits is in [design/core/settings.md](../../../design/core/settings.md).
+- The ChatGPT plan's cache answer is in [findings/plan-access/openai.md](../../../findings/plan-access/openai.md), and the guide to the token limits is in [design/core/bridge/settings.md](../../../design/core/bridge/settings.md).
 - The game end is in [findings/state/victories/game-end.md](../../../findings/state/victories/game-end.md), and the replay data in [design/evaluation/replay-data.md](../../../design/evaluation/replay-data.md).
 
 ## MVP gate
@@ -30,5 +30,5 @@ The state was trimmed on turn 103 with `feat(core): trim the state`, and `feat(c
 
 - The setup, the pauses, the numbers per turn, the state size per era, and the evaluation report, the baseline for phase 5, are in [findings/agent-runs/mvp-gate/](../../../findings/agent-runs/mvp-gate/README.md).
 - Where the play fell short is in [play.md](../../../findings/agent-runs/mvp-gate/play.md).
-- The `state_size` record is in [design/core/logs.md](../../../design/core/logs.md), and its report in [design/evaluation/skill-measure.md](../../../design/evaluation/skill-measure.md#report).
+- The `state_size` record is in [design/core/bridge/logs.md](../../../design/core/bridge/logs.md), and its report in [design/evaluation/skill-measure.md](../../../design/evaluation/skill-measure.md#report).
 - The state size of the game and the trim are in [design/testing.md](../../../design/testing.md#the-mvp-gate-game), and the cost per game in [design/distribution.md](../../../design/distribution.md#decisions).

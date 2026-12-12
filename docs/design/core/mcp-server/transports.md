@@ -6,8 +6,8 @@ How clients reach the [MCP server](README.md): the agent loop in process, and ou
 
   `connectClient(server)` in `src/mcp/in-process.ts` links a client to a server, and closing the client closes the server's side too. The tool reference script and the tests connect the same way.
 
-  `toolDefinitions(client)` lists the server's tools as the [model client](../model-client.md)'s tool definitions, each with its name, description, and input schema. The schemas are already JSON Schema, so they pass through as they are.
-- **Over HTTP.** While the [connection](../bridge-window/control/session.md#connection) is MCP, `src/mcp/http.ts` also serves the server over Streamable HTTP at `http://127.0.0.1:<mcpPort>/mcp`, for Claude Code and the MCP Inspector. `npm run mcp` starts the bridge with that connection, and `mcpPort` is in the [config file](../settings.md).
+  `toolDefinitions(client)` lists the server's tools as the [model client](../bridge/model-client.md)'s tool definitions, each with its name, description, and input schema. The schemas are already JSON Schema, so they pass through as they are.
+- **Over HTTP.** While the [connection](../bridge-window/control/session.md#connection) is MCP, `src/mcp/http.ts` also serves the server over Streamable HTTP at `http://127.0.0.1:<mcpPort>/mcp`, for Claude Code and the MCP Inspector. `npm run mcp` starts the bridge with that connection, and `mcpPort` is in the [config file](../bridge/settings.md).
 
   The control layer starts the server when the connection becomes MCP, and closes it when the connection leaves MCP or the bridge exits. Its state is in the status, as the [MCP server state](../bridge-window/control/session.md#mcp-server-state) says.
 

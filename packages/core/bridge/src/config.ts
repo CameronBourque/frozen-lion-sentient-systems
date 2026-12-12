@@ -1,11 +1,12 @@
 // The bridge's config file, sentient-systems.yaml: the log level, each
 // provider's API key, and the MCP port. Agent slots and personalities live in
-// the save. docs/design/core/settings.md has the design.
+// the save. docs/design/core/bridge/settings.md has the design.
 
 import type { streamText } from "ai";
 import { type Document, isMap, isScalar, parseDocument } from "yaml";
 import { z } from "zod";
-import { DEFAULT_LOG_LEVEL, LOG_LEVELS } from "./log.js";
+import { DEFAULT_LOG_LEVEL } from "./log.js";
+import { LOG_LEVELS } from "./log-levels.js";
 import { RUN_MODE_NAMES } from "./model/providers/provider.js";
 import { parseYaml } from "./files/yaml.js";
 import { UNSET } from "./unset.js";
