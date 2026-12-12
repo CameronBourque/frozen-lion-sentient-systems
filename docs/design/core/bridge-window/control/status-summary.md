@@ -16,7 +16,9 @@ What the front ends show of the status, as parts that the console and the window
 
 Both files import nothing but types, `src/unset.ts`, and `src/model/run-modes.ts`, which import nothing, so the window's page bundles them with no yaml, zod, or Node module. `src/control/feed-lists.ts`, the [feed](../status-view.md#feed)'s lists, and `src/log-levels.ts`, the [log levels](../../bridge/logs.md), import nothing but types too.
 
-Lint allows the page these five bridge modules as values, and any bridge module as types, as [lint.md](../../../../rules/code/lint.md) says.
+`src/control/limit-rows.ts`, the [limit rows](limits.md#limit-rows), imports only `src/unset.ts`, `src/control/amounts.ts`, and types.
+
+Lint allows the page these six bridge modules as values, and any bridge module as types, as [lint.md](../../../../rules/code/lint.md) says.
 
 The page build fails if one of them brings in a package, as the [bridge window](../README.md#build-and-release) says.
 

@@ -106,3 +106,20 @@
 	margin: 0;
 	color: var(--muted);
 }
+
+/* The Limits frame puts each value under its label, and the mark on an
+   override under the value. */
+.frame dl.limits {
+	grid-template-columns: 1fr;
+	gap: 0;
+}
+
+.limits dd + dt {
+	margin-top: 6px;
+}
+
+.limits .override {
+	display: block;
+	color: var(--gold);
+	font-size: 12px;
+}

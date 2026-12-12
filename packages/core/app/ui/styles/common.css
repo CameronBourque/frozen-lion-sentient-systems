@@ -31,6 +31,13 @@ body {
 	min-height: 0;
 }
 
+/* Each list or frame that scrolls, such as the sidebar at the window's
+   smallest height, gets a thin bar in the window's colors. */
+* {
+	scrollbar-width: thin;
+	scrollbar-color: rgb(154 163 181 / 40%) transparent;
+}
+
 /* A view that sets its display would show while hidden. */
 [hidden] {
 	display: none !important;

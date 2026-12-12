@@ -6,6 +6,7 @@ import { connect } from "./bridge.js";
 import { readEvents } from "./events.js";
 import { showFeed } from "./feed.js";
 import { showHeader } from "./header.js";
+import { limitsFrame } from "./limits-frame.js";
 import { showRunButtons } from "./run-buttons.js";
 import { setupFrame } from "./setup-frame.js";
 import { showSidebar } from "./sidebar.js";
@@ -22,7 +23,7 @@ function pageElement(id: string): HTMLElement {
 }
 
 const fields = pageElement("status");
-const setSidebar = showSidebar(pageElement("sidebar"), [setupFrame(document)]);
+const setSidebar = showSidebar(pageElement("sidebar"), [setupFrame(document), limitsFrame(document)]);
 const feed = showFeed(pageElement("feed"));
 const request = await connect();
 const setRunButtons = showRunButtons(pageElement("run-buttons"), request);
