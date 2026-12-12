@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.75.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.74.0...core-v0.75.0) (2026-12-12)
+
+
+### Features
+
+* **core:** add the bridge window sidebar ([b2d41d5](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/b2d41d544a7bc624f5d0436dffbfbd1aac967136))
+* **core:** set limits from the bridge window sidebar ([b2d41d5](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/b2d41d544a7bc624f5d0436dffbfbd1aac967136))
+* **core:** show the limits in the bridge window sidebar ([b2d41d5](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/b2d41d544a7bc624f5d0436dffbfbd1aac967136))
+* **core:** show the setup in the bridge window sidebar ([b2d41d5](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/b2d41d544a7bc624f5d0436dffbfbd1aac967136))
+
+
+### Bug Fixes
+
+* **core:** edge the bridge window's sidebar in gold like its sliver ([b2d41d5](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/b2d41d544a7bc624f5d0436dffbfbd1aac967136))
+* **core:** keep the bridge window's feed lists at their place ([b2d41d5](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/b2d41d544a7bc624f5d0436dffbfbd1aac967136))
+* **core:** point the bridge window's sidebar buttons with arrows ([b2d41d5](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/b2d41d544a7bc624f5d0436dffbfbd1aac967136))
+* **core:** say what each limit takes when the front ends refuse a value ([b2d41d5](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/b2d41d544a7bc624f5d0436dffbfbd1aac967136))
+* **core:** widen the bridge window's sliver to catch the pointer ([b2d41d5](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/b2d41d544a7bc624f5d0436dffbfbd1aac967136))
+
 ## [0.74.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.73.0...core-v0.74.0) (2026-12-12)
 
 
