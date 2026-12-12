@@ -1,0 +1,46 @@
+/* The bridge window's look: the dark blue and gold of the spike, system fonts,
+   and the parts every view shares. docs/design/core/bridge-window/README.md
+   has the design. */
+
+:root {
+	color-scheme: dark;
+	--ground: #0f1a2b;
+	--text: #e8e2d0;
+	--muted: #9aa3b5;
+	--gold: #c9a646;
+	--reached: #e07a5f;
+}
+
+/* The header keeps its height, and the feed below it scrolls on its own. */
+body {
+	display: flex;
+	flex-direction: column;
+	height: 100vh;
+	margin: 0;
+	font: 14px/1.5 "Segoe UI", system-ui, sans-serif;
+	background: var(--ground);
+	color: var(--text);
+}
+
+button {
+	padding: 4px 16px;
+	border: 1px solid var(--gold);
+	border-radius: 4px;
+	background: transparent;
+	color: var(--gold);
+	font: inherit;
+	cursor: pointer;
+}
+
+button:hover:enabled {
+	background: var(--gold);
+	color: var(--ground);
+}
+
+/* An off button keeps its title, which names the reason, on hover. */
+button:disabled {
+	border-color: var(--muted);
+	color: var(--muted);
+	opacity: .5;
+	cursor: default;
+}
