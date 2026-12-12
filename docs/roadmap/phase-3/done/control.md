@@ -18,7 +18,7 @@ Pull request: feat(core): set limits for a session.
 
 It added `sessionLimits` to the control layer, which holds the turn count and the spending limit overrides for one session in memory, and never writes the config file. A spending limit set during a run applies from the next model call, and the turn count counts from the turn in progress.
 
-The status reports the turns left, the limits that apply, and the overrides. Nothing calls them outside the tests until [Console limits menu](console.md#console-limits-menu) and [Window sidebar](../window-sidebar.md).
+The status reports the turns left, the limits that apply, and the overrides. Nothing calls them outside the tests until [Console limits menu](console.md#console-limits-menu) and [Window sidebar](window-screens.md#window-sidebar).
 
 - The overrides, the turn count, and the status are in [design/core/bridge-window/control/limits.md](../../../design/core/bridge-window/control/limits.md), and the calls in [design/core/bridge-window/control/README.md](../../../design/core/bridge-window/control/README.md#calls).
 - The turn count's scope, one run, is in [design/agents/turn-loop/stopping.md](../../../design/agents/turn-loop/stopping.md).
