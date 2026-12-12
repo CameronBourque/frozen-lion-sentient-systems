@@ -8,7 +8,7 @@
 	box-sizing: border-box;
 	width: 240px;
 	height: 100%;
-	padding: 8px 12px 16px 24px;
+	padding: 8px 6px 16px 24px;
 	border-right: 1px solid var(--muted);
 	overflow-y: auto;
 }
@@ -26,10 +26,14 @@
 }
 
 /* A strip at the window's left edge, over the feed's padding, that opens
-   under the pointer, or the keyboard's focus, to show its button. The close
-   button moves the focus to it, and a click there shouldn't hold it open. */
+   under the pointer, or the keyboard's focus, to show its button in its
+   middle. The close button moves the focus to it, and a click there
+   shouldn't hold it open. */
 .sliver {
 	position: absolute;
+	display: flex;
+	align-items: flex-start;
+	justify-content: center;
 	top: 0;
 	bottom: 0;
 	left: 0;

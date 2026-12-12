@@ -27,7 +27,7 @@ export function showSidebar(root: HTMLElement): void {
 	const frame = document.createElement("aside");
 	const frames = document.createElement("div");
 	const sliver = document.createElement("div");
-	const close = iconButton(document, "sidebar-close", "×", "Hide the sidebar");
+	const close = iconButton(document, "sidebar-close", "‹", "Hide the sidebar");
 	const open = iconButton(document, "sidebar-open", "›", "Show the sidebar");
 
 	const setShown = (shown: boolean): void => {
