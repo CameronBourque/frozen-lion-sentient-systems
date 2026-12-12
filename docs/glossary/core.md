@@ -16,6 +16,7 @@ The names for the core mod, the bridge, the tuner, and the bridge window. Part o
 | Core API | What core offers the feature mods. Feature mods reach the game only through it | [architecture.md](../design/architecture.md#core-boundary) |
 | Core mod | The in-game Lua and `.modinfo` in `packages/core/mod`. It does not include the bridge | [design/core/mod/](../design/core/mod/README.md) |
 | Exit line | The tagged line `GAME_EXIT <turn>` that the core mod prints when the player exits to the main menu | [design/core/mod/lines.md](../design/core/mod/lines.md#exit-line) |
+| Feed | The current game's newest log records that the bridge window shows, in two lists: the agent actions, and the other records. A game's load empties it | [status-view.md](../design/core/bridge-window/status-view.md#feed) |
 | FireTuner | The SDK's debug program, `FireTuner2.exe`. The FireTuner protocol is the wire protocol it uses | [tuner/protocol.md](../findings/tuner/protocol.md) |
 | Full-screen console | The console drawn on the terminal's whole screen, with a log pane that scrolls, a status bar, the key line at the bottom, and menus in a box | [full-screen-console.md](../design/core/bridge-window/full-screen-console.md) |
 | Game link | The bridge's link to the game's tuner, `connected` after the handshake and `disconnected` the rest of the time | [control/session.md](../design/core/bridge-window/control/session.md) |

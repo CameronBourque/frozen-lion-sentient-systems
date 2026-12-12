@@ -90,7 +90,7 @@ export default [
 					{
 						// Only files match, since gitignore patterns can't let
 						// a file back in once its folder matches.
-						group: ["**/bridge/src/**/*.js", "!**/bridge/src/unset.js", "!**/bridge/src/control/amounts.js", "!**/bridge/src/control/status-summary.js"],
+						group: ["**/bridge/src/**/*.js", "!**/bridge/src/unset.js", "!**/bridge/src/control/amounts.js", "!**/bridge/src/control/status-summary.js", "!**/bridge/src/control/feed-size.js"],
 						allowTypeImports: true,
 						message: "Import this bridge module as a type. The page bundles only the bridge modules listed in eslint.config.js, so no Node module, yaml, or zod reaches the webview.",
 					},

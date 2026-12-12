@@ -4,6 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { type Feed, createFeed } from "../src/control/feed.js";
 import { readLine } from "../src/events.js";
 import { onLoadEvent } from "../src/game-load.js";
 import { Logger } from "../src/log.js";
@@ -16,12 +17,14 @@ describe("onLoadEvent", () => {
 	let client: TunerClient;
 	let folder: string;
 	let logger: Logger;
+	let feed: Feed;
 	let files: number;
 
 	beforeEach(async () => {
 		({ game, client } = await startGame([{ index: 0, name: "Main State" }, { index: 119, name: "InGame" }]));
 		folder = fs.mkdtempSync(path.join(os.tmpdir(), "sentient-systems-"));
 		logger = new Logger("debug", "");
+		feed = createFeed(logger);
 		files = 0;
 		vi.spyOn(console, "log").mockImplementation(() => {});
 	});
@@ -35,7 +38,7 @@ describe("onLoadEvent", () => {
 	// Reads a line the way main.ts does. Each new log file gets the next
 	// number.
 	function read(line: string): void {
-		readLine(line, logger, { chooseLogFile: (event) => onLoadEvent(event, client, logger, () => path.join(folder, `${++files}.log`)) });
+		readLine(line, logger, { chooseLogFile: (event) => onLoadEvent(event, { client, logger, feed, newLogFile: () => path.join(folder, `${++files}.log`) }) });
 	}
 
 	function events(file: string): unknown[] {
@@ -62,6 +65,21 @@ describe("onLoadEvent", () => {
 
 		expect(events("1.log")).toEqual(["load_ready"]);
 		expect(events("2.log")).toEqual(["load_ready"]);
+	});
+
+	test("starts the feed over on LOAD_READY, with that line first, and keeps it on GAME_EXIT", () => {
+		const feedEvents = (): string[] => feed.lists().logs.map(({ event }) => event);
+
+		read("[SENTIENTSYSTEMS] CORE_LOADED SentientSystemsCore_UI");
+		read("[SENTIENTSYSTEMS] LOAD_READY");
+		read("[SENTIENTSYSTEMS] GAME_READY 1");
+		read("[SENTIENTSYSTEMS] GAME_EXIT 12");
+
+		expect(feedEvents()).toEqual(["load_ready", "game_ready", "game_exit"]);
+
+		read("[SENTIENTSYSTEMS] LOAD_READY");
+
+		expect(feedEvents()).toEqual(["load_ready"]);
 	});
 
 	test("lists the states again on the next command after GAME_READY", async () => {

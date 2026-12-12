@@ -6,6 +6,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { createFeed } from "../../../src/control/feed.js";
 import { type ControlContext, createControl } from "../../../src/control/runs.js";
 import { type ControlHttp, startControlHttp } from "../../../src/control/window/http.js";
 import { Logger } from "../../../src/log.js";
@@ -66,7 +67,7 @@ async function serveWindow(): Promise<{ file: string; call: (method: string, rou
 	};
 	const control = createControl(context);
 
-	http = await startControlHttp(control, context.logger, TOKEN);
+	http = await startControlHttp(control, context.logger, createFeed(context.logger), TOKEN);
 	control.ready();
 
 	const port = Number(http?.ready.split(" ")[1]);

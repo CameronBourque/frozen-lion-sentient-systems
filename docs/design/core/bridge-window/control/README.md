@@ -38,7 +38,7 @@ Both set what follows a stop: the run goes idle, or the bridge exits. A `quit()`
 
 Each call that can refuse returns a `ControlResult`, `{ ok: true }` or `{ ok: false, errors: [...] }`, with the action's reason or the values it can't take. A refused setup also names the field each error is about.
 
-It also sends events: each status change and each log record at the config file's `logLevel` or quieter.
+It also sends events: each status change. The [feed](../status-view.md#feed) in `src/control/feed.ts` sends the current game's log records at the config file's `logLevel` or quieter.
 
 ## Decisions
 

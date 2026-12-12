@@ -7,9 +7,10 @@ import type { AddressInfo } from "node:net";
 import { z } from "zod";
 import { EFFORTS, PROVIDER_NAMES } from "../../config.js";
 import { describeIssues } from "../../errors.js";
-import type { Logger, LogRecord } from "../../log.js";
+import type { Logger } from "../../log.js";
 import { RUN_MODE_NAMES, SIGN_IN_CHOICES } from "../../model/providers/provider.js";
 import type { SetupProblems } from "../../model/setup.js";
+import type { Feed, FeedEvent } from "../feed.js";
 import { LIMIT_NAMES, type LimitName } from "../limits.js";
 import type { Control, RunStatus } from "../runs.js";
 
@@ -63,25 +64,27 @@ type CallResult =
 	| { ok: false; errors: string[]; problems?: SetupProblems }
 	| void;
 
-// What GET /events sends: each status change and each log record.
+// What GET /events sends: each status change, the feed's lists, and each log
+// record.
 export type ControlEvent =
 	| { type: "status"; status: RunStatus }
-	| { type: "log"; record: LogRecord };
+	| FeedEvent;
 
 // Streams the events as server-sent events, one data line of JSON each. The
-// first is the status now, so the page needs no GET /status before it. A
-// client that disconnects stops getting them.
-function streamEvents(control: ControlCalls, logger: Logger, res: ServerResponse): void {
+// first is the status now, so the page needs no GET /status before it, and
+// the feed's lists come next. A client that disconnects stops getting them.
+function streamEvents(control: ControlCalls, feed: Feed, res: ServerResponse): void {
 	const send = (event: ControlEvent): void => {
 		res.write(`data: ${JSON.stringify(event)}\n\n`);
 	};
 
 	res.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-cache" });
 	send({ type: "status", status: control.status() });
+	send({ type: "feed", ...feed.lists() });
 
 	const stops = [
 		control.onStatus((status) => send({ type: "status", status })),
-		logger.onRecord((record) => send({ type: "log", record })),
+		feed.listen(send),
 	];
 
 	res.once("close", () => stops.forEach((stop) => stop()));
@@ -147,12 +150,12 @@ async function startSignIn(control: ControlCalls, { provider, keep }: z.infer<ty
 
 // Each route by its method and path. A quit waits for its reply to go out,
 // because the exit closes every connection.
-function controlRoutes(control: ControlCalls, logger: Logger): Record<string, Route> {
+function controlRoutes(control: ControlCalls, feed: Feed): Record<string, Route> {
 	const quit = command(control, NO_BODY, () => {});
 
 	return {
 		"GET /status": (_body, res) => sendJson(res, 200, control.status()),
-		"GET /events": (_body, res) => streamEvents(control, logger, res),
+		"GET /events": (_body, res) => streamEvents(control, feed, res),
 		"GET /setup-options": read(NO_BODY, () => control.setupOptions()),
 		"GET /sign-in-options": read(PICKED_QUERY, (picked) => control.signInOptions(picked)),
 		"GET /models": read(LISTED_QUERY, (listed) => control.modelOptions(listed)),
@@ -275,8 +278,8 @@ async function handle(req: IncomingMessage, res: ServerResponse, port: number, t
 // Starts the server on a port the OS picks. ready is the line the app reads
 // from stdout. If the server can't start, logs the error and returns
 // undefined, since nothing else can drive the bridge.
-export function startControlHttp(control: ControlCalls, logger: Logger, token = randomBytes(16).toString("hex")): Promise<ControlHttp | undefined> {
-	const routes = controlRoutes(control, logger);
+export function startControlHttp(control: ControlCalls, logger: Logger, feed: Feed, token = randomBytes(16).toString("hex")): Promise<ControlHttp | undefined> {
+	const routes = controlRoutes(control, feed);
 	let port = 0;
 	// A call that throws gets 500, and the bridge keeps serving.
 	const server = createServer((req, res) => void handle(req, res, port, token, routes).catch((error: unknown) => {

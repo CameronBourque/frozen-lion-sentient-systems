@@ -13,6 +13,7 @@ import { launch } from "./control/launch.js";
 import { type ControlHttp, startControlHttp } from "./control/window/http.js";
 import { readAppInput } from "./control/window/stdin.js";
 import { createControl } from "./control/runs.js";
+import { createFeed } from "./control/feed.js";
 import { pickSetup, pickerIo } from "./control/console/pick-setup.js";
 import { setUpAtLaunch } from "./control/setup-at-launch.js";
 import { type LineHandlers, readLine } from "./events.js";
@@ -31,6 +32,9 @@ const output = consoleOutput();
 // The default level until the config file sets one. Lines before then go to the
 // console only, because the log folder is next to the config file.
 const logger = new Logger(undefined, undefined, output);
+// The bridge window's feed holds the records from the launch until a game
+// loads.
+const feed = createFeed(logger);
 
 // Start by loading the configuration.
 const started = startConfig({ args: process.argv.slice(2), cwd: process.cwd(), execPath: process.execPath, isExecutable: isSea(), env: process.env });
@@ -104,7 +108,7 @@ const exitAtOnce = (): void => process.exit(1);
 // Each load starts a new log file before its line is logged, and the control
 // layer acts after, so the log names the line before what it caused.
 const lineHandlers: LineHandlers = {
-	chooseLogFile: (event) => onLoadEvent(event, client, logger, () => logFilePath(started.path, new Date())),
+	chooseLogFile: (event) => onLoadEvent(event, { client, logger, feed, newLogFile: () => logFilePath(started.path, new Date()) }),
 	onEvent: control.onEvent,
 };
 
@@ -129,7 +133,7 @@ const connect = (): void => {
 	if (started.window) {
 		// No bridge outlives its app, even one that crashed.
 		readAppInput(process.stdin, control, logger);
-		void startControlHttp(control, logger).then((http) => {
+		void startControlHttp(control, logger, feed).then((http) => {
 			if (http === undefined) {
 				void control.quit("The control API couldn't start");
 

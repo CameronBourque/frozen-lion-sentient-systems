@@ -18,7 +18,7 @@ The console prints the local time and `msg`, with `warning: ` or `error: ` in fr
   It holds the state's bytes as the model reads it, with the [tiles as rows](../agents/prompt.md#tile-rows), the turn message's bytes, and each section's bytes, largest first, as [state size](../testing.md#state-size) measures them. `again` or `answer` marks a turn of those kinds, so a report can keep one record for each turn.
 
   Each has an entry in `LOG_EVENTS` in `src/log-events.ts`, with its level and a zod schema of its fields, and its code writes it with `logEvent`. The types check each record's fields where it is written, and the evaluator parses the record with the same schema.
-- **Record listeners.** `onRecord(listener)` calls a listener with each record that the logger writes, after it hides the home folder, so the [control layer](bridge-window/control/README.md) can pass the log to the bridge window. It returns a call that removes the listener.
+- **Record listeners.** `onRecord(listener)` calls a listener with each record that the logger writes, after it hides the home folder, so the bridge window's [feed](bridge-window/status-view.md#feed) can pass the log to the window. It returns a call that removes the listener.
 - **Home folder.** Before it writes a record, the logger replaces the user's home folder with `~` in `msg` and in every string field, such as `~\OneDrive\Documents\sentient-systems.yaml`. The match ignores case, and it only matches a whole folder name.
 - **Log files.** The logger writes each record as one JSON line to `logs/<date>-<time>.log` in the config file's folder, such as `logs/2026-10-23-181911.log`, named by local time. The first file opens when the config file loads, so it holds the startup lines.
 

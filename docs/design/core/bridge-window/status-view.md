@@ -10,7 +10,7 @@ While a run plays, the window shows:
 - each agent action and its reason, from the `action` records in the [log](../logs.md),
 - the newest log lines, with warnings and errors marked.
 
-The page gets each one from the [control layer](control/README.md)'s events. It keeps the newest 500 log lines, and the log file keeps them all.
+The page gets each one from the [control layer](control/README.md)'s events. The actions and the log lines come from the [feed](#feed).
 
 ## Header
 
@@ -31,12 +31,26 @@ Under the fields, **Start**, **Pause**, **Resume**, and **Stop** each post their
 - **Drawn once.** `showRunButtons` in `ui/src/run-buttons.ts` draws the buttons when the page starts, off until the first status. Each status event then turns them on or off.
 - **Refusals.** A call that didn't act shows its errors beside the buttons, from `post()` in `ui/src/bridge.ts`. The next status event clears them.
 
+## Feed
+
+The feed is the current game's newest [log records](../logs.md), in two lists: the `action` records, and every other record. `createFeed` in `src/control/feed.ts` takes each record the logger writes and adds it to its list.
+
+- **Size.** Each list keeps the newest 500 records, which `FEED_SIZE` in `src/control/feed-size.ts` sets. The page keeps the same 500, from the same module. The log file keeps them all.
+- **The current game.** A `LOAD_READY` line empties both lists, where the log opens the game's file. An exit to the main menu keeps them, so the game's records stay until the next load. Before the first load, the lists hold the records since the launch.
+- **Events.** After the first status, `GET /events` sends both lists in one `feed` event, then each record as a `log` event, as the [control API](control/control-api.md) says. A load sends a `feed` event with empty lists before its own record. A page that opens again, such as from the tray, gets the lists it had.
+
+`main.ts` creates the feed right after the logger, so its lists hold the launch's first records. It holds them in the console too, which doesn't read them.
+
 ## Decisions
 
 | Decision | Reason |
 | --- | --- |
 | The status view reads the log records the bridge already writes | The `action` and `model_call` records hold each reason and each call's cost, so the view needs no second source that could disagree with the log |
-| The page keeps only the newest 500 log lines | A long run writes thousands of lines, and the page's memory comes from the game's. The log file keeps the full record |
+| The feed keeps the newest 500 records of each list, in the bridge and in the page | A long run writes thousands of lines, and the page's memory comes from the game's. The log file keeps the full record. One constant keeps the bridge and the page at one size |
+| The bridge keeps the feed, and sends it when the page connects | Closing the window gives the game back its memory, as the [bridge window](README.md#decisions) says. A page that opened again with an empty feed would lose the game's actions until the next one |
+| The agent actions have their own list | A turn writes far more other records than actions, so one list of 500 would push out the actions first |
+| A load empties the feed, and an exit keeps it | The feed shows one game, as its log file does, so a later step can page back through that game's files. After an exit, the game's records are still what the user wants to read |
+| The load handler empties the feed, not the `load_ready` record | The record reaches the feed only at a log level of `info` or noisier, and the load must empty the feed at every level |
 | The header shows the parts of the status summary, not the player whose turn it is | The status names the turn but no player. The window plays one agent in phase 3, so the turn is the agent's |
 | Each status event replaces every header field | A status is a whole snapshot. Replacing the fields leaves no field from an older status, and the header has fewer than ten |
 | The turn keeps its field before the first turn signal | A field that showed up later would move the limits to its right while the user reads them |
