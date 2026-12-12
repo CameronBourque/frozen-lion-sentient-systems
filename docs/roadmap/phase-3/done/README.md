@@ -9,4 +9,4 @@ The steps of [phase 3](../README.md) that are done, each with the pull request i
 | [setup.md](setup.md) | The setup module, the setup command, no start at launch, and keep me signed in |
 | [mcp.md](mcp.md) | The MCP configuration formats |
 | [launch.md](launch.md) | The launch flags |
-| [window.md](window.md) | The window routes, the app shell, app CI, and the window page |
+| [window.md](window.md) | The window routes, the app shell, app CI, the window page, and the window main screen |
