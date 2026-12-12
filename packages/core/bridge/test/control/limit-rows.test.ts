@@ -1,7 +1,7 @@
 // Tests for control/limit-rows.ts.
 
 import { describe, expect, test } from "vitest";
-import { LIMIT_ROW_NAMES, fieldValue, limitRow, shownValue, typedValue, withoutField } from "../../src/control/limit-rows.js";
+import { LIMIT_ROW_NAMES, fieldValue, limitOf, limitRow, refusalText, shownValue, typedValue } from "../../src/control/limit-rows.js";
 import { UNSET } from "../../src/unset.js";
 import { limitsWith } from "./run-status.js";
 
@@ -63,8 +63,25 @@ describe("typedValue", () => {
 	});
 });
 
-describe("withoutField", () => {
-	test("leaves out the field the control layer names", () => {
-		expect(withoutField("limits.turnsPerSession: Write -1 for no limit")).toBe("Write -1 for no limit");
+describe("limitOf", () => {
+	test("names the limit an error is about, from the control layer or the route", () => {
+		expect(limitOf("limits.turnsPerSession: Write -1 for no limit")).toBe("turnsPerSession");
+		expect(limitOf("costPerTurn: Invalid input")).toBe("costPerTurn");
+	});
+
+	test("names none for an error about no one limit", () => {
+		expect(limitOf("The run is stopping")).toBeUndefined();
+		expect(limitOf("limits.turnMinutes: Unknown field")).toBeUndefined();
+	});
+});
+
+describe("refusalText", () => {
+	test("gives a refused count or cost its rule, once, and keeps any other error", () => {
+		expect(refusalText([
+			"limits.tokensPerTurn: Write -1 for no limit, or a whole number above 0, with no quotes",
+			"limits.costPerSession: Write -1 for no limit, or a dollar amount above 0, with no quotes",
+			"limits.tokensPerSession: Write -1 for no limit, or a whole number above 0, with no quotes",
+			"The run is stopping",
+		])).toBe("Leave it blank for no limit, or write a whole number above 0. Leave it blank for no limit, or write a dollar amount above 0. The run is stopping");
 	});
 });

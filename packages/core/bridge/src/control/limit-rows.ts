@@ -10,17 +10,24 @@ interface LimitRow {
 	label: string;
 	question: string;
 	format: (value: number) => string;
+	rule: string;
 }
+
+// What a front end shows for a refused value, in place of the config file's
+// message, which says to write -1 with no quotes.
+const COUNT_RULE = "Leave it blank for no limit, or write a whole number above 0.";
+const COST_RULE = "Leave it blank for no limit, or write a dollar amount above 0.";
 
 // A record, so a new limit fails the type check until it has a row. The
 // front ends list them in this order. question asks for the value, with its
-// unit. A session limit counts from now, so its question says so.
+// unit. A session limit counts from now, so its question says so. rule says
+// which values the limit takes.
 const LIMIT_ROWS: Record<LimitName, LimitRow> = {
-	turnsPerSession: { label: "Turns per session", question: "Turns to play from now", format: String },
-	tokensPerTurn: { label: "Tokens per turn", question: "Tokens per turn", format: tokenCount },
-	tokensPerSession: { label: "Tokens per session", question: "Tokens to spend from now", format: tokenCount },
-	costPerTurn: { label: "Cost per turn", question: "Cost per turn in US dollars", format: dollars },
-	costPerSession: { label: "Cost per session", question: "US dollars to spend from now", format: dollars },
+	turnsPerSession: { label: "Turns per session", question: "Turns to play from now", format: String, rule: COUNT_RULE },
+	tokensPerTurn: { label: "Tokens per turn", question: "Tokens per turn", format: tokenCount, rule: COUNT_RULE },
+	tokensPerSession: { label: "Tokens per session", question: "Tokens to spend from now", format: tokenCount, rule: COUNT_RULE },
+	costPerTurn: { label: "Cost per turn", question: "Cost per turn in US dollars", format: dollars, rule: COST_RULE },
+	costPerSession: { label: "Cost per session", question: "US dollars to spend from now", format: dollars, rule: COST_RULE },
 };
 
 export const LIMIT_ROW_NAMES = Object.keys(LIMIT_ROWS) as LimitName[];
@@ -61,6 +68,22 @@ export function typedValue(text: string): number {
 	return trimmed === "" ? UNSET : Number(trimmed.replaceAll(",", "").replace(/^\$/, ""));
 }
 
-// The control layer names the field before each message, as the config file
-// gets it. A front end that already names the limit leaves the field out.
-export const withoutField = (error: string): string => error.slice(error.indexOf(": ") + 2);
+// The limit that the control layer names before an error's message, such as
+// limits.turnsPerSession, or none for an error about no one limit.
+export function limitOf(error: string): LimitName | undefined {
+	const field = error.slice(0, Math.max(0, error.indexOf(": ")));
+
+	return LIMIT_ROW_NAMES.find((name) => field === name || field.endsWith(`.${name}`));
+}
+
+// A refused value gets its limit's rule, and any other error stays as the
+// control layer wrote it. Each message shows once.
+export function refusalText(errors: string[]): string {
+	const messages = errors.map((error) => {
+		const name = limitOf(error);
+
+		return name === undefined ? error : LIMIT_ROWS[name].rule;
+	});
+
+	return [...new Set(messages)].join(" ");
+}

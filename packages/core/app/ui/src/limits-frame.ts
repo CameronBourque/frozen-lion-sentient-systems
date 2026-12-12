@@ -3,13 +3,11 @@
 // docs/design/core/bridge-window/sidebar.md has the design.
 
 import type { Action } from "../../../bridge/src/control/actions.js";
-import { LIMIT_ROW_NAMES, fieldValue, limitRow, shownValue, typedValue, withoutField } from "../../../bridge/src/control/limit-rows.js";
+import { LIMIT_ROW_NAMES, fieldValue, limitOf, limitRow, refusalText, shownValue, typedValue } from "../../../bridge/src/control/limit-rows.js";
 import type { LimitName, LimitsStatus } from "../../../bridge/src/control/limits.js";
 import { actionButton } from "./action-button.js";
 import { type BridgeRequest, post } from "./bridge.js";
 import type { SidebarFrame } from "./sidebar.js";
-
-const NOT_A_NUMBER = "Write a number, or leave it blank for no limit";
 
 function textElement(document: Document, tag: string, className: string, text = ""): HTMLElement {
 	const element = document.createElement(tag);
@@ -18,14 +16,6 @@ function textElement(document: Document, tag: string, className: string, text = 
 	element.textContent = text;
 
 	return element;
-}
-
-// The limit that the control layer names before an error's message, such as
-// limits.turnsPerSession, or none for an error about no one limit.
-function limitOf(error: string): LimitName | undefined {
-	const field = error.slice(0, Math.max(0, error.indexOf(": ")));
-
-	return LIMIT_ROW_NAMES.find((name) => field === name || field.endsWith(`.${name}`));
 }
 
 interface LimitsForm {
@@ -60,18 +50,18 @@ function limitsForm(document: Document, request: BridgeRequest, close: () => voi
 	const save = actionButton(document, "Save as default");
 	const cancel = textElement(document, "button", "", "Cancel") as HTMLButtonElement;
 
+	// Each refused value's rule goes under its field, and every other error
+	// under the fields.
 	const showErrors = (errors: string[]): void => {
-		for (const message of errors) {
-			const name = limitOf(message);
-			const field = fields.find((each) => each.name === name);
-			const target = field === undefined ? refusal : field.error;
-
-			target.textContent = [target.textContent, field === undefined ? message : withoutField(message)].filter((text) => text !== "").join(" ");
+		for (const { name, error } of fields) {
+			error.textContent = refusalText(errors.filter((message) => limitOf(message) === name));
 		}
+
+		refusal.textContent = refusalText(errors.filter((message) => limitOf(message) === undefined));
 	};
 
-	// A field that isn't a number is refused here, since JSON would send it as
-	// null and the bridge's message wouldn't say what to write.
+	// A field that isn't a number is refused here with its limit's rule, since
+	// JSON would send it as null.
 	const send = async (saving: boolean): Promise<void> => {
 		const changes: Partial<Record<LimitName, number>> = {};
 		const errors: string[] = [];
@@ -83,7 +73,7 @@ function limitsForm(document: Document, request: BridgeRequest, close: () => voi
 				const value = typedValue(input.value);
 
 				if (Number.isNaN(value)) {
-					errors.push(`${name}: ${NOT_A_NUMBER}`);
+					errors.push(`${name}: not a number`);
 				} else {
 					changes[name] = value;
 				}

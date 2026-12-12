@@ -177,23 +177,26 @@ describe("Change limits", () => {
 		button("Use for this session").click();
 		await settle();
 
-		expect(errorOf("turnsPerSession")).toBe("Write a number, or leave it blank for no limit");
+		expect(errorOf("turnsPerSession")).toBe("Leave it blank for no limit, or write a whole number above 0.");
 		expect(form().hidden).toBe(false);
 		expect(request).not.toHaveBeenCalled();
 	});
 
-	test("shows each refused value under its field, and every other error under the buttons", async () => {
-		answer = () => Response.json({ errors: ["limits.turnsPerSession: Write -1 for no limit, or a whole number above 0", "The run is stopping"] }, { status: 400 });
+	test("shows each refused value's rule under its field, and every other error under the fields", async () => {
+		answer = () => Response.json({ errors: ["limits.turnsPerSession: Write -1 for no limit, or a whole number above 0, with no quotes", "limits.costPerTurn: Write -1 for no limit, or a dollar amount above 0, with no quotes", "The run is stopping"] }, { status: 400 });
 		field("turnsPerSession").value = "0";
+		field("costPerTurn").value = "0";
 		button("Use for this session").click();
 		await settle();
 
-		expect(errorOf("turnsPerSession")).toBe("Write -1 for no limit, or a whole number above 0");
+		expect(errorOf("turnsPerSession")).toBe("Leave it blank for no limit, or write a whole number above 0.");
+		expect(errorOf("costPerTurn")).toBe("Leave it blank for no limit, or write a dollar amount above 0.");
 		expect(refusals()).toEqual(["The run is stopping"]);
 		expect(form().hidden).toBe(false);
 
 		answer = () => new Response("{}");
 		field("turnsPerSession").value = "2";
+		field("costPerTurn").value = "";
 		button("Use for this session").click();
 		await settle();
 

@@ -3,7 +3,7 @@
 // docs/design/core/bridge-window/console.md has the design.
 
 import type { Ask, AskText } from "../../model/menu.js";
-import { LIMIT_ROW_NAMES, limitRow, shownValue, typedValue, withoutField } from "../limit-rows.js";
+import { LIMIT_ROW_NAMES, limitRow, refusalText, shownValue, typedValue } from "../limit-rows.js";
 import type { LimitName, LimitsStatus } from "../limits.js";
 import type { Control } from "../runs.js";
 
@@ -24,9 +24,6 @@ function rowLabel(limits: LimitsStatus, name: LimitName): string {
 
 	return `${limitRow(name).label.padEnd(VALUE_COLUMN)}${shownValue(limits, name)}${override}`;
 }
-
-// The question already names the limit, so the warning leaves the field out.
-const warningFor = (errors: string[]): string => errors.map(withoutField).join(" ");
 
 // The rows of the question that asks how long a new value holds.
 const SAVE_ROWS = ["This session only", "Save to the config file", "Back"];
@@ -62,7 +59,7 @@ async function askValue({ control, ask, askText }: LimitsMenuIo, name: LimitName
 			return true;
 		}
 
-		warning = warningFor(result.errors);
+		warning = refusalText(result.errors);
 	}
 }
 

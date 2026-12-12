@@ -45,8 +45,8 @@ The button follows the setup action, so it is off with the action's reason, such
 
 - **Start values.** Each field starts at `fieldValue` from the limit rows: what is left of a session limit, a turn limit's value, or blank for none. A session limit counts from when it is set, so a field sent back unchanged sets the limit that applies now.
 - **Changed fields.** **Use for this session** and **Save as default** post the changed fields to [`POST /limits`](control/control-api.md), with `save` false or true. A field left as it started isn't sent, so it gets no override. With no field changed, the form closes with no call.
-- **Typed values.** A field reads as the console's question does, so blank is no limit, and commas and a leading `$` are dropped. Text that isn't a number is refused under its field before any call.
-- **Refusals.** A 400 puts each message under the field its limit names, without the field's name. Any other error shows under the fields. The form stays open, so the user can fix the value.
+- **Typed values.** A field reads as the console's question does, so blank is no limit, and commas and a leading `$` are dropped. Text that isn't a number is refused under its field before any call, with the same rule as the bridge's refusal.
+- **Refusals.** A 400 puts the rule of each refused limit under its field, such as "Leave it blank for no limit, or write a dollar amount above 0." Any other error shows under the fields. The form stays open, so the user can fix the value.
 - **Closing.** A post that acts, **Cancel**, or Esc closes the form and shows the list again, with the focus on **Change limits**.
 
 **Change limits**, **Reset to default**, and the form's two buttons follow the limits action. The form keeps what the user typed across status events, and only its buttons change.

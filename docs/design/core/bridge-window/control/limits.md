@@ -21,7 +21,8 @@ The window shows them in the [sidebar's **Limits** frame](../sidebar.md#limits-f
 
 - **Rows.** Each limit's label, such as "Turns per session", the question that asks for it, such as "Turns to play from now", and the format of its value, in the order `LIMIT_ROW_NAMES` lists them.
 - **Values.** `shownValue` writes a session limit as its count against the limit, such as `5 of 8`, a turn limit as its value, and "no limit" for -1. The status counts only the session limits, so the counts say which limits count over the session.
-- **Typed values.** `typedValue` reads blank as no limit, and drops commas and a leading `$`, so a value can be typed as it shows. `withoutField` drops the field's name from the control layer's message, for a front end that already names the limit.
+- **Typed values.** `typedValue` reads blank as no limit, and drops commas and a leading `$`, so a value can be typed as it shows.
+- **Rules.** Each row has a rule that says which values the limit takes: a whole number above 0 for the turn count and the tokens, or a dollar amount above 0 for the costs. `refusalText` shows a refused value as its limit's rule, once per rule. `limitOf` names the limit an error is about.
 
 The file imports only `src/unset.ts`, `src/control/amounts.ts`, and types, so the window's page can bundle it.
 
@@ -66,5 +67,6 @@ The [status view](../status-view.md) and the [console](../console.md)'s status l
 | The session limits count over the session, not one run | A stop and a new **Start** would otherwise reset the count, so a user who stops to change the setup gets a new budget each time. One count across runs makes a limit mean what the user set |
 | Each limit counts from when it takes effect | The user sets a limit while looking at the game, so "3 turns" means 3 more from there. A count from the launch would stop at once in a session that played more. The config file's limits take effect at the launch, so they count the whole session |
 | The console and the window read each limit's rows from one file | A label, a unit, or a typed `$` that one front end reads and the other refuses would make the same limit mean two things. A record keyed by limit name fails the type check until a new limit has its row |
+| A refused value shows its limit's rule, not the control layer's message | The message is written for the config file, where -1 is no limit and quotes make a value text. In a front end, blank is no limit, and a turn count and a dollar amount take different values |
 | The status shows the count against the limit, such as 5 of 8 | A run that stops on a limit looks like a failure unless the user saw it coming. The limit that applies is one number, so the window, the console, and the log name the same value |
 | A start at a session limit refuses with the limit as its reason | A run would stop at its first check, and the reason says which limit to raise |
