@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.74.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.73.0...core-v0.74.0) (2026-12-12)
+
+
+### Features
+
+* **core:** apply the saved setup in debug builds of the bridge window ([1f99f3c](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/1f99f3c50748e5994c87ea14552cf0d42e6e2f03))
+* **core:** send the game's recent log records to the bridge window ([1f99f3c](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/1f99f3c50748e5994c87ea14552cf0d42e6e2f03))
+* **core:** show agent actions in the bridge window ([1f99f3c](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/1f99f3c50748e5994c87ea14552cf0d42e6e2f03))
+* **core:** show log lines in the bridge window ([1f99f3c](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/1f99f3c50748e5994c87ea14552cf0d42e6e2f03))
+* **core:** show the run status in the bridge window ([1f99f3c](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/1f99f3c50748e5994c87ea14552cf0d42e6e2f03))
+* **core:** start and stop runs from the bridge window ([1f99f3c](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/1f99f3c50748e5994c87ea14552cf0d42e6e2f03))
+
 ## [0.73.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.72.0...core-v0.73.0) (2026-12-11)
 
 
