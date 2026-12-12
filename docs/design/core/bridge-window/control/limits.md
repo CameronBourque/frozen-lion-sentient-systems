@@ -4,7 +4,7 @@ The turn count and spending limits that you set in the window or the console for
 
 ## Overrides
 
-The window and the console set the same limits through `setLimits` in the [control layer](README.md): `turnsPerSession` and the four spending limits in `limits` in the [config file](../../settings.md). `LIMIT_NAMES` in `src/control/limits.ts` lists them. The window shows them beside **Start**, with the session's spend.
+The window and the console set the same limits through `setLimits` in the [control layer](README.md): `turnsPerSession` and the four spending limits in `limits` in the [config file](../../bridge/settings.md). `LIMIT_NAMES` in `src/control/limits.ts` lists them. The window shows them beside **Start**, with the session's spend.
 
 `sessionLimits` in `src/control/limits.ts` holds the overrides and the session's counts. The agent loop reads the limits through it.
 

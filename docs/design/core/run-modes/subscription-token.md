@@ -2,7 +2,7 @@
 
 How agents play on a user's paid plan with a token from the provider's browser sign-in, through the bridge's own agent loop. OpenAI's ChatGPT plan is the one provider. Part of [run modes](README.md).
 
-The bridge's loop and the [model client](../model-client.md) stay the same. The provider model gets a token in place of an API key, and the model client streams the call.
+The bridge's loop and the [model client](../bridge/model-client.md) stay the same. The provider model gets a token in place of an API key, and the model client streams the call.
 
 - **Sign-in.** `signIn` in `src/model/sign-in/openai.ts` uses the saved token when it works or refreshes.
 
@@ -23,7 +23,7 @@ The bridge's loop and the [model client](../model-client.md) stay the same. The 
 
   The ID token stays when a spent refresh clears the tokens, so the next sign-in can still send it.
 
-  The tokens go to the file only while [`keepPlanSignIn`](../settings.md) is `true`. The console's picker asks for it before each sign-in that opens the browser, and the [bridge window](../bridge-window/control/setup.md) has a checkbox for it. Otherwise the tokens stay in memory, and the user signs in on each start.
+  The tokens go to the file only while [`keepPlanSignIn`](../bridge/settings.md) is `true`. The console's picker asks for it before each sign-in that opens the browser, and the [bridge window](../bridge-window/control/setup.md) has a checkbox for it. Otherwise the tokens stay in memory, and the user signs in on each start.
 
   A start that doesn't keep them removes any tokens the file holds, and a change of the setting writes or removes them at once. The host ID, the client ID, and the ID token save either way, since each sign-in sends them.
 - **Refresh.** Before each request, the bridge checks the access token's expiry. With less than a minute left, it refreshes the token first. A request that comes during a refresh waits for that refresh, so only one runs at a time.
@@ -46,7 +46,7 @@ The bridge's loop and the [model client](../model-client.md) stay the same. The 
 
   `SUBSCRIPTION_LISTER` in `src/model/providers/openai.ts` reads `/v1/models`, which has its own reply shape on a plan. It keeps the entries whose `visibility` is `list`, in OpenAI's order, with `display_name` as the name.
 - **First use.** After each sign-in through the browser, the bridge logs "You're using your ChatGPT plan", with the usage page.
-- **Failures.** Each of the plan's error codes is its own [failure kind](../model-client.md#failures). A 401 or 403 with none of these codes is `auth`, and its message says to sign in again.
+- **Failures.** Each of the plan's error codes is its own [failure kind](../bridge/model-client.md#failures). A 401 or 403 with none of these codes is `auth`, and its message says to sign in again.
 
   - `limit`, for `subscription_sharing_usage_limit_exceeded`. Its message gives `https://chatgpt.com/settings/usage`, and the agent loop stops the run as a session spending limit does.
   - `not-eligible`, for `subscription_sharing_user_not_eligible`. Its message says the account's plan can't be used by other apps, and the agent loop stops the turn.

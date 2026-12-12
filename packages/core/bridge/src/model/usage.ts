@@ -1,5 +1,5 @@
 // Logs each model call's tokens, and its cost when the model has a price.
-// docs/design/core/model-client.md has the design.
+// docs/design/core/bridge/model-client.md has the design.
 
 import type { ModelSetting, Price } from "../config.js";
 import { UNSET } from "../unset.js";

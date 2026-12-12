@@ -22,4 +22,4 @@ In a game whose agent played more than 500 actions, scrolling up in **Agent acti
 
 - [design/core/bridge-window/status-view.md](../../design/core/bridge-window/status-view.md): scrolling back, the marker, and the loaded pages.
 - [design/core/bridge-window/control/control-api.md](../../design/core/bridge-window/control/control-api.md): the cursor and `GET /records`.
-- [design/core/logs.md](../../design/core/logs.md): the feed's files.
+- [design/core/bridge/logs.md](../../design/core/bridge/logs.md): the feed's files.

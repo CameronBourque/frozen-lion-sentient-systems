@@ -59,13 +59,13 @@ A live test checks a tool or the core mod in a running game. Claude Code calls t
 2. Run `npm run mcp` at the repo root.
 3. Open Claude Code at the repo root. `.mcp.json` points it at `http://127.0.0.1:4320/mcp`, the default `mcpPort`. Claude Code asks once before it uses the server.
 
-With another `mcpPort` in the [config file](core/settings.md), change the URL in `.mcp.json` too. The status gives the [configuration](core/mcp-server/configuration.md) for the port the bridge serves. A probe script is still the way to test Lua that no tool runs yet.
+With another `mcpPort` in the [config file](core/bridge/settings.md), change the URL in `.mcp.json` too. The status gives the [configuration](core/mcp-server/configuration.md) for the port the bridge serves. A probe script is still the way to test Lua that no tool runs yet.
 
 ## Bridge runs
 
 A live check that plays turns starts a run in one of these ways, from the repo root, with a game loaded:
 
-- **With a model.** Run `npm run dev`, pick the setup, and press `s`. To stop after a fixed number of turns, set `turnsPerSession` in `limits` in the [config file](core/settings.md). The bridge stays open after the stop, and `q` exits.
+- **With a model.** Run `npm run dev`, pick the setup, and press `s`. To stop after a fixed number of turns, set `turnsPerSession` in `limits` in the [config file](core/bridge/settings.md). The bridge stays open after the stop, and `q` exits.
 - **With no model.** Run `npm run dev -- --end-turn-only`. The run starts at once and ends each turn with force, as the [runners](agents/turn-loop/README.md#runners) say.
 - **With no model and no terminal.** For a check that waits for the exit, run `cmd /c "npm run dev -- --end-turn-only < nul"`. The bridge exits when the run stops, as [launch.md](core/bridge-window/launch.md#without-a-terminal) says.
 
@@ -77,7 +77,7 @@ Code can't check fun or advice. Agent players must be more fun to play against t
 
 Measurement sets the state size per turn. Phase 2 sends the full state, measures it, and trims. See the [risk](../risks.md).
 
-`npm run state` prints the size in bytes of the state, the choices, and each tree, and under the state and the choices, the size and share of each section, largest first. During a game, the bridge logs the state's sizes on each turn in a `state_size` record, as [logs.md](core/logs.md) says.
+`npm run state` prints the size in bytes of the state, the choices, and each tree, and under the state and the choices, the size and share of each section, largest first. During a game, the bridge logs the state's sizes on each turn in a `state_size` record, as [logs.md](core/bridge/logs.md) says.
 
 A section's size is its compact JSON. `npm run state` measures the state as the game sends it, and `state_size` as the model reads it, with the [tiles as rows](agents/prompt.md#tile-rows). The sections add up to a little less than the total, which includes the braces and keys around them. The sizes are in bytes, not tokens.
 

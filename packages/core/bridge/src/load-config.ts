@@ -1,6 +1,6 @@
 // Finds and reads the config file, next to the executable or at --config. A
-// missing file gets a commented template. docs/design/core/settings.md has
-// the design.
+// missing file gets a commented template.
+// docs/design/core/bridge/settings.md has the design.
 
 import fs from "node:fs";
 import path from "node:path";

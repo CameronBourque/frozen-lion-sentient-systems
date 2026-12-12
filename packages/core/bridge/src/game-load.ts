@@ -1,6 +1,6 @@
 // What the bridge does when a game loads or the player exits it: a new log
-// file, a fresh state list, and an empty feed. docs/design/core/bridge.md has
-// the design.
+// file, a fresh state list, and an empty feed.
+// docs/design/core/bridge/connect-and-load.md has the design.
 
 import type { Feed } from "./control/feed.js";
 import type { CoreEvent } from "./events.js";

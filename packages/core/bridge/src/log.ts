@@ -1,6 +1,6 @@
 // The bridge's structured log: the console prints each record's local time and
 // message, and a log file gets it as one JSON line. Paths in the home folder
-// start with "~". docs/design/core/logs.md has the design.
+// start with "~". docs/design/core/bridge/logs.md has the design.
 
 import fs from "node:fs";
 import os from "node:os";

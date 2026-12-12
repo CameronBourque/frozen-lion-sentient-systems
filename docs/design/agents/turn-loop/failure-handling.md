@@ -8,7 +8,7 @@ The forced end logs `turn_forced` as a warning, with the limit's name in `limit`
 
 A forced end can still fail, such as with a deal waiting or a game that doesn't answer. The turn then stops and logs `turn_stopped`, with the limit's reason and the failure, and the run stops. A restart plays the turn again.
 
-`limits` in the [config file](../../core/settings.md) sets the limits:
+`limits` in the [config file](../../core/bridge/settings.md) sets the limits:
 
 | Field | Default | What it counts |
 | --- | --- | --- |
@@ -24,7 +24,7 @@ A blocked `end_turn` counts as a failed action, and one that goes through ends t
 
 ## Passing failures
 
-A model call can fail on something that passes on its own, such as an overloaded server, a rate limit, or a dropped connection. The [model client](../../core/model-client.md#failures) marks these `passing`, mid-stream too.
+A model call can fail on something that passes on its own, such as an overloaded server, a rate limit, or a dropped connection. The [model client](../../core/bridge/model-client.md#failures) marks these `passing`, mid-stream too.
 
 The model client runner calls the model again after a wait: 30 seconds, then 1 minute, 2 minutes, and on, doubling each time. Each wait logs `model_retry` as a warning, with the failure and the wait. A load or a stop ends the wait and cancels the turn.
 

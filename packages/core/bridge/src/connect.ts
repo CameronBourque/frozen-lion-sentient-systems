@@ -1,6 +1,6 @@
-// On each connect to the tuner, logs the core mod's version and asks whose turn
-// is active. A failure warns and never throws: a game load resets the socket,
-// and the next connect tries again. docs/design/core/bridge.md has the design.
+// Logs the core mod's version and asks whose turn is active on each connect. A
+// failure warns and never throws, since the next connect tries again.
+// docs/design/core/bridge/connect-and-load.md has the design.
 
 import { explainFailure } from "./errors.js";
 import { type CoreEvent, type LineHandlers, readLine } from "./events.js";

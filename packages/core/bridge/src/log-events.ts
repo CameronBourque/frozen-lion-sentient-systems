@@ -1,6 +1,6 @@
 // The log events that the evaluator reads back, each with its level and the
 // schema of its fields, so the code that writes an event and the code that
-// reads it share one definition. docs/design/core/logs.md has the log.
+// reads it share one definition. docs/design/core/bridge/logs.md has the log.
 
 import { z } from "zod";
 import { LIMITS } from "./config.js";

@@ -61,7 +61,7 @@ Gameplay states have no `Modding`, so only a UI script can read the version. The
 
 ## Runtime checks
 
-At runtime, the bridge matches the core version exactly, as described in [core/bridge.md](core/bridge.md). Each feature mod reports its version and its required core range when it connects. If core is outside that range, the game shows a message that names the mod to update.
+At runtime, the bridge matches the core version exactly, as described in [core/bridge/connect-and-load.md](core/bridge/connect-and-load.md). Each feature mod reports its version and its required core range when it connects. If core is outside that range, the game shows a message that names the mod to update.
 
 ## Decisions
 

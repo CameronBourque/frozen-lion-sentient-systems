@@ -1,6 +1,6 @@
 # Bridge window
 
-How you set up, start, stop, and watch an agent in a window instead of a terminal. A Tauri app shows the window and starts the bridge as its sidecar. The window and the console both drive the bridge through one control layer. Part of the [bridge](../bridge.md).
+How you set up, start, stop, and watch an agent in a window instead of a terminal. A Tauri app shows the window and starts the bridge as its sidecar. The window and the console both drive the bridge through one control layer. Part of the [bridge](../bridge/README.md).
 
 | File | Covers |
 | --- | --- |

@@ -33,7 +33,7 @@ The evaluator gives each number for the whole game, and for the window of each [
 
 ## Missing numbers
 
-The `action` and `model_call` records are at the `decisions` level, which is the default [log level](../core/logs.md). A log with neither, such as one at `info` or quieter, marks the failed action rate and the tokens and cost per turn missing, as missing data would be in a production service's logs.
+The `action` and `model_call` records are at the `decisions` level, which is the default [log level](../core/bridge/logs.md). A log with neither, such as one at `info` or quieter, marks the failed action rate and the tokens and cost per turn missing, as missing data would be in a production service's logs.
 
 A window with no `action` records marks its failed action rate missing. A range with no turn that ended marks its tokens and cost per turn missing.
 

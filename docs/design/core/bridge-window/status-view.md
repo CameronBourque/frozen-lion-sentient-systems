@@ -7,7 +7,7 @@ What the window shows while a run plays, and where each part comes from. Part of
 While a run plays, the window shows:
 
 - the header, with the [status summary](control/status-summary.md)'s parts,
-- each agent action and its reason, from the `action` records in the [log](../logs.md),
+- each agent action and its reason, from the `action` records in the [log](../bridge/logs.md),
 - the newest log lines, with warnings and errors marked.
 
 The page gets each one from the [control layer](control/README.md)'s events. The actions and the log lines come from the [feed](#feed).
@@ -33,7 +33,7 @@ Under the fields, **Start**, **Pause**, **Resume**, and **Stop** each post their
 
 ## Feed
 
-The feed is the current game's newest [log records](../logs.md), in two lists: the `action` records, and every other record. `createFeed` in `src/control/feed.ts` takes each record the logger writes and adds it to its list.
+The feed is the current game's newest [log records](../bridge/logs.md), in two lists: the `action` records, and every other record. `createFeed` in `src/control/feed.ts` takes each record the logger writes and adds it to its list.
 
 - **Size.** Each list keeps the newest 500 records, which `FEED_SIZE` in `src/control/feed-size.ts` sets. The page keeps the same 500, from the same module. The log file keeps them all.
 - **The current game.** A `LOAD_READY` line empties both lists, where the log opens the game's file. An exit to the main menu keeps them, so the game's records stay until the next load. Before the first load, the lists hold the records since the launch.

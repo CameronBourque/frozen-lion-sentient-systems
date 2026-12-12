@@ -16,7 +16,7 @@ It served the window's setup over the control API: the setup options, the sign-i
 Where the results live:
 
 - The routes and their decisions are in [design/core/bridge-window/control/control-api.md](../../../design/core/bridge-window/control/control-api.md), and the calls and `ControlResult` in [design/core/bridge-window/control/README.md](../../../design/core/bridge-window/control/README.md#calls).
-- The model lists, the API key, and the sign-in are in [design/core/bridge-window/control/setup.md](../../../design/core/bridge-window/control/setup.md#model-lists), and a typed key in [design/core/settings.md](../../../design/core/settings.md).
+- The model lists, the API key, and the sign-in are in [design/core/bridge-window/control/setup.md](../../../design/core/bridge-window/control/setup.md#model-lists), and a typed key in [design/core/bridge/settings.md](../../../design/core/bridge/settings.md).
 - A test sets up an API key model over HTTP for a provider with no key, switches to MCP and back, and saves a limit. The config file then holds the key, the model, and the limit, with its comments kept. A setup applied without `save` leaves the file as it was.
 - Other tests cover each route and its shape errors, the kept lists and their expiry, the held key and a save that fails, and a sign-in that fails, throws, or is refused before it waits.
 

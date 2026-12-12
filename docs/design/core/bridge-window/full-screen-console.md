@@ -32,7 +32,7 @@ A terminal that shrinks below that size during a run shows a line that asks for 
 
 ## Log pane
 
-The log pane keeps the newest log lines in memory, up to a cap. The [log file](../logs.md) keeps every line, so the pane drops the oldest ones.
+The log pane keeps the newest log lines in memory, up to a cap. The [log file](../bridge/logs.md) keeps every line, so the pane drops the oldest ones.
 
 PgUp and PgDn scroll it a page, and Home and End go to the oldest and newest lines it keeps. While it is scrolled up, new lines don't move it, and a row at its bottom counts the lines below. End goes back to following the newest line.
 

@@ -4,7 +4,7 @@ The numbers the game records on every turn for the graphs of its end screen, whi
 
 ## File
 
-When the bridge stops after a turn in the loaded game, it writes the replay data next to the game's [log file](../core/logs.md), with the same name and the ending `.replay.json`.
+When the bridge stops after a turn in the loaded game, it writes the replay data next to the game's [log file](../core/bridge/logs.md), with the same name and the ending `.replay.json`.
 
 It writes at the same point as the `final` metrics lines, on every stop: the stop key, a turn count, a spending limit, a stopped turn, or a [game over](../agents/turn-loop/stopping.md).
 

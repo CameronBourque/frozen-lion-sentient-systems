@@ -13,7 +13,7 @@ It added the agent loop: `playTurn` in `src/agents/loop.ts` reads the state and 
 On 2026-11-26, the bridge executable, alone in an empty folder, played turn 1 of a saved game on a ChatGPT plan with no manual help, and logged each action with its reason. It played on to turn 5, because nothing yet stops it after an end turn.
 
 - The turn signal and one turn are in [design/agents/turn-loop/](../../../design/agents/turn-loop/turn-signal.md).
-- `connectClient`, `toolDefinitions`, and `callTool` are in [design/core/mcp-server/transports.md](../../../design/core/mcp-server/transports.md), and the reply's messages are in [design/core/model-client.md](../../../design/core/model-client.md).
+- `connectClient`, `toolDefinitions`, and `callTool` are in [design/core/mcp-server/transports.md](../../../design/core/mcp-server/transports.md), and the reply's messages are in [design/core/bridge/model-client.md](../../../design/core/bridge/model-client.md).
 - The live run, its tokens, its plan usage, and the prompt cache question are in [findings/agent-runs/agent-loop.md](../../../findings/agent-runs/agent-loop.md#agent-loop-run).
 
 ## End turn
@@ -40,7 +40,7 @@ A turn at a limit stops, and logs `turn_stopped` as a warning that names the lim
 
 On 2026-11-27, the bridge executable on a ChatGPT plan, with `actionsPerTurn` set to `1`, took one `move_unit` on turn 1 and logged that the turn reached the actions per turn limit of 1. The game stayed on turn 1, because a stopped turn then sent no end turn. The [forced end turn](#forced-end-turn) step changed that.
 
-- The limits, their defaults, and what each one counts are in [design/agents/turn-loop/failure-handling.md](../../../design/agents/turn-loop/failure-handling.md), and the `limits` field in [design/core/settings.md](../../../design/core/settings.md).
+- The limits, their defaults, and what each one counts are in [design/agents/turn-loop/failure-handling.md](../../../design/agents/turn-loop/failure-handling.md), and the `limits` field in [design/core/bridge/settings.md](../../../design/core/bridge/settings.md).
 
 ## Forced end turn
 
@@ -97,4 +97,4 @@ On 2026-11-27, the bridge executable passed each check in a running game:
 5. `costPerRun: 0.0005`, on Claude Haiku 5.5 in the API key mode, stopped the run after the first call, at $0.0028.
 
 - The stop key, the turn count, the spending limits, and resuming are in [design/agents/turn-loop/stopping.md](../../../design/agents/turn-loop/stopping.md), and the turn limits they join in [design/agents/turn-loop/failure-handling.md](../../../design/agents/turn-loop/failure-handling.md).
-- The `limits` fields, the price's `-1`, and their defaults are in [design/core/settings.md](../../../design/core/settings.md), and the menu's wrapped rows in [design/core/picker/terminal-menus.md](../../../design/core/picker/terminal-menus.md).
+- The `limits` fields, the price's `-1`, and their defaults are in [design/core/bridge/settings.md](../../../design/core/bridge/settings.md), and the menu's wrapped rows in [design/core/picker/terminal-menus.md](../../../design/core/picker/terminal-menus.md).

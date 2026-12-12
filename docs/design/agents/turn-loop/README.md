@@ -62,7 +62,7 @@ Every runner plays each tool call through the same steps in `src/agents/runners/
 
 They also share the steps around the model's replies. `spendCall` adds a call to the turn's and the run's spend, and ends the turn at a spending limit. `countNoToolCall` counts a reply with no tool call as a failure, which gets `NUDGE`.
 
-`modelClientRunner(target)` in `model-client-runner.ts` is the bridge's own loop, which calls the model through the [model client](../../core/model-client.md). The API key and subscription token modes build it with their model:
+`modelClientRunner(target)` in `model-client-runner.ts` is the bridge's own loop, which calls the model through the [model client](../../core/bridge/model-client.md). The API key and subscription token modes build it with their model:
 
 1. It sends the system prompt, the turn message, and the MCP tools to the model, which `toolDefinitions` in `src/mcp/in-process.ts` lists from the in-process server.
 2. It runs the reply's tool calls in order through the MCP server, and sends each result back, marked as an error when the tool failed. A blocked `end_turn` goes back the same way, so the model resolves the blocker and tries again.

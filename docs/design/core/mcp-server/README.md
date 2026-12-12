@@ -1,6 +1,6 @@
 # MCP server
 
-How the bridge serves its tools over MCP: one server, reached in process by the agent loop and over local HTTP by outside clients. Part of the [bridge](../bridge.md).
+How the bridge serves its tools over MCP: one server, reached in process by the agent loop and over local HTTP by outside clients. Part of the [bridge](../bridge/README.md).
 
 | File | Covers |
 | --- | --- |

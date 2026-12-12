@@ -2,7 +2,7 @@
 
 How the bridge starts each agent's turn from the core mod's signal. Part of the [turn loop](README.md).
 
-`turnSignal(context)` in `src/agents/turn-signal.ts` starts a turn on each `AGENT_TURN` line, from the game's turn event or from the [resync on connect](../../core/bridge.md). The core mod prints the line only for agent players, so the bridge plays every player it names, and keeps no list of its own.
+`turnSignal(context)` in `src/agents/turn-signal.ts` starts a turn on each `AGENT_TURN` line, from the game's turn event or from the [resync on connect](../../core/bridge/connect-and-load.md). The core mod prints the line only for agent players, so the bridge plays every player it names, and keeps no list of its own.
 
 The first signal for a player builds its agent: the system prompt, an in-process MCP server whose tools act for that player, and the player's memory folder. Later turns reuse it.
 
@@ -19,4 +19,4 @@ With the MCP [connection](../../core/bridge-window/control/session.md#connection
 | Decision | Reason |
 | --- | --- |
 | A turn signal while the turn runs waits for it, not skipped | The game can start the next turn before the last one's end returns, as after a World Congress vote. A skipped signal never comes again, so the game waits forever |
-| The bridge plays every player that `AGENT_TURN` names, with no list of agents in the config | The core mod decides which players are agents, and agent slots save with the game, as [settings.md](../../core/settings.md) says. A computer slot agent needs no bridge change |
+| The bridge plays every player that `AGENT_TURN` names, with no list of agents in the config | The core mod decides which players are agents, and agent slots save with the game, as [settings.md](../../core/bridge/settings.md) says. A computer slot agent needs no bridge change |

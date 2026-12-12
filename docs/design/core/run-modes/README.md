@@ -1,6 +1,6 @@
 # Run modes
 
-How agents reach a model: with an API key, a subscription token, or a provider's agent SDK, and later a provider's CLI. The picker asks for the run mode first, and each mode lists only the providers that support it. Part of the [bridge](../bridge.md).
+How agents reach a model: with an API key, a subscription token, or a provider's agent SDK, and later a provider's CLI. The picker asks for the run mode first, and each mode lists only the providers that support it. Part of the [bridge](../bridge/README.md).
 
 | File | Covers |
 | --- | --- |
