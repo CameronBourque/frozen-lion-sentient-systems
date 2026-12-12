@@ -65,3 +65,37 @@ button:disabled {
 	opacity: .5;
 	cursor: default;
 }
+
+/* Why the bridge refused a call, beside its button, and a refused value's
+   message under its field. */
+.refusal,
+.field-error {
+	margin: 0;
+	color: var(--reached);
+}
+
+.refusal:empty,
+.field-error:empty {
+	display: none;
+}
+
+/* A text field, as in a frame's form. */
+input {
+	box-sizing: border-box;
+	width: 100%;
+	padding: 2px 8px;
+	border: 1px solid var(--muted);
+	border-radius: 4px;
+	background: transparent;
+	color: var(--text);
+	font: inherit;
+}
+
+input:focus {
+	border-color: var(--gold);
+	outline: none;
+}
+
+input::placeholder {
+	color: var(--muted);
+}

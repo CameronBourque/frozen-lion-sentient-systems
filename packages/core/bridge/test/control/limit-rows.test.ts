@@ -1,7 +1,7 @@
 // Tests for control/limit-rows.ts.
 
 import { describe, expect, test } from "vitest";
-import { LIMIT_ROW_NAMES, limitRow, shownValue, typedValue, withoutField } from "../../src/control/limit-rows.js";
+import { LIMIT_ROW_NAMES, fieldValue, limitRow, shownValue, typedValue, withoutField } from "../../src/control/limit-rows.js";
 import { UNSET } from "../../src/unset.js";
 import { limitsWith } from "./run-status.js";
 
@@ -29,6 +29,25 @@ describe("shownValue", () => {
 
 	test("shows a limit with no value as no limit", () => {
 		expect(shownValue(limitsWith({}), "tokensPerSession")).toBe("no limit");
+	});
+});
+
+describe("fieldValue", () => {
+	test("starts a session limit at what is left of it, which reads back as the limit that applies", () => {
+		const limits = limitsWith({ turnsPerSession: 8, costPerSession: 5 }, { turnsPerSession: 5, costPerSession: 0.38 });
+
+		expect(fieldValue(limits, "turnsPerSession")).toBe("3");
+		expect(fieldValue(limits, "costPerSession")).toBe("$4.62");
+		expect(limits.counted.turnsPerSession + typedValue(fieldValue(limits, "turnsPerSession"))).toBe(8);
+	});
+
+	test("starts a reached session limit at 0", () => {
+		expect(fieldValue(limitsWith({ turnsPerSession: 8 }, { turnsPerSession: 9 }), "turnsPerSession")).toBe("0");
+	});
+
+	test("starts a turn limit at its value, and a limit with none blank", () => {
+		expect(fieldValue(limitsWith({ tokensPerTurn: 200000 }), "tokensPerTurn")).toBe("200,000");
+		expect(fieldValue(limitsWith({}), "costPerTurn")).toBe("");
 	});
 });
 

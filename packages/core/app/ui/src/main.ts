@@ -22,11 +22,12 @@ function pageElement(id: string): HTMLElement {
 	return element;
 }
 
-const fields = pageElement("status");
-const setSidebar = showSidebar(pageElement("sidebar"), [setupFrame(document), limitsFrame(document)]);
-const feed = showFeed(pageElement("feed"));
+// The views draw once the bridge is found, since their buttons post to it.
 const request = await connect();
+const fields = pageElement("status");
 const setRunButtons = showRunButtons(pageElement("run-buttons"), request);
+const setSidebar = showSidebar(pageElement("sidebar"), [setupFrame(document), limitsFrame(document, request)]);
+const feed = showFeed(pageElement("feed"));
 
 // Each view that a status event sets.
 const statusViews: ((status: RunStatus) => void)[] = [

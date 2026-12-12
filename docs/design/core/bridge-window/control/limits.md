@@ -11,7 +11,7 @@ The window shows them in the [sidebar's **Limits** frame](../sidebar.md#limits-f
 `sessionLimits` in `src/control/limits.ts` holds the overrides and the session's counts. The agent loop reads the limits through it.
 
 - **Overrides.** A limit you set is an override held in memory, unless you [save](#save) it. It lasts until the bridge exits, across runs, and the next start of the bridge reads the config file's values again.
-- **Reset.** Each limit with an override is marked as set for this session, and **Use config value** removes the override.
+- **Reset.** Each limit with an override is marked as set for this session, and a reset removes the override: **Use config value** in the console, or **Reset to default** in the window.
 - **Checks.** A value goes through the config file's own checks, so a bad value is refused with the same message the config file gets.
 - **Turn limits.** `tokensPerTurn` and `costPerTurn` count one turn, as [stopping.md](../../../agents/turn-loop/stopping.md) says. A new value applies from the next model call.
 
@@ -29,7 +29,7 @@ The file imports only `src/unset.ts`, `src/control/amounts.ts`, and types, so th
 
 `setLimits(limits, { save })` saves the values to `limits` in the config file when `save` is true, as `applySetup` saves a model. `saveLimits` in `src/load-config.ts` writes them with `withLimits` in `src/config.ts`, which keeps the file's comments.
 
-A saved value is the config value from then on, so it is no longer marked as an override, and **Use config value** keeps it. It keeps counting from when it was set, and the next launch counts it from 0. So a turn count of 3 saved after 5 turns reads 5 of 8, and the next launch reads 0 of 3.
+A saved value is the config value from then on, so it is no longer marked as an override, and a reset keeps it. It keeps counting from when it was set, and the next launch counts it from 0. So a turn count of 3 saved after 5 turns reads 5 of 8, and the next launch reads 0 of 3.
 
 The value is checked before the save, so a refused value saves nothing. A save that fails, such as on a read-only file, still applies the value as an override for the session, and logs a `limits_warning`.
 
@@ -41,7 +41,7 @@ A session runs from the bridge's launch to its exit. `sessionLimits` counts the 
 
 The session limits are `turnsPerSession`, `tokensPerSession`, and `costPerSession`. Each counts from when it takes effect: the config file's limits at the launch, and a limit set or reset later from that moment.
 
-The limit that applies is the count when it took effect plus the value set. So a turn count of 3 set after 5 turns reads 5 of 8, and stops the run once the eighth turn ends. **Use config value** counts the config file's value from that moment too.
+The limit that applies is the count when it took effect plus the value set. So a turn count of 3 set after 5 turns reads 5 of 8, and stops the run once the eighth turn ends. A reset counts the config file's value from that moment too.
 
 `limits()` gives the agent loop each session limit as the count it stops at, so the loop compares the session's spend to one number and needs no offsets. A new value applies from the next model call, so you can change it during a run.
 

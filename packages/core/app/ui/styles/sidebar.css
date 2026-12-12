@@ -123,3 +123,32 @@
 	color: var(--gold);
 	font-size: 12px;
 }
+
+.reset-to-default {
+	margin-top: 2px;
+	padding: 0 8px;
+	font-size: 12px;
+}
+
+/* Change limits' form: each question over its field, with a refused value's
+   message under the field, then the buttons, which wrap in the narrow
+   sidebar. */
+.limits-form {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	align-self: stretch;
+}
+
+.limits-form .field {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	color: var(--muted);
+}
+
+.form-buttons {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}

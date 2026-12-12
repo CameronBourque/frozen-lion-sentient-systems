@@ -38,8 +38,18 @@ The button follows the setup action, so it is off with the action's reason, such
 `limitsFrame` in `ui/src/limits-frame.ts` lists each [limit](control/limits.md) in the order of the [limit rows](control/limits.md#limit-rows), with the label and the value that the console's **Limits** menu shows. The value sits under the label, since the sidebar is too narrow for both on one line.
 
 - **Values.** A session limit shows its count against the limit, such as `5 of 8`, a turn limit shows its value, and a limit with none shows "no limit".
-- **Overrides.** A limit set for this session is marked "set for this session" under its value, as the console marks its row.
+- **Overrides.** A limit set for this session is marked "set for this session" under its value, as the console marks its row. **Reset to default** under the mark posts [`POST /use-config-value`](control/control-api.md) with the limit's name.
 - **Status.** The list is empty until the first status, and each status replaces it.
+
+**Change limits** replaces the list with a field for each limit, labeled with its question from the limit rows, such as "Turns to play from now":
+
+- **Start values.** Each field starts at `fieldValue` from the limit rows: what is left of a session limit, a turn limit's value, or blank for none. A session limit counts from when it is set, so a field sent back unchanged sets the limit that applies now.
+- **Changed fields.** **Use for this session** and **Save as default** post the changed fields to [`POST /limits`](control/control-api.md), with `save` false or true. A field left as it started isn't sent, so it gets no override. With no field changed, the form closes with no call.
+- **Typed values.** A field reads as the console's question does, so blank is no limit, and commas and a leading `$` are dropped. Text that isn't a number is refused under its field before any call.
+- **Refusals.** A 400 puts each message under the field its limit names, without the field's name. Any other error shows under the fields. The form stays open, so the user can fix the value.
+- **Closing.** A post that acts, **Cancel**, or Esc closes the form and shows the list again, with the focus on **Change limits**.
+
+**Change limits**, **Reset to default**, and the form's two buttons follow the limits action. The form keeps what the user typed across status events, and only its buttons change.
 
 ## Saved choices
 
@@ -61,5 +71,9 @@ The page keeps whether the sidebar is hidden, and which feed tab is open, in `lo
 | The sidebar's buttons follow their action through the helper the run buttons use | The [actions](control/actions.md) already give the reason each call doesn't act, such as a run that plays, an MCP connection, or a sign-in that waits. A reason written in the frame would miss cases, and drift from the bridge's |
 | Each frame is set from each status, and the sidebar passes it on | `main.ts` passes a status to the sidebar once, however many frames it holds, and a frame can follow any part of the status, such as the connection |
 | The Limits frame reads the limit rows the console's menu reads | A limit shows with one label and one value in both front ends, and a new limit fails the type check until its row says how both show it |
+| A field starts at what is left of a session limit, and only changed fields are sent | The status gives the count a session limit stops at, and the user types how many more. What is left, sent back, sets the same count, so a form saved with one change leaves the other limits as they were |
+| The page refuses text that isn't a number before it posts | JSON writes such a value as null, and the bridge's message would name a type, not what to write |
+| The window's buttons say "default" where the console says "config value" and "config file" | The window is for players who never open the config file. To them, the config file's value is the limit they get when they set none |
+| The form keeps its fields across status events | A status comes with each model call during a run, and a form drawn again would lose what the user was typing |
 | The Setup frame reads the status summary's setup part | The summary names the run mode with the label that the bridge's log line uses, so the frame and the log can't name a mode two ways |
 | A hidden view sets `display: none` over its own `display` | `common.css` gives `[hidden]` that rule, so a view that sets `display`, such as the sidebar's frame, still hides |

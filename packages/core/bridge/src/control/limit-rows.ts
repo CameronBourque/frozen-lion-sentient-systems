@@ -41,6 +41,17 @@ export function shownValue(limits: LimitsStatus, name: LimitName): string {
 	return counted === undefined ? format(value) : `${format(counted)} of ${format(value)}`;
 }
 
+// The text a field for the limit starts with: what is left of a session
+// limit, a turn limit's value, or blank for no limit. Typed back unchanged,
+// it sets the limit that applies now, since a session limit counts from when
+// it is set.
+export function fieldValue(limits: LimitsStatus, name: LimitName): string {
+	const value = limits.values[name];
+	const counted = (limits.counted as Partial<Record<LimitName, number>>)[name] ?? 0;
+
+	return value === UNSET ? "" : LIMIT_ROWS[name].format(Math.max(0, value - counted));
+}
+
 // Blank is no limit. Commas and a leading $ go, so a value can be typed as the
 // front ends show it. Other text becomes NaN, which the control layer refuses
 // with the config file's message.

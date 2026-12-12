@@ -13,7 +13,7 @@ Add the sidebar beside the feed, with the **Setup** and **Limits** frames, which
 3. **Limits frame.** Show each limit with its value from the [limit rows](../../design/core/bridge-window/control/limits.md#limit-rows), and a mark on each override. Commit: `feat(core): show the limits in the bridge window sidebar`.
 4. **Change limits.** **Change limits** follows the limits action, and opens a field for each limit, labeled with its question. A session limit's field starts at what is left of it, and only the fields you change are sent.
 
-   **Use for this session** and **Save to config file** send them, and **Use config value** resets an override. A 400 shows each message under its field. Commit: `feat(core): set limits from the bridge window sidebar`.
+   **Use for this session** and **Save as default** send them, and **Reset to default** removes an override. A 400 shows each message under its field. Commit: `feat(core): set limits from the bridge window sidebar`.
 
 ## Done when
 
