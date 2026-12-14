@@ -1,6 +1,6 @@
-// The window's header: the status summary's parts, each with its label, and a
-// reached limit marked. docs/design/core/bridge-window/page/header.md has the
-// design.
+// The window's header: the status summary's parts for the connection, each
+// with its label, and a reached limit marked.
+// docs/design/core/bridge-window/page/header.md has the design.
 
 import { SESSION_AMOUNTS } from "../../../bridge/src/control/amounts.js";
 import type { SessionLimit } from "../../../bridge/src/control/limits.js";
@@ -28,12 +28,20 @@ function limitField({ name, played, limit, reached }: LimitPart): Field {
 }
 
 // The turn keeps its place before a turn signal names one, so the fields
-// after it don't move when it does.
-function headerFields({ agents, phase, turn, limits }: StatusSummary): Field[] {
+// after it don't move when it does. With MCP, the client plays the turns with
+// no model, phase, or limits of the bridge's, so only the turn and the game
+// link show.
+function headerFields({ connection, game, agents, phase, turn, limits }: StatusSummary): Field[] {
+	const turnField = { label: "Turn", value: turn === undefined ? "none yet" : String(turn) };
+
+	if (connection === "mcp") {
+		return [turnField, { label: "Game", value: game === "connected" ? "connected" : "not connected" }];
+	}
+
 	return [
 		{ label: "Model", value: agents },
 		{ label: "Phase", value: phase },
-		{ label: "Turn", value: turn === undefined ? "none yet" : String(turn) },
+		turnField,
 		...limits.map(limitField),
 	];
 }

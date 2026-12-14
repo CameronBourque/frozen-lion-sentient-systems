@@ -1,6 +1,6 @@
 # Frames
 
-The frames that the [sidebar](sidebar.md) holds, in order: **Connection**, **Setup**, and **Limits**. Part of the [page](README.md).
+The frames that the [sidebar](sidebar.md) holds: **Connection**, **Setup**, and **Limits** for the built-in agent, and **Connection** and **MCP configuration** for MCP. Part of the [page](README.md).
 
 ## Connection frame
 
@@ -12,6 +12,18 @@ The frames that the [sidebar](sidebar.md) holds, in order: **Connection**, **Set
 - **No connection.** The run's screen hides at the **Main menu**, so the frame never shows with no connection. Until a connection is chosen, it says "None chosen", with the button off.
 
 A switch keeps the applied setup, as [session.md](../control/session.md#connection) says, so a switch back to the built-in agent plays the same setup.
+
+## MCP configuration frame
+
+`mcpFrame` in `ui/src/mcp-frame.ts` shows the [MCP configuration](../../mcp-server/configuration.md) from the status's [`mcpServer`](../control/session.md#mcp-server-state), with **Copy**.
+
+- **States.** While the server is off or starting, a sentence says so. A failed server shows its reason, and says to press **Stop**, then choose MCP, to try again.
+- **File type.** A tab for each file type, in the order the bridge gives them, starting on JSON.
+- **Shape.** A list of the file type's shapes, when it has more than one, starting on the first. Each file type keeps its own shape, so a tab that shows again shows the shape chosen there.
+- **Clients.** A line names the clients that read the shown shape.
+- **Text.** The shape's text, which scrolls sideways where it is wider than the frame.
+- **Copy.** **Copy** puts the shown text on the clipboard and says "Copied". A copy that fails says to select the text and copy it.
+- **Drawn again.** The frame draws its tabs and list again only when the configurations or a choice change, so a status event doesn't move a tab from under the focus. A choice that new configurations don't hold falls back to the first.
 
 ## Setup frame
 
@@ -48,6 +60,8 @@ The button follows the setup action, so it is off with the action's reason, such
 | The sidebar's buttons follow their action through the helper the run buttons use | The [actions](../control/actions.md) already give the reason each call doesn't act, such as a run that plays, an MCP connection, or a sign-in that waits. A reason written in the frame would miss cases, and drift from the bridge's |
 | The **Connection** frame switches to the other connection, with no way back to the **Main menu** | The sidebar shows beside the run, where the user wants the other connection, not the question again. Each switch is one click, and the run's screen stays in place |
 | The **Main menu** and the **Connection** frame name each connection from one table | Both say what plays the turns, so a connection can't have two names in one window |
+| The MCP frame shows the bridge's text, and builds none of its own | The bridge writes each configuration with its server's URL, so the copied text can't name a port it doesn't serve, as [configuration.md](../../mcp-server/configuration.md#decisions) says |
+| Copy writes the clipboard with the page's own API, and says when it fails | WebView2 allows a write after a click, and the app needs no Tauri plugin. The text stays on screen, so a refused write still leaves a way to copy it |
 | The Limits frame reads the limit rows the console's menu reads | A limit shows with one label and one value in both front ends, and a new limit fails the type check until its row says how both show it |
 | A field starts at what is left of a session limit, and only changed fields are sent | The status gives the count a session limit stops at, and the user types how many more. What is left, sent back, sets the same count, so a form saved with one change leaves the other limits as they were |
 | The page refuses text that isn't a number before it posts | JSON writes such a value as null, and the bridge's message would name a type, not what to write |

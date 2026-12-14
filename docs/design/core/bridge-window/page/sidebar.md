@@ -17,9 +17,13 @@ The feed's lists keep their place as the frame opens and closes, as [feed.md](fe
 
 ## Frames
 
-Each frame is a `SidebarFrame` from `ui/src/sidebar.ts`: its title, what it shows under the title, and the call that sets it from a status. `main.ts` passes the frames to `showSidebar`, which puts each in a section under its title, in order. [frames.md](frames.md) has each frame.
+Each frame is a `SidebarFrame` from `ui/src/sidebar.ts`: its title, what it shows under the title, and the call that sets it from a status. `main.ts` passes `showSidebar` the frames of each connection, in order, and [frames.md](frames.md) has each frame.
 
-The call that `showSidebar` returns passes each status event to every frame.
+A frame in both lists, such as **Connection**, is one frame.
+
+- **Drawn once.** `showSidebar` puts each frame in a section under its title when the page starts.
+- **Each status.** The call that `showSidebar` returns passes each status event to every frame, so a frame that shows again is up to date. It then shows the frames of the status's connection, and hides the others.
+- **Before a connection.** The built-in agent's frames show until a status names a connection. With no connection, the frames shown last stay, since the run's screen is hidden.
 
 A button in a frame follows its [action](../control/actions.md) in the status, as the [run buttons](header.md#run-buttons) do, through `actionButton` in `ui/src/action-button.ts`. It is on while the action acts, and off with the action's reason as its title the rest of the time.
 
@@ -40,5 +44,6 @@ The page keeps whether the sidebar is hidden, and which feed tab is open, in `lo
 | A choice the page can't read or save falls back to its default | The choice is about the look. A window that stopped over it would lose the run's controls |
 | The sliver opens under the keyboard's focus too, not under a focus that a click moved there | A sliver that only the pointer opens leaves a keyboard user no way to show the sidebar. One held open after a click on the close button would cover the start of each record until the focus moved on |
 | The sliver sits over the feed's padding, and is almost as wide | The feed keeps the row's whole width, and a pointer that stops short of the window's edge still opens the sliver. The narrow strip covers no record, and the open one covers their start only while the pointer or the focus is on it |
+| Each connection has its own frames, and every frame is drawn once | The setup and the limits are the built-in agent's, and MCP needs its configuration in their place. A frame hidden in place keeps what the user typed, such as the limit fields |
 | Each frame is set from each status, and the sidebar passes it on | `main.ts` passes a status to the sidebar once, however many frames it holds, and a frame can follow any part of the status, such as the connection |
 | A hidden view sets `display: none` over its own `display` | `common.css` gives `[hidden]` that rule, so a view that sets `display`, such as the sidebar's frame, still hides |

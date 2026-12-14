@@ -161,3 +161,64 @@
 	flex-wrap: wrap;
 	gap: 6px;
 }
+
+/* The MCP configuration: its file type tabs, its shape list, the text to
+   paste, which scrolls sideways in the narrow frame, and Copy. */
+/* It takes the frame's width, so the text scrolls in its box, not the
+   sidebar. */
+.mcp-configuration {
+	display: flex;
+	flex-direction: column;
+	align-self: stretch;
+	gap: 8px;
+}
+
+.mcp-configuration .tab {
+	padding: 4px 8px;
+}
+
+.mcp-shape {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	color: var(--muted);
+	font-size: 12px;
+}
+
+.mcp-shape select {
+	padding: 2px 4px;
+	border: 1px solid var(--muted);
+	border-radius: 4px;
+	background: var(--ground);
+	color: var(--text);
+	font: inherit;
+	font-size: 13px;
+}
+
+.mcp-configuration .frame-note {
+	font-size: 12px;
+}
+
+.mcp-text {
+	margin: 0;
+	padding: 8px;
+	overflow-x: auto;
+	border: 1px solid rgb(154 163 181 / 40%);
+	border-radius: 4px;
+	font: 12px/1.4 Consolas, ui-monospace, monospace;
+	user-select: text;
+}
+
+.mcp-configuration button:not(.tab) {
+	align-self: flex-start;
+}
+
+.copied {
+	margin: 0;
+	color: var(--muted);
+	font-size: 12px;
+}
+
+.copied:empty {
+	display: none;
+}

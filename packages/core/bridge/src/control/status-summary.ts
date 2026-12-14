@@ -5,7 +5,7 @@
 import { runModeLabel } from "../model/run-modes.js";
 import { UNSET, reachesLimit } from "../unset.js";
 import type { SessionLimit } from "./limits.js";
-import type { RunStatus } from "./runs.js";
+import type { Connection, GameLink, RunStatus } from "./runs.js";
 
 // played is what the session counted toward the limit. limit is the count it
 // stops at, and undefined when none is set.
@@ -23,10 +23,13 @@ export type SetupPart =
 	| { kind: "end-turn-only" }
 	| { kind: "model"; id: string; provider: string; runMode: string; effort: string };
 
-// agents names who plays the turns. turn is undefined until a turn signal
-// names one. limits holds a part for each session limit that shows, in the
-// order the front ends show them.
+// connection says who plays the turns, and game whether the game's tuner is
+// connected. agents names the built-in agent's model. turn is undefined until
+// a turn signal names one. limits holds a part for each session limit that
+// shows, in the order the front ends show them.
 export interface StatusSummary {
+	connection: Connection;
+	game: GameLink;
 	agents: string;
 	phase: string;
 	turn: number | undefined;
@@ -73,6 +76,8 @@ function limitPart({ limits }: RunStatus, name: SessionLimit): LimitPart {
 
 export function summarize(status: RunStatus): StatusSummary {
 	return {
+		connection: status.connection,
+		game: status.game,
 		agents: agentsName(status),
 		// A setup that is checked shows in place of the idle phase, since no
 		// start acts until the check ends.

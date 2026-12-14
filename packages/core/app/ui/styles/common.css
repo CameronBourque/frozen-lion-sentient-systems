@@ -108,3 +108,27 @@ input:focus {
 input::placeholder {
 	color: var(--muted);
 }
+
+/* A row of tabs, as in the feed and the MCP configuration. */
+.tabs {
+	display: flex;
+	gap: 4px;
+	border-bottom: 1px solid var(--muted);
+}
+
+.tab {
+	border: none;
+	border-bottom: 2px solid transparent;
+	border-radius: 0;
+	color: var(--muted);
+}
+
+.tab[aria-selected="true"] {
+	border-bottom-color: var(--gold);
+	color: var(--gold);
+}
+
+.tab:hover:enabled {
+	background: transparent;
+	color: var(--gold);
+}

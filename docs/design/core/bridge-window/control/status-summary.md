@@ -4,6 +4,8 @@ What the front ends show of the status, as parts that the console and the window
 
 `summarize` in `src/control/status-summary.ts` turns a [status](README.md#calls) into these parts:
 
+- **Connection.** Who plays the turns, as the [connection](session.md#connection) says.
+- **Game.** Whether the game's tuner is connected, from the status's game link.
 - **Agents.** The model's id, or "end turn only", or "no model" when agents can't play.
 - **Phase.** The run's phase, or "checking setup" in its place while a setup is checked, since no start acts until the check ends.
 - **Turn.** The last game turn a turn signal named, and none until one does.

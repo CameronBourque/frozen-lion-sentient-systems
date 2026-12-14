@@ -6,6 +6,8 @@ Which screen the window shows, and the **Main menu**. Part of the [page](README.
 
 The page shows one screen at a time, chosen by the [connection](../control/session.md#connection) in each status. `showScreens` in `ui/src/screens.ts` shows the **Main menu** while the connection is `none`, and the [run's screen](README.md#run-screen) while it is `agent` or `mcp`.
 
+MCP shares the run's screen, so the feed is drawn once, and its [header](header.md) and [sidebar](sidebar.md#frames) follow the connection.
+
 - **At launch.** Every screen stays hidden until the first status. The bridge launches with no connection, so the first status shows the **Main menu**. A page that opens again from the tray during a run shows the run's screen first.
 - **Switches.** Each switch of the connection comes as a status event, so the page keeps no screen of its own. A front end that returns to the **Main menu**, such as the console, moves the window there too.
 - **Focus.** When the screen that held the focus hides, the focus moves to the screen that shows, so it never sits on a hidden button.

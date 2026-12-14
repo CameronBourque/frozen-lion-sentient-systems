@@ -10,29 +10,6 @@
 	padding: 12px 24px 16px;
 }
 
-.tabs {
-	display: flex;
-	gap: 4px;
-	border-bottom: 1px solid var(--muted);
-}
-
-.tab {
-	border: none;
-	border-bottom: 2px solid transparent;
-	border-radius: 0;
-	color: var(--muted);
-}
-
-.tab[aria-selected="true"] {
-	border-bottom-color: var(--gold);
-	color: var(--gold);
-}
-
-.tab:hover:enabled {
-	background: transparent;
-	color: var(--gold);
-}
-
 .feed-note {
 	color: var(--muted);
 }
