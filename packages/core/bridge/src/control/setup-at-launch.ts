@@ -42,15 +42,30 @@ export async function setUpAtLaunch(launch: LaunchSetup): Promise<boolean> {
 }
 
 // For --saved-setup, which debug builds of the app pass until the bridge
-// window has its Main menu and setup form. Once the window is attached, it
-// chooses the built-in agent and applies the saved setup, unsaved, since it
-// is the file's already. A refusal warns and leaves the bridge idle.
-export async function applySavedSetup(control: Pick<Control, "connect" | "applySetup">, config: Config, logger: Logger): Promise<void> {
-	const connected = control.connect("agent");
+// window has its setup form. The window's Main menu chooses the connection,
+// so this waits for the first choice of the built-in agent, then applies the
+// saved setup, unsaved, since it is the file's already. Only once, since a
+// switch keeps the applied setup. A refusal warns and leaves the bridge idle.
+// Resolves once the setup is applied or refused.
+export function applySavedSetup(control: Pick<Control, "onStatus" | "applySetup">, config: Config, logger: Logger): Promise<void> {
 	const { mode, provider, id, effort } = config.model;
-	const applied = connected.ok ? await control.applySetup({ mode, provider, id, effort }, { save: false }) : connected;
 
-	if (!applied.ok) {
-		logger.warn("saved_setup_failed", `The saved setup wasn't applied, so no run can start. Fix the model in the config file and launch again: ${applied.errors.join("; ")}`);
-	}
+	const apply = async (): Promise<void> => {
+		const applied = await control.applySetup({ mode, provider, id, effort }, { save: false });
+
+		if (!applied.ok) {
+			logger.warn("saved_setup_failed", `The saved setup wasn't applied, so no run can start. Fix the model in the config file and launch again: ${applied.errors.join("; ")}`);
+		}
+	};
+
+	return new Promise((resolve) => {
+		const stop = control.onStatus(({ connection }) => {
+			if (connection === "agent") {
+				stop();
+				// The status that chose the agent is still reaching the other
+				// listeners, so the setup's own status waits until it has.
+				queueMicrotask(() => void apply().then(resolve));
+			}
+		});
+	});
 }

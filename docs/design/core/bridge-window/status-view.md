@@ -1,6 +1,23 @@
 # Status view
 
-What the window shows while a run plays, and where each part comes from. Part of the [bridge window](README.md).
+What the window shows, from the **Main menu** to the run, and where each part comes from. Part of the [bridge window](README.md).
+
+## Screens
+
+The page shows one screen at a time, chosen by the [connection](control/session.md#connection) in each status. `showScreens` in `ui/src/screens.ts` shows the **Main menu** while the connection is `none`, and the run's screen, which the rest of this file describes, while it is `agent` or `mcp`.
+
+- **At launch.** Every screen stays hidden until the first status. The bridge launches with no connection, so the first status shows the **Main menu**. A page that opens again from the tray during a run shows the run's screen first.
+- **Switches.** Each switch of the connection comes as a status event, so the page keeps no screen of its own. A front end that returns to the **Main menu**, such as the console, moves the window there too.
+- **Focus.** When the screen that held the focus hides, the focus moves to the screen that shows, so it never sits on a hidden button.
+
+## Main menu
+
+`showMainMenu` in `ui/src/main-menu.ts` draws the title, the question "Who plays the turns?", and a button for each connection, each over a line that says what plays the turns:
+
+- **Built-in agent** posts `{ kind: "agent" }` to `POST /connection`. A model plays each turn, with the setup and limits that the sidebar sets.
+- **MCP** posts `{ kind: "mcp" }`. An MCP client that the user prompts plays the turns with the bridge's tools.
+
+Both buttons follow the `connect` [action](control/actions.md), as the [run buttons](#run-buttons) do, so a setup check or a sign-in that waits turns them off with its reason. A refused choice shows its errors under the buttons until the next status event.
 
 ## Contents
 
@@ -80,4 +97,7 @@ Under the header, the feed's frame fills the rest of the window beside the [side
 | The four run buttons always show, and the ones that don't act are off | A button that came and went with the phase would move the others under the pointer. A window has room for every button, unlike the console's key line, and the title on an off button says why it is off |
 | The buttons are drawn once, and a status only turns them on or off | A button replaced on each status would lose the focus and a press in progress |
 | A refusal shows until the next status event | A call is refused when the status changed before it arrived, so the reason holds only until the status changes again. The next status shows which buttons act now |
+| The connection in the status picks the screen, and the page keeps none of its own | The bridge holds the connection, and the console can change it. A screen that the page chose would show the **Main menu** after the console left it, or keep it after a reopen during a run |
+| Every screen stays hidden until the first status | A page that opens again during a run would otherwise show the **Main menu** for a moment, with buttons that a click could reach |
+| The **Main menu** shows at every launch, even with a saved setup | The connection decides whether a model spends, so the user chooses it each time. A switch keeps the setup, so choosing the built-in agent costs one click |
 | The header's layout is private to `header.ts`, and its tests read the DOM | Only `showHeader` has an importer, and lint refuses an export that only tests import. happy-dom gives the tests the DOM that the webview has |

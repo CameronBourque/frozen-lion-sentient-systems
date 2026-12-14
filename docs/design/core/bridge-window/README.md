@@ -5,7 +5,7 @@ How you set up, start, stop, and watch an agent in a window instead of a termina
 | File | Covers |
 | --- | --- |
 | [control/](control/README.md) | The control layer that the window and the console share: the session, the actions, runs, the setup, the limits, and the localhost API that serves it to the window |
-| [status-view.md](status-view.md) | What the window shows while a run plays |
+| [status-view.md](status-view.md) | What the window shows, from the **Main menu** to the run |
 | [sidebar.md](sidebar.md) | The frame left of the feed that holds the other frames, and the choices the page keeps between launches |
 | [launch.md](launch.md) | The order the bridge launches in, and which front end starts a run at once or exits after a stop |
 | [console.md](console.md) | The console's status line, keys, and **Limits** menu |

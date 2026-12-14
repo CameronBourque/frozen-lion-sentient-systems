@@ -7,7 +7,9 @@ import { readEvents } from "./events.js";
 import { showFeed } from "./feed.js";
 import { showHeader } from "./header.js";
 import { limitsFrame } from "./limits-frame.js";
+import { showMainMenu } from "./main-menu.js";
 import { showRunButtons } from "./run-buttons.js";
+import { showScreens } from "./screens.js";
 import { setupFrame } from "./setup-frame.js";
 import { showSidebar } from "./sidebar.js";
 
@@ -24,6 +26,10 @@ function pageElement(id: string): HTMLElement {
 
 // The views draw once the bridge is found, since their buttons post to it.
 const request = await connect();
+const runScreen = pageElement("run-screen");
+// MCP has the run's screen until it gets its own.
+const setScreen = showScreens({ none: pageElement("main-menu"), agent: runScreen, mcp: runScreen });
+const setMainMenu = showMainMenu(pageElement("main-menu"), request);
 const fields = pageElement("status");
 const setRunButtons = showRunButtons(pageElement("run-buttons"), request);
 const setSidebar = showSidebar(pageElement("sidebar"), [setupFrame(document), limitsFrame(document, request)]);
@@ -31,6 +37,8 @@ const feed = showFeed(pageElement("feed"));
 
 // Each view that a status event sets.
 const statusViews: ((status: RunStatus) => void)[] = [
+	setScreen,
+	setMainMenu,
 	(status) => showHeader(fields, status),
 	setRunButtons,
 	setSidebar,

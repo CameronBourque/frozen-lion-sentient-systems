@@ -11,7 +11,7 @@
 	--reached: #e07a5f;
 }
 
-/* The header keeps its height, and the panes below it fill the rest. */
+/* The screen that shows fills the window. */
 body {
 	display: flex;
 	flex-direction: column;
@@ -20,6 +20,15 @@ body {
 	font: 14px/1.5 "Segoe UI", system-ui, sans-serif;
 	background: var(--ground);
 	color: var(--text);
+}
+
+/* Each screen fills the window under the last, and only one shows. */
+.screen {
+	display: flex;
+	flex-direction: column;
+	flex: 1;
+	min-height: 0;
+	outline: none;
 }
 
 /* The panes: the sidebar, when it shows, and the feed, which scrolls on its
