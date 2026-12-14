@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.78.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.77.0...core-v0.78.0) (2026-12-14)
+
+
+### Features
+
+* **core:** give the feed's log records a cursor ([65d6881](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/65d688141b072e8e78a4f7798d8fe10a6b38ab32))
+* **core:** read older log records over the control API ([65d6881](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/65d688141b072e8e78a4f7798d8fe10a6b38ab32))
+* **core:** scroll back through the feed in the bridge window ([65d6881](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/65d688141b072e8e78a4f7798d8fe10a6b38ab32))
+
+
+### Bug Fixes
+
+* **core:** stop a loaded feed page from jumping to the bottom ([65d6881](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/65d688141b072e8e78a4f7798d8fe10a6b38ab32))
+
 ## [0.77.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.76.0...core-v0.77.0) (2026-12-14)
 
 
