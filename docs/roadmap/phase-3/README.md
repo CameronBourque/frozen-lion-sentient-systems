@@ -47,7 +47,7 @@ The `#` column sets the order, and a step's file has no number. A step is one pu
 | 19 | Window page | The shared status summary, the page build and its checks, the bridge address, and the event reader | `feat(core): read control events in the bridge window` | Done. See [window.md](done/window.md#window-page) |
 | 20 | Window main screen | The header, the run buttons, and the feed of the current game's recent records | `feat(core): show the run in the bridge window` | Done. See [window.md](done/window-screens.md#window-main-screen) |
 | 21 | Window sidebar | The sidebar, and its Setup and Limits frames | `feat(core): add the bridge window sidebar` | Done. See [window-screens.md](done/window-screens.md#window-sidebar) |
-| 22 | [Window main menu](window-main-menu.md) | The **Main menu**, the **Connection** frame, and the MCP configuration | `feat(core): choose the connection in the bridge window` | |
+| 22 | Window main menu | The **Main menu**, the **Connection** frame, and the MCP configuration | `feat(core): choose the connection in the bridge window` | Done. See [window-screens.md](done/window-screens.md#window-main-menu) |
 | 23 | [Window setup](window-setup.md) | The setup form, its run modes, and the sign-in | `feat(core): set up the agent in the bridge window` | |
 | 24 | [Window feed pages](window-feed-pages.md) | Record cursors, older records over the control API, and scrolling back through the current game's feed | `feat(core): page back through the bridge window's feed` | |
 | 25 | [Window agent notes](window-agent-notes.md) | The agent's plan, journal, decisions, and results in a **Notes** tab of the feed | `feat(core): show the agent's notes in the bridge window` | |

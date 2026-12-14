@@ -10,4 +10,4 @@ The steps of [phase 3](../README.md) that are done, each with the pull request i
 | [mcp.md](mcp.md) | The MCP configuration formats |
 | [launch.md](launch.md) | The launch flags |
 | [window.md](window.md) | The window routes, the app shell, app CI, and the window page |
-| [window-screens.md](window-screens.md) | The window main screen and the window sidebar |
+| [window-screens.md](window-screens.md) | The window main screen, the window sidebar, and the window main menu |

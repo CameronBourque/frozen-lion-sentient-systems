@@ -21,6 +21,8 @@ Set up the agent in the window with one form that you fill in and save at once. 
 
 With no model saved and no API key, the window sets up an API key model, and the config file then holds the key and the model. With a ChatGPT plan, the window signs in and plays a turn.
 
+With no setup saved, a switch from MCP to the built-in agent leaves **Start** off until the form saves a setup.
+
 ## Record
 
 - [design/core/bridge-window/control/setup.md](../../design/core/bridge-window/control/setup.md): the form, its fields in each run mode, and the sign-in.
