@@ -22,6 +22,7 @@ The token is 32 random hex characters, made on each start, and it never goes int
 | `GET /sign-in` | none | `keepSignIn()`, as `{ "keep": true }` |
 | `GET /sign-in-options` | `mode` and `provider`, such as `?mode=agent-sdk&provider=anthropic` | `signInOptions({ mode, provider })` |
 | `GET /models` | `mode`, `provider`, and an optional `signIn` | `modelOptions({ mode, provider, signIn })`, which may answer with the list's error |
+| `GET /records` | `list`, which is `actions` or `logs`, a cursor's `file` and `offset`, and a `count` from 1 to 500 | The feed's [page](../page/feed.md#pages), as `{ "entries": [...], "more": true }`. A cursor in a file that the current game's records aren't in gets 400 |
 
 - Each call is a `POST` with a JSON body, and an empty body counts as `{}`:
 
@@ -45,7 +46,13 @@ The token is 32 random hex characters, made on each start, and it never goes int
 - A body or a query of the wrong shape, or a value the control layer refuses, gets 400 and `{ "errors": [...] }`, with the message the console gets. A refused setup also names the field each error is about, in `problems`.
 - The zod schemas in `src/control/window/http.ts` check only the shape. A body over 16 KB gets 413.
 - A call that throws gets 500 with its error, and logs `control_request_failed`. The bridge keeps serving.
-- `GET /events` streams the events as server-sent events, one `data:` line of JSON each: `{ "type": "status", "status": ... }` with the snapshot, `{ "type": "feed", "actions": [...], "logs": [...] }` with the [feed](../page/feed.md)'s lists, or `{ "type": "log", "record": ... }` with a [log record](../../bridge/logs.md).
+- `GET /events` streams these events as server-sent events, one `data:` line of JSON each.
+
+  - `{ "type": "status", "status": ... }`, with the snapshot.
+  - `{ "type": "feed", "actions": [...], "logs": [...] }`, with the [feed](../page/feed.md)'s lists.
+  - `{ "type": "log", "record": ..., "cursor": ... }`, with a [log record](../../bridge/logs.md) and its [cursor](../page/feed.md#cursors).
+
+  Each entry in a `feed` event's lists has the same `record` and `cursor`. A record that no log file holds has no `cursor`.
 - The first event is the status at the time, so the page needs no `GET /status` first. The feed's lists come next, and a `feed` event later replaces both lists, as when a game loads.
 - The page reads the stream with `fetch`, not `EventSource`, because `EventSource` can't send the `Authorization` header. A client that disconnects stops getting events.
 - `readEvents()` in `ui/src/events.ts` yields the events of the response's body in order, and ends when the stream does. It joins the data lines of an event, skips other fields and comments, and warns and skips an event that isn't JSON.

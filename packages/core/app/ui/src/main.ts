@@ -44,7 +44,7 @@ const setSidebar = showSidebar(pageElement("sidebar"), {
 	agent: [connection, setupFrame(document, setup.open), limitsFrame(document, request)],
 	mcp: [connection, mcpFrame(document)],
 });
-const feed = showFeed(feedRoot);
+const feed = showFeed(feedRoot, request);
 
 // Each view that a status event sets.
 const statusViews: ((status: RunStatus) => void)[] = [
@@ -63,6 +63,6 @@ for await (const event of readEvents(await request("/events"))) {
 	} else if (event.type === "feed") {
 		feed.replace(event);
 	} else {
-		feed.add(event.record);
+		feed.add(event);
 	}
 }

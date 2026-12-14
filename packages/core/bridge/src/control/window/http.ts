@@ -12,6 +12,7 @@ import { SIGN_IN_CHOICES } from "../../model/providers/provider.js";
 import { RUN_MODE_NAMES } from "../../model/run-modes.js";
 import type { SetupProblems } from "../../model/setup.js";
 import type { Feed, FeedEvent } from "../feed.js";
+import { FEED_LIST_NAMES, FEED_SIZE } from "../feed-lists.js";
 import { LIMIT_NAMES, type LimitName } from "../limits.js";
 import type { Control, RunStatus } from "../runs.js";
 
@@ -48,6 +49,13 @@ const SETUP_BODY = z.strictObject({
 const API_KEY_BODY = z.strictObject({ provider: z.enum(PROVIDER_NAMES), key: z.string() });
 const CONNECTION_BODY = z.strictObject({ kind: z.enum(["agent", "mcp"]) });
 const SIGN_IN_BODY = z.strictObject({ provider: z.enum(PROVIDER_NAMES), keep: z.boolean() });
+// A query's values are text, so the numbers are read from it.
+const RECORDS_QUERY = z.strictObject({
+	list: z.enum(FEED_LIST_NAMES),
+	file: z.string(),
+	offset: z.coerce.number().int().min(0),
+	count: z.coerce.number().int().min(1).max(FEED_SIZE),
+});
 
 // Every call but ready, which main.ts makes once the API listens, and
 // onEvent, which takes the core mod's events, not the window's.
@@ -152,6 +160,23 @@ async function startSignIn(control: ControlCalls, { provider, keep }: z.infer<ty
 	return control.status().signIn.state === "waiting" ? undefined : signing;
 }
 
+// A page of older records, or 400 for a cursor in a file the current game's
+// records aren't in.
+function readRecords(feed: Feed): Route {
+	return async (input, res) => {
+		const parsed = parseInput(RECORDS_QUERY, input, "query", res);
+
+		if (parsed === undefined) {
+			return;
+		}
+
+		const { list, file, offset, count } = parsed;
+		const result = await feed.page({ list, cursor: { file, offset }, count });
+
+		sendJson(res, result.ok ? 200 : 400, result.ok ? result.page : { errors: result.errors });
+	};
+}
+
 // Each route by its method and path. A quit waits for its reply to go out,
 // because the exit closes every connection.
 function controlRoutes(control: ControlCalls, feed: Feed): Record<string, Route> {
@@ -160,6 +185,7 @@ function controlRoutes(control: ControlCalls, feed: Feed): Record<string, Route>
 	return {
 		"GET /status": (_body, res) => sendJson(res, 200, control.status()),
 		"GET /events": (_body, res) => streamEvents(control, feed, res),
+		"GET /records": readRecords(feed),
 		"GET /setup-options": read(NO_BODY, () => control.setupOptions()),
 		"GET /api-key": read(PROVIDER_QUERY, ({ provider }) => ({ key: control.apiKey(provider) })),
 		"GET /sign-in": read(NO_BODY, () => ({ keep: control.keepSignIn() })),

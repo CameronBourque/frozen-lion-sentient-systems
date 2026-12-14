@@ -14,11 +14,14 @@
 	color: var(--muted);
 }
 
+/* No scroll anchoring: the list keeps its own place when a page loads above,
+   and the browser's anchoring would move it a second time. */
 .feed-list {
 	flex: 1;
 	margin: 0;
 	padding: 8px 0 0;
 	overflow-y: auto;
+	overflow-anchor: none;
 	list-style: none;
 }
 
@@ -80,4 +83,18 @@
 
 .feed-list .level {
 	font-weight: 600;
+}
+
+/* The line above the records that arrived while the list was scrolled up. */
+.feed-list .marker {
+	display: block;
+	color: var(--gold);
+	text-align: center;
+	border-bottom-color: var(--gold);
+}
+
+/* Why the page before the oldest record didn't load. */
+.feed-list .older-failed {
+	display: block;
+	color: var(--reached);
 }

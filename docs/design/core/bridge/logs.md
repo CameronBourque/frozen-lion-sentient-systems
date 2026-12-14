@@ -22,7 +22,7 @@ The console prints the local time and `msg`, with `warning: ` or `error: ` in fr
   It holds the state's bytes as the model reads it, with the [tiles as rows](../../agents/prompt.md#tile-rows), the turn message's bytes, and each section's bytes, largest first, as [state size](../../testing.md#state-size) measures them. `again` or `answer` marks a turn of those kinds, so a report can keep one record for each turn.
 
   Each has an entry in `LOG_EVENTS` in `src/log-events.ts`, with its level and a zod schema of its fields, and its code writes it with `logEvent`. The types check each record's fields where it is written, and the evaluator parses the record with the same schema.
-- **Record listeners.** `onRecord(listener)` calls a listener with each record that the logger writes, after it hides the home folder, so the bridge window's [feed](../bridge-window/page/feed.md) can pass the log to the window. It returns a call that removes the listener.
+- **Record listeners.** `onRecord(listener)` calls a listener with each record that the logger writes, and its [place](#record-places), after it hides the home folder, so the bridge window's [feed](../bridge-window/page/feed.md) can pass the log to the window. It returns a call that removes the listener.
 - **Home folder.** Before it writes a record, the logger replaces the user's home folder with `~` in `msg` and in every string field, such as `~\OneDrive\Documents\sentient-systems.yaml`. The match ignores case, and it only matches a whole folder name.
 - **Log files.** The logger writes each record as one JSON line to `logs/<date>-<time>.log` in the config file's folder, such as `logs/2026-10-23-181911.log`, named by local time. The first file opens when the config file loads, so it holds the startup lines.
 
@@ -35,6 +35,13 @@ The console prints the local time and `msg`, with `warning: ` or `error: ` in fr
   The [metrics lines](../../evaluation/metrics-line.md) go to a file next to each log file, with the same name and the ending `.metrics.jsonl`, such as `logs/2026-10-23-181911.metrics.jsonl`. The [replay data](../../evaluation/replay-data.md) goes beside them, ending in `.replay.json`.
 
   A config file that fails to load has no folder for logs, so its error goes to the console only. Each write is synchronous. If the folder or the file can't be written, the logger warns once and logs to the console only.
+
+## Record places
+
+A record's place is where the logger wrote its line: the log file's path and the byte offset where the line starts. The bridge window's [feed](../bridge-window/page/feed.md#cursors) makes each record's cursor from its place, and reads the game's records back from it.
+
+- **Offsets.** The logger takes the file's size when it opens the file, since it appends to a file that exists, and adds the bytes of each line it writes. The size is in bytes, not characters, so a line with `Zürich` in it moves the next offset by one more than its length.
+- **No place.** A record that no file holds has none: one written before the config file loads, or after a file can't be written, and the record whose write failed.
 
 ## Decisions
 
@@ -49,4 +56,6 @@ The console prints the local time and `msg`, with `warning: ` or `error: ` in fr
 | Synchronous writes to the log file | Records stay in order, and none is lost when the bridge exits right after an error. A write takes microseconds, next to model calls that take seconds. A worker thread would need a flush before exit |
 | A log file that can't be written warns, and the bridge keeps logging to the console | The bridge plays without its log file, so a full disk or a locked folder shouldn't stop a game |
 | The events the evaluator reads have a table of levels and field schemas, which their code writes through | A renamed field or a changed level fails the type check where the event is written, rather than leaving the evaluator with a field that is never there |
+| A record's place is its file and the byte offset of its line, not its count from the newest record | New records don't move it, so a page read back from it stays put while a run goes on. The logger knows both as it writes, and a reader can seek to the line |
+| The place goes to the listeners beside the record, not in it | A record in the file can't hold its own offset, and the record's fields are the ones the log file has |
 | The logger replaces the home folder with `~` in every record | Players share logs in bug reports, and a path under the home folder holds the user's name. The logger covers every path, including ones that later code logs |

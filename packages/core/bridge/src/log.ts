@@ -24,6 +24,13 @@ export interface LogRecord {
 	[field: string]: unknown;
 }
 
+// Where the logger wrote a record: its log file, and the byte offset where
+// the record's line starts.
+export interface RecordPlace {
+	path: string;
+	offset: number;
+}
+
 // What the console puts after the time for each level, and its console call,
 // so errors and warnings go to stderr and show even when stdout goes
 // elsewhere.
@@ -75,17 +82,19 @@ export function logFilePath(configPath: string, time: Date): string {
 	return path.join(path.dirname(configPath), "logs", `${date}-${clock}.log`);
 }
 
+type RecordListener = (record: LogRecord, place?: RecordPlace) => void;
+
 export class Logger {
 	// Set it again once the config file loads.
 	level: LogLevel;
-	// The open log file. Undefined before openFile, and after a file can't be
-	// written.
-	private file?: { path: string; fd: number };
+	// The open log file, and its size, where the next record's line starts.
+	// Undefined before openFile, and after a file can't be written.
+	private file?: { path: string; fd: number; size: number };
 
 	// The folder that hideHome replaces with "~".
 	private readonly home: string;
 
-	private readonly listeners = new Set<(record: LogRecord) => void>();
+	private readonly listeners = new Set<RecordListener>();
 
 	// Prints the console lines, held while a menu asks.
 	private readonly output: Pick<ConsoleOutput, "print">;
@@ -126,15 +135,18 @@ export class Logger {
 
 		try {
 			fs.mkdirSync(path.dirname(file), { recursive: true });
-			this.file = { path: file, fd: fs.openSync(file, "a") };
+			const fd = fs.openSync(file, "a");
+
+			this.file = { path: file, fd, size: fs.fstatSync(fd).size };
 		} catch (error) {
 			this.fileFailed(file, error);
 		}
 	}
 
 	// Calls the listener with each record the logger writes, after hideHome,
-	// so the bridge window can show the log. Returns a call that stops it.
-	onRecord(listener: (record: LogRecord) => void): () => void {
+	// so the bridge window can show the log, and with its place when the
+	// record is in a file. Returns a call that stops it.
+	onRecord(listener: RecordListener): () => void {
 		this.listeners.add(listener);
 
 		return () => this.listeners.delete(listener);
@@ -161,6 +173,30 @@ export class Logger {
 		this.warn("log_file_failed", `Can't write the log file ${file}, so the bridge logs to the console only: ${reason}`, { path: file, reason });
 	}
 
+	// Appends the record to the open file, and gives where its line starts. A
+	// synchronous write, so the lines stay in order and none is lost when the
+	// bridge exits.
+	private writeFile(record: LogRecord): RecordPlace | undefined {
+		if (!this.file) {
+			return undefined;
+		}
+
+		const place = { path: this.file.path, offset: this.file.size };
+
+		try {
+			this.file.size += fs.writeSync(this.file.fd, `${JSON.stringify(record)}\n`);
+
+			return place;
+		} catch (error) {
+			const { path: file, fd } = this.file;
+
+			fs.closeSync(fd);
+			this.fileFailed(file, error);
+
+			return undefined;
+		}
+	}
+
 	// Writes a record at a level chosen at run time, such as an event's level
 	// from describeEvent.
 	log(level: LogLevel, event: string, msg: string, fields?: LogFields): void {
@@ -169,21 +205,9 @@ export class Logger {
 		}
 
 		const record = hideHome(makeRecord(new Date(), level, event, msg, fields), this.home);
+		const place = this.writeFile(record);
 
-		// A synchronous write, so the lines stay in order and none is lost when
-		// the bridge exits.
-		if (this.file) {
-			try {
-				fs.writeSync(this.file.fd, `${JSON.stringify(record)}\n`);
-			} catch (error) {
-				const { path: file, fd } = this.file;
-
-				fs.closeSync(fd);
-				this.fileFailed(file, error);
-			}
-		}
-
-		this.listeners.forEach((listener) => listener(record));
+		this.listeners.forEach((listener) => listener(record, place));
 
 		this.output.print(formatConsole(record), CONSOLE_LEVELS[level].level);
 	}
