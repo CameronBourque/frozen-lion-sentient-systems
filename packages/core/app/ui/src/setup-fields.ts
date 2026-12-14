@@ -46,6 +46,7 @@ const PICK_PROVIDER = "Pick a provider first";
 const PICK_MODEL = "Pick a model first";
 const LOADING = "Reading the provider's models";
 const SET_KEY = "Set a valid API key first";
+const SIGN_IN = "Sign in first";
 
 // The form starts on the applied setup, so Edit changes it, and on a blank
 // choice in API key mode with none. --end-turn-only's setup has no model to
@@ -125,6 +126,10 @@ function modelReason(state: FormState): string | undefined {
 		return SET_KEY;
 	}
 
+	if (provider.signIn !== undefined && !provider.ready.ok) {
+		return SIGN_IN;
+	}
+
 	if (!provider.ready.ok) {
 		return provider.ready.reason;
 	}
@@ -162,8 +167,8 @@ function saveAction({ draft }: FormState, model: SelectField<ModelOption>, setup
 
 // The model field is off with the provider's reason until it is ready and its
 // list has loaded, and the effort field follows the model's. While the key
-// field shows, it stands for the provider's reason, and holds the list's
-// error.
+// field or the sign-in shows, it stands for the provider's reason, and the
+// key field holds the list's error.
 export function formFields(state: FormState, setup: Action): FormFields {
 	const provider = pickedProvider(state);
 	const reason = modelReason(state);
@@ -174,7 +179,7 @@ export function formFields(state: FormState, setup: Action): FormFields {
 
 	return {
 		providers: providersOf(state.modes, state.draft.mode),
-		providerNote: provider === undefined || provider.ready.ok || showsKey(state.draft) ? "" : provider.ready.reason,
+		providerNote: provider === undefined || provider.ready.ok || showsKey(state.draft) || provider.signIn !== undefined ? "" : provider.ready.reason,
 		keyError: showsKey(state.draft) ? keyFailed(state) ?? "" : "",
 		model,
 		effort,
@@ -185,5 +190,19 @@ export function formFields(state: FormState, setup: Action): FormFields {
 // The key field shows once a provider is picked in a mode that plays on its
 // API key, so the user can check the key the provider has, or give one.
 export const showsKey = ({ mode, provider }: Draft): boolean => mode === "api-key" && provider !== "";
+
+// The sign-in for a picked provider that signs in through the browser: its
+// button's label, and whether its plan is signed in already.
+export interface SignInView {
+	provider: Provider;
+	label: string;
+	signedIn: boolean;
+}
+
+export function signInOf(state: Pick<FormState, "modes" | "draft">): SignInView | undefined {
+	const provider = pickedProvider(state);
+
+	return provider?.signIn === undefined ? undefined : { provider: provider.name, label: provider.signIn, signedIn: provider.ready.ok };
+}
 
 export const choiceOf = ({ mode, provider, id, effort }: Draft): SetupChoice => ({ mode, provider, id, effort });

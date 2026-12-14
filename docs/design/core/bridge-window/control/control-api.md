@@ -18,6 +18,7 @@ The token is 32 random hex characters, made on each start, and it never goes int
 | --- | --- | --- |
 | `GET /setup-options` | none | `setupOptions()` |
 | `GET /api-key` | `provider`, such as `?provider=openai` | `apiKey(provider)`, as `{ "key": "..." }` |
+| `GET /sign-in` | none | `keepSignIn()`, as `{ "keep": true }` |
 | `GET /sign-in-options` | `mode` and `provider`, such as `?mode=agent-sdk&provider=anthropic` | `signInOptions({ mode, provider })` |
 | `GET /models` | `mode`, `provider`, and an optional `signIn` | `modelOptions({ mode, provider, signIn })`, which may answer with the list's error |
 
@@ -39,7 +40,7 @@ The token is 32 random hex characters, made on each start, and it never goes int
 | `POST /quit` | none | `quit()`, once the reply has gone out |
 
 - A call replies with the status once it is made, without waiting for a start or a stop to end. The events show the rest.
-- `POST /setup` replies once the setup is checked. `POST /sign-in` replies at once with a refusal, or once the status shows the sign-in waiting, and the log says why a sign-in that ran failed.
+- `POST /setup` replies once the setup is checked. `POST /sign-in` replies at once with a refusal, or once the status shows the sign-in waiting, and the status and the log say why a sign-in that ran failed.
 - A body or a query of the wrong shape, or a value the control layer refuses, gets 400 and `{ "errors": [...] }`, with the message the console gets. A refused setup also names the field each error is about, in `problems`.
 - The zod schemas in `src/control/window/http.ts` check only the shape. A body over 16 KB gets 413.
 - A call that throws gets 500 with its error, and logs `control_request_failed`. The bridge keeps serving.

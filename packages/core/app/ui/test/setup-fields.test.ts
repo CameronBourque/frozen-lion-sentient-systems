@@ -4,7 +4,7 @@ import { describe, expect, test } from "vitest";
 import type { Action } from "../../../bridge/src/control/actions.js";
 import type { ModelOption, RunModeOption } from "../../../bridge/src/model/setup.js";
 import { NO_PRICE } from "../../../bridge/src/config.js";
-import { type Draft, type FormState, type ModelsRead, choiceOf, formFields, modelsQuery, showsKey, startDraft, withEffort, withMode, withModel, withModels, withProvider } from "../src/setup-fields.js";
+import { type Draft, type FormState, type ModelsRead, choiceOf, formFields, modelsQuery, showsKey, signInOf, startDraft, withEffort, withMode, withModel, withModels, withProvider } from "../src/setup-fields.js";
 
 const MODES: RunModeOption[] = [
 	{
@@ -111,6 +111,24 @@ describe("showsKey", () => {
 	});
 });
 
+// The subscription mode with a ChatGPT plan that isn't signed in.
+const NOT_SIGNED_IN: RunModeOption[] = [{ mode: "subscription", label: "Subscription token", providers: [{ name: "openai", ready: { ok: false, reason: "Not signed in to a ChatGPT plan" }, signIn: "Continue with ChatGPT" }] }];
+
+const SUBSCRIPTION: Draft = { ...DRAFT, mode: "subscription" };
+
+describe("signInOf", () => {
+	test("gives the picked provider's sign-in, and whether its plan is signed in", () => {
+		expect(signInOf(state({ draft: SUBSCRIPTION }))).toEqual({ provider: "openai", label: "Sign in with ChatGPT", signedIn: true });
+		expect(signInOf(state({ modes: NOT_SIGNED_IN, draft: SUBSCRIPTION }))).toEqual({ provider: "openai", label: "Continue with ChatGPT", signedIn: false });
+	});
+
+	test("gives none for a provider with no sign-in, or none picked", () => {
+		expect(signInOf(state())).toBeUndefined();
+		expect(signInOf(state({ draft: { ...SUBSCRIPTION, provider: "google" } }))).toBeUndefined();
+		expect(signInOf(state({ draft: { ...SUBSCRIPTION, provider: "" } }))).toBeUndefined();
+	});
+});
+
 describe("modelsQuery", () => {
 	test("asks for a ready provider's models in the draft's mode", () => {
 		expect(modelsQuery(state())).toBe("mode=api-key&provider=openai");
@@ -153,6 +171,15 @@ describe("formFields", () => {
 		expect(reasonOf(fields.effort)).toBe("google has no plan");
 		expect(fields.save).toEqual({ acts: false, reason: "google has no plan" });
 		expect(fields.keyError).toBe("");
+	});
+
+	test("a provider that isn't signed in asks for the sign-in, which stands for its note", () => {
+		const fields = formFields(state({ modes: NOT_SIGNED_IN, draft: { ...SUBSCRIPTION, id: "", effort: "" }, models: undefined }), ACTS);
+
+		expect(fields.providerNote).toBe("");
+		expect(reasonOf(fields.model)).toBe("Sign in first");
+		expect(reasonOf(fields.effort)).toBe("Sign in first");
+		expect(fields.save).toEqual({ acts: false, reason: "Sign in first" });
 	});
 
 	test("a provider with no API key asks for one, and the key field stands for its note", () => {

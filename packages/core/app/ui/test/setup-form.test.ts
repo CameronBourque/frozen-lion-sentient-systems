@@ -45,6 +45,7 @@ beforeEach(() => {
 		"/models": () => Response.json(MODELS),
 		"/setup": () => Response.json({}),
 		"/api-key": (init) => init?.method === "POST" ? Response.json({}) : Response.json({ key: "sk-saved" }),
+		"/sign-in": (init) => init?.method === "POST" ? Response.json({}) : Response.json({ keep: false }),
 	};
 	request = vi.fn<BridgeRequest>(async (path, init) => answers[path.split("?")[0]](init));
 	document.body.innerHTML = "";
@@ -399,5 +400,51 @@ describe("setupForm", () => {
 		form.open();
 
 		expect(button("Save").title).toBe("The bridge hasn't sent its status yet");
+	});
+
+	describe("sign-in", () => {
+		const NOT_SIGNED_IN = { name: "openai" as const, ready: { ok: false as const, reason: "Not signed in to a ChatGPT plan" }, signIn: "Continue with ChatGPT" };
+		const PLAN: Partial<RunStatus> = { mode: "subscription", model: { provider: "openai", id: "gpt-5", effort: "high", priced: false } };
+
+		const signInRow = (): HTMLElement => button("Continue with ChatGPT").closest(".field")!;
+
+		beforeEach(() => {
+			answers["/setup-options"] = () => Response.json([MODES[0], { ...MODES[1], providers: [NOT_SIGNED_IN] }]);
+		});
+
+		test("shows the sign-in in place of the provider's note, and asks for it before the models", async () => {
+			await openForm(PLAN);
+
+			expect(signInRow().hidden).toBe(false);
+			expect(keyInput().closest("label")!.hidden).toBe(true);
+			expect(noteOf("provider")).toBe("");
+			expect(options("model")).toEqual(["Sign in first"]);
+			expect(paths()).toEqual(["/setup-options", "/sign-in"]);
+		});
+
+		test("reads the run modes and the models once a sign-in that waited ends", async () => {
+			await openForm(PLAN);
+			button("Continue with ChatGPT").click();
+			show({ ...PLAN, signIn: { state: "waiting" } });
+			answers["/setup-options"] = () => Response.json(MODES.map((mode) => mode.mode === "subscription" ? { ...mode, providers: [{ ...NOT_SIGNED_IN, ready: { ok: true } }] } : mode));
+			show({ ...PLAN, signIn: { state: "none" } });
+			await settle();
+
+			expect(posted()).toEqual([{ provider: "openai", keep: false }]);
+			expect(paths().slice(-2)).toEqual(["/setup-options", "/models?mode=subscription&provider=openai"]);
+			expect(select("model").value).toBe("gpt-5");
+			expect(button("Sign in again")).toBeDefined();
+		});
+
+		test("reads nothing again when a status that didn't wait comes", async () => {
+			await openForm(PLAN);
+
+			const before = paths().length;
+
+			show({ ...PLAN, signIn: { state: "none" } });
+			await settle();
+
+			expect(paths()).toHaveLength(before);
+		});
 	});
 });

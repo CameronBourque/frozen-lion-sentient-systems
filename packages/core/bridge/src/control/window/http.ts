@@ -49,7 +49,7 @@ const API_KEY_BODY = z.strictObject({ provider: z.enum(PROVIDER_NAMES), key: z.s
 const CONNECTION_BODY = z.strictObject({ kind: z.enum(["agent", "mcp"]) });
 const SIGN_IN_BODY = z.strictObject({ provider: z.enum(PROVIDER_NAMES), keep: z.boolean() });
 
-export type ControlCalls = Pick<Control, "status" | "onStatus" | "start" | "stop" | "pause" | "resume" | "quit" | "setLimits" | "useConfigValue" | "setupOptions" | "apiKey" | "signInOptions" | "modelOptions" | "applySetup" | "setApiKey" | "connect" | "toMainMenu" | "signIn">;
+export type ControlCalls = Pick<Control, "status" | "onStatus" | "start" | "stop" | "pause" | "resume" | "quit" | "setLimits" | "useConfigValue" | "setupOptions" | "apiKey" | "keepSignIn" | "signInOptions" | "modelOptions" | "applySetup" | "setApiKey" | "connect" | "toMainMenu" | "signIn">;
 
 export interface ControlHttp {
 	ready: string;
@@ -147,7 +147,7 @@ function read<T>(schema: z.ZodType<T>, call: (input: T) => unknown): Route {
 async function startSignIn(control: ControlCalls, { provider, keep }: z.infer<typeof SIGN_IN_BODY>): Promise<CallResult> {
 	const signing = control.signIn(provider, { keep });
 
-	return control.status().signIn === "waiting" ? undefined : signing;
+	return control.status().signIn.state === "waiting" ? undefined : signing;
 }
 
 // Each route by its method and path. A quit waits for its reply to go out,
@@ -160,6 +160,7 @@ function controlRoutes(control: ControlCalls, feed: Feed): Record<string, Route>
 		"GET /events": (_body, res) => streamEvents(control, feed, res),
 		"GET /setup-options": read(NO_BODY, () => control.setupOptions()),
 		"GET /api-key": read(PROVIDER_QUERY, ({ provider }) => ({ key: control.apiKey(provider) })),
+		"GET /sign-in": read(NO_BODY, () => ({ keep: control.keepSignIn() })),
 		"GET /sign-in-options": read(PICKED_QUERY, (picked) => control.signInOptions(picked)),
 		"GET /models": read(LISTED_QUERY, (listed) => control.modelOptions(listed)),
 		"POST /setup": command(control, SETUP_BODY, ({ save = false, ...choice }) => control.applySetup(choice, { save })),

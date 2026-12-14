@@ -126,3 +126,24 @@
 	background: transparent;
 	color: var(--gold);
 }
+
+/* The sign-in button with the keep checkbox beside it. */
+.sign-in-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 12px;
+}
+
+/* The checkbox sits before its label, at its own width, as a run mode's
+   radio does. */
+.keep-sign-in {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.keep-sign-in input {
+	width: auto;
+	margin: 0;
+}

@@ -61,8 +61,14 @@ export type GameLink = "connected" | "disconnected";
 export type ConnectionKind = "agent" | "mcp";
 export type Connection = ConnectionKind | "none";
 
-// waiting while a plan's sign-in runs, which may wait on the browser.
-export type SignInState = "none" | "waiting";
+// The last sign-in to a plan: waiting while it runs, which may wait on the
+// browser, and failed with its provider and reason when it failed, so a front
+// end that got its reply before the browser shows why. none before any, and
+// after one that worked.
+export type SignInState =
+	| { state: "none" }
+	| { state: "waiting" }
+	| { state: "failed"; provider: Provider; error: string };
 
 // model and mode are the applied setup's, and undefined until one is applied.
 // priced says whether the model has a price, since a cost limit counts only
@@ -96,21 +102,22 @@ export type ApplySetupResult =
 // nothing while its action in the status doesn't act. Each call that can refuse
 // returns a ControlResult with the action's reason. The option reads,
 // setupOptions, signInOptions, and modelOptions, give the menus and the form
-// their choices, and apiKey the key that a provider plays on. modelOptions
-// reads from the lists that applySetup checks against too. connect chooses who
-// plays the turns, and toMainMenu chooses none, and both keep the applied
-// setup. applySetup checks a choice and applies it for the next start, and
-// saves its model to the config file with save, and its provider's held key.
-// setApiKey holds a key for the session, as the setup action allows. setLimits
-// saves its values with save. signIn saves keep to the config file, then signs
-// in to the provider's plan. It refuses before it waits, and logs why a sign-in
-// that ran failed. start plays the applied setup. pause holds a run that plays,
-// and resume plays a paused one on. stop resolves once the run has stopped.
-// quit stops the run, then exits the bridge. onEvent passes the core mod's
-// events to the run's turns. onStatus calls the listener with the status on
-// each change, and returns a call that stops it. setLimits and useConfigValue
-// set the limits for the session, as limits.ts says. ready marks the front end
-// attached, and does nothing after the launch.
+// their choices, apiKey the key that a provider plays on, and keepSignIn the
+// saved answer to keeping a plan's sign-in. modelOptions reads from the lists
+// that applySetup checks against too. connect chooses who plays the turns, and
+// toMainMenu chooses none, and both keep the applied setup. applySetup checks a
+// choice and applies it for the next start, and saves its model to the config
+// file with save, and its provider's held key. setApiKey holds a key for the
+// session, as the setup action allows. setLimits saves its values with save.
+// signIn saves keep to the config file, then signs in to the provider's plan.
+// It refuses before it waits, and logs why a sign-in that ran failed. start
+// plays the applied setup. pause holds a run that plays, and resume plays a
+// paused one on. stop resolves once the run has stopped. quit stops the run,
+// then exits the bridge. onEvent passes the core mod's events to the run's
+// turns. onStatus calls the listener with the status on each change, and
+// returns a call that stops it. setLimits and useConfigValue set the limits for
+// the session, as limits.ts says. ready marks the front end attached, and does
+// nothing after the launch.
 export interface Control extends Pick<SessionLimits, "useConfigValue"> {
 	setLimits: (changes: LimitChanges, options: { save: boolean }) => ControlResult;
 	ready: () => void;
@@ -126,6 +133,7 @@ export interface Control extends Pick<SessionLimits, "useConfigValue"> {
 	signIn: (provider: Provider, options: { keep: boolean }) => Promise<ControlResult>;
 	setupOptions: () => RunModeOption[];
 	apiKey: (provider: Provider) => string;
+	keepSignIn: () => boolean;
 	signInOptions: (picked: Pick<ListedFor, "mode" | "provider">) => Promise<SignInOption[]>;
 	modelOptions: ModelList;
 	status: () => RunStatus;
@@ -164,7 +172,7 @@ export function createControl(context: ControlContext): Control {
 	let applied = started.endTurnOnly ? endTurnsOnly(context) : undefined;
 	// While a setup is checked.
 	let checking = false;
-	let signInState: SignInState = "none";
+	let signInState: SignInState = { state: "none" };
 	let phase: RunPhase = "idle";
 	let session: BridgeSession = "launching";
 	let connection: Connection = "none";
@@ -540,14 +548,14 @@ export function createControl(context: ControlContext): Control {
 			return { ok: false, errors: [noPlanReason(provider)] };
 		}
 
-		signInState = "waiting";
+		signInState = { state: "waiting" };
 		changed();
 
 		const result = await signInToPlan({ config, path: started.path, providers: context.providers, logger }, provider, keep);
 
 		// A sign-in, even one that fails, may change the tokens a list needs.
 		lists.forget();
-		signInState = "none";
+		signInState = result.ok ? { state: "none" } : { state: "failed", provider, error: result.errors.join(" ") };
 		changed();
 
 		return result;
@@ -604,10 +612,12 @@ export function createControl(context: ControlContext): Control {
 
 	// The setup module's options, with the config file and the providers.
 	// apiKey gives the key in the config in memory, which holds a held key and
-	// one from the environment too.
-	const options: Pick<Control, "setupOptions" | "apiKey" | "signInOptions" | "modelOptions"> = {
+	// one from the environment too. keepSignIn reads a blank answer as no, as
+	// the console's question starts on No.
+	const options: Pick<Control, "setupOptions" | "apiKey" | "keepSignIn" | "signInOptions" | "modelOptions"> = {
 		setupOptions: () => setupOptions(config, context.providers),
 		apiKey: (provider) => config.providers[provider]?.apiKey ?? "",
+		keepSignIn: () => config.keepPlanSignIn === true,
 		signInOptions: ({ mode, provider }) => signInOptions(config, context.providers, mode, provider),
 		modelOptions: lists.read,
 	};

@@ -78,7 +78,7 @@ describe("showStatus", () => {
 	});
 
 	test("offers a key whose action acts by the status's actions, not the phase", () => {
-		const actions = { ...actionsFor({ session: "ready", connection: "agent", phase: "running", setup: "applied", signIn: "none" }), limits: { acts: false as const, reason: "test" } };
+		const actions = { ...actionsFor({ session: "ready", connection: "agent", phase: "running", setup: "applied", signIn: { state: "none" } }), limits: { acts: false as const, reason: "test" } };
 
 		expect(lines(runStatus({ actions }))[3]).toBe("[x] Stop   [space] Pause   [enter] Status   [q] Quit");
 	});
