@@ -34,7 +34,7 @@ const runScreen = pageElement("run-screen");
 // so the feed is drawn once.
 const setScreen = showScreens({ none: pageElement("main-menu"), agent: runScreen, mcp: runScreen });
 const setMainMenu = showMainMenu(pageElement("main-menu"), request);
-const fields = pageElement("status");
+const header = { fields: pageElement("status"), links: pageElement("links") };
 const setRunButtons = showRunButtons(pageElement("run-buttons"), request);
 const connection = connectionFrame(document, request);
 const feedRoot = pageElement("feed");
@@ -50,7 +50,7 @@ const feed = showFeed(feedRoot, request);
 const statusViews: ((status: RunStatus) => void)[] = [
 	setScreen,
 	setMainMenu,
-	(status) => showHeader(fields, status),
+	(status) => showHeader(header, status),
 	setRunButtons,
 	setSidebar,
 	setup.setStatus,

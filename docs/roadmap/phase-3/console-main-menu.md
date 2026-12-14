@@ -11,7 +11,7 @@ Let the console choose the built-in agent or MCP, and show the MCP screens. Part
 
    The screen lists the clients that read the shown shape.
 
-   Enter goes on to the log lines with a header of the turn and the game link. The footer has `c` for the configuration, the scroll keys, and `q`. Commit: `feat(core): show the MCP screens in the console`.
+   Enter goes on to the log lines with a header of the turn, and a line for each of the summary's links that is down. The footer has `c` for the configuration, the scroll keys, and `q`. Commit: `feat(core): show the MCP screens in the console`.
 3. **Esc.** Esc on the stopped screen and in MCP returns to the **Main menu**. While a run plays, Esc does nothing. Commit: `feat(core): return to the console main menu with Esc`.
 4. **Drop `--mcp`.** The **Main menu** chooses MCP, so remove `--mcp` from `parseArgs` in `src/load-config.ts`, with its warning with `--end-turn-only`. Remove the `mcp` script in `packages/core/bridge/package.json`, and the paths that use the flag in `frontEnd` and `setUpAtLaunch`.
 

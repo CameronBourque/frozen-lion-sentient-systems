@@ -1,4 +1,5 @@
-/* The header: the title, the status summary's fields, and the run buttons.
+/* The header: the title, the status summary's fields, the links that are
+   down, and the run buttons.
    docs/design/core/bridge-window/page/header.md has it. */
 
 header {
@@ -35,6 +36,19 @@ h1 {
 .field.reached dd {
 	color: var(--reached);
 	font-weight: 600;
+}
+
+/* A line for each link that can't be reached, in the warning color of the
+   feed's warnings. */
+#links {
+	margin: 8px 0 0;
+	padding: 0;
+	list-style: none;
+	color: var(--gold);
+}
+
+#links:empty {
+	display: none;
 }
 
 #run-buttons {

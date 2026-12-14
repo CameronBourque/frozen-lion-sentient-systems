@@ -5,7 +5,7 @@ What the front ends show of the status, as parts that the console and the window
 `summarize` in `src/control/status-summary.ts` turns a [status](README.md#calls) into these parts:
 
 - **Connection.** Who plays the turns, as the [connection](session.md#connection) says.
-- **Game.** Whether the game's tuner is connected, from the status's game link.
+- **Links.** One part for each link that is down, the game first: the game while its tuner is disconnected, from the status's [game link](session.md), and the model while a failed call [waits](session.md#model-link) to be made again, with its reason, its next call, and whether a pause holds it. None while both answer.
 - **Agents.** The model's id, or "end turn only", or "no model" when agents can't play.
 - **Phase.** The run's phase, or "checking setup" in its place while a setup is checked, since no start acts until the check ends.
 - **Turn.** The last game turn a turn signal named, and none until one does.
@@ -30,6 +30,7 @@ Each front end decides its own layout from the parts, such as the console's [sta
 
 | Decision | Reason |
 | --- | --- |
+| The links are one part, a list of the ones that are down | Each front end shows a link only while it is down, and both links say the same kind of thing, so one list draws them in order. A part for each would make every front end check each one |
 | One summary for every front end, and a layout in each | The console's line, the full-screen console's header, and the window's header show the same facts in different space. Rules kept in each would drift, so a cost could show in one and not another |
 | The summary gives numbers, not text | The window marks a reached limit with color, and the console with words. Each front end writes the parts its own way, with the shared amount formats |
 | The cost shows by what the session counted and the cost limit, not by the run mode | The Agent SDK mode has a price with an API key and none on a plan, so the mode doesn't say whether a dollar counts. A cost limit with no price still shows, so the user sees it can't stop the run |
