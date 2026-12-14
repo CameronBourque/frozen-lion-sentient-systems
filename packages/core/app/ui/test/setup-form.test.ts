@@ -36,16 +36,17 @@ let root: HTMLElement;
 let feed: HTMLElement;
 let opener: HTMLButtonElement;
 let request: ReturnType<typeof vi.fn<BridgeRequest>>;
-// The answer to each path, without its query, or the error a request throws.
-let answers: Record<string, () => Response | Promise<Response>>;
+// The answer to each path, without its query, by the request.
+let answers: Record<string, (init?: RequestInit) => Response | Promise<Response>>;
 
 beforeEach(() => {
 	answers = {
 		"/setup-options": () => Response.json(MODES),
 		"/models": () => Response.json(MODELS),
 		"/setup": () => Response.json({}),
+		"/api-key": (init) => init?.method === "POST" ? Response.json({}) : Response.json({ key: "sk-saved" }),
 	};
-	request = vi.fn<BridgeRequest>(async (path) => answers[path.split("?")[0]]());
+	request = vi.fn<BridgeRequest>(async (path, init) => answers[path.split("?")[0]](init));
 	document.body.innerHTML = "";
 	feed = document.createElement("main");
 	root = document.createElement("section");
@@ -87,13 +88,15 @@ const errorOf = (name: string): string => select(name).parentElement!.querySelec
 
 const noteOf = (name: string): string => select(name).parentElement!.querySelector(".field-note")!.textContent;
 
+const keyInput = (): HTMLInputElement => root.querySelector('input[name="apiKey"]')!;
+
 const refusal = (): string => root.querySelector(".refusal")!.textContent;
 
 const paths = (): string[] => request.mock.calls.map(([path]) => path);
 
 const posted = (): unknown[] => request.mock.calls.filter(([, init]) => init?.method === "POST").map(([, init]) => JSON.parse(init?.body as string) as unknown);
 
-const APPLIED: Partial<RunStatus> = { mode: "api-key", model: { provider: "openai", id: "gpt-5", effort: "high" } };
+const APPLIED: Partial<RunStatus> = { mode: "api-key", model: { provider: "openai", id: "gpt-5", effort: "high", priced: true } };
 
 describe("setupForm", () => {
 	test("stays hidden until it opens", () => {
@@ -106,7 +109,7 @@ describe("setupForm", () => {
 
 		expect(root.hidden).toBe(false);
 		expect(feed.inert).toBe(true);
-		expect(paths()).toEqual(["/setup-options", "/models?mode=api-key&provider=openai"]);
+		expect(paths()).toEqual(["/api-key?provider=openai", "/setup-options", "/models?mode=api-key&provider=openai"]);
 		expect(radio("api-key").checked).toBe(true);
 		expect(document.activeElement).toBe(radio("api-key"));
 		expect(select("provider").value).toBe("openai");
@@ -145,12 +148,12 @@ describe("setupForm", () => {
 		expect(select("model").disabled).toBe(true);
 		expect(options("model")).toEqual(["google has no API key"]);
 		expect(select("effort").title).toBe("google has no API key");
-		expect(paths()).toEqual(["/setup-options"]);
+		expect(paths()).toEqual(["/setup-options", "/api-key?provider=google"]);
 	});
 
 	test("shows the reason, not a blank field, for a model kept while the provider isn't ready", async () => {
 		answers["/setup-options"] = () => Response.json([MODES[0], { ...MODES[1], providers: [{ name: "google", ready: { ok: false, reason: "google has no plan" } }] }]);
-		await openForm({ mode: "api-key", model: { provider: "google", id: "gemini-3", effort: "low" } });
+		await openForm({ mode: "api-key", model: { provider: "google", id: "gemini-3", effort: "low", priced: true } });
 
 		expect(select("model").value).toBe("");
 		expect(select("model").selectedOptions[0].textContent).toBe("google has no API key");
@@ -272,6 +275,79 @@ describe("setupForm", () => {
 		await pick("effort", "low");
 
 		expect(errorOf("model")).toBe("");
+	});
+
+	test("shows the API key only in API key mode", async () => {
+		await openForm(APPLIED);
+
+		expect(keyInput().closest("label")!.hidden).toBe(false);
+		expect(keyInput().value).toBe("sk-saved");
+
+		radio("subscription").click();
+		await settle();
+
+		expect(keyInput().closest("label")!.hidden).toBe(true);
+	});
+
+	test("a new key reads the provider's readiness and its models again", async () => {
+		await openForm();
+		await pick("provider", "google");
+		answers["/setup-options"] = () => Response.json([{ ...MODES[0], providers: [{ name: "google", ready: { ok: true } }] }, MODES[1], MODES[2]]);
+		keyInput().value = "google-key";
+		keyInput().dispatchEvent(new Event("change"));
+		await settle();
+		await settle();
+
+		expect(paths().slice(-3)).toEqual(["/api-key", "/setup-options", "/models?mode=api-key&provider=google"]);
+		expect(select("model").disabled).toBe(false);
+		expect(noteOf("provider")).toBe("");
+	});
+
+	test("Save sends a changed key before the setup", async () => {
+		await openForm(APPLIED);
+		keyInput().value = "sk-new";
+		root.querySelector("form")!.requestSubmit();
+		await settle();
+		await settle();
+
+		expect(posted()).toEqual([{ provider: "openai", key: "sk-new" }, { mode: "api-key", provider: "openai", id: "gpt-5", effort: "high", save: true }]);
+	});
+
+	test("Save stops at a refused key", async () => {
+		answers["/api-key"] = (init) => init?.method === "POST" ? Response.json({ errors: ["The API key for openai is empty"] }, { status: 400 }) : Response.json({ key: "sk-saved" });
+		await openForm(APPLIED);
+		keyInput().value = " ";
+		root.querySelector("form")!.requestSubmit();
+		await settle();
+
+		expect(posted()).toEqual([{ provider: "openai", key: "" }]);
+		expect(root.hidden).toBe(false);
+	});
+
+	test("drops the new key's run modes when the form closed first", async () => {
+		const late = Promise.withResolvers<Response>();
+
+		await openForm(APPLIED);
+		answers["/setup-options"] = () => late.promise;
+		keyInput().value = "sk-new";
+		keyInput().dispatchEvent(new Event("change"));
+		await settle();
+		button("Cancel").click();
+		late.resolve(Response.json([]));
+		await settle();
+
+		expect(paths().at(-1)).toBe("/setup-options");
+	});
+
+	test("says why the run modes couldn't be read after a new key", async () => {
+		await openForm(APPLIED);
+		answers["/setup-options"] = () => new Response("", { status: 503 });
+		keyInput().value = "sk-new";
+		keyInput().dispatchEvent(new Event("change"));
+		await settle();
+		await settle();
+
+		expect(refusal()).toBe("The bridge answered 503 to GET /setup-options");
 	});
 
 	test("Cancel and Esc close the form with nothing posted", async () => {

@@ -23,6 +23,7 @@ The window shows them in the [sidebar's **Limits** frame](../page/frames.md#limi
 - **Values.** `shownValue` writes a session limit as its count against the limit, such as `5 of 8`, a turn limit as its value, and "no limit" for -1. The status counts only the session limits, so the counts say which limits count over the session.
 - **Typed values.** `typedValue` reads blank as no limit, and drops commas and a leading `$`, so a value can be typed as it shows.
 - **Rules.** Each row has a rule that says which values the limit takes: a whole number above 0 for the turn count and the tokens, or a dollar amount above 0 for the costs. `refusalText` shows a refused value as its limit's rule, once per rule. `limitOf` names the limit an error is about.
+- **Cost limits.** Each row says whether it counts dollars. `limitAppliesTo(name, priced)` leaves out the cost limits while the status's applied model has no price, or none is applied, so both front ends list only the limits that can stop a run.
 
 The file imports only `src/unset.ts`, `src/control/amounts.ts`, and types, so the window's page can bundle it.
 
@@ -60,6 +61,7 @@ The window's [header](../page/header.md) and the [console](../console.md)'s stat
 
 | Decision | Reason |
 | --- | --- |
+| The front ends leave out the cost limits while the applied model has no price | A cost limit counts what the price gives, so with none it never stops a run, as `spend_warning` says. The price decides it, not the run mode, since a model in API key mode may have no price either |
 | Limits set in the window or the console are overrides in memory unless the user saves them | An experiment in one session doesn't change the next, and a value the user settles on is saved with no hand edit. The window marks each override, so a lost one is no surprise |
 | A saved value keeps counting from when it was set | The save changes where the value lives, not the user's intent. A save that restarted the count would give the session more turns or spend than the user set |
 | A save that fails still applies the value | The user asked for the limit now. A read-only config file shouldn't leave the run without the limit, so the value holds for the session and the warning says why it didn't save |

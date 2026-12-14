@@ -33,6 +33,7 @@ const LIMIT_FIELDS = Object.fromEntries(LIMIT_NAMES.map((name) => [name, z.numbe
 const LIMITS_BODY = z.strictObject({ ...LIMIT_FIELDS, save: z.boolean().optional() });
 const LIMIT_NAME_BODY = z.strictObject({ name: z.enum(LIMIT_NAMES) });
 const PICKED_QUERY = z.strictObject({ mode: z.enum(RUN_MODE_NAMES), provider: z.enum(PROVIDER_NAMES) });
+const PROVIDER_QUERY = z.strictObject({ provider: z.enum(PROVIDER_NAMES) });
 const LISTED_QUERY = PICKED_QUERY.extend({ signIn: z.enum(SIGN_IN_CHOICES).optional() });
 // No provider or model picked is a value that checkSetup refuses with its
 // field, so the form can show it there.
@@ -48,7 +49,7 @@ const API_KEY_BODY = z.strictObject({ provider: z.enum(PROVIDER_NAMES), key: z.s
 const CONNECTION_BODY = z.strictObject({ kind: z.enum(["agent", "mcp"]) });
 const SIGN_IN_BODY = z.strictObject({ provider: z.enum(PROVIDER_NAMES), keep: z.boolean() });
 
-export type ControlCalls = Pick<Control, "status" | "onStatus" | "start" | "stop" | "pause" | "resume" | "quit" | "setLimits" | "useConfigValue" | "setupOptions" | "signInOptions" | "modelOptions" | "applySetup" | "setApiKey" | "connect" | "toMainMenu" | "signIn">;
+export type ControlCalls = Pick<Control, "status" | "onStatus" | "start" | "stop" | "pause" | "resume" | "quit" | "setLimits" | "useConfigValue" | "setupOptions" | "apiKey" | "signInOptions" | "modelOptions" | "applySetup" | "setApiKey" | "connect" | "toMainMenu" | "signIn">;
 
 export interface ControlHttp {
 	ready: string;
@@ -158,6 +159,7 @@ function controlRoutes(control: ControlCalls, feed: Feed): Record<string, Route>
 		"GET /status": (_body, res) => sendJson(res, 200, control.status()),
 		"GET /events": (_body, res) => streamEvents(control, feed, res),
 		"GET /setup-options": read(NO_BODY, () => control.setupOptions()),
+		"GET /api-key": read(PROVIDER_QUERY, ({ provider }) => ({ key: control.apiKey(provider) })),
 		"GET /sign-in-options": read(PICKED_QUERY, (picked) => control.signInOptions(picked)),
 		"GET /models": read(LISTED_QUERY, (listed) => control.modelOptions(listed)),
 		"POST /setup": command(control, SETUP_BODY, ({ save = false, ...choice }) => control.applySetup(choice, { save })),

@@ -150,7 +150,7 @@ describe("showStatus", () => {
 			runStatus({ phase: "idle", setup: "none", model: undefined, mode: undefined }),
 			runStatus({ phase: "idle", setup: "checking", model: undefined, mode: undefined }),
 			runStatus({ phase: "idle" }),
-			runStatus({ phase: "idle", model: { provider: "openai", id: "model-b", effort: "" } }),
+			runStatus({ phase: "idle", model: { provider: "openai", id: "model-b", effort: "", priced: true } }),
 		];
 
 		expect(printed(statuses).map((text) => text.split("\n")[1])).toEqual([

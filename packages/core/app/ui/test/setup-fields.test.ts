@@ -4,7 +4,7 @@ import { describe, expect, test } from "vitest";
 import type { Action } from "../../../bridge/src/control/actions.js";
 import type { ModelOption, RunModeOption } from "../../../bridge/src/model/setup.js";
 import { NO_PRICE } from "../../../bridge/src/config.js";
-import { type Draft, type FormState, type ModelsRead, choiceOf, formFields, modelsQuery, startDraft, withEffort, withMode, withModel, withModels, withProvider } from "../src/setup-fields.js";
+import { type Draft, type FormState, type ModelsRead, choiceOf, formFields, modelsQuery, showsKey, startDraft, withEffort, withMode, withModel, withModels, withProvider } from "../src/setup-fields.js";
 
 const MODES: RunModeOption[] = [
 	{
@@ -37,14 +37,14 @@ const reasonOf = (action: Action): string | undefined => action.acts ? undefined
 
 describe("startDraft", () => {
 	test("starts on the applied setup", () => {
-		expect(startDraft({ model: { provider: "openai", id: "gpt-5", effort: "high" }, mode: "subscription" })).toEqual({ ...DRAFT, mode: "subscription" });
+		expect(startDraft({ model: { provider: "openai", id: "gpt-5", effort: "high", priced: true }, mode: "subscription" })).toEqual({ ...DRAFT, mode: "subscription" });
 	});
 
 	test("starts blank in API key mode with no setup, or with --end-turn-only's", () => {
 		const blank = { mode: "api-key", provider: "", id: "", effort: "" };
 
 		expect(startDraft({ model: undefined, mode: undefined })).toEqual(blank);
-		expect(startDraft({ model: { provider: "", id: "", effort: "" }, mode: "end-turn-only" })).toEqual(blank);
+		expect(startDraft({ model: { provider: "", id: "", effort: "", priced: true }, mode: "end-turn-only" })).toEqual(blank);
 	});
 });
 
@@ -90,6 +90,17 @@ describe("draft changes", () => {
 
 	test("the choice is the draft's fields", () => {
 		expect(choiceOf(DRAFT)).toEqual({ mode: "api-key", provider: "openai", id: "gpt-5", effort: "high" });
+	});
+});
+
+describe("showsKey", () => {
+	test("shows the key once a provider is picked in API key mode", () => {
+		expect(showsKey(DRAFT)).toBe(true);
+	});
+
+	test("shows no key with no provider, or in a plan mode", () => {
+		expect(showsKey({ ...DRAFT, provider: "" })).toBe(false);
+		expect(showsKey({ ...DRAFT, mode: "subscription" })).toBe(false);
 	});
 });
 

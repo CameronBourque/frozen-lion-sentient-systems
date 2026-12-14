@@ -1,5 +1,5 @@
 // The setup form, which covers the feed while it is open: the run mode, the
-// provider, the model, and the effort, with Save and Cancel.
+// provider, its API key, the model, and the effort, with Save and Cancel.
 // docs/design/core/bridge-window/page/setup-form.md has the design.
 
 import type { Action } from "../../../bridge/src/control/actions.js";
@@ -9,7 +9,8 @@ import type { RunMode } from "../../../bridge/src/model/run-modes.js";
 import type { ModelOptions, RunModeOption } from "../../../bridge/src/model/setup.js";
 import { actionButton } from "./action-button.js";
 import { type BridgeRequest, postCall, read } from "./bridge.js";
-import { type Draft, type FormFields, type ModelsRead, choiceOf, formFields, modelsQuery, startDraft, withEffort, withMode, withModel, withModels, withProvider } from "./setup-fields.js";
+import { keyField } from "./key-field.js";
+import { type Draft, type FormFields, type ModelsRead, choiceOf, formFields, modelsQuery, showsKey, startDraft, withEffort, withMode, withModel, withModels, withProvider } from "./setup-fields.js";
 
 export interface SetupForm {
 	open(): void;
@@ -105,6 +106,9 @@ export function setupForm(root: HTMLElement, covered: HTMLElement, request: Brid
 		model: selectField(document, "model", "Model"),
 		effort: selectField(document, "effort", "Effort"),
 	};
+	// A new key makes the provider ready, so the form reads the run modes and
+	// the models again.
+	const key = keyField(document, request, () => keySet());
 	const save = actionButton(document, "Save");
 	const cancel = textElement(document, "button", "", "Cancel") as HTMLButtonElement;
 	let status: RunStatus | undefined;
@@ -119,6 +123,7 @@ export function setupForm(root: HTMLElement, covered: HTMLElement, request: Brid
 
 	const clearErrors = (): void => {
 		refusal.textContent = "";
+		key.clearError();
 		Object.values(fields).forEach(({ error }) => {
 			error.textContent = "";
 		});
@@ -139,6 +144,7 @@ export function setupForm(root: HTMLElement, covered: HTMLElement, request: Brid
 		radios.querySelectorAll("input").forEach((radio) => {
 			radio.checked = radio.value === draft.mode;
 		});
+		key.show(showsKey(draft) ? draft.provider as Provider : undefined);
 		drawFields(formFields({ modes, draft, models }, setupAction()));
 	};
 
@@ -203,14 +209,37 @@ export function setupForm(root: HTMLElement, covered: HTMLElement, request: Brid
 		radios.querySelector<HTMLInputElement>("input:checked")?.focus();
 	};
 
-	// The bridge checks the choice again, and names the field each refusal is
-	// about.
+	const keySet = async (): Promise<void> => {
+		const result = await read<RunModeOption[]>(request, "/setup-options");
+
+		if (root.hidden) {
+			return;
+		}
+
+		if (!result.ok) {
+			refusal.textContent = result.error;
+
+			return;
+		}
+
+		modes = result.value;
+		asked = undefined;
+		void loadModels();
+		draw();
+	};
+
+	// A changed key goes first, so the saved setup plays on it. The bridge
+	// checks the choice again, and names the field each refusal is about.
 	const send = async (): Promise<void> => {
 		if (save.button.disabled) {
 			return;
 		}
 
 		clearErrors();
+
+		if (!await key.apply()) {
+			return;
+		}
 
 		const { errors, problems } = await postCall(request, "/setup", { ...choiceOf(draft), save: true });
 
@@ -255,7 +284,7 @@ export function setupForm(root: HTMLElement, covered: HTMLElement, request: Brid
 
 	buttons.className = "form-buttons";
 	buttons.append(save.button, cancel);
-	form.append(textElement(document, "h2", "", "Set up the built-in agent"), modeSet, ...Object.values(fields).map(({ wrap }) => wrap), refusal, buttons);
+	form.append(textElement(document, "h2", "", "Set up the built-in agent"), modeSet, fields.provider.wrap, key.wrap, fields.model.wrap, fields.effort.wrap, refusal, buttons);
 	root.classList.add("setup-form");
 	root.tabIndex = -1;
 	root.hidden = true;
@@ -269,6 +298,7 @@ export function setupForm(root: HTMLElement, covered: HTMLElement, request: Brid
 			asked = undefined;
 			draft = startDraft(status ?? { model: undefined, mode: undefined });
 			radios.replaceChildren();
+			key.reset();
 			clearErrors();
 			draw();
 			root.hidden = false;

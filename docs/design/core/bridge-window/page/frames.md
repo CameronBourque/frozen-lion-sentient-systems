@@ -39,6 +39,8 @@ The button follows the setup action, so it is off with the action's reason, such
 
 `limitsFrame` in `ui/src/limits-frame.ts` lists each [limit](../control/limits.md) in the order of the [limit rows](../control/limits.md#limit-rows), with the label and the value that the console's **Limits** menu shows. The value sits under the label, since the sidebar is too narrow for both on one line.
 
+The list and the form leave out the [cost limits](../control/limits.md#limit-rows) while the applied model has no price.
+
 - **Values.** A session limit shows its count against the limit, such as `5 of 8`, a turn limit shows its value, and a limit with none shows "no limit".
 - **Overrides.** A limit set for this session is marked "set for this session" under its value, as the console marks its row. **Reset to default** under the mark posts [`POST /use-config-value`](../control/control-api.md) with the limit's name.
 - **Status.** The list is empty until the first status, and each status replaces it.

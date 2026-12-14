@@ -9,9 +9,9 @@ Set up the agent in the window with one form that you fill in and save at once. 
    The model and effort fields stay off, with the provider's reason, until the provider is ready. Then the form fills them from `GET /models`, and the effort field from the chosen model.
 
    Each field is required, so **Save** stays off until each one is filled. A price shows only in API key mode. **Save** calls `POST /setup`. Commit: `feat(core): set up the agent in the bridge window`.
-2. **API key.** In API key mode, the form shows the key from the config file, hidden. A new key goes to `POST /api-key`, and the form then lists the models.
+2. **API key.** In API key mode, the form shows the provider's key from `GET /api-key`, masked, with an eye button that shows it. A changed key goes to `POST /api-key` when the focus leaves, and the form then lists the models.
 
-   The **Limits** frame shows the cost limits only in API key mode. The form holds no limits, since the frame sets them. Commit: `feat(core): enter an API key in the setup form`.
+   The status says whether the applied model has a price, and the **Limits** frame and the console's **Limits** menu show the cost limits only when it does. The form holds no limits, since the frame sets them. Commit: `feat(core): enter an API key in the setup form`.
 3. **Sign-in.** **Sign in with ChatGPT** calls `POST /sign-in`, with the **Keep me signed in on this computer** checkbox, and the form shows that it waits for the browser. Once the sign-in ends, the form lists the models.
 
    In the Agent SDK mode, the form shows whether the Claude plan is logged in, from `GET /sign-in-options`. Commit: `feat(core): sign in from the bridge window's setup form`.

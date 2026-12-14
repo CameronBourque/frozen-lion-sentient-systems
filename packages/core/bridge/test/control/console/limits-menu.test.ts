@@ -19,8 +19,9 @@ const SAVE_BACK = 2;
 // A token limit per session from the config file, and a turn count and a cost
 // per session set for the session. The menu and the text questions answer in
 // turn from the lists, and an answer past the end cancels. A saved value
-// becomes the config value, as the control layer's save does.
-function menuIo(rows: (number | undefined)[], texts: TextAnswer[] = []) {
+// becomes the config value, as the control layer's save does. The applied
+// model has a price unless priced says otherwise.
+function menuIo(rows: (number | undefined)[], texts: TextAnswer[] = [], priced = true) {
 	const session = sessionLimits({ ...DEFAULT_LIMITS, tokensPerSession: 2000000 });
 
 	session.setLimits({ turnsPerSession: 10 });
@@ -29,7 +30,7 @@ function menuIo(rows: (number | undefined)[], texts: TextAnswer[] = []) {
 	return {
 		session,
 		control: {
-			status: () => ({ limits: session.status() }) as RunStatus,
+			status: () => ({ limits: session.status(), model: { provider: "openai", id: "model-a", effort: "", priced } }) as RunStatus,
 			setLimits: vi.fn((changes: LimitChanges, { save }: { save: boolean }) => {
 				const result = session.setLimits(changes);
 
@@ -59,6 +60,14 @@ describe("openLimits", () => {
 			"Cost per session      $0.00 of $5.00 (set for this session)",
 			"Back",
 		], 0, BACK);
+	});
+
+	test("leaves out the cost limits while the applied model has no price", async () => {
+		const io = menuIo([3], [], false);
+		const shownRows = ["Turns per session     0 of 10 (set for this session)", "Tokens per turn       no limit", "Tokens per session    0 of 2,000,000", "Back"];
+
+		expect(await openLimits(io)).toBe(true);
+		expect(io.ask).toHaveBeenCalledWith("Limits", shownRows, 0, 3);
 	});
 
 	test("returns false when the user cancels", async () => {

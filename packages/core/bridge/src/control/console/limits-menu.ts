@@ -3,7 +3,7 @@
 // docs/design/core/bridge-window/console.md has the design.
 
 import type { Ask, AskText } from "../../model/menu.js";
-import { LIMIT_ROW_NAMES, limitRow, refusalText, shownValue, typedValue } from "../limit-rows.js";
+import { LIMIT_ROW_NAMES, limitAppliesTo, limitRow, refusalText, shownValue, typedValue } from "../limit-rows.js";
 import type { LimitName, LimitsStatus } from "../limits.js";
 import type { Control } from "../runs.js";
 
@@ -85,19 +85,21 @@ async function changeLimit(io: LimitsMenuIo, name: LimitName): Promise<boolean> 
 
 // Shows the menu again on the row last chosen, until Back. Returns false when
 // the user cancels with Ctrl+C, or the input closes, so the console can quit
-// as Ctrl+C does anywhere else.
+// as Ctrl+C does anywhere else. The cost limits show only while the applied
+// model has a price.
 export async function openLimits(io: LimitsMenuIo): Promise<boolean> {
 	let start = 0;
 
 	for (;;) {
-		const limits = io.control.status().limits;
-		const row = await io.ask("Limits", [...LIMIT_ROW_NAMES.map((name) => rowLabel(limits, name)), "Back"], start, LIMIT_ROW_NAMES.length);
+		const { limits, model } = io.control.status();
+		const names = LIMIT_ROW_NAMES.filter((name) => limitAppliesTo(name, model?.priced ?? false));
+		const row = await io.ask("Limits", [...names.map((name) => rowLabel(limits, name)), "Back"], Math.min(start, names.length), names.length);
 
-		if (row === undefined || row === LIMIT_ROW_NAMES.length) {
+		if (row === undefined || row === names.length) {
 			return row !== undefined;
 		}
 
-		if (!await changeLimit(io, LIMIT_ROW_NAMES[row])) {
+		if (!await changeLimit(io, names[row])) {
 			return false;
 		}
 

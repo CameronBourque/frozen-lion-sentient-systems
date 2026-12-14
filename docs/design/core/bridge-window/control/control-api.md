@@ -17,6 +17,7 @@ The token is 32 random hex characters, made on each start, and it never goes int
 | Route | Query | Call |
 | --- | --- | --- |
 | `GET /setup-options` | none | `setupOptions()` |
+| `GET /api-key` | `provider`, such as `?provider=openai` | `apiKey(provider)`, as `{ "key": "..." }` |
 | `GET /sign-in-options` | `mode` and `provider`, such as `?mode=agent-sdk&provider=anthropic` | `signInOptions({ mode, provider })` |
 | `GET /models` | `mode`, `provider`, and an optional `signIn` | `modelOptions({ mode, provider, signIn })`, which may answer with the list's error |
 
@@ -57,6 +58,7 @@ The token is 32 random hex characters, made on each start, and it never goes int
 
 | Decision | Reason |
 | --- | --- |
+| `GET /api-key` gives the page the key itself | The user checks the key the provider plays on, which may come from the environment. The bridge serves only its own page, on loopback, behind the token |
 | The page listens for `bridge-ready` before it asks `bridge_address` | A READY line that comes between an answer of none and the listen would never reach the page. Listening first leaves no gap |
 | The page reads the events as an async generator | The page's loop is one `for await`, which ends with the stream. Chunks that end inside a line or a character join before an event is parsed |
 | An event that isn't JSON is skipped with a warning | One bad event shouldn't end the feed, and the next status event brings the page up to date |

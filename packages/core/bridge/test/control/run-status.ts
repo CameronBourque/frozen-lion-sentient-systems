@@ -26,7 +26,7 @@ export function runStatus(changes: Partial<RunStatus> = {}): RunStatus {
 		setup,
 		signIn,
 		actions: actionsFor({ session, connection, phase, setup, signIn }),
-		model: { provider: "openai", id: "model-a", effort: "" },
+		model: { provider: "openai", id: "model-a", effort: "", priced: true },
 		mode: "api-key",
 		turn: 42,
 		limits: limitsWith({}),

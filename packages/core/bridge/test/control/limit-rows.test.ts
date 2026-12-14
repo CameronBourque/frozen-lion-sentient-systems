@@ -1,7 +1,7 @@
 // Tests for control/limit-rows.ts.
 
 import { describe, expect, test } from "vitest";
-import { LIMIT_ROW_NAMES, fieldValue, limitOf, limitRow, refusalText, shownValue, typedValue } from "../../src/control/limit-rows.js";
+import { LIMIT_ROW_NAMES, fieldValue, limitAppliesTo, limitOf, limitRow, refusalText, shownValue, typedValue } from "../../src/control/limit-rows.js";
 import { UNSET } from "../../src/unset.js";
 import { limitsWith } from "./run-status.js";
 
@@ -83,5 +83,15 @@ describe("refusalText", () => {
 			"limits.tokensPerSession: Write -1 for no limit, or a whole number above 0, with no quotes",
 			"The run is stopping",
 		])).toBe("Leave it blank for no limit, or write a whole number above 0. Leave it blank for no limit, or write a dollar amount above 0. The run is stopping");
+	});
+});
+
+describe("limitAppliesTo", () => {
+	test("every limit applies to a model with a price", () => {
+		expect(LIMIT_ROW_NAMES.filter((name) => limitAppliesTo(name, true))).toEqual(LIMIT_ROW_NAMES);
+	});
+
+	test("no cost limit applies to a model with no price", () => {
+		expect(LIMIT_ROW_NAMES.filter((name) => limitAppliesTo(name, false))).toEqual(["turnsPerSession", "tokensPerTurn", "tokensPerSession"]);
 	});
 });

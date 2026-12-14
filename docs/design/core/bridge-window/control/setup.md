@@ -40,6 +40,8 @@ The picker's model menu, the window's form, and `applySetup` all read through it
 - A setup applied with `save` writes its own provider's held key to `providers` in the config file, keeping its comments. A key held for another provider stays off the disk until a setup with that provider is saved.
 - A key that can't be saved logs `api_key_warning`, stays held for the session, and the next saved setup tries again.
 
+`apiKey(provider)` gives the key that the provider plays on: one held this session, one from the config file, or one from the environment, since all three live in the config in memory. It gives "" for none. The [setup form](../page/setup-form.md#api-key) shows it, so the user can check it.
+
 ## Sign-in
 
 `signIn(provider, { keep })` calls `signInToPlan` in `src/control/sign-in.ts`, which saves `keep` to [`keepPlanSignIn`](../../bridge/settings.md), then runs the sign-in of the provider's [subscription token](../../run-modes/subscription-token.md) mode with it.

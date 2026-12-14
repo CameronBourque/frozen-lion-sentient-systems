@@ -167,4 +167,8 @@ export function formFields(state: FormState, setup: Action): FormFields {
 	};
 }
 
+// The key field shows once a provider is picked in a mode that plays on its
+// API key, so the user can check the key the provider has, or give one.
+export const showsKey = ({ mode, provider }: Draft): boolean => mode === "api-key" && provider !== "";
+
 export const choiceOf = ({ mode, provider, id, effort }: Draft): SetupChoice => ({ mode, provider, id, effort });

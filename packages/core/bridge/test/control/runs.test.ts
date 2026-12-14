@@ -888,7 +888,17 @@ describe("status", () => {
 		await runs.applySetup(CHOICE, { save: false });
 		await runs.start();
 
-		expect(runs.status()).toMatchObject({ phase: "running", model: { provider: "openai", id: "model-a", effort: "provider-default" }, mode: "api-key" });
+		expect(runs.status()).toMatchObject({ phase: "running", model: { provider: "openai", id: "model-a", effort: "provider-default", priced: false }, mode: "api-key" });
+	});
+
+	test("says whether the applied model has a price", async () => {
+		const pricing = { prompt: "0.000003", completion: "0.000015" };
+		const facts = (): Promise<FactsResult> => Promise.resolve({ ok: true, facts: { "openai/model-a": { supported_parameters: ["tools"], reasoning: {}, pricing } } });
+		const { control: runs } = control({ config: pickedConfig(), endTurnOnly: false, facts });
+
+		await runs.applySetup(CHOICE, { save: false });
+
+		expect(runs.status().model).toMatchObject({ id: "model-a", priced: true });
 	});
 
 	test("reports the turn and each model call's spend as they change, and a new run's spend goes on from the session's", async () => {
@@ -1293,6 +1303,19 @@ function keyedOpenAi(): ProviderDef[] {
 }
 
 const KEY = "sk-test-0123456789";
+
+describe("apiKey", () => {
+	test("gives a held key, a key from the config, or none", () => {
+		const { control: runs } = control({ config: configWithKeys({ google: { apiKey: "google-key" } }), endTurnOnly: false });
+
+		expect(runs.apiKey("openai")).toBe("");
+		expect(runs.apiKey("google")).toBe("google-key");
+
+		runs.setApiKey("openai", KEY);
+
+		expect(runs.apiKey("openai")).toBe(KEY);
+	});
+});
 
 describe("setApiKey", () => {
 	test("holds the key, so the provider is ready and its models list, and logs no key", async () => {

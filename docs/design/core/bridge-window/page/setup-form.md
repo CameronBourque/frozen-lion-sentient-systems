@@ -21,11 +21,22 @@ The form that sets up the built-in agent, which covers the feed while it is open
 - **Effort.** The chosen model's efforts. A new model keeps the effort only when it offers it.
 - **Reads.** A change of mode or provider that leaves a ready provider reads its models. A list that answers after the mode or the provider changed is dropped, and a list that loads drops a model it doesn't hold.
 
+## API key
+
+`keyField` in `ui/src/key-field.ts` shows the provider's API key under the provider. `showsKey` in `ui/src/setup-fields.ts` shows it once a provider is picked in API key mode.
+
+- **Key.** Each time the field shows a new provider, it reads [`GET /api-key`](../control/control-api.md), and fills the key the provider plays on, or nothing. The field is off while it reads.
+- **Masked.** The key is masked each time the form opens or the provider changes. The eye button beside it shows the key, and masks it again.
+- **Sending.** When the focus leaves a changed key, or on Enter, the field posts it to [`POST /api-key`](../control/control-api.md), trimmed. A refusal shows under the field. A key the bridge already holds isn't sent again.
+- **After a key.** Once the bridge holds a new key, the form reads `GET /setup-options` again, so the provider is ready, and reads its models. A wrong key shows as the provider's error on the model field.
+- **Disk.** The key stays in memory until **Save**, which writes it with the setup, as the [API key](../control/setup.md#api-key) says.
+
 ## Saving
 
 **Save** posts the choice to [`POST /setup`](../control/control-api.md) with `save` true, so the model goes to the config file as the [applied setup](../control/setup.md#applied-setup) says.
 
 - **Save.** It is on once each field is picked and the setup action acts. Its title names the first field left to pick, or the action's reason.
+- **Key first.** A changed key is sent before the setup, and a refused key stops the save, so the saved setup plays on the key the field shows.
 - **Status.** Each status sets **Save** from the setup action, and leaves the fields as the user left them.
 - **Refusals.** A refusal's `problems` put each error under its field. An error about no field shows under the fields. The form stays open.
 - **Closing.** A save that acts, **Cancel**, or Esc closes the form and gives the focus back to the button that opened it. A status whose connection isn't the built-in agent closes it too.
@@ -40,5 +51,8 @@ The form that sets up the built-in agent, which covers the feed while it is open
 | A provider that isn't ready is still pickable | Its reason shows on the form, and the API key field needs the provider picked to hold a key for it |
 | **Save** saves the setup to the config file | The window is how a player sets up the agent. A setup that only lasts the session would ask again at each launch |
 | The form holds no limits | The **Limits** frame sets them, so a limit has one place to change |
+| The key field shows the key the provider plays on, masked | The user can check the key before a run spends on it. A mask on each load keeps it off the screen until they ask |
+| A key is sent when the focus leaves it, with no button | A pasted key needs no other step, and the model list that follows tests it. A key the bridge already holds isn't sent, so moving through the form sends nothing |
+| The key field lives in its own file, with its rule in `setup-fields.ts` | The sign-in's API key choice in a plan mode can show the same field by its rule |
 | Only **Save** follows each status | A status comes with each model call during a run, and a select drawn again would close under the user |
 | The form closes when the connection isn't the built-in agent | It sets up the built-in agent, and the sidebar no longer shows its frames |

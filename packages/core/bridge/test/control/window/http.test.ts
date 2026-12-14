@@ -67,6 +67,7 @@ function fakeControl(): FakeControl {
 		setLimits: vi.fn(limits.setLimits),
 		useConfigValue: vi.fn(),
 		setupOptions: vi.fn(() => SETUP_OPTIONS),
+		apiKey: vi.fn(() => "sk-test"),
 		signInOptions: vi.fn(() => Promise.resolve(SIGN_IN_OPTIONS)),
 		modelOptions: vi.fn(() => Promise.resolve(MODEL_OPTIONS)),
 		applySetup: vi.fn(() => Promise.resolve({ ok: true as const })),
@@ -196,6 +197,7 @@ describe("startControlHttp", () => {
 
 	test.each([
 		["/setup-options", "setupOptions", [], SETUP_OPTIONS],
+		["/api-key?provider=openai", "apiKey", ["openai"], { key: "sk-test" }],
 		["/sign-in-options?mode=agent-sdk&provider=anthropic", "signInOptions", [{ mode: "agent-sdk", provider: "anthropic" }], SIGN_IN_OPTIONS],
 		["/models?mode=api-key&provider=openai", "modelOptions", [{ mode: "api-key", provider: "openai" }], MODEL_OPTIONS],
 		["/models?mode=agent-sdk&provider=anthropic&signIn=plan", "modelOptions", [{ mode: "agent-sdk", provider: "anthropic", signIn: "plan" }], MODEL_OPTIONS],
@@ -212,6 +214,7 @@ describe("startControlHttp", () => {
 		["/models?mode=api-key&provider=openai&signIn=browser", /^signIn: /],
 		["/models?mode=api-key&provider=openai&effort=low", /^effort: Unknown field$/],
 		["/setup-options?mode=api-key", /^mode: Unknown field$/],
+		["/api-key", /^provider: /],
 	])("refuses a query of the wrong shape at GET %s", async (path, message) => {
 		const reply = await call("GET", path);
 

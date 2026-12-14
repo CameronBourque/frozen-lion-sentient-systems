@@ -34,7 +34,7 @@ describe("setupFrame", () => {
 	});
 
 	test("shows the applied model, its provider, its run mode, and its effort, with Edit", () => {
-		show({ phase: "idle", mode: "subscription", model: { provider: "openai", id: "gpt-6.2-sol", effort: "low" } });
+		show({ phase: "idle", mode: "subscription", model: { provider: "openai", id: "gpt-6.2-sol", effort: "low", priced: true } });
 
 		expect(shown()).toEqual(["Model: gpt-6.2-sol", "Provider: openai", "Run mode: Subscription token", "Effort: low"]);
 		expect(button().textContent).toBe("Edit");
@@ -76,7 +76,7 @@ describe("setupFrame", () => {
 	});
 
 	test("writes text, not markup, so a model's id can't add elements", () => {
-		show({ model: { provider: "openai", id: "<img src=x>", effort: "low" } });
+		show({ model: { provider: "openai", id: "<img src=x>", effort: "low", priced: true } });
 
 		expect(shown()[0]).toBe("Model: <img src=x>");
 		expect(root.querySelector("img")).toBeNull();

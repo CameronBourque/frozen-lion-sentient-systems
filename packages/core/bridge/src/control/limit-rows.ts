@@ -11,6 +11,7 @@ interface LimitRow {
 	question: string;
 	format: (value: number) => string;
 	rule: string;
+	cost: boolean;
 }
 
 // What a front end shows for a refused value, in place of the config file's
@@ -21,16 +22,20 @@ const COST_RULE = "Leave it blank for no limit, or write a dollar amount above 0
 // A record, so a new limit fails the type check until it has a row. The
 // front ends list them in this order. question asks for the value, with its
 // unit. A session limit counts from now, so its question says so. rule says
-// which values the limit takes.
+// which values the limit takes. cost marks a limit that counts dollars.
 const LIMIT_ROWS: Record<LimitName, LimitRow> = {
-	turnsPerSession: { label: "Turns per session", question: "Turns to play from now", format: String, rule: COUNT_RULE },
-	tokensPerTurn: { label: "Tokens per turn", question: "Tokens per turn", format: tokenCount, rule: COUNT_RULE },
-	tokensPerSession: { label: "Tokens per session", question: "Tokens to spend from now", format: tokenCount, rule: COUNT_RULE },
-	costPerTurn: { label: "Cost per turn", question: "Cost per turn in US dollars", format: dollars, rule: COST_RULE },
-	costPerSession: { label: "Cost per session", question: "US dollars to spend from now", format: dollars, rule: COST_RULE },
+	turnsPerSession: { label: "Turns per session", question: "Turns to play from now", format: String, rule: COUNT_RULE, cost: false },
+	tokensPerTurn: { label: "Tokens per turn", question: "Tokens per turn", format: tokenCount, rule: COUNT_RULE, cost: false },
+	tokensPerSession: { label: "Tokens per session", question: "Tokens to spend from now", format: tokenCount, rule: COUNT_RULE, cost: false },
+	costPerTurn: { label: "Cost per turn", question: "Cost per turn in US dollars", format: dollars, rule: COST_RULE, cost: true },
+	costPerSession: { label: "Cost per session", question: "US dollars to spend from now", format: dollars, rule: COST_RULE, cost: true },
 };
 
 export const LIMIT_ROW_NAMES = Object.keys(LIMIT_ROWS) as LimitName[];
+
+// A cost limit counts only what a price gives, so it can't stop a run of a
+// model with no price, or before a setup names one.
+export const limitAppliesTo = (name: LimitName, priced: boolean): boolean => priced || !LIMIT_ROWS[name].cost;
 
 export const limitRow = (name: LimitName): LimitRow => LIMIT_ROWS[name];
 

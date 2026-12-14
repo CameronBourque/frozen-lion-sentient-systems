@@ -17,7 +17,7 @@ describe("summarize", () => {
 	});
 
 	test("gives the applied model with its provider, its run mode's label, and its effort", () => {
-		expect(summarize(runStatus({ mode: "subscription", model: { provider: "openai", id: "model-a", effort: "low" } })).setup).toEqual({ kind: "model", id: "model-a", provider: "openai", runMode: "Subscription token", effort: "low" });
+		expect(summarize(runStatus({ mode: "subscription", model: { provider: "openai", id: "model-a", effort: "low", priced: true } })).setup).toEqual({ kind: "model", id: "model-a", provider: "openai", runMode: "Subscription token", effort: "low" });
 	});
 
 	test("gives no setup until one is applied, and one that ends each turn", () => {

@@ -20,11 +20,12 @@ The control layer has these calls:
 
 - `status()`, a snapshot: the [session](session.md), the game link, the [connection](session.md#connection), the run's phase (`idle`, `running`, `paused`, or `stopping`), the [setup state](setup.md#applied-setup), the [sign-in state](setup.md#sign-in), the [actions](actions.md), the applied setup's model and run mode, the turn, and the [limits](limits.md#status) with the session's count toward them,
 
-  It also names the noisiest [log level](../../bridge/logs.md) the logger writes, so a front end knows whether the log holds the agent actions.
+  The model says whether it has a price, for the [cost limits](limits.md#limit-rows). The status also names the noisiest [log level](../../bridge/logs.md) the logger writes, so a front end knows whether the log holds the agent actions.
 - `ready()`, which marks the front end attached, as the [session](session.md) describes,
 - `connect(kind)`, which chooses the built-in agent or MCP, and `toMainMenu()`, which chooses neither, as the [connection](session.md#connection) describes,
 - `applySetup(choice, { save })`, which checks a [setup choice](../../picker/setup-module.md#check) and applies it for the next start, as the [applied setup](setup.md#applied-setup) describes,
 - `setupOptions()` and `signInOptions({ mode, provider })`, which give the menus and the form the [setup module's](../../picker/setup-module.md) run modes, providers, and sign-ins,
+- `apiKey(provider)`, which gives the form the key a provider plays on, as the [API key](setup.md#api-key) says,
 - `modelOptions(listed)`, which reads the provider's models for the menus and the form, from the lists that `applySetup` checks against too, as the [model lists](setup.md#model-lists) describe,
 - `signIn(provider, { keep })`, which saves `keep` to the config file and signs in to the provider's plan, as [sign-in](setup.md#sign-in) describes,
 - `start()`, which starts a run from the turn in progress, as [runs.md](runs.md) describes,
