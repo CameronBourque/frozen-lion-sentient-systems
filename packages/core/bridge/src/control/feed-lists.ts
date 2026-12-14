@@ -2,11 +2,18 @@
 // and the window's page, which bundles it, as it imports only types.
 // docs/design/core/bridge-window/page/feed.md has the feed.
 
-import type { LogRecord } from "../log.js";
+import type { LogRecord, RecordCursor } from "../log.js";
+
+// A record in the feed, and its cursor when the record is in a log file, so
+// the page can ask for the records before it.
+export interface FeedEntry {
+	record: LogRecord;
+	cursor?: RecordCursor;
+}
 
 export interface FeedLists {
-	actions: LogRecord[];
-	logs: LogRecord[];
+	actions: FeedEntry[];
+	logs: FeedEntry[];
 }
 
 export const FEED_SIZE = 500;

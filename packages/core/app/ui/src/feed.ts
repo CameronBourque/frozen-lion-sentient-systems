@@ -2,7 +2,7 @@
 // each with its list, and Agent actions off while the log leaves them out.
 // docs/design/core/bridge-window/page/feed.md has the design.
 
-import { FEED_SIZE, type FeedLists, feedListOf } from "../../../bridge/src/control/feed-lists.js";
+import { FEED_SIZE, type FeedEntry, type FeedLists, feedListOf } from "../../../bridge/src/control/feed-lists.js";
 import type { RunStatus } from "../../../bridge/src/control/runs.js";
 import type { LogEventFields } from "../../../bridge/src/log-events.js";
 import { ACTION_LEVEL, writesLevel } from "../../../bridge/src/log-levels.js";
@@ -13,11 +13,11 @@ type ListName = keyof FeedLists;
 
 type ActionRecord = LogRecord & LogEventFields<"action">;
 
-// replace sets the lists from a feed event, add takes a log event's record,
+// replace sets the lists from a feed event, add takes a log event's entry,
 // and setStatus turns Agent actions on or off by the log level.
 export interface FeedView {
 	replace(lists: FeedLists): void;
-	add(record: LogRecord): void;
+	add(entry: FeedEntry): void;
 	setStatus(status: RunStatus): void;
 }
 
@@ -119,8 +119,8 @@ function feedList(document: Document, { name, label, item }: ListSpec) {
 		}
 	}).observe(list);
 
-	const show = (records: LogRecord[]): void => {
-		list.append(...records.map((record) => item(document, record)));
+	const show = (entries: FeedEntry[]): void => {
+		list.append(...entries.map(({ record }) => item(document, record)));
 
 		while (list.childElementCount > FEED_SIZE) {
 			(list.firstElementChild as Element).remove();
@@ -135,12 +135,12 @@ function feedList(document: Document, { name, label, item }: ListSpec) {
 		name,
 		tab,
 		list,
-		replace: (records: LogRecord[]): void => {
+		replace: (entries: FeedEntry[]): void => {
 			list.replaceChildren();
 			follows = true;
-			show(records);
+			show(entries);
 		},
-		add: (record: LogRecord): void => show([record]),
+		add: (entry: FeedEntry): void => show([entry]),
 		// Each status sets the tabs again, so only a list that was hidden
 		// scrolls, and a scroll in progress isn't moved.
 		setShown: (shown: boolean): void => {
@@ -194,7 +194,7 @@ export function showFeed(root: HTMLElement): FeedView {
 
 	return {
 		replace: (records) => lists.forEach(({ name, replace }) => replace(records[name])),
-		add: (record) => byName[feedListOf(record)].add(record),
+		add: (entry) => byName[feedListOf(entry.record)].add(entry),
 		setStatus: ({ logLevel }) => {
 			const on = writesLevel(logLevel, ACTION_LEVEL);
 

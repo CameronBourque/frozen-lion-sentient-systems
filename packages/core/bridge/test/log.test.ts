@@ -4,7 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, type MockInstance, test, vi } from "vitest";
-import { logFilePath, Logger, type LogRecord } from "../src/log.js";
+import { logFilePath, Logger, type LogRecord, type RecordCursor } from "../src/log.js";
 import type { LogLevel } from "../src/log-levels.js";
 
 afterEach(() => {
@@ -328,6 +328,58 @@ describe("Logger files", () => {
 		expect(String(warned.mock.calls[0][0])).toMatch(/: disk full$/);
 		expect(fs.readFileSync(file, "utf8")).toBe("");
 		expect(console.log).toHaveBeenCalledTimes(2);
+	});
+
+	function cursors(): (RecordCursor | undefined)[] {
+		const found: (RecordCursor | undefined)[] = [];
+
+		logger.onRecord((_record, cursor) => found.push(cursor));
+
+		return found;
+	}
+
+	test("gives each record its file's name and the byte offset of its line", () => {
+		const file = path.join(folder, "game.log");
+		const found = cursors();
+
+		fs.writeFileSync(file, "{\"msg\":\"before\"}\n");
+		logger.openFile(file);
+		logger.info("place", "Zürich");
+		logger.info("place", "Bern");
+
+		const text = fs.readFileSync(file);
+
+		expect(found.map((cursor) => cursor?.file)).toEqual(["game.log", "game.log"]);
+		found.forEach((cursor, index) => {
+			const line = text.subarray(cursor!.offset).toString("utf8").split("\n")[0];
+
+			expect(JSON.parse(line)).toMatchObject({ msg: ["Zürich", "Bern"][index] });
+		});
+	});
+
+	test("starts the offsets again in a new file", () => {
+		const found = cursors();
+
+		logger.openFile(path.join(folder, "first.log"));
+		logger.info("connected", "one");
+		logger.openFile(path.join(folder, "second.log"));
+		logger.info("connected", "two");
+
+		expect(found).toEqual([{ file: "first.log", offset: 0 }, { file: "second.log", offset: 0 }]);
+	});
+
+	test("gives no cursor while no file is open, or for a record it couldn't write", () => {
+		const found = cursors();
+
+		logger.info("connected", "No file yet");
+		logger.openFile(path.join(folder, "game.log"));
+		vi.spyOn(fs, "writeSync").mockImplementationOnce(() => {
+			throw new Error("disk full");
+		});
+		logger.info("connected", "Not written");
+
+		// The warning about the failed write comes before the record itself.
+		expect(found).toEqual([undefined, undefined, undefined]);
 	});
 
 	test("closes with no file open", () => {

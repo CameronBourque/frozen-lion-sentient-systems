@@ -367,6 +367,10 @@ describe("startControlHttp", () => {
 		req.end();
 	});
 
+	// A feed entry of a record with no log file, so no cursor, which JSON
+	// leaves out.
+	const entry = (event: string): unknown => ({ record: expect.objectContaining({ event }) as unknown });
+
 	test("streams the status now, the feed's lists, then each status change and log record", async () => {
 		const stream = await openEvents();
 		const running = { ...STATUS, phase: "running" as const };
@@ -379,7 +383,7 @@ describe("startControlHttp", () => {
 		expect(stream.headers["content-type"]).toBe("text/event-stream");
 		expect(stream.events).toEqual([
 			{ type: "status", status: STATUS },
-			{ type: "feed", actions: [], logs: [expect.objectContaining({ event: "control_started" }) as unknown] },
+			{ type: "feed", actions: [], logs: [entry("control_started")] },
 			{ type: "status", status: running },
 			{ type: "log", record: expect.objectContaining({ level: "info", event: "test_event", msg: "Something happened", count: 2 }) as unknown },
 		]);
@@ -408,8 +412,8 @@ describe("startControlHttp", () => {
 
 		expect(stream.events[1]).toEqual({
 			type: "feed",
-			actions: [expect.objectContaining({ event: "action" }) as unknown],
-			logs: [expect.objectContaining({ event: "control_started" }) as unknown, expect.objectContaining({ event: "earlier" }) as unknown],
+			actions: [entry("action")],
+			logs: [entry("control_started"), entry("earlier")],
 		});
 		stream.close();
 	});

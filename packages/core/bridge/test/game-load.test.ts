@@ -68,7 +68,7 @@ describe("onLoadEvent", () => {
 	});
 
 	test("starts the feed over on LOAD_READY, with that line first, and keeps it on GAME_EXIT", () => {
-		const feedEvents = (): string[] => feed.lists().logs.map(({ event }) => event);
+		const feedEvents = (): string[] => feed.lists().logs.map(({ record }) => record.event);
 
 		read("[SENTIENTSYSTEMS] CORE_LOADED SentientSystemsCore_UI");
 		read("[SENTIENTSYSTEMS] LOAD_READY");
@@ -76,10 +76,13 @@ describe("onLoadEvent", () => {
 		read("[SENTIENTSYSTEMS] GAME_EXIT 12");
 
 		expect(feedEvents()).toEqual(["load_ready", "game_ready", "game_exit"]);
+		// The game's file, and the main menu's file after the exit.
+		expect(feed.files()).toEqual(["1.log", "2.log"]);
 
 		read("[SENTIENTSYSTEMS] LOAD_READY");
 
 		expect(feedEvents()).toEqual(["load_ready"]);
+		expect(feed.files()).toEqual(["3.log"]);
 	});
 
 	test("lists the states again on the next command after GAME_READY", async () => {

@@ -3,7 +3,7 @@
 
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import type { LogRecord } from "../../../bridge/src/log.js";
-import { FEED_SIZE } from "../../../bridge/src/control/feed-lists.js";
+import { FEED_SIZE, type FeedEntry } from "../../../bridge/src/control/feed-lists.js";
 import { type FeedView, showFeed } from "../src/feed.js";
 import { runStatus } from "../../../bridge/test/control/run-status.js";
 
@@ -39,11 +39,11 @@ afterEach(() => {
 
 const TIME = "2026-12-11T15:04:05.000Z";
 
-function action(tool: string, reason: string, failure?: string): LogRecord {
-	return { time: TIME, level: "decisions", event: "action", msg: `${tool}: ${reason}`, tool, player: 0, reason, args: {}, ok: failure === undefined, ...(failure === undefined ? {} : { failure }) };
+function action(tool: string, reason: string, failure?: string): FeedEntry {
+	return { record: { time: TIME, level: "decisions", event: "action", msg: `${tool}: ${reason}`, tool, player: 0, reason, args: {}, ok: failure === undefined, ...(failure === undefined ? {} : { failure }) } };
 }
 
-const line = (level: LogRecord["level"], msg: string): LogRecord => ({ time: TIME, level, event: "line", msg });
+const line = (level: LogRecord["level"], msg: string): FeedEntry => ({ record: { time: TIME, level, event: "line", msg } });
 
 const list = (name: "actions" | "logs"): HTMLOListElement => root.querySelector(`.feed-list.${name}`)!;
 
@@ -89,7 +89,7 @@ describe("showFeed", () => {
 
 	test("marks a failed action with its failure", () => {
 		feed.add(action("move_unit", "Scout east", "The tile is blocked"));
-		feed.add({ ...action("end_turn", "Done"), ok: false });
+		feed.add({ record: { ...action("end_turn", "Done").record, ok: false } });
 
 		expect(shown("actions")).toEqual(["move_unit | Scout east | Failed: The tile is blocked", "end_turn | Done | Failed: no reason given"]);
 		expect(list("actions").children[0].classList.contains("failed")).toBe(true);

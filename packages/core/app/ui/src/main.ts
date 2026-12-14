@@ -63,6 +63,6 @@ for await (const event of readEvents(await request("/events"))) {
 	} else if (event.type === "feed") {
 		feed.replace(event);
 	} else {
-		feed.add(event.record);
+		feed.add(event);
 	}
 }
