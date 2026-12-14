@@ -37,6 +37,14 @@ export interface Agent {
 	metricsTurns: Set<number>;
 }
 
+// A model call that failed and waits to be made again: the provider's reason,
+// and when the next call goes out, as an ISO time, since the status goes to
+// the window as JSON.
+export interface ModelWait {
+	reason: string;
+	nextCall: string;
+}
+
 export interface LoopContext {
 	client: TunerClient;
 	logger: Logger;
@@ -50,6 +58,9 @@ export interface LoopContext {
 	sessionSpend: Spend;
 	// Called after each model call adds to sessionSpend.
 	onSpend?: () => void;
+	// Called with the model call that waits to be made again, and with
+	// undefined once none waits.
+	onModelWait?: (wait: ModelWait | undefined) => void;
 	now: () => Date;
 	// The run's pause, which the turn clock stands still for.
 	pause: RunPause;

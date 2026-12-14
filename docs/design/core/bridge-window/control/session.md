@@ -1,13 +1,27 @@
-# Session, game link, and connection
+# Session, links, and connection
 
-The bridge session, the game link, and the connection in the status, apart from the run's phase. Part of the [control layer](README.md).
+The bridge session, the game and model links, and the connection in the status, apart from the run's phase. Part of the [control layer](README.md).
 
-The status holds the bridge session and the game link apart from the run's phase, because each changes on its own. The game can drop during a run, and a quit can come in any phase.
+The status holds the bridge session and the links apart from the run's phase, because each changes on its own. The game can drop during a run, the model can fail its calls for minutes, and a quit can come in any phase.
 
 - **Session.** It is `launching` until `ready()`, once the front end attaches. The console is attached before its setup, as the [launch order](../launch.md#order) says, since a setup applies only after that. The window is attached once the control API listens, before the `READY` line. A second `ready()` does nothing.
 - The session is `quitting` from a `quit()`, and from the start of a stop that exits the bridge. It never goes back to `ready`.
 - **Game link.** It is `connected` between the tuner client's handshake and the next disconnect, from the client's `connected` and `disconnected` events, and `disconnected` the rest of the time.
 - The link changes nothing in a run. A run that starts while the game is away waits for it, as [runs.md](runs.md) describes.
+
+## Model link
+
+`modelWait` in the status names a model call that failed and waits to be made again, after a [passing failure](../../../agents/turn-loop/failure-handling.md#passing-failures), so a run that waits doesn't look stuck.
+
+It has the provider's `reason` and `nextCall`, the ISO time the call goes out. It is undefined while no call waits.
+
+- **Set.** The model client runner reports each wait through `onModelWait` in the loop context, before it sleeps. A wait after the next failure replaces it, with the later time.
+- **Cleared.** The runner clears it when the retries end: the call answers, a failure that isn't passing comes, the next wait would pass the time limit, or a load or a stop ends the wait.
+
+  A failure stops the turn, and the [run stops](../../../agents/turn-loop/stopping.md), so the log's warning keeps the reason. A load cancels the turn, and the next turn's call shows its own wait.
+- **Pause.** A pause during the wait holds the next call until the resume, and `modelWait` stays with the time the wait ended. A front end reads the phase to say the call waits for the resume.
+- **One link.** Every agent calls the same provider, so the status holds one wait, the last one reported. A clear with no wait sends no status.
+- **Agent SDK.** The Agent SDK keeps its own retries, which the bridge doesn't see, so `modelWait` stays undefined in that run mode.
 
 ## Connection
 
@@ -33,6 +47,9 @@ The connection says who plays the turns: `agent`, the built-in agent, or `mcp`, 
 | Decision | Reason |
 | --- | --- |
 | The session and the game link are fields apart from the phase | A run can play while the game drops or the bridge quits. One phase for all three would need a value for each mix of them |
+| The model link is the call that waits, not a state of the provider | The bridge learns of the provider only from its calls, so a failure that stops the run says nothing about the next one. The wait is what the user waits on, with a time it ends |
+| The model wait's next call is a time, not a countdown | A status is sent only when it changes. A front end counts down from the time, and a countdown in the status would go stale between statuses |
+| The runner clears the wait itself, not the stop | Every way out of the retries ends the wait, a load too, which stops no run. One clear where the retries end covers each of them |
 | The session is `launching` until the front end is attached | A front end that isn't attached yet can't act on the status, so a status from before then says so in place of `ready` |
 | The connection is a field of the status, chosen while the bridge runs, not a launch flag | The user switches between the built-in agent and MCP from the **Main menu** without a restart. The actions read it from the status, as they read the phase |
 | The setup, the runs, the limits, and the sign-in act only with the built-in agent | An MCP client plays its own turns, and the user prompts it, so the bridge spends nothing to limit. A run of the built-in agent at the same time would act on the same turn |

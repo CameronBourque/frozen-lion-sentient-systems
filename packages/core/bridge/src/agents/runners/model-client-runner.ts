@@ -88,7 +88,19 @@ async function converse(run: TurnRun, target: ModelTarget, messages: ModelMessag
 // the start of a stream, and wait seconds, where an outage lasts minutes. The
 // call fails once the next wait would end past the turn's time limit, so the
 // turn stops instead of ending with force, and an abort ends the wait.
+//
+// The status names the wait from its start until the call answers or the
+// retries end, so it shows through a pause and the call made again too.
+// docs/design/core/bridge-window/control/session.md#model-link has the design.
 async function callAgain(run: TurnRun, call: () => Promise<ModelResult>): Promise<ModelResult> {
+	try {
+		return await retryPassing(run, call);
+	} finally {
+		run.context.onModelWait?.(undefined);
+	}
+}
+
+async function retryPassing(run: TurnRun, call: () => Promise<ModelResult>): Promise<ModelResult> {
 	const { agent, context, signal, clock } = run;
 
 	for (let waitMs = context.retryWaitMs ?? RETRY_WAIT_MS; ; waitMs *= 2) {
@@ -99,6 +111,7 @@ async function callAgain(run: TurnRun, call: () => Promise<ModelResult>): Promis
 		}
 
 		context.logger.warn("model_retry", `${clause(result.error)}. Player ${agent.playerID}'s turn calls it again in ${waitText(waitMs)}`, { player: agent.playerID, waitMs, failure: result.error });
+		context.onModelWait?.({ reason: result.error, nextCall: new Date(context.now().getTime() + waitMs).toISOString() });
 
 		try {
 			await sleep(waitMs, undefined, { signal });

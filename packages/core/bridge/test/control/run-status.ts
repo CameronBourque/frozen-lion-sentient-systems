@@ -20,6 +20,7 @@ export function runStatus(changes: Partial<RunStatus> = {}): RunStatus {
 	return {
 		session,
 		game: "connected",
+		modelWait: undefined,
 		connection,
 		mcpServer: { state: "off" },
 		phase,

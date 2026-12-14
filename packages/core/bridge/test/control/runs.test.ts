@@ -799,7 +799,9 @@ describe("status", () => {
 
 		const actions = actionsFor({ session: "ready", connection: "agent", phase: "idle", setup: "applied", signIn: { state: "none" } });
 
-		expect(runs.status()).toEqual({ session: "ready", game: "connected", connection: "agent", mcpServer: { state: "off" }, phase: "idle", setup: "applied", signIn: { state: "none" }, actions, model: undefined, mode: "end-turn-only", turn: undefined, limits: noLimits, logLevel: "error" });
+		const links = { game: "connected", modelWait: undefined };
+
+		expect(runs.status()).toEqual({ session: "ready", ...links, connection: "agent", mcpServer: { state: "off" }, phase: "idle", setup: "applied", signIn: { state: "none" }, actions, model: undefined, mode: "end-turn-only", turn: undefined, limits: noLimits, logLevel: "error" });
 
 		runs.onStatus(({ phase }) => phases.push(phase));
 		await runs.start();
@@ -880,6 +882,38 @@ describe("status", () => {
 		client = new TunerClient();
 
 		expect(control().control.status().game).toBe("disconnected");
+	});
+
+	test("names the model call that waits to be made again until the runner clears it, and a clear with none waiting sends nothing", async () => {
+		const wait = { reason: "The openai model call failed: Overloaded.", nextCall: "2026-12-07T12:00:30.000Z" };
+		const waits: (typeof wait | undefined)[] = [];
+		let release = (): void => undefined;
+		const held = new Promise<void>((resolve) => {
+			release = resolve;
+		});
+		const runner: AgentRunner = {
+			runTurn: async ({ context }) => {
+				context.onModelWait?.(undefined);
+				context.onModelWait?.(wait);
+				await held;
+				context.onModelWait?.(undefined);
+
+				return { ended: true };
+			},
+		};
+		const { control: runs } = control({ config: pickedConfig(), endTurnOnly: false, exitAfterStop: false, providers: readyOpenAi(runner) });
+
+		await runs.applySetup(CHOICE, { save: false });
+		await runs.start();
+		runs.onStatus(({ modelWait }) => waits.push(modelWait));
+		runs.onEvent(TURN_3);
+		await vi.waitFor(() => expect(runs.status().modelWait).toEqual(wait));
+		release();
+		await vi.waitFor(() => expect(runs.status().modelWait).toBeUndefined());
+		await runs.stop("x was pressed");
+
+		// The one status before the wait is the turn signal's.
+		expect(waits.slice(0, waits.indexOf(wait))).toEqual([undefined]);
 	});
 
 	test("names the chosen model and run mode", async () => {
