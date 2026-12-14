@@ -14,7 +14,7 @@ What the front ends show of the status, as parts that the console and the window
 
 `tokenCount` and `dollars` in `src/control/amounts.ts` write a count of tokens and a cost, for every front end. `SESSION_AMOUNTS` there names the one that writes each session limit's count and limit.
 
-Both files import nothing but types, `src/unset.ts`, and `src/model/run-modes.ts`, which import nothing, so the window's page bundles them with no yaml, zod, or Node module. `src/control/feed-lists.ts`, the [feed](../status-view.md#feed)'s lists, and `src/log-levels.ts`, the [log levels](../../bridge/logs.md), import nothing but types too.
+Both files import nothing but types, `src/unset.ts`, and `src/model/run-modes.ts`, which import nothing, so the window's page bundles them with no yaml, zod, or Node module. `src/control/feed-lists.ts`, the [feed](../page/feed.md)'s lists, and `src/log-levels.ts`, the [log levels](../../bridge/logs.md), import nothing but types too.
 
 `src/control/limit-rows.ts`, the [limit rows](limits.md#limit-rows), imports only `src/unset.ts`, `src/control/amounts.ts`, and types.
 

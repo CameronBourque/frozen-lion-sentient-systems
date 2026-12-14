@@ -1,6 +1,6 @@
 // The current game's newest log records, which the bridge window shows: the
 // agent actions in one list, and the other records in another.
-// docs/design/core/bridge-window/status-view.md has the feed.
+// docs/design/core/bridge-window/page/feed.md has the feed.
 
 import type { LogRecord, Logger } from "../log.js";
 import { FEED_SIZE, type FeedLists, feedListOf } from "./feed-lists.js";

@@ -1,6 +1,6 @@
 // The feed's lists, the list each record takes, and their size, for the bridge
 // and the window's page, which bundles it, as it imports only types.
-// docs/design/core/bridge-window/status-view.md has the feed.
+// docs/design/core/bridge-window/page/feed.md has the feed.
 
 import type { LogRecord } from "../log.js";
 

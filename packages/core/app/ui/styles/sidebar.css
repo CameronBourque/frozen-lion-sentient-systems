@@ -1,6 +1,6 @@
 /* The sidebar's frame, its close button, the sliver that opens it again, and
    the frames it holds.
-   docs/design/core/bridge-window/sidebar.md has it. */
+   docs/design/core/bridge-window/page/sidebar.md has it. */
 
 #sidebar-frame {
 	display: flex;

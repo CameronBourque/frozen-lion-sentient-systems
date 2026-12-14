@@ -1,6 +1,6 @@
 // The sidebar's Connection frame: who plays the turns, and the button that
 // switches to the other connection.
-// docs/design/core/bridge-window/sidebar.md has the design.
+// docs/design/core/bridge-window/page/frames.md has the design.
 
 import type { RunStatus } from "../../../bridge/src/control/runs.js";
 import { actionButton } from "./action-button.js";

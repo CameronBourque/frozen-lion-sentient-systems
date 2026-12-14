@@ -19,4 +19,4 @@ In a running game, **Notes** shows each plan, journal entry, decision, and resul
 
 ## Record
 
-- [design/core/bridge-window/status-view.md](../../design/core/bridge-window/status-view.md): the notes list, the **Notes** tab, and its off state.
+- [design/core/bridge-window/page/feed.md](../../design/core/bridge-window/page/feed.md): the notes list, the **Notes** tab, and its off state.

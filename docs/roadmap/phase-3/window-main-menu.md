@@ -18,5 +18,6 @@ In a running game, the window switches to MCP, Claude Code connects with the cop
 
 ## Record
 
-- [design/core/bridge-window/status-view.md](../../design/core/bridge-window/status-view.md): the **Main menu** and the header for MCP.
-- [design/core/bridge-window/sidebar.md](../../design/core/bridge-window/sidebar.md): the **Connection** frame and the MCP configuration.
+- [design/core/bridge-window/page/screens.md](../../design/core/bridge-window/page/screens.md): the **Main menu** and the MCP screen.
+- [design/core/bridge-window/page/header.md](../../design/core/bridge-window/page/header.md): the header for MCP.
+- [design/core/bridge-window/page/frames.md](../../design/core/bridge-window/page/frames.md): the **Connection** frame and the MCP configuration.

@@ -1,6 +1,6 @@
 // The sidebar's Limits frame: each limit with its value, and Change limits,
 // which opens a field for each one.
-// docs/design/core/bridge-window/sidebar.md has the design.
+// docs/design/core/bridge-window/page/frames.md has the design.
 
 import type { Action } from "../../../bridge/src/control/actions.js";
 import { LIMIT_ROW_NAMES, fieldValue, limitOf, limitRow, refusalText, shownValue, typedValue } from "../../../bridge/src/control/limit-rows.js";

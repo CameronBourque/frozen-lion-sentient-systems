@@ -1,6 +1,6 @@
 // The Main menu: the screen that chooses who plays the turns, the built-in
 // agent or an MCP client, and the errors of a choice the bridge refused.
-// docs/design/core/bridge-window/status-view.md has the design.
+// docs/design/core/bridge-window/page/screens.md has the design.
 
 import type { RunStatus } from "../../../bridge/src/control/runs.js";
 import { actionButton } from "./action-button.js";

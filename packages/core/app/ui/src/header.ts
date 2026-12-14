@@ -1,5 +1,5 @@
 // The window's header: the status summary's parts, each with its label, and a
-// reached limit marked. docs/design/core/bridge-window/status-view.md has the
+// reached limit marked. docs/design/core/bridge-window/page/header.md has the
 // design.
 
 import { SESSION_AMOUNTS } from "../../../bridge/src/control/amounts.js";

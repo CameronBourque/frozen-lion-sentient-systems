@@ -1,5 +1,5 @@
 /* The feed's frame: its tabs, its note, and the lists of agent actions and
-   log lines. docs/design/core/bridge-window/status-view.md has it. */
+   log lines. docs/design/core/bridge-window/page/feed.md has it. */
 
 #feed {
 	display: flex;

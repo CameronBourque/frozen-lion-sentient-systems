@@ -1,0 +1,37 @@
+# Header
+
+The run's header: the status summary's fields and the run buttons. Part of the [page](README.md).
+
+## Header
+
+The header shows the title, then one field for each part of the status summary, each with its label: **Model**, **Phase**, **Turn**, and a field for each session limit that shows. A limit's field shows the count over the limit, such as `41,200 / 2,000,000`, or the count alone when no limit is set.
+
+- **Each status event.** `showHeader` in `ui/src/header.ts` replaces every field, so a part that the status drops, such as a cost limit removed, leaves the header.
+- **Reached limit.** A reached limit's field has the `reached` class, which colors its value.
+- **Turn.** Before a turn signal names a turn, **Turn** shows "none yet", so the fields after it don't move when one does.
+- **Amounts.** Each limit's count and limit come from `SESSION_AMOUNTS` in `src/control/amounts.ts`, which the console's spend line uses too.
+- **Text only.** The fields go into the page with `textContent`, so a model's id with markup in it stays text.
+
+The fields wrap onto a second row in a window too narrow for one.
+
+## Run buttons
+
+Under the fields, **Start**, **Pause**, **Resume**, and **Stop** each post their call to the [control API](../control/control-api.md). Each one is on while its [action](../control/actions.md) acts, and off with the action's reason as its title the rest of the time.
+
+`actionButton` in `ui/src/action-button.ts` makes each one, and the [sidebar](sidebar.md#frames)'s buttons too.
+
+- **Drawn once.** `showRunButtons` in `ui/src/run-buttons.ts` draws the buttons when the page starts, off until the first status. Each status event then turns them on or off.
+- **Refusals.** A call that didn't act shows its errors beside the buttons, from `post()` in `ui/src/bridge.ts`. The next status event clears them.
+
+## Decisions
+
+| Decision | Reason |
+| --- | --- |
+| The header shows the parts of the status summary, not the player whose turn it is | The status names the turn but no player. The window plays one agent in phase 3, so the turn is the agent's |
+| Each status event replaces every header field | A status is a whole snapshot. Replacing the fields leaves no field from an older status, and the header has fewer than ten |
+| The turn keeps its field before the first turn signal | A field that showed up later would move the limits to its right while the user reads them |
+| The page writes text with `textContent`, never markup | A model's id and, later, a log line come from outside the page. The CSP refuses inline scripts, and text keeps them from adding elements at all |
+| The four run buttons always show, and the ones that don't act are off | A button that came and went with the phase would move the others under the pointer. A window has room for every button, unlike the console's key line, and the title on an off button says why it is off |
+| The buttons are drawn once, and a status only turns them on or off | A button replaced on each status would lose the focus and a press in progress |
+| A refusal shows until the next status event | A call is refused when the status changed before it arrived, so the reason holds only until the status changes again. The next status shows which buttons act now |
+| The header's layout is private to `header.ts`, and its tests read the DOM | Only `showHeader` has an importer, and lint refuses an export that only tests import. happy-dom gives the tests the DOM that the webview has |

@@ -1,6 +1,6 @@
 // The run buttons: Start, Pause, Resume, and Stop, each on or off by its action
 // in the status, and the errors of a call the bridge refused.
-// docs/design/core/bridge-window/status-view.md has the design.
+// docs/design/core/bridge-window/page/header.md has the design.
 
 import type { ActionName } from "../../../bridge/src/control/actions.js";
 import type { RunStatus } from "../../../bridge/src/control/runs.js";

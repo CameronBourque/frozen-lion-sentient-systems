@@ -18,7 +18,7 @@ The order the bridge launches in for every front end, and which front end starts
 
 Until [window setup](../../../roadmap/phase-3/window-setup.md), the window has no setup form, so it can't apply a setup. A debug build of the app passes `--saved-setup` in its place. Window setup removes the flag.
 
-The flag doesn't choose the connection, since the window's [**Main menu**](status-view.md#main-menu) does. Once the window is attached, `applySavedSetup` in `src/control/setup-at-launch.ts` waits for the first status with the built-in agent.
+The flag doesn't choose the connection, since the window's [**Main menu**](page/screens.md#main-menu) does. Once the window is attached, `applySavedSetup` in `src/control/setup-at-launch.ts` waits for the first status with the built-in agent.
 
 Then it applies the config file's saved provider, run mode, model, and effort, unsaved, once. A switch keeps the applied setup, so the built-in agent has it each time it is chosen again.
 

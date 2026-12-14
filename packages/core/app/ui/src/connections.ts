@@ -1,6 +1,6 @@
-// Each connection's name, its line on what plays the turns, and its switch,
-// for the Main menu and the Connection frame. bridge-window/status-view.md
-// in docs/design/core has the design.
+// Each connection's name, what plays its turns, and its switch, for the Main
+// menu and the Connection frame.
+// docs/design/core/bridge-window/page/screens.md has the design.
 
 import type { ConnectionKind } from "../../../bridge/src/control/runs.js";
 

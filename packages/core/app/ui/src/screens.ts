@@ -1,6 +1,6 @@
 // Shows the page's one screen for the connection in the status: the Main menu
 // while none is chosen, and the run's screen otherwise.
-// docs/design/core/bridge-window/status-view.md has the design.
+// docs/design/core/bridge-window/page/screens.md has the design.
 
 import type { Connection, RunStatus } from "../../../bridge/src/control/runs.js";
 

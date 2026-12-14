@@ -1,6 +1,6 @@
 // The sidebar: the frame left of the feed that holds the other frames, its
 // close button, and the sliver at the window's left edge that opens it again.
-// docs/design/core/bridge-window/sidebar.md has the design.
+// docs/design/core/bridge-window/page/sidebar.md has the design.
 
 import type { RunStatus } from "../../../bridge/src/control/runs.js";
 import { savedChoice } from "./saved.js";

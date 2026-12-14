@@ -1,6 +1,6 @@
 // The feed's frame: a tab for the agent actions and one for the log lines,
 // each with its list, and Agent actions off while the log leaves them out.
-// docs/design/core/bridge-window/status-view.md has the design.
+// docs/design/core/bridge-window/page/feed.md has the design.
 
 import { FEED_SIZE, type FeedLists, feedListOf } from "../../../bridge/src/control/feed-lists.js";
 import type { RunStatus } from "../../../bridge/src/control/runs.js";
