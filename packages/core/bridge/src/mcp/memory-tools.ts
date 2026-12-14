@@ -1,10 +1,11 @@
 // The MCP tools that change the agent's memory: its plan, its journal, and its
-// decision records. Each description is written for the model.
-// docs/design/memory.md has the design.
+// decision records. Each description is written for the model, and each call
+// logs a note. docs/design/memory.md has the design.
 
 import type { CallToolResult, McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import type { Logger } from "../log.js";
+import { logEvent } from "../log-events.js";
 import { type DecisionRecord, addDecision, addJournalEntry, readDecisions, setDecisionResult, writePlan } from "../memory/store.js";
 import type { TunerClient } from "../tuner/client.js";
 import type { ToolContext } from "./context.js";
@@ -33,9 +34,15 @@ const RECORD_RESULT = `Record the short-term result of one of last turn's decisi
 
 const DECISION_TEXT = z.string().min(1).max(DECISION_MAX_LENGTH);
 
+// A note's failure is both the tool's error and the log record's failure, so
+// the window shows what the model was told.
 type Written<T> =
 	| { ok: true; value: T }
-	| { ok: false; result: CallToolResult };
+	| { ok: false; failure: string };
+
+const outcomeOf = (written: Written<unknown>) => (written.ok ? { ok: true } : { ok: false, failure: written.failure });
+
+const replyTo = <T>(written: Written<T>, saved: (value: T) => string): CallToolResult => (written.ok ? textResult(saved(written.value)) : errorResult(written.failure));
 
 export function registerMemoryTools(server: McpServer, context: ToolContext): void {
 	const { client, player, memory, logger } = context;
@@ -46,9 +53,9 @@ export function registerMemoryTools(server: McpServer, context: ToolContext): vo
 	}, ({ plan }) => forPlayer(client, player, (playerID) => {
 		const written = tryWrite(() => writePlan(memory(playerID), plan), "plan");
 
-		logger.decision("plan", `update_plan: ${plan}`, { tool: "update_plan", player: playerID, plan, ok: written.ok });
+		logEvent(logger, "plan", `update_plan: ${plan}`, { tool: "update_plan", player: playerID, plan, ...outcomeOf(written) });
 
-		return Promise.resolve(written.ok ? textResult("Saved your plan.") : written.result);
+		return Promise.resolve(replyTo(written, () => "Saved your plan."));
 	}));
 
 	server.registerTool("add_journal_entry", {
@@ -57,9 +64,9 @@ export function registerMemoryTools(server: McpServer, context: ToolContext): vo
 	}, ({ entry }) => forPlayer(client, player, (playerID) => withTurn(client, (turn) => {
 		const written = tryWrite(() => addJournalEntry(memory(playerID), { turn, text: entry }), "journal");
 
-		logger.decision("journal", `add_journal_entry: ${entry}`, { tool: "add_journal_entry", player: playerID, turn, entry, ok: written.ok });
+		logEvent(logger, "journal", `add_journal_entry: ${entry}`, { tool: "add_journal_entry", player: playerID, turn, entry, ...outcomeOf(written) });
 
-		return written.ok ? textResult(`Added the entry to your journal for turn ${turn}.`) : written.result;
+		return replyTo(written, () => `Added the entry to your journal for turn ${turn}.`);
 	})));
 
 	server.registerTool("record_decision", {
@@ -72,9 +79,9 @@ export function registerMemoryTools(server: McpServer, context: ToolContext): vo
 		const folder = memory(playerID);
 		const written = tryWrite(() => addDecision(folder, decisionsFor(folder, logger), { turn, decision, reason }), "decision");
 
-		logger.decision("decision", `record_decision: ${decision}`, { tool: "record_decision", player: playerID, turn, decision, reason, ...(written.ok ? { id: written.value } : {}), ok: written.ok });
+		logEvent(logger, "decision", `record_decision: ${decision}`, { tool: "record_decision", player: playerID, turn, decision, reason, ...(written.ok ? { id: written.value } : {}), ...outcomeOf(written) });
 
-		return written.ok ? textResult(`Recorded decision ${written.value}.`) : written.result;
+		return replyTo(written, (id) => `Recorded decision ${id}.`);
 	})));
 
 	server.registerTool("record_result", {
@@ -85,16 +92,11 @@ export function registerMemoryTools(server: McpServer, context: ToolContext): vo
 		}),
 	}, ({ id, result }) => forPlayer(client, player, (playerID) => {
 		const folder = memory(playerID);
-		const written = tryWrite(() => setDecisionResult(folder, decisionsFor(folder, logger), id, result), "result");
-		const found = written.ok && written.value;
+		const written = foundOrFailure(tryWrite(() => setDecisionResult(folder, decisionsFor(folder, logger), id, result), "result"), `No decision has the id ${id}.`);
 
-		logger.decision("decision_result", `record_result: ${result}`, { tool: "record_result", player: playerID, id, result, ok: found });
+		logEvent(logger, "decision_result", `record_result: ${result}`, { tool: "record_result", player: playerID, id, result, ...outcomeOf(written) });
 
-		if (!written.ok) {
-			return Promise.resolve(written.result);
-		}
-
-		return Promise.resolve(found ? textResult(`Recorded the result of decision ${id}.`) : errorResult(`No decision has the id ${id}.`));
+		return Promise.resolve(replyTo(written, () => `Recorded the result of decision ${id}.`));
 	}));
 }
 
@@ -124,6 +126,15 @@ function tryWrite<T>(write: () => T, what: string): Written<T> {
 	try {
 		return { ok: true, value: write() };
 	} catch (error) {
-		return { ok: false, result: errorResult(`Couldn't save your ${what}: ${(error as Error).message}`) };
+		return { ok: false, failure: `Couldn't save your ${what}: ${(error as Error).message}` };
 	}
+}
+
+// A write that found nothing to change saved nothing, so it fails too.
+function foundOrFailure(written: Written<boolean>, notFound: string): Written<true> {
+	if (!written.ok) {
+		return written;
+	}
+
+	return written.value ? { ok: true, value: true } : { ok: false, failure: notFound };
 }

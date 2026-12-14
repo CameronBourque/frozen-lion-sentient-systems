@@ -1,6 +1,6 @@
-// The log events that the evaluator reads back, each with its level and the
-// schema of its fields, so the code that writes an event and the code that
-// reads it share one definition. docs/design/core/bridge/logs.md has the log.
+// The log events that the evaluator and the bridge window read back, each with
+// its level and fields, so their writer and readers share one definition.
+// docs/design/core/bridge/logs.md has the log.
 
 import { z } from "zod";
 import { LIMITS } from "./config.js";
@@ -10,6 +10,18 @@ import { USAGE } from "./model/client.js";
 import { RUN_MODE_NAMES } from "./model/run-modes.js";
 
 const LIMIT = LIMITS.keyof();
+
+// Whether an agent's action or note went through, and why not when it didn't.
+const OUTCOME = {
+	ok: z.boolean(),
+	failure: z.string().optional().describe("Why it failed. Left out when it went through."),
+};
+
+// A note is a tool call that writes the agent's memory, by the server's player.
+const noteOf = <Tool extends string, Fields extends z.ZodRawShape>(tool: Tool, fields: Fields) => ({
+	level: ACTION_LEVEL,
+	fields: z.object({ tool: z.literal(tool), player: z.number(), ...fields, ...OUTCOME }),
+});
 
 export const LOG_EVENTS = {
 	turn_ended: {
@@ -35,10 +47,18 @@ export const LOG_EVENTS = {
 			player: z.number(),
 			reason: z.string(),
 			args: z.record(z.string(), z.unknown()).describe("The action's own fields, without the reason."),
-			ok: z.boolean(),
-			failure: z.string().optional().describe("Why the action failed. Left out when it went through."),
+			...OUTCOME,
 		}),
 	},
+	plan: noteOf("update_plan", { plan: z.string() }),
+	journal: noteOf("add_journal_entry", { turn: z.number(), entry: z.string() }),
+	decision: noteOf("record_decision", {
+		turn: z.number(),
+		decision: z.string(),
+		reason: z.string(),
+		id: z.number().optional().describe("The decision's id. Left out when it wasn't saved."),
+	}),
+	decision_result: noteOf("record_result", { id: z.number().describe("The id of the decision it is the result of."), result: z.string() }),
 	model_call: {
 		level: "decisions",
 		fields: z.object({

@@ -12,16 +12,16 @@ The console prints the local time and `msg`, with `warning: ` or `error: ` in fr
 
   `src/log-levels.ts` holds the levels and their order, and imports nothing, so the bridge window's page bundles it.
 
-  `decisions` holds each agent action and its reason, as an `action` record from the [MCP server](../mcp-server/tools.md), and each read, as a `read` record. Until the config file loads, the logger writes at `decisions`.
+  `decisions` holds each agent action and its reason, as an `action` record from the [MCP server](../mcp-server/tools.md), and each read, as a `read` record. It holds each of the agent's [notes](#notes) too. Until the config file loads, the logger writes at `decisions`.
 
   `debug` adds each tool call with its input and outcome, as a `tool_call` record, and the game's confirmation of each action, as an `action_done` record.
-- **Event table.** The events that the [evaluator](../../evaluation/reliability.md) reads back are `turn_ended`, `state_size`, `action`, `model_call`, `turn_forced`, `turn_stopped`, and `metrics_failed`.
+- **Event table.** The events that the [evaluator](../../evaluation/reliability.md) reads back are `turn_ended`, `state_size`, `action`, `model_call`, `turn_forced`, `turn_stopped`, and `metrics_failed`. The bridge window's [feed](../bridge-window/page/feed.md) reads back `action` and the [notes](#notes).
 
   `state_size` comes before the model's first call on each turn the agent plays, answer turns and turns started again included.
 
   It holds the state's bytes as the model reads it, with the [tiles as rows](../../agents/prompt.md#tile-rows), the turn message's bytes, and each section's bytes, largest first, as [state size](../../testing.md#state-size) measures them. `again` or `answer` marks a turn of those kinds, so a report can keep one record for each turn.
 
-  Each has an entry in `LOG_EVENTS` in `src/log-events.ts`, with its level and a zod schema of its fields, and its code writes it with `logEvent`. The types check each record's fields where it is written, and the evaluator parses the record with the same schema.
+  Each has an entry in `LOG_EVENTS` in `src/log-events.ts`, with its level and a zod schema of its fields, and its code writes it with `logEvent`. The types check each record's fields where it is written, and its readers parse the record with the same schema.
 - **Record listeners.** `onRecord(listener)` calls a listener with each record that the logger writes, and its [place](#record-places), after it hides the home folder, so the bridge window's [feed](../bridge-window/page/feed.md) can pass the log to the window. It returns a call that removes the listener.
 - **Home folder.** Before it writes a record, the logger replaces the user's home folder with `~` in `msg` and in every string field, such as `~\OneDrive\Documents\sentient-systems.yaml`. The match ignores case, and it only matches a whole folder name.
 - **Log files.** The logger writes each record as one JSON line to `logs/<date>-<time>.log` in the config file's folder, such as `logs/2026-10-23-181911.log`, named by local time. The first file opens when the config file loads, so it holds the startup lines.
@@ -35,6 +35,19 @@ The console prints the local time and `msg`, with `warning: ` or `error: ` in fr
   The [metrics lines](../../evaluation/metrics-line.md) go to a file next to each log file, with the same name and the ending `.metrics.jsonl`, such as `logs/2026-10-23-181911.metrics.jsonl`. The [replay data](../../evaluation/replay-data.md) goes beside them, ending in `.replay.json`.
 
   A config file that fails to load has no folder for logs, so its error goes to the console only. Each write is synchronous. If the folder or the file can't be written, the logger warns once and logs to the console only.
+
+## Notes
+
+Each call to a [memory tool](../mcp-server/tools.md) logs a note at `decisions`, with the tool's name in `tool` and the player in `player`. A tool that fails before it writes, such as one with no turn from the game, logs none.
+
+| Event | Tool | Fields |
+| --- | --- | --- |
+| `plan` | `update_plan` | `plan` |
+| `journal` | `add_journal_entry` | `turn`, `entry` |
+| `decision` | `record_decision` | `turn`, `decision`, `reason`, and `id` once it is saved |
+| `decision_result` | `record_result` | `id`, `result` |
+
+`ok` says whether the note was saved to the agent's memory. A note that wasn't has `failure`, the same text the tool gives the model, such as a file that couldn't be written. A `decision_result` whose id no decision has fails too, since nothing was saved.
 
 ## Record places
 
@@ -55,7 +68,8 @@ A record's place is where the logger wrote its line: the log file's path and the
 | One JSON line per record, and one file per game | A JSON line appends without rewriting the file, and `ConvertFrom-Json` in PowerShell or `jq` reads it. One file per game keeps each game's log in one place |
 | Synchronous writes to the log file | Records stay in order, and none is lost when the bridge exits right after an error. A write takes microseconds, next to model calls that take seconds. A worker thread would need a flush before exit |
 | A log file that can't be written warns, and the bridge keeps logging to the console | The bridge plays without its log file, so a full disk or a locked folder shouldn't stop a game |
-| The events the evaluator reads have a table of levels and field schemas, which their code writes through | A renamed field or a changed level fails the type check where the event is written, rather than leaving the evaluator with a field that is never there |
+| The events the evaluator and the window read have a table of levels and field schemas, which their code writes through | A renamed field or a changed level fails the type check where the event is written, rather than leaving a reader with a field that is never there |
+| A note's `failure` is the text the tool gives the model | The window shows what the model was told, from one string, so the two can't disagree |
 | A record's place is its file and the byte offset of its line, not its count from the newest record | New records don't move it, so a page read back from it stays put while a run goes on. The logger knows both as it writes, and a reader can seek to the line |
 | The place goes to the listeners beside the record, not in it | A record in the file can't hold its own offset, and the record's fields are the ones the log file has |
 | The logger replaces the home folder with `~` in every record | Players share logs in bug reports, and a path under the home folder holds the user's name. The logger covers every path, including ones that later code logs |
