@@ -16,7 +16,7 @@ The order the bridge launches in for every front end, and which front end starts
 
 ## Saved setup
 
-Until [window setup](../../../roadmap/phase-3/window-setup.md), the window has no setup form, so it can't apply a setup. A debug build of the app passes `--saved-setup` in its place. Window setup removes the flag.
+Until [window setup](../../../roadmap/phase-3/window-setup.md) ends, the setup form can't hold an API key or sign in, so it can't set up a provider that isn't ready. A debug build of the app passes `--saved-setup` meanwhile. Window setup removes the flag.
 
 The flag doesn't choose the connection, since the window's [**Main menu**](page/screens.md#main-menu) does. Once the window is attached, `applySavedSetup` in `src/control/setup-at-launch.ts` waits for the first status with the built-in agent.
 

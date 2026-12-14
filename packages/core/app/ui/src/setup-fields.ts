@@ -1,0 +1,170 @@
+// The setup form's rules apart from how it is drawn: the choice so far, which
+// fields act and why the others don't, and the choice that Save posts.
+// docs/design/core/bridge-window/page/setup-form.md has the design.
+
+import type { Action } from "../../../bridge/src/control/actions.js";
+import type { RunStatus } from "../../../bridge/src/control/runs.js";
+import type { Effort, Provider } from "../../../bridge/src/config.js";
+import type { RunMode } from "../../../bridge/src/model/run-modes.js";
+import type { EffortOption, ModelOption, ModelOptions, ProviderOption, RunModeOption, SetupChoice } from "../../../bridge/src/model/setup.js";
+
+// The choice so far. A blank field isn't picked yet.
+export interface Draft {
+	mode: RunMode;
+	provider: Provider | "";
+	id: string;
+	effort: Effort | "";
+}
+
+// The model list read for the draft's mode and provider: loading while the
+// read waits, and undefined while none is asked.
+export type ModelsRead = { state: "loading" } | ({ state: "read" } & ModelOptions);
+
+// What the form has read: the run modes and the models of the draft.
+export interface FormState {
+	modes: RunModeOption[];
+	draft: Draft;
+	models: ModelsRead | undefined;
+}
+
+// A select's field: whether it acts, or the reason it doesn't, its options,
+// and the notes under it.
+export type SelectField<T> = Action & { options: T[]; notes: string[] };
+
+export interface FormFields {
+	providers: ProviderOption[];
+	providerNote: string;
+	model: SelectField<ModelOption>;
+	effort: SelectField<EffortOption>;
+	save: Action;
+}
+
+const BLANK: Omit<Draft, "mode"> = { provider: "", id: "", effort: "" };
+
+const PICK_PROVIDER = "Pick a provider first";
+const PICK_MODEL = "Pick a model first";
+const LOADING = "Reading the provider's models";
+
+// The form starts on the applied setup, so Edit changes it, and on a blank
+// choice in API key mode with none. --end-turn-only's setup has no model to
+// start on.
+export function startDraft({ model, mode }: Pick<RunStatus, "model" | "mode">): Draft {
+	if (model === undefined || mode === undefined || mode === "end-turn-only") {
+		return { mode: "api-key", ...BLANK };
+	}
+
+	return { mode, provider: model.provider as Provider, id: model.id, effort: model.effort as Effort | "" };
+}
+
+const providersOf = (modes: RunModeOption[], mode: RunMode): ProviderOption[] => modes.find((option) => option.mode === mode)?.providers ?? [];
+
+const pickedProvider = ({ modes, draft }: Pick<FormState, "modes" | "draft">): ProviderOption | undefined => providersOf(modes, draft.mode).find(({ name }) => name === draft.provider);
+
+// A provider the new mode doesn't hold is dropped. The model and the effort
+// stay until the new list shows whether it holds them.
+export function withMode(draft: Draft, modes: RunModeOption[], mode: RunMode): Draft {
+	const kept = providersOf(modes, mode).some(({ name }) => name === draft.provider);
+
+	return kept ? { ...draft, mode } : { mode, ...BLANK };
+}
+
+export const withProvider = (draft: Draft, provider: Provider | ""): Draft => ({ ...draft, ...BLANK, provider });
+
+// An effort the new model doesn't offer is dropped.
+export function withModel(draft: Draft, read: ModelsRead | undefined, id: string): Draft {
+	const model = modelOf(read, id);
+	const kept = model?.efforts.some(({ effort }) => effort === draft.effort) ?? false;
+
+	return { ...draft, id, effort: kept ? draft.effort : "" };
+}
+
+export const withEffort = (draft: Draft, effort: Effort | ""): Draft => ({ ...draft, effort });
+
+// A list that loaded drops a model it doesn't hold, and the effort with it.
+export function withModels(draft: Draft, read: ModelsRead): Draft {
+	if (read.state !== "read" || !read.ok || draft.id === "") {
+		return draft;
+	}
+
+	return modelOf(read, draft.id) === undefined ? { ...draft, id: "", effort: "" } : withModel(draft, read, draft.id);
+}
+
+function modelOf(read: ModelsRead | undefined, id: string): ModelOption | undefined {
+	return read?.state === "read" && read.ok ? read.models.find((option) => option.id === id) : undefined;
+}
+
+// The query of GET /models for the draft, or undefined while its provider
+// isn't picked or isn't ready, since such a list would only refuse.
+export function modelsQuery(state: Pick<FormState, "modes" | "draft">): string | undefined {
+	const provider = pickedProvider(state);
+
+	if (provider === undefined || !provider.ready.ok) {
+		return undefined;
+	}
+
+	return new URLSearchParams({ mode: state.draft.mode, provider: provider.name }).toString();
+}
+
+// Why the model field is off, or undefined while it acts.
+function modelReason(state: FormState): string | undefined {
+	const provider = pickedProvider(state);
+
+	if (provider === undefined) {
+		return PICK_PROVIDER;
+	}
+
+	if (!provider.ready.ok) {
+		return provider.ready.reason;
+	}
+
+	if (state.models === undefined || state.models.state === "loading") {
+		return LOADING;
+	}
+
+	return state.models.ok ? undefined : state.models.error;
+}
+
+const field = <T>(reason: string | undefined, options: T[], notes: string[] = []): SelectField<T> => reason === undefined ? { acts: true, options, notes } : { acts: false, reason, options: [], notes };
+
+// Save acts once each field is picked and the setup action acts. Its reason
+// names the first field left to pick.
+function saveAction({ draft }: FormState, model: SelectField<ModelOption>, setup: Action): Action {
+	if (!setup.acts) {
+		return setup;
+	}
+
+	if (draft.provider === "") {
+		return { acts: false, reason: "Pick a provider" };
+	}
+
+	if (!model.acts) {
+		return { acts: false, reason: model.reason };
+	}
+
+	if (draft.id === "") {
+		return { acts: false, reason: "Pick a model" };
+	}
+
+	return draft.effort === "" ? { acts: false, reason: "Pick an effort" } : { acts: true };
+}
+
+// The model field is off with the provider's reason until it is ready and its
+// list has loaded, and the effort field follows the model's.
+export function formFields(state: FormState, setup: Action): FormFields {
+	const provider = pickedProvider(state);
+	const reason = modelReason(state);
+	const read = state.models?.state === "read" ? state.models : undefined;
+	const chosen = modelOf(state.models, state.draft.id);
+	const model = field(reason, read?.ok === true ? read.models : [], [...read?.warnings ?? [], ...chosen?.warning === undefined ? [] : [chosen.warning]]);
+	const effort = field(reason ?? (chosen === undefined ? PICK_MODEL : undefined), chosen?.efforts ?? []);
+
+	return {
+		providers: providersOf(state.modes, state.draft.mode),
+		providerNote: provider === undefined || provider.ready.ok ? "" : provider.ready.reason,
+		model,
+		effort,
+		save: saveAction(state, model, setup),
+	};
+}
+
+export const choiceOf = ({ mode, provider, id, effort }: Draft): SetupChoice => ({ mode, provider, id, effort });

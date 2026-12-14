@@ -33,7 +33,7 @@ A switch keeps the applied setup, as [session.md](../control/session.md#connecti
 - **No setup.** "Not set up yet", and **Set up**. The frame shows this until the first status.
 - **End turn only.** A sentence that says the agents end each turn with no model, because of `--end-turn-only`, and **Edit**.
 
-The button follows the setup action, so it is off with the action's reason, such as "A run plays" or "The MCP client plays the turns". While the action acts, the button is still off, and its title says to set the model in the config file, since the window has no setup form yet.
+The button follows the setup action, so it is off with the action's reason, such as "A run plays" or "The MCP client plays the turns". While the action acts, it opens the [setup form](setup-form.md).
 
 ## Limits frame
 

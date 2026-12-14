@@ -1,0 +1,44 @@
+# Setup form
+
+The form that sets up the built-in agent, which covers the feed while it is open. Part of the [page](README.md).
+
+## Opening
+
+**Set up** and **Edit** in the [**Setup** frame](frames.md#setup-frame) open the form. `setupForm` in `ui/src/setup-form.ts` draws it once, in `#setup-form`, which sits over the [feed's frame](feed.md#feed-frame) beside the [sidebar](sidebar.md).
+
+- **Over the feed.** The form covers the feed, and the feed is inert under it. The feed keeps its size, so its lists keep their place and go on following new records.
+- **Start.** The form reads `GET /setup-options` each time it opens, since a provider's readiness can change. It starts on the applied setup from the status, or on a blank choice in API key mode with none.
+- **Focus.** The form takes the focus as it opens, and gives it to the checked run mode once the modes are read.
+
+## Fields
+
+`formFields` in `ui/src/setup-fields.ts` holds the form's rules apart from how it is drawn. It takes the choice so far and what the form has read, and gives each field's options, whether it acts, and the reason when it doesn't.
+
+- **Run mode.** A radio button for each mode, in the order the bridge gives them. A mode with no providers is off. A mode that doesn't hold the chosen provider drops it, with the model and the effort.
+- **Provider.** The mode's providers, each pickable. A provider that isn't ready shows its reason under the field.
+- **Model.** Off with the reason until the provider is picked, the provider is ready, and `GET /models` has answered. A failed list shows its error in the field's place. The list's warnings, and the chosen model's own warning, show under it.
+- **Price.** A model's label carries its price in API key mode, as the bridge writes it.
+- **Effort.** The chosen model's efforts. A new model keeps the effort only when it offers it.
+- **Reads.** A change of mode or provider that leaves a ready provider reads its models. A list that answers after the mode or the provider changed is dropped, and a list that loads drops a model it doesn't hold.
+
+## Saving
+
+**Save** posts the choice to [`POST /setup`](../control/control-api.md) with `save` true, so the model goes to the config file as the [applied setup](../control/setup.md#applied-setup) says.
+
+- **Save.** It is on once each field is picked and the setup action acts. Its title names the first field left to pick, or the action's reason.
+- **Status.** Each status sets **Save** from the setup action, and leaves the fields as the user left them.
+- **Refusals.** A refusal's `problems` put each error under its field. An error about no field shows under the fields. The form stays open.
+- **Closing.** A save that acts, **Cancel**, or Esc closes the form and gives the focus back to the button that opened it. A status whose connection isn't the built-in agent closes it too.
+
+## Decisions
+
+| Decision | Reason |
+| --- | --- |
+| The form covers the feed, not the sidebar | The sidebar is 240 pixels wide. A provider's reason and a model's label with its price need a line of their own |
+| The feed stays drawn under the form | A hidden list loses its scroll position, and the feed goes on following new records while the form is open |
+| The form's rules live apart from its view | Each field's state is data that the tests check without the DOM, and the API key and the sign-in add rules there, not branches in the view |
+| A provider that isn't ready is still pickable | Its reason shows on the form, and the API key field needs the provider picked to hold a key for it |
+| **Save** saves the setup to the config file | The window is how a player sets up the agent. A setup that only lasts the session would ask again at each launch |
+| The form holds no limits | The **Limits** frame sets them, so a limit has one place to change |
+| Only **Save** follows each status | A status comes with each model call during a run, and a select drawn again would close under the user |
+| The form closes when the connection isn't the built-in agent | It sets up the built-in agent, and the sidebar no longer shows its frames |

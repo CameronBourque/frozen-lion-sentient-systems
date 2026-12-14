@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 // Tests for setup-frame.ts.
 
-import { beforeEach, describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vitest";
 import type { RunStatus } from "../../../bridge/src/control/runs.js";
 import { setupFrame } from "../src/setup-frame.js";
 import type { SidebarFrame } from "../src/sidebar.js";
@@ -9,9 +9,11 @@ import { runStatus } from "../../../bridge/test/control/run-status.js";
 
 let frame: SidebarFrame;
 let root: HTMLElement;
+let openForm: ReturnType<typeof vi.fn<() => void>>;
 
 beforeEach(() => {
-	frame = setupFrame(document);
+	openForm = vi.fn<() => void>();
+	frame = setupFrame(document, openForm);
 	root = document.createElement("section");
 	root.append(...frame.body);
 });
@@ -62,11 +64,15 @@ describe("setupFrame", () => {
 		expect(button().title).toBe("The MCP client plays the turns");
 	});
 
-	test("keeps the button off while the setup action acts, until the window has its form", () => {
+	test("opens the setup form while the setup action acts", () => {
 		show({ phase: "idle" });
 
-		expect(button().disabled).toBe(true);
-		expect(button().title).toBe("The window can't change the setup yet. Set model in the config file.");
+		expect(button().disabled).toBe(false);
+		expect(button().title).toBe("");
+
+		button().click();
+
+		expect(openForm).toHaveBeenCalledOnce();
 	});
 
 	test("writes text, not markup, so a model's id can't add elements", () => {

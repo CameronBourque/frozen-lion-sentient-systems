@@ -52,11 +52,11 @@ The picker's model menu, the window's form, and `applySetup` all read through it
 
 ## Form
 
-The window starts on setup, with one form that reads the [setup module](../../picker/setup-module.md) through the control layer's option reads and the [control API](control-api.md), as the console's [picker](../../picker/README.md) does:
+The window sets up the built-in agent in one [form](../page/setup-form.md) that reads the [setup module](../../picker/setup-module.md) through the control layer's option reads and the [control API](control-api.md), as the console's [picker](../../picker/README.md) does:
 
 - The run modes and their providers come from `setupOptions`. A provider that isn't ready shows its reason.
 - In a mode with a plan login, the sign-in choices come from `signInOptions` once the provider is picked.
-- The model and effort fields stay off, with the provider's reason, until the provider is ready. Then the form fills the model field from the control layer's [`modelOptions`](#model-lists), and the effort field from the chosen model.
+- The model field reads the control layer's [`modelOptions`](#model-lists) once the provider is ready, as [setup-form.md](../page/setup-form.md#fields) says.
 - `checkSetup` names each field that can't play, with the sign-ins and the models the form has read.
 - **Save** sends the choice to `applySetup`, which checks it again against the provider's own list, as the [applied setup](#applied-setup) describes.
 
