@@ -2,14 +2,10 @@
 // agent or an MCP client, and the errors of a choice the bridge refused.
 // docs/design/core/bridge-window/status-view.md has the design.
 
-import type { ConnectionKind, RunStatus } from "../../../bridge/src/control/runs.js";
+import type { RunStatus } from "../../../bridge/src/control/runs.js";
 import { actionButton } from "./action-button.js";
 import { type BridgeRequest, post } from "./bridge.js";
-
-const CHOICES: { kind: ConnectionKind; label: string; about: string }[] = [
-	{ kind: "agent", label: "Built-in agent", about: "A model plays each turn, with the setup and limits you choose here." },
-	{ kind: "mcp", label: "MCP", about: "An MCP client that you prompt, such as Claude Code, plays the turns with the bridge's tools." },
-];
+import { CONNECTIONS } from "./connections.js";
 
 function choiceElement(document: Document, button: HTMLButtonElement, about: string): HTMLElement {
 	const choice = document.createElement("div");
@@ -31,7 +27,7 @@ export function showMainMenu(root: HTMLElement, request: BridgeRequest): (status
 	const title = document.createElement("h1");
 	const question = document.createElement("p");
 	const refusal = document.createElement("p");
-	const buttons = CHOICES.map(({ kind, label, about }) => {
+	const buttons = Object.values(CONNECTIONS).map(({ kind, label, about }) => {
 		const { button, setAction } = actionButton(document, label);
 
 		button.addEventListener("click", () => void post(request, "/connection", { kind }).then((errors) => {

@@ -107,6 +107,15 @@
 	color: var(--muted);
 }
 
+/* The Connection frame names the connection over its line. */
+.connection-name {
+	margin: 0;
+}
+
+.connection-name + .frame-note {
+	font-size: 12px;
+}
+
 /* The Limits frame puts each value under its label, and the mark on an
    override under the value. */
 .frame dl.limits {

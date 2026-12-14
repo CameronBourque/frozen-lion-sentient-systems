@@ -23,6 +23,17 @@ The call that `showSidebar` returns passes each status event to every frame.
 
 A button in a frame follows its [action](control/actions.md) in the status, as the [run buttons](status-view.md#run-buttons) do, through `actionButton` in `ui/src/action-button.ts`. It is on while the action acts, and off with the action's reason as its title the rest of the time.
 
+## Connection frame
+
+`connectionFrame` in `ui/src/connection-frame.ts` is the first frame. It names the [connection](control/session.md#connection) under its line on what plays the turns, which the [**Main menu**](status-view.md#main-menu) shows too, from `CONNECTIONS` in `ui/src/connections.ts`.
+
+- **Switch.** **Switch to MCP** under the built-in agent, and **Switch to the built-in agent** under MCP, posts the other connection to `POST /connection`. The status event that follows names the new connection, and the button switches back.
+- **Action.** The button follows the `connect` action, so it is off with "A run plays" during a run, and with the reason of a setup check or a sign-in that waits.
+- **Refusals.** A refused switch shows its errors under the button until the next status event.
+- **No connection.** The run's screen hides at the **Main menu**, so the frame never shows with no connection. Until a connection is chosen, it says "None chosen", with the button off.
+
+A switch keeps the applied setup, as [session.md](control/session.md#connection) says, so a switch back to the built-in agent plays the same setup.
+
 ## Setup frame
 
 `setupFrame` in `ui/src/setup-frame.ts` shows the [status summary](control/status-summary.md)'s setup part:
@@ -70,6 +81,8 @@ The page keeps whether the sidebar is hidden, and which feed tab is open, in `lo
 | The sliver sits over the feed's padding, and is almost as wide | The feed keeps the row's whole width, and a pointer that stops short of the window's edge still opens the sliver. The narrow strip covers no record, and the open one covers their start only while the pointer or the focus is on it |
 | The sidebar's buttons follow their action through the helper the run buttons use | The [actions](control/actions.md) already give the reason each call doesn't act, such as a run that plays, an MCP connection, or a sign-in that waits. A reason written in the frame would miss cases, and drift from the bridge's |
 | Each frame is set from each status, and the sidebar passes it on | `main.ts` passes a status to the sidebar once, however many frames it holds, and a frame can follow any part of the status, such as the connection |
+| The **Connection** frame switches to the other connection, with no way back to the **Main menu** | The sidebar shows beside the run, where the user wants the other connection, not the question again. Each switch is one click, and the run's screen stays in place |
+| The **Main menu** and the **Connection** frame name each connection from one table | Both say what plays the turns, so a connection can't have two names in one window |
 | The Limits frame reads the limit rows the console's menu reads | A limit shows with one label and one value in both front ends, and a new limit fails the type check until its row says how both show it |
 | A field starts at what is left of a session limit, and only changed fields are sent | The status gives the count a session limit stops at, and the user types how many more. What is left, sent back, sets the same count, so a form saved with one change leaves the other limits as they were |
 | The page refuses text that isn't a number before it posts | JSON writes such a value as null, and the bridge's message would name a type, not what to write |

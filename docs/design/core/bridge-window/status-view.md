@@ -12,7 +12,7 @@ The page shows one screen at a time, chosen by the [connection](control/session.
 
 ## Main menu
 
-`showMainMenu` in `ui/src/main-menu.ts` draws the title, the question "Who plays the turns?", and a button for each connection, each over a line that says what plays the turns:
+`showMainMenu` in `ui/src/main-menu.ts` draws the title, the question "Who plays the turns?", and a button for each connection in `CONNECTIONS` from `ui/src/connections.ts`, each over a line that says what plays the turns:
 
 - **Built-in agent** posts `{ kind: "agent" }` to `POST /connection`. A model plays each turn, with the setup and limits that the sidebar sets.
 - **MCP** posts `{ kind: "mcp" }`. An MCP client that the user prompts plays the turns with the bridge's tools.

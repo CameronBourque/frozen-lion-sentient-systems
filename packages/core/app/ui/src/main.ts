@@ -3,6 +3,7 @@
 
 import type { RunStatus } from "../../../bridge/src/control/runs.js";
 import { connect } from "./bridge.js";
+import { connectionFrame } from "./connection-frame.js";
 import { readEvents } from "./events.js";
 import { showFeed } from "./feed.js";
 import { showHeader } from "./header.js";
@@ -32,7 +33,7 @@ const setScreen = showScreens({ none: pageElement("main-menu"), agent: runScreen
 const setMainMenu = showMainMenu(pageElement("main-menu"), request);
 const fields = pageElement("status");
 const setRunButtons = showRunButtons(pageElement("run-buttons"), request);
-const setSidebar = showSidebar(pageElement("sidebar"), [setupFrame(document), limitsFrame(document, request)]);
+const setSidebar = showSidebar(pageElement("sidebar"), [connectionFrame(document, request), setupFrame(document), limitsFrame(document, request)]);
 const feed = showFeed(pageElement("feed"));
 
 // Each view that a status event sets.
