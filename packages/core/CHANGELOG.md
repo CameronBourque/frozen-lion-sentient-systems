@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.76.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.75.0...core-v0.76.0) (2026-12-14)
+
+
+### Features
+
+* **core:** add the bridge window main menu ([da4f660](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/da4f660140640f37e92e1736264e08e9f5deb48b))
+* **core:** show the MCP configuration in the bridge window ([da4f660](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/da4f660140640f37e92e1736264e08e9f5deb48b))
+* **core:** switch the connection from the bridge window sidebar ([da4f660](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/da4f660140640f37e92e1736264e08e9f5deb48b))
+
 ## [0.75.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.74.0...core-v0.75.0) (2026-12-12)
 
 
