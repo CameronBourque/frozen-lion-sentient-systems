@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.79.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.78.0...core-v0.79.0) (2026-12-14)
+
+
+### Features
+
+* **core:** keep the agent's notes in their own feed list ([e53b364](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/e53b3640af9ff8bbe765dc9d5a05d2903ce8a76a))
+* **core:** log why an agent's note wasn't saved ([e53b364](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/e53b3640af9ff8bbe765dc9d5a05d2903ce8a76a))
+* **core:** show the agent's notes in the bridge window ([e53b364](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/e53b3640af9ff8bbe765dc9d5a05d2903ce8a76a))
+
+
+### Bug Fixes
+
+* **core:** label the bridge window's feed items in words ([e53b364](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/e53b3640af9ff8bbe765dc9d5a05d2903ce8a76a))
+
 ## [0.78.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.77.0...core-v0.78.0) (2026-12-14)
 
 
