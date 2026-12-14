@@ -66,6 +66,7 @@ Under the header, the feed's frame fills the rest of the window beside the [side
 | A list scrolled up keeps every record, and drops the loaded pages at the bottom | Cutting the oldest records would take away the ones the user scrolled up to read. At the bottom the user reads the newest records, and the page's memory comes from the game's |
 | The records that arrive while scrolled up show under a marker | The user sees where the new records start, without a jump from the record they read |
 | A list asks for older pages only while it holds 500 records | A list with fewer holds the whole game, and a request would read back through the game's files to find nothing |
+| The lists turn off the browser's scroll anchoring, and keep their own place when a page loads | Off the very top, the browser's anchoring already moves the list down by the page's height, so the list's own move would land it at the bottom and drop the pages |
 | A page that answers after a drop is dropped | After a load it holds another game's records, and after a return to the bottom it would add records above the newest 500 |
 | A failed page stops the list asking until it drops its pages | A list at its top would ask again on each scroll event |
 | A list keeps whether it follows from its scroll events, not from its measured position | A hidden list measures 0, so a measure would stop a list on the other tab from following, and show its oldest record once its tab is chosen. A list keeps its place for when you come back |
