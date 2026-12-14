@@ -11,7 +11,7 @@ The feed was built for two lists, with one that can turn off. This step makes ea
    The page then reads their fields from one definition, as it reads an `action` record's.
 
    Each gains `failure`, which says why the note wasn't saved, and is left out when it was, as an action's is. A `decision_result` gives one failure for an unknown decision id and another for a write that failed. Commit: `feat(core): log why an agent's note wasn't saved`.
-2. **Notes list.** `src/control/feed-lists.ts` holds the feed's lists in one table: each list's name, the events it takes, and the level that writes them. `feedListOf` looks a record's event up in it, and a record of any other event goes in `logs`.
+2. **Notes list.** `src/control/feed-lists.ts` holds the feed's lists in one table: each list's name and the events it takes. `feedListOf` looks a record's event up in it, and a record of any other event goes in `logs`.
 
    `createFeed` builds its lists from the table, not from their names.
 
@@ -22,7 +22,7 @@ The feed was built for two lists, with one that can turn off. This step makes ea
 
    A note that wasn't saved is marked, with its failure under the text.
 
-   Each tab is off while the log level is quieter than its list's level in the table, and says why. The notes are written at `ACTION_LEVEL`, so **Notes** is off with **Agent actions**.
+   The table gains the level that writes each list's events. Each tab is off while the log level is quieter than its list's level, and says why. The notes are written at `ACTION_LEVEL`, so **Notes** is off with **Agent actions**.
 
    While the chosen tab is off, the frame shows **Logs**. Commit: `feat(core): show the agent's notes in the bridge window`.
 

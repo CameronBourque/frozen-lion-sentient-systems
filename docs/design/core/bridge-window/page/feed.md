@@ -4,16 +4,18 @@ The current game's newest log records, which the bridge keeps, and the frame tha
 
 ## Feed
 
-The feed is the current game's newest [log records](../../bridge/logs.md), in two lists: the `action` records, and every other record. `createFeed` in `src/control/feed.ts` takes each record the logger writes and adds it to its list.
+The feed is the current game's newest [log records](../../bridge/logs.md), in three lists: `actions`, the `action` records; `notes`, the agent's [notes](../../bridge/logs.md#notes); and `logs`, every other record. `createFeed` in `src/control/feed.ts` takes each record the logger writes and adds it to its list.
 
 - **Entries.** Each list holds entries: a record, and its [cursor](#cursors) when a log file holds it.
-- **Lists.** `src/control/feed-lists.ts` holds `feedListOf`, which puts a record in its list, and `FEED_SIZE`. The bridge and the page both import it, so they split and cut the lists the same way.
+- **Lists.** `src/control/feed-lists.ts` holds the lists in one table, with the events each list takes. `logs` takes the records of every other event, so a new event shows somewhere. `feedListOf` looks a record's event up in the table.
+
+  The file holds `FEED_SIZE` too. The bridge and the page both import it, so they split and cut the lists the same way, and the feed builds its lists from the table's names.
 - **Size.** Each list keeps the newest 500 records. The page keeps the same 500 while a list follows, and more while you [scroll back](#feed-frame). The log file keeps them all.
-- **The current game.** A `LOAD_READY` line empties both lists, where the log opens the game's file. An exit to the main menu keeps them, so the game's records stay until the next load. Before the first load, the lists hold the records since the launch.
+- **The current game.** A `LOAD_READY` line empties the lists, where the log opens the game's file. An exit to the main menu keeps them, so the game's records stay until the next load. Before the first load, the lists hold the records since the launch.
 - **Files.** The feed keeps the paths of the log files that hold its records, oldest first, by name. A file joins the list with its first record. A `LOAD_READY` line empties the list with the lists, so an exit keeps the game's file and adds the main menu's file.
 
   A record with no cursor empties the list too, so the files start after it. The records of a file that couldn't be written are in no file, and a page that read back past them would skip them.
-- **Events.** After the first status, `GET /events` sends both lists in one `feed` event, then each record as a `log` event, as the [control API](../control/control-api.md) says. A load sends a `feed` event with empty lists before its own record. A page that opens again, such as from the tray, gets the lists it had.
+- **Events.** After the first status, `GET /events` sends the lists in one `feed` event, then each record as a `log` event, as the [control API](../control/control-api.md) says. A load sends a `feed` event with empty lists before its own record. A page that opens again, such as from the tray, gets the lists it had.
 
 `main.ts` creates the feed right after the logger, so its lists hold the launch's first records. It holds them in the console too, which doesn't read them.
 
@@ -34,11 +36,11 @@ The cursor names a record, not its count from the newest record, so the records 
 
 ## Feed frame
 
-Under the header, the feed's frame fills the rest of the window beside the [sidebar](sidebar.md), and opens on the tab chosen last. `showFeed` in `ui/src/feed.ts` draws a tab for each list, **Agent actions** first and **Logs** second, and a tab shows its list. Both lists put the oldest record at the top.
+Under the header, the feed's frame fills the rest of the window beside the [sidebar](sidebar.md), and opens on the tab chosen last. `showFeed` in `ui/src/feed.ts` draws a tab for each list, **Agent actions** first and **Logs** second, and a tab shows its list. Each list puts the oldest record at the top.
 
 - **Agent actions.** Each `action` record's local time, tool, and reason. A failed action is marked, with its failure under the reason.
 - **Logs.** Each other record's local time and message. A warning or an error is marked in color, after the same word the console prints, `warning` or `error`.
-- **Events.** A `feed` event replaces both lists, and each `log` event adds its record to its list.
+- **Events.** A `feed` event replaces the lists, and each `log` event adds its record to its list. The frame draws **Agent actions** and **Logs**, and drops the notes until a later step gives them a tab.
 - **Following.** While a list is scrolled to the bottom, a new record scrolls it to the new bottom, and the list holds the newest 500 records. A list scrolled up stays where it is.
 - **Scrolling back.** At its top, a list scrolled up asks `GET /records` for the [page](#pages) before its oldest record, and adds it above, with the records in view where they were. It asks one page at a time.
 
@@ -71,6 +73,8 @@ Under the header, the feed's frame fills the rest of the window beside the [side
 | A failed page stops the list asking until it drops its pages | A list at its top would ask again on each scroll event |
 | A list keeps whether it follows from its scroll events, not from its measured position | A hidden list measures 0, so a measure would stop a list on the other tab from following, and show its oldest record once its tab is chosen. A list keeps its place for when you come back |
 | The agent actions have their own list | A turn writes far more other records than actions, so one list of 500 would push out the actions first |
+| The agent's notes have their own list | A turn writes a few notes among many other records, so they would scroll out of **Logs** and its 500 as the actions would |
+| The lists are one table of events, and `logs` takes the rest | A new list is a row, not another branch in the bridge and the page. A record of an event that no row names still shows in **Logs** |
 | A load empties the feed, and an exit keeps it | The feed shows one game, as its log file does, so a later step can page back through that game's files. After an exit, the game's records are still what the user wants to read |
 | A cursor names the file, not its path | The page can only name a file that the feed lists, so `GET /records` can't read any other file. The cursor doesn't show the user's folders |
 | The feed reads pages back from the cursor's offset, a chunk at a time | A game's file at `debug` grows by many megabytes, and a page of the newest records needs only its end |

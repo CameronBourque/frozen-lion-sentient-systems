@@ -88,7 +88,7 @@ describe("showFeed", () => {
 	});
 
 	test("lists each action's tool and reason, with its local time", () => {
-		feed.replace({ actions: [action("found_city", "A river site")], logs: [] });
+		feed.replace({ actions: [action("found_city", "A river site")], notes: [], logs: [] });
 
 		expect(shown("actions")).toEqual(["found_city | A river site"]);
 		expect(list("actions").querySelector(".time")?.textContent).toBe(new Date(TIME).toLocaleTimeString("en-US"));
@@ -110,8 +110,14 @@ describe("showFeed", () => {
 		expect(shown("logs")).toEqual(["Turn 3"]);
 	});
 
+	test("leaves a note out of Logs", () => {
+		feed.add({ record: { time: TIME, level: "decisions", event: "plan", msg: "update_plan: Take the coast." } });
+
+		expect(shown("logs")).toEqual([]);
+	});
+
 	test("marks warnings and errors in the logs", () => {
-		feed.replace({ actions: [], logs: [line("info", "Connected"), line("warn", "The game is slow"), line("error", "The core mod failed")] });
+		feed.replace({ actions: [], notes: [], logs: [line("info", "Connected"), line("warn", "The game is slow"), line("error", "The core mod failed")] });
 
 		expect(shown("logs")).toEqual(["Connected", "warning | The game is slow", "error | The core mod failed"]);
 		expect([...list("logs").children].map((item) => item.className)).toEqual(["", "warn", "error"]);
@@ -120,14 +126,14 @@ describe("showFeed", () => {
 	test("replaces both lists on a feed event, as when a game loads", () => {
 		feed.add(action("end_turn", "Old game"));
 		feed.add(line("info", "Old game"));
-		feed.replace({ actions: [], logs: [line("info", "The game is loading")] });
+		feed.replace({ actions: [], notes: [], logs: [line("info", "The game is loading")] });
 
 		expect(shown("actions")).toEqual([]);
 		expect(shown("logs")).toEqual(["The game is loading"]);
 	});
 
 	test("keeps only the newest records of each list", () => {
-		feed.replace({ actions: Array.from({ length: FEED_SIZE }, (_, index) => action("end_turn", `Turn ${index}`)), logs: [] });
+		feed.replace({ actions: Array.from({ length: FEED_SIZE }, (_, index) => action("end_turn", `Turn ${index}`)), notes: [], logs: [] });
 		feed.add(action("end_turn", "Newest"));
 
 		expect(list("actions").childElementCount).toBe(FEED_SIZE);
@@ -152,7 +158,7 @@ describe("showFeed", () => {
 		const element = sized("actions");
 
 		scrollTo(element, 100);
-		feed.replace({ actions: [action("end_turn", "New game")], logs: [] });
+		feed.replace({ actions: [action("end_turn", "New game")], notes: [], logs: [] });
 
 		expect(element.scrollTop).toBe(1000);
 	});
@@ -281,7 +287,7 @@ describe("showFeed", () => {
 		test("loads the page before the oldest record at the top, and keeps the records in view where they were", async () => {
 			const element = grown();
 
-			feed.replace({ actions: newest(), logs: [] });
+			feed.replace({ actions: newest(), notes: [], logs: [] });
 			answerPage({ entries: [placed(1), placed(2)], more: true });
 			scrollTo(element, 0);
 			await settle();
@@ -299,9 +305,9 @@ describe("showFeed", () => {
 		test("asks for nothing while the list holds fewer records than the bridge keeps, or its oldest has no cursor", async () => {
 			const element = grown();
 
-			feed.replace({ actions: newest().slice(1), logs: [] });
+			feed.replace({ actions: newest().slice(1), notes: [], logs: [] });
 			scrollTo(element, 0);
-			feed.replace({ actions: [action("end_turn", "No cursor"), ...newest().slice(1)], logs: [] });
+			feed.replace({ actions: [action("end_turn", "No cursor"), ...newest().slice(1)], notes: [], logs: [] });
 			scrollTo(element, 0);
 			await settle();
 
@@ -311,7 +317,7 @@ describe("showFeed", () => {
 		test("asks once at a time, and no more once a page says nothing older is left", async () => {
 			const element = grown();
 
-			feed.replace({ actions: newest(), logs: [] });
+			feed.replace({ actions: newest(), notes: [], logs: [] });
 			answerPage({ entries: [placed(1)], more: false });
 			scrollTo(element, 0);
 			scrollTo(element, 0);
@@ -325,7 +331,7 @@ describe("showFeed", () => {
 		test("says why a page didn't load, and asks no more until it is back at the bottom", async () => {
 			const element = grown();
 
-			feed.replace({ actions: newest(), logs: [] });
+			feed.replace({ actions: newest(), notes: [], logs: [] });
 			answer = () => Promise.reject(new Error("refused"));
 			scrollTo(element, 0);
 			await settle();
@@ -343,7 +349,7 @@ describe("showFeed", () => {
 		test("shows the records that arrive while scrolled up under a marker, and keeps every record", () => {
 			const element = grown();
 
-			feed.replace({ actions: newest(), logs: [] });
+			feed.replace({ actions: newest(), notes: [], logs: [] });
 			scrollTo(element, 100);
 			feed.add(action("end_turn", "Live one"));
 			feed.add(action("end_turn", "Live two"));
@@ -356,7 +362,7 @@ describe("showFeed", () => {
 		test("drops the loaded pages and the marker back at the bottom, and keeps the newest records", async () => {
 			const element = grown();
 
-			feed.replace({ actions: newest(), logs: [] });
+			feed.replace({ actions: newest(), notes: [], logs: [] });
 			answerPage({ entries: [placed(1)], more: true });
 			scrollTo(element, 0);
 			await settle();
@@ -373,10 +379,10 @@ describe("showFeed", () => {
 			const element = grown();
 			const page = Promise.withResolvers<Response>();
 
-			feed.replace({ actions: newest(), logs: [] });
+			feed.replace({ actions: newest(), notes: [], logs: [] });
 			answer = () => page.promise;
 			scrollTo(element, 0);
-			feed.replace({ actions: [action("end_turn", "New game")], logs: [] });
+			feed.replace({ actions: [action("end_turn", "New game")], notes: [], logs: [] });
 			page.resolve(Response.json({ entries: [placed(1)], more: true }));
 			await settle();
 

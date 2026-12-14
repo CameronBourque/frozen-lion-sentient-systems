@@ -251,8 +251,10 @@ export function showFeed(root: HTMLElement, request: BridgeRequest): FeedView {
 	const tabs = document.createElement("div");
 	const note = textElement(document, "p", "feed-note", "");
 	const lists = LISTS.map((spec) => feedList(document, spec, request));
-	const byName = Object.fromEntries(lists.map((list) => [list.name, list])) as Record<ListName, typeof lists[number]>;
-	const actions = byName.actions;
+	// The frame draws only the lists in LISTS, and drops the records of others.
+	const byName: Partial<Record<ListName, typeof lists[number]>> = Object.fromEntries(lists.map((list) => [list.name, list]));
+	// LISTS puts Agent actions first.
+	const actions = lists[0];
 	const saved = savedChoice("feed-tab", LIST_NAMES);
 	let chosen = saved.value;
 
@@ -282,7 +284,7 @@ export function showFeed(root: HTMLElement, request: BridgeRequest): FeedView {
 
 	return {
 		replace: (records) => lists.forEach(({ name, replace }) => replace(records[name])),
-		add: (entry) => byName[feedListOf(entry.record)].add(entry),
+		add: (entry) => byName[feedListOf(entry.record)]?.add(entry),
 		setStatus: ({ logLevel }) => {
 			const on = writesLevel(logLevel, ACTION_LEVEL);
 

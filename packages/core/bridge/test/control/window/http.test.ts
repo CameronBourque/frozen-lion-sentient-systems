@@ -222,7 +222,7 @@ describe("startControlHttp", () => {
 		["/models?mode=api-key&provider=openai&effort=low", /^effort: Unknown field$/],
 		["/setup-options?mode=api-key", /^mode: Unknown field$/],
 		["/api-key", /^provider: /],
-		["/records?list=notes&file=a.log&offset=0&count=1", /^list: /],
+		["/records?list=journal&file=a.log&offset=0&count=1", /^list: /],
 		["/records?list=logs&file=a.log&offset=-1&count=1", /^offset: /],
 		["/records?list=logs&file=a.log&offset=0&count=501", /^count: /],
 	])("refuses a query of the wrong shape at GET %s", async (route, message) => {
@@ -420,7 +420,7 @@ describe("startControlHttp", () => {
 		expect(stream.headers["content-type"]).toBe("text/event-stream");
 		expect(stream.events).toEqual([
 			{ type: "status", status: STATUS },
-			{ type: "feed", actions: [], logs: [entry("control_started")] },
+			{ type: "feed", actions: [], notes: [], logs: [entry("control_started")] },
 			{ type: "status", status: running },
 			{ type: "log", record: expect.objectContaining({ level: "info", event: "test_event", msg: "Something happened", count: 2 }) as unknown },
 		]);
@@ -450,6 +450,7 @@ describe("startControlHttp", () => {
 		expect(stream.events[1]).toEqual({
 			type: "feed",
 			actions: [entry("action")],
+			notes: [],
 			logs: [entry("control_started"), entry("earlier")],
 		});
 		stream.close();
@@ -464,7 +465,7 @@ describe("startControlHttp", () => {
 		feed.startGame();
 		await stream.next(3);
 
-		expect(stream.events[2]).toEqual({ type: "feed", actions: [], logs: [] });
+		expect(stream.events[2]).toEqual({ type: "feed", actions: [], notes: [], logs: [] });
 		stream.close();
 	});
 
