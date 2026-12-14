@@ -24,10 +24,10 @@ export interface LogRecord {
 	[field: string]: unknown;
 }
 
-// Where a record's line starts: its log file's name, and the byte offset of
-// the line in it. It names the record, so newer records don't move it.
-export interface RecordCursor {
-	file: string;
+// Where the logger wrote a record: its log file, and the byte offset where
+// the record's line starts.
+export interface RecordPlace {
+	path: string;
 	offset: number;
 }
 
@@ -82,7 +82,7 @@ export function logFilePath(configPath: string, time: Date): string {
 	return path.join(path.dirname(configPath), "logs", `${date}-${clock}.log`);
 }
 
-type RecordListener = (record: LogRecord, cursor?: RecordCursor) => void;
+type RecordListener = (record: LogRecord, place?: RecordPlace) => void;
 
 export class Logger {
 	// Set it again once the config file loads.
@@ -144,7 +144,7 @@ export class Logger {
 	}
 
 	// Calls the listener with each record the logger writes, after hideHome,
-	// so the bridge window can show the log, and with its cursor when the
+	// so the bridge window can show the log, and with its place when the
 	// record is in a file. Returns a call that stops it.
 	onRecord(listener: RecordListener): () => void {
 		this.listeners.add(listener);
@@ -176,17 +176,17 @@ export class Logger {
 	// Appends the record to the open file, and gives where its line starts. A
 	// synchronous write, so the lines stay in order and none is lost when the
 	// bridge exits.
-	private writeFile(record: LogRecord): RecordCursor | undefined {
+	private writeFile(record: LogRecord): RecordPlace | undefined {
 		if (!this.file) {
 			return undefined;
 		}
 
-		const cursor = { file: path.basename(this.file.path), offset: this.file.size };
+		const place = { path: this.file.path, offset: this.file.size };
 
 		try {
 			this.file.size += fs.writeSync(this.file.fd, `${JSON.stringify(record)}\n`);
 
-			return cursor;
+			return place;
 		} catch (error) {
 			const { path: file, fd } = this.file;
 
@@ -205,9 +205,9 @@ export class Logger {
 		}
 
 		const record = hideHome(makeRecord(new Date(), level, event, msg, fields), this.home);
-		const cursor = this.writeFile(record);
+		const place = this.writeFile(record);
 
-		this.listeners.forEach((listener) => listener(record, cursor));
+		this.listeners.forEach((listener) => listener(record, place));
 
 		this.output.print(formatConsole(record), CONSOLE_LEVELS[level].level);
 	}

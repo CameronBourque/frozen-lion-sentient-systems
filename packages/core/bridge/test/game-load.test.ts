@@ -67,8 +67,15 @@ describe("onLoadEvent", () => {
 		expect(events("2.log")).toEqual(["load_ready"]);
 	});
 
-	test("starts the feed over on LOAD_READY, with that line first, and keeps it on GAME_EXIT", () => {
+	test("starts the feed over on LOAD_READY, with that line first, and keeps it on GAME_EXIT", async () => {
 		const feedEvents = (): string[] => feed.lists().logs.map(({ record }) => record.event);
+
+		// The records that a page before the newest record reads back.
+		const pageEvents = async (): Promise<string[]> => {
+			const result = await feed.page({ list: "logs", cursor: feed.lists().logs.at(-1)!.cursor!, count: 10 });
+
+			return result.ok ? result.page.entries.map(({ record }) => record.event) : result.errors;
+		};
 
 		read("[SENTIENTSYSTEMS] CORE_LOADED SentientSystemsCore_UI");
 		read("[SENTIENTSYSTEMS] LOAD_READY");
@@ -76,13 +83,14 @@ describe("onLoadEvent", () => {
 		read("[SENTIENTSYSTEMS] GAME_EXIT 12");
 
 		expect(feedEvents()).toEqual(["load_ready", "game_ready", "game_exit"]);
-		// The game's file, and the main menu's file after the exit.
-		expect(feed.files()).toEqual(["1.log", "2.log"]);
+		// The exit line is in the main menu's file, and pages before it read
+		// the game's file.
+		expect(await pageEvents()).toEqual(["load_ready", "game_ready"]);
 
 		read("[SENTIENTSYSTEMS] LOAD_READY");
 
 		expect(feedEvents()).toEqual(["load_ready"]);
-		expect(feed.files()).toEqual(["3.log"]);
+		expect(await pageEvents()).toEqual([]);
 	});
 
 	test("lists the states again on the next command after GAME_READY", async () => {

@@ -4,8 +4,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
-import { type FeedEvent, createFeed } from "../../src/control/feed.js";
-import type { FeedEntry } from "../../src/control/feed-lists.js";
+import { type Feed, type FeedEvent, createFeed } from "../../src/control/feed.js";
+import { FEED_SIZE, type FeedEntry, type FeedListName, type FeedPage, type RecordCursor } from "../../src/control/feed-lists.js";
 import { Logger } from "../../src/log.js";
 
 let logger: Logger;
@@ -105,57 +105,78 @@ describe("createFeed", () => {
 			expect(sent).toEqual([{ type: "log", record: expect.objectContaining({ event: "action" }) as unknown, cursor }]);
 		});
 
-		test("names the files that hold the game's records, oldest first", () => {
+		// The cursor of the newest record in a list.
+		const newest = (feed: Feed, list: FeedListName): RecordCursor => feed.lists()[list].at(-1)!.cursor!;
+
+		async function pageOf(feed: Feed, list: FeedListName, cursor: RecordCursor, count = FEED_SIZE): Promise<{ msgs: string[]; files: string[]; more: boolean }> {
+			const result = await feed.page({ list, cursor, count });
+
+			if (!result.ok) {
+				throw new Error(result.errors.join(", "));
+			}
+
+			const { entries, more } = result.page;
+
+			return { msgs: entries.map(({ record }) => record.msg), files: entries.map(({ cursor: found }) => found!.file), more };
+		}
+
+		test("pages back through the game's files, oldest first, in the list asked for", async () => {
 			const feed = createFeed(logger);
 
 			open("game.log");
-			logger.info("line", "In the game");
-			logger.info("line", "Also in the game");
+			logger.info("line", "One");
+			logger.decision("action", "end_turn: done");
+			logger.info("line", "Two");
 			open("menu.log");
-			logger.info("line", "In the main menu");
+			logger.info("line", "Three");
 
-			expect(feed.files()).toEqual(["game.log", "menu.log"]);
+			expect(await pageOf(feed, "logs", newest(feed, "logs"))).toEqual({ msgs: ["One", "Two"], files: ["game.log", "game.log"], more: false });
+			expect((await pageOf(feed, "actions", newest(feed, "logs"))).msgs).toEqual(["end_turn: done"]);
 		});
 
-		test("names no files for a game that loads until its first record", () => {
+		test("gives at most count records, and says whether older ones are left", async () => {
+			const feed = createFeed(logger);
+
+			open("game.log");
+			["One", "Two", "Three", "Four"].forEach((msg) => logger.info("line", msg));
+
+			const first = await feed.page({ list: "logs", cursor: newest(feed, "logs"), count: 2 });
+
+			expect(first).toMatchObject({ ok: true, page: { more: true } });
+
+			const { entries } = (first as { page: FeedPage }).page;
+
+			expect(entries.map(({ record }) => record.msg)).toEqual(["Two", "Three"]);
+			expect(await pageOf(feed, "logs", entries[0].cursor!, 2)).toEqual({ msgs: ["One"], files: ["game.log"], more: false });
+		});
+
+		test("stops at the game that loaded, and refuses a cursor from before it", async () => {
 			const feed = createFeed(logger);
 
 			open("old.log");
 			logger.info("line", "Old game");
 			open("new.log");
 			feed.startGame();
-
-			expect(feed.files()).toEqual([]);
-
 			logger.info("load_ready", "The game is loading");
+			logger.info("line", "New game");
 
-			expect(feed.files()).toEqual(["new.log"]);
+			expect(await pageOf(feed, "logs", newest(feed, "logs"))).toEqual({ msgs: ["The game is loading"], files: ["new.log"], more: false });
+			expect(await feed.page({ list: "logs", cursor: { file: "old.log", offset: 0 }, count: 1 })).toEqual({ ok: false, errors: ["The log file old.log doesn't hold the current game's records"] });
 		});
 
-		test("names only the files after a record that no file holds", () => {
+		test("stops after a record that no file holds", async () => {
 			const feed = createFeed(logger);
 
 			open("game.log");
-			logger.info("line", "In the game");
+			logger.info("line", "Before the gap");
 			logger.closeFile();
 			logger.info("line", "In no file");
-
-			expect(feed.files()).toEqual([]);
-
 			open("menu.log");
-			logger.info("line", "In the main menu");
+			logger.info("line", "After the gap");
+			logger.info("line", "Newest");
 
-			expect(feed.files()).toEqual(["menu.log"]);
-		});
-
-		test("gives copies of the files", () => {
-			const feed = createFeed(logger);
-			const before = feed.files();
-
-			open("game.log");
-			logger.info("line", "In the game");
-
-			expect(before).toEqual([]);
+			expect(await pageOf(feed, "logs", newest(feed, "logs"))).toEqual({ msgs: ["After the gap"], files: ["menu.log"], more: false });
+			expect((await feed.page({ list: "logs", cursor: { file: "game.log", offset: 0 }, count: 1 })).ok).toBe(false);
 		});
 	});
 });

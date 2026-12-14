@@ -1,6 +1,9 @@
 // Tests for control/window/http.ts: each route and check, called through
 // node:http, which lets a test set the Host header.
 
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { type IncomingHttpHeaders, type OutgoingHttpHeaders, request, Server } from "node:http";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { DEFAULT_LIMITS } from "../../../src/config.js";
@@ -219,12 +222,46 @@ describe("startControlHttp", () => {
 		["/models?mode=api-key&provider=openai&effort=low", /^effort: Unknown field$/],
 		["/setup-options?mode=api-key", /^mode: Unknown field$/],
 		["/api-key", /^provider: /],
-	])("refuses a query of the wrong shape at GET %s", async (path, message) => {
-		const reply = await call("GET", path);
+		["/records?list=notes&file=a.log&offset=0&count=1", /^list: /],
+		["/records?list=logs&file=a.log&offset=-1&count=1", /^offset: /],
+		["/records?list=logs&file=a.log&offset=0&count=501", /^count: /],
+	])("refuses a query of the wrong shape at GET %s", async (route, message) => {
+		const reply = await call("GET", route);
 
 		expect(reply.status).toBe(400);
 		expect(JSON.parse(reply.body)).toEqual({ errors: [expect.stringMatching(message) as unknown] });
 		expect(control.modelOptions).not.toHaveBeenCalled();
+	});
+
+	describe("GET /records", () => {
+		let folder: string;
+
+		beforeEach(() => {
+			folder = fs.mkdtempSync(path.join(os.tmpdir(), "sentient-systems-"));
+		});
+
+		afterEach(() => {
+			logger.closeFile();
+			fs.rmSync(folder, { recursive: true, force: true });
+		});
+
+		test("answers with the records of a list before a cursor, and whether older ones are left", async () => {
+			logger.openFile(path.join(folder, "game.log"));
+			["One", "Two", "Three"].forEach((msg) => logger.info("line", msg));
+
+			const { file, offset } = feed.lists().logs.at(-1)!.cursor!;
+			const reply = await call("GET", `/records?list=logs&file=${file}&offset=${offset}&count=1`);
+
+			expect(reply.status).toBe(200);
+			expect(JSON.parse(reply.body)).toEqual({ entries: [{ record: expect.objectContaining({ msg: "Two" }) as unknown, cursor: { file: "game.log", offset: expect.any(Number) as number } }], more: true });
+		});
+
+		test("refuses a cursor in a file that doesn't hold the current game's records", async () => {
+			const reply = await call("GET", "/records?list=logs&file=other.log&offset=0&count=1");
+
+			expect(reply.status).toBe(400);
+			expect(JSON.parse(reply.body)).toEqual({ errors: ["The log file other.log doesn't hold the current game's records"] });
+		});
 	});
 
 	// save is false when the body leaves it out.

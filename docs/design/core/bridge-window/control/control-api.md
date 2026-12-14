@@ -22,6 +22,7 @@ The token is 32 random hex characters, made on each start, and it never goes int
 | `GET /sign-in` | none | `keepSignIn()`, as `{ "keep": true }` |
 | `GET /sign-in-options` | `mode` and `provider`, such as `?mode=agent-sdk&provider=anthropic` | `signInOptions({ mode, provider })` |
 | `GET /models` | `mode`, `provider`, and an optional `signIn` | `modelOptions({ mode, provider, signIn })`, which may answer with the list's error |
+| `GET /records` | `list`, which is `actions` or `logs`, a cursor's `file` and `offset`, and a `count` from 1 to 500 | The feed's [page](../page/feed.md#pages), as `{ "entries": [...], "more": true }`. A cursor in a file that the current game's records aren't in gets 400 |
 
 - Each call is a `POST` with a JSON body, and an empty body counts as `{}`:
 
@@ -49,7 +50,7 @@ The token is 32 random hex characters, made on each start, and it never goes int
 
   - `{ "type": "status", "status": ... }`, with the snapshot.
   - `{ "type": "feed", "actions": [...], "logs": [...] }`, with the [feed](../page/feed.md)'s lists.
-  - `{ "type": "log", "record": ..., "cursor": ... }`, with a [log record](../../bridge/logs.md) and its [cursor](../../bridge/logs.md#record-cursors).
+  - `{ "type": "log", "record": ..., "cursor": ... }`, with a [log record](../../bridge/logs.md) and its [cursor](../page/feed.md#cursors).
 
   Each entry in a `feed` event's lists has the same `record` and `cursor`. A record that no log file holds has no `cursor`.
 - The first event is the status at the time, so the page needs no `GET /status` first. The feed's lists come next, and a `feed` event later replaces both lists, as when a game loads.
