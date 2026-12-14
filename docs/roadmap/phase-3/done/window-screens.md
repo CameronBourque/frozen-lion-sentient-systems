@@ -31,7 +31,7 @@ It added the sidebar beside the feed, with the **Setup** and **Limits** frames, 
 
 - **Sidebar.** The close button hides the sidebar, and the pointer at the window's left edge, or the keyboard's focus, shows a sliver with the open button. The page keeps whether the sidebar is hidden, and the feed's tab, in `localStorage`.
 - **Frames.** Each frame takes the status as the header and the feed do. The run buttons and the frames' buttons set themselves from their action with one helper, `actionButton`, so a button that doesn't act is off with the action's reason.
-- **Setup frame.** It shows the applied setup from the status summary's setup part. **Edit** stays off until [Window setup](../window-setup.md) adds the form.
+- **Setup frame.** It shows the applied setup from the status summary's setup part. **Edit** stays off until [Window setup](#window-setup) adds the form.
 - **Limits frame.** Each limit shows its value from the limit rows, which the console's **Limits** menu shares, with a mark and **Reset to default** on each override.
 - **Change limits.** It opens a field for each limit. A session limit's field starts at what is left of it, and only changed fields are sent with **Use for this session** or **Save as default**.
 - **Refusals.** A refused value shows its limit's rule under its field, in the window and the console, in place of the config file's message.
@@ -61,9 +61,29 @@ It gave the window the **Main menu**, which chooses the built-in agent or MCP at
 - **Docs.** The window's design split into [design/core/bridge-window/page/](../../../design/core/bridge-window/page/README.md), one file for each view.
 - **Live run.** On 2026-12-13, in a new game, the window switched to MCP and showed turn 1 with the game connected. The copied JSON matched the repo's `.mcp.json`, and Claude Code connected with it. It founded a city, set research and production, and ended turn 1.
 
-  Each action showed in **Agent actions** with its reason, and the header showed turn 2. The switch back to the built-in agent applied the saved model, and **Start** was on. With no saved setup, **Start** stays off until there is one, which [Window setup](../window-setup.md) checks once the flag is gone.
+  Each action showed in **Agent actions** with its reason, and the header showed turn 2. The switch back to the built-in agent applied the saved model, and **Start** was on. With no saved setup, **Start** stays off until there is one, which [Window setup](#window-setup) checks once the flag is gone.
 
 Where the results live:
 
 - The screens and the **Main menu** are in [page/screens.md](../../../design/core/bridge-window/page/screens.md), the MCP header and its **Stop** in [page/header.md](../../../design/core/bridge-window/page/header.md), and the frames for each connection in [page/sidebar.md](../../../design/core/bridge-window/page/sidebar.md) and [page/frames.md](../../../design/core/bridge-window/page/frames.md).
 - The connection and the game link in the summary are in [status-summary.md](../../../design/core/bridge-window/control/status-summary.md), and the saved setup flag is in [launch.md](../../../design/core/bridge-window/launch.md#saved-setup).
+
+## Window setup
+
+Pull request: feat(core): set up the agent in the bridge window.
+
+It gave the window a setup form over the feed, with the run mode, the provider, its API key or sign-in, the model, and the effort, and made every window launch apply the saved setup.
+
+- **Form.** **Set up** and **Edit** open the form in the feed's place, with **Save** and **Cancel**. Its rules live in `setup-fields.ts`, apart from its view. The form holds no limits, since the **Limits** frame sets them.
+- **API key.** In API key mode, the form shows the key the provider plays on, masked, with an eye button inside the box. A changed key goes to the bridge when the focus leaves, and the model list then tests it. A failed list shows under the key, and the fields ask for a valid key.
+- **Cost limits.** The status says whether the applied model has a price, and the **Limits** frame and the console's **Limits** menu show the cost limits only when it does.
+- **Sign-in.** In the subscription token mode, the form shows the provider's sign-in button with the keep checkbox, or **Sign in again** once signed in. The status carries the last sign-in's failure, so the form shows why one failed after the browser.
+- **Saved setup.** `--saved-setup` is gone. Every window launch applies the config file's saved setup at the first choice of the built-in agent, and applies nothing with none saved. With no setup applied, the form starts on the saved one.
+- **Follow-ups.** The Agent SDK mode's plan login choice is [tech debt](../../../tech-debt/window-plan-login.md) until its flag turns on, and so are [extra tray icons](../../../tech-debt/tray-icons.md). Remembering the connection at launch is the [saved connection](../saved-connection.md) step.
+- **Live checks.** On 2026-12-14, the window saved a ChatGPT setup's effort to the config file, showed a made-up key's 401 under the key field without saving it, signed in again on kept tokens, and applied the saved setup at launch with **Start** on.
+
+Where the results live:
+
+- The form, its fields, the API key, and the sign-in are in [page/setup-form.md](../../../design/core/bridge-window/page/setup-form.md), and the cost limits in [control/limits.md](../../../design/core/bridge-window/control/limits.md).
+- The held key, the sign-in's state, and the reads the form uses are in [control/setup.md](../../../design/core/bridge-window/control/setup.md) and [control/control-api.md](../../../design/core/bridge-window/control/control-api.md).
+- The saved setup at launch is in [launch.md](../../../design/core/bridge-window/launch.md#saved-setup).
