@@ -1,5 +1,5 @@
 // The setup form's API key field: the provider's key, masked until the eye
-// button shows it, and a changed key sent to the bridge when the focus leaves.
+// button in the box shows it, and a changed key sent when the focus leaves.
 // docs/design/core/bridge-window/page/setup-form.md has the design.
 
 import type { Provider } from "../../../bridge/src/config.js";

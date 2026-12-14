@@ -94,16 +94,35 @@
 	display: none;
 }
 
-/* The API key with the eye button that shows or masks it. */
+/* The API key, with the eye button that shows or masks it inside the box
+   at its right. The text stops short of the button. */
 .key-row {
-	display: flex;
-	gap: 4px;
+	position: relative;
+}
+
+.key-row input {
+	padding-right: 32px;
+}
+
+/* WebView2 draws its own reveal button only while a new key is typed, and
+   hides it once the focus leaves, so the page's button stands in for it. */
+.key-row input::-ms-reveal {
+	display: none;
 }
 
 .key-toggle {
+	position: absolute;
+	top: 0;
+	right: 0;
+	bottom: 0;
 	display: flex;
 	align-items: center;
 	padding: 0 8px;
-	border-color: var(--muted);
+	border: none;
 	color: var(--muted);
+}
+
+.key-toggle:hover:enabled {
+	background: transparent;
+	color: var(--gold);
 }
