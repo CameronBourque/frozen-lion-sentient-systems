@@ -30,10 +30,27 @@ describe("summarize", () => {
 		expect(summarize(runStatus({ phase: "idle", setup: "checking" })).phase).toBe("checking setup");
 	});
 
-	test("names the connection and the game link", () => {
-		const { connection, game } = summarize(runStatus({ connection: "mcp", game: "disconnected" }));
+	test("names the connection", () => {
+		expect(summarize(runStatus({ connection: "mcp" })).connection).toBe("mcp");
+	});
 
-		expect({ connection, game }).toEqual({ connection: "mcp", game: "disconnected" });
+	test("lists no link while the game is connected and no model call waits", () => {
+		expect(summarize(runStatus()).links).toEqual([]);
+	});
+
+	test("lists the game and then the model when both are down, with the model's wait", () => {
+		const modelWait = { reason: "The openai model call failed: Overloaded.", nextCall: "2026-12-07T12:00:30.000Z" };
+
+		expect(summarize(runStatus({ game: "disconnected", modelWait })).links).toEqual([
+			{ link: "game" },
+			{ link: "model", ...modelWait, held: false },
+		]);
+	});
+
+	test("says a pause holds the model call that waits", () => {
+		const modelWait = { reason: "The openai model call failed: Overloaded.", nextCall: "2026-12-07T12:00:30.000Z" };
+
+		expect(summarize(runStatus({ phase: "paused", modelWait })).links).toEqual([{ link: "model", ...modelWait, held: true }]);
 	});
 
 	test("leaves the turn out until a turn signal names one", () => {

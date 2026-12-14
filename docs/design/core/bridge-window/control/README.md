@@ -4,7 +4,7 @@ The bridge code that the window and the console share, and the localhost API tha
 
 | File | Covers |
 | --- | --- |
-| [session.md](session.md) | The bridge session, the game link, and the connection, apart from the run's phase |
+| [session.md](session.md) | The bridge session, the game and model links, and the connection, apart from the run's phase |
 | [actions.md](actions.md) | Which calls act now, and the reason for each one that doesn't |
 | [runs.md](runs.md) | How **Start**, **Stop**, and **Quit** start, end, and resume runs |
 | [setup.md](setup.md) | The applied setup that the next start plays, the setup form over the setup module, the API key, and the ChatGPT sign-in |
@@ -18,7 +18,9 @@ The bridge code that the window and the console share, and the localhost API tha
 
 The control layer has these calls:
 
-- `status()`, a snapshot: the [session](session.md), the game link, the [connection](session.md#connection), the run's phase (`idle`, `running`, `paused`, or `stopping`), the [setup state](setup.md#applied-setup), the [sign-in state](setup.md#sign-in), the [actions](actions.md), the applied setup's model and run mode, the turn, and the [limits](limits.md#status) with the session's count toward them,
+- `status()`, a snapshot: the [session](session.md), the game link, the [model wait](session.md#model-link), the [connection](session.md#connection), the run's phase (`idle`, `running`, `paused`, or `stopping`).
+
+  It also holds the [setup state](setup.md#applied-setup), the [sign-in state](setup.md#sign-in), the [actions](actions.md), the applied setup's model and run mode, the turn, and the [limits](limits.md#status) with the session's count toward them.
 
   The model says whether it has a price, for the [cost limits](limits.md#limit-rows). The status also names the noisiest [log level](../../bridge/logs.md) the logger writes, so a front end knows whether the log holds the agent actions.
 - `ready()`, which marks the front end attached, as the [session](session.md) describes,

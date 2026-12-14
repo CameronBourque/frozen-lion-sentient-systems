@@ -1,11 +1,12 @@
 // Starts and stops the agents' runs, and reports their status with the session
-// and the game link, for the console and the bridge window alike.
+// and the game and model links, for the console and the bridge window alike.
 // docs/design/core/bridge-window/control/runs.md has the design.
 
 import { endTurnOnlyRunner } from "../agents/runners/end-turn-only-runner.js";
 import { runPause } from "../agents/pause.js";
 import { type Spend, describeSpend, spendWarnings } from "../agents/spend.js";
 import { type TurnSignal, turnSignal } from "../agents/turn-signal.js";
+import type { ModelWait } from "../agents/loop.js";
 import { resync } from "../connect.js";
 import type { ModelSetting, Provider } from "../config.js";
 import type { CoreEvent } from "../events.js";
@@ -70,6 +71,8 @@ export type SignInState =
 	| { state: "waiting" }
 	| { state: "failed"; provider: Provider; error: string };
 
+// modelWait is the model call that failed and waits to be made again, and
+// undefined while none waits.
 // model and mode are the applied setup's, and undefined until one is applied.
 // priced says whether the model has a price, since a cost limit counts only
 // what a price gives.
@@ -80,6 +83,7 @@ export type SignInState =
 export interface RunStatus {
 	session: BridgeSession;
 	game: GameLink;
+	modelWait: ModelWait | undefined;
 	connection: Connection;
 	mcpServer: McpServerState;
 	phase: RunPhase;
@@ -182,6 +186,7 @@ export function createControl(context: ControlContext): Control {
 	let session: BridgeSession = "launching";
 	let connection: Connection = "none";
 	let game: GameLink = client.isConnected ? "connected" : "disconnected";
+	let modelWait: ModelWait | undefined;
 	let turn: number | undefined;
 	// The session's spend when the run started, so the stop can name the run's.
 	let spendAtStart: Spend = { tokens: 0, cost: 0 };
@@ -213,6 +218,7 @@ export function createControl(context: ControlContext): Control {
 	const status = (): RunStatus => ({
 		session,
 		game,
+		modelWait,
 		connection,
 		mcpServer: server.state(),
 		phase,
@@ -250,6 +256,15 @@ export function createControl(context: ControlContext): Control {
 
 	client.on("connected", () => setGame("connected"));
 	client.on("disconnected", () => setGame("disconnected"));
+
+	// The runner reports it on each model call, so only a change sends the
+	// status.
+	const setModelWait = (next: ModelWait | undefined): void => {
+		if (next !== modelWait) {
+			modelWait = next;
+			changed();
+		}
+	};
 
 	const ready = (): void => {
 		if (session === "launching") {
@@ -421,7 +436,9 @@ export function createControl(context: ControlContext): Control {
 		};
 
 		spendAtStart = { ...limits.spend };
-		agents = turnSignal({ client, logger, runner, model, journalEntries: config.journalEntries, limits: limits.limits, sessionSpend: limits.spend, now: context.now, pause: runHold, knowledge: context.knowledge, memory: context.memory, onTurnEnded, onStopRun, onGameOver, onSpend: changed });
+		const reports = { onTurnEnded, onStopRun, onGameOver, onSpend: changed, onModelWait: setModelWait };
+
+		agents = turnSignal({ client, logger, runner, model, journalEntries: config.journalEntries, limits: limits.limits, sessionSpend: limits.spend, now: context.now, pause: runHold, knowledge: context.knowledge, memory: context.memory, ...reports });
 		setPhase("running");
 
 		if (client.isConnected) {

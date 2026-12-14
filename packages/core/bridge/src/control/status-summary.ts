@@ -5,7 +5,7 @@
 import { runModeLabel } from "../model/run-modes.js";
 import { UNSET, reachesLimit } from "../unset.js";
 import type { SessionLimit } from "./limits.js";
-import type { Connection, GameLink, RunStatus } from "./runs.js";
+import type { Connection, RunStatus } from "./runs.js";
 
 // played is what the session counted toward the limit. limit is the count it
 // stops at, and undefined when none is set.
@@ -23,13 +23,20 @@ export type SetupPart =
 	| { kind: "end-turn-only" }
 	| { kind: "model"; id: string; provider: string; runMode: string; effort: string };
 
-// connection says who plays the turns, and game whether the game's tuner is
-// connected. agents names the built-in agent's model. turn is undefined until
+// A link that can't be reached: the game while its tuner is disconnected, or
+// the model while a failed call waits to be made again. held says a pause
+// holds that call until the resume.
+export type LinkPart =
+	| { link: "game" }
+	| { link: "model"; reason: string; nextCall: string; held: boolean };
+
+// connection says who plays the turns, and links which links are down, the
+// game first. agents names the built-in agent's model. turn is undefined until
 // a turn signal names one. limits holds a part for each session limit that
 // shows, in the order the front ends show them.
 export interface StatusSummary {
 	connection: Connection;
-	game: GameLink;
+	links: LinkPart[];
 	agents: string;
 	phase: string;
 	turn: number | undefined;
@@ -67,6 +74,13 @@ function setupPart({ mode, model }: RunStatus): SetupPart {
 	return { kind: "model", id: model.id, provider: model.provider, runMode: runModeLabel(mode), effort: model.effort };
 }
 
+function linkParts({ game, modelWait, phase }: RunStatus): LinkPart[] {
+	const gameDown: LinkPart[] = game === "disconnected" ? [{ link: "game" }] : [];
+	const modelDown: LinkPart[] = modelWait === undefined ? [] : [{ link: "model", ...modelWait, held: phase === "paused" }];
+
+	return [...gameDown, ...modelDown];
+}
+
 function limitPart({ limits }: RunStatus, name: SessionLimit): LimitPart {
 	const played = limits.counted[name];
 	const value = limits.values[name];
@@ -77,7 +91,7 @@ function limitPart({ limits }: RunStatus, name: SessionLimit): LimitPart {
 export function summarize(status: RunStatus): StatusSummary {
 	return {
 		connection: status.connection,
-		game: status.game,
+		links: linkParts(status),
 		agents: agentsName(status),
 		// A setup that is checked shows in place of the idle phase, since no
 		// start acts until the check ends.

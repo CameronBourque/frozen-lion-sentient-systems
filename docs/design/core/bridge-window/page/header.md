@@ -1,6 +1,6 @@
 # Header
 
-The run's header: the status summary's fields and the run buttons, for each connection. Part of the [page](README.md).
+The run's header: the status summary's fields, the link line, and the run buttons, for each connection. Part of the [page](README.md).
 
 ## Header
 
@@ -16,7 +16,17 @@ The fields wrap onto a second row in a window too narrow for one.
 
 ### MCP header
 
-With MCP, the client plays the turns, so the bridge has no model, run, or session limits to show. The header shows **Turn** and **Game**, which is "connected" while the game's tuner is, and "not connected" the rest of the time. Both come from the status summary's parts.
+With MCP, the client plays the turns, so the bridge has no model, run, or session limits to show. The header shows **Turn** alone, and the [link line](#link-line) says when the game is down.
+
+## Link line
+
+Under the fields, a line in the warning color, the feed's warning gold, for each [link](../control/status-summary.md) that is down, so a run that waits doesn't look stuck. It shows for both connections, and it is gone while both links answer.
+
+- **Game.** While the game's tuner is disconnected: "Can't reach the game. The bridge connects again once the game is running."
+- **Model.** While a failed model call waits to be made again: the call's reason and the time of the next call, in the window's own time format, such as "The openai model call failed: Overloaded. Calling again at 2:32:05 PM."
+- **Paused.** A pause holds the call until **Resume**, so the line says "Calling again after Resume", with the time as the earliest.
+
+`showHeader` in `ui/src/header.ts` writes the lines into `#links`, a live region, so a screen reader reads a line that comes. It replaces them only when their text changes, since a status comes with each model call and turn, and each replace would read them again.
 
 ## Run buttons
 
@@ -42,7 +52,9 @@ Under the fields, each button posts its call to the [control API](../control/con
 | A connection's run buttons always show, and the ones that don't act are off | A button that came and went with the phase would move the others under the pointer. A window has room for every button, unlike the console's key line, and the title on an off button says why it is off |
 | Only a switch of the connection changes which buttons show | The built-in agent's runs have four calls, and MCP has one, so their buttons can't share a row. A switch happens only with no run, and the user pressed it, so no button moves under a press |
 | MCP's **Stop** returns to the **Main menu** | The MCP client plays its turns when the user prompts it, so the bridge has no run to stop. Ending the connection closes the server, which stops the client's tools, and the **Main menu** chooses again |
-| The MCP header shows the turn and the game link from the status summary | The console's MCP screen shows the same two, so one summary keeps them in step. A model, a phase, or a limit would describe the built-in agent, which doesn't play |
+| The MCP header shows the turn alone, and the link line the game | The link line names the game when it is down, for both connections, so a field for it would say it twice. A model, a phase, or a limit would describe the built-in agent, which doesn't play |
+| A link shows as a line only while it is down, not as a field that is always there | A link that answers needs no words, and a field that changed only on an outage would hold room for it all the time. A line under the fields moves no field |
+| The model's line gives the time of the next call, not a countdown | A status comes only on a change, so a countdown would need a timer of its own. The time stays right while the window waits |
 | The buttons are drawn once, and a status only turns them on or off | A button replaced on each status would lose the focus and a press in progress |
 | A refusal shows until the next status event | A call is refused when the status changed before it arrived, so the reason holds only until the status changes again. The next status shows which buttons act now |
 | The header's layout is private to `header.ts`, and its tests read the DOM | Only `showHeader` has an importer, and lint refuses an export that only tests import. happy-dom gives the tests the DOM that the webview has |
