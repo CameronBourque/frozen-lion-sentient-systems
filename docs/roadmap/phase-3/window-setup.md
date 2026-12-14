@@ -12,9 +12,11 @@ Set up the agent in the window with one form that you fill in and save at once. 
 2. **API key.** In API key mode, the form shows the provider's key from `GET /api-key`, masked, with an eye button that shows it. A changed key goes to `POST /api-key` when the focus leaves, and the form then lists the models.
 
    The status says whether the applied model has a price, and the **Limits** frame and the console's **Limits** menu show the cost limits only when it does. The form holds no limits, since the frame sets them. Commit: `feat(core): enter an API key in the setup form`.
-3. **Sign-in.** **Sign in with ChatGPT** calls `POST /sign-in`, with the **Keep me signed in on this computer** checkbox, and the form shows that it waits for the browser. Once the sign-in ends, the form lists the models.
+3. **Sign-in.** In a mode that signs in through the browser, the form shows the provider's sign-in button, with the **Keep me signed in on this computer** checkbox from `GET /sign-in`.
 
-   In the Agent SDK mode, the form shows whether the Claude plan is logged in, from `GET /sign-in-options`. Commit: `feat(core): sign in from the bridge window's setup form`.
+   The button calls `POST /sign-in`, and the form shows that it waits for the browser. Once the sign-in ends, the form lists the models.
+
+   The status carries the sign-in's result, so the form shows why one failed. The Agent SDK mode's plan login waits for its flag, as the [tech debt](../../tech-debt/window-plan-login.md) says. Commit: `feat(core): sign in from the bridge window's setup form`.
 4. **No saved setup flag.** Remove `--saved-setup`, which debug builds of the app pass in place of the form, with `applySavedSetup`, its warnings, its tests, and its [design](../../design/core/bridge-window/launch.md#saved-setup). Commit: `refactor(core): drop the saved setup flag`.
 
 ## Done when
