@@ -188,4 +188,20 @@ describe("keyField", () => {
 		expect(error()).toBe("");
 		expect(posts()).toHaveLength(2);
 	});
+
+	test("shows the list's error apart from its own, so neither hides the other", async () => {
+		posted = () => Response.json({ errors: ["The API key for openai is empty"] }, { status: 400 });
+		await showKey();
+		field.setListError("openai refused the key");
+		type("");
+		await settle();
+
+		const shown = [...field.wrap.querySelectorAll(".field-error")].map((found) => found.textContent);
+
+		expect(shown).toEqual(["The API key for openai is empty", "openai refused the key"]);
+
+		field.setListError("");
+
+		expect(field.wrap.querySelectorAll(".field-error")[1].textContent).toBe("");
+	});
 });

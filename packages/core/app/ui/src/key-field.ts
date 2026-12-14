@@ -17,6 +17,10 @@ export interface KeyField {
 	// field's key, or the field has nothing to send.
 	apply(): Promise<boolean>;
 	clearError(): void;
+	// Shows why the provider's model list failed, which the key causes, or
+	// nothing with "". It sits apart from the field's own errors, so neither
+	// hides the other.
+	setListError(text: string): void;
 }
 
 const SVG = "http://www.w3.org/2000/svg";
@@ -56,6 +60,7 @@ export function keyField(document: Document, request: BridgeRequest, onSet: () =
 	const toggle = document.createElement("button");
 	const { icon, slash } = eyeIcon(document);
 	const error = document.createElement("span");
+	const listError = document.createElement("span");
 	const question = document.createElement("span");
 	// The provider whose key the field holds, or undefined until it is read.
 	let provider: Provider | undefined;
@@ -125,9 +130,10 @@ export function keyField(document: Document, request: BridgeRequest, onSet: () =
 	row.className = "key-row";
 	row.append(input, toggle);
 	error.className = "field-error";
+	listError.className = "field-error";
 	wrap.className = "field";
 	wrap.hidden = true;
-	wrap.append(question, row, error);
+	wrap.append(question, row, error, listError);
 	setMasked(true);
 	// A change fires when the focus leaves a changed field. Enter sends the key
 	// too, in place of submitting the form.
@@ -170,6 +176,9 @@ export function keyField(document: Document, request: BridgeRequest, onSet: () =
 		apply,
 		clearError: () => {
 			error.textContent = "";
+		},
+		setListError: (text) => {
+			listError.textContent = text;
 		},
 	};
 }

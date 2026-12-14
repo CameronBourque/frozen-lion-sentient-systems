@@ -134,6 +134,7 @@ export function setupForm(root: HTMLElement, covered: HTMLElement, request: Brid
 
 		fillSelect(fields.provider.select, "Pick a provider", shown.providers.map(({ name }) => [name, name]), draft.provider, providers);
 		fields.provider.note.textContent = shown.providerNote;
+		key.setListError(shown.keyError);
 		fillSelect(fields.model.select, "Pick a model", shown.model.options.map(({ id, label }) => [id, label]), draft.id, shown.model);
 		fields.model.note.textContent = shown.model.notes.join(" ");
 		fillSelect(fields.effort.select, "Pick an effort", shown.effort.options.map(({ effort, label }) => [effort, label]), draft.effort, shown.effort);

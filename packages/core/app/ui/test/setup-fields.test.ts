@@ -15,7 +15,14 @@ const MODES: RunModeOption[] = [
 			{ name: "google", ready: { ok: false, reason: "google has no API key" } },
 		],
 	},
-	{ mode: "subscription", label: "Subscription token", providers: [{ name: "openai", ready: { ok: true }, signIn: "Sign in with ChatGPT" }] },
+	{
+		mode: "subscription",
+		label: "Subscription token",
+		providers: [
+			{ name: "openai", ready: { ok: true }, signIn: "Sign in with ChatGPT" },
+			{ name: "google", ready: { ok: false, reason: "google has no plan" } },
+		],
+	},
 	{ mode: "agent-sdk", label: "Agent SDK", providers: [{ name: "anthropic", ready: { ok: true } }] },
 ];
 
@@ -138,13 +145,24 @@ describe("formFields", () => {
 		expect(fields.save).toEqual({ acts: false, reason: "Pick a provider" });
 	});
 
-	test("a provider that isn't ready gives its reason to the provider note, the fields, and Save", () => {
+	test("a provider that isn't ready in a plan mode gives its reason to the provider note, the fields, and Save", () => {
+		const fields = formFields(state({ draft: { mode: "subscription", provider: "google", id: "", effort: "" }, models: undefined }), ACTS);
+
+		expect(fields.providerNote).toBe("google has no plan");
+		expect(reasonOf(fields.model)).toBe("google has no plan");
+		expect(reasonOf(fields.effort)).toBe("google has no plan");
+		expect(fields.save).toEqual({ acts: false, reason: "google has no plan" });
+		expect(fields.keyError).toBe("");
+	});
+
+	test("a provider with no API key asks for one, and the key field stands for its note", () => {
 		const fields = formFields(state({ draft: { ...DRAFT, provider: "google", id: "", effort: "" }, models: undefined }), ACTS);
 
-		expect(fields.providerNote).toBe("google has no API key");
-		expect(reasonOf(fields.model)).toBe("google has no API key");
-		expect(reasonOf(fields.effort)).toBe("google has no API key");
-		expect(fields.save).toEqual({ acts: false, reason: "google has no API key" });
+		expect(fields.providerNote).toBe("");
+		expect(reasonOf(fields.model)).toBe("Set a valid API key first");
+		expect(reasonOf(fields.effort)).toBe("Set a valid API key first");
+		expect(fields.save).toEqual({ acts: false, reason: "Set a valid API key first" });
+		expect(fields.keyError).toBe("");
 	});
 
 	test("the fields are off while the list loads", () => {
@@ -152,11 +170,20 @@ describe("formFields", () => {
 		expect(reasonOf(formFields(state({ models: undefined }), ACTS).effort)).toBe("Reading the provider's models");
 	});
 
-	test("a list that failed gives its error, with its warnings", () => {
+	test("a list that failed in a plan mode gives its error, with its warnings", () => {
+		const fields = formFields(state({ draft: { ...DRAFT, mode: "subscription" }, models: { state: "read", ok: false, error: "openai refused the plan", warnings: ["OpenRouter's list failed"] } }), ACTS);
+
+		expect(fields.model).toEqual({ acts: false, reason: "openai refused the plan", options: [], notes: ["OpenRouter's list failed"] });
+		expect(fields.save).toEqual({ acts: false, reason: "openai refused the plan" });
+		expect(fields.keyError).toBe("");
+	});
+
+	test("a list that failed in API key mode puts its error under the key, and asks for a valid key", () => {
 		const fields = formFields(state({ models: { state: "read", ok: false, error: "openai refused the key", warnings: ["OpenRouter's list failed"] } }), ACTS);
 
-		expect(fields.model).toEqual({ acts: false, reason: "openai refused the key", options: [], notes: ["OpenRouter's list failed"] });
-		expect(fields.save).toEqual({ acts: false, reason: "openai refused the key" });
+		expect(fields.keyError).toBe("openai refused the key");
+		expect(fields.model).toEqual({ acts: false, reason: "Set a valid API key first", options: [], notes: ["OpenRouter's list failed"] });
+		expect(fields.save).toEqual({ acts: false, reason: "Set a valid API key first" });
 	});
 
 	test("notes the list's warnings and the chosen model's warning", () => {

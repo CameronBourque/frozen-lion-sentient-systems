@@ -88,6 +88,9 @@ const errorOf = (name: string): string => select(name).parentElement!.querySelec
 
 const noteOf = (name: string): string => select(name).parentElement!.querySelector(".field-note")!.textContent;
 
+// The errors under the key field that say something.
+const keyErrors = (): string[] => [...keyInput().closest("label")!.querySelectorAll(".field-error")].map((found) => found.textContent).filter((text) => text !== "");
+
 const keyInput = (): HTMLInputElement => root.querySelector('input[name="apiKey"]')!;
 
 const refusal = (): string => root.querySelector(".refusal")!.textContent;
@@ -140,15 +143,24 @@ describe("setupForm", () => {
 		expect(document.activeElement).toBe(root);
 	});
 
-	test("keeps the model and effort off with the provider's reason, and reads no models", async () => {
+	test("asks for a valid key before the model and effort, and reads no models", async () => {
 		await openForm();
 		await pick("provider", "google");
 
-		expect(noteOf("provider")).toBe("google has no API key");
+		expect(noteOf("provider")).toBe("");
 		expect(select("model").disabled).toBe(true);
-		expect(options("model")).toEqual(["google has no API key"]);
-		expect(select("effort").title).toBe("google has no API key");
+		expect(options("model")).toEqual(["Set a valid API key first"]);
+		expect(select("effort").title).toBe("Set a valid API key first");
 		expect(paths()).toEqual(["/setup-options", "/api-key?provider=google"]);
+	});
+
+	test("keeps the model and effort off with the provider's reason in a plan mode", async () => {
+		answers["/setup-options"] = () => Response.json([MODES[0], { ...MODES[1], providers: [{ name: "google", ready: { ok: false, reason: "google has no plan" } }] }]);
+		await openForm({ mode: "subscription", model: { provider: "google", id: "gemini-3", effort: "low", priced: false } });
+
+		expect(noteOf("provider")).toBe("google has no plan");
+		expect(options("model")).toEqual(["google has no plan"]);
+		expect(keyInput().closest("label")!.hidden).toBe(true);
 	});
 
 	test("shows the reason, not a blank field, for a model kept while the provider isn't ready", async () => {
@@ -156,8 +168,8 @@ describe("setupForm", () => {
 		await openForm({ mode: "api-key", model: { provider: "google", id: "gemini-3", effort: "low", priced: true } });
 
 		expect(select("model").value).toBe("");
-		expect(select("model").selectedOptions[0].textContent).toBe("google has no API key");
-		expect(select("effort").selectedOptions[0].textContent).toBe("google has no API key");
+		expect(select("model").selectedOptions[0].textContent).toBe("Set a valid API key first");
+		expect(select("effort").selectedOptions[0].textContent).toBe("Set a valid API key first");
 	});
 
 	test("fills the effort from the chosen model, and notes its warning", async () => {
@@ -193,20 +205,22 @@ describe("setupForm", () => {
 		expect(select("model").value).toBe("gpt-5");
 	});
 
-	test("shows the list's error on the model field", async () => {
+	test("puts the list's error under the key, and asks for a valid key", async () => {
 		answers["/models"] = () => Response.json({ ok: false, error: "openai refused the key", warnings: ["OpenRouter's list failed"] });
 		await openForm(APPLIED);
 
-		expect(options("model")).toEqual(["openai refused the key"]);
+		expect(keyErrors()).toEqual(["openai refused the key"]);
+		expect(options("model")).toEqual(["Set a valid API key first"]);
 		expect(noteOf("model")).toBe("OpenRouter's list failed");
-		expect(button("Save").title).toBe("openai refused the key");
+		expect(button("Save").title).toBe("Set a valid API key first");
 	});
 
-	test("shows why the models couldn't be read", async () => {
+	test("shows the list's error on the model field in a plan mode", async () => {
 		answers["/models"] = () => new Response("", { status: 500 });
-		await openForm(APPLIED);
+		await openForm({ ...APPLIED, mode: "subscription" });
 
-		expect(options("model")).toEqual(["The bridge answered 500 to GET /models?mode=api-key&provider=openai"]);
+		expect(options("model")).toEqual(["The bridge answered 500 to GET /models?mode=subscription&provider=openai"]);
+		expect(keyErrors()).toEqual([]);
 	});
 
 	test("drops a list that comes after the provider changed", async () => {
@@ -218,7 +232,7 @@ describe("setupForm", () => {
 		late.resolve(Response.json(MODELS));
 		await settle();
 
-		expect(options("model")).toEqual(["google has no API key"]);
+		expect(options("model")).toEqual(["Set a valid API key first"]);
 	});
 
 	test("shows why the run modes couldn't be read", async () => {

@@ -15,8 +15,9 @@ The form that sets up the built-in agent, which covers the feed while it is open
 `formFields` in `ui/src/setup-fields.ts` holds the form's rules apart from how it is drawn. It takes the choice so far and what the form has read, and gives each field's options, whether it acts, and the reason when it doesn't.
 
 - **Run mode.** A radio button for each mode, in the order the bridge gives them. A mode with no providers is off. A mode that doesn't hold the chosen provider drops it, with the model and the effort.
-- **Provider.** The mode's providers, each pickable. A provider that isn't ready shows its reason under the field.
-- **Model.** Off with the reason until the provider is picked, the provider is ready, and `GET /models` has answered. A failed list shows its error in the field's place. The list's warnings, and the chosen model's own warning, show under it.
+- **Provider.** The mode's providers, each pickable. In a plan mode, a provider that isn't ready shows its reason under the field. In API key mode the key field stands in for that reason, since the reason says to set the key in the config file.
+- **Model.** Off with the reason until the provider is picked, the provider is ready, and `GET /models` has answered. In a plan mode, a failed list shows its error in the field's place. The list's warnings, and the chosen model's own warning, show under it.
+- **Valid key.** In API key mode, the model and effort fields say "Set a valid API key first" until the provider has a key and its list loads.
 - **Price.** A model's label carries its price in API key mode, as the bridge writes it.
 - **Effort.** The chosen model's efforts. A new model keeps the effort only when it offers it.
 - **Reads.** A change of mode or provider that leaves a ready provider reads its models. A list that answers after the mode or the provider changed is dropped, and a list that loads drops a model it doesn't hold.
@@ -28,7 +29,7 @@ The form that sets up the built-in agent, which covers the feed while it is open
 - **Key.** Each time the field shows a new provider, it reads [`GET /api-key`](../control/control-api.md), and fills the key the provider plays on, or nothing. The field is off while it reads.
 - **Masked.** The key is masked each time the form opens or the provider changes. The eye button inside the box, at its right, shows the key, and masks it again.
 - **Sending.** When the focus leaves a changed key, or on Enter, the field posts it to [`POST /api-key`](../control/control-api.md), trimmed. A refusal shows under the field. A key the bridge already holds isn't sent again.
-- **After a key.** Once the bridge holds a new key, the form reads `GET /setup-options` again, so the provider is ready, and reads its models. A wrong key shows as the provider's error on the model field.
+- **After a key.** Once the bridge holds a new key, the form reads `GET /setup-options` again, so the provider is ready, and reads its models. A list that fails, such as for a wrong key, shows its error under the key field, apart from the field's own refusal.
 - **Disk.** The key stays in memory until **Save**, which writes it with the setup, as the [API key](../control/setup.md#api-key) says.
 
 ## Saving
@@ -52,6 +53,7 @@ The form that sets up the built-in agent, which covers the feed while it is open
 | **Save** saves the setup to the config file | The window is how a player sets up the agent. A setup that only lasts the session would ask again at each launch |
 | The form holds no limits | The **Limits** frame sets them, so a limit has one place to change |
 | The key field shows the key the provider plays on, masked | The user can check the key before a run spends on it. A mask on each load keeps it off the screen until they ask |
+| In API key mode, a failed model list is the key's error | The list is the request that tests the key. Its error shows where the user fixes it, and the fields under it say what they wait for, in one message for a missing key and a refused one |
 | The page draws its own eye button, and hides WebView2's | WebView2's reveal button shows only while a new key is typed, and hides once the focus leaves or the page fills the key, so it can't show a saved key. One button that always shows is clearer than two |
 | A key is sent when the focus leaves it, with no button | A pasted key needs no other step, and the model list that follows tests it. A key the bridge already holds isn't sent, so moving through the form sends nothing |
 | The key field lives in its own file, with its rule in `setup-fields.ts` | The sign-in's API key choice in a plan mode can show the same field by its rule |

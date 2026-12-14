@@ -34,6 +34,7 @@ export type SelectField<T> = Action & { options: T[]; notes: string[] };
 export interface FormFields {
 	providers: ProviderOption[];
 	providerNote: string;
+	keyError: string;
 	model: SelectField<ModelOption>;
 	effort: SelectField<EffortOption>;
 	save: Action;
@@ -44,6 +45,7 @@ const BLANK: Omit<Draft, "mode"> = { provider: "", id: "", effort: "" };
 const PICK_PROVIDER = "Pick a provider first";
 const PICK_MODEL = "Pick a model first";
 const LOADING = "Reading the provider's models";
+const SET_KEY = "Set a valid API key first";
 
 // The form starts on the applied setup, so Edit changes it, and on a blank
 // choice in API key mode with none. --end-turn-only's setup has no model to
@@ -105,12 +107,22 @@ export function modelsQuery(state: Pick<FormState, "modes" | "draft">): string |
 	return new URLSearchParams({ mode: state.draft.mode, provider: provider.name }).toString();
 }
 
-// Why the model field is off, or undefined while it acts.
+// The model list is what tests a key, so in a mode that plays on the key, a
+// list that failed is the key's failure.
+const keyFailed = ({ models }: FormState): string | undefined => models?.state === "read" && !models.ok ? models.error : undefined;
+
+// Why the model field is off, or undefined while it acts. While the key field
+// shows, a missing key or one the list refused gives one reason, since the
+// key field says what went wrong.
 function modelReason(state: FormState): string | undefined {
 	const provider = pickedProvider(state);
 
 	if (provider === undefined) {
 		return PICK_PROVIDER;
+	}
+
+	if (showsKey(state.draft) && (!provider.ready.ok || keyFailed(state) !== undefined)) {
+		return SET_KEY;
 	}
 
 	if (!provider.ready.ok) {
@@ -149,7 +161,9 @@ function saveAction({ draft }: FormState, model: SelectField<ModelOption>, setup
 }
 
 // The model field is off with the provider's reason until it is ready and its
-// list has loaded, and the effort field follows the model's.
+// list has loaded, and the effort field follows the model's. While the key
+// field shows, it stands for the provider's reason, and holds the list's
+// error.
 export function formFields(state: FormState, setup: Action): FormFields {
 	const provider = pickedProvider(state);
 	const reason = modelReason(state);
@@ -160,7 +174,8 @@ export function formFields(state: FormState, setup: Action): FormFields {
 
 	return {
 		providers: providersOf(state.modes, state.draft.mode),
-		providerNote: provider === undefined || provider.ready.ok ? "" : provider.ready.reason,
+		providerNote: provider === undefined || provider.ready.ok || showsKey(state.draft) ? "" : provider.ready.reason,
+		keyError: showsKey(state.draft) ? keyFailed(state) ?? "" : "",
 		model,
 		effort,
 		save: saveAction(state, model, setup),
