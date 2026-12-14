@@ -1,6 +1,6 @@
 // The choices that the page keeps in localStorage between launches, such as
 // whether the sidebar is hidden. A value the page can't read gives the default.
-// docs/design/core/bridge-window/sidebar.md has the design.
+// docs/design/core/bridge-window/page/sidebar.md has the design.
 
 // value is the saved choice when the page started.
 export interface SavedChoice<T extends string> {

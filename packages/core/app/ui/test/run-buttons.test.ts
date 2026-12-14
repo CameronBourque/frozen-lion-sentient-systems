@@ -16,18 +16,47 @@ beforeEach(() => {
 // A request function that answers each call with the response.
 const answering = (response: () => Response) => vi.fn<BridgeRequest>(() => Promise.resolve(response()));
 
-const button = (label: string): HTMLButtonElement => [...root.querySelectorAll("button")].find((found) => found.textContent === label)!;
+// The buttons that show.
+const showing = (): HTMLButtonElement[] => [...root.querySelectorAll("button")].filter((found) => !found.hidden);
+
+const button = (label: string): HTMLButtonElement => showing().find((found) => found.textContent === label)!;
 
 const refusal = (): string => root.querySelector(".refusal")!.textContent;
 
 // Each button's label, and the reason on each one that is off.
-const shown = (): string[] => [...root.querySelectorAll("button")].map((found) => found.disabled ? `${found.textContent} (off: ${found.title})` : found.textContent);
+const shown = (): string[] => showing().map((found) => found.disabled ? `${found.textContent} (off: ${found.title})` : found.textContent);
 
 describe("showRunButtons", () => {
-	test("keeps every button off until the first status", () => {
+	test("shows the built-in agent's buttons, all off, until the first status", () => {
 		showRunButtons(root, answering(() => new Response("{}")));
 
-		expect([...root.querySelectorAll("button")].every((found) => found.disabled)).toBe(true);
+		expect(shown()).toEqual(["Start (off: )", "Pause (off: )", "Resume (off: )", "Stop (off: )"]);
+	});
+
+	test("shows only Stop with MCP, which returns to the Main menu", async () => {
+		const request = answering(() => new Response("{}"));
+		const update = showRunButtons(root, request);
+
+		update(runStatus({ connection: "mcp", phase: "idle" }));
+
+		expect(shown()).toEqual(["Stop"]);
+
+		button("Stop").click();
+
+		await vi.waitFor(() => expect(request).toHaveBeenCalledWith("/main-menu", { method: "POST" }));
+	});
+
+	test("keeps the buttons shown last at the Main menu, and shows the built-in agent's again", () => {
+		const update = showRunButtons(root, answering(() => new Response("{}")));
+
+		update(runStatus({ connection: "mcp", phase: "idle" }));
+		update(runStatus({ connection: "none", phase: "idle" }));
+
+		expect(shown()).toEqual(["Stop (off: No connection is chosen)"]);
+
+		update(runStatus({ connection: "agent", phase: "idle" }));
+
+		expect(shown()).toEqual(["Start", "Pause (off: No run plays)", "Resume (off: No run plays)", "Stop (off: No run plays)"]);
 	});
 
 	test("turns on the buttons that act, and gives each other one its reason", () => {

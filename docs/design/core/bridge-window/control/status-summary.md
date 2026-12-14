@@ -4,6 +4,8 @@ What the front ends show of the status, as parts that the console and the window
 
 `summarize` in `src/control/status-summary.ts` turns a [status](README.md#calls) into these parts:
 
+- **Connection.** Who plays the turns, as the [connection](session.md#connection) says.
+- **Game.** Whether the game's tuner is connected, from the status's game link.
 - **Agents.** The model's id, or "end turn only", or "no model" when agents can't play.
 - **Phase.** The run's phase, or "checking setup" in its place while a setup is checked, since no start acts until the check ends.
 - **Turn.** The last game turn a turn signal named, and none until one does.
@@ -14,7 +16,7 @@ What the front ends show of the status, as parts that the console and the window
 
 `tokenCount` and `dollars` in `src/control/amounts.ts` write a count of tokens and a cost, for every front end. `SESSION_AMOUNTS` there names the one that writes each session limit's count and limit.
 
-Both files import nothing but types, `src/unset.ts`, and `src/model/run-modes.ts`, which import nothing, so the window's page bundles them with no yaml, zod, or Node module. `src/control/feed-lists.ts`, the [feed](../status-view.md#feed)'s lists, and `src/log-levels.ts`, the [log levels](../../bridge/logs.md), import nothing but types too.
+Both files import nothing but types, `src/unset.ts`, and `src/model/run-modes.ts`, which import nothing, so the window's page bundles them with no yaml, zod, or Node module. `src/control/feed-lists.ts`, the [feed](../page/feed.md)'s lists, and `src/log-levels.ts`, the [log levels](../../bridge/logs.md), import nothing but types too.
 
 `src/control/limit-rows.ts`, the [limit rows](limits.md#limit-rows), imports only `src/unset.ts`, `src/control/amounts.ts`, and types.
 

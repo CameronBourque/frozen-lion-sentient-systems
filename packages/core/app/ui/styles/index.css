@@ -2,6 +2,7 @@
    The shared parts come first, so a view's rules win over them. */
 
 @import "./common.css";
+@import "./main-menu.css";
 @import "./header.css";
 @import "./sidebar.css";
 @import "./feed.css";

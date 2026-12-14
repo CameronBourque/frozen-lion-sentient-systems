@@ -30,6 +30,12 @@ describe("summarize", () => {
 		expect(summarize(runStatus({ phase: "idle", setup: "checking" })).phase).toBe("checking setup");
 	});
 
+	test("names the connection and the game link", () => {
+		const { connection, game } = summarize(runStatus({ connection: "mcp", game: "disconnected" }));
+
+		expect({ connection, game }).toEqual({ connection: "mcp", game: "disconnected" });
+	});
+
 	test("leaves the turn out until a turn signal names one", () => {
 		expect(summarize(runStatus({ turn: undefined })).turn).toBeUndefined();
 	});

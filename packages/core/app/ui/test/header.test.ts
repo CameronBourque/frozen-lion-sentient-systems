@@ -53,6 +53,16 @@ describe("showHeader", () => {
 		expect(fields()).toEqual(["Model: model-a", "Phase: checking setup", "Turn: 42", "Turns: 0", "Tokens: 0"]);
 	});
 
+	test("shows only the turn and the game link with MCP", () => {
+		showHeader(list, runStatus({ connection: "mcp", phase: "idle", game: "connected" }));
+
+		expect(fields()).toEqual(["Turn: 42", "Game: connected"]);
+
+		showHeader(list, runStatus({ connection: "mcp", phase: "idle", game: "disconnected", turn: undefined }));
+
+		expect(fields()).toEqual(["Turn: none yet", "Game: not connected"]);
+	});
+
 	test("writes text, not markup, so a model's name can't add elements", () => {
 		showHeader(list, runStatus({ model: { provider: "openai", id: "<b>model</b>", effort: "" } }));
 

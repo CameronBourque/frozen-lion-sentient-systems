@@ -1,0 +1,40 @@
+/* The Main menu: the title, the question, and a button for each connection
+   with a line on what it plays. docs/design/core/bridge-window/page/screens.md
+   has it. */
+
+#main-menu {
+	justify-content: center;
+	align-items: center;
+	gap: 16px;
+	padding: 24px;
+}
+
+#main-menu h1 {
+	margin: 0;
+	font-size: 24px;
+}
+
+.question {
+	margin: 0;
+	color: var(--muted);
+}
+
+/* Each button sits over its line, and both choices are as wide. */
+.choice {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	width: 360px;
+	max-width: 100%;
+}
+
+.choice button {
+	padding: 8px 16px;
+	font-size: 16px;
+}
+
+.choice p {
+	margin: 0;
+	color: var(--muted);
+	font-size: 12px;
+}

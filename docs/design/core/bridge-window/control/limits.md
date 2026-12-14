@@ -6,7 +6,7 @@ The turn count and spending limits that you set in the window or the console for
 
 The window and the console set the same limits through `setLimits` in the [control layer](README.md): `turnsPerSession` and the four spending limits in `limits` in the [config file](../../bridge/settings.md). `LIMIT_NAMES` in `src/control/limits.ts` lists them.
 
-The window shows them in the [sidebar's **Limits** frame](../sidebar.md#limits-frame), with the session's spend.
+The window shows them in the [sidebar's **Limits** frame](../page/frames.md#limits-frame), with the session's spend.
 
 `sessionLimits` in `src/control/limits.ts` holds the overrides and the session's counts. The agent loop reads the limits through it.
 
@@ -52,7 +52,7 @@ While a session limit is reached, the start [action](actions.md) refuses, with t
 
 ## Status
 
-The [status view](../status-view.md) and the [console](../console.md)'s status line show each session limit as counted against the limit, such as `5 of 8 turns`, and the session's spend against each spending limit.
+The window's [header](../page/header.md) and the [console](../console.md)'s status line show each session limit as counted against the limit, such as `5 of 8 turns`, and the session's spend against each spending limit.
 
 `status()` holds the value of each limit that applies, the session's count toward each session limit, and the names of the limits with an override. Each change to a limit, each ended turn, and each model call sends a status.
 

@@ -1,6 +1,6 @@
 // The sidebar's Setup frame: the setup that the next start plays, and the
 // button that sets it up or edits it.
-// docs/design/core/bridge-window/sidebar.md has the design.
+// docs/design/core/bridge-window/page/frames.md has the design.
 
 import type { Action } from "../../../bridge/src/control/actions.js";
 import type { RunStatus } from "../../../bridge/src/control/runs.js";

@@ -1,6 +1,6 @@
 // A button for a control call, which is on while its action in the status
 // acts, and off with the action's reason as its title the rest of the time.
-// docs/design/core/bridge-window/status-view.md has the design.
+// docs/design/core/bridge-window/page/header.md has the design.
 
 import type { Action } from "../../../bridge/src/control/actions.js";
 

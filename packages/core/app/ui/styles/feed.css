@@ -1,5 +1,5 @@
 /* The feed's frame: its tabs, its note, and the lists of agent actions and
-   log lines. docs/design/core/bridge-window/status-view.md has it. */
+   log lines. docs/design/core/bridge-window/page/feed.md has it. */
 
 #feed {
 	display: flex;
@@ -8,29 +8,6 @@
 	min-width: 0;
 	min-height: 0;
 	padding: 12px 24px 16px;
-}
-
-.tabs {
-	display: flex;
-	gap: 4px;
-	border-bottom: 1px solid var(--muted);
-}
-
-.tab {
-	border: none;
-	border-bottom: 2px solid transparent;
-	border-radius: 0;
-	color: var(--muted);
-}
-
-.tab[aria-selected="true"] {
-	border-bottom-color: var(--gold);
-	color: var(--gold);
-}
-
-.tab:hover:enabled {
-	background: transparent;
-	color: var(--gold);
 }
 
 .feed-note {

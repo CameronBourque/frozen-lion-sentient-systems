@@ -2,6 +2,7 @@
 // Tests for sidebar.ts.
 
 import { beforeEach, describe, expect, test } from "vitest";
+import type { RunStatus } from "../../../bridge/src/control/runs.js";
 import { showSidebar } from "../src/sidebar.js";
 import { runStatus } from "../../../bridge/test/control/run-status.js";
 
@@ -13,6 +14,11 @@ beforeEach(() => {
 	root = document.querySelector("div")!;
 });
 
+const NO_FRAMES = { agent: [], mcp: [] };
+
+// The title of each frame that shows.
+const titles = (): string[] => [...root.querySelectorAll<HTMLElement>(".frame")].filter((each) => !each.hidden).map((each) => each.querySelector("h2")!.textContent);
+
 const frame = (): HTMLElement => root.querySelector("#sidebar-frame")!;
 
 const sliver = (): HTMLElement => root.querySelector(".sliver")!;
@@ -21,7 +27,7 @@ const button = (label: string): HTMLButtonElement => root.querySelector(`button[
 
 describe("showSidebar", () => {
 	test("shows the sidebar at first, with the sliver hidden", () => {
-		showSidebar(root, []);
+		showSidebar(root, NO_FRAMES);
 
 		expect(frame().hidden).toBe(false);
 		expect(sliver().hidden).toBe(true);
@@ -29,7 +35,7 @@ describe("showSidebar", () => {
 	});
 
 	test("hides the sidebar on its close button, and moves the focus to the sliver's open button", () => {
-		showSidebar(root, []);
+		showSidebar(root, NO_FRAMES);
 		button("Hide the sidebar").click();
 
 		expect(frame().hidden).toBe(true);
@@ -39,7 +45,7 @@ describe("showSidebar", () => {
 	});
 
 	test("shows the sidebar on the sliver's open button, and moves the focus to the close button", () => {
-		showSidebar(root, []);
+		showSidebar(root, NO_FRAMES);
 		button("Hide the sidebar").click();
 		button("Show the sidebar").click();
 
@@ -49,14 +55,14 @@ describe("showSidebar", () => {
 	});
 
 	test("starts as it was left at the last launch", () => {
-		showSidebar(root, []);
+		showSidebar(root, NO_FRAMES);
 		button("Hide the sidebar").click();
-		showSidebar(root, []);
+		showSidebar(root, NO_FRAMES);
 
 		expect(frame().hidden).toBe(true);
 
 		button("Show the sidebar").click();
-		showSidebar(root, []);
+		showSidebar(root, NO_FRAMES);
 
 		expect(frame().hidden).toBe(false);
 	});
@@ -64,10 +70,10 @@ describe("showSidebar", () => {
 	test("holds each frame under its title, below the close button, and passes each status to them", () => {
 		const statuses: string[] = [];
 		const body = document.createElement("p");
-		const setStatus = showSidebar(root, [
+		const setStatus = showSidebar(root, { agent: [
 			{ title: "First", body: [body], setStatus: ({ phase }) => statuses.push(`First ${phase}`) },
 			{ title: "Second", body: [], setStatus: ({ phase }) => statuses.push(`Second ${phase}`) },
-		]);
+		], mcp: [] });
 
 		expect([...frame().children].map((child) => child.className)).toEqual(["sidebar-close", "frames"]);
 		expect([...frame().querySelectorAll(".frame > h2")].map((heading) => heading.textContent)).toEqual(["First", "Second"]);
@@ -76,5 +82,28 @@ describe("showSidebar", () => {
 		setStatus(runStatus({ phase: "idle" }));
 
 		expect(statuses).toEqual(["First idle", "Second idle"]);
+	});
+
+	test("shows each connection's frames, draws a shared frame once, and passes each status to every frame", () => {
+		const statuses: string[] = [];
+		const frameOf = (title: string) => ({ title, body: [], setStatus: ({ connection }: RunStatus) => statuses.push(`${title} ${connection}`) });
+		const [shared, agentOnly, mcpOnly] = [frameOf("Shared"), frameOf("Agent"), frameOf("MCP")];
+		const setStatus = showSidebar(root, { agent: [shared, agentOnly], mcp: [shared, mcpOnly] });
+
+		expect(titles()).toEqual(["Shared", "Agent"]);
+
+		setStatus(runStatus({ connection: "mcp", phase: "idle" }));
+
+		expect(titles()).toEqual(["Shared", "MCP"]);
+		expect(statuses).toEqual(["Shared mcp", "Agent mcp", "MCP mcp"]);
+
+		setStatus(runStatus({ connection: "none", phase: "idle" }));
+
+		expect(titles()).toEqual(["Shared", "MCP"]);
+
+		setStatus(runStatus({ connection: "agent", phase: "idle" }));
+
+		expect(titles()).toEqual(["Shared", "Agent"]);
+		expect(frame().querySelectorAll(".frame")).toHaveLength(3);
 	});
 });

@@ -15,11 +15,11 @@ It gave the bridge window its main screen, the second half of the step split at 
 - **Saved setup.** Debug builds of the app pass `--saved-setup`, which applies the config file's model until window setup removes it.
 - **Live run.** On 2026-12-12, with `gpt-6.2-sol` on a ChatGPT plan, the window started, paused, resumed, and stopped runs, and a start resumed the turn. Each action showed as it was logged, a failed one in color, and the header counted 115,323 tokens.
 
-  The feed kept its lists through a reopen from the tray and an exit to the main menu, and a load emptied them. With `logLevel: info`, **Agent actions** was off with its reason. A **Logs** tab chosen after a reopen showed its oldest record, until each list kept its place, as [status-view.md](../../../design/core/bridge-window/status-view.md#feed-frame) says.
+  The feed kept its lists through a reopen from the tray and an exit to the main menu, and a load emptied them. With `logLevel: info`, **Agent actions** was off with its reason. A **Logs** tab chosen after a reopen showed its oldest record, until each list kept its place, as [page/feed.md](../../../design/core/bridge-window/page/feed.md#feed-frame) says.
 
 Where the results live:
 
-- The header, the buttons, the feed, and its frame are in [design/core/bridge-window/status-view.md](../../../design/core/bridge-window/status-view.md). The `feed` event is in [control-api.md](../../../design/core/bridge-window/control/control-api.md), and the log level in the status is in the [control layer](../../../design/core/bridge-window/control/README.md).
+- The header, the buttons, the feed, and its frame are in [design/core/bridge-window/page/header.md](../../../design/core/bridge-window/page/header.md) and [page/feed.md](../../../design/core/bridge-window/page/feed.md). The `feed` event is in [control-api.md](../../../design/core/bridge-window/control/control-api.md), and the log level in the status is in the [control layer](../../../design/core/bridge-window/control/README.md).
 - The bridge modules the page imports are in [status-summary.md](../../../design/core/bridge-window/control/status-summary.md), and the feed is in the [glossary](../../../glossary/core.md).
 - The styles and the saved setup flag are in [design/core/bridge-window/README.md](../../../design/core/bridge-window/README.md) and [launch.md](../../../design/core/bridge-window/launch.md#saved-setup).
 
@@ -42,5 +42,28 @@ It added the sidebar beside the feed, with the **Setup** and **Limits** frames, 
 
 Where the results live:
 
-- The sidebar, its frames, the limit fields, and the saved choices are in [design/core/bridge-window/sidebar.md](../../../design/core/bridge-window/sidebar.md).
+- The sidebar, its frames, the limit fields, and the saved choices are in [design/core/bridge-window/page/sidebar.md](../../../design/core/bridge-window/page/sidebar.md) and [page/frames.md](../../../design/core/bridge-window/page/frames.md).
 - The limit rows and their rules are in [design/core/bridge-window/control/limits.md](../../../design/core/bridge-window/control/limits.md#limit-rows), and the run modes are in [design/core/run-modes/modes.md](../../../design/core/run-modes/modes.md).
+
+## Window main menu
+
+Pull request: feat(core): choose the connection in the bridge window.
+
+It gave the window the **Main menu**, which chooses the built-in agent or MCP at each launch, a **Connection** frame that switches between them, and the MCP configuration with **Copy**.
+
+- **Screens.** The connection in the status picks the screen: the **Main menu** with none, and the run's screen with the built-in agent or MCP. Every screen stays hidden until the first status, so a reopen during a run doesn't show the **Main menu** first.
+- **Main menu.** **Built-in agent** and **MCP** follow the `connect` action, each with a line on what plays the turns. The Main menu and the **Connection** frame name each connection from one table.
+- **Connection frame.** The sidebar's first frame names the connection and switches to the other one, off with "A run plays" during a run.
+- **Frames per connection.** The sidebar holds **Connection**, **Setup**, and **Limits** for the built-in agent, and **Connection** and **MCP configuration** for MCP. Every frame is drawn once, so the limit fields keep what was typed across a switch.
+- **MCP configuration.** A tab for each file type, starting on JSON, a list of shapes where a file type has more than one, the clients that read the shape, and **Copy**. While the server starts or fails, a sentence says so.
+- **MCP header.** The status summary gained the connection and the game link. With MCP, the header shows the turn and the game link, and one **Stop**, which returns to the **Main menu**.
+- **Saved setup.** `--saved-setup` no longer chooses the connection. It applies the saved model once, at the first choice of the built-in agent.
+- **Docs.** The window's design split into [design/core/bridge-window/page/](../../../design/core/bridge-window/page/README.md), one file for each view.
+- **Live run.** On 2026-12-13, in a new game, the window switched to MCP and showed turn 1 with the game connected. The copied JSON matched the repo's `.mcp.json`, and Claude Code connected with it. It founded a city, set research and production, and ended turn 1.
+
+  Each action showed in **Agent actions** with its reason, and the header showed turn 2. The switch back to the built-in agent applied the saved model, and **Start** was on. With no saved setup, **Start** stays off until there is one, which [Window setup](../window-setup.md) checks once the flag is gone.
+
+Where the results live:
+
+- The screens and the **Main menu** are in [page/screens.md](../../../design/core/bridge-window/page/screens.md), the MCP header and its **Stop** in [page/header.md](../../../design/core/bridge-window/page/header.md), and the frames for each connection in [page/sidebar.md](../../../design/core/bridge-window/page/sidebar.md) and [page/frames.md](../../../design/core/bridge-window/page/frames.md).
+- The connection and the game link in the summary are in [status-summary.md](../../../design/core/bridge-window/control/status-summary.md), and the saved setup flag is in [launch.md](../../../design/core/bridge-window/launch.md#saved-setup).

@@ -17,5 +17,5 @@ In a running game, closing the game shows the game's line within a few seconds, 
 
 ## Record
 
-- [design/core/bridge-window/status-view.md](../../design/core/bridge-window/status-view.md): the link line and what it says.
+- [design/core/bridge-window/page/header.md](../../design/core/bridge-window/page/header.md): the link line and what it says.
 - [design/core/bridge-window/control/README.md](../../design/core/bridge-window/control/README.md): the failed model call in the status.
