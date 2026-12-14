@@ -11,4 +11,4 @@ The steps of [phase 3](../README.md) that are done, each with the pull request i
 | [launch.md](launch.md) | The launch flags |
 | [window.md](window.md) | The window routes, the app shell, app CI, and the window page |
 | [window-screens.md](window-screens.md) | The window main screen, the window sidebar, the window main menu, and the window setup |
-| [window-feed.md](window-feed.md) | The window feed pages |
+| [window-feed.md](window-feed.md) | The window feed pages and the window agent notes |

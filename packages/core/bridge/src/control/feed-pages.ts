@@ -1,6 +1,6 @@
 // Reads a game's log files back from a record, for the pages the bridge
 // window loads as you scroll up through its feed.
-// docs/design/core/bridge-window/page/feed.md has the pages.
+// docs/design/core/bridge-window/page/feed/pages.md has the pages.
 
 import fs from "node:fs/promises";
 import { z } from "zod";

@@ -17,5 +17,25 @@ It let each list of the window's feed scroll back past its newest 500 records, t
 
 Where the results live:
 
-- The cursors, the feed's files, the pages, and scrolling back are in [page/feed.md](../../../design/core/bridge-window/page/feed.md).
+- The cursors, the feed's files, the pages, and scrolling back are in [page/feed/](../../../design/core/bridge-window/page/feed/README.md).
 - The record places are in [logs.md](../../../design/core/bridge/logs.md#record-places), and `GET /records` is in [control/control-api.md](../../../design/core/bridge-window/control/control-api.md).
+
+## Window agent notes
+
+Pull request: feat(core): show the agent's notes in the bridge window.
+
+It gave the agent's plan, journal entries, decisions, and results a **Notes** tab of their own, and named each action and note in words.
+
+- **Typed notes.** The `plan`, `journal`, `decision`, and `decision_result` records joined the event table, each with `failure` when it wasn't saved. The failure is the text the tool gives the model, and a result for an unknown decision id fails too.
+- **List table.** One table in `src/control/feed-lists.ts` gives each list its events and its level. `logs` takes every other record, and the bridge and the page build their lists and tabs from it.
+- **Notes tab.** **Notes** sits between **Actions** and **Logs**, with each note's kind and text, a decision's reason muted under it, and a note that wasn't saved marked. Each tab is off below its list's level, and **Actions** and **Notes** turn off together.
+- **Kinds in words.** Actions and notes show their kind in words, such as **End turn**. `unit_action`, `decide_city`, and `spy_mission` log the action they took as `order`, so `found_city` shows as **Found city**. The tabs dropped "Agent".
+- **Doc split.** The feed's design grew past the length limit and became the `page/feed/` folder.
+- **Live check.** On 2026-12-14, with `gpt-6.2-sol`, **Notes** showed the plan, decision 1 with its reason, and its result as the agent wrote them. The reason first showed in the failure's red, and now shows muted.
+
+  With `logLevel: info`, **Actions** and **Notes** were both off. A `record_result` for decision 99, called over MCP, showed marked with "No decision has the id 99."
+
+Where the results live:
+
+- The list table and the notes list are in [page/feed/lists.md](../../../design/core/bridge-window/page/feed/lists.md), and the tabs, the kinds, and the off state are in [page/feed/frame.md](../../../design/core/bridge-window/page/feed/frame.md#feed-frame).
+- The note events and their `failure` are in [logs.md](../../../design/core/bridge/logs.md#notes), and `order` is in [mcp-server/tools.md](../../../design/core/mcp-server/tools.md).

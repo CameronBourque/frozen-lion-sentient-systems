@@ -8,8 +8,7 @@ export const LOG_LEVELS = ["error", "warn", "info", "decisions", "debug"] as con
 
 export type LogLevel = typeof LOG_LEVELS[number];
 
-// The level of an agent action's record, so the window knows whether the log
-// holds the actions.
+// The level of an agent's actions and notes, which a player watches for.
 export const ACTION_LEVEL: LogLevel = "decisions";
 
 export function writesLevel(loggerLevel: LogLevel, recordLevel: LogLevel): boolean {

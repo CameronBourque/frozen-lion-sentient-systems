@@ -6,7 +6,9 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import type { Client } from "@modelcontextprotocol/client";
-import { afterEach, beforeEach, describe, expect, test } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { Logger } from "../../src/log.js";
+import { LOG_EVENTS, type LogEventName } from "../../src/log-events.js";
 import { readMemory } from "../../src/memory/store.js";
 import type { TunerClient } from "../../src/tuner/client.js";
 import { type FakeGame, startGame } from "../tuner/fake-game.js";
@@ -25,6 +27,7 @@ beforeEach(async () => {
 
 afterEach(() => {
 	fs.rmSync(root, { recursive: true, force: true });
+	vi.restoreAllMocks();
 });
 
 function folder(playerID: number): string {
@@ -37,6 +40,18 @@ function connect(memory = folder): Promise<Client> {
 
 function answerTurn(output: string[]): void {
 	game.onCommand = (_stateIndex, lua) => (lua === "print(Game.GetCurrentGameTurn())" ? { output } : {});
+}
+
+// A client whose server logs at the decisions level, and the calls that log a
+// note: each one's event and fields.
+async function connectLogged(memory = folder) {
+	vi.spyOn(console, "log").mockImplementation(() => {});
+
+	const logger = new Logger("decisions", "");
+	const logged = vi.spyOn(logger, "decision");
+	const notes = () => logged.mock.calls.map(([event, , fields]) => ({ event, fields }));
+
+	return { mcp: await connectTools(client, PLAYER_3, logger, memory), notes };
 }
 
 describe("update_plan", () => {
@@ -151,6 +166,63 @@ describe("record_decision and record_result", () => {
 
 		expect(await call(await connect(), "record_decision", WAR)).toEqual({ text: "Recorded decision 1.", isError: false });
 		expect(fs.readdirSync(folder(3)).sort()).toEqual(["decisions.jsonl", "journal.md"]);
+	});
+});
+
+describe("notes in the log", () => {
+	test("each tool logs a note at the decisions level, with the fields of its event", async () => {
+		const { mcp, notes } = await connectLogged();
+
+		answerTurn(["4"]);
+		await call(mcp, "update_plan", { plan: "Take the coast." });
+		await call(mcp, "add_journal_entry", { entry: "Met Rome." });
+		await call(mcp, "record_decision", { decision: "Settle the coast.", reason: "Fish and a harbor." });
+		await call(mcp, "record_result", { id: 1, result: "The city grew fast." });
+
+		expect(notes()).toEqual([
+			{ event: "plan", fields: { tool: "update_plan", player: 3, plan: "Take the coast.", ok: true } },
+			{ event: "journal", fields: { tool: "add_journal_entry", player: 3, turn: 4, entry: "Met Rome.", ok: true } },
+			{ event: "decision", fields: { tool: "record_decision", player: 3, turn: 4, decision: "Settle the coast.", reason: "Fish and a harbor.", id: 1, ok: true } },
+			{ event: "decision_result", fields: { tool: "record_result", player: 3, id: 1, result: "The city grew fast.", ok: true } },
+		]);
+
+		for (const { event, fields } of notes()) {
+			expect(LOG_EVENTS[event as LogEventName].fields.parse(fields)).toEqual(fields);
+		}
+	});
+
+	test("a note that wasn't saved logs the failure the model was told", async () => {
+		const blocked = path.join(root, "a-file");
+
+		fs.writeFileSync(blocked, "");
+
+		const { mcp, notes } = await connectLogged(() => blocked);
+		const reply = await call(mcp, "update_plan", { plan: "Take the coast." });
+
+		expect(notes()).toEqual([{ event: "plan", fields: { tool: "update_plan", player: 3, plan: "Take the coast.", ok: false, failure: reply.text } }]);
+		expect(reply.text).toContain("Couldn't save your plan");
+	});
+
+	test("a result for an id no decision has logs why", async () => {
+		const { mcp, notes } = await connectLogged();
+
+		await call(mcp, "record_result", { id: 4, result: "Took two cities." });
+
+		expect(notes()).toEqual([{ event: "decision_result", fields: { tool: "record_result", player: 3, id: 4, result: "Took two cities.", ok: false, failure: "No decision has the id 4." } }]);
+	});
+
+	test("a decision that wasn't saved has no id", async () => {
+		const blocked = path.join(root, "a-file");
+
+		fs.writeFileSync(blocked, "");
+		answerTurn(["5"]);
+
+		const { mcp, notes } = await connectLogged(() => blocked);
+
+		await call(mcp, "record_decision", { decision: "Settle the coast.", reason: "Fish and a harbor." });
+
+		expect(notes()[0].fields).not.toHaveProperty("id");
+		expect(notes()[0].fields).toMatchObject({ ok: false, failure: expect.stringContaining("Couldn't save your decision") as unknown });
 	});
 });
 

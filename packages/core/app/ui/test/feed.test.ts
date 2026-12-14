@@ -3,7 +3,7 @@
 
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import type { LogRecord } from "../../../bridge/src/log.js";
-import { FEED_SIZE, type FeedEntry, type FeedPage } from "../../../bridge/src/control/feed-lists.js";
+import { FEED_SIZE, type FeedEntry, type FeedListName, type FeedPage } from "../../../bridge/src/control/feed-lists.js";
 import type { BridgeRequest } from "../src/bridge.js";
 import { type FeedView, showFeed } from "../src/feed.js";
 import { runStatus } from "../../../bridge/test/control/run-status.js";
@@ -51,17 +51,21 @@ function action(tool: string, reason: string, failure?: string): FeedEntry {
 
 const line = (level: LogRecord["level"], msg: string): FeedEntry => ({ record: { time: TIME, level, event: "line", msg } });
 
-const list = (name: "actions" | "logs"): HTMLOListElement => root.querySelector(`.feed-list.${name}`)!;
+const note = (event: string, fields: Record<string, unknown>, failure?: string): FeedEntry => ({
+	record: { time: TIME, level: "decisions", event, msg: event, player: 0, ...fields, ok: failure === undefined, ...(failure === undefined ? {} : { failure }) },
+});
+
+const list = (name: FeedListName): HTMLOListElement => root.querySelector(`.feed-list.${name}`)!;
 
 const tab = (label: string): HTMLButtonElement => [...root.querySelectorAll<HTMLButtonElement>(".tab")].find((found) => found.textContent === label)!;
 
 // Each item's parts after its time, joined, so a test reads them in order,
 // or the text of an item with no parts, such as the marker.
-const shown = (name: "actions" | "logs"): string[] => [...list(name).children].map((item) => item.childElementCount === 0 ? item.textContent : [...item.querySelectorAll(":scope > :not(.time)")].map((part) => part.textContent).join(" | "));
+const shown = (name: FeedListName): string[] => [...list(name).children].map((item) => item.childElementCount === 0 ? item.textContent : [...item.querySelectorAll(":scope > :not(.time)")].map((part) => part.textContent).join(" | "));
 
 // A list 1000 pixels tall that shows 200 of them, since happy-dom lays
 // nothing out.
-function sized(name: "actions" | "logs"): HTMLOListElement {
+function sized(name: FeedListName): HTMLOListElement {
 	const element = list(name);
 
 	Object.defineProperty(element, "scrollHeight", { get: () => 1000 });
@@ -81,24 +85,31 @@ function scrollTo(element: HTMLElement, top: number): void {
 const showing = (): string[] => [...root.querySelectorAll<HTMLElement>(".feed-list")].filter((found) => !found.hidden).map((found) => found.classList[1]);
 
 describe("showFeed", () => {
-	test("shows Agent actions first, with a tab for each list", () => {
-		expect([...root.querySelectorAll(".tab")].map((found) => found.textContent)).toEqual(["Agent actions", "Logs"]);
+	test("shows Actions first, with a tab for each list", () => {
+		expect([...root.querySelectorAll(".tab")].map((found) => found.textContent)).toEqual(["Actions", "Notes", "Logs"]);
 		expect(showing()).toEqual(["actions"]);
-		expect(tab("Agent actions").getAttribute("aria-selected")).toBe("true");
+		expect(tab("Actions").getAttribute("aria-selected")).toBe("true");
 	});
 
-	test("lists each action's tool and reason, with its local time", () => {
-		feed.replace({ actions: [action("found_city", "A river site")], logs: [] });
+	test("lists each action's tool in words and its reason, with its local time", () => {
+		feed.replace({ actions: [action("set_production", "Campus first")], notes: [], logs: [] });
 
-		expect(shown("actions")).toEqual(["found_city | A river site"]);
+		expect(shown("actions")).toEqual(["Set production | Campus first"]);
 		expect(list("actions").querySelector(".time")?.textContent).toBe(new Date(TIME).toLocaleTimeString("en-US"));
+	});
+
+	test("names an action by its order, for a tool that takes many", () => {
+		feed.add({ record: { ...action("unit_action", "A river site").record, order: "found_city" } });
+		feed.add({ record: { ...action("spy_mission", "Their treasury is full").record, order: "SIPHON_FUNDS" } });
+
+		expect(shown("actions")).toEqual(["Found city | A river site", "Siphon funds | Their treasury is full"]);
 	});
 
 	test("marks a failed action with its failure", () => {
 		feed.add(action("move_unit", "Scout east", "The tile is blocked"));
 		feed.add({ record: { ...action("end_turn", "Done").record, ok: false } });
 
-		expect(shown("actions")).toEqual(["move_unit | Scout east | Failed: The tile is blocked", "end_turn | Done | Failed: no reason given"]);
+		expect(shown("actions")).toEqual(["Move unit | Scout east | Failed: The tile is blocked", "End turn | Done | Failed: no reason given"]);
 		expect(list("actions").children[0].classList.contains("failed")).toBe(true);
 	});
 
@@ -106,12 +117,42 @@ describe("showFeed", () => {
 		feed.add(action("end_turn", "Done"));
 		feed.add(line("info", "Turn 3"));
 
-		expect(shown("actions")).toEqual(["end_turn | Done"]);
+		expect(shown("actions")).toEqual(["End turn | Done"]);
 		expect(shown("logs")).toEqual(["Turn 3"]);
 	});
 
+	test("lists each note's kind and text in Notes, not in Logs", () => {
+		feed.add(note("plan", { tool: "update_plan", plan: "Take the coast." }));
+		feed.add(note("journal", { tool: "add_journal_entry", turn: 4, entry: "Met Rome." }));
+		feed.add(note("decision", { tool: "record_decision", turn: 4, decision: "Settle the coast.", reason: "Fish and a harbor.", id: 1 }));
+		feed.add(note("decision_result", { tool: "record_result", id: 1, result: "The city grew fast." }));
+
+		expect(shown("notes")).toEqual([
+			"Plan | Take the coast.",
+			"Journal | Met Rome.",
+			"Decision 1 | Settle the coast. | Because: Fish and a harbor.",
+			"Result of 1 | The city grew fast.",
+		]);
+		expect(list("notes").querySelector(".detail")?.textContent).toBe("Because: Fish and a harbor.");
+		expect(list("notes").querySelector(".time")?.textContent).toBe(new Date(TIME).toLocaleTimeString("en-US"));
+		expect(shown("logs")).toEqual([]);
+	});
+
+	test("marks a note that wasn't saved with its failure", () => {
+		feed.add(note("decision", { tool: "record_decision", turn: 4, decision: "Settle the coast.", reason: "Fish." }, "Couldn't save your decision: disk full"));
+		feed.add(note("decision_result", { tool: "record_result", id: 4, result: "Took two cities." }, "No decision has the id 4."));
+		feed.add({ record: { ...note("plan", { tool: "update_plan", plan: "Take the coast." }).record, ok: false } });
+
+		expect(shown("notes")).toEqual([
+			"Decision | Settle the coast. | Because: Fish. | Not saved: Couldn't save your decision: disk full",
+			"Result of 4 | Took two cities. | Not saved: No decision has the id 4.",
+			"Plan | Take the coast. | Not saved: no reason given",
+		]);
+		expect([...list("notes").children].map((item) => item.classList.contains("failed"))).toEqual([true, true, true]);
+	});
+
 	test("marks warnings and errors in the logs", () => {
-		feed.replace({ actions: [], logs: [line("info", "Connected"), line("warn", "The game is slow"), line("error", "The core mod failed")] });
+		feed.replace({ actions: [], notes: [], logs: [line("info", "Connected"), line("warn", "The game is slow"), line("error", "The core mod failed")] });
 
 		expect(shown("logs")).toEqual(["Connected", "warning | The game is slow", "error | The core mod failed"]);
 		expect([...list("logs").children].map((item) => item.className)).toEqual(["", "warn", "error"]);
@@ -120,19 +161,19 @@ describe("showFeed", () => {
 	test("replaces both lists on a feed event, as when a game loads", () => {
 		feed.add(action("end_turn", "Old game"));
 		feed.add(line("info", "Old game"));
-		feed.replace({ actions: [], logs: [line("info", "The game is loading")] });
+		feed.replace({ actions: [], notes: [], logs: [line("info", "The game is loading")] });
 
 		expect(shown("actions")).toEqual([]);
 		expect(shown("logs")).toEqual(["The game is loading"]);
 	});
 
 	test("keeps only the newest records of each list", () => {
-		feed.replace({ actions: Array.from({ length: FEED_SIZE }, (_, index) => action("end_turn", `Turn ${index}`)), logs: [] });
+		feed.replace({ actions: Array.from({ length: FEED_SIZE }, (_, index) => action("end_turn", `Turn ${index}`)), notes: [], logs: [] });
 		feed.add(action("end_turn", "Newest"));
 
 		expect(list("actions").childElementCount).toBe(FEED_SIZE);
-		expect(shown("actions")[0]).toBe("end_turn | Turn 1");
-		expect(shown("actions").at(-1)).toBe("end_turn | Newest");
+		expect(shown("actions")[0]).toBe("End turn | Turn 1");
+		expect(shown("actions").at(-1)).toBe("End turn | Newest");
 	});
 
 	test("follows the newest record at the bottom, and stays put when scrolled up", () => {
@@ -152,7 +193,7 @@ describe("showFeed", () => {
 		const element = sized("actions");
 
 		scrollTo(element, 100);
-		feed.replace({ actions: [action("end_turn", "New game")], logs: [] });
+		feed.replace({ actions: [action("end_turn", "New game")], notes: [], logs: [] });
 
 		expect(element.scrollTop).toBe(1000);
 	});
@@ -173,7 +214,7 @@ describe("showFeed", () => {
 
 		tab("Logs").click();
 		scrollTo(element, 100);
-		tab("Agent actions").click();
+		tab("Actions").click();
 		element.scrollTop = 0;
 		feed.add(line("info", "While hidden"));
 		tab("Logs").click();
@@ -209,9 +250,9 @@ describe("showFeed", () => {
 
 		expect(showing()).toEqual(["logs"]);
 		expect(tab("Logs").getAttribute("aria-selected")).toBe("true");
-		expect(tab("Agent actions").getAttribute("aria-selected")).toBe("false");
+		expect(tab("Actions").getAttribute("aria-selected")).toBe("false");
 
-		tab("Agent actions").click();
+		tab("Actions").click();
 
 		expect(showing()).toEqual(["actions"]);
 	});
@@ -222,35 +263,41 @@ describe("showFeed", () => {
 
 		expect(showing()).toEqual(["logs"]);
 
-		tab("Agent actions").click();
+		tab("Actions").click();
 		feed = showFeed(root, request);
 
 		expect(showing()).toEqual(["actions"]);
 	});
 
-	test("shows Logs while the log leaves the actions out, with the reason, and the chosen tab after", () => {
-		const note = root.querySelector<HTMLElement>(".feed-note")!;
+	test("turns off each tab whose records the log leaves out, shows Logs with the reason, and the chosen tab after", () => {
+		const reason = root.querySelector<HTMLElement>(".feed-note")!;
 
+		tab("Notes").click();
 		feed.setStatus(runStatus({ logLevel: "info" }));
 
-		expect(tab("Agent actions").disabled).toBe(true);
-		expect(tab("Agent actions").title).toBe("The log level is info, which leaves out agent actions. Set logLevel to decisions or noisier in the config file to see them.");
-		expect(note.hidden).toBe(false);
-		expect(note.textContent).toBe(tab("Agent actions").title);
+		expect([tab("Actions"), tab("Notes"), tab("Logs")].map((found) => found.disabled)).toEqual([true, true, false]);
+		expect(tab("Actions").title).toBe("The log level is info, which leaves out agent actions. Set logLevel to decisions or noisier in the config file to see them.");
+		expect(tab("Notes").title).toBe("The log level is info, which leaves out the agent's notes. Set logLevel to decisions or noisier in the config file to see them.");
+		expect(reason.hidden).toBe(false);
+		expect(reason.textContent).toBe("The log level is info, which leaves out agent actions and the agent's notes. Set logLevel to decisions or noisier in the config file to see them.");
 		expect(showing()).toEqual(["logs"]);
+
+		feed.setStatus(runStatus({ logLevel: "error" }));
+
+		expect(tab("Logs").disabled).toBe(false);
 
 		feed.setStatus(runStatus({ logLevel: "debug" }));
 
-		expect(tab("Agent actions").disabled).toBe(false);
-		expect(note.hidden).toBe(true);
-		expect(showing()).toEqual(["actions"]);
+		expect(tab("Notes").disabled).toBe(false);
+		expect(reason.hidden).toBe(true);
+		expect(showing()).toEqual(["notes"]);
 	});
 
 	test("writes text, not markup, so a record can't add elements", () => {
 		feed.add(action("end_turn", "<img src=x>"));
 		feed.add(line("warn", "<b>bold</b>"));
 
-		expect(shown("actions")).toEqual(["end_turn | <img src=x>"]);
+		expect(shown("actions")).toEqual(["End turn | <img src=x>"]);
 		expect(shown("logs")).toEqual(["warning | <b>bold</b>"]);
 		expect(root.querySelector("img, b")).toBeNull();
 	});
@@ -281,13 +328,13 @@ describe("showFeed", () => {
 		test("loads the page before the oldest record at the top, and keeps the records in view where they were", async () => {
 			const element = grown();
 
-			feed.replace({ actions: newest(), logs: [] });
+			feed.replace({ actions: newest(), notes: [], logs: [] });
 			answerPage({ entries: [placed(1), placed(2)], more: true });
 			scrollTo(element, 0);
 			await settle();
 
 			expect(request).toHaveBeenCalledWith("/records?list=actions&file=game.log&offset=1000&count=500");
-			expect(shown("actions").slice(0, 3)).toEqual(["end_turn | Turn 1", "end_turn | Turn 2", "end_turn | Turn 1000"]);
+			expect(shown("actions").slice(0, 3)).toEqual(["End turn | Turn 1", "End turn | Turn 2", "End turn | Turn 1000"]);
 			expect(element.scrollTop).toBe(20);
 
 			scrollTo(element, 0);
@@ -299,9 +346,9 @@ describe("showFeed", () => {
 		test("asks for nothing while the list holds fewer records than the bridge keeps, or its oldest has no cursor", async () => {
 			const element = grown();
 
-			feed.replace({ actions: newest().slice(1), logs: [] });
+			feed.replace({ actions: newest().slice(1), notes: [], logs: [] });
 			scrollTo(element, 0);
-			feed.replace({ actions: [action("end_turn", "No cursor"), ...newest().slice(1)], logs: [] });
+			feed.replace({ actions: [action("end_turn", "No cursor"), ...newest().slice(1)], notes: [], logs: [] });
 			scrollTo(element, 0);
 			await settle();
 
@@ -311,7 +358,7 @@ describe("showFeed", () => {
 		test("asks once at a time, and no more once a page says nothing older is left", async () => {
 			const element = grown();
 
-			feed.replace({ actions: newest(), logs: [] });
+			feed.replace({ actions: newest(), notes: [], logs: [] });
 			answerPage({ entries: [placed(1)], more: false });
 			scrollTo(element, 0);
 			scrollTo(element, 0);
@@ -325,7 +372,7 @@ describe("showFeed", () => {
 		test("says why a page didn't load, and asks no more until it is back at the bottom", async () => {
 			const element = grown();
 
-			feed.replace({ actions: newest(), logs: [] });
+			feed.replace({ actions: newest(), notes: [], logs: [] });
 			answer = () => Promise.reject(new Error("refused"));
 			scrollTo(element, 0);
 			await settle();
@@ -337,26 +384,26 @@ describe("showFeed", () => {
 
 			scrollTo(element, element.scrollHeight);
 
-			expect(shown("actions")[0]).toBe("end_turn | Turn 1000");
+			expect(shown("actions")[0]).toBe("End turn | Turn 1000");
 		});
 
 		test("shows the records that arrive while scrolled up under a marker, and keeps every record", () => {
 			const element = grown();
 
-			feed.replace({ actions: newest(), logs: [] });
+			feed.replace({ actions: newest(), notes: [], logs: [] });
 			scrollTo(element, 100);
 			feed.add(action("end_turn", "Live one"));
 			feed.add(action("end_turn", "Live two"));
 
-			expect(shown("actions").slice(-3)).toEqual(["New records", "end_turn | Live one", "end_turn | Live two"]);
-			expect(shown("actions")[0]).toBe("end_turn | Turn 1000");
+			expect(shown("actions").slice(-3)).toEqual(["New records", "End turn | Live one", "End turn | Live two"]);
+			expect(shown("actions")[0]).toBe("End turn | Turn 1000");
 			expect(element.scrollTop).toBe(100);
 		});
 
 		test("drops the loaded pages and the marker back at the bottom, and keeps the newest records", async () => {
 			const element = grown();
 
-			feed.replace({ actions: newest(), logs: [] });
+			feed.replace({ actions: newest(), notes: [], logs: [] });
 			answerPage({ entries: [placed(1)], more: true });
 			scrollTo(element, 0);
 			await settle();
@@ -364,8 +411,8 @@ describe("showFeed", () => {
 			scrollTo(element, element.scrollHeight);
 
 			expect(shown("actions")).toHaveLength(FEED_SIZE);
-			expect(shown("actions")[0]).toBe("end_turn | Turn 1001");
-			expect(shown("actions").at(-1)).toBe("end_turn | Live");
+			expect(shown("actions")[0]).toBe("End turn | Turn 1001");
+			expect(shown("actions").at(-1)).toBe("End turn | Live");
 			expect(element.scrollTop).toBe(element.scrollHeight);
 		});
 
@@ -373,14 +420,14 @@ describe("showFeed", () => {
 			const element = grown();
 			const page = Promise.withResolvers<Response>();
 
-			feed.replace({ actions: newest(), logs: [] });
+			feed.replace({ actions: newest(), notes: [], logs: [] });
 			answer = () => page.promise;
 			scrollTo(element, 0);
-			feed.replace({ actions: [action("end_turn", "New game")], logs: [] });
+			feed.replace({ actions: [action("end_turn", "New game")], notes: [], logs: [] });
 			page.resolve(Response.json({ entries: [placed(1)], more: true }));
 			await settle();
 
-			expect(shown("actions")).toEqual(["end_turn | New game"]);
+			expect(shown("actions")).toEqual(["End turn | New game"]);
 		});
 	});
 });

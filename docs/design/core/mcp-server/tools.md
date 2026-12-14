@@ -24,6 +24,8 @@ The tools the [MCP server](README.md) serves: state tools that read, action tool
 
   `registerAction` adds it, and logs each action at the `decisions` level as an `action` record with the tool, the player, the reason, the fields, and the result.
 
+  A tool that takes many actions passes `registerAction` a call that names the one it took, which the record keeps as `order`, so the [feed](../bridge-window/page/feed/frame.md#feed-frame) can show it: `unit_action`'s `action`, `decide_city`'s `directive`, and `spy_mission`'s `mission` without `UNITOPERATION_SPY_`.
+
   A success returns the records the action changed and the blockers after it, as [changes.md](../mod/actions/changes.md#tool-result) says. `end_turn`, which opens no watch, returns "The game took the request." A failed action returns its reason as a result marked `isError`.
 
   `unit_action` takes every order of the action API's `UnitOrder`, and its description lists them from one table, which TypeScript checks against the type. The core mod checks that an order has the fields it needs.
@@ -33,7 +35,7 @@ The tools the [MCP server](README.md) serves: state tools that read, action tool
 
   `add_journal_entry` and `record_decision` ask the game for `Game.GetCurrentGameTurn()` and file what they write under that turn. The plan is capped at 2000 characters, an entry at 1000, and a decision, its reason, and its result at 300 each, because every turn's prompt holds them.
 
-  They change no game, so they don't go through `registerAction`. Each call is logged at the `decisions` level as a `plan`, `journal`, `decision`, or `decision_result` record. A file the bridge can't write fails the tool with the reason, not the bridge.
+  They change no game, so they don't go through `registerAction`. Each call is logged at the `decisions` level as a `plan`, `journal`, `decision`, or `decision_result` [note](../bridge/logs.md#notes). A file the bridge can't write fails the tool, not the bridge, and the note's `failure` holds the reason the tool gives.
 
 ## Decisions
 

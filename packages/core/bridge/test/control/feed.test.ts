@@ -5,8 +5,9 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { type Feed, type FeedEvent, createFeed } from "../../src/control/feed.js";
-import { FEED_SIZE, type FeedEntry, type FeedListName, type FeedPage, type RecordCursor } from "../../src/control/feed-lists.js";
+import { FEED_LIST_NAMES, FEED_LISTS, FEED_SIZE, type FeedEntry, type FeedListName, type FeedPage, type RecordCursor } from "../../src/control/feed-lists.js";
 import { Logger } from "../../src/log.js";
+import { LOG_EVENTS } from "../../src/log-events.js";
 
 let logger: Logger;
 
@@ -16,17 +17,30 @@ beforeEach(() => {
 
 const events = (entries: FeedEntry[]): string[] => entries.map(({ record }) => record.event);
 
+test("each list's level is the level its events are written at", () => {
+	for (const name of FEED_LIST_NAMES) {
+		for (const event of FEED_LISTS[name].events) {
+			expect(LOG_EVENTS[event].level).toBe(FEED_LISTS[name].level);
+		}
+	}
+});
+
 describe("createFeed", () => {
-	test("keeps the agent actions apart from the other records, oldest first", () => {
+	test("keeps the agent actions and notes apart from the other records, oldest first", () => {
 		const feed = createFeed(logger);
 
 		logger.info("connected", "Connected");
 		logger.decision("action", "end_turn: done");
+		logger.decision("plan", "update_plan: Take the coast.");
 		logger.decision("read", "Read the state");
+		logger.decision("journal", "add_journal_entry: Met Rome.");
+		logger.decision("decision", "record_decision: Settle the coast.");
+		logger.decision("decision_result", "record_result: The city grew.");
 
-		const { actions, logs } = feed.lists();
+		const { actions, notes, logs } = feed.lists();
 
 		expect(events(actions)).toEqual(["action"]);
+		expect(events(notes)).toEqual(["plan", "journal", "decision", "decision_result"]);
 		expect(events(logs)).toEqual(["connected", "read"]);
 	});
 
@@ -61,20 +75,20 @@ describe("createFeed", () => {
 		expect(sent).toEqual([{ type: "log", record: expect.objectContaining({ event: "slow", level: "warn" }) as unknown, cursor: undefined }]);
 	});
 
-	test("empties both lists for a game that loads, and sends the empty lists", () => {
+	test("empties every list for a game that loads, and sends the empty lists", () => {
 		const feed = createFeed(logger);
 		const sent: FeedEvent[] = [];
 
 		logger.info("line", "Before the load");
 		logger.decision("action", "end_turn: done");
+		logger.decision("plan", "update_plan: Take the coast.");
 		feed.listen((event) => sent.push(event));
 		feed.startGame();
 		logger.info("load_ready", "The game is loading");
 
 		expect(sent.map(({ type }) => type)).toEqual(["feed", "log"]);
-		expect(sent[0]).toEqual({ type: "feed", actions: [], logs: [] });
-		expect(events(feed.lists().logs)).toEqual(["load_ready"]);
-		expect(feed.lists().actions).toEqual([]);
+		expect(sent[0]).toEqual({ type: "feed", actions: [], notes: [], logs: [] });
+		expect(feed.lists()).toEqual({ actions: [], notes: [], logs: [expect.objectContaining({ record: expect.objectContaining({ event: "load_ready" }) as unknown })] });
 	});
 
 	describe("with log files", () => {
@@ -126,12 +140,14 @@ describe("createFeed", () => {
 			open("game.log");
 			logger.info("line", "One");
 			logger.decision("action", "end_turn: done");
+			logger.decision("plan", "update_plan: Take the coast.");
 			logger.info("line", "Two");
 			open("menu.log");
 			logger.info("line", "Three");
 
 			expect(await pageOf(feed, "logs", newest(feed, "logs"))).toEqual({ msgs: ["One", "Two"], files: ["game.log", "game.log"], more: false });
 			expect((await pageOf(feed, "actions", newest(feed, "logs"))).msgs).toEqual(["end_turn: done"]);
+			expect((await pageOf(feed, "notes", newest(feed, "logs"))).msgs).toEqual(["update_plan: Take the coast."]);
 		});
 
 		test("gives at most count records, and says whether older ones are left", async () => {

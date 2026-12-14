@@ -4,7 +4,7 @@ The frame left of the feed that holds the window's other frames, how you hide it
 
 ## Layout
 
-Under the header, `#panes` in `ui/index.html` holds the sidebar and the [feed's frame](feed.md#feed-frame) in a row. The sidebar is 240 pixels wide, and the feed takes the rest of the row, so the window's smallest width of 640 pixels leaves the feed 400.
+Under the header, `#panes` in `ui/index.html` holds the sidebar and the [feed's frame](feed/frame.md#feed-frame) in a row. The sidebar is 240 pixels wide, and the feed takes the rest of the row, so the window's smallest width of 640 pixels leaves the feed 400.
 
 `showSidebar` in `ui/src/sidebar.ts` draws the sidebar once, when the page starts:
 
@@ -13,7 +13,7 @@ Under the header, `#panes` in `ui/index.html` holds the sidebar and the [feed's 
 - **Sliver.** While the frame is hidden, a strip 20 pixels wide at the window's left edge sits over the feed's padding, which is 24. Under the pointer, or the keyboard's focus, it widens to show the open button, which shows the frame again. A focus that a click moved there leaves it narrow.
 - **Focus.** Each button moves the focus to the one that shows next, so the focus never sits on a hidden button.
 
-The feed's lists keep their place as the frame opens and closes, as [feed.md](feed.md#feed-frame) says.
+The feed's lists keep their place as the frame opens and closes, as [feed/frame.md](feed/frame.md#feed-frame) says.
 
 ## Frames
 
@@ -33,7 +33,7 @@ The page keeps whether the sidebar is hidden, and which feed tab is open, in `lo
 
 - **Values.** Each choice lists the values it may hold, and the first is its default. A value the list doesn't hold, such as one from an older page, gives the default.
 - **Failures.** A storage that can't be read gives the default, and a save that fails keeps the choice until the page closes. Each failure logs a warning to the page's console, and the window goes on.
-- **Feed tab.** A saved **Agent actions** tab opens **Logs** while the log level leaves out the actions, and shows again once it doesn't, as the [feed frame](feed.md#feed-frame) does for a tab you click.
+- **Feed tab.** A saved **Actions** tab opens **Logs** while the log level leaves out the actions, and shows again once it doesn't, as the [feed frame](feed/frame.md#feed-frame) does for a tab you click.
 
 ## Decisions
 

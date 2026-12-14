@@ -16,7 +16,7 @@ The names for the core mod, the bridge, the tuner, and the bridge window. Part o
 | Core API | What core offers the feature mods. Feature mods reach the game only through it | [architecture.md](../design/architecture.md#core-boundary) |
 | Core mod | The in-game Lua and `.modinfo` in `packages/core/mod`. It does not include the bridge | [design/core/mod/](../design/core/mod/README.md) |
 | Exit line | The tagged line `GAME_EXIT <turn>` that the core mod prints when the player exits to the main menu | [design/core/mod/lines.md](../design/core/mod/lines.md#exit-line) |
-| Feed | The current game's newest log records that the bridge window shows, in two lists: the agent actions, and the other records. A game's load empties it | [page/feed.md](../design/core/bridge-window/page/feed.md) |
+| Feed | The current game's newest log records that the bridge window shows, in three lists: the agent actions, its notes, and the other records. A game's load empties it | [page/feed/](../design/core/bridge-window/page/feed/README.md) |
 | FireTuner | The SDK's debug program, `FireTuner2.exe`. The FireTuner protocol is the wire protocol it uses | [tuner/protocol.md](../findings/tuner/protocol.md) |
 | Full-screen console | The console drawn on the terminal's whole screen, with a log pane that scrolls, a status bar, the key line at the bottom, and menus in a box | [full-screen-console.md](../design/core/bridge-window/full-screen-console.md) |
 | Game link | The bridge's link to the game's tuner, `connected` after the handshake and `disconnected` the rest of the time | [control/session.md](../design/core/bridge-window/control/session.md) |
@@ -27,7 +27,7 @@ The names for the core mod, the bridge, the tuner, and the bridge window. Part o
 | Main menu | The bridge's first screen, in the window and the console, where the user chooses the connection. Not the game's main menu | [control/session.md](../design/core/bridge-window/control/session.md#connection) |
 | Marker wrapper | The Lua the tuner client puts around each command. It prints `@@ss:begin:<id>` and `@@ss:end:<id>:<result>`, so the bridge knows which output belongs to which command | [tuner/commands.md](../findings/tuner/commands.md#probe-results) |
 | MCP server | The bridge's MCP tools, served over local HTTP while the connection is MCP, for an MCP client that the user runs, such as Claude Code. Always the one the user connects to | [mcp-server/](../design/core/mcp-server/README.md) |
-| Record cursor | Where a log record's line starts: its log file's name and the byte offset of the line. A record that no log file holds has none | [page/feed.md](../design/core/bridge-window/page/feed.md#cursors) |
+| Record cursor | Where a log record's line starts: its log file's name and the byte offset of the line. A record that no log file holds has none | [page/feed/pages.md](../design/core/bridge-window/page/feed/pages.md#cursors) |
 | Request function | A game function, such as `UnitManager.RequestOperation`, that asks the engine to do an action. The engine checks that the action is legal | [game-api.md](../findings/game-api.md) |
 | Run mode | How agents reach a model: an API key, a subscription token, or a provider's agent SDK, and later a provider's CLI. The picker asks for it first | [run-modes/](../design/core/run-modes/README.md) |
 | Sidecar | A program that a Tauri app bundles and starts as a child process. The bridge window starts the bridge as one | [bridge-window/](../design/core/bridge-window/README.md#parts) |
