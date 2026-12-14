@@ -33,7 +33,7 @@ The page keeps whether the sidebar is hidden, and which feed tab is open, in `lo
 
 - **Values.** Each choice lists the values it may hold, and the first is its default. A value the list doesn't hold, such as one from an older page, gives the default.
 - **Failures.** A storage that can't be read gives the default, and a save that fails keeps the choice until the page closes. Each failure logs a warning to the page's console, and the window goes on.
-- **Feed tab.** A saved **Agent actions** tab opens **Logs** while the log level leaves out the actions, and shows again once it doesn't, as the [feed frame](feed/frame.md#feed-frame) does for a tab you click.
+- **Feed tab.** A saved **Actions** tab opens **Logs** while the log level leaves out the actions, and shows again once it doesn't, as the [feed frame](feed/frame.md#feed-frame) does for a tab you click.
 
 ## Decisions
 

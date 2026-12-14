@@ -109,7 +109,7 @@ export function registerUnitTools(server: McpServer, context: ToolContext): void
 		// The core mod checks that the order has the fields it needs, and
 		// says which are missing.
 		return unitAction(client, playerID, unitID, { ...order, ...tile.tile } as UnitOrder);
-	});
+	}, ({ action }) => action);
 	registerAction(server, context, "start_trade_route", START_TRADE_ROUTE, z.object({
 		unitID: UNIT_ID.describe("The trader's id, from tradeRoutes."),
 		owner: z.int().describe("The destination city's owner."),

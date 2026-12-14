@@ -47,6 +47,7 @@ export const LOG_EVENTS = {
 			player: z.number(),
 			reason: z.string(),
 			args: z.record(z.string(), z.unknown()).describe("The action's own fields, without the reason."),
+			order: z.string().optional().describe("The specific action, for a tool that takes many, such as found_city for unit_action. Left out for other tools."),
 			...OUTCOME,
 		}),
 	},

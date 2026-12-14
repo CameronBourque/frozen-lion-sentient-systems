@@ -4,12 +4,14 @@ The page's frame that shows the feed's lists in tabs, scrolls back through them,
 
 ## Feed frame
 
-Under the header, the feed's frame fills the rest of the window beside the [sidebar](../sidebar.md), and opens on the tab chosen last. `showFeed` in `ui/src/feed.ts` draws a tab for each list, in the table's order: **Agent actions**, **Notes**, and **Logs**.
+Under the header, the feed's frame fills the rest of the window beside the [sidebar](../sidebar.md), and opens on the tab chosen last. `showFeed` in `ui/src/feed.ts` draws a tab for each list, in the table's order: **Actions**, **Notes**, and **Logs**.
 
 A tab shows its list, and each list puts the oldest record at the top.
 
-- **Agent actions.** Each `action` record's local time, tool, and reason. A failed action is marked, with its failure under the reason.
-- **Notes.** Each note's local time, its kind, and its text: **Plan** and the plan, **Journal** and the entry, **Decision** with its id, the decision, and its reason under it, and **Result of** the decision's id, and the result. A note that wasn't saved is marked, with its failure under the text.
+- **Actions.** Each `action` record's local time, kind, and reason. The kind is its `order`, or else its tool, in words: **Found city** for `unit_action`'s `found_city`, **End turn** for `end_turn`. A failed action is marked, with its failure under the reason.
+- **Notes.** Each note's local time, its kind, and its text: **Plan** and the plan, **Journal** and the entry, **Decision** with its id, the decision, and its reason under it in muted text, and **Result of** the decision's id, and the result.
+
+  A note that wasn't saved is marked, with its failure under the text.
 - **Logs.** Each other record's local time and message. A warning or an error is marked in color, after the same word the console prints, `warning` or `error`.
 - **Events.** A `feed` event replaces the lists, and each `log` event adds its record to its list.
 - **Following.** While a list is scrolled to the bottom, a new record scrolls it to the new bottom, and the list holds the newest 500 records. A list scrolled up stays where it is.
@@ -20,7 +22,7 @@ A tab shows its list, and each list puts the oldest record at the top.
 - **Back at the bottom.** A list scrolled back to the bottom drops the loaded pages and the marker, and keeps the newest 500 records. A `feed` event drops them too, with the lists it replaces. A page that answers after a drop is dropped.
 - **Failed pages.** A page that doesn't load says why at the top of the list. The list asks for no more pages until it drops its pages.
 - **Place.** A hidden list has no height, and the browser drops its scroll position. So each list keeps whether it follows, and its place, from its `scroll` events while it shows. A list that shows again goes back to them, and so does a list whose size changes, which wraps its text onto other lines.
-- **Off.** The status names the logger's level. A tab is off while the level is quieter than its list's level in the table, as the log then holds none of its records. Both **Agent actions** and **Notes** are at `ACTION_LEVEL` in `src/log-levels.ts`, which is `decisions`, so they turn off together.
+- **Off.** The status names the logger's level. A tab is off while the level is quieter than its list's level in the table, as the log then holds none of its records. Both **Actions** and **Notes** are at `ACTION_LEVEL` in `src/log-levels.ts`, which is `decisions`, so they turn off together.
 
   An off tab's tooltip says why and which `logLevel` shows its records. Above the lists, one line names every list that is off. While the chosen tab is off, the frame shows **Logs**, which is never off, and the chosen tab shows again once it is back on.
 
@@ -28,6 +30,7 @@ A tab shows its list, and each list puts the oldest record at the top.
 
 | Decision | Reason |
 | --- | --- |
+| Kinds in words, and a tool that takes many actions shows the one it took | A player reads **Found city** faster than `unit_action`, and every `unit_action` would look alike |
 | A tab turns off below its list's level, with the reason | At `info` or quieter the log holds no actions or notes, so an empty list would look like an agent that does nothing |
 | Each list's level is in the list table, and a test checks it against the event table | The page can't bundle the event table's schemas, and the test keeps the two from disagreeing |
 | The frame shows **Logs** while the chosen tab is off, and the chosen tab after | **Logs** holds records at every level. Turning the chosen tab back on returns the user to the tab they picked |

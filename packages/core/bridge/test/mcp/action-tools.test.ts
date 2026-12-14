@@ -92,6 +92,28 @@ describe("the reason", () => {
 		});
 		expect(log).toHaveBeenCalledWith(expect.stringContaining(`move_unit: ${REASON}`));
 	});
+
+	test("a tool that takes many actions logs the one it took as its order", async () => {
+		vi.spyOn(console, "log").mockImplementation(() => {});
+
+		const logger = new Logger("decisions", "");
+		const logged = vi.spyOn(logger, "decision");
+
+		answerStash(game, {
+			"SentientSystems_UnitAction(3, 7, \"fortify\", nil, nil, nil)": OK,
+			"SentientSystems_DecideCity(3, 131072, \"RAZE\")": OK,
+			"SentientSystems_SpyMission(3, 7, \"UNITOPERATION_SPY_SIPHON_FUNDS\", nil)": OK,
+		});
+
+		const mcp = await connectTools(client, PLAYER_3, logger);
+
+		await callTool(mcp, "unit_action", { reason: REASON, unitID: 7, action: "fortify" });
+		await callTool(mcp, "decide_city", { reason: REASON, cityID: 131072, directive: "RAZE" });
+		await callTool(mcp, "spy_mission", { reason: REASON, unitID: 7, mission: "UNITOPERATION_SPY_SIPHON_FUNDS" });
+		await callTool(mcp, "end_turn", { reason: REASON });
+
+		expect(logged.mock.calls.map(([, , fields]) => (fields as { order?: string }).order)).toEqual(["fortify", "RAZE", "SIPHON_FUNDS", undefined]);
+	});
 });
 
 describe("unit_action", () => {

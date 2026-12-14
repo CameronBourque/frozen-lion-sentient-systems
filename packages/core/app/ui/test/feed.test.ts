@@ -85,24 +85,31 @@ function scrollTo(element: HTMLElement, top: number): void {
 const showing = (): string[] => [...root.querySelectorAll<HTMLElement>(".feed-list")].filter((found) => !found.hidden).map((found) => found.classList[1]);
 
 describe("showFeed", () => {
-	test("shows Agent actions first, with a tab for each list", () => {
-		expect([...root.querySelectorAll(".tab")].map((found) => found.textContent)).toEqual(["Agent actions", "Notes", "Logs"]);
+	test("shows Actions first, with a tab for each list", () => {
+		expect([...root.querySelectorAll(".tab")].map((found) => found.textContent)).toEqual(["Actions", "Notes", "Logs"]);
 		expect(showing()).toEqual(["actions"]);
-		expect(tab("Agent actions").getAttribute("aria-selected")).toBe("true");
+		expect(tab("Actions").getAttribute("aria-selected")).toBe("true");
 	});
 
-	test("lists each action's tool and reason, with its local time", () => {
-		feed.replace({ actions: [action("found_city", "A river site")], notes: [], logs: [] });
+	test("lists each action's tool in words and its reason, with its local time", () => {
+		feed.replace({ actions: [action("set_production", "Campus first")], notes: [], logs: [] });
 
-		expect(shown("actions")).toEqual(["found_city | A river site"]);
+		expect(shown("actions")).toEqual(["Set production | Campus first"]);
 		expect(list("actions").querySelector(".time")?.textContent).toBe(new Date(TIME).toLocaleTimeString("en-US"));
+	});
+
+	test("names an action by its order, for a tool that takes many", () => {
+		feed.add({ record: { ...action("unit_action", "A river site").record, order: "found_city" } });
+		feed.add({ record: { ...action("spy_mission", "Their treasury is full").record, order: "SIPHON_FUNDS" } });
+
+		expect(shown("actions")).toEqual(["Found city | A river site", "Siphon funds | Their treasury is full"]);
 	});
 
 	test("marks a failed action with its failure", () => {
 		feed.add(action("move_unit", "Scout east", "The tile is blocked"));
 		feed.add({ record: { ...action("end_turn", "Done").record, ok: false } });
 
-		expect(shown("actions")).toEqual(["move_unit | Scout east | Failed: The tile is blocked", "end_turn | Done | Failed: no reason given"]);
+		expect(shown("actions")).toEqual(["Move unit | Scout east | Failed: The tile is blocked", "End turn | Done | Failed: no reason given"]);
 		expect(list("actions").children[0].classList.contains("failed")).toBe(true);
 	});
 
@@ -110,7 +117,7 @@ describe("showFeed", () => {
 		feed.add(action("end_turn", "Done"));
 		feed.add(line("info", "Turn 3"));
 
-		expect(shown("actions")).toEqual(["end_turn | Done"]);
+		expect(shown("actions")).toEqual(["End turn | Done"]);
 		expect(shown("logs")).toEqual(["Turn 3"]);
 	});
 
@@ -126,6 +133,7 @@ describe("showFeed", () => {
 			"Decision 1 | Settle the coast. | Because: Fish and a harbor.",
 			"Result of 1 | The city grew fast.",
 		]);
+		expect(list("notes").querySelector(".detail")?.textContent).toBe("Because: Fish and a harbor.");
 		expect(list("notes").querySelector(".time")?.textContent).toBe(new Date(TIME).toLocaleTimeString("en-US"));
 		expect(shown("logs")).toEqual([]);
 	});
@@ -164,8 +172,8 @@ describe("showFeed", () => {
 		feed.add(action("end_turn", "Newest"));
 
 		expect(list("actions").childElementCount).toBe(FEED_SIZE);
-		expect(shown("actions")[0]).toBe("end_turn | Turn 1");
-		expect(shown("actions").at(-1)).toBe("end_turn | Newest");
+		expect(shown("actions")[0]).toBe("End turn | Turn 1");
+		expect(shown("actions").at(-1)).toBe("End turn | Newest");
 	});
 
 	test("follows the newest record at the bottom, and stays put when scrolled up", () => {
@@ -206,7 +214,7 @@ describe("showFeed", () => {
 
 		tab("Logs").click();
 		scrollTo(element, 100);
-		tab("Agent actions").click();
+		tab("Actions").click();
 		element.scrollTop = 0;
 		feed.add(line("info", "While hidden"));
 		tab("Logs").click();
@@ -242,9 +250,9 @@ describe("showFeed", () => {
 
 		expect(showing()).toEqual(["logs"]);
 		expect(tab("Logs").getAttribute("aria-selected")).toBe("true");
-		expect(tab("Agent actions").getAttribute("aria-selected")).toBe("false");
+		expect(tab("Actions").getAttribute("aria-selected")).toBe("false");
 
-		tab("Agent actions").click();
+		tab("Actions").click();
 
 		expect(showing()).toEqual(["actions"]);
 	});
@@ -255,7 +263,7 @@ describe("showFeed", () => {
 
 		expect(showing()).toEqual(["logs"]);
 
-		tab("Agent actions").click();
+		tab("Actions").click();
 		feed = showFeed(root, request);
 
 		expect(showing()).toEqual(["actions"]);
@@ -267,8 +275,8 @@ describe("showFeed", () => {
 		tab("Notes").click();
 		feed.setStatus(runStatus({ logLevel: "info" }));
 
-		expect([tab("Agent actions"), tab("Notes"), tab("Logs")].map((found) => found.disabled)).toEqual([true, true, false]);
-		expect(tab("Agent actions").title).toBe("The log level is info, which leaves out agent actions. Set logLevel to decisions or noisier in the config file to see them.");
+		expect([tab("Actions"), tab("Notes"), tab("Logs")].map((found) => found.disabled)).toEqual([true, true, false]);
+		expect(tab("Actions").title).toBe("The log level is info, which leaves out agent actions. Set logLevel to decisions or noisier in the config file to see them.");
 		expect(tab("Notes").title).toBe("The log level is info, which leaves out the agent's notes. Set logLevel to decisions or noisier in the config file to see them.");
 		expect(reason.hidden).toBe(false);
 		expect(reason.textContent).toBe("The log level is info, which leaves out agent actions and the agent's notes. Set logLevel to decisions or noisier in the config file to see them.");
@@ -289,7 +297,7 @@ describe("showFeed", () => {
 		feed.add(action("end_turn", "<img src=x>"));
 		feed.add(line("warn", "<b>bold</b>"));
 
-		expect(shown("actions")).toEqual(["end_turn | <img src=x>"]);
+		expect(shown("actions")).toEqual(["End turn | <img src=x>"]);
 		expect(shown("logs")).toEqual(["warning | <b>bold</b>"]);
 		expect(root.querySelector("img, b")).toBeNull();
 	});
@@ -326,7 +334,7 @@ describe("showFeed", () => {
 			await settle();
 
 			expect(request).toHaveBeenCalledWith("/records?list=actions&file=game.log&offset=1000&count=500");
-			expect(shown("actions").slice(0, 3)).toEqual(["end_turn | Turn 1", "end_turn | Turn 2", "end_turn | Turn 1000"]);
+			expect(shown("actions").slice(0, 3)).toEqual(["End turn | Turn 1", "End turn | Turn 2", "End turn | Turn 1000"]);
 			expect(element.scrollTop).toBe(20);
 
 			scrollTo(element, 0);
@@ -376,7 +384,7 @@ describe("showFeed", () => {
 
 			scrollTo(element, element.scrollHeight);
 
-			expect(shown("actions")[0]).toBe("end_turn | Turn 1000");
+			expect(shown("actions")[0]).toBe("End turn | Turn 1000");
 		});
 
 		test("shows the records that arrive while scrolled up under a marker, and keeps every record", () => {
@@ -387,8 +395,8 @@ describe("showFeed", () => {
 			feed.add(action("end_turn", "Live one"));
 			feed.add(action("end_turn", "Live two"));
 
-			expect(shown("actions").slice(-3)).toEqual(["New records", "end_turn | Live one", "end_turn | Live two"]);
-			expect(shown("actions")[0]).toBe("end_turn | Turn 1000");
+			expect(shown("actions").slice(-3)).toEqual(["New records", "End turn | Live one", "End turn | Live two"]);
+			expect(shown("actions")[0]).toBe("End turn | Turn 1000");
 			expect(element.scrollTop).toBe(100);
 		});
 
@@ -403,8 +411,8 @@ describe("showFeed", () => {
 			scrollTo(element, element.scrollHeight);
 
 			expect(shown("actions")).toHaveLength(FEED_SIZE);
-			expect(shown("actions")[0]).toBe("end_turn | Turn 1001");
-			expect(shown("actions").at(-1)).toBe("end_turn | Live");
+			expect(shown("actions")[0]).toBe("End turn | Turn 1001");
+			expect(shown("actions").at(-1)).toBe("End turn | Live");
 			expect(element.scrollTop).toBe(element.scrollHeight);
 		});
 
@@ -419,7 +427,7 @@ describe("showFeed", () => {
 			page.resolve(Response.json({ entries: [placed(1)], more: true }));
 			await settle();
 
-			expect(shown("actions")).toEqual(["end_turn | New game"]);
+			expect(shown("actions")).toEqual(["End turn | New game"]);
 		});
 	});
 });

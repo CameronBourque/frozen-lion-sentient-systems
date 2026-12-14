@@ -90,5 +90,5 @@ export function registerCityTools(server: McpServer, context: ToolContext): void
 	registerAction(server, context, "decide_city", DECIDE_CITY, z.object({
 		cityID: z.int().describe("The city in cityFates."),
 		directive: z.enum(CITY_DIRECTIVES),
-	}), (playerID, { cityID, directive }) => sendAction(client, luaCall("SentientSystems_DecideCity", playerID, cityID, directive)));
+	}), (playerID, { cityID, directive }) => sendAction(client, luaCall("SentientSystems_DecideCity", playerID, cityID, directive)), ({ directive }) => directive);
 }

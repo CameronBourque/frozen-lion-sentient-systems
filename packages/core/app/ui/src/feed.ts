@@ -33,44 +33,59 @@ function textElement(document: Document, tag: string, className: string, text: s
 
 const timeElement = (document: Document, time: string): HTMLElement => textElement(document, "time", "time", new Date(time).toLocaleTimeString("en-US"));
 
-// The time, the tool, and the reason, and why the action failed when it did.
-function actionItem(document: Document, record: LogRecord): HTMLElement {
-	const { time, tool, reason, ok, failure } = record as ActionRecord;
+// What an action or a note shows: its kind in words, its text, and a line of
+// detail under the text.
+interface Shown {
+	kind: string;
+	text: string;
+	detail?: string;
+}
+
+// A tool's or a game type's name in words, such as Found city for found_city.
+function words(name: string): string {
+	const spaced = name.toLowerCase().replaceAll("_", " ");
+
+	return spaced.charAt(0).toUpperCase() + spaced.slice(1);
+}
+
+// The time, the kind, the text, and the detail, and the failure under them
+// when the action or the note didn't go through.
+function kindItem(document: Document, { time, ok, failure }: { time: string; ok: boolean; failure?: string }, { kind, text, detail }: Shown, failed: string): HTMLElement {
 	const item = document.createElement("li");
 
 	item.classList.toggle("failed", !ok);
-	item.append(timeElement(document, time), textElement(document, "span", "tool", tool), textElement(document, "span", "reason", reason));
+	item.append(timeElement(document, time), textElement(document, "span", "kind", kind), textElement(document, "span", "text", text));
+
+	if (detail !== undefined) {
+		item.append(textElement(document, "span", "detail", detail));
+	}
 
 	if (!ok) {
-		item.append(textElement(document, "span", "failure", `Failed: ${failure ?? "no reason given"}`));
+		item.append(textElement(document, "span", "failure", `${failed}: ${failure ?? "no reason given"}`));
 	}
 
 	return item;
 }
 
-// Each note's kind, and its text, a line for each part.
-const NOTES: { [Name in NoteEvent]: (record: LogEventFields<Name>) => [kind: string, ...text: string[]] } = {
-	plan: ({ plan }) => ["Plan", plan],
-	journal: ({ entry }) => ["Journal", entry],
-	decision: ({ id, decision, reason }) => [id === undefined ? "Decision" : `Decision ${id}`, decision, `Because: ${reason}`],
-	decision_result: ({ id, result }) => [`Result of ${id}`, result],
+// An action is named by the order it took, for a tool that takes many, or by
+// its tool.
+function actionItem(document: Document, record: LogRecord): HTMLElement {
+	const action = record as ActionRecord;
+
+	return kindItem(document, action, { kind: words(action.order ?? action.tool), text: action.reason }, "Failed");
+}
+
+const NOTES: { [Name in NoteEvent]: (record: LogEventFields<Name>) => Shown } = {
+	plan: ({ plan }) => ({ kind: "Plan", text: plan }),
+	journal: ({ entry }) => ({ kind: "Journal", text: entry }),
+	decision: ({ id, decision, reason }) => ({ kind: id === undefined ? "Decision" : `Decision ${id}`, text: decision, detail: `Because: ${reason}` }),
+	decision_result: ({ id, result }) => ({ kind: `Result of ${id}`, text: result }),
 };
 
-// The time, the kind, and the text, and why the note wasn't saved when it
-// wasn't.
 function noteItem(document: Document, record: LogRecord): HTMLElement {
-	const { time, ok, failure } = record as LogRecord & LogEventFields<NoteEvent>;
-	const [kind, ...text] = NOTES[record.event as NoteEvent](record as never);
-	const item = document.createElement("li");
+	const note = record as LogRecord & LogEventFields<NoteEvent>;
 
-	item.classList.toggle("failed", !ok);
-	item.append(timeElement(document, time), textElement(document, "span", "kind", kind), ...text.map((part) => textElement(document, "span", "text", part)));
-
-	if (!ok) {
-		item.append(textElement(document, "span", "failure", `Not saved: ${failure ?? "no reason given"}`));
-	}
-
-	return item;
+	return kindItem(document, note, NOTES[record.event as NoteEvent](record as never), "Not saved");
 }
 
 // The words before a warning's or an error's message, as the console has them.
@@ -103,7 +118,7 @@ interface ListSpec {
 
 // Each list's tab and how it draws a record, in the order of the feed's lists.
 const LIST_TABS: Record<FeedListName, Omit<ListSpec, "name">> = {
-	actions: { label: "Agent actions", records: "agent actions", item: actionItem },
+	actions: { label: "Actions", records: "agent actions", item: actionItem },
 	notes: { label: "Notes", records: "the agent's notes", item: noteItem },
 	logs: { label: "Logs", records: "log lines", item: logItem },
 };
@@ -273,7 +288,7 @@ function feedList(document: Document, { name, label, item }: ListSpec, request: 
 }
 
 // Draws the frame once, on the tab chosen last, which the page saves between
-// launches, and Agent actions by default. A tab shows its list. While the
+// launches, and Actions by default. A tab shows its list. While the
 // chosen tab is off, the frame shows Logs, which is never off, and says why,
 // and the chosen tab shows again once it is back on.
 export function showFeed(root: HTMLElement, request: BridgeRequest): FeedView {

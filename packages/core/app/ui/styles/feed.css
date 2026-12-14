@@ -1,5 +1,6 @@
 /* The feed's frame: its tabs, its note, and the lists of agent actions,
-   notes, and log lines. docs/design/core/bridge-window/page/feed/frame.md has it. */
+   notes, and log lines.
+   docs/design/core/bridge-window/page/feed/frame.md has it. */
 
 #feed {
 	display: flex;
@@ -66,16 +67,21 @@
 	font-variant-numeric: tabular-nums;
 }
 
-.feed-list .tool,
 .feed-list .kind {
 	color: var(--gold);
 }
 
-/* A note's other lines, such as a decision's reason, and a failure go under
-   the first line of text. */
-.feed-list .text + .text,
+/* A detail, such as a decision's reason, and a failure go under the text. */
+.feed-list .detail,
 .feed-list .failure {
 	grid-column: 3;
+}
+
+.feed-list .detail {
+	color: var(--muted);
+}
+
+.feed-list .failure {
 	color: var(--reached);
 }
 

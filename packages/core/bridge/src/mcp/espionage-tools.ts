@@ -28,7 +28,7 @@ export function registerEspionageTools(server: McpServer, context: ToolContext):
 		unitID: SPY_ID,
 		mission: z.string().describe("The mission's type, such as UNITOPERATION_SPY_SIPHON_FUNDS."),
 		district: z.string().optional().describe("For a counterspy mission, the district to guard."),
-	}), (playerID, { unitID, mission, district }) => sendAction(client, luaCall("SentientSystems_SpyMission", playerID, unitID, mission, district)));
+	}), (playerID, { unitID, mission, district }) => sendAction(client, luaCall("SentientSystems_SpyMission", playerID, unitID, mission, district)), ({ mission }) => mission.replace(/^UNITOPERATION_SPY_/, ""));
 	registerAction(server, context, "spy_travel", SPY_TRAVEL, z.object({
 		unitID: SPY_ID,
 		owner: z.int().describe("The destination city's owner."),

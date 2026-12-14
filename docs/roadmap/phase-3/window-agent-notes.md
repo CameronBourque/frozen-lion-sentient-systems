@@ -18,11 +18,11 @@ The feed was built for two lists, with one that can turn off. This step makes ea
    The table adds `notes`, which takes the four note events and keeps the newest 500 as the others do. The `feed` event sends it.
 
    The bridge and the page split records by the same table, so the notes leave **Logs**. Commit: `feat(core): keep the agent's notes in their own feed list`.
-3. **Notes tab.** A **Notes** tab after **Agent actions** lists each note's local time, its kind, and its text: the plan from `update_plan`, the entry from `add_journal_entry`, the decision and its reason from `record_decision`, and the result from `record_result`.
+3. **Notes tab.** A **Notes** tab after **Actions** lists each note's local time, its kind, and its text: the plan from `update_plan`, the entry from `add_journal_entry`, the decision and its reason from `record_decision`, and the result from `record_result`.
 
    A note that wasn't saved is marked, with its failure under the text.
 
-   The table gains the level that writes each list's events. Each tab is off while the log level is quieter than its list's level, and says why. The notes are written at `ACTION_LEVEL`, so **Notes** is off with **Agent actions**.
+   The table gains the level that writes each list's events. Each tab is off while the log level is quieter than its list's level, and says why. The notes are written at `ACTION_LEVEL`, so **Notes** is off with **Actions**.
 
    While the chosen tab is off, the frame shows **Logs**. Commit: `feat(core): show the agent's notes in the bridge window`.
 
@@ -30,7 +30,7 @@ The feed was built for two lists, with one that can turn off. This step makes ea
 
 In a running game, **Notes** shows each plan, journal entry, decision, and result within a second of its log line, and **Logs** no longer lists them. A `record_result` with an unknown id shows in **Notes**, marked, with the reason.
 
-With `logLevel: info`, **Notes** is off with **Agent actions**, and the frame shows **Logs**.
+With `logLevel: info`, **Notes** is off with **Actions**, and the frame shows **Logs**.
 
 ## Record
 
