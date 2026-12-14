@@ -2,21 +2,38 @@
 
 Show the agent's notes in their own tab of the window's feed: its plan, its journal entries, and its decisions and their results. Part of [phase 3](README.md).
 
+The feed was built for two lists, with one that can turn off. This step makes each list a row of one table, so the notes list and its off state come from the table, not from a third special case.
+
 ## Tasks
 
-1. **Notes list.** `feedListOf` in `src/control/feed-lists.ts` puts the `plan`, `journal`, `decision`, and `decision_result` records in a third list, `notes`, which keeps the newest 500 as the others do.
+1. **Typed note events.** The `plan`, `journal`, `decision`, and `decision_result` records join `LOG_EVENTS` in `src/log-events.ts` at `ACTION_LEVEL`, each with its fields. `src/mcp/memory-tools.ts` writes them with `logEvent`.
 
-   The `feed` event sends it, and the bridge and the page split records by the same rule, so the notes leave **Logs**. Commit: `feat(core): keep the agent's notes in their own feed list`.
-2. **Notes tab.** A **Notes** tab after **Agent actions** lists each note's local time, its kind, and its text: the plan from `update_plan`, the entry from `add_journal_entry`, the decision and its reason from `record_decision`, and the result from `record_result`.
+   The page then reads their fields from one definition, as it reads an `action` record's.
 
-   A note that couldn't be written to the agent's memory is marked.
+   Each gains `failure`, which says why the note wasn't saved, and is left out when it was, as an action's is. A `decision_result` gives one failure for an unknown decision id and another for a write that failed. Commit: `feat(core): log why an agent's note wasn't saved`.
+2. **Notes list.** `src/control/feed-lists.ts` holds the feed's lists in one table: each list's name, the events it takes, and the level that writes them. `feedListOf` looks a record's event up in it, and a record of any other event goes in `logs`.
 
-   The notes are written at the `decisions` level, as the actions are, so **Notes** is off with **Agent actions** below it. Commit: `feat(core): show the agent's notes in the bridge window`.
+   `createFeed` builds its lists from the table, not from their names.
+
+   The table adds `notes`, which takes the four note events and keeps the newest 500 as the others do. The `feed` event sends it.
+
+   The bridge and the page split records by the same table, so the notes leave **Logs**. Commit: `feat(core): keep the agent's notes in their own feed list`.
+3. **Notes tab.** A **Notes** tab after **Agent actions** lists each note's local time, its kind, and its text: the plan from `update_plan`, the entry from `add_journal_entry`, the decision and its reason from `record_decision`, and the result from `record_result`.
+
+   A note that wasn't saved is marked, with its failure under the text.
+
+   Each tab is off while the log level is quieter than its list's level in the table, and says why. The notes are written at `ACTION_LEVEL`, so **Notes** is off with **Agent actions**.
+
+   While the chosen tab is off, the frame shows **Logs**. Commit: `feat(core): show the agent's notes in the bridge window`.
 
 ## Done when
 
-In a running game, **Notes** shows each plan, journal entry, decision, and result within a second of its log line, and **Logs** no longer lists them. With `logLevel: info`, **Notes** is off with **Agent actions**, and the frame shows **Logs**.
+In a running game, **Notes** shows each plan, journal entry, decision, and result within a second of its log line, and **Logs** no longer lists them. A `record_result` with an unknown id shows in **Notes**, marked, with the reason.
+
+With `logLevel: info`, **Notes** is off with **Agent actions**, and the frame shows **Logs**.
 
 ## Record
 
-- [design/core/bridge-window/page/feed.md](../../design/core/bridge-window/page/feed.md): the notes list, the **Notes** tab, and its off state.
+- [design/core/bridge-window/page/feed.md](../../design/core/bridge-window/page/feed.md): the list table, the notes list, the **Notes** tab, and each tab's off state.
+- [design/core/bridge-window/control/control-api.md](../../design/core/bridge-window/control/control-api.md): the `feed` event's lists.
+- [design/core/bridge/logs.md](../../design/core/bridge/logs.md): the note events at the `decisions` level, and their `failure`.
