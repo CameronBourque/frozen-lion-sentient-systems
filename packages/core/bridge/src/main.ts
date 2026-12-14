@@ -143,7 +143,7 @@ const connect = (): void => {
 			controlHttp = http;
 			control.ready();
 
-			if (started.savedSetup && !started.endTurnOnly) {
+			if (!started.endTurnOnly) {
 				void applySavedSetup(control, started.config, logger);
 			}
 

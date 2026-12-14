@@ -2,7 +2,7 @@
 
 How you pick the run mode, provider, model, and effort in a terminal, and what `npm run ask` plays without one. Part of the [model picker](README.md).
 
-When the console starts in a terminal, `setUpAtLaunch` in `src/control/setup-at-launch.ts` sets up the built-in agent by the [connection](../bridge-window/control/session.md#connection) and the flags. The window and a [launch with no terminal](../bridge-window/launch.md#without-a-terminal) skip it.
+When the console starts in a terminal, `setUpAtLaunch` in `src/control/setup-at-launch.ts` sets up the built-in agent by the [connection](../bridge-window/control/session.md#connection) and the flags. A [launch with no terminal](../bridge-window/launch.md#without-a-terminal) skips it, and the window applies its [saved setup](../bridge-window/launch.md#saved-setup) instead.
 
 - `pickSetup` in `src/control/console/pick-setup.ts` runs the picker and applies its choice with `applySetup`, as the [applied setup](../bridge-window/control/setup.md#applied-setup) describes. A choice that can't play warns with the reasons, and the picker asks again.
 - `pickSetup` says whether the choice was applied, the person left, or Ctrl+C was pressed. At launch, the last two quit the bridge.
@@ -53,6 +53,6 @@ A Claude plan's login isn't checked without a terminal, since `planLogin.check()
 | The picker asks at each launch in a terminal, from the saved choice | Enter at each menu keeps the model, and a new model is a few keys away. A choice made once and hidden in the file is easy to forget |
 | The picker returns a choice with no price, and applying it gives the price | One path checks and prices a choice for the console, the window, and `npm run ask`, so a price can't come from a list that changed after the menu |
 | Without a terminal, `npm run ask` calls the saved model only in its saved run mode, or not at all | A plan model on a paid API key has no price, so the cost would read as nothing. A script that runs it has no one to see the switch |
-| The bridge applies no saved model without a terminal | A launch with no terminal needs `--end-turn-only`, which calls no model, as [launch.md](../bridge-window/launch.md#decisions) says |
+| The bridge applies no saved model without a terminal, except for the window | A launch with no terminal needs `--end-turn-only`, which calls no model, as [launch.md](../bridge-window/launch.md#decisions) says. The window applies it, since nothing plays until its user presses **Start** |
 | After a failed list, the user chooses the saved model, and Enter never does | The saved model may cost more than the user meant to spend. A switch the user didn't see could run it for a whole game |
 | The effort menu offers only the model's own levels | The SDK swaps an unsupported level for another without asking, so a pick of `minimal` can run at `low`. OpenRouter lists each model's levels |

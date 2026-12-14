@@ -10,21 +10,21 @@ The order the bridge launches in for every front end, and which front end starts
 2. It attaches the console, with `ready()`, and chooses the console's [connection](control/session.md#connection): MCP with `--mcp`, and the built-in agent otherwise. The window is attached later, once the control API listens, as the [session](control/session.md) says, and chooses its own connection.
 3. It applies the setup at launch in a terminal, with `setUpAtLaunch` in the [picker](../picker/menus.md). When the person leaves the picker, it quits the bridge.
 4. It starts the console's key reader, when the console reads keys.
-5. It starts a run with `--end-turn-only`, in the console or with no terminal. The console and the window otherwise wait idle for **Start**, and the window waits with `--end-turn-only` too.
+5. With `--window`, it applies the config file's [saved setup](#saved-setup) at the window's first choice of the built-in agent.
+6. It starts a run with `--end-turn-only`, in the console or with no terminal. The console and the window otherwise wait idle for **Start**, and the window waits with `--end-turn-only` too.
 
 `frontEnd` in `src/control/front-end.ts` says which steps each front end takes.
 
 ## Saved setup
 
-A debug build of the app passes `--saved-setup`, from before the setup form could hold an API key or sign in. [Window setup](../../../roadmap/phase-3/window-setup.md) removes the flag in its last task.
+The window's [**Main menu**](page/screens.md#main-menu) chooses the connection. Once the window is attached, `applySavedSetup` in `src/control/setup-at-launch.ts` waits for the first status with the built-in agent.
 
-The flag doesn't choose the connection, since the window's [**Main menu**](page/screens.md#main-menu) does. Once the window is attached, `applySavedSetup` in `src/control/setup-at-launch.ts` waits for the first status with the built-in agent.
+Then it applies the config file's saved provider, run mode, model, and effort, unsaved, once, so **Start** acts at once. A switch keeps the applied setup, so the built-in agent has it each time it is chosen again.
 
-Then it applies the config file's saved provider, run mode, model, and effort, unsaved, once. A switch keeps the applied setup, so the built-in agent has it each time it is chosen again.
-
-When the setup is refused, the bridge logs `saved_setup_failed` with the reasons, and it waits idle with no setup.
-
-Without `--window`, the console's picker asks, so the flag only warns. With `--end-turn-only`, no model plays, so it warns too.
+- **Nothing saved.** With no provider in the config file's model, it applies nothing, and **Start** stays off until the [setup form](page/setup-form.md) saves a setup.
+- **Refused.** When the setup is refused, such as a plan that isn't signed in, the bridge logs `saved_setup_failed` with the reasons, and it waits idle with no setup. The setup form then opens on the saved setup, so the user fixes it there.
+- **Console.** The console's picker asks at each launch, starting on the saved model, as its [menus](../picker/menus.md) say.
+- **No model.** With `--end-turn-only`, no model plays, so nothing is applied.
 
 ## Without a terminal
 
@@ -41,8 +41,9 @@ In a terminal, the console reads keys, unless `--mcp` is given. With `--mcp`, th
 | The bridge connects to the game before the setup at launch | The game loads while the picker asks, so a run that starts after the setup finds the game ready. The window already connected before its setup, so both front ends launch in one order |
 | Nothing starts at launch where someone can press **Start**, except with `--end-turn-only` | A run spends from its first turn, so it starts only when the user asks, in the console as in the window. `--end-turn-only` spends nothing, and its live checks need no key press |
 | A launch with no terminal needs `--end-turn-only` | A run with a model spends from its first turn, and with no terminal nobody can stop it. `--end-turn-only` spends nothing, so scripts and live tests keep a launch with no terminal |
-| Debug builds of the app apply the saved setup with `--saved-setup` until window setup | The window's main screen can't be checked in a game without a setup, and its setup form comes three steps later. The flag adds no route, and window setup removes it with the code it calls |
-| `--saved-setup` waits for the built-in agent, and leaves the connection to the **Main menu** | The flag only stands in for the setup form, so the window's **Main menu** is checked as it ships. A setup applies only under the built-in agent, so the flag waits for it |
+| The window applies the saved setup at launch, with no flag | **Save** writes the setup to the config file so the user doesn't set it up again at each launch. Applying it spends nothing until **Start**, so nothing starts at launch still holds |
+| The saved setup waits for the built-in agent, and leaves the connection to the **Main menu** | A setup applies only under the built-in agent, and the user chooses the connection at each launch, since it decides whether a model spends |
+| A saved setup that is refused leaves the bridge idle, and the form opens on it | A launch can't sign in or ask for a key, so the user fixes the setup in the form, which starts on the saved one instead of a blank choice |
 | `launch` decides the start at launch from `--end-turn-only`, with no field in `frontEnd` | Only `--end-turn-only` starts a run at launch, so a field would repeat the flag. The window is attached later and starts its own runs, so `launch` starts one only for a front end attached at launch |
 | Without a terminal, a stopped run still exits the bridge | Live tests and scripts wait for the exit, and nobody is there to press **Start** |
 | One rule decides both the keys and the exit after a stop | A bridge that reads no keys can't start a run again, and one that reads them must stay open for `s`. Two rules could leave a bridge open with no way to start a run |

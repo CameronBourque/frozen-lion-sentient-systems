@@ -3,7 +3,7 @@
 // docs/design/core/bridge-window/page/setup-form.md has the design.
 
 import type { Action } from "../../../bridge/src/control/actions.js";
-import type { RunStatus } from "../../../bridge/src/control/runs.js";
+import type { RunStatus, SavedSetup } from "../../../bridge/src/control/runs.js";
 import type { Effort, Provider } from "../../../bridge/src/config.js";
 import type { RunMode } from "../../../bridge/src/model/run-modes.js";
 import type { ModelOptions, RunModeOption } from "../../../bridge/src/model/setup.js";
@@ -11,7 +11,7 @@ import { actionButton } from "./action-button.js";
 import { type BridgeRequest, postCall, read } from "./bridge.js";
 import { keyField } from "./key-field.js";
 import { signInField } from "./sign-in-field.js";
-import { type Draft, type FormFields, type ModelsRead, choiceOf, formFields, modelsQuery, showsKey, signInOf, startDraft, withEffort, withMode, withModel, withModels, withProvider } from "./setup-fields.js";
+import { type Draft, type FormFields, type ModelsRead, choiceOf, formFields, hasApplied, modelsQuery, showsKey, signInOf, startDraft, withEffort, withMode, withModel, withModels, withProvider } from "./setup-fields.js";
 
 export interface SetupForm {
 	open(): void;
@@ -24,6 +24,7 @@ type FieldName = "provider" | "model" | "effort";
 const PROBLEM_FIELDS: Record<string, FieldName> = { provider: "provider", id: "model", effort: "effort" };
 
 const READING_MODES = "Reading the run modes";
+const NONE_APPLIED = { model: undefined, mode: undefined };
 const NO_PROVIDERS = "No provider plays in this mode yet";
 
 function textElement(document: Document, tag: string, className: string, text = ""): HTMLElement {
@@ -115,7 +116,7 @@ export function setupForm(root: HTMLElement, covered: HTMLElement, request: Brid
 	const cancel = textElement(document, "button", "", "Cancel") as HTMLButtonElement;
 	let status: RunStatus | undefined;
 	let modes: RunModeOption[] = [];
-	let draft: Draft = startDraft({ model: undefined, mode: undefined });
+	let draft: Draft = startDraft(NONE_APPLIED);
 	let models: ModelsRead | undefined;
 	// The models query asked last, or undefined while none is asked.
 	let asked: string | undefined;
@@ -194,8 +195,12 @@ export function setupForm(root: HTMLElement, covered: HTMLElement, request: Brid
 		}
 	};
 
+	// With no applied setup, the form starts on the saved one, which it reads
+	// beside the run modes. A saved setup that can't be read leaves the choice
+	// blank.
 	const readModes = async (): Promise<void> => {
-		const result = await read<RunModeOption[]>(request, "/setup-options");
+		const applied = hasApplied(status ?? NONE_APPLIED);
+		const [result, saved] = await Promise.all([read<RunModeOption[]>(request, "/setup-options"), applied ? undefined : read<SavedSetup>(request, "/saved-setup")]);
 
 		if (root.hidden) {
 			return;
@@ -205,6 +210,10 @@ export function setupForm(root: HTMLElement, covered: HTMLElement, request: Brid
 			refusal.textContent = result.error;
 
 			return;
+		}
+
+		if (saved?.ok === true) {
+			draft = startDraft(NONE_APPLIED, saved.value);
 		}
 
 		modes = result.value;
@@ -300,7 +309,7 @@ export function setupForm(root: HTMLElement, covered: HTMLElement, request: Brid
 			modes = [];
 			models = undefined;
 			asked = undefined;
-			draft = startDraft(status ?? { model: undefined, mode: undefined });
+			draft = startDraft(status ?? NONE_APPLIED);
 			radios.replaceChildren();
 			key.reset();
 			signIn.reset();

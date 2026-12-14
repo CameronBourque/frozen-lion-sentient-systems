@@ -3,7 +3,7 @@
 // docs/design/core/bridge-window/page/setup-form.md has the design.
 
 import type { Action } from "../../../bridge/src/control/actions.js";
-import type { RunStatus } from "../../../bridge/src/control/runs.js";
+import type { RunStatus, SavedSetup } from "../../../bridge/src/control/runs.js";
 import type { Effort, Provider } from "../../../bridge/src/config.js";
 import type { RunMode } from "../../../bridge/src/model/run-modes.js";
 import type { EffortOption, ModelOption, ModelOptions, ProviderOption, RunModeOption, SetupChoice } from "../../../bridge/src/model/setup.js";
@@ -48,15 +48,32 @@ const LOADING = "Reading the provider's models";
 const SET_KEY = "Set a valid API key first";
 const SIGN_IN = "Sign in first";
 
-// The form starts on the applied setup, so Edit changes it, and on a blank
-// choice in API key mode with none. --end-turn-only's setup has no model to
-// start on.
-export function startDraft({ model, mode }: Pick<RunStatus, "model" | "mode">): Draft {
+type Applied = Pick<RunStatus, "model" | "mode">;
+
+// --end-turn-only's setup has no model to start on.
+function appliedDraft({ model, mode }: Applied): Draft | undefined {
 	if (model === undefined || mode === undefined || mode === "end-turn-only") {
-		return { mode: "api-key", ...BLANK };
+		return undefined;
 	}
 
 	return { mode, provider: model.provider as Provider, id: model.id, effort: model.effort as Effort | "" };
+}
+
+// Whether the form starts on the applied setup, or needs the saved one.
+export const hasApplied = (status: Applied): boolean => appliedDraft(status) !== undefined;
+
+// The form starts on the applied setup, so Edit changes it. With none, it
+// starts on the config file's saved setup, such as one the launch couldn't
+// apply, so the form fixes it. With neither, it starts on a blank choice in
+// API key mode.
+export function startDraft(status: Applied, saved?: SavedSetup): Draft {
+	const applied = appliedDraft(status);
+
+	if (applied !== undefined) {
+		return applied;
+	}
+
+	return saved === undefined || saved.provider === "" ? { mode: "api-key", ...BLANK } : { ...saved };
 }
 
 const providersOf = (modes: RunModeOption[], mode: RunMode): ProviderOption[] => modes.find((option) => option.mode === mode)?.providers ?? [];

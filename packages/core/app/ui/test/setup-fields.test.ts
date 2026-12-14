@@ -4,7 +4,7 @@ import { describe, expect, test } from "vitest";
 import type { Action } from "../../../bridge/src/control/actions.js";
 import type { ModelOption, RunModeOption } from "../../../bridge/src/model/setup.js";
 import { NO_PRICE } from "../../../bridge/src/config.js";
-import { type Draft, type FormState, type ModelsRead, choiceOf, formFields, modelsQuery, showsKey, signInOf, startDraft, withEffort, withMode, withModel, withModels, withProvider } from "../src/setup-fields.js";
+import { type Draft, type FormState, type ModelsRead, choiceOf, formFields, hasApplied, modelsQuery, showsKey, signInOf, startDraft, withEffort, withMode, withModel, withModels, withProvider } from "../src/setup-fields.js";
 
 const MODES: RunModeOption[] = [
 	{
@@ -43,6 +43,20 @@ const ACTS = { acts: true } as const;
 const reasonOf = (action: Action): string | undefined => action.acts ? undefined : action.reason;
 
 describe("startDraft", () => {
+	test("starts on the saved setup with none applied, and on the applied one over it", () => {
+		const saved = { mode: "subscription" as const, provider: "openai" as const, id: "gpt-5", effort: "low" as const };
+
+		expect(startDraft({ model: undefined, mode: undefined }, saved)).toEqual(saved);
+		expect(startDraft({ model: undefined, mode: undefined }, { ...saved, provider: "" })).toEqual({ mode: "api-key", provider: "", id: "", effort: "" });
+		expect(startDraft({ model: { provider: "google", id: "gemini-3", effort: "", priced: true }, mode: "api-key" }, saved)).toEqual({ mode: "api-key", provider: "google", id: "gemini-3", effort: "" });
+	});
+
+	test("says whether a setup is applied", () => {
+		expect(hasApplied({ model: { provider: "openai", id: "gpt-5", effort: "", priced: true }, mode: "api-key" })).toBe(true);
+		expect(hasApplied({ model: undefined, mode: undefined })).toBe(false);
+		expect(hasApplied({ model: { provider: "", id: "", effort: "", priced: false }, mode: "end-turn-only" })).toBe(false);
+	});
+
 	test("starts on the applied setup", () => {
 		expect(startDraft({ model: { provider: "openai", id: "gpt-5", effort: "high", priced: true }, mode: "subscription" })).toEqual({ ...DRAFT, mode: "subscription" });
 	});

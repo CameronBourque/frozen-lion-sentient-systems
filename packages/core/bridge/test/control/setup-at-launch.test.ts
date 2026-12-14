@@ -122,6 +122,17 @@ describe("applySavedSetup", () => {
 		choose("agent");
 		await done;
 
-		expect(warn).toHaveBeenCalledWith("saved_setup_failed", "The saved setup wasn't applied, so no run can start. Fix the model in the config file and launch again: No provider is picked");
+		expect(warn).toHaveBeenCalledWith("saved_setup_failed", "The saved setup wasn't applied, so no run can start until the setup form sets one up: No provider is picked");
+	});
+
+	test("applies nothing, and waits for nothing, with no model saved", async () => {
+		const { control, logger, warn, listeners } = saved({ ok: true });
+
+		await applySavedSetup(control, { ...CONFIG, model: { ...CONFIG.model, provider: "", id: "" } }, logger);
+
+		expect(control.onStatus).not.toHaveBeenCalled();
+		expect(control.applySetup).not.toHaveBeenCalled();
+		expect(listeners.size).toBe(0);
+		expect(warn).not.toHaveBeenCalled();
 	});
 });

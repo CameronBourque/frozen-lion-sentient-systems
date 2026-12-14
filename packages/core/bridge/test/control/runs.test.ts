@@ -1336,6 +1336,13 @@ describe("apiKey", () => {
 	});
 });
 
+describe("savedSetup", () => {
+	test("gives the config file's model with no price, blank while none is saved", () => {
+		expect(control({ config: pickedConfig(), endTurnOnly: false }).control.savedSetup()).toEqual({ mode: "api-key", provider: "openai", id: "model-a", effort: "" });
+		expect(control({ endTurnOnly: false }).control.savedSetup()).toEqual({ mode: "api-key", provider: "", id: "", effort: "" });
+	});
+});
+
 describe("keepSignIn", () => {
 	test("gives the saved answer, and no while it is blank", () => {
 		const { control: runs, context } = control({ endTurnOnly: false });

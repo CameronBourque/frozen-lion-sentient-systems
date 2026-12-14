@@ -31,6 +31,8 @@ const MODELS: ModelOptions = {
 	warnings: [],
 };
 
+const NOTHING_SAVED = { mode: "api-key", provider: "", id: "", effort: "" };
+
 let form: SetupForm;
 let root: HTMLElement;
 let feed: HTMLElement;
@@ -45,6 +47,7 @@ beforeEach(() => {
 		"/models": () => Response.json(MODELS),
 		"/setup": () => Response.json({}),
 		"/api-key": (init) => init?.method === "POST" ? Response.json({}) : Response.json({ key: "sk-saved" }),
+		"/saved-setup": () => Response.json(NOTHING_SAVED),
 		"/sign-in": (init) => init?.method === "POST" ? Response.json({}) : Response.json({ keep: false }),
 	};
 	request = vi.fn<BridgeRequest>(async (path, init) => answers[path.split("?")[0]](init));
@@ -124,6 +127,24 @@ describe("setupForm", () => {
 		expect(button("Save").disabled).toBe(false);
 	});
 
+	test("starts on the saved setup when none is applied", async () => {
+		answers["/saved-setup"] = () => Response.json({ mode: "api-key", provider: "openai", id: "gpt-5", effort: "low" });
+		await openForm();
+
+		expect(paths()).toEqual(["/setup-options", "/saved-setup", "/models?mode=api-key&provider=openai", "/api-key?provider=openai"]);
+		expect(select("provider").value).toBe("openai");
+		expect(select("model").value).toBe("gpt-5");
+		expect(select("effort").value).toBe("low");
+	});
+
+	test("starts blank when the saved setup can't be read", async () => {
+		answers["/saved-setup"] = () => new Response("", { status: 500 });
+		await openForm();
+
+		expect(radio("api-key").checked).toBe(true);
+		expect(select("provider").value).toBe("");
+	});
+
 	test("turns off a run mode with no providers", async () => {
 		answers["/setup-options"] = () => Response.json([MODES[0], { ...MODES[2], providers: [] }]);
 		await openForm();
@@ -152,7 +173,7 @@ describe("setupForm", () => {
 		expect(select("model").disabled).toBe(true);
 		expect(options("model")).toEqual(["Set a valid API key first"]);
 		expect(select("effort").title).toBe("Set a valid API key first");
-		expect(paths()).toEqual(["/setup-options", "/api-key?provider=google"]);
+		expect(paths()).toEqual(["/setup-options", "/saved-setup", "/api-key?provider=google"]);
 	});
 
 	test("keeps the model and effort off with the provider's reason in a plan mode", async () => {

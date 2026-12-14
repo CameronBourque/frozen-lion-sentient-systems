@@ -17,7 +17,9 @@ Set up the agent in the window with one form that you fill in and save at once. 
    The button calls `POST /sign-in`, and the form shows that it waits for the browser. Once the sign-in ends, the form lists the models.
 
    The status carries the sign-in's result, so the form shows why one failed. The Agent SDK mode's plan login waits for its flag, as the [tech debt](../../tech-debt/window-plan-login.md) says. Commit: `feat(core): sign in from the bridge window's setup form`.
-4. **No saved setup flag.** Remove `--saved-setup`, which debug builds of the app pass in place of the form, with `applySavedSetup`, its warnings, its tests, and its [design](../../design/core/bridge-window/launch.md#saved-setup). Commit: `refactor(core): drop the saved setup flag`.
+4. **Saved setup at launch.** Remove `--saved-setup`, which debug builds of the app pass in place of the form, with its warnings and its tests. Every window launch applies the config file's [saved setup](../../design/core/bridge-window/launch.md#saved-setup) at the first choice of the built-in agent, and applies nothing with none saved.
+
+   With no setup applied, the form starts on the saved one from `GET /saved-setup`, so a saved setup the launch couldn't apply is fixed there. Commit: `feat(core): apply the saved setup when the window launches`.
 
 ## Done when
 

@@ -49,7 +49,9 @@ const API_KEY_BODY = z.strictObject({ provider: z.enum(PROVIDER_NAMES), key: z.s
 const CONNECTION_BODY = z.strictObject({ kind: z.enum(["agent", "mcp"]) });
 const SIGN_IN_BODY = z.strictObject({ provider: z.enum(PROVIDER_NAMES), keep: z.boolean() });
 
-export type ControlCalls = Pick<Control, "status" | "onStatus" | "start" | "stop" | "pause" | "resume" | "quit" | "setLimits" | "useConfigValue" | "setupOptions" | "apiKey" | "keepSignIn" | "signInOptions" | "modelOptions" | "applySetup" | "setApiKey" | "connect" | "toMainMenu" | "signIn">;
+// Every call but ready, which main.ts makes once the API listens, and
+// onEvent, which takes the core mod's events, not the window's.
+export type ControlCalls = Omit<Control, "ready" | "onEvent">;
 
 export interface ControlHttp {
 	ready: string;
@@ -161,6 +163,7 @@ function controlRoutes(control: ControlCalls, feed: Feed): Record<string, Route>
 		"GET /setup-options": read(NO_BODY, () => control.setupOptions()),
 		"GET /api-key": read(PROVIDER_QUERY, ({ provider }) => ({ key: control.apiKey(provider) })),
 		"GET /sign-in": read(NO_BODY, () => ({ keep: control.keepSignIn() })),
+		"GET /saved-setup": read(NO_BODY, () => control.savedSetup()),
 		"GET /sign-in-options": read(PICKED_QUERY, (picked) => control.signInOptions(picked)),
 		"GET /models": read(LISTED_QUERY, (listed) => control.modelOptions(listed)),
 		"POST /setup": command(control, SETUP_BODY, ({ save = false, ...choice }) => control.applySetup(choice, { save })),
