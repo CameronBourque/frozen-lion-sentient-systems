@@ -76,7 +76,7 @@ async function showLimits(io: ConsoleIo): Promise<void> {
 // The applied setup as a choice for the picker to start from. With no model
 // applied, such as with --end-turn-only, the picker starts from the saved one.
 function appliedChoice({ model, mode }: RunStatus): SetupChoice | undefined {
-	return model === undefined || mode === undefined || mode === "end-turn-only" ? undefined : { mode, ...model };
+	return model === undefined || mode === undefined || mode === "end-turn-only" ? undefined : { mode, provider: model.provider, id: model.id, effort: model.effort };
 }
 
 // The picker starts from the applied setup, and Back keeps it. An applied pick

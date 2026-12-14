@@ -692,7 +692,7 @@ describe("actions", () => {
 		await runs.start();
 		runs.pause();
 
-		expect(actions).toEqual([actionsFor({ session: "ready", connection: "agent", phase: "running", setup: "applied", signIn: "none" }), actionsFor({ session: "ready", connection: "agent", phase: "paused", setup: "applied", signIn: "none" })]);
+		expect(actions).toEqual([actionsFor({ session: "ready", connection: "agent", phase: "running", setup: "applied", signIn: { state: "none" } }), actionsFor({ session: "ready", connection: "agent", phase: "paused", setup: "applied", signIn: { state: "none" } })]);
 	});
 });
 
@@ -797,9 +797,9 @@ describe("status", () => {
 		const phases: string[] = [];
 		const noLimits = { values: { turnsPerSession: -1, tokensPerTurn: -1, tokensPerSession: -1, costPerTurn: -1, costPerSession: -1 }, counted: { turnsPerSession: 0, tokensPerSession: 0, costPerSession: 0 }, overrides: [] };
 
-		const actions = actionsFor({ session: "ready", connection: "agent", phase: "idle", setup: "applied", signIn: "none" });
+		const actions = actionsFor({ session: "ready", connection: "agent", phase: "idle", setup: "applied", signIn: { state: "none" } });
 
-		expect(runs.status()).toEqual({ session: "ready", game: "connected", connection: "agent", mcpServer: { state: "off" }, phase: "idle", setup: "applied", signIn: "none", actions, model: undefined, mode: "end-turn-only", turn: undefined, limits: noLimits, logLevel: "error" });
+		expect(runs.status()).toEqual({ session: "ready", game: "connected", connection: "agent", mcpServer: { state: "off" }, phase: "idle", setup: "applied", signIn: { state: "none" }, actions, model: undefined, mode: "end-turn-only", turn: undefined, limits: noLimits, logLevel: "error" });
 
 		runs.onStatus(({ phase }) => phases.push(phase));
 		await runs.start();
@@ -888,7 +888,17 @@ describe("status", () => {
 		await runs.applySetup(CHOICE, { save: false });
 		await runs.start();
 
-		expect(runs.status()).toMatchObject({ phase: "running", model: { provider: "openai", id: "model-a", effort: "provider-default" }, mode: "api-key" });
+		expect(runs.status()).toMatchObject({ phase: "running", model: { provider: "openai", id: "model-a", effort: "provider-default", priced: false }, mode: "api-key" });
+	});
+
+	test("says whether the applied model has a price", async () => {
+		const pricing = { prompt: "0.000003", completion: "0.000015" };
+		const facts = (): Promise<FactsResult> => Promise.resolve({ ok: true, facts: { "openai/model-a": { supported_parameters: ["tools"], reasoning: {}, pricing } } });
+		const { control: runs } = control({ config: pickedConfig(), endTurnOnly: false, facts });
+
+		await runs.applySetup(CHOICE, { save: false });
+
+		expect(runs.status().model).toMatchObject({ id: "model-a", priced: true });
 	});
 
 	test("reports the turn and each model call's spend as they change, and a new run's spend goes on from the session's", async () => {
@@ -1150,14 +1160,14 @@ describe("signIn", () => {
 
 		const signingIn = runs.signIn("openai", { keep: true });
 
-		expect(runs.status()).toMatchObject({ signIn: "waiting", actions: { "sign-in": { acts: false, reason: "A sign-in is waiting" } } });
+		expect(runs.status()).toMatchObject({ signIn: { state: "waiting" }, actions: { "sign-in": { acts: false, reason: "A sign-in is waiting" } } });
 		expect(await runs.signIn("openai", { keep: false })).toEqual({ ok: false, errors: ["A sign-in is waiting"] });
 		expect(fs.readFileSync(file, "utf8")).toBe("# Asked once.\nkeepPlanSignIn: true\n");
 		expect(context.started.config.keepPlanSignIn).toBe(true);
 		plan.answer();
 		expect(await signingIn).toEqual({ ok: true });
 		expect(plan.keeps).toEqual([true]);
-		expect(runs.status()).toMatchObject({ signIn: "none", actions: { "sign-in": { acts: true } } });
+		expect(runs.status()).toMatchObject({ signIn: { state: "none" }, actions: { "sign-in": { acts: true } } });
 	});
 
 	test("keeps the answer when the sign-in fails, and returns its reason", async () => {
@@ -1171,6 +1181,25 @@ describe("signIn", () => {
 		expect(plan.keeps).toEqual([false]);
 	});
 
+	test("shows a failed sign-in in the status until the next sign-in, and clears it when that one works", async () => {
+		let result: SecretResult = { ok: false, error: "The ChatGPT sign-in was cancelled" };
+		const plan = realProviders().find(({ name }) => name === "openai")?.modes.subscription as CallModeSupport;
+		const signIn: SignIn = { label: "Continue with ChatGPT", run: () => Promise.resolve(result) };
+		const providers = readyOpenAi().map((provider) => provider.name === "openai" ? { ...provider, modes: { ...provider.modes, subscription: { ...plan, signIn } } } : provider);
+		const { control: runs } = control({ providers });
+
+		await runs.signIn("openai", { keep: false });
+		expect(runs.status().signIn).toEqual({ state: "failed", provider: "openai", error: "The ChatGPT sign-in was cancelled" });
+
+		result = { ok: true, secret: "token" };
+
+		const again = runs.signIn("openai", { keep: false });
+
+		expect(runs.status().signIn).toEqual({ state: "waiting" });
+		await again;
+		expect(runs.status().signIn).toEqual({ state: "none" });
+	});
+
 	test("logs why a sign-in that ran failed", async () => {
 		const warn = vi.spyOn(logger, "warn");
 		const plan = withPlanSignIn({ ok: false, error: "The ChatGPT sign-in was cancelled" });
@@ -1182,7 +1211,7 @@ describe("signIn", () => {
 		expect(warn).toHaveBeenCalledWith("sign_in_failed", "The ChatGPT sign-in was cancelled");
 	});
 
-	test("ends a sign-in that throws as a failure, and stops waiting", async () => {
+	test("ends a sign-in that throws as a failure, and shows it in the status", async () => {
 		const warn = vi.spyOn(logger, "warn");
 		const plan = realProviders().find(({ name }) => name === "openai")?.modes.subscription as CallModeSupport;
 		const signIn: SignIn = { label: "Continue with ChatGPT", run: () => Promise.reject(new Error("port in use")) };
@@ -1190,7 +1219,7 @@ describe("signIn", () => {
 		const { control: runs } = control({ providers });
 
 		expect(await runs.signIn("openai", { keep: false })).toEqual({ ok: false, errors: ["The sign-in failed: Error: port in use"] });
-		expect(runs.status().signIn).toBe("none");
+		expect(runs.status().signIn).toEqual({ state: "failed", provider: "openai", error: "The sign-in failed: Error: port in use" });
 		expect(warn).toHaveBeenCalledWith("sign_in_failed", "The sign-in failed: Error: port in use");
 	});
 
@@ -1222,7 +1251,7 @@ describe("signIn", () => {
 		const { control: runs, context } = control();
 		const refused = runs.signIn("google", { keep: true });
 
-		expect(runs.status().signIn).toBe("none");
+		expect(runs.status().signIn).toEqual({ state: "none" });
 		expect(await refused).toEqual({ ok: false, errors: ["google has no plan to sign in to"] });
 		expect(await control({ providers: [] }).control.signIn("openai", { keep: true })).toEqual({ ok: false, errors: ["openai has no plan to sign in to"] });
 		expect(fs.existsSync(context.started.path)).toBe(false);
@@ -1293,6 +1322,38 @@ function keyedOpenAi(): ProviderDef[] {
 }
 
 const KEY = "sk-test-0123456789";
+
+describe("apiKey", () => {
+	test("gives a held key, a key from the config, or none", () => {
+		const { control: runs } = control({ config: configWithKeys({ google: { apiKey: "google-key" } }), endTurnOnly: false });
+
+		expect(runs.apiKey("openai")).toBe("");
+		expect(runs.apiKey("google")).toBe("google-key");
+
+		runs.setApiKey("openai", KEY);
+
+		expect(runs.apiKey("openai")).toBe(KEY);
+	});
+});
+
+describe("savedSetup", () => {
+	test("gives the config file's model with no price, blank while none is saved", () => {
+		expect(control({ config: pickedConfig(), endTurnOnly: false }).control.savedSetup()).toEqual({ mode: "api-key", provider: "openai", id: "model-a", effort: "" });
+		expect(control({ endTurnOnly: false }).control.savedSetup()).toEqual({ mode: "api-key", provider: "", id: "", effort: "" });
+	});
+});
+
+describe("keepSignIn", () => {
+	test("gives the saved answer, and no while it is blank", () => {
+		const { control: runs, context } = control({ endTurnOnly: false });
+
+		expect(runs.keepSignIn()).toBe(false);
+
+		context.started.config.keepPlanSignIn = true;
+
+		expect(runs.keepSignIn()).toBe(true);
+	});
+});
 
 describe("setApiKey", () => {
 	test("holds the key, so the provider is ready and its models list, and logs no key", async () => {

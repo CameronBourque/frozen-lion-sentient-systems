@@ -17,6 +17,9 @@ The token is 32 random hex characters, made on each start, and it never goes int
 | Route | Query | Call |
 | --- | --- | --- |
 | `GET /setup-options` | none | `setupOptions()` |
+| `GET /api-key` | `provider`, such as `?provider=openai` | `apiKey(provider)`, as `{ "key": "..." }` |
+| `GET /saved-setup` | none | `savedSetup()`, the config file's model with no price, such as `{ "mode": "api-key", "provider": "openai", "id": "gpt-5", "effort": "low" }` |
+| `GET /sign-in` | none | `keepSignIn()`, as `{ "keep": true }` |
 | `GET /sign-in-options` | `mode` and `provider`, such as `?mode=agent-sdk&provider=anthropic` | `signInOptions({ mode, provider })` |
 | `GET /models` | `mode`, `provider`, and an optional `signIn` | `modelOptions({ mode, provider, signIn })`, which may answer with the list's error |
 
@@ -38,7 +41,7 @@ The token is 32 random hex characters, made on each start, and it never goes int
 | `POST /quit` | none | `quit()`, once the reply has gone out |
 
 - A call replies with the status once it is made, without waiting for a start or a stop to end. The events show the rest.
-- `POST /setup` replies once the setup is checked. `POST /sign-in` replies at once with a refusal, or once the status shows the sign-in waiting, and the log says why a sign-in that ran failed.
+- `POST /setup` replies once the setup is checked. `POST /sign-in` replies at once with a refusal, or once the status shows the sign-in waiting, and the status and the log say why a sign-in that ran failed.
 - A body or a query of the wrong shape, or a value the control layer refuses, gets 400 and `{ "errors": [...] }`, with the message the console gets. A refused setup also names the field each error is about, in `problems`.
 - The zod schemas in `src/control/window/http.ts` check only the shape. A body over 16 KB gets 413.
 - A call that throws gets 500 with its error, and logs `control_request_failed`. The bridge keeps serving.
@@ -57,6 +60,7 @@ The token is 32 random hex characters, made on each start, and it never goes int
 
 | Decision | Reason |
 | --- | --- |
+| `GET /api-key` gives the page the key itself | The user checks the key the provider plays on, which may come from the environment. The bridge serves only its own page, on loopback, behind the token |
 | The page listens for `bridge-ready` before it asks `bridge_address` | A READY line that comes between an answer of none and the listen would never reach the page. Listening first leaves no gap |
 | The page reads the events as an async generator | The page's loop is one `for await`, which ends with the stream. Chunks that end inside a line or a character join before an event is parsed |
 | An event that isn't JSON is skipped with a warning | One bad event shouldn't end the feed, and the next status event brings the page up to date |

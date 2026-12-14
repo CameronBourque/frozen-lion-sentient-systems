@@ -78,7 +78,7 @@ describe("showStatus", () => {
 	});
 
 	test("offers a key whose action acts by the status's actions, not the phase", () => {
-		const actions = { ...actionsFor({ session: "ready", connection: "agent", phase: "running", setup: "applied", signIn: "none" }), limits: { acts: false as const, reason: "test" } };
+		const actions = { ...actionsFor({ session: "ready", connection: "agent", phase: "running", setup: "applied", signIn: { state: "none" } }), limits: { acts: false as const, reason: "test" } };
 
 		expect(lines(runStatus({ actions }))[3]).toBe("[x] Stop   [space] Pause   [enter] Status   [q] Quit");
 	});
@@ -150,7 +150,7 @@ describe("showStatus", () => {
 			runStatus({ phase: "idle", setup: "none", model: undefined, mode: undefined }),
 			runStatus({ phase: "idle", setup: "checking", model: undefined, mode: undefined }),
 			runStatus({ phase: "idle" }),
-			runStatus({ phase: "idle", model: { provider: "openai", id: "model-b", effort: "" } }),
+			runStatus({ phase: "idle", model: { provider: "openai", id: "model-b", effort: "", priced: true } }),
 		];
 
 		expect(printed(statuses).map((text) => text.split("\n")[1])).toEqual([

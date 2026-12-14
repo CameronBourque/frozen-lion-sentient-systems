@@ -33,11 +33,13 @@ A switch keeps the applied setup, as [session.md](../control/session.md#connecti
 - **No setup.** "Not set up yet", and **Set up**. The frame shows this until the first status.
 - **End turn only.** A sentence that says the agents end each turn with no model, because of `--end-turn-only`, and **Edit**.
 
-The button follows the setup action, so it is off with the action's reason, such as "A run plays" or "The MCP client plays the turns". While the action acts, the button is still off, and its title says to set the model in the config file, since the window has no setup form yet.
+The button follows the setup action, so it is off with the action's reason, such as "A run plays" or "The MCP client plays the turns". While the action acts, it opens the [setup form](setup-form.md).
 
 ## Limits frame
 
 `limitsFrame` in `ui/src/limits-frame.ts` lists each [limit](../control/limits.md) in the order of the [limit rows](../control/limits.md#limit-rows), with the label and the value that the console's **Limits** menu shows. The value sits under the label, since the sidebar is too narrow for both on one line.
+
+The list and the form leave out the [cost limits](../control/limits.md#limit-rows) while the applied model has no price.
 
 - **Values.** A session limit shows its count against the limit, such as `5 of 8`, a turn limit shows its value, and a limit with none shows "no limit".
 - **Overrides.** A limit set for this session is marked "set for this session" under its value, as the console marks its row. **Reset to default** under the mark posts [`POST /use-config-value`](../control/control-api.md) with the limit's name.

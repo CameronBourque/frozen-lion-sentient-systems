@@ -12,6 +12,7 @@ import { showMainMenu } from "./main-menu.js";
 import { mcpFrame } from "./mcp-frame.js";
 import { showRunButtons } from "./run-buttons.js";
 import { showScreens } from "./screens.js";
+import { setupForm } from "./setup-form.js";
 import { setupFrame } from "./setup-frame.js";
 import { showSidebar } from "./sidebar.js";
 
@@ -36,11 +37,14 @@ const setMainMenu = showMainMenu(pageElement("main-menu"), request);
 const fields = pageElement("status");
 const setRunButtons = showRunButtons(pageElement("run-buttons"), request);
 const connection = connectionFrame(document, request);
+const feedRoot = pageElement("feed");
+// The form covers the feed while it is open.
+const setup = setupForm(pageElement("setup-form"), feedRoot, request);
 const setSidebar = showSidebar(pageElement("sidebar"), {
-	agent: [connection, setupFrame(document), limitsFrame(document, request)],
+	agent: [connection, setupFrame(document, setup.open), limitsFrame(document, request)],
 	mcp: [connection, mcpFrame(document)],
 });
-const feed = showFeed(pageElement("feed"));
+const feed = showFeed(feedRoot);
 
 // Each view that a status event sets.
 const statusViews: ((status: RunStatus) => void)[] = [
@@ -49,6 +53,7 @@ const statusViews: ((status: RunStatus) => void)[] = [
 	(status) => showHeader(fields, status),
 	setRunButtons,
 	setSidebar,
+	setup.setStatus,
 	feed.setStatus,
 ];
 

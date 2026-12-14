@@ -59,7 +59,7 @@ Once the console reads keys, [raw mode](../picker/terminal-menus.md#raw-mode) st
 
 ## Limits menu
 
-`openLimits` in `src/control/console/limits-menu.ts` asks an `askMenu` with one row for each [limit row](control/limits.md#limit-rows), with its value, and **Back**, which Esc chooses. It reads the values from `status()`. The menu scrolls, so **Back** is below the first five rows:
+`openLimits` in `src/control/console/limits-menu.ts` asks an `askMenu` with one row for each [limit row](control/limits.md#limit-rows) that applies to the applied model, with its value, and **Back**, which Esc chooses. It reads the values from `status()`. The menu scrolls, so **Back** is below the first five rows:
 
 ```
 Limits (arrow keys, then Enter, or Esc to go back)

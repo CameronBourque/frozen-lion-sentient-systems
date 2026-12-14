@@ -90,6 +90,8 @@ Each start asks again, as the **Run mode** menu does.
 
 `CLAUDE_AGENT_SDK_ENABLED` in `src/model/providers/anthropic.ts` is `false`. While it is, Anthropic's `modes` has no agent SDK entry, so the mode reads `(not available yet)`. `anthropic(enabled)` takes the flag, so a test can turn the mode on.
 
+Before the flag turns on, the window's setup form needs the plan login choice, as the [tech debt](../../../tech-debt/window-plan-login.md) says.
+
 ## Mode
 
 `agentSdkMode()` in `src/model/providers/anthropic-agent-sdk.ts` is Anthropic's `agent-sdk` entry in `modes`:

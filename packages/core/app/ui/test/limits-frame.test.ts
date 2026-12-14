@@ -71,6 +71,28 @@ describe("limitsFrame", () => {
 		]);
 	});
 
+	test("leaves out the cost limits while the applied model has no price, or none is applied", () => {
+		const priceless = ["Turns per session: 5 of 8", "Tokens per turn: 200,000", "Tokens per session: no limit"];
+
+		show(LIMITS, { model: { provider: "openai", id: "model-a", effort: "", priced: false } });
+
+		expect(shown()).toEqual(priceless);
+
+		button("Change limits").click();
+
+		expect(field("costPerTurn").parentElement!.hidden).toBe(true);
+		expect(field("tokensPerTurn").parentElement!.hidden).toBe(false);
+
+		show(LIMITS, { model: undefined });
+
+		expect(shown()).toEqual(priceless);
+
+		show(LIMITS);
+
+		expect(shown()).toHaveLength(5);
+		expect(field("costPerTurn").parentElement!.hidden).toBe(false);
+	});
+
 	test("marks each limit set for this session, and drops a mark the status drops", () => {
 		show(limitsWith({ turnsPerSession: 3 }, {}, ["turnsPerSession"]));
 

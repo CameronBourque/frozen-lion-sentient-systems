@@ -1,7 +1,7 @@
 // Tests for bridge.ts.
 
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { type BridgeRequest, connect, post } from "../src/bridge.js";
+import { type BridgeRequest, connect, post, postCall, read } from "../src/bridge.js";
 
 type Tauri = Parameters<typeof connect>[0] & object;
 
@@ -101,10 +101,10 @@ describe("connect", () => {
 	});
 });
 
-describe("post", () => {
-	// A request function that answers with the response, or throws the error.
-	const answering = (answer: Response | Error): BridgeRequest => vi.fn(() => answer instanceof Error ? Promise.reject(answer) : Promise.resolve(answer));
+// A request function that answers with the response, or throws the error.
+const answering = (answer: Response | Error): BridgeRequest => vi.fn(() => answer instanceof Error ? Promise.reject(answer) : Promise.resolve(answer));
 
+describe("post", () => {
 	test("posts to the path, and gives no errors for a call that acts", async () => {
 		const request = answering(new Response("{}"));
 
@@ -132,5 +132,37 @@ describe("post", () => {
 
 	test("says the bridge can't be reached when the request fails", async () => {
 		expect(await post(answering(new TypeError("Failed to fetch")), "/pause")).toEqual(["Can't reach the bridge: Failed to fetch"]);
+	});
+});
+
+describe("postCall", () => {
+	test("gives the field each error of a refused setup is about", async () => {
+		const refused = Response.json({ errors: ["No model is picked"], problems: { id: "No model is picked" } }, { status: 400 });
+
+		expect(await postCall(answering(refused), "/setup", {})).toEqual({ errors: ["No model is picked"], problems: { id: "No model is picked" } });
+	});
+
+	test("gives no fields for a refusal that names none", async () => {
+		const refused = Response.json({ errors: ["A run plays"], problems: null }, { status: 400 });
+
+		expect(await postCall(answering(refused), "/start")).toEqual({ errors: ["A run plays"], problems: {} });
+		expect(await postCall(answering(new Response(null)), "/start")).toEqual({ errors: [], problems: {} });
+	});
+});
+
+describe("read", () => {
+	test("gives the answer's JSON", async () => {
+		const request = answering(Response.json([{ mode: "api-key" }]));
+
+		expect(await read(request, "/setup-options")).toEqual({ ok: true, value: [{ mode: "api-key" }] });
+		expect(request).toHaveBeenCalledWith("/setup-options");
+	});
+
+	test("names the status of an answer that isn't 2xx", async () => {
+		expect(await read(answering(new Response("", { status: 400 })), "/models?mode=api-key")).toEqual({ ok: false, error: "The bridge answered 400 to GET /models?mode=api-key" });
+	});
+
+	test("says the bridge can't be reached when the request fails", async () => {
+		expect(await read(answering(new TypeError("Failed to fetch")), "/setup-options")).toEqual({ ok: false, error: "Can't reach the bridge: Failed to fetch" });
 	});
 });

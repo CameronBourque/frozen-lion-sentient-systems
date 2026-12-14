@@ -21,8 +21,8 @@ const STATUS: RunStatus = {
 	mcpServer: { state: "off" },
 	phase: "idle",
 	setup: "none",
-	signIn: "none",
-	actions: actionsFor({ session: "ready", connection: "agent", phase: "idle", setup: "none", signIn: "none" }),
+	signIn: { state: "none" },
+	actions: actionsFor({ session: "ready", connection: "agent", phase: "idle", setup: "none", signIn: { state: "none" } }),
 	model: undefined,
 	mode: undefined,
 	turn: undefined,
@@ -53,7 +53,7 @@ function fakeControl(): FakeControl {
 
 	return {
 		statusListeners,
-		status: vi.fn(() => signingIn ? { ...STATUS, signIn: "waiting" as const } : STATUS),
+		status: vi.fn(() => signingIn ? { ...STATUS, signIn: { state: "waiting" as const } } : STATUS),
 		onStatus: (listener) => {
 			statusListeners.add(listener);
 
@@ -67,6 +67,9 @@ function fakeControl(): FakeControl {
 		setLimits: vi.fn(limits.setLimits),
 		useConfigValue: vi.fn(),
 		setupOptions: vi.fn(() => SETUP_OPTIONS),
+		apiKey: vi.fn(() => "sk-test"),
+		keepSignIn: vi.fn(() => true),
+		savedSetup: vi.fn(() => CHOICE),
 		signInOptions: vi.fn(() => Promise.resolve(SIGN_IN_OPTIONS)),
 		modelOptions: vi.fn(() => Promise.resolve(MODEL_OPTIONS)),
 		applySetup: vi.fn(() => Promise.resolve({ ok: true as const })),
@@ -196,6 +199,9 @@ describe("startControlHttp", () => {
 
 	test.each([
 		["/setup-options", "setupOptions", [], SETUP_OPTIONS],
+		["/api-key?provider=openai", "apiKey", ["openai"], { key: "sk-test" }],
+		["/sign-in", "keepSignIn", [], { keep: true }],
+		["/saved-setup", "savedSetup", [], CHOICE],
 		["/sign-in-options?mode=agent-sdk&provider=anthropic", "signInOptions", [{ mode: "agent-sdk", provider: "anthropic" }], SIGN_IN_OPTIONS],
 		["/models?mode=api-key&provider=openai", "modelOptions", [{ mode: "api-key", provider: "openai" }], MODEL_OPTIONS],
 		["/models?mode=agent-sdk&provider=anthropic&signIn=plan", "modelOptions", [{ mode: "agent-sdk", provider: "anthropic", signIn: "plan" }], MODEL_OPTIONS],
@@ -212,6 +218,7 @@ describe("startControlHttp", () => {
 		["/models?mode=api-key&provider=openai&signIn=browser", /^signIn: /],
 		["/models?mode=api-key&provider=openai&effort=low", /^effort: Unknown field$/],
 		["/setup-options?mode=api-key", /^mode: Unknown field$/],
+		["/api-key", /^provider: /],
 	])("refuses a query of the wrong shape at GET %s", async (path, message) => {
 		const reply = await call("GET", path);
 
@@ -258,7 +265,7 @@ describe("startControlHttp", () => {
 		const reply = await post("/sign-in", { provider: "openai", keep: true });
 
 		expect(reply.status).toBe(200);
-		expect(JSON.parse(reply.body)).toEqual({ ...STATUS, signIn: "waiting" });
+		expect(JSON.parse(reply.body)).toEqual({ ...STATUS, signIn: { state: "waiting" } });
 		expect(control.signIn).toHaveBeenCalledWith("openai", { keep: true });
 	});
 

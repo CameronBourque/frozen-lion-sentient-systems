@@ -40,23 +40,26 @@ The picker's model menu, the window's form, and `applySetup` all read through it
 - A setup applied with `save` writes its own provider's held key to `providers` in the config file, keeping its comments. A key held for another provider stays off the disk until a setup with that provider is saved.
 - A key that can't be saved logs `api_key_warning`, stays held for the session, and the next saved setup tries again.
 
+`apiKey(provider)` gives the key that the provider plays on: one held this session, one from the config file, or one from the environment, since all three live in the config in memory. It gives "" for none. The [setup form](../page/setup-form.md#api-key) shows it, so the user can check it.
+
 ## Sign-in
 
 `signIn(provider, { keep })` calls `signInToPlan` in `src/control/sign-in.ts`, which saves `keep` to [`keepPlanSignIn`](../../bridge/settings.md), then runs the sign-in of the provider's [subscription token](../../run-modes/subscription-token.md) mode with it.
 
 - A refusal comes before the wait: the `sign-in` action's reason, or a provider with no such mode. The status shows `waiting` only for a sign-in that runs.
-- A sign-in that fails or throws logs `sign_in_failed` with its reason, and returns it in `errors`. Each front end shows the reason from the log, since the window's reply comes before the browser does.
+- A sign-in that fails or throws logs `sign_in_failed` with its reason, and returns it in `errors`. The status keeps it too, since the window's reply comes before the browser does.
 - The answer saves before the sign-in, so a cancelled sign-in still keeps it. A save that fails logs a warning, and the sign-in still runs with `keep`.
 - `npm run ask` calls `signInToPlan` itself, since it has no control layer.
-- The status's `signIn` is `waiting` while the sign-in runs, which may wait up to five minutes for the browser, and `none` otherwise.
+- The status's `signIn` is the last sign-in's state: `{ state: "waiting" }` while it runs, which may wait up to five minutes for the browser, `{ state: "failed", provider, error }` after one that failed, and `{ state: "none" }` before any and after one that worked.
+- `keepSignIn()` gives the saved answer, with a blank one as no, so the window's checkbox starts on it.
 
 ## Form
 
-The window starts on setup, with one form that reads the [setup module](../../picker/setup-module.md) through the control layer's option reads and the [control API](control-api.md), as the console's [picker](../../picker/README.md) does:
+The window sets up the built-in agent in one [form](../page/setup-form.md) that reads the [setup module](../../picker/setup-module.md) through the control layer's option reads and the [control API](control-api.md), as the console's [picker](../../picker/README.md) does:
 
 - The run modes and their providers come from `setupOptions`. A provider that isn't ready shows its reason.
-- In a mode with a plan login, the sign-in choices come from `signInOptions` once the provider is picked.
-- The model and effort fields stay off, with the provider's reason, until the provider is ready. Then the form fills the model field from the control layer's [`modelOptions`](#model-lists), and the effort field from the chosen model.
+- In a mode that signs in through the browser, the form's [sign-in](../page/setup-form.md#sign-in) calls `signIn`. The choice between a plan login and the API key, from `signInOptions`, waits for the Agent SDK mode, as the [tech debt](../../../../tech-debt/window-plan-login.md) says.
+- The model field reads the control layer's [`modelOptions`](#model-lists) once the provider is ready, as [setup-form.md](../page/setup-form.md#fields) says.
 - `checkSetup` names each field that can't play, with the sign-ins and the models the form has read.
 - **Save** sends the choice to `applySetup`, which checks it again against the provider's own list, as the [applied setup](#applied-setup) describes.
 
@@ -66,7 +69,7 @@ The window adds what the console doesn't ask:
 
 - **API key.** When a provider has no key, the form shows a key field. The bridge [holds the key](#api-key) in memory, so the provider is ready and its models list, and writes it to the config file only when the setup is saved.
 - **ChatGPT sign-in.** The [sign-in](../../run-modes/subscription-token.md) opens the browser as it does today, and the window shows that it waits for it. Once it ends, the form lists the models.
-- **Keep me signed in.** A checkbox at the sign-in, off by default. When it is off, the bridge keeps the plan tokens in memory only, and you sign in on each start of the bridge. The config file remembers the answer.
+- **Keep me signed in.** A checkbox at the sign-in, which starts on the saved answer, or off while none is saved. When it is off, the bridge keeps the plan tokens in memory only, and you sign in on each start of the bridge. The config file remembers the answer.
 
   The console's picker asks the same question before each sign-in that opens the browser, as its [sign-in](../../picker/sign-in.md#browser-sign-in) says.
 
@@ -79,6 +82,7 @@ The window adds what the console doesn't ask:
 | A kept list lasts 5 minutes | It covers a menu or a form left open while the user decides, and a list older than that fetches again, in case the provider changed it |
 | A sign-in drops the kept lists | A new plan token can change which models the provider lists |
 | The sign-in is a control call with its own state, not a step of the picker | The window signs in from its form, apart from any setup, and shows that it waits. One call gives both front ends the same saved answer and the same refusals |
+| The status keeps a failed sign-in's reason until the next sign-in | The window's reply comes before the browser does, and the status is what tells it the wait ended. The reason in the same snapshot needs no log parsing, and a form opened later still shows it |
 | `sign-in` acts only in `idle` | A sign-in replaces the tokens that a playing run calls the model with |
 | The applied setup is held apart from `config.model` | A setup applied without `save` leaves the config file's model as it was, so the picker and the config file still show the saved one |
 | A choice that can't play changes nothing | The run plays on the last setup that could play, as a refused limit keeps the last limit |

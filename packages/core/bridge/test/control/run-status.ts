@@ -15,7 +15,7 @@ export function limitsWith(values: Partial<LimitsStatus["values"]>, counted: Par
 // A run of model-a on turn 42, with no limits and nothing spent, the actions
 // of its session and phase, and the default log level.
 export function runStatus(changes: Partial<RunStatus> = {}): RunStatus {
-	const { session = "ready", connection = "agent", phase = "running", setup = "applied", signIn = "none" } = changes;
+	const { session = "ready", connection = "agent", phase = "running", setup = "applied", signIn = { state: "none" } } = changes;
 
 	return {
 		session,
@@ -26,7 +26,7 @@ export function runStatus(changes: Partial<RunStatus> = {}): RunStatus {
 		setup,
 		signIn,
 		actions: actionsFor({ session, connection, phase, setup, signIn }),
-		model: { provider: "openai", id: "model-a", effort: "" },
+		model: { provider: "openai", id: "model-a", effort: "", priced: true },
 		mode: "api-key",
 		turn: 42,
 		limits: limitsWith({}),

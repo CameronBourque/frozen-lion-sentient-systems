@@ -1,0 +1,77 @@
+# Setup form
+
+The form that sets up the built-in agent, which covers the feed while it is open. Part of the [page](README.md).
+
+## Opening
+
+**Set up** and **Edit** in the [**Setup** frame](frames.md#setup-frame) open the form. `setupForm` in `ui/src/setup-form.ts` draws it once, in `#setup-form`, which sits over the [feed's frame](feed.md#feed-frame) beside the [sidebar](sidebar.md).
+
+- **Over the feed.** The form covers the feed, and the feed is inert under it. The feed keeps its size, so its lists keep their place and go on following new records.
+- **Start.** The form reads `GET /setup-options` each time it opens, since a provider's readiness can change. It starts on the applied setup from the status.
+- **Saved setup.** With none applied, the form reads [`GET /saved-setup`](../control/control-api.md) beside the modes and starts on the config file's saved setup, such as one the [launch](../launch.md#saved-setup) couldn't apply. With neither, it starts on a blank choice in API key mode.
+- **Focus.** The form takes the focus as it opens, and gives it to the checked run mode once the modes are read.
+
+## Fields
+
+`formFields` in `ui/src/setup-fields.ts` holds the form's rules apart from how it is drawn. It takes the choice so far and what the form has read, and gives each field's options, whether it acts, and the reason when it doesn't.
+
+- **Run mode.** A radio button for each mode, in the order the bridge gives them. A mode with no providers is off. A mode that doesn't hold the chosen provider drops it, with the model and the effort.
+- **Provider.** The mode's providers, each pickable. A provider that isn't ready shows its reason under the field, except where the key field or the [sign-in](#sign-in) stands in for it. The API key mode's reason says to set the key in the config file, and the sign-in fixes the plan's.
+- **Model.** Off with the reason until the provider is picked, the provider is ready, and `GET /models` has answered. Outside API key mode, a failed list shows its error in the field's place. The list's warnings, and the chosen model's own warning, show under it.
+- **Valid key.** In API key mode, the model and effort fields say "Set a valid API key first" until the provider has a key and its list loads.
+- **Signed in.** For a provider that signs in through the browser, they say "Sign in first" until its plan is signed in.
+- **Price.** A model's label carries its price in API key mode, as the bridge writes it.
+- **Effort.** The chosen model's efforts. A new model keeps the effort only when it offers it.
+- **Reads.** A change of mode or provider that leaves a ready provider reads its models. A list that answers after the mode or the provider changed is dropped, and a list that loads drops a model it doesn't hold.
+
+## API key
+
+`keyField` in `ui/src/key-field.ts` shows the provider's API key under the provider. `showsKey` in `ui/src/setup-fields.ts` shows it once a provider is picked in API key mode.
+
+- **Key.** Each time the field shows a new provider, it reads [`GET /api-key`](../control/control-api.md), and fills the key the provider plays on, or nothing. The field is off while it reads.
+- **Masked.** The key is masked each time the form opens or the provider changes. The eye button inside the box, at its right, shows the key, and masks it again.
+- **Sending.** When the focus leaves a changed key, or on Enter, the field posts it to [`POST /api-key`](../control/control-api.md), trimmed. A refusal shows under the field. A key the bridge already holds isn't sent again.
+- **After a key.** Once the bridge holds a new key, the form reads `GET /setup-options` again, so the provider is ready, and reads its models. A list that fails, such as for a wrong key, shows its error under the key field, apart from the field's own refusal.
+- **Disk.** The key stays in memory until **Save**, which writes it with the setup, as the [API key](../control/setup.md#api-key) says.
+
+## Sign-in
+
+`signInField` in `ui/src/sign-in-field.ts` shows the sign-in under the provider. `signInOf` in `ui/src/setup-fields.ts` shows it once the mode's picked provider has a sign-in, such as **Continue with ChatGPT** in the [subscription token](../../run-modes/subscription-token.md) mode.
+
+- **Button.** The provider's sign-in button, or **Sign in again** with "Signed in" once its plan is signed in, so the user can change the account or the keep answer. It follows the `sign-in` [action](../control/actions.md), so it is off during a run and while a sign-in waits.
+- **Keep.** The **Keep me signed in on this computer** checkbox starts on the saved answer from [`GET /sign-in`](../control/control-api.md), read once each time the form opens. The sign-in sends it, and the bridge saves it, as the [sign-in](../control/setup.md#sign-in) says.
+- **Waiting.** The button posts [`POST /sign-in`](../control/control-api.md), which replies once the sign-in waits. While the status's `signIn` waits, the field says to finish the sign-in in the browser.
+- **After a sign-in.** When the status stops waiting, the form reads `GET /setup-options` again, so the provider is ready, and reads its models.
+- **Failure.** A refusal shows under the field at once. A sign-in that failed after the browser shows the status's reason under the field, for its provider, until the next sign-in.
+
+The Agent SDK mode's choice between the plan's own login and the API key waits for its flag, as the [tech debt](../../../../tech-debt/window-plan-login.md) says.
+
+## Saving
+
+**Save** posts the choice to [`POST /setup`](../control/control-api.md) with `save` true, so the model goes to the config file as the [applied setup](../control/setup.md#applied-setup) says.
+
+- **Save.** It is on once each field is picked and the setup action acts. Its title names the first field left to pick, or the action's reason.
+- **Key first.** A changed key is sent before the setup, and a refused key stops the save, so the saved setup plays on the key the field shows.
+- **Status.** Each status sets **Save** from the setup action, and leaves the fields as the user left them.
+- **Refusals.** A refusal's `problems` put each error under its field. An error about no field shows under the fields. The form stays open.
+- **Closing.** A save that acts, **Cancel**, or Esc closes the form and gives the focus back to the button that opened it. A status whose connection isn't the built-in agent closes it too.
+
+## Decisions
+
+| Decision | Reason |
+| --- | --- |
+| The form covers the feed, not the sidebar | The sidebar is 240 pixels wide. A provider's reason and a model's label with its price need a line of their own |
+| The feed stays drawn under the form | A hidden list loses its scroll position, and the feed goes on following new records while the form is open |
+| The form's rules live apart from its view | Each field's state is data that the tests check without the DOM, and the API key and the sign-in add rules there, not branches in the view |
+| A provider that isn't ready is still pickable | Its reason shows on the form, and the API key field needs the provider picked to hold a key for it |
+| **Save** saves the setup to the config file | The window is how a player sets up the agent. A setup that only lasts the session would ask again at each launch |
+| The form holds no limits | The **Limits** frame sets them, so a limit has one place to change |
+| The key field shows the key the provider plays on, masked | The user can check the key before a run spends on it. A mask on each load keeps it off the screen until they ask |
+| In API key mode, a failed model list is the key's error | The list is the request that tests the key. Its error shows where the user fixes it, and the fields under it say what they wait for, in one message for a missing key and a refused one |
+| The page draws its own eye button, and hides WebView2's | WebView2's reveal button shows only while a new key is typed, and hides once the focus leaves or the page fills the key, so it can't show a saved key. One button that always shows is clearer than two |
+| A key is sent when the focus leaves it, with no button | A pasted key needs no other step, and the model list that follows tests it. A key the bridge already holds isn't sent, so moving through the form sends nothing |
+| The key field lives in its own file, with its rule in `setup-fields.ts` | The sign-in's API key choice in a plan mode can show the same field by its rule |
+| The form reads a sign-in's failure from the status | The reply comes before the browser does, so the result has to come later. The status already tells the form when the wait ends, and its failure comes with it, so the form needs no log parsing |
+| A signed-in plan still shows its button, as **Sign in again** | The user can switch accounts, or sign in again to change whether the tokens are kept |
+| Only **Save** follows each status | A status comes with each model call during a run, and a select drawn again would close under the user |
+| The form closes when the connection isn't the built-in agent | It sets up the built-in agent, and the sidebar no longer shows its frames |

@@ -87,7 +87,7 @@ function actionFor(name: ActionName, { session, connection, phase, setup, signIn
 		return { acts: false, reason: CHECKING };
 	}
 
-	if (signIn === "waiting" && notWhileSigningIn === true) {
+	if (signIn.state === "waiting" && notWhileSigningIn === true) {
 		return { acts: false, reason: SIGNING_IN };
 	}
 

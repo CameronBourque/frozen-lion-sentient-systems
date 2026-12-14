@@ -64,7 +64,7 @@ describe("showHeader", () => {
 	});
 
 	test("writes text, not markup, so a model's name can't add elements", () => {
-		showHeader(list, runStatus({ model: { provider: "openai", id: "<b>model</b>", effort: "" } }));
+		showHeader(list, runStatus({ model: { provider: "openai", id: "<b>model</b>", effort: "", priced: true } }));
 
 		expect(fields()[0]).toBe("Model: <b>model</b>");
 		expect(list.querySelector("b")).toBeNull();

@@ -3,7 +3,7 @@
 // docs/design/core/bridge-window/page/frames.md has the design.
 
 import type { Action } from "../../../bridge/src/control/actions.js";
-import { LIMIT_ROW_NAMES, fieldValue, limitOf, limitRow, refusalText, shownValue, typedValue } from "../../../bridge/src/control/limit-rows.js";
+import { LIMIT_ROW_NAMES, fieldValue, limitAppliesTo, limitOf, limitRow, refusalText, shownValue, typedValue } from "../../../bridge/src/control/limit-rows.js";
 import type { LimitName, LimitsStatus } from "../../../bridge/src/control/limits.js";
 import { actionButton } from "./action-button.js";
 import { type BridgeRequest, post } from "./bridge.js";
@@ -22,6 +22,7 @@ interface LimitsForm {
 	form: HTMLFormElement;
 	open(limits: LimitsStatus): void;
 	setAction(action: Action): void;
+	setPriced(priced: boolean): void;
 }
 
 // A field for each limit, labeled with its question, and the buttons that set
@@ -137,6 +138,12 @@ function limitsForm(document: Document, request: BridgeRequest, close: () => voi
 			use.setAction(action);
 			save.setAction(action);
 		},
+		// A hidden field keeps its start value, so it is never sent.
+		setPriced: (priced) => {
+			for (const { name, label } of fields) {
+				label.hidden = !limitAppliesTo(name, priced);
+			}
+		},
 	};
 }
 
@@ -156,7 +163,8 @@ function limitRows(document: Document, limits: LimitsStatus, name: LimitName, us
 
 // The list is empty until the first status, and each status replaces it.
 // Change limits and each button follow the limits action, and the form stays
-// open across statuses, so a status never clears what the user typed.
+// open across statuses, so a status never clears what the user typed. The
+// cost limits show only while the applied model has a price.
 export function limitsFrame(document: Document, request: BridgeRequest): SidebarFrame {
 	const list = document.createElement("dl");
 	const refusal = textElement(document, "p", "refusal");
@@ -200,9 +208,12 @@ export function limitsFrame(document: Document, request: BridgeRequest): Sidebar
 
 			limits = status.limits;
 			refusal.textContent = "";
-			list.replaceChildren(...LIMIT_ROW_NAMES.flatMap((name) => limitRows(document, status.limits, name, useConfigValue(action))));
+			const priced = status.model?.priced ?? false;
+
+			list.replaceChildren(...LIMIT_ROW_NAMES.filter((name) => limitAppliesTo(name, priced)).flatMap((name) => limitRows(document, status.limits, name, useConfigValue(action))));
 			change.setAction(action);
 			edit.setAction(action);
+			edit.setPriced(priced);
 		},
 	};
 }
