@@ -8,7 +8,7 @@ The feed is the current game's newest [log records](../../bridge/logs.md), in tw
 
 - **Entries.** Each list holds entries: a record, and its [cursor](#cursors) when a log file holds it.
 - **Lists.** `src/control/feed-lists.ts` holds `feedListOf`, which puts a record in its list, and `FEED_SIZE`. The bridge and the page both import it, so they split and cut the lists the same way.
-- **Size.** Each list keeps the newest 500 records. The page keeps the same 500. The log file keeps them all.
+- **Size.** Each list keeps the newest 500 records. The page keeps the same 500 while a list follows, and more while you [scroll back](#feed-frame). The log file keeps them all.
 - **The current game.** A `LOAD_READY` line empties both lists, where the log opens the game's file. An exit to the main menu keeps them, so the game's records stay until the next load. Before the first load, the lists hold the records since the launch.
 - **Files.** The feed keeps the paths of the log files that hold its records, oldest first, by name. A file joins the list with its first record. A `LOAD_READY` line empties the list with the lists, so an exit keeps the game's file and adds the main menu's file.
 
@@ -39,7 +39,13 @@ Under the header, the feed's frame fills the rest of the window beside the [side
 - **Agent actions.** Each `action` record's local time, tool, and reason. A failed action is marked, with its failure under the reason.
 - **Logs.** Each other record's local time and message. A warning or an error is marked in color, after the same word the console prints, `warning` or `error`.
 - **Events.** A `feed` event replaces both lists, and each `log` event adds its record to its list.
-- **Following.** While a list is scrolled to the bottom, a new record scrolls it to the new bottom. A list scrolled up stays where it is.
+- **Following.** While a list is scrolled to the bottom, a new record scrolls it to the new bottom, and the list holds the newest 500 records. A list scrolled up stays where it is.
+- **Scrolling back.** At its top, a list scrolled up asks `GET /records` for the [page](#pages) before its oldest record, and adds it above, with the records in view where they were. It asks one page at a time.
+
+  A list with fewer than 500 records asks for none, because the bridge's list then holds every record of the game. Neither does a list whose oldest record has no cursor, or whose last page said no older records are left.
+- **Marker.** While a list is scrolled up, it keeps every record it has, and the records that arrive go under a **New records** marker.
+- **Back at the bottom.** A list scrolled back to the bottom drops the loaded pages and the marker, and keeps the newest 500 records. A `feed` event drops them too, with the lists it replaces. A page that answers after a drop is dropped.
+- **Failed pages.** A page that doesn't load says why at the top of the list. The list asks for no more pages until it drops its pages.
 - **Place.** A hidden list has no height, and the browser drops its scroll position. So each list keeps whether it follows, and its place, from its `scroll` events while it shows. A list that shows again goes back to them, and so does a list whose size changes, which wraps its text onto other lines.
 - **Off.** The status names the logger's level. While the level is quieter than `ACTION_LEVEL` in `src/log-levels.ts`, which is `decisions`, the log holds no actions. **Agent actions** is then off, the frame shows **Logs**, and it says why and which `logLevel` shows the actions.
 
@@ -57,6 +63,11 @@ Under the header, the feed's frame fills the rest of the window beside the [side
 | The page puts each record in its list with the bridge's `feedListOf` | The lists that a `feed` event sends and the lists that `log` events add to are split by one rule, so a record can't land in one list on connect and the other one live |
 | The frame shows **Logs** while **Agent actions** is off, and the chosen tab after | **Logs** is the only list that has records then. Turning **Agent actions** back on returns the user to the tab they picked |
 | A list scrolled up stays put as actions arrive | The user scrolled up to read an older action, and a jump to the bottom would lose it |
+| A list scrolled up keeps every record, and drops the loaded pages at the bottom | Cutting the oldest records would take away the ones the user scrolled up to read. At the bottom the user reads the newest records, and the page's memory comes from the game's |
+| The records that arrive while scrolled up show under a marker | The user sees where the new records start, without a jump from the record they read |
+| A list asks for older pages only while it holds 500 records | A list with fewer holds the whole game, and a request would read back through the game's files to find nothing |
+| A page that answers after a drop is dropped | After a load it holds another game's records, and after a return to the bottom it would add records above the newest 500 |
+| A failed page stops the list asking until it drops its pages | A list at its top would ask again on each scroll event |
 | A list keeps whether it follows from its scroll events, not from its measured position | A hidden list measures 0, so a measure would stop a list on the other tab from following, and show its oldest record once its tab is chosen. A list keeps its place for when you come back |
 | The agent actions have their own list | A turn writes far more other records than actions, so one list of 500 would push out the actions first |
 | A load empties the feed, and an exit keeps it | The feed shows one game, as its log file does, so a later step can page back through that game's files. After an exit, the game's records are still what the user wants to read |

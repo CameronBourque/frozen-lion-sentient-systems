@@ -3,13 +3,17 @@
 
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import type { LogRecord } from "../../../bridge/src/log.js";
-import { FEED_SIZE, type FeedEntry } from "../../../bridge/src/control/feed-lists.js";
+import { FEED_SIZE, type FeedEntry, type FeedPage } from "../../../bridge/src/control/feed-lists.js";
+import type { BridgeRequest } from "../src/bridge.js";
 import { type FeedView, showFeed } from "../src/feed.js";
 import { runStatus } from "../../../bridge/test/control/run-status.js";
 
 let root: HTMLElement;
 let feed: FeedView;
 let resizeCallbacks: (() => void)[];
+let request: ReturnType<typeof vi.fn<BridgeRequest>>;
+// The bridge's answer to each request.
+let answer: () => Promise<Response>;
 
 // happy-dom lays nothing out, so no size changes on its own. resize() calls
 // each list's observer, as the browser does when a list's size changes.
@@ -29,7 +33,9 @@ beforeEach(() => {
 	localStorage.clear();
 	document.body.innerHTML = "<section></section>";
 	root = document.querySelector("section")!;
-	feed = showFeed(root);
+	answer = () => Promise.resolve(Response.json({ entries: [], more: false }));
+	request = vi.fn<BridgeRequest>(() => answer());
+	feed = showFeed(root, request);
 	feed.setStatus(runStatus());
 });
 
@@ -49,8 +55,9 @@ const list = (name: "actions" | "logs"): HTMLOListElement => root.querySelector(
 
 const tab = (label: string): HTMLButtonElement => [...root.querySelectorAll<HTMLButtonElement>(".tab")].find((found) => found.textContent === label)!;
 
-// Each item's parts after its time, joined, so a test reads them in order.
-const shown = (name: "actions" | "logs"): string[] => [...list(name).children].map((item) => [...item.querySelectorAll(":scope > :not(.time)")].map((part) => part.textContent).join(" | "));
+// Each item's parts after its time, joined, so a test reads them in order,
+// or the text of an item with no parts, such as the marker.
+const shown = (name: "actions" | "logs"): string[] => [...list(name).children].map((item) => item.childElementCount === 0 ? item.textContent : [...item.querySelectorAll(":scope > :not(.time)")].map((part) => part.textContent).join(" | "));
 
 // A list 1000 pixels tall that shows 200 of them, since happy-dom lays
 // nothing out.
@@ -211,12 +218,12 @@ describe("showFeed", () => {
 
 	test("opens on the tab chosen at the last launch", () => {
 		tab("Logs").click();
-		feed = showFeed(root);
+		feed = showFeed(root, request);
 
 		expect(showing()).toEqual(["logs"]);
 
 		tab("Agent actions").click();
-		feed = showFeed(root);
+		feed = showFeed(root, request);
 
 		expect(showing()).toEqual(["actions"]);
 	});
@@ -246,5 +253,134 @@ describe("showFeed", () => {
 		expect(shown("actions")).toEqual(["end_turn | <img src=x>"]);
 		expect(shown("logs")).toEqual(["warning | <b>bold</b>"]);
 		expect(root.querySelector("img, b")).toBeNull();
+	});
+
+	describe("older pages", () => {
+		// An action with a cursor at its index, so each record names its place.
+		const placed = (index: number): FeedEntry => ({ ...action("end_turn", `Turn ${index}`), cursor: { file: "game.log", offset: index } });
+		const newest = (): FeedEntry[] => Array.from({ length: FEED_SIZE }, (_, index) => placed(index + 1000));
+
+		// A list whose height grows with its items, 10 pixels each, that shows
+		// 200 pixels.
+		function grown(): HTMLOListElement {
+			const element = list("actions");
+
+			Object.defineProperty(element, "scrollHeight", { get: () => element.childElementCount * 10 });
+			Object.defineProperty(element, "clientHeight", { get: () => 200 });
+
+			return element;
+		}
+
+		const answerPage = (page: FeedPage): void => {
+			answer = () => Promise.resolve(Response.json(page));
+		};
+
+		// Lets the request and its answer finish.
+		const settle = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
+
+		test("loads the page before the oldest record at the top, and keeps the records in view where they were", async () => {
+			const element = grown();
+
+			feed.replace({ actions: newest(), logs: [] });
+			answerPage({ entries: [placed(1), placed(2)], more: true });
+			scrollTo(element, 0);
+			await settle();
+
+			expect(request).toHaveBeenCalledWith("/records?list=actions&file=game.log&offset=1000&count=500");
+			expect(shown("actions").slice(0, 3)).toEqual(["end_turn | Turn 1", "end_turn | Turn 2", "end_turn | Turn 1000"]);
+			expect(element.scrollTop).toBe(20);
+
+			scrollTo(element, 0);
+			await settle();
+
+			expect(request).toHaveBeenLastCalledWith("/records?list=actions&file=game.log&offset=1&count=500");
+		});
+
+		test("asks for nothing while the list holds fewer records than the bridge keeps, or its oldest has no cursor", async () => {
+			const element = grown();
+
+			feed.replace({ actions: newest().slice(1), logs: [] });
+			scrollTo(element, 0);
+			feed.replace({ actions: [action("end_turn", "No cursor"), ...newest().slice(1)], logs: [] });
+			scrollTo(element, 0);
+			await settle();
+
+			expect(request).not.toHaveBeenCalled();
+		});
+
+		test("asks once at a time, and no more once a page says nothing older is left", async () => {
+			const element = grown();
+
+			feed.replace({ actions: newest(), logs: [] });
+			answerPage({ entries: [placed(1)], more: false });
+			scrollTo(element, 0);
+			scrollTo(element, 0);
+			await settle();
+			scrollTo(element, 0);
+			await settle();
+
+			expect(request).toHaveBeenCalledOnce();
+		});
+
+		test("says why a page didn't load, and asks no more until it is back at the bottom", async () => {
+			const element = grown();
+
+			feed.replace({ actions: newest(), logs: [] });
+			answer = () => Promise.reject(new Error("refused"));
+			scrollTo(element, 0);
+			await settle();
+			scrollTo(element, 0);
+			await settle();
+
+			expect(shown("actions")[0]).toBe("Can't load older records: Can't reach the bridge: refused");
+			expect(request).toHaveBeenCalledOnce();
+
+			scrollTo(element, element.scrollHeight);
+
+			expect(shown("actions")[0]).toBe("end_turn | Turn 1000");
+		});
+
+		test("shows the records that arrive while scrolled up under a marker, and keeps every record", () => {
+			const element = grown();
+
+			feed.replace({ actions: newest(), logs: [] });
+			scrollTo(element, 100);
+			feed.add(action("end_turn", "Live one"));
+			feed.add(action("end_turn", "Live two"));
+
+			expect(shown("actions").slice(-3)).toEqual(["New records", "end_turn | Live one", "end_turn | Live two"]);
+			expect(shown("actions")[0]).toBe("end_turn | Turn 1000");
+			expect(element.scrollTop).toBe(100);
+		});
+
+		test("drops the loaded pages and the marker back at the bottom, and keeps the newest records", async () => {
+			const element = grown();
+
+			feed.replace({ actions: newest(), logs: [] });
+			answerPage({ entries: [placed(1)], more: true });
+			scrollTo(element, 0);
+			await settle();
+			feed.add(action("end_turn", "Live"));
+			scrollTo(element, element.scrollHeight);
+
+			expect(shown("actions")).toHaveLength(FEED_SIZE);
+			expect(shown("actions")[0]).toBe("end_turn | Turn 1001");
+			expect(shown("actions").at(-1)).toBe("end_turn | Live");
+			expect(element.scrollTop).toBe(element.scrollHeight);
+		});
+
+		test("drops a page that answers after a feed event", async () => {
+			const element = grown();
+			const page = Promise.withResolvers<Response>();
+
+			feed.replace({ actions: newest(), logs: [] });
+			answer = () => page.promise;
+			scrollTo(element, 0);
+			feed.replace({ actions: [action("end_turn", "New game")], logs: [] });
+			page.resolve(Response.json({ entries: [placed(1)], more: true }));
+			await settle();
+
+			expect(shown("actions")).toEqual(["end_turn | New game"]);
+		});
 	});
 });

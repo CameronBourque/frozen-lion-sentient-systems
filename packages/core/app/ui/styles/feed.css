@@ -81,3 +81,17 @@
 .feed-list .level {
 	font-weight: 600;
 }
+
+/* The line above the records that arrived while the list was scrolled up. */
+.feed-list .marker {
+	display: block;
+	color: var(--gold);
+	text-align: center;
+	border-bottom-color: var(--gold);
+}
+
+/* Why the page before the oldest record didn't load. */
+.feed-list .older-failed {
+	display: block;
+	color: var(--reached);
+}
