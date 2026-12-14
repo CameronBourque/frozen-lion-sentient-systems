@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.77.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.76.0...core-v0.77.0) (2026-12-14)
+
+
+### Features
+
+* **core:** apply the saved setup when the window launches ([1af6179](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/1af6179732fa79ced2e5c17d4343b6c31f67f3b0))
+* **core:** enter an API key in the setup form ([1af6179](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/1af6179732fa79ced2e5c17d4343b6c31f67f3b0))
+* **core:** set up the agent in the bridge window ([1af6179](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/1af6179732fa79ced2e5c17d4343b6c31f67f3b0))
+* **core:** sign in from the bridge window's setup form ([1af6179](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/1af6179732fa79ced2e5c17d4343b6c31f67f3b0))
+
+
+### Bug Fixes
+
+* **core:** show one eye button inside the API key box ([1af6179](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/1af6179732fa79ced2e5c17d4343b6c31f67f3b0))
+* **core:** show the API key's error under the key field ([1af6179](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/1af6179732fa79ced2e5c17d4343b6c31f67f3b0))
+
 ## [0.76.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.75.0...core-v0.76.0) (2026-12-14)
 
 
