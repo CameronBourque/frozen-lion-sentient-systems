@@ -17,5 +17,5 @@ It let each list of the window's feed scroll back past its newest 500 records, t
 
 Where the results live:
 
-- The cursors, the feed's files, the pages, and scrolling back are in [page/feed.md](../../../design/core/bridge-window/page/feed.md).
+- The cursors, the feed's files, the pages, and scrolling back are in [page/feed/](../../../design/core/bridge-window/page/feed/README.md).
 - The record places are in [logs.md](../../../design/core/bridge/logs.md#record-places), and `GET /records` is in [control/control-api.md](../../../design/core/bridge-window/control/control-api.md).

@@ -4,7 +4,7 @@ The form that sets up the built-in agent, which covers the feed while it is open
 
 ## Opening
 
-**Set up** and **Edit** in the [**Setup** frame](frames.md#setup-frame) open the form. `setupForm` in `ui/src/setup-form.ts` draws it once, in `#setup-form`, which sits over the [feed's frame](feed.md#feed-frame) beside the [sidebar](sidebar.md).
+**Set up** and **Edit** in the [**Setup** frame](frames.md#setup-frame) open the form. `setupForm` in `ui/src/setup-form.ts` draws it once, in `#setup-form`, which sits over the [feed's frame](feed/frame.md#feed-frame) beside the [sidebar](sidebar.md).
 
 - **Over the feed.** The form covers the feed, and the feed is inert under it. The feed keeps its size, so its lists keep their place and go on following new records.
 - **Start.** The form reads `GET /setup-options` each time it opens, since a provider's readiness can change. It starts on the applied setup from the status.

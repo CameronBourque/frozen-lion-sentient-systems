@@ -1,6 +1,6 @@
 // The feed's lists, the list each record takes, and their size, for the bridge
 // and the window's page, which bundles it, as it imports only the levels.
-// docs/design/core/bridge-window/page/feed.md has the feed.
+// docs/design/core/bridge-window/page/feed/lists.md has the feed.
 
 import type { LogRecord } from "../log.js";
 import type { LogEventName } from "../log-events.js";

@@ -15,14 +15,14 @@ The console prints the local time and `msg`, with `warning: ` or `error: ` in fr
   `decisions` holds each agent action and its reason, as an `action` record from the [MCP server](../mcp-server/tools.md), and each read, as a `read` record. It holds each of the agent's [notes](#notes) too. Until the config file loads, the logger writes at `decisions`.
 
   `debug` adds each tool call with its input and outcome, as a `tool_call` record, and the game's confirmation of each action, as an `action_done` record.
-- **Event table.** The events that the [evaluator](../../evaluation/reliability.md) reads back are `turn_ended`, `state_size`, `action`, `model_call`, `turn_forced`, `turn_stopped`, and `metrics_failed`. The bridge window's [feed](../bridge-window/page/feed.md) reads back `action` and the [notes](#notes).
+- **Event table.** The events that the [evaluator](../../evaluation/reliability.md) reads back are `turn_ended`, `state_size`, `action`, `model_call`, `turn_forced`, `turn_stopped`, and `metrics_failed`. The bridge window's [feed](../bridge-window/page/feed/README.md) reads back `action` and the [notes](#notes).
 
   `state_size` comes before the model's first call on each turn the agent plays, answer turns and turns started again included.
 
   It holds the state's bytes as the model reads it, with the [tiles as rows](../../agents/prompt.md#tile-rows), the turn message's bytes, and each section's bytes, largest first, as [state size](../../testing.md#state-size) measures them. `again` or `answer` marks a turn of those kinds, so a report can keep one record for each turn.
 
   Each has an entry in `LOG_EVENTS` in `src/log-events.ts`, with its level and a zod schema of its fields, and its code writes it with `logEvent`. The types check each record's fields where it is written, and its readers parse the record with the same schema.
-- **Record listeners.** `onRecord(listener)` calls a listener with each record that the logger writes, and its [place](#record-places), after it hides the home folder, so the bridge window's [feed](../bridge-window/page/feed.md) can pass the log to the window. It returns a call that removes the listener.
+- **Record listeners.** `onRecord(listener)` calls a listener with each record that the logger writes, and its [place](#record-places), after it hides the home folder, so the bridge window's [feed](../bridge-window/page/feed/README.md) can pass the log to the window. It returns a call that removes the listener.
 - **Home folder.** Before it writes a record, the logger replaces the user's home folder with `~` in `msg` and in every string field, such as `~\OneDrive\Documents\sentient-systems.yaml`. The match ignores case, and it only matches a whole folder name.
 - **Log files.** The logger writes each record as one JSON line to `logs/<date>-<time>.log` in the config file's folder, such as `logs/2026-10-23-181911.log`, named by local time. The first file opens when the config file loads, so it holds the startup lines.
 
@@ -51,7 +51,7 @@ Each call to a [memory tool](../mcp-server/tools.md) logs a note at `decisions`,
 
 ## Record places
 
-A record's place is where the logger wrote its line: the log file's path and the byte offset where the line starts. The bridge window's [feed](../bridge-window/page/feed.md#cursors) makes each record's cursor from its place, and reads the game's records back from it.
+A record's place is where the logger wrote its line: the log file's path and the byte offset where the line starts. The bridge window's [feed](../bridge-window/page/feed/pages.md#cursors) makes each record's cursor from its place, and reads the game's records back from it.
 
 - **Offsets.** The logger takes the file's size when it opens the file, since it appends to a file that exists, and adds the bytes of each line it writes. The size is in bytes, not characters, so a line with `Zürich` in it moves the next offset by one more than its length.
 - **No place.** A record that no file holds has none: one written before the config file loads, or after a file can't be written, and the record whose write failed.

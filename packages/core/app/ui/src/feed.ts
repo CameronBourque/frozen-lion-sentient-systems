@@ -1,6 +1,6 @@
 // The feed's frame: a tab for each of the feed's lists, with its older pages,
 // and a tab off while the log leaves its records out.
-// docs/design/core/bridge-window/page/feed.md has the design.
+// docs/design/core/bridge-window/page/feed/frame.md has the design.
 
 import { FEED_LIST_NAMES, FEED_LISTS, FEED_SIZE, type FeedEntry, type FeedListName, type FeedLists, type FeedPage, feedListOf, type RecordCursor } from "../../../bridge/src/control/feed-lists.js";
 import type { RunStatus } from "../../../bridge/src/control/runs.js";

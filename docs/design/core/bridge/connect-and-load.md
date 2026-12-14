@@ -14,7 +14,7 @@ What the bridge does with the core mod's lines, on each connect, and on each loa
   If the version call fails, the resync is skipped, since it would fail the same way. Events cover everything after that. Without this step, a bridge restart in the middle of a turn misses the turn-start event.
 - **Load reset.** `src/game-load.ts` handles the [load signal](../mod/lines.md#load-signal). On `LOAD_READY` and the [exit line](../mod/lines.md#exit-line), the bridge starts a new log file, as [logs.md](logs.md) describes. On `GAME_READY` and the exit line, it drops the client's state list with `forgetStates()`, so the next command lists the states again.
 
-  On `LOAD_READY`, it also empties the bridge window's [feed](../bridge-window/page/feed.md), so the feed starts where the game's log file does.
+  On `LOAD_READY`, it also empties the bridge window's [feed](../bridge-window/page/feed/README.md), so the feed starts where the game's log file does.
 
   `src/main.ts` passes the handler to `readLine` as `chooseLogFile`, which runs before the line is logged, so the line that starts a file is its first. Both lines also cancel any agent turn.
 - **Version check on connect.** The bridge and the core mod share one version and release together. When the bridge connects, `src/connect.ts` calls `SentientSystems_GetVersion()` in the core mod's state, and the bridge logs the version. For now it only logs it.

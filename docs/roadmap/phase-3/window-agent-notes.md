@@ -34,6 +34,6 @@ With `logLevel: info`, **Notes** is off with **Agent actions**, and the frame sh
 
 ## Record
 
-- [design/core/bridge-window/page/feed.md](../../design/core/bridge-window/page/feed.md): the list table, the notes list, the **Notes** tab, and each tab's off state.
+- [design/core/bridge-window/page/feed/](../../design/core/bridge-window/page/feed/README.md): the list table, the notes list, the **Notes** tab, and each tab's off state.
 - [design/core/bridge-window/control/control-api.md](../../design/core/bridge-window/control/control-api.md): the `feed` event's lists.
 - [design/core/bridge/logs.md](../../design/core/bridge/logs.md): the note events at the `decisions` level, and their `failure`.

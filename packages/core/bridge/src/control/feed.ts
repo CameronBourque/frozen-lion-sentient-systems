@@ -1,6 +1,6 @@
 // The current game's newest log records, which the bridge window shows, in
 // its lists, and the pages of older records from the log files that hold them.
-// docs/design/core/bridge-window/page/feed.md has the feed.
+// docs/design/core/bridge-window/page/feed/lists.md has the feed.
 
 import path from "node:path";
 import type { Logger, RecordPlace } from "../log.js";
