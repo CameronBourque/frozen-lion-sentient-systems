@@ -7,7 +7,7 @@ The current game's newest log records, which the bridge keeps, and the frame tha
 The feed is the current game's newest [log records](../../bridge/logs.md), in three lists: `actions`, the `action` records; `notes`, the agent's [notes](../../bridge/logs.md#notes); and `logs`, every other record. `createFeed` in `src/control/feed.ts` takes each record the logger writes and adds it to its list.
 
 - **Entries.** Each list holds entries: a record, and its [cursor](#cursors) when a log file holds it.
-- **Lists.** `src/control/feed-lists.ts` holds the lists in one table, with the events each list takes. `logs` takes the records of every other event, so a new event shows somewhere. `feedListOf` looks a record's event up in the table.
+- **Lists.** `FEED_LISTS` in `src/control/feed-lists.ts` holds the lists in one table, with the events each list takes and the level that writes them. `logs` takes the records of every other event, at any level, so a new event shows somewhere. `feedListOf` looks a record's event up in the table.
 
   The file holds `FEED_SIZE` too. The bridge and the page both import it, so they split and cut the lists the same way, and the feed builds its lists from the table's names.
 - **Size.** Each list keeps the newest 500 records. The page keeps the same 500 while a list follows, and more while you [scroll back](#feed-frame). The log file keeps them all.
@@ -36,11 +36,14 @@ The cursor names a record, not its count from the newest record, so the records 
 
 ## Feed frame
 
-Under the header, the feed's frame fills the rest of the window beside the [sidebar](sidebar.md), and opens on the tab chosen last. `showFeed` in `ui/src/feed.ts` draws a tab for each list, **Agent actions** first and **Logs** second, and a tab shows its list. Each list puts the oldest record at the top.
+Under the header, the feed's frame fills the rest of the window beside the [sidebar](sidebar.md), and opens on the tab chosen last. `showFeed` in `ui/src/feed.ts` draws a tab for each list, in the table's order: **Agent actions**, **Notes**, and **Logs**.
+
+A tab shows its list, and each list puts the oldest record at the top.
 
 - **Agent actions.** Each `action` record's local time, tool, and reason. A failed action is marked, with its failure under the reason.
+- **Notes.** Each note's local time, its kind, and its text: **Plan** and the plan, **Journal** and the entry, **Decision** with its id, the decision, and its reason under it, and **Result of** the decision's id, and the result. A note that wasn't saved is marked, with its failure under the text.
 - **Logs.** Each other record's local time and message. A warning or an error is marked in color, after the same word the console prints, `warning` or `error`.
-- **Events.** A `feed` event replaces the lists, and each `log` event adds its record to its list. The frame draws **Agent actions** and **Logs**, and drops the notes until a later step gives them a tab.
+- **Events.** A `feed` event replaces the lists, and each `log` event adds its record to its list.
 - **Following.** While a list is scrolled to the bottom, a new record scrolls it to the new bottom, and the list holds the newest 500 records. A list scrolled up stays where it is.
 - **Scrolling back.** At its top, a list scrolled up asks `GET /records` for the [page](#pages) before its oldest record, and adds it above, with the records in view where they were. It asks one page at a time.
 
@@ -49,9 +52,9 @@ Under the header, the feed's frame fills the rest of the window beside the [side
 - **Back at the bottom.** A list scrolled back to the bottom drops the loaded pages and the marker, and keeps the newest 500 records. A `feed` event drops them too, with the lists it replaces. A page that answers after a drop is dropped.
 - **Failed pages.** A page that doesn't load says why at the top of the list. The list asks for no more pages until it drops its pages.
 - **Place.** A hidden list has no height, and the browser drops its scroll position. So each list keeps whether it follows, and its place, from its `scroll` events while it shows. A list that shows again goes back to them, and so does a list whose size changes, which wraps its text onto other lines.
-- **Off.** The status names the logger's level. While the level is quieter than `ACTION_LEVEL` in `src/log-levels.ts`, which is `decisions`, the log holds no actions. **Agent actions** is then off, the frame shows **Logs**, and it says why and which `logLevel` shows the actions.
+- **Off.** The status names the logger's level. A tab is off while the level is quieter than its list's level in the table, as the log then holds none of its records. Both **Agent actions** and **Notes** are at `ACTION_LEVEL` in `src/log-levels.ts`, which is `decisions`, so they turn off together.
 
-  Once **Agent actions** is back on, the tab chosen last shows again.
+  An off tab's tooltip says why and which `logLevel` shows its records. Above the lists, one line names every list that is off. While the chosen tab is off, the frame shows **Logs**, which is never off, and the chosen tab shows again once it is back on.
 
 ## Decisions
 
@@ -60,10 +63,10 @@ Under the header, the feed's frame fills the rest of the window beside the [side
 | The feed reads the log records the bridge already writes | The `action` and `model_call` records hold each reason and each call's cost, so the feed needs no second source that could disagree with the log |
 | The feed keeps the newest 500 records of each list, in the bridge and in the page | A long run writes thousands of lines, and the page's memory comes from the game's. The log file keeps the full record. One constant keeps the bridge and the page at one size |
 | The bridge keeps the feed, and sends it when the page connects | Closing the window gives the game back its memory, as the [bridge window](../README.md#decisions) says. A page that opened again with an empty feed would lose the game's actions until the next one |
-| **Agent actions** turns off below the actions' level, with the reason | At `info` or quieter the log holds no actions, so an empty list would look like an agent that does nothing |
-| The page reads the actions' level from `src/log-levels.ts`, which the logger and the event table use too | The level of an `action` record and the order of the levels each have one definition, so the window can't disagree with the log |
+| A tab turns off below its list's level, with the reason | At `info` or quieter the log holds no actions or notes, so an empty list would look like an agent that does nothing |
+| Each list's level is in the list table, and a test checks it against the event table | The page can't bundle the event table's schemas, and the test keeps the two from disagreeing |
 | The page puts each record in its list with the bridge's `feedListOf` | The lists that a `feed` event sends and the lists that `log` events add to are split by one rule, so a record can't land in one list on connect and the other one live |
-| The frame shows **Logs** while **Agent actions** is off, and the chosen tab after | **Logs** is the only list that has records then. Turning **Agent actions** back on returns the user to the tab they picked |
+| The frame shows **Logs** while the chosen tab is off, and the chosen tab after | **Logs** holds records at every level. Turning the chosen tab back on returns the user to the tab they picked |
 | A list scrolled up stays put as actions arrive | The user scrolled up to read an older action, and a jump to the bottom would lose it |
 | A list scrolled up keeps every record, and drops the loaded pages at the bottom | Cutting the oldest records would take away the ones the user scrolled up to read. At the bottom the user reads the newest records, and the page's memory comes from the game's |
 | The records that arrive while scrolled up show under a marker | The user sees where the new records start, without a jump from the record they read |

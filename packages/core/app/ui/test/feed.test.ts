@@ -3,7 +3,7 @@
 
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import type { LogRecord } from "../../../bridge/src/log.js";
-import { FEED_SIZE, type FeedEntry, type FeedPage } from "../../../bridge/src/control/feed-lists.js";
+import { FEED_SIZE, type FeedEntry, type FeedListName, type FeedPage } from "../../../bridge/src/control/feed-lists.js";
 import type { BridgeRequest } from "../src/bridge.js";
 import { type FeedView, showFeed } from "../src/feed.js";
 import { runStatus } from "../../../bridge/test/control/run-status.js";
@@ -51,17 +51,21 @@ function action(tool: string, reason: string, failure?: string): FeedEntry {
 
 const line = (level: LogRecord["level"], msg: string): FeedEntry => ({ record: { time: TIME, level, event: "line", msg } });
 
-const list = (name: "actions" | "logs"): HTMLOListElement => root.querySelector(`.feed-list.${name}`)!;
+const note = (event: string, fields: Record<string, unknown>, failure?: string): FeedEntry => ({
+	record: { time: TIME, level: "decisions", event, msg: event, player: 0, ...fields, ok: failure === undefined, ...(failure === undefined ? {} : { failure }) },
+});
+
+const list = (name: FeedListName): HTMLOListElement => root.querySelector(`.feed-list.${name}`)!;
 
 const tab = (label: string): HTMLButtonElement => [...root.querySelectorAll<HTMLButtonElement>(".tab")].find((found) => found.textContent === label)!;
 
 // Each item's parts after its time, joined, so a test reads them in order,
 // or the text of an item with no parts, such as the marker.
-const shown = (name: "actions" | "logs"): string[] => [...list(name).children].map((item) => item.childElementCount === 0 ? item.textContent : [...item.querySelectorAll(":scope > :not(.time)")].map((part) => part.textContent).join(" | "));
+const shown = (name: FeedListName): string[] => [...list(name).children].map((item) => item.childElementCount === 0 ? item.textContent : [...item.querySelectorAll(":scope > :not(.time)")].map((part) => part.textContent).join(" | "));
 
 // A list 1000 pixels tall that shows 200 of them, since happy-dom lays
 // nothing out.
-function sized(name: "actions" | "logs"): HTMLOListElement {
+function sized(name: FeedListName): HTMLOListElement {
 	const element = list(name);
 
 	Object.defineProperty(element, "scrollHeight", { get: () => 1000 });
@@ -82,7 +86,7 @@ const showing = (): string[] => [...root.querySelectorAll<HTMLElement>(".feed-li
 
 describe("showFeed", () => {
 	test("shows Agent actions first, with a tab for each list", () => {
-		expect([...root.querySelectorAll(".tab")].map((found) => found.textContent)).toEqual(["Agent actions", "Logs"]);
+		expect([...root.querySelectorAll(".tab")].map((found) => found.textContent)).toEqual(["Agent actions", "Notes", "Logs"]);
 		expect(showing()).toEqual(["actions"]);
 		expect(tab("Agent actions").getAttribute("aria-selected")).toBe("true");
 	});
@@ -110,10 +114,33 @@ describe("showFeed", () => {
 		expect(shown("logs")).toEqual(["Turn 3"]);
 	});
 
-	test("leaves a note out of Logs", () => {
-		feed.add({ record: { time: TIME, level: "decisions", event: "plan", msg: "update_plan: Take the coast." } });
+	test("lists each note's kind and text in Notes, not in Logs", () => {
+		feed.add(note("plan", { tool: "update_plan", plan: "Take the coast." }));
+		feed.add(note("journal", { tool: "add_journal_entry", turn: 4, entry: "Met Rome." }));
+		feed.add(note("decision", { tool: "record_decision", turn: 4, decision: "Settle the coast.", reason: "Fish and a harbor.", id: 1 }));
+		feed.add(note("decision_result", { tool: "record_result", id: 1, result: "The city grew fast." }));
 
+		expect(shown("notes")).toEqual([
+			"Plan | Take the coast.",
+			"Journal | Met Rome.",
+			"Decision 1 | Settle the coast. | Because: Fish and a harbor.",
+			"Result of 1 | The city grew fast.",
+		]);
+		expect(list("notes").querySelector(".time")?.textContent).toBe(new Date(TIME).toLocaleTimeString("en-US"));
 		expect(shown("logs")).toEqual([]);
+	});
+
+	test("marks a note that wasn't saved with its failure", () => {
+		feed.add(note("decision", { tool: "record_decision", turn: 4, decision: "Settle the coast.", reason: "Fish." }, "Couldn't save your decision: disk full"));
+		feed.add(note("decision_result", { tool: "record_result", id: 4, result: "Took two cities." }, "No decision has the id 4."));
+		feed.add({ record: { ...note("plan", { tool: "update_plan", plan: "Take the coast." }).record, ok: false } });
+
+		expect(shown("notes")).toEqual([
+			"Decision | Settle the coast. | Because: Fish. | Not saved: Couldn't save your decision: disk full",
+			"Result of 4 | Took two cities. | Not saved: No decision has the id 4.",
+			"Plan | Take the coast. | Not saved: no reason given",
+		]);
+		expect([...list("notes").children].map((item) => item.classList.contains("failed"))).toEqual([true, true, true]);
 	});
 
 	test("marks warnings and errors in the logs", () => {
@@ -234,22 +261,28 @@ describe("showFeed", () => {
 		expect(showing()).toEqual(["actions"]);
 	});
 
-	test("shows Logs while the log leaves the actions out, with the reason, and the chosen tab after", () => {
-		const note = root.querySelector<HTMLElement>(".feed-note")!;
+	test("turns off each tab whose records the log leaves out, shows Logs with the reason, and the chosen tab after", () => {
+		const reason = root.querySelector<HTMLElement>(".feed-note")!;
 
+		tab("Notes").click();
 		feed.setStatus(runStatus({ logLevel: "info" }));
 
-		expect(tab("Agent actions").disabled).toBe(true);
+		expect([tab("Agent actions"), tab("Notes"), tab("Logs")].map((found) => found.disabled)).toEqual([true, true, false]);
 		expect(tab("Agent actions").title).toBe("The log level is info, which leaves out agent actions. Set logLevel to decisions or noisier in the config file to see them.");
-		expect(note.hidden).toBe(false);
-		expect(note.textContent).toBe(tab("Agent actions").title);
+		expect(tab("Notes").title).toBe("The log level is info, which leaves out the agent's notes. Set logLevel to decisions or noisier in the config file to see them.");
+		expect(reason.hidden).toBe(false);
+		expect(reason.textContent).toBe("The log level is info, which leaves out agent actions and the agent's notes. Set logLevel to decisions or noisier in the config file to see them.");
 		expect(showing()).toEqual(["logs"]);
+
+		feed.setStatus(runStatus({ logLevel: "error" }));
+
+		expect(tab("Logs").disabled).toBe(false);
 
 		feed.setStatus(runStatus({ logLevel: "debug" }));
 
-		expect(tab("Agent actions").disabled).toBe(false);
-		expect(note.hidden).toBe(true);
-		expect(showing()).toEqual(["actions"]);
+		expect(tab("Notes").disabled).toBe(false);
+		expect(reason.hidden).toBe(true);
+		expect(showing()).toEqual(["notes"]);
 	});
 
 	test("writes text, not markup, so a record can't add elements", () => {

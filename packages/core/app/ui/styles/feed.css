@@ -1,5 +1,5 @@
-/* The feed's frame: its tabs, its note, and the lists of agent actions and
-   log lines. docs/design/core/bridge-window/page/feed.md has it. */
+/* The feed's frame: its tabs, its note, and the lists of agent actions,
+   notes, and log lines. docs/design/core/bridge-window/page/feed.md has it. */
 
 #feed {
 	display: flex;
@@ -33,6 +33,10 @@
 	content: "No agent actions in this game yet.";
 }
 
+.feed-list.notes:empty::before {
+	content: "No notes in this game yet.";
+}
+
 .feed-list.logs:empty::before {
 	content: "No log lines in this game yet.";
 }
@@ -42,7 +46,8 @@
 	border-bottom: 1px solid rgb(154 163 181 / 15%);
 }
 
-.feed-list.actions li {
+.feed-list.actions li,
+.feed-list.notes li {
 	display: grid;
 	grid-template-columns: auto auto 1fr;
 	gap: 0 12px;
@@ -61,11 +66,14 @@
 	font-variant-numeric: tabular-nums;
 }
 
-.feed-list .tool {
+.feed-list .tool,
+.feed-list .kind {
 	color: var(--gold);
 }
 
-/* A failure goes under the reason. */
+/* A note's other lines, such as a decision's reason, and a failure go under
+   the first line of text. */
+.feed-list .text + .text,
 .feed-list .failure {
 	grid-column: 3;
 	color: var(--reached);

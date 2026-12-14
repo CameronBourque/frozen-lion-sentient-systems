@@ -1,21 +1,21 @@
-// The feed's frame: a tab for the agent actions and one for the log lines,
-// each with its list and its older pages, and Agent actions off while the log
-// leaves them out. docs/design/core/bridge-window/page/feed.md has the design.
+// The feed's frame: a tab for each of the feed's lists, with its older pages,
+// and a tab off while the log leaves its records out.
+// docs/design/core/bridge-window/page/feed.md has the design.
 
-import { FEED_SIZE, type FeedEntry, type FeedLists, type FeedPage, feedListOf, type RecordCursor } from "../../../bridge/src/control/feed-lists.js";
+import { FEED_LIST_NAMES, FEED_LISTS, FEED_SIZE, type FeedEntry, type FeedListName, type FeedLists, type FeedPage, feedListOf, type RecordCursor } from "../../../bridge/src/control/feed-lists.js";
 import type { RunStatus } from "../../../bridge/src/control/runs.js";
 import type { LogEventFields } from "../../../bridge/src/log-events.js";
-import { ACTION_LEVEL, writesLevel } from "../../../bridge/src/log-levels.js";
+import { LOG_LEVELS, type LogLevel, writesLevel } from "../../../bridge/src/log-levels.js";
 import type { LogRecord } from "../../../bridge/src/log.js";
 import { type BridgeRequest, read } from "./bridge.js";
 import { savedChoice } from "./saved.js";
 
-type ListName = keyof FeedLists;
-
 type ActionRecord = LogRecord & LogEventFields<"action">;
 
+type NoteEvent = typeof FEED_LISTS.notes.events[number];
+
 // replace sets the lists from a feed event, add takes a log event's entry,
-// and setStatus turns Agent actions on or off by the log level.
+// and setStatus turns each tab on or off by the log level.
 export interface FeedView {
 	replace(lists: FeedLists): void;
 	add(entry: FeedEntry): void;
@@ -48,6 +48,31 @@ function actionItem(document: Document, record: LogRecord): HTMLElement {
 	return item;
 }
 
+// Each note's kind, and its text, a line for each part.
+const NOTES: { [Name in NoteEvent]: (record: LogEventFields<Name>) => [kind: string, ...text: string[]] } = {
+	plan: ({ plan }) => ["Plan", plan],
+	journal: ({ entry }) => ["Journal", entry],
+	decision: ({ id, decision, reason }) => [id === undefined ? "Decision" : `Decision ${id}`, decision, `Because: ${reason}`],
+	decision_result: ({ id, result }) => [`Result of ${id}`, result],
+};
+
+// The time, the kind, and the text, and why the note wasn't saved when it
+// wasn't.
+function noteItem(document: Document, record: LogRecord): HTMLElement {
+	const { time, ok, failure } = record as LogRecord & LogEventFields<NoteEvent>;
+	const [kind, ...text] = NOTES[record.event as NoteEvent](record as never);
+	const item = document.createElement("li");
+
+	item.classList.toggle("failed", !ok);
+	item.append(timeElement(document, time), textElement(document, "span", "kind", kind), ...text.map((part) => textElement(document, "span", "text", part)));
+
+	if (!ok) {
+		item.append(textElement(document, "span", "failure", `Not saved: ${failure ?? "no reason given"}`));
+	}
+
+	return item;
+}
+
 // The words before a warning's or an error's message, as the console has them.
 const LEVEL_LABELS: Partial<Record<LogRecord["level"], string>> = { warn: "warning", error: "error" };
 
@@ -69,24 +94,28 @@ function logItem(document: Document, { time, level, msg }: LogRecord): HTMLEleme
 }
 
 interface ListSpec {
-	name: ListName;
+	name: FeedListName;
 	label: string;
+	// What the log leaves out while the tab is off.
+	records: string;
 	item: (document: Document, record: LogRecord) => HTMLElement;
 }
 
-// Each list's tab, in the order they show, and how it draws a record.
-const LISTS: ListSpec[] = [
-	{ name: "actions", label: "Agent actions", item: actionItem },
-	{ name: "logs", label: "Logs", item: logItem },
-];
+// Each list's tab and how it draws a record, in the order of the feed's lists.
+const LIST_TABS: Record<FeedListName, Omit<ListSpec, "name">> = {
+	actions: { label: "Agent actions", records: "agent actions", item: actionItem },
+	notes: { label: "Notes", records: "the agent's notes", item: noteItem },
+	logs: { label: "Logs", records: "log lines", item: logItem },
+};
 
-// The tab saved between launches is one of these, and Agent actions by default.
-const LIST_NAMES = LISTS.map(({ name }) => name) as [ListName, ...ListName[]];
+const LISTS: ListSpec[] = FEED_LIST_NAMES.map((name) => ({ name, ...LIST_TABS[name] }));
 
-const offReason = (level: string): string => `The log level is ${level}, which leaves out agent actions. Set logLevel to ${ACTION_LEVEL} or noisier in the config file to see them.`;
+const noisiest = (levels: LogLevel[]): LogLevel => LOG_LEVELS[Math.max(...levels.map((level) => LOG_LEVELS.indexOf(level)))];
+
+const offReason = (logLevel: LogLevel, off: ListSpec[]): string => `The log level is ${logLevel}, which leaves out ${off.map(({ records }) => records).join(" and ")}. Set logLevel to ${noisiest(off.map(({ name }) => FEED_LISTS[name].level))} or noisier in the config file to see them.`;
 
 // The route that gives a page of the list's records before a cursor.
-const recordsPath = (list: ListName, { file, offset }: RecordCursor): string => `/records?${new URLSearchParams({ list, file, offset: String(offset), count: String(FEED_SIZE) }).toString()}`;
+const recordsPath = (list: FeedListName, { file, offset }: RecordCursor): string => `/records?${new URLSearchParams({ list, file, offset: String(offset), count: String(FEED_SIZE) }).toString()}`;
 
 // One tab and its list. The list follows the newest record while the user
 // leaves it at the bottom, and a list that follows holds only the newest
@@ -244,22 +273,20 @@ function feedList(document: Document, { name, label, item }: ListSpec, request: 
 }
 
 // Draws the frame once, on the tab chosen last, which the page saves between
-// launches. A tab shows its list. While Agent actions is off, the frame shows
-// Logs and says why, and the tab chosen last shows again once it is back on.
+// launches, and Agent actions by default. A tab shows its list. While the
+// chosen tab is off, the frame shows Logs, which is never off, and says why,
+// and the chosen tab shows again once it is back on.
 export function showFeed(root: HTMLElement, request: BridgeRequest): FeedView {
 	const document = root.ownerDocument;
 	const tabs = document.createElement("div");
 	const note = textElement(document, "p", "feed-note", "");
 	const lists = LISTS.map((spec) => feedList(document, spec, request));
-	// The frame draws only the lists in LISTS, and drops the records of others.
-	const byName: Partial<Record<ListName, typeof lists[number]>> = Object.fromEntries(lists.map((list) => [list.name, list]));
-	// LISTS puts Agent actions first.
-	const actions = lists[0];
-	const saved = savedChoice("feed-tab", LIST_NAMES);
+	const byName = Object.fromEntries(lists.map((list) => [list.name, list])) as Record<FeedListName, typeof lists[number]>;
+	const saved = savedChoice("feed-tab", FEED_LIST_NAMES);
 	let chosen = saved.value;
 
 	const showChosen = (): void => {
-		const shown = actions.tab.disabled ? "logs" : chosen;
+		const shown = byName[chosen].tab.disabled ? "logs" : chosen;
 
 		for (const { name, tab, setShown } of lists) {
 			tab.setAttribute("aria-selected", String(name === shown));
@@ -284,14 +311,19 @@ export function showFeed(root: HTMLElement, request: BridgeRequest): FeedView {
 
 	return {
 		replace: (records) => lists.forEach(({ name, replace }) => replace(records[name])),
-		add: (entry) => byName[feedListOf(entry.record)]?.add(entry),
+		add: (entry) => byName[feedListOf(entry.record)].add(entry),
 		setStatus: ({ logLevel }) => {
-			const on = writesLevel(logLevel, ACTION_LEVEL);
+			const off = LISTS.filter(({ name }) => !writesLevel(logLevel, FEED_LISTS[name].level));
 
-			actions.tab.disabled = !on;
-			actions.tab.title = on ? "" : offReason(logLevel);
-			note.textContent = on ? "" : offReason(logLevel);
-			note.hidden = on;
+			for (const { name, tab } of lists) {
+				const spec = off.find((found) => found.name === name);
+
+				tab.disabled = spec !== undefined;
+				tab.title = spec === undefined ? "" : offReason(logLevel, [spec]);
+			}
+
+			note.textContent = off.length === 0 ? "" : offReason(logLevel, off);
+			note.hidden = off.length === 0;
 			showChosen();
 		},
 	};

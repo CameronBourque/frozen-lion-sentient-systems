@@ -1,9 +1,10 @@
 // The feed's lists, the list each record takes, and their size, for the bridge
-// and the window's page, which bundles it, as it imports only types.
+// and the window's page, which bundles it, as it imports only the levels.
 // docs/design/core/bridge-window/page/feed.md has the feed.
 
 import type { LogRecord } from "../log.js";
 import type { LogEventName } from "../log-events.js";
+import { ACTION_LEVEL, type LogLevel } from "../log-levels.js";
 
 // Where a record's line starts: its log file's name, and the byte offset of
 // the line in it. It names the record, so newer records don't move it.
@@ -24,14 +25,16 @@ export const FEED_LIST_NAMES = ["actions", "notes", "logs"] as const;
 
 export type FeedListName = typeof FEED_LIST_NAMES[number];
 
-// The events each list takes. The logs take every other record, so a record
-// of a new event shows somewhere.
-const LIST_EVENTS: Record<Exclude<FeedListName, "logs">, LogEventName[]> = {
-	actions: ["action"],
-	notes: ["plan", "journal", "decision", "decision_result"],
-};
+// The events each list takes, and the level that writes them, so the window
+// knows whether the log holds them. The logs take every other record, so a
+// record of a new event shows somewhere, at any level.
+export const FEED_LISTS = {
+	actions: { events: ["action"], level: ACTION_LEVEL },
+	notes: { events: ["plan", "journal", "decision", "decision_result"], level: ACTION_LEVEL },
+	logs: { events: [], level: "error" },
+} as const satisfies Record<FeedListName, { events: readonly LogEventName[]; level: LogLevel }>;
 
-const LIST_OF_EVENT = new Map<string, FeedListName>(Object.entries(LIST_EVENTS).flatMap(([list, events]) => events.map((event) => [event, list as FeedListName])));
+const LIST_OF_EVENT = new Map<string, FeedListName>(FEED_LIST_NAMES.flatMap((list) => FEED_LISTS[list].events.map((event) => [event, list])));
 
 export type FeedLists = Record<FeedListName, FeedEntry[]>;
 

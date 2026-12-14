@@ -5,8 +5,9 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { type Feed, type FeedEvent, createFeed } from "../../src/control/feed.js";
-import { FEED_SIZE, type FeedEntry, type FeedListName, type FeedPage, type RecordCursor } from "../../src/control/feed-lists.js";
+import { FEED_LIST_NAMES, FEED_LISTS, FEED_SIZE, type FeedEntry, type FeedListName, type FeedPage, type RecordCursor } from "../../src/control/feed-lists.js";
 import { Logger } from "../../src/log.js";
+import { LOG_EVENTS } from "../../src/log-events.js";
 
 let logger: Logger;
 
@@ -15,6 +16,14 @@ beforeEach(() => {
 });
 
 const events = (entries: FeedEntry[]): string[] => entries.map(({ record }) => record.event);
+
+test("each list's level is the level its events are written at", () => {
+	for (const name of FEED_LIST_NAMES) {
+		for (const event of FEED_LISTS[name].events) {
+			expect(LOG_EVENTS[event].level).toBe(FEED_LISTS[name].level);
+		}
+	}
+});
 
 describe("createFeed", () => {
 	test("keeps the agent actions and notes apart from the other records, oldest first", () => {
