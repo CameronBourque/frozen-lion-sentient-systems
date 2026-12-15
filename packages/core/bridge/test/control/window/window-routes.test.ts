@@ -110,5 +110,6 @@ test("applies a setup without save and leaves no key in the config file", async 
 	await call("POST", "/api-key", { provider: "openai", key: KEY });
 
 	expect((await call("POST", "/setup", CHOICE)).json).toMatchObject({ setup: "applied" });
-	expect(fs.readFileSync(file, "utf8")).toBe(CONFIG_FILE);
+	// Only the window's choice of the connection is saved.
+	expect(fs.readFileSync(file, "utf8")).toBe(`${CONFIG_FILE}connection: agent\n`);
 });

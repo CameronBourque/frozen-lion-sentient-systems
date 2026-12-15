@@ -5,7 +5,7 @@ import { randomBytes, timingSafeEqual } from "node:crypto";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { z } from "zod";
-import { EFFORTS, PROVIDER_NAMES } from "../../config.js";
+import { CONNECTION_KINDS, EFFORTS, PROVIDER_NAMES } from "../../config.js";
 import { describeIssues } from "../../errors.js";
 import type { Logger } from "../../log.js";
 import { SIGN_IN_CHOICES } from "../../model/providers/provider.js";
@@ -47,7 +47,7 @@ const SETUP_BODY = z.strictObject({
 	save: z.boolean().optional(),
 });
 const API_KEY_BODY = z.strictObject({ provider: z.enum(PROVIDER_NAMES), key: z.string() });
-const CONNECTION_BODY = z.strictObject({ kind: z.enum(["agent", "mcp"]) });
+const CONNECTION_BODY = z.strictObject({ kind: z.enum(CONNECTION_KINDS) });
 const SIGN_IN_BODY = z.strictObject({ provider: z.enum(PROVIDER_NAMES), keep: z.boolean() });
 // A query's values are text, so the numbers are read from it.
 const RECORDS_QUERY = z.strictObject({
@@ -194,7 +194,7 @@ function controlRoutes(control: ControlCalls, feed: Feed): Record<string, Route>
 		"GET /models": read(LISTED_QUERY, (listed) => control.modelOptions(listed)),
 		"POST /setup": command(control, SETUP_BODY, ({ save = false, ...choice }) => control.applySetup(choice, { save })),
 		"POST /api-key": command(control, API_KEY_BODY, ({ provider, key }) => control.setApiKey(provider, key)),
-		"POST /connection": command(control, CONNECTION_BODY, ({ kind }) => control.connect(kind)),
+		"POST /connection": command(control, CONNECTION_BODY, ({ kind }) => control.connect(kind, { save: true })),
 		"POST /main-menu": command(control, NO_BODY, () => control.toMainMenu()),
 		"POST /sign-in": command(control, SIGN_IN_BODY, (body) => startSignIn(control, body)),
 		"POST /start": command(control, NO_BODY, () => void control.start()),

@@ -3,7 +3,8 @@
 // docs/design/core/bridge-window/page/header.md has the design.
 
 import type { ActionName } from "../../../bridge/src/control/actions.js";
-import type { ConnectionKind, RunStatus } from "../../../bridge/src/control/runs.js";
+import type { ConnectionKind } from "../../../bridge/src/config.js";
+import type { RunStatus } from "../../../bridge/src/control/runs.js";
 import { actionButton } from "./action-button.js";
 import { type BridgeRequest, post } from "./bridge.js";
 

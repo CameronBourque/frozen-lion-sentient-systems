@@ -5,7 +5,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import { type Config, DEFAULT_JOURNAL_ENTRIES, DEFAULT_LIMITS, DEFAULT_MCP_PORT, EFFORTS, KEY_VARIABLES, type Limits, type ModelSetting, PROVIDER_NAMES, type Provider, SCHEMA_VERSION, migrateConfig, parseConfig, withEnvironmentKeys, withLimits, withModel, withValues } from "./config.js";
+import type { Config, ConnectionKind, Limits, ModelSetting, Provider } from "./config.js";
+import { DEFAULT_JOURNAL_ENTRIES, DEFAULT_LIMITS, DEFAULT_MCP_PORT, EFFORTS, KEY_VARIABLES, PROVIDER_NAMES, SCHEMA_VERSION, migrateConfig, parseConfig, withEnvironmentKeys, withLimits, withModel, withValues } from "./config.js";
 import { replaceFile } from "./files/replace-file.js";
 import { DEFAULT_LOG_LEVEL } from "./log.js";
 import { LOG_LEVELS } from "./log-levels.js";
@@ -57,6 +58,11 @@ model:
 # sign in again on each start. With false, you sign in on each start. The bridge asks the first
 # time you sign in, and saves your answer here. "" is not asked yet.
 keepPlanSignIn: ""
+
+# Who plays the turns: "agent", the built-in agent, or "mcp", an MCP client that you prompt. The
+# bridge saves each choice on its Main menu here, and opens on it at the next start. "" opens on the
+# Main menu.
+connection: ""
 
 # The port where the bridge serves its MCP tools while you choose MCP, for Claude Code and the
 # MCP Inspector. Change it if another program uses it.
@@ -207,6 +213,12 @@ export function saveKeepPlanSignIn(file: string, keep: boolean): string | undefi
 	const error = editConfig(file, (text) => withValues(text, [[["keepPlanSignIn"], keep]]));
 
 	return error === undefined ? undefined : `Couldn't save whether to keep the plan's sign-in to ${file}, so the bridge will ask again next time: ${error}`;
+}
+
+export function saveConnection(file: string, kind: ConnectionKind): string | undefined {
+	const error = editConfig(file, (text) => withValues(text, [[["connection"], kind]]));
+
+	return error === undefined ? undefined : `Couldn't save the connection to ${file}, so the next start opens on the one saved before: ${error}`;
 }
 
 // A warning when the saved run mode is API key and no provider has a key. A

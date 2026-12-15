@@ -101,6 +101,16 @@ const NO_MODEL: ModelSetting = { mode: "api-key", provider: "", id: "", effort: 
 // computer. Only true saves the plan's tokens to disk.
 const KEEP_PLAN_SIGN_IN = z.union([z.literal(""), z.boolean()], { error: 'Write true, false, or "" for not asked yet, with no quotes around true or false' }).default("");
 
+// Who plays the turns: the built-in agent, or an MCP client that the user
+// prompts.
+export const CONNECTION_KINDS = ["agent", "mcp"] as const;
+
+export type ConnectionKind = typeof CONNECTION_KINDS[number];
+
+// Blank until a connection is first chosen, so the first launch asks on the
+// Main menu.
+const SAVED_CONNECTION = z.enum(["", ...CONNECTION_KINDS]).default("");
+
 // A late-game turn moves many units and runs many cities, so the actions per
 // turn leave room for it. There is no spending limit until the user sets one.
 export const DEFAULT_LIMITS = {
@@ -145,6 +155,7 @@ const CONFIG = z.strictObject({
 	providers: z.partialRecord(z.enum(PROVIDER_NAMES), PROVIDER).default({}),
 	model: MODEL.default(NO_MODEL),
 	keepPlanSignIn: KEEP_PLAN_SIGN_IN,
+	connection: SAVED_CONNECTION,
 	// Where the MCP connection serves the MCP tools.
 	mcpPort: z.int().min(1).max(65535).default(DEFAULT_MCP_PORT),
 	// How many of the newest journal entries each turn's prompt holds.

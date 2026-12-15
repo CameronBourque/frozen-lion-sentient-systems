@@ -1,7 +1,7 @@
 // Which front end drives the control layer: the console's keys, the bridge
 // window, or nothing. docs/design/core/bridge-window/launch.md has the design.
 
-import type { ConnectionKind } from "./runs.js";
+import type { ConnectionKind } from "../config.js";
 
 // asks says whether the picker asks in the terminal. keys says whether the
 // console reads keys. exitAfterStop says whether a stop exits the bridge.

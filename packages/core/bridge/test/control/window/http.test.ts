@@ -190,8 +190,8 @@ describe("startControlHttp", () => {
 		["/use-config-value", { name: "costPerSession" }, "useConfigValue", ["costPerSession"]],
 		["/use-config-value", { name: "turnsPerSession" }, "useConfigValue", ["turnsPerSession"]],
 		["/api-key", { provider: "openai", key: "sk-test" }, "setApiKey", ["openai", "sk-test"]],
-		["/connection", { kind: "mcp" }, "connect", ["mcp"]],
-		["/connection", { kind: "agent" }, "connect", ["agent"]],
+		["/connection", { kind: "mcp" }, "connect", ["mcp", { save: true }]],
+		["/connection", { kind: "agent" }, "connect", ["agent", { save: true }]],
 		["/main-menu", undefined, "toMainMenu", []],
 	] as const)("calls the control layer for POST %s with %j, and replies with the status", async (path, body, name, args) => {
 		const reply = await post(path, body);

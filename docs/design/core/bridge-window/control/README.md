@@ -24,7 +24,7 @@ The control layer has these calls:
 
   The model says whether it has a price, for the [cost limits](limits.md#limit-rows). The status also names the noisiest [log level](../../bridge/logs.md) the logger writes, so a front end knows whether the log holds the agent actions.
 - `ready()`, which marks the front end attached, as the [session](session.md) describes,
-- `connect(kind)`, which chooses the built-in agent or MCP, and `toMainMenu()`, which chooses neither, as the [connection](session.md#connection) describes,
+- `connect(kind, { save })`, which chooses the built-in agent or MCP, and `toMainMenu()`, which chooses neither, as the [connection](session.md#connection) describes,
 - `applySetup(choice, { save })`, which checks a [setup choice](../../picker/setup-module.md#check) and applies it for the next start, as the [applied setup](setup.md#applied-setup) describes,
 - `setupOptions()` and `signInOptions({ mode, provider })`, which give the menus and the form the [setup module's](../../picker/setup-module.md) run modes, providers, and sign-ins,
 - `keepSignIn()`, the saved answer to keeping a plan's [sign-in](setup.md#sign-in), and `savedSetup()`, the config file's model, which the setup form starts on with no setup applied,

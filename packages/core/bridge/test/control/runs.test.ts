@@ -130,7 +130,7 @@ function control(options: Options = {}): { control: ReturnType<typeof createCont
 	}
 
 	if (connection !== "none") {
-		runs.connect(connection);
+		runs.connect(connection, { save: false });
 	}
 
 	return { control: runs, exit, context };
@@ -706,12 +706,40 @@ describe("connection", () => {
 
 		runs.onStatus(({ connection }) => connections.push(connection));
 
-		expect(runs.connect("mcp")).toEqual({ ok: true });
-		expect(runs.connect("mcp")).toEqual({ ok: true });
-		expect(runs.connect("agent")).toEqual({ ok: true });
+		expect(runs.connect("mcp", { save: false })).toEqual({ ok: true });
+		expect(runs.connect("mcp", { save: false })).toEqual({ ok: true });
+		expect(runs.connect("agent", { save: false })).toEqual({ ok: true });
 		expect(runs.toMainMenu()).toEqual({ ok: true });
 		expect(connections).toEqual(["mcp", "agent", "none"]);
 		expect(info).toHaveBeenCalledWith("connection", expect.any(String), { connection: "mcp" });
+	});
+
+	test("saves each choice with save, keeping the file's comments, and the Main menu keeps it", () => {
+		const { control: runs, context } = control({ connection: "none" });
+		const file = context.started.path;
+
+		fs.writeFileSync(file, "# Who plays.\nconnection: \"\"\n");
+		runs.connect("mcp", { save: true });
+		runs.toMainMenu();
+
+		expect(fs.readFileSync(file, "utf8")).toBe("# Who plays.\nconnection: \"mcp\"\n");
+		expect(context.started.config.connection).toBe("mcp");
+
+		runs.connect("agent", { save: false });
+
+		expect(fs.readFileSync(file, "utf8")).toBe("# Who plays.\nconnection: \"mcp\"\n");
+	});
+
+	test("warns when the choice can't be saved, and still switches", () => {
+		const warn = vi.spyOn(logger, "warn");
+		const { control: runs, context } = control({ connection: "none" });
+
+		context.started.path = path.join(root, "missing", "sentient-systems.yaml");
+
+		expect(runs.connect("agent", { save: true })).toEqual({ ok: true });
+		expect(runs.status().connection).toBe("agent");
+		expect(context.started.config.connection).toBe("");
+		expect(warn).toHaveBeenCalledWith("connection_warning", expect.stringMatching(/^Couldn't save the connection to .*, so the next start opens on the one saved before: /));
 	});
 
 	test("the Main menu keeps the applied setup for the next built-in agent", async () => {
@@ -722,7 +750,7 @@ describe("connection", () => {
 
 		expect(runs.status()).toMatchObject({ setup: "applied", actions: { start: { acts: false, reason: "No connection is chosen" } } });
 
-		runs.connect("agent");
+		runs.connect("agent", { save: false });
 
 		expect(runs.status()).toMatchObject({ setup: "applied", model: { id: "model-a" }, actions: { start: { acts: true } } });
 	});
@@ -733,7 +761,7 @@ describe("connection", () => {
 		await runs.start();
 		hold(runs);
 
-		expect(runs.connect("mcp")).toEqual({ ok: false, errors: ["A run plays"] });
+		expect(runs.connect("mcp", { save: false })).toEqual({ ok: false, errors: ["A run plays"] });
 		expect(runs.toMainMenu()).toEqual({ ok: false, errors: ["A run plays"] });
 		expect(runs.status().connection).toBe("agent");
 		await runs.stop("x was pressed");
@@ -741,7 +769,7 @@ describe("connection", () => {
 
 	test("refuses the Main menu while it is open, and a switch while launching", () => {
 		expect(control({ connection: "none" }).control.toMainMenu()).toEqual({ ok: false, errors: ["No connection is chosen"] });
-		expect(control({ connection: "none", ready: false }).control.connect("agent")).toEqual({ ok: false, errors: ["The bridge is starting"] });
+		expect(control({ connection: "none", ready: false }).control.connect("agent", { save: false })).toEqual({ ok: false, errors: ["The bridge is starting"] });
 	});
 
 	test("with MCP, refuses the limits and the setup with the reason", async () => {
@@ -761,9 +789,9 @@ describe("MCP server", () => {
 		const states: RunStatus["mcpServer"][] = [];
 
 		runs.onStatus(({ mcpServer }) => states.push(mcpServer));
-		runs.connect("mcp");
+		runs.connect("mcp", { save: false });
 		await vi.waitFor(() => expect(runs.status().mcpServer).toEqual(SERVING));
-		runs.connect("agent");
+		runs.connect("agent", { save: false });
 		await vi.waitFor(() => expect(close).toHaveBeenCalledOnce());
 
 		expect(states).toEqual([{ state: "starting" }, SERVING, { state: "off" }]);
@@ -775,7 +803,7 @@ describe("MCP server", () => {
 
 		await vi.waitFor(() => expect(runs.status().mcpServer).toEqual({ state: "failed", reason: "Port 3000 is taken" }));
 		runs.toMainMenu();
-		runs.connect("mcp");
+		runs.connect("mcp", { save: false });
 		await vi.waitFor(() => expect(runs.status().mcpServer).toEqual(SERVING));
 	});
 

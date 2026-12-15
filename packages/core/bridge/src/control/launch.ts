@@ -30,7 +30,7 @@ export async function launch({ front, control, endTurnOnly, connect, setUp, read
 	}
 
 	if (front.connection !== undefined) {
-		control.connect(front.connection);
+		control.connect(front.connection, { save: false });
 	}
 
 	if (front.asks && !(await setUp())) {

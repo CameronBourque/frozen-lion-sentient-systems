@@ -2,7 +2,7 @@
 // menu and the Connection frame.
 // docs/design/core/bridge-window/page/screens.md has the design.
 
-import type { ConnectionKind } from "../../../bridge/src/control/runs.js";
+import type { ConnectionKind } from "../../../bridge/src/config.js";
 
 interface ConnectionChoice {
 	kind: ConnectionKind;

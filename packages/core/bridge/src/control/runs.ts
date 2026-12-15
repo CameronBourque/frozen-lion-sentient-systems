@@ -8,10 +8,10 @@ import { type Spend, describeSpend, spendWarnings } from "../agents/spend.js";
 import { type TurnSignal, turnSignal } from "../agents/turn-signal.js";
 import type { ModelWait } from "../agents/loop.js";
 import { resync } from "../connect.js";
-import type { ModelSetting, Provider } from "../config.js";
+import type { ConnectionKind, ModelSetting, Provider } from "../config.js";
 import type { CoreEvent } from "../events.js";
 import type { Knowledge } from "../knowledge.js";
-import { type StartResult, saveApiKey, saveLimits, saveModel } from "../load-config.js";
+import { type StartResult, saveApiKey, saveConnection, saveLimits, saveModel } from "../load-config.js";
 import type { Logger } from "../log.js";
 import type { LogLevel } from "../log-levels.js";
 import type { MemorySource } from "../mcp/context.js";
@@ -57,9 +57,7 @@ export type BridgeSession = "launching" | "ready" | "quitting";
 // Connected between the tuner's handshake and the next disconnect.
 export type GameLink = "connected" | "disconnected";
 
-// Who plays the turns: the built-in agent, or an MCP client. none while the
-// Main menu asks.
-export type ConnectionKind = "agent" | "mcp";
+// none while the Main menu asks.
 export type Connection = ConnectionKind | "none";
 
 // The last sign-in to a plan: waiting while it runs, which may wait on the
@@ -113,12 +111,13 @@ export type ApplySetupResult =
 // their choices, apiKey the key that a provider plays on, and keepSignIn the
 // saved answer to keeping a plan's sign-in, and savedSetup the config file's
 // model. modelOptions reads from the lists that applySetup checks against too.
-// connect chooses who plays the turns, and toMainMenu chooses none, and both
-// keep the applied setup. applySetup checks a choice and applies it for the
-// next start, and saves its model to the config file with save, and its
-// provider's held key. setApiKey holds a key for the session, as the setup
-// action allows. setLimits saves its values with save. signIn saves keep to the
-// config file, then signs in to the provider's plan. It refuses before it
+// connect chooses who plays the turns, and saves the choice to the config file
+// with save, and toMainMenu chooses none, and both keep the applied setup.
+// applySetup checks a choice and applies it for the next start, and saves its
+// model to the config file with save, and its provider's held key. setApiKey
+// holds a key for the session, as the setup action allows. setLimits saves its
+// values with save. signIn saves keep to the config file, then signs in to the
+// provider's plan. It refuses before it
 // waits, and logs why a sign-in that ran failed. start plays the applied setup.
 // pause holds a run that plays, and resume plays a paused one on. stop resolves
 // once the run has stopped. quit stops the run, then exits the bridge. onEvent
@@ -129,7 +128,7 @@ export type ApplySetupResult =
 export interface Control extends Pick<SessionLimits, "useConfigValue"> {
 	setLimits: (changes: LimitChanges, options: { save: boolean }) => ControlResult;
 	ready: () => void;
-	connect: (kind: ConnectionKind) => ControlResult;
+	connect: (kind: ConnectionKind, options: { save: boolean }) => ControlResult;
 	toMainMenu: () => ControlResult;
 	start: () => Promise<void>;
 	stop: (reason: string) => Promise<void>;
@@ -583,10 +582,23 @@ export function createControl(context: ControlContext): Control {
 		return result;
 	};
 
-	// Sets the connection while its action acts. A choice of the one that is
-	// already chosen changes nothing. The MCP server starts with MCP and
-	// closes when the connection leaves it, and its change sends the status.
-	const choose = (action: ActionName, next: Connection): ControlResult => {
+	// A save that fails still switches, for this session only. The Main menu
+	// saves nothing, so the next launch opens on the last connection chosen.
+	const saveChosen = (kind: ConnectionKind): void => {
+		const error = saveConnection(started.path, kind);
+
+		if (error === undefined) {
+			config.connection = kind;
+		} else {
+			logger.warn("connection_warning", error);
+		}
+	};
+
+	// Sets the connection while its action acts, and calls save after a
+	// switch. A choice of the one that is already chosen changes nothing. The
+	// MCP server starts with MCP and closes when the connection leaves it, and
+	// its change sends the status.
+	const choose = (action: ActionName, next: Connection, save?: () => void): ControlResult => {
 		const now = actionNow(action);
 
 		if (!now.acts) {
@@ -598,6 +610,8 @@ export function createControl(context: ControlContext): Control {
 
 			connection = next;
 			logger.info("connection", CONNECTION_LINES[next], { connection: next });
+
+			save?.();
 
 			if (next === "mcp") {
 				void server.start();
@@ -611,7 +625,7 @@ export function createControl(context: ControlContext): Control {
 		return { ok: true };
 	};
 
-	const connect = (kind: ConnectionKind): ControlResult => choose("connect", kind);
+	const connect: Control["connect"] = (kind, { save }) => choose("connect", kind, save ? () => saveChosen(kind) : undefined);
 
 	const toMainMenu = (): ControlResult => choose("main-menu", "none");
 

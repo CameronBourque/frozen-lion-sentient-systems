@@ -30,6 +30,7 @@ describe("parseConfig", () => {
 			"  id: some-model",
 			"  effort: high",
 			"keepPlanSignIn: true",
+			"connection: agent",
 			"mcpPort: 5000",
 			"journalEntries: 4",
 			"limits:",
@@ -51,6 +52,7 @@ describe("parseConfig", () => {
 				providers: { anthropic: { apiKey: "key-a" }, openai: { apiKey: "key-b" } },
 				model: { mode: "api-key", provider: "openai", id: "some-model", effort: "high", price: NO_PRICE },
 				keepPlanSignIn: true,
+				connection: "agent",
 				mcpPort: 5000,
 				journalEntries: 4,
 				limits: { retriesPerAction: 2, actionsPerTurn: 40, turnMinutes: 2.5, turnsPerSession: 20, tokensPerTurn: 50000, tokensPerSession: -1, costPerTurn: 0.5, costPerSession: 10 },
@@ -61,7 +63,7 @@ describe("parseConfig", () => {
 	test("fills in the defaults for a file with only the schema version", () => {
 		expect(parseConfig("schemaVersion: 2")).toEqual({
 			ok: true,
-			config: { schemaVersion: 2, logLevel: "decisions", providers: {}, model: NO_MODEL, keepPlanSignIn: "", mcpPort: DEFAULT_MCP_PORT, journalEntries: DEFAULT_JOURNAL_ENTRIES, limits: DEFAULT_LIMITS },
+			config: { schemaVersion: 2, logLevel: "decisions", providers: {}, model: NO_MODEL, keepPlanSignIn: "", connection: "", mcpPort: DEFAULT_MCP_PORT, journalEntries: DEFAULT_JOURNAL_ENTRIES, limits: DEFAULT_LIMITS },
 		});
 	});
 
@@ -114,6 +116,12 @@ describe("parseConfig", () => {
 		expect(parseConfig("schemaVersion: 2\nmodel:\n  price:\n    input: 0")).toMatchObject({ ok: true, config: { model: { price: { input: 0 } } } });
 		expect(errorsFor("schemaVersion: 2\nmodel:\n  price:\n    input: \"3\"")).toEqual(["model.price.input: Write -1 for no price, or a dollar amount of 0 or more, with no quotes"]);
 		expect(errorsFor("schemaVersion: 2\nmodel:\n  price:\n    output: -2")[0]).toMatch(/^model\.price\.output: /);
+	});
+
+	test("reads the connection as agent, mcp, or blank, and names any other value", () => {
+		expect(parseConfig("schemaVersion: 2\nconnection: mcp")).toMatchObject({ ok: true, config: { connection: "mcp" } });
+		expect(parseConfig("schemaVersion: 2")).toMatchObject({ ok: true, config: { connection: "" } });
+		expect(errorsFor("schemaVersion: 2\nconnection: none")[0]).toMatch(/^connection: /);
 	});
 
 	test("reads keepPlanSignIn as true, false, or blank, and names any other value", () => {
@@ -276,7 +284,7 @@ describe("withModel", () => {
 });
 
 describe("withEnvironmentKeys", () => {
-	const BASE = { schemaVersion: 2, logLevel: "decisions", model: NO_MODEL, keepPlanSignIn: "", mcpPort: DEFAULT_MCP_PORT, journalEntries: DEFAULT_JOURNAL_ENTRIES, limits: DEFAULT_LIMITS } as const;
+	const BASE = { schemaVersion: 2, logLevel: "decisions", model: NO_MODEL, keepPlanSignIn: "", connection: "", mcpPort: DEFAULT_MCP_PORT, journalEntries: DEFAULT_JOURNAL_ENTRIES, limits: DEFAULT_LIMITS } as const;
 
 	test("fills a blank or missing key from its variable", () => {
 		const config = { ...BASE, providers: { anthropic: { apiKey: "" } } };
