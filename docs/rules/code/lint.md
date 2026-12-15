@@ -12,7 +12,10 @@ What `npm run lint` checks, and the scripts it runs. Part of the [code rules](RE
 
   The bridge's scripts, the repo's scripts, the bridge window's page in `packages/core/app/ui/src/`, and `test/contract.test.ts` count as importers too. Other tests don't, so an export that only tests import fails.
 
-  Some exports stay with no importer, each with its reason in the script's allow list: `src/agents/prompt.ts`, which the agent loop will call, and `src/model/menu.ts`, whose parts `askMenu` splits from the terminal.
+  Some exports stay with no importer, each with its reason in the script's allow list:
+  - `src/agents/prompt.ts`, which the agent loop will call,
+  - `src/model/menu.ts`, whose parts `askMenu` splits from the terminal,
+  - `layoutScreen` in `src/control/console/layout.ts`, which the full-screen console will draw.
 
   It reads imports with regexes, so it fails on a form it can't read. In `src/`, write each import on one line, use no dynamic `import()`, and export only declarations, with no `export { … }`, `export * from`, or `export default`.
 - These scripts and `scripts/check-docs/` list and read the repo's files through `scripts/repo-files/`. Each entry file holds only its file patterns and its check. Lint runs each script with its own `node` call, so a failure names its script.

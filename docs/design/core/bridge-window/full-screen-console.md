@@ -18,13 +18,23 @@ The key table, the menus, and the status come from one place in `src/control/con
 
 ## Layout
 
+`statusScreen` in `src/control/console/console.ts` gives both renderers the status's part of the screen: the header's lines and a label for each key that acts. The line console prints them as [console.md](console.md#status-line-and-keys) shows, with the keys on one line.
+
 The full-screen console draws the screen from top to bottom:
 
-- the header, the status lines, as [console.md](console.md#status-line-and-keys) prints them,
-- the pane, which fills the rows between the header and the footer with the newest lines,
-- the footer, one row with the keys that act in the phase, from the status's `actions`.
+- the header, the status line and the spend line,
+- the pane, which fills the rows between the header and the footer,
+- the footer, the keys that act in the phase, from the status's `actions`.
 
-A pure function lays out the rows from the screen and the terminal's size, so the tests check the rows with no terminal. It wraps each line to the width itself with `wrapLine` in `src/console-width.ts`, which measures each character's width, so a wide character never pushes a row past the edge.
+`layoutScreen` in `src/control/console/layout.ts` lays out the rows from the screen and the terminal's size, so the tests check the rows with no terminal:
+
+- It gives exactly one row for each of the terminal's rows, so each draw covers the whole screen.
+- The pane shows the newest log lines from its bottom, with blank rows above when there are too few. A question's drawing starts at the pane's top instead, and is cut at its bottom.
+- The footer packs the keys into rows and breaks only between keys, so a narrow terminal gives it more rows and hides no key. A key wider than a row wraps on its own.
+- When the header and the footer leave no room for the pane, the rows keep the footer, so the keys still show.
+- Each row keeps its line's level, so the full screen colours warnings and errors as it draws them, since it writes every row to one output.
+
+It splits each line at its line breaks, and wraps each part to the width itself with `wrapLine` in `src/console-width.ts`, which measures each character's width, so a wide character never pushes a row past the edge.
 
 A character is a grapheme, split by `Intl.Segmenter`, so an emoji joined from several code points or a letter with its accent is one character. Its width is 2 columns for East Asian wide and full-width characters and emoji, 0 for marks and control characters with no letter, and 1 for the rest.
 
@@ -89,6 +99,8 @@ When the terminal is too narrow for every part, the header drops parts from the 
 | Decision | Reason |
 | --- | --- |
 | Character widths come from a short table of East Asian wide ranges and the emoji properties, with no width package | No regular expression property gives the East Asian width, and the wide ranges outside the emoji are fixed blocks. A package is more than a few tested lines need |
+| The footer breaks between keys, and keeps them all | A label split across rows reads as two keys. A key left off would act with nothing to show it |
+| Rows keep their level, and colour comes after the layout | `wrapLine` measures text, so an escape code in a row would count as columns. The full screen can't send warnings to stderr, which would draw over the alternate screen, so the colour is what sets them apart |
 | The bridge draws the screen itself with ANSI escape codes, with no TUI library | Ink renders with React, which the CommonJS executable bundle would carry for one screen. blessed is unmaintained. The layout is one pure function, small to write and test |
 | The screen's status comes from the control layer, and only the log lines are kept in the console | The control layer already holds the status and announces each change. A copy could fall out of step, and the header lays out its parts at the terminal's width, so lines formatted ahead don't fit |
 | One screen, drawn by two renderers | The full-screen console and the line console show the same header, lines, and keys. Keys or menus kept in each would drift, so `--plain` could offer a key the full screen doesn't |

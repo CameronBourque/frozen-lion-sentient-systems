@@ -176,7 +176,7 @@ function spendLine({ limits }: StatusSummary): string {
 
 // What the status shows on the screen: the header's lines, and a label for
 // each key that acts and has one. Each renderer lays them out its own way.
-interface StatusScreen {
+export interface StatusScreen {
 	header: string[];
 	keys: string[];
 }
@@ -188,7 +188,8 @@ function statusScreen(status: RunStatus): StatusScreen {
 	return { header: [statusLine(summary), spendLine(summary)], keys };
 }
 
-const KEY_GAP = "   ";
+// The space between keys on a key line.
+export const KEY_GAP = "   ";
 
 // The header, then the keys on one line after a blank line. Enter always acts,
 // so the key line is never empty.

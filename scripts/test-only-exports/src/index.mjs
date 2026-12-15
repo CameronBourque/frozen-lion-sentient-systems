@@ -13,6 +13,8 @@ const ALLOWED = {
 	[`${SRC}/agents/prompt.ts`]: ["*"],
 	// askMenu needs a terminal, so its tests call the parts that don't.
 	[`${SRC}/model/menu.ts`]: ["*"],
+	// The full-screen console will draw its rows.
+	[`${SRC}/control/console/layout.ts`]: ["layoutScreen"],
 };
 
 // The bridge's scripts, the repo's scripts, and the bridge window's page count
