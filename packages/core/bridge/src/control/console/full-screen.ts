@@ -31,15 +31,15 @@ export interface ScreenOutput {
 	size: () => ScreenSize;
 }
 
-// drawing opens a question's drawing in the pane, and redraw draws the screen
-// again, such as for Enter. leave gives the terminal its
-// normal screen back, once. close leaves too, then prints the last status
-// lines and the lines after, once, since the alternate screen took the log
-// lines with it. An uncaught error leaves first, so its message prints on the
-// normal screen, and the exit closes after.
+// drawing opens a question's drawing in the pane. showLog gives the pane back
+// to the log lines, once the console's keys are read again. leave gives the
+// terminal its normal screen back, once. close leaves too, then prints the
+// last status lines and the lines after, once, since the alternate screen
+// took the log lines with it. An uncaught error leaves first, so its message
+// prints on the normal screen, and the exit closes after.
 export interface FullScreen {
 	drawing: () => Drawing;
-	redraw: () => void;
+	showLog: () => void;
 	leave: () => void;
 	close: (after: string[]) => void;
 }
@@ -61,10 +61,14 @@ const screenText = (rows: PaneLine[]): string => rows.map((row, index) => `\x1b[
 
 // Enters the alternate screen and draws the pane's log lines, the status's
 // header, and its keys, again on each new line and each status change. A
-// question's drawing takes the pane while it is open, and the footer shows no
-// keys then, since the question reads them.
+// question's drawing takes the pane, and the footer shows no keys, since the
+// question reads them. A closed question stays until the next one draws over
+// it or showLog, so the log lines don't flash between the questions of a
+// menu, even while the next one loads.
 export function openFullScreen(pane: Pick<ConsolePane, "lines" | "onLine">, control: Pick<Control, "status" | "onStatus">, output: ScreenOutput): FullScreen {
 	const drawings: { lines: string[] }[] = [];
+	// The drawing in the pane, or undefined for the log lines.
+	let shown: { lines: string[] } | undefined;
 	let open = true;
 	let closed = false;
 
@@ -75,7 +79,6 @@ export function openFullScreen(pane: Pick<ConsolePane, "lines" | "onLine">, cont
 			return;
 		}
 
-		const shown = drawings.at(-1);
 		const { header, keys } = statusScreen(control.status());
 		const body: PaneBody = shown === undefined ? { kind: "log", lines: pane.lines() } : { kind: "drawing", lines: shown.lines };
 
@@ -104,15 +107,28 @@ export function openFullScreen(pane: Pick<ConsolePane, "lines" | "onLine">, cont
 			return {
 				draw: (lines) => {
 					drawing.lines = lines;
+					shown = drawing;
 					draw();
 				},
+				// A drawing under this one shows again, such as a menu whose
+				// question closes.
 				close: () => {
 					drawings.splice(drawings.indexOf(drawing), 1);
-					draw();
+
+					const under = drawings.at(-1);
+
+					if (under !== undefined) {
+						shown = under;
+						draw();
+					}
 				},
 			};
 		},
-		redraw: draw,
+		// An open drawing keeps the pane.
+		showLog: () => {
+			shown = drawings.at(-1);
+			draw();
+		},
 		leave,
 		close: (after) => {
 			leave();

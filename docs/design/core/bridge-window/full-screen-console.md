@@ -45,7 +45,9 @@ An ambiguous-width character, such as U+2019, is 1 column, as Windows Terminal a
 Each question opens a drawing with `drawing()` on the `Terminal` in `src/model/menu.ts`. It shows its lines with the drawing's `draw(lines)` on each key, and ends it with `close()` once it is answered, so the menus never move the cursor themselves:
 
 - **Line console.** `lineDrawing` holds the console's other lines from the start, and `draw` draws over the last drawing, up to its first row, then clears below. `close` releases the held lines.
-- **Full-screen console.** `draw` puts the lines in the pane in place of the log lines, and `close` brings the log lines back. While a drawing is open, the footer shows no keys, since the question reads them. When drawings nest, the pane shows the newest one, and the one under it once it closes.
+- **Full-screen console.** `draw` puts the lines in the pane in place of the log lines. While a question shows, the footer shows no keys, since the question reads them. When drawings nest, the pane shows the newest one, and the one under it once it closes.
+
+  A `close` leaves the question in the pane until the next one draws over it. The log lines and the keys come back with `showLog`, once the console's key reader takes the keys again.
 
 `menuLines` and `textLines` already give their lines with no terminal, so the menus and the text question keep their code. The picker, the **Limits** menu, and the text question draw in the pane with no change to the code that asks.
 
@@ -108,6 +110,7 @@ When the terminal is too narrow for every part, the header drops parts from the 
 | The screen's status comes from the control layer, and only the log lines are kept in the console | The control layer already holds the status and announces each change. A copy could fall out of step, and the header lays out its parts at the terminal's width, so lines formatted ahead don't fit |
 | One screen, drawn by two renderers | The full-screen console and the line console show the same header, lines, and keys. Keys or menus kept in each would drift, so `--plain` could offer a key the full screen doesn't |
 | Menus draw through a drawing the `Terminal` opens, not by moving the cursor | A menu that moves the cursor up breaks the alternate screen. The drawing lets the line console keep its drawing and the full screen put the menu in the pane, with no change to the code that asks |
+| The full screen brings the log lines back when the console reads its keys again, not when a question closes | Only the key reader knows that a menu is done. A question's `close` comes before the next question of the same menu, so the log lines would flash between them |
 | A drawing has a start and a `close`, and the line console's hold is part of it | The line console holds its other lines only while a question shows, and the full screen brings the log lines back when it ends. Both need the question's start and end, so the `Terminal` has no `hold` of its own |
 | The alternate screen, redrawn whole, not a scroll region in the normal screen | A scroll region keeps the terminal's scrollback, but each terminal moves lines into it differently and many reset the region on resize. A full redraw looks the same in each terminal that runs `vim` |
 | The exit handler leaves the screen with `fs.writeSync` | Writes to a terminal are asynchronous on Windows, and an `exit` handler runs no later write, so a `process.stdout.write` there could leave the terminal on the alternate screen |

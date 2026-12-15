@@ -16,7 +16,8 @@ import { type StatusSummary, summarize } from "../status-summary.js";
 
 // ask and askText ask a menu and a line of text in the terminal. pickSetup
 // walks the picker and applies its choice. showStatus prints the status lines
-// again. exitAtOnce exits with no wait for the Lua command in progress.
+// again, and focusKeys gives the keys back to the key table, before each read.
+// exitAtOnce exits with no wait for the Lua command in progress.
 export interface ConsoleIo {
 	control: Pick<Control, "start" | "stop" | "pause" | "resume" | "quit" | "status" | "onStatus" | "setLimits" | "useConfigValue">;
 	terminal: Terminal;
@@ -24,6 +25,7 @@ export interface ConsoleIo {
 	askText: AskText;
 	pickSetup: (options: Partial<PickOptions>) => Promise<PickOutcome>;
 	showStatus: () => void;
+	focusKeys: () => void;
 	exitAtOnce: () => void;
 }
 
@@ -242,6 +244,8 @@ export async function readConsoleKeys(io: ConsoleIo): Promise<void> {
 	io.showStatus();
 
 	for (;;) {
+		io.focusKeys();
+
 		const pressed = await readKeys(io.terminal, (key) => keysFor(io.control.status()).find((row) => row.key === keyName(key)));
 
 		if (pressed === undefined) {

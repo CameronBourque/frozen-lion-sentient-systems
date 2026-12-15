@@ -191,13 +191,15 @@ const connect = (): void => {
 };
 
 // The line console's status lines show only while the console reads keys, so
-// none print above the picker. The full screen draws them on each change.
+// none print above the picker. The full screen draws them on each change, and
+// shows the log lines again once the keys are read.
 const readKeys = (): void => {
-	const show = screen === undefined ? showStatus(control, output.print).show : screen.redraw;
+	const show = screen === undefined ? showStatus(control, output.print).show : screen.showLog;
+	const focusKeys = screen === undefined ? () => undefined : screen.showLog;
 	const keysAsk = terminalAsk(terminal);
 	const picker = pickerIo(keysAsk, control, offered, logger);
 
-	void readConsoleKeys({ control, terminal, ask: keysAsk, askText: terminalAskText(terminal), pickSetup: (options) => pickSetup(control, started.config, picker, options), showStatus: show, exitAtOnce });
+	void readConsoleKeys({ control, terminal, ask: keysAsk, askText: terminalAskText(terminal), pickSetup: (options) => pickSetup(control, started.config, picker, options), showStatus: show, focusKeys, exitAtOnce });
 };
 
 // No top-level await, because the executable's bundle is CommonJS.

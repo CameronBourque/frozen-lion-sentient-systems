@@ -89,7 +89,7 @@ describe("openFullScreen", () => {
 		expect(rows().slice(2, 4)).toEqual(["\x1b[33mcareful\x1b[39m", "\x1b[31mbroken\x1b[39m"]);
 	});
 
-	test("puts a question's drawing in the pane with no keys, and brings the lines and the keys back when it closes", () => {
+	test("puts a question's drawing in the pane with no keys, and brings the lines and the keys back on showLog", () => {
 		const { screen, rows } = opened(["one"]);
 		const drawing = screen.drawing();
 
@@ -97,7 +97,31 @@ describe("openFullScreen", () => {
 		expect(rows()).toEqual([...HEADER, "Model", "> a", ""]);
 
 		drawing.close();
+		screen.showLog();
 		expect(rows()).toEqual([...HEADER, "", "one", KEYS]);
+	});
+
+	test("keeps a closed question in the pane until the next one draws, while lines and status changes come", () => {
+		const { screen, pane, change, rows } = opened(["one"]);
+		const first = screen.drawing();
+
+		first.draw(["Provider", "> a"]);
+		first.close();
+		pane.add("loading models");
+		change({ phase: "paused" });
+		expect(rows().slice(2)).toEqual(["Provider", "> a", ""]);
+
+		screen.drawing().draw(["Model", "> b"]);
+		expect(rows().slice(2)).toEqual(["Model", "> b", ""]);
+	});
+
+	test("keeps an open drawing in the pane on showLog", () => {
+		const { screen, rows } = opened(["one"]);
+
+		screen.drawing().draw(["Limits"]);
+		screen.showLog();
+
+		expect(rows()[2]).toBe("Limits");
 	});
 
 	test("shows the newest of the open drawings, and the one under it once it closes", () => {
@@ -111,16 +135,6 @@ describe("openFullScreen", () => {
 
 		over.close();
 		expect(rows()[2]).toBe("under");
-	});
-
-	test("draws again on redraw", () => {
-		const { screen, written } = opened();
-		const before = written.length;
-
-		screen.redraw();
-
-		expect(written).toHaveLength(before + 1);
-		expect(written.at(-1)).toBe(written.at(-2));
 	});
 
 	test("leaves the screen once, at once, and draws nothing after", () => {
