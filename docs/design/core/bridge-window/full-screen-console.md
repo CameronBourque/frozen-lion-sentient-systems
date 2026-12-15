@@ -1,63 +1,94 @@
 # Full-screen console
 
-How the console fills the terminal: the log lines in a pane that scrolls, the key line at the bottom, a status bar at the top, and menus drawn over the log pane. Part of the [bridge window](README.md). The line console in [console.md](console.md) stays as its fallback.
+How the console fills the terminal: a header at the top, a pane of log lines or a menu, and a footer of keys at the bottom. Part of the [bridge window](README.md). The line console in [console.md](console.md) stays as its fallback.
+
+## Screen
+
+The console holds one screen: the header's lines, the pane's lines, and the footer's line. Two renderers draw it:
+
+- the full-screen console, which draws the whole terminal again on each change,
+- the line console, which prints each new pane line, and the header and the footer when they change.
+
+The key table, the menus, and the status come from one place in `src/control/console/`, so the line console has no keys, menus, or status of its own. Nothing else in the console writes to the terminal.
+
+The logger prints through `consoleOutput`, whose line goes to the pane in the full-screen console and to `console.log` in the line console.
 
 ## Layout
 
-The full-screen console draws the whole terminal on each change, from top to bottom:
+The full-screen console draws the screen from top to bottom:
 
-- the status bar, one row with the phase, the model, the turn, the turns played against the turn count, and the session's spend against its limits,
-- the log pane, which fills the rows between the bars with the newest log lines,
-- the key line, one row with the keys that act in the phase, as [console.md](console.md#status-line-and-keys) lists them.
+- the header, the status lines, as [console.md](console.md#status-line-and-keys) prints them,
+- the pane, which fills the rows between the header and the footer with the newest lines,
+- the footer, one row with the keys that act in the phase, from the status's `actions`.
 
-A pure function lays out the rows from the lines, the status, and the terminal's size, so the tests check the rows with no terminal. The bridge wraps each log line to the width itself, and measures each character's width, so a wide character never pushes a row past the edge.
+A pure function lays out the rows from the screen and the terminal's size, so the tests check the rows with no terminal. It wraps each line to the width itself, and measures each character's width, so a wide character never pushes a row past the edge.
+
+A character's width is its grapheme's width, split by `Intl.Segmenter`: 2 for East Asian wide and full-width characters and emoji, 0 for combining marks and control characters, and 1 for the rest.
+
+## Drawing
+
+Every drawing goes through one call, `draw(lines)` on the `Terminal` in `src/model/menu.ts`, so the menus never move the cursor themselves:
+
+- **Line console.** `draw` draws over the last drawing, up to its first row, then clears below, as menus draw today.
+- **Full-screen console.** `draw` puts the lines in the pane in place of the log lines, and the log lines come back when the menu closes.
+
+`menuLines` and `textLines` already give their lines with no terminal, so the menus and the text question keep their code. The picker, the **Limits** menu, and the text question draw in the pane with no change to the code that asks.
 
 ## Terminal
 
 The console enters the terminal's alternate screen and hides the cursor, as a full-screen program such as `vim` does. It redraws on the output's `resize` event, so the layout follows the terminal's size.
 
-The console leaves the alternate screen and turns raw mode off on each exit: a quit, Ctrl+C, an exit at once, and an uncaught error. On an error, it leaves the screen before it prints the error, so the error shows in the terminal.
+The console leaves the alternate screen, shows the cursor, and turns raw mode off on each exit: a quit, Ctrl+C, an exit at once, and an uncaught error. It writes them in the `exit` handler with `fs.writeSync` to the output's file descriptor, since an `exit` handler runs no later write.
+
+On an uncaught error, a handler for `uncaughtException` leaves the screen, then prints the error and exits with code 1. Node prints an uncaught error before the `exit` event, so without the handler the error would print on the alternate screen and leave with it.
 
 After it leaves, it prints the last status lines and the log file's path, since the alternate screen took the log lines with it.
 
 ## Fallback
 
-The bridge uses the line console in place of the full screen when it has no terminal to draw on:
+The bridge uses the line console in place of the full screen in these cases:
 
-- with `--end-turn-only` and no terminal, such as piped output, or with `--mcp`, as `frontEnd` decides today,
+- with `--end-turn-only` and no terminal, such as piped output,
+- with `--mcp`, whose console reads no keys, until the console's **Main menu** chooses MCP,
 - with `--plain`, for a terminal that draws the full screen badly or a person who wants the terminal's own scrollback,
-- when the terminal is smaller than the menus need at the start.
+- when the terminal is smaller than the menus need at the start: the header, the footer, and a menu's rows in its [window](../picker/terminal-menus.md#menus-and-questions).
 
-A terminal that shrinks below that size during a run shows a line that asks for a larger terminal, in place of the layout, and draws the layout again once it is large enough. The console keeps one mode for the whole session.
+The line console with `--plain` reads the same keys and asks the same menus as the full screen. `frontEnd` in `src/control/front-end.ts` picks the renderer with the front end.
+
+A terminal that shrinks below that size during a run shows a line that asks for a larger terminal, in place of the layout, and draws the layout again once it is large enough. The console keeps one renderer for the whole session.
 
 ## Log pane
 
-The log pane keeps the newest log lines in memory, up to a cap. The [log file](../bridge/logs.md) keeps every line, so the pane drops the oldest ones.
+The pane keeps the newest log lines in memory, up to a cap. The [log file](../bridge/logs.md) keeps every line, so the pane drops the oldest ones.
 
 PgUp and PgDn scroll it a page, and Home and End go to the oldest and newest lines it keeps. While it is scrolled up, new lines don't move it, and a row at its bottom counts the lines below. End goes back to following the newest line.
 
 ## Keys and focus
 
-One key reader runs for the whole session, and passes each key to whatever has the focus: a menu while one asks, the log pane for the scroll keys, and the key table for the rest. The focus replaces the line console's rule that the reader stops while a key asks.
+One key reader runs for the whole session, and passes each key to whatever has the focus: a menu in the pane while one asks, the pane for the scroll keys, and the key table for the rest. The focus replaces the line console's rule that the reader stops while a key asks.
 
-## Menus
+## Screens in the pane
 
-The picker, the **Limits** menu, and the text question draw as a box over the log pane, through the same `Ask` and `AskText` that the line console passes in. The code that asks doesn't change.
+The **Limits** menu and the setup menus fill the pane's height in place of the menu's window, with the same top and bottom rows as the log pane when there are more rows. Esc goes back one menu.
 
-The log pane keeps drawing under the box, so the full-screen console holds no output. [Held output](console.md#held-output) stays for the line console.
+The log lines keep arriving while a menu shows, and wait in the pane, so the full-screen console holds no output. [Held output](console.md#held-output) stays for the line console.
 
-## Status bar
+## Header
 
-The status bar redraws on each status change, the spend too, since a redraw of one row costs nothing on screen. It replaces the line console's status lines, so the full-screen console has no Enter key to print them.
+The header redraws on each status change, the spend too, since a redraw of its rows costs nothing on screen. It replaces the line console's status lines, so the full-screen console has no Enter key to print them.
 
-When the terminal is too narrow for every part, the bar drops parts from the right, and the spend and the phase stay.
+When the terminal is too narrow for every part, the header drops parts from the right, and the spend and the phase stay.
 
 ## Decisions
 
 | Decision | Reason |
 | --- | --- |
 | The bridge draws the screen itself with ANSI escape codes, with no TUI library | Ink renders with React, which the CommonJS executable bundle would carry for one screen. blessed is unmaintained. The layout is one pure function, small to write and test |
+| One screen, drawn by two renderers | The full-screen console and the line console show the same header, lines, and keys. Keys or menus kept in each would drift, so `--plain` could offer a key the full screen doesn't |
+| Menus draw through `draw(lines)`, not by moving the cursor | A menu that moves the cursor up breaks the alternate screen. One call lets the line console keep its drawing and the full screen put the menu in the pane, with no change to the code that asks |
 | The alternate screen, redrawn whole, not a scroll region in the normal screen | A scroll region keeps the terminal's scrollback, but each terminal moves lines into it differently and many reset the region on resize. A full redraw looks the same in each terminal that runs `vim` |
+| The exit handler leaves the screen with `fs.writeSync` | Writes to a terminal are asynchronous on Windows, and an `exit` handler runs no later write, so a `process.stdout.write` there could leave the terminal on the alternate screen |
+| An uncaught error leaves the screen before it prints | Node prints an uncaught error before the `exit` event, so the error would print on the alternate screen and leave with it |
 | PgUp, PgDn, Home, and End scroll, and the mouse wheel doesn't | The wheel needs mouse reporting, which turns off the terminal's own text selection in most terminals, so nobody could copy a log line |
 | The line console stays as the fallback | A run with no terminal, such as a script or a piped output, has no screen to draw on. `--plain` keeps a way out for a terminal that draws the full screen badly |
-| A terminal that shrinks keeps the full-screen mode | Switching modes mid-run would move the log lines from the pane into the normal screen, or lose them. A line that asks for a larger terminal is enough until it grows |
+| A terminal that shrinks keeps the full-screen console | Switching renderers mid-run would move the log lines from the pane into the normal screen, or lose them. A line that asks for a larger terminal is enough until it grows |
