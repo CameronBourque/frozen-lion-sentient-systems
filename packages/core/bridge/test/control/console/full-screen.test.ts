@@ -1,0 +1,176 @@
+// Tests for control/console/full-screen.ts: what the full screen writes as it
+// opens, as lines, status changes, and questions come, and as it is left.
+
+import fs from "node:fs";
+import { describe, expect, test, vi } from "vitest";
+import { openFullScreen, processScreenOutput } from "../../../src/control/console/full-screen.js";
+import { createPane } from "../../../src/control/console/pane.js";
+import type { RunStatus } from "../../../src/control/runs.js";
+import { runStatus } from "../run-status.js";
+
+const HEADER = ["Sentient Systems   model-a   running   turn 42", "Session spend: 0 tokens"];
+const KEYS = "[x] Stop   [space] Pause   [l] Limits   [enter] Status   [q] Quit";
+
+// A full screen of 5 rows on a fake output, over a pane and a control whose
+// status the test changes.
+function opened(lines: string[] = []) {
+	const pane = createPane();
+	const written: string[] = [];
+	const atExit: string[] = [];
+	let status = runStatus();
+	const listeners = new Set<(changed: RunStatus) => void>();
+
+	lines.forEach((line) => pane.add(line));
+
+	const control = {
+		status: () => status,
+		onStatus: (listener: (changed: RunStatus) => void) => {
+			listeners.add(listener);
+
+			return () => listeners.delete(listener);
+		},
+	};
+	const screen = openFullScreen(pane, control, {
+		write: (text) => written.push(text),
+		writeAtExit: (text) => atExit.push(text),
+		size: () => ({ columns: 80, rows: 5 }),
+	});
+
+	const change = (changes: Partial<RunStatus>): void => {
+		status = runStatus(changes);
+		listeners.forEach((listener) => listener(status));
+	};
+
+	// The rows of the last draw: the text after each row's clear, up to the
+	// next row's position.
+	const rows = (): string[] => (written.at(-1) ?? "").split("\x1b[2K").slice(1).map((part) => part.endsWith(";1H") ? part.slice(0, part.lastIndexOf("\x1b[")) : part);
+
+	return { screen, pane, written, atExit, change, rows };
+}
+
+describe("openFullScreen", () => {
+	test("enters the alternate screen with the cursor hidden, then draws the header, the lines from before it opened, and the keys", () => {
+		const { written, rows } = opened(["one", "two"]);
+
+		expect(written[0]).toBe("\x1b[?1049h\x1b[?25l");
+		expect(rows()).toEqual([...HEADER, "one", "two", KEYS]);
+	});
+
+	test("writes each row at its own row, from the top", () => {
+		const { written } = opened(["one"]);
+
+		expect(written[1].startsWith("\x1b[1;1H\x1b[2KSentient Systems")).toBe(true);
+		expect(written[1]).toContain(`\x1b[5;1H\x1b[2K${KEYS}`);
+	});
+
+	test("draws again on each new line", () => {
+		const { pane, rows } = opened(["one", "two"]);
+
+		pane.add("three");
+
+		expect(rows()).toEqual([...HEADER, "two", "three", KEYS]);
+	});
+
+	test("draws again on each status change", () => {
+		const { change, rows } = opened();
+
+		change({ phase: "paused" });
+
+		expect(rows()[0]).toBe("Sentient Systems   model-a   paused   turn 42");
+		expect(rows()[4]).toContain("[space] Resume");
+	});
+
+	test("colours warnings and errors, and leaves other lines as they are", () => {
+		const { pane, rows } = opened();
+
+		pane.add("careful", "warn");
+		pane.add("broken", "error");
+
+		expect(rows().slice(2, 4)).toEqual(["\x1b[33mcareful\x1b[39m", "\x1b[31mbroken\x1b[39m"]);
+	});
+
+	test("puts a question's drawing in the pane with no keys, and brings the lines and the keys back when it closes", () => {
+		const { screen, rows } = opened(["one"]);
+		const drawing = screen.drawing();
+
+		drawing.draw(["Model", "> a"]);
+		expect(rows()).toEqual([...HEADER, "Model", "> a", ""]);
+
+		drawing.close();
+		expect(rows()).toEqual([...HEADER, "", "one", KEYS]);
+	});
+
+	test("shows the newest of the open drawings, and the one under it once it closes", () => {
+		const { screen, rows } = opened();
+		const under = screen.drawing();
+		const over = screen.drawing();
+
+		under.draw(["under"]);
+		over.draw(["over"]);
+		expect(rows()[2]).toBe("over");
+
+		over.close();
+		expect(rows()[2]).toBe("under");
+	});
+
+	test("draws again on redraw", () => {
+		const { screen, written } = opened();
+		const before = written.length;
+
+		screen.redraw();
+
+		expect(written).toHaveLength(before + 1);
+		expect(written.at(-1)).toBe(written.at(-2));
+	});
+
+	test("leaves the screen once, at once, and draws nothing after", () => {
+		const { screen, pane, change, written, atExit } = opened();
+		const drawing = screen.drawing();
+		const before = written.length;
+
+		screen.leave();
+		screen.leave();
+		pane.add("late");
+		change({ phase: "paused" });
+		drawing.draw(["late"]);
+		drawing.close();
+
+		expect(atExit).toEqual(["\x1b[?25h\x1b[?1049l"]);
+		expect(written).toHaveLength(before);
+	});
+
+	test("on close, leaves, then prints the last header and the lines after, once", () => {
+		const { screen, atExit } = opened();
+
+		screen.close(["Log file: bridge.log"]);
+		screen.close(["Log file: bridge.log"]);
+
+		expect(atExit).toEqual(["\x1b[?25h\x1b[?1049l", `${[...HEADER, "Log file: bridge.log"].join("\n")}\n`]);
+	});
+
+	test("after a leave, as an uncaught error does, close still prints the last lines", () => {
+		const { screen, atExit } = opened();
+
+		screen.leave();
+		screen.close([]);
+
+		expect(atExit).toEqual(["\x1b[?25h\x1b[?1049l", `${HEADER.join("\n")}\n`]);
+	});
+});
+
+describe("processScreenOutput", () => {
+	test("draws on the process's output, writes at once at exit, and measures the terminal", () => {
+		const write = vi.spyOn(process.stdout, "write").mockReturnValue(true);
+		const writeSync = vi.spyOn(fs, "writeSync").mockReturnValue(0);
+		const output = processScreenOutput();
+
+		output.write("drawn");
+		output.writeAtExit("left");
+
+		expect(write).toHaveBeenCalledWith("drawn");
+		expect(writeSync).toHaveBeenCalledWith(process.stdout.fd, "left");
+		expect(output.size()).toEqual({ columns: process.stdout.columns, rows: process.stdout.rows });
+		write.mockRestore();
+		writeSync.mockRestore();
+	});
+});

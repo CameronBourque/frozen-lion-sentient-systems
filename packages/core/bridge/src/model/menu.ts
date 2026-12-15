@@ -104,18 +104,20 @@ export function lineDrawing({ write, columns, hold }: LineOutput): Drawing {
 	};
 }
 
-export function processTerminal({ hold }: Pick<ConsoleOutput, "hold">, interrupt: () => void): Terminal {
+// The line console's drawings on the process's output.
+export function processLineDrawing({ hold }: Pick<ConsoleOutput, "hold">): () => Drawing {
 	const output: LineOutput = {
 		write: (text) => process.stdout.write(text),
 		columns: () => process.stdout.columns,
 		hold,
 	};
 
-	return {
-		input: process.stdin,
-		drawing: () => lineDrawing(output),
-		interrupt,
-	};
+	return () => lineDrawing(output);
+}
+
+// The process's input, with the drawings of the console that draws.
+export function processTerminal(drawing: () => Drawing, interrupt: () => void): Terminal {
+	return { input: process.stdin, drawing, interrupt };
 }
 
 // Each terminal in raw mode, with the listener that takes a Ctrl+C while no

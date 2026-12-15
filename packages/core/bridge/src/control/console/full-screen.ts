@@ -1,0 +1,126 @@
+// The console drawn on the terminal's whole screen: the header, the pane, and
+// the footer, drawn whole again on each change.
+// docs/design/core/bridge-window/full-screen-console.md has the design.
+
+import fs from "node:fs";
+import type { ConsoleLevel } from "../../console-output.js";
+import type { Drawing } from "../../model/menu.js";
+import type { Control } from "../runs.js";
+import { statusScreen } from "./console.js";
+import { type PaneBody, type ScreenSize, layoutScreen } from "./layout.js";
+import type { ConsolePane, PaneLine } from "./pane.js";
+
+// The alternate screen with the cursor hidden, as a full-screen program such
+// as vim uses, and back.
+const ENTER = "\x1b[?1049h\x1b[?25l";
+const LEAVE = "\x1b[?25h\x1b[?1049l";
+
+// Each level's colour, since every row goes to one output and a warning can't
+// go to stderr, which would draw over the screen.
+const COLOURS: Record<ConsoleLevel, string> = {
+	log: "",
+	warn: "\x1b[33m",
+	error: "\x1b[31m",
+};
+
+// write draws, and writeAtExit writes at once, since an exit handler runs no
+// later write and a write to a terminal is asynchronous on Windows.
+export interface ScreenOutput {
+	write: (text: string) => void;
+	writeAtExit: (text: string) => void;
+	size: () => ScreenSize;
+}
+
+// drawing opens a question's drawing in the pane, and redraw draws the screen
+// again, such as for Enter. leave gives the terminal its
+// normal screen back, once. close leaves too, then prints the last status
+// lines and the lines after, once, since the alternate screen took the log
+// lines with it. An uncaught error leaves first, so its message prints on the
+// normal screen, and the exit closes after.
+export interface FullScreen {
+	drawing: () => Drawing;
+	redraw: () => void;
+	leave: () => void;
+	close: (after: string[]) => void;
+}
+
+export function processScreenOutput(): ScreenOutput {
+	return {
+		write: (text) => process.stdout.write(text),
+		writeAtExit: (text) => fs.writeSync(process.stdout.fd, text),
+		size: () => ({ columns: process.stdout.columns, rows: process.stdout.rows }),
+	};
+}
+
+const coloured = ({ text, level }: PaneLine): string => COLOURS[level] === "" ? text : `${COLOURS[level]}${text}\x1b[39m`;
+
+// Each row goes to its own line, cleared first, so a shorter row leaves none
+// of the last draw behind, and no row ends in a line break that would scroll
+// the screen.
+const screenText = (rows: PaneLine[]): string => rows.map((row, index) => `\x1b[${index + 1};1H\x1b[2K${coloured(row)}`).join("");
+
+// Enters the alternate screen and draws the pane's log lines, the status's
+// header, and its keys, again on each new line and each status change. A
+// question's drawing takes the pane while it is open, and the footer shows no
+// keys then, since the question reads them.
+export function openFullScreen(pane: Pick<ConsolePane, "lines" | "onLine">, control: Pick<Control, "status" | "onStatus">, output: ScreenOutput): FullScreen {
+	const drawings: { lines: string[] }[] = [];
+	let open = true;
+	let closed = false;
+
+	// A question can still draw once the screen is left, while the bridge
+	// exits.
+	const draw = (): void => {
+		if (!open) {
+			return;
+		}
+
+		const shown = drawings.at(-1);
+		const { header, keys } = statusScreen(control.status());
+		const body: PaneBody = shown === undefined ? { kind: "log", lines: pane.lines() } : { kind: "drawing", lines: shown.lines };
+
+		output.write(screenText(layoutScreen({ header, keys: shown === undefined ? keys : [], body }, output.size())));
+	};
+
+	const stops = [pane.onLine(draw), control.onStatus(draw)];
+
+	output.write(ENTER);
+	draw();
+
+	const leave = (): void => {
+		if (open) {
+			open = false;
+			stops.forEach((stop) => stop());
+			output.writeAtExit(LEAVE);
+		}
+	};
+
+	return {
+		drawing: () => {
+			const drawing = { lines: [] as string[] };
+
+			drawings.push(drawing);
+
+			return {
+				draw: (lines) => {
+					drawing.lines = lines;
+					draw();
+				},
+				close: () => {
+					drawings.splice(drawings.indexOf(drawing), 1);
+					draw();
+				},
+			};
+		},
+		redraw: draw,
+		leave,
+		close: (after) => {
+			leave();
+
+			if (!closed) {
+				closed = true;
+				output.writeAtExit(`${[...statusScreen(control.status()).header, ...after].join("\n")}\n`);
+			}
+		},
+	};
+}

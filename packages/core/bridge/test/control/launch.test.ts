@@ -9,7 +9,7 @@ const CONSOLE = { mcp: false, endTurnOnly: false, window: false, config: { conne
 
 // The front end for a launch that frontEnd allows.
 function allowed(terminal: boolean, started: Parameters<typeof frontEnd>[1]): FrontEnd {
-	const chosen = frontEnd(terminal, started);
+	const chosen = frontEnd({ input: terminal, output: terminal }, started);
 
 	if (!chosen.ok) {
 		throw new Error(chosen.error);

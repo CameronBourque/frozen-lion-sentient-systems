@@ -181,7 +181,7 @@ export interface StatusScreen {
 	keys: string[];
 }
 
-function statusScreen(status: RunStatus): StatusScreen {
+export function statusScreen(status: RunStatus): StatusScreen {
 	const summary = summarize(status);
 	const keys = keysFor(status).flatMap(({ key, shown, now }) => now.label === undefined ? [] : [`[${shown ?? key}] ${now.label}`]);
 

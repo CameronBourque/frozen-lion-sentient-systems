@@ -11,7 +11,7 @@ The console draws one screen from two sources:
 
 The logger writes each console line to the pane from the bridge's start, so the pane holds the lines from before the console starts too. Two renderers draw the screen:
 
-- the full-screen console, which draws the whole terminal again on each change,
+- the full-screen console, `openFullScreen` in `src/control/console/full-screen.ts`, which draws the whole terminal again on each new line and each status change,
 - the line console, whose `printLines` prints each new pane line through `consoleOutput`, and whose `showStatus` prints the status lines when what they show changes.
 
 The key table, the menus, and the status come from one place in `src/control/console/`, so the line console has no keys, menus, or status of its own. Nothing else in the console writes to the terminal.
@@ -45,7 +45,7 @@ An ambiguous-width character, such as U+2019, is 1 column, as Windows Terminal a
 Each question opens a drawing with `drawing()` on the `Terminal` in `src/model/menu.ts`. It shows its lines with the drawing's `draw(lines)` on each key, and ends it with `close()` once it is answered, so the menus never move the cursor themselves:
 
 - **Line console.** `lineDrawing` holds the console's other lines from the start, and `draw` draws over the last drawing, up to its first row, then clears below. `close` releases the held lines.
-- **Full-screen console.** `draw` puts the lines in the pane in place of the log lines, and `close` brings the log lines back.
+- **Full-screen console.** `draw` puts the lines in the pane in place of the log lines, and `close` brings the log lines back. While a drawing is open, the footer shows no keys, since the question reads them. When drawings nest, the pane shows the newest one, and the one under it once it closes.
 
 `menuLines` and `textLines` already give their lines with no terminal, so the menus and the text question keep their code. The picker, the **Limits** menu, and the text question draw in the pane with no change to the code that asks.
 
@@ -53,22 +53,25 @@ Each question opens a drawing with `drawing()` on the `Terminal` in `src/model/m
 
 The console enters the terminal's alternate screen and hides the cursor, as a full-screen program such as `vim` does. It redraws on the output's `resize` event, so the layout follows the terminal's size.
 
+Each draw writes every row at its own position, and clears the row first, so a shorter row leaves nothing of the last draw. No row ends in a line break, which would scroll the screen at its bottom row.
+
 The console leaves the alternate screen, shows the cursor, and turns raw mode off on each exit: a quit, Ctrl+C, an exit at once, and an uncaught error. It writes them in the `exit` handler with `fs.writeSync` to the output's file descriptor, since an `exit` handler runs no later write.
 
 On an uncaught error, a handler for `uncaughtException` leaves the screen, then prints the error and exits with code 1. Node prints an uncaught error before the `exit` event, so without the handler the error would print on the alternate screen and leave with it.
 
-After it leaves, it prints the last status lines and the log file's path, since the alternate screen took the log lines with it.
+After it leaves, it prints the header's lines and the log file's path, since the alternate screen took the log lines with it. They print once, after an uncaught error too, whose handler leaves the screen before the `exit` handler prints them.
 
 ## Fallback
 
 The bridge uses the line console in place of the full screen in these cases:
 
-- with `--end-turn-only` and no terminal, such as piped output,
+- with `--end-turn-only` and no terminal,
+- when the output isn't a terminal, such as piped output, which would hold the escape codes as text,
 - with `--mcp`, whose console reads no keys, until the console's **Main menu** chooses MCP,
 - with `--plain`, for a terminal that draws the full screen badly or a person who wants the terminal's own scrollback,
 - when the terminal is smaller than the menus need at the start: the header, the footer, and a menu's rows in its [window](../picker/terminal-menus.md#menus-and-questions).
 
-The line console with `--plain` reads the same keys and asks the same menus as the full screen. `frontEnd` in `src/control/front-end.ts` picks the renderer with the front end.
+The line console with `--plain` reads the same keys and asks the same menus as the full screen. `frontEnd` in `src/control/front-end.ts` picks the renderer with the front end, as its `screen`. With `--window`, the bridge prints lines, which the app reads.
 
 A terminal that shrinks below that size during a run shows a line that asks for a larger terminal, in place of the layout, and draws the layout again once it is large enough. The console keeps one renderer for the whole session.
 
