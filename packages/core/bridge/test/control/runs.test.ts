@@ -103,8 +103,9 @@ function fakeMcp(): { startMcp: StartMcp; close: ReturnType<typeof vi.fn> } {
 }
 
 // A control whose exit is a mock, and that exits after each stop unless the
-// options say not to. Its front end is attached, and the built-in agent
-// connected, unless the options say not to. turnCount is the config file's.
+// options say not to. Its front end is attached, and it starts on the
+// built-in agent, unless the options say not to. turnCount is the config
+// file's.
 function control(options: Options = {}): { control: ReturnType<typeof createControl>; exit: ReturnType<typeof vi.fn>; context: ControlContext } {
 	const { config: given = configWithKeys({}), connection = "agent", endTurnOnly = true, turnCount, providers = readyOpenAi(), facts = NO_FACTS, exitAfterStop = true, ready = true, startMcp = fakeMcp().startMcp } = options;
 	const config = turnCount === undefined ? given : { ...given, limits: { ...given.limits, turnsPerSession: turnCount } };
@@ -121,16 +122,13 @@ function control(options: Options = {}): { control: ReturnType<typeof createCont
 		exitAfterStop,
 		now: () => new Date("2026-12-07T12:00:00Z"),
 		startMcp,
+		connection,
 	};
 
 	const runs = createControl(context);
 
 	if (ready) {
 		runs.ready();
-	}
-
-	if (connection !== "none") {
-		runs.connect(connection, { save: false });
 	}
 
 	return { control: runs, exit, context };
@@ -783,6 +781,16 @@ describe("connection", () => {
 });
 
 describe("MCP server", () => {
+	test("serves from the start when the launch's connection is MCP, and logs it, saving nothing", async () => {
+		const info = vi.spyOn(logger, "info");
+		const { control: runs, context } = control({ connection: "mcp", ready: false });
+
+		expect(runs.status().connection).toBe("mcp");
+		await vi.waitFor(() => expect(runs.status().mcpServer).toEqual(SERVING));
+		expect(info).toHaveBeenCalledWith("connection", expect.any(String), { connection: "mcp" });
+		expect(fs.existsSync(context.started.path)).toBe(false);
+	});
+
 	test("serves while the connection is MCP, and closes when it leaves", async () => {
 		const { startMcp, close } = fakeMcp();
 		const { control: runs } = control({ connection: "none", startMcp });

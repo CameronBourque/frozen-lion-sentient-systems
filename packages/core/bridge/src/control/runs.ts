@@ -44,6 +44,7 @@ export interface ControlContext {
 	exitAfterStop: boolean;
 	now: () => Date;
 	startMcp?: StartMcp;
+	connection: Connection;
 }
 
 // idle while no run plays. paused while a run is held between its steps. The
@@ -183,7 +184,7 @@ export function createControl(context: ControlContext): Control {
 	let signInState: SignInState = { state: "none" };
 	let phase: RunPhase = "idle";
 	let session: BridgeSession = "launching";
-	let connection: Connection = "none";
+	let connection = context.connection;
 	let game: GameLink = client.isConnected ? "connected" : "disconnected";
 	let modelWait: ModelWait | undefined;
 	let turn: number | undefined;
@@ -662,6 +663,16 @@ export function createControl(context: ControlContext): Control {
 		signInOptions: ({ mode, provider }) => signInOptions(config, context.providers, mode, provider),
 		modelOptions: lists.read,
 	};
+
+	// The launch's connection, which the front end chose before it attached.
+	// It saves nothing, since the saved one or a launch flag chose it.
+	if (connection !== "none") {
+		logger.info("connection", CONNECTION_LINES[connection], { connection });
+	}
+
+	if (connection === "mcp") {
+		void server.start();
+	}
 
 	return { ready, connect, toMainMenu, start, stop, pause, resume, quit, applySetup, setApiKey, signIn, ...options, status, onStatus, onEvent, setLimits, useConfigValue };
 }

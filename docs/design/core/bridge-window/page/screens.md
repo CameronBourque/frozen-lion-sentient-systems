@@ -8,7 +8,7 @@ The page shows one screen at a time, chosen by the [connection](../control/sessi
 
 MCP shares the run's screen, so the feed is drawn once, and its [header](header.md) and [sidebar](sidebar.md#frames) follow the connection.
 
-- **At launch.** Every screen stays hidden until the first status. The bridge launches with no connection, so the first status shows the **Main menu**. A page that opens again from the tray during a run shows the run's screen first.
+- **At launch.** Every screen stays hidden until the first status. The bridge launches on the [saved connection](../control/session.md#connection), so the first status shows its run's screen, or the **Main menu** with none saved. A page that opens again from the tray during a run shows the run's screen first.
 - **Switches.** Each switch of the connection comes as a status event, so the page keeps no screen of its own. A front end that returns to the **Main menu**, such as the console, moves the window there too.
 - **Focus.** When the screen that held the focus hides, the focus moves to the screen that shows, so it never sits on a hidden button.
 
@@ -27,4 +27,4 @@ Both buttons follow the `connect` [action](../control/actions.md), as the [run b
 | --- | --- |
 | The connection in the status picks the screen, and the page keeps none of its own | The bridge holds the connection, and the console can change it. A screen that the page chose would show the **Main menu** after the console left it, or keep it after a reopen during a run |
 | Every screen stays hidden until the first status | A page that opens again during a run would otherwise show the **Main menu** for a moment, with buttons that a click could reach |
-| The **Main menu** shows at every launch, even with a saved setup | The connection decides whether a model spends, so the user chooses it each time. A switch keeps the setup, so choosing the built-in agent costs one click |
+| The **Main menu** shows at launch only with no connection saved | The user left off on the saved connection, so it opens there. The connection doesn't spend by itself: the built-in agent waits for **Start**, so asking at each launch costs a click and guards nothing |

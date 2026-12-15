@@ -25,7 +25,7 @@ It has the provider's `reason` and `nextCall`, the ISO time the call goes out. I
 
 ## Connection
 
-The connection says who plays the turns: `agent`, the built-in agent, or `mcp`, an MCP client that the user prompts. It is `none` while the **Main menu** asks, and at launch.
+The connection says who plays the turns: `agent`, the built-in agent, or `mcp`, an MCP client that the user prompts. It is `none` while the **Main menu** asks.
 
 - `connect(kind, { save })` and `toMainMenu()` return `{ ok: true }`, or the action's reason in `errors`, as each [call that refuses](README.md#calls) does. A choice of the connection that is already chosen changes nothing. Each switch logs `connection` with the new value.
 - **Saved.** With `save`, a switch writes the connection to the config file's [`connection`](../../bridge/settings.md) setting, keeping its comments. The window's choices save, and the launch's don't, so `--mcp` saves nothing. `toMainMenu()` saves nothing, so the saved connection is the last one chosen.
@@ -33,7 +33,9 @@ The connection says who plays the turns: `agent`, the built-in agent, or `mcp`, 
   A save that fails, such as on a read-only file, still switches, and logs a `connection_warning`.
 - The setup, the runs, the limits, and the sign-in are the built-in agent's. With `mcp` or `none`, their [actions](actions.md) refuse with the reason.
 - A switch keeps the applied setup. The **Main menu** is for switching the connection, and the setup has its own action, so the built-in agent plays the same setup when it is chosen again.
-- The console chooses its connection at launch, after `ready()`: `mcp` with `--mcp`, and `agent` otherwise, as the [launch order](../launch.md#order) says. The window chooses its own.
+- **At launch.** The control layer starts on the front end's connection, before the front end is attached, as the [launch order](../launch.md#order) says. It logs `connection` when one is chosen, starts the MCP server with `mcp`, and saves nothing.
+
+  The window starts on the saved connection, and on `none` with none saved, so the **Main menu** asks. The console starts on `mcp` with `--mcp`, and on `agent` otherwise, since it has no **Main menu** to leave a saved one.
 
 ### MCP server state
 
@@ -58,5 +60,6 @@ The connection says who plays the turns: `agent`, the built-in agent, or `mcp`, 
 | The setup, the runs, the limits, and the sign-in act only with the built-in agent | An MCP client plays its own turns, and the user prompts it, so the bridge spends nothing to limit. A run of the built-in agent at the same time would act on the same turn |
 | The control layer starts and closes the MCP server, not the launch | The server's lifetime follows the connection, which the control layer holds. A server started at launch would hold its port while the built-in agent plays |
 | A retry after a failed start goes through the **Main menu** | A choice of the connection that is already chosen changes nothing, with no exception. Both front ends return to the **Main menu** to switch, so a retry needs no call of its own |
+| The control layer starts on the launch's connection, not a `connect` after it | `connect` refuses while the session is `launching`, as every action but quit does. A connection chosen before the front end attaches is a fact of the launch, so the front end's first status already shows it |
 | A choice of the connection saves only with `save` | Only a choice that the user makes says who they want to play next. A launch flag such as `--mcp` is for one launch, and would change the next launch if it saved |
 | A switch of the connection keeps the applied setup | The **Main menu** switches who plays, and the setup has its own action. A setup lost on each switch would make the user pick the model again to switch back |

@@ -6,18 +6,18 @@ The order the bridge launches in for every front end, and which front end starts
 
 `launch` in `src/control/launch.ts` runs the same steps for every front end, in this order:
 
-1. It connects to the game, and starts the MCP server with `--mcp` or the [control API](control/control-api.md) with `--window`.
-2. It attaches the console, with `ready()`, and chooses the console's [connection](control/session.md#connection): MCP with `--mcp`, and the built-in agent otherwise. The window is attached later, once the control API listens, as the [session](control/session.md) says, and chooses its own connection.
+1. It connects to the game, and starts the [control API](control/control-api.md) with `--window`. The control layer already holds the front end's [connection](control/session.md#connection): the saved one in the window, or `none`, and in the console MCP with `--mcp` and the built-in agent otherwise. With MCP, it starts the MCP server.
+2. It attaches the console, with `ready()`. The window is attached later, once the control API listens, as the [session](control/session.md) says.
 3. It applies the setup at launch in a terminal, with `setUpAtLaunch` in the [picker](../picker/menus.md). When the person leaves the picker, it quits the bridge.
 4. It starts the console's key reader, when the console reads keys.
-5. With `--window`, it applies the config file's [saved setup](#saved-setup) at the window's first choice of the built-in agent.
+5. With `--window`, it applies the config file's [saved setup](#saved-setup) once the built-in agent is chosen, at launch or later.
 6. It starts a run with `--end-turn-only`, in the console or with no terminal. The console and the window otherwise wait idle for **Start**, and the window waits with `--end-turn-only` too.
 
 `frontEnd` in `src/control/front-end.ts` says which steps each front end takes.
 
 ## Saved setup
 
-The window's [**Main menu**](page/screens.md#main-menu) chooses the connection. Once the window is attached, `applySavedSetup` in `src/control/setup-at-launch.ts` waits for the first status with the built-in agent.
+The window opens on the saved connection, or the [**Main menu**](page/screens.md#main-menu) with none saved. Once the window is attached, `applySavedSetup` in `src/control/setup-at-launch.ts` applies the saved setup at once when the connection is the built-in agent, and otherwise waits for the first status with it.
 
 Then it applies the config file's saved provider, run mode, model, and effort, unsaved, once, so **Start** acts at once. A switch keeps the applied setup, so the built-in agent has it each time it is chosen again.
 
@@ -42,7 +42,8 @@ In a terminal, the console reads keys, unless `--mcp` is given. With `--mcp`, th
 | Nothing starts at launch where someone can press **Start**, except with `--end-turn-only` | A run spends from its first turn, so it starts only when the user asks, in the console as in the window. `--end-turn-only` spends nothing, and its live checks need no key press |
 | A launch with no terminal needs `--end-turn-only` | A run with a model spends from its first turn, and with no terminal nobody can stop it. `--end-turn-only` spends nothing, so scripts and live tests keep a launch with no terminal |
 | The window applies the saved setup at launch, with no flag | **Save** writes the setup to the config file so the user doesn't set it up again at each launch. Applying it spends nothing until **Start**, so nothing starts at launch still holds |
-| The saved setup waits for the built-in agent, and leaves the connection to the **Main menu** | A setup applies only under the built-in agent, and the user chooses the connection at each launch, since it decides whether a model spends |
+| The saved setup waits for the built-in agent | A setup applies only under the built-in agent. The window opens on it when it is saved, and otherwise the **Main menu** chooses it |
+| The window opens on the saved connection, with no flag | The user left off there, so a launch needs no click to go back. A model still spends nothing until **Start**, and MCP's server spends nothing |
 | A saved setup that is refused leaves the bridge idle, and the form opens on it | A launch can't sign in or ask for a key, so the user fixes the setup in the form, which starts on the saved one instead of a blank choice |
 | `launch` decides the start at launch from `--end-turn-only`, with no field in `frontEnd` | Only `--end-turn-only` starts a run at launch, so a field would repeat the flag. The window is attached later and starts its own runs, so `launch` starts one only for a front end attached at launch |
 | Without a terminal, a stopped run still exits the bridge | Live tests and scripts wait for the exit, and nobody is there to press **Start** |

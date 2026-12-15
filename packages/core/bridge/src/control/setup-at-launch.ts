@@ -41,14 +41,14 @@ export async function setUpAtLaunch(launch: LaunchSetup): Promise<boolean> {
 	return picked === "applied";
 }
 
-// The bridge window's launch. Its Main menu chooses the connection, so this
-// waits for the first choice of the built-in agent, then applies the saved
-// setup, unsaved, since it is the file's already, so Start acts at once. Only
-// once, since a switch keeps the applied setup. With no model saved, it
+// The bridge window's launch. It applies the saved setup, unsaved, since it is
+// the file's already, so Start acts at once: at the launch when the window
+// opens on the built-in agent, or else at the Main menu's first choice of it.
+// Only once, since a switch keeps the applied setup. With no model saved, it
 // applies nothing, and the setup form sets one up. A refusal warns and leaves
 // the bridge idle, for the form to fix. Resolves once the setup is applied or
 // refused, or at once with nothing saved.
-export function applySavedSetup(control: Pick<Control, "onStatus" | "applySetup">, config: Config, logger: Logger): Promise<void> {
+export function applySavedSetup(control: Pick<Control, "status" | "onStatus" | "applySetup">, config: Config, logger: Logger): Promise<void> {
 	const { mode, provider, id, effort } = config.model;
 
 	if (provider === "") {
@@ -62,6 +62,10 @@ export function applySavedSetup(control: Pick<Control, "onStatus" | "applySetup"
 			logger.warn("saved_setup_failed", `The saved setup wasn't applied, so no run can start until the setup form sets one up: ${applied.errors.join("; ")}`);
 		}
 	};
+
+	if (control.status().connection === "agent") {
+		return apply();
+	}
 
 	return new Promise((resolve) => {
 		const stop = control.onStatus(({ connection }) => {

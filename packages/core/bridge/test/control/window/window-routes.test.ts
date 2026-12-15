@@ -63,6 +63,7 @@ async function serveWindow(): Promise<{ file: string; call: (method: string, rou
 		exit: () => undefined,
 		exitAfterStop: false,
 		now: () => new Date("2026-12-10T12:00:00Z"),
+		connection: "none",
 		startMcp: () => Promise.resolve({ ok: true, http: { url: "http://127.0.0.1:3000/mcp", close: () => Promise.resolve() } }),
 	};
 	const control = createControl(context);

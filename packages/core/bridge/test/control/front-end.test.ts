@@ -4,7 +4,7 @@
 import { describe, expect, test } from "vitest";
 import { frontEnd } from "../../src/control/front-end.js";
 
-const CONSOLE = { mcp: false, endTurnOnly: false, window: false };
+const CONSOLE = { mcp: false, endTurnOnly: false, window: false, config: { connection: "" } } as const;
 
 describe("frontEnd", () => {
 	test("reads keys and asks in a terminal, and stays open between runs", () => {
@@ -27,7 +27,15 @@ describe("frontEnd", () => {
 		expect(frontEnd(true, { ...CONSOLE, mcp: true })).toEqual({ ok: true, front: { asks: true, keys: false, exitAfterStop: true, attachAtLaunch: true, connection: "mcp" } });
 	});
 
-	test.each([true, false])("waits for the window with --window, in a terminal or not (%s), also with --end-turn-only", (terminal) => {
-		expect(frontEnd(terminal, { ...CONSOLE, endTurnOnly: true, window: true })).toEqual({ ok: true, front: { asks: false, keys: false, exitAfterStop: false, attachAtLaunch: false, connection: undefined } });
+	test.each([true, false])("waits for the window with --window, in a terminal or not (%s), also with --end-turn-only, on the Main menu with no connection saved", (terminal) => {
+		expect(frontEnd(terminal, { ...CONSOLE, endTurnOnly: true, window: true })).toEqual({ ok: true, front: { asks: false, keys: false, exitAfterStop: false, attachAtLaunch: false, connection: "none" } });
+	});
+
+	test.each(["agent", "mcp"] as const)("opens the window on the saved connection, %s", (saved) => {
+		expect(frontEnd(true, { ...CONSOLE, window: true, config: { connection: saved } })).toMatchObject({ ok: true, front: { connection: saved } });
+	});
+
+	test("in the console, ignores the saved connection, since it has no Main menu to leave it", () => {
+		expect(frontEnd(true, { ...CONSOLE, config: { connection: "mcp" } })).toEqual(frontEnd(true, CONSOLE));
 	});
 });

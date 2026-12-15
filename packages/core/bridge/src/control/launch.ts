@@ -9,7 +9,7 @@ import type { Control } from "./runs.js";
 // picker. readKeys starts the console's key reader.
 export interface LaunchSteps {
 	front: FrontEnd;
-	control: Pick<Control, "ready" | "connect" | "start" | "quit">;
+	control: Pick<Control, "ready" | "start" | "quit">;
 	endTurnOnly: boolean;
 	connect: () => void;
 	setUp: () => Promise<boolean>;
@@ -17,9 +17,9 @@ export interface LaunchSteps {
 }
 
 // The bridge connects first, so the game loads while the picker asks. The
-// console is attached and chooses its connection before its setup, since a
-// setup applies only once a front end is and only for the built-in agent. Its
-// keys are read after, so the picker reads them alone. Only --end-turn-only
+// control layer starts on the front end's connection, and the console is
+// attached before its setup, since a setup applies only once a front end is.
+// Its keys are read after, so the picker reads them alone. Only --end-turn-only
 // starts a run at launch, since it spends nothing, and the window starts its
 // own runs.
 export async function launch({ front, control, endTurnOnly, connect, setUp, readKeys }: LaunchSteps): Promise<void> {
@@ -27,10 +27,6 @@ export async function launch({ front, control, endTurnOnly, connect, setUp, read
 
 	if (front.attachAtLaunch) {
 		control.ready();
-	}
-
-	if (front.connection !== undefined) {
-		control.connect(front.connection, { save: false });
 	}
 
 	if (front.asks && !(await setUp())) {

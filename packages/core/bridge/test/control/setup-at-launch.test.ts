@@ -72,8 +72,9 @@ describe("setUpAtLaunch", () => {
 describe("applySavedSetup", () => {
 	const CONFIG = { ...configWithKeys({ openai: { apiKey: "key" } }), model: { ...SAVED, price: { input: 1, output: 2, cacheRead: -1, cacheWrite: -1 } } };
 
-	// A control whose status listeners the test calls with each connection.
-	function saved(applied: ApplySetupResult) {
+	// A control on the launch's connection, whose status listeners the test
+	// calls with each connection.
+	function saved(applied: ApplySetupResult, atLaunch: Connection = "none") {
 		const listeners = new Set<(status: RunStatus) => void>();
 		const onStatus = vi.fn<Control["onStatus"]>((listener) => {
 			listeners.add(listener);
@@ -84,8 +85,9 @@ describe("applySavedSetup", () => {
 		const logger = new Logger("error");
 		const warn = vi.spyOn(logger, "warn");
 		const choose = (connection: Connection): void => listeners.forEach((listener) => listener({ connection } as RunStatus));
+		const status = (): RunStatus => ({ connection: atLaunch }) as RunStatus;
 
-		return { control: { onStatus, applySetup }, logger, warn, choose, listeners };
+		return { control: { status, onStatus, applySetup }, logger, warn, choose, listeners };
 	}
 
 	test("waits for the built-in agent, then applies the saved model once, unsaved, with no price", async () => {
@@ -104,6 +106,15 @@ describe("applySavedSetup", () => {
 		expect(control.applySetup).toHaveBeenCalledWith({ mode: "api-key", provider: "openai", id: "model-a", effort: "" }, { save: false });
 		expect(listeners.size).toBe(0);
 		expect(warn).not.toHaveBeenCalled();
+	});
+
+	test("applies at once when the launch opens on the built-in agent, and waits for nothing", async () => {
+		const { control, logger } = saved({ ok: true }, "agent");
+
+		await applySavedSetup(control, CONFIG, logger);
+
+		expect(control.applySetup).toHaveBeenCalledOnce();
+		expect(control.onStatus).not.toHaveBeenCalled();
 	});
 
 	test("applies after the status that chose the agent has reached every listener", () => {
