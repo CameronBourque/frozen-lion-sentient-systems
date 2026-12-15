@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.82.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.81.0...core-v0.82.0) (2026-12-15)
+
+
+### Features
+
+* **core:** measure console text by character width ([2e929e0](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/2e929e0ff61885f5c933d4268a0e4836aa6033c4))
+
 ## [0.81.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.80.0...core-v0.81.0) (2026-12-15)
 
 
