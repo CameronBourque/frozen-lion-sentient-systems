@@ -9,7 +9,7 @@ The page shows one screen at a time, chosen by the [connection](../control/sessi
 MCP shares the run's screen, so the feed is drawn once, and its [header](header.md) and [sidebar](sidebar.md#frames) follow the connection.
 
 - **At launch.** Every screen stays hidden until the first status. The bridge launches on the [saved connection](../control/session.md#connection), so the first status shows its run's screen, or the **Main menu** with none saved. A page that opens again from the tray during a run shows the run's screen first.
-- **Switches.** Each switch of the connection comes as a status event, so the page keeps no screen of its own. A return to the **Main menu**, from the [**Connection** frame](frames.md#connection-frame), MCP's **Stop**, or the console, moves the window there.
+- **Switches.** Each switch of the connection comes as a status event, so the page keeps no screen of its own. A return to the **Main menu**, from the [**Connection** frame](frames.md#connection-frame) or the console, moves the window there.
 - **Focus.** When the screen that held the focus hides, the focus moves to the screen that shows, so it never sits on a hidden button.
 
 ## Main menu

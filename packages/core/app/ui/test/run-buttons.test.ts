@@ -16,8 +16,8 @@ beforeEach(() => {
 // A request function that answers each call with the response.
 const answering = (response: () => Response) => vi.fn<BridgeRequest>(() => Promise.resolve(response()));
 
-// The buttons that show.
-const showing = (): HTMLButtonElement[] => [...root.querySelectorAll("button")].filter((found) => !found.hidden);
+// The buttons that show, none while their row hides.
+const showing = (): HTMLButtonElement[] => (root.hidden ? [] : [...root.querySelectorAll("button")]);
 
 const button = (label: string): HTMLButtonElement => showing().find((found) => found.textContent === label)!;
 
@@ -33,26 +33,16 @@ describe("showRunButtons", () => {
 		expect(shown()).toEqual(["Start (off: )", "Pause (off: )", "Resume (off: )", "Stop (off: )"]);
 	});
 
-	test("shows only Stop with MCP, which returns to the Main menu", async () => {
-		const request = answering(() => new Response("{}"));
-		const update = showRunButtons(root, request);
-
-		update(runStatus({ connection: "mcp", phase: "idle" }));
-
-		expect(shown()).toEqual(["Stop"]);
-
-		button("Stop").click();
-
-		await vi.waitFor(() => expect(request).toHaveBeenCalledWith("/main-menu", { method: "POST" }));
-	});
-
-	test("keeps the buttons shown last at the Main menu, and shows the built-in agent's again", () => {
+	test("shows no buttons with MCP, and keeps them hidden at the Main menu, then shows them again with the built-in agent", () => {
 		const update = showRunButtons(root, answering(() => new Response("{}")));
 
 		update(runStatus({ connection: "mcp", phase: "idle" }));
+
+		expect(shown()).toEqual([]);
+
 		update(runStatus({ connection: "none", phase: "idle" }));
 
-		expect(shown()).toEqual(["Stop (off: No connection is chosen)"]);
+		expect(shown()).toEqual([]);
 
 		update(runStatus({ connection: "agent", phase: "idle" }));
 

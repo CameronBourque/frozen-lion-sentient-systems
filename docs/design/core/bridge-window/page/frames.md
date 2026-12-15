@@ -18,7 +18,7 @@ A switch keeps the applied setup, as [session.md](../control/session.md#connecti
 
 `mcpFrame` in `ui/src/mcp-frame.ts` shows the [MCP configuration](../../mcp-server/configuration.md) from the status's [`mcpServer`](../control/session.md#mcp-server-state), with **Copy**.
 
-- **States.** While the server is off or starting, a sentence says so. A failed server shows its reason, and says to press **Stop**, then choose MCP, to try again.
+- **States.** While the server is off or starting, a sentence says so. A failed server shows its reason, and says to go back to the **Main menu**, then choose MCP, to try again.
 - **File type.** A tab for each file type, in the order the bridge gives them, starting on JSON.
 - **Shape.** A list of the file type's shapes, when it has more than one, starting on the first. Each file type keeps its own shape, so a tab that shows again shows the shape chosen there.
 - **Clients.** A line names the clients that read the shown shape.

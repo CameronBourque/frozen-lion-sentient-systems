@@ -51,7 +51,7 @@ describe("mcpFrame", () => {
 	test("says why the server failed, and how to try again", () => {
 		show({ state: "failed", reason: "Port 4320 is taken" });
 
-		expect(note()).toBe("The MCP server couldn't start: Port 4320 is taken. To try again, press Stop, then choose MCP.");
+		expect(note()).toBe("The MCP server couldn't start: Port 4320 is taken. To try again, go back to the Main menu, then choose MCP.");
 	});
 
 	test("starts on JSON's first shape, with a list of its shapes and the clients that read it", () => {

@@ -10,6 +10,7 @@ Remember the last connection, so a launch opens where the user left off, and sho
 
    With none saved, the launch chooses none, and the window shows the **Main menu**. `--mcp` still chooses MCP in the console. Commit: `feat(core): remember the last connection`.
 2. **Main menu button.** The window's **Connection** frame gets a **Main menu** button beside the switch, which posts `POST /main-menu` and follows the `main-menu` action. Commit: `feat(core): return to the main menu from the bridge window`.
+3. **No MCP Stop.** The header's run buttons hide with MCP, so the frame's **Main menu** is the one way back, and the failed MCP server says to go back to the **Main menu**. Commit: `feat(core): leave MCP from the connection frame only`.
 
 ## Done when
 
@@ -23,4 +24,5 @@ The **Main menu** button returns to the **Main menu** in each connection, and is
 - [design/core/bridge-window/launch.md](../../design/core/bridge-window/launch.md): the connection at launch, and the saved setup at it.
 - [design/core/bridge-window/page/screens.md](../../design/core/bridge-window/page/screens.md): the **Main menu** at the first launch only, in place of the decision to show it at every launch.
 - [design/core/bridge-window/page/frames.md](../../design/core/bridge-window/page/frames.md): the **Main menu** button.
+- [design/core/bridge-window/page/header.md](../../design/core/bridge-window/page/header.md): no run buttons with MCP.
 - [design/core/bridge/settings.md](../../design/core/bridge/settings.md): the `connection` setting.
