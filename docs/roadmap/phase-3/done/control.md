@@ -34,7 +34,7 @@ It serves the control layer on `127.0.0.1` with a token from its `READY` line: t
 
 The console's and the window's control files moved into `src/control/console/` and `src/control/window/`, apart from the shared layer.
 
-- `--window`, the routes, their replies, the checks on each request, the events, and stdin are in [design/core/bridge-window/control/control-api.md](../../../design/core/bridge-window/control/control-api.md). `frontEnd`, which decides when the console reads keys, is in [design/core/bridge-window/console.md](../../../design/core/bridge-window/console.md).
+- `--window`, the routes, their replies, the checks on each request, the events, and stdin are in [design/core/bridge-window/control/control-api.md](../../../design/core/bridge-window/control/control-api.md). `frontEnd`, which decides when the console reads keys, is in [design/core/bridge-window/console/README.md](../../../design/core/bridge-window/console/README.md#fallback).
 - The tests call each route through `node:http` with and without the token, with a wrong `Host` and `Origin`, and with refused values. A test starts the bridge as its own process, reads the `READY` line, and checks that it exits with code 0 when stdin closes and on a `quit` line.
 - On 2026-12-08, in a running game with `--window --end-turn-only`, the status read `setup` until the first start. With a turn count of 1 set over the API, `POST /start` played one turn and went `idle` with the bridge still open.
 - In the same check, a second start played the next turn, `turns: 0` got 400, and a `quit` line exited the bridge.
@@ -49,7 +49,7 @@ It gave the status the bridge session, the game link, and `actions`, one entry f
 
 The session is `launching` until `ready()`, which `main.ts` calls once the front end is attached, and `quitting` from a quit or a stop that exits the bridge. Only `quit` acts while launching, and nothing acts while quitting.
 
-- The session, the game link, `ready()`, and `actions` are in [design/core/bridge-window/control/session.md](../../../design/core/bridge-window/control/session.md). The key line from `actions` is in [design/core/bridge-window/console.md](../../../design/core/bridge-window/console.md#status-line-and-keys).
+- The session, the game link, `ready()`, and `actions` are in [design/core/bridge-window/control/session.md](../../../design/core/bridge-window/control/session.md). The key line from `actions` is in [design/core/bridge-window/console/keys.md](../../../design/core/bridge-window/console/keys.md#status-line-and-keys).
 - **Bridge session** and **Game link** are in [glossary/core.md](../../../glossary/core.md). The glossary passed the file length limit, so the step split it into [glossary/](../../../glossary/README.md) by topic.
 - New tests cover the actions in each session and phase, the refusals while launching and quitting, and the game link as the fake game drops the client and it connects again. The console's key line tests passed with their expected lines unchanged.
 - Five tests had started a second run after a stop that exits the bridge, which the session now refuses. They use a bridge that stays open, as the console and the window do.

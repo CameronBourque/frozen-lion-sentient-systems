@@ -14,4 +14,4 @@ Tests cover each scroll key, a pane with too few lines, and the counts at 999 an
 
 ## Record
 
-- [design/core/bridge-window/full-screen-console.md](../../design/core/bridge-window/full-screen-console.md#log-pane): filling, following, and the edge rows.
+- [design/core/bridge-window/console/full-screen.md](../../design/core/bridge-window/console/full-screen.md#log-pane): filling, following, and the edge rows.

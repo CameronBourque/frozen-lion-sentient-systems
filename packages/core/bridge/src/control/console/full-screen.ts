@@ -1,6 +1,6 @@
 // The console drawn on the terminal's whole screen: the header, the pane, and
 // the footer, drawn whole again on each change.
-// docs/design/core/bridge-window/full-screen-console.md has the design.
+// docs/design/core/bridge-window/console/full-screen.md has the design.
 
 import fs from "node:fs";
 import type { ConsoleLevel } from "../../console-output.js";

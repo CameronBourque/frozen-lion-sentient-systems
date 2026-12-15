@@ -72,7 +72,7 @@ export interface Drawing {
 // The input the menu reads keys from, and the drawing each question opens.
 // interrupt takes a Ctrl+C that comes while nothing reads keys, since raw mode
 // turns it into a key, not a signal.
-// docs/design/core/bridge-window/full-screen-console.md#drawing has the design.
+// docs/design/core/bridge-window/console/full-screen.md#drawing has the design.
 export interface Terminal {
 	input: NodeJS.ReadableStream & { setRawMode: (raw: boolean) => unknown };
 	drawing: () => Drawing;

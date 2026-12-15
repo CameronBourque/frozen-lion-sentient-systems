@@ -1,6 +1,6 @@
 // The console's Limits menu: one row for each limit the control layer sets for
 // the session, with its value, and Back. Choosing a row asks for its value.
-// docs/design/core/bridge-window/console.md has the design.
+// docs/design/core/bridge-window/console/limits-menu.md has the design.
 
 import type { Ask, AskText } from "../../model/menu.js";
 import { LIMIT_ROW_NAMES, limitAppliesTo, limitRow, refusalText, shownValue, typedValue } from "../limit-rows.js";

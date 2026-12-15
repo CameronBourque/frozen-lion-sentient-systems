@@ -1,6 +1,6 @@
 // The width of console text in the terminal's columns, and lines wrapped to a
 // width, as the terminal wraps them.
-// docs/design/core/bridge-window/full-screen-console.md#layout has the design.
+// docs/design/core/bridge-window/console/full-screen.md#layout has the design.
 
 const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" });
 

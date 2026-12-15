@@ -1,5 +1,6 @@
 // The console's status lines and keys over the control layer, the same one the
-// window drives. docs/design/core/bridge-window/console.md has the design.
+// window drives.
+// docs/design/core/bridge-window/console/keys.md has the design.
 
 import type { ConsoleOutput } from "../../console-output.js";
 import { type Ask, type AskText, type Key, type Terminal, readKeys } from "../../model/menu.js";

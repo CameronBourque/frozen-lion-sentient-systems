@@ -17,7 +17,7 @@ The window shows them in the [sidebar's **Limits** frame](../page/frames.md#limi
 
 ## Limit rows
 
-`src/control/limit-rows.ts` holds what the console's [**Limits** menu](../console.md#limits-menu) and the window both show and read of each limit:
+`src/control/limit-rows.ts` holds what the console's [**Limits** menu](../console/limits-menu.md#limits-menu) and the window both show and read of each limit:
 
 - **Rows.** Each limit's label, such as "Turns per session", the question that asks for it, such as "Turns to play from now", and the format of its value, in the order `LIMIT_ROW_NAMES` lists them.
 - **Values.** `shownValue` writes a session limit as its count against the limit, such as `5 of 8`, a turn limit as its value, and "no limit" for -1. The status counts only the session limits, so the counts say which limits count over the session.
@@ -35,7 +35,7 @@ A saved value is the config value from then on, so it is no longer marked as an 
 
 The value is checked before the save, so a refused value saves nothing. A save that fails, such as on a read-only file, still applies the value as an override for the session, and logs a `limits_warning`.
 
-The console's **Limits** menu asks whether to save each new value, as [console.md](../console.md#limits-menu) says. The window sends `save` with the values to [`POST /limits`](control-api.md).
+The console's **Limits** menu asks whether to save each new value, as [console/limits-menu.md](../console/limits-menu.md#limits-menu) says. The window sends `save` with the values to [`POST /limits`](control-api.md).
 
 ## Session count
 
@@ -53,7 +53,7 @@ While a session limit is reached, the start [action](actions.md) refuses, with t
 
 ## Status
 
-The window's [header](../page/header.md) and the [console](../console.md)'s status line show each session limit as counted against the limit, such as `5 of 8 turns`, and the session's spend against each spending limit.
+The window's [header](../page/header.md) and the [console](../console/README.md)'s status line show each session limit as counted against the limit, such as `5 of 8 turns`, and the session's spend against each spending limit.
 
 `status()` holds the value of each limit that applies, the session's count toward each session limit, and the names of the limits with an override. Each change to a limit, each ended turn, and each model call sends a status.
 
