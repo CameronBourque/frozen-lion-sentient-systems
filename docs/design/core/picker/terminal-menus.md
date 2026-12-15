@@ -12,9 +12,11 @@ A menu with a **Back** row, such as the console's [Limits menu](../bridge-window
 
 A key types its text when that is one printable character, and Backspace removes the last one. Enter answers, Esc goes back, and Ctrl+C cancels, as in a menu. It holds the console's other lines as a menu does.
 
-Each key press draws the menu over the last drawing. A line wider than the terminal wraps onto more rows, such as a model with its price in a narrow panel, so the menu counts the rows each line fills at the terminal's width.
+Each menu and question draws through a drawing that the `Terminal` opens, as the [full-screen console](../bridge-window/full-screen-console.md#drawing) says.
 
-While a menu asks, it holds the console's other lines, as [held output](../bridge-window/console.md#held-output) says.
+In the line console, each key press draws the menu over the last drawing. A line wider than the terminal wraps onto more rows, such as a model with its price in a narrow panel, so the drawing counts the rows each line fills at the terminal's width.
+
+While a menu asks, the line console's drawing holds the console's other lines, as [held output](../bridge-window/console.md#held-output) says.
 
 ## Raw mode
 

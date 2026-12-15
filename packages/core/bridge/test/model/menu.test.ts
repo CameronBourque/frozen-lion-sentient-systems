@@ -2,7 +2,7 @@
 // the keys that answer it, through a fake terminal.
 
 import { describe, expect, test, vi } from "vitest";
-import { WINDOW_SIZE, askMenu, closeKeys, askText, menuLines, moveMenu, processTerminal, screenRows, startMenu, terminalAsk, terminalAskText, textLines, typedText } from "../../src/model/menu.js";
+import { WINDOW_SIZE, askMenu, closeKeys, askText, lineDrawing, menuLines, moveMenu, processTerminal, screenRows, startMenu, terminalAsk, terminalAskText, textLines, typedText } from "../../src/model/menu.js";
 import { fakeTerminal } from "./fake-terminal.js";
 
 const LONG = Array.from({ length: 25 }, (_, index) => `item ${index}`);
@@ -222,18 +222,43 @@ describe("screenRows", () => {
 	});
 });
 
+describe("lineDrawing", () => {
+	test("holds the console's other lines from its start until it closes", () => {
+		const release = vi.fn();
+		const hold = vi.fn(() => release);
+		const drawing = lineDrawing({ write: vi.fn(), columns: () => undefined, hold });
+
+		expect(hold).toHaveBeenCalledOnce();
+		expect(release).not.toHaveBeenCalled();
+		drawing.close();
+		expect(release).toHaveBeenCalledOnce();
+	});
+
+	test("draws the first lines below the console's lines, and the next over them", () => {
+		let output = "";
+		const drawing = lineDrawing({ write: (text) => { output += text; }, columns: () => 4, hold: () => vi.fn() });
+
+		drawing.draw(["abcde", "f"]);
+		drawing.draw(["g"]);
+
+		expect(output).toBe("\x1b[0Jabcde\nf\n\x1b[3A\x1b[0Jg\n");
+	});
+});
+
 describe("processTerminal", () => {
-	test("writes to the process's output, reads its width, and holds through the console output", () => {
+	test("draws on the process's output at its width, and holds through the console output", () => {
 		const write = vi.spyOn(process.stdout, "write").mockReturnValue(true);
 		const release = vi.fn();
 		const interrupt = vi.fn();
 		const terminal = processTerminal({ hold: () => release }, interrupt);
+		const drawing = terminal.drawing();
 
-		terminal.write("menu");
+		drawing.draw(["menu"]);
+		drawing.close();
 
-		expect(write).toHaveBeenCalledWith("menu");
-		expect(terminal.columns()).toBe(process.stdout.columns);
-		expect(terminal.hold()).toBe(release);
+		expect(write).toHaveBeenCalledWith("\x1b[0Jmenu\n");
+		expect(release).toHaveBeenCalledOnce();
+		expect(terminal.input).toBe(process.stdin);
 		expect(terminal.interrupt).toBe(interrupt);
 		write.mockRestore();
 	});
