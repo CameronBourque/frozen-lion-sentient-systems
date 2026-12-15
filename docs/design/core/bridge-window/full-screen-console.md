@@ -4,14 +4,17 @@ How the console fills the terminal: a header at the top, a pane of log lines or 
 
 ## Screen
 
-The console holds one screen: the header's lines, the pane's lines, and the footer's line. Two renderers draw it:
+The console draws one screen from two sources:
+
+- the control layer's status, which gives the header and the footer,
+- the pane, `ConsolePane` in `src/control/console/pane.ts`, which keeps the log lines with their levels.
+
+The logger writes each console line to the pane from the bridge's start, so the pane holds the lines from before the console starts too. Two renderers draw the screen:
 
 - the full-screen console, which draws the whole terminal again on each change,
-- the line console, which prints each new pane line, and the header and the footer when they change.
+- the line console, whose `printLines` prints each new pane line through `consoleOutput`, and whose `showStatus` prints the status lines when what they show changes.
 
 The key table, the menus, and the status come from one place in `src/control/console/`, so the line console has no keys, menus, or status of its own. Nothing else in the console writes to the terminal.
-
-The logger prints through `consoleOutput`, whose line goes to the pane in the full-screen console and to `console.log` in the line console.
 
 ## Layout
 
@@ -61,7 +64,7 @@ A terminal that shrinks below that size during a run shows a line that asks for 
 
 ## Log pane
 
-The pane keeps the newest log lines in memory, up to a cap. The [log file](../bridge/logs.md) keeps every line, so the pane drops the oldest ones.
+The pane keeps the newest 1000 log lines in memory. The [log file](../bridge/logs.md) keeps every line, so the pane drops the oldest ones.
 
 PgUp and PgDn scroll it a page, and Home and End go to the oldest and newest lines it keeps. While it is scrolled up, new lines don't move it, and a row at its bottom counts the lines below. End goes back to following the newest line.
 
@@ -87,6 +90,7 @@ When the terminal is too narrow for every part, the header drops parts from the 
 | --- | --- |
 | Character widths come from a short table of East Asian wide ranges and the emoji properties, with no width package | No regular expression property gives the East Asian width, and the wide ranges outside the emoji are fixed blocks. A package is more than a few tested lines need |
 | The bridge draws the screen itself with ANSI escape codes, with no TUI library | Ink renders with React, which the CommonJS executable bundle would carry for one screen. blessed is unmaintained. The layout is one pure function, small to write and test |
+| The screen's status comes from the control layer, and only the log lines are kept in the console | The control layer already holds the status and announces each change. A copy could fall out of step, and the header lays out its parts at the terminal's width, so lines formatted ahead don't fit |
 | One screen, drawn by two renderers | The full-screen console and the line console show the same header, lines, and keys. Keys or menus kept in each would drift, so `--plain` could offer a key the full screen doesn't |
 | Menus draw through a drawing the `Terminal` opens, not by moving the cursor | A menu that moves the cursor up breaks the alternate screen. The drawing lets the line console keep its drawing and the full screen put the menu in the pane, with no change to the code that asks |
 | A drawing has a start and a `close`, and the line console's hold is part of it | The line console holds its other lines only while a question shows, and the full screen brings the log lines back when it ends. Both need the question's start and end, so the `Terminal` has no `hold` of its own |

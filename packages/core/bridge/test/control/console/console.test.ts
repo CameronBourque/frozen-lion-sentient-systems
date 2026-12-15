@@ -1,9 +1,10 @@
 // Tests for control/console/console.ts: the status lines that a fake
-// control's status changes print, and the keys that call it through a fake
-// terminal.
+// control's status changes print, the pane's lines it prints, and the keys
+// that call it through a fake terminal.
 
 import { describe, expect, test, vi } from "vitest";
-import { type ConsoleIo, interrupt, readConsoleKeys, showStatus } from "../../../src/control/console/console.js";
+import { type ConsoleIo, interrupt, printLines, readConsoleKeys, showStatus } from "../../../src/control/console/console.js";
+import { createPane } from "../../../src/control/console/pane.js";
 import { actionsFor } from "../../../src/control/actions.js";
 import type { LimitsStatus } from "../../../src/control/limits.js";
 import type { RunPhase, RunStatus } from "../../../src/control/runs.js";
@@ -217,6 +218,23 @@ function startReading(io: ReturnType<typeof fakeIo>): Promise<void> {
 
 	return reading;
 }
+
+describe("printLines", () => {
+	test("prints each new line of the pane at its level until it stops", () => {
+		const pane = createPane();
+		const print = vi.fn();
+
+		pane.add("before");
+
+		const stop = printLines(pane, print);
+
+		pane.add("seen", "warn");
+		stop();
+		pane.add("unseen");
+
+		expect(print).toHaveBeenCalledExactlyOnceWith("seen", "warn");
+	});
+});
 
 describe("readConsoleKeys", () => {
 	test("prints the status lines as it starts, before any key", async () => {

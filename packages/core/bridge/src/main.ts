@@ -7,7 +7,8 @@ import { getAsset, getAssetKeys, isSea } from "node:sea";
 import { KEY_VARIABLES } from "./config.js";
 import { onConnect } from "./connect.js";
 import { consoleOutput } from "./console-output.js";
-import { interrupt, readConsoleKeys, showStatus } from "./control/console/console.js";
+import { interrupt, printLines, readConsoleKeys, showStatus } from "./control/console/console.js";
+import { createPane } from "./control/console/pane.js";
 import { frontEnd } from "./control/front-end.js";
 import { launch } from "./control/launch.js";
 import { type ControlHttp, startControlHttp } from "./control/window/http.js";
@@ -29,9 +30,15 @@ import { TunerClient } from "./tuner/client.js";
 
 // The console lines, held while a menu asks.
 const output = consoleOutput();
+// The log lines the console shows, from the first one, which the line console
+// prints as they come.
+const pane = createPane();
+
+printLines(pane, output.print);
+
 // The default level until the config file sets one. Lines before then go to the
 // console only, because the log folder is next to the config file.
-const logger = new Logger(undefined, undefined, output);
+const logger = new Logger(undefined, undefined, { print: pane.add });
 // The bridge window's feed holds the records from the launch until a game
 // loads.
 const feed = createFeed(logger);
