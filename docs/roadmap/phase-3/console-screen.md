@@ -4,7 +4,9 @@ Draw the console on the terminal's whole screen, with a header, one pane, and a 
 
 ## Tasks
 
-1. **Layout.** Add a pure function that lays out the screen's rows from the [console screen model](console-screen-model.md)'s screen and the terminal's size, as [full-screen-console.md](../../design/core/bridge-window/full-screen-console.md#layout) describes. It wraps each line to the width with the screen model's wrap. Commit: `feat(core): lay out the full-screen console`.
+1. **Layout.** Add a pure function that lays out the screen's rows from the pane's lines, the control layer's status, and the terminal's size, as [full-screen-console.md](../../design/core/bridge-window/full-screen-console.md#layout) describes.
+
+   It wraps each line to the width with `wrapLine` in `src/console-width.ts`. Commit: `feat(core): lay out the full-screen console`.
 2. **Screen.** Enter the alternate screen, hide the cursor, and draw the layout on each change of the screen. The full screen's drawing puts a menu's lines in the pane, as [full-screen-console.md](../../design/core/bridge-window/full-screen-console.md#drawing) describes.
 
    Leave the screen and turn raw mode off on each exit, with `fs.writeSync` in the `exit` handler. An uncaught error leaves the screen before it prints. Then print the last status line and the log file's path.

@@ -2,7 +2,7 @@
 
 A log line that holds a curly apostrophe and wraps comes out broken in the terminal: split across two rows, or with its start lost. The log file keeps the whole line.
 
-This debt blocks no phase or step. Pick it up with [Console screen model](../roadmap/phase-3/console-screen-model.md), which measures each character's width, and [Full-screen console layout](../roadmap/phase-3/console-screen.md), which wraps each line in the bridge.
+This debt blocks no phase or step. Pick it up with [Full-screen console layout](../roadmap/phase-3/console-screen.md), which draws each line wrapped by `wrapLine` in `packages/core/bridge/src/console-width.ts`. The [console screen model](../roadmap/phase-3/done/console.md#console-screen-model) step added `wrapLine`, with a test of a wrapped line with U+2019.
 
 ## Now
 
