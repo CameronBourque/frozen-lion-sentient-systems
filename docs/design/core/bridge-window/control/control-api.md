@@ -34,7 +34,7 @@ The token is 32 random hex characters, made on each start, and it never goes int
 | `POST /resume` | none | `resume()` |
 | `POST /limits` | any of the limits in [limits.md](limits.md) and an optional `save`, such as `{ "turnsPerSession": 3, "costPerSession": 5, "save": true }` | `setLimits(limits, { save })`, with `save` false when it is left out |
 | `POST /use-config-value` | `{ "name": "costPerSession" }` | `useConfigValue(name)` |
-| `POST /connection` | `{ "kind": "mcp" }`, or `agent` | `connect(kind)` |
+| `POST /connection` | `{ "kind": "mcp" }`, or `agent` | `connect(kind, { save: true })` |
 | `POST /main-menu` | none | `toMainMenu()` |
 | `POST /sign-in` | `{ "provider": "openai", "keep": true }` | `signIn(provider, { keep })`, replying once the sign-in waits |
 | `POST /api-key` | `{ "provider": "openai", "key": "sk-..." }` | `setApiKey(provider, key)` |

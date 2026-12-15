@@ -24,39 +24,59 @@ function draw(response: () => Response = () => new Response("{}")): void {
 
 beforeEach(() => draw());
 
-const button = (): HTMLButtonElement => root.querySelector("button")!;
+const buttons = (): HTMLButtonElement[] => [...root.querySelectorAll("button")];
+
+const button = (): HTMLButtonElement => buttons()[0];
+
+const mainMenu = (): HTMLButtonElement => buttons()[1];
 
 const refusal = (): string => root.querySelector(".refusal")!.textContent;
 
-// The connection's name, and the button with the reason it is off.
-const shown = (): string[] => [root.querySelector(".connection-name")!.textContent, button().disabled ? `${button().textContent} (off: ${button().title})` : button().textContent];
+// The connection's name, and each button with the reason it is off.
+const shown = (): string[] => [root.querySelector(".connection-name")!.textContent, ...buttons().map((shownButton) => (shownButton.disabled ? `${shownButton.textContent} (off: ${shownButton.title})` : shownButton.textContent))];
 
 const show = (changes: Partial<RunStatus>): void => frame.setStatus(runStatus(changes));
 
 describe("connectionFrame", () => {
 	test("names no connection, with the button off, until a connection is chosen", () => {
 		expect(frame.title).toBe("Connection");
-		expect(shown()).toEqual(["None chosen", "Switch (off: )"]);
+		expect(shown()).toEqual(["None chosen", "Switch (off: )", "Main menu (off: )"]);
 
 		show({ connection: "none", phase: "idle" });
 
-		expect(shown()).toEqual(["None chosen", "Switch (off: )"]);
+		expect(shown()).toEqual(["None chosen", "Switch (off: )", "Main menu (off: )"]);
 	});
 
 	test("names the connection, with a switch to the other one", () => {
 		show({ connection: "agent", phase: "idle" });
 
-		expect(shown()).toEqual(["Built-in agent", "Switch to MCP"]);
+		expect(shown()).toEqual(["Built-in agent", "Switch to MCP", "Main menu"]);
 
 		show({ connection: "mcp", phase: "idle" });
 
-		expect(shown()).toEqual(["MCP", "Switch to the built-in agent"]);
+		expect(shown()).toEqual(["MCP", "Switch to the built-in agent", "Main menu"]);
 	});
 
-	test("turns the switch off with the connect action's reason while a run plays", () => {
+	test("turns both buttons off with their action's reason while a run plays", () => {
 		show({ connection: "agent", phase: "running" });
 
-		expect(shown()).toEqual(["Built-in agent", "Switch to MCP (off: A run plays)"]);
+		expect(shown()).toEqual(["Built-in agent", "Switch to MCP (off: A run plays)", "Main menu (off: A run plays)"]);
+	});
+
+	test.each(["agent", "mcp"] as const)("goes back to the Main menu from %s", async (connection) => {
+		show({ connection, phase: "idle" });
+		mainMenu().click();
+
+		await vi.waitFor(() => expect(request).toHaveBeenCalledWith("/main-menu", { method: "POST" }));
+		expect(refusal()).toBe("");
+	});
+
+	test("shows the errors of a refused return to the Main menu", async () => {
+		draw(() => Response.json({ errors: ["A setup is being checked"] }, { status: 400 }));
+		show({ connection: "mcp", phase: "idle" });
+		mainMenu().click();
+
+		await vi.waitFor(() => expect(refusal()).toBe("A setup is being checked"));
 	});
 
 	test("posts the other connection", async () => {

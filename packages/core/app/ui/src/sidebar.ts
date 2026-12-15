@@ -2,7 +2,8 @@
 // close button, and the sliver at the window's left edge that opens it again.
 // docs/design/core/bridge-window/page/sidebar.md has the design.
 
-import type { ConnectionKind, RunStatus } from "../../../bridge/src/control/runs.js";
+import type { ConnectionKind } from "../../../bridge/src/config.js";
+import type { RunStatus } from "../../../bridge/src/control/runs.js";
 import { savedChoice } from "./saved.js";
 
 // A frame that the sidebar holds: its title, what it shows under the title,

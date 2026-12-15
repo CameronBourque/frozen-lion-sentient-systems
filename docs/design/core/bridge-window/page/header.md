@@ -33,12 +33,12 @@ Under the fields, a line in the warning color, the feed's warning gold, for each
 Under the fields, each button posts its call to the [control API](../control/control-api.md). Each one is on while its [action](../control/actions.md) acts, and off with the action's reason as its title the rest of the time.
 
 - **Built-in agent.** **Start**, **Pause**, **Resume**, and **Stop**, which post their calls.
-- **MCP.** One **Stop**, which posts `POST /main-menu` and follows the `main-menu` action. The client plays no run of the bridge's, so **Stop** ends the connection, the MCP server closes, and the window returns to the [**Main menu**](screens.md#main-menu).
+- **MCP.** No buttons. The client plays no run of the bridge's, so the row hides. The [**Connection** frame](frames.md#connection-frame)'s **Main menu** ends the connection, and the MCP server closes.
 
 `actionButton` in `ui/src/action-button.ts` makes each one, and the [sidebar](sidebar.md#frames)'s buttons too.
 
-- **Drawn once.** `showRunButtons` in `ui/src/run-buttons.ts` draws every connection's buttons when the page starts. The built-in agent's show, off, until the first status. Each status event then turns them on or off, and shows the connection's buttons.
-- **Main menu.** With no connection, the buttons shown last stay, since the run's screen is hidden.
+- **Drawn once.** `showRunButtons` in `ui/src/run-buttons.ts` draws the buttons when the page starts. They show, off, until the first status. Each status event then turns them on or off, and hides the row with MCP.
+- **Main menu.** With no connection, the row stays as it was, since the run's screen is hidden.
 - **Refusals.** A call that didn't act shows its errors beside the buttons, from `post()` in `ui/src/bridge.ts`. The next status event clears them.
 
 ## Decisions
@@ -49,9 +49,9 @@ Under the fields, each button posts its call to the [control API](../control/con
 | Each status event replaces every header field | A status is a whole snapshot. Replacing the fields leaves no field from an older status, and the header has fewer than ten |
 | The turn keeps its field before the first turn signal | A field that showed up later would move the limits to its right while the user reads them |
 | The page writes text with `textContent`, never markup | A model's id and, later, a log line come from outside the page. The CSP refuses inline scripts, and text keeps them from adding elements at all |
-| A connection's run buttons always show, and the ones that don't act are off | A button that came and went with the phase would move the others under the pointer. A window has room for every button, unlike the console's key line, and the title on an off button says why it is off |
-| Only a switch of the connection changes which buttons show | The built-in agent's runs have four calls, and MCP has one, so their buttons can't share a row. A switch happens only with no run, and the user pressed it, so no button moves under a press |
-| MCP's **Stop** returns to the **Main menu** | The MCP client plays its turns when the user prompts it, so the bridge has no run to stop. Ending the connection closes the server, which stops the client's tools, and the **Main menu** chooses again |
+| The built-in agent's run buttons always show, and the ones that don't act are off | A button that came and went with the phase would move the others under the pointer. A window has room for every button, unlike the console's key line, and the title on an off button says why it is off |
+| Only a switch of the connection hides or shows the row | A switch happens only with no run, and the user pressed it, so no button moves under a press |
+| MCP has no run buttons, and leaves through the **Connection** frame's **Main menu** | The MCP client plays its turns when the user prompts it, so the bridge has no run to stop. A **Stop** that went to the **Main menu** would do what the frame's button does, under a name that says something else |
 | The MCP header shows the turn alone, and the link line the game | The link line names the game when it is down, for both connections, so a field for it would say it twice. A model, a phase, or a limit would describe the built-in agent, which doesn't play |
 | A link shows as a line only while it is down, not as a field that is always there | A link that answers needs no words, and a field that changed only on an outage would hold room for it all the time. A line under the fields moves no field |
 | The model's line gives the time of the next call, not a countdown | A status comes only on a change, so a countdown would need a timer of its own. The time stays right while the window waits |

@@ -63,6 +63,7 @@ async function serveWindow(): Promise<{ file: string; call: (method: string, rou
 		exit: () => undefined,
 		exitAfterStop: false,
 		now: () => new Date("2026-12-10T12:00:00Z"),
+		connection: "none",
 		startMcp: () => Promise.resolve({ ok: true, http: { url: "http://127.0.0.1:3000/mcp", close: () => Promise.resolve() } }),
 	};
 	const control = createControl(context);
@@ -110,5 +111,6 @@ test("applies a setup without save and leaves no key in the config file", async 
 	await call("POST", "/api-key", { provider: "openai", key: KEY });
 
 	expect((await call("POST", "/setup", CHOICE)).json).toMatchObject({ setup: "applied" });
-	expect(fs.readFileSync(file, "utf8")).toBe(CONFIG_FILE);
+	// Only the window's choice of the connection is saved.
+	expect(fs.readFileSync(file, "utf8")).toBe(`${CONFIG_FILE}connection: agent\n`);
 });

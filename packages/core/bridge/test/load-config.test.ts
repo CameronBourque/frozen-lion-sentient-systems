@@ -6,13 +6,23 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { DEFAULT_JOURNAL_ENTRIES, DEFAULT_LIMITS, DEFAULT_MCP_PORT, NO_PRICE } from "../src/config.js";
 import { NO_MODEL } from "./no-model.js";
-import { type Runtime, saveLimits, saveModel, startConfig } from "../src/load-config.js";
+import { type Runtime, saveConnection, saveLimits, saveModel, startConfig } from "../src/load-config.js";
 
 // The file the bridge looks for when --config doesn't name one.
 const CONFIG_NAME = "sentient-systems.yaml";
 
 // The example the bridge writes for a missing file, as it loads.
-const EXAMPLE = { schemaVersion: 2, logLevel: "decisions", providers: { anthropic: { apiKey: "" }, openai: { apiKey: "" }, google: { apiKey: "" }, xai: { apiKey: "" } }, model: NO_MODEL, keepPlanSignIn: "", mcpPort: DEFAULT_MCP_PORT, journalEntries: DEFAULT_JOURNAL_ENTRIES, limits: DEFAULT_LIMITS };
+const EXAMPLE = {
+	schemaVersion: 2,
+	logLevel: "decisions",
+	providers: { anthropic: { apiKey: "" }, openai: { apiKey: "" }, google: { apiKey: "" }, xai: { apiKey: "" } },
+	model: NO_MODEL,
+	keepPlanSignIn: "",
+	connection: "",
+	mcpPort: DEFAULT_MCP_PORT,
+	journalEntries: DEFAULT_JOURNAL_ENTRIES,
+	limits: DEFAULT_LIMITS,
+};
 
 describe("startConfig", () => {
 	let folder: string;
@@ -41,7 +51,7 @@ describe("startConfig", () => {
 
 		expect(start()).toEqual({
 			ok: true,
-			config: { schemaVersion: 2, logLevel: "decisions", providers: {}, model: NO_MODEL, keepPlanSignIn: "", mcpPort: DEFAULT_MCP_PORT, journalEntries: DEFAULT_JOURNAL_ENTRIES, limits: DEFAULT_LIMITS },
+			config: { schemaVersion: 2, logLevel: "decisions", providers: {}, model: NO_MODEL, keepPlanSignIn: "", connection: "", mcpPort: DEFAULT_MCP_PORT, journalEntries: DEFAULT_JOURNAL_ENTRIES, limits: DEFAULT_LIMITS },
 			path: path.join(folder, CONFIG_NAME),
 			mcp: false,
 			endTurnOnly: false,
@@ -233,5 +243,34 @@ describe("saveLimits", () => {
 		const file = path.join(folder, "missing", CONFIG_NAME);
 
 		expect(saveLimits(file, { turnsPerSession: 1 })).toMatch(/^Couldn't save the limits to .*, so they hold for this session only: /);
+	});
+});
+
+describe("saveConnection", () => {
+	let folder: string;
+
+	beforeEach(() => {
+		folder = fs.mkdtempSync(path.join(os.tmpdir(), "sentient-systems-"));
+	});
+
+	afterEach(() => {
+		fs.rmSync(folder, { recursive: true, force: true });
+	});
+
+	test("saves the connection into the example, which the next start reads with its comments", () => {
+		const runtime: Runtime = { args: [], cwd: folder, execPath: "", isExecutable: false, env: {} };
+		const file = path.join(folder, CONFIG_NAME);
+
+		startConfig(runtime);
+
+		expect(saveConnection(file, "mcp")).toBeUndefined();
+		expect(startConfig(runtime)).toMatchObject({ ok: true, config: { connection: "mcp" } });
+		expect(fs.readFileSync(file, "utf8")).toContain("# Who plays the turns:");
+	});
+
+	test("says why it couldn't save", () => {
+		const file = path.join(folder, "missing", CONFIG_NAME);
+
+		expect(saveConnection(file, "agent")).toMatch(/^Couldn't save the connection to .*, so the next start opens on the one saved before: /);
 	});
 });

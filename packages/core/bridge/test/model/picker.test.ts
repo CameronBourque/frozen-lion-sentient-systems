@@ -35,6 +35,7 @@ function configWith(keys: string[], model: ModelSetting = NO_MODEL): Config {
 		providers: Object.fromEntries(keys.map((provider) => [provider, { apiKey: `${provider}-key` }])),
 		model,
 		keepPlanSignIn: false,
+		connection: "",
 		mcpPort: DEFAULT_MCP_PORT,
 		journalEntries: DEFAULT_JOURNAL_ENTRIES,
 		limits: DEFAULT_LIMITS,

@@ -84,6 +84,7 @@ const facts = () => cachedFacts(factsCachePath(started.path));
 
 const control = createControl({
 	started,
+	connection: front.connection,
 	client,
 	logger,
 	knowledge,

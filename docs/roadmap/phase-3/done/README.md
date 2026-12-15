@@ -8,7 +8,7 @@ The steps of [phase 3](../README.md) that are done, each with the pull request i
 | [console.md](console.md) | The console keys, the console limits menu, and the console key line |
 | [setup.md](setup.md) | The setup module, the setup command, no start at launch, and keep me signed in |
 | [mcp.md](mcp.md) | The MCP configuration formats |
-| [launch.md](launch.md) | The launch flags |
+| [launch.md](launch.md) | The launch flags and the saved connection |
 | [window.md](window.md) | The window routes, the app shell, app CI, and the window page |
 | [window-screens.md](window-screens.md) | The window main screen, the window sidebar, the window main menu, and the window setup |
 | [window-feed.md](window-feed.md) | The window feed pages and the window agent notes |
