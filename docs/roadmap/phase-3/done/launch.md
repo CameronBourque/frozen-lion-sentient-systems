@@ -19,3 +19,32 @@ It left the console, `--window`, and a headless `--end-turn-only` run as the onl
 - On 2026-12-10, in a running game, a launch with no terminal and no flag logged "The bridge has no terminal, so nobody could stop a run" and exited with code 1.
 - On the same day, with `--end-turn-only`, no terminal, and a turn count of 1, the agent ended turn 1, and the run stopped on "The session played its turn count of 1" with exit code 0.
 - With no turn count, turns 2 to 6 played, and an exit to the main menu stopped the run on "The player exited to the main menu" with exit code 0.
+
+## Saved connection
+
+Pull request: feat(core): remember the last connection.
+
+It saved the last connection chosen, so the window opens where the user left off, and shows the **Main menu** only when none is saved.
+
+- **Setting.** The config file's `connection` holds `agent`, `mcp`, or blank, with no schema bump. `connect(kind, { save })` saves only a switch, keeping the file's comments.
+
+  A save that fails logs `connection_warning` and still switches. The window's choices save. The launch's, `--mcp` among them, and the **Main menu** save nothing.
+- **Launch.** The control layer starts on the front end's connection, since `connect` refuses while the bridge is launching. With MCP, it starts the MCP server.
+
+  The window starts on the saved connection, or `none`. The console keeps `--mcp` or the built-in agent until the [console main menu](../console-main-menu.md).
+- **Saved setup.** `applySavedSetup` applies the saved setup at once when the window opens on the built-in agent, and otherwise waits for its first choice. A setup refuses while the bridge launches, so **Start** turns on a moment after the window's first status.
+- **Main menu button.** The **Connection** frame has **Main menu** beside the switch in each connection, which posts `POST /main-menu` and follows the `main-menu` action.
+- **No MCP Stop.** MCP's **Stop** posted the same call, so the header's run buttons now belong to the built-in agent only, and hide with MCP. A failed MCP server says to go back to the **Main menu**, then choose MCP.
+- **Connection kinds.** `CONNECTION_KINDS` in `src/config.ts` holds the kinds, which the config's schema, the window's route, and the page read.
+- Tests cover the setting, the save and its failure, the launch's connection with MCP serving from the start, the saved setup at launch, and the frame's buttons.
+- **Live check.** On 2026-12-15, in the bridge window, a first launch with a blank `connection` showed the **Main menu**. After the built-in agent was chosen, the next launch opened on the run's screen with the saved setup applied and **Start** on, and nothing played.
+
+  After MCP was chosen, the next launch served the MCP tools at once, with no run buttons. **Main menu** returned to the **Main menu** in each connection, and the file kept the connection chosen last.
+
+  With port 4320 held on `127.0.0.1`, choosing MCP showed the failed server and its message. Once the port was free, **Main menu**, then MCP, served the tools. A listener on every address didn't hold the port, since Windows lets a bind to one address share it.
+
+Where the results live:
+
+- The saved connection, its save, and the launch's connection are in [control/session.md](../../../design/core/bridge-window/control/session.md#connection), and the setting is in [settings.md](../../../design/core/bridge/settings.md).
+- The launch order and the saved setup are in [bridge-window/launch.md](../../../design/core/bridge-window/launch.md).
+- The **Main menu** at launch is in [page/screens.md](../../../design/core/bridge-window/page/screens.md), the frame's button in [page/frames.md](../../../design/core/bridge-window/page/frames.md#connection-frame), and the run buttons in [page/header.md](../../../design/core/bridge-window/page/header.md#run-buttons).

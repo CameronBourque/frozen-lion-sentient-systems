@@ -4,7 +4,7 @@ Let the console choose the built-in agent or MCP, and show the MCP screens. Part
 
 ## Tasks
 
-1. **Main menu.** The console opens on the **Main menu** when no connection is saved, as the [saved connection](saved-connection.md) step says, and on the saved connection's screen otherwise.
+1. **Main menu.** The console opens on the **Main menu** when no connection is saved, as the [saved connection](done/launch.md#saved-connection) step says, and on the saved connection's screen otherwise.
 
    **Built-in agent** with a saved setup goes to the stopped screen, where `e` edits it. Without one, it walks the setup menus, and Esc in the first one returns to the **Main menu**. Commit: `feat(core): add the console main menu`.
 2. **MCP screens.** **MCP** shows the configuration from the status, starting on JSON. Left and Right pick the file type. When the file type has more than one shape, Down moves to a shape row, where Left and Right pick the shape, and Up goes back.
