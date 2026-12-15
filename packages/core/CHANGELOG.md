@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.81.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.80.0...core-v0.81.0) (2026-12-15)
+
+
+### Features
+
+* **core:** leave MCP from the connection frame only ([826dd3c](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/826dd3ca85d89c2a08f96c9f9f761c243734481b))
+* **core:** remember the last connection ([826dd3c](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/826dd3ca85d89c2a08f96c9f9f761c243734481b))
+* **core:** return to the main menu from the bridge window ([826dd3c](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/826dd3ca85d89c2a08f96c9f9f761c243734481b))
+* **core:** save the chosen connection ([826dd3c](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/826dd3ca85d89c2a08f96c9f9f761c243734481b))
+
 ## [0.80.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.79.0...core-v0.80.0) (2026-12-14)
 
 
