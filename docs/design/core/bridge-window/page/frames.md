@@ -4,12 +4,13 @@ The frames that the [sidebar](sidebar.md) holds: **Connection**, **Setup**, and 
 
 ## Connection frame
 
-`connectionFrame` in `ui/src/connection-frame.ts` is the first frame. It names the [connection](../control/session.md#connection) under its line on what plays the turns, which the [**Main menu**](screens.md#main-menu) shows too, from `CONNECTIONS` in `ui/src/connections.ts`.
+`connectionFrame` in `ui/src/connection-frame.ts` is the first frame. It names the [connection](../control/session.md#connection) under its line on what plays the turns, which the [**Main menu**](screens.md#main-menu) shows too, from `CONNECTIONS` in `ui/src/connections.ts`. Its two buttons sit side by side, and wrap in the narrow sidebar.
 
 - **Switch.** **Switch to MCP** under the built-in agent, and **Switch to the built-in agent** under MCP, posts the other connection to `POST /connection`. The status event that follows names the new connection, and the button switches back.
-- **Action.** The button follows the `connect` action, so it is off with "A run plays" during a run, and with the reason of a setup check or a sign-in that waits.
-- **Refusals.** A refused switch shows its errors under the button until the next status event.
-- **No connection.** The run's screen hides at the **Main menu**, so the frame never shows with no connection. Until a connection is chosen, it says "None chosen", with the button off.
+- **Main menu.** **Main menu**, beside the switch, posts `POST /main-menu` in each connection. The status event that follows has no connection, so the window shows the [**Main menu**](screens.md#main-menu). The saved connection stays, so the next launch still opens on it.
+- **Action.** The switch follows the `connect` action, and **Main menu** the `main-menu` action, so each is off with "A run plays" during a run, and with the reason of a setup check or a sign-in that waits.
+- **Refusals.** A refused call shows its errors under the buttons until the next status event.
+- **No connection.** The run's screen hides at the **Main menu**, so the frame never shows with no connection. Until a connection is chosen, it says "None chosen", with both buttons off.
 
 A switch keeps the applied setup, as [session.md](../control/session.md#connection) says, so a switch back to the built-in agent plays the same setup.
 
@@ -60,7 +61,7 @@ The list and the form leave out the [cost limits](../control/limits.md#limit-row
 | Decision | Reason |
 | --- | --- |
 | The sidebar's buttons follow their action through the helper the run buttons use | The [actions](../control/actions.md) already give the reason each call doesn't act, such as a run that plays, an MCP connection, or a sign-in that waits. A reason written in the frame would miss cases, and drift from the bridge's |
-| The **Connection** frame switches to the other connection, with no way back to the **Main menu** | The sidebar shows beside the run, where the user wants the other connection, not the question again. Each switch is one click, and the run's screen stays in place |
+| The **Connection** frame switches to the other connection, and has a **Main menu** button too | A switch is one click, and keeps the run's screen. The window opens on the [saved connection](../control/session.md#connection), so the **Main menu** shows only when the user goes back to it |
 | The **Main menu** and the **Connection** frame name each connection from one table | Both say what plays the turns, so a connection can't have two names in one window |
 | The MCP frame shows the bridge's text, and builds none of its own | The bridge writes each configuration with its server's URL, so the copied text can't name a port it doesn't serve, as [configuration.md](../../mcp-server/configuration.md#decisions) says |
 | Copy writes the clipboard with the page's own API, and says when it fails | WebView2 allows a write after a click, and the app needs no Tauri plugin. The text stays on screen, so a refused write still leaves a way to copy it |
