@@ -21,9 +21,11 @@ The full-screen console draws the screen from top to bottom:
 - the pane, which fills the rows between the header and the footer with the newest lines,
 - the footer, one row with the keys that act in the phase, from the status's `actions`.
 
-A pure function lays out the rows from the screen and the terminal's size, so the tests check the rows with no terminal. It wraps each line to the width itself, and measures each character's width, so a wide character never pushes a row past the edge.
+A pure function lays out the rows from the screen and the terminal's size, so the tests check the rows with no terminal. It wraps each line to the width itself with `wrapLine` in `src/console-width.ts`, which measures each character's width, so a wide character never pushes a row past the edge.
 
-A character's width is its grapheme's width, split by `Intl.Segmenter`: 2 for East Asian wide and full-width characters and emoji, 0 for combining marks and control characters, and 1 for the rest.
+A character is a grapheme, split by `Intl.Segmenter`, so an emoji joined from several code points or a letter with its accent is one character. Its width is 2 columns for East Asian wide and full-width characters and emoji, 0 for marks and control characters with no letter, and 1 for the rest.
+
+An ambiguous-width character, such as U+2019, is 1 column, as Windows Terminal and the VS Code terminal draw it. A wide character that doesn't fit at a row's end starts the next row, as the terminal draws it.
 
 ## Drawing
 
@@ -83,6 +85,7 @@ When the terminal is too narrow for every part, the header drops parts from the 
 
 | Decision | Reason |
 | --- | --- |
+| Character widths come from a short table of East Asian wide ranges and the emoji properties, with no width package | No regular expression property gives the East Asian width, and the wide ranges outside the emoji are fixed blocks. A package is more than a few tested lines need |
 | The bridge draws the screen itself with ANSI escape codes, with no TUI library | Ink renders with React, which the CommonJS executable bundle would carry for one screen. blessed is unmaintained. The layout is one pure function, small to write and test |
 | One screen, drawn by two renderers | The full-screen console and the line console show the same header, lines, and keys. Keys or menus kept in each would drift, so `--plain` could offer a key the full screen doesn't |
 | Menus draw through a drawing the `Terminal` opens, not by moving the cursor | A menu that moves the cursor up breaks the alternate screen. The drawing lets the line console keep its drawing and the full screen put the menu in the pane, with no change to the code that asks |

@@ -211,9 +211,10 @@ describe("screenRows", () => {
 		expect(screenRows(["abcde", "abcdefghi"], 4)).toBe(5);
 	});
 
-	test("counts characters, not the bytes or code units that hold them", () => {
+	test("counts columns, not the bytes or code units that hold them", () => {
 		expect(screenRows(["  ↓ more"], 8)).toBe(1);
 		expect(screenRows(["𝔸𝔹𝔺𝔻"], 4)).toBe(1);
+		expect(screenRows(["\u6587\u660e\u6587"], 4)).toBe(2);
 	});
 
 	test("counts one row for each line when the width is unknown", () => {

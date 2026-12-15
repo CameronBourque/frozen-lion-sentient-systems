@@ -5,6 +5,7 @@
 import { on } from "node:events";
 import { emitKeypressEvents } from "node:readline";
 import type { ConsoleOutput } from "../console-output.js";
+import { dropLastGrapheme, wrapLine } from "../console-width.js";
 
 // Small enough for VS Code's default terminal panel, so the terminal itself
 // never scrolls.
@@ -195,9 +196,7 @@ export function keyAction(key: Key | undefined): "cancel" | "choose" | "back" | 
 // The rows the lines fill on the screen. A line wider than the terminal wraps
 // onto more rows, such as a model's name with its price in a narrow panel.
 export function screenRows(lines: string[], columns: number | undefined): number {
-	const width = columns !== undefined && columns > 0 ? columns : Infinity;
-
-	return lines.reduce((rows, line) => rows + Math.max(1, Math.ceil([...line].length / width)), 0);
+	return lines.reduce((rows, line) => rows + wrapLine(line, columns).length, 0);
 }
 
 // Reads keys in raw mode until onKey returns a result, and returns it, or
@@ -296,7 +295,7 @@ export function textLines(question: string, text: string, warning?: string): str
 // type nothing.
 export function typedText(text: string, key: Key | undefined): string | undefined {
 	if (key?.name === "backspace") {
-		return [...text].slice(0, -1).join("");
+		return dropLastGrapheme(text);
 	}
 
 	const typed = key?.sequence ?? "";
