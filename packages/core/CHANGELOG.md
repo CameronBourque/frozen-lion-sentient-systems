@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.80.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.79.0...core-v0.80.0) (2026-12-14)
+
+
+### Features
+
+* **core:** name a failed model call in the status ([67699f8](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/67699f83b1e229180330be520d604b2ef138c6ff))
+* **core:** show the game and model links in the bridge window's header ([67699f8](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/67699f83b1e229180330be520d604b2ef138c6ff))
+
 ## [0.79.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.78.0...core-v0.79.0) (2026-12-14)
 
 
