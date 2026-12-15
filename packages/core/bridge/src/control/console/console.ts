@@ -6,6 +6,7 @@ import { type Ask, type AskText, type Key, type Terminal, readKeys } from "../..
 import type { PickOptions } from "../../model/picker.js";
 import type { SetupChoice } from "../../model/setup.js";
 import { openLimits } from "./limits-menu.js";
+import type { ConsolePane } from "./pane.js";
 import type { PickOutcome } from "./pick-setup.js";
 import type { ActionName } from "../actions.js";
 import { SESSION_AMOUNTS } from "../amounts.js";
@@ -215,6 +216,12 @@ export function showStatus(control: Pick<Control, "onStatus" | "status">, print:
 	});
 
 	return { show: () => printStatus(control.status()), stop };
+}
+
+// Prints each new log line of the pane through the console output, so a menu
+// holds it. Returns the call that stops printing.
+export function printLines(pane: Pick<ConsolePane, "onLine">, print: ConsoleOutput["print"]): () => void {
+	return pane.onLine(({ text, level }) => print(text, level));
 }
 
 // Reads the keys until the input closes. A key is matched against the status

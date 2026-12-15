@@ -5,6 +5,7 @@
 import { on } from "node:events";
 import { emitKeypressEvents } from "node:readline";
 import type { ConsoleOutput } from "../console-output.js";
+import { dropLastGrapheme, wrapLine } from "../console-width.js";
 
 // Small enough for VS Code's default terminal panel, so the terminal itself
 // never scrolls.
@@ -61,24 +62,58 @@ export interface Key {
 	sequence?: string;
 }
 
-// The parts of process.stdin and process.stdout the menu uses. columns is
-// read at each drawing, since the user may resize the terminal, and is
-// undefined when the output isn't a terminal. hold holds the console's other
-// lines while a menu asks. interrupt takes a Ctrl+C that comes while nothing
-// reads keys, since raw mode turns it into a key, not a signal.
-export interface Terminal extends Pick<ConsoleOutput, "hold"> {
+// A question's lines on the screen. draw shows them in place of its last
+// drawing, and close ends the drawing once the question is answered.
+export interface Drawing {
+	draw: (lines: string[]) => void;
+	close: () => void;
+}
+
+// The input the menu reads keys from, and the drawing each question opens.
+// interrupt takes a Ctrl+C that comes while nothing reads keys, since raw mode
+// turns it into a key, not a signal.
+// docs/design/core/bridge-window/full-screen-console.md#drawing has the design.
+export interface Terminal {
 	input: NodeJS.ReadableStream & { setRawMode: (raw: boolean) => unknown };
-	write: (text: string) => void;
-	columns: () => number | undefined;
+	drawing: () => Drawing;
 	interrupt: () => void;
 }
 
-export function processTerminal({ hold }: Pick<ConsoleOutput, "hold">, interrupt: () => void): Terminal {
+// The parts of process.stdout the line console draws with. columns is read at
+// each drawing, since the user may resize the terminal, and is undefined when
+// the output isn't a terminal.
+export interface LineOutput extends Pick<ConsoleOutput, "hold"> {
+	write: (text: string) => void;
+	columns: () => number | undefined;
+}
+
+// The line console draws a question below the console's lines, and on each key
+// draws over its last drawing: up to its first row, then clear below. A line
+// printed while the question asks would break its next drawing, so the
+// console's other lines wait until it closes.
+export function lineDrawing({ write, columns, hold }: LineOutput): Drawing {
+	const release = hold();
+	let drawn = 0;
+
 	return {
-		input: process.stdin,
+		draw: (lines) => {
+			write(`${drawn > 0 ? `\x1b[${drawn}A` : ""}\x1b[0J${lines.join("\n")}\n`);
+			drawn = screenRows(lines, columns());
+		},
+		close: release,
+	};
+}
+
+export function processTerminal({ hold }: Pick<ConsoleOutput, "hold">, interrupt: () => void): Terminal {
+	const output: LineOutput = {
 		write: (text) => process.stdout.write(text),
 		columns: () => process.stdout.columns,
 		hold,
+	};
+
+	return {
+		input: process.stdin,
+		drawing: () => lineDrawing(output),
 		interrupt,
 	};
 }
@@ -161,17 +196,7 @@ export function keyAction(key: Key | undefined): "cancel" | "choose" | "back" | 
 // The rows the lines fill on the screen. A line wider than the terminal wraps
 // onto more rows, such as a model's name with its price in a narrow panel.
 export function screenRows(lines: string[], columns: number | undefined): number {
-	const width = columns !== undefined && columns > 0 ? columns : Infinity;
-
-	return lines.reduce((rows, line) => rows + Math.max(1, Math.ceil([...line].length / width)), 0);
-}
-
-// Draws over the last drawing: up to its first row, then clear below.
-// Returns the number of rows drawn, for the next drawing.
-function drawLines(terminal: Terminal, lines: string[], previous: number): number {
-	terminal.write(`${previous > 0 ? `\x1b[${previous}A` : ""}\x1b[0J${lines.join("\n")}\n`);
-
-	return screenRows(lines, terminal.columns());
+	return lines.reduce((rows, line) => rows + wrapLine(line, columns).length, 0);
 }
 
 // Reads keys in raw mode until onKey returns a result, and returns it, or
@@ -194,15 +219,15 @@ export async function readKeys<T>(terminal: Terminal, onKey: (key: Key | undefin
 	return undefined;
 }
 
-// A line printed while a question asks would break its next drawing, so the
-// console's other lines wait until it closes.
-async function whileHeld<T>(terminal: Terminal, ask: () => Promise<T>): Promise<T> {
-	const release = terminal.hold();
+// Opens a drawing for the question, and closes it once the question ends,
+// after an error too.
+async function whileDrawn<T>(terminal: Terminal, ask: (draw: Drawing["draw"]) => Promise<T>): Promise<T> {
+	const drawing = terminal.drawing();
 
 	try {
-		return await ask();
+		return await ask(drawing.draw);
 	} finally {
-		release();
+		drawing.close();
 	}
 }
 
@@ -210,7 +235,7 @@ async function whileHeld<T>(terminal: Terminal, ask: () => Promise<T>): Promise<
 // input closes. Esc chooses the back row, the menu's Back, and does nothing
 // in a menu without one.
 export async function askMenu(title: string, labels: string[], start: number, terminal: Terminal, back?: number): Promise<number | undefined> {
-	return whileHeld(terminal, () => chooseRow(title, labels, start, terminal, back));
+	return whileDrawn(terminal, (draw) => chooseRow(title, labels, start, terminal, draw, back));
 }
 
 // A menu question: returns the chosen row, or undefined when the user cancels.
@@ -221,9 +246,10 @@ export function terminalAsk(terminal: Terminal): Ask {
 	return (title, labels, start, back) => askMenu(title, labels, start, terminal, back);
 }
 
-async function chooseRow(title: string, labels: string[], start: number, terminal: Terminal, back: number | undefined): Promise<number | undefined> {
+async function chooseRow(title: string, labels: string[], start: number, terminal: Terminal, draw: Drawing["draw"], back: number | undefined): Promise<number | undefined> {
 	let state = startMenu(labels.length, start);
-	let drawn = drawLines(terminal, menuLines(title, labels, state, back !== undefined), 0);
+
+	draw(menuLines(title, labels, state, back !== undefined));
 
 	// The row is wrapped, since a cancel ends the reading with no row.
 	const chosen = await readKeys(terminal, (key) => {
@@ -243,7 +269,7 @@ async function chooseRow(title: string, labels: string[], start: number, termina
 
 		if (action !== undefined) {
 			state = moveMenu(state, labels.length, action);
-			drawn = drawLines(terminal, menuLines(title, labels, state, back !== undefined), drawn);
+			draw(menuLines(title, labels, state, back !== undefined));
 		}
 
 		return undefined;
@@ -269,7 +295,7 @@ export function textLines(question: string, text: string, warning?: string): str
 // type nothing.
 export function typedText(text: string, key: Key | undefined): string | undefined {
 	if (key?.name === "backspace") {
-		return [...text].slice(0, -1).join("");
+		return dropLastGrapheme(text);
 	}
 
 	const typed = key?.sequence ?? "";
@@ -279,16 +305,17 @@ export function typedText(text: string, key: Key | undefined): string | undefine
 }
 
 export async function askText(question: string, terminal: Terminal, warning?: string): Promise<TextAnswer> {
-	return whileHeld(terminal, () => typeText(question, terminal, warning));
+	return whileDrawn(terminal, (draw) => typeText(question, terminal, draw, warning));
 }
 
 export function terminalAskText(terminal: Terminal): AskText {
 	return (question, warning) => askText(question, terminal, warning);
 }
 
-async function typeText(question: string, terminal: Terminal, warning: string | undefined): Promise<TextAnswer> {
+async function typeText(question: string, terminal: Terminal, draw: Drawing["draw"], warning: string | undefined): Promise<TextAnswer> {
 	let text = "";
-	let drawn = drawLines(terminal, textLines(question, text, warning), 0);
+
+	draw(textLines(question, text, warning));
 
 	// The answer is wrapped, since a cancel ends the reading with no answer.
 	const typed = await readKeys(terminal, (key): { answer: TextAnswer } | undefined => {
@@ -310,7 +337,7 @@ async function typeText(question: string, terminal: Terminal, warning: string | 
 
 		if (next !== undefined) {
 			text = next;
-			drawn = drawLines(terminal, textLines(question, text, warning), drawn);
+			draw(textLines(question, text, warning));
 		}
 
 		return undefined;

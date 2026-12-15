@@ -43,3 +43,16 @@ It gave each key in the console's key table the phases it acts in. The key line 
 - The keys' phases and the key line in each phase are in [design/core/bridge-window/console.md](../../../design/core/bridge-window/console.md#status-line-and-keys).
 - On 2026-12-07, in a running game with `gpt-6.2-sol`, the key line showed `[x] Stop` and **Pause** while the run played, **Resume** while paused, only `l`, Enter, and `q` while it stopped, and `[s] Start` when idle. `x`, `s` again, the **Limits** menu on a paused run, and `q` each acted as before.
 - That check found the `setup` key line printed above the picker, where the console reads no key, so the step took the keys out of `setup`. The tests cover it.
+
+## Console screen model
+
+Pull request: refactor(core): print the console from one screen model.
+
+It made the line console ready for the full screen with no change on screen. Each menu and text question draws through a drawing that the `Terminal` opens and closes, and the line console's drawing holds the other lines while it shows.
+
+The bridge measures each character's width by its grapheme, and wraps lines as the terminal does. The logger writes to a pane that keeps the newest 1000 log lines, and the line console prints them from it.
+
+- The screen, the pane, the drawing, and the character width are in [design/core/bridge-window/full-screen-console.md](../../../design/core/bridge-window/full-screen-console.md#screen).
+- Menus that draw through a drawing, rows counted by width, and Backspace by grapheme are in [design/core/picker/terminal-menus.md](../../../design/core/picker/terminal-menus.md#menus-and-questions). Held output from the pane is in [design/core/bridge-window/console.md](../../../design/core/bridge-window/console.md#held-output).
+- On 2026-12-15, in a running game with `gpt-6.2-sol` in Subscription token mode, the console printed the log lines, the status lines, the setup menus, and the **Limits** menus as before the step. Lines held during the **Limits** menu printed once it closed.
+- In the same check, `s`, Space, `x`, and a turn count of 1 started, paused, resumed, and stopped runs as before.
