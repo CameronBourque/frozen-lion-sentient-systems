@@ -11,6 +11,10 @@ import { dropLastGrapheme, wrapLine } from "../console-width.js";
 // never scrolls.
 export const WINDOW_SIZE = 5;
 
+// The most lines a menu draws: its heading, the window, and a more marker
+// above and below it.
+export const MENU_ROWS = WINDOW_SIZE + 3;
+
 export interface MenuState {
 	selected: number;
 	// The first row in the window.

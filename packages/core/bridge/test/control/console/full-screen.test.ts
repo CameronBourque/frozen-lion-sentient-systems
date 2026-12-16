@@ -6,19 +6,26 @@ import { describe, expect, test, vi } from "vitest";
 import { openFullScreen, processScreenOutput } from "../../../src/control/console/full-screen.js";
 import { createPane } from "../../../src/control/console/pane.js";
 import type { RunStatus } from "../../../src/control/runs.js";
+import { MENU_ROWS } from "../../../src/model/menu.js";
 import { runStatus } from "../run-status.js";
 
 const HEADER = ["Sentient Systems   model-a   running   turn 42", "Session spend: 0 tokens"];
 const KEYS = "[x] Stop   [space] Pause   [l] Limits   [enter] Status   [q] Quit";
+// The header, a pane that just fits a menu, and the footer.
+const ROWS = HEADER.length + MENU_ROWS + 1;
 
-// A full screen of 5 rows on a fake output, over a pane and a control whose
-// status the test changes.
+const blank = (count: number): string[] => Array<string>(count).fill("");
+
+// A full screen on a fake output, over a pane and a control whose status the
+// test changes, and a size the test can resize.
 function opened(lines: string[] = []) {
 	const pane = createPane();
 	const written: string[] = [];
 	const atExit: string[] = [];
 	let status = runStatus();
 	const listeners = new Set<(changed: RunStatus) => void>();
+	const resized = new Set<() => void>();
+	let size = { columns: 80, rows: ROWS };
 
 	lines.forEach((line) => pane.add(line));
 
@@ -33,8 +40,18 @@ function opened(lines: string[] = []) {
 	const screen = openFullScreen(pane, control, {
 		write: (text) => written.push(text),
 		writeAtExit: (text) => atExit.push(text),
-		size: () => ({ columns: 80, rows: 5 }),
+		size: () => size,
+		onResize: (listener) => {
+			resized.add(listener);
+
+			return () => resized.delete(listener);
+		},
 	});
+
+	const resize = (rows: number): void => {
+		size = { columns: 80, rows };
+		resized.forEach((listener) => listener());
+	};
 
 	const change = (changes: Partial<RunStatus>): void => {
 		status = runStatus(changes);
@@ -45,7 +62,7 @@ function opened(lines: string[] = []) {
 	// next row's position.
 	const rows = (): string[] => (written.at(-1) ?? "").split("\x1b[2K").slice(1).map((part) => part.endsWith(";1H") ? part.slice(0, part.lastIndexOf("\x1b[")) : part);
 
-	return { screen, pane, written, atExit, change, rows };
+	return { screen, pane, written, atExit, change, resize, rows };
 }
 
 describe("openFullScreen", () => {
@@ -53,14 +70,14 @@ describe("openFullScreen", () => {
 		const { written, rows } = opened(["one", "two"]);
 
 		expect(written[0]).toBe("\x1b[?1049h\x1b[?25l");
-		expect(rows()).toEqual([...HEADER, "one", "two", KEYS]);
+		expect(rows()).toEqual([...HEADER, ...blank(MENU_ROWS - 2), "one", "two", KEYS]);
 	});
 
 	test("writes each row at its own row, from the top", () => {
 		const { written } = opened(["one"]);
 
 		expect(written[1].startsWith("\x1b[1;1H\x1b[2KSentient Systems")).toBe(true);
-		expect(written[1]).toContain(`\x1b[5;1H\x1b[2K${KEYS}`);
+		expect(written[1]).toContain(`\x1b[${ROWS};1H\x1b[2K${KEYS}`);
 	});
 
 	test("draws again on each new line", () => {
@@ -68,7 +85,7 @@ describe("openFullScreen", () => {
 
 		pane.add("three");
 
-		expect(rows()).toEqual([...HEADER, "two", "three", KEYS]);
+		expect(rows()).toEqual([...HEADER, ...blank(MENU_ROWS - 3), "one", "two", "three", KEYS]);
 	});
 
 	test("draws again on each status change", () => {
@@ -77,7 +94,7 @@ describe("openFullScreen", () => {
 		change({ phase: "paused" });
 
 		expect(rows()[0]).toBe("Sentient Systems   model-a   paused   turn 42");
-		expect(rows()[4]).toContain("[space] Resume");
+		expect(rows().at(-1)).toContain("[space] Resume");
 	});
 
 	test("colours warnings and errors, and leaves other lines as they are", () => {
@@ -86,7 +103,7 @@ describe("openFullScreen", () => {
 		pane.add("careful", "warn");
 		pane.add("broken", "error");
 
-		expect(rows().slice(2, 4)).toEqual(["\x1b[33mcareful\x1b[39m", "\x1b[31mbroken\x1b[39m"]);
+		expect(rows().slice(-3, -1)).toEqual(["\x1b[33mcareful\x1b[39m", "\x1b[31mbroken\x1b[39m"]);
 	});
 
 	test("puts a question's drawing in the pane with no keys, and brings the lines and the keys back on showLog", () => {
@@ -94,11 +111,11 @@ describe("openFullScreen", () => {
 		const drawing = screen.drawing();
 
 		drawing.draw(["Model", "> a"]);
-		expect(rows()).toEqual([...HEADER, "Model", "> a", ""]);
+		expect(rows()).toEqual([...HEADER, "Model", "> a", ...blank(ROWS - 4)]);
 
 		drawing.close();
 		screen.showLog();
-		expect(rows()).toEqual([...HEADER, "", "one", KEYS]);
+		expect(rows()).toEqual([...HEADER, ...blank(MENU_ROWS - 1), "one", KEYS]);
 	});
 
 	test("keeps a closed question in the pane until the next one draws, while lines and status changes come", () => {
@@ -109,10 +126,11 @@ describe("openFullScreen", () => {
 		first.close();
 		pane.add("loading models");
 		change({ phase: "paused" });
-		expect(rows().slice(2)).toEqual(["Provider", "> a", ""]);
+		expect(rows().slice(2, 4)).toEqual(["Provider", "> a"]);
+		expect(rows()).not.toContain(KEYS);
 
 		screen.drawing().draw(["Model", "> b"]);
-		expect(rows().slice(2)).toEqual(["Model", "> b", ""]);
+		expect(rows().slice(2, 4)).toEqual(["Model", "> b"]);
 	});
 
 	test("keeps an open drawing in the pane on showLog", () => {
@@ -137,8 +155,23 @@ describe("openFullScreen", () => {
 		expect(rows()[2]).toBe("under");
 	});
 
+	test("draws again at the new size on each resize, and asks for a larger terminal while a menu wouldn't fit", () => {
+		const { pane, resize, rows } = opened(["one"]);
+
+		resize(ROWS + 2);
+		expect(rows()).toEqual([...HEADER, ...blank(MENU_ROWS + 1), "one", KEYS]);
+
+		resize(ROWS - 1);
+		expect(rows()[0]).toContain("The terminal is too small");
+		expect(rows()).toHaveLength(ROWS - 1);
+
+		resize(ROWS);
+		pane.add("two");
+		expect(rows()).toEqual([...HEADER, ...blank(MENU_ROWS - 2), "one", "two", KEYS]);
+	});
+
 	test("leaves the screen once, at once, and draws nothing after", () => {
-		const { screen, pane, change, written, atExit } = opened();
+		const { screen, pane, change, resize, written, atExit } = opened();
 		const drawing = screen.drawing();
 		const before = written.length;
 
@@ -146,6 +179,7 @@ describe("openFullScreen", () => {
 		screen.leave();
 		pane.add("late");
 		change({ phase: "paused" });
+		resize(ROWS + 1);
 		drawing.draw(["late"]);
 		drawing.close();
 
@@ -186,5 +220,16 @@ describe("processScreenOutput", () => {
 		expect(output.size()).toEqual({ columns: process.stdout.columns, rows: process.stdout.rows });
 		write.mockRestore();
 		writeSync.mockRestore();
+	});
+
+	test("calls the listener on each resize of the process's output until it stops", () => {
+		const listener = vi.fn();
+		const stop = processScreenOutput().onResize(listener);
+
+		process.stdout.emit("resize");
+		stop();
+		process.stdout.emit("resize");
+
+		expect(listener).toHaveBeenCalledOnce();
 	});
 });

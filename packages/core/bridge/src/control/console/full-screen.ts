@@ -24,11 +24,13 @@ const COLOURS: Record<ConsoleLevel, string> = {
 };
 
 // write draws, and writeAtExit writes at once, since an exit handler runs no
-// later write and a write to a terminal is asynchronous on Windows.
+// later write and a write to a terminal is asynchronous on Windows. onResize
+// calls the listener on each change of size until the returned call stops it.
 export interface ScreenOutput {
 	write: (text: string) => void;
 	writeAtExit: (text: string) => void;
 	size: () => ScreenSize;
+	onResize: (listener: () => void) => () => void;
 }
 
 // drawing opens a question's drawing in the pane. showLog gives the pane back
@@ -49,6 +51,11 @@ export function processScreenOutput(): ScreenOutput {
 		write: (text) => process.stdout.write(text),
 		writeAtExit: (text) => fs.writeSync(process.stdout.fd, text),
 		size: () => ({ columns: process.stdout.columns, rows: process.stdout.rows }),
+		onResize: (listener) => {
+			process.stdout.on("resize", listener);
+
+			return () => process.stdout.off("resize", listener);
+		},
 	};
 }
 
@@ -60,7 +67,7 @@ const coloured = ({ text, level }: PaneLine): string => COLOURS[level] === "" ? 
 const screenText = (rows: PaneLine[]): string => rows.map((row, index) => `\x1b[${index + 1};1H\x1b[2K${coloured(row)}`).join("");
 
 // Enters the alternate screen and draws the pane's log lines, the status's
-// header, and its keys, again on each new line and each status change. A
+// header, and its keys, again on each new line, status change, and resize. A
 // question's drawing takes the pane, and the footer shows no keys, since the
 // question reads them. A closed question stays until the next one draws over
 // it or showLog, so the log lines don't flash between the questions of a
@@ -85,7 +92,7 @@ export function openFullScreen(pane: Pick<ConsolePane, "lines" | "onLine">, cont
 		output.write(screenText(layoutScreen({ header, keys: shown === undefined ? keys : [], body }, output.size())));
 	};
 
-	const stops = [pane.onLine(draw), control.onStatus(draw)];
+	const stops = [pane.onLine(draw), control.onStatus(draw), output.onResize(draw)];
 
 	output.write(ENTER);
 	draw();

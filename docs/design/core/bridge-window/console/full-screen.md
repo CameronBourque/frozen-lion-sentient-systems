@@ -17,7 +17,7 @@ The full-screen console draws the screen from top to bottom:
 - It gives exactly one row for each of the terminal's rows, so each draw covers the whole screen.
 - The pane shows the newest log lines from its bottom, with blank rows above when there are too few. A question's drawing starts at the pane's top instead, and is cut at its bottom.
 - The footer packs the keys into rows and breaks only between keys, so a narrow terminal gives it more rows and hides no key. A key wider than a row wraps on its own.
-- When the header and the footer leave no room for the pane, the rows keep the footer, so the keys still show.
+- When the pane can't fit the tallest menu, `MENU_ROWS` in `src/model/menu.ts`, the rows show a warning that asks for a larger terminal in place of the layout. It names the rows the terminal needs at its width, since a narrow terminal wraps the header and the footer onto more rows.
 - Each row keeps its line's level, so the full screen colours warnings and errors as it draws them, since it writes every row to one output.
 
 It splits each line at its line breaks, and wraps each part to the width itself with `wrapLine` in `src/console-width.ts`, which measures each character's width, so a wide character never pushes a row past the edge.
@@ -39,7 +39,7 @@ Each question opens a drawing with `drawing()` on the `Terminal` in `src/model/m
 
 ## Terminal
 
-The console enters the terminal's alternate screen and hides the cursor, as a full-screen program such as `vim` does. It redraws on the output's `resize` event, so the layout follows the terminal's size.
+The console enters the terminal's alternate screen and hides the cursor, as a full-screen program such as `vim` does. It redraws on the output's `resize` event, so the layout follows the terminal's size, and the warning gives way to the layout once the terminal is large enough.
 
 Each draw writes every row at its own position, and clears the row first, so a shorter row leaves nothing of the last draw. No row ends in a line break, which would scroll the screen at its bottom row.
 
@@ -80,4 +80,5 @@ When the terminal is too narrow for every part, the header drops parts from the 
 | The alternate screen, redrawn whole, not a scroll region in the normal screen | A scroll region keeps the terminal's scrollback, but each terminal moves lines into it differently and many reset the region on resize. A full redraw looks the same in each terminal that runs `vim` |
 | The exit handler leaves the screen with `fs.writeSync` | Writes to a terminal are asynchronous on Windows, and an `exit` handler runs no later write, so a `process.stdout.write` there could leave the terminal on the alternate screen |
 | An uncaught error leaves the screen before it prints | Node prints an uncaught error before the `exit` event, so the error would print on the alternate screen and leave with it |
+| The layout needs room for the tallest menu, not only for the header and the footer | A menu can open at any key, and one cut at the pane's bottom would hide its selected row. A layout that changed when a menu opened would jump |
 | PgUp, PgDn, Home, and End scroll, and the mouse wheel doesn't | The wheel needs mouse reporting, which turns off the terminal's own text selection in most terminals, so nobody could copy a log line |

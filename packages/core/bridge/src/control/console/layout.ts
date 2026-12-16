@@ -3,6 +3,7 @@
 // docs/design/core/bridge-window/console/full-screen.md#layout has the design.
 
 import { wrapLine } from "../../console-width.js";
+import { MENU_ROWS } from "../../model/menu.js";
 import { KEY_GAP, type StatusScreen } from "./console.js";
 import type { PaneLine } from "./pane.js";
 
@@ -68,17 +69,30 @@ function drawingRows(lines: readonly string[], columns: number, height: number):
 	return [...shown, ...Array<PaneLine>(height - shown.length).fill(BLANK)];
 }
 
+// In place of a layout that a menu wouldn't fit, a line that says how many
+// rows the terminal needs at its width, from the top, as far as it fits.
+function tooSmallRows(needed: number, { columns, rows }: ScreenSize): PaneLine[] {
+	const text = `The terminal is too small for the console. Make it at least ${needed} rows tall, or wider.`;
+	const shown = lineRows({ text, level: "warn" }, columns).slice(0, rows);
+
+	return [...shown, ...Array<PaneLine>(rows - shown.length).fill(BLANK)];
+}
+
 // Exactly one row for each of the terminal's rows, so a draw covers the whole
 // screen: the header at the top, the footer at the bottom, and the pane in
-// between. When the header and the footer leave no room, the rows keep the
-// footer, so the keys always show.
-export function layoutScreen({ header, keys, body }: Screen, { columns, rows }: ScreenSize): PaneLine[] {
+// between. The pane must fit the tallest menu, so a menu never draws cut off,
+// and a smaller terminal gets the line that asks for more rows instead.
+export function layoutScreen({ header, keys, body }: Screen, size: ScreenSize): PaneLine[] {
+	const { columns, rows } = size;
 	const top = plainRows(header, columns);
 	const bottom = footerRows(keys, columns);
-	const height = Math.max(rows - top.length - bottom.length, 0);
+	const height = rows - top.length - bottom.length;
+
+	if (height < MENU_ROWS) {
+		return tooSmallRows(top.length + bottom.length + MENU_ROWS, size);
+	}
+
 	const pane = body.kind === "log" ? logRows(body.lines, columns, height) : drawingRows(body.lines, columns, height);
 
-	const all = [...top, ...pane, ...bottom];
-
-	return all.slice(Math.max(all.length - rows, 0));
+	return [...top, ...pane, ...bottom];
 }
