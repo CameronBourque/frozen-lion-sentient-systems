@@ -11,9 +11,14 @@ import type { ConsolePane } from "./pane.js";
 import type { PickOutcome } from "./pick-setup.js";
 import type { ActionName } from "../actions.js";
 import { SESSION_AMOUNTS, SESSION_UNITS } from "../amounts.js";
+import type { FrontEnd } from "../front-end.js";
 import type { Control, RunStatus } from "../runs.js";
 import { type StatusSummary, summarize } from "../status-summary.js";
 
+// Which console reads the keys: the full screen, or the line console.
+type ConsoleScreen = FrontEnd["screen"];
+
+// screen is the console that reads the keys, which sets the keys it offers.
 // ask and askText ask a menu and a line of text in the terminal. pickSetup
 // walks the picker and applies its choice. showStatus prints the status lines
 // again, and focusKeys gives the keys back to the key table, before each read.
@@ -21,6 +26,7 @@ import { type StatusSummary, summarize } from "../status-summary.js";
 // keys before the key table, and the line console has no pane. exitAtOnce
 // exits with no wait for the Lua command in progress.
 export interface ConsoleIo {
+	screen: ConsoleScreen;
 	control: Pick<Control, "start" | "stop" | "pause" | "resume" | "quit" | "status" | "onStatus" | "setLimits" | "useConfigValue">;
 	terminal: Terminal;
 	ask: Ask;
@@ -116,27 +122,30 @@ interface KeyCall extends Required<KeyPress> {
 const onAction = (...calls: KeyCall[]) => (status: RunStatus): KeyPress | undefined => calls.find(({ action }) => status.actions[action].acts);
 
 // key names the key as readline does, with a ctrl+ before it when Ctrl is
-// held, and shown names it on the key line when the two differ. acts gives
+// held, and shown names it on the key line when the two differ. only names
+// the one console that offers the key: Enter prints the status lines, which
+// the full screen draws on each change. acts gives
 // what a press does in the status, or undefined where the key doesn't act: the
 // key line offers it only where it acts, and the reader passes over it
 // elsewhere. A key that asks waits, so its menu gets the keys. Enter and
 // Ctrl+C are the console's own, with no action in the status.
-const KEYS: { key: string; shown?: string; acts: (status: RunStatus) => KeyPress | undefined }[] = [
+const KEYS: { key: string; shown?: string; only?: ConsoleScreen; acts: (status: RunStatus) => KeyPress | undefined }[] = [
 	{ key: "s", acts: onAction({ action: "start", label: "Start", press: ({ control }) => control.start() }) },
 	{ key: "x", acts: onAction({ action: "stop", label: "Stop", press: ({ control }) => void control.stop("x was pressed") }) },
 	{ key: "space", acts: onAction({ action: "pause", label: "Pause", press: ({ control }) => control.pause() }, { action: "resume", label: "Resume", press: ({ control }) => control.resume() }) },
 	{ key: "e", acts: onAction({ action: "setup", label: "Setup", press: editSetup }) },
 	{ key: "l", acts: onAction({ action: "limits", label: "Limits", press: showLimits }) },
-	{ key: "return", shown: "enter", acts: () => ({ label: "Status", press: ({ showStatus }) => showStatus() }) },
+	{ key: "return", shown: "enter", only: "line", acts: () => ({ label: "Status", press: ({ showStatus }) => showStatus() }) },
 	{ key: "q", acts: onAction({ action: "quit", label: "Quit", press: ({ control }) => void control.quit("q was pressed") }) },
 	{ key: "ctrl+c", acts: () => ({ press: interrupt }) },
 ];
 
 const keyName = (key: Key | undefined): string => `${key?.ctrl === true ? "ctrl+" : ""}${key?.name ?? ""}`;
 
-// Each key that acts in the status, with what a press does.
-const keysFor = (status: RunStatus): { key: string; shown?: string; now: KeyPress }[] => KEYS.flatMap(({ key, shown, acts }) => {
-	const now = acts(status);
+// Each key that the console offers and that acts in the status, with what a
+// press does.
+const keysFor = (status: RunStatus, screen: ConsoleScreen): { key: string; shown?: string; now: KeyPress }[] => KEYS.flatMap(({ key, shown, only, acts }) => {
+	const now = only === undefined || only === screen ? acts(status) : undefined;
 
 	return now === undefined ? [] : [{ key, shown, now }];
 });
@@ -179,8 +188,8 @@ export interface StatusScreen {
 	keys: string[];
 }
 
-export function statusScreen(status: RunStatus): StatusScreen {
-	const keys = keysFor(status).flatMap(({ key, shown, now }) => now.label === undefined ? [] : [`[${shown ?? key}] ${now.label}`]);
+export function statusScreen(status: RunStatus, screen: ConsoleScreen): StatusScreen {
+	const keys = keysFor(status, screen).flatMap(({ key, shown, now }) => now.label === undefined ? [] : [`[${shown ?? key}] ${now.label}`]);
 
 	return { summary: summarize(status), keys };
 }
@@ -188,10 +197,10 @@ export function statusScreen(status: RunStatus): StatusScreen {
 // The space between keys on a key line.
 export const KEY_GAP = "   ";
 
-// The header, then the keys on one line after a blank line. Enter always acts,
-// so the key line is never empty.
+// The header, then the keys on one line after a blank line. Enter always acts
+// in the line console, so the key line is never empty.
 function statusLines(status: RunStatus): string[] {
-	const { summary, keys } = statusScreen(status);
+	const { summary, keys } = statusScreen(status, "line");
 
 	return [...lineHeader(summary), "", keys.join(KEY_GAP)];
 }
@@ -201,7 +210,7 @@ function statusLines(status: RunStatus): string[] {
 // nothing, since the log lines already name each turn, and Enter prints them
 // on demand.
 const shownState = (status: RunStatus): string => {
-	const { summary: { agents, phase }, keys } = statusScreen(status);
+	const { summary: { agents, phase }, keys } = statusScreen(status, "line");
 
 	return [agents, phase, ...keys].join("\n");
 };
@@ -245,7 +254,7 @@ export async function readConsoleKeys(io: ConsoleIo): Promise<void> {
 		const pressed = await readKeys(io.terminal, (key) => {
 			const name = keyName(key);
 
-			return io.paneKey?.(name) ?? keysFor(io.control.status()).find((row) => row.key === name)?.now.press;
+			return io.paneKey?.(name) ?? keysFor(io.control.status(), io.screen).find((row) => row.key === name)?.now.press;
 		});
 
 		if (pressed === undefined) {

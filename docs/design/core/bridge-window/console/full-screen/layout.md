@@ -55,7 +55,7 @@ Sentient Systems   claude-opus-5-5   running   turn 42   5/8 turns   41,200/2,00
 - **Links.** Under the row, a row in the warning colour for each [link](../../control/status-summary.md) that is down, the game first, with the window's [link line](../../page/header.md#link-line) text from `linkText`. Each is cut to one row, so the header takes at most `HEADER_ROWS`.
 - **MCP.** The row shows the title and the turn, as the window's [MCP header](../../page/header.md#mcp-header) does, and the link rows still show.
 
-The line console keeps its status line and spend line, which `lineHeader` in `src/control/console/console.ts` writes. The full screen prints them when it leaves, onto the normal screen. It still offers Enter, which draws its screen again.
+The line console keeps its status line and spend line, which `lineHeader` in `src/control/console/console.ts` writes. The full screen prints them when it leaves, onto the normal screen. It offers no Enter, since the header shows each change.
 
 ## Decisions
 

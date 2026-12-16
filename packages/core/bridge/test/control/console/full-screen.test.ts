@@ -13,7 +13,7 @@ import { runStatus } from "../run-status.js";
 // The header's row, and the line console's header, which prints at the exit.
 const ROW = "Sentient Systems   model-a   running   turn 42   0 turns   0 tokens";
 const LINE_HEADER = ["Sentient Systems   model-a   running   turn 42", "Session spend: 0 tokens"];
-const KEYS = "[x] Stop   [space] Pause   [l] Limits   [enter] Status   [q] Quit";
+const KEYS = "[x] Stop   [space] Pause   [l] Limits   [q] Quit";
 // The header with both links down, a pane that just fits a menu, and the
 // footer.
 const ROWS = HEADER_ROWS + MENU_ROWS + 1;
@@ -221,13 +221,13 @@ describe("openFullScreen", () => {
 		// The pane's rows, between the header's row and the footer's two rows.
 		const paneRows = (): string[] => rows().slice(1, -2);
 
-		expect(rows().slice(-2)).toEqual([KEYS, "[pgup/pgdn] Scroll   [home] Oldest"]);
+		expect(rows().slice(-2)).toEqual([`${KEYS}   [pgup/pgdn] Scroll`, "[home] Oldest"]);
 		expect(paneRows()).toEqual(["↑ 12 lines above", ...lines.slice(12)]);
 
 		screen.paneKey("pageup")?.();
 		pane.add("new");
 		expect(paneRows()).toEqual(["↑ 5 lines above", ...lines.slice(5, 12), "↓ 9 lines below"]);
-		expect(rows().at(-1)).toBe("[pgup/pgdn] Scroll   [home] Oldest   [end] Newest");
+		expect(rows().at(-1)).toBe("[home] Oldest   [end] Newest");
 
 		screen.paneKey("end")?.();
 		expect(paneRows().at(-1)).toBe("new");

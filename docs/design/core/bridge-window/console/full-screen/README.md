@@ -18,4 +18,4 @@ The full-screen console draws the screen from top to bottom:
 
 - the [header](layout.md#header), the status summary on one row, and a row for each link that is down,
 - the pane, which fills the rows between the header and the footer,
-- the footer, the keys that act in the phase, from the status's `actions`.
+- the footer, the keys that act in the phase, from the status's `actions`, with no Enter, which only the line console offers.

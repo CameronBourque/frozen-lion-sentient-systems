@@ -203,7 +203,7 @@ const readKeys = (): void => {
 	const keysAsk = terminalAsk(terminal);
 	const picker = pickerIo(keysAsk, control, offered, logger);
 
-	void readConsoleKeys({ control, terminal, ask: keysAsk, askText: terminalAskText(terminal), pickSetup: (options) => pickSetup(control, started.config, picker, options), showStatus: show, focusKeys, paneKey: screen?.paneKey, exitAtOnce });
+	void readConsoleKeys({ screen: screen === undefined ? "line" : "full", control, terminal, ask: keysAsk, askText: terminalAskText(terminal), pickSetup: (options) => pickSetup(control, started.config, picker, options), showStatus: show, focusKeys, paneKey: screen?.paneKey, exitAtOnce });
 };
 
 // No top-level await, because the executable's bundle is CommonJS.
