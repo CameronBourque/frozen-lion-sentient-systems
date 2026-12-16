@@ -4,7 +4,7 @@ How the console drives the bridge from a terminal, through the same control laye
 
 | File | Covers |
 | --- | --- |
-| [keys.md](keys.md) | The status line, the keys, and the focus that passes each key on |
+| [keys.md](keys.md) | The status line, the keys, and how the focus passes from one key reader to the next |
 | [limits-menu.md](limits-menu.md) | The **Limits** menu, and the lines the line console holds while a menu asks |
 | [full-screen/](full-screen/README.md) | The full screen: its layout, the menus in its pane, its log pane, its header, and the terminal it takes over |
 
