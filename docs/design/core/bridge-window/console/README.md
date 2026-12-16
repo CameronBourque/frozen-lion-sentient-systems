@@ -6,6 +6,7 @@ How the console drives the bridge from a terminal, through the same control laye
 | --- | --- |
 | [keys.md](keys.md) | The status line, the keys, and how the focus passes from one key reader to the next |
 | [limits-menu.md](limits-menu.md) | The **Limits** menu, and the lines the line console holds while a menu asks |
+| [mcp-screens.md](mcp-screens.md) | **Connection help**, which shows the MCP configuration, its keys, and the log lines while an MCP client plays |
 | [full-screen/](full-screen/README.md) | The full screen: its layout, the menus in its pane, its log pane, its header, and the terminal it takes over |
 
 ## Screen
@@ -28,7 +29,7 @@ The console shows what the [connection](../control/session.md#connection) in the
 
 - **`none`.** It asks the [**Main menu**](#main-menu).
 - **`agent`.** It shows the log lines and the run's [keys](keys.md). With no setup applied, it first waits for the [saved setup](../launch.md#saved-setup), then walks the [picker](../../picker/menus.md) if none was applied. **Back**, or Esc in **Run mode**, returns to the **Main menu** with `toMainMenu()`.
-- **`mcp`.** It shows the log lines and the keys that act, which are `q`, and Enter in the line console.
+- **`mcp`.** When the connection becomes MCP, it shows [**Connection help**](mcp-screens.md#connection-help-screen), then the log lines and the keys that act.
 
 The **Main menu** and the picker are questions that the key reader asks itself, so they read the keys alone, as [keys and focus](keys.md#keys-and-focus) says.
 

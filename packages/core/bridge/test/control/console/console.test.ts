@@ -8,6 +8,7 @@ import { createPane } from "../../../src/control/console/pane.js";
 import { actionsFor } from "../../../src/control/actions.js";
 import type { LimitsStatus } from "../../../src/control/limits.js";
 import type { RunPhase, RunStatus } from "../../../src/control/runs.js";
+import type { ConnectionKind } from "../../../src/config.js";
 import { fakeTerminal } from "../../model/fake-terminal.js";
 import { limitsWith, runStatus } from "../run-status.js";
 
@@ -72,6 +73,10 @@ describe("showStatus", () => {
 		["stopping", "[l] Limits   [enter] Status   [q] Quit"],
 	])("offers only the keys that act while %s", (phase, keys) => {
 		expect(lines(runStatus({ phase }))[3]).toBe(keys);
+	});
+
+	test("offers the Connection help, Enter, and Quit with MCP", () => {
+		expect(lines(runStatus({ phase: "idle", connection: "mcp" }))[3]).toBe("[h] Connection help   [enter] Status   [q] Quit");
 	});
 
 	test("offers only Enter while the bridge quits, since no call acts", () => {
@@ -163,15 +168,18 @@ describe("showStatus", () => {
 	});
 });
 
-// The parts of the status that the screens read.
+// The parts of the status that the screens read, and the connection a choice
+// on the Main menu chooses.
 type ScreenState = Pick<RunStatus, "session" | "connection" | "setup">;
+type FakeScreen = Partial<ScreenState> & { chooses?: ConnectionKind };
 
 // A control in the phase and session given, on the built-in agent with a
 // setup applied unless given, whose start ends as given, and a menu that
 // answers as given. A pause, a resume, a quit, and a return to the Main menu
 // change the status as the control layer's do, and so do a choice on the Main
-// menu, which chooses the built-in agent, and a pick, which applies a setup.
-function fakeIo(phase: RunPhase = "running", started: Promise<void> = Promise.resolve(), answer: Promise<number | undefined> = Promise.resolve(0), session: RunStatus["session"] = "ready", screen: Partial<ScreenState> = {}): ConsoleIo & { terminal: ReturnType<typeof fakeTerminal> } {
+// menu, which chooses the built-in agent unless given, and a pick, which
+// applies a setup. The Connection help ends with Enter.
+function fakeIo(phase: RunPhase = "running", started: Promise<void> = Promise.resolve(), answer: Promise<number | undefined> = Promise.resolve(0), session: RunStatus["session"] = "ready", { chooses = "agent", ...screen }: FakeScreen = {}): ConsoleIo & { terminal: ReturnType<typeof fakeTerminal> } {
 	let current = phase;
 	let now: ScreenState = { session, connection: "agent", setup: "applied", ...screen };
 
@@ -205,10 +213,11 @@ function fakeIo(phase: RunPhase = "running", started: Promise<void> = Promise.re
 		ask: vi.fn(() => answer),
 		askText: vi.fn(() => Promise.resolve(undefined)),
 		askMainMenu: vi.fn<ConsoleIo["askMainMenu"]>(() => {
-			now = { ...now, connection: "agent" };
+			now = { ...now, connection: chooses };
 
 			return Promise.resolve("chosen");
 		}),
+		askConnectionHelp: vi.fn<ConsoleIo["askConnectionHelp"]>(() => Promise.resolve("done")),
 		pickSetup: vi.fn<ConsoleIo["pickSetup"]>(() => {
 			now = { ...now, setup: "applied" };
 
@@ -617,14 +626,74 @@ describe("readConsoleKeys screens", () => {
 		expect(io.showStatus).toHaveBeenCalledOnce();
 	});
 
-	test("with MCP, asks nothing and reads keys", async () => {
+	test("on MCP at launch, shows the Connection help once, then prints the status lines and reads keys", async () => {
 		const io = fakeIo("idle", undefined, undefined, undefined, { connection: "mcp" });
 		const { reading } = await startReading(io);
 
+		await press(io, "x");
 		await close(io, reading);
 
+		expect(io.askConnectionHelp).toHaveBeenCalledOnce();
 		expect(io.askMainMenu).not.toHaveBeenCalled();
 		expect(io.pickSetup).not.toHaveBeenCalled();
+	});
+
+	test("shows the Connection help when the Main menu chooses MCP, whose status change prints the status lines", async () => {
+		const io = fakeIo("idle", undefined, undefined, undefined, { connection: "none", chooses: "mcp" });
+		const reading = readConsoleKeys(io);
+
+		await close(io, reading);
+
+		expect(io.askConnectionHelp).toHaveBeenCalledOnce();
+		expect(vi.mocked(io.askConnectionHelp).mock.invocationCallOrder[0]).toBeGreaterThan(vi.mocked(io.askMainMenu).mock.invocationCallOrder[0]);
+		expect(io.showStatus).not.toHaveBeenCalled();
+	});
+
+	test("Ctrl+C in the Connection help at launch quits", async () => {
+		const io = fakeIo("idle", undefined, undefined, undefined, { connection: "mcp" });
+
+		vi.mocked(io.askConnectionHelp).mockResolvedValue("interrupted");
+
+		const reading = readConsoleKeys(io);
+
+		await close(io, reading);
+
+		expect(io.control.quit).toHaveBeenCalledExactlyOnceWith("Ctrl+C was pressed");
+		expect(io.askConnectionHelp).toHaveBeenCalledOnce();
+	});
+
+	test("shows no Connection help while the bridge quits on MCP", async () => {
+		const io = fakeIo("idle", undefined, undefined, "quitting", { connection: "mcp" });
+		const reading = readConsoleKeys(io);
+
+		await close(io, reading);
+
+		expect(io.askConnectionHelp).not.toHaveBeenCalled();
+	});
+
+	test("h shows the Connection help again with MCP, then prints the status lines, and Ctrl+C in it quits", async () => {
+		const io = fakeIo("idle", undefined, undefined, undefined, { connection: "mcp" });
+		const { reading } = await startReading(io);
+
+		await press(io, "h");
+		await vi.waitFor(() => expect(io.showStatus).toHaveBeenCalledOnce());
+		vi.mocked(io.askConnectionHelp).mockResolvedValue("interrupted");
+		await press(io, "h");
+		await close(io, reading);
+
+		expect(io.askConnectionHelp).toHaveBeenCalledTimes(3);
+		expect(io.control.quit).toHaveBeenCalledExactlyOnceWith("Ctrl+C was pressed");
+		expect(io.showStatus).toHaveBeenCalledOnce();
+	});
+
+	test("h does nothing with the built-in agent", async () => {
+		const io = fakeIo("idle");
+		const { reading } = await startReading(io);
+
+		await press(io, "h");
+		await close(io, reading);
+
+		expect(io.askConnectionHelp).not.toHaveBeenCalled();
 	});
 
 	test("with the built-in agent and no setup, waits for the saved setup, and walks no picker when it applied one", async () => {

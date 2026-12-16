@@ -12,6 +12,7 @@ import { consoleOutput } from "./console-output.js";
 import { interrupt, printLines, readConsoleKeys, showStatus } from "./control/console/console.js";
 import { openFullScreen, processScreenOutput } from "./control/console/full-screen.js";
 import { askMainMenu } from "./control/console/main-menu.js";
+import { askConnectionHelp } from "./control/console/mcp-screen.js";
 import { createPane } from "./control/console/pane.js";
 import { frontEnd } from "./control/front-end.js";
 import { launch } from "./control/launch.js";
@@ -20,6 +21,7 @@ import { readAppInput } from "./control/window/stdin.js";
 import { createControl } from "./control/runs.js";
 import { createFeed } from "./control/feed.js";
 import { pickSetup, pickerIo } from "./control/console/pick-setup.js";
+import { firstMcpChoice } from "./control/mcp-choice.js";
 import { applySavedSetup } from "./control/setup-at-launch.js";
 import { type LineHandlers, readLine } from "./events.js";
 import { onLoadEvent } from "./game-load.js";
@@ -208,7 +210,9 @@ const readKeys = (): void => {
 
 	const pickConsoleSetup = (options: Parameters<typeof pickSetup>[3]) => pickSetup(control, started.config, picker, options);
 
-	const asks = { ask: keysAsk, askText: terminalAskText(terminal), askMainMenu: () => askMainMenu(mainMenu), pickSetup: pickConsoleSetup };
+	// The file type and shapes chosen last, kept for the session.
+	const mcpChoice = firstMcpChoice();
+	const asks = { ask: keysAsk, askText: terminalAskText(terminal), askMainMenu: () => askMainMenu(mainMenu), askConnectionHelp: () => askConnectionHelp(terminal, control, mcpChoice), pickSetup: pickConsoleSetup };
 
 	void readConsoleKeys({ screen: screen === undefined ? "line" : "full", control, terminal, ...asks, savedSetup: applySaved(), showStatus: show, focusKeys, paneKey: screen?.paneKey, exitAtOnce });
 };

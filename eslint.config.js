@@ -98,6 +98,7 @@ export default [
 							"!**/bridge/src/control/feed-lists.js",
 							"!**/bridge/src/control/limit-rows.js",
 							"!**/bridge/src/control/connections.js",
+							"!**/bridge/src/control/mcp-choice.js",
 							"!**/bridge/src/log-levels.js",
 						],
 						allowTypeImports: true,

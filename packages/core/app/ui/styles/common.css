@@ -109,7 +109,7 @@ input::placeholder {
 	color: var(--muted);
 }
 
-/* A row of tabs, as in the feed and the MCP configuration. */
+/* A row of tabs, as in the feed and the MCP connection help. */
 .tabs {
 	display: flex;
 	gap: 4px;

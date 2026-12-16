@@ -1,6 +1,6 @@
 # Frames
 
-The frames that the [sidebar](sidebar.md) holds: **Connection**, **Setup**, and **Limits** for the built-in agent, and **Connection** and **MCP configuration** for MCP. Part of the [page](README.md).
+The frames that the [sidebar](sidebar.md) holds: **Connection**, **Setup**, and **Limits** for the built-in agent, and **Connection** and **MCP connection help** for MCP. Part of the [page](README.md).
 
 ## Connection frame
 
@@ -14,17 +14,17 @@ The frames that the [sidebar](sidebar.md) holds: **Connection**, **Setup**, and 
 
 A switch keeps the applied setup, as [session.md](../control/session.md#connection) says, so a switch back to the built-in agent plays the same setup.
 
-## MCP configuration frame
+## MCP connection help frame
 
 `mcpFrame` in `ui/src/mcp-frame.ts` shows the [MCP configuration](../../mcp-server/configuration.md) from the status's [`mcpServer`](../control/session.md#mcp-server-state), with **Copy**.
 
-- **States.** While the server is off or starting, a sentence says so. A failed server shows its reason, and says to go back to the **Main menu**, then choose MCP, to try again.
+- **States.** While the server is off or starting, a sentence says so. A failed server shows its reason, and says to go back to the **Main menu**, then choose MCP, to try again. `mcpStateNote` in `src/control/mcp-choice.ts` gives the sentences, which the console's [**Connection help**](../console/mcp-screens.md) shows too.
 - **File type.** A tab for each file type, in the order the bridge gives them, starting on JSON.
 - **Shape.** A list of the file type's shapes, when it has more than one, starting on the first. Each file type keeps its own shape, so a tab that shows again shows the shape chosen there.
 - **Clients.** A line names the clients that read the shown shape.
 - **Text.** The shape's text, which scrolls sideways where it is wider than the frame.
 - **Copy.** **Copy** puts the shown text on the clipboard and says "Copied". A copy that fails says to select the text and copy it.
-- **Drawn again.** The frame draws its tabs and list again only when the configurations or a choice change, so a status event doesn't move a tab from under the focus. A choice that new configurations don't hold falls back to the first.
+- **Drawn again.** The frame draws its tabs and list again only when the configurations or a choice change, so a status event doesn't move a tab from under the focus. A choice that new configurations don't hold falls back to the first, with `chosenIn` from the same file.
 
 ## Setup frame
 

@@ -11,6 +11,7 @@ The names for the core mod, the bridge, the tuner, and the bridge window. Part o
 | Bridge window | The Tauri app that shows the bridge in a window and starts the bridge as its sidecar | [bridge-window/](../design/core/bridge-window/README.md) |
 | Built-in agent | The agent that the bridge runs itself, with the applied setup's model. One of the two connections | [control/session.md](../design/core/bridge-window/control/session.md#connection) |
 | Connection | Who plays the turns: the built-in agent, or an MCP client that the user prompts. It is none while the bridge's **Main menu** asks | [control/session.md](../design/core/bridge-window/control/session.md#connection) |
+| Connection help | The console's screen that shows the MCP configuration to paste into an MCP client. The window's frame for it is **MCP connection help** | [console/mcp-screens.md](../design/core/bridge-window/console/mcp-screens.md#connection-help-screen) |
 | Control layer | The bridge code in `src/control/` that the bridge window and the console both call to set up, start, and stop runs | [control/README.md](../design/core/bridge-window/control/README.md) |
 | Core | The core mod and the bridge together. They are one package, `packages/core`, with one version. Core is the only code that talks to the game | [core/](../design/core/README.md) |
 | Core API | What core offers the feature mods. Feature mods reach the game only through it | [architecture.md](../design/architecture.md#core-boundary) |

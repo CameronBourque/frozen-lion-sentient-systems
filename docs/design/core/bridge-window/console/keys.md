@@ -37,6 +37,7 @@ A table in `console.ts` holds each key with what a press does in a status. A key
 - Space [pauses](../../../agents/turn-loop/stopping.md#pause) a run that plays, and resumes a paused one, for `pause` and `resume`. It acts as the first of the two that acts, so its label reads **Pause**, or **Resume** while the run is paused,
 - `e` walks the [picker](../../picker/README.md) from the applied setup, or the saved model with none, for `setup`. **Back** keeps the setup,
 - `l` opens the **Limits** menu, and pauses the run while it is open, for `limits`,
+- `h` shows [**Connection help**](mcp-screens.md#connection-help-screen) again. It is the console's own key, with no action, and acts only with MCP,
 - `q` stops the run and exits, for `quit`,
 - Enter prints the status lines. It is the line console's own key, with no action, and the table marks it so the full screen leaves it out. `statusScreen` and `readConsoleKeys` take the console that reads the keys.
 
@@ -51,7 +52,9 @@ In a `ready` session with the built-in agent and a setup applied, the key line i
 | `paused` | `[x] Stop   [space] Resume   [l] Limits   [enter] Status   [q] Quit` |
 | `stopping` | `[l] Limits   [enter] Status   [q] Quit` |
 
-With no setup applied, `idle` offers no `[s] Start`. While the bridge quits, no call acts, so the key line shows only `[enter] Status`. The full screen's footer shows the same keys less `[enter] Status`, so it shows none while the bridge quits.
+With no setup applied, `idle` offers no `[s] Start`. With MCP, the key line is `[h] Connection help   [enter] Status   [q] Quit`.
+
+While the bridge quits, no call acts, so the key line shows only `[enter] Status`. The full screen's footer shows the same keys less `[enter] Status`, so it shows none while the bridge quits.
 
 `s`, `e`, and `l` wait for their call, so no key acts during the start's resync, and the picker or menu they ask reads the keys alone. Ctrl+C in either means what it means in the console. The other keys don't wait, so a stop in progress still takes `q` and Ctrl+C.
 
