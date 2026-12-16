@@ -111,12 +111,16 @@ const control = createControl({
 // It may cut off a Lua command, so a script can tell it from a clean exit.
 const exitAtOnce = (): void => process.exit(1);
 
-// The full screen draws the pane's lines from here on, the ones before too.
-if (front.screen === "full") {
-	stopPrinting();
-}
+const opened = front.screen === "full" ? openFullScreen(pane, control, processScreenOutput()) : undefined;
+const screen = opened?.ok === true ? opened.screen : undefined;
 
-const screen = front.screen === "full" ? openFullScreen(pane, control, processScreenOutput()) : undefined;
+// The full screen draws the pane's lines from here on, the ones before too.
+// A terminal too small for it keeps the line console, which prints why.
+if (screen !== undefined) {
+	stopPrinting();
+} else if (opened?.ok === false) {
+	logger.info("line_console", `The terminal is too small for the full-screen console, so the console prints lines. Start the bridge in a terminal at least ${opened.needed} rows tall to use it`, { needed: opened.needed });
+}
 
 // A Ctrl+C while no key reader listens, such as during a start's resync,
 // still stops the bridge.

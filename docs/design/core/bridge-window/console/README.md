@@ -34,6 +34,8 @@ The bridge uses the line console in place of the full screen in these cases:
 
 The line console with `--plain` reads the same keys and asks the same menus as the full screen. `frontEnd` in `src/control/front-end.ts` picks the renderer with the front end, as its `screen`. With `--window`, the bridge prints lines, which the app reads.
 
+The size check needs the header and the footer from the status at the start, so `openFullScreen` makes it, after `frontEnd`. It refuses a terminal smaller than `rowsNeeded` in `src/control/console/layout.ts`, and the bridge logs `line_console` with the rows it needs.
+
 A terminal that shrinks below that size during a run shows a line that asks for a larger terminal, in place of the layout, and draws the layout again once it is large enough. The console keeps one renderer for the whole session.
 
 ## Decisions

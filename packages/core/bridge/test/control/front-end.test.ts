@@ -4,9 +4,20 @@
 import { describe, expect, test } from "vitest";
 import { frontEnd } from "../../src/control/front-end.js";
 
-const CONSOLE = { mcp: false, endTurnOnly: false, window: false, config: { connection: "" } } as const;
+const CONSOLE = { mcp: false, endTurnOnly: false, window: false, plain: false, config: { connection: "" } } as const;
 const TERMINAL = { input: true, output: true };
 const NO_TERMINAL = { input: false, output: false };
+
+// The front end for a launch that frontEnd allows.
+function frontEndOf(terminal: typeof TERMINAL, started: Parameters<typeof frontEnd>[1]) {
+	const chosen = frontEnd(terminal, started);
+
+	if (!chosen.ok) {
+		throw new Error(chosen.error);
+	}
+
+	return chosen.front;
+}
 
 describe("frontEnd", () => {
 	test("reads keys and asks in a terminal, draws the full screen, and stays open between runs", () => {
@@ -15,6 +26,10 @@ describe("frontEnd", () => {
 
 	test("with --end-turn-only, reads keys, draws the full screen, and stays open in a terminal, as the console does", () => {
 		expect(frontEnd(TERMINAL, { ...CONSOLE, endTurnOnly: true })).toEqual(frontEnd(TERMINAL, CONSOLE));
+	});
+
+	test("prints lines with --plain, and still reads keys and asks", () => {
+		expect(frontEnd(TERMINAL, { ...CONSOLE, plain: true })).toEqual({ ok: true, front: { ...frontEndOf(TERMINAL, CONSOLE), screen: "line" } });
 	});
 
 	test("prints lines when the output isn't a terminal, and still reads keys", () => {

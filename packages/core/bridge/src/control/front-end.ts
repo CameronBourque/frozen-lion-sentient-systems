@@ -26,13 +26,14 @@ export type FrontEndResult =
 // asks nothing even when there is one. It is attached once the control API
 // listens, and opens on the saved connection, or the Main menu with none.
 // Otherwise the console reads keys, and the bridge stays open between runs.
-// It draws the full screen when the output is a terminal too, and prints
-// lines when nobody reads keys, since nobody could leave a menu in the pane.
+// It draws the full screen when the output is a terminal too, unless --plain
+// asks for lines, and prints lines when nobody reads keys, since nobody could
+// leave a menu in the pane.
 // The console has no Main menu yet, so it ignores the saved connection. --mcp
 // chooses MCP, whose client plays, so no run starts again. Without a
 // terminal, only --end-turn-only launches, since it spends nothing, and it
 // exits after its stop.
-export function frontEnd(terminal: { input: boolean; output: boolean }, started: { mcp: boolean; endTurnOnly: boolean; window: boolean; config: Pick<Config, "connection"> }): FrontEndResult {
+export function frontEnd(terminal: { input: boolean; output: boolean }, started: { mcp: boolean; endTurnOnly: boolean; window: boolean; plain: boolean; config: Pick<Config, "connection"> }): FrontEndResult {
 	if (started.window) {
 		const saved = started.config.connection;
 
@@ -45,5 +46,5 @@ export function frontEnd(terminal: { input: boolean; output: boolean }, started:
 
 	const keys = terminal.input && !started.mcp;
 
-	return { ok: true, front: { asks: terminal.input, keys, screen: keys && terminal.output ? "full" : "line", exitAfterStop: !keys, attachAtLaunch: true, connection: started.mcp ? "mcp" : "agent" } };
+	return { ok: true, front: { asks: terminal.input, keys, screen: keys && terminal.output && !started.plain ? "full" : "line", exitAfterStop: !keys, attachAtLaunch: true, connection: started.mcp ? "mcp" : "agent" } };
 }

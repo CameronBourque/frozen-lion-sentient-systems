@@ -69,6 +69,12 @@ function drawingRows(lines: readonly string[], columns: number, height: number):
 	return [...shown, ...Array<PaneLine>(height - shown.length).fill(BLANK)];
 }
 
+// The rows the terminal needs at its width: the header and the footer, which
+// a narrow terminal wraps onto more rows, and the tallest menu between them.
+export function rowsNeeded({ header, keys }: StatusScreen, columns: number): number {
+	return plainRows(header, columns).length + footerRows(keys, columns).length + MENU_ROWS;
+}
+
 // In place of a layout that a menu wouldn't fit, a line that says how many
 // rows the terminal needs at its width, from the top, as far as it fits.
 function tooSmallRows(needed: number, { columns, rows }: ScreenSize): PaneLine[] {
@@ -82,16 +88,18 @@ function tooSmallRows(needed: number, { columns, rows }: ScreenSize): PaneLine[]
 // screen: the header at the top, the footer at the bottom, and the pane in
 // between. The pane must fit the tallest menu, so a menu never draws cut off,
 // and a smaller terminal gets the line that asks for more rows instead.
-export function layoutScreen({ header, keys, body }: Screen, size: ScreenSize): PaneLine[] {
+export function layoutScreen(screen: Screen, size: ScreenSize): PaneLine[] {
+	const { header, keys, body } = screen;
 	const { columns, rows } = size;
+	const needed = rowsNeeded(screen, columns);
+
+	if (rows < needed) {
+		return tooSmallRows(needed, size);
+	}
+
 	const top = plainRows(header, columns);
 	const bottom = footerRows(keys, columns);
 	const height = rows - top.length - bottom.length;
-
-	if (height < MENU_ROWS) {
-		return tooSmallRows(top.length + bottom.length + MENU_ROWS, size);
-	}
-
 	const pane = body.kind === "log" ? logRows(body.lines, columns, height) : drawingRows(body.lines, columns, height);
 
 	return [...top, ...pane, ...bottom];

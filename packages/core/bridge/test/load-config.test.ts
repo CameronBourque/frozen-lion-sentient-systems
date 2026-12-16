@@ -56,6 +56,7 @@ describe("startConfig", () => {
 			mcp: false,
 			endTurnOnly: false,
 			window: false,
+			plain: false,
 			warnings: [expect.stringContaining("No provider has an API key") as unknown],
 			environmentKeys: [],
 		});
@@ -107,7 +108,7 @@ describe("startConfig", () => {
 	});
 
 	test("names the options after an unknown one", () => {
-		expect(start(["--confg", "x"])).toEqual({ ok: false, error: expect.stringMatching(/--confg.*The options are --config <path>, --mcp, and --window$/s) as unknown });
+		expect(start(["--confg", "x"])).toEqual({ ok: false, error: expect.stringMatching(/--confg.*The options are --config <path>, --mcp, --window, and --plain$/s) as unknown });
 	});
 
 	// The config file's turnsPerSession sets the turn count.
@@ -144,6 +145,13 @@ describe("startConfig", () => {
 
 		expect(start()).toMatchObject({ ok: true, window: false });
 		expect(start(["--window"])).toMatchObject({ ok: true, window: true });
+	});
+
+	test("reads --plain", () => {
+		writeConfig(path.join(folder, CONFIG_NAME));
+
+		expect(start()).toMatchObject({ ok: true, plain: false });
+		expect(start(["--plain"])).toMatchObject({ ok: true, plain: true });
 	});
 
 	test("fails on --config with no path, and names the options", () => {

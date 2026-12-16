@@ -17,15 +17,16 @@ const ROWS = HEADER.length + MENU_ROWS + 1;
 const blank = (count: number): string[] => Array<string>(count).fill("");
 
 // A full screen on a fake output, over a pane and a control whose status the
-// test changes, and a size the test can resize.
-function opened(lines: string[] = []) {
+// test changes, and a size the test can resize. height is the rows it opens
+// at.
+function opening(lines: string[] = [], height = ROWS) {
 	const pane = createPane();
 	const written: string[] = [];
 	const atExit: string[] = [];
 	let status = runStatus();
 	const listeners = new Set<(changed: RunStatus) => void>();
 	const resized = new Set<() => void>();
-	let size = { columns: 80, rows: ROWS };
+	let size = { columns: 80, rows: height };
 
 	lines.forEach((line) => pane.add(line));
 
@@ -37,7 +38,7 @@ function opened(lines: string[] = []) {
 			return () => listeners.delete(listener);
 		},
 	};
-	const screen = openFullScreen(pane, control, {
+	const result = openFullScreen(pane, control, {
 		write: (text) => written.push(text),
 		writeAtExit: (text) => atExit.push(text),
 		size: () => size,
@@ -62,10 +63,33 @@ function opened(lines: string[] = []) {
 	// next row's position.
 	const rows = (): string[] => (written.at(-1) ?? "").split("\x1b[2K").slice(1).map((part) => part.endsWith(";1H") ? part.slice(0, part.lastIndexOf("\x1b[")) : part);
 
-	return { screen, pane, written, atExit, change, resize, rows };
+	return { result, pane, written, atExit, change, resize, rows };
+}
+
+// A full screen that opened, at a size that fits a menu.
+function opened(lines: string[] = []) {
+	const { result, ...rest } = opening(lines);
+
+	if (!result.ok) {
+		throw new Error("The full screen didn't open");
+	}
+
+	return { screen: result.screen, ...rest };
 }
 
 describe("openFullScreen", () => {
+	test("refuses a terminal too small for a menu, with the rows it needs, and writes nothing", () => {
+		const { result, written, atExit } = opening(["one"], ROWS - 1);
+
+		expect(result).toEqual({ ok: false, needed: ROWS });
+		expect(written).toEqual([]);
+		expect(atExit).toEqual([]);
+	});
+
+	test("opens on a terminal that just fits a menu", () => {
+		expect(opening(["one"], ROWS).result.ok).toBe(true);
+	});
+
 	test("enters the alternate screen with the cursor hidden, then draws the header, the lines from before it opened, and the keys", () => {
 		const { written, rows } = opened(["one", "two"]);
 

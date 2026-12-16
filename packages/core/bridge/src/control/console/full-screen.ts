@@ -7,7 +7,7 @@ import type { ConsoleLevel } from "../../console-output.js";
 import type { Drawing } from "../../model/menu.js";
 import type { Control } from "../runs.js";
 import { statusScreen } from "./console.js";
-import { type PaneBody, type ScreenSize, layoutScreen } from "./layout.js";
+import { type PaneBody, type ScreenSize, layoutScreen, rowsNeeded } from "./layout.js";
 import type { ConsolePane, PaneLine } from "./pane.js";
 
 // The alternate screen with the cursor hidden, as a full-screen program such
@@ -46,6 +46,13 @@ export interface FullScreen {
 	close: (after: string[]) => void;
 }
 
+// A terminal too small for a menu at the start gets the line console, with
+// the rows the full screen needs, so it never opens on the line that asks for
+// a larger terminal.
+export type FullScreenResult =
+	| { ok: true; screen: FullScreen }
+	| { ok: false; needed: number };
+
 export function processScreenOutput(): ScreenOutput {
 	return {
 		write: (text) => process.stdout.write(text),
@@ -72,7 +79,14 @@ const screenText = (rows: PaneLine[]): string => rows.map((row, index) => `\x1b[
 // question reads them. A closed question stays until the next one draws over
 // it or showLog, so the log lines don't flash between the questions of a
 // menu, even while the next one loads.
-export function openFullScreen(pane: Pick<ConsolePane, "lines" | "onLine">, control: Pick<Control, "status" | "onStatus">, output: ScreenOutput): FullScreen {
+export function openFullScreen(pane: Pick<ConsolePane, "lines" | "onLine">, control: Pick<Control, "status" | "onStatus">, output: ScreenOutput): FullScreenResult {
+	const size = output.size();
+	const needed = rowsNeeded(statusScreen(control.status()), size.columns);
+
+	if (size.rows < needed) {
+		return { ok: false, needed };
+	}
+
 	const drawings: { lines: string[] }[] = [];
 	// The drawing in the pane, or undefined for the log lines.
 	let shown: { lines: string[] } | undefined;
@@ -105,7 +119,7 @@ export function openFullScreen(pane: Pick<ConsolePane, "lines" | "onLine">, cont
 		}
 	};
 
-	return {
+	const screen: FullScreen = {
 		drawing: () => {
 			const drawing = { lines: [] as string[] };
 
@@ -146,4 +160,6 @@ export function openFullScreen(pane: Pick<ConsolePane, "lines" | "onLine">, cont
 			}
 		},
 	};
+
+	return { ok: true, screen };
 }
