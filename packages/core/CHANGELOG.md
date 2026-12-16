@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.86.3](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.86.2...core-v0.86.3) (2026-12-16)
+
+
+### Bug Fixes
+
+* **deps:** bump @modelcontextprotocol/client from 2.4.0 to 2.5.0 ([#324](https://github.com/CameronBourque/frozen-lion-sentient-systems/issues/324)) ([810dd10](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/810dd101b9219398767ff905f88e27e35c045894))
+
 ## [0.86.2](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.86.1...core-v0.86.2) (2026-12-16)
 
 
