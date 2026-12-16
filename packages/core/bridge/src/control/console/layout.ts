@@ -6,7 +6,7 @@ import { wrapLine } from "../../console-width.js";
 import { MENU_ROWS } from "../../model/menu.js";
 import { KEY_GAP, type StatusScreen } from "./console.js";
 import type { PaneLine } from "./pane.js";
-import { type PaneView, type ScreenRow, blankRows, lineRows, viewRows } from "./pane-view.js";
+import { type PaneView, type ScreenRow, blankRows, lineRows, overflows, viewRows } from "./pane-view.js";
 
 // The pane shows the log lines from its view, or a question's drawing in
 // their place.
@@ -64,12 +64,46 @@ function tooSmallRows(needed: number, { columns, rows }: ScreenSize): ScreenRow[
 	return [...shown, ...blankRows(rows - shown.length)];
 }
 
+// The footer's label for the pane's scroll keys, which the pane reads before
+// the key table.
+const SCROLL_KEY = "[PgUp/PgDn] Scroll";
+
+// The header's rows, the footer's rows, and the pane's height between them.
+interface Frame {
+	top: ScreenRow[];
+	bottom: ScreenRow[];
+	height: number;
+}
+
+// The footer shows the scroll label while the log lines take more rows than
+// the pane without it, since lines that fit there need no scrolling. A label
+// that wraps onto a row of its own takes that row from the pane, unless it
+// would leave the pane none. A menu's footer has no keys, so the size check
+// leaves the label out.
+function frame({ header, keys, body }: Screen, { columns, rows }: ScreenSize): Frame {
+	const top = plainRows(header, columns);
+	const framed = (bottom: ScreenRow[]): Frame => ({ top, bottom, height: rows - top.length - bottom.length });
+	const plain = framed(footerRows(keys, columns));
+
+	if (body.kind === "log" && overflows(body.lines, columns, plain.height)) {
+		const labelled = framed(footerRows([...keys, SCROLL_KEY], columns));
+
+		return labelled.height > 0 ? labelled : plain;
+	}
+
+	return plain;
+}
+
+// The rows the pane shows the screen's body in, or none while the terminal is
+// too small, so a scroll key moves nothing while the pane is hidden.
+export const paneHeight = (screen: Screen, size: ScreenSize): number => size.rows < rowsNeeded(screen, size.columns) ? 0 : frame(screen, size).height;
+
 // Exactly one row for each of the terminal's rows, so a draw covers the whole
 // screen: the header at the top, the footer at the bottom, and the pane in
 // between. The pane must fit the tallest menu, so a menu never draws cut off,
 // and a smaller terminal gets the line that asks for more rows instead.
 export function layoutScreen(screen: Screen, size: ScreenSize): ScreenRow[] {
-	const { header, keys, body } = screen;
+	const { body } = screen;
 	const { columns, rows } = size;
 	const needed = rowsNeeded(screen, columns);
 
@@ -77,9 +111,7 @@ export function layoutScreen(screen: Screen, size: ScreenSize): ScreenRow[] {
 		return tooSmallRows(needed, size);
 	}
 
-	const top = plainRows(header, columns);
-	const bottom = footerRows(keys, columns);
-	const height = rows - top.length - bottom.length;
+	const { top, bottom, height } = frame(screen, size);
 	const pane = body.kind === "log" ? viewRows(body.lines, body.view, columns, height) : drawingRows(body.lines, columns, height);
 
 	return [...top, ...pane, ...bottom];

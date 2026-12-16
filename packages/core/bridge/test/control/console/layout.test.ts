@@ -13,6 +13,8 @@ function screen(body: PaneBody, keys = ["[q] Quit"], header = ["status"]): Scree
 	return { header, keys, body };
 }
 
+const SCROLL = "[PgUp/PgDn] Scroll";
+
 const texts = (rows: ScreenRow[]): string[] => rows.map(({ text }) => text);
 
 const blank = (count: number): string[] => Array<string>(count).fill("");
@@ -26,10 +28,30 @@ describe("layoutScreen", () => {
 		expect(texts(layoutScreen(screen(log("one", "two")), { columns: 20, rows: fitting(2) }))).toEqual(["status", ...blank(MENU_ROWS - 2), "one", "two", "[q] Quit"]);
 	});
 
-	test("shows the newest log rows that fit, from a line cut at the pane's top", () => {
-		const newer = Array.from({ length: MENU_ROWS - 1 }, (_, index) => `${index}`);
+	test("shows the newest log rows that fit, from a line cut at the pane's top, over the scroll label", () => {
+		const newer = Array.from({ length: MENU_ROWS - 2 }, (_, index) => `${index}`);
 
-		expect(texts(layoutScreen(screen(log("old", "abcdef", ...newer), [], []), { columns: 3, rows: fitting(0) }))).toEqual(["def", ...newer]);
+		expect(texts(layoutScreen(screen(log("old", `${"x".repeat(SCROLL.length)}def`, ...newer), [], []), { columns: SCROLL.length, rows: fitting(0) }))).toEqual(["def", ...newer, SCROLL]);
+	});
+
+	test("adds the scroll label after the keys, and leaves it out while the lines fit", () => {
+		const lines = Array.from({ length: MENU_ROWS }, (_, index) => `${index}`);
+
+		expect(texts(layoutScreen(screen(log(...lines)), { columns: 80, rows: fitting(2) })).at(-1)).toBe("[q] Quit");
+		expect(texts(layoutScreen(screen(log(...lines, "new")), { columns: 80, rows: fitting(2) })).at(-1)).toBe(`[q] Quit   ${SCROLL}`);
+	});
+
+	test("leaves the lines that fit without the label on their row, when the label takes a row of its own", () => {
+		const lines = Array.from({ length: MENU_ROWS }, (_, index) => `${index}`);
+
+		expect(texts(layoutScreen(screen(log(...lines)), { columns: 20, rows: fitting(2) })).slice(-2)).toEqual([`${MENU_ROWS - 1}`, "[q] Quit"]);
+		expect(texts(layoutScreen(screen(log(...lines, "new")), { columns: 20, rows: fitting(2) })).slice(-2)).toEqual(["[q] Quit", SCROLL]);
+	});
+
+	test("leaves the label out when it would leave the pane no rows", () => {
+		const lines = Array.from({ length: MENU_ROWS + 1 }, (_, index) => `${index}`);
+
+		expect(texts(layoutScreen(screen(log(...lines), [], []), { columns: 1, rows: fitting(0) })).at(-1)).toBe(`${MENU_ROWS}`);
 	});
 
 	test("lays out the same screen again at each size", () => {

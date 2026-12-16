@@ -18,7 +18,9 @@ import { type StatusSummary, summarize } from "../status-summary.js";
 // ask and askText ask a menu and a line of text in the terminal. pickSetup
 // walks the picker and applies its choice. showStatus prints the status lines
 // again, and focusKeys gives the keys back to the key table, before each read.
-// exitAtOnce exits with no wait for the Lua command in progress.
+// paneKey gives what a key does in the full screen's pane, which takes its
+// keys before the key table, and the line console has no pane. exitAtOnce
+// exits with no wait for the Lua command in progress.
 export interface ConsoleIo {
 	control: Pick<Control, "start" | "stop" | "pause" | "resume" | "quit" | "status" | "onStatus" | "setLimits" | "useConfigValue">;
 	terminal: Terminal;
@@ -27,6 +29,7 @@ export interface ConsoleIo {
 	pickSetup: (options: Partial<PickOptions>) => Promise<PickOutcome>;
 	showStatus: () => void;
 	focusKeys: () => void;
+	paneKey?: (name: string) => (() => void) | undefined;
 	exitAtOnce: () => void;
 }
 
@@ -238,21 +241,26 @@ export function printLines(pane: Pick<ConsolePane, "onLine">, print: ConsoleOutp
 	return pane.onLine(({ text, level }) => print(text, level));
 }
 
-// Reads the keys until the input closes. A key is matched against the status
-// at its press, so it acts only where the key line offers it. The status lines
-// print first, since the run waits idle and nothing else would show the keys.
+// Reads the keys until the input closes. The pane takes its keys first, and
+// any other key is matched against the status at its press, so it acts only
+// where the key line offers it. The status lines print first, since the run
+// waits idle and nothing else would show the keys.
 export async function readConsoleKeys(io: ConsoleIo): Promise<void> {
 	io.showStatus();
 
 	for (;;) {
 		io.focusKeys();
 
-		const pressed = await readKeys(io.terminal, (key) => keysFor(io.control.status()).find((row) => row.key === keyName(key)));
+		const pressed = await readKeys(io.terminal, (key) => {
+			const name = keyName(key);
+
+			return io.paneKey?.(name) ?? keysFor(io.control.status()).find((row) => row.key === name)?.now.press;
+		});
 
 		if (pressed === undefined) {
 			return;
 		}
 
-		await pressed.now.press(io);
+		await pressed(io);
 	}
 }

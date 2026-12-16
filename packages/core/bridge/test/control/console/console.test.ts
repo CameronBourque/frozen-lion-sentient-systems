@@ -277,6 +277,22 @@ describe("readConsoleKeys", () => {
 		expect(idle.terminal.raw).toEqual([true]);
 	});
 
+	test("passes the pane's keys to the pane before the key table, and the rest to the table", async () => {
+		const io = fakeIo("idle");
+		const scrolled = vi.fn();
+		const paneKey = vi.fn((name: string) => name === "pageup" || name === "q" ? scrolled : undefined);
+		const reading = startReading({ ...io, paneKey });
+
+		await press(io, "pageup");
+		await press(io, "q");
+		await press(io, "s");
+		await close(io, reading);
+
+		expect(scrolled).toHaveBeenCalledTimes(2);
+		expect(io.control.quit).not.toHaveBeenCalled();
+		expect(io.control.start).toHaveBeenCalledOnce();
+	});
+
 	test("passes over a key in a phase where the key line leaves it out", async () => {
 		const idle = fakeIo("idle");
 		const running = fakeIo("running");

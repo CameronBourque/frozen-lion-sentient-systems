@@ -73,9 +73,9 @@ A row at the pane's top counts the lines above it, such as `↑ 340 lines above`
 
 A count row takes one of the pane's rows, and shows only when there are lines to count. A line cut at the pane's edge counts as shown.
 
-The footer adds `[PgUp/PgDn] Scroll` after the status's keys while the pane has more lines than it shows. The label can add a footer row, which takes a row from the pane, so the layout tries the pane with the label first.
+The footer adds `[PgUp/PgDn] Scroll` after the status's keys while the lines take more rows than the pane has without the label, since lines that fit there need no scrolling. A label that wraps onto a footer row of its own takes that row from the pane, unless it would leave the pane none.
 
-When the lines fit with it, they fit without it too, so the layout drops it. The size check counts the footer with the label.
+A menu's footer shows no keys, so the size check leaves the label out. While the line that asks for a larger terminal shows, the scroll keys move nothing.
 
 ## Screens in the pane
 

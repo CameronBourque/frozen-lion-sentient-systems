@@ -194,6 +194,53 @@ describe("openFullScreen", () => {
 		expect(rows()).toEqual([...HEADER, ...blank(MENU_ROWS - 2), "one", "two", KEYS]);
 	});
 
+	test("takes PgUp, PgDn, Home, and End, and no other key", () => {
+		const { screen } = opened();
+
+		expect(["pageup", "pagedown", "home", "end"].map((name) => typeof screen.paneKey(name))).toEqual(Array<string>(4).fill("function"));
+		expect(screen.paneKey("q")).toBeUndefined();
+	});
+
+	test("PgUp holds the lines still as new ones come, with the scroll label after the keys, and End follows again", () => {
+		const lines = Array.from({ length: 20 }, (_, index) => `${index}`);
+		const { screen, pane, rows } = opened(lines);
+		const page = MENU_ROWS - 1;
+
+		expect(rows().slice(-2)).toEqual([KEYS, "[PgUp/PgDn] Scroll"]);
+
+		screen.paneKey("pageup")?.();
+		pane.add("new");
+		expect(rows().slice(2, 2 + page)).toEqual(lines.slice(20 - 2 * page, 20 - page));
+
+		screen.paneKey("end")?.();
+		expect(rows()[1 + page]).toBe("new");
+	});
+
+	test("keeps the lines' view under a question's drawing", () => {
+		const lines = Array.from({ length: 20 }, (_, index) => `${index}`);
+		const { screen, rows } = opened(lines);
+
+		const drawing = screen.drawing();
+
+		screen.paneKey("home")?.();
+		drawing.draw(["Limits"]);
+		expect(rows()[2]).toBe("Limits");
+
+		drawing.close();
+		screen.showLog();
+		expect(rows()[2]).toBe("0");
+	});
+
+	test("moves nothing while the terminal is too small for the pane", () => {
+		const lines = Array.from({ length: 20 }, (_, index) => `${index}`);
+		const { screen, resize, rows } = opened(lines);
+
+		resize(ROWS - 1);
+		screen.paneKey("home")?.();
+		resize(ROWS);
+		expect(rows()[2]).toBe(lines[20 - (MENU_ROWS - 1)]);
+	});
+
 	test("leaves the screen once, at once, and draws nothing after", () => {
 		const { screen, pane, change, resize, written, atExit } = opened();
 		const drawing = screen.drawing();
