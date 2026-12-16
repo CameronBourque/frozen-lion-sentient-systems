@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.86.1](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.86.0...core-v0.86.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* **deps:** bump @ai-sdk/google from 4.0.133 to 4.0.139 ([#323](https://github.com/CameronBourque/frozen-lion-sentient-systems/issues/323)) ([acd7d4f](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/acd7d4f10b1f23d893486515a4425e71d6c5a939))
+
 ## [0.86.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.85.0...core-v0.86.0) (2026-12-16)
 
 
