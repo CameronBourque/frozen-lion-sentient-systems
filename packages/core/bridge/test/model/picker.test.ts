@@ -59,11 +59,17 @@ interface Asked {
 	back?: number;
 }
 
+// A scripted answer: a row, Esc, which answers the menu's back row, or
+// undefined for Ctrl+C.
+type Answer = number | "esc" | undefined;
+
+const answer = (row: Answer, back: number | undefined): number | undefined => row === "esc" ? back : row;
+
 // Answers each menu with the next row in the script, and records what it
 // asked and warned. The model list is the control layer's, over the providers
 // the test sets, with nothing kept between reads.
 // A list of results answers each list call in turn, and repeats the last.
-function scriptedIo(rows: (number | undefined)[], list: ListResult | ListResult[] = MODELS, facts: FactsResult = TOOL_FACTS, modeRows: (number | undefined)[] = []) {
+function scriptedIo(rows: Answer[], list: ListResult | ListResult[] = MODELS, facts: FactsResult = TOOL_FACTS, modeRows: Answer[] = []) {
 	const lists = Array.isArray(list) ? [...list] : [list];
 	const asked: Asked[] = [];
 	const modesAsked: Asked[] = [];
@@ -77,12 +83,12 @@ function scriptedIo(rows: (number | undefined)[], list: ListResult | ListResult[
 			if (title === "Run mode") {
 				modesAsked.push(menu);
 
-				return Promise.resolve(modeRows.length > 0 ? modeRows.shift() : 0);
+				return Promise.resolve(modeRows.length > 0 ? answer(modeRows.shift(), back) : 0);
 			}
 
 			asked.push(menu);
 
-			return Promise.resolve(rows.shift());
+			return Promise.resolve(answer(rows.shift(), back));
 		},
 		providers: providersListing((provider, config) => {
 			listed.push(`${provider} ${config.providers[provider]?.apiKey}`);
@@ -175,6 +181,53 @@ describe("pickModel", () => {
 		expect(asked.map(({ start }) => start)).toEqual([0, 0]);
 	});
 
+	describe("Esc", () => {
+		test("goes back from each menu after the Run mode menu, with no row of its own", async () => {
+			const { io, asked } = scriptedIo([1, 1, 5]);
+
+			await pick(configWith(["anthropic", "openai"]), io);
+
+			expect(asked.map(({ labels, back }) => back === labels.length)).toEqual([true, true, true]);
+		});
+
+		test("in the Effort menu, asks for the model again, on the model last chosen", async () => {
+			const { io, asked } = scriptedIo([1, 1, "esc", 0, 0]);
+
+			expect(await pick(configWith(["anthropic", "openai"]), io)).toEqual({
+				result: "picked",
+				choice: { mode: "api-key", provider: "openai", id: "model-a", effort: "provider-default" },
+			});
+			expect(asked.map(({ title }) => title)).toEqual(["Provider", "openai model", "Effort", "openai model", "Effort"]);
+			expect(asked[3].start).toBe(1);
+		});
+
+		test("in the model menu, asks for the provider again, on the provider last chosen", async () => {
+			const { io, asked } = scriptedIo([1, "esc", 0, 0, 0]);
+
+			expect(await pick(configWith(["anthropic", "openai"]), io)).toMatchObject({ result: "picked", choice: { provider: "anthropic" } });
+			expect(asked.map(({ title }) => title)).toEqual(["Provider", "openai model", "Provider", "anthropic model", "Effort"]);
+			expect(asked[2].start).toBe(1);
+		});
+
+		test("in the Provider menu, asks for the run mode again", async () => {
+			const { io, asked, modesAsked } = scriptedIo(["esc", 0, 0, 0]);
+
+			await pick(configWith(["anthropic", "openai"]), io);
+
+			expect(modesAsked).toHaveLength(2);
+			expect(asked.map(({ title }) => title)).toEqual(["Provider", "Provider", "anthropic model", "Effort"]);
+		});
+
+		test("passes a menu the picker skipped, back to the Run mode menu", async () => {
+			const { io, asked, modesAsked } = scriptedIo(["esc", 0, 0]);
+
+			await pick(configWith(["google"]), io);
+
+			expect(modesAsked).toHaveLength(2);
+			expect(asked.map(({ title }) => title)).toEqual(["google model", "google model", "Effort"]);
+		});
+	});
+
 	describe("run mode", () => {
 		test("lists every mode and Quit, starting on the saved mode", async () => {
 			const { io, modesAsked } = scriptedIo([0, 0]);
@@ -260,7 +313,7 @@ describe("pickModel", () => {
 			const signIns = withPlan(io, false);
 
 			expect(await pick(configWith([]), io)).toMatchObject({ result: "picked", choice: { mode: "subscription", provider: "openai" } });
-			expect(asked[0]).toEqual({ title: "Provider", labels: ["Continue with ChatGPT"], start: 0 });
+			expect(asked[0]).toEqual({ title: "Provider", labels: ["Continue with ChatGPT"], start: 0, back: 1 });
 			expect(signIns).toEqual(["openai false"]);
 		});
 
@@ -278,7 +331,16 @@ describe("pickModel", () => {
 			const signIns = withPlan(io, false);
 
 			expect(await pick({ ...configWith([]), keepPlanSignIn: "" }, io)).toMatchObject({ result: "picked", choice: { mode: "subscription" } });
-			expect(asked[1]).toEqual({ title: "Keep me signed in on this computer?", labels: ["Yes, keep me signed in", "No, sign in on each start"], start: 1 });
+			expect(asked[1]).toEqual({ title: "Keep me signed in on this computer?", labels: ["Yes, keep me signed in", "No, sign in on each start"], start: 1, back: 2 });
+			expect(signIns).toEqual(["openai true"]);
+		});
+
+		test("goes back from the keep question to the Provider menu, and signs in only once asked again", async () => {
+			const { io, asked } = scriptedIo([0, "esc", 0, 0, 0, 0], MODELS, TOOL_FACTS, [1]);
+			const signIns = withPlan(io, false);
+
+			expect(await pick({ ...configWith([]), keepPlanSignIn: "" }, io)).toMatchObject({ result: "picked", choice: { mode: "subscription" } });
+			expect(asked.map(({ title }) => title)).toEqual(["Provider", "Keep me signed in on this computer?", "Provider", "Keep me signed in on this computer?", "openai model", "Effort"]);
 			expect(signIns).toEqual(["openai true"]);
 		});
 
@@ -524,9 +586,27 @@ describe("the Sign-in menu", () => {
 		const used = withPlanLogin(io, PLAN_READY);
 
 		expect(await pick(configWith(["anthropic"]), io)).toMatchObject({ result: "picked", choice: { mode: "agent-sdk", id: "opus", signIn: "api-key" } });
-		expect(asked[0]).toEqual({ title: "Sign-in", labels: ["Claude plan", "API key"], start: 0 });
+		expect(asked[0]).toEqual({ title: "Sign-in", labels: ["Claude plan", "API key"], start: 0, back: 2 });
 		expect(used).toEqual(["api-key"]);
 		expect(debugs).toEqual([]);
+	});
+
+	test("asks again when Esc goes back from the model menu", async () => {
+		const { io, asked } = scriptedIo([1, "esc", 0, 0, 0], MODELS, TOOL_FACTS, [2]);
+
+		withPlanLogin(io, PLAN_READY);
+
+		expect(await pick(configWith(["anthropic"]), io)).toMatchObject({ result: "picked", choice: { signIn: "plan" } });
+		expect(asked.map(({ title }) => title)).toEqual(["Sign-in", "anthropic model", "Sign-in", "anthropic model", "Effort"]);
+	});
+
+	test("goes back to the Run mode menu on Esc, past the Provider menu the picker skipped", async () => {
+		const { io, modesAsked } = scriptedIo(["esc", 1, 0, 0], MODELS, TOOL_FACTS, [2, 2]);
+
+		withPlanLogin(io, PLAN_READY);
+
+		expect(await pick(configWith(["anthropic"]), io)).toMatchObject({ result: "picked", choice: { signIn: "api-key" } });
+		expect(modesAsked.map(({ start }) => start)).toEqual([0, 2]);
 	});
 
 	test("uses the plan with no menu when the provider has no key", async () => {

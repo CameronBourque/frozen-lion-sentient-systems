@@ -4,7 +4,7 @@ How the console drives the bridge from a terminal, through the same control laye
 
 | File | Covers |
 | --- | --- |
-| [keys.md](keys.md) | The status line, the keys, and the focus that passes each key on |
+| [keys.md](keys.md) | The status line, the keys, and how the focus passes from one key reader to the next |
 | [limits-menu.md](limits-menu.md) | The **Limits** menu, and the lines the line console holds while a menu asks |
 | [full-screen/](full-screen/README.md) | The full screen: its layout, the menus in its pane, its log pane, its header, and the terminal it takes over |
 
@@ -30,7 +30,7 @@ The bridge uses the line console in place of the full screen in these cases:
 - when the output isn't a terminal, such as piped output, which would hold the escape codes as text,
 - with `--mcp`, whose console reads no keys, until the console's **Main menu** chooses MCP,
 - with `--plain`, for a terminal that draws the full screen badly or a person who wants the terminal's own scrollback,
-- when the terminal is smaller than the menus need at the start: the header with every link down, the footer, and the most rows a menu draws with its [window](../../picker/terminal-menus.md#menus-and-questions), `MENU_ROWS`.
+- when the terminal is smaller than the menus need at the start: the header with every link down, the footer, and the rows the line console gives a menu with its [window](../../picker/terminal-menus.md#menus-and-questions), `MENU_ROWS`.
 
 The line console with `--plain` reads the same keys and asks the same menus as the full screen. `frontEnd` in `src/control/front-end.ts` picks the renderer with the front end, as its `screen`. With `--window`, the bridge prints lines, which the app reads.
 

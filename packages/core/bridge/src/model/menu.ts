@@ -7,13 +7,16 @@ import { emitKeypressEvents } from "node:readline";
 import type { ConsoleOutput } from "../console-output.js";
 import { dropLastGrapheme, wrapLine } from "../console-width.js";
 
-// Small enough for VS Code's default terminal panel, so the terminal itself
-// never scrolls.
+// The line console's window, small enough for VS Code's default terminal
+// panel, so the terminal itself never scrolls.
 export const WINDOW_SIZE = 5;
 
-// The most lines a menu draws: its heading, the window, and a more marker
-// above and below it.
+// The rows the line console gives a menu, and the fewest the full screen's
+// pane has: the heading, the window, and a more marker above and below it.
 export const MENU_ROWS = WINDOW_SIZE + 3;
+
+// The heading's row and the more markers' rows around the window.
+const FRAME_ROWS = 3;
 
 export interface MenuState {
 	selected: number;
@@ -21,40 +24,65 @@ export interface MenuState {
 	top: number;
 }
 
-// Moves the window just far enough to show the selected row.
-function showSelected(selected: number, top: number): MenuState {
-	if (selected < top) {
+// The labels a menu shows in the rows it has: every label when they fit
+// under the heading, or else a window between the more markers, of at least
+// one row.
+export function windowSize(count: number, rows: number): number {
+	return count < rows ? count : Math.max(rows - FRAME_ROWS, 1);
+}
+
+// Moves the window just far enough to show the selected row, and no further
+// down than a full window, so a window that grows shows no blank rows.
+export function fitMenu({ selected, top }: MenuState, count: number, window: number): MenuState {
+	const filled = Math.min(top, Math.max(count - window, 0));
+
+	if (selected < filled) {
 		return { selected, top: selected };
 	}
 
-	return { selected, top: Math.max(top, selected - WINDOW_SIZE + 1) };
+	return { selected, top: Math.max(filled, selected - window + 1) };
 }
 
+// The window shows the start at the first draw, which fits it to its rows.
 export function startMenu(count: number, selected: number): MenuState {
-	return showSelected(Math.min(Math.max(selected, 0), count - 1), 0);
+	return { selected: Math.min(Math.max(selected, 0), count - 1), top: 0 };
 }
 
-export function moveMenu(state: MenuState, count: number, step: number): MenuState {
-	return showSelected(Math.min(Math.max(state.selected + step, 0), count - 1), state.top);
+export function moveMenu(state: MenuState, count: number, step: number, window: number): MenuState {
+	return fitMenu({ selected: Math.min(Math.max(state.selected + step, 0), count - 1), top: state.top }, count, window);
 }
 
-// In a list that scrolls, a more marker leaves a blank line when there is no
-// more, so the menu keeps its height. The heading names Esc only in a menu
-// with a Back row.
-export function menuLines(title: string, labels: string[], state: MenuState, back = false): string[] {
+// The most a count row names, past which it reads 999+.
+const COUNT_CAP = 999;
+
+// A count of the units out of sight above or below, as the full screen's log
+// pane and a menu's more markers show it.
+export function countText(count: number, unit: "line" | "row", below: boolean): string {
+	const shown = count > COUNT_CAP ? `${COUNT_CAP}+` : `${count}`;
+
+	return `${below ? "↓" : "↑"} ${shown} ${unit}${count === 1 ? "" : "s"} ${below ? "below" : "above"}`;
+}
+
+// The menu's lines with the state fitted to a window of the size given. In a
+// list that scrolls, a more marker counts the rows out of sight that way, or
+// leaves a blank line when there are none, so the menu keeps its height. The
+// heading names Esc only in a menu that Esc goes back from.
+export function menuLines(title: string, labels: string[], state: MenuState, window: number, back = false): string[] {
 	const heading = `${title} (arrow keys, then Enter${back ? ", or Esc to go back" : ""})`;
-	const rows = labels.slice(state.top, state.top + WINDOW_SIZE)
+	const rows = labels.slice(state.top, state.top + window)
 		.map((label, row) => `${state.top + row === state.selected ? ">" : " "} ${label}`);
 
-	if (labels.length <= WINDOW_SIZE) {
+	if (labels.length <= window) {
 		return [heading, ...rows];
 	}
 
+	const below = labels.length - state.top - window;
+
 	return [
 		heading,
-		state.top > 0 ? "  ↑ more" : "",
+		state.top > 0 ? `  ${countText(state.top, "row", false)}` : "",
 		...rows,
-		state.top + WINDOW_SIZE < labels.length ? "  ↓ more" : "",
+		below > 0 ? `  ${countText(below, "row", true)}` : "",
 	];
 }
 
@@ -66,10 +94,16 @@ export interface Key {
 	sequence?: string;
 }
 
-// A question's lines on the screen. draw shows them in place of its last
-// drawing, and close ends the drawing once the question is answered.
+// A question's lines in the rows the drawing has, such as a menu whose window
+// fits them. A drawing calls it at each draw, so the rows can change between
+// draws, as the full screen's pane does on a resize.
+export type Render = (rows: number) => string[];
+
+// A question on the screen. draw shows it in place of its last drawing, and
+// keeps its render for the drawing to call again. close ends the drawing once
+// the question is answered.
 export interface Drawing {
-	draw: (lines: string[]) => void;
+	draw: (render: Render) => void;
 	close: () => void;
 }
 
@@ -92,16 +126,18 @@ export interface LineOutput extends Pick<ConsoleOutput, "hold"> {
 	columns: () => number | undefined;
 }
 
-// The line console draws a question below the console's lines, and on each key
-// draws over its last drawing: up to its first row, then clear below. A line
-// printed while the question asks would break its next drawing, so the
-// console's other lines wait until it closes.
+// The line console draws a question in MENU_ROWS below the console's lines,
+// and on each key draws over its last drawing: up to its first row, then clear
+// below. A line printed while the question asks would break its next drawing,
+// so the console's other lines wait until it closes.
 export function lineDrawing({ write, columns, hold }: LineOutput): Drawing {
 	const release = hold();
 	let drawn = 0;
 
 	return {
-		draw: (lines) => {
+		draw: (render) => {
+			const lines = render(MENU_ROWS);
+
 			write(`${drawn > 0 ? `\x1b[${drawn}A` : ""}\x1b[0J${lines.join("\n")}\n`);
 			drawn = screenRows(lines, columns());
 		},
@@ -170,19 +206,22 @@ export function closeKeys(terminal: Terminal): void {
 	terminal.input.pause();
 }
 
+// The rows a key moves the selected row in a window of the size given.
+type Step = (window: number) => number;
+
 // Up and down a row, a window, or to either end.
-const STEPS: Record<string, number> = {
-	up: -1,
-	down: 1,
-	pageup: -WINDOW_SIZE,
-	pagedown: WINDOW_SIZE,
-	home: -Infinity,
-	end: Infinity,
+const STEPS: Record<string, Step> = {
+	up: () => -1,
+	down: () => 1,
+	pageup: (window) => -window,
+	pagedown: (window) => window,
+	home: () => -Infinity,
+	end: () => Infinity,
 };
 
 // What a key does: cancel, choose the selected row, go back, move by a step,
 // or nothing. Raw mode turns Ctrl+C into a key, so the menu handles it.
-export function keyAction(key: Key | undefined): "cancel" | "choose" | "back" | number | undefined {
+export function keyAction(key: Key | undefined): "cancel" | "choose" | "back" | Step | undefined {
 	const name = key?.name ?? "";
 
 	if (key?.ctrl === true && name === "c") {
@@ -239,14 +278,16 @@ async function whileDrawn<T>(terminal: Terminal, ask: (draw: Drawing["draw"]) =>
 }
 
 // Returns the chosen row, or undefined when the user presses Ctrl+C or the
-// input closes. Esc chooses the back row, the menu's Back, and does nothing
-// in a menu without one.
+// input closes. Esc returns back, the menu's Back row, or a row past the last
+// label for a menu that goes back with no row. It does nothing in a menu
+// without back.
 export async function askMenu(title: string, labels: string[], start: number, terminal: Terminal, back?: number): Promise<number | undefined> {
 	return whileDrawn(terminal, (draw) => chooseRow(title, labels, start, terminal, draw, back));
 }
 
 // A menu question: returns the chosen row, or undefined when the user cancels.
-// back is the menu's Back row, which Esc chooses.
+// back is the row Esc returns: the menu's Back row, or labels.length for a
+// menu that Esc goes back from with no row.
 export type Ask = (title: string, labels: string[], start: number, back?: number) => Promise<number | undefined>;
 
 export function terminalAsk(terminal: Terminal): Ask {
@@ -255,8 +296,19 @@ export function terminalAsk(terminal: Terminal): Ask {
 
 async function chooseRow(title: string, labels: string[], start: number, terminal: Terminal, draw: Drawing["draw"], back: number | undefined): Promise<number | undefined> {
 	let state = startMenu(labels.length, start);
+	// The window of the last draw, which the page keys move by.
+	let window = WINDOW_SIZE;
 
-	draw(menuLines(title, labels, state, back !== undefined));
+	// Each draw fits the window to the rows the drawing has now, and keeps
+	// the state, so the next key moves from what shows.
+	const render: Render = (rows) => {
+		window = windowSize(labels.length, rows);
+		state = fitMenu(state, labels.length, window);
+
+		return menuLines(title, labels, state, window, back !== undefined);
+	};
+
+	draw(render);
 
 	// The row is wrapped, since a cancel ends the reading with no row.
 	const chosen = await readKeys(terminal, (key) => {
@@ -275,8 +327,8 @@ async function chooseRow(title: string, labels: string[], start: number, termina
 		}
 
 		if (action !== undefined) {
-			state = moveMenu(state, labels.length, action);
-			draw(menuLines(title, labels, state, back !== undefined));
+			state = moveMenu(state, labels.length, action(window), window);
+			draw(render);
 		}
 
 		return undefined;
@@ -321,8 +373,10 @@ export function terminalAskText(terminal: Terminal): AskText {
 
 async function typeText(question: string, terminal: Terminal, draw: Drawing["draw"], warning: string | undefined): Promise<TextAnswer> {
 	let text = "";
+	// The question takes the rows it needs, whatever the drawing has.
+	const render: Render = () => textLines(question, text, warning);
 
-	draw(textLines(question, text, warning));
+	draw(render);
 
 	// The answer is wrapped, since a cancel ends the reading with no answer.
 	const typed = await readKeys(terminal, (key): { answer: TextAnswer } | undefined => {
@@ -344,7 +398,7 @@ async function typeText(question: string, terminal: Terminal, draw: Drawing["dra
 
 		if (next !== undefined) {
 			text = next;
-			draw(textLines(question, text, warning));
+			draw(render);
 		}
 
 		return undefined;

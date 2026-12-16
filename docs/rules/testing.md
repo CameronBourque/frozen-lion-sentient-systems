@@ -32,6 +32,11 @@ How the tests run, where they go, and the coverage they need, in every package. 
 - Each job that runs `npm ci` caches the npm downloads. The `test-lua` job also caches the Lua build and the `.luarocks/` folder that holds the rocks. The `ROCKS` value in the job's `env` pins the rock versions, and the rocks cache key includes it. To change a rock version, edit `ROCKS`.
 
   The `app` job also caches the cargo build in `src-tauri/target/` with `Swatinem/rust-cache`, keyed by the Rust version and `Cargo.lock`. It saves the cache only on `main`, since a pull request's cache is one that no other pull request restores.
+- The `actionlint` job builds actionlint from the version that `scripts/actionlint/go.mod` pins, with the Go that file names. It runs it from the repo root, where the ignores in `.github/actionlint.yaml` match the paths. `go.sum` checks the download, and `setup-go` caches it.
+
+  It uses no Docker image, since Docker Hub refuses anonymous pulls from the shared runners past its rate limit. Dependabot bumps the version with a `ci` pull request. To bump it by hand, run `go get -tool github.com/rhysd/actionlint/cmd/actionlint@<version>` in `scripts/actionlint/`.
+
+  To run it locally with Go installed, run `go -C scripts/actionlint build -o <file> github.com/rhysd/actionlint/cmd/actionlint` from the repo root, then run `<file>` from there.
 - `npm run test:lua` runs busted on the core mod's Lua tests, with the settings in `.busted`. Lua tests go in `packages/core/mod/Test/`, which mirrors the mod folder and uses PascalCase, as `Scripts/` and `UI/` do.
 
   A test file ends in `.test.lua`, so the tests for `Scripts/SentientSystemsCore_Common.lua` go in `Test/Scripts/SentientSystemsCore_Common.test.lua`.

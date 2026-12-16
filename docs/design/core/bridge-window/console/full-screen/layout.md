@@ -7,9 +7,9 @@ How the full-screen console lays out its rows, measures each character, and puts
 `layoutScreen` in `src/control/console/layout.ts` lays out the rows from the screen and the terminal's size, so the tests check the rows with no terminal:
 
 - It gives exactly one row for each of the terminal's rows, so each draw covers the whole screen.
-- The pane shows the log lines from its [view](log-pane.md), from its bottom, with blank rows above when there are too few. A question's drawing starts at the pane's top instead, and is cut at its bottom.
+- The pane shows the log lines from its [view](log-pane.md), from its bottom, with blank rows above when there are too few. A question's drawing renders at the pane's height instead, from the pane's top, and is cut at its bottom when its lines wrap onto more rows.
 - The footer packs the keys into rows and breaks only between keys, so a narrow terminal gives it more rows and hides no key. A key wider than a row wraps on its own.
-- When the pane can't fit the tallest menu, `MENU_ROWS` in `src/model/menu.ts`, the rows show a warning that asks for a larger terminal in place of the layout. It names the rows the terminal needs at its width, since a narrow terminal wraps the footer onto more rows.
+- When the pane has fewer rows than the line console gives a menu, `MENU_ROWS` in `src/model/menu.ts`, the rows show a warning that asks for a larger terminal in place of the layout. It names the rows the terminal needs at its width, since a narrow terminal wraps the footer onto more rows.
 - The size check counts the [header](#header) with every link down, so a link that goes down never brings up the warning. While a link answers, the pane gets its row.
 - Each row keeps its line's level, so the full screen colours warnings and errors as it draws them, since it writes every row to one output.
 
@@ -25,18 +25,22 @@ An ambiguous-width character, such as U+2019, is 1 column, as Windows Terminal a
 
 ## Drawing
 
-Each question opens a drawing with `drawing()` on the `Terminal` in `src/model/menu.ts`. It shows its lines with the drawing's `draw(lines)` on each key, and ends it with `close()` once it is answered, so the menus never move the cursor themselves:
+Each question opens a drawing with `drawing()` on the `Terminal` in `src/model/menu.ts`. It shows itself with the drawing's `draw(render)` on each key, and ends it with `close()` once it is answered, so the menus never move the cursor themselves.
 
-- **Line console.** `lineDrawing` holds the console's other lines from the start, and `draw` draws over the last drawing, up to its first row, then clears below. `close` releases the held lines.
-- **Full-screen console.** `draw` puts the lines in the pane in place of the log lines. While a question shows, the footer shows no keys, since the question reads them. When drawings nest, the pane shows the newest one, and the one under it once it closes.
+A `Render` gives the question's lines for the rows the drawing has, so a [menu's window](../../../picker/terminal-menus.md#menus-and-questions) fits them. The drawing calls it on each draw:
+
+- **Line console.** `lineDrawing` holds the console's other lines from the start, and `draw` renders in `MENU_ROWS` and draws over the last drawing, up to its first row, then clears below. `close` releases the held lines.
+- **Full-screen console.** `draw` keeps the render, and the pane shows it in place of the log lines, at the pane's height on each draw of the screen. The footer shows no keys while a question reads them. When drawings nest, the pane shows the newest one, and the one under it once it closes.
 
   A `close` leaves the question in the pane until the next one draws over it. The log lines and the keys come back with `showLog`, once the console's key reader takes the keys again.
 
-`menuLines` and `textLines` already give their lines with no terminal, so the menus and the text question keep their code. The picker, the **Limits** menu, and the text question draw in the pane with no change to the code that asks.
+`menuLines` and `textLines` give their lines with no terminal, so the picker, the **Limits** menu, and the text question draw in the pane with no change to the code that asks.
 
 ## Screens in the pane
 
-The **Limits** menu and the setup menus fill the pane's height in place of the menu's window, with the same top and bottom rows as the log pane when there are more rows. Esc goes back one menu.
+Each menu fills the pane, since the pane renders it at its height, so the **Limits** menu and the setup menus show every row that fits. A long menu's more markers count the rows out of sight, as the log pane's count rows count lines.
+
+Esc goes back one menu, in the setup menus as the [picker](../../../picker/menus.md) says. Esc in the **Limits** menu chooses its **Back** row, and the log lines show again once the console's key reader takes the keys.
 
 The log lines keep arriving while a menu shows, and wait in the pane, so the full-screen console holds no output. [Held output](../limits-menu.md#held-output) stays for the line console.
 
@@ -70,4 +74,5 @@ The line console keeps its status line and spend line, which `lineHeader` in `sr
 | The header is one row that drops parts, not lines that wrap | A wrapped header moves the pane each time the spend grows a digit. Parts that drop keep the header one row, and the phase stays, since it says what the keys do |
 | The title drops first, and a reached limit never drops | The title says nothing about the run. A reached limit is why the run stopped, so it stays with the phase |
 | Each link takes one row, cut at the edge, and the size check counts both | A model's error can be long. A link that wrapped, or that the size check didn't count, would hide the pane behind the warning in the middle of a run |
-| The layout needs room for the tallest menu, not only for the header and the footer | A menu can open at any key, and one cut at the pane's bottom would hide its selected row. A layout that changed when a menu opened would jump |
+| The layout needs room for `MENU_ROWS`, not only for the header and the footer | A menu can open at any key, and its window needs rows between its heading and its more markers. The line console's rows are enough for each menu to scroll, and a layout that changed when a menu opened would jump |
+| A menu fills the pane, not the line console's window | The pane has the rows, so a menu that fills it scrolls less. A window of 5 rows in a tall pane would leave most of the screen blank |

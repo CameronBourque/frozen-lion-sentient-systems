@@ -3,15 +3,15 @@
 // docs/design/core/bridge-window/console/full-screen/layout.md has the design.
 
 import { wrapLine } from "../../console-width.js";
-import { MENU_ROWS } from "../../model/menu.js";
+import { MENU_ROWS, type Render } from "../../model/menu.js";
 import { KEY_GAP, type StatusScreen } from "./console.js";
 import { HEADER_ROWS, headerRows } from "./header.js";
 import type { PaneLine } from "./pane.js";
 import { type PaneView, type ScreenRow, blankRows, lineRows, paneLabels, viewRows } from "./pane-view.js";
 
-// The pane shows the log lines from its view, or a question's drawing in
-// their place.
-export type PaneBody = { kind: "log"; lines: readonly PaneLine[]; view: PaneView } | { kind: "drawing"; lines: string[] };
+// The pane shows the log lines from its view, or a question in their place,
+// rendered at the pane's height.
+export type PaneBody = { kind: "log"; lines: readonly PaneLine[]; view: PaneView } | { kind: "drawing"; render: Render };
 
 export interface Screen extends StatusScreen {
 	body: PaneBody;
@@ -43,16 +43,19 @@ function footerRows(keys: readonly string[], columns: number): ScreenRow[] {
 	return plainRows(rows, columns);
 }
 
-// A drawing starts at the pane's top, with blank rows below.
-function drawingRows(lines: readonly string[], columns: number, height: number): ScreenRow[] {
-	const shown = plainRows(lines, columns).slice(0, height);
+// A question renders at the pane's height, so a menu's window fills the pane.
+// It starts at the pane's top, with blank rows below, and is cut at the
+// bottom when its lines wrap onto more rows.
+function drawingRows(render: Render, columns: number, height: number): ScreenRow[] {
+	const shown = plainRows(render(height), columns).slice(0, height);
 
 	return [...shown, ...blankRows(height - shown.length)];
 }
 
 // The rows the terminal needs at its width: the header with every link down,
 // so a link that goes down never hides the pane, the footer, which a narrow
-// terminal wraps onto more rows, and the tallest menu between them.
+// terminal wraps onto more rows, and MENU_ROWS between them, the rows the line
+// console gives a menu.
 export function rowsNeeded({ keys }: Pick<StatusScreen, "keys">, columns: number): number {
 	return HEADER_ROWS + footerRows(keys, columns).length + MENU_ROWS;
 }
@@ -106,8 +109,9 @@ export const paneHeight = (screen: Screen, size: ScreenSize): number => size.row
 
 // Exactly one row for each of the terminal's rows, so a draw covers the whole
 // screen: the header at the top, the footer at the bottom, and the pane in
-// between. The pane must fit the tallest menu, so a menu never draws cut off,
-// and a smaller terminal gets the line that asks for more rows instead.
+// between. The pane must fit a menu's window between its heading and its more
+// markers, and a smaller terminal gets the line that asks for more rows
+// instead.
 export function layoutScreen(screen: Screen, size: ScreenSize): ScreenRow[] {
 	const { body } = screen;
 	const { columns, rows } = size;
@@ -118,7 +122,7 @@ export function layoutScreen(screen: Screen, size: ScreenSize): ScreenRow[] {
 	}
 
 	const { top, bottom, height } = frame(screen, size);
-	const pane = body.kind === "log" ? viewRows(body.lines, body.view, columns, height) : drawingRows(body.lines, columns, height);
+	const pane = body.kind === "log" ? viewRows(body.lines, body.view, columns, height) : drawingRows(body.render, columns, height);
 
 	return [...top, ...pane, ...bottom];
 }

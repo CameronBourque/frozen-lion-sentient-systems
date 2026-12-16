@@ -61,7 +61,11 @@ Once the console reads keys, [raw mode](../../picker/terminal-menus.md#raw-mode)
 
 ## Keys and focus
 
-One key reader runs for the whole session, and passes each key to whatever has the focus: a menu in the pane while one asks, the pane for the scroll keys, and the key table for the rest. The focus replaces the line console's rule that the reader stops while a key asks.
+The focus passes from one key reader to the next, and only one reads at a time. `readKeys` in `src/model/menu.ts` reads until its reader returns a result, so the reader that waits has every key:
+
+- **Console.** `readConsoleKeys` reads while no question asks. The full screen's [log pane](full-screen/log-pane.md) takes PgUp, PgDn, Home, and End first, through `paneKey`, and the key table takes the rest.
+- **Question.** `s`, `e`, and `l` wait for their call, so the console stops reading while the call runs. Each menu and text question that the call asks reads the keys with its own `readKeys` until it is answered.
+- **Back.** Once the call ends, the console reads again. Before each read, `focusKeys` gives the full screen's pane back to the log lines, with `showLog`.
 
 ## Decisions
 
@@ -75,6 +79,6 @@ One key reader runs for the whole session, and passes each key to whatever has t
 | A key for a call acts by the status's `actions`, not by phases of its own | The control layer refuses a call by the same rule, so the key line, the key reader, and the window's buttons never disagree with the call. A phase list in the console could drift |
 | The key reader and the status lines start once the setup at launch is applied | The picker reads the keys alone, so the console needs no phase of its own to hide its keys, and no key line prints above the picker |
 | A label is fixed for each action, not taken from the turn or the spend | The key line prints again only when the keys change, so a label that read the turn or the spend would go stale on the screen |
-| The key reader stops while a key asks | The picker and the **Limits** menu read the same keys. A reader that kept listening would act on the keys meant for them |
+| The key reader stops while a key asks, and the question reads the keys itself | A reader that kept listening would act on the menu's keys. One reader for the session would need a focus to pass each key to, and a menu in the pane gets every key from its own reader |
 | In the picker from `e`, **Back** keeps the setup, and Ctrl+C quits | A pick that changes nothing should leave the bridge as it was. Ctrl+C means the same in every menu of the console |
 | One key for each action, and one menu for every limit | The actions fit on one line of keys. The limits grow with the config file, so a menu lists them without a new key for each |

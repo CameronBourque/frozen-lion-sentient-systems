@@ -7,7 +7,8 @@ import { openFullScreen, processScreenOutput } from "../../../src/control/consol
 import { HEADER_ROWS } from "../../../src/control/console/header.js";
 import { createPane } from "../../../src/control/console/pane.js";
 import type { RunStatus } from "../../../src/control/runs.js";
-import { MENU_ROWS } from "../../../src/model/menu.js";
+import { MENU_ROWS, askMenu } from "../../../src/model/menu.js";
+import { fakeTerminal } from "../../model/fake-terminal.js";
 import { runStatus } from "../run-status.js";
 
 // The header's row, and the line console's header, which prints at the exit.
@@ -148,7 +149,7 @@ describe("openFullScreen", () => {
 		const { screen, rows } = opened(["one"]);
 		const drawing = screen.drawing();
 
-		drawing.draw(["Model", "> a"]);
+		drawing.draw(() => ["Model", "> a"]);
 		expect(rows()).toEqual([ROW, "Model", "> a", ...blank(ROWS - 3)]);
 
 		drawing.close();
@@ -160,21 +161,21 @@ describe("openFullScreen", () => {
 		const { screen, pane, change, rows } = opened(["one"]);
 		const first = screen.drawing();
 
-		first.draw(["Provider", "> a"]);
+		first.draw(() => ["Provider", "> a"]);
 		first.close();
 		pane.add("loading models");
 		change({ phase: "paused" });
 		expect(rows().slice(1, 3)).toEqual(["Provider", "> a"]);
 		expect(rows()).not.toContain(KEYS);
 
-		screen.drawing().draw(["Model", "> b"]);
+		screen.drawing().draw(() => ["Model", "> b"]);
 		expect(rows().slice(1, 3)).toEqual(["Model", "> b"]);
 	});
 
 	test("keeps an open drawing in the pane on showLog", () => {
 		const { screen, rows } = opened(["one"]);
 
-		screen.drawing().draw(["Limits"]);
+		screen.drawing().draw(() => ["Limits"]);
 		screen.showLog();
 
 		expect(rows()[1]).toBe("Limits");
@@ -185,8 +186,8 @@ describe("openFullScreen", () => {
 		const under = screen.drawing();
 		const over = screen.drawing();
 
-		under.draw(["under"]);
-		over.draw(["over"]);
+		under.draw(() => ["under"]);
+		over.draw(() => ["over"]);
 		expect(rows()[1]).toBe("over");
 
 		over.close();
@@ -206,6 +207,25 @@ describe("openFullScreen", () => {
 		resize(ROWS);
 		pane.add("two");
 		expect(rows()).toEqual([ROW, ...blank(PANE - 2), "one", "two", KEYS]);
+	});
+
+	test("fills the pane with a long menu at each size, and pages by the window that shows", async () => {
+		const { screen, resize, rows } = opened();
+		const terminal = { ...fakeTerminal(), drawing: screen.drawing };
+		const labels = Array.from({ length: 25 }, (_, index) => `item ${index}`);
+		const answer = askMenu("Pick", labels, 0, terminal);
+		// The pane takes every row under the header's row, less the heading
+		// and the more markers.
+		const window = ROWS - 1 - 3;
+
+		expect(rows()).toEqual([ROW, "Pick (arrow keys, then Enter)", "", "> item 0", ...labels.slice(1, window).map((label) => `  ${label}`), `  ↓ ${labels.length - window} rows below`]);
+
+		resize(ROWS + 4);
+		expect(rows().at(-2)).toBe(`  item ${window + 3}`);
+
+		terminal.press({ name: "pagedown" });
+		terminal.press({ name: "return" });
+		expect(await answer).toBe(window + 4);
 	});
 
 	test("takes PgUp, PgDn, Home, and End, and no other key", () => {
@@ -240,7 +260,7 @@ describe("openFullScreen", () => {
 		const drawing = screen.drawing();
 
 		screen.paneKey("home")?.();
-		drawing.draw(["Limits"]);
+		drawing.draw(() => ["Limits"]);
 		expect(rows()[1]).toBe("Limits");
 
 		drawing.close();
@@ -268,7 +288,7 @@ describe("openFullScreen", () => {
 		pane.add("late");
 		change({ phase: "paused" });
 		resize(ROWS + 1);
-		drawing.draw(["late"]);
+		drawing.draw(() => ["late"]);
 		drawing.close();
 
 		expect(atExit).toEqual(["\x1b[?25h\x1b[?1049l"]);

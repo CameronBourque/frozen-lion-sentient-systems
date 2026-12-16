@@ -3,6 +3,7 @@
 // docs/design/core/bridge-window/console/full-screen/log-pane.md.
 
 import { wrapLine } from "../../console-width.js";
+import { countText } from "../../model/menu.js";
 import type { PaneLine } from "./pane.js";
 
 // A row of the screen, at the level of the line it comes from.
@@ -245,10 +246,7 @@ function paneWindow(lines: readonly PaneLine[], { last }: Measured, { index, sho
 	return { rows: kept, above, below };
 }
 
-// The most lines a count row names, past which it reads 999+.
-const COUNT_CAP = 999;
-
-const countRow = (count: number, arrow: string, side: string): ScreenRow => ({ text: `${arrow} ${count > COUNT_CAP ? `${COUNT_CAP}+` : count} ${count === 1 ? "line" : "lines"} ${side}`, level: "log" });
+const countRow = (count: number, below: boolean): ScreenRow => ({ text: countText(count, "line", below), level: "log" });
 
 // The pane's rows for a view, with blank rows above too few, and a count row
 // at each edge with lines out of sight past it.
@@ -262,11 +260,11 @@ export function viewRows(lines: readonly PaneLine[], view: PaneView, columns: nu
 	const shown = rows.map(({ row }) => row);
 
 	if (above > 0) {
-		shown[0] = countRow(above, "↑", "above");
+		shown[0] = countRow(above, false);
 	}
 
 	if (below > 0) {
-		shown[shown.length - 1] = countRow(below, "↓", "below");
+		shown[shown.length - 1] = countRow(below, true);
 	}
 
 	return [...blankRows(height - shown.length), ...shown];

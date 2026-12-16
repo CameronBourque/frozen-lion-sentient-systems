@@ -2,18 +2,14 @@
 // the keys that answer it, through a fake terminal.
 
 import { describe, expect, test, vi } from "vitest";
-import { WINDOW_SIZE, askMenu, closeKeys, askText, lineDrawing, menuLines, moveMenu, processLineDrawing, processTerminal, screenRows, startMenu, terminalAsk, terminalAskText, textLines, typedText } from "../../src/model/menu.js";
+import { MENU_ROWS, WINDOW_SIZE, askMenu, closeKeys, askText, countText, fitMenu, lineDrawing, menuLines, moveMenu, processLineDrawing, processTerminal, screenRows, startMenu, terminalAsk, terminalAskText, textLines, typedText, windowSize } from "../../src/model/menu.js";
 import { fakeTerminal } from "./fake-terminal.js";
 
 const LONG = Array.from({ length: 25 }, (_, index) => `item ${index}`);
 
 describe("startMenu", () => {
-	test("starts at the top when the choice is in the first window", () => {
-		expect(startMenu(25, 3)).toEqual({ selected: 3, top: 0 });
-	});
-
-	test("scrolls to show a choice further down", () => {
-		expect(startMenu(25, 20)).toEqual({ selected: 20, top: 20 - WINDOW_SIZE + 1 });
+	test("starts on the choice, with the window at the top until it is fitted", () => {
+		expect(startMenu(25, 20)).toEqual({ selected: 20, top: 0 });
 	});
 
 	test("keeps a choice out of range inside the list", () => {
@@ -22,47 +18,85 @@ describe("startMenu", () => {
 	});
 });
 
+describe("windowSize", () => {
+	test("shows every row that fits under the heading", () => {
+		expect(windowSize(2, MENU_ROWS)).toBe(2);
+		expect(windowSize(MENU_ROWS - 1, MENU_ROWS)).toBe(MENU_ROWS - 1);
+	});
+
+	test("leaves rows for the more markers when the rows don't fit", () => {
+		expect(windowSize(MENU_ROWS, MENU_ROWS)).toBe(WINDOW_SIZE);
+		expect(windowSize(25, 20)).toBe(17);
+	});
+
+	test("keeps one row in a drawing too short for the markers", () => {
+		expect(windowSize(25, 2)).toBe(1);
+	});
+});
+
+describe("fitMenu", () => {
+	test("scrolls to show a choice further down", () => {
+		expect(fitMenu(startMenu(25, 20), 25, WINDOW_SIZE)).toEqual({ selected: 20, top: 20 - WINDOW_SIZE + 1 });
+	});
+
+	test("keeps a window that grows full, with no blank rows below the last", () => {
+		expect(fitMenu({ selected: 24, top: 20 }, 25, 10)).toEqual({ selected: 24, top: 15 });
+	});
+
+	test("keeps the choice in a window that shrinks", () => {
+		expect(fitMenu({ selected: 24, top: 15 }, 25, WINDOW_SIZE)).toEqual({ selected: 24, top: 20 });
+	});
+});
+
 describe("moveMenu", () => {
 	test("moves within the window without scrolling", () => {
-		expect(moveMenu({ selected: 2, top: 0 }, 25, 1)).toEqual({ selected: 3, top: 0 });
+		expect(moveMenu({ selected: 2, top: 0 }, 25, 1, WINDOW_SIZE)).toEqual({ selected: 3, top: 0 });
 	});
 
 	test("scrolls down past the bottom row", () => {
-		expect(moveMenu({ selected: WINDOW_SIZE - 1, top: 0 }, 25, 1)).toEqual({ selected: WINDOW_SIZE, top: 1 });
+		expect(moveMenu({ selected: WINDOW_SIZE - 1, top: 0 }, 25, 1, WINDOW_SIZE)).toEqual({ selected: WINDOW_SIZE, top: 1 });
 	});
 
 	test("scrolls up past the top row", () => {
-		expect(moveMenu({ selected: 5, top: 5 }, 25, -1)).toEqual({ selected: 4, top: 4 });
+		expect(moveMenu({ selected: 5, top: 5 }, 25, -1, WINDOW_SIZE)).toEqual({ selected: 4, top: 4 });
 	});
 
 	test("stops at either end", () => {
-		expect(moveMenu({ selected: 0, top: 0 }, 25, -1)).toEqual({ selected: 0, top: 0 });
-		expect(moveMenu({ selected: 3, top: 0 }, 25, Infinity)).toEqual({ selected: 24, top: 25 - WINDOW_SIZE });
+		expect(moveMenu({ selected: 0, top: 0 }, 25, -1, WINDOW_SIZE)).toEqual({ selected: 0, top: 0 });
+		expect(moveMenu({ selected: 3, top: 0 }, 25, Infinity, WINDOW_SIZE)).toEqual({ selected: 24, top: 25 - WINDOW_SIZE });
+	});
+});
+
+describe("countText", () => {
+	test("counts the units out of sight on each side, one in the singular, and caps the count", () => {
+		expect(countText(1, "row", false)).toBe("↑ 1 row above");
+		expect(countText(3, "row", true)).toBe("↓ 3 rows below");
+		expect(countText(1000, "line", true)).toBe("↓ 999+ lines below");
 	});
 });
 
 describe("menuLines", () => {
 	test("draws a short list without markers", () => {
-		expect(menuLines("Pick", ["a", "b"], { selected: 1, top: 0 })).toEqual(["Pick (arrow keys, then Enter)", "  a", "> b"]);
+		expect(menuLines("Pick", ["a", "b"], { selected: 1, top: 0 }, WINDOW_SIZE)).toEqual(["Pick (arrow keys, then Enter)", "  a", "> b"]);
 	});
 
 	test("names Esc in a menu with a Back row", () => {
-		expect(menuLines("Pick", ["a", "Back"], { selected: 0, top: 0 }, true)[0]).toBe("Pick (arrow keys, then Enter, or Esc to go back)");
+		expect(menuLines("Pick", ["a", "Back"], { selected: 0, top: 0 }, WINDOW_SIZE, true)[0]).toBe("Pick (arrow keys, then Enter, or Esc to go back)");
 	});
 
 	test("shows more below at the top of a long list", () => {
-		const lines = menuLines("Pick", LONG, { selected: 0, top: 0 });
+		const lines = menuLines("Pick", LONG, { selected: 0, top: 0 }, WINDOW_SIZE);
 
 		expect(lines).toHaveLength(WINDOW_SIZE + 3);
 		expect(lines[1]).toBe("");
 		expect(lines[2]).toBe("> item 0");
-		expect(lines.at(-1)).toBe("  ↓ more");
+		expect(lines.at(-1)).toBe(`  ↓ ${25 - WINDOW_SIZE} rows below`);
 	});
 
 	test("shows more above at the bottom of a long list", () => {
-		const lines = menuLines("Pick", LONG, { selected: 24, top: 25 - WINDOW_SIZE });
+		const lines = menuLines("Pick", LONG, { selected: 24, top: 25 - WINDOW_SIZE }, WINDOW_SIZE);
 
-		expect(lines[1]).toBe("  ↑ more");
+		expect(lines[1]).toBe(`  ↑ ${25 - WINDOW_SIZE} rows above`);
 		expect(lines.at(-2)).toBe("> item 24");
 		expect(lines.at(-1)).toBe("");
 	});
@@ -113,6 +147,18 @@ describe("askMenu", () => {
 		terminal.press({ name: "return" });
 
 		expect(await answer).toBe(WINDOW_SIZE);
+	});
+
+	test("shows every row with no more markers in the line console when the rows fit its drawing", async () => {
+		const terminal = fakeTerminal();
+		const labels = LONG.slice(0, MENU_ROWS - 1);
+		const answer = askMenu("Pick", labels, 0, terminal);
+
+		terminal.press({ name: "return" });
+		await answer;
+
+		expect(terminal.output).toContain(`  ${labels.at(-1)}\n`);
+		expect(terminal.output).not.toContain("more");
 	});
 
 	test("returns nothing on Ctrl+C", async () => {
@@ -239,10 +285,19 @@ describe("lineDrawing", () => {
 		let output = "";
 		const drawing = lineDrawing({ write: (text) => { output += text; }, columns: () => 4, hold: () => vi.fn() });
 
-		drawing.draw(["abcde", "f"]);
-		drawing.draw(["g"]);
+		drawing.draw(() => ["abcde", "f"]);
+		drawing.draw(() => ["g"]);
 
 		expect(output).toBe("\x1b[0Jabcde\nf\n\x1b[3A\x1b[0Jg\n");
+	});
+
+	test("renders the question in the rows it gives a menu", () => {
+		let output = "";
+		const drawing = lineDrawing({ write: (text) => { output += text; }, columns: () => undefined, hold: () => vi.fn() });
+
+		drawing.draw((rows) => [`${rows} rows`]);
+
+		expect(output).toBe(`\x1b[0J${MENU_ROWS} rows\n`);
 	});
 });
 
@@ -252,7 +307,7 @@ describe("processLineDrawing", () => {
 		const release = vi.fn();
 		const drawing = processLineDrawing({ hold: () => release })();
 
-		drawing.draw(["menu"]);
+		drawing.draw(() => ["menu"]);
 		drawing.close();
 
 		expect(write).toHaveBeenCalledWith("\x1b[0Jmenu\n");

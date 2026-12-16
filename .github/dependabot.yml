@@ -15,3 +15,10 @@ updates:
       interval: weekly
     commit-message:
       prefix: ci
+  # The actionlint that CI builds. It checks workflows, so its updates use the Actions' prefix.
+  - package-ecosystem: gomod
+    directory: /scripts/actionlint
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: ci

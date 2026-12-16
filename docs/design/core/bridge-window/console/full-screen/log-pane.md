@@ -22,7 +22,7 @@ A view that reaches the newest row follows again, so a scrolled-up view always h
 
 When the pane drops the line a view holds, the view holds the oldest line it keeps.
 
-A row at the pane's top counts the lines above it, such as `↑ 340 lines above`, and a row at its bottom counts the lines below, such as `↓ 12 lines below`. Each count stops at 999, and reads `999+` past it.
+A row at the pane's top counts the lines above it, such as `↑ 340 lines above`, and a row at its bottom counts the lines below, such as `↓ 12 lines below`. Each count stops at 999, and reads `999+` past it. `countText` in `src/model/menu.ts` gives the text, which a menu's more markers share.
 
 A count row covers the pane's top or bottom row, and shows only when there are lines to count and a row of lines stays between the count rows. A line cut at the pane's edge counts as shown.
 
