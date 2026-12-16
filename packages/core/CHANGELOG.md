@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.85.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.84.0...core-v0.85.0) (2026-12-16)
+
+
+### Features
+
+* **core:** print the status with Enter only in the line console ([3941bf4](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/3941bf43621d81a975682dbdb57e0690026bef9e))
+* **core:** show the run status in the full-screen console's header ([3941bf4](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/3941bf43621d81a975682dbdb57e0690026bef9e))
+
 ## [0.84.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.83.0...core-v0.84.0) (2026-12-16)
 
 
