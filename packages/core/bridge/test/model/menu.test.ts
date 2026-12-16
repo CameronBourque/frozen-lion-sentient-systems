@@ -2,7 +2,7 @@
 // the keys that answer it, through a fake terminal.
 
 import { describe, expect, test, vi } from "vitest";
-import { MENU_ROWS, WINDOW_SIZE, askMenu, closeKeys, askText, fitMenu, lineDrawing, menuLines, moveMenu, processLineDrawing, processTerminal, screenRows, startMenu, terminalAsk, terminalAskText, textLines, typedText, windowSize } from "../../src/model/menu.js";
+import { MENU_ROWS, WINDOW_SIZE, askMenu, closeKeys, askText, countText, fitMenu, lineDrawing, menuLines, moveMenu, processLineDrawing, processTerminal, screenRows, startMenu, terminalAsk, terminalAskText, textLines, typedText, windowSize } from "../../src/model/menu.js";
 import { fakeTerminal } from "./fake-terminal.js";
 
 const LONG = Array.from({ length: 25 }, (_, index) => `item ${index}`);
@@ -67,6 +67,14 @@ describe("moveMenu", () => {
 	});
 });
 
+describe("countText", () => {
+	test("counts the units out of sight on each side, one in the singular, and caps the count", () => {
+		expect(countText(1, "row", false)).toBe("↑ 1 row above");
+		expect(countText(3, "row", true)).toBe("↓ 3 rows below");
+		expect(countText(1000, "line", true)).toBe("↓ 999+ lines below");
+	});
+});
+
 describe("menuLines", () => {
 	test("draws a short list without markers", () => {
 		expect(menuLines("Pick", ["a", "b"], { selected: 1, top: 0 }, WINDOW_SIZE)).toEqual(["Pick (arrow keys, then Enter)", "  a", "> b"]);
@@ -82,13 +90,13 @@ describe("menuLines", () => {
 		expect(lines).toHaveLength(WINDOW_SIZE + 3);
 		expect(lines[1]).toBe("");
 		expect(lines[2]).toBe("> item 0");
-		expect(lines.at(-1)).toBe("  ↓ more");
+		expect(lines.at(-1)).toBe(`  ↓ ${25 - WINDOW_SIZE} rows below`);
 	});
 
 	test("shows more above at the bottom of a long list", () => {
 		const lines = menuLines("Pick", LONG, { selected: 24, top: 25 - WINDOW_SIZE }, WINDOW_SIZE);
 
-		expect(lines[1]).toBe("  ↑ more");
+		expect(lines[1]).toBe(`  ↑ ${25 - WINDOW_SIZE} rows above`);
 		expect(lines.at(-2)).toBe("> item 24");
 		expect(lines.at(-1)).toBe("");
 	});

@@ -38,9 +38,9 @@ A `Render` gives the question's lines for the rows the drawing has, so a [menu's
 
 ## Screens in the pane
 
-Each menu fills the pane, since the pane renders it at its height, so the **Limits** menu and the setup menus show every row that fits. Esc chooses the **Limits** menu's **Back** row, and the log lines show again once the console's key reader takes the keys.
+Each menu fills the pane, since the pane renders it at its height, so the **Limits** menu and the setup menus show every row that fits. A long menu's more markers count the rows out of sight, as the log pane's count rows count lines.
 
-The [console screens](../../../../../roadmap/phase-3/console-screens.md) step plans the log pane's count rows in place of a menu's more markers, and Esc back one menu in the setup menus.
+Esc goes back one menu, in the setup menus as the [picker](../../../picker/menus.md) says. Esc in the **Limits** menu chooses its **Back** row, and the log lines show again once the console's key reader takes the keys.
 
 The log lines keep arriving while a menu shows, and wait in the pane, so the full-screen console holds no output. [Held output](../limits-menu.md#held-output) stays for the line console.
 

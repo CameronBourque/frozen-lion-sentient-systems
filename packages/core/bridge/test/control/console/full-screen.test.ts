@@ -218,7 +218,7 @@ describe("openFullScreen", () => {
 		// and the more markers.
 		const window = ROWS - 1 - 3;
 
-		expect(rows()).toEqual([ROW, "Pick (arrow keys, then Enter)", "", "> item 0", ...labels.slice(1, window).map((label) => `  ${label}`), "  ↓ more"]);
+		expect(rows()).toEqual([ROW, "Pick (arrow keys, then Enter)", "", "> item 0", ...labels.slice(1, window).map((label) => `  ${label}`), `  ↓ ${labels.length - window} rows below`]);
 
 		resize(ROWS + 4);
 		expect(rows().at(-2)).toBe(`  item ${window + 3}`);

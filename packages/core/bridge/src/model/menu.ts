@@ -52,10 +52,21 @@ export function moveMenu(state: MenuState, count: number, step: number, window: 
 	return fitMenu({ selected: Math.min(Math.max(state.selected + step, 0), count - 1), top: state.top }, count, window);
 }
 
+// The most a count row names, past which it reads 999+.
+const COUNT_CAP = 999;
+
+// A count of the units out of sight above or below, as the full screen's log
+// pane and a menu's more markers show it.
+export function countText(count: number, unit: "line" | "row", below: boolean): string {
+	const shown = count > COUNT_CAP ? `${COUNT_CAP}+` : `${count}`;
+
+	return `${below ? "↓" : "↑"} ${shown} ${unit}${count === 1 ? "" : "s"} ${below ? "below" : "above"}`;
+}
+
 // The menu's lines with the state fitted to a window of the size given. In a
-// list that scrolls, a more marker leaves a blank line when there is no more,
-// so the menu keeps its height. The heading names Esc only in a menu with a
-// Back row.
+// list that scrolls, a more marker counts the rows out of sight that way, or
+// leaves a blank line when there are none, so the menu keeps its height. The
+// heading names Esc only in a menu that Esc goes back from.
 export function menuLines(title: string, labels: string[], state: MenuState, window: number, back = false): string[] {
 	const heading = `${title} (arrow keys, then Enter${back ? ", or Esc to go back" : ""})`;
 	const rows = labels.slice(state.top, state.top + window)
@@ -65,11 +76,13 @@ export function menuLines(title: string, labels: string[], state: MenuState, win
 		return [heading, ...rows];
 	}
 
+	const below = labels.length - state.top - window;
+
 	return [
 		heading,
-		state.top > 0 ? "  ↑ more" : "",
+		state.top > 0 ? `  ${countText(state.top, "row", false)}` : "",
 		...rows,
-		state.top + window < labels.length ? "  ↓ more" : "",
+		below > 0 ? `  ${countText(below, "row", true)}` : "",
 	];
 }
 
@@ -265,14 +278,16 @@ async function whileDrawn<T>(terminal: Terminal, ask: (draw: Drawing["draw"]) =>
 }
 
 // Returns the chosen row, or undefined when the user presses Ctrl+C or the
-// input closes. Esc chooses the back row, the menu's Back, and does nothing
-// in a menu without one.
+// input closes. Esc returns back, the menu's Back row, or a row past the last
+// label for a menu that goes back with no row. It does nothing in a menu
+// without back.
 export async function askMenu(title: string, labels: string[], start: number, terminal: Terminal, back?: number): Promise<number | undefined> {
 	return whileDrawn(terminal, (draw) => chooseRow(title, labels, start, terminal, draw, back));
 }
 
 // A menu question: returns the chosen row, or undefined when the user cancels.
-// back is the menu's Back row, which Esc chooses.
+// back is the row Esc returns: the menu's Back row, or labels.length for a
+// menu that Esc goes back from with no row.
 export type Ask = (title: string, labels: string[], start: number, back?: number) => Promise<number | undefined>;
 
 export function terminalAsk(terminal: Terminal): Ask {

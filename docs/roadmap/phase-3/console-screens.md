@@ -14,5 +14,6 @@ Tests cover a menu with more rows than the pane, and a menu drawn again at a new
 ## Record
 
 - [design/core/bridge-window/console/full-screen/layout.md](../../design/core/bridge-window/console/full-screen/layout.md#screens-in-the-pane): the screens in the pane, and the rows a drawing gives its question.
-- [design/core/picker/terminal-menus.md](../../design/core/picker/terminal-menus.md#menus-and-questions): a menu's window at the rows it is given.
+- [design/core/picker/terminal-menus.md](../../design/core/picker/terminal-menus.md#menus-and-questions): a menu's window at the rows it is given, its count rows, and a back row with no row of its own.
+- [design/core/picker/menus.md](../../design/core/picker/menus.md): Esc back one menu in the picker.
 - [design/core/bridge-window/console/limits-menu.md](../../design/core/bridge-window/console/limits-menu.md#held-output): held output only in the line console.

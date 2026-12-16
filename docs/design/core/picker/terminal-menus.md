@@ -8,12 +8,16 @@ How a menu and a text question draw in the terminal and read its keys. Part of t
 
 A menu fits the rows its drawing gives it at each draw: `MENU_ROWS` in the line console, and the pane's height in the full screen. Every row shows when they fit under the heading.
 
-A longer list scrolls in a window, `windowSize`, with a marker row above it and below it that shows when there are more rows that way.
+A longer list scrolls in a window, `windowSize`, with a more marker above it and below it. Each marker counts the rows out of sight that way, such as `↑ 3 rows above`, as the full screen's [count rows](../bridge-window/console/full-screen/log-pane.md) do. A marker with no rows that way is a blank row, so the menu keeps its height.
 
 - **Window.** `fitMenu` moves the window just far enough to show the selected row, and no further down than a full window, so a window that grows on a resize shows no blank rows.
 - **Pages.** Page Up and Page Down move by the window of the last draw.
 
-A menu with a **Back** row, such as the console's [Limits menu](../bridge-window/console/limits-menu.md#limits-menu), names it as its back row, and Esc chooses it. The picker's menus have none, so Esc does nothing there.
+A menu names the row that Esc returns as its back row, and its heading then names Esc:
+
+- **Back row.** A menu with a **Back** row, such as the console's [Limits menu](../bridge-window/console/limits-menu.md#limits-menu), names that row.
+- **No row.** A menu that goes back with no row of its own, such as the [picker's](menus.md) menus after **Run mode**, names the row past its last label.
+- **None.** A menu with no back row ignores Esc, such as **Run mode** with **Quit**.
 
 `askText` beside it asks for a line of text, such as a limit's value, with the question above the typed text and an optional warning above the question.
 
@@ -37,7 +41,9 @@ While a menu asks, the line console's drawing holds the console's other lines, a
 | Decision | Reason |
 | --- | --- |
 | Raw mode stays on for the session, not one read | Turning raw mode off and on around each key left the Windows console echoing the keys after a few presses,. No reader got a key again, and Ctrl+C no longer stopped the bridge. A probe that kept raw mode on read every key |
-| Esc chooses a menu's **Back** row, and Ctrl+C still cancels | In the console, Ctrl+C stops the run and exits, so a menu opened during a run can't use it to go back. A menu without **Back** ignores Esc, so a stray Esc never closes the picker |
+| Esc returns a menu's back row, and Ctrl+C still cancels | In the console, Ctrl+C stops the run and exits, so a menu opened during a run can't use it to go back. A menu with no back row ignores Esc, so a stray Esc never quits the bridge from the picker |
+| A menu can go back with no row, through a back row past its last label | The picker's menus after **Run mode** go back one menu. A **Back** row in each would add a row to every model list, and the heading already names Esc. The `Ask` type stays one row number |
+| A menu's more markers count the rows out of sight, in the log pane's format | A count says how far the list goes, and the full screen's pane shows one format for what is out of sight, whether log lines or menu rows |
 | A long menu scrolls in a window, not pages | The newest models come first and the menu starts on the saved choice, so most picks need little scrolling |
 | The line console gives a menu 8 rows, a window of 5 | The line console draws below the log, so the terminal scrolls when a menu is taller than the panel. 10 rows in the window didn't fit VS Code's default terminal panel |
 | A menu takes the rows from its drawing at each draw, through a render, not lines | The full screen's pane changes height on a resize while a menu asks. A render lets the drawing ask again at the new height with no key, and the code that asks needs no terminal size |

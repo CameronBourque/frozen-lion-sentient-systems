@@ -14,6 +14,12 @@ When the console starts in a terminal, `setUpAtLaunch` in `src/control/setup-at-
 
 `leave` names the last row of **Run mode** and **What now?**: **Quit** by default, or **Back**, which Esc chooses too. `config.model` stays the file's model, whose prices the list reads.
 
+Esc in each menu after **Run mode** goes back one menu, with no row of its own, as [terminal-menus.md](terminal-menus.md#menus-and-questions) says. The menu it goes back to starts on the last choice made there:
+
+- **Skipped.** A menu the picker skipped, such as **Provider** with one ready provider, is passed, so Esc goes back to the menu before it.
+- **Sign-in.** Esc in the keep question, or in the first menu after a sign-in, goes back to the menu before the sign-in, since the sign-in has already run.
+- **Pick another run mode.** After a failure, this row asks **Run mode** again as Esc does, starting on the mode last chosen.
+
 In a terminal, `pickModel` first asks for the **Run mode**, starting on `from`'s mode, from `RUN_MODES` in `src/model/run-modes.ts`, as [run-modes/run-mode-menu.md](../run-modes/run-mode-menu.md) describes. It reads each menu's rows from the [setup module](setup-module.md). Then it asks these menus, each starting on `from`:
 
 1. **Provider**, from the providers that can play in the run mode. With only one, the picker skips this menu, unless it needs a sign-in.
@@ -54,5 +60,6 @@ A Claude plan's login isn't checked without a terminal, since `planLogin.check()
 | The picker returns a choice with no price, and applying it gives the price | One path checks and prices a choice for the console, the window, and `npm run ask`, so a price can't come from a list that changed after the menu |
 | Without a terminal, `npm run ask` calls the saved model only in its saved run mode, or not at all | A plan model on a paid API key has no price, so the cost would read as nothing. A script that runs it has no one to see the switch |
 | The bridge applies no saved model without a terminal, except for the window | A launch with no terminal needs `--end-turn-only`, which calls no model, as [launch.md](../bridge-window/launch.md#decisions) says. The window applies it, since nothing plays until its user presses **Start** |
+| Esc goes back one menu, past the keep question and a sign-in that has run | A wrong pick of provider or model is one key to undo, at launch and from `e`. Going back into the keep question would ask about a sign-in that has already opened the browser |
 | After a failed list, the user chooses the saved model, and Enter never does | The saved model may cost more than the user meant to spend. A switch the user didn't see could run it for a whole game |
 | The effort menu offers only the model's own levels | The SDK swaps an unsupported level for another without asking, so a pick of `minimal` can run at `low`. OpenRouter lists each model's levels |
