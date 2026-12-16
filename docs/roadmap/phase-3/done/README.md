@@ -5,7 +5,7 @@ The steps of [phase 3](../README.md) that are done, each with the pull request i
 | File | Steps |
 | --- | --- |
 | [control.md](control.md) | The run lifecycle, the limit overrides, the control API, the actions in the status, the session limits, and the connection |
-| [console.md](console.md) | The console keys, the console limits menu, the console key line, the console screen model, the full-screen console layout, the console log pane, and the console header |
+| [console.md](console.md) | The console keys, the console limits menu, the console key line, the console screen model, the full-screen console layout, the console log pane, the console header, and the console screens |
 | [setup.md](setup.md) | The setup module, the setup command, no start at launch, and keep me signed in |
 | [mcp.md](mcp.md) | The MCP configuration formats |
 | [launch.md](launch.md) | The launch flags and the saved connection |

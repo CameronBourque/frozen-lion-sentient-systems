@@ -1,6 +1,6 @@
 # Phase 3: console steps
 
-The finished steps of [phase 3](../README.md) that build the console's status lines, keys, and menus. The step table's `#` column sets their order.
+The finished steps of [phase 3](../README.md) that build the console's status lines, keys, menus, and screens. The step table's `#` column sets their order.
 
 ## Console keys
 
@@ -95,3 +95,16 @@ Each console lays out its own header from the status summary, and Enter, which p
 - The header, its drop order, its link rows, and the size check that counts them are in [design/core/bridge-window/console/full-screen/layout.md](../../../design/core/bridge-window/console/full-screen/layout.md#header). Enter is in [design/core/bridge-window/console/keys.md](../../../design/core/bridge-window/console/keys.md#status-line-and-keys).
 - The link text and each limit's unit moved into the shared [status summary](../../../design/core/bridge-window/control/status-summary.md), so the window and the console say the same thing.
 - On 2026-12-16, in a running game with a model, the spend in the header changed after each model call.
+
+## Console screens
+
+Pull request: feat(core): show the menus in the full-screen console's pane.
+
+It drew each menu at the rows its drawing gives it, so the **Limits** menu and the setup menus fill the full screen's pane, again on each resize. A long menu's more markers count the rows out of sight, as the log pane's count rows do, and Esc goes back one menu in the picker.
+
+The focus stays with the key reader that waits, so the step needed no key reader for the whole session.
+
+- The focus is in [design/core/bridge-window/console/keys.md](../../../design/core/bridge-window/console/keys.md#keys-and-focus). The render a drawing calls, and the screens in the pane, are in [design/core/bridge-window/console/full-screen/layout.md](../../../design/core/bridge-window/console/full-screen/layout.md#drawing).
+- A menu's window, its count rows, and a back row with no row of its own are in [design/core/picker/terminal-menus.md](../../../design/core/picker/terminal-menus.md#menus-and-questions). Esc back one menu in the picker is in [design/core/picker/menus.md](../../../design/core/picker/menus.md).
+- Held output only in the line console is in [design/core/bridge-window/console/limits-menu.md](../../../design/core/bridge-window/console/limits-menu.md#held-output).
+- On 2026-12-16, in a running game, `l` and Esc swapped the pane, and `e` walked the setup menus in the pane, with Esc back one menu.
