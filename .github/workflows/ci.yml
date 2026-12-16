@@ -146,12 +146,18 @@ jobs:
       - run: cargo build --release
         working-directory: packages/core/app/src-tauri
 
+  # actionlint builds from the version that scripts/actionlint/go.mod pins, with no Docker Hub
+  # image, whose anonymous pulls from shared runners hit its rate limit. It runs from the repo
+  # root, where the ignores in .github/actionlint.yaml match the workflow paths.
   actionlint:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: docker://rhysd/actionlint:1.7.12
+      - uses: actions/setup-go@v7
         with:
-          args: -color
+          go-version-file: scripts/actionlint/go.mod
+          cache-dependency-path: scripts/actionlint/go.sum
+      - run: go -C scripts/actionlint build -o "$RUNNER_TEMP/actionlint" github.com/rhysd/actionlint/cmd/actionlint
+      - run: '"$RUNNER_TEMP/actionlint" -color'
