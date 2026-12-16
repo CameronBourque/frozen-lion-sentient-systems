@@ -7,6 +7,7 @@ import { type Ask, type AskText, type Key, type Terminal, readKeys } from "../..
 import type { PickOptions } from "../../model/picker.js";
 import type { SetupChoice } from "../../model/setup.js";
 import { openLimits } from "./limits-menu.js";
+import type { MainMenuOutcome } from "./main-menu.js";
 import type { ConsolePane } from "./pane.js";
 import type { PickOutcome } from "./pick-setup.js";
 import type { ActionName } from "../actions.js";
@@ -19,19 +20,23 @@ import { type StatusSummary, summarize } from "../status-summary.js";
 type ConsoleScreen = FrontEnd["screen"];
 
 // screen is the console that reads the keys, which sets the keys it offers.
-// ask and askText ask a menu and a line of text in the terminal. pickSetup
-// walks the picker and applies its choice. showStatus prints the status lines
+// ask and askText ask a menu and a line of text in the terminal. askMainMenu
+// asks the Main menu and chooses its connection. pickSetup walks the picker and
+// applies its choice. savedSetup resolves once the saved setup is applied or
+// refused, or at once with none saved. showStatus prints the status lines
 // again, and focusKeys gives the keys back to the key table, before each read.
 // paneKey gives what a key does in the full screen's pane, which takes its
 // keys before the key table, and the line console has no pane. exitAtOnce
 // exits with no wait for the Lua command in progress.
 export interface ConsoleIo {
 	screen: ConsoleScreen;
-	control: Pick<Control, "start" | "stop" | "pause" | "resume" | "quit" | "status" | "onStatus" | "setLimits" | "useConfigValue">;
+	control: Pick<Control, "start" | "stop" | "pause" | "resume" | "quit" | "toMainMenu" | "status" | "onStatus" | "setLimits" | "useConfigValue">;
 	terminal: Terminal;
 	ask: Ask;
 	askText: AskText;
+	askMainMenu: () => Promise<MainMenuOutcome>;
 	pickSetup: (options: Partial<PickOptions>) => Promise<PickOutcome>;
+	savedSetup: Promise<void>;
 	showStatus: () => void;
 	focusKeys: () => void;
 	paneKey?: (name: string) => (() => void) | undefined;
@@ -241,12 +246,90 @@ export function printLines(pane: Pick<ConsolePane, "onLine">, print: ConsoleOutp
 	return pane.onLine(({ text, level }) => print(text, level));
 }
 
-// Reads the keys until the input closes. The pane takes its keys first, and
-// any other key is matched against the status at its press, so it acts only
-// where the key line offers it. The status lines print first, since the run
-// waits idle and nothing else would show the keys.
+// Whether a screen asked a question, or has only keys to read.
+type ScreenStep = "asked" | "keys";
+
+// Quit leaves the bridge, as q does, and Ctrl+C means what it means anywhere
+// else in the console.
+async function mainMenu(io: ConsoleIo): Promise<ScreenStep> {
+	const outcome = await io.askMainMenu();
+
+	if (outcome === "chosen") {
+		return "asked";
+	}
+
+	if (outcome === "quit") {
+		void io.control.quit("Quit was chosen on the Main menu");
+	} else {
+		interrupt(io);
+	}
+
+	return "keys";
+}
+
+// The saved setup comes first, so the picker asks only when it applied
+// nothing. Back returns to the Main menu, so the user can choose MCP.
+async function setUpAgent(io: ConsoleIo): Promise<ScreenStep> {
+	await io.savedSetup;
+
+	if (io.control.status().setup !== "none") {
+		return "asked";
+	}
+
+	const outcome = await io.pickSetup({ leave: "back" });
+
+	if (outcome === "interrupted") {
+		interrupt(io);
+
+		return "keys";
+	}
+
+	if (outcome === "cancelled") {
+		io.control.toMainMenu();
+	}
+
+	return "asked";
+}
+
+// What the connection's screen asks before its keys: the Main menu with no
+// connection, and the picker for the built-in agent with no setup. Each asks
+// only while its action acts, so a quit leaves the keys to read.
+function askScreen(io: ConsoleIo): Promise<ScreenStep> | ScreenStep {
+	const { connection, setup, actions } = io.control.status();
+
+	if (connection === "none" && actions.connect.acts) {
+		return mainMenu(io);
+	}
+
+	if (connection === "agent" && setup === "none" && actions.setup.acts) {
+		return setUpAgent(io);
+	}
+
+	return "keys";
+}
+
+// Asks each screen's question until the screen has only keys. Returns whether
+// one asked.
+async function askScreens(io: ConsoleIo): Promise<boolean> {
+	let asked = false;
+
+	while (await askScreen(io) === "asked") {
+		asked = true;
+	}
+
+	return asked;
+}
+
+// Reads the keys until the input closes. Before each read, the connection's
+// screen asks what it needs. The pane takes its keys first, and any other key
+// is matched against the status at its press, so it acts only where the key
+// line offers it. The status lines print before the first read, since the run
+// waits idle and nothing else would show the keys, unless a screen asked,
+// whose choices print them as the status changes.
 export async function readConsoleKeys(io: ConsoleIo): Promise<void> {
-	io.showStatus();
+	if (!await askScreens(io)) {
+		io.showStatus();
+	}
 
 	for (;;) {
 		io.focusKeys();
@@ -262,5 +345,6 @@ export async function readConsoleKeys(io: ConsoleIo): Promise<void> {
 		}
 
 		await pressed(io);
+		await askScreens(io);
 	}
 }

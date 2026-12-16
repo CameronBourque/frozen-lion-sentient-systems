@@ -4,7 +4,7 @@ The bridge session, the game and model links, and the connection in the status, 
 
 The status holds the bridge session and the links apart from the run's phase, because each changes on its own. The game can drop during a run, the model can fail its calls for minutes, and a quit can come in any phase.
 
-- **Session.** It is `launching` until `ready()`, once the front end attaches. The console is attached before its setup, as the [launch order](../launch.md#order) says, since a setup applies only after that. The window is attached once the control API listens, before the `READY` line. A second `ready()` does nothing.
+- **Session.** It is `launching` until `ready()`, once the front end attaches. The console is attached before its keys, as the [launch order](../launch.md#order) says, since a setup applies only after that. The window is attached once the control API listens, before the `READY` line. A second `ready()` does nothing.
 - The session is `quitting` from a `quit()`, and from the start of a stop that exits the bridge. It never goes back to `ready`.
 - **Game link.** It is `connected` between the tuner client's handshake and the next disconnect, from the client's `connected` and `disconnected` events, and `disconnected` the rest of the time.
 - The link changes nothing in a run. A run that starts while the game is away waits for it, as [runs.md](runs.md) describes.
@@ -28,14 +28,14 @@ It has the provider's `reason` and `nextCall`, the ISO time the call goes out. I
 The connection says who plays the turns: `agent`, the built-in agent, or `mcp`, an MCP client that the user prompts. It is `none` while the **Main menu** asks.
 
 - `connect(kind, { save })` and `toMainMenu()` return `{ ok: true }`, or the action's reason in `errors`, as each [call that refuses](README.md#calls) does. A choice of the connection that is already chosen changes nothing. Each switch logs `connection` with the new value.
-- **Saved.** With `save`, a switch writes the connection to the config file's [`connection`](../../bridge/settings.md) setting, keeping its comments. The window's choices save, and the launch's don't, so `--mcp` saves nothing. `toMainMenu()` saves nothing, so the saved connection is the last one chosen.
+- **Saved.** With `save`, a switch writes the connection to the config file's [`connection`](../../bridge/settings.md) setting, keeping its comments. The front ends' choices save, and the launch's don't, so `--mcp` saves nothing. `toMainMenu()` saves nothing, so the saved connection is the last one chosen.
 
   A save that fails, such as on a read-only file, still switches, and logs a `connection_warning`.
 - The setup, the runs, the limits, and the sign-in are the built-in agent's. With `mcp` or `none`, their [actions](actions.md) refuse with the reason.
 - A switch keeps the applied setup. The **Main menu** is for switching the connection, and the setup has its own action, so the built-in agent plays the same setup when it is chosen again.
 - **At launch.** The control layer starts on the front end's connection, before the front end is attached, as the [launch order](../launch.md#order) says. It logs `connection` when one is chosen, starts the MCP server with `mcp`, and saves nothing.
 
-  The window starts on the saved connection, and on `none` with none saved, so the **Main menu** asks. The console starts on `mcp` with `--mcp`, and on `agent` otherwise, since it has no **Main menu** to leave a saved one.
+  Both front ends start on the saved connection, and on `none` with none saved, so the **Main menu** asks. The console starts on `mcp` with `--mcp`, and on `agent` with `--end-turn-only`, whose run starts at launch with no menu.
 
 ### MCP server state
 

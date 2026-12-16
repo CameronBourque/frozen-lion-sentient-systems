@@ -163,11 +163,17 @@ describe("showStatus", () => {
 	});
 });
 
-// A control in the phase and session given, whose start ends as given, and a
-// menu that answers as given. A pause and a resume change the phase as the
-// control layer's do.
-function fakeIo(phase: RunPhase = "running", started: Promise<void> = Promise.resolve(), answer: Promise<number | undefined> = Promise.resolve(0), session: RunStatus["session"] = "ready"): ConsoleIo & { terminal: ReturnType<typeof fakeTerminal> } {
+// The parts of the status that the screens read.
+type ScreenState = Pick<RunStatus, "session" | "connection" | "setup">;
+
+// A control in the phase and session given, on the built-in agent with a
+// setup applied unless given, whose start ends as given, and a menu that
+// answers as given. A pause, a resume, a quit, and a return to the Main menu
+// change the status as the control layer's do, and so do a choice on the Main
+// menu, which chooses the built-in agent, and a pick, which applies a setup.
+function fakeIo(phase: RunPhase = "running", started: Promise<void> = Promise.resolve(), answer: Promise<number | undefined> = Promise.resolve(0), session: RunStatus["session"] = "ready", screen: Partial<ScreenState> = {}): ConsoleIo & { terminal: ReturnType<typeof fakeTerminal> } {
 	let current = phase;
+	let now: ScreenState = { session, connection: "agent", setup: "applied", ...screen };
 
 	return {
 		screen: "line",
@@ -180,8 +186,17 @@ function fakeIo(phase: RunPhase = "running", started: Promise<void> = Promise.re
 			resume: vi.fn(() => {
 				current = current === "paused" ? "running" : current;
 			}),
-			quit: vi.fn(() => Promise.resolve()),
-			status: () => runStatus({ phase: current, session }),
+			quit: vi.fn(() => {
+				now = { ...now, session: "quitting" };
+
+				return Promise.resolve();
+			}),
+			toMainMenu: vi.fn(() => {
+				now = { ...now, connection: "none" };
+
+				return { ok: true as const };
+			}),
+			status: () => runStatus({ phase: current, ...now }),
 			onStatus: () => () => undefined,
 			setLimits: vi.fn(() => ({ ok: true as const })),
 			useConfigValue: vi.fn(),
@@ -189,7 +204,17 @@ function fakeIo(phase: RunPhase = "running", started: Promise<void> = Promise.re
 		terminal: fakeTerminal(),
 		ask: vi.fn(() => answer),
 		askText: vi.fn(() => Promise.resolve(undefined)),
-		pickSetup: vi.fn<ConsoleIo["pickSetup"]>(() => Promise.resolve("applied")),
+		askMainMenu: vi.fn<ConsoleIo["askMainMenu"]>(() => {
+			now = { ...now, connection: "agent" };
+
+			return Promise.resolve("chosen");
+		}),
+		pickSetup: vi.fn<ConsoleIo["pickSetup"]>(() => {
+			now = { ...now, setup: "applied" };
+
+			return Promise.resolve("applied");
+		}),
+		savedSetup: Promise.resolve(),
 		showStatus: vi.fn(),
 		focusKeys: vi.fn(),
 		exitAtOnce: vi.fn(),
@@ -210,15 +235,18 @@ async function close(io: ReturnType<typeof fakeIo>, reading: Promise<void>): Pro
 	await reading;
 }
 
-// Starts the reader, which prints the status lines once as it starts, and
-// clears that print, so a test counts only the prints its keys make.
-function startReading(io: ReturnType<typeof fakeIo>): Promise<void> {
+// Starts the reader, waits for it to print the status lines once and read
+// the keys, and clears that print, so a test counts only the prints its keys
+// make. The reading comes back in an object, since awaiting the promise itself
+// would wait for the reading to end.
+async function startReading(io: ReturnType<typeof fakeIo>): Promise<{ reading: Promise<void> }> {
 	const reading = readConsoleKeys(io);
 
+	await vi.waitFor(() => expect(io.terminal.readers()).toBe(1));
 	expect(io.showStatus).toHaveBeenCalledOnce();
 	vi.mocked(io.showStatus).mockClear();
 
-	return reading;
+	return { reading };
 }
 
 describe("printLines", () => {
@@ -243,13 +271,13 @@ describe("readConsoleKeys", () => {
 		const io = fakeIo("idle");
 		const reading = readConsoleKeys(io);
 
-		expect(io.showStatus).toHaveBeenCalledOnce();
+		await vi.waitFor(() => expect(io.showStatus).toHaveBeenCalledOnce());
 		await close(io, reading);
 	});
 
 	test("gives the keys back to the key table before each read, once a key's menu is done", async () => {
 		const io = fakeIo("idle");
-		const reading = startReading(io);
+		const { reading } = await startReading(io);
 
 		expect(io.focusKeys).toHaveBeenCalledOnce();
 		await press(io, "e");
@@ -261,7 +289,7 @@ describe("readConsoleKeys", () => {
 	test("s starts with no run, x stops a run, and q quits, and other keys do nothing", async () => {
 		const idle = fakeIo("idle");
 		const running = fakeIo("running");
-		const readings = [startReading(idle), startReading(running)];
+		const readings = [(await startReading(idle)).reading, (await startReading(running)).reading];
 
 		await press(idle, "a");
 		idle.terminal.input.emit("keypress", "1", undefined);
@@ -282,7 +310,7 @@ describe("readConsoleKeys", () => {
 		const io = fakeIo("idle");
 		const scrolled = vi.fn();
 		const paneKey = vi.fn((name: string) => name === "pageup" || name === "q" ? scrolled : undefined);
-		const reading = startReading({ ...io, paneKey });
+		const { reading } = await startReading({ ...io, paneKey });
 
 		await press(io, "pageup");
 		await press(io, "q");
@@ -297,7 +325,7 @@ describe("readConsoleKeys", () => {
 	test("passes over a key in a phase where the key line leaves it out", async () => {
 		const idle = fakeIo("idle");
 		const running = fakeIo("running");
-		const readings = [startReading(idle), startReading(running)];
+		const readings = [(await startReading(idle)).reading, (await startReading(running)).reading];
 
 		await press(idle, "x");
 		await press(idle, "space");
@@ -314,7 +342,7 @@ describe("readConsoleKeys", () => {
 
 	test("passes over a key whose action doesn't act while the bridge quits, and Enter still prints", async () => {
 		const io = fakeIo("stopping", undefined, undefined, "quitting");
-		const reading = startReading(io);
+		const { reading } = await startReading(io);
 
 		await press(io, "q");
 		await press(io, "l");
@@ -329,7 +357,7 @@ describe("readConsoleKeys", () => {
 	test("Space pauses a run that plays, and resumes a paused one", async () => {
 		const running = fakeIo("running");
 		const paused = fakeIo("paused");
-		const readings = [startReading(running), startReading(paused)];
+		const readings = [(await startReading(running)).reading, (await startReading(paused)).reading];
 
 		await press(running, "space");
 		await press(paused, "space");
@@ -347,7 +375,7 @@ describe("readConsoleKeys", () => {
 		const io = fakeIo("idle", new Promise((resolve) => {
 			resynced = resolve;
 		}));
-		const reading = startReading(io);
+		const { reading } = await startReading(io);
 
 		await press(io, "s");
 		await vi.waitFor(() => expect(io.control.start).toHaveBeenCalledOnce());
@@ -366,7 +394,7 @@ describe("readConsoleKeys", () => {
 		const io = fakeIo("running", undefined, new Promise((resolve) => {
 			answer = resolve;
 		}));
-		const reading = startReading(io);
+		const { reading } = await startReading(io);
 
 		await press(io, "l");
 		await vi.waitFor(() => expect(io.ask).toHaveBeenCalledOnce());
@@ -384,7 +412,7 @@ describe("readConsoleKeys", () => {
 		const io = fakeIo("running", undefined, new Promise((resolve) => {
 			answer = resolve;
 		}));
-		const reading = startReading(io);
+		const { reading } = await startReading(io);
 
 		await press(io, "l");
 		await vi.waitFor(() => expect(io.ask).toHaveBeenCalledOnce());
@@ -401,7 +429,7 @@ describe("readConsoleKeys", () => {
 
 	test.each<RunPhase>(["paused", "idle"])("l leaves a run that is %s as it is, and prints the status lines when the menu closes", async (phase) => {
 		const io = fakeIo(phase, undefined, Promise.resolve(5));
-		const reading = startReading(io);
+		const { reading } = await startReading(io);
 
 		await press(io, "l");
 		await close(io, reading);
@@ -417,7 +445,7 @@ describe("readConsoleKeys", () => {
 		const io = fakeIo("running", undefined, new Promise((resolve) => {
 			answer = resolve;
 		}));
-		const reading = startReading(io);
+		const { reading } = await startReading(io);
 
 		await press(io, "l");
 		await vi.waitFor(() => expect(io.ask).toHaveBeenCalledOnce());
@@ -430,8 +458,14 @@ describe("readConsoleKeys", () => {
 	});
 
 	test("a menu that throws still resumes the run it paused", async () => {
-		const io = fakeIo("running", undefined, Promise.reject(new Error("menu failed")));
-		const reading = startReading(io);
+		const failed = Promise.reject(new Error("menu failed"));
+
+		// The reader starts before the menu asks, so the rejection waits for
+		// the menu with a handler.
+		failed.catch(() => undefined);
+
+		const io = fakeIo("running", undefined, failed);
+		const { reading } = await startReading(io);
 
 		await press(io, "l");
 
@@ -442,7 +476,7 @@ describe("readConsoleKeys", () => {
 
 	test("Ctrl+C in the Limits menu quits, and leaves the run paused for the stop", async () => {
 		const io = fakeIo("running", undefined, Promise.resolve(undefined));
-		const reading = startReading(io);
+		const { reading } = await startReading(io);
 
 		await press(io, "l");
 		await close(io, reading);
@@ -454,7 +488,7 @@ describe("readConsoleKeys", () => {
 
 	test("e walks the picker from the applied setup, whose status change prints the status lines", async () => {
 		const io = fakeIo("idle");
-		const reading = startReading(io);
+		const { reading } = await startReading(io);
 
 		await press(io, "e");
 		await close(io, reading);
@@ -465,7 +499,7 @@ describe("readConsoleKeys", () => {
 
 	test("e starts from the saved model with no model applied", async () => {
 		const io = fakeIo("idle");
-		const reading = startReading(io);
+		const { reading } = await startReading(io);
 
 		io.control.status = () => runStatus({ phase: "idle", model: undefined, mode: "end-turn-only" });
 		await press(io, "e");
@@ -476,7 +510,7 @@ describe("readConsoleKeys", () => {
 
 	test("Back in the picker keeps the setup and prints the status lines", async () => {
 		const io = fakeIo("idle");
-		const reading = startReading(io);
+		const { reading } = await startReading(io);
 
 		vi.mocked(io.pickSetup).mockResolvedValue("cancelled");
 		await press(io, "e");
@@ -488,7 +522,7 @@ describe("readConsoleKeys", () => {
 
 	test("Ctrl+C in the picker quits", async () => {
 		const io = fakeIo("idle");
-		const reading = startReading(io);
+		const { reading } = await startReading(io);
 
 		vi.mocked(io.pickSetup).mockResolvedValue("interrupted");
 		await press(io, "e");
@@ -501,7 +535,7 @@ describe("readConsoleKeys", () => {
 	test("reads no key while the picker asks, so the picker gets them", async () => {
 		let picked: () => void = () => undefined;
 		const io = fakeIo("idle");
-		const reading = startReading(io);
+		const { reading } = await startReading(io);
 
 		vi.mocked(io.pickSetup).mockReturnValue(new Promise((resolve) => {
 			picked = () => resolve("applied");
@@ -517,7 +551,7 @@ describe("readConsoleKeys", () => {
 
 	test("Enter prints the status lines", async () => {
 		const io = fakeIo();
-		const reading = startReading(io);
+		const { reading } = await startReading(io);
 
 		await press(io, "return");
 		await close(io, reading);
@@ -528,7 +562,7 @@ describe("readConsoleKeys", () => {
 
 	test("Enter does nothing in the full screen, which draws the status on each change", async () => {
 		const io = fakeIo();
-		const reading = startReading({ ...io, screen: "full" });
+		const { reading } = await startReading({ ...io, screen: "full" });
 
 		await press(io, "return");
 		await close(io, reading);
@@ -538,13 +572,117 @@ describe("readConsoleKeys", () => {
 
 	test("Ctrl+C quits", async () => {
 		const io = fakeIo();
-		const reading = startReading(io);
+		const { reading } = await startReading(io);
 
 		await press(io, "c", true);
 		await close(io, reading);
 
 		expect(io.control.quit).toHaveBeenCalledWith("Ctrl+C was pressed");
 		expect(io.exitAtOnce).not.toHaveBeenCalled();
+	});
+});
+
+describe("readConsoleKeys screens", () => {
+	test("with no connection, asks the Main menu before any key, and reads keys once a connection is chosen, whose status change prints the status lines", async () => {
+		const io = fakeIo("idle", undefined, undefined, undefined, { connection: "none" });
+		const reading = readConsoleKeys(io);
+
+		await close(io, reading);
+
+		expect(io.askMainMenu).toHaveBeenCalledOnce();
+		expect(io.pickSetup).not.toHaveBeenCalled();
+		expect(io.showStatus).not.toHaveBeenCalled();
+	});
+
+	test.each([["Quit", "quit", "Quit was chosen on the Main menu"], ["Ctrl+C", "interrupted", "Ctrl+C was pressed"]] as const)("%s on the Main menu quits, and asks it no more", async (_key, outcome, reason) => {
+		const io = fakeIo("idle", undefined, undefined, undefined, { connection: "none" });
+
+		vi.mocked(io.askMainMenu).mockResolvedValue(outcome);
+
+		const reading = readConsoleKeys(io);
+
+		await close(io, reading);
+
+		expect(io.control.quit).toHaveBeenCalledExactlyOnceWith(reason);
+		expect(io.askMainMenu).toHaveBeenCalledOnce();
+	});
+
+	test("asks no Main menu while the bridge quits, since no connection can be chosen", async () => {
+		const io = fakeIo("idle", undefined, undefined, "quitting", { connection: "none" });
+		const reading = readConsoleKeys(io);
+
+		await close(io, reading);
+
+		expect(io.askMainMenu).not.toHaveBeenCalled();
+		expect(io.showStatus).toHaveBeenCalledOnce();
+	});
+
+	test("with MCP, asks nothing and reads keys", async () => {
+		const io = fakeIo("idle", undefined, undefined, undefined, { connection: "mcp" });
+		const { reading } = await startReading(io);
+
+		await close(io, reading);
+
+		expect(io.askMainMenu).not.toHaveBeenCalled();
+		expect(io.pickSetup).not.toHaveBeenCalled();
+	});
+
+	test("with the built-in agent and no setup, waits for the saved setup, and walks no picker when it applied one", async () => {
+		let applied: () => void = () => undefined;
+		const io = fakeIo("idle", undefined, undefined, undefined, { setup: "none" });
+		const status = io.control.status;
+
+		io.savedSetup = new Promise((resolve) => {
+			applied = () => {
+				io.control.status = () => ({ ...status(), setup: "applied" });
+				resolve();
+			};
+		});
+
+		const reading = readConsoleKeys(io);
+
+		await vi.waitFor(() => expect(io.terminal.readers()).toBe(0));
+		applied();
+		await close(io, reading);
+
+		expect(io.pickSetup).not.toHaveBeenCalled();
+	});
+
+	test("with the built-in agent and no setup applied after the saved one, walks the picker from the saved model with Back", async () => {
+		const io = fakeIo("idle", undefined, undefined, undefined, { setup: "none" });
+		const reading = readConsoleKeys(io);
+
+		await close(io, reading);
+
+		expect(io.pickSetup).toHaveBeenCalledExactlyOnceWith({ leave: "back" });
+		expect(io.showStatus).not.toHaveBeenCalled();
+	});
+
+	test("Back in the picker returns to the Main menu, which asks again", async () => {
+		const io = fakeIo("idle", undefined, undefined, undefined, { setup: "none" });
+
+		vi.mocked(io.pickSetup).mockResolvedValueOnce("cancelled");
+
+		const reading = readConsoleKeys(io);
+
+		await close(io, reading);
+
+		expect(io.control.toMainMenu).toHaveBeenCalledOnce();
+		expect(io.askMainMenu).toHaveBeenCalledOnce();
+		expect(io.pickSetup).toHaveBeenCalledTimes(2);
+	});
+
+	test("Ctrl+C in the picker of the built-in agent quits", async () => {
+		const io = fakeIo("idle", undefined, undefined, undefined, { setup: "none" });
+
+		vi.mocked(io.pickSetup).mockResolvedValue("interrupted");
+
+		const reading = readConsoleKeys(io);
+
+		await close(io, reading);
+
+		expect(io.control.quit).toHaveBeenCalledExactlyOnceWith("Ctrl+C was pressed");
+		expect(io.pickSetup).toHaveBeenCalledOnce();
 	});
 });
 

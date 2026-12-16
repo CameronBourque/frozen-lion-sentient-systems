@@ -2,11 +2,11 @@
 
 How you pick the run mode, provider, model, and effort in a terminal, and what `npm run ask` plays without one. Part of the [model picker](README.md).
 
-When the console starts in a terminal, `setUpAtLaunch` in `src/control/setup-at-launch.ts` sets up the built-in agent by the [connection](../bridge-window/control/session.md#connection) and the flags. A [launch with no terminal](../bridge-window/launch.md#without-a-terminal) skips it, and the window applies its [saved setup](../bridge-window/launch.md#saved-setup) instead.
+The console walks the picker when the built-in agent has no setup applied once the [saved setup](../bridge-window/launch.md#saved-setup) is tried, as the console's [screens](../bridge-window/console/README.md#screens) say, and from `e`. A [launch with no terminal](../bridge-window/launch.md#without-a-terminal) walks no picker.
 
 - `pickSetup` in `src/control/console/pick-setup.ts` runs the picker and applies its choice with `applySetup`, as the [applied setup](../bridge-window/control/setup.md#applied-setup) describes. A choice that can't play warns with the reasons, and the picker asks again.
-- `pickSetup` says whether the choice was applied, the person left, or Ctrl+C was pressed. At launch, the last two quit the bridge.
-- With the MCP connection, with no connection, or with `--end-turn-only`, it runs no picker. With MCP, the MCP client plays the turns, as [turn-loop/](../../agents/turn-loop/turn-signal.md) says.
+- `pickSetup` says whether the choice was applied, the person left, or Ctrl+C was pressed. The console walks it with **Back**, so leaving returns to the **Main menu**, or keeps the setup from `e`. Ctrl+C quits the bridge.
+- Under MCP or no connection, and with `--end-turn-only`, the console walks no picker. With MCP, the MCP client plays the turns, as [turn-loop/](../../agents/turn-loop/turn-signal.md) says.
 
 `pickModel` returns a [setup choice](setup-module.md#check), `cancelled` when the user left with **Quit** or **Back**, or `interrupted` on Ctrl+C. The choice has no price, and names the sign-in in a mode with a [plan login](sign-in.md#plan-login).
 
@@ -56,7 +56,7 @@ A Claude plan's login isn't checked without a terminal, since `planLogin.check()
 | --- | --- |
 | You pick the model, with no model table in the repo | Models change faster than releases. The providers' own lists are current, and no one has to keep a table up to date |
 | The model menu keeps the models OpenRouter lists with tools | The providers' lists say nothing about tools, or mix in speech, image, and embedding models. A brand-new model shows once OpenRouter lists it, usually the same day |
-| The picker asks at each launch in a terminal, from the saved choice | Enter at each menu keeps the model, and a new model is a few keys away. A choice made once and hidden in the file is easy to forget |
+| The picker asks only when no setup is applied, and from `e`, not at each launch | The saved setup spends nothing until **Start**, so asking at each launch costs keys and guards nothing. The header names the model, so the saved choice isn't hidden, and `e` changes it, as in the window |
 | The picker returns a choice with no price, and applying it gives the price | One path checks and prices a choice for the console, the window, and `npm run ask`, so a price can't come from a list that changed after the menu |
 | Without a terminal, `npm run ask` calls the saved model only in its saved run mode, or not at all | A plan model on a paid API key has no price, so the cost would read as nothing. A script that runs it has no one to see the switch |
 | The bridge applies no saved model without a terminal, except for the window | A launch with no terminal needs `--end-turn-only`, which calls no model, as [launch.md](../bridge-window/launch.md#decisions) says. The window applies it, since nothing plays until its user presses **Start** |

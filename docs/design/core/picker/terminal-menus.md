@@ -17,7 +17,7 @@ A menu names the row that Esc returns as its back row, and its heading then name
 
 - **Back row.** A menu with a **Back** row, such as the console's [Limits menu](../bridge-window/console/limits-menu.md#limits-menu), names that row.
 - **No row.** A menu that goes back with no row of its own, such as the [picker's](menus.md) menus after **Run mode**, names the row past its last label.
-- **None.** A menu with no back row ignores Esc, such as **Run mode** with **Quit**.
+- **None.** A menu with no back row ignores Esc, such as the console's [**Main menu**](../bridge-window/console/README.md#main-menu), or **Run mode** with **Quit**.
 
 `askText` beside it asks for a line of text, such as a limit's value, with the question above the typed text and an optional warning above the question.
 

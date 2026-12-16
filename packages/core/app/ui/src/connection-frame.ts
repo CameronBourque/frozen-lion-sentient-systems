@@ -3,9 +3,9 @@
 // docs/design/core/bridge-window/page/frames.md has the design.
 
 import type { RunStatus } from "../../../bridge/src/control/runs.js";
+import { CONNECTIONS } from "../../../bridge/src/control/connections.js";
 import { actionButton } from "./action-button.js";
 import { type BridgeRequest, post } from "./bridge.js";
-import { CONNECTIONS } from "./connections.js";
 import type { SidebarFrame } from "./sidebar.js";
 
 // The frame shows only beside the run, once a connection is chosen, so until

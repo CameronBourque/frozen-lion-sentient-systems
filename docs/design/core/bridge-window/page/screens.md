@@ -14,7 +14,7 @@ MCP shares the run's screen, so the feed is drawn once, and its [header](header.
 
 ## Main menu
 
-`showMainMenu` in `ui/src/main-menu.ts` draws the title, the question "Who plays the turns?", and a button for each connection in `CONNECTIONS` from `ui/src/connections.ts`, each over a line that says what plays the turns:
+`showMainMenu` in `ui/src/main-menu.ts` draws the title, the question "Who plays the turns?", and a button for each connection, each over a line that says what plays the turns. The names and lines come from `CONNECTIONS` in `src/control/connections.ts`, which the console's [**Main menu**](../console/README.md#main-menu) reads too:
 
 - **Built-in agent** posts `{ kind: "agent" }` to `POST /connection`. A model plays each turn, with the setup and limits that the sidebar sets.
 - **MCP** posts `{ kind: "mcp" }`. An MCP client that the user prompts plays the turns with the bridge's tools.

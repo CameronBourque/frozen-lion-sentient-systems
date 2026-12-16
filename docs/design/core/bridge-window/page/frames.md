@@ -4,7 +4,7 @@ The frames that the [sidebar](sidebar.md) holds: **Connection**, **Setup**, and 
 
 ## Connection frame
 
-`connectionFrame` in `ui/src/connection-frame.ts` is the first frame. It names the [connection](../control/session.md#connection) under its line on what plays the turns, which the [**Main menu**](screens.md#main-menu) shows too, from `CONNECTIONS` in `ui/src/connections.ts`. Its two buttons sit side by side, and wrap in the narrow sidebar.
+`connectionFrame` in `ui/src/connection-frame.ts` is the first frame. It names the [connection](../control/session.md#connection) under its line on what plays the turns, which the [**Main menu**](screens.md#main-menu) shows too, from `CONNECTIONS` in `src/control/connections.ts`. Its two buttons sit side by side, and wrap in the narrow sidebar.
 
 - **Switch.** **Switch to MCP** under the built-in agent, and **Switch to the built-in agent** under MCP, posts the other connection to `POST /connection`. The status event that follows names the new connection, and the button switches back.
 - **Main menu.** **Main menu**, beside the switch, posts `POST /main-menu` in each connection. The status event that follows has no connection, so the window shows the [**Main menu**](screens.md#main-menu). The saved connection stays, so the next launch still opens on it.
