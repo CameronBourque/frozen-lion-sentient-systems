@@ -56,7 +56,7 @@ The `#` column sets the order, and a step's file has no number. A step is one pu
 | 28 | Console screen model | One drawing for each menu, each character's width, and the line console printed from a pane of log lines | `refactor(core): print the console from one screen model` | Done. See [console.md](done/console.md#console-screen-model) |
 | 29 | Full-screen console layout | The alternate screen, the header, pane, and footer, resizing, and the fallback | `feat(core): draw the console on the full screen` | Done. See [console.md](done/console.md#full-screen-console-layout) |
 | 30 | Console log pane | A view of the pane's numbered lines, the scroll keys, their labels, and the count rows | `feat(core): scroll the full-screen console's log lines` | Done. See [console.md](done/console.md#console-log-pane) |
-| 31 | [Console header](console-header.md) | The phase, the model, the turn, and each limit as played over the limit | `feat(core): show the run status in the full-screen console's header` | |
+| 31 | Console header | The status row, link rows, and the line console's Enter | `feat(core): show the run status in the full-screen console's header` | Done. See [console.md](done/console.md#console-header) |
 | 32 | [Console screens](console-screens.md) | The **Limits** screen and the setup menus in the pane, and one key reader | `feat(core): show the menus in the full-screen console's pane` | |
 | 33 | [Console main menu](console-main-menu.md) | The **Main menu**, the MCP screens, Esc, and dropping `--mcp` | `feat(core)!: add the console main menu` | |
 | 34 | [First install](first-install.md) | The window with no config file, and the bridge's start error in a message box | `feat(core): start the bridge window on a first install` | |

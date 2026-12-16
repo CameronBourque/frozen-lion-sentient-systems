@@ -14,3 +14,10 @@ export const SESSION_AMOUNTS: Record<SessionLimit, (value: number) => string> = 
 	tokensPerSession: tokenCount,
 	costPerSession: dollars,
 };
+
+// The unit written after each session limit's count and limit.
+export const SESSION_UNITS: Record<SessionLimit, string> = {
+	turnsPerSession: " turns",
+	tokensPerSession: " tokens",
+	costPerSession: "",
+};

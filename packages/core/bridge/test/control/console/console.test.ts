@@ -170,6 +170,7 @@ function fakeIo(phase: RunPhase = "running", started: Promise<void> = Promise.re
 	let current = phase;
 
 	return {
+		screen: "line",
 		control: {
 			start: vi.fn(() => started),
 			stop: vi.fn(() => Promise.resolve()),
@@ -523,6 +524,16 @@ describe("readConsoleKeys", () => {
 
 		expect(io.control.quit).not.toHaveBeenCalled();
 		expect(io.showStatus).toHaveBeenCalledOnce();
+	});
+
+	test("Enter does nothing in the full screen, which draws the status on each change", async () => {
+		const io = fakeIo();
+		const reading = startReading({ ...io, screen: "full" });
+
+		await press(io, "return");
+		await close(io, reading);
+
+		expect(io.showStatus).not.toHaveBeenCalled();
 	});
 
 	test("Ctrl+C quits", async () => {

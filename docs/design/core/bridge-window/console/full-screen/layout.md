@@ -1,6 +1,6 @@
 # Full-screen layout
 
-How the full-screen console lays out its rows, measures each character, and puts a question's drawing, a screen, or the header on them. Part of the [full-screen console](README.md).
+How the full-screen console lays out its rows, measures each character, and puts the header, a question's drawing, or a screen on them. Part of the [full-screen console](README.md).
 
 ## Rows
 
@@ -9,12 +9,15 @@ How the full-screen console lays out its rows, measures each character, and puts
 - It gives exactly one row for each of the terminal's rows, so each draw covers the whole screen.
 - The pane shows the log lines from its [view](log-pane.md), from its bottom, with blank rows above when there are too few. A question's drawing starts at the pane's top instead, and is cut at its bottom.
 - The footer packs the keys into rows and breaks only between keys, so a narrow terminal gives it more rows and hides no key. A key wider than a row wraps on its own.
-- When the pane can't fit the tallest menu, `MENU_ROWS` in `src/model/menu.ts`, the rows show a warning that asks for a larger terminal in place of the layout. It names the rows the terminal needs at its width, since a narrow terminal wraps the header and the footer onto more rows.
+- When the pane can't fit the tallest menu, `MENU_ROWS` in `src/model/menu.ts`, the rows show a warning that asks for a larger terminal in place of the layout. It names the rows the terminal needs at its width, since a narrow terminal wraps the footer onto more rows.
+- The size check counts the [header](#header) with every link down, so a link that goes down never brings up the warning. While a link answers, the pane gets its row.
 - Each row keeps its line's level, so the full screen colours warnings and errors as it draws them, since it writes every row to one output.
 
 ## Character width
 
 `layoutScreen` splits each line at its line breaks, and wraps each part to the width itself with `wrapLine` in `src/console-width.ts`, which measures each character's width, so a wide character never pushes a row past the edge.
+
+`cutLine` there cuts a line to one row, with an ellipsis in its last column, for the header's rows.
 
 A character is a grapheme, split by `Intl.Segmenter`, so an emoji joined from several code points or a letter with its accent is one character. Its width is 2 columns for East Asian wide and full-width characters and emoji, 0 for marks and control characters with no letter, and 1 for the rest.
 
@@ -39,9 +42,20 @@ The log lines keep arriving while a menu shows, and wait in the pane, so the ful
 
 ## Header
 
-The header redraws on each status change, the spend too, since a redraw of its rows costs nothing on screen. It replaces the line console's status lines, so the full-screen console has no Enter key to print them.
+`headerRows` in `src/control/console/header.ts` lays out the header from the [status summary](../../control/status-summary.md) and the width, so the tests check it with no terminal. The header redraws on each status change, the spend too, since a redraw of its rows costs nothing on screen.
 
-When the terminal is too narrow for every part, the header drops parts from the right, and the spend and the phase stay.
+```
+Sentient Systems   claude-opus-5-5   running   turn 42   5/8 turns   41,200/2,000,000 tokens   $0.38/$5.00
+```
+
+- **Row.** One row with the title, the model, the phase, the turn, and each session limit that shows, as the summary gives them. The turn shows once a turn signal names one.
+
+  A limit shows what the session played over the limit, or the played amount alone when no limit is set. A reached limit adds "reached", such as `8/8 turns reached`.
+- **Narrow.** When the row is too wide, it drops one part at a time until it fits: the title, then the limits not reached from the right, then the turn, then the model. The phase and a reached limit stay, and the row is cut at the edge when they alone are too wide.
+- **Links.** Under the row, a row in the warning colour for each [link](../../control/status-summary.md) that is down, the game first, with the window's [link line](../../page/header.md#link-line) text from `linkText`. Each is cut to one row, so the header takes at most `HEADER_ROWS`.
+- **MCP.** The row shows the title and the turn, as the window's [MCP header](../../page/header.md#mcp-header) does, and the link rows still show.
+
+The line console keeps its status line and spend line, which `lineHeader` in `src/control/console/console.ts` writes. The full screen prints them when it leaves, onto the normal screen. It offers no Enter, since the header shows each change.
 
 ## Decisions
 
@@ -53,4 +67,7 @@ When the terminal is too narrow for every part, the header drops parts from the 
 | Menus draw through a drawing the `Terminal` opens, not by moving the cursor | A menu that moves the cursor up breaks the alternate screen. The drawing lets the line console keep its drawing and the full screen put the menu in the pane, with no change to the code that asks |
 | The full screen brings the log lines back when the console reads its keys again, not when a question closes | Only the key reader knows that a menu is done. A question's `close` comes before the next question of the same menu, so the log lines would flash between them |
 | A drawing has a start and a `close`, and the line console's hold is part of it | The line console holds its other lines only while a question shows, and the full screen brings the log lines back when it ends. Both need the question's start and end, so the `Terminal` has no `hold` of its own |
+| The header is one row that drops parts, not lines that wrap | A wrapped header moves the pane each time the spend grows a digit. Parts that drop keep the header one row, and the phase stays, since it says what the keys do |
+| The title drops first, and a reached limit never drops | The title says nothing about the run. A reached limit is why the run stopped, so it stays with the phase |
+| Each link takes one row, cut at the edge, and the size check counts both | A model's error can be long. A link that wrapped, or that the size check didn't count, would hide the pane behind the warning in the middle of a run |
 | The layout needs room for the tallest menu, not only for the header and the footer | A menu can open at any key, and one cut at the pane's bottom would hide its selected row. A layout that changed when a menu opened would jump |

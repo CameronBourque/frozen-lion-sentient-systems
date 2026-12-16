@@ -19,7 +19,7 @@ A new turn, a turn that ends, and a model call print nothing, since the log line
 
 A quit prints them once, for `stopping`, since the bridge exits before the run goes idle. The quit changes the session first, so those lines show the keys that still act.
 
-They print below the log lines and aren't pinned to the bottom of the terminal. The [full-screen console](full-screen/README.md) draws them in its header and footer instead, and Enter draws its screen again.
+They print below the log lines and aren't pinned to the bottom of the terminal. The [full-screen console](full-screen/README.md) draws the status in its [header](full-screen/layout.md#header) and the keys in its footer instead, on each change, so it offers no Enter.
 
 A menu holds them, as [held output](limits-menu.md#held-output) says.
 
@@ -38,7 +38,7 @@ A table in `console.ts` holds each key with what a press does in a status. A key
 - `e` walks the [picker](../../picker/README.md) from the applied setup, or the saved model with none, for `setup`. **Back** keeps the setup,
 - `l` opens the **Limits** menu, and pauses the run while it is open, for `limits`,
 - `q` stops the run and exits, for `quit`,
-- Enter prints the status lines. It is the console's own key, with no action.
+- Enter prints the status lines. It is the line console's own key, with no action, and the table marks it so the full screen leaves it out. `statusScreen` and `readConsoleKeys` take the console that reads the keys.
 
 PgUp, PgDn, Home, and End aren't in the table. They scroll the full screen's [log pane](full-screen/log-pane.md), which takes them before the table does, so the line console has no scroll keys.
 
@@ -51,7 +51,7 @@ The key reader starts only once the setup at launch is applied, so the picker re
 | `paused` | `[x] Stop   [space] Resume   [l] Limits   [enter] Status   [q] Quit` |
 | `stopping` | `[l] Limits   [enter] Status   [q] Quit` |
 
-With no setup applied, `idle` offers no `[s] Start`. While the bridge quits, no call acts, so the key line shows only `[enter] Status`.
+With no setup applied, `idle` offers no `[s] Start`. While the bridge quits, no call acts, so the key line shows only `[enter] Status`. The full screen's footer shows the same keys less `[enter] Status`, so it shows none while the bridge quits.
 
 `s`, `e`, and `l` wait for their call, so no key acts during the start's resync, and the picker or menu they ask reads the keys alone. Ctrl+C in either means what it means in the console. The other keys don't wait, so a stop in progress still takes `q` and Ctrl+C.
 
@@ -67,6 +67,7 @@ One key reader runs for the whole session, and passes each key to whatever has t
 
 | Decision | Reason |
 | --- | --- |
+| Enter is the line console's key alone, marked in the key table | The full screen draws the status on each change, so Enter would redraw what shows. A mark in the one table keeps both consoles' keys in one place, where a key list in each would drift |
 | The status lines print again on each change except the spend | A run's spend changes on each model call, so printing them for it would bury the log lines. The next change shows the spend |
 | The status lines print when the model, phase, or keys change, not on each new turn | A run that ends a turn each second printed a block of status lines for each turn, more lines than the log itself. The log lines already name each turn, and Enter shows the turns played and the spend |
 | One key pauses and resumes, with the label of the action that acts | A pause and a resume never act at once, so one key covers both and the line stays short. The label names what the next press does, so the key line never offers a pause to a paused run |

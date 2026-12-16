@@ -5,7 +5,7 @@
 import { SESSION_AMOUNTS } from "../../../bridge/src/control/amounts.js";
 import type { SessionLimit } from "../../../bridge/src/control/limits.js";
 import type { RunStatus } from "../../../bridge/src/control/runs.js";
-import { type LimitPart, type LinkPart, type StatusSummary, summarize } from "../../../bridge/src/control/status-summary.js";
+import { type LimitPart, type LinkPart, type StatusSummary, linkText, summarize } from "../../../bridge/src/control/status-summary.js";
 
 // The header's list of fields, and its list of links that are down.
 interface HeaderElements {
@@ -49,18 +49,6 @@ function headerFields({ connection, agents, phase, turn, limits }: StatusSummary
 		turnField,
 		...limits.map(limitField),
 	];
-}
-
-// The model's reason is the call's error, which may end in a period.
-function linkText(part: LinkPart): string {
-	if (part.link === "game") {
-		return "Can't reach the game. The bridge connects again once the game is running.";
-	}
-
-	const reason = part.reason.replace(/\.$/u, "");
-	const time = new Date(part.nextCall).toLocaleTimeString();
-
-	return part.held ? `${reason}. Calling again after Resume, at ${time} at the earliest.` : `${reason}. Calling again at ${time}.`;
 }
 
 function fieldElement(document: Document, { label, value, reached = false }: Field): HTMLElement {

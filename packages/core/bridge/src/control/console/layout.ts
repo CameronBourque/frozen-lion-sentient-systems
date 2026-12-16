@@ -5,6 +5,7 @@
 import { wrapLine } from "../../console-width.js";
 import { MENU_ROWS } from "../../model/menu.js";
 import { KEY_GAP, type StatusScreen } from "./console.js";
+import { HEADER_ROWS, headerRows } from "./header.js";
 import type { PaneLine } from "./pane.js";
 import { type PaneView, type ScreenRow, blankRows, lineRows, paneLabels, viewRows } from "./pane-view.js";
 
@@ -49,10 +50,11 @@ function drawingRows(lines: readonly string[], columns: number, height: number):
 	return [...shown, ...blankRows(height - shown.length)];
 }
 
-// The rows the terminal needs at its width: the header and the footer, which
-// a narrow terminal wraps onto more rows, and the tallest menu between them.
-export function rowsNeeded({ header, keys }: StatusScreen, columns: number): number {
-	return plainRows(header, columns).length + footerRows(keys, columns).length + MENU_ROWS;
+// The rows the terminal needs at its width: the header with every link down,
+// so a link that goes down never hides the pane, the footer, which a narrow
+// terminal wraps onto more rows, and the tallest menu between them.
+export function rowsNeeded({ keys }: Pick<StatusScreen, "keys">, columns: number): number {
+	return HEADER_ROWS + footerRows(keys, columns).length + MENU_ROWS;
 }
 
 // In place of a layout that a menu wouldn't fit, a line that says how many
@@ -77,8 +79,8 @@ interface Frame {
 // of sight, so the labels are read again at the smaller pane, where each key
 // that acted still acts. Labels that would leave the pane no rows show none.
 // A menu's footer has no keys, so the size check leaves the labels out.
-function frame({ header, keys, body }: Screen, { columns, rows }: ScreenSize): Frame {
-	const top = plainRows(header, columns);
+function frame({ summary, keys, body }: Screen, { columns, rows }: ScreenSize): Frame {
+	const top = headerRows(summary, columns);
 
 	const framed = (labels: string[]): Frame => {
 		const bottom = footerRows([...keys, ...labels], columns);

@@ -1,7 +1,7 @@
 // Tests for control/status-summary.ts.
 
 import { describe, expect, test } from "vitest";
-import { summarize } from "../../src/control/status-summary.js";
+import { linkText, summarize } from "../../src/control/status-summary.js";
 import { limitsWith, runStatus } from "./run-status.js";
 
 describe("summarize", () => {
@@ -76,5 +76,23 @@ describe("summarize", () => {
 		const limits = limitsWith({ turnsPerSession: 8, tokensPerSession: 40000 }, { turnsPerSession: 8, tokensPerSession: 39999 });
 
 		expect(summarize(runStatus({ limits })).limits.map(({ reached }) => reached)).toEqual([true, false]);
+	});
+});
+
+describe("linkText", () => {
+	const nextCall = "2026-12-07T12:00:30.000Z";
+	const time = new Date(nextCall).toLocaleTimeString();
+
+	test("says the game can't be reached", () => {
+		expect(linkText({ link: "game" })).toBe("Can't reach the game. The bridge connects again once the game is running.");
+	});
+
+	test("gives the model call's reason, with one period, and the time of the next call", () => {
+		expect(linkText({ link: "model", reason: "Overloaded.", nextCall, held: false })).toBe(`Overloaded. Calling again at ${time}.`);
+		expect(linkText({ link: "model", reason: "Overloaded", nextCall, held: false })).toBe(`Overloaded. Calling again at ${time}.`);
+	});
+
+	test("says a paused call waits for Resume, with the time as the earliest", () => {
+		expect(linkText({ link: "model", reason: "Overloaded.", nextCall, held: true })).toBe(`Overloaded. Calling again after Resume, at ${time} at the earliest.`);
 	});
 });

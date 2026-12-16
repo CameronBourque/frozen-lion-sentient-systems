@@ -6,7 +6,8 @@ import fs from "node:fs";
 import type { ConsoleLevel } from "../../console-output.js";
 import type { Drawing } from "../../model/menu.js";
 import type { Control } from "../runs.js";
-import { statusScreen } from "./console.js";
+import { summarize } from "../status-summary.js";
+import { lineHeader, statusScreen } from "./console.js";
 import { type Screen, type ScreenSize, layoutScreen, paneHeight, rowsNeeded } from "./layout.js";
 import type { ConsolePane } from "./pane.js";
 import { FOLLOW, PANE_KEYS, type PaneView, type ScreenRow, moveView } from "./pane-view.js";
@@ -85,7 +86,7 @@ const screenText = (rows: ScreenRow[]): string => rows.map((row, index) => `\x1b
 // menu, even while the next one loads.
 export function openFullScreen(pane: Pick<ConsolePane, "lines" | "onLine">, control: Pick<Control, "status" | "onStatus">, output: ScreenOutput): FullScreenResult {
 	const size = output.size();
-	const needed = rowsNeeded(statusScreen(control.status()), size.columns);
+	const needed = rowsNeeded(statusScreen(control.status(), "full"), size.columns);
 
 	if (size.rows < needed) {
 		return { ok: false, needed };
@@ -100,9 +101,9 @@ export function openFullScreen(pane: Pick<ConsolePane, "lines" | "onLine">, cont
 	let view: PaneView = FOLLOW;
 
 	const screenNow = (): Screen => {
-		const { header, keys } = statusScreen(control.status());
+		const { summary, keys } = statusScreen(control.status(), "full");
 
-		return shown === undefined ? { header, keys, body: { kind: "log", lines: pane.lines(), view } } : { header, keys: [], body: { kind: "drawing", lines: shown.lines } };
+		return shown === undefined ? { summary, keys, body: { kind: "log", lines: pane.lines(), view } } : { summary, keys: [], body: { kind: "drawing", lines: shown.lines } };
 	};
 
 	// A question can still draw once the screen is left, while the bridge
@@ -176,7 +177,7 @@ export function openFullScreen(pane: Pick<ConsolePane, "lines" | "onLine">, cont
 
 			if (!closed) {
 				closed = true;
-				output.writeAtExit(`${[...statusScreen(control.status()).header, ...after].join("\n")}\n`);
+				output.writeAtExit(`${[...lineHeader(summarize(control.status())), ...after].join("\n")}\n`);
 			}
 		},
 	};

@@ -12,7 +12,7 @@ The console leaves the alternate screen, shows the cursor, and turns raw mode of
 
 On an uncaught error, a handler for `uncaughtException` leaves the screen, then prints the error and exits with code 1. Node prints an uncaught error before the `exit` event, so without the handler the error would print on the alternate screen and leave with it.
 
-After it leaves, it prints the header's lines and the log file's path, since the alternate screen took the log lines with it. They print once, after an uncaught error too, whose handler leaves the screen before the `exit` handler prints them.
+After it leaves, it prints the line console's status line and spend line, and the log file's path, since the alternate screen took the log lines with it. They print once, after an uncaught error too, whose handler leaves the screen before the `exit` handler prints them.
 
 ## Decisions
 

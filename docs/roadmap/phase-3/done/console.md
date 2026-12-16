@@ -81,3 +81,17 @@ Rows at the pane's edges count the lines above and below it, up to `999+`. The f
 - The view, the scroll keys, the count rows, and the key labels are in [design/core/bridge-window/console/full-screen/log-pane.md](../../../design/core/bridge-window/console/full-screen/log-pane.md). The scroll keys outside the key table are in [design/core/bridge-window/console/keys.md](../../../design/core/bridge-window/console/keys.md#status-line-and-keys).
 - The full-screen design passed the length limit, and became the [design/core/bridge-window/console/full-screen/](../../../design/core/bridge-window/console/full-screen/README.md) folder.
 - On 2026-12-15, in a running game, PgUp held the pane still while turns played, and End followed the newest line again. The key labels came after that check, and no running game has shown them yet.
+
+## Console header
+
+Pull request: feat(core): show the run status in the full-screen console's header.
+
+It drew the run's status on one header row at the top of the full screen: the title, the model, the phase, the turn, and each limit as played over the limit. A narrow row drops parts in a set order and keeps the phase and a reached limit.
+
+A row in the warning colour shows under it for each link that is down, and with MCP the row shows the turn alone.
+
+Each console lays out its own header from the status summary, and Enter, which prints the status lines, is the line console's key alone.
+
+- The header, its drop order, its link rows, and the size check that counts them are in [design/core/bridge-window/console/full-screen/layout.md](../../../design/core/bridge-window/console/full-screen/layout.md#header). Enter is in [design/core/bridge-window/console/keys.md](../../../design/core/bridge-window/console/keys.md#status-line-and-keys).
+- The link text and each limit's unit moved into the shared [status summary](../../../design/core/bridge-window/control/status-summary.md), so the window and the console say the same thing.
+- On 2026-12-16, in a running game with a model, the spend in the header changed after each model call.
