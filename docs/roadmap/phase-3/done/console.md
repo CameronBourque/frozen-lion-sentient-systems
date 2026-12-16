@@ -56,3 +56,16 @@ The bridge measures each character's width by its grapheme, and wraps lines as t
 - Menus that draw through a drawing, rows counted by width, and Backspace by grapheme are in [design/core/picker/terminal-menus.md](../../../design/core/picker/terminal-menus.md#menus-and-questions). Held output from the pane is in [design/core/bridge-window/console/limits-menu.md](../../../design/core/bridge-window/console/limits-menu.md#held-output).
 - On 2026-12-15, in a running game with `gpt-6.2-sol` in Subscription token mode, the console printed the log lines, the status lines, the setup menus, and the **Limits** menus as before the step. Lines held during the **Limits** menu printed once it closed.
 - In the same check, `s`, Space, `x`, and a turn count of 1 started, paused, resumed, and stopped runs as before.
+
+## Full-screen console layout
+
+Pull request: feat(core): draw the console on the full screen.
+
+It drew the console on the terminal's alternate screen, with the status in a header, the log lines or a menu in a pane, and the keys in a footer, redrawn on each line, status change, and resize. A closed menu question stays in the pane until the next one draws, so no log lines show between them.
+
+The bridge uses the line console with `--plain`, with no terminal or `--mcp`, and in a terminal too small for a menu at the start. A terminal that shrinks during a run shows a line that asks for more rows.
+
+- The layout, the drawing, and the terminal handling are in [design/core/bridge-window/console/full-screen.md](../../../design/core/bridge-window/console/full-screen.md#layout). The two docs on the console became the [design/core/bridge-window/console/](../../../design/core/bridge-window/console/README.md) folder.
+- The fallback and its size check are in [design/core/bridge-window/console/README.md](../../../design/core/bridge-window/console/README.md#fallback). Which console the bridge picks is in [design/core/bridge-window/launch.md](../../../design/core/bridge-window/launch.md#without-a-terminal), and `--plain` is in [design/core/bridge/settings.md](../../../design/core/bridge/settings.md).
+- On 2026-12-15, in Windows Terminal and the VS Code terminal, the full screen drew the console, and the setup menus went from one question to the next with no log lines between them.
+- In the same check, a terminal too small at the start used the line console, and so did `npm run dev -- --plain` in a large one. npm keeps a flag given before `--` for itself, so `npm run dev --plain` drew the full screen.
