@@ -4,8 +4,8 @@ Show the **Limits** screen and the setup menus in the full-screen console's pane
 
 ## Tasks
 
-1. **Limits screen.** Each draw gives the question its rows. The line console gives the menu's window, and the full screen the pane's height, on each resize too. The **Limits** menu fills the pane, and Esc shows the log lines. Commit: `feat(core): show the limits screen in the console's pane`.
-2. **Setup menus.** The setup menus fill the pane, with the same top and bottom rows as the log pane when there are more rows. Esc goes back one menu. Commit: `feat(core): show the setup menus in the console's pane`.
+1. **Limits screen.** Each draw gives the question its rows. The line console gives `MENU_ROWS`, and the full screen the pane's height. Each menu fills the pane, and Esc on the **Limits** menu shows the log lines. Commit: `feat(core): show the limits screen in the console's pane`.
+2. **Setup menus.** In the full screen, the log pane's count rows take the place of a menu's more markers. Esc goes back one menu in the setup menus. Commit: `feat(core): show the setup menus in the console's pane`.
 
 ## Done when
 

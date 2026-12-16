@@ -4,7 +4,7 @@
 
 import fs from "node:fs";
 import type { ConsoleLevel } from "../../console-output.js";
-import type { Drawing } from "../../model/menu.js";
+import type { Drawing, Render } from "../../model/menu.js";
 import type { Control } from "../runs.js";
 import { summarize } from "../status-summary.js";
 import { lineHeader, statusScreen } from "./console.js";
@@ -80,10 +80,11 @@ const screenText = (rows: ScreenRow[]): string => rows.map((row, index) => `\x1b
 
 // Enters the alternate screen and draws the pane's log lines, the status's
 // header, and its keys, again on each new line, status change, and resize. A
-// question's drawing takes the pane, and the footer shows no keys, since the
-// question reads them. A closed question stays until the next one draws over
-// it or showLog, so the log lines don't flash between the questions of a
-// menu, even while the next one loads.
+// question's drawing takes the pane, rendered at the pane's height on each
+// draw, so a menu fills the pane at each size. The footer shows no keys,
+// since the question reads them. A closed question stays until the next one
+// draws over it or showLog, so the log lines don't flash between the
+// questions of a menu, even while the next one loads.
 export function openFullScreen(pane: Pick<ConsolePane, "lines" | "onLine">, control: Pick<Control, "status" | "onStatus">, output: ScreenOutput): FullScreenResult {
 	const size = output.size();
 	const needed = rowsNeeded(statusScreen(control.status(), "full"), size.columns);
@@ -92,9 +93,9 @@ export function openFullScreen(pane: Pick<ConsolePane, "lines" | "onLine">, cont
 		return { ok: false, needed };
 	}
 
-	const drawings: { lines: string[] }[] = [];
+	const drawings: { render: Render }[] = [];
 	// The drawing in the pane, or undefined for the log lines.
-	let shown: { lines: string[] } | undefined;
+	let shown: { render: Render } | undefined;
 	let open = true;
 	let closed = false;
 	// The log lines' view, which holds while a drawing takes the pane.
@@ -103,7 +104,7 @@ export function openFullScreen(pane: Pick<ConsolePane, "lines" | "onLine">, cont
 	const screenNow = (): Screen => {
 		const { summary, keys } = statusScreen(control.status(), "full");
 
-		return shown === undefined ? { summary, keys, body: { kind: "log", lines: pane.lines(), view } } : { summary, keys: [], body: { kind: "drawing", lines: shown.lines } };
+		return shown === undefined ? { summary, keys, body: { kind: "log", lines: pane.lines(), view } } : { summary, keys: [], body: { kind: "drawing", render: shown.render } };
 	};
 
 	// A question can still draw once the screen is left, while the bridge
@@ -131,13 +132,14 @@ export function openFullScreen(pane: Pick<ConsolePane, "lines" | "onLine">, cont
 
 	const screen: FullScreen = {
 		drawing: () => {
-			const drawing = { lines: [] as string[] };
+			// Nothing renders before the first draw, which sets the render.
+			const drawing: { render: Render } = { render: () => [] };
 
 			drawings.push(drawing);
 
 			return {
-				draw: (lines) => {
-					drawing.lines = lines;
+				draw: (render) => {
+					drawing.render = render;
 					shown = drawing;
 					draw();
 				},

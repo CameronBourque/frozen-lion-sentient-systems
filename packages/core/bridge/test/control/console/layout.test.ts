@@ -100,13 +100,17 @@ describe("layoutScreen", () => {
 	});
 
 	test("puts a drawing at the pane's top, with blank rows below", () => {
-		expect(texts(layoutScreen(screen({ kind: "drawing", lines: ["Model", "> a"] }), { columns: 20, rows: fitting(1) }))).toEqual([...header(20), "Model", "> a", ...blank(MENU_ROWS - 2), "[q] Quit"]);
+		expect(texts(layoutScreen(screen({ kind: "drawing", render: () => ["Model", "> a"] }), { columns: 20, rows: fitting(1) }))).toEqual([...header(20), "Model", "> a", ...blank(MENU_ROWS - 2), "[q] Quit"]);
+	});
+
+	test("renders a drawing at the pane's height", () => {
+		expect(texts(layoutScreen(screen({ kind: "drawing", render: (rows) => [`${rows} rows`] }, []), { columns: 20, rows: fitting(0) + 2 }))[HEADER_ROWS]).toBe(`${MENU_ROWS + 2} rows`);
 	});
 
 	test("cuts a drawing taller than the pane at the pane's bottom", () => {
 		const lines = Array.from({ length: MENU_ROWS + 2 }, (_, index) => `${index}`);
 
-		expect(texts(layoutScreen(screen({ kind: "drawing", lines }, []), { columns: 20, rows: fitting(0) }))).toEqual([...header(20), ...lines.slice(0, MENU_ROWS)]);
+		expect(texts(layoutScreen(screen({ kind: "drawing", render: () => lines }, []), { columns: 20, rows: fitting(0) }))).toEqual([...header(20), ...lines.slice(0, MENU_ROWS)]);
 	});
 
 	test("breaks the footer between keys", () => {
