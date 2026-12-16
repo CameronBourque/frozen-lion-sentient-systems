@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.83.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.82.0...core-v0.83.0) (2026-12-16)
+
+
+### Features
+
+* **core:** add --plain, and use the line console in a small terminal ([bdcca86](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/bdcca86564bdf50b473f242e0fca6023e1f3ec43))
+* **core:** draw the console on the full screen ([bdcca86](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/bdcca86564bdf50b473f242e0fca6023e1f3ec43))
+* **core:** lay out the full-screen console ([bdcca86](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/bdcca86564bdf50b473f242e0fca6023e1f3ec43))
+* **core:** redraw the full-screen console on resize ([bdcca86](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/bdcca86564bdf50b473f242e0fca6023e1f3ec43))
+
+
+### Bug Fixes
+
+* **core:** keep a closed question in the console's pane until the next one ([bdcca86](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/bdcca86564bdf50b473f242e0fca6023e1f3ec43))
+
 ## [0.82.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.81.0...core-v0.82.0) (2026-12-15)
 
 
