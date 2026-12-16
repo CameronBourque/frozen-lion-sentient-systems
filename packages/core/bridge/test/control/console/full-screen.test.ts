@@ -201,19 +201,21 @@ describe("openFullScreen", () => {
 		expect(screen.paneKey("q")).toBeUndefined();
 	});
 
-	test("PgUp holds the lines still as new ones come, with the scroll label after the keys, and End follows again", () => {
+	test("PgUp holds the lines still as new ones come, with the scroll label after the keys and the counts at the pane's edges, and End follows again", () => {
 		const lines = Array.from({ length: 20 }, (_, index) => `${index}`);
 		const { screen, pane, rows } = opened(lines);
-		const page = MENU_ROWS - 1;
+		// The pane's rows, between the header and the footer's two rows.
+		const paneRows = (): string[] => rows().slice(HEADER.length, -2);
 
 		expect(rows().slice(-2)).toEqual([KEYS, "[PgUp/PgDn] Scroll"]);
+		expect(paneRows()).toEqual(["↑ 14 lines above", ...lines.slice(14)]);
 
 		screen.paneKey("pageup")?.();
 		pane.add("new");
-		expect(rows().slice(2, 2 + page)).toEqual(lines.slice(20 - 2 * page, 20 - page));
+		expect(paneRows()).toEqual(["↑ 9 lines above", ...lines.slice(9, 14), "↓ 7 lines below"]);
 
 		screen.paneKey("end")?.();
-		expect(rows()[1 + page]).toBe("new");
+		expect(paneRows().at(-1)).toBe("new");
 	});
 
 	test("keeps the lines' view under a question's drawing", () => {
@@ -238,7 +240,7 @@ describe("openFullScreen", () => {
 		resize(ROWS - 1);
 		screen.paneKey("home")?.();
 		resize(ROWS);
-		expect(rows()[2]).toBe(lines[20 - (MENU_ROWS - 1)]);
+		expect(rows()[2]).toBe("↑ 14 lines above");
 	});
 
 	test("leaves the screen once, at once, and draws nothing after", () => {

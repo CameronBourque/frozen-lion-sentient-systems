@@ -60,8 +60,8 @@ The full screen keeps a view of the pane, since the line console leaves the scro
 
 The key reader passes PgUp, PgDn, Home, and End to the pane, as [keys.md](keys.md#keys-and-focus) says, and they move the view:
 
-- PgUp moves it up by the rows the pane shows lines in, so the rows above the old top row fill the pane.
-- PgDn moves it down by the same rows.
+- PgUp puts the row above the pane's top row of lines at its bottom row of lines, so a page skips no row.
+- PgDn puts the row below the bottom row of lines at the top.
 - Home puts the oldest line it keeps at the pane's top.
 - End follows the newest line.
 
@@ -71,7 +71,7 @@ When the pane drops the line a view holds, the view holds the oldest line it kee
 
 A row at the pane's top counts the lines above it, such as `↑ 340 lines above`, and a row at its bottom counts the lines below, such as `↓ 12 lines below`. Each count stops at 999, and reads `999+` past it.
 
-A count row takes one of the pane's rows, and shows only when there are lines to count. A line cut at the pane's edge counts as shown.
+A count row covers the pane's top or bottom row, and shows only when there are lines to count and a row of lines stays between the count rows. A line cut at the pane's edge counts as shown.
 
 The footer adds `[PgUp/PgDn] Scroll` after the status's keys while the lines take more rows than the pane has without the label, since lines that fit there need no scrolling. A label that wraps onto a footer row of its own takes that row from the pane, unless it would leave the pane none.
 
@@ -105,6 +105,7 @@ When the terminal is too narrow for every part, the header drops parts from the 
 | The layout needs room for the tallest menu, not only for the header and the footer | A menu can open at any key, and one cut at the pane's bottom would hide its selected row. A layout that changed when a menu opened would jump |
 | A scrolled-up view holds a line's number, not its place in the pane | A full pane drops its oldest line on each new one, so a place in the kept lines would move the view by a line on each new line |
 | The view is the full screen's, not the pane's | The line console prints each line once, and the terminal scrolls it. A view in the pane would be state that the line console never reads |
+| A count row covers an edge row, and the rows under it stay where they are | Whether a count shows depends on the rows the pane shows. A pane that shrank for a count row would move those rows, and could change the count |
 | The keys scroll by rows, and the count rows count lines | A long line wraps onto many rows, so a page of lines could pass the pane's height. Rows change with each resize, and a line is what the log file holds |
 | A view that reaches the newest row follows again | A view held at the bottom would show no lines below and still not follow, which looks like following until the next line |
 | The scroll keys are the pane's, not rows of the key table | The key table holds control calls, matched against the status's actions, and the line console reads it too. Scrolling is a view of the full screen only |

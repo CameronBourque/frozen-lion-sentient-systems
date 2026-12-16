@@ -28,10 +28,10 @@ describe("layoutScreen", () => {
 		expect(texts(layoutScreen(screen(log("one", "two")), { columns: 20, rows: fitting(2) }))).toEqual(["status", ...blank(MENU_ROWS - 2), "one", "two", "[q] Quit"]);
 	});
 
-	test("shows the newest log rows that fit, from a line cut at the pane's top, over the scroll label", () => {
+	test("shows the newest log rows that fit, under a count of the lines above, over the scroll label", () => {
 		const newer = Array.from({ length: MENU_ROWS - 2 }, (_, index) => `${index}`);
 
-		expect(texts(layoutScreen(screen(log("old", `${"x".repeat(SCROLL.length)}def`, ...newer), [], []), { columns: SCROLL.length, rows: fitting(0) }))).toEqual(["def", ...newer, SCROLL]);
+		expect(texts(layoutScreen(screen(log("old", `${"x".repeat(SCROLL.length)}def`, ...newer), [], []), { columns: SCROLL.length, rows: fitting(0) }))).toEqual(["↑ 2 lines above", ...newer, SCROLL]);
 	});
 
 	test("adds the scroll label after the keys, and leaves it out while the lines fit", () => {
