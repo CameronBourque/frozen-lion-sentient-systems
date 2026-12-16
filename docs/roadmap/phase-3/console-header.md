@@ -13,12 +13,10 @@ Show the run's status in a header at the top of the full-screen console, with ea
 
    Under the row, a line for each of the summary's links that is down, as the window's [link line](../../design/core/bridge-window/page/header.md#link-line) says, cut to one row. With MCP, the row shows the turn alone.
 
-   Commit: `feat(core): lay out the full-screen console's header`.
-3. **Live header.** Draw the header in the full screen in place of the line console's lines. The size check counts a row for each link, so a link that goes down never hides the pane.
-
-   Enter, which prints the status lines, acts only in the line console.
+   Draw it in the full screen in place of the line console's lines. The size check counts a row for each link, so a link that goes down never hides the pane. Lint refuses an export that only tests import, so the layout lands with its drawing.
 
    Commit: `feat(core): show the run status in the full-screen console's header`.
+3. **Enter in the line console.** Enter, which prints the status lines, acts only in the line console. Commit: `feat(core): print the status with Enter only in the line console`.
 
 ## Done when
 

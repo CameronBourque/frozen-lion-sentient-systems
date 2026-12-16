@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { dropLastGrapheme, wrapLine } from "../src/console-width.js";
+import { cutLine, dropLastGrapheme, wrapLine } from "../src/console-width.js";
 
 // The fewest columns that hold the line on one row. A wide character alone
 // fits any width, so a test puts a narrow one before it.
@@ -82,5 +82,23 @@ describe("dropLastGrapheme", () => {
 		expect(dropLastGrapheme("a\u{1f468}\u200d\u{1f469}\u200d\u{1f467}")).toBe("a");
 		expect(dropLastGrapheme("ae\u0301")).toBe("a");
 		expect(dropLastGrapheme("")).toBe("");
+	});
+});
+
+describe("cutLine", () => {
+	test("leaves a line that fits whole", () => {
+		expect(cutLine("abc", 3)).toBe("abc");
+	});
+
+	test("cuts a longer line with an ellipsis at the last column", () => {
+		expect(cutLine("abcdef", 4)).toBe("abc…");
+	});
+
+	test("leaves no half of a wide character before the ellipsis", () => {
+		expect(cutLine("a日本語", 4)).toBe("a日…");
+	});
+
+	test("leaves out the ellipsis at a width with no room for it", () => {
+		expect(cutLine("abc", 1)).toBe("a");
 	});
 });

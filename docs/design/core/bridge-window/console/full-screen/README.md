@@ -16,6 +16,6 @@ How the full-screen console fills the terminal: a header at the top, a pane of l
 
 The full-screen console draws the screen from top to bottom:
 
-- the header, the status line and the spend line,
+- the [header](layout.md#header), the status summary on one row, and a row for each link that is down,
 - the pane, which fills the rows between the header and the footer,
 - the footer, the keys that act in the phase, from the status's `actions`.

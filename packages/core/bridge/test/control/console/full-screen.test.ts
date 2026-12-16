@@ -4,15 +4,21 @@
 import fs from "node:fs";
 import { describe, expect, test, vi } from "vitest";
 import { openFullScreen, processScreenOutput } from "../../../src/control/console/full-screen.js";
+import { HEADER_ROWS } from "../../../src/control/console/header.js";
 import { createPane } from "../../../src/control/console/pane.js";
 import type { RunStatus } from "../../../src/control/runs.js";
 import { MENU_ROWS } from "../../../src/model/menu.js";
 import { runStatus } from "../run-status.js";
 
-const HEADER = ["Sentient Systems   model-a   running   turn 42", "Session spend: 0 tokens"];
+// The header's row, and the line console's header, which prints at the exit.
+const ROW = "Sentient Systems   model-a   running   turn 42   0 turns   0 tokens";
+const LINE_HEADER = ["Sentient Systems   model-a   running   turn 42", "Session spend: 0 tokens"];
 const KEYS = "[x] Stop   [space] Pause   [l] Limits   [enter] Status   [q] Quit";
-// The header, a pane that just fits a menu, and the footer.
-const ROWS = HEADER.length + MENU_ROWS + 1;
+// The header with both links down, a pane that just fits a menu, and the
+// footer.
+const ROWS = HEADER_ROWS + MENU_ROWS + 1;
+// The pane's rows while both links answer.
+const PANE = ROWS - 2;
 
 const blank = (count: number): string[] => Array<string>(count).fill("");
 
@@ -94,7 +100,7 @@ describe("openFullScreen", () => {
 		const { written, rows } = opened(["one", "two"]);
 
 		expect(written[0]).toBe("\x1b[?1049h\x1b[?25l");
-		expect(rows()).toEqual([...HEADER, ...blank(MENU_ROWS - 2), "one", "two", KEYS]);
+		expect(rows()).toEqual([ROW, ...blank(PANE - 2), "one", "two", KEYS]);
 	});
 
 	test("writes each row at its own row, from the top", () => {
@@ -109,7 +115,7 @@ describe("openFullScreen", () => {
 
 		pane.add("three");
 
-		expect(rows()).toEqual([...HEADER, ...blank(MENU_ROWS - 3), "one", "two", "three", KEYS]);
+		expect(rows()).toEqual([ROW, ...blank(PANE - 3), "one", "two", "three", KEYS]);
 	});
 
 	test("draws again on each status change", () => {
@@ -117,8 +123,16 @@ describe("openFullScreen", () => {
 
 		change({ phase: "paused" });
 
-		expect(rows()[0]).toBe("Sentient Systems   model-a   paused   turn 42");
+		expect(rows()[0]).toBe("Sentient Systems   model-a   paused   turn 42   0 turns   0 tokens");
 		expect(rows().at(-1)).toContain("[space] Resume");
+	});
+
+	test("draws a row for each link that is down under the header's row, in the warning colour, and takes it from the pane", () => {
+		const { change, rows } = opened(["one"]);
+
+		change({ game: "disconnected" });
+
+		expect(rows()).toEqual([ROW, "\x1b[33mCan't reach the game. The bridge connects again once the game is running.\x1b[39m", ...blank(PANE - 2), "one", KEYS]);
 	});
 
 	test("colours warnings and errors, and leaves other lines as they are", () => {
@@ -135,11 +149,11 @@ describe("openFullScreen", () => {
 		const drawing = screen.drawing();
 
 		drawing.draw(["Model", "> a"]);
-		expect(rows()).toEqual([...HEADER, "Model", "> a", ...blank(ROWS - 4)]);
+		expect(rows()).toEqual([ROW, "Model", "> a", ...blank(ROWS - 3)]);
 
 		drawing.close();
 		screen.showLog();
-		expect(rows()).toEqual([...HEADER, ...blank(MENU_ROWS - 1), "one", KEYS]);
+		expect(rows()).toEqual([ROW, ...blank(PANE - 1), "one", KEYS]);
 	});
 
 	test("keeps a closed question in the pane until the next one draws, while lines and status changes come", () => {
@@ -150,11 +164,11 @@ describe("openFullScreen", () => {
 		first.close();
 		pane.add("loading models");
 		change({ phase: "paused" });
-		expect(rows().slice(2, 4)).toEqual(["Provider", "> a"]);
+		expect(rows().slice(1, 3)).toEqual(["Provider", "> a"]);
 		expect(rows()).not.toContain(KEYS);
 
 		screen.drawing().draw(["Model", "> b"]);
-		expect(rows().slice(2, 4)).toEqual(["Model", "> b"]);
+		expect(rows().slice(1, 3)).toEqual(["Model", "> b"]);
 	});
 
 	test("keeps an open drawing in the pane on showLog", () => {
@@ -163,7 +177,7 @@ describe("openFullScreen", () => {
 		screen.drawing().draw(["Limits"]);
 		screen.showLog();
 
-		expect(rows()[2]).toBe("Limits");
+		expect(rows()[1]).toBe("Limits");
 	});
 
 	test("shows the newest of the open drawings, and the one under it once it closes", () => {
@@ -173,17 +187,17 @@ describe("openFullScreen", () => {
 
 		under.draw(["under"]);
 		over.draw(["over"]);
-		expect(rows()[2]).toBe("over");
+		expect(rows()[1]).toBe("over");
 
 		over.close();
-		expect(rows()[2]).toBe("under");
+		expect(rows()[1]).toBe("under");
 	});
 
 	test("draws again at the new size on each resize, and asks for a larger terminal while a menu wouldn't fit", () => {
 		const { pane, resize, rows } = opened(["one"]);
 
 		resize(ROWS + 2);
-		expect(rows()).toEqual([...HEADER, ...blank(MENU_ROWS + 1), "one", KEYS]);
+		expect(rows()).toEqual([ROW, ...blank(PANE + 1), "one", KEYS]);
 
 		resize(ROWS - 1);
 		expect(rows()[0]).toContain("The terminal is too small");
@@ -191,7 +205,7 @@ describe("openFullScreen", () => {
 
 		resize(ROWS);
 		pane.add("two");
-		expect(rows()).toEqual([...HEADER, ...blank(MENU_ROWS - 2), "one", "two", KEYS]);
+		expect(rows()).toEqual([ROW, ...blank(PANE - 2), "one", "two", KEYS]);
 	});
 
 	test("takes PgUp, PgDn, Home, and End, and no other key", () => {
@@ -204,15 +218,15 @@ describe("openFullScreen", () => {
 	test("PgUp holds the lines still as new ones come, with the scroll label after the keys and the counts at the pane's edges, and End follows again", () => {
 		const lines = Array.from({ length: 20 }, (_, index) => `${index}`);
 		const { screen, pane, rows } = opened(lines);
-		// The pane's rows, between the header and the footer's two rows.
-		const paneRows = (): string[] => rows().slice(HEADER.length, -2);
+		// The pane's rows, between the header's row and the footer's two rows.
+		const paneRows = (): string[] => rows().slice(1, -2);
 
 		expect(rows().slice(-2)).toEqual([KEYS, "[pgup/pgdn] Scroll   [home] Oldest"]);
-		expect(paneRows()).toEqual(["↑ 14 lines above", ...lines.slice(14)]);
+		expect(paneRows()).toEqual(["↑ 12 lines above", ...lines.slice(12)]);
 
 		screen.paneKey("pageup")?.();
 		pane.add("new");
-		expect(paneRows()).toEqual(["↑ 9 lines above", ...lines.slice(9, 14), "↓ 7 lines below"]);
+		expect(paneRows()).toEqual(["↑ 5 lines above", ...lines.slice(5, 12), "↓ 9 lines below"]);
 		expect(rows().at(-1)).toBe("[pgup/pgdn] Scroll   [home] Oldest   [end] Newest");
 
 		screen.paneKey("end")?.();
@@ -227,11 +241,11 @@ describe("openFullScreen", () => {
 
 		screen.paneKey("home")?.();
 		drawing.draw(["Limits"]);
-		expect(rows()[2]).toBe("Limits");
+		expect(rows()[1]).toBe("Limits");
 
 		drawing.close();
 		screen.showLog();
-		expect(rows()[2]).toBe("0");
+		expect(rows()[1]).toBe("0");
 	});
 
 	test("moves nothing while the terminal is too small for the pane", () => {
@@ -241,7 +255,7 @@ describe("openFullScreen", () => {
 		resize(ROWS - 1);
 		screen.paneKey("home")?.();
 		resize(ROWS);
-		expect(rows()[2]).toBe("↑ 14 lines above");
+		expect(rows()[1]).toBe("↑ 12 lines above");
 	});
 
 	test("leaves the screen once, at once, and draws nothing after", () => {
@@ -267,7 +281,7 @@ describe("openFullScreen", () => {
 		screen.close(["Log file: bridge.log"]);
 		screen.close(["Log file: bridge.log"]);
 
-		expect(atExit).toEqual(["\x1b[?25h\x1b[?1049l", `${[...HEADER, "Log file: bridge.log"].join("\n")}\n`]);
+		expect(atExit).toEqual(["\x1b[?25h\x1b[?1049l", `${[...LINE_HEADER, "Log file: bridge.log"].join("\n")}\n`]);
 	});
 
 	test("after a leave, as an uncaught error does, close still prints the last lines", () => {
@@ -276,7 +290,7 @@ describe("openFullScreen", () => {
 		screen.leave();
 		screen.close([]);
 
-		expect(atExit).toEqual(["\x1b[?25h\x1b[?1049l", `${HEADER.join("\n")}\n`]);
+		expect(atExit).toEqual(["\x1b[?25h\x1b[?1049l", `${LINE_HEADER.join("\n")}\n`]);
 	});
 });
 

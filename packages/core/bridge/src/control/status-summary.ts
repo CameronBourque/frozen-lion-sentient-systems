@@ -88,6 +88,20 @@ function limitPart({ limits }: RunStatus, name: SessionLimit): LimitPart {
 	return { name, played, limit: value === UNSET ? undefined : value, reached: reachesLimit(played, value) };
 }
 
+// What each front end says of a link that is down. The model's reason is the
+// call's error, which may end in a period, and its time is in the local time
+// format.
+export function linkText(part: LinkPart): string {
+	if (part.link === "game") {
+		return "Can't reach the game. The bridge connects again once the game is running.";
+	}
+
+	const reason = part.reason.replace(/\.$/u, "");
+	const time = new Date(part.nextCall).toLocaleTimeString();
+
+	return part.held ? `${reason}. Calling again after Resume, at ${time} at the earliest.` : `${reason}. Calling again at ${time}.`;
+}
+
 export function summarize(status: RunStatus): StatusSummary {
 	return {
 		connection: status.connection,

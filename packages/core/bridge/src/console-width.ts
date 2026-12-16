@@ -61,6 +61,14 @@ export function wrapLine(line: string, width: number | undefined): string[] {
 	return rows;
 }
 
+// The line cut to one row of at most width columns, with an ellipsis where it
+// was cut. A width under 2 leaves no room for the ellipsis.
+export function cutLine(line: string, width: number): string {
+	const [first, ...rest] = wrapLine(line, width);
+
+	return rest.length === 0 || width < 2 ? first : `${wrapLine(line, width - 1)[0]}…`;
+}
+
 // The line without its last grapheme, so Backspace removes an emoji or an
 // accented letter whole.
 export function dropLastGrapheme(line: string): string {

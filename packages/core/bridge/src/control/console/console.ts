@@ -10,8 +10,7 @@ import { openLimits } from "./limits-menu.js";
 import type { ConsolePane } from "./pane.js";
 import type { PickOutcome } from "./pick-setup.js";
 import type { ActionName } from "../actions.js";
-import { SESSION_AMOUNTS } from "../amounts.js";
-import type { SessionLimit } from "../limits.js";
+import { SESSION_AMOUNTS, SESSION_UNITS } from "../amounts.js";
 import type { Control, RunStatus } from "../runs.js";
 import { type StatusSummary, summarize } from "../status-summary.js";
 
@@ -142,12 +141,6 @@ const keysFor = (status: RunStatus): { key: string; shown?: string; now: KeyPres
 	return now === undefined ? [] : [{ key, shown, now }];
 });
 
-// The unit after each spending limit's part on the spend line.
-const SPENT_UNITS: Partial<Record<SessionLimit, string>> = {
-	tokensPerSession: " tokens",
-	costPerSession: "",
-};
-
 // The turns show on the status line only against a turn count.
 function statusLine({ agents, phase, turn, limits }: StatusSummary): string {
 	const turns = limits.find(({ name }) => name === "turnsPerSession");
@@ -162,19 +155,14 @@ function statusLine({ agents, phase, turn, limits }: StatusSummary): string {
 	return parts.filter((part) => part !== undefined).join("   ");
 }
 
-// Each spend, against its limit when one is set.
+// Each spend, against its limit when one is set. The turns show on the
+// status line.
 function spendLine({ limits }: StatusSummary): string {
-	const parts = limits.flatMap(({ name, played, limit, reached }) => {
-		const unit = SPENT_UNITS[name];
-
-		if (unit === undefined) {
-			return [];
-		}
-
+	const parts = limits.filter(({ name }) => name !== "turnsPerSession").map(({ name, played, limit, reached }) => {
 		const format = SESSION_AMOUNTS[name];
 		const of = limit === undefined ? "" : ` of ${format(limit)}`;
 
-		return [`${format(played)}${of}${unit}${reached ? " (limit reached)" : ""}`];
+		return `${format(played)}${of}${SESSION_UNITS[name]}${reached ? " (limit reached)" : ""}`;
 	});
 
 	return `Session spend: ${parts.join(", ")}`;
