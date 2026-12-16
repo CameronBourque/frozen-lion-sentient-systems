@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.84.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.83.0...core-v0.84.0) (2026-12-16)
+
+
+### Features
+
+* **core:** count the lines above and below the console's pane ([71e2396](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/71e239628b2b4672ac3100d4da6433024f0e18e0))
+* **core:** label the console pane's keys while they act ([71e2396](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/71e239628b2b4672ac3100d4da6433024f0e18e0))
+* **core:** scroll the full-screen console's log lines ([71e2396](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/71e239628b2b4672ac3100d4da6433024f0e18e0))
+
 ## [0.83.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.82.0...core-v0.83.0) (2026-12-16)
 
 
