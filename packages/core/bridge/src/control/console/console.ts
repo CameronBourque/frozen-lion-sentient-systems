@@ -180,18 +180,21 @@ function spendLine({ limits }: StatusSummary): string {
 	return `Session spend: ${parts.join(", ")}`;
 }
 
-// What the status shows on the screen: the header's lines, and a label for
-// each key that acts and has one. Each renderer lays them out its own way.
+// The line console's header: the status line, then the spend line.
+export const lineHeader = (summary: StatusSummary): string[] => [statusLine(summary), spendLine(summary)];
+
+// What the status shows on the screen: its summary, and a label for each key
+// that acts and has one. Each renderer lays out its header from the summary
+// its own way.
 export interface StatusScreen {
-	header: string[];
+	summary: StatusSummary;
 	keys: string[];
 }
 
 export function statusScreen(status: RunStatus): StatusScreen {
-	const summary = summarize(status);
 	const keys = keysFor(status).flatMap(({ key, shown, now }) => now.label === undefined ? [] : [`[${shown ?? key}] ${now.label}`]);
 
-	return { header: [statusLine(summary), spendLine(summary)], keys };
+	return { summary: summarize(status), keys };
 }
 
 // The space between keys on a key line.
@@ -200,9 +203,9 @@ export const KEY_GAP = "   ";
 // The header, then the keys on one line after a blank line. Enter always acts,
 // so the key line is never empty.
 function statusLines(status: RunStatus): string[] {
-	const { header, keys } = statusScreen(status);
+	const { summary, keys } = statusScreen(status);
 
-	return [...header, "", keys.join(KEY_GAP)];
+	return [...lineHeader(summary), "", keys.join(KEY_GAP)];
 }
 
 // What a change prints the status lines again for: the agents, the phase,
@@ -210,9 +213,9 @@ function statusLines(status: RunStatus): string[] {
 // nothing, since the log lines already name each turn, and Enter prints them
 // on demand.
 const shownState = (status: RunStatus): string => {
-	const { agents, phase } = summarize(status);
+	const { summary: { agents, phase }, keys } = statusScreen(status);
 
-	return [agents, phase, ...statusScreen(status).keys].join("\n");
+	return [agents, phase, ...keys].join("\n");
 };
 
 // Prints the status lines when what they show changes, such as a phase, a

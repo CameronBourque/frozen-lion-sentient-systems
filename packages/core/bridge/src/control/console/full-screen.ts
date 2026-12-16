@@ -5,8 +5,8 @@
 import fs from "node:fs";
 import type { ConsoleLevel } from "../../console-output.js";
 import type { Drawing } from "../../model/menu.js";
-import type { Control } from "../runs.js";
-import { statusScreen } from "./console.js";
+import type { Control, RunStatus } from "../runs.js";
+import { lineHeader, statusScreen } from "./console.js";
 import { type Screen, type ScreenSize, layoutScreen, paneHeight, rowsNeeded } from "./layout.js";
 import type { ConsolePane } from "./pane.js";
 import { FOLLOW, PANE_KEYS, type PaneView, type ScreenRow, moveView } from "./pane-view.js";
@@ -77,6 +77,13 @@ const coloured = ({ text, level }: ScreenRow): string => COLOURS[level] === "" ?
 // the screen.
 const screenText = (rows: ScreenRow[]): string => rows.map((row, index) => `\x1b[${index + 1};1H\x1b[2K${coloured(row)}`).join("");
 
+// The status's header, as the line console writes it, and its keys.
+function statusFrame(status: RunStatus): Pick<Screen, "header" | "keys"> {
+	const { summary, keys } = statusScreen(status);
+
+	return { header: lineHeader(summary), keys };
+}
+
 // Enters the alternate screen and draws the pane's log lines, the status's
 // header, and its keys, again on each new line, status change, and resize. A
 // question's drawing takes the pane, and the footer shows no keys, since the
@@ -85,7 +92,7 @@ const screenText = (rows: ScreenRow[]): string => rows.map((row, index) => `\x1b
 // menu, even while the next one loads.
 export function openFullScreen(pane: Pick<ConsolePane, "lines" | "onLine">, control: Pick<Control, "status" | "onStatus">, output: ScreenOutput): FullScreenResult {
 	const size = output.size();
-	const needed = rowsNeeded(statusScreen(control.status()), size.columns);
+	const needed = rowsNeeded(statusFrame(control.status()), size.columns);
 
 	if (size.rows < needed) {
 		return { ok: false, needed };
@@ -100,7 +107,7 @@ export function openFullScreen(pane: Pick<ConsolePane, "lines" | "onLine">, cont
 	let view: PaneView = FOLLOW;
 
 	const screenNow = (): Screen => {
-		const { header, keys } = statusScreen(control.status());
+		const { header, keys } = statusFrame(control.status());
 
 		return shown === undefined ? { header, keys, body: { kind: "log", lines: pane.lines(), view } } : { header, keys: [], body: { kind: "drawing", lines: shown.lines } };
 	};
@@ -176,7 +183,7 @@ export function openFullScreen(pane: Pick<ConsolePane, "lines" | "onLine">, cont
 
 			if (!closed) {
 				closed = true;
-				output.writeAtExit(`${[...statusScreen(control.status()).header, ...after].join("\n")}\n`);
+				output.writeAtExit(`${[...statusFrame(control.status()).header, ...after].join("\n")}\n`);
 			}
 		},
 	};

@@ -4,7 +4,7 @@
 
 import { wrapLine } from "../../console-width.js";
 import { MENU_ROWS } from "../../model/menu.js";
-import { KEY_GAP, type StatusScreen } from "./console.js";
+import { KEY_GAP } from "./console.js";
 import type { PaneLine } from "./pane.js";
 import { type PaneView, type ScreenRow, blankRows, lineRows, paneLabels, viewRows } from "./pane-view.js";
 
@@ -12,7 +12,10 @@ import { type PaneView, type ScreenRow, blankRows, lineRows, paneLabels, viewRow
 // their place.
 export type PaneBody = { kind: "log"; lines: readonly PaneLine[]; view: PaneView } | { kind: "drawing"; lines: string[] };
 
-export interface Screen extends StatusScreen {
+// The header's lines over the pane, and the keys' labels under it.
+export interface Screen {
+	header: string[];
+	keys: string[];
 	body: PaneBody;
 }
 
@@ -51,7 +54,7 @@ function drawingRows(lines: readonly string[], columns: number, height: number):
 
 // The rows the terminal needs at its width: the header and the footer, which
 // a narrow terminal wraps onto more rows, and the tallest menu between them.
-export function rowsNeeded({ header, keys }: StatusScreen, columns: number): number {
+export function rowsNeeded({ header, keys }: Pick<Screen, "header" | "keys">, columns: number): number {
 	return plainRows(header, columns).length + footerRows(keys, columns).length + MENU_ROWS;
 }
 
