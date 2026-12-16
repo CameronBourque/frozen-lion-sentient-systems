@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.86.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.85.0...core-v0.86.0) (2026-12-16)
+
+
+### Features
+
+* **core:** show the limits screen in the console's pane ([4c2ffc7](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/4c2ffc782f194c70c97c328351c86a47b51dfc48))
+* **core:** show the setup menus in the console's pane ([4c2ffc7](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/4c2ffc782f194c70c97c328351c86a47b51dfc48))
+
 ## [0.85.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.84.0...core-v0.85.0) (2026-12-16)
 
 
