@@ -1,6 +1,6 @@
 // The rows of log lines the full-screen console's pane shows, from a view
 // that follows the newest line or holds one. The design is in
-// docs/design/core/bridge-window/console/full-screen.md#log-pane.
+// docs/design/core/bridge-window/console/full-screen/log-pane.md.
 
 import { wrapLine } from "../../console-width.js";
 import type { PaneLine } from "./pane.js";

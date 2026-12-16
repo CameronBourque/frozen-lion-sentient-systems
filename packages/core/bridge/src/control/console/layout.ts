@@ -1,6 +1,6 @@
 // The full-screen console's rows, laid out from the screen and the terminal's
 // size, with no terminal.
-// docs/design/core/bridge-window/console/full-screen.md#layout has the design.
+// docs/design/core/bridge-window/console/full-screen/layout.md has the design.
 
 import { wrapLine } from "../../console-width.js";
 import { MENU_ROWS } from "../../model/menu.js";

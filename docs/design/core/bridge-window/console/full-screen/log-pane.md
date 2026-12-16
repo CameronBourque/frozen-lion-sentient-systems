@@ -1,0 +1,44 @@
+# Full-screen log pane
+
+How the full-screen console's pane shows the log lines, scrolls back through them, and counts the lines out of sight. Part of the [full-screen console](README.md).
+
+## View
+
+The pane keeps the newest 1000 log lines in memory. The [log file](../../../bridge/logs.md) keeps every line, so the pane drops the oldest ones. It numbers each line as it adds it, from the bridge's start, so a number names the same line after older ones drop.
+
+The full screen keeps a view of the pane, since the line console leaves the scrolling to the terminal. `layoutScreen` lays out the pane from the view, which either follows or is scrolled up:
+
+- **Following.** The pane shows the newest rows, and each new line moves them up.
+- **Scrolled up.** The view holds the number of the line at the pane's bottom, and how many of that line's rows lie below the pane. New lines don't move it, and a resize wraps the lines again around the same line.
+
+The key reader passes PgUp, PgDn, Home, and End to the pane, as [keys.md](../keys.md#keys-and-focus) says, and they move the view:
+
+- PgUp puts the row above the pane's top row of lines at its bottom row of lines, so a page skips no row.
+- PgDn puts the row below the bottom row of lines at the top.
+- Home puts the oldest line it keeps at the pane's top.
+- End follows the newest line.
+
+A view that reaches the newest row follows again, so a scrolled-up view always has rows below it. When the lines fit in the pane, the keys leave it following.
+
+When the pane drops the line a view holds, the view holds the oldest line it keeps.
+
+A row at the pane's top counts the lines above it, such as `↑ 340 lines above`, and a row at its bottom counts the lines below, such as `↓ 12 lines below`. Each count stops at 999, and reads `999+` past it.
+
+A count row covers the pane's top or bottom row, and shows only when there are lines to count and a row of lines stays between the count rows. A line cut at the pane's edge counts as shown.
+
+The footer adds `[PgUp/PgDn] Scroll` after the status's keys while the lines take more rows than the pane has without the label, since lines that fit there need no scrolling. A label that wraps onto a footer row of its own takes that row from the pane, unless it would leave the pane none.
+
+A menu's footer shows no keys, so the size check leaves the label out. While the line that asks for a larger terminal shows, the scroll keys move nothing.
+
+## Decisions
+
+| Decision | Reason |
+| --- | --- |
+| A scrolled-up view holds a line's number, not its place in the pane | A full pane drops its oldest line on each new one, so a place in the kept lines would move the view by a line on each new line |
+| The view is the full screen's, not the pane's | The line console prints each line once, and the terminal scrolls it. A view in the pane would be state that the line console never reads |
+| A count row covers an edge row, and the rows under it stay where they are | Whether a count shows depends on the rows the pane shows. A pane that shrank for a count row would move those rows, and could change the count |
+| The keys scroll by rows, and the count rows count lines | A long line wraps onto many rows, so a page of lines could pass the pane's height. Rows change with each resize, and a line is what the log file holds |
+| A view that reaches the newest row follows again | A view held at the bottom would show no lines below and still not follow, which looks like following until the next line |
+| The scroll keys are the pane's, not rows of the key table | The key table holds control calls, matched against the status's actions, and the line console reads it too. Scrolling is a view of the full screen only |
+| The footer shows one scroll label, and only while the pane has more lines than it shows | PgUp and PgDn are keys nobody guesses without a hint. A label with nothing to scroll would offer keys that do nothing, which the key table never does for its keys |
+| PgUp, PgDn, Home, and End scroll, and the mouse wheel doesn't | The wheel needs mouse reporting, which turns off the terminal's own text selection in most terminals, so nobody could copy a log line |

@@ -19,7 +19,7 @@ A new turn, a turn that ends, and a model call print nothing, since the log line
 
 A quit prints them once, for `stopping`, since the bridge exits before the run goes idle. The quit changes the session first, so those lines show the keys that still act.
 
-They print below the log lines and aren't pinned to the bottom of the terminal. The [full-screen console](full-screen.md) draws them in its header and footer instead, and Enter draws its screen again.
+They print below the log lines and aren't pinned to the bottom of the terminal. The [full-screen console](full-screen/README.md) draws them in its header and footer instead, and Enter draws its screen again.
 
 A menu holds them, as [held output](limits-menu.md#held-output) says.
 
@@ -40,7 +40,7 @@ A table in `console.ts` holds each key with what a press does in a status. A key
 - `q` stops the run and exits, for `quit`,
 - Enter prints the status lines. It is the console's own key, with no action.
 
-PgUp, PgDn, Home, and End aren't in the table. They scroll the full screen's [log pane](full-screen.md#log-pane), which takes them before the table does, so the line console has no scroll keys.
+PgUp, PgDn, Home, and End aren't in the table. They scroll the full screen's [log pane](full-screen/log-pane.md), which takes them before the table does, so the line console has no scroll keys.
 
 The key reader starts only once the setup at launch is applied, so the picker reads the keys alone. In a `ready` session with a setup applied, the key line in each phase is:
 

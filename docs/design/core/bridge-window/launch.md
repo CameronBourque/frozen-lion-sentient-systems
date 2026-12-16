@@ -34,7 +34,7 @@ With `--end-turn-only` and no terminal, the bridge shows no status lines, starts
 
 In a terminal, the console reads keys, unless `--mcp` is given. With `--mcp`, the MCP client plays the turns, so no run starts and the keys would have nothing to start or stop.
 
-The console that reads keys draws the [full screen](console/full-screen.md) when the output is a terminal too. Otherwise the bridge prints lines with the [line console](console/README.md#fallback): with `--mcp`, with `--end-turn-only` and no terminal, with `--window`, with `--plain`, and in a terminal too small for the menus.
+The console that reads keys draws the [full screen](console/full-screen/README.md) when the output is a terminal too. Otherwise the bridge prints lines with the [line console](console/README.md#fallback): with `--mcp`, with `--end-turn-only` and no terminal, with `--window`, with `--plain`, and in a terminal too small for the menus.
 
 ## Decisions
 
