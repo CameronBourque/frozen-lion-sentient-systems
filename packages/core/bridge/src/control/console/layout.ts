@@ -6,9 +6,11 @@ import { wrapLine } from "../../console-width.js";
 import { MENU_ROWS } from "../../model/menu.js";
 import { KEY_GAP, type StatusScreen } from "./console.js";
 import type { PaneLine } from "./pane.js";
+import { type PaneView, type ScreenRow, blankRows, lineRows, viewRows } from "./pane-view.js";
 
-// The pane shows the log lines, or a question's drawing in their place.
-export type PaneBody = { kind: "log"; lines: readonly PaneLine[] } | { kind: "drawing"; lines: string[] };
+// The pane shows the log lines from its view, or a question's drawing in
+// their place.
+export type PaneBody = { kind: "log"; lines: readonly PaneLine[]; view: PaneView } | { kind: "drawing"; lines: string[] };
 
 export interface Screen extends StatusScreen {
 	body: PaneBody;
@@ -19,19 +21,11 @@ export interface ScreenSize {
 	rows: number;
 }
 
-const BLANK: PaneLine = { text: "", level: "log" };
-
-// A line split at its line breaks, then wrapped, so a break never counts as a
-// character in a row. Each row keeps the line's level.
-function lineRows({ text, level }: PaneLine, columns: number): PaneLine[] {
-	return text.split("\n").flatMap((part) => wrapLine(part, columns)).map((row) => ({ text: row, level }));
-}
-
-const plainRows = (lines: readonly string[], columns: number): PaneLine[] => lines.flatMap((text) => lineRows({ text, level: "log" }, columns));
+const plainRows = (lines: readonly string[], columns: number): ScreenRow[] => lines.flatMap((text) => lineRows({ text, level: "log" }, columns));
 
 // The keys packed into rows, broken between keys, so no label splits unless it
 // is wider than a row on its own.
-function footerRows(keys: readonly string[], columns: number): PaneLine[] {
+function footerRows(keys: readonly string[], columns: number): ScreenRow[] {
 	const rows: string[] = [];
 
 	for (const key of keys) {
@@ -48,25 +42,11 @@ function footerRows(keys: readonly string[], columns: number): PaneLine[] {
 	return plainRows(rows, columns);
 }
 
-// The newest rows that fit, with blank rows above when there are too few. It
-// wraps from the newest line back, so it never wraps the lines out of sight.
-function logRows(lines: readonly PaneLine[], columns: number, height: number): PaneLine[] {
-	const rows: PaneLine[] = [];
-
-	for (let index = lines.length - 1; index >= 0 && rows.length < height; index -= 1) {
-		rows.unshift(...lineRows(lines[index], columns));
-	}
-
-	const shown = rows.slice(Math.max(rows.length - height, 0));
-
-	return [...Array<PaneLine>(height - shown.length).fill(BLANK), ...shown];
-}
-
 // A drawing starts at the pane's top, with blank rows below.
-function drawingRows(lines: readonly string[], columns: number, height: number): PaneLine[] {
+function drawingRows(lines: readonly string[], columns: number, height: number): ScreenRow[] {
 	const shown = plainRows(lines, columns).slice(0, height);
 
-	return [...shown, ...Array<PaneLine>(height - shown.length).fill(BLANK)];
+	return [...shown, ...blankRows(height - shown.length)];
 }
 
 // The rows the terminal needs at its width: the header and the footer, which
@@ -77,18 +57,18 @@ export function rowsNeeded({ header, keys }: StatusScreen, columns: number): num
 
 // In place of a layout that a menu wouldn't fit, a line that says how many
 // rows the terminal needs at its width, from the top, as far as it fits.
-function tooSmallRows(needed: number, { columns, rows }: ScreenSize): PaneLine[] {
+function tooSmallRows(needed: number, { columns, rows }: ScreenSize): ScreenRow[] {
 	const text = `The terminal is too small for the console. Make it at least ${needed} rows tall, or wider.`;
 	const shown = lineRows({ text, level: "warn" }, columns).slice(0, rows);
 
-	return [...shown, ...Array<PaneLine>(rows - shown.length).fill(BLANK)];
+	return [...shown, ...blankRows(rows - shown.length)];
 }
 
 // Exactly one row for each of the terminal's rows, so a draw covers the whole
 // screen: the header at the top, the footer at the bottom, and the pane in
 // between. The pane must fit the tallest menu, so a menu never draws cut off,
 // and a smaller terminal gets the line that asks for more rows instead.
-export function layoutScreen(screen: Screen, size: ScreenSize): PaneLine[] {
+export function layoutScreen(screen: Screen, size: ScreenSize): ScreenRow[] {
 	const { header, keys, body } = screen;
 	const { columns, rows } = size;
 	const needed = rowsNeeded(screen, columns);
@@ -100,7 +80,7 @@ export function layoutScreen(screen: Screen, size: ScreenSize): PaneLine[] {
 	const top = plainRows(header, columns);
 	const bottom = footerRows(keys, columns);
 	const height = rows - top.length - bottom.length;
-	const pane = body.kind === "log" ? logRows(body.lines, columns, height) : drawingRows(body.lines, columns, height);
+	const pane = body.kind === "log" ? viewRows(body.lines, body.view, columns, height) : drawingRows(body.lines, columns, height);
 
 	return [...top, ...pane, ...bottom];
 }

@@ -4,16 +4,16 @@
 
 import { describe, expect, test } from "vitest";
 import { type PaneBody, type Screen, layoutScreen } from "../../../src/control/console/layout.js";
-import type { PaneLine } from "../../../src/control/console/pane.js";
+import { FOLLOW, type ScreenRow } from "../../../src/control/console/pane-view.js";
 import { MENU_ROWS } from "../../../src/model/menu.js";
 
-const log = (...texts: string[]): PaneBody => ({ kind: "log", lines: texts.map((text) => ({ text, level: "log" })) });
+const log = (...texts: string[]): PaneBody => ({ kind: "log", lines: texts.map((text, number) => ({ number, text, level: "log" })), view: FOLLOW });
 
 function screen(body: PaneBody, keys = ["[q] Quit"], header = ["status"]): Screen {
 	return { header, keys, body };
 }
 
-const texts = (rows: PaneLine[]): string[] => rows.map(({ text }) => text);
+const texts = (rows: ScreenRow[]): string[] => rows.map(({ text }) => text);
 
 const blank = (count: number): string[] => Array<string>(count).fill("");
 
@@ -48,7 +48,7 @@ describe("layoutScreen", () => {
 	});
 
 	test("keeps each line's level on its wrapped rows", () => {
-		const body: PaneBody = { kind: "log", lines: [{ text: "abcdef", level: "warn" }] };
+		const body: PaneBody = { kind: "log", lines: [{ number: 0, text: "abcdef", level: "warn" }], view: FOLLOW };
 
 		expect(layoutScreen(screen(body, [], []), { columns: 3, rows: fitting(0) }).slice(-2)).toEqual([{ text: "abc", level: "warn" }, { text: "def", level: "warn" }]);
 	});

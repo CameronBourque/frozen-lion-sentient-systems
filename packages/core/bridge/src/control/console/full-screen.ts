@@ -8,7 +8,8 @@ import type { Drawing } from "../../model/menu.js";
 import type { Control } from "../runs.js";
 import { statusScreen } from "./console.js";
 import { type PaneBody, type ScreenSize, layoutScreen, rowsNeeded } from "./layout.js";
-import type { ConsolePane, PaneLine } from "./pane.js";
+import type { ConsolePane } from "./pane.js";
+import { FOLLOW, type ScreenRow } from "./pane-view.js";
 
 // The alternate screen with the cursor hidden, as a full-screen program such
 // as vim uses, and back.
@@ -66,12 +67,12 @@ export function processScreenOutput(): ScreenOutput {
 	};
 }
 
-const coloured = ({ text, level }: PaneLine): string => COLOURS[level] === "" ? text : `${COLOURS[level]}${text}\x1b[39m`;
+const coloured = ({ text, level }: ScreenRow): string => COLOURS[level] === "" ? text : `${COLOURS[level]}${text}\x1b[39m`;
 
 // Each row goes to its own line, cleared first, so a shorter row leaves none
 // of the last draw behind, and no row ends in a line break that would scroll
 // the screen.
-const screenText = (rows: PaneLine[]): string => rows.map((row, index) => `\x1b[${index + 1};1H\x1b[2K${coloured(row)}`).join("");
+const screenText = (rows: ScreenRow[]): string => rows.map((row, index) => `\x1b[${index + 1};1H\x1b[2K${coloured(row)}`).join("");
 
 // Enters the alternate screen and draws the pane's log lines, the status's
 // header, and its keys, again on each new line, status change, and resize. A
@@ -101,7 +102,7 @@ export function openFullScreen(pane: Pick<ConsolePane, "lines" | "onLine">, cont
 		}
 
 		const { header, keys } = statusScreen(control.status());
-		const body: PaneBody = shown === undefined ? { kind: "log", lines: pane.lines() } : { kind: "drawing", lines: shown.lines };
+		const body: PaneBody = shown === undefined ? { kind: "log", lines: pane.lines(), view: FOLLOW } : { kind: "drawing", lines: shown.lines };
 
 		output.write(screenText(layoutScreen({ header, keys: shown === undefined ? keys : [], body }, output.size())));
 	};
