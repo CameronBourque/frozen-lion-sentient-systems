@@ -11,6 +11,10 @@ import { dropLastGrapheme, wrapLine } from "../console-width.js";
 // never scrolls.
 export const WINDOW_SIZE = 5;
 
+// The most lines a menu draws: its heading, the window, and a more marker
+// above and below it.
+export const MENU_ROWS = WINDOW_SIZE + 3;
+
 export interface MenuState {
 	selected: number;
 	// The first row in the window.
@@ -72,7 +76,7 @@ export interface Drawing {
 // The input the menu reads keys from, and the drawing each question opens.
 // interrupt takes a Ctrl+C that comes while nothing reads keys, since raw mode
 // turns it into a key, not a signal.
-// docs/design/core/bridge-window/full-screen-console.md#drawing has the design.
+// docs/design/core/bridge-window/console/full-screen.md#drawing has the design.
 export interface Terminal {
 	input: NodeJS.ReadableStream & { setRawMode: (raw: boolean) => unknown };
 	drawing: () => Drawing;
@@ -104,18 +108,20 @@ export function lineDrawing({ write, columns, hold }: LineOutput): Drawing {
 	};
 }
 
-export function processTerminal({ hold }: Pick<ConsoleOutput, "hold">, interrupt: () => void): Terminal {
+// The line console's drawings on the process's output.
+export function processLineDrawing({ hold }: Pick<ConsoleOutput, "hold">): () => Drawing {
 	const output: LineOutput = {
 		write: (text) => process.stdout.write(text),
 		columns: () => process.stdout.columns,
 		hold,
 	};
 
-	return {
-		input: process.stdin,
-		drawing: () => lineDrawing(output),
-		interrupt,
-	};
+	return () => lineDrawing(output);
+}
+
+// The process's input, with the drawings of the console that draws.
+export function processTerminal(drawing: () => Drawing, interrupt: () => void): Terminal {
+	return { input: process.stdin, drawing, interrupt };
 }
 
 // Each terminal in raw mode, with the listener that takes a Ctrl+C while no

@@ -1,5 +1,6 @@
 // The console's status lines and keys over the control layer, the same one the
-// window drives. docs/design/core/bridge-window/console.md has the design.
+// window drives.
+// docs/design/core/bridge-window/console/keys.md has the design.
 
 import type { ConsoleOutput } from "../../console-output.js";
 import { type Ask, type AskText, type Key, type Terminal, readKeys } from "../../model/menu.js";
@@ -16,7 +17,8 @@ import { type StatusSummary, summarize } from "../status-summary.js";
 
 // ask and askText ask a menu and a line of text in the terminal. pickSetup
 // walks the picker and applies its choice. showStatus prints the status lines
-// again. exitAtOnce exits with no wait for the Lua command in progress.
+// again, and focusKeys gives the keys back to the key table, before each read.
+// exitAtOnce exits with no wait for the Lua command in progress.
 export interface ConsoleIo {
 	control: Pick<Control, "start" | "stop" | "pause" | "resume" | "quit" | "status" | "onStatus" | "setLimits" | "useConfigValue">;
 	terminal: Terminal;
@@ -24,6 +26,7 @@ export interface ConsoleIo {
 	askText: AskText;
 	pickSetup: (options: Partial<PickOptions>) => Promise<PickOutcome>;
 	showStatus: () => void;
+	focusKeys: () => void;
 	exitAtOnce: () => void;
 }
 
@@ -174,18 +177,29 @@ function spendLine({ limits }: StatusSummary): string {
 	return `Session spend: ${parts.join(", ")}`;
 }
 
-// The keys that act in the status, after a blank line, or nothing when none
-// does.
-function keyLines(status: RunStatus): string[] {
-	const keys = keysFor(status).flatMap(({ key, shown, now }) => now.label === undefined ? [] : [`[${shown ?? key}] ${now.label}`]);
-
-	return keys.length === 0 ? [] : ["", keys.join("   ")];
+// What the status shows on the screen: the header's lines, and a label for
+// each key that acts and has one. Each renderer lays them out its own way.
+export interface StatusScreen {
+	header: string[];
+	keys: string[];
 }
 
-function statusLines(status: RunStatus): string[] {
+export function statusScreen(status: RunStatus): StatusScreen {
 	const summary = summarize(status);
+	const keys = keysFor(status).flatMap(({ key, shown, now }) => now.label === undefined ? [] : [`[${shown ?? key}] ${now.label}`]);
 
-	return [statusLine(summary), spendLine(summary), ...keyLines(status)];
+	return { header: [statusLine(summary), spendLine(summary)], keys };
+}
+
+// The space between keys on a key line.
+export const KEY_GAP = "   ";
+
+// The header, then the keys on one line after a blank line. Enter always acts,
+// so the key line is never empty.
+function statusLines(status: RunStatus): string[] {
+	const { header, keys } = statusScreen(status);
+
+	return [...header, "", keys.join(KEY_GAP)];
 }
 
 // What a change prints the status lines again for: the agents, the phase,
@@ -195,7 +209,7 @@ function statusLines(status: RunStatus): string[] {
 const shownState = (status: RunStatus): string => {
 	const { agents, phase } = summarize(status);
 
-	return [agents, phase, ...keyLines(status)].join("\n");
+	return [agents, phase, ...statusScreen(status).keys].join("\n");
 };
 
 // Prints the status lines when what they show changes, such as a phase, a
@@ -231,6 +245,8 @@ export async function readConsoleKeys(io: ConsoleIo): Promise<void> {
 	io.showStatus();
 
 	for (;;) {
+		io.focusKeys();
+
 		const pressed = await readKeys(io.terminal, (key) => keysFor(io.control.status()).find((row) => row.key === keyName(key)));
 
 		if (pressed === undefined) {

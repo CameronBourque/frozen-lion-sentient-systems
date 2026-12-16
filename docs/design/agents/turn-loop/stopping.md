@@ -2,7 +2,7 @@
 
 How you stop an agent with the stop key, a turn count, or spending limits, how it resumes, and how a run pauses. Part of the [turn loop](README.md).
 
-Every model call costs money, so you can stop the agent at any moment, and spending limits stop it for you. A run is one press of `s` in the [console](../../core/bridge-window/console.md) or **Start** in the [bridge window](../../core/bridge-window/control/runs.md), or one start of a bridge that reads no keys.
+Every model call costs money, so you can stop the agent at any moment, and spending limits stop it for you. A run is one press of `s` in the [console](../../core/bridge-window/console/README.md) or **Start** in the [bridge window](../../core/bridge-window/control/runs.md), or one start of a bridge that reads no keys.
 
 Each way below stops the run. When the console reads keys, the bridge then stays open, still connected to the game. Otherwise, without a terminal or with `--mcp`, it exits with code 0, as [launch.md](../../core/bridge-window/launch.md#without-a-terminal) says.
 

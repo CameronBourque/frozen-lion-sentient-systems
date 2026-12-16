@@ -7,8 +7,7 @@ How you set up, start, stop, and watch an agent in a window instead of a termina
 | [control/](control/README.md) | The control layer that the window and the console share: the session, the actions, runs, the setup, the limits, and the localhost API that serves it to the window |
 | [page/](page/README.md) | What the window's page shows: the screens and the **Main menu**, the header, the feed, and the sidebar and its frames |
 | [launch.md](launch.md) | The order the bridge launches in, and which front end starts a run at once or exits after a stop |
-| [console.md](console.md) | The console's status line, keys, and **Limits** menu |
-| [full-screen-console.md](full-screen-console.md) | The console on the terminal's whole screen: the header, the pane, the footer, the menus in the pane, and the fallback to the line console |
+| [console/](console/README.md) | The console in a terminal: one screen of status, log lines, and keys, drawn on the full screen or printed as lines, its keys, its **Limits** menu, and the fallback to the line console |
 
 ## Parts
 

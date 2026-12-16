@@ -1,6 +1,6 @@
 // The lines the bridge prints to the console, held while a menu asks, so no
 // line prints over it.
-// docs/design/core/bridge-window/console.md has the design.
+// docs/design/core/bridge-window/console/limits-menu.md#held-output has it.
 
 // The console call for a line: errors and warnings go to stderr.
 export type ConsoleLevel = "log" | "warn" | "error";

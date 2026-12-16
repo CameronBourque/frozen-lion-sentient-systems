@@ -23,5 +23,5 @@ Tests cover each screen's keys, and `--mcp` as an unknown option. In a running g
 
 ## Record
 
-- [design/core/bridge-window/console.md](../../design/core/bridge-window/console.md): the **Main menu** and the MCP screens.
+- [design/core/bridge-window/console/](../../design/core/bridge-window/console/README.md): the **Main menu** and the MCP screens.
 - [design/core/bridge-window/launch.md](../../design/core/bridge-window/launch.md) and [design/core/bridge-window/control/session.md](../../design/core/bridge-window/control/session.md#connection): the launch without `--mcp`.

@@ -1,6 +1,6 @@
 // The log lines the console shows, kept for the screen it draws. The status
 // for the header and the footer comes from the control layer.
-// docs/design/core/bridge-window/full-screen-console.md#screen has the design.
+// docs/design/core/bridge-window/console/README.md#screen has the design.
 
 import type { ConsoleLevel } from "../../console-output.js";
 

@@ -24,7 +24,7 @@ Lint allows the page these six bridge modules as values, and any bridge module a
 
 The page build fails if one of them brings in a package, as the [bridge window](../README.md#build-and-release) says.
 
-Each front end decides its own layout from the parts, such as the console's [status lines](../console.md#status-line-and-keys).
+Each front end decides its own layout from the parts, such as the console's [status lines](../console/keys.md#status-line-and-keys).
 
 ## Decisions
 

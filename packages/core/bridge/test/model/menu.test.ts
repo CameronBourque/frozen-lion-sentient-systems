@@ -2,7 +2,7 @@
 // the keys that answer it, through a fake terminal.
 
 import { describe, expect, test, vi } from "vitest";
-import { WINDOW_SIZE, askMenu, closeKeys, askText, lineDrawing, menuLines, moveMenu, processTerminal, screenRows, startMenu, terminalAsk, terminalAskText, textLines, typedText } from "../../src/model/menu.js";
+import { WINDOW_SIZE, askMenu, closeKeys, askText, lineDrawing, menuLines, moveMenu, processLineDrawing, processTerminal, screenRows, startMenu, terminalAsk, terminalAskText, textLines, typedText } from "../../src/model/menu.js";
 import { fakeTerminal } from "./fake-terminal.js";
 
 const LONG = Array.from({ length: 25 }, (_, index) => `item ${index}`);
@@ -246,22 +246,28 @@ describe("lineDrawing", () => {
 	});
 });
 
-describe("processTerminal", () => {
+describe("processLineDrawing", () => {
 	test("draws on the process's output at its width, and holds through the console output", () => {
 		const write = vi.spyOn(process.stdout, "write").mockReturnValue(true);
 		const release = vi.fn();
-		const interrupt = vi.fn();
-		const terminal = processTerminal({ hold: () => release }, interrupt);
-		const drawing = terminal.drawing();
+		const drawing = processLineDrawing({ hold: () => release })();
 
 		drawing.draw(["menu"]);
 		drawing.close();
 
 		expect(write).toHaveBeenCalledWith("\x1b[0Jmenu\n");
 		expect(release).toHaveBeenCalledOnce();
-		expect(terminal.input).toBe(process.stdin);
-		expect(terminal.interrupt).toBe(interrupt);
 		write.mockRestore();
+	});
+});
+
+describe("processTerminal", () => {
+	test("reads the process's input, with the drawings and the interrupt it is given", () => {
+		const drawing = vi.fn();
+		const interrupt = vi.fn();
+		const terminal = processTerminal(drawing, interrupt);
+
+		expect(terminal).toEqual({ input: process.stdin, drawing, interrupt });
 	});
 });
 

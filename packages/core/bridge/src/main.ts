@@ -2,12 +2,15 @@
 // model, logs each core mod event to a file per game, and plays each agent's
 // turn on its signal. Without a terminal, only --end-turn-only launches.
 
+import fs from "node:fs";
 import path from "node:path";
+import { inspect } from "node:util";
 import { getAsset, getAssetKeys, isSea } from "node:sea";
 import { KEY_VARIABLES } from "./config.js";
 import { onConnect } from "./connect.js";
 import { consoleOutput } from "./console-output.js";
 import { interrupt, printLines, readConsoleKeys, showStatus } from "./control/console/console.js";
+import { openFullScreen, processScreenOutput } from "./control/console/full-screen.js";
 import { createPane } from "./control/console/pane.js";
 import { frontEnd } from "./control/front-end.js";
 import { launch } from "./control/launch.js";
@@ -23,7 +26,7 @@ import { KNOWLEDGE_FOLDER, knowledgeFromAssets, knowledgeFromFolder } from "./kn
 import { startConfig } from "./load-config.js";
 import { logFilePath, Logger } from "./log.js";
 import { memoryFolder } from "./memory/store.js";
-import { closeKeys, processTerminal, terminalAsk, terminalAskText } from "./model/menu.js";
+import { closeKeys, processLineDrawing, processTerminal, terminalAsk, terminalAskText } from "./model/menu.js";
 import { cachedFacts, factsCachePath } from "./model/model-facts.js";
 import { providers } from "./model/providers/index.js";
 import { TunerClient } from "./tuner/client.js";
@@ -31,10 +34,9 @@ import { TunerClient } from "./tuner/client.js";
 // The console lines, held while a menu asks.
 const output = consoleOutput();
 // The log lines the console shows, from the first one, which the line console
-// prints as they come.
+// prints as they come, until the full screen takes them.
 const pane = createPane();
-
-printLines(pane, output.print);
+const stopPrinting = printLines(pane, output.print);
 
 // The default level until the config file sets one. Lines before then go to the
 // console only, because the log folder is next to the config file.
@@ -68,16 +70,11 @@ const client = new TunerClient();
 const memory = (playerID: number): string => memoryFolder(started.path, playerID);
 // Undefined until the control API starts, and without --window.
 let controlHttp: ControlHttp | undefined;
+// The log file's path once the exit closes it, for the full screen's last
+// lines.
+let closedLogPath: string | undefined;
 
-// A Ctrl+C while no key reader listens, such as during a start's resync,
-// still stops the bridge. control and exitAtOnce are set before any key is
-// read.
-const terminal = processTerminal(output, () => interrupt({ control, exitAtOnce }));
-
-// Raw mode stays on while the console reads keys, so the terminal gets it
-// back on each exit.
-process.on("exit", () => closeKeys(terminal));
-const chosenFront = frontEnd(process.stdin.isTTY === true, started);
+const chosenFront = frontEnd({ input: process.stdin.isTTY === true, output: process.stdout.isTTY === true }, started);
 
 if (!chosenFront.ok) {
 	logger.error("no_terminal", chosenFront.error);
@@ -104,6 +101,7 @@ const control = createControl({
 		// Closes the control API first, so no request is cut off mid-reply. The
 		// control layer has closed the MCP server.
 		await controlHttp?.close();
+		closedLogPath = logger.filePath;
 		logger.closeFile();
 		process.exit(0);
 	},
@@ -112,6 +110,41 @@ const control = createControl({
 
 // It may cut off a Lua command, so a script can tell it from a clean exit.
 const exitAtOnce = (): void => process.exit(1);
+
+const opened = front.screen === "full" ? openFullScreen(pane, control, processScreenOutput()) : undefined;
+const screen = opened?.ok === true ? opened.screen : undefined;
+
+// The full screen draws the pane's lines from here on, the ones before too.
+// A terminal too small for it keeps the line console, which prints why.
+if (screen !== undefined) {
+	stopPrinting();
+} else if (opened?.ok === false) {
+	logger.info("line_console", `The terminal is too small for the full-screen console, so the console prints lines. Start the bridge in a terminal at least ${opened.needed} rows tall to use it`, { needed: opened.needed });
+}
+
+// A Ctrl+C while no key reader listens, such as during a start's resync,
+// still stops the bridge.
+const terminal = processTerminal(screen?.drawing ?? processLineDrawing(output), () => interrupt({ control, exitAtOnce }));
+
+// Raw mode stays on while the console reads keys, and the full screen stays
+// until it is left, so the terminal gets both back on each exit.
+process.on("exit", () => {
+	closeKeys(terminal);
+
+	const logPath = logger.filePath ?? closedLogPath;
+
+	screen?.close(logPath === undefined ? [] : [`Log file: ${logPath}`]);
+});
+
+// Node prints an uncaught error before the exit event, so the full screen is
+// left first, or the error would print on it and leave with it.
+if (screen !== undefined) {
+	process.on("uncaughtException", (error) => {
+		screen.leave();
+		fs.writeSync(process.stderr.fd, `${inspect(error)}\n`);
+		process.exit(1);
+	});
+}
 
 // Each load starts a new log file before its line is logged, and the control
 // layer acts after, so the log names the line before what it caused.
@@ -161,14 +194,16 @@ const connect = (): void => {
 	}
 };
 
-// The status lines show only while the console reads keys, so none print
-// above the picker.
+// The line console's status lines show only while the console reads keys, so
+// none print above the picker. The full screen draws them on each change, and
+// shows the log lines again once the keys are read.
 const readKeys = (): void => {
-	const view = showStatus(control, output.print);
+	const show = screen === undefined ? showStatus(control, output.print).show : screen.showLog;
+	const focusKeys = screen === undefined ? () => undefined : screen.showLog;
 	const keysAsk = terminalAsk(terminal);
 	const picker = pickerIo(keysAsk, control, offered, logger);
 
-	void readConsoleKeys({ control, terminal, ask: keysAsk, askText: terminalAskText(terminal), pickSetup: (options) => pickSetup(control, started.config, picker, options), showStatus: view.show, exitAtOnce });
+	void readConsoleKeys({ control, terminal, ask: keysAsk, askText: terminalAskText(terminal), pickSetup: (options) => pickSetup(control, started.config, picker, options), showStatus: show, focusKeys, exitAtOnce });
 };
 
 // No top-level await, because the executable's bundle is CommonJS.

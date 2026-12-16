@@ -5,11 +5,11 @@ import { describe, expect, test } from "vitest";
 import { type FrontEnd, frontEnd } from "../../src/control/front-end.js";
 import { launch } from "../../src/control/launch.js";
 
-const CONSOLE = { mcp: false, endTurnOnly: false, window: false, config: { connection: "" } } as const;
+const CONSOLE = { mcp: false, endTurnOnly: false, window: false, plain: false, config: { connection: "" } } as const;
 
 // The front end for a launch that frontEnd allows.
 function allowed(terminal: boolean, started: Parameters<typeof frontEnd>[1]): FrontEnd {
-	const chosen = frontEnd(terminal, started);
+	const chosen = frontEnd({ input: terminal, output: terminal }, started);
 
 	if (!chosen.ok) {
 		throw new Error(chosen.error);

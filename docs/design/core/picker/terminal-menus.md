@@ -4,25 +4,25 @@ How a menu and a text question draw in the terminal and read its keys. Part of t
 
 ## Menus and questions
 
-`askMenu` in `src/model/menu.ts` draws a menu that the arrow keys and Enter answer. It reads them with `readKeys`, which the [console](../bridge-window/console.md)'s keys share. Page Up, Page Down, Home, and End jump. A list longer than 5 rows scrolls in a window, with a marker when there are more rows above or below.
+`askMenu` in `src/model/menu.ts` draws a menu that the arrow keys and Enter answer. It reads them with `readKeys`, which the [console](../bridge-window/console/README.md)'s keys share. Page Up, Page Down, Home, and End jump. A list longer than 5 rows scrolls in a window, with a marker when there are more rows above or below.
 
-A menu with a **Back** row, such as the console's [Limits menu](../bridge-window/console.md#limits-menu), names it as its back row, and Esc chooses it. The picker's menus have none, so Esc does nothing there.
+A menu with a **Back** row, such as the console's [Limits menu](../bridge-window/console/limits-menu.md#limits-menu), names it as its back row, and Esc chooses it. The picker's menus have none, so Esc does nothing there.
 
 `askText` beside it asks for a line of text, such as a limit's value, with the question above the typed text and an optional warning above the question.
 
 A key types its text when that is one printable character, and Backspace removes the last character, an emoji or an accented letter whole. Enter answers, Esc goes back, and Ctrl+C cancels, as in a menu. It holds the console's other lines as a menu does.
 
-Each menu and question draws through a drawing that the `Terminal` opens, as the [full-screen console](../bridge-window/full-screen-console.md#drawing) says.
+Each menu and question draws through a drawing that the `Terminal` opens, as the [full-screen console](../bridge-window/console/full-screen.md#drawing) says.
 
-In the line console, each key press draws the menu over the last drawing. A line wider than the terminal wraps onto more rows, such as a model with its price in a narrow panel, so the drawing counts the rows each line fills at the terminal's width, by each character's [width](../bridge-window/full-screen-console.md#layout).
+In the line console, each key press draws the menu over the last drawing. A line wider than the terminal wraps onto more rows, such as a model with its price in a narrow panel, so the drawing counts the rows each line fills at the terminal's width, by each character's [width](../bridge-window/console/full-screen.md#layout).
 
-While a menu asks, the line console's drawing holds the console's other lines, as [held output](../bridge-window/console.md#held-output) says.
+While a menu asks, the line console's drawing holds the console's other lines, as [held output](../bridge-window/console/limits-menu.md#held-output) says.
 
 ## Raw mode
 
 `readKeys` turns the terminal's raw mode on the first time anything reads keys, and leaves it on, with stdin reading, until `closeKeys`. Each reader only adds and removes its listener on stdin.
 
-- **Ctrl+C.** Raw mode makes Ctrl+C a key, not a signal. A reader takes it as a cancel. When no reader listens, such as during a start's resync, the terminal passes it to its `interrupt`, which `processTerminal` takes. The bridge's `interrupt` stops the run and exits, as the [console](../bridge-window/console.md#status-line-and-keys) says.
+- **Ctrl+C.** Raw mode makes Ctrl+C a key, not a signal. A reader takes it as a cancel. When no reader listens, such as during a start's resync, the terminal passes it to its `interrupt`, which `processTerminal` takes. The bridge's `interrupt` stops the run and exits, as the [console](../bridge-window/console/keys.md#status-line-and-keys) says.
 - **Exit.** The bridge calls `closeKeys` on exit, so the terminal gets its mode back. `scripts/ask.ts` calls it once the picker ends, so the process exits by itself.
 
 ## Decisions

@@ -190,6 +190,7 @@ function fakeIo(phase: RunPhase = "running", started: Promise<void> = Promise.re
 		askText: vi.fn(() => Promise.resolve(undefined)),
 		pickSetup: vi.fn<ConsoleIo["pickSetup"]>(() => Promise.resolve("applied")),
 		showStatus: vi.fn(),
+		focusKeys: vi.fn(),
 		exitAtOnce: vi.fn(),
 	};
 }
@@ -242,6 +243,17 @@ describe("readConsoleKeys", () => {
 		const reading = readConsoleKeys(io);
 
 		expect(io.showStatus).toHaveBeenCalledOnce();
+		await close(io, reading);
+	});
+
+	test("gives the keys back to the key table before each read, once a key's menu is done", async () => {
+		const io = fakeIo("idle");
+		const reading = startReading(io);
+
+		expect(io.focusKeys).toHaveBeenCalledOnce();
+		await press(io, "e");
+		await vi.waitFor(() => expect(io.focusKeys).toHaveBeenCalledTimes(2));
+		expect(vi.mocked(io.focusKeys).mock.invocationCallOrder[1]).toBeGreaterThan(vi.mocked(io.pickSetup).mock.invocationCallOrder[0]);
 		await close(io, reading);
 	});
 

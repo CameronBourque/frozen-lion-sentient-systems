@@ -10,7 +10,7 @@ import { signInToPlan } from "../src/control/sign-in.js";
 import { saveModel, startConfig } from "../src/load-config.js";
 import { Logger } from "../src/log.js";
 import { type ModelRequest, callModel } from "../src/model/client.js";
-import { closeKeys, processTerminal, terminalAsk } from "../src/model/menu.js";
+import { closeKeys, processLineDrawing, processTerminal, terminalAsk } from "../src/model/menu.js";
 import { cachedFacts, factsCachePath } from "../src/model/model-facts.js";
 import { type PickResult, type PickerIo, pickModel, savedModelWarning } from "../src/model/picker.js";
 import { providers } from "../src/model/providers/index.js";
@@ -50,7 +50,7 @@ async function main(): Promise<void> {
 
 	const { config } = started;
 	// A Ctrl+C after the picker, while no menu reads keys, exits.
-	const terminal = processTerminal(output, () => process.exit(130));
+	const terminal = processTerminal(processLineDrawing(output), () => process.exit(130));
 	const ask = process.stdin.isTTY ? terminalAsk(terminal) : undefined;
 
 	logger.level = config.logLevel;
