@@ -26,9 +26,15 @@ A row at the pane's top counts the lines above it, such as `↑ 340 lines above`
 
 A count row covers the pane's top or bottom row, and shows only when there are lines to count and a row of lines stays between the count rows. A line cut at the pane's edge counts as shown.
 
-The footer adds `[PgUp/PgDn] Scroll` after the status's keys while the lines take more rows than the pane has without the label, since lines that fit there need no scrolling. A label that wraps onto a footer row of its own takes that row from the pane, unless it would leave the pane none.
+The footer adds a label for each of the pane's keys after the status's keys, only while the keys act, as the key table's labels do. `PANE_LABELS` in `src/control/console/pane-view.ts` holds them:
 
-A menu's footer shows no keys, so the size check leaves the label out. While the line that asks for a larger terminal shows, the scroll keys move nothing.
+- `[pgup/pgdn] Scroll` while the lines take more rows than the pane has without the labels, since lines that fit there need no scrolling,
+- `[home] Oldest` while rows are above the pane,
+- `[end] Newest` while rows are below it.
+
+A label that wraps onto a footer row of its own takes that row from the pane. A shorter pane can only hide more rows, such as the oldest one, so the layout reads the labels again at the pane they leave, where each key that acted still acts. Labels that would leave the pane no rows show none.
+
+A menu's footer shows no keys, so the size check leaves the labels out. While the line that asks for a larger terminal shows, the scroll keys move nothing.
 
 ## Decisions
 
@@ -40,5 +46,6 @@ A menu's footer shows no keys, so the size check leaves the label out. While the
 | The keys scroll by rows, and the count rows count lines | A long line wraps onto many rows, so a page of lines could pass the pane's height. Rows change with each resize, and a line is what the log file holds |
 | A view that reaches the newest row follows again | A view held at the bottom would show no lines below and still not follow, which looks like following until the next line |
 | The scroll keys are the pane's, not rows of the key table | The key table holds control calls, matched against the status's actions, and the line console reads it too. Scrolling is a view of the full screen only |
-| The footer shows one scroll label, and only while the pane has more lines than it shows | PgUp and PgDn are keys nobody guesses without a hint. A label with nothing to scroll would offer keys that do nothing, which the key table never does for its keys |
+| The footer labels each of the pane's keys only while it acts | Nobody guesses the keys without a hint, and End is the one way back to following once the pane is scrolled up. A label for a key that does nothing would break the key table's rule for its labels |
+| PgUp and PgDn share one label | Both act while the lines don't fit, and a label for each would take footer room that a narrow terminal gives to the pane |
 | PgUp, PgDn, Home, and End scroll, and the mouse wheel doesn't | The wheel needs mouse reporting, which turns off the terminal's own text selection in most terminals, so nobody could copy a log line |

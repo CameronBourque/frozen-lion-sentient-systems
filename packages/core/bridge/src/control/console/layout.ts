@@ -6,7 +6,7 @@ import { wrapLine } from "../../console-width.js";
 import { MENU_ROWS } from "../../model/menu.js";
 import { KEY_GAP, type StatusScreen } from "./console.js";
 import type { PaneLine } from "./pane.js";
-import { type PaneView, type ScreenRow, blankRows, lineRows, overflows, viewRows } from "./pane-view.js";
+import { type PaneView, type ScreenRow, blankRows, lineRows, paneLabels, viewRows } from "./pane-view.js";
 
 // The pane shows the log lines from its view, or a question's drawing in
 // their place.
@@ -64,10 +64,6 @@ function tooSmallRows(needed: number, { columns, rows }: ScreenSize): ScreenRow[
 	return [...shown, ...blankRows(rows - shown.length)];
 }
 
-// The footer's label for the pane's scroll keys, which the pane reads before
-// the key table.
-const SCROLL_KEY = "[PgUp/PgDn] Scroll";
-
 // The header's rows, the footer's rows, and the pane's height between them.
 interface Frame {
 	top: ScreenRow[];
@@ -75,23 +71,31 @@ interface Frame {
 	height: number;
 }
 
-// The footer shows the scroll label while the log lines take more rows than
-// the pane without it, since lines that fit there need no scrolling. A label
-// that wraps onto a row of its own takes that row from the pane, unless it
-// would leave the pane none. A menu's footer has no keys, so the size check
-// leaves the label out.
+// The footer adds the labels of the pane's keys that act after the status's
+// keys. A label that wraps onto a row of its own takes that row from the pane,
+// which can only make more keys act, such as Home once the oldest row is out
+// of sight, so the labels are read again at the smaller pane, where each key
+// that acted still acts. Labels that would leave the pane no rows show none.
+// A menu's footer has no keys, so the size check leaves the labels out.
 function frame({ header, keys, body }: Screen, { columns, rows }: ScreenSize): Frame {
 	const top = plainRows(header, columns);
-	const framed = (bottom: ScreenRow[]): Frame => ({ top, bottom, height: rows - top.length - bottom.length });
-	const plain = framed(footerRows(keys, columns));
 
-	if (body.kind === "log" && overflows(body.lines, columns, plain.height)) {
-		const labelled = framed(footerRows([...keys, SCROLL_KEY], columns));
+	const framed = (labels: string[]): Frame => {
+		const bottom = footerRows([...keys, ...labels], columns);
 
-		return labelled.height > 0 ? labelled : plain;
+		return { top, bottom, height: rows - top.length - bottom.length };
+	};
+
+	const plain = framed([]);
+
+	if (body.kind === "drawing") {
+		return plain;
 	}
 
-	return plain;
+	const first = framed(paneLabels(body.lines, body.view, columns, plain.height));
+	const labelled = framed(paneLabels(body.lines, body.view, columns, first.height));
+
+	return labelled.height > 0 ? labelled : plain;
 }
 
 // The rows the pane shows the screen's body in, or none while the terminal is

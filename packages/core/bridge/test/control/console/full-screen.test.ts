@@ -207,12 +207,13 @@ describe("openFullScreen", () => {
 		// The pane's rows, between the header and the footer's two rows.
 		const paneRows = (): string[] => rows().slice(HEADER.length, -2);
 
-		expect(rows().slice(-2)).toEqual([KEYS, "[PgUp/PgDn] Scroll"]);
+		expect(rows().slice(-2)).toEqual([KEYS, "[pgup/pgdn] Scroll   [home] Oldest"]);
 		expect(paneRows()).toEqual(["↑ 14 lines above", ...lines.slice(14)]);
 
 		screen.paneKey("pageup")?.();
 		pane.add("new");
 		expect(paneRows()).toEqual(["↑ 9 lines above", ...lines.slice(9, 14), "↓ 7 lines below"]);
+		expect(rows().at(-1)).toBe("[pgup/pgdn] Scroll   [home] Oldest   [end] Newest");
 
 		screen.paneKey("end")?.();
 		expect(paneRows().at(-1)).toBe("new");

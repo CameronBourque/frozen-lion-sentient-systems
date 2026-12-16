@@ -9,7 +9,7 @@ import type { Control } from "../runs.js";
 import { statusScreen } from "./console.js";
 import { type Screen, type ScreenSize, layoutScreen, paneHeight, rowsNeeded } from "./layout.js";
 import type { ConsolePane } from "./pane.js";
-import { FOLLOW, type PaneView, type ScreenRow, type ViewMove, moveView } from "./pane-view.js";
+import { FOLLOW, PANE_KEYS, type PaneView, type ScreenRow, moveView } from "./pane-view.js";
 
 // The alternate screen with the cursor hidden, as a full-screen program such
 // as vim uses, and back.
@@ -33,15 +33,6 @@ export interface ScreenOutput {
 	size: () => ScreenSize;
 	onResize: (listener: () => void) => () => void;
 }
-
-// The pane's own keys, by the name readline gives them, which the console's
-// key reader passes to the pane before its key table.
-const PANE_KEYS = new Map<string, ViewMove>([
-	["pageup", "pageUp"],
-	["pagedown", "pageDown"],
-	["home", "home"],
-	["end", "end"],
-]);
 
 // drawing opens a question's drawing in the pane. showLog gives the pane back
 // to the log lines, once the console's keys are read again. paneKey gives

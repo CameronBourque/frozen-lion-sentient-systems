@@ -158,15 +158,47 @@ export function moveView(lines: readonly PaneLine[], view: PaneView, move: ViewM
 	return viewAt(lines, measured, filled(measured, moved, height));
 }
 
-// Whether the lines take more rows than the pane's height.
-export function overflows(lines: readonly PaneLine[], columns: number, height: number): boolean {
-	if (lines.length === 0) {
-		return false;
+// The pane's keys, by the names readline gives them, with the move of each.
+export const PANE_KEYS = new Map<string, ViewMove>([
+	["pageup", "pageUp"],
+	["pagedown", "pageDown"],
+	["home", "home"],
+	["end", "end"],
+]);
+
+// What the pane's keys can move: lines that don't fit, rows above the pane,
+// and rows below it.
+interface PaneState {
+	overflows: boolean;
+	above: boolean;
+	below: boolean;
+}
+
+// Each footer label of the pane's keys, shown only while its keys act, as the
+// key table's labels are. PgUp and PgDn share a label, since one never acts
+// without the other while the lines don't fit.
+const PANE_LABELS: { label: string; acts: (state: PaneState) => boolean }[] = [
+	{ label: "[pgup/pgdn] Scroll", acts: ({ overflows }) => overflows },
+	{ label: "[home] Oldest", acts: ({ above }) => above },
+	{ label: "[end] Newest", acts: ({ below }) => below },
+];
+
+// The labels of the pane's keys that act in a pane of the height given.
+export function paneLabels(lines: readonly PaneLine[], view: PaneView, columns: number, height: number): string[] {
+	if (lines.length === 0 || height < 1) {
+		return [];
 	}
 
 	const measured = measure(lines, columns);
+	const bottom = bottomPlace(lines, measured, view, height);
+	const end = newest(measured);
+	const state: PaneState = {
+		overflows: rowsAbove(measured, end, height + 1) > height,
+		above: rowsAbove(measured, bottom, height + 1) > height,
+		below: bottom.index !== end.index || bottom.shown !== end.shown,
+	};
 
-	return rowsAbove(measured, newest(measured), height + 1) > height;
+	return PANE_LABELS.filter(({ acts }) => acts(state)).map(({ label }) => label);
 }
 
 // A row in the pane, with the index of its line, and whether it is the

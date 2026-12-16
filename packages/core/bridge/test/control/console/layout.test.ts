@@ -13,7 +13,8 @@ function screen(body: PaneBody, keys = ["[q] Quit"], header = ["status"]): Scree
 	return { header, keys, body };
 }
 
-const SCROLL = "[PgUp/PgDn] Scroll";
+const [SCROLL, OLDEST, NEWEST] = ["[pgup/pgdn] Scroll", "[home] Oldest", "[end] Newest"];
+const SCROLLED = `${SCROLL}   ${OLDEST}`;
 
 const texts = (rows: ScreenRow[]): string[] => rows.map(({ text }) => text);
 
@@ -28,24 +29,36 @@ describe("layoutScreen", () => {
 		expect(texts(layoutScreen(screen(log("one", "two")), { columns: 20, rows: fitting(2) }))).toEqual(["status", ...blank(MENU_ROWS - 2), "one", "two", "[q] Quit"]);
 	});
 
-	test("shows the newest log rows that fit, under a count of the lines above, over the scroll label", () => {
+	test("shows the newest log rows that fit, under a count of the lines above, over the labels of the pane's keys", () => {
 		const newer = Array.from({ length: MENU_ROWS - 2 }, (_, index) => `${index}`);
 
-		expect(texts(layoutScreen(screen(log("old", `${"x".repeat(SCROLL.length)}def`, ...newer), [], []), { columns: SCROLL.length, rows: fitting(0) }))).toEqual(["↑ 2 lines above", ...newer, SCROLL]);
+		expect(texts(layoutScreen(screen(log("old", `${"x".repeat(SCROLLED.length)}def`, ...newer), [], []), { columns: SCROLLED.length, rows: fitting(0) }))).toEqual(["↑ 2 lines above", ...newer, SCROLLED]);
 	});
 
-	test("adds the scroll label after the keys, and leaves it out while the lines fit", () => {
+	test("adds the labels of the pane's keys that act after the keys, and none while the lines fit", () => {
 		const lines = Array.from({ length: MENU_ROWS }, (_, index) => `${index}`);
 
 		expect(texts(layoutScreen(screen(log(...lines)), { columns: 80, rows: fitting(2) })).at(-1)).toBe("[q] Quit");
-		expect(texts(layoutScreen(screen(log(...lines, "new")), { columns: 80, rows: fitting(2) })).at(-1)).toBe(`[q] Quit   ${SCROLL}`);
+		expect(texts(layoutScreen(screen(log(...lines, "new")), { columns: 80, rows: fitting(2) })).at(-1)).toBe(`[q] Quit   ${SCROLLED}`);
 	});
 
-	test("leaves the lines that fit without the label on their row, when the label takes a row of its own", () => {
+	test("leaves the lines that fit without the labels on their rows, when the labels take rows of their own", () => {
 		const lines = Array.from({ length: MENU_ROWS }, (_, index) => `${index}`);
 
 		expect(texts(layoutScreen(screen(log(...lines)), { columns: 20, rows: fitting(2) })).slice(-2)).toEqual([`${MENU_ROWS - 1}`, "[q] Quit"]);
-		expect(texts(layoutScreen(screen(log(...lines, "new")), { columns: 20, rows: fitting(2) })).slice(-2)).toEqual(["[q] Quit", SCROLL]);
+		expect(texts(layoutScreen(screen(log(...lines, "new")), { columns: 20, rows: fitting(2) })).slice(-3)).toEqual(["[q] Quit", SCROLL, OLDEST]);
+	});
+
+	test("labels Home once the rows the labels take hide the oldest row", () => {
+		const body: PaneBody = { kind: "log", lines: Array.from({ length: MENU_ROWS + 2 }, (_, number) => ({ number, text: `${number}`, level: "log" })), view: { kind: "held", line: MENU_ROWS - 1, below: 0 } };
+
+		expect(texts(layoutScreen(screen(body), { columns: 20, rows: fitting(2) })).slice(-4)).toEqual(["[q] Quit", SCROLL, OLDEST, NEWEST]);
+	});
+
+	test("shows no labels when the labels read again at the pane they leave would leave it no rows", () => {
+		const body: PaneBody = { kind: "log", lines: Array.from({ length: MENU_ROWS + 2 }, (_, number) => ({ number, text: `${number}`, level: "log" })), view: { kind: "held", line: MENU_ROWS - 1, below: 0 } };
+
+		expect(texts(layoutScreen(screen(body, [], []), { columns: 5, rows: fitting(0) })).at(-1)).toBe("↓ 3 lines below");
 	});
 
 	test("leaves the label out when it would leave the pane no rows", () => {

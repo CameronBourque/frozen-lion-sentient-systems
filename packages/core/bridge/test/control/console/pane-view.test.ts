@@ -1,9 +1,9 @@
-// Tests for control/console/pane-view.ts: the pane's rows from a view that
-// follows, one that holds a line, and one whose line the pane dropped, the
-// rows that count the lines out of sight, and the moves of the scroll keys.
+// Tests for control/console/pane-view.ts: the pane's rows from each view, the
+// rows that count the lines out of sight, and the moves and labels of the
+// pane's keys.
 
 import { describe, expect, test } from "vitest";
-import { FOLLOW, type PaneView, moveView, overflows, viewRows } from "../../../src/control/console/pane-view.js";
+import { FOLLOW, type PaneView, moveView, paneLabels, viewRows } from "../../../src/control/console/pane-view.js";
 import type { PaneLine } from "../../../src/control/console/pane.js";
 
 // Lines numbered on from first, as a pane that dropped the lines before it
@@ -124,11 +124,19 @@ describe("moveView", () => {
 	});
 });
 
-describe("overflows", () => {
-	test("says whether the lines take more rows than the height", () => {
-		expect(overflows(counted(3), 20, 3)).toBe(false);
-		expect(overflows(counted(4), 20, 3)).toBe(true);
-		expect(overflows(numbered(["abcdef"]), 3, 1)).toBe(true);
-		expect(overflows([], 20, 0)).toBe(false);
+describe("paneLabels", () => {
+	const [scroll, oldest, newest] = ["[pgup/pgdn] Scroll", "[home] Oldest", "[end] Newest"];
+
+	test("labels no key while the lines fit", () => {
+		expect(paneLabels(counted(3), FOLLOW, 20, 3)).toEqual([]);
+		expect(paneLabels([], FOLLOW, 20, 3)).toEqual([]);
+		expect(paneLabels(counted(10), FOLLOW, 20, 0)).toEqual([]);
+	});
+
+	test("labels Home while rows are above the pane, and End while rows are below it", () => {
+		expect(paneLabels(counted(10), FOLLOW, 20, 3)).toEqual([scroll, oldest]);
+		expect(paneLabels(counted(10), held(5), 20, 3)).toEqual([scroll, oldest, newest]);
+		expect(paneLabels(counted(10), held(2), 20, 3)).toEqual([scroll, newest]);
+		expect(paneLabels(numbered(["abcdef"]), FOLLOW, 3, 1)).toEqual([scroll, oldest]);
 	});
 });
