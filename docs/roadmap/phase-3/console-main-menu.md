@@ -30,4 +30,6 @@ Tests cover each screen's keys, and `--mcp` as an unknown option. In a running g
 - [design/core/bridge-window/console/](../../design/core/bridge-window/console/README.md): the screens, the **Main menu**, and the [MCP screens](../../design/core/bridge-window/console/mcp-screens.md).
 - [design/core/picker/menus.md](../../design/core/picker/menus.md): the picker only when no setup is applied.
 - [design/core/bridge-window/page/](../../design/core/bridge-window/page/README.md): the connections table, the MCP state sentences, and the MCP choice in the bridge.
-- [design/core/bridge-window/launch.md](../../design/core/bridge-window/launch.md) and [design/core/bridge-window/control/session.md](../../design/core/bridge-window/control/session.md#connection): the launch without `--mcp`.
+- [design/core/bridge-window/launch.md](../../design/core/bridge-window/launch.md) and [design/core/bridge-window/control/session.md](../../design/core/bridge-window/control/session.md#connection): the launch without `--mcp`, which the **Main menu** replaces.
+- [design/testing.md](../../design/testing.md#live-tests) and [design/core/mcp-server/transports.md](../../design/core/mcp-server/transports.md): live checks choose **MCP** on the **Main menu**.
+- On 2026-12-16, in a running game, the console served MCP from the **Main menu** at `http://127.0.0.1:4320/mcp`, unchanged in `.mcp.json`. Claude Code connected and read the tech tree.

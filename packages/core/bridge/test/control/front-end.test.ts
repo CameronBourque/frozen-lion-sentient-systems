@@ -4,7 +4,7 @@
 import { describe, expect, test } from "vitest";
 import { frontEnd } from "../../src/control/front-end.js";
 
-const CONSOLE = { mcp: false, endTurnOnly: false, window: false, plain: false, config: { connection: "" } } as const;
+const CONSOLE = { endTurnOnly: false, window: false, plain: false, config: { connection: "" } } as const;
 const TERMINAL = { input: true, output: true };
 const NO_TERMINAL = { input: false, output: false };
 
@@ -40,12 +40,8 @@ describe("frontEnd", () => {
 		expect(frontEnd(NO_TERMINAL, { ...CONSOLE, endTurnOnly: true })).toEqual({ ok: true, front: { keys: false, screen: "line", exitAfterStop: true, attachAtLaunch: true, connection: "agent" } });
 	});
 
-	test.each([["no flag", CONSOLE], ["--mcp", { ...CONSOLE, mcp: true }]])("refuses a launch with no terminal, with %s", (_case, started) => {
-		expect(frontEnd(NO_TERMINAL, started)).toEqual({ ok: false, error: "The bridge has no terminal, so nobody could stop a run. Start it in a terminal" });
-	});
-
-	test("reads no keys, prints lines, and exits after a stop, with --mcp, on MCP whatever is saved", () => {
-		expect(frontEnd(TERMINAL, { ...CONSOLE, mcp: true, config: { connection: "agent" } })).toEqual({ ok: true, front: { keys: false, screen: "line", exitAfterStop: true, attachAtLaunch: true, connection: "mcp" } });
+	test("refuses a launch with no terminal and no --end-turn-only", () => {
+		expect(frontEnd(NO_TERMINAL, CONSOLE)).toEqual({ ok: false, error: "The bridge has no terminal, so nobody could stop a run. Start it in a terminal" });
 	});
 
 	test.each([TERMINAL, NO_TERMINAL])("waits for the window with --window, in a terminal or not (%o), also with --end-turn-only, on the Main menu with no connection saved", (terminal) => {

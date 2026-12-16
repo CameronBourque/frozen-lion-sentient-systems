@@ -5,7 +5,7 @@ import { describe, expect, test } from "vitest";
 import { type FrontEnd, frontEnd } from "../../src/control/front-end.js";
 import { launch } from "../../src/control/launch.js";
 
-const CONSOLE = { mcp: false, endTurnOnly: false, window: false, plain: false, config: { connection: "" } } as const;
+const CONSOLE = { endTurnOnly: false, window: false, plain: false, config: { connection: "" } } as const;
 
 // The front end for a launch that frontEnd allows.
 function allowed(terminal: boolean, started: Parameters<typeof frontEnd>[1]): FrontEnd {
@@ -56,9 +56,5 @@ describe("launch", () => {
 
 	test("with --window, only connects to the game, since the window is attached once the control API listens and starts its own runs", async () => {
 		expect(await launchSteps(true, { ...CONSOLE, endTurnOnly: true, window: true })).toEqual(["connect game"]);
-	});
-
-	test("with --mcp, is attached and waits, with no keys", async () => {
-		expect(await launchSteps(true, { ...CONSOLE, mcp: true })).toEqual(["connect game", "ready"]);
 	});
 });

@@ -28,11 +28,10 @@ export type FrontEndResult =
 // runs. It draws the full screen when the output is a terminal too, unless
 // --plain asks for lines, and prints lines when nobody reads keys, since nobody
 // could leave a menu in the pane.
-// --mcp chooses MCP, whose client plays, so no run starts again, and
-// --end-turn-only the built-in agent, whose run starts at launch. Without a
-// terminal, only --end-turn-only launches, since it spends nothing, and it
-// exits after its stop.
-export function frontEnd(terminal: { input: boolean; output: boolean }, started: { mcp: boolean; endTurnOnly: boolean; window: boolean; plain: boolean; config: Pick<Config, "connection"> }): FrontEndResult {
+// --end-turn-only chooses the built-in agent, whose run starts at launch.
+// Without a terminal, only --end-turn-only launches, since it spends nothing,
+// and it exits after its stop.
+export function frontEnd(terminal: { input: boolean; output: boolean }, started: { endTurnOnly: boolean; window: boolean; plain: boolean; config: Pick<Config, "connection"> }): FrontEndResult {
 	const saved = started.config.connection === "" ? "none" : started.config.connection;
 
 	if (started.window) {
@@ -43,8 +42,7 @@ export function frontEnd(terminal: { input: boolean; output: boolean }, started:
 		return { ok: false, error: "The bridge has no terminal, so nobody could stop a run. Start it in a terminal" };
 	}
 
-	const keys = terminal.input && !started.mcp;
-	const flagged = started.endTurnOnly ? "agent" : saved;
+	const keys = terminal.input;
 
-	return { ok: true, front: { keys, screen: keys && terminal.output && !started.plain ? "full" : "line", exitAfterStop: !keys, attachAtLaunch: true, connection: started.mcp ? "mcp" : flagged } };
+	return { ok: true, front: { keys, screen: keys && terminal.output && !started.plain ? "full" : "line", exitAfterStop: !keys, attachAtLaunch: true, connection: started.endTurnOnly ? "agent" : saved } };
 }

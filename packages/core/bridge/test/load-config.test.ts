@@ -53,7 +53,6 @@ describe("startConfig", () => {
 			ok: true,
 			config: { schemaVersion: 2, logLevel: "decisions", providers: {}, model: NO_MODEL, keepPlanSignIn: "", connection: "", mcpPort: DEFAULT_MCP_PORT, journalEntries: DEFAULT_JOURNAL_ENTRIES, limits: DEFAULT_LIMITS },
 			path: path.join(folder, CONFIG_NAME),
-			mcp: false,
 			endTurnOnly: false,
 			window: false,
 			plain: false,
@@ -108,12 +107,13 @@ describe("startConfig", () => {
 	});
 
 	test("names the options after an unknown one", () => {
-		expect(start(["--confg", "x"])).toEqual({ ok: false, error: expect.stringMatching(/--confg.*The options are --config <path>, --mcp, --window, and --plain$/s) as unknown });
+		expect(start(["--confg", "x"])).toEqual({ ok: false, error: expect.stringMatching(/--confg.*The options are --config <path>, --window, and --plain$/s) as unknown });
 	});
 
-	// The config file's turnsPerSession sets the turn count.
-	test.each([["--turns", "2"], ["--turns=2"]])("refuses %s as an unknown option", (...args) => {
-		expect(start(args)).toEqual({ ok: false, error: expect.stringMatching(/^Unknown option '--turns'.*The options are/s) as unknown });
+	// The config file's turnsPerSession sets the turn count, and the Main menu
+	// chooses MCP.
+	test.each([[["--turns", "2"], "--turns"], [["--turns=2"], "--turns"], [["--mcp"], "--mcp"]])("refuses %j as an unknown option", (args, option) => {
+		expect(start(args)).toEqual({ ok: false, error: expect.stringMatching(new RegExp(`^Unknown option '${option}'.*The options are`, "s")) as unknown });
 	});
 
 	test("reads the path in --config, from the current folder, in either form", () => {
@@ -129,15 +129,6 @@ describe("startConfig", () => {
 		writeConfig(path.join(folder, "bin", CONFIG_NAME));
 
 		expect(startConfig(runtime)).toMatchObject({ ok: true, path: path.join(folder, "bin", CONFIG_NAME) });
-	});
-
-	test("reads --mcp, with or without --config", () => {
-		writeConfig(path.join(folder, CONFIG_NAME));
-		writeConfig(path.join(folder, "my.yaml"));
-
-		expect(start()).toMatchObject({ ok: true, mcp: false });
-		expect(start(["--mcp"])).toMatchObject({ ok: true, path: path.join(folder, CONFIG_NAME), mcp: true });
-		expect(start(["--config", "my.yaml", "--mcp"])).toMatchObject({ ok: true, path: path.join(folder, "my.yaml"), mcp: true });
 	});
 
 	test("reads --window", () => {
@@ -165,11 +156,10 @@ describe("startConfig", () => {
 		expect(start(["--config", file])).toMatchObject({ ok: true, config: EXAMPLE });
 	});
 
-	test("passes --end-turn-only on, skips the missing key warning, and warns that --mcp makes it do nothing", () => {
+	test("passes --end-turn-only on, and skips the missing key warning", () => {
 		fs.writeFileSync(path.join(folder, CONFIG_NAME), "schemaVersion: 2");
 
 		expect(start(["--end-turn-only"])).toMatchObject({ ok: true, endTurnOnly: true, warnings: [] });
-		expect(start(["--end-turn-only", "--mcp"])).toMatchObject({ ok: true, endTurnOnly: true, warnings: ["--end-turn-only does nothing with --mcp, because the bridge plays no agent turns"] });
 	});
 
 	test("loads a version 1 file with its run limits as session limits, and writes it back with its comments", () => {

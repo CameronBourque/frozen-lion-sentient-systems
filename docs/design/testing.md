@@ -56,7 +56,7 @@ Scenarios run on demand, not in CI, because they need the game and cost model ca
 A live test checks a tool or the core mod in a running game. Claude Code calls the bridge's [MCP tools](core/mcp-server/tools.md), the same tools the agent loop calls, in place of a probe script.
 
 1. Load a game with the tuner on.
-2. Run `npm run mcp` at the repo root.
+2. Run `npm run dev` at the repo root, and choose **MCP** on the **Main menu**.
 3. Open Claude Code at the repo root. `.mcp.json` points it at `http://127.0.0.1:4320/mcp`, the default `mcpPort`. Claude Code asks once before it uses the server.
 
 With another `mcpPort` in the [config file](core/bridge/settings.md), change the URL in `.mcp.json` too. The status gives the [configuration](core/mcp-server/configuration.md) for the port the bridge serves. A probe script is still the way to test Lua that no tool runs yet.

@@ -49,7 +49,6 @@ The bridge uses the line console in place of the full screen in these cases:
 
 - with `--end-turn-only` and no terminal,
 - when the output isn't a terminal, such as piped output, which would hold the escape codes as text,
-- with `--mcp`, whose console reads no keys, until the console's **Main menu** chooses MCP,
 - with `--plain`, for a terminal that draws the full screen badly or a person who wants the terminal's own scrollback,
 - when the terminal is smaller than the menus need at the start: the header with every link down, the footer, and the rows the line console gives a menu with its [window](../../picker/terminal-menus.md#menus-and-questions), `MENU_ROWS`.
 

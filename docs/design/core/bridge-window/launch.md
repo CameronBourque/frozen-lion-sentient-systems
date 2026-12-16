@@ -6,7 +6,7 @@ The order the bridge launches in for every front end, and which front end starts
 
 `launch` in `src/control/launch.ts` runs the same steps for every front end, in this order:
 
-1. It connects to the game, and starts the [control API](control/control-api.md) with `--window`. The control layer already holds the front end's [connection](control/session.md#connection): the saved one, or `none`, with the console's exceptions for `--mcp` and `--end-turn-only`. With MCP, it starts the MCP server.
+1. It connects to the game, and starts the [control API](control/control-api.md) with `--window`. The control layer already holds the front end's [connection](control/session.md#connection): the saved one, or `none`, with the console's exception for `--end-turn-only`. With MCP, it starts the MCP server.
 2. It attaches the console, with `ready()`. The window is attached later, once the control API listens, as the [session](control/session.md) says.
 3. Without `--end-turn-only`, it applies the config file's [saved setup](#saved-setup) once the built-in agent is chosen, at launch or later.
 4. It starts the console's key reader, when the console reads keys. The reader shows the console's [screen](console/README.md#screens) for the connection: the **Main menu**, the picker, or the run's keys.
@@ -33,9 +33,9 @@ Without a terminal and without [`--window`](control/control-api.md), the bridge 
 
 With `--end-turn-only` and no terminal, the bridge shows no status lines, starts a run at once, and exits when the run stops: on the turn count, a game over, or the exit line, as [stopping.md](../../agents/turn-loop/stopping.md) says. Ctrl+C still quits through the signal. Scripts and live tests depend on the exit.
 
-In a terminal, the console reads keys, unless `--mcp` is given. With `--mcp`, the MCP client plays the turns, so no run starts and the keys would have nothing to start or stop.
+In a terminal, the console reads keys, with either connection. With MCP, the keys return to the **Main menu**, show **Connection help**, and quit.
 
-The console that reads keys draws the [full screen](console/full-screen/README.md) when the output is a terminal too. Otherwise the bridge prints lines with the [line console](console/README.md#fallback): with `--mcp`, with `--end-turn-only` and no terminal, with `--window`, with `--plain`, and in a terminal too small for the menus.
+The console that reads keys draws the [full screen](console/full-screen/README.md) when the output is a terminal too. Otherwise the bridge prints lines with the [line console](console/README.md#fallback): with `--end-turn-only` and no terminal, with `--window`, with `--plain`, and in a terminal too small for the menus.
 
 ## Decisions
 
@@ -51,4 +51,4 @@ The console that reads keys draws the [full screen](console/full-screen/README.m
 | `launch` decides the start at launch from `--end-turn-only`, with no field in `frontEnd` | Only `--end-turn-only` starts a run at launch, so a field would repeat the flag. The window is attached later and starts its own runs, so `launch` starts one only for a front end attached at launch |
 | Without a terminal, a stopped run still exits the bridge | Live tests and scripts wait for the exit, and nobody is there to press **Start** |
 | One rule decides both the keys and the exit after a stop | A bridge that reads no keys can't start a run again, and one that reads them must stay open for `s`. Two rules could leave a bridge open with no way to start a run |
-| With `--mcp`, the console reads no keys | No run starts with `--mcp`, so `s` and `x` would do nothing. Ctrl+C still exits |
+| No flag chooses MCP, and the console reads keys with it | The **Main menu** chooses MCP, so the console needs its keys to leave it with Esc. A flag would skip the menu and leave no way back |
