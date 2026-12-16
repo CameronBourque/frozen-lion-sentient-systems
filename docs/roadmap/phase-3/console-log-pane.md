@@ -1,17 +1,20 @@
 # Console log pane
 
-Fill the full-screen console's pane with log lines that follow the feed, and scroll back through the lines it keeps. Part of [phase 3](README.md).
+Scroll back through the lines the full-screen console's pane keeps, and count the lines above and below it. Part of [phase 3](README.md).
 
 ## Tasks
 
-1. **Fill and follow.** The pane fills its height from the bottom with the lines it keeps, with space left only when there are too few lines. At the bottom, it follows each new line. Commit: `feat(core): fill the full-screen console's pane with log lines`.
-2. **Scroll keys.** PgUp and PgDn scroll a page, and Home and End go to the oldest and newest lines. While the pane is scrolled up, new lines don't move it, and End follows the newest line again. Commit: `feat(core): scroll the full-screen console's log lines`.
-3. **Edge rows.** While lines are above the pane, its top row counts them, and while lines are below, its bottom row counts them, up to 999 and then "999+". Each row shows only when there is more. Commit: `feat(core): count the lines above and below the console's pane`.
+1. **View.** Number the pane's lines, and lay out the pane from a view that follows or holds a line's number, as [console/full-screen.md](../../design/core/bridge-window/console/full-screen.md#log-pane) describes. The view follows until a key moves it. Commit: `refactor(core): lay out the console's pane from a view of its lines`.
+2. **Scroll keys.** The key reader passes PgUp, PgDn, Home, and End to the full screen's pane before the key table, and they move the view. The footer shows `[PgUp/PgDn] Scroll` while the pane has more lines than it shows. Commit: `feat(core): scroll the full-screen console's log lines`.
+3. **Count rows.** Rows at the pane's top and bottom count the lines above and below it, up to 999 and then `999+`. Commit: `feat(core): count the lines above and below the console's pane`.
 
 ## Done when
 
-Tests cover each scroll key, a pane with too few lines, and the counts at 999 and 1000. In a running game, PgUp holds the pane still while turns play, and End follows the newest line again.
+Tests cover each scroll key, a PgDn that reaches the newest row and follows, a held line that the pane drops, a resize while scrolled up, the label with and without lines to scroll, and the counts at 999 and 1000.
+
+In a running game, PgUp holds the pane still while turns play, and End follows the newest line again.
 
 ## Record
 
-- [design/core/bridge-window/console/full-screen.md](../../design/core/bridge-window/console/full-screen.md#log-pane): filling, following, and the edge rows.
+- [design/core/bridge-window/console/full-screen.md](../../design/core/bridge-window/console/full-screen.md#log-pane): the view, the scroll keys, the count rows, and the label.
+- [design/core/bridge-window/console/keys.md](../../design/core/bridge-window/console/keys.md#status-line-and-keys): the scroll keys outside the key table.

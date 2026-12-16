@@ -15,7 +15,7 @@ The full-screen console draws the screen from top to bottom:
 `layoutScreen` in `src/control/console/layout.ts` lays out the rows from the screen and the terminal's size, so the tests check the rows with no terminal:
 
 - It gives exactly one row for each of the terminal's rows, so each draw covers the whole screen.
-- The pane shows the newest log lines from its bottom, with blank rows above when there are too few. A question's drawing starts at the pane's top instead, and is cut at its bottom.
+- The pane shows the log lines from its [view](#log-pane), from its bottom, with blank rows above when there are too few. A question's drawing starts at the pane's top instead, and is cut at its bottom.
 - The footer packs the keys into rows and breaks only between keys, so a narrow terminal gives it more rows and hides no key. A key wider than a row wraps on its own.
 - When the pane can't fit the tallest menu, `MENU_ROWS` in `src/model/menu.ts`, the rows show a warning that asks for a larger terminal in place of the layout. It names the rows the terminal needs at its width, since a narrow terminal wraps the header and the footer onto more rows.
 - Each row keeps its line's level, so the full screen colours warnings and errors as it draws them, since it writes every row to one output.
@@ -51,9 +51,31 @@ After it leaves, it prints the header's lines and the log file's path, since the
 
 ## Log pane
 
-The pane keeps the newest 1000 log lines in memory. The [log file](../../bridge/logs.md) keeps every line, so the pane drops the oldest ones.
+The pane keeps the newest 1000 log lines in memory. The [log file](../../bridge/logs.md) keeps every line, so the pane drops the oldest ones. It numbers each line as it adds it, from the bridge's start, so a number names the same line after older ones drop.
 
-PgUp and PgDn scroll it a page, and Home and End go to the oldest and newest lines it keeps. While it is scrolled up, new lines don't move it, and a row at its bottom counts the lines below. End goes back to following the newest line.
+The full screen keeps a view of the pane, since the line console leaves the scrolling to the terminal. `layoutScreen` lays out the pane from the view, which either follows or is scrolled up:
+
+- **Following.** The pane shows the newest rows, and each new line moves them up.
+- **Scrolled up.** The view holds the number of the line at the pane's bottom, and how many of that line's rows lie below the pane. New lines don't move it, and a resize wraps the lines again around the same line.
+
+The key reader passes PgUp, PgDn, Home, and End to the pane, as [keys.md](keys.md#keys-and-focus) says, and they move the view:
+
+- PgUp moves it up by the rows the pane shows lines in, so the rows above the old top row fill the pane.
+- PgDn moves it down by the same rows.
+- Home puts the oldest line it keeps at the pane's top.
+- End follows the newest line.
+
+A view that reaches the newest row follows again, so a scrolled-up view always has rows below it. When the lines fit in the pane, the keys leave it following.
+
+When the pane drops the line a view holds, the view holds the oldest line it keeps.
+
+A row at the pane's top counts the lines above it, such as `↑ 340 lines above`, and a row at its bottom counts the lines below, such as `↓ 12 lines below`. Each count stops at 999, and reads `999+` past it.
+
+A count row takes one of the pane's rows, and shows only when there are lines to count. A line cut at the pane's edge counts as shown.
+
+The footer adds `[PgUp/PgDn] Scroll` after the status's keys while the pane has more lines than it shows. The label can add a footer row, which takes a row from the pane, so the layout tries the pane with the label first.
+
+When the lines fit with it, they fit without it too, so the layout drops it. The size check counts the footer with the label.
 
 ## Screens in the pane
 
@@ -81,4 +103,10 @@ When the terminal is too narrow for every part, the header drops parts from the 
 | The exit handler leaves the screen with `fs.writeSync` | Writes to a terminal are asynchronous on Windows, and an `exit` handler runs no later write, so a `process.stdout.write` there could leave the terminal on the alternate screen |
 | An uncaught error leaves the screen before it prints | Node prints an uncaught error before the `exit` event, so the error would print on the alternate screen and leave with it |
 | The layout needs room for the tallest menu, not only for the header and the footer | A menu can open at any key, and one cut at the pane's bottom would hide its selected row. A layout that changed when a menu opened would jump |
+| A scrolled-up view holds a line's number, not its place in the pane | A full pane drops its oldest line on each new one, so a place in the kept lines would move the view by a line on each new line |
+| The view is the full screen's, not the pane's | The line console prints each line once, and the terminal scrolls it. A view in the pane would be state that the line console never reads |
+| The keys scroll by rows, and the count rows count lines | A long line wraps onto many rows, so a page of lines could pass the pane's height. Rows change with each resize, and a line is what the log file holds |
+| A view that reaches the newest row follows again | A view held at the bottom would show no lines below and still not follow, which looks like following until the next line |
+| The scroll keys are the pane's, not rows of the key table | The key table holds control calls, matched against the status's actions, and the line console reads it too. Scrolling is a view of the full screen only |
+| The footer shows one scroll label, and only while the pane has more lines than it shows | PgUp and PgDn are keys nobody guesses without a hint. A label with nothing to scroll would offer keys that do nothing, which the key table never does for its keys |
 | PgUp, PgDn, Home, and End scroll, and the mouse wheel doesn't | The wheel needs mouse reporting, which turns off the terminal's own text selection in most terminals, so nobody could copy a log line |

@@ -40,6 +40,8 @@ A table in `console.ts` holds each key with what a press does in a status. A key
 - `q` stops the run and exits, for `quit`,
 - Enter prints the status lines. It is the console's own key, with no action.
 
+PgUp, PgDn, Home, and End aren't in the table. They scroll the full screen's [log pane](full-screen.md#log-pane), which takes them before the table does, so the line console has no scroll keys.
+
 The key reader starts only once the setup at launch is applied, so the picker reads the keys alone. In a `ready` session with a setup applied, the key line in each phase is:
 
 | Phase | Key line |
