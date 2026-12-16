@@ -69,3 +69,15 @@ The bridge uses the line console with `--plain`, with no terminal or `--mcp`, an
 - The fallback and its size check are in [design/core/bridge-window/console/README.md](../../../design/core/bridge-window/console/README.md#fallback). Which console the bridge picks is in [design/core/bridge-window/launch.md](../../../design/core/bridge-window/launch.md#without-a-terminal), and `--plain` is in [design/core/bridge/settings.md](../../../design/core/bridge/settings.md).
 - On 2026-12-15, in Windows Terminal and the VS Code terminal, the full screen drew the console, and the setup menus went from one question to the next with no log lines between them.
 - In the same check, a terminal too small at the start used the line console, and so did `npm run dev -- --plain` in a large one. npm keeps a flag given before `--` for itself, so `npm run dev --plain` drew the full screen.
+
+## Console log pane
+
+Pull request: feat(core): scroll the full-screen console's log lines.
+
+It numbered the pane's lines and laid out the pane from a view that follows the newest line or holds one. PgUp, PgDn, Home, and End move the view before the key table reads a key, and a view that reaches the newest row follows again.
+
+Rows at the pane's edges count the lines above and below it, up to `999+`. The footer labels the scroll keys, Home, and End only while each acts.
+
+- The view, the scroll keys, the count rows, and the key labels are in [design/core/bridge-window/console/full-screen/log-pane.md](../../../design/core/bridge-window/console/full-screen/log-pane.md). The scroll keys outside the key table are in [design/core/bridge-window/console/keys.md](../../../design/core/bridge-window/console/keys.md#status-line-and-keys).
+- The full-screen design passed the length limit, and became the [design/core/bridge-window/console/full-screen/](../../../design/core/bridge-window/console/full-screen/README.md) folder.
+- On 2026-12-15, in a running game, PgUp held the pane still while turns played, and End followed the newest line again. The key labels came after that check, and no running game has shown them yet.
