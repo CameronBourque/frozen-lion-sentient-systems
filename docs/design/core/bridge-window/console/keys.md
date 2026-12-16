@@ -38,6 +38,7 @@ A table in `console.ts` holds each key with what a press does in a status. A key
 - `e` walks the [picker](../../picker/README.md) from the applied setup, or the saved model with none, for `setup`. **Back** keeps the setup,
 - `l` opens the **Limits** menu, and pauses the run while it is open, for `limits`,
 - `h` shows [**Connection help**](mcp-screens.md#connection-help-screen) again. It is the console's own key, with no action, and acts only with MCP,
+- Esc returns to the [**Main menu**](README.md#main-menu) with `toMainMenu()`, for `main-menu`. The action acts only in `idle`, so Esc does nothing while a run plays or is paused,
 - `q` stops the run and exits, for `quit`,
 - Enter prints the status lines. It is the line console's own key, with no action, and the table marks it so the full screen leaves it out. `statusScreen` and `readConsoleKeys` take the console that reads the keys.
 
@@ -47,12 +48,12 @@ In a `ready` session with the built-in agent and a setup applied, the key line i
 
 | Phase | Key line |
 | --- | --- |
-| `idle` | `[s] Start   [e] Setup   [l] Limits   [enter] Status   [q] Quit` |
+| `idle` | `[s] Start   [e] Setup   [l] Limits   [esc] Main menu   [enter] Status   [q] Quit` |
 | `running` | `[x] Stop   [space] Pause   [l] Limits   [enter] Status   [q] Quit` |
 | `paused` | `[x] Stop   [space] Resume   [l] Limits   [enter] Status   [q] Quit` |
 | `stopping` | `[l] Limits   [enter] Status   [q] Quit` |
 
-With no setup applied, `idle` offers no `[s] Start`. With MCP, the key line is `[h] Connection help   [enter] Status   [q] Quit`.
+With no setup applied, `idle` offers no `[s] Start`. With MCP, the key line is `[h] Connection help   [esc] Main menu   [enter] Status   [q] Quit`.
 
 While the bridge quits, no call acts, so the key line shows only `[enter] Status`. The full screen's footer shows the same keys less `[enter] Status`, so it shows none while the bridge quits.
 
@@ -85,4 +86,5 @@ The focus passes from one key reader to the next, and only one reads at a time. 
 | A label is fixed for each action, not taken from the turn or the spend | The key line prints again only when the keys change, so a label that read the turn or the spend would go stale on the screen |
 | The key reader stops while a key asks, and the question reads the keys itself | A reader that kept listening would act on the menu's keys. One reader for the session would need a focus to pass each key to, and a menu in the pane gets every key from its own reader |
 | In the picker from `e`, **Back** keeps the setup, and Ctrl+C quits | A pick that changes nothing should leave the bridge as it was. Ctrl+C means the same in every menu of the console |
+| Esc returns to the **Main menu** by the `main-menu` action | The window's **Main menu** button follows the same action, so neither front end leaves a run that plays. Esc goes back in every menu of the console, and the **Main menu** is where the console's screens start |
 | One key for each action, and one menu for every limit | The actions fit on one line of keys. The limits grow with the config file, so a menu lists them without a new key for each |

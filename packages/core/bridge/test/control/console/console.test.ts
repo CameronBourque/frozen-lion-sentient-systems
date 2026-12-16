@@ -67,7 +67,7 @@ describe("showStatus", () => {
 	});
 
 	test.each<[RunPhase, string]>([
-		["idle", "[s] Start   [e] Setup   [l] Limits   [enter] Status   [q] Quit"],
+		["idle", "[s] Start   [e] Setup   [l] Limits   [esc] Main menu   [enter] Status   [q] Quit"],
 		["running", "[x] Stop   [space] Pause   [l] Limits   [enter] Status   [q] Quit"],
 		["paused", "[x] Stop   [space] Resume   [l] Limits   [enter] Status   [q] Quit"],
 		["stopping", "[l] Limits   [enter] Status   [q] Quit"],
@@ -75,8 +75,8 @@ describe("showStatus", () => {
 		expect(lines(runStatus({ phase }))[3]).toBe(keys);
 	});
 
-	test("offers the Connection help, Enter, and Quit with MCP", () => {
-		expect(lines(runStatus({ phase: "idle", connection: "mcp" }))[3]).toBe("[h] Connection help   [enter] Status   [q] Quit");
+	test("offers the Connection help, the Main menu, Enter, and Quit with MCP", () => {
+		expect(lines(runStatus({ phase: "idle", connection: "mcp" }))[3]).toBe("[h] Connection help   [esc] Main menu   [enter] Status   [q] Quit");
 	});
 
 	test("offers only Enter while the bridge quits, since no call acts", () => {
@@ -94,7 +94,7 @@ describe("showStatus", () => {
 			"Sentient Systems   no model   idle   turn 42",
 			"Session spend: 0 tokens",
 			"",
-			"[e] Setup   [l] Limits   [enter] Status   [q] Quit",
+			"[e] Setup   [l] Limits   [esc] Main menu   [enter] Status   [q] Quit",
 		]);
 	});
 
@@ -684,6 +684,53 @@ describe("readConsoleKeys screens", () => {
 		expect(io.askConnectionHelp).toHaveBeenCalledTimes(3);
 		expect(io.control.quit).toHaveBeenCalledExactlyOnceWith("Ctrl+C was pressed");
 		expect(io.showStatus).toHaveBeenCalledOnce();
+	});
+
+	test("Esc in the Connection help at launch returns to the Main menu, which asks again", async () => {
+		const io = fakeIo("idle", undefined, undefined, undefined, { connection: "mcp" });
+
+		vi.mocked(io.askConnectionHelp).mockResolvedValueOnce("back");
+
+		const reading = readConsoleKeys(io);
+
+		await close(io, reading);
+
+		expect(io.control.toMainMenu).toHaveBeenCalledOnce();
+		expect(io.askMainMenu).toHaveBeenCalledOnce();
+	});
+
+	test("Esc in the Connection help after h goes back to the status lines, not the Main menu", async () => {
+		const io = fakeIo("idle", undefined, undefined, undefined, { connection: "mcp" });
+		const { reading } = await startReading(io);
+
+		vi.mocked(io.askConnectionHelp).mockResolvedValue("back");
+		await press(io, "h");
+		await vi.waitFor(() => expect(io.showStatus).toHaveBeenCalledOnce());
+		await close(io, reading);
+
+		expect(io.control.toMainMenu).not.toHaveBeenCalled();
+		expect(io.askMainMenu).not.toHaveBeenCalled();
+	});
+
+	test.each(["agent", "mcp"] as const)("Esc while idle with the %s connection returns to the Main menu, which asks again", async (connection) => {
+		const io = fakeIo("idle", undefined, undefined, undefined, { connection, chooses: connection });
+		const { reading } = await startReading(io);
+
+		await press(io, "escape");
+		await vi.waitFor(() => expect(io.askMainMenu).toHaveBeenCalledOnce());
+		await close(io, reading);
+
+		expect(io.control.toMainMenu).toHaveBeenCalledOnce();
+	});
+
+	test.each(["running", "paused"] as const)("Esc does nothing while a run is %s", async (phase) => {
+		const io = fakeIo(phase);
+		const { reading } = await startReading(io);
+
+		await press(io, "escape");
+		await close(io, reading);
+
+		expect(io.control.toMainMenu).not.toHaveBeenCalled();
 	});
 
 	test("h does nothing with the built-in agent", async () => {

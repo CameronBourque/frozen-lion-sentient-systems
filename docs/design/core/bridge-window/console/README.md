@@ -31,6 +31,8 @@ The console shows what the [connection](../control/session.md#connection) in the
 - **`agent`.** It shows the log lines and the run's [keys](keys.md). With no setup applied, it first waits for the [saved setup](../launch.md#saved-setup), then walks the [picker](../../picker/menus.md) if none was applied. **Back**, or Esc in **Run mode**, returns to the **Main menu** with `toMainMenu()`.
 - **`mcp`.** When the connection becomes MCP, it shows [**Connection help**](mcp-screens.md#connection-help-screen), then the log lines and the keys that act.
 
+Esc returns to the **Main menu** from the run's screen while no run plays, and from MCP's log screen, as [keys.md](keys.md) says.
+
 The **Main menu** and the picker are questions that the key reader asks itself, so they read the keys alone, as [keys and focus](keys.md#keys-and-focus) says.
 
 ## Main menu

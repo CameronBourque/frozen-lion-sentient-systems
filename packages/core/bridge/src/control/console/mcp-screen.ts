@@ -11,14 +11,14 @@ import type { Control } from "../runs.js";
 // The row that Left and Right change.
 type McpRow = "fileType" | "shape";
 
-// How the screen ended: Enter, once the user is done, or Ctrl+C.
-export type ConnectionHelpOutcome = "done" | "interrupted";
+// How the screen ended: Enter, once the user is done, Esc, or Ctrl+C.
+export type ConnectionHelpOutcome = "done" | "back" | "interrupted";
 
 // The keys that act on each row, for the heading.
 const HINTS = {
-	fileType: "Left and Right pick the file type, Enter when you're done",
-	fileTypeAndShape: "Left and Right pick the file type, Down the shape, Enter when you're done",
-	shape: "Left and Right pick the shape, Up the file type, Enter when you're done",
+	fileType: "Left and Right pick the file type, Enter when you're done, Esc to go back",
+	fileTypeAndShape: "Left and Right pick the file type, Down the shape, Enter when you're done, Esc to go back",
+	shape: "Left and Right pick the shape, Up the file type, Enter when you're done, Esc to go back",
 };
 
 // The shape row shows only for a file type with more than one shape, so the
@@ -33,7 +33,7 @@ const marker = (shown: boolean): string => shown ? ">" : " ";
 // the terminal pastes as it is.
 function mcpLines(server: McpServerState, choice: McpChoice, row: McpRow): string[] {
 	if (server.state !== "serving") {
-		return ["Connection help (Enter when you're done)", mcpStateNote(server)];
+		return ["Connection help (Enter when you're done, Esc to go back)", mcpStateNote(server)];
 	}
 
 	const { configurations } = server;
@@ -105,6 +105,10 @@ export function askConnectionHelp(terminal: Terminal, control: Pick<Control, "st
 
 			if (name === "return") {
 				return "done";
+			}
+
+			if (name === "escape") {
+				return "back";
 			}
 
 			if (now.state !== "serving") {

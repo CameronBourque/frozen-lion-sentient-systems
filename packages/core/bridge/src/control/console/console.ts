@@ -114,9 +114,9 @@ async function editSetup(io: ConsoleIo): Promise<void> {
 	}
 }
 
-// Enter shows the log lines again, and prints the status lines in the line
-// console, since the Connection help changed no status. Ctrl+C means what it
-// means anywhere else in the console.
+// Enter and Esc both show the log lines again, where h was pressed, and print
+// the status lines in the line console, since the Connection help changed no
+// status. Ctrl+C means what it means anywhere else in the console.
 async function showConnectionHelp(io: ConsoleIo): Promise<void> {
 	if (await io.askConnectionHelp() === "interrupted") {
 		interrupt(io);
@@ -155,6 +155,7 @@ const KEYS: { key: string; shown?: string; only?: ConsoleScreen; acts: (status: 
 	{ key: "e", acts: onAction({ action: "setup", label: "Setup", press: editSetup }) },
 	{ key: "l", acts: onAction({ action: "limits", label: "Limits", press: showLimits }) },
 	{ key: "h", acts: ({ session, connection }) => session === "ready" && connection === "mcp" ? { label: "Connection help", press: showConnectionHelp } : undefined },
+	{ key: "escape", shown: "esc", acts: onAction({ action: "main-menu", label: "Main menu", press: ({ control }) => void control.toMainMenu() }) },
 	{ key: "return", shown: "enter", only: "line", acts: () => ({ label: "Status", press: ({ showStatus }) => showStatus() }) },
 	{ key: "q", acts: onAction({ action: "quit", label: "Quit", press: ({ control }) => void control.quit("q was pressed") }) },
 	{ key: "ctrl+c", acts: () => ({ press: interrupt }) },
@@ -314,8 +315,17 @@ async function setUpAgent(io: ConsoleIo): Promise<ScreenStep> {
 
 // Enter leaves the Connection help for the log lines. It asks nothing that
 // changes the status, so the status lines print as they would with no question.
+// Esc goes back to the Main menu, which the connection came from.
 async function connectionHelp(io: ConsoleIo): Promise<ScreenStep> {
-	if (await io.askConnectionHelp() === "interrupted") {
+	const outcome = await io.askConnectionHelp();
+
+	if (outcome === "back") {
+		io.control.toMainMenu();
+
+		return "asked";
+	}
+
+	if (outcome === "interrupted") {
 		interrupt(io);
 	}
 

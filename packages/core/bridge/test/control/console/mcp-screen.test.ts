@@ -61,7 +61,7 @@ describe("askConnectionHelp", () => {
 
 		expect(await asked).toBe("done");
 		expect(shown()).toEqual([
-			"Connection help (Left and Right pick the file type, Down the shape, Enter when you're done)",
+			"Connection help (Left and Right pick the file type, Down the shape, Enter when you're done, Esc to go back)",
 			"Paste the text below into your MCP client's settings.",
 			"> File type   [JSON]   TOML   YAML",
 			"  Shape       mcpServers, type \"http\"   (1 of 7)",
@@ -79,7 +79,7 @@ describe("askConnectionHelp", () => {
 
 		await press("right");
 		expect(shown().slice(0, 4)).toEqual([
-			"Connection help (Left and Right pick the file type, Enter when you're done)",
+			"Connection help (Left and Right pick the file type, Enter when you're done, Esc to go back)",
 			"Paste the text below into your MCP client's settings.",
 			"> File type   JSON   [TOML]   YAML",
 			"Read by Codex CLI",
@@ -99,7 +99,7 @@ describe("askConnectionHelp", () => {
 		await press("down");
 		await press("right");
 		expect(shown().slice(0, 5)).toEqual([
-			"Connection help (Left and Right pick the shape, Up the file type, Enter when you're done)",
+			"Connection help (Left and Right pick the shape, Up the file type, Enter when you're done, Esc to go back)",
 			"Paste the text below into your MCP client's settings.",
 			"  File type   [JSON]   TOML   YAML",
 			"> Shape       mcpServers, serverUrl   (2 of 7)",
@@ -145,7 +145,7 @@ describe("askConnectionHelp", () => {
 	test("shows the state's sentence until the server serves, and draws again only when the state changes", async () => {
 		const { asked, press, shown, draws, serve, stop } = screen({ state: "starting" });
 
-		expect(shown()).toEqual(["Connection help (Enter when you're done)", "The MCP server is starting."]);
+		expect(shown()).toEqual(["Connection help (Enter when you're done, Esc to go back)", "The MCP server is starting."]);
 
 		await press("right");
 		serve({ state: "starting" });
@@ -159,6 +159,14 @@ describe("askConnectionHelp", () => {
 		await asked;
 
 		expect(stop).toHaveBeenCalledOnce();
+	});
+
+	test("ends as back on Esc", async () => {
+		const { asked, press } = screen();
+
+		await press("escape");
+
+		expect(await asked).toBe("back");
 	});
 
 	test("says why a server failed", async () => {
