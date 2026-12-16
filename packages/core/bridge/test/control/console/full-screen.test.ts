@@ -194,6 +194,56 @@ describe("openFullScreen", () => {
 		expect(rows()).toEqual([...HEADER, ...blank(MENU_ROWS - 2), "one", "two", KEYS]);
 	});
 
+	test("takes PgUp, PgDn, Home, and End, and no other key", () => {
+		const { screen } = opened();
+
+		expect(["pageup", "pagedown", "home", "end"].map((name) => typeof screen.paneKey(name))).toEqual(Array<string>(4).fill("function"));
+		expect(screen.paneKey("q")).toBeUndefined();
+	});
+
+	test("PgUp holds the lines still as new ones come, with the scroll label after the keys and the counts at the pane's edges, and End follows again", () => {
+		const lines = Array.from({ length: 20 }, (_, index) => `${index}`);
+		const { screen, pane, rows } = opened(lines);
+		// The pane's rows, between the header and the footer's two rows.
+		const paneRows = (): string[] => rows().slice(HEADER.length, -2);
+
+		expect(rows().slice(-2)).toEqual([KEYS, "[pgup/pgdn] Scroll   [home] Oldest"]);
+		expect(paneRows()).toEqual(["↑ 14 lines above", ...lines.slice(14)]);
+
+		screen.paneKey("pageup")?.();
+		pane.add("new");
+		expect(paneRows()).toEqual(["↑ 9 lines above", ...lines.slice(9, 14), "↓ 7 lines below"]);
+		expect(rows().at(-1)).toBe("[pgup/pgdn] Scroll   [home] Oldest   [end] Newest");
+
+		screen.paneKey("end")?.();
+		expect(paneRows().at(-1)).toBe("new");
+	});
+
+	test("keeps the lines' view under a question's drawing", () => {
+		const lines = Array.from({ length: 20 }, (_, index) => `${index}`);
+		const { screen, rows } = opened(lines);
+
+		const drawing = screen.drawing();
+
+		screen.paneKey("home")?.();
+		drawing.draw(["Limits"]);
+		expect(rows()[2]).toBe("Limits");
+
+		drawing.close();
+		screen.showLog();
+		expect(rows()[2]).toBe("0");
+	});
+
+	test("moves nothing while the terminal is too small for the pane", () => {
+		const lines = Array.from({ length: 20 }, (_, index) => `${index}`);
+		const { screen, resize, rows } = opened(lines);
+
+		resize(ROWS - 1);
+		screen.paneKey("home")?.();
+		resize(ROWS);
+		expect(rows()[2]).toBe("↑ 14 lines above");
+	});
+
 	test("leaves the screen once, at once, and draws nothing after", () => {
 		const { screen, pane, change, resize, written, atExit } = opened();
 		const drawing = screen.drawing();

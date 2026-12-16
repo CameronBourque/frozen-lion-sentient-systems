@@ -14,5 +14,5 @@ Tests cover keys that reach the screen and not the footer, and a menu with more 
 
 ## Record
 
-- [design/core/bridge-window/console/full-screen.md](../../design/core/bridge-window/console/full-screen.md#screens-in-the-pane): the screens in the pane and the focus.
+- [design/core/bridge-window/console/full-screen/layout.md](../../design/core/bridge-window/console/full-screen/layout.md#screens-in-the-pane): the screens in the pane and the focus.
 - [design/core/bridge-window/console/limits-menu.md](../../design/core/bridge-window/console/limits-menu.md#held-output): held output only in the line console.

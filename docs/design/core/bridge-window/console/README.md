@@ -6,14 +6,14 @@ How the console drives the bridge from a terminal, through the same control laye
 | --- | --- |
 | [keys.md](keys.md) | The status line, the keys, and the focus that passes each key on |
 | [limits-menu.md](limits-menu.md) | The **Limits** menu, and the lines the line console holds while a menu asks |
-| [full-screen.md](full-screen.md) | The full screen: its layout, the menus in its pane, the terminal it takes over, its log pane, and its header |
+| [full-screen/](full-screen/README.md) | The full screen: its layout, the menus in its pane, its log pane, its header, and the terminal it takes over |
 
 ## Screen
 
 The console draws one screen from two sources:
 
 - the control layer's status, which gives the header and the footer,
-- the pane, `ConsolePane` in `src/control/console/pane.ts`, which keeps the log lines with their levels.
+- the pane, `ConsolePane` in `src/control/console/pane.ts`, which keeps the log lines with their levels and numbers.
 
 The logger writes each console line to the pane from the bridge's start, so the pane holds the lines from before the console starts too. Two renderers draw the screen:
 
@@ -43,7 +43,7 @@ A terminal that shrinks below that size during a run shows a line that asks for 
 | Decision | Reason |
 | --- | --- |
 | One screen, drawn by two renderers | The full-screen console and the line console show the same header, lines, and keys. Keys or menus kept in each would drift, so `--plain` could offer a key the full screen doesn't |
-| The screen's status comes from the control layer, and only the log lines are kept in the console | The control layer already holds the status and announces each change. A copy could fall out of step, and the header lays out its parts at the terminal's width, so lines formatted ahead don't fit |
+| The screen's status comes from the control layer, not from a copy in the console | The control layer already holds the status and announces each change. A copy could fall out of step, and the header lays out its parts at the terminal's width, so lines formatted ahead don't fit |
 | The bridge draws the screen itself with ANSI escape codes, with no TUI library | Ink renders with React, which the CommonJS executable bundle would carry for one screen. blessed is unmaintained. The layout is one pure function, small to write and test |
 | The line console stays as the fallback | A run with no terminal, such as a script or a piped output, has no screen to draw on. `--plain` keeps a way out for a terminal that draws the full screen badly |
 | A terminal that shrinks keeps the full-screen console | Switching renderers mid-run would move the log lines from the pane into the normal screen, or lose them. A line that asks for a larger terminal is enough until it grows |

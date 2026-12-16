@@ -2,21 +2,21 @@ import { describe, expect, test, vi } from "vitest";
 import { createPane } from "../../../src/control/console/pane.js";
 
 describe("createPane", () => {
-	test("keeps each line with its level, oldest first, at the log level by default", () => {
+	test("keeps each line with its number and level, oldest first, at the log level by default", () => {
 		const pane = createPane();
 
 		pane.add("first");
 		pane.add("second", "warn");
 
-		expect(pane.lines()).toEqual([{ text: "first", level: "log" }, { text: "second", level: "warn" }]);
+		expect(pane.lines()).toEqual([{ number: 0, text: "first", level: "log" }, { number: 1, text: "second", level: "warn" }]);
 	});
 
-	test("drops the oldest line past its cap", () => {
+	test("drops the oldest line past its cap, and numbers the next lines on from the dropped ones", () => {
 		const pane = createPane(2);
 
 		["a", "b", "c"].forEach((text) => pane.add(text));
 
-		expect(pane.lines().map(({ text }) => text)).toEqual(["b", "c"]);
+		expect(pane.lines()).toEqual([{ number: 1, text: "b", level: "log" }, { number: 2, text: "c", level: "log" }]);
 	});
 
 	test("keeps 1000 lines by default", () => {
@@ -37,6 +37,6 @@ describe("createPane", () => {
 		stop();
 		pane.add("unseen");
 
-		expect(listener).toHaveBeenCalledExactlyOnceWith({ text: "seen", level: "error" });
+		expect(listener).toHaveBeenCalledExactlyOnceWith({ number: 0, text: "seen", level: "error" });
 	});
 });

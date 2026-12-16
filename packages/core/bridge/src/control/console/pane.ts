@@ -7,7 +7,10 @@ import type { ConsoleLevel } from "../../console-output.js";
 // The log file keeps every line, so the pane keeps only the newest ones.
 const PANE_LINES = 1000;
 
+// number counts the lines from the bridge's start, so it names the same line
+// once older ones drop.
 export interface PaneLine {
+	number: number;
 	text: string;
 	level: ConsoleLevel;
 }
@@ -24,10 +27,13 @@ export interface ConsolePane {
 export function createPane(cap = PANE_LINES): ConsolePane {
 	const kept: PaneLine[] = [];
 	const listeners = new Set<(line: PaneLine) => void>();
+	let added = 0;
 
 	return {
 		add: (text, level = "log") => {
-			const line = { text, level };
+			const line = { number: added, text, level };
+
+			added += 1;
 
 			kept.push(line);
 

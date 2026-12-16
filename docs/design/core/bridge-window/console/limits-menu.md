@@ -45,7 +45,7 @@ A menu draws over its last drawing, so a line printed while it asks would break 
 
 Its log lines and status lines would print over the menu.
 
-`consoleOutput` in `src/console-output.ts` prints every console line that isn't a menu's own drawing: the logger's lines, which come from the [pane](README.md#screen), and the status lines. The line console's [drawing](full-screen.md#drawing) holds it while a menu asks, and the lines it holds print in order once the menu closes.
+`consoleOutput` in `src/console-output.ts` prints every console line that isn't a menu's own drawing: the logger's lines, which come from the [pane](README.md#screen), and the status lines. The line console's [drawing](full-screen/layout.md#drawing) holds it while a menu asks, and the lines it holds print in order once the menu closes.
 
 - **What it holds.** Only the console. The logger still writes each record to the log file and to its record listeners as it happens, so the file and the bridge window see no wait.
 - **Streams.** Each line keeps its console call, so held errors and warnings still go to stderr.

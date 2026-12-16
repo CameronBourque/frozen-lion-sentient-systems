@@ -1,14 +1,15 @@
 // The console drawn on the terminal's whole screen: the header, the pane, and
 // the footer, drawn whole again on each change.
-// docs/design/core/bridge-window/console/full-screen.md has the design.
+// docs/design/core/bridge-window/console/full-screen/README.md has the design.
 
 import fs from "node:fs";
 import type { ConsoleLevel } from "../../console-output.js";
 import type { Drawing } from "../../model/menu.js";
 import type { Control } from "../runs.js";
 import { statusScreen } from "./console.js";
-import { type PaneBody, type ScreenSize, layoutScreen, rowsNeeded } from "./layout.js";
-import type { ConsolePane, PaneLine } from "./pane.js";
+import { type Screen, type ScreenSize, layoutScreen, paneHeight, rowsNeeded } from "./layout.js";
+import type { ConsolePane } from "./pane.js";
+import { FOLLOW, PANE_KEYS, type PaneView, type ScreenRow, moveView } from "./pane-view.js";
 
 // The alternate screen with the cursor hidden, as a full-screen program such
 // as vim uses, and back.
@@ -34,7 +35,9 @@ export interface ScreenOutput {
 }
 
 // drawing opens a question's drawing in the pane. showLog gives the pane back
-// to the log lines, once the console's keys are read again. leave gives the
+// to the log lines, once the console's keys are read again. paneKey gives
+// what a press of the key does in the pane, or undefined for a key the pane
+// doesn't take. leave gives the
 // terminal its normal screen back, once. close leaves too, then prints the
 // last status lines and the lines after, once, since the alternate screen
 // took the log lines with it. An uncaught error leaves first, so its message
@@ -42,6 +45,7 @@ export interface ScreenOutput {
 export interface FullScreen {
 	drawing: () => Drawing;
 	showLog: () => void;
+	paneKey: (name: string) => (() => void) | undefined;
 	leave: () => void;
 	close: (after: string[]) => void;
 }
@@ -66,12 +70,12 @@ export function processScreenOutput(): ScreenOutput {
 	};
 }
 
-const coloured = ({ text, level }: PaneLine): string => COLOURS[level] === "" ? text : `${COLOURS[level]}${text}\x1b[39m`;
+const coloured = ({ text, level }: ScreenRow): string => COLOURS[level] === "" ? text : `${COLOURS[level]}${text}\x1b[39m`;
 
 // Each row goes to its own line, cleared first, so a shorter row leaves none
 // of the last draw behind, and no row ends in a line break that would scroll
 // the screen.
-const screenText = (rows: PaneLine[]): string => rows.map((row, index) => `\x1b[${index + 1};1H\x1b[2K${coloured(row)}`).join("");
+const screenText = (rows: ScreenRow[]): string => rows.map((row, index) => `\x1b[${index + 1};1H\x1b[2K${coloured(row)}`).join("");
 
 // Enters the alternate screen and draws the pane's log lines, the status's
 // header, and its keys, again on each new line, status change, and resize. A
@@ -92,6 +96,14 @@ export function openFullScreen(pane: Pick<ConsolePane, "lines" | "onLine">, cont
 	let shown: { lines: string[] } | undefined;
 	let open = true;
 	let closed = false;
+	// The log lines' view, which holds while a drawing takes the pane.
+	let view: PaneView = FOLLOW;
+
+	const screenNow = (): Screen => {
+		const { header, keys } = statusScreen(control.status());
+
+		return shown === undefined ? { header, keys, body: { kind: "log", lines: pane.lines(), view } } : { header, keys: [], body: { kind: "drawing", lines: shown.lines } };
+	};
 
 	// A question can still draw once the screen is left, while the bridge
 	// exits.
@@ -100,10 +112,7 @@ export function openFullScreen(pane: Pick<ConsolePane, "lines" | "onLine">, cont
 			return;
 		}
 
-		const { header, keys } = statusScreen(control.status());
-		const body: PaneBody = shown === undefined ? { kind: "log", lines: pane.lines() } : { kind: "drawing", lines: shown.lines };
-
-		output.write(screenText(layoutScreen({ header, keys: shown === undefined ? keys : [], body }, output.size())));
+		output.write(screenText(layoutScreen(screenNow(), output.size())));
 	};
 
 	const stops = [pane.onLine(draw), control.onStatus(draw), output.onResize(draw)];
@@ -149,6 +158,17 @@ export function openFullScreen(pane: Pick<ConsolePane, "lines" | "onLine">, cont
 		showLog: () => {
 			shown = drawings.at(-1);
 			draw();
+		},
+		// A page is the rows the pane shows now, at the terminal's size now.
+		paneKey: (name) => {
+			const move = PANE_KEYS.get(name);
+
+			return move === undefined ? undefined : () => {
+				const size = output.size();
+
+				view = moveView(pane.lines(), view, move, size.columns, paneHeight(screenNow(), size));
+				draw();
+			};
 		},
 		leave,
 		close: (after) => {

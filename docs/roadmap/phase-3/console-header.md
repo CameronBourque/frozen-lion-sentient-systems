@@ -17,4 +17,4 @@ Tests cover the header at several widths, in each run mode, with limits set and 
 
 ## Record
 
-- [design/core/bridge-window/console/full-screen.md](../../design/core/bridge-window/console/full-screen.md#header): the header.
+- [design/core/bridge-window/console/full-screen/layout.md](../../design/core/bridge-window/console/full-screen/layout.md#header): the header.
