@@ -4,7 +4,7 @@ The console's status line and keys, and how a key press reaches the control laye
 
 ## Status line and keys
 
-The console runs the same [control layer](../control/README.md), so it does what the window does. When the bridge starts in a terminal, it runs the picker, then shows a status line and the keys, and waits idle for `s`, as the [launch order](../launch.md#order) says:
+The console runs the same [control layer](../control/README.md), so it does what the window does. With the built-in agent and a setup applied, it shows a status line and the keys, and waits idle for `s`, as the [launch order](../launch.md#order) says:
 
 ```
 Sentient Systems   claude-opus-5-5   running   turn 42   7 of 10 turns
@@ -28,7 +28,7 @@ The two lines lay out the parts of the [status summary](../control/status-summar
 - The status line shows the agents, the phase, and the turn. It shows the turns played against the [turn count](../control/limits.md#session-count) only when a turn count is set.
 - The spend line shows the tokens and the cost parts. Each part shows its session limit when one is set, and "(limit reached)" once the spend reaches it.
 
-Once the setup at launch is applied, `readConsoleKeys` prints the status lines, since nothing else changes while the run waits. It then reads the keys in raw mode with `readKeys` in `src/model/menu.ts`, which the picker's menus read with too.
+`readConsoleKeys` prints the status lines before its first read, since nothing else changes while the run waits. Before each read, it asks the [screen](README.md#screens) for the connection. It reads the keys in raw mode with `readKeys` in `src/model/menu.ts`, which the picker's menus read with too.
 
 A table in `console.ts` holds each key with what a press does in a status. A key for a control call acts while its [action](../control/actions.md) in the status's `actions` acts. The key line lists the keys that act and have a label, and the key reader passes over any other key:
 
@@ -37,21 +37,25 @@ A table in `console.ts` holds each key with what a press does in a status. A key
 - Space [pauses](../../../agents/turn-loop/stopping.md#pause) a run that plays, and resumes a paused one, for `pause` and `resume`. It acts as the first of the two that acts, so its label reads **Pause**, or **Resume** while the run is paused,
 - `e` walks the [picker](../../picker/README.md) from the applied setup, or the saved model with none, for `setup`. **Back** keeps the setup,
 - `l` opens the **Limits** menu, and pauses the run while it is open, for `limits`,
+- `h` shows [**Connection help**](mcp-screens.md#connection-help-screen) again. It is the console's own key, with no action, and acts only with MCP,
+- Esc returns to the [**Main menu**](README.md#main-menu) with `toMainMenu()`, for `main-menu`. The action acts only in `idle`, so Esc does nothing while a run plays or is paused,
 - `q` stops the run and exits, for `quit`,
 - Enter prints the status lines. It is the line console's own key, with no action, and the table marks it so the full screen leaves it out. `statusScreen` and `readConsoleKeys` take the console that reads the keys.
 
 PgUp, PgDn, Home, and End aren't in the table. They scroll the full screen's [log pane](full-screen/log-pane.md), which takes them before the table does, so the line console has no scroll keys.
 
-The key reader starts only once the setup at launch is applied, so the picker reads the keys alone. In a `ready` session with a setup applied, the key line in each phase is:
+In a `ready` session with the built-in agent and a setup applied, the key line in each phase is:
 
 | Phase | Key line |
 | --- | --- |
-| `idle` | `[s] Start   [e] Setup   [l] Limits   [enter] Status   [q] Quit` |
+| `idle` | `[s] Start   [e] Setup   [l] Limits   [esc] Main menu   [enter] Status   [q] Quit` |
 | `running` | `[x] Stop   [space] Pause   [l] Limits   [enter] Status   [q] Quit` |
 | `paused` | `[x] Stop   [space] Resume   [l] Limits   [enter] Status   [q] Quit` |
 | `stopping` | `[l] Limits   [enter] Status   [q] Quit` |
 
-With no setup applied, `idle` offers no `[s] Start`. While the bridge quits, no call acts, so the key line shows only `[enter] Status`. The full screen's footer shows the same keys less `[enter] Status`, so it shows none while the bridge quits.
+With no setup applied, `idle` offers no `[s] Start`. With MCP, the key line is `[h] Connection help   [esc] Main menu   [enter] Status   [q] Quit`.
+
+While the bridge quits, no call acts, so the key line shows only `[enter] Status`. The full screen's footer shows the same keys less `[enter] Status`, so it shows none while the bridge quits.
 
 `s`, `e`, and `l` wait for their call, so no key acts during the start's resync, and the picker or menu they ask reads the keys alone. Ctrl+C in either means what it means in the console. The other keys don't wait, so a stop in progress still takes `q` and Ctrl+C.
 
@@ -63,6 +67,7 @@ Once the console reads keys, [raw mode](../../picker/terminal-menus.md#raw-mode)
 
 The focus passes from one key reader to the next, and only one reads at a time. `readKeys` in `src/model/menu.ts` reads until its reader returns a result, so the reader that waits has every key:
 
+- **Screen.** Before each read, `readConsoleKeys` asks the **Main menu** with no connection, and the picker with the built-in agent and no setup, as the console's [screens](README.md#screens) say. Each reads the keys with its own `readKeys` until it is answered.
 - **Console.** `readConsoleKeys` reads while no question asks. The full screen's [log pane](full-screen/log-pane.md) takes PgUp, PgDn, Home, and End first, through `paneKey`, and the key table takes the rest.
 - **Question.** `s`, `e`, and `l` wait for their call, so the console stops reading while the call runs. Each menu and text question that the call asks reads the keys with its own `readKeys` until it is answered.
 - **Back.** Once the call ends, the console reads again. Before each read, `focusKeys` gives the full screen's pane back to the log lines, with `showLog`.
@@ -77,8 +82,9 @@ The focus passes from one key reader to the next, and only one reads at a time. 
 | One key pauses and resumes, with the label of the action that acts | A pause and a resume never act at once, so one key covers both and the line stays short. The label names what the next press does, so the key line never offers a pause to a paused run |
 | The keys are one table of key, label, and call | The key line and the key reader read the same rows, so the line never offers a key that does nothing, and a new key is one row |
 | A key for a call acts by the status's `actions`, not by phases of its own | The control layer refuses a call by the same rule, so the key line, the key reader, and the window's buttons never disagree with the call. A phase list in the console could drift |
-| The key reader and the status lines start once the setup at launch is applied | The picker reads the keys alone, so the console needs no phase of its own to hide its keys, and no key line prints above the picker |
+| The key reader asks the **Main menu** and the picker itself, before each read | Each question reads the keys alone, so the console needs no phase of its own to hide its keys, and no key line prints above the menu |
 | A label is fixed for each action, not taken from the turn or the spend | The key line prints again only when the keys change, so a label that read the turn or the spend would go stale on the screen |
 | The key reader stops while a key asks, and the question reads the keys itself | A reader that kept listening would act on the menu's keys. One reader for the session would need a focus to pass each key to, and a menu in the pane gets every key from its own reader |
 | In the picker from `e`, **Back** keeps the setup, and Ctrl+C quits | A pick that changes nothing should leave the bridge as it was. Ctrl+C means the same in every menu of the console |
+| Esc returns to the **Main menu** by the `main-menu` action | The window's **Main menu** button follows the same action, so neither front end leaves a run that plays. Esc goes back in every menu of the console, and the **Main menu** is where the console's screens start |
 | One key for each action, and one menu for every limit | The actions fit on one line of keys. The limits grow with the config file, so a menu lists them without a new key for each |

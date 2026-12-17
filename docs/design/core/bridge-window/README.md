@@ -7,7 +7,7 @@ How you set up, start, stop, and watch an agent in a window instead of a termina
 | [control/](control/README.md) | The control layer that the window and the console share: the session, the actions, runs, the setup, the limits, and the localhost API that serves it to the window |
 | [page/](page/README.md) | What the window's page shows: the screens and the **Main menu**, the header, the feed, and the sidebar and its frames |
 | [launch.md](launch.md) | The order the bridge launches in, and which front end starts a run at once or exits after a stop |
-| [console/](console/README.md) | The console in a terminal: one screen of status, log lines, and keys, drawn on the full screen or printed as lines, its keys, its **Limits** menu, and the fallback to the line console |
+| [console/](console/README.md) | The console in a terminal: one screen of status, log lines, and keys, drawn on the full screen or printed as lines, its screens and **Main menu**, its keys, its **Limits** menu, and the fallback to the line console |
 
 ## Parts
 
@@ -63,4 +63,4 @@ The window opens at 960 by 640 pixels, with room for a header above the [sidebar
 | CI builds the release app, not the debug app | `cargo test` already compiles and links the debug app. Only the release build has the LTO profile and the Windows subsystem that ship. A warm release build took 1 minute 46 seconds on 2026-12-11, most of it the LTO link |
 | The Rust tests sit in `src-tauri/test/` and load with `#[path]` | It matches the bridge's `test/` beside `src/`. A test file is a child module, so it reaches private functions and nothing turns public for a test. Cargo's `tests/` sees only a library's public items, and the app is a binary |
 | The Rust code has no coverage gate | Most of it calls Tauri and the sidecar, which a test can't run without the app and the bridge. The tests cover the parsing and the arguments, and the local app run covers the rest |
-| The installer and the bare executable both ship | Most users want the window. The console in a terminal, live tests, and `--mcp` need no window and no Rust |
+| The installer and the bare executable both ship | Most users want the window. The console in a terminal and live tests need no window and no Rust |

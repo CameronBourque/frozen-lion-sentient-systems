@@ -9,7 +9,6 @@
   },
   "scripts": {
     "dev": "tsx src/main.ts --config ../../../tmp/sentient-systems.yaml",
-    "mcp": "tsx src/main.ts --config ../../../tmp/sentient-systems.yaml --mcp",
     "state": "tsx scripts/state.ts",
     "ask": "tsx scripts/ask.ts --config ../../../tmp/sentient-systems.yaml",
     "evaluate": "tsx scripts/evaluate.ts",

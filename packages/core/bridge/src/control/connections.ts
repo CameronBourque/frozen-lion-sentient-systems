@@ -1,8 +1,8 @@
-// Each connection's name, what plays its turns, and its switch, for the Main
-// menu and the Connection frame.
+// Each connection's name, what plays its turns, and its switch, for both
+// front ends' Main menu and the window's Connection frame.
 // docs/design/core/bridge-window/page/screens.md has the design.
 
-import type { ConnectionKind } from "../../../bridge/src/config.js";
+import type { ConnectionKind } from "../config.js";
 
 interface ConnectionChoice {
 	kind: ConnectionKind;

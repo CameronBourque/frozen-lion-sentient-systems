@@ -15,7 +15,7 @@ Which control calls act now, and the reason for each one that doesn't. Part of t
 - A switch of the connection waits for both, so a check or a sign-in never ends on a connection other than the one it started on.
 - While the session is `launching`, only `quit` acts, so a closed stdin or a control API that can't start still stops the bridge. While it is `quitting`, nothing acts, and a second `quit()` resolves with the first.
 - The bridge's own stops, from a quit, the turn count, a turn, and the game's end, read only the phase, so a quit stops the run after it sets the session.
-- `actions` covers only the calls. The console's Enter and Ctrl+C keys aren't calls, and stay the console's own.
+- `actions` covers only the calls. The console's Enter, `h`, and Ctrl+C keys aren't calls, and stay the console's own.
 
 ## Decisions
 

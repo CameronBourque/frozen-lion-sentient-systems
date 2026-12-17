@@ -1,23 +1,13 @@
-// The sidebar's MCP configuration frame: the MCP server's state, and the text
+// The sidebar's MCP connection help frame: the MCP server's state, and the text
 // to paste into a client, by file type and shape, with Copy.
 // docs/design/core/bridge-window/page/frames.md has the design.
 
-import type { McpServerState } from "../../../bridge/src/control/mcp-server.js";
+import { chosenIn, firstMcpChoice, mcpStateNote } from "../../../bridge/src/control/mcp-choice.js";
 import type { RunStatus } from "../../../bridge/src/control/runs.js";
 import type { McpConfiguration } from "../../../bridge/src/mcp/configuration.js";
 import type { SidebarFrame } from "./sidebar.js";
 
 type Copy = (text: string) => Promise<void>;
-
-// The sentence for each state but serving, which shows the configuration.
-function stateNote(server: McpServerState): string {
-	switch (server.state) {
-		case "off": return "The MCP server is off.";
-		case "starting": return "The MCP server is starting.";
-		case "failed": return `The MCP server couldn't start: ${server.reason}. To try again, go back to the Main menu, then choose MCP.`;
-		case "serving": return "";
-	}
-}
 
 function element<K extends keyof HTMLElementTagNameMap>(document: Document, tag: K, className: string, text = ""): HTMLElementTagNameMap[K] {
 	const made = document.createElement(tag);
@@ -28,27 +18,13 @@ function element<K extends keyof HTMLElementTagNameMap>(document: Document, tag:
 	return made;
 }
 
-// The chosen file type and, for each file type, its chosen shape. A choice
-// that the configurations no longer hold falls back to the first.
-interface Choice {
-	fileType: string;
-	shapes: Map<string, string>;
-}
-
-function chosenIn(configurations: McpConfiguration[], choice: Choice) {
-	const configuration = configurations.find(({ fileType }) => fileType === choice.fileType) ?? configurations[0];
-	const shape = configuration.shapes.find((each) => each.shape === choice.shapes.get(configuration.fileType)) ?? configuration.shapes[0];
-
-	return { configuration, shape };
-}
-
 // Starts on JSON, the first file type, and keeps the choices while the frame
 // lasts. It draws the configuration again only when the configurations or a
 // choice change, so a status event never takes a tab from under the focus.
 export function mcpFrame(document: Document, copy: Copy = (text) => navigator.clipboard.writeText(text)): SidebarFrame {
-	const note = element(document, "p", "frame-note", stateNote({ state: "off" }));
+	const note = element(document, "p", "frame-note", mcpStateNote({ state: "off" }));
 	const view = element(document, "div", "mcp-configuration");
-	const choice: Choice = { fileType: "json", shapes: new Map() };
+	const choice = firstMcpChoice();
 	let configurations: McpConfiguration[] = [];
 	let drawn = "";
 
@@ -108,10 +84,10 @@ export function mcpFrame(document: Document, copy: Copy = (text) => navigator.cl
 	};
 
 	return {
-		title: "MCP configuration",
+		title: "MCP connection help",
 		body: [note, view],
 		setStatus: ({ mcpServer }: RunStatus) => {
-			note.textContent = stateNote(mcpServer);
+			note.textContent = mcpStateNote(mcpServer);
 			note.hidden = mcpServer.state === "serving";
 			view.hidden = mcpServer.state !== "serving";
 			configurations = mcpServer.state === "serving" ? mcpServer.configurations : [];

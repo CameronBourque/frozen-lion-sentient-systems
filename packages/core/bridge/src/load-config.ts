@@ -108,23 +108,22 @@ export interface Runtime {
 }
 
 type FindResult =
-	| { ok: true; path: string; mcp: boolean; endTurnOnly: boolean; window: boolean; plain: boolean }
+	| { ok: true; path: string; endTurnOnly: boolean; window: boolean; plain: boolean }
 	| { ok: false; error: string };
 
 // Returns the config file's path from --config, or the default for how the
 // bridge runs: next to the executable, or in the current folder when tsx runs
-// it. Also says whether --mcp, --end-turn-only, --window, and --plain are set.
+// it. Also says whether --end-turn-only, --window, and --plain are set.
 function findConfigPath(runtime: Runtime): FindResult {
 	let config: string | undefined;
-	let mcp: boolean | undefined;
 	let endTurnOnly: boolean | undefined;
 	let window: boolean | undefined;
 	let plain: boolean | undefined;
 
 	try {
-		({ values: { config, mcp, "end-turn-only": endTurnOnly, window, plain } } = parseArgs({
+		({ values: { config, "end-turn-only": endTurnOnly, window, plain } } = parseArgs({
 			args: runtime.args,
-			options: { config: { type: "string" }, mcp: { type: "boolean" }, "end-turn-only": { type: "boolean" }, window: { type: "boolean" }, plain: { type: "boolean" } },
+			options: { config: { type: "string" }, "end-turn-only": { type: "boolean" }, window: { type: "boolean" }, plain: { type: "boolean" } },
 		}));
 	} catch (error) {
 		// parseArgs throws for an unknown or incomplete option, such as a
@@ -135,7 +134,7 @@ function findConfigPath(runtime: Runtime): FindResult {
 	const folder = runtime.isExecutable ? path.dirname(runtime.execPath) : runtime.cwd;
 	const file = config === undefined ? path.join(folder, CONFIG_NAME) : path.resolve(runtime.cwd, config);
 
-	return { ok: true, path: file, mcp: mcp ?? false, endTurnOnly: endTurnOnly ?? false, window: window ?? false, plain: plain ?? false };
+	return { ok: true, path: file, endTurnOnly: endTurnOnly ?? false, window: window ?? false, plain: plain ?? false };
 }
 
 // warning says why a migrated file couldn't be written back.
@@ -233,11 +232,11 @@ function keyWarning(config: Config, file: string): string | undefined {
 // What the bridge does with its config when it starts: run with the config and
 // print the warnings, or print the error and exit.
 export type StartResult =
-	| { ok: true; config: Config; path: string; mcp: boolean; endTurnOnly: boolean; window: boolean; plain: boolean; warnings: string[]; environmentKeys: Provider[] }
+	| { ok: true; config: Config; path: string; endTurnOnly: boolean; window: boolean; plain: boolean; warnings: string[]; environmentKeys: Provider[] }
 	| { ok: false; error: string };
 
 // --end-turn-only is for dev checks, so the help text leaves it out.
-const OPTIONS = "The options are --config <path>, --mcp, --window, and --plain";
+const OPTIONS = "The options are --config <path>, --window, and --plain";
 
 // Finds and loads the config file, and says what the user should do about each
 // problem.
@@ -262,13 +261,7 @@ export function startConfig(runtime: Runtime): StartResult {
 	const warnings = [
 		loaded.warning,
 		found.endTurnOnly ? undefined : keyWarning(config, found.path),
-		endTurnOnlyWarning(found.mcp, found.endTurnOnly),
 	].filter((warning) => warning !== undefined);
 
-	return { ok: true, config, path: found.path, mcp: found.mcp, endTurnOnly: found.endTurnOnly, window: found.window, plain: found.plain, warnings, environmentKeys: providers };
-}
-
-// With --mcp, the MCP client plays the turns, so the bridge ends none.
-function endTurnOnlyWarning(mcp: boolean, endTurnOnly: boolean): string | undefined {
-	return mcp && endTurnOnly ? "--end-turn-only does nothing with --mcp, because the bridge plays no agent turns" : undefined;
+	return { ok: true, config, path: found.path, endTurnOnly: found.endTurnOnly, window: found.window, plain: found.plain, warnings, environmentKeys: providers };
 }

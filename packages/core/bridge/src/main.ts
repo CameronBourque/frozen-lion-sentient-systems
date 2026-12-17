@@ -1,6 +1,6 @@
-// Starts the bridge: reads the config, connects to the tuner, asks for the
-// model, logs each core mod event to a file per game, and plays each agent's
-// turn on its signal. Without a terminal, only --end-turn-only launches.
+// Starts the bridge: reads the config, connects to the tuner, logs each core
+// mod event to a file per game, and plays each agent's turn on its signal.
+// Without a terminal, only --end-turn-only launches.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -11,6 +11,8 @@ import { onConnect } from "./connect.js";
 import { consoleOutput } from "./console-output.js";
 import { interrupt, printLines, readConsoleKeys, showStatus } from "./control/console/console.js";
 import { openFullScreen, processScreenOutput } from "./control/console/full-screen.js";
+import { askMainMenu } from "./control/console/main-menu.js";
+import { askConnectionHelp } from "./control/console/mcp-screen.js";
 import { createPane } from "./control/console/pane.js";
 import { frontEnd } from "./control/front-end.js";
 import { launch } from "./control/launch.js";
@@ -19,7 +21,8 @@ import { readAppInput } from "./control/window/stdin.js";
 import { createControl } from "./control/runs.js";
 import { createFeed } from "./control/feed.js";
 import { pickSetup, pickerIo } from "./control/console/pick-setup.js";
-import { applySavedSetup, setUpAtLaunch } from "./control/setup-at-launch.js";
+import { firstMcpChoice } from "./control/mcp-choice.js";
+import { applySavedSetup } from "./control/setup-at-launch.js";
 import { type LineHandlers, readLine } from "./events.js";
 import { onLoadEvent } from "./game-load.js";
 import { KNOWLEDGE_FOLDER, knowledgeFromAssets, knowledgeFromFolder } from "./knowledge.js";
@@ -165,6 +168,10 @@ client.on("output", (line) => readLine(line, logger, lineHandlers));
 // signal comes the rest of the time.
 process.on("SIGINT", () => interrupt({ control, exitAtOnce }));
 
+// Once the front end is attached, both apply the saved setup when the built-in
+// agent is chosen. --end-turn-only plays no model, so it applies none.
+const applySaved = (): Promise<void> => started.endTurnOnly ? Promise.resolve() : applySavedSetup(control, started.config, logger);
+
 // Connects to the game, and serves the control API when asked to. The control
 // layer serves MCP while the connection is MCP.
 const connect = (): void => {
@@ -183,10 +190,7 @@ const connect = (): void => {
 
 			controlHttp = http;
 			control.ready();
-
-			if (!started.endTurnOnly) {
-				void applySavedSetup(control, started.config, logger);
-			}
+			void applySaved();
 
 			// The app reads this line, so it goes to stdout as it is.
 			process.stdout.write(`${http.ready}\n`);
@@ -194,17 +198,24 @@ const connect = (): void => {
 	}
 };
 
-// The line console's status lines show only while the console reads keys, so
-// none print above the picker. The full screen draws them on each change, and
-// shows the log lines again once the keys are read.
+// The line console's status lines show only while the console reads keys. The
+// full screen draws them on each change, and shows the log lines again once
+// the keys are read.
 const readKeys = (): void => {
 	const show = screen === undefined ? showStatus(control, output.print).show : screen.showLog;
 	const focusKeys = screen === undefined ? () => undefined : screen.showLog;
 	const keysAsk = terminalAsk(terminal);
 	const picker = pickerIo(keysAsk, control, offered, logger);
+	const mainMenu = { control, config: started.config, ask: keysAsk, warn: (text: string) => logger.warn("connection_warning", text) };
 
-	void readConsoleKeys({ screen: screen === undefined ? "line" : "full", control, terminal, ask: keysAsk, askText: terminalAskText(terminal), pickSetup: (options) => pickSetup(control, started.config, picker, options), showStatus: show, focusKeys, paneKey: screen?.paneKey, exitAtOnce });
+	const pickConsoleSetup = (options: Parameters<typeof pickSetup>[3]) => pickSetup(control, started.config, picker, options);
+
+	// The file type and shapes chosen last, kept for the session.
+	const mcpChoice = firstMcpChoice();
+	const asks = { ask: keysAsk, askText: terminalAskText(terminal), askMainMenu: () => askMainMenu(mainMenu), askConnectionHelp: () => askConnectionHelp(terminal, control, mcpChoice), pickSetup: pickConsoleSetup };
+
+	void readConsoleKeys({ screen: screen === undefined ? "line" : "full", control, terminal, ...asks, savedSetup: applySaved(), showStatus: show, focusKeys, paneKey: screen?.paneKey, exitAtOnce });
 };
 
 // No top-level await, because the executable's bundle is CommonJS.
-void launch({ front, control, endTurnOnly: started.endTurnOnly, connect, setUp: () => setUpAtLaunch({ control, started, ask: terminalAsk(terminal), providers: offered, logger }), readKeys });
+void launch({ front, control, endTurnOnly: started.endTurnOnly, connect, readKeys });

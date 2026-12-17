@@ -39,7 +39,7 @@ const button = (label: string): HTMLButtonElement => [...root.querySelectorAll("
 
 describe("mcpFrame", () => {
 	test("says the server is off, then starting, with no configuration", () => {
-		expect(frame.title).toBe("MCP configuration");
+		expect(frame.title).toBe("MCP connection help");
 		expect(note()).toBe("The MCP server is off.");
 
 		show({ state: "starting" });

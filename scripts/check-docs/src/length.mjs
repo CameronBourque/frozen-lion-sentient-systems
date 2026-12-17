@@ -1,6 +1,6 @@
 // Check 5: fail on lines over 300 characters, not counting link targets, and
-// on files over 12,000 characters. Warn, without failing, on files over 150
-// lines.
+// on files over 12,000 characters, but for a phase README with steps left.
+// Warn, without failing, on files over 150 lines.
 
 import { isChangelog, isGenerated, problem } from "./parse.mjs";
 
@@ -14,16 +14,35 @@ const failure = (doc, line, message) => problem(doc.path, line, "length", messag
 const warning = (doc, line, message) => ({ ...failure(doc, line, message), warning: true });
 
 export function checkLength(repo) {
-	return [...repo.docs.values()].filter((doc) => !isChangelog(doc) && !isGenerated(doc)).flatMap((doc) => [...fileProblems(doc), ...lineProblems(doc)]);
+	const paths = [...repo.docs.keys()];
+
+	return [...repo.docs.values()].filter((doc) => !isChangelog(doc) && !isGenerated(doc)).flatMap((doc) => [...fileProblems(doc, paths), ...lineProblems(doc)]);
 }
 
-function fileProblems(doc) {
+const phaseReadme = /^(docs\/roadmap\/phase-\d+)\/README\.md$/;
+
+// A phase README's step table grows with each finished step until the close
+// out replaces it, so the README has no file limit while a step file, or a
+// step folder, sits beside it. done.md and done/ hold finished steps.
+function hasStepsLeft(doc, paths) {
+	const folder = phaseReadme.exec(doc.path)?.[1];
+
+	if (folder === undefined) return false;
+
+	return paths.some((p) => {
+		const inFolder = p.startsWith(`${folder}/`) ? p.slice(folder.length + 1) : undefined;
+
+		return inFolder !== undefined && inFolder !== "README.md" && inFolder !== "done.md" && !inFolder.startsWith("done/");
+	});
+}
+
+function fileProblems(doc, paths) {
 	const problems = [];
 	const characters = doc.lines.join("\n").length;
 
 	if (doc.lines.length > MAX_LINES) problems.push(warning(doc, MAX_LINES + 1, `${doc.lines.length} lines. Aim for under ${MAX_LINES}`));
 
-	if (characters > MAX_FILE_LENGTH) {
+	if (characters > MAX_FILE_LENGTH && !hasStepsLeft(doc, paths)) {
 		problems.push(failure(doc, 1, `${count(characters)} characters. Keep files to ${count(MAX_FILE_LENGTH)} and split by topic`));
 	}
 

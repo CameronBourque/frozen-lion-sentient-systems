@@ -162,7 +162,7 @@
 	gap: 6px;
 }
 
-/* The MCP configuration: its file type tabs, its shape list, the text to
+/* The MCP connection help: its file type tabs, its shape list, the text to
    paste, which scrolls sideways in the narrow frame, and Copy. */
 /* It takes the frame's width, so the text scrolls in its box, not the
    sidebar. */

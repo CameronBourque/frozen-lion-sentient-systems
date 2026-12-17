@@ -267,7 +267,7 @@ export async function readKeys<T>(terminal: Terminal, onKey: (key: Key | undefin
 
 // Opens a drawing for the question, and closes it once the question ends,
 // after an error too.
-async function whileDrawn<T>(terminal: Terminal, ask: (draw: Drawing["draw"]) => Promise<T>): Promise<T> {
+export async function whileDrawn<T>(terminal: Terminal, ask: (draw: Drawing["draw"]) => Promise<T>): Promise<T> {
 	const drawing = terminal.drawing();
 
 	try {

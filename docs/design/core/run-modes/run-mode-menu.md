@@ -2,7 +2,9 @@
 
 How the picker asks for the run mode, and the menus that follow it in each mode. Part of [run modes](README.md).
 
-The [picker](../picker/README.md) starts with a **Run mode** menu that lists every run mode and **Quit**, starting on the mode of the choice the pick starts from: at launch, the saved model's. **Quit** exits the bridge, as Ctrl+C does, and saves nothing. Each launch in a terminal asks again, and one run uses one mode.
+The [picker](../picker/README.md) starts with a **Run mode** menu that lists every run mode and a row to leave, starting on the mode of the choice the pick starts from: the applied setup's, or the saved model's. One run uses one mode.
+
+In the console, the row is **Back**, which returns to the **Main menu** or keeps the setup from `e`, as the picker's [menus](../picker/menus.md) say. In `npm run ask`, it is **Quit**, which exits as Ctrl+C does. Neither saves anything.
 
 A picked model is saved with its run mode, in `model.mode` in the [config file](../bridge/settings.md). After a failed list, **Use** runs the saved model in that mode, not the one that failed, and the row names it.
 

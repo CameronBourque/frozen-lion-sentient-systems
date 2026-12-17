@@ -80,7 +80,7 @@ Each problem got its own pull request before the second run, except the turn num
 
 ## Method
 
-1. Start a new game with the smoke test preset and its seeds, and start the bridge with `npm run mcp`.
+1. Start a new game with the smoke test preset and its seeds, and start the bridge with `npm run dev`, then choose **MCP** on the **Main menu**.
 2. Open Claude Code in a folder outside the repo that holds only the `.mcp.json` and the settings above.
 3. Send the turn 1 prompt, then the turn prompt at the start of each turn, until turn 11 starts.
 4. Read the transcript for each call and its result, and the bridge log for `Player 0's turn started` lines and `ERROR` lines.
