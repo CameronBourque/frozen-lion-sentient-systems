@@ -3,7 +3,6 @@
 import type { AgentRunner } from "../agents/runners/shared.js";
 import { spendWarnings } from "../agents/spend.js";
 import type { Config, ModelSetting, Provider } from "../config.js";
-import { saveApiKey, saveModel } from "../load-config.js";
 import type { Logger } from "../log.js";
 import type { ProviderDef } from "../model/providers/provider.js";
 import { type RunMode, runModeLabel } from "../model/run-modes.js";
@@ -31,8 +30,6 @@ export type ApplySetupResult =
 
 export interface SetupContext {
 	store: SessionStore;
-	config: Config;
-	path: string;
 	settings: Settings;
 	providers: ProviderDef[];
 	logger: Logger;
@@ -72,34 +69,18 @@ function logChosen(logger: Logger, { mode, provider, id, effort }: ModelSetting)
 	logger.info("model_chosen", `Agents use ${provider} ${id} in ${runModeLabel(mode)} mode, with ${effort} effort`, { mode, provider, id, effort });
 }
 
-export function setupCalls({ store, config, path, providers, logger, lists, limits }: SetupContext): SetupCalls {
-	const heldKeys = new Map<Provider, string>();
-
-	const saveHeldKey = (provider: Provider, key: string): void => {
-		const error = saveApiKey(path, provider, key);
-
-		if (error === undefined) {
-			heldKeys.delete(provider);
-		} else {
-			logger.warn("api_key_warning", error);
-		}
-	};
+export function setupCalls({ store, settings, providers, logger, lists, limits }: SetupContext): SetupCalls {
+	const { config } = settings;
+	const unsavedKeys = new Set<Provider>();
 
 	const saveSetup = (model: ModelSetting): void => {
-		const error = saveModel(path, model);
-
-		if (error === undefined) {
-			config.model = model;
-		} else {
-			logger.warn("model_warning", error);
-		}
+		settings.save("model", model);
 
 		// checkSetup refuses a setup with no provider.
 		const provider = model.provider as Provider;
-		const held = heldKeys.get(provider);
 
-		if (held !== undefined) {
-			saveHeldKey(provider, held);
+		if (unsavedKeys.delete(provider)) {
+			settings.save("providers", { [provider]: { apiKey: config.providers[provider]?.apiKey } });
 		}
 	};
 
@@ -115,8 +96,8 @@ export function setupCalls({ store, config, path, providers, logger, lists, limi
 			return { ok: false, errors: [`The API key for ${provider} is empty`] };
 		}
 
-		config.providers = { ...config.providers, [provider]: { ...config.providers[provider], apiKey: trimmed } };
-		heldKeys.set(provider, trimmed);
+		settings.set("providers", { [provider]: { apiKey: trimmed } });
+		unsavedKeys.add(provider);
 		lists.forget();
 		logger.info("api_key_set", `Holding an API key for ${provider}. A saved setup with ${provider} writes it to the config file`, { provider });
 

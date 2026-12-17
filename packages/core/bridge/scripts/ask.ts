@@ -5,7 +5,7 @@ import { isSea } from "node:sea";
 import { consoleOutput } from "../src/console-output.js";
 import { modelLists } from "../src/control/model-lists.js";
 import { keepPlanSignIn, signInToPlan } from "../src/control/sign-in.js";
-import { saveModel, startConfig } from "../src/load-config.js";
+import { startConfig } from "../src/load-config.js";
 import { Logger } from "../src/log.js";
 import { type ModelRequest, callModel } from "../src/model/client.js";
 import { closeKeys, processLineDrawing, processTerminal, terminalAsk, terminalAskText } from "../src/model/menu.js";
@@ -64,13 +64,13 @@ async function main(): Promise<void> {
 	const signIn: PickerIo["signIn"] = (provider) => signInToPlan(planContext, provider);
 	const setKeepSignIn: PickerIo["setKeepSignIn"] = (keep) => keepPlanSignIn(planContext, keep);
 
-	// The script saves nothing, so a typed key holds for this run only.
+	// The script saves no key, so a typed key holds for this run only.
 	const setApiKey: PickerIo["setApiKey"] = (provider, key) => {
 		if (key.trim() === "") {
 			return { ok: false, errors: [`The API key for ${provider} is empty`] };
 		}
 
-		config.providers = { ...config.providers, [provider]: { ...config.providers[provider], apiKey: key.trim() } };
+		started.settings.set("providers", { [provider]: { apiKey: key.trim() } });
 		lists.forget();
 
 		return { ok: true };
@@ -98,10 +98,9 @@ async function main(): Promise<void> {
 	}
 
 	const { model } = resolved;
-	const saveError = chosen.result === "picked" ? saveModel(started.path, model) : undefined;
 
-	if (saveError !== undefined) {
-		logger.warn("model_warning", saveError);
+	if (chosen.result === "picked") {
+		started.settings.save("model", model);
 	}
 
 	const built = modelTarget({ ...config, model }, model.mode, offered);

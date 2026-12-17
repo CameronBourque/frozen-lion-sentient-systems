@@ -4,9 +4,9 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
-import { DEFAULT_JOURNAL_ENTRIES, DEFAULT_LIMITS, DEFAULT_MCP_PORT, NO_PRICE } from "../src/config.js";
+import { DEFAULT_JOURNAL_ENTRIES, DEFAULT_LIMITS, DEFAULT_MCP_PORT } from "../src/config.js";
 import { NO_MODEL } from "./no-model.js";
-import { type Runtime, saveLimits, saveModel, startConfig } from "../src/load-config.js";
+import { type Runtime, saveLimits, startConfig } from "../src/load-config.js";
 
 // For a start whose saves don't fail.
 const NO_WARN = (): void => undefined;
@@ -213,37 +213,6 @@ describe("startConfig", () => {
 
 		expect(start()).toMatchObject({ ok: true, config: { limits: { tokensPerSession: 5000 } }, warnings: [expect.stringMatching(/^Couldn't update .* to schema version 2, so the bridge updates it again at each start: /) as unknown] });
 		expect(fs.readFileSync(file, "utf8")).toContain("tokensPerRun: 5000");
-	});
-});
-
-describe("saveModel", () => {
-	const MODEL = { mode: "api-key", provider: "google", id: "gemini-pro", effort: "medium", price: NO_PRICE } as const;
-	let folder: string;
-
-	beforeEach(() => {
-		folder = fs.mkdtempSync(path.join(os.tmpdir(), "sentient-systems-"));
-	});
-
-	afterEach(() => {
-		fs.rmSync(folder, { recursive: true, force: true });
-	});
-
-	test("saves the model into the example, which still loads", () => {
-		const runtime: Runtime = { args: [], cwd: folder, execPath: "", isExecutable: false, env: {} };
-		const file = path.join(folder, CONFIG_NAME);
-
-		// The first start writes the example.
-		startConfig(runtime, NO_WARN);
-
-		expect(saveModel(file, MODEL)).toBeUndefined();
-		expect(startConfig(runtime, NO_WARN)).toMatchObject({ ok: true, config: { model: MODEL } });
-		expect(fs.readFileSync(file, "utf8")).toContain("# The model the agents use");
-	});
-
-	test("says why it couldn't save", () => {
-		const file = path.join(folder, "missing", CONFIG_NAME);
-
-		expect(saveModel(file, MODEL)).toMatch(/^Couldn't save the model to .*, so the bridge will ask again next time: /);
 	});
 });
 

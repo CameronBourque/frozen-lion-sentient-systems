@@ -148,7 +148,7 @@ describe("setKeepSignIn and keepSignIn", () => {
 		fs.writeFileSync(file, "# Asked once.\nkeepPlanSignIn: \"\"\n");
 		calls.setKeepSignIn(true);
 		expect(fs.readFileSync(file, "utf8")).toBe("# Asked once.\nkeepPlanSignIn: true\n");
-		expect(context.config.keepPlanSignIn).toBe(true);
+		expect(context.settings.config.keepPlanSignIn).toBe(true);
 		expect(calls.keepSignIn()).toBe(true);
 
 		calls.setKeepSignIn(false);

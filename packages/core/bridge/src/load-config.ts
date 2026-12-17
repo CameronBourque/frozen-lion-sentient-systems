@@ -3,8 +3,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import type { Config, Limits, ModelSetting, Provider } from "./config.js";
-import { DEFAULT_JOURNAL_ENTRIES, DEFAULT_LIMITS, DEFAULT_MCP_PORT, EFFORTS, KEY_VARIABLES, PROVIDER_NAMES, SCHEMA_VERSION, migrateConfig, parseConfig, withEnvironmentKeys, withLimits, withModel, withValues } from "./config.js";
+import type { Config, Limits, Provider } from "./config.js";
+import { DEFAULT_JOURNAL_ENTRIES, DEFAULT_LIMITS, DEFAULT_MCP_PORT, EFFORTS, KEY_VARIABLES, PROVIDER_NAMES, SCHEMA_VERSION, migrateConfig, parseConfig, withEnvironmentKeys, withLimits } from "./config.js";
 import { replaceFile } from "./files/replace-file.js";
 import { DEFAULT_LOG_LEVEL } from "./log.js";
 import { LOG_LEVELS } from "./log-levels.js";
@@ -171,23 +171,10 @@ function loadConfig(file: string): LoadResult {
 	return { result: "loaded", config: parsed.config, warning: written ?? (migrated === text ? undefined : writeMigrated(file, migrated)) };
 }
 
-export function saveModel(file: string, model: ModelSetting): string | undefined {
-	const error = editConfig(file, (text) => withModel(text, model));
-
-	return error === undefined ? undefined : `Couldn't save the model to ${file}, so the bridge will ask again next time: ${error}`;
-}
-
 export function saveLimits(file: string, limits: Partial<Limits>): string | undefined {
 	const error = editConfig(file, (text) => withLimits(text, limits));
 
 	return error === undefined ? undefined : `Couldn't save the limits to ${file}, so they hold for this session only: ${error}`;
-}
-
-// The error never holds the key, since it comes from the file system.
-export function saveApiKey(file: string, provider: Provider, key: string): string | undefined {
-	const error = editConfig(file, (text) => withValues(text, [[["providers", provider, "apiKey"], key]]));
-
-	return error === undefined ? undefined : `Couldn't save the API key for ${provider} to ${file}, so it holds for this session only: ${error}`;
 }
 
 // A plan's run mode plays with no key.

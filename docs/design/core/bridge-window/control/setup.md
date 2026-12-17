@@ -12,7 +12,7 @@ Then it checks the choice against the provider's list from the [model lists](#mo
 
 - The status's `setup` is `none` until a setup is applied, `checking` while one is checked, and `applied` after.
 - A choice that can't play returns `errors` and `problems`, which names the field each error is about, and changes nothing. A runner keeps the sign-in it was built with, so the applied setup still plays as before.
-- With `save`, the model goes to the config file and to `config.model`, with its provider's [held API key](#api-key). A save that fails logs a warning, and the setup still applies.
+- With `save`, the model goes to `model` through the [settings store](../../bridge/settings.md#settings-store), with its provider's [held API key](#api-key). A save that fails logs `setting_warning`, keeps the model for the session, and the setup still applies.
 - The action is read again once the check ends, so a quit during the check applies nothing.
 - A start plays the applied setup. With none, the `start` action refuses with the reason, as the [actions](actions.md) say.
 
@@ -32,11 +32,11 @@ The picker's model menu, the window's form, and `applySetup` all read through it
 
 `setApiKey(provider, key)` holds a key for the session, for a provider that has none or a key to replace. It acts while the `setup` action does, since the key is part of the setup.
 
-- It trims the key and refuses an empty one. Otherwise it sets the key in the config in memory, where a key from the [environment](../../bridge/settings.md) goes, so the provider is ready and its models list.
+- It trims the key and refuses an empty one. Otherwise it sets the key in the config in memory with the store's `set`, where a key from the [environment](../../bridge/settings.md) goes, so the provider is ready and its models list.
 - It drops the kept [model lists](#model-lists), since a new key can list other models.
 - It logs `api_key_set` with the provider only. No log record holds the key.
 - A setup applied with `save` writes its own provider's held key to `providers` in the config file, keeping its comments. A key held for another provider stays off the disk until a setup with that provider is saved.
-- A key that can't be saved logs `api_key_warning`, stays held for the session, and the next saved setup tries again.
+- A key that can't be saved logs `setting_warning` and holds for the session. A later saved setup doesn't write it again, as no setting tries a failed save twice.
 
 `apiKey(provider)` gives the key that the provider plays on: one held this session, one from the config file, or one from the environment, since all three live in the config in memory. It gives "" for none. The [setup form](../page/setup-form.md#api-key) shows it, so the user can check it.
 
@@ -95,4 +95,5 @@ The window adds what the console doesn't ask:
 | The model and effort fields stay off until the provider is ready | The provider's own list needs its key or its plan's token, and shows only the models that login can use. OpenRouter's list needs no key, but holds models the key may not reach, which would fail only when a run starts |
 | A typed key stays in memory until the setup is saved | The model list needs the key before **Save**, and a key that is never saved stays off the disk |
 | A saved setup writes only its own provider's held key | The user saves the setup they chose. A key typed for a provider they then didn't pick may be a mistake, and stays off the disk |
+| A key that can't be saved isn't written by a later saved setup | The store warns and keeps every setting for the session the same way. A file that refused one write would likely refuse the next |
 | A typed key goes into the config in memory, where an environment key goes | Every provider already reads its key from there, so the key needs no path of its own to reach the readiness check, the model list, and the runner |

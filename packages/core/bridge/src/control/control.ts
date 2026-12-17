@@ -60,7 +60,7 @@ export function createControl(context: ControlContext): Control {
 		applied: started.endTurnOnly ? endTurnsOnly(context) : undefined,
 	}, { limits, logger });
 	const server = mcpServer(config.mcpPort, { client, player: localPlayer(client), memory: context.memory, logger }, (mcpServer) => store.set({ mcpServer }), context.startMcp);
-	const setup = { store, config, path, settings: started.settings, providers, logger, lists };
+	const setup = { store, settings: started.settings, providers, logger, lists };
 	const { knowledge, memory, now, exit, exitAfterStop } = context;
 
 	return {

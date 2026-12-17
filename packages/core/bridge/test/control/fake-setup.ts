@@ -89,8 +89,7 @@ interface SetupOptions {
 export function setupContext({ path, config = configWithKeys({}), providers = readyOpenAi(), facts = NO_FACTS, store = fakeStore() }: SetupOptions): SetupContext {
 	const logger = new Logger("error");
 	const lists = modelLists({ config, providers, facts, logger, now: () => new Date("2026-12-07T12:00:00Z") });
-
 	const settings = settingsStore(config, path, (text) => logger.warn("setting_warning", text));
 
-	return { store, config, path, settings, providers, logger, lists, limits: sessionLimits(config.limits) };
+	return { store, settings, providers, logger, lists, limits: sessionLimits(config.limits) };
 }

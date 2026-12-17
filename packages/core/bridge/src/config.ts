@@ -203,15 +203,6 @@ export function withValues(text: string, values: [string[], unknown][]): string 
 	return document.toString();
 }
 
-export function withModel(text: string, model: ModelSetting): string {
-	const { price, ...rest } = model;
-
-	return withValues(text, [
-		...Object.entries(rest).map(([field, value]): [string[], unknown] => [["model", field], value]),
-		...Object.entries(price).map(([field, value]): [string[], unknown] => [["model", "price", field], value]),
-	]);
-}
-
 export function withLimits(text: string, limits: Partial<Limits>): string {
 	return withValues(text, Object.entries(limits).map(([field, value]) => [["limits", field], value]));
 }

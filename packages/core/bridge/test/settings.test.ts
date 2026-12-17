@@ -75,6 +75,58 @@ test("save writes the checked value, as the next start reads it", () => {
 	expect(fs.readFileSync(file, "utf8")).toMatch(/input: -1\n/);
 });
 
+test("save writes a whole model in place, keeping each comment, and an older blank price as -1", () => {
+	fs.writeFileSync(file, [
+		"schemaVersion: 2",
+		"# The model.",
+		"model:",
+		"  # Picked by the bridge.",
+		"  mode: api-key",
+		"  provider: \"\"",
+		"  id: \"\"",
+		"  effort: \"\"",
+		"  # Per million tokens.",
+		"  price:",
+		"    # Input first.",
+		"    input: \"\"",
+		"    output: \"\"",
+		"    cacheRead: \"\"",
+		"    cacheWrite: \"\"",
+		"",
+	].join("\n"));
+
+	const settings = settingsOf();
+
+	expect(settings.save("model", { mode: "api-key", provider: "openai", id: "some-model", effort: "high", price: { input: 2.5, output: 10, cacheRead: 0.25, cacheWrite: -1 } })).toEqual({ ok: true });
+	expect(fs.readFileSync(file, "utf8")).toBe([
+		"schemaVersion: 2",
+		"# The model.",
+		"model:",
+		"  # Picked by the bridge.",
+		"  mode: api-key",
+		"  provider: \"openai\"",
+		"  id: \"some-model\"",
+		"  effort: \"high\"",
+		"  # Per million tokens.",
+		"  price:",
+		"    # Input first.",
+		"    input: 2.5",
+		"    output: 10",
+		"    cacheRead: 0.25",
+		"    cacheWrite: -1",
+		"",
+	].join("\n"));
+});
+
+test("save adds a setting the file doesn't have", () => {
+	fs.writeFileSync(file, "schemaVersion: 2\n");
+
+	const settings = settingsOf();
+
+	expect(settings.save("model", { provider: "openai", id: "some-model" })).toEqual({ ok: true });
+	expect(start()).toMatchObject({ ok: true, config: { model: { provider: "openai", id: "some-model", price: { input: -1 } } } });
+});
+
 test("save never writes a key from the environment", () => {
 	const settings = settingsOf({ ANTHROPIC_API_KEY: "env-key" });
 
