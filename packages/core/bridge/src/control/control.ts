@@ -20,7 +20,7 @@ import { type AppliedSetup, type SetupCalls, setupCalls } from "./setup.js";
 import { type SignInCalls, signInCalls } from "./sign-in.js";
 
 export interface ControlContext {
-	started: Pick<Extract<StartResult, { ok: true }>, "config" | "path" | "settings" | "endTurnOnly">;
+	started: Pick<Extract<StartResult, { ok: true }>, "config" | "settings" | "endTurnOnly">;
 	client: TunerClient;
 	logger: Logger;
 	knowledge: Knowledge;
@@ -44,8 +44,8 @@ function endTurnsOnly({ started, logger }: ControlContext): AppliedSetup {
 
 export function createControl(context: ControlContext): Control {
 	const { started, client, logger, providers } = context;
-	const { config, path } = started;
-	const limits = sessionLimits(config.limits);
+	const { config } = started;
+	const limits = sessionLimits(started.settings);
 	const lists = modelLists({ config, providers, facts: context.facts, logger, now: context.now });
 	const store = sessionStore({
 		session: "launching",
@@ -67,7 +67,7 @@ export function createControl(context: ControlContext): Control {
 		...sessionCalls({ store, client }),
 		...runCalls({ store, limits, server, client, logger, config, knowledge, memory, now, exit, exitAfterStop }),
 		...connectionCalls({ store, server, settings: started.settings, logger }),
-		...limitsCalls({ store, limits, path, logger }),
+		...limitsCalls({ store, limits }),
 		...setupCalls({ ...setup, limits }),
 		...signInCalls(setup),
 	};

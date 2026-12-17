@@ -3,13 +3,13 @@
 import fs from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import type { Config, Limits, Provider } from "./config.js";
-import { DEFAULT_JOURNAL_ENTRIES, DEFAULT_LIMITS, DEFAULT_MCP_PORT, EFFORTS, KEY_VARIABLES, PROVIDER_NAMES, SCHEMA_VERSION, migrateConfig, parseConfig, withEnvironmentKeys, withLimits } from "./config.js";
+import type { Config, Provider } from "./config.js";
+import { DEFAULT_JOURNAL_ENTRIES, DEFAULT_LIMITS, DEFAULT_MCP_PORT, EFFORTS, KEY_VARIABLES, PROVIDER_NAMES, SCHEMA_VERSION, migrateConfig, parseConfig, withEnvironmentKeys } from "./config.js";
 import { replaceFile } from "./files/replace-file.js";
 import { DEFAULT_LOG_LEVEL } from "./log.js";
 import { LOG_LEVELS } from "./log-levels.js";
 import { RUN_MODE_NAMES } from "./model/run-modes.js";
-import { type Settings, editConfig, settingsStore } from "./settings.js";
+import { type Settings, settingsStore } from "./settings.js";
 import { UNSET } from "./unset.js";
 
 const CONFIG_NAME = "sentient-systems.yaml";
@@ -169,12 +169,6 @@ function loadConfig(file: string): LoadResult {
 	}
 
 	return { result: "loaded", config: parsed.config, warning: written ?? (migrated === text ? undefined : writeMigrated(file, migrated)) };
-}
-
-export function saveLimits(file: string, limits: Partial<Limits>): string | undefined {
-	const error = editConfig(file, (text) => withLimits(text, limits));
-
-	return error === undefined ? undefined : `Couldn't save the limits to ${file}, so they hold for this session only: ${error}`;
 }
 
 // A plan's run mode plays with no key.

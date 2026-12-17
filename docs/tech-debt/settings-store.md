@@ -6,8 +6,7 @@ This debt blocks no phase or step.
 
 ## Now
 
-- `packages/core/bridge/src/load-config.ts` has `saveLimits`, which calls `editConfig` with `withLimits` and returns its own warning, which `control/limits.ts` logs as `limits_warning`.
-- `sessionLimits` in `control/limits.ts` copies `config.limits` at launch, and its `saved` updates that copy after a save.
+- `startConfig` in `packages/core/bridge/src/load-config.ts` returns `config` and `path` beside `settings`, which holds both. `main.ts`, `scripts/ask.ts`, `control/control.ts`, and `control/front-end.ts` read them.
 
 ## Proposal
 
@@ -21,8 +20,8 @@ An API key from the environment stays out of the file because `save` writes only
 2. Move the connection in `control/connection.ts` to `settings.save`.
 3. Move `keepPlanSignIn` in `control/sign-in.ts` to `settings.save`.
 4. Move the model and the API key in `control/setup.ts` and `scripts/ask.ts` to `settings.set` and `settings.save`.
-5. Make `sessionLimits` read its base limits from the store, and drop its own copy and `saved`.
-6. Delete `saveLimits` and `withLimits`, drop `config` and `path` from `startConfig`'s result, and move this file's decisions into [settings.md](../design/core/bridge/settings.md).
+5. Make `sessionLimits` read its base limits from the store, and drop its own copy and `saved`, `saveLimits`, and `withLimits`.
+6. Drop `config` and `path` from `startConfig`'s result, and move this file's decisions into [settings.md](../design/core/bridge/settings.md).
 
 ## Done when
 

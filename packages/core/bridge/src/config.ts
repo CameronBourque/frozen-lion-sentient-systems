@@ -203,10 +203,6 @@ export function withValues(text: string, values: [string[], unknown][]): string 
 	return document.toString();
 }
 
-export function withLimits(text: string, limits: Partial<Limits>): string {
-	return withValues(text, Object.entries(limits).map(([field, value]) => [["limits", field], value]));
-}
-
 export interface EnvironmentKeys {
 	config: Config;
 	providers: Provider[];

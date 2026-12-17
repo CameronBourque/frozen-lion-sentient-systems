@@ -44,7 +44,7 @@ function valueAt(value: unknown, path: string[]): unknown {
 	return path.reduce((at, key) => (isPlainObject(at) ? at[key] : undefined), value);
 }
 
-export function editConfig(file: string, edit: (text: string) => string): string | undefined {
+function editConfig(file: string, edit: (text: string) => string): string | undefined {
 	try {
 		replaceFile(file, edit(fs.readFileSync(file, "utf8")));
 

@@ -4,8 +4,7 @@ import { z } from "zod";
 import { SPEND_LIMIT_NAMES, type Spend, noSpend } from "../agents/spend.js";
 import { LIMITS, type Limits } from "../config.js";
 import { describeIssues } from "../errors.js";
-import { saveLimits } from "../load-config.js";
-import type { Logger } from "../log.js";
+import type { Settings } from "../settings.js";
 import { UNSET, reachesLimit } from "../unset.js";
 import type { ControlResult } from "./actions.js";
 import type { SessionStore } from "./session-store.js";
@@ -29,8 +28,7 @@ export interface LimitsStatus {
 export interface SessionLimits {
 	limits: () => Limits;
 	spend: Spend;
-	setLimits: (changes: LimitChanges) => ControlResult;
-	saved: (changes: LimitChanges) => void;
+	setLimits: (changes: LimitChanges, options: { save: boolean }) => ControlResult;
 	useConfigValue: (name: LimitName) => void;
 	turnEnded: () => string | undefined;
 	reached: () => string | undefined;
@@ -40,8 +38,6 @@ export interface SessionLimits {
 export interface LimitsContext {
 	store: SessionStore;
 	limits: SessionLimits;
-	path: string;
-	logger: Pick<Logger, "warn">;
 }
 
 export interface LimitsCalls {
@@ -65,8 +61,8 @@ function isSessionLimit(name: LimitName): name is SessionLimit {
 }
 
 // A change with a refused value sets none of its values.
-export function sessionLimits(launched: Limits): SessionLimits {
-	const config = { ...launched };
+export function sessionLimits(settings: Pick<Settings, "config" | "save">): SessionLimits {
+	const config = (): Limits => settings.config.limits;
 	const overrides: LimitChanges = {};
 	const spend = noSpend();
 	let played = 0;
@@ -81,16 +77,16 @@ export function sessionLimits(launched: Limits): SessionLimits {
 	};
 
 	const value = (name: LimitName): number => {
-		const set = overrides[name] ?? config[name];
+		const set = overrides[name] ?? config()[name];
 
 		return set === UNSET || !isSessionLimit(name) ? set : from[name] + set;
 	};
 
 	const values = (): Record<LimitName, number> => Object.fromEntries(LIMIT_NAMES.map((name) => [name, value(name)])) as Record<LimitName, number>;
 
-	const limits = (): Limits => ({ ...config, ...values() });
+	const limits = (): Limits => ({ ...config(), ...values() });
 
-	const setLimits = (changes: LimitChanges): ControlResult => {
+	const setLimits = (changes: LimitChanges, { save }: { save: boolean }): ControlResult => {
 		const parsed = CHANGES.safeParse({ limits: changes });
 
 		if (!parsed.success) {
@@ -98,19 +94,23 @@ export function sessionLimits(launched: Limits): SessionLimits {
 		}
 
 		// The parse fills in what the change leaves out, so apply the change.
-		LIMIT_NAMES.filter((name) => changes[name] !== undefined).forEach((name) => {
-			overrides[name] = changes[name];
+		const names = LIMIT_NAMES.filter((name) => changes[name] !== undefined);
+
+		if (save) {
+			settings.save("limits", changes);
+		}
+
+		names.forEach((name) => {
+			if (save) {
+				delete overrides[name];
+			} else {
+				overrides[name] = changes[name];
+			}
+
 			startCount(name);
 		});
 
 		return { ok: true };
-	};
-
-	const saved = (changes: LimitChanges): void => {
-		LIMIT_NAMES.filter((name) => changes[name] !== undefined).forEach((name) => {
-			config[name] = changes[name] as number;
-			delete overrides[name];
-		});
 	};
 
 	const useConfigValue = (name: LimitName): void => {
@@ -138,10 +138,10 @@ export function sessionLimits(launched: Limits): SessionLimits {
 		overrides: LIMIT_NAMES.filter((name) => overrides[name] !== undefined),
 	});
 
-	return { limits, spend, setLimits, saved, useConfigValue, turnEnded, reached, status };
+	return { limits, spend, setLimits, useConfigValue, turnEnded, reached, status };
 }
 
-export function limitsCalls({ store, limits, path, logger }: LimitsContext): LimitsCalls {
+export function limitsCalls({ store, limits }: LimitsContext): LimitsCalls {
 	const apply = (change: () => ControlResult): ControlResult => {
 		const action = store.status().actions.limits;
 		const result = action.acts ? change() : { ok: false as const, errors: [action.reason] };
@@ -153,26 +153,7 @@ export function limitsCalls({ store, limits, path, logger }: LimitsContext): Lim
 		return result;
 	};
 
-	// A save that fails still applies the values, for this session only.
-	const save = (changes: LimitChanges): void => {
-		const error = saveLimits(path, changes);
-
-		if (error === undefined) {
-			limits.saved(changes);
-		} else {
-			logger.warn("limits_warning", error);
-		}
-	};
-
-	const setLimits: LimitsCalls["setLimits"] = (changes, options) => apply(() => {
-		const result = limits.setLimits(changes);
-
-		if (result.ok && options.save) {
-			save(changes);
-		}
-
-		return result;
-	});
+	const setLimits: LimitsCalls["setLimits"] = (changes, options) => apply(() => limits.setLimits(changes, options));
 
 	const useConfigValue = (name: LimitName): void => {
 		apply(() => {

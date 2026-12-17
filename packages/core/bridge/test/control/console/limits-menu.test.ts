@@ -2,10 +2,11 @@
 
 import { describe, expect, test, vi } from "vitest";
 import { DEFAULT_LIMITS } from "../../../src/config.js";
-import { type LimitChanges, sessionLimits } from "../../../src/control/limits.js";
+import type { LimitChanges } from "../../../src/control/limits.js";
 import { openLimits } from "../../../src/control/console/limits-menu.js";
 import type { SessionStatus } from "../../../src/control/session-store.js";
 import type { Ask, AskText, TextAnswer } from "../../../src/model/menu.js";
+import { fakeLimits } from "../fake-store.js";
 
 const BACK = 5;
 
@@ -15,24 +16,16 @@ const SAVE_BACK = 2;
 
 // Answers come in turn from the lists, and one past the end cancels.
 function menuIo(rows: (number | undefined)[], texts: TextAnswer[] = [], priced = true) {
-	const session = sessionLimits({ ...DEFAULT_LIMITS, tokensPerSession: 2000000 });
+	const session = fakeLimits({ ...DEFAULT_LIMITS, tokensPerSession: 2000000 });
 
-	session.setLimits({ turnsPerSession: 10 });
-	session.setLimits({ costPerSession: 5 });
+	session.setLimits({ turnsPerSession: 10 }, { save: false });
+	session.setLimits({ costPerSession: 5 }, { save: false });
 
 	return {
 		session,
 		control: {
 			status: () => ({ limits: session.status(), model: { provider: "openai", id: "model-a", effort: "", priced } }) as SessionStatus,
-			setLimits: vi.fn((changes: LimitChanges, { save }: { save: boolean }) => {
-				const result = session.setLimits(changes);
-
-				if (result.ok && save) {
-					session.saved(changes);
-				}
-
-				return result;
-			}),
+			setLimits: vi.fn((changes: LimitChanges, options: { save: boolean }) => session.setLimits(changes, options)),
 			useConfigValue: session.useConfigValue,
 		},
 		ask: vi.fn<Ask>(() => Promise.resolve(rows.shift())),

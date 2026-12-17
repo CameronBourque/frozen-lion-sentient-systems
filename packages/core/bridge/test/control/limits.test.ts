@@ -7,8 +7,9 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { DEFAULT_LIMITS, type Limits, parseConfig } from "../../src/config.js";
 import { type LimitChanges, limitsCalls, sessionLimits } from "../../src/control/limits.js";
 import type { SessionStatus, SessionState } from "../../src/control/session-store.js";
-import { Logger } from "../../src/log.js";
-import { fakeStore } from "./fake-store.js";
+import { settingsStore } from "../../src/settings.js";
+import { configWithKeys } from "../model/fake-providers.js";
+import { fakeLimits, fakeStore } from "./fake-store.js";
 
 const CONFIG: Limits = { ...DEFAULT_LIMITS, tokensPerSession: 1000, costPerSession: 5 };
 
@@ -20,25 +21,25 @@ function configErrors(lines: string): string[] {
 }
 
 test("an override applies over the config value, and leaves the config alone", () => {
-	const session = sessionLimits(CONFIG);
+	const session = fakeLimits(CONFIG);
 
-	expect(session.setLimits({ tokensPerSession: 50, costPerTurn: 0.5 })).toEqual({ ok: true });
+	expect(session.setLimits({ tokensPerSession: 50, costPerTurn: 0.5 }, { save: false })).toEqual({ ok: true });
 	expect(session.limits()).toEqual({ ...CONFIG, tokensPerSession: 50, costPerTurn: 0.5 });
 	expect(CONFIG).toEqual({ ...DEFAULT_LIMITS, tokensPerSession: 1000, costPerSession: 5 });
 });
 
 test("a later override keeps the earlier ones, and -1 sets no limit", () => {
-	const session = sessionLimits(CONFIG);
+	const session = fakeLimits(CONFIG);
 
-	session.setLimits({ tokensPerTurn: 200 });
-	session.setLimits({ costPerSession: -1 });
+	session.setLimits({ tokensPerTurn: 200 }, { save: false });
+	session.setLimits({ costPerSession: -1 }, { save: false });
 
 	expect(session.limits()).toMatchObject({ tokensPerTurn: 200, costPerSession: -1, tokensPerSession: 1000 });
 });
 
 test("a refused value gets the config file's message, and sets none of the change", () => {
-	const session = sessionLimits(CONFIG);
-	const result = session.setLimits({ tokensPerTurn: 1.5, costPerSession: 2 });
+	const session = fakeLimits(CONFIG);
+	const result = session.setLimits({ tokensPerTurn: 1.5, costPerSession: 2 }, { save: false });
 
 	expect(result).toEqual({ ok: false, errors: configErrors("  tokensPerTurn: 1.5") });
 	expect(result).toEqual({ ok: false, errors: [expect.stringMatching(/^limits\.tokensPerTurn: Write -1 for no limit/) as unknown] });
@@ -46,17 +47,19 @@ test("a refused value gets the config file's message, and sets none of the chang
 });
 
 test("refuses every bad value at once, and a limit it doesn't set", () => {
-	const session = sessionLimits(CONFIG);
+	const session = fakeLimits(CONFIG);
 	const changes = { costPerTurn: 0, tokensPerSession: -2, turnMinutes: 1 } as LimitChanges;
 
-	expect(session.setLimits(changes)).toEqual({ ok: false, errors: ["limits.costPerTurn: Write -1 for no limit, or a dollar amount above 0, with no quotes", "limits.tokensPerSession: Write -1 for no limit, or a whole number above 0, with no quotes", "limits.turnMinutes: Unknown field"] });
+	const errors = ["limits.costPerTurn: Write -1 for no limit, or a dollar amount above 0, with no quotes", "limits.tokensPerSession: Write -1 for no limit, or a whole number above 0, with no quotes", "limits.turnMinutes: Unknown field"];
+
+	expect(session.setLimits(changes, { save: false })).toEqual({ ok: false, errors });
 	expect(session.limits()).toEqual(CONFIG);
 });
 
 test("useConfigValue removes an override, and leaves the others", () => {
-	const session = sessionLimits(CONFIG);
+	const session = fakeLimits(CONFIG);
 
-	session.setLimits({ tokensPerSession: 50, costPerSession: 1 });
+	session.setLimits({ tokensPerSession: 50, costPerSession: 1 }, { save: false });
 	session.useConfigValue("tokensPerSession");
 	session.useConfigValue("tokensPerTurn");
 
@@ -71,9 +74,9 @@ function play(session: ReturnType<typeof sessionLimits>, turns: number, tokens =
 }
 
 test("a turn count set before turns are played stops at it, and counts across runs", () => {
-	const session = sessionLimits(DEFAULT_LIMITS);
+	const session = fakeLimits(DEFAULT_LIMITS);
 
-	session.setLimits({ turnsPerSession: 3 });
+	session.setLimits({ turnsPerSession: 3 }, { save: false });
 
 	expect(play(session, 2)).toEqual([undefined, undefined]);
 	expect(session.reached()).toBeUndefined();
@@ -82,23 +85,23 @@ test("a turn count set before turns are played stops at it, and counts across ru
 });
 
 test("a turn count set after turns are played counts from then", () => {
-	const session = sessionLimits(DEFAULT_LIMITS);
+	const session = fakeLimits(DEFAULT_LIMITS);
 
 	play(session, 5);
-	session.setLimits({ turnsPerSession: 3 });
+	session.setLimits({ turnsPerSession: 3 }, { save: false });
 
 	expect(session.status()).toMatchObject({ values: { turnsPerSession: 8 }, counted: { turnsPerSession: 5 } });
 	expect(play(session, 3)).toEqual([undefined, undefined, "The session played its turn count of 8"]);
 });
 
 test("a spending limit counts from the launch, and one set later from then", () => {
-	const session = sessionLimits(CONFIG);
+	const session = fakeLimits(CONFIG);
 
 	play(session, 0, 1000);
 
 	expect(session.reached()).toBe("The session reached its token limit of 1000");
 
-	session.setLimits({ tokensPerSession: 300, tokensPerTurn: 50 });
+	session.setLimits({ tokensPerSession: 300, tokensPerTurn: 50 }, { save: false });
 
 	expect(session.limits()).toMatchObject({ tokensPerSession: 1300, tokensPerTurn: 50 });
 	expect(session.status()).toMatchObject({ values: { tokensPerSession: 1300, tokensPerTurn: 50 }, counted: { tokensPerSession: 1000 } });
@@ -106,9 +109,9 @@ test("a spending limit counts from the launch, and one set later from then", () 
 });
 
 test("useConfigValue counts the config value from then", () => {
-	const session = sessionLimits(CONFIG);
+	const session = fakeLimits(CONFIG);
 
-	session.setLimits({ costPerSession: 1 });
+	session.setLimits({ costPerSession: 1 }, { save: false });
 	session.spend.cost += 2;
 	session.useConfigValue("costPerSession");
 	session.useConfigValue("turnsPerSession");
@@ -119,7 +122,7 @@ test("useConfigValue counts the config value from then", () => {
 });
 
 test("names a reached cost limit", () => {
-	const session = sessionLimits(CONFIG);
+	const session = fakeLimits(CONFIG);
 
 	session.spend.cost += 5;
 
@@ -127,22 +130,23 @@ test("names a reached cost limit", () => {
 });
 
 test("a turn limit from the config file counts from the launch, with no override", () => {
-	const session = sessionLimits({ ...DEFAULT_LIMITS, turnsPerSession: 2 });
+	const session = fakeLimits({ ...DEFAULT_LIMITS, turnsPerSession: 2 });
 
 	expect(play(session, 2)).toEqual([undefined, "The session played its turn count of 2"]);
 	expect(session.status()).toMatchObject({ values: { turnsPerSession: 2 }, counted: { turnsPerSession: 2 }, overrides: [] });
 	expect(session.limits().turnsPerSession).toBe(2);
 });
 
-test("a saved value becomes the config value, and keeps counting from when it was set", () => {
-	const session = sessionLimits(CONFIG);
+test("a saved value replaces its override as the config value, and counts from when it was set", () => {
+	const session = fakeLimits(CONFIG);
 
 	play(session, 0, 500);
-	session.setLimits({ tokensPerSession: 300, tokensPerTurn: 40 });
+	session.setLimits({ tokensPerSession: 300, tokensPerTurn: 40 }, { save: false });
 	play(session, 0, 100);
-	session.saved({ tokensPerSession: 300 });
+	session.setLimits({ tokensPerSession: 300 }, { save: true });
 
-	expect(session.status()).toMatchObject({ values: { tokensPerSession: 800, tokensPerTurn: 40 }, counted: { tokensPerSession: 600 }, overrides: ["tokensPerTurn"] });
+	expect(session.status()).toMatchObject({ values: { tokensPerSession: 900, tokensPerTurn: 40 }, counted: { tokensPerSession: 600 }, overrides: ["tokensPerTurn"] });
+	expect(session.limits().tokensPerSession).toBe(900);
 	expect(CONFIG.tokensPerSession).toBe(1000);
 });
 
@@ -162,14 +166,14 @@ describe("limitsCalls", () => {
 
 	// The calls over a store at this state, with each status it sends.
 	function calling(state: Partial<SessionState> = {}, config: Limits = DEFAULT_LIMITS) {
-		const limits = sessionLimits(config);
+		const warn = vi.fn();
+		const limits = sessionLimits(settingsStore({ ...configWithKeys({}), limits: config }, file, warn));
 		const store = fakeStore(state, limits);
-		const logger = new Logger("error");
 		const sent: SessionStatus[] = [];
 
 		store.listen((status) => sent.push(status));
 
-		return { calls: limitsCalls({ store, limits, path: file, logger }), limits, store, logger, sent };
+		return { calls: limitsCalls({ store, limits }), limits, store, warn, sent };
 	}
 
 	test("send the limits that apply and the overrides on each change, and nothing for a refused value", () => {
@@ -214,17 +218,16 @@ describe("limitsCalls", () => {
 		expect(fs.readFileSync(file, "utf8")).toBe("limits:\n  # Played per session.\n  turnsPerSession: 2\n");
 	});
 
-	test("with save, keep a value it couldn't save for this session, and warn", () => {
-		const { calls, limits, logger } = calling();
-		const warn = vi.spyOn(logger, "warn");
+	test("with save, keep a value it couldn't save for this session as the config value, and warn", () => {
+		const { calls, limits, warn } = calling();
 
 		fs.writeFileSync(file, "limits:\n  costPerSession: -1\n");
 		// A folder where the temporary file goes makes the write fail.
 		fs.mkdirSync(`${file}.tmp`);
 
 		expect(calls.setLimits({ costPerSession: 3 }, { save: true })).toEqual({ ok: true });
-		expect(limits.status()).toMatchObject({ values: { costPerSession: 3 }, overrides: ["costPerSession"] });
-		expect(warn).toHaveBeenCalledWith("limits_warning", expect.stringMatching(/^Couldn't save the limits to .*, so they hold for this session only: /));
+		expect(limits.status()).toMatchObject({ values: { costPerSession: 3 }, overrides: [] });
+		expect(warn).toHaveBeenCalledExactlyOnceWith(expect.stringMatching(/^Couldn't save limits to .*, so it holds for this session only: /));
 		expect(fs.readFileSync(file, "utf8")).toBe("limits:\n  costPerSession: -1\n");
 	});
 
