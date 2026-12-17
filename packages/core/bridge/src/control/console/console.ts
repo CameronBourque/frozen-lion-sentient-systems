@@ -11,12 +11,12 @@ import type { ConsolePane } from "./pane.js";
 import type { PickOutcome } from "./pick-setup.js";
 import type { ActionName } from "../actions.js";
 import type { CommandInput, CommandName } from "../commands/list.js";
-import { SESSION_AMOUNTS, SESSION_UNITS } from "../amounts.js";
+import { SESSION_AMOUNTS, SESSION_UNITS } from "../views/amounts.js";
 import { ended } from "../commands/command.js";
 import type { FrontEnd } from "../front-end.js";
 import type { Control } from "../control.js";
 import type { Connection, SessionStatus } from "../session-store.js";
-import { type StatusSummary, summarize } from "../status-summary.js";
+import { type StatusSummary, summarize } from "../views/status-summary.js";
 
 type ConsoleScreen = FrontEnd["screen"];
 

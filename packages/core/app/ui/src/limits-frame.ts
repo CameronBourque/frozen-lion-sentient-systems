@@ -1,7 +1,7 @@
 // Limits frame: docs/design/core/bridge-window/page/frames.md
 
 import type { Action } from "../../../bridge/src/control/actions.js";
-import { LIMIT_ROW_NAMES, fieldValue, limitAppliesTo, limitOf, limitRow, refusalText, shownValue, typedValue } from "../../../bridge/src/control/limit-rows.js";
+import { LIMIT_ROW_NAMES, fieldValue, limitAppliesTo, limitOf, limitRow, refusalText, shownValue, typedValue } from "../../../bridge/src/control/views/limit-rows.js";
 import type { LimitName, LimitsStatus } from "../../../bridge/src/control/limits.js";
 import { actionButton } from "./action-button.js";
 import { type BridgeRequest, call } from "./bridge.js";

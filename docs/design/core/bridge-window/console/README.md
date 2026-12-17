@@ -37,7 +37,7 @@ The **Main menu** and the picker are questions that the key reader asks itself, 
 
 ## Main menu
 
-`askMainMenu` in `src/control/console/main-menu.ts` asks "Who plays the turns?", with a row for each connection and a **Quit** row. Each connection's row shows its name and what plays its turns, from `CONNECTIONS` in `src/control/connections.ts`, which the window's [**Main menu**](../page/screens.md#main-menu) reads too.
+`askMainMenu` in `src/control/console/main-menu.ts` asks "Who plays the turns?", with a row for each connection and a **Quit** row. Each connection's row shows its name and what plays its turns, from `CONNECTIONS` in `src/control/views/connections.ts`, which the window's [**Main menu**](../page/screens.md#main-menu) reads too.
 
 - **Start row.** The menu starts on the saved connection, which a return to the menu keeps, so Enter chooses the last one again.
 - **Choice.** A connection's row runs the `connect` command, as the window's buttons do, so the next launch opens on it. A refused choice logs its errors as a warning, and the menu asks again.

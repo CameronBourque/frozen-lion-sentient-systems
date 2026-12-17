@@ -1,6 +1,6 @@
 // MCP frame: docs/design/core/bridge-window/page/frames.md
 
-import { chosenIn, firstMcpChoice, mcpStateNote } from "../../../bridge/src/control/mcp-choice.js";
+import { chosenIn, firstMcpChoice, mcpStateNote } from "../../../bridge/src/control/views/mcp-choice.js";
 import type { SessionStatus } from "../../../bridge/src/control/session-store.js";
 import type { McpConfiguration } from "../../../bridge/src/mcp/configuration.js";
 import type { SidebarFrame } from "./sidebar.js";

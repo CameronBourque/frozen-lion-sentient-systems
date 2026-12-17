@@ -4,7 +4,7 @@ The frames that the [sidebar](sidebar.md) holds: **Connection**, **Setup**, and 
 
 ## Connection frame
 
-`connectionFrame` in `ui/src/connection-frame.ts` is the first frame. It names the [connection](../control/session.md#connection) under its line on what plays the turns, which the [**Main menu**](screens.md#main-menu) shows too, from `CONNECTIONS` in `src/control/connections.ts`. Its two buttons sit side by side, and wrap in the narrow sidebar.
+`connectionFrame` in `ui/src/connection-frame.ts` is the first frame. It names the [connection](../control/session.md#connection) under its line on what plays the turns, which the [**Main menu**](screens.md#main-menu) shows too, from `CONNECTIONS` in `src/control/views/connections.ts`. Its two buttons sit side by side, and wrap in the narrow sidebar.
 
 - **Switch.** **Switch to MCP** under the built-in agent, and **Switch to the built-in agent** under MCP, posts the other connection to `POST /connect`. The status event that follows names the new connection, and the button switches back.
 - **Main menu.** **Main menu**, beside the switch, posts `POST /main-menu` in each connection. The status event that follows has no connection, so the window shows the [**Main menu**](screens.md#main-menu). The saved connection stays, so the next launch still opens on it.
@@ -18,7 +18,7 @@ A switch keeps the applied setup, as [session.md](../control/session.md#connecti
 
 `mcpFrame` in `ui/src/mcp-frame.ts` shows the [MCP configuration](../../mcp-server/configuration.md) from the status's [`mcpServer`](../control/session.md#mcp-server-state), with **Copy**.
 
-- **States.** While the server is off or starting, a sentence says so. A failed server shows its reason, and says to go back to the **Main menu**, then choose MCP, to try again. `mcpStateNote` in `src/control/mcp-choice.ts` gives the sentences, which the console's [**Connection help**](../console/mcp-screens.md) shows too.
+- **States.** While the server is off or starting, a sentence says so. A failed server shows its reason, and says to try again from the **Main menu** by choosing MCP. `mcpStateNote` in `src/control/views/mcp-choice.ts` gives the sentences, which the console's [**Connection help**](../console/mcp-screens.md) shows too.
 - **File type.** A tab for each file type, in the order the bridge gives them, starting on JSON.
 - **Shape.** A list of the file type's shapes, when it has more than one, starting on the first. Each file type keeps its own shape, so a tab that shows again shows the shape chosen there.
 - **Clients.** A line names the clients that read the shown shape.

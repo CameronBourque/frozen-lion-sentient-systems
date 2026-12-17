@@ -1,9 +1,9 @@
 // Status summary: docs/design/core/bridge-window/control/status-summary.md
 
-import { runModeLabel } from "../model/run-modes.js";
-import { UNSET, reachesLimit } from "../unset.js";
-import type { SessionLimit } from "./limits.js";
-import type { Connection, SessionStatus } from "./session-store.js";
+import { runModeLabel } from "../../model/run-modes.js";
+import { UNSET, reachesLimit } from "../../unset.js";
+import type { SessionLimit } from "../limits.js";
+import type { Connection, SessionStatus } from "../session-store.js";
 
 export interface LimitPart {
 	name: SessionLimit;

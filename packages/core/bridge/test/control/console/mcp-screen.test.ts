@@ -2,7 +2,7 @@
 
 import { describe, expect, test, vi } from "vitest";
 import { askConnectionHelp } from "../../../src/control/console/mcp-screen.js";
-import { type McpChoice, firstMcpChoice } from "../../../src/control/mcp-choice.js";
+import { type McpChoice, firstMcpChoice } from "../../../src/control/views/mcp-choice.js";
 import type { McpServerState } from "../../../src/control/mcp-server.js";
 import type { SessionStatus } from "../../../src/control/session-store.js";
 import { mcpConfigurations } from "../../../src/mcp/configuration.js";

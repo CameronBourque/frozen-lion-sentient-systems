@@ -8,7 +8,7 @@ import { describeIssues } from "../../errors.js";
 import type { Logger } from "../../log.js";
 import type { SetupProblems } from "../../model/setup.js";
 import type { Feed, FeedEvent } from "../feed.js";
-import { FEED_LIST_NAMES, FEED_SIZE } from "../feed-lists.js";
+import { FEED_LIST_NAMES, FEED_SIZE } from "../views/feed-lists.js";
 import type { Command, Refused } from "../commands/command.js";
 import { COMMANDS } from "../commands/list.js";
 import type { Control } from "../control.js";

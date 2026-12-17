@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { type Feed, type FeedEvent, createFeed } from "../../src/control/feed.js";
-import { FEED_LIST_NAMES, FEED_LISTS, FEED_SIZE, type FeedEntry, type FeedListName, type FeedPage, type RecordCursor } from "../../src/control/feed-lists.js";
+import { FEED_LIST_NAMES, FEED_LISTS, FEED_SIZE, type FeedEntry, type FeedListName, type FeedPage, type RecordCursor } from "../../src/control/views/feed-lists.js";
 import { Logger } from "../../src/log.js";
 import { LOG_EVENTS } from "../../src/log-events.js";
 

@@ -3,7 +3,7 @@
 import { describe, expect, test } from "vitest";
 import { HEADER_ROWS, headerRows } from "../../../src/control/console/header.js";
 import type { SessionStatus } from "../../../src/control/session-store.js";
-import { linkText, summarize } from "../../../src/control/status-summary.js";
+import { linkText, summarize } from "../../../src/control/views/status-summary.js";
 import { limitsWith, sessionStatus } from "../session-status.js";
 
 const MODEL_WAIT = { reason: "The openai model call failed: Overloaded.", nextCall: "2026-12-07T12:00:30.000Z" };

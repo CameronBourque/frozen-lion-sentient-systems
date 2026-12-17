@@ -1,6 +1,6 @@
 // Amounts: docs/design/core/bridge-window/control/status-summary.md
 
-import type { SessionLimit } from "./limits.js";
+import type { SessionLimit } from "../limits.js";
 
 export const tokenCount = (count: number): string => count.toLocaleString("en-US");
 

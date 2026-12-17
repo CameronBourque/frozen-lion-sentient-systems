@@ -1,6 +1,6 @@
 // Feed: docs/design/core/bridge-window/page/feed/frame.md
 
-import { FEED_LIST_NAMES, FEED_LISTS, FEED_SIZE, type FeedEntry, type FeedListName, type FeedLists, type FeedPage, feedListOf, type RecordCursor } from "../../../bridge/src/control/feed-lists.js";
+import { FEED_LIST_NAMES, FEED_LISTS, FEED_SIZE, type FeedEntry, type FeedListName, type FeedLists, type FeedPage, feedListOf, type RecordCursor } from "../../../bridge/src/control/views/feed-lists.js";
 import type { SessionStatus } from "../../../bridge/src/control/session-store.js";
 import type { LogEventFields } from "../../../bridge/src/log-events.js";
 import { LOG_LEVELS, type LogLevel, writesLevel } from "../../../bridge/src/log-levels.js";

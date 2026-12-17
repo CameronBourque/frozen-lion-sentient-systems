@@ -4,7 +4,7 @@ import { describe, expect, test } from "vitest";
 import { HEADER_ROWS, headerRows } from "../../../src/control/console/header.js";
 import { type PaneBody, type Screen, layoutScreen } from "../../../src/control/console/layout.js";
 import { FOLLOW, type ScreenRow } from "../../../src/control/console/pane-view.js";
-import { type StatusSummary, summarize } from "../../../src/control/status-summary.js";
+import { type StatusSummary, summarize } from "../../../src/control/views/status-summary.js";
 import { MENU_ROWS } from "../../../src/model/menu.js";
 import { sessionStatus } from "../session-status.js";
 

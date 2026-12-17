@@ -7,7 +7,7 @@ The current game's newest log records, which the bridge keeps in its lists and s
 The feed is the current game's newest [log records](../../../bridge/logs.md), in three lists: `actions`, the `action` records; `notes`, the agent's [notes](../../../bridge/logs.md#notes); and `logs`, every other record. `createFeed` in `src/control/feed.ts` takes each record the logger writes and adds it to its list.
 
 - **Entries.** Each list holds entries: a record, and its [cursor](pages.md#cursors) when a log file holds it.
-- **Lists.** `FEED_LISTS` in `src/control/feed-lists.ts` holds the lists in one table, with the events each list takes and the level that writes them. `logs` takes the records of every other event, at any level, so a new event shows somewhere. `feedListOf` looks a record's event up in the table.
+- **Lists.** `FEED_LISTS` in `src/control/views/feed-lists.ts` holds the lists in a table, with the events each list takes and the level that writes them. `logs` takes the records of every other event, at any level, so a new event shows somewhere. `feedListOf` looks a record's event up in the table.
 
   The file holds `FEED_SIZE` too. The bridge and the page both import it, so they split and cut the lists the same way, and the feed builds its lists from the table's names.
 - **Size.** Each list keeps the newest 500 records. The page keeps the same 500 while a list follows, and more while you [scroll back](frame.md#feed-frame). The log file keeps them all.

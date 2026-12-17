@@ -65,7 +65,7 @@ Pull request: feat(core): read control events in the bridge window.
 
 It gave the bridge window a page that type-checks, lints, and bundles, finds the bridge through the app, and reads the control events. The window main screen step was split in two, and this was its first half. The [second half](window-screens.md#window-main-screen) is with the screens.
 
-- **Status summary.** `src/control/status-summary.ts` turns a `RunStatus` into the parts a front end lays out, and the console's status lines print from it as before. It imports only `src/unset.ts` and types, so the page can bundle it.
+- **Status summary.** `src/control/views/status-summary.ts` turns a `RunStatus` into the parts a front end lays out, and the console's status lines print from it as before. It imports only `src/unset.ts` and types, so the page can bundle it.
 - **Page checks.** The page has its own `tsconfig.json` with the DOM lib. Lint refuses `node:` imports and value imports of bridge modules outside a list of three, and allows type imports from the bridge.
 - **Page build.** `app:prepare` bundles the page for the browser before it builds the bridge, and fails on a Node module or a package in the bundle. On throwaway imports, it refused yaml, zod, and `load-config.ts`, and allowed `status-summary.ts`.
 

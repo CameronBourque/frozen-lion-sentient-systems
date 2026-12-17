@@ -19,7 +19,7 @@ import { readAppInput } from "./control/window/stdin.js";
 import { createControl } from "./control/control.js";
 import { createFeed } from "./control/feed.js";
 import { pickSetup, pickerIo } from "./control/console/pick-setup.js";
-import { firstMcpChoice } from "./control/mcp-choice.js";
+import { firstMcpChoice } from "./control/views/mcp-choice.js";
 import { applySavedSetup } from "./control/setup-at-launch.js";
 import { type LineHandlers, readLine } from "./events.js";
 import { onLoadEvent } from "./game-load.js";

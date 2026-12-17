@@ -19,7 +19,7 @@ The window shows them in the [sidebar's **Limits** frame](../page/frames.md#limi
 
 ## Limit rows
 
-`src/control/limit-rows.ts` holds what the console's [**Limits** menu](../console/limits-menu.md#limits-menu) and the window both show and read of each limit:
+`src/control/views/limit-rows.ts` holds what the console's [**Limits** menu](../console/limits-menu.md#limits-menu) and the window both show and read of each limit:
 
 - **Rows.** Each limit's label, such as "Turns per session", the question that asks for it, such as "Turns to play from now", and the format of its value, in the order the front ends list them.
 - **Values.** A session limit shows as its count against the limit, such as `5 of 8`, a turn limit as its value, and -1 as "no limit". The status counts only the session limits, so the counts say which limits count over the session.
@@ -28,7 +28,7 @@ The window shows them in the [sidebar's **Limits** frame](../page/frames.md#limi
 - **Rules.** Each row has a rule that says which values the limit takes: a whole number above 0 for the turn count and the tokens, or a dollar amount above 0 for the costs. A refused value shows as its limit's rule, once per rule, in place of the config file's message.
 - **Cost limits.** Each row says whether it counts dollars. The cost limits drop out while the status's applied model has no price, or none is applied, so both front ends list only the limits that can stop a run.
 
-The file imports only `src/unset.ts`, `src/control/amounts.ts`, and types, so the window's page can bundle it.
+The file imports only `src/unset.ts`, `src/control/views/amounts.ts`, and types, so the window's page can bundle it.
 
 ## Save
 

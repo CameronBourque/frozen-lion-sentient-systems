@@ -37,7 +37,7 @@ The screen reads its own keys until Enter, as a menu does, and its heading names
 
 The console keeps the choice for the session, with a shape for each file type, so `h` shows it as it was left. Each open starts on the file type's row.
 
-`src/control/mcp-choice.ts` falls back to the first file type or shape that the configurations hold, as the window's [**MCP connection help** frame](../page/frames.md#mcp-connection-help-frame) does.
+`src/control/views/mcp-choice.ts` falls back to the first file type or shape that the configurations hold, as the window's [**MCP connection help** frame](../page/frames.md#mcp-connection-help-frame) does.
 
 ## Log screen
 

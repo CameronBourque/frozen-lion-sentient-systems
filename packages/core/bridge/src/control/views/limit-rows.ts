@@ -1,8 +1,8 @@
 // Limit rows: docs/design/core/bridge-window/control/limits.md#limit-rows
 
-import { UNSET } from "../unset.js";
+import { UNSET } from "../../unset.js";
 import { dollars, tokenCount } from "./amounts.js";
-import type { LimitName, LimitsStatus } from "./limits.js";
+import type { LimitName, LimitsStatus } from "../limits.js";
 
 interface LimitRow {
 	label: string;

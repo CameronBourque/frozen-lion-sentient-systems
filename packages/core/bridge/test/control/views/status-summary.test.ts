@@ -1,8 +1,8 @@
-// Tests for control/status-summary.ts.
+// Tests for control/views/status-summary.ts.
 
 import { describe, expect, test } from "vitest";
-import { linkText, summarize } from "../../src/control/status-summary.js";
-import { limitsWith, sessionStatus } from "./session-status.js";
+import { linkText, summarize } from "../../../src/control/views/status-summary.js";
+import { limitsWith, sessionStatus } from "../session-status.js";
 
 describe("summarize", () => {
 	test("names the model, the phase, and the turn", () => {
