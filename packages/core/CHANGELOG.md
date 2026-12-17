@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.89.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.88.0...core-v0.89.0) (2026-12-17)
+
+
+### Features
+
+* **core:** quit from the bridge window's main menu ([06d4280](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/06d42802a2f77a15db26ac955c2deb447686c6c9))
+
+
+### Bug Fixes
+
+* **core:** quit the bridge window app on Ctrl+C ([06d4280](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/06d42802a2f77a15db26ac955c2deb447686c6c9))
+* **core:** run one copy of the bridge window app ([06d4280](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/06d42802a2f77a15db26ac955c2deb447686c6c9))
+
 ## [0.88.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.87.0...core-v0.88.0) (2026-12-17)
 
 
