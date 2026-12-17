@@ -1,5 +1,4 @@
-// The schemas for the rivals section of the state. The core mod builds it in
-// Scripts/State/SentientSystemsCore_StateRivals.lua.
+// Schemas: docs/findings/state/rivals.md
 
 import { z } from "zod";
 import { POSITION } from "../schemas.js";

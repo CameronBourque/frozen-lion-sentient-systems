@@ -1,5 +1,4 @@
-// The schemas for the religion choices, as the pantheon chooser and the
-// religion screen list them.
+// Schema: docs/findings/choices/religion.md
 
 import { z } from "zod";
 

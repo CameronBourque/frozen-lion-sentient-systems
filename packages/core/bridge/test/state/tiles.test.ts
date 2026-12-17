@@ -1,5 +1,4 @@
-// Tests for the tile rows in state/tiles.ts, the tiles as the model reads
-// them.
+// Tests: docs/design/agents/prompt.md
 
 import { describe, expect, test } from "vitest";
 import { type Tile, tileRows } from "../../src/state/tiles.js";

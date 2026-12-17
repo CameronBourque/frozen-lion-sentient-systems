@@ -1,6 +1,4 @@
-// The schema for the artifact choice: whose artifact the player's next digging
-// archaeologist uncovers, as the artifact screen offers it. The core mod builds
-// it in Scripts/Choices/SentientSystemsCore_ChoicesArtifacts.lua.
+// Schema: docs/findings/choices/artifacts.md
 
 import { z } from "zod";
 import { POSITION } from "../schemas.js";

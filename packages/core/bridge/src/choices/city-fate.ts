@@ -1,6 +1,4 @@
-// The schema for the city fate choice: what to do with a captured city, as
-// the raze screen offers it, or a rebelled one, as the disloyal city screen
-// offers it.
+// Schema: docs/findings/choices/city-fate.md
 
 import { z } from "zod";
 import { POSITION } from "../schemas.js";

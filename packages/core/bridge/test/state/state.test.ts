@@ -1,5 +1,4 @@
-// Tests for state.ts, against the fake game. The schemas are tested in
-// contract.test.ts, against the JSON from the Lua tests.
+// Tests: docs/design/core/bridge/reads.md
 
 import { beforeEach, describe, expect, test } from "vitest";
 import { readState } from "../../src/state/state.js";
@@ -17,14 +16,11 @@ describe("readState", () => {
 		({ game, client } = await startGame());
 	});
 
-	// Answers the stash with the number of pieces, and each piece with its
-	// text.
 	function stash(pieces: string[]): void {
 		answer({ [STASH]: { output: [String(pieces.length)] }, ...Object.fromEntries(pieces.map((piece, i) => [`SentientSystems_PrintPiece(${i + 1})`, { output: [piece] }])) });
 	}
 
-	// Answers each command with the result given for it. Other Lua prints
-	// nothing.
+	// Other Lua prints nothing.
 	function answer(results: Record<string, CommandResult | undefined>): void {
 		game.onCommand = (_stateIndex, lua) => (lua in results ? results[lua] : {});
 	}

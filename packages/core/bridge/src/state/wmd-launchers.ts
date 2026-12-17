@@ -1,6 +1,4 @@
-// The schema for the WMD launchers section of the state: the units and missile
-// silos that can launch each device the player has. The core mod builds it in
-// Scripts/State/SentientSystemsCore_StateWmdLaunchers.lua.
+// Schema: docs/findings/state/wmds.md
 
 import { z } from "zod";
 import { POSITION } from "../schemas.js";

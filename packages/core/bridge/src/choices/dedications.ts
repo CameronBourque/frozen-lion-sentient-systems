@@ -1,6 +1,4 @@
-// The schema for the dedication choice: the dedications the player may make for
-// the era that began, as the dedication popup offers them. The core mod builds
-// it in Scripts/Choices/SentientSystemsCore_ChoicesDedications.lua.
+// Schema: docs/findings/choices/dedications.md
 
 import { z } from "zod";
 

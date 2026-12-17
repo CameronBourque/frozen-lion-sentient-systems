@@ -1,6 +1,4 @@
-// The schema for the great works section of the state, as the Great Works
-// screen shows it. The core mod builds it in
-// Scripts/State/SentientSystemsCore_StateGreatWorks.lua.
+// Schema: docs/findings/state/great-works.md
 
 import { z } from "zod";
 import { GREAT_WORK_SLOT_REF, OWN_CITY_REF, YIELD_AMOUNT } from "../schemas.js";

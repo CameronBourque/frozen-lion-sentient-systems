@@ -1,5 +1,4 @@
-// The schema for the trade route choice: each idle trader in a city, as the
-// route chooser opens for it. All text is in the game's language.
+// Schema: docs/findings/choices/trade-routes.md
 
 import { z } from "zod";
 import { CITY_REF } from "../schemas.js";

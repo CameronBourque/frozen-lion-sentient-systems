@@ -1,5 +1,4 @@
-// The schema for the great person choice, as the Great People screen offers
-// it. Patronage, which isn't a blocker, is in the state.
+// Schema: docs/findings/choices/great-people.md
 
 import { z } from "zod";
 

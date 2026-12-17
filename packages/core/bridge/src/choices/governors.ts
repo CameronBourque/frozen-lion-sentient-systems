@@ -1,6 +1,4 @@
-// The schema for the governor choice: appointments, promotions, and
-// assignments, as the Governors panel offers them. All text is in the game's
-// language.
+// Schema: docs/findings/choices/governors.md
 
 import { z } from "zod";
 

@@ -1,6 +1,4 @@
-// The schema for the governors section of the state: the player's governor
-// titles and each appointed governor, as the Governors panel shows them. The
-// core mod builds it in Scripts/State/SentientSystemsCore_StateGovernors.lua.
+// Schema: docs/findings/state/governors.md
 
 import { z } from "zod";
 import { CITY_ID } from "../schemas.js";

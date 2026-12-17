@@ -1,6 +1,4 @@
-// The schema for the spy missions choice: for each spy ready to move, the
-// cities it can travel to and the missions it can start where it stands, as
-// the espionage chooser lists them. All text is in the game's language.
+// Schema: docs/findings/choices/spy-missions.md
 
 import { z } from "zod";
 import { CITY_REF } from "../schemas.js";

@@ -1,6 +1,4 @@
-// The schema for the great people section of the state: each great person on
-// offer, as the Great People screen shows them. The core mod builds it in
-// Scripts/State/SentientSystemsCore_StateGreatPeople.lua.
+// Schema: docs/design/core/mod/state.md
 
 import { z } from "zod";
 

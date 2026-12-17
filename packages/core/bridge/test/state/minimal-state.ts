@@ -1,10 +1,8 @@
-// The smallest state the schema accepts, for tests that need a whole state.
-// The schemas are checked in contract.test.ts.
+// The smallest state the schema takes; contract.test.ts checks schemas.
 
 import type { ModelState, State } from "../../src/state/state.js";
 
-// Every section, empty where it can be, with one blocker, so state.test.ts has
-// a name to cut in the middle.
+// One blocker, so state.test.ts has a name to cut in the middle.
 export const MINIMAL_STATE: State = {
 	turn: 1,
 	blockers: { list: [{ type: "ENDTURN_BLOCKING_RESEARCH" }], units: [] },
@@ -48,5 +46,4 @@ export const MINIMAL_STATE: State = {
 // The tile columns, written out here so a changed column fails the tests.
 export const TILE_COLUMNS = ["x", "y", "terrain", "visible", "continent", "appeal", "feature", "owner", "resource", "improvement", "route", "district"];
 
-// The minimal state as the model reads it.
 export const MINIMAL_MODEL_STATE: ModelState = { ...MINIMAL_STATE, tiles: { columns: TILE_COLUMNS, rows: [] } };

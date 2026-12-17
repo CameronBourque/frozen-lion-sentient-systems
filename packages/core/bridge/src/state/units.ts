@@ -1,5 +1,4 @@
-// The schema for the units section of the state. The core mod builds it in
-// Scripts/State/SentientSystemsCore_StateUnits.lua.
+// Schema: docs/findings/state/unit-details.md
 
 import { z } from "zod";
 import { POSITION } from "../schemas.js";

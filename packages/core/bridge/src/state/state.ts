@@ -1,6 +1,4 @@
-// Reads one player's state from the core mod, as JSON through the stash in
-// stash.ts. Each section's schema has its own file in this folder, as each
-// section of the core mod's Lua does.
+// Reads the state: docs/design/core/bridge/reads.md
 
 import { z } from "zod";
 import { BLOCKERS } from "../schemas.js";
@@ -27,8 +25,7 @@ import { UNIT } from "./units.js";
 import { VICTORIES } from "./victories.js";
 import { WMD_LAUNCHERS } from "./wmd-launchers.js";
 
-// Not strict, so a field from a newer core mod is dropped instead of failing
-// the whole state.
+// Not strict, so a newer core mod's field drops instead of failing all.
 export const STATE = z.object({
 	turn: z.number().describe("The current turn. It stays the same when the game cancels the end of the turn and starts it again."),
 	blockers: BLOCKERS,
@@ -63,8 +60,7 @@ export type State = z.infer<typeof STATE>;
 
 export type ModelState = Omit<State, "tiles"> & { tiles: TileRows };
 
-// The state as the model reads it, in the turn message and from get_state,
-// with the tiles as rows.
+// docs/design/agents/prompt.md
 export function modelState(state: State): ModelState {
 	return { ...state, tiles: tileRows(state.tiles) };
 }
