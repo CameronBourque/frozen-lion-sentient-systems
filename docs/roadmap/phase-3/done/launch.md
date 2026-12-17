@@ -6,7 +6,7 @@ The finished steps of [phase 3](../README.md) that set how the bridge launches. 
 
 Pull request: feat(core)!: drop --turns and runs with no terminal.
 
-It left the console, `--window`, and a headless `--end-turn-only` run as the only ways to launch the bridge, so no run spends money where nobody can stop it. `--turns` is gone, and the config file's `turnsPerSession` sets the turn count. `--mcp` stays until the [console main menu](../console-main-menu.md) chooses MCP.
+It left the console, `--window`, and a headless `--end-turn-only` run as the only ways to launch the bridge, so no run spends money where nobody can stop it. `--turns` is gone, and the config file's `turnsPerSession` sets the turn count. `--mcp` stayed until the [console main menu](console-screens.md#console-main-menu) chose MCP.
 
 - **Launch.** Without a terminal and without `--window`, `frontEnd` refuses, and the bridge logs `no_terminal` and exits with code 1, unless `--end-turn-only` is set. The help text leaves out `--end-turn-only`.
 
@@ -31,7 +31,7 @@ It saved the last connection chosen, so the window opens where the user left off
   A save that fails logs `connection_warning` and still switches. The window's choices save. The launch's, `--mcp` among them, and the **Main menu** save nothing.
 - **Launch.** The control layer starts on the front end's connection, since `connect` refuses while the bridge is launching. With MCP, it starts the MCP server.
 
-  The window starts on the saved connection, or `none`. The console keeps `--mcp` or the built-in agent until the [console main menu](../console-main-menu.md).
+  The window starts on the saved connection, or `none`. The console kept `--mcp` or the built-in agent until the [console main menu](console-screens.md#console-main-menu).
 - **Saved setup.** `applySavedSetup` applies the saved setup at once when the window opens on the built-in agent, and otherwise waits for its first choice. A setup refuses while the bridge launches, so **Start** turns on a moment after the window's first status.
 - **Main menu button.** The **Connection** frame has **Main menu** beside the switch in each connection, which posts `POST /main-menu` and follows the `main-menu` action.
 - **No MCP Stop.** MCP's **Stop** posted the same call, so the header's run buttons now belong to the built-in agent only, and hide with MCP. A failed MCP server says to go back to the **Main menu**, then choose MCP.
