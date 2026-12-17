@@ -92,10 +92,24 @@ export default [
 							"!**/bridge/src/control/connections.js",
 							"!**/bridge/src/control/mcp-choice.js",
 							"!**/bridge/src/log-levels.js",
+							"!**/bridge/src/control/views/*.js",
 						],
 						allowTypeImports: true,
 						message: "Import this bridge module as a type. The page bundles only the bridge modules listed in eslint.config.js, so no Node module, yaml, or zod reaches the webview.",
 					},
+				],
+			}],
+		},
+	},
+
+	// Views: docs/design/core/bridge-window/control/views.md
+	{
+		files: ["packages/core/bridge/src/control/views/**/*.ts"],
+		rules: {
+			"@typescript-eslint/no-restricted-imports": ["error", {
+				patterns: [
+					{ regex: "^node:", message: "The page bundles each view, and the webview has no Node." },
+					{ regex: "^\\.\\./", allowTypeImports: true, message: "Import this bridge module as a type. The page bundles each view, so a view takes values only from other views." },
 				],
 			}],
 		},

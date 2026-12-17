@@ -15,7 +15,7 @@ This debt blocks turning on the Agent SDK mode, as its [flag](../design/core/run
 
 In a mode with a plan login, the form reads `GET /sign-in-options` once the provider is picked and shows a **Sign-in** choice of the plan and **API key**, each with its reason when it isn't ready.
 
-The API key choice shows the [key field](../design/core/bridge-window/page/setup-form.md#api-key) by its rule in `setup-fields.ts`. The form sends the choice in the model list's query and in `POST /setup`.
+The API key choice shows the [key field](../design/core/bridge-window/page/setup-form.md#api-key) by its rule in `packages/core/bridge/src/control/views/setup.ts`. The form sends the choice in the model list's query and in `POST /setup`.
 
 ## Questions
 

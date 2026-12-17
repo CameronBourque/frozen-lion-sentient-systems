@@ -1,10 +1,10 @@
-// Tests for setup-fields.ts.
+// Tests for control/views/setup.ts.
 
 import { describe, expect, test } from "vitest";
-import type { Action } from "../../../bridge/src/control/actions.js";
-import type { ModelOption, RunModeOption } from "../../../bridge/src/model/setup.js";
-import { NO_PRICE } from "../../../bridge/src/config.js";
-import { type Draft, type FormState, type ModelsRead, choiceOf, formFields, hasApplied, modelsInput, showsKey, signInOf, startDraft, withEffort, withMode, withModel, withModels, withProvider } from "../src/setup-fields.js";
+import type { Action } from "../../../src/control/actions.js";
+import type { ModelOption, RunModeOption } from "../../../src/model/setup.js";
+import { NO_PRICE } from "../../../src/config.js";
+import { type Draft, type FormState, type ModelsRead, choiceOf, formFields, hasApplied, modelsInput, showsKey, signInOf, startDraft, withEffort, withMode, withModel, withModels, withProvider } from "../../../src/control/views/setup.js";
 
 const MODES: RunModeOption[] = [
 	{

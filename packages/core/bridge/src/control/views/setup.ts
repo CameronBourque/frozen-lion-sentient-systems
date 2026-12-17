@@ -1,12 +1,12 @@
-// Setup form rules: docs/design/core/bridge-window/page/setup-form.md
+// Setup view: docs/design/core/bridge-window/control/views.md
 
-import type { ReadInput } from "../../../bridge/src/control/reads/list.js";
-import type { Action } from "../../../bridge/src/control/actions.js";
-import type { SessionStatus } from "../../../bridge/src/control/session-store.js";
-import type { SavedSetup } from "../../../bridge/src/control/setup.js";
-import type { Effort, Provider } from "../../../bridge/src/config.js";
-import type { RunMode } from "../../../bridge/src/model/run-modes.js";
-import type { EffortOption, ModelOption, ModelOptions, ProviderOption, RunModeOption, SetupChoice } from "../../../bridge/src/model/setup.js";
+import type { ReadInput } from "../reads/list.js";
+import type { Action } from "../actions.js";
+import type { SessionStatus } from "../session-store.js";
+import type { SavedSetup } from "../setup.js";
+import type { Effort, Provider } from "../../config.js";
+import type { RunMode } from "../../model/run-modes.js";
+import type { EffortOption, ModelOption, ModelOptions, ProviderOption, RunModeOption, SetupChoice } from "../../model/setup.js";
 
 // A blank field isn't picked yet.
 export interface Draft {

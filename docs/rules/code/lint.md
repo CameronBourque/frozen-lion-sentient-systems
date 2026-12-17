@@ -4,7 +4,9 @@ What `npm run lint` checks, and the scripts it runs. Part of the [code rules](RE
 
 - `npm run lint` runs ESLint with the rules in `eslint.config.js`. It checks tabs, trailing spaces, and blank lines: one after a run of definitions, one before and after each block, and one before `return`.
 
-  In the bridge window's page, `packages/core/app/ui/src/`, it refuses a `node:` import, and a value import from the bridge except the modules that `eslint.config.js` lists. A type import from the bridge is allowed. The [status summary](../../design/core/bridge-window/control/status-summary.md) says why.
+  In the bridge window's page, `packages/core/app/ui/src/`, it refuses a `node:` import, and a value import from the bridge except the [views](../../design/core/bridge-window/control/views.md) and the modules that `eslint.config.js` lists. A type import from the bridge is allowed. The [status summary](../../design/core/bridge-window/control/status-summary.md) says why.
+
+  A view in `packages/core/bridge/src/control/views/` refuses a `node:` import too, and takes values only from other views, since the page bundles it.
 
   ESLint reads only JavaScript and TypeScript, so lint runs a comment script for each comment syntax, named for it rather than for a language. Each entry file lists its file patterns, so a new language with the same syntax only adds a pattern:
 

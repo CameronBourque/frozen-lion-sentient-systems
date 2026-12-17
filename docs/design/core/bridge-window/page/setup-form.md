@@ -13,7 +13,7 @@ The form that sets up the built-in agent, which covers the feed while it is open
 
 ## Fields
 
-`formFields` in `ui/src/setup-fields.ts` holds the form's rules apart from how it is drawn. It takes the choice so far and what the form has read, and gives each field's options, whether it acts, and the reason when it doesn't.
+`formFields` in the [setup view](../control/views.md#setup-view) holds the form's rules apart from how it is drawn. It takes the choice so far and what the form has read, and gives each field's options, whether it acts, and the reason when it doesn't.
 
 - **Run mode.** A radio button for each mode, in the order the bridge gives them. A mode with no providers is off. A mode that doesn't hold the chosen provider drops it, with the model and the effort.
 - **Provider.** The mode's providers, each pickable. A provider that isn't ready shows its reason under the field, except where the key field or the [sign-in](#sign-in) stands in for it. The key field fixes the API key mode's reason, and the sign-in fixes the plan's.
@@ -26,7 +26,7 @@ The form that sets up the built-in agent, which covers the feed while it is open
 
 ## API key
 
-`keyField` in `ui/src/key-field.ts` shows the provider's API key under the provider. `showsKey` in `ui/src/setup-fields.ts` shows it once a provider is picked in API key mode.
+`keyField` in `ui/src/key-field.ts` shows the provider's API key under the provider. `showsKey` in `src/control/views/setup.ts` shows it once a provider is picked in API key mode.
 
 - **Key.** Each time the field shows a new provider, it reads [`GET /api-key`](../control/control-api.md), and fills the key the provider plays on, or nothing. The field is off while it reads.
 - **Masked.** The key is masked each time the form opens or the provider changes. The eye button inside the box, at its right, shows the key, and masks it again.
@@ -36,7 +36,7 @@ The form that sets up the built-in agent, which covers the feed while it is open
 
 ## Sign-in
 
-`signInField` in `ui/src/sign-in-field.ts` shows the sign-in under the provider. `signInOf` in `ui/src/setup-fields.ts` shows it once the mode's picked provider has a sign-in, such as **Continue with ChatGPT** in the [subscription token](../../run-modes/subscription-token.md) mode.
+`signInField` in `ui/src/sign-in-field.ts` shows the sign-in under the provider. `signInOf` in `src/control/views/setup.ts` shows it once the mode's picked provider has a sign-in, such as **Continue with ChatGPT** in the [subscription token](../../run-modes/subscription-token.md) mode.
 
 - **Button.** The provider's sign-in button, or **Sign in again** once its plan is signed in, so the user can change the account.
 
@@ -76,7 +76,7 @@ The Agent SDK mode's choice between the plan's own login and the API key waits f
 | In API key mode, a failed model list is the key's error | The list is the request that tests the key. Its error shows where the user fixes it, and the fields under it say what they wait for, in one message for a missing key and a refused one |
 | The page draws its own eye button, and hides WebView2's | WebView2's reveal button shows only while a new key is typed, and hides once the focus leaves or the page fills the key, so it can't show a saved key. One button that always shows is clearer than two |
 | A key is sent when the focus leaves it, with no button | A pasted key needs no other step, and the model list that follows tests it. A key the bridge already holds isn't sent, so moving through the form sends nothing |
-| The key field lives in its own file, with its rule in `setup-fields.ts` | The sign-in's API key choice in a plan mode can show the same field by its rule |
+| The key field lives in its own file, with its rule in the setup view | The sign-in's API key choice in a plan mode can show the same field by its rule |
 | The form reads a sign-in's failure from the status | The reply comes before the browser does, so the result has to come later. The status already tells the form when the wait ends, and its failure comes with it, so the form needs no log parsing |
 | A signed-in plan still shows its button, as **Sign in again** | The user can switch accounts, or sign in again to change whether the tokens are kept |
 | Only **Save** follows each status | A status comes with each model call during a run, and a select drawn again would close under the user |

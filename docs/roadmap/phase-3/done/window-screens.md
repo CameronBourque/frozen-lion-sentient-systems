@@ -76,7 +76,7 @@ Pull request: feat(core): set up the agent in the bridge window.
 
 It gave the window a setup form over the feed, with the run mode, the provider, its API key or sign-in, the model, and the effort, and made every window launch apply the saved setup.
 
-- **Form.** **Set up** and **Edit** open the form in the feed's place, with **Save** and **Cancel**. Its rules live in `setup-fields.ts`, apart from its view. The form holds no limits, since the **Limits** frame sets them.
+- **Form.** **Set up** and **Edit** open the form in the feed's place, with **Save** and **Cancel**. Its rules live in `packages/core/bridge/src/control/views/setup.ts`, apart from its drawing. The form holds no limits, since the **Limits** frame sets them.
 - **API key.** In API key mode, the form shows the key the provider plays on, masked, with an eye button inside the box. A changed key goes to the bridge when the focus leaves, and the model list then tests it. A failed list shows under the key, and the fields ask for a valid key.
 - **Cost limits.** The status says whether the applied model has a price, and the **Limits** frame and the console's **Limits** menu show the cost limits only when it does.
 - **Sign-in.** In the subscription token mode, the form shows the provider's sign-in button with the keep checkbox, or **Sign in again** once signed in. The status carries the last sign-in's failure, so the form shows why one failed after the browser.

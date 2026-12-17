@@ -12,7 +12,7 @@ This debt blocks no phase or step. It builds on the [commands](../design/core/br
 	- `packages/core/bridge/src/control/mcp-choice.ts` for the Connection help.
 	- `packages/core/bridge/src/control/connections.ts` for the Main menu.
 - The setup is built twice. The console asks one question at a time in `packages/core/bridge/src/model/picker.ts` and `packages/core/bridge/src/control/console/pick-setup.ts`.
-- The window shows a form in `packages/core/app/ui/src/setup-form.ts`, `setup-fields.ts`, `key-field.ts`, and `sign-in-field.ts`.
+- The window shows a form in `packages/core/app/ui/src/setup-form.ts`, `key-field.ts`, and `sign-in-field.ts`. Its rules live in the [setup view](../design/core/bridge-window/control/views.md#setup-view), `packages/core/bridge/src/control/views/setup.ts`, which the console doesn't use yet.
 - Both front ends read the same options from `packages/core/bridge/src/model/setup.ts`, but each decides which field shows next and what it says.
 - The window's feed has tabs for actions, notes, and logs, and pages back through older records with `GET /records`, as [design/core/bridge-window/page/feed/README.md](../design/core/bridge-window/page/feed/README.md) says.
 - The full-screen console's pane shows the newest 1000 log lines, with no tabs and no older records, as [design/core/bridge-window/console/full-screen/log-pane.md](../design/core/bridge-window/console/full-screen/log-pane.md) says.
@@ -28,7 +28,6 @@ Give each feature one view in `packages/core/bridge/src/control/views/` that hol
 ## Questions
 
 - Does the line console, which leaves scrolling to the terminal, show the lists too, or only the full screen?
-- Can the views stay free of imports, as `status-summary.ts` is now, so the page can bundle them?
 - Does a check list each view with its console drawing and its window drawing, so a feature can't land in one front end only?
 
 ## Done when

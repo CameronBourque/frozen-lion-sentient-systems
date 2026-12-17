@@ -4,7 +4,7 @@ import type { Action } from "../../../bridge/src/control/actions.js";
 import type { SignInState } from "../../../bridge/src/control/session-store.js";
 import { actionButton } from "./action-button.js";
 import { type BridgeRequest, call, read } from "./bridge.js";
-import type { SignInView } from "./setup-fields.js";
+import type { SignInView } from "../../../bridge/src/control/views/setup.js";
 
 export interface SignInField {
 	wrap: HTMLElement;

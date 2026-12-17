@@ -9,7 +9,7 @@ import { actionButton } from "./action-button.js";
 import { type BridgeRequest, call, read } from "./bridge.js";
 import { keyField } from "./key-field.js";
 import { signInField } from "./sign-in-field.js";
-import { type Draft, type FormFields, type ModelsRead, choiceOf, formFields, hasApplied, modelsInput, showsKey, signInOf, startDraft, withEffort, withMode, withModel, withModels, withProvider } from "./setup-fields.js";
+import { type Draft, type FormFields, type ModelsRead, choiceOf, formFields, hasApplied, modelsInput, showsKey, signInOf, startDraft, withEffort, withMode, withModel, withModels, withProvider } from "../../../bridge/src/control/views/setup.js";
 
 export interface SetupForm {
 	open(): void;
