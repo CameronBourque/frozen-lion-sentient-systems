@@ -1,8 +1,8 @@
-// Runs the executable that build-exe.mjs built, as a first install and then as
-// the bridge window app starts it, so CI fails on an executable that can't
-// start. Tests can't catch that, since they run the source with Node.
+// Runs the executable that build-exe.mjs built as the bridge window app starts
+// it on a first install, so CI fails on an executable that can't start. Tests
+// can't catch that, since they run the source with Node.
 
-import { spawn, spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -22,18 +22,9 @@ function fail(message) {
 	process.exit(1);
 }
 
-// A first install has no config file, so the bridge writes the template and
-// exits.
-const install = spawnSync(executable, ["--config", config], { encoding: "utf8", timeout: READY_SECONDS * 1000 });
-
-process.stdout.write(install.stdout ?? "");
-process.stderr.write(install.stderr ?? "");
-
-if (!fs.existsSync(config)) {
-	fail(`the first run didn't write ${config}. Its exit code was ${install.status}`);
-}
-
-// The app passes --window, reads the READY line, and closes stdin to quit.
+// The app passes --window, reads the READY line, and closes stdin to quit. A
+// first install has no config file, so the bridge writes the template and
+// runs on it.
 const child = spawn(executable, ["--window", "--config", config], { stdio: ["pipe", "pipe", "inherit"] });
 const readyTimer = setTimeout(() => {
 	child.kill();
@@ -46,6 +37,12 @@ createInterface({ input: child.stdout }).on("line", (line) => {
 		// The line holds the control API's token, so it isn't printed.
 		console.log("The bridge printed its READY line");
 		ready = true;
+
+		if (!fs.existsSync(config)) {
+			child.kill();
+			fail(`the bridge didn't write ${config}`);
+		}
+
 		clearTimeout(readyTimer);
 		setTimeout(() => {
 			child.kill();

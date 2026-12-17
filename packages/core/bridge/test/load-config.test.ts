@@ -96,8 +96,30 @@ describe("startConfig", () => {
 		expect(start()).toMatchObject({ ok: true, warnings: [] });
 	});
 
-	test("says how to fill in a new example, and names its path", () => {
-		expect(start()).toEqual({ ok: false, error: expect.stringContaining(path.join(folder, CONFIG_NAME)) as unknown });
+	test("loads a new example, says where it wrote it, and warns that no provider has a key", () => {
+		const file = path.join(folder, CONFIG_NAME);
+
+		expect(start()).toMatchObject({
+			ok: true,
+			config: EXAMPLE,
+			path: file,
+			warnings: [
+				`There was no config file, so the bridge wrote one at ${file}. Set up the agent in the bridge, or fill in the file`,
+				expect.stringMatching(/^No provider has an API key, so agents can't play yet\. Enter one in the setup, add one in /) as unknown,
+			],
+		});
+	});
+
+	test("runs on the example when it can't write one, and says why", () => {
+		// A file where the folder goes makes the write fail.
+		fs.writeFileSync(path.join(folder, "blocked"), "");
+
+		const file = path.join(folder, "blocked", CONFIG_NAME);
+		const started = start(["--config", file]);
+
+		expect(started).toMatchObject({ ok: true, config: EXAMPLE });
+		expect(started.ok && started.warnings[0]).toMatch(/^There was no config file, and the bridge couldn't write one at .*, so it runs on the defaults and saves no setting: /);
+		expect(fs.existsSync(file)).toBe(false);
 	});
 
 	test("lists each error in a bad file", () => {
@@ -152,8 +174,8 @@ describe("startConfig", () => {
 	test("writes the example for a missing file, in a new folder, and the example loads", () => {
 		const file = path.join(folder, "tmp", CONFIG_NAME);
 
-		expect(start(["--config", file])).toEqual({ ok: false, error: `There was no config file, so the bridge wrote an example at ${file}. Fill it in, then start the bridge again` });
 		expect(start(["--config", file])).toMatchObject({ ok: true, config: EXAMPLE });
+		expect(start(["--config", file])).toMatchObject({ ok: true, config: EXAMPLE, warnings: [expect.stringContaining("No provider has an API key") as unknown] });
 	});
 
 	test("passes --end-turn-only on, and skips the missing key warning", () => {
