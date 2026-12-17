@@ -25,9 +25,11 @@ export interface PickerIo {
 	// The control layer's modelOptions, which logs the list's warnings and
 	// keeps the list for the setup that applies the pick.
 	listModels: ModelList;
-	// The control layer's signIn, which saves keep, signs in to the plan, and
-	// logs why a sign-in failed.
-	signIn: (provider: Provider, options: { keep: boolean }) => Promise<{ ok: boolean }>;
+	// The control layer's signIn, which signs in to the plan and logs why a
+	// sign-in failed, and its setKeepSignIn, which saves the keep answer and
+	// moves the plan's tokens on or off the disk.
+	signIn: (provider: Provider) => Promise<{ ok: boolean }>;
+	setKeepSignIn: (keep: boolean) => void;
 	warn: (text: string) => void;
 	// Says why the picker skipped a menu, for the debug log.
 	debug: (event: string, text: string) => void;
@@ -228,9 +230,10 @@ async function pickRunMode(picking: Picking): Promise<PickResult> {
 
 // Asks whether to keep the sign-in each time the browser opens for it,
 // starting on the saved answer, so the user can change it there. A plan that
-// is signed in already asks only while no answer is saved, since the sign-in
-// saves one. With none, the question starts on No, as the window's checkbox
-// starts off.
+// is signed in already asks only while no answer is saved. An answer saves
+// before the sign-in, so a sign-in that fails still keeps it, and a sign-in
+// that doesn't ask saves nothing. With none saved, the question starts on No,
+// as the window's checkbox starts off.
 async function signInTo({ config, io }: Picking, provider: Provider, signedIn: boolean): Promise<{ ok: boolean } | typeof BACK | "interrupted"> {
 	const saved = config.keepPlanSignIn === true;
 	const asks = !signedIn || config.keepPlanSignIn === "";
@@ -240,7 +243,15 @@ async function signInTo({ config, io }: Picking, provider: Provider, signedIn: b
 		return "interrupted";
 	}
 
-	return keep === BACK ? BACK : io.signIn(provider, { keep });
+	if (keep === BACK) {
+		return BACK;
+	}
+
+	if (asks) {
+		io.setKeepSignIn(keep);
+	}
+
+	return io.signIn(provider);
 }
 
 // Asks for the provider in a run mode, then its model and effort, with the

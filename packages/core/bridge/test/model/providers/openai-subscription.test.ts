@@ -182,11 +182,14 @@ test("fails to list the plan's models on the API key mode's shape", async () => 
 	expect(result).toMatchObject({ ok: false, error: expect.stringMatching(/^Couldn't list the openai models: /) as unknown });
 });
 
-test("sets keep on the store before it signs in with the saved token", async () => {
+test("signs in with the saved token, and leaves keep to setKeep", async () => {
 	const tokens = fakeTokens(["token-1"]);
+	const { signIn } = subscriptionMode(tokens);
 
-	expect(await subscriptionMode(tokens).signIn?.run({ keep: false })).toEqual({ ok: true, secret: "token-1" });
-	expect(tokens.keeps).toEqual([false]);
+	expect(await signIn?.run()).toEqual({ ok: true, secret: "token-1" });
+	expect(tokens.keeps).toEqual([]);
+	signIn?.setKeep(true);
+	expect(tokens.keeps).toEqual([true]);
 });
 
 test("isn't ready until signed in", () => {

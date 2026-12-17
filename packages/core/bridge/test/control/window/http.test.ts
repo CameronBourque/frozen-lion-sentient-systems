@@ -79,6 +79,7 @@ function fakeControl(): FakeControl {
 		applySetup: vi.fn(() => Promise.resolve({ ok: true as const })),
 		connect: vi.fn(() => ({ ok: true as const })),
 		toMainMenu: vi.fn(() => ({ ok: true as const })),
+		setKeepSignIn: vi.fn(),
 		signIn: vi.fn<ControlCalls["signIn"]>((provider) => {
 			if (provider === "google") {
 				return Promise.resolve({ ok: false, errors: ["google has no plan to sign in to"] });
@@ -299,12 +300,14 @@ describe("startControlHttp", () => {
 		expect((await call("GET", "/status")).status).toBe(200);
 	});
 
-	test("replies to a sign-in once it waits, without waiting for the browser", async () => {
+	test("saves keep, then replies to a sign-in once it waits, without waiting for the browser", async () => {
 		const reply = await post("/sign-in", { provider: "openai", keep: true });
 
 		expect(reply.status).toBe(200);
 		expect(JSON.parse(reply.body)).toEqual({ ...STATUS, signIn: { state: "waiting" } });
-		expect(control.signIn).toHaveBeenCalledWith("openai", { keep: true });
+		expect(control.setKeepSignIn).toHaveBeenCalledWith(true);
+		expect(control.signIn).toHaveBeenCalledWith("openai");
+		expect(vi.mocked(control.setKeepSignIn).mock.invocationCallOrder[0]).toBeLessThan(vi.mocked(control.signIn).mock.invocationCallOrder[0]);
 	});
 
 	test("refuses a connection the control layer refuses, with its reason", async () => {

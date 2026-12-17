@@ -153,9 +153,12 @@ function read<T>(schema: z.ZodType<T>, call: (input: T) => unknown): Route {
 
 // A sign-in may wait minutes for the browser, so only a refusal, which comes
 // before the wait, is waited for. The status then shows the sign-in waiting,
-// and the log says why one that ran failed.
+// and the log says why one that ran failed. keep saves first, so a sign-in
+// that is refused or fails still keeps it.
 async function startSignIn(control: ControlCalls, { provider, keep }: z.infer<typeof SIGN_IN_BODY>): Promise<CallResult> {
-	const signing = control.signIn(provider, { keep });
+	control.setKeepSignIn(keep);
+
+	const signing = control.signIn(provider);
 
 	return control.status().signIn.state === "waiting" ? undefined : signing;
 }

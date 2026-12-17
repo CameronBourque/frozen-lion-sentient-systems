@@ -36,7 +36,7 @@ The token is 32 random hex characters, made on each start, and it never goes int
 | `POST /use-config-value` | `{ "name": "costPerSession" }` | `useConfigValue(name)` |
 | `POST /connection` | `{ "kind": "mcp" }`, or `agent` | `connect(kind, { save: true })` |
 | `POST /main-menu` | none | `toMainMenu()` |
-| `POST /sign-in` | `{ "provider": "openai", "keep": true }` | `signIn(provider, { keep })`, replying once the sign-in waits |
+| `POST /sign-in` | `{ "provider": "openai", "keep": true }` | `setKeepSignIn(keep)`, then `signIn(provider)`, replying once the sign-in waits |
 | `POST /api-key` | `{ "provider": "openai", "key": "sk-..." }` | `setApiKey(provider, key)` |
 | `POST /setup` | the [setup choice](../../picker/setup-module.md#check) and an optional `save`, such as `{ "mode": "api-key", "provider": "openai", "id": "gpt-5", "effort": "low", "save": true }` | `applySetup(choice, { save })`, with `save` false when it is left out |
 | `POST /quit` | none | `quit()`, once the reply has gone out |
