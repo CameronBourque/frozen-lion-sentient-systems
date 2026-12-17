@@ -10,8 +10,9 @@ This debt blocks no phase or step.
 - Every exit the app makes itself goes through `handle.exit` in `packages/core/app/src-tauri/src/bridge.rs`: Quit, the bridge's exit, and the start error's message box.
 - In Tauri 2.13, `AppHandle::exit` ends the event loop, which runs `cleanup_before_exit`. It clears the tray icons, and dropping one on Windows removes it. So the app's own exits leave no icon.
 - Windows removes a tray icon only when its program removes it. An icon left by a program that ended stays drawn until the pointer passes over it.
-- Ctrl+C in the terminal that runs `npm run app` ends the app at once, since it has no Ctrl+C handler, so it leaves its icon. `tauri dev` also ends the app to restart it after each change to `src-tauri/`, which leaves one too.
-- On 2026-12-16 the extra icons vanished when the pointer passed over them, and Ctrl+C left one. The extras came from dev runs ended this way, often by an agent that rebuilt the app.
+- Ctrl+C in the terminal that runs `npm run app` quits through `bridge::quit`, from a handler that `quit_on_ctrl_c` in `src/main.rs` sets, so it leaves no icon. Its lines go through `say!`, which drops a write to the closed stderr instead of panicking.
+- `tauri dev` ends the app at once to restart it after each change to `src-tauri/`, which leaves one.
+- On 2026-12-16 the extra icons vanished when the pointer passed over them, and Ctrl+C, before its handler, left one. The extras came from dev runs ended at once, often by an agent that rebuilt the app.
 - On 2026-12-16, under `npm run app`, a test build with a Ctrl+C handler that called `handle.exit` ran the handler, then Tauri's exit event 1 ms later. So the app can catch Ctrl+C and exit through the event loop.
 - One copy of the app runs, through `tauri-plugin-single-instance`. A second launch shows the first copy's window through `window::show` in `src/window.rs`, and exits before it starts a bridge.
 - The window has no Quit. Only the tray menu quits the app, or the console's **Main menu** when the console drives the bridge.

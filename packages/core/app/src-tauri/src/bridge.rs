@@ -159,7 +159,7 @@ pub fn start(app: &AppHandle) {
                     let bridge = handle.state::<Bridge>();
 
                     bridge.child.lock().unwrap().take();
-                    eprintln!("The bridge exited with code {:?}", payload.code);
+                    say!("The bridge exited with code {:?}", payload.code);
 
                     let code = payload.code.unwrap_or(1);
 
@@ -179,7 +179,7 @@ pub fn start(app: &AppHandle) {
 // Shows why the bridge couldn't start in a message box, and exits once it is
 // closed.
 fn fail(app: &AppHandle, message: String, code: i32) {
-    eprintln!("{message}");
+    say!("{message}");
 
     let handle = app.clone();
 
@@ -198,7 +198,7 @@ pub fn quit(app: &AppHandle) {
     if let Some(child) = app.state::<Bridge>().child.lock().unwrap().as_mut()
         && let Err(error) = child.write(b"quit\n")
     {
-        eprintln!("Couldn't ask the bridge to quit, so it is killed after the wait: {error}");
+        say!("Couldn't ask the bridge to quit, so it is killed after the wait: {error}");
     }
 
     let handle = app.clone();
@@ -211,7 +211,7 @@ pub fn quit(app: &AppHandle) {
         };
 
         if let Err(error) = child.kill() {
-            eprintln!("Couldn't kill the bridge, so the app exits without it: {error}");
+            say!("Couldn't kill the bridge, so the app exits without it: {error}");
             handle.exit(1);
         }
     });
@@ -236,7 +236,7 @@ fn on_line(text: &str, start_lines: Option<&mut StartLines>) {
 // A debug build shows the bridge's lines in the terminal that runs npm run app.
 fn echo(line: &str) {
     if cfg!(debug_assertions) {
-        eprintln!("{}", line.trim_end());
+        say!("{}", line.trim_end());
     }
 }
 

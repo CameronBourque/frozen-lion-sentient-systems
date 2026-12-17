@@ -23,7 +23,7 @@ pub fn show(app: &AppHandle) {
         .iter()
         .find(|window| window.label == WINDOW)
     else {
-        eprintln!("tauri.conf.json has no window labeled {WINDOW}, so the app shows none");
+        say!("tauri.conf.json has no window labeled {WINDOW}, so the app shows none");
 
         return;
     };
@@ -31,6 +31,6 @@ pub fn show(app: &AppHandle) {
     if let Err(error) =
         WebviewWindowBuilder::from_config(app, config).and_then(|builder| builder.build())
     {
-        eprintln!("Couldn't open the window: {error}");
+        say!("Couldn't open the window: {error}");
     }
 }

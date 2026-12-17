@@ -18,6 +18,10 @@ The bridge window has three parts:
 
   One copy of the app runs, through `tauri-plugin-single-instance`. A second launch shows the first copy's window, as **Open** in the tray does, and exits before it starts a bridge.
 
+  Every quit goes through `bridge::quit`: **Quit** in the tray, and Ctrl+C in the terminal that runs a debug build. The bridge's exit then ends the app, which removes its tray icon.
+
+  A process that is ended at once can't remove its icon, so Windows draws it until the pointer passes over it. `tauri dev` ends the app that way when it restarts it after a change to `src-tauri/`.
+
   The app starts the bridge with `--window`. A debug build also passes `--config` with `tmp/sentient-systems.yaml` at the repo root, which `npm run dev` uses too. A release build passes none, so the bridge reads the config file next to it, as the bare executable does.
 
   The app exits when the bridge does. When the bridge can't be spawned, or exits before its `READY` line, the app first shows why in a native error box, from `tauri-plugin-dialog`.
@@ -58,6 +62,7 @@ The window opens at 960 by 640 pixels, with room for a header above the [sidebar
 | The single-instance plugin keys the copy on the app's `identifier` | The installed app and a dev run share it, so a dev run started while the installed app runs shows the installed app's window and exits. Both would drive the one game, so only one should run |
 | A bridge that can't start shows why in a native message box before the app exits | A release build has no console, so the window would close with no reason. The box needs no page, so it shows when WebView2 fails too. The bridge's own lines say what to fix, and the app doesn't read their format |
 | **Quit** writes `quit` to the bridge's stdin, and kills the bridge after 5 seconds | The bridge stops its run and closes its log, as for a quit from the window. A bridge that hangs can't keep the app open. Either way, the bridge's exit ends the app, so Quit has one exit path |
+| Ctrl+C quits through `bridge::quit`, from a handler set before the bridge starts | Without a handler, Ctrl+C ends the app at once, and its tray icon stays. Through `bridge::quit`, the app exits on the bridge's exit as for **Quit**, and an early Ctrl+C shows no start error |
 | The webview starts with `--disable-gpu` | The page is static text, and the game needs the GPU. The flag cut the window's memory from about 165 MB to about 100 MB in the [finding](../../../findings/tauri-window.md#results) |
 | The Tauri CLI comes from npm | `package-lock.json` pins its version on every machine and in CI, and npm installs it with no Rust build. `cargo install tauri-cli` builds it, and each machine keeps the version it last built |
 | Tauri runs `npm run app:prepare` before each dev run and build, and waits for it | The Rust build reads the page and the sidecar, and a build that starts before them copies the old sidecar. `tauri dev` doesn't wait for its before command unless the config sets `wait` |
