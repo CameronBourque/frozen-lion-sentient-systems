@@ -1,7 +1,7 @@
 // Tests for bridge.ts.
 
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { type BridgeRequest, connect, post, postCall, read } from "../src/bridge.js";
+import { type BridgeRequest, connect, post, postCall, quitApp, read } from "../src/bridge.js";
 
 type Tauri = Parameters<typeof connect>[0] & object;
 
@@ -98,6 +98,21 @@ describe("connect", () => {
 
 		expect(url).toBe("http://127.0.0.1:51234/status");
 		expect(new Headers(init.headers).get("Authorization")).toBe("Bearer secret");
+	});
+});
+
+describe("quitApp", () => {
+	test("asks the app to quit, and gives no errors", async () => {
+		const fake = fakeTauri(null);
+
+		expect(await quitApp(fake.tauri)).toEqual([]);
+		expect(fake.calls).toEqual(["invoke quit_app"]);
+	});
+
+	test("gives the error of an ask the app didn't take", async () => {
+		const tauri = { core: { invoke: () => Promise.reject(new Error("Command quit_app not found")) } } as unknown as Tauri;
+
+		expect(await quitApp(tauri)).toEqual(["Couldn't quit: Error: Command quit_app not found"]);
 	});
 });
 

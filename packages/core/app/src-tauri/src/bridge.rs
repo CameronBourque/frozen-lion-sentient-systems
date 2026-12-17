@@ -79,6 +79,12 @@ pub fn bridge_address(bridge: tauri::State<Bridge>) -> Option<Address> {
     bridge.address.lock().unwrap().clone()
 }
 
+// The page's Quit, which quits as the tray's Quit does.
+#[tauri::command]
+pub fn quit_app(app: AppHandle) {
+    quit(&app);
+}
+
 fn parse_ready(line: &str) -> Option<Address> {
     let mut parts = line.trim().strip_prefix("READY ")?.split(' ');
     let port = parts.next()?.parse().ok()?;

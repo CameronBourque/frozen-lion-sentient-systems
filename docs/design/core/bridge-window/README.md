@@ -18,7 +18,7 @@ The bridge window has three parts:
 
   One copy of the app runs, through `tauri-plugin-single-instance`. A second launch shows the first copy's window, as **Open** in the tray does, and exits before it starts a bridge.
 
-  Every quit goes through `bridge::quit`: **Quit** in the tray, and Ctrl+C in the terminal that runs a debug build. The bridge's exit then ends the app, which removes its tray icon.
+  Every quit goes through `bridge::quit`: **Quit** in the tray, [**Quit**](page/screens.md#main-menu) on the window's **Main menu**, and Ctrl+C in the terminal that runs a debug build. The bridge's exit then ends the app, which removes its tray icon.
 
   A process that is ended at once can't remove its icon, so Windows draws it until the pointer passes over it. `tauri dev` ends the app that way when it restarts it after a change to `src-tauri/`.
 

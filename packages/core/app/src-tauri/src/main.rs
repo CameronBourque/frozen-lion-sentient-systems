@@ -34,7 +34,10 @@ fn main() {
         .plugin(tauri_plugin_shell::init())
         .plugin(tauri_plugin_dialog::init())
         .manage(bridge::Bridge::default())
-        .invoke_handler(tauri::generate_handler![bridge::bridge_address])
+        .invoke_handler(tauri::generate_handler![
+            bridge::bridge_address,
+            bridge::quit_app
+        ])
         .setup(|app| {
             quit_on_ctrl_c(app.handle());
             bridge::start(app.handle());

@@ -1,6 +1,6 @@
-// Finds the bridge's control API through the app, and sends the page's requests
-// to it with the token. docs/design/core/bridge-window/control/control-api.md
-// has the address and the API.
+// Finds the bridge's control API through the app, sends the page's requests
+// to it with the token, and asks the app to quit. control/control-api.md in
+// docs/design/core/bridge-window/ has the address and the API.
 
 // The address in the bridge's READY line, as src-tauri's bridge.rs sends it.
 interface Address {
@@ -47,6 +47,20 @@ export async function connect(tauri: Tauri = window.__TAURI__): Promise<BridgeRe
 
 		return fetch(`http://127.0.0.1:${port}${path}`, { ...init, headers });
 	};
+}
+
+// Asks the app to quit, as the tray's Quit does. The app asks the bridge to
+// quit, kills it if it hangs, and exits on its exit, so the quit goes through
+// the app and not the control API. Gives the error of an ask the app didn't
+// take, or none.
+export async function quitApp(tauri: Tauri = window.__TAURI__): Promise<string[]> {
+	try {
+		await tauri.core.invoke<null>("quit_app");
+	} catch (error) {
+		return [`Couldn't quit: ${String(error)}`];
+	}
+
+	return [];
 }
 
 // Why a call didn't act: its errors, and the field each one is about for a

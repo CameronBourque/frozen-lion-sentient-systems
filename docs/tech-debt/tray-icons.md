@@ -15,7 +15,7 @@ This debt blocks no phase or step.
 - On 2026-12-16 the extra icons vanished when the pointer passed over them, and Ctrl+C, before its handler, left one. The extras came from dev runs ended at once, often by an agent that rebuilt the app.
 - On 2026-12-16, under `npm run app`, a test build with a Ctrl+C handler that called `handle.exit` ran the handler, then Tauri's exit event 1 ms later. So the app can catch Ctrl+C and exit through the event loop.
 - One copy of the app runs, through `tauri-plugin-single-instance`. A second launch shows the first copy's window through `window::show` in `src/window.rs`, and exits before it starts a bridge.
-- The window has no Quit. Only the tray menu quits the app, or the console's **Main menu** when the console drives the bridge.
+- The window's **Main menu** has **Quit**, which invokes the app's `quit_app` command, and the command calls `bridge::quit` as the tray's **Quit** does.
 
 ## Proposal
 
@@ -29,7 +29,7 @@ Allow one copy, and send a second launch to the first copy's window. A process t
 2. **Ctrl+C.** Add a Ctrl+C handler that calls `bridge::quit`, so the run stops, the bridge exits, and the app's exit removes the icon. The quit flag also keeps the start error's message box away when Ctrl+C comes before the bridge is ready.
 
    Check under `npm run app` that Ctrl+C leaves no icon. Commit: `fix(core): quit the bridge window app on Ctrl+C`.
-3. **Main menu Quit.** Add a `quit` command to the app that calls `bridge::quit`, and a **Quit** button on the window's **Main menu** that calls it.
+3. **Main menu Quit.** Add a `quit_app` command to the app that calls `bridge::quit`, and a **Quit** button on the window's **Main menu** that calls it.
 
    The button follows the `quit` [action](../design/core/bridge-window/control/actions.md), and matches the **Quit** row of the console's **Main menu**. Commit: `feat(core): quit from the bridge window's main menu`.
 4. **Close the debt.** Move the decisions into [bridge-window/README.md](../design/core/bridge-window/README.md) and [page/screens.md](../design/core/bridge-window/page/screens.md), with the icon that a killed dev run leaves. Delete this file and its index row. Commit: `docs: close the tray icon debt`.

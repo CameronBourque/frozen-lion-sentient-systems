@@ -1,5 +1,5 @@
-/* The Main menu: the title, the question, and a button for each connection
-   with a line on what it plays. docs/design/core/bridge-window/page/screens.md
+/* The Main menu: the title, the question, a button for each connection with a
+   line on what it plays, and Quit. docs/design/core/bridge-window/page/screens.md
    has it. */
 
 #main-menu {
@@ -19,16 +19,21 @@
 	color: var(--muted);
 }
 
-/* Each button sits over its line, and both choices are as wide. */
-.choice {
-	display: flex;
-	flex-direction: column;
-	gap: 4px;
+/* Each button sits over its line, and the choices and Quit are as wide. */
+.choice,
+#main-menu .quit {
 	width: 360px;
 	max-width: 100%;
 }
 
-.choice button {
+.choice {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.choice button,
+#main-menu .quit {
 	padding: 8px 16px;
 	font-size: 16px;
 }
@@ -37,4 +42,10 @@
 	margin: 0;
 	color: var(--muted);
 	font-size: 12px;
+}
+
+/* Quit sits apart under the choices, since it leaves the app rather than
+   picking who plays. */
+#main-menu .quit {
+	margin-top: 8px;
 }
