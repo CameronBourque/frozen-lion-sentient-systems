@@ -48,7 +48,8 @@ const SETUP_BODY = z.strictObject({
 });
 const API_KEY_BODY = z.strictObject({ provider: z.enum(PROVIDER_NAMES), key: z.string() });
 const CONNECTION_BODY = z.strictObject({ kind: z.enum(CONNECTION_KINDS) });
-const SIGN_IN_BODY = z.strictObject({ provider: z.enum(PROVIDER_NAMES), keep: z.boolean() });
+const SIGN_IN_BODY = z.strictObject({ provider: z.enum(PROVIDER_NAMES) });
+const KEEP_SIGN_IN_BODY = z.strictObject({ keep: z.boolean() });
 // A query's values are text, so the numbers are read from it.
 const RECORDS_QUERY = z.strictObject({
 	list: z.enum(FEED_LIST_NAMES),
@@ -153,11 +154,8 @@ function read<T>(schema: z.ZodType<T>, call: (input: T) => unknown): Route {
 
 // A sign-in may wait minutes for the browser, so only a refusal, which comes
 // before the wait, is waited for. The status then shows the sign-in waiting,
-// and the log says why one that ran failed. keep saves first, so a sign-in
-// that is refused or fails still keeps it.
-async function startSignIn(control: ControlCalls, { provider, keep }: z.infer<typeof SIGN_IN_BODY>): Promise<CallResult> {
-	control.setKeepSignIn(keep);
-
+// and the log says why one that ran failed.
+async function startSignIn(control: ControlCalls, { provider }: z.infer<typeof SIGN_IN_BODY>): Promise<CallResult> {
 	const signing = control.signIn(provider);
 
 	return control.status().signIn.state === "waiting" ? undefined : signing;
@@ -191,7 +189,7 @@ function controlRoutes(control: ControlCalls, feed: Feed): Record<string, Route>
 		"GET /records": readRecords(feed),
 		"GET /setup-options": read(NO_BODY, () => control.setupOptions()),
 		"GET /api-key": read(PROVIDER_QUERY, ({ provider }) => ({ key: control.apiKey(provider) })),
-		"GET /sign-in": read(NO_BODY, () => ({ keep: control.keepSignIn() })),
+		"GET /keep-sign-in": read(NO_BODY, () => ({ keep: control.keepSignIn() })),
 		"GET /saved-setup": read(NO_BODY, () => control.savedSetup()),
 		"GET /sign-in-options": read(PICKED_QUERY, (picked) => control.signInOptions(picked)),
 		"GET /models": read(LISTED_QUERY, (listed) => control.modelOptions(listed)),
@@ -200,6 +198,7 @@ function controlRoutes(control: ControlCalls, feed: Feed): Record<string, Route>
 		"POST /connection": command(control, CONNECTION_BODY, ({ kind }) => control.connect(kind, { save: true })),
 		"POST /main-menu": command(control, NO_BODY, () => control.toMainMenu()),
 		"POST /sign-in": command(control, SIGN_IN_BODY, (body) => startSignIn(control, body)),
+		"POST /keep-sign-in": command(control, KEEP_SIGN_IN_BODY, ({ keep }) => control.setKeepSignIn(keep)),
 		"POST /start": command(control, NO_BODY, () => void control.start()),
 		"POST /stop": command(control, NO_BODY, () => void control.stop("The window stopped the run")),
 		"POST /pause": command(control, NO_BODY, () => control.pause()),

@@ -194,6 +194,7 @@ describe("startControlHttp", () => {
 		["/connection", { kind: "mcp" }, "connect", ["mcp", { save: true }]],
 		["/connection", { kind: "agent" }, "connect", ["agent", { save: true }]],
 		["/main-menu", undefined, "toMainMenu", []],
+		["/keep-sign-in", { keep: false }, "setKeepSignIn", [false]],
 	] as const)("calls the control layer for POST %s with %j, and replies with the status", async (path, body, name, args) => {
 		const reply = await post(path, body);
 
@@ -205,7 +206,7 @@ describe("startControlHttp", () => {
 	test.each([
 		["/setup-options", "setupOptions", [], SETUP_OPTIONS],
 		["/api-key?provider=openai", "apiKey", ["openai"], { key: "sk-test" }],
-		["/sign-in", "keepSignIn", [], { keep: true }],
+		["/keep-sign-in", "keepSignIn", [], { keep: true }],
 		["/saved-setup", "savedSetup", [], CHOICE],
 		["/sign-in-options?mode=agent-sdk&provider=anthropic", "signInOptions", [{ mode: "agent-sdk", provider: "anthropic" }], SIGN_IN_OPTIONS],
 		["/models?mode=api-key&provider=openai", "modelOptions", [{ mode: "api-key", provider: "openai" }], MODEL_OPTIONS],
@@ -300,14 +301,13 @@ describe("startControlHttp", () => {
 		expect((await call("GET", "/status")).status).toBe(200);
 	});
 
-	test("saves keep, then replies to a sign-in once it waits, without waiting for the browser", async () => {
-		const reply = await post("/sign-in", { provider: "openai", keep: true });
+	test("replies to a sign-in once it waits, without waiting for the browser, and sets no keep answer", async () => {
+		const reply = await post("/sign-in", { provider: "openai" });
 
 		expect(reply.status).toBe(200);
 		expect(JSON.parse(reply.body)).toEqual({ ...STATUS, signIn: { state: "waiting" } });
-		expect(control.setKeepSignIn).toHaveBeenCalledWith(true);
 		expect(control.signIn).toHaveBeenCalledWith("openai");
-		expect(vi.mocked(control.setKeepSignIn).mock.invocationCallOrder[0]).toBeLessThan(vi.mocked(control.signIn).mock.invocationCallOrder[0]);
+		expect(control.setKeepSignIn).not.toHaveBeenCalled();
 	});
 
 	test("refuses a connection the control layer refuses, with its reason", async () => {
@@ -330,7 +330,7 @@ describe("startControlHttp", () => {
 		["/limits", { tokensPerTurn: 0 }, /^limits\.tokensPerTurn: /],
 		["/limits", { turnsPerSession: 0 }, /^limits\.turnsPerSession: /],
 		["/api-key", { provider: "openai", key: "" }, /^The API key for openai is empty$/],
-		["/sign-in", { provider: "google", keep: true }, /^google has no plan to sign in to$/],
+		["/sign-in", { provider: "google" }, /^google has no plan to sign in to$/],
 	])("refuses a value the control layer refuses at POST %s, with its message: %j", async (path, body, message) => {
 		const reply = await post(path, body);
 
@@ -350,7 +350,9 @@ describe("startControlHttp", () => {
 		["/api-key", { provider: "openai" }, /^key: /],
 		["/limits", { costPerSession: 5, save: "yes" }, /^save: /],
 		["/connection", { kind: "none" }, /^kind: /],
-		["/sign-in", { provider: "openai" }, /^keep: /],
+		["/sign-in", { provider: "openai", keep: true }, /^keep: Unknown field$/],
+		["/keep-sign-in", {}, /^keep: /],
+		["/keep-sign-in", { keep: "yes" }, /^keep: /],
 	])("refuses a body of the wrong shape at POST %s", async (path, body, message) => {
 		const reply = await post(path, body);
 

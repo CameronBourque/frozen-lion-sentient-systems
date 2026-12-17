@@ -48,7 +48,8 @@ beforeEach(() => {
 		"/setup": () => Response.json({}),
 		"/api-key": (init) => init?.method === "POST" ? Response.json({}) : Response.json({ key: "sk-saved" }),
 		"/saved-setup": () => Response.json(NOTHING_SAVED),
-		"/sign-in": (init) => init?.method === "POST" ? Response.json({}) : Response.json({ keep: false }),
+		"/sign-in": () => Response.json({}),
+		"/keep-sign-in": (init) => init?.method === "POST" ? Response.json({}) : Response.json({ keep: false }),
 	};
 	request = vi.fn<BridgeRequest>(async (path, init) => answers[path.split("?")[0]](init));
 	document.body.innerHTML = "";
@@ -440,7 +441,7 @@ describe("setupForm", () => {
 			expect(keyInput().closest("label")!.hidden).toBe(true);
 			expect(noteOf("provider")).toBe("");
 			expect(options("model")).toEqual(["Sign in first"]);
-			expect(paths()).toEqual(["/setup-options", "/sign-in"]);
+			expect(paths()).toEqual(["/setup-options", "/keep-sign-in"]);
 		});
 
 		test("reads the run modes and the models once a sign-in that waited ends", async () => {
@@ -451,7 +452,7 @@ describe("setupForm", () => {
 			show({ ...PLAN, signIn: { state: "none" } });
 			await settle();
 
-			expect(posted()).toEqual([{ provider: "openai", keep: false }]);
+			expect(posted()).toEqual([{ provider: "openai" }]);
 			expect(paths().slice(-2)).toEqual(["/setup-options", "/models?mode=subscription&provider=openai"]);
 			expect(select("model").value).toBe("gpt-5");
 			expect(button("Sign in again")).toBeDefined();

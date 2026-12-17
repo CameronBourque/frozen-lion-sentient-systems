@@ -12,13 +12,13 @@ const NOT_SIGNED_IN: SignInView = { provider: "openai", label: "Continue with Ch
 let field: SignInField;
 let request: ReturnType<typeof vi.fn<BridgeRequest>>;
 // The saved keep answer, and the answer to a POST.
-let keep: () => Response;
-let posted: () => Response;
+let keep: () => Response | Promise<Response>;
+let posted: () => Response | Promise<Response>;
 
 beforeEach(() => {
 	keep = () => Response.json({ keep: true });
 	posted = () => Response.json({});
-	request = vi.fn<BridgeRequest>((_path, init) => Promise.resolve(init?.method === "POST" ? posted() : keep()));
+	request = vi.fn<BridgeRequest>(async (_path, init) => init?.method === "POST" ? posted() : keep());
 	field = signInField(document, request);
 	document.body.replaceChildren(field.wrap);
 	field.setStatus({ state: "none" }, ACTS);
@@ -36,7 +36,14 @@ const error = (): string => field.wrap.querySelector(".field-error")!.textConten
 
 const reads = (): number => request.mock.calls.filter(([, init]) => init === undefined).length;
 
-const posts = (): unknown[] => request.mock.calls.filter(([, init]) => init?.method === "POST").map(([, init]) => JSON.parse(init?.body as string) as unknown);
+const posts = (): [string, unknown][] => request.mock.calls.filter(([, init]) => init?.method === "POST").map(([path, init]) => [path, JSON.parse(init?.body as string) as unknown]);
+
+// Ticks or clears the checkbox as a click does.
+const change = async (checked: boolean): Promise<void> => {
+	checkbox().checked = checked;
+	checkbox().dispatchEvent(new Event("change"));
+	await settle();
+};
 
 const showSignIn = async (view: SignInView = NOT_SIGNED_IN): Promise<void> => {
 	field.show(view);
@@ -66,6 +73,12 @@ describe("signInField", () => {
 		expect(checkbox().checked).toBe(false);
 	});
 
+	test("reads the keep answer from its own route", async () => {
+		await showSignIn();
+
+		expect(request.mock.calls[0][0]).toBe("/keep-sign-in");
+	});
+
 	test("reads the keep answer once until a reset", async () => {
 		await showSignIn();
 		await showSignIn();
@@ -85,14 +98,60 @@ describe("signInField", () => {
 		expect(note()).toBe("Signed in");
 	});
 
-	test("posts the sign-in with the checkbox's answer", async () => {
+	test("says a plan that isn't kept is signed in for this session only", async () => {
+		keep = () => Response.json({ keep: false });
+		await showSignIn({ ...NOT_SIGNED_IN, signedIn: true });
+
+		expect(note()).toBe("Signed in for this session only");
+
+		await change(true);
+
+		expect(note()).toBe("Signed in");
+	});
+
+	test("posts the sign-in with the provider alone", async () => {
 		await showSignIn();
-		checkbox().checked = false;
 		button().click();
 		await settle();
 
-		expect(posts()).toEqual([{ provider: "openai", keep: false }]);
+		expect(posts()).toEqual([["/sign-in", { provider: "openai" }]]);
 		expect(error()).toBe("");
+	});
+
+	test("saves each change of the checkbox at once, with no sign-in", async () => {
+		await showSignIn({ ...NOT_SIGNED_IN, signedIn: true });
+		await change(false);
+		await change(true);
+
+		expect(posts()).toEqual([["/keep-sign-in", { keep: false }], ["/keep-sign-in", { keep: true }]]);
+		expect(checkbox().checked).toBe(true);
+		expect(error()).toBe("");
+	});
+
+	test("turns the checkbox off while its change posts", async () => {
+		let answer: (response: Response) => void = () => undefined;
+
+		posted = () => new Promise((resolve) => {
+			answer = resolve;
+		});
+		await showSignIn();
+		await change(false);
+
+		expect(checkbox().disabled).toBe(true);
+
+		answer(Response.json({}));
+		await settle();
+
+		expect(checkbox().disabled).toBe(false);
+	});
+
+	test("puts the checkbox back and says why when the bridge doesn't take the change", async () => {
+		posted = () => Response.json({ errors: ["keep: Expected boolean"] }, { status: 400 });
+		await showSignIn();
+		await change(false);
+
+		expect(checkbox().checked).toBe(true);
+		expect(error()).toBe("keep: Expected boolean");
 	});
 
 	test("shows a refusal under the row until the next sign-in or provider", async () => {

@@ -19,7 +19,7 @@ The token is 32 random hex characters, made on each start, and it never goes int
 | `GET /setup-options` | none | `setupOptions()` |
 | `GET /api-key` | `provider`, such as `?provider=openai` | `apiKey(provider)`, as `{ "key": "..." }` |
 | `GET /saved-setup` | none | `savedSetup()`, the config file's model with no price, such as `{ "mode": "api-key", "provider": "openai", "id": "gpt-5", "effort": "low" }` |
-| `GET /sign-in` | none | `keepSignIn()`, as `{ "keep": true }` |
+| `GET /keep-sign-in` | none | `keepSignIn()`, as `{ "keep": true }` |
 | `GET /sign-in-options` | `mode` and `provider`, such as `?mode=agent-sdk&provider=anthropic` | `signInOptions({ mode, provider })` |
 | `GET /models` | `mode`, `provider`, and an optional `signIn` | `modelOptions({ mode, provider, signIn })`, which may answer with the list's error |
 | `GET /records` | `list`, which is `actions`, `notes`, or `logs`, a cursor's `file` and `offset`, and a `count` from 1 to 500 | The feed's [page](../page/feed/pages.md#pages), as `{ "entries": [...], "more": true }`. A cursor in a file that the current game's records aren't in gets 400 |
@@ -36,7 +36,8 @@ The token is 32 random hex characters, made on each start, and it never goes int
 | `POST /use-config-value` | `{ "name": "costPerSession" }` | `useConfigValue(name)` |
 | `POST /connection` | `{ "kind": "mcp" }`, or `agent` | `connect(kind, { save: true })` |
 | `POST /main-menu` | none | `toMainMenu()` |
-| `POST /sign-in` | `{ "provider": "openai", "keep": true }` | `setKeepSignIn(keep)`, then `signIn(provider)`, replying once the sign-in waits |
+| `POST /sign-in` | `{ "provider": "openai" }` | `signIn(provider)`, replying once the sign-in waits |
+| `POST /keep-sign-in` | `{ "keep": true }` | `setKeepSignIn(keep)` |
 | `POST /api-key` | `{ "provider": "openai", "key": "sk-..." }` | `setApiKey(provider, key)` |
 | `POST /setup` | the [setup choice](../../picker/setup-module.md#check) and an optional `save`, such as `{ "mode": "api-key", "provider": "openai", "id": "gpt-5", "effort": "low", "save": true }` | `applySetup(choice, { save })`, with `save` false when it is left out |
 | `POST /quit` | none | `quit()`, once the reply has gone out |
