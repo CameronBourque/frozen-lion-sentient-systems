@@ -6,7 +6,10 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { DEFAULT_JOURNAL_ENTRIES, DEFAULT_LIMITS, DEFAULT_MCP_PORT, NO_PRICE } from "../src/config.js";
 import { NO_MODEL } from "./no-model.js";
-import { type Runtime, saveConnection, saveLimits, saveModel, startConfig } from "../src/load-config.js";
+import { type Runtime, saveLimits, saveModel, startConfig } from "../src/load-config.js";
+
+// For a start whose saves don't fail.
+const NO_WARN = (): void => undefined;
 
 // The file the bridge looks for when --config doesn't name one.
 const CONFIG_NAME = "sentient-systems.yaml";
@@ -29,7 +32,7 @@ describe("startConfig", () => {
 
 	// Runs startConfig the way tsx runs the bridge, in the test's folder.
 	function start(args: string[] = [], env: Record<string, string> = {}): ReturnType<typeof startConfig> {
-		return startConfig({ args, cwd: folder, execPath: path.join(folder, "node.exe"), isExecutable: false, env });
+		return startConfig({ args, cwd: folder, execPath: path.join(folder, "node.exe"), isExecutable: false, env }, NO_WARN);
 	}
 
 	// Writes a config with a key, so a start has no warnings.
@@ -149,8 +152,8 @@ describe("startConfig", () => {
 	test("reads the path in --config, from the current folder, in either form", () => {
 		writeConfig(path.join(folder, "tmp", "my.yaml"));
 
-		expect(startConfig({ args: ["--config", "../tmp/my.yaml"], cwd: path.join(folder, "work"), execPath: "", isExecutable: false, env: {} })).toMatchObject({ ok: true, path: path.join(folder, "tmp", "my.yaml") });
-		expect(startConfig({ args: ["--config=../tmp/my.yaml"], cwd: path.join(folder, "work"), execPath: "", isExecutable: false, env: {} })).toMatchObject({ ok: true, path: path.join(folder, "tmp", "my.yaml") });
+		expect(startConfig({ args: ["--config", "../tmp/my.yaml"], cwd: path.join(folder, "work"), execPath: "", isExecutable: false, env: {} }, NO_WARN)).toMatchObject({ ok: true, path: path.join(folder, "tmp", "my.yaml") });
+		expect(startConfig({ args: ["--config=../tmp/my.yaml"], cwd: path.join(folder, "work"), execPath: "", isExecutable: false, env: {} }, NO_WARN)).toMatchObject({ ok: true, path: path.join(folder, "tmp", "my.yaml") });
 	});
 
 	test("looks next to the executable", () => {
@@ -158,7 +161,7 @@ describe("startConfig", () => {
 
 		writeConfig(path.join(folder, "bin", CONFIG_NAME));
 
-		expect(startConfig(runtime)).toMatchObject({ ok: true, path: path.join(folder, "bin", CONFIG_NAME) });
+		expect(startConfig(runtime, NO_WARN)).toMatchObject({ ok: true, path: path.join(folder, "bin", CONFIG_NAME) });
 	});
 
 	test("reads --window", () => {
@@ -230,10 +233,10 @@ describe("saveModel", () => {
 		const file = path.join(folder, CONFIG_NAME);
 
 		// The first start writes the example.
-		startConfig(runtime);
+		startConfig(runtime, NO_WARN);
 
 		expect(saveModel(file, MODEL)).toBeUndefined();
-		expect(startConfig(runtime)).toMatchObject({ ok: true, config: { model: MODEL } });
+		expect(startConfig(runtime, NO_WARN)).toMatchObject({ ok: true, config: { model: MODEL } });
 		expect(fs.readFileSync(file, "utf8")).toContain("# The model the agents use");
 	});
 
@@ -260,10 +263,10 @@ describe("saveLimits", () => {
 		const file = path.join(folder, CONFIG_NAME);
 
 		// The first start writes the example.
-		startConfig(runtime);
+		startConfig(runtime, NO_WARN);
 
 		expect(saveLimits(file, { turnsPerSession: 12, costPerSession: 3 })).toBeUndefined();
-		expect(startConfig(runtime)).toMatchObject({ ok: true, config: { limits: { turnsPerSession: 12, costPerSession: 3 } } });
+		expect(startConfig(runtime, NO_WARN)).toMatchObject({ ok: true, config: { limits: { turnsPerSession: 12, costPerSession: 3 } } });
 		expect(fs.readFileSync(file, "utf8")).toContain("# A session runs from the bridge's start to its exit.");
 	});
 
@@ -271,34 +274,5 @@ describe("saveLimits", () => {
 		const file = path.join(folder, "missing", CONFIG_NAME);
 
 		expect(saveLimits(file, { turnsPerSession: 1 })).toMatch(/^Couldn't save the limits to .*, so they hold for this session only: /);
-	});
-});
-
-describe("saveConnection", () => {
-	let folder: string;
-
-	beforeEach(() => {
-		folder = fs.mkdtempSync(path.join(os.tmpdir(), "sentient-systems-"));
-	});
-
-	afterEach(() => {
-		fs.rmSync(folder, { recursive: true, force: true });
-	});
-
-	test("saves the connection into the example, which the next start reads with its comments", () => {
-		const runtime: Runtime = { args: [], cwd: folder, execPath: "", isExecutable: false, env: {} };
-		const file = path.join(folder, CONFIG_NAME);
-
-		startConfig(runtime);
-
-		expect(saveConnection(file, "mcp")).toBeUndefined();
-		expect(startConfig(runtime)).toMatchObject({ ok: true, config: { connection: "mcp" } });
-		expect(fs.readFileSync(file, "utf8")).toContain("# Who plays the turns:");
-	});
-
-	test("says why it couldn't save", () => {
-		const file = path.join(folder, "missing", CONFIG_NAME);
-
-		expect(saveConnection(file, "agent")).toMatch(/^Couldn't save the connection to .*, so the next start opens on the one saved before: /);
 	});
 });

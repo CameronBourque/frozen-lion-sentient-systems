@@ -6,12 +6,11 @@ This debt blocks no phase or step.
 
 ## Now
 
-- `packages/core/bridge/src/load-config.ts` has `saveModel`, `saveLimits`, `saveApiKey`, `saveKeepPlanSignIn`, and `saveConnection`. Each calls `editConfig` with its own YAML path.
-- After a save that works, the caller updates the config in memory, in `packages/core/bridge/src/control/`: `config.model` and `config.providers` in `setup.ts`, `config.connection` in `connection.ts`, and `config.keepPlanSignIn` in `sign-in.ts`.
+- `packages/core/bridge/src/load-config.ts` has `saveModel`, `saveLimits`, `saveApiKey`, and `saveKeepPlanSignIn`. Each calls `editConfig` with its own YAML path and returns its own warning, which the caller logs with its own event.
+- After a save that works, the caller updates the config in memory, in `packages/core/bridge/src/control/`: `config.model` and `config.providers` in `setup.ts`, and `config.keepPlanSignIn` in `sign-in.ts`.
 - `sessionLimits` in `control/limits.ts` copies `config.limits` at launch, and its `saved` updates that copy after a save.
 - `scripts/ask.ts` calls `saveModel` and sets `config.providers` itself.
-- A failed save keeps the old value in memory for the model, the connection, and `keepPlanSignIn`, and the new value for the limits and an API key. `keepPlanSignIn` still passes the new value to each provider, so the providers and `config` disagree.
-- "Remember the last connection" (#311) added `saveConnection`, a field in `config.ts`, and a save in `runs.ts`, with tests for each.
+- A failed save keeps the old value in memory for the model and `keepPlanSignIn`, and the new value for the limits and an API key. `keepPlanSignIn` still passes the new value to each provider, so the providers and `config` disagree.
 
 ## Proposal
 

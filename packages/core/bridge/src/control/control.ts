@@ -20,7 +20,7 @@ import { type AppliedSetup, type SetupCalls, setupCalls } from "./setup.js";
 import { type SignInCalls, signInCalls } from "./sign-in.js";
 
 export interface ControlContext {
-	started: Pick<Extract<StartResult, { ok: true }>, "config" | "path" | "endTurnOnly">;
+	started: Pick<Extract<StartResult, { ok: true }>, "config" | "path" | "settings" | "endTurnOnly">;
 	client: TunerClient;
 	logger: Logger;
 	knowledge: Knowledge;
@@ -66,7 +66,7 @@ export function createControl(context: ControlContext): Control {
 	return {
 		...sessionCalls({ store, client }),
 		...runCalls({ store, limits, server, client, logger, config, knowledge, memory, now, exit, exitAfterStop }),
-		...connectionCalls({ store, server, config, path, logger }),
+		...connectionCalls({ store, server, settings: started.settings, logger }),
 		...limitsCalls({ store, limits, path, logger }),
 		...setupCalls({ ...setup, limits }),
 		...signInCalls(setup),

@@ -3,7 +3,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import type { Config, ConnectionKind, Limits, ModelSetting, Provider } from "./config.js";
+import type { Config, Limits, ModelSetting, Provider } from "./config.js";
 import { DEFAULT_JOURNAL_ENTRIES, DEFAULT_LIMITS, DEFAULT_MCP_PORT, EFFORTS, KEY_VARIABLES, PROVIDER_NAMES, SCHEMA_VERSION, migrateConfig, parseConfig, withEnvironmentKeys, withLimits, withModel, withValues } from "./config.js";
 import { replaceFile } from "./files/replace-file.js";
 import { DEFAULT_LOG_LEVEL } from "./log.js";
@@ -196,12 +196,6 @@ export function saveKeepPlanSignIn(file: string, keep: boolean): string | undefi
 	return error === undefined ? undefined : `Couldn't save whether to keep the plan's sign-in to ${file}, so the bridge will ask again next time: ${error}`;
 }
 
-export function saveConnection(file: string, kind: ConnectionKind): string | undefined {
-	const error = editConfig(file, (text) => withValues(text, [[["connection"], kind]]));
-
-	return error === undefined ? undefined : `Couldn't save the connection to ${file}, so the next start opens on the one saved before: ${error}`;
-}
-
 // A plan's run mode plays with no key.
 function keyWarning(config: Config, file: string): string | undefined {
 	const hasKey = Object.values(config.providers).some((provider) => provider.apiKey !== "");
@@ -216,7 +210,7 @@ export type StartResult =
 // --end-turn-only is for dev checks, so the help text leaves it out.
 const OPTIONS = "The options are --config <path>, --window, and --plain";
 
-export function startConfig(runtime: Runtime): StartResult {
+export function startConfig(runtime: Runtime, warn: (text: string) => void): StartResult {
 	const found = findConfigPath(runtime);
 
 	if (!found.ok) {
@@ -235,5 +229,5 @@ export function startConfig(runtime: Runtime): StartResult {
 		found.endTurnOnly ? undefined : keyWarning(config, found.path),
 	].filter((warning) => warning !== undefined);
 
-	return { ok: true, config, path: found.path, settings: settingsStore(config, found.path), endTurnOnly: found.endTurnOnly, window: found.window, plain: found.plain, warnings, environmentKeys: providers };
+	return { ok: true, config, path: found.path, settings: settingsStore(config, found.path, warn), endTurnOnly: found.endTurnOnly, window: found.window, plain: found.plain, warnings, environmentKeys: providers };
 }

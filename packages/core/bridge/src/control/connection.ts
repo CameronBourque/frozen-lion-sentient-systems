@@ -1,8 +1,8 @@
 // Connection: docs/design/core/bridge-window/control/session.md#connection
 
-import type { Config, ConnectionKind } from "../config.js";
-import { saveConnection } from "../load-config.js";
+import type { ConnectionKind } from "../config.js";
 import type { Logger } from "../log.js";
+import type { Settings } from "../settings.js";
 import type { ActionName, ControlResult } from "./actions.js";
 import type { McpServer } from "./mcp-server.js";
 import type { Connection, SessionStore } from "./session-store.js";
@@ -10,9 +10,8 @@ import type { Connection, SessionStore } from "./session-store.js";
 export interface ConnectionContext {
 	store: SessionStore;
 	server: Pick<McpServer, "start" | "close">;
-	config: Config;
-	path: string;
-	logger: Pick<Logger, "info" | "warn">;
+	settings: Pick<Settings, "save">;
+	logger: Pick<Logger, "info">;
 }
 
 export interface ConnectionCalls {
@@ -27,17 +26,7 @@ const CONNECTION_LINES: Record<Connection, string> = {
 };
 
 // Starts on the store's connection, the launch's, and saves nothing.
-export function connectionCalls({ store, server, config, path, logger }: ConnectionContext): ConnectionCalls {
-	const saveChosen = (kind: ConnectionKind): void => {
-		const error = saveConnection(path, kind);
-
-		if (error === undefined) {
-			config.connection = kind;
-		} else {
-			logger.warn("connection_warning", error);
-		}
-	};
-
+export function connectionCalls({ store, server, settings, logger }: ConnectionContext): ConnectionCalls {
 	const choose = (name: ActionName, next: Connection, save?: () => void): ControlResult => {
 		const action = store.status().actions[name];
 
@@ -75,7 +64,7 @@ export function connectionCalls({ store, server, config, path, logger }: Connect
 	}
 
 	return {
-		connect: (kind, { save }) => choose("connect", kind, save ? () => saveChosen(kind) : undefined),
+		connect: (kind, { save }) => choose("connect", kind, save ? () => settings.save("connection", kind) : undefined),
 		toMainMenu: () => choose("main-menu", "none"),
 	};
 }

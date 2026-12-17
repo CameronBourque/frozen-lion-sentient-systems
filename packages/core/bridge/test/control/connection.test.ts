@@ -9,6 +9,7 @@ import { connectionCalls } from "../../src/control/connection.js";
 import { type StartMcp, mcpServer } from "../../src/control/mcp-server.js";
 import type { Connection, SessionStatus, SessionState } from "../../src/control/session-store.js";
 import { Logger } from "../../src/log.js";
+import { settingsStore } from "../../src/settings.js";
 import { configWithKeys } from "../model/fake-providers.js";
 import { SERVING, fakeMcp, toolContext } from "./fake-mcp.js";
 import { pickedConfig } from "./fake-setup.js";
@@ -32,8 +33,9 @@ function connecting(state: Partial<SessionState> = {}, startMcp: StartMcp = fake
 	const store = fakeStore(state);
 	const server = mcpServer(3000, toolContext(), (mcpServer) => store.set({ mcpServer }), startMcp);
 	const config = configWithKeys({});
+	const warn = vi.fn();
 
-	return { calls: connectionCalls({ store, server, config, path: file, logger }), store, config, logger };
+	return { calls: connectionCalls({ store, server, settings: settingsStore(config, file, warn), logger }), store, config, warn };
 }
 
 describe("connect and toMainMenu", () => {
@@ -68,16 +70,16 @@ describe("connect and toMainMenu", () => {
 		expect(fs.readFileSync(file, "utf8")).toBe("# Who plays.\nconnection: \"mcp\"\n");
 	});
 
-	test("warn when the choice can't be saved, and still switch", () => {
-		const { calls, store, config, logger } = connecting({ connection: "none" });
-		const warn = vi.spyOn(logger, "warn");
+	test("warn when the choice can't be saved, and still switch and keep it for the session", () => {
+		const { calls, store, config, warn } = connecting({ connection: "none" });
 
+		fs.writeFileSync(file, "connection: \"\"\n");
 		fs.mkdirSync(`${file}.tmp`);
 
 		expect(calls.connect("agent", { save: true })).toEqual({ ok: true });
 		expect(store.get().connection).toBe("agent");
-		expect(config.connection).toBe("");
-		expect(warn).toHaveBeenCalledWith("connection_warning", expect.stringMatching(/^Couldn't save the connection to .*, so the next start opens on the one saved before: /));
+		expect(config.connection).toBe("agent");
+		expect(warn).toHaveBeenCalledExactlyOnceWith(expect.stringMatching(/^Couldn't save connection to .*, so it holds for this session only: /));
 	});
 
 	test("keep the applied setup for the next built-in agent", () => {

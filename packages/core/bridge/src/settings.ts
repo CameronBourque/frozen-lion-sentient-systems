@@ -14,14 +14,10 @@ export type SetResult =
 	| { ok: true }
 	| { ok: false; errors: string[] };
 
-export type SaveResult =
-	| { ok: true; warning: string | undefined }
-	| { ok: false; errors: string[] };
-
 export interface Settings {
 	config: Config;
 	set: <K extends SettingKey>(key: K, change: SettingChange<K>) => SetResult;
-	save: <K extends SettingKey>(key: K, change: SettingChange<K>) => SaveResult;
+	save: <K extends SettingKey>(key: K, change: SettingChange<K>) => SetResult;
 }
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
@@ -59,7 +55,7 @@ export function editConfig(file: string, edit: (text: string) => string): string
 }
 
 // Edits config in place, so every holder of it reads the new value.
-export function settingsStore(config: Config, file: string): Settings {
+export function settingsStore(config: Config, file: string, warn: (text: string) => void): Settings {
 	const set = <K extends SettingKey>(key: K, change: SettingChange<K>): SetResult => {
 		const checked = checkConfig({ ...config, [key]: merged(config[key], change) });
 
@@ -72,7 +68,7 @@ export function settingsStore(config: Config, file: string): Settings {
 		return { ok: true };
 	};
 
-	const save = <K extends SettingKey>(key: K, change: SettingChange<K>): SaveResult => {
+	const save = <K extends SettingKey>(key: K, change: SettingChange<K>): SetResult => {
 		const result = set(key, change);
 
 		if (!result.ok) {
@@ -82,7 +78,11 @@ export function settingsStore(config: Config, file: string): Settings {
 		const values = changedPaths(change, [key]).map((path): [string[], unknown] => [path, valueAt(config, path)]);
 		const error = editConfig(file, (text) => withValues(text, values));
 
-		return { ok: true, warning: error === undefined ? undefined : `Couldn't save ${key} to ${file}, so it holds for this session only: ${error}` };
+		if (error !== undefined) {
+			warn(`Couldn't save ${key} to ${file}, so it holds for this session only: ${error}`);
+		}
+
+		return result;
 	};
 
 	return { config, set, save };

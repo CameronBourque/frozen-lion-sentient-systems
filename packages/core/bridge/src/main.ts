@@ -41,7 +41,7 @@ const stopPrinting = printLines(pane, output.print);
 const logger = new Logger(undefined, undefined, { print: pane.add });
 const feed = createFeed(logger);
 
-const started = startConfig({ args: process.argv.slice(2), cwd: process.cwd(), execPath: process.execPath, isExecutable: isSea(), env: process.env });
+const started = startConfig({ args: process.argv.slice(2), cwd: process.cwd(), execPath: process.execPath, isExecutable: isSea(), env: process.env }, (text) => logger.warn("setting_warning", text));
 
 if (!started.ok) {
 	logger.error("config_failed", started.error);

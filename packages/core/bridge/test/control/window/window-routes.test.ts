@@ -8,6 +8,7 @@ import { createFeed } from "../../../src/control/feed.js";
 import { type ControlContext, createControl } from "../../../src/control/control.js";
 import { type ControlHttp, startControlHttp } from "../../../src/control/window/http.js";
 import { Logger } from "../../../src/log.js";
+import { settingsStore } from "../../../src/settings.js";
 import { configWithKeys, providersListing } from "../../model/fake-providers.js";
 import { startGame } from "../../tuner/fake-game.js";
 import { callControl } from "./control-client.js";
@@ -48,8 +49,9 @@ async function serveWindow(): Promise<{ file: string; call: (method: string, rou
 
 	fs.writeFileSync(file, CONFIG_FILE);
 
+	const config = configWithKeys({});
 	const context: ControlContext = {
-		started: { config: configWithKeys({}), path: file, endTurnOnly: false },
+		started: { config, path: file, settings: settingsStore(config, file, () => undefined), endTurnOnly: false },
 		client,
 		logger: new Logger("error"),
 		knowledge: new Map(),

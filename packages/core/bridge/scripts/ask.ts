@@ -35,7 +35,7 @@ const output = consoleOutput();
 const logger = new Logger(undefined, undefined, output);
 
 async function main(): Promise<void> {
-	const started = startConfig({ args: process.argv.slice(2), cwd: process.cwd(), execPath: process.execPath, isExecutable: isSea(), env: process.env });
+	const started = startConfig({ args: process.argv.slice(2), cwd: process.cwd(), execPath: process.execPath, isExecutable: isSea(), env: process.env }, (text) => logger.warn("setting_warning", text));
 
 	if (!started.ok) {
 		logger.error("config_failed", started.error);
