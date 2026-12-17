@@ -15,17 +15,35 @@ This debt blocks no phase or step. It builds on the [commands](../design/core/br
 
 ## Proposal
 
-Give each feature one view in `packages/core/bridge/src/control/views/` that holds what to show and what each choice does, with no layout. Each front end draws the view its own way.
+Each feature has one view in `packages/core/bridge/src/control/views/` that holds what to show and what each choice does, and each front end draws it its own way. The setup view gives its fields in order, which the window draws as a form and the console asks one at a time.
 
-- **Setup.** One setup view gives the fields in order, which ones show for the choices so far, their options, and each field's error. The window draws them as a form, and the console asks the shown fields one at a time. The two `picker.ts` and form files keep only their drawing.
-- **Feed.** The console draws `packages/core/bridge/src/control/feed.ts` and its lists, with a key that switches the list and scrolling that pages back through `feed.page`, as the window's feed does. The pane's own store of 1000 lines goes away.
-- **New features.** A feature adds its view and a command, then one drawing in each front end. A test of the view covers what both front ends show.
+The setup's flows stay as they are. The view moves the rules, and the drawings keep their own ways to show them, such as the console skipping a field with one option and its **What now?** menu after a failure.
 
-## Questions
+Only the full-screen console shows the feed's lists, since the line console has no pane and leaves scrolling to the terminal. No check pairs each view with its drawings, since each view's tests and the rule that a feature lands in both front ends cover it.
 
-- Does the line console, which leaves scrolling to the terminal, show the lists too, or only the full screen?
-- Does a check list each view with its console drawing and its window drawing, so a feature can't land in one front end only?
+## Tasks
+
+1. **Ordered fields.** `setupFields` in the setup view gives the run mode, provider, key, sign-in, model, and effort in order, each with whether it shows, whether it acts and why not, its options, its value, and its note. The form draws from them, with no change on screen.
+
+   Commit: `refactor(core): give the setup's fields in order from the setup view`.
+2. **Providers.** The setup view shows a provider that can play, or that the setup can fix with a key or a sign-in, and gives the others' reasons as the field's note. A run mode with no provider shown is off with those reasons. The picker takes them from the view, in place of `offeredProviders`.
+
+   Commit: `refactor(core): take the setup's providers from the setup view`.
+3. **Plan login.** The setup view gives the sign-in choice from the `sign-in-options` read, with the picker's rule for which logins are usable, and shows the key field for **API key**. The form draws it and sends the choice. Delete [window-plan-login.md](window-plan-login.md) and move its decisions to the design.
+
+   Commit: `feat(core): choose the plan login or the API key in the setup form`.
+4. **Console setup.** `pickModel` walks the setup view's shown fields in order, and keeps only the console's drawing: its menus, the key question, the keep question, and **What now?**. Move the rules from `docs/design/core/picker/` to [views.md](../design/core/bridge-window/control/views.md).
+
+   Commit: `refactor(core): walk the setup view's fields in the console's picker`.
+5. **Console feed.** The full-screen console's pane draws the feed's lists from `packages/core/bridge/src/control/feed.ts`, with a key that switches the list, in place of its own store of 1000 lines.
+
+   Commit: `feat(core): show the feed's lists in the full-screen console`.
+6. **Older pages.** Scrolling up past the pane's oldest line reads the page before it through `feed.page`, as the window's feed does.
+
+   Commit: `feat(core): page back through older records in the full-screen console`.
 
 ## Done when
 
 The console has the feed's lists and older pages, the setup's field logic lives in one view, and each feature in one front end exists in the other.
+
+The setup flows stay as they are: `packages/core/bridge/test/model/picker.test.ts` passes with changes only to how it passes the picker its inputs, and the form's tests show the same fields for the current providers.
