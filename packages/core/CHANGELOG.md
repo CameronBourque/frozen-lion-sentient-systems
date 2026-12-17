@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.89.1](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.89.0...core-v0.89.1) (2026-12-17)
+
+
+### Bug Fixes
+
+* **deps:** bump @ai-sdk/anthropic from 4.0.112 to 4.0.120 ([#337](https://github.com/CameronBourque/frozen-lion-sentient-systems/issues/337)) ([e40b428](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/e40b428b8cce9f51847d3d345f87938380b1b439))
+* **deps:** bump @ai-sdk/xai from 5.0.53 to 5.0.62 ([#336](https://github.com/CameronBourque/frozen-lion-sentient-systems/issues/336)) ([f77de05](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/f77de059df7f22616fffcf6ae861be7aa024dffb))
+* **deps:** bump @modelcontextprotocol/server from 2.4.0 to 2.5.0 ([#335](https://github.com/CameronBourque/frozen-lion-sentient-systems/issues/335)) ([7948dd3](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/7948dd36d805ba10ddd0ec55fe1235b275c04a71))
+
 ## [0.89.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.88.0...core-v0.89.0) (2026-12-17)
 
 
