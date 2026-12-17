@@ -13,7 +13,7 @@ Session spend: 41,200 tokens, $0.38 of $5.00
 [x] Stop   [space] Pause   [l] Limits   [enter] Status   [q] Quit
 ```
 
-`showStatus` in `src/control/console/console.ts` prints the status lines again when the model, the phase, or the key line changes, such as when a setup is checked or applied.
+The line console prints the status lines again when the model, the phase, or the key line changes, such as when a setup is checked or applied.
 
 A new turn, a turn that ends, and a model call print nothing, since the log lines already name each turn. Enter prints them on demand.
 
@@ -40,7 +40,7 @@ A table in `console.ts` holds each key with what a press does in a status. A key
 - `h` shows [**Connection help**](mcp-screens.md#connection-help-screen) again. It is the console's own key, with no action, and acts only with MCP,
 - Esc returns to the [**Main menu**](README.md#main-menu) with `toMainMenu()`, for `main-menu`. The action acts only in `idle`, so Esc does nothing while a run plays or is paused,
 - `q` stops the run and exits, for `quit`,
-- Enter prints the status lines. It is the line console's own key, with no action, and the table marks it so the full screen leaves it out. `statusScreen` and `readConsoleKeys` take the console that reads the keys.
+- Enter prints the status lines. It is the line console's own key, with no action, and the table marks it so the full screen leaves it out.
 
 PgUp, PgDn, Home, and End aren't in the table. They scroll the full screen's [log pane](full-screen/log-pane.md), which takes them before the table does, so the line console has no scroll keys.
 
@@ -68,9 +68,9 @@ Once the console reads keys, [raw mode](../../picker/terminal-menus.md#raw-mode)
 The focus passes from one key reader to the next, and only one reads at a time. `readKeys` in `src/model/menu.ts` reads until its reader returns a result, so the reader that waits has every key:
 
 - **Screen.** Before each read, `readConsoleKeys` asks the **Main menu** with no connection, and the picker with the built-in agent and no setup, as the console's [screens](README.md#screens) say. Each reads the keys with its own `readKeys` until it is answered.
-- **Console.** `readConsoleKeys` reads while no question asks. The full screen's [log pane](full-screen/log-pane.md) takes PgUp, PgDn, Home, and End first, through `paneKey`, and the key table takes the rest.
+- **Console.** `readConsoleKeys` reads while no question asks. The full screen's [log pane](full-screen/log-pane.md) takes PgUp, PgDn, Home, and End first, and the key table takes the rest.
 - **Question.** `s`, `e`, and `l` wait for their call, so the console stops reading while the call runs. Each menu and text question that the call asks reads the keys with its own `readKeys` until it is answered.
-- **Back.** Once the call ends, the console reads again. Before each read, `focusKeys` gives the full screen's pane back to the log lines, with `showLog`.
+- **Back.** Once the call ends, the console reads again. Before each read, the full screen's pane goes back to the log lines.
 
 ## Decisions
 

@@ -1,13 +1,10 @@
-// Tests for control/console/main-menu.ts: the rows the Main menu asks, and
-// what each answer does, with a fake control and a menu that answers as given.
+// Tests: docs/design/core/bridge-window/console/README.md#main-menu
 
 import { describe, expect, test, vi } from "vitest";
 import type { ConnectionKind } from "../../../src/config.js";
 import { type MainMenuIo, askMainMenu } from "../../../src/control/console/main-menu.js";
 import type { ControlResult } from "../../../src/control/actions.js";
 
-// A Main menu whose rows answer in turn, whose connect answers as given, and
-// whose config file saved the connection given.
 function mainMenu(answers: (number | undefined)[], connected: ControlResult[] = [{ ok: true }], saved: ConnectionKind | "" = "") {
 	const ask = vi.fn<MainMenuIo["ask"]>(() => Promise.resolve(answers.shift()));
 	const connect = vi.fn<MainMenuIo["control"]["connect"]>(() => connected.shift() ?? { ok: true });

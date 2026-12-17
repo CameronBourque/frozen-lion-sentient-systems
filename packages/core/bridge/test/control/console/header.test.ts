@@ -1,6 +1,4 @@
-// Tests for control/console/header.ts: the header's row at several widths, in
-// each phase and connection, with limits set, not set, and reached, and the
-// rows of the links that are down.
+// Tests: docs/design/core/bridge-window/console/full-screen/layout.md#header
 
 import { describe, expect, test } from "vitest";
 import { HEADER_ROWS, headerRows } from "../../../src/control/console/header.js";

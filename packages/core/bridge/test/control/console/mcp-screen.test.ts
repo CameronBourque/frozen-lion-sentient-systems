@@ -1,6 +1,4 @@
-// Tests for control/console/mcp-screen.ts: the lines the Connection help
-// draws through a fake terminal, its keys, and its drawing again on a
-// change of the MCP server's state.
+// Tests: docs/design/core/bridge-window/console/mcp-screens.md
 
 import { describe, expect, test, vi } from "vitest";
 import { askConnectionHelp } from "../../../src/control/console/mcp-screen.js";
@@ -14,8 +12,7 @@ import { runStatus } from "../run-status.js";
 const URL = "http://127.0.0.1:4320/mcp";
 const SERVING: McpServerState = { state: "serving", url: URL, configurations: mcpConfigurations(URL) };
 
-// The screen asked through a fake terminal, on a control whose MCP server is
-// in the state given. serve calls the status listeners with a new state.
+// serve calls the status listeners with a new state.
 function screen(server: McpServerState = SERVING, choice: McpChoice = firstMcpChoice()) {
 	const terminal = fakeTerminal();
 	let state = server;
@@ -45,7 +42,7 @@ function screen(server: McpServerState = SERVING, choice: McpChoice = firstMcpCh
 		terminal.press({ name, ctrl });
 	};
 
-	// The lines of the last drawing, which each draw writes after a clear.
+	// Each draw writes its lines after a clear.
 	const shown = (): string[] => terminal.output.split("\x1b[0J").at(-1)?.trimEnd().split("\n") ?? [];
 
 	const draws = (): number => terminal.output.split("\x1b[0J").length - 1;

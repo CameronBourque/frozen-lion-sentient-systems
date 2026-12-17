@@ -35,9 +35,9 @@ The screen reads its own keys until Enter, as a menu does, and its heading names
 - Enter, once the user is done, goes on to the log screen. Ctrl+C means what it means anywhere in the console.
 - Esc goes back one screen: to the **Main menu** when the connection has just become MCP, and to the log screen after `h`. `askConnectionHelp` returns `back`, and the console decides where back is.
 
-The console keeps the choice for the session, with a shape for each file type, so `h` shows it as it was left.
+The console keeps the choice for the session, with a shape for each file type, so `h` shows it as it was left. Each open starts on the file type's row.
 
-`chosenIn` in `src/control/mcp-choice.ts` falls back to the first file type or shape that the configurations hold, as the window's [**MCP connection help** frame](../page/frames.md#mcp-connection-help-frame) does.
+`src/control/mcp-choice.ts` falls back to the first file type or shape that the configurations hold, as the window's [**MCP connection help** frame](../page/frames.md#mcp-connection-help-frame) does.
 
 ## Log screen
 

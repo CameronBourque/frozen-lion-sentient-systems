@@ -1,3 +1,5 @@
+// Tests: docs/design/core/bridge-window/console/README.md#screen
+
 import { describe, expect, test, vi } from "vitest";
 import { createPane } from "../../../src/control/console/pane.js";
 

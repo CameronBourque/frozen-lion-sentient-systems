@@ -1,6 +1,4 @@
-// The console's Limits menu: one row for each limit the control layer sets for
-// the session, with its value, and Back. Choosing a row asks for its value.
-// docs/design/core/bridge-window/console/limits-menu.md has the design.
+// Limits menu: docs/design/core/bridge-window/console/limits-menu.md
 
 import type { Ask, AskText } from "../../model/menu.js";
 import { LIMIT_ROW_NAMES, limitAppliesTo, limitRow, refusalText, shownValue, typedValue } from "../limit-rows.js";
@@ -13,10 +11,8 @@ export interface LimitsMenuIo {
 	askText: AskText;
 }
 
-// The values line up four spaces after the longest label.
 const VALUE_COLUMN = Math.max(...LIMIT_ROW_NAMES.map((name) => limitRow(name).label.length)) + 4;
 
-// The rows of the menu that a row with an override asks first.
 const OVERRIDE_ROWS = ["New value", "Use config value", "Back"];
 
 function rowLabel(limits: LimitsStatus, name: LimitName): string {
@@ -25,12 +21,8 @@ function rowLabel(limits: LimitsStatus, name: LimitName): string {
 	return `${limitRow(name).label.padEnd(VALUE_COLUMN)}${shownValue(limits, name)}${override}`;
 }
 
-// The rows of the question that asks how long a new value holds.
 const SAVE_ROWS = ["This session only", "Save to the config file", "Back"];
 
-// Asks until the control layer takes the value, and asks once whether to save
-// it. Returns false when the user cancels, and true once the value is set or
-// the user goes back.
 async function askValue({ control, ask, askText }: LimitsMenuIo, name: LimitName): Promise<boolean> {
 	const question = `${limitRow(name).question}, blank for no limit. Now ${shownValue(control.status().limits, name)}`;
 	let warning: string | undefined;
@@ -63,8 +55,6 @@ async function askValue({ control, ask, askText }: LimitsMenuIo, name: LimitName
 	}
 }
 
-// A row with an override first asks whether to set a new value or remove the
-// override. Returns false when the user cancels.
 async function changeLimit(io: LimitsMenuIo, name: LimitName): Promise<boolean> {
 	if (!io.control.status().limits.overrides.includes(name)) {
 		return askValue(io, name);
@@ -83,10 +73,7 @@ async function changeLimit(io: LimitsMenuIo, name: LimitName): Promise<boolean> 
 	return row !== undefined;
 }
 
-// Shows the menu again on the row last chosen, until Back. Returns false when
-// the user cancels with Ctrl+C, or the input closes, so the console can quit
-// as Ctrl+C does anywhere else. The cost limits show only while the applied
-// model has a price.
+// false on Ctrl+C or a closed input, so the console quits.
 export async function openLimits(io: LimitsMenuIo): Promise<boolean> {
 	let start = 0;
 

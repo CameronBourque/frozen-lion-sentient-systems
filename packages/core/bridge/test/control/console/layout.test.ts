@@ -1,6 +1,4 @@
-// Tests for control/console/layout.ts: the full-screen console's rows at
-// several sizes, with log lines, a drawing, wide characters, a footer that
-// wraps, links down or not, and a terminal too small for a menu.
+// Tests: docs/design/core/bridge-window/console/full-screen/layout.md
 
 import { describe, expect, test } from "vitest";
 import { HEADER_ROWS, headerRows } from "../../../src/control/console/header.js";
@@ -12,8 +10,7 @@ import { runStatus } from "../run-status.js";
 
 const log = (...texts: string[]): PaneBody => ({ kind: "log", lines: texts.map((text, number) => ({ number, text, level: "log" })), view: FOLLOW });
 
-// With both links down, the header takes all its rows, so the pane gets the
-// rows of a terminal that just fits a menu, less the footer's.
+// The header takes all its rows, so the pane just fits a menu.
 const LINKS_DOWN = summarize(runStatus({ connection: "mcp", turn: undefined, game: "disconnected", modelWait: { reason: "Overloaded.", nextCall: "2026-12-07T12:00:30.000Z" } }));
 const LINKS_UP = summarize(runStatus({ connection: "mcp", turn: undefined }));
 
@@ -31,8 +28,6 @@ const header = (columns: number): string[] => texts(headerRows(LINKS_DOWN, colum
 
 const blank = (count: number): string[] => Array<string>(count).fill("");
 
-// The rows of the terminal for a pane that just fits a menu, under the header
-// with both links down, and over a footer of the rows given.
 const fitting = (footer: number): number => HEADER_ROWS + MENU_ROWS + footer;
 
 describe("layoutScreen", () => {

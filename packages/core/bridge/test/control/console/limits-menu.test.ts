@@ -1,6 +1,4 @@
-// Tests for control/console/limits-menu.ts: the menu and the questions it
-// asks, through scripted answers, over the session limits the control layer
-// holds.
+// Tests: docs/design/core/bridge-window/console/limits-menu.md
 
 import { describe, expect, test, vi } from "vitest";
 import { DEFAULT_LIMITS } from "../../../src/config.js";
@@ -11,16 +9,11 @@ import type { Ask, AskText, TextAnswer } from "../../../src/model/menu.js";
 
 const BACK = 5;
 
-// The rows of the question that asks how long a new value holds.
 const SESSION_ONLY = 0;
 const SAVE = 1;
 const SAVE_BACK = 2;
 
-// A token limit per session from the config file, and a turn count and a cost
-// per session set for the session. The menu and the text questions answer in
-// turn from the lists, and an answer past the end cancels. A saved value
-// becomes the config value, as the control layer's save does. The applied
-// model has a price unless priced says otherwise.
+// Answers come in turn from the lists, and one past the end cancels.
 function menuIo(rows: (number | undefined)[], texts: TextAnswer[] = [], priced = true) {
 	const session = sessionLimits({ ...DEFAULT_LIMITS, tokensPerSession: 2000000 });
 
