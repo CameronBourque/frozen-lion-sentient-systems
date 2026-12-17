@@ -2,8 +2,8 @@
 
 import { describe, expect, test } from "vitest";
 import { endTurnOnlyRunner } from "../../src/agents/runners/end-turn-only-runner.js";
-import { type ModelSetting, NO_PRICE } from "../../src/config.js";
-import type { McpServerState } from "../../src/control/mcp-server.js";
+import { DEFAULT_LIMITS, type ModelSetting, NO_PRICE } from "../../src/config.js";
+import { type SessionLimits, sessionLimits } from "../../src/control/limits.js";
 import type { RunStatus } from "../../src/control/runs.js";
 import type { SessionState, SessionStore } from "../../src/control/session-store.js";
 import type { AppliedSetup } from "../../src/control/setup.js";
@@ -15,15 +15,15 @@ function applied(mode: AppliedSetup["mode"], model: ModelSetting = MODEL): Appli
 	return { model, mode, runner: endTurnOnlyRunner() };
 }
 
-// Records each status it sends, with an MCP server whose state the test sets.
-function store(initial: Partial<SessionState> = {}): { store: SessionStore; sent: RunStatus[]; server: { now: McpServerState } } {
-	const server = { now: { state: "off" } as McpServerState };
-	const created = fakeStore(initial, () => server.now);
+// Records each status it sends, with limits the test can change.
+function store(initial: Partial<SessionState> = {}): { store: SessionStore; sent: RunStatus[]; limits: SessionLimits } {
+	const limits = sessionLimits(DEFAULT_LIMITS);
+	const created = fakeStore(initial, limits);
 	const sent: RunStatus[] = [];
 
 	created.listen((status) => sent.push(status));
 
-	return { store: created, sent, server };
+	return { store: created, sent, limits };
 }
 
 describe("set", () => {
@@ -64,7 +64,7 @@ describe("status", () => {
 		expect(store({ applied: applied("end-turn-only") }).store.status()).toMatchObject({ model: undefined, mode: "end-turn-only" });
 	});
 
-	test("reads the server, the limits, and the log level from their sources", () => {
+	test("reads the limits and the log level from their sources", () => {
 		expect(store().store.status()).toMatchObject({ mcpServer: { state: "off" }, limits: { counted: { turnsPerSession: 0 } }, logLevel: "info" });
 	});
 
@@ -80,27 +80,28 @@ describe("status", () => {
 
 describe("refresh", () => {
 	test("sends the status for a source that changed", () => {
-		const { store: session, sent, server } = store();
+		const { store: session, sent, limits } = store();
 
-		server.now = { state: "starting" };
+		limits.setLimits({ turnsPerSession: 3 });
 		session.refresh();
 
-		expect(sent.map(({ mcpServer }) => mcpServer)).toEqual([{ state: "starting" }]);
+		expect(sent.map(({ limits: status }) => status.values.turnsPerSession)).toEqual([3]);
 	});
 });
 
 describe("batch", () => {
 	test("sends one status for every change inside it", () => {
-		const { store: session, sent, server } = store();
+		const { store: session, sent, limits } = store();
 
 		session.batch(() => {
 			session.set({ connection: "mcp" });
-			server.now = { state: "starting" };
+			session.set({ mcpServer: { state: "starting" } });
+			limits.setLimits({ turnsPerSession: 3 });
 			session.refresh();
 		});
 
 		expect(sent).toHaveLength(1);
-		expect(sent[0]).toMatchObject({ connection: "mcp", mcpServer: { state: "starting" } });
+		expect(sent[0]).toMatchObject({ connection: "mcp", mcpServer: { state: "starting" }, limits: { values: { turnsPerSession: 3 } } });
 	});
 
 	test("sends nothing when nothing inside it changes", () => {

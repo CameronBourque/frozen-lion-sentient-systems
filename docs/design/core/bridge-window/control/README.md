@@ -17,7 +17,10 @@ The bridge code that the window and the console share, and the localhost API tha
 
 `src/control/` holds every step that the window and the console share. Neither one starts a run, stops it, or changes a setting except through it. The console's own files are in `src/control/console/`, and the window's in `src/control/window/`.
 
-`createControl` in `src/control/runs.ts` joins the calls of each part. Each part reads and sets the [session store](session-store.md): `setupCalls` in `src/control/setup.ts` and `signInCalls` in `src/control/sign-in.ts` hold the [setup](setup.md) calls, and `runs.ts` holds the rest.
+`createControl` in `src/control/runs.ts` holds the run's own calls and joins those of each part. Each part reads and sets the [session store](session-store.md):
+
+- `connectionCalls` in `src/control/connection.ts`, the [connection](session.md#connection) calls.
+- `setupCalls` in `src/control/setup.ts` and `signInCalls` in `src/control/sign-in.ts`, the [setup](setup.md) calls.
 
 The control layer has these calls:
 

@@ -27,6 +27,8 @@ It has the provider's `reason` and `nextCall`, the ISO time the call goes out. I
 
 The connection says who plays the turns: `agent`, the built-in agent, or `mcp`, an MCP client that the user prompts. It is `none` while the **Main menu** asks.
 
+`connectionCalls` in `src/control/connection.ts` holds the calls that switch it, and starts and closes the MCP server with each switch.
+
 - `connect(kind, { save })` and `toMainMenu()` return `{ ok: true }`, or the action's reason in `errors`, as each [call that refuses](README.md#calls) does. A choice of the connection that is already chosen changes nothing. Each switch logs `connection` with the new value.
 - **Saved.** With `save`, a switch writes the connection to the config file's [`connection`](../../bridge/settings.md) setting, keeping its comments. The front ends' choices save, and the launch's don't, so `--end-turn-only` saves nothing. `toMainMenu()` saves nothing, so the saved connection is the last one chosen.
 
@@ -39,7 +41,7 @@ The connection says who plays the turns: `agent`, the built-in agent, or `mcp`, 
 
 ### MCP server state
 
-`mcpServer` in the status says whether the [MCP server](../../mcp-server/transports.md) serves over HTTP. `mcpServer(port, toolContext, onChange)` in `src/control/mcp-server.ts` starts and closes it, for the local player.
+`mcpServer` in the status says whether the [MCP server](../../mcp-server/transports.md) serves over HTTP. `mcpServer(port, toolContext, onChange)` in `src/control/mcp-server.ts` starts and closes it, for the local player, and passes each state it reaches to `onChange`, which sets it in the [session store](session-store.md).
 
 - It is `off` until the connection becomes `mcp`, then `starting`, then `serving` with the `url` and the [MCP configurations](../../mcp-server/configuration.md), or `failed` with the `reason`, such as a taken port.
 - It goes back to `off` when the connection leaves `mcp`, and the server closes. The bridge closes it before it exits, so no request is cut off mid-reply.

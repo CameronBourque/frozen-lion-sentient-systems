@@ -5,7 +5,7 @@ import type { LogLevel } from "../log-levels.js";
 import { hasPrice } from "../model/usage.js";
 import { actionsFor } from "./actions.js";
 import type { SessionLimits } from "./limits.js";
-import type { McpServer } from "./mcp-server.js";
+import type { McpServerState } from "./mcp-server.js";
 import type { BridgeSession, Connection, GameLink, RunPhase, RunStatus, SignInState } from "./runs.js";
 import type { AppliedSetup, SetupState } from "./setup.js";
 
@@ -14,6 +14,7 @@ export interface SessionState {
 	game: GameLink;
 	modelWait: ModelWait | undefined;
 	connection: Connection;
+	mcpServer: McpServerState;
 	phase: RunPhase;
 	turn: number | undefined;
 	signIn: SignInState;
@@ -22,7 +23,6 @@ export interface SessionState {
 }
 
 export interface StatusSources {
-	server: Pick<McpServer, "state">;
 	limits: Pick<SessionLimits, "status" | "reached">;
 	logger: { level: LogLevel };
 }
@@ -54,8 +54,8 @@ function modelOf(applied: AppliedSetup | undefined): RunStatus["model"] {
 	return { provider, id, effort, priced: hasPrice(price) };
 }
 
-function statusOf(state: SessionState, { server, limits, logger }: StatusSources): RunStatus {
-	const { session, game, modelWait, connection, phase, turn, signIn, applied } = state;
+function statusOf(state: SessionState, { limits, logger }: StatusSources): RunStatus {
+	const { session, game, modelWait, connection, mcpServer, phase, turn, signIn, applied } = state;
 	const setup = setupState(state);
 
 	return {
@@ -63,7 +63,7 @@ function statusOf(state: SessionState, { server, limits, logger }: StatusSources
 		game,
 		modelWait,
 		connection,
-		mcpServer: server.state(),
+		mcpServer,
 		phase,
 		setup,
 		signIn,

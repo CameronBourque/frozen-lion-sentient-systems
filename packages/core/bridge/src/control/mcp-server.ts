@@ -13,12 +13,11 @@ export type McpServerState =
 export type StartMcp = (port: number, context: ToolContext) => Promise<McpHttpResult>;
 
 export interface McpServer {
-	state: () => McpServerState;
 	start: () => Promise<void>;
 	close: () => Promise<void>;
 }
 
-export function mcpServer(port: number, toolContext: ToolContext, onChange: () => void, startMcp: StartMcp = startMcpHttp): McpServer {
+export function mcpServer(port: number, toolContext: ToolContext, onChange: (state: McpServerState) => void, startMcp: StartMcp = startMcpHttp): McpServer {
 	let state: McpServerState = { state: "off" };
 	let http: McpHttp | undefined;
 	// Each step runs after the last, so a close frees the port first.
@@ -28,7 +27,7 @@ export function mcpServer(port: number, toolContext: ToolContext, onChange: () =
 
 	const setState = (next: McpServerState): void => {
 		state = next;
-		onChange();
+		onChange(next);
 	};
 
 	const queue = (step: () => Promise<void>): Promise<void> => {
@@ -76,5 +75,5 @@ export function mcpServer(port: number, toolContext: ToolContext, onChange: () =
 		return queue(closeHttp);
 	};
 
-	return { state: () => state, start, close };
+	return { start, close };
 }

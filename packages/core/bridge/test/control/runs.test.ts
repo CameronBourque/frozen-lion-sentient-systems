@@ -9,7 +9,6 @@ import type { AgentRunner } from "../../src/agents/runners/shared.js";
 import { type Config, DEFAULT_LIMITS } from "../../src/config.js";
 import { actionsFor } from "../../src/control/actions.js";
 import type { StartMcp } from "../../src/control/mcp-server.js";
-import { mcpConfigurations } from "../../src/mcp/configuration.js";
 import { type Connection, type ControlContext, type RunStatus, createControl } from "../../src/control/runs.js";
 import type { CoreEvent } from "../../src/events.js";
 import { Logger } from "../../src/log.js";
@@ -21,6 +20,7 @@ import { configWithKeys } from "../model/fake-providers.js";
 import { type StreamResult, reply, replying } from "../model/mock-model.js";
 import { MINIMAL_STATE } from "../state/minimal-state.js";
 import { type CommandResult, type FakeGame, startGame } from "../tuner/fake-game.js";
+import { fakeMcp } from "./fake-mcp.js";
 import { CHOICE, NO_FACTS, pickedConfig, readyOpenAi } from "./fake-setup.js";
 
 const TURN_3: CoreEvent = { type: "turn", playerId: 3, turn: 1, again: false };
@@ -69,16 +69,6 @@ interface Options {
 	exitAfterStop?: boolean;
 	ready?: boolean;
 	startMcp?: StartMcp;
-}
-
-const MCP_URL = "http://127.0.0.1:3000/mcp";
-const SERVING: RunStatus["mcpServer"] = { state: "serving", url: MCP_URL, configurations: mcpConfigurations(MCP_URL) };
-
-// Serves at MCP_URL with no port, and records each close.
-function fakeMcp(): { startMcp: StartMcp; close: ReturnType<typeof vi.fn> } {
-	const close = vi.fn(() => Promise.resolve());
-
-	return { startMcp: () => Promise.resolve({ ok: true, http: { url: MCP_URL, close } }), close };
 }
 
 // Exits after each stop and starts on the built-in agent, unless told not to.
@@ -669,81 +659,6 @@ describe("actions", () => {
 });
 
 describe("connection", () => {
-	test("is none until a connect, and each switch logs and sends the status once", () => {
-		const info = vi.spyOn(logger, "info");
-		const { control: runs } = control({ connection: "none" });
-		const connections: Connection[] = [];
-
-		expect(runs.status().connection).toBe("none");
-
-		runs.onStatus(({ connection }) => connections.push(connection));
-
-		expect(runs.connect("mcp", { save: false })).toEqual({ ok: true });
-		expect(runs.connect("mcp", { save: false })).toEqual({ ok: true });
-		expect(runs.connect("agent", { save: false })).toEqual({ ok: true });
-		expect(runs.toMainMenu()).toEqual({ ok: true });
-		expect(connections).toEqual(["mcp", "agent", "none"]);
-		expect(info).toHaveBeenCalledWith("connection", expect.any(String), { connection: "mcp" });
-	});
-
-	test("saves each choice with save, keeping the file's comments, and the Main menu keeps it", () => {
-		const { control: runs, context } = control({ connection: "none" });
-		const file = context.started.path;
-
-		fs.writeFileSync(file, "# Who plays.\nconnection: \"\"\n");
-		runs.connect("mcp", { save: true });
-		runs.toMainMenu();
-
-		expect(fs.readFileSync(file, "utf8")).toBe("# Who plays.\nconnection: \"mcp\"\n");
-		expect(context.started.config.connection).toBe("mcp");
-
-		runs.connect("agent", { save: false });
-
-		expect(fs.readFileSync(file, "utf8")).toBe("# Who plays.\nconnection: \"mcp\"\n");
-	});
-
-	test("warns when the choice can't be saved, and still switches", () => {
-		const warn = vi.spyOn(logger, "warn");
-		const { control: runs, context } = control({ connection: "none" });
-
-		context.started.path = path.join(root, "missing", "sentient-systems.yaml");
-
-		expect(runs.connect("agent", { save: true })).toEqual({ ok: true });
-		expect(runs.status().connection).toBe("agent");
-		expect(context.started.config.connection).toBe("");
-		expect(warn).toHaveBeenCalledWith("connection_warning", expect.stringMatching(/^Couldn't save the connection to .*, so the next start opens on the one saved before: /));
-	});
-
-	test("the Main menu keeps the applied setup for the next built-in agent", async () => {
-		const { control: runs } = control({ config: pickedConfig(), endTurnOnly: false });
-
-		await runs.applySetup(CHOICE, { save: false });
-		runs.toMainMenu();
-
-		expect(runs.status()).toMatchObject({ setup: "applied", actions: { start: { acts: false, reason: "No connection is chosen" } } });
-
-		runs.connect("agent", { save: false });
-
-		expect(runs.status()).toMatchObject({ setup: "applied", model: { id: "model-a" }, actions: { start: { acts: true } } });
-	});
-
-	test.each([["running", (): void => undefined], ["paused", (runs: ReturnType<typeof createControl>): void => runs.pause()]] as const)("refuses a switch while the run is %s, and changes nothing", async (_phase, hold) => {
-		const { control: runs } = control({ exitAfterStop: false });
-
-		await runs.start();
-		hold(runs);
-
-		expect(runs.connect("mcp", { save: false })).toEqual({ ok: false, errors: ["A run plays"] });
-		expect(runs.toMainMenu()).toEqual({ ok: false, errors: ["A run plays"] });
-		expect(runs.status().connection).toBe("agent");
-		await runs.stop("x was pressed");
-	});
-
-	test("refuses the Main menu while it is open, and a switch while launching", () => {
-		expect(control({ connection: "none" }).control.toMainMenu()).toEqual({ ok: false, errors: ["No connection is chosen"] });
-		expect(control({ connection: "none", ready: false }).control.connect("agent", { save: false })).toEqual({ ok: false, errors: ["The bridge is starting"] });
-	});
-
 	test("with MCP, refuses the limits and the setup with the reason", async () => {
 		const { control: runs } = control({ config: pickedConfig(), endTurnOnly: false, connection: "mcp" });
 		const reason = "The MCP client plays the turns";
@@ -755,40 +670,6 @@ describe("connection", () => {
 });
 
 describe("MCP server", () => {
-	test("serves from the start when the launch's connection is MCP, and logs it, saving nothing", async () => {
-		const info = vi.spyOn(logger, "info");
-		const { control: runs, context } = control({ connection: "mcp", ready: false });
-
-		expect(runs.status().connection).toBe("mcp");
-		await vi.waitFor(() => expect(runs.status().mcpServer).toEqual(SERVING));
-		expect(info).toHaveBeenCalledWith("connection", expect.any(String), { connection: "mcp" });
-		expect(fs.existsSync(context.started.path)).toBe(false);
-	});
-
-	test("serves while the connection is MCP, and closes when it leaves", async () => {
-		const { startMcp, close } = fakeMcp();
-		const { control: runs } = control({ connection: "none", startMcp });
-		const states: RunStatus["mcpServer"][] = [];
-
-		runs.onStatus(({ mcpServer }) => states.push(mcpServer));
-		runs.connect("mcp", { save: false });
-		await vi.waitFor(() => expect(runs.status().mcpServer).toEqual(SERVING));
-		runs.connect("agent", { save: false });
-		await vi.waitFor(() => expect(close).toHaveBeenCalledOnce());
-
-		expect(states).toEqual([{ state: "starting" }, SERVING, { state: "off" }]);
-	});
-
-	test("reports a server that can't start, and starts again from the Main menu", async () => {
-		const startMcp = vi.fn<StartMcp>().mockResolvedValueOnce({ ok: false, reason: "Port 3000 is taken" }).mockImplementation(fakeMcp().startMcp);
-		const { control: runs } = control({ connection: "mcp", startMcp });
-
-		await vi.waitFor(() => expect(runs.status().mcpServer).toEqual({ state: "failed", reason: "Port 3000 is taken" }));
-		runs.toMainMenu();
-		runs.connect("mcp", { save: false });
-		await vi.waitFor(() => expect(runs.status().mcpServer).toEqual(SERVING));
-	});
-
 	test("closes before the bridge exits", async () => {
 		const { startMcp, close } = fakeMcp();
 		const { control: runs, exit } = control({ connection: "mcp", startMcp });

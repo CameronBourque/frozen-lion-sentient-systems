@@ -9,7 +9,7 @@ import { resync } from "../connect.js";
 import type { ConnectionKind, ModelSetting, Provider } from "../config.js";
 import type { CoreEvent } from "../events.js";
 import type { Knowledge } from "../knowledge.js";
-import { type StartResult, saveConnection, saveLimits } from "../load-config.js";
+import { type StartResult, saveLimits } from "../load-config.js";
 import type { Logger } from "../log.js";
 import type { LogLevel } from "../log-levels.js";
 import type { MemorySource } from "../mcp/context.js";
@@ -18,6 +18,7 @@ import type { FactsResult } from "../model/model-facts.js";
 import { type ProviderDef } from "../model/providers/provider.js";
 import type { TunerClient } from "../tuner/client.js";
 import type { Action, ActionName, Actions, ControlResult } from "./actions.js";
+import { type ConnectionCalls, connectionCalls } from "./connection.js";
 import { type LimitChanges, type LimitName, type LimitsStatus, type SessionLimits, sessionLimits } from "./limits.js";
 import { type McpServerState, type StartMcp, mcpServer } from "./mcp-server.js";
 import { modelLists } from "./model-lists.js";
@@ -70,11 +71,9 @@ export interface RunStatus {
 	logLevel: LogLevel;
 }
 
-export interface Control extends SetupCalls, SignInCalls, Pick<SessionLimits, "useConfigValue"> {
+export interface Control extends ConnectionCalls, SetupCalls, SignInCalls, Pick<SessionLimits, "useConfigValue"> {
 	setLimits: (changes: LimitChanges, options: { save: boolean }) => ControlResult;
 	ready: () => void;
-	connect: (kind: ConnectionKind, options: { save: boolean }) => ControlResult;
-	toMainMenu: () => ControlResult;
 	start: () => Promise<void>;
 	stop: (reason: string) => Promise<void>;
 	pause: () => void;
@@ -91,12 +90,6 @@ function endTurnsOnly({ started, logger }: ControlContext): AppliedSetup {
 	return { model: started.config.model, mode: "end-turn-only", runner: endTurnOnlyRunner() };
 }
 
-const CONNECTION_LINES: Record<Connection, string> = {
-	none: "Back at the Main menu. No agent plays the turns",
-	agent: "The built-in agent plays the turns",
-	mcp: "An MCP client plays the turns",
-};
-
 export function createControl(context: ControlContext): Control {
 	const { started, client, logger } = context;
 	const { config } = started;
@@ -105,19 +98,20 @@ export function createControl(context: ControlContext): Control {
 	let spendAtStart: Spend = { tokens: 0, cost: 0 };
 	const limits = sessionLimits(config.limits);
 	const runHold = runPause();
-	const server = mcpServer(config.mcpPort, { client, player: localPlayer(client), memory: context.memory, logger }, () => store.refresh(), context.startMcp);
 	const lists = modelLists({ config, providers: context.providers, facts: context.facts, logger, now: context.now });
 	const store = sessionStore({
 		session: "launching",
 		game: client.isConnected ? "connected" : "disconnected",
 		modelWait: undefined,
 		connection: context.connection,
+		mcpServer: { state: "off" },
 		phase: "idle",
 		turn: undefined,
 		signIn: { state: "none" },
 		checking: false,
 		applied: started.endTurnOnly ? endTurnsOnly(context) : undefined,
-	}, { server, limits, logger });
+	}, { limits, logger });
+	const server = mcpServer(config.mcpPort, { client, player: localPlayer(client), memory: context.memory, logger }, (mcpServer) => store.set({ mcpServer }), context.startMcp);
 
 	const runSpend = (): Spend => ({ tokens: limits.spend.tokens - spendAtStart.tokens, cost: limits.spend.cost - spendAtStart.cost });
 
@@ -283,48 +277,6 @@ export function createControl(context: ControlContext): Control {
 		}
 	};
 
-	const saveChosen = (kind: ConnectionKind): void => {
-		const error = saveConnection(started.path, kind);
-
-		if (error === undefined) {
-			config.connection = kind;
-		} else {
-			logger.warn("connection_warning", error);
-		}
-	};
-
-	const choose = (action: ActionName, next: Connection, save?: () => void): ControlResult => {
-		const now = actionNow(action);
-
-		if (!now.acts) {
-			return { ok: false, errors: [now.reason] };
-		}
-
-		const was = store.get().connection;
-
-		if (was !== next) {
-			logger.info("connection", CONNECTION_LINES[next], { connection: next });
-
-			save?.();
-
-			store.batch(() => {
-				store.set({ connection: next });
-
-				if (next === "mcp") {
-					void server.start();
-				} else if (was === "mcp") {
-					void server.close();
-				}
-			});
-		}
-
-		return { ok: true };
-	};
-
-	const connect: Control["connect"] = (kind, { save }) => choose("connect", kind, save ? () => saveChosen(kind) : undefined);
-
-	const toMainMenu = (): ControlResult => choose("main-menu", "none");
-
 	const onEvent = (event: CoreEvent): void => {
 		if (event.type === "turn" && event.turn !== undefined) {
 			store.set({ turn: event.turn });
@@ -337,17 +289,7 @@ export function createControl(context: ControlContext): Control {
 		}
 	};
 
-	const { connection } = context;
-
-	if (connection !== "none") {
-		logger.info("connection", CONNECTION_LINES[connection], { connection });
-	}
-
-	if (connection === "mcp") {
-		void server.start();
-	}
-
 	const setup = { store, config, path: started.path, providers: context.providers, logger, lists };
 
-	return { ready, connect, toMainMenu, start, stop, pause, resume, quit, ...setupCalls({ ...setup, limits }), ...signInCalls(setup), status: () => store.status(), onStatus: store.listen, onEvent, setLimits, useConfigValue };
+	return { ready, start, stop, pause, resume, quit, ...connectionCalls({ store, server, config, path: started.path, logger }), ...setupCalls({ ...setup, limits }), ...signInCalls(setup), status: () => store.status(), onStatus: store.listen, onEvent, setLimits, useConfigValue };
 }
