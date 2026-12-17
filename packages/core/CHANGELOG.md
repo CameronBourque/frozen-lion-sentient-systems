@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.87.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.86.3...core-v0.87.0) (2026-12-17)
+
+
+### ⚠ BREAKING CHANGES
+
+* **core:** drop --mcp
+
+### Features
+
+* **core:** add the console main menu ([5bf7c45](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/5bf7c454ab169481e040c54700b08765addb5781))
+* **core:** drop --mcp ([5bf7c45](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/5bf7c454ab169481e040c54700b08765addb5781))
+* **core:** return to the console main menu with Esc ([5bf7c45](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/5bf7c454ab169481e040c54700b08765addb5781))
+* **core:** show the MCP screens in the console ([5bf7c45](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/5bf7c454ab169481e040c54700b08765addb5781))
+
 ## [0.86.3](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.86.2...core-v0.86.3) (2026-12-16)
 
 
