@@ -1,5 +1,4 @@
-// Tests for model/providers/anthropic.ts: its model list and its cache
-// breakpoints, with a fake fetch, and the flag on the Agent SDK mode.
+// Tests: docs/design/core/run-modes/providers.md
 
 import { createAnthropic } from "@ai-sdk/anthropic";
 import { expect, test } from "vitest";

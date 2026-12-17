@@ -1,5 +1,4 @@
-// The MCP tools for the turn itself: ending it. Each description is written
-// for the model. docs/design/core/mod/actions/turn.md has the action.
+// Turn tools: docs/design/core/mod/actions/turn.md
 
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";

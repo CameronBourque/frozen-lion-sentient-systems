@@ -1,6 +1,4 @@
-// Turns a read from the core mod into an MCP tool result: compact JSON as
-// text, or the error as a result marked isError, not a protocol error.
-// docs/design/core/mcp-server/tools.md has the design.
+// Tool results: docs/design/core/mcp-server/tools.md
 
 import type { CallToolResult } from "@modelcontextprotocol/server";
 import type { StashResult } from "../stash.js";
@@ -9,8 +7,7 @@ import type { PlayerSource } from "./player.js";
 
 type ReadResult = StashResult<unknown> | { ok: false; error: string };
 
-// A request waits for the game while the bridge isn't connected, so a tool
-// would never answer.
+// A request waits for the game while it isn't connected, so check first.
 const NOT_CONNECTED = "The bridge isn't connected to the game. Load a game with the tuner on, then try again";
 
 export function textResult(text: string): CallToolResult {
@@ -30,8 +27,6 @@ export async function readFromGame(client: TunerClient, read: () => Promise<Read
 	return client.isConnected ? toolResult(await read()) : errorResult(NOT_CONNECTED);
 }
 
-// Runs a tool for the server's player, or returns why it can't: the bridge
-// isn't connected, or there is no player.
 export async function forPlayer(client: TunerClient, player: PlayerSource, run: (playerID: number) => Promise<CallToolResult>): Promise<CallToolResult> {
 	if (!client.isConnected) {
 		return errorResult(NOT_CONNECTED);

@@ -1,5 +1,4 @@
-// OpenAI, in each run mode it supports.
-// docs/design/core/run-modes/providers.md has the design.
+// OpenAI: docs/design/core/run-modes/providers.md
 
 import { createOpenAI } from "@ai-sdk/openai";
 import { APICallError, type LanguageModelMiddleware, wrapLanguageModel } from "ai";
@@ -14,9 +13,7 @@ import { apiKeyMode } from "./api-key.js";
 import { type Credential, credentialMode } from "./mode.js";
 import type { CallModeSupport, ProviderDef } from "./provider.js";
 
-// OpenAI lists each dated snapshot beside its alias, which doubles the menu.
-// Newer snapshots end in the full date, and older ones in the month and day,
-// some with "-preview" after it.
+// Dated snapshots double the menu: YYYY-MM-DD, or MMDD with -preview.
 const FULL_DATE = String.raw`\d{4}-\d{2}-\d{2}`;
 const MONTH_AND_DAY = String.raw`\d{4}`;
 const DATED = new RegExp(`-(${FULL_DATE}|${MONTH_AND_DAY})(-preview)?$`);
@@ -43,8 +40,7 @@ const SUBSCRIPTION_PAGE = z.object({
 	models: z.array(z.object({ slug: z.string(), display_name: z.string(), visibility: z.string() })),
 });
 
-// On a ChatGPT plan, the same URL answers with the plan's own shape, in
-// OpenAI's order. A model it doesn't mark "list" isn't for the user to pick.
+// A model the plan doesn't mark "list" isn't for the user to pick.
 const SUBSCRIPTION_LISTER: Lister = {
 	url: API_KEY_LISTER.url,
 	headers: API_KEY_LISTER.headers,
@@ -55,12 +51,10 @@ const SUBSCRIPTION_LISTER: Lister = {
 	}),
 };
 
-// OpenAI sends calls with the same prompt cache key to the same cache, where
-// calls without one may land on another cache and miss.
+// Calls with one cache key go to one cache; without one they may miss.
 const openAICache: Cache = (key) => key === undefined ? {} : { call: { openai: { promptCacheKey: key } } };
 
-// A ChatGPT plan ignores the body's key and gives each call a random one,
-// unless the call sends the key as a session-id header, as Codex does.
+// A plan ignores the body's key unless sent as session-id, as Codex does.
 const subscriptionCache: Cache = (key) => key === undefined ? {} : { ...openAICache(key), headers: { "session-id": key } };
 
 export type Send = (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
@@ -73,9 +67,7 @@ function withToken(init: RequestInit | undefined, token: string): RequestInit {
 	return { ...init, headers };
 }
 
-// The SDK reads the key before each request, so each request gets the plan's
-// current token, because a game outlasts a token. A token that can't refresh
-// fails the call with the refresh's reason.
+// The SDK reads the key each request, and a game outlasts a token.
 async function currentToken(tokens: OpenAITokens): Promise<string> {
 	const current = await tokens.secret();
 
@@ -86,8 +78,7 @@ async function currentToken(tokens: OpenAITokens): Promise<string> {
 	return current.secret;
 }
 
-// A 401 refreshes once and sends again with the new token, unless the
-// refresh fails.
+// A 401 refreshes once and sends again, unless the refresh fails.
 function subscriptionFetch(tokens: OpenAITokens, send: Send): Send {
 	return async (input, init) => {
 		const response = await send(input, init);
@@ -103,9 +94,7 @@ function subscriptionFetch(tokens: OpenAITokens, send: Send): Send {
 	};
 }
 
-// The plan rejects a system message and stored responses, so the system
-// prompt goes in OpenAI's instructions. A usage limit isn't retried, because
-// every retry fails until the plan resets.
+// The plan rejects system messages; a usage limit fails each retry.
 const SUBSCRIPTION_MIDDLEWARE: LanguageModelMiddleware = {
 	transformParams: ({ params }) => Promise.resolve({
 		...params,
@@ -140,8 +129,7 @@ function subscriptionCredential(tokens: OpenAITokens): Credential<OpenAITokens> 
 	};
 }
 
-// The base URL is fixed, so OPENAI_BASE_URL can't send the plan's token to
-// another server.
+// Fixed, so OPENAI_BASE_URL can't send the plan's token elsewhere.
 function subscriptionMode(tokens: OpenAITokens, send: Send): CallModeSupport {
 	const factory = (store: OpenAITokens) => (modelId: string) => wrapLanguageModel({
 		model: createOpenAI({ baseURL: OPENAI_API_URL, apiKey: () => currentToken(store), fetch: subscriptionFetch(store, send) })(modelId),
@@ -151,9 +139,6 @@ function subscriptionMode(tokens: OpenAITokens, send: Send): CallModeSupport {
 	return credentialMode("openai", "subscription", subscriptionCredential(tokens), factory, SUBSCRIPTION_LISTER, subscriptionCache);
 }
 
-// The folder is the config file's, where the plan's tokens are saved while
-// keep is true, until the sign-in's setKeep changes it. A test passes its own
-// token store and send.
 export function openai(folder: string, log: Pick<Logger, "info" | "warn">, keep: boolean, plan: { tokens?: OpenAITokens; send?: Send } = {}): ProviderDef {
 	const io: TokenIo = { post: fetch, now: Date.now, log };
 	const tokens = plan.tokens ?? openAITokens(folder, io, keep);

@@ -1,5 +1,4 @@
-// Tests for model/providers/xai.ts: its model list and its prompt cache key,
-// with a fake fetch.
+// Tests: docs/design/core/run-modes/providers.md
 
 import { createXai } from "@ai-sdk/xai";
 import { expect, test } from "vitest";

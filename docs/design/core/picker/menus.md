@@ -24,7 +24,7 @@ In a terminal, `pickModel` first asks for the **Run mode**, starting on `from`'s
 
 1. **Provider**, from the providers that can play in the run mode, and in API key mode every provider. With only one, the picker skips this menu, unless it needs a sign-in or a [key](#api-key).
 2. **Model**, from the provider's list, by name, ID, and price. Any other mode shows no price and leaves it unset.
-3. **Effort**, from the levels the model supports, with `provider-default` first. `effortsFor` in `src/model/model-facts.ts` reads them from OpenRouter's list:
+3. **Effort**, from the levels the model supports, with `provider-default` first. `src/model/model-facts.ts` reads them from OpenRouter's list:
    - every level for a model OpenRouter doesn't list,
    - only `provider-default` for a model without reasoning,
    - `provider-default` and the model's levels, when OpenRouter lists them, with the level that `provider-default` means, such as `provider-default (high)`,

@@ -1,5 +1,4 @@
-// Reads one whole number from the game, such as the local player or the turn,
-// for the tools that need it.
+// Reads one whole number from the game, such as the turn.
 
 import { CORE_STATE } from "../connect.js";
 import { explainFailure } from "../errors.js";
@@ -9,7 +8,6 @@ export type NumberResult =
 	| { ok: true; value: number }
 	| { ok: false; error: string };
 
-// call is a Lua call that returns the number. what names it in errors.
 export async function readGameNumber(client: TunerClient, call: string, what: string): Promise<NumberResult> {
 	let lines: string[];
 

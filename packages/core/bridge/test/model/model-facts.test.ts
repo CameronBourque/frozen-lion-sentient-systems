@@ -1,5 +1,4 @@
-// Tests for model/model-facts.ts, with a fake fetch in place of OpenRouter's
-// model list, and the cache in a temporary folder.
+// Tests: docs/design/core/picker/model-facts.md
 
 import fs from "node:fs";
 import os from "node:os";
@@ -20,8 +19,6 @@ const BATCH = { id: "anthropic/claude-a.5:batch", pricing: { prompt: "0.0000015"
 
 const LIST = { data: [CLAUDE, GEMINI, VARIABLE, NO_PRICING, BATCH] };
 
-// The list's facts, indexed by provider and ID, with dots as dashes and
-// without variants.
 const FACTS = {
 	"anthropic/claude-a-5": CLAUDE,
 	"google/gemini-a": GEMINI,

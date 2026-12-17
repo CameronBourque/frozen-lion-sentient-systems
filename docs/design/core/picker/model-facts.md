@@ -2,7 +2,7 @@
 
 Where a model's price, tool support, and effort levels come from, and how the bridge caches them. Part of the [model picker](README.md).
 
-`cachedFacts` and `priceFor` in `src/model/model-facts.ts` look up facts about each model, such as its price, in OpenRouter's public model list, while the picker lists the models. It gives each provider's own price.
+`src/model/model-facts.ts` looks up facts about each model, such as its price, in OpenRouter's public model list, while the picker lists the models. It gives each provider's own price.
 
 OpenRouter names a model `anthropic/claude-opus-5.5` where Anthropic's API says `claude-opus-5-5`, so the lookup counts a dot and a dash as the same.
 

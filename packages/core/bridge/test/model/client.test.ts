@@ -1,5 +1,4 @@
-// Tests for model/client.ts, with the AI SDK's mock model in place of a
-// provider, and fake timers for the retries.
+// Tests: docs/design/core/bridge/model-client.md
 
 import { APICallError } from "ai";
 import { MockLanguageModelV4 } from "ai/test";
@@ -42,8 +41,6 @@ function subscriptionError(statusCode: number, code: string): APICallError {
 // The first try and 3 retries.
 const TRIES = 4;
 
-// A model that fails to start the stream with each error in turn, then
-// answers.
 function failingModel(errors: Error[]): MockLanguageModelV4 {
 	return new MockLanguageModelV4({
 		doStream: () => {
@@ -318,8 +315,7 @@ describe("the failure's kind and message", () => {
 });
 
 test("marks a plan's usage limit that arrives mid-stream", async () => {
-	// The OpenAI package gives a failed response a status from its code,
-	// which is 500 for this one.
+	// The OpenAI package gives this code a status of 500.
 	const failed = apiError(500, "Usage limit reached", JSON.stringify({ type: "response.failed", response: { error: { code: "subscription_sharing_usage_limit_exceeded", message: "Usage limit reached" } } }));
 	const model = replying(() => stream([
 		{ type: "stream-start", warnings: [] },

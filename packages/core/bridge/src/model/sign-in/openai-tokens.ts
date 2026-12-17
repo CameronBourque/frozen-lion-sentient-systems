@@ -1,6 +1,4 @@
-// Keeps the ChatGPT plan's tokens, in auth/openai.json beside the config file
-// or in memory only, and refreshes the access token before it runs out.
-// docs/design/core/run-modes/subscription-token.md has the design.
+// ChatGPT tokens: docs/design/core/run-modes/subscription-token.md
 
 import crypto from "node:crypto";
 import fs from "node:fs";
@@ -78,11 +76,9 @@ export interface OpenAITokens {
 	signedIn: () => boolean;
 	// A token with at least a minute left, refreshed first when needed.
 	secret: () => Promise<SecretResult>;
-	// After a request with this token got 401. Another request may have
-	// refreshed it already.
+	// Another request may have refreshed the token already.
 	refreshAfterRefusal: (rejected: string) => Promise<SecretResult>;
-	// Makes and saves the host ID the first time, since every sign-in from
-	// here has to send the same one.
+	// Every sign-in from here has to send the same host ID.
 	signInHints: () => SignInHints;
 	saveSignIn: (clientId: string, reply: SignedInReply) => string;
 	// Writes the tokens to the file, or removes them from it, at once.
@@ -116,8 +112,7 @@ export async function requestTokens(form: Record<string, string>, post: Post): P
 	}
 }
 
-// A refresh may leave out the refresh token or the scopes, which then stay as
-// they were.
+// A refresh may leave out the refresh token or scopes, which then stay.
 function tokensFrom(reply: TokenReply, previous: Pick<Tokens, "refresh" | "scopes">, now: number): Tokens {
 	return {
 		access: reply.access_token,
@@ -128,8 +123,7 @@ function tokensFrom(reply: TokenReply, previous: Pick<Tokens, "refresh" | "scope
 	};
 }
 
-// With keep false, the tokens stay in memory, and the user signs in on each
-// start. The rest of the file saves either way, since every sign-in sends it.
+// The rest of the file saves either way, since every sign-in sends it.
 export function openAITokens(folder: string, io: TokenIo, keep: boolean): OpenAITokens {
 	const file = authFilePath(folder);
 	let kept = keep;
@@ -151,9 +145,7 @@ export function openAITokens(folder: string, io: TokenIo, keep: boolean): OpenAI
 		write(kept ? next : { ...next, tokens: undefined });
 	}
 
-	// A missing file means signed out. A file that can't be read is the same,
-	// with a warning, and the next sign-in replaces it. Tokens that a kept
-	// sign-in left are signed out too when they are no longer kept.
+	// A file that can't be read warns and counts as signed out.
 	function load(): AuthFile | undefined {
 		if (!loaded) {
 			loaded = true;
@@ -195,8 +187,7 @@ export function openAITokens(folder: string, io: TokenIo, keep: boolean): OpenAI
 		return { ok: true, secret: next.access };
 	}
 
-	// Starts a refresh, or joins the one already running, so two never run at
-	// once.
+	// Joins a running refresh, so two never run at once.
 	function refreshOnce(): Promise<SecretResult> {
 		const current = load();
 
@@ -241,8 +232,7 @@ export function openAITokens(folder: string, io: TokenIo, keep: boolean): OpenAI
 		return tokens.access;
 	}
 
-	// Loads first, so tokens on disk are read under the setting they were
-	// saved with.
+	// Load first, so tokens on disk are read under their own setting.
 	function setKeep(next: boolean): void {
 		const current = load();
 		const changed = next !== kept;

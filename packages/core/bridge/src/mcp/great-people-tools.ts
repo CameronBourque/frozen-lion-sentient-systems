@@ -1,6 +1,4 @@
-// The MCP tools on the Great People and Great Works screens: recruit, pass, or
-// patronize a great person, move a great work, and choose an artifact. Each
-// description is written for the model.
+// Great people and works tools: docs/design/core/mod/actions/README.md
 
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";

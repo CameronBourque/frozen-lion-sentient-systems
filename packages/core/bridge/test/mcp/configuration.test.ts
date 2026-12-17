@@ -1,6 +1,4 @@
-// Tests for mcp/configuration.ts: each shape's text for the server's URL, the
-// order of the file types and shapes, and the repo's .mcp.json, which live
-// tests use, written from it.
+// Tests: docs/design/core/mcp-server/configuration.md
 
 import fs from "node:fs";
 import path from "node:path";
@@ -66,8 +64,7 @@ test.each([
 	expect(YAML.parse(text("yaml", shape))).toEqual(expected);
 });
 
-// The repo's .mcp.json points live tests at the default port, so a change of
-// the first JSON shape or the port fails here until the file changes too.
+// Live tests use .mcp.json, so a new first JSON shape or port fails here.
 test("matches the repo's .mcp.json at the default port", () => {
 	const file = fs.readFileSync(path.resolve(import.meta.dirname, "../../../../../.mcp.json"), "utf8");
 	const json = mcpConfigurations(`http://127.0.0.1:${DEFAULT_MCP_PORT}/mcp`).find(({ fileType }) => fileType === "json");

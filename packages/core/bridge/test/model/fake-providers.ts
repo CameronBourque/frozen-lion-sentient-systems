@@ -1,5 +1,4 @@
-// A config with only the given provider keys, and the real providers with a
-// fake model list, so a picker test keeps the real key check with no network.
+// Real providers with a fake model list: the real key check, no network.
 
 import crypto from "node:crypto";
 import os from "node:os";
@@ -14,8 +13,7 @@ export function configWithKeys(providers: Config["providers"]): Config {
 	return { schemaVersion: 2, logLevel: "decisions", providers, model: NO_MODEL, keepPlanSignIn: "", connection: "", mcpPort: DEFAULT_MCP_PORT, journalEntries: DEFAULT_JOURNAL_ENTRIES, limits: DEFAULT_LIMITS };
 }
 
-// The real providers, signed out of every plan, since their folder has no
-// saved tokens.
+// Signed out of every plan, since their folder has no saved tokens.
 export function realProviders(): ProviderDef[] {
 	return providers(path.join(os.tmpdir(), crypto.randomUUID()), { info: () => undefined, warn: () => undefined }, false);
 }

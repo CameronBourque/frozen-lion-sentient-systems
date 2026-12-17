@@ -1,5 +1,4 @@
-// The MCP tools for a new era: its dedications. Each description is written
-// for the model. docs/design/core/mod/actions/dedications.md has the action.
+// Era tools: docs/design/core/mod/actions/dedications.md
 
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";

@@ -1,6 +1,4 @@
-// The run modes, and the label each one has in the menus, the log, and the
-// bridge window. It imports nothing, so the window's page can bundle it.
-// docs/design/core/run-modes/modes.md has the design.
+// Run modes: docs/design/core/run-modes/modes.md
 
 // In the order the Run mode menu lists them.
 export const RUN_MODES = [

@@ -1,5 +1,4 @@
-// Tests for model/providers/anthropic-agent-sdk.ts: the SDK's login check and
-// model list, with a fake session, and the environment each sign-in plays in.
+// Tests: docs/design/core/run-modes/anthropic-agent-sdk-runner.md
 
 import type { AccountInfo, ModelInfo as SdkModel, Options } from "@anthropic-ai/claude-agent-sdk";
 import { expect, test } from "vitest";

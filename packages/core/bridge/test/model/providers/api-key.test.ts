@@ -1,6 +1,4 @@
-// Tests for model/providers/api-key.ts: each provider is ready and builds its
-// model with the key from the config, and an empty or missing key fails with
-// the field to set.
+// Tests: docs/design/core/run-modes/providers.md
 
 import { describe, expect, test } from "vitest";
 import { KEY_VARIABLES } from "../../../src/config.js";

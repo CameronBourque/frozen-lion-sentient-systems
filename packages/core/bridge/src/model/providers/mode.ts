@@ -1,6 +1,4 @@
-// Builds a run mode from where its credential comes from, how a model is made
-// from it, and how its models are listed.
-// docs/design/core/run-modes/providers.md has the design.
+// Run mode builder: docs/design/core/run-modes/providers.md
 
 import type { LanguageModel } from "ai";
 import { modelClientRunner } from "../../agents/runners/model-client-runner.js";
@@ -13,20 +11,16 @@ export type SecretResult =
 	| { ok: true; secret: string }
 	| { ok: false; error: string };
 
-// Source is what a model is built from: an API key, or a plan's token store,
-// which gets a fresh token on each request.
+// An API key, or a plan's token store that gives a fresh token each time.
 export interface Credential<Source> {
 	ready: (config: Config) => Ready;
 	source: (config: Config) => Source;
-	// The string a request sends now, such as a key or a fresh token. A plan's
-	// token can fail to refresh.
+	// A plan's token can fail to refresh.
 	secret: (source: Source) => Promise<SecretResult>;
 }
 
 export type Factory<Source> = (source: Source) => (modelId: string) => LanguageModel;
 
-// The mode plays turns through the bridge's own loop, with the model and the
-// provider's cache options.
 export function credentialMode<Source>(name: Provider, mode: CallMode, credential: Credential<Source>, factory: Factory<Source>, lister: Lister, cache?: Cache): CallModeSupport {
 	const model = (config: Config, modelId: string): ModelResult => {
 		const checked = credential.ready(config);

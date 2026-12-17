@@ -1,7 +1,5 @@
-// Writes the tool reference, docs/reference/tools.md, from the tools the MCP
-// server lists. scripts/tool-reference.ts lists them and writes the file.
+// Writes docs/reference/tools.md from the tools the MCP server lists.
 
-// The parts of a tool's JSON Schema that the reference shows.
 export interface FieldSchema {
 	type?: string | string[];
 	description?: string;
@@ -23,16 +21,14 @@ interface FieldRow {
 	required: boolean;
 }
 
-// A longer list of values goes in the tool's description instead, as
-// unit_action's orders do.
+// A longer list goes in the tool's description, as unit_action's do.
 const MAX_INLINE_VALUES = 8;
 
 const HEADER = `# Tool reference
 
 The MCP tools that the bridge serves, with the descriptions and fields that the model reads. \`npm run tool-reference\` generates this file from the tool schemas, so change a tool in its code, not here.`;
 
-// One row per field, with the fields of an object or a list of objects
-// after it, so votes[].type follows votes.
+// An object's fields follow it, so votes[].type follows votes.
 function fieldRows(schema: FieldSchema, prefix = ""): FieldRow[] {
 	const required = new Set(schema.required);
 

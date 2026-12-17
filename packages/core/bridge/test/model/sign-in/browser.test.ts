@@ -1,5 +1,4 @@
-// Tests for model/sign-in/browser.ts: the command for each system, and a
-// browser that fails to start changes nothing.
+// Tests of opening the browser for a sign-in.
 
 import type { ChildProcess } from "node:child_process";
 import { EventEmitter } from "node:events";

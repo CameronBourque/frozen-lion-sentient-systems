@@ -1,6 +1,4 @@
-// The MCP tools that move units, give them orders, and start a trader's route.
-// Each description is written for the model.
-// docs/design/core/mod/actions/units.md has the orders.
+// Unit tools: docs/design/core/mod/actions/units.md
 
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
@@ -12,8 +10,7 @@ import type { ToolContext } from "./context.js";
 
 type OrderAction = UnitOrder["action"];
 
-// Each order with what it does and the fields it takes, for the description.
-// The record type makes it list every order of the action API.
+// A record, so it lists every order of the action API.
 const ORDERS: Record<OrderAction, string> = {
 	fortify: "Fortify until woken.",
 	sleep: "Sleep until woken.",
@@ -106,8 +103,7 @@ export function registerUnitTools(server: McpServer, context: ToolContext): void
 			return Promise.resolve(tile);
 		}
 
-		// The core mod checks that the order has the fields it needs, and
-		// says which are missing.
+		// The core mod checks the order's fields and names the missing ones.
 		return unitAction(client, playerID, unitID, { ...order, ...tile.tile } as UnitOrder);
 	}, ({ action }) => action);
 	registerAction(server, context, "start_trade_route", START_TRADE_ROUTE, z.object({

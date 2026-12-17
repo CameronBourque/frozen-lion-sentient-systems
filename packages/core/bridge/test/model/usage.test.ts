@@ -1,4 +1,4 @@
-// Tests for model/usage.ts.
+// Tests: docs/design/core/bridge/model-client.md
 
 import { describe, expect, test, vi } from "vitest";
 import { type ModelSetting, NO_PRICE, type Price } from "../../src/config.js";
@@ -18,8 +18,7 @@ describe("callCost", () => {
 	});
 
 	test("prices cache reads and writes at their own prices", () => {
-		// 100,000 uncached at $3, 80,000 read at $0.30, 20,000 written at
-		// $3.75, and 10,000 output at $15.
+		// 100k new at $3, 80k read at $0.30, 20k written at $3.75, 10k at $15.
 		expect(callCost(usage(200_000, 10_000, 80_000, 20_000), PRICE)).toBeCloseTo(0.3 + 0.024 + 0.075 + 0.15);
 	});
 

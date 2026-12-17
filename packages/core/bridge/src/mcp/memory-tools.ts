@@ -1,6 +1,4 @@
-// The MCP tools that change the agent's memory: its plan, its journal, and its
-// decision records. Each description is written for the model, and each call
-// logs a note. docs/design/memory.md has the design.
+// Memory tools: docs/design/memory.md
 
 import type { CallToolResult, McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
@@ -12,8 +10,7 @@ import type { ToolContext } from "./context.js";
 import { readGameNumber } from "./game-number.js";
 import { errorResult, forPlayer, textResult } from "./results.js";
 
-// Every turn's prompt holds the plan, the newest entries, and last turn's
-// decisions, so their length costs tokens on every turn.
+// Every turn's prompt holds these, so their length costs tokens each turn.
 const PLAN_MAX_LENGTH = 2000;
 const ENTRY_MAX_LENGTH = 1000;
 const DECISION_MAX_LENGTH = 300;
@@ -34,8 +31,7 @@ const RECORD_RESULT = `Record the short-term result of one of last turn's decisi
 
 const DECISION_TEXT = z.string().min(1).max(DECISION_MAX_LENGTH);
 
-// A note's failure is both the tool's error and the log record's failure, so
-// the window shows what the model was told.
+// The tool's error is the log record's, so the window shows what it saw.
 type Written<T> =
 	| { ok: true; value: T }
 	| { ok: false; failure: string };
@@ -100,16 +96,13 @@ export function registerMemoryTools(server: McpServer, context: ToolContext): vo
 	}));
 }
 
-// Runs the tool with the game's current turn, or fails with why the game gave
-// none.
 async function withTurn(client: TunerClient, run: (turn: number) => CallToolResult): Promise<CallToolResult> {
 	const turn = await readGameNumber(client, "Game.GetCurrentGameTurn()", "turn");
 
 	return turn.ok ? run(turn.value) : errorResult(turn.error);
 }
 
-// The records the next write builds on, after a decisions.jsonl the store can't
-// read has moved aside.
+// After a decisions.jsonl the store can't read has moved aside.
 function decisionsFor(folder: string, logger: Logger): DecisionRecord[] {
 	const { decisions, warnings } = readDecisions(folder, new Date());
 
@@ -120,8 +113,7 @@ function decisionsFor(folder: string, logger: Logger): DecisionRecord[] {
 	return decisions;
 }
 
-// A memory file the bridge can't write, such as one on a full disk, fails the
-// tool, not the bridge.
+// A file the bridge can't write fails the tool, not the bridge.
 function tryWrite<T>(write: () => T, what: string): Written<T> {
 	try {
 		return { ok: true, value: write() };

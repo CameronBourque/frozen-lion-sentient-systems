@@ -1,6 +1,4 @@
-// The MCP tools that act on a city: its production, its purchases, its shot,
-// a silo's strike, and a captured city's fate. Each description is written for
-// the model. docs/design/core/mod/actions/ has the actions.
+// City tools: docs/design/core/mod/actions/cities.md
 
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
@@ -9,8 +7,7 @@ import { luaCall } from "../lua.js";
 import { optionalTile, registerAction } from "./action.js";
 import type { ToolContext } from "./context.js";
 
-// What the city actions return. See
-// docs/design/core/mod/actions/changes.md.
+// docs/design/core/mod/actions/changes.md
 const CITY_RESULT = "The result holds the city's record after the action, as get_state's cities show it.";
 
 const SET_PRODUCTION = `Set what one of your cities produces, from the type of an option in get_choices' production for that city, such as UNIT_BUILDER. A unit is a standard unit, not a corps or an army.
@@ -43,8 +40,7 @@ directive is the type of one of that city's options: KEEP, RAZE, LIBERATE_FOUNDE
 
 const CITY_ID = z.int().describe("The city's id, from get_state.");
 
-// What to do with a captured or rebelled city: the type of an option of the
-// cityFates choice.
+// The types of the cityFates choice's options.
 const CITY_DIRECTIVES = ["LIBERATE_FOUNDER", "LIBERATE_PREVIOUS_OWNER", "KEEP", "RAZE", "REJECT"] as const;
 
 export function registerCityTools(server: McpServer, context: ToolContext): void {

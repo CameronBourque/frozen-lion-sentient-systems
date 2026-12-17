@@ -1,5 +1,4 @@
-// Tests for model/providers/openai.ts: its model lists, with an API key and
-// on a ChatGPT plan, with a fake fetch.
+// Tests: docs/design/core/run-modes/providers.md
 
 import { expect, test } from "vitest";
 import type { CallModeSupport, ModeSupport } from "../../../src/model/providers/provider.js";

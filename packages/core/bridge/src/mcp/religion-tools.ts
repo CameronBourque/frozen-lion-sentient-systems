@@ -1,6 +1,4 @@
-// The MCP tools that found a pantheon and a religion, and add a belief. Each
-// description is written for the model.
-// docs/design/core/mod/actions/religion.md has the actions.
+// Religion tools: docs/design/core/mod/actions/religion.md
 
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
