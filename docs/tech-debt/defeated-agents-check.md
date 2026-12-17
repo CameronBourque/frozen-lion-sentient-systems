@@ -2,7 +2,7 @@
 
 The bridge ends the run once every agent it has played in this run is defeated, so in a game with two agents a run can stop while one agent still lives.
 
-This debt blocks no phase or step. It matters once a game has more than one **Agent** slot.
+This debt blocks no phase or step. Pick it up with [phase 4](../roadmap/phase-4/README.md), when a game first has more than one agent. With one agent, the agent that the check finds defeated is the only one, so the run ends correctly. How phase 4 tracks several agents decides the fix.
 
 ## Now
 
