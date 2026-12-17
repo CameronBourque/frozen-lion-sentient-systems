@@ -6,25 +6,33 @@ This debt blocks no phase or step.
 
 ## Now
 
-- `build` in `packages/core/app/src-tauri/src/tray.rs` builds one tray icon at startup. The app never removes it: it ends through `handle.exit` in `packages/core/app/src-tauri/src/bridge.rs` when the bridge exits, and relies on the icon going with the process.
+- `build` in `packages/core/app/src-tauri/src/tray.rs` builds one tray icon at startup, and `tauri.conf.json` declares none, so one running copy shows one icon.
+- Every exit the app makes itself goes through `handle.exit` in `packages/core/app/src-tauri/src/bridge.rs`: Quit, the bridge's exit, and the start error's message box.
+- In Tauri 2.13, `AppHandle::exit` ends the event loop, which runs `cleanup_before_exit`. It clears the tray icons, and dropping one on Windows removes it. So the app's own exits leave no icon.
 - Windows removes a tray icon only when its program removes it. An icon left by a program that ended stays drawn until the pointer passes over it.
-- During development the app is often stopped by ending its process, as `Stop-Process` or a stopped `npm run app` does, so it gets no chance to remove the icon.
+- Ctrl+C in the terminal that runs `npm run app` ends the app at once, since it has no Ctrl+C handler, so it leaves its icon. `tauri dev` also ends the app to restart it after each change to `src-tauri/`, which leaves one too.
+- On 2026-12-16 the extra icons vanished when the pointer passed over them, and Ctrl+C left one. The extras came from dev runs ended this way, often by an agent that rebuilt the app.
+- On 2026-12-16, under `npm run app`, a test build with a Ctrl+C handler that called `handle.exit` ran the handler, then Tauri's exit event 1 ms later. So the app can catch Ctrl+C and exit through the event loop.
 - Nothing stops a second copy of the app from starting. A second copy builds its own tray icon and starts its own bridge.
-- On 2026-12-14 the tray showed two of the app's icons during a run of `npm run app`, after earlier copies were stopped by ending their processes. Whether they were left icons or running copies wasn't checked.
+- The window has no Quit. Only the tray menu quits the app, or the console's **Main menu** when the console drives the bridge.
 
 ## Proposal
 
-Find which cause it is first, then fix that cause:
+Make every way the app ends go through `bridge::quit`, which asks the bridge to quit and ends the app on its exit: the tray's **Quit**, a **Quit** on the window's **Main menu**, and Ctrl+C.
 
-- If the extra icons vanish when the pointer passes over them, they were left by ended copies. Remove the icon before every exit the app makes itself: Quit, and the bridge's exit. An ended process can't remove its icon, so a stopped dev run can still leave one, and the docs say so.
-- If a second copy is running, allow one copy. Tauri's single-instance plugin, `tauri-plugin-single-instance`, can send a second launch to the first copy, which shows its window, and the second copy then exits before it starts a bridge.
+Allow one copy, and send a second launch to the first copy's window. A process that is killed, as a `tauri dev` restart does, can't remove its icon, so the docs say so.
 
-## Questions
+## Tasks
 
-- Do the extra icons vanish when the pointer passes over them?
-- Does Tauri 2 remove the tray icon on `AppHandle::exit`, or does the app have to drop it first?
-- Should a second launch open the first copy's window, or say that one is running?
+1. **One copy.** Add `tauri-plugin-single-instance`, registered first. A second launch shows the first copy's window through `open_window` in `tray.rs`, and exits before it starts a bridge. Commit: `fix(core): run one copy of the bridge window app`.
+2. **Ctrl+C.** Add a Ctrl+C handler that calls `bridge::quit`, so the run stops, the bridge exits, and the app's exit removes the icon. The quit flag also keeps the start error's message box away when Ctrl+C comes before the bridge is ready.
+
+   Check under `npm run app` that Ctrl+C leaves no icon. Commit: `fix(core): quit the bridge window app on Ctrl+C`.
+3. **Main menu Quit.** Add a `quit` command to the app that calls `bridge::quit`, and a **Quit** button on the window's **Main menu** that calls it.
+
+   The button follows the `quit` [action](../design/core/bridge-window/control/actions.md), and matches the **Quit** row of the console's **Main menu**. Commit: `feat(core): quit from the bridge window's main menu`.
+4. **Close the debt.** Move the decisions into [bridge-window/README.md](../design/core/bridge-window/README.md) and [page/screens.md](../design/core/bridge-window/page/screens.md), with the icon that a killed dev run leaves. Delete this file and its index row. Commit: `docs: close the tray icon debt`.
 
 ## Done when
 
-After Quit, after the bridge exits, and after a second launch, the tray shows one icon for each running copy of the app, and at most one copy runs.
+After Quit from the tray or the window, after the bridge exits, after Ctrl+C under `npm run app`, and after a second launch, the tray shows one icon for each running copy of the app, and at most one copy runs.
