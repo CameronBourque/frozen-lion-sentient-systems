@@ -11,8 +11,6 @@ local SILO = { x = 44, y = 30, terrain = "TERRAIN_PLAINS", improvement = "IMPROV
 local FARM = { x = 45, y = 30, terrain = "TERRAIN_PLAINS", improvement = "IMPROVEMENT_FARM" }
 local CITY = { id = 589832, name = "LOC_CITY_NAME_ROME", x = 45, y = 31, population = 10, tiles = { { x = 44, y = 30 }, { x = 45, y = 30 } } }
 
--- Returns the state JSON of player 0, whose data is given, in a game with both
--- devices and the plots given.
 local function StateWith(data, plots)
 	local env = Game.new()
 

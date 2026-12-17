@@ -2,8 +2,7 @@ local FakeGame = require("FakeGame")
 local Game = require("Game")
 local Helpers = require("Helpers")
 
--- A unit layout that draws as the game's does, with each kind of drawing
--- call, under the template UnitTemplate.
+-- UnitTemplate draws with each kind of drawing call, as the game's does.
 local function UnitLayouts(env)
 	return {
 		UnitTemplate = function(page)
@@ -60,8 +59,6 @@ local UNIT_TEXT = {
 	LOC_DESCRIPTION = "Description",
 }
 
--- Returns an environment with the page script loaded into a fake game with
--- the unit layout, the Civilopedia's changes, and the extra text.
 local function Load(changes, text)
 	local env = Game.new()
 

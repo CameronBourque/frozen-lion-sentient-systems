@@ -1,11 +1,6 @@
--- The tiles section: each revealed tile, from the player's own visibility
--- data. See docs/findings/state/tile-visibility.md.
--- Shape: bridge/src/state/tiles.ts.
+-- Tiles: docs/findings/state/tile-visibility.md
 
--- Returns the type of the plot's resource, or nil when the plot has none or the
--- player can't see it yet. Some resources stay hidden until the player has a
--- tech. The game's tooltip checks IsResourceVisible the same way, in
--- PlotToolTip.lua.
+-- As IsResourceVisible in PlotToolTip.lua.
 local function GetResource(plot, resources)
 	local resource = GameInfo.Resources[plot:GetResourceType()]
 
@@ -16,23 +11,19 @@ local function GetResource(plot, resources)
 	return resource.ResourceType
 end
 
--- Returns the column of the row at index in a GameInfo table, or nil for an
--- index of -1, which the game uses for none.
+-- The game uses -1 for none.
 local function TypeAt(rows, index, column)
 	local row = rows[index]
 
 	return row and row[column]
 end
 
--- Returns true when value is true, or nil, so a flag that is usually false is
--- left out of the JSON.
+-- So a flag that is usually false is left out of the JSON.
 local function TrueOrNil(value)
 	return value or nil
 end
 
--- Returns the appeal of the plot, or nil when it is 0 or the tooltip shows
--- none: the tooltip leaves it out for water, except a natural wonder, in
--- PlotToolTip.lua. The appeal lens colors tiles by the same number.
+-- PlotToolTip.lua leaves it out for water but a natural wonder.
 local function GetAppeal(plot)
 	local feature = GameInfo.Features[plot:GetFeatureType()]
 
@@ -45,19 +36,14 @@ local function GetAppeal(plot)
 	return appeal ~= 0 and appeal or nil
 end
 
--- Returns the index of the plot's continent, or nil for a tile with none, such
--- as water. The tooltip leaves the line out for it too, in PlotToolTip.lua.
+-- PlotToolTip.lua leaves the line out for water too.
 local function GetContinent(plot)
 	local continent = plot:GetContinentType()
 
 	return continent ~= -1 and continent or nil
 end
 
--- Returns the tourism of a tile of the player's own, as its banner shows it on
--- the tourism lens, or an empty table when it has none. The banner's tooltip is
--- a name, the visiting tourists, a line of text, the sources, and the lifetime
--- tourism, which only the text holds. A tooltip with fewer lines is kept whole
--- as the sources.
+-- Lifetime tourism is only in text: docs/findings/state/tourism.md
 local function GetTourism(culture, index)
 	local tourism = culture:GetTourismAt(index)
 
@@ -83,8 +69,7 @@ local function GetTourism(culture, index)
 	return result
 end
 
--- Returns a list of the tiles that the player with ID playerID has revealed, in
--- plot index order. The tooltip shows the same values, in PlotToolTip.lua.
+-- As PlotToolTip.lua shows them.
 function SentientSystems_GetTileStates(playerID)
 	local visibility = PlayersVisibility[playerID]
 	local fallout = Game.GetFalloutManager()

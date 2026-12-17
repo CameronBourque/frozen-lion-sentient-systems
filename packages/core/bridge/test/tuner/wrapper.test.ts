@@ -1,4 +1,4 @@
-// Tests for wrapper.ts.
+// Tests: docs/findings/tuner/commands.md
 
 import { describe, expect, test } from "vitest";
 import { parseMarker, wrap } from "../../src/tuner/wrapper.js";
@@ -53,8 +53,7 @@ describe("parseMarker", () => {
 		"InGame: @@ss:end:7:maybe",
 		"InGame: @@ss:end:7",
 		"InGame: @@ss:begin:seven",
-		// A marker in the middle of a line was printed by the Lua, not by the
-		// wrapper.
+		// A marker mid-line was printed by the Lua, not the wrapper.
 		"InGame: said @@ss:begin:7",
 	];
 

@@ -1,10 +1,8 @@
--- The empire metrics: a player's military strength, cities, population, and
--- research. Shape: bridge/src/metrics/empire.ts.
+-- Empire metrics: docs/design/evaluation/metrics-line.md
 
 SentientSystems_Include("SentientSystemsCore_Math")
 SentientSystems_Include("SentientSystemsCore_Research")
 
--- Returns the number of rows of a research kind that the player has.
 local function CountResearched(player, kind)
 	local store = kind.store(player)
 	local count = 0
@@ -18,7 +16,6 @@ local function CountResearched(player, kind)
 	return count
 end
 
--- Returns the total population of the player's cities.
 local function GetTotalPopulation(player)
 	local total = 0
 
@@ -29,8 +26,7 @@ local function GetTotalPopulation(player)
 	return total
 end
 
--- Returns the player's empire counts. Military strength is rounded as the
--- leader panel shows it. See UpdateStatValues in DiplomacyRibbon.lua.
+-- As UpdateStatValues in DiplomacyRibbon.lua.
 function SentientSystems_GetEmpireMetrics(player)
 	return {
 		military = SentientSystems_Round(player:GetStats():GetMilitaryStrengthWithoutTreasury()),

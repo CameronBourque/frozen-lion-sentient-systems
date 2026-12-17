@@ -1,11 +1,7 @@
--- The spy missions choice: each ready spy's trips and missions. Follows
--- EspionageChooser.lua, EspionageSupport.lua, and EspionagePopup.lua.
--- Shape: bridge/src/choices/spy-missions.ts.
+-- Spy missions, as EspionageChooser.lua: docs/findings/choices/spy-missions.md
 
 SentientSystems_Include("SentientSystemsCore_Text")
 
--- Returns the types of the districts the chooser shows as icons for a city:
--- the complete ones, wonders left out.
 local function GetDistrictTypes(city)
 	local types = {}
 
@@ -20,9 +16,7 @@ local function GetDistrictTypes(city)
 	return types
 end
 
--- Returns whether the chooser lists the player's cities: every player but an
--- ally, a teammate, and the Free Cities, with the cities the player has seen.
--- See RefreshDestinationList in EspionageChooser_Expansion1.lua.
+-- As RefreshDestinationList in EspionageChooser_Expansion1.lua.
 local function ListsPlayer(player, other)
 	local state = other:GetDiplomaticAI():GetDiplomaticStateIndex(player:GetID())
 
@@ -33,8 +27,7 @@ local function ListsPlayer(player, other)
 	return other:GetID() == player:GetID() or other:GetTeam() == -1 or player:GetTeam() == -1 or other:GetTeam() ~= player:GetTeam()
 end
 
--- Returns the cities the spy can travel to, as the chooser lists them, with
--- the turns to get there and to settle in. See AddDestination.
+-- As AddDestination.
 function SentientSystems_GetSpyDestinations(player, spy)
 	local visibility = PlayersVisibility[player:GetID()]
 	local destinations = {}
@@ -61,8 +54,6 @@ function SentientSystems_GetSpyDestinations(player, spy)
 	return destinations
 end
 
--- Returns the GameInfo.Districts row of the city's district on the plot, or
--- nil.
 local function FindDistrictRowOnPlot(city, plot)
 	for _, district in city:GetDistricts():Members() do
 		if district:GetX() == plot:GetX() and district:GetY() == plot:GetY() then
@@ -73,8 +64,7 @@ local function FindDistrictRowOnPlot(city, plot)
 	return nil
 end
 
--- Returns the text under a mission's name. See GetFormattedOperationDetailText
--- in EspionageSupport.lua.
+-- As GetFormattedOperationDetailText in EspionageSupport.lua.
 local function GetDetails(operation, spy, city)
 	local details = UnitManager.GetOperationDetailText(operation.Index, spy, Map.GetPlot(city:GetX(), city:GetY()))
 	local type = operation.OperationType
@@ -96,11 +86,7 @@ local function GetDetails(operation, spy, city)
 	return SentientSystems_LookupText("LOC_SPYMISSIONDETAILS_" .. type)
 end
 
--- Returns the chances of an offensive mission as whole percents, and the
--- warning that its target will learn who did it. See RefreshPossibleOutcomes in
--- EspionagePopup.lua, which adds the discovered warning only when the mission
--- can fail and the target isn't a city-state. Returns nil when the game gives
--- no success chance.
+-- As RefreshPossibleOutcomes in EspionagePopup.lua.
 local function GetChances(operation, spy, plot, city)
 	local probability = UnitManager.GetResultProbability(operation.Index, spy, plot)
 	local success = probability["ESPIONAGE_SUCCESS_UNDETECTED"]
@@ -128,8 +114,7 @@ local function GetChances(operation, spy, plot, city)
 	return chances, SentientSystems_LookupText("LOC_ESPIONAGEPOPUP_DISCOVERED_WARNING", PlayerConfigurations[city:GetOwner()]:GetPlayerName())
 end
 
--- Returns one offensive mission at a target plot, as the chooser and the
--- briefing show it. A mission with no target district uses the city center.
+-- A mission with no target district uses the city center.
 local function GetOffensiveMission(operation, spy, city, targetPlot, districtRow)
 	local district = districtRow or GameInfo.Districts["DISTRICT_CITY_CENTER"]
 	local chances, warning = GetChances(operation, spy, targetPlot, city)
@@ -146,8 +131,7 @@ local function GetOffensiveMission(operation, spy, city, targetPlot, districtRow
 	}
 end
 
--- Returns the offensive missions the spy can start in a city of another player,
--- and those that the game refuses with reasons. See RefreshMissionList.
+-- As RefreshMissionList.
 local function GetOffensiveMissions(spy, city)
 	local cityPlot = Map.GetPlot(city:GetX(), city:GetY())
 	local missions = {}
@@ -184,8 +168,7 @@ local function GetOffensiveMissions(spy, city)
 	return missions
 end
 
--- Returns the counterspy missions in a city of the player, one for each
--- district it can guard. See AddCounterspyOperation.
+-- As AddCounterspyOperation.
 local function GetCounterspyMissions(spy, city)
 	local cityPlot = Map.GetPlot(city:GetX(), city:GetY())
 	local missions = {}
@@ -215,9 +198,7 @@ local function GetCounterspyMissions(spy, city)
 	return missions
 end
 
--- Returns whether the panel offers the spy a trip to another city: the game's
--- travel operation passes for it. The chooser opens for it in a city of the
--- player's, and the panel's travel button opens it anywhere else.
+-- When the game's travel operation passes.
 function SentientSystems_CanSpyTravel(spy)
 	local hash = GameInfo.UnitOperations["UNITOPERATION_SPY_TRAVEL_NEW_CITY"].Hash
 	local plot = Map.GetPlot(spy:GetX(), spy:GetY())
@@ -225,8 +206,6 @@ function SentientSystems_CanSpyTravel(spy)
 	return UnitManager.CanStartOperation(spy, hash, plot, false, true)
 end
 
--- Returns the missions the spy can start in the city it stands in: counterspy
--- missions in a city of the player's, and offensive ones in another's.
 function SentientSystems_GetSpyCityMissions(player, spy, city)
 	if city:GetOwner() == player:GetID() then
 		return GetCounterspyMissions(spy, city)
@@ -235,10 +214,7 @@ function SentientSystems_GetSpyCityMissions(player, spy, city)
 	return GetOffensiveMissions(spy, city)
 end
 
--- Returns the spy missions choice: each awake spy that is ready to move, in the
--- city it stands in, with the cities it can travel to and the missions it can
--- start there. Returns nil when no spy is ready. A spy on a mission or on its
--- way isn't ready. See GoToProperInterfaceMode in EspionageChooser.lua.
+-- As GoToProperInterfaceMode in EspionageChooser.lua.
 function SentientSystems_GetSpyMissionChoices(player)
 	local choices = {}
 

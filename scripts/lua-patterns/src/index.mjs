@@ -1,6 +1,4 @@
-// Checks that no Lua pattern in the mods uses a character class. Prints one
-// line per problem as file:line: message, and exits 1 if there are any. The
-// logic is in check.mjs.
+// Pattern check: docs/rules/code/lint.md
 
 import { readRepoFiles, report } from "../../repo-files/src/repo-files.mjs";
 import { checkPatterns } from "./check.mjs";

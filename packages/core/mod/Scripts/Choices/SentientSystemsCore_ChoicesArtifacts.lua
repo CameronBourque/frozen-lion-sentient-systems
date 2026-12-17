@@ -1,6 +1,4 @@
--- The artifact choice: whose artifact the next digging archaeologist uncovers,
--- as the artifact screen offers it. Follows OnOpen in ChooseArtifact.lua.
--- Shape: bridge/src/choices/artifacts.ts.
+-- Artifacts, as ChooseArtifact.lua: docs/findings/choices/artifacts.md
 
 SentientSystems_Include("SentientSystemsCore_Artifacts")
 
@@ -8,8 +6,6 @@ local function Option(playerID)
 	return { player = playerID, name = Locale.Lookup(PlayerConfigurations[playerID]:GetPlayerName()) }
 end
 
--- Returns the artifact choice: the next digging archaeologist's artifact.
--- Returns nil with no archaeologist digging, or no artifact.
 function SentientSystems_GetArtifactChoices(player)
 	local pending = SentientSystems_GetNextArtifact(player)
 

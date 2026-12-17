@@ -7,8 +7,7 @@ local Failed, With = Helpers.Failed, Helpers.With
 local NUKE, THERMO = "WMD_NUCLEAR_DEVICE", "WMD_THERMONUCLEAR_DEVICE"
 local TEXT = { LOC_WMD_NUCLEAR_DEVICE_NAME = "Nuclear Device", LOC_WMD_THERMONUCLEAR_DEVICE_NAME = "Thermonuclear Device" }
 
--- A jet bomber at (20, 20) that can launch both devices at two tiles, the
--- farther 10 tiles away.
+-- Both devices at two tiles, the farther 10 tiles away.
 local BOMBER = {
 	id = 9371649,
 	type = "UNIT_JET_BOMBER",
@@ -20,8 +19,7 @@ local BOMBER = {
 	wmdTargets = { { x = 30, y = 20 }, { x = 25, y = 24 } },
 }
 
--- A silo at (44, 30) that can launch both devices at two tiles, in the city
--- that owns its tile.
+-- Both devices at two tiles, in the city that owns its tile.
 local SILO = {
 	x = 44,
 	y = 30,
@@ -34,9 +32,6 @@ local SILO = {
 local FARM = { x = 45, y = 30, terrain = "TERRAIN_PLAINS", improvement = "IMPROVEMENT_FARM" }
 local CITY = { id = 589832, name = "LOC_CITY_NAME_AVARICUM", x = 45, y = 31, population = 10, ownedTiles = { { x = 44, y = 30 }, { x = 45, y = 30 } } }
 
--- Returns an environment with the actions loaded into a fake game where player
--- 0 has the data, with both devices in stock unless the data says otherwise,
--- and the silo has the changes. With rivalCity, player 4 has the silo's city.
 local function Load(data, rivalCity, silo)
 	local env = Game.new()
 	local player = With({ wmds = { [NUKE] = 3, [THERMO] = 4 }, units = { BOMBER }, cities = { CITY } }, data or {})

@@ -1,5 +1,4 @@
-// The end turn action, which runs the call in
-// Scripts/Actions/SentientSystemsCore_ActionsTurn.lua.
+// End turn: docs/design/core/mod/actions/turn.md
 
 import { z } from "zod";
 import { luaCall } from "../lua.js";
@@ -19,11 +18,6 @@ export const END_TURN_RESULT = z.discriminatedUnion("ok", [
 
 export type EndTurnResult = z.infer<typeof END_TURN_RESULT>;
 
-// Ends the player's turn. Without force, it fails with the blockers and the
-// units that need orders while any are left. With force, the game skips them,
-// and the result lists them. It fails while a diplomacy session is open, even
-// with force, and for a second call in one turn, because a second request can
-// skip a turn.
 export function endTurn(client: TunerClient, playerID: number, force = false): Promise<EndTurnResult> {
 	return sendAction(client, luaCall("SentientSystems_EndTurn", playerID, force), END_TURN_RESULT);
 }

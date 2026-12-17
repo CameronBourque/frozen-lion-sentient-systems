@@ -1,6 +1,4 @@
--- The city commands. Fakes the result and type tables that the build,
--- placement, and purchase checks use. FakeGame/Production.lua, Purchases.lua,
--- and Placement.lua build on them.
+-- Fakes the result and type tables of the build and purchase checks.
 
 return function(env, world, ctx)
 	env.CityCommandResults = { FAILURE_REASONS = -2028665063, PLOTS = 2001 }

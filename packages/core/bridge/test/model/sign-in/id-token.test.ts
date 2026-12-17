@@ -1,5 +1,4 @@
-// Tests for model/sign-in/id-token.ts: a good ID token passes, and each way a
-// token can be wrong names its problem.
+// Tests: docs/design/core/run-modes/subscription-token.md
 
 import { expect, test } from "vitest";
 import { checkIdToken } from "../../../src/model/sign-in/id-token.js";

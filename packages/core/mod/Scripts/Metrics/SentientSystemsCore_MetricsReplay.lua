@@ -1,10 +1,8 @@
--- The replay data: the numbers the game records each turn for the graphs of
--- its end screen. Shape: bridge/src/metrics/replay.ts.
+-- Replay data: docs/design/evaluation/replay-data.md
 
 include("SentientSystemsCore_Common")
 SentientSystems_Include("SentientSystemsCore_Json")
 
--- Returns a player's values as a list of turn and value pairs, in turn order.
 -- A turn the game recorded no value for has no pair.
 local function GetTurnValues(values)
 	local turnValues = {}
@@ -20,8 +18,7 @@ local function GetTurnValues(values)
 	return turnValues
 end
 
--- Returns the major players' values in one data set, in ID order. The end
--- screen skips the barbarians, and the city-states have no graph.
+-- The end screen skips the barbarians, and city-states have no graph.
 local function GetDataSetPlayers(index, firstTurn, lastTurn)
 	local players = {}
 
@@ -40,10 +37,7 @@ local function GetDataSetPlayers(index, firstTurn, lastTurn)
 	return players
 end
 
--- Returns every data set with values as JSON, from the game's first turn to
--- the current one, as RefreshGraphDataSets and ReplayGraphRefresh in
--- EndGameReplayLogic.lua read them. The bridge reads it through the stash, as
--- SentientSystems_Stash(SentientSystems_GetReplayData()).
+-- As RefreshGraphDataSets and ReplayGraphRefresh in EndGameReplayLogic.
 function SentientSystems_GetReplayData()
 	local firstTurn, lastTurn = GameConfiguration.GetStartTurn(), Game.GetCurrentGameTurn()
 	local dataSets = {}

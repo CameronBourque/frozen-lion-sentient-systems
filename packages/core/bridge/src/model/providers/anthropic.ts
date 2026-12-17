@@ -1,5 +1,4 @@
-// Anthropic, in each run mode it supports.
-// docs/design/core/run-modes/providers.md has the design.
+// Anthropic: docs/design/core/run-modes/providers.md
 
 import { createAnthropic } from "@ai-sdk/anthropic";
 import { z } from "zod";
@@ -29,16 +28,12 @@ const API_KEY_LISTER: Lister = {
 	},
 };
 
-// Anthropic caches only up to a breakpoint, so every call marks two. One on
-// the system prompt caches it with the tools before it, which a turn's first
-// call reads. One on the call caches up to its last message, which the next
-// call in the turn reads.
+// Two breakpoints: the system prompt and tools, and the call's last message.
 const BREAKPOINT = { anthropic: { cacheControl: { type: "ephemeral" } } };
 
 const anthropicCache: Cache = () => ({ system: BREAKPOINT, call: BREAKPOINT });
 
-// Off until Anthropic approves claude.ai login for the bridge. A setting would
-// let anyone turn it on, so it is a constant, and tests pass enabled.
+// Off until Anthropic approves claude.ai login; a constant, not a setting.
 const CLAUDE_AGENT_SDK_ENABLED = false;
 
 export function anthropic(enabled = CLAUDE_AGENT_SDK_ENABLED, sdk?: AgentSdk): ProviderDef {

@@ -1,6 +1,4 @@
-// Which control calls act now, and why each other one doesn't, from the
-// session, the connection, the run's phase, the setup, and the sign-in.
-// docs/design/core/bridge-window/control/actions.md has the design.
+// Actions: docs/design/core/bridge-window/control/actions.md
 
 import type { RunPhase, RunStatus } from "./runs.js";
 
@@ -12,15 +10,10 @@ export type Action =
 
 export type Actions = Record<ActionName, Action>;
 
-// What a control call that can refuse returns: ok, or each reason it refused,
-// such as the action's reason or a value it can't take.
 export type ControlResult =
 	| { ok: true }
 	| { ok: false; errors: string[] };
 
-// What the actions depend on: the session, the connection, the run's phase,
-// the setup, the sign-in, and why no run may start while a session limit is
-// reached.
 export type ActionState = Pick<RunStatus, "session" | "connection" | "phase" | "setup" | "signIn"> & { reached?: string };
 
 const EVERY_PHASE: RunPhase[] = ["idle", "running", "paused", "stopping"];
@@ -32,15 +25,6 @@ const NO_SETUP = "No setup is applied";
 const SIGNING_IN = "A sign-in is waiting";
 const NO_CONNECTION = "No connection is chosen";
 
-// phases are where the action acts. reasons name why it doesn't in a phase,
-// and a phase with no reason gets STOPPING or NO_RUN. Only quit acts while
-// launching, so an app that closes during the launch still stops the bridge.
-// The setup, the runs, and the limits are the built-in agent's, since an MCP
-// client plays its own turns. A start or a setup while a setup is checked
-// would race it, and a start with no setup has nothing to play. A start at a
-// session limit would stop at once. A setup check or a second sign-in while a
-// sign-in waits would read or replace the tokens it is getting. A switch of
-// the connection waits for both, so neither ends on the other connection.
 const RULES: Record<ActionName, { phases: RunPhase[]; reasons: Partial<Record<RunPhase, string>>; whileLaunching?: true; agentOnly?: true; needsConnection?: true; notWhileChecking?: true; notWhileSigningIn?: true; needsSetup?: true; withinLimits?: true }> = {
 	connect: { phases: ["idle"], reasons: { running: RUN_PLAYS, paused: RUN_PLAYS }, notWhileChecking: true, notWhileSigningIn: true },
 	"main-menu": { phases: ["idle"], reasons: { running: RUN_PLAYS, paused: RUN_PLAYS }, needsConnection: true, notWhileChecking: true, notWhileSigningIn: true },

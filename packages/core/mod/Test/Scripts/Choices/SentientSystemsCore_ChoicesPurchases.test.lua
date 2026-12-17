@@ -7,8 +7,6 @@ local With = Helpers.With
 local BUILDER = { type = "UNIT_BUILDER", cost = 100 }
 local CANT_AFFORD = "LOC_BUILDING_INSUFFICIENT_FUNDS"
 
--- Returns the purchase choice JSON for player 0, whose one city, Rome, can buy
--- what purchases holds, with the text of any key in text.
 local function PurchasesWith(purchases, text)
 	local env = Game.new()
 

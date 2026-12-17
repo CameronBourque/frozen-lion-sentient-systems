@@ -19,7 +19,7 @@ The console draws one screen from two sources:
 The logger writes each console line to the pane from the bridge's start, so the pane holds the lines from before the console starts too. Two renderers draw the screen:
 
 - the full-screen console, `openFullScreen` in `src/control/console/full-screen.ts`, which draws the whole terminal again on each new line and each status change,
-- the line console, whose `printLines` prints each new pane line through `consoleOutput`, and whose `showStatus` prints the status lines when what they show changes.
+- the line console, which prints each new pane line through `consoleOutput`, and the status lines when what they show changes.
 
 The key table, the menus, and the status come from one place in `src/control/console/`, so the line console has no keys, menus, or status of its own. Nothing else in the console writes to the terminal.
 
@@ -39,6 +39,7 @@ The **Main menu** and the picker are questions that the key reader asks itself, 
 
 `askMainMenu` in `src/control/console/main-menu.ts` asks "Who plays the turns?", with a row for each connection and a **Quit** row. Each connection's row shows its name and what plays its turns, from `CONNECTIONS` in `src/control/connections.ts`, which the window's [**Main menu**](../page/screens.md#main-menu) reads too.
 
+- **Start row.** The menu starts on the saved connection, which a return to the menu keeps, so Enter chooses the last one again.
 - **Choice.** A connection's row calls `connect(kind, { save: true })`, as the window's buttons do, so the next launch opens on it. A refused choice logs its errors as a warning, and the menu asks again.
 - **Leaving.** **Quit** quits the bridge, as `q` does. The menu has no back row, so Esc does nothing, and Ctrl+C means what it means anywhere in the console.
 - **Drawing.** The full screen draws it in the pane under the header, and the line console asks it in its menu rows, so `--plain` gets the same menu.
@@ -54,7 +55,7 @@ The bridge uses the line console in place of the full screen in these cases:
 
 The line console with `--plain` reads the same keys and asks the same menus as the full screen. `frontEnd` in `src/control/front-end.ts` picks the renderer with the front end, as its `screen`. With `--window`, the bridge prints lines, which the app reads.
 
-The size check needs the header and the footer from the status at the start, so `openFullScreen` makes it, after `frontEnd`. It refuses a terminal smaller than `rowsNeeded` in `src/control/console/layout.ts`, and the bridge logs `line_console` with the rows it needs.
+The size check needs the header and the footer from the status at the start, so `openFullScreen` makes it, after `frontEnd`. It refuses a terminal smaller than the rows the layout needs, and the bridge logs `line_console` with the rows it needs.
 
 A terminal that shrinks below that size during a run shows a line that asks for a larger terminal, in place of the layout, and draws the layout again once it is large enough. The console keeps one renderer for the whole session.
 

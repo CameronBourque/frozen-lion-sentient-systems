@@ -7,9 +7,6 @@ local Failed, With = Helpers.Failed, Helpers.With
 local UNIT = { id = 7405612, type = "UNIT_BUILDER", x = 20, y = 20, moves = 2, rowCharges = 3, charges = 3 }
 local ENGINEER = { id = 7405612, type = "UNIT_MILITARY_ENGINEER", x = 20, y = 20, moves = 2, rowCharges = 2, charges = 2 }
 
--- Returns an environment with the actions loaded into a fake game that has
--- player 0 with the unit, the given plots, and the techs player 0 has
--- researched.
 local function Load(unit, plots, techs)
 	local env = Game.new()
 	local options, researched = {}, {}

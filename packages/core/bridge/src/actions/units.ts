@@ -1,5 +1,4 @@
-// The unit order action, which runs the call in
-// Scripts/Actions/SentientSystemsCore_ActionsUnits.lua.
+// Unit orders: docs/design/core/mod/actions/units.md
 
 import { luaCall, type LuaValue } from "../lua.js";
 import type { Position } from "../schemas.js";
@@ -18,24 +17,17 @@ export type UnitOrder =
 	| ({ action: "attack" | "priority_target" | "rebase" | "deploy" | "airlift" | "paradrop" } & Position)
 	| ({ action: "wmd_strike"; device: string } & Position);
 
-// The fields of an order that the core mod reads as its type argument. An order
-// has at most one of them.
+// An order has at most one of these.
 const ARGUMENT_FIELDS = ["promotion", "improvement", "route", "with", "device"] as const;
 
 type ArgumentField = (typeof ARGUMENT_FIELDS)[number];
 
-// Returns the order's type argument: its argument field, or undefined for nil.
 function orderArgument(order: UnitOrder): LuaValue {
 	const field = ARGUMENT_FIELDS.find((name) => name in order);
 
 	return field === undefined ? undefined : (order as Partial<Record<ArgumentField, string | number>>)[field];
 }
 
-// Gives a unit an order, such as a stance, an upgrade, a job on its tile, a
-// plunder of the trade route through it, a religious order, an attack or
-// priority target, an air move to a tile, or a WMD strike. A promotion, an
-// improvement, a route, the unit to join a formation with, or the device, such
-// as WMD_NUCLEAR_DEVICE, goes in its own field.
 export function unitAction(client: TunerClient, playerID: number, unitID: number, order: UnitOrder): Promise<ActionResult> {
 	const tile = "x" in order ? order : undefined;
 

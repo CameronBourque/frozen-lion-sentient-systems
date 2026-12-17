@@ -1,5 +1,4 @@
-// The schema for the tech and civic choices, as the research and civics
-// choosers list them. A tech's prerequisites come from the tech tree.
+// Schema: docs/findings/choices/research.md
 
 import { z } from "zod";
 import { RESEARCH_ITEM } from "../schemas.js";

@@ -1,5 +1,4 @@
-// The schema for the spy choice: the escape routes for the next escaping spy,
-// as the escape screen offers them. All text is in the game's language.
+// Schema: docs/findings/choices/spies.md
 
 import { z } from "zod";
 import { CITY_REF } from "../schemas.js";

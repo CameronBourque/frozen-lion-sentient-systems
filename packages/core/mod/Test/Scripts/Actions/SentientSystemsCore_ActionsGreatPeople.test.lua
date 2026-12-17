@@ -4,9 +4,7 @@ local Helpers = require("Helpers")
 
 local Failed, With = Helpers.Failed, Helpers.With
 
--- Great people on offer: Aryabhata, whom player 0 can recruit or pass,
--- Siddhartha Gautama, whom they can patronize with faith, and Themistocles,
--- whom they can't earn.
+-- Recruit or pass Aryabhata, patronize Siddhartha, never earn Themistocles.
 local ARYABHATA = { class = "GREAT_PERSON_CLASS_SCIENTIST", type = "GREAT_PERSON_INDIVIDUAL_ARYABHATA", era = "ERA_CLASSICAL", cost = 30, canRecruit = true, passCost = 6 }
 local SIDDHARTHA = {
 	class = "GREAT_PERSON_CLASS_PROPHET",
@@ -28,8 +26,6 @@ local GREAT_PEOPLE = { ARYABHATA, SIDDHARTHA, THEMISTOCLES, With(SIDDHARTHA, { t
 -- Player 0 has 2 prophet points.
 local PLAYER = { greatPeoplePoints = { GREAT_PERSON_CLASS_PROPHET = { points = 2 } } }
 
--- Returns an environment with the actions loaded into a fake game that has
--- player 0 and the great people, and the world fields in extra.
 local function Load(greatPeople, extra)
 	local env = Game.new()
 	local world = { players = { [0] = PLAYER }, greatPeople = greatPeople or GREAT_PEOPLE }
@@ -44,8 +40,6 @@ local function Load(greatPeople, extra)
 	return env
 end
 
--- Returns the request the screen sends for the operation and the great person,
--- with the yield's name for patronage.
 local function Request(env, operation, typeName, yield)
 	local P = env.PlayerOperations
 	local parameters = { [P.PARAM_GREAT_PERSON_INDIVIDUAL_TYPE] = env.GameInfo.GreatPersonIndividuals[typeName].Index }

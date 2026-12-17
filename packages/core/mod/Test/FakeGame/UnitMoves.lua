@@ -1,5 +1,4 @@
--- Unit moves. Fakes the calls a move makes and a unit's queued destination, and
--- keeps each operation requested in env.requests.
+-- Fakes moves and queued destinations, kept in env.requests.
 
 return function(env, world, ctx)
 	local PlotIndex, MAP_WIDTH = ctx.PlotIndex, ctx.MAP_WIDTH
@@ -22,8 +21,7 @@ return function(env, world, ctx)
 		return env.Players[playerID] and env.Players[playerID]:GetUnits():FindID(unitID)
 	end
 
-	-- A route is the target alone, which is all the checks read. A unit with
-	-- noPath gets nothing, as the game sometimes returns.
+	-- noPath returns nothing, as the game sometimes does.
 	env.UnitManager.GetMoveToPathEx = function(unit, plotIndex)
 		if unit.noPath then
 			return nil

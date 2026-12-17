@@ -1,56 +1,41 @@
-// Schemas and types that several sections of the state, the choices, the
-// placement, the actions, and the metrics share.
+// Shared schemas: docs/design/core/bridge/reads.md
 
 import { z } from "zod";
 
-// A city named by its owner and ID, as the actions take it.
 export const CITY_ID = z.object({ owner: z.number(), id: z.number() });
 
-// A city named by its owner and ID, with its name.
 export const CITY_REF = CITY_ID.extend({ name: z.string().describe("In the game's language.") });
 
-// One of the player's own cities, by ID and name. It has no owner, because the
-// player is the owner.
+// No owner, because the player is the owner.
 export const OWN_CITY_REF = CITY_REF.omit({ owner: true });
 
-// A great work slot, by its city, building, and index, as the great works
-// state and the great work moves name it.
 export const GREAT_WORK_SLOT_REF = z.object({
 	city: OWN_CITY_REF,
 	building: z.string().describe("The type of the building that holds the slot."),
 	slot: z.number().describe("The slot's index in its building."),
 });
 
-// A tile's position. A schema spreads its shape, so x and y stay flat in the
-// JSON.
+// A schema spreads its shape, so x and y stay flat in the JSON.
 export const POSITION = z.object({ x: z.number(), y: z.number() });
 
 export type Position = z.infer<typeof POSITION>;
 
-// The age a player is in, as the Era Progress panel shows it.
 export const AGE = z.enum(["dark", "normal", "golden", "heroic"]);
 
-// A World Congress resolution's two options, by the letter the choice and the
-// vote action name them by. SENTIENTSYSTEMS_RESOLUTION_OPTIONS in
-// Scripts/SentientSystemsCore_WorldCongress.lua lists the same two.
+// SENTIENTSYSTEMS_RESOLUTION_OPTIONS in the mod lists the same two.
 export const RESOLUTION_OPTION = z.enum(["A", "B"]);
 
 export type ResolutionOption = z.infer<typeof RESOLUTION_OPTION>;
 
-// A yield the player spends to buy a unit, a building, or a great person, by
-// its key in the purchases choice and the great people state.
 export type PurchaseYield = "gold" | "faith";
 
-// A tech's or a civic's boost, as the research choice and the tree show it.
 const BOOST = z.object({
 	percent: z.number().describe("The share of the cost that the boost gives."),
 	trigger: z.string().describe("The trigger's text, in the game's language."),
 	triggered: z.boolean(),
 });
 
-// A tech or a civic as the research choosers and the tree screens show it. The
-// core mod builds both with reader.Option in
-// Scripts/Choices/SentientSystemsCore_ChoicesResearch.lua.
+// Built by reader.Option in SentientSystemsCore_ChoicesResearch.lua.
 export const RESEARCH_ITEM = z.object({
 	type: z.string().describe("Such as TECH_SAILING or CIVIC_CRAFTSMANSHIP."),
 	cost: z.number(),
@@ -71,11 +56,8 @@ export const RESEARCH_ITEM = z.object({
 	),
 });
 
-// An amount of one yield, for a list that names each yield it holds.
 export const YIELD_AMOUNT = z.object({ type: z.string().describe("A yield type, such as YIELD_CULTURE."), amount: z.number() });
 
-// What one end of a trade route receives, as the route chooser and the Trade
-// Overview show it.
 export const ROUTE_END = z.object({
 	yields: z.array(YIELD_AMOUNT.extend({
 		amount: z.number().describe("Rounded to one decimal, as the chooser shows it."),
@@ -88,7 +70,7 @@ export const ROUTE_END = z.object({
 	),
 });
 
-// An amount of each of the six yields. A yield can be left out.
+// A yield can be left out.
 export const YIELDS = z.object({
 	food: z.number().optional(),
 	production: z.number().optional(),
@@ -98,9 +80,7 @@ export const YIELDS = z.object({
 	faith: z.number().optional(),
 });
 
-// The end-turn blockers, as the state's blockers section and a forced end
-// turn list them. The core mod builds them in
-// Scripts/State/SentientSystemsCore_StateBlockers.lua.
+// Built in SentientSystemsCore_StateBlockers.lua.
 export const BLOCKERS = z.object({
 	list: z.array(z.object({
 		type: z.string().describe("Such as ENDTURN_BLOCKING_RESEARCH."),

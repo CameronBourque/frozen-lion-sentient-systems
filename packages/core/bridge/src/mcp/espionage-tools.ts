@@ -1,6 +1,4 @@
-// The MCP tools for spies: missions, travel, and an escape's route. Each
-// description is written for the model.
-// docs/design/core/mod/actions/cities.md has the actions.
+// Spy tools: docs/design/core/mod/actions/cities.md
 
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";

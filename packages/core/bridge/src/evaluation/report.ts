@@ -1,6 +1,4 @@
-// Builds one game's evaluation report, and writes it next to the game's first
-// log file as JSON and as Markdown.
-// docs/design/evaluation/skill-measure.md has the design.
+// Report: docs/design/evaluation/skill-measure.md
 
 import fs from "node:fs";
 import path from "node:path";
@@ -10,11 +8,9 @@ import { measureReliability, type ModelUse, type Reliability } from "./reliabili
 import { runModeLabel } from "../model/run-modes.js";
 import { measureStateSize, type StateSnapshot, type TokenFit } from "./state-size.js";
 
-// The Markdown table of the measures shows each multiple of this, and the
-// last turn, so a full game stays about 10 rows.
+// A full game's table stays about 10 rows.
 const TABLE_EVERY = 50;
 
-// The state size table names this many of the largest sections.
 const LARGEST_SECTIONS = 3;
 
 export interface ReportSnapshot extends MeasureSnapshot {
@@ -22,8 +18,6 @@ export interface ReportSnapshot extends MeasureSnapshot {
 	state: StateSnapshot;
 }
 
-// lastTurn is the last snapshot's turn, and null in a game with no turns. Each
-// of logs names its file from the report's folder.
 export interface Report {
 	game: string;
 	logs: LogFile[];
@@ -50,8 +44,7 @@ function buildReport(game: GameData, logs: LogFile[]): Report {
 		player: game.player,
 		models,
 		lastTurn: gameSnapshotTurns(game).at(-1) ?? null,
-		// Each snapshot turn has a window and a state, as all three come from
-		// the same turns.
+		// All three come from the same turns.
 		snapshots: measureGame(game).map((snapshot) => ({
 			...snapshot,
 			reliability: windows.get(snapshot.turn) as Reliability,
@@ -73,7 +66,6 @@ const percent = (value: number): string => `${(value * 100).toFixed(1)}%`;
 const dollars = (value: number): string => `$${value.toFixed(3)}`;
 const perByte = (value: number): string => value.toFixed(3);
 
-// The measures table's columns, in order.
 const MEASURE_COLUMNS: { heading: string; name: MeasureName; format: (value: number) => string }[] = [
 	{ heading: "Score rank", name: "scoreRank", format: count },
 	{ heading: "Score ratio", name: "scoreRatio", format: ratio },
@@ -86,7 +78,6 @@ const MEASURE_COLUMNS: { heading: string; name: MeasureName; format: (value: num
 	{ heading: "Population ratio", name: "populationRatio", format: ratio },
 ];
 
-// The reliability table's rows, in order.
 const RELIABILITY_ROWS: { heading: string; value: (reliability: Reliability) => string }[] = [
 	{ heading: "Turns ended", value: (r) => count(r.turnsEnded) },
 	{ heading: "Actions", value: (r) => count(r.actions) },
@@ -99,7 +90,6 @@ const RELIABILITY_ROWS: { heading: string; value: (reliability: Reliability) => 
 	{ heading: "Cost per turn", value: (r) => cell(r.costPerTurn, dollars) },
 ];
 
-// The model table's columns, in order.
 const MODEL_COLUMNS: { heading: string; value: (use: ModelUse) => string }[] = [
 	{ heading: "Model", value: (use) => `${use.provider} ${use.id}` },
 	{ heading: "Calls", value: (use) => count(use.calls) },
@@ -109,7 +99,6 @@ const MODEL_COLUMNS: { heading: string; value: (use: ModelUse) => string }[] = [
 	{ heading: "Cost per turn", value: (use) => cell(use.costPerTurn, dollars) },
 ];
 
-// The token fit table's columns, in order.
 const FIT_COLUMNS: { heading: string; value: (fit: TokenFit) => string }[] = [
 	{ heading: "Model", value: (fit) => `${fit.provider} ${fit.id}` },
 	{ heading: "Run mode", value: (fit) => fit.mode === undefined ? "unknown" : runModeLabel(fit.mode) },
@@ -118,21 +107,18 @@ const FIT_COLUMNS: { heading: string; value: (fit: TokenFit) => string }[] = [
 	{ heading: "Tokens per byte", value: (fit) => cell(fit.tokensPerByte, perByte) },
 ];
 
-// The state size table's columns, in order.
 const STATE_COLUMNS: { heading: string; value: (state: StateSnapshot) => string }[] = [
 	{ heading: "State bytes", value: (state) => cell(state.bytes, count) },
 	{ heading: "State tokens", value: (state) => cell(state.tokens, count) },
 	{ heading: "Largest sections, in bytes", value: (state) => largestSections(state) },
 ];
 
-// The log files table's columns, in order.
 const LOG_COLUMNS: { heading: string; value: (log: LogFile) => string }[] = [
 	{ heading: "File", value: (log) => log.file },
 	{ heading: "Started", value: (log) => log.start ?? "missing" },
 	{ heading: "Turns", value: (log) => log.firstTurn === null ? "none" : `${String(log.firstTurn)} to ${String(log.lastTurn)}` },
 ];
 
-// The count, then in brackets the count for each limit that was reached.
 function forcedTurns({ forcedTurns: total, forcedByLimit }: Reliability): string {
 	const limits = Object.entries(forcedByLimit).map(([limit, limitCount]) => `${limit} ${String(limitCount)}`);
 
@@ -149,7 +135,7 @@ function table(headings: string[], rows: string[][]): string[] {
 	return [headings, headings.map(() => "---"), ...rows].map((row) => `| ${row.join(" | ")} |`);
 }
 
-// The ratios are rounded here only, so the JSON keeps every digit.
+// Rounded here only, so the JSON keeps every digit.
 function reportMarkdown(report: Report): string {
 	const shown = report.snapshots.filter(({ turn }) => turn % TABLE_EVERY === 0 || turn === report.lastTurn);
 	const measure = (measures: Measures, name: MeasureName, format: (value: number) => string): string => cell(measures[name], format);
@@ -190,15 +176,13 @@ function reportMarkdown(report: Report): string {
 	].join("\n");
 }
 
-// The report files share the first log file's name.
 function reportFilePaths(logFile: string): { json: string; markdown: string } {
 	const base = logFile.replace(/\.log$/, "");
 
 	return { json: `${base}.evaluation.json`, markdown: `${base}.evaluation.md` };
 }
 
-// Each path is a log file or a folder of them. A rerun replaces both files, as
-// they come only from the game's files.
+// A rerun replaces both files, as they come only from the game's files.
 export function writeReport(paths: string[]): WriteResult {
 	const result = readGame(paths);
 

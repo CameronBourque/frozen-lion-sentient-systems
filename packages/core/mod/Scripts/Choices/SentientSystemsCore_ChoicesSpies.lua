@@ -1,11 +1,7 @@
--- The spy choice: escape routes for the next escaping spy, as the escape
--- screen offers them. Follows OnOpen in EspionageEscape.lua.
--- Shape: bridge/src/choices/spies.ts.
+-- Spy escapes, as OnOpen in EspionageEscape.lua: docs/findings/choices/spies.md
 
 SentientSystems_Include("SentientSystemsCore_Espionage")
 
--- Returns the spy choice: the next escaping spy. Returns nil with no escaping
--- spy.
 function SentientSystems_GetSpyChoices(player)
 	local escape = SentientSystems_GetNextEscape(player)
 

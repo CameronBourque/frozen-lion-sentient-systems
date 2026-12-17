@@ -36,6 +36,12 @@ Where each kind of fact lives:
 | Rules | [rules/](README.md) |
 | What a term means | [glossary/](../glossary/README.md) |
 
+## Design
+
+- A design file explains a part's behavior and its rules by concept. The code's comments link to it instead of explaining, as [code/comments.md](code/comments.md) says.
+- Name a source file or its entry function, not each helper, so a refactor inside a file leaves the doc alone.
+- Don't walk through the code step by step, list counts that go stale, or describe a detail that only one helper uses. Read the code for those.
+
 ## Decisions
 
 - Each design file ends with a `## Decisions` table with two columns: Decision and Reason.
@@ -110,6 +116,8 @@ A line over 300 characters or a file over 12,000 characters fails the check. A f
 A phase's `README.md` has no file limit while a step file or step folder sits beside it, because its step table grows with each finished step until the close out replaces the table with a short list. Once only `done.md` or `done/` is left, the limit applies again.
 
 The line check skips fenced code, and leaves link targets out of a line's length, because a reader doesn't see them. The file check counts them, because an agent reads them.
+
+The heading check reads a heading as Title Case when every ordinary word after the first is capitalized. Small words, acronyms, and names with inner capitals don't count, nor does a proper noun: a word the docs never write in lowercase. A new part after a colon or a period starts with a capital.
 
 The pattern and length checks skip changelogs, because release-please writes them, with headings such as "Bug Fixes".
 

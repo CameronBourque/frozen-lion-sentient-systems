@@ -1,6 +1,4 @@
--- Governments and policies. Fakes a player's government, slots, policies, and
--- policy changes, and the ruleset's governments. Registered after Research,
--- whose Civics table holds the civic completed this turn.
+-- Fakes governments and policies; registered after Research.
 
 return function(env, world, ctx)
 	local AddRow, indexes, hashes = ctx.AddRow, ctx.indexes, ctx.hashes
@@ -12,8 +10,7 @@ return function(env, world, ctx)
 	env.GameInfo.GovernmentModifiers = ctx.Callable({})
 	env.GameInfo.ModifierArguments = ctx.Callable({})
 
-	-- Adds a policy's row with a hash. A policy in a slot alone has only its
-	-- type.
+	-- A policy in a slot alone has only its type.
 	local function AddPolicy(policy)
 		AddRow("Policies", "PolicyType", policy.type)
 
@@ -25,9 +22,6 @@ return function(env, world, ctx)
 		row.PrereqCivic = row.PrereqCivic or policy.civic
 	end
 
-	-- Each government in world.governments gets its row, its slot counts, the
-	-- modifier that holds its legacy percent, and its Gathering Storm row with
-	-- its favor.
 	local governmentsXP2 = ctx.Callable({})
 
 	for _, government in ipairs(world.governments or {}) do
@@ -60,8 +54,6 @@ return function(env, world, ctx)
 		table.insert(governmentsXP2, { GovernmentType = government.type, Favor = government.favor or 0 })
 	end
 
-	-- Each government, slot type, policy, and civic completed this turn gets a
-	-- row.
 	for _, data in pairs(world.players or {}) do
 		local government = data.government or {}
 
@@ -198,8 +190,7 @@ return function(env, world, ctx)
 				env.requests[#env.requests + 1] = { player = player:GetID(), clear = clearList, add = addList }
 			end
 
-			-- Each government change goes in env.requests. refuseChange makes
-			-- the game refuse it.
+			-- refuseChange makes the game refuse a change.
 			culture.RequestChangeGovernment = function(_, hash)
 				env.requests[#env.requests + 1] = { player = player:GetID(), government = hash }
 

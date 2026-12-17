@@ -1,11 +1,8 @@
--- The trade routes section, as the Trade Overview shows them. Follows
--- TradeOverview.lua. Available Routes is SentientSystems_GetCityRoutes.
--- Shape: bridge/src/state/trade.ts.
+-- Trade routes, as TradeOverview.lua: docs/findings/state/trade.md
 
 SentientSystems_Include("SentientSystemsCore_ChoicesTradeRoutes")
 
--- Returns one route, or nil when either city is gone. Its yields are what the
--- screen shows for the route, as GetYieldsForRoute works them out.
+-- As GetYieldsForRoute.
 local function GetRoute(route)
 	local origin = Players[route.OriginCityPlayer]:GetCities():FindID(route.OriginCityID)
 	local destination = Players[route.DestinationCityPlayer]:GetCities():FindID(route.DestinationCityID)
@@ -25,7 +22,6 @@ local function GetRoute(route)
 	}
 end
 
--- Adds the route to the list unless a city is gone.
 local function AddRoute(routes, route)
 	local entry = GetRoute(route)
 
@@ -34,8 +30,7 @@ local function AddRoute(routes, route)
 	end
 end
 
--- Returns the routes the player's cities send out, those to the player's own
--- cities first and then by the destination's owner. See ViewMyRoutes.
+-- As ViewMyRoutes, own cities first.
 local function GetOutgoing(player)
 	local byOwner = {}
 
@@ -73,8 +68,7 @@ local function GetOutgoing(player)
 	return routes
 end
 
--- Returns the routes of other players that end in the player's cities, by the
--- origin's owner. See ViewRoutesToCities.
+-- As ViewRoutesToCities.
 local function GetIncoming(player)
 	local routes = {}
 
@@ -93,9 +87,7 @@ local function GetIncoming(player)
 	return routes
 end
 
--- Returns the trade routes section. The player section has the count and the
--- capacity. The bonus is the tourism a route gives against the civilization it
--- goes to, in percent. See CreatePlayerHeader.
+-- As CreatePlayerHeader; the bonus is tourism in percent.
 function SentientSystems_GetTradeState(player)
 	return {
 		outgoing = GetOutgoing(player),

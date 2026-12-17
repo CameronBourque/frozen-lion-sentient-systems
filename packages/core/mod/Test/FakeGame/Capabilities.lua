@@ -1,5 +1,4 @@
--- The game's switches and parameters. Fakes GameCapabilities and the
--- GlobalParameters that the core mod reads.
+-- Fakes GameCapabilities and the GlobalParameters the core mod reads.
 
 return function(env, world, ctx)
 	env.GameCapabilities = {

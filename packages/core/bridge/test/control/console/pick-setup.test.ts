@@ -1,6 +1,4 @@
-// Tests for control/console/pick-setup.ts: the picker's choice is applied,
-// with scripted menus, a fake model list, and a control whose applySetup
-// answers as given.
+// Tests: docs/design/core/picker/menus.md
 
 import { describe, expect, test, vi } from "vitest";
 import { type Config, type ModelSetting, NO_PRICE } from "../../../src/config.js";
@@ -22,18 +20,15 @@ const PICKED = { mode: "api-key", provider: "openai", id: "model-a", effort: "pr
 // API key, then the first row of each menu after it.
 const FIRST_ROWS: Ask = () => Promise.resolve(0);
 
-// API key, openai in the Provider menu, which lists every provider, then the
-// first row of each menu after it.
+// API key, openai, then the first row of each menu after it.
 const OPENAI_ROWS: Ask = (title, labels) => Promise.resolve(title === "Provider" ? labels.indexOf("openai") : 0);
 
 const NO_TEXT: AskText = () => Promise.reject(new Error("unused"));
 
-// A control whose applySetup answers with each result in turn.
 function fakeControl(...results: ApplySetupResult[]) {
 	return { applySetup: vi.fn(() => Promise.resolve(results.shift() ?? { ok: true as const })) };
 }
 
-// The model list is the control layer's, over the given providers.
 function scriptedPickerIo(config: Config, ask: Ask, providers = LISTING): PickerIo & { warnings: string[] } {
 	const warnings: string[] = [];
 	const lists = modelLists({ config, providers, facts: () => Promise.resolve({ ok: true, facts: {} }), logger: new Logger("error"), now: () => new Date() });

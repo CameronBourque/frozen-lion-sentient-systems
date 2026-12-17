@@ -1,5 +1,4 @@
-// Runs an action in the core mod and reads its result. The core mod builds the
-// result in Scripts/Actions/SentientSystemsCore_Actions.lua.
+// Actions: docs/design/core/mod/actions/README.md
 
 import { z } from "zod";
 import { readStash } from "../stash.js";
@@ -12,8 +11,7 @@ export const ACTION_FAILURE = z.object({
 	),
 });
 
-// The watch on an action's effect. docs/design/core/mod/actions/changes.md
-// has the design.
+// Watch: docs/design/core/mod/actions/changes.md
 const WATCH = z.object({
 	token: z.number(),
 	event: z.string().optional().describe("The game event that ends the wait. Left out when the bridge waits a fixed time."),
@@ -30,10 +28,7 @@ export type ActionFailure = z.infer<typeof ACTION_FAILURE>;
 
 export type ActionResult = z.infer<typeof ACTION_RESULT>;
 
-// Sends the Lua call for an action to the core mod's state and returns its
-// result, read with the schema for an action that returns more than ok. A
-// failure to reach the game, or a reply that isn't a result, comes back as a
-// failed result with that error as the reason.
+// A failure to reach the game comes back as a failed result.
 export async function sendAction<Result extends ActionResult = ActionResult>(
 	client: TunerClient,
 	call: string,

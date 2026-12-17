@@ -1,5 +1,4 @@
--- Artifacts. Fakes a player's next digging archaeologist and the artifact it
--- digs up.
+-- Fakes the next digging archaeologist and its artifact.
 
 return function(env, world, ctx)
 	local AddRow, indexes = ctx.AddRow, ctx.indexes

@@ -1,6 +1,4 @@
--- A city's yields. Fakes its yields, owned tiles, and the trade routes it
--- sends out.
--- FakeGame/Plots.lua and Income.lua read the tiles too.
+-- Fakes a city's yields, owned tiles, and outgoing trade routes.
 
 return function(env, world, ctx)
 	local YIELD_TYPES = ctx.YIELD_TYPES

@@ -1,5 +1,4 @@
-// The schema for the proposals section of the state: the deals other players
-// have put to the player, as the deal screen shows them.
+// Schema: docs/findings/state/diplomacy.md
 
 import { z } from "zod";
 import { CITY_ID } from "../schemas.js";

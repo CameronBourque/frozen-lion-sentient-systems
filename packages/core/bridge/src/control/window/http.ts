@@ -1,5 +1,4 @@
-// Serves the control layer on localhost for the bridge window, with --window.
-// docs/design/core/bridge-window/control/control-api.md has the design.
+// Control API: docs/design/core/bridge-window/control/control-api.md
 
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
@@ -18,17 +17,12 @@ import type { Control, RunStatus } from "../runs.js";
 
 // Loopback only, so no other machine can reach the bridge.
 const CONTROL_HOST = "127.0.0.1";
-// The page's origin in the Tauri app: the first on Windows, the second on the
-// other systems.
 const TAURI_ORIGINS = new Set(["http://tauri.localhost", "tauri://localhost"]);
 const ALLOWED_HEADERS = "Authorization, Content-Type";
 const ALLOWED_METHODS = "GET, POST";
-// No body the window sends comes near this, so a larger one is refused unread.
 const MAX_BODY_BYTES = 16 * 1024;
 
-// The bodies and queries only check their shape. The control layer checks the
-// values, so a refused value gets the message the console and the config file
-// get.
+// Only the shape: the control layer checks the values.
 const NO_BODY = z.strictObject({});
 const LIMIT_FIELDS = Object.fromEntries(LIMIT_NAMES.map((name) => [name, z.number().optional()])) as Record<LimitName, z.ZodOptional<z.ZodNumber>>;
 const LIMITS_BODY = z.strictObject({ ...LIMIT_FIELDS, save: z.boolean().optional() });
@@ -36,8 +30,7 @@ const LIMIT_NAME_BODY = z.strictObject({ name: z.enum(LIMIT_NAMES) });
 const PICKED_QUERY = z.strictObject({ mode: z.enum(RUN_MODE_NAMES), provider: z.enum(PROVIDER_NAMES) });
 const PROVIDER_QUERY = z.strictObject({ provider: z.enum(PROVIDER_NAMES) });
 const LISTED_QUERY = PICKED_QUERY.extend({ signIn: z.enum(SIGN_IN_CHOICES).optional() });
-// No provider or model picked is a value that checkSetup refuses with its
-// field, so the form can show it there.
+// checkSetup refuses a blank provider or model with its field.
 const SETUP_BODY = z.strictObject({
 	mode: z.enum(RUN_MODE_NAMES),
 	provider: z.union([z.literal(""), z.enum(PROVIDER_NAMES)]),
@@ -50,7 +43,6 @@ const API_KEY_BODY = z.strictObject({ provider: z.enum(PROVIDER_NAMES), key: z.s
 const CONNECTION_BODY = z.strictObject({ kind: z.enum(CONNECTION_KINDS) });
 const SIGN_IN_BODY = z.strictObject({ provider: z.enum(PROVIDER_NAMES) });
 const KEEP_SIGN_IN_BODY = z.strictObject({ keep: z.boolean() });
-// A query's values are text, so the numbers are read from it.
 const RECORDS_QUERY = z.strictObject({
 	list: z.enum(FEED_LIST_NAMES),
 	file: z.string(),
@@ -58,8 +50,6 @@ const RECORDS_QUERY = z.strictObject({
 	count: z.coerce.number().int().min(1).max(FEED_SIZE),
 });
 
-// Every call but ready, which main.ts makes once the API listens, and
-// onEvent, which takes the core mod's events, not the window's.
 export type ControlCalls = Omit<Control, "ready" | "onEvent">;
 
 export interface ControlHttp {
@@ -67,25 +57,17 @@ export interface ControlHttp {
 	close: () => Promise<void>;
 }
 
-// input is the JSON body of a POST, and the query of a GET.
 type Route = (input: unknown, res: ServerResponse) => Promise<void> | void;
 
-// What a command's call returns: a ControlResult, where a refused setup also
-// names the field each error is about.
 type CallResult =
 	| { ok: true }
 	| { ok: false; errors: string[]; problems?: SetupProblems }
 	| void;
 
-// What GET /events sends: each status change, the feed's lists, and each log
-// record.
 export type ControlEvent =
 	| { type: "status"; status: RunStatus }
 	| FeedEvent;
 
-// Streams the events as server-sent events, one data line of JSON each. The
-// first is the status now, so the page needs no GET /status before it, and
-// the feed's lists come next. A client that disconnects stops getting them.
 function streamEvents(control: ControlCalls, feed: Feed, res: ServerResponse): void {
 	const send = (event: ControlEvent): void => {
 		res.write(`data: ${JSON.stringify(event)}\n\n`);
@@ -103,8 +85,6 @@ function streamEvents(control: ControlCalls, feed: Feed, res: ServerResponse): v
 	res.once("close", () => stops.forEach((stop) => stop()));
 }
 
-// Parses a route's input, the body or the query that whole names, or replies
-// 400 with the reasons and returns undefined.
 function parseInput<T>(schema: z.ZodType<T>, input: unknown, whole: string, res: ServerResponse): T | undefined {
 	const parsed = schema.safeParse(input);
 
@@ -117,10 +97,6 @@ function parseInput<T>(schema: z.ZodType<T>, input: unknown, whole: string, res:
 	return undefined;
 }
 
-// A command parses its input and calls the control layer, then replies with
-// the status. A refused input or value gets 400 and the reasons. A start or a
-// stop isn't waited for, so the reply shows the phase it began, and the events
-// show the rest. A setup is waited for, so a refusal can name its fields.
 function command<T>(control: ControlCalls, schema: z.ZodType<T>, call: (input: T) => CallResult | Promise<CallResult>): Route {
 	return async (input, res) => {
 		const parsed = parseInput(schema, input, "body", res);
@@ -141,7 +117,6 @@ function command<T>(control: ControlCalls, schema: z.ZodType<T>, call: (input: T
 	};
 }
 
-// A read parses its query and replies with what the control layer gives.
 function read<T>(schema: z.ZodType<T>, call: (input: T) => unknown): Route {
 	return async (input, res) => {
 		const parsed = parseInput(schema, input, "query", res);
@@ -152,17 +127,13 @@ function read<T>(schema: z.ZodType<T>, call: (input: T) => unknown): Route {
 	};
 }
 
-// A sign-in may wait minutes for the browser, so only a refusal, which comes
-// before the wait, is waited for. The status then shows the sign-in waiting,
-// and the log says why one that ran failed.
+// Waits only for a refusal, which comes before the browser.
 async function startSignIn(control: ControlCalls, { provider }: z.infer<typeof SIGN_IN_BODY>): Promise<CallResult> {
 	const signing = control.signIn(provider);
 
 	return control.status().signIn.state === "waiting" ? undefined : signing;
 }
 
-// A page of older records, or 400 for a cursor in a file the current game's
-// records aren't in.
 function readRecords(feed: Feed): Route {
 	return async (input, res) => {
 		const parsed = parseInput(RECORDS_QUERY, input, "query", res);
@@ -178,8 +149,6 @@ function readRecords(feed: Feed): Route {
 	};
 }
 
-// Each route by its method and path. A quit waits for its reply to go out,
-// because the exit closes every connection.
 function controlRoutes(control: ControlCalls, feed: Feed): Record<string, Route> {
 	const quit = command(control, NO_BODY, () => {});
 
@@ -220,7 +189,6 @@ type BodyResult =
 	| { ok: true; value: unknown }
 	| { ok: false; status: number; errors: string[] };
 
-// Reads the JSON body. An empty body reads as no fields.
 async function readBody(req: IncomingMessage): Promise<BodyResult> {
 	const chunks: Buffer[] = [];
 	let size = 0;
@@ -244,8 +212,6 @@ async function readBody(req: IncomingMessage): Promise<BodyResult> {
 	}
 }
 
-// Compares in constant time, so the reply's timing gives no part of the token
-// away.
 function hasToken(req: IncomingMessage, token: string): boolean {
 	const given = Buffer.from(req.headers.authorization ?? "");
 	const expected = Buffer.from(`Bearer ${token}`);
@@ -253,20 +219,14 @@ function hasToken(req: IncomingMessage, token: string): boolean {
 	return given.length === expected.length && timingSafeEqual(given, expected);
 }
 
-// The CORS headers for an allowed Origin. A request with no Origin, such as
-// one from a test or a script, needs none.
 function corsHeaders(origin: string): Record<string, string> {
 	return { "Access-Control-Allow-Origin": origin, "Access-Control-Allow-Headers": ALLOWED_HEADERS, "Access-Control-Allow-Methods": ALLOWED_METHODS, Vary: "Origin" };
 }
 
-// The input of a GET is its query, and of a POST its JSON body.
 async function readInput(req: IncomingMessage, url: URL): Promise<BodyResult> {
 	return req.method === "GET" ? { ok: true, value: Object.fromEntries(url.searchParams) } : readBody(req);
 }
 
-// The Host check blocks DNS rebinding, and the Origin check blocks any page
-// but the window's. A preflight carries no token, so it is answered before the
-// token check.
 async function handle(req: IncomingMessage, res: ServerResponse, port: number, token: string, routes: Record<string, Route>): Promise<void> {
 	const { origin } = req.headers;
 
@@ -310,13 +270,9 @@ async function handle(req: IncomingMessage, res: ServerResponse, port: number, t
 	}
 }
 
-// Starts the server on a port the OS picks. ready is the line the app reads
-// from stdout. If the server can't start, logs the error and returns
-// undefined, since nothing else can drive the bridge.
 export function startControlHttp(control: ControlCalls, logger: Logger, feed: Feed, token = randomBytes(16).toString("hex")): Promise<ControlHttp | undefined> {
 	const routes = controlRoutes(control, feed);
 	let port = 0;
-	// A call that throws gets 500, and the bridge keeps serving.
 	const server = createServer((req, res) => void handle(req, res, port, token, routes).catch((error: unknown) => {
 		logger.error("control_request_failed", `The control API couldn't answer ${req.method} ${req.url}: ${String(error)}`, { reason: String(error) });
 		sendJson(res, 500, { errors: [String(error)] });

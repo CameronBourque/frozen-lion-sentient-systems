@@ -1,5 +1,4 @@
-// Tests for control/runs.ts: runs start and stop against the fake game, with
-// the end-turn-only runner, so no model is called.
+// Tests: docs/design/core/bridge-window/control/runs.md
 
 import fs from "node:fs";
 import os from "node:os";
@@ -46,9 +45,7 @@ afterEach(() => {
 	fs.rmSync(root, { recursive: true, force: true, maxRetries: 3 });
 });
 
-// The real providers, with an OpenAI API key mode that is always ready, lists
-// model-a, and plays with the runner, the end-turn-only runner if none is
-// given.
+// OpenAI's API key mode is always ready and lists model-a.
 function readyOpenAi(runner: AgentRunner = endTurnOnlyRunner()): ProviderDef[] {
 	return realProviders().map(({ name, modes }) => ({
 		name,
@@ -102,10 +99,7 @@ function fakeMcp(): { startMcp: StartMcp; close: ReturnType<typeof vi.fn> } {
 	return { startMcp: () => Promise.resolve({ ok: true, http: { url: MCP_URL, close } }), close };
 }
 
-// A control whose exit is a mock, and that exits after each stop unless the
-// options say not to. Its front end is attached, and it starts on the
-// built-in agent, unless the options say not to. turnCount is the config
-// file's.
+// Exits after each stop and starts on the built-in agent, unless told not to.
 function control(options: Options = {}): { control: ReturnType<typeof createControl>; exit: ReturnType<typeof vi.fn>; context: ControlContext } {
 	const { config: given = configWithKeys({}), connection = "agent", endTurnOnly = true, turnCount, providers = readyOpenAi(), facts = NO_FACTS, exitAfterStop = true, ready = true, startMcp = fakeMcp().startMcp } = options;
 	const config = turnCount === undefined ? given : { ...given, limits: { ...given.limits, turnsPerSession: turnCount } };
@@ -207,8 +201,7 @@ test("a run stops at the config file's turn count, once, and reports what it spe
 	expect(warn).toHaveBeenCalledWith("stopped", "Stopped the run: The session played its turn count of 1. The run spent 0 tokens", { reason: "The session played its turn count of 1", tokens: 0, cost: 0 });
 });
 
-// Answers the stash calls for the game turn given, which the next turn
-// signal names.
+// The next turn signal names this game turn.
 function onTurn(turn: number): CoreEvent {
 	answerStash(game, { "SentientSystems_GetState(3)": { ...MINIMAL_STATE, turn }, [FORCED_END]: { ok: true } });
 
@@ -294,8 +287,7 @@ test("a run stops when a turn stops it", async () => {
 	expect(warn).toHaveBeenCalledWith("stopped", expect.stringContaining("A turn stopped the run"), expect.anything());
 });
 
-// The limit is set while the turn reads the game's state, before its first
-// model call.
+// The limit is set before the turn's first model call.
 test("a spending limit set during a run stops it at the next model call, and writes no config file", async () => {
 	answerStash(game, { "SentientSystems_GetState(3)": MINIMAL_STATE, "SentientSystems_EndTurn(3, false)": { ok: true } });
 
@@ -1052,8 +1044,7 @@ describe("status", () => {
 });
 
 describe("applySetup", () => {
-	// A bridge that stays open, with a config file that holds model-z, and
-	// facts that wait for release, so a test can act during the check.
+	// The facts wait for release, so a test can act during the check.
 	function setUp(): { runs: ReturnType<typeof createControl>; context: ControlContext; file: string; release: () => void } {
 		let release: () => void = () => undefined;
 		const held = new Promise<FactsResult>((resolve) => {
@@ -1197,9 +1188,7 @@ describe("setLimits with save", () => {
 	});
 });
 
-// The providers of readyOpenAi, with an OpenAI plan sign-in that counts its
-// runs, records each keep it is set to, and returns the result once the test
-// answers.
+// The plan sign-in answers once the test does.
 function withPlanSignIn(result: SecretResult): { providers: ProviderDef[]; runs: () => number; keeps: boolean[]; answer: () => void } {
 	const keeps: boolean[] = [];
 	let runs = 0;
@@ -1411,8 +1400,7 @@ describe("modelOptions", () => {
 	});
 });
 
-// readyOpenAi, with the real key check for OpenAI's API key mode, so OpenAI
-// is ready only with a key.
+// OpenAI is ready only with a key.
 function keyedOpenAi(): ProviderDef[] {
 	const real = realProviders().find(({ name }) => name === "openai")?.modes["api-key"] as CallModeSupport;
 

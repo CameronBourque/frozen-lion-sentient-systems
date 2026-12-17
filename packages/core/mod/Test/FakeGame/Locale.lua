@@ -1,12 +1,10 @@
--- Locale. Fakes Locale.Lookup, which returns a key with no text as it is,
--- Locale.HasTextKey, and Locale.ToUpper.
+-- Fakes Locale.Lookup, which returns a key with no text as it is.
 
 return function(env, world, ctx)
 	local text = world.text or {}
 
 	env.Locale = {
-		-- With arguments, the text is followed by them in parentheses, so a
-		-- test can check them.
+		-- Arguments follow the text in parentheses, so a test can check them.
 		Lookup = function(key, ...)
 			local arguments = { ... }
 

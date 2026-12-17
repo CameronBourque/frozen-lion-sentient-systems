@@ -1,8 +1,6 @@
--- The order that adds production to a city's item for a build charge. The units
--- file loads this file. The calls are in docs/findings/actions/.
+-- Add production: docs/design/core/mod/actions/unit-jobs.md
 
--- The commands, by the kind of item they add to. UnitCommandTypes lacks the
--- building one, so each hash comes from GameInfo.UnitCommands.
+-- UnitCommandTypes lacks the building one, so use GameInfo's hashes.
 local COMMANDS = {
 	"UNITCOMMAND_BUILDING_PRODUCTION",
 	"UNITCOMMAND_DISTRICT_PRODUCTION",
@@ -10,8 +8,6 @@ local COMMANDS = {
 	"UNITCOMMAND_PROJECT_PRODUCTION",
 }
 
--- Returns the name of what the city is producing and its hash, or nil when it
--- builds nothing.
 local function GetProducedItem(city)
 	local hash = city:GetBuildQueue():GetCurrentProductionTypeHash()
 
@@ -26,9 +22,7 @@ local function GetProducedItem(city)
 	return nil
 end
 
--- Returns why the unit can't add production. The game gives no reasons, so the
--- unit, its moves, and its tile are checked in turn. A district or a wonder
--- takes a unit on its own tile, and a building or a project, one in the city.
+-- The game gives no reasons, so unit, moves, and tile are checked.
 local function GetFailure(unit)
 	if not SentientSystems_IsBuilder(GameInfo.Units[unit:GetUnitType()]) then
 		return "This kind of unit can't add production."
@@ -63,8 +57,7 @@ local function GetFailure(unit)
 	return cityName .. " is building " .. production .. ", and this unit can't add production to it."
 end
 
--- The game allows at most one of the commands for a unit at a time, and each
--- is requested with no parameters.
+-- At most one command is allowed at a time, with no parameters.
 SentientSystems_AddUnitAction("add_production", function(_, unit)
 	for _, name in ipairs(COMMANDS) do
 		local hash = GameInfo.UnitCommands[name].Hash

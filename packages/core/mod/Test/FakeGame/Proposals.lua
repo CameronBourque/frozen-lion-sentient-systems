@@ -1,6 +1,4 @@
--- Deals that other players put to a player. Fakes a player's proposals, the
--- items of each, and the answers to them and the sessions a player asks for,
--- which go in env.requests.
+-- Fakes proposals, their items, and answers, kept in env.requests.
 
 local AGREEMENTS = {
 	ALLIANCE = 1764885355,
@@ -144,8 +142,7 @@ return function(env, world, ctx)
 		return deal
 	end
 
-	-- The outgoing deal, which the peace action fills. Each item goes in
-	-- env.requests, with what the action sets on it.
+	-- The peace action fills it.
 	local function OutgoingDeal()
 		local deal = {}
 
@@ -193,8 +190,6 @@ return function(env, world, ctx)
 		env.requests[#env.requests + 1] = { send = { action, playerID, otherID } }
 	end
 
-	-- The sessions open for each player, by the other player's ID: one for
-	-- each proposal, and one for each session the player asks for.
 	local sessions, requested = {}, {}
 
 	env.DiplomacyManager = {

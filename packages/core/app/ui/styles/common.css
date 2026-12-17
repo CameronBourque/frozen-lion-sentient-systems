@@ -1,6 +1,4 @@
-/* The bridge window's look: the dark blue and gold of the spike, system fonts,
-   and the parts every view shares. docs/design/core/bridge-window/README.md
-   has the design. */
+/* Look and shared parts: docs/design/core/bridge-window/README.md */
 
 :root {
 	color-scheme: dark;
@@ -31,8 +29,7 @@ body {
 	outline: none;
 }
 
-/* The panes: the sidebar, when it shows, and the feed, which scrolls on its
-   own. The sliver sits over the feed's left edge. */
+/* The sliver sits over the feed's left edge. */
 #panes {
 	position: relative;
 	display: flex;
@@ -40,8 +37,7 @@ body {
 	min-height: 0;
 }
 
-/* Each list or frame that scrolls, such as the sidebar at the window's
-   smallest height, gets a thin bar in the window's colors. */
+/* A thin bar in the window's colors for anything that scrolls. */
 * {
 	scrollbar-width: thin;
 	scrollbar-color: rgb(154 163 181 / 40%) transparent;
@@ -75,8 +71,7 @@ button:disabled {
 	cursor: default;
 }
 
-/* Why the bridge refused a call, beside its button, and a refused value's
-   message under its field. */
+/* A refusal beside its button, and a refused value under its field. */
 .refusal,
 .field-error {
 	margin: 0;

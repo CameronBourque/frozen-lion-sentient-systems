@@ -10,8 +10,6 @@ local CAPTURED = { id = 131073, name = "Caguana", x = 47, y = 40, population = 1
 local REBELLED = { id = 589832, name = "Stockholm", x = 47, y = 27, population = 1 }
 local NO_CITY = "You have no city to decide. The cityFates choice lists one once you capture a city or one rebels to join you."
 
--- Returns an environment with the actions loaded, where player 0's data is
--- given, and players 1 and 2 have a city each.
 local function Load(player)
 	local env = Game.new()
 

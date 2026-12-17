@@ -8,7 +8,7 @@ How the core mod runs the actions that set and queue the tech and the civic in r
 
 The tech or civic is a `type` from the `techs` or `civics` choice, or from the tech or civic tree, such as `TECH_MINING`. Without `append` the path replaces the queue. With `append` it goes to the end, as a shift-click does, and the game skips what is queued already.
 
-Both are one-line wrappers around one action, `ChooseResearch`. It reads the kind's calls from `SENTIENTSYSTEMS_RESEARCH_KINDS` in `Scripts/SentientSystemsCore_Research.lua`, the table that the research choices and the research trees read too.
+Both are one-line wrappers around one shared action. It reads the kind's calls from `SENTIENTSYSTEMS_RESEARCH_KINDS` in `Scripts/SentientSystemsCore_Research.lua`, the table that the research choices and the research trees read too.
 
 The game takes a request for any tech or civic, even out of order, so the action always sends the path from `GetResearchPath` or `GetCivicPath`. See [research.md](../../../../findings/actions/research.md).
 

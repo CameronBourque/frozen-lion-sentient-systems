@@ -52,8 +52,7 @@ describe("SentientSystems_EncodeJson", function()
 		assert.equal("\"Kraków\"", Encode("Kraków"))
 	end)
 
-	-- The game's Lua counts these bytes as control characters, and each is the
-	-- last byte of a character such as ā or í.
+	-- Each byte ends a character such as ā or í: docs/findings/lua/patterns.md
 	it("passes UTF-8 text through whose bytes the game's locale calls control characters", function()
 		assert.equal("\"Kamāl ud-Dīn Behzād, Bogotá\"", Encode("Kamāl ud-Dīn Behzād, Bogotá"))
 		assert.equal("\"\129\141\143\144\157\173\"", Encode("\129\141\143\144\157\173"))
@@ -152,8 +151,6 @@ describe("SentientSystems_CutText", function()
 	end)
 end)
 
--- Stashes text, reads every piece the way the bridge does, and returns the
--- count and the pieces.
 local function StashAndRead(text)
 	local count = env.SentientSystems_Stash(text)
 	local pieces = {}
@@ -207,8 +204,7 @@ describe("SentientSystems_Stash", function()
 	end)
 
 	it("never ends a piece inside a UTF-8 character", function()
-		-- "é" is 2 bytes, 195 and 169, at bytes 1,000,000 and 1,000,001, across
-		-- the cut.
+		-- "é", bytes 195 and 169, falls at bytes 1,000,000 and 1,000,001.
 		local count, pieces = StashAndRead(string.rep("a", 999999) .. "é" .. "b")
 
 		assert.equal(2, count)

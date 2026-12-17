@@ -1,6 +1,4 @@
-// The schema for the sessions section of the state: the leader screens other
-// players have opened with the player, other than deals, as the leader screen
-// shows them.
+// Schema: docs/findings/state/diplomacy.md
 
 import { z } from "zod";
 

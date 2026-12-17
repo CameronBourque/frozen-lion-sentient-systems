@@ -1,11 +1,8 @@
--- The governors section, as the Governors panel shows it. Follows Refresh and
--- AddGovernorAppointed in GovernorPanel.lua, GetGovernorStatus in
--- GovernorSupport.lua. Shape: bridge/src/state/governors.ts.
+-- Governors, as GovernorPanel.lua: docs/findings/state/governors.md
 
 SentientSystems_Include("SentientSystemsCore_Governors")
 
--- Returns the promotions an appointed governor has, by type, in the order the
--- panel lists them. See AddGovernorAppointed in GovernorPanel.lua.
+-- As AddGovernorAppointed in GovernorPanel.lua.
 local function GetHeldPromotions(governor, definition)
 	local promotions = {}
 
@@ -18,10 +15,7 @@ local function GetHeldPromotions(governor, definition)
 	return promotions
 end
 
--- Returns one appointed governor. A Secret Society has neither loyalty nor
--- turns, as its card shows no stats. See GetGovernorStatus in
--- GovernorSupport.lua, AddGovernorInstance in GovernorAssignmentChooser.lua,
--- and AddSecretGovernorAppointed in GovernorPanel.lua.
+-- A Secret Society has no loyalty or turns, as its card shows no stats.
 local function GetAppointedGovernor(governor)
 	local definition = GameInfo.Governors[governor:GetType()]
 	local city = governor:GetAssignedCity()
@@ -50,8 +44,7 @@ local function GetAppointedGovernor(governor)
 	return entry
 end
 
--- Returns the governors section, or nil without Rise and Fall, whose players
--- have no GetGovernors. See Refresh in GovernorPanel.lua.
+-- Nil without Rise and Fall, whose players have no GetGovernors.
 function SentientSystems_GetGovernorState(player)
 	if player.GetGovernors == nil then
 		return nil

@@ -1,5 +1,4 @@
-// Tests for agents/turn-clock.ts: the time left in a turn, the abort once it is
-// up, and a clock that stands still while the run is paused.
+// Tests: docs/design/agents/turn-loop/stopping.md
 
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { runPause } from "../../src/agents/pause.js";

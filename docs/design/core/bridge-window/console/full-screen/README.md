@@ -10,9 +10,9 @@ How the full-screen console fills the terminal: a header at the top, a pane of l
 
 ## Screen
 
-`statusScreen` in `src/control/console/console.ts` gives both renderers the status's part of the screen: the [status summary](../../control/status-summary.md) and a label for each key that acts. Each renderer lays out its header from the summary.
+`src/control/console/console.ts` gives both renderers the status's part of the screen: the [status summary](../../control/status-summary.md) and a label for each key that acts. Each renderer lays out its header from the summary.
 
-`lineHeader` writes the line console's status line and spend line, which it prints as [keys.md](../keys.md#status-line-and-keys) shows, with the keys on one line.
+The line console prints its status line and spend line as [keys.md](../keys.md#status-line-and-keys) shows, with the keys on one line.
 
 The full-screen console draws the screen from top to bottom:
 

@@ -1,5 +1,4 @@
--- The emergencies a player faces. Fakes the game's GetEmergencyInfoTable and
--- GetNextBlockingEmergency.
+-- Fakes GetEmergencyInfoTable and GetNextBlockingEmergency.
 
 return function(env, world, ctx)
 	local indexes = ctx.indexes
@@ -8,8 +7,6 @@ return function(env, world, ctx)
 	env.GameInfo.Emergencies_XP2 = {}
 	ctx.AddBlockerType("ENDTURN_BLOCKING_EMERGENCY_NEEDS_ATTENTION", 1215684002)
 
-	-- Each emergency gets rows in the tables the popup reads, by its GameInfo
-	-- index.
 	for _, data in pairs(world.players or {}) do
 		for _, emergency in ipairs(data.emergencies or {}) do
 			ctx.AddRow("EmergencyAlliances", "EmergencyType", emergency.type)
@@ -17,9 +14,7 @@ return function(env, world, ctx)
 		end
 	end
 
-	-- A player's emergency entries, and the next one waiting, from
-	-- data.emergencies. The game's table holds the emergency type as an index,
-	-- and each list defaults to an empty one.
+	-- The game's table holds the emergency type as an index.
 	env.Game.GetEmergencyManager = function()
 		return {
 			GetEmergencyInfoTable = function(_, playerID)

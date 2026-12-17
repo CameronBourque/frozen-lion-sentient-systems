@@ -25,11 +25,7 @@ end
 local WRITING = "GREATWORKOBJECT_WRITING"
 local ARTIFACT = "GREATWORKOBJECT_ARTIFACT"
 
--- Player 0 has two cities. Home has an amphitheater with a writing work and an
--- empty writing slot, and a broadcast center with a music slot. Capital has a
--- great library with a writing work and an art museum with a new sculpture, and
--- a partial artifact museum. Home also has a full artifact museum and a palace
--- with a music work.
+-- Two cities with filled, empty, new, partial, and full slots.
 local function Load()
 	local env = Game.new()
 	local function city(id, x, buildings)
@@ -76,8 +72,6 @@ local function Load()
 	return env
 end
 
--- Returns the game's index of the work in the building at the slot, as the
--- fake game numbers them.
 local function IndexOf(env, building, slot)
 	return env.GameInfo.Buildings[building].Index * 100 + slot
 end

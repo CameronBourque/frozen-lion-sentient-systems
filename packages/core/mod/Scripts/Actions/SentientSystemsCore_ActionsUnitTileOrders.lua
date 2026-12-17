@@ -1,10 +1,6 @@
--- The runner for the orders that name a tile. The units file loads it first,
--- and each order file passes its orders to SentientSystems_AddTileOrders. The
--- calls are in docs/findings/actions/.
+-- Tile orders runner: docs/design/core/mod/actions/units.md
 
--- Returns the tiles the game lists for the order, each as x and y. An order
--- with marked set lists only the tiles the game marks as a target, as the UI's
--- range display does.
+-- marked lists only the tiles marked as targets, as the range display.
 local function GetTiles(unit, order)
 	local targets, indexes
 
@@ -29,8 +25,7 @@ local function GetTiles(unit, order)
 	return tiles
 end
 
--- Requests the order for x, y, and returns whether the game started it. The UI
--- checks the order with the tile, and a command takes it as the third argument.
+-- The UI checks with the tile, which a command takes as third argument.
 local function Start(unit, order, x, y)
 	if order.operation ~= nil then
 		local parameters = SentientSystems_GetTileParams(UnitOperationTypes, x, y)
@@ -57,8 +52,6 @@ local function Start(unit, order, x, y)
 	return true
 end
 
--- Returns why the tile isn't one the order can take, with the nearest tiles
--- that are.
 local function GetNotListedReason(unit, order, tiles)
 	local ux, uy = unit:GetX(), unit:GetY()
 
@@ -69,8 +62,7 @@ local function GetNotListedReason(unit, order, tiles)
 	return "That tile isn't one the unit can " .. order.verb .. " " .. order.prep .. ". The nearest that are " .. SentientSystems_ListTiles(tiles) .. "."
 end
 
--- Requests the order for x, y, or returns why it can't start. The game gives no
--- reasons, so the kind, the moves, and the listed tiles are checked in turn.
+-- The game gives no reasons, so kind, moves, and tiles are checked.
 local function Run(unit, order, x, y)
 	local offMap = SentientSystems_GetOffMapFailure(x, y)
 
@@ -105,11 +97,7 @@ local function Run(unit, order, x, y)
 	return GetNotListedReason(unit, order, tiles)
 end
 
--- Registers the orders, by action name. Each is a unit operation (operation) or
--- a unit command (command), and its fields finish the reasons: verb, prep, and
--- noun say what the unit does, kind says whether the unit could ever do it,
--- moves whether it needs moves left, and none is the reason when the game lists
--- no tile.
+-- none is the reason when the game lists no tile.
 function SentientSystems_AddTileOrders(orders)
 	for action, order in pairs(orders) do
 		SentientSystems_AddUnitAction(action, function(_, unit, x, y)

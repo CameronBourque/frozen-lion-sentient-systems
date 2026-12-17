@@ -1,5 +1,4 @@
--- The metrics: numbers about every major player, met or not, for the game
--- review. The agent never reads them. Shape: bridge/src/metrics/metrics.ts.
+-- Metrics: docs/design/evaluation/metrics-line.md
 
 include("SentientSystemsCore_Common")
 SentientSystems_Include("SentientSystemsCore_Json")
@@ -9,8 +8,6 @@ SentientSystems_Include("SentientSystemsCore_MetricsEmpire")
 SentientSystems_Include("SentientSystemsCore_MetricsEra")
 SentientSystems_Include("SentientSystemsCore_MetricsVictories")
 
--- Returns a player's points in each scoring category that adds to the score,
--- by the category's type.
 local function GetCategoryScores(player)
 	local scores = {}
 
@@ -21,9 +18,6 @@ local function GetCategoryScores(player)
 	return scores
 end
 
--- Returns the metrics of each living major player as JSON, in ID order. The
--- bridge reads it through the stash, as
--- SentientSystems_Stash(SentientSystems_GetMetrics()).
 function SentientSystems_GetMetrics()
 	local players = {}
 	local holders = SentientSystems_GetCapitalHolders()

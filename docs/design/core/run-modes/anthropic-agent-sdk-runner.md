@@ -20,7 +20,7 @@ The SDK's `total_cost_usd` is an estimate at API prices, not what a plan costs, 
 
 ## Tools
 
-Each turn serves the agent's tools as the **SDK MCP server**, over HTTP on a free loopback port, with `startMcpHttp`, and closes it when the turn ends. It is apart from the [MCP server](../mcp-server/README.md) that the user connects to. The SDK connects to it as an `http` server, as the [tools check](../../../findings/plan-access/anthropic.md#question-1) did.
+Each turn serves the agent's tools as the **SDK MCP server**, over HTTP on a free loopback port, and closes it when the turn ends. It is apart from the [MCP server](../mcp-server/README.md) that the user connects to. The SDK connects to it as an `http` server, as the [tools check](../../../findings/plan-access/anthropic.md#question-1) did.
 
 The SDK's in-process `sdk` server type needs version 1 of the MCP SDK, and the bridge uses version 2. `query()` itself loads without version 1. npm still installs it, as a peer of the Agent SDK, but no bridge code loads it.
 
@@ -34,7 +34,7 @@ The log never copies the SDK's field. The label never holds the key, but CodeQL'
 
 ## Hooks
 
-The hooks are adapters. They play each call through the `beforeStep` and `afterCall` steps that every [runner](../../agents/turn-loop/README.md#runners) shares, on a `TurnRun` from `startRun`, so the logs and the limits match the bridge's own loop:
+The hooks are adapters. They play each call through the `beforeStep` and `afterCall` steps that every [runner](../../agents/turn-loop/README.md#runners) shares, so the logs and the limits match the bridge's own loop:
 
 - **`PreToolUse`** calls `beforeStep`, which waits while the run is paused, and ends the run after an abort and denies the call. Otherwise it allows each of the bridge's tools and denies any other.
 

@@ -1,5 +1,4 @@
-// Tests for evaluation/report.ts, with each game's log and metrics files
-// written to a temporary folder.
+// Tests: docs/design/evaluation/skill-measure.md
 
 import fs from "node:fs";
 import os from "node:os";
@@ -22,8 +21,7 @@ function turns(last: number, perTurn: (turn: number) => GameRecord[] = () => [])
 	return Array.from({ length: last }, (_, index) => [...perTurn(index + 1), ended(index + 1)]).flat();
 }
 
-// The metrics lines of a start write where the agent, player 3, has score and
-// the other player 60.
+// The agent, player 3, has score, and the other player 60.
 function start(turn: number, score: number): string[] {
 	return [metricsLine(turn, 3, score), metricsLine(turn, 0, 60)];
 }
@@ -41,10 +39,7 @@ describe("writeReport", () => {
 		fs.rmSync(folder, { recursive: true, force: true, maxRetries: 3 });
 	});
 
-	// Writes the game's log file, with any extra lines at its end, and its
-	// metrics file when it has metrics lines.
 	function writeGame(records: GameRecord[], metrics: string[] = [], extra: string[] = []): void {
-		// Each record's fields are the ones its event logs.
 		const logged = records.map(({ event, ...fields }) => logLine(event as LogEventName, fields as never));
 
 		fs.writeFileSync(logFile, lines(...logged, ...extra));
@@ -54,8 +49,6 @@ describe("writeReport", () => {
 		}
 	}
 
-	// Writes the report of the paths, the game's log file unless paths names
-	// others, and reads back its JSON and Markdown.
 	function report(paths = [logFile]): { json: Report; markdown: string } {
 		const result = writeReport(paths);
 

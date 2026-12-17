@@ -1,11 +1,9 @@
-// Builds an agent's prompt: the system prompt once per agent, and a turn
-// message each turn. docs/design/agents/prompt.md has the design.
+// Prompt: docs/design/agents/prompt.md
 
 import type { Knowledge } from "../knowledge.js";
 import type { DecisionRecord, JournalEntry, Memory } from "../memory/store.js";
 import { type State, modelState } from "../state/state.js";
 
-// The names of an agent's personality and sweat level files, without ".md".
 export interface AgentProfile {
 	personality: string;
 	sweatLevel: string;
@@ -14,10 +12,7 @@ export interface AgentProfile {
 // Until the setup screen has its dropdowns, every agent plays this way.
 export const DEFAULT_PROFILE: AgentProfile = { personality: "neutral", sweatLevel: "balanced" };
 
-// What a turn message is built from. journalEntries is the config file's cap
-// on the newest entries it holds. again is true when the game cancelled the
-// end of the turn and started it again. answer is true for an answer turn,
-// when a leader screen waits on the agent outside its turn.
+// journalEntries is the config file's cap on the newest entries.
 export interface TurnInput {
 	state: State;
 	memory: Memory;
@@ -26,21 +21,17 @@ export interface TurnInput {
 	answer?: boolean;
 }
 
-// An answer turn has no end turn and no blockers, so it ends once nothing
-// waits. The core mod refuses every other action while a screen waits.
+// The core mod refuses every other action while a screen waits.
 const ANSWER = [
 	"It isn't your turn: you ended it, and the other players are taking theirs. Another leader is waiting for your answer, and the game waits with them.",
 	"Answer each leader screen in the sessions section with respond_to_session, and each deal in the proposals section with respond_to_deal.",
 	"No other action works until then, and there is no end_turn to call. Once nothing waits, the other players go on.",
 ].join(" ");
 
-// A model can't tell a turn started again from the next one, and counts every
-// later turn one too high. docs/findings/agent-runs/claude-code-gate.md has the
-// run.
+// Finding: docs/findings/agent-runs/claude-code-gate.md
 const AGAIN = "The game cancelled your end turn, so this is still the same turn. Something changed after you ended it, such as a queued move that stopped short. Resolve the blockers below, and call end_turn again.";
 
-// The turn message's parts, in order. A part with nothing to say returns
-// undefined, and the message leaves it out.
+// A part with nothing to say returns undefined and is left out.
 const TURN_PARTS: ((input: TurnInput) => string | undefined)[] = [
 	({ state, again, answer }) => `# Turn ${state.turn}\n\n${answer === true ? ANSWER : again ? AGAIN : "It's your turn."}`,
 	({ memory }) => `## Your plan\n\n${memory.plan === "" ? "You have no plan yet. Make one with update_plan." : memory.plan}`,
@@ -50,12 +41,9 @@ const TURN_PARTS: ((input: TurnInput) => string | undefined)[] = [
 	({ state }) => `## State\n\n${stateText(state)}`,
 ];
 
-// The state fields that have parts of their own.
 const STATE_PARTS_SEPARATED = new Set(["turn", "blockers"]);
 
-// The knowledge files in order. It takes no state, so the system prompt stays
-// the same between turns and the provider's prompt cache keeps it. A name with
-// no file falls back to the default, so a typo doesn't stop the game.
+// No state, so the provider's prompt cache keeps it between turns.
 export function systemPrompt(knowledge: Knowledge, profile: AgentProfile): { text: string; warnings: string[] } {
 	const warnings: string[] = [];
 
@@ -78,8 +66,6 @@ export function turnMessage(input: TurnInput): string {
 	return TURN_PARTS.flatMap((part) => part(input) ?? []).join("\n\n");
 }
 
-// The records from the agent's last turn before this one that have no result
-// yet. docs/design/agents/turn-loop/decision-records.md has the design.
 function decisionsText(decisions: DecisionRecord[], turn: number): string | undefined {
 	const lastTurn = Math.max(-1, ...decisions.filter((record) => record.turn < turn).map((record) => record.turn));
 	const open = decisions.filter((record) => record.turn === lastTurn && record.result === undefined);
@@ -93,7 +79,6 @@ function decisionsText(decisions: DecisionRecord[], turn: number): string | unde
 	return `## Last turn's decisions\n\nRecord the short-term result of each with record_result and its id.\n\n${lines.join("\n")}`;
 }
 
-// The newest entries, oldest first, so they read in the order they happened.
 function journalText(journal: JournalEntry[], cap: number): string {
 	const newest = cap === 0 ? [] : journal.slice(-cap);
 
@@ -116,7 +101,6 @@ function blockersText(blockers: State["blockers"]): string {
 	return lines.length > 0 ? lines.join("\n") : "None. End the turn when your other actions are done.";
 }
 
-// The state as get_state returns it, without the fields that have parts.
 function stateText(state: State): string {
 	return JSON.stringify(Object.fromEntries(Object.entries(modelState(state)).filter(([field]) => !STATE_PARTS_SEPARATED.has(field))));
 }

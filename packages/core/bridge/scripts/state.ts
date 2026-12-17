@@ -1,6 +1,4 @@
-// Prints one player's state, choices, and trees as the agent will see them,
-// with their sizes in bytes. Run it with `npm run state`, with a game loaded.
-// Exits with code 1 if any can't be read.
+// npm run state: docs/design/core/bridge/toolchain.md
 
 import { readChoices } from "../src/choices/choices.js";
 import { localPlayer, type PlayerResult } from "../src/mcp/player.js";
@@ -11,16 +9,13 @@ import { TunerClient } from "../src/tuner/client.js";
 
 const client = new TunerClient({});
 
-// Returns the player in the argument, or the local player, the human at the
-// screen, or an error.
+// The local player is the human at the screen.
 function pickPlayer(): Promise<PlayerResult> {
 	const argument = process.argv[2];
 
 	return argument === undefined ? localPlayer(client)() : Promise.resolve({ ok: true, playerID: Number(argument) });
 }
 
-// Reads the state, the choices, and the trees, and prints each with its size,
-// or its error.
 async function main(): Promise<void> {
 	const player = await pickPlayer();
 

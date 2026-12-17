@@ -1,13 +1,10 @@
-// The current game's newest log records, which the bridge window shows, in
-// its lists, and the pages of older records from the log files that hold them.
-// docs/design/core/bridge-window/page/feed/lists.md has the feed.
+// Feed: docs/design/core/bridge-window/page/feed/lists.md
 
 import path from "node:path";
 import type { Logger, RecordPlace } from "../log.js";
 import { FEED_LIST_NAMES, FEED_SIZE, type FeedEntry, type FeedListName, type FeedLists, type FeedPage, feedListOf, type RecordCursor } from "./feed-lists.js";
 import { readBefore } from "./feed-pages.js";
 
-// A feed event replaces every list, and a log event adds a record to one.
 export type FeedEvent =
 	| { type: "feed" } & FeedLists
 	| { type: "log" } & FeedEntry;
@@ -22,10 +19,6 @@ export type PageResult =
 	| { ok: true; page: FeedPage }
 	| { ok: false; errors: string[] };
 
-// lists gives a copy of each list, oldest first. page reads the records of a
-// list before a cursor from the current game's log files. startGame empties
-// the lists and the files. listen calls the listener with each event from then
-// on, and returns a call that stops it.
 export interface Feed {
 	lists(): FeedLists;
 	page(request: PageRequest): Promise<PageResult>;
@@ -33,17 +26,14 @@ export interface Feed {
 	listen(listener: (event: FeedEvent) => void): () => void;
 }
 
-// The page sees a file's name, not its path, so it can only name a file that
-// the feed lists, and the path's folders stay in the bridge.
+// The page sees a file's name, not its path, so it reads no other file.
 const cursorOf = ({ path: file, offset }: RecordPlace): RecordCursor => ({ file: path.basename(file), offset });
 
 const listsOf = (entries: (name: FeedListName) => FeedEntry[]): FeedLists => Object.fromEntries(FEED_LIST_NAMES.map((name) => [name, entries(name)])) as FeedLists;
 
-// Takes each record the logger writes from now on, so create it before the
-// first record of the launch.
+// Create it before the launch's first record, which it takes.
 export function createFeed(logger: Pick<Logger, "onRecord">, size = FEED_SIZE): Feed {
 	let lists = listsOf(() => []);
-	// The current game's log files, by name, oldest first.
 	let files = new Map<string, string>();
 	const listeners = new Set<(event: FeedEvent) => void>();
 	const send = (event: FeedEvent): void => listeners.forEach((listener) => listener(event));
@@ -52,8 +42,7 @@ export function createFeed(logger: Pick<Logger, "onRecord">, size = FEED_SIZE): 
 		const list = lists[feedListOf(record)];
 		const cursor = place && cursorOf(place);
 
-		// A record outside a file is a gap in the files, so a page that read
-		// back past it would skip it. The pages end after the gap instead.
+		// A record in no file is a gap, so the pages end after it.
 		if (place === undefined) {
 			files = new Map();
 		} else if (!files.has(path.basename(place.path))) {

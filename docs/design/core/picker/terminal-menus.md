@@ -8,9 +8,9 @@ How a menu and a text question draw in the terminal and read its keys. Part of t
 
 A menu fits the rows its drawing gives it at each draw: `MENU_ROWS` in the line console, and the pane's height in the full screen. Every row shows when they fit under the heading.
 
-A longer list scrolls in a window, `windowSize`, with a more marker above it and below it. Each marker counts the rows out of sight that way, such as `↑ 3 rows above`, as the full screen's [count rows](../bridge-window/console/full-screen/log-pane.md) do. A marker with no rows that way is a blank row, so the menu keeps its height.
+A longer list scrolls in a window, with a more marker above it and below it. Each marker counts the rows out of sight that way, such as `↑ 3 rows above`, as the full screen's [count rows](../bridge-window/console/full-screen/log-pane.md) do. A marker with no rows that way is a blank row, so the menu keeps its height.
 
-- **Window.** `fitMenu` moves the window just far enough to show the selected row, and no further down than a full window, so a window that grows on a resize shows no blank rows.
+- **Window.** The menu moves the window just far enough to show the selected row, and no further down than a full window, so a window that grows on a resize shows no blank rows.
 - **Pages.** Page Up and Page Down move by the window of the last draw.
 
 A menu names the row that Esc returns as its back row, and its heading then names Esc:
@@ -35,7 +35,7 @@ While a menu asks, the line console's drawing holds the console's other lines, a
 
 `readKeys` turns the terminal's raw mode on the first time anything reads keys, and leaves it on, with stdin reading, until `closeKeys`. Each reader only adds and removes its listener on stdin.
 
-- **Ctrl+C.** Raw mode makes Ctrl+C a key, not a signal. A reader takes it as a cancel. When no reader listens, such as during a start's resync, the terminal passes it to its `interrupt`, which `processTerminal` takes. The bridge's `interrupt` stops the run and exits, as the [console](../bridge-window/console/keys.md#status-line-and-keys) says.
+- **Ctrl+C.** Raw mode makes Ctrl+C a key, not a signal. A reader takes it as a cancel. When no reader listens, such as during a start's resync, the terminal passes it to its `interrupt`. The bridge's `interrupt` stops the run and exits, as the [console](../bridge-window/console/keys.md#status-line-and-keys) says.
 - **Exit.** The bridge calls `closeKeys` on exit, so the terminal gets its mode back. `scripts/ask.ts` calls it once the picker ends, so the process exits by itself.
 
 ## Decisions

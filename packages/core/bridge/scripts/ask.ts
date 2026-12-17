@@ -1,6 +1,4 @@
-// Sends one prompt with one fake tool to the chosen model, and prints the tool
-// call, its tokens, and its cost. Run it with `npm run ask`, with no game.
-// Exits with code 1 if the model can't be called or calls no tool.
+// npm run ask: docs/design/core/bridge/toolchain.md
 
 import path from "node:path";
 import { isSea } from "node:sea";
@@ -18,8 +16,7 @@ import { resolveChoice } from "../src/model/setup.js";
 import { modelTarget } from "../src/model/target.js";
 import { logModelCall } from "../src/model/usage.js";
 
-// A question that only a tool call answers well, so a model that writes text
-// instead shows that tools don't reach it.
+// A model that writes text instead shows that tools don't reach it.
 const REQUEST: ModelRequest = {
 	system: "You are checking a connection to a game. Answer only by calling the tool.",
 	messages: [{ role: "user", content: "Name one civilization from Civilization VI, and report it with the tool." }],
@@ -34,7 +31,6 @@ const REQUEST: ModelRequest = {
 	}],
 };
 
-// The console lines, held while the picker asks.
 const output = consoleOutput();
 const logger = new Logger(undefined, undefined, output);
 
@@ -63,8 +59,7 @@ async function main(): Promise<void> {
 	const { mode, provider, id, effort } = config.model;
 	// Without a terminal, the saved model plays in its own run mode.
 	const saved: PickResult = { result: "kept", choice: { mode, provider, id, effort } };
-	// The script has no control layer, so it keeps and signs in to a plan
-	// directly.
+	// No control layer here, so the script handles the plan itself.
 	const planContext = { config, path: started.path, providers: offered, logger };
 	const signIn: PickerIo["signIn"] = (provider) => signInToPlan(planContext, provider);
 	const setKeepSignIn: PickerIo["setKeepSignIn"] = (keep) => keepPlanSignIn(planContext, keep);
@@ -83,8 +78,7 @@ async function main(): Promise<void> {
 
 	const chosen = ask === undefined ? saved : await pickModel(config, { ask, askText, setApiKey, providers: offered, listModels: lists.read, signIn, setKeepSignIn, warn: (text) => logger.warn("model_warning", text), debug: (event, text) => logger.debug(event, text) });
 
-	// The picker is the script's only question, so the process can exit once
-	// it ends.
+	// The picker is the only question, so the process can exit after it.
 	closeKeys(terminal);
 
 	if (chosen.result === "cancelled" || chosen.result === "interrupted") {

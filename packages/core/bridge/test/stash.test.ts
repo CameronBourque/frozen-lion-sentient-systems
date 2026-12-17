@@ -1,5 +1,4 @@
-// Tests for stash.ts, against a fake game that keeps one stash, as the core mod
-// does.
+// Tests: docs/design/core/mod/json.md
 
 import { beforeEach, describe, expect, test } from "vitest";
 import { z } from "zod";
@@ -17,9 +16,7 @@ describe("readStash", () => {
 		({ game, client } = await startGame());
 	});
 
-	// Each call's JSON, or an error for a call that fails in the game. A new
-	// stash replaces the last one, so a read that runs between another read's
-	// build and its piece takes that read's JSON.
+	// A read between another's build and piece takes that read's JSON.
 	function keepOneStash(calls: Record<string, string | Error>): void {
 		let stashed = "";
 

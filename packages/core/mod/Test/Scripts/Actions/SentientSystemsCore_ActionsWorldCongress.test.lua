@@ -9,10 +9,6 @@ local AID = { TypeName = "WC_EMERGENCY_REQUEST_AID", Name = "Aid Request", Descr
 local SESSION = { "ENDTURN_BLOCKING_WORLD_CONGRESS_SESSION" }
 local NO_SESSION = "There is no World Congress session to vote in. The worldCongress choice lists one while its session is up."
 
--- Returns an environment with the actions loaded, where player 0 has the
--- Favor given and the blockers given, the session blocker when missing, in a
--- Special Session with the Betrayal Emergency and an Aid Request on the floor.
--- Votes cost 0, 4, and 12 Favor for 1 to 3.
 local function Load(favor, blockers, inSession)
 	local env = Game.new()
 
@@ -25,8 +21,6 @@ local function Load(favor, blockers, inSession)
 	return env
 end
 
--- Returns a proposal vote request for player 0, then the submit request and
--- the end turn request.
 local function Requests(env, votes)
 	local P = env.PlayerOperations
 	local requests = {}
@@ -144,9 +138,6 @@ describe("SentientSystems_VoteInCongress in a regular session", function()
 	local PATRONAGE = { type = "WC_RES_PATRONAGE", hash = -1934671345, targetType = "GreatPersonClassType", targets = { "LOC_GREAT_GENERAL", "LOC_GREAT_SCIENTIST" } }
 	local TRADE = { type = "WC_RES_TRADE_TREATY", hash = -1283478990, targetType = "PlayerType", targets = { "0", "1", "2" } }
 
-	-- Returns an environment with the actions loaded, where player 0 has the
-	-- Favor given, in a regular session with two resolutions and the Betrayal
-	-- Emergency on the floor.
 	local function LoadRegular(favor)
 		local env = Game.new()
 
@@ -236,8 +227,6 @@ describe("SentientSystems_ProposeInCongress", function()
 	local AID_REQUEST = { TypeName = "WC_EMERGENCY_REQUEST_AID", Type = -789239900, Name = "Aid Request", Description = "Help.", Target = 0, cost = 30 }
 	local BACKSTAB = { TypeName = "WC_EMERGENCY_BACKSTAB", Type = -1, Name = "Betrayal Emergency", Description = "Punish.", Target = 10, cost = 40 }
 
-	-- Returns an environment with the actions loaded, where player 0 has the
-	-- Favor given, out of session with the proposals given, both by default.
 	local function LoadAvailable(favor, available, inSession)
 		local env = Game.new()
 
@@ -250,8 +239,6 @@ describe("SentientSystems_ProposeInCongress", function()
 		return env
 	end
 
-	-- Returns the requests for the proposals, each a target and a hash, then
-	-- the request that marks the congress as looked at.
 	local function Requests(env, proposals)
 		local P = env.PlayerOperations
 		local requests = {}

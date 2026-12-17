@@ -1,6 +1,4 @@
--- The top bar. Fakes a player's culture, tourism, favor, and trade routes.
--- FakeGame/Research.lua holds science, and Stores.lua and Income.lua gold and
--- faith.
+-- Fakes culture, tourism, favor, and trade route capacity.
 
 return function(env, world, ctx)
 	ctx.OnPlayer(function(player, data)

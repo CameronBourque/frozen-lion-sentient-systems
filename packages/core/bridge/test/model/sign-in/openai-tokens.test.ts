@@ -1,5 +1,4 @@
-// Tests for model/sign-in/openai-tokens.ts: the saved token, its refresh, and
-// what a refresh or a sign-in that isn't kept leaves in auth/openai.json.
+// Tests: docs/design/core/run-modes/subscription-token.md
 
 import fs from "node:fs";
 import os from "node:os";
@@ -53,7 +52,6 @@ function expiring(): typeof SAVED {
 	return { ...SAVED, tokens: { ...SAVED.tokens, expiresAt: NOW + 30_000 } };
 }
 
-// Answers each request with the next reply, and records the forms it got.
 // A reply that is a promise lets a test hold the request open.
 function fakePost(replies: (Response | Promise<Response>)[], forms: Record<string, string>[]): Post {
 	return (url, init) => {

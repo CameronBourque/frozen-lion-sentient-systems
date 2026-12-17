@@ -1,5 +1,4 @@
--- A city's growth. Fakes its food, housing, amenities, and loyalty. Without
--- loyalty the city has no GetCulturalIdentity, as without Rise and Fall.
+-- Fakes food, housing, amenities, and loyalty, if set.
 
 return function(env, world, ctx)
 	-- GameInfo.Happinesses, by index, as in the game.

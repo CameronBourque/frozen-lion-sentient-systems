@@ -14,7 +14,7 @@ The full screen keeps a view of the pane, since the line console leaves the scro
 The key reader passes PgUp, PgDn, Home, and End to the pane, as [keys.md](../keys.md#keys-and-focus) says, and they move the view:
 
 - PgUp puts the row above the pane's top row of lines at its bottom row of lines, so a page skips no row.
-- PgDn puts the row below the bottom row of lines at the top.
+- PgDn puts the row below the bottom row of lines at the top. A pane too short for count rows pages by its height.
 - Home puts the oldest line it keeps at the pane's top.
 - End follows the newest line.
 
@@ -22,11 +22,11 @@ A view that reaches the newest row follows again, so a scrolled-up view always h
 
 When the pane drops the line a view holds, the view holds the oldest line it keeps.
 
-A row at the pane's top counts the lines above it, such as `↑ 340 lines above`, and a row at its bottom counts the lines below, such as `↓ 12 lines below`. Each count stops at 999, and reads `999+` past it. `countText` in `src/model/menu.ts` gives the text, which a menu's more markers share.
+A row at the pane's top counts the lines above it, such as `↑ 340 lines above`, and a row at its bottom counts the lines below, such as `↓ 12 lines below`. Each count stops at 999, and reads `999+` past it. A menu's more markers share the text.
 
 A count row covers the pane's top or bottom row, and shows only when there are lines to count and a row of lines stays between the count rows. A line cut at the pane's edge counts as shown.
 
-The footer adds a label for each of the pane's keys after the status's keys, only while the keys act, as the key table's labels do. `PANE_LABELS` in `src/control/console/pane-view.ts` holds them:
+The footer adds a label for each of the pane's keys after the status's keys, only while the keys act, as the key table's labels do:
 
 - `[pgup/pgdn] Scroll` while the lines take more rows than the pane has without the labels, since lines that fit there need no scrolling,
 - `[home] Oldest` while rows are above the pane,

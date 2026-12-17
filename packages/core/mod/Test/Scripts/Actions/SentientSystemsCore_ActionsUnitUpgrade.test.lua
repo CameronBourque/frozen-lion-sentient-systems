@@ -17,8 +17,6 @@ local UNIT = {
 	},
 }
 
--- Returns an environment with the actions loaded into a fake game that has
--- player 0 with the unit, and the techs and civics player 0 has researched.
 local function Load(unit, researched)
 	local env = Game.new()
 	local options = {}

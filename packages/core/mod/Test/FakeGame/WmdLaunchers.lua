@@ -1,6 +1,4 @@
--- WMDs. Fakes the device rows, the stockpile, the strike checks and targets,
--- and fallout. world.wmds lists the devices, a player's wmds counts each, a
--- unit's wmdReady and a plot's siloReady launch, and a plot's fallout is turns.
+-- Fakes WMD rows, stockpile, strike checks and targets, and fallout.
 
 return function(env, world, ctx)
 	local AddRow, indexes, plots, PlotIndex = ctx.AddRow, ctx.indexes, ctx.plots, ctx.PlotIndex
@@ -71,8 +69,7 @@ return function(env, world, ctx)
 
 	local canStartOperation, getOperationTargets = env.UnitManager.CanStartOperation, env.UnitManager.GetOperationTargets
 
-	-- A unit can launch each device in its wmdReady, with its wmdRefusal as the
-	-- reasons for the rest. strikeBlocked refuses the request at a tile.
+	-- strikeBlocked refuses the request at a tile.
 	env.UnitManager.CanStartOperation = function(unit, operation, target, parameters, ...)
 		if operation ~= env.UnitOperationTypes.WMD_STRIKE then
 			return canStartOperation(unit, operation, target, parameters, ...)
@@ -97,8 +94,6 @@ return function(env, world, ctx)
 
 	local getCommandTargets, canStartCommand = env.CityManager.GetCommandTargets, env.CityManager.CanStartCommand
 
-	-- The silo at X0, Y0 can hit its plot's siloTargets with each device in its
-	-- siloReady, and nothing with the rest.
 	env.CityManager.GetCommandTargets = function(city, command, parameters)
 		if command ~= env.CityCommandTypes.WMD_STRIKE then
 			return getCommandTargets(city, command, parameters)

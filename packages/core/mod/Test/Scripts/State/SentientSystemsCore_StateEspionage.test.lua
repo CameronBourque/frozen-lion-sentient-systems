@@ -14,8 +14,6 @@ local function Spy(id, x, y, extra)
 	return { id = id, type = "UNIT_SPY", x = x, y = y, spy = spy }
 end
 
--- Returns the espionage section JSON for player 0, who has the data given, in a
--- world with a city of player 1 at 20, 10 that owns the tile 21, 10.
 local function EspionageWith(player, others, text)
 	local env = Game.new()
 	local words = { LOC_ESPIONAGE_LEVEL_1_NAME = "Recruit", LOC_ESPIONAGE_LEVEL_2_NAME = "Agent", LOC_UNITOPERATION_SPY_GAIN_SOURCES_DESCRIPTION = "Gain Sources" }

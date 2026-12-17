@@ -1,6 +1,4 @@
-// The MCP tools that read the game: the state, the choices, placement, the
-// trees, one city's trade routes, one great work's moves, and the
-// Civilopedia. Each description is written for the model.
+// Read tools: docs/design/core/mcp-server/tools.md
 
 import type { CallToolResult, McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
@@ -115,8 +113,7 @@ export function registerStateTools(server: McpServer, { client, player, logger }
 	}, ({ pageID, sectionID }) => logRead(logger, "read_civilopedia", { pageID, sectionID }, readFromGame(client, () => readCivilopedia(client, pageID, sectionID))));
 }
 
-// Logs each read with the bytes it returned, so a log shows how often the
-// agent reads and how much each read adds to the turn's conversation.
+// The bytes show how much each read adds to the turn's conversation.
 async function logRead(logger: Logger, tool: string, args: Record<string, unknown>, read: Promise<CallToolResult>): Promise<CallToolResult> {
 	const result = await read;
 	const bytes = result.content.filter((part) => part.type === "text").reduce((total, part) => total + Buffer.byteLength(part.text), 0);
@@ -132,7 +129,6 @@ async function readModelState(client: TunerClient, playerID: number): Promise<St
 	return read.ok ? { ...read, value: modelState(read.value) } : read;
 }
 
-// A page with an optional section, a section's pages, or the sections.
 function readCivilopedia(client: TunerClient, pageID?: string, sectionID?: string): ReturnType<typeof lookupPage | typeof lookupSection | typeof lookupSections> {
 	if (pageID !== undefined) {
 		return lookupPage(client, pageID, sectionID);

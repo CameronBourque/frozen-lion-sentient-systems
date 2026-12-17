@@ -1,10 +1,7 @@
--- A city's power. Fakes the Power tab's calls for a city with power set, which
--- has the usable and required power and the sources of each. Without it the
--- city's GetPower returns nil, as without Gathering Storm.
+-- Fakes the Power tab; without power set, GetPower returns nil.
 
 return function(_, _, ctx)
-	-- Returns the game's list of a breakdown: one table for each source, with
-	-- the text of the source as its only key.
+	-- One table per source, with the source's text as its only key.
 	local function Lines(sources)
 		local lines = {}
 

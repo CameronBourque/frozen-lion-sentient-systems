@@ -1,6 +1,4 @@
-// The schema for the envoy choice: the city-states the player can send envoys
-// to, as the City-States screen's send mode offers them. The core mod builds it
-// in Scripts/Choices/SentientSystemsCore_ChoicesEnvoys.lua.
+// Schema: docs/findings/choices/city-states.md
 
 import { z } from "zod";
 

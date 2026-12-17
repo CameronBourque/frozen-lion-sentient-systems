@@ -1,6 +1,4 @@
-// Tests for the subscription mode in model/providers/openai.ts: the token on
-// each request, the retry after a 401, and the request the plan accepts, with
-// a fake token store and a fake send.
+// Tests: docs/design/core/run-modes/subscription-token.md
 
 import { expect, test, vi } from "vitest";
 import { type ModelRequest, callModel } from "../../../src/model/client.js";
@@ -26,8 +24,7 @@ interface Sent {
 	body: Record<string, unknown>;
 }
 
-// A store whose secret hands out each token in turn, and whose refresh after
-// a refusal hands out the next. It records each keep it is given.
+// Each refresh after a refusal hands out the next token.
 function fakeTokens(tokens: string[], { signedIn = true, refreshError = "" } = {}): OpenAITokens & { refused: string[]; keeps: boolean[] } {
 	const refused: string[] = [];
 	const keeps: boolean[] = [];

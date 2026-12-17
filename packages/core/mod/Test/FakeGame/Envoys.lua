@@ -1,5 +1,4 @@
--- Envoys. Fakes a player's influence and a city-state's envoys, suzerain, and
--- quests. FakeGame/Players.lua and Resources.lua hold the rest of a city-state.
+-- Fakes influence and a city-state's envoys, suzerain, and quests.
 
 return function(env, world, ctx)
 	local AddRow, indexes = ctx.AddRow, ctx.indexes
@@ -40,8 +39,6 @@ return function(env, world, ctx)
 				GetTokensPerThreshold = function()
 					return influence.envoys or 1
 				end,
-				-- A city-state that can receive envoys, which the player has
-				-- met and isn't at war with.
 				CanGiveTokensToPlayer = function(_, otherID)
 					local other = env.Players[otherID]
 

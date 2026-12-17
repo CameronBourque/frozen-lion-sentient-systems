@@ -1,5 +1,4 @@
-// Reads where a city can place a district or wonder, with adjacency bonuses,
-// as the placement view shows it, through the stash in stash.ts.
+// Placement: docs/design/core/bridge/reads.md
 
 import { z } from "zod";
 import { luaCall } from "../lua.js";
@@ -7,7 +6,6 @@ import { POSITION, YIELDS } from "../schemas.js";
 import { readStash, type StashResult } from "../stash.js";
 import type { TunerClient } from "../tuner/client.js";
 
-// A tile where a district or a wonder can go.
 const TILE = z.object({
 	...POSITION.shape,
 	adjacency: YIELDS.optional().describe(

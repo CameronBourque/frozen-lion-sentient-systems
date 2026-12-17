@@ -9,6 +9,8 @@ Tests use fixed presets with a fixed map seed, so a rerun shows whether a change
 | Smoke test | Duel, Pangaea | One agent, one AI | Online, Settler | Map seed `1796629901`, game random seed `1796629900` | Barbarians off, 0 city-states, disaster intensity 0, autosave every turn |
 | MVP gate | Tiny, Pangaea | One agent, three AIs, 4 city-states | Online, Prince | Map seed `1796629911`, game random seed `1796629910` | Barbarians on, all victory types, Gathering Storm rules, no optional game modes, autosave every turn |
 
+The smoke test is a quick game that finds the bugs that stop a game, before the MVP gate costs a full one. The MVP gate is a full game with barbarians, disasters, and every victory type, which the game sets by default.
+
 Each preset is a file in `packages/core/bridge/presets/`, which `src/presets.ts` checks. Its `map` and `game` fields are keyed by the config IDs in [lua/front-end.md](../findings/lua/front-end.md#game-setup), and a field left out keeps the game's default. A game type, such as a map size, is written as its type name.
 
 `npm run preset -- <name>` sets up and starts the game from the main menu or the copyright screen, with no click.

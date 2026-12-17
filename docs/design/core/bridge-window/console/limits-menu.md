@@ -25,16 +25,16 @@ A session limit's question says "from now", since the value counts from when it 
 
 After the value, the menu asks **This session only**, **Save to the config file**, or **Back**, and passes the choice to `setLimits` as `save`, as [bridge-window/control/limits.md](../control/limits.md#save) says. Then the menu shows again on that row, with the new value.
 
-Esc or **Back** goes back to the status line, and the status lines print again below the menu.
+After each row, the menu shows again on the row last chosen. Esc or **Back** goes back to the status line, and the status lines print again below the menu.
 
-`showLimits` in `console.ts` [pauses](../../../agents/turn-loop/stopping.md#pause) a run that plays while the menu is open, so the run spends nothing while its limits change. It resumes the run when the menu closes, also after an error.
+The console [pauses](../../../agents/turn-loop/stopping.md#pause) a run that plays while the menu is open, so the run spends nothing while its limits change. It resumes the run when the menu closes, also after an error.
 
 - **A run paused before.** It resumes only a run it paused, so a run paused with Space stays paused, and a run that stopped while the menu was open stays stopped.
 - **Ctrl+C.** It quits with the run still paused, so the stop starts no step first.
-- **The status lines.** A resume prints them through its status change. Otherwise the console calls `show` on the view that `showStatus` returns, which prints them with no change.
+- **The status lines.** A resume prints them through its status change. Otherwise the console prints them with no change.
 
 - **Typed values.** Blank sets no limit. Commas and a leading `$` are dropped, so a value can be typed as the menu shows it. Other text goes to `setLimits` as a number, so text that isn't one is refused.
-- **Refused values.** The question asks again, with the limit's rule from `refusalText` above it, such as "Leave it blank for no limit, or write a whole number above 0." Esc goes back to the menu.
+- **Refused values.** The question asks again, with the limit's rule above it, such as "Leave it blank for no limit, or write a whole number above 0." Esc goes back to the menu.
 
   The menu keeps the save choice while it asks again, so it asks that once.
 - **Overrides.** A row with an override first asks **New value**, **Use config value**, or **Back**. **Use config value** calls `useConfigValue`.

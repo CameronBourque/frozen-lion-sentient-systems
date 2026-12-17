@@ -1,5 +1,4 @@
-// The schema for the cities section of the state. The core mod builds it in
-// Scripts/State/SentientSystemsCore_StateCities.lua.
+// Schema: docs/findings/state/city-details.md
 
 import { z } from "zod";
 import { POSITION, YIELDS } from "../schemas.js";

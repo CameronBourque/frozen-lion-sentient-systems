@@ -1,6 +1,4 @@
--- Builds one player's view of the game as JSON, from their own data and
--- visibility, never the screen. Each section has its own file here.
--- See docs/design/core/mod/state.md. Shapes: bridge/src/state/.
+-- State: docs/design/core/mod/state.md
 
 include("SentientSystemsCore_Common")
 SentientSystems_Include("SentientSystemsCore_Json")
@@ -30,9 +28,7 @@ SentientSystems_Include("SentientSystemsCore_StateSessions")
 SentientSystems_Include("SentientSystemsCore_StateScoreboard")
 SentientSystems_Include("SentientSystemsCore_StateVictories")
 
--- Returns the state of the player with ID playerID as JSON. Raises an error for
--- an ID with no player. The bridge reads it through the stash, as
--- SentientSystems_Stash(SentientSystems_GetState(playerID)).
+-- Raises an error for an ID with no player.
 function SentientSystems_GetState(playerID)
 	local player = SentientSystems_GetPlayer(playerID)
 

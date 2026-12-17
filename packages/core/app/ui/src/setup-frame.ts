@@ -1,13 +1,10 @@
-// The sidebar's Setup frame: the setup that the next start plays, and the
-// button that opens the setup form.
-// docs/design/core/bridge-window/page/frames.md has the design.
+// Setup frame: docs/design/core/bridge-window/page/frames.md
 
 import type { RunStatus } from "../../../bridge/src/control/runs.js";
 import { type SetupPart, summarize } from "../../../bridge/src/control/status-summary.js";
 import { actionButton } from "./action-button.js";
 import type { SidebarFrame } from "./sidebar.js";
 
-// The model's rows, each with its label, or the sentence that stands for them.
 function setupLines(setup: SetupPart): { label: string; value: string }[] | string {
 	if (setup.kind === "none") {
 		return "Not set up yet";
@@ -51,9 +48,6 @@ function setupElement(document: Document, setup: SetupPart): HTMLElement {
 	return list;
 }
 
-// Shows "Not set up yet" until the first status, with the button off. The
-// button follows the setup action, so it is off with the action's reason,
-// such as while a run plays.
 export function setupFrame(document: Document, openForm: () => void): SidebarFrame {
 	const shown = document.createElement("div");
 	const { button, setAction } = actionButton(document, "Set up");

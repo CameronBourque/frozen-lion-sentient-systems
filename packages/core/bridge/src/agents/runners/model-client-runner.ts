@@ -1,6 +1,4 @@
-// The runner for the API key and subscription token modes: the bridge's own
-// tool loop, which calls the model through the model client.
-// docs/design/agents/turn-loop/README.md#runners has the design.
+// Model client runner: docs/design/agents/turn-loop/README.md#runners
 
 import { setTimeout as sleep } from "node:timers/promises";
 import type { ModelMessage, ToolModelMessage } from "ai";
@@ -9,29 +7,21 @@ import { type ModelResult, type ModelTarget, type ToolCall, callModel, clause } 
 import { logModelCall } from "../../model/usage.js";
 import { type AgentRunner, NUDGE, type TurnEnd, type TurnRun, afterCall, beforeStep, countNoToolCall, spendCall, startRun } from "./shared.js";
 
-// The model call failure that stops the run: a plan's usage limit, which fails
-// every call until the plan resets.
+// A plan's usage limit fails every call until the plan resets.
 const RUN_FAILURE = "limit";
 
-// The model call failure that is called again after a wait, and the first
-// wait, which doubles each time: 30 seconds, 1 minute, 2 minutes, and on.
 const PASSING = "passing";
 const RETRY_WAIT_MS = 30_000;
 
-// Each mode builds it with its own model.
 export function modelClientRunner(target: ModelTarget): AgentRunner {
 	return {
 		runTurn: async (turn, signal) => await converse(startRun(turn, signal), target, [{ role: "user", content: turn.message }]),
 	};
 }
 
-// Calls the model and runs its tool calls until end_turn goes through, or
-// the turn reaches a limit. A reply with no tool call gets a nudge.
 async function converse(run: TurnRun, target: ModelTarget, messages: ModelMessage[]): Promise<TurnEnd> {
 	const { agent, signal } = run;
-	// Every call of the agent's turns starts with its system prompt and tools,
-	// and every call in a turn with its turn message too, so one key per agent
-	// keeps them in one cache.
+	// One key per agent, since its calls share the system prompt and tools.
 	const cacheKey = `player-${agent.playerID}`;
 
 	for (;;) {
@@ -83,15 +73,7 @@ async function converse(run: TurnRun, target: ModelTarget, messages: ModelMessag
 	}
 }
 
-// Calls the model again after a failure that may pass, such as an overloaded
-// server, with a wait that doubles each time. The SDK's own retries cover only
-// the start of a stream, and wait seconds, where an outage lasts minutes. The
-// call fails once the next wait would end past the turn's time limit, so the
-// turn stops instead of ending with force, and an abort ends the wait.
-//
-// The status names the wait from its start until the call answers or the
-// retries end, so it shows through a pause and the call made again too.
-// docs/design/core/bridge-window/control/session.md#model-link has the design.
+// Retries: docs/design/agents/turn-loop/failure-handling.md
 async function callAgain(run: TurnRun, call: () => Promise<ModelResult>): Promise<ModelResult> {
 	try {
 		return await retryPassing(run, call);
@@ -119,8 +101,7 @@ async function retryPassing(run: TurnRun, call: () => Promise<ModelResult>): Pro
 			return result;
 		}
 
-		// A pause during the wait holds the next call too. An abort in the
-		// pause fails the call at once.
+		// An abort in the pause fails the call at once.
 		await context.pause.wait(signal);
 	}
 }
@@ -137,7 +118,6 @@ function waitText(waitMs: number): string {
 	return minutes === 1 ? "1 minute" : `${minutes} minutes`;
 }
 
-// Runs the calls in order, and stops at the first that ends the turn.
 async function runCalls(run: TurnRun, calls: ToolCall[]): Promise<TurnEnd | ToolModelMessage> {
 	const message: ToolModelMessage = { role: "tool", content: [] };
 

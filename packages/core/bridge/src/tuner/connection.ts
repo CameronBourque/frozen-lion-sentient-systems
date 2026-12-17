@@ -1,6 +1,4 @@
-// Holds one TCP connection to the game's tuner socket and turns its bytes into
-// frames. It reconnects with backoff when the socket closes, until close().
-// The handshake and commands are in client.ts.
+// Tuner connection: docs/design/core/bridge/tuner-client.md
 
 import { EventEmitter } from "node:events";
 import net from "node:net";
@@ -15,10 +13,7 @@ export interface ConnectionOptions {
 	maxRetryDelayMs?: number;
 }
 
-// "disconnected" fires each time a socket closes, including an attempt that
-// never connected, such as when the game isn't running. It carries the error,
-// if there was one. "retrying" fires after it with the wait before the next
-// attempt.
+// "disconnected" fires for an attempt that never connected too.
 export interface ConnectionEvents {
 	connected: [];
 	disconnected: [error: Error | undefined];
@@ -33,18 +28,14 @@ export class TunerConnection extends EventEmitter<ConnectionEvents> {
 	private readonly maxRetryDelayMs: number;
 	private nextRetryDelayMs: number;
 	private retryTimer: NodeJS.Timeout | undefined;
-	// True from connect() until close(), while the connection should keep
-	// retrying.
 	private wanted = false;
-	// The socket from the moment it opens until it closes.
 	private socket: net.Socket | undefined;
 
 	constructor(options: ConnectionOptions = {}) {
 		super();
 		this.host = options.host ?? "127.0.0.1";
 		this.port = options.port ?? DEFAULT_PORT;
-		// The wait before the first retry. It doubles after each failed
-		// attempt, up to the maximum.
+		// Doubles after each failed attempt, up to the maximum.
 		this.retryDelayMs = options.retryDelayMs ?? 500;
 		this.maxRetryDelayMs = options.maxRetryDelayMs ?? 10_000;
 		this.nextRetryDelayMs = this.retryDelayMs;
@@ -76,13 +67,11 @@ export class TunerConnection extends EventEmitter<ConnectionEvents> {
 	}
 
 	private open(): void {
-		// Does nothing while a socket is open or opening.
 		if (this.socket) {
 			return;
 		}
 
-		// A new decoder for each socket, so bytes left from a dropped socket
-		// can't join the next one.
+		// A new decoder per socket, so old bytes can't join it.
 		const decoder = new FrameDecoder();
 		const socket = net.connect(this.port, this.host);
 		let failure: Error | undefined;
@@ -92,16 +81,14 @@ export class TunerConnection extends EventEmitter<ConnectionEvents> {
 			this.nextRetryDelayMs = this.retryDelayMs;
 			this.emit("connected");
 		});
-		// Data is a Buffer unless something calls setEncoding, which nothing
-		// here does.
+		// A Buffer, since nothing here calls setEncoding.
 		socket.on("data", (chunk: Buffer) => {
 			let frames: Frame[];
 
 			try {
 				frames = decoder.push(chunk);
 			} catch (error) {
-				// After a bad frame there's no way to find where the next one
-				// begins.
+				// After a bad frame, the next one's start can't be found.
 				socket.destroy(error as Error);
 
 				return;
@@ -111,8 +98,7 @@ export class TunerConnection extends EventEmitter<ConnectionEvents> {
 				this.emit("frame", frame);
 			}
 		});
-		// "close" always follows "error", so the error is kept for the
-		// disconnected event.
+		// "close" always follows "error", so keep it for that event.
 		socket.on("error", (error) => {
 			failure = error;
 		});

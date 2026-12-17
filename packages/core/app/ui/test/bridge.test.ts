@@ -7,8 +7,7 @@ type Tauri = Parameters<typeof connect>[0] & object;
 
 const ADDRESS = { port: 51234, token: "secret" };
 
-// A Tauri API whose command answers known, and whose bridge-ready handler the
-// test can call. calls records the order of the calls.
+// calls records the order of the calls.
 function fakeTauri(known: typeof ADDRESS | null) {
 	const calls: string[] = [];
 	let handler: ((event: { payload: typeof ADDRESS }) => void) | undefined;

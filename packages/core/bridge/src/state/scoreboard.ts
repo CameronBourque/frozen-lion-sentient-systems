@@ -1,5 +1,4 @@
-// The schema for the scoreboard section of the state: each major player's
-// score and the leader panel's numbers.
+// Schema: docs/findings/state/scoreboard.md
 
 import { z } from "zod";
 

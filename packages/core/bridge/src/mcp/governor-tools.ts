@@ -1,6 +1,4 @@
-// The MCP tools on the Governors panel: appoint, promote, and assign. They
-// need Rise and Fall. Each description is written for the model.
-// docs/design/core/mod/actions/governors.md has the actions.
+// Governor tools: docs/design/core/mod/actions/governors.md
 
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";

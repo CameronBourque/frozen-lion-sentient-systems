@@ -1,6 +1,4 @@
-// Checks that no full-line comment in the repo's Lua files is over 80 columns.
-// Prints one line per problem as file:line: message, and exits 1 if there are
-// any. The logic is in check.mjs.
+// Slash comment check, for // and /* */ comments: docs/rules/code/lint.md
 
 import path from "node:path";
 import { repoDocs } from "../../comment-rules/src/doc-path-rule.mjs";
@@ -9,4 +7,4 @@ import { checkComments } from "./check.mjs";
 
 const root = path.resolve(import.meta.dirname, "../../..");
 
-report(checkComments(readRepoFiles(["*.lua"]), undefined, repoDocs(root)));
+report(checkComments(readRepoFiles(["*.rs", "*.css"]), repoDocs(root)));

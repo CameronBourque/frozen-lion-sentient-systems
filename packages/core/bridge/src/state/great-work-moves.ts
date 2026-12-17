@@ -1,6 +1,4 @@
-// Reads where one of the player's great works can move, as the Great Works
-// screen lights up the slots for a picked-up work, through the stash. The core
-// mod builds it in SentientSystemsCore_StateGreatWorks.lua.
+// Where one great work can move: docs/findings/state/great-works.md
 
 import { z } from "zod";
 import { GREAT_WORK_SLOT_REF } from "../schemas.js";

@@ -1,14 +1,11 @@
-// The lines the bridge prints to the console, held while a menu asks, so no
-// line prints over it.
-// docs/design/core/bridge-window/console/limits-menu.md#held-output has it.
+// docs/design/core/bridge-window/console/limits-menu.md#held-output
 
-// The console call for a line: errors and warnings go to stderr.
+// Errors and warnings go to stderr.
 export type ConsoleLevel = "log" | "warn" | "error";
 
 export interface ConsoleOutput {
 	print: (line: string, level?: ConsoleLevel) => void;
-	// Holds the lines until every hold is released, then prints them in order.
-	// Returns the release.
+	// Holds the lines until every hold is released, and returns the release.
 	hold: () => () => void;
 }
 

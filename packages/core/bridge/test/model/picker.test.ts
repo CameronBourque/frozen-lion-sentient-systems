@@ -1,6 +1,4 @@
-// Tests for model/picker.ts, with scripted answers in place of the menus and
-// a fake model list. The Run mode menu has its own script, which picks API key
-// once it runs out.
+// Tests: docs/design/core/picker/menus.md
 
 import { describe, expect, test } from "vitest";
 import { type Config, DEFAULT_JOURNAL_ENTRIES, DEFAULT_LIMITS, DEFAULT_MCP_PORT, type ModelSetting, NO_PRICE, type Provider } from "../../src/config.js";
@@ -19,16 +17,14 @@ const MODELS: ListResult = {
 	models: [{ id: "model-a", name: "Model A" }, { id: "model-b", name: "model-b" }],
 };
 
-// Both models call tools and reason at every provider, with every effort
-// level, and neither has a price.
+// Both models call tools and reason at every effort, with no price.
 const TOOLS = { supported_parameters: ["tools"], reasoning: {} };
 const TOOL_FACTS: FactsResult = {
 	ok: true,
 	facts: Object.fromEntries(["anthropic", "openai", "google"].flatMap((provider) => [[`${provider}/model-a`, TOOLS], [`${provider}/model-b`, TOOLS]])),
 };
 
-// The config file has an answer on keeping a plan's sign-in, so a plan that
-// is signed in signs in with no question.
+// A saved keep answer, so a signed-in plan signs in with no question.
 function configWith(keys: string[], model: ModelSetting = NO_MODEL): Config {
 	return {
 		schemaVersion: 2,
@@ -43,7 +39,6 @@ function configWith(keys: string[], model: ModelSetting = NO_MODEL): Config {
 	};
 }
 
-// The config of the pick in progress, which scriptedIo's model list reads.
 let picking: Config;
 
 function pick(config: Config, io: PickerIo, options?: Partial<PickOptions>): Promise<PickResult> {
@@ -52,7 +47,6 @@ function pick(config: Config, io: PickerIo, options?: Partial<PickOptions>): Pro
 	return pickModel(config, io, options);
 }
 
-// back is the row Esc chooses, recorded only when the menu has one.
 interface Asked {
 	title: string;
 	labels: string[];
@@ -60,18 +54,11 @@ interface Asked {
 	back?: number;
 }
 
-// A scripted answer: a row, Esc, which answers the menu's back row, or
-// undefined for Ctrl+C.
 type Answer = number | "esc" | undefined;
 
 const answer = (row: Answer, back: number | undefined): number | undefined => row === "esc" ? back : row;
 
-// Answers each menu with the next row in the script, and each key question
-// with the next of texts, and records what it asked and warned. The model
-// list is the control layer's, over the providers the test sets, with nothing
-// kept between reads. A list of results answers each list call in turn, and
-// repeats the last. setApiKey holds a key in the config of the pick, as the
-// control layer does.
+// A list of results answers each list call in turn, and repeats the last.
 function scriptedIo(rows: Answer[], list: ListResult | ListResult[] = MODELS, facts: FactsResult = TOOL_FACTS, modeRows: Answer[] = [], texts: TextAnswer[] = []) {
 	const lists = Array.isArray(list) ? [...list] : [list];
 	const asked: Asked[] = [];
@@ -123,15 +110,12 @@ function scriptedIo(rows: Answer[], list: ListResult | ListResult[] = MODELS, fa
 	return { io, asked, modesAsked, warnings, debugs, listed, typed };
 }
 
-// Keeps only the named providers, so the picker skips the Provider menu when
-// one is left with a key.
+// The picker skips the Provider menu when one is left with a key.
 function only(io: PickerIo, ...names: Provider[]): void {
 	io.providers = io.providers.filter(({ name }) => names.includes(name));
 }
 
-// A plan mode for openai only, and the control layer's sign-in and keep
-// answer, which record each call in order. A sign-in that works makes the plan
-// ready, as saving the tokens does.
+// A sign-in that works makes the plan ready, as saving the tokens does.
 function withPlan(io: PickerIo, ready: boolean, signedIn: { ok: boolean } = { ok: true }): string[] {
 	const signIns: string[] = [];
 	let isReady = ready;
@@ -700,8 +684,6 @@ describe("pickModel", () => {
 	});
 });
 
-// An Agent SDK mode for anthropic that can play on a plan login, which records
-// the sign-in the picker tells it to use.
 function withPlanLogin(io: PickerIo, plan: Ready): SignInChoice[] {
 	const used: SignInChoice[] = [];
 	const sdk: ModeSupport = {

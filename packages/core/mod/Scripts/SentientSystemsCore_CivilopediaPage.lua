@@ -1,24 +1,18 @@
--- Gives one Civilopedia page as text, by running the game's own page layout
--- with drawing calls that write lines in place of controls. See
--- docs/findings/civilopedia.md#page-layouts.
+-- Page layouts: docs/findings/civilopedia.md#page-layouts
 
 include("SentientSystemsCore_Common")
 SentientSystems_Include("SentientSystemsCore_Json")
 SentientSystems_Include("SentientSystemsCore_Text")
 SentientSystems_Include("SentientSystemsCore_Civilopedia")
 
--- The row columns that say nothing about the game, left out of a page's stats.
 local HIDDEN_COLUMNS = {
 	Hash = true, Index = true, RowId = true, rowid = true, PrimaryKey = true, Name = true, Description = true,
 }
 
--- The lines of the page being drawn, and the page.
 local lines, drawing = nil, nil
 
--- Whether the game's page layouts are loaded, or nil before the first page.
 local layoutsLoaded = nil
 
--- Returns a caption as clean text, or nil. A caption is a text key or text.
 local function GetCaption(caption)
 	if type(caption) ~= "string" or caption == "" then
 		return nil
@@ -38,7 +32,6 @@ local function AddLine(prefix, caption)
 	end
 end
 
--- Adds each paragraph, which may be one text or a list of them.
 local function AddParagraphLines(paragraphs)
 	if type(paragraphs) ~= "table" then
 		paragraphs = { paragraphs }
@@ -49,13 +42,10 @@ local function AddParagraphLines(paragraphs)
 	end
 end
 
--- Returns the name in an icon from a page layout, which is a list of the icon,
--- its name, and its type.
 local function GetIconName(icon)
 	return type(icon) == "table" and icon[2] or nil
 end
 
--- A stat box that writes each label as a line under its box's heading.
 local function DrawStatBox(title, populate)
 	local box = {}
 
@@ -90,8 +80,7 @@ local function DrawStatBox(title, populate)
 	populate(box)
 end
 
--- A header and its body sit under the heading before them, as Unique Ability
--- holds a great person's Retire.
+-- As Unique Ability holds a great person's Retire.
 local function DrawHeaderBody(header, body)
 	AddLine("### ", header)
 	AddParagraphLines(body)
@@ -104,7 +93,6 @@ end
 
 local function IgnoreDrawing() end
 
--- Returns the chapter of the page being drawn, or nil.
 local function FindChapter(sectionID, pageID, chapterID)
 	local page = SentientSystems_GetCivilopediaPage(sectionID, pageID)
 
@@ -131,7 +119,7 @@ local function DrawSubHeader(caption)
 	AddLine("", caption)
 end
 
--- Returns the chapters of the page being drawn, as GetPageChapters does.
+-- As GetPageChapters.
 local function GetDrawnChapters()
 	local chapters = {}
 
@@ -154,12 +142,7 @@ local function GetIndexedChapterBody(sectionID, pageID, chapterID)
 	return chapter and chapter.paragraphs
 end
 
--- Loads the game's page layouts into this state, as CivilopediaScreen.lua
--- does, then replaces the drawing calls of CivilopediaSupport.lua with ones
--- that write lines, and its chapter calls, which read its own caches, with
--- ones that read the index and so leave out history. Quotes, portraits, and
--- images say nothing about the rules, so they draw nothing. The game's Lua has
--- no _G, so each global is set by name.
+-- As CivilopediaScreen.lua; the game's Lua has no _G, so set each by name.
 local function LoadLayouts()
 	include("CivilopediaSupport")
 	include("CivilopediaPage_", true)
@@ -181,8 +164,6 @@ local function LoadLayouts()
 	return true
 end
 
--- Returns the page's row as lines of stats, sorted, without the columns that
--- say nothing and the ones that are 0 or false.
 local function GetRowLines(row)
 	local stats = {}
 
@@ -199,16 +180,13 @@ local function GetRowLines(row)
 	return stats
 end
 
--- Returns the heading level of a line, or nil for a line that isn't a heading.
 local function GetHeadingLevel(line)
 	local marks = line:match("^(#+) ")
 
 	return marks and #marks
 end
 
--- Returns the lines without each heading that has nothing under it: a heading
--- that the end or a heading of its level or higher follows. Works from the
--- end, so a heading that held only empty headings goes too.
+-- From the end, so a heading over only empty headings goes too.
 local function DropEmptyHeadings(drawn)
 	local kept = {}
 
@@ -224,8 +202,7 @@ local function DropEmptyHeadings(drawn)
 	return kept
 end
 
--- Returns whether a drawn line holds the first line of the text. Drawn lines
--- have their double spaces collapsed, so the text's are too.
+-- Drawn lines have double spaces collapsed, so the text's are too.
 local function HasDrawn(text)
 	local first = text:match("^[^\n]*"):gsub("  +", " ")
 
@@ -238,8 +215,7 @@ local function HasDrawn(text)
 	return false
 end
 
--- Returns the page's text from its layout, or from its text and row when the
--- layout is missing or fails, which prints an ERROR line.
+-- A missing or failing layout prints an ERROR line.
 local function DrawPage(page, templates)
 	local layout = PageLayouts and PageLayouts[templates[page.layout] or page.layout]
 	local finished = false
@@ -259,9 +235,7 @@ local function DrawPage(page, templates)
 		end)()
 	end
 
-	-- A layout that fails partway has drawn the top of the page already, so its
-	-- lines stay. The page's own text follows unless the layout drew it, as a
-	-- unit's layout draws its Description last, and then the stats.
+	-- A failed layout's lines stay; a unit's draws its Description last.
 	if not finished then
 		if page.text ~= nil and not HasDrawn(page.text) then
 			lines[#lines + 1] = page.text
@@ -279,8 +253,6 @@ local function DrawPage(page, templates)
 	return text ~= "" and text or nil
 end
 
--- Returns the pages with the page ID in the section, if it is given. Both IDs
--- match in any case.
 local function FindPages(pageID, sectionID)
 	local found = {}
 
@@ -293,7 +265,6 @@ local function FindPages(pageID, sectionID)
 	return found
 end
 
--- Returns the script template of each page layout, by layout ID.
 local function GetTemplates()
 	local templates = {}
 
@@ -304,10 +275,7 @@ local function GetTemplates()
 	return templates
 end
 
--- Returns one Civilopedia page as JSON, with its section, page ID, title, and
--- its text as the game's page shows it. sectionID is needed only for a page ID
--- that more than one section has, such as INTRO. A page that isn't found
--- gives an error. Shape: bridge/src/lookup/lookup.ts.
+-- sectionID is needed only for a page ID in two sections, such as INTRO.
 function SentientSystems_LookupPage(pageID, sectionID)
 	local pages = FindPages(tostring(pageID or ""), sectionID)
 

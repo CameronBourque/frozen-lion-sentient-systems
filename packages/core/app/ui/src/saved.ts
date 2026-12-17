@@ -1,16 +1,11 @@
-// The choices that the page keeps in localStorage between launches, such as
-// whether the sidebar is hidden. A value the page can't read gives the default.
-// docs/design/core/bridge-window/page/sidebar.md has the design.
+// Saved choices: docs/design/core/bridge-window/page/sidebar.md
 
-// value is the saved choice when the page started.
 export interface SavedChoice<T extends string> {
 	value: T;
 	save(value: T): void;
 }
 
-// values lists what the choice may hold, and the first is the default. A value
-// that is missing, from an older page, or behind a storage error gives the
-// default, and a save that fails keeps the choice until the page closes.
+// The first value is the default, for anything the page can't read.
 export function savedChoice<T extends string>(key: string, values: readonly [T, ...T[]], storage?: Storage): SavedChoice<T> {
 	let saved: string | null = null;
 

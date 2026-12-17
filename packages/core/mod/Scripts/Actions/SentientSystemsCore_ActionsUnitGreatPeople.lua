@@ -1,16 +1,12 @@
--- The great person orders: activate, and harvest a wonder. The units file
--- loads this file. The calls are in docs/findings/actions/.
+-- Great person orders: docs/design/core/mod/actions/units.md
 
--- Returns whether the unit is a great person.
 local function IsGreatPerson(unit)
 	local person = unit:GetGreatPerson()
 
 	return person ~= nil and GameInfo.GreatPersonClasses[person:GetClass()] ~= nil
 end
 
--- Requests the command with no parameters, as UnitPanel.lua does, or returns
--- why the unit can't. The game's real check names what the unit needs, such as
--- a tile that the player owns.
+-- As UnitPanel.lua; the real check names what the unit needs.
 local function DoGreatPersonCommand(unit, action, commandType)
 	local hash = GameInfo.UnitCommands[commandType].Hash
 	local canStart, results = UnitManager.CanStartCommand(unit, hash, false, true)
@@ -26,9 +22,7 @@ local function DoGreatPersonCommand(unit, action, commandType)
 	end)
 end
 
--- A great engineer's production goes to the wonder it stands on, so it is an
--- activate, and the game's reason names the wonder. The builders' commands that
--- add production are in the production file.
+-- A great engineer's production on a wonder is an activate.
 SentientSystems_AddUnitAction("activate", function(_, unit)
 	return DoGreatPersonCommand(unit, "activate", "UNITCOMMAND_ACTIVATE_GREAT_PERSON")
 end)

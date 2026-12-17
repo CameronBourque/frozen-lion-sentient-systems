@@ -1,5 +1,4 @@
-// Tests for eslint-rule.mjs: the rule reports comments that break a text rule
-// and leaves other comments and code alone.
+// Tests for eslint-rule.mjs.
 
 import { Linter } from "eslint";
 import { describe, expect, test } from "vitest";
@@ -31,30 +30,11 @@ describe("comment-rules/text-rules", () => {
 	});
 
 	test("reports every comment that breaks the rule", () => {
-		expect(lint("// line 1\n// line 2\n")).toHaveLength(2);
+		expect(lint("// line 1\nconst a = 1;\n// line 2\n")).toHaveLength(2);
 	});
 
 	test("lets through a comment that follows the rules", () => {
 		expect(lint("// the first line of the file\nconst a = 1;\n")).toEqual([]);
-	});
-
-	test("reports a file header over three lines, at the header", () => {
-		const messages = lint("// one\n// two\n// three\n// four\n\nconst a = 1;\n");
-
-		expect(messages).toHaveLength(1);
-		expect(messages[0]).toMatchObject({ line: 1, message: "file header is 4 lines, over 3" });
-	});
-
-	test("lets through a header of three lines and a comment after code", () => {
-		expect(lint("// one\n// two\n// three\n\nconst a = 1;\n// four\n// five\n// six\n// seven\nconst b = 2;\n")).toEqual([]);
-	});
-
-	test("starts the header after a shebang", () => {
-		expect(lint("#!/usr/bin/env node\n// one\n// two\n// three\n\nconst a = 1;\n")).toEqual([]);
-	});
-
-	test("reports a file that is only a long comment", () => {
-		expect(lint("// one\n// two\n// three\n// four\n")).toHaveLength(1);
 	});
 
 	test("lets through a comment that opts out with a reason", () => {
@@ -69,31 +49,27 @@ describe("comment-rules/text-rules", () => {
 		expect(lint('const s = "line 12";\n')).toEqual([]);
 	});
 
-	test("reports a comment block that stands alone, at its first line", () => {
-		const messages = lint("// one\n\nconst a = 1;\n\n// two\n// three\n\nconst b = 2;\n");
+	test("reports a block of two line comments, at its first line", () => {
+		const messages = lint("const a = 1;\n\n// one\n// two\nconst b = 2;\n");
 
 		expect(messages).toHaveLength(1);
-		expect(messages[0]).toMatchObject({ line: 5, message: "comment block stands alone; put it directly above the code it describes" });
+		expect(messages[0]).toMatchObject({ line: 3, message: "comment block is 2 lines, over 1" });
 	});
 
-	test("reports a header that continues in a second block", () => {
-		expect(lint("// one\n// two\n\n// three\n// four\nconst a = 1;\n\n// five\n// six\n\nconst b = 2;\n")).toHaveLength(1);
+	test("reports a header of two lines after a shebang", () => {
+		expect(lint("#!/usr/bin/env node\n// one\n// two\n\nconst a = 1;\n")).toHaveLength(1);
 	});
 
-	test("reports a block comment that stands alone", () => {
-		expect(lint("const a = 1;\n\n/*\n * one\n */\n\nconst b = 2;\n")).toHaveLength(1);
+	test("reports a block comment over two lines", () => {
+		expect(lint("const a = 1;\n\n/*\n * one\n */\nconst b = 2;\n")[0].message).toBe("comment block is 3 lines, over 1");
 	});
 
-	test("lets through a block directly above code, and a one-line comment alone", () => {
-		expect(lint("const a = 1;\n\n// one\n// two\nconst b = 2;\n\n// section\n\nconst c = 3;\n")).toEqual([]);
+	test("lets through one-line comments apart from each other", () => {
+		expect(lint("// one\n\n// section\n\nconst a = 1;\n/** two */\nconst b = 2;\n")).toEqual([]);
 	});
 
-	test("does not count a comment that follows code on its line as a block", () => {
-		expect(lint("const a = 1; // one\n// two\n\nconst b = 2;\n")).toEqual([]);
-	});
-
-	test("lets through a standalone block that opts out with a reason", () => {
-		expect(lint("const a = 1;\n\n// comment-lint-ignore: section\n// more\n\nconst b = 2;\n")).toEqual([]);
+	test("does not count a comment that follows code on its line", () => {
+		expect(lint("const a = 1; // one\n// two\nconst b = 2;\n")).toEqual([]);
 	});
 });
 

@@ -3,10 +3,7 @@
 import { PassThrough } from "node:stream";
 import { type Key, type Terminal, lineDrawing } from "../../src/model/menu.js";
 
-// A terminal whose input takes keypress events, and whose line console's
-// output, raw mode, holds on the console's other lines, and interrupts the
-// test reads. readers counts the key readers, without the listener raw mode
-// keeps.
+// readers counts the key readers, less the listener raw mode keeps.
 export function fakeTerminal(columns?: number): Terminal & { output: string; raw: boolean[]; holds: number; interrupts: number; readers: () => number; press: (key: Key) => void } {
 	const input = Object.assign(new PassThrough(), {
 		setRawMode: (raw: boolean) => {

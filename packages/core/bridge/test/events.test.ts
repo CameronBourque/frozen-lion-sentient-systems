@@ -1,4 +1,4 @@
-// Tests for events.ts.
+// Tests: docs/design/core/mod/lines.md
 
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { parseLine, readLine, stripState } from "../src/events.js";
@@ -198,8 +198,7 @@ describe("parseLine", () => {
 		expect(parseLine("[SENTIENTSYSTEMS] ERROR OnPlayerTurnActivated C:\\temp")).toMatchObject({ event: { message: "C:\\temp" } });
 	});
 
-	// A line that the core mod printed in a running game on 2026-10-23, with
-	// its trace cut short.
+	// A real line from 2026-10-23, with its trace cut short.
 	test("splits the traceback off an error from the game", () => {
 		const line = "SentientSystemsCore_UI: [SENTIENTSYSTEMS] ERROR ProbeNil [string \"(function()...\"]:5: attempt to index a nil value\\nstack traceback:\\n\t[string \"(function()...\"]:5: in function '(anonymous)'\\n\t[C]: in function 'pcall'";
 
@@ -214,9 +213,7 @@ describe("parseLine", () => {
 		});
 	});
 
-	// A line from the game test on 2026-10-23, with its trace cut short. The
-	// core mod escaped each backslash in the paths, so String.raw keeps them as
-	// the game printed them.
+	// A real line from 2026-10-23; String.raw keeps its escaped backslashes.
 	test("cuts the paths in an error from the game down to the game's folder", () => {
 		const path = String.raw`C:\\Users\\lion1\\OneDrive\\Documents\\My Games\\Sid Meier's Civilization VI\\Mods\\SentientSystemsCore\\UI\\SentientSystemsCore_UI.lua`;
 		const line = String.raw`[SENTIENTSYSTEMS] ERROR OnPlayerTurnActivated ${path}:38: test\nstack traceback:\n${"\t"}[C]: in function 'error'\n${"\t"}${path}:38: in function 'OnPlayerTurnActivated'`;
@@ -322,8 +319,6 @@ describe("readLine", () => {
 		expect(readLine("[SENTIENTSYSTEMS] CORE_VERSION 0.1.0", logger)).toEqual({ type: "version", version: "0.1.0" });
 	});
 
-	// The log file changes before a load's line, and the bridge's reaction
-	// comes after the line that caused it.
 	test("chooses the log file before it logs the event, and hands the event to onEvent after", () => {
 		const order: string[] = [];
 

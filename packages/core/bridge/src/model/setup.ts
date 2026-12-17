@@ -1,6 +1,4 @@
-// The setup choices that the console's picker and the window's form both
-// offer: the run modes, the providers in each, the sign-ins, and the models.
-// docs/design/core/picker/setup-module.md has the design.
+// Setup module: docs/design/core/picker/setup-module.md
 
 import { type Config, type Effort, type ModelSetting, NO_PRICE, type Price, type Provider } from "../config.js";
 import { UNSET } from "../unset.js";
@@ -13,12 +11,9 @@ import { hasPrice } from "./usage.js";
 export interface ProviderOption {
 	name: Provider;
 	ready: Ready;
-	// The provider's row when it signs in through the browser, which picking
-	// it opens.
 	signIn?: string;
 }
 
-// A run mode with no providers isn't available yet.
 export interface RunModeOption {
 	mode: RunMode;
 	label: string;
@@ -31,7 +26,7 @@ export interface SignInOption {
 	ready: Ready;
 }
 
-// Reads no model list and checks no plan login, so it answers at once.
+// Reads no list and checks no login, so it answers at once.
 export function setupOptions(config: Config, providers: ProviderDef[]): RunModeOption[] {
 	return RUN_MODES.map(({ mode, label }) => ({
 		mode,
@@ -44,10 +39,7 @@ export function setupOptions(config: Config, providers: ProviderDef[]): RunModeO
 	}));
 }
 
-// The logins a mode with a plan login can play on: the plan's, and the
-// provider's API key, which is ready when its API key mode is. A mode without
-// a plan login has none. Checking the plan can open an Agent SDK session, so
-// only the chosen provider's is checked.
+// Checking a plan can open an Agent SDK session, so check only this one.
 export async function signInOptions(config: Config, providers: ProviderDef[], mode: RunMode, provider: Provider): Promise<SignInOption[]> {
 	const modes = providers.find(({ name }) => name === provider)?.modes;
 	const login = modes?.[mode]?.planLogin;
@@ -69,8 +61,6 @@ export interface EffortOption {
 	label: string;
 }
 
-// price is the one a pick saves: none outside API key mode. warning says why
-// the log would show no cost.
 export interface ModelOption {
 	id: string;
 	label: string;
@@ -79,20 +69,15 @@ export interface ModelOption {
 	warning?: string;
 }
 
-// warnings hold what still lets the list show, such as OpenRouter's list
-// failing.
 export type ModelOptions =
 	| { ok: true; models: ModelOption[]; warnings: string[] }
 	| { ok: false; error: string; warnings: string[] };
 
-// Only the API key mode pays per token. A plan has no price per token, and an
-// API price would make cost limits stop runs that cost the user nothing more.
+// A plan's price would make cost limits stop runs that cost nothing more.
 function isPricedMode(mode: RunMode): boolean {
 	return mode === "api-key";
 }
 
-// The provider's own list needs its key or its plan's token, so a provider
-// that isn't ready lists nothing.
 export async function modelOptions(config: Config, providers: ProviderDef[], mode: RunMode, provider: Provider, facts: () => Promise<FactsResult>): Promise<ModelOptions> {
 	const support = providers.find(({ name }) => name === provider)?.modes[mode];
 
@@ -122,10 +107,9 @@ export async function modelOptions(config: Config, providers: ProviderDef[], mod
 	return { ok: true, models: models.map((model) => modelOption(config.model, mode, provider, model, fetched)), warnings };
 }
 
-// The models that call tools. Without OpenRouter's facts there is nothing to
-// go on, so every model stays.
+// Without OpenRouter's facts there is nothing to go on, so all stay.
 function usableModels(models: ModelInfo[], provider: Provider, fetched: FactsResult): ModelInfo[] {
-	// A list that gives the efforts lists only the models its mode can play.
+	// A list that gives efforts lists only models its mode can play.
 	return fetched.ok ? models.filter(({ id, efforts }) => efforts !== undefined || callsTools(fetched.facts, provider, id)) : models;
 }
 
@@ -150,14 +134,11 @@ function modelLabel({ id, name }: ModelInfo, provider: Provider, facts: Facts, p
 	return priced ? `${named}, ${priceLabel(priceFor(facts, provider, id))}` : named;
 }
 
-// Names the level that provider-default means, when OpenRouter says.
 function effortLabel(effort: Effort, defaultEffort: string | undefined): string {
 	return effort === "provider-default" && defaultEffort !== undefined ? `${effort} (${defaultEffort})` : effort;
 }
 
-// Each price the user saved for the same model wins, since they may have
-// entered it themselves. An unset one takes OpenRouter's, so a price saved
-// before the cache prices existed gains them.
+// The user's saved prices win; unset ones take OpenRouter's.
 function chosenPrice(saved: ModelSetting, provider: Provider, id: string, facts: Facts): Price {
 	const listed = priceFor(facts, provider, id) ?? NO_PRICE;
 
@@ -170,15 +151,11 @@ function chosenPrice(saved: ModelSetting, provider: Provider, id: string, facts:
 	return Object.fromEntries(fields.map((field) => [field, saved.price[field] === UNSET ? listed[field] : saved.price[field]])) as Price;
 }
 
-// What a front end sets up: a model setting without its price, which the
-// model's option gives, and the sign-in for a mode with a plan login.
 export type SetupChoice = Omit<ModelSetting, "price"> & { signIn?: SignInChoice };
 
-// The reason for each field that can't play. An empty one can play.
 export type SetupProblems = Partial<Record<"provider" | "signIn" | "id" | "effort", string>>;
 
-// What the front end already fetched. Without the sign-ins or the models,
-// checkSetup skips their checks, so it never fetches.
+// Without these, checkSetup skips their checks, so it never fetches.
 export interface Fetched {
 	signIns?: SignInOption[];
 	models?: ModelOption[];
@@ -234,17 +211,11 @@ function modelProblems({ provider, id, effort }: SetupChoice, models: ModelOptio
 	return model.efforts.some((option) => option.effort === effort) ? {} : { effort: `${id} has no ${effort} effort` };
 }
 
-// What a model list is read for: the run mode, a picked provider, and the
-// sign-in for a mode with a plan login.
 export type ListedFor = Pick<SetupChoice, "mode" | "signIn"> & { provider: Provider };
 
-// Reads the provider's models for a choice, and tells the plan login the
-// sign-in first, the plan when the choice names none, since the list and the
-// runner depend on it. The control layer's modelLists is the one in use.
+// The control layer's modelLists is the one in use.
 export type ModelList = (listed: ListedFor) => Promise<ModelOptions>;
 
-// problems names the field each error is about, when there is one. warnings
-// hold what still lets the model play, such as a model with no price.
 export type ResolvedChoice =
 	| { ok: true; model: ModelSetting; warnings: string[] }
 	| { ok: false; errors: string[]; problems: SetupProblems; warnings: string[] };
@@ -253,10 +224,7 @@ function refused(problems: SetupProblems): ResolvedChoice {
 	return { ok: false, errors: Object.values(problems), problems, warnings: [] };
 }
 
-// Checks a choice against the provider's own list and takes its price from
-// there, so a price that a front end sent never plays. A provider that isn't
-// ready reads no list. The list's own warnings are the reader's to give, so
-// only the model's warning comes back.
+// The list's warnings are its reader's to give, so only the model's return.
 export async function resolveChoice(config: Config, providers: ProviderDef[], list: ModelList, choice: SetupChoice): Promise<ResolvedChoice> {
 	const { mode, provider, id, effort, signIn } = choice;
 	const first = checkSetup(config, providers, choice);

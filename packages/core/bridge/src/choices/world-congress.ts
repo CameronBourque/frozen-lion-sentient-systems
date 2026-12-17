@@ -1,5 +1,4 @@
-// The schema for the World Congress choice, as the congress screen shows it.
-// The results of a session's proposals aren't included.
+// Schema: docs/findings/choices/world-congress.md
 
 import { z } from "zod";
 import { RESOLUTION_OPTION } from "../schemas.js";

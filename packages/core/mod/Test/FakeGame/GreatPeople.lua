@@ -1,6 +1,4 @@
--- Great people. Fakes the great people on offer, a player's points toward each
--- class, and a unit's class. FakeGame/Capabilities.lua turns off great people
--- capabilities.
+-- Fakes great people on offer, points, and a unit's class.
 
 return function(env, world, ctx)
 	local AddRow, indexes, YIELD_TYPES = ctx.AddRow, ctx.indexes, ctx.YIELD_TYPES

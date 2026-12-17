@@ -1,6 +1,4 @@
-// The MCP tools for the World Congress: vote in a session, and propose a
-// Special Session. Each description is written for the model.
-// docs/design/core/mod/actions/world-congress.md has the actions.
+// World Congress tools: docs/design/core/mod/actions/world-congress.md
 
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";

@@ -1,5 +1,4 @@
-// Tests for control/console/full-screen.ts: what the full screen writes as it
-// opens, as lines, status changes, and questions come, and as it is left.
+// Tests: docs/design/core/bridge-window/console/full-screen/README.md
 
 import fs from "node:fs";
 import { describe, expect, test, vi } from "vitest";
@@ -11,21 +10,16 @@ import { MENU_ROWS, askMenu } from "../../../src/model/menu.js";
 import { fakeTerminal } from "../../model/fake-terminal.js";
 import { runStatus } from "../run-status.js";
 
-// The header's row, and the line console's header, which prints at the exit.
 const ROW = "Sentient Systems   model-a   running   turn 42   0 turns   0 tokens";
 const LINE_HEADER = ["Sentient Systems   model-a   running   turn 42", "Session spend: 0 tokens"];
 const KEYS = "[x] Stop   [space] Pause   [l] Limits   [q] Quit";
-// The header with both links down, a pane that just fits a menu, and the
-// footer.
+// The header with both links down, a pane that just fits a menu, the footer.
 const ROWS = HEADER_ROWS + MENU_ROWS + 1;
 // The pane's rows while both links answer.
 const PANE = ROWS - 2;
 
 const blank = (count: number): string[] => Array<string>(count).fill("");
 
-// A full screen on a fake output, over a pane and a control whose status the
-// test changes, and a size the test can resize. height is the rows it opens
-// at.
 function opening(lines: string[] = [], height = ROWS) {
 	const pane = createPane();
 	const written: string[] = [];
@@ -66,14 +60,12 @@ function opening(lines: string[] = [], height = ROWS) {
 		listeners.forEach((listener) => listener(status));
 	};
 
-	// The rows of the last draw: the text after each row's clear, up to the
-	// next row's position.
+	// The text after each row's clear, up to the next row's position.
 	const rows = (): string[] => (written.at(-1) ?? "").split("\x1b[2K").slice(1).map((part) => part.endsWith(";1H") ? part.slice(0, part.lastIndexOf("\x1b[")) : part);
 
 	return { result, pane, written, atExit, change, resize, rows };
 }
 
-// A full screen that opened, at a size that fits a menu.
 function opened(lines: string[] = []) {
 	const { result, ...rest } = opening(lines);
 
@@ -214,8 +206,7 @@ describe("openFullScreen", () => {
 		const terminal = { ...fakeTerminal(), drawing: screen.drawing };
 		const labels = Array.from({ length: 25 }, (_, index) => `item ${index}`);
 		const answer = askMenu("Pick", labels, 0, terminal);
-		// The pane takes every row under the header's row, less the heading
-		// and the more markers.
+		// Every row under the header, less the heading and the more markers.
 		const window = ROWS - 1 - 3;
 
 		expect(rows()).toEqual([ROW, "Pick (arrow keys, then Enter)", "", "> item 0", ...labels.slice(1, window).map((label) => `  ${label}`), `  ↓ ${labels.length - window} rows below`]);

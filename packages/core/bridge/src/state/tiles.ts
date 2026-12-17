@@ -1,6 +1,4 @@
-// The schema for the tiles section of the state, which the core mod builds in
-// Scripts/State/SentientSystemsCore_StateTiles.lua, and the rows the model
-// reads it as. docs/design/agents/prompt.md has the format.
+// Tiles and their rows: docs/design/agents/prompt.md
 
 import { z } from "zod";
 import { POSITION } from "../schemas.js";
@@ -50,8 +48,7 @@ export type Tile = z.infer<typeof TILE>;
 
 type Cell = number | string | null;
 
-// A row's values follow the columns, and an object at its end holds the fields
-// that few tiles have, such as tourism or fallout.
+// An object at a row's end holds the fields few tiles have.
 type TileRow = (Cell | Record<string, unknown>)[];
 
 export interface TileRows {
@@ -59,8 +56,6 @@ export interface TileRows {
 	rows: TileRow[];
 }
 
-// The column names the kind, so a type loses its prefix. A modded type with
-// another prefix stays whole.
 function shortType(type: string | undefined, prefix: string): string | null {
 	if (type === undefined) {
 		return null;
@@ -99,8 +94,6 @@ function tileRow(tile: Tile): TileRow {
 	return Object.keys(rare).length > 0 ? [...row, rare] : row;
 }
 
-// The same facts as the tiles, at about a third of their JSON's size, since
-// the keys and the type prefixes aren't repeated on every tile.
 export function tileRows(tiles: Tile[]): TileRows {
 	return { columns: COLUMNS.map(({ name }) => name), rows: tiles.map(tileRow) };
 }

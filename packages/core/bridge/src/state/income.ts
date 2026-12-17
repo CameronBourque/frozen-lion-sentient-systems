@@ -1,12 +1,9 @@
-// The schema for the income part of the player section of the state, as the
-// Yields tab of Reports shows it. The core mod builds it in
-// Scripts/State/SentientSystemsCore_StatePlayerIncome.lua.
+// Schema: docs/findings/state/reports/yields.md
 
 import { z } from "zod";
 import { CITY_ID, YIELDS } from "../schemas.js";
 
-// One yield per turn. Each source is the one the game's tooltip for the yield
-// names, and is left out while it is 0.
+// Each source is one the yield's tooltip names, left out while 0.
 const YIELD = z.object({
 	total: z.number().describe("Gold's total is the income before the upkeep, which the top bar takes off."),
 	cities: z.number().optional(),

@@ -1,6 +1,4 @@
-// Check 6: a path to a doc in backticks or in link text must point to a doc
-// that exists. A path with a trailing * is a doc that isn't written yet. The
-// comment rules apply the same rule to code comments.
+// Check 6, doc paths: docs/rules/docs.md#structure
 
 import { checkDocPath, findDocPaths } from "../../doc-paths/src/doc-paths.mjs";
 import { problem } from "./parse.mjs";
@@ -20,8 +18,7 @@ export function checkDocPaths(repo) {
 			// Lines in a code block are empty in doc.text, so they are skipped.
 			if (doc.text[i] === "") return;
 
-			// doc.text has the code spans blanked, so the link text is what is
-			// left, and each path is read once.
+			// Code spans are blanked, so only link text is left, read once.
 			const texts = [...line.matchAll(codeSpan)].map((match) => match[2]);
 
 			texts.push(...[...doc.text[i].matchAll(linkText)].map((match) => match[1]));

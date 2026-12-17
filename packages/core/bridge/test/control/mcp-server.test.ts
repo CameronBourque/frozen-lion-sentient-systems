@@ -1,5 +1,4 @@
-// Tests for control/mcp-server.ts: the server's state as it starts and
-// closes, with a fake start that serves no port.
+// Tests: docs/design/core/bridge-window/control/session.md#mcp-server-state
 
 import { expect, test, vi } from "vitest";
 import { type McpServerState, type StartMcp, mcpServer } from "../../src/control/mcp-server.js";

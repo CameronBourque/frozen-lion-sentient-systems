@@ -1,21 +1,11 @@
-// Tests for check.mjs: the width of a line, the comments over the limit, and
-// that the shared text rules run on Lua comments.
+// Tests for check.mjs.
 
 import { describe, expect, test } from "vitest";
-import { checkComments, LIMIT, width } from "../src/check.mjs";
+import { checkComments } from "../src/check.mjs";
+import { LIMIT } from "../../comment-rules/src/width.mjs";
 
 const atLimit = `-- ${"a".repeat(LIMIT - 3)}`;
 const overLimit = `${atLimit}a`;
-
-describe("width", () => {
-	test("counts a tab as 4 columns", () => {
-		expect(width("\t-- a")).toBe(8);
-	});
-
-	test("counts a character as 1, not its bytes", () => {
-		expect(width("-- é")).toBe(4);
-	});
-});
 
 describe("checkComments", () => {
 	test("lets through a comment at the limit", () => {
@@ -36,7 +26,7 @@ describe("checkComments", () => {
 	});
 
 	test("reads Windows line endings", () => {
-		const { lines } = checkComments({ "a.lua": `${atLimit}\r\n${overLimit}\r\n` });
+		const { lines } = checkComments({ "a.lua": `${atLimit}\r\nlocal x = 1\r\n${overLimit}\r\n` });
 
 		expect(lines).toHaveLength(1);
 	});
@@ -64,34 +54,15 @@ describe("checkComments", () => {
 		expect(checkComments({ "a.lua": 'local s = "line 12"\n' }).lines).toEqual([]);
 	});
 
-	test("names the line of a file header over three lines", () => {
-		const { lines, exitCode } = checkComments({ "a.lua": "\n-- 1\n-- 2\n-- 3\n-- 4\n\nlocal x = 1\n" });
+	test("names the first line of a comment block over one line", () => {
+		const { lines, exitCode } = checkComments({ "a.lua": "\n-- 1\n-- 2\n\nlocal x = 1\n" });
 
-		expect(lines).toEqual(["a.lua:2: file header is 4 lines, over 3"]);
+		expect(lines).toEqual(["a.lua:2: comment block is 2 lines, over 1"]);
 		expect(exitCode).toBe(1);
 	});
 
-	test("lets through a header at three lines and comments after code", () => {
-		const text = "-- 1\n-- 2\n-- 3\n\nlocal x = 1\n-- 4\n-- 5\n-- 6\n-- 7\nlocal y = 2\n";
-
-		expect(checkComments({ "a.lua": text }).lines).toEqual([]);
-	});
-
-	test("ends the header at a blank line", () => {
-		expect(checkComments({ "a.lua": "-- 1\n-- 2\n\n-- 3\n-- 4\nlocal x\n" }).lines).toEqual([]);
-	});
-
-	test("names the first line of a comment block that stands alone", () => {
-		const { lines, exitCode } = checkComments({ "a.lua": "-- 1\n\nlocal x = 1\n\n-- 2\n-- 3\n\nlocal y = 2\n" });
-
-		expect(lines).toEqual(["a.lua:5: comment block stands alone; put it directly above the code it describes"]);
-		expect(exitCode).toBe(1);
-	});
-
-	test("lets through a block above code, a one-line comment, and an opt-out", () => {
-		const text = "local x = 1\n\n-- 2\n-- 3\nlocal y = 2\n\n-- section\n\n-- comment-lint-ignore: section\n-- 4\n\nlocal z = 3\n";
-
-		expect(checkComments({ "a.lua": text }).lines).toEqual([]);
+	test("lets through one-line comments apart from each other", () => {
+		expect(checkComments({ "a.lua": "-- 1\n\n-- 2\nlocal x = 1\n-- 3\n" }).lines).toEqual([]);
 	});
 
 	test("checks every file", () => {
@@ -113,7 +84,7 @@ describe("doc paths", () => {
 	});
 
 	test("lets through a path that exists and a planned path", () => {
-		expect(checkComments({ "a.lua": "-- see docs/findings/game-api.md\n-- and docs/reference/tools.md*\n" }, undefined, docs).lines).toEqual([]);
+		expect(checkComments({ "a.lua": "-- see docs/findings/game-api.md\nlocal x = 1\n-- and docs/reference/tools.md*\n" }, undefined, docs).lines).toEqual([]);
 	});
 
 	test("skips the rule when no docs are given", () => {

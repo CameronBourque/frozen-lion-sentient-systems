@@ -1,6 +1,4 @@
-// Tests for mcp/state-tools.ts and mcp/results.ts: each tool sends its call
-// for the server's player, through an in-process client and the fake game.
-// The readers and their schemas have their own tests.
+// Tests: docs/design/core/mcp-server/tools.md
 
 import type { Client } from "@modelcontextprotocol/client";
 import { beforeEach, describe, expect, test, vi } from "vitest";

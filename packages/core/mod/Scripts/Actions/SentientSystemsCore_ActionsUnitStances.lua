@@ -1,13 +1,9 @@
--- The unit orders that need no tile: stances, wake, delete, plunder, and
--- promote. The calls are in docs/findings/actions/.
+-- Stances and other untargeted orders: docs/design/core/mod/actions/units.md
 
--- The event that shows a stance's or a wake's effect. See
--- docs/findings/actions/action-timing.md.
+-- Timing: docs/findings/actions/action-timing.md
 local ACTIVITY_CHANGED = "UnitActivityChanged"
 
--- Returns a visible enemy unit within the unit's sight range, or nil. Every
--- player at war counts. IsAtWarWith was true for the barbarians and the free
--- cities in a running game.
+-- IsAtWarWith was true for the barbarians and the free cities.
 local function FindEnemyInSight(unit)
 	local playerID = unit:GetOwner()
 	local diplomacy = Players[playerID]:GetDiplomacy()
@@ -28,12 +24,8 @@ local function FindEnemyInSight(unit)
 	return nil
 end
 
--- The orders that keep a unit in place, for the reasons alert and skip can't
--- start.
 local HOLDS = { "fortify", "sleep" }
 
--- Returns the reason with the first order of HOLDS the game allows the unit
--- now, or the reason alone.
 local function AddHold(unit, reason)
 	for _, hold in ipairs(HOLDS) do
 		local hash = GameInfo.UnitOperations["UNITOPERATION_" .. hold:upper()].Hash
@@ -46,9 +38,7 @@ local function AddHold(unit, reason)
 	return reason
 end
 
--- Returns why an awake unit can't go on alert, or nil when nothing here
--- explains it. The game refuses alert while an enemy unit is in the unit's
--- sight, even a civilian. See docs/findings/actions/unit-orders/stances.md.
+-- An enemy in sight refuses alert: docs/findings/actions/unit-orders/stances.md
 local function GetAlertHint(unit)
 	local enemy = FindEnemyInSight(unit)
 
@@ -60,10 +50,7 @@ local function GetAlertHint(unit)
 		.. " so it can't go on alert.")
 end
 
--- Returns why an awake unit can't skip its turn, or nil when nothing here
--- explains it. A unit woken from fortify or alert keeps its fortify turns
--- until it moves, and the game refuses skip, even in the loose check, until
--- then. See docs/findings/actions/unit-orders/stances.md.
+-- A woken unit keeps its fortify turns until it moves, refusing skip.
 local function GetSkipHint(unit)
 	if unit:GetFortifyTurns() <= 0 then
 		return nil
@@ -72,19 +59,12 @@ local function GetSkipHint(unit)
 	return AddHold(unit, "The unit is awake but still fortified, and it can't skip until it moves.")
 end
 
--- Every kind of unit can skip, since skip's loose check fails for a
--- fortified unit too.
+-- Skip's loose check fails for a fortified unit too.
 local function CanAlwaysSkip()
 	return true
 end
 
--- The stance actions, by action name, as unit operations, with the event that
--- shows each one's effect where a running game confirmed it. UnitPanel.lua
--- reads each hash from GameInfo.UnitOperations, because UnitOperationTypes
--- lacks sleep, skip, and heal. Explore is the panel's auto-explore. hint is the
--- reason for a refusal that the game's checks don't give, and kind whether the
--- kind of unit could ever take the stance, as SentientSystems_DoOperation
--- takes them.
+-- UnitOperationTypes lacks sleep, skip, and heal, so read GameInfo.
 local STANCES = {
 	fortify = { operation = "UNITOPERATION_FORTIFY", event = ACTIVITY_CHANGED },
 	sleep = { operation = "UNITOPERATION_SLEEP", event = ACTIVITY_CHANGED },
@@ -94,7 +74,6 @@ local STANCES = {
 	explore = { operation = "UNITOPERATION_AUTOMATE_EXPLORE" },
 }
 
--- How the reasons say an action, when its name is not the verb.
 local VERBS = {
 	found_city = "found a city",
 	activate = "activate a great person",
@@ -115,11 +94,8 @@ local VERBS = {
 	concert = "perform a concert",
 }
 
--- What a unit is doing, by activity, for the reason it can't take an order.
--- A unit that is awake has no entry.
 local ACTIVITIES = {}
 
--- Returns what the unit is doing, or nil when it is awake.
 local function GetActivityText(unit)
 	if next(ACTIVITIES) == nil then
 		ACTIVITIES[ActivityTypes.ACTIVITY_SLEEP] = "sleeping"
@@ -134,12 +110,7 @@ end
 -- Air units share a city or a carrier by design.
 local STACKING_CLASSES = { FORMATION_CLASS_AIR = true }
 
--- Returns another of the player's units on the unit's tile in the same
--- formation class, or nil. Two can share a tile only until one moves, such as
--- after a unit is bought in a city that a unit already holds. GetUnitsInPlot
--- lists only the main layer, so the religious units, traders, and spies, which
--- share tiles freely on their own layers, are never stacked. See
--- docs/findings/actions/stacked-units.md.
+-- Only the main layer stacks: docs/findings/actions/stacked-units.md
 local function GetStackedUnit(unit)
 	local class = GameInfo.Units[unit:GetUnitType()].FormationClass
 	local isListed, stacked = false, nil
@@ -161,10 +132,7 @@ local function GetStackedUnit(unit)
 	return isListed and stacked or nil
 end
 
--- Returns why an order can't start. A unit that isn't awake takes a wake order,
--- when the game allows it. canEver is the game's loose check, which fails when
--- the unit could never do it, and for a stacked unit. hint, when given,
--- returns a reason that fits the unit's tile, or nil. The order files use this.
+-- canEver is the loose check, which also fails for a stacked unit.
 function SentientSystems_GetOrderFailure(unit, action, canEver, hint)
 	local activity = GetActivityText(unit)
 
@@ -189,8 +157,7 @@ function SentientSystems_GetOrderFailure(unit, action, canEver, hint)
 		return hinted
 	end
 
-	-- The game's checks fail for a stacked unit as if its kind could never
-	-- take the order, so the tile goes before the reasons that blame the unit.
+	-- The checks blame the unit's kind when stacked, so the tile goes first.
 	local stacked = GetStackedUnit(unit)
 
 	if stacked ~= nil then
@@ -207,12 +174,7 @@ function SentientSystems_GetOrderFailure(unit, action, canEver, hint)
 	return "The unit can't " .. verb .. " now."
 end
 
--- Requests a unit operation that takes no parameters, such as a stance, or
--- returns why it can't start. operationType is its GameInfo row. The panel
--- checks an operation loosely first and then for real, without targets. For an
--- order that depends on the tile, the loose check fails with the tile too, so
--- options.kind says whether the kind of unit could ever do it. options.hint is
--- the reason that fits the tile.
+-- A tile-bound loose check fails with the tile too, so kind says more.
 function SentientSystems_DoOperation(unit, action, operationType, options)
 	local hash = GameInfo.UnitOperations[operationType].Hash
 	local kind = options and options.kind
@@ -233,13 +195,8 @@ function SentientSystems_DoOperation(unit, action, operationType, options)
 	return nil
 end
 
--- The commands whose names differ from their action's, by action name.
 local COMMAND_NAMES = { plunder = "PLUNDER_TRADE_ROUTE" }
 
--- Requests a unit command, or returns why it can't start. options.kind says
--- whether the kind of unit could ever do it, for a command whose loose check
--- fails with the tile too, as DoOperation does. options.hint is the reason
--- that fits the tile.
 function SentientSystems_DoCommand(unit, action, options)
 	local command = UnitCommandTypes[COMMAND_NAMES[action] or action:upper()]
 	local kind = options and options.kind
@@ -260,7 +217,6 @@ function SentientSystems_DoCommand(unit, action, options)
 	return nil
 end
 
--- Returns the promotions the unit can pick now, each with its index and type.
 local function GetPickablePromotions(unit)
 	local canPromote, results = UnitManager.CanStartCommand(unit, UnitCommandTypes.PROMOTE, true, true)
 	local promotions = {}
@@ -274,7 +230,6 @@ local function GetPickablePromotions(unit)
 	return promotions
 end
 
--- Requests the promotion of that type, or returns why the unit can't take it.
 local function Promote(unit, promotionType)
 	local types = {}
 
@@ -301,9 +256,7 @@ for action, stance in pairs(STANCES) do
 	end, stance.event)
 end
 
--- Wakes the unit, or cancels its auto-explore or queued move, which wake can't
--- stop. The panel's cancel does both. A spy's cancel ends its mission, which
--- the spy tools own. See docs/findings/actions/unit-orders/auto-explore.md.
+-- Wake can't stop it: docs/findings/actions/unit-orders/auto-explore.md
 local function Wake(unit)
 	local isSpy = GameInfo.Units[unit:GetUnitType()].Spy
 
@@ -325,12 +278,10 @@ SentientSystems_AddUnitAction("delete", function(_, unit)
 	return SentientSystems_DoCommand(unit, "delete")
 end)
 
--- The trader ability of the economic golden age dedication, which makes its
--- route immune to plunder. See docs/findings/actions/trade.md.
+-- Makes a route immune to plunder: docs/findings/actions/trade.md
 local IMMUNITY = "ABILITY_ECONOMIC_GOLDEN_AGE_PLUNDER_IMMUNITY"
 
--- Returns whether the trader's route is immune to plunder. The UI's unit has
--- GetAbilities, the indexes of its active abilities, but no GetAbilityCount.
+-- The UI's unit has GetAbilities but no GetAbilityCount.
 local function IsImmune(trader)
 	for _, index in ipairs(trader:GetAbility():GetAbilities() or {}) do
 		local row = GameInfo.UnitAbilities[index]
@@ -343,10 +294,7 @@ local function IsImmune(trader)
 	return false
 end
 
--- Returns why the unit can't plunder on its tile, or nil when nothing here
--- explains it. The game gives no reasons for the check, and its text has two:
--- the trader's owner must be at war with the player, and the route can be
--- immune.
+-- The game's check gives no reasons, so its text's two are checked.
 local function GetPlunderHint(unit)
 	local playerID = unit:GetOwner()
 	local hasTrader, hasImmune = false, false
@@ -380,7 +328,6 @@ local function GetPlunderHint(unit)
 	return "No trader of another player is on the tile."
 end
 
--- Plunder is the command for an enemy trader on the unit's tile.
 SentientSystems_AddUnitAction("plunder", function(_, unit)
 	return SentientSystems_DoCommand(unit, "plunder", {
 		kind = SentientSystems_CanPillage,

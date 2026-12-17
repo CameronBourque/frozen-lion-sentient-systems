@@ -1,5 +1,4 @@
-// Tests for research.ts, against the fake game. The stash's failures are tested
-// in state.test.ts, through readState.
+// Tests: docs/design/core/mod/trees.md
 
 import { beforeEach, describe, expect, test } from "vitest";
 import { readCivicTree, readTechTree } from "../../src/trees/research.js";
@@ -8,8 +7,7 @@ import { type CommandResult, type FakeGame, startGame } from "../tuner/fake-game
 
 const STASH = "SentientSystems_Stash(SentientSystems_GetTechTree(0))";
 
-// The smallest tree the schema accepts. The schemas are checked in
-// contract.test.ts.
+// The smallest tree the schema accepts.
 const TREE = {
 	nodes: [{ type: "TECH_POTTERY", era: "ERA_ANCIENT", status: "researched" as const, prerequisites: [] }],
 	players: [{ player: 0, researched: 1 }],
@@ -24,8 +22,7 @@ describe("readTechTree and readCivicTree", () => {
 		({ game, client } = await startGame());
 	});
 
-	// Answers each command with the result given for it. Other Lua prints
-	// nothing.
+	// Other Lua prints nothing.
 	function answer(results: Record<string, CommandResult | undefined>): void {
 		game.onCommand = (_stateIndex, lua) => (lua in results ? results[lua] : {});
 	}

@@ -1,5 +1,4 @@
-// Tests for model/list-models.ts: the failures that every provider's list
-// shares, with a fake fetch and a one-page lister.
+// Tests: docs/design/core/bridge/model-client.md
 
 import { describe, expect, test } from "vitest";
 import { type Fetch, type Lister, listModels } from "../../src/model/list-models.js";

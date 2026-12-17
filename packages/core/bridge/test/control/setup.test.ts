@@ -1,6 +1,4 @@
-// Tests for control/setup.ts: a setup built from a choice, with fake providers
-// whose model lists count their calls and whose plan login records its sign-in,
-// read through the control layer's model lists.
+// Tests: docs/design/core/bridge-window/control/setup.md#applied-setup
 
 import { describe, expect, test } from "vitest";
 import { endTurnOnlyRunner } from "../../src/agents/runners/end-turn-only-runner.js";
@@ -33,13 +31,11 @@ const CHOICE: SetupChoice = { mode: "api-key", provider: "openai", id: "model-a"
 
 interface Fake {
 	providers: ProviderDef[];
-	// What happened, in order: each list, each sign-in told, and the model
-	// each runner was built for.
+	// Each list, each sign-in told, and each runner's model, in order.
 	calls: string[];
 }
 
-// openai with an API key mode and an Agent SDK mode that has a plan login,
-// both ready unless given, listing the models given.
+// openai's API key and Agent SDK modes, ready unless given.
 function fake({ ready = READY, list = MODELS, built = true }: { ready?: Ready; list?: ListResult; built?: boolean } = {}): Fake {
 	const calls: string[] = [];
 	const mode = (extra: Partial<CallModeSupport> = {}): CallModeSupport => ({

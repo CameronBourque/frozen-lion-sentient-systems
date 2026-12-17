@@ -1,8 +1,6 @@
 local FakeGame = require("FakeGame")
 local Game = require("Game")
 
--- Returns the era JSON of player 0, whose era is given, in a game in the era
--- with the rest of world, or nil when it is left out.
 local function EraOf(era, world)
 	local env = Game.new()
 	local setup = { era = era, players = { [0] = { era = { score = 200, age = "golden", dark = 228, golden = 239 } }, [1] = {} } }

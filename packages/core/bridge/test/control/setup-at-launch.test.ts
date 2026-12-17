@@ -1,6 +1,4 @@
-// Tests for control/setup-at-launch.ts: the saved setup each launch applies,
-// with a control whose applySetup answers as given, and whose status names the
-// connection.
+// Tests: docs/design/core/bridge-window/launch.md#saved-setup
 
 import { describe, expect, test, vi } from "vitest";
 import { type ModelSetting, NO_PRICE } from "../../src/config.js";
@@ -14,8 +12,7 @@ const SAVED: ModelSetting = { mode: "api-key", provider: "openai", id: "model-a"
 describe("applySavedSetup", () => {
 	const CONFIG = { ...configWithKeys({ openai: { apiKey: "key" } }), model: { ...SAVED, price: { input: 1, output: 2, cacheRead: -1, cacheWrite: -1 } } };
 
-	// A control on the launch's connection, whose status listeners the test
-	// calls with each connection.
+	// The test calls the status listeners with each connection.
 	function saved(applied: ApplySetupResult, atLaunch: Connection = "none") {
 		const listeners = new Set<(status: RunStatus) => void>();
 		const onStatus = vi.fn<Control["onStatus"]>((listener) => {

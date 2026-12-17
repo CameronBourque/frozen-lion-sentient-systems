@@ -1,4 +1,4 @@
-// Tests for deals.ts, against the fake game.
+// Tests: docs/design/core/mod/actions/deals.md
 
 import { describe, expect, test } from "vitest";
 import { proposePeace } from "../../src/actions/deals.js";
@@ -10,9 +10,7 @@ describe("proposePeace", () => {
 	const AT_WAR = "{\"ok\":false,\"reason\":\"Player 10 hasn't accepted peace. You are still at war.\"}";
 	const WAIT = { timeoutMs: 100, intervalMs: 10 };
 
-	// Starts a fake game where the proposal gives the result proposed, and the
-	// war ends after the number of reads given, or never for undefined. Each
-	// stash holds one piece, the result of the last call stashed.
+	// readsUntilPeace undefined means the war never ends.
 	async function startPeace(proposed: string, readsUntilPeace?: number) {
 		const { game, client } = await startGame();
 		let reads = 0;

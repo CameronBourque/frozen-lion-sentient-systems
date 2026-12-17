@@ -1,5 +1,4 @@
-// Tests for metrics.ts, against the fake game. The stash's failures are tested
-// in state.test.ts, through readState.
+// Tests: docs/design/evaluation/metrics-line.md
 
 import { beforeEach, describe, expect, test } from "vitest";
 import { readMetrics } from "../../src/metrics/metrics.js";
@@ -21,8 +20,7 @@ describe("readMetrics", () => {
 		({ game, client } = await startGame());
 	});
 
-	// Answers each command with the result given for it. Other Lua prints
-	// nothing.
+	// Other Lua prints nothing.
 	function answer(results: Record<string, CommandResult | undefined>): void {
 		game.onCommand = (_stateIndex, lua) => (lua in results ? results[lua] : {});
 	}

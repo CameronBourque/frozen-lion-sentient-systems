@@ -1,5 +1,4 @@
-// Test helpers for the MCP tools: a server connected to an in-process client,
-// stash answers from the fake game, and a tool call's text.
+// Test helpers for the MCP tools: docs/design/core/mcp-server/tools.md
 
 import os from "node:os";
 import path from "node:path";
@@ -28,8 +27,7 @@ export function connectTools(tuner: TunerClient, player = PLAYER_3, logger = QUI
 	return connectClient(createServer({ client: tuner, player, memory, logger }));
 }
 
-// Answers the stash of each call in the table with its value as JSON. Other
-// Lua prints nothing.
+// Other Lua prints nothing.
 export function answerStash(game: FakeGame, values: Record<string, unknown>): void {
 	let next: unknown;
 

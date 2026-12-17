@@ -1,6 +1,4 @@
-// Writes the game's replay data, the numbers behind the graphs of its end
-// screen, to a file next to the game's log file when the bridge stops.
-// docs/design/evaluation/metrics-line.md has the design.
+// Replay data: docs/design/evaluation/replay-data.md
 
 import fs from "node:fs";
 import { z } from "zod";
@@ -27,14 +25,11 @@ export const REPLAY = z.object({
 
 export type Replay = z.infer<typeof REPLAY>;
 
-// The replay file shares the log file's name, as the metrics file does.
 function replayFilePath(logFile: string): string {
 	return logFile.replace(/\.log$/, "") + ".replay.json";
 }
 
-// Each write holds the whole game so far, so it replaces the last one. Warns
-// and writes nothing when there is no log file, or when the data can't be
-// read or written, so the stop goes on.
+// Each write holds the whole game, so it replaces the last one.
 export async function writeReplay(client: TunerClient, logger: Logger): Promise<void> {
 	const logFile = logger.filePath;
 

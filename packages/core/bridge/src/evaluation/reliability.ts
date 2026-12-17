@@ -1,6 +1,4 @@
-// Computes the agent's reliability numbers for the whole game and for each
-// snapshot's window, from its log records.
-// docs/design/evaluation/reliability.md has the design.
+// Reliability: docs/design/evaluation/reliability.md
 
 import type { Limits } from "../config.js";
 import type { GameRecord } from "./game-data.js";
@@ -9,8 +7,7 @@ import type { GameData } from "./read-game.js";
 
 type ModelCall = Extract<GameRecord, { event: "model_call" }>;
 
-// What one model's calls used, over the turns it played. costPerTurn is null
-// when the model has no price.
+// costPerTurn is null when the model has no price.
 export interface ModelUse {
 	provider: string;
 	id: string;
@@ -40,12 +37,10 @@ export type ReliabilityName = "failedActionRate" | "inputTokensPerTurn" | "outpu
 
 export interface GameReliability {
 	game: Reliability;
-	// By snapshot turn, for the turns after the snapshot before it.
 	windows: Map<number, Reliability>;
 }
 
-// The agent's records up to the turn_ended that ends them. turn is undefined
-// for the records after the last one, which belong to a turn that never ended.
+// turn is undefined for records of a turn that never ended.
 interface TurnRecords {
 	turn?: number;
 	records: GameRecord[];
@@ -53,9 +48,7 @@ interface TurnRecords {
 
 const PER_TURN: ReliabilityName[] = ["inputTokensPerTurn", "outputTokensPerTurn", "costPerTurn"];
 
-// The game starts a turn again after cancelling its end, so its records end at
-// its last turn_ended, and the turn counts once. A turn cancelled by a load
-// gives its records to the next turn that ends.
+// A turn started again counts once; a load's records go to the next.
 function groupTurns(records: GameRecord[], player: number): TurnRecords[] {
 	const turns = new Map<number, GameRecord[]>();
 	let pending: GameRecord[] = [];
@@ -78,7 +71,7 @@ function sum(calls: ModelCall[], value: (call: ModelCall) => number): number {
 	return calls.reduce((total, call) => total + value(call), 0);
 }
 
-// undefined when a call has no price, so a partial sum never reads as the cost.
+// A partial sum never reads as the cost.
 function cost(calls: ModelCall[]): number | undefined {
 	let total = 0;
 
@@ -93,8 +86,6 @@ function cost(calls: ModelCall[]): number | undefined {
 	return total;
 }
 
-// Each model over the turns it made calls in, so a run that changes model
-// shows what each one cost.
 function modelUses(turns: TurnRecords[]): ModelUse[] {
 	const uses = new Map<string, { provider: string; id: string; calls: ModelCall[]; turns: Set<number> }>();
 
@@ -128,12 +119,11 @@ function modelUses(turns: TurnRecords[]): ModelUse[] {
 	});
 }
 
-// decisions is whether the log holds decisions records at all, as a quieter
-// log has no actions or model calls to count.
+// A quieter log has no actions or model calls to count.
 function summarize(turns: TurnRecords[], decisions: boolean): Reliability {
 	const records = turns.flatMap((turn) => turn.records);
 	const ended = turns.filter((turn) => turn.turn !== undefined);
-	// Only the turns that ended count for cost, as a stopped turn plays again.
+	// Only ended turns count for cost, as a stopped turn plays again.
 	const calls = ended.flatMap((turn) => turn.records).filter((record): record is ModelCall => record.event === "model_call");
 	const actions = records.filter((record) => record.event === "action");
 	const failedActions = actions.filter((record) => !record.ok).length;
@@ -192,8 +182,7 @@ function summarize(turns: TurnRecords[], decisions: boolean): Reliability {
 	return reliability;
 }
 
-// Each window holds the turns after the snapshot turn before it, up to its
-// own. The records of a turn that never ended go to the last window.
+// The records of a turn that never ended go to the last window.
 export function measureReliability(game: GameData): GameReliability {
 	const turns = groupTurns(game.records, game.player);
 	const decisions = game.records.some((record) => record.event === "action" || record.event === "model_call");

@@ -1,5 +1,4 @@
-// Tests for files/replace-file.ts: a write that works, and what a failed write
-// or rename leaves behind.
+// Tests: docs/design/core/bridge/files.md
 
 import fs from "node:fs";
 import os from "node:os";

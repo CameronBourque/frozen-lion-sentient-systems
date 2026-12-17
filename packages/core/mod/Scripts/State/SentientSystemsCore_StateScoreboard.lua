@@ -1,11 +1,7 @@
--- The scoreboard section: each major player's score and the leader panel's
--- numbers. Follows ViewScore in WorldRankings.lua and UpdateStatValues in
--- DiplomacyRibbon.lua. Shape: bridge/src/state/scoreboard.ts.
+-- Scoreboard: docs/findings/state/scoreboard.md
 
 SentientSystems_Include("SentientSystemsCore_Score")
 
--- Returns the scoring categories that add to a score, each with its type, name,
--- and the player's points.
 local function GetCategories(other)
 	local categories = {}
 
@@ -20,9 +16,7 @@ local function GetCategories(other)
 	return categories
 end
 
--- Adds the leader panel's numbers for a player to an entry. Gold is rounded
--- down and the rest to the nearest whole number. The panel adds favor only with
--- Gathering Storm, when the diplomatic victory is on.
+-- As UpdateStatValues in DiplomacyRibbon.lua.
 local function AddLeaderPanel(entry, other)
 	entry.military = SentientSystems_Round(other:GetStats():GetMilitaryStrengthWithoutTreasury())
 	entry.science = SentientSystems_Round(other:GetTechs():GetScienceYield())
@@ -35,10 +29,7 @@ local function AddLeaderPanel(entry, other)
 	end
 end
 
--- Returns a list with one entry for each living major player, highest score
--- first and, for equal scores, in ID order. The tab shows the score and
--- categories for a player that has not been met too, so only the leader panel's
--- numbers and the ID are left out for one.
+-- As ViewScore in WorldRankings.lua.
 function SentientSystems_GetScoreboardState(player)
 	local ranked = {}
 	local diplomacy = player:GetDiplomacy()

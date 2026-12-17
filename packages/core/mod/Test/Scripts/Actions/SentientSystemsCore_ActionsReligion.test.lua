@@ -4,8 +4,7 @@ local Helpers = require("Helpers")
 
 local Failed, With = Helpers.Failed, Helpers.With
 
--- Beliefs: two free pantheon beliefs, one another player took, and a follower
--- belief.
+-- Two free pantheon beliefs, one taken, and a follower belief.
 local BELIEFS = {
 	{ type = "BELIEF_RELIGIOUS_SETTLEMENTS" },
 	{ type = "BELIEF_GOD_OF_THE_SEA" },
@@ -16,8 +15,6 @@ local BELIEFS = {
 -- Player 0 can found a pantheon.
 local PLAYER = { canCreatePantheon = true }
 
--- Returns an environment with the actions loaded into a fake game that has
--- player 0, whose data is given, and the beliefs.
 local function Load(player)
 	local env = Game.new()
 
@@ -88,8 +85,7 @@ describe("SentientSystems_FoundPantheon", function()
 	end)
 end)
 
--- Beliefs a religion can take, of each class, and two it can't: one another
--- player took, and one of a class the religion has too many of.
+-- One of each class, one taken, and one of a class already full.
 local RELIGION_BELIEFS = {
 	{ type = "BELIEF_RELIGIOUS_SETTLEMENTS" },
 	{ type = "BELIEF_FEED_THE_WORLD", class = "BELIEF_CLASS_FOLLOWER" },
@@ -109,9 +105,6 @@ local RELIGIONS = {
 -- Player 0 has a pantheon and two beliefs from a Great Prophet.
 local FOUNDER = { pantheon = "BELIEF_RELIGIOUS_SETTLEMENTS", beliefsEarned = 2 }
 
--- Returns an environment with the actions loaded into a fake game that has
--- player 0, whose data is given, the religions, and the beliefs, and the world
--- fields in extra.
 local function LoadReligion(player, extra)
 	local env = Game.new()
 	local world = {
@@ -132,8 +125,6 @@ local function LoadReligion(player, extra)
 	return env
 end
 
--- Returns the requests the religion screen sends to found the religion with the
--- name and add each belief.
 local function ReligionRequests(env, religion, name, beliefs)
 	local P = env.PlayerOperations
 	local requests = {

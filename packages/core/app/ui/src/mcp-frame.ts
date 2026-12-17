@@ -1,6 +1,4 @@
-// The sidebar's MCP connection help frame: the MCP server's state, and the text
-// to paste into a client, by file type and shape, with Copy.
-// docs/design/core/bridge-window/page/frames.md has the design.
+// MCP frame: docs/design/core/bridge-window/page/frames.md
 
 import { chosenIn, firstMcpChoice, mcpStateNote } from "../../../bridge/src/control/mcp-choice.js";
 import type { RunStatus } from "../../../bridge/src/control/runs.js";
@@ -18,9 +16,7 @@ function element<K extends keyof HTMLElementTagNameMap>(document: Document, tag:
 	return made;
 }
 
-// Starts on JSON, the first file type, and keeps the choices while the frame
-// lasts. It draws the configuration again only when the configurations or a
-// choice change, so a status event never takes a tab from under the focus.
+// Redraws only on change, so a status never takes a tab from the focus.
 export function mcpFrame(document: Document, copy: Copy = (text) => navigator.clipboard.writeText(text)): SidebarFrame {
 	const note = element(document, "p", "frame-note", mcpStateNote({ state: "off" }));
 	const view = element(document, "div", "mcp-configuration");
@@ -61,7 +57,6 @@ export function mcpFrame(document: Document, copy: Copy = (text) => navigator.cl
 		view.replaceChildren(tabs, ...shapeList(configuration), clients, text, copyButton, copied);
 	};
 
-	// A list of the file type's shapes, when it has more than one.
 	const shapeList = (configuration: McpConfiguration): HTMLElement[] => {
 		if (configuration.shapes.length < 2) {
 			return [];

@@ -1,5 +1,4 @@
 // @vitest-environment happy-dom
-// Tests for sign-in-field.ts.
 
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import type { BridgeRequest } from "../src/bridge.js";

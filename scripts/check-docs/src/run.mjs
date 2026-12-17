@@ -1,5 +1,4 @@
-// Runs every check over the repo's files and returns the lines to print and the
-// exit code. index.mjs reads the files and prints the result.
+// Doc check runner: docs/rules/docs.md#automated-check
 
 import { buildRepo } from "./parse.mjs";
 import { checkLinks } from "./links.mjs";

@@ -1,6 +1,4 @@
-// Accepts the copyright screen and the 2K legal screen before a test preset,
-// so a launch needs no click. docs/findings/lua/front-end.md#terms-screens
-// has the game's calls.
+// Terms screens: docs/findings/lua/front-end.md#terms-screens
 
 import { explainFailure } from "../errors.js";
 import type { Logger } from "../log.js";
@@ -11,8 +9,7 @@ const COPYRIGHT_STATE = "IntroScreen";
 
 const LEGAL_STATE = "My2K";
 
-// A saved accept for this version accepts by itself after the screen's delay,
-// so AcceptEULA would fire the accept event twice.
+// A saved accept fires by itself, so AcceptEULA would fire it twice.
 const ACCEPT_COPYRIGHT = `
 local version = UI.GetAppVersion()
 if version ~= "" and Options.GetUserOption("Interface", "CopyrightAccept") == version then
@@ -23,9 +20,7 @@ AcceptEULA()
 print("accepted")
 `;
 
-// The dialog's data is local to My2K.lua, and OnReturn is the only call that
-// returns it. OnReturn also closes the dialog, so a refused accept shows the
-// dialog again.
+// Only OnReturn returns My2K.lua's dialog data, and it closes the dialog.
 const ACCEPT_LEGAL = `
 if ContextPtr:IsHidden() then
 	print("hidden")
@@ -48,8 +43,7 @@ ShowLegalDialog(data)
 print("refused")
 `;
 
-// What each reply of the Lua above logs. A reply that needs no line, such as
-// a hidden panel, isn't listed.
+// A reply that needs no line, such as a hidden panel, isn't listed.
 const REPLIES: Record<string, { level: "info" | "warn"; event: string; msg: string }> = {
 	"copyright:accepted": { level: "info", event: "terms_accepted", msg: "Accepted the copyright screen" },
 	"legal:accepted": { level: "info", event: "terms_accepted", msg: "Accepted the 2K legal screen" },
@@ -57,8 +51,7 @@ const REPLIES: Record<string, { level: "info" | "warn"; event: string; msg: stri
 	"legal:refused": { level: "warn", event: "terms_failed", msg: "The game refused the accept on the 2K legal screen, so it waits for a click" },
 };
 
-// Runs one screen's accept, and logs what happened. A missing state means the
-// screen isn't up, so it isn't a failure.
+// A missing state means the screen isn't up, which isn't a failure.
 async function acceptScreen(client: TunerClient, logger: Logger, screen: "copyright" | "legal", state: string, lua: string): Promise<void> {
 	let reply: string;
 

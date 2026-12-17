@@ -1,26 +1,19 @@
--- The result every action returns to the bridge, as JSON, and the helpers that
--- several actions share. See docs/design/core/mod/actions/README.md.
+-- Action results: docs/design/core/mod/actions/README.md
 
 include("SentientSystemsCore_Common")
 SentientSystems_Include("SentientSystemsCore_Json")
 SentientSystems_Include("SentientSystemsCore_Text")
 SentientSystems_Include("SentientSystemsCore_Lookups")
 
--- The most tiles a reason lists before it gives a count.
 local MAX_LISTED = 8
 
--- The actions that open no watch. Ending the turn changes no record the agent
--- reads in the same turn.
+-- Ending the turn changes no record the agent reads in the same turn.
 local UNWATCHED_ACTIONS = { EndTurn = true }
 
--- The actions that run while a leader screen waits on the player: the answers,
--- the peace check, which only reads, and the end turn, which checks first that
--- the turn isn't already over.
+-- The answers, the read-only peace check, and the end turn's own check.
 local SESSION_ACTIONS = { RespondToSession = true, RespondToDeal = true, GetPeaceResult = true, EndTurn = true }
 
--- Wraps an action so that it refuses while a leader screen waits on the
--- player. The AI turns wait for the answer, so the agent answers it before it
--- does anything else.
+-- The AI turns wait for the answer, so the agent answers first.
 local function AnswerSessionsFirst(name, action)
 	if SESSION_ACTIONS[name] then
 		return action
@@ -37,15 +30,7 @@ local function AnswerSessionsFirst(name, action)
 	end
 end
 
--- Runs an action with the arguments after it and returns its result as JSON for
--- the bridge. The first argument is the player ID. The action returns nil when
--- it worked, and the reason it failed as text otherwise. A Lua error in it
--- comes back as a failure too, with the error's first line. An action that
--- worked can return a table of fields second, which the result holds beside ok.
--- Its watch field opens a watch, and the result holds the watch's token in its
--- place. An action that worked with no watch gets one on its player, so its
--- changes hold the blockers. Every action but the answers refuses while a
--- leader screen waits on the player.
+-- A Lua error comes back as a failure with the error's first line.
 function SentientSystems_RunAction(name, action, ...)
 	local playerID = ...
 	local ok, reason, fields = pcall(AnswerSessionsFirst(name, action), ...)
@@ -75,8 +60,7 @@ function SentientSystems_RunAction(name, action, ...)
 	return SentientSystems_EncodeJson({ ok = false, reason = tostring(reason) })
 end
 
--- Returns an action's failure, or, when it worked, nil and the fields that
--- open the watch on its effect. See docs/design/core/mod/actions/changes.md.
+-- Watches: docs/design/core/mod/actions/changes.md
 function SentientSystems_Watched(failure, watch)
 	if failure ~= nil then
 		return failure
@@ -85,7 +69,6 @@ function SentientSystems_Watched(failure, watch)
 	return nil, { watch = watch }
 end
 
--- Returns the player's unit by ID, or nil and the reason.
 function SentientSystems_FindUnit(playerID, unitID)
 	local unit = UnitManager.GetUnit(playerID, unitID)
 
@@ -96,7 +79,6 @@ function SentientSystems_FindUnit(playerID, unitID)
 	return unit, nil
 end
 
--- Returns why x and y name no tile on the map, or nil when they name one.
 function SentientSystems_GetOffMapFailure(x, y)
 	if x == nil or y == nil then
 		return "That action needs a tile. Give x and y."
@@ -109,7 +91,6 @@ function SentientSystems_GetOffMapFailure(x, y)
 	return nil
 end
 
--- Returns why x and y name no tile on the map that the player sees, or nil.
 function SentientSystems_GetUnseenTileFailure(playerID, x, y)
 	local offMap = SentientSystems_GetOffMapFailure(x, y)
 
@@ -124,14 +105,12 @@ function SentientSystems_GetUnseenTileFailure(playerID, x, y)
 	return nil
 end
 
--- Returns the parameters that name the tile at x and y to a request. types is
--- the table of the request's kind, which holds its PARAM_X and PARAM_Y keys.
+-- types holds the request kind's PARAM_X and PARAM_Y keys.
 function SentientSystems_GetTileParams(types, x, y)
 	return { [types.PARAM_X] = x, [types.PARAM_Y] = y }
 end
 
--- Requests the unit operation when the game allows it, or returns the refusal.
--- plot is the target tile that a few operations check, and nil for the rest.
+-- plot is the target tile that a few operations check.
 function SentientSystems_RequestUnitOperation(unit, operation, params, refusal, plot)
 	if not UnitManager.CanStartOperation(unit, operation, plot, params) then
 		return refusal
@@ -142,7 +121,6 @@ function SentientSystems_RequestUnitOperation(unit, operation, params, refusal, 
 	return nil
 end
 
--- Returns whether the list of tiles holds the tile at x and y.
 function SentientSystems_HasTile(tiles, x, y)
 	for _, tile in ipairs(tiles) do
 		if tile.x == x and tile.y == y then
@@ -153,8 +131,6 @@ function SentientSystems_HasTile(tiles, x, y)
 	return false
 end
 
--- Returns the tiles as text for a reason: the first MAX_LISTED in the list's
--- order, then a count of the rest.
 function SentientSystems_ListTiles(tiles)
 	local listed = {}
 

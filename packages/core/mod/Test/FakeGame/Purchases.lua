@@ -1,6 +1,4 @@
--- Purchases. Fakes the units, buildings, districts, and tiles a city can buy
--- with gold or faith, with a GameInfo row for each. FakeGame/Stores.lua holds
--- the stores.
+-- Fakes what a city can buy with gold or faith.
 
 return function(env, world, ctx)
 	local hashes, indexes, Formation, PlotIndex = ctx.hashes, ctx.indexes, ctx.Formation, ctx.PlotIndex
@@ -37,8 +35,6 @@ return function(env, world, ctx)
 
 	ctx.OnCity(function(city, data)
 
-		-- Returns the purchase option for an item's hash and a yield's index,
-		-- or its corps or army for a formation, or nil.
 		local function PurchaseOption(yieldIndex, hash, formation)
 			for name, row in pairs(YIELD_ROWS) do
 				if row.Index == yieldIndex then
@@ -70,9 +66,7 @@ return function(env, world, ctx)
 
 					return 0
 				end,
-				-- Whether the city can buy a unit or a building with faith that
-				-- the game marks for another yield. The option is under
-				-- YIELD_FAITH with faithEnabled.
+				-- Under YIELD_FAITH with faithEnabled.
 				IsUnitFaithPurchaseEnabled = function(_, hash)
 					local option = PurchaseOption(YIELD_ROWS.YIELD_FAITH.Index, hash)
 
@@ -87,16 +81,11 @@ return function(env, world, ctx)
 		end
 	end)
 
-	-- With testOnly, whether the city's purchases list the item that params
-	-- names. Without it, whether the city can buy it now, and the results: the
-	-- reasons it can't, and for a unit, whether a corps or an army can be
-	-- bought.
+	-- testOnly asks whether the purchases list the item, as in the game.
 	env.CityManager.CanStartCommand = function(city, command, testOnly, params, withResults)
 		assert(command == CITY_COMMAND_TYPES.PURCHASE, "no fake for this command")
 
-		-- A tile purchase passes its parameters in place of testOnly, as
-		-- PlotInfo.lua does, and names its tile. The game refuses it when the
-		-- city has tileBlocked.
+		-- A tile purchase passes its parameters in place of testOnly.
 		if type(testOnly) == "table" then
 			assert(testOnly[CITY_COMMAND_TYPES.PARAM_X] ~= nil, "no fake for this call")
 

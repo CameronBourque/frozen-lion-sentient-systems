@@ -13,8 +13,6 @@ local function City(buildings)
 	}
 end
 
--- Returns the great works section JSON for player 0 with one city. The theming
--- is the player's, and subTypes the object types of each slot kind.
 local function GreatWorksWith(buildings, theming, subTypes)
 	local env = Game.new()
 
@@ -235,9 +233,6 @@ describe("SentientSystems_GetGreatWorkMoves", function()
 	local WRITING = { objectType = "GREATWORKOBJECT_WRITING" }
 	local ARTIFACT = { objectType = "GREATWORKOBJECT_ARTIFACT", slotKind = "GREATWORKSLOT_ARTIFACT" }
 
-	-- Returns the moves JSON of the work by its type, for player 0 with the
-	-- cities given, each a list of buildings. A type no building holds asks for
-	-- index -5.
 	local function MovesOf(cities, workType)
 		local env = Game.new()
 		local data = {}

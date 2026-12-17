@@ -1,6 +1,4 @@
-// Reads JSON that the core mod builds in pieces. The tuner gives no reply to a
-// command whose output passes about 2 MiB, so the bridge reads one piece per
-// command and joins them. docs/design/core/mod/json.md describes the stash.
+// Stash: docs/design/core/mod/json.md
 
 import type { z } from "zod";
 import { CORE_STATE } from "./connect.js";
@@ -11,13 +9,10 @@ export type StashResult<T> =
 	| { ok: true; value: T; bytes: number }
 	| { ok: false; error: string };
 
-// The end of each client's chain of reads. The core mod keeps one stash, which
-// each build replaces, so a read runs from its build to its last piece before
-// the next one starts.
+// The mod keeps one stash, so a read runs to its last piece before the next.
 const lastRead = new WeakMap<TunerClient, Promise<unknown>>();
 
-// Runs the call, reads its JSON through the stash, and checks the schema. what
-// names the JSON in errors. A failure comes back as an error, not an exception.
+// A failure comes back as an error, not an exception.
 export async function readStash<T>(client: TunerClient, call: string, schema: z.ZodType<T>, what: string): Promise<StashResult<T>> {
 	let json: string;
 
@@ -53,9 +48,7 @@ function readInTurn(client: TunerClient, call: string): Promise<string> {
 	return read;
 }
 
-// Asks the core mod to build and keep the JSON, then reads each piece with its
-// own command and joins them. The core mod escapes each newline in the JSON, so
-// the pieces join with nothing between.
+// The mod escapes each newline, so the pieces join with nothing between.
 async function readPieces(client: TunerClient, call: string): Promise<string> {
 	const { lines } = await client.run(CORE_STATE, `SentientSystems_Stash(${call})`);
 	const count = Number(lines.at(-1));

@@ -1,8 +1,6 @@
--- The espionage section, as the Espionage screen shows it. Follows
--- EspionageOverview.lua. Shape: bridge/src/state/espionage.ts.
+-- Espionage, as EspionageOverview.lua: docs/findings/state/espionage.md
 
--- Returns the name of a spy's rank. See GetSpyRankNameByLevel in
--- EspionageSupport.lua.
+-- As GetSpyRankNameByLevel in EspionageSupport.lua.
 local function GetRank(level)
 	if level >= 2 and level <= 4 then
 		return Locale.Lookup("LOC_ESPIONAGE_LEVEL_" .. level .. "_NAME")
@@ -11,15 +9,13 @@ local function GetRank(level)
 	return Locale.Lookup("LOC_ESPIONAGE_LEVEL_1_NAME")
 end
 
--- Returns the type of the district on the tile, or nil with none.
 local function GetDistrictType(x, y)
 	local district = GameInfo.Districts[Map.GetPlot(x, y):GetDistrictType()]
 
 	return district and district.DistrictType or nil
 end
 
--- Returns a spy on the map, idle or on a mission, with its city and the turns
--- the mission has left. See AddOperative.
+-- As AddOperative.
 local function GetMapSpy(spy)
 	local operationType = spy:GetSpyOperation()
 	local level = spy:GetExperience():GetLevel()
@@ -47,8 +43,7 @@ local function GetMapSpy(spy)
 	return entry
 end
 
--- Returns the player's spies on the map, the idle ones first. See
--- RefreshOperatives.
+-- As RefreshOperatives, the idle ones first.
 local function GetSpies(player)
 	local idle, active = {}, {}
 
@@ -67,9 +62,7 @@ local function GetSpies(player)
 	return idle
 end
 
--- Returns the player's spies that other players hold. A captured spy is listed
--- by the captor's diplomacy, with the index that a deal for it uses. See
--- AddCapturedOperative.
+-- By the captor's diplomacy, with a deal's index, as AddCapturedOperative.
 local function GetCaptured(player)
 	local captured = {}
 
@@ -95,7 +88,7 @@ local function GetCaptured(player)
 	return captured
 end
 
--- Returns the player's spies on their way to a city. See AddOffMapOperative.
+-- As AddOffMapOperative.
 local function GetTraveling(player)
 	local traveling = {}
 	local diplomacy = player:GetDiplomacy()
@@ -118,8 +111,7 @@ local function GetTraveling(player)
 	return traveling
 end
 
--- Returns a city's finished districts by type, without wonders, as the City
--- Activity tab draws them. See AddDistrictIcon.
+-- Without wonders, as AddDistrictIcon draws them.
 local function GetFinishedDistrictTypes(city)
 	local districts = {}
 
@@ -134,10 +126,7 @@ local function GetFinishedDistrictTypes(city)
 	return districts
 end
 
--- Returns the cities of the other major players on tiles the player has
--- revealed, with their districts and the turns a Gain Sources boost has left.
--- The player's own cities are in the cities section. See AddPlayerCities and
--- AddCity.
+-- As AddPlayerCities and AddCity.
 local function GetRivalCities(player)
 	local visibility = PlayersVisibility[player:GetID()]
 	local diplomacy = player:GetDiplomacy()
@@ -163,8 +152,7 @@ local function GetRivalCities(player)
 	return cities
 end
 
--- Returns what a mission stole, as the screen words it, or nil when the game
--- recorded no loot. See GetMissionLootString in EspionageSupport.lua.
+-- As GetMissionLootString in EspionageSupport.lua.
 local function GetLoot(mission, operation)
 	if mission.LootInfo < 0 then
 		return nil
@@ -185,10 +173,7 @@ local function GetLoot(mission, operation)
 	return nil
 end
 
--- What each way a mission can end gives: whether the screen calls it a success,
--- what became of the spy, and the part of the text's key that names it. A
--- detected spy has a second result, for its escape. See
--- GetMissionOutcomeDetails in EspionageSupport.lua.
+-- As GetMissionOutcomeDetails; a detected spy has an escape result too.
 local function GetOutcome(mission)
 	local results = EspionageResultTypes
 	local initial, escape = mission.InitialResult, mission.EscapeResult
@@ -215,8 +200,7 @@ local function GetOutcome(mission)
 	return success, "escaped", prefix .. "ESCAPED"
 end
 
--- Returns one past mission, or nil for one whose spy has yet to pick an escape
--- route. See AddMissionHistoryInstance.
+-- Nil before the spy picks an escape route, as AddMissionHistoryInstance.
 local function GetMission(mission)
 	local results = EspionageResultTypes
 
@@ -235,8 +219,7 @@ local function GetMission(mission)
 		success, fate = true, nil
 		description = SentientSystems_LookupText("LOC_ESPIONAGEOVERVIEW_MISSIONOUTCOME_SUCCESS_COUNTERSPY", city)
 	elseif loot ~= nil then
-		-- The game words the loot of a detected success that escaped with its
-		-- own key, with no ESCAPED in it.
+		-- A detected success that escaped words its loot with no ESCAPED.
 		local lootKey = key == "SUCCESS_DETECTED_ESCAPED" and "SUCCESS_DETECTED" or key
 
 		description = SentientSystems_LookupText("LOC_ESPIONAGEOVERVIEW_MISSIONOUTCOME_" .. lootKey .. "_STOLELOOT", loot, city)
@@ -258,8 +241,7 @@ local function GetMission(mission)
 	}
 end
 
--- Returns the player's last 10 missions, the newest first, as the Mission
--- History tab lists them. See RefreshMissionHistory.
+-- As RefreshMissionHistory, newest first.
 local function GetHistory(player)
 	local history = {}
 
@@ -270,8 +252,7 @@ local function GetHistory(player)
 	return history
 end
 
--- Returns the other players' spies that the player holds, with the index a
--- deal to trade one back uses. See RefreshMissionHistory.
+-- As RefreshMissionHistory, with a trade-back deal's index.
 local function GetCaptives(player)
 	local captives = {}
 	local diplomacy = player:GetDiplomacy()
@@ -293,10 +274,6 @@ local function GetCaptives(player)
 	return captives
 end
 
--- Returns the espionage section: the spy capacity, every spy the player has,
--- in the screen's order, the idle and active ones, the captured ones, and the
--- ones on the way, the other majors' cities as the City Activity tab lists
--- them, and the Mission History tab's missions and held spies.
 function SentientSystems_GetEspionageState(player)
 	local operatives = GetSpies(player)
 

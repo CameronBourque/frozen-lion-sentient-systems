@@ -42,6 +42,21 @@ Where the game has a switch that keeps a popup from opening, the core mod uses i
 
 When a load ends, `SentientSystemsCore_UI.lua` fires the tutorial's `LuaEvents.TutorialUIRoot_DisableTechAndCivicPopups()` for an agent player, which turns off the tech, civic, and boost popups. See [findings/actions/popups.md](../../../findings/actions/plain-popups.md#tech-civic-and-boost-popups).
 
+## Game text
+
+`SentientSystemsCore_Text.lua` cleans the game's text before any section holds it. It drops the color and size tags and turns `[NEWLINE]` into a new line.
+
+Each font icon is named, dropped, or turned into a dash:
+
+- **List markers.** A bullet or bolt icon at the start of a line becomes a dash in cleaned text. Tooltip lines, which are read one at a time, drop it.
+- **Decorations.** A checkmark only decorates the screen's own text, so it goes.
+- **Icons beside their name.** An icon with its own name next to it, after an amount if one starts the text, goes. So "+2 [ICON_Gold] Gold" reads "+2 Gold", not "+2 Gold Gold". A name counts in either order, in either case, and in the plural.
+- **Other icons.** Any other icon becomes its name, split at its capitals and at each `_`, without a size such as Large. A name in the game's capitals is spelled as the font's own icons spell it.
+
+A name's words include its group, such as resource or district. An icon the game words differently, such as the religion icon beside "Religious", has its aliases listed in the file.
+
+`SentientSystems_GetFailureReasons` passes the game's failure reasons through `Locale.Lookup`, as the production panel does. Each check's results name the list differently for a city command, a unit command, and an operation.
+
 ## JSON shapes
 
 The zod schemas in `packages/core/bridge/src/` are the only home of the JSON shapes. A field whose name doesn't say what it means gets a `.describe()` note.

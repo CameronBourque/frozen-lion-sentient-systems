@@ -1,5 +1,4 @@
-// The schema for the emergency choice: the emergency the player has to look
-// at, as the emergency popup offers it.
+// Schema: docs/findings/choices/emergencies.md
 
 import { z } from "zod";
 

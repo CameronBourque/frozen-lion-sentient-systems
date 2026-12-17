@@ -1,9 +1,6 @@
--- The land unit orders that move by air: airlift and paradrop. Air units rebase
--- instead. The units file loads this file after the tile orders runner. The
--- calls are in docs/findings/actions/.
+-- Airlift and paradrop: docs/findings/actions/air-moves.md
 
--- Returns whether the unit's kind has the paradrop ability, which the type
--- tags give.
+-- The type tags give the paradrop ability.
 local function CanParadrop(unit)
 	local unitType = GameInfo.Units[unit:GetUnitType()].UnitType
 

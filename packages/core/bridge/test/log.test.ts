@@ -1,4 +1,4 @@
-// Tests for log.ts.
+// Tests: docs/design/core/bridge/logs.md
 
 import fs from "node:fs";
 import os from "node:os";
@@ -215,8 +215,7 @@ describe("Logger files", () => {
 
 	beforeEach(() => {
 		folder = fs.mkdtempSync(path.join(os.tmpdir(), "sentient-systems-"));
-		// No home folder, so the temp folder's paths stay whole in the
-		// messages.
+		// No home folder, so temp paths stay whole in the messages.
 		logger = new Logger("debug", "");
 		vi.spyOn(console, "log").mockImplementation(() => {});
 		vi.spyOn(console, "error").mockImplementation(() => {});

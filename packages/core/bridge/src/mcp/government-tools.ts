@@ -1,6 +1,4 @@
-// The MCP tools that set the policies, pay the unlock, and change the
-// government. Each description is written for the model.
-// docs/design/core/mod/actions/government.md has the actions.
+// Government tools: docs/design/core/mod/actions/government.md
 
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";

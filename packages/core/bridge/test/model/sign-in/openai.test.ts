@@ -1,6 +1,4 @@
-// Tests for model/sign-in/openai.ts: a fake browser follows the authorize URL
-// back to the real callback server, and fakes stand in for OpenAI's token
-// URL and keys.
+// Tests: docs/design/core/run-modes/subscription-token.md
 
 import fs from "node:fs";
 import os from "node:os";
@@ -60,8 +58,6 @@ interface Seen {
 }
 
 interface Options {
-	// The paths and queries the browser visits on the callback server, from
-	// the authorize URL.
 	visit?: (authorize: URL) => string[];
 	// The token URL's reply, from the authorize URL's nonce.
 	tokenReply?: (nonce: string) => Response;

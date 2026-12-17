@@ -1,5 +1,4 @@
-// Tests for model/providers/mode.ts: a mode built from a credential whose
-// source isn't a string, as a plan's token store isn't.
+// Tests: docs/design/core/run-modes/providers.md
 
 import { MockLanguageModelV4 } from "ai/test";
 import { expect, test } from "vitest";

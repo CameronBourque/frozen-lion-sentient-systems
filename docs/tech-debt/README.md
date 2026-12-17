@@ -6,7 +6,6 @@ Add each new debt as a file, and list it in a table of File and Debt, in the ord
 
 | File | Debt |
 | --- | --- |
-| [comments-to-docs.md](comments-to-docs.md) | Code comments that explain the design, moved to the design docs, with the docs cut to concepts and entry functions |
 | [session-store.md](session-store.md) | The run's status kept in loose variables in `createControl`, and sent by hand after each change |
 | [settings-store.md](settings-store.md) | A save function for each saved setting, and a line in the caller that updates the config in memory |
 | [control-commands.md](control-commands.md) | Each control command written in five places: the control layer, the action rules, the routes, the page, and the console |

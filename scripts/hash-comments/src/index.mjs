@@ -1,6 +1,4 @@
-// Checks the doc paths in the comments of the repo's yml files. Prints one line
-// per problem as file:line: message, and exits 1 if there are any. The logic is
-// in check.mjs.
+// Hash comment check, for # comments: docs/rules/code/lint.md
 
 import path from "node:path";
 import { repoDocs } from "../../comment-rules/src/doc-path-rule.mjs";

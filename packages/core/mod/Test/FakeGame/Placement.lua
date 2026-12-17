@@ -1,6 +1,4 @@
--- Placement tiles. Fakes the tiles where a district or wonder can go or be
--- bought, and the checks that allow one. FakeGame/Production.lua describes the
--- options.
+-- Fakes the tiles where a district or wonder can go or be bought.
 
 return function(env, world, ctx)
 	local hashes, indexes, plots, PlotIndex, YIELD_TYPES = ctx.hashes, ctx.indexes, ctx.plots, ctx.PlotIndex, ctx.YIELD_TYPES
@@ -13,13 +11,8 @@ return function(env, world, ctx)
 		return parameter
 	end
 
-	-- Each placement tile gets a plot, with the adjacency bonuses and the
-	-- districts and wonders that CanHaveDistrict and CanHaveWonder allow on it
-	-- as a tile to buy.
 	local adjacencyAt, districtsAt, wondersAt = {}, {}, {}
 
-	-- Adds a fake plot at a tile that world.plots doesn't hold, and returns its
-	-- index.
 	local function PlacementPlot(tile)
 		local index = PlotIndex(tile.x, tile.y)
 
@@ -144,8 +137,7 @@ return function(env, world, ctx)
 		-- The tiles to buy, for the fake CityManager.GetCommandTargets.
 		city.purchasable = purchasable
 
-		-- The plot indexes where the district or wonder that params names can
-		-- go, for the fake CityManager.GetOperationTargets.
+		-- For the fake CityManager.GetOperationTargets.
 		city.PlacementPlots = function(params)
 			local option = districtsByHash[params[CITY_OPERATION_TYPES.PARAM_DISTRICT_TYPE]] or buildingsByHash[params[CITY_OPERATION_TYPES.PARAM_BUILDING_TYPE]]
 

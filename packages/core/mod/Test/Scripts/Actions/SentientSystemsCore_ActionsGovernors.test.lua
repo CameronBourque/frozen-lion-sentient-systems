@@ -10,8 +10,7 @@ local CITIES = {
 	{ id = 393221, name = "Ostia", x = 3, y = 3, population = 4 },
 }
 
--- Reyna, established in Ostia, who can be promoted to Harbormaster but not yet
--- to Tax Collector.
+-- Promotable to Harbormaster, not yet to Tax Collector.
 local REYNA = {
 	type = "GOVERNOR_THE_MERCHANT",
 	city = { owner = 0, id = 393221 },
@@ -24,12 +23,10 @@ local REYNA = {
 	},
 }
 
--- Amani, in Rome, who can go to the city-state player 0 has met, but not to
--- the one the game turns off.
+-- Can go to the met city-state, not to the one the game turns off.
 local AMANI = { type = "GOVERNOR_THE_AMBASSADOR", city = { owner = 0, id = 65536 }, cityStates = true }
 
--- Player 0 has Reyna and Amani, 2 titles left, and can appoint Victor but never
--- Ibrahim.
+-- 2 titles left; Victor can be appointed, Ibrahim never.
 local GOVERNORS = {
 	points = 10,
 	spent = 8,
@@ -43,9 +40,6 @@ local CITY_STATES = {
 	[13] = { minor = {}, cities = { { id = 65536, name = "Cahokia", x = 7, y = 7, population = 1 } } },
 }
 
--- Returns an environment with the actions loaded into a fake game where player
--- 0 has the governors given, GOVERNORS when nil, or none when false, as without
--- Rise and Fall, and the fields in world.
 local function Load(governors, world)
 	local env = Game.new()
 
@@ -201,8 +195,7 @@ describe("SentientSystems_PromoteGovernor", function()
 end)
 
 describe("SentientSystems_PromoteGovernor for a Secret Society", function()
-	-- The Owls of Minerva, joined, whose second promotion waits for the
-	-- Medieval era. The game can't promote them while none can be earned.
+	-- The second promotion waits for the Medieval era.
 	local OWLS = {
 		type = "GOVERNOR_OWLS_OF_MINERVA",
 		promotions = {

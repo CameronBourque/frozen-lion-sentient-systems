@@ -1,6 +1,4 @@
-// Plays one agent turn: writes the metrics, reads the state and memory, has the
-// runner play the turn, and ends it with force at a limit.
-// docs/design/agents/turn-loop/README.md has the design.
+// Turn loop: docs/design/agents/turn-loop/README.md
 
 import type { Client } from "@modelcontextprotocol/client";
 import { endTurn } from "../actions/turn.js";
@@ -20,26 +18,19 @@ import type { AgentRunner, Answered, LoopLimit, TurnEnd } from "./runners/shared
 import type { Spend } from "./spend.js";
 import { TIME_LIMIT, startTurnClock } from "./turn-clock.js";
 
-// What stays the same for an agent from turn to turn. first is true until
-// its first turn after the bridge starts.
 export interface Agent {
 	playerID: number;
 	system: string;
 	tools: Client;
 	definitions: ToolDefinition[];
 	memoryFolder: string;
-	// What the tools act with, for a runner that serves them over HTTP.
 	toolContext: ToolContext;
 	first: boolean;
-	// The game turn of its last end turn that went through.
 	endedTurn?: number;
-	// The game turns it wrote start metrics lines for since the bridge started.
 	metricsTurns: Set<number>;
 }
 
-// A model call that failed and waits to be made again: the provider's reason,
-// and when the next call goes out, as an ISO time, since the status goes to
-// the window as JSON.
+// An ISO time, since the status goes to the window as JSON.
 export interface ModelWait {
 	reason: string;
 	nextCall: string;
@@ -51,45 +42,29 @@ export interface LoopContext {
 	runner: AgentRunner;
 	model: ModelSetting;
 	journalEntries: number;
-	// Read at each check, so a limit set during a run applies from the next
-	// model call. A session limit is the session's spend it stops at.
+	// Read at each check, so a limit set mid-run applies at the next call.
 	limits: () => Limits;
-	// What every agent's model calls spent since the bridge started.
 	sessionSpend: Spend;
-	// Called after each model call adds to sessionSpend.
 	onSpend?: () => void;
-	// Called with the model call that waits to be made again, and with
-	// undefined once none waits.
 	onModelWait?: (wait: ModelWait | undefined) => void;
 	now: () => Date;
-	// The run's pause, which the turn clock stands still for.
 	pause: RunPause;
-	// How long a turn waits between checks on a game that doesn't answer.
 	gameWaitMs?: number;
-	// The first wait before a model call is made again after a failure that
-	// may pass, such as an overloaded server.
 	retryWaitMs?: number;
 }
 
-// A turn that stops without an end turn leaves the game waiting on the agent,
-// and stopRun asks the bridge to stop too. A skipped turn was already ended, so
-// the game has moved on. A cancelled turn belongs to a game that is no longer
-// loaded, or to a bridge that is stopping.
 export type TurnResult =
 	| { ended: true }
 	| { ended: false; reason: string; stopRun?: true }
 	| { ended: false; skipped: true }
 	| { ended: false; cancelled: true };
 
-// again is true when the game started the turn again after cancelling its
-// end. signal cancels the turn, and its abort reason says why.
 export interface TurnOptions {
 	again?: boolean;
 	signal?: AbortSignal;
 }
 
-// Why a turn is cancelled, by the reason its signal is aborted with. A signal
-// aborted with no reason is a game load.
+// A signal aborted with no reason is a game load.
 const CANCEL_TEXT = {
 	load: "a game loaded",
 	exit: "the player exited to the main menu",
@@ -98,7 +73,6 @@ const CANCEL_TEXT = {
 
 export type CancelReason = keyof typeof CANCEL_TEXT;
 
-// How each limit reads in the log when the turn reaches it.
 const LIMIT_TEXT: Record<LoopLimit, (limits: Limits) => string> = {
 	retriesPerAction: ({ retriesPerAction }) => `It reached the retries per action limit of ${retriesPerAction}, with ${retriesPerAction + 1} failures in a row`,
 	actionsPerTurn: ({ actionsPerTurn }) => `It reached the actions per turn limit of ${actionsPerTurn}`,
@@ -109,8 +83,6 @@ const LIMIT_TEXT: Record<LoopLimit, (limits: Limits) => string> = {
 	costPerSession: ({ costPerSession }) => `The session reached its cost limit of $${costPerSession}`,
 };
 
-// A turn started again keeps its turn number, so the agent plays it and is
-// told so.
 export async function playTurn(agent: Agent, context: LoopContext, { again = false, signal }: TurnOptions = {}): Promise<TurnResult> {
 	const { client, logger, now } = context;
 	const state = await readState(client, agent.playerID);
@@ -125,24 +97,19 @@ export async function playTurn(agent: Agent, context: LoopContext, { again = fal
 
 	const turn = state.value.turn;
 
-	// A signal on a turn the agent already ended, such as from the resync,
-	// would send a second end turn for it.
+	// A second end turn would go out for a turn already ended.
 	if (!again && agent.endedTurn === turn) {
 		logger.info("turn_skipped", `Player ${agent.playerID} already ended turn ${turn}`, { player: agent.playerID, turn });
 
 		return { ended: false, skipped: true };
 	}
 
-	// At the start, so a game's lines begin at its first turn, and the score
-	// and its categories agree, as the game has processed both. A turn started
-	// again, or loaded onto again, keeps its first lines, as it may be partly
-	// played. The turns after a load replay the game, so they write again.
+	// At the start, so the score and its categories agree.
 	if (!again && !(agent.first && agent.metricsTurns.has(turn))) {
 		await writeMetrics(client, logger, { turn, point: "start", time: now() });
 		agent.metricsTurns.add(turn);
 	}
 
-	// The first turn moves memory from another game aside.
 	const read = agent.first ? startMemory(agent.memoryFolder, turn, now()) : readMemory(agent.memoryFolder, now());
 
 	agent.first = false;
@@ -162,12 +129,8 @@ export async function playTurn(agent: Agent, context: LoopContext, { again = fal
 	return result;
 }
 
-// The fields that say which kind of turn sent the message.
 type TurnKind = Pick<LogEventFields<"state_size">, "again" | "answer">;
 
-// Logs the size of the state as the model reads it and of the turn message,
-// so the evaluator can fit the model's input tokens against the message's
-// bytes.
 function logStateSize(logger: Logger, player: number, state: State, message: string, kind: TurnKind): void {
 	const read = modelState(state);
 	const stateBytes = Buffer.byteLength(JSON.stringify(read));
@@ -178,16 +141,12 @@ function logStateSize(logger: Logger, player: number, state: State, message: str
 	logEvent(logger, "state_size", `Player ${player}'s state on turn ${turn} is ${stateBytes} bytes, in a turn message of ${messageBytes} bytes`, { player, turn, stateBytes, messageBytes, sections, ...kind });
 }
 
-// Whether another player's leader screen or deal waits on the player. The
-// sessions section lists queued screens and unknown ones too.
+// The sessions section lists queued screens and unknown ones too.
 function isWaiting(state: State): boolean {
 	return state.sessions.length > 0 || state.proposals.length > 0;
 }
 
-// Plays an answer turn: the agent answers the leader screens that wait on it
-// outside its turn, while the AI turns wait. It ends once nothing waits, with
-// no end turn, so it writes no metrics and counts as no ended turn. Nothing
-// waiting, as when another answer turn got there first, plays nothing.
+// Answer turns: docs/design/agents/turn-loop/answer-turns.md
 export async function answerSessions(agent: Agent, context: LoopContext, { signal }: TurnOptions = {}): Promise<TurnResult> {
 	const { client, logger, now } = context;
 	const player = agent.playerID;
@@ -207,8 +166,7 @@ export async function answerSessions(agent: Agent, context: LoopContext, { signa
 		return { ended: false, skipped: true };
 	}
 
-	// After a restart between turns, this is the agent's first call, so it
-	// checks its memory as a first turn does.
+	// After a restart between turns, this is the agent's first call.
 	const read = agent.first ? startMemory(agent.memoryFolder, state.value.turn, now()) : readMemory(agent.memoryFolder, now());
 
 	agent.first = false;
@@ -234,8 +192,7 @@ export async function answerSessions(agent: Agent, context: LoopContext, { signa
 	return result;
 }
 
-// The turn's signal aborts at the time limit too, so it stops the call in
-// progress. A combined signal takes the reason of the first one to abort.
+// A combined signal takes the reason of the first one to abort.
 async function runInTime(agent: Agent, context: LoopContext, message: string, cancel: AbortSignal | undefined, answered?: Answered): Promise<TurnResult> {
 	const clock = startTurnClock(context.limits().turnMinutes * 60_000, context.now, context.pause);
 	const signal = cancel === undefined ? clock.signal : AbortSignal.any([cancel, clock.signal]);
@@ -249,9 +206,6 @@ async function runInTime(agent: Agent, context: LoopContext, message: string, ca
 	}
 }
 
-// Turns how the runner's turn ended into the turn's result. A game load or a
-// stop cancels the turn, and the time limit forces its end. An answer turn
-// has no turn to end, so a limit stops it, and the game waits on the agent.
 async function finishTurn(agent: Agent, context: LoopContext, end: TurnEnd, signal: AbortSignal, answer: boolean): Promise<TurnResult> {
 	const { logger } = context;
 
@@ -276,9 +230,6 @@ async function finishTurn(agent: Agent, context: LoopContext, end: TurnEnd, sign
 	return answer ? stopTurn(logger, agent, LIMIT_TEXT[limit](context.limits()), { limit }) : await reachLimit(agent, context, limit);
 }
 
-// Ends the turn with force, so one stuck turn can't stop the game, and warns
-// of the blockers and the units it skipped. A forced end that fails, such as
-// with a deal waiting, stops the turn, and the game waits on the agent.
 async function reachLimit(agent: Agent, context: LoopContext, limit: LoopLimit): Promise<TurnResult> {
 	const { client, logger } = context;
 	const player = agent.playerID;
@@ -305,7 +256,6 @@ async function reachLimit(agent: Agent, context: LoopContext, limit: LoopLimit):
 	return { ended: true };
 }
 
-// The fields a stopped turn adds to its turn_stopped record.
 type StopFields = Omit<LogEventFields<"turn_stopped">, "player" | "reason">;
 
 function cancelTurn(logger: Logger, agent: Agent, signal: AbortSignal): TurnResult {
@@ -322,7 +272,6 @@ function stopTurn(logger: Logger, agent: Agent, reason: string, fields: StopFiel
 	return { ended: false, reason };
 }
 
-// The bridge stops once the turn returns, as it does for the stop key.
 function stopRun(logger: Logger, agent: Agent, reason: string, fields: StopFields = {}): TurnResult {
 	stopTurn(logger, agent, reason, { ...fields, stopRun: true });
 

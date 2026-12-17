@@ -15,8 +15,7 @@ local POLICIES = {
 	{ type = "POLICY_COLONIZATION", slot = "SLOT_ECONOMIC", locked = true },
 }
 
--- A government with a military, an economic, and a wildcard slot, and God King
--- in the economic one, with no civic completed this turn.
+-- God King in the economic slot, with no civic completed this turn.
 local NO_CIVIC = {
 	type = "GOVERNMENT_CHIEFDOM",
 	slots = { { type = "SLOT_MILITARY" }, { type = "SLOT_ECONOMIC", policy = "POLICY_GOD_KING" }, { type = "SLOT_WILDCARD" } },
@@ -25,9 +24,6 @@ local NO_CIVIC = {
 -- The same government on a turn with a civic completed.
 local GOVERNMENT = With(NO_CIVIC, { civicThisTurn = "CIVIC_CODE_OF_LAWS" })
 
--- Returns an environment with the actions loaded into a fake game that has
--- player 0 with the government, and the other fields of the player and the
--- world.
 local function Load(government, player, world)
 	local env = Game.new()
 	local players = { [0] = With({ government = government or GOVERNMENT, policies = POLICIES }, player or {}) }
@@ -38,8 +34,6 @@ local function Load(government, player, world)
 	return env
 end
 
--- Returns the request that clears every slot and adds the policy types by
--- slot, from 0.
 local function Request(env, types)
 	local add = {}
 
@@ -179,12 +173,9 @@ describe("SentientSystems_UnlockPolicies", function()
 end)
 
 describe("SentientSystems_SetGovernment", function()
-	-- Chiefdom, with Autocracy unlocked and Oligarchy locked, on a turn with a
-	-- civic completed and an unlock for 50.
+	-- Autocracy unlocked, Oligarchy locked, a civic done, an unlock for 50.
 	local CHIEFDOM = With(GOVERNMENT, { canChangeAtAll = true, unlocked = { "GOVERNMENT_AUTOCRACY" }, unlockCost = 50 })
 
-	-- Returns an environment with Oligarchy in the ruleset, and the player's
-	-- government.
 	local function LoadGovernment(government, player)
 		return Load(government or CHIEFDOM, player, { governments = { { type = "GOVERNMENT_AUTOCRACY" }, { type = "GOVERNMENT_OLIGARCHY", civic = "CIVIC_POLITICAL_PHILOSOPHY" } } })
 	end

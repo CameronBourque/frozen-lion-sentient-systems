@@ -1,75 +1,46 @@
--- Closes the popups that wait for a click, for an agent player, who can't see
--- them. UI states only. See docs/design/core/mod/README.md#popups.
+-- Popups: docs/design/core/mod/README.md#popups
 
--- The popups closed, by the name of their context. A plain Close is
--- UIManager:DequeuePopup, then the closed signal, if it has one. A screen
--- shows by unhiding its context instead, and its Close hides it and plays its
--- stop sounds. closeEvent names a LuaEvent that runs the popup's own Close,
--- for a Close that does more, and closeButton names the button that does, to
--- press. A popup with onlyWithoutSession stays open while the player has a
--- diplomacy session open, and one with stopsCamera has a camera move that
--- starts after its Close.
 SENTIENTSYSTEMS_POPUPS = {
-	-- WonderBuiltPopup.lua. It locks the event queue, and its Close shows the
-	-- next wonder or unlocks.
+	-- Locks the event queue: docs/findings/actions/popups.md
 	{ name = "WonderBuiltPopup", closeButton = "Close" },
-	-- NaturalWonderPopup.lua. It locks the event queue, and its fly-around of
-	-- the wonder starts after the batch of game events ends.
+	-- Fly-around: docs/findings/actions/popups.md#natural-wonder-popup
 	{ name = "NaturalWonderPopup", closeButton = "Close", stopsCamera = true },
-	-- NaturalDisasterPopup.lua, in Gathering Storm. It locks the event queue.
-	-- A meteor shower or comet would lock again on RandomEventOccurred, but
-	-- only while its popup is open.
+	-- Locks the queue: docs/findings/actions/popups.md#natural-disaster-popup
 	{ name = "NaturalDisasterPopup", closeButton = "Close" },
-	-- HeroesPopup.lua, in the Heroes and Legends mode
+	-- Heroes and Legends mode.
 	{ name = "HeroesPopup" },
-	-- SecretSocietyPopup.lua, in the Secret Societies mode
+	-- Secret Societies mode.
 	{ name = "SecretSocietyPopup" },
-	-- HistoricMoments.lua, in Rise and Fall. The launch bar shows the timeline
-	-- open until the closed signal.
+	-- The timeline shows open until the closed signal.
 	{ name = "HistoricMoments", closed = "HistoricMoments_Closed" },
-	-- EraReviewPopup.lua, in Rise and Fall. Its Continue opens the dedication
-	-- popup, which the dedication action doesn't need.
+	-- Opens the dedication popup: docs/findings/actions/plain-popups.md
 	{ name = "EraReviewPopup" },
-	-- WorldCongressIntro.lua, in Gathering Storm. Its Continue opens the voting
-	-- screen, which the congress vote action doesn't need.
+	-- Opens the voting screen: docs/findings/actions/congress-popups.md
 	{ name = "WorldCongressIntro" },
-	-- WorldCongressPopup.lua, in Gathering Storm: the voting and results
-	-- screen. Its ClosePopup also pops its input context, and outside a session
-	-- tells the game the player looked at the congress.
+	-- The voting and results screen, whose close does more.
 	{ name = "WorldCongressPopup", closeEvent = "DiplomacyActionView_HideCongress" },
-	-- WorldCrisisPopup.lua, in Gathering Storm. An emergency there begins
-	-- through the congress vote, so the popup only shows it. Its OK also sends
-	-- ACCEPT_EMERGENCY, which changes nothing the player can see.
+	-- Its OK sends ACCEPT_EMERGENCY: docs/findings/actions/congress-popups.md
 	{ name = "WorldCrisisPopup" },
-	-- EspionagePopup.lua, when a spy's mission ends. A mission that ends while
-	-- it shows waits in the popup's own list, which only its Close opens, so
-	-- that one never shows.
+	-- A mission ending while it shows waits in its own list.
 	{ name = "EspionagePopup" },
-	-- ProjectBuiltPopup.lua, for a project with a popup, such as a space race
-	-- launch. It locks the event queue, and its Close shows the next project or
-	-- unlocks.
+	-- Locks: docs/findings/actions/popups.md#project-built-popup
 	{ name = "ProjectBuiltPopup", closeButton = "Close" },
-	-- RockBandMoviePopup.lua, in Gathering Storm, for a concert. It holds the
-	-- event queue, and its Close stops the concert's camera and animation and
-	-- opens RockBandPopup.
+	-- Holds the event queue: docs/findings/actions/popups.md#rock-band-popups
 	{ name = "RockBandMoviePopup", closeButton = "Close" },
-	-- RockBandPopup.lua, in Gathering Storm: the concert's result
+	-- The concert's result.
 	{ name = "RockBandPopup" },
-	-- GreatWorkShowcase.lua, for each great work the player creates
+	-- A screen: docs/findings/actions/plain-popups.md#great-work-popup
 	{
 		name = "GreatWorkShowcase",
 		isScreen = true,
 		sounds = { "Stop_Great_Music", "Stop_Speech_GreatWriting", "Stop_Great_Works_Gallery_Ambience" },
 	},
-	-- DiplomacyActionView.lua: the leader screen. With no session open it shows
-	-- only the overview, as after a peace, and its X runs its own Close.
+	-- Without a session it shows only the overview.
 	{ name = "DiplomacyActionView", isScreen = true, closeButton = "CloseButton", onlyWithoutSession = true },
 }
 
--- Whether a popup with a camera move closed since the camera was last stopped.
 local isCameraStopPending = false
 
--- Returns whether a popup's context is showing.
 local function IsPopupOpen(popup, context)
 	if popup.onlyWithoutSession and SentientSystems_FindOpenSession(Game.GetLocalPlayer()) ~= nil then
 		return false
@@ -82,7 +53,6 @@ local function IsPopupOpen(popup, context)
 	return UIManager:IsInPopupQueue(context)
 end
 
--- Closes a popup, as its Close does.
 local function ClosePopup(popup, context)
 	if popup.closeEvent ~= nil then
 		LuaEvents[popup.closeEvent]()
@@ -107,27 +77,21 @@ local function ClosePopup(popup, context)
 	end
 end
 
--- The IDs of the InGamePopup dialogs closed. The shared dialog also asks the
--- player to confirm a strike or a city, so the others stay open.
+-- The shared dialog also confirms strikes and cities, so those stay.
 local CLOSED_DIALOGS = {
-	-- UnitCaptured.lua, when the player loses or captures a unit
 	UnitCaptured = true,
 }
 
--- Whether a closed dialog was raised and is still waiting to close.
 local isDialogPending = false
 
--- Remembers a dialog raised through InGamePopup, to close at the end of the
--- batch, once InGamePopup has shown it. Call it from OnRaisePopupInGame.
+-- Call it from OnRaisePopupInGame.
 function SentientSystems_NoteRaisedDialog(id)
 	if CLOSED_DIALOGS[id] then
 		isDialogPending = true
 	end
 end
 
--- Returns the first control with the ID under a control, searching its
--- children. A path doesn't reach the controls of InGamePopup, but its
--- children do.
+-- A path doesn't reach InGamePopup's controls, but its children do.
 local function FindChild(control, id)
 	for _, child in ipairs(control:GetChildren() or {}) do
 		if child:GetID() == id then
@@ -144,8 +108,7 @@ local function FindChild(control, id)
 	return nil
 end
 
--- Presses the button of the dialog waiting to close, once it shows. Its only
--- button runs InGamePopup's own close.
+-- Its only button runs InGamePopup's own close.
 local function CloseRaisedDialog()
 	local context = ContextPtr:LookUpControl("/InGame/InGamePopup")
 	local root = context and FindChild(context, "PopupRoot")
@@ -162,10 +125,7 @@ local function CloseRaisedDialog()
 	end
 end
 
--- Closes each popup that is open, and the dialog waiting to close. A
--- popup whose mode is off has no context. Call it when a batch of game events
--- ends and when the interface is idle, since they open from notifications at
--- any time, or from their own queue once nothing else shows.
+-- A popup whose mode is off has no context.
 function SentientSystems_ClosePopups()
 	for _, popup in ipairs(SENTIENTSYSTEMS_POPUPS) do
 		local context = ContextPtr:LookUpControl("/InGame/" .. popup.name)
@@ -180,10 +140,7 @@ function SentientSystems_ClosePopups()
 	end
 end
 
--- Stops the camera move of each popup closed since the last call, such as the
--- natural wonder's fly-around, which keeps the camera until it stops. The move
--- starts after the batch of game events ends. Call it when the game finishes
--- playing back its events.
+-- Call it when the game finishes playing back its events.
 function SentientSystems_StopPopupCamera()
 	if isCameraStopPending then
 		isCameraStopPending = false

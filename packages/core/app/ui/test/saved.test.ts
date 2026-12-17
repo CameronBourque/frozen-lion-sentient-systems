@@ -1,5 +1,4 @@
 // @vitest-environment happy-dom
-// Tests for saved.ts.
 
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { savedChoice } from "../src/saved.js";

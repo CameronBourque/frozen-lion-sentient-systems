@@ -1,6 +1,4 @@
-// The schema for one continent of the state, as the continents lens key lists
-// it. The core mod builds the list in
-// Scripts/State/SentientSystemsCore_StateContinents.lua.
+// Schema: docs/findings/state/continents.md
 
 import { z } from "zod";
 

@@ -1,20 +1,14 @@
--- The World Congress actions: a session's votes and a Special Session's
--- proposals. SentientSystemsCore_Actions.lua loads this file. The calls are
--- in docs/findings/actions/world-congress.md.
+-- World Congress: docs/design/core/mod/actions/world-congress.md
 
 SentientSystems_Include("SentientSystemsCore_WorldCongress")
 
--- The turn of the last vote, which ended it. The session can still show
--- before the turn changes, and a second submit breaks the votes and their
--- Favor. The end turn request has its own record, since the session reopens
--- a turn the player already ended.
+-- A second submit breaks the votes and their Favor.
 local votedTurn = nil
 
 local function NameProposal(type, target)
 	return tostring(type) .. " with target " .. tostring(target)
 end
 
--- Returns the resolution with the type, or nil.
 local function FindResolution(session, type)
 	for _, resolution in ipairs(session.resolutions) do
 		if resolution.type == type then
@@ -25,7 +19,6 @@ local function FindResolution(session, type)
 	return nil
 end
 
--- Returns the proposal in the list with the type and target, or nil.
 local function FindProposal(proposals, type, target)
 	for _, proposal in ipairs(proposals) do
 		if proposal.type == type and proposal.target == target then
@@ -36,7 +29,6 @@ local function FindProposal(proposals, type, target)
 	return nil
 end
 
--- Returns the proposals in the list, as a reason lists them.
 local function ListProposals(proposals)
 	local names = {}
 
@@ -51,8 +43,7 @@ local function IsWholeNumber(value, most)
 	return type(value) == "number" and value >= 1 and value <= most and value % 1 == 0
 end
 
--- Returns why a number of votes can't be cast, or nil. The screen stops at the
--- most votes its costs list, so this does too. See OnVoteResolution.
+-- As OnVoteResolution, which stops at the costs list's most votes.
 local function GetCountFailure(session, vote, name)
 	local most = #session.voteCosts
 
@@ -63,8 +54,7 @@ local function GetCountFailure(session, vote, name)
 	return nil
 end
 
--- Returns why a vote on a resolution can't be cast, or nil. The screen needs
--- one option and one of the option's targets. See PopulateChoicePulldown.
+-- As PopulateChoicePulldown: one option and one of its targets.
 local function GetResolutionVoteFailure(session, resolution, vote)
 	local name = resolution.type
 
@@ -79,7 +69,7 @@ local function GetResolutionVoteFailure(session, resolution, vote)
 	return GetCountFailure(session, vote, name)
 end
 
--- Returns why a vote on a proposal can't be cast, or nil. See OnVoteProposal.
+-- As OnVoteProposal.
 local function GetProposalVoteFailure(session, vote)
 	local name = NameProposal(vote.type, vote.target)
 
@@ -92,8 +82,6 @@ local function GetProposalVoteFailure(session, vote)
 	return failure and failure .. " Leave a proposal out to abstain."
 end
 
--- Returns why a vote can't be cast, or nil. A vote whose type is a
--- resolution's is a resolution vote, and any other is a proposal vote.
 local function GetVoteFailure(session, vote, seen)
 	if type(vote) ~= "table" then
 		return "Each vote is a table with a type, a target, and votes."
@@ -115,10 +103,7 @@ local function GetVoteFailure(session, vote, seen)
 	return GetProposalVoteFailure(session, vote)
 end
 
--- Returns why the votes can't be cast, or nil: a vote that fails, a
--- resolution with no vote, which the screen won't accept, or a total cost
--- above the player's Favor. Each item's votes cost what the session lists for
--- that many. See CanMoveToNextPhase and UpdateWorkingFavor.
+-- As CanMoveToNextPhase and UpdateWorkingFavor.
 local function GetVotesFailure(session, votes, favor)
 	if type(votes) ~= "table" then
 		return "The votes are a list of tables, each with a type, a target, and votes."
@@ -149,8 +134,7 @@ local function GetVotesFailure(session, votes, favor)
 	return nil
 end
 
--- Sends one vote on a resolution, with its option and the target's place in
--- the game's list, which counts from 0. See OnAccept.
+-- As OnAccept; the target's place counts from 0.
 local function RequestResolutionVote(playerID, vote)
 	local P = PlayerOperations
 
@@ -162,8 +146,7 @@ local function RequestResolutionVote(playerID, vote)
 	})
 end
 
--- Sends one vote for or against a proposal, keyed by its sender and target,
--- as the screen does. See OnAccept.
+-- As OnAccept, keyed by its sender and target.
 local function RequestProposalVote(playerID, proposal, vote)
 	local P = PlayerOperations
 	local direction = vote.against and -1 or 1
@@ -208,8 +191,7 @@ local function VoteInCongress(playerID, votes)
 		end
 	end
 
-	-- The screen submits after its votes, with any proposal left out as an
-	-- abstention, then ends the turn. No player acts after voting.
+	-- A proposal left out is an abstention; no player acts after voting.
 	UI.RequestPlayerOperation(playerID, PlayerOperations.WORLD_CONGRESS_SUBMIT_TURN, {})
 	SentientSystems_RequestEndTurn()
 	votedTurn = turn
@@ -217,17 +199,11 @@ local function VoteInCongress(playerID, votes)
 	return nil
 end
 
--- Casts the player's votes in a World Congress session and submits them, and
--- returns the result as JSON. Each vote names a resolution of the
--- worldCongress choice by its type, with an option, A or B, a target's index,
--- and its votes, or a proposal by its type and target, with its votes, and
--- against to oppose it.
 function SentientSystems_VoteInCongress(playerID, votes)
 	return SentientSystems_RunAction("VoteInCongress", VoteInCongress, playerID, votes)
 end
 
--- Returns why a proposal can't be made, or nil. The screen lets the player
--- tick only a proposal it lists and hasn't turned off. See OnToggleProposal.
+-- As OnToggleProposal.
 local function GetAvailableProposalFailure(available, proposal, seen)
 	if type(proposal) ~= "table" then
 		return "Each proposal is a table with a type and a target."
@@ -253,9 +229,7 @@ local function GetAvailableProposalFailure(available, proposal, seen)
 	return nil
 end
 
--- Returns why the proposals can't be made, or nil: a proposal that fails, or
--- a total cost above the player's Favor, which the screen checks as the
--- player ticks each one. See OnToggleProposal.
+-- As OnToggleProposal, which checks the Favor as each is ticked.
 local function GetAvailableProposalsFailure(available, proposals, favor)
 	if type(proposals) ~= "table" then
 		return "The proposals are a list of tables, each with a type and a target."
@@ -296,7 +270,7 @@ local function ProposeInCongress(playerID, proposals)
 
 	local P = PlayerOperations
 
-	-- Each ticked proposal sends its target and type. See OnAccept.
+	-- Each ticked proposal sends its target and type, as OnAccept.
 	for _, proposal in ipairs(proposals) do
 		UI.RequestPlayerOperation(playerID, P.WORLD_CONGRESS_DISCUSSION_SELECTION, {
 			[P.PARAM_OTHER_PLAYER] = proposal.target,
@@ -304,16 +278,13 @@ local function ProposeInCongress(playerID, proposals)
 		})
 	end
 
-	-- Closing the screen out of session tells the game the player has looked,
-	-- which clears its blocker. See ClosePopup.
+	-- As ClosePopup, which clears the looked-at blocker.
 	UI.RequestPlayerOperation(playerID, P.WORLD_CONGRESS_LOOKED_AT_AVAILABLE, {})
 
 	return nil
 end
 
--- Calls a Special Session for the proposals, each from the available ones of
--- the worldCongress choice by its type and target, and marks the congress as
--- looked at. An empty list only marks it. Returns the result as JSON.
+-- An empty list only marks the congress as looked at.
 function SentientSystems_ProposeInCongress(playerID, proposals)
 	return SentientSystems_RunAction("ProposeInCongress", ProposeInCongress, playerID, proposals)
 end

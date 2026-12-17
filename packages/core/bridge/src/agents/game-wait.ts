@@ -1,6 +1,4 @@
-// Waits while the game doesn't answer, such as during a load, so a turn spends
-// no model calls on tool calls that can only time out.
-// docs/design/agents/game-load.md has the design.
+// Game wait: docs/design/agents/game-load.md
 
 import { setTimeout as sleep } from "node:timers/promises";
 import { CORE_STATE } from "../connect.js";
@@ -9,8 +7,7 @@ import { type TunerClient, TunerLuaError } from "../tuner/client.js";
 
 const GAME_WAIT_MS = 2000;
 
-// A Lua error is still an answer. A missing core state means a load is under
-// way, so the game isn't ready yet.
+// A missing core state means a load is under way.
 async function gameAnswers(client: TunerClient): Promise<boolean> {
 	try {
 		await client.run(CORE_STATE, "return");
@@ -21,7 +18,6 @@ async function gameAnswers(client: TunerClient): Promise<boolean> {
 	}
 }
 
-// Returns true once the game answers, and false when the signal aborts first.
 export async function waitForGame(client: TunerClient, logger: Logger, playerID: number, signal: AbortSignal | undefined, waitMs = GAME_WAIT_MS): Promise<boolean> {
 	if (await gameAnswers(client)) {
 		return true;

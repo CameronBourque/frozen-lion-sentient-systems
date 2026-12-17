@@ -1,14 +1,8 @@
--- The governor choice: appointments, promotions, and assignments, as the
--- Governors panel and its choosers offer them. Needs Rise and Fall.
--- Follows GovernorPanel.lua. Shape: bridge/src/choices/governors.ts.
+-- Governors, as GovernorPanel.lua: docs/findings/choices/governors.md
 
 SentientSystems_Include("SentientSystemsCore_Governors")
 
--- Returns the governors the player can appoint. A Secret Society the player has
--- discovered is there too, without the loyalty and turns that its card doesn't
--- show. Returns nil without a title to spend, as the panel turns every Appoint
--- button off then. See Refresh in GovernorPanel.lua, AddGovernorCandidate, and
--- AddSecretGovernorCandidate.
+-- As AddGovernorCandidate and AddSecretGovernorCandidate.
 local function GetAppointments(governors)
 	if not governors:CanAppoint() then
 		return nil
@@ -37,9 +31,7 @@ local function GetAppointments(governors)
 	return #list > 0 and list or nil
 end
 
--- Returns the promotions a governor can earn now, in the game's order. See
--- CreatePromotionTree in GovernorDetailsPanel.lua, and
--- CreateSecretPromotionTree.
+-- As CreatePromotionTree in GovernorDetailsPanel.lua.
 local function GetEarnablePromotions(governors, governor, definition)
 	local promotions = {}
 
@@ -54,8 +46,6 @@ local function GetEarnablePromotions(governors, governor, definition)
 	return promotions
 end
 
--- Returns the places a governor can go, in the chooser's order, each with the
--- reasons it is turned off. See SentientSystems_GetAssignTargets.
 local function GetAssignments(player, governors, governor, definition)
 	local cities = {}
 
@@ -68,10 +58,7 @@ local function GetAssignments(player, governors, governor, definition)
 	return cities
 end
 
--- Returns the governor choice, each key left out with nothing to offer. A
--- neutralized governor can't be assigned, as the panel turns its Assign button
--- off. Returns nil with nothing to do, and while the panel is closed. See
--- SentientSystems_GetGovernorsClosedReason.
+-- A neutralized governor can't be assigned, as the panel turns it off.
 function SentientSystems_GetGovernorChoices(player)
 	if SentientSystems_GetGovernorsClosedReason(player) ~= nil then
 		return nil

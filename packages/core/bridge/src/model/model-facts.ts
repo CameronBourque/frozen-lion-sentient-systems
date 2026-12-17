@@ -1,6 +1,4 @@
-// Looks up facts about each model, such as its price, in OpenRouter's public
-// model list, which gives each provider's own prices with no markup.
-// docs/design/core/picker/model-facts.md has the design.
+// Model facts: docs/design/core/picker/model-facts.md
 
 import fs from "node:fs";
 import path from "node:path";
@@ -13,15 +11,13 @@ import { hasPrice } from "./usage.js";
 
 const MODELS_URL = "https://openrouter.ai/api/v1/models";
 
-// The list as OpenRouter sends it. Each entry is checked only when the picker
-// asks for it, so one odd entry can't spoil the rest.
+// Each entry is checked only when asked for, so one odd entry spoils none.
 const MODEL_LIST = z.object({
 	data: z.array(z.object({ id: z.string() }).loose()),
 });
 
 type ModelList = z.infer<typeof MODEL_LIST>;
 
-// Each model's entry, by provider and ID. See factKey.
 export type Facts = Record<string, unknown>;
 
 export type FactsResult =
@@ -44,23 +40,19 @@ const PRICED = z.object({
 // Prices change rarely, and the list is about a megabyte.
 const CACHE_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 
-// OpenRouter names a model "anthropic/claude-opus-5.5" where Anthropic's API
-// says "claude-opus-5-5", so a dot and a dash count as the same.
+// OpenRouter's claude-opus-5.5 is Anthropic's claude-opus-5-5.
 function factKey(provider: string, id: string): string {
 	return `${provider}/${id.toLowerCase().replaceAll(".", "-")}`;
 }
 
-// Anthropic's list names older models with a release date, such as
-// claude-haiku-4-5-20251001, where OpenRouter names them without it.
+// Anthropic names older models with a date that OpenRouter leaves off.
 const RELEASE_DATE = /-\d{8}$/;
 
-// A model's entry, by its ID, or by its ID without a release date.
 function entryFor(facts: Facts, provider: Provider, id: string): unknown {
 	return facts[factKey(provider, id)] ?? facts[factKey(provider, id.replace(RELEASE_DATE, ""))];
 }
 
-// Indexes each model by provider and ID. Leaves out variants, whose IDs end in
-// a colon and a tag, since they name the same model.
+// Variants end in a colon and a tag, and name the same model.
 function indexFacts(list: ModelList): Facts {
 	return Object.fromEntries(list.data
 		.filter(({ id }) => !id.includes(":"))
@@ -86,13 +78,10 @@ async function fetchFacts(fetchFile: Fetch = fetch): Promise<FactsResult> {
 	}
 }
 
-// The cache sits in the config file's folder, beside the logs.
 export function factsCachePath(configPath: string): string {
 	return path.join(path.dirname(configPath), "cache", "models.json");
 }
 
-// The cached facts and when they were saved, or undefined when there is no
-// cache or it can't be read.
 function readCache(file: string): { facts: Facts; savedAt: number } | undefined {
 	try {
 		return { facts: z.record(z.string(), z.unknown()).parse(JSON.parse(fs.readFileSync(file, "utf8"))), savedAt: fs.statSync(file).mtimeMs };
@@ -110,8 +99,7 @@ function writeCache(file: string, facts: Facts): void {
 	}
 }
 
-// Uses the cache while it is less than a day old. Otherwise fetches the list
-// and saves it, or falls back to an old cache when the fetch fails.
+// An old cache is the fallback when the fetch fails.
 export async function cachedFacts(file: string, fetchFile: Fetch = fetch, now = Date.now()): Promise<FactsResult> {
 	const cached = readCache(file);
 
@@ -139,8 +127,7 @@ function optionalPerMillion(perToken: number | undefined): number {
 	return perToken === undefined ? UNSET : perMillion(perToken);
 }
 
-// Undefined when the list has no price for the model. A cache price the list
-// doesn't give stays unset.
+// A cache price the list doesn't give stays unset.
 export function priceFor(facts: Facts, provider: Provider, id: string): Price | undefined {
 	const entry = PRICED.safeParse(entryFor(facts, provider, id));
 
@@ -162,8 +149,7 @@ const WITH_PARAMETERS = z.object({
 	supported_parameters: z.array(z.string()),
 });
 
-// False for a model OpenRouter doesn't list, such as a speech or embedding
-// model, or one that it lists without tools, such as an image model.
+// False for an unlisted model, such as speech, or one listed with no tools.
 export function callsTools(facts: Facts, provider: Provider, id: string): boolean {
 	const entry = WITH_PARAMETERS.safeParse(entryFor(facts, provider, id));
 
@@ -184,11 +170,6 @@ export interface EffortChoices {
 	defaultEffort?: string;
 }
 
-// The effort levels to offer, in the order of EFFORTS:
-// - every level for a model OpenRouter doesn't list,
-// - only provider-default for a model without reasoning,
-// - provider-default and the model's levels, when OpenRouter lists them,
-// - otherwise every level, but none when reasoning can't be turned off.
 export function effortsFor(facts: Facts, provider: Provider, id: string): EffortChoices {
 	const entry = WITH_REASONING.safeParse(entryFor(facts, provider, id));
 

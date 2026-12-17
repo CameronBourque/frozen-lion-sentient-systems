@@ -1,8 +1,7 @@
 local FakeGame = require("FakeGame")
 local Game = require("Game")
 
--- A delegation request, a first meeting outside both borders, a human's
--- request, and a deal, with the request's options out of order.
+-- A delegation, a first meeting, a human's request, and a deal.
 local STATEMENTS = {
 	{
 		Type = "DIPLOMATIC_DELEGATION",
@@ -30,9 +29,6 @@ local SELECTIONS = {
 	{ Type = "MEET", Key = "CHOICE_POSITIVE", Sort = 1 },
 }
 
--- Returns the environment with the state loaded, where player 0 is human, 4
--- is an AI, and 5 is human, with sessions 7 and 8 open with player 0. players
--- replaces the data of each player it gives.
 local function Load(players)
 	local env = Game.new()
 	local world = {

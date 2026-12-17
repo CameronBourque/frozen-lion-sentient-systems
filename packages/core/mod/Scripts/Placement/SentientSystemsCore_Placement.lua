@@ -1,14 +1,9 @@
--- The placement tiles: where a city can place a district or wonder, with each
--- district's adjacency bonus, as the placement view shows them. Follows
--- AdjacencyBonusSupport.lua. Shape: bridge/src/placement/placement.ts.
+-- Placement, as AdjacencyBonusSupport.lua: docs/findings/choices/placement.md
 
 include("SentientSystemsCore_Common")
 SentientSystems_Include("SentientSystemsCore_Json")
 SentientSystems_Include("SentientSystemsCore_Lookups")
 
--- Returns the tile at a plot index, with x and y. With a district's index, it
--- adds the district's adjacency bonus on the tile, by yield, when there is one,
--- as the placement view shows it.
 local function Tile(city, plotIndex, districtIndex)
 	local plot = Map.GetPlotByIndex(plotIndex)
 	local tile = SentientSystems_GetPosition(plot)
@@ -32,14 +27,7 @@ local function Tile(city, plotIndex, districtIndex)
 	return tile
 end
 
--- Returns the tiles the city owns where a district or a wonder can go now, and
--- the tiles it could buy where it could go. param is the operation parameter
--- that names it, and canHave(plot) checks a tile the city could buy.
--- districtIndex is nil for a wonder. See
--- GetCityRelatedPlotIndexesDistrictsAlternative and
--- GetCityRelatedPlotIndexesWondersAlternative in AdjacencyBonusSupport.lua. The
--- panel shows a district's tile to buy only when it gives an adjacency bonus,
--- and this lists every one.
+-- Lists every tile to buy, not only those with a bonus as the panel.
 local function PlacementTiles(city, purchasable, param, hash, canHave, districtIndex)
 	local params = {}
 	local tiles, purchaseTiles = {}, {}
@@ -59,10 +47,7 @@ local function PlacementTiles(city, purchasable, param, hash, canHave, districtI
 	return tiles, purchaseTiles
 end
 
--- Returns the plot indexes of the tiles the city could buy, in index order. The
--- panel asks for them with the interface mode's plot purchase parameter, in
--- AdjacencyBonusSupport.lua. Ask once for each city, and pass the list to
--- SentientSystems_GetDistrictTiles and SentientSystems_GetWonderTiles.
+-- Ask once for each city, and pass the list to the tile calls.
 function SentientSystems_GetPurchasablePlots(city)
 	local params = {}
 	local plots = {}
@@ -78,30 +63,19 @@ function SentientSystems_GetPurchasablePlots(city)
 	return plots
 end
 
--- Returns the tiles the city owns where the district in row, a row of
--- GameInfo.Districts, can go now, and the tiles from purchasable where it could
--- go, each with its adjacency bonus.
 function SentientSystems_GetDistrictTiles(city, purchasable, row)
 	return PlacementTiles(city, purchasable, CityOperationTypes.PARAM_DISTRICT_TYPE, row.Hash, function(plot)
 		return plot:CanHaveDistrict(row.Index, city:GetOwner(), city:GetID())
 	end, row.Index)
 end
 
--- Returns the tiles the city owns where the wonder in row, a row of
--- GameInfo.Buildings, can go now, and the tiles from purchasable where it could
--- go.
 function SentientSystems_GetWonderTiles(city, purchasable, row)
 	return PlacementTiles(city, purchasable, CityOperationTypes.PARAM_BUILDING_TYPE, row.Hash, function(plot)
 		return plot:CanHaveWonder(row.Index, city:GetOwner(), city:GetID())
 	end)
 end
 
--- Returns the tiles where the city with ID cityID, of the player with ID
--- playerID, can place the district or the wonder typeName, as JSON. Raises an
--- error for an ID with no player or city, and for a type that isn't a district
--- or a wonder. The bridge reads it through the stash, as
--- SentientSystems_Stash(SentientSystems_GetPlacement(playerID, cityID,
--- typeName)).
+-- Raises an error for an unknown player, city, or type.
 function SentientSystems_GetPlacement(playerID, cityID, typeName)
 	local city, failure = SentientSystems_FindCity(playerID, cityID)
 

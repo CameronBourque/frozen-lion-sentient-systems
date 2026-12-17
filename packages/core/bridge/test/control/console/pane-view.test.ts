@@ -1,13 +1,10 @@
-// Tests for control/console/pane-view.ts: the pane's rows from each view, the
-// rows that count the lines out of sight, and the moves and labels of the
-// pane's keys.
+// Tests: docs/design/core/bridge-window/console/full-screen/log-pane.md
 
 import { describe, expect, test } from "vitest";
 import { FOLLOW, type PaneView, moveView, paneLabels, viewRows } from "../../../src/control/console/pane-view.js";
 import type { PaneLine } from "../../../src/control/console/pane.js";
 
-// Lines numbered on from first, as a pane that dropped the lines before it
-// keeps them.
+// Numbered from first, as a pane that dropped older lines keeps them.
 const numbered = (texts: string[], first = 0): PaneLine[] => texts.map((text, index) => ({ number: first + index, text, level: "log" }));
 
 const counted = (count: number, first = 0): PaneLine[] => numbered(Array.from({ length: count }, (_, index) => String(first + index)), first);

@@ -1,5 +1,4 @@
-// Tests for model/setup.ts, with fake providers whose modes say whether they
-// are ready, a plan login that counts its checks, and fake model lists.
+// Tests: docs/design/core/picker/setup-module.md
 
 import { describe, expect, test } from "vitest";
 import { type Config, type ModelSetting, NO_PRICE } from "../../src/config.js";
@@ -44,8 +43,7 @@ function planLogin(plan: Ready): { login: PlanLogin; checks: () => number } {
 	};
 }
 
-// anthropic with a key and a plan login, openai without a key and with a
-// browser sign-in, and google with only an API key mode, which has no key.
+// google has only an API key mode, with no key.
 function fakeProviders(login: PlanLogin, key: Ready = READY): ProviderDef[] {
 	return [
 		{ name: "anthropic", modes: { "api-key": mode(key), "agent-sdk": mode(READY, { planLogin: login }) } },
@@ -143,7 +141,6 @@ const FACTS: FactsResult = {
 
 const FACTS_FAILED: FactsResult = { ok: false, error: "OpenRouter's model list answered with 503" };
 
-// openai in the given mode, ready or not, with a list that counts its calls.
 function listing(ready: Ready, list: ListResult, runMode: RunMode = "api-key"): { providers: ProviderDef[]; calls: () => number } {
 	let calls = 0;
 

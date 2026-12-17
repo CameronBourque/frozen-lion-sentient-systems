@@ -6,8 +6,6 @@ local Failed, With = Helpers.Failed, Helpers.With
 
 local UNIT = { id = 7405612, type = "UNIT_SETTLER", x = 20, y = 20, moves = 2 }
 
--- Returns an environment with the actions loaded into a fake game that has
--- player 0 with the unit, the given plots, and the given other players.
 local function Load(unit, plots, players)
 	local env = Game.new()
 	local world = { players = { [0] = { units = { unit }, revealed = { { 18, 20 }, { 12, 20 } } } }, plots = plots }

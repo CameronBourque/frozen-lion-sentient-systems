@@ -36,8 +36,6 @@ local function Spy(x, y, changes)
 	return With({ id = 700, type = "UNIT_SPY", x = x, y = y, spy = { travel = TRAVEL, ops = OPS } }, changes or {})
 end
 
--- Returns an environment with the actions loaded into a fake game that has
--- player 0 with the unit, and a rival and a city-state of their own.
 local function Load(unit, players)
 	local env = Game.new()
 	local world = {
@@ -176,9 +174,6 @@ describe("SentientSystems_ChooseEscapeRoute", function()
 	local ISTANBUL = { id = 65536, name = "LOC_CITY_NAME_ISTANBUL", x = 84, y = 34, population = 5, districts = { { type = "DISTRICT_HARBOR", x = 85, y = 34 } } }
 	local NO_SPY = "You have no spy escaping. The spies choice lists one when a spy is caught."
 
-	-- Returns an environment where player 0's spy escapes from Istanbul, which
-	-- has a harbor, with the blockers given, the escape route blocker when
-	-- missing.
 	local function LoadEscape(spy, blockers)
 		return Load(nil, {
 			[0] = { escapingSpy = spy, blockers = blockers or { "ENDTURN_BLOCKING_SPY_CHOOSE_ESCAPE_ROUTE" } },

@@ -1,6 +1,4 @@
-// The schema for the espionage section of the state: the player's spy capacity
-// and every spy, as the Espionage screen's Operatives tab shows them. The core
-// mod builds it in Scripts/State/SentientSystemsCore_StateEspionage.lua.
+// Schema: docs/findings/state/espionage.md
 
 import { z } from "zod";
 import { CITY_REF } from "../schemas.js";

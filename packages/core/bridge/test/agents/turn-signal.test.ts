@@ -1,5 +1,4 @@
-// Tests for agents/turn-signal.ts: turn signals start a mock model's turns
-// through the fake game.
+// Tests: docs/design/agents/turn-loop/turn-signal.md
 
 import fs from "node:fs";
 import os from "node:os";
@@ -86,8 +85,7 @@ test("other events start no turn", async () => {
 	expect(sent()).toEqual([]);
 });
 
-// As after a World Congress vote, which ends the turn: the game starts the
-// next turn before the last one's end returns.
+// As after a congress vote: the next turn starts before the end returns.
 test("a turn signal while the player's turn is still running waits, and plays once that turn ends", async () => {
 	const info = vi.spyOn(logger, "info");
 	let next: Promise<void> | undefined;
@@ -359,8 +357,7 @@ test("a stop with no turn since the last game load writes no final metrics", asy
 
 const GAME_OVER: CoreEvent = { type: "game_over", turn: 91, victory: "VICTORY_CULTURE", winners: [3] };
 
-// Opens a log file, so the final metrics and the replay data have a file to go
-// next to, and answers what they read.
+// The final metrics and replay data go next to the log file.
 function finalMetricsFile(): string {
 	logger.openFile(path.join(root, "game.log"));
 	answerStash(game, {

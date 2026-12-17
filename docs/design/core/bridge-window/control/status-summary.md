@@ -14,9 +14,9 @@ What the front ends show of the status, as parts that the console and the window
   The turns and the tokens always have a part. The cost has one once there is one or a cost limit is set, since a model with no price never counts a dollar, as in a [plan mode](../../run-modes/modes.md).
 - **Setup.** The [applied setup](setup.md#applied-setup) that the next start plays: none yet, agents that end each turn with no model, or the model's id, its provider, its run mode's label, and its effort.
 
-`tokenCount` and `dollars` in `src/control/amounts.ts` write a count of tokens and a cost, for every front end. `SESSION_AMOUNTS` there names the one that writes each session limit's count and limit, and `SESSION_UNITS` the unit after them, such as " tokens".
+`src/control/amounts.ts` writes a count of tokens and a cost, for every front end, and each session limit's count, limit, and unit, such as " tokens".
 
-`linkText` in `src/control/status-summary.ts` writes what the front ends say of a link that is down, so the window's [link line](../page/header.md#link-line) and the full-screen console's [header](../console/full-screen/layout.md#header) say the same thing.
+`src/control/status-summary.ts` also writes what the front ends say of a link that is down, so the window's [link line](../page/header.md#link-line) and the full-screen console's [header](../console/full-screen/layout.md#header) say the same thing.
 
 Both files import nothing but types, `src/unset.ts`, and `src/model/run-modes.ts`, which import nothing, so the window's page bundles them with no yaml, zod, or Node module. `src/control/feed-lists.ts`, the [feed](../page/feed/README.md)'s lists, and `src/log-levels.ts`, the [log levels](../../bridge/logs.md), import nothing but types too.
 

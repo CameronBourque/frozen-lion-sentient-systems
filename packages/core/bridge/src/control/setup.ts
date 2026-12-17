@@ -1,6 +1,4 @@
-// Builds the setup that runs play, from a front end's choice, with the model
-// list read for it.
-// docs/design/core/bridge-window/control/setup.md has the design.
+// Applied setup: docs/design/core/bridge-window/control/setup.md#applied-setup
 
 import type { AgentRunner } from "../agents/runners/shared.js";
 import type { Config, ModelSetting } from "../config.js";
@@ -9,25 +7,18 @@ import type { RunMode } from "../model/run-modes.js";
 import { type ModelList, type SetupChoice, type SetupProblems, resolveChoice } from "../model/setup.js";
 import { agentRunner } from "../model/target.js";
 
-// What runs play with: the model with its price, the run mode, and the runner
-// built for them.
 export interface AppliedSetup {
 	model: ModelSetting;
 	mode: RunMode | "end-turn-only";
 	runner: AgentRunner;
 }
 
-// none until a setup is applied, and checking while one is checked.
 export type SetupState = "none" | "checking" | "applied";
 
-// problems names the field each error is about, when there is one. warnings
-// hold what still lets the setup play, such as a model with no price.
 export type BuiltSetup =
 	| { ok: true; setup: AppliedSetup; warnings: string[] }
 	| { ok: false; errors: string[]; problems: SetupProblems; warnings: string[] };
 
-// The provider builds the runner for the model that resolveChoice checked
-// and priced.
 export async function buildSetup(config: Config, providers: ProviderDef[], list: ModelList, choice: SetupChoice): Promise<BuiltSetup> {
 	const resolved = await resolveChoice(config, providers, list, choice);
 

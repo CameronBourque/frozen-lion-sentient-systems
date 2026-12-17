@@ -1,26 +1,21 @@
--- Searches the Civilopedia's pages by page ID, title, and text, with the game's
--- own search and substring matches. See docs/findings/civilopedia.md#search.
+-- Search: docs/findings/civilopedia.md#search
 
 include("SentientSystemsCore_Common")
 SentientSystems_Include("SentientSystemsCore_Json")
 SentientSystems_Include("SentientSystemsCore_Civilopedia")
 
--- The most results a search returns.
 local MAX_RESULTS = 10
 
--- The longest first sentence a snippet keeps, in bytes.
+-- In bytes.
 local MAX_SNIPPET = 200
 
 -- Our own search context, apart from the Civilopedia screen's.
 local SEARCH_CONTEXT = "SentientSystemsLookup"
 
--- Whether the search context holds the pages, or nil before the first search.
 -- The game builds a new UI state for each load, so a load starts with nil.
 local indexed = nil
 
--- Adds every page to the game's search context, with its text as the
--- description, so the search matches words in the text too. Returns false,
--- and prints an ERROR line, when the game has no Search.
+-- With its text as the description, so search matches the text too.
 local function IndexPages()
 	if Search == nil then
 		SentientSystems_Print("ERROR", "SentientSystems_Lookup", "the game has no Search, so the lookup matches page IDs and titles only")
@@ -40,8 +35,6 @@ local function IndexPages()
 	return true
 end
 
--- Returns the first sentence of the text, cut to MAX_SNIPPET bytes, or nil for
--- no text.
 local function GetFirstSentence(text)
 	if text == nil then
 		return nil
@@ -56,8 +49,6 @@ local function GetFirstSentence(text)
 	return sentence
 end
 
--- Returns the pages that match the query in the game's search, in its order,
--- each with the excerpt it gives around the match.
 local function SearchText(query)
 	local found = {}
 
@@ -75,7 +66,6 @@ local function SearchText(query)
 	return found
 end
 
--- Returns the pages whose page ID or title passes the test, in table order.
 local function FindPages(test)
 	local found = {}
 
@@ -88,10 +78,7 @@ local function FindPages(test)
 	return found
 end
 
--- Returns the matches for the query, best first: exact page IDs, titles that
--- start with the query, titles that hold it, the game's search, then page IDs
--- that hold it. A page can be in more than one list. Titles come before the
--- game's search, which ranks "+1 Movement" promotions above Naval Movement.
+-- The ranking: docs/design/core/mod/civilopedia.md
 local function GetMatchLists(query)
 	local lower = query:lower()
 
@@ -112,10 +99,6 @@ local function GetMatchLists(query)
 	}
 end
 
--- Returns the Civilopedia pages that match the query as JSON, at most 10, best
--- first. Each has its section, page ID, title, and a snippet: the game's
--- excerpt around a match in the text, or the page's first sentence. An empty
--- query matches nothing. Shape: bridge/src/lookup/lookup.ts.
 function SentientSystems_Lookup(query)
 	query = tostring(query or ""):match("^[" .. SENTIENTSYSTEMS_CHARS.space .. "]*(.-)[" .. SENTIENTSYSTEMS_CHARS.space .. "]*$")
 

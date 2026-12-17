@@ -1,15 +1,11 @@
-// Reads one player's tech or civic tree from the core mod, as the tree screen
-// shows it, through the stash in stash.ts. The civic tree leaves out the
-// screen's extra icons for envoys and governor titles.
+// Research trees: docs/design/core/mod/trees.md
 
 import { z } from "zod";
 import { RESEARCH_ITEM } from "../schemas.js";
 import { readStash, type StashResult } from "../stash.js";
 import type { TunerClient } from "../tuner/client.js";
 
-// A node of the tree. In Tech and Civic Shuffle mode the screen shows a node
-// the player hasn't revealed as an Unrevealed box. The tree's status takes the
-// place of the choice's current.
+// The tree's status takes the place of the choice's current.
 const NODE = RESEARCH_ITEM.extend({
 	type: RESEARCH_ITEM.shape.type.describe(
 		"Such as TECH_SAILING. An unrevealed node has a question mark and a number instead, in the tree's order. The numbers link the hidden nodes within one read.",
@@ -27,8 +23,6 @@ const NODE = RESEARCH_ITEM.extend({
 	"An unrevealed node keeps only type, era, status, turns, progress, and prerequisites. A researched node has no boost, progress, recommended, or queue.",
 );
 
-// The player or a player they have met, as the timeline at the bottom of the
-// screen marks them.
 const PLAYER = z.object({
 	player: z.number(),
 	researched: z.number().describe("The number of nodes they have researched."),
@@ -37,8 +31,7 @@ const PLAYER = z.object({
 	),
 });
 
-// Not strict, so a field from a newer core mod is dropped instead of failing
-// the whole tree.
+// Not strict, so a field from a newer core mod is dropped, not a failure.
 export const TREE = z.object({
 	nodes: z.array(NODE).describe("Every node of the tree, in the tree's order."),
 	players: z.array(PLAYER),
@@ -50,8 +43,6 @@ export function readTechTree(client: TunerClient, playerID: number): Promise<Sta
 	return readStash(client, `SentientSystems_GetTechTree(${playerID})`, TREE, "tech tree");
 }
 
-// Reads the civic tree of the player with ID playerID, in the same form as the
-// tech tree, with researched counting civics.
 export function readCivicTree(client: TunerClient, playerID: number): Promise<StashResult<Tree>> {
 	return readStash(client, `SentientSystems_GetCivicTree(${playerID})`, TREE, "civic tree");
 }

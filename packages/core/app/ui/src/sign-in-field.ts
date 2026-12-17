@@ -1,6 +1,4 @@
-// The setup form's sign-in: the provider's button, the keep checkbox, which
-// saves on each change, and the wait for the browser, with why it failed.
-// docs/design/core/bridge-window/page/setup-form.md has the design.
+// Sign-in field: docs/design/core/bridge-window/page/setup-form.md
 
 import type { Action } from "../../../bridge/src/control/actions.js";
 import type { SignInState } from "../../../bridge/src/control/runs.js";
@@ -10,14 +8,9 @@ import type { SignInView } from "./setup-fields.js";
 
 export interface SignInField {
 	wrap: HTMLElement;
-	// Shows the sign-in for the view, or hides it with undefined. The first
-	// show after a reset reads the saved keep answer.
+	// The first show after a reset reads the saved keep answer.
 	show(view: SignInView | undefined): void;
-	// The status's sign-in, and the sign-in action, which is off while one
-	// waits or a run plays.
 	setStatus(signIn: SignInState, action: Action): void;
-	// Reads the keep answer again at the next show, as each open of the form
-	// does.
 	reset(): void;
 }
 
@@ -25,9 +18,6 @@ const WAITING = "Waiting for the browser. Finish the sign-in there";
 const SIGNED_IN = "Signed in";
 const SIGNED_IN_NOW = "Signed in for this session only";
 
-// The note says what the sign-in is doing, and the error why it failed: the
-// bridge's refusal, which comes at once, or the status's failure for the
-// provider, which comes after the browser.
 export function signInField(document: Document, request: BridgeRequest): SignInField {
 	const wrap = document.createElement("div");
 	const question = document.createElement("span");
@@ -61,9 +51,7 @@ export function signInField(document: Document, request: BridgeRequest): SignInF
 		draw();
 	};
 
-	// The bridge moves the plan's tokens on or off the disk at once. The
-	// checkbox is off while its change posts, so one change goes at a time, and
-	// a change the bridge didn't take goes back, and says why.
+	// One change at a time; one the bridge didn't take goes back.
 	const saveKeep = async (): Promise<void> => {
 		refused = "";
 		keep.disabled = true;

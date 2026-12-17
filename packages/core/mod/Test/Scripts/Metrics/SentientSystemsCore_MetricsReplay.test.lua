@@ -11,8 +11,7 @@ local function Player(isMajor)
 	}
 end
 
--- Sets the game's data sets. Each has a name, a display name, and the values
--- that CoalesceDataSet gives for each player, or none when it has no values.
+-- A data set with no values has none for CoalesceDataSet to give.
 local function SetDataSets(dataSets)
 	env.coalesced = {}
 	env.GameSummary = {

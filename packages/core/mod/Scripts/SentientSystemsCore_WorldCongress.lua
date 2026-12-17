@@ -1,19 +1,14 @@
--- The congress screen's rules that the World Congress choice and the congress
--- actions share: the session's resolutions, proposals, and vote costs, and the
--- proposals the player could make. Follows WorldCongressPopup.lua.
+-- Congress rules: docs/findings/choices/world-congress.md
 
 include("SentientSystemsCore_Common")
 
--- A resolution's two options, each with the letter the choice names it by,
--- the number the screen sends, and the column of its effect's text. See
--- OnVoteResolution in WorldCongressPopup.lua.
+-- As OnVoteResolution in WorldCongressPopup.lua.
 SENTIENTSYSTEMS_RESOLUTION_OPTIONS = {
 	{ key = "A", number = 1, column = "Effect1Description" },
 	{ key = "B", number = 2, column = "Effect2Description" },
 }
 
--- Returns the resolution option with the letter or the screen's number, or
--- nil. The choice reads a vote by its number, and the action by its letter.
+-- The choice reads a vote by its number, and the action by its letter.
 function SentientSystems_FindResolutionOption(keyOrNumber)
 	for _, option in ipairs(SENTIENTSYSTEMS_RESOLUTION_OPTIONS) do
 		if option.key == keyOrNumber or option.number == keyOrNumber then
@@ -24,9 +19,7 @@ function SentientSystems_FindResolutionOption(keyOrNumber)
 	return nil
 end
 
--- Returns a player's name as the game shows it: the leader's name once the
--- player has met them, and the unmet player text before. See
--- GetVisiblePlayerNameAndIcons in PlayerSupport.lua.
+-- As GetVisiblePlayerNameAndIcons in PlayerSupport.lua.
 function SentientSystems_GetCongressPlayerName(playerID, localPlayerID)
 	if playerID ~= localPlayerID and not Players[localPlayerID]:GetDiplomacy():HasMet(playerID) then
 		return Locale.Lookup("LOC_DIPLOPANEL_UNMET_PLAYER")
@@ -47,8 +40,7 @@ local function Numbers(list)
 	return numbers
 end
 
--- Returns the proposals of a call, each with its category's cost, sorted by
--- type so the order doesn't depend on the game's hashes.
+-- Sorted by type so the order doesn't depend on the game's hashes.
 local function GetProposalEntries(categories)
 	local entries = {}
 
@@ -65,8 +57,7 @@ local function GetProposalEntries(categories)
 	return entries
 end
 
--- Returns the resolutions to vote on in a regular session. See
--- PopulateResolutions.
+-- As PopulateResolutions.
 local function GetResolutions(data, localPlayerID)
 	local resolutions = {}
 
@@ -110,8 +101,7 @@ local function GetResolutions(data, localPlayerID)
 	return resolutions
 end
 
--- Returns the proposals on the floor to vote for or against. See
--- PopulateProposalStack.
+-- As PopulateProposalStack.
 local function GetFloorProposals(data)
 	local proposals = {}
 
@@ -130,10 +120,7 @@ local function GetFloorProposals(data)
 	return proposals
 end
 
--- Returns the session the player votes in: its resolutions, its proposals,
--- and the Favor each number of votes costs, by the number. Returns nil out of
--- session, or while its blocker is down: the screen opens only from the
--- blocker's notification. See SetStage in WorldCongressPopup.lua.
+-- The screen opens only from the blocker's notification.
 function SentientSystems_GetCongressSession(player)
 	local playerID = player:GetID()
 	local congress = Game.GetWorldCongress()
@@ -156,8 +143,7 @@ function SentientSystems_GetCongressSession(player)
 	}
 end
 
--- Returns the proposals the player could call a Special Session for, out of
--- session. See PopulateEmergencyProposals.
+-- As PopulateEmergencyProposals.
 function SentientSystems_GetCongressAvailable(player)
 	local available = {}
 

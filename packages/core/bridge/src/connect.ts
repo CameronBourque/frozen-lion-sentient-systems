@@ -1,16 +1,13 @@
-// Logs the core mod's version and asks whose turn is active on each connect. A
-// failure warns and never throws, since the next connect tries again.
-// docs/design/core/bridge/connect-and-load.md has the design.
+// Connect and resync: docs/design/core/bridge/connect-and-load.md
 
 import { explainFailure } from "./errors.js";
 import { type CoreEvent, type LineHandlers, readLine } from "./events.js";
 import type { Logger } from "./log.js";
 import type { TunerClient } from "./tuner/client.js";
 
-// The core mod's UI state, where its functions for the bridge live.
 export const CORE_STATE = "SentientSystemsCore_UI";
 
-// Each event the calls print goes to the handlers, so a resync starts a turn.
+// Each printed event goes to the handlers, so a resync starts a turn.
 export async function onConnect(client: TunerClient, logger: Logger, handlers: LineHandlers = {}): Promise<void> {
 	try {
 		await callCore(client, logger, "SentientSystems_GetVersion()", handlers);
@@ -21,8 +18,7 @@ export async function onConnect(client: TunerClient, logger: Logger, handlers: L
 	}
 }
 
-// Asks the core mod again whose turn is active, so a new run starts from the
-// turn in progress. Warns and never throws, as onConnect does.
+// Warns and never throws, as onConnect does.
 export async function resync(client: TunerClient, logger: Logger, onEvent: (event: CoreEvent) => void): Promise<void> {
 	try {
 		await callCore(client, logger, "SentientSystems_Resync()", { onEvent });
@@ -31,7 +27,6 @@ export async function resync(client: TunerClient, logger: Logger, onEvent: (even
 	}
 }
 
-// Runs Lua in the core mod's state and reads each line it prints.
 async function callCore(client: TunerClient, logger: Logger, lua: string, handlers: LineHandlers): Promise<void> {
 	const { lines } = await client.run(CORE_STATE, lua);
 

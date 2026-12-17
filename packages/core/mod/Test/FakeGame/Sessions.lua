@@ -1,6 +1,4 @@
--- Leader screen sessions. Fakes the statement and selection tables, the
--- sessions open with a player, and the DiplomacyManager calls that read a
--- statement. A hash is the name, so GetKeyName has no name for a number.
+-- Fakes sessions; a hash is the name, so GetKeyName has none for a number.
 
 -- Returns the rows with ANY for a leader or mood they don't give.
 local function WithAnyLeaderAndMood(rows)
@@ -25,8 +23,7 @@ return function(env, world, ctx)
 		end
 	end
 
-	-- The sessions in a player's sessions, by the other player's ID, come
-	-- before those of the proposals fake.
+	-- These come before the proposals fake's sessions.
 	local FindProposalSession, GetProposalSession = manager.FindOpenSessionID, manager.GetSessionInfo
 	local opened = {}
 

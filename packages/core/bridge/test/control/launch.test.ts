@@ -1,5 +1,4 @@
-// Tests for control/launch.ts: the order of each front end's launch steps,
-// with steps that record their calls.
+// Tests of the launch order: docs/design/core/bridge-window/launch.md#order
 
 import { describe, expect, test } from "vitest";
 import { type FrontEnd, frontEnd } from "../../src/control/front-end.js";
@@ -18,8 +17,7 @@ function allowed(terminal: boolean, started: Parameters<typeof frontEnd>[1]): Fr
 	return chosen.front;
 }
 
-// Launches with the front end, and steps that each add their name to the list
-// they return.
+// Each step adds its name to the list that it returns.
 async function launchSteps(terminal: boolean, started: Parameters<typeof frontEnd>[1]): Promise<string[]> {
 	const calls: string[] = [];
 

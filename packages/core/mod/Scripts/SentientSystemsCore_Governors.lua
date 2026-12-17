@@ -1,17 +1,13 @@
--- The governor rules that the state, the choice, the tree, and the actions
--- share: Secret Societies, promotions, what the panel hides, and what its
--- buttons allow. Follows GovernorSupport.lua and GovernorPanel.lua.
+-- Governor rules: docs/findings/choices/governors.md
 
 include("SentientSystemsCore_Common")
 SentientSystems_Include("SentientSystemsCore_Text")
 
--- The name and description the game shows for a promotion that is still hidden.
+-- The name and description the game shows for a still-hidden promotion.
 local HIDDEN_NAME_KEY = "LOC_GOVERNOR_PROMOTION_UNKNOWN_NAME"
 local HIDDEN_DESCRIPTION_KEY = "LOC_GOVERNOR_PROMOTION_UNKNOWN_DESCRIPTION"
 
--- Returns the GameInfo.GovernorPromotions rows of a governor, in the order of
--- GameInfo.GovernorPromotionSets. See CreatePromotionTree in
--- GovernorDetailsPanel.lua.
+-- As CreatePromotionTree in GovernorDetailsPanel.lua.
 function SentientSystems_GetPromotionRows(definition)
 	local rows = {}
 
@@ -24,9 +20,7 @@ function SentientSystems_GetPromotionRows(definition)
 	return rows
 end
 
--- Returns whether a governor can't be assigned to a city, which only a Secret
--- Society can't. The panel shows such a governor as a society, with no stats
--- and no Assign button. See IsCannotAssign in GovernorSupport.lua.
+-- As IsCannotAssign in GovernorSupport.lua: only a Secret Society.
 function SentientSystems_IsCannotAssign(definition)
 	if GameInfo.GovernorsCannotAssign ~= nil then
 		for row in GameInfo.GovernorsCannotAssign() do
@@ -39,11 +33,7 @@ function SentientSystems_IsCannotAssign(definition)
 	return false
 end
 
--- Returns whether the panel hides a promotion: its row in
--- GameInfo.GovernorPromotionConditions says HiddenWithoutPrereqs, and the
--- governor doesn't hold every promotion it follows. Without an appointed
--- governor it is hidden. See IsPromotionHidden and HasPromotionPrerequisites in
--- GovernorSupport.lua.
+-- As IsPromotionHidden and HasPromotionPrerequisites.
 function SentientSystems_IsPromotionHidden(promotion, governor)
 	local hiddenWithoutPrerequisites = false
 
@@ -76,11 +66,7 @@ function SentientSystems_IsPromotionHidden(promotion, governor)
 	return false
 end
 
--- Returns a promotion's name and description as the panel shows them, and true
--- as the third value when it hides them: the game's own text for an unknown
--- promotion, or ? when it has none. The governor is the appointed one, or nil
--- for a candidate. See GetPromotionHiddenName and GetPromotionHiddenDescription
--- in GovernorSupport.lua.
+-- As GetPromotionHiddenName and GetPromotionHiddenDescription.
 function SentientSystems_GetPromotionTexts(promotion, governor)
 	if not SentientSystems_IsPromotionHidden(promotion, governor) then
 		return Locale.Lookup(promotion.Name), SentientSystems_LookupText(promotion.Description), nil
@@ -92,9 +78,7 @@ function SentientSystems_GetPromotionTexts(promotion, governor)
 	return name ~= HIDDEN_NAME_KEY and name or "?", description ~= HIDDEN_DESCRIPTION_KEY and SentientSystems_CleanText(description) or "?", true
 end
 
--- Returns why the Governors panel is closed to the player, or nil: a game
--- without Rise and Fall, or Gathering Storm's World Congress in session, which
--- turns every button off. See Refresh in GovernorPanel.lua, and IsReadOnly.
+-- As Refresh in GovernorPanel.lua, and IsReadOnly.
 function SentientSystems_GetGovernorsClosedReason(player)
 	if player.GetGovernors == nil then
 		return "This game has no governors. They come with Rise and Fall."
@@ -107,30 +91,22 @@ function SentientSystems_GetGovernorsClosedReason(player)
 	return nil
 end
 
--- Returns whether the panel shows an Appoint button for a governor the player
--- hasn't appointed. It turns the button off without a title to spend. See
--- Refresh in GovernorPanel.lua.
+-- As Refresh in GovernorPanel.lua.
 function SentientSystems_IsAppointable(governors, definition)
 	return not governors:HasGovernor(definition.Hash) and governors:CanEverAppointGovernor(definition.Hash)
 end
 
--- Returns whether an appointed governor can earn a promotion now. See
--- CreatePromotionTree in GovernorDetailsPanel.lua.
+-- As CreatePromotionTree in GovernorDetailsPanel.lua.
 function SentientSystems_IsPromotionEarnable(governors, governor, definition, promotion)
 	return not governor:HasPromotion(promotion.Hash) and governors:CanEarnPromotion(definition.Hash, promotion.Hash)
 end
 
--- Returns whether the panel turns a governor's Assign button on: not for a
--- Secret Society, nor for a neutralized governor. See Refresh in
--- GovernorPanel.lua.
+-- Not for a Secret Society, nor for a neutralized governor.
 function SentientSystems_IsAssignable(governor, definition)
 	return not SentientSystems_IsCannotAssign(definition) and governor:GetNeutralizedTurns() == 0
 end
 
--- Returns the game's reasons a governor can't be assigned to a city, as text,
--- or nil when they can. The chooser checks the cities of city-states and the
--- capitals of other players this way, and shows the reasons with the city
--- turned off. See RefreshBottomPanel in GovernorAssignmentChooser.lua.
+-- As RefreshBottomPanel in GovernorAssignmentChooser.lua.
 local function GetBlockedReasons(governors, definition, city)
 	local allowed, results = governors:CanAssignGovernor(definition.Hash, city, true)
 
@@ -141,12 +117,7 @@ local function GetBlockedReasons(governors, definition, city)
 	return SentientSystems_GetFailureReasons(results, PlayerOperationResults.FAILURE_REASONS)
 end
 
--- Returns the places a governor can go, in the chooser's order, each a table
--- of the city and the reasons it is turned off, or nil. These are each of the
--- player's cities but the one the governor is in, then for an Ambassador the
--- cities of the city-states the player has met, then for a governor that can
--- govern abroad the capitals of the players they have met. See
--- RefreshBottomPanel in GovernorAssignmentChooser.lua, and AddCityInstance.
+-- As RefreshBottomPanel and AddCityInstance.
 function SentientSystems_GetAssignTargets(player, governors, governor, definition)
 	local current = governor:GetAssignedCity()
 	local targets = {}

@@ -1,5 +1,4 @@
-// Waits for the game to show an action's effect, then reads the records the
-// action changed. docs/design/core/mod/actions/changes.md has the design.
+// Changes: docs/design/core/mod/actions/changes.md
 
 import { z } from "zod";
 import { parseLine, stripState } from "../events.js";
@@ -11,8 +10,7 @@ import { readStash } from "../stash.js";
 import type { TunerClient } from "../tuner/client.js";
 import type { Watch } from "./actions.js";
 
-// What an action with no records to report returns. An ok result means the
-// game took the request, not that it is done.
+// An ok result means the game took the request, not that it is done.
 export const TOOK_REQUEST = "The game took the request.";
 
 export const CHANGED = z.object({
@@ -22,18 +20,15 @@ export const CHANGED = z.object({
 	shown: z.boolean().describe("False when the time ran out before the game showed the effect, so the records may be the old ones."),
 });
 
-// The slowest effect in docs/findings/actions/action-timing.md showed after
-// 1.9 s, and every other one within 266 ms.
+// Timing: docs/findings/actions/action-timing.md
 const WAITS = { eventMs: 3000, fixedMs: 300 };
 
 export interface DoneListener {
-	// True when the token's line came, and false when the time ran out.
 	wait: (token: number, ms: number) => Promise<boolean>;
 	stop: () => void;
 }
 
-// Starts collecting the core mod's ACTION_DONE lines. Start it before the
-// action is sent, because the line can come before its result is read.
+// Start before sending, since the line can come before the result.
 export function listenForDone(client: TunerClient): DoneListener {
 	const done = new Set<number>();
 	const waiters = new Map<number, () => void>();
@@ -62,9 +57,7 @@ export function listenForDone(client: TunerClient): DoneListener {
 	};
 }
 
-// Returns the tool's text for an action that worked: the changed records as
-// compact JSON, with shown only when it is false. A late effect or a failed
-// read logs a warning. A failed read falls back to the took-the-request text.
+// A failed read falls back to the took-the-request text.
 export async function describeChanges(
 	client: TunerClient,
 	logger: Logger,

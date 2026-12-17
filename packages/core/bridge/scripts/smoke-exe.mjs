@@ -1,6 +1,4 @@
-// Runs the executable that build-exe.mjs built as the bridge window app starts
-// it on a first install, so CI fails on an executable that can't start. Tests
-// can't catch that, since they run the source with Node.
+// Tests run the source, so this starts the built executable as the app does.
 
 import { spawn } from "node:child_process";
 import fs from "node:fs";
@@ -10,8 +8,7 @@ import { createInterface } from "node:readline";
 
 const bridge = path.resolve(import.meta.dirname, "..");
 const executable = path.join(bridge, "dist", "sentient-systems-bridge.exe");
-// Outside dist/, since the release uploads every file there, and the bridge
-// writes its logs next to the config file.
+// Outside dist/, which the release uploads, since logs go beside the config.
 const folder = fs.mkdtempSync(path.join(os.tmpdir(), "sentient-systems-smoke-"));
 const config = path.join(folder, "sentient-systems.yaml");
 const READY_SECONDS = 60;
@@ -22,9 +19,7 @@ function fail(message) {
 	process.exit(1);
 }
 
-// The app passes --window, reads the READY line, and closes stdin to quit. A
-// first install has no config file, so the bridge writes the template and
-// runs on it.
+// A first install has no config file, so the bridge writes the template.
 const child = spawn(executable, ["--window", "--config", config], { stdio: ["pipe", "pipe", "inherit"] });
 const readyTimer = setTimeout(() => {
 	child.kill();

@@ -1,6 +1,4 @@
--- Tile orders: rebase, deploy, airlift, paradrop, and priority target, their
--- target tiles, and the paradrop type tag. A unit's airTargets hold the tiles
--- for each action, and its canNow says what the game allows.
+-- Fakes air tile orders; airTargets hold tiles, canNow what's allowed.
 
 return function(env, world, ctx)
 	local PlotIndex = ctx.PlotIndex
@@ -38,8 +36,6 @@ return function(env, world, ctx)
 		return false
 	end
 
-	-- Returns the plot indexes of the tiles for the action, and what marks each
-	-- one for the order that marks its targets.
 	local function Plots(unit, name)
 		local plots, modifiers = {}, {}
 

@@ -1,5 +1,4 @@
--- Scores. Fakes a player's score, its categories, and its military strength,
--- with the game's scoring categories.
+-- Fakes score, scoring categories, and military strength.
 
 local CATEGORIES = {
 	{ "CATEGORY_CIVICS", 1 },

@@ -1,14 +1,10 @@
--- The escape screen's rules that the spy choice and the escape route action
--- share: the next escaping spy, its city, and its routes. Follows OnOpen in
--- EspionageEscape.lua.
+-- Escape rules, as EspionageEscape.lua: docs/findings/choices/spies.md
 
 include("SentientSystemsCore_Common")
 
--- The routes in the screen's order, each with the district it leaves by. Every
--- city has a city center, so the screen always allows the last.
+-- Every city has a city center, so the screen always allows the last.
 local ROUTES = { "DISTRICT_AERODROME", "DISTRICT_HARBOR", "DISTRICT_COMMERCIAL_HUB", "DISTRICT_CITY_CENTER" }
 
--- Returns the escape routes from a city, as the screen shows them.
 local function GetRoutes(city)
 	local routes = {}
 
@@ -28,11 +24,7 @@ local function GetRoutes(city)
 	return routes
 end
 
--- Returns the next escaping spy, the city it escapes from, and its routes, or
--- nil with no escaping spy. The screen opens only from a blocker's
--- notification, and its calls are safe only then: GetNextEscapingSpyID crashed
--- the game with no spy escaping, as GetNextPursuedSpyID did with none pursued,
--- so this reads the spy only while a blocker for it is up.
+-- GetNextEscapingSpyID crashes with no spy escaping, so check the blocker.
 function SentientSystems_GetNextEscape(player)
 	if not SentientSystems_HasBlocker(player:GetID(), "ENDTURN_BLOCKING_SPY_CHOOSE_ESCAPE_ROUTE", "ENDTURN_BLOCKING_SPY_CHOOSE_DRAGNET_PRIORITY") then
 		return nil

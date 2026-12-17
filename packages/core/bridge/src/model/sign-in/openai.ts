@@ -1,6 +1,4 @@
-// Signs in to a ChatGPT plan through the browser, with PKCE and a callback on
-// 127.0.0.1, or uses the saved token when it still works.
-// docs/design/core/run-modes/subscription-token.md has the design.
+// ChatGPT sign-in: docs/design/core/run-modes/subscription-token.md
 
 import crypto from "node:crypto";
 import http from "node:http";
@@ -77,8 +75,7 @@ function authorizeUrl(hints: SignInHints, attempt: Attempt, redirectUri: string)
 	return url.toString();
 }
 
-// Reads the callback's query. The state comes first, so a stray or old link
-// changes nothing, and the caller keeps waiting.
+// The state comes first, so a stray or old link changes nothing.
 function readCallback(query: URLSearchParams, state: string): Callback | undefined {
 	if (query.get("state") !== state) {
 		return undefined;
@@ -95,8 +92,6 @@ function readCallback(query: URLSearchParams, state: string): Callback | undefin
 	return code === null ? { ok: false, error: "The ChatGPT sign-in's callback has no code" } : { ok: true, code, issuedClientId: query.get("client_id") ?? undefined };
 }
 
-// Listens on a free port until the browser comes back with this attempt's
-// state, or the time runs out.
 function listenForCallback(state: string, timeoutMs: number): Promise<Listening> {
 	return new Promise((resolve, reject) => {
 		let finish: (callback: Callback) => void = () => undefined;
@@ -165,8 +160,7 @@ async function finishSignIn(tokens: OpenAITokens, hints: SignInHints, callback: 
 		return callback;
 	}
 
-	// The first sign-in gets its client ID in the callback, and must never
-	// keep the shared one.
+	// The first sign-in gets its client ID here; never keep the shared one.
 	const clientId = hints.clientId ?? callback.issuedClientId;
 
 	if (clientId?.startsWith(ISSUED_CLIENT_PREFIX) !== true) {
@@ -217,9 +211,7 @@ async function browserSignIn(tokens: OpenAITokens, io: SignInIo): Promise<Secret
 	return finishSignIn(tokens, hints, await listening.callback, attempt, listening.redirectUri, io);
 }
 
-// The saved token when it works or refreshes. A refresh that fails with the
-// tokens kept, such as with no network, fails here too, since the browser
-// can't do better.
+// A kept refresh that fails fails here too: a browser can't do better.
 export async function signIn(tokens: OpenAITokens, io: SignInIo): Promise<SecretResult> {
 	if (tokens.signedIn()) {
 		const saved = await tokens.secret();

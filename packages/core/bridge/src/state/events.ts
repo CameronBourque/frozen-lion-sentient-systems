@@ -1,6 +1,4 @@
-// The schema for the events section of the state: what a popup the core mod
-// closes would have told the player, tribal village rewards, and the moves it
-// cancelled.
+// Schema: docs/design/core/mod/state.md
 
 import { z } from "zod";
 

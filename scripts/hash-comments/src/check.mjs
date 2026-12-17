@@ -1,19 +1,21 @@
-// Finds yml comments that break the doc path rule in docs/rules/code/lint.md.
-// ESLint can't read yml, so this covers the comments in the workflow files.
+// Hash comment check, for # comments: docs/rules/code/lint.md
 
+import { findLongBlocks } from "../../comment-rules/src/block-rule.mjs";
 import { findDocPathProblems } from "../../comment-rules/src/doc-path-rule.mjs";
 
 // YAML starts a comment at a # that begins the line or follows whitespace.
 const COMMENT = /(?:^|\s)#(.*)$/;
 
-// Returns one "file:line: message" per doc path in a comment that breaks the
-// rule, and the exit code. `docs` says which files exist, as checkDocPath
-// describes.
 export function checkComments(files, docs) {
 	const lines = [];
 
 	for (const [file, text] of Object.entries(files)) {
-		text.split(/\r?\n/).forEach((line, index) => {
+		const fileLines = text.split(/\r?\n/);
+		const spans = [...fileLines.entries()].filter(([, line]) => /^\s*#/.test(line)).map(([index]) => ({ start: index + 1, end: index + 1 }));
+
+		for (const problem of findLongBlocks(spans)) lines.push(`${file}:${problem.line}: ${problem.message}`);
+
+		fileLines.forEach((line, index) => {
 			const comment = COMMENT.exec(line)?.[1];
 
 			if (comment === undefined) return;

@@ -1,10 +1,6 @@
--- The great person choice, as the Great People screen offers it. Follows
--- PopulateData and AddRecruit in GreatPeoplePopup.lua.
--- Shape: bridge/src/choices/great-people.ts.
+-- Great people, as GreatPeoplePopup.lua: docs/findings/choices/great-people.md
 
--- Returns the great people the player can recruit or pass, in the screen's
--- order. Returns nil when there are none. See AddRecruit in
--- GreatPeoplePopup.lua.
+-- As AddRecruit in GreatPeoplePopup.lua.
 function SentientSystems_GetGreatPeopleChoices(player)
 	local playerID = player:GetID()
 	local greatPeople = Game.GetGreatPeople()

@@ -1,5 +1,4 @@
-// Tests for model/menu.ts: the window that scrolls, the lines it draws, and
-// the keys that answer it, through a fake terminal.
+// Tests: docs/design/core/picker/terminal-menus.md
 
 import { describe, expect, test, vi } from "vitest";
 import { MENU_ROWS, WINDOW_SIZE, askMenu, closeKeys, askText, countText, fitMenu, lineDrawing, menuLines, moveMenu, processLineDrawing, processTerminal, screenRows, startMenu, terminalAsk, terminalAskText, textLines, typedText, windowSize } from "../../src/model/menu.js";
@@ -226,8 +225,7 @@ describe("askMenu", () => {
 	});
 
 	test("moves up past the rows that a wide line wraps onto", async () => {
-		// The heading is 29 characters and the first row 27, so each fills 2
-		// rows of 20, and the second row fills 1.
+		// A heading of 29 and a row of 27 fill 2 rows of 20; the next fills 1.
 		const terminal = fakeTerminal(20);
 		const answer = askMenu("Pick", ["a, $8 in, $40 out per mil", "b"], 0, terminal);
 

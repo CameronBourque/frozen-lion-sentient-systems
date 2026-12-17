@@ -1,11 +1,8 @@
--- The domination part of the victories section, as the Domination tab of
--- World Rankings shows it. Shape: bridge/src/state/victories.ts.
+-- Domination victory: docs/findings/state/victories/README.md
 
 SentientSystems_Include("SentientSystemsCore_Victories")
 
--- Returns the domination keys of a player's entry, none for a player with no
--- capital, whom the tab leaves out. An owner that the viewing player has not
--- met is counted but has no ID, as the tab shows only a question mark.
+-- An unmet owner counts with no ID, as the tab shows a question mark.
 function SentientSystems_GetDominationDetails(player, other)
 	if other:GetCities():GetCapitalCity() == nil then
 		return {}

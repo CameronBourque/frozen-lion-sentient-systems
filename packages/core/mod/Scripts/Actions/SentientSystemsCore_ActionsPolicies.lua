@@ -1,17 +1,12 @@
--- The policy actions. SentientSystemsCore_Actions.lua loads this file. The
--- calls are in docs/findings/actions/policies.md.
+-- Policies: docs/design/core/mod/actions/government.md
 
 SentientSystems_Include("SentientSystemsCore_Government")
 
--- Returns the row of the screen that a slot type or a policy's slot type goes
--- in. A great person slot or policy goes in the wildcard row. See
--- IsSlotTypeLegalInRow in GovernmentScreen.lua.
+-- As IsSlotTypeLegalInRow in GovernmentScreen.lua.
 local function GetPolicyRow(slotType)
 	return slotType == "SLOT_GREAT_PERSON" and "SLOT_WILDCARD" or slotType
 end
 
--- Returns why the slots don't list each of the player's count slots, from 0,
--- once, with a policy type or false, or nil when they do.
 local function GetSlotListFailure(slots, count)
 	local reason = "Give a policy, or none, for each of your " .. count .. " slots, 0 to " .. (count - 1) .. ", as the government choice lists them."
 
@@ -34,10 +29,7 @@ local function GetSlotListFailure(slots, count)
 	return nil
 end
 
--- Returns the row of the policy for the slot, or nil for an empty slot, or nil
--- and why the slot can't hold it. A policy can stay in a slot or move to
--- another, so one in a slot counts as one the player can slot. seen holds the
--- policies of the slots before it.
+-- A policy can stay or move, so one in a slot counts as slottable.
 local function FindSlotPolicy(culture, slot, typeName, seen)
 	if typeName == false then
 		return nil, nil
@@ -69,8 +61,6 @@ local function FindSlotPolicy(culture, slot, typeName, seen)
 	return row, nil
 end
 
--- Returns the hash of the policy for each slot, by slot, and whether any slot
--- changes, or nil and why a slot can't hold its policy.
 local function GetSlotHashes(culture, slots, count)
 	local hashes, changed, seen = {}, false, {}
 
@@ -88,9 +78,7 @@ local function GetSlotHashes(culture, slots, count)
 	return hashes, changed, nil
 end
 
--- Sends the screen's request: clear every slot, then add each slot's policy.
--- The screen clears first so that a policy can move between slots. See
--- OnConfirmPolicies in GovernmentScreen.lua.
+-- As OnConfirmPolicies: clear first, so a policy can move between slots.
 local function RequestPolicies(culture, hashes, count)
 	local clearList = {}
 
@@ -135,18 +123,12 @@ local function SetPolicies(playerID, slots)
 	return nil
 end
 
--- Sets the policy in every slot of the player's government, and returns the
--- result as JSON. slots holds a policy type, or false for an empty slot, for
--- each slot by its number in the government choice, from 0. The game takes a
--- policy in the wrong slot type, or a change at any time, so the action checks
--- every slot first, as the screen does.
+-- The game takes any slot type at any time, so check as the screen does.
 function SentientSystems_SetPolicies(playerID, slots)
 	return SentientSystems_RunAction("SetPolicies", SetPolicies, playerID, slots)
 end
 
--- Returns why the player can't pay the unlock, or nil when they can. The
--- action takes the unlock when the policies tab or the View Governments tab
--- shows it. The policies tab hides it after a policy change this turn.
+-- The policies tab hides the unlock after a policy change this turn.
 local function GetUnlockFailure(playerID)
 	if not Game.IsAllowStrategicCommands(playerID) then
 		return "You can't pay the unlock while it isn't your turn."
@@ -179,8 +161,7 @@ local function GetUnlockFailure(playerID)
 	return "You can't afford the unlock's " .. unlock.cost .. " " .. yield .. "."
 end
 
--- Sends the unlock button's request. See OnUnlockPolicies in
--- GovernmentScreen.lua.
+-- As OnUnlockPolicies in GovernmentScreen.lua.
 local function UnlockPolicies(playerID)
 	local failure = GetUnlockFailure(playerID)
 
@@ -193,16 +174,10 @@ local function UnlockPolicies(playerID)
 	return nil
 end
 
--- Pays the gold or faith that lets the player change policies and the
--- government on a turn with no civic completed, as the unlock buttons do, and
--- returns the result as JSON. The policies and governments choices' unlock
--- gives the cost.
 function SentientSystems_UnlockPolicies(playerID)
 	return SentientSystems_RunAction("UnlockPolicies", UnlockPolicies, playerID)
 end
 
--- Returns the row of the government to change to, or nil and why the player
--- can't change to it.
 local function FindGovernment(culture, typeName)
 	local row = type(typeName) == "string" and GameInfo.Governments[typeName] or nil
 
@@ -221,8 +196,7 @@ local function FindGovernment(culture, typeName)
 	return row, nil
 end
 
--- Sends the screen's request once the player confirms the change. See
--- OnGovernmentSelected in GovernmentScreen.lua, and OnAcceptGovernmentChange.
+-- As OnGovernmentSelected and OnAcceptGovernmentChange.
 local function SetGovernment(playerID, typeName)
 	local culture = SentientSystems_GetPlayer(playerID):GetCulture()
 	local failure = SentientSystems_GetGovernmentChangeFailure(playerID, culture)
@@ -246,9 +220,6 @@ local function SetGovernment(playerID, typeName)
 	return nil
 end
 
--- Changes the player's government, as the View Governments tab does, and
--- returns the result as JSON. government is a type from the governments
--- choice. A government with anarchy turns starts after them.
 function SentientSystems_SetGovernment(playerID, government)
 	return SentientSystems_RunAction("SetGovernment", SetGovernment, playerID, government)
 end

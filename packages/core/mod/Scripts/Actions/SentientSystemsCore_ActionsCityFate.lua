@@ -1,10 +1,7 @@
--- The city fate action on the raze and disloyal city screens.
--- SentientSystemsCore_Actions.lua loads this file. The call is in
--- docs/findings/actions/city-fate.md.
+-- City fate: docs/design/core/mod/actions/city-fate.md
 
 SentientSystems_Include("SentientSystemsCore_CityFate")
 
--- Returns the waiting city with the ID, or the reason there is none.
 local function FindWaitingCity(fates, cityID)
 	if #fates == 0 then
 		return nil, "You have no city to decide. The cityFates choice lists one once you capture a city or one rebels to join you."
@@ -23,8 +20,7 @@ local function FindWaitingCity(fates, cityID)
 	return nil, "City " .. tostring(cityID) .. " isn't waiting for a decision. Use a city from the cityFates choice: " .. table.concat(waiting, ", ") .. "."
 end
 
--- Returns why the city can't take the directive, or nil. The game takes a
--- liberation that the raze screen hides, so this checks the screen's options.
+-- The game takes a liberation the raze screen hides, so check options.
 local function GetDirectiveFailure(fate, directive)
 	local types = {}
 
@@ -66,8 +62,6 @@ local function DecideCity(playerID, cityID, directive)
 	return nil
 end
 
--- Decides the fate of a captured or rebelled city with an option type from the
--- cityFates choice, and returns the result as JSON.
 function SentientSystems_DecideCity(playerID, cityID, directive)
 	return SentientSystems_RunAction("DecideCity", DecideCity, playerID, cityID, directive)
 end

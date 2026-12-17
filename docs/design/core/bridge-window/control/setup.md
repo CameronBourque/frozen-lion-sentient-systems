@@ -6,11 +6,9 @@ How the control layer applies a setup for the next start and signs in to a plan,
 
 The applied setup is what the next start plays: the model with its price, the run mode, and the runner built for them. The control layer holds it apart from `config.model`, which is the config file's model.
 
-`applySetup` builds it with `buildSetup` in `src/control/setup.ts`, which checks and prices the choice with `resolveChoice` in the [setup module](../../picker/setup-module.md), then builds the runner:
+`applySetup` builds it in `src/control/setup.ts`. The [setup module](../../picker/setup-module.md) checks the provider first, so one that isn't ready fetches nothing.
 
-1. `checkSetup` checks the provider with nothing fetched, so a provider that isn't ready fetches nothing.
-2. The [model lists](#model-lists) give the provider's list for the choice, the same one the menu or the form read, and `checkSetup` checks the choice against it.
-3. The price comes from the model's entry in the list, and the provider builds the runner for the model.
+Then it checks the choice against the provider's list from the [model lists](#model-lists), the same one the menu or the form read, and takes the price from the model's entry. The provider then builds the runner for the model.
 
 - The status's `setup` is `none` until a setup is applied, `checking` while one is checked, and `applied` after.
 - A choice that can't play returns `errors` and `problems`, which names the field each error is about, and changes nothing. A runner keeps the sign-in it was built with, so the applied setup still plays as before.
@@ -46,7 +44,7 @@ The picker's model menu, the window's form, and `applySetup` all read through it
 
 Whether to keep a plan's sign-in is a setting of the plan's tokens, apart from signing in. Both calls are in `src/control/sign-in.ts`:
 
-- `setKeepSignIn(keep)` calls `keepPlanSignIn`, which saves `keep` to [`keepPlanSignIn`](../../bridge/settings.md), then calls `setKeep` on the sign-in of every provider's [subscription token](../../run-modes/subscription-token.md) mode. Its tokens go on or off the disk at once, with no browser, since one answer holds for every plan.
+- `setKeepSignIn(keep)` calls `keepPlanSignIn`, which saves `keep` to [`keepPlanSignIn`](../../bridge/settings.md), then sets the answer on the sign-in of every provider's [subscription token](../../run-modes/subscription-token.md) mode. Its tokens go on or off the disk at once, with no browser, since one answer holds for every plan.
 - `signIn(provider)` calls `signInToPlan`, which runs the sign-in of the provider's subscription token mode. Its tokens save as the last answer set.
 
 - A refusal comes before the wait: the `sign-in` action's reason, or a provider with no such mode. The status shows `waiting` only for a sign-in that runs.

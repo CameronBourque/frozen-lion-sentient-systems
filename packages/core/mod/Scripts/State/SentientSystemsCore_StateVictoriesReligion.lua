@@ -1,11 +1,8 @@
--- The religion part of the victories section, as the Religion tab of World
--- Rankings shows it. Shape: bridge/src/state/victories.ts.
+-- Religious victory, as World Rankings: docs/findings/state/victories/README.md
 
 SentientSystems_Include("SentientSystemsCore_Victories")
 
--- Returns the religion keys of a player's entry, none for a player with no
--- religion, whom the tab leaves out. A civ that the viewing player has not
--- met is counted but has no ID, as the tab shows only a question mark.
+-- An unmet civ counts with no ID, as the tab shows a question mark.
 function SentientSystems_GetReligionDetails(player, other)
 	local religion = other:GetReligion():GetReligionTypeCreated()
 

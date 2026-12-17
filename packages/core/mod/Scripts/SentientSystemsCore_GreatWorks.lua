@@ -1,6 +1,4 @@
--- The Great Works screen's rules that the great works state and the great work
--- actions share: the slots of the player's buildings, and where a work can
--- move. Follows GreatWorksOverview.lua and its Expansion 2 replacement.
+-- Great works rules: docs/findings/state/great-works.md
 
 include("SentientSystemsCore_Common")
 
@@ -13,10 +11,9 @@ local ART_TYPES = {
 	GREATWORKOBJECT_RELIGIOUS = true,
 }
 
--- The turns an art work stays where it was put when the game sets no time.
+-- The turns an art work stays put when the game sets no time.
 local DEFAULT_LOCK_TURNS = 10
 
--- Returns the yields a great work row gives, as a list.
 local function GetWorkYields(row)
 	local yields = {}
 
@@ -29,8 +26,7 @@ local function GetWorkYields(row)
 	return yields
 end
 
--- Returns the turns before the work can be moved again. Only art is locked,
--- from the turn it was created or moved in. See CanMoveWorkAtAll.
+-- Only art is locked, as CanMoveWorkAtAll.
 local function GetLockedTurns(buildings, work, objectType)
 	if not ART_TYPES[objectType] then
 		return 0
@@ -41,7 +37,6 @@ local function GetLockedTurns(buildings, work, objectType)
 	return math.max(0, buildings:GetTurnFromIndex(work) + lock - Game.GetCurrentGameTurn())
 end
 
--- Returns the great work in a slot, or nil for an empty one.
 local function GetWork(buildings, index, slot)
 	local work = buildings:GetGreatWorkInSlot(index, slot)
 
@@ -63,8 +58,7 @@ local function GetWork(buildings, index, slot)
 	}
 end
 
--- Returns the object types a kind of slot takes, as the empty slot's tooltip
--- lists them.
+-- As the empty slot's tooltip lists them.
 local function GetAccepts(kind)
 	local types = {}
 
@@ -77,14 +71,12 @@ local function GetAccepts(kind)
 	return types
 end
 
--- Returns whether the screen lets a work be dragged: not locked, and an
--- artifact only when its museum is full. See CanMoveWorkAtAll.
+-- As CanMoveWorkAtAll.
 local function CanMove(work, museumFull)
 	return work.lockedTurns == 0 and (work.objectType ~= ARTIFACT_TYPE or museumFull)
 end
 
--- Returns the player's buildings that have great work slots, each with its
--- city and building row, as UpdateGreatWorks walks them.
+-- As UpdateGreatWorks walks them.
 function SentientSystems_GetGreatWorkBuildings(player)
 	local found = {}
 
@@ -99,8 +91,6 @@ function SentientSystems_GetGreatWorkBuildings(player)
 	return found
 end
 
--- Returns the slots of one building in slot order, each with its city, kind,
--- the object types it takes, and its work. A work knows whether it can move.
 function SentientSystems_GetGreatWorkSlots(city, building)
 	local buildings = city:GetBuildings()
 	local index = building.Index
@@ -131,7 +121,6 @@ function SentientSystems_GetGreatWorkSlots(city, building)
 	return slots
 end
 
--- Returns the slots of every building of the player's cities.
 function SentientSystems_GetAllGreatWorkSlots(player)
 	local all = {}
 
@@ -144,7 +133,7 @@ function SentientSystems_GetAllGreatWorkSlots(player)
 	return all
 end
 
--- Returns why the work can't be picked up, or nil. See CanMoveWorkAtAll.
+-- As CanMoveWorkAtAll.
 local function GetPickUpFailure(work)
 	if work.movable then
 		return nil
@@ -157,12 +146,7 @@ local function GetPickUpFailure(work)
 	return work.name .. " is an artifact, and its museum isn't full."
 end
 
--- Returns why the work in the source slot can't go into the destination slot,
--- or nil, as CanMoveGreatWork works it out. An artifact never goes to an empty
--- slot, and a swap needs the other work to fit the source slot and be free to
--- move. A source or destination that the lookup didn't find gives the reason
--- from the request, which names the work and the slot as the great works state
--- does: work, city, building, and slot.
+-- As CanMoveGreatWork.
 function SentientSystems_GetGreatWorkMoveFailure(source, destination, request)
 	if source == nil then
 		return "You have no great work " .. tostring(request.work) .. ". Use an index from the great works state."
@@ -199,7 +183,6 @@ function SentientSystems_GetGreatWorkMoveFailure(source, destination, request)
 	return GetPickUpFailure(other)
 end
 
--- Returns the slot that holds the great work with the game's index, or nil.
 function SentientSystems_FindGreatWork(slots, workIndex)
 	for _, entry in ipairs(slots) do
 		if entry.work ~= nil and entry.work.index == workIndex then

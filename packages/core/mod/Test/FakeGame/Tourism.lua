@@ -1,6 +1,4 @@
--- Tourism of a plot. Fakes what the tourism banners read from the player's
--- culture. A plot takes tourism, tourists, and tooltip. A city's tile keeps the
--- tourism that Income.lua gives it.
+-- Fakes what the tourism banners read from the player's culture.
 
 return function(env, world, ctx)
 	local PlotIndex = ctx.PlotIndex

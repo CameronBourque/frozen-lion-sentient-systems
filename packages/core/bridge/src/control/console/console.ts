@@ -1,6 +1,4 @@
-// The console's status lines and keys over the control layer, the same one the
-// window drives.
-// docs/design/core/bridge-window/console/keys.md has the design.
+// Console keys: docs/design/core/bridge-window/console/keys.md
 
 import type { ConsoleOutput } from "../../console-output.js";
 import { type Ask, type AskText, type Key, type Terminal, readKeys } from "../../model/menu.js";
@@ -17,19 +15,8 @@ import type { FrontEnd } from "../front-end.js";
 import type { Connection, Control, RunStatus } from "../runs.js";
 import { type StatusSummary, summarize } from "../status-summary.js";
 
-// Which console reads the keys: the full screen, or the line console.
 type ConsoleScreen = FrontEnd["screen"];
 
-// screen is the console that reads the keys, which sets the keys it offers.
-// ask and askText ask a menu and a line of text in the terminal. askMainMenu
-// asks the Main menu and chooses its connection. askConnectionHelp shows the
-// MCP configuration until Enter. pickSetup walks the picker and
-// applies its choice. savedSetup resolves once the saved setup is applied or
-// refused, or at once with none saved. showStatus prints the status lines
-// again, and focusKeys gives the keys back to the key table, before each read.
-// paneKey gives what a key does in the full screen's pane, which takes its
-// keys before the key table, and the line console has no pane. exitAtOnce
-// exits with no wait for the Lua command in progress.
 export interface ConsoleIo {
 	screen: ConsoleScreen;
 	control: Pick<Control, "start" | "stop" | "pause" | "resume" | "quit" | "toMainMenu" | "status" | "onStatus" | "setLimits" | "useConfigValue">;
@@ -46,15 +33,12 @@ export interface ConsoleIo {
 	exitAtOnce: () => void;
 }
 
-// show prints the status lines now, and stop stops printing them on each
-// change.
 export interface StatusView {
 	show: () => void;
 	stop: () => void;
 }
 
-// One press quits. A press while a run stops exits at once, so a stop stuck on
-// a Lua command never holds the bridge open.
+// A second press exits at once, so a stuck stop never holds the bridge.
 export function interrupt({ control, exitAtOnce }: Pick<ConsoleIo, "control" | "exitAtOnce">): void {
 	if (control.status().phase === "stopping") {
 		exitAtOnce();
@@ -63,12 +47,6 @@ export function interrupt({ control, exitAtOnce }: Pick<ConsoleIo, "control" | "
 	}
 }
 
-// A run that plays pauses while the menu is open, so it spends nothing while
-// its limits change, and resumes when the menu closes, also after an error. A
-// run paused before stays paused. The status lines print again after the
-// menu's last drawing: the resume's status change prints them, or show does.
-// Ctrl+C in the menu means what it means anywhere else in the console, and
-// the run stops still paused.
 async function showLimits(io: ConsoleIo): Promise<void> {
 	const { control } = io;
 	const held = control.status().phase === "running";
@@ -93,16 +71,12 @@ async function showLimits(io: ConsoleIo): Promise<void> {
 	}
 }
 
-// The applied setup as a choice for the picker to start from. With no model
-// applied, such as with --end-turn-only, the picker starts from the saved one.
+// With no model applied, the picker starts from the saved one.
 function appliedChoice({ model, mode }: RunStatus): SetupChoice | undefined {
 	return model === undefined || mode === undefined || mode === "end-turn-only" ? undefined : { mode, provider: model.provider, id: model.id, effort: model.effort };
 }
 
-// The picker starts from the applied setup, and Back keeps it. An applied pick
-// prints the status lines through its status change, so only Back prints them
-// again. Ctrl+C in the picker means what it means anywhere else in the
-// console.
+// An applied pick prints the status through its change, so only Back does.
 async function editSetup(io: ConsoleIo): Promise<void> {
 	const from = appliedChoice(io.control.status());
 	const outcome = await io.pickSetup(from === undefined ? { leave: "back" } : { from, leave: "back" });
@@ -114,9 +88,7 @@ async function editSetup(io: ConsoleIo): Promise<void> {
 	}
 }
 
-// Enter and Esc both show the log lines again, where h was pressed, and print
-// the status lines in the line console, since the Connection help changed no
-// status. Ctrl+C means what it means anywhere else in the console.
+// The Connection help changed no status, so print the status lines.
 async function showConnectionHelp(io: ConsoleIo): Promise<void> {
 	if (await io.askConnectionHelp() === "interrupted") {
 		interrupt(io);
@@ -125,29 +97,20 @@ async function showConnectionHelp(io: ConsoleIo): Promise<void> {
 	}
 }
 
-// What a key does now. A key with no label stays off the key line.
+// A key with no label stays off the key line.
 interface KeyPress {
 	label?: string;
 	press: (io: ConsoleIo) => Promise<void> | void;
 }
 
-// A key's press for one control call, which acts while its action does.
 interface KeyCall extends Required<KeyPress> {
 	action: ActionName;
 }
 
-// A key for one or more control calls acts as the first call whose action
-// acts, so Space pauses a run that plays and resumes a paused one.
+// The first call whose action acts, so Space pauses or resumes.
 const onAction = (...calls: KeyCall[]) => (status: RunStatus): KeyPress | undefined => calls.find(({ action }) => status.actions[action].acts);
 
-// key names the key as readline does, with a ctrl+ before it when Ctrl is
-// held, and shown names it on the key line when the two differ. only names
-// the one console that offers the key: Enter prints the status lines, which
-// the full screen draws on each change. acts gives
-// what a press does in the status, or undefined where the key doesn't act: the
-// key line offers it only where it acts, and the reader passes over it
-// elsewhere. A key that asks waits, so its menu gets the keys. Enter, h, and
-// Ctrl+C are the console's own, with no action in the status.
+// key is readline's name, with ctrl+ before it while Ctrl is held.
 const KEYS: { key: string; shown?: string; only?: ConsoleScreen; acts: (status: RunStatus) => KeyPress | undefined }[] = [
 	{ key: "s", acts: onAction({ action: "start", label: "Start", press: ({ control }) => control.start() }) },
 	{ key: "x", acts: onAction({ action: "stop", label: "Stop", press: ({ control }) => void control.stop("x was pressed") }) },
@@ -163,15 +126,12 @@ const KEYS: { key: string; shown?: string; only?: ConsoleScreen; acts: (status: 
 
 const keyName = (key: Key | undefined): string => `${key?.ctrl === true ? "ctrl+" : ""}${key?.name ?? ""}`;
 
-// Each key that the console offers and that acts in the status, with what a
-// press does.
 const keysFor = (status: RunStatus, screen: ConsoleScreen): { key: string; shown?: string; now: KeyPress }[] => KEYS.flatMap(({ key, shown, only, acts }) => {
 	const now = only === undefined || only === screen ? acts(status) : undefined;
 
 	return now === undefined ? [] : [{ key, shown, now }];
 });
 
-// The turns show on the status line only against a turn count.
 function statusLine({ agents, phase, turn, limits }: StatusSummary): string {
 	const turns = limits.find(({ name }) => name === "turnsPerSession");
 	const parts = [
@@ -185,8 +145,6 @@ function statusLine({ agents, phase, turn, limits }: StatusSummary): string {
 	return parts.filter((part) => part !== undefined).join("   ");
 }
 
-// Each spend, against its limit when one is set. The turns show on the
-// status line.
 function spendLine({ limits }: StatusSummary): string {
 	const parts = limits.filter(({ name }) => name !== "turnsPerSession").map(({ name, played, limit, reached }) => {
 		const format = SESSION_AMOUNTS[name];
@@ -198,12 +156,8 @@ function spendLine({ limits }: StatusSummary): string {
 	return `Session spend: ${parts.join(", ")}`;
 }
 
-// The line console's header: the status line, then the spend line.
 export const lineHeader = (summary: StatusSummary): string[] => [statusLine(summary), spendLine(summary)];
 
-// What the status shows on the screen: its summary, and a label for each key
-// that acts and has one. Each renderer lays out its header from the summary
-// its own way.
 export interface StatusScreen {
 	summary: StatusSummary;
 	keys: string[];
@@ -215,30 +169,22 @@ export function statusScreen(status: RunStatus, screen: ConsoleScreen): StatusSc
 	return { summary: summarize(status), keys };
 }
 
-// The space between keys on a key line.
 export const KEY_GAP = "   ";
 
-// The header, then the keys on one line after a blank line. Enter always acts
-// in the line console, so the key line is never empty.
+// Enter always acts in the line console, so the key line is never empty.
 function statusLines(status: RunStatus): string[] {
 	const { summary, keys } = statusScreen(status, "line");
 
 	return [...lineHeader(summary), "", keys.join(KEY_GAP)];
 }
 
-// What a change prints the status lines again for: the agents, the phase,
-// and the keys that act. A new turn, a turn that ends, or a model call prints
-// nothing, since the log lines already name each turn, and Enter prints them
-// on demand.
 const shownState = (status: RunStatus): string => {
 	const { summary: { agents, phase }, keys } = statusScreen(status, "line");
 
 	return [agents, phase, ...keys].join("\n");
 };
 
-// Prints the status lines when what they show changes, such as a phase, a
-// setup that is checked or applied, or a quit, whose lines show the keys that
-// still act. They print through the console output, so a menu holds them.
+// Through the console output, so a menu holds the lines.
 export function showStatus(control: Pick<Control, "onStatus" | "status">, print: ConsoleOutput["print"]): StatusView {
 	let shown: string | undefined;
 
@@ -256,23 +202,18 @@ export function showStatus(control: Pick<Control, "onStatus" | "status">, print:
 	return { show: () => printStatus(control.status()), stop };
 }
 
-// Prints each new log line of the pane through the console output, so a menu
-// holds it. Returns the call that stops printing.
+// Through the console output, so a menu holds the lines.
 export function printLines(pane: Pick<ConsolePane, "onLine">, print: ConsoleOutput["print"]): () => void {
 	return pane.onLine(({ text, level }) => print(text, level));
 }
 
-// Whether a screen asked a question, or has only keys to read.
 type ScreenStep = "asked" | "keys";
 
-// The connection the screens last saw, so the Connection help shows once each
-// time the connection becomes MCP.
+// So the Connection help shows once each time the connection becomes MCP.
 interface ScreenMemory {
 	connection: Connection | undefined;
 }
 
-// Quit leaves the bridge, as q does, and Ctrl+C means what it means anywhere
-// else in the console.
 async function mainMenu(io: ConsoleIo): Promise<ScreenStep> {
 	const outcome = await io.askMainMenu();
 
@@ -289,8 +230,6 @@ async function mainMenu(io: ConsoleIo): Promise<ScreenStep> {
 	return "keys";
 }
 
-// The saved setup comes first, so the picker asks only when it applied
-// nothing. Back returns to the Main menu, so the user can choose MCP.
 async function setUpAgent(io: ConsoleIo): Promise<ScreenStep> {
 	await io.savedSetup;
 
@@ -313,9 +252,6 @@ async function setUpAgent(io: ConsoleIo): Promise<ScreenStep> {
 	return "asked";
 }
 
-// Enter leaves the Connection help for the log lines. It asks nothing that
-// changes the status, so the status lines print as they would with no question.
-// Esc goes back to the Main menu, which the connection came from.
 async function connectionHelp(io: ConsoleIo): Promise<ScreenStep> {
 	const outcome = await io.askConnectionHelp();
 
@@ -332,10 +268,7 @@ async function connectionHelp(io: ConsoleIo): Promise<ScreenStep> {
 	return "keys";
 }
 
-// What the connection's screen asks before its keys: the Main menu with no
-// connection, the picker for the built-in agent with no setup, and the
-// Connection help when the connection becomes MCP. Each asks only while the
-// bridge can act on it, so a quit leaves the keys to read.
+// Each asks only while the bridge can act on it, so a quit reads keys.
 function askScreen(io: ConsoleIo, memory: ScreenMemory): Promise<ScreenStep> | ScreenStep {
 	const { session, connection, setup, actions } = io.control.status();
 	const entered = connection !== memory.connection;
@@ -357,8 +290,6 @@ function askScreen(io: ConsoleIo, memory: ScreenMemory): Promise<ScreenStep> | S
 	return "keys";
 }
 
-// Asks each screen's question until the screen has only keys. Returns whether
-// one asked and changed the status.
 async function askScreens(io: ConsoleIo, memory: ScreenMemory): Promise<boolean> {
 	let asked = false;
 
@@ -369,12 +300,6 @@ async function askScreens(io: ConsoleIo, memory: ScreenMemory): Promise<boolean>
 	return asked;
 }
 
-// Reads the keys until the input closes. Before each read, the connection's
-// screen asks what it needs. The pane takes its keys first, and any other key
-// is matched against the status at its press, so it acts only where the key
-// line offers it. The status lines print before the first read, since the run
-// waits idle and nothing else would show the keys, unless a screen asked,
-// whose choices print them as the status changes.
 export async function readConsoleKeys(io: ConsoleIo): Promise<void> {
 	const memory: ScreenMemory = { connection: undefined };
 

@@ -1,5 +1,4 @@
-// The shape every provider has: the run modes it supports, and what each mode
-// does. docs/design/core/run-modes/providers.md has the design.
+// Provider shape: docs/design/core/run-modes/providers.md
 
 import type { LanguageModel } from "ai";
 import type { AgentRunner } from "../../agents/runners/shared.js";
@@ -21,24 +20,18 @@ export type BuiltRunner =
 	| { ok: true; runner: AgentRunner }
 	| { ok: false; error: string };
 
-// A plan mode's sign-in: its row in the provider menu, and what picking it
-// runs, and setKeep, which writes the plan's tokens to disk, or takes them off
-// it, at once, with no sign-in.
+// setKeep moves the plan's tokens on or off the disk, with no sign-in.
 export interface SignIn {
 	label: string;
 	run: () => Promise<SecretResult>;
 	setKeep: (keep: boolean) => void;
 }
 
-// Which login a mode with a plan login plays on: the plan's, or the
-// provider's API key.
 export const SIGN_IN_CHOICES = ["plan", "api-key"] as const;
 
 export type SignInChoice = typeof SIGN_IN_CHOICES[number];
 
-// A plan login that a mode can play on beside the provider's API key: its row
-// in the Sign-in menu, a check that the user is logged in, and use, which
-// tells the mode which login the user picked.
+// use tells the mode which login the user picked.
 export interface PlanLogin {
 	label: string;
 	check: () => Promise<Ready>;
@@ -56,8 +49,6 @@ export interface ModeSupport {
 	runner: (config: Config) => BuiltRunner;
 }
 
-// A mode the model client calls also builds the model on its own, for a
-// single call, and has its provider's cache options, if any.
 export interface CallModeSupport extends ModeSupport {
 	model: (config: Config, modelId: string) => ModelResult;
 	cache?: Cache;

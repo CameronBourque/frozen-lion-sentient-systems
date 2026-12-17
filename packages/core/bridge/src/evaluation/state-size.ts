@@ -1,6 +1,4 @@
-// Fits each model's input tokens against its turn messages' bytes, and gives
-// the state's size at each snapshot turn, in bytes and in tokens.
-// docs/design/evaluation/state-size.md has the design.
+// State size: docs/design/evaluation/state-size.md
 
 import type { RunMode } from "../model/run-modes.js";
 import type { GameRecord } from "./game-data.js";
@@ -13,10 +11,7 @@ type ModelCall = Extract<GameRecord, { event: "model_call" }>;
 
 export type FitName = "fixedTokens" | "tokensPerByte";
 
-// A model's input tokens on the first call after a turn message, as a fixed
-// part plus tokens per byte of the message. points is the messages it fits.
-// mode is left out when the log doesn't name it. The Agent SDK logs a round
-// of calls as one call, so its fit doesn't compare with the other modes.
+// The Agent SDK logs a round as one call, so its fit doesn't compare.
 export interface TokenFit {
 	mode?: RunMode;
 	provider: string;
@@ -35,7 +30,6 @@ export interface SectionTokens {
 	tokens: number | null;
 }
 
-// The state as the snapshot turn began, with its sections largest first.
 export interface StateSnapshot {
 	bytes: number | null;
 	tokens: number | null;
@@ -45,11 +39,9 @@ export interface StateSnapshot {
 
 export interface GameStateSize {
 	fits: TokenFit[];
-	// By snapshot turn.
 	snapshots: Map<number, StateSnapshot>;
 }
 
-// A turn message, and the first model call after it, which read it.
 interface Pair {
 	state: StateSizeRecord;
 	call: ModelCall;
@@ -59,8 +51,7 @@ function modelKey({ mode, provider, id }: { mode?: RunMode; provider: string; id
 	return `${mode ?? ""}/${provider}/${id}`;
 }
 
-// A state_size with no model call before the next one is a turn that stopped
-// before it called the model, so it pairs with nothing.
+// A turn that stopped before it called the model pairs with nothing.
 function pairCalls(records: GameRecord[], player: number): Pair[] {
 	const pairs: Pair[] = [];
 	let waiting: StateSizeRecord | undefined;
@@ -77,7 +68,6 @@ function pairCalls(records: GameRecord[], player: number): Pair[] {
 	return pairs;
 }
 
-// Least squares through each message's bytes and its call's input tokens.
 function fitModel(pairs: Pair[]): TokenFit {
 	const { mode, provider, id } = pairs[0].call;
 	const fit: TokenFit = { ...(mode === undefined ? {} : { mode }), provider, id, points: pairs.length, fixedTokens: null, tokensPerByte: null, missing: [] };
@@ -109,8 +99,6 @@ function fitModels(pairs: Pair[]): TokenFit[] {
 	return [...byModel.values()].map(fitModel);
 }
 
-// The tokens per byte of the model that read the record's message, or why
-// there are none.
 function recordRate(record: StateSizeRecord, pairs: Pair[], fits: Map<string, TokenFit>): number | string {
 	const pair = pairs.find(({ state }) => state === record);
 
@@ -139,8 +127,7 @@ function stateSnapshot(record: StateSizeRecord | undefined, pairs: Pair[], fits:
 	};
 }
 
-// Every turn message counts in the fits. A snapshot reads its turn's first
-// record outside an answer turn, the state as the turn began.
+// A snapshot reads its turn's first record outside an answer turn.
 export function measureStateSize(game: GameData): GameStateSize {
 	const pairs = pairCalls(game.records, game.player);
 	const fits = fitModels(pairs);

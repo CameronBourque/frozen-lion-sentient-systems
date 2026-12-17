@@ -1,5 +1,4 @@
-// Tests for repo-files.mjs: listing and reading the files of a scratch git
-// repo, and printing a check's result.
+// Tests for repo-files.mjs, on a scratch git repo.
 
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";

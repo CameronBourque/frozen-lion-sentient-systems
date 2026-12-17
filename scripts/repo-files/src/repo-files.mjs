@@ -1,5 +1,4 @@
-// Lists and reads the repo's files for the check scripts, and prints a check's
-// result. Each check's entry file holds only its patterns and its check.
+// Repo files for the checks: docs/rules/code/lint.md
 
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -7,11 +6,7 @@ import path from "node:path";
 
 const REPO_ROOT = path.resolve(import.meta.dirname, "../../..");
 
-// Returns each file that matches a git pathspec in `patterns`, keyed by its
-// repo path. Lists committed files plus new files that git doesn't ignore, so
-// local-only files are skipped. `keep(path)` drops paths. A path that
-// `readIf(path)` rejects maps to null, for a check that only needs to know it
-// exists.
+// Committed and unignored new files, so local-only files are skipped.
 export function readRepoFiles(patterns, { keep = () => true, readIf = () => true, root = REPO_ROOT } = {}) {
 	// A committed file deleted from the working tree is still listed.
 	const paths = execFileSync("git", ["ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", ...patterns], { cwd: root, encoding: "utf8" })

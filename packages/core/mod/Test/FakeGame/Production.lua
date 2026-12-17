@@ -1,6 +1,4 @@
--- The build queue. Fakes what a city is producing and the units, buildings,
--- districts, and projects it can build, with a GameInfo row for each.
--- FakeGame/Placement.lua holds their tiles.
+-- Fakes the build queue and what a city can build.
 
 return function(env, world, ctx)
 	local hashes, indexes, Formation = ctx.hashes, ctx.indexes, ctx.Formation
@@ -101,7 +99,6 @@ return function(env, world, ctx)
 				GetCurrentProductionTypeHash = function()
 					return hash
 				end,
-				-- The items in the queue, the current one included. It is
 				-- queueSize, or 1 for a city that is producing, or 0.
 				GetSize = function()
 					return data.queueSize or (production and 1 or 0)
@@ -112,8 +109,7 @@ return function(env, world, ctx)
 
 					return plot and ctx.PlotIndex(plot.x, plot.y) or -1
 				end,
-				-- The game takes a hash or a type name, and a formation for a
-				-- unit.
+				-- A hash or a type name, and a formation for a unit.
 				GetTurnsLeft = function(_, typeOrHash, formation)
 					local unit = unitsByHash[typeOrHash]
 
@@ -137,12 +133,7 @@ return function(env, world, ctx)
 
 					return production.turnsLeft
 				end,
-				-- With testOnly, whether the queue knows the unit or building.
-				-- Without it, whether the city can produce it now, and the
-				-- results: the reasons it can't, and for a unit, whether a
-				-- corps or an army can be trained. params is a building's hash,
-				-- or a table that names a unit and its formation, as in the
-				-- game.
+				-- testOnly asks whether the queue knows the item.
 				CanProduce = function(_, params, testOnly, withResults)
 					if type(params) == "number" then
 						local option = buildingsByHash[params] or districtsByHash[params] or projectsByHash[params]

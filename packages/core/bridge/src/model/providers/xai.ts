@@ -1,5 +1,4 @@
-// xAI, in each run mode it supports. Its plan sign-in waits on xAI, so it is
-// API key only. docs/design/core/run-modes/providers.md has the design.
+// xAI, API key only: docs/design/core/run-modes/providers.md
 
 import { createXai } from "@ai-sdk/xai";
 import { z } from "zod";
@@ -12,8 +11,7 @@ const API_KEY_PAGE = z.object({
 	models: z.array(z.object({ id: z.string(), created: z.number() })),
 });
 
-// The language models list leaves out the image and video generators, which
-// /v1/models includes. It comes in one page.
+// This list leaves out the image and video generators /v1/models has.
 const API_KEY_LISTER: Lister = {
 	url: "https://api.x.ai/v1/language-models",
 	headers: (key) => ({ Authorization: `Bearer ${key}` }),
@@ -24,8 +22,7 @@ const API_KEY_LISTER: Lister = {
 	}),
 };
 
-// xAI caches prompt starts on its own, and sends calls with the same prompt
-// cache key to the same cache, as OpenAI does.
+// Calls with one cache key go to one cache, as with OpenAI.
 const xaiCache: Cache = (key) => key === undefined ? {} : { call: { xai: { promptCacheKey: key } } };
 
 export const xai: ProviderDef = {

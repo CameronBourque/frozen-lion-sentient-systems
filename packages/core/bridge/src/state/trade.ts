@@ -1,6 +1,4 @@
-// The schema for the trade routes section of the state, as the Trade Overview
-// shows them. The core mod builds it in
-// Scripts/State/SentientSystemsCore_StateTrade.lua.
+// Schema: docs/findings/state/trade.md
 
 import { z } from "zod";
 import { CITY_REF, ROUTE_END } from "../schemas.js";

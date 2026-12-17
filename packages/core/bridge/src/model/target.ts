@@ -1,6 +1,4 @@
-// Builds what agents play with, from the chosen model and run mode: the runner
-// for their turns, or the model target for a single call.
-// docs/design/core/run-modes/providers.md has the design.
+// Runners and targets: docs/design/core/run-modes/providers.md
 
 import type { Config, Provider } from "../config.js";
 import { type ModelTarget, isCallMode } from "./client.js";
@@ -34,8 +32,7 @@ export function agentRunner(config: Config, mode: RunMode, offered: ProviderDef[
 	return found.ok ? found.support.runner(config) : found;
 }
 
-// The Agent SDK and CLI modes run their own loop, so the model client can't
-// call them.
+// The Agent SDK and CLI modes run their own loop, so no single call.
 export function modelTarget(config: Config, mode: RunMode, offered: ProviderDef[]): TargetResult {
 	if (!isCallMode(mode)) {
 		return { ok: false, error: `${runModeLabel(mode)} mode runs its own loop, which the model client can't call` };

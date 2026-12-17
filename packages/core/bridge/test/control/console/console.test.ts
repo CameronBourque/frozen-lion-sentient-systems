@@ -1,6 +1,4 @@
-// Tests for control/console/console.ts: the status lines that a fake
-// control's status changes print, the pane's lines it prints, and the keys
-// that call it through a fake terminal.
+// Tests: docs/design/core/bridge-window/console/keys.md
 
 import { describe, expect, test, vi } from "vitest";
 import { type ConsoleIo, interrupt, printLines, readConsoleKeys, showStatus } from "../../../src/control/console/console.js";
@@ -17,8 +15,6 @@ function spent(tokensPerSession: number, costPerSession = 0): LimitsStatus {
 	return limitsWith({}, { tokensPerSession, costPerSession });
 }
 
-// The text each status prints, in order, and the text show prints after
-// them, if show is true.
 function printed(statuses: RunStatus[], show = false): string[] {
 	const written: string[] = [];
 	let listener: ((status: RunStatus) => void) | undefined;
@@ -45,7 +41,6 @@ function printed(statuses: RunStatus[], show = false): string[] {
 	return written;
 }
 
-// The status lines one status prints.
 function lines(status: RunStatus): string[] {
 	return printed([status])[0].trim().split("\n");
 }
@@ -168,17 +163,10 @@ describe("showStatus", () => {
 	});
 });
 
-// The parts of the status that the screens read, and the connection a choice
-// on the Main menu chooses.
 type ScreenState = Pick<RunStatus, "session" | "connection" | "setup">;
 type FakeScreen = Partial<ScreenState> & { chooses?: ConnectionKind };
 
-// A control in the phase and session given, on the built-in agent with a
-// setup applied unless given, whose start ends as given, and a menu that
-// answers as given. A pause, a resume, a quit, and a return to the Main menu
-// change the status as the control layer's do, and so do a choice on the Main
-// menu, which chooses the built-in agent unless given, and a pick, which
-// applies a setup. The Connection help ends with Enter.
+// Calls change the status as the control layer's do; Enter ends the help.
 function fakeIo(phase: RunPhase = "running", started: Promise<void> = Promise.resolve(), answer: Promise<number | undefined> = Promise.resolve(0), session: RunStatus["session"] = "ready", { chooses = "agent", ...screen }: FakeScreen = {}): ConsoleIo & { terminal: ReturnType<typeof fakeTerminal> } {
 	let current = phase;
 	let now: ScreenState = { session, connection: "agent", setup: "applied", ...screen };
@@ -230,24 +218,19 @@ function fakeIo(phase: RunPhase = "running", started: Promise<void> = Promise.re
 	};
 }
 
-// A key pressed while no reader listens is lost, as in a real terminal, so a
-// press waits for the next reader.
+// A key pressed with no reader is lost, so a press waits for the next one.
 async function press(io: ReturnType<typeof fakeIo>, name: string, ctrl = false): Promise<void> {
 	await vi.waitFor(() => expect(io.terminal.readers()).toBe(1));
 	io.terminal.press({ name, ctrl });
 }
 
-// Closes the input, which ends the reading.
 async function close(io: ReturnType<typeof fakeIo>, reading: Promise<void>): Promise<void> {
 	await vi.waitFor(() => expect(io.terminal.readers()).toBe(1));
 	io.terminal.input.emit("end");
 	await reading;
 }
 
-// Starts the reader, waits for it to print the status lines once and read
-// the keys, and clears that print, so a test counts only the prints its keys
-// make. The reading comes back in an object, since awaiting the promise itself
-// would wait for the reading to end.
+// In an object, since awaiting the reading itself waits for it to end.
 async function startReading(io: ReturnType<typeof fakeIo>): Promise<{ reading: Promise<void> }> {
 	const reading = readConsoleKeys(io);
 
@@ -469,8 +452,7 @@ describe("readConsoleKeys", () => {
 	test("a menu that throws still resumes the run it paused", async () => {
 		const failed = Promise.reject(new Error("menu failed"));
 
-		// The reader starts before the menu asks, so the rejection waits for
-		// the menu with a handler.
+		// The rejection waits for the menu, so give it a handler now.
 		failed.catch(() => undefined);
 
 		const io = fakeIo("running", undefined, failed);

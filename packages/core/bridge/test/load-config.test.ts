@@ -1,4 +1,4 @@
-// Tests for load-config.ts.
+// Tests: docs/design/core/bridge/settings.md
 
 import fs from "node:fs";
 import os from "node:os";
@@ -132,8 +132,7 @@ describe("startConfig", () => {
 		expect(start(["--confg", "x"])).toEqual({ ok: false, error: expect.stringMatching(/--confg.*The options are --config <path>, --window, and --plain$/s) as unknown });
 	});
 
-	// The config file's turnsPerSession sets the turn count, and the Main menu
-	// chooses MCP.
+	// turnsPerSession sets the turn count, and the Main menu chooses MCP.
 	test.each([[["--turns", "2"], "--turns"], [["--turns=2"], "--turns"], [["--mcp"], "--mcp"]])("refuses %j as an unknown option", (args, option) => {
 		expect(start(args)).toEqual({ ok: false, error: expect.stringMatching(new RegExp(`^Unknown option '${option}'.*The options are`, "s")) as unknown });
 	});

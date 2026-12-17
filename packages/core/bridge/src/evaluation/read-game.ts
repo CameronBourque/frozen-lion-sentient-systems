@@ -1,13 +1,11 @@
-// Reads one game's log files and the metrics file next to each, for the
-// evaluator. docs/design/evaluation/skill-measure.md has the design.
+// Reading a game: docs/design/evaluation/skill-measure.md
 
 import fs from "node:fs";
 import path from "node:path";
 import { metricsFilePath } from "../metrics/metrics-file.js";
 import { agentPlayer, type GameRecord, type MetricsTurns, parseLog, parseMetrics } from "./game-data.js";
 
-// metrics is undefined when the game has no metrics file, so every measure is
-// missing and the reliability numbers still count.
+// No metrics file leaves every measure missing; reliability still counts.
 export interface GameData {
 	player: number;
 	records: GameRecord[];
@@ -15,8 +13,6 @@ export interface GameData {
 	warnings: string[];
 }
 
-// A log file the game was read from, with the time of its first record and
-// the first and last turn the agent ended in it. Each is null when it has none.
 export interface LogFile {
 	file: string;
 	start: string | null;
@@ -24,7 +20,6 @@ export interface LogFile {
 	lastTurn: number | null;
 }
 
-// logs is in the order the files started.
 export type GameResult = { ok: true; game: GameData; logs: LogFile[] } | { ok: false; error: string };
 
 interface LogText {
@@ -34,8 +29,7 @@ interface LogText {
 	records: GameRecord[];
 }
 
-// A folder stands for the .log files in it, in name order, which is the order
-// the bridge started them.
+// Name order is the order the bridge started them.
 function expandFolders(paths: string[]): { ok: true; files: string[] } | { ok: false; error: string } {
 	const files: string[] = [];
 
@@ -63,8 +57,6 @@ function logFile({ file, start, records }: LogText, player: number): LogFile {
 	return { file, start, firstTurn: turns.at(0) ?? null, lastTurn: turns.at(-1) ?? null };
 }
 
-// The time of the file's first record, as an ISO string, so the files sort by
-// it.
 function startTime(text: string): string | null {
 	for (const line of text.split(/\r?\n/)) {
 		try {
@@ -81,8 +73,7 @@ function startTime(text: string): string | null {
 	return null;
 }
 
-// A file with no timed line sorts last, so the report isn't named after a file
-// that holds no records.
+// Last, so the report isn't named after a file with no records.
 function byStart(a: LogText, b: LogText): number {
 	if (a.start === null || b.start === null) {
 		return Number(a.start === null) - Number(b.start === null);
@@ -91,16 +82,13 @@ function byStart(a: LogText, b: LogText): number {
 	return a.start.localeCompare(b.start);
 }
 
-// Each point of a later file's turn is a whole later write, so it replaces the
-// earlier write, as parseMetrics does within one file.
+// A later file's write replaces the earlier one, as in parseMetrics.
 function mergeMetrics(into: MetricsTurns, later: MetricsTurns): void {
 	later.forEach((points, turn) => {
 		into.set(turn, { ...into.get(turn), ...points });
 	});
 }
 
-// Adds the metrics file next to the log file to metrics, or warns that it is
-// missing. Returns whether it read one.
 function readMetrics(logFile: string, metrics: MetricsTurns, warnings: string[]): boolean {
 	const metricsFile = metricsFilePath(logFile);
 
@@ -119,9 +107,7 @@ function readMetrics(logFile: string, metrics: MetricsTurns, warnings: string[])
 	}
 }
 
-// A game that spans a restart or a load has a log file for each run. The
-// files are joined in the order they started, so a turn replayed in a later
-// file comes after the first try, which the measures then replace.
+// A turn replayed in a later file comes after, so it replaces the first.
 export function readGame(paths: string[]): GameResult {
 	const expanded = expandFolders(paths);
 

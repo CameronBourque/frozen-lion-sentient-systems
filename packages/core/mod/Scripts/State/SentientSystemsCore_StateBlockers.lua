@@ -1,10 +1,6 @@
--- The blockers section: what stops the end of the turn, as the Next Turn
--- button sees it, and the units that need orders.
--- Shape: BLOCKERS in bridge/src/schemas.ts.
+-- Blockers: docs/findings/state/end-turn-blockers.md
 
--- The key in the choices that resolves each blocker. A blocker that isn't here
--- gets no choice: the unit blockers, which the units list resolves, and the
--- values that no UI file names. See docs/findings/state/end-turn-blockers.md.
+-- Unit blockers and values no UI file names get no choice.
 local CHOICES = {
 	ENDTURN_BLOCKING_PRODUCTION = "production",
 	ENDTURN_BLOCKING_RESEARCH = "techs",
@@ -31,9 +27,7 @@ local CHOICES = {
 	ENDTURN_BLOCKING_WORLD_CONGRESS_SESSION = "worldCongress",
 }
 
--- Returns the name of a blocker value. The values are hashes, so the name comes
--- from searching EndTurnBlockingTypes. A value the table doesn't hold keeps its
--- number, as text.
+-- The values are hashes, so search EndTurnBlockingTypes for the name.
 local function BlockerName(value)
 	for name, candidate in pairs(EndTurnBlockingTypes) do
 		if candidate == value then
@@ -44,9 +38,7 @@ local function BlockerName(value)
 	return tostring(value)
 end
 
--- Returns each blocker once, in the game's order, with the choice that resolves
--- it. The game lists a blocker once for each of its notifications, so a blocker
--- can repeat. The first one is the Next Turn button's prompt.
+-- The game lists a blocker once per notification, so it can repeat.
 local function GetBlockerList(playerID)
 	local list, seen = {}, {}
 
@@ -62,11 +54,7 @@ local function GetBlockerList(playerID)
 	return list
 end
 
--- Returns the IDs of the player's units that need orders: those with moves left
--- and no standing order. The unit flags dim every other unit with
--- IsReadyToSelect, in UnitFlagManager.lua. The game updates the unit blockers
--- only on its own events, so the list comes from the units, not from the
--- blockers.
+-- The game updates unit blockers only on its own events, so read units.
 local function GetUnitsNeedingOrders(player)
 	local ids = {}
 

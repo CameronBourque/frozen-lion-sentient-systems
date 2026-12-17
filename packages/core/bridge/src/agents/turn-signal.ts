@@ -1,6 +1,4 @@
-// Starts an agent's turn on its turn signal. The core mod prints AGENT_TURN
-// only for agent players, so each player it names gets an agent, built the
-// first time. docs/design/agents/turn-loop/README.md has the design.
+// Turn signal: docs/design/agents/turn-loop/turn-signal.md
 
 import { type CoreEvent, turnField, turnName } from "../events.js";
 import type { Knowledge } from "../knowledge.js";
@@ -14,10 +12,6 @@ import { type Agent, type CancelReason, type LoopContext, type TurnResult, answe
 
 type TurnEvent = Extract<CoreEvent, { type: "turn" }>;
 
-// onTurnEnded gets the count of agent turns ended since the run started,
-// across all agents, each time one ends. onStopRun gets why a turn stopped
-// without an end turn, or threw, which stops the bridge. onGameOver gets why
-// the game is over for the agents: a team won, or every agent was defeated.
 export interface SignalContext extends LoopContext {
 	knowledge: Knowledge;
 	memory: MemorySource;
@@ -26,16 +20,11 @@ export interface SignalContext extends LoopContext {
 	onGameOver?: (reason: string) => void;
 }
 
-// onEvent handles the core mod's events. stop cancels the running turns, writes
-// the final metrics and the replay data, and settles once they end, and no turn
-// starts after it.
 export interface TurnSignal {
 	onEvent: (event: CoreEvent) => Promise<void>;
 	stop: () => Promise<void>;
 }
 
-// A turn in progress, and the controller that cancels it. answer is true for
-// an answer turn. turn is the game turn its signal named, if any, for the logs.
 interface RunningTurn {
 	controller: AbortController;
 	done: Promise<void>;
@@ -43,29 +32,18 @@ interface RunningTurn {
 	turn?: number;
 }
 
-// One turn runs at a time for each agent. A turn signal that comes while the
-// player's turn is still running waits, and plays once that turn ends, since
-// the game can start the next turn before the last one's end returns. A
-// session signal then is skipped. A session signal starts an answer turn,
-// which counts as no ended turn. A game load cancels the running turns. The
-// promise onEvent returns settles when the turns it started end, and never
-// rejects.
+// The promise onEvent returns settles when its turns end, and never rejects.
 export function turnSignal(context: SignalContext): TurnSignal {
 	const { logger } = context;
 	const agents = new Map<number, Agent>();
 	const running = new Map<number, RunningTurn>();
-	// The last turn signal that came while the player's turn was running.
 	const waiting = new Map<number, TurnEvent>();
-	// The agents whose game loaded since their last turn.
 	const loaded = new Set<number>();
 	let stopped = false;
 	let ended = 0;
-	// Whether a turn started in the game that is loaded, so a bridge that
-	// stops at the main menu writes no final metrics.
+	// A bridge that stops at the main menu writes no final metrics.
 	let playedSinceLoad = false;
-	// How the loaded game ended, for the final metrics.
 	let ending: GameEnding | undefined;
-	// The agents defeated in the loaded game.
 	const defeated = new Set<number>();
 
 	// A waiting signal belongs to the game or the run that is ending.
@@ -74,11 +52,9 @@ export function turnSignal(context: SignalContext): TurnSignal {
 		running.forEach(({ controller }) => controller.abort(reason));
 	};
 
-	// answer is true for an answer turn, and again for a turn started again.
 	const play = async (playerId: number, mode: { answer: boolean; again: boolean }, signal: AbortSignal): Promise<void> => {
 		try {
-			// A turn that comes in a pause starts once the run resumes. A stop
-			// ends the wait, and the turn then finds its signal aborted.
+			// A stop ends the wait, and the turn then finds its signal aborted.
 			await context.pause.wait(signal);
 
 			const agent = agents.get(playerId) ?? await buildAgent(context, playerId);
@@ -86,8 +62,7 @@ export function turnSignal(context: SignalContext): TurnSignal {
 			agents.set(playerId, agent);
 			playedSinceLoad = true;
 
-			// The loaded game may be an earlier save of the same turn, or
-			// another game, so the agent starts over as it does on a restart.
+			// The loaded game may be an earlier save, so the agent starts over.
 			if (loaded.delete(playerId)) {
 				agent.first = true;
 				agent.endedTurn = undefined;
@@ -101,8 +76,7 @@ export function turnSignal(context: SignalContext): TurnSignal {
 				ended += 1;
 				context.onTurnEnded?.(ended);
 			} else if ("reason" in result) {
-				// The game waits on the agent, so no signal would come to play
-				// the turn again. The run stops, and a restart resumes it.
+				// No signal would come to play it again, so the run stops.
 				context.onStopRun?.(result.reason);
 			}
 		} catch (error) {
@@ -144,8 +118,7 @@ export function turnSignal(context: SignalContext): TurnSignal {
 			return;
 		}
 
-		// A defeated player gets no more turns. Once no agent is left, the
-		// bridge would wait for a turn that never comes.
+		// With no agent left, no turn would ever come.
 		if (event.type === "agent_defeated") {
 			defeated.add(event.playerId);
 
@@ -156,8 +129,7 @@ export function turnSignal(context: SignalContext): TurnSignal {
 			return;
 		}
 
-		// The game is gone, so a turn in progress can't go on, and a stop
-		// has no game to read the final metrics from.
+		// No game is left to play a turn or read the final metrics from.
 		if (event.type === "game_exit") {
 			playedSinceLoad = false;
 			cancelAll("exit");
@@ -172,16 +144,12 @@ export function turnSignal(context: SignalContext): TurnSignal {
 		const { playerId } = event;
 		const current = running.get(playerId);
 
-		// A cancelled turn may still wait on a call. The new turn waits for it,
-		// so the two never share the agent. The AI turns go on once the last
-		// screen is answered, so the agent's turn can start before its answer
-		// turn returns, and waits for it too.
+		// Waits for a cancelled or answer turn, so two never share the agent.
 		if (current?.controller.signal.aborted === true || (current?.answer === true && event.type === "turn")) {
 			await current.done;
 		}
 
-		// A stopping bridge exits once its turns end, so a new one would only
-		// be cut off.
+		// A stopping bridge exits once its turns end, so a new one is cut off.
 		if (stopped) {
 			return;
 		}
@@ -206,8 +174,7 @@ export function turnSignal(context: SignalContext): TurnSignal {
 		running.set(playerId, { controller, done, answer: mode.answer, turn: event.type === "turn" ? event.turn : undefined });
 		await done;
 
-		// A signal for a turn the agent just ended plays nothing, as the loop
-		// skips a turn it already ended.
+		// A signal for a turn the agent just ended plays nothing.
 		const next = waiting.get(playerId);
 
 		if (next !== undefined) {

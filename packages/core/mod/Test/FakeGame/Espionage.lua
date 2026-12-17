@@ -1,6 +1,4 @@
--- The Espionage screen. Fakes spy capacity, Gain Sources boosts, captured and
--- traveling spies, and a spy unit's mission and level. SpyMissions.lua and
--- Spies.lua hold the rest of the spy calls.
+-- Fakes spy capacity, boosts, captured and traveling spies.
 
 return function(env, _, ctx)
 	local indexes = ctx.indexes

@@ -1,6 +1,4 @@
-// The MCP tools that set the tech and the civic in research. Each description
-// is written for the model. docs/design/core/mod/actions/research.md has the
-// actions.
+// Research tools: docs/design/core/mod/actions/research.md
 
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
@@ -9,8 +7,7 @@ import { luaCall } from "../lua.js";
 import { registerAction } from "./action.js";
 import type { ToolContext } from "./context.js";
 
-// Each kind of research, with its tool, its example, and its call. Techs and
-// civics work the same way, as the tree screens do.
+// Techs and civics work the same way, as the tree screens do.
 const KINDS: { tool: string; kind: string; choice: string; tree: string; example: string; call: string }[] = [
 	{ tool: "set_research", kind: "tech", choice: "techs", tree: "get_tech_tree", example: "TECH_MINING", call: "SentientSystems_SetResearch" },
 	{ tool: "set_civic", kind: "civic", choice: "civics", tree: "get_civic_tree", example: "CIVIC_MYSTICISM", call: "SentientSystems_SetCivic" },

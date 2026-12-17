@@ -1,12 +1,10 @@
--- The gold and faith stores. Fakes a player's balances and whether each can
--- afford an item. FakeGame/Purchases.lua describes the cantAfford option.
+-- Fakes balances and whether each can afford an item.
 
 return function(env, world, ctx)
 	local yields = env.GameInfo.Yields
 
 	ctx.OnPlayer(function(player, data)
-		-- The player's store of a yield, which can afford an item in a city
-		-- unless the city's purchase option for it has cantAfford.
+		-- Can afford unless the purchase option has cantAfford.
 		local function Store(yieldIndex)
 			return {
 				CanAfford = function(_, cityID, hash, formation)

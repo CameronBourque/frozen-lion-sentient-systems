@@ -8,6 +8,10 @@ See [findings/tuner/protocol.md](../../../findings/tuner/protocol.md) and [findi
 
 It sends one request at a time, and wraps each command in the marker wrapper from `wrapper.ts`. Only lines between a command's markers, from the command's own state, are its result. Every other print goes out as an `output` event.
 
+The command's Lua sits on lines of its own inside the wrapper, so a `--` comment at its end can't hide the closing `end`. A `pcall` keeps a runtime error from skipping the end marker.
+
+In a UI state, the wrapper also checks `ContextPtr:GetID()` against the state's name, and the end marker names the real state when they differ. Main State and gameplay states have no `ContextPtr`, so they skip the check.
+
 ## State list
 
 The client keeps the state list for each connection. A load resets the socket, which clears the list, and `GAME_READY` clears it for a load that keeps the socket.

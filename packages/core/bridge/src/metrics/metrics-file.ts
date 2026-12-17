@@ -1,6 +1,4 @@
-// Appends the metrics lines at the start of each agent turn, and once more
-// when the bridge stops, to a file next to the game's log file.
-// docs/design/evaluation/metrics-line.md has the design.
+// Metrics file: docs/design/evaluation/metrics-line.md
 
 import fs from "node:fs";
 import { z } from "zod";
@@ -10,18 +8,15 @@ import { readGameNumber } from "../mcp/game-number.js";
 import type { TunerClient } from "../tuner/client.js";
 import { type Metrics, PLAYER_METRICS, readMetrics } from "./metrics.js";
 
-// When in the turn the lines were written.
 const METRICS_POINT = z.enum(["start", "final"]);
 
 export type MetricsPoint = z.infer<typeof METRICS_POINT>;
 
-// How the game ended, from the core mod's GAME_OVER line.
 export interface GameEnding {
 	victory: string;
 	winners: number[];
 }
 
-// One line of the metrics file, which the evaluator reads back.
 export const METRICS_LINE = z.object({
 	turn: z.number(),
 	point: METRICS_POINT.describe("start at the start of the agent's turn, and final when the bridge stops."),
@@ -42,13 +37,12 @@ export interface MetricsWrite {
 	ending?: GameEnding;
 }
 
-// The metrics file shares the log file's name, so a game's two files pair up.
+// Shares the log file's name, so a game's two files pair up.
 export function metricsFilePath(logFile: string): string {
 	return logFile.replace(/\.log$/, "") + ".metrics.jsonl";
 }
 
-// One JSON line for each player. Phase 2 has no checkpoint IDs, so a line
-// carries the turn only.
+// Phase 2 has no checkpoint IDs, so a line carries the turn only.
 function metricsLines({ turn, point, time, ending }: MetricsWrite, metrics: Metrics): string {
 	return metrics.players.map((player) => {
 		const line: MetricsLine = { turn, point, time: time.toISOString(), ...player, ...endingField(ending, player.player) };
@@ -61,8 +55,7 @@ function endingField(ending: GameEnding | undefined, player: number): Pick<Metri
 	return ending === undefined ? {} : { ending: { victory: ending.victory, won: ending.winners.includes(player) } };
 }
 
-// Warns and writes nothing when there is no log file, or when the metrics
-// can't be read or written, so the turns go on.
+// Warns and writes nothing on a failure, so the turns go on.
 export async function writeMetrics(client: TunerClient, logger: Logger, write: MetricsWrite): Promise<void> {
 	const { turn, point } = write;
 	const logFile = logger.filePath;
@@ -93,8 +86,7 @@ export async function writeMetrics(client: TunerClient, logger: Logger, write: M
 	}
 }
 
-// The game may have moved past the agent's last turn, so the turn comes from
-// the game. ending is there when a team won the game.
+// The game may have moved past the agent's last turn.
 export async function writeFinalMetrics(client: TunerClient, logger: Logger, time: Date, ending?: GameEnding): Promise<void> {
 	const turn = await readGameNumber(client, "Game.GetCurrentGameTurn()", "turn");
 

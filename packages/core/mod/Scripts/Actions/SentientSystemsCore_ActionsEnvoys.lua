@@ -1,9 +1,6 @@
--- The envoy action on the City-States screen. SentientSystemsCore_Actions.lua
--- loads this file. The call is in docs/findings/actions/envoys.md.
+-- Envoys: docs/design/core/mod/actions/envoys.md
 
--- Returns why the player can't send the count of envoys, or nil. The screen
--- adds envoys up to the tokens the player has. See RealizeEnvoyChangeButtons
--- in CityStates.lua.
+-- As RealizeEnvoyChangeButtons in CityStates.lua.
 local function GetTokensFailure(influence, count)
 	local tokens = influence:GetTokensToGive()
 
@@ -22,10 +19,7 @@ local function GetTokensFailure(influence, count)
 	return nil
 end
 
--- Returns why the player can't send envoys to the city-state, or nil. The
--- screen turns a city-state's buttons on when CanGiveTokensToPlayer is true,
--- which is false for one the player hasn't met or is at war with. See GetData
--- and RealizeEnvoyChangeButtons in CityStates.lua.
+-- CanGiveTokensToPlayer is false if unmet or at war, as GetData shows.
 local function GetCityStateFailure(player, cityStateID)
 	local cityState = type(cityStateID) == "number" and Players[cityStateID] or nil
 	local influence = cityState and cityState:GetInfluence()
@@ -62,7 +56,7 @@ local function SendEnvoys(playerID, cityStateID, count)
 		return failure
 	end
 
-	-- The screen sends one request for each envoy. See OnConfirmPlacement.
+	-- One request per envoy, as OnConfirmPlacement.
 	for _ = 1, count do
 		UI.RequestPlayerOperation(playerID, PlayerOperations.GIVE_INFLUENCE_TOKEN, { [PlayerOperations.PARAM_PLAYER_ONE] = cityStateID })
 	end
@@ -70,9 +64,6 @@ local function SendEnvoys(playerID, cityStateID, count)
 	return nil
 end
 
--- Sends envoys to the city-state and returns the result as JSON. The
--- city-state is an ID from the envoys choice, and the count is 1 when left
--- out.
 function SentientSystems_SendEnvoys(playerID, cityState, count)
 	return SentientSystems_RunAction("SendEnvoys", SendEnvoys, playerID, cityState, count)
 end

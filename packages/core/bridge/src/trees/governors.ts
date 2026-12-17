@@ -1,11 +1,10 @@
-// Reads one player's governor tree from the core mod, as the Governors panel
-// shows it, through the stash in stash.ts.
+// Governor tree: docs/design/core/mod/trees.md
 
 import { z } from "zod";
 import { readStash, type StashResult } from "../stash.js";
 import type { TunerClient } from "../tuner/client.js";
 
-// A promotion in a governor's tree. A candidate holds only its base ability.
+// A candidate holds only its base ability.
 const GOVERNOR_PROMOTION = z.object({
 	type: z.string().describe(
 		"For a hidden promotion it is numbered, such as GOVERNOR_PROMOTION_OWLS_OF_MINERVA_2, and gives nothing away.",
@@ -25,7 +24,6 @@ const GOVERNOR_PROMOTION = z.object({
 	),
 });
 
-// A governor with their tree.
 const GOVERNOR = z.object({
 	type: z.string().describe("Such as GOVERNOR_THE_MERCHANT."),
 	name: z.string(),

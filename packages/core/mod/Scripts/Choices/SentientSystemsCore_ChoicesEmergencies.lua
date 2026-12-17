@@ -1,9 +1,5 @@
--- The emergency choice, as the emergency popup offers it. Follows
--- OnEmergencyAvailable and ShowEmergency in WorldCrisisPopup.lua.
--- Shape: bridge/src/choices/emergencies.ts.
+-- Emergencies, as WorldCrisisPopup.lua: docs/findings/choices/emergencies.md
 
--- Returns the lines of a list of texts, as the popup shows them, cleaned of
--- the icons and colors, and without the empty ones.
 local function Lines(list)
 	local lines = {}
 
@@ -14,8 +10,7 @@ local function Lines(list)
 	return lines
 end
 
--- Returns the goals the popup lists: the target's own for the target, and the
--- members' for anyone else, each by its name, leaving out one with no name.
+-- The target's own goals for the target, the members' for anyone else.
 local function GetGoals(entry, playerID)
 	local goals = {}
 
@@ -30,9 +25,6 @@ local function GetGoals(entry, playerID)
 	return goals
 end
 
--- Returns the rewards the popup lists: the members' first, top, bottom, and
--- extra tiers' lines and the extra rewards, and the target's lines, for a
--- hostile emergency.
 local function GetRewards(entry, hostile)
 	local members = {}
 
@@ -47,11 +39,7 @@ local function GetRewards(entry, hostile)
 	return { members = members, target = hostile and Lines(entry.TargetRewardsText) or {} }
 end
 
--- Returns the emergency choice: the next emergency that needs the player's
--- attention. targetCity is the city's name, as the popup looks it up. Returns
--- nil with none to look at. The popup reads the emergency only from the
--- blocker's notification, so this reads it only while the blocker is up, as the
--- spy choice must. See OnEmergencyAvailable in WorldCrisisPopup.lua.
+-- The popup reads it only from the blocker's notification, so must this.
 function SentientSystems_GetEmergencyChoices(player)
 	local playerID = player:GetID()
 

@@ -1,5 +1,4 @@
-// Tests for evaluation/read-game.ts, against fixture games in a temporary
-// folder.
+// Tests: docs/design/evaluation/skill-measure.md
 
 import fs from "node:fs";
 import os from "node:os";
@@ -86,7 +85,7 @@ test("fails when the log has no turn_ended record, because there is no agent", (
 	expect(readGame([logFile])).toEqual({ ok: false, error: `No turn_ended record in ${logFile}, so there is no agent to measure` });
 });
 
-// The later run's file is named first, so the test checks they join by time.
+// The later run's file is named first, so they must join by time.
 const LATER = "2026-11-28T13:00:00.000Z";
 const EARLIER = "2026-11-28T12:00:00.000Z";
 

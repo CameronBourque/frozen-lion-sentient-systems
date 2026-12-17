@@ -1,14 +1,9 @@
-// Writes a call into the core mod's Lua, with each argument written as a Lua
-// value, so every call quotes its text the same way.
+// Lua calls: docs/design/core/bridge/reads.md
 
-// A value that luaCall writes as Lua. null and undefined are nil, and a record
-// field left undefined is left out.
+// null and undefined are nil, and an undefined field is left out.
 export type LuaValue = number | boolean | string | null | undefined | LuaValue[] | { [key: string]: LuaValue };
 
-// Returns the text as a Lua string literal. Text can be the model's own, so
-// each quote, backslash, and control character is escaped, as \ddd, because
-// Lua 5.1 has no \u escape. A table that luaCall can't write, with keys from
-// 0, quotes its text with it.
+// The model's own text, escaped as \ddd since Lua 5.1 has no \u escape.
 export function luaString(text: string): string {
 	const escaped = [...text].map((character) => {
 		const code = character.charCodeAt(0);

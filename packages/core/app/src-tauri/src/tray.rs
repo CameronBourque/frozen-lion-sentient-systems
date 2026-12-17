@@ -1,5 +1,4 @@
-// The tray icon, with Open and Quit.
-// docs/design/core/bridge-window/README.md has the design.
+// Tray: docs/design/core/bridge-window/README.md
 
 use tauri::App;
 use tauri::menu::{Menu, MenuItem};

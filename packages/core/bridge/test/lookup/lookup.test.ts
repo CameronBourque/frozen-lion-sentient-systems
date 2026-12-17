@@ -1,5 +1,4 @@
-// Tests for lookup.ts, against the fake game. The stash's failures are tested
-// in state.test.ts, through readState, and the schemas in contract.test.ts.
+// Tests: docs/design/core/mod/civilopedia.md
 
 import { beforeEach, describe, expect, test } from "vitest";
 import { lookup, lookupPage, lookupSection, lookupSections } from "../../src/lookup/lookup.js";
@@ -17,8 +16,7 @@ describe("the lookup calls", () => {
 		({ game, client } = await startGame());
 	});
 
-	// Answers the stash of the call with the value as JSON. Other Lua prints
-	// nothing.
+	// Other Lua prints nothing.
 	function answer(call: string, value: unknown): void {
 		game.onCommand = (_stateIndex, lua) => {
 			if (lua === `SentientSystems_Stash(${call})`) {

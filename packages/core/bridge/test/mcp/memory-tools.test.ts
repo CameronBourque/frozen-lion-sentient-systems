@@ -1,6 +1,4 @@
-// Tests for mcp/memory-tools.ts: each tool writes the server's player's memory
-// folder, through an in-process client and the fake game. The store has its own
-// tests.
+// Tests: docs/design/memory.md
 
 import fs from "node:fs";
 import os from "node:os";
@@ -42,8 +40,7 @@ function answerTurn(output: string[]): void {
 	game.onCommand = (_stateIndex, lua) => (lua === "print(Game.GetCurrentGameTurn())" ? { output } : {});
 }
 
-// A client whose server logs at the decisions level, and the calls that log a
-// note: each one's event and fields.
+// Logs at the decisions level, and gives each note's event and fields.
 async function connectLogged(memory = folder) {
 	vi.spyOn(console, "log").mockImplementation(() => {});
 

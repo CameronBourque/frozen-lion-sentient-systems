@@ -1,6 +1,4 @@
-// The schema for the resources part of the player section of the state, as the
-// Resources tab of Reports shows it. The core mod builds it in
-// Scripts/State/SentientSystemsCore_StatePlayerResources.lua.
+// Schema: docs/findings/state/reports/resources.md
 
 import { z } from "zod";
 import { CITY_ID } from "../schemas.js";
@@ -31,8 +29,7 @@ const SOURCE = z.discriminatedUnion("kind", [
 	),
 ]);
 
-// Each resource the Resources tab lists, in the game's order. A resource with
-// no sources and no stockpile is left out.
+// In the tab's order; one with no source and no stockpile is left out.
 export const RESOURCES = z.array(z.object({
 	type: z.string().describe("Such as RESOURCE_IRON."),
 	name: z.string(),

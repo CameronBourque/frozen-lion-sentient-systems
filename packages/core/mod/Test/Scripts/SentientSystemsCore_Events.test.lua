@@ -1,8 +1,7 @@
 local FakeGame = require("FakeGame")
 local Game = require("Game")
 
--- Headliners gains a promotion and a level, and Aging Rockers breaks the band
--- up, as the game's rows do.
+-- As the game's rows: Headliners promotes, Aging Rockers breaks up.
 local RESULTS = {
 	{ Name = "LOC_HEADLINERS", Description = "LOC_HEADLINERS_TEXT", AlbumSales = 150, ExtraPromotion = true, GainsLevel = true },
 	{ Name = "LOC_AGING", Description = "LOC_AGING_TEXT", AlbumSales = 0, Dies = true },
@@ -22,17 +21,13 @@ local TEXT = {
 	LOC_GOODYHUT_GRANT_SCOUT_DESCRIPTION = "[COLOR_FLOAT_MILITARY]You are granted a recon unit.[ENDCOLOR]",
 }
 
--- Most reward sub-types have a description key with empty text, or no key, as
--- the game's do.
+-- Most sub-types have an empty description key, or none, as the game's.
 local GOODY_HUT_SUB_TYPES = {
 	{ SubTypeGoodyHut = "GOODYHUT_SMALL_GOLD", Description = "LOC_GOODYHUT_SMALL_GOLD_DESCRIPTION" },
 	{ SubTypeGoodyHut = "GOODYHUT_GRANT_SCOUT", Description = "LOC_GOODYHUT_GRANT_SCOUT_DESCRIPTION" },
 	{ SubTypeGoodyHut = "METEOR_GRANT_GOODIES" },
 }
 
--- Returns an environment on turn 85 with the events script loaded, where
--- player 0 has rock band 5, and player 63 is the barbarians. rockBand replaces
--- the band's data.
 local function Load(rockBand)
 	local env = Game.new()
 	local world = {

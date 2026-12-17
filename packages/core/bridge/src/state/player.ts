@@ -1,6 +1,4 @@
-// The schema for the player section of the state: what the top bar shows about
-// the player as a whole. The core mod builds it in
-// Scripts/State/SentientSystemsCore_StatePlayer.lua.
+// Schema: docs/findings/state/player.md
 
 import { z } from "zod";
 import { ERA } from "./era.js";

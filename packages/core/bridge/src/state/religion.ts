@@ -1,5 +1,4 @@
-// The schema for the religion section of the state, as the religion screen's
-// My Religion tab shows it.
+// Schema: docs/design/core/mod/state.md
 
 import { z } from "zod";
 

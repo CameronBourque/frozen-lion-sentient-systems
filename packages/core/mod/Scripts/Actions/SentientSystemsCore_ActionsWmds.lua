@@ -1,9 +1,7 @@
--- The WMD strikes, from a unit and from a missile silo. The actions file loads
--- this file. The calls are in docs/findings/actions/wmd-strikes.md.
+-- WMD strikes: docs/findings/actions/wmd-strikes.md
 
 SentientSystems_Include("SentientSystemsCore_Wmds")
 
--- Returns the device types, for a reason.
 local function ListDevices()
 	local types = {}
 
@@ -14,7 +12,6 @@ local function ListDevices()
 	return table.concat(types, ", ")
 end
 
--- Returns the device's row, or nil and why the player can't launch one.
 local function FindDevice(playerID, weaponType)
 	if weaponType == nil then
 		return nil, "A strike needs the device to launch, one of " .. ListDevices() .. "."
@@ -33,10 +30,7 @@ local function FindDevice(playerID, weaponType)
 	return wmd, nil
 end
 
--- Returns nil when x, y is one of the plots the launcher at the origin can hit,
--- and why it isn't otherwise, with how many tiles it can hit and how far. The
--- UI marks every plot of the targets as one. See
--- OnInterfaceModeChange_WMD_Strike in WorldInput.lua.
+-- As OnInterfaceModeChange_WMD_Strike, which marks every target plot.
 local function GetRangeFailure(plots, origin, x, y)
 	local target, farthest = Map.GetPlot(x, y):GetIndex(), 0
 
@@ -57,9 +51,7 @@ local function GetRangeFailure(plots, origin, x, y)
 	return "That tile isn't a target. It can hit " .. #plots .. " tiles, up to " .. farthest .. " tiles away."
 end
 
--- Returns why a strike on x, y would start a war, or nil. The game checks the
--- whole blast, so the tile needn't be visible. WorldInput.lua opens a
--- confirmation dialog here, which has no call to answer.
+-- The game checks the whole blast; WorldInput.lua's dialog has no call.
 local function GetStrikeWarFailure(component, x, y, wmd)
 	local wars = CombatManager.IsAttackChangeWarState(component, x, y, wmd.Index)
 
@@ -70,7 +62,6 @@ local function GetStrikeWarFailure(component, x, y, wmd)
 	return nil
 end
 
--- Returns why the unit can't launch the device at all, or nil.
 local function GetLaunchFailure(unit, wmd)
 	if unit:GetMovesRemaining() <= 0 then
 		return "The unit has no moves left."
@@ -113,11 +104,9 @@ local function UnitStrike(playerID, unit, x, y, weaponType)
 	return SentientSystems_RequestUnitOperation(unit, UnitOperationTypes.WMD_STRIKE, params, "The game won't start that strike.")
 end
 
--- A unit launches the device in type at x, y. Its range and the war check come
--- from the game. See WMDStrike in WorldInput.lua.
+-- As WMDStrike in WorldInput.lua.
 SentientSystems_AddUnitAction("wmd_strike", UnitStrike)
 
--- Returns the player's silo at x, y and its city, or nil and the reason.
 local function FindSilo(playerID, x, y)
 	local failure = SentientSystems_GetOffMapFailure(x, y)
 
@@ -176,9 +165,7 @@ local function SiloStrike(playerID, siloX, siloY, x, y, weaponType)
 	return nil
 end
 
--- Launches the device in weaponType from the player's missile silo at siloX,
--- siloY at the tile x, y, and returns the result as JSON. A silo fires through
--- the city that owns its tile. See OnICBMStrikeEnd in WorldInput.lua.
+-- A silo fires through its tile's city, as OnICBMStrikeEnd.
 function SentientSystems_SiloStrike(playerID, siloX, siloY, x, y, weaponType)
 	return SentientSystems_RunAction("SiloStrike", SiloStrike, playerID, siloX, siloY, x, y, weaponType)
 end

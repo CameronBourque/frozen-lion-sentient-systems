@@ -1,11 +1,8 @@
--- The culture part of the victories section, as the Culture tab of World
--- Rankings shows it. Shape: bridge/src/state/victories.ts.
+-- Culture victory, as World Rankings: docs/findings/state/victories/README.md
 
 SentientSystems_Include("SentientSystemsCore_Victories")
 
--- Returns the cultural dominance keys of a player: for the viewing player,
--- the counts of players that they dominate and that dominate them, and for
--- another player, who dominates whom. A zero count is left out.
+-- A zero count is left out.
 local function GetDominance(player, other)
 	local culture = player:GetCulture()
 	local id = other:GetID()
@@ -38,9 +35,7 @@ local function GetDominance(player, other)
 	}
 end
 
--- Returns the culture keys of a player's entry. The tab shows the tourists
--- of every player, and the turns and dominance only for a player that the
--- viewing player knows.
+-- Turns and dominance show only for a known player.
 function SentientSystems_GetCultureDetails(player, other, met)
 	local culture = other:GetCulture()
 	local id = other:GetID()

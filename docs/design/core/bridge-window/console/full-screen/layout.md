@@ -15,9 +15,9 @@ How the full-screen console lays out its rows, measures each character, and puts
 
 ## Character width
 
-`layoutScreen` splits each line at its line breaks, and wraps each part to the width itself with `wrapLine` in `src/console-width.ts`, which measures each character's width, so a wide character never pushes a row past the edge.
+`layoutScreen` splits each line at its line breaks, and wraps each part to the width itself with `src/console-width.ts`, which measures each character's width, so a wide character never pushes a row past the edge.
 
-`cutLine` there cuts a line to one row, with an ellipsis in its last column, for the header's rows.
+The same file cuts a line to one row, with an ellipsis in its last column, for the header's rows.
 
 A character is a grapheme, split by `Intl.Segmenter`, so an emoji joined from several code points or a letter with its accent is one character. Its width is 2 columns for East Asian wide and full-width characters and emoji, 0 for marks and control characters with no letter, and 1 for the rest.
 
@@ -29,12 +29,12 @@ Each question opens a drawing with `drawing()` on the `Terminal` in `src/model/m
 
 A `Render` gives the question's lines for the rows the drawing has, so a [menu's window](../../../picker/terminal-menus.md#menus-and-questions) fits them. The drawing calls it on each draw:
 
-- **Line console.** `lineDrawing` holds the console's other lines from the start, and `draw` renders in `MENU_ROWS` and draws over the last drawing, up to its first row, then clears below. `close` releases the held lines.
+- **Line console.** The drawing holds the console's other lines from the start, and `draw` renders in `MENU_ROWS` and draws over the last drawing, up to its first row, then clears below. `close` releases the held lines.
 - **Full-screen console.** `draw` keeps the render, and the pane shows it in place of the log lines, at the pane's height on each draw of the screen. The footer shows no keys while a question reads them. When drawings nest, the pane shows the newest one, and the one under it once it closes.
 
-  A `close` leaves the question in the pane until the next one draws over it. The log lines and the keys come back with `showLog`, once the console's key reader takes the keys again.
+  A `close` leaves the question in the pane until the next one draws over it. The log lines and the keys come back once the console's key reader takes the keys again.
 
-`menuLines` and `textLines` give their lines with no terminal, so the picker, the **Limits** menu, and the text question draw in the pane with no change to the code that asks.
+The menus and the text question give their lines with no terminal, so the picker, the **Limits** menu, and the text question draw in the pane with no change to the code that asks.
 
 ## Screens in the pane
 
@@ -46,7 +46,7 @@ The log lines keep arriving while a menu shows, and wait in the pane, so the ful
 
 ## Header
 
-`headerRows` in `src/control/console/header.ts` lays out the header from the [status summary](../../control/status-summary.md) and the width, so the tests check it with no terminal. The header redraws on each status change, the spend too, since a redraw of its rows costs nothing on screen.
+`src/control/console/header.ts` lays out the header from the [status summary](../../control/status-summary.md) and the width, so the tests check it with no terminal. The header redraws on each status change, the spend too, since a redraw of its rows costs nothing on screen.
 
 ```
 Sentient Systems   claude-opus-5-5   running   turn 42   5/8 turns   41,200/2,000,000 tokens   $0.38/$5.00
@@ -56,10 +56,10 @@ Sentient Systems   claude-opus-5-5   running   turn 42   5/8 turns   41,200/2,00
 
   A limit shows what the session played over the limit, or the played amount alone when no limit is set. A reached limit adds "reached", such as `8/8 turns reached`.
 - **Narrow.** When the row is too wide, it drops one part at a time until it fits: the title, then the limits not reached from the right, then the turn, then the model. The phase and a reached limit stay, and the row is cut at the edge when they alone are too wide.
-- **Links.** Under the row, a row in the warning colour for each [link](../../control/status-summary.md) that is down, the game first, with the window's [link line](../../page/header.md#link-line) text from `linkText`. Each is cut to one row, so the header takes at most `HEADER_ROWS`.
+- **Links.** Under the row, a row in the warning colour for each [link](../../control/status-summary.md) that is down, the game first, with the window's [link line](../../page/header.md#link-line) text. Each is cut to one row, so the header takes at most three rows.
 - **MCP.** The row shows the title and the turn, as the window's [MCP header](../../page/header.md#mcp-header) does, and the link rows still show.
 
-The line console keeps its status line and spend line, which `lineHeader` in `src/control/console/console.ts` writes. The full screen prints them when it leaves, onto the normal screen. It offers no Enter, since the header shows each change.
+The line console keeps its status line and spend line. The full screen prints them when it leaves, onto the normal screen. It offers no Enter, since the header shows each change.
 
 ## Decisions
 
@@ -67,7 +67,7 @@ The line console keeps its status line and spend line, which `lineHeader` in `sr
 | --- | --- |
 | Character widths come from a short table of East Asian wide ranges and the emoji properties, with no width package | No regular expression property gives the East Asian width, and the wide ranges outside the emoji are fixed blocks. A package is more than a few tested lines need |
 | The footer breaks between keys, and keeps them all | A label split across rows reads as two keys. A key left off would act with nothing to show it |
-| Rows keep their level, and colour comes after the layout | `wrapLine` measures text, so an escape code in a row would count as columns. The full screen can't send warnings to stderr, which would draw over the alternate screen, so the colour is what sets them apart |
+| Rows keep their level, and colour comes after the layout | The wrap measures text, so an escape code in a row would count as columns. The full screen can't send warnings to stderr, which would draw over the alternate screen, so the colour is what sets them apart |
 | Menus draw through a drawing the `Terminal` opens, not by moving the cursor | A menu that moves the cursor up breaks the alternate screen. The drawing lets the line console keep its drawing and the full screen put the menu in the pane, with no change to the code that asks |
 | The full screen brings the log lines back when the console reads its keys again, not when a question closes | Only the key reader knows that a menu is done. A question's `close` comes before the next question of the same menu, so the log lines would flash between them |
 | A drawing has a start and a `close`, and the line console's hold is part of it | The line console holds its other lines only while a question shows, and the full screen brings the log lines back when it ends. Both need the question's start and end, so the `Terminal` has no `hold` of its own |

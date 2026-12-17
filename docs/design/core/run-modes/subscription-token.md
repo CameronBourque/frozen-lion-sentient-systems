@@ -31,7 +31,7 @@ The bridge's loop and the [model client](../bridge/model-client.md) stay the sam
   A request refused with 401 refreshes once and tries again, unless another request already replaced that token. A refresh refused as spent, such as `invalid_grant`, clears the tokens, and `invalid_client` clears the client ID too. The picker then asks to sign in again on the next pick.
 
   A refresh that fails for any other reason keeps the tokens, so a network outage doesn't sign the user out. The file is written to a temporary file and renamed, so a crash mid-write can't lose the refresh token.
-- **Calls.** `subscriptionMode` in `src/model/providers/openai.ts` builds the mode from `subscriptionCredential`, whose source is the token store and which is ready once signed in. Its model's API key is a function that the SDK calls before each request, which returns the store's current token.
+- **Calls.** `subscriptionMode` in `src/model/providers/openai.ts` builds the mode from a credential whose source is the token store and which is ready once signed in. Its model's API key is a function that the SDK calls before each request, which returns the store's current token.
 
   The model's `fetch` handles a 401: it refreshes once and sends again with the new token. A token that can't refresh fails the call with the refresh's reason and sends nothing.
 
@@ -44,7 +44,7 @@ The bridge's loop and the [model client](../bridge/model-client.md) stay the sam
   A check on 2026-12-04 sent one prompt 3 times each way. With the header, the second and third calls read 4,736 of 4,834 tokens from the cache, and without it none did.
 - **Model list.** The picker lists the models right after `signIn`, so the list's request uses that token.
 
-  `SUBSCRIPTION_LISTER` in `src/model/providers/openai.ts` reads `/v1/models`, which has its own reply shape on a plan. It keeps the entries whose `visibility` is `list`, in OpenAI's order, with `display_name` as the name.
+  The plan's lister in `src/model/providers/openai.ts` reads `/v1/models`, which has its own reply shape on a plan. It keeps the entries whose `visibility` is `list`, in OpenAI's order, with `display_name` as the name.
 - **First use.** After each sign-in through the browser, the bridge logs "You're using your ChatGPT plan", with the usage page.
 - **Failures.** Each of the plan's error codes is its own [failure kind](../bridge/model-client.md#failures). A 401 or 403 with none of these codes is `auth`, and its message says to sign in again.
 
@@ -68,7 +68,7 @@ The bridge's loop and the [model client](../bridge/model-client.md) stay the sam
 | The plan's request rules live in a middleware on the model | `callModel` stays the same in every run mode, and OpenAI's plan rules stay in OpenAI's file |
 | The sign-in code is OpenAI's own until a second plan provider exists | [Plan access](../../../findings/plan-access/README.md) finds no second provider, and OpenAI's flow is unusual. A second one moves the callback server and PKCE to a shared file, and OpenAI's URLs, scopes, and refresh codes to a description object, like a lister |
 | The browser opens with `rundll32 url.dll,FileProtocolHandler` on Windows | `start` runs through `cmd`, which reads each `&` in the sign-in URL as a new command |
-| The ID token check uses `node:crypto`, with no JWT package | The check is one RS256 signature and the claims in `CLAIM_RULES`, and Node reads a JWK |
+| The ID token check uses `node:crypto`, with no JWT package | The check is one RS256 signature and a few claims, and Node reads a JWK |
 | Plan tokens live in `auth/`, not the config file | Users may share the config file. The refresh token changes on each refresh, and rewriting the config file each hour would risk the user's edits |
 | A start that doesn't keep the tokens removes them from the file and signs out | The user chose to sign in on each start. A setting changed by hand then leaves no token on disk |
 | Both front ends ask before saving plan tokens, and the config file keeps the answer | A user on a shared computer may not want a sign-in kept on disk, and the console runs there as well as the window. A kept sign-in opens no browser, so it adds no question to each start |

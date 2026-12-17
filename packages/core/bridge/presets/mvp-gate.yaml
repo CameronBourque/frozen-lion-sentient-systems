@@ -1,5 +1,4 @@
-# The MVP gate preset, from docs/design/testing.md#presets. A full game with
-# barbarians, disasters, and every victory type, which the game sets by default.
+# MVP gate preset: docs/design/testing.md#presets
 map:
   MAP_SCRIPT: Pangaea.lua
   MAP_SIZE: MAPSIZE_TINY

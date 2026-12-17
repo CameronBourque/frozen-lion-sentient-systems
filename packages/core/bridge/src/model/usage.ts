@@ -1,5 +1,4 @@
-// Logs each model call's tokens, and its cost when the model has a price.
-// docs/design/core/bridge/model-client.md has the design.
+// Usage and cost: docs/design/core/bridge/model-client.md
 
 import type { ModelSetting, Price } from "../config.js";
 import { UNSET } from "../unset.js";
@@ -12,8 +11,7 @@ export function hasPrice(price: Price): boolean {
 	return price.input !== UNSET && price.output !== UNSET;
 }
 
-// Each kind of token, its count, and its price per million. A cache read or
-// write with no cache price counts as plain input.
+// A cache read or write with no cache price counts as plain input.
 function charges(usage: Usage, price: Price): [number, number][] {
 	const uncached = usage.inputTokens - usage.cacheReadTokens - usage.cacheWriteTokens;
 

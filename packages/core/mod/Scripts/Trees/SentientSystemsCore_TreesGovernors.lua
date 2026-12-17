@@ -1,15 +1,11 @@
--- Builds one player's governor tree as JSON, as the Governors panel shows it.
--- Needs Rise and Fall. Follows Refresh and AddGovernorCandidate in
--- GovernorPanel.lua. Shape: bridge/src/trees/governors.ts.
+-- Governor tree: docs/findings/choices/governor-tree.md
 
 include("SentientSystemsCore_Common")
 SentientSystems_Include("SentientSystemsCore_Json")
 SentientSystems_Include("SentientSystemsCore_Lookups")
 SentientSystems_Include("SentientSystemsCore_Governors")
 
--- Returns the promotions each promotion follows, by type, from
--- GameInfo.GovernorPromotionPrereqs. A promotion needs any one of them, as the
--- game allows Tax Collector with only Harbormaster.
+-- A promotion needs any one of its prerequisites.
 local function GetPrerequisites()
 	local prerequisites = {}
 
@@ -23,10 +19,7 @@ local function GetPrerequisites()
 	return prerequisites
 end
 
--- Returns the promotions of a governor, in the game's order. A governor of nil
--- is a candidate, whose card shows only the base ability as held. See
--- CreatePromotionTree in GovernorDetailsPanel.lua, CreateSecretPromotionTree,
--- and AddGovernorCandidate in GovernorPanel.lua.
+-- As CreatePromotionTree; a nil governor is a candidate.
 local function GetPromotionTree(governors, governor, definition, prerequisites)
 	local promotions = {}
 
@@ -56,8 +49,7 @@ local function GetPromotionTree(governors, governor, definition, prerequisites)
 	return promotions
 end
 
--- Returns one governor with their tree. A Secret Society has neither turns nor
--- loyalty, as its card shows no stats.
+-- A Secret Society has no turns or loyalty, as its card shows no stats.
 local function GetGovernorWithTree(governors, governor, definition, prerequisites)
 	local secret = SentientSystems_IsCannotAssign(definition)
 
@@ -74,10 +66,7 @@ local function GetGovernorWithTree(governors, governor, definition, prerequisite
 	}
 end
 
--- Returns the governor tree of the player with ID playerID as JSON. Raises an
--- error for an ID with no player. The bridge reads it through the stash, as
--- SentientSystems_Stash(SentientSystems_GetGovernorTree(playerID)). See Refresh
--- in GovernorPanel.lua.
+-- As Refresh in GovernorPanel.lua.
 function SentientSystems_GetGovernorTree(playerID)
 	local player = SentientSystems_GetPlayer(playerID)
 

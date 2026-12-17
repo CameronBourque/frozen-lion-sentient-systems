@@ -1,5 +1,4 @@
-// A key pair that stands in for OpenAI's, and ID tokens signed with it, for the
-// sign-in tests.
+// A key pair in place of OpenAI's, and ID tokens signed with it.
 
 import crypto from "node:crypto";
 import type { Jwk } from "../../../src/model/sign-in/id-token.js";

@@ -1,11 +1,8 @@
-// The schemas for the government and policy choices, as the government
-// screen's My Government tab, policy catalog, and View Governments tab show
-// them.
+// Schemas: docs/findings/choices/government.md
 
 import { z } from "zod";
 
-// The government's bonuses are left out, as they don't change while it is in
-// place.
+// The bonuses are left out, as they don't change while it is in place.
 export const GOVERNMENT = z.object({
 	type: z.string().optional().describe(
 		"Such as GOVERNMENT_CHIEFDOM. Left out when the player has none, before Code of Laws or in anarchy.",

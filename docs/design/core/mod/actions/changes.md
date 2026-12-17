@@ -30,6 +30,8 @@ The game handles a request after the tuner command that sends it returns, so a r
    `SentientSystems_Watched(failure, watch)` in `Scripts/Actions/SentientSystemsCore_Actions.lua` returns the action's failure, or that table.
 2. `SentientSystems_RunAction` opens a watch with the next token from a counter, keeps it in a table of open watches, and puts `watch = { token, event }` in the result in place of the spec.
 3. The first time a watch waits for an event, `SentientSystems_OpenWatch` adds one handler to it. The handler does nothing unless a watch is open. It ends an open watch only when the event's player ID, and its unit or city ID, match the watch.
+
+   The game fires the event only after the command that opened the watch returns, so the handler is always there in time. The open watches are a global, so a live reload keeps them, and the record of handlers is local, so a reload, which drops the script's handlers, adds them again.
 4. When a watch ends, the handler prints `ACTION_DONE <token>`, as [lines.md](../lines.md#action-lines) says.
 5. The bridge starts listening for the line before it sends the action, because the line can come before the result is read.
 

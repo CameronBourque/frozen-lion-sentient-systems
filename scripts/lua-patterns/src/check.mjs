@@ -1,17 +1,13 @@
-// Finds Lua patterns in the mods that use a character class, such as %a or %s.
-// The game's Lua matches the classes by the Windows code page, so they split
-// UTF-8 text. See docs/findings/lua/patterns.md.
+// Pattern check: docs/findings/lua/patterns.md
 
 // A line that passes a pattern to a string function, or names one.
 const PATTERN_LINE = /\b(?:find|match|gmatch|gsub)\s*\(|\b\w*pattern\w*\s*=/i;
 // A quoted string, with its escapes.
 const STRING = /"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)'/g;
-// A class after an odd number of percent signs. "%%a" is a percent sign and an
-// a, not a class.
+// A class after an odd number of percent signs.
 const CLASS = /(?<!%)(?:%%)*%([acdlpsuwx])/i;
 
-// Returns the class letters in the line's strings, if the line holds a pattern.
-// A full-line comment holds none.
+// A full-line comment holds no pattern.
 export function findClasses(line) {
 	if (/^\s*--/.test(line) || !PATTERN_LINE.test(line)) return [];
 

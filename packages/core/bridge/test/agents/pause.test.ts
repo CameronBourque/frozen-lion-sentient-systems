@@ -1,5 +1,4 @@
-// Tests for agents/pause.ts: the switch, its listeners, and the wait that
-// ends on a resume or an abort.
+// Tests: docs/design/agents/turn-loop/stopping.md
 
 import { expect, test, vi } from "vitest";
 import { runPause } from "../../src/agents/pause.js";

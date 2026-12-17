@@ -1,19 +1,16 @@
-// The test presets in presets/, which npm run preset starts from the main
-// menu. docs/design/testing.md#presets has the table.
+// Presets: docs/design/testing.md#presets
 
 import { z } from "zod";
 import { type YamlResult, parseYaml } from "./files/yaml.js";
 
-// A game type name, which the launcher hashes with DB.MakeHash.
+// The launcher hashes a type name with DB.MakeHash.
 function typeName(prefix: string) {
 	return z.string().regex(new RegExp(`^${prefix}_[A-Z0-9_]+$`), `Needs a type name that starts with ${prefix}_`);
 }
 
 const SEED = z.int().min(0);
 
-// Keyed by the config IDs in the game's SetupParameters.xml, so each field
-// names the value the launcher writes. A field left out keeps the game's
-// default. Strict, so a misspelled ID is an error.
+// Strict, so a misspelled config ID is an error.
 const MAP = z.strictObject({
 	MAP_SCRIPT: z.string().regex(/^\w+\.lua$/, "Needs a map script file, such as Pangaea.lua"),
 	MAP_SIZE: typeName("MAPSIZE"),
@@ -31,13 +28,12 @@ const GAME = z.strictObject({
 });
 
 const PLAYERS = z.strictObject({
-	// The core mod plays each human slot, and a single-player game has one.
+	// The core mod plays each human slot, and single player has one.
 	agents: z.literal(1),
 	ais: z.int().min(1),
 });
 
-// The Gameplay user options that the game's options screen sets. Its choices
-// are 1 to 10, 50, 100, and 999999 for all.
+// The options screen offers 1 to 10, 50, 100, and 999999 for all.
 const AUTOSAVE = z.strictObject({
 	frequency: z.int().min(1).describe("Turns between autosaves, the AutoSaveFrequency option"),
 	keepCount: z.int().min(1).describe("Autosaves the game keeps, the AutoSaveKeepCount option"),

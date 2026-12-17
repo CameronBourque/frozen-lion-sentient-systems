@@ -1,6 +1,4 @@
-// Asks for the run mode, the provider, the model, and the effort, at launch
-// in a terminal and from the console. docs/design/core/picker/menus.md and
-// docs/design/core/run-modes/run-mode-menu.md have the design.
+// Picker: docs/design/core/picker/menus.md
 
 import type { Config, Provider } from "../config.js";
 import type { Ask, AskText } from "./menu.js";
@@ -8,51 +6,33 @@ import type { ModeSupport, PlanLogin, ProviderDef, Ready, SignInChoice } from ".
 import { type RunMode, runModeLabel } from "./run-modes.js";
 import { type ModelList, type ModelOption, type RunModeOption, type SetupChoice, checkSetup, setupOptions, signInOptions } from "./setup.js";
 
-// The plan login's sign-in, when the mode has one, and whether the Sign-in
-// menu asked for it. onKey says whether the choice plays on the provider's
-// API key, and needsKey whether that key is missing.
+// onKey: the choice plays on the API key; needsKey: that key is missing.
 type SignedIn = { ok: true; signIn: SignInChoice | undefined; asked: boolean; onKey: boolean; needsKey: boolean } | { ok: false; reason: string };
 
 export interface PickerIo {
 	ask: Ask;
-	// Asks for an API key, masked.
 	askText: AskText;
-	// The control layer's setApiKey, which holds the key until a saved setup
-	// writes it to the config file.
 	setApiKey: (provider: Provider, key: string) => { ok: true } | { ok: false; errors: string[] };
-	// providers(), or fakes in tests.
 	providers: ProviderDef[];
-	// The control layer's modelOptions, which logs the list's warnings and
-	// keeps the list for the setup that applies the pick.
 	listModels: ModelList;
-	// The control layer's signIn, which signs in to the plan and logs why a
-	// sign-in failed, and its setKeepSignIn, which saves the keep answer and
-	// moves the plan's tokens on or off the disk.
 	signIn: (provider: Provider) => Promise<{ ok: boolean }>;
 	setKeepSignIn: (keep: boolean) => void;
 	warn: (text: string) => void;
-	// Says why the picker skipped a menu, for the debug log.
 	debug: (event: string, text: string) => void;
 }
 
-// The new choice, or the one it started from when the user keeps it. cancelled
-// when the user chose Quit or Back, and interrupted on Ctrl+C. The choice has
-// no price, since applying it takes the price from the provider's list.
+// No price, since applying the choice takes it from the provider's list.
 export type PickResult =
 	| { result: "picked" | "kept"; choice: SetupChoice }
 	| { result: "cancelled" }
 	| { result: "interrupted" };
 
-// from is the choice each menu starts on and Use keeps, the saved model by
-// default. leave names the row that leaves the picker: Quit at launch, or
-// Back, which Esc chooses too, where leaving keeps the setup.
+// leave is Quit at launch, or Back where leaving keeps the setup.
 export interface PickOptions {
 	from: SetupChoice;
 	leave: "quit" | "back";
 }
 
-// One pick: config is the config file's, whose saved prices the model list
-// reads.
 interface Picking extends PickOptions {
 	config: Config;
 	io: PickerIo;
@@ -70,7 +50,6 @@ interface Offered {
 	name: Provider;
 	mode: ModeSupport;
 	ready: boolean;
-	// The provider's name, or its sign-in row when it needs a sign-in.
 	label: string;
 }
 
@@ -79,9 +58,6 @@ function modeOption(config: Config, providers: ProviderDef[], mode: RunMode): Ru
 	return setupOptions(config, providers).find((option) => option.mode === mode) as RunModeOption;
 }
 
-// The providers that can play in a run mode. One that signs in is offered
-// while signed out too, since picking it signs in, and in API key mode every
-// provider is, since picking one with no key asks for it.
 function offeredProviders(config: Config, providers: ProviderDef[], mode: RunMode): Offered[] {
 	return modeOption(config, providers, mode).providers.flatMap<Offered>(({ name, ready, signIn }) => {
 		// setupOptions lists only the providers that have the mode.
@@ -99,27 +75,20 @@ function reasons(readies: Ready[]): string[] {
 	return readies.flatMap((ready) => ready.ok ? [] : [ready.reason]);
 }
 
-// Why each provider that has a run mode can't play in it.
 function notReadyReasons(config: Config, providers: ProviderDef[], mode: RunMode): string[] {
 	return reasons(modeOption(config, providers, mode).providers.map(({ ready }) => ready));
 }
 
-// Esc in a menu after the first, which goes back to the menu before it.
 const BACK = Symbol("back");
 
-// A sign-in or a model list that failed, after which the user decides.
 const FAILED = Symbol("failed");
 
-// A model list that failed on the provider's API key, after which the user
-// can enter another key for the same provider and sign-in.
 interface KeyFailed {
 	provider: Provider;
 	keyFailed: SignInChoice | undefined;
 }
 
-// Asks one menu, starting on the given choice, or on the first row when the
-// choice isn't in the list. Esc goes back, with no row of its own, so the menu
-// keeps its rows. Undefined is Ctrl+C.
+// Esc goes back with no row of its own; undefined is Ctrl+C.
 async function askFor<T>(io: PickerIo, title: string, choices: readonly T[], labels: string[], from: unknown): Promise<T | typeof BACK | undefined> {
 	const row = await io.ask(title, labels, Math.max(choices.findIndex((choice) => choice === from), 0), labels.length);
 
@@ -130,8 +99,7 @@ async function askFor<T>(io: PickerIo, title: string, choices: readonly T[], lab
 	return row === labels.length ? BACK : choices[row];
 }
 
-// Asks a menu whose last row leaves the picker. Esc chooses Back, and does
-// nothing beside Quit, so a stray Esc never quits the bridge.
+// Esc does nothing beside Quit, so a stray Esc never quits the bridge.
 async function askLeaving(picking: Picking, title: string, labels: string[], start: number): Promise<number | "leave" | "interrupted"> {
 	const leaveRow = labels.length;
 	const row = await picking.io.ask(title, [...labels, LEAVE_LABELS[picking.leave]], start, picking.leave === "back" ? leaveRow : undefined);
@@ -145,12 +113,7 @@ async function askLeaving(picking: Picking, title: string, labels: string[], sta
 
 type AfterFailure = "key" | "provider" | "mode" | "use";
 
-// After a failed model list, the user decides. The first row is never the
-// model the pick started from, so Enter never spends money on a model the
-// user didn't pick. Enter another key comes first when the list played on the
-// API key, since the list is the request that tests the key. Use appears only
-// when that model can play in its own run mode, which may not be the one that
-// failed.
+// The first row is never from, so Enter never plays a model not picked.
 async function askAfterFailure(picking: Picking, offered: Offered[], onKey: boolean): Promise<AfterFailure | "leave" | "interrupted"> {
 	const { config, io, from: { mode, provider, id } } = picking;
 	const fromCanPlay = Object.keys(checkSetup(config, io.providers, picking.from)).length === 0;
@@ -166,9 +129,6 @@ async function askAfterFailure(picking: Picking, offered: Offered[], onKey: bool
 	return typeof row === "number" ? choices[row] : row;
 }
 
-// Asks for the run mode until the user picks one that a provider has, or
-// leaves. It starts on the mode given, as the other menus start on from. The
-// leaving row is last, after the modes.
 async function askRunMode(picking: Picking, from: RunMode): Promise<RunModeOption | "leave" | "interrupted"> {
 	const { config, io } = picking;
 	const options = setupOptions(config, io.providers);
@@ -197,9 +157,6 @@ export function pickModel(config: Config, io: PickerIo, { from = config.model, l
 	return pickRunMode({ config, io, from, leave });
 }
 
-// The Run mode menu is the first, so its leaving row is its way back. A menu
-// after it that goes back, or Pick another run mode, asks it again, on the
-// mode last chosen.
 async function pickRunMode(picking: Picking): Promise<PickResult> {
 	const { config, io } = picking;
 	let from = picking.from.mode;
@@ -228,12 +185,7 @@ async function pickRunMode(picking: Picking): Promise<PickResult> {
 	}
 }
 
-// Asks whether to keep the sign-in each time the browser opens for it,
-// starting on the saved answer, so the user can change it there. A plan that
-// is signed in already asks only while no answer is saved. An answer saves
-// before the sign-in, so a sign-in that fails still keeps it, and a sign-in
-// that doesn't ask saves nothing. With none saved, the question starts on No,
-// as the window's checkbox starts off.
+// With no answer saved, it starts on No, as the window's checkbox does.
 async function signInTo({ config, io }: Picking, provider: Provider, signedIn: boolean): Promise<{ ok: boolean } | typeof BACK | "interrupted"> {
 	const saved = config.keepPlanSignIn === true;
 	const asks = !signedIn || config.keepPlanSignIn === "";
@@ -254,12 +206,7 @@ async function signInTo({ config, io }: Picking, provider: Provider, signedIn: b
 	return io.signIn(provider);
 }
 
-// Asks for the provider in a run mode, then its model and effort, with the
-// providers as they are each time, since a sign-in or a key may have changed
-// them. A menu after the Provider menu that goes back asks it again, on the
-// provider last chosen, and goes back to the Run mode menu when the Provider
-// menu was skipped. After a failure, the user decides, and Enter another key
-// asks for the key of the provider that failed, with no Provider menu.
+// Read the providers each time: a sign-in or a key may have changed them.
 async function pickProvider(picking: Picking, runMode: RunMode): Promise<PickResult | typeof BACK> {
 	const { config, io } = picking;
 	let from = picking.from.provider;
@@ -268,9 +215,7 @@ async function pickProvider(picking: Picking, runMode: RunMode): Promise<PickRes
 	for (;;) {
 		const offered = offeredProviders(config, io.providers, runMode);
 		const names = offered.map(({ name }) => name);
-		// The menu shows even for one provider when it needs a sign-in or a
-		// key, so neither the browser nor the key question comes before the
-		// user asks.
+		// Shows for one provider too when it needs a sign-in or a key.
 		const asks = names.length !== 1 || !offered[0].ready;
 		const provider = again !== undefined ? again.provider : asks ? await askFor(io, "Provider", names, offered.map(({ label }) => label), from) : names[0];
 
@@ -317,17 +262,11 @@ async function pickProvider(picking: Picking, runMode: RunMode): Promise<PickRes
 	}
 }
 
-// The choice the pick started from, kept after a failure.
 function keptFrom({ from: { mode, provider, id, effort } }: Picking): PickResult {
 	return { result: "kept", choice: { mode, provider, id, effort } };
 }
 
-// Signs in to the provider when its mode has a sign-in, then asks for the
-// sign-in, the API key when it is missing, the model, and the effort. A
-// question after the Sign-in menu that goes back asks it again. Going back
-// from the first menu here passes the keep question, since the sign-in after
-// it has already run. again asks for the key of a sign-in that failed on it,
-// with no Sign-in menu.
+// Back from the first menu here passes the keep question; it already ran.
 async function pickSignedIn(picking: Picking, runMode: RunMode, { name: provider, mode, ready }: Offered, again?: KeyFailed): Promise<PickResult | typeof BACK | typeof FAILED | KeyFailed> {
 	const { config, io } = picking;
 	let rekey = again;
@@ -393,8 +332,6 @@ async function pickSignedIn(picking: Picking, runMode: RunMode, { name: provider
 	}
 }
 
-// Asks for the provider's API key until the control layer holds it, masked
-// as it is typed. Esc goes back, and a refusal asks again with its reason.
 async function askKey(io: PickerIo, provider: Provider): Promise<true | typeof BACK | "interrupted"> {
 	let warning: string | undefined;
 
@@ -415,12 +352,7 @@ async function askKey(io: PickerIo, provider: Provider): Promise<true | typeof B
 	}
 }
 
-// A mode that can play on a plan's own login or on the provider's API key asks
-// which, when both can be used: the plan when it is logged in, and the key
-// even when it is missing, since picking it asks for it. A mode without a
-// plan login has no sign-in, and plays on the key in API key mode, where
-// ready is the key's. asked says whether the Sign-in menu showed, so Esc can
-// come back to it.
+// asked says whether the Sign-in menu showed, so Esc can return to it.
 async function chooseSignIn(config: Config, io: PickerIo, runMode: RunMode, provider: Provider, login: PlanLogin | undefined, ready: boolean): Promise<SignedIn | typeof BACK | "interrupted"> {
 	if (login === undefined) {
 		const onKey = runMode === "api-key";
@@ -439,7 +371,7 @@ async function chooseSignIn(config: Config, io: PickerIo, runMode: RunMode, prov
 
 	const signedIn = ({ choice, ready: { ok } }: typeof options[number], asked: boolean): SignedIn => ({ ok: true, signIn: choice, asked, onKey: choice === "api-key", needsKey: !ok });
 
-	// Only one can be used here, so the reason is the other one's.
+	// Only one can be used, so the reason is the other one's.
 	if (usable.length === 1) {
 		io.debug("sign_in_skipped", `Skipped the Sign-in menu: ${notUsable[0]}`);
 
@@ -455,9 +387,7 @@ async function chooseSignIn(config: Config, io: PickerIo, runMode: RunMode, prov
 	return choice === BACK ? BACK : signedIn(usable.find((option) => option.choice === choice) as typeof options[number], true);
 }
 
-// Asks for the model and the effort from a provider's list. Esc in the Effort
-// menu asks for the model again, on the model last chosen. Applying the choice
-// warns about a model with no price, so the picker doesn't.
+// Applying warns about a model with no price, so the picker doesn't.
 async function pickFromList({ io, from }: Picking, picked: Pick<SetupChoice, "mode" | "provider" | "signIn">, models: ModelOption[]): Promise<PickResult | typeof BACK> {
 	const { provider } = picked;
 	const ids = models.map(({ id }) => id);
@@ -485,8 +415,6 @@ async function pickFromList({ io, from }: Picking, picked: Pick<SetupChoice, "mo
 	}
 }
 
-// Says why the saved choice can't play in its own run mode, which the bridge
-// uses without a terminal, or nothing when it can.
 export function savedModelWarning(config: Config, file: string, providers: ProviderDef[]): string | undefined {
 	const { mode, provider, id } = config.model;
 	const problems = Object.values(checkSetup(config, providers, config.model));

@@ -1,6 +1,4 @@
-// The text that a user pastes into an MCP client's settings to reach the
-// bridge's MCP server, in each file type and shape that clients read.
-// docs/design/core/mcp-server/configuration.md has the design.
+// MCP configurations: docs/design/core/mcp-server/configuration.md
 
 import YAML from "yaml";
 import { SERVER_NAME } from "./server.js";
@@ -29,10 +27,7 @@ const json = (value: unknown): string => JSON.stringify(value, undefined, 2);
 
 const yaml = (value: unknown): string => YAML.stringify(value).trimEnd();
 
-// One row for each shape, named for its keys and not for a client, grouped
-// by file type in the order a front end lists them. Within a file type, the
-// shape that the most clients read comes first.
-// docs/findings/mcp-client-configs.md has each client's shape.
+// In a file type, the shape most clients read comes first.
 const FILE_TYPES: { fileType: McpFileType; label: string; shapes: ShapeRow[] }[] = [
 	{
 		fileType: "json",
@@ -50,8 +45,7 @@ const FILE_TYPES: { fileType: McpFileType; label: string; shapes: ShapeRow[] }[]
 	{
 		fileType: "toml",
 		label: "TOML",
-		// A JSON string is a TOML basic string, and the server's name is a bare
-		// key.
+		// A JSON string is a TOML basic string, and the name is a bare key.
 		shapes: [{ shape: "mcp_servers", clients: ["Codex CLI"], write: (url) => `[mcp_servers.${SERVER_NAME}]\nurl = ${JSON.stringify(url)}` }],
 	},
 	{

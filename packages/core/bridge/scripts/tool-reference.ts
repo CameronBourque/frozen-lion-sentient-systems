@@ -1,6 +1,4 @@
-// Writes docs/reference/tools.md from the tools the MCP server lists. Run it
-// with `npm run tool-reference`. It needs no game, because listing the tools
-// calls none of them.
+// npm run tool-reference, with no game: docs/design/core/bridge/toolchain.md
 
 import { mkdir, writeFile } from "node:fs/promises";
 import { Logger } from "../src/log.js";
@@ -21,8 +19,7 @@ const client = await connectClient(createServer({
 const { tools } = await client.listTools();
 
 await mkdir(new URL(".", OUTPUT), { recursive: true });
-// The SDK types a schema as any JSON. The bridge's own zod schemas made these,
-// so they hold only the parts that FieldSchema names, or ones it skips.
+// Our zod schemas made these, so they hold only what FieldSchema names.
 await writeFile(OUTPUT, formatToolReference(tools as ToolListing[]));
 // Closes the server's side too.
 await client.close();

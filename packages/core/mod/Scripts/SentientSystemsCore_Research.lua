@@ -1,15 +1,8 @@
--- The game's calls for techs and for civics, which the choices, the trees, and
--- the actions share. Follows the research choosers and the tree screens.
+-- Research calls: docs/findings/choices/research.md
 
 include("SentientSystemsCore_Common")
 
--- Each kind by name, "tech" or "civic". Each reads from the player's store:
--- GetTechs for techs, and GetCulture for civics. Without the Tech and Civic
--- Shuffle mode, a store may have no IsTechRevealed or IsCivicRevealed, and
--- every row is revealed. path lists the indexes to research, in order, to reach
--- a row, and queue the indexes in the queue, the one in research first.
--- operation and parameter name the request the tree screen sends, as keys of
--- PlayerOperations. See SetCurrentNode in TechTree.lua, and in CivicsTree.lua.
+-- Without Tech and Civic Shuffle a store may lack IsTechRevealed.
 SENTIENTSYSTEMS_RESEARCH_KINDS = {
 	tech = {
 		name = "tech",
@@ -55,8 +48,7 @@ SENTIENTSYSTEMS_RESEARCH_KINDS = {
 			return strategicAI:GetTechRecommendations()
 		end,
 		hashField = "TechHash",
-		-- The game's function from TechAndCivicUnlockables.lua, read when it is
-		-- called, as the file may load later.
+		-- Read when called, as the file may load later.
 		unlocksFunction = function()
 			return GetUnlockablesForTech
 		end,

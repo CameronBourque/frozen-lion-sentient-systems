@@ -1,13 +1,10 @@
--- Plots. Fakes the map's plots and the plots of a city's tiles, with the rows
--- each one needs.
+-- Fakes the map's plots and the plots of a city's tiles.
 
 return function(env, world, ctx)
 	local AddRow, hashes, indexes, plots = ctx.AddRow, ctx.hashes, ctx.indexes, ctx.plots
 	local PlotIndex, MAP_WIDTH, YIELD_NAMES = ctx.PlotIndex, ctx.MAP_WIDTH, ctx.YIELD_NAMES
 	local plotCount = 0
 
-	-- The plots that cities own, by index, with the yield each gives for a
-	-- GameInfo.Yields index.
 	local tilePlots = {}
 
 	for _, player in pairs(world.players or {}) do
@@ -67,8 +64,7 @@ return function(env, world, ctx)
 		end,
 	}
 
-	-- The continents in use take an index and a type, and hidden when the
-	-- player has revealed none of their plots.
+	-- Hidden when the player has revealed none of their plots.
 	env.GameInfo.Continents = {}
 
 	local inUse = {}
@@ -139,8 +135,7 @@ return function(env, world, ctx)
 			GetResourceTypeHash = function()
 				return data.resource and hashes[data.resource] or 0
 			end,
-			-- The game returns -1 for no owner, district, improvement, or
-			-- route.
+			-- The game returns -1 for no owner, district, improvement, route.
 			GetOwner = function()
 				return data.owner or -1
 			end,

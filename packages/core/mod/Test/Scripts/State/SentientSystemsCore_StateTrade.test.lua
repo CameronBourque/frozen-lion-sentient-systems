@@ -12,8 +12,7 @@ local function City(id, name, x, y, extra)
 	return city
 end
 
--- A route from the city of the first player and ID to the second, with the
--- gold each end receives.
+-- A route between two players' cities, with each end's gold.
 local function Route(from, to, origin, destination)
 	return {
 		from = from,
@@ -23,8 +22,6 @@ local function Route(from, to, origin, destination)
 	}
 end
 
--- Returns the trade section JSON for player 0. Player 0 has two cities, player
--- 1 one and player 2 one, each with the routes given.
 local function TradeWith(routes, potential, extraTourism)
 	local env = Game.new()
 

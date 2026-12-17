@@ -1,10 +1,7 @@
--- The dedication choice, as the dedication popup offers it. Follows
--- OnGameEraChanged and CreateCommemoration in DedicationPopup.lua.
--- Shape: bridge/src/choices/dedications.ts.
+-- Dedications, as DedicationPopup.lua: docs/findings/choices/dedications.md
 
 SentientSystems_Include("SentientSystemsCore_Eras")
 
--- Returns the dedication choice. Returns nil with no dedication to make.
 function SentientSystems_GetDedicationChoices(player)
 	local pending = SentientSystems_GetPendingDedication(player)
 

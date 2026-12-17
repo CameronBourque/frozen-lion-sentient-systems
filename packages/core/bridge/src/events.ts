@@ -1,5 +1,4 @@
-// Turns the core mod's tagged lines into typed events.
-// docs/design/core/mod/lines.md has the format.
+// Line format: docs/design/core/mod/lines.md
 
 import type { LogFields, Logger } from "./log.js";
 import type { LogLevel } from "./log-levels.js";
@@ -7,38 +6,21 @@ import type { LogLevel } from "./log-levels.js";
 const TAG = "[SENTIENTSYSTEMS]";
 
 export type CoreEvent =
-	// again is true when the game starts a turn that already started, as it
-	// does when it cancels the end of the turn. A core mod before the game
-	// turn was in the line sends no turn.
+	// A core mod older than the turn in the line sends no turn.
 	| { type: "turn"; playerId: number; turn?: number; again: boolean }
-	// An AI's leader screen waits on an agent player outside its turn, and the
-	// AI turns wait for the answer.
 	| { type: "session"; playerId: number }
 	| { type: "version"; version: string }
 	| { type: "loaded"; context: string }
-	// The loading screen shows its button. Commands don't run until the click.
 	| { type: "load_ready" }
-	// The loading screen's button was clicked, by the player or the game, so
-	// commands run from now on.
 	| { type: "game_ready"; turn: number }
-	// The player exited to the main menu on this turn. The socket stays open.
 	| { type: "game_exit"; turn: number }
-	// A team won on this turn, with the victory's type and the IDs of the
-	// players on the winning team. The game pauses on its end screen.
 	| { type: "game_over"; turn: number; victory: string; winners: number[] }
-	// An agent player is out of the game on this turn, with the defeat's type.
 	| { type: "agent_defeated"; playerId: number; turn: number; defeat: string }
-	// A game option that slows an agent's turn is off, by its UserConfiguration
-	// key.
 	| { type: "option_off"; option: string }
-	// A game event showed the effect of the action whose watch has the token.
 	| { type: "action_done"; token: number }
-	// A Lua error that SentientSystems_CatchErrors caught in a core mod event
-	// handler.
 	| { type: "error"; handler: string; message: string; traceback?: string };
 
-// "untagged" is a line from the game or another mod. "invalid" is a tagged line
-// the bridge can't read, such as a kind from a newer core mod, with the reason.
+// "invalid" is a tagged line the bridge can't read, such as a newer kind.
 export type ParseResult =
 	| { result: "event"; event: CoreEvent }
 	| { result: "untagged" }
@@ -47,47 +29,31 @@ export type ParseResult =
 interface Kind {
 	name: string;
 	example: string;
-	// Returns the event, or the reason the arguments are wrong.
 	parse: (args: string[]) => CoreEvent | string;
 }
 
 const PLAYER_ID = /^\d+$/;
-// A game turn, from Game.GetCurrentGameTurn().
 const TURN = /^\d+$/;
-// A release version, with an optional suffix. A mod with no version prints
-// "nil".
+// A mod with no version prints "nil".
 const VERSION = /^\d+\.\d+\.\d+(-[\w.]+)?$/;
-// A Lua state's name, from ContextPtr:GetID().
 const CONTEXT = /^\w+$/;
-// A watch's token, from the core mod's counter.
 const TOKEN = /^\d+$/;
-// An event handler's name.
 const HANDLER = /^\w+$/;
-// A victory's or a defeat's type, from the game's Victories or Defeats table.
 const END_TYPE = /^[A-Z_]+$/;
-// A game option's key in UserConfiguration.
 const OPTION = /^\w+$/;
-// The escapes SentientSystems_CatchErrors writes, so an error with newlines
-// fits on one line: "\\" for a backslash, "\n" for a newline, and "\p" for a
-// percent sign, which the game's log would read as a printf format code.
+// \p is a percent sign, which the game's log reads as a printf code.
 const ESCAPE = /\\([\\np])/g;
 const ESCAPED = { n: "\n", p: "%", "\\": "\\" } as const;
-// The line the game's Lua puts between an error and its stack trace.
 const TRACEBACK = "\nstack traceback:\n";
-// The game's folder, in both the My Games folder and the install folder. A Lua
-// error's paths are cut to start here, so they're shorter and don't hold the
-// user's name. The name has no regex special characters, so the pattern below
-// uses it as it is.
+// Paths are cut to start here, so they hold no user name.
 const GAME_NAME = "Sid Meier's Civilization VI";
 const GAME_FOLDER = `${GAME_NAME}\\`;
-// A path from its drive to the game's folder. Each folder is one name and a
-// backslash, so the lazy match stops at the first game folder.
+// One name and a backslash per folder, so the lazy match stops at the first.
 const DRIVE = String.raw`[A-Za-z]:\\`;
 const FOLDER = String.raw`[^\\\n]*\\`;
 const GAME_PATH = new RegExp(String.raw`${DRIVE}(?:${FOLDER})*?${GAME_NAME}\\`, "g");
 
-// Reads "ERROR <handler> <message>". The message is the rest of the line,
-// spaces and tabs included.
+// The message is the rest of the line, spaces and tabs included.
 function parseError(args: string[]): CoreEvent | string {
 	const [handler = "", ...words] = args;
 	const text = words.join(" ")
@@ -105,8 +71,6 @@ function parseError(args: string[]): CoreEvent | string {
 		: { type: "error", handler, message: text.slice(0, split), traceback: text.slice(split + TRACEBACK.length) };
 }
 
-// "<playerID> <turn>", then "again" for a turn started again. An older core
-// mod sends no turn.
 function parseTurn(args: string[]): CoreEvent | string {
 	const again = args.at(-1) === "again";
 	const [player, turn, ...rest] = again ? args.slice(0, -1) : args;
@@ -118,7 +82,6 @@ function parseTurn(args: string[]): CoreEvent | string {
 	return { type: "turn", playerId: Number(player), ...(turn === undefined ? {} : { turn: Number(turn) }), again };
 }
 
-// "<turn> <victory> <playerID>...", with at least one winner.
 function parseGameOver(args: string[]): CoreEvent | string {
 	const [turn = "", victory = "", ...winners] = args;
 
@@ -210,18 +173,13 @@ const KINDS: Kind[] = [
 	},
 ];
 
-// The name and colon the tuner puts before a state's prints.
 const STATE_PREFIX = /^\w+: /;
 
-// Removes the state prefix from a line of the client's output events. Main
-// State's prints have no prefix, and neither do the later lines of a print with
-// a newline, so those come back unchanged.
+// Main State's prints and a print's later lines have no prefix.
 export function stripState(line: string): string {
 	return line.replace(STATE_PREFIX, "");
 }
 
-// What the bridge logs for an event: its level, its event name, a message, and
-// its fields.
 export interface EventLog {
 	level: LogLevel;
 	event: string;
@@ -229,17 +187,14 @@ export interface EventLog {
 	fields: LogFields;
 }
 
-// A log record's turn field, left out when the signal named no turn.
 export function turnField(turn: number | undefined): { turn?: number } {
 	return turn === undefined ? {} : { turn };
 }
 
-// "Player 0's turn 54", or "Player 0's turn" from an older core mod.
 export function turnName({ playerId, turn }: { playerId: number; turn?: number }): string {
 	return `Player ${playerId}'s turn${turn === undefined ? "" : ` ${turn}`}`;
 }
 
-// "player 0", or "players 0 and 1" for a team.
 function playersName(ids: number[]): string {
 	return ids.length === 1 ? `player ${ids[0]}` : `players ${ids.slice(0, -1).join(", ")} and ${ids.at(-1)}`;
 }
@@ -290,13 +245,11 @@ function describeEvent(event: CoreEvent): EventLog {
 				level: "error",
 				event: "core_error",
 				msg: `Lua error in ${event.handler}: ${event.message}`,
-				// A missing traceback stays out of the record.
 				fields: { handler: event.handler, message: event.message, ...(event.traceback === undefined ? {} : { traceback: event.traceback }) },
 			};
 	}
 }
 
-// Parses a line with no state prefix.
 export function parseLine(line: string): ParseResult {
 	if (line !== TAG && !line.startsWith(`${TAG} `)) {
 		return { result: "untagged" };
@@ -314,17 +267,12 @@ export function parseLine(line: string): ParseResult {
 	return typeof parsed === "string" ? { result: "invalid", reason: parsed } : { result: "event", event: parsed };
 }
 
-// chooseLogFile runs before the event is logged, so a handler that starts a
-// new log file puts the event's own line in the new file. onEvent runs after,
-// so what the bridge does about a line is logged after the line.
+// chooseLogFile runs first, so a new log file gets the event's own line.
 export interface LineHandlers {
 	chooseLogFile?: (event: CoreEvent) => void;
 	onEvent?: (event: CoreEvent) => void;
 }
 
-// Reads one line from the game, from an output event or from a command's
-// result. Logs the event and returns it, warns about a tagged line that doesn't
-// parse, and ignores an untagged line.
 export function readLine(line: string, logger: Logger, handlers: LineHandlers = {}): CoreEvent | undefined {
 	const parsed = parseLine(stripState(line));
 

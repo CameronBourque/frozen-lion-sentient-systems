@@ -1,6 +1,4 @@
-// The MCP tools that deal with other players: envoys, deals, leader screens,
-// war, and peace. Each description is written for the model.
-// docs/design/core/mod/actions/ has the actions.
+// Diplomacy tools: docs/design/core/mod/actions/README.md
 
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";

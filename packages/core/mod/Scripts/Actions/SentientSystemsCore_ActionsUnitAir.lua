@@ -1,6 +1,4 @@
--- The air unit orders that name a tile: rebase and deploy. The units file loads
--- this file after the tile orders runner. The calls are in
--- docs/findings/actions/.
+-- Air orders: docs/findings/actions/air-moves.md
 
 local function IsAirUnit(unit)
 	return GameInfo.Units[unit:GetUnitType()].Domain == "DOMAIN_AIR"

@@ -1,5 +1,4 @@
-// Tests for preset/start.ts: the host and the wait for GAME_READY, through the
-// fake game.
+// Tests: docs/findings/lua/front-end.md#auto-start
 
 import { beforeEach, expect, test, vi } from "vitest";
 import { Logger } from "../../src/log.js";

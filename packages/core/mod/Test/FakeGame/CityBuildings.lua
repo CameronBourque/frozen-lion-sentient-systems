@@ -1,13 +1,9 @@
--- A city's buildings. Fakes the buildings, great works, and pillaged state of
--- each district, with the GameInfo rows they need.
--- FakeGame/Maintenance.lua reads the wonder types it fills.
+-- Fakes each district's buildings, great works, and pillaged state.
 
 return function(env, world, ctx)
 	local AddRow, hashes, indexes, Layout = ctx.AddRow, ctx.hashes, ctx.indexes, ctx.Layout
 
-	-- GameInfo.GreatWork_YieldChanges() lists what each great work in a
-	-- building gives, from the building's greatWorks, each with type and
-	-- yields, a YieldTypes name to the amount.
+	-- What each great work in a building gives.
 	local greatWorkYields, wonderTypes = {}, {}
 	ctx.wonderTypes = wonderTypes
 

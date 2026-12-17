@@ -1,6 +1,4 @@
--- End-turn blockers. Fakes a player's blockers, in the game's order. Another
--- feature adds blocker types with ctx.AddBlockerType, so it must be registered
--- after this one.
+-- Fakes blockers; register before any feature that calls AddBlockerType.
 
 -- Some EndTurnBlockingTypes values, with their hashes from the game.
 local END_TURN_BLOCKING_TYPES = {
@@ -17,8 +15,7 @@ local END_TURN_BLOCKING_TYPES = {
 }
 
 return function(env, world, ctx)
-	-- Each Install gets its own copy, so a type added in one doesn't stay in
-	-- the next.
+	-- Each Install gets its own copy, so added types don't leak.
 	local types = {}
 
 	for name, hash in pairs(END_TURN_BLOCKING_TYPES) do

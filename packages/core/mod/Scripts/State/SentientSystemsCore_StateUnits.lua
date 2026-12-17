@@ -1,25 +1,18 @@
--- The units section: the player's own units, as the unit panel shows them.
--- Shape: bridge/src/state/units.ts.
+-- Units: docs/findings/state/unit-details.md
 
--- The X position of a unit that isn't on the map. civ6-mcp skips these units.
--- See docs/findings/game-api.md.
+-- Off-map units: docs/findings/game-api.md
 local OFF_MAP = -9999
 
--- Returns health as the game shows it: the most damage less the damage taken,
--- out of the most damage. The unit panel shows a unit's health this way, and
--- the city banner a garrison's and walls'. The cities and rivals sections use
--- it too.
+-- As the unit panel and city banner show health.
 function SentientSystems_GetHealth(maxDamage, damage)
 	return { value = maxDamage - damage, max = maxDamage }
 end
 
--- Returns whether the unit is on the map and alive. UnitFlagManager.lua skips a
--- unit that is dead or about to die. The rivals section uses it too.
+-- UnitFlagManager.lua skips a unit that is dead or about to die.
 function SentientSystems_IsUnitOnMap(unit)
 	return unit:GetX() ~= OFF_MAP and not unit:IsDead() and not unit:IsDelayedDeath()
 end
 
--- Returns the type of each promotion index in a list.
 local function PromotionTypes(indexes)
 	local types = {}
 
@@ -30,9 +23,7 @@ local function PromotionTypes(indexes)
 	return types
 end
 
--- Returns the promotions the unit can pick now, or an empty list. The unit
--- panel asks CanStartCommand for PROMOTE with results, and lists
--- UnitCommandResults.PROMOTIONS. See UnitPanel.lua.
+-- As UnitPanel.lua's PROMOTE check and UnitCommandResults.PROMOTIONS.
 local function GetAvailablePromotions(unit)
 	local canPromote, results = UnitManager.CanStartCommand(unit, UnitCommandTypes.PROMOTE, true, true)
 
@@ -43,8 +34,7 @@ local function GetAvailablePromotions(unit)
 	return PromotionTypes(results[UnitCommandResults.PROMOTIONS])
 end
 
--- Adds the unit's experience, its promotions, and the promotions it can pick
--- now to state. A unit with no experience gets none of them.
+-- A unit with no experience gets none of them.
 local function AddPromotions(unit, state)
 	local experience = unit:GetExperience()
 
@@ -57,8 +47,7 @@ local function AddPromotions(unit, state)
 	state.availablePromotions = GetAvailablePromotions(unit)
 end
 
--- The activities a unit reports, by the name the state gives. The unit list
--- shows sleep and skip turn as icons. See UnitPanel.lua, AddUnitToUnitList.
+-- As AddUnitToUnitList in UnitPanel.lua.
 local ACTIVITIES = {
 	{ type = "ACTIVITY_AWAKE", name = "awake" },
 	{ type = "ACTIVITY_SLEEP", name = "sleep" },
@@ -69,7 +58,6 @@ local ACTIVITIES = {
 	{ type = "ACTIVITY_OPERATION", name = "operation" },
 }
 
--- Returns what the unit is doing, or nil for NO_ACTIVITY.
 local function GetUnitActivity(unit)
 	local activity = UnitManager.GetActivityType(unit)
 
@@ -82,15 +70,12 @@ local function GetUnitActivity(unit)
 	return nil, activity
 end
 
--- Returns whether the unit can attack, as UnitInfo's combat values say. A
--- civilian reports one attack left too.
+-- A civilian reports one attack left too.
 local function CanAttack(unit)
 	return unit:GetCombat() > 0 or unit:GetRangedCombat() > 0 or unit:GetBombardCombat() > 0
 end
 
--- Adds what the unit is doing and its charges to state. The unit list marks a
--- unit as fortified when it isn't awake and has fortify turns, and the panel
--- shows a charge only above 0. See UnitPanel.lua.
+-- Fortified when not awake with fortify turns, as the unit list marks.
 local function AddActivity(unit, state)
 	local name, activity = GetUnitActivity(unit)
 
@@ -117,9 +102,7 @@ local function AddActivity(unit, state)
 	end
 end
 
--- Returns the type of the religion the unit belongs to, or nil. The unit flag
--- shows the religion of a unit with religious strength, for a religion above
--- 0. See UnitFlagManager.lua, UpdateReligion. The rivals section uses it too.
+-- As UpdateReligion in UnitFlagManager.lua.
 function SentientSystems_GetUnitReligion(unit)
 	local religion = unit:GetReligionType()
 
@@ -130,17 +113,14 @@ function SentientSystems_GetUnitReligion(unit)
 	return nil
 end
 
--- Returns the unit's religious strength, which decides a religious attack, or
--- nil at 0. The panel shows it only above 0. See UnitPanel.lua. The rivals
--- section uses it too.
+-- Nil at 0, as UnitPanel.lua shows it only above 0.
 function SentientSystems_GetReligiousStrength(unit)
 	local strength = unit:GetReligiousStrength()
 
 	return strength > 0 and strength or nil
 end
 
--- Adds the unit's religion, its religious strength, and its spread and heal
--- charges to state. The panel shows a charge only above 0. See UnitPanel.lua.
+-- The panel shows a charge only above 0.
 local function AddReligion(unit, state)
 	state.religion = SentientSystems_GetUnitReligion(unit)
 	state.religiousStrength = SentientSystems_GetReligiousStrength(unit)
@@ -154,9 +134,7 @@ local function AddReligion(unit, state)
 	end
 end
 
--- Adds a great person's class, individual, and action charges to state. A unit
--- that isn't a great person has a class that GameInfo doesn't know. The panel
--- reads the charges from the great person. See UnitPanel.lua.
+-- A non-great-person's class is one GameInfo doesn't know.
 local function AddGreatPerson(unit, state)
 	local person = unit:GetGreatPerson()
 
@@ -173,7 +151,6 @@ local function AddGreatPerson(unit, state)
 	}
 end
 
--- Adds the tile of the unit's queued move, if it has one.
 local function AddDestination(unit, state)
 	local destination = UnitManager.GetQueuedDestination(unit)
 
@@ -184,8 +161,7 @@ local function AddDestination(unit, state)
 	end
 end
 
--- Returns one unit's row of the units section. An action's changes use it
--- too. See docs/design/core/mod/actions/changes.md.
+-- An action's changes use it too.
 function SentientSystems_GetUnitState(unit)
 	local state = {
 		id = unit:GetID(),

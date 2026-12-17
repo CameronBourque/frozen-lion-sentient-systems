@@ -1,12 +1,8 @@
-// The schema for the victories section of the state: how close each major
-// player is to each victory. How each tab was checked:
-// docs/findings/state/victories/.
+// Schema: docs/findings/state/victories/README.md
 
 import { z } from "zod";
 
-// A player that has been met has player and progress, and the keys of the
-// victory's tooltip. One that has not been met has unmet and no ID. Both have
-// the keys that the victory's own tab shows for every player.
+// A met player has an ID and progress; an unmet one has unmet.
 const entry = <M extends z.ZodRawShape, E extends z.ZodRawShape>(met: M, every: E) =>
 	z.union([
 		z.object({ unmet: z.literal(true), ...every }),
@@ -32,9 +28,7 @@ const STAGE = z.object({
 	),
 });
 
-// Each list has one entry for each player, ranked by progress and then the two
-// numbers of the icon's tooltip, best first. Teams aren't grouped. Numbers
-// other than progress are rounded to the nearest tenth.
+// Ranked best first; numbers but progress round to the nearest tenth.
 export const VICTORIES = z.object({
 	science: z.array(entry({
 		techs: z.number(),

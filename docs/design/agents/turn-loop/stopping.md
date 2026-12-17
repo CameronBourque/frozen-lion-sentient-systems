@@ -24,7 +24,7 @@ The bridge stops a run in these ways:
 
   `src/agents/spend.ts` adds each call's input and output tokens, and its cost at `model.price`, to the turn's total and the session's. The loop checks the totals after each model call, so a limit is reached at or above its value, and the last call can go past it. The reply's tool calls don't run.
 
-  When a call reaches a session limit and a turn limit at once, the session limit wins, because a forced end turn would only start the next turn. The turn logs `turn_stopped` with `stopRun`, and the run stops.
+  When a call reaches a session limit and a turn limit at once, the session limit wins, because a forced end turn would only start the next turn. The turn logs `turn_stopped`, and the run stops.
 
   A [plan's usage limit](../../core/run-modes/subscription-token.md) stops the run the same way, because every later call fails until the plan resets.
 - **A stopped turn.** Any turn that stops without an end turn, or throws, stops the run too, such as a failed model call or a state that can't be read.
@@ -50,7 +50,7 @@ The limits start at `-1`, so there is no limit until you set one. When a setup i
 
 A pause keeps the run, where a stop ends it. The run's spend and its turn count carry on after the resume.
 
-`runPause` in `src/agents/pause.ts` makes the run's pause. The [control layer](../../core/bridge-window/control/README.md) holds its switch, and each turn of the run reads it through the loop context.
+`src/agents/pause.ts` makes the run's pause. The [control layer](../../core/bridge-window/control/README.md) holds its switch, and each turn of the run reads it through the loop context.
 
 The control layer's `pause()` turns it on and its `resume()` turns it off, and the phase shows `paused` between them. A stop turns it off once the turns end, so the next run starts unpaused.
 
@@ -78,7 +78,7 @@ The [turn clock](failure-handling.md) stands still too, so the time in a pause n
 | Ctrl+C while a run stops exits with code 1 | It may cut off a Lua command, so a script that starts the bridge can tell it apart from a clean stop |
 | The session spending limit counts one session of the bridge, not one game | A game outlives restarts, so a total per game needs stored totals. Each call's cost is already in the log. [core/bridge-window/control/limits.md](../../core/bridge-window/control/limits.md#decisions) says why the count spans runs |
 | Spending limits in tokens, dollars, or both, with no limit to start | Users pay in dollars, but neither the AI SDK nor the providers' model lists give a price, so a dollar limit needs a price that the user enters. A token limit needs nothing |
-| `-1` means no spending limit, not a blank string | A user who quotes a limit gets an error that says to drop the quotes. A blank string would make a quoted number look valid. Every check goes through `reachesLimit` in `src/unset.ts`, which skips `-1` |
+| `-1` means no spending limit, not a blank string | A user who quotes a limit gets an error that says to drop the quotes. A blank string would make a quoted number look valid. Every check goes through `src/unset.ts`, which skips `-1` |
 | The loop checks the spend after each model call, not before | A call's tokens are known only once it answers, so a run can go past its limit by at most one call |
 | A reply at a spending limit runs none of its tool calls | The limit means the agent should stop acting. The forced end turn or the stop ends the turn the same way whatever the reply held |
 | Every stopped turn stops the run | The game waits on the agent, and nothing but a new start's resync would play the turn again. The `stopped` line and the status show the problem at once, where a run waiting for a turn signal hides it |

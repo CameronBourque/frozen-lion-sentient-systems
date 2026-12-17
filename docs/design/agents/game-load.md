@@ -18,7 +18,7 @@ The game stops answering a while before a load's `GAME_READY`, such as while its
 
 In one live run, 7 model calls went to a game that didn't answer, before the cancel came.
 
-After each failed tool call, `waitForGame` in `src/agents/game-wait.ts` sends the core mod an empty command. Any answer, even a Lua error, shows the game is there, and the turn goes on.
+After each failed tool call, `src/agents/game-wait.ts` sends the core mod an empty command. Any answer, even a Lua error, shows the game is there, and the turn goes on.
 
 With no answer, the turn logs `game_silent`, checks again every 2 s, and logs `game_answers` when the game is back. The model sees the failed call as before.
 

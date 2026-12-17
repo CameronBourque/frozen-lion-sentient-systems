@@ -1,12 +1,9 @@
--- A player's units. Fakes each unit's position, health, experience,
--- promotions, abilities, and formation, with their GameInfo rows and the
--- promotion command. FakeGame/Maintenance.lua names and hashes the unit rows.
+-- Fakes units, their rows, and the promotion command.
 
 return function(env, world, ctx)
 	local indexes, AddRow = ctx.indexes, ctx.AddRow
 
-	-- The MilitaryFormationTypes values. The tests don't depend on the game's
-	-- numbers.
+	-- The tests don't depend on the game's numbers.
 	local MILITARY_FORMATION_TYPES = { STANDARD_MILITARY_FORMATION = 0, CORPS_MILITARY_FORMATION = 1, ARMY_MILITARY_FORMATION = 2 }
 
 	env.MilitaryFormationTypes = MILITARY_FORMATION_TYPES
@@ -73,8 +70,6 @@ return function(env, world, ctx)
 		-- Whether other players' IsUnitVisible hides the unit.
 		unit.hidden = data.hidden == true
 
-		-- The UI lists a unit's active abilities by index, from the types in
-		-- abilities.
 		function unit.GetAbility()
 			return {
 				GetAbilities = function()

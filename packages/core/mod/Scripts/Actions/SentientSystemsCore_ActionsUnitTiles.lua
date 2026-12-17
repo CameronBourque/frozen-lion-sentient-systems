@@ -1,15 +1,10 @@
--- The unit orders that act on the unit's own tile: found city, improve,
--- pillage, of an improvement or a road, excavate, and a rock band's concert.
--- Uses the stances file's helpers. The calls are in docs/findings/actions/.
+-- Tile orders: docs/findings/actions/unit-orders/tile-orders.md
 
--- Returns whether the player has revealed the tile. A city on a revealed tile
--- shows its banner, so the player knows it.
+-- A city on a revealed tile shows its banner, so the player knows it.
 local function KnowsTile(playerID, x, y)
 	return PlayersVisibility[playerID]:IsRevealed(x, y)
 end
 
--- Returns the name of a city within the game's minimum range of the tile that
--- the player knows, or nil. A city can't be founded that close to another.
 local function FindCityInRange(playerID, x, y)
 	for _, player in ipairs(PlayerManager.GetAlive()) do
 		for _, city in player:GetCities():Members() do
@@ -24,8 +19,7 @@ local function FindCityInRange(playerID, x, y)
 	return nil
 end
 
--- Returns why the settler can't found a city on its tile, or nil when nothing
--- here explains it. The game gives no reasons for the check.
+-- The game gives no reasons for the check.
 local function GetFoundCityHint(unit)
 	local playerID = unit:GetOwner()
 	local plot = Map.GetPlot(unit:GetX(), unit:GetY())
@@ -52,9 +46,7 @@ local function GetFoundCityHint(unit)
 	return nil
 end
 
--- Returns why the unit can't pillage its tile, or nil when nothing here
--- explains it. The game gives no reasons for the check. The tile has an
--- improvement, a road, or both to pillage.
+-- The game gives no reasons for the check.
 local function GetPillageHint(unit)
 	local playerID = unit:GetOwner()
 	local plot = Map.GetPlot(unit:GetX(), unit:GetY())
@@ -65,8 +57,7 @@ local function GetPillageHint(unit)
 		return "The unit has no moves left."
 	end
 
-	-- A unit with an ability for it pillages for less, which the game's check
-	-- allows, so this only explains a refusal.
+	-- Some units pillage for less, so this only explains a refusal.
 	if unit:GetMovesRemaining() < GlobalParameters.PILLAGE_MOVEMENT_COST then
 		return "Pillaging takes " .. GlobalParameters.PILLAGE_MOVEMENT_COST .. " moves, and the unit has " .. unit:GetMovesRemaining() .. "."
 	end
@@ -86,9 +77,7 @@ local function GetPillageHint(unit)
 	return nil
 end
 
--- Returns the improvements the unit can build on its tile now, each with its
--- index and type. The panel lists the improvements of one check and then checks
--- each one for real.
+-- The panel lists one check's improvements, then checks each for real.
 local function GetImprovements(unit, parameters)
 	local canEver, results = UnitManager.CanStartOperation(unit, UnitOperationTypes.BUILD_IMPROVEMENT, nil, parameters, true)
 	local improvements = {}
@@ -106,8 +95,6 @@ local function GetImprovements(unit, parameters)
 	return improvements
 end
 
--- Whether a kind of unit has build charges, which makes it a builder. The job
--- orders use this too.
 function SentientSystems_IsBuilder(row)
 	return row.BuildCharges > 0
 end
@@ -136,8 +123,6 @@ local function GetImproveFailure(unit, improvementType, improvements)
 	end)
 end
 
--- Requests the improvement of that type on the unit's tile, or returns why the
--- unit can't build it.
 local function Improve(unit, improvementType)
 	local parameters = SentientSystems_GetTileParams(UnitOperationTypes, unit:GetX(), unit:GetY())
 	local improvements = GetImprovements(unit, parameters)
@@ -154,8 +139,7 @@ local function Improve(unit, improvementType)
 	return GetImproveFailure(unit, improvementType, improvements)
 end
 
--- UnitRemovedFromMap fires after the new city's events, so the city is there
--- to read when the watch ends.
+-- UnitRemovedFromMap fires after the new city's events, so it's there.
 SentientSystems_AddUnitAction("found_city", function(_, unit)
 	return SentientSystems_DoOperation(unit, "found_city", "UNITOPERATION_FOUND_CITY", {
 		kind = function(row)
@@ -165,10 +149,7 @@ SentientSystems_AddUnitAction("found_city", function(_, unit)
 	})
 end, "UnitRemovedFromMap")
 
--- Pillage takes the tile's improvement or district, and when the game won't
--- but a road is there to take, it pillages the road. UnitPanel.lua lists them
--- as two orders, "Pillage" and "Pillage Road". A tile with both takes two
--- orders, the improvement first.
+-- As UnitPanel.lua's Pillage and Pillage Road: improvement, then road.
 SentientSystems_AddUnitAction("pillage", function(_, unit)
 	local options = {
 		kind = SentientSystems_CanPillage,
@@ -195,11 +176,9 @@ SentientSystems_AddUnitAction("improve", function(_, unit, _, _, type)
 	return Improve(unit, type)
 end)
 
--- The resources an archaeologist digs up.
 local DIG_SITES = { RESOURCE_ANTIQUITY_SITE = true, RESOURCE_SHIPWRECK = true }
 
--- Returns why the unit can't excavate its tile, or nil when nothing here
--- explains it. The game gives no reasons for the check.
+-- The game gives no reasons for the check.
 local function GetExcavateHint(unit)
 	local resource = Map.GetPlot(unit:GetX(), unit:GetY()):GetResourceType()
 
@@ -214,8 +193,7 @@ local function GetExcavateHint(unit)
 	return nil
 end
 
--- An archaeologist's dig, which takes the site at once. The game then waits on
--- the artifacts choice. See docs/findings/actions/unit-orders/tile-orders.md.
+-- The game then waits on the artifacts choice.
 SentientSystems_AddUnitAction("excavate", function(_, unit)
 	return SentientSystems_DoOperation(unit, "excavate", "UNITOPERATION_EXCAVATE", {
 		kind = function(row)
@@ -225,8 +203,7 @@ SentientSystems_AddUnitAction("excavate", function(_, unit)
 	})
 end)
 
--- A rock band's concert, in Gathering Storm. UnitOperationTypes has no
--- TOURISM_BOMB, so DoOperation's hash from GameInfo is the one that works.
+-- UnitOperationTypes has no TOURISM_BOMB, so use GameInfo's hash.
 SentientSystems_AddUnitAction("concert", function(_, unit)
 	if not SentientSystems_HasExpansion2() then
 		return "Rock bands need Gathering Storm."

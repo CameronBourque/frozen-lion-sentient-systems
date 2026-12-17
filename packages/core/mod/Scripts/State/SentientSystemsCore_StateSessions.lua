@@ -1,10 +1,7 @@
--- The sessions section: the leader screens other players have opened with the
--- player, other than deals, as DiplomacyActionView.lua shows them.
--- Shape: bridge/src/state/sessions.ts.
+-- Sessions, as DiplomacyActionView.lua: docs/findings/state/diplomacy.md
 
 SentientSystems_Include("SentientSystemsCore_StateProposals")
 
--- The text for a disabled option whose check gives an empty list of reasons.
 local NO_REASON = "The game gives no reason."
 
 local function GetSortedSelections(selections)
@@ -21,9 +18,7 @@ local function GetSortedSelections(selections)
 	return sorted
 end
 
--- Returns whether the leader screen shows the option, and why it is disabled,
--- as DiplomacySupport_RemoveInvalidSelections in DiplomacyStatementSupport.lua
--- decides. It drops an invalid option the check gives no reasons for.
+-- As DiplomacySupport_RemoveInvalidSelections, less reasonless options.
 local function GetOptionStatus(player, otherID, selection)
 	if selection.DiplomaticActionType == nil then
 		return true, nil
@@ -65,8 +60,6 @@ local function GetOptions(player, otherID, selections)
 	return options
 end
 
--- Returns the entry of a session whose statement the core mod saw, or nil for
--- a deal.
 local function GetStatementEntry(player, otherID, statement)
 	local typeName = DiplomacyManager.GetKeyName(statement.StatementType)
 	local subTypeName = DiplomacyManager.GetKeyName(statement.StatementSubType)
@@ -90,10 +83,7 @@ local function GetStatementEntry(player, otherID, statement)
 	return entry
 end
 
--- Returns the entry of the session the other player has open with the player,
--- and its ID, or nil for none, for a deal, and for a session the player
--- started that has no answer yet. The session response action checks an
--- answer against it. See docs/findings/actions/first-meetings.md.
+-- One the player started: docs/findings/actions/first-meetings.md
 function SentientSystems_GetSessionEntry(player, otherID)
 	local playerID = player:GetID()
 	local statement, sessionID = SentientSystems_GetOpenStatement(playerID, otherID)
@@ -109,9 +99,7 @@ function SentientSystems_GetSessionEntry(player, otherID)
 		return nil
 	end
 
-	-- A queued session looks open to every call. With a statement up, the
-	-- others wait behind it. With none, as when the game loads with a session
-	-- open, the core mod missed it, and the agent can still close it.
+	-- With no statement up, the mod missed it, and the agent can close it.
 	if SentientSystems_HasOpenStatement(playerID) then
 		return { from = otherID, queued = true }, sessionID
 	end
@@ -119,7 +107,6 @@ function SentientSystems_GetSessionEntry(player, otherID)
 	return { from = otherID, unknown = true }, sessionID
 end
 
--- Returns the open sessions, one for each other player, in ID order.
 function SentientSystems_GetSessionState(player)
 	local list = {}
 

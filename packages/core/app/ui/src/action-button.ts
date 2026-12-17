@@ -1,6 +1,4 @@
-// A button for a control call, which is on while its action in the status
-// acts, and off with the action's reason as its title the rest of the time.
-// docs/design/core/bridge-window/page/header.md has the design.
+// Action buttons: docs/design/core/bridge-window/page/header.md
 
 import type { Action } from "../../../bridge/src/control/actions.js";
 
@@ -9,8 +7,7 @@ interface ActionButton {
 	setAction(action: Action): void;
 }
 
-// The button is off until the first status sets it. The caller adds what a
-// click does, since only some buttons post their call.
+// The caller adds what a click does, since only some buttons post.
 export function actionButton(document: Document, label: string): ActionButton {
 	const button = document.createElement("button");
 

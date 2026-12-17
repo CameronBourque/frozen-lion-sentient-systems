@@ -1,6 +1,4 @@
-// Reads the trade routes one of the player's cities could start, as the Trade
-// Overview's Available Routes tab lists them, through the stash. The core mod
-// builds it in SentientSystemsCore_ChoicesTradeRoutes.lua.
+// One city's available routes: docs/findings/state/trade.md
 
 import { z } from "zod";
 import { CITY_REF, ROUTE_END } from "../schemas.js";

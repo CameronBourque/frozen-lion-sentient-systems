@@ -1,5 +1,4 @@
-// Tests for src/bridge.rs. It loads this file as its tests module, so the
-// tests reach its private functions.
+// src/bridge.rs loads this as its tests module, to reach private functions.
 
 use super::*;
 

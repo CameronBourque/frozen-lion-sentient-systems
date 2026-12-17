@@ -1,6 +1,4 @@
-// Serves the MCP server over Streamable HTTP while the connection is MCP, so
-// Claude Code and the MCP Inspector share the bridge's one tuner connection.
-// docs/design/core/mcp-server/transports.md has the design.
+// MCP over HTTP: docs/design/core/mcp-server/transports.md
 
 import { createServer as createHttpServer } from "node:http";
 import type { AddressInfo } from "node:net";
@@ -22,16 +20,13 @@ export type McpHttpResult =
 	| { ok: true; http: McpHttp }
 	| { ok: false; reason: string };
 
-// Starts the HTTP server on a port, or on a free one for port 0. If the port
-// can't be used, warns and returns the reason, and the bridge keeps running
-// without it.
+// A port that can't be used warns, and the bridge runs on without it.
 export function startMcpHttp(port: number, context: ToolContext): Promise<McpHttpResult> {
 	const { logger } = context;
 	const onerror = (error: Error): void => logger.warn("mcp_request_failed", `An MCP request failed: ${error.message}`, { reason: error.message });
 	const mcp = createMcpHandler(() => createServer(context), { onerror });
 	const handle = toNodeHandler(mcp, { onerror });
-	// The Host and Origin checks stop a web page from reaching the tools
-	// through DNS rebinding.
+	// The Host and Origin checks stop DNS rebinding.
 	const validateHost = localhostHostValidation();
 	const validateOrigin = localhostOriginValidation();
 	const server = createHttpServer((req, res) => {

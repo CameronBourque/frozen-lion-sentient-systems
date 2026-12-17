@@ -1,5 +1,4 @@
--- A city's districts. Fakes each district's yields, adjacency, and defense, and
--- the player's district lookup by city ID.
+-- Fakes each district's yields, adjacency, and defense.
 
 return function(env, world, ctx)
 	local indexes, YIELD_NAMES, List, Layout = ctx.indexes, ctx.YIELD_NAMES, ctx.List, ctx.Layout
@@ -44,8 +43,7 @@ return function(env, world, ctx)
 
 		local districtList = List(districts)
 
-		-- The city's district list also answers for a district type, by its
-		-- GameInfo index.
+		-- The district list also answers for a type, by GameInfo index.
 		function districtList.HasDistrict(_, index)
 			return placed[index] ~= nil
 		end
@@ -66,8 +64,7 @@ return function(env, world, ctx)
 			return data.capital == true
 		end
 
-		-- The city center district, which the fake player's
-		-- GetDistricts():FindID returns by the city's ID.
+		-- Found by the city's ID through the player's GetDistricts.
 		city.center = {
 			GetDefenseStrength = function()
 				return defense.strength or 0

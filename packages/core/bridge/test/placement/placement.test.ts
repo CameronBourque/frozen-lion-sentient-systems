@@ -1,5 +1,4 @@
-// Tests for placement.ts, against the fake game. The stash's failures are
-// tested in state.test.ts, through readState.
+// Tests: docs/design/core/bridge/reads.md
 
 import { beforeEach, describe, expect, test } from "vitest";
 import { readPlacement } from "../../src/placement/placement.js";
@@ -8,8 +7,7 @@ import { type CommandResult, type FakeGame, startGame } from "../tuner/fake-game
 
 const STASH = "SentientSystems_Stash(SentientSystems_GetPlacement(0, 65536, \"DISTRICT_CAMPUS\"))";
 
-// The smallest placement the schema accepts. The schemas are checked in
-// contract.test.ts.
+// The smallest placement the schema accepts.
 const PLACEMENT = { tiles: [{ x: 17, y: 13 }], purchaseTiles: [] };
 const JSON_TEXT = JSON.stringify(PLACEMENT);
 
@@ -21,8 +19,7 @@ describe("readPlacement", () => {
 		({ game, client } = await startGame());
 	});
 
-	// Answers each command with the result given for it. Other Lua prints
-	// nothing.
+	// Other Lua prints nothing.
 	function answer(results: Record<string, CommandResult | undefined>): void {
 		game.onCommand = (_stateIndex, lua) => (lua in results ? results[lua] : {});
 	}

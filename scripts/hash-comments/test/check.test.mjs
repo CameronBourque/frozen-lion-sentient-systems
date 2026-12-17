@@ -1,4 +1,4 @@
-// Tests for check.mjs: the doc path rule runs on yml comments only.
+// Tests for check.mjs.
 
 import { describe, expect, test } from "vitest";
 import { checkComments } from "../src/check.mjs";
@@ -23,13 +23,17 @@ describe("checkComments", () => {
 	});
 
 	test("lets through a path that exists and a planned path", () => {
-		const text = "# see docs/findings/game-api.md.\n# and docs/reference/tools.md*\n";
+		const text = "# see docs/findings/game-api.md.\non: push\n# and docs/reference/tools.md*\n";
 
 		expect(checkComments({ "a.yml": text }, docs)).toEqual({ lines: [], exitCode: 0 });
 	});
 
 	test("skips a path that isn't in a comment", () => {
 		expect(checkComments({ "a.yml": "path: docs/findings/old.md\nurl: a#docs/findings/old.md\n" }, docs).lines).toEqual([]);
+	});
+
+	test("names the first line of a comment block over one line", () => {
+		expect(checkComments({ "a.yml": "on: push\n# one\n# two\n" }, docs).lines).toEqual(["a.yml:2: comment block is 2 lines, over 1"]);
 	});
 
 	test("checks every file", () => {
