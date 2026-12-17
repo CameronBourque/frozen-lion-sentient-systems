@@ -1,4 +1,4 @@
-// Run statuses for the tests of what the front ends show.
+// Tests: docs/design/core/bridge-window/control/status-summary.md
 
 import { actionsFor } from "../../src/control/actions.js";
 import type { LimitsStatus } from "../../src/control/limits.js";
@@ -12,8 +12,7 @@ export function limitsWith(values: Partial<LimitsStatus["values"]>, counted: Par
 	return { values: { ...NO_LIMITS, ...values }, counted: { ...NOTHING_COUNTED, ...counted }, overrides };
 }
 
-// A run of model-a on turn 42, with no limits and nothing spent, the actions
-// of its session and phase, and the default log level.
+// model-a on turn 42, with no limits, nothing spent, and its actions.
 export function runStatus(changes: Partial<RunStatus> = {}): RunStatus {
 	const { session = "ready", connection = "agent", phase = "running", setup = "applied", signIn = { state: "none" } } = changes;
 

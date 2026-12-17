@@ -1,5 +1,4 @@
-// Starts and closes the MCP server as the connection switches, and reports
-// its state. docs/design/core/bridge-window/control/session.md has the design.
+// docs/design/core/bridge-window/control/session.md#mcp-server-state
 
 import { type McpConfiguration, mcpConfigurations } from "../mcp/configuration.js";
 import type { ToolContext } from "../mcp/context.js";
@@ -13,8 +12,6 @@ export type McpServerState =
 
 export type StartMcp = (port: number, context: ToolContext) => Promise<McpHttpResult>;
 
-// onChange is called on each change of the state. start and close return
-// once their step has run.
 export interface McpServer {
 	state: () => McpServerState;
 	start: () => Promise<void>;
@@ -24,11 +21,9 @@ export interface McpServer {
 export function mcpServer(port: number, toolContext: ToolContext, onChange: () => void, startMcp: StartMcp = startMcpHttp): McpServer {
 	let state: McpServerState = { state: "off" };
 	let http: McpHttp | undefined;
-	// Each start and close runs after the one before, so a close frees the
-	// port before the next start listens on it.
+	// Each step runs after the last, so a close frees the port first.
 	let steps = Promise.resolve();
-	// Counts the calls. A step whose call is no longer the last changes no
-	// state, so a quick switch away and back shows only the last call's.
+	// A step whose call is no longer the last changes no state.
 	let calls = 0;
 
 	const setState = (next: McpServerState): void => {
@@ -36,7 +31,6 @@ export function mcpServer(port: number, toolContext: ToolContext, onChange: () =
 		onChange();
 	};
 
-	// A step that throws warns, and the steps after it still run.
 	const queue = (step: () => Promise<void>): Promise<void> => {
 		steps = steps.then(step).catch((error: unknown) => {
 			toolContext.logger.warn("mcp_failed", `The MCP server failed: ${String(error)}`, { reason: String(error) });
@@ -50,8 +44,6 @@ export function mcpServer(port: number, toolContext: ToolContext, onChange: () =
 		http = undefined;
 	};
 
-	// A start whose call was overtaken starts nothing. One overtaken while it
-	// listens leaves the server to the close that overtook it.
 	const start = (): Promise<void> => {
 		const call = ++calls;
 

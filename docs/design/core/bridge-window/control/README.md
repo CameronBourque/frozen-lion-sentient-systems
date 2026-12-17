@@ -36,7 +36,8 @@ The control layer has these calls:
 - `stop()`, which stops the run as the stop key does, also while it is paused, and resolves once the run has stopped,
 - `setLimits(limits, { save })`, which checks and applies the turn count and the [spending limits](../../../agents/turn-loop/stopping.md), and saves them to the config file with `save`, and `useConfigValue(name)`, which removes a limit's override, as [limits.md](limits.md) describes,
 - `setApiKey(provider, key)`, which holds a key for the session until a saved setup with its provider writes it to the [config file](../../bridge/settings.md), as the [API key](setup.md#api-key) describes,
-- `quit()`, which stops the run and exits the bridge.
+- `quit()`, which stops the run and exits the bridge,
+- `onStatus(listener)`, which sends each status change until the call it returns stops it, and `onEvent(event)`, which passes the core mod's events to the run's turns.
 
 `createControl` takes `exit`, which closes the bridge, and `exitAfterStop`, which exits it once any run stops. `quit()` and `exitAfterStop` exit it only once between them.
 

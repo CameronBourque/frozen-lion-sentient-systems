@@ -1,6 +1,4 @@
-// The limits for one session, held in memory over the config file's values,
-// and what the session has counted toward them since the bridge started.
-// docs/design/core/bridge-window/control/limits.md has the design.
+// Session limits: docs/design/core/bridge-window/control/limits.md
 
 import { z } from "zod";
 import { SPEND_LIMIT_NAMES, type Spend, noSpend } from "../agents/spend.js";
@@ -9,51 +7,38 @@ import { describeIssues } from "../errors.js";
 import { UNSET, reachesLimit } from "../unset.js";
 import type { ControlResult } from "./actions.js";
 
-// The limits that the window and the console set, in the order they show
-// them. The others hold for every session the config file starts.
 export const LIMIT_NAMES = ["turnsPerSession", ...SPEND_LIMIT_NAMES] as const;
 
 export type LimitName = typeof LIMIT_NAMES[number];
 
 export type LimitChanges = Partial<Pick<Limits, LimitName>>;
 
-// The limits that count over the session rather than one turn.
 export type SessionLimit = "turnsPerSession" | "tokensPerSession" | "costPerSession";
 
 const SESSION_LIMITS: SessionLimit[] = ["turnsPerSession", "tokensPerSession", "costPerSession"];
 
-// values holds each limit that applies, -1 for none. A session limit's value is
-// the count it stops at, which is its counted value when it took effect plus
-// the value set, so 3 turns set after 5 reads 5 of 8.
 export interface LimitsStatus {
 	values: Record<LimitName, number>;
 	counted: Record<SessionLimit, number>;
 	overrides: LimitName[];
 }
 
-// spend is the session's, which the agent loop adds each model call to.
 export interface SessionLimits {
 	limits: () => Limits;
 	spend: Spend;
 	setLimits: (changes: LimitChanges) => ControlResult;
-	// The config file now holds these values, so they are the config values
-	// and no longer overrides. Each keeps counting from when it was set.
 	saved: (changes: LimitChanges) => void;
 	useConfigValue: (name: LimitName) => void;
-	// Returns why the session stops once the ended turns reach the turn count.
 	turnEnded: () => string | undefined;
-	// Why no run may start, while a session limit is reached.
 	reached: () => string | undefined;
 	status: () => LimitsStatus;
 }
 
-// Nested under limits, so a refused value gets the message the config file
-// gets for it.
+// Nested under limits, so a refused value gets the config file's message.
 const CHANGES = z.strictObject({
 	limits: LIMITS.pick(Object.fromEntries(LIMIT_NAMES.map((name) => [name, true])) as Record<LimitName, true>),
 });
 
-// How each session limit reads once the session reaches it.
 const REACHED_TEXT: Record<SessionLimit, (limit: number) => string> = {
 	turnsPerSession: (limit) => `The session played its turn count of ${limit}`,
 	tokensPerSession: (limit) => `The session reached its token limit of ${limit}`,
@@ -64,10 +49,7 @@ function isSessionLimit(name: LimitName): name is SessionLimit {
 	return (SESSION_LIMITS as LimitName[]).includes(name);
 }
 
-// A change with a refused value sets none of its values. Only a saved value
-// reaches the config file, so the next start of the bridge reads the others
-// from it again. A session limit counts from when it takes effect: the config
-// file's at the launch, and one set or reset later from then.
+// A change with a refused value sets none of its values.
 export function sessionLimits(launched: Limits): SessionLimits {
 	const config = { ...launched };
 	const overrides: LimitChanges = {};
@@ -100,8 +82,7 @@ export function sessionLimits(launched: Limits): SessionLimits {
 			return { ok: false, errors: describeIssues(parsed.error, "limits") };
 		}
 
-		// The parsed value fills in the limits the change leaves out, so the
-		// change itself is what applies.
+		// The parse fills in what the change leaves out, so apply the change.
 		LIMIT_NAMES.filter((name) => changes[name] !== undefined).forEach((name) => {
 			overrides[name] = changes[name];
 			startCount(name);

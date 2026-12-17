@@ -1,4 +1,4 @@
-// Tests for control/feed-pages.ts.
+// Tests of the feed pages: docs/design/core/bridge-window/page/feed/pages.md
 
 import fs from "node:fs";
 import os from "node:os";
@@ -19,8 +19,7 @@ afterEach(() => {
 
 const record = (event: string, msg: string): LogRecord => ({ time: "2026-12-14T15:00:00.000Z", level: "info", event, msg });
 
-// Writes the lines to a file, and gives its path and the offset where each
-// line starts.
+// Gives the file's path and the offset where each line starts.
 function write(name: string, lines: string[]): { file: string; offsets: number[] } {
 	const file = path.join(folder, name);
 	const offsets: number[] = [];

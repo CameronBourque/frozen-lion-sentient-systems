@@ -1,5 +1,4 @@
-// Tests for control/mcp-choice.ts: the configuration a choice shows, and the
-// fallback for a choice that the configurations no longer hold.
+// Tests: docs/design/core/bridge-window/console/mcp-screens.md
 
 import { describe, expect, test } from "vitest";
 import { chosenIn, firstMcpChoice } from "../../src/control/mcp-choice.js";

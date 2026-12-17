@@ -1,5 +1,4 @@
-// Tests for control/window/http.ts: each route and check, called through
-// node:http, which lets a test set the Host header.
+// Tests: docs/design/core/bridge-window/control/control-api.md
 
 import fs from "node:fs";
 import os from "node:os";
@@ -45,11 +44,7 @@ const CHOICE = { mode: "api-key", provider: "openai", id: "model-a", effort: "lo
 
 type FakeControl = ControlCalls & { statusListeners: Set<(status: RunStatus) => void> };
 
-// Each call is a spy, and the limits are real, so a refused value gets the
-// control layer's own message. The option reads answer with the options above,
-// and a setup applies. A sign-in to google is refused, as google has no plan,
-// and one to another provider waits for good. statusListeners holds the
-// onStatus listeners.
+// Real limits; google has no plan; another provider's sign-in never ends.
 function fakeControl(): FakeControl {
 	const limits = sessionLimits(DEFAULT_LIMITS);
 	const statusListeners = new Set<(status: RunStatus) => void>();
@@ -378,8 +373,7 @@ describe("startControlHttp", () => {
 		expect(control.setLimits).not.toHaveBeenCalled();
 	});
 
-	// Opens GET /events. next waits for the events so far to reach a count, and
-	// close disconnects.
+	// next waits for the events so far to reach a count.
 	const openEvents = (): Promise<{ headers: IncomingHttpHeaders; events: ControlEvent[]; next: (count: number) => Promise<void>; close: () => void }> => new Promise((opened) => {
 		const events: ControlEvent[] = [];
 		const waits: (() => void)[] = [];
@@ -410,8 +404,7 @@ describe("startControlHttp", () => {
 		req.end();
 	});
 
-	// A feed entry of a record with no log file, so no cursor, which JSON
-	// leaves out.
+	// A record in no log file has no cursor, which JSON leaves out.
 	const entry = (event: string): unknown => ({ record: expect.objectContaining({ event }) as unknown });
 
 	test("streams the status now, the feed's lists, then each status change and log record", async () => {

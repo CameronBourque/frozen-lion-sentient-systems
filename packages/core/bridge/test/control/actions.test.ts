@@ -1,5 +1,4 @@
-// Tests for control/actions.ts: which calls act in each session, connection,
-// phase, setup, and sign-in, and the reason for each one that doesn't.
+// Tests of the actions: docs/design/core/bridge-window/control/actions.md
 
 import { describe, expect, test } from "vitest";
 import { type Action, type ActionName, type Actions, actionsFor } from "../../src/control/actions.js";
@@ -13,8 +12,7 @@ const RUN_PLAYS = off("A run plays");
 // Every action as the one given.
 const allAs = (action: Action): Actions => Object.fromEntries(NAMES.map((name) => [name, action])) as Actions;
 
-// The actions of a ready session with the built-in agent in each phase, with
-// a setup applied.
+// A ready session with the built-in agent and a setup, in each phase.
 const READY: Record<RunPhase, Actions> = {
 	idle: { connect: ACTS, "main-menu": ACTS, start: ACTS, stop: off("No run plays"), pause: off("No run plays"), resume: off("No run plays"), limits: ACTS, setup: ACTS, "sign-in": ACTS, quit: ACTS },
 	running: { connect: RUN_PLAYS, "main-menu": RUN_PLAYS, start: RUN_PLAYS, stop: ACTS, pause: ACTS, resume: off("The run isn't paused"), limits: ACTS, setup: RUN_PLAYS, "sign-in": RUN_PLAYS, quit: ACTS },

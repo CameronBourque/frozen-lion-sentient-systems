@@ -18,6 +18,8 @@ The resync prints `AGENT_TURN` for the turn in progress, so the agent picks up w
 
 **Stop** ends the run as the [stop key](../../../agents/turn-loop/stopping.md) does, also while it is [paused](../../../agents/turn-loop/stopping.md#pause). It aborts the model call, waits for the Lua command in progress, and sends no end turn. The tuner connection stays open. A spending limit, the [turn count](limits.md), or a plan's usage limit ends the run the same way.
 
+When a turn stops the run, its `turn_stopped` or `turn_failed` warning holds the reason, so the `stopped` line points to that warning instead of repeating it.
+
 **Quit** in the tray menu stops the run and then exits, before the run goes idle, as the [control layer](README.md#calls) says. Closing the window doesn't stop anything.
 
 ## Decisions

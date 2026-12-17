@@ -60,6 +60,8 @@ The token is 32 random hex characters, made on each start, and it never goes int
 - `post()` in `ui/src/bridge.ts` posts a call with no body and gives the errors of a call that didn't act, or none. An answer that isn't 2xx and has no errors, or a request that fails, still gives one error that says what happened.
 - Every request needs `Authorization: Bearer <token>` and a `Host` of `127.0.0.1:<port>`, which blocks DNS rebinding. CORS allows only the Tauri origins, `http://tauri.localhost` on Windows and `tauri://localhost` on the others.
 - A wrong `Host` or `Origin` gets 403, a missing or wrong token 401, and an unknown method and path 404. A preflight `OPTIONS` from a Tauri origin gets 204 with no token, because the browser sends none with it.
+- The token check compares in constant time, so the reply's timing gives no part of the token away.
+- A body over 16 KiB gets 413 before the rest is read, since no body the window sends comes near it.
 - A server that can't start logs the error and quits the bridge, because nothing else can drive it.
 
 `src/control/window/stdin.ts` reads the app's lines on stdin. A `quit` line calls `quit()`, and the end of stdin calls it too, so no bridge outlives a crashed app. Any other line logs a warning, and the bridge keeps running.

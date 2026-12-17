@@ -1,5 +1,4 @@
-// Tests for control/sign-in.ts where npm run ask reaches it directly. The
-// control layer's own sign-in is tested in runs.test.ts.
+// Tests: docs/design/core/bridge-window/control/setup.md#sign-in
 
 import fs from "node:fs";
 import os from "node:os";

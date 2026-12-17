@@ -1,5 +1,4 @@
-// Tests for control/front-end.ts: which front end drives the control layer
-// for each terminal and set of options.
+// Tests of the front ends: docs/design/core/bridge-window/launch.md
 
 import { describe, expect, test } from "vitest";
 import { frontEnd } from "../../src/control/front-end.js";

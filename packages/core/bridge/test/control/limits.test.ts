@@ -1,5 +1,4 @@
-// Tests for control/limits.ts: overrides over the config file's limits,
-// checked as the config file checks them, and the session's counts.
+// Tests of the session limits: docs/design/core/bridge-window/control/limits.md
 
 import { expect, test } from "vitest";
 import { DEFAULT_LIMITS, type Limits, parseConfig } from "../../src/config.js";

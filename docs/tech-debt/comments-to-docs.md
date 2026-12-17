@@ -26,15 +26,16 @@ Each fact gets one home, in the design docs. Every comment is one line, the head
 
 1. Rewrite [rules/code/comments.md](../rules/code/comments.md) and the design file rules in [rules/docs.md](../rules/docs.md) to the one-line rule and the doc's scope above.
 2. Set the comment limit to one line in `scripts/comment-rules/`, header included, with the allow list of every file that fails today. Drop the stray block rule, which a one-line limit makes moot. Update [rules/code/lint.md](../rules/code/lint.md).
-3. Move the comments of `packages/core/bridge/src/control/`, its tests, and its design docs.
-4. Move `packages/core/bridge/src/state/` and `choices/`, with their tests and design docs.
-5. Move `packages/core/bridge/src/mcp/` and `model/`, with their tests and design docs.
-6. Move the rest of `packages/core/bridge/src/`, with its tests and design docs.
-7. Move `packages/core/mod/Scripts/Actions/`, with its tests and design docs.
-8. Move `packages/core/mod/Scripts/State/`, with its tests and design docs.
-9. Move the rest of `packages/core/mod/`, with its tests and design docs.
-10. Move `packages/core/app/`, with its tests and design docs.
-11. Move `scripts/`, `eslint.config.js`, and the yml comments. Delete the allow list.
+3. Move the comments of `packages/core/bridge/src/control/` but `console/`, with its tests and design docs.
+4. Move `packages/core/bridge/src/control/console/`, with its tests and design docs.
+5. Move `packages/core/bridge/src/state/` and `choices/`, with their tests and design docs.
+6. Move `packages/core/bridge/src/mcp/` and `model/`, with their tests and design docs.
+7. Move the rest of `packages/core/bridge/src/`, with its tests and design docs.
+8. Move `packages/core/mod/Scripts/Actions/`, with its tests and design docs.
+9. Move `packages/core/mod/Scripts/State/`, with its tests and design docs.
+10. Move the rest of `packages/core/mod/`, with its tests and design docs.
+11. Move `packages/core/app/`, with its tests and design docs.
+12. Move `scripts/`, `eslint.config.js`, and the yml comments. Delete the allow list.
 
 ## Done when
 

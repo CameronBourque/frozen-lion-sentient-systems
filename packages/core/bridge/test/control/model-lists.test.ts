@@ -1,6 +1,4 @@
-// Tests for control/model-lists.ts: lists read and kept, with a fake provider
-// that counts its list calls, a plan login that records its sign-in, and a
-// clock the test moves.
+// Tests: docs/design/core/bridge-window/control/setup.md#model-lists
 
 import { describe, expect, test } from "vitest";
 import { modelLists } from "../../src/control/model-lists.js";
@@ -24,8 +22,7 @@ interface Fake {
 	wait: (ms: number) => void;
 }
 
-// openai with an API key mode and an Agent SDK mode that has a plan login,
-// both ready, each list answering with the next result and repeating the last.
+// openai's API key and Agent SDK modes; each list repeats its last result.
 function fake(results: ListResult[] = [MODELS], facts: FactsResult = { ok: true, facts: {} }): Fake {
 	const calls: string[] = [];
 	const logged: string[] = [];

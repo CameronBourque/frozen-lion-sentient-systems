@@ -1,6 +1,4 @@
-// Tests the window's setup over HTTP from end to end: the control API of a
-// real control layer, with the real key check, a fake model list, and a config
-// file in a temporary folder.
+// Tests: docs/design/core/bridge-window/control/setup.md#form
 
 import fs from "node:fs";
 import os from "node:os";
@@ -43,9 +41,7 @@ afterEach(async () => {
 	fs.rmSync(root, { recursive: true, force: true, maxRetries: 3 });
 });
 
-// Serves a control layer whose OpenAI has no key and lists model-a with its
-// efforts, so it keeps model-a with no OpenRouter facts. The MCP server is a
-// fake, and the window chooses the connection.
+// OpenAI has no key and lists model-a, so no OpenRouter facts are needed.
 async function serveWindow(): Promise<{ file: string; call: (method: string, route: string, body?: unknown) => Promise<{ status: number | undefined; json: unknown }> }> {
 	const { client } = await startGame();
 	const file = path.join(root, "sentient-systems.yaml");
