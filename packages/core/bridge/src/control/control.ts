@@ -12,6 +12,8 @@ import type { TunerClient } from "../tuner/client.js";
 import type { Command } from "./commands/command.js";
 import { COMMANDS, type CommandInput, type CommandName, type CommandReply } from "./commands/list.js";
 import { type ConnectionCalls, connectionCalls } from "./connection.js";
+import type { Read } from "./reads/read.js";
+import { READS, type ReadInput, type ReadName, type ReadReply } from "./reads/list.js";
 import { type LimitsCalls, limitsCalls, sessionLimits } from "./limits.js";
 import { type StartMcp, mcpServer } from "./mcp-server.js";
 import { modelLists } from "./model-lists.js";
@@ -46,9 +48,13 @@ export interface ControlParts {
 
 export type Call = <Name extends CommandName>(name: Name, input: CommandInput<Name>) => Promise<CommandReply<Name>>;
 
-export type Control = SessionCalls & Pick<RunCalls, "onEvent"> & Omit<SetupCalls, "applySetup" | "setApiKey"> & Omit<SignInCalls, "signIn"> & { call: Call };
+export type ReadCall = <Name extends ReadName>(name: Name, input: ReadInput<Name>) => Promise<ReadReply<Name>>;
+
+export type Control = SessionCalls & Pick<RunCalls, "onEvent"> & { call: Call; read: ReadCall };
 
 const BY_NAME = new Map<string, Command>(COMMANDS.map((declared) => [declared.name, declared as Command]));
+
+const READ_BY_NAME = new Map<string, Read>(READS.map((declared) => [declared.name, declared as Read]));
 
 function endTurnsOnly({ started, logger }: ControlContext): AppliedSetup {
 	logger.info("end_turn_only", "Agents will end each turn with force and call no model, because of --end-turn-only");
@@ -92,8 +98,7 @@ export function createControl(context: ControlContext): Control {
 		return Promise.resolve(action.acts ? (BY_NAME.get(name) as Command).run(parts, input) : { ok: false, errors: [action.reason] });
 	}) as Call;
 
-	const { setupOptions, signInOptions, apiKey, savedSetup, modelOptions } = parts.setup;
-	const { setKeepSignIn, keepSignIn } = parts.signIn;
+	const read = ((name: ReadName, input: unknown) => Promise.resolve((READ_BY_NAME.get(name) as Read).run(parts, input))) as ReadCall;
 
-	return { ...session, onEvent: parts.runs.onEvent, setupOptions, signInOptions, apiKey, savedSetup, modelOptions, setKeepSignIn, keepSignIn, call };
+	return { ...session, onEvent: parts.runs.onEvent, call, read };
 }

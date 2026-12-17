@@ -12,7 +12,8 @@ import type { SessionStatus } from "../../../src/control/session-store.js";
 import { Logger } from "../../../src/log.js";
 import { type Reply, callControl } from "./control-client.js";
 import type { ModelOptions, RunModeOption, SignInOption } from "../../../src/model/setup.js";
-import { fakeCall } from "../fake-call.js";
+import type { ReadName } from "../../../src/control/reads/list.js";
+import { fakeCall, fakeRead } from "../fake-call.js";
 import { fakeLimits } from "../fake-store.js";
 
 const TOKEN = "0123456789abcdef0123456789abcdef";
@@ -41,6 +42,14 @@ const SETUP_OPTIONS: RunModeOption[] = [{ mode: "api-key", label: "API key", pro
 const SIGN_IN_OPTIONS: SignInOption[] = [{ choice: "plan", label: "Claude plan", ready: { ok: true } }, { choice: "api-key", label: "API key", ready: { ok: false, reason: "No API key for anthropic" } }];
 const MODEL_OPTIONS: ModelOptions = { ok: false, error: "No API key for openai", warnings: [] };
 const CHOICE = { mode: "api-key", provider: "openai", id: "model-a", effort: "low" } as const;
+const READS: Record<ReadName, unknown> = {
+	"setup-options": SETUP_OPTIONS,
+	"api-key": { key: "sk-test" },
+	"keep-sign-in": { keep: true },
+	"saved-setup": CHOICE,
+	"sign-in-options": SIGN_IN_OPTIONS,
+	models: MODEL_OPTIONS,
+};
 
 type FakeControl = ControlCalls & { statusListeners: Set<(status: SessionStatus) => void> };
 
@@ -58,13 +67,7 @@ function fakeControl(): FakeControl {
 
 			return () => statusListeners.delete(listener);
 		},
-		setupOptions: vi.fn(() => SETUP_OPTIONS),
-		apiKey: vi.fn(() => "sk-test"),
-		keepSignIn: vi.fn(() => true),
-		savedSetup: vi.fn(() => CHOICE),
-		signInOptions: vi.fn(() => Promise.resolve(SIGN_IN_OPTIONS)),
-		modelOptions: vi.fn(() => Promise.resolve(MODEL_OPTIONS)),
-		setKeepSignIn: vi.fn(),
+		read: fakeRead((name) => READS[name]),
 		call: fakeCall((name, input) => {
 			if (name === "limits") {
 				const { save = false, ...changes } = input;
@@ -189,6 +192,7 @@ describe("startControlHttp", () => {
 		["/api-key", { provider: "openai", key: "sk-test" }, "api-key", { provider: "openai", key: "sk-test" }],
 		["/connection", { kind: "mcp" }, "connect", { kind: "mcp" }],
 		["/main-menu", undefined, "main-menu", {}],
+		["/keep-sign-in", { keep: false }, "keep-sign-in", { keep: false }],
 	] as const)("calls the command for POST %s with %j, and replies with the status", async (path, body, name, input) => {
 		const reply = await post(path, body);
 
@@ -197,27 +201,20 @@ describe("startControlHttp", () => {
 		expect(control.call).toHaveBeenCalledWith(name, input);
 	});
 
-	test("sets the keep answer at POST /keep-sign-in, and replies with the status", async () => {
-		const reply = await post("/keep-sign-in", { keep: false });
-
-		expect(reply.status).toBe(200);
-		expect(control.setKeepSignIn).toHaveBeenCalledWith(false);
-	});
-
 	test.each([
-		["/setup-options", "setupOptions", [], SETUP_OPTIONS],
-		["/api-key?provider=openai", "apiKey", ["openai"], { key: "sk-test" }],
-		["/keep-sign-in", "keepSignIn", [], { keep: true }],
-		["/saved-setup", "savedSetup", [], CHOICE],
-		["/sign-in-options?mode=agent-sdk&provider=anthropic", "signInOptions", [{ mode: "agent-sdk", provider: "anthropic" }], SIGN_IN_OPTIONS],
-		["/models?mode=api-key&provider=openai", "modelOptions", [{ mode: "api-key", provider: "openai" }], MODEL_OPTIONS],
-		["/models?mode=agent-sdk&provider=anthropic&signIn=plan", "modelOptions", [{ mode: "agent-sdk", provider: "anthropic", signIn: "plan" }], MODEL_OPTIONS],
-	] as const)("answers GET %s with the control layer's %s", async (path, name, args, value) => {
+		["/setup-options", "setup-options", {}],
+		["/api-key?provider=openai", "api-key", { provider: "openai" }],
+		["/keep-sign-in", "keep-sign-in", {}],
+		["/saved-setup", "saved-setup", {}],
+		["/sign-in-options?mode=agent-sdk&provider=anthropic", "sign-in-options", { mode: "agent-sdk", provider: "anthropic" }],
+		["/models?mode=api-key&provider=openai", "models", { mode: "api-key", provider: "openai" }],
+		["/models?mode=agent-sdk&provider=anthropic&signIn=plan", "models", { mode: "agent-sdk", provider: "anthropic", signIn: "plan" }],
+	] as const)("answers GET %s with the %s read", async (path, name, input) => {
 		const reply = await call("GET", path);
 
 		expect(reply.status).toBe(200);
-		expect(JSON.parse(reply.body)).toEqual(value);
-		expect(control[name]).toHaveBeenCalledWith(...args);
+		expect(JSON.parse(reply.body)).toEqual(READS[name]);
+		expect(control.read).toHaveBeenCalledWith(name, input);
 	});
 
 	test.each([
@@ -234,7 +231,7 @@ describe("startControlHttp", () => {
 
 		expect(reply.status).toBe(400);
 		expect(JSON.parse(reply.body)).toEqual({ errors: [expect.stringMatching(message) as unknown] });
-		expect(control.modelOptions).not.toHaveBeenCalled();
+		expect(control.read).not.toHaveBeenCalled();
 	});
 
 	describe("GET /records", () => {
@@ -307,7 +304,7 @@ describe("startControlHttp", () => {
 		expect(reply.status).toBe(200);
 		expect(JSON.parse(reply.body)).toEqual({ ...STATUS, signIn: { state: "waiting" } });
 		expect(control.call).toHaveBeenCalledWith("sign-in", { provider: "openai" });
-		expect(control.setKeepSignIn).not.toHaveBeenCalled();
+		expect(control.call).not.toHaveBeenCalledWith("keep-sign-in", expect.anything());
 	});
 
 	test("refuses a connection the control layer refuses, with its reason", async () => {

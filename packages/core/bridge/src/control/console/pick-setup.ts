@@ -10,13 +10,13 @@ import type { Control } from "../control.js";
 
 export type PickOutcome = "applied" | "cancelled" | "interrupted";
 
-export function pickerIo(asks: { ask: Ask; askText: AskText }, control: Pick<Control, "call" | "setKeepSignIn" | "modelOptions">, providers: ProviderDef[], logger: Logger): PickerIo {
+export function pickerIo(asks: { ask: Ask; askText: AskText }, control: Pick<Control, "call" | "read">, providers: ProviderDef[], logger: Logger): PickerIo {
 	return {
 		...asks,
 		providers,
-		listModels: control.modelOptions,
+		listModels: (listed) => control.read("models", listed),
 		signIn: (provider) => ended(control.call("sign-in", { provider })),
-		setKeepSignIn: control.setKeepSignIn,
+		setKeepSignIn: (keep) => void control.call("keep-sign-in", { keep }),
 		setApiKey: (provider, key) => control.call("api-key", { provider, key }),
 		warn: (text) => logger.warn("model_warning", text),
 		debug: (event, text) => logger.debug(event, text),

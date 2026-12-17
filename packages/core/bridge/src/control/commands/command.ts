@@ -39,6 +39,8 @@ const RUN_PLAYS = "A run plays";
 
 export const EVERY_PHASE: RunPhase[] = ["idle", "running", "paused", "stopping"];
 
+export const ANY_TIME = { phases: EVERY_PHASE, whileLaunching: true } satisfies When;
+
 export const WHILE_IDLE = { phases: ["idle"], reasons: { running: RUN_PLAYS, paused: RUN_PLAYS } } satisfies When;
 
 export const NO_INPUT = z.strictObject({});

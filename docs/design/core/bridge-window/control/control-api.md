@@ -16,12 +16,12 @@ The token is 32 random hex characters, made on each start, and it never goes int
 
 | Route | Query | Call |
 | --- | --- | --- |
-| `GET /setup-options` | none | `setupOptions()` |
-| `GET /api-key` | `provider`, such as `?provider=openai` | `apiKey(provider)`, as `{ "key": "..." }` |
-| `GET /saved-setup` | none | `savedSetup()`, the config file's model with no price, such as `{ "mode": "api-key", "provider": "openai", "id": "gpt-5", "effort": "low" }` |
-| `GET /keep-sign-in` | none | `keepSignIn()`, as `{ "keep": true }` |
-| `GET /sign-in-options` | `mode` and `provider`, such as `?mode=agent-sdk&provider=anthropic` | `signInOptions({ mode, provider })` |
-| `GET /models` | `mode`, `provider`, and an optional `signIn` | `modelOptions({ mode, provider, signIn })`, which may answer with the list's error |
+| `GET /setup-options` | none | the `setup-options` read |
+| `GET /api-key` | `provider`, such as `?provider=openai` | the `api-key` read, as `{ "key": "..." }` |
+| `GET /saved-setup` | none | the `saved-setup` read, the config file's model with no price, such as `{ "mode": "api-key", "provider": "openai", "id": "gpt-5", "effort": "low" }` |
+| `GET /keep-sign-in` | none | the `keep-sign-in` read, as `{ "keep": true }` |
+| `GET /sign-in-options` | `mode` and `provider`, such as `?mode=agent-sdk&provider=anthropic` | the `sign-in-options` read |
+| `GET /models` | `mode`, `provider`, and an optional `signIn` | the `models` read, which may answer with the list's error |
 | `GET /records` | `list`, which is `actions`, `notes`, or `logs`, a cursor's `file` and `offset`, and a `count` from 1 to 500 | The feed's [page](../page/feed/pages.md#pages), as `{ "entries": [...], "more": true }`. A cursor in a file that the current game's records aren't in gets 400 |
 
 - Each call is a `POST` with a JSON body, and an empty body counts as `{}`:
@@ -37,7 +37,7 @@ The token is 32 random hex characters, made on each start, and it never goes int
 | `POST /connection` | `{ "kind": "mcp" }`, or `agent` | the `connect` command |
 | `POST /main-menu` | none | the `main-menu` command |
 | `POST /sign-in` | `{ "provider": "openai" }` | the `sign-in` command |
-| `POST /keep-sign-in` | `{ "keep": true }` | `setKeepSignIn(keep)` |
+| `POST /keep-sign-in` | `{ "keep": true }` | the `keep-sign-in` command |
 | `POST /api-key` | `{ "provider": "openai", "key": "sk-..." }` | the `api-key` command |
 | `POST /setup` | the [setup choice](../../picker/setup-module.md#check) and an optional `save`, such as `{ "mode": "api-key", "provider": "openai", "id": "gpt-5", "effort": "low", "save": true }` | the `setup` command, with `save` false when it is left out |
 | `POST /quit` | none | the `quit` command, with "The window quit the bridge" as its reason, once the reply has gone out |
@@ -46,7 +46,7 @@ The token is 32 random hex characters, made on each start, and it never goes int
 - A command that doesn't act gets 400 with its action's reason.
 - `POST /setup` replies once the setup is checked. `POST /sign-in` replies at once with a refusal, or once the status shows the sign-in waiting, and the status and the log say why a sign-in that ran failed.
 - A body or a query of the wrong shape, or a value the control layer refuses, gets 400 and `{ "errors": [...] }`, with the message the console gets. A refused setup also names the field each error is about, in `problems`.
-- Zod schemas check only the shape. A command's body is the `input` of its [declaration](actions.md), and the reads' queries live in `src/control/window/http.ts`. A body over 16 KB gets 413.
+- Zod schemas check only the shape. A command's body is the `input` of its [declaration](actions.md), and a read's query the `input` of its [declaration](README.md#reads). A body over 16 KB gets 413.
 - A call that throws gets 500 with its error, and logs `control_request_failed`. The bridge keeps serving.
 - `GET /events` streams these events as server-sent events, one `data:` line of JSON each.
 

@@ -4,6 +4,7 @@ import type { z } from "zod";
 import { setApiKey } from "./api-key.js";
 import type { Refused } from "./command.js";
 import { connect } from "./connect.js";
+import { setKeepSignIn } from "./keep-sign-in.js";
 import { setLimits } from "./limits.js";
 import { toMainMenu } from "./main-menu.js";
 import { pause } from "./pause.js";
@@ -15,7 +16,7 @@ import { start } from "./start.js";
 import { stop } from "./stop.js";
 import { useConfigValue } from "./use-config-value.js";
 
-export const COMMANDS = [connect, toMainMenu, start, stop, pause, resume, setLimits, useConfigValue, applySetup, setApiKey, signIn, quit] as const;
+export const COMMANDS = [connect, toMainMenu, start, stop, pause, resume, setLimits, useConfigValue, applySetup, setApiKey, signIn, setKeepSignIn, quit] as const;
 
 type Commands = (typeof COMMANDS)[number];
 

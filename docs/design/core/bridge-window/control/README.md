@@ -36,6 +36,7 @@ A front end changes the session only through `call(name, input)`, which runs one
 - `stop`, with `{ reason }`, which stops the run as the stop key does, also while it is paused,
 - `limits`, with the limits and an optional `save`, which checks and applies the turn count and the [spending limits](../../../agents/turn-loop/stopping.md), and saves them with `save`, as [limits.md](limits.md) describes,
 - `use-config-value`, with `{ name }`, which removes a limit's override,
+- `keep-sign-in`, with `{ keep }`, which saves whether to keep a plan's sign-in and moves the plan's tokens on or off the disk at once, as [sign-in](setup.md#sign-in) describes,
 - `quit`, with `{ reason }`, which stops the run and exits the bridge.
 
 `call` checks the command's [action](actions.md) first, and refuses with its reason while it doesn't act, so no part checks its own.
@@ -46,7 +47,20 @@ A command that goes on after nothing can refuse it, `start`, `stop`, `quit`, and
 
 `ended` in `src/control/commands/command.ts` waits for `done`, for a front end that needs the end, such as the picker's sign-in and the launch's start.
 
-The control layer also has these calls, which read or change no session state that an action guards:
+## Reads
+
+`read(name, input)` runs one of the reads in `src/control/reads/`, each declared in its own file with its name, its `input`, and its `run`, which calls its part. `READS` in `reads/list.ts` lists them. A read changes nothing, so it has no action and acts in every state:
+
+- `setup-options` and `sign-in-options`, with `{ mode, provider }`, which give the menus and the form the [setup module's](../../picker/setup-module.md) run modes, providers, and sign-ins,
+- `keep-sign-in`, the saved answer to keeping a plan's [sign-in](setup.md#sign-in), as `{ keep }`, and `saved-setup`, the config file's model, which the setup form starts on with no setup applied,
+- `api-key`, with `{ provider }`, which gives the form the key a provider plays on, as `{ key }`, as the [API key](setup.md#api-key) says,
+- `models`, with `{ mode, provider, signIn }`, which reads the provider's models for the menus and the form, from the lists that the `setup` command checks against too, as the [model lists](setup.md#model-lists) describe.
+
+A read's name may match a command's, as `api-key` and `keep-sign-in` do, since the control API serves reads with `GET` and commands with `POST`.
+
+## Session calls
+
+The control layer also has these calls:
 
 - `status()`, a snapshot: the [session](session.md), the game link, the [model wait](session.md#model-link), the [connection](session.md#connection), the run's phase (`idle`, `running`, `paused`, or `stopping`).
 
@@ -54,11 +68,6 @@ The control layer also has these calls, which read or change no session state th
 
   The model says whether it has a price, for the [cost limits](limits.md#limit-rows). The status also names the noisiest [log level](../../bridge/logs.md) the logger writes, so a front end knows whether the log holds the agent actions.
 - `ready()`, which marks the front end attached, as the [session](session.md) describes,
-- `setupOptions()` and `signInOptions({ mode, provider })`, which give the menus and the form the [setup module's](../../picker/setup-module.md) run modes, providers, and sign-ins,
-- `keepSignIn()`, the saved answer to keeping a plan's [sign-in](setup.md#sign-in), and `savedSetup()`, the config file's model, which the setup form starts on with no setup applied,
-- `apiKey(provider)`, which gives the form the key a provider plays on, as the [API key](setup.md#api-key) says,
-- `modelOptions(listed)`, which reads the provider's models for the menus and the form, from the lists that the `setup` command checks against too, as the [model lists](setup.md#model-lists) describe,
-- `setKeepSignIn(keep)`, which saves whether to keep a plan's sign-in and moves the plan's tokens on or off the disk at once, as [sign-in](setup.md#sign-in) describes,
 - `onStatus(listener)`, which sends each status change until the call it returns stops it, and `onEvent(event)`, which passes the core mod's events to the run's turns.
 
 `createControl` takes `exit`, which closes the bridge, and `exitAfterStop`, which exits it once any run stops. A quit and `exitAfterStop` exit it only once between them.
@@ -74,6 +83,7 @@ It also sends events: each status change, from the [session store](session-store
 | A paused run is a phase of its own, not a flag beside `running` | The status line, the keys, and **Start** each read one phase. A paused run can't be started again, and a stop ends it as it ends a run that plays |
 | A stop reads what follows it, idle or the exit, when it ends | `exitAfterStop` and a quit both end in an exit, so one value covers both, and a quit during a stop still counts. A bridge that went idle before it exited printed status lines whose keys no longer did anything |
 | Every command refuses in one shape, `errors` | The window gets each refusal over HTTP, and the console shows it in the log. One shape needs no adapter for each command in either front end |
+| Reads are declared apart from commands, with no action | A read changes nothing, so no state should hold it back, and an entry in `actions` for it would always act. Its own list lets a read and a command share a name, as the `GET` and `POST` of one path do |
 | Front ends run commands through one `call`, not a method each | `call` checks the action before every `run`, so a part can't forget its check or drift from the button that a front end draws. A new command adds a declaration, not a method on `Control` and a line in each front end's type |
 | A command that goes on replies with `done`, not once it ends | The window replies to a sign-in or a start at once, and reads the rest from the status, while the picker and the launch wait for the end. The reply's type says which commands go on, so no flag can disagree with the `run` |
 | Each part's calls live in that part's file, and each command's `run` calls them | A control feature then edits its own file, and its test needs only a store and the calls. With every call in `createControl`, each feature edited it and the one test file that drove every call |

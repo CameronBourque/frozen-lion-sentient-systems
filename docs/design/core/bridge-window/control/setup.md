@@ -49,7 +49,8 @@ Whether to keep a plan's sign-in is a setting of the plan's tokens, apart from s
 
 - A refusal comes before the wait: the `sign-in` action's reason, or a provider with no such mode. Past them, `signIn` replies `{ ok: true, done }` while the status shows `waiting`, and `done` gives the sign-in's result, as a [command that goes on](README.md#calls) does.
 - A sign-in that fails or throws logs `sign_in_failed` with its reason, and `done` gives it in `errors`. The status keeps it too, since the window's reply comes before the browser does.
-- No action blocks `setKeepSignIn`, since it only moves the tokens: a run and a sign-in that waits read them the same either way. A save that fails logs `setting_warning`, and the answer and the plans' tokens still hold for this session, so `keepSignIn()` and the plans agree.
+- The `keep-sign-in` command, which calls `setKeepSignIn`, acts in every phase and while a sign-in waits, since it only moves the tokens: a run and a sign-in that waits read them the same either way. Like every command, it doesn't act while the bridge quits.
+- A keep answer that fails to save logs `setting_warning`, and the answer and the plans' tokens still hold for this session, so `keepSignIn()` and the plans agree.
 - A front end that asks the question with the sign-in sets the answer first, so a cancelled sign-in still keeps it.
 - `npm run ask` calls `keepPlanSignIn` and `signInToPlan` itself, since it has no control layer.
 - The status's `signIn` is the last sign-in's state: `{ state: "waiting" }` while it runs, which may wait up to five minutes for the browser, `{ state: "failed", provider, error }` after one that failed, and `{ state: "none" }` before any and after one that worked.

@@ -6,7 +6,7 @@ import type { RunPhase } from "../../src/control/session-store.js";
 
 const ACTS: Action = { acts: true };
 const off = (reason: string): Action => ({ acts: false, reason });
-const NAMES: ActionName[] = ["connect", "main-menu", "start", "stop", "pause", "resume", "limits", "use-config-value", "setup", "api-key", "sign-in", "quit"];
+const NAMES: ActionName[] = ["connect", "main-menu", "start", "stop", "pause", "resume", "limits", "use-config-value", "setup", "api-key", "sign-in", "keep-sign-in", "quit"];
 const RUN_PLAYS = off("A run plays");
 
 // Every action as the one given.
@@ -14,10 +14,10 @@ const allAs = (action: Action): Actions => Object.fromEntries(NAMES.map((name) =
 
 // A ready session with the built-in agent and a setup, in each phase.
 const READY: Record<RunPhase, Actions> = {
-	idle: { connect: ACTS, "main-menu": ACTS, start: ACTS, stop: off("No run plays"), pause: off("No run plays"), resume: off("No run plays"), limits: ACTS, "use-config-value": ACTS, setup: ACTS, "api-key": ACTS, "sign-in": ACTS, quit: ACTS },
-	running: { connect: RUN_PLAYS, "main-menu": RUN_PLAYS, start: RUN_PLAYS, stop: ACTS, pause: ACTS, resume: off("The run isn't paused"), limits: ACTS, "use-config-value": ACTS, setup: RUN_PLAYS, "api-key": RUN_PLAYS, "sign-in": RUN_PLAYS, quit: ACTS },
-	paused: { connect: RUN_PLAYS, "main-menu": RUN_PLAYS, start: RUN_PLAYS, stop: ACTS, pause: off("The run is paused"), resume: ACTS, limits: ACTS, "use-config-value": ACTS, setup: RUN_PLAYS, "api-key": RUN_PLAYS, "sign-in": RUN_PLAYS, quit: ACTS },
-	stopping: { ...allAs(off("The run is stopping")), limits: ACTS, "use-config-value": ACTS, quit: ACTS },
+	idle: { connect: ACTS, "main-menu": ACTS, start: ACTS, stop: off("No run plays"), pause: off("No run plays"), resume: off("No run plays"), limits: ACTS, "use-config-value": ACTS, setup: ACTS, "api-key": ACTS, "sign-in": ACTS, "keep-sign-in": ACTS, quit: ACTS },
+	running: { connect: RUN_PLAYS, "main-menu": RUN_PLAYS, start: RUN_PLAYS, stop: ACTS, pause: ACTS, resume: off("The run isn't paused"), limits: ACTS, "use-config-value": ACTS, setup: RUN_PLAYS, "api-key": RUN_PLAYS, "sign-in": RUN_PLAYS, "keep-sign-in": ACTS, quit: ACTS },
+	paused: { connect: RUN_PLAYS, "main-menu": RUN_PLAYS, start: RUN_PLAYS, stop: ACTS, pause: off("The run is paused"), resume: ACTS, limits: ACTS, "use-config-value": ACTS, setup: RUN_PLAYS, "api-key": RUN_PLAYS, "sign-in": RUN_PLAYS, "keep-sign-in": ACTS, quit: ACTS },
+	stopping: { ...allAs(off("The run is stopping")), limits: ACTS, "use-config-value": ACTS, "keep-sign-in": ACTS, quit: ACTS },
 };
 
 const PHASES = Object.keys(READY) as RunPhase[];
@@ -59,7 +59,7 @@ describe("the connection", () => {
 	const BUILT_IN = ["start", "limits", "use-config-value", "setup", "api-key", "sign-in"] as const;
 	const without = (reason: string): Partial<Actions> => Object.fromEntries(BUILT_IN.map((name) => [name, off(reason)]));
 
-	test("with none, acts only on a connect and a quit", () => {
+	test("with none, acts only on a connect, the keep answer, and a quit", () => {
 		const none = "No connection is chosen";
 
 		expect(actionsFor({ session: "ready", connection: "none", phase: "idle", setup: "applied", signIn: { state: "none" } })).toEqual({ ...READY.idle, ...without(none), "main-menu": off(none) });
@@ -75,8 +75,8 @@ describe("the connection", () => {
 });
 
 describe("a launching session", () => {
-	test.each(PHASES)("in the %s phase acts only on a quit", (phase) => {
-		expect(actionsFor({ session: "launching", connection: "agent", phase, setup: "none", signIn: { state: "none" } })).toEqual({ ...allAs(off("The bridge is starting")), quit: ACTS });
+	test.each(PHASES)("in the %s phase acts only on the keep answer and a quit", (phase) => {
+		expect(actionsFor({ session: "launching", connection: "agent", phase, setup: "none", signIn: { state: "none" } })).toEqual({ ...allAs(off("The bridge is starting")), "keep-sign-in": ACTS, quit: ACTS });
 	});
 });
 

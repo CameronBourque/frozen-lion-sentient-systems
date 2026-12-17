@@ -5,8 +5,7 @@ import { type Config, type ModelSetting, NO_PRICE } from "../../../src/config.js
 import { pickSetup, pickerIo } from "../../../src/control/console/pick-setup.js";
 import { modelLists } from "../../../src/control/model-lists.js";
 import { Logger } from "../../../src/log.js";
-import type { Control } from "../../../src/control/control.js";
-import { fakeCall } from "../fake-call.js";
+import { fakeCall, fakeRead } from "../fake-call.js";
 import type { ApplySetupResult } from "../../../src/control/setup.js";
 import type { Ask, AskText } from "../../../src/model/menu.js";
 import type { PickerIo } from "../../../src/model/picker.js";
@@ -83,17 +82,16 @@ describe("pickSetup", () => {
 describe("pickerIo", () => {
 	test("signs in, saves the keep answer, holds keys, and reads model lists through the control layer", async () => {
 		const call = fakeCall((name) => name === "sign-in" ? { ok: true, done: Promise.resolve({ ok: false, errors: ["cancelled"] }) } : { ok: true });
-		const setKeepSignIn = vi.fn<Control["setKeepSignIn"]>();
-		const modelOptions = vi.fn<Control["modelOptions"]>(() => Promise.resolve({ ok: false, error: "offline", warnings: [] }));
-		const io = pickerIo({ ask: FIRST_ROWS, askText: NO_TEXT }, { call, setKeepSignIn, modelOptions }, LISTING, new Logger("error"));
+		const read = fakeRead(() => ({ ok: false, error: "offline", warnings: [] }));
+		const io = pickerIo({ ask: FIRST_ROWS, askText: NO_TEXT }, { call, read }, LISTING, new Logger("error"));
 
 		io.setKeepSignIn(true);
 		expect(await io.signIn("openai")).toEqual({ ok: false, errors: ["cancelled"] });
 		expect(await io.listModels({ mode: "api-key", provider: "openai" })).toMatchObject({ ok: false });
 		expect(await io.setApiKey("google", "key")).toEqual({ ok: true });
-		expect(setKeepSignIn).toHaveBeenCalledWith(true);
+		expect(call).toHaveBeenCalledWith("keep-sign-in", { keep: true });
 		expect(call).toHaveBeenCalledWith("sign-in", { provider: "openai" });
-		expect(modelOptions).toHaveBeenCalledWith({ mode: "api-key", provider: "openai" });
+		expect(read).toHaveBeenCalledWith("models", { mode: "api-key", provider: "openai" });
 		expect(call).toHaveBeenCalledWith("api-key", { provider: "google", key: "key" });
 	});
 
@@ -101,7 +99,7 @@ describe("pickerIo", () => {
 		const logger = new Logger("error");
 		const warn = vi.spyOn(logger, "warn");
 		const debug = vi.spyOn(logger, "debug");
-		const unused = { call: fakeCall(), setKeepSignIn: () => undefined, modelOptions: () => Promise.reject(new Error("unused")) };
+		const unused = { call: fakeCall(), read: fakeRead(() => undefined) };
 		const io = pickerIo({ ask: FIRST_ROWS, askText: NO_TEXT }, unused, LISTING, logger);
 
 		io.warn("no price");

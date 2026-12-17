@@ -4,22 +4,26 @@ import { randomBytes, timingSafeEqual } from "node:crypto";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { z } from "zod";
-import { PROVIDER_NAMES } from "../../config.js";
 import { describeIssues } from "../../errors.js";
 import type { Logger } from "../../log.js";
-import { SIGN_IN_CHOICES } from "../../model/providers/provider.js";
-import { RUN_MODE_NAMES } from "../../model/run-modes.js";
 import type { SetupProblems } from "../../model/setup.js";
 import type { Feed, FeedEvent } from "../feed.js";
 import { FEED_LIST_NAMES, FEED_SIZE } from "../feed-lists.js";
 import { setApiKey } from "../commands/api-key.js";
 import { NO_INPUT } from "../commands/command.js";
 import { connect } from "../commands/connect.js";
+import { setKeepSignIn } from "../commands/keep-sign-in.js";
 import { setLimits } from "../commands/limits.js";
 import { applySetup } from "../commands/setup.js";
 import { signIn } from "../commands/sign-in.js";
 import { useConfigValue } from "../commands/use-config-value.js";
 import type { Control } from "../control.js";
+import { apiKey } from "../reads/api-key.js";
+import { keepSignIn } from "../reads/keep-sign-in.js";
+import { modelOptions } from "../reads/models.js";
+import { savedSetup } from "../reads/saved-setup.js";
+import { signInOptions } from "../reads/sign-in-options.js";
+import { setupOptions } from "../reads/setup-options.js";
 import type { SessionStatus } from "../session-store.js";
 
 // Loopback only, so no other machine can reach the bridge.
@@ -29,10 +33,6 @@ const ALLOWED_HEADERS = "Authorization, Content-Type";
 const ALLOWED_METHODS = "GET, POST";
 const MAX_BODY_BYTES = 16 * 1024;
 
-const PICKED_QUERY = z.strictObject({ mode: z.enum(RUN_MODE_NAMES), provider: z.enum(PROVIDER_NAMES) });
-const PROVIDER_QUERY = z.strictObject({ provider: z.enum(PROVIDER_NAMES) });
-const LISTED_QUERY = PICKED_QUERY.extend({ signIn: z.enum(SIGN_IN_CHOICES).optional() });
-const KEEP_SIGN_IN_BODY = z.strictObject({ keep: z.boolean() });
 const RECORDS_QUERY = z.strictObject({
 	list: z.enum(FEED_LIST_NAMES),
 	file: z.string(),
@@ -139,18 +139,18 @@ function controlRoutes(control: ControlCalls, feed: Feed): Record<string, Route>
 		"GET /status": (_body, res) => sendJson(res, 200, control.status()),
 		"GET /events": (_body, res) => streamEvents(control, feed, res),
 		"GET /records": readRecords(feed),
-		"GET /setup-options": read(NO_INPUT, () => control.setupOptions()),
-		"GET /api-key": read(PROVIDER_QUERY, ({ provider }) => ({ key: control.apiKey(provider) })),
-		"GET /keep-sign-in": read(NO_INPUT, () => ({ keep: control.keepSignIn() })),
-		"GET /saved-setup": read(NO_INPUT, () => control.savedSetup()),
-		"GET /sign-in-options": read(PICKED_QUERY, (picked) => control.signInOptions(picked)),
-		"GET /models": read(LISTED_QUERY, (listed) => control.modelOptions(listed)),
+		"GET /setup-options": read(setupOptions.input, () => control.read("setup-options", {})),
+		"GET /api-key": read(apiKey.input, (query) => control.read("api-key", query)),
+		"GET /keep-sign-in": read(keepSignIn.input, () => control.read("keep-sign-in", {})),
+		"GET /saved-setup": read(savedSetup.input, () => control.read("saved-setup", {})),
+		"GET /sign-in-options": read(signInOptions.input, (query) => control.read("sign-in-options", query)),
+		"GET /models": read(modelOptions.input, (query) => control.read("models", query)),
 		"POST /setup": command(control, applySetup.input, (body) => control.call("setup", body)),
 		"POST /api-key": command(control, setApiKey.input, (body) => control.call("api-key", body)),
 		"POST /connection": command(control, connect.input, (body) => control.call("connect", body)),
 		"POST /main-menu": command(control, NO_INPUT, () => control.call("main-menu", {})),
 		"POST /sign-in": command(control, signIn.input, (body) => control.call("sign-in", body)),
-		"POST /keep-sign-in": command(control, KEEP_SIGN_IN_BODY, ({ keep }) => control.setKeepSignIn(keep)),
+		"POST /keep-sign-in": command(control, setKeepSignIn.input, (body) => control.call("keep-sign-in", body)),
 		"POST /start": command(control, NO_INPUT, () => control.call("start", {})),
 		"POST /stop": command(control, NO_INPUT, () => control.call("stop", { reason: "The window stopped the run" })),
 		"POST /pause": command(control, NO_INPUT, () => control.call("pause", {})),
