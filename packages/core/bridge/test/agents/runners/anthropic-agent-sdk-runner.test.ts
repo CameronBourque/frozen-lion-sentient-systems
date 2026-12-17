@@ -1,5 +1,4 @@
-// Tests for the Anthropic Agent SDK runner: each turn plays through playTurn,
-// with a fake query() that calls the tools over the runner's MCP server.
+// Tests: docs/design/core/run-modes/anthropic-agent-sdk-runner.md
 
 import fs from "node:fs";
 import os from "node:os";
@@ -50,8 +49,7 @@ afterEach(() => {
 	fs.rmSync(root, { recursive: true, force: true, maxRetries: 3 });
 });
 
-// A short wait for the last result, so a test of a run that never sends it
-// ends quickly.
+// Short, so a run that never sends its last result ends quickly.
 const SHORT_RESULT_WAIT_MS = 50;
 
 function context(fake: FakeQuery, limits: Partial<Limits> = {}, model: ModelSetting = NO_MODEL): LoopContext {

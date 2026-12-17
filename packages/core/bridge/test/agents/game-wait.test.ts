@@ -1,5 +1,4 @@
-// Tests for agents/game-wait.ts: the wait for a game that stops answering,
-// through the fake game.
+// Tests: docs/design/agents/game-load.md
 
 import { beforeEach, expect, test, vi } from "vitest";
 import { waitForGame } from "../../src/agents/game-wait.js";
@@ -18,8 +17,7 @@ beforeEach(async () => {
 	logger = new Logger("error");
 });
 
-// The game answers nothing for its first silent checks. The fake game never
-// sends a late reply, as the real one does, so the checks fail here.
+// The fake game never sends a late reply, as the real one does.
 function silentFor(silent: number): void {
 	let count = 0;
 	const run = client.run.bind(client);

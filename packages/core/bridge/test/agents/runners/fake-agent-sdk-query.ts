@@ -1,5 +1,4 @@
-// A fake of the Agent SDK's query(). It plays a script of tool calls through
-// the hooks it's given and the MCP server in its options, as the SDK would.
+// A fake query() that plays tool calls through the hooks, as the SDK would.
 
 import type { HookEvent, HookInput, Options, SDKMessage, SyncHookJSONOutput } from "@anthropic-ai/claude-agent-sdk";
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
@@ -14,20 +13,13 @@ export interface FakeCall {
 	outside?: true;
 }
 
-// One reply round: the assistant messages it sends, the calls it makes, and
-// the result it ends with.
 export interface FakeRound {
 	assistant?: SDKMessage[];
 	calls?: FakeCall[];
 	result?: SDKMessage;
 }
 
-// The first round plays on the turn message, and each of rounds on the next
-// prompt, such as a nudge. A prompt past the last round gets a round with no
-// call. hang waits for the abort after the first round's calls, as a model
-// that never answers, and throws ends the run in place of its result.
-// noLastResult waits for the abort after a hook stops the run, in place of
-// the last result. init replaces the SDK's first message.
+// A prompt past the last round gets a round with no call.
 export interface FakeScript extends FakeRound {
 	init?: SDKMessage;
 	rounds?: FakeRound[];

@@ -1,5 +1,4 @@
-// Tests for agents/loop.ts: a mock model plays a turn through the bridge's
-// MCP server and the fake game.
+// Tests: docs/design/agents/turn-loop/README.md
 
 import fs from "node:fs";
 import os from "node:os";
@@ -372,9 +371,7 @@ test("a plan's usage limit stops the run, and sends no end turn", async () => {
 	expect(lua().some((text) => text.includes("EndTurn"))).toBe(false);
 });
 
-// A model whose stream fails mid-reply with an overloaded server for the
-// first calls, then gives each reply in turn. The failure comes after some
-// text, because the SDK retries a stream that fails before any output.
+// The failure follows some text, since the SDK retries an empty stream.
 function overloaded(failures: number, replies: StreamResult[]): MockLanguageModelV4 {
 	const model = scripted(replies);
 	const answer = model.doStream.bind(model);

@@ -1,5 +1,4 @@
-// What the model calls spend in tokens and dollars, and the spending limit the
-// spend reaches. docs/design/agents/turn-loop/stopping.md has the design.
+// Spend limits: docs/design/agents/turn-loop/stopping.md
 
 import type { Limits, Price } from "../config.js";
 import type { Usage } from "../model/client.js";
@@ -12,7 +11,6 @@ export interface Spend {
 	cost: number;
 }
 
-// The token limit and the cost limit, for a turn and for a session.
 const SPEND_LIMITS = {
 	turn: ["tokensPerTurn", "costPerTurn"],
 	session: ["tokensPerSession", "costPerSession"],
@@ -50,8 +48,6 @@ export function describeSpend(spend: Spend): string {
 	return `${spend.tokens} tokens${spend.cost > 0 ? ` and $${spend.cost.toFixed(4)}` : ""}`;
 }
 
-// A cost limit with no price never counts a dollar, so it never stops the
-// agent. With no limit at all, the agent spends until the stop key.
 export function spendWarnings(limits: Limits, price: Price): string[] {
 	const set = SPEND_LIMIT_NAMES.filter((limit) => limits[limit] !== UNSET);
 

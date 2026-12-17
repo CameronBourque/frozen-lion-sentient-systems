@@ -55,7 +55,7 @@ The runner only reports the end: an `end_turn` that went through, a turn limit, 
 
 [run-modes/runners.md](../../core/run-modes/runners.md) says which run mode uses which runner.
 
-Every runner plays each tool call through the same steps in `src/agents/runners/shared.ts`, on a `TurnRun` from `startRun`:
+Every runner plays each tool call through the same steps in `src/agents/runners/shared.ts`:
 
 - `beforeStep` runs before each model call and each tool call. It waits while the run is [paused](stopping.md#pause), and ends the turn after an abort, so no step acts in a new game or a stopped run.
 - `afterCall` logs the call as `tool_call`, ends the turn after an `end_turn` or a `vote_in_congress` that goes through, since the vote ends the game turn too, counts an action against the turn limits, and waits for a [silent game](../game-load.md#silent-game) after a failed call.

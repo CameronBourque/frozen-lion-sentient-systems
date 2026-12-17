@@ -1,6 +1,4 @@
-// The runner for --end-turn-only: it calls no model, and ends each turn with
-// force through the end_turn tool, as a model would. Live checks of the turn
-// loop and the metrics use it, so they spend no tokens.
+// End-turn-only runner: docs/design/agents/turn-loop/README.md#runners
 
 import { callTool } from "../../mcp/in-process.js";
 import { type AgentRunner, END_TURN, type TurnEnd, type TurnRun, afterCall, beforeStep, startRun } from "./shared.js";
@@ -18,8 +16,6 @@ export function endTurnOnlyRunner(): AgentRunner {
 	};
 }
 
-// A forced end turn that fails, such as while a diplomacy session is open,
-// stops the turn, and the game waits.
 async function forceEndTurn(run: TurnRun): Promise<TurnEnd> {
 	const input = { force: true, reason: END_TURN_ONLY_REASON };
 	const output = await callTool(run.agent.tools, END_TURN, input);

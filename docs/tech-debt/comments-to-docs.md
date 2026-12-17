@@ -30,12 +30,14 @@ Each fact gets one home, in the design docs. Every comment is one line, the head
 4. Move `packages/core/bridge/src/control/console/`, with its tests and design docs.
 5. Move `packages/core/bridge/src/state/` and `choices/`, with their tests and design docs.
 6. Move `packages/core/bridge/src/mcp/` and `model/`, with their tests and design docs.
-7. Move the rest of `packages/core/bridge/src/`, with its tests and design docs.
-8. Move `packages/core/mod/Scripts/Actions/`, with its tests and design docs.
-9. Move `packages/core/mod/Scripts/State/`, with its tests and design docs.
-10. Move the rest of `packages/core/mod/`, with its tests and design docs.
-11. Move `packages/core/app/`, with its tests and design docs.
-12. Move `scripts/`, `eslint.config.js`, and the yml comments. Delete the allow list.
+7. Move `packages/core/bridge/src/agents/`, with its tests and design docs.
+8. Move the bridge's plumbing in `packages/core/bridge/src/`: `tuner/`, the events, the log, the config, `main.ts`, and the stash, with their tests and design docs.
+9. Move the rest of `packages/core/bridge/`: `actions/`, `evaluation/`, `metrics/`, `preset/`, `trees/`, the other files in `src/`, and `scripts/`, with their tests and design docs.
+10. Move `packages/core/mod/Scripts/Actions/`, with its tests and design docs.
+11. Move `packages/core/mod/Scripts/State/`, with its tests and design docs.
+12. Move the rest of `packages/core/mod/`, with its tests and design docs.
+13. Move `packages/core/app/`, with its tests and design docs.
+14. Move `scripts/`, `eslint.config.js`, and the yml comments. Delete the allow list.
 
 ## Done when
 
