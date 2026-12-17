@@ -107,6 +107,8 @@ The check skips `writing.md` for the pattern rules, because that file quotes the
 
 A line over 300 characters or a file over 12,000 characters fails the check. A file over 150 lines gets a warning, not a failure.
 
+A phase's `README.md` has no file limit while a step file or step folder sits beside it, because its step table grows with each finished step until the close out replaces the table with a short list. Once only `done.md` or `done/` is left, the limit applies again.
+
 The line check skips fenced code, and leaves link targets out of a line's length, because a reader doesn't see them. The file check counts them, because an agent reads them.
 
 The pattern and length checks skip changelogs, because release-please writes them, with headings such as "Bug Fixes".

@@ -74,6 +74,18 @@ describe("length", () => {
 		expect(file.warning).toBeUndefined();
 	});
 
+	test("has no file limit for a phase README while a step file or folder sits beside it", () => {
+		const large = lines(...Array(MAX_FILE_LENGTH / 100 + 1).fill("a".repeat(99)));
+		const readme = "docs/roadmap/phase-3/README.md";
+		const failed = [`${readme}:1: length: 12,099 characters. Keep files to 12,000 and split by topic`];
+
+		expect(check({ [readme]: large, "docs/roadmap/phase-3/gate.md": "" })).toEqual([]);
+		expect(check({ [readme]: large, "docs/roadmap/phase-3/installer/README.md": "" })).toEqual([]);
+		expect(check({ [readme]: large, "docs/roadmap/phase-3/done.md": "" })).toEqual(failed);
+		expect(check({ [readme]: large, "docs/roadmap/phase-3/done/README.md": "", "docs/roadmap/phase-4/gate.md": "" })).toEqual(failed);
+		expect(check({ "docs/roadmap/README.md": large, "docs/roadmap/phase-3/gate.md": "" })).toHaveLength(1);
+	});
+
 	test("skips changelogs", () => {
 		expect(check({ "packages/a/CHANGELOG.md": lines("a".repeat(MAX_LINE_LENGTH + 1)) })).toEqual([]);
 	});
