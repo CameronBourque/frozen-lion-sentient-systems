@@ -2,7 +2,7 @@
 
 import { actionsFor } from "../../src/control/actions.js";
 import type { LimitsStatus } from "../../src/control/limits.js";
-import type { RunStatus } from "../../src/control/runs.js";
+import type { RunStatus } from "../../src/control/session-store.js";
 
 const NO_LIMITS = { turnsPerSession: -1, tokensPerTurn: -1, tokensPerSession: -1, costPerTurn: -1, costPerSession: -1 };
 const NOTHING_COUNTED = { turnsPerSession: 0, tokensPerSession: 0, costPerSession: 0 };

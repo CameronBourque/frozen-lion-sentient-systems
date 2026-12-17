@@ -1,7 +1,7 @@
 // Sidebar: docs/design/core/bridge-window/page/sidebar.md
 
 import type { ConnectionKind } from "../../../bridge/src/config.js";
-import type { RunStatus } from "../../../bridge/src/control/runs.js";
+import type { RunStatus } from "../../../bridge/src/control/session-store.js";
 import { savedChoice } from "./saved.js";
 
 export interface SidebarFrame {

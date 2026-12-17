@@ -4,7 +4,7 @@ import { describe, expect, test, vi } from "vitest";
 import { DEFAULT_LIMITS } from "../../../src/config.js";
 import { type LimitChanges, sessionLimits } from "../../../src/control/limits.js";
 import { openLimits } from "../../../src/control/console/limits-menu.js";
-import type { RunStatus } from "../../../src/control/runs.js";
+import type { RunStatus } from "../../../src/control/session-store.js";
 import type { Ask, AskText, TextAnswer } from "../../../src/model/menu.js";
 
 const BACK = 5;

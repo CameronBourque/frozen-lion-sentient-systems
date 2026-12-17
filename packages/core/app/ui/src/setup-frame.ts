@@ -1,6 +1,6 @@
 // Setup frame: docs/design/core/bridge-window/page/frames.md
 
-import type { RunStatus } from "../../../bridge/src/control/runs.js";
+import type { RunStatus } from "../../../bridge/src/control/session-store.js";
 import { type SetupPart, summarize } from "../../../bridge/src/control/status-summary.js";
 import { actionButton } from "./action-button.js";
 import type { SidebarFrame } from "./sidebar.js";

@@ -10,7 +10,7 @@ import type { Config } from "../../src/config.js";
 import { actionsFor } from "../../src/control/actions.js";
 import type { StartMcp } from "../../src/control/mcp-server.js";
 import { type ControlContext, createControl } from "../../src/control/control.js";
-import type { Connection, RunStatus } from "../../src/control/runs.js";
+import type { Connection, RunStatus } from "../../src/control/session-store.js";
 import type { CoreEvent } from "../../src/events.js";
 import { Logger } from "../../src/log.js";
 import type { FactsResult } from "../../src/model/model-facts.js";

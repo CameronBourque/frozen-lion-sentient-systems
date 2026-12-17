@@ -2,7 +2,7 @@
 
 import { describe, expect, test } from "vitest";
 import { type Action, type ActionName, type Actions, actionsFor } from "../../src/control/actions.js";
-import type { RunPhase } from "../../src/control/runs.js";
+import type { RunPhase } from "../../src/control/session-store.js";
 
 const ACTS: Action = { acts: true };
 const off = (reason: string): Action => ({ acts: false, reason });

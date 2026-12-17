@@ -2,7 +2,7 @@
 
 Each control command is written by hand in five places: the control layer, the action rules, the HTTP routes, the page's requests, and the console's keys. A new command edits them all.
 
-This debt blocks no phase or step. It builds on [session-store.md](session-store.md), and [front-end-views.md](front-end-views.md) builds on it.
+This debt blocks no phase or step. It builds on the [session store](../design/core/bridge-window/control/session-store.md), and [front-end-views.md](front-end-views.md) builds on it.
 
 ## Now
 

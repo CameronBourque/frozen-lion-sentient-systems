@@ -5,8 +5,7 @@ import { saveConnection } from "../load-config.js";
 import type { Logger } from "../log.js";
 import type { ActionName, ControlResult } from "./actions.js";
 import type { McpServer } from "./mcp-server.js";
-import type { Connection } from "./runs.js";
-import type { SessionStore } from "./session-store.js";
+import type { Connection, SessionStore } from "./session-store.js";
 
 export interface ConnectionContext {
 	store: SessionStore;

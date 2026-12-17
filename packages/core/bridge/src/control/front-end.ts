@@ -1,7 +1,7 @@
 // Front ends: docs/design/core/bridge-window/launch.md
 
 import type { Config } from "../config.js";
-import type { Connection } from "./runs.js";
+import type { Connection } from "./session-store.js";
 
 export interface FrontEnd {
 	keys: boolean;

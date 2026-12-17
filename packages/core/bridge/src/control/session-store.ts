@@ -1,13 +1,43 @@
 // Session store: docs/design/core/bridge-window/control/session-store.md
 
 import type { ModelWait } from "../agents/loop.js";
+import type { ConnectionKind, ModelSetting, Provider } from "../config.js";
 import type { LogLevel } from "../log-levels.js";
 import { hasPrice } from "../model/usage.js";
-import { actionsFor } from "./actions.js";
-import type { SessionLimits } from "./limits.js";
+import { type Actions, actionsFor } from "./actions.js";
+import type { LimitsStatus, SessionLimits } from "./limits.js";
 import type { McpServerState } from "./mcp-server.js";
-import type { BridgeSession, Connection, GameLink, RunPhase, RunStatus, SignInState } from "./runs.js";
 import type { AppliedSetup, SetupState } from "./setup.js";
+
+export type RunPhase = "idle" | "running" | "paused" | "stopping";
+
+export type BridgeSession = "launching" | "ready" | "quitting";
+
+export type GameLink = "connected" | "disconnected";
+
+export type Connection = ConnectionKind | "none";
+
+export type SignInState =
+	| { state: "none" }
+	| { state: "waiting" }
+	| { state: "failed"; provider: Provider; error: string };
+
+export interface RunStatus {
+	session: BridgeSession;
+	game: GameLink;
+	modelWait: ModelWait | undefined;
+	connection: Connection;
+	mcpServer: McpServerState;
+	phase: RunPhase;
+	setup: SetupState;
+	signIn: SignInState;
+	actions: Actions;
+	model: (Pick<ModelSetting, "provider" | "id" | "effort"> & { priced: boolean }) | undefined;
+	mode: AppliedSetup["mode"] | undefined;
+	turn: number | undefined;
+	limits: LimitsStatus;
+	logLevel: LogLevel;
+}
 
 export interface SessionState {
 	session: BridgeSession;

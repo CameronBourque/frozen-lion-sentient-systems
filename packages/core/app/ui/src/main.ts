@@ -1,6 +1,6 @@
 // Bridge window page: docs/design/core/bridge-window/README.md
 
-import type { RunStatus } from "../../../bridge/src/control/runs.js";
+import type { RunStatus } from "../../../bridge/src/control/session-store.js";
 import { connect, quitApp } from "./bridge.js";
 import { connectionFrame } from "./connection-frame.js";
 import { readEvents } from "./events.js";

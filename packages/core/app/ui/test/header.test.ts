@@ -2,7 +2,7 @@
 
 import { beforeEach, describe, expect, test } from "vitest";
 import { showHeader } from "../src/header.js";
-import type { RunStatus } from "../../../bridge/src/control/runs.js";
+import type { RunStatus } from "../../../bridge/src/control/session-store.js";
 import { limitsWith, runStatus } from "../../../bridge/test/control/run-status.js";
 
 let list: HTMLElement;

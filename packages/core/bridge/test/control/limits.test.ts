@@ -6,8 +6,7 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { DEFAULT_LIMITS, type Limits, parseConfig } from "../../src/config.js";
 import { type LimitChanges, limitsCalls, sessionLimits } from "../../src/control/limits.js";
-import type { RunStatus } from "../../src/control/runs.js";
-import type { SessionState } from "../../src/control/session-store.js";
+import type { RunStatus, SessionState } from "../../src/control/session-store.js";
 import { Logger } from "../../src/log.js";
 import { fakeStore } from "./fake-store.js";
 

@@ -1,8 +1,7 @@
 // Session and game link: docs/design/core/bridge-window/control/session.md
 
 import type { TunerClient } from "../tuner/client.js";
-import type { RunStatus } from "./runs.js";
-import type { SessionStore } from "./session-store.js";
+import type { RunStatus, SessionStore } from "./session-store.js";
 
 export interface SessionContext {
 	store: SessionStore;

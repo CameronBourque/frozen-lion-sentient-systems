@@ -13,7 +13,7 @@ import type { ActionName } from "../actions.js";
 import { SESSION_AMOUNTS, SESSION_UNITS } from "../amounts.js";
 import type { FrontEnd } from "../front-end.js";
 import type { Control } from "../control.js";
-import type { Connection, RunStatus } from "../runs.js";
+import type { Connection, RunStatus } from "../session-store.js";
 import { type StatusSummary, summarize } from "../status-summary.js";
 
 type ConsoleScreen = FrontEnd["screen"];

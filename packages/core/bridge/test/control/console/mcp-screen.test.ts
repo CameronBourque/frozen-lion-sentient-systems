@@ -4,7 +4,7 @@ import { describe, expect, test, vi } from "vitest";
 import { askConnectionHelp } from "../../../src/control/console/mcp-screen.js";
 import { type McpChoice, firstMcpChoice } from "../../../src/control/mcp-choice.js";
 import type { McpServerState } from "../../../src/control/mcp-server.js";
-import type { RunStatus } from "../../../src/control/runs.js";
+import type { RunStatus } from "../../../src/control/session-store.js";
 import { mcpConfigurations } from "../../../src/mcp/configuration.js";
 import { fakeTerminal } from "../../model/fake-terminal.js";
 import { runStatus } from "../run-status.js";

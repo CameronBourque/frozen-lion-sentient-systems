@@ -5,48 +5,17 @@ import { type Spend, describeSpend } from "../agents/spend.js";
 import { type TurnSignal, turnSignal } from "../agents/turn-signal.js";
 import type { ModelWait } from "../agents/loop.js";
 import { resync } from "../connect.js";
-import type { Config, ConnectionKind, ModelSetting, Provider } from "../config.js";
+import type { Config } from "../config.js";
 import type { CoreEvent } from "../events.js";
 import type { Knowledge } from "../knowledge.js";
 import type { Logger } from "../log.js";
-import type { LogLevel } from "../log-levels.js";
 import type { MemorySource } from "../mcp/context.js";
 import type { TunerClient } from "../tuner/client.js";
-import type { Action, ActionName, Actions } from "./actions.js";
-import type { LimitsStatus, SessionLimits } from "./limits.js";
-import type { McpServer, McpServerState } from "./mcp-server.js";
-import type { AppliedSetup, SetupState } from "./setup.js";
+import type { Action, ActionName } from "./actions.js";
+import type { SessionLimits } from "./limits.js";
+import type { McpServer } from "./mcp-server.js";
+import type { AppliedSetup } from "./setup.js";
 import type { SessionStore } from "./session-store.js";
-
-export type RunPhase = "idle" | "running" | "paused" | "stopping";
-
-export type BridgeSession = "launching" | "ready" | "quitting";
-
-export type GameLink = "connected" | "disconnected";
-
-export type Connection = ConnectionKind | "none";
-
-export type SignInState =
-	| { state: "none" }
-	| { state: "waiting" }
-	| { state: "failed"; provider: Provider; error: string };
-
-export interface RunStatus {
-	session: BridgeSession;
-	game: GameLink;
-	modelWait: ModelWait | undefined;
-	connection: Connection;
-	mcpServer: McpServerState;
-	phase: RunPhase;
-	setup: SetupState;
-	signIn: SignInState;
-	actions: Actions;
-	model: (Pick<ModelSetting, "provider" | "id" | "effort"> & { priced: boolean }) | undefined;
-	mode: AppliedSetup["mode"] | undefined;
-	turn: number | undefined;
-	limits: LimitsStatus;
-	logLevel: LogLevel;
-}
 
 export interface RunContext {
 	store: SessionStore;

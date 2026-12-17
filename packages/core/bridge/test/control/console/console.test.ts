@@ -5,7 +5,7 @@ import { type ConsoleIo, interrupt, printLines, readConsoleKeys, showStatus } fr
 import { createPane } from "../../../src/control/console/pane.js";
 import { actionsFor } from "../../../src/control/actions.js";
 import type { LimitsStatus } from "../../../src/control/limits.js";
-import type { RunPhase, RunStatus } from "../../../src/control/runs.js";
+import type { RunPhase, RunStatus } from "../../../src/control/session-store.js";
 import type { ConnectionKind } from "../../../src/config.js";
 import { fakeTerminal } from "../../model/fake-terminal.js";
 import { limitsWith, runStatus } from "../run-status.js";

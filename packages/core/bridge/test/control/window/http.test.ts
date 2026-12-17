@@ -10,7 +10,7 @@ import { type ControlCalls, type ControlEvent, type ControlHttp, startControlHtt
 import { type Feed, createFeed } from "../../../src/control/feed.js";
 import { sessionLimits } from "../../../src/control/limits.js";
 import { actionsFor } from "../../../src/control/actions.js";
-import type { RunStatus } from "../../../src/control/runs.js";
+import type { RunStatus } from "../../../src/control/session-store.js";
 import { Logger } from "../../../src/log.js";
 import { type Reply, callControl } from "./control-client.js";
 import type { ModelOptions, RunModeOption, SignInOption } from "../../../src/model/setup.js";

@@ -3,7 +3,7 @@
 import { runModeLabel } from "../model/run-modes.js";
 import { UNSET, reachesLimit } from "../unset.js";
 import type { SessionLimit } from "./limits.js";
-import type { Connection, RunStatus } from "./runs.js";
+import type { Connection, RunStatus } from "./session-store.js";
 
 export interface LimitPart {
 	name: SessionLimit;

@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import type { RunStatus } from "../../../bridge/src/control/runs.js";
+import type { RunStatus } from "../../../bridge/src/control/session-store.js";
 import { setupFrame } from "../src/setup-frame.js";
 import type { SidebarFrame } from "../src/sidebar.js";
 import { runStatus } from "../../../bridge/test/control/run-status.js";

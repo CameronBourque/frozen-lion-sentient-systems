@@ -5,7 +5,7 @@ import { describe, expect, test, vi } from "vitest";
 import { openFullScreen, processScreenOutput } from "../../../src/control/console/full-screen.js";
 import { HEADER_ROWS } from "../../../src/control/console/header.js";
 import { createPane } from "../../../src/control/console/pane.js";
-import type { RunStatus } from "../../../src/control/runs.js";
+import type { RunStatus } from "../../../src/control/session-store.js";
 import { MENU_ROWS, askMenu } from "../../../src/model/menu.js";
 import { fakeTerminal } from "../../model/fake-terminal.js";
 import { runStatus } from "../run-status.js";

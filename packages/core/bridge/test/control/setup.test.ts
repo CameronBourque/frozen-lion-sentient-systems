@@ -6,7 +6,7 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { endTurnOnlyRunner } from "../../src/agents/runners/end-turn-only-runner.js";
 import { type Config, NO_PRICE } from "../../src/config.js";
-import type { RunStatus } from "../../src/control/runs.js";
+import type { RunStatus } from "../../src/control/session-store.js";
 import { type SetupContext, setupCalls } from "../../src/control/setup.js";
 import type { ListResult } from "../../src/model/list-models.js";
 import type { FactsResult } from "../../src/model/model-facts.js";

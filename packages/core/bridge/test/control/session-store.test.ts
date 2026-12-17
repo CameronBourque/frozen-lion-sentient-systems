@@ -4,8 +4,7 @@ import { describe, expect, test } from "vitest";
 import { endTurnOnlyRunner } from "../../src/agents/runners/end-turn-only-runner.js";
 import { DEFAULT_LIMITS, type ModelSetting, NO_PRICE } from "../../src/config.js";
 import { type SessionLimits, sessionLimits } from "../../src/control/limits.js";
-import type { RunStatus } from "../../src/control/runs.js";
-import type { SessionState, SessionStore } from "../../src/control/session-store.js";
+import type { RunStatus, SessionState, SessionStore } from "../../src/control/session-store.js";
 import type { AppliedSetup } from "../../src/control/setup.js";
 import { fakeStore } from "./fake-store.js";
 

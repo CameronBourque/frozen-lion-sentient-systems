@@ -2,7 +2,7 @@
 
 import { describe, expect, test } from "vitest";
 import { HEADER_ROWS, headerRows } from "../../../src/control/console/header.js";
-import type { RunStatus } from "../../../src/control/runs.js";
+import type { RunStatus } from "../../../src/control/session-store.js";
 import { linkText, summarize } from "../../../src/control/status-summary.js";
 import { limitsWith, runStatus } from "../run-status.js";
 

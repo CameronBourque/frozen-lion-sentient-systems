@@ -2,7 +2,7 @@
 
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import type { LimitsStatus } from "../../../bridge/src/control/limits.js";
-import type { RunStatus } from "../../../bridge/src/control/runs.js";
+import type { RunStatus } from "../../../bridge/src/control/session-store.js";
 import type { BridgeRequest } from "../src/bridge.js";
 import { limitsFrame } from "../src/limits-frame.js";
 import type { SidebarFrame } from "../src/sidebar.js";

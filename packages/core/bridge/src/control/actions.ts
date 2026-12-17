@@ -1,6 +1,6 @@
 // Actions: docs/design/core/bridge-window/control/actions.md
 
-import type { RunPhase, RunStatus } from "./runs.js";
+import type { RunPhase, RunStatus } from "./session-store.js";
 
 export type ActionName = "connect" | "main-menu" | "start" | "stop" | "pause" | "resume" | "limits" | "setup" | "sign-in" | "quit";
 
