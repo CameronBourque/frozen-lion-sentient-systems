@@ -6,9 +6,9 @@ This debt blocks no phase or step. It covers every comment in the repo now, and 
 
 ## Now
 
-- [rules/code/comments.md](../rules/code/comments.md) keeps every comment to one line, and [rules/docs.md](../rules/docs.md#design) keeps design docs to concepts and entry functions. Lint still allows a three-line header and longer blocks, as [rules/code/lint.md](../rules/code/lint.md) says.
+- [rules/code/comments.md](../rules/code/comments.md) keeps every comment to one line, and [rules/docs.md](../rules/docs.md#design) keeps design docs to concepts and entry functions. Lint fails a comment block over one line, except in the files on its allow list, as [rules/code/lint.md](../rules/code/lint.md) says.
 - On 2026-12-16, full-line comments were 2,613 of 16,834 lines in `packages/core/bridge/src`, 2,488 of 16,024 in `packages/core/mod/Scripts`, and 284 of 2,345 in `packages/core/app/ui/src`.
-- On 2026-12-17, about 2,420 comment blocks ran to two lines or more, in about 610 of the 660 source and test files. Most files fail on their header alone, which runs two or three lines.
+- On 2026-12-17, 620 files were on the allow list, about 2,420 comment blocks of two lines or more. Most files fail on their header alone, which runs two or three lines.
 - Some comments are paragraphs of design. The comment above the `Control` interface in `packages/core/bridge/src/control/runs.ts` is 22 lines and repeats [design/core/bridge-window/control/runs.md](../design/core/bridge-window/control/runs.md).
 - The design docs name functions and repeat what they do, so a rename or a moved step edits the docs too. On 2026-12-16, docs were 9 of the 27 files in #342 and 17 of the 40 files in #311.
 
@@ -20,7 +20,7 @@ Each fact gets one home, in the design docs. Every comment is one line, the head
 - **Design docs.** A design doc explains the part's behavior, its rules, and the `## Decisions` table, by concept. It names a file or an entry function, not each helper, so a refactor inside a file leaves the doc alone.
 - **Pruning.** Cut doc text that repeats the code's names step by step, the counts that go stale, and details that only one helper uses.
 - **Lua and tests.** Lua follows the same rule as TypeScript, since a quirk fits on one line with a link. A test's name says what it checks, so a test keeps a comment only for a quirk.
-- **Lint.** Lint fails a comment block over one line, in every file it reads. Until each area moves, an allow list in `scripts/comment-rules/` names the files that keep the old three-line limit, and each move removes its files from the list.
+- **Lint.** Lint fails a comment block over one line, in every file it reads. Until each area moves, an allow list in `scripts/comment-rules/` names the files that skip the rule, and each move removes its files from the list.
 
 ## Tasks
 
