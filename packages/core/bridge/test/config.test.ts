@@ -1,7 +1,7 @@
 // Tests for config.ts.
 
 import { describe, expect, test } from "vitest";
-import { DEFAULT_JOURNAL_ENTRIES, DEFAULT_LIMITS, DEFAULT_MCP_PORT, NO_PRICE, migrateConfig, parseConfig, withEnvironmentKeys, withLimits, withModel } from "../src/config.js";
+import { DEFAULT_JOURNAL_ENTRIES, DEFAULT_LIMITS, DEFAULT_MCP_PORT, NO_PRICE, migrateConfig, parseConfig, withEnvironmentKeys } from "../src/config.js";
 import { NO_MODEL } from "./no-model.js";
 
 // Returns the errors for a file the test expects to fail.
@@ -212,74 +212,6 @@ describe("migrateConfig", () => {
 		["text that isn't YAML", "schemaVersion: [1"],
 	])("leaves %s as it is", (_, text) => {
 		expect(migrateConfig(text)).toBe(text);
-	});
-});
-
-describe("withLimits", () => {
-	test("sets each limit given, and keeps the comments and the other limits", () => {
-		const text = "limits:\n  # Per session.\n  turnsPerSession: -1\n  costPerSession: 2\n";
-
-		expect(withLimits(text, { turnsPerSession: 30 })).toBe("limits:\n  # Per session.\n  turnsPerSession: 30\n  costPerSession: 2\n");
-	});
-
-	test("adds limits to a file with none", () => {
-		expect(parseConfig(withLimits("schemaVersion: 2\n", { costPerSession: 4.5 }))).toMatchObject({ ok: true, config: { limits: { costPerSession: 4.5, tokensPerSession: -1 } } });
-	});
-});
-
-describe("withModel", () => {
-	const MODEL = { mode: "api-key", provider: "openai", id: "some-model", effort: "high", price: { input: 2.5, output: 10, cacheRead: 0.25, cacheWrite: -1 } } as const;
-
-	// Each value keeps the quotes it had, and a number has none.
-	test("replaces the model and keeps the comments, in price too", () => {
-		const text = [
-			"# The model.",
-			"model:",
-			"  # Picked by the bridge.",
-			"  mode: api-key",
-			"  provider: \"\"",
-			"  id: \"\"",
-			"  effort: \"\"",
-			"  # Per million tokens.",
-			"  price:",
-			"    # Input first.",
-			"    input: \"\"",
-			"    output: \"\"",
-			"    cacheRead: \"\"",
-			"    cacheWrite: \"\"",
-			"",
-		].join("\n");
-
-		expect(withModel(text, MODEL)).toBe([
-			"# The model.",
-			"model:",
-			"  # Picked by the bridge.",
-			"  mode: api-key",
-			"  provider: \"openai\"",
-			"  id: \"some-model\"",
-			"  effort: \"high\"",
-			"  # Per million tokens.",
-			"  price:",
-			"    # Input first.",
-			"    input: 2.5",
-			"    output: 10",
-			"    cacheRead: 0.25",
-			// An older file's blank price becomes -1 when the model is saved.
-			"    cacheWrite: -1",
-			"",
-		].join("\n"));
-	});
-
-	test("adds a price to a model without one", () => {
-		const text = withModel("schemaVersion: 2\nmodel:\n  id: old\n", { ...MODEL, price: NO_PRICE });
-
-		expect(parseConfig(text)).toMatchObject({ ok: true, config: { model: { id: "some-model", price: NO_PRICE } } });
-	});
-
-	test("adds the model to a file without one", () => {
-		const text = withModel("schemaVersion: 2\n", MODEL);
-
-		expect(parseConfig(text)).toMatchObject({ ok: true, config: { schemaVersion: 2, model: MODEL } });
 	});
 });
 

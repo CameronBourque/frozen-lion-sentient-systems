@@ -176,23 +176,24 @@ describe("applySetup with a choice that can play", () => {
 		await setupCalls(kept).applySetup(CHOICE, { save: false });
 
 		expect(fs.readFileSync(file, "utf8")).toContain("model-z");
-		expect(kept.config.model.effort).toBe("");
+		expect(kept.settings.config.model.effort).toBe("");
 
 		const saved = setupContext({ path: file, config: pickedConfig() });
 
 		await setupCalls(saved).applySetup(CHOICE, { save: true });
 
 		expect(fs.readFileSync(file, "utf8")).toContain("id: model-a");
-		expect(saved.config.model).toMatchObject({ id: "model-a", effort: "provider-default" });
+		expect(saved.settings.config.model).toMatchObject({ id: "model-a", effort: "provider-default" });
 	});
 
-	test("warns when the save fails, and still applies the setup", async () => {
+	test("warns when the save fails, and still applies the setup and keeps it for the session", async () => {
 		const context = setupContext({ path: path.join(root, "missing", "sentient-systems.yaml"), config: pickedConfig() });
 		const warn = vi.spyOn(context.logger, "warn");
 
 		expect(await setupCalls(context).applySetup(CHOICE, { save: true })).toEqual({ ok: true });
-		expect(warn).toHaveBeenCalledWith("model_warning", expect.stringContaining("Couldn't save the model"));
+		expect(warn).toHaveBeenCalledWith("setting_warning", expect.stringContaining("Couldn't save model"));
 		expect(context.store.status().setup).toBe("applied");
+		expect(context.settings.config.model).toMatchObject({ id: "model-a", effort: "provider-default" });
 	});
 });
 
@@ -317,7 +318,7 @@ describe("setApiKey", () => {
 		expect(await setup.modelOptions({ mode: "api-key", provider: "openai" })).toMatchObject({ ok: false, error: expect.stringMatching(/^No API key for openai/) as unknown });
 		expect(setup.setApiKey("openai", ` ${KEY} `)).toEqual({ ok: true });
 		expect(await setup.modelOptions({ mode: "api-key", provider: "openai" })).toMatchObject({ ok: true });
-		expect(context.config.providers.openai?.apiKey).toBe(KEY);
+		expect(context.settings.config.providers.openai?.apiKey).toBe(KEY);
 		expect(records.some((record) => record.includes("api_key_set"))).toBe(true);
 		expect(records.filter((record) => record.includes(KEY))).toEqual([]);
 		expect(fs.existsSync(file)).toBe(false);
@@ -362,7 +363,7 @@ describe("setApiKey", () => {
 		expect(fs.readFileSync(file, "utf8")).toContain("apiKey: hand-written");
 	});
 
-	test("keeps a key it couldn't save held, warns, and saves it with the next saved setup", async () => {
+	test("warns once for a key it couldn't save, keeps it for the session, and doesn't try again", async () => {
 		const context = setupContext({ path: file, providers: keyedOpenAi() });
 		const setup = setupCalls(context);
 		const warn = vi.spyOn(context.logger, "warn");
@@ -372,12 +373,13 @@ describe("setApiKey", () => {
 		// A folder where the temporary file goes makes the write fail.
 		fs.mkdirSync(`${file}.tmp`);
 		expect(await setup.applySetup(CHOICE, { save: true })).toEqual({ ok: true });
-		expect(warn).toHaveBeenCalledWith("api_key_warning", expect.stringMatching(/^Couldn't save the API key for openai to .*, so it holds for this session only: /));
+		expect(warn).toHaveBeenCalledWith("setting_warning", expect.stringMatching(/^Couldn't save providers to .*, so it holds for this session only: /));
 		expect(warn.mock.calls.flat().filter((text) => String(text).includes(KEY))).toEqual([]);
+		expect(context.settings.config.providers.openai?.apiKey).toBe(KEY);
 
 		fs.rmdirSync(`${file}.tmp`);
 		await setup.applySetup(CHOICE, { save: true });
-		expect(fs.readFileSync(file, "utf8")).toContain(`apiKey: ${KEY}`);
+		expect(fs.readFileSync(file, "utf8")).not.toContain(KEY);
 	});
 
 	test("refuses an empty key, and a key while the setup action doesn't act", () => {
@@ -390,6 +392,6 @@ describe("setApiKey", () => {
 		setup.setApiKey("openai", KEY);
 		context.store.set({ phase: "running" });
 		expect(setup.setApiKey("openai", "sk-other")).toEqual({ ok: false, errors: ["A run plays"] });
-		expect(context.config.providers.openai?.apiKey).toBe(KEY);
+		expect(context.settings.config.providers.openai?.apiKey).toBe(KEY);
 	});
 });

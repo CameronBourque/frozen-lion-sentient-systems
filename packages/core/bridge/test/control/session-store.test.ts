@@ -2,11 +2,11 @@
 
 import { describe, expect, test } from "vitest";
 import { endTurnOnlyRunner } from "../../src/agents/runners/end-turn-only-runner.js";
-import { DEFAULT_LIMITS, type ModelSetting, NO_PRICE } from "../../src/config.js";
-import { type SessionLimits, sessionLimits } from "../../src/control/limits.js";
+import { type ModelSetting, NO_PRICE } from "../../src/config.js";
+import type { SessionLimits } from "../../src/control/limits.js";
 import type { SessionStatus, SessionState, SessionStore } from "../../src/control/session-store.js";
 import type { AppliedSetup } from "../../src/control/setup.js";
-import { fakeStore } from "./fake-store.js";
+import { fakeLimits, fakeStore } from "./fake-store.js";
 
 const MODEL: ModelSetting = { mode: "api-key", provider: "openai", id: "model-a", effort: "low", price: NO_PRICE };
 
@@ -16,7 +16,7 @@ function applied(mode: AppliedSetup["mode"], model: ModelSetting = MODEL): Appli
 
 // Records each status it sends, with limits the test can change.
 function store(initial: Partial<SessionState> = {}): { store: SessionStore; sent: SessionStatus[]; limits: SessionLimits } {
-	const limits = sessionLimits(DEFAULT_LIMITS);
+	const limits = fakeLimits();
 	const created = fakeStore(initial, limits);
 	const sent: SessionStatus[] = [];
 
@@ -81,7 +81,7 @@ describe("refresh", () => {
 	test("sends the status for a source that changed", () => {
 		const { store: session, sent, limits } = store();
 
-		limits.setLimits({ turnsPerSession: 3 });
+		limits.setLimits({ turnsPerSession: 3 }, { save: false });
 		session.refresh();
 
 		expect(sent.map(({ limits: status }) => status.values.turnsPerSession)).toEqual([3]);
@@ -95,7 +95,7 @@ describe("batch", () => {
 		session.batch(() => {
 			session.set({ connection: "mcp" });
 			session.set({ mcpServer: { state: "starting" } });
-			limits.setLimits({ turnsPerSession: 3 });
+			limits.setLimits({ turnsPerSession: 3 }, { save: false });
 			session.refresh();
 		});
 

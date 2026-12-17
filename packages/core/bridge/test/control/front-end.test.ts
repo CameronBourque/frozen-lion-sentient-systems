@@ -3,7 +3,7 @@
 import { describe, expect, test } from "vitest";
 import { frontEnd } from "../../src/control/front-end.js";
 
-const CONSOLE = { endTurnOnly: false, window: false, plain: false, config: { connection: "" } } as const;
+const CONSOLE = { endTurnOnly: false, window: false, plain: false, settings: { config: { connection: "" } } } as const;
 const TERMINAL = { input: true, output: true };
 const NO_TERMINAL = { input: false, output: false };
 
@@ -24,7 +24,7 @@ describe("frontEnd", () => {
 	});
 
 	test("with --end-turn-only, reads keys, draws the full screen, and stays open in a terminal, on the built-in agent whatever is saved", () => {
-		expect(frontEnd(TERMINAL, { ...CONSOLE, endTurnOnly: true, config: { connection: "mcp" } })).toEqual({ ok: true, front: { ...frontEndOf(TERMINAL, CONSOLE), connection: "agent" } });
+		expect(frontEnd(TERMINAL, { ...CONSOLE, endTurnOnly: true, settings: { config: { connection: "mcp" } } })).toEqual({ ok: true, front: { ...frontEndOf(TERMINAL, CONSOLE), connection: "agent" } });
 	});
 
 	test("prints lines with --plain, and still reads keys", () => {
@@ -48,6 +48,6 @@ describe("frontEnd", () => {
 	});
 
 	test.each([["the window", true, "agent"], ["the window", true, "mcp"], ["the console", false, "agent"], ["the console", false, "mcp"]] as const)("opens %s on the saved connection, %s", (_front, window, saved) => {
-		expect(frontEnd(TERMINAL, { ...CONSOLE, window, config: { connection: saved } })).toMatchObject({ ok: true, front: { connection: saved } });
+		expect(frontEnd(TERMINAL, { ...CONSOLE, window, settings: { config: { connection: saved } } })).toMatchObject({ ok: true, front: { connection: saved } });
 	});
 });

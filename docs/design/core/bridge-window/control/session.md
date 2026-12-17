@@ -32,9 +32,11 @@ The connection says who plays the turns: `agent`, the built-in agent, or `mcp`, 
 `connectionCalls` in `src/control/connection.ts` holds the calls that switch it, and starts and closes the MCP server with each switch.
 
 - `connect(kind, { save })` and `toMainMenu()` return `{ ok: true }`, or the action's reason in `errors`, as each [call that refuses](README.md#calls) does. A choice of the connection that is already chosen changes nothing. Each switch logs `connection` with the new value.
-- **Saved.** With `save`, a switch writes the connection to the config file's [`connection`](../../bridge/settings.md) setting, keeping its comments. The front ends' choices save, and the launch's don't, so `--end-turn-only` saves nothing. `toMainMenu()` saves nothing, so the saved connection is the last one chosen.
+- **Saved.** With `save`, a switch saves the connection through the [settings store](../../bridge/settings.md#settings-store) to the config file's `connection` setting, keeping its comments.
 
-  A save that fails, such as on a read-only file, still switches, and logs a `connection_warning`.
+  The front ends' choices save, and the launch's don't, so `--end-turn-only` saves nothing. `toMainMenu()` saves nothing, so the saved connection is the last one chosen.
+
+  A save that fails, such as on a read-only file, still switches, keeps the choice for the session, and logs a `setting_warning`.
 - The setup, the runs, the limits, and the sign-in are the built-in agent's. With `mcp` or `none`, their [actions](actions.md) refuse with the reason.
 - A switch keeps the applied setup. The **Main menu** is for switching the connection, and the setup has its own action, so the built-in agent plays the same setup when it is chosen again.
 - **At launch.** The control layer starts on the front end's connection, before the front end is attached, as the [launch order](../launch.md#order) says. It logs `connection` when one is chosen, starts the MCP server with `mcp`, and saves nothing.

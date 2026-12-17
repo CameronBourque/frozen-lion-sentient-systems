@@ -8,6 +8,7 @@ import { setupCalls } from "../../src/control/setup.js";
 import { keepPlanSignIn, signInCalls, signInToPlan } from "../../src/control/sign-in.js";
 import type { SecretResult } from "../../src/model/providers/mode.js";
 import type { ProviderDef } from "../../src/model/providers/provider.js";
+import { settingsStore } from "../../src/settings.js";
 import { configWithKeys, realProviders } from "../model/fake-providers.js";
 import { countingLists, setupContext, withPlanSignIn, withSignIn } from "./fake-setup.js";
 import { fakeStore } from "./fake-store.js";
@@ -44,12 +45,12 @@ test("keepPlanSignIn sets keep on every plan, and none on a provider with no pla
 		...provider,
 		modes: Object.fromEntries(Object.entries(provider.modes).map(([name, mode]) => [name, mode.signIn === undefined ? mode : { ...mode, signIn: { ...mode.signIn, setKeep: (keep: boolean) => keeps.push(`${provider.name} ${keep}`) } }])),
 	}));
-	const context = { config: configWithKeys({}), path: file, providers, logger: { warn: vi.fn() } };
+	const settings = settingsStore(configWithKeys({}), file, vi.fn());
 
 	fs.writeFileSync(file, "keepPlanSignIn: \"\"\n");
-	keepPlanSignIn(context, true);
+	keepPlanSignIn({ settings, providers }, true);
 	expect(keeps).toEqual(["openai true"]);
-	expect(context.config.keepPlanSignIn).toBe(true);
+	expect(settings.config.keepPlanSignIn).toBe(true);
 	expect(fs.readFileSync(file, "utf8")).toBe("keepPlanSignIn: true\n");
 });
 
@@ -147,7 +148,7 @@ describe("setKeepSignIn and keepSignIn", () => {
 		fs.writeFileSync(file, "# Asked once.\nkeepPlanSignIn: \"\"\n");
 		calls.setKeepSignIn(true);
 		expect(fs.readFileSync(file, "utf8")).toBe("# Asked once.\nkeepPlanSignIn: true\n");
-		expect(context.config.keepPlanSignIn).toBe(true);
+		expect(context.settings.config.keepPlanSignIn).toBe(true);
 		expect(calls.keepSignIn()).toBe(true);
 
 		calls.setKeepSignIn(false);
@@ -170,7 +171,7 @@ describe("setKeepSignIn and keepSignIn", () => {
 		expect(plan.keeps).toEqual([true, false]);
 	});
 
-	test("warn and still set the plan's keep for this session when the answer can't be saved", () => {
+	test("warn and keep the answer and the plan's keep for this session when the answer can't be saved", () => {
 		const plan = withPlanSignIn({ ok: true, secret: "token" });
 		const { calls, context } = signingIn(plan.providers);
 		const warn = vi.spyOn(context.logger, "warn");
@@ -178,8 +179,8 @@ describe("setKeepSignIn and keepSignIn", () => {
 		// A folder where the temporary file goes makes the write fail.
 		fs.mkdirSync(`${file}.tmp`);
 		calls.setKeepSignIn(true);
-		expect(warn).toHaveBeenCalledWith("sign_in_warning", expect.stringMatching(/^Couldn't save whether to keep the plan's sign-in to .*, so the bridge will ask again next time: /));
-		expect(context.config.keepPlanSignIn).toBe("");
+		expect(warn).toHaveBeenCalledExactlyOnceWith("setting_warning", expect.stringMatching(/^Couldn't save keepPlanSignIn to .*, so it holds for this session only: /));
+		expect(calls.keepSignIn()).toBe(true);
 		expect(plan.keeps).toEqual([true]);
 	});
 });

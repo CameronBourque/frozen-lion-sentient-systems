@@ -3,6 +3,7 @@
 import type { streamText } from "ai";
 import { type Document, isMap, isScalar, parseDocument } from "yaml";
 import { z } from "zod";
+import { describeIssues } from "./errors.js";
 import { DEFAULT_LOG_LEVEL } from "./log.js";
 import { LOG_LEVELS } from "./log-levels.js";
 import { RUN_MODE_NAMES } from "./model/run-modes.js";
@@ -187,6 +188,12 @@ export function parseConfig(text: string): ConfigResult {
 	return parsed.ok ? { ok: true, config: parsed.data } : parsed;
 }
 
+export function checkConfig(config: unknown): ConfigResult {
+	const parsed = CONFIG.safeParse(config);
+
+	return parsed.success ? { ok: true, config: parsed.data } : { ok: false, errors: describeIssues(parsed.error, "The config") };
+}
+
 // Each value is set on its own, so the comments beside the others stay.
 export function withValues(text: string, values: [string[], unknown][]): string {
 	const document = parseDocument(text);
@@ -194,19 +201,6 @@ export function withValues(text: string, values: [string[], unknown][]): string 
 	values.forEach(([path, value]) => document.setIn(path, value));
 
 	return document.toString();
-}
-
-export function withModel(text: string, model: ModelSetting): string {
-	const { price, ...rest } = model;
-
-	return withValues(text, [
-		...Object.entries(rest).map(([field, value]): [string[], unknown] => [["model", field], value]),
-		...Object.entries(price).map(([field, value]): [string[], unknown] => [["model", "price", field], value]),
-	]);
-}
-
-export function withLimits(text: string, limits: Partial<Limits>): string {
-	return withValues(text, Object.entries(limits).map(([field, value]) => [["limits", field], value]));
 }
 
 export interface EnvironmentKeys {

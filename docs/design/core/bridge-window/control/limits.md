@@ -8,7 +8,9 @@ The window and the console set the same limits through `setLimits` in the [contr
 
 The window shows them in the [sidebar's **Limits** frame](../page/frames.md#limits-frame), with the session's spend.
 
-`sessionLimits` in `src/control/limits.ts` holds the overrides and the session's counts. The agent loop reads the limits through it. `limitsCalls` in the same file holds `setLimits` and `useConfigValue`, which check the `limits` action, save, and send the status.
+`sessionLimits` in `src/control/limits.ts` holds the overrides and the session's counts, and reads the config values from the [settings store](../../bridge/settings.md#settings-store) each time, so a saved value applies at once. The agent loop reads the limits through it.
+
+`limitsCalls` in the same file holds `setLimits` and `useConfigValue`, which check the `limits` action and send the status.
 
 - **Overrides.** A limit you set is an override held in memory, unless you [save](#save) it. It lasts until the bridge exits, across runs, and the next start of the bridge reads the config file's values again.
 - **Reset.** Each limit with an override is marked as set for this session, and a reset removes the override: **Use config value** in the console, or **Reset to default** in the window.
@@ -30,11 +32,11 @@ The file imports only `src/unset.ts`, `src/control/amounts.ts`, and types, so th
 
 ## Save
 
-`setLimits(limits, { save })` saves the values to `limits` in the config file when `save` is true, as `applySetup` saves a model. The save keeps the file's comments.
+`setLimits(limits, { save })` saves the values to `limits` through the settings store when `save` is true, as `applySetup` saves a model, in place of setting overrides. The save keeps the file's comments.
 
 A saved value is the config value from then on, so it is no longer marked as an override, and a reset keeps it. It keeps counting from when it was set, and the next launch counts it from 0. So a turn count of 3 saved after 5 turns reads 5 of 8, and the next launch reads 0 of 3.
 
-The value is checked before the save, so a refused value saves nothing. A save that fails, such as on a read-only file, still applies the value as an override for the session, and logs a `limits_warning`.
+The value is checked before the save, so a refused value saves nothing. A save that fails, such as on a read-only file, still makes the value the config value for the session, as the store keeps every setting it can't write, and logs a `setting_warning`. A reset then keeps it.
 
 The console's **Limits** menu asks whether to save each new value, as [console/limits-menu.md](../console/limits-menu.md#limits-menu) says. The window sends `save` with the values to [`POST /limits`](control-api.md).
 

@@ -12,6 +12,7 @@ import type { FactsResult } from "../../src/model/model-facts.js";
 import type { SecretResult } from "../../src/model/providers/mode.js";
 import type { CallModeSupport, ProviderDef, SignIn } from "../../src/model/providers/provider.js";
 import type { SetupChoice } from "../../src/model/setup.js";
+import { settingsStore } from "../../src/settings.js";
 import { configWithKeys, realProviders } from "../model/fake-providers.js";
 import { fakeStore } from "./fake-store.js";
 
@@ -84,10 +85,11 @@ interface SetupOptions {
 	store?: SessionStore;
 }
 
-// A ready store on the built-in agent, and a logger that writes nothing.
+// A ready store, a quiet logger, and settings that warn to it.
 export function setupContext({ path, config = configWithKeys({}), providers = readyOpenAi(), facts = NO_FACTS, store = fakeStore() }: SetupOptions): SetupContext {
 	const logger = new Logger("error");
 	const lists = modelLists({ config, providers, facts, logger, now: () => new Date("2026-12-07T12:00:00Z") });
+	const settings = settingsStore(config, path, (text) => logger.warn("setting_warning", text));
 
-	return { store, config, path, providers, logger, lists, limits: sessionLimits(config.limits) };
+	return { store, settings, providers, logger, lists, limits: sessionLimits(settings) };
 }

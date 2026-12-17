@@ -5,15 +5,14 @@ import os from "node:os";
 import path from "node:path";
 import { type IncomingHttpHeaders, type OutgoingHttpHeaders, request, Server } from "node:http";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { DEFAULT_LIMITS } from "../../../src/config.js";
 import { type ControlCalls, type ControlEvent, type ControlHttp, startControlHttp } from "../../../src/control/window/http.js";
 import { type Feed, createFeed } from "../../../src/control/feed.js";
-import { sessionLimits } from "../../../src/control/limits.js";
 import { actionsFor } from "../../../src/control/actions.js";
 import type { SessionStatus } from "../../../src/control/session-store.js";
 import { Logger } from "../../../src/log.js";
 import { type Reply, callControl } from "./control-client.js";
 import type { ModelOptions, RunModeOption, SignInOption } from "../../../src/model/setup.js";
+import { fakeLimits } from "../fake-store.js";
 
 const TOKEN = "0123456789abcdef0123456789abcdef";
 const STATUS: SessionStatus = {
@@ -46,7 +45,7 @@ type FakeControl = ControlCalls & { statusListeners: Set<(status: SessionStatus)
 
 // Real limits; google has no plan; another provider's sign-in never ends.
 function fakeControl(): FakeControl {
-	const limits = sessionLimits(DEFAULT_LIMITS);
+	const limits = fakeLimits();
 	const statusListeners = new Set<(status: SessionStatus) => void>();
 	let signingIn = false;
 

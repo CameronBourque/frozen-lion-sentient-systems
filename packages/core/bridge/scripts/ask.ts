@@ -5,7 +5,7 @@ import { isSea } from "node:sea";
 import { consoleOutput } from "../src/console-output.js";
 import { modelLists } from "../src/control/model-lists.js";
 import { keepPlanSignIn, signInToPlan } from "../src/control/sign-in.js";
-import { saveModel, startConfig } from "../src/load-config.js";
+import { startConfig } from "../src/load-config.js";
 import { Logger } from "../src/log.js";
 import { type ModelRequest, callModel } from "../src/model/client.js";
 import { closeKeys, processLineDrawing, processTerminal, terminalAsk, terminalAskText } from "../src/model/menu.js";
@@ -35,7 +35,7 @@ const output = consoleOutput();
 const logger = new Logger(undefined, undefined, output);
 
 async function main(): Promise<void> {
-	const started = startConfig({ args: process.argv.slice(2), cwd: process.cwd(), execPath: process.execPath, isExecutable: isSea(), env: process.env });
+	const started = startConfig({ args: process.argv.slice(2), cwd: process.cwd(), execPath: process.execPath, isExecutable: isSea(), env: process.env }, (text) => logger.warn("setting_warning", text));
 
 	if (!started.ok) {
 		logger.error("config_failed", started.error);
@@ -44,7 +44,8 @@ async function main(): Promise<void> {
 		return;
 	}
 
-	const { config } = started;
+	const { settings } = started;
+	const { config } = settings;
 	// A Ctrl+C after the picker, while no menu reads keys, exits.
 	const terminal = processTerminal(processLineDrawing(output), () => process.exit(130));
 	const ask = process.stdin.isTTY ? terminalAsk(terminal) : undefined;
@@ -53,24 +54,24 @@ async function main(): Promise<void> {
 	logger.level = config.logLevel;
 	started.warnings.forEach((warning) => logger.warn("config_warning", warning));
 
-	const offered = providers(path.dirname(started.path), logger, config.keepPlanSignIn === true);
+	const offered = providers(path.dirname(settings.path), logger, config.keepPlanSignIn === true);
 	// The pick and the check share one read of the list.
-	const lists = modelLists({ config, providers: offered, facts: () => cachedFacts(factsCachePath(started.path)), logger, now: () => new Date() });
+	const lists = modelLists({ config, providers: offered, facts: () => cachedFacts(factsCachePath(settings.path)), logger, now: () => new Date() });
 	const { mode, provider, id, effort } = config.model;
 	// Without a terminal, the saved model plays in its own run mode.
 	const saved: PickResult = { result: "kept", choice: { mode, provider, id, effort } };
 	// No control layer here, so the script handles the plan itself.
-	const planContext = { config, path: started.path, providers: offered, logger };
+	const planContext = { settings, providers: offered, logger };
 	const signIn: PickerIo["signIn"] = (provider) => signInToPlan(planContext, provider);
 	const setKeepSignIn: PickerIo["setKeepSignIn"] = (keep) => keepPlanSignIn(planContext, keep);
 
-	// The script saves nothing, so a typed key holds for this run only.
+	// The script saves no key, so a typed key holds for this run only.
 	const setApiKey: PickerIo["setApiKey"] = (provider, key) => {
 		if (key.trim() === "") {
 			return { ok: false, errors: [`The API key for ${provider} is empty`] };
 		}
 
-		config.providers = { ...config.providers, [provider]: { ...config.providers[provider], apiKey: key.trim() } };
+		settings.set("providers", { [provider]: { apiKey: key.trim() } });
 		lists.forget();
 
 		return { ok: true };
@@ -85,7 +86,7 @@ async function main(): Promise<void> {
 		return;
 	}
 
-	const warning = ask === undefined ? savedModelWarning(config, started.path, offered) : undefined;
+	const warning = ask === undefined ? savedModelWarning(config, settings.path, offered) : undefined;
 	const resolved = warning === undefined ? await resolveChoice(config, offered, lists.read, chosen.choice) : { ok: false as const, errors: [warning], warnings: [] };
 
 	resolved.warnings.forEach((text) => logger.warn("model_warning", text));
@@ -98,10 +99,9 @@ async function main(): Promise<void> {
 	}
 
 	const { model } = resolved;
-	const saveError = chosen.result === "picked" ? saveModel(started.path, model) : undefined;
 
-	if (saveError !== undefined) {
-		logger.warn("model_warning", saveError);
+	if (chosen.result === "picked") {
+		settings.save("model", model);
 	}
 
 	const built = modelTarget({ ...config, model }, model.mode, offered);

@@ -3,12 +3,13 @@
 import fs from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import type { Config, ConnectionKind, Limits, ModelSetting, Provider } from "./config.js";
-import { DEFAULT_JOURNAL_ENTRIES, DEFAULT_LIMITS, DEFAULT_MCP_PORT, EFFORTS, KEY_VARIABLES, PROVIDER_NAMES, SCHEMA_VERSION, migrateConfig, parseConfig, withEnvironmentKeys, withLimits, withModel, withValues } from "./config.js";
+import type { Config, Provider } from "./config.js";
+import { DEFAULT_JOURNAL_ENTRIES, DEFAULT_LIMITS, DEFAULT_MCP_PORT, EFFORTS, KEY_VARIABLES, PROVIDER_NAMES, SCHEMA_VERSION, migrateConfig, parseConfig, withEnvironmentKeys } from "./config.js";
 import { replaceFile } from "./files/replace-file.js";
 import { DEFAULT_LOG_LEVEL } from "./log.js";
 import { LOG_LEVELS } from "./log-levels.js";
 import { RUN_MODE_NAMES } from "./model/run-modes.js";
+import { type Settings, settingsStore } from "./settings.js";
 import { UNSET } from "./unset.js";
 
 const CONFIG_NAME = "sentient-systems.yaml";
@@ -170,47 +171,6 @@ function loadConfig(file: string): LoadResult {
 	return { result: "loaded", config: parsed.config, warning: written ?? (migrated === text ? undefined : writeMigrated(file, migrated)) };
 }
 
-function editConfig(file: string, edit: (text: string) => string): string | undefined {
-	try {
-		replaceFile(file, edit(fs.readFileSync(file, "utf8")));
-
-		return undefined;
-	} catch (error) {
-		return (error as Error).message;
-	}
-}
-
-export function saveModel(file: string, model: ModelSetting): string | undefined {
-	const error = editConfig(file, (text) => withModel(text, model));
-
-	return error === undefined ? undefined : `Couldn't save the model to ${file}, so the bridge will ask again next time: ${error}`;
-}
-
-export function saveLimits(file: string, limits: Partial<Limits>): string | undefined {
-	const error = editConfig(file, (text) => withLimits(text, limits));
-
-	return error === undefined ? undefined : `Couldn't save the limits to ${file}, so they hold for this session only: ${error}`;
-}
-
-// The error never holds the key, since it comes from the file system.
-export function saveApiKey(file: string, provider: Provider, key: string): string | undefined {
-	const error = editConfig(file, (text) => withValues(text, [[["providers", provider, "apiKey"], key]]));
-
-	return error === undefined ? undefined : `Couldn't save the API key for ${provider} to ${file}, so it holds for this session only: ${error}`;
-}
-
-export function saveKeepPlanSignIn(file: string, keep: boolean): string | undefined {
-	const error = editConfig(file, (text) => withValues(text, [[["keepPlanSignIn"], keep]]));
-
-	return error === undefined ? undefined : `Couldn't save whether to keep the plan's sign-in to ${file}, so the bridge will ask again next time: ${error}`;
-}
-
-export function saveConnection(file: string, kind: ConnectionKind): string | undefined {
-	const error = editConfig(file, (text) => withValues(text, [[["connection"], kind]]));
-
-	return error === undefined ? undefined : `Couldn't save the connection to ${file}, so the next start opens on the one saved before: ${error}`;
-}
-
 // A plan's run mode plays with no key.
 function keyWarning(config: Config, file: string): string | undefined {
 	const hasKey = Object.values(config.providers).some((provider) => provider.apiKey !== "");
@@ -219,13 +179,13 @@ function keyWarning(config: Config, file: string): string | undefined {
 }
 
 export type StartResult =
-	| { ok: true; config: Config; path: string; endTurnOnly: boolean; window: boolean; plain: boolean; warnings: string[]; environmentKeys: Provider[] }
+	| { ok: true; settings: Settings; endTurnOnly: boolean; window: boolean; plain: boolean; warnings: string[]; environmentKeys: Provider[] }
 	| { ok: false; error: string };
 
 // --end-turn-only is for dev checks, so the help text leaves it out.
 const OPTIONS = "The options are --config <path>, --window, and --plain";
 
-export function startConfig(runtime: Runtime): StartResult {
+export function startConfig(runtime: Runtime, warn: (text: string) => void): StartResult {
 	const found = findConfigPath(runtime);
 
 	if (!found.ok) {
@@ -244,5 +204,5 @@ export function startConfig(runtime: Runtime): StartResult {
 		found.endTurnOnly ? undefined : keyWarning(config, found.path),
 	].filter((warning) => warning !== undefined);
 
-	return { ok: true, config, path: found.path, endTurnOnly: found.endTurnOnly, window: found.window, plain: found.plain, warnings, environmentKeys: providers };
+	return { ok: true, settings: settingsStore(config, found.path, warn), endTurnOnly: found.endTurnOnly, window: found.window, plain: found.plain, warnings, environmentKeys: providers };
 }

@@ -20,7 +20,7 @@ import { type AppliedSetup, type SetupCalls, setupCalls } from "./setup.js";
 import { type SignInCalls, signInCalls } from "./sign-in.js";
 
 export interface ControlContext {
-	started: Pick<Extract<StartResult, { ok: true }>, "config" | "path" | "endTurnOnly">;
+	started: Pick<Extract<StartResult, { ok: true }>, "settings" | "endTurnOnly">;
 	client: TunerClient;
 	logger: Logger;
 	knowledge: Knowledge;
@@ -39,13 +39,13 @@ export type Control = SessionCalls & RunCalls & ConnectionCalls & LimitsCalls & 
 function endTurnsOnly({ started, logger }: ControlContext): AppliedSetup {
 	logger.info("end_turn_only", "Agents will end each turn with force and call no model, because of --end-turn-only");
 
-	return { model: started.config.model, mode: "end-turn-only", runner: endTurnOnlyRunner() };
+	return { model: started.settings.config.model, mode: "end-turn-only", runner: endTurnOnlyRunner() };
 }
 
 export function createControl(context: ControlContext): Control {
 	const { started, client, logger, providers } = context;
-	const { config, path } = started;
-	const limits = sessionLimits(config.limits);
+	const { config } = started.settings;
+	const limits = sessionLimits(started.settings);
 	const lists = modelLists({ config, providers, facts: context.facts, logger, now: context.now });
 	const store = sessionStore({
 		session: "launching",
@@ -60,14 +60,14 @@ export function createControl(context: ControlContext): Control {
 		applied: started.endTurnOnly ? endTurnsOnly(context) : undefined,
 	}, { limits, logger });
 	const server = mcpServer(config.mcpPort, { client, player: localPlayer(client), memory: context.memory, logger }, (mcpServer) => store.set({ mcpServer }), context.startMcp);
-	const setup = { store, config, path, providers, logger, lists };
+	const setup = { store, settings: started.settings, providers, logger, lists };
 	const { knowledge, memory, now, exit, exitAfterStop } = context;
 
 	return {
 		...sessionCalls({ store, client }),
 		...runCalls({ store, limits, server, client, logger, config, knowledge, memory, now, exit, exitAfterStop }),
-		...connectionCalls({ store, server, config, path, logger }),
-		...limitsCalls({ store, limits, path, logger }),
+		...connectionCalls({ store, server, settings: started.settings, logger }),
+		...limitsCalls({ store, limits }),
 		...setupCalls({ ...setup, limits }),
 		...signInCalls(setup),
 	};
