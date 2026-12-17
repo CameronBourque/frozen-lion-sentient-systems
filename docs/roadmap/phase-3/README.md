@@ -59,7 +59,7 @@ The `#` column sets the order, and a step's file has no number. A step is one pu
 | 31 | Console header | The status row, link rows, and the line console's Enter | `feat(core): show the run status in the full-screen console's header` | Done. See [console-screens.md](done/console-screens.md#console-header) |
 | 32 | Console screens | The menus in the full-screen pane | `feat(core): show the menus in the full-screen console's pane` | Done. See [console-screens.md](done/console-screens.md#console-screens) |
 | 33 | Console main menu | The **Main menu**, the MCP screens, Esc, and dropping `--mcp` | `feat(core)!: add the console main menu` | Done. See [console-screens.md](done/console-screens.md#console-main-menu) |
-| 34 | [First install](first-install.md) | An API key typed in the console, no config file in any front end, and the bridge's start error in a message box | `feat(core): start the bridge on a first install` | |
+| 34 | First install | An API key typed in the console, no config file in any front end, and the bridge's start error in a message box | `feat(core): start the bridge on a first install` | Done. See [launch.md](done/launch.md#first-install) |
 | 35 | [Installer](installer.md) | The NSIS installer, the app's version, and the first release for other people | `feat(core): release the bridge window installer` | |
 | 36 | [Phase 3 gate](gate.md) | Pass the gate, and measure the window with the game running | `docs: record the phase 3 gate` | |
 | 37 | [Close out phase 3](close-out.md) | Update the docs, and release core | `docs: close phase 3` | |

@@ -9,7 +9,7 @@ The steps of [phase 3](../README.md) that are done, each with the pull request i
 | [console-screens.md](console-screens.md) | The console screen model, the full-screen console layout, the console log pane, the console header, the console screens, and the console main menu |
 | [setup.md](setup.md) | The setup module, the setup command, no start at launch, and keep me signed in |
 | [mcp.md](mcp.md) | The MCP configuration formats |
-| [launch.md](launch.md) | The launch flags and the saved connection |
+| [launch.md](launch.md) | The launch flags, the saved connection, and the first install |
 | [window.md](window.md) | The window routes, the app shell, app CI, and the window page |
 | [window-screens.md](window-screens.md) | The window main screen, the window sidebar, the window main menu, and the window setup |
 | [window-feed.md](window-feed.md) | The window feed pages and the window agent notes |

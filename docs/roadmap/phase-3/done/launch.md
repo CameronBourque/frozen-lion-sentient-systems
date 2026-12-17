@@ -48,3 +48,20 @@ Where the results live:
 - The saved connection, its save, and the launch's connection are in [control/session.md](../../../design/core/bridge-window/control/session.md#connection), and the setting is in [settings.md](../../../design/core/bridge/settings.md).
 - The launch order and the saved setup are in [bridge-window/launch.md](../../../design/core/bridge-window/launch.md).
 - The **Main menu** at launch is in [page/screens.md](../../../design/core/bridge-window/page/screens.md), the frame's button in [page/frames.md](../../../design/core/bridge-window/page/frames.md#connection-frame), and the run buttons in [page/header.md](../../../design/core/bridge-window/page/header.md#run-buttons).
+
+## First install
+
+Pull request: feat(core): start the bridge on a first install.
+
+It let a first install start with no config file in either front end, gave the console the window's way to enter an API key, and made a bridge that can't start say why in the window app.
+
+- **Console API key.** API key mode's **Provider** menu lists every provider, and the **Sign-in** menu's **API key** row shows with no key. Picking one with no key asks for it in a masked text question that takes a paste. The key goes through `setApiKey`, as in the window.
+
+  After a list that played on a key, **What now?** offers **Enter another key** first.
+
+  The menus are in [design/core/picker/menus.md](../../../design/core/picker/menus.md#api-key),, and the masked question in [design/core/picker/terminal-menus.md](../../../design/core/picker/terminal-menus.md#menus-and-questions).
+- **No config file.** A missing file gets the template, which loads, and a warning with its path. One that can't be written loads from memory, and the bridge warns that it saves no setting. The missing-key and refused-key messages name the setup. This is in [design/core/bridge/settings.md](../../../design/core/bridge/settings.md).
+- **Start error.** When the bridge can't spawn or exits before `READY`, the app shows the spawn's error or the bridge's last 20 lines in a native box from `tauri-plugin-dialog`, then exits. A **Quit** shows none. This is in [design/core/bridge-window/README.md](../../../design/core/bridge-window/README.md).
+- **Smoke test.** `smoke:exe` runs the exe once, with `--window` and no config file, and checks the template, the `READY` line, and the exit, as the [bridge README](../../../../packages/core/bridge/README.md) says.
+- Tests cover the key question, its refusal and Esc, **Enter another key**, the Sign-in menu's key row, the first load and its fallback, and the box's lines.
+- On 2026-12-16, a key pasted in the console set up an API key model, and a start with no config file wrote the template and opened on the **Main menu**. In the window app, a config file with an unknown field showed the box naming `bogus: Unknown field`, and the app exited with code 1 after it.
