@@ -1,5 +1,4 @@
-/* The page's styles, which esbuild bundles into dist/style.css in this order.
-   The shared parts come first, so a view's rules win over them. */
+/* Shared parts first, so a view's rules win over them. */
 
 @import "./common.css";
 @import "./main-menu.css";

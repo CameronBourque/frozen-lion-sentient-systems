@@ -1,6 +1,4 @@
-// The Main menu: the screen that chooses who plays the turns, the built-in
-// agent or an MCP client, or quits, and the errors of a choice the bridge
-// refused. docs/design/core/bridge-window/page/screens.md has the design.
+// Main menu: docs/design/core/bridge-window/page/screens.md
 
 import type { RunStatus } from "../../../bridge/src/control/runs.js";
 import { CONNECTIONS } from "../../../bridge/src/control/connections.js";
@@ -18,11 +16,7 @@ function choiceElement(document: Document, button: HTMLButtonElement, about: str
 	return choice;
 }
 
-// Draws the menu once, and returns the call that sets it from a status. The
-// connection buttons follow the connect action and Quit the quit action, so
-// they stay off until the first status. quit asks the app to quit, as
-// quitApp in bridge.ts does. A status event clears the refusal, since the
-// call's reason may no longer hold.
+// A status event clears the refusal, since its reason may no longer hold.
 export function showMainMenu(root: HTMLElement, request: BridgeRequest, quit: () => Promise<string[]>): (status: RunStatus) => void {
 	const document = root.ownerDocument;
 	const title = document.createElement("h1");

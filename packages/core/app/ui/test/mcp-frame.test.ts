@@ -1,5 +1,4 @@
 // @vitest-environment happy-dom
-// Tests for mcp-frame.ts, with the bridge's own configurations.
 
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import type { McpServerState } from "../../../bridge/src/control/mcp-server.js";

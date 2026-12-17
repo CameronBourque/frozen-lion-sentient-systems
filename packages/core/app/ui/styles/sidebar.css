@@ -1,6 +1,4 @@
-/* The sidebar's frame, its close button, the sliver that opens it again, and
-   the frames it holds.
-   docs/design/core/bridge-window/page/sidebar.md has it. */
+/* Sidebar: docs/design/core/bridge-window/page/sidebar.md */
 
 #sidebar-frame {
 	display: flex;
@@ -26,11 +24,7 @@
 	align-self: flex-end;
 }
 
-/* A strip at the window's left edge, over the feed's padding, that opens
-   under the pointer, or the keyboard's focus, to show its button in its
-   middle. The close button moves the focus to it, and a click there
-   shouldn't hold it open. The strip is almost as wide as the feed's padding,
-   so a pointer that stops short of the window's edge still opens it. */
+/* Nearly the feed padding's width, so a pointer short of the edge opens. */
 .sliver {
 	position: absolute;
 	display: flex;
@@ -62,8 +56,7 @@
 	opacity: 1;
 }
 
-/* The frames under the close button, each with its title, its rows or its
-   note, and its button. The close button sits nearer the edge than they do. */
+/* The close button sits nearer the edge than the frames. */
 .frames {
 	display: flex;
 	flex-direction: column;
@@ -116,8 +109,7 @@
 	font-size: 12px;
 }
 
-/* The Limits frame puts each value under its label, and the mark on an
-   override under the value. */
+/* The mark on an override goes under the value. */
 .frame dl.limits {
 	grid-template-columns: 1fr;
 	gap: 0;
@@ -139,9 +131,7 @@
 	font-size: 12px;
 }
 
-/* Change limits' form: each question over its field, with a refused value's
-   message under the field, then the buttons, which wrap in the narrow
-   sidebar. */
+/* The buttons wrap in the narrow sidebar. */
 .limits-form {
 	display: flex;
 	flex-direction: column;
@@ -162,10 +152,7 @@
 	gap: 6px;
 }
 
-/* The MCP connection help: its file type tabs, its shape list, the text to
-   paste, which scrolls sideways in the narrow frame, and Copy. */
-/* It takes the frame's width, so the text scrolls in its box, not the
-   sidebar. */
+/* It takes the frame's width, so the text scrolls in its box. */
 .mcp-configuration {
 	display: flex;
 	flex-direction: column;

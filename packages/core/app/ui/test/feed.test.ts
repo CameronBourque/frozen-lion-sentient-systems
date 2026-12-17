@@ -1,5 +1,4 @@
 // @vitest-environment happy-dom
-// Tests for feed.ts.
 
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import type { LogRecord } from "../../../bridge/src/log.js";
@@ -15,8 +14,7 @@ let request: ReturnType<typeof vi.fn<BridgeRequest>>;
 // The bridge's answer to each request.
 let answer: () => Promise<Response>;
 
-// happy-dom lays nothing out, so no size changes on its own. resize() calls
-// each list's observer, as the browser does when a list's size changes.
+// resize() calls each observer, as a browser does when a size changes.
 class FakeResizeObserver {
 	constructor(callback: () => void) {
 		resizeCallbacks.push(callback);
@@ -59,12 +57,10 @@ const list = (name: FeedListName): HTMLOListElement => root.querySelector(`.feed
 
 const tab = (label: string): HTMLButtonElement => [...root.querySelectorAll<HTMLButtonElement>(".tab")].find((found) => found.textContent === label)!;
 
-// Each item's parts after its time, joined, so a test reads them in order,
-// or the text of an item with no parts, such as the marker.
+// Or the text of an item with no parts, such as the marker.
 const shown = (name: FeedListName): string[] => [...list(name).children].map((item) => item.childElementCount === 0 ? item.textContent : [...item.querySelectorAll(":scope > :not(.time)")].map((part) => part.textContent).join(" | "));
 
-// A list 1000 pixels tall that shows 200 of them, since happy-dom lays
-// nothing out.
+// 1000 pixels tall, showing 200, since happy-dom lays nothing out.
 function sized(name: FeedListName): HTMLOListElement {
 	const element = list(name);
 
@@ -74,8 +70,7 @@ function sized(name: FeedListName): HTMLOListElement {
 	return element;
 }
 
-// Scrolls as the user does. happy-dom sends no scroll event for a set
-// scrollTop, and a browser does.
+// happy-dom sends no scroll event for a set scrollTop, and a browser does.
 function scrollTo(element: HTMLElement, top: number): void {
 	element.scrollTop = top;
 	element.dispatchEvent(new Event("scroll"));
@@ -307,8 +302,7 @@ describe("showFeed", () => {
 		const placed = (index: number): FeedEntry => ({ ...action("end_turn", `Turn ${index}`), cursor: { file: "game.log", offset: index } });
 		const newest = (): FeedEntry[] => Array.from({ length: FEED_SIZE }, (_, index) => placed(index + 1000));
 
-		// A list whose height grows with its items, 10 pixels each, that shows
-		// 200 pixels.
+		// 10 pixels per item, showing 200.
 		function grown(): HTMLOListElement {
 			const element = list("actions");
 

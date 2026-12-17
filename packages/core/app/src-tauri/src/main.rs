@@ -1,15 +1,8 @@
-// The bridge window app. It starts the bridge and stays in the tray, and the
-// window comes from tauri.conf.json. One copy runs: a second launch shows the
-// first copy's window and exits. Every quit goes through bridge::quit.
-// docs/design/core/bridge-window/README.md has the design.
+// Bridge window app: docs/design/core/bridge-window/README.md
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-// Writes a line to stderr, as eprintln! does, and drops a write that fails.
-// Under tauri dev, stderr is a pipe to the Tauri CLI, which Ctrl+C ends
-// first. eprintln! would then panic, and the panic would stop the task that
-// ends the app on the bridge's exit. Defined before the modules, so they can
-// use it.
+// eprintln! panics once Ctrl+C ends tauri dev's pipe, which stops the exit.
 macro_rules! say {
     ($($arg:tt)*) => {{
         use std::io::Write as _;
@@ -26,8 +19,7 @@ use tauri::{AppHandle, RunEvent};
 
 fn main() {
     let app = tauri::Builder::default()
-        // First, so a second launch exits before any other plugin or the
-        // bridge starts.
+        // First, so a second launch exits before anything else starts.
         .plugin(tauri_plugin_single_instance::init(|app, _, _| {
             window::show(app)
         }))
@@ -47,8 +39,7 @@ fn main() {
         .expect("failed to build the app");
 
     app.run(|_, event| {
-        // Closing the last window asks to exit with no code, and the app stays
-        // in the tray. Only the bridge's exit gives a code, so Quit still exits.
+        // Only the bridge's exit gives a code, so the app stays in the tray.
         if let RunEvent::ExitRequested {
             api, code: None, ..
         } = event
@@ -58,10 +49,7 @@ fn main() {
     });
 }
 
-// Ctrl+C in the terminal that runs a debug build quits as the tray's Quit
-// does, so the app's exit removes its tray icon. Without a handler, Ctrl+C
-// ends the process at once and leaves the icon. It is set before the bridge
-// starts, so a Ctrl+C before the READY line shows no start error.
+// Without a handler, Ctrl+C ends the app at once and leaves the tray icon.
 fn quit_on_ctrl_c(app: &AppHandle) {
     let handle = app.clone();
 

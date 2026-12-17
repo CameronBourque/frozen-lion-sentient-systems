@@ -1,5 +1,4 @@
 // @vitest-environment happy-dom
-// Tests for screens.ts.
 
 import { beforeEach, describe, expect, test } from "vitest";
 import { showScreens } from "../src/screens.js";

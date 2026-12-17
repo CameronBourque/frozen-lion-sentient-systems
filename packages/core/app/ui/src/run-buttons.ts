@@ -1,6 +1,4 @@
-// The built-in agent's run buttons, each on or off by its action in the
-// status, and the errors of a call the bridge refused.
-// docs/design/core/bridge-window/page/header.md has the design.
+// Run buttons: docs/design/core/bridge-window/page/header.md
 
 import type { ActionName } from "../../../bridge/src/control/actions.js";
 import type { RunStatus } from "../../../bridge/src/control/runs.js";
@@ -14,12 +12,7 @@ const RUN_BUTTONS: { action: ActionName; label: string; path: string }[] = [
 	{ action: "stop", label: "Stop", path: "/stop" },
 ];
 
-// Draws the buttons once, so a status event never takes a button from under
-// the pointer or the focus, and returns the call that sets them from a
-// status. They show, off, until the first status. An MCP client plays no run
-// of the bridge's, so they hide with MCP, and the Main menu keeps them as
-// they were, since the run's screen is hidden then. A status event clears the
-// refusal, since the call's reason may no longer hold.
+// Drawn once, so a status never takes a button from the pointer.
 export function showRunButtons(root: HTMLElement, request: BridgeRequest): (status: RunStatus) => void {
 	const document = root.ownerDocument;
 	const refusal = document.createElement("p");

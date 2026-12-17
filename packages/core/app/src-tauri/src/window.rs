@@ -1,13 +1,11 @@
-// The window, which Open in the tray and a second launch of the app show.
-// docs/design/core/bridge-window/README.md has the design.
+// Window: docs/design/core/bridge-window/README.md
 
 use tauri::{AppHandle, Manager, WebviewWindowBuilder};
 
 // The window's entry in tauri.conf.json.
 const WINDOW: &str = "main";
 
-// Shows the window if it is open. Otherwise builds it from its tauri.conf.json
-// entry, so it gets the same size and browser arguments as at the start.
+// Built from its entry, so it gets the start's size and arguments.
 pub fn show(app: &AppHandle) {
     if let Some(window) = app.get_webview_window(WINDOW) {
         let _ = window.unminimize();

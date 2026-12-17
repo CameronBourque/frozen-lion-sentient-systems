@@ -1,6 +1,4 @@
-// The feed's frame: a tab for each of the feed's lists, with its older pages,
-// and a tab off while the log leaves its records out.
-// docs/design/core/bridge-window/page/feed/frame.md has the design.
+// Feed: docs/design/core/bridge-window/page/feed/frame.md
 
 import { FEED_LIST_NAMES, FEED_LISTS, FEED_SIZE, type FeedEntry, type FeedListName, type FeedLists, type FeedPage, feedListOf, type RecordCursor } from "../../../bridge/src/control/feed-lists.js";
 import type { RunStatus } from "../../../bridge/src/control/runs.js";
@@ -14,8 +12,6 @@ type ActionRecord = LogRecord & LogEventFields<"action">;
 
 type NoteEvent = typeof FEED_LISTS.notes.events[number];
 
-// replace sets the lists from a feed event, add takes a log event's entry,
-// and setStatus turns each tab on or off by the log level.
 export interface FeedView {
 	replace(lists: FeedLists): void;
 	add(entry: FeedEntry): void;
@@ -33,23 +29,19 @@ function textElement(document: Document, tag: string, className: string, text: s
 
 const timeElement = (document: Document, time: string): HTMLElement => textElement(document, "time", "time", new Date(time).toLocaleTimeString("en-US"));
 
-// What an action or a note shows: its kind in words, its text, and a line of
-// detail under the text.
 interface Shown {
 	kind: string;
 	text: string;
 	detail?: string;
 }
 
-// A tool's or a game type's name in words, such as Found city for found_city.
+// Found city for found_city.
 function words(name: string): string {
 	const spaced = name.toLowerCase().replaceAll("_", " ");
 
 	return spaced.charAt(0).toUpperCase() + spaced.slice(1);
 }
 
-// The time, the kind, the text, and the detail, and the failure under them
-// when the action or the note didn't go through.
 function kindItem(document: Document, { time, ok, failure }: { time: string; ok: boolean; failure?: string }, { kind, text, detail }: Shown, failed: string): HTMLElement {
 	const item = document.createElement("li");
 
@@ -67,8 +59,7 @@ function kindItem(document: Document, { time, ok, failure }: { time: string; ok:
 	return item;
 }
 
-// An action is named by the order it took, for a tool that takes many, or by
-// its tool.
+// Named by its order, for a tool that takes many, or by its tool.
 function actionItem(document: Document, record: LogRecord): HTMLElement {
 	const action = record as ActionRecord;
 
@@ -88,10 +79,9 @@ function noteItem(document: Document, record: LogRecord): HTMLElement {
 	return kindItem(document, note, NOTES[record.event as NoteEvent](record as never), "Not saved");
 }
 
-// The words before a warning's or an error's message, as the console has them.
+// As the console labels them.
 const LEVEL_LABELS: Partial<Record<LogRecord["level"], string>> = { warn: "warning", error: "error" };
 
-// The time and the message, with a warning or an error marked.
 function logItem(document: Document, { time, level, msg }: LogRecord): HTMLElement {
 	const item = document.createElement("li");
 	const label = LEVEL_LABELS[level];
@@ -111,12 +101,11 @@ function logItem(document: Document, { time, level, msg }: LogRecord): HTMLEleme
 interface ListSpec {
 	name: FeedListName;
 	label: string;
-	// What the log leaves out while the tab is off.
 	records: string;
 	item: (document: Document, record: LogRecord) => HTMLElement;
 }
 
-// Each list's tab and how it draws a record, in the order of the feed's lists.
+// In the order of the feed's lists.
 const LIST_TABS: Record<FeedListName, Omit<ListSpec, "name">> = {
 	actions: { label: "Actions", records: "agent actions", item: actionItem },
 	notes: { label: "Notes", records: "the agent's notes", item: noteItem },
@@ -129,18 +118,9 @@ const noisiest = (levels: LogLevel[]): LogLevel => LOG_LEVELS[Math.max(...levels
 
 const offReason = (logLevel: LogLevel, off: ListSpec[]): string => `The log level is ${logLevel}, which leaves out ${off.map(({ records }) => records).join(" and ")}. Set logLevel to ${noisiest(off.map(({ name }) => FEED_LISTS[name].level))} or noisier in the config file to see them.`;
 
-// The route that gives a page of the list's records before a cursor.
 const recordsPath = (list: FeedListName, { file, offset }: RecordCursor): string => `/records?${new URLSearchParams({ list, file, offset: String(offset), count: String(FEED_SIZE) }).toString()}`;
 
-// One tab and its list. The list follows the newest record while the user
-// leaves it at the bottom, and a list that follows holds only the newest
-// FEED_SIZE records. Scrolled up, it keeps every record it has, loads the page
-// before its oldest record at the top, and puts the records that arrive under
-// a marker. Back at the bottom, it drops the pages and the marker.
-// A hidden list has no height, so it can't be measured or scrolled, and the
-// browser drops its scroll position. So the list keeps whether it follows,
-// and its place, from its scroll events while it shows, and scrolls to them
-// when it shows again or its size changes, as when the sidebar opens.
+// Following and scrolling: docs/design/core/bridge-window/page/feed/frame.md
 function feedList(document: Document, { name, label, item }: ListSpec, request: BridgeRequest) {
 	const tab = document.createElement("button");
 	const list = document.createElement("ol");
@@ -148,15 +128,12 @@ function feedList(document: Document, { name, label, item }: ListSpec, request: 
 	const failure = textElement(document, "li", "older-failed", "");
 	let follows = true;
 	let place = 0;
-	// The records drawn, oldest first, one for each item but the marker and
-	// the failure.
+	// Oldest first, one for each item but the marker and the failure.
 	let entries: FeedEntry[] = [];
-	// Whether the bridge may hold records older than the first entry. The
-	// bridge keeps the newest FEED_SIZE, so a list with fewer has them all.
+	// The bridge keeps the newest FEED_SIZE, so fewer means all.
 	let more = false;
 	let loading = false;
-	// Counts the drops of the pages, so a page that answers after a drop is
-	// dropped too.
+	// So a page that answers after a drop is dropped too.
 	let drops = 0;
 
 	tab.type = "button";
@@ -170,8 +147,6 @@ function feedList(document: Document, { name, label, item }: ListSpec, request: 
 		list.scrollTop = follows ? list.scrollHeight : place;
 	};
 
-	// Keeps the newest FEED_SIZE records, with no marker and no failure, as a
-	// list that follows does, and drops a page that is loading.
 	const dropPages = (): void => {
 		marker.remove();
 		failure.remove();
@@ -186,9 +161,7 @@ function feedList(document: Document, { name, label, item }: ListSpec, request: 
 		drops += 1;
 	};
 
-	// Adds the page before the oldest record above it, and keeps the records
-	// in view where they were. A page that fails says why, and the list asks
-	// for no more until it drops its pages.
+	// A failed page stops more loads until the pages drop.
 	const loadOlder = async (): Promise<void> => {
 		const cursor = entries[0]?.cursor;
 
@@ -273,8 +246,7 @@ function feedList(document: Document, { name, label, item }: ListSpec, request: 
 
 			show([entry]);
 		},
-		// Each status sets the tabs again, so only a list that was hidden
-		// scrolls, and a scroll in progress isn't moved.
+		// Only a list that was hidden scrolls, so a scroll in progress stays.
 		setShown: (shown: boolean): void => {
 			const showsAgain = shown && list.hidden;
 
@@ -287,10 +259,7 @@ function feedList(document: Document, { name, label, item }: ListSpec, request: 
 	};
 }
 
-// Draws the frame once, on the tab chosen last, which the page saves between
-// launches, and Actions by default. A tab shows its list. While the
-// chosen tab is off, the frame shows Logs, which is never off, and says why,
-// and the chosen tab shows again once it is back on.
+// While the chosen tab is off, Logs shows and says why.
 export function showFeed(root: HTMLElement, request: BridgeRequest): FeedView {
 	const document = root.ownerDocument;
 	const tabs = document.createElement("div");

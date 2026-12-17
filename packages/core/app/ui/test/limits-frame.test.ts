@@ -1,5 +1,4 @@
 // @vitest-environment happy-dom
-// Tests for limits-frame.ts.
 
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import type { LimitsStatus } from "../../../bridge/src/control/limits.js";

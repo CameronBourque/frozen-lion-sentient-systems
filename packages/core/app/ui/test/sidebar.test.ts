@@ -1,5 +1,4 @@
 // @vitest-environment happy-dom
-// Tests for sidebar.ts.
 
 import { beforeEach, describe, expect, test } from "vitest";
 import type { RunStatus } from "../../../bridge/src/control/runs.js";

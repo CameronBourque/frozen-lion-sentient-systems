@@ -1,13 +1,10 @@
-// The window's header: the status summary's parts for the connection, a
-// reached limit marked, and a line for each link that is down.
-// docs/design/core/bridge-window/page/header.md has the design.
+// Header: docs/design/core/bridge-window/page/header.md
 
 import { SESSION_AMOUNTS } from "../../../bridge/src/control/amounts.js";
 import type { SessionLimit } from "../../../bridge/src/control/limits.js";
 import type { RunStatus } from "../../../bridge/src/control/runs.js";
 import { type LimitPart, type LinkPart, type StatusSummary, linkText, summarize } from "../../../bridge/src/control/status-summary.js";
 
-// The header's list of fields, and its list of links that are down.
 interface HeaderElements {
 	fields: HTMLElement;
 	links: HTMLElement;
@@ -25,7 +22,6 @@ const LIMIT_LABELS: Record<SessionLimit, string> = {
 	costPerSession: "Cost",
 };
 
-// The count over the limit, or the count alone when no limit is set.
 function limitField({ name, played, limit, reached }: LimitPart): Field {
 	const format = SESSION_AMOUNTS[name];
 	const value = limit === undefined ? format(played) : `${format(played)} / ${format(limit)}`;
@@ -33,9 +29,7 @@ function limitField({ name, played, limit, reached }: LimitPart): Field {
 	return { label: LIMIT_LABELS[name], value, reached };
 }
 
-// The turn keeps its place before a turn signal names one, so the fields
-// after it don't move when it does. With MCP, the client plays the turns with
-// no model, phase, or limits of the bridge's, so only the turn shows.
+// The turn keeps its place, so the fields after it don't move.
 function headerFields({ connection, agents, phase, turn, limits }: StatusSummary): Field[] {
 	const turnField = { label: "Turn", value: turn === undefined ? "none yet" : String(turn) };
 
@@ -65,8 +59,7 @@ function fieldElement(document: Document, { label, value, reached = false }: Fie
 	return field;
 }
 
-// Replaces the lines only when their text changes, since the list is a live
-// region, and a screen reader reads each new line.
+// The list is a live region, so replace only changed text.
 function showLinks(list: HTMLElement, links: LinkPart[]): void {
 	const texts = links.map(linkText);
 
@@ -83,8 +76,6 @@ function showLinks(list: HTMLElement, links: LinkPart[]): void {
 	}));
 }
 
-// Replaces the fields, so a part that the status no longer has, such as a
-// cost limit removed, leaves the header.
 export function showHeader({ fields, links }: HeaderElements, status: RunStatus): void {
 	const summary = summarize(status);
 

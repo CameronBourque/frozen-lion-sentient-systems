@@ -1,6 +1,4 @@
-/* The Main menu: the title, the question, a button for each connection with a
-   line on what it plays, and Quit. docs/design/core/bridge-window/page/screens.md
-   has it. */
+/* Main menu: docs/design/core/bridge-window/page/screens.md */
 
 #main-menu {
 	justify-content: center;
@@ -44,8 +42,7 @@
 	font-size: 12px;
 }
 
-/* Quit sits apart under the choices, since it leaves the app rather than
-   picking who plays. */
+/* Quit leaves the app rather than picking who plays, so it sits apart. */
 #main-menu .quit {
 	margin-top: 8px;
 }

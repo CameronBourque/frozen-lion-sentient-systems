@@ -1,6 +1,4 @@
-// The setup form, which covers the feed while it is open: the run mode, the
-// provider, its key or sign-in, the model, and the effort, with Save.
-// docs/design/core/bridge-window/page/setup-form.md has the design.
+// Setup form: docs/design/core/bridge-window/page/setup-form.md
 
 import type { Action } from "../../../bridge/src/control/actions.js";
 import type { RunStatus, SavedSetup } from "../../../bridge/src/control/runs.js";
@@ -20,7 +18,6 @@ export interface SetupForm {
 
 type FieldName = "provider" | "model" | "effort";
 
-// The field that each of POST /setup's problems is about.
 const PROBLEM_FIELDS: Record<string, FieldName> = { provider: "provider", id: "model", effort: "effort" };
 
 const READING_MODES = "Reading the run modes";
@@ -36,7 +33,6 @@ function textElement(document: Document, tag: string, className: string, text = 
 	return element;
 }
 
-// A labeled select with a note and an error under it.
 function selectField(document: Document, name: FieldName, label: string) {
 	const wrap = document.createElement("label");
 	const select = document.createElement("select");
@@ -50,10 +46,7 @@ function selectField(document: Document, name: FieldName, label: string) {
 	return { wrap, select, note, error };
 }
 
-// Sets a select's options after a blank one, which names what to pick, or
-// why the field is off. A value with no option, such as a model kept while
-// its provider isn't ready, shows the blank one, since a select with no
-// option chosen shows nothing.
+// A select with no option chosen shows nothing, so show the blank one.
 function fillSelect(select: HTMLSelectElement, pick: string, options: [string, string][], value: string, action: Action): void {
 	const document = select.ownerDocument;
 	const blank = document.createElement("option");
@@ -73,7 +66,7 @@ function fillSelect(select: HTMLSelectElement, pick: string, options: [string, s
 	select.title = action.acts ? "" : action.reason;
 }
 
-// A radio button for each run mode. A mode with no providers is off.
+// A mode with no providers is off.
 function modeRadios(document: Document, modes: RunModeOption[], choose: (mode: RunMode) => void): HTMLLabelElement[] {
 	return modes.map(({ mode, label, providers }) => {
 		const wrap = document.createElement("label");
@@ -91,11 +84,7 @@ function modeRadios(document: Document, modes: RunModeOption[], choose: (mode: R
 	});
 }
 
-// Draws the form once, hidden. open reads the run modes and starts on the
-// applied setup, and each change reads the provider's models again once it
-// is ready. A reply that comes after the draft or the form moved on is
-// dropped. Save follows the setup action, and the form closes when the
-// connection isn't the built-in agent, whose setup it is.
+// A reply after the draft or form moved on is dropped.
 export function setupForm(root: HTMLElement, covered: HTMLElement, request: BridgeRequest): SetupForm {
 	const document = root.ownerDocument;
 	const form = document.createElement("form");
@@ -108,8 +97,7 @@ export function setupForm(root: HTMLElement, covered: HTMLElement, request: Brid
 		model: selectField(document, "model", "Model"),
 		effort: selectField(document, "effort", "Effort"),
 	};
-	// A new key or a sign-in that ends can make the provider ready, so the form
-	// reads the run modes and the models again.
+	// A new key or sign-in can make the provider ready, so read again.
 	const key = keyField(document, request, () => readinessChanged());
 	const signIn = signInField(document, request);
 	const save = actionButton(document, "Save");
@@ -118,7 +106,6 @@ export function setupForm(root: HTMLElement, covered: HTMLElement, request: Brid
 	let modes: RunModeOption[] = [];
 	let draft: Draft = startDraft(NONE_APPLIED);
 	let models: ModelsRead | undefined;
-	// The models query asked last, or undefined while none is asked.
 	let asked: string | undefined;
 	let opener: Element | null = null;
 
@@ -195,9 +182,6 @@ export function setupForm(root: HTMLElement, covered: HTMLElement, request: Brid
 		}
 	};
 
-	// With no applied setup, the form starts on the saved one, which it reads
-	// beside the run modes. A saved setup that can't be read leaves the choice
-	// blank.
 	const readModes = async (): Promise<void> => {
 		const applied = hasApplied(status ?? NONE_APPLIED);
 		const [result, saved] = await Promise.all([read<RunModeOption[]>(request, "/setup-options"), applied ? undefined : read<SavedSetup>(request, "/saved-setup")]);
@@ -241,8 +225,7 @@ export function setupForm(root: HTMLElement, covered: HTMLElement, request: Brid
 		draw();
 	};
 
-	// A changed key goes first, so the saved setup plays on it. The bridge
-	// checks the choice again, and names the field each refusal is about.
+	// A changed key goes first, so the saved setup plays on it.
 	const send = async (): Promise<void> => {
 		if (save.button.disabled) {
 			return;
@@ -336,8 +319,7 @@ export function setupForm(root: HTMLElement, covered: HTMLElement, request: Brid
 				void readinessChanged();
 			}
 
-			// Only Save follows the status, so a select stays as the user
-			// left it while a run sends a status with each model call.
+			// Only Save follows the status, so a select stays as it was left.
 			save.setAction(formFields({ modes, draft, models }, setupAction()).save);
 		},
 	};

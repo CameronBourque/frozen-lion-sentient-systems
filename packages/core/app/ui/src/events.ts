@@ -1,11 +1,7 @@
-// Reads the control events from the body of GET /events.
-// docs/design/core/bridge-window/control/control-api.md has the stream.
+// Event stream: docs/design/core/bridge-window/control/control-api.md
 
 import type { ControlEvent } from "../../../bridge/src/control/window/http.js";
 
-// Yields each event as its blank line ends it, and ends with the stream. It
-// reads the server-sent event lines the bridge writes: data lines join, and
-// other fields and comments are skipped.
 export async function* readEvents(response: Response): AsyncGenerator<ControlEvent> {
 	if (!response.ok || response.body === null) {
 		throw new Error(`The bridge answered ${response.status} to GET /events`);

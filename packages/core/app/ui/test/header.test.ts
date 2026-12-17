@@ -1,5 +1,4 @@
 // @vitest-environment happy-dom
-// Tests for header.ts.
 
 import { beforeEach, describe, expect, test } from "vitest";
 import { showHeader } from "../src/header.js";

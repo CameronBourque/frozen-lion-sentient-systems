@@ -1,6 +1,4 @@
-/* The feed's frame: its tabs, its note, and the lists of agent actions,
-   notes, and log lines.
-   docs/design/core/bridge-window/page/feed/frame.md has it. */
+/* Feed: docs/design/core/bridge-window/page/feed/frame.md */
 
 #feed {
 	display: flex;
@@ -15,8 +13,7 @@
 	color: var(--muted);
 }
 
-/* No scroll anchoring: the list keeps its own place when a page loads above,
-   and the browser's anchoring would move it a second time. */
+/* The list keeps its own place, so anchoring would move it twice. */
 .feed-list {
 	flex: 1;
 	margin: 0;

@@ -1,6 +1,4 @@
-// The sidebar's Limits frame: each limit with its value, and Change limits,
-// which opens a field for each one.
-// docs/design/core/bridge-window/page/frames.md has the design.
+// Limits frame: docs/design/core/bridge-window/page/frames.md
 
 import type { Action } from "../../../bridge/src/control/actions.js";
 import { LIMIT_ROW_NAMES, fieldValue, limitAppliesTo, limitOf, limitRow, refusalText, shownValue, typedValue } from "../../../bridge/src/control/limit-rows.js";
@@ -25,10 +23,7 @@ interface LimitsForm {
 	setPriced(priced: boolean): void;
 }
 
-// A field for each limit, labeled with its question, and the buttons that set
-// the changed fields for this session or save them, or close the form. A field
-// starts at a value that, sent back, sets the limit that applies now, so only
-// a field the user changed is sent, and an untouched limit gets no override.
+// Only a changed field is sent, so an untouched limit gets no override.
 function limitsForm(document: Document, request: BridgeRequest, close: () => void): LimitsForm {
 	const form = document.createElement("form");
 	const refusal = textElement(document, "p", "refusal");
@@ -51,8 +46,6 @@ function limitsForm(document: Document, request: BridgeRequest, close: () => voi
 	const save = actionButton(document, "Save as default");
 	const cancel = textElement(document, "button", "", "Cancel") as HTMLButtonElement;
 
-	// Each refused value's rule goes under its field, and every other error
-	// under the fields.
 	const showErrors = (errors: string[]): void => {
 		for (const { name, error } of fields) {
 			error.textContent = refusalText(errors.filter((message) => limitOf(message) === name));
@@ -61,8 +54,7 @@ function limitsForm(document: Document, request: BridgeRequest, close: () => voi
 		refusal.textContent = refusalText(errors.filter((message) => limitOf(message) === undefined));
 	};
 
-	// A field that isn't a number is refused here with its limit's rule, since
-	// JSON would send it as null.
+	// JSON would send a non-number as null, so refuse it here.
 	const send = async (saving: boolean): Promise<void> => {
 		const changes: Partial<Record<LimitName, number>> = {};
 		const errors: string[] = [];
@@ -147,9 +139,7 @@ function limitsForm(document: Document, request: BridgeRequest, close: () => voi
 	};
 }
 
-// The label, then the value under it, since the sidebar is too narrow for
-// both on one line. A limit set for this session has a mark, and a button
-// that removes the override.
+// The sidebar is too narrow for label and value on one line.
 function limitRows(document: Document, limits: LimitsStatus, name: LimitName, useConfigValue: (name: LimitName) => HTMLButtonElement): HTMLElement[] {
 	const term = textElement(document, "dt", "", limitRow(name).label);
 	const detail = textElement(document, "dd", "", shownValue(limits, name));
@@ -161,10 +151,7 @@ function limitRows(document: Document, limits: LimitsStatus, name: LimitName, us
 	return [term, detail];
 }
 
-// The list is empty until the first status, and each status replaces it.
-// Change limits and each button follow the limits action, and the form stays
-// open across statuses, so a status never clears what the user typed. The
-// cost limits show only while the applied model has a price.
+// The form stays open across statuses, keeping what the user typed.
 export function limitsFrame(document: Document, request: BridgeRequest): SidebarFrame {
 	const list = document.createElement("dl");
 	const refusal = textElement(document, "p", "refusal");

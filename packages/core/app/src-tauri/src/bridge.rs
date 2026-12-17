@@ -1,7 +1,4 @@
-// Starts the bridge as the app's sidecar, keeps the address that its READY
-// line gives, shows why it couldn't start, and quits it.
-// docs/design/core/bridge-window/control/control-api.md has the line, the quit
-// line, and the bridge's side.
+// Sidecar and its lines: docs/design/core/bridge-window/control/control-api.md
 
 use std::collections::VecDeque;
 use std::path::PathBuf;
@@ -16,9 +13,7 @@ use tauri_plugin_shell::ShellExt;
 use tauri_plugin_shell::process::{CommandChild, CommandEvent};
 
 const SIDECAR: &str = "sentient-systems-bridge";
-// How long a quit waits for the bridge to stop its run and exit.
 const QUIT_WAIT: Duration = Duration::from_secs(5);
-// How many of the bridge's last lines the start error shows.
 const START_LINES: usize = 20;
 
 #[derive(Clone, Debug, PartialEq, serde::Serialize)]
@@ -30,22 +25,17 @@ pub struct Address {
 #[derive(Default)]
 pub struct Bridge {
     address: Mutex<Option<Address>>,
-    // Holding the child keeps the bridge's stdin open, since the bridge exits
-    // when it closes. None once the bridge has exited.
+    // Holding the child keeps stdin open; the bridge exits when it closes.
     child: Mutex<Option<CommandChild>>,
-    // Set by a quit, so an exit before the READY line that the user asked for
-    // shows no start error.
+    // So an exit the user asked for shows no start error.
     quitting: AtomicBool,
 }
 
-// The bridge's last lines before its READY line, which say why it exited
-// before it, such as a config file with errors.
+// They say why it exited before READY, such as a config with errors.
 #[derive(Default)]
 struct StartLines(VecDeque<String>);
 
 impl StartLines {
-    // Keeps each line of an event's text, and drops the oldest past
-    // START_LINES.
     fn push(&mut self, text: &str) {
         for line in text.lines() {
             if self.0.len() == START_LINES {
@@ -73,13 +63,12 @@ impl StartLines {
     }
 }
 
-// The page asks for the address in case the READY line came before it loaded.
+// The page asks in case the READY line came before it loaded.
 #[tauri::command]
 pub fn bridge_address(bridge: tauri::State<Bridge>) -> Option<Address> {
     bridge.address.lock().unwrap().clone()
 }
 
-// The page's Quit, which quits as the tray's Quit does.
 #[tauri::command]
 pub fn quit_app(app: AppHandle) {
     quit(&app);
@@ -97,8 +86,7 @@ fn parse_ready(line: &str) -> Option<Address> {
     Some(Address { port, token })
 }
 
-// A debug build shares the config file that npm run dev uses, at the repo
-// root. A release build passes none, so the bridge reads the file next to it.
+// A debug build shares npm run dev's config; a release passes none.
 fn bridge_args() -> Vec<String> {
     let mut args = vec!["--window".to_string()];
 
@@ -121,9 +109,7 @@ fn bridge_args() -> Vec<String> {
     args
 }
 
-// The app has nothing to show without the bridge, so it exits when the bridge
-// does. A bridge that can't start, or exits before its READY line, shows why
-// in a message box first.
+// The app exits when the bridge does: docs/design/core/bridge-window/README.md
 pub fn start(app: &AppHandle) {
     let spawned = app
         .shell()
@@ -182,8 +168,6 @@ pub fn start(app: &AppHandle) {
     });
 }
 
-// Shows why the bridge couldn't start in a message box, and exits once it is
-// closed.
 fn fail(app: &AppHandle, message: String, code: i32) {
     say!("{message}");
 
@@ -196,7 +180,6 @@ fn fail(app: &AppHandle, message: String, code: i32) {
         .show(move |_| handle.exit(code));
 }
 
-// Asks the bridge to quit, and kills it if it hasn't exited after QUIT_WAIT.
 // Either way its exit ends the app, as start says.
 pub fn quit(app: &AppHandle) {
     app.state::<Bridge>().quitting.store(true, Ordering::SeqCst);
@@ -223,14 +206,12 @@ pub fn quit(app: &AppHandle) {
     });
 }
 
-// The READY line holds the token, so it is the one line neither echoed nor
-// kept.
+// The READY line holds the token, so it is neither echoed nor kept.
 fn on_ready(app: &AppHandle, address: Address) {
     *app.state::<Bridge>().address.lock().unwrap() = Some(address.clone());
     let _ = app.emit("bridge-ready", address);
 }
 
-// Echoes a line of the bridge's, and keeps it until the bridge is ready.
 fn on_line(text: &str, start_lines: Option<&mut StartLines>) {
     echo(text);
 
@@ -239,7 +220,6 @@ fn on_line(text: &str, start_lines: Option<&mut StartLines>) {
     }
 }
 
-// A debug build shows the bridge's lines in the terminal that runs npm run app.
 fn echo(line: &str) {
     if cfg!(debug_assertions) {
         say!("{}", line.trim_end());

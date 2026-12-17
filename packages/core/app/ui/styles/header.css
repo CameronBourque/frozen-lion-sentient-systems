@@ -1,6 +1,4 @@
-/* The header: the title, the status summary's fields, the links that are
-   down, and the run buttons.
-   docs/design/core/bridge-window/page/header.md has it. */
+/* Header: docs/design/core/bridge-window/page/header.md */
 
 header {
 	padding: 12px 24px;
@@ -38,8 +36,7 @@ h1 {
 	font-weight: 600;
 }
 
-/* A line for each link that can't be reached, in the warning color of the
-   feed's warnings. */
+/* In the warning color of the feed's warnings. */
 #links {
 	margin: 8px 0 0;
 	padding: 0;

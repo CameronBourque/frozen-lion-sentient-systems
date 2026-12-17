@@ -1,5 +1,4 @@
 // @vitest-environment happy-dom
-// Tests for connection-frame.ts.
 
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import type { RunStatus } from "../../../bridge/src/control/runs.js";

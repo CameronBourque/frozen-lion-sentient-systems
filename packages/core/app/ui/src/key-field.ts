@@ -1,31 +1,22 @@
-// The setup form's API key field: the provider's key, masked until the eye
-// button in the box shows it, and a changed key sent when the focus leaves.
-// docs/design/core/bridge-window/page/setup-form.md has the design.
+// API key field: docs/design/core/bridge-window/page/setup-form.md
 
 import type { Provider } from "../../../bridge/src/config.js";
 import { type BridgeRequest, postCall, read } from "./bridge.js";
 
 export interface KeyField {
 	wrap: HTMLElement;
-	// Shows the field for the provider, and reads its key when the provider
-	// changes, or hides the field with undefined.
+	// undefined hides the field.
 	show(provider: Provider | undefined): void;
-	// Masks the key and reads it again at the next show, as each open of the
-	// form does.
 	reset(): void;
-	// Sends the key when it changed. Resolves true once the bridge holds the
-	// field's key, or the field has nothing to send.
+	// True once the bridge holds the key, or there is nothing to send.
 	apply(): Promise<boolean>;
 	clearError(): void;
-	// Shows why the provider's model list failed, which the key causes, or
-	// nothing with "". It sits apart from the field's own errors, so neither
-	// hides the other.
+	// Apart from the field's own errors, so neither hides the other.
 	setListError(text: string): void;
 }
 
 const SVG = "http://www.w3.org/2000/svg";
 
-// An eye, with a slash across it while the key shows.
 function eyeIcon(document: Document): { icon: SVGSVGElement; slash: SVGLineElement } {
 	const icon = document.createElementNS(SVG, "svg");
 	const outline = document.createElementNS(SVG, "path");
@@ -50,9 +41,7 @@ function eyeIcon(document: Document): { icon: SVGSVGElement; slash: SVGLineEleme
 	return { icon, slash };
 }
 
-// Each send waits for the one before, so a Save that follows a change sends
-// the key first. onSet runs once the bridge holds a new key, so the form can
-// read the provider's readiness and its models again.
+// Each send waits for the one before, so a Save sends the key first.
 export function keyField(document: Document, request: BridgeRequest, onSet: () => Promise<void>): KeyField {
 	const wrap = document.createElement("label");
 	const row = document.createElement("div");
@@ -62,9 +51,7 @@ export function keyField(document: Document, request: BridgeRequest, onSet: () =
 	const error = document.createElement("span");
 	const listError = document.createElement("span");
 	const question = document.createElement("span");
-	// The provider whose key the field holds, or undefined until it is read.
 	let provider: Provider | undefined;
-	// The key the bridge holds for the provider.
 	let held = "";
 	let work = Promise.resolve(true);
 
@@ -135,8 +122,7 @@ export function keyField(document: Document, request: BridgeRequest, onSet: () =
 	wrap.hidden = true;
 	wrap.append(question, row, error, listError);
 	setMasked(true);
-	// A change fires when the focus leaves a changed field. Enter sends the key
-	// too, in place of submitting the form.
+	// Enter sends the key too, in place of submitting the form.
 	input.addEventListener("change", () => void apply());
 	input.addEventListener("keydown", (event) => {
 		if (event.key === "Enter") {
