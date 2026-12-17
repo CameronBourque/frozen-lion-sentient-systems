@@ -1,25 +1,23 @@
 # Session status as one store
 
-The control layer holds the run's status in the [session store](../design/core/bridge-window/control/session-store.md), but every control call still lives in `createControl` and its test, so every control feature edits both.
+The control layer holds the run's status in the [session store](../design/core/bridge-window/control/session-store.md), but the status types still live in `runs.ts`, apart from the store.
 
 This debt blocks no phase or step. Do it before [control-commands.md](control-commands.md), which builds on it.
 
 ## Now
 
-- `createControl` in `packages/core/bridge/src/control/runs.ts` sets the state through the store. It still holds the session calls beside the run's start and stop. The setup calls live in `setup.ts` and `sign-in.ts`, the connection calls in `connection.ts`, and the limits calls in `limits.ts`.
-- `packages/core/bridge/test/control/runs.test.ts` was 872 lines on 2026-12-17, and it tests the calls left in `createControl` through it.
-- The status types, such as `RunStatus`, live in `runs.ts`, and the store imports them from there.
+- Each part of the control layer has its calls in its own file, and `createControl` in `packages/core/bridge/src/control/control.ts` joins them. `runs.ts` holds the run's calls.
+- `RunStatus` and the types it holds, such as `RunPhase` and `SignInState`, still live in `runs.ts`. The store, the page, and the front ends import them from there.
 
 ## Proposal
 
-Move each group of calls out of `createControl` into its own file that takes the store, then move the status types beside the store. The store sends each change at once, and the run's working parts stay out of it, as the store's [decisions](../design/core/bridge-window/control/session-store.md#decisions) say.
+Move the status types beside the store. The store sends each change at once, and the run's working parts stay out of it, as the store's [decisions](../design/core/bridge-window/control/session-store.md#decisions) say.
 
 ## Tasks
 
-1. **Session calls.** Move `ready`, the game link, the turn, and the model wait, with their tests. Commit: `refactor(core): move the session calls out of the run control`.
-2. **Status types.** Move `RunStatus` and the types it holds into `session-store.ts`, and update their imports in the bridge and the page. Commit: `refactor(core): keep the status types beside the session store`.
-3. **Close.** Delete this file and its index row.
+1. **Status types.** Move `RunStatus` and the types it holds into `session-store.ts`, and update their imports in the bridge and the page. Commit: `refactor(core): keep the status types beside the session store`.
+2. **Close.** Delete this file and its index row.
 
 ## Done when
 
-`runs.ts` holds only the run's start, stop, pause, resume, and quit, and the status types live beside the store.
+`runs.ts` holds only the run's calls, and the status types live beside the store.

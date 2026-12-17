@@ -4,7 +4,7 @@ How **Start**, **Stop**, and **Quit** start, end, and resume runs, while the bri
 
 ## Start and stop
 
-`createControl` in `src/control/runs.ts` starts and stops the runs, as the [control layer](README.md) does for each call.
+`runCalls` in `src/control/runs.ts` starts and stops the runs, as the [control layer](README.md) does for each call. It takes the core mod's events too, so it sets the turn in the status, and the runner reports the [model wait](session.md#model-link) through it.
 
 A run is one press of **Start**, from start to stop. No run starts at launch, as the [launch order](../launch.md#order) says, except where nobody can press **Start**. When a run stops, the bridge stays open, still connected to the game.
 
@@ -28,4 +28,5 @@ When a turn stops the run, its `turn_stopped` or `turn_failed` warning holds the
 | --- | --- |
 | A run is one press of **Start**, and the session limits count across runs | A stop and a new **Start** that reset the count would give the user a new budget each time. The bridge stays open between runs, possibly for days, so a limit set later counts from when it is set, as [limits.md](limits.md#decisions) says |
 | A start plays the applied setup and asks nothing | The setup changes only through `applySetup`, so a start in the window and one in the console play the same model. A start that asked would hold the window's request on a question in the terminal |
+| The run's event handler sets the turn | The resync replays the core mod's events through the run's handler. One handler then sees every turn, from the game or from the resync |
 | The bridge stays open, still connected, after a run stops | **Start** resumes without a restart or a new tuner connection, and the resync already finds the turn in progress |

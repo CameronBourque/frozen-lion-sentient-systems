@@ -4,6 +4,8 @@ The bridge session, the game and model links, and the connection in the status, 
 
 The status holds the bridge session and the links apart from the run's phase, because each changes on its own. The game can drop during a run, the model can fail its calls for minutes, and a quit can come in any phase.
 
+`sessionCalls` in `src/control/session.ts` holds `ready()` and follows the game link.
+
 - **Session.** It is `launching` until `ready()`, once the front end attaches. The console is attached before its keys, as the [launch order](../launch.md#order) says, since a setup applies only after that. The window is attached once the control API listens, before the `READY` line. A second `ready()` does nothing.
 - The session is `quitting` from a `quit()`, and from the start of a stop that exits the bridge. It never goes back to `ready`.
 - **Game link.** It is `connected` between the tuner client's handshake and the next disconnect, from the client's `connected` and `disconnected` events, and `disconnected` the rest of the time.

@@ -4,7 +4,7 @@ import type { McpConfiguration } from "../../mcp/configuration.js";
 import { type Key, type Render, type Terminal, readKeys, whileDrawn } from "../../model/menu.js";
 import { type McpChoice, chosenIn, mcpStateNote } from "../mcp-choice.js";
 import type { McpServerState } from "../mcp-server.js";
-import type { Control } from "../runs.js";
+import type { Control } from "../control.js";
 
 type McpRow = "fileType" | "shape";
 

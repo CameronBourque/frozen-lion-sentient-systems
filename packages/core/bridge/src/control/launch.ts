@@ -1,7 +1,7 @@
 // Launch order: docs/design/core/bridge-window/launch.md#order
 
 import type { FrontEnd } from "./front-end.js";
-import type { Control } from "./runs.js";
+import type { Control } from "./control.js";
 
 export interface LaunchSteps {
 	front: FrontEnd;

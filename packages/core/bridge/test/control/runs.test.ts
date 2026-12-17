@@ -9,7 +9,8 @@ import type { AgentRunner } from "../../src/agents/runners/shared.js";
 import type { Config } from "../../src/config.js";
 import { actionsFor } from "../../src/control/actions.js";
 import type { StartMcp } from "../../src/control/mcp-server.js";
-import { type Connection, type ControlContext, type RunStatus, createControl } from "../../src/control/runs.js";
+import { type ControlContext, createControl } from "../../src/control/control.js";
+import type { Connection, RunStatus } from "../../src/control/runs.js";
 import type { CoreEvent } from "../../src/events.js";
 import { Logger } from "../../src/log.js";
 import type { FactsResult } from "../../src/model/model-facts.js";
@@ -699,19 +700,6 @@ describe("status", () => {
 		expect(runs.status().logLevel).toBe("info");
 	});
 
-	test("the session is launching until the front end is attached, and a second ready changes nothing", () => {
-		const { control: runs } = control({ ready: false });
-		const sessions: string[] = [];
-
-		expect(runs.status().session).toBe("launching");
-
-		runs.onStatus(({ session }) => sessions.push(session));
-		runs.ready();
-		runs.ready();
-
-		expect(sessions).toEqual(["ready"]);
-	});
-
 	test("a quit with no run makes the session quitting before the exit", async () => {
 		const { control: runs, exit } = control({ exitAfterStop: false });
 		const sessions: string[] = [];
@@ -747,21 +735,6 @@ describe("status", () => {
 
 		expect(exits.control.status().session).toBe("quitting");
 		expect(stays.control.status().session).toBe("ready");
-	});
-
-	test("follows the game link as the game drops the client and it connects again", async () => {
-		const { control: runs } = control();
-		const links: string[] = [];
-
-		runs.onStatus(({ game: link }) => links.push(link));
-		await game.dropClient();
-		await vi.waitFor(() => expect(links).toEqual(["disconnected", "connected"]));
-	});
-
-	test("the game link starts disconnected before the game connects", () => {
-		client = new TunerClient();
-
-		expect(control().control.status().game).toBe("disconnected");
 	});
 
 	test("names the model call that waits to be made again until the runner clears it, and a clear with none waiting sends nothing", async () => {

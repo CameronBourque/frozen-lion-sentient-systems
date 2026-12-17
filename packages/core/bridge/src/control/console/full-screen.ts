@@ -3,7 +3,7 @@
 import fs from "node:fs";
 import type { ConsoleLevel } from "../../console-output.js";
 import type { Drawing, Render } from "../../model/menu.js";
-import type { Control } from "../runs.js";
+import type { Control } from "../control.js";
 import { summarize } from "../status-summary.js";
 import { lineHeader, statusScreen } from "./console.js";
 import { type Screen, type ScreenSize, layoutScreen, paneHeight, rowsNeeded } from "./layout.js";

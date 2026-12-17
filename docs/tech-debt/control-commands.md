@@ -8,7 +8,7 @@ This debt blocks no phase or step. It builds on [session-store.md](session-store
 
 A command such as "set limits" is all of these:
 
-- A method of the `Control` interface in `packages/core/bridge/src/control/runs.ts`, and its body there or in its part's file, such as `setup.ts`.
+- A method of the `Control` type in `packages/core/bridge/src/control/control.ts`, with its body in its part's file, such as `setup.ts`.
 - A row of `RULES` in `packages/core/bridge/src/control/actions.ts`, which says when it acts.
 - A route in `controlRoutes` in `packages/core/bridge/src/control/window/http.ts`, with its zod body. On 2026-12-16 the table had 22 routes.
 - A `post` or `read` call in the page, such as `post(request, "/limits", ...)` in `packages/core/app/ui/src/limits-frame.ts`, with its path as text. On 2026-12-16 the page made 17 such calls.

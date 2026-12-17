@@ -3,7 +3,7 @@
 import type { Ask, AskText } from "../../model/menu.js";
 import { LIMIT_ROW_NAMES, limitAppliesTo, limitRow, refusalText, shownValue, typedValue } from "../limit-rows.js";
 import type { LimitName, LimitsStatus } from "../limits.js";
-import type { Control } from "../runs.js";
+import type { Control } from "../control.js";
 
 export interface LimitsMenuIo {
 	control: Pick<Control, "status" | "setLimits" | "useConfigValue">;

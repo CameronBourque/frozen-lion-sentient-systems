@@ -1,45 +1,22 @@
-// Runs and their status: docs/design/core/bridge-window/control/runs.md
+// Runs: docs/design/core/bridge-window/control/runs.md
 
-import { endTurnOnlyRunner } from "../agents/runners/end-turn-only-runner.js";
 import { runPause } from "../agents/pause.js";
 import { type Spend, describeSpend } from "../agents/spend.js";
 import { type TurnSignal, turnSignal } from "../agents/turn-signal.js";
 import type { ModelWait } from "../agents/loop.js";
 import { resync } from "../connect.js";
-import type { ConnectionKind, ModelSetting, Provider } from "../config.js";
+import type { Config, ConnectionKind, ModelSetting, Provider } from "../config.js";
 import type { CoreEvent } from "../events.js";
 import type { Knowledge } from "../knowledge.js";
-import type { StartResult } from "../load-config.js";
 import type { Logger } from "../log.js";
 import type { LogLevel } from "../log-levels.js";
 import type { MemorySource } from "../mcp/context.js";
-import { localPlayer } from "../mcp/player.js";
-import type { FactsResult } from "../model/model-facts.js";
-import { type ProviderDef } from "../model/providers/provider.js";
 import type { TunerClient } from "../tuner/client.js";
 import type { Action, ActionName, Actions } from "./actions.js";
-import { type ConnectionCalls, connectionCalls } from "./connection.js";
-import { type LimitsCalls, type LimitsStatus, limitsCalls, sessionLimits } from "./limits.js";
-import { type McpServerState, type StartMcp, mcpServer } from "./mcp-server.js";
-import { modelLists } from "./model-lists.js";
-import { type AppliedSetup, type SetupCalls, type SetupState, setupCalls } from "./setup.js";
-import { sessionStore } from "./session-store.js";
-import { type SignInCalls, signInCalls } from "./sign-in.js";
-
-export interface ControlContext {
-	started: Pick<Extract<StartResult, { ok: true }>, "config" | "path" | "endTurnOnly">;
-	client: TunerClient;
-	logger: Logger;
-	knowledge: Knowledge;
-	memory: MemorySource;
-	providers: ProviderDef[];
-	facts: () => Promise<FactsResult>;
-	exit: () => Promise<void> | void;
-	exitAfterStop: boolean;
-	now: () => Date;
-	startMcp?: StartMcp;
-	connection: Connection;
-}
+import type { LimitsStatus, SessionLimits } from "./limits.js";
+import type { McpServer, McpServerState } from "./mcp-server.js";
+import type { AppliedSetup, SetupState } from "./setup.js";
+import type { SessionStore } from "./session-store.js";
 
 export type RunPhase = "idle" | "running" | "paused" | "stopping";
 
@@ -71,59 +48,37 @@ export interface RunStatus {
 	logLevel: LogLevel;
 }
 
-export interface Control extends ConnectionCalls, LimitsCalls, SetupCalls, SignInCalls {
-	ready: () => void;
+export interface RunContext {
+	store: SessionStore;
+	limits: SessionLimits;
+	server: Pick<McpServer, "close">;
+	client: TunerClient;
+	logger: Logger;
+	config: Config;
+	knowledge: Knowledge;
+	memory: MemorySource;
+	now: () => Date;
+	exit: () => Promise<void> | void;
+	exitAfterStop: boolean;
+}
+
+export interface RunCalls {
 	start: () => Promise<void>;
 	stop: (reason: string) => Promise<void>;
 	pause: () => void;
 	resume: () => void;
 	quit: (reason: string) => Promise<void>;
-	status: () => RunStatus;
-	onStatus: (listener: (status: RunStatus) => void) => () => void;
 	onEvent: (event: CoreEvent) => void;
 }
 
-function endTurnsOnly({ started, logger }: ControlContext): AppliedSetup {
-	logger.info("end_turn_only", "Agents will end each turn with force and call no model, because of --end-turn-only");
-
-	return { model: started.config.model, mode: "end-turn-only", runner: endTurnOnlyRunner() };
-}
-
-export function createControl(context: ControlContext): Control {
-	const { started, client, logger } = context;
-	const { config } = started;
+export function runCalls(context: RunContext): RunCalls {
+	const { store, limits, server, client, logger, config } = context;
 	let agents: TurnSignal | undefined;
 	// The session's spend when the run started, so the stop can name the run's.
 	let spendAtStart: Spend = { tokens: 0, cost: 0 };
-	const limits = sessionLimits(config.limits);
 	const runHold = runPause();
-	const lists = modelLists({ config, providers: context.providers, facts: context.facts, logger, now: context.now });
-	const store = sessionStore({
-		session: "launching",
-		game: client.isConnected ? "connected" : "disconnected",
-		modelWait: undefined,
-		connection: context.connection,
-		mcpServer: { state: "off" },
-		phase: "idle",
-		turn: undefined,
-		signIn: { state: "none" },
-		checking: false,
-		applied: started.endTurnOnly ? endTurnsOnly(context) : undefined,
-	}, { limits, logger });
-	const server = mcpServer(config.mcpPort, { client, player: localPlayer(client), memory: context.memory, logger }, (mcpServer) => store.set({ mcpServer }), context.startMcp);
 
 	const runSpend = (): Spend => ({ tokens: limits.spend.tokens - spendAtStart.tokens, cost: limits.spend.cost - spendAtStart.cost });
-
-	client.on("connected", () => store.set({ game: "connected" }));
-	client.on("disconnected", () => store.set({ game: "disconnected" }));
-
-	const setModelWait = (modelWait: ModelWait | undefined): void => store.set({ modelWait });
-
-	const ready = (): void => {
-		if (store.get().session === "launching") {
-			store.set({ session: "ready" });
-		}
-	};
 
 	// A quit after a stop that exits the bridge exits it once.
 	let exiting: Promise<void> | undefined;
@@ -209,6 +164,18 @@ export function createControl(context: ControlContext): Control {
 		}
 	};
 
+	const onEvent = (event: CoreEvent): void => {
+		if (event.type === "turn" && event.turn !== undefined) {
+			store.set({ turn: event.turn });
+		}
+
+		void agents?.onEvent(event);
+
+		if (event.type === "game_exit" && context.exitAfterStop) {
+			void endRun("The player exited to the main menu");
+		}
+	};
+
 	const playTurns = async ({ runner, model }: AppliedSetup): Promise<void> => {
 		const onStopRun = (): void => {
 			void endRun("A turn stopped the run, as its warning says");
@@ -218,8 +185,10 @@ export function createControl(context: ControlContext): Control {
 			void endRun(reason);
 		};
 
+		const onModelWait = (modelWait: ModelWait | undefined): void => store.set({ modelWait });
+
 		spendAtStart = { ...limits.spend };
-		const reports = { onTurnEnded, onStopRun, onGameOver, onSpend: store.refresh, onModelWait: setModelWait };
+		const reports = { onTurnEnded, onStopRun, onGameOver, onSpend: store.refresh, onModelWait };
 
 		agents = turnSignal({ client, logger, runner, model, journalEntries: config.journalEntries, limits: limits.limits, sessionSpend: limits.spend, now: context.now, pause: runHold, knowledge: context.knowledge, memory: context.memory, ...reports });
 		store.set({ phase: "running" });
@@ -236,34 +205,5 @@ export function createControl(context: ControlContext): Control {
 		}
 	};
 
-	const onEvent = (event: CoreEvent): void => {
-		if (event.type === "turn" && event.turn !== undefined) {
-			store.set({ turn: event.turn });
-		}
-
-		void agents?.onEvent(event);
-
-		if (event.type === "game_exit" && context.exitAfterStop) {
-			void endRun("The player exited to the main menu");
-		}
-	};
-
-	const { path } = started;
-	const setup = { store, config, path, providers: context.providers, logger, lists };
-
-	return {
-		ready,
-		start,
-		stop,
-		pause,
-		resume,
-		quit,
-		onEvent,
-		status: () => store.status(),
-		onStatus: store.listen,
-		...connectionCalls({ store, server, config, path, logger }),
-		...limitsCalls({ store, limits, path, logger }),
-		...setupCalls({ ...setup, limits }),
-		...signInCalls(setup),
-	};
+	return { start, stop, pause, resume, quit, onEvent };
 }
