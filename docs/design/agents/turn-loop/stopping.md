@@ -52,7 +52,7 @@ A pause keeps the run, where a stop ends it. The run's spend and its turn count 
 
 `src/agents/pause.ts` makes the run's pause. The [control layer](../../core/bridge-window/control/README.md) holds its switch, and each turn of the run reads it through the loop context.
 
-The control layer's `pause()` turns it on and its `resume()` turns it off, and the phase shows `paused` between them. A stop turns it off once the turns end, so the next run starts unpaused.
+The control layer's `pause` command turns it on and its `resume` command turns it off, and the phase shows `paused` between them. A stop turns it off once the turns end, so the next run starts unpaused.
 
 While the run is paused, the agent loop starts no new step:
 

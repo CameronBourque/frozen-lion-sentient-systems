@@ -4,7 +4,7 @@ import { describe, expect, test } from "vitest";
 import type { Action } from "../../../bridge/src/control/actions.js";
 import type { ModelOption, RunModeOption } from "../../../bridge/src/model/setup.js";
 import { NO_PRICE } from "../../../bridge/src/config.js";
-import { type Draft, type FormState, type ModelsRead, choiceOf, formFields, hasApplied, modelsQuery, showsKey, signInOf, startDraft, withEffort, withMode, withModel, withModels, withProvider } from "../src/setup-fields.js";
+import { type Draft, type FormState, type ModelsRead, choiceOf, formFields, hasApplied, modelsInput, showsKey, signInOf, startDraft, withEffort, withMode, withModel, withModels, withProvider } from "../src/setup-fields.js";
 
 const MODES: RunModeOption[] = [
 	{
@@ -143,14 +143,14 @@ describe("signInOf", () => {
 	});
 });
 
-describe("modelsQuery", () => {
+describe("modelsInput", () => {
 	test("asks for a ready provider's models in the draft's mode", () => {
-		expect(modelsQuery(state())).toBe("mode=api-key&provider=openai");
+		expect(modelsInput(state())).toEqual({ mode: "api-key", provider: "openai" });
 	});
 
 	test("asks for none while the provider isn't picked or isn't ready", () => {
-		expect(modelsQuery(state({ draft: { ...DRAFT, provider: "" } }))).toBeUndefined();
-		expect(modelsQuery(state({ draft: { ...DRAFT, provider: "google" } }))).toBeUndefined();
+		expect(modelsInput(state({ draft: { ...DRAFT, provider: "" } }))).toBeUndefined();
+		expect(modelsInput(state({ draft: { ...DRAFT, provider: "google" } }))).toBeUndefined();
 	});
 });
 

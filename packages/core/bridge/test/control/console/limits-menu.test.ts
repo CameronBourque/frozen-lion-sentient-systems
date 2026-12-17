@@ -2,10 +2,11 @@
 
 import { describe, expect, test, vi } from "vitest";
 import { DEFAULT_LIMITS } from "../../../src/config.js";
-import type { LimitChanges } from "../../../src/control/limits.js";
+import type { LimitChanges, LimitName } from "../../../src/control/limits.js";
 import { openLimits } from "../../../src/control/console/limits-menu.js";
 import type { SessionStatus } from "../../../src/control/session-store.js";
 import type { Ask, AskText, TextAnswer } from "../../../src/model/menu.js";
+import { fakeCall } from "../fake-call.js";
 import { fakeLimits } from "../fake-store.js";
 
 const BACK = 5;
@@ -25,8 +26,7 @@ function menuIo(rows: (number | undefined)[], texts: TextAnswer[] = [], priced =
 		session,
 		control: {
 			status: () => ({ limits: session.status(), model: { provider: "openai", id: "model-a", effort: "", priced } }) as SessionStatus,
-			setLimits: vi.fn((changes: LimitChanges, options: { save: boolean }) => session.setLimits(changes, options)),
-			useConfigValue: session.useConfigValue,
+			call: fakeCall((name, { save = false, ...input }) => name === "limits" ? session.setLimits(input as LimitChanges, { save: save === true }) : session.useConfigValue(input.name as LimitName)),
 		},
 		ask: vi.fn<Ask>(() => Promise.resolve(rows.shift())),
 		askText: vi.fn<AskText>(() => Promise.resolve(texts.shift())),
@@ -68,7 +68,7 @@ describe("openLimits", () => {
 		expect(io.askText).toHaveBeenCalledWith("Cost per turn in US dollars, blank for no limit. Now no limit", { warning: undefined });
 		expect(io.session.limits()).toMatchObject({ tokensPerSession: 1500000, costPerTurn: 0.25 });
 		expect(io.ask).toHaveBeenCalledWith("Tokens per session", ["This session only", "Save to the config file", "Back"], 0, SAVE_BACK);
-		expect(io.control.setLimits).toHaveBeenCalledWith({ tokensPerSession: 1500000 }, { save: false });
+		expect(io.control.call).toHaveBeenCalledWith("limits", { tokensPerSession: 1500000, save: false });
 		expect(io.ask.mock.calls.filter((call) => call[0] === "Limits").map((call) => call[2])).toEqual([0, 2, 3]);
 	});
 
@@ -97,7 +97,7 @@ describe("openLimits", () => {
 
 		await openLimits(io);
 
-		expect(io.control.setLimits).toHaveBeenCalledWith({ costPerSession: 7 }, { save: true });
+		expect(io.control.call).toHaveBeenCalledWith("limits", { costPerSession: 7, save: true });
 		expect(io.session.status()).toMatchObject({ values: { costPerSession: 7 }, overrides: ["turnsPerSession"] });
 	});
 
@@ -105,7 +105,7 @@ describe("openLimits", () => {
 		const back = menuIo([2, SAVE_BACK, BACK], [{ text: "5" }]);
 
 		expect(await openLimits(back)).toBe(true);
-		expect(back.control.setLimits).not.toHaveBeenCalled();
+		expect(back.control.call).not.toHaveBeenCalled();
 
 		expect(await openLimits(menuIo([2, undefined], [{ text: "5" }]))).toBe(false);
 	});

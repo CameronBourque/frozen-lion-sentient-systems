@@ -68,13 +68,13 @@ async function main(): Promise<void> {
 	// The script saves no key, so a typed key holds for this run only.
 	const setApiKey: PickerIo["setApiKey"] = (provider, key) => {
 		if (key.trim() === "") {
-			return { ok: false, errors: [`The API key for ${provider} is empty`] };
+			return Promise.resolve({ ok: false, errors: [`The API key for ${provider} is empty`] });
 		}
 
 		settings.set("providers", { [provider]: { apiKey: key.trim() } });
 		lists.forget();
 
-		return { ok: true };
+		return Promise.resolve({ ok: true });
 	};
 
 	const chosen = ask === undefined ? saved : await pickModel(config, { ask, askText, setApiKey, providers: offered, listModels: lists.read, signIn, setKeepSignIn, warn: (text) => logger.warn("model_warning", text), debug: (event, text) => logger.debug(event, text) });

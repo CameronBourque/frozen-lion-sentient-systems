@@ -6,7 +6,7 @@ import { CONNECTIONS } from "../connections.js";
 import type { Control } from "../control.js";
 
 export interface MainMenuIo {
-	control: Pick<Control, "connect">;
+	control: Pick<Control, "call">;
 	config: Pick<Config, "connection">;
 	ask: Ask;
 	warn: (text: string) => void;
@@ -34,7 +34,7 @@ export async function askMainMenu({ control, config, ask, warn }: MainMenuIo): P
 			return "quit";
 		}
 
-		const chosen = control.connect(KINDS[row], { save: true });
+		const chosen = await control.call("connect", { kind: KINDS[row] });
 
 		if (chosen.ok) {
 			return "chosen";

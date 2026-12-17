@@ -42,7 +42,7 @@ export interface LimitsContext {
 
 export interface LimitsCalls {
 	setLimits: (changes: LimitChanges, options: { save: boolean }) => ControlResult;
-	useConfigValue: (name: LimitName) => void;
+	useConfigValue: (name: LimitName) => ControlResult;
 }
 
 // Nested under limits, so a refused value gets the config file's message.
@@ -143,8 +143,7 @@ export function sessionLimits(settings: Pick<Settings, "config" | "save">): Sess
 
 export function limitsCalls({ store, limits }: LimitsContext): LimitsCalls {
 	const apply = (change: () => ControlResult): ControlResult => {
-		const action = store.status().actions.limits;
-		const result = action.acts ? change() : { ok: false as const, errors: [action.reason] };
+		const result = change();
 
 		if (result.ok) {
 			store.refresh();
@@ -155,13 +154,11 @@ export function limitsCalls({ store, limits }: LimitsContext): LimitsCalls {
 
 	const setLimits: LimitsCalls["setLimits"] = (changes, options) => apply(() => limits.setLimits(changes, options));
 
-	const useConfigValue = (name: LimitName): void => {
-		apply(() => {
-			limits.useConfigValue(name);
+	const useConfigValue = (name: LimitName): ControlResult => apply(() => {
+		limits.useConfigValue(name);
 
-			return { ok: true };
-		});
-	};
+		return { ok: true };
+	});
 
 	return { setLimits, useConfigValue };
 }

@@ -5,7 +5,7 @@ import { type Config, type ModelSetting, NO_PRICE } from "../../../src/config.js
 import { pickSetup, pickerIo } from "../../../src/control/console/pick-setup.js";
 import { modelLists } from "../../../src/control/model-lists.js";
 import { Logger } from "../../../src/log.js";
-import type { Control } from "../../../src/control/control.js";
+import { fakeCall, fakeRead } from "../fake-call.js";
 import type { ApplySetupResult } from "../../../src/control/setup.js";
 import type { Ask, AskText } from "../../../src/model/menu.js";
 import type { PickerIo } from "../../../src/model/picker.js";
@@ -27,14 +27,14 @@ const OPENAI_ROWS: Ask = (title, labels) => Promise.resolve(title === "Provider"
 const NO_TEXT: AskText = () => Promise.reject(new Error("unused"));
 
 function fakeControl(...results: ApplySetupResult[]) {
-	return { applySetup: vi.fn(() => Promise.resolve(results.shift() ?? { ok: true as const })) };
+	return { call: fakeCall(() => results.shift() ?? { ok: true }) };
 }
 
 function scriptedPickerIo(config: Config, ask: Ask, providers = LISTING): PickerIo & { warnings: string[] } {
 	const warnings: string[] = [];
 	const lists = modelLists({ config, providers, facts: () => Promise.resolve({ ok: true, facts: {} }), logger: new Logger("error"), now: () => new Date() });
 
-	return { ask, askText: NO_TEXT, setApiKey: () => ({ ok: true }), providers, listModels: lists.read, signIn: () => Promise.reject(new Error("unused")), setKeepSignIn: () => undefined, warn: (text) => warnings.push(text), debug: () => undefined, warnings };
+	return { ask, askText: NO_TEXT, setApiKey: () => Promise.resolve({ ok: true }), providers, listModels: lists.read, signIn: () => Promise.reject(new Error("unused")), setKeepSignIn: () => undefined, warn: (text) => warnings.push(text), debug: () => undefined, warnings };
 }
 
 describe("pickSetup", () => {
@@ -42,7 +42,7 @@ describe("pickSetup", () => {
 		const control = fakeControl();
 
 		expect(await pickSetup(control, WITH_SAVED, scriptedPickerIo(WITH_SAVED, OPENAI_ROWS))).toBe("applied");
-		expect(control.applySetup).toHaveBeenCalledWith(PICKED, { save: true });
+		expect(control.call).toHaveBeenCalledWith("setup", { ...PICKED, save: true });
 	});
 
 	test("applies the saved model without saving it again", async () => {
@@ -51,7 +51,7 @@ describe("pickSetup", () => {
 		const use: Ask = (title, labels) => Promise.resolve(title === "Run mode" ? 0 : title === "Provider" ? labels.indexOf("openai") : labels.findIndex((label) => label.startsWith("Use")));
 
 		expect(await pickSetup(control, WITH_SAVED, scriptedPickerIo(WITH_SAVED, use, FAILING))).toBe("applied");
-		expect(control.applySetup).toHaveBeenCalledWith({ mode: "api-key", provider: "openai", id: "model-a", effort: "" }, { save: false });
+		expect(control.call).toHaveBeenCalledWith("setup", { mode: "api-key", provider: "openai", id: "model-a", effort: "", save: false });
 	});
 
 	test("warns with the reasons and asks again when the choice can't play", async () => {
@@ -59,7 +59,7 @@ describe("pickSetup", () => {
 		const io = scriptedPickerIo(WITH_KEY, OPENAI_ROWS);
 
 		expect(await pickSetup(control, WITH_KEY, io)).toBe("applied");
-		expect(control.applySetup).toHaveBeenCalledTimes(2);
+		expect(control.call).toHaveBeenCalledTimes(2);
 		expect(io.warnings).toEqual(["openai model-a can't play, so pick again: openai answered with 401"]);
 	});
 
@@ -67,7 +67,7 @@ describe("pickSetup", () => {
 		const control = fakeControl();
 
 		expect(await pickSetup(control, WITH_KEY, scriptedPickerIo(WITH_KEY, () => Promise.resolve(undefined)))).toBe("interrupted");
-		expect(control.applySetup).not.toHaveBeenCalled();
+		expect(control.call).not.toHaveBeenCalled();
 	});
 
 	test("applies nothing when the person goes back", async () => {
@@ -75,33 +75,31 @@ describe("pickSetup", () => {
 		const back: Ask = (_title, labels) => Promise.resolve(labels.indexOf("Back"));
 
 		expect(await pickSetup(control, WITH_KEY, scriptedPickerIo(WITH_KEY, back), { leave: "back" })).toBe("cancelled");
-		expect(control.applySetup).not.toHaveBeenCalled();
+		expect(control.call).not.toHaveBeenCalled();
 	});
 });
 
 describe("pickerIo", () => {
 	test("signs in, saves the keep answer, holds keys, and reads model lists through the control layer", async () => {
-		const signIn = vi.fn<Control["signIn"]>(() => Promise.resolve({ ok: true }));
-		const setKeepSignIn = vi.fn<Control["setKeepSignIn"]>();
-		const modelOptions = vi.fn<Control["modelOptions"]>(() => Promise.resolve({ ok: false, error: "offline", warnings: [] }));
-		const setApiKey = vi.fn<Control["setApiKey"]>(() => ({ ok: true }));
-		const io = pickerIo({ ask: FIRST_ROWS, askText: NO_TEXT }, { signIn, setKeepSignIn, modelOptions, setApiKey }, LISTING, new Logger("error"));
+		const call = fakeCall((name) => name === "sign-in" ? { ok: true, done: Promise.resolve({ ok: false, errors: ["cancelled"] }) } : { ok: true });
+		const read = fakeRead(() => ({ ok: false, error: "offline", warnings: [] }));
+		const io = pickerIo({ ask: FIRST_ROWS, askText: NO_TEXT }, { call, read }, LISTING, new Logger("error"));
 
 		io.setKeepSignIn(true);
-		expect(await io.signIn("openai")).toEqual({ ok: true });
+		expect(await io.signIn("openai")).toEqual({ ok: false, errors: ["cancelled"] });
 		expect(await io.listModels({ mode: "api-key", provider: "openai" })).toMatchObject({ ok: false });
-		expect(io.setApiKey("google", "key")).toEqual({ ok: true });
-		expect(setKeepSignIn).toHaveBeenCalledWith(true);
-		expect(signIn).toHaveBeenCalledWith("openai");
-		expect(modelOptions).toHaveBeenCalledWith({ mode: "api-key", provider: "openai" });
-		expect(setApiKey).toHaveBeenCalledWith("google", "key");
+		expect(await io.setApiKey("google", "key")).toEqual({ ok: true });
+		expect(call).toHaveBeenCalledWith("keep-sign-in", { keep: true });
+		expect(call).toHaveBeenCalledWith("sign-in", { provider: "openai" });
+		expect(read).toHaveBeenCalledWith("models", { mode: "api-key", provider: "openai" });
+		expect(call).toHaveBeenCalledWith("api-key", { provider: "google", key: "key" });
 	});
 
 	test("logs the picker's warnings as model warnings, and its skipped menus for debugging", () => {
 		const logger = new Logger("error");
 		const warn = vi.spyOn(logger, "warn");
 		const debug = vi.spyOn(logger, "debug");
-		const unused = { signIn: () => Promise.reject(new Error("unused")), setKeepSignIn: () => undefined, modelOptions: () => Promise.reject(new Error("unused")), setApiKey: () => ({ ok: true as const }) };
+		const unused = { call: fakeCall(), read: fakeRead(() => undefined) };
 		const io = pickerIo({ ask: FIRST_ROWS, askText: NO_TEXT }, unused, LISTING, logger);
 
 		io.warn("no price");

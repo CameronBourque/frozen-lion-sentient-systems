@@ -5,6 +5,7 @@ import type { Logger } from "../log.js";
 import type { ProviderDef, SignIn } from "../model/providers/provider.js";
 import type { Settings } from "../settings.js";
 import type { ControlResult } from "./actions.js";
+import type { Refused, Started } from "./commands/command.js";
 import type { SetupContext } from "./setup.js";
 
 export interface PlanSignInContext {
@@ -14,7 +15,7 @@ export interface PlanSignInContext {
 }
 
 export interface SignInCalls {
-	signIn: (provider: Provider) => Promise<ControlResult>;
+	signIn: (provider: Provider) => Refused | Started<ControlResult>;
 	setKeepSignIn: (keep: boolean) => void;
 	keepSignIn: () => boolean;
 }
@@ -55,19 +56,7 @@ export async function signInToPlan({ providers, logger }: Pick<PlanSignInContext
 export function signInCalls(context: Omit<SetupContext, "limits">): SignInCalls {
 	const { store, settings, providers, lists } = context;
 
-	const signIn = async (provider: Provider): Promise<ControlResult> => {
-		const action = store.status().actions["sign-in"];
-
-		if (!action.acts) {
-			return { ok: false, errors: [action.reason] };
-		}
-
-		if (planSignInOf(providers, provider) === undefined) {
-			return { ok: false, errors: [noPlanReason(provider)] };
-		}
-
-		store.set({ signIn: { state: "waiting" } });
-
+	const finish = async (provider: Provider): Promise<ControlResult> => {
 		const result = await signInToPlan(context, provider);
 
 		// A sign-in, even one that fails, may change the tokens a list needs.
@@ -75,6 +64,16 @@ export function signInCalls(context: Omit<SetupContext, "limits">): SignInCalls 
 		store.set({ signIn: result.ok ? { state: "none" } : { state: "failed", provider, error: result.errors.join(" ") } });
 
 		return result;
+	};
+
+	const signIn = (provider: Provider): Refused | Started<ControlResult> => {
+		if (planSignInOf(providers, provider) === undefined) {
+			return { ok: false, errors: [noPlanReason(provider)] };
+		}
+
+		store.set({ signIn: { state: "waiting" } });
+
+		return { ok: true, done: finish(provider) };
 	};
 
 	// The tokens stay where they are, so the lists and the status keep theirs.

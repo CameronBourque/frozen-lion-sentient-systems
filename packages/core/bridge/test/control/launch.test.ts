@@ -2,6 +2,7 @@
 
 import { describe, expect, test } from "vitest";
 import { type FrontEnd, frontEnd } from "../../src/control/front-end.js";
+import { fakeCall } from "./fake-call.js";
 import { launch } from "../../src/control/launch.js";
 
 const CONSOLE = { endTurnOnly: false, window: false, plain: false, settings: { config: { connection: "" } } } as const;
@@ -29,7 +30,11 @@ async function launchSteps(terminal: boolean, started: Parameters<typeof frontEn
 		front: allowed(terminal, started),
 		control: {
 			ready: step("ready"),
-			start: () => Promise.resolve(step("start")()),
+			call: fakeCall((name) => {
+				step(name)();
+
+				return { ok: true, done: Promise.resolve() };
+			}),
 		},
 		endTurnOnly: started.endTurnOnly,
 		connect: step("connect game"),

@@ -30,7 +30,11 @@ The two lines lay out the parts of the [status summary](../control/status-summar
 
 `readConsoleKeys` prints the status lines before its first read, since nothing else changes while the run waits. Before each read, it asks the [screen](README.md#screens) for the connection. It reads the keys in raw mode with `readKeys` in `src/model/menu.ts`, which the picker's menus read with too.
 
-A table in `console.ts` holds each key with what a press does in a status. A key for a control call acts while its [action](../control/actions.md) in the status's `actions` acts. The key line lists the keys that act and have a label, and the key reader passes over any other key:
+A table in `console.ts` holds each key with what a press does in a status. `runs` binds a key to a [command](../control/README.md#calls) by its name, with its label and input.
+
+`opens` binds a key to an action that opens the console's own menu, such as **Limits**. A bound key acts while its [action](../control/actions.md) in the status's `actions` acts.
+
+Only `s` waits for its command's `done`, so no key is read before the start asks the game for its turn. The key line lists the keys that act and have a label, and the key reader passes over any other key:
 
 - `s` starts or resumes a [run](../control/runs.md) with the applied setup, for `start`,
 - `x` stops the run and keeps the bridge open, for `stop`,
@@ -38,7 +42,7 @@ A table in `console.ts` holds each key with what a press does in a status. A key
 - `e` walks the [picker](../../picker/README.md) from the applied setup, or the saved model with none, for `setup`. **Back** keeps the setup,
 - `l` opens the **Limits** menu, and pauses the run while it is open, for `limits`,
 - `h` shows [**Connection help**](mcp-screens.md#connection-help-screen) again. It is the console's own key, with no action, and acts only with MCP,
-- Esc returns to the [**Main menu**](README.md#main-menu) with `toMainMenu()`, for `main-menu`. The action acts only in `idle`, so Esc does nothing while a run plays or is paused,
+- Esc returns to the [**Main menu**](README.md#main-menu) with the `main-menu` command. The action acts only in `idle`, so Esc does nothing while a run plays or is paused,
 - `q` stops the run and exits, for `quit`,
 - Enter prints the status lines. It is the line console's own key, with no action, and the table marks it so the full screen leaves it out.
 
@@ -87,4 +91,5 @@ The focus passes from one key reader to the next, and only one reads at a time. 
 | The key reader stops while a key asks, and the question reads the keys itself | A reader that kept listening would act on the menu's keys. One reader for the session would need a focus to pass each key to, and a menu in the pane gets every key from its own reader |
 | In the picker from `e`, **Back** keeps the setup, and Ctrl+C quits | A pick that changes nothing should leave the bridge as it was. Ctrl+C means the same in every menu of the console |
 | Esc returns to the **Main menu** by the `main-menu` action | The window's **Main menu** button follows the same action, so neither front end leaves a run that plays. Esc goes back in every menu of the console, and the **Main menu** is where the console's screens start |
+| A key names its command once, and the action it acts on is that name | A key that named its action and called its command apart could act on one and run the other. The labels and the reasons a key sends stay in the console, since the page draws its own |
 | One key for each action, and one menu for every limit | The actions fit on one line of keys. The limits grow with the config file, so a menu lists them without a new key for each |

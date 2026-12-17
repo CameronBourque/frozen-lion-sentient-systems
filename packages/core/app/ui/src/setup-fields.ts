@@ -1,5 +1,6 @@
 // Setup form rules: docs/design/core/bridge-window/page/setup-form.md
 
+import type { ReadInput } from "../../../bridge/src/control/reads/list.js";
 import type { Action } from "../../../bridge/src/control/actions.js";
 import type { SessionStatus } from "../../../bridge/src/control/session-store.js";
 import type { SavedSetup } from "../../../bridge/src/control/setup.js";
@@ -100,14 +101,14 @@ function modelOf(read: ModelsRead | undefined, id: string): ModelOption | undefi
 }
 
 // undefined until the provider is picked and ready.
-export function modelsQuery(state: Pick<FormState, "modes" | "draft">): string | undefined {
+export function modelsInput(state: Pick<FormState, "modes" | "draft">): ReadInput<"models"> | undefined {
 	const provider = pickedProvider(state);
 
 	if (provider === undefined || !provider.ready.ok) {
 		return undefined;
 	}
 
-	return new URLSearchParams({ mode: state.draft.mode, provider: provider.name }).toString();
+	return { mode: state.draft.mode, provider: provider.name };
 }
 
 // The model list tests the key, so its failure is the key's.

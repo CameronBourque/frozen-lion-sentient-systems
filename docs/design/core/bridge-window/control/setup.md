@@ -6,7 +6,7 @@ How the control layer applies a setup for the next start and signs in to a plan,
 
 The applied setup is what the next start plays: the model with its price, the run mode, and the runner built for them. The control layer holds it apart from `config.model`, which is the config file's model.
 
-`applySetup` builds it in `src/control/setup.ts`. The [setup module](../../picker/setup-module.md) checks the provider first, so one that isn't ready fetches nothing.
+`applySetup` builds it in `src/control/setup.ts`, and the `setup` [command](README.md#calls) calls it. The [setup module](../../picker/setup-module.md) checks the provider first, so one that isn't ready fetches nothing.
 
 Then it checks the choice against the provider's list from the [model lists](#model-lists), the same one the menu or the form read, and takes the price from the model's entry. The provider then builds the runner for the model.
 
@@ -30,7 +30,7 @@ The picker's model menu, the window's form, and `applySetup` all read through it
 
 ## API key
 
-`setApiKey(provider, key)` holds a key for the session, for a provider that has none or a key to replace. It acts while the `setup` action does, since the key is part of the setup.
+The `api-key` command holds a key for the session, for a provider that has none or a key to replace, through `setApiKey(provider, key)`. Its action shares the `setup` action's `when`, since the key is part of the setup.
 
 - It trims the key and refuses an empty one. Otherwise it sets the key in the config in memory with the store's `set`, where a key from the [environment](../../bridge/settings.md) goes, so the provider is ready and its models list.
 - It drops the kept [model lists](#model-lists), since a new key can list other models.
@@ -45,11 +45,12 @@ The picker's model menu, the window's form, and `applySetup` all read through it
 Whether to keep a plan's sign-in is a setting of the plan's tokens, apart from signing in. Both calls are in `src/control/sign-in.ts`:
 
 - `setKeepSignIn(keep)` calls `keepPlanSignIn`, which saves `keep` to `keepPlanSignIn` through the [settings store](../../bridge/settings.md#settings-store), then sets the answer on the sign-in of every provider's [subscription token](../../run-modes/subscription-token.md) mode. Its tokens go on or off the disk at once, with no browser, since one answer holds for every plan.
-- `signIn(provider)` calls `signInToPlan`, which runs the sign-in of the provider's subscription token mode. Its tokens save as the last answer set.
+- `signIn(provider)`, which the `sign-in` command calls, calls `signInToPlan`, which runs the sign-in of the provider's subscription token mode. Its tokens save as the last answer set.
 
-- A refusal comes before the wait: the `sign-in` action's reason, or a provider with no such mode. The status shows `waiting` only for a sign-in that runs.
-- A sign-in that fails or throws logs `sign_in_failed` with its reason, and returns it in `errors`. The status keeps it too, since the window's reply comes before the browser does.
-- No action blocks `setKeepSignIn`, since it only moves the tokens: a run and a sign-in that waits read them the same either way. A save that fails logs `setting_warning`, and the answer and the plans' tokens still hold for this session, so `keepSignIn()` and the plans agree.
+- A refusal comes before the wait: the `sign-in` action's reason, or a provider with no such mode. Past them, `signIn` replies `{ ok: true, done }` while the status shows `waiting`, and `done` gives the sign-in's result, as a [command that goes on](README.md#calls) does.
+- A sign-in that fails or throws logs `sign_in_failed` with its reason, and `done` gives it in `errors`. The status keeps it too, since the window's reply comes before the browser does.
+- The `keep-sign-in` command, which calls `setKeepSignIn`, acts in every phase and while a sign-in waits, since it only moves the tokens: a run and a sign-in that waits read them the same either way. Like every command, it doesn't act while the bridge quits.
+- A keep answer that fails to save logs `setting_warning`, and the answer and the plans' tokens still hold for this session, so `keepSignIn()` and the plans agree.
 - A front end that asks the question with the sign-in sets the answer first, so a cancelled sign-in still keeps it.
 - `npm run ask` calls `keepPlanSignIn` and `signInToPlan` itself, since it has no control layer.
 - The status's `signIn` is the last sign-in's state: `{ state: "waiting" }` while it runs, which may wait up to five minutes for the browser, `{ state: "failed", provider, error }` after one that failed, and `{ state: "none" }` before any and after one that worked.

@@ -83,16 +83,16 @@ async function serveWindow(): Promise<{ file: string; call: (method: string, rou
 test("sets up an API key model, switches to MCP and back, and saves the key, the model, and a limit with the file's comments", async () => {
 	const { file, call } = await serveWindow();
 
-	expect((await call("POST", "/connection", { kind: "agent" })).status).toBe(200);
+	expect((await call("POST", "/connect", { kind: "agent" })).status).toBe(200);
 	expect(await call("GET", "/models?mode=api-key&provider=openai")).toEqual({ status: 200, json: { ok: false, error: expect.stringMatching(/^No API key for openai/) as unknown, warnings: [] } });
 
 	expect((await call("POST", "/api-key", { provider: "openai", key: KEY })).status).toBe(200);
 	expect(await call("GET", "/models?mode=api-key&provider=openai")).toMatchObject({ status: 200, json: { ok: true, models: [{ id: "model-a" }] } });
 	expect(await call("POST", "/setup", { ...CHOICE, save: true })).toMatchObject({ status: 200, json: { setup: "applied", model: { provider: "openai", id: "model-a", effort: "low" } } });
 
-	expect(await call("POST", "/connection", { kind: "mcp" })).toMatchObject({ status: 200, json: { connection: "mcp" } });
+	expect(await call("POST", "/connect", { kind: "mcp" })).toMatchObject({ status: 200, json: { connection: "mcp" } });
 	expect((await call("POST", "/main-menu")).status).toBe(200);
-	expect(await call("POST", "/connection", { kind: "agent" })).toMatchObject({ status: 200, json: { connection: "agent", setup: "applied" } });
+	expect(await call("POST", "/connect", { kind: "agent" })).toMatchObject({ status: 200, json: { connection: "agent", setup: "applied" } });
 	expect(await call("POST", "/limits", { costPerSession: 5, save: true })).toMatchObject({ status: 200, json: { limits: { values: { costPerSession: 5 }, overrides: [] } } });
 
 	const saved = fs.readFileSync(file, "utf8");
@@ -105,7 +105,7 @@ test("sets up an API key model, switches to MCP and back, and saves the key, the
 test("applies a setup without save and leaves no key in the config file", async () => {
 	const { file, call } = await serveWindow();
 
-	await call("POST", "/connection", { kind: "agent" });
+	await call("POST", "/connect", { kind: "agent" });
 	await call("POST", "/api-key", { provider: "openai", key: KEY });
 
 	expect((await call("POST", "/setup", CHOICE)).json).toMatchObject({ setup: "applied" });

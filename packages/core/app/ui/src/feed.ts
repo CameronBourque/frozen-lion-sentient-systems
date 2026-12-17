@@ -5,7 +5,7 @@ import type { SessionStatus } from "../../../bridge/src/control/session-store.js
 import type { LogEventFields } from "../../../bridge/src/log-events.js";
 import { LOG_LEVELS, type LogLevel, writesLevel } from "../../../bridge/src/log-levels.js";
 import type { LogRecord } from "../../../bridge/src/log.js";
-import { type BridgeRequest, read } from "./bridge.js";
+import { type BridgeRequest, readPath } from "./bridge.js";
 import { savedChoice } from "./saved.js";
 
 type ActionRecord = LogRecord & LogEventFields<"action">;
@@ -173,7 +173,7 @@ function feedList(document: Document, { name, label, item }: ListSpec, request: 
 
 		loading = true;
 
-		const result = await read<FeedPage>(request, recordsPath(name, cursor));
+		const result = await readPath<FeedPage>(request, recordsPath(name, cursor));
 
 		if (drop !== drops) {
 			return;

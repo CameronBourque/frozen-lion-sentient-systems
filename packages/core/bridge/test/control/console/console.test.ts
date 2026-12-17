@@ -1,6 +1,6 @@
 // Tests: docs/design/core/bridge-window/console/keys.md
 
-import { describe, expect, test, vi } from "vitest";
+import { type Mock, describe, expect, test, vi } from "vitest";
 import { type ConsoleIo, interrupt, printLines, readConsoleKeys, showStatus } from "../../../src/control/console/console.js";
 import { createPane } from "../../../src/control/console/pane.js";
 import { actionsFor } from "../../../src/control/actions.js";
@@ -8,6 +8,7 @@ import type { LimitsStatus } from "../../../src/control/limits.js";
 import type { BridgeSession, RunPhase, SessionStatus } from "../../../src/control/session-store.js";
 import type { ConnectionKind } from "../../../src/config.js";
 import { fakeTerminal } from "../../model/fake-terminal.js";
+import { fakeCall } from "../fake-call.js";
 import { limitsWith, sessionStatus } from "../session-status.js";
 
 // What the session spent, with no limits.
@@ -163,39 +164,53 @@ describe("showStatus", () => {
 	});
 });
 
+type FakeCommand = "start" | "stop" | "pause" | "resume" | "quit" | "main-menu" | "limits" | "use-config-value";
+
+type FakeCommands = Record<FakeCommand, Mock<(input?: unknown) => unknown>>;
+
+type FakeIo = ConsoleIo & { terminal: ReturnType<typeof fakeTerminal>; commands: FakeCommands };
+
 type ScreenState = Pick<SessionStatus, "session" | "connection" | "setup">;
 type FakeScreen = Partial<ScreenState> & { chooses?: ConnectionKind };
 
 // Calls change the status as the control layer's do; Enter ends the help.
-function fakeIo(phase: RunPhase = "running", started: Promise<void> = Promise.resolve(), answer: Promise<number | undefined> = Promise.resolve(0), session: BridgeSession = "ready", { chooses = "agent", ...screen }: FakeScreen = {}): ConsoleIo & { terminal: ReturnType<typeof fakeTerminal> } {
+function fakeIo(phase: RunPhase = "running", started: Promise<void> = Promise.resolve(), answer: Promise<number | undefined> = Promise.resolve(0), session: BridgeSession = "ready", { chooses = "agent", ...screen }: FakeScreen = {}): FakeIo {
 	let current = phase;
 	let now: ScreenState = { session, connection: "agent", setup: "applied", ...screen };
+	const commands: FakeCommands = {
+		start: vi.fn(() => ({ ok: true, done: started })),
+		stop: vi.fn(() => ({ ok: true, done: Promise.resolve() })),
+		pause: vi.fn(() => {
+			current = current === "running" ? "paused" : current;
+
+			return { ok: true };
+		}),
+		resume: vi.fn(() => {
+			current = current === "paused" ? "running" : current;
+
+			return { ok: true };
+		}),
+		quit: vi.fn(() => {
+			now = { ...now, session: "quitting" };
+
+			return { ok: true, done: Promise.resolve() };
+		}),
+		"main-menu": vi.fn(() => {
+			now = { ...now, connection: "none" };
+
+			return { ok: true };
+		}),
+		limits: vi.fn(() => ({ ok: true })),
+		"use-config-value": vi.fn(() => ({ ok: true })),
+	};
 
 	return {
 		screen: "line",
+		commands,
 		control: {
-			start: vi.fn(() => started),
-			stop: vi.fn(() => Promise.resolve()),
-			pause: vi.fn(() => {
-				current = current === "running" ? "paused" : current;
-			}),
-			resume: vi.fn(() => {
-				current = current === "paused" ? "running" : current;
-			}),
-			quit: vi.fn(() => {
-				now = { ...now, session: "quitting" };
-
-				return Promise.resolve();
-			}),
-			toMainMenu: vi.fn(() => {
-				now = { ...now, connection: "none" };
-
-				return { ok: true as const };
-			}),
+			call: fakeCall((name, input) => commands[name as keyof FakeCommands](input)),
 			status: () => sessionStatus({ phase: current, ...now }),
 			onStatus: () => () => undefined,
-			setLimits: vi.fn(() => ({ ok: true as const })),
-			useConfigValue: vi.fn(),
 		},
 		terminal: fakeTerminal(),
 		ask: vi.fn(() => answer),
@@ -291,9 +306,9 @@ describe("readConsoleKeys", () => {
 		await close(idle, readings[0]);
 		await close(running, readings[1]);
 
-		expect(idle.control.start).toHaveBeenCalledOnce();
-		expect(running.control.stop).toHaveBeenCalledWith("x was pressed");
-		expect(running.control.quit).toHaveBeenCalledWith("q was pressed");
+		expect(idle.commands.start).toHaveBeenCalledOnce();
+		expect(running.commands.stop).toHaveBeenCalledWith({ reason: "x was pressed" });
+		expect(running.commands.quit).toHaveBeenCalledWith({ reason: "q was pressed" });
 		// Raw mode turns on once and stays on between the keys.
 		expect(idle.terminal.raw).toEqual([true]);
 	});
@@ -310,8 +325,8 @@ describe("readConsoleKeys", () => {
 		await close(io, reading);
 
 		expect(scrolled).toHaveBeenCalledTimes(2);
-		expect(io.control.quit).not.toHaveBeenCalled();
-		expect(io.control.start).toHaveBeenCalledOnce();
+		expect(io.commands.quit).not.toHaveBeenCalled();
+		expect(io.commands.start).toHaveBeenCalledOnce();
 	});
 
 	test("passes over a key in a phase where the key line leaves it out", async () => {
@@ -326,9 +341,9 @@ describe("readConsoleKeys", () => {
 		await close(idle, readings[0]);
 		await close(running, readings[1]);
 
-		expect(idle.control.stop).not.toHaveBeenCalled();
-		expect(idle.control.pause).not.toHaveBeenCalled();
-		expect(running.control.start).not.toHaveBeenCalled();
+		expect(idle.commands.stop).not.toHaveBeenCalled();
+		expect(idle.commands.pause).not.toHaveBeenCalled();
+		expect(running.commands.start).not.toHaveBeenCalled();
 		expect(running.pickSetup).not.toHaveBeenCalled();
 	});
 
@@ -341,7 +356,7 @@ describe("readConsoleKeys", () => {
 		await press(io, "return");
 		await close(io, reading);
 
-		expect(io.control.quit).not.toHaveBeenCalled();
+		expect(io.commands.quit).not.toHaveBeenCalled();
 		expect(io.ask).not.toHaveBeenCalled();
 		expect(io.showStatus).toHaveBeenCalledOnce();
 	});
@@ -356,10 +371,10 @@ describe("readConsoleKeys", () => {
 		await close(running, readings[0]);
 		await close(paused, readings[1]);
 
-		expect(running.control.pause).toHaveBeenCalledOnce();
-		expect(running.control.resume).not.toHaveBeenCalled();
-		expect(paused.control.resume).toHaveBeenCalledOnce();
-		expect(paused.control.pause).not.toHaveBeenCalled();
+		expect(running.commands.pause).toHaveBeenCalledOnce();
+		expect(running.commands.resume).not.toHaveBeenCalled();
+		expect(paused.commands.resume).toHaveBeenCalledOnce();
+		expect(paused.commands.pause).not.toHaveBeenCalled();
 	});
 
 	test("reads no key until a start has asked the game for its turn", async () => {
@@ -370,7 +385,7 @@ describe("readConsoleKeys", () => {
 		const { reading } = await startReading(io);
 
 		await press(io, "s");
-		await vi.waitFor(() => expect(io.control.start).toHaveBeenCalledOnce());
+		await vi.waitFor(() => expect(io.commands.start).toHaveBeenCalledOnce());
 
 		expect(io.terminal.readers()).toBe(0);
 
@@ -378,7 +393,7 @@ describe("readConsoleKeys", () => {
 		await vi.waitFor(() => expect(io.terminal.readers()).toBe(1));
 		await close(io, reading);
 
-		expect(io.control.quit).not.toHaveBeenCalled();
+		expect(io.commands.quit).not.toHaveBeenCalled();
 	});
 
 	test("reads no key while the Limits menu asks, so the menu gets them", async () => {
@@ -396,7 +411,7 @@ describe("readConsoleKeys", () => {
 		answer(5);
 		await close(io, reading);
 
-		expect(io.control.quit).not.toHaveBeenCalled();
+		expect(io.commands.quit).not.toHaveBeenCalled();
 	});
 
 	test("l pauses a run that plays while the menu is open, and resumes it on Back, whose status change prints the status lines", async () => {
@@ -414,7 +429,7 @@ describe("readConsoleKeys", () => {
 		answer(5);
 		await close(io, reading);
 
-		expect(io.control.resume).toHaveBeenCalledOnce();
+		expect(io.commands.resume).toHaveBeenCalledOnce();
 		expect(io.control.status().phase).toBe("running");
 		expect(io.showStatus).not.toHaveBeenCalled();
 	});
@@ -426,8 +441,8 @@ describe("readConsoleKeys", () => {
 		await press(io, "l");
 		await close(io, reading);
 
-		expect(io.control.pause).not.toHaveBeenCalled();
-		expect(io.control.resume).not.toHaveBeenCalled();
+		expect(io.commands.pause).not.toHaveBeenCalled();
+		expect(io.commands.resume).not.toHaveBeenCalled();
 		expect(io.control.status().phase).toBe(phase);
 		expect(io.showStatus).toHaveBeenCalledOnce();
 	});
@@ -445,7 +460,7 @@ describe("readConsoleKeys", () => {
 		answer(5);
 		await close(io, reading);
 
-		expect(io.control.resume).not.toHaveBeenCalled();
+		expect(io.commands.resume).not.toHaveBeenCalled();
 		expect(io.showStatus).toHaveBeenCalledOnce();
 	});
 
@@ -461,7 +476,7 @@ describe("readConsoleKeys", () => {
 		await press(io, "l");
 
 		await expect(reading).rejects.toThrow("menu failed");
-		expect(io.control.resume).toHaveBeenCalledOnce();
+		expect(io.commands.resume).toHaveBeenCalledOnce();
 		expect(io.control.status().phase).toBe("running");
 	});
 
@@ -472,8 +487,8 @@ describe("readConsoleKeys", () => {
 		await press(io, "l");
 		await close(io, reading);
 
-		expect(io.control.quit).toHaveBeenCalledWith("Ctrl+C was pressed");
-		expect(io.control.resume).not.toHaveBeenCalled();
+		expect(io.commands.quit).toHaveBeenCalledWith({ reason: "Ctrl+C was pressed" });
+		expect(io.commands.resume).not.toHaveBeenCalled();
 		expect(io.showStatus).not.toHaveBeenCalled();
 	});
 
@@ -508,7 +523,7 @@ describe("readConsoleKeys", () => {
 		await close(io, reading);
 
 		expect(io.showStatus).toHaveBeenCalledOnce();
-		expect(io.control.quit).not.toHaveBeenCalled();
+		expect(io.commands.quit).not.toHaveBeenCalled();
 	});
 
 	test("Ctrl+C in the picker quits", async () => {
@@ -519,7 +534,7 @@ describe("readConsoleKeys", () => {
 		await press(io, "e");
 		await close(io, reading);
 
-		expect(io.control.quit).toHaveBeenCalledWith("Ctrl+C was pressed");
+		expect(io.commands.quit).toHaveBeenCalledWith({ reason: "Ctrl+C was pressed" });
 		expect(io.showStatus).not.toHaveBeenCalled();
 	});
 
@@ -547,7 +562,7 @@ describe("readConsoleKeys", () => {
 		await press(io, "return");
 		await close(io, reading);
 
-		expect(io.control.quit).not.toHaveBeenCalled();
+		expect(io.commands.quit).not.toHaveBeenCalled();
 		expect(io.showStatus).toHaveBeenCalledOnce();
 	});
 
@@ -568,7 +583,7 @@ describe("readConsoleKeys", () => {
 		await press(io, "c", true);
 		await close(io, reading);
 
-		expect(io.control.quit).toHaveBeenCalledWith("Ctrl+C was pressed");
+		expect(io.commands.quit).toHaveBeenCalledWith({ reason: "Ctrl+C was pressed" });
 		expect(io.exitAtOnce).not.toHaveBeenCalled();
 	});
 });
@@ -594,7 +609,7 @@ describe("readConsoleKeys screens", () => {
 
 		await close(io, reading);
 
-		expect(io.control.quit).toHaveBeenCalledExactlyOnceWith(reason);
+		expect(io.commands.quit).toHaveBeenCalledExactlyOnceWith({ reason: reason });
 		expect(io.askMainMenu).toHaveBeenCalledOnce();
 	});
 
@@ -640,7 +655,7 @@ describe("readConsoleKeys screens", () => {
 
 		await close(io, reading);
 
-		expect(io.control.quit).toHaveBeenCalledExactlyOnceWith("Ctrl+C was pressed");
+		expect(io.commands.quit).toHaveBeenCalledExactlyOnceWith({ reason: "Ctrl+C was pressed" });
 		expect(io.askConnectionHelp).toHaveBeenCalledOnce();
 	});
 
@@ -664,7 +679,7 @@ describe("readConsoleKeys screens", () => {
 		await close(io, reading);
 
 		expect(io.askConnectionHelp).toHaveBeenCalledTimes(3);
-		expect(io.control.quit).toHaveBeenCalledExactlyOnceWith("Ctrl+C was pressed");
+		expect(io.commands.quit).toHaveBeenCalledExactlyOnceWith({ reason: "Ctrl+C was pressed" });
 		expect(io.showStatus).toHaveBeenCalledOnce();
 	});
 
@@ -677,7 +692,7 @@ describe("readConsoleKeys screens", () => {
 
 		await close(io, reading);
 
-		expect(io.control.toMainMenu).toHaveBeenCalledOnce();
+		expect(io.commands["main-menu"]).toHaveBeenCalledOnce();
 		expect(io.askMainMenu).toHaveBeenCalledOnce();
 	});
 
@@ -690,7 +705,7 @@ describe("readConsoleKeys screens", () => {
 		await vi.waitFor(() => expect(io.showStatus).toHaveBeenCalledOnce());
 		await close(io, reading);
 
-		expect(io.control.toMainMenu).not.toHaveBeenCalled();
+		expect(io.commands["main-menu"]).not.toHaveBeenCalled();
 		expect(io.askMainMenu).not.toHaveBeenCalled();
 	});
 
@@ -702,7 +717,7 @@ describe("readConsoleKeys screens", () => {
 		await vi.waitFor(() => expect(io.askMainMenu).toHaveBeenCalledOnce());
 		await close(io, reading);
 
-		expect(io.control.toMainMenu).toHaveBeenCalledOnce();
+		expect(io.commands["main-menu"]).toHaveBeenCalledOnce();
 	});
 
 	test.each(["running", "paused"] as const)("Esc does nothing while a run is %s", async (phase) => {
@@ -712,7 +727,7 @@ describe("readConsoleKeys screens", () => {
 		await press(io, "escape");
 		await close(io, reading);
 
-		expect(io.control.toMainMenu).not.toHaveBeenCalled();
+		expect(io.commands["main-menu"]).not.toHaveBeenCalled();
 	});
 
 	test("h does nothing with the built-in agent", async () => {
@@ -765,7 +780,7 @@ describe("readConsoleKeys screens", () => {
 
 		await close(io, reading);
 
-		expect(io.control.toMainMenu).toHaveBeenCalledOnce();
+		expect(io.commands["main-menu"]).toHaveBeenCalledOnce();
 		expect(io.askMainMenu).toHaveBeenCalledOnce();
 		expect(io.pickSetup).toHaveBeenCalledTimes(2);
 	});
@@ -779,7 +794,7 @@ describe("readConsoleKeys screens", () => {
 
 		await close(io, reading);
 
-		expect(io.control.quit).toHaveBeenCalledExactlyOnceWith("Ctrl+C was pressed");
+		expect(io.commands.quit).toHaveBeenCalledExactlyOnceWith({ reason: "Ctrl+C was pressed" });
 		expect(io.pickSetup).toHaveBeenCalledOnce();
 	});
 });
@@ -791,6 +806,6 @@ describe("interrupt", () => {
 		interrupt(io);
 
 		expect(io.exitAtOnce).toHaveBeenCalledOnce();
-		expect(io.control.quit).not.toHaveBeenCalled();
+		expect(io.commands.quit).not.toHaveBeenCalled();
 	});
 });

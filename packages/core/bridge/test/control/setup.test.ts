@@ -139,7 +139,7 @@ describe("applySetup with a choice that can play", () => {
 		expect(unnamed.calls[0]).toBe("sign-in plan");
 	});
 
-	test("shows the check in the status, refusing a second one, then applies the choice", async () => {
+	test("shows the check in the status, holding back a second one, then applies the choice", async () => {
 		let release: () => void = () => undefined;
 		const held = new Promise<FactsResult>((resolve) => {
 			release = () => resolve({ ok: true, facts: {} });
@@ -153,7 +153,6 @@ describe("applySetup with a choice that can play", () => {
 		const applying = setup.applySetup(CHOICE, { save: false });
 
 		expect(context.store.status().actions).toMatchObject({ start: { acts: false, reason: "A setup is being checked" }, setup: { acts: false, reason: "A setup is being checked" } });
-		expect(await setup.applySetup(CHOICE, { save: false })).toEqual({ ok: false, errors: ["A setup is being checked"], problems: {} });
 		release();
 		expect(await applying).toEqual({ ok: true });
 		expect(setups).toEqual(["checking", "applied"]);
@@ -382,16 +381,10 @@ describe("setApiKey", () => {
 		expect(fs.readFileSync(file, "utf8")).not.toContain(KEY);
 	});
 
-	test("refuses an empty key, and a key while the setup action doesn't act", () => {
+	test("refuses an empty key, and holds none", () => {
 		const context = setupContext({ path: file, providers: keyedOpenAi() });
-		const setup = setupCalls(context);
 
-		expect(setup.setApiKey("openai", "  ")).toEqual({ ok: false, errors: ["The API key for openai is empty"] });
-		expect(setupCalls(setupContext({ path: file, store: fakeStore({ connection: "mcp" }) })).setApiKey("openai", KEY)).toEqual({ ok: false, errors: ["The MCP client plays the turns"] });
-
-		setup.setApiKey("openai", KEY);
-		context.store.set({ phase: "running" });
-		expect(setup.setApiKey("openai", "sk-other")).toEqual({ ok: false, errors: ["A run plays"] });
-		expect(context.settings.config.providers.openai?.apiKey).toBe(KEY);
+		expect(setupCalls(context).setApiKey("openai", "  ")).toEqual({ ok: false, errors: ["The API key for openai is empty"] });
+		expect(context.settings.config.providers.openai?.apiKey).toBeUndefined();
 	});
 });

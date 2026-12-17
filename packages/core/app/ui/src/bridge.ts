@@ -1,5 +1,8 @@
 // Control API: docs/design/core/bridge-window/control/control-api.md
 
+import type { CommandInput, CommandName } from "../../../bridge/src/control/commands/list.js";
+import type { ReadInput, ReadName, ReadReply } from "../../../bridge/src/control/reads/list.js";
+
 // As src-tauri's bridge.rs sends it.
 interface Address {
 	port: number;
@@ -59,13 +62,13 @@ export interface Refusal {
 	problems: Record<string, string>;
 }
 
-// Always gives a reason, so the page says why the call did nothing.
-export async function postCall(request: BridgeRequest, path: string, body?: object): Promise<Refusal> {
-	const init: RequestInit = body === undefined ? { method: "POST" } : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
+// Always gives a reason, so the page says why the command did nothing.
+export async function call<Name extends CommandName>(request: BridgeRequest, name: Name, input: CommandInput<Name>): Promise<Refusal> {
+	const path = `/${name}`;
 	let response: Response;
 
 	try {
-		response = await request(path, init);
+		response = await request(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(input) });
 	} catch (error) {
 		return { errors: [`Can't reach the bridge: ${(error as Error).message}`], problems: {} };
 	}
@@ -81,12 +84,10 @@ export async function postCall(request: BridgeRequest, path: string, body?: obje
 	return { errors, problems };
 }
 
-export const post = async (request: BridgeRequest, path: string, body?: object): Promise<string[]> => (await postCall(request, path, body)).errors;
-
 export type ReadResult<T> = { ok: true; value: T } | { ok: false; error: string };
 
 // Trusts the bridge's shape, since both build from one source.
-export async function read<T>(request: BridgeRequest, path: string): Promise<ReadResult<T>> {
+export async function readPath<T>(request: BridgeRequest, path: string): Promise<ReadResult<T>> {
 	try {
 		const response = await request(path);
 
@@ -98,4 +99,12 @@ export async function read<T>(request: BridgeRequest, path: string): Promise<Rea
 	} catch (error) {
 		return { ok: false, error: `Can't reach the bridge: ${(error as Error).message}` };
 	}
+}
+
+// A field left out stays out of the query, as the read's input leaves it out.
+export function read<Name extends ReadName>(request: BridgeRequest, name: Name, input: ReadInput<Name>): Promise<ReadResult<ReadReply<Name>>> {
+	const fields = Object.entries(input as Record<string, string | undefined>).filter((field): field is [string, string] => field[1] !== undefined);
+	const query = fields.length > 0 ? `?${new URLSearchParams(fields).toString()}` : "";
+
+	return readPath<ReadReply<Name>>(request, `/${name}${query}`);
 }

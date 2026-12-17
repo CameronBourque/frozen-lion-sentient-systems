@@ -3,7 +3,7 @@
 import type { ConnectionKind } from "../config.js";
 import type { Logger } from "../log.js";
 import type { Settings } from "../settings.js";
-import type { ActionName, ControlResult } from "./actions.js";
+import type { ControlResult } from "./actions.js";
 import type { McpServer } from "./mcp-server.js";
 import type { Connection, SessionStore } from "./session-store.js";
 
@@ -15,7 +15,7 @@ export interface ConnectionContext {
 }
 
 export interface ConnectionCalls {
-	connect: (kind: ConnectionKind, options: { save: boolean }) => ControlResult;
+	connect: (kind: ConnectionKind) => ControlResult;
 	toMainMenu: () => ControlResult;
 }
 
@@ -27,13 +27,7 @@ const CONNECTION_LINES: Record<Connection, string> = {
 
 // Starts on the store's connection, the launch's, and saves nothing.
 export function connectionCalls({ store, server, settings, logger }: ConnectionContext): ConnectionCalls {
-	const choose = (name: ActionName, next: Connection, save?: () => void): ControlResult => {
-		const action = store.status().actions[name];
-
-		if (!action.acts) {
-			return { ok: false, errors: [action.reason] };
-		}
-
+	const choose = (next: Connection, save?: () => void): ControlResult => {
 		const was = store.get().connection;
 
 		if (was !== next) {
@@ -64,7 +58,7 @@ export function connectionCalls({ store, server, settings, logger }: ConnectionC
 	}
 
 	return {
-		connect: (kind, { save }) => choose("connect", kind, save ? () => settings.save("connection", kind) : undefined),
-		toMainMenu: () => choose("main-menu", "none"),
+		connect: (kind) => choose(kind, () => settings.save("connection", kind)),
+		toMainMenu: () => choose("none"),
 	};
 }

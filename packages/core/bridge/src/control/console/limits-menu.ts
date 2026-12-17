@@ -6,7 +6,7 @@ import type { LimitName, LimitsStatus } from "../limits.js";
 import type { Control } from "../control.js";
 
 export interface LimitsMenuIo {
-	control: Pick<Control, "status" | "setLimits" | "useConfigValue">;
+	control: Pick<Control, "status" | "call">;
 	ask: Ask;
 	askText: AskText;
 }
@@ -45,7 +45,7 @@ async function askValue({ control, ask, askText }: LimitsMenuIo, name: LimitName
 			save = row === 1;
 		}
 
-		const result = control.setLimits({ [name]: typedValue(answer.text) }, { save });
+		const result = await control.call("limits", { [name]: typedValue(answer.text), save });
 
 		if (result.ok) {
 			return true;
@@ -67,7 +67,7 @@ async function changeLimit(io: LimitsMenuIo, name: LimitName): Promise<boolean> 
 	}
 
 	if (row === 1) {
-		io.control.useConfigValue(name);
+		await io.control.call("use-config-value", { name });
 	}
 
 	return row !== undefined;

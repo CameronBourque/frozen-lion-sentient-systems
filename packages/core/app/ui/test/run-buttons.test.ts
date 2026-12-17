@@ -67,8 +67,18 @@ describe("showRunButtons", () => {
 		update(sessionStatus({ phase: "paused" }));
 		button("Resume").click();
 
-		await vi.waitFor(() => expect(request).toHaveBeenCalledWith("/resume", { method: "POST" }));
+		await vi.waitFor(() => expect(request).toHaveBeenCalledWith("/resume", expect.objectContaining({ method: "POST", body: "{}" })));
 		expect(refusal()).toBe("");
+	});
+
+	test("posts Stop with the window's reason", async () => {
+		const request = answering(() => new Response("{}"));
+		const update = showRunButtons(root, request);
+
+		update(sessionStatus({ phase: "running" }));
+		button("Stop").click();
+
+		await vi.waitFor(() => expect(request).toHaveBeenCalledWith("/stop", expect.objectContaining({ body: JSON.stringify({ reason: "The window stopped the run" }) })));
 	});
 
 	test("shows the errors of a refused call until the next status", async () => {

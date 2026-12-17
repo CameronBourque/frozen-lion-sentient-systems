@@ -66,7 +66,7 @@ describe("connectionFrame", () => {
 		show({ connection, phase: "idle" });
 		mainMenu().click();
 
-		await vi.waitFor(() => expect(request).toHaveBeenCalledWith("/main-menu", { method: "POST" }));
+		await vi.waitFor(() => expect(request).toHaveBeenCalledWith("/main-menu", expect.objectContaining({ method: "POST", body: "{}" })));
 		expect(refusal()).toBe("");
 	});
 
@@ -82,12 +82,12 @@ describe("connectionFrame", () => {
 		show({ connection: "mcp", phase: "idle" });
 		button().click();
 
-		await vi.waitFor(() => expect(request).toHaveBeenCalledWith("/connection", expect.objectContaining({ method: "POST", body: JSON.stringify({ kind: "agent" }) })));
+		await vi.waitFor(() => expect(request).toHaveBeenCalledWith("/connect", expect.objectContaining({ method: "POST", body: JSON.stringify({ kind: "agent" }) })));
 
 		show({ connection: "agent", phase: "idle" });
 		button().click();
 
-		await vi.waitFor(() => expect(request).toHaveBeenLastCalledWith("/connection", expect.objectContaining({ body: JSON.stringify({ kind: "mcp" }) })));
+		await vi.waitFor(() => expect(request).toHaveBeenLastCalledWith("/connect", expect.objectContaining({ body: JSON.stringify({ kind: "mcp" }) })));
 		expect(refusal()).toBe("");
 	});
 
