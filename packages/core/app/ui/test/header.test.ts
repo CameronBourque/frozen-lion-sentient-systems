@@ -2,8 +2,8 @@
 
 import { beforeEach, describe, expect, test } from "vitest";
 import { showHeader } from "../src/header.js";
-import type { RunStatus } from "../../../bridge/src/control/session-store.js";
-import { limitsWith, runStatus } from "../../../bridge/test/control/run-status.js";
+import type { SessionStatus } from "../../../bridge/src/control/session-store.js";
+import { limitsWith, sessionStatus } from "../../../bridge/test/control/session-status.js";
 
 let list: HTMLElement;
 let links: HTMLElement;
@@ -14,7 +14,7 @@ beforeEach(() => {
 	links = document.querySelector("ul")!;
 });
 
-function show(status: RunStatus): void {
+function show(status: SessionStatus): void {
 	showHeader({ fields: list, links }, status);
 }
 
@@ -36,86 +36,86 @@ function fields(): string[] {
 
 describe("showHeader", () => {
 	test("shows the model, the phase, the turn, and the counts with no limit", () => {
-		show(runStatus({ limits: limitsWith({}, { turnsPerSession: 3, tokensPerSession: 41200 }) }));
+		show(sessionStatus({ limits: limitsWith({}, { turnsPerSession: 3, tokensPerSession: 41200 }) }));
 
 		expect(fields()).toEqual(["Model: model-a", "Phase: running", "Turn: 42", "Turns: 3", "Tokens: 41,200"]);
 	});
 
 	test("shows each count over its limit, and the cost in dollars", () => {
-		show(runStatus({ limits: limitsWith({ turnsPerSession: 10, tokensPerSession: 2000000, costPerSession: 5 }, { turnsPerSession: 3, tokensPerSession: 41200, costPerSession: 0.375 }) }));
+		show(sessionStatus({ limits: limitsWith({ turnsPerSession: 10, tokensPerSession: 2000000, costPerSession: 5 }, { turnsPerSession: 3, tokensPerSession: 41200, costPerSession: 0.375 }) }));
 
 		expect(fields().slice(3)).toEqual(["Turns: 3 / 10", "Tokens: 41,200 / 2,000,000", "Cost: $0.38 / $5.00"]);
 	});
 
 	test("marks a reached limit and no other field", () => {
-		show(runStatus({ limits: limitsWith({ turnsPerSession: 3, tokensPerSession: 40000 }, { turnsPerSession: 3, tokensPerSession: 100 }) }));
+		show(sessionStatus({ limits: limitsWith({ turnsPerSession: 3, tokensPerSession: 40000 }, { turnsPerSession: 3, tokensPerSession: 100 }) }));
 
 		expect(fields()).toEqual(["Model: model-a", "Phase: running", "Turn: 42", "Turns: 3 / 3 (reached)", "Tokens: 100 / 40,000"]);
 	});
 
 	test("keeps the turn's place before a turn signal names one", () => {
-		show(runStatus({ turn: undefined }));
+		show(sessionStatus({ turn: undefined }));
 
 		expect(fields()[2]).toBe("Turn: none yet");
 	});
 
 	test("replaces the fields on each status, so a part the status drops leaves", () => {
-		show(runStatus({ limits: limitsWith({ costPerSession: 5 }) }));
-		show(runStatus({ phase: "idle", setup: "checking" }));
+		show(sessionStatus({ limits: limitsWith({ costPerSession: 5 }) }));
+		show(sessionStatus({ phase: "idle", setup: "checking" }));
 
 		expect(fields()).toEqual(["Model: model-a", "Phase: checking setup", "Turn: 42", "Turns: 0", "Tokens: 0"]);
 	});
 
 	test("shows only the turn with MCP, and the game's line while it is down", () => {
-		show(runStatus({ connection: "mcp", phase: "idle" }));
+		show(sessionStatus({ connection: "mcp", phase: "idle" }));
 
 		expect(fields()).toEqual(["Turn: 42"]);
 		expect(lines()).toEqual([]);
 
-		show(runStatus({ connection: "mcp", phase: "idle", game: "disconnected", turn: undefined }));
+		show(sessionStatus({ connection: "mcp", phase: "idle", game: "disconnected", turn: undefined }));
 
 		expect(fields()).toEqual(["Turn: none yet"]);
 		expect(lines()).toEqual(["Can't reach the game. The bridge connects again once the game is running."]);
 	});
 
 	test("shows the game's line and then the model's when both are down, and none once both answer", () => {
-		show(runStatus({ game: "disconnected", modelWait: WAIT }));
+		show(sessionStatus({ game: "disconnected", modelWait: WAIT }));
 
 		expect(lines()).toEqual([
 			"Can't reach the game. The bridge connects again once the game is running.",
 			`The openai model call failed: Overloaded. Calling again at ${AT}.`,
 		]);
 
-		show(runStatus());
+		show(sessionStatus());
 
 		expect(lines()).toEqual([]);
 	});
 
 	test("says a paused run's model call waits for Resume", () => {
-		show(runStatus({ phase: "paused", modelWait: WAIT }));
+		show(sessionStatus({ phase: "paused", modelWait: WAIT }));
 
 		expect(lines()).toEqual([`The openai model call failed: Overloaded. Calling again after Resume, at ${AT} at the earliest.`]);
 	});
 
 	test("keeps the lines when a status doesn't change them, so a screen reader doesn't read them again", () => {
-		show(runStatus({ modelWait: WAIT }));
+		show(sessionStatus({ modelWait: WAIT }));
 
 		const line = links.firstElementChild;
 
-		show(runStatus({ modelWait: WAIT, turn: 43 }));
+		show(sessionStatus({ modelWait: WAIT, turn: 43 }));
 
 		expect(links.firstElementChild).toBe(line);
 	});
 
 	test("writes the model's reason as text, not markup", () => {
-		show(runStatus({ modelWait: { ...WAIT, reason: "<b>Overloaded</b>" } }));
+		show(sessionStatus({ modelWait: { ...WAIT, reason: "<b>Overloaded</b>" } }));
 
 		expect(lines()).toEqual([`<b>Overloaded</b>. Calling again at ${AT}.`]);
 		expect(links.querySelector("b")).toBeNull();
 	});
 
 	test("writes text, not markup, so a model's name can't add elements", () => {
-		show(runStatus({ model: { provider: "openai", id: "<b>model</b>", effort: "", priced: true } }));
+		show(sessionStatus({ model: { provider: "openai", id: "<b>model</b>", effort: "", priced: true } }));
 
 		expect(fields()[0]).toBe("Model: <b>model</b>");
 		expect(list.querySelector("b")).toBeNull();

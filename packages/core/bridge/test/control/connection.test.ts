@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { endTurnOnlyRunner } from "../../src/agents/runners/end-turn-only-runner.js";
 import { connectionCalls } from "../../src/control/connection.js";
 import { type StartMcp, mcpServer } from "../../src/control/mcp-server.js";
-import type { Connection, RunStatus, SessionState } from "../../src/control/session-store.js";
+import type { Connection, SessionStatus, SessionState } from "../../src/control/session-store.js";
 import { Logger } from "../../src/log.js";
 import { configWithKeys } from "../model/fake-providers.js";
 import { SERVING, fakeMcp, toolContext } from "./fake-mcp.js";
@@ -130,7 +130,7 @@ describe("MCP server", () => {
 	test("serves while the connection is MCP, and closes when it leaves", async () => {
 		const { startMcp, close } = fakeMcp();
 		const { calls, store } = connecting({ connection: "none" }, startMcp);
-		const states: RunStatus["mcpServer"][] = [];
+		const states: SessionStatus["mcpServer"][] = [];
 
 		store.listen(({ mcpServer }) => states.push(mcpServer));
 		calls.connect("mcp", { save: false });

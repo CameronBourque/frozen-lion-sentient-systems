@@ -1,6 +1,6 @@
 // Actions: docs/design/core/bridge-window/control/actions.md
 
-import type { RunPhase, RunStatus } from "./session-store.js";
+import type { RunPhase, SessionStatus } from "./session-store.js";
 
 export type ActionName = "connect" | "main-menu" | "start" | "stop" | "pause" | "resume" | "limits" | "setup" | "sign-in" | "quit";
 
@@ -14,7 +14,7 @@ export type ControlResult =
 	| { ok: true }
 	| { ok: false; errors: string[] };
 
-export type ActionState = Pick<RunStatus, "session" | "connection" | "phase" | "setup" | "signIn"> & { reached?: string };
+export type ActionState = Pick<SessionStatus, "session" | "connection" | "phase" | "setup" | "signIn"> & { reached?: string };
 
 const EVERY_PHASE: RunPhase[] = ["idle", "running", "paused", "stopping"];
 const NO_RUN = "No run plays";
@@ -38,12 +38,12 @@ const RULES: Record<ActionName, { phases: RunPhase[]; reasons: Partial<Record<Ru
 	quit: { phases: EVERY_PHASE, reasons: {}, whileLaunching: true },
 };
 
-const SESSION_REASONS: Record<Exclude<RunStatus["session"], "ready">, string> = {
+const SESSION_REASONS: Record<Exclude<SessionStatus["session"], "ready">, string> = {
 	launching: "The bridge is starting",
 	quitting: "The bridge is quitting",
 };
 
-const NOT_AGENT_REASONS: Record<Exclude<RunStatus["connection"], "agent">, string> = {
+const NOT_AGENT_REASONS: Record<Exclude<SessionStatus["connection"], "agent">, string> = {
 	none: NO_CONNECTION,
 	mcp: "The MCP client plays the turns",
 };

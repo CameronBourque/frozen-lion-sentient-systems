@@ -14,7 +14,7 @@ import type { Feed, FeedEvent } from "../feed.js";
 import { FEED_LIST_NAMES, FEED_SIZE } from "../feed-lists.js";
 import { LIMIT_NAMES, type LimitName } from "../limits.js";
 import type { Control } from "../control.js";
-import type { RunStatus } from "../session-store.js";
+import type { SessionStatus } from "../session-store.js";
 
 // Loopback only, so no other machine can reach the bridge.
 const CONTROL_HOST = "127.0.0.1";
@@ -66,7 +66,7 @@ type CallResult =
 	| void;
 
 export type ControlEvent =
-	| { type: "status"; status: RunStatus }
+	| { type: "status"; status: SessionStatus }
 	| FeedEvent;
 
 function streamEvents(control: ControlCalls, feed: Feed, res: ServerResponse): void {

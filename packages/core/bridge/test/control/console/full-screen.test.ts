@@ -5,10 +5,10 @@ import { describe, expect, test, vi } from "vitest";
 import { openFullScreen, processScreenOutput } from "../../../src/control/console/full-screen.js";
 import { HEADER_ROWS } from "../../../src/control/console/header.js";
 import { createPane } from "../../../src/control/console/pane.js";
-import type { RunStatus } from "../../../src/control/session-store.js";
+import type { SessionStatus } from "../../../src/control/session-store.js";
 import { MENU_ROWS, askMenu } from "../../../src/model/menu.js";
 import { fakeTerminal } from "../../model/fake-terminal.js";
-import { runStatus } from "../run-status.js";
+import { sessionStatus } from "../session-status.js";
 
 const ROW = "Sentient Systems   model-a   running   turn 42   0 turns   0 tokens";
 const LINE_HEADER = ["Sentient Systems   model-a   running   turn 42", "Session spend: 0 tokens"];
@@ -24,8 +24,8 @@ function opening(lines: string[] = [], height = ROWS) {
 	const pane = createPane();
 	const written: string[] = [];
 	const atExit: string[] = [];
-	let status = runStatus();
-	const listeners = new Set<(changed: RunStatus) => void>();
+	let status = sessionStatus();
+	const listeners = new Set<(changed: SessionStatus) => void>();
 	const resized = new Set<() => void>();
 	let size = { columns: 80, rows: height };
 
@@ -33,7 +33,7 @@ function opening(lines: string[] = [], height = ROWS) {
 
 	const control = {
 		status: () => status,
-		onStatus: (listener: (changed: RunStatus) => void) => {
+		onStatus: (listener: (changed: SessionStatus) => void) => {
 			listeners.add(listener);
 
 			return () => listeners.delete(listener);
@@ -55,8 +55,8 @@ function opening(lines: string[] = [], height = ROWS) {
 		resized.forEach((listener) => listener());
 	};
 
-	const change = (changes: Partial<RunStatus>): void => {
-		status = runStatus(changes);
+	const change = (changes: Partial<SessionStatus>): void => {
+		status = sessionStatus(changes);
 		listeners.forEach((listener) => listener(status));
 	};
 

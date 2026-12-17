@@ -2,7 +2,7 @@
 
 import { actionsFor } from "../../src/control/actions.js";
 import type { LimitsStatus } from "../../src/control/limits.js";
-import type { RunStatus } from "../../src/control/session-store.js";
+import type { SessionStatus } from "../../src/control/session-store.js";
 
 const NO_LIMITS = { turnsPerSession: -1, tokensPerTurn: -1, tokensPerSession: -1, costPerTurn: -1, costPerSession: -1 };
 const NOTHING_COUNTED = { turnsPerSession: 0, tokensPerSession: 0, costPerSession: 0 };
@@ -13,7 +13,7 @@ export function limitsWith(values: Partial<LimitsStatus["values"]>, counted: Par
 }
 
 // model-a on turn 42, with no limits, nothing spent, and its actions.
-export function runStatus(changes: Partial<RunStatus> = {}): RunStatus {
+export function sessionStatus(changes: Partial<SessionStatus> = {}): SessionStatus {
 	const { session = "ready", connection = "agent", phase = "running", setup = "applied", signIn = { state: "none" } } = changes;
 
 	return {

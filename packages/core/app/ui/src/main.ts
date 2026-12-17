@@ -1,6 +1,6 @@
 // Bridge window page: docs/design/core/bridge-window/README.md
 
-import type { RunStatus } from "../../../bridge/src/control/session-store.js";
+import type { SessionStatus } from "../../../bridge/src/control/session-store.js";
 import { connect, quitApp } from "./bridge.js";
 import { connectionFrame } from "./connection-frame.js";
 import { readEvents } from "./events.js";
@@ -42,7 +42,7 @@ const setSidebar = showSidebar(pageElement("sidebar"), {
 });
 const feed = showFeed(feedRoot, request);
 
-const statusViews: ((status: RunStatus) => void)[] = [
+const statusViews: ((status: SessionStatus) => void)[] = [
 	setScreen,
 	setMainMenu,
 	(status) => showHeader(header, status),

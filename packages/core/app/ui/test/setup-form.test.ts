@@ -1,12 +1,12 @@
 // @vitest-environment happy-dom
 
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import type { RunStatus } from "../../../bridge/src/control/session-store.js";
+import type { SessionStatus } from "../../../bridge/src/control/session-store.js";
 import { NO_PRICE } from "../../../bridge/src/config.js";
 import type { ModelOptions, RunModeOption } from "../../../bridge/src/model/setup.js";
 import type { BridgeRequest } from "../src/bridge.js";
 import { type SetupForm, setupForm } from "../src/setup-form.js";
-import { runStatus } from "../../../bridge/test/control/run-status.js";
+import { sessionStatus } from "../../../bridge/test/control/session-status.js";
 
 const MODES: RunModeOption[] = [
 	{
@@ -62,12 +62,12 @@ beforeEach(() => {
 // Lets the reads' answers reach the form.
 const settle = (): Promise<void> => new Promise((resolve) => setTimeout(resolve));
 
-// runStatus applies a setup unless a test says otherwise.
-const NO_SETUP: Partial<RunStatus> = { setup: "none", mode: undefined, model: undefined };
+// sessionStatus applies a setup unless a test says otherwise.
+const NO_SETUP: Partial<SessionStatus> = { setup: "none", mode: undefined, model: undefined };
 
-const show = (changes: Partial<RunStatus> = {}): void => form.setStatus(runStatus({ phase: "idle", ...changes }));
+const show = (changes: Partial<SessionStatus> = {}): void => form.setStatus(sessionStatus({ phase: "idle", ...changes }));
 
-const openForm = async (changes: Partial<RunStatus> = NO_SETUP): Promise<void> => {
+const openForm = async (changes: Partial<SessionStatus> = NO_SETUP): Promise<void> => {
 	show(changes);
 	opener.focus();
 	form.open();
@@ -103,7 +103,7 @@ const paths = (): string[] => request.mock.calls.map(([path]) => path);
 
 const posted = (): unknown[] => request.mock.calls.filter(([, init]) => init?.method === "POST").map(([, init]) => JSON.parse(init?.body as string) as unknown);
 
-const APPLIED: Partial<RunStatus> = { mode: "api-key", model: { provider: "openai", id: "gpt-5", effort: "high", priced: true } };
+const APPLIED: Partial<SessionStatus> = { mode: "api-key", model: { provider: "openai", id: "gpt-5", effort: "high", priced: true } };
 
 describe("setupForm", () => {
 	test("stays hidden until it opens", () => {
@@ -425,7 +425,7 @@ describe("setupForm", () => {
 
 	describe("sign-in", () => {
 		const NOT_SIGNED_IN = { name: "openai" as const, ready: { ok: false as const, reason: "Not signed in to a ChatGPT plan" }, signIn: "Continue with ChatGPT" };
-		const PLAN: Partial<RunStatus> = { mode: "subscription", model: { provider: "openai", id: "gpt-5", effort: "high", priced: false } };
+		const PLAN: Partial<SessionStatus> = { mode: "subscription", model: { provider: "openai", id: "gpt-5", effort: "high", priced: false } };
 
 		const signInRow = (): HTMLElement => button("Continue with ChatGPT").closest(".field")!;
 

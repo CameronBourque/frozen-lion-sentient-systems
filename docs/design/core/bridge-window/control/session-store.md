@@ -6,7 +6,7 @@ The one place that holds the session's state and sends the status when it change
 
 `sessionStore` in `src/control/session-store.ts` holds the session's state: the [session](session.md), the [game link](session.md), the [model wait](session.md#model-link), the [connection](session.md#connection), the [MCP server state](session.md#mcp-server-state), the run's phase, the turn, the [sign-in state](setup.md#sign-in), whether a setup is being checked, and the [applied setup](setup.md#applied-setup).
 
-The same file holds `RunStatus` and the types of its fields, so the front ends and the page import the status from it.
+The same file holds `SessionStatus` and the types of its fields, so the front ends and the page import the status from it.
 
 The status that `status()` returns is a view of that state, built on each read:
 

@@ -2,11 +2,11 @@
 
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import type { LimitsStatus } from "../../../bridge/src/control/limits.js";
-import type { RunStatus } from "../../../bridge/src/control/session-store.js";
+import type { SessionStatus } from "../../../bridge/src/control/session-store.js";
 import type { BridgeRequest } from "../src/bridge.js";
 import { limitsFrame } from "../src/limits-frame.js";
 import type { SidebarFrame } from "../src/sidebar.js";
-import { limitsWith, runStatus } from "../../../bridge/test/control/run-status.js";
+import { limitsWith, sessionStatus } from "../../../bridge/test/control/session-status.js";
 
 let frame: SidebarFrame;
 let root: HTMLElement;
@@ -31,7 +31,7 @@ const shown = (): string[] => [...root.querySelectorAll("dt")].map((term) => {
 	return `${term.textContent}: ${detail.firstChild!.textContent}${mark === null ? "" : ` (${mark.textContent})`}`;
 });
 
-const show = (limits: LimitsStatus, changes: Partial<RunStatus> = {}): void => frame.setStatus(runStatus({ phase: "idle", limits, ...changes }));
+const show = (limits: LimitsStatus, changes: Partial<SessionStatus> = {}): void => frame.setStatus(sessionStatus({ phase: "idle", limits, ...changes }));
 
 const button = (label: string): HTMLButtonElement => [...root.querySelectorAll("button")].find((found) => found.textContent === label)!;
 

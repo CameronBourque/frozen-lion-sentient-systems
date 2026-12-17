@@ -1,7 +1,7 @@
 // Session and game link: docs/design/core/bridge-window/control/session.md
 
 import type { TunerClient } from "../tuner/client.js";
-import type { RunStatus, SessionStore } from "./session-store.js";
+import type { SessionStatus, SessionStore } from "./session-store.js";
 
 export interface SessionContext {
 	store: SessionStore;
@@ -10,8 +10,8 @@ export interface SessionContext {
 
 export interface SessionCalls {
 	ready: () => void;
-	status: () => RunStatus;
-	onStatus: (listener: (status: RunStatus) => void) => () => void;
+	status: () => SessionStatus;
+	onStatus: (listener: (status: SessionStatus) => void) => () => void;
 }
 
 export function sessionCalls({ store, client }: SessionContext): SessionCalls {

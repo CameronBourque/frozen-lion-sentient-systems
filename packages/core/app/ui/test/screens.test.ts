@@ -2,7 +2,7 @@
 
 import { beforeEach, describe, expect, test } from "vitest";
 import { showScreens } from "../src/screens.js";
-import { runStatus } from "../../../bridge/test/control/run-status.js";
+import { sessionStatus } from "../../../bridge/test/control/session-status.js";
 
 let menu: HTMLElement;
 let run: HTMLElement;
@@ -25,15 +25,15 @@ describe("showScreens", () => {
 	test("shows the Main menu with no connection, and the run's screen with one", () => {
 		const update = setScreens();
 
-		update(runStatus({ connection: "none" }));
+		update(sessionStatus({ connection: "none" }));
 
 		expect([menu.hidden, run.hidden]).toEqual([false, true]);
 
-		update(runStatus({ connection: "mcp" }));
+		update(sessionStatus({ connection: "mcp" }));
 
 		expect([menu.hidden, run.hidden]).toEqual([true, false]);
 
-		update(runStatus({ connection: "agent" }));
+		update(sessionStatus({ connection: "agent" }));
 
 		expect([menu.hidden, run.hidden]).toEqual([true, false]);
 	});
@@ -41,9 +41,9 @@ describe("showScreens", () => {
 	test("moves the focus to the screen that shows, when the one that hides held it", () => {
 		const update = setScreens();
 
-		update(runStatus({ connection: "none" }));
+		update(sessionStatus({ connection: "none" }));
 		menu.querySelector("button")!.focus();
-		update(runStatus({ connection: "agent" }));
+		update(sessionStatus({ connection: "agent" }));
 
 		expect(document.activeElement).toBe(run);
 	});
@@ -53,14 +53,14 @@ describe("showScreens", () => {
 		const outside = document.createElement("button");
 
 		document.body.append(outside);
-		update(runStatus({ connection: "agent" }));
+		update(sessionStatus({ connection: "agent" }));
 		run.querySelector("button")!.focus();
-		update(runStatus({ connection: "mcp" }));
+		update(sessionStatus({ connection: "mcp" }));
 
 		expect(document.activeElement).toBe(run.querySelector("button"));
 
 		outside.focus();
-		update(runStatus({ connection: "none" }));
+		update(sessionStatus({ connection: "none" }));
 
 		expect(document.activeElement).toBe(outside);
 	});

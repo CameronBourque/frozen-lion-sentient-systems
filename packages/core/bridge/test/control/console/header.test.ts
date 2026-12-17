@@ -2,16 +2,16 @@
 
 import { describe, expect, test } from "vitest";
 import { HEADER_ROWS, headerRows } from "../../../src/control/console/header.js";
-import type { RunStatus } from "../../../src/control/session-store.js";
+import type { SessionStatus } from "../../../src/control/session-store.js";
 import { linkText, summarize } from "../../../src/control/status-summary.js";
-import { limitsWith, runStatus } from "../run-status.js";
+import { limitsWith, sessionStatus } from "../session-status.js";
 
 const MODEL_WAIT = { reason: "The openai model call failed: Overloaded.", nextCall: "2026-12-07T12:00:30.000Z" };
 
 // Each limit set, with 5 turns played, tokens, and a cost.
 const SPENDING = limitsWith({ turnsPerSession: 8, tokensPerSession: 2_000_000, costPerSession: 5 }, { turnsPerSession: 5, tokensPerSession: 41_200, costPerSession: 0.38 });
 
-const row = (changes: Partial<RunStatus>, columns = 200): string => headerRows(summarize(runStatus(changes)), columns)[0].text;
+const row = (changes: Partial<SessionStatus>, columns = 200): string => headerRows(summarize(sessionStatus(changes)), columns)[0].text;
 
 describe("headerRows", () => {
 	test("shows the title, the model, the phase, the turn, and each limit as played over the limit", () => {
@@ -68,7 +68,7 @@ describe("headerRows", () => {
 	});
 
 	test("puts a warning row for each link that is down under the row, the game first, cut to the width", () => {
-		const summary = summarize(runStatus({ game: "disconnected", modelWait: MODEL_WAIT }));
+		const summary = summarize(sessionStatus({ game: "disconnected", modelWait: MODEL_WAIT }));
 		const [model] = summary.links.filter(({ link }) => link === "model");
 
 		expect(headerRows(summary, 20).slice(1)).toEqual([{ text: "Can't reach the gam…", level: "warn" }, { text: "The openai model ca…", level: "warn" }]);
@@ -76,7 +76,7 @@ describe("headerRows", () => {
 	});
 
 	test("takes at most HEADER_ROWS rows, with every link down", () => {
-		expect(headerRows(summarize(runStatus({ game: "disconnected", modelWait: MODEL_WAIT })), 80)).toHaveLength(HEADER_ROWS);
-		expect(headerRows(summarize(runStatus()), 80)).toHaveLength(1);
+		expect(headerRows(summarize(sessionStatus({ game: "disconnected", modelWait: MODEL_WAIT })), 80)).toHaveLength(HEADER_ROWS);
+		expect(headerRows(summarize(sessionStatus()), 80)).toHaveLength(1);
 	});
 });

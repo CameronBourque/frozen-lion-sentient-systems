@@ -3,7 +3,7 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import type { BridgeRequest } from "../src/bridge.js";
 import { showRunButtons } from "../src/run-buttons.js";
-import { runStatus } from "../../../bridge/test/control/run-status.js";
+import { sessionStatus } from "../../../bridge/test/control/session-status.js";
 
 let root: HTMLElement;
 
@@ -35,15 +35,15 @@ describe("showRunButtons", () => {
 	test("shows no buttons with MCP, and keeps them hidden at the Main menu, then shows them again with the built-in agent", () => {
 		const update = showRunButtons(root, answering(() => new Response("{}")));
 
-		update(runStatus({ connection: "mcp", phase: "idle" }));
+		update(sessionStatus({ connection: "mcp", phase: "idle" }));
 
 		expect(shown()).toEqual([]);
 
-		update(runStatus({ connection: "none", phase: "idle" }));
+		update(sessionStatus({ connection: "none", phase: "idle" }));
 
 		expect(shown()).toEqual([]);
 
-		update(runStatus({ connection: "agent", phase: "idle" }));
+		update(sessionStatus({ connection: "agent", phase: "idle" }));
 
 		expect(shown()).toEqual(["Start", "Pause (off: No run plays)", "Resume (off: No run plays)", "Stop (off: No run plays)"]);
 	});
@@ -51,11 +51,11 @@ describe("showRunButtons", () => {
 	test("turns on the buttons that act, and gives each other one its reason", () => {
 		const update = showRunButtons(root, answering(() => new Response("{}")));
 
-		update(runStatus({ phase: "running" }));
+		update(sessionStatus({ phase: "running" }));
 
 		expect(shown()).toEqual(["Start (off: A run plays)", "Pause", "Resume (off: The run isn't paused)", "Stop"]);
 
-		update(runStatus({ phase: "idle" }));
+		update(sessionStatus({ phase: "idle" }));
 
 		expect(shown()).toEqual(["Start", "Pause (off: No run plays)", "Resume (off: No run plays)", "Stop (off: No run plays)"]);
 	});
@@ -64,7 +64,7 @@ describe("showRunButtons", () => {
 		const request = answering(() => new Response("{}"));
 		const update = showRunButtons(root, request);
 
-		update(runStatus({ phase: "paused" }));
+		update(sessionStatus({ phase: "paused" }));
 		button("Resume").click();
 
 		await vi.waitFor(() => expect(request).toHaveBeenCalledWith("/resume", { method: "POST" }));
@@ -74,12 +74,12 @@ describe("showRunButtons", () => {
 	test("shows the errors of a refused call until the next status", async () => {
 		const update = showRunButtons(root, answering(() => Response.json({ errors: ["A run plays"] }, { status: 400 })));
 
-		update(runStatus({ phase: "idle" }));
+		update(sessionStatus({ phase: "idle" }));
 		button("Start").click();
 
 		await vi.waitFor(() => expect(refusal()).toBe("A run plays"));
 
-		update(runStatus({ phase: "running" }));
+		update(sessionStatus({ phase: "running" }));
 
 		expect(refusal()).toBe("");
 	});
@@ -88,8 +88,8 @@ describe("showRunButtons", () => {
 		const update = showRunButtons(root, answering(() => new Response("{}")));
 		const start = button("Start");
 
-		update(runStatus({ phase: "idle" }));
-		update(runStatus({ phase: "running" }));
+		update(sessionStatus({ phase: "idle" }));
+		update(sessionStatus({ phase: "running" }));
 
 		expect(button("Start")).toBe(start);
 	});

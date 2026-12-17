@@ -1,13 +1,13 @@
 // Sidebar: docs/design/core/bridge-window/page/sidebar.md
 
 import type { ConnectionKind } from "../../../bridge/src/config.js";
-import type { RunStatus } from "../../../bridge/src/control/session-store.js";
+import type { SessionStatus } from "../../../bridge/src/control/session-store.js";
 import { savedChoice } from "./saved.js";
 
 export interface SidebarFrame {
 	title: string;
 	body: HTMLElement[];
-	setStatus(status: RunStatus): void;
+	setStatus(status: SessionStatus): void;
 }
 
 function frameSection(document: Document, { title, body }: SidebarFrame): HTMLElement {
@@ -35,7 +35,7 @@ function iconButton(document: Document, className: string, text: string, label: 
 }
 
 // Every frame gets each status, so one that shows again is current.
-export function showSidebar(root: HTMLElement, framesFor: Record<ConnectionKind, SidebarFrame[]>): (status: RunStatus) => void {
+export function showSidebar(root: HTMLElement, framesFor: Record<ConnectionKind, SidebarFrame[]>): (status: SessionStatus) => void {
 	const document = root.ownerDocument;
 	const saved = savedChoice("sidebar", ["shown", "hidden"]);
 	const aside = document.createElement("aside");

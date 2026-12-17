@@ -1,7 +1,7 @@
 // Setup form: docs/design/core/bridge-window/page/setup-form.md
 
 import type { Action } from "../../../bridge/src/control/actions.js";
-import type { RunStatus } from "../../../bridge/src/control/session-store.js";
+import type { SessionStatus } from "../../../bridge/src/control/session-store.js";
 import type { SavedSetup } from "../../../bridge/src/control/setup.js";
 import type { Effort, Provider } from "../../../bridge/src/config.js";
 import type { RunMode } from "../../../bridge/src/model/run-modes.js";
@@ -14,7 +14,7 @@ import { type Draft, type FormFields, type ModelsRead, choiceOf, formFields, has
 
 export interface SetupForm {
 	open(): void;
-	setStatus(status: RunStatus): void;
+	setStatus(status: SessionStatus): void;
 }
 
 type FieldName = "provider" | "model" | "effort";
@@ -103,7 +103,7 @@ export function setupForm(root: HTMLElement, covered: HTMLElement, request: Brid
 	const signIn = signInField(document, request);
 	const save = actionButton(document, "Save");
 	const cancel = textElement(document, "button", "", "Cancel") as HTMLButtonElement;
-	let status: RunStatus | undefined;
+	let status: SessionStatus | undefined;
 	let modes: RunModeOption[] = [];
 	let draft: Draft = startDraft(NONE_APPLIED);
 	let models: ModelsRead | undefined;

@@ -5,7 +5,7 @@ import type { LogRecord } from "../../../bridge/src/log.js";
 import { FEED_SIZE, type FeedEntry, type FeedListName, type FeedPage } from "../../../bridge/src/control/feed-lists.js";
 import type { BridgeRequest } from "../src/bridge.js";
 import { type FeedView, showFeed } from "../src/feed.js";
-import { runStatus } from "../../../bridge/test/control/run-status.js";
+import { sessionStatus } from "../../../bridge/test/control/session-status.js";
 
 let root: HTMLElement;
 let feed: FeedView;
@@ -34,7 +34,7 @@ beforeEach(() => {
 	answer = () => Promise.resolve(Response.json({ entries: [], more: false }));
 	request = vi.fn<BridgeRequest>(() => answer());
 	feed = showFeed(root, request);
-	feed.setStatus(runStatus());
+	feed.setStatus(sessionStatus());
 });
 
 afterEach(() => {
@@ -222,7 +222,7 @@ describe("showFeed", () => {
 
 		scrollTo(element, 800);
 		element.scrollTop = 500;
-		feed.setStatus(runStatus());
+		feed.setStatus(sessionStatus());
 
 		expect(element.scrollTop).toBe(500);
 	});
@@ -268,7 +268,7 @@ describe("showFeed", () => {
 		const reason = root.querySelector<HTMLElement>(".feed-note")!;
 
 		tab("Notes").click();
-		feed.setStatus(runStatus({ logLevel: "info" }));
+		feed.setStatus(sessionStatus({ logLevel: "info" }));
 
 		expect([tab("Actions"), tab("Notes"), tab("Logs")].map((found) => found.disabled)).toEqual([true, true, false]);
 		expect(tab("Actions").title).toBe("The log level is info, which leaves out agent actions. Set logLevel to decisions or noisier in the config file to see them.");
@@ -277,11 +277,11 @@ describe("showFeed", () => {
 		expect(reason.textContent).toBe("The log level is info, which leaves out agent actions and the agent's notes. Set logLevel to decisions or noisier in the config file to see them.");
 		expect(showing()).toEqual(["logs"]);
 
-		feed.setStatus(runStatus({ logLevel: "error" }));
+		feed.setStatus(sessionStatus({ logLevel: "error" }));
 
 		expect(tab("Logs").disabled).toBe(false);
 
-		feed.setStatus(runStatus({ logLevel: "debug" }));
+		feed.setStatus(sessionStatus({ logLevel: "debug" }));
 
 		expect(tab("Notes").disabled).toBe(false);
 		expect(reason.hidden).toBe(true);

@@ -6,7 +6,7 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { DEFAULT_LIMITS, type Limits, parseConfig } from "../../src/config.js";
 import { type LimitChanges, limitsCalls, sessionLimits } from "../../src/control/limits.js";
-import type { RunStatus, SessionState } from "../../src/control/session-store.js";
+import type { SessionStatus, SessionState } from "../../src/control/session-store.js";
 import { Logger } from "../../src/log.js";
 import { fakeStore } from "./fake-store.js";
 
@@ -165,7 +165,7 @@ describe("limitsCalls", () => {
 		const limits = sessionLimits(config);
 		const store = fakeStore(state, limits);
 		const logger = new Logger("error");
-		const sent: RunStatus[] = [];
+		const sent: SessionStatus[] = [];
 
 		store.listen((status) => sent.push(status));
 

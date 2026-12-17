@@ -22,7 +22,7 @@ export type SignInState =
 	| { state: "waiting" }
 	| { state: "failed"; provider: Provider; error: string };
 
-export interface RunStatus {
+export interface SessionStatus {
 	session: BridgeSession;
 	game: GameLink;
 	modelWait: ModelWait | undefined;
@@ -59,11 +59,11 @@ export interface StatusSources {
 
 export interface SessionStore {
 	get: () => Readonly<SessionState>;
-	status: (patch?: Partial<SessionState>) => RunStatus;
+	status: (patch?: Partial<SessionState>) => SessionStatus;
 	set: (patch: Partial<SessionState>) => void;
 	refresh: () => void;
 	batch: (run: () => void) => void;
-	listen: (listener: (status: RunStatus) => void) => () => void;
+	listen: (listener: (status: SessionStatus) => void) => () => void;
 }
 
 function setupState({ checking, applied }: SessionState): SetupState {
@@ -74,7 +74,7 @@ function setupState({ checking, applied }: SessionState): SetupState {
 	return applied === undefined ? "none" : "applied";
 }
 
-function modelOf(applied: AppliedSetup | undefined): RunStatus["model"] {
+function modelOf(applied: AppliedSetup | undefined): SessionStatus["model"] {
 	if (applied === undefined || applied.mode === "end-turn-only") {
 		return undefined;
 	}
@@ -84,7 +84,7 @@ function modelOf(applied: AppliedSetup | undefined): RunStatus["model"] {
 	return { provider, id, effort, priced: hasPrice(price) };
 }
 
-function statusOf(state: SessionState, { limits, logger }: StatusSources): RunStatus {
+function statusOf(state: SessionState, { limits, logger }: StatusSources): SessionStatus {
 	const { session, game, modelWait, connection, mcpServer, phase, turn, signIn, applied } = state;
 	const setup = setupState(state);
 
@@ -114,9 +114,9 @@ export function sessionStore(initial: SessionState, sources: StatusSources): Ses
 	let state = initial;
 	let holding = false;
 	let held = false;
-	const listeners = new Set<(status: RunStatus) => void>();
+	const listeners = new Set<(status: SessionStatus) => void>();
 
-	const status = (patch: Partial<SessionState> = {}): RunStatus => statusOf({ ...state, ...patch }, sources);
+	const status = (patch: Partial<SessionState> = {}): SessionStatus => statusOf({ ...state, ...patch }, sources);
 
 	const refresh = (): void => {
 		if (holding) {
@@ -148,7 +148,7 @@ export function sessionStore(initial: SessionState, sources: StatusSources): Ses
 		}
 	};
 
-	const listen = (listener: (status: RunStatus) => void): (() => void) => {
+	const listen = (listener: (status: SessionStatus) => void): (() => void) => {
 		listeners.add(listener);
 
 		return () => listeners.delete(listener);

@@ -4,10 +4,10 @@ import { describe, expect, test, vi } from "vitest";
 import { askConnectionHelp } from "../../../src/control/console/mcp-screen.js";
 import { type McpChoice, firstMcpChoice } from "../../../src/control/mcp-choice.js";
 import type { McpServerState } from "../../../src/control/mcp-server.js";
-import type { RunStatus } from "../../../src/control/session-store.js";
+import type { SessionStatus } from "../../../src/control/session-store.js";
 import { mcpConfigurations } from "../../../src/mcp/configuration.js";
 import { fakeTerminal } from "../../model/fake-terminal.js";
-import { runStatus } from "../run-status.js";
+import { sessionStatus } from "../session-status.js";
 
 const URL = "http://127.0.0.1:4320/mcp";
 const SERVING: McpServerState = { state: "serving", url: URL, configurations: mcpConfigurations(URL) };
@@ -16,11 +16,11 @@ const SERVING: McpServerState = { state: "serving", url: URL, configurations: mc
 function screen(server: McpServerState = SERVING, choice: McpChoice = firstMcpChoice()) {
 	const terminal = fakeTerminal();
 	let state = server;
-	const listeners = new Set<(status: RunStatus) => void>();
+	const listeners = new Set<(status: SessionStatus) => void>();
 	const stop = vi.fn();
 	const control = {
-		status: () => runStatus({ connection: "mcp", mcpServer: state }),
-		onStatus: (listener: (status: RunStatus) => void) => {
+		status: () => sessionStatus({ connection: "mcp", mcpServer: state }),
+		onStatus: (listener: (status: SessionStatus) => void) => {
 			listeners.add(listener);
 
 			return () => {

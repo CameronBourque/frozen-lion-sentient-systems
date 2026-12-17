@@ -13,7 +13,7 @@ import type { ActionName } from "../actions.js";
 import { SESSION_AMOUNTS, SESSION_UNITS } from "../amounts.js";
 import type { FrontEnd } from "../front-end.js";
 import type { Control } from "../control.js";
-import type { Connection, RunStatus } from "../session-store.js";
+import type { Connection, SessionStatus } from "../session-store.js";
 import { type StatusSummary, summarize } from "../status-summary.js";
 
 type ConsoleScreen = FrontEnd["screen"];
@@ -73,7 +73,7 @@ async function showLimits(io: ConsoleIo): Promise<void> {
 }
 
 // With no model applied, the picker starts from the saved one.
-function appliedChoice({ model, mode }: RunStatus): SetupChoice | undefined {
+function appliedChoice({ model, mode }: SessionStatus): SetupChoice | undefined {
 	return model === undefined || mode === undefined || mode === "end-turn-only" ? undefined : { mode, provider: model.provider, id: model.id, effort: model.effort };
 }
 
@@ -109,10 +109,10 @@ interface KeyCall extends Required<KeyPress> {
 }
 
 // The first call whose action acts, so Space pauses or resumes.
-const onAction = (...calls: KeyCall[]) => (status: RunStatus): KeyPress | undefined => calls.find(({ action }) => status.actions[action].acts);
+const onAction = (...calls: KeyCall[]) => (status: SessionStatus): KeyPress | undefined => calls.find(({ action }) => status.actions[action].acts);
 
 // key is readline's name, with ctrl+ before it while Ctrl is held.
-const KEYS: { key: string; shown?: string; only?: ConsoleScreen; acts: (status: RunStatus) => KeyPress | undefined }[] = [
+const KEYS: { key: string; shown?: string; only?: ConsoleScreen; acts: (status: SessionStatus) => KeyPress | undefined }[] = [
 	{ key: "s", acts: onAction({ action: "start", label: "Start", press: ({ control }) => control.start() }) },
 	{ key: "x", acts: onAction({ action: "stop", label: "Stop", press: ({ control }) => void control.stop("x was pressed") }) },
 	{ key: "space", acts: onAction({ action: "pause", label: "Pause", press: ({ control }) => control.pause() }, { action: "resume", label: "Resume", press: ({ control }) => control.resume() }) },
@@ -127,7 +127,7 @@ const KEYS: { key: string; shown?: string; only?: ConsoleScreen; acts: (status: 
 
 const keyName = (key: Key | undefined): string => `${key?.ctrl === true ? "ctrl+" : ""}${key?.name ?? ""}`;
 
-const keysFor = (status: RunStatus, screen: ConsoleScreen): { key: string; shown?: string; now: KeyPress }[] => KEYS.flatMap(({ key, shown, only, acts }) => {
+const keysFor = (status: SessionStatus, screen: ConsoleScreen): { key: string; shown?: string; now: KeyPress }[] => KEYS.flatMap(({ key, shown, only, acts }) => {
 	const now = only === undefined || only === screen ? acts(status) : undefined;
 
 	return now === undefined ? [] : [{ key, shown, now }];
@@ -164,7 +164,7 @@ export interface StatusScreen {
 	keys: string[];
 }
 
-export function statusScreen(status: RunStatus, screen: ConsoleScreen): StatusScreen {
+export function statusScreen(status: SessionStatus, screen: ConsoleScreen): StatusScreen {
 	const keys = keysFor(status, screen).flatMap(({ key, shown, now }) => now.label === undefined ? [] : [`[${shown ?? key}] ${now.label}`]);
 
 	return { summary: summarize(status), keys };
@@ -173,13 +173,13 @@ export function statusScreen(status: RunStatus, screen: ConsoleScreen): StatusSc
 export const KEY_GAP = "   ";
 
 // Enter always acts in the line console, so the key line is never empty.
-function statusLines(status: RunStatus): string[] {
+function statusLines(status: SessionStatus): string[] {
 	const { summary, keys } = statusScreen(status, "line");
 
 	return [...lineHeader(summary), "", keys.join(KEY_GAP)];
 }
 
-const shownState = (status: RunStatus): string => {
+const shownState = (status: SessionStatus): string => {
 	const { summary: { agents, phase }, keys } = statusScreen(status, "line");
 
 	return [agents, phase, ...keys].join("\n");
@@ -189,7 +189,7 @@ const shownState = (status: RunStatus): string => {
 export function showStatus(control: Pick<Control, "onStatus" | "status">, print: ConsoleOutput["print"]): StatusView {
 	let shown: string | undefined;
 
-	const printStatus = (status: RunStatus): void => {
+	const printStatus = (status: SessionStatus): void => {
 		shown = shownState(status);
 		print(`\n${statusLines(status).join("\n")}\n`);
 	};

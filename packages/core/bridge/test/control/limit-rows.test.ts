@@ -3,7 +3,7 @@
 import { describe, expect, test } from "vitest";
 import { LIMIT_ROW_NAMES, fieldValue, limitAppliesTo, limitOf, limitRow, refusalText, shownValue, typedValue } from "../../src/control/limit-rows.js";
 import { UNSET } from "../../src/unset.js";
-import { limitsWith } from "./run-status.js";
+import { limitsWith } from "./session-status.js";
 
 describe("LIMIT_ROW_NAMES", () => {
 	test("lists the turn count, then each token and cost limit, a turn's before a session's", () => {

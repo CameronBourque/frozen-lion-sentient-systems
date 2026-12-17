@@ -6,7 +6,7 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { endTurnOnlyRunner } from "../../src/agents/runners/end-turn-only-runner.js";
 import { type Config, NO_PRICE } from "../../src/config.js";
-import type { RunStatus } from "../../src/control/session-store.js";
+import type { SessionStatus } from "../../src/control/session-store.js";
 import { type SetupContext, setupCalls } from "../../src/control/setup.js";
 import type { ListResult } from "../../src/model/list-models.js";
 import type { FactsResult } from "../../src/model/model-facts.js";
@@ -146,7 +146,7 @@ describe("applySetup with a choice that can play", () => {
 		});
 		const context = setupContext({ path: file, config: pickedConfig(), facts: () => held });
 		const { setup } = calls(context);
-		const setups: RunStatus["setup"][] = [];
+		const setups: SessionStatus["setup"][] = [];
 
 		context.store.listen((status) => setups.push(status.setup));
 

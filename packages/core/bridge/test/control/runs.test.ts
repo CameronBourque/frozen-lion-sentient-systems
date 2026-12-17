@@ -10,7 +10,7 @@ import type { Config } from "../../src/config.js";
 import { actionsFor } from "../../src/control/actions.js";
 import type { StartMcp } from "../../src/control/mcp-server.js";
 import { type ControlContext, createControl } from "../../src/control/control.js";
-import type { Connection, RunStatus } from "../../src/control/session-store.js";
+import type { Connection, SessionStatus } from "../../src/control/session-store.js";
 import type { CoreEvent } from "../../src/events.js";
 import { Logger } from "../../src/log.js";
 import type { FactsResult } from "../../src/model/model-facts.js";
@@ -649,7 +649,7 @@ describe("actions", () => {
 
 	test("the status lists the actions on each change", async () => {
 		const { control: runs } = control({ exitAfterStop: false });
-		const actions: RunStatus["actions"][] = [];
+		const actions: SessionStatus["actions"][] = [];
 
 		runs.onStatus((status) => actions.push(status.actions));
 		await runs.start();
@@ -714,7 +714,7 @@ describe("status", () => {
 
 	test("a quit during a run is quitting while the run stops, and a later ready changes nothing", async () => {
 		const { control: runs } = control({ exitAfterStop: false });
-		const statuses: Pick<RunStatus, "session" | "phase">[] = [];
+		const statuses: Pick<SessionStatus, "session" | "phase">[] = [];
 
 		await runs.start();
 		runs.onStatus(({ session, phase }) => statuses.push({ session, phase }));
@@ -791,7 +791,7 @@ describe("status", () => {
 	test("reports the turn and each model call's spend as they change, and a new run's spend goes on from the session's", async () => {
 		answerWithResync({ "SentientSystems_GetState(3)": MINIMAL_STATE, "SentientSystems_EndTurn(3, false)": { ok: true } }, { output: ["[SENTIENTSYSTEMS] AGENT_TURN 3 1"] });
 
-		const statuses: RunStatus[] = [];
+		const statuses: SessionStatus[] = [];
 		const { control: runs } = control({ config: pickedConfig(), endTurnOnly: false, turnCount: 1, providers: readyOpenAi(endingRunner()), exitAfterStop: false });
 
 		await runs.applySetup(CHOICE, { save: false });
@@ -815,7 +815,7 @@ describe("status", () => {
 
 	test("counts the turns played as turns end, and keeps the count after a stop", async () => {
 		const info = vi.spyOn(logger, "info");
-		const statuses: RunStatus[] = [];
+		const statuses: SessionStatus[] = [];
 		const { control: runs } = control({ turnCount: 3 });
 
 		expect(runs.status().limits).toMatchObject({ values: { turnsPerSession: 3 }, counted: { turnsPerSession: 0 }, overrides: [] });

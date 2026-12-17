@@ -1,7 +1,7 @@
 // Run buttons: docs/design/core/bridge-window/page/header.md
 
 import type { ActionName } from "../../../bridge/src/control/actions.js";
-import type { RunStatus } from "../../../bridge/src/control/session-store.js";
+import type { SessionStatus } from "../../../bridge/src/control/session-store.js";
 import { actionButton } from "./action-button.js";
 import { type BridgeRequest, post } from "./bridge.js";
 
@@ -13,7 +13,7 @@ const RUN_BUTTONS: { action: ActionName; label: string; path: string }[] = [
 ];
 
 // Drawn once, so a status never takes a button from the pointer.
-export function showRunButtons(root: HTMLElement, request: BridgeRequest): (status: RunStatus) => void {
+export function showRunButtons(root: HTMLElement, request: BridgeRequest): (status: SessionStatus) => void {
 	const document = root.ownerDocument;
 	const refusal = document.createElement("p");
 	const buttons = RUN_BUTTONS.map(({ action, label, path }) => {
