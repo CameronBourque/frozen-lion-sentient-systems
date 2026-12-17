@@ -373,7 +373,8 @@ test("a plan's usage limit stops the run, and sends no end turn", async () => {
 });
 
 // A model whose stream fails mid-reply with an overloaded server for the
-// first calls, which the SDK doesn't retry, then gives each reply in turn.
+// first calls, then gives each reply in turn. The failure comes after some
+// text, because the SDK retries a stream that fails before any output.
 function overloaded(failures: number, replies: StreamResult[]): MockLanguageModelV4 {
 	const model = scripted(replies);
 	const answer = model.doStream.bind(model);
@@ -389,6 +390,8 @@ function overloaded(failures: number, replies: StreamResult[]): MockLanguageMode
 
 		return Promise.resolve(stream([
 			{ type: "stream-start", warnings: [] },
+			{ type: "text-start", id: "text-1" },
+			{ type: "text-delta", id: "text-1", delta: "I'll" },
 			{ type: "error", error: new APICallError({ message: "Our servers are currently overloaded.", url: "https://api.example.com", requestBodyValues: {}, statusCode: 503 }) },
 		]));
 	};

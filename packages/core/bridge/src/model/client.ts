@@ -205,7 +205,7 @@ function modelFailure(provider: Provider, mode: CallMode, error: unknown): Model
 }
 
 // Streams the call, because a ChatGPT plan takes only streamed calls. The SDK
-// retries only before the stream starts, and passes a later error to onError
+// retries only before any output arrives, and passes a later error to onError
 // instead of throwing it.
 export async function callModel({ model, provider, mode, effort, cache }: ModelTarget, request: ModelRequest): Promise<ModelResult> {
 	let streamError: { error: unknown } | undefined;
