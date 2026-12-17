@@ -34,10 +34,10 @@ A refused request, a network error, or an answer of the wrong shape fails the wh
 
 `callModel` returns a failure instead of throwing. Each failure has a `kind`, from a table in `src/model/client.ts` that lists every failure the bridge knows, with how to spot it and its message. The first row that matches wins. A failure that matches no row is `other`.
 
-- **A rate limit or a server error**, such as 429, 500, or 529, retries up to 3 times through the SDK's own retry, with backoff from 2 seconds, or after the provider's `Retry-After`. The SDK retries only before the stream starts.
+- **A rate limit or a server error**, such as 429, 500, or 529, retries up to 3 times through the SDK's own retry, with backoff from 2 seconds, or after the provider's `Retry-After`. The SDK retries only before any output arrives.
 
   After the last try, the failure gives the number of tries and the last error. It is marked `passing`, and the [agent loop](../../agents/turn-loop/failure-handling.md#passing-failures) calls the model again after a longer wait.
-- **A failure that may pass** after the stream starts is marked `passing` too: an error the provider's package marks retryable, such as an overloaded server, or a dropped connection, which fetch reports as `terminated`.
+- **A failure that may pass** after output starts is marked `passing` too: an error the provider's package marks retryable, such as an overloaded server, or a dropped connection, which fetch reports as `terminated`.
 - **A refused credential**, 401 or 403, doesn't retry. It is marked `auth`, with the fix for the run mode in `ModelTarget`. An API key's fix names `providers.<provider>.apiKey` and its variable, and a plan's says to sign in again. The agent loop stops the turn.
 - **A plan's error codes** each have a kind, matched in the error's `responseBody`, which also holds a mid-stream `response.failed` frame. [run-modes/subscription-token.md](../run-modes/subscription-token.md) lists them.
 - **Any other error** is marked `other` and gives its message.
@@ -87,7 +87,7 @@ It exits with code 1 when the config has errors, no model can be built, the call
 | One OpenAI prompt cache key per agent, not per turn | The system prompt and tools are the same on every turn, so a turn's first call can still read them from the cache |
 | Cached tokens with no cache price count as plain input, and the log shows a cost only when input and output have prices | Every cached token is still an input token, so the input price is a fair stand-in. Without an input or output price there is nothing to stand in |
 | Retries use the SDK's own retry, with `maxRetries` set to 3 | It already backs off, honors `Retry-After`, and knows which status codes are worth a retry |
-| A failure that may pass is its own kind, `passing`, and the agent loop retries it | The SDK retries only before the stream starts, and waits seconds, where an outage lasts minutes. The loop knows the turn's time limit, so it decides how long to wait |
+| A failure that may pass is its own kind, `passing`, and the agent loop retries it | The SDK retries only before any output arrives, and waits seconds, where an outage lasts minutes. The loop knows the turn's time limit, so it decides how long to wait |
 | Every call streams, in every run mode | A ChatGPT plan takes only streamed calls. One path for every mode means the API key and plan calls fail, retry, and report usage the same way |
 | Every known failure has its own kind, and `other` is only for the rest | The agent loop decides by kind, and a new failure is one table row |
 | A failed call returns a failure instead of throwing | A failed call is an ordinary event for the agent loop, which decides what to do. An auth failure stops the turn, because every retry would fail the same way |
