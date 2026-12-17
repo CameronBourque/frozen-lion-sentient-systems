@@ -5,7 +5,8 @@ import { type Config, type ModelSetting, NO_PRICE } from "../../../src/config.js
 import { pickSetup, pickerIo } from "../../../src/control/console/pick-setup.js";
 import { modelLists } from "../../../src/control/model-lists.js";
 import { Logger } from "../../../src/log.js";
-import type { ApplySetupResult, Control } from "../../../src/control/runs.js";
+import type { Control } from "../../../src/control/runs.js";
+import type { ApplySetupResult } from "../../../src/control/setup.js";
 import type { Ask, AskText } from "../../../src/model/menu.js";
 import type { PickerIo } from "../../../src/model/picker.js";
 import { configWithKeys, providersListing } from "../../model/fake-providers.js";

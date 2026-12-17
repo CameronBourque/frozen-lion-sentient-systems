@@ -2,7 +2,8 @@
 
 import { describe, expect, test, vi } from "vitest";
 import { type ModelSetting, NO_PRICE } from "../../src/config.js";
-import type { ApplySetupResult, Connection, Control, RunStatus } from "../../src/control/runs.js";
+import type { Connection, Control, RunStatus } from "../../src/control/runs.js";
+import type { ApplySetupResult } from "../../src/control/setup.js";
 import { applySavedSetup } from "../../src/control/setup-at-launch.js";
 import { Logger } from "../../src/log.js";
 import { configWithKeys } from "../model/fake-providers.js";

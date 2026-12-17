@@ -1,7 +1,8 @@
 // Setup form: docs/design/core/bridge-window/page/setup-form.md
 
 import type { Action } from "../../../bridge/src/control/actions.js";
-import type { RunStatus, SavedSetup } from "../../../bridge/src/control/runs.js";
+import type { RunStatus } from "../../../bridge/src/control/runs.js";
+import type { SavedSetup } from "../../../bridge/src/control/setup.js";
 import type { Effort, Provider } from "../../../bridge/src/config.js";
 import type { RunMode } from "../../../bridge/src/model/run-modes.js";
 import type { ModelOptions, RunModeOption } from "../../../bridge/src/model/setup.js";

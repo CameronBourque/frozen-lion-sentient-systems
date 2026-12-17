@@ -2,30 +2,28 @@
 
 import { endTurnOnlyRunner } from "../agents/runners/end-turn-only-runner.js";
 import { runPause } from "../agents/pause.js";
-import { type Spend, describeSpend, spendWarnings } from "../agents/spend.js";
+import { type Spend, describeSpend } from "../agents/spend.js";
 import { type TurnSignal, turnSignal } from "../agents/turn-signal.js";
 import type { ModelWait } from "../agents/loop.js";
 import { resync } from "../connect.js";
 import type { ConnectionKind, ModelSetting, Provider } from "../config.js";
 import type { CoreEvent } from "../events.js";
 import type { Knowledge } from "../knowledge.js";
-import { type StartResult, saveApiKey, saveConnection, saveLimits, saveModel } from "../load-config.js";
+import { type StartResult, saveConnection, saveLimits } from "../load-config.js";
 import type { Logger } from "../log.js";
 import type { LogLevel } from "../log-levels.js";
 import type { MemorySource } from "../mcp/context.js";
 import { localPlayer } from "../mcp/player.js";
 import type { FactsResult } from "../model/model-facts.js";
 import { type ProviderDef } from "../model/providers/provider.js";
-import { runModeLabel } from "../model/run-modes.js";
-import { type ListedFor, type ModelList, type RunModeOption, type SetupChoice, type SetupProblems, type SignInOption, setupOptions, signInOptions } from "../model/setup.js";
 import type { TunerClient } from "../tuner/client.js";
 import type { Action, ActionName, Actions, ControlResult } from "./actions.js";
 import { type LimitChanges, type LimitName, type LimitsStatus, type SessionLimits, sessionLimits } from "./limits.js";
 import { type McpServerState, type StartMcp, mcpServer } from "./mcp-server.js";
 import { modelLists } from "./model-lists.js";
-import { type AppliedSetup, type SetupState, buildSetup } from "./setup.js";
-import { type SessionState, sessionStore } from "./session-store.js";
-import { keepPlanSignIn, noPlanReason, planSignInOf, signInToPlan } from "./sign-in.js";
+import { type AppliedSetup, type SetupCalls, type SetupState, setupCalls } from "./setup.js";
+import { sessionStore } from "./session-store.js";
+import { type SignInCalls, signInCalls } from "./sign-in.js";
 
 export interface ControlContext {
 	started: Pick<Extract<StartResult, { ok: true }>, "config" | "path" | "endTurnOnly">;
@@ -72,13 +70,7 @@ export interface RunStatus {
 	logLevel: LogLevel;
 }
 
-export type SavedSetup = Omit<ModelSetting, "price">;
-
-export type ApplySetupResult =
-	| { ok: true }
-	| { ok: false; errors: string[]; problems: SetupProblems };
-
-export interface Control extends Pick<SessionLimits, "useConfigValue"> {
+export interface Control extends SetupCalls, SignInCalls, Pick<SessionLimits, "useConfigValue"> {
 	setLimits: (changes: LimitChanges, options: { save: boolean }) => ControlResult;
 	ready: () => void;
 	connect: (kind: ConnectionKind, options: { save: boolean }) => ControlResult;
@@ -88,16 +80,6 @@ export interface Control extends Pick<SessionLimits, "useConfigValue"> {
 	pause: () => void;
 	resume: () => void;
 	quit: (reason: string) => Promise<void>;
-	applySetup: (choice: SetupChoice, options: { save: boolean }) => Promise<ApplySetupResult>;
-	setApiKey: (provider: Provider, key: string) => ControlResult;
-	setKeepSignIn: (keep: boolean) => void;
-	signIn: (provider: Provider) => Promise<ControlResult>;
-	setupOptions: () => RunModeOption[];
-	apiKey: (provider: Provider) => string;
-	keepSignIn: () => boolean;
-	savedSetup: () => SavedSetup;
-	signInOptions: (picked: Pick<ListedFor, "mode" | "provider">) => Promise<SignInOption[]>;
-	modelOptions: ModelList;
 	status: () => RunStatus;
 	onStatus: (listener: (status: RunStatus) => void) => () => void;
 	onEvent: (event: CoreEvent) => void;
@@ -115,11 +97,6 @@ const CONNECTION_LINES: Record<Connection, string> = {
 	mcp: "An MCP client plays the turns",
 };
 
-// checkSetup refuses a setup with no effort.
-function logChosen(logger: Logger, { mode, provider, id, effort }: ModelSetting): void {
-	logger.info("model_chosen", `Agents use ${provider} ${id} in ${runModeLabel(mode)} mode, with ${effort} effort`, { mode, provider, id, effort });
-}
-
 export function createControl(context: ControlContext): Control {
 	const { started, client, logger } = context;
 	const { config } = started;
@@ -130,7 +107,6 @@ export function createControl(context: ControlContext): Control {
 	const runHold = runPause();
 	const server = mcpServer(config.mcpPort, { client, player: localPlayer(client), memory: context.memory, logger }, () => store.refresh(), context.startMcp);
 	const lists = modelLists({ config, providers: context.providers, facts: context.facts, logger, now: context.now });
-	const heldKeys = new Map<Provider, string>();
 	const store = sessionStore({
 		session: "launching",
 		game: client.isConnected ? "connected" : "disconnected",
@@ -183,7 +159,7 @@ export function createControl(context: ControlContext): Control {
 		store.set({ phase: "idle" });
 	};
 
-	const actionNow = (name: ActionName, patch: Partial<SessionState> = {}): Action => store.status(patch).actions[name];
+	const actionNow = (name: ActionName): Action => store.status().actions[name];
 
 	// A turn count reached during a stop gets the stop in progress.
 	let stopping = Promise.resolve();
@@ -300,126 +276,11 @@ export function createControl(context: ControlContext): Control {
 		}
 	};
 
-	const warnSpend = (model: ModelSetting): void => {
-		spendWarnings(limits.limits(), model.price).forEach((warning) => logger.warn("spend_warning", warning));
-	};
-
 	// The start action acts only with a setup applied.
 	const start = async (): Promise<void> => {
 		if (actionNow("start").acts) {
 			await playTurns(store.get().applied as AppliedSetup);
 		}
-	};
-
-	const saveHeldKey = (provider: Provider, key: string): void => {
-		const error = saveApiKey(started.path, provider, key);
-
-		if (error === undefined) {
-			heldKeys.delete(provider);
-		} else {
-			logger.warn("api_key_warning", error);
-		}
-	};
-
-	const saveSetup = (model: ModelSetting): void => {
-		const error = saveModel(started.path, model);
-
-		if (error === undefined) {
-			config.model = model;
-		} else {
-			logger.warn("model_warning", error);
-		}
-
-		// checkSetup refuses a setup with no provider.
-		const provider = model.provider as Provider;
-		const held = heldKeys.get(provider);
-
-		if (held !== undefined) {
-			saveHeldKey(provider, held);
-		}
-	};
-
-	const setApiKey = (provider: Provider, key: string): ControlResult => {
-		const action = actionNow("setup");
-		const trimmed = key.trim();
-
-		if (!action.acts) {
-			return { ok: false, errors: [action.reason] };
-		}
-
-		if (trimmed === "") {
-			return { ok: false, errors: [`The API key for ${provider} is empty`] };
-		}
-
-		config.providers = { ...config.providers, [provider]: { ...config.providers[provider], apiKey: trimmed } };
-		heldKeys.set(provider, trimmed);
-		lists.forget();
-		logger.info("api_key_set", `Holding an API key for ${provider}. A saved setup with ${provider} writes it to the config file`, { provider });
-
-		return { ok: true };
-	};
-
-	const applySetup = async (choice: SetupChoice, { save }: { save: boolean }): Promise<ApplySetupResult> => {
-		const before = actionNow("setup");
-
-		if (!before.acts) {
-			return { ok: false, errors: [before.reason], problems: {} };
-		}
-
-		store.set({ checking: true });
-
-		const built = await buildSetup(config, context.providers, lists.read, choice);
-
-		built.warnings.forEach((warning) => logger.warn("model_warning", warning));
-
-		if (!built.ok) {
-			store.set({ checking: false });
-
-			return { ok: false, errors: built.errors, problems: built.problems };
-		}
-
-		const after = actionNow("setup", { checking: false });
-
-		if (!after.acts) {
-			store.set({ checking: false });
-
-			return { ok: false, errors: [after.reason], problems: {} };
-		}
-
-		if (save) {
-			saveSetup(built.setup.model);
-		}
-
-		logChosen(logger, built.setup.model);
-		warnSpend(built.setup.model);
-		store.set({ checking: false, applied: built.setup });
-
-		return { ok: true };
-	};
-
-	// The tokens stay where they are, so the lists and the status keep theirs.
-	const setKeepSignIn = (keep: boolean): void => keepPlanSignIn({ config, path: started.path, providers: context.providers, logger }, keep);
-
-	const signIn = async (provider: Provider): Promise<ControlResult> => {
-		const action = actionNow("sign-in");
-
-		if (!action.acts) {
-			return { ok: false, errors: [action.reason] };
-		}
-
-		if (planSignInOf(context.providers, provider) === undefined) {
-			return { ok: false, errors: [noPlanReason(provider)] };
-		}
-
-		store.set({ signIn: { state: "waiting" } });
-
-		const result = await signInToPlan({ providers: context.providers, logger }, provider);
-
-		// A sign-in, even one that fails, may change the tokens a list needs.
-		lists.forget();
-		store.set({ signIn: result.ok ? { state: "none" } : { state: "failed", provider, error: result.errors.join(" ") } });
-
-		return result;
 	};
 
 	const saveChosen = (kind: ConnectionKind): void => {
@@ -476,19 +337,6 @@ export function createControl(context: ControlContext): Control {
 		}
 	};
 
-	const options: Pick<Control, "setupOptions" | "apiKey" | "keepSignIn" | "savedSetup" | "signInOptions" | "modelOptions"> = {
-		setupOptions: () => setupOptions(config, context.providers),
-		apiKey: (provider) => config.providers[provider]?.apiKey ?? "",
-		keepSignIn: () => config.keepPlanSignIn === true,
-		savedSetup: () => {
-			const { mode, provider, id, effort } = config.model;
-
-			return { mode, provider, id, effort };
-		},
-		signInOptions: ({ mode, provider }) => signInOptions(config, context.providers, mode, provider),
-		modelOptions: lists.read,
-	};
-
 	const { connection } = context;
 
 	if (connection !== "none") {
@@ -499,5 +347,7 @@ export function createControl(context: ControlContext): Control {
 		void server.start();
 	}
 
-	return { ready, connect, toMainMenu, start, stop, pause, resume, quit, applySetup, setApiKey, setKeepSignIn, signIn, ...options, status: () => store.status(), onStatus: store.listen, onEvent, setLimits, useConfigValue };
+	const setup = { store, config, path: started.path, providers: context.providers, logger, lists };
+
+	return { ready, connect, toMainMenu, start, stop, pause, resume, quit, ...setupCalls({ ...setup, limits }), ...signInCalls(setup), status: () => store.status(), onStatus: store.listen, onEvent, setLimits, useConfigValue };
 }

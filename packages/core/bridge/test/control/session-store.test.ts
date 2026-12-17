@@ -2,24 +2,12 @@
 
 import { describe, expect, test } from "vitest";
 import { endTurnOnlyRunner } from "../../src/agents/runners/end-turn-only-runner.js";
-import { DEFAULT_LIMITS, type ModelSetting, NO_PRICE } from "../../src/config.js";
-import { sessionLimits } from "../../src/control/limits.js";
+import { type ModelSetting, NO_PRICE } from "../../src/config.js";
 import type { McpServerState } from "../../src/control/mcp-server.js";
 import type { RunStatus } from "../../src/control/runs.js";
-import { type SessionState, type SessionStore, sessionStore } from "../../src/control/session-store.js";
+import type { SessionState, SessionStore } from "../../src/control/session-store.js";
 import type { AppliedSetup } from "../../src/control/setup.js";
-
-const INITIAL: SessionState = {
-	session: "ready",
-	game: "connected",
-	modelWait: undefined,
-	connection: "agent",
-	phase: "idle",
-	turn: undefined,
-	signIn: { state: "none" },
-	checking: false,
-	applied: undefined,
-};
+import { fakeStore } from "./fake-store.js";
 
 const MODEL: ModelSetting = { mode: "api-key", provider: "openai", id: "model-a", effort: "low", price: NO_PRICE };
 
@@ -30,7 +18,7 @@ function applied(mode: AppliedSetup["mode"], model: ModelSetting = MODEL): Appli
 // Records each status it sends, with an MCP server whose state the test sets.
 function store(initial: Partial<SessionState> = {}): { store: SessionStore; sent: RunStatus[]; server: { now: McpServerState } } {
 	const server = { now: { state: "off" } as McpServerState };
-	const created = sessionStore({ ...INITIAL, ...initial }, { server: { state: () => server.now }, limits: sessionLimits(DEFAULT_LIMITS), logger: { level: "info" } });
+	const created = fakeStore(initial, () => server.now);
 	const sent: RunStatus[] = [];
 
 	created.listen((status) => sent.push(status));

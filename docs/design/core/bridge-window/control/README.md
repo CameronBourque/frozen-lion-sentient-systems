@@ -17,6 +17,8 @@ The bridge code that the window and the console share, and the localhost API tha
 
 `src/control/` holds every step that the window and the console share. Neither one starts a run, stops it, or changes a setting except through it. The console's own files are in `src/control/console/`, and the window's in `src/control/window/`.
 
+`createControl` in `src/control/runs.ts` joins the calls of each part. Each part reads and sets the [session store](session-store.md): `setupCalls` in `src/control/setup.ts` and `signInCalls` in `src/control/sign-in.ts` hold the [setup](setup.md) calls, and `runs.ts` holds the rest.
+
 The control layer has these calls:
 
 - `status()`, a snapshot: the [session](session.md), the game link, the [model wait](session.md#model-link), the [connection](session.md#connection), the run's phase (`idle`, `running`, `paused`, or `stopping`).
@@ -55,5 +57,6 @@ It also sends events: each status change, from the [session store](session-store
 | A paused run is a phase of its own, not a flag beside `running` | The status line, the keys, and **Start** each read one phase. A paused run can't be started again, and a stop ends it as it ends a run that plays |
 | A stop reads what follows it, idle or the exit, when it ends | `exitAfterStop` and a quit both end in an exit, so one value covers both, and a quit during a stop still counts. A bridge that went idle before it exited printed status lines whose keys no longer did anything |
 | Every call refuses in one shape, `errors` | The window gets each refusal over HTTP, and the console shows it in the log. One shape needs no adapter for each call in either front end |
+| Each part's calls live in that part's file, and `createControl` joins them | A control feature then edits its own file, and its test needs only a store and the calls. With every call in `createControl`, each feature edited it and the one test file that drove every call |
 | One control layer for the window and the console | Two front ends that each drive the bridge drift apart. With one layer, a new setting reaches both, and the tests cover it once |
 | The console's and the window's files each have a subfolder of `src/control/` | Each front end adds several files in this phase. Apart, the shared layer stays easy to find, and a file's folder says which front end it serves |

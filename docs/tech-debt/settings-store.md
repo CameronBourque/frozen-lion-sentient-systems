@@ -7,7 +7,7 @@ This debt blocks no phase or step.
 ## Now
 
 - `packages/core/bridge/src/load-config.ts` has `saveModel`, `saveLimits`, `saveApiKey`, `saveKeepPlanSignIn`, and `saveConnection`. Each calls `editConfig` with its own YAML path.
-- After a save that works, the caller updates the config in memory: `config.model`, `config.providers`, and `config.connection` in `packages/core/bridge/src/control/runs.ts`, and `config.keepPlanSignIn` in `packages/core/bridge/src/control/sign-in.ts`.
+- After a save that works, the caller updates the config in memory: `config.model` and `config.providers` in `packages/core/bridge/src/control/setup.ts`, `config.connection` in `packages/core/bridge/src/control/runs.ts`, and `config.keepPlanSignIn` in `packages/core/bridge/src/control/sign-in.ts`.
 - The zod schema in `packages/core/bridge/src/config.ts` already names every setting and its type.
 - "Remember the last connection" (#311) added `saveConnection`, a field in `config.ts`, and a save in `runs.ts`, with tests for each.
 
