@@ -38,8 +38,14 @@ The form that sets up the built-in agent, which covers the feed while it is open
 
 `signInField` in `ui/src/sign-in-field.ts` shows the sign-in under the provider. `signInOf` in `ui/src/setup-fields.ts` shows it once the mode's picked provider has a sign-in, such as **Continue with ChatGPT** in the [subscription token](../../run-modes/subscription-token.md) mode.
 
-- **Button.** The provider's sign-in button, or **Sign in again** with "Signed in" once its plan is signed in, so the user can change the account or the keep answer. It follows the `sign-in` [action](../control/actions.md), so it is off during a run and while a sign-in waits.
-- **Keep.** The **Keep me signed in on this computer** checkbox starts on the saved answer from [`GET /sign-in`](../control/control-api.md), read once each time the form opens. The sign-in sends it, and the bridge saves it, as the [sign-in](../control/setup.md#sign-in) says.
+- **Button.** The provider's sign-in button, or **Sign in again** once its plan is signed in, so the user can change the account.
+
+  A signed-in plan says "Signed in", or "Signed in for this session only" while the checkbox is clear. It follows the `sign-in` [action](../control/actions.md), so it is off during a run and while a sign-in waits.
+- **Keep.** The **Keep me signed in on this computer** checkbox starts on the saved answer from [`GET /keep-sign-in`](../control/control-api.md), read once each time the form opens.
+
+  Each change posts `POST /keep-sign-in` at once, with no sign-in, and the bridge saves it and moves the plan's tokens on or off the disk, as the [sign-in](../control/setup.md#sign-in) says.
+
+  The checkbox is off while its change posts. A change the bridge doesn't take goes back, with the reason under the field. No action turns it off, since a change only moves the tokens.
 - **Waiting.** The button posts [`POST /sign-in`](../control/control-api.md), which replies once the sign-in waits. While the status's `signIn` waits, the field says to finish the sign-in in the browser.
 - **After a sign-in.** When the status stops waiting, the form reads `GET /setup-options` again, so the provider is ready, and reads its models.
 - **Failure.** A refusal shows under the field at once. A sign-in that failed after the browser shows the status's reason under the field, for its provider, until the next sign-in.

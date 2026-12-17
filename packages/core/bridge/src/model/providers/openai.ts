@@ -152,7 +152,8 @@ function subscriptionMode(tokens: OpenAITokens, send: Send): CallModeSupport {
 }
 
 // The folder is the config file's, where the plan's tokens are saved while
-// keep is true. A test passes its own token store and send.
+// keep is true, until the sign-in's setKeep changes it. A test passes its own
+// token store and send.
 export function openai(folder: string, log: Pick<Logger, "info" | "warn">, keep: boolean, plan: { tokens?: OpenAITokens; send?: Send } = {}): ProviderDef {
 	const io: TokenIo = { post: fetch, now: Date.now, log };
 	const tokens = plan.tokens ?? openAITokens(folder, io, keep);
@@ -165,11 +166,8 @@ export function openai(folder: string, log: Pick<Logger, "info" | "warn">, keep:
 				...subscriptionMode(tokens, plan.send ?? fetch),
 				signIn: {
 					label: "Continue with ChatGPT",
-					run: ({ keep }) => {
-						tokens.setKeep(keep);
-
-						return signIn(tokens, { ...io, get: (url) => fetch(url), openBrowser: (url) => openBrowser(url) });
-					},
+					run: () => signIn(tokens, { ...io, get: (url) => fetch(url), openBrowser: (url) => openBrowser(url) }),
+					setKeep: tokens.setKeep,
 				},
 			},
 		},

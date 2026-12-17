@@ -27,7 +27,7 @@ import { type LimitChanges, type LimitName, type LimitsStatus, type SessionLimit
 import { type McpServerState, type StartMcp, mcpServer } from "./mcp-server.js";
 import { modelLists } from "./model-lists.js";
 import { type AppliedSetup, type SetupState, buildSetup } from "./setup.js";
-import { noPlanReason, planSignInOf, signInToPlan } from "./sign-in.js";
+import { keepPlanSignIn, noPlanReason, planSignInOf, signInToPlan } from "./sign-in.js";
 
 // exit closes the bridge. exitAfterStop exits it once any run stops, for a
 // bridge that nobody is there to start again. startMcp serves the MCP server,
@@ -117,9 +117,10 @@ export type ApplySetupResult =
 // applySetup checks a choice and applies it for the next start, and saves its
 // model to the config file with save, and its provider's held key. setApiKey
 // holds a key for the session, as the setup action allows. setLimits saves its
-// values with save. signIn saves keep to the config file, then signs in to the
-// provider's plan. It refuses before it
-// waits, and logs why a sign-in that ran failed. start plays the applied setup.
+// values with save. setKeepSignIn saves whether to keep a plan's sign-in, and
+// moves the plan's tokens on or off the disk at once, as no action blocks.
+// signIn signs in to the provider's plan. It refuses before it waits, and logs
+// why a sign-in that ran failed. start plays the applied setup.
 // pause holds a run that plays, and resume plays a paused one on. stop resolves
 // once the run has stopped. quit stops the run, then exits the bridge. onEvent
 // passes the core mod's events to the run's turns. onStatus calls the listener
@@ -138,7 +139,8 @@ export interface Control extends Pick<SessionLimits, "useConfigValue"> {
 	quit: (reason: string) => Promise<void>;
 	applySetup: (choice: SetupChoice, options: { save: boolean }) => Promise<ApplySetupResult>;
 	setApiKey: (provider: Provider, key: string) => ControlResult;
-	signIn: (provider: Provider, options: { keep: boolean }) => Promise<ControlResult>;
+	setKeepSignIn: (keep: boolean) => void;
+	signIn: (provider: Provider) => Promise<ControlResult>;
 	setupOptions: () => RunModeOption[];
 	apiKey: (provider: Provider) => string;
 	keepSignIn: () => boolean;
@@ -557,9 +559,12 @@ export function createControl(context: ControlContext): Control {
 		return { ok: true };
 	};
 
+	// The tokens stay where they are, so the lists and the status keep theirs.
+	const setKeepSignIn = (keep: boolean): void => keepPlanSignIn({ config, path: started.path, providers: context.providers, logger }, keep);
+
 	// A refused sign-in returns before it waits, so the status shows waiting
 	// only for one that runs.
-	const signIn = async (provider: Provider, { keep }: { keep: boolean }): Promise<ControlResult> => {
+	const signIn = async (provider: Provider): Promise<ControlResult> => {
 		const action = actionNow("sign-in");
 
 		if (!action.acts) {
@@ -573,7 +578,7 @@ export function createControl(context: ControlContext): Control {
 		signInState = { state: "waiting" };
 		changed();
 
-		const result = await signInToPlan({ config, path: started.path, providers: context.providers, logger }, provider, keep);
+		const result = await signInToPlan({ providers: context.providers, logger }, provider);
 
 		// A sign-in, even one that fails, may change the tokens a list needs.
 		lists.forget();
@@ -674,5 +679,5 @@ export function createControl(context: ControlContext): Control {
 		void server.start();
 	}
 
-	return { ready, connect, toMainMenu, start, stop, pause, resume, quit, applySetup, setApiKey, signIn, ...options, status, onStatus, onEvent, setLimits, useConfigValue };
+	return { ready, connect, toMainMenu, start, stop, pause, resume, quit, applySetup, setApiKey, setKeepSignIn, signIn, ...options, status, onStatus, onEvent, setLimits, useConfigValue };
 }

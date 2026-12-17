@@ -49,7 +49,7 @@ function planLogin(plan: Ready): { login: PlanLogin; checks: () => number } {
 function fakeProviders(login: PlanLogin, key: Ready = READY): ProviderDef[] {
 	return [
 		{ name: "anthropic", modes: { "api-key": mode(key), "agent-sdk": mode(READY, { planLogin: login }) } },
-		{ name: "openai", modes: { "api-key": mode(NO_KEY), subscription: mode(NO_PLAN, { signIn: { label: "Continue with ChatGPT", run: () => Promise.resolve({ ok: true, secret: "token" }) } }) } },
+		{ name: "openai", modes: { "api-key": mode(NO_KEY), subscription: mode(NO_PLAN, { signIn: { label: "Continue with ChatGPT", run: () => Promise.resolve({ ok: true, secret: "token" }), setKeep: () => undefined } }) } },
 		{ name: "google", modes: { "api-key": mode(NO_KEY) } },
 	];
 }

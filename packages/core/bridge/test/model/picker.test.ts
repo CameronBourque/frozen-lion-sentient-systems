@@ -115,6 +115,7 @@ function scriptedIo(rows: Answer[], list: ListResult | ListResult[] = MODELS, fa
 			return { ok: true };
 		},
 		signIn: () => Promise.reject(new Error("unused")),
+		setKeepSignIn: () => undefined,
 		warn: (text) => warnings.push(text),
 		debug: (event, text) => debugs.push(`${event}: ${text}`),
 	};
@@ -128,15 +129,15 @@ function only(io: PickerIo, ...names: Provider[]): void {
 	io.providers = io.providers.filter(({ name }) => names.includes(name));
 }
 
-// A plan mode for openai only, and the control layer's sign-in, which records
-// each sign-in with its keep. A sign-in that works makes the plan ready, as
-// saving the tokens does.
+// A plan mode for openai only, and the control layer's sign-in and keep
+// answer, which record each call in order. A sign-in that works makes the plan
+// ready, as saving the tokens does.
 function withPlan(io: PickerIo, ready: boolean, signedIn: { ok: boolean } = { ok: true }): string[] {
 	const signIns: string[] = [];
 	let isReady = ready;
 	const plan: CallModeSupport = {
 		ready: () => isReady ? { ok: true } : { ok: false, reason: "Not signed in" },
-		signIn: { label: "Continue with ChatGPT", run: () => Promise.reject(new Error("unused")) },
+		signIn: { label: "Continue with ChatGPT", run: () => Promise.reject(new Error("unused")), setKeep: () => undefined },
 		listModels: () => Promise.resolve(MODELS),
 		model: () => ({ ok: false, error: "unused" }),
 		runner: () => ({ ok: false, error: "unused" }),
@@ -144,8 +145,12 @@ function withPlan(io: PickerIo, ready: boolean, signedIn: { ok: boolean } = { ok
 
 	io.providers = io.providers.map((provider) => provider.name === "openai" ? { ...provider, modes: { ...provider.modes, subscription: plan } } : provider);
 
-	io.signIn = (provider, { keep }) => {
-		signIns.push(`${provider} ${keep}`);
+	io.setKeepSignIn = (keep) => {
+		signIns.push(`keep ${keep}`);
+	};
+
+	io.signIn = (provider) => {
+		signIns.push(provider);
 		isReady ||= signedIn.ok;
 
 		return Promise.resolve(signedIn);
@@ -417,7 +422,7 @@ describe("pickModel", () => {
 
 			expect(await pick(configWith([]), io)).toMatchObject({ result: "picked", choice: { mode: "subscription", provider: "openai" } });
 			expect(asked[0]).toEqual({ title: "Provider", labels: ["Continue with ChatGPT"], start: 0, back: 1 });
-			expect(signIns).toEqual(["openai false"]);
+			expect(signIns).toEqual(["keep false", "openai"]);
 		});
 
 		test("skips the menu for one signed-in provider, and still signs in for a fresh token", async () => {
@@ -426,7 +431,7 @@ describe("pickModel", () => {
 
 			expect(await pick(configWith([]), io)).toMatchObject({ result: "picked", choice: { mode: "subscription" } });
 			expect(asked.map(({ title }) => title)).toEqual(["openai model", "Effort"]);
-			expect(signIns).toEqual(["openai false"]);
+			expect(signIns).toEqual(["openai"]);
 		});
 
 		test("asks whether to keep the sign-in before the browser opens, starting on No with no answer saved", async () => {
@@ -435,7 +440,7 @@ describe("pickModel", () => {
 
 			expect(await pick({ ...configWith([]), keepPlanSignIn: "" }, io)).toMatchObject({ result: "picked", choice: { mode: "subscription" } });
 			expect(asked[1]).toEqual({ title: "Keep me signed in on this computer?", labels: ["Yes, keep me signed in", "No, sign in on each start"], start: 1, back: 2 });
-			expect(signIns).toEqual(["openai true"]);
+			expect(signIns).toEqual(["keep true", "openai"]);
 		});
 
 		test("goes back from the keep question to the Provider menu, and signs in only once asked again", async () => {
@@ -444,7 +449,7 @@ describe("pickModel", () => {
 
 			expect(await pick({ ...configWith([]), keepPlanSignIn: "" }, io)).toMatchObject({ result: "picked", choice: { mode: "subscription" } });
 			expect(asked.map(({ title }) => title)).toEqual(["Provider", "Keep me signed in on this computer?", "Provider", "Keep me signed in on this computer?", "openai model", "Effort"]);
-			expect(signIns).toEqual(["openai true"]);
+			expect(signIns).toEqual(["keep true", "openai"]);
 		});
 
 		test("asks again each time the browser opens, starting on the saved answer, which the user can change", async () => {
@@ -453,7 +458,7 @@ describe("pickModel", () => {
 
 			await pick({ ...configWith([]), keepPlanSignIn: true }, io);
 			expect(asked[1]).toMatchObject({ title: "Keep me signed in on this computer?", start: 0 });
-			expect(signIns).toEqual(["openai false"]);
+			expect(signIns).toEqual(["keep false", "openai"]);
 		});
 
 		test("asks a signed-in plan only while no answer is saved", async () => {
@@ -462,7 +467,7 @@ describe("pickModel", () => {
 
 			await pick({ ...configWith([]), keepPlanSignIn: "" }, io);
 			expect(asked.map(({ title }) => title)).toEqual(["Keep me signed in on this computer?", "openai model", "Effort"]);
-			expect(signIns).toEqual(["openai false"]);
+			expect(signIns).toEqual(["keep false", "openai"]);
 		});
 
 		test("stops on Ctrl+C at the question, and doesn't sign in", async () => {

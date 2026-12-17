@@ -1,5 +1,5 @@
-// Saves whether to keep a plan's sign-in, then signs in to the provider's
-// plan, for the control layer and npm run ask.
+// Keeps a plan's sign-in on this computer or not, and signs in to the
+// provider's plan, for the control layer and npm run ask.
 // docs/design/core/bridge-window/control/setup.md#sign-in has the design.
 
 import type { Config, Provider } from "../config.js";
@@ -24,30 +24,10 @@ export function planSignInOf(providers: ProviderDef[], provider: Provider): Sign
 	return Object.values(modes).find((mode) => mode.signIn !== undefined)?.signIn;
 }
 
-// Runs the sign-in, and logs why one that fails or throws failed, so each
-// front end shows the reason from the log. The window's reply to a sign-in
-// comes before the browser does.
-async function runSignIn(planSignIn: SignIn, keep: boolean, logger: Pick<Logger, "warn">): Promise<ControlResult> {
-	const result = await planSignIn.run({ keep }).catch((error: unknown) => ({ ok: false as const, error: `The sign-in failed: ${String(error)}` }));
-
-	if (result.ok) {
-		return { ok: true };
-	}
-
-	logger.warn("sign_in_failed", result.error);
-
-	return { ok: false, errors: [result.error] };
-}
-
-// The answer saves first, so a sign-in that fails still keeps it. A save that
-// fails still signs in, and keeps the tokens as asked for this session.
-export async function signInToPlan({ config, path, providers, logger }: PlanSignInContext, provider: Provider, keep: boolean): Promise<ControlResult> {
-	const planSignIn = planSignInOf(providers, provider);
-
-	if (planSignIn === undefined) {
-		return { ok: false, errors: [noPlanReason(provider)] };
-	}
-
+// Saves the answer and moves every plan's tokens on or off the disk at once,
+// since the answer is one for all plans. A save that fails still moves the
+// tokens, for this session only, and the config in memory keeps the old answer.
+export function keepPlanSignIn({ config, path, providers, logger }: PlanSignInContext, keep: boolean): void {
 	const error = saveKeepPlanSignIn(path, keep);
 
 	if (error === undefined) {
@@ -56,7 +36,28 @@ export async function signInToPlan({ config, path, providers, logger }: PlanSign
 		logger.warn("sign_in_warning", error);
 	}
 
-	return runSignIn(planSignIn, keep, logger);
+	providers.forEach(({ name }) => planSignInOf(providers, name)?.setKeep(keep));
+}
+
+// Runs the sign-in, and logs why one that fails or throws failed, so each
+// front end shows the reason from the log. The window's reply to a sign-in
+// comes before the browser does. The tokens save as keepPlanSignIn last set.
+export async function signInToPlan({ providers, logger }: Pick<PlanSignInContext, "providers" | "logger">, provider: Provider): Promise<ControlResult> {
+	const planSignIn = planSignInOf(providers, provider);
+
+	if (planSignIn === undefined) {
+		return { ok: false, errors: [noPlanReason(provider)] };
+	}
+
+	const result = await planSignIn.run().catch((error: unknown) => ({ ok: false as const, error: `The sign-in failed: ${String(error)}` }));
+
+	if (result.ok) {
+		return { ok: true };
+	}
+
+	logger.warn("sign_in_failed", result.error);
+
+	return { ok: false, errors: [result.error] };
 }
 
 export function noPlanReason(provider: Provider): string {

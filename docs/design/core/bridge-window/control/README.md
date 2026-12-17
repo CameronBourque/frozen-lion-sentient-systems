@@ -30,7 +30,7 @@ The control layer has these calls:
 - `keepSignIn()`, the saved answer to keeping a plan's [sign-in](setup.md#sign-in), and `savedSetup()`, the config file's model, which the setup form starts on with no setup applied,
 - `apiKey(provider)`, which gives the form the key a provider plays on, as the [API key](setup.md#api-key) says,
 - `modelOptions(listed)`, which reads the provider's models for the menus and the form, from the lists that `applySetup` checks against too, as the [model lists](setup.md#model-lists) describe,
-- `signIn(provider, { keep })`, which saves `keep` to the config file and signs in to the provider's plan, as [sign-in](setup.md#sign-in) describes,
+- `setKeepSignIn(keep)`, which saves whether to keep a plan's sign-in and moves the plan's tokens on or off the disk at once, and `signIn(provider)`, which signs in to the provider's plan, as [sign-in](setup.md#sign-in) describes,
 - `start()`, which starts a run from the turn in progress, as [runs.md](runs.md) describes,
 - `pause()` and `resume()`, which hold the run between its steps and play it on, as the [pause](../../../agents/turn-loop/stopping.md#pause) describes,
 - `stop()`, which stops the run as the stop key does, also while it is paused, and resolves once the run has stopped,

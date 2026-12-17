@@ -38,7 +38,7 @@ function scriptedPickerIo(config: Config, ask: Ask, providers = LISTING): Picker
 	const warnings: string[] = [];
 	const lists = modelLists({ config, providers, facts: () => Promise.resolve({ ok: true, facts: {} }), logger: new Logger("error"), now: () => new Date() });
 
-	return { ask, askText: NO_TEXT, setApiKey: () => ({ ok: true }), providers, listModels: lists.read, signIn: () => Promise.reject(new Error("unused")), warn: (text) => warnings.push(text), debug: () => undefined, warnings };
+	return { ask, askText: NO_TEXT, setApiKey: () => ({ ok: true }), providers, listModels: lists.read, signIn: () => Promise.reject(new Error("unused")), setKeepSignIn: () => undefined, warn: (text) => warnings.push(text), debug: () => undefined, warnings };
 }
 
 describe("pickSetup", () => {
@@ -84,16 +84,19 @@ describe("pickSetup", () => {
 });
 
 describe("pickerIo", () => {
-	test("signs in, holds keys, and reads model lists through the control layer", async () => {
+	test("signs in, saves the keep answer, holds keys, and reads model lists through the control layer", async () => {
 		const signIn = vi.fn<Control["signIn"]>(() => Promise.resolve({ ok: true }));
+		const setKeepSignIn = vi.fn<Control["setKeepSignIn"]>();
 		const modelOptions = vi.fn<Control["modelOptions"]>(() => Promise.resolve({ ok: false, error: "offline", warnings: [] }));
 		const setApiKey = vi.fn<Control["setApiKey"]>(() => ({ ok: true }));
-		const io = pickerIo({ ask: FIRST_ROWS, askText: NO_TEXT }, { signIn, modelOptions, setApiKey }, LISTING, new Logger("error"));
+		const io = pickerIo({ ask: FIRST_ROWS, askText: NO_TEXT }, { signIn, setKeepSignIn, modelOptions, setApiKey }, LISTING, new Logger("error"));
 
-		expect(await io.signIn("openai", { keep: true })).toEqual({ ok: true });
+		io.setKeepSignIn(true);
+		expect(await io.signIn("openai")).toEqual({ ok: true });
 		expect(await io.listModels({ mode: "api-key", provider: "openai" })).toMatchObject({ ok: false });
 		expect(io.setApiKey("google", "key")).toEqual({ ok: true });
-		expect(signIn).toHaveBeenCalledWith("openai", { keep: true });
+		expect(setKeepSignIn).toHaveBeenCalledWith(true);
+		expect(signIn).toHaveBeenCalledWith("openai");
 		expect(modelOptions).toHaveBeenCalledWith({ mode: "api-key", provider: "openai" });
 		expect(setApiKey).toHaveBeenCalledWith("google", "key");
 	});
@@ -102,7 +105,7 @@ describe("pickerIo", () => {
 		const logger = new Logger("error");
 		const warn = vi.spyOn(logger, "warn");
 		const debug = vi.spyOn(logger, "debug");
-		const unused = { signIn: () => Promise.reject(new Error("unused")), modelOptions: () => Promise.reject(new Error("unused")), setApiKey: () => ({ ok: true as const }) };
+		const unused = { signIn: () => Promise.reject(new Error("unused")), setKeepSignIn: () => undefined, modelOptions: () => Promise.reject(new Error("unused")), setApiKey: () => ({ ok: true as const }) };
 		const io = pickerIo({ ask: FIRST_ROWS, askText: NO_TEXT }, unused, LISTING, logger);
 
 		io.warn("no price");
