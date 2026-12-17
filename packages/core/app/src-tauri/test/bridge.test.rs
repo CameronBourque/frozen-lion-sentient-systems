@@ -45,3 +45,38 @@ fn passes_window_and_the_repo_config_in_debug() {
     );
     assert_eq!(args.len(), 3);
 }
+
+#[test]
+fn keeps_each_line_of_the_bridges_text() {
+    let mut lines = StartLines::default();
+
+    lines.push("7:43:49 PM  error: The config file has errors:\r\nbogus: Unknown field\n");
+
+    assert_eq!(
+        lines.message(Some(1)),
+        "The bridge exited with code 1 before it was ready. Its last lines:\n\n7:43:49 PM  error: The config file has errors:\nbogus: Unknown field"
+    );
+}
+
+#[test]
+fn keeps_only_the_last_lines() {
+    let mut lines = StartLines::default();
+
+    for line in 0..=START_LINES {
+        lines.push(&format!("line {line}"));
+    }
+
+    let message = lines.message(Some(1));
+
+    assert!(!message.contains("line 0\n"));
+    assert!(message.ends_with(&format!("line {START_LINES}")));
+    assert_eq!(message.lines().count(), START_LINES + 2);
+}
+
+#[test]
+fn says_when_the_bridge_wrote_nothing_or_had_no_code() {
+    assert_eq!(
+        StartLines::default().message(None),
+        "The bridge stopped before it was ready, and wrote nothing."
+    );
+}

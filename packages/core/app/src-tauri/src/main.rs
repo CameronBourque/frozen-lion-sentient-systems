@@ -12,10 +12,11 @@ use tauri::RunEvent;
 fn main() {
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_shell::init())
+        .plugin(tauri_plugin_dialog::init())
         .manage(bridge::Bridge::default())
         .invoke_handler(tauri::generate_handler![bridge::bridge_address])
         .setup(|app| {
-            bridge::start(app.handle())?;
+            bridge::start(app.handle());
             tray::build(app)
         })
         .build(tauri::generate_context!())
