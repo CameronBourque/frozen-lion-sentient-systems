@@ -1,12 +1,10 @@
-// Computes the skill measures at each snapshot turn of a game, from its
-// metrics lines. docs/design/evaluation/skill-measure.md has the design.
+// Skill measures: docs/design/evaluation/measures.md
 
 import type { MetricsLine } from "../metrics/metrics-file.js";
 import type { MetricsTurn } from "./game-data.js";
 import type { GameData } from "./read-game.js";
 
-// The snapshots fall on each game turn that is a multiple of this, and on
-// the last turn.
+// Snapshots fall on each multiple of this, and on the last turn.
 const SNAPSHOT_EVERY = 10;
 
 export interface Measures {
@@ -34,8 +32,6 @@ export interface MeasureSnapshot {
 	missing: Missing<MeasureName>[];
 }
 
-// What the agent's number is compared with: the highest of the reference
-// players' numbers, or their median.
 type Reference = "highest" | "median";
 
 interface RatioRule {
@@ -53,7 +49,7 @@ const RATIOS: RatioRule[] = [
 	{ name: "populationRatio", value: (line) => line.empire.population, reference: "median" },
 ];
 
-// The counts that sit beside their ratios, because they read on their own.
+// Counts that sit beside their ratios, since they read on their own.
 const COUNTS: { name: MeasureName; value: (line: MetricsLine) => number }[] = [
 	{ name: "cities", value: (line) => line.empire.cities },
 	{ name: "population", value: (line) => line.empire.population },
@@ -72,8 +68,6 @@ function referenceValue(values: number[], reference: Reference): number {
 	return reference === "highest" ? Math.max(...values) : median(values);
 }
 
-// Each multiple of SNAPSHOT_EVERY from the first turn to the last, and the
-// last turn, in order.
 function snapshotTurns(turns: number[]): number[] {
 	if (turns.length === 0) {
 		return [];
@@ -96,14 +90,11 @@ function allMissing(reason: string): Pick<MeasureSnapshot, "measures" | "missing
 	return { measures, missing: MEASURE_NAMES.map((name) => ({ name, reason })) };
 }
 
-// The agent's place in score, with 1 the highest. Players with the same
-// score share a place.
+// Players with the same score share a place.
 function scoreRank(agent: MetricsLine, others: MetricsLine[]): number {
 	return 1 + others.filter((other) => other.score > agent.score).length;
 }
 
-// players is the snapshot's metrics line for each living major player, and
-// undefined when the turn has none.
 function measureTurn(players: Map<number, MetricsLine> | undefined, agentPlayer: number): Pick<MeasureSnapshot, "measures" | "missing"> {
 	const agent = players?.get(agentPlayer);
 
@@ -143,22 +134,19 @@ function measureTurn(players: Map<number, MetricsLine> | undefined, agentPlayer:
 	return { measures, missing: stillMissing };
 }
 
-// The last snapshot reads the numbers after the agent played, when the bridge
-// wrote them as it stopped, and the others the start of their turn.
+// The last snapshot reads the final numbers, the others the turn's start.
 function snapshotLines(turn: MetricsTurn | undefined, last: boolean): Map<number, MetricsLine> | undefined {
 	return last ? turn?.final ?? turn?.start : turn?.start;
 }
 
-// The turns of the game are the ones with metrics lines and the ones the
-// agent ended, so a turn that stopped before its end still counts.
+// A turn that stopped before its end still counts.
 export function gameSnapshotTurns(game: GameData): number[] {
 	const ended = game.records.flatMap((record) => record.event === "turn_ended" && record.player === game.player ? [record.turn] : []);
 
 	return snapshotTurns([...ended, ...(game.metrics?.keys() ?? [])]);
 }
 
-// A game with no metrics file still gets its snapshots, with every measure
-// missing.
+// A game with no metrics file still gets snapshots, all missing.
 export function measureGame(game: GameData): MeasureSnapshot[] {
 	const turns = gameSnapshotTurns(game);
 	const last = turns.at(-1);

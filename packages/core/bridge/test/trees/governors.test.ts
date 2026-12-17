@@ -1,5 +1,4 @@
-// Tests for governors.ts, against the fake game. The stash's failures are
-// tested in state.test.ts, through readState.
+// Tests: docs/design/core/mod/trees.md
 
 import { beforeEach, describe, expect, test } from "vitest";
 import { readGovernorTree } from "../../src/trees/governors.js";
@@ -9,8 +8,7 @@ import { type CommandResult, type FakeGame, startGame } from "../tuner/fake-game
 const STASH = "SentientSystems_Stash(SentientSystems_GetGovernorTree(0))";
 const PIECE = "SentientSystems_PrintPiece(1)";
 
-// The smallest governor tree the schema accepts. The schemas are checked in
-// contract.test.ts.
+// The smallest governor tree the schema accepts.
 const GOVERNOR_TREE = {
 	governors: [{
 		type: "GOVERNOR_THE_DEFENDER",
@@ -30,8 +28,7 @@ describe("readGovernorTree", () => {
 		({ game, client } = await startGame());
 	});
 
-	// Answers each command with the result given for it. Other Lua prints
-	// nothing.
+	// Other Lua prints nothing.
 	function answer(results: Record<string, CommandResult | undefined>): void {
 		game.onCommand = (_stateIndex, lua) => (lua in results ? results[lua] : {});
 	}

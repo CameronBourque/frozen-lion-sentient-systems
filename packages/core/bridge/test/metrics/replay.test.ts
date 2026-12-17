@@ -1,5 +1,4 @@
-// Tests for metrics/replay.ts, against the fake game and a temporary log
-// folder.
+// Tests: docs/design/evaluation/replay-data.md
 
 import fs from "node:fs";
 import os from "node:os";

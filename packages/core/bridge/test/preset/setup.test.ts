@@ -1,5 +1,4 @@
-// Tests for preset/setup.ts: the setup from the main menu, its Lua, and its
-// read-back, through the fake game.
+// Tests: docs/findings/lua/front-end.md#game-setup
 
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { Logger } from "../../src/log.js";
@@ -24,8 +23,6 @@ beforeEach(() => {
 	logger = new Logger("error");
 });
 
-// Starts a game at the main menu that answers the mod check with enabled, and
-// the setup with the lines.
 async function startMenu(enabled: string, setupLines: string[]): Promise<{ game: FakeGame; client: TunerClient }> {
 	const started = await startGame(MAIN_MENU);
 

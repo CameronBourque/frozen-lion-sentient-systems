@@ -1,5 +1,4 @@
-// Tests for actions/changes.ts: the wait for an ACTION_DONE line, and the
-// changed records an action's tool returns, against the fake game.
+// Tests: docs/design/core/mod/actions/changes.md
 
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { describeChanges, listenForDone, TOOK_REQUEST } from "../../src/actions/changes.js";

@@ -1,5 +1,4 @@
-// Tests for preset/terms.ts: the accepts on the two terms screens, through the
-// fake game.
+// Tests: docs/findings/lua/front-end.md#terms-screens
 
 import { beforeEach, expect, test, vi } from "vitest";
 import { Logger } from "../../src/log.js";
@@ -21,8 +20,7 @@ beforeEach(() => {
 	logger = new Logger("error");
 });
 
-// Starts the fake game with the states. Each state answers with its own
-// reply, and a state with no reply prints nothing.
+// A state with no reply prints nothing.
 async function startWith(states: FakeState[], replies: Record<number, CommandResult>): Promise<void> {
 	({ game, client } = await startGame(states));
 	game.onCommand = (stateIndex) => replies[stateIndex] ?? {};

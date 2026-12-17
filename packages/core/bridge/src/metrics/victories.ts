@@ -1,6 +1,4 @@
-// The victory progress in each player's metrics, from
-// mod/Scripts/Metrics/SentientSystemsCore_MetricsVictories.lua. Each count sits
-// beside the number that the victory needs.
+// Schema: docs/design/evaluation/metrics-line.md
 
 import { z } from "zod";
 

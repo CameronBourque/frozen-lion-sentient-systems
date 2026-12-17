@@ -1,6 +1,4 @@
-// Reads the knowledge files, from the executable's assets in a release and from
-// the knowledge folder in development. docs/design/knowledge-files.md has the
-// design.
+// Knowledge files: docs/design/knowledge-files.md
 
 import fs from "node:fs";
 import path from "node:path";
@@ -8,8 +6,7 @@ import path from "node:path";
 // Each key is a file's path in the knowledge folder, with forward slashes.
 export type Knowledge = ReadonlyMap<string, string>;
 
-// The folder's name next to src/, and the start of each asset key, which
-// scripts/build-exe.mjs writes.
+// Also each asset key's start, which scripts/build-exe.mjs writes.
 export const KNOWLEDGE_FOLDER = "knowledge";
 
 export function knowledgeFromFolder(folder: string): Knowledge {
@@ -22,7 +19,7 @@ export function knowledgeFromFolder(folder: string): Knowledge {
 	}));
 }
 
-// The executable can hold other assets, so only keys in the folder count.
+// The executable can hold other assets, so only the folder's keys count.
 export function knowledgeFromAssets(keys: string[], read: (key: string) => string): Knowledge {
 	const prefix = `${KNOWLEDGE_FOLDER}/`;
 

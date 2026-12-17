@@ -1,5 +1,4 @@
-// Reads the metrics of every major player, met or not, through the stash in
-// stash.ts. docs/design/evaluation/metrics-line.md says what they are for.
+// Metrics: docs/design/evaluation/metrics-line.md
 
 import { z } from "zod";
 import { readStash, type StashResult } from "../stash.js";
@@ -9,7 +8,6 @@ import { ERA } from "./era.js";
 import { VICTORY_METRICS } from "./victories.js";
 import { YIELDS } from "./yields.js";
 
-// A metrics line in the metrics file is one of these, with its turn.
 export const PLAYER_METRICS = z.object({
 	player: z.number(),
 	score: z.number().describe("As the Score tab shows it."),

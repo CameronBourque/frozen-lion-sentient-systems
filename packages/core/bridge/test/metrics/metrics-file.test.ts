@@ -1,5 +1,4 @@
-// Tests for metrics/metrics-file.ts, against the fake game and a temporary
-// log folder.
+// Tests: docs/design/evaluation/metrics-line.md
 
 import fs from "node:fs";
 import os from "node:os";

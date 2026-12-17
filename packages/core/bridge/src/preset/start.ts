@@ -1,6 +1,4 @@
-// Starts the game that setup.ts set up: hosts it with auto-start on, so the
-// loading screen needs no click, and waits for the core mod's GAME_READY line.
-// docs/findings/lua/front-end.md#auto-start has the calls.
+// Auto-start: docs/findings/lua/front-end.md#auto-start
 
 import { parseLine, stripState } from "../events.js";
 import { explainFailure } from "../errors.js";
@@ -10,15 +8,12 @@ import { MENU_STATE } from "./setup.js";
 
 const START_WAIT_MS = 180_000;
 
-// The core mod turns auto-start off again in its LoadScreenClose handler, so
-// the player's next load waits for its click.
+// The mod turns auto-start off at LoadScreenClose, so the next load waits.
 const HOST_LUA = [
 	"Automation.SetAutoStartEnabled(true)",
 	"Network.HostGame(ServerType.SERVER_TYPE_NONE)",
 ].join("\n");
 
-// Resolves with the turn from the first GAME_READY line, or undefined after
-// the wait.
 function waitForGameReady(client: TunerClient, waitMs: number): Promise<number | undefined> {
 	return new Promise((resolve) => {
 		const done = (turn: number | undefined) => {
@@ -41,8 +36,6 @@ function waitForGameReady(client: TunerClient, waitMs: number): Promise<number |
 	});
 }
 
-// Hosts the game and waits until it starts. Returns false when the host fails
-// or the game doesn't start in time.
 export async function startPreset(client: TunerClient, logger: Logger, waitMs = START_WAIT_MS): Promise<boolean> {
 	// Listens before the host, so a fast load can't print the line first.
 	const ready = waitForGameReady(client, waitMs);

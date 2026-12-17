@@ -1,6 +1,4 @@
-// A player's metrics for the tests that write or read them. Its yields, empire
-// counts, era, and victories are the same for every player, as the tests only
-// check the other fields.
+// Only the fields tests check differ between players.
 
 import type { Metrics } from "../../src/metrics/metrics.js";
 

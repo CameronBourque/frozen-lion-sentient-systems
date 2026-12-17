@@ -1,6 +1,4 @@
-// Sets up and starts a game from a test preset in presets/, from the main menu
-// or the copyright screen. Run it with `npm run preset -- smoke`. Exits with
-// code 1 if the preset can't be read or the game doesn't start.
+// npm run preset: docs/design/testing.md#presets
 
 import fs from "node:fs";
 import path from "node:path";
@@ -14,7 +12,6 @@ import { TunerClient } from "../src/tuner/client.js";
 const PRESETS = path.join(import.meta.dirname, "..", "presets");
 const NAME = /^[\w-]+$/;
 
-// Returns the preset's errors, or an empty list when it set up the game.
 async function main(): Promise<string[]> {
 	const name = process.argv[2] ?? "";
 	const file = path.join(PRESETS, `${name}.yaml`);

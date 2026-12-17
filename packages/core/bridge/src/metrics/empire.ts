@@ -1,5 +1,4 @@
-// The empire counts in each player's metrics, from
-// mod/Scripts/Metrics/SentientSystemsCore_MetricsEmpire.lua.
+// Schema: docs/design/evaluation/metrics-line.md
 
 import { z } from "zod";
 

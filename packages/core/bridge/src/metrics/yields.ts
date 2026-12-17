@@ -1,5 +1,4 @@
-// The yields in each player's metrics, from
-// mod/Scripts/Metrics/SentientSystemsCore_MetricsYields.lua.
+// Schema: docs/design/evaluation/metrics-line.md
 
 import { z } from "zod";
 

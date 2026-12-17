@@ -1,6 +1,4 @@
-// Reads and writes an agent's memory files, plan.md, journal.md, and
-// decisions.jsonl, in one folder per agent. docs/design/memory.md has the
-// design.
+// Memory: docs/design/memory.md
 
 import fs from "node:fs";
 import path from "node:path";
@@ -8,8 +6,7 @@ import YAML from "yaml";
 import { z } from "zod";
 import { replaceFile } from "../files/replace-file.js";
 
-// The format of the memory files. A change bumps it and adds a migration, as
-// docs/design/versioning.md says.
+// A change bumps it and adds a migration: docs/design/versioning.md
 const SCHEMA_VERSION = 1;
 
 const PLAN_FILE = "plan.md";
@@ -21,8 +18,7 @@ export interface JournalEntry {
 	text: string;
 }
 
-// A record as the agent sees it. id counts from 1 in the file. Not strict, so
-// parsing a line with it drops the schema version.
+// Not strict, so parsing a line with it drops the schema version.
 const DECISION = z.object({
 	id: z.int().min(1),
 	turn: z.int().min(0),
@@ -31,8 +27,7 @@ const DECISION = z.object({
 	result: z.string().optional(),
 });
 
-// One line of decisions.jsonl. Each line carries the schema version, so every
-// line is JSON on its own.
+// Each line carries the version, so every line is JSON on its own.
 const DECISION_LINE = z.strictObject({ schemaVersion: z.literal(SCHEMA_VERSION), ...DECISION.shape });
 
 export type DecisionRecord = z.infer<typeof DECISION>;
@@ -50,17 +45,14 @@ type ReadResult<T> =
 	| { ok: false; reason: string };
 
 const FRONT_MATTER = /^---\r?\n(?<yaml>[\s\S]*?)\r?\n---(?:\r?\n|$)/;
-// Each journal entry starts with this heading line.
 const ENTRY_HEADINGS = /^## Turn (?<turn>\d+)[ \t]*$/gm;
 
-// The caller passes the folder to the other calls, so phase 4 can point them
-// at a restored snapshot.
+// Callers pass the folder, so phase 4 can point them at a snapshot.
 export function memoryFolder(configFile: string, playerID: number): string {
 	return path.join(path.dirname(configFile), "memory", `player-${playerID}`);
 }
 
-// Returns the agent's memory, and a warning for each file it couldn't read.
-// Call it before a write, so a file it can't read is already aside.
+// Call before a write, so a file it can't read is already aside.
 export function readMemory(folder: string, now: Date): { memory: Memory; warnings: string[] } {
 	const warnings: string[] = [];
 	const read = <T>(name: string, parse: (text: string) => ReadResult<T>, empty: T): T => readFile(folder, name, parse, now, warnings) ?? empty;
@@ -71,9 +63,7 @@ export function readMemory(folder: string, now: Date): { memory: Memory; warning
 	return { memory: { plan, journal, decisions }, warnings: [...warnings, ...decisionWarnings] };
 }
 
-// Returns only the decision records, and a warning if the store couldn't read
-// decisions.jsonl. The decision tools call it, so they don't parse the journal
-// or move aside a file they don't use.
+// The decision tools don't parse the journal or move aside its file.
 export function readDecisions(folder: string, now: Date): { decisions: DecisionRecord[]; warnings: string[] } {
 	const warnings: string[] = [];
 	const decisions = readFile(folder, DECISIONS_FILE, parseDecisions, now, warnings) ?? EMPTY.decisions;
@@ -81,10 +71,7 @@ export function readDecisions(folder: string, now: Date): { decisions: DecisionR
 	return { decisions, warnings };
 }
 
-// Reads the memory for the agent's first turn after the bridge starts. Memory
-// from a turn after this one, or any memory on turn 1, belongs to another game
-// or a later save, so the folder moves aside and the agent starts empty. The
-// checkpoint IDs replace this, as docs/roadmap/phase-4/README.md says.
+// Checkpoint IDs replace this: docs/roadmap/phase-4/README.md
 export function startMemory(folder: string, turn: number, now: Date): { memory: Memory; warnings: string[] } {
 	const read = readMemory(folder, now);
 
@@ -104,8 +91,7 @@ export function writePlan(folder: string, plan: string): void {
 	replaceFile(path.join(folder, PLAN_FILE), withFrontMatter(`${plan.trim()}\n`));
 }
 
-// Appends to the file, so an entry costs the same however long the journal
-// grows.
+// Appends, so an entry costs the same however long the journal grows.
 export function addJournalEntry(folder: string, entry: JournalEntry): void {
 	const file = path.join(folder, JOURNAL_FILE);
 
@@ -118,8 +104,7 @@ export function addJournalEntry(folder: string, entry: JournalEntry): void {
 	fs.appendFileSync(file, formatEntry(entry));
 }
 
-// Appends a record with the next id, and returns the id. decisions is the list
-// that readDecisions returned.
+// decisions is the list readDecisions returned.
 export function addDecision(folder: string, decisions: DecisionRecord[], record: Omit<DecisionRecord, "id" | "result">): number {
 	const id = (decisions.at(-1)?.id ?? 0) + 1;
 
@@ -129,8 +114,6 @@ export function addDecision(folder: string, decisions: DecisionRecord[], record:
 	return id;
 }
 
-// Sets the result of the record with the id, and rewrites the file. Returns
-// false when no record has the id.
 export function setDecisionResult(folder: string, decisions: DecisionRecord[], id: number, result: string): boolean {
 	if (!decisions.some((record) => record.id === id)) {
 		return false;
@@ -143,9 +126,7 @@ export function setDecisionResult(folder: string, decisions: DecisionRecord[], i
 	return true;
 }
 
-// Reads and parses one memory file. A missing file returns undefined. A file
-// the store can't read moves aside with a warning, so a later write can't
-// replace it, and returns undefined.
+// A file that can't be read moves aside, so a write can't replace it.
 function readFile<T>(folder: string, name: string, parse: (text: string) => ReadResult<T>, now: Date, warnings: string[]): T | undefined {
 	const file = path.join(folder, name);
 
@@ -174,8 +155,7 @@ function isStale(memory: Memory, turn: number): boolean {
 	return (turn === 1 && !empty) || turns.some((itemTurn) => itemTurn > turn);
 }
 
-// The time for a file or folder name. toISOString gives colons, which Windows
-// forbids in file names.
+// toISOString gives colons, which Windows forbids in file names.
 function timeStamp(now: Date): string {
 	return now.toISOString().replace(/[:.]/g, "-");
 }
@@ -184,9 +164,7 @@ function withFrontMatter(body: string): string {
 	return `---\nschemaVersion: ${SCHEMA_VERSION}\n---\n${body}`;
 }
 
-// Splits off the front matter, checks its schema version, and parses the rest.
-// A file someone edited by hand can lose the front matter, so a missing one is
-// a reason, not an exception.
+// A hand-edited file can lose its front matter, so it's a reason.
 function mapBody<T>(text: string, parse: (body: string) => T): ReadResult<T> {
 	const match = FRONT_MATTER.exec(text);
 
@@ -209,13 +187,12 @@ function mapBody<T>(text: string, parse: (body: string) => T): ReadResult<T> {
 	return { ok: true, value: parse(text.slice(match[0].length)) };
 }
 
-// A line in the text that looks like an entry heading gets a backslash, so the
-// next read doesn't split the entry there. Markdown shows it as plain text.
+// Escape heading lines, so the next read doesn't split the entry there.
 function formatEntry(entry: JournalEntry): string {
 	return `\n## Turn ${entry.turn}\n\n${entry.text.trim().replace(ENTRY_HEADINGS, String.raw`\$&`)}\n`;
 }
 
-// Text before the first heading belongs to no turn, so the store drops it.
+// Text before the first heading belongs to no turn, so it's dropped.
 function parseJournal(body: string): JournalEntry[] {
 	const headings = [...body.matchAll(ENTRY_HEADINGS)];
 
@@ -229,7 +206,7 @@ function formatDecision(record: DecisionRecord): string {
 	return `${JSON.stringify({ schemaVersion: SCHEMA_VERSION, ...record })}\n`;
 }
 
-// Every line must parse, so the ids and results the agent sees match the file.
+// Every line must parse, so the ids and results match the file.
 function parseDecisions(text: string): ReadResult<DecisionRecord[]> {
 	const records: DecisionRecord[] = [];
 

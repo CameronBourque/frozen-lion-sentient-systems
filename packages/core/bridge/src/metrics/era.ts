@@ -1,5 +1,4 @@
-// The era in each player's metrics, from
-// mod/Scripts/Metrics/SentientSystemsCore_MetricsEra.lua.
+// Schema: docs/design/evaluation/metrics-line.md
 
 import { z } from "zod";
 import { AGE } from "../schemas.js";
