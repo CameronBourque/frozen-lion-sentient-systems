@@ -85,7 +85,7 @@ export function setupCalls({ store, settings, providers, logger, lists, limits }
 	};
 
 	const setApiKey = (provider: Provider, key: string): ControlResult => {
-		const action = store.status().actions.setup;
+		const action = store.status().actions["api-key"];
 		const trimmed = key.trim();
 
 		if (!action.acts) {

@@ -2,11 +2,15 @@
 
 Which control calls act now, and the reason for each one that doesn't. Part of the [control layer](README.md).
 
-`actions` in the status has one entry for each call that a front end makes: `connect`, `main-menu`, `start`, `stop`, `pause`, `resume`, `limits`, `setup`, `sign-in`, and `quit`. Each entry says whether the call acts now, and the reason when it doesn't.
+`actions` in the status has one entry for each call that a front end makes: `connect`, `main-menu`, `start`, `stop`, `pause`, `resume`, `limits`, `use-config-value`, `setup`, `api-key`, `sign-in`, and `quit`. Each entry says whether the call acts now, and the reason when it doesn't.
 
-`actionsFor` in `src/control/actions.ts` works them out from the session, the connection, the phase, the setup state, the sign-in state, and the session limit that is reached, with one rule for each action.
+Each call is a command declared in its own file in `src/control/commands/`, with its name and its `when`: the phases it acts in and the states that hold it back. `COMMANDS` in `commands/list.ts` lists them.
 
-- A call does nothing while its action doesn't act. `setLimits`, `applySetup`, `signIn`, `connect`, and `toMainMenu` return the reason as their error, so the control API replies 400 with it.
+`actionsFor` in `src/control/actions.ts` reads each command's `when` against the session, the connection, the phase, the setup state, the sign-in state, and the session limit that is reached.
+
+`use-config-value` shares the `when` of `limits`, and `api-key` the `when` of `setup`, so each acts when the call it belongs to does.
+
+- A call does nothing while its action doesn't act. `setLimits`, `applySetup`, `setApiKey`, `signIn`, `connect`, and `toMainMenu` return the reason as their error, so the control API replies 400 with it.
 - In a `ready` session, `connect`, `main-menu`, `start`, `setup`, and `sign-in` act in `idle`, `stop` in `running` and `paused`, `pause` in `running`, and `resume` in `paused`. `limits` and `quit` act in every phase.
 - `start`, `limits`, `setup`, and `sign-in` act only with the `agent` connection. They refuse with "No connection is chosen" under `none`, and with "The MCP client plays the turns" under `mcp`. `main-menu` refuses under `none` too.
 - `start` acts only with a setup applied, and refuses with "No setup is applied" otherwise. It also refuses while a [session limit](limits.md#session-count) is reached, with the limit as its reason.
@@ -23,3 +27,4 @@ Which control calls act now, and the reason for each one that doesn't. Part of t
 | --- | --- |
 | Each call checks its own entry in `actions`, in place of its own phase check | A button that a front end draws as on and the call behind it read one rule, so they can't disagree. The reason a call refuses is the reason the front end shows |
 | `actions` is a record by call name, not a list | A front end looks up the call it draws, and the type makes sure every call has an entry |
+| Each command declares its own `when`, in place of one table of rules | A new command is one file, and the rule a front end draws and the call it makes sit beside each other. Two commands that act together share one `when` by reference, so they can't drift |

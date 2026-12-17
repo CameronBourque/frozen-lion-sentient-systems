@@ -142,8 +142,8 @@ export function sessionLimits(settings: Pick<Settings, "config" | "save">): Sess
 }
 
 export function limitsCalls({ store, limits }: LimitsContext): LimitsCalls {
-	const apply = (change: () => ControlResult): ControlResult => {
-		const action = store.status().actions.limits;
+	const apply = (name: "limits" | "use-config-value", change: () => ControlResult): ControlResult => {
+		const action = store.status().actions[name];
 		const result = action.acts ? change() : { ok: false as const, errors: [action.reason] };
 
 		if (result.ok) {
@@ -153,10 +153,10 @@ export function limitsCalls({ store, limits }: LimitsContext): LimitsCalls {
 		return result;
 	};
 
-	const setLimits: LimitsCalls["setLimits"] = (changes, options) => apply(() => limits.setLimits(changes, options));
+	const setLimits: LimitsCalls["setLimits"] = (changes, options) => apply("limits", () => limits.setLimits(changes, options));
 
 	const useConfigValue = (name: LimitName): void => {
-		apply(() => {
+		apply("use-config-value", () => {
 			limits.useConfigValue(name);
 
 			return { ok: true };

@@ -6,7 +6,7 @@ Add each new debt as a file, and list it in a table of File and Debt, in the ord
 
 | File | Debt |
 | --- | --- |
-| [control-commands.md](control-commands.md) | Each control command written in five places: the control layer, the action rules, the routes, the page, and the console |
+| [control-commands.md](control-commands.md) | Each control command written in five places: its declaration, the control layer, the routes, the page, and the console |
 | [front-end-views.md](front-end-views.md) | The setup and the feed built twice for the console and the window, and the feed's lists missing from the console |
 | [game-calls.md](game-calls.md) | Bridge files that write Lua text and call the tuner client themselves |
 | [action-specs.md](action-specs.md) | An action's name, fields, and description written in several bridge files |

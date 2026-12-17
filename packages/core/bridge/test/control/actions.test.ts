@@ -6,7 +6,7 @@ import type { RunPhase } from "../../src/control/session-store.js";
 
 const ACTS: Action = { acts: true };
 const off = (reason: string): Action => ({ acts: false, reason });
-const NAMES: ActionName[] = ["connect", "main-menu", "start", "stop", "pause", "resume", "limits", "setup", "sign-in", "quit"];
+const NAMES: ActionName[] = ["connect", "main-menu", "start", "stop", "pause", "resume", "limits", "use-config-value", "setup", "api-key", "sign-in", "quit"];
 const RUN_PLAYS = off("A run plays");
 
 // Every action as the one given.
@@ -14,10 +14,10 @@ const allAs = (action: Action): Actions => Object.fromEntries(NAMES.map((name) =
 
 // A ready session with the built-in agent and a setup, in each phase.
 const READY: Record<RunPhase, Actions> = {
-	idle: { connect: ACTS, "main-menu": ACTS, start: ACTS, stop: off("No run plays"), pause: off("No run plays"), resume: off("No run plays"), limits: ACTS, setup: ACTS, "sign-in": ACTS, quit: ACTS },
-	running: { connect: RUN_PLAYS, "main-menu": RUN_PLAYS, start: RUN_PLAYS, stop: ACTS, pause: ACTS, resume: off("The run isn't paused"), limits: ACTS, setup: RUN_PLAYS, "sign-in": RUN_PLAYS, quit: ACTS },
-	paused: { connect: RUN_PLAYS, "main-menu": RUN_PLAYS, start: RUN_PLAYS, stop: ACTS, pause: off("The run is paused"), resume: ACTS, limits: ACTS, setup: RUN_PLAYS, "sign-in": RUN_PLAYS, quit: ACTS },
-	stopping: { ...allAs(off("The run is stopping")), limits: ACTS, quit: ACTS },
+	idle: { connect: ACTS, "main-menu": ACTS, start: ACTS, stop: off("No run plays"), pause: off("No run plays"), resume: off("No run plays"), limits: ACTS, "use-config-value": ACTS, setup: ACTS, "api-key": ACTS, "sign-in": ACTS, quit: ACTS },
+	running: { connect: RUN_PLAYS, "main-menu": RUN_PLAYS, start: RUN_PLAYS, stop: ACTS, pause: ACTS, resume: off("The run isn't paused"), limits: ACTS, "use-config-value": ACTS, setup: RUN_PLAYS, "api-key": RUN_PLAYS, "sign-in": RUN_PLAYS, quit: ACTS },
+	paused: { connect: RUN_PLAYS, "main-menu": RUN_PLAYS, start: RUN_PLAYS, stop: ACTS, pause: off("The run is paused"), resume: ACTS, limits: ACTS, "use-config-value": ACTS, setup: RUN_PLAYS, "api-key": RUN_PLAYS, "sign-in": RUN_PLAYS, quit: ACTS },
+	stopping: { ...allAs(off("The run is stopping")), limits: ACTS, "use-config-value": ACTS, quit: ACTS },
 };
 
 const PHASES = Object.keys(READY) as RunPhase[];
@@ -35,16 +35,16 @@ describe("a ready session", () => {
 		expect(actionsFor({ session: "ready", connection: "agent", phase, setup: "none", signIn: { state: "none" } })).toEqual(READY[phase]);
 	});
 
-	test("refuses a start, a setup, and a switch of the connection while a setup is checked", () => {
+	test("refuses a start, a setup, a key, and a switch of the connection while a setup is checked", () => {
 		const checking = off("A setup is being checked");
 
-		expect(actionsFor({ session: "ready", connection: "agent", phase: "idle", setup: "checking", signIn: { state: "none" } })).toEqual({ ...READY.idle, connect: checking, "main-menu": checking, start: checking, setup: checking, "sign-in": checking });
+		expect(actionsFor({ session: "ready", connection: "agent", phase: "idle", setup: "checking", signIn: { state: "none" } })).toEqual({ ...READY.idle, connect: checking, "main-menu": checking, start: checking, setup: checking, "api-key": checking, "sign-in": checking });
 	});
 
-	test("refuses a setup, a second sign-in, and a switch of the connection while a sign-in waits", () => {
+	test("refuses a setup, a key, a second sign-in, and a switch of the connection while a sign-in waits", () => {
 		const waiting = off("A sign-in is waiting");
 
-		expect(actionsFor({ session: "ready", connection: "agent", phase: "idle", setup: "applied", signIn: { state: "waiting" } })).toEqual({ ...READY.idle, connect: waiting, "main-menu": waiting, setup: waiting, "sign-in": waiting });
+		expect(actionsFor({ session: "ready", connection: "agent", phase: "idle", setup: "applied", signIn: { state: "waiting" } })).toEqual({ ...READY.idle, connect: waiting, "main-menu": waiting, setup: waiting, "api-key": waiting, "sign-in": waiting });
 	});
 
 	test("refuses only a start at a session limit, with the limit's reason", () => {
@@ -56,7 +56,7 @@ describe("a ready session", () => {
 });
 
 describe("the connection", () => {
-	const BUILT_IN = ["start", "limits", "setup", "sign-in"] as const;
+	const BUILT_IN = ["start", "limits", "use-config-value", "setup", "api-key", "sign-in"] as const;
 	const without = (reason: string): Partial<Actions> => Object.fromEntries(BUILT_IN.map((name) => [name, off(reason)]));
 
 	test("with none, acts only on a connect and a quit", () => {
