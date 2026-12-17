@@ -2,7 +2,7 @@
 
 The console and the window must offer the same features. Some views are shared already, but the setup and the feed are built twice, and the console lacks the window's feed.
 
-This debt blocks no phase or step. It builds on [control-commands.md](control-commands.md).
+This debt blocks no phase or step. It builds on the [commands](../design/core/bridge-window/control/README.md#calls), which each front end takes by name.
 
 ## Now
 

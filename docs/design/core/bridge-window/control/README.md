@@ -41,6 +41,8 @@ A front end changes the session only through `call(name, input)`, which runs one
 
 `call` checks the command's [action](actions.md) first, and refuses with its reason while it doesn't act, so no part checks its own.
 
+A new command is its file in `src/control/commands/`, its entry in `COMMANDS`, and a widget in each front end. The [control API](control-api.md) serves it, and the page's `call` and the console's [keys](../console/keys.md) take it by name. The wiring tests in `test/control/commands/` fail until it has a case.
+
 A reply is `{ ok: true }`, or `{ ok: false, errors: [...] }` with the action's reason or the values the command can't take. A refused setup also names the field each error is about.
 
 A command that goes on after nothing can refuse it, `start`, `stop`, `quit`, and `sign-in`, replies at once with `{ ok: true, done }`, and `done` settles when it ends.
