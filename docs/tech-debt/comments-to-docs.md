@@ -6,7 +6,7 @@ This debt blocks no phase or step. It covers every comment in the repo now, and 
 
 ## Now
 
-- [rules/code/comments.md](../rules/code/comments.md) asks for a header on each file, a comment for each reason or case the code doesn't show, and a comment above a function that is hard to read. Lint checks the header and block rules, as [rules/code/lint.md](../rules/code/lint.md) says.
+- [rules/code/comments.md](../rules/code/comments.md) keeps every comment to one line, and [rules/docs.md](../rules/docs.md#design) keeps design docs to concepts and entry functions. Lint still allows a three-line header and longer blocks, as [rules/code/lint.md](../rules/code/lint.md) says.
 - On 2026-12-16, full-line comments were 2,613 of 16,834 lines in `packages/core/bridge/src`, 2,488 of 16,024 in `packages/core/mod/Scripts`, and 284 of 2,345 in `packages/core/app/ui/src`.
 - On 2026-12-17, about 2,420 comment blocks ran to two lines or more, in about 610 of the 660 source and test files. Most files fail on their header alone, which runs two or three lines.
 - Some comments are paragraphs of design. The comment above the `Control` interface in `packages/core/bridge/src/control/runs.ts` is 22 lines and repeats [design/core/bridge-window/control/runs.md](../design/core/bridge-window/control/runs.md).

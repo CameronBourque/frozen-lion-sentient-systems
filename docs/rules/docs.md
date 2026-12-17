@@ -36,6 +36,12 @@ Where each kind of fact lives:
 | Rules | [rules/](README.md) |
 | What a term means | [glossary/](../glossary/README.md) |
 
+## Design
+
+- A design file explains a part's behavior and its rules by concept. The code's comments link to it instead of explaining, as [code/comments.md](code/comments.md) says.
+- Name a source file or its entry function, not each helper, so a refactor inside a file leaves the doc alone.
+- Don't walk through the code step by step, list counts that go stale, or describe a detail that only one helper uses. Read the code for those.
+
 ## Decisions
 
 - Each design file ends with a `## Decisions` table with two columns: Decision and Reason.
