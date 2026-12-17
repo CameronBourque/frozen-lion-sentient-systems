@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.89.2](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.89.1...core-v0.89.2) (2026-12-17)
+
+
+### Bug Fixes
+
+* **deps:** bump ai from 7.1.1 to 7.1.5 ([#334](https://github.com/CameronBourque/frozen-lion-sentient-systems/issues/334)) ([1ac1291](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/1ac12918b22a2f168c4e4039ac4eeba3883fe7d3))
+
 ## [0.89.1](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.89.0...core-v0.89.1) (2026-12-17)
 
 
