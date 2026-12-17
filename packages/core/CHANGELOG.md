@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.90.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.89.2...core-v0.90.0) (2026-12-17)
+
+
+### Features
+
+* **core:** save the keep checkbox when it changes ([c57df6f](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/c57df6fe6482375ada7f9bbcde11b03e9e3eb4ab))
+
 ## [0.89.2](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.89.1...core-v0.89.2) (2026-12-17)
 
 
