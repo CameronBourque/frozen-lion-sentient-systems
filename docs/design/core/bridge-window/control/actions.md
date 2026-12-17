@@ -4,7 +4,9 @@ Which control calls act now, and the reason for each one that doesn't. Part of t
 
 `actions` in the status has one entry for each call that a front end makes: `connect`, `main-menu`, `start`, `stop`, `pause`, `resume`, `limits`, `use-config-value`, `setup`, `api-key`, `sign-in`, and `quit`. Each entry says whether the call acts now, and the reason when it doesn't.
 
-Each call is a command declared in its own file in `src/control/commands/`, with its name and its `when`: the phases it acts in and the states that hold it back. `COMMANDS` in `commands/list.ts` lists them.
+Each call is a command declared in its own file in `src/control/commands/`, with its name, its `input`, and its `when`.
+
+The `input` is the zod schema of what the call takes, which the [control API](control-api.md) checks a body against. The `when` is the phases the call acts in and the states that hold it back. `COMMANDS` in `commands/list.ts` lists them.
 
 `actionsFor` in `src/control/actions.ts` reads each command's `when` against the session, the connection, the phase, the setup state, the sign-in state, and the session limit that is reached.
 

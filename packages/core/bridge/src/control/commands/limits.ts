@@ -1,5 +1,13 @@
 // Commands: docs/design/core/bridge-window/control/actions.md
 
-import { command, EVERY_PHASE } from "./command.js";
+import { z } from "zod";
+import { LIMIT_NAMES, type LimitName } from "../limits.js";
+import { EVERY_PHASE, command } from "./command.js";
 
-export const setLimits = command({ name: "limits", when: { phases: EVERY_PHASE, agentOnly: true } });
+const LIMIT_FIELDS = Object.fromEntries(LIMIT_NAMES.map((name) => [name, z.number().optional()])) as Record<LimitName, z.ZodOptional<z.ZodNumber>>;
+
+export const setLimits = command({
+	name: "limits",
+	input: z.strictObject({ ...LIMIT_FIELDS, save: z.boolean().optional() }),
+	when: { phases: EVERY_PHASE, agentOnly: true },
+});
