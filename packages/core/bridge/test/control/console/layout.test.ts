@@ -6,13 +6,13 @@ import { type PaneBody, type Screen, layoutScreen } from "../../../src/control/c
 import { FOLLOW, type ScreenRow } from "../../../src/control/console/pane-view.js";
 import { type StatusSummary, summarize } from "../../../src/control/status-summary.js";
 import { MENU_ROWS } from "../../../src/model/menu.js";
-import { runStatus } from "../run-status.js";
+import { sessionStatus } from "../session-status.js";
 
 const log = (...texts: string[]): PaneBody => ({ kind: "log", lines: texts.map((text, number) => ({ number, text, level: "log" })), view: FOLLOW });
 
 // The header takes all its rows, so the pane just fits a menu.
-const LINKS_DOWN = summarize(runStatus({ connection: "mcp", turn: undefined, game: "disconnected", modelWait: { reason: "Overloaded.", nextCall: "2026-12-07T12:00:30.000Z" } }));
-const LINKS_UP = summarize(runStatus({ connection: "mcp", turn: undefined }));
+const LINKS_DOWN = summarize(sessionStatus({ connection: "mcp", turn: undefined, game: "disconnected", modelWait: { reason: "Overloaded.", nextCall: "2026-12-07T12:00:30.000Z" } }));
+const LINKS_UP = summarize(sessionStatus({ connection: "mcp", turn: undefined }));
 
 function screen(body: PaneBody, keys = ["[q] Quit"], summary: StatusSummary = LINKS_DOWN): Screen {
 	return { summary, keys, body };

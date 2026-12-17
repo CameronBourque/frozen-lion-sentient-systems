@@ -1,7 +1,8 @@
 // Setup form rules: docs/design/core/bridge-window/page/setup-form.md
 
 import type { Action } from "../../../bridge/src/control/actions.js";
-import type { RunStatus, SavedSetup } from "../../../bridge/src/control/runs.js";
+import type { SessionStatus } from "../../../bridge/src/control/session-store.js";
+import type { SavedSetup } from "../../../bridge/src/control/setup.js";
 import type { Effort, Provider } from "../../../bridge/src/config.js";
 import type { RunMode } from "../../../bridge/src/model/run-modes.js";
 import type { EffortOption, ModelOption, ModelOptions, ProviderOption, RunModeOption, SetupChoice } from "../../../bridge/src/model/setup.js";
@@ -41,7 +42,7 @@ const LOADING = "Reading the provider's models";
 const SET_KEY = "Set a valid API key first";
 const SIGN_IN = "Sign in first";
 
-type Applied = Pick<RunStatus, "model" | "mode">;
+type Applied = Pick<SessionStatus, "model" | "mode">;
 
 // The end-turn-only setup has no model to start on.
 function appliedDraft({ model, mode }: Applied): Draft | undefined {

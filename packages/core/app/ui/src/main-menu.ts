@@ -1,6 +1,6 @@
 // Main menu: docs/design/core/bridge-window/page/screens.md
 
-import type { RunStatus } from "../../../bridge/src/control/runs.js";
+import type { SessionStatus } from "../../../bridge/src/control/session-store.js";
 import { CONNECTIONS } from "../../../bridge/src/control/connections.js";
 import { actionButton } from "./action-button.js";
 import { type BridgeRequest, post } from "./bridge.js";
@@ -17,7 +17,7 @@ function choiceElement(document: Document, button: HTMLButtonElement, about: str
 }
 
 // A status event clears the refusal, since its reason may no longer hold.
-export function showMainMenu(root: HTMLElement, request: BridgeRequest, quit: () => Promise<string[]>): (status: RunStatus) => void {
+export function showMainMenu(root: HTMLElement, request: BridgeRequest, quit: () => Promise<string[]>): (status: SessionStatus) => void {
 	const document = root.ownerDocument;
 	const title = document.createElement("h1");
 	const question = document.createElement("p");

@@ -1,7 +1,7 @@
 // Sign-in field: docs/design/core/bridge-window/page/setup-form.md
 
 import type { Action } from "../../../bridge/src/control/actions.js";
-import type { SignInState } from "../../../bridge/src/control/runs.js";
+import type { SignInState } from "../../../bridge/src/control/session-store.js";
 import { actionButton } from "./action-button.js";
 import { type BridgeRequest, postCall, read } from "./bridge.js";
 import type { SignInView } from "./setup-fields.js";

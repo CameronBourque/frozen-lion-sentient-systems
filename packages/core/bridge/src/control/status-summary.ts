@@ -3,7 +3,7 @@
 import { runModeLabel } from "../model/run-modes.js";
 import { UNSET, reachesLimit } from "../unset.js";
 import type { SessionLimit } from "./limits.js";
-import type { Connection, RunStatus } from "./runs.js";
+import type { Connection, SessionStatus } from "./session-store.js";
 
 export interface LimitPart {
 	name: SessionLimit;
@@ -37,7 +37,7 @@ const PARTS: { name: SessionLimit; shows: (part: LimitPart) => boolean }[] = [
 	{ name: "costPerSession", shows: ({ played, limit }) => played > 0 || limit !== undefined },
 ];
 
-function agentsName({ mode, model }: RunStatus): string {
+function agentsName({ mode, model }: SessionStatus): string {
 	if (mode === "end-turn-only") {
 		return "end turn only";
 	}
@@ -45,7 +45,7 @@ function agentsName({ mode, model }: RunStatus): string {
 	return model?.id ?? "no model";
 }
 
-function setupPart({ mode, model }: RunStatus): SetupPart {
+function setupPart({ mode, model }: SessionStatus): SetupPart {
 	if (mode === "end-turn-only") {
 		return { kind: "end-turn-only" };
 	}
@@ -57,14 +57,14 @@ function setupPart({ mode, model }: RunStatus): SetupPart {
 	return { kind: "model", id: model.id, provider: model.provider, runMode: runModeLabel(mode), effort: model.effort };
 }
 
-function linkParts({ game, modelWait, phase }: RunStatus): LinkPart[] {
+function linkParts({ game, modelWait, phase }: SessionStatus): LinkPart[] {
 	const gameDown: LinkPart[] = game === "disconnected" ? [{ link: "game" }] : [];
 	const modelDown: LinkPart[] = modelWait === undefined ? [] : [{ link: "model", ...modelWait, held: phase === "paused" }];
 
 	return [...gameDown, ...modelDown];
 }
 
-function limitPart({ limits }: RunStatus, name: SessionLimit): LimitPart {
+function limitPart({ limits }: SessionStatus, name: SessionLimit): LimitPart {
 	const played = limits.counted[name];
 	const value = limits.values[name];
 
@@ -83,7 +83,7 @@ export function linkText(part: LinkPart): string {
 	return part.held ? `${reason}. Calling again after Resume, at ${time} at the earliest.` : `${reason}. Calling again at ${time}.`;
 }
 
-export function summarize(status: RunStatus): StatusSummary {
+export function summarize(status: SessionStatus): StatusSummary {
 	return {
 		connection: status.connection,
 		links: linkParts(status),

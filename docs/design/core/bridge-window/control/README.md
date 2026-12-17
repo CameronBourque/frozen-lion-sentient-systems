@@ -5,6 +5,7 @@ The bridge code that the window and the console share, and the localhost API tha
 | File | Covers |
 | --- | --- |
 | [session.md](session.md) | The bridge session, the game and model links, and the connection, apart from the run's phase |
+| [session-store.md](session-store.md) | The store that holds the session's state and sends the status when it changes |
 | [actions.md](actions.md) | Which calls act now, and the reason for each one that doesn't |
 | [runs.md](runs.md) | How **Start**, **Stop**, and **Quit** start, end, and resume runs |
 | [setup.md](setup.md) | The applied setup that the next start plays, the setup form over the setup module, the API key, and the ChatGPT sign-in |
@@ -15,6 +16,14 @@ The bridge code that the window and the console share, and the localhost API tha
 ## Calls
 
 `src/control/` holds every step that the window and the console share. Neither one starts a run, stops it, or changes a setting except through it. The console's own files are in `src/control/console/`, and the window's in `src/control/window/`.
+
+`createControl` in `src/control/control.ts` creates the [session store](session-store.md) and joins the calls of each part, which each read and set the store:
+
+- `sessionCalls` in `src/control/session.ts`, the [session](session.md) calls and the status.
+- `runCalls` in `src/control/runs.ts`, the [run](runs.md) calls and the core mod's events.
+- `connectionCalls` in `src/control/connection.ts`, the [connection](session.md#connection) calls.
+- `limitsCalls` in `src/control/limits.ts`, the [limits](limits.md) calls.
+- `setupCalls` in `src/control/setup.ts` and `signInCalls` in `src/control/sign-in.ts`, the [setup](setup.md) calls.
 
 The control layer has these calls:
 
@@ -45,7 +54,7 @@ Both set what follows a stop: the run goes idle, or the bridge exits. A `quit()`
 
 Each call that can refuse returns a `ControlResult`, `{ ok: true }` or `{ ok: false, errors: [...] }`, with the action's reason or the values it can't take. A refused setup also names the field each error is about.
 
-It also sends events: each status change. The [feed](../page/feed/README.md) in `src/control/feed.ts` sends the current game's log records at the config file's `logLevel` or quieter.
+It also sends events: each status change, from the [session store](session-store.md). The [feed](../page/feed/README.md) in `src/control/feed.ts` sends the current game's log records at the config file's `logLevel` or quieter.
 
 ## Decisions
 
@@ -54,5 +63,6 @@ It also sends events: each status change. The [feed](../page/feed/README.md) in 
 | A paused run is a phase of its own, not a flag beside `running` | The status line, the keys, and **Start** each read one phase. A paused run can't be started again, and a stop ends it as it ends a run that plays |
 | A stop reads what follows it, idle or the exit, when it ends | `exitAfterStop` and a quit both end in an exit, so one value covers both, and a quit during a stop still counts. A bridge that went idle before it exited printed status lines whose keys no longer did anything |
 | Every call refuses in one shape, `errors` | The window gets each refusal over HTTP, and the console shows it in the log. One shape needs no adapter for each call in either front end |
+| Each part's calls live in that part's file, and `createControl` joins them | A control feature then edits its own file, and its test needs only a store and the calls. With every call in `createControl`, each feature edited it and the one test file that drove every call |
 | One control layer for the window and the console | Two front ends that each drive the bridge drift apart. With one layer, a new setting reaches both, and the tests cover it once |
 | The console's and the window's files each have a subfolder of `src/control/` | Each front end adds several files in this phase. Apart, the shared layer stays easy to find, and a file's folder says which front end it serves |

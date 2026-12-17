@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { createFeed } from "../../../src/control/feed.js";
-import { type ControlContext, createControl } from "../../../src/control/runs.js";
+import { type ControlContext, createControl } from "../../../src/control/control.js";
 import { type ControlHttp, startControlHttp } from "../../../src/control/window/http.js";
 import { Logger } from "../../../src/log.js";
 import { configWithKeys, providersListing } from "../../model/fake-providers.js";

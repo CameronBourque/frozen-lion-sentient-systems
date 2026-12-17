@@ -1,9 +1,9 @@
 // @vitest-environment happy-dom
 
 import { beforeEach, describe, expect, test } from "vitest";
-import type { RunStatus } from "../../../bridge/src/control/runs.js";
+import type { SessionStatus } from "../../../bridge/src/control/session-store.js";
 import { showSidebar } from "../src/sidebar.js";
-import { runStatus } from "../../../bridge/test/control/run-status.js";
+import { sessionStatus } from "../../../bridge/test/control/session-status.js";
 
 let root: HTMLElement;
 
@@ -78,29 +78,29 @@ describe("showSidebar", () => {
 		expect([...frame().querySelectorAll(".frame > h2")].map((heading) => heading.textContent)).toEqual(["First", "Second"]);
 		expect(body.parentElement?.className).toBe("frame");
 
-		setStatus(runStatus({ phase: "idle" }));
+		setStatus(sessionStatus({ phase: "idle" }));
 
 		expect(statuses).toEqual(["First idle", "Second idle"]);
 	});
 
 	test("shows each connection's frames, draws a shared frame once, and passes each status to every frame", () => {
 		const statuses: string[] = [];
-		const frameOf = (title: string) => ({ title, body: [], setStatus: ({ connection }: RunStatus) => statuses.push(`${title} ${connection}`) });
+		const frameOf = (title: string) => ({ title, body: [], setStatus: ({ connection }: SessionStatus) => statuses.push(`${title} ${connection}`) });
 		const [shared, agentOnly, mcpOnly] = [frameOf("Shared"), frameOf("Agent"), frameOf("MCP")];
 		const setStatus = showSidebar(root, { agent: [shared, agentOnly], mcp: [shared, mcpOnly] });
 
 		expect(titles()).toEqual(["Shared", "Agent"]);
 
-		setStatus(runStatus({ connection: "mcp", phase: "idle" }));
+		setStatus(sessionStatus({ connection: "mcp", phase: "idle" }));
 
 		expect(titles()).toEqual(["Shared", "MCP"]);
 		expect(statuses).toEqual(["Shared mcp", "Agent mcp", "MCP mcp"]);
 
-		setStatus(runStatus({ connection: "none", phase: "idle" }));
+		setStatus(sessionStatus({ connection: "none", phase: "idle" }));
 
 		expect(titles()).toEqual(["Shared", "MCP"]);
 
-		setStatus(runStatus({ connection: "agent", phase: "idle" }));
+		setStatus(sessionStatus({ connection: "agent", phase: "idle" }));
 
 		expect(titles()).toEqual(["Shared", "Agent"]);
 		expect(frame().querySelectorAll(".frame")).toHaveLength(3);

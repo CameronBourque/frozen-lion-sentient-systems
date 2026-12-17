@@ -1,10 +1,10 @@
 // @vitest-environment happy-dom
 
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import type { RunStatus } from "../../../bridge/src/control/runs.js";
+import type { SessionStatus } from "../../../bridge/src/control/session-store.js";
 import { setupFrame } from "../src/setup-frame.js";
 import type { SidebarFrame } from "../src/sidebar.js";
-import { runStatus } from "../../../bridge/test/control/run-status.js";
+import { sessionStatus } from "../../../bridge/test/control/session-status.js";
 
 let frame: SidebarFrame;
 let root: HTMLElement;
@@ -22,7 +22,7 @@ const button = (): HTMLButtonElement => root.querySelector("button")!;
 // The rows of the setup, or the sentence in their place.
 const shown = (): string[] => [...root.querySelectorAll(".setup p, .setup dt")].map((part) => part.tagName === "DT" ? `${part.textContent}: ${part.nextElementSibling!.textContent}` : part.textContent);
 
-const show = (changes: Partial<RunStatus>): void => frame.setStatus(runStatus(changes));
+const show = (changes: Partial<SessionStatus>): void => frame.setStatus(sessionStatus(changes));
 
 describe("setupFrame", () => {
 	test("says it isn't set up, with Set up off, until the first status", () => {

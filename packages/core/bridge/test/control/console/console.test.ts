@@ -5,19 +5,19 @@ import { type ConsoleIo, interrupt, printLines, readConsoleKeys, showStatus } fr
 import { createPane } from "../../../src/control/console/pane.js";
 import { actionsFor } from "../../../src/control/actions.js";
 import type { LimitsStatus } from "../../../src/control/limits.js";
-import type { RunPhase, RunStatus } from "../../../src/control/runs.js";
+import type { BridgeSession, RunPhase, SessionStatus } from "../../../src/control/session-store.js";
 import type { ConnectionKind } from "../../../src/config.js";
 import { fakeTerminal } from "../../model/fake-terminal.js";
-import { limitsWith, runStatus } from "../run-status.js";
+import { limitsWith, sessionStatus } from "../session-status.js";
 
 // What the session spent, with no limits.
 function spent(tokensPerSession: number, costPerSession = 0): LimitsStatus {
 	return limitsWith({}, { tokensPerSession, costPerSession });
 }
 
-function printed(statuses: RunStatus[], show = false): string[] {
+function printed(statuses: SessionStatus[], show = false): string[] {
 	const written: string[] = [];
-	let listener: ((status: RunStatus) => void) | undefined;
+	let listener: ((status: SessionStatus) => void) | undefined;
 	const view = showStatus({
 		onStatus: (added) => {
 			listener = added;
@@ -26,7 +26,7 @@ function printed(statuses: RunStatus[], show = false): string[] {
 				listener = undefined;
 			};
 		},
-		status: () => statuses.at(-1) ?? runStatus(),
+		status: () => statuses.at(-1) ?? sessionStatus(),
 	}, (text) => written.push(text));
 
 	statuses.forEach((status) => listener?.(status));
@@ -41,7 +41,7 @@ function printed(statuses: RunStatus[], show = false): string[] {
 	return written;
 }
 
-function lines(status: RunStatus): string[] {
+function lines(status: SessionStatus): string[] {
 	return printed([status])[0].trim().split("\n");
 }
 
@@ -49,11 +49,11 @@ describe("showStatus", () => {
 	test("shows the turns the session played against its turn limit", () => {
 		const limits = limitsWith({ turnsPerSession: 10 }, { turnsPerSession: 7 }, ["turnsPerSession"]);
 
-		expect(lines(runStatus({ limits }))[0]).toBe("Sentient Systems   model-a   running   turn 42   7 of 10 turns");
+		expect(lines(sessionStatus({ limits }))[0]).toBe("Sentient Systems   model-a   running   turn 42   7 of 10 turns");
 	});
 
 	test("leaves out the turns left and the cost with no limit", () => {
-		expect(lines(runStatus({ limits: spent(41200) }))).toEqual([
+		expect(lines(sessionStatus({ limits: spent(41200) }))).toEqual([
 			"Sentient Systems   model-a   running   turn 42",
 			"Session spend: 41,200 tokens",
 			"",
@@ -67,25 +67,25 @@ describe("showStatus", () => {
 		["paused", "[x] Stop   [space] Resume   [l] Limits   [enter] Status   [q] Quit"],
 		["stopping", "[l] Limits   [enter] Status   [q] Quit"],
 	])("offers only the keys that act while %s", (phase, keys) => {
-		expect(lines(runStatus({ phase }))[3]).toBe(keys);
+		expect(lines(sessionStatus({ phase }))[3]).toBe(keys);
 	});
 
 	test("offers the Connection help, the Main menu, Enter, and Quit with MCP", () => {
-		expect(lines(runStatus({ phase: "idle", connection: "mcp" }))[3]).toBe("[h] Connection help   [esc] Main menu   [enter] Status   [q] Quit");
+		expect(lines(sessionStatus({ phase: "idle", connection: "mcp" }))[3]).toBe("[h] Connection help   [esc] Main menu   [enter] Status   [q] Quit");
 	});
 
 	test("offers only Enter while the bridge quits, since no call acts", () => {
-		expect(lines(runStatus({ session: "quitting", phase: "stopping" }))[3]).toBe("[enter] Status");
+		expect(lines(sessionStatus({ session: "quitting", phase: "stopping" }))[3]).toBe("[enter] Status");
 	});
 
 	test("offers a key whose action acts by the status's actions, not the phase", () => {
 		const actions = { ...actionsFor({ session: "ready", connection: "agent", phase: "running", setup: "applied", signIn: { state: "none" } }), limits: { acts: false as const, reason: "test" } };
 
-		expect(lines(runStatus({ actions }))[3]).toBe("[x] Stop   [space] Pause   [enter] Status   [q] Quit");
+		expect(lines(sessionStatus({ actions }))[3]).toBe("[x] Stop   [space] Pause   [enter] Status   [q] Quit");
 	});
 
 	test("offers no Start with no setup applied", () => {
-		expect(lines(runStatus({ phase: "idle", setup: "none", model: undefined, mode: undefined }))).toEqual([
+		expect(lines(sessionStatus({ phase: "idle", setup: "none", model: undefined, mode: undefined }))).toEqual([
 			"Sentient Systems   no model   idle   turn 42",
 			"Session spend: 0 tokens",
 			"",
@@ -94,7 +94,7 @@ describe("showStatus", () => {
 	});
 
 	test("shows a setup that is checked in place of the phase, with no Start or Setup", () => {
-		expect(lines(runStatus({ phase: "idle", setup: "checking" }))).toEqual([
+		expect(lines(sessionStatus({ phase: "idle", setup: "checking" }))).toEqual([
 			"Sentient Systems   model-a   checking setup   turn 42",
 			"Session spend: 0 tokens",
 			"",
@@ -103,28 +103,28 @@ describe("showStatus", () => {
 	});
 
 	test("shows the spend against its limits", () => {
-		const status = runStatus({ limits: limitsWith({ tokensPerSession: 2000000, costPerSession: 5 }, { tokensPerSession: 41200, costPerSession: 0.375 }) });
+		const status = sessionStatus({ limits: limitsWith({ tokensPerSession: 2000000, costPerSession: 5 }, { tokensPerSession: 41200, costPerSession: 0.375 }) });
 
 		expect(lines(status)[1]).toBe("Session spend: 41,200 of 2,000,000 tokens, $0.38 of $5.00");
 	});
 
 	test("marks a spend over its limit", () => {
-		const status = runStatus({ limits: limitsWith({ tokensPerSession: 40000 }, { tokensPerSession: 41200, costPerSession: 0.38 }) });
+		const status = sessionStatus({ limits: limitsWith({ tokensPerSession: 40000 }, { tokensPerSession: 41200, costPerSession: 0.38 }) });
 
 		expect(lines(status)[1]).toBe("Session spend: 41,200 of 40,000 tokens (limit reached), $0.38");
 	});
 
 	test("names the agents with no model, and leaves out an unknown turn", () => {
-		expect(lines(runStatus({ phase: "idle", model: undefined, mode: undefined, turn: undefined }))[0]).toBe("Sentient Systems   no model   idle");
-		expect(lines(runStatus({ phase: "idle", model: undefined, mode: "end-turn-only" }))[0]).toBe("Sentient Systems   end turn only   idle   turn 42");
+		expect(lines(sessionStatus({ phase: "idle", model: undefined, mode: undefined, turn: undefined }))[0]).toBe("Sentient Systems   no model   idle");
+		expect(lines(sessionStatus({ phase: "idle", model: undefined, mode: "end-turn-only" }))[0]).toBe("Sentient Systems   end turn only   idle   turn 42");
 	});
 
 	test("shows a paused run", () => {
-		expect(lines(runStatus({ phase: "paused" }))[0]).toBe("Sentient Systems   model-a   paused   turn 42");
+		expect(lines(sessionStatus({ phase: "paused" }))[0]).toBe("Sentient Systems   model-a   paused   turn 42");
 	});
 
 	test("show prints the status lines again, with no change", () => {
-		const written = printed([runStatus()], true);
+		const written = printed([sessionStatus()], true);
 
 		expect(written).toHaveLength(2);
 		expect(written[1]).toBe(written[0]);
@@ -133,11 +133,11 @@ describe("showStatus", () => {
 	test("prints again only when the phase changes, not on a new turn, a turn count, or a spend", () => {
 		const limits = limitsWith({ turnsPerSession: 10 }, { turnsPerSession: 1 }, ["turnsPerSession"]);
 		const statuses = [
-			runStatus(),
-			runStatus({ turn: 43 }),
-			runStatus({ turn: 43, limits }),
-			runStatus({ limits: spent(100) }),
-			runStatus({ phase: "stopping", limits: spent(100) }),
+			sessionStatus(),
+			sessionStatus({ turn: 43 }),
+			sessionStatus({ turn: 43, limits }),
+			sessionStatus({ limits: spent(100) }),
+			sessionStatus({ phase: "stopping", limits: spent(100) }),
 		];
 
 		expect(printed(statuses)).toEqual([
@@ -148,10 +148,10 @@ describe("showStatus", () => {
 
 	test("prints again when a setup is checked and applied, or the model changes, with the phase unchanged", () => {
 		const statuses = [
-			runStatus({ phase: "idle", setup: "none", model: undefined, mode: undefined }),
-			runStatus({ phase: "idle", setup: "checking", model: undefined, mode: undefined }),
-			runStatus({ phase: "idle" }),
-			runStatus({ phase: "idle", model: { provider: "openai", id: "model-b", effort: "", priced: true } }),
+			sessionStatus({ phase: "idle", setup: "none", model: undefined, mode: undefined }),
+			sessionStatus({ phase: "idle", setup: "checking", model: undefined, mode: undefined }),
+			sessionStatus({ phase: "idle" }),
+			sessionStatus({ phase: "idle", model: { provider: "openai", id: "model-b", effort: "", priced: true } }),
 		];
 
 		expect(printed(statuses).map((text) => text.split("\n")[1])).toEqual([
@@ -163,11 +163,11 @@ describe("showStatus", () => {
 	});
 });
 
-type ScreenState = Pick<RunStatus, "session" | "connection" | "setup">;
+type ScreenState = Pick<SessionStatus, "session" | "connection" | "setup">;
 type FakeScreen = Partial<ScreenState> & { chooses?: ConnectionKind };
 
 // Calls change the status as the control layer's do; Enter ends the help.
-function fakeIo(phase: RunPhase = "running", started: Promise<void> = Promise.resolve(), answer: Promise<number | undefined> = Promise.resolve(0), session: RunStatus["session"] = "ready", { chooses = "agent", ...screen }: FakeScreen = {}): ConsoleIo & { terminal: ReturnType<typeof fakeTerminal> } {
+function fakeIo(phase: RunPhase = "running", started: Promise<void> = Promise.resolve(), answer: Promise<number | undefined> = Promise.resolve(0), session: BridgeSession = "ready", { chooses = "agent", ...screen }: FakeScreen = {}): ConsoleIo & { terminal: ReturnType<typeof fakeTerminal> } {
 	let current = phase;
 	let now: ScreenState = { session, connection: "agent", setup: "applied", ...screen };
 
@@ -192,7 +192,7 @@ function fakeIo(phase: RunPhase = "running", started: Promise<void> = Promise.re
 
 				return { ok: true as const };
 			}),
-			status: () => runStatus({ phase: current, ...now }),
+			status: () => sessionStatus({ phase: current, ...now }),
 			onStatus: () => () => undefined,
 			setLimits: vi.fn(() => ({ ok: true as const })),
 			useConfigValue: vi.fn(),
@@ -441,7 +441,7 @@ describe("readConsoleKeys", () => {
 
 		await press(io, "l");
 		await vi.waitFor(() => expect(io.ask).toHaveBeenCalledOnce());
-		io.control.status = () => runStatus({ phase: "idle" });
+		io.control.status = () => sessionStatus({ phase: "idle" });
 		answer(5);
 		await close(io, reading);
 
@@ -492,7 +492,7 @@ describe("readConsoleKeys", () => {
 		const io = fakeIo("idle");
 		const { reading } = await startReading(io);
 
-		io.control.status = () => runStatus({ phase: "idle", model: undefined, mode: "end-turn-only" });
+		io.control.status = () => sessionStatus({ phase: "idle", model: undefined, mode: "end-turn-only" });
 		await press(io, "e");
 		await close(io, reading);
 

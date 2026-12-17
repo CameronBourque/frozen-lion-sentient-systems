@@ -4,6 +4,8 @@ The bridge session, the game and model links, and the connection in the status, 
 
 The status holds the bridge session and the links apart from the run's phase, because each changes on its own. The game can drop during a run, the model can fail its calls for minutes, and a quit can come in any phase.
 
+`sessionCalls` in `src/control/session.ts` holds `ready()` and follows the game link.
+
 - **Session.** It is `launching` until `ready()`, once the front end attaches. The console is attached before its keys, as the [launch order](../launch.md#order) says, since a setup applies only after that. The window is attached once the control API listens, before the `READY` line. A second `ready()` does nothing.
 - The session is `quitting` from a `quit()`, and from the start of a stop that exits the bridge. It never goes back to `ready`.
 - **Game link.** It is `connected` between the tuner client's handshake and the next disconnect, from the client's `connected` and `disconnected` events, and `disconnected` the rest of the time.
@@ -27,6 +29,8 @@ It has the provider's `reason` and `nextCall`, the ISO time the call goes out. I
 
 The connection says who plays the turns: `agent`, the built-in agent, or `mcp`, an MCP client that the user prompts. It is `none` while the **Main menu** asks.
 
+`connectionCalls` in `src/control/connection.ts` holds the calls that switch it, and starts and closes the MCP server with each switch.
+
 - `connect(kind, { save })` and `toMainMenu()` return `{ ok: true }`, or the action's reason in `errors`, as each [call that refuses](README.md#calls) does. A choice of the connection that is already chosen changes nothing. Each switch logs `connection` with the new value.
 - **Saved.** With `save`, a switch writes the connection to the config file's [`connection`](../../bridge/settings.md) setting, keeping its comments. The front ends' choices save, and the launch's don't, so `--end-turn-only` saves nothing. `toMainMenu()` saves nothing, so the saved connection is the last one chosen.
 
@@ -39,7 +43,7 @@ The connection says who plays the turns: `agent`, the built-in agent, or `mcp`, 
 
 ### MCP server state
 
-`mcpServer` in the status says whether the [MCP server](../../mcp-server/transports.md) serves over HTTP. `mcpServer(port, toolContext, onChange)` in `src/control/mcp-server.ts` starts and closes it, for the local player.
+`mcpServer` in the status says whether the [MCP server](../../mcp-server/transports.md) serves over HTTP. `mcpServer(port, toolContext, onChange)` in `src/control/mcp-server.ts` starts and closes it, for the local player, and passes each state it reaches to `onChange`, which sets it in the [session store](session-store.md).
 
 - It is `off` until the connection becomes `mcp`, then `starting`, then `serving` with the `url` and the [MCP configurations](../../mcp-server/configuration.md), or `failed` with the `reason`, such as a taken port.
 - It goes back to `off` when the connection leaves `mcp`, and the server closes. The bridge closes it before it exits, so no request is cut off mid-reply.

@@ -1,7 +1,7 @@
 // Feed: docs/design/core/bridge-window/page/feed/frame.md
 
 import { FEED_LIST_NAMES, FEED_LISTS, FEED_SIZE, type FeedEntry, type FeedListName, type FeedLists, type FeedPage, feedListOf, type RecordCursor } from "../../../bridge/src/control/feed-lists.js";
-import type { RunStatus } from "../../../bridge/src/control/runs.js";
+import type { SessionStatus } from "../../../bridge/src/control/session-store.js";
 import type { LogEventFields } from "../../../bridge/src/log-events.js";
 import { LOG_LEVELS, type LogLevel, writesLevel } from "../../../bridge/src/log-levels.js";
 import type { LogRecord } from "../../../bridge/src/log.js";
@@ -15,7 +15,7 @@ type NoteEvent = typeof FEED_LISTS.notes.events[number];
 export interface FeedView {
 	replace(lists: FeedLists): void;
 	add(entry: FeedEntry): void;
-	setStatus(status: RunStatus): void;
+	setStatus(status: SessionStatus): void;
 }
 
 function textElement(document: Document, tag: string, className: string, text: string): HTMLElement {

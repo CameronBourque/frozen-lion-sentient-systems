@@ -2,19 +2,8 @@
 
 import { expect, test, vi } from "vitest";
 import { type McpServerState, type StartMcp, mcpServer } from "../../src/control/mcp-server.js";
-import { Logger } from "../../src/log.js";
-import type { ToolContext } from "../../src/mcp/context.js";
-import { mcpConfigurations } from "../../src/mcp/configuration.js";
 import type { McpHttpResult } from "../../src/mcp/http.js";
-import type { TunerClient } from "../../src/tuner/client.js";
-
-const URL = "http://127.0.0.1:3000/mcp";
-const SERVING: McpServerState = { state: "serving", url: URL, configurations: mcpConfigurations(URL) };
-
-// No test here calls a tool, so the context needs no game.
-function toolContext(): ToolContext {
-	return { client: {} as TunerClient, player: () => Promise.resolve({ ok: false, error: "No game" }), memory: () => "", logger: new Logger("error") };
-}
+import { MCP_URL, SERVING, toolContext } from "./fake-mcp.js";
 
 // A server whose start answers with served, and the states it went through.
 function server(served: () => Promise<McpHttpResult>) {
@@ -22,12 +11,12 @@ function server(served: () => Promise<McpHttpResult>) {
 	const startMcp = vi.fn<StartMcp>(() => served());
 	const context = toolContext();
 	const states: McpServerState[] = [];
-	const made = mcpServer(3000, context, () => states.push(made.state()), startMcp);
+	const made = mcpServer(3000, context, (state) => states.push(state), startMcp);
 
 	return { made, startMcp, close, states, context };
 }
 
-const serving = (close: () => Promise<void>): Promise<McpHttpResult> => Promise.resolve({ ok: true, http: { url: URL, close } });
+const serving = (close: () => Promise<void>): Promise<McpHttpResult> => Promise.resolve({ ok: true, http: { url: MCP_URL, close } });
 
 test("starts on the port, then serves at its URL, and a close closes it", async () => {
 	const { made, startMcp, close, states } = server(() => serving(close));
@@ -70,7 +59,7 @@ test("a switch away and back before the start runs starts once", async () => {
 test("a close while the server starts closes it once it listens, and keeps it off", async () => {
 	let listen: (() => void) | undefined;
 	const { made, startMcp, close, states } = server(() => new Promise((done) => {
-		listen = () => done({ ok: true, http: { url: URL, close } });
+		listen = () => done({ ok: true, http: { url: MCP_URL, close } });
 	}));
 
 	const starting = made.start();

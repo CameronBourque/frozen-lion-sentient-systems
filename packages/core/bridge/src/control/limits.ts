@@ -4,8 +4,11 @@ import { z } from "zod";
 import { SPEND_LIMIT_NAMES, type Spend, noSpend } from "../agents/spend.js";
 import { LIMITS, type Limits } from "../config.js";
 import { describeIssues } from "../errors.js";
+import { saveLimits } from "../load-config.js";
+import type { Logger } from "../log.js";
 import { UNSET, reachesLimit } from "../unset.js";
 import type { ControlResult } from "./actions.js";
+import type { SessionStore } from "./session-store.js";
 
 export const LIMIT_NAMES = ["turnsPerSession", ...SPEND_LIMIT_NAMES] as const;
 
@@ -32,6 +35,18 @@ export interface SessionLimits {
 	turnEnded: () => string | undefined;
 	reached: () => string | undefined;
 	status: () => LimitsStatus;
+}
+
+export interface LimitsContext {
+	store: SessionStore;
+	limits: SessionLimits;
+	path: string;
+	logger: Pick<Logger, "warn">;
+}
+
+export interface LimitsCalls {
+	setLimits: (changes: LimitChanges, options: { save: boolean }) => ControlResult;
+	useConfigValue: (name: LimitName) => void;
 }
 
 // Nested under limits, so a refused value gets the config file's message.
@@ -124,4 +139,48 @@ export function sessionLimits(launched: Limits): SessionLimits {
 	});
 
 	return { limits, spend, setLimits, saved, useConfigValue, turnEnded, reached, status };
+}
+
+export function limitsCalls({ store, limits, path, logger }: LimitsContext): LimitsCalls {
+	const apply = (change: () => ControlResult): ControlResult => {
+		const action = store.status().actions.limits;
+		const result = action.acts ? change() : { ok: false as const, errors: [action.reason] };
+
+		if (result.ok) {
+			store.refresh();
+		}
+
+		return result;
+	};
+
+	// A save that fails still applies the values, for this session only.
+	const save = (changes: LimitChanges): void => {
+		const error = saveLimits(path, changes);
+
+		if (error === undefined) {
+			limits.saved(changes);
+		} else {
+			logger.warn("limits_warning", error);
+		}
+	};
+
+	const setLimits: LimitsCalls["setLimits"] = (changes, options) => apply(() => {
+		const result = limits.setLimits(changes);
+
+		if (result.ok && options.save) {
+			save(changes);
+		}
+
+		return result;
+	});
+
+	const useConfigValue = (name: LimitName): void => {
+		apply(() => {
+			limits.useConfigValue(name);
+
+			return { ok: true };
+		});
+	};
+
+	return { setLimits, useConfigValue };
 }

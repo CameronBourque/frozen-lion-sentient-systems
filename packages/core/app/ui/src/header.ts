@@ -2,7 +2,7 @@
 
 import { SESSION_AMOUNTS } from "../../../bridge/src/control/amounts.js";
 import type { SessionLimit } from "../../../bridge/src/control/limits.js";
-import type { RunStatus } from "../../../bridge/src/control/runs.js";
+import type { SessionStatus } from "../../../bridge/src/control/session-store.js";
 import { type LimitPart, type LinkPart, type StatusSummary, linkText, summarize } from "../../../bridge/src/control/status-summary.js";
 
 interface HeaderElements {
@@ -76,7 +76,7 @@ function showLinks(list: HTMLElement, links: LinkPart[]): void {
 	}));
 }
 
-export function showHeader({ fields, links }: HeaderElements, status: RunStatus): void {
+export function showHeader({ fields, links }: HeaderElements, status: SessionStatus): void {
 	const summary = summarize(status);
 
 	fields.replaceChildren(...headerFields(summary).map((field) => fieldElement(fields.ownerDocument, field)));

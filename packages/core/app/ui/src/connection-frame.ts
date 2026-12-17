@@ -1,6 +1,6 @@
 // Connection frame: docs/design/core/bridge-window/page/frames.md
 
-import type { RunStatus } from "../../../bridge/src/control/runs.js";
+import type { SessionStatus } from "../../../bridge/src/control/session-store.js";
 import { CONNECTIONS } from "../../../bridge/src/control/connections.js";
 import { actionButton } from "./action-button.js";
 import { type BridgeRequest, post } from "./bridge.js";
@@ -33,7 +33,7 @@ export function connectionFrame(document: Document, request: BridgeRequest): Sid
 	return {
 		title: "Connection",
 		body: [name, about, buttons, refusal],
-		setStatus: ({ connection, actions }: RunStatus) => {
+		setStatus: ({ connection, actions }: SessionStatus) => {
 			refusal.textContent = "";
 
 			if (connection === "none") {

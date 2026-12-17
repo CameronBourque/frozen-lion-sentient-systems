@@ -8,7 +8,7 @@ The window and the console set the same limits through `setLimits` in the [contr
 
 The window shows them in the [sidebar's **Limits** frame](../page/frames.md#limits-frame), with the session's spend.
 
-`sessionLimits` in `src/control/limits.ts` holds the overrides and the session's counts. The agent loop reads the limits through it.
+`sessionLimits` in `src/control/limits.ts` holds the overrides and the session's counts. The agent loop reads the limits through it. `limitsCalls` in the same file holds `setLimits` and `useConfigValue`, which check the `limits` action, save, and send the status.
 
 - **Overrides.** A limit you set is an override held in memory, unless you [save](#save) it. It lasts until the bridge exits, across runs, and the next start of the bridge reads the config file's values again.
 - **Reset.** Each limit with an override is marked as set for this session, and a reset removes the override: **Use config value** in the console, or **Reset to default** in the window.

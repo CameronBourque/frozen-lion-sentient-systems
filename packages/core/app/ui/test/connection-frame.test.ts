@@ -1,11 +1,11 @@
 // @vitest-environment happy-dom
 
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import type { RunStatus } from "../../../bridge/src/control/runs.js";
+import type { SessionStatus } from "../../../bridge/src/control/session-store.js";
 import type { BridgeRequest } from "../src/bridge.js";
 import { connectionFrame } from "../src/connection-frame.js";
 import type { SidebarFrame } from "../src/sidebar.js";
-import { runStatus } from "../../../bridge/test/control/run-status.js";
+import { sessionStatus } from "../../../bridge/test/control/session-status.js";
 
 // A request function that answers each call with the response.
 const answering = (response: () => Response) => vi.fn<BridgeRequest>(() => Promise.resolve(response()));
@@ -34,7 +34,7 @@ const refusal = (): string => root.querySelector(".refusal")!.textContent;
 // The connection's name, and each button with the reason it is off.
 const shown = (): string[] => [root.querySelector(".connection-name")!.textContent, ...buttons().map((shownButton) => (shownButton.disabled ? `${shownButton.textContent} (off: ${shownButton.title})` : shownButton.textContent))];
 
-const show = (changes: Partial<RunStatus>): void => frame.setStatus(runStatus(changes));
+const show = (changes: Partial<SessionStatus>): void => frame.setStatus(sessionStatus(changes));
 
 describe("connectionFrame", () => {
 	test("names no connection, with the button off, until a connection is chosen", () => {

@@ -3,7 +3,7 @@
 import { createInterface } from "node:readline";
 import type { Readable } from "node:stream";
 import type { Logger } from "../../log.js";
-import type { Control } from "../runs.js";
+import type { Control } from "../control.js";
 
 export function readAppInput(input: Readable, control: Pick<Control, "quit">, logger: Logger): void {
 	const lines = createInterface({ input });

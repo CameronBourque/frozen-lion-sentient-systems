@@ -3,7 +3,7 @@
 import type { Config, ConnectionKind } from "../../config.js";
 import type { Ask } from "../../model/menu.js";
 import { CONNECTIONS } from "../connections.js";
-import type { Control } from "../runs.js";
+import type { Control } from "../control.js";
 
 export interface MainMenuIo {
 	control: Pick<Control, "connect">;

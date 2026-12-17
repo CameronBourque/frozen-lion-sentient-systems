@@ -16,7 +16,7 @@ import { frontEnd } from "./control/front-end.js";
 import { launch } from "./control/launch.js";
 import { type ControlHttp, startControlHttp } from "./control/window/http.js";
 import { readAppInput } from "./control/window/stdin.js";
-import { createControl } from "./control/runs.js";
+import { createControl } from "./control/control.js";
 import { createFeed } from "./control/feed.js";
 import { pickSetup, pickerIo } from "./control/console/pick-setup.js";
 import { firstMcpChoice } from "./control/mcp-choice.js";

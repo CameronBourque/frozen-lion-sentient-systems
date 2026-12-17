@@ -1,7 +1,7 @@
 // MCP frame: docs/design/core/bridge-window/page/frames.md
 
 import { chosenIn, firstMcpChoice, mcpStateNote } from "../../../bridge/src/control/mcp-choice.js";
-import type { RunStatus } from "../../../bridge/src/control/runs.js";
+import type { SessionStatus } from "../../../bridge/src/control/session-store.js";
 import type { McpConfiguration } from "../../../bridge/src/mcp/configuration.js";
 import type { SidebarFrame } from "./sidebar.js";
 
@@ -81,7 +81,7 @@ export function mcpFrame(document: Document, copy: Copy = (text) => navigator.cl
 	return {
 		title: "MCP connection help",
 		body: [note, view],
-		setStatus: ({ mcpServer }: RunStatus) => {
+		setStatus: ({ mcpServer }: SessionStatus) => {
 			note.textContent = mcpStateNote(mcpServer);
 			note.hidden = mcpServer.state === "serving";
 			view.hidden = mcpServer.state !== "serving";

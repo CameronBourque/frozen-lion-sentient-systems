@@ -4,7 +4,7 @@ import { describe, expect, test, vi } from "vitest";
 import { DEFAULT_LIMITS } from "../../../src/config.js";
 import { type LimitChanges, sessionLimits } from "../../../src/control/limits.js";
 import { openLimits } from "../../../src/control/console/limits-menu.js";
-import type { RunStatus } from "../../../src/control/runs.js";
+import type { SessionStatus } from "../../../src/control/session-store.js";
 import type { Ask, AskText, TextAnswer } from "../../../src/model/menu.js";
 
 const BACK = 5;
@@ -23,7 +23,7 @@ function menuIo(rows: (number | undefined)[], texts: TextAnswer[] = [], priced =
 	return {
 		session,
 		control: {
-			status: () => ({ limits: session.status(), model: { provider: "openai", id: "model-a", effort: "", priced } }) as RunStatus,
+			status: () => ({ limits: session.status(), model: { provider: "openai", id: "model-a", effort: "", priced } }) as SessionStatus,
 			setLimits: vi.fn((changes: LimitChanges, { save }: { save: boolean }) => {
 				const result = session.setLimits(changes);
 

@@ -10,13 +10,13 @@ import { type ControlCalls, type ControlEvent, type ControlHttp, startControlHtt
 import { type Feed, createFeed } from "../../../src/control/feed.js";
 import { sessionLimits } from "../../../src/control/limits.js";
 import { actionsFor } from "../../../src/control/actions.js";
-import type { RunStatus } from "../../../src/control/runs.js";
+import type { SessionStatus } from "../../../src/control/session-store.js";
 import { Logger } from "../../../src/log.js";
 import { type Reply, callControl } from "./control-client.js";
 import type { ModelOptions, RunModeOption, SignInOption } from "../../../src/model/setup.js";
 
 const TOKEN = "0123456789abcdef0123456789abcdef";
-const STATUS: RunStatus = {
+const STATUS: SessionStatus = {
 	session: "ready",
 	game: "connected",
 	modelWait: undefined,
@@ -42,12 +42,12 @@ const SIGN_IN_OPTIONS: SignInOption[] = [{ choice: "plan", label: "Claude plan",
 const MODEL_OPTIONS: ModelOptions = { ok: false, error: "No API key for openai", warnings: [] };
 const CHOICE = { mode: "api-key", provider: "openai", id: "model-a", effort: "low" } as const;
 
-type FakeControl = ControlCalls & { statusListeners: Set<(status: RunStatus) => void> };
+type FakeControl = ControlCalls & { statusListeners: Set<(status: SessionStatus) => void> };
 
 // Real limits; google has no plan; another provider's sign-in never ends.
 function fakeControl(): FakeControl {
 	const limits = sessionLimits(DEFAULT_LIMITS);
-	const statusListeners = new Set<(status: RunStatus) => void>();
+	const statusListeners = new Set<(status: SessionStatus) => void>();
 	let signingIn = false;
 
 	return {

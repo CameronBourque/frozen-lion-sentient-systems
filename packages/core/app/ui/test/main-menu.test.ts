@@ -3,7 +3,7 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import type { BridgeRequest } from "../src/bridge.js";
 import { showMainMenu } from "../src/main-menu.js";
-import { runStatus } from "../../../bridge/test/control/run-status.js";
+import { sessionStatus } from "../../../bridge/test/control/session-status.js";
 
 let root: HTMLElement;
 
@@ -35,11 +35,11 @@ describe("showMainMenu", () => {
 	test("turns the connection buttons on or off by the connect action, with its reason", () => {
 		const update = showMainMenu(root, answering(() => new Response("{}")), quitting());
 
-		update(runStatus({ connection: "none", phase: "idle" }));
+		update(sessionStatus({ connection: "none", phase: "idle" }));
 
 		expect(shown()).toEqual(["Built-in agent", "MCP", "Quit"]);
 
-		update(runStatus({ connection: "none", phase: "idle", setup: "checking" }));
+		update(sessionStatus({ connection: "none", phase: "idle", setup: "checking" }));
 
 		expect(shown()).toEqual(["Built-in agent (off: A setup is being checked)", "MCP (off: A setup is being checked)", "Quit"]);
 	});
@@ -48,7 +48,7 @@ describe("showMainMenu", () => {
 		const request = answering(() => new Response("{}"));
 		const update = showMainMenu(root, request, quitting());
 
-		update(runStatus({ connection: "none", phase: "idle" }));
+		update(sessionStatus({ connection: "none", phase: "idle" }));
 		button("MCP").click();
 
 		await vi.waitFor(() => expect(request).toHaveBeenCalledWith("/connection", expect.objectContaining({ method: "POST", body: JSON.stringify({ kind: "mcp" }) })));
@@ -62,12 +62,12 @@ describe("showMainMenu", () => {
 	test("shows the errors of a refused choice until the next status", async () => {
 		const update = showMainMenu(root, answering(() => Response.json({ errors: ["A sign-in waits"] }, { status: 400 })), quitting());
 
-		update(runStatus({ connection: "none", phase: "idle" }));
+		update(sessionStatus({ connection: "none", phase: "idle" }));
 		button("Built-in agent").click();
 
 		await vi.waitFor(() => expect(refusal()).toBe("A sign-in waits"));
 
-		update(runStatus({ connection: "none", phase: "idle" }));
+		update(sessionStatus({ connection: "none", phase: "idle" }));
 
 		expect(refusal()).toBe("");
 	});
@@ -75,7 +75,7 @@ describe("showMainMenu", () => {
 	test("turns Quit on or off by the quit action, with its reason", () => {
 		const update = showMainMenu(root, answering(() => new Response("{}")), quitting());
 
-		update(runStatus({ session: "quitting", connection: "none", phase: "idle" }));
+		update(sessionStatus({ session: "quitting", connection: "none", phase: "idle" }));
 
 		expect(button("Quit").disabled).toBe(true);
 		expect(button("Quit").title).toBe("The bridge is quitting");
@@ -85,7 +85,7 @@ describe("showMainMenu", () => {
 		const quit = vi.fn(() => Promise.resolve(["Couldn't quit: no app"]));
 		const update = showMainMenu(root, answering(() => new Response("{}")), quit);
 
-		update(runStatus({ connection: "none", phase: "idle" }));
+		update(sessionStatus({ connection: "none", phase: "idle" }));
 		button("Quit").click();
 
 		await vi.waitFor(() => expect(refusal()).toBe("Couldn't quit: no app"));

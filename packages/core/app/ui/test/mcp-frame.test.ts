@@ -5,7 +5,7 @@ import type { McpServerState } from "../../../bridge/src/control/mcp-server.js";
 import { mcpConfigurations } from "../../../bridge/src/mcp/configuration.js";
 import { mcpFrame } from "../src/mcp-frame.js";
 import type { SidebarFrame } from "../src/sidebar.js";
-import { runStatus } from "../../../bridge/test/control/run-status.js";
+import { sessionStatus } from "../../../bridge/test/control/session-status.js";
 
 const URL = "http://127.0.0.1:4320/mcp";
 const SERVING: McpServerState = { state: "serving", url: URL, configurations: mcpConfigurations(URL) };
@@ -22,7 +22,7 @@ beforeEach(() => {
 	document.body.replaceChildren(root);
 });
 
-const show = (mcpServer: McpServerState): void => frame.setStatus(runStatus({ connection: "mcp", phase: "idle", mcpServer }));
+const show = (mcpServer: McpServerState): void => frame.setStatus(sessionStatus({ connection: "mcp", phase: "idle", mcpServer }));
 
 const note = (): string => root.querySelector<HTMLElement>(".frame-note")!.textContent;
 

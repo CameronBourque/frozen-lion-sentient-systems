@@ -2,7 +2,9 @@
 
 import { describe, expect, test, vi } from "vitest";
 import { type ModelSetting, NO_PRICE } from "../../src/config.js";
-import type { ApplySetupResult, Connection, Control, RunStatus } from "../../src/control/runs.js";
+import type { Control } from "../../src/control/control.js";
+import type { Connection, SessionStatus } from "../../src/control/session-store.js";
+import type { ApplySetupResult } from "../../src/control/setup.js";
 import { applySavedSetup } from "../../src/control/setup-at-launch.js";
 import { Logger } from "../../src/log.js";
 import { configWithKeys } from "../model/fake-providers.js";
@@ -14,7 +16,7 @@ describe("applySavedSetup", () => {
 
 	// The test calls the status listeners with each connection.
 	function saved(applied: ApplySetupResult, atLaunch: Connection = "none") {
-		const listeners = new Set<(status: RunStatus) => void>();
+		const listeners = new Set<(status: SessionStatus) => void>();
 		const onStatus = vi.fn<Control["onStatus"]>((listener) => {
 			listeners.add(listener);
 
@@ -23,8 +25,8 @@ describe("applySavedSetup", () => {
 		const applySetup = vi.fn<Control["applySetup"]>(() => Promise.resolve(applied));
 		const logger = new Logger("error");
 		const warn = vi.spyOn(logger, "warn");
-		const choose = (connection: Connection): void => listeners.forEach((listener) => listener({ connection } as RunStatus));
-		const status = (): RunStatus => ({ connection: atLaunch }) as RunStatus;
+		const choose = (connection: Connection): void => listeners.forEach((listener) => listener({ connection } as SessionStatus));
+		const status = (): SessionStatus => ({ connection: atLaunch }) as SessionStatus;
 
 		return { control: { status, onStatus, applySetup }, logger, warn, choose, listeners };
 	}
