@@ -52,6 +52,16 @@ If the saved run mode is API key and no provider has a key, the bridge warns and
 
 Agent slots, personalities, and sweat levels aren't in the file, because they come from the [setup screen](../../agents/slot-type.md) and save with the game. The key never goes into a game setup parameter, because saves and multiplayer games share those.
 
+## Settings store
+
+`settingsStore` in `src/settings.ts` holds the config in memory and the file it came from, and `startConfig` returns it as `settings`. Its `config` is the object the rest of the bridge reads, and the store changes it in place, so every holder reads the new value.
+
+`set(key, change)` merges `change` into one top-level setting in memory, such as `limits` or `providers`, and checks the whole config against the schema. A bad value returns an error for each field, such as `limits.turnsPerSession: ...`, and changes nothing.
+
+`save(key, change)` sets the value, then writes only the fields in `change` to the file, one at a time, so the comments stay. A save that can't write returns a warning and keeps the value for the session.
+
+Callers move to the store one at a time, as [tech-debt/settings-store.md](../../../tech-debt/settings-store.md) plans.
+
 ## Decisions
 
 | Decision | Reason |
@@ -67,4 +77,7 @@ Agent slots, personalities, and sweat levels aren't in the file, because they co
 | A migrated config file is written back | A later save, such as the picker's model, writes the current keys, and a file left at the old version would then hold old and new names together. A file that can't be written still loads, so a read-only file costs only a warning |
 | A blank key comes from an environment variable, and a key in the file wins | A key in the environment stays out of the file, which users may share or show. A key in the file is the one the user chose for the bridge |
 | A missing config file gets an example that loads, and an empty key only warns | The example shows every field, and is a config with empty keys, which the bridge runs on. Both front ends take a key in the setup, so an exit would only send the user to a file. MCP needs no key |
+| One store owns the config in memory and writes the file, keyed by top-level setting | A new saved setting is a schema field and one `save` call, and memory and file can't drift apart |
+| `save` writes only the fields it is given | An API key from the environment, which is in memory, never reaches the file. Fields left out keep their comments and values |
+| A save that can't write keeps the value for the session | The user's choice holds until the bridge exits, and the warning says it won't hold after |
 | An example that can't be written loads from memory | A folder the user can't write to still starts the bridge, which says why each save fails, so a first install never stops at a crash |

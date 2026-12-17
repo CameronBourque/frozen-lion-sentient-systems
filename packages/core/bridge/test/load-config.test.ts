@@ -53,12 +53,21 @@ describe("startConfig", () => {
 			ok: true,
 			config: { schemaVersion: 2, logLevel: "decisions", providers: {}, model: NO_MODEL, keepPlanSignIn: "", connection: "", mcpPort: DEFAULT_MCP_PORT, journalEntries: DEFAULT_JOURNAL_ENTRIES, limits: DEFAULT_LIMITS },
 			path: path.join(folder, CONFIG_NAME),
+			settings: expect.anything() as unknown,
 			endTurnOnly: false,
 			window: false,
 			plain: false,
 			warnings: [expect.stringContaining("No provider has an API key") as unknown],
 			environmentKeys: [],
 		});
+	});
+
+	test("returns a settings store that holds the config it returns", () => {
+		fs.writeFileSync(path.join(folder, CONFIG_NAME), "schemaVersion: 2");
+
+		const started = start();
+
+		expect(started.ok && started.settings.config).toBe(started.ok && started.config);
 	});
 
 	test("takes a blank key from the environment, with no warning", () => {

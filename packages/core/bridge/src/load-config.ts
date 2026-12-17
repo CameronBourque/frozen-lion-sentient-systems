@@ -9,6 +9,7 @@ import { replaceFile } from "./files/replace-file.js";
 import { DEFAULT_LOG_LEVEL } from "./log.js";
 import { LOG_LEVELS } from "./log-levels.js";
 import { RUN_MODE_NAMES } from "./model/run-modes.js";
+import { type Settings, editConfig, settingsStore } from "./settings.js";
 import { UNSET } from "./unset.js";
 
 const CONFIG_NAME = "sentient-systems.yaml";
@@ -170,16 +171,6 @@ function loadConfig(file: string): LoadResult {
 	return { result: "loaded", config: parsed.config, warning: written ?? (migrated === text ? undefined : writeMigrated(file, migrated)) };
 }
 
-function editConfig(file: string, edit: (text: string) => string): string | undefined {
-	try {
-		replaceFile(file, edit(fs.readFileSync(file, "utf8")));
-
-		return undefined;
-	} catch (error) {
-		return (error as Error).message;
-	}
-}
-
 export function saveModel(file: string, model: ModelSetting): string | undefined {
 	const error = editConfig(file, (text) => withModel(text, model));
 
@@ -219,7 +210,7 @@ function keyWarning(config: Config, file: string): string | undefined {
 }
 
 export type StartResult =
-	| { ok: true; config: Config; path: string; endTurnOnly: boolean; window: boolean; plain: boolean; warnings: string[]; environmentKeys: Provider[] }
+	| { ok: true; config: Config; path: string; settings: Settings; endTurnOnly: boolean; window: boolean; plain: boolean; warnings: string[]; environmentKeys: Provider[] }
 	| { ok: false; error: string };
 
 // --end-turn-only is for dev checks, so the help text leaves it out.
@@ -244,5 +235,5 @@ export function startConfig(runtime: Runtime): StartResult {
 		found.endTurnOnly ? undefined : keyWarning(config, found.path),
 	].filter((warning) => warning !== undefined);
 
-	return { ok: true, config, path: found.path, endTurnOnly: found.endTurnOnly, window: found.window, plain: found.plain, warnings, environmentKeys: providers };
+	return { ok: true, config, path: found.path, settings: settingsStore(config, found.path), endTurnOnly: found.endTurnOnly, window: found.window, plain: found.plain, warnings, environmentKeys: providers };
 }
