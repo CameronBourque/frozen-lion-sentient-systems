@@ -1,6 +1,4 @@
--- The victories. Fakes which victories are enabled or winnable and a player's
--- progress toward each, with the extra fields that each victory and Gathering
--- Storm read.
+-- Fakes enabled victories and each player's progress.
 
 return function(env, world, ctx)
 	local disabled, unwinnable = world.disabledVictories or {}, world.unwinnable or {}
@@ -23,13 +21,10 @@ return function(env, world, ctx)
 		end
 	end
 
-	-- The Spaceport has a row, with a hash, that the build queue's lists of
-	-- districts skip as one it doesn't know.
+	-- The build queue's district lists skip it as unknown.
 	ctx.AddRow("Districts", "DistrictType", "DISTRICT_SPACEPORT")
 	env.GameInfo.Districts["DISTRICT_SPACEPORT"].Hash = ctx.NextHash(3000000, "DISTRICT_SPACEPORT")
 
-	-- The game's science projects have rows, without a prerequisite tech unless
-	-- a city's project says so.
 	for _, project in ipairs({
 		"PROJECT_LAUNCH_EARTH_SATELLITE",
 		"PROJECT_LAUNCH_MOON_LANDING",
@@ -43,8 +38,7 @@ return function(env, world, ctx)
 		env.GameInfo.Projects[project].Hash = ctx.NextHash(3000000, project)
 	end
 
-	-- A city's build queue answers a science project it doesn't list with a
-	-- cost of 1 and progress of 0.
+	-- An unlisted science project costs 1 with 0 progress.
 	ctx.OnCity(function(city, data, ownerID)
 		local GetBuildQueue = city.GetBuildQueue
 
@@ -140,8 +134,6 @@ return function(env, world, ctx)
 			return religion
 		end
 
-		-- The player's districts that the science victory looks at: the
-		-- Spaceport it has, if any.
 		function player.GetDistricts()
 			local districts = GetDistricts()
 

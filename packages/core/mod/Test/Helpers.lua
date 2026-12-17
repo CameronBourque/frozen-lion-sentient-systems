@@ -1,8 +1,5 @@
--- Helpers that many of the Lua tests share.
-
 local Helpers = {}
 
--- Returns a shallow copy of the table, with the changes on top.
 function Helpers.With(original, changes)
 	local copy = {}
 
@@ -17,8 +14,7 @@ function Helpers.With(original, changes)
 	return copy
 end
 
--- Returns a table of events in which each event records its handlers, so a
--- test can fire it.
+-- Each event records its handlers, so a test can fire it.
 function Helpers.EventTable()
 	return setmetatable({}, {
 		__index = function(events, name)
@@ -35,25 +31,22 @@ function Helpers.EventTable()
 	})
 end
 
--- Runs each handler of the event in the table with the arguments.
 function Helpers.Fire(events, name, ...)
 	for _, handler in ipairs(events[name].handlers) do
 		handler(...)
 	end
 end
 
--- Returns the JSON of an action that failed for the reason.
 function Helpers.Failed(reason)
 	return "{\"ok\":false,\"reason\":\"" .. reason .. "\"}"
 end
 
--- Returns an action's JSON without its watch, whose token counts up in each
--- test's game.
+-- The watch token counts up in each test's game.
 function Helpers.Unwatched(json)
 	return (json:gsub(",\"watch\":%b{}", ""))
 end
 
--- Returns the entry of a player in a list of entries, or the unmet one for nil.
+-- The unmet one for nil.
 function Helpers.Entry(json, id)
 	for entry in json:gmatch("%b{}") do
 		if id == nil and entry:find("\"unmet\":true", 1, true) then
@@ -64,7 +57,6 @@ function Helpers.Entry(json, id)
 	end
 end
 
--- The text of the Civilopedia world below.
 Helpers.CIVILOPEDIA_TEXT = {
 	LOC_CONCEPTS = "Concepts",
 	LOC_UNITS = "Units",
@@ -80,9 +72,7 @@ Helpers.CIVILOPEDIA_TEXT = {
 	LOC_UNIT_SKIRMISHER_DESCRIPTION = "Recon unit that guards settler escorts on the move.",
 }
 
--- Returns a Civilopedia with two Concepts pages, two units from a query, and
--- a leader from a query whose section the Civilopedia doesn't have, with the
--- changes on top.
+-- Two Concepts pages, two queried units, and an unlisted leader.
 function Helpers.Civilopedia(changes)
 	return Helpers.With({
 		sections = {

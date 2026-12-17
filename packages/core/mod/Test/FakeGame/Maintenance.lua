@@ -1,6 +1,4 @@
--- Upkeep. Fakes the upkeep of districts, buildings, and units. It runs after
--- the features that add rows, because it gives each of their rows a Maintenance
--- and a Name.
+-- Fakes upkeep; runs after the features that add the rows it names.
 
 return function(env, world, ctx)
 	local hashes, wonderTypes = ctx.hashes, ctx.wonderTypes

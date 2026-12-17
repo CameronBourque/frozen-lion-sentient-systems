@@ -1,5 +1,4 @@
--- Deals. Fakes a player's gold and resource deals, with one entry for each item
--- of a deal.
+-- Fakes gold and resource deals, one entry per item.
 
 return function(env, world, ctx)
 	local indexes = ctx.indexes

@@ -2,8 +2,6 @@ local FakeGame = require("FakeGame")
 local Game = require("Game")
 local Helpers = require("Helpers")
 
--- Returns an environment with the search script loaded into a fake game with
--- the Civilopedia's changes and the extra text.
 local function Load(changes, text)
 	local env = Game.new()
 

@@ -32,8 +32,7 @@ before_each(function()
 	Game.run(env, "Scripts/SentientSystemsCore_Popups.lua")
 end)
 
--- Shows the popups named, in the popup queue, each with a Close button that
--- records its press.
+-- Each popup's Close button records its press.
 local function ShowLocked(...)
 	local controls = {}
 

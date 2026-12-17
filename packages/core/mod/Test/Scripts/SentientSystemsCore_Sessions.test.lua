@@ -1,8 +1,7 @@
 local FakeGame = require("FakeGame")
 local Game = require("Game")
 
--- The rows for a kudo, which offers only the goodbye, and for a request,
--- which offers a choice.
+-- A kudo offers only the goodbye, and a request offers a choice.
 local STATEMENTS = {
 	{
 		Type = "DIPLOMATIC_KUDO",
@@ -22,9 +21,6 @@ local SELECTIONS = {
 	{ Type = "CHOICE", Key = "CHOICE_EXIT" },
 }
 
--- Returns an environment on turn 85 with the sessions script loaded, where
--- player 0 is human, player 4 is an AI with session 7 open with player 0, and
--- its world. extra changes the world.
 local function Load(extra)
 	local env = Game.new()
 	local world = {

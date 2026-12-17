@@ -1,23 +1,12 @@
--- A fake of the game's Lua API for tests, with only the calls the core mod
--- makes. The core builds the shared GameInfo tables, cities, and units. Each
--- area is a feature in FakeGame/ that registers at the end of this file.
+-- Fake game: docs/rules/testing.md
 
 local Helpers = require("Helpers")
 
 local FakeGame = {}
 
--- The features that Install runs, in registration order, and the hooks they add
--- to each Install's players and cities.
 local features, playerHooks, cityHooks, unitHooks = {}, {}, {}, {}
 
--- Registers a feature, the part of the fake that one area of the game needs.
--- install(env, world, ctx) runs in every Install, after the shared GameInfo
--- rows and before the players are built. It adds its GameInfo rows with
--- ctx.AddRow, sets its Game.* and other globals on env, and attaches its calls
--- to players and cities with ctx.OnPlayer and ctx.OnCity. Its file has the docs
--- for the world and player data it reads. A file under FakeGame/ returns its
--- install function, and the registration lines at the end of this file list
--- them.
+-- install(env, world, ctx) runs after the shared rows, before the players.
 function FakeGame.Register(name, install)
 	for _, feature in ipairs(features) do
 		assert(feature.name ~= name, "feature registered twice: " .. name)
@@ -26,9 +15,7 @@ function FakeGame.Register(name, install)
 	features[#features + 1] = { name = name, install = install }
 end
 
--- A list with Members(), as the game's city and unit lists have. Members()
--- returns an iterator, as in "for i, city in player:GetCities():Members() do".
--- FindID(id) returns the item with that ID, or nil.
+-- Members() and FindID(id), as the game's city and unit lists have.
 local function List(items)
 	return {
 		Members = function()
@@ -49,12 +36,11 @@ end
 
 local MAP_WIDTH = 100
 
--- Returns the plot index of x and y, as Map.GetPlot(x, y):GetIndex() does.
+-- As Map.GetPlot(x, y):GetIndex().
 local function PlotIndex(x, y)
 	return y * MAP_WIDTH + x
 end
 
--- GameInfo.Yields, by name, with each yield's index from YieldTypes.
 local YIELD_ROWS = {
 	YIELD_FOOD = { Index = 0 },
 	YIELD_PRODUCTION = { Index = 1 },
@@ -66,13 +52,9 @@ local YIELD_ROWS = {
 
 local YIELD_TYPES = { FOOD = 0, PRODUCTION = 1, GOLD = 2, SCIENCE = 3, CULTURE = 4, FAITH = 5 }
 
--- The YieldTypes names by GameInfo.Yields index.
 local YIELD_NAMES = { [0] = "FOOD", "PRODUCTION", "GOLD", "SCIENCE", "CULTURE", "FAITH" }
 
--- The districts and buildings of a city from data, which more than one feature
--- reads: placed, each district by its GameInfo index, buildings, each building
--- by its index, and buildingsAt, the building indexes at each plot. It is built
--- once for each city.
+-- Built once for each city, since several features read it.
 local layouts = setmetatable({}, { __mode = "k" })
 
 local function CityLayout(data, indexes)
@@ -100,14 +82,7 @@ local function CityLayout(data, indexes)
 	return layouts[data]
 end
 
--- A city from data: its identity, id, name, x, y, and population. The rest is
--- added by the features, with OnCity, each describing the data it reads:
--- FakeGame/CityDistricts.lua and CityBuildings.lua, CityGrowth.lua,
--- CityYields.lua, Production.lua for data.production and the build queue's
--- options, Purchases.lua for data.purchases, and Placement.lua for the tiles to
--- place or buy. hashes maps each production, unit, building, and district type
--- to its hash, and indexes maps each district, building, and unit type to its
--- GameInfo index. ownerID is the player's ID.
+-- The features add the rest with OnCity.
 local function BuildCity(data, hashes, indexes, ownerID)
 	return {
 		GetOwner = function()
@@ -144,10 +119,7 @@ local function City(data, hashes, indexes, ownerID)
 	return city
 end
 
--- A unit from data: its identity, id and type, and its place, x and y. The rest
--- is added by FakeGame/Units.lua, with OnUnit, which describes the data it
--- reads. indexes maps each unit type to its GameInfo index, and ownerID is the
--- ID of the player who owns it.
+-- FakeGame/Units.lua adds the rest with OnUnit.
 local function Unit(data, indexes, ownerID)
 	local unit = {
 		GetID = function()
@@ -177,10 +149,7 @@ local function Unit(data, indexes, ownerID)
 	return unit
 end
 
--- A player from data: its ID, its cities and units, and the districts it finds
--- by ID. The rest is added by the features, with OnPlayer. hashes maps each
--- production, unit, building, and district type to its hash, and indexes maps
--- each district, building, and unit type to its GameInfo index.
+-- The features add the rest with OnPlayer.
 local function BuildPlayer(id, data, hashes, indexes)
 	local cities, units = {}, {}
 
@@ -199,7 +168,6 @@ local function BuildPlayer(id, data, hashes, indexes)
 		GetCities = function()
 			local list = List(cities)
 
-			-- The city with capital set, which a major player has.
 			function list.GetCapitalCity()
 				for _, city in ipairs(cities) do
 					if city.IsCapital() then
@@ -237,21 +205,17 @@ local function Player(id, data, hashes, indexes)
 	return player
 end
 
--- Sets Players, GameInfo, YieldTypes, and Locale in env from world.
--- world.players maps each player ID to its data. world.text maps each LOC_ key
--- to its text. Locale.Lookup returns any other key as it is. GameInfo.Types
--- holds each production type in world, under a made-up hash.
+-- Locale.Lookup returns a key with no text in world.text as it is.
 function FakeGame.Install(env, world)
 	env.Events = Helpers.EventTable()
 	playerHooks, cityHooks, unitHooks, layouts = {}, {}, {}, setmetatable({}, { __mode = "k" })
 
 	local hashes, indexes = {}, {}
 	local count = 0
-	-- Each plot in world.plots by its index, which FakeGame/Plots.lua fills.
+	-- FakeGame/Plots.lua fills it.
 	local plots = {}
 
-	-- GameInfo.Yields finds a yield by its type or by its index, as the game's
-	-- table does.
+	-- By type or by index, as the game's table does.
 	local yieldInfo = {}
 
 	for name, row in pairs(YIELD_ROWS) do
@@ -278,9 +242,7 @@ function FakeGame.Install(env, world)
 		LeaderTraits = {},
 		Traits = {},
 	}
-	-- Gives a table of rows the game's lookups: a row by its type name, as in
-	-- GameInfo.Districts["DISTRICT_CAMPUS"], and a call that lists the rows in
-	-- index order.
+	-- By type name, and callable to list rows in index order, as the game.
 	local function TypedRows(rows, column)
 		return setmetatable(rows, {
 			__index = function(_, key)
@@ -306,10 +268,6 @@ function FakeGame.Install(env, world)
 		})
 	end
 
-	-- GameInfo.Units(), GameInfo.Buildings(), GameInfo.Districts(), and
-	-- GameInfo.Projects() list the rows in index order, as the game's tables do
-	-- when called, and each table finds a row by its type name, as in
-	-- GameInfo.Districts["DISTRICT_CAMPUS"].
 	for name, column in pairs({
 		Units = "UnitType",
 		GreatWorks = "GreatWorkType",
@@ -322,8 +280,6 @@ function FakeGame.Install(env, world)
 	end
 	env.YieldTypes = YIELD_TYPES
 
-	-- Adds a type to a GameInfo table under the next index, as the game numbers
-	-- its rows.
 	local function AddRow(tableName, column, typeName)
 		if indexes[typeName] == nil then
 			local index = #env.GameInfo[tableName] + (env.GameInfo[tableName][0] and 1 or 0)
@@ -335,7 +291,7 @@ function FakeGame.Install(env, world)
 		end
 	end
 
-	-- Makes a list of rows callable, as GameInfo.Government_SlotCounts() is.
+	-- As GameInfo.Government_SlotCounts() is.
 	local function Callable(rows)
 		return setmetatable(rows, {
 			__call = function()
@@ -350,11 +306,7 @@ function FakeGame.Install(env, world)
 		})
 	end
 
-	-- What a feature gets from the core: the rows and their hashes and indexes,
-	-- the plots by index, and the shared helpers. NextHash(base, typeName)
-	-- gives a type the hash base plus a running count, once. OnPlayer(hook) and
-	-- OnCity(hook) run hook(player, data, id) and hook(city, data, ownerID) on
-	-- each one built, to add its calls.
+	-- NextHash gives a type its hash once; OnPlayer and OnCity add calls.
 	local ctx = {
 		hashes = hashes,
 		indexes = indexes,
@@ -404,8 +356,7 @@ function FakeGame.Install(env, world)
 	end
 end
 
--- One line for each feature in FakeGame/, in the order Install runs them. Each
--- file returns its install function, as FakeGame.Register describes.
+-- In the order Install runs them.
 FakeGame.Register("Resources", require("FakeGame/Resources"))
 FakeGame.Register("Plots", require("FakeGame/Plots"))
 FakeGame.Register("Rivals", require("FakeGame/Rivals"))

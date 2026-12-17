@@ -1,6 +1,4 @@
--- Unit orders: the stance, tile, job, wake, delete, upgrade, and formation
--- orders and a unit's activity. Each request goes in env.requests. A unit's
--- route and reasons are what the game returns. Units.lua fakes promote.
+-- Fakes unit orders and activity, kept in env.requests.
 
 return function(env, world, ctx)
 	local ACTIONS = { fortify = 100, sleep = 101, skip = 102, alert = 103, heal = 104, explore = 109, found_city = 105, pillage = 106, pillage_route = 108, found_religion = 130, spread_religion = 131, heal_followers = 132, remove_heresy = 133, evangelize_belief = 134,

@@ -1,12 +1,9 @@
--- Escaping spies. Fakes a player's next escaping spy, with the four escape
--- districts it needs.
+-- Fakes the next escaping spy and its four escape districts.
 
 return function(env, world, ctx)
 	local AddRow, indexes, List = ctx.AddRow, ctx.indexes, ctx.List
 
 
-	-- With an escaping spy, each escape district gets a row, with its travel
-	-- time and name.
 	for _, data in pairs(world.players or {}) do
 		if data.escapingSpy ~= nil then
 			for i, districtType in ipairs({ "DISTRICT_AERODROME", "DISTRICT_HARBOR", "DISTRICT_COMMERCIAL_HUB", "DISTRICT_CITY_CENTER" }) do
@@ -21,8 +18,6 @@ return function(env, world, ctx)
 	end
 
 	env.Cities = {
-		-- The city of any player on the tile x, y, where an escaping spy is, or
-		-- that has the tile in its ownedTiles.
 		GetPlotPurchaseCity = function(x, y)
 			for id = 0, 63 do
 				for _, city in (env.Players[id] and env.Players[id]:GetCities() or List({})):Members() do
@@ -44,8 +39,7 @@ return function(env, world, ctx)
 		city.ownedTiles = data.ownedTiles
 	end)
 
-	-- The player's escaping spy, from data.escapingSpy, which FindID alone
-	-- finds.
+	-- Only FindID finds the escaping spy.
 	ctx.OnPlayer(function(player, data)
 		local spy = data.escapingSpy
 		local GetDiplomacy = player.GetDiplomacy

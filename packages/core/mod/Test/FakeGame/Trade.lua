@@ -1,6 +1,4 @@
--- Trade routes. Fakes a trader's destinations, potential routes, trading posts,
--- the tourism bonus, and international yield modifiers. CityYields.lua and
--- TopBar.lua hold a city's routes and a player's route capacity.
+-- Fakes destinations, routes, trading posts, and trade modifiers.
 
 return function(env, world, ctx)
 	local YIELD_TYPES, YIELD_NAMES = ctx.YIELD_TYPES, ctx.YIELD_NAMES
@@ -65,8 +63,7 @@ return function(env, world, ctx)
 		return {}
 	end
 
-	-- Returns the yields of one part of an end of a route, the six yields in
-	-- index order.
+	-- The six yields in index order.
 	local function Yields(route, side, part)
 		local named = ((route[side] or {})[part]) or {}
 		local yields = {}

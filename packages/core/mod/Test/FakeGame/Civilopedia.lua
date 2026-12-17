@@ -1,14 +1,11 @@
--- The Civilopedia. Fakes its GameInfo tables, DB.Query for its queries, the
--- rows its queries read, and the game's Search.
+-- Fakes its GameInfo tables, DB.Query, and the game's Search.
 
 -- Returns whether the text holds the query, ignoring case.
 local function Holds(text, query)
 	return text ~= nil and text:lower():find(query:lower(), 1, true) ~= nil
 end
 
--- A fake of the game's Search: a context matches an entry whose title,
--- description, or terms hold the query, in the order added, at most 10. A
--- description match gives the description, between dots, as its excerpt.
+-- Matches title, description, or terms, in order added, at most 10.
 local function FakeSearch()
 	local contexts = {}
 
@@ -46,16 +43,7 @@ local function FakeSearch()
 	}
 end
 
--- world.civilopedia holds the rows of each table: sections, sectionExcludes,
--- pageExcludes, pages, groups, groupExcludes, layouts, layoutChapters,
--- chapterHeaders, paragraphs, and searchTerms. Its queries, groupQueries, and
--- searchTermQueries are rows of CivilopediaPageQueries,
--- CivilopediaPageGroupQueries, and CivilopediaPageSearchTermQueries, and each
--- one's rows are what DB.Query gives for its SQL. Its tables give rows by page
--- ID for the GameInfo table of each name. Its pageLayouts(env) returns the
--- game's page layout functions, by template, which call the drawing calls in
--- env.
--- Set its noSearch to leave the game without Search.
+-- world.civilopedia holds each table's rows, and each query's rows.
 return function(env, world, ctx)
 	local data = world.civilopedia or {}
 

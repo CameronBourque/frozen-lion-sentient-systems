@@ -43,6 +43,14 @@ How the tests run, where they go, and the coverage they need, in every package. 
 
   `Test/Game.lua` loads a mod file into an environment that matches the game's Lua. Its `include` finds files through `ImportFiles` in the `.modinfo`, as the game does, so a file missing from the `.modinfo` fails in the tests too.
 
+  `Test/FakeGame.lua` fakes the game's Lua API with only the calls the core mod makes. Its core builds the shared `GameInfo` tables, players, cities, and units from a test's world table.
+
+  Each area of the game is a feature in `Test/FakeGame/`: a file that returns an install function, registered at the end of `FakeGame.lua` in the order installs run.
+
+  A feature adds its `GameInfo` rows, sets its globals, and attaches its calls to each player, city, and unit through hooks. A feature that adds to another's tables or rows registers after it. Each request an action sends goes in `env.requests`, so a test can check it.
+
+  Give a new call to the feature for its area, and add a feature only for a new area.
+
   `Test/Helpers.lua` holds the helpers that many tests share, such as `With`, which copies a table with changes. Add a helper there once a second test file needs it.
 - The Lua tests also record the JSON that each top-level call returns, such as `SentientSystems_GetState`, as fixtures in `packages/core/bridge/test/lua-fixtures/`, which `.gitignore` lists.
 

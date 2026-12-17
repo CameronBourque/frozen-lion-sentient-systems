@@ -1,5 +1,4 @@
--- Rivals. Fakes the players that a player has met. Other features add to
--- GetDiplomacy.
+-- Fakes the players a player has met; other features add to GetDiplomacy.
 
 return function(env, world, ctx)
 	ctx.OnPlayer(function(player, data)

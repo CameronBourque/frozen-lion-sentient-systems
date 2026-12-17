@@ -1,5 +1,4 @@
--- Religion. Fakes the ruleset's beliefs, a player's pantheon and religion, and
--- the religions in a city. FakeGame/Stores.lua holds the faith store.
+-- Fakes beliefs, a pantheon and religion, and a city's religions.
 
 return function(env, world, ctx)
 	local AddRow, indexes = ctx.AddRow, ctx.indexes
@@ -31,15 +30,12 @@ return function(env, world, ctx)
 		row.founded = religion.founded
 	end
 
-	-- Each religion that a player founded or a city holds gets a row, with its
-	-- name, and each of a founded religion's beliefs a belief row.
 	for _, data in pairs(world.players or {}) do
 		local religions = { data.religion }
 
 		for _, city in ipairs(data.cities or {}) do
 			for _, present in ipairs(city.religions or {}) do
-				-- The pantheon row sits at index 0. An entry with no type is
-				-- the citizens with no religion.
+				-- An entry with no type is the citizens with no religion.
 				AddRow("Religions", "ReligionType", "RELIGION_PANTHEON")
 
 				if present.type then
@@ -60,8 +56,7 @@ return function(env, world, ctx)
 		end
 	end
 
-	-- A unit with a religion, a type, gets a row for it, after the pantheon row
-	-- that the game keeps at index 0.
+	-- After the pantheon row that the game keeps at index 0.
 	for _, data in pairs(world.players or {}) do
 		for _, unit in ipairs(data.units or {}) do
 			if unit.religion then
@@ -140,9 +135,7 @@ return function(env, world, ctx)
 				return data.canCreatePantheon == true
 			end
 
-			-- The religion the player founded, from data.religion, with type
-			-- and holyCity, a city ID. The beliefs earned come from
-			-- data.beliefsEarned, the count of its beliefs when missing.
+			-- beliefsEarned defaults to the count of its beliefs.
 			local founded = data.religion or {}
 
 			function religion.GetReligionTypeCreated()
@@ -165,8 +158,6 @@ return function(env, world, ctx)
 		end
 	end)
 
-	-- Whether any player's pantheon or religion holds a belief, from each
-	-- belief's taken.
 	env.Game.GetReligion = function()
 		local function IsTaken(_, index)
 			return env.GameInfo.Beliefs[index].taken == true

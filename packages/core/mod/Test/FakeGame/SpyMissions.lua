@@ -1,5 +1,4 @@
--- Spy missions. Fakes a spy's readiness, its trips, and the operations the
--- espionage chooser asks about. FakeGame/Spies.lua holds the escaping spy.
+-- Fakes a spy's readiness, trips, and the chooser's operations.
 
 return function(env, world, ctx)
 	local AddRow, indexes, PlotIndex = ctx.AddRow, ctx.indexes, ctx.PlotIndex

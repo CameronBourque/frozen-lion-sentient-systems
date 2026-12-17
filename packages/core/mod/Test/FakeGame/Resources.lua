@@ -1,5 +1,4 @@
--- Resources. Fakes the resources a city-state has and a major player owns, and
--- the ones its techs don't reveal yet.
+-- Fakes city-state and major player resources, and unrevealed ones.
 
 return function(env, world, ctx)
 	local AddRow, hashes, indexes = ctx.AddRow, ctx.hashes, ctx.indexes
@@ -29,8 +28,7 @@ return function(env, world, ctx)
 			hidden[hashes[typeName]] = true
 		end
 
-		-- The resources a city-state has, from data.minor.resources, each with
-		-- amount, exported, and perTurn, which only Gathering Storm reads.
+		-- perTurn is read only with Gathering Storm.
 		player.GetResources = function()
 			local owned = {}
 
@@ -62,12 +60,7 @@ return function(env, world, ctx)
 				end
 			end
 
-			-- A major player's resources, from data.resources, each with type,
-			-- class, amount, the stockpile, cap, reserved, unitDemand,
-			-- powerDemand, imported, and perTurn, which are 0 when missing,
-			-- cities, a city ID to the amount it extracts, and allocation, a
-			-- city ID to the amount it gets. A resource is found by its index,
-			-- its hash, or its type.
+			-- Missing amounts are 0; found by index, hash, or type.
 			local mine = data.resources or {}
 
 			local function Find(key)

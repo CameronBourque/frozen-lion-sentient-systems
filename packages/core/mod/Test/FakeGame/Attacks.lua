@@ -1,6 +1,4 @@
--- Attacks. Fakes the ranged, air, and city attack calls, the units and city on
--- a tile, and a unit's strengths. FakeGame/UnitMoves.lua fakes the melee
--- attack and the war check.
+-- Fakes ranged, air, and city attacks; UnitMoves.lua fakes melee.
 
 return function(env, world, ctx)
 	local PlotIndex, MAP_WIDTH = ctx.PlotIndex, ctx.MAP_WIDTH
@@ -15,8 +13,7 @@ return function(env, world, ctx)
 	env.CityCommandResults.MODIFIERS = 2002
 	env.CityCommandResults.MODIFIER_IS_TARGET = 2003
 
-	-- The plot indexes of the tiles in range, and what marks each one, for the
-	-- UnitOperationResults or CityCommandResults keys.
+	-- The tiles in range, and what marks each one.
 	local function Targets(tiles, plots, modifiers, isTarget)
 		local results = { [plots] = {}, [modifiers] = {} }
 
@@ -28,21 +25,16 @@ return function(env, world, ctx)
 		return results
 	end
 
-	-- The units on a plot in any layer, each with the ID of its player. The
-	-- game's GetUnitsInPlot leaves out the religious, trade, and spy layers, so
-	-- the fake has only the call that asks every layer.
+	-- GetUnitsInPlot skips some layers, so fake only the every-layer call.
 	env.MapLayers = { ANY = -1 }
 
-	-- The layer each unit's data names, for the units that have a layer of
-	-- their own, such as a trader.
+	-- Units with a layer of their own, such as a trader.
 	local layers = {}
 
 	ctx.OnUnit(function(unit, data)
 		layers[unit] = data.layer
 	end)
 
-	-- The units on the tile, with those on a layer of their own left out unless
-	-- every layer is asked.
 	local function UnitsAt(x, y, everyLayer)
 		local found = {}
 

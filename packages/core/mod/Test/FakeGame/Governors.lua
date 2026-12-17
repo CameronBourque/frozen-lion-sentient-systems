@@ -1,6 +1,4 @@
--- The governors. Fakes a player's governors, their promotions, and the
--- governors it can appoint. Without governors the player has no GetGovernors,
--- as without Rise and Fall.
+-- Fakes governors; none means no GetGovernors, as without Rise and Fall.
 
 return function(env, world, ctx)
 	local AddRow, indexes = ctx.AddRow, ctx.indexes
@@ -12,13 +10,9 @@ return function(env, world, ctx)
 	env.GameInfo.GovernorPromotionPrereqs = ctx.Callable({})
 	env.GameInfo.GovernorPromotionConditions = ctx.Callable({})
 
-	-- Each appointed governor gets a row, with its name, title, and a made-up
-	-- hash, and each of its promotions a row and a place in its set.
 	for _, data in pairs(world.players or {}) do
 		local governorData = data.governors or {}
 
-		-- Rows for a governor's promotions, with their place in its tree and
-		-- their prerequisites.
 		local function AddPromotions(governor)
 			for _, promotion in ipairs(governor.promotions or {}) do
 				AddRow("GovernorPromotions", "GovernorPromotionType", promotion.type)
@@ -158,8 +152,6 @@ return function(env, world, ctx)
 					}
 				end
 
-				-- The candidates by hash, and the promotions each appointed
-				-- governor can earn.
 				local candidates, earnable, appointed = {}, {}, {}
 
 				for _, candidate in ipairs(governorData.candidates or {}) do

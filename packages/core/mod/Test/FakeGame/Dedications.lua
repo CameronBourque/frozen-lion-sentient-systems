@@ -1,11 +1,8 @@
--- The era change. Fakes a player's dedications. Registered after Eras, it adds
--- to Eras' Game.GetEras.
+-- Fakes dedications; registered after Eras, whose Game.GetEras it extends.
 
 return function(env, world, ctx)
 	local indexes = ctx.indexes
 
-	-- Each dedication's era and options get rows, with the text keys of the
-	-- game's moments.
 	for _, data in pairs(world.players or {}) do
 		if data.dedications ~= nil then
 			ctx.AddRow("Eras", "EraType", data.dedications.era)
@@ -27,8 +24,6 @@ return function(env, world, ctx)
 		end
 	end
 
-	-- The era change of the first player with dedications, from its
-	-- data.dedications.
 	local GetEras = env.Game.GetEras
 
 	env.Game.GetEras = function()

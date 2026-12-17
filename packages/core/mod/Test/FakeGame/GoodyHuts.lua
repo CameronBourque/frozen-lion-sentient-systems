@@ -1,5 +1,4 @@
--- Tribal villages. Fakes the reward sub-types from world.goodyHutSubTypes, and
--- DB.MakeHash, which the game uses for a sub-type's hash.
+-- Fakes reward sub-types and DB.MakeHash.
 
 return function(env, world, ctx)
 	env.GameInfo.GoodyHutSubTypes = ctx.Callable(world.goodyHutSubTypes or {})

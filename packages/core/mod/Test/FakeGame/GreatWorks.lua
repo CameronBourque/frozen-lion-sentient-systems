@@ -1,5 +1,4 @@
--- Great works. Fakes the slot kinds, creators, themes, and yields that the
--- Great Works screen reads, on top of the buildings in CityBuildings.lua.
+-- Fakes slot kinds, creators, themes, and yields, on CityBuildings.
 
 return function(env, world, ctx)
 	local YIELD_NAMES = ctx.YIELD_NAMES
@@ -96,8 +95,7 @@ return function(env, world, ctx)
 		end
 	end
 
-	-- A work's index is its building's index times 100 plus its slot, as in
-	-- CityBuildings.lua, and its owner is the civilization that created it.
+	-- A work's index is its building's index times 100 plus its slot.
 	local owners = {}
 
 	for _, data in pairs(world.players or {}) do

@@ -1,6 +1,4 @@
--- Rock bands, in Gathering Storm. Fakes the concert results from
--- world.rockBandResults, the rock band's Units_XP2 row, and a unit's
--- GetRockBand from its rockBand data.
+-- Fakes concert results, the Units_XP2 row, and GetRockBand.
 
 return function(env, world, ctx)
 	-- The game has the row only with the expansion.

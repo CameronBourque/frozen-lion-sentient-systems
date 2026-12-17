@@ -1,13 +1,10 @@
--- The player managers. Fakes which players are alive, major or minor, what each
--- has revealed and sees, and the game turn.
+-- Fakes living, major, and minor players, what each sees, and the turn.
 
 return function(env, world, ctx)
 	local PlotIndex = ctx.PlotIndex
 
 	ctx.Callable(env.GameInfo.LeaderTraits)
 
-	-- The IDs of the living players, in ID order, that pass a filter on
-	-- world.players.
 	local function Living(isWanted)
 		local living = {}
 
@@ -42,8 +39,7 @@ return function(env, world, ctx)
 		return (world.players or {})[playerID].noStrategicCommands ~= true
 	end
 
-	-- The major players, in ID order, as Game.GetPlayers({ Major = true })
-	-- lists them, and every living player with no filter.
+	-- As Game.GetPlayers({ Major = true }) lists them.
 	env.Game.GetPlayers = function(filter)
 		if filter == nil then
 			return Of(Living(function()
@@ -79,8 +75,6 @@ return function(env, world, ctx)
 		GetAliveMajors = function()
 			return Of(Living(Major))
 		end,
-		-- The living city-states and Free Cities, the players with data.minor,
-		-- in ID order.
 		GetAliveMinors = function()
 			return Of(Living(Minor))
 		end,
@@ -91,8 +85,6 @@ return function(env, world, ctx)
 			return data.freeCities == true
 		end
 
-		-- A city-state's name and leader, and its leader's row, with the leader
-		-- it inherits from.
 		local minor = data.minor or {}
 
 		env.PlayerConfigurations[id] = {
@@ -121,8 +113,7 @@ return function(env, world, ctx)
 			env.GameInfo.Traits[traitType] = { TraitType = traitType, Description = description }
 		end
 
-		-- Each listed plot's index: revealed, or visible, which is revealed
-		-- too.
+		-- A visible plot is revealed too.
 		local revealed, visible = {}, {}
 
 		for _, position in ipairs(data.revealed or {}) do

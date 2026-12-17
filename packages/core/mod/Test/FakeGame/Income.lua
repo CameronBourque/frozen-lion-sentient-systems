@@ -1,6 +1,4 @@
--- A player's income. Fakes its gold and faith per turn, its upkeep, its income
--- text, and the tourism of the tiles its cities own. FakeGame/Stores.lua holds
--- the stores and Plots.lua the city tiles.
+-- Fakes gold and faith per turn, upkeep, income text, and tile tourism.
 
 return function(env, world, ctx)
 	local PlotIndex = ctx.PlotIndex

@@ -27,8 +27,6 @@ local CONCEPTS_TEXT = {
 	LOC_GROUP_COMBAT = "Combat",
 }
 
--- Returns an environment with the browse script loaded into a fake game with
--- the Civilopedia's changes and the extra text.
 local function Load(changes, text)
 	local env = Game.new()
 

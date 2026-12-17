@@ -1,6 +1,4 @@
--- Player requests. Fakes PlayerOperations and UI.RequestPlayerOperation, which
--- the research, policy, religion, great person, governor, envoy, great work,
--- artifact, escape route, congress, dedication, war, and peace actions send.
+-- Fakes PlayerOperations and UI.RequestPlayerOperation.
 
 return function(env)
 	env.PlayerOperations = {

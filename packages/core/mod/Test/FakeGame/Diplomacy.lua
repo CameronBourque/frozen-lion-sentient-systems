@@ -1,6 +1,4 @@
--- Diplomacy status. Fakes what each player has with each other player:
--- access, treaties, alliances, modifiers, and grievances. The alliance calls
--- need world.era, and the grievance calls world.expansion2, as in the game.
+-- Fakes access, treaties, alliances, modifiers, and grievances.
 
 local STATES = {
 	"DIPLO_STATE_ALLIED",
@@ -112,16 +110,13 @@ return function(env, world, ctx)
 				return Contains(data.atWar, otherID)
 			end
 
-			-- A war is valid with a player at peace, and peace with a player
-			-- at war, unless their entry gives the failure reasons in noWar
-			-- or noPeace.
+			-- noWar and noPeace give failure reasons.
 			local CHECKS = {
 				DIPLOACTION_DECLARE_SURPRISE_WAR = { field = "noWar", atWar = false },
 				DIPLOACTION_MAKE_PEACE = { field = "noPeace", atWar = true },
 			}
 
-			-- Any other action is valid unless the entry's invalid table gives
-			-- it, with its failure reasons, or false for a check with none.
+			-- invalid gives an action's reasons, or false for none.
 			local function IsOtherActionValid(action, otherID)
 				local reasons = (With(data, otherID).invalid or {})[action]
 

@@ -1,6 +1,4 @@
--- The game's eras. Fakes the era, a player's era score and age, and its
--- commemorations. Without world.era there are none of the era's calls, as
--- without Rise and Fall. FakeGame/Dedications.lua adds the era change.
+-- Fakes eras; with no world.era there are none, as without Rise and Fall.
 
 return function(env, world, ctx)
 	local indexes = ctx.indexes
@@ -13,8 +11,6 @@ return function(env, world, ctx)
 	env.GameInfo.CommemorationTypes = {}
 	ctx.AddBlockerType("ENDTURN_BLOCKING_COMMEMORATION_AVAILABLE", 1215684001)
 
-	-- The era and each player's active dedications get rows, with the text keys
-	-- of the game's moments.
 	if world.era then
 		local chronology = (env.GameInfo.Eras[world.era.type] or {}).ChronologyIndex
 
@@ -106,8 +102,6 @@ return function(env, world, ctx)
 		return eras
 	end
 
-	-- The loyalty pressure each of the player's citizens exerts, from
-	-- data.era.loyalty.
 	ctx.OnPlayer(function(player, data)
 		function player.GetCivilianLoyalty()
 			return (data.era or {}).loyalty or 0

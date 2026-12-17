@@ -1,5 +1,4 @@
--- Techs and civics. Fakes a player's research, boosts, tech tree, and science.
--- FakeGame/TopBar.lua holds its culture.
+-- Fakes research, boosts, the tech tree, and science.
 
 return function(env, world, ctx)
 	local AddRow, indexes, hashes = ctx.AddRow, ctx.indexes, ctx.hashes
@@ -8,9 +7,7 @@ return function(env, world, ctx)
 	env.GameInfo.Civics = ctx.TypedRows({}, "CivicType")
 	env.GameInfo.Boosts = ctx.TypedRows({}, "TechnologyType")
 
-	-- Each tech and civic gets a row, a hash, and a boost row when it has a
-	-- boost. The game's GetUnlockablesForTech and GetUnlockablesForCivic return
-	-- what one unlocks as rows.
+	-- GetUnlockablesForTech and ForCivic return rows.
 	local unlocksByType = {}
 
 	for _, data in pairs(world.players or {}) do
@@ -50,9 +47,6 @@ return function(env, world, ctx)
 	env.GetUnlockablesForTech = UnlockRows
 	env.GetUnlockablesForCivic = UnlockRows
 
-	-- Returns the nodes of a tree from player 0's techs or civics, in order,
-	-- with their type in nameField, Name for a tech and CivicName for a civic,
-	-- and their prerequisites in field.
 	local function TreeNodes(key, nameField, field)
 		local nodes = {}
 		local options = (((world.players or {})[0] or {})[key] or {}).options or {}
@@ -102,8 +96,7 @@ return function(env, world, ctx)
 			return list
 		end
 
-		-- Returns the path to the option with the hash: its own path of types,
-		-- or the option alone, and nil for a researched one.
+		-- nil for a researched one.
 		local function Path(optionsByIndex, hash)
 			for index, option in pairs(optionsByIndex) do
 				if hashes[option.type] == hash then

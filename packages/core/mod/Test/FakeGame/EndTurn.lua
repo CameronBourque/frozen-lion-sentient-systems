@@ -1,5 +1,4 @@
--- The end of the turn. Fakes ActionTypes and UI.RequestAction, which the end
--- turn action sends.
+-- Fakes ActionTypes and UI.RequestAction.
 
 return function(env)
 	env.ActionTypes = { ACTION_ENDTURN = 61 }

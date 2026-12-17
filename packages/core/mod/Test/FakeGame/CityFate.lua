@@ -1,11 +1,8 @@
--- Captured and rebelled cities. Fakes a player's next captured and rebelled
--- city, and the cities it can liberate or has revived.
+-- Fakes captured and rebelled cities and the cities to liberate.
 
 -- The game's city transfer types, of which the raze screen checks only BY_GIFT.
 local CITY_TRANSFER_TYPES = { BY_GIFT = 7 }
 
--- A captured or rebelled city from data, with the calls the raze and disloyal
--- city screens make.
 local function ChangedCity(data)
 	return {
 		GetID = function()
@@ -58,9 +55,7 @@ return function(env, world, ctx)
 	ctx.OnPlayer(function(player, data)
 		local GetCities, GetStats, GetDiplomacy = player.GetCities, player.GetStats, player.GetDiplomacy
 
-		-- The next city the player captured and the next that rebelled to join
-		-- it, from data.captured and data.rebelled. Without Rise and Fall there
-		-- is no GetNextRebelledCity.
+		-- Without Rise and Fall there is no GetNextRebelledCity.
 		function player.GetCities()
 			local list = GetCities()
 
