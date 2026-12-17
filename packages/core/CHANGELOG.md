@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.88.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.87.0...core-v0.88.0) (2026-12-17)
+
+
+### Features
+
+* **core:** enter an API key in the console ([7555d02](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/7555d02d04c3667aae6b91118e30c03d87a9d4d5))
+* **core:** show why the bridge couldn't start in the bridge window ([7555d02](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/7555d02d04c3667aae6b91118e30c03d87a9d4d5))
+* **core:** start the bridge with no config file ([7555d02](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/7555d02d04c3667aae6b91118e30c03d87a9d4d5))
+
 ## [0.87.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.86.3...core-v0.87.0) (2026-12-17)
 
 
