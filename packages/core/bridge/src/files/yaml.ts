@@ -1,5 +1,4 @@
-// Parses a YAML file's text with a schema, for the config file and the test
-// presets.
+// Parses YAML with a schema, for the config file and the test presets.
 
 import { parseDocument } from "yaml";
 import type { z } from "zod";
@@ -9,7 +8,6 @@ export type YamlResult<T> =
 	| { ok: true; data: T }
 	| { ok: false; errors: string[] };
 
-// Each error names the field it is about.
 export function parseYaml<T>(text: string, schema: z.ZodType<T>): YamlResult<T> {
 	const document = parseDocument(text);
 

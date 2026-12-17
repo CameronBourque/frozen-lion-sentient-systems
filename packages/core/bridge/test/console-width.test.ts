@@ -1,8 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { cutLine, dropLastGrapheme, wrapLine } from "../src/console-width.js";
 
-// The fewest columns that hold the line on one row. A wide character alone
-// fits any width, so a test puts a narrow one before it.
+// A wide character alone fits any width, so put a narrow one before it.
 function columns(line: string): number {
 	let width = 1;
 

@@ -1,5 +1,4 @@
-// The model setting of a config whose model isn't picked yet, as a config
-// file with no model section loads.
+// The model setting a config with no model section loads with.
 
 import { type ModelSetting, NO_PRICE } from "../src/config.js";
 

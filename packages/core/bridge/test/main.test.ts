@@ -1,5 +1,4 @@
-// Tests for main.ts with --window: the bridge runs as its own process, prints
-// the ready line, and exits when the app quits it or closes its stdin.
+// Tests: docs/design/core/bridge-window/control/control-api.md
 
 import { type ChildProcessWithoutNullStreams, spawn } from "node:child_process";
 import fs from "node:fs";
@@ -23,8 +22,7 @@ afterEach(() => {
 	fs.rmSync(folder, { recursive: true, force: true });
 });
 
-// Starts the bridge with --window in its own folder, as npm runs it, and
-// resolves with the ready line's port and token.
+// Resolves with the ready line's port and token.
 function startBridge(): Promise<{ port: number; token: string }> {
 	bridge = spawn(process.execPath, ["--import", "tsx", "src/main.ts", "--window", "--config", path.join(folder, "sentient-systems.yaml")], { cwd: path.join(import.meta.dirname, "..") });
 

@@ -1,6 +1,4 @@
-// Replies from the Windows capture, as strings, for the fake game and the
-// client tests. The bytes are in
-// docs/findings/tuner/protocol.md#message-examples.
+// Captured replies: docs/findings/tuner/protocol.md#message-examples
 
 // The three strings the game sends back for APP:.
 export const appReply = [
@@ -9,9 +7,7 @@ export const appReply = [
 	"E:\\SteamLibrary\\steamapps\\common\\Sid Meier's Civilization VI\\Base\\Binaries\\Debug",
 ];
 
-// A few of the 124 states. The capture shows indexes 0, 1, 119, and 123. The
-// two SaveGameMenu indexes are made up, because the findings list that name
-// twice without its indexes.
+// The findings list SaveGameMenu twice with no indexes, so these are made up.
 export const states = [
 	{ index: 0, name: "Main State" },
 	{ index: 1, name: "DebugHotloadCache" },
@@ -21,8 +17,7 @@ export const states = [
 	{ index: 123, name: "InvitePopup" },
 ];
 
-// The tag 3 reply to error("boom") in InGame. It's the only frame the game sent
-// for it.
+// The only frame the game sent for error("boom") in InGame.
 export const errorReply = "ERR:Runtime Error: [string \"_cmdr = {error(\"boom\")}\"]:1: boom\n"
 	+ "stack traceback:\n"
 	+ "\t[C]: in function 'error'\n"

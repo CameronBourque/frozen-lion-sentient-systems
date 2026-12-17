@@ -1,6 +1,4 @@
-// The log events that the evaluator and the bridge window read back, each with
-// its level and fields, so their writer and readers share one definition.
-// docs/design/core/bridge/logs.md has the log.
+// One definition for writers and readers: docs/design/core/bridge/logs.md
 
 import { z } from "zod";
 import { LIMITS } from "./config.js";
@@ -11,13 +9,11 @@ import { RUN_MODE_NAMES } from "./model/run-modes.js";
 
 const LIMIT = LIMITS.keyof();
 
-// Whether an agent's action or note went through, and why not when it didn't.
 const OUTCOME = {
 	ok: z.boolean(),
 	failure: z.string().optional().describe("Why it failed. Left out when it went through."),
 };
 
-// A note is a tool call that writes the agent's memory, by the server's player.
 const noteOf = <Tool extends string, Fields extends z.ZodRawShape>(tool: Tool, fields: Fields) => ({
 	level: ACTION_LEVEL,
 	fields: z.object({ tool: z.literal(tool), player: z.number(), ...fields, ...OUTCOME }),
@@ -97,8 +93,7 @@ export type LogEventName = keyof typeof LOG_EVENTS;
 
 export type LogEventFields<Name extends LogEventName> = z.input<typeof LOG_EVENTS[Name]["fields"]>;
 
-// The Logger method that writes each level, so a test that watches a level's
-// method sees its events.
+// So a test that watches a level's method sees its events.
 const LEVEL_METHODS = {
 	error: "error",
 	warn: "warn",
@@ -107,8 +102,7 @@ const LEVEL_METHODS = {
 	debug: "debug",
 } as const satisfies Record<LogLevel, keyof Logger>;
 
-// The level comes from the table, so an event is always logged at the same
-// level.
+// From the table, so an event is always logged at the same level.
 export function logEvent<Name extends LogEventName>(logger: Logger, event: Name, msg: string, fields: LogEventFields<Name>): void {
 	logger[LEVEL_METHODS[LOG_EVENTS[event].level]](event, msg, fields);
 }

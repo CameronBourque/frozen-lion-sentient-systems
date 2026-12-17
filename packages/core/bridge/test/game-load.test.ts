@@ -1,4 +1,4 @@
-// Tests for game-load.ts, against the fake game.
+// Tests: docs/design/core/bridge/connect-and-load.md
 
 import fs from "node:fs";
 import os from "node:os";
@@ -35,8 +35,7 @@ describe("onLoadEvent", () => {
 		fs.rmSync(folder, { recursive: true, force: true });
 	});
 
-	// Reads a line the way main.ts does. Each new log file gets the next
-	// number.
+	// Each new log file gets the next number.
 	function read(line: string): void {
 		readLine(line, logger, { chooseLogFile: (event) => onLoadEvent(event, { client, logger, feed, newLogFile: () => path.join(folder, `${++files}.log`) }) });
 	}
@@ -83,8 +82,7 @@ describe("onLoadEvent", () => {
 		read("[SENTIENTSYSTEMS] GAME_EXIT 12");
 
 		expect(feedEvents()).toEqual(["load_ready", "game_ready", "game_exit"]);
-		// The exit line is in the main menu's file, and pages before it read
-		// the game's file.
+		// The exit line is in the main menu's file, before it the game's.
 		expect(await pageEvents()).toEqual(["load_ready", "game_ready"]);
 
 		read("[SENTIENTSYSTEMS] LOAD_READY");

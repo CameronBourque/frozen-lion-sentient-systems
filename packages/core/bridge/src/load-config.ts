@@ -1,6 +1,4 @@
-// Finds and reads the config file, next to the executable or at --config. A
-// missing file gets a commented template, which the bridge loads.
-// docs/design/core/bridge/settings.md has the design.
+// Config loading: docs/design/core/bridge/settings.md
 
 import fs from "node:fs";
 import path from "node:path";
@@ -15,8 +13,7 @@ import { UNSET } from "./unset.js";
 
 const CONFIG_NAME = "sentient-systems.yaml";
 
-// What the bridge writes and loads when the file is missing. It must pass
-// parseConfig, and a test checks it.
+// A test checks that it passes parseConfig.
 const EXAMPLE_CONFIG = `# Settings for the Sentient Systems bridge. Agent slots, personalities, and sweat levels are
 # chosen in the game's setup screen and saved with the game, so they aren't here.
 
@@ -97,8 +94,7 @@ limits:
   costPerSession: ${UNSET}
 `;
 
-// Where the bridge runs from. In development, tsx runs the bridge with
-// node.exe, so the folder of the executable would be Node's install folder.
+// In development, tsx runs node.exe, so the executable's folder is Node's.
 export interface Runtime {
 	args: string[];
 	cwd: string;
@@ -111,9 +107,6 @@ type FindResult =
 	| { ok: true; path: string; endTurnOnly: boolean; window: boolean; plain: boolean }
 	| { ok: false; error: string };
 
-// Returns the config file's path from --config, or the default for how the
-// bridge runs: next to the executable, or in the current folder when tsx runs
-// it. Also says whether --end-turn-only, --window, and --plain are set.
 function findConfigPath(runtime: Runtime): FindResult {
 	let config: string | undefined;
 	let endTurnOnly: boolean | undefined;
@@ -126,8 +119,7 @@ function findConfigPath(runtime: Runtime): FindResult {
 			options: { config: { type: "string" }, "end-turn-only": { type: "boolean" }, window: { type: "boolean" }, plain: { type: "boolean" } },
 		}));
 	} catch (error) {
-		// parseArgs throws for an unknown or incomplete option, such as a
-		// misspelled "--confg".
+		// parseArgs throws for an unknown or incomplete option.
 		return { ok: false, error: (error as Error).message };
 	}
 
@@ -137,15 +129,11 @@ function findConfigPath(runtime: Runtime): FindResult {
 	return { ok: true, path: file, endTurnOnly: endTurnOnly ?? false, window: window ?? false, plain: plain ?? false };
 }
 
-// warning says that a missing file got the example, or why a migrated file
-// couldn't be written back.
 type LoadResult =
 	| { result: "loaded"; config: Config; warning: string | undefined }
 	| { result: "invalid"; errors: string[] };
 
-// Writes a file migrated to SCHEMA_VERSION back, so a later save writes its
-// new keys. A file that can't be written still loads, migrated again at each
-// start.
+// A file that can't be written still loads, migrated again at each start.
 function writeMigrated(file: string, text: string): string | undefined {
 	try {
 		replaceFile(file, text);
@@ -156,9 +144,7 @@ function writeMigrated(file: string, text: string): string | undefined {
 	}
 }
 
-// Writes the example for a missing file, in a new folder if needed, and says
-// where. A folder the user can't write to still runs, on the example in
-// memory, and each save warns that it couldn't write.
+// An unwritable folder runs on the example in memory, and saves warn.
 function writeExample(file: string): string {
 	try {
 		fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -170,8 +156,6 @@ function writeExample(file: string): string {
 	}
 }
 
-// Reads the config file at a path, migrated to SCHEMA_VERSION. A missing file
-// gets the example, which loads as any file does.
 function loadConfig(file: string): LoadResult {
 	const missing = !fs.existsSync(file);
 	const written = missing ? writeExample(file) : undefined;
@@ -186,8 +170,6 @@ function loadConfig(file: string): LoadResult {
 	return { result: "loaded", config: parsed.config, warning: written ?? (migrated === text ? undefined : writeMigrated(file, migrated)) };
 }
 
-// Rewrites the config file with an edit of its text, or returns why it
-// couldn't, such as a file that is read-only.
 function editConfig(file: string, edit: (text: string) => string): string | undefined {
 	try {
 		replaceFile(file, edit(fs.readFileSync(file, "utf8")));
@@ -210,8 +192,7 @@ export function saveLimits(file: string, limits: Partial<Limits>): string | unde
 	return error === undefined ? undefined : `Couldn't save the limits to ${file}, so they hold for this session only: ${error}`;
 }
 
-// The error never holds the key, since it comes from reading or writing the
-// file.
+// The error never holds the key, since it comes from the file system.
 export function saveApiKey(file: string, provider: Provider, key: string): string | undefined {
 	const error = editConfig(file, (text) => withValues(text, [[["providers", provider, "apiKey"], key]]));
 
@@ -230,16 +211,13 @@ export function saveConnection(file: string, kind: ConnectionKind): string | und
 	return error === undefined ? undefined : `Couldn't save the connection to ${file}, so the next start opens on the one saved before: ${error}`;
 }
 
-// A warning when the saved run mode is API key and no provider has a key. A
-// plan's run mode plays with no key.
+// A plan's run mode plays with no key.
 function keyWarning(config: Config, file: string): string | undefined {
 	const hasKey = Object.values(config.providers).some((provider) => provider.apiKey !== "");
 
 	return hasKey || config.model.mode !== "api-key" ? undefined : `No provider has an API key, so agents can't play yet. Enter one in the setup, add one in ${file}, or set ${Object.values(KEY_VARIABLES).join(", ")}`;
 }
 
-// What the bridge does with its config when it starts: run with the config and
-// print the warnings, or print the error and exit.
 export type StartResult =
 	| { ok: true; config: Config; path: string; endTurnOnly: boolean; window: boolean; plain: boolean; warnings: string[]; environmentKeys: Provider[] }
 	| { ok: false; error: string };
@@ -247,8 +225,6 @@ export type StartResult =
 // --end-turn-only is for dev checks, so the help text leaves it out.
 const OPTIONS = "The options are --config <path>, --window, and --plain";
 
-// Finds and loads the config file, and says what the user should do about each
-// problem.
 export function startConfig(runtime: Runtime): StartResult {
 	const found = findConfigPath(runtime);
 

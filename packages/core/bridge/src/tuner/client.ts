@@ -1,6 +1,4 @@
-// The tuner protocol on top of a connection: the handshake, state lookup, and
-// running Lua through the marker wrapper in wrapper.ts, one request at a time.
-// docs/findings/tuner/protocol.md and commands.md have the details.
+// Tuner client: docs/design/core/bridge/tuner-client.md
 
 import { EventEmitter } from "node:events";
 import { type ConnectionOptions, TunerConnection } from "./connection.js";
@@ -8,7 +6,6 @@ import { type Frame, Tag } from "./framing.js";
 import { type Ending, parseMarker, wrap } from "./wrapper.js";
 
 export interface ClientOptions extends ConnectionOptions {
-	// How long a request waits for its reply after it's sent.
 	timeoutMs?: number;
 }
 
@@ -21,8 +18,6 @@ export interface RunResult {
 	lines: string[];
 }
 
-// A command that the game ran and that failed, with the game's error and stack
-// trace.
 export class TunerLuaError extends Error {
 	override name = "TunerLuaError";
 
@@ -35,36 +30,27 @@ export class TunerTimeoutError extends Error {
 	override name = "TunerTimeoutError";
 }
 
-// No state has the name, such as a mod's state when the mod is off or no game
-// is loaded.
+// Such as a mod's state when the mod is off or no game is loaded.
 export class TunerMissingStateError extends Error {
 	override name = "TunerMissingStateError";
 }
 
-// The state's index changed again after the client listed the states once more.
 class TunerStateError extends Error {
 	override name = "TunerStateError";
 }
 
-// "connected" fires once the game answers the handshake, not when the socket
-// opens. "output" fires for each printed line that belongs to no command, such
-// as an event handler's print. The line keeps its state prefix.
+// "output" is a print of no command, such as an event handler's.
 export interface ClientEvents {
 	connected: [];
 	disconnected: [];
 	output: [line: string];
 }
 
-// What one try at a command gives back when the state list is stale.
 const STALE = Symbol("stale");
 
-// A request waiting for the next frame with its tag. A command also collects
-// the output that arrives before its reply.
 interface Pending {
 	tag: number;
-	// The marker ID of a command.
 	id: number | undefined;
-	// The state name and colon that the game puts before each printed line.
 	prefix: string;
 	lines: string[];
 	ending: Ending | undefined;
@@ -88,19 +74,13 @@ interface RequestOptions {
 export class TunerClient extends EventEmitter<ClientEvents> {
 	private readonly connection: TunerConnection;
 	private readonly timeoutMs: number;
-	// Requests sent and not yet answered, in the order they were sent.
 	private readonly pending: Pending[] = [];
-	// Calls waiting for the handshake to finish.
 	private readonly readyWaiters: (() => void)[] = [];
 	private ready = false;
-	// The state list from the first lookup on this connection.
 	private states: LuaState[] | undefined;
-	// The end of the queue. Each request starts after the one before it
-	// settles.
+	// Each request starts after the last one settles.
 	private queue: Promise<unknown> = Promise.resolve();
 	private lastId = 0;
-	// The command between its begin and end markers. Its state's prints are its
-	// lines.
 	private openCommand: Pending | undefined;
 
 	constructor(options: ClientOptions = {}) {
@@ -108,8 +88,7 @@ export class TunerClient extends EventEmitter<ClientEvents> {
 		this.connection = new TunerConnection(options);
 		this.timeoutMs = options.timeoutMs ?? 10_000;
 		this.connection.on("connected", () => {
-			// A failed handshake means the socket dropped, and the connection
-			// retries on its own.
+			// A failed handshake means a dropped socket, which retries.
 			this.handshake().catch(() => {});
 		});
 		this.connection.on("frame", (frame) => this.receive(frame));
@@ -120,8 +99,7 @@ export class TunerClient extends EventEmitter<ClientEvents> {
 		this.connection.connect();
 	}
 
-	// True between the handshake and the next disconnect. A request sent while
-	// it is false waits for the game.
+	// A request sent while false waits for the game.
 	get isConnected(): boolean {
 		return this.ready;
 	}
@@ -130,7 +108,6 @@ export class TunerClient extends EventEmitter<ClientEvents> {
 		this.connection.close();
 	}
 
-	// Waits for the handshake, if it hasn't finished.
 	async listStates(): Promise<LuaState[]> {
 		await this.whenReady();
 
@@ -141,14 +118,12 @@ export class TunerClient extends EventEmitter<ClientEvents> {
 		return this.states;
 	}
 
-	// Drops the state list, so the next lookup lists the states again. For a
-	// load that may have changed the indexes while the connection stayed up.
+	// For a load that may change the indexes while the connection stays up.
 	forgetStates(): void {
 		this.states = undefined;
 	}
 
-	// Lists the states on the first lookup after each connect, because a new
-	// connection may come after a load that changed the indexes.
+	// A new connection may follow a load that changed the indexes.
 	async findState(name: string): Promise<LuaState> {
 		const states = this.states ?? await this.listStates();
 		const matches = states.filter((state) => state.name === name);
@@ -157,8 +132,7 @@ export class TunerClient extends EventEmitter<ClientEvents> {
 			throw new TunerMissingStateError(`No Lua state is named ${name}`);
 		}
 
-		// SaveGameMenu is listed twice, and picking one could run Lua in the
-		// wrong state.
+		// SaveGameMenu is listed twice; one could be the wrong state.
 		if (matches.length > 1) {
 			throw new Error(`${matches.length} Lua states are named ${name}`);
 		}
@@ -166,8 +140,7 @@ export class TunerClient extends EventEmitter<ClientEvents> {
 		return matches[0];
 	}
 
-	// Runs Lua in the named state and resolves with the lines it printed in
-	// that state. A stale state list gets one more try, with a fresh list.
+	// A stale state list gets one more try, with a fresh list.
 	async run(stateName: string, lua: string): Promise<RunResult> {
 		for (let attempt = 0; attempt < 2; attempt++) {
 			const result = await this.runOnce(stateName, lua);
@@ -191,8 +164,7 @@ export class TunerClient extends EventEmitter<ClientEvents> {
 		const { frame, lines, ending } = await this.enqueue(() => this.request(Tag.Command, text, { id, prefix }));
 		const [result = ""] = frame.strings;
 
-		// The index points at no state, such as after a quit to the main menu,
-		// or at another state.
+		// The index points at no state, as after a quit, or at another state.
 		if (result === "ERR:Invalid Lua State" || ending?.kind === "state") {
 			return STALE;
 		}
@@ -236,16 +208,11 @@ export class TunerClient extends EventEmitter<ClientEvents> {
 		return result;
 	}
 
-	// Sends one frame and resolves with the next frame that has the same tag.
 	private request(tag: number, text: string, options: RequestOptions = {}): Promise<Reply> {
 		const { id, prefix = "", timed = true } = options;
 
 		return new Promise((resolve, reject) => {
-			// Sends before it waits, so pending holds only requests that went
-			// out on the open socket. A send with no socket throws, which
-			// rejects the promise and leaves nothing to take a later reply. The
-			// reply can't come before the push, because socket data arrives
-			// after this call returns.
+			// Send first, so pending holds only requests that went out.
 			this.connection.send(tag, [text]);
 
 			const request: Pending = {
@@ -253,9 +220,7 @@ export class TunerClient extends EventEmitter<ClientEvents> {
 			};
 
 			if (timed) {
-				// The request stays in pending, so its late reply is still
-				// taken and dropped. Resolving a promise that already rejected
-				// does nothing.
+				// Stays pending, so its late reply is dropped.
 				request.timer = setTimeout(() => {
 					reject(new TunerTimeoutError(`No reply from the tuner in ${this.timeoutMs} ms`));
 				}, this.timeoutMs);
@@ -289,8 +254,7 @@ export class TunerClient extends EventEmitter<ClientEvents> {
 		const marker = parseMarker(text);
 
 		if (marker) {
-			// A timed-out command's markers still arrive, so it opens and
-			// closes like any other.
+			// A timed-out command's markers still arrive.
 			const command = this.pending.find((request) => request.id === marker.id);
 
 			if (marker.kind === "begin") {
@@ -308,8 +272,7 @@ export class TunerClient extends EventEmitter<ClientEvents> {
 
 		const command = this.openCommand;
 
-		// A print with a newline is several lines. Only the first has the state
-		// prefix.
+		// A print with a newline is several lines; only the first has a prefix.
 		if (command && text.startsWith(command.prefix)) {
 			command.lines.push(...text.slice(command.prefix.length).split("\n"));
 		} else {
@@ -328,8 +291,7 @@ export class TunerClient extends EventEmitter<ClientEvents> {
 			request.reject(new Error("Disconnected from the tuner"));
 		});
 
-		// A socket that closes before the handshake was never connected for the
-		// client's users.
+		// A socket that closes before the handshake was never connected.
 		if (wasReady) {
 			this.emit("disconnected");
 		}

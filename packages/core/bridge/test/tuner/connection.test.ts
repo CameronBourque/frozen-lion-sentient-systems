@@ -1,4 +1,4 @@
-// Tests for connection.ts, against the fake game.
+// Tests: docs/design/core/bridge/tuner-client.md
 
 import { once } from "node:events";
 import net from "node:net";
@@ -24,7 +24,7 @@ describe("TunerConnection", () => {
 		await game.close();
 	});
 
-	// once() gives back any[], so this gives the event's arguments their types.
+	// once() gives back any[], so this types the event's arguments.
 	function next<Event extends keyof ConnectionEvents>(event: Event): Promise<ConnectionEvents[Event]> {
 		return once(connection, event) as Promise<ConnectionEvents[Event]>;
 	}
@@ -92,8 +92,7 @@ describe("TunerConnection", () => {
 	});
 
 	test("emits disconnected with the error when nothing is listening", async () => {
-		// A port that was free a moment ago, like the game's port while the
-		// game isn't running.
+		// A free port, like the game's while the game isn't running.
 		await game.close();
 		connection.connect();
 
@@ -142,8 +141,7 @@ describe("TunerConnection", () => {
 	});
 
 	test("defaults to the game's tuner port and retry waits", () => {
-		// Reads the private fields, because a connection with no options would
-		// reach for the real game.
+		// Private fields: with no options, it reaches for the game.
 		expect(new TunerConnection()).toMatchObject({
 			host: "127.0.0.1",
 			port: 4318,
@@ -153,8 +151,6 @@ describe("TunerConnection", () => {
 	});
 
 	describe("reconnect", () => {
-		// Stops the fake, so the port is free, like the game's port while the
-		// game isn't running.
 		async function stopGame(): Promise<number> {
 			const port = game.port;
 
@@ -214,8 +210,7 @@ describe("TunerConnection", () => {
 			connection.connect();
 			await next("retrying");
 			connection.close();
-			// Longer than the 10 ms wait, so a retry that wasn't cancelled
-			// would have run.
+			// Longer than 10 ms, so an uncancelled retry would run.
 			await new Promise((resolve) => setTimeout(resolve, 30));
 
 			expect(opened).toHaveBeenCalledOnce();
