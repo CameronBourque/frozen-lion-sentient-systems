@@ -1,6 +1,7 @@
 // Commands: docs/design/core/bridge-window/control/actions.md
 
 import { z } from "zod";
+import type { ControlParts } from "../control.js";
 import type { RunPhase } from "../session-store.js";
 
 export interface When {
@@ -16,10 +17,22 @@ export interface When {
 }
 
 // Only the shape: the control layer checks the values.
-export interface Command<Name extends string = string, Input extends z.ZodType = z.ZodType> {
+export interface Command<Name extends string = string, Input extends z.ZodType = z.ZodType, Reply = unknown> {
 	name: Name;
 	input: Input;
 	when: When;
+	run: (parts: ControlParts, input: z.infer<Input>) => Reply;
+}
+
+export interface Refused {
+	ok: false;
+	errors: string[];
+}
+
+// The reply comes once nothing can refuse; done settles when the command ends.
+export interface Started<Done = void> {
+	ok: true;
+	done: Promise<Done>;
 }
 
 const RUN_PLAYS = "A run plays";
@@ -32,4 +45,16 @@ export const NO_INPUT = z.strictObject({});
 
 export const REASON_INPUT = z.strictObject({ reason: z.string() });
 
-export const command = <const Name extends string, Input extends z.ZodType>(declared: Command<Name, Input>): Command<Name, Input> => declared;
+export type Ended<Reply> = Reply extends Started<infer Done> ? Done : Reply;
+
+export const DONE = { ok: true } as const;
+
+const isStarted = (reply: unknown): reply is Started<unknown> => typeof reply === "object" && reply !== null && "done" in reply;
+
+export async function ended<Reply>(reply: Promise<Reply>): Promise<Ended<Reply>> {
+	const replied = await reply;
+
+	return (isStarted(replied) ? await replied.done : replied) as Ended<Reply>;
+}
+
+export const command = <const Name extends string, Input extends z.ZodType, Reply>(declared: Command<Name, Input, Reply>): Command<Name, Input, Reply> => declared;

@@ -38,7 +38,7 @@ A table in `console.ts` holds each key with what a press does in a status. A key
 - `e` walks the [picker](../../picker/README.md) from the applied setup, or the saved model with none, for `setup`. **Back** keeps the setup,
 - `l` opens the **Limits** menu, and pauses the run while it is open, for `limits`,
 - `h` shows [**Connection help**](mcp-screens.md#connection-help-screen) again. It is the console's own key, with no action, and acts only with MCP,
-- Esc returns to the [**Main menu**](README.md#main-menu) with `toMainMenu()`, for `main-menu`. The action acts only in `idle`, so Esc does nothing while a run plays or is paused,
+- Esc returns to the [**Main menu**](README.md#main-menu) with the `main-menu` command. The action acts only in `idle`, so Esc does nothing while a run plays or is paused,
 - `q` stops the run and exits, for `quit`,
 - Enter prints the status lines. It is the line console's own key, with no action, and the table marks it so the full screen leaves it out.
 

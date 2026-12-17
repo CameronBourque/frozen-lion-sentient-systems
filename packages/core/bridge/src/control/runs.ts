@@ -11,7 +11,6 @@ import type { Knowledge } from "../knowledge.js";
 import type { Logger } from "../log.js";
 import type { MemorySource } from "../mcp/context.js";
 import type { TunerClient } from "../tuner/client.js";
-import type { Action, ActionName } from "./actions.js";
 import type { SessionLimits } from "./limits.js";
 import type { McpServer } from "./mcp-server.js";
 import type { AppliedSetup } from "./setup.js";
@@ -76,8 +75,6 @@ export function runCalls(context: RunContext): RunCalls {
 		store.set({ phase: "idle" });
 	};
 
-	const actionNow = (name: ActionName): Action => store.status().actions[name];
-
 	// A turn count reached during a stop gets the stop in progress.
 	let stopping = Promise.resolve();
 
@@ -91,36 +88,23 @@ export function runCalls(context: RunContext): RunCalls {
 		return stopping;
 	};
 
-	const stop = (reason: string): Promise<void> => actionNow("stop").acts ? endRun(reason) : stopping;
-
 	const pause = (): void => {
-		if (actionNow("pause").acts) {
-			runHold.pause();
-			logger.info("paused", "Paused the run. It holds at its next step until it resumes");
-			store.set({ phase: "paused" });
-		}
+		runHold.pause();
+		logger.info("paused", "Paused the run. It holds at its next step until it resumes");
+		store.set({ phase: "paused" });
 	};
 
 	const resume = (): void => {
-		if (actionNow("resume").acts) {
-			runHold.resume();
-			logger.info("resumed", "Resumed the run");
-			store.set({ phase: "running" });
-		}
+		runHold.resume();
+		logger.info("resumed", "Resumed the run");
+		store.set({ phase: "running" });
 	};
 
-	let quitting: Promise<void> | undefined;
-
 	const quit = (reason: string): Promise<void> => {
-		if (!actionNow("quit").acts) {
-			return quitting ?? stopping;
-		}
-
 		afterStop = "exit";
 		store.set({ session: "quitting" });
-		quitting = endRun(reason).then(exit);
 
-		return quitting;
+		return endRun(reason).then(exit);
 	};
 
 	const onTurnEnded = (): void => {
@@ -168,11 +152,7 @@ export function runCalls(context: RunContext): RunCalls {
 	};
 
 	// The start action acts only with a setup applied.
-	const start = async (): Promise<void> => {
-		if (actionNow("start").acts) {
-			await playTurns(store.get().applied as AppliedSetup);
-		}
-	};
+	const start = (): Promise<void> => playTurns(store.get().applied as AppliedSetup);
 
-	return { start, stop, pause, resume, quit, onEvent };
+	return { start, stop: endRun, pause, resume, quit, onEvent };
 }

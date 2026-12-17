@@ -117,13 +117,6 @@ function read<T>(schema: z.ZodType<T>, call: (input: T) => unknown): Route {
 	};
 }
 
-// Waits only for a refusal, which comes before the browser.
-async function startSignIn(control: ControlCalls, { provider }: z.infer<typeof signIn.input>): Promise<CallResult> {
-	const signing = control.signIn(provider);
-
-	return control.status().signIn.state === "waiting" ? undefined : signing;
-}
-
 function readRecords(feed: Feed): Route {
 	return async (input, res) => {
 		const parsed = parseInput(RECORDS_QUERY, input, "query", res);
@@ -152,20 +145,20 @@ function controlRoutes(control: ControlCalls, feed: Feed): Record<string, Route>
 		"GET /saved-setup": read(NO_INPUT, () => control.savedSetup()),
 		"GET /sign-in-options": read(PICKED_QUERY, (picked) => control.signInOptions(picked)),
 		"GET /models": read(LISTED_QUERY, (listed) => control.modelOptions(listed)),
-		"POST /setup": command(control, applySetup.input, ({ save = false, ...choice }) => control.applySetup(choice, { save })),
-		"POST /api-key": command(control, setApiKey.input, ({ provider, key }) => control.setApiKey(provider, key)),
-		"POST /connection": command(control, connect.input, ({ kind }) => control.connect(kind, { save: true })),
-		"POST /main-menu": command(control, NO_INPUT, () => control.toMainMenu()),
-		"POST /sign-in": command(control, signIn.input, (body) => startSignIn(control, body)),
+		"POST /setup": command(control, applySetup.input, (body) => control.call("setup", body)),
+		"POST /api-key": command(control, setApiKey.input, (body) => control.call("api-key", body)),
+		"POST /connection": command(control, connect.input, (body) => control.call("connect", body)),
+		"POST /main-menu": command(control, NO_INPUT, () => control.call("main-menu", {})),
+		"POST /sign-in": command(control, signIn.input, (body) => control.call("sign-in", body)),
 		"POST /keep-sign-in": command(control, KEEP_SIGN_IN_BODY, ({ keep }) => control.setKeepSignIn(keep)),
-		"POST /start": command(control, NO_INPUT, () => void control.start()),
-		"POST /stop": command(control, NO_INPUT, () => void control.stop("The window stopped the run")),
-		"POST /pause": command(control, NO_INPUT, () => control.pause()),
-		"POST /resume": command(control, NO_INPUT, () => control.resume()),
-		"POST /limits": command(control, setLimits.input, ({ save = false, ...limits }) => control.setLimits(limits, { save })),
-		"POST /use-config-value": command(control, useConfigValue.input, ({ name }) => control.useConfigValue(name)),
+		"POST /start": command(control, NO_INPUT, () => control.call("start", {})),
+		"POST /stop": command(control, NO_INPUT, () => control.call("stop", { reason: "The window stopped the run" })),
+		"POST /pause": command(control, NO_INPUT, () => control.call("pause", {})),
+		"POST /resume": command(control, NO_INPUT, () => control.call("resume", {})),
+		"POST /limits": command(control, setLimits.input, (body) => control.call("limits", body)),
+		"POST /use-config-value": command(control, useConfigValue.input, (body) => control.call("use-config-value", body)),
 		"POST /quit": async (body, res) => {
-			res.once("finish", () => void control.quit("The window quit the bridge"));
+			res.once("finish", () => void control.call("quit", { reason: "The window quit the bridge" }));
 			await quit(body, res);
 		},
 	};

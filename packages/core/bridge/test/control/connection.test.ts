@@ -47,27 +47,23 @@ describe("connect and toMainMenu", () => {
 
 		store.listen(({ connection }) => connections.push(connection));
 
-		expect(calls.connect("mcp", { save: false })).toEqual({ ok: true });
-		expect(calls.connect("mcp", { save: false })).toEqual({ ok: true });
-		expect(calls.connect("agent", { save: false })).toEqual({ ok: true });
+		expect(calls.connect("mcp")).toEqual({ ok: true });
+		expect(calls.connect("mcp")).toEqual({ ok: true });
+		expect(calls.connect("agent")).toEqual({ ok: true });
 		expect(calls.toMainMenu()).toEqual({ ok: true });
 		expect(connections).toEqual(["mcp", "agent", "none"]);
 		expect(info).toHaveBeenCalledWith("connection", expect.any(String), { connection: "mcp" });
 	});
 
-	test("save each choice with save, keeping the file's comments, and the Main menu keeps it", () => {
+	test("save each choice, keeping the file's comments, and the Main menu keeps it", () => {
 		const { calls, config } = connecting({ connection: "none" });
 
 		fs.writeFileSync(file, "# Who plays.\nconnection: \"\"\n");
-		calls.connect("mcp", { save: true });
+		calls.connect("mcp");
 		calls.toMainMenu();
 
 		expect(fs.readFileSync(file, "utf8")).toBe("# Who plays.\nconnection: \"mcp\"\n");
 		expect(config.connection).toBe("mcp");
-
-		calls.connect("agent", { save: false });
-
-		expect(fs.readFileSync(file, "utf8")).toBe("# Who plays.\nconnection: \"mcp\"\n");
 	});
 
 	test("warn when the choice can't be saved, and still switch and keep it for the session", () => {
@@ -76,7 +72,7 @@ describe("connect and toMainMenu", () => {
 		fs.writeFileSync(file, "connection: \"\"\n");
 		fs.mkdirSync(`${file}.tmp`);
 
-		expect(calls.connect("agent", { save: true })).toEqual({ ok: true });
+		expect(calls.connect("agent")).toEqual({ ok: true });
 		expect(store.get().connection).toBe("agent");
 		expect(config.connection).toBe("agent");
 		expect(warn).toHaveBeenCalledExactlyOnceWith(expect.stringMatching(/^Couldn't save connection to .*, so it holds for this session only: /));
@@ -90,22 +86,9 @@ describe("connect and toMainMenu", () => {
 
 		expect(store.status()).toMatchObject({ setup: "applied", actions: { start: { acts: false, reason: "No connection is chosen" } } });
 
-		calls.connect("agent", { save: false });
+		calls.connect("agent");
 
 		expect(store.status()).toMatchObject({ setup: "applied", model: { id: "model-a" }, actions: { start: { acts: true } } });
-	});
-
-	test.each(["running", "paused"] as const)("refuse a switch while the run is %s, and change nothing", (phase) => {
-		const { calls, store } = connecting({ phase });
-
-		expect(calls.connect("mcp", { save: false })).toEqual({ ok: false, errors: ["A run plays"] });
-		expect(calls.toMainMenu()).toEqual({ ok: false, errors: ["A run plays"] });
-		expect(store.get().connection).toBe("agent");
-	});
-
-	test("refuse the Main menu while it is open, and a switch while launching", () => {
-		expect(connecting({ connection: "none" }).calls.toMainMenu()).toEqual({ ok: false, errors: ["No connection is chosen"] });
-		expect(connecting({ connection: "none", session: "launching" }).calls.connect("agent", { save: false })).toEqual({ ok: false, errors: ["The bridge is starting"] });
 	});
 });
 
@@ -135,9 +118,9 @@ describe("MCP server", () => {
 		const states: SessionStatus["mcpServer"][] = [];
 
 		store.listen(({ mcpServer }) => states.push(mcpServer));
-		calls.connect("mcp", { save: false });
+		calls.connect("mcp");
 		await vi.waitFor(() => expect(store.get().mcpServer).toEqual(SERVING));
-		calls.connect("agent", { save: false });
+		calls.connect("agent");
 		await vi.waitFor(() => expect(close).toHaveBeenCalledOnce());
 
 		expect(states).toEqual([{ state: "starting" }, SERVING, { state: "off" }]);
@@ -149,7 +132,7 @@ describe("MCP server", () => {
 
 		await vi.waitFor(() => expect(store.get().mcpServer).toEqual({ state: "failed", reason: "Port 3000 is taken" }));
 		calls.toMainMenu();
-		calls.connect("mcp", { save: false });
+		calls.connect("mcp");
 		await vi.waitFor(() => expect(store.get().mcpServer).toEqual(SERVING));
 	});
 });

@@ -28,7 +28,7 @@ The key table, the menus, and the status come from one place in `src/control/con
 The console shows what the [connection](../control/session.md#connection) in the status says, as the window's [screens](../page/screens.md) do. It opens on the saved connection, or the **Main menu** with none saved. Before each key read, `readConsoleKeys` in `src/control/console/console.ts` reads the connection:
 
 - **`none`.** It asks the [**Main menu**](#main-menu).
-- **`agent`.** It shows the log lines and the run's [keys](keys.md). With no setup applied, it first waits for the [saved setup](../launch.md#saved-setup), then walks the [picker](../../picker/menus.md) if none was applied. **Back**, or Esc in **Run mode**, returns to the **Main menu** with `toMainMenu()`.
+- **`agent`.** It shows the log lines and the run's [keys](keys.md). With no setup applied, it first waits for the [saved setup](../launch.md#saved-setup), then walks the [picker](../../picker/menus.md) if none was applied. **Back**, or Esc in **Run mode**, returns to the **Main menu** with the `main-menu` command.
 - **`mcp`.** When the connection becomes MCP, it shows [**Connection help**](mcp-screens.md#connection-help-screen), then the log lines and the keys that act.
 
 Esc returns to the **Main menu** from the run's screen while no run plays, and from MCP's log screen, as [keys.md](keys.md) says.
@@ -40,7 +40,7 @@ The **Main menu** and the picker are questions that the key reader asks itself, 
 `askMainMenu` in `src/control/console/main-menu.ts` asks "Who plays the turns?", with a row for each connection and a **Quit** row. Each connection's row shows its name and what plays its turns, from `CONNECTIONS` in `src/control/connections.ts`, which the window's [**Main menu**](../page/screens.md#main-menu) reads too.
 
 - **Start row.** The menu starts on the saved connection, which a return to the menu keeps, so Enter chooses the last one again.
-- **Choice.** A connection's row calls `connect(kind, { save: true })`, as the window's buttons do, so the next launch opens on it. A refused choice logs its errors as a warning, and the menu asks again.
+- **Choice.** A connection's row runs the `connect` command, as the window's buttons do, so the next launch opens on it. A refused choice logs its errors as a warning, and the menu asks again.
 - **Leaving.** **Quit** quits the bridge, as `q` does. The menu has no back row, so Esc does nothing, and Ctrl+C means what it means anywhere in the console.
 - **Drawing.** The full screen draws it in the pane under the header, and the line console asks it in its menu rows, so `--plain` gets the same menu.
 

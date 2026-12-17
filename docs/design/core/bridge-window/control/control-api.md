@@ -28,21 +28,22 @@ The token is 32 random hex characters, made on each start, and it never goes int
 
 | Route | Body | Call |
 | --- | --- | --- |
-| `POST /start` | none | `start()` |
-| `POST /stop` | none | `stop()` |
-| `POST /pause` | none | `pause()` |
-| `POST /resume` | none | `resume()` |
-| `POST /limits` | any of the limits in [limits.md](limits.md) and an optional `save`, such as `{ "turnsPerSession": 3, "costPerSession": 5, "save": true }` | `setLimits(limits, { save })`, with `save` false when it is left out |
-| `POST /use-config-value` | `{ "name": "costPerSession" }` | `useConfigValue(name)` |
-| `POST /connection` | `{ "kind": "mcp" }`, or `agent` | `connect(kind, { save: true })` |
-| `POST /main-menu` | none | `toMainMenu()` |
-| `POST /sign-in` | `{ "provider": "openai" }` | `signIn(provider)`, replying once the sign-in waits |
+| `POST /start` | none | the `start` command |
+| `POST /stop` | none | the `stop` command, with "The window stopped the run" as its reason |
+| `POST /pause` | none | the `pause` command |
+| `POST /resume` | none | the `resume` command |
+| `POST /limits` | any of the limits in [limits.md](limits.md) and an optional `save`, such as `{ "turnsPerSession": 3, "costPerSession": 5, "save": true }` | the `limits` command, with `save` false when it is left out |
+| `POST /use-config-value` | `{ "name": "costPerSession" }` | the `use-config-value` command |
+| `POST /connection` | `{ "kind": "mcp" }`, or `agent` | the `connect` command |
+| `POST /main-menu` | none | the `main-menu` command |
+| `POST /sign-in` | `{ "provider": "openai" }` | the `sign-in` command |
 | `POST /keep-sign-in` | `{ "keep": true }` | `setKeepSignIn(keep)` |
-| `POST /api-key` | `{ "provider": "openai", "key": "sk-..." }` | `setApiKey(provider, key)` |
-| `POST /setup` | the [setup choice](../../picker/setup-module.md#check) and an optional `save`, such as `{ "mode": "api-key", "provider": "openai", "id": "gpt-5", "effort": "low", "save": true }` | `applySetup(choice, { save })`, with `save` false when it is left out |
-| `POST /quit` | none | `quit()`, once the reply has gone out |
+| `POST /api-key` | `{ "provider": "openai", "key": "sk-..." }` | the `api-key` command |
+| `POST /setup` | the [setup choice](../../picker/setup-module.md#check) and an optional `save`, such as `{ "mode": "api-key", "provider": "openai", "id": "gpt-5", "effort": "low", "save": true }` | the `setup` command, with `save` false when it is left out |
+| `POST /quit` | none | the `quit` command, with "The window quit the bridge" as its reason, once the reply has gone out |
 
-- A call replies with the status once it is made, without waiting for a start or a stop to end. The events show the rest.
+- A call replies with the status once its command replies. A [command that goes on](README.md#calls), such as a start, a stop, or a sign-in, replies once nothing can refuse it, without waiting for its `done`. The events show the rest.
+- A command that doesn't act gets 400 with its action's reason.
 - `POST /setup` replies once the setup is checked. `POST /sign-in` replies at once with a refusal, or once the status shows the sign-in waiting, and the status and the log say why a sign-in that ran failed.
 - A body or a query of the wrong shape, or a value the control layer refuses, gets 400 and `{ "errors": [...] }`, with the message the console gets. A refused setup also names the field each error is about, in `problems`.
 - Zod schemas check only the shape. A command's body is the `input` of its [declaration](actions.md), and the reads' queries live in `src/control/window/http.ts`. A body over 16 KB gets 413.
@@ -64,7 +65,7 @@ The token is 32 random hex characters, made on each start, and it never goes int
 - A body over 16 KiB gets 413 before the rest is read, since no body the window sends comes near it.
 - A server that can't start logs the error and quits the bridge, because nothing else can drive it.
 
-`src/control/window/stdin.ts` reads the app's lines on stdin. A `quit` line calls `quit()`, and the end of stdin calls it too, so no bridge outlives a crashed app. Any other line logs a warning, and the bridge keeps running.
+`src/control/window/stdin.ts` reads the app's lines on stdin. A `quit` line runs the `quit` command, and the end of stdin runs it too, so no bridge outlives a crashed app. Any other line logs a warning, and the bridge keeps running.
 
 ## Decisions
 

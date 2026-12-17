@@ -12,6 +12,7 @@ import type { SessionStatus } from "../../../src/control/session-store.js";
 import { Logger } from "../../../src/log.js";
 import { type Reply, callControl } from "./control-client.js";
 import type { ModelOptions, RunModeOption, SignInOption } from "../../../src/model/setup.js";
+import { fakeCall } from "../fake-call.js";
 import { fakeLimits } from "../fake-store.js";
 
 const TOKEN = "0123456789abcdef0123456789abcdef";
@@ -57,33 +58,36 @@ function fakeControl(): FakeControl {
 
 			return () => statusListeners.delete(listener);
 		},
-		start: vi.fn(() => Promise.resolve()),
-		stop: vi.fn(() => Promise.resolve()),
-		pause: vi.fn(),
-		resume: vi.fn(),
-		quit: vi.fn(() => Promise.resolve()),
-		setLimits: vi.fn(limits.setLimits),
-		useConfigValue: vi.fn(),
 		setupOptions: vi.fn(() => SETUP_OPTIONS),
 		apiKey: vi.fn(() => "sk-test"),
 		keepSignIn: vi.fn(() => true),
 		savedSetup: vi.fn(() => CHOICE),
 		signInOptions: vi.fn(() => Promise.resolve(SIGN_IN_OPTIONS)),
 		modelOptions: vi.fn(() => Promise.resolve(MODEL_OPTIONS)),
-		applySetup: vi.fn(() => Promise.resolve({ ok: true as const })),
-		connect: vi.fn(() => ({ ok: true as const })),
-		toMainMenu: vi.fn(() => ({ ok: true as const })),
 		setKeepSignIn: vi.fn(),
-		signIn: vi.fn<ControlCalls["signIn"]>((provider) => {
-			if (provider === "google") {
-				return Promise.resolve({ ok: false, errors: ["google has no plan to sign in to"] });
+		call: fakeCall((name, input) => {
+			if (name === "limits") {
+				const { save = false, ...changes } = input;
+
+				return limits.setLimits(changes, { save: save === true });
 			}
 
-			signingIn = true;
+			if (name === "api-key" && input.key === "") {
+				return { ok: false, errors: ["The API key for openai is empty"] };
+			}
 
-			return new Promise(() => undefined);
+			if (name === "sign-in" && input.provider === "google") {
+				return { ok: false, errors: ["google has no plan to sign in to"] };
+			}
+
+			if (name === "sign-in") {
+				signingIn = true;
+
+				return { ok: true, done: new Promise(() => undefined) };
+			}
+
+			return { ok: true, done: Promise.resolve() };
 		}),
-		setApiKey: vi.fn((_provider, key: string) => key === "" ? { ok: false as const, errors: ["The API key for openai is empty"] } : { ok: true as const }),
 	};
 }
 
@@ -174,27 +178,30 @@ describe("startControlHttp", () => {
 	const post = (path: string, body?: unknown): Promise<Reply> => call("POST", path, {}, body === undefined ? "" : JSON.stringify(body));
 
 	test.each([
-		["/start", undefined, "start", []],
-		["/start", {}, "start", []],
-		["/stop", undefined, "stop", ["The window stopped the run"]],
-		["/pause", undefined, "pause", []],
-		["/resume", undefined, "resume", []],
-		["/limits", { tokensPerTurn: 1000, costPerSession: 2.5 }, "setLimits", [{ tokensPerTurn: 1000, costPerSession: 2.5 }, { save: false }]],
-		["/limits", { turnsPerSession: 3 }, "setLimits", [{ turnsPerSession: 3 }, { save: false }]],
-		["/limits", { costPerSession: 5, save: true }, "setLimits", [{ costPerSession: 5 }, { save: true }]],
-		["/use-config-value", { name: "costPerSession" }, "useConfigValue", ["costPerSession"]],
-		["/use-config-value", { name: "turnsPerSession" }, "useConfigValue", ["turnsPerSession"]],
-		["/api-key", { provider: "openai", key: "sk-test" }, "setApiKey", ["openai", "sk-test"]],
-		["/connection", { kind: "mcp" }, "connect", ["mcp", { save: true }]],
-		["/connection", { kind: "agent" }, "connect", ["agent", { save: true }]],
-		["/main-menu", undefined, "toMainMenu", []],
-		["/keep-sign-in", { keep: false }, "setKeepSignIn", [false]],
-	] as const)("calls the control layer for POST %s with %j, and replies with the status", async (path, body, name, args) => {
+		["/start", undefined, "start", {}],
+		["/start", {}, "start", {}],
+		["/stop", undefined, "stop", { reason: "The window stopped the run" }],
+		["/pause", undefined, "pause", {}],
+		["/resume", undefined, "resume", {}],
+		["/limits", { tokensPerTurn: 1000, costPerSession: 2.5 }, "limits", { tokensPerTurn: 1000, costPerSession: 2.5 }],
+		["/limits", { costPerSession: 5, save: true }, "limits", { costPerSession: 5, save: true }],
+		["/use-config-value", { name: "costPerSession" }, "use-config-value", { name: "costPerSession" }],
+		["/api-key", { provider: "openai", key: "sk-test" }, "api-key", { provider: "openai", key: "sk-test" }],
+		["/connection", { kind: "mcp" }, "connect", { kind: "mcp" }],
+		["/main-menu", undefined, "main-menu", {}],
+	] as const)("calls the command for POST %s with %j, and replies with the status", async (path, body, name, input) => {
 		const reply = await post(path, body);
 
 		expect(reply.status).toBe(200);
 		expect(JSON.parse(reply.body)).toEqual(STATUS);
-		expect(control[name]).toHaveBeenCalledWith(...args);
+		expect(control.call).toHaveBeenCalledWith(name, input);
+	});
+
+	test("sets the keep answer at POST /keep-sign-in, and replies with the status", async () => {
+		const reply = await post("/keep-sign-in", { keep: false });
+
+		expect(reply.status).toBe(200);
+		expect(control.setKeepSignIn).toHaveBeenCalledWith(false);
 	});
 
 	test.each([
@@ -267,16 +274,15 @@ describe("startControlHttp", () => {
 		CHOICE,
 		{ ...CHOICE, mode: "agent-sdk", provider: "anthropic", signIn: "api-key", save: false },
 	])("applies the setup at POST /setup with %j once it is checked", async (body) => {
-		const { save = false, ...choice } = body as typeof body & { save?: boolean };
 		const reply = await post("/setup", body);
 
 		expect(reply.status).toBe(200);
 		expect(JSON.parse(reply.body)).toEqual(STATUS);
-		expect(control.applySetup).toHaveBeenCalledWith(choice, { save });
+		expect(control.call).toHaveBeenCalledWith("setup", body);
 	});
 
 	test("refuses a setup the control layer refuses, with the field each error is about", async () => {
-		vi.mocked(control.applySetup).mockResolvedValueOnce({ ok: false, errors: ["No API key for openai"], problems: { provider: "No API key for openai" } });
+		vi.mocked(control.call).mockResolvedValueOnce({ ok: false, errors: ["No API key for openai"], problems: { provider: "No API key for openai" } });
 
 		const reply = await post("/setup", CHOICE);
 
@@ -285,7 +291,7 @@ describe("startControlHttp", () => {
 	});
 
 	test("answers a call that throws with 500, logs it, and keeps serving", async () => {
-		vi.mocked(control.applySetup).mockRejectedValueOnce(new Error("lost"));
+		vi.mocked(control.call).mockRejectedValueOnce(new Error("lost"));
 
 		const reply = await post("/setup", CHOICE);
 
@@ -300,12 +306,12 @@ describe("startControlHttp", () => {
 
 		expect(reply.status).toBe(200);
 		expect(JSON.parse(reply.body)).toEqual({ ...STATUS, signIn: { state: "waiting" } });
-		expect(control.signIn).toHaveBeenCalledWith("openai");
+		expect(control.call).toHaveBeenCalledWith("sign-in", { provider: "openai" });
 		expect(control.setKeepSignIn).not.toHaveBeenCalled();
 	});
 
 	test("refuses a connection the control layer refuses, with its reason", async () => {
-		vi.mocked(control.connect).mockReturnValueOnce({ ok: false, errors: ["A run plays"] });
+		vi.mocked(control.call).mockResolvedValueOnce({ ok: false, errors: ["A run plays"] });
 
 		const reply = await post("/connection", { kind: "mcp" });
 
@@ -317,7 +323,7 @@ describe("startControlHttp", () => {
 		const reply = await post("/quit");
 
 		expect(reply.status).toBe(200);
-		expect(control.quit).toHaveBeenCalledWith("The window quit the bridge");
+		await vi.waitFor(() => expect(control.call).toHaveBeenCalledWith("quit", { reason: "The window quit the bridge" }));
 	});
 
 	test.each([
@@ -352,9 +358,7 @@ describe("startControlHttp", () => {
 
 		expect(reply.status).toBe(400);
 		expect(JSON.parse(reply.body)).toEqual({ errors: [expect.stringMatching(message) as unknown] });
-		expect(control.setLimits).not.toHaveBeenCalled();
-		expect(control.start).not.toHaveBeenCalled();
-		expect(control.applySetup).not.toHaveBeenCalled();
+		expect(control.call).not.toHaveBeenCalled();
 	});
 
 	test("refuses a body that isn't JSON", async () => {
@@ -362,14 +366,14 @@ describe("startControlHttp", () => {
 
 		expect(reply.status).toBe(400);
 		expect(JSON.parse(reply.body)).toEqual({ errors: [expect.stringMatching(/^The body isn't JSON: /) as unknown] });
-		expect(control.start).not.toHaveBeenCalled();
+		expect(control.call).not.toHaveBeenCalled();
 	});
 
 	test("refuses a body over 16 KB unread", async () => {
 		const reply = await post("/limits", { padding: "x".repeat(20_000) });
 
 		expect(reply.status).toBe(413);
-		expect(control.setLimits).not.toHaveBeenCalled();
+		expect(control.call).not.toHaveBeenCalled();
 	});
 
 	// next waits for the events so far to reach a count.

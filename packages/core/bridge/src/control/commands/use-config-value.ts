@@ -5,4 +5,9 @@ import { LIMIT_NAMES } from "../limits.js";
 import { command } from "./command.js";
 import { setLimits } from "./limits.js";
 
-export const useConfigValue = command({ name: "use-config-value", input: z.strictObject({ name: z.enum(LIMIT_NAMES) }), when: setLimits.when });
+export const useConfigValue = command({
+	name: "use-config-value",
+	input: z.strictObject({ name: z.enum(LIMIT_NAMES) }),
+	when: setLimits.when,
+	run: ({ limits }, { name }) => limits.useConfigValue(name),
+});

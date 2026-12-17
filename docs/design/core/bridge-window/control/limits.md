@@ -4,13 +4,13 @@ The turn count and spending limits that you set in the window or the console for
 
 ## Overrides
 
-The window and the console set the same limits through `setLimits` in the [control layer](README.md): `turnsPerSession` and the four spending limits in `limits` in the [config file](../../bridge/settings.md).
+The window and the console set the same limits through the `limits` command in the [control layer](README.md): `turnsPerSession` and the four spending limits in `limits` in the [config file](../../bridge/settings.md).
 
 The window shows them in the [sidebar's **Limits** frame](../page/frames.md#limits-frame), with the session's spend.
 
 `sessionLimits` in `src/control/limits.ts` holds the overrides and the session's counts, and reads the config values from the [settings store](../../bridge/settings.md#settings-store) each time, so a saved value applies at once. The agent loop reads the limits through it.
 
-`limitsCalls` in the same file holds `setLimits` and `useConfigValue`, which check the `limits` action and send the status.
+`limitsCalls` in the same file holds `setLimits` and `useConfigValue`, which the `limits` and `use-config-value` [commands](README.md#calls) call, and which send the status.
 
 - **Overrides.** A limit you set is an override held in memory, unless you [save](#save) it. It lasts until the bridge exits, across runs, and the next start of the bridge reads the config file's values again.
 - **Reset.** Each limit with an override is marked as set for this session, and a reset removes the override: **Use config value** in the console, or **Reset to default** in the window.
@@ -32,7 +32,7 @@ The file imports only `src/unset.ts`, `src/control/amounts.ts`, and types, so th
 
 ## Save
 
-`setLimits(limits, { save })` saves the values to `limits` through the settings store when `save` is true, as `applySetup` saves a model, in place of setting overrides. The save keeps the file's comments.
+The `limits` command with `save` saves the values to `limits` through the settings store when `save` is true, as the `setup` command saves a model, in place of setting overrides. The save keeps the file's comments.
 
 A saved value is the config value from then on, so it is no longer marked as an override, and a reset keeps it. It keeps counting from when it was set, and the next launch counts it from 0. So a turn count of 3 saved after 5 turns reads 5 of 8, and the next launch reads 0 of 3.
 
@@ -68,7 +68,7 @@ The window's [header](../page/header.md) and the [console](../console/README.md)
 | Limits set in the window or the console are overrides in memory unless the user saves them | An experiment in one session doesn't change the next, and a value the user settles on is saved with no hand edit. The window marks each override, so a lost one is no surprise |
 | A saved value keeps counting from when it was set | The save changes where the value lives, not the user's intent. A save that restarted the count would give the session more turns or spend than the user set |
 | A save that fails still applies the value | The user asked for the limit now. A read-only config file shouldn't leave the run without the limit, so the value holds for the session and the warning says why it didn't save |
-| The turn count is `turnsPerSession` in the config file, and `setLimits` sets it with the others | One call and one route set every limit, and the turn count gets the config file's checks and messages. A user who always plays a fixed number of turns sets it once |
+| The turn count is `turnsPerSession` in the config file, and the `limits` command sets it with the others | One call and one route set every limit, and the turn count gets the config file's checks and messages. A user who always plays a fixed number of turns sets it once |
 | The session limits count over the session, not one run | A stop and a new **Start** would otherwise reset the count, so a user who stops to change the setup gets a new budget each time. One count across runs makes a limit mean what the user set |
 | Each limit counts from when it takes effect | The user sets a limit while looking at the game, so "3 turns" means 3 more from there. A count from the launch would stop at once in a session that played more. The config file's limits take effect at the launch, so they count the whole session |
 | The console and the window read each limit's rows from one file | A label, a unit, or a typed `$` that one front end reads and the other refuses would make the same limit mean two things. A record keyed by limit name fails the type check until a new limit has its row |

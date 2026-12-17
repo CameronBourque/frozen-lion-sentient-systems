@@ -6,6 +6,7 @@ import type { Control } from "../../src/control/control.js";
 import type { Connection, SessionStatus } from "../../src/control/session-store.js";
 import type { ApplySetupResult } from "../../src/control/setup.js";
 import { applySavedSetup } from "../../src/control/setup-at-launch.js";
+import { fakeCall } from "./fake-call.js";
 import { Logger } from "../../src/log.js";
 import { configWithKeys } from "../model/fake-providers.js";
 
@@ -22,49 +23,49 @@ describe("applySavedSetup", () => {
 
 			return () => listeners.delete(listener);
 		});
-		const applySetup = vi.fn<Control["applySetup"]>(() => Promise.resolve(applied));
+		const call = fakeCall(() => applied);
 		const logger = new Logger("error");
 		const warn = vi.spyOn(logger, "warn");
 		const choose = (connection: Connection): void => listeners.forEach((listener) => listener({ connection } as SessionStatus));
 		const status = (): SessionStatus => ({ connection: atLaunch }) as SessionStatus;
 
-		return { control: { status, onStatus, applySetup }, logger, warn, choose, listeners };
+		return { control: { status, onStatus, call }, logger, call, warn, choose, listeners };
 	}
 
 	test("waits for the built-in agent, then applies the saved model once, unsaved, with no price", async () => {
-		const { control, logger, warn, choose, listeners } = saved({ ok: true });
+		const { control, call, logger, warn, choose, listeners } = saved({ ok: true });
 		const done = applySavedSetup(control, CONFIG, logger);
 
 		choose("none");
 		choose("mcp");
-		expect(control.applySetup).not.toHaveBeenCalled();
+		expect(call).not.toHaveBeenCalled();
 
 		choose("agent");
 		await done;
 		choose("agent");
 
-		expect(control.applySetup).toHaveBeenCalledTimes(1);
-		expect(control.applySetup).toHaveBeenCalledWith({ mode: "api-key", provider: "openai", id: "model-a", effort: "" }, { save: false });
+		expect(call).toHaveBeenCalledTimes(1);
+		expect(call).toHaveBeenCalledWith("setup", { mode: "api-key", provider: "openai", id: "model-a", effort: "" });
 		expect(listeners.size).toBe(0);
 		expect(warn).not.toHaveBeenCalled();
 	});
 
 	test("applies at once when the launch opens on the built-in agent, and waits for nothing", async () => {
-		const { control, logger } = saved({ ok: true }, "agent");
+		const { control, call, logger } = saved({ ok: true }, "agent");
 
 		await applySavedSetup(control, CONFIG, logger);
 
-		expect(control.applySetup).toHaveBeenCalledOnce();
+		expect(call).toHaveBeenCalledOnce();
 		expect(control.onStatus).not.toHaveBeenCalled();
 	});
 
 	test("applies after the status that chose the agent has reached every listener", () => {
-		const { control, logger, choose } = saved({ ok: true });
+		const { control, call, logger, choose } = saved({ ok: true });
 
 		void applySavedSetup(control, CONFIG, logger);
 		choose("agent");
 
-		expect(control.applySetup).not.toHaveBeenCalled();
+		expect(call).not.toHaveBeenCalled();
 	});
 
 	test("warns with the reasons when the setup is refused, and leaves the bridge idle", async () => {
@@ -78,12 +79,12 @@ describe("applySavedSetup", () => {
 	});
 
 	test("applies nothing, and waits for nothing, with no model saved", async () => {
-		const { control, logger, warn, listeners } = saved({ ok: true });
+		const { control, call, logger, warn, listeners } = saved({ ok: true });
 
 		await applySavedSetup(control, { ...CONFIG, model: { ...CONFIG.model, provider: "", id: "" } }, logger);
 
 		expect(control.onStatus).not.toHaveBeenCalled();
-		expect(control.applySetup).not.toHaveBeenCalled();
+		expect(call).not.toHaveBeenCalled();
 		expect(listeners.size).toBe(0);
 		expect(warn).not.toHaveBeenCalled();
 	});

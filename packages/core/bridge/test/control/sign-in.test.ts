@@ -5,7 +5,8 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { setupCalls } from "../../src/control/setup.js";
-import { keepPlanSignIn, signInCalls, signInToPlan } from "../../src/control/sign-in.js";
+import type { ControlResult } from "../../src/control/actions.js";
+import { type SignInCalls, keepPlanSignIn, signInCalls, signInToPlan } from "../../src/control/sign-in.js";
 import type { SecretResult } from "../../src/model/providers/mode.js";
 import type { ProviderDef } from "../../src/model/providers/provider.js";
 import { settingsStore } from "../../src/settings.js";
@@ -31,6 +32,9 @@ function signingIn(providers: ProviderDef[], store = fakeStore()): { calls: Retu
 
 	return { calls: signInCalls(context), context };
 }
+
+// The sign-in's end, as the picker waits for it.
+const finished = (started: ReturnType<SignInCalls["signIn"]>): Promise<ControlResult> => started.ok ? started.done : Promise.resolve(started);
 
 test("signInToPlan refuses a provider with no plan to sign in to, logging nothing", async () => {
 	const warn = vi.fn();
@@ -58,10 +62,9 @@ describe("signIn", () => {
 	test("waits in the status until the sign-in ends, and saves no keep answer", async () => {
 		const plan = withPlanSignIn({ ok: true, secret: "token" });
 		const { calls, context } = signingIn(plan.providers);
-		const waiting = calls.signIn("openai");
+		const waiting = finished(calls.signIn("openai"));
 
 		expect(context.store.status()).toMatchObject({ signIn: { state: "waiting" }, actions: { "sign-in": { acts: false, reason: "A sign-in is waiting" } } });
-		expect(await calls.signIn("openai")).toEqual({ ok: false, errors: ["A sign-in is waiting"] });
 		plan.answer();
 		expect(await waiting).toEqual({ ok: true });
 		expect(plan.runs()).toBe(1);
@@ -76,7 +79,7 @@ describe("signIn", () => {
 		const warn = vi.spyOn(context.logger, "warn");
 
 		plan.answer();
-		expect(await calls.signIn("openai")).toEqual({ ok: false, errors: ["The ChatGPT sign-in was cancelled"] });
+		expect(await finished(calls.signIn("openai"))).toEqual({ ok: false, errors: ["The ChatGPT sign-in was cancelled"] });
 		expect(warn).toHaveBeenCalledWith("sign_in_failed", "The ChatGPT sign-in was cancelled");
 	});
 
@@ -84,12 +87,12 @@ describe("signIn", () => {
 		let result: SecretResult = { ok: false, error: "The ChatGPT sign-in was cancelled" };
 		const { calls, context } = signingIn(withSignIn({ label: "Continue with ChatGPT", run: () => Promise.resolve(result), setKeep: () => undefined }));
 
-		await calls.signIn("openai");
+		await finished(calls.signIn("openai"));
 		expect(context.store.status().signIn).toEqual({ state: "failed", provider: "openai", error: "The ChatGPT sign-in was cancelled" });
 
 		result = { ok: true, secret: "token" };
 
-		const again = calls.signIn("openai");
+		const again = finished(calls.signIn("openai"));
 
 		expect(context.store.status().signIn).toEqual({ state: "waiting" });
 		await again;
@@ -100,26 +103,18 @@ describe("signIn", () => {
 		const { calls, context } = signingIn(withSignIn({ label: "Continue with ChatGPT", run: () => Promise.reject(new Error("port in use")), setKeep: () => undefined }));
 		const warn = vi.spyOn(context.logger, "warn");
 
-		expect(await calls.signIn("openai")).toEqual({ ok: false, errors: ["The sign-in failed: Error: port in use"] });
+		expect(await finished(calls.signIn("openai"))).toEqual({ ok: false, errors: ["The sign-in failed: Error: port in use"] });
 		expect(context.store.status().signIn).toEqual({ state: "failed", provider: "openai", error: "The sign-in failed: Error: port in use" });
 		expect(warn).toHaveBeenCalledWith("sign_in_failed", "The sign-in failed: Error: port in use");
 	});
 
-	test.each([[{ phase: "running" }, "A run plays"], [{ connection: "mcp" }, "The MCP client plays the turns"]] as const)("with %o, refuses with the reason and runs no sign-in", async (state, reason) => {
-		const plan = withPlanSignIn({ ok: true, secret: "token" });
-		const { calls } = signingIn(plan.providers, fakeStore(state));
-
-		expect(await calls.signIn("openai")).toEqual({ ok: false, errors: [reason] });
-		expect(plan.runs()).toBe(0);
-	});
-
 	test("refuses a provider with no plan sign-in, or none in the list, before it waits", async () => {
 		const { calls, context } = signingIn(withPlanSignIn({ ok: true, secret: "token" }).providers);
-		const refused = calls.signIn("google");
+		const refused = finished(calls.signIn("google"));
 
 		expect(context.store.status().signIn).toEqual({ state: "none" });
 		expect(await refused).toEqual({ ok: false, errors: ["google has no plan to sign in to"] });
-		expect(await signingIn([]).calls.signIn("openai")).toEqual({ ok: false, errors: ["openai has no plan to sign in to"] });
+		expect(await finished(signingIn([]).calls.signIn("openai"))).toEqual({ ok: false, errors: ["openai has no plan to sign in to"] });
 		expect(fs.existsSync(file)).toBe(false);
 	});
 
@@ -131,7 +126,7 @@ describe("signIn", () => {
 
 		await modelOptions({ mode: "api-key", provider: "openai" });
 		plan.answer();
-		await signInCalls(context).signIn("openai");
+		await finished(signInCalls(context).signIn("openai"));
 		await modelOptions({ mode: "api-key", provider: "openai" });
 
 		expect(counted.lists()).toBe(2);
@@ -160,7 +155,7 @@ describe("setKeepSignIn and keepSignIn", () => {
 	test("act while a run plays and while a sign-in waits, since they only move the tokens", async () => {
 		const plan = withPlanSignIn({ ok: true, secret: "token" });
 		const { calls, context } = signingIn(plan.providers);
-		const waiting = calls.signIn("openai");
+		const waiting = finished(calls.signIn("openai"));
 
 		calls.setKeepSignIn(true);
 		plan.answer();

@@ -22,6 +22,7 @@ import { configWithKeys } from "../model/fake-providers.js";
 import { type StreamResult, reply, replying } from "../model/mock-model.js";
 import { MINIMAL_STATE } from "../state/minimal-state.js";
 import { type CommandResult, type FakeGame, startGame } from "../tuner/fake-game.js";
+import { ended } from "../../src/control/commands/command.js";
 import { fakeMcp } from "./fake-mcp.js";
 import { CHOICE, NO_FACTS, pickedConfig, readyOpenAi } from "./fake-setup.js";
 
@@ -122,7 +123,7 @@ test("with --end-turn-only, a run ends each turn with force and calls no model",
 	const info = vi.spyOn(logger, "info");
 	const { control: runs, exit } = control({ turnCount: 2 });
 
-	await runs.start();
+	await ended(runs.call("start", {}));
 	runs.onEvent(TURN_3);
 
 	await vi.waitFor(() => expect(sent()).toContain(`SentientSystems_Stash(${FORCED_END})`));
@@ -133,7 +134,7 @@ test("with --end-turn-only, a run ends each turn with force and calls no model",
 test("with the MCP connection, a start plays no agent, also with --end-turn-only", async () => {
 	const { control: runs } = control({ connection: "mcp" });
 
-	await runs.start();
+	await ended(runs.call("start", {}));
 	runs.onEvent(TURN_3);
 	await new Promise((resolve) => setTimeout(resolve, 20));
 
@@ -145,8 +146,8 @@ test("an applied setup plays the turns, and warns that no spending limit is set"
 	const warn = vi.spyOn(logger, "warn");
 	const { control: runs } = control({ config: pickedConfig(), endTurnOnly: false });
 
-	await runs.applySetup(CHOICE, { save: false });
-	await runs.start();
+	await runs.call("setup", CHOICE);
+	await ended(runs.call("start", {}));
 	runs.onEvent(TURN_3);
 
 	await vi.waitFor(() => expect(sent()).toContain(`SentientSystems_Stash(${FORCED_END})`));
@@ -156,7 +157,7 @@ test("an applied setup plays the turns, and warns that no spending limit is set"
 test("a start with no setup applied plays nothing", async () => {
 	const { control: runs } = control({ endTurnOnly: false });
 
-	await runs.start();
+	await ended(runs.call("start", {}));
 	runs.onEvent(TURN_3);
 	await new Promise((resolve) => setTimeout(resolve, 20));
 
@@ -168,7 +169,7 @@ test("a run stops at the config file's turn count, once, and reports what it spe
 	const warn = vi.spyOn(logger, "warn");
 	const { control: runs, exit } = control({ turnCount: 1 });
 
-	await runs.start();
+	await ended(runs.call("start", {}));
 	runs.onEvent(TURN_3);
 	await stopped(exit);
 
@@ -189,11 +190,11 @@ test("a turn count set during a run counts from there", async () => {
 	const { control: runs, exit } = control();
 	const endedTurns = (count: number): Promise<void> => vi.waitFor(() => expect(info.mock.calls.filter(([event]) => event === "turn_ended")).toHaveLength(count));
 
-	await runs.start();
+	await ended(runs.call("start", {}));
 	runs.onEvent(TURN_3);
 	await endedTurns(1);
 
-	expect(runs.setLimits({ turnsPerSession: 2 }, { save: false })).toEqual({ ok: true });
+	expect(await runs.call("limits", { turnsPerSession: 2 })).toEqual({ ok: true });
 
 	runs.onEvent(onTurn(2));
 	await endedTurns(2);
@@ -208,20 +209,20 @@ test("a turn count set during a run counts from there", async () => {
 test("the turn count goes on across runs, a start at it refuses, and a refused count changes nothing", async () => {
 	const { control: runs } = control({ turnCount: 2, exitAfterStop: false });
 
-	expect(runs.setLimits({ turnsPerSession: 0 }, { save: false })).toEqual({ ok: false, errors: ["limits.turnsPerSession: Write -1 for no limit, or a whole number above 0, with no quotes"] });
+	expect(await runs.call("limits", { turnsPerSession: 0 })).toEqual({ ok: false, errors: ["limits.turnsPerSession: Write -1 for no limit, or a whole number above 0, with no quotes"] });
 
-	await runs.start();
+	await ended(runs.call("start", {}));
 	runs.onEvent(onTurn(1));
 	await vi.waitFor(() => expect(runs.status().limits.counted.turnsPerSession).toBe(1));
 	runs.onEvent(onTurn(2));
 	await idle(runs);
-	await runs.start();
+	await ended(runs.call("start", {}));
 
 	expect(runs.status()).toMatchObject({ phase: "idle", actions: { start: { acts: false, reason: "The session played its turn count of 2" } } });
-	expect(runs.setLimits({ turnsPerSession: 1 }, { save: false })).toEqual({ ok: true });
+	expect(await runs.call("limits", { turnsPerSession: 1 })).toEqual({ ok: true });
 	expect(runs.status().limits).toMatchObject({ values: { turnsPerSession: 3 }, counted: { turnsPerSession: 2 } });
 
-	await runs.start();
+	await ended(runs.call("start", {}));
 	runs.onEvent(onTurn(3));
 	await idle(runs);
 
@@ -232,8 +233,8 @@ test("a turn count of -1 plays on", async () => {
 	const info = vi.spyOn(logger, "info");
 	const { control: runs, exit } = control({ turnCount: 1 });
 
-	runs.setLimits({ turnsPerSession: -1 }, { save: false });
-	await runs.start();
+	await runs.call("limits", { turnsPerSession: -1 });
+	await ended(runs.call("start", {}));
 	runs.onEvent(TURN_3);
 	await vi.waitFor(() => expect(info).toHaveBeenCalledWith("turn_ended", expect.any(String), expect.anything()));
 
@@ -243,8 +244,8 @@ test("a turn count of -1 plays on", async () => {
 test("a stop while the run stops does nothing more", async () => {
 	const { control: runs, exit } = control();
 
-	await runs.start();
-	await Promise.all([runs.stop("Ctrl+C was pressed"), runs.stop("Ctrl+C was pressed")]);
+	await ended(runs.call("start", {}));
+	await Promise.all([ended(runs.call("stop", { reason: "Ctrl+C was pressed" })), ended(runs.call("stop", { reason: "Ctrl+C was pressed" }))]);
 
 	expect(exit).toHaveBeenCalledOnce();
 });
@@ -255,7 +256,7 @@ test("a run stops when a turn stops it", async () => {
 	const warn = vi.spyOn(logger, "warn");
 	const { control: runs, exit } = control();
 
-	await runs.start();
+	await ended(runs.call("start", {}));
 	runs.onEvent(TURN_3);
 	await stopped(exit);
 
@@ -270,17 +271,17 @@ test("a spending limit set during a run stops it at the next model call, and wri
 	const { control: runs, exit, context } = control({ config: pickedConfig(), endTurnOnly: false, providers: readyOpenAi(endingRunner()) });
 	const stash = game.onCommand;
 
-	await runs.applySetup(CHOICE, { save: false });
+	await runs.call("setup", CHOICE);
 
 	game.onCommand = (stateIndex, lua) => {
 		if (lua.includes("SentientSystems_GetState(3)")) {
-			expect(runs.setLimits({ tokensPerSession: 1 }, { save: false })).toEqual({ ok: true });
+			void runs.call("limits", { tokensPerSession: 1 }).then((reply) => expect(reply).toEqual({ ok: true }));
 		}
 
 		return stash(stateIndex, lua);
 	};
 
-	await runs.start();
+	await ended(runs.call("start", {}));
 	runs.onEvent(TURN_3);
 	await stopped(exit);
 
@@ -294,7 +295,7 @@ test("a run stops when the game is over", async () => {
 	const warn = vi.spyOn(logger, "warn");
 	const { control: runs, exit } = control();
 
-	await runs.start();
+	await ended(runs.call("start", {}));
 	runs.onEvent({ type: "game_over", turn: 91, victory: "VICTORY_CULTURE", winners: [3] });
 	await stopped(exit);
 
@@ -307,7 +308,7 @@ test("a bridge that exits after its stop stops the run and exits when the player
 	const warn = vi.spyOn(logger, "warn");
 	const { control: runs, exit } = control();
 
-	await runs.start();
+	await ended(runs.call("start", {}));
 	runs.onEvent(TURN_3);
 	await vi.waitFor(() => expect(sent()).toContain(`SentientSystems_Stash(${FORCED_END})`));
 	runs.onEvent(GAME_EXIT);
@@ -320,7 +321,7 @@ test("a bridge that exits after its stop stops the run and exits when the player
 test("a bridge that stays open keeps the run when the player exits to the main menu", async () => {
 	const { control: runs, exit } = control({ exitAfterStop: false });
 
-	await runs.start();
+	await ended(runs.call("start", {}));
 	runs.onEvent(GAME_EXIT);
 	await new Promise((resolve) => setTimeout(resolve, 20));
 
@@ -343,11 +344,11 @@ test("a stop with no run does nothing, and a quit exits", async () => {
 	const { control: runs, exit } = control();
 
 	runs.onEvent(TURN_3);
-	await runs.stop("x was pressed");
+	await ended(runs.call("stop", { reason: "x was pressed" }));
 
 	expect(exit).not.toHaveBeenCalled();
 
-	await runs.quit("q was pressed");
+	await ended(runs.call("quit", { reason: "q was pressed" }));
 
 	expect(exit).toHaveBeenCalledOnce();
 	expect(warn).not.toHaveBeenCalledWith("stopped", expect.any(String), expect.anything());
@@ -357,14 +358,14 @@ test("a stop with no run does nothing, and a quit exits", async () => {
 test("in a terminal, a stop keeps the bridge open, and a quit stops the run and exits once", async () => {
 	const { control: runs, exit } = control({ exitAfterStop: false });
 
-	await runs.start();
-	await runs.stop("x was pressed");
+	await ended(runs.call("start", {}));
+	await ended(runs.call("stop", { reason: "x was pressed" }));
 
 	expect(runs.status().phase).toBe("idle");
 	expect(exit).not.toHaveBeenCalled();
 
-	await runs.start();
-	await Promise.all([runs.quit("q was pressed"), runs.quit("q was pressed")]);
+	await ended(runs.call("start", {}));
+	await Promise.all([ended(runs.call("quit", { reason: "q was pressed" })), ended(runs.call("quit", { reason: "q was pressed" }))]);
 
 	expect(exit).toHaveBeenCalledOnce();
 });
@@ -384,8 +385,8 @@ test("a quit exits before the run goes idle", async () => {
 	const { control: runs, exit } = control({ exitAfterStop: false });
 	const phases = phasesAtExit(runs, exit);
 
-	await runs.start();
-	await runs.quit("q was pressed");
+	await ended(runs.call("start", {}));
+	await ended(runs.call("quit", { reason: "q was pressed" }));
 
 	expect(phases).toEqual(["stopping"]);
 });
@@ -394,11 +395,11 @@ test("a quit while a stop is in progress exits before the run goes idle", async 
 	const { control: runs, exit } = control({ exitAfterStop: false });
 	const phases = phasesAtExit(runs, exit);
 
-	await runs.start();
+	await ended(runs.call("start", {}));
 
-	const stopping = runs.stop("x was pressed");
+	const stopping = ended(runs.call("stop", { reason: "x was pressed" }));
 
-	await runs.quit("Ctrl+C was pressed");
+	await ended(runs.call("quit", { reason: "Ctrl+C was pressed" }));
 	await stopping;
 
 	expect(phases).toEqual(["stopping"]);
@@ -408,8 +409,8 @@ test("a stop with exitAfterStop exits before the run goes idle", async () => {
 	const { control: runs, exit } = control();
 	const phases = phasesAtExit(runs, exit);
 
-	await runs.start();
-	await runs.stop("Ctrl+C was pressed");
+	await ended(runs.call("start", {}));
+	await ended(runs.call("stop", { reason: "Ctrl+C was pressed" }));
 
 	expect(phases).toEqual(["stopping"]);
 });
@@ -417,13 +418,13 @@ test("a stop with exitAfterStop exits before the run goes idle", async () => {
 test("a stop called while the run stops resolves once the run has stopped", async () => {
 	const { control: runs } = control({ exitAfterStop: false });
 
-	await runs.start();
+	await ended(runs.call("start", {}));
 
-	const first = runs.stop("x was pressed");
+	const first = ended(runs.call("stop", { reason: "x was pressed" }));
 
 	expect(runs.status().phase).toBe("stopping");
 
-	await runs.stop("q was pressed");
+	await ended(runs.call("stop", { reason: "q was pressed" }));
 
 	expect(runs.status().phase).toBe("idle");
 	await first;
@@ -436,14 +437,14 @@ test("a start after a stop plays a new run from the resync's turn, with its own 
 	const warn = vi.spyOn(logger, "warn");
 	const { control: runs } = control({ config: pickedConfig(), endTurnOnly: false, turnCount: 1, providers: readyOpenAi(endingRunner()), exitAfterStop: false });
 
-	await runs.applySetup(CHOICE, { save: false });
-	await runs.start();
+	await runs.call("setup", CHOICE);
+	await ended(runs.call("start", {}));
 	await idle(runs);
 	answerWithResync({ "SentientSystems_GetState(3)": { ...MINIMAL_STATE, turn: 2 }, "SentientSystems_EndTurn(3, false)": { ok: true } }, { output: ["[SENTIENTSYSTEMS] AGENT_TURN 3 2"] });
 	// The first run reached the turn count, so the second plays one more.
-	runs.setLimits({ turnsPerSession: 1 }, { save: false });
+	await runs.call("limits", { turnsPerSession: 1 });
 
-	await runs.start();
+	await ended(runs.call("start", {}));
 	await idle(runs);
 
 	const ends = sent().filter((lua) => lua === "SentientSystems_Stash(SentientSystems_EndTurn(3, false))");
@@ -462,9 +463,9 @@ test("a start while a run plays does nothing", async () => {
 
 	const { control: runs } = control();
 
-	await runs.start();
+	await ended(runs.call("start", {}));
 
-	await runs.start();
+	await ended(runs.call("start", {}));
 	expect(sent().filter((lua) => lua === "SentientSystems_Resync()")).toHaveLength(1);
 });
 
@@ -478,15 +479,15 @@ describe("pause", () => {
 		const info = vi.spyOn(logger, "info");
 		const { control: runs } = control({ exitAfterStop: false });
 
-		await runs.start();
-		runs.pause();
+		await ended(runs.call("start", {}));
+		void runs.call("pause", {});
 		runs.onEvent(TURN_3);
 		await settle();
 
 		expect(runs.status().phase).toBe("paused");
 		expect(sent()).not.toContain(FORCED_STASH);
 
-		runs.resume();
+		void runs.call("resume", {});
 
 		await vi.waitFor(() => expect(sent()).toContain(FORCED_STASH));
 		expect(runs.status().phase).toBe("running");
@@ -499,14 +500,14 @@ describe("pause", () => {
 		const phases: string[] = [];
 
 		runs.onStatus(({ phase }) => phases.push(phase));
-		runs.pause();
-		runs.resume();
-		await runs.start();
-		runs.resume();
-		runs.pause();
-		runs.pause();
-		runs.resume();
-		runs.resume();
+		void runs.call("pause", {});
+		void runs.call("resume", {});
+		await ended(runs.call("start", {}));
+		void runs.call("resume", {});
+		void runs.call("pause", {});
+		void runs.call("pause", {});
+		void runs.call("resume", {});
+		void runs.call("resume", {});
 
 		expect(phases).toEqual(["running", "paused", "running"]);
 	});
@@ -514,18 +515,18 @@ describe("pause", () => {
 	test("a stop while paused cancels the held turn, and the next run plays unpaused", async () => {
 		const { control: runs } = control({ exitAfterStop: false });
 
-		await runs.start();
-		runs.pause();
+		await ended(runs.call("start", {}));
+		void runs.call("pause", {});
 		runs.onEvent(TURN_3);
-		runs.pause();
-		await runs.stop("x was pressed");
+		void runs.call("pause", {});
+		await ended(runs.call("stop", { reason: "x was pressed" }));
 
 		expect(runs.status().phase).toBe("idle");
 		expect(sent()).not.toContain(FORCED_STASH);
-		runs.pause();
+		void runs.call("pause", {});
 		expect(runs.status().phase).toBe("idle");
 
-		await runs.start();
+		await ended(runs.call("start", {}));
 		runs.onEvent(TURN_3);
 
 		await vi.waitFor(() => expect(sent()).toContain(FORCED_STASH));
@@ -537,10 +538,10 @@ describe("pause", () => {
 
 		const { control: runs } = control({ exitAfterStop: false });
 
-		await runs.start();
-		runs.pause();
+		await ended(runs.call("start", {}));
+		void runs.call("pause", {});
 
-		await runs.start();
+		await ended(runs.call("start", {}));
 		expect(runs.status().phase).toBe("paused");
 		expect(sent().filter((lua) => lua === "SentientSystems_Resync()")).toHaveLength(1);
 	});
@@ -551,7 +552,7 @@ test("a start before the game connects leaves the resync to the connect", async 
 
 	const { control: runs } = control();
 
-	await runs.start();
+	await ended(runs.call("start", {}));
 
 	expect(sent()).toEqual([]);
 });
@@ -562,7 +563,7 @@ test("a resync that fails warns, and the run goes on", async () => {
 	const warn = vi.spyOn(logger, "warn");
 	const { control: runs } = control();
 
-	await runs.start();
+	await ended(runs.call("start", {}));
 	expect(warn).toHaveBeenCalledWith("resync_failed", expect.stringContaining("The resync failed in the game"));
 });
 
@@ -572,10 +573,10 @@ test("with --end-turn-only, a start after a stop keeps the runner and asks nothi
 	const info = vi.spyOn(logger, "info");
 	const { control: runs } = control({ exitAfterStop: false });
 
-	await runs.start();
-	await runs.stop("Ctrl+C was pressed");
+	await ended(runs.call("start", {}));
+	await ended(runs.call("stop", { reason: "Ctrl+C was pressed" }));
 
-	await runs.start();
+	await ended(runs.call("start", {}));
 	expect(info.mock.calls.filter(([event]) => event === "end_turn_only")).toHaveLength(1);
 	expect(sent().filter((lua) => lua === "SentientSystems_Resync()")).toHaveLength(2);
 });
@@ -586,11 +587,11 @@ test("a start after a stop plays the applied setup again", async () => {
 	const info = vi.spyOn(logger, "info");
 	const { control: runs } = control({ config: pickedConfig(), endTurnOnly: false, exitAfterStop: false });
 
-	await runs.applySetup(CHOICE, { save: false });
-	await runs.start();
-	await runs.stop("Ctrl+C was pressed");
+	await runs.call("setup", CHOICE);
+	await ended(runs.call("start", {}));
+	await ended(runs.call("stop", { reason: "Ctrl+C was pressed" }));
 
-	await runs.start();
+	await ended(runs.call("start", {}));
 	expect(runs.status().phase).toBe("running");
 	expect(info.mock.calls.filter(([event]) => event === "model_chosen")).toHaveLength(1);
 });
@@ -599,18 +600,18 @@ describe("actions", () => {
 	test("while launching, a call refuses with the reason and only a quit acts", async () => {
 		const { control: runs, exit } = control({ ready: false });
 
-		await runs.start();
-		expect(runs.setLimits({ costPerSession: 5 }, { save: false })).toEqual({ ok: false, errors: ["The bridge is starting"] });
-		expect(runs.setLimits({ turnsPerSession: 3 }, { save: false })).toEqual({ ok: false, errors: ["The bridge is starting"] });
-		runs.useConfigValue("costPerSession");
+		await ended(runs.call("start", {}));
+		expect(await runs.call("limits", { costPerSession: 5 })).toEqual({ ok: false, errors: ["The bridge is starting"] });
+		expect(await runs.call("limits", { turnsPerSession: 3 })).toEqual({ ok: false, errors: ["The bridge is starting"] });
+		await runs.call("use-config-value", { name: "costPerSession" });
 		expect(runs.status()).toMatchObject({ phase: "idle", limits: { values: { turnsPerSession: -1 }, overrides: [] }, actions: { start: { acts: false, reason: "The bridge is starting" }, quit: { acts: true } } });
 
-		await runs.quit("The control API couldn't start");
+		await ended(runs.call("quit", { reason: "The control API couldn't start" }));
 
 		expect(exit).toHaveBeenCalledOnce();
 	});
 
-	test("while quitting, a call does nothing, and a second quit resolves with the first", async () => {
+	test("while quitting, a call is refused, a second quit too", async () => {
 		const { control: runs, exit } = control({ exitAfterStop: false });
 		let release: () => void = () => undefined;
 		const held = new Promise<void>((resolve) => {
@@ -618,35 +619,34 @@ describe("actions", () => {
 		});
 
 		exit.mockReturnValue(held);
-		await runs.start();
+		await ended(runs.call("start", {}));
 
-		const first = runs.quit("q was pressed");
-		const second = runs.quit("Ctrl+C was pressed");
+		const first = ended(runs.call("quit", { reason: "q was pressed" }));
 
-		expect(runs.setLimits({ turnsPerSession: 3 }, { save: false })).toEqual({ ok: false, errors: ["The bridge is quitting"] });
+		expect(await runs.call("quit", { reason: "Ctrl+C was pressed" })).toEqual({ ok: false, errors: ["The bridge is quitting"] });
+		expect(await runs.call("limits", { turnsPerSession: 3 })).toEqual({ ok: false, errors: ["The bridge is quitting"] });
 		expect(runs.status().actions.quit).toEqual({ acts: false, reason: "The bridge is quitting" });
 
 		await vi.waitFor(() => expect(exit).toHaveBeenCalledOnce());
 		release();
-		await Promise.all([first, second]);
-		runs.pause();
-		await runs.stop("x was pressed");
+		await first;
+		expect(await runs.call("pause", {})).toEqual({ ok: false, errors: ["The bridge is quitting"] });
+		await ended(runs.call("stop", { reason: "x was pressed" }));
 
 		expect(exit).toHaveBeenCalledOnce();
 		expect(runs.status().phase).toBe("idle");
 	});
 
-	test("a quit while a stop that exits the bridge is in progress resolves with that stop", async () => {
+	test("a quit while a stop that exits the bridge is in progress is refused, and the stop exits once", async () => {
 		const { control: runs, exit } = control();
 
-		await runs.start();
+		await ended(runs.call("start", {}));
 
-		const stopping = runs.stop("x was pressed");
+		const stopping = ended(runs.call("stop", { reason: "x was pressed" }));
 
-		await runs.quit("q was pressed");
-
-		expect(exit).toHaveBeenCalledOnce();
+		expect(await runs.call("quit", { reason: "q was pressed" })).toEqual({ ok: false, errors: ["The bridge is quitting"] });
 		await stopping;
+		expect(exit).toHaveBeenCalledOnce();
 	});
 
 	test("the status lists the actions on each change", async () => {
@@ -654,8 +654,8 @@ describe("actions", () => {
 		const actions: SessionStatus["actions"][] = [];
 
 		runs.onStatus((status) => actions.push(status.actions));
-		await runs.start();
-		runs.pause();
+		await ended(runs.call("start", {}));
+		void runs.call("pause", {});
 
 		expect(actions).toEqual([actionsFor({ session: "ready", connection: "agent", phase: "running", setup: "applied", signIn: { state: "none" } }), actionsFor({ session: "ready", connection: "agent", phase: "paused", setup: "applied", signIn: { state: "none" } })]);
 	});
@@ -668,7 +668,7 @@ describe("MCP server", () => {
 
 		await vi.waitFor(() => expect(runs.status().mcpServer.state).toBe("serving"));
 		exit.mockImplementation(() => expect(close).toHaveBeenCalledOnce());
-		await runs.quit("q was pressed");
+		await ended(runs.call("quit", { reason: "q was pressed" }));
 
 		expect(exit).toHaveBeenCalledOnce();
 	});
@@ -687,8 +687,8 @@ describe("status", () => {
 		expect(runs.status()).toEqual({ session: "ready", ...links, connection: "agent", mcpServer: { state: "off" }, phase: "idle", setup: "applied", signIn: { state: "none" }, actions, model: undefined, mode: "end-turn-only", turn: undefined, limits: noLimits, logLevel: "error" });
 
 		runs.onStatus(({ phase }) => phases.push(phase));
-		await runs.start();
-		await runs.stop("Ctrl+C was pressed");
+		await ended(runs.call("start", {}));
+		await ended(runs.call("stop", { reason: "Ctrl+C was pressed" }));
 
 		expect(phases).toEqual(["running", "stopping", "idle"]);
 		expect(runs.status()).toMatchObject({ phase: "idle", model: undefined, mode: "end-turn-only" });
@@ -709,7 +709,7 @@ describe("status", () => {
 		exit.mockImplementation(() => {
 			sessions.push(runs.status().session);
 		});
-		await runs.quit("q was pressed");
+		await ended(runs.call("quit", { reason: "q was pressed" }));
 
 		expect(sessions).toEqual(["quitting"]);
 	});
@@ -718,9 +718,9 @@ describe("status", () => {
 		const { control: runs } = control({ exitAfterStop: false });
 		const statuses: Pick<SessionStatus, "session" | "phase">[] = [];
 
-		await runs.start();
+		await ended(runs.call("start", {}));
 		runs.onStatus(({ session, phase }) => statuses.push({ session, phase }));
-		await runs.quit("q was pressed");
+		await ended(runs.call("quit", { reason: "q was pressed" }));
 		runs.ready();
 
 		expect(statuses).toEqual([{ session: "quitting", phase: "running" }, { session: "quitting", phase: "stopping" }, { session: "quitting", phase: "idle" }]);
@@ -731,8 +731,8 @@ describe("status", () => {
 		const stays = control({ exitAfterStop: false });
 
 		for (const { control: runs } of [exits, stays]) {
-			await runs.start();
-			await runs.stop("x was pressed");
+			await ended(runs.call("start", {}));
+			await ended(runs.call("stop", { reason: "x was pressed" }));
 		}
 
 		expect(exits.control.status().session).toBe("quitting");
@@ -758,14 +758,14 @@ describe("status", () => {
 		};
 		const { control: runs } = control({ config: pickedConfig(), endTurnOnly: false, exitAfterStop: false, providers: readyOpenAi(runner) });
 
-		await runs.applySetup(CHOICE, { save: false });
-		await runs.start();
+		await runs.call("setup", CHOICE);
+		await ended(runs.call("start", {}));
 		runs.onStatus(({ modelWait }) => waits.push(modelWait));
 		runs.onEvent(TURN_3);
 		await vi.waitFor(() => expect(runs.status().modelWait).toEqual(wait));
 		release();
 		await vi.waitFor(() => expect(runs.status().modelWait).toBeUndefined());
-		await runs.stop("x was pressed");
+		await ended(runs.call("stop", { reason: "x was pressed" }));
 
 		// The one status before the wait is the turn signal's.
 		expect(waits.slice(0, waits.indexOf(wait))).toEqual([undefined]);
@@ -774,8 +774,8 @@ describe("status", () => {
 	test("names the chosen model and run mode", async () => {
 		const { control: runs } = control({ config: pickedConfig(), endTurnOnly: false });
 
-		await runs.applySetup(CHOICE, { save: false });
-		await runs.start();
+		await runs.call("setup", CHOICE);
+		await ended(runs.call("start", {}));
 
 		expect(runs.status()).toMatchObject({ phase: "running", model: { provider: "openai", id: "model-a", effort: "provider-default", priced: false }, mode: "api-key" });
 	});
@@ -785,7 +785,7 @@ describe("status", () => {
 		const facts = (): Promise<FactsResult> => Promise.resolve({ ok: true, facts: { "openai/model-a": { supported_parameters: ["tools"], reasoning: {}, pricing } } });
 		const { control: runs } = control({ config: pickedConfig(), endTurnOnly: false, facts });
 
-		await runs.applySetup(CHOICE, { save: false });
+		await runs.call("setup", CHOICE);
 
 		expect(runs.status().model).toMatchObject({ id: "model-a", priced: true });
 	});
@@ -796,9 +796,9 @@ describe("status", () => {
 		const statuses: SessionStatus[] = [];
 		const { control: runs } = control({ config: pickedConfig(), endTurnOnly: false, turnCount: 1, providers: readyOpenAi(endingRunner()), exitAfterStop: false });
 
-		await runs.applySetup(CHOICE, { save: false });
+		await runs.call("setup", CHOICE);
 		runs.onStatus((status) => statuses.push(status));
-		await runs.start();
+		await ended(runs.call("start", {}));
 		await idle(runs);
 
 		const spent = runs.status().limits.counted.tokensPerSession;
@@ -809,8 +809,8 @@ describe("status", () => {
 
 		statuses.length = 0;
 		answerWithResync({}, {});
-		runs.setLimits({ turnsPerSession: 1 }, { save: false });
-		await runs.start();
+		await runs.call("limits", { turnsPerSession: 1 });
+		await ended(runs.call("start", {}));
 
 		expect(statuses.at(-1)).toMatchObject({ phase: "running", turn: 1, limits: { counted: { turnsPerSession: 1, tokensPerSession: spent } } });
 	});
@@ -823,13 +823,13 @@ describe("status", () => {
 		expect(runs.status().limits).toMatchObject({ values: { turnsPerSession: 3 }, counted: { turnsPerSession: 0 }, overrides: [] });
 
 		runs.onStatus((status) => statuses.push(status));
-		await runs.start();
+		await ended(runs.call("start", {}));
 		runs.onEvent(onTurn(1));
 		await vi.waitFor(() => expect(info).toHaveBeenCalledWith("turn_ended", expect.any(String), { player: 3, turn: 1 }));
 
 		expect(statuses.at(-1)?.limits).toMatchObject({ values: { turnsPerSession: 3 }, counted: { turnsPerSession: 1 } });
 
-		await runs.stop("Ctrl+C was pressed");
+		await ended(runs.call("stop", { reason: "Ctrl+C was pressed" }));
 
 		expect(runs.status().limits).toMatchObject({ values: { turnsPerSession: 3 }, counted: { turnsPerSession: 1 } });
 	});
@@ -839,7 +839,7 @@ describe("status", () => {
 		const listener = vi.fn();
 
 		runs.onStatus(listener)();
-		await runs.start();
+		await ended(runs.call("start", {}));
 
 		expect(listener).not.toHaveBeenCalled();
 	});

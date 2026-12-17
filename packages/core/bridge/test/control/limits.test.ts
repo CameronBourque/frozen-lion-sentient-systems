@@ -197,16 +197,6 @@ describe("limitsCalls", () => {
 		expect(sent.at(-1)?.limits).toMatchObject({ values: { turnsPerSession: -1, tokensPerSession: 1000, costPerSession: -1 }, overrides: [] });
 	});
 
-	test("refuse with the action's reason, and change nothing", () => {
-		const { calls, limits, sent } = calling({ connection: "mcp" });
-
-		expect(calls.setLimits({ costPerSession: 5 }, { save: false })).toEqual({ ok: false, errors: ["The MCP client plays the turns"] });
-		calls.useConfigValue("costPerSession");
-
-		expect(limits.status().overrides).toEqual([]);
-		expect(sent).toEqual([]);
-	});
-
 	test("with save, write the value to the config file with its comments, as a config value that counts from when it was set", () => {
 		const { calls, limits } = calling();
 

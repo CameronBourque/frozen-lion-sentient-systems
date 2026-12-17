@@ -11,6 +11,7 @@ import type { ConsolePane } from "./pane.js";
 import type { PickOutcome } from "./pick-setup.js";
 import type { ActionName } from "../actions.js";
 import { SESSION_AMOUNTS, SESSION_UNITS } from "../amounts.js";
+import { ended } from "../commands/command.js";
 import type { FrontEnd } from "../front-end.js";
 import type { Control } from "../control.js";
 import type { Connection, SessionStatus } from "../session-store.js";
@@ -20,7 +21,7 @@ type ConsoleScreen = FrontEnd["screen"];
 
 export interface ConsoleIo {
 	screen: ConsoleScreen;
-	control: Pick<Control, "start" | "stop" | "pause" | "resume" | "quit" | "toMainMenu" | "status" | "onStatus" | "setLimits" | "useConfigValue">;
+	control: Pick<Control, "call" | "status" | "onStatus">;
 	terminal: Terminal;
 	ask: Ask;
 	askText: AskText;
@@ -44,7 +45,7 @@ export function interrupt({ control, exitAtOnce }: Pick<ConsoleIo, "control" | "
 	if (control.status().phase === "stopping") {
 		exitAtOnce();
 	} else {
-		void control.quit("Ctrl+C was pressed");
+		void control.call("quit", { reason: "Ctrl+C was pressed" });
 	}
 }
 
@@ -54,14 +55,14 @@ async function showLimits(io: ConsoleIo): Promise<void> {
 	let closed = true;
 
 	if (held) {
-		control.pause();
+		void control.call("pause", {});
 	}
 
 	try {
 		closed = await openLimits(io);
 	} finally {
 		if (closed && held && control.status().phase === "paused") {
-			control.resume();
+			void control.call("resume", {});
 		} else if (closed) {
 			io.showStatus();
 		}
@@ -113,15 +114,15 @@ const onAction = (...calls: KeyCall[]) => (status: SessionStatus): KeyPress | un
 
 // key is readline's name, with ctrl+ before it while Ctrl is held.
 const KEYS: { key: string; shown?: string; only?: ConsoleScreen; acts: (status: SessionStatus) => KeyPress | undefined }[] = [
-	{ key: "s", acts: onAction({ action: "start", label: "Start", press: ({ control }) => control.start() }) },
-	{ key: "x", acts: onAction({ action: "stop", label: "Stop", press: ({ control }) => void control.stop("x was pressed") }) },
-	{ key: "space", acts: onAction({ action: "pause", label: "Pause", press: ({ control }) => control.pause() }, { action: "resume", label: "Resume", press: ({ control }) => control.resume() }) },
+	{ key: "s", acts: onAction({ action: "start", label: "Start", press: async ({ control }) => void await ended(control.call("start", {})) }) },
+	{ key: "x", acts: onAction({ action: "stop", label: "Stop", press: ({ control }) => void control.call("stop", { reason: "x was pressed" }) }) },
+	{ key: "space", acts: onAction({ action: "pause", label: "Pause", press: ({ control }) => void control.call("pause", {}) }, { action: "resume", label: "Resume", press: ({ control }) => void control.call("resume", {}) }) },
 	{ key: "e", acts: onAction({ action: "setup", label: "Setup", press: editSetup }) },
 	{ key: "l", acts: onAction({ action: "limits", label: "Limits", press: showLimits }) },
 	{ key: "h", acts: ({ session, connection }) => session === "ready" && connection === "mcp" ? { label: "Connection help", press: showConnectionHelp } : undefined },
-	{ key: "escape", shown: "esc", acts: onAction({ action: "main-menu", label: "Main menu", press: ({ control }) => void control.toMainMenu() }) },
+	{ key: "escape", shown: "esc", acts: onAction({ action: "main-menu", label: "Main menu", press: ({ control }) => void control.call("main-menu", {}) }) },
 	{ key: "return", shown: "enter", only: "line", acts: () => ({ label: "Status", press: ({ showStatus }) => showStatus() }) },
-	{ key: "q", acts: onAction({ action: "quit", label: "Quit", press: ({ control }) => void control.quit("q was pressed") }) },
+	{ key: "q", acts: onAction({ action: "quit", label: "Quit", press: ({ control }) => void control.call("quit", { reason: "q was pressed" }) }) },
 	{ key: "ctrl+c", acts: () => ({ press: interrupt }) },
 ];
 
@@ -223,7 +224,7 @@ async function mainMenu(io: ConsoleIo): Promise<ScreenStep> {
 	}
 
 	if (outcome === "quit") {
-		void io.control.quit("Quit was chosen on the Main menu");
+		void io.control.call("quit", { reason: "Quit was chosen on the Main menu" });
 	} else {
 		interrupt(io);
 	}
@@ -247,7 +248,7 @@ async function setUpAgent(io: ConsoleIo): Promise<ScreenStep> {
 	}
 
 	if (outcome === "cancelled") {
-		io.control.toMainMenu();
+		void io.control.call("main-menu", {});
 	}
 
 	return "asked";
@@ -257,7 +258,7 @@ async function connectionHelp(io: ConsoleIo): Promise<ScreenStep> {
 	const outcome = await io.askConnectionHelp();
 
 	if (outcome === "back") {
-		io.control.toMainMenu();
+		void io.control.call("main-menu", {});
 
 		return "asked";
 	}

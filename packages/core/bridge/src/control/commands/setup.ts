@@ -18,4 +18,5 @@ export const applySetup = command({
 		save: z.boolean().optional(),
 	}),
 	when: { ...WHILE_IDLE, agentOnly: true, notWhileChecking: true, notWhileSigningIn: true },
+	run: ({ setup }, { save = false, ...choice }) => setup.applySetup(choice, { save }),
 });

@@ -8,4 +8,5 @@ export const signIn = command({
 	name: "sign-in",
 	input: z.strictObject({ provider: z.enum(PROVIDER_NAMES) }),
 	when: { ...WHILE_IDLE, agentOnly: true, notWhileChecking: true, notWhileSigningIn: true },
+	run: ({ signIn }, { provider }) => signIn.signIn(provider),
 });

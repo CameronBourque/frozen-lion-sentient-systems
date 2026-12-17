@@ -8,4 +8,5 @@ export const connect = command({
 	name: "connect",
 	input: z.strictObject({ kind: z.enum(CONNECTION_KINDS) }),
 	when: { ...WHILE_IDLE, notWhileChecking: true, notWhileSigningIn: true },
+	run: ({ connection }, { kind }) => connection.connect(kind),
 });

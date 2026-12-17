@@ -94,12 +94,12 @@ function scriptedIo(rows: Answer[], list: ListResult | ListResult[] = MODELS, fa
 		},
 		setApiKey: (provider, key) => {
 			if (key.trim() === "") {
-				return { ok: false, errors: [`The API key for ${provider} is empty`] };
+				return Promise.resolve({ ok: false, errors: [`The API key for ${provider} is empty`] });
 			}
 
 			picking.providers = { ...picking.providers, [provider]: { apiKey: key.trim() } };
 
-			return { ok: true };
+			return Promise.resolve({ ok: true });
 		},
 		signIn: () => Promise.reject(new Error("unused")),
 		setKeepSignIn: () => undefined,

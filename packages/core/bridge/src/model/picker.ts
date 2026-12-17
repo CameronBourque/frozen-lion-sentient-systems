@@ -12,7 +12,7 @@ type SignedIn = { ok: true; signIn: SignInChoice | undefined; asked: boolean; on
 export interface PickerIo {
 	ask: Ask;
 	askText: AskText;
-	setApiKey: (provider: Provider, key: string) => { ok: true } | { ok: false; errors: string[] };
+	setApiKey: (provider: Provider, key: string) => Promise<{ ok: true } | { ok: false; errors: string[] }>;
 	providers: ProviderDef[];
 	listModels: ModelList;
 	signIn: (provider: Provider) => Promise<{ ok: boolean }>;
@@ -342,7 +342,7 @@ async function askKey(io: PickerIo, provider: Provider): Promise<true | typeof B
 			return answer === "back" ? BACK : "interrupted";
 		}
 
-		const held = io.setApiKey(provider, answer.text);
+		const held = await io.setApiKey(provider, answer.text);
 
 		if (held.ok) {
 			return true;

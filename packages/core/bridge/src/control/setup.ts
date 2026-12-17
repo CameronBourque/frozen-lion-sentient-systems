@@ -85,12 +85,7 @@ export function setupCalls({ store, settings, providers, logger, lists, limits }
 	};
 
 	const setApiKey = (provider: Provider, key: string): ControlResult => {
-		const action = store.status().actions["api-key"];
 		const trimmed = key.trim();
-
-		if (!action.acts) {
-			return { ok: false, errors: [action.reason] };
-		}
 
 		if (trimmed === "") {
 			return { ok: false, errors: [`The API key for ${provider} is empty`] };
@@ -105,12 +100,6 @@ export function setupCalls({ store, settings, providers, logger, lists, limits }
 	};
 
 	const applySetup = async (choice: SetupChoice, { save }: { save: boolean }): Promise<ApplySetupResult> => {
-		const before = store.status().actions.setup;
-
-		if (!before.acts) {
-			return { ok: false, errors: [before.reason], problems: {} };
-		}
-
 		store.set({ checking: true });
 
 		const built = await buildSetup(config, providers, lists.read, choice);

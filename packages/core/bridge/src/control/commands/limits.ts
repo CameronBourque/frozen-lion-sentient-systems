@@ -10,4 +10,5 @@ export const setLimits = command({
 	name: "limits",
 	input: z.strictObject({ ...LIMIT_FIELDS, save: z.boolean().optional() }),
 	when: { phases: EVERY_PHASE, agentOnly: true },
+	run: ({ limits }, { save = false, ...changes }) => limits.setLimits(changes, { save }),
 });

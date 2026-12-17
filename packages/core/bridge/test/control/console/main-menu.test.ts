@@ -4,13 +4,14 @@ import { describe, expect, test, vi } from "vitest";
 import type { ConnectionKind } from "../../../src/config.js";
 import { type MainMenuIo, askMainMenu } from "../../../src/control/console/main-menu.js";
 import type { ControlResult } from "../../../src/control/actions.js";
+import { fakeCall } from "../fake-call.js";
 
 function mainMenu(answers: (number | undefined)[], connected: ControlResult[] = [{ ok: true }], saved: ConnectionKind | "" = "") {
 	const ask = vi.fn<MainMenuIo["ask"]>(() => Promise.resolve(answers.shift()));
-	const connect = vi.fn<MainMenuIo["control"]["connect"]>(() => connected.shift() ?? { ok: true });
+	const call = fakeCall(() => connected.shift() ?? { ok: true });
 	const warn = vi.fn();
 
-	return { control: { connect }, config: { connection: saved }, ask, warn };
+	return { control: { call }, config: { connection: saved }, ask, warn };
 }
 
 describe("askMainMenu", () => {
@@ -34,7 +35,7 @@ describe("askMainMenu", () => {
 		const io = mainMenu([row]);
 
 		expect(await askMainMenu(io)).toBe("chosen");
-		expect(io.control.connect).toHaveBeenCalledExactlyOnceWith(kind, { save: true });
+		expect(io.control.call).toHaveBeenCalledExactlyOnceWith("connect", { kind: kind });
 	});
 
 	test("starts on the saved connection", async () => {
@@ -51,8 +52,8 @@ describe("askMainMenu", () => {
 
 		expect(await askMainMenu(quit)).toBe("quit");
 		expect(await askMainMenu(interrupted)).toBe("interrupted");
-		expect(quit.control.connect).not.toHaveBeenCalled();
-		expect(interrupted.control.connect).not.toHaveBeenCalled();
+		expect(quit.control.call).not.toHaveBeenCalled();
+		expect(interrupted.control.call).not.toHaveBeenCalled();
 	});
 
 	test("warns with the reasons of a refused choice, and asks again on its row", async () => {
@@ -61,6 +62,6 @@ describe("askMainMenu", () => {
 		expect(await askMainMenu(io)).toBe("chosen");
 		expect(io.warn).toHaveBeenCalledExactlyOnceWith("MCP can't be chosen now: A sign-in waits. Try later");
 		expect(io.ask.mock.calls[1][2]).toBe(1);
-		expect(io.control.connect).toHaveBeenLastCalledWith("agent", { save: true });
+		expect(io.control.call).toHaveBeenLastCalledWith("connect", { kind: "agent" });
 	});
 });

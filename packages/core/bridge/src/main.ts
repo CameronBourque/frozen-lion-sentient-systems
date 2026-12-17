@@ -163,7 +163,7 @@ const connect = (): void => {
 		readAppInput(process.stdin, control, logger);
 		void startControlHttp(control, logger, feed).then((http) => {
 			if (http === undefined) {
-				void control.quit("The control API couldn't start");
+				void control.call("quit", { reason: "The control API couldn't start" });
 
 				return;
 			}
