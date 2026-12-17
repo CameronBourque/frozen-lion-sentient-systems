@@ -1,6 +1,4 @@
--- The science part of the victories section, as the Science tab of World
--- Rankings shows it (PopulateScienceInstance, GetTooltipForScienceProject).
--- Shape: bridge/src/state/victories.ts.
+-- Science victory, as World Rankings: docs/findings/state/victories/README.md
 
 SentientSystems_Include("SentientSystemsCore_Victories")
 
@@ -16,9 +14,7 @@ local function HasSpaceport(other)
 	return false
 end
 
--- Returns the tasks of a stage, in the tooltip's order: the Spaceport for the
--- first stage, then for each project the tech it needs, if any, and the
--- project.
+-- As GetTooltipForScienceProject orders them.
 local function GetTasks(other, projects, finished, withSpaceport)
 	local tasks = {}
 	local techs = other:GetTechs()
@@ -40,9 +36,7 @@ local function GetTasks(other, projects, finished, withSpaceport)
 	return tasks
 end
 
--- Returns the player's stages. With Gathering Storm, once the player has
--- launched the exoplanet expedition, it adds lightYears, whose needed is the
--- viewing player's, as the tab reads it.
+-- lightYears' needed is the viewing player's, as the tab reads it.
 function SentientSystems_GetScienceDetails(player, other)
 	local details = { stages = {} }
 	local stats = other:GetStats()

@@ -1,11 +1,6 @@
--- The religion section, as the My Religion tab of the religion screen shows
--- it. Follows ViewMyReligion and ViewReligion in ReligionScreen.lua.
--- Shape: bridge/src/state/religion.ts.
+-- Religion, as ReligionScreen.lua: docs/design/core/mod/state.md
 
--- Returns the religion the player founded, with the cities of every living
--- player where it has followers, as the screen's cities panel lists them.
--- Returns nil before the player founds one. See ViewReligion in
--- ReligionScreen.lua.
+-- As ViewReligion in ReligionScreen.lua.
 local function GetFounded(religion)
 	local religionType = religion:GetReligionTypeCreated()
 
@@ -52,8 +47,7 @@ local function GetFounded(religion)
 	return founded
 end
 
--- Returns the religion section. See ViewMyReligion, WorkingTowardsPantheon, and
--- WorkingTowardsReligion in ReligionScreen.lua.
+-- As ViewMyReligion and the WorkingTowards views.
 function SentientSystems_GetReligionState(player)
 	local religion = player:GetReligion()
 	local pantheon = religion:GetPantheon()

@@ -1,9 +1,7 @@
--- The WMD launchers section: the units and missile silos that can launch each
--- device the player has now. Shape: bridge/src/state/wmd-launchers.ts.
+-- WMD launchers: docs/findings/state/wmds.md
 
 SentientSystems_Include("SentientSystemsCore_Wmds")
 
--- Returns the IDs of the units that can launch the device now.
 local function GetReadyUnits(player, wmd)
 	local ready = {}
 
@@ -16,7 +14,6 @@ local function GetReadyUnits(player, wmd)
 	return ready
 end
 
--- Returns the player's missile silos, each with its plot and city.
 local function GetSilos(player)
 	local silos = {}
 
@@ -33,7 +30,6 @@ local function GetSilos(player)
 	return silos
 end
 
--- Returns the silos that can launch the device now, by position.
 local function GetReadySilos(silos, wmd)
 	local ready = {}
 
@@ -46,8 +42,7 @@ local function GetReadySilos(silos, wmd)
 	return ready
 end
 
--- Returns the launchers of each device the player has, by device type, or nil
--- when none can launch. An empty list is left out.
+-- An empty list is left out.
 function SentientSystems_GetWmdLauncherState(player)
 	local stockpile = SentientSystems_GetWmdStockpile(player)
 

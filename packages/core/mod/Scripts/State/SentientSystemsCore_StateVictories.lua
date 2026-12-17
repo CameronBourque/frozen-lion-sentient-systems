@@ -1,9 +1,6 @@
--- The victories section: how close each major player is to each victory, in
--- the Overall tab order of World Rankings (PopulateOverallInstance).
--- Shape: bridge/src/state/victories.ts.
+-- Victories, as World Rankings: docs/findings/state/victories/README.md
 
--- Returns whether the player is the other player or has met them. The tabs
--- show who a player is only then.
+-- The tabs show who a player is only then.
 function SentientSystems_IsKnownPlayer(player, id)
 	return id == player:GetID() or player:GetDiplomacy():HasMet(id)
 end
@@ -13,11 +10,7 @@ SentientSystems_Include("SentientSystemsCore_StateVictoriesCulture")
 SentientSystems_Include("SentientSystemsCore_StateVictoriesDomination")
 SentientSystems_Include("SentientSystemsCore_StateVictoriesReligion")
 
--- The victories in the Overall tab's order. values returns the two numbers that
--- the tooltip shows and that break a tie, the first one first, and what the
--- section names them. A player is in the section as { primary, secondary,
--- values }. details, if there is one, returns more keys for a player's entry,
--- and is told whether the player has met them.
+-- values returns the tooltip's two tie-breaking numbers.
 local VICTORIES = {
 	{
 		key = "science",
@@ -77,9 +70,7 @@ local VICTORIES = {
 	},
 }
 
--- Returns the entry of a player in a victory's ranking, and what it sorts by. A
--- player that the player has not met has unmet, true, and no ID, and only the
--- keys that the victory's tab shows for them.
+-- An unmet player has unmet, no ID, and only the keys its tab shows.
 local function GetRanked(player, other, victory)
 	local id = other:GetID()
 	local met = SentientSystems_IsKnownPlayer(player, id)
@@ -114,9 +105,7 @@ local function GetRanked(player, other, victory)
 	return ranked
 end
 
--- Returns the players that can win a victory, best first: by progress, the two
--- tooltip numbers, the player's score, and the lower ID, as
--- PopulateOverallInstance sorts the teams.
+-- As PopulateOverallInstance sorts the teams.
 local function GetRanking(player, victory)
 	local ranking = {}
 
@@ -145,10 +134,7 @@ local function GetRanking(player, victory)
 	return entries
 end
 
--- Returns a table with a list for each victory that is on and that a player can
--- win, or nil when there is none, as the JSON would write an empty table as a
--- list. The keys that the tabs show for every player are in the details of
--- each victory.
+-- Nil for none, as JSON would write an empty table as a list.
 function SentientSystems_GetVictoryState(player)
 	local victories = nil
 

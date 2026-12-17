@@ -1,6 +1,4 @@
--- The diplomacy section: where the player stands with each player met.
--- Follows the Intel Report in DiplomacyActionView.lua.
--- Shape: bridge/src/state/diplomacy.ts.
+-- Diplomacy, as the Intel Report: docs/findings/state/diplomacy.md
 
 -- The alliance level at which the screen shows MAX in place of points.
 local MAX_ALLIANCE_LEVEL = 3
@@ -10,8 +8,7 @@ local function ToPoints(amount)
 	return amount / GlobalParameters.ALLIANCE_POINTS_MULTIPLIER
 end
 
--- The screen counts from the later denounce turn, and adds a turn when the
--- tie or the order of the players says so.
+-- From the later denounce turn, plus one when the tie or order says.
 local function GetDenounceTurnsLeft(playerID, otherID)
 	local ours = Players[playerID]:GetDiplomacy():GetDenounceTurn(otherID)
 	local theirs = Players[otherID]:GetDiplomacy():GetDenounceTurn(playerID)
@@ -22,8 +19,6 @@ local function GetDenounceTurnsLeft(playerID, otherID)
 	return 1 + math.max(ours, theirs) + limit - Game.GetCurrentGameTurn() + adjustment
 end
 
--- Turns until a declared friendship or a denouncement ends, or nil for
--- other states.
 local function GetTurnsLeft(playerID, otherID, stateType)
 	if stateType == "DIPLO_STATE_DENOUNCED" then
 		return GetDenounceTurnsLeft(playerID, otherID)
@@ -37,7 +32,6 @@ local function GetTurnsLeft(playerID, otherID, stateType)
 	return nil
 end
 
--- Returns the government type, or the turns of anarchy that are left.
 local function GetGovernment(other)
 	local culture = other:GetCulture()
 	local index = culture:GetCurrentGovernment()
@@ -51,7 +45,6 @@ local function GetGovernment(other)
 	return nil, nil
 end
 
--- Returns the agreements between the two players, from each side.
 local function GetAgreements(playerID, otherID)
 	local mine = Players[playerID]:GetDiplomacy()
 	local theirs = Players[otherID]:GetDiplomacy()
@@ -67,8 +60,7 @@ local function GetAgreements(playerID, otherID)
 	}
 end
 
--- Returns the alliance level and points, with the alliance's type and its
--- pace and end while there is one. Needs Rise and Fall.
+-- Needs Rise and Fall.
 local function GetAlliance(playerID, otherID)
 	local diplomacy = Players[playerID]:GetDiplomacy()
 
@@ -96,14 +88,13 @@ local function GetAlliance(playerID, otherID)
 	return alliance
 end
 
--- The text key that the screen greys out for a reason it can't explain.
+-- The key the screen greys out for a reason it can't explain.
 local UNKNOWN_REASON_KEY = "LOC_TOOLTIP_DIPLOMACY_UNKNOWN_REASON"
 
 -- The first diplomatic state that is not between two major players.
 local FIRST_MINOR_STATE = 7
 
--- Returns why the other player feels as they do, best reason first, as
--- the Relationship tab lists them.
+-- Best reason first, as the Relationship tab lists them.
 local function GetReasons(other, playerID)
 	local unknownText = Locale.Lookup(UNKNOWN_REASON_KEY)
 	local reasons = {}
@@ -131,7 +122,6 @@ local function GetReasons(other, playerID)
 	return reasons
 end
 
--- Returns whether the access level lets the player see random agendas.
 local function CanSeeRandomAgendas(level)
 	for row in GameInfo.Visibilities() do
 		if row.Index <= level and row.RevealAgendas then
@@ -142,9 +132,7 @@ local function CanSeeRandomAgendas(level)
 	return false
 end
 
--- Returns the other player's agendas. The first is the historical agenda,
--- which always shows. The random ones show with enough access, and
--- otherwise only their number does.
+-- The historical agenda always shows; random ones need enough access.
 local function GetAgendas(other, level)
 	local types = other:GetAgendaTypes()
 	local visible = CanSeeRandomAgendas(level)
@@ -165,9 +153,7 @@ local function GetAgendas(other, level)
 	return { list = list, hidden = visible and 0 or math.max(#types - 1, 0) }
 end
 
--- Returns the balance of grievances, positive when the player has them
--- against the other, the change each turn, and the log by turn. Needs
--- Gathering Storm.
+-- Positive when the player holds them; needs Gathering Storm.
 local function GetGrievances(player, otherID)
 	local diplomacy = player:GetDiplomacy()
 
@@ -199,8 +185,7 @@ local function GetGrievances(player, otherID)
 	}
 end
 
--- Returns how each other player the other has met sees them, left out
--- when neutral, as the Relationships row of the Overview shows them.
+-- Left out when neutral, as the Overview's Relationships row.
 local function GetOthers(other, playerID)
 	local list = {}
 
@@ -221,8 +206,7 @@ local function GetOthers(other, playerID)
 	return list
 end
 
--- Returns one met player's entry. The state, with the relationship and the
--- agendas, is how they see the player and is left out for a human.
+-- The state is how they see the player, left out for a human.
 local function GetEntry(player, other)
 	local playerID, otherID = player:GetID(), other:GetID()
 	local diplomacy = player:GetDiplomacy()
@@ -263,7 +247,6 @@ local function GetEntry(player, other)
 	return entry
 end
 
--- Returns the players the player has met, in ID order.
 function SentientSystems_GetDiplomacyState(player)
 	local list = {}
 

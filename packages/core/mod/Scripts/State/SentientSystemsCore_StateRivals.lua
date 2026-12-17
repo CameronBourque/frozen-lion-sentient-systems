@@ -1,11 +1,6 @@
--- The rivals section: other players' cities and units the player can know
--- about. Loads after cities and units. See
--- docs/findings/state/tile-visibility.md. Shape: bridge/src/state/rivals.ts.
+-- Rivals: docs/findings/state/tile-visibility.md
 
--- Returns a list of the other living players' cities on tiles that the player
--- with ID playerID has revealed. A city's banner shows on a revealed tile,
--- fogged or not. City IDs repeat across players, so owner and id together name
--- a city. A city has its religion, as its banner shows it.
+-- A banner shows on a revealed tile, fogged or not.
 function SentientSystems_GetRivalCityStates(playerID)
 	local visibility = PlayersVisibility[playerID]
 	local cities = {}
@@ -35,13 +30,7 @@ function SentientSystems_GetRivalCityStates(playerID)
 	return cities
 end
 
--- Returns a list of the other living players' units that the player with ID
--- playerID can see now: each on a tile that is visible now, and seen by
--- IsUnitVisible, which leaves out a stealthy unit on a visible tile. A unit on
--- a fogged tile is never listed. Unit IDs repeat across players, so owner and
--- id together name a unit. A religious unit has its religion, as its flag shows
--- it, and its religious strength. See UnitFlagManager.lua and
--- MapSearchPanel.lua.
+-- IsUnitVisible leaves out a stealthy unit on a visible tile.
 function SentientSystems_GetRivalUnitStates(playerID)
 	local visibility = PlayersVisibility[playerID]
 	local units = {}

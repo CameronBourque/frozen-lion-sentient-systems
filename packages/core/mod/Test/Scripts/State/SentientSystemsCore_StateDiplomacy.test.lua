@@ -1,8 +1,6 @@
 local FakeGame = require("FakeGame")
 local Game = require("Game")
 
--- Returns the diplomacy JSON of a player in a world with turn 85 and the
--- given players, with Rise and Fall unless noRiseAndFall is true.
 local function DiplomacyOf(playerID, players, noRiseAndFall, gatheringStorm)
 	local env = Game.new()
 	local world = { turn = 85, players = players }
@@ -99,14 +97,11 @@ describe("SentientSystems_GetDiplomacyState", function()
 			return DiplomacyOf(playerID, players):match("\"turnsLeft\":(%d+)")
 		end
 
-		-- The other denounced at 74, and has the higher ID: 1 + 74 + 20 - 85 +
-		-- 1.
+		-- The other denounced at 74 with the higher ID: 1 + 74 + 20 - 85 + 1.
 		assert.equal("11", TurnsLeft(0, 5, -1, 74))
-		-- The player denounced at 80, after the other at 74: 1 + 80 + 20 - 85,
-		-- and no more as the player has the lower ID.
+		-- The later turn, 80, and the lower ID adds nothing: 1 + 80 + 20 - 85.
 		assert.equal("16", TurnsLeft(0, 5, 80, 74))
-		-- With the player's ID higher, the player's later denouncement adds a
-		-- turn.
+			-- With the player's ID higher, a later denouncement adds a turn.
 		assert.equal("17", TurnsLeft(5, 0, 80, 74))
 	end)
 

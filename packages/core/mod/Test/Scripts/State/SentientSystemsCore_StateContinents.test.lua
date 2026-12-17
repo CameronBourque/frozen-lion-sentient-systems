@@ -1,8 +1,6 @@
 local FakeGame = require("FakeGame")
 local Game = require("Game")
 
--- Returns the continents JSON in the state for player 0, in a world with the
--- given continents.
 local function ContinentsFor(continents)
 	local env = Game.new()
 

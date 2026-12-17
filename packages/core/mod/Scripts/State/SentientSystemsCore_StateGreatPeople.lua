@@ -1,12 +1,8 @@
--- The great people section, as the Great People screen shows it. Follows
--- PopulateData and AddRecruit in GreatPeoplePopup.lua.
--- Shape: bridge/src/state/great-people.ts.
+-- Great people, as GreatPeoplePopup.lua: docs/design/core/mod/state.md
 
 SentientSystems_Include("SentientSystemsCore_GreatPeople")
 
--- Returns each major player's progress toward a class of great person. The most
--- points come first, then the lowest ID. See PopulateData in
--- GreatPeoplePopup.lua, and AddRecruit.
+-- Most points first, then the lowest ID, as PopulateData.
 local function GetProgress(player, classIndex)
 	local progress = {}
 
@@ -39,8 +35,7 @@ local function GetProgress(player, classIndex)
 	return progress
 end
 
--- Returns one great person on offer. See PopulateData in GreatPeoplePopup.lua,
--- and AddRecruit.
+-- As PopulateData and AddRecruit.
 local function GetGreatPerson(player, greatPeople, entry)
 	local playerID = player:GetID()
 	local individual = GameInfo.GreatPersonIndividuals[entry.Individual]
@@ -72,9 +67,7 @@ local function GetGreatPerson(player, greatPeople, entry)
 	return person
 end
 
--- Returns the great people on offer, in the screen's order. A class whose great
--- person someone has claimed, which the screen shows as claimed, is left out.
--- See PopulateData in GreatPeoplePopup.lua.
+-- A claimed class is left out, as the screen shows it claimed.
 function SentientSystems_GetGreatPeopleState(player)
 	local greatPeople = Game.GetGreatPeople()
 	local list = {}

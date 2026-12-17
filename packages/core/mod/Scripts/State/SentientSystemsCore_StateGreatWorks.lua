@@ -1,11 +1,8 @@
--- The great works section, as the Great Works screen shows it. Shape:
--- bridge/src/state/great-works.ts. The slots and moves are in
--- SentientSystemsCore_GreatWorks.lua, which the great work actions share.
+-- Great works: docs/findings/state/great-works.md
 
 SentientSystems_Include("SentientSystemsCore_GreatWorks")
 
--- Returns the great works in a building, in slot order, as the screen's
--- GetGreatWorksInBuilding does.
+-- As the screen's GetGreatWorksInBuilding.
 local function GetWorks(buildings, index)
 	local works = {}
 
@@ -20,8 +17,7 @@ local function GetWorks(buildings, index)
 	return works
 end
 
--- Returns whether the work is the first by its creator in the building. See
--- IsFirstGreatWorkByArtist.
+-- As IsFirstGreatWorkByArtist.
 local function IsFirstByArtist(buildings, index, work)
 	local artist = buildings:GetCreatorNameFromIndex(work)
 
@@ -38,8 +34,7 @@ local function IsFirstByArtist(buildings, index, work)
 	return true
 end
 
--- Returns whether the works in an artifact museum are all from different
--- civilizations. See GreatWorkFitsTheme.
+-- As GreatWorkFitsTheme.
 local function HasNoDuplicatePlayer(buildings, index)
 	local seen = {}
 
@@ -56,9 +51,7 @@ local function HasNoDuplicatePlayer(buildings, index)
 	return true
 end
 
--- Returns the theming rules of a building from Building_GreatWorks, or nil
--- when it has none. The table is the game's own list of what a full theme
--- needs, which the screen shows only as text.
+-- Building_GreatWorks is the game's list of what a full theme needs.
 local function GetThemeRules(building)
 	for row in GameInfo.Building_GreatWorks() do
 		if row.BuildingType == building.BuildingType
@@ -78,9 +71,7 @@ local function GetThemeRules(building)
 	return nil
 end
 
--- Returns whether a work counts toward the theme of its building, as
--- GreatWorkFitsTheme works it out, but from the building's rules. The first
--- work always counts, because the others are measured against it.
+-- The first work always counts, since the others are measured against it.
 local function FitsTheme(buildings, index, rules, work, first)
 	if first == nil or rules == nil then
 		return false
@@ -96,8 +87,7 @@ local function FitsTheme(buildings, index, rules, work, first)
 		and (not rules.uniqueCivilizations or HasNoDuplicatePlayer(buildings, index))
 end
 
--- Returns the localized text of the theming bonus, or nil when the building
--- has none. See GetThemeDescription.
+-- As GetThemeDescription.
 local function GetThemeBonus(culture, building)
 	if culture:GetAutoThemedBuilding() == building.Index or culture:IsAutoThemedEligible(building.Hash) then
 		return SentientSystems_LookupText("LOC_BUILDING_THEMINGBONUS_FULL_MUSEUM")
@@ -112,8 +102,6 @@ local function GetThemeBonus(culture, building)
 	return nil
 end
 
--- Returns what the building's great works give: the yields of each type above
--- 0, and the tourism with the religious tourism.
 local function GetBuildingYields(buildings, index)
 	local yields = {}
 
@@ -130,8 +118,6 @@ local function GetBuildingYields(buildings, index)
 	return yields, tourism
 end
 
--- Returns one building with great work slots as an entry for how far its theme
--- has come and what its works give, and the list of its slots.
 local function GetBuilding(city, building, culture)
 	local buildings = city:GetBuildings()
 	local index = building.Index
@@ -180,7 +166,6 @@ local function GetBuilding(city, building, culture)
 	}, slots
 end
 
--- Adds a list of yields to the totals, which are keyed by yield type.
 local function AddTotals(totals, order, yields)
 	for _, yield in ipairs(yields) do
 		if totals[yield.type] == nil then
@@ -192,9 +177,7 @@ local function AddTotals(totals, order, yields)
 	end
 end
 
--- Returns the great works section: every slot, every building with slots, and
--- the totals the screen shows: the works, the display spaces, and what they
--- provide. The tourism is a yield of the totals, under TOURISM.
+-- The tourism is a yield of the totals, under TOURISM.
 function SentientSystems_GetGreatWorkState(player)
 	local culture = player:GetCulture()
 	local buildings, slots, works, spaces = {}, {}, 0, 0
@@ -228,11 +211,7 @@ function SentientSystems_GetGreatWorkState(player)
 	return { slots = slots, buildings = buildings, works = works, spaces = spaces, provides = provides }
 end
 
--- Returns, as JSON, where the great work with the game's index can move, as
--- the screen lights up the slots when the work is picked up. Raises an error
--- when the player has no such work. Moves is empty when the work can't be
--- moved at all. A move into a filled slot swaps the two works. See
--- OnClickGreatWork.
+-- As OnClickGreatWork lights the slots; a filled slot swaps the works.
 function SentientSystems_GetGreatWorkMoves(playerID, workIndex)
 	local slots = SentientSystems_GetAllGreatWorkSlots(SentientSystems_GetPlayer(playerID))
 

@@ -1,10 +1,6 @@
--- The continents section: the continents the player has revealed, as the
--- continents lens key lists them. A tile's continent is in the tiles section.
--- Shape: bridge/src/state/continents.ts.
+-- Continents: docs/findings/state/continents.md
 
--- Returns a list of the continents with a tile that the player has revealed,
--- each with its index, type, and name. The index is the one that a tile's
--- continent holds. See ShowContinentLensKey in ModalLensPanel.lua.
+-- As ShowContinentLensKey in ModalLensPanel.lua.
 function SentientSystems_GetContinentStates()
 	local continents = {}
 

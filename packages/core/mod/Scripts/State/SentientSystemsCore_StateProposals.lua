@@ -1,10 +1,7 @@
--- The proposals section: the deals other players have put to the player.
--- Follows DiplomacyDealView.lua.
--- Shape: bridge/src/state/proposals.ts.
+-- Proposals, as DiplomacyDealView.lua: docs/findings/state/diplomacy.md
 
 SentientSystems_Include("SentientSystemsCore_Sessions")
 
--- The deal item types, by the name of each in DealItemTypes.
 local KINDS = {
 	GOLD = "gold",
 	RESOURCES = "resource",
@@ -17,14 +14,10 @@ local KINDS = {
 	FAVOR = "favor",
 }
 
--- The sub type of a city that is ceded back after an occupation.
 local CEDE_OCCUPIED = 1
 
--- The deal items that the screen names with the game's own text.
 local NAMED = { city = true, greatWork = true, captive = true, unit = true, technology = true }
 
--- Returns the kind of a deal item from its type in DealItemTypes, or nil for a
--- type that isn't in KINDS.
 local function GetItemKind(itemType)
 	for name, kind in pairs(KINDS) do
 		if DealItemTypes[name] == itemType then
@@ -33,8 +26,7 @@ local function GetItemKind(itemType)
 	end
 end
 
--- Returns an agreement's details. The value is a tech for a research
--- agreement, an alliance type, or the player a war is against.
+-- The value is a tech, an alliance type, or the player a war is against.
 local function AddAgreement(entry, item)
 	local action = GameInfo.DiplomaticActions[item:GetSubType()]
 	local value = item:GetValueType()
@@ -68,8 +60,7 @@ local function GetItem(item, deal)
 		locked = item:IsLocked() or nil,
 	}
 
-	-- A captive can have no name, and the deal screen then shows none, as
-	-- PopulateDealCaptives in DiplomacyDealView.lua does.
+	-- A captive can have no name, as PopulateDealCaptives shows.
 	local nameID = item:GetValueTypeNameID()
 
 	if NAMED[kind] and nameID ~= nil then
@@ -89,9 +80,7 @@ local function GetItem(item, deal)
 		entry.city = { owner = item:GetFromPlayerID(), id = value }
 		entry.cedeOccupied = item:GetSubType() == CEDE_OCCUPIED or nil
 	elseif kind == "greatWork" then
-		-- The value is the work's index in the game, not its row, and the
-		-- sub type is 0. The deal screen names the icon from the type ID, in
-		-- PopulateDealGreatWorks.
+		-- The work's game index, not its row, as PopulateDealGreatWorks.
 		entry.greatWork = item:GetValueTypeID()
 	end
 
@@ -110,9 +99,7 @@ local function GetItems(deal, playerID)
 	return asks, offers
 end
 
--- Returns whether the core mod saw the session's statement, and it isn't a
--- deal. The incoming deal can keep the items of an old one, such as a peace
--- deal, while the session holds a promise.
+-- An incoming deal can keep an old deal's items during a promise.
 local function IsOtherStatement(playerID, otherID)
 	local statement = SentientSystems_GetOpenStatement(playerID, otherID)
 
@@ -120,9 +107,7 @@ local function IsOtherStatement(playerID, otherID)
 		and not SentientSystems_IsDealStatement(DiplomacyManager.GetKeyName(statement.StatementType))
 end
 
--- Returns the deal the other player has put to the player, and its session,
--- or nil. A deal is put to the player when the other player started an open
--- session and the incoming deal has items.
+-- Put when the other started an open session and the deal has items.
 function SentientSystems_GetProposedDeal(playerID, otherID)
 	local sessionID = DiplomacyManager.FindOpenSessionID(playerID, otherID)
 	local deal = DealManager.GetWorkingDeal(DealDirection.INCOMING, playerID, otherID)
@@ -137,7 +122,6 @@ function SentientSystems_GetProposedDeal(playerID, otherID)
 	return nil
 end
 
--- Returns the deals put to the player, one for each other player, in ID order.
 function SentientSystems_GetProposalState(player)
 	local playerID = player:GetID()
 	local list = {}

@@ -1,9 +1,6 @@
--- The player section, as the top bar shows it. Follows RefreshYields and
--- RefreshTrade in TopPanel.lua and TopPanel_Expansion2.lua.
--- Shape: bridge/src/state/player.ts.
+-- Player, as TopPanel.lua: docs/findings/state/player.md
 
--- Adds the items of a type that the owner gives in the deal to the list,
--- leaving out an item with no duration. sign is -1 when the player gives them.
+-- sign is -1 when the player gives them.
 local function AddDealItems(list, deal, itemType, ownerID, otherID, sign, turn)
 	for _, item in ipairs(deal:FindItemsByType(itemType, DealItemSubTypes.NONE, ownerID) or {}) do
 		local duration = item:GetDuration()
@@ -14,9 +11,7 @@ local function AddDealItems(list, deal, itemType, ownerID, otherID, sign, turn)
 	end
 end
 
--- Returns the items of a type in the player's deals. Each has the item, the
--- other player, the turns left, and the amount, negative when the player gives
--- it. See GetData in ReportScreen.lua.
+-- As GetData in ReportScreen.lua.
 function SentientSystems_GetDealItems(playerID, itemType)
 	local list = {}
 	local turn = Game.GetCurrentGameTurn()
@@ -39,8 +34,7 @@ SentientSystems_Include("SentientSystemsCore_StatePlayerIncome")
 SentientSystems_Include("SentientSystemsCore_StatePlayerEra")
 SentientSystems_Include("SentientSystemsCore_StatePlayerResources")
 
--- Returns the player's gold: the balance, rounded down, and the income less the
--- upkeep per turn, rounded down to a tenth. See RefreshYields in TopPanel.lua.
+-- As RefreshYields in TopPanel.lua.
 local function GetGold(player)
 	local treasury = player:GetTreasury()
 
@@ -50,17 +44,14 @@ local function GetGold(player)
 	}
 end
 
--- Returns the player's faith, the balance and the income per turn, which is
--- rounded down to a tenth. See RefreshYields in TopPanel.lua.
+-- As RefreshYields in TopPanel.lua.
 local function GetFaith(player)
 	local religion = player:GetReligion()
 
 	return { balance = SentientSystems_Round(religion:GetFaithBalance(), 1), perTurn = SentientSystems_RoundDown(religion:GetFaithYield(), 1) }
 end
 
--- Returns the player section. tradeRoutes is left out while the capacity is 0,
--- and favor without Gathering Storm, whose players have no GetFavorPerTurn. See
--- RefreshTrade in TopPanel.lua.
+-- Favor needs Gathering Storm, whose players have GetFavorPerTurn.
 function SentientSystems_GetPlayerState(player)
 	local trade = player:GetTrade()
 	local capacity = trade:GetOutgoingRouteCapacity()
