@@ -16,6 +16,8 @@ The bridge window has three parts:
 - **The bridge**, the same executable that runs alone today. With `--window`, it serves the [control API](control/control-api.md) on localhost and prints its address on stdout, in place of the console menus.
 - **The app**, a Tauri 2 program in `packages/core/app/src-tauri/`. Its Rust code only starts the bridge as a [sidecar](../../../glossary/core.md), passes its address to the page, and handles the window, the tray icon, and quitting. It holds no game or model logic.
 
+  One copy of the app runs, through `tauri-plugin-single-instance`. A second launch shows the first copy's window, as **Open** in the tray does, and exits before it starts a bridge.
+
   The app starts the bridge with `--window`. A debug build also passes `--config` with `tmp/sentient-systems.yaml` at the repo root, which `npm run dev` uses too. A release build passes none, so the bridge reads the config file next to it, as the bare executable does.
 
   The app exits when the bridge does. When the bridge can't be spawned, or exits before its `READY` line, the app first shows why in a native error box, from `tauri-plugin-dialog`.
@@ -51,7 +53,9 @@ The window opens at 960 by 640 pixels, with room for a header above the [sidebar
 | A Tauri app shows the window | It uses the OS's own webview, so the app is 7.8 MB and runs no second browser. It builds installers for Windows, macOS, and Linux, and it has an updater and a tray. Electron ships its own Chromium and Node, so the game has less memory |
 | The bridge runs as the app's sidecar, unchanged in TypeScript | All the bridge's logic and tests stay in one language. Rust only starts the bridge and handles the window, so it needs little code and few tests |
 | Closing the window keeps the bridge and the app in the tray | Every WebView2 process exits, which gives the game back about 100 MB, as the [finding](../../../findings/tauri-window.md#results) measured, and the run goes on. Quitting is a separate, explicit choice |
-| **Open** in the tray builds the window again from its `tauri.conf.json` entry | Closing the window destroys it, so its WebView2 processes exit. Building from the same entry keeps its size and `--disable-gpu` in one place |
+| **Open** in the tray and a second launch build the window again from its `tauri.conf.json` entry | Closing the window destroys it, so its WebView2 processes exit. Building from the same entry keeps its size and `--disable-gpu` in one place |
+| One copy of the app runs, and a second launch shows the first copy's window | A second copy would start a second bridge on the same game and add a second tray icon. A user who launches the app again, while it sits in the tray, wants its window back |
+| The single-instance plugin keys the copy on the app's `identifier` | The installed app and a dev run share it, so a dev run started while the installed app runs shows the installed app's window and exits. Both would drive the one game, so only one should run |
 | A bridge that can't start shows why in a native message box before the app exits | A release build has no console, so the window would close with no reason. The box needs no page, so it shows when WebView2 fails too. The bridge's own lines say what to fix, and the app doesn't read their format |
 | **Quit** writes `quit` to the bridge's stdin, and kills the bridge after 5 seconds | The bridge stops its run and closes its log, as for a quit from the window. A bridge that hangs can't keep the app open. Either way, the bridge's exit ends the app, so Quit has one exit path |
 | The webview starts with `--disable-gpu` | The page is static text, and the game needs the GPU. The flag cut the window's memory from about 165 MB to about 100 MB in the [finding](../../../findings/tauri-window.md#results) |

@@ -13,7 +13,7 @@ This debt blocks no phase or step.
 - Ctrl+C in the terminal that runs `npm run app` ends the app at once, since it has no Ctrl+C handler, so it leaves its icon. `tauri dev` also ends the app to restart it after each change to `src-tauri/`, which leaves one too.
 - On 2026-12-16 the extra icons vanished when the pointer passed over them, and Ctrl+C left one. The extras came from dev runs ended this way, often by an agent that rebuilt the app.
 - On 2026-12-16, under `npm run app`, a test build with a Ctrl+C handler that called `handle.exit` ran the handler, then Tauri's exit event 1 ms later. So the app can catch Ctrl+C and exit through the event loop.
-- Nothing stops a second copy of the app from starting. A second copy builds its own tray icon and starts its own bridge.
+- One copy of the app runs, through `tauri-plugin-single-instance`. A second launch shows the first copy's window through `window::show` in `src/window.rs`, and exits before it starts a bridge.
 - The window has no Quit. Only the tray menu quits the app, or the console's **Main menu** when the console drives the bridge.
 
 ## Proposal
@@ -24,7 +24,7 @@ Allow one copy, and send a second launch to the first copy's window. A process t
 
 ## Tasks
 
-1. **One copy.** Add `tauri-plugin-single-instance`, registered first. A second launch shows the first copy's window through `open_window` in `tray.rs`, and exits before it starts a bridge. Commit: `fix(core): run one copy of the bridge window app`.
+1. **One copy.** Add `tauri-plugin-single-instance`, registered first. A second launch shows the first copy's window, and exits before it starts a bridge. Commit: `fix(core): run one copy of the bridge window app`.
 2. **Ctrl+C.** Add a Ctrl+C handler that calls `bridge::quit`, so the run stops, the bridge exits, and the app's exit removes the icon. The quit flag also keeps the start error's message box away when Ctrl+C comes before the bridge is ready.
 
    Check under `npm run app` that Ctrl+C leaves no icon. Commit: `fix(core): quit the bridge window app on Ctrl+C`.

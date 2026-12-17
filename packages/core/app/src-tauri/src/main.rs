@@ -1,16 +1,23 @@
 // The bridge window app. It starts the bridge and stays in the tray, and the
-// window comes from tauri.conf.json. docs/design/core/bridge-window/README.md
-// has the design.
+// window comes from tauri.conf.json. One copy runs: a second launch shows the
+// first copy's window and exits. docs/design/core/bridge-window/README.md has
+// the design.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod bridge;
 mod tray;
+mod window;
 
 use tauri::RunEvent;
 
 fn main() {
     let app = tauri::Builder::default()
+        // First, so a second launch exits before any other plugin or the
+        // bridge starts.
+        .plugin(tauri_plugin_single_instance::init(|app, _, _| {
+            window::show(app)
+        }))
         .plugin(tauri_plugin_shell::init())
         .plugin(tauri_plugin_dialog::init())
         .manage(bridge::Bridge::default())
