@@ -1,7 +1,7 @@
 // Tests for parse.mjs.
 
 import { describe, expect, test } from "vitest";
-import { parse, resolveLink, slug } from "../src/parse.mjs";
+import { parse, removeAll, resolveLink, slug } from "../src/parse.mjs";
 import { lines } from "./helpers.mjs";
 
 describe("parse", () => {
@@ -35,5 +35,11 @@ describe("parse", () => {
 		expect(resolveLink("docs/a.md", "https://example.com")).toBe(null);
 		expect(resolveLink("docs/a.md", "mailto:a@example.com")).toBe(null);
 		expect(resolveLink("docs/a.md", "/")).toEqual({ path: "", anchor: undefined });
+	});
+});
+
+describe("removeAll", () => {
+	test("removes a match that an earlier removal joins", () => {
+		expect(removeAll("a<!-<!---->--->b", /<!--[\s\S]*?-->/g)).toBe("ab");
 	});
 });

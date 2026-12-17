@@ -96,11 +96,23 @@ function anchorsFor(headings) {
 	return anchors;
 }
 
+// Repeats until nothing matches, so a removal can't join a new match.
+export function removeAll(text, pattern) {
+	let last;
+
+	do {
+		last = text;
+		text = text.replace(pattern, "");
+	} while (text !== last);
+
+	return text;
+}
+
 // GitHub's heading anchor.
 export function slug(heading) {
-	return heading
-		.replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1") // A link keeps only its text.
-		.replace(/<[^>]+>/g, "") // HTML tags have no text.
+	const text = heading.replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1"); // A link keeps only its text.
+
+	return removeAll(text, /<[^>]+>/g) // HTML tags have no text.
 		.toLowerCase()
 		.replace(/[^\p{L}\p{M}\p{N}\p{Pc} -]/gu, "")
 		.replace(/ /g, "-");

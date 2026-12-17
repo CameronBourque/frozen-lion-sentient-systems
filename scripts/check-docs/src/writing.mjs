@@ -1,6 +1,6 @@
 // Check 4, writing patterns: docs/rules/docs.md#automated-check
 
-import { isChangelog, isGenerated, problem } from "./parse.mjs";
+import { isChangelog, isGenerated, problem, removeAll } from "./parse.mjs";
 import { buildLineRules } from "./writing-rules.mjs";
 
 export const WRITING_RULES_PATH = "docs/rules/writing.md";
@@ -52,11 +52,12 @@ function checkLine(file, lineNumber, text, rules) {
 
 // Removes what isn't prose, so words in URLs and comments don't trip the rules.
 function proseOnly(line) {
-	return line
+	const prose = line
 		.replace(/\]\([^)]*\)/g, "]") // Link targets
 		.replace(/^\s*\[[^\]]+\]:\s*\S+/, "") // Reference link definitions
-		.replace(/<?https?:\/\/[^\s>)]+>?/g, "") // Bare URLs
-		.replace(/<!--.*?-->/g, ""); // HTML comments
+		.replace(/<?https?:\/\/[^\s>)]+>?/g, ""); // Bare URLs
+
+	return removeAll(prose, /<!--[\s\S]*?-->/g); // HTML comments
 }
 
 const smallWords = new Set(["a", "an", "and", "as", "at", "but", "by", "for", "from", "in", "into", "nor", "of", "on", "or", "over", "per", "the", "to", "up", "via", "vs", "with"]);
