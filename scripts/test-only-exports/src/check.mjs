@@ -1,11 +1,8 @@
-// Finds exports in the bridge's source that no other source file or script
-// imports, and the import and export forms its regexes can't read.
-// docs/rules/code/lint.md has the rule.
+// Test-only exports: docs/rules/code/lint.md
 
 import path from "node:path";
 
-// A value export. Types aren't checked, because they only describe a public
-// call's parameters or result, and the build erases them.
+// Types aren't checked, since the build erases them.
 const VALUE_EXPORT = /^export (?:async )?(?:const|let|function\*?|class|abstract class|enum) (\w+)/;
 const TYPE_EXPORT = /^export (?:type|interface) \w+/;
 // A default name, then names in braces, either one optional.
@@ -38,8 +35,6 @@ function findExports(file, lines, problems) {
 	return exports;
 }
 
-// Adds each name the file imports from a checked file to used, as
-// "file#name", and a problem for each import it can't read.
 function findImports(file, lines, checked, used, problems) {
 	lines.forEach((line, index) => {
 		if (DYNAMIC_IMPORT.test(line)) {
@@ -76,10 +71,7 @@ function findImports(file, lines, checked, used, problems) {
 	});
 }
 
-// checked maps each source file's path to its text, and users maps the other
-// files whose imports count. allowed lists, by file, the exported names that
-// stay, or "*" for every name in a file. Returns one "file:line: message" per
-// problem, and the exit code.
+// allowed lists, by file, the names that stay, or "*" for all.
 export function checkExports(checked, users, allowed) {
 	const problems = [];
 	const used = new Set();

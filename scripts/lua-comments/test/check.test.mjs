@@ -1,5 +1,4 @@
-// Tests for check.mjs: the width of a line, the comments over the limit, and
-// that the shared text rules run on Lua comments.
+// Tests for check.mjs.
 
 import { describe, expect, test } from "vitest";
 import { checkComments, LIMIT, width } from "../src/check.mjs";
@@ -73,10 +72,6 @@ describe("checkComments", () => {
 
 	test("lets through one-line comments apart from each other", () => {
 		expect(checkComments({ "a.lua": "-- 1\n\n-- 2\nlocal x = 1\n-- 3\n" }).lines).toEqual([]);
-	});
-
-	test("skips the block rule for a listed file", () => {
-		expect(checkComments({ "a.lua": "-- 1\n-- 2\n" }, undefined, undefined, new Set(["a.lua"])).lines).toEqual([]);
 	});
 
 	test("checks every file", () => {

@@ -117,6 +117,8 @@ A phase's `README.md` has no file limit while a step file or step folder sits be
 
 The line check skips fenced code, and leaves link targets out of a line's length, because a reader doesn't see them. The file check counts them, because an agent reads them.
 
+The heading check reads a heading as Title Case when every ordinary word after the first is capitalized. Small words, acronyms, and names with inner capitals don't count, nor does a proper noun: a word the docs never write in lowercase. A new part after a colon or a period starts with a capital.
+
 The pattern and length checks skip changelogs, because release-please writes them, with headings such as "Bug Fixes".
 
 The pattern and length checks skip the generated pages in `docs/reference/`, because their text comes from the code, such as the tool descriptions that the model reads. The link checks still run on them, and the folder's `README.md` gets every check.

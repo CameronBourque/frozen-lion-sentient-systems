@@ -1,13 +1,11 @@
-// Tests for check.mjs: which imports count as a use, which exports stay, and
-// the forms it can't read.
+// Tests for check.mjs.
 
 import { describe, expect, test } from "vitest";
 import { checkExports } from "../src/check.mjs";
 
 const SEE = "See docs/rules/code/lint.md";
 
-// The problems for a source file a.ts that exports the text, with b.ts
-// importing it as the import says.
+// a.ts exports the text, and b.ts imports it as the import says.
 function check(exported, imported, { users = {}, allowed = {} } = {}) {
 	return checkExports({ "src/a.ts": exported, "src/b.ts": imported }, users, allowed).lines;
 }

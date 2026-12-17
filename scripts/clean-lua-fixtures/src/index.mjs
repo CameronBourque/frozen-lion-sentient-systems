@@ -1,6 +1,4 @@
-// Empties the folder that Test/Game.lua records the Lua JSON in, and makes one
-// folder per call. It runs first in test:lua and coverage:lua, so a fixture
-// from a deleted test doesn't stay for the bridge tests to read.
+// Lua fixtures: docs/rules/testing.md
 
 import fs from "node:fs";
 import path from "node:path";

@@ -1,5 +1,4 @@
-// Tests for doc-path-rule.mjs: the messages for a comment's doc paths, and the
-// docs that come from files on disk.
+// Tests for doc-path-rule.mjs.
 
 import fs from "node:fs";
 import os from "node:os";

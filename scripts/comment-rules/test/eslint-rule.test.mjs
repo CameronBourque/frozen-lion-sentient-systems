@@ -1,10 +1,8 @@
-// Tests for eslint-rule.mjs: the rule reports comments that break a text rule
-// and leaves other comments and code alone.
+// Tests for eslint-rule.mjs.
 
-import path from "node:path";
 import { Linter } from "eslint";
 import { describe, expect, test } from "vitest";
-import commentRules, { docPathsRule, textRulesFor } from "../src/eslint-rule.mjs";
+import commentRules, { docPathsRule } from "../src/eslint-rule.mjs";
 
 const linter = new Linter();
 const config = [
@@ -72,30 +70,6 @@ describe("comment-rules/text-rules", () => {
 
 	test("does not count a comment that follows code on its line", () => {
 		expect(lint("const a = 1; // one\n// two\nconst b = 2;\n")).toEqual([]);
-	});
-});
-
-describe("comment-rules/text-rules with an allow list", () => {
-	const root = path.resolve("/repo");
-	const listed = new Linter({ cwd: root });
-	const listedConfig = [
-		{
-			plugins: { "comment-rules": { rules: { "text-rules": textRulesFor(new Set(["src/a.js"]), root) } } },
-			rules: { "comment-rules/text-rules": "error" },
-		},
-	];
-	const lintAt = (code, file) => listed.verify(code, listedConfig, path.join(root, file));
-
-	test("lets a listed file keep a long block", () => {
-		expect(lintAt("// one\n// two\nconst a = 1;\n", "src/a.js")).toEqual([]);
-	});
-
-	test("reports a listed file that passes, so it leaves the list", () => {
-		expect(lintAt("// one\nconst a = 1;\n", "src/a.js")[0].message).toBe("src/a.js passes the one-line comment rule; remove it from scripts/comment-rules/long-comments.txt");
-	});
-
-	test("reports a long block in a file that isn't listed", () => {
-		expect(lintAt("// one\n// two\nconst a = 1;\n", "src/b.js")).toHaveLength(1);
 	});
 });
 

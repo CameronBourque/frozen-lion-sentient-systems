@@ -1,3 +1,5 @@
+-- Rounding helpers: docs/design/core/mod/README.md
+
 function SentientSystems_Round(number, places)
 	local scale = 10 ^ (places or 0)
 

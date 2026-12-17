@@ -1,6 +1,4 @@
-// Checks that the bridge's source exports only what another source file or
-// script imports. Prints one line per problem as file:line: message, and exits
-// 1 if there are any. The logic is in check.mjs.
+// Test-only exports: docs/rules/code/lint.md
 
 import { readRepoFiles, report } from "../../repo-files/src/repo-files.mjs";
 import { checkExports } from "./check.mjs";
@@ -15,9 +13,7 @@ const ALLOWED = {
 	[`${SRC}/model/menu.ts`]: ["*"],
 };
 
-// The bridge's scripts, the repo's scripts, and the bridge window's page count
-// as users, and so does the contract test, which checks the schemas against
-// the Lua fixtures.
+// The contract test counts, since it checks schemas against fixtures.
 const users = readRepoFiles(["packages/core/bridge/scripts/*", "scripts/*/src/*", "packages/core/app/ui/src/*", "packages/core/bridge/test/contract.test.ts"]);
 
 report(checkExports(readRepoFiles([`${SRC}/*.ts`]), users, ALLOWED));

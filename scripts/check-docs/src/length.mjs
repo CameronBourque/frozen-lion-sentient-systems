@@ -1,6 +1,4 @@
-// Check 5: fail on lines over 300 characters, not counting link targets, and
-// on files over 12,000 characters, but for a phase README with steps left.
-// Warn, without failing, on files over 150 lines.
+// Check 5, length: docs/rules/docs.md#automated-check
 
 import { isChangelog, isGenerated, problem } from "./parse.mjs";
 
@@ -21,9 +19,6 @@ export function checkLength(repo) {
 
 const phaseReadme = /^(docs\/roadmap\/phase-\d+)\/README\.md$/;
 
-// A phase README's step table grows with each finished step until the close
-// out replaces it, so the README has no file limit while a step file, or a
-// step folder, sits beside it. done.md and done/ hold finished steps.
 function hasStepsLeft(doc, paths) {
 	const folder = phaseReadme.exec(doc.path)?.[1];
 
@@ -51,9 +46,7 @@ function fileProblems(doc, paths) {
 
 const linkTarget = /\]\([^)]*\)/g; // The "(target)" after a link's "]".
 
-// A line's length as a reader sees it, without its link targets. The targets
-// still count toward the file length, because an agent reads them.
-// `text` has code spans blanked, so a "](" inside code isn't a link.
+// Code spans are blanked, so a "](" inside code isn't a link.
 function visibleLength(line, text) {
 	let hidden = 0;
 
@@ -62,8 +55,7 @@ function visibleLength(line, text) {
 	return line.length - hidden;
 }
 
-// Lines in fenced code blocks are skipped, because code can't wrap. parse.mjs
-// empties those lines in `text`.
+// parse.mjs empties fenced code lines in `text`.
 function lineProblems(doc) {
 	return doc.lines.flatMap((line, i) => {
 		const inCode = doc.text[i] === "" && line !== "";

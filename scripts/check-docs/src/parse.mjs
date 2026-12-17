@@ -1,12 +1,10 @@
-// Turns the repo's files into the view every check works from. Nothing here
-// reads the disk, so tests can pass in Markdown as strings.
+// Nothing here reads the disk, so tests pass Markdown as strings.
 
 import path from "node:path";
 
 const posix = path.posix;
 
-// Builds the repo view. `files` maps each repo path to its text for Markdown
-// files, and to null for other files.
+// `files` maps Markdown paths to text, and other paths to null.
 export function buildRepo(files) {
 	const repo = { files: new Set(), dirs: new Set([""]), docs: new Map() };
 
@@ -21,13 +19,8 @@ export function buildRepo(files) {
 	return repo;
 }
 
-// A page in docs/reference/ that a script writes from the code. Its text
-// follows the code, such as the tool descriptions the model reads, so the
-// writing and length rules skip it. The folder's index is written by hand.
 export const isGenerated = (doc) => doc.path.startsWith("docs/reference/") && posix.basename(doc.path) !== "README.md";
 
-// A changelog, which release-please writes from commit subjects, with its own
-// Title Case headings. The writing and length rules skip it.
 export const isChangelog = (doc) => posix.basename(doc.path) === "CHANGELOG.md";
 
 export function parse(filePath, source) {
@@ -42,8 +35,7 @@ export function problem(file, line, rule, message) {
 	return { file, line, rule, message };
 }
 
-// Returns the lines with fenced code blocks emptied and inline code replaced by
-// spaces, so the text rules skip code. Line numbers and columns stay the same.
+// Line numbers and columns stay the same.
 function blankCode(lines) {
 	const text = [];
 	let fence = null; // The open fence while inside a code block.
@@ -66,16 +58,14 @@ function blankCode(lines) {
 	return text;
 }
 
-// A closing fence uses the same character as the opening one, is at least as
-// long, and has nothing after it.
+// Same character as the opening, at least as long, nothing after.
 function isClosingFence(line, fence) {
 	const marker = line.trim().match(/^(`+|~+)$/)?.[1];
 
 	return marker !== undefined && marker[0] === fence[0] && marker.length >= fence.length;
 }
 
-// Headings come from the raw lines, so their inline code stays in the text and
-// in the anchor. Lines inside code blocks are skipped.
+// Raw lines, so a heading's inline code stays in its text and anchor.
 function findHeadings(lines, text) {
 	const headings = [];
 
@@ -106,9 +96,7 @@ function anchorsFor(headings) {
 	return anchors;
 }
 
-// GitHub's heading anchor: the rendered text, lowercased, with punctuation
-// removed and spaces turned into hyphens. "Step 2: Turn on" becomes
-// "step-2-turn-on".
+// GitHub's heading anchor.
 export function slug(heading) {
 	return heading
 		.replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1") // A link keeps only its text.
@@ -134,9 +122,7 @@ function findLinks(text) {
 	return links;
 }
 
-// Returns the repo path and anchor that a link points to, or null for an
-// external link such as https: or mailto:. A folder's path has no trailing
-// slash, and the repo root is "".
+// null for an external link; the repo root is "".
 export function resolveLink(fromPath, target) {
 	if (/^[a-z][a-z0-9+.-]*:/i.test(target) || target.startsWith("//")) return null;
 

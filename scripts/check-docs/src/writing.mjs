@@ -1,6 +1,4 @@
-// Check 4: the writing patterns from docs/rules/writing.md. The rules
-// themselves are in writing-rules.mjs. writing.md is skipped, because it quotes
-// the patterns, and so are generated pages and changelogs.
+// Check 4, writing patterns: docs/rules/docs.md#automated-check
 
 import { isChangelog, isGenerated, problem } from "./parse.mjs";
 import { buildLineRules } from "./writing-rules.mjs";
@@ -63,8 +61,7 @@ function proseOnly(line) {
 
 const smallWords = new Set(["a", "an", "and", "as", "at", "but", "by", "for", "from", "in", "into", "nor", "of", "on", "or", "over", "per", "the", "to", "up", "via", "vs", "with"]);
 
-// Every word that the docs write in lowercase somewhere. A capitalized word
-// that is never written in lowercase is a proper noun.
+// A capitalized word never written in lowercase is a proper noun.
 function lowercaseWords(repo) {
 	const words = new Set();
 
@@ -75,17 +72,13 @@ function lowercaseWords(repo) {
 	return words;
 }
 
-// A heading is in Title Case when every ordinary word after the first is
-// capitalized. Small words, proper nouns, acronyms, and names with inner
-// capitals don't count.
 function isTitleCase(heading, lowercase) {
 	const plain = heading
 		.replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1") // A link keeps only its text.
 		.replace(/`[^`]*`/g, " ")
 		.replace(/[*_]+/g, "");
 
-	// After a colon or a period, a new part starts with a capital, as in "Phase
-	// 0: Prove the bridge".
+	// A new part after a colon or a period starts with a capital.
 	for (const part of plain.split(/[:.?!]\s+/)) {
 		const laterWords = part.split(/\s+/).filter(Boolean).slice(1);
 		const ordinary = laterWords.filter(

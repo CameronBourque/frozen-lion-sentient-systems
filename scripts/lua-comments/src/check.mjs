@@ -1,9 +1,7 @@
-// Finds Lua comments that break the rules in docs/rules/code/comments.md.
-// ESLint checks the TypeScript and JavaScript comments, and the CI lint job has
-// no Lua tool, so this covers the Lua ones.
+// Lua comment check: docs/rules/code/lint.md
 
 import { findDocPathProblems } from "../../comment-rules/src/doc-path-rule.mjs";
-import { checkBlocks } from "../../comment-rules/src/block-rule.mjs";
+import { findLongBlocks } from "../../comment-rules/src/block-rule.mjs";
 import { findText } from "../../comment-rules/src/text-rules.mjs";
 
 // The same limit as the comments option of max-len in eslint.config.js.
@@ -11,16 +9,11 @@ export const LIMIT = 80;
 // The same tab width as the tabWidth option of max-len.
 const TAB_WIDTH = 4;
 
-// Returns the width of a line in columns. A tab counts as TAB_WIDTH and a
-// character as 1, however many bytes it takes.
+// A tab counts as TAB_WIDTH, and a character as 1 whatever its bytes.
 export function width(line) {
 	return [...line.replaceAll("\t", " ".repeat(TAB_WIDTH))].length;
 }
 
-// One entry per rule. find gets a full-line comment and the column limit, and
-// returns a message when the comment breaks the rule, or undefined when it
-// doesn't. The text rules are shared with the ESLint rule for TypeScript, and
-// run through findText.
 export const RULES = [
 	{
 		name: "line-width",
@@ -37,17 +30,14 @@ function commentSpans(lines) {
 	return [...lines.entries()].filter(([, line]) => /^\s*--/.test(line)).map(([index]) => ({ start: index + 1, end: index + 1 }));
 }
 
-// Returns one "file:line: message" per problem in a full-line comment or file
-// header, and the exit code. A comment after code on the same line isn't
-// checked. `docs` says which files exist, for the doc path rule, which is
-// skipped without it. `allowed` holds the paths that skip the block rule.
-export function checkComments(files, limit = LIMIT, docs = undefined, allowed = new Set()) {
+// A comment after code on the same line isn't checked.
+export function checkComments(files, limit = LIMIT, docs = undefined) {
 	const lines = [];
 
 	for (const [file, text] of Object.entries(files)) {
 		const fileLines = text.split(/\r?\n/);
 
-		for (const problem of checkBlocks(file, commentSpans(fileLines), allowed)) lines.push(`${file}:${problem.line}: ${problem.message}`);
+		for (const problem of findLongBlocks(commentSpans(fileLines))) lines.push(`${file}:${problem.line}: ${problem.message}`);
 
 		fileLines.forEach((line, index) => {
 			if (!/^\s*--/.test(line)) return;

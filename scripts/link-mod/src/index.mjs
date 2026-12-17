@@ -1,6 +1,4 @@
-// Links the core mod into the game's user mods folder, so the game loads this
-// checkout. `npm run link-mod -- --remove` removes the link. The logic is in
-// documents.mjs and link.mjs.
+// Mod link: packages/core/mod/README.md
 
 import { execFileSync } from "node:child_process";
 import os from "node:os";

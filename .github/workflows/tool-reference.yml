@@ -15,8 +15,7 @@ jobs:
   generate:
     runs-on: ubuntu-latest
     steps:
-      # The PR's own commit, not the merge with main, so the file matches the
-      # branch it is committed to.
+      # The PR's own commit, so the file matches the branch it is committed to.
       - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.pull_request.head.sha }}
@@ -32,9 +31,7 @@ jobs:
           name: tool-reference
           path: docs/reference/tools.md
 
-  # Holds the app token, so it runs no PR code: no checkout and no npm. It
-  # commits through the contents API. Dependabot and fork PRs can't read the
-  # app's secret.
+  # Holds the app token, so no PR code: docs/design/core/bridge/toolchain.md
   commit:
     needs: generate
     if: github.actor != 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository
@@ -49,8 +46,7 @@ jobs:
           client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
           private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
           permission-contents: write
-      # A file's git blob hash is the sha the contents API gives, so equal
-      # hashes mean the branch already has this file.
+      # Equal blob hashes mean the branch already has this file.
       - name: Commit the file if it changed
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}

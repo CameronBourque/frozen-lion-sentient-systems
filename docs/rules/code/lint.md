@@ -18,8 +18,6 @@ What `npm run lint` checks, and the scripts it runs. Part of the [code rules](RE
 - These scripts and `scripts/check-docs/` list and read the repo's files through `scripts/repo-files/`. Each entry file holds only its file patterns and its check. Lint runs each script with its own `node` call, so a failure names its script.
 - Lint also checks these [comment rules](comments.md), in Lua and in TypeScript, from the shared code in `scripts/comment-rules/`. A broken rule fails the build.
   - A comment block over one line, the file header included. Comments on touching lines make one block, and so do the lines of one block comment. A comment after code on its line doesn't count. `scripts/yml-comments/` runs this rule on yml comments too.
-
-    Until the [comments-to-docs debt](../../tech-debt/comments-to-docs.md) moves each area, `scripts/comment-rules/long-comments.txt` lists the files that skip this rule, one repo path per line. A listed file that passes fails lint, so each move takes its files off the list.
   - A line number, such as "line 12" or "lines 3 to 5".
   - "such as", "for example", or "for instance" followed by a quoted or code example.
   - A data shape: `{` followed by a quote, a quoted key before a colon, or a `{` around two or more bare names, such as the fields of a row.

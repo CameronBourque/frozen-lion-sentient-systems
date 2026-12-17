@@ -1,6 +1,4 @@
-// Runs the core mod's Lua tests with luacov, prints the coverage summary, and
-// exits 1 below the threshold. It needs busted and luacov, as
-// docs/rules/testing.md says. The logic is in summary.mjs.
+// Lua coverage: docs/rules/testing.md
 
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -11,13 +9,11 @@ const root = path.resolve(import.meta.dirname, "../../..");
 // The folder that .luacov names for the stats and the report.
 const folder = path.join(root, "coverage", "lua");
 
-// luacov adds to the stats file from an earlier run, so each run starts with an
-// empty folder.
+// luacov adds to an earlier run's stats, so start with an empty folder.
 fs.rmSync(folder, { recursive: true, force: true });
 fs.mkdirSync(folder, { recursive: true });
 
-// On Windows, LuaRocks installs busted and luacov as .bat files, which only a
-// shell can run.
+// LuaRocks installs .bat files on Windows, which only a shell runs.
 for (const command of ["busted --coverage", "luacov"]) {
 	const { status } = spawnSync(command, { cwd: root, stdio: "inherit", shell: true });
 

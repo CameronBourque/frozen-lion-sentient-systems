@@ -1,4 +1,4 @@
-// Check 3: each kind of doc has the sections that docs/rules/docs.md requires.
+// Check 3, required sections: docs/rules/docs.md
 
 import { problem } from "./parse.mjs";
 
@@ -70,8 +70,6 @@ function checkKind(doc, kind) {
 	return found;
 }
 
-// The last ## section must be the given heading, and the first table in it must
-// have the given columns.
 function checkLastSection(doc, sections, kind) {
 	const { heading, columns } = kind.endsWith;
 	const last = sections.at(-1);

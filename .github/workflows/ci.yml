@@ -2,8 +2,7 @@ name: CI
 
 on:
   pull_request:
-  # A pull request restores caches only from its own ref and from main, so runs on main save the
-  # caches every pull request uses. See docs/rules/testing.md.
+  # Runs on main save the caches pull requests use: docs/rules/testing.md
   push:
     branches: [main]
 
@@ -42,8 +41,7 @@ jobs:
     env:
       # The game's Lua matches Lua 5.1.5. See docs/findings/lua/dialect.md#lua-51-comparison.
       LUA_VERSION: "5.1.5"
-      # The rocks to install, as name=version. The rocks cache key includes this value, so a
-      # change here installs the rocks again.
+      # The rocks cache key includes this value, so a change reinstalls them.
       ROCKS: busted=2.3.0-1 luacov=0.17.0-1 cluacov=1.0.0-1
     steps:
       - uses: actions/checkout@v7
@@ -65,13 +63,11 @@ jobs:
         with:
           path: .luarocks
           key: luarocks-${{ runner.os }}-lua-${{ env.LUA_VERSION }}-${{ env.ROCKS }}
-      # cluacov gives luacov a line hook written in C, which cuts busted's time. See
-      # docs/rules/testing.md for why it's CI only.
+      # cluacov's C line hook cuts busted's time; CI only: docs/rules/testing.md
       - if: steps.rocks.outputs.cache-hit != 'true'
         run: for rock in $ROCKS; do luarocks install "${rock%%=*}" "${rock#*=}"; done
       - run: npm run coverage:lua
-      # The contract test reads the fixtures that the Lua tests just wrote, so it runs here and
-      # not in test-ts.
+      # The contract test reads the fixtures the Lua tests just wrote.
       - run: npm run test:contract
       - name: Add the Lua coverage report to the job summary
         if: ${{ !cancelled() && hashFiles('coverage/lua/summary.txt') != '' }}
@@ -115,9 +111,7 @@ jobs:
           name: coverage-report
           path: coverage/
 
-  # Clippy and the Rust tests compile the app, which reads the page and the Windows sidecar that
-  # app:prepare writes, so every Rust step runs here after it. See
-  # docs/design/core/bridge-window/README.md#decisions.
+  # Every Rust step runs after app:prepare: docs/design/core/bridge-window/README.md#decisions
   app:
     runs-on: windows-latest
     steps:
@@ -137,18 +131,14 @@ jobs:
           workspaces: packages/core/app/src-tauri
           save-if: ${{ github.ref == 'refs/heads/main' }}
       - run: npm run app:prepare --workspace packages/core/app
-      # Tests run the source with Node, so only the built executable shows a bundle that can't
-      # start. app:prepare built it.
+      # Only the built executable shows a bundle that can't start.
       - run: npm run smoke:exe --workspace packages/core/bridge
       - run: npm run check --workspace packages/core/app
-      # cargo test already built the debug app, so this builds the release app that ships, with
-      # its LTO profile and its Windows subsystem.
+      # The release app that ships, with its LTO profile and Windows subsystem.
       - run: cargo build --release
         working-directory: packages/core/app/src-tauri
 
-  # actionlint builds from the version that scripts/actionlint/go.mod pins, with no Docker Hub
-  # image, whose anonymous pulls from shared runners hit its rate limit. It runs from the repo
-  # root, where the ignores in .github/actionlint.yaml match the workflow paths.
+  # Built from a pinned version, with no Docker image: docs/rules/testing.md
   actionlint:
     runs-on: ubuntu-latest
     steps:

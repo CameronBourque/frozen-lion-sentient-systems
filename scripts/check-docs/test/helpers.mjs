@@ -3,8 +3,7 @@
 // Joins rows into a file's text, with a final newline.
 export const lines = (...rows) => rows.join("\n") + "\n";
 
-// Formats problems the way index.mjs prints them, so a test reads like the
-// output.
+// As index.mjs prints them, so a test reads like the output.
 export const messages = (problems) => problems.map((p) => `${p.file}:${p.line}: ${p.rule}: ${p.message}`);
 
 export const textOfLength = (count) => Array.from({ length: count }, (_, i) => `Line ${i}.`).join("\n");

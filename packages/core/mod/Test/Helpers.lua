@@ -1,3 +1,5 @@
+-- Shared test helpers: docs/rules/testing.md
+
 local Helpers = {}
 
 function Helpers.With(original, changes)

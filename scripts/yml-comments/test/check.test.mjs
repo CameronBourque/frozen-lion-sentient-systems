@@ -36,10 +36,6 @@ describe("checkComments", () => {
 		expect(checkComments({ "a.yml": "on: push\n# one\n# two\n" }, docs).lines).toEqual(["a.yml:2: comment block is 2 lines, over 1"]);
 	});
 
-	test("skips the block rule for a listed file", () => {
-		expect(checkComments({ "a.yml": "# one\n# two\n" }, docs, new Set(["a.yml"])).lines).toEqual([]);
-	});
-
 	test("checks every file", () => {
 		const text = "# docs/findings/old.md\n";
 

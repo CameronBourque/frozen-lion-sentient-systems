@@ -1,5 +1,4 @@
-// Tests for check.mjs: which strings count as patterns, and which classes in
-// them break the rule.
+// Tests for check.mjs.
 
 import { describe, expect, test } from "vitest";
 import { checkPatterns, findClasses } from "../src/check.mjs";

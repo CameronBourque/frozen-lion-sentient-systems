@@ -1,5 +1,4 @@
-// Check 2: every folder under docs/ has a README.md, and the README links every
-// Markdown file and subfolder in that folder.
+// Check 2, indexes: docs/rules/docs.md#structure
 
 import path from "node:path";
 import { problem, resolveLink } from "./parse.mjs";
