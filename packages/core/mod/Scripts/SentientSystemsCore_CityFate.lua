@@ -1,11 +1,7 @@
--- The rules that the city fate choice and action share: the cities waiting for
--- a decision, and the options each screen offers. Follows OnOpen in
--- RazeCity.lua and DisloyalCityChooser.lua.
+-- City fate rules, as RazeCity.lua: docs/findings/choices/city-fate.md
 
 include("SentientSystemsCore_Common")
 
--- Returns the name of a CityDestroyDirectives value, which is how the choice
--- names an option.
 local function DirectiveName(directive)
 	for name, value in pairs(CityDestroyDirectives) do
 		if value == directive then
@@ -14,9 +10,7 @@ local function DirectiveName(directive)
 	end
 end
 
--- Returns the favor that liberating a city gives with Gathering Storm: more for
--- a major player's city than a city-state's, and more again for bringing a
--- major player back. See OnOpen in RazeCity_Expansion2.lua.
+-- As OnOpen in RazeCity_Expansion2.lua.
 local function GetLiberationFavor(player, originalOwner)
 	local isMinor = PlayerConfigurations[originalOwner]:GetCivilizationLevelTypeID() ~= CivilizationLevelTypes.CIVILIZATION_LEVEL_FULL_CIV
 	local favor = isMinor and GlobalParameters.FAVOR_FOR_LIBERATE_CITY_STATE or GlobalParameters.FAVOR_FOR_LIBERATE_PLAYER_CITY
@@ -28,19 +22,12 @@ local function GetLiberationFavor(player, originalOwner)
 	return favor
 end
 
--- Returns the tooltips of the raze screen's Keep and Raze buttons, and nil for
--- Raze when the city can't be razed. Each names what the choice costs:
--- warmonger points in the base game, and grievances with Gathering Storm, with
--- their own text for a gifted city, a Free City, and the last city of the
--- player it was taken from. See OnOpen in RazeCity.lua, and in
--- RazeCity_Expansion2.lua.
+-- As OnOpen in RazeCity.lua and RazeCity_Expansion2.lua.
 local function GetKeepAndRaze(player, city, conqueredFrom, wipedOut)
 	local expansion2 = SentientSystems_HasExpansion2()
 	local diplomacy = player:GetDiplomacy()
 	local freeCity = expansion2 and Players[conqueredFrom]:IsFreeCities()
 
-	-- The text for the warmonger points of keeping or razing, as each version
-	-- of the screen words it.
 	local function Cost(raze)
 		local points = diplomacy:ComputeCityWarmongerPoints(city, conqueredFrom, raze)
 		local verb = raze and "RAZE" or "KEEP"
@@ -75,11 +62,7 @@ local function GetKeepAndRaze(player, city, conqueredFrom, wipedOut)
 	return keep, raze
 end
 
--- Returns the options for a captured city, in the raze screen's order:
--- liberate to the founder, when the city has changed hands since and the
--- player can liberate it to them, liberate to the owner before the war, when
--- the player can liberate it to them, keep, and raze. See OnOpen in
--- RazeCity.lua.
+-- As OnOpen in RazeCity.lua.
 local function GetCapturedOptions(player, city)
 	local diplomacy = player:GetDiplomacy()
 	local originalOwner = city:GetOriginalOwner()
@@ -119,9 +102,7 @@ local function GetCapturedOptions(player, city)
 	return options
 end
 
--- Returns the options for a city that rebelled to join the player, keep and
--- refuse, as Rise and Fall's disloyal city screen offers them. See OnOpen in
--- DisloyalCityChooser.lua.
+-- As OnOpen in DisloyalCityChooser.lua.
 local function GetDisloyalOptions()
 	return {
 		{ type = DirectiveName(CityDestroyDirectives.KEEP), description = SentientSystems_LookupText("LOC_DISLOYAL_CITY_CHOOSER_KEEP_EXPLANATION") },
@@ -129,10 +110,7 @@ local function GetDisloyalOptions()
 	}
 end
 
--- Returns the cities waiting for the player to decide their fate, each with
--- its kind and options: the next captured city, then the next rebelled one,
--- each when there is one. Without Rise and Fall, cities have no
--- GetNextRebelledCity.
+-- Without Rise and Fall, cities have no GetNextRebelledCity.
 function SentientSystems_GetCityFates(player)
 	local cities = player:GetCities()
 	local captured = cities:GetNextCapturedCity()

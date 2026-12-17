@@ -1,24 +1,18 @@
--- The Civilopedia's sections and pages, with each page's title, chapters, and
--- text, read once per load from the tables CivilopediaSupport.lua reads. See
--- docs/findings/civilopedia.md.
+-- Civilopedia index: docs/design/core/mod/civilopedia.md
 
 include("SentientSystemsCore_Common")
 SentientSystems_Include("SentientSystemsCore_Text")
 
--- Chapters that hold history, not rules. The Leader layout's CAPSULE and
--- DETAILED chapters are history too.
+-- The Leader layout's CAPSULE and DETAILED chapters are history too.
 local HISTORY_CHAPTERS = { HISTORY = true, CAPSULE = true, DETAILED = true }
 
--- The index, built on the first call. The game builds a new UI state for each
--- load, so a load starts with none.
+-- The game builds a new UI state for each load, so a load starts with none.
 local civilopedia = nil
 
--- Returns a section's and page's key, as CivilopediaSupport.lua writes it.
 local function PageKey(sectionID, pageID)
 	return sectionID .. "|" .. pageID
 end
 
--- Returns the first of the text keys that has text, or nil.
 local function FindTextKey(keys)
 	for _, key in ipairs(keys) do
 		if Locale.HasTextKey(key) then
@@ -27,8 +21,7 @@ local function FindTextKey(keys)
 	end
 end
 
--- Returns the text keys a page's text may have, with the suffix, in the order
--- FindPageTextKey in CivilopediaSupport.lua tries them.
+-- In the order FindPageTextKey in CivilopediaSupport.lua tries them.
 local function GetPageKeys(page, suffix)
 	local keys = {}
 
@@ -43,8 +36,7 @@ local function GetPageKeys(page, suffix)
 	return keys
 end
 
--- Returns the first text key a chapter's text has with the tag, or nil, in the
--- order FindChapterTextKey in CivilopediaSupport.lua tries them.
+-- In the order FindChapterTextKey in CivilopediaSupport.lua tries them.
 local function FindChapterKey(page, chapterID, tag)
 	local suffix = "_CHAPTER_" .. chapterID .. "_" .. tag
 	local keys = {}
@@ -62,7 +54,7 @@ local function FindChapterKey(page, chapterID, tag)
 	return FindTextKey(keys)
 end
 
--- Returns the text keys of a chapter's paragraphs, as GetChapterBody does.
+-- As GetChapterBody.
 local function GetChapterKeys(page, chapterID, listed)
 	if listed ~= nil and listed.paragraphs ~= nil then
 		return listed.paragraphs
@@ -85,9 +77,7 @@ local function GetChapterKeys(page, chapterID, listed)
 	return keys
 end
 
--- Returns the chapters of a page's layout that aren't history, each with its
--- header's text key, or nil, and its paragraphs' text keys, as
--- GetChapterHeader and GetChapterBody give them.
+-- As GetChapterHeader and GetChapterBody.
 local function GetRulesChapters(page, layoutChapters, overrides)
 	local chapters = {}
 
@@ -106,8 +96,6 @@ local function GetRulesChapters(page, layoutChapters, overrides)
 	return chapters
 end
 
--- Returns a page's rules text: the Description of its row, then the paragraphs
--- of its chapters, or nil for none.
 local function GetPageText(row, chapters)
 	local parts = {}
 
@@ -126,7 +114,6 @@ local function GetPageText(row, chapters)
 	return text ~= "" and text or nil
 end
 
--- Returns the chapters of each layout, in order, by layout ID.
 local function GetLayoutChapters()
 	local rows = {}
 
@@ -150,9 +137,6 @@ local function GetLayoutChapters()
 	return chapters
 end
 
--- Returns the header text key and the paragraph text keys, in order, that
--- CivilopediaPageChapterHeaders and CivilopediaPageChapterParagraphs give a
--- chapter, by section, page, and chapter.
 local function GetChapterOverrides()
 	local overrides = {}
 
@@ -188,13 +172,10 @@ local function GetChapterOverrides()
 	return overrides
 end
 
--- Returns the key of a page group, as CivilopediaSupport.lua writes it.
 local function GroupKey(sectionID, groupID)
 	return sectionID .. "|:" .. groupID
 end
 
--- Returns the sections and the hidden sections, pages, and page groups, from
--- the excludes.
 local function GetSections()
 	local hidden = {}
 
@@ -224,11 +205,7 @@ local function GetSections()
 	return sections, byID, hidden
 end
 
--- Returns every page the Civilopedia shows, from CivilopediaPages and the
--- rows of each CivilopediaPageQueries query, without hidden pages, pages of a
--- hidden group, or pages of a section it doesn't have, as AddPage does. A
--- query page keeps the table its SQL reads, which holds its row, and each page
--- keeps its group and sort index.
+-- As AddPage, without hidden pages, groups, or sections.
 local function GetPages(byID, hidden)
 	local pages = {}
 
@@ -272,10 +249,7 @@ local function GetPages(byID, hidden)
 	return pages
 end
 
--- Returns the page groups of each section, by section and group ID, each with
--- its title and sort index, from CivilopediaPageGroups and the rows of each
--- CivilopediaPageGroupQueries query. A group's title has the page keys with
--- its ID as the page ID, as CacheData_ProcessData looks it up.
+-- As CacheData_ProcessData looks up a group's title.
 local function GetPageGroups(byID, hidden)
 	local groups = {}
 
@@ -302,8 +276,6 @@ local function GetPageGroups(byID, hidden)
 	return groups
 end
 
--- Returns the extra search words of each page, by section and page, from
--- CivilopediaPageSearchTerms and CivilopediaPageSearchTermQueries.
 local function GetSearchTerms()
 	local terms = {}
 
@@ -330,7 +302,6 @@ local function GetSearchTerms()
 	return terms
 end
 
--- Fills each page's title, row, chapters, text, and search words.
 local function FillPages(pages)
 	local layoutChapters, overrides, terms = GetLayoutChapters(), GetChapterOverrides(), GetSearchTerms()
 
@@ -346,9 +317,6 @@ local function FillPages(pages)
 	end
 end
 
--- Returns the Civilopedia's sections and pages, building them on the first
--- call. Pages are in table order, each with its group's title and sort index,
--- if it has a group, and byKey finds a page by section and page.
 function SentientSystems_GetCivilopedia()
 	if civilopedia == nil then
 		local sections, byID, hidden = GetSections()
@@ -369,7 +337,6 @@ function SentientSystems_GetCivilopedia()
 	return civilopedia
 end
 
--- Returns the page in the section, or nil.
 function SentientSystems_GetCivilopediaPage(sectionID, pageID)
 	return SentientSystems_GetCivilopedia().byKey[PageKey(sectionID, pageID)]
 end

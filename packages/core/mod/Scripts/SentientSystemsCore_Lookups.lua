@@ -1,9 +1,5 @@
--- Lookups of the game's objects by the IDs the bridge sends, the yield names,
--- and a plot's position, which the state, the choices, the actions, the
--- placement, and the trees share.
+-- Lookups by the bridge's IDs: docs/design/core/mod/README.md
 
--- Each yield, by its key in a city's yields and in an adjacency bonus, and its
--- name in YieldTypes.
 SENTIENTSYSTEMS_YIELDS = {
 	culture = "CULTURE",
 	faith = "FAITH",
@@ -13,7 +9,6 @@ SENTIENTSYSTEMS_YIELDS = {
 	science = "SCIENCE",
 }
 
--- Returns the player by ID. Raises an error for an ID with no player.
 function SentientSystems_GetPlayer(playerID)
 	local player = Players[playerID]
 
@@ -24,8 +19,6 @@ function SentientSystems_GetPlayer(playerID)
 	return player
 end
 
--- Returns a city's owner, ID, and name, the reference the bridge sends back to
--- name it, or nil with no city.
 function SentientSystems_GetCityRef(city)
 	if city == nil then
 		return nil
@@ -34,8 +27,7 @@ function SentientSystems_GetCityRef(city)
 	return { owner = city:GetOwner(), id = city:GetID(), name = Locale.Lookup(city:GetName()) }
 end
 
--- Returns the city of the player by ID, or nil and the reason. A number that is
--- no player has an object whose GetCities returns nothing.
+-- A number that is no player has an object whose GetCities is empty.
 function SentientSystems_FindCity(playerID, cityID)
 	local player = Players[playerID]
 	local cities = player and player:GetCities()
@@ -48,7 +40,6 @@ function SentientSystems_FindCity(playerID, cityID)
 	return city, nil
 end
 
--- Returns a plot's position, as POSITION in bridge/src/schemas.ts reads it.
 function SentientSystems_GetPosition(plot)
 	return { x = plot:GetX(), y = plot:GetY() }
 end

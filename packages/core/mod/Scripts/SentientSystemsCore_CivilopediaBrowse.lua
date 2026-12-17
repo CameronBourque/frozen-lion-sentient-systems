@@ -1,12 +1,10 @@
--- Lists the Civilopedia's sections, and the pages of one section by group, in
--- the order the game's Civilopedia shows them. Follows CacheData_SortData in
--- CivilopediaSupport.lua.
+-- Browse, as CacheData_SortData: docs/design/core/mod/civilopedia.md
 
 include("SentientSystemsCore_Common")
 SentientSystems_Include("SentientSystemsCore_Json")
 SentientSystems_Include("SentientSystemsCore_Civilopedia")
 
--- Returns whether a comes before b, with nil first, as SortNumberOrNil does.
+-- As SortNumberOrNil.
 local function IsBeforeOrNil(a, b)
 	if a == nil or b == nil then
 		return a == nil and b ~= nil
@@ -15,9 +13,7 @@ local function IsBeforeOrNil(a, b)
 	return a < b
 end
 
--- Returns whether page a comes before page b: by group, with no group first,
--- then by the group's sort index and title, then the page's sort index and
--- title, as SortPages and SortPageGroups do.
+-- As SortPages and SortPageGroups.
 local function IsPageBefore(a, b)
 	if a.groupID ~= b.groupID then
 		local groupA, groupB = a.group or {}, b.group or {}
@@ -38,7 +34,6 @@ local function IsPageBefore(a, b)
 	return a.title < b.title
 end
 
--- Returns the section with the ID, in any case, or nil.
 local function FindSection(sectionID)
 	for _, section in ipairs(SentientSystems_GetCivilopedia().sections) do
 		if section.sectionID:upper() == sectionID:upper() then
@@ -47,7 +42,6 @@ local function FindSection(sectionID)
 	end
 end
 
--- Returns the section IDs, joined, in the game's order.
 local function ListSectionIDs(sections)
 	local ids = {}
 
@@ -58,7 +52,6 @@ local function ListSectionIDs(sections)
 	return table.concat(ids, ", ")
 end
 
--- Returns the sections in the game's order.
 local function GetSortedSections()
 	local sections = {}
 
@@ -73,8 +66,6 @@ local function GetSortedSections()
 	return sections
 end
 
--- Returns the Civilopedia's sections as JSON, in the game's order, each with
--- its ID, title, and how many pages it has. Shape: bridge/src/lookup/lookup.ts.
 function SentientSystems_LookupSections()
 	local counts = {}
 
@@ -91,10 +82,6 @@ function SentientSystems_LookupSections()
 	return SentientSystems_EncodeJson({ sections = sections })
 end
 
--- Returns one section's pages as JSON, in the game's order, in its groups.
--- Each group has its title, which pages with no group don't have, and the ID
--- and title of each of its pages. A section that isn't found gives an error.
--- Shape: bridge/src/lookup/lookup.ts.
 function SentientSystems_LookupSection(sectionID)
 	local section = FindSection(tostring(sectionID or ""))
 

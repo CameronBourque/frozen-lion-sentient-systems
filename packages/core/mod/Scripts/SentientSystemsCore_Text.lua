@@ -1,5 +1,4 @@
--- Helpers for the game's own text, which carries markup that the agent has no
--- use for.
+-- Game text: docs/design/core/mod/README.md#game-text
 
 include("SentientSystemsCore_Common")
 
@@ -7,15 +6,10 @@ local CHARS = SENTIENTSYSTEMS_CHARS
 local SPACE = "[" .. CHARS.space .. "]"
 local WORD = "[" .. CHARS.letter .. "]+"
 
--- Icons that the game uses as list bullets. A tooltip's lines drop them, and
--- cleaned text writes a dash for one at the start of a line.
 local LIST_MARKERS = { bullet = true, bolt = true }
 
--- Icons that only decorate the screen's own text.
 local DROPPED = { checkmark = true, checkmarkblue = true }
 
--- The words that make an icon redundant when they are next to it, besides the
--- words of its own name, for the icons that the game words differently.
 local ALIASES = {
 	citizen = { "Population" },
 	pressureup = { "Rising" },
@@ -29,12 +23,9 @@ local ALIASES = {
 	stat_grievance = { "Grievances" },
 }
 
--- The prefixes that group icon names. The words of one are also said next to
--- an icon of its group.
 local PREFIXES = { "resource", "district", "greatwork" }
 
--- The icons whose names have more than one word, as the game's font icons
--- spell them, to give the words of a name that the text writes in capitals.
+-- Multi-word names, as the game's font icons spell them.
 local MULTIWORD = {
 	"GreatPerson", "TradeRoute", "TradingPost", "FoodPerTurn", "FoodSurplus",
 	"FoodDeficit", "InfluencePerTurn", "CivicBoosted", "TechBoosted",
@@ -50,8 +41,6 @@ for _, name in ipairs(MULTIWORD) do
 	MULTIWORD_BY_LOWER[name:lower()] = name
 end
 
--- Returns the words of a name in capitals, spelled as the game's font icons
--- have them, or else as capitalized words.
 local function GetCapitalsName(name)
 	local spelled = MULTIWORD_BY_LOWER[name:lower()]
 
@@ -64,8 +53,6 @@ local function GetCapitalsName(name)
 	end))
 end
 
--- Returns the words of a name, split at its capitals and underscores, without a
--- Large size.
 local function SplitName(name)
 	if not name:find("[" .. CHARS.lower .. "]") then
 		name = GetCapitalsName(name)
@@ -76,8 +63,6 @@ local function SplitName(name)
 	return (name:gsub("([" .. CHARS.lower .. "])([" .. CHARS.upper .. "])", "%1 %2"))
 end
 
--- Returns the words of an icon's name without its group prefix, and the words
--- of the prefix, if it has one.
 local function GetIconName(icon)
 	local lower = icon:lower()
 
@@ -90,8 +75,6 @@ local function GetIconName(icon)
 	return SplitName(icon), nil
 end
 
--- Returns a word without its plural ending, in lower case, so that a word and
--- its plural are the same.
 local function Stem(word)
 	word = word:lower()
 
@@ -104,7 +87,6 @@ local function Stem(word)
 	return word
 end
 
--- Returns whether the text starts with the words of the phrase.
 local function StartsWithWords(text, phrase)
 	local position = 1
 
@@ -121,7 +103,6 @@ local function StartsWithWords(text, phrase)
 	return true
 end
 
--- Returns whether the text ends with the words of the phrase.
 local function EndsWithWords(text, phrase)
 	local words = {}
 
@@ -142,8 +123,6 @@ local function EndsWithWords(text, phrase)
 	return true
 end
 
--- Returns the phrases that say what an icon shows when they are next to it: the
--- words of its name and its prefix, and any others the game words it with.
 local function GetPhrases(key, name, prefix)
 	local phrases = { name, prefix }
 
@@ -154,8 +133,6 @@ local function GetPhrases(key, name, prefix)
 	return phrases
 end
 
--- Returns whether the text that follows an icon already says what the icon
--- shows, after an amount if it starts with one.
 local function IsFollowedByName(rest, phrases)
 	local named = rest:match("^[%+%-]?[" .. CHARS.digit .. "%.,]+" .. SPACE .. "*(.*)$") or rest
 
@@ -168,7 +145,6 @@ local function IsFollowedByName(rest, phrases)
 	return false
 end
 
--- Returns whether the text before an icon ends with what the icon shows.
 local function IsPrecededByName(before, phrases)
 	for _, phrase in ipairs(phrases) do
 		if EndsWithWords(before, phrase) then
@@ -179,10 +155,6 @@ local function IsPrecededByName(before, phrases)
 	return false
 end
 
--- Returns a line without its color and size tags, and with each icon
--- replaced: a list marker at the start of the line by a dash when keepMarkers
--- is set, and any other marker, a decorative icon, or an icon followed by its
--- own name by nothing. Any other icon becomes its name.
 local function CleanLine(line, keepMarkers)
 	local result, position = "", 1
 
@@ -226,17 +198,12 @@ local function CleanLine(line, keepMarkers)
 	end
 end
 
--- Calls handle with each line of a tooltip, which the game separates with
--- [NEWLINE].
 local function EachLine(tooltip, handle)
 	for line in (tooltip .. "[NEWLINE]"):gmatch("(.-)%[NEWLINE%]") do
 		handle(line)
 	end
 end
 
--- Returns the text with each icon cleaned as CleanLine does, so that the text
--- reads without the icons. The game's [NEWLINE] becomes a new line. Returns nil
--- for no text, or for text that is empty once cleaned.
 function SentientSystems_CleanText(text)
 	if text == nil then
 		return nil
@@ -253,10 +220,7 @@ function SentientSystems_CleanText(text)
 	return cleaned ~= "" and cleaned or nil
 end
 
--- Returns the lines of a tooltip, cleaned of the icons, trimmed, and without
--- the empty lines, as the game separates them with [NEWLINE]. Meant for
--- reading a line, so it leaves out the dash that cleaned text has for a list
--- marker.
+-- Leaves out the dash cleaned text has for a list marker.
 function SentientSystems_GetTooltipLines(tooltip)
 	local lines = {}
 
@@ -271,18 +235,12 @@ function SentientSystems_GetTooltipLines(tooltip)
 	return lines
 end
 
--- Returns the text of a text key, looked up with its arguments, cleaned as
--- SentientSystems_CleanText does. Always returns text, which is empty for a
--- blank text.
+-- Always returns text, empty for a blank text.
 function SentientSystems_LookupText(key, ...)
 	return SentientSystems_CleanText(Locale.Lookup(key, ...)) or ""
 end
 
--- Returns the game's failure reasons from the results of a check, as text. The
--- key is the FAILURE_REASONS of the check's results table, which differs for a
--- city command, a unit command, and an operation. The game gives each reason as
--- text already, and the production panel passes it through Locale.Lookup, as
--- this does. With a separator, returns the reasons joined, or nil for none.
+-- key differs for a city command, a unit command, and an operation.
 function SentientSystems_GetFailureReasons(results, key, separator)
 	local reasons = {}
 

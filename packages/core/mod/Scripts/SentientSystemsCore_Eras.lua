@@ -1,12 +1,9 @@
--- The age rules that the era state, the dedication choice, and the dedication
--- action share: a player's age, the dedication waiting, and its bonus text.
--- Follows EraProgressPanel.lua and DedicationPopup.lua.
+-- Age rules, as EraProgressPanel.lua: docs/findings/state/eras.md
 
 include("SentientSystemsCore_Common")
 SentientSystems_Include("SentientSystemsCore_Text")
 
--- Returns the player's age, heroic, golden, dark, or normal, as the panels
--- decide it: heroic before golden, and golden before dark.
+-- Heroic before golden, and golden before dark.
 function SentientSystems_GetAge(eras, playerID)
 	if eras:HasHeroicGoldenAge(playerID) then
 		return "heroic"
@@ -19,10 +16,7 @@ function SentientSystems_GetAge(eras, playerID)
 	return "normal"
 end
 
--- Returns the text of a dedication for the age: the golden text, with the
--- normal text after it for a player always allowed the normal bonus, in a
--- golden age, the dark text in a dark age, and the normal text otherwise. A
--- heroic age counts as golden.
+-- A heroic age counts as golden.
 function SentientSystems_GetDedicationText(eras, playerID, row, age)
 	if age == "heroic" or age == "golden" then
 		local text = SentientSystems_LookupText(row.GoldenAgeBonusDescription)
@@ -39,11 +33,7 @@ function SentientSystems_GetDedicationText(eras, playerID, row, age)
 	return SentientSystems_LookupText(row.NormalAgeBonusDescription)
 end
 
--- Returns the dedication waiting for the player: the eras, how many to pick,
--- the age, and the offered rows of GameInfo.CommemorationTypes. Returns nil
--- with none to make. It reads the era's choices only while the blocker is up,
--- as the popup does, since a call with nothing waiting crashed the game for
--- spies. See OnGameEraChanged in DedicationPopup.lua.
+-- Read only while the blocker is up: docs/findings/choices/spies.md
 function SentientSystems_GetPendingDedication(player)
 	local playerID = player:GetID()
 
