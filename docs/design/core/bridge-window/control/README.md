@@ -5,6 +5,7 @@ The bridge code that the window and the console share, and the localhost API tha
 | File | Covers |
 | --- | --- |
 | [session.md](session.md) | The bridge session, the game and model links, and the connection, apart from the run's phase |
+| [session-store.md](session-store.md) | The store that holds the session's state and sends the status when it changes |
 | [actions.md](actions.md) | Which calls act now, and the reason for each one that doesn't |
 | [runs.md](runs.md) | How **Start**, **Stop**, and **Quit** start, end, and resume runs |
 | [setup.md](setup.md) | The applied setup that the next start plays, the setup form over the setup module, the API key, and the ChatGPT sign-in |
@@ -45,7 +46,7 @@ Both set what follows a stop: the run goes idle, or the bridge exits. A `quit()`
 
 Each call that can refuse returns a `ControlResult`, `{ ok: true }` or `{ ok: false, errors: [...] }`, with the action's reason or the values it can't take. A refused setup also names the field each error is about.
 
-It also sends events: each status change. The [feed](../page/feed/README.md) in `src/control/feed.ts` sends the current game's log records at the config file's `logLevel` or quieter.
+It also sends events: each status change, from the [session store](session-store.md). The [feed](../page/feed/README.md) in `src/control/feed.ts` sends the current game's log records at the config file's `logLevel` or quieter.
 
 ## Decisions
 

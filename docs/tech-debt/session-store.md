@@ -1,30 +1,28 @@
 # Session status as one store
 
-The control layer keeps the run's status in loose variables and sends it by hand after each change, so every control feature edits `createControl` and its test.
+The control layer holds the run's status in the [session store](../design/core/bridge-window/control/session-store.md), but every control call still lives in `createControl` and its test, so every control feature edits both.
 
 This debt blocks no phase or step. Do it before [control-commands.md](control-commands.md), which builds on it.
 
 ## Now
 
-- `createControl` in `packages/core/bridge/src/control/runs.ts` is 683 lines. On 2026-12-16 it held 15 `let` variables, such as `phase`, `session`, `connection`, `game`, `modelWait`, `turn`, `checking`, and `signInState`, and called `changed()` in 16 places.
-- `status()` builds `RunStatus` from those variables, and `changed()` sends it to each listener. A change that forgets `changed()` leaves the window and the console behind until the next one.
-- `packages/core/bridge/test/control/runs.test.ts` is 1,544 lines and tests every control call through `createControl`.
+- `createControl` in `packages/core/bridge/src/control/runs.ts` sets the state through the store. It still holds the setup, connection, limits, and session calls beside the run's start and stop.
+- `packages/core/bridge/test/control/runs.test.ts` was 1,532 lines on 2026-12-17, and it tests every control call through `createControl`.
+- The status types, such as `RunStatus`, live in `runs.ts`, and the store imports them from there.
 
 ## Proposal
 
-Keep the status in one object in a store, `packages/core/bridge/src/control/session-store.ts`.
+Move each group of calls out of `createControl` into its own file that takes the store, then move the status types beside the store. The store sends each change at once, and the run's working parts stay out of it, as the store's [decisions](../design/core/bridge-window/control/session-store.md#decisions) say.
 
-`get()` returns the status, `set(patch)` merges a change and sends the status once, and `listen(listener)` returns the call that stops it.
+## Tasks
 
-`actions` comes from the rest of the status on each `get()`, as `actionsFor` gives it now.
-
-`runs.ts` keeps only what starts and stops a run. Each other call reads and sets the store, so its test needs only a store and the call.
-
-## Questions
-
-- Does `set` send the status at once, or once a microtask later, so a call that sets several fields sends one status?
-- Do the parts that only the run uses, such as `agents` and `spendAtStart`, stay out of the store, since no front end reads them?
+1. **Setup calls.** Move `applySetup`, `setApiKey`, `signIn`, `setKeepSignIn`, the readers of the options, and the held keys into their own file, with their tests. Commit: `refactor(core): move the setup calls out of the run control`.
+2. **Connection calls.** Move `connect` and `toMainMenu`, with the MCP server's start and close, and their tests. Commit: `refactor(core): move the connection calls out of the run control`.
+3. **Limits calls.** Move `setLimits` and `useConfigValue`, with their tests. Commit: `refactor(core): move the limits calls out of the run control`.
+4. **Session calls.** Move `ready`, the game link, the turn, and the model wait, with their tests. Commit: `refactor(core): move the session calls out of the run control`.
+5. **Status types.** Move `RunStatus` and the types it holds into `session-store.ts`, and update their imports in the bridge and the page. Commit: `refactor(core): keep the status types beside the session store`.
+6. **Close.** Delete this file and its index row.
 
 ## Done when
 
-`RunStatus` lives in one store, no call in `runs.ts` calls `changed()`, and `runs.ts` holds only the run's start and stop.
+`runs.ts` holds only the run's start, stop, pause, resume, and quit, and the status types live beside the store.

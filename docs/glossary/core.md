@@ -31,6 +31,7 @@ The names for the core mod, the bridge, the tuner, and the bridge window. Part o
 | Record cursor | Where a log record's line starts: its log file's name and the byte offset of the line. A record that no log file holds has none | [page/feed/pages.md](../design/core/bridge-window/page/feed/pages.md#cursors) |
 | Request function | A game function, such as `UnitManager.RequestOperation`, that asks the engine to do an action. The engine checks that the action is legal | [game-api.md](../findings/game-api.md) |
 | Run mode | How agents reach a model: an API key, a subscription token, or a provider's agent SDK, and later a provider's CLI. The picker asks for it first | [run-modes/](../design/core/run-modes/README.md) |
+| Session store | The control layer's one copy of the session's state. Each change goes through it, and it sends the status | [control/session-store.md](../design/core/bridge-window/control/session-store.md) |
 | Sidecar | A program that a Tauri app bundles and starts as a child process. The bridge window starts the bridge as one | [bridge-window/](../design/core/bridge-window/README.md#parts) |
 | SDK MCP server | The short-lived MCP server that the Agent SDK runner starts for each turn, hidden from the user. Always named with the SDK prefix | [run-modes/anthropic-agent-sdk-runner.md](../design/core/run-modes/anthropic-agent-sdk-runner.md) |
 | Single executable application (SEA) | Node's way to build one executable that holds the Node runtime and a bundled program. The bridge ships as one | [build-tooling.md](../findings/build-tooling.md) |

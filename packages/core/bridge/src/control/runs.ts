@@ -18,13 +18,13 @@ import type { FactsResult } from "../model/model-facts.js";
 import { type ProviderDef } from "../model/providers/provider.js";
 import { runModeLabel } from "../model/run-modes.js";
 import { type ListedFor, type ModelList, type RunModeOption, type SetupChoice, type SetupProblems, type SignInOption, setupOptions, signInOptions } from "../model/setup.js";
-import { hasPrice } from "../model/usage.js";
 import type { TunerClient } from "../tuner/client.js";
-import { type Action, type ActionName, type Actions, type ControlResult, actionsFor } from "./actions.js";
+import type { Action, ActionName, Actions, ControlResult } from "./actions.js";
 import { type LimitChanges, type LimitName, type LimitsStatus, type SessionLimits, sessionLimits } from "./limits.js";
 import { type McpServerState, type StartMcp, mcpServer } from "./mcp-server.js";
 import { modelLists } from "./model-lists.js";
 import { type AppliedSetup, type SetupState, buildSetup } from "./setup.js";
+import { type SessionState, sessionStore } from "./session-store.js";
 import { keepPlanSignIn, noPlanReason, planSignInOf, signInToPlan } from "./sign-in.js";
 
 export interface ControlContext {
@@ -124,92 +124,35 @@ export function createControl(context: ControlContext): Control {
 	const { started, client, logger } = context;
 	const { config } = started;
 	let agents: TurnSignal | undefined;
-	let applied = started.endTurnOnly ? endTurnsOnly(context) : undefined;
-	let checking = false;
-	let signInState: SignInState = { state: "none" };
-	let phase: RunPhase = "idle";
-	let session: BridgeSession = "launching";
-	let connection = context.connection;
-	let game: GameLink = client.isConnected ? "connected" : "disconnected";
-	let modelWait: ModelWait | undefined;
-	let turn: number | undefined;
 	// The session's spend when the run started, so the stop can name the run's.
 	let spendAtStart: Spend = { tokens: 0, cost: 0 };
-	const listeners = new Set<(status: RunStatus) => void>();
 	const limits = sessionLimits(config.limits);
 	const runHold = runPause();
-	const server = mcpServer(config.mcpPort, { client, player: localPlayer(client), memory: context.memory, logger }, () => changed(), context.startMcp);
+	const server = mcpServer(config.mcpPort, { client, player: localPlayer(client), memory: context.memory, logger }, () => store.refresh(), context.startMcp);
 	const lists = modelLists({ config, providers: context.providers, facts: context.facts, logger, now: context.now });
 	const heldKeys = new Map<Provider, string>();
-
-	const setupState = (): SetupState => {
-		if (checking) {
-			return "checking";
-		}
-
-		return applied === undefined ? "none" : "applied";
-	};
-
-	const playsModel = (setup: AppliedSetup | undefined): setup is AppliedSetup => setup !== undefined && setup.mode !== "end-turn-only";
-
-	const actionState = () => ({ session, connection, phase, setup: setupState(), signIn: signInState, reached: limits.reached() });
+	const store = sessionStore({
+		session: "launching",
+		game: client.isConnected ? "connected" : "disconnected",
+		modelWait: undefined,
+		connection: context.connection,
+		phase: "idle",
+		turn: undefined,
+		signIn: { state: "none" },
+		checking: false,
+		applied: started.endTurnOnly ? endTurnsOnly(context) : undefined,
+	}, { server, limits, logger });
 
 	const runSpend = (): Spend => ({ tokens: limits.spend.tokens - spendAtStart.tokens, cost: limits.spend.cost - spendAtStart.cost });
 
-	const status = (): RunStatus => ({
-		session,
-		game,
-		modelWait,
-		connection,
-		mcpServer: server.state(),
-		phase,
-		setup: setupState(),
-		signIn: signInState,
-		actions: actionsFor(actionState()),
-		model: playsModel(applied) ? { provider: applied.model.provider, id: applied.model.id, effort: applied.model.effort, priced: hasPrice(applied.model.price) } : undefined,
-		mode: applied?.mode,
-		turn,
-		limits: limits.status(),
-		logLevel: logger.level,
-	});
+	client.on("connected", () => store.set({ game: "connected" }));
+	client.on("disconnected", () => store.set({ game: "disconnected" }));
 
-	const changed = (): void => {
-		const snapshot = status();
-
-		listeners.forEach((listener) => listener(snapshot));
-	};
-
-	const setPhase = (next: RunPhase): void => {
-		phase = next;
-		changed();
-	};
-
-	const onStatus = (listener: (status: RunStatus) => void): (() => void) => {
-		listeners.add(listener);
-
-		return () => listeners.delete(listener);
-	};
-
-	const setGame = (next: GameLink): void => {
-		game = next;
-		changed();
-	};
-
-	client.on("connected", () => setGame("connected"));
-	client.on("disconnected", () => setGame("disconnected"));
-
-	// The runner reports on each call, so only a change sends the status.
-	const setModelWait = (next: ModelWait | undefined): void => {
-		if (next !== modelWait) {
-			modelWait = next;
-			changed();
-		}
-	};
+	const setModelWait = (modelWait: ModelWait | undefined): void => store.set({ modelWait });
 
 	const ready = (): void => {
-		if (session === "launching") {
-			session = "ready";
-			changed();
+		if (store.get().session === "launching") {
+			store.set({ session: "ready" });
 		}
 	};
 
@@ -225,11 +168,7 @@ export function createControl(context: ControlContext): Control {
 	};
 
 	const stopRun = async (reason: string): Promise<void> => {
-		if (afterStop === "exit") {
-			session = "quitting";
-		}
-
-		setPhase("stopping");
+		store.set(afterStop === "exit" ? { session: "quitting", phase: "stopping" } : { phase: "stopping" });
 		logger.info("stopping", "Stopping once the Lua command in progress ends. Press Ctrl+C to exit at once.");
 		await agents?.stop();
 		agents = undefined;
@@ -241,15 +180,17 @@ export function createControl(context: ControlContext): Control {
 			await exit();
 		}
 
-		setPhase("idle");
+		store.set({ phase: "idle" });
 	};
 
-	const actionNow = (name: ActionName): Action => actionsFor(actionState())[name];
+	const actionNow = (name: ActionName, patch: Partial<SessionState> = {}): Action => store.status(patch).actions[name];
 
 	// A turn count reached during a stop gets the stop in progress.
 	let stopping = Promise.resolve();
 
 	const endRun = (reason: string): Promise<void> => {
+		const { phase } = store.get();
+
 		if (phase === "running" || phase === "paused") {
 			stopping = stopRun(reason);
 		}
@@ -263,7 +204,7 @@ export function createControl(context: ControlContext): Control {
 		if (actionNow("pause").acts) {
 			runHold.pause();
 			logger.info("paused", "Paused the run. It holds at its next step until it resumes");
-			setPhase("paused");
+			store.set({ phase: "paused" });
 		}
 	};
 
@@ -271,7 +212,7 @@ export function createControl(context: ControlContext): Control {
 		if (actionNow("resume").acts) {
 			runHold.resume();
 			logger.info("resumed", "Resumed the run");
-			setPhase("running");
+			store.set({ phase: "running" });
 		}
 	};
 
@@ -283,8 +224,7 @@ export function createControl(context: ControlContext): Control {
 		}
 
 		afterStop = "exit";
-		session = "quitting";
-		changed();
+		store.set({ session: "quitting" });
 		quitting = endRun(reason).then(exit);
 
 		return quitting;
@@ -294,7 +234,7 @@ export function createControl(context: ControlContext): Control {
 		const reached = limits.turnEnded();
 
 		if (reached === undefined) {
-			changed();
+			store.refresh();
 		} else {
 			void endRun(reached);
 		}
@@ -305,7 +245,7 @@ export function createControl(context: ControlContext): Control {
 		const result = action.acts ? change() : { ok: false as const, errors: [action.reason] };
 
 		if (result.ok) {
-			changed();
+			store.refresh();
 		}
 
 		return result;
@@ -350,10 +290,10 @@ export function createControl(context: ControlContext): Control {
 		};
 
 		spendAtStart = { ...limits.spend };
-		const reports = { onTurnEnded, onStopRun, onGameOver, onSpend: changed, onModelWait: setModelWait };
+		const reports = { onTurnEnded, onStopRun, onGameOver, onSpend: store.refresh, onModelWait: setModelWait };
 
 		agents = turnSignal({ client, logger, runner, model, journalEntries: config.journalEntries, limits: limits.limits, sessionSpend: limits.spend, now: context.now, pause: runHold, knowledge: context.knowledge, memory: context.memory, ...reports });
-		setPhase("running");
+		store.set({ phase: "running" });
 
 		if (client.isConnected) {
 			await resync(client, logger, onEvent);
@@ -367,7 +307,7 @@ export function createControl(context: ControlContext): Control {
 	// The start action acts only with a setup applied.
 	const start = async (): Promise<void> => {
 		if (actionNow("start").acts) {
-			await playTurns(applied as AppliedSetup);
+			await playTurns(store.get().applied as AppliedSetup);
 		}
 	};
 
@@ -426,29 +366,25 @@ export function createControl(context: ControlContext): Control {
 			return { ok: false, errors: [before.reason], problems: {} };
 		}
 
-		checking = true;
-		changed();
+		store.set({ checking: true });
 
 		const built = await buildSetup(config, context.providers, lists.read, choice);
 
-		checking = false;
 		built.warnings.forEach((warning) => logger.warn("model_warning", warning));
 
 		if (!built.ok) {
-			changed();
+			store.set({ checking: false });
 
 			return { ok: false, errors: built.errors, problems: built.problems };
 		}
 
-		const after = actionNow("setup");
+		const after = actionNow("setup", { checking: false });
 
 		if (!after.acts) {
-			changed();
+			store.set({ checking: false });
 
 			return { ok: false, errors: [after.reason], problems: {} };
 		}
-
-		applied = built.setup;
 
 		if (save) {
 			saveSetup(built.setup.model);
@@ -456,7 +392,7 @@ export function createControl(context: ControlContext): Control {
 
 		logChosen(logger, built.setup.model);
 		warnSpend(built.setup.model);
-		changed();
+		store.set({ checking: false, applied: built.setup });
 
 		return { ok: true };
 	};
@@ -475,15 +411,13 @@ export function createControl(context: ControlContext): Control {
 			return { ok: false, errors: [noPlanReason(provider)] };
 		}
 
-		signInState = { state: "waiting" };
-		changed();
+		store.set({ signIn: { state: "waiting" } });
 
 		const result = await signInToPlan({ providers: context.providers, logger }, provider);
 
 		// A sign-in, even one that fails, may change the tokens a list needs.
 		lists.forget();
-		signInState = result.ok ? { state: "none" } : { state: "failed", provider, error: result.errors.join(" ") };
-		changed();
+		store.set({ signIn: result.ok ? { state: "none" } : { state: "failed", provider, error: result.errors.join(" ") } });
 
 		return result;
 	};
@@ -505,21 +439,22 @@ export function createControl(context: ControlContext): Control {
 			return { ok: false, errors: [now.reason] };
 		}
 
-		if (connection !== next) {
-			const was = connection;
+		const was = store.get().connection;
 
-			connection = next;
+		if (was !== next) {
 			logger.info("connection", CONNECTION_LINES[next], { connection: next });
 
 			save?.();
 
-			if (next === "mcp") {
-				void server.start();
-			} else if (was === "mcp") {
-				void server.close();
-			} else {
-				changed();
-			}
+			store.batch(() => {
+				store.set({ connection: next });
+
+				if (next === "mcp") {
+					void server.start();
+				} else if (was === "mcp") {
+					void server.close();
+				}
+			});
 		}
 
 		return { ok: true };
@@ -530,9 +465,8 @@ export function createControl(context: ControlContext): Control {
 	const toMainMenu = (): ControlResult => choose("main-menu", "none");
 
 	const onEvent = (event: CoreEvent): void => {
-		if (event.type === "turn" && event.turn !== undefined && event.turn !== turn) {
-			turn = event.turn;
-			changed();
+		if (event.type === "turn" && event.turn !== undefined) {
+			store.set({ turn: event.turn });
 		}
 
 		void agents?.onEvent(event);
@@ -555,6 +489,8 @@ export function createControl(context: ControlContext): Control {
 		modelOptions: lists.read,
 	};
 
+	const { connection } = context;
+
 	if (connection !== "none") {
 		logger.info("connection", CONNECTION_LINES[connection], { connection });
 	}
@@ -563,5 +499,5 @@ export function createControl(context: ControlContext): Control {
 		void server.start();
 	}
 
-	return { ready, connect, toMainMenu, start, stop, pause, resume, quit, applySetup, setApiKey, setKeepSignIn, signIn, ...options, status, onStatus, onEvent, setLimits, useConfigValue };
+	return { ready, connect, toMainMenu, start, stop, pause, resume, quit, applySetup, setApiKey, setKeepSignIn, signIn, ...options, status: () => store.status(), onStatus: store.listen, onEvent, setLimits, useConfigValue };
 }
