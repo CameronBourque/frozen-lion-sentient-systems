@@ -1,20 +1,11 @@
 // Tests for check.mjs.
 
 import { describe, expect, test } from "vitest";
-import { checkComments, LIMIT, width } from "../src/check.mjs";
+import { checkComments } from "../src/check.mjs";
+import { LIMIT } from "../../comment-rules/src/width.mjs";
 
 const atLimit = `-- ${"a".repeat(LIMIT - 3)}`;
 const overLimit = `${atLimit}a`;
-
-describe("width", () => {
-	test("counts a tab as 4 columns", () => {
-		expect(width("\t-- a")).toBe(8);
-	});
-
-	test("counts a character as 1, not its bytes", () => {
-		expect(width("-- é")).toBe(4);
-	});
-});
 
 describe("checkComments", () => {
 	test("lets through a comment at the limit", () => {

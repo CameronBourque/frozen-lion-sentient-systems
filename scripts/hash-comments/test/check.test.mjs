@@ -1,4 +1,4 @@
-// Tests for check.mjs: the doc path rule runs on yml comments only.
+// Tests for check.mjs.
 
 import { describe, expect, test } from "vitest";
 import { checkComments } from "../src/check.mjs";

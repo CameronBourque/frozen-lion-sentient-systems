@@ -1,4 +1,4 @@
-// YAML comment check: docs/rules/code/lint.md
+// Hash comment check, for # comments: docs/rules/code/lint.md
 
 import { findLongBlocks } from "../../comment-rules/src/block-rule.mjs";
 import { findDocPathProblems } from "../../comment-rules/src/doc-path-rule.mjs";

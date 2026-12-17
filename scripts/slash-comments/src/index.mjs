@@ -1,4 +1,4 @@
-// YAML comment check: docs/rules/code/lint.md
+// Slash comment check, for // and /* */ comments: docs/rules/code/lint.md
 
 import path from "node:path";
 import { repoDocs } from "../../comment-rules/src/doc-path-rule.mjs";
@@ -7,4 +7,4 @@ import { checkComments } from "./check.mjs";
 
 const root = path.resolve(import.meta.dirname, "../../..");
 
-report(checkComments(readRepoFiles(["*.yml", "*.yaml"]), repoDocs(root)));
+report(checkComments(readRepoFiles(["*.rs", "*.css"]), repoDocs(root)));

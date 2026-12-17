@@ -16,11 +16,13 @@ export default defineConfig({
 				// Only empties a folder and makes its subfolders.
 				"scripts/clean-lua-fixtures/src/index.mjs",
 				// Only names files; the logic is in tested files.
-				"scripts/lua-comments/src/index.mjs",
+				"scripts/dash-comments/src/index.mjs",
 				// Only names files; the logic is in tested files.
 				"scripts/lua-patterns/src/index.mjs",
 				// Only names files; the logic is in tested files.
-				"scripts/yml-comments/src/index.mjs",
+				"scripts/hash-comments/src/index.mjs",
+				// Only names files; the logic is in tested files.
+				"scripts/slash-comments/src/index.mjs",
 				// Only names files; the logic is in tested files.
 				"scripts/test-only-exports/src/index.mjs",
 				// Only runs busted and luacov; the logic is in summary.mjs.

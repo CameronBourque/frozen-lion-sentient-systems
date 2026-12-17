@@ -11,6 +11,6 @@ The bridge window app's Rust setup, in `packages/core/app/src-tauri/`. Why the a
   `say!`, in `src/main.rs`, writes to stderr as `eprintln!` does, and drops a write that fails. Don't use `eprintln!`: under `tauri dev`, Ctrl+C ends the Tauri CLI that reads the app's stderr, and `eprintln!` then panics and stops the task it runs in.
 
   `unwrap` and `expect` only stop on a bug, such as a poisoned lock. Drop a result with `let _ =` only when its failure needs no line, such as focusing a window.
-- **Comments and blank lines.** The [comment rules](comments.md) apply, and so do the blank lines that ESLint checks in TypeScript, such as one before `return`. No lint reads Rust, so review checks them.
+- **Comments and blank lines.** The [comment rules](comments.md) apply, and lint checks them, as [lint.md](lint.md) says. So do the blank lines that ESLint checks in TypeScript, such as one before `return`. No lint reads Rust's blank lines, so review checks them.
 - **Tests.** [testing.md](../testing.md) says where the Rust tests go and how they load.
 - **Check before a pull request.** To check a change to the app, run `npm run app:prepare --workspace packages/core/app` once, then `npm run check --workspace packages/core/app`. It runs rustfmt, clippy, and the tests, as the CI `app` job does.

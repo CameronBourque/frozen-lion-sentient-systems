@@ -1,18 +1,9 @@
-// Lua comment check: docs/rules/code/lint.md
+// Dash comment check, for -- comments: docs/rules/code/lint.md
 
 import { findDocPathProblems } from "../../comment-rules/src/doc-path-rule.mjs";
 import { findLongBlocks } from "../../comment-rules/src/block-rule.mjs";
 import { findText } from "../../comment-rules/src/text-rules.mjs";
-
-// The same limit as the comments option of max-len in eslint.config.js.
-export const LIMIT = 80;
-// The same tab width as the tabWidth option of max-len.
-const TAB_WIDTH = 4;
-
-// A tab counts as TAB_WIDTH, and a character as 1 whatever its bytes.
-export function width(line) {
-	return [...line.replaceAll("\t", " ".repeat(TAB_WIDTH))].length;
-}
+import { LIMIT, width } from "../../comment-rules/src/width.mjs";
 
 export const RULES = [
 	{

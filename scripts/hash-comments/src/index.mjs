@@ -1,4 +1,4 @@
-// Lua comment check: docs/rules/code/lint.md
+// Hash comment check, for # comments: docs/rules/code/lint.md
 
 import path from "node:path";
 import { repoDocs } from "../../comment-rules/src/doc-path-rule.mjs";
@@ -7,4 +7,4 @@ import { checkComments } from "./check.mjs";
 
 const root = path.resolve(import.meta.dirname, "../../..");
 
-report(checkComments(readRepoFiles(["*.lua"]), undefined, repoDocs(root)));
+report(checkComments(readRepoFiles(["*.yml", "*.yaml"]), repoDocs(root)));
