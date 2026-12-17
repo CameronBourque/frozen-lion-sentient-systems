@@ -179,7 +179,7 @@ function keyWarning(config: Config, file: string): string | undefined {
 }
 
 export type StartResult =
-	| { ok: true; config: Config; path: string; settings: Settings; endTurnOnly: boolean; window: boolean; plain: boolean; warnings: string[]; environmentKeys: Provider[] }
+	| { ok: true; settings: Settings; endTurnOnly: boolean; window: boolean; plain: boolean; warnings: string[]; environmentKeys: Provider[] }
 	| { ok: false; error: string };
 
 // --end-turn-only is for dev checks, so the help text leaves it out.
@@ -204,5 +204,5 @@ export function startConfig(runtime: Runtime, warn: (text: string) => void): Sta
 		found.endTurnOnly ? undefined : keyWarning(config, found.path),
 	].filter((warning) => warning !== undefined);
 
-	return { ok: true, config, path: found.path, settings: settingsStore(config, found.path, warn), endTurnOnly: found.endTurnOnly, window: found.window, plain: found.plain, warnings, environmentKeys: providers };
+	return { ok: true, settings: settingsStore(config, found.path, warn), endTurnOnly: found.endTurnOnly, window: found.window, plain: found.plain, warnings, environmentKeys: providers };
 }

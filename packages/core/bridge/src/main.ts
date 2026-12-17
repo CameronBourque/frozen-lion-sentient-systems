@@ -48,10 +48,12 @@ if (!started.ok) {
 	process.exit(1);
 }
 
-logger.level = started.config.logLevel;
+const { settings } = started;
+
+logger.level = settings.config.logLevel;
 // The first file holds the startup lines and the first game.
-logger.openFile(logFilePath(started.path, new Date()));
-logger.info("config_loaded", `Read the config file ${started.path}`, { path: started.path });
+logger.openFile(logFilePath(settings.path, new Date()));
+logger.info("config_loaded", `Read the config file ${settings.path}`, { path: settings.path });
 started.warnings.forEach((warning) => logger.warn("config_warning", warning));
 started.environmentKeys.forEach((provider) => logger.info("environment_key", `Using the ${provider} API key from ${KEY_VARIABLES[provider]}`, { provider }));
 
@@ -61,7 +63,7 @@ const knowledge = isSea() ? knowledgeFromAssets(getAssetKeys(), (key) => getAsse
 logger.info("knowledge_loaded", `Read ${knowledge.size} knowledge files`, { count: knowledge.size });
 
 const client = new TunerClient();
-const memory = (playerID: number): string => memoryFolder(started.path, playerID);
+const memory = (playerID: number): string => memoryFolder(settings.path, playerID);
 let controlHttp: ControlHttp | undefined;
 let closedLogPath: string | undefined;
 
@@ -74,8 +76,8 @@ if (!chosenFront.ok) {
 }
 
 const { front } = chosenFront;
-const offered = providers(path.dirname(started.path), logger, started.config.keepPlanSignIn === true);
-const facts = () => cachedFacts(factsCachePath(started.path));
+const offered = providers(path.dirname(settings.path), logger, settings.config.keepPlanSignIn === true);
+const facts = () => cachedFacts(factsCachePath(settings.path));
 
 const control = createControl({
 	started,
@@ -134,7 +136,7 @@ if (screen !== undefined) {
 
 // A load's line goes in the new file, before what the control layer does.
 const lineHandlers: LineHandlers = {
-	chooseLogFile: (event) => onLoadEvent(event, { client, logger, feed, newLogFile: () => logFilePath(started.path, new Date()) }),
+	chooseLogFile: (event) => onLoadEvent(event, { client, logger, feed, newLogFile: () => logFilePath(settings.path, new Date()) }),
 	onEvent: control.onEvent,
 };
 
@@ -150,7 +152,7 @@ client.on("output", (line) => readLine(line, logger, lineHandlers));
 process.on("SIGINT", () => interrupt({ control, exitAtOnce }));
 
 // --end-turn-only plays no model, so it applies no saved setup.
-const applySaved = (): Promise<void> => started.endTurnOnly ? Promise.resolve() : applySavedSetup(control, started.config, logger);
+const applySaved = (): Promise<void> => started.endTurnOnly ? Promise.resolve() : applySavedSetup(control, settings.config, logger);
 
 const connect = (): void => {
 	logger.info("started", "Sentient Systems bridge. Waiting for the game's tuner. Press Ctrl+C to stop.");
@@ -182,9 +184,9 @@ const readKeys = (): void => {
 	const keysAsk = terminalAsk(terminal);
 	const keysAskText = terminalAskText(terminal);
 	const picker = pickerIo({ ask: keysAsk, askText: keysAskText }, control, offered, logger);
-	const mainMenu = { control, config: started.config, ask: keysAsk, warn: (text: string) => logger.warn("connection_warning", text) };
+	const mainMenu = { control, config: settings.config, ask: keysAsk, warn: (text: string) => logger.warn("connection_warning", text) };
 
-	const pickConsoleSetup = (options: Parameters<typeof pickSetup>[3]) => pickSetup(control, started.config, picker, options);
+	const pickConsoleSetup = (options: Parameters<typeof pickSetup>[3]) => pickSetup(control, settings.config, picker, options);
 
 	const mcpChoice = firstMcpChoice();
 	const asks = { ask: keysAsk, askText: keysAskText, askMainMenu: () => askMainMenu(mainMenu), askConnectionHelp: () => askConnectionHelp(terminal, control, mcpChoice), pickSetup: pickConsoleSetup };

@@ -51,7 +51,7 @@ async function serveWindow(): Promise<{ file: string; call: (method: string, rou
 
 	const config = configWithKeys({});
 	const context: ControlContext = {
-		started: { config, settings: settingsStore(config, file, () => undefined), endTurnOnly: false },
+		started: { settings: settingsStore(config, file, () => undefined), endTurnOnly: false },
 		client,
 		logger: new Logger("error"),
 		knowledge: new Map(),

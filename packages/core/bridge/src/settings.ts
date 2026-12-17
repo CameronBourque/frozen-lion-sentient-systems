@@ -16,6 +16,7 @@ export type SetResult =
 
 export interface Settings {
 	config: Config;
+	path: string;
 	set: <K extends SettingKey>(key: K, change: SettingChange<K>) => SetResult;
 	save: <K extends SettingKey>(key: K, change: SettingChange<K>) => SetResult;
 }
@@ -55,7 +56,7 @@ function editConfig(file: string, edit: (text: string) => string): string | unde
 }
 
 // Edits config in place, so every holder of it reads the new value.
-export function settingsStore(config: Config, file: string, warn: (text: string) => void): Settings {
+export function settingsStore(config: Config, path: string, warn: (text: string) => void): Settings {
 	const set = <K extends SettingKey>(key: K, change: SettingChange<K>): SetResult => {
 		const checked = checkConfig({ ...config, [key]: merged(config[key], change) });
 
@@ -75,15 +76,15 @@ export function settingsStore(config: Config, file: string, warn: (text: string)
 			return result;
 		}
 
-		const values = changedPaths(change, [key]).map((path): [string[], unknown] => [path, valueAt(config, path)]);
-		const error = editConfig(file, (text) => withValues(text, values));
+		const values = changedPaths(change, [key]).map((at): [string[], unknown] => [at, valueAt(config, at)]);
+		const error = editConfig(path, (text) => withValues(text, values));
 
 		if (error !== undefined) {
-			warn(`Couldn't save ${key} to ${file}, so it holds for this session only: ${error}`);
+			warn(`Couldn't save ${key} to ${path}, so it holds for this session only: ${error}`);
 		}
 
 		return result;
 	};
 
-	return { config, set, save };
+	return { config, path, set, save };
 }

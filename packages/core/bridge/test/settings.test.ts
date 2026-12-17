@@ -65,7 +65,7 @@ test("save writes only the fields it is given, and the file keeps its comments",
 	expect(settings.save("limits", { turnsPerSession: 12, costPerTurn: undefined })).toEqual({ ok: true });
 	expect(settings.config.limits.turnsPerSession).toBe(12);
 	expect(fs.readFileSync(file, "utf8")).toContain("# Limits on each agent turn");
-	expect(start()).toMatchObject({ ok: true, config: { limits: { ...DEFAULT_LIMITS, turnsPerSession: 12 } } });
+	expect(start()).toMatchObject({ ok: true, settings: { config: { limits: { ...DEFAULT_LIMITS, turnsPerSession: 12 } } } });
 });
 
 test("save writes the checked value, as the next start reads it", () => {
@@ -124,7 +124,7 @@ test("save adds a setting the file doesn't have", () => {
 	const settings = settingsOf();
 
 	expect(settings.save("model", { provider: "openai", id: "some-model" })).toEqual({ ok: true });
-	expect(start()).toMatchObject({ ok: true, config: { model: { provider: "openai", id: "some-model", price: { input: -1 } } } });
+	expect(start()).toMatchObject({ ok: true, settings: { config: { model: { provider: "openai", id: "some-model", price: { input: -1 } } } } });
 });
 
 test("save never writes a key from the environment", () => {
@@ -132,7 +132,7 @@ test("save never writes a key from the environment", () => {
 
 	expect(settings.save("providers", { openai: { apiKey: "typed-key" } })).toEqual({ ok: true });
 	expect(settings.config.providers).toMatchObject({ anthropic: { apiKey: "env-key" }, openai: { apiKey: "typed-key" } });
-	expect(start()).toMatchObject({ ok: true, config: { providers: { anthropic: { apiKey: "" }, openai: { apiKey: "typed-key" } } } });
+	expect(start()).toMatchObject({ ok: true, settings: { config: { providers: { anthropic: { apiKey: "" }, openai: { apiKey: "typed-key" } } } } });
 });
 
 test("save refuses a bad value and writes nothing", () => {

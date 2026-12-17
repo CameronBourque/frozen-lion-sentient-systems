@@ -54,7 +54,7 @@ Agent slots, personalities, and sweat levels aren't in the file, because they co
 
 ## Settings store
 
-`settingsStore` in `src/settings.ts` holds the config in memory and the file it came from, and `startConfig` returns it as `settings`.
+`settingsStore` in `src/settings.ts` holds the config in memory as `config`, and the file it came from as `path`. `startConfig` returns it as `settings`, and the bridge reads both from there.
 
 `startConfig` takes the function the store warns with, which logs `setting_warning`. Its `config` is the object the rest of the bridge reads, and the store changes it in place, so every holder reads the new value.
 
@@ -62,7 +62,7 @@ Agent slots, personalities, and sweat levels aren't in the file, because they co
 
 `save(key, change)` sets the value, then writes only the fields in `change` to the file, one at a time, so the comments stay. A save that can't write warns, with the setting's name and the file, and keeps the value for the session.
 
-Callers move to the store one at a time, as [tech-debt/settings-store.md](../../../tech-debt/settings-store.md) plans.
+Every saved setting goes through `save`: the connection, `keepPlanSignIn`, the model, an API key, and the limits. A new saved setting is a field in the schema and one `save` call.
 
 ## Decisions
 
@@ -80,6 +80,7 @@ Callers move to the store one at a time, as [tech-debt/settings-store.md](../../
 | A blank key comes from an environment variable, and a key in the file wins | A key in the environment stays out of the file, which users may share or show. A key in the file is the one the user chose for the bridge |
 | A missing config file gets an example that loads, and an empty key only warns | The example shows every field, and is a config with empty keys, which the bridge runs on. Both front ends take a key in the setup, so an exit would only send the user to a file. MCP needs no key |
 | One store owns the config in memory and writes the file, keyed by top-level setting | A new saved setting is a schema field and one `save` call, and memory and file can't drift apart |
+| The example file's comments are written by hand, not from the schema | No saved setting needs them, and the comments group settings and give advice that a schema's `describe` text doesn't hold |
 | `save` writes only the fields it is given | An API key from the environment, which is in memory, never reaches the file. Fields left out keep their comments and values |
 | The store logs a failed save, as one `setting_warning` | Each caller saves with one line and no error handling, and every setting fails the same way |
 | A save that can't write keeps the value for the session | The user's choice holds until the bridge exits, and the warning says it won't hold after |

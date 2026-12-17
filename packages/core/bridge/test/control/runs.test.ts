@@ -80,7 +80,7 @@ function control(options: Options = {}): { control: ReturnType<typeof createCont
 	const exit = vi.fn();
 	const file = path.join(root, "sentient-systems.yaml");
 	const context: ControlContext = {
-		started: { config, settings: settingsStore(config, file, () => undefined), endTurnOnly },
+		started: { settings: settingsStore(config, file, () => undefined), endTurnOnly },
 		client,
 		logger,
 		knowledge: new Map(),
@@ -286,8 +286,8 @@ test("a spending limit set during a run stops it at the next model call, and wri
 
 	expect(warn).toHaveBeenCalledWith("turn_stopped", expect.stringContaining("token limit of 1"), expect.objectContaining({ limit: "tokensPerSession", stopRun: true }));
 	expect(sent()).not.toContain("SentientSystems_Stash(SentientSystems_EndTurn(3, false))");
-	expect(context.started.config.limits.tokensPerSession).toBe(-1);
-	expect(fs.existsSync(path.join(root, "sentient-systems.yaml"))).toBe(false);
+	expect(context.started.settings.config.limits.tokensPerSession).toBe(-1);
+	expect(fs.existsSync(context.started.settings.path)).toBe(false);
 });
 
 test("a run stops when the game is over", async () => {

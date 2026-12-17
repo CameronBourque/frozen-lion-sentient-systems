@@ -49,14 +49,15 @@ describe("startConfig", () => {
 		fs.rmSync(folder, { recursive: true, force: true });
 	});
 
-	test("returns the config, its path, and the missing key warning", () => {
+	test("returns the settings with the config and its path, and the missing key warning", () => {
 		fs.writeFileSync(path.join(folder, CONFIG_NAME), "schemaVersion: 2");
 
 		expect(start()).toEqual({
 			ok: true,
-			config: { schemaVersion: 2, logLevel: "decisions", providers: {}, model: NO_MODEL, keepPlanSignIn: "", connection: "", mcpPort: DEFAULT_MCP_PORT, journalEntries: DEFAULT_JOURNAL_ENTRIES, limits: DEFAULT_LIMITS },
-			path: path.join(folder, CONFIG_NAME),
-			settings: expect.anything() as unknown,
+			settings: expect.objectContaining({
+				config: { schemaVersion: 2, logLevel: "decisions", providers: {}, model: NO_MODEL, keepPlanSignIn: "", connection: "", mcpPort: DEFAULT_MCP_PORT, journalEntries: DEFAULT_JOURNAL_ENTRIES, limits: DEFAULT_LIMITS },
+				path: path.join(folder, CONFIG_NAME),
+			}) as unknown,
 			endTurnOnly: false,
 			window: false,
 			plain: false,
@@ -65,20 +66,12 @@ describe("startConfig", () => {
 		});
 	});
 
-	test("returns a settings store that holds the config it returns", () => {
-		fs.writeFileSync(path.join(folder, CONFIG_NAME), "schemaVersion: 2");
-
-		const started = start();
-
-		expect(started.ok && started.settings.config).toBe(started.ok && started.config);
-	});
-
 	test("takes a blank key from the environment, with no warning", () => {
 		fs.writeFileSync(path.join(folder, CONFIG_NAME), "schemaVersion: 2");
 
 		expect(start([], { ANTHROPIC_API_KEY: "env-key" })).toMatchObject({
 			ok: true,
-			config: { providers: { anthropic: { apiKey: "env-key" } } },
+			settings: { config: { providers: { anthropic: { apiKey: "env-key" } } } },
 			warnings: [],
 			environmentKeys: ["anthropic"],
 		});
@@ -113,8 +106,7 @@ describe("startConfig", () => {
 
 		expect(start()).toMatchObject({
 			ok: true,
-			config: EXAMPLE,
-			path: file,
+			settings: { config: EXAMPLE, path: file },
 			warnings: [
 				`There was no config file, so the bridge wrote one at ${file}. Set up the agent in the bridge, or fill in the file`,
 				expect.stringMatching(/^No provider has an API key, so agents can't play yet\. Enter one in the setup, add one in /) as unknown,
@@ -129,7 +121,7 @@ describe("startConfig", () => {
 		const file = path.join(folder, "blocked", CONFIG_NAME);
 		const started = start(["--config", file]);
 
-		expect(started).toMatchObject({ ok: true, config: EXAMPLE });
+		expect(started).toMatchObject({ ok: true, settings: { config: EXAMPLE } });
 		expect(started.ok && started.warnings[0]).toMatch(/^There was no config file, and the bridge couldn't write one at .*, so it runs on the defaults and saves no setting: /);
 		expect(fs.existsSync(file)).toBe(false);
 	});
@@ -152,8 +144,8 @@ describe("startConfig", () => {
 	test("reads the path in --config, from the current folder, in either form", () => {
 		writeConfig(path.join(folder, "tmp", "my.yaml"));
 
-		expect(startConfig({ args: ["--config", "../tmp/my.yaml"], cwd: path.join(folder, "work"), execPath: "", isExecutable: false, env: {} }, NO_WARN)).toMatchObject({ ok: true, path: path.join(folder, "tmp", "my.yaml") });
-		expect(startConfig({ args: ["--config=../tmp/my.yaml"], cwd: path.join(folder, "work"), execPath: "", isExecutable: false, env: {} }, NO_WARN)).toMatchObject({ ok: true, path: path.join(folder, "tmp", "my.yaml") });
+		expect(startConfig({ args: ["--config", "../tmp/my.yaml"], cwd: path.join(folder, "work"), execPath: "", isExecutable: false, env: {} }, NO_WARN)).toMatchObject({ ok: true, settings: { path: path.join(folder, "tmp", "my.yaml") } });
+		expect(startConfig({ args: ["--config=../tmp/my.yaml"], cwd: path.join(folder, "work"), execPath: "", isExecutable: false, env: {} }, NO_WARN)).toMatchObject({ ok: true, settings: { path: path.join(folder, "tmp", "my.yaml") } });
 	});
 
 	test("looks next to the executable", () => {
@@ -161,7 +153,7 @@ describe("startConfig", () => {
 
 		writeConfig(path.join(folder, "bin", CONFIG_NAME));
 
-		expect(startConfig(runtime, NO_WARN)).toMatchObject({ ok: true, path: path.join(folder, "bin", CONFIG_NAME) });
+		expect(startConfig(runtime, NO_WARN)).toMatchObject({ ok: true, settings: { path: path.join(folder, "bin", CONFIG_NAME) } });
 	});
 
 	test("reads --window", () => {
@@ -185,8 +177,8 @@ describe("startConfig", () => {
 	test("writes the example for a missing file, in a new folder, and the example loads", () => {
 		const file = path.join(folder, "tmp", CONFIG_NAME);
 
-		expect(start(["--config", file])).toMatchObject({ ok: true, config: EXAMPLE });
-		expect(start(["--config", file])).toMatchObject({ ok: true, config: EXAMPLE, warnings: [expect.stringContaining("No provider has an API key") as unknown] });
+		expect(start(["--config", file])).toMatchObject({ ok: true, settings: { config: EXAMPLE } });
+		expect(start(["--config", file])).toMatchObject({ ok: true, settings: { config: EXAMPLE }, warnings: [expect.stringContaining("No provider has an API key") as unknown] });
 	});
 
 	test("passes --end-turn-only on, and skips the missing key warning", () => {
@@ -200,7 +192,7 @@ describe("startConfig", () => {
 
 		fs.writeFileSync(file, "schemaVersion: 1\nproviders:\n  anthropic:\n    apiKey: key\nlimits:\n  # Stops the bridge.\n  tokensPerRun: 5000\n  costPerRun: 2\n");
 
-		expect(start()).toMatchObject({ ok: true, config: { schemaVersion: 2, limits: { tokensPerSession: 5000, costPerSession: 2 } }, warnings: [] });
+		expect(start()).toMatchObject({ ok: true, settings: { config: { schemaVersion: 2, limits: { tokensPerSession: 5000, costPerSession: 2 } } }, warnings: [] });
 		expect(fs.readFileSync(file, "utf8")).toBe("schemaVersion: 2\nproviders:\n  anthropic:\n    apiKey: key\nlimits:\n  # Stops the bridge.\n  tokensPerSession: 5000\n  costPerSession: 2\n");
 	});
 
@@ -211,7 +203,7 @@ describe("startConfig", () => {
 		// A folder where the temporary file goes makes the write fail.
 		fs.mkdirSync(`${file}.tmp`);
 
-		expect(start()).toMatchObject({ ok: true, config: { limits: { tokensPerSession: 5000 } }, warnings: [expect.stringMatching(/^Couldn't update .* to schema version 2, so the bridge updates it again at each start: /) as unknown] });
+		expect(start()).toMatchObject({ ok: true, settings: { config: { limits: { tokensPerSession: 5000 } } }, warnings: [expect.stringMatching(/^Couldn't update .* to schema version 2, so the bridge updates it again at each start: /) as unknown] });
 		expect(fs.readFileSync(file, "utf8")).toContain("tokensPerRun: 5000");
 	});
 });

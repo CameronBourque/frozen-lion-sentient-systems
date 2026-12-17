@@ -20,7 +20,7 @@ import { type AppliedSetup, type SetupCalls, setupCalls } from "./setup.js";
 import { type SignInCalls, signInCalls } from "./sign-in.js";
 
 export interface ControlContext {
-	started: Pick<Extract<StartResult, { ok: true }>, "config" | "settings" | "endTurnOnly">;
+	started: Pick<Extract<StartResult, { ok: true }>, "settings" | "endTurnOnly">;
 	client: TunerClient;
 	logger: Logger;
 	knowledge: Knowledge;
@@ -39,12 +39,12 @@ export type Control = SessionCalls & RunCalls & ConnectionCalls & LimitsCalls & 
 function endTurnsOnly({ started, logger }: ControlContext): AppliedSetup {
 	logger.info("end_turn_only", "Agents will end each turn with force and call no model, because of --end-turn-only");
 
-	return { model: started.config.model, mode: "end-turn-only", runner: endTurnOnlyRunner() };
+	return { model: started.settings.config.model, mode: "end-turn-only", runner: endTurnOnlyRunner() };
 }
 
 export function createControl(context: ControlContext): Control {
 	const { started, client, logger, providers } = context;
-	const { config } = started;
+	const { config } = started.settings;
 	const limits = sessionLimits(started.settings);
 	const lists = modelLists({ config, providers, facts: context.facts, logger, now: context.now });
 	const store = sessionStore({

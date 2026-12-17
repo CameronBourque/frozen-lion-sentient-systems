@@ -15,8 +15,9 @@ export type FrontEndResult =
 	| { ok: true; front: FrontEnd }
 	| { ok: false; error: string };
 
-export function frontEnd(terminal: { input: boolean; output: boolean }, started: { endTurnOnly: boolean; window: boolean; plain: boolean; config: Pick<Config, "connection"> }): FrontEndResult {
-	const saved = started.config.connection === "" ? "none" : started.config.connection;
+export function frontEnd(terminal: { input: boolean; output: boolean }, started: { endTurnOnly: boolean; window: boolean; plain: boolean; settings: { config: Pick<Config, "connection"> } }): FrontEndResult {
+	const { connection } = started.settings.config;
+	const saved = connection === "" ? "none" : connection;
 
 	if (started.window) {
 		return { ok: true, front: { keys: false, screen: "line", exitAfterStop: false, attachAtLaunch: false, connection: saved } };
