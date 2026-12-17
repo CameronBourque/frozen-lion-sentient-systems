@@ -1,5 +1,5 @@
 // Finds and reads the config file, next to the executable or at --config. A
-// missing file gets a commented template.
+// missing file gets a commented template, which the bridge loads.
 // docs/design/core/bridge/settings.md has the design.
 
 import fs from "node:fs";
@@ -15,8 +15,8 @@ import { UNSET } from "./unset.js";
 
 const CONFIG_NAME = "sentient-systems.yaml";
 
-// What the bridge writes when the file is missing. It must pass parseConfig,
-// and a test checks it.
+// What the bridge writes and loads when the file is missing. It must pass
+// parseConfig, and a test checks it.
 const EXAMPLE_CONFIG = `# Settings for the Sentient Systems bridge. Agent slots, personalities, and sweat levels are
 # chosen in the game's setup screen and saved with the game, so they aren't here.
 
@@ -137,10 +137,10 @@ function findConfigPath(runtime: Runtime): FindResult {
 	return { ok: true, path: file, endTurnOnly: endTurnOnly ?? false, window: window ?? false, plain: plain ?? false };
 }
 
-// warning says why a migrated file couldn't be written back.
+// warning says that a missing file got the example, or why a migrated file
+// couldn't be written back.
 type LoadResult =
 	| { result: "loaded"; config: Config; warning: string | undefined }
-	| { result: "created" }
 	| { result: "invalid"; errors: string[] };
 
 // Writes a file migrated to SCHEMA_VERSION back, so a later save writes its
@@ -156,17 +156,26 @@ function writeMigrated(file: string, text: string): string | undefined {
 	}
 }
 
-// Reads the config file at a path, migrated to SCHEMA_VERSION. A missing file
-// gets the example, in a new folder if needed.
-function loadConfig(file: string): LoadResult {
-	if (!fs.existsSync(file)) {
+// Writes the example for a missing file, in a new folder if needed, and says
+// where. A folder the user can't write to still runs, on the example in
+// memory, and each save warns that it couldn't write.
+function writeExample(file: string): string {
+	try {
 		fs.mkdirSync(path.dirname(file), { recursive: true });
 		fs.writeFileSync(file, EXAMPLE_CONFIG);
 
-		return { result: "created" };
+		return `There was no config file, so the bridge wrote one at ${file}. Set up the agent in the bridge, or fill in the file`;
+	} catch (error) {
+		return `There was no config file, and the bridge couldn't write one at ${file}, so it runs on the defaults and saves no setting: ${(error as Error).message}`;
 	}
+}
 
-	const text = fs.readFileSync(file, "utf8");
+// Reads the config file at a path, migrated to SCHEMA_VERSION. A missing file
+// gets the example, which loads as any file does.
+function loadConfig(file: string): LoadResult {
+	const missing = !fs.existsSync(file);
+	const written = missing ? writeExample(file) : undefined;
+	const text = missing ? EXAMPLE_CONFIG : fs.readFileSync(file, "utf8");
 	const migrated = migrateConfig(text);
 	const parsed = parseConfig(migrated);
 
@@ -174,7 +183,7 @@ function loadConfig(file: string): LoadResult {
 		return { result: "invalid", errors: parsed.errors };
 	}
 
-	return { result: "loaded", config: parsed.config, warning: migrated === text ? undefined : writeMigrated(file, migrated) };
+	return { result: "loaded", config: parsed.config, warning: written ?? (migrated === text ? undefined : writeMigrated(file, migrated)) };
 }
 
 // Rewrites the config file with an edit of its text, or returns why it
@@ -226,7 +235,7 @@ export function saveConnection(file: string, kind: ConnectionKind): string | und
 function keyWarning(config: Config, file: string): string | undefined {
 	const hasKey = Object.values(config.providers).some((provider) => provider.apiKey !== "");
 
-	return hasKey || config.model.mode !== "api-key" ? undefined :`No provider has an API key, so agents can't play yet. Add one in ${file}, or set ${Object.values(KEY_VARIABLES).join(", ")}`;
+	return hasKey || config.model.mode !== "api-key" ? undefined : `No provider has an API key, so agents can't play yet. Enter one in the setup, add one in ${file}, or set ${Object.values(KEY_VARIABLES).join(", ")}`;
 }
 
 // What the bridge does with its config when it starts: run with the config and
@@ -248,10 +257,6 @@ export function startConfig(runtime: Runtime): StartResult {
 	}
 
 	const loaded = loadConfig(found.path);
-
-	if (loaded.result === "created") {
-		return { ok: false, error: `There was no config file, so the bridge wrote an example at ${found.path}. Fill it in, then start the bridge again` };
-	}
 
 	if (loaded.result === "invalid") {
 		return { ok: false, error: `The config file ${found.path} has errors:\n${loaded.errors.join("\n")}` };

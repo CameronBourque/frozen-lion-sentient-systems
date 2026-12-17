@@ -17,6 +17,10 @@ The bridge window has three parts:
 - **The app**, a Tauri 2 program in `packages/core/app/src-tauri/`. Its Rust code only starts the bridge as a [sidecar](../../../glossary/core.md), passes its address to the page, and handles the window, the tray icon, and quitting. It holds no game or model logic.
 
   The app starts the bridge with `--window`. A debug build also passes `--config` with `tmp/sentient-systems.yaml` at the repo root, which `npm run dev` uses too. A release build passes none, so the bridge reads the config file next to it, as the bare executable does.
+
+  The app exits when the bridge does. When the bridge can't be spawned, or exits before its `READY` line, the app first shows why in a native error box, from `tauri-plugin-dialog`.
+
+  The box holds the spawn's error, or the bridge's last 20 lines, such as a config file with errors. The app exits once it is closed. An exit that a **Quit** asked for shows no box.
 - **The page**, plain HTML, CSS, and TypeScript in `packages/core/app/ui/`, which esbuild bundles. It talks to the bridge directly over the control API.
 
 The bridge does the work and the window only shows it. So you can close the window during a run, and the bridge keeps playing with the app in the tray.
@@ -48,6 +52,7 @@ The window opens at 960 by 640 pixels, with room for a header above the [sidebar
 | The bridge runs as the app's sidecar, unchanged in TypeScript | All the bridge's logic and tests stay in one language. Rust only starts the bridge and handles the window, so it needs little code and few tests |
 | Closing the window keeps the bridge and the app in the tray | Every WebView2 process exits, which gives the game back about 100 MB, as the [finding](../../../findings/tauri-window.md#results) measured, and the run goes on. Quitting is a separate, explicit choice |
 | **Open** in the tray builds the window again from its `tauri.conf.json` entry | Closing the window destroys it, so its WebView2 processes exit. Building from the same entry keeps its size and `--disable-gpu` in one place |
+| A bridge that can't start shows why in a native message box before the app exits | A release build has no console, so the window would close with no reason. The box needs no page, so it shows when WebView2 fails too. The bridge's own lines say what to fix, and the app doesn't read their format |
 | **Quit** writes `quit` to the bridge's stdin, and kills the bridge after 5 seconds | The bridge stops its run and closes its log, as for a quit from the window. A bridge that hangs can't keep the app open. Either way, the bridge's exit ends the app, so Quit has one exit path |
 | The webview starts with `--disable-gpu` | The page is static text, and the game needs the GPU. The flag cut the window's memory from about 165 MB to about 100 MB in the [finding](../../../findings/tauri-window.md#results) |
 | The Tauri CLI comes from npm | `package-lock.json` pins its version on every machine and in CI, and npm installs it with no Rust build. `cargo install tauri-cli` builds it, and each machine keeps the version it last built |

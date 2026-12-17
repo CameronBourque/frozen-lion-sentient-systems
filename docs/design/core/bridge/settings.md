@@ -34,7 +34,11 @@ Git ignores `tmp/`. `src/config.ts` holds the `zod` schema, and `src/load-config
 
   A 100-turn game like it needs a `tokensPerSession` of about 40,000,000, and its costliest turn spent about 1,300,000, so a `tokensPerTurn` below that can force turns.
 
-The schema rejects unknown fields, so a misspelled field is an error instead of a silent default. If the file is missing, the bridge writes a commented example there, names its path, and exits. A bad file exits with one error per field, such as `logLevel: Invalid option`.
+The schema rejects unknown fields, so a misspelled field is an error instead of a silent default. A bad file exits with one error per field, such as `logLevel: Invalid option`.
+
+If the file is missing, the bridge writes a commented example there, loads it, and warns with its path, in the console and the window alike. The setup fills it in, so a first install needs no edit.
+
+When the example can't be written, the bridge runs on it from memory, and warns that it saves no setting.
 
 `migrateConfig` in `src/config.ts` moves an older file to the current `schemaVersion` before it is parsed, one version at a time, and keeps its comments. Version 1 named the session limits `tokensPerRun` and `costPerRun`, and version 2 renames them.
 
@@ -44,7 +48,7 @@ A plan's sign-in lives apart from the config file, in `auth/` in the config file
 
 Never share `auth/`: anyone with a copy can use the plan until the tokens run out. Deleting the file signs the bridge out.
 
-If the saved run mode is API key and no provider has a key, the bridge warns and keeps running.
+If the saved run mode is API key and no provider has a key, the bridge warns and keeps running. The warning names the setup, which takes a key, and the file.
 
 Agent slots, personalities, and sweat levels aren't in the file, because they come from the [setup screen](../../agents/slot-type.md) and save with the game. The key never goes into a game setup parameter, because saves and multiplayer games share those.
 
@@ -62,4 +66,5 @@ Agent slots, personalities, and sweat levels aren't in the file, because they co
 | A blank price from an older file reads as `-1`, with no schema version bump | Files saved before the change keep loading with no migration, and the picker's next save writes `-1` |
 | A migrated config file is written back | A later save, such as the picker's model, writes the current keys, and a file left at the old version would then hold old and new names together. A file that can't be written still loads, so a read-only file costs only a warning |
 | A blank key comes from an environment variable, and a key in the file wins | A key in the environment stays out of the file, which users may share or show. A key in the file is the one the user chose for the bridge |
-| A missing config file gets an example and exits, and an empty key only warns | The example shows every field. With `--end-turn-only` or MCP, the bridge calls no model, so it runs with no key. In a terminal, the **Run mode** menu asks again until you pick a mode that can play or leave it |
+| A missing config file gets an example that loads, and an empty key only warns | The example shows every field, and is a config with empty keys, which the bridge runs on. Both front ends take a key in the setup, so an exit would only send the user to a file. MCP needs no key |
+| An example that can't be written loads from memory | A folder the user can't write to still starts the bridge, which says why each save fails, so a first install never stops at a crash |

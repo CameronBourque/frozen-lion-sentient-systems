@@ -341,12 +341,21 @@ async function chooseRow(title: string, labels: string[], start: number, termina
 // when the user presses Ctrl+C or the input closes.
 export type TextAnswer = { text: string } | "back" | undefined;
 
-// A text question. warning shows above it, such as why the last answer was
-// refused.
-export type AskText = (question: string, warning?: string) => Promise<TextAnswer>;
+// How a text question shows: warning above it, such as why the last answer
+// was refused, and masked, which shows a star for each character typed, such
+// as for an API key.
+export interface TextOptions {
+	warning?: string;
+	masked?: boolean;
+}
 
-export function textLines(question: string, text: string, warning?: string): string[] {
-	return [...(warning === undefined ? [] : [warning]), `${question} (Enter to set, or Esc to go back)`, `> ${text}`];
+// A text question.
+export type AskText = (question: string, options?: TextOptions) => Promise<TextAnswer>;
+
+export function textLines(question: string, text: string, { warning, masked = false }: TextOptions = {}): string[] {
+	const shown = masked ? "*".repeat([...text].length) : text;
+
+	return [...(warning === undefined ? [] : [warning]), `${question} (Enter to set, or Esc to go back)`, `> ${shown}`];
 }
 
 // The text after a key, or undefined when the key types nothing. A key types
@@ -363,18 +372,18 @@ export function typedText(text: string, key: Key | undefined): string | undefine
 	return printable && key?.ctrl !== true && key?.meta !== true ? text + typed : undefined;
 }
 
-export async function askText(question: string, terminal: Terminal, warning?: string): Promise<TextAnswer> {
-	return whileDrawn(terminal, (draw) => typeText(question, terminal, draw, warning));
+export async function askText(question: string, terminal: Terminal, options: TextOptions = {}): Promise<TextAnswer> {
+	return whileDrawn(terminal, (draw) => typeText(question, terminal, draw, options));
 }
 
 export function terminalAskText(terminal: Terminal): AskText {
-	return (question, warning) => askText(question, terminal, warning);
+	return (question, options) => askText(question, terminal, options);
 }
 
-async function typeText(question: string, terminal: Terminal, draw: Drawing["draw"], warning: string | undefined): Promise<TextAnswer> {
+async function typeText(question: string, terminal: Terminal, draw: Drawing["draw"], options: TextOptions): Promise<TextAnswer> {
 	let text = "";
 	// The question takes the rows it needs, whatever the drawing has.
-	const render: Render = () => textLines(question, text, warning);
+	const render: Render = () => textLines(question, text, options);
 
 	draw(render);
 

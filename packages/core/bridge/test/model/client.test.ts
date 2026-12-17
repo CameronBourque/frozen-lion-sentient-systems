@@ -233,7 +233,7 @@ describe("failures", () => {
 		expect(await callModel(target(model), REQUEST)).toEqual({
 			ok: false,
 			kind: "auth",
-			error: "anthropic refused the API key with 401: invalid x-api-key. Check providers.anthropic.apiKey in the config file, or ANTHROPIC_API_KEY",
+			error: "anthropic refused the API key with 401: invalid x-api-key. Enter another key in the setup, or check providers.anthropic.apiKey in the config file or ANTHROPIC_API_KEY",
 		});
 		expect(model.doStreamCalls).toHaveLength(1);
 	});
@@ -246,7 +246,7 @@ describe("failures", () => {
 
 		await vi.advanceTimersByTimeAsync(2000);
 
-		expect(await result).toMatchObject({ ok: false, kind: "auth", error: expect.stringMatching(/^google refused the API key with 403: Forbidden\. Check providers\.google\.apiKey/) as unknown });
+		expect(await result).toMatchObject({ ok: false, kind: "auth", error: expect.stringMatching(/^google refused the API key with 403: Forbidden\. Enter another key in the setup, or check providers\.google\.apiKey/) as unknown });
 	});
 
 	test("doesn't retry an error after the stream starts, and marks a rate limit as passing", async () => {

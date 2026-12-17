@@ -21,7 +21,7 @@ Run each script from the repo root with `npm run <script> --workspace packages/c
   It connects to the game's tuner, retries until the game is running, logs the core mod's version and any active turn on each connect, and logs each line that the core mod prints. It runs until you press Ctrl+C.
 - **`typecheck`.** Type-checks `src/`, `test/`, and `scripts/` with `tsc`. It emits no files.
 - **`build:exe`.** Builds `dist/sentient-systems-bridge.exe` with esbuild and Node SEA. The release workflow runs it. See `scripts/build-exe.mjs`.
-- **`smoke:exe`.** Runs the built executable twice in a temporary folder: once with no config file, which must write the template, and once with `--window`, which must print its `READY` line and quit when its input closes.
+- **`smoke:exe`.** Runs the built executable in a temporary folder with no config file and `--window`, as a first install of the app does. It must write the template, print its `READY` line, and quit when its input closes.
 
   The release workflow runs it after `build:exe`, and the CI `app` job after `npm run app:prepare`, which builds the executable. See `scripts/smoke-exe.mjs`.
 - **`state`.** Prints the local player's [state](../../../docs/design/core/mod/state.md), then their choices, then their tech and civic trees, from the running game as JSON, the way the agent will see them, each with its size in bytes. An argument such as `npm run state -- 1` reads another player's.

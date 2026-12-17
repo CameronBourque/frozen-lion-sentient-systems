@@ -22,7 +22,7 @@ Esc in each menu after **Run mode** goes back one menu, with no row of its own, 
 
 In a terminal, `pickModel` first asks for the **Run mode**, starting on `from`'s mode, from `RUN_MODES` in `src/model/run-modes.ts`, as [run-modes/run-mode-menu.md](../run-modes/run-mode-menu.md) describes. It reads each menu's rows from the [setup module](setup-module.md). Then it asks these menus, each starting on `from`:
 
-1. **Provider**, from the providers that can play in the run mode. With only one, the picker skips this menu, unless it needs a sign-in.
+1. **Provider**, from the providers that can play in the run mode, and in API key mode every provider. With only one, the picker skips this menu, unless it needs a sign-in or a [key](#api-key).
 2. **Model**, from the provider's list, by name, ID, and price. Any other mode shows no price and leaves it unset.
 3. **Effort**, from the levels the model supports, with `provider-default` first. `effortsFor` in `src/model/model-facts.ts` reads them from OpenRouter's list:
    - every level for a model OpenRouter doesn't list,
@@ -38,7 +38,9 @@ That drops speech, image, embedding, and realtime models, which OpenRouter lists
 
 Once a new pick is applied, the bridge saves it and its run mode to `model` in the config file with `saveModel`, which keeps the file's comments. A saved model that you keep isn't written again. Ctrl+C in a menu exits the bridge.
 
-When the list fails, the picker logs a warning and asks what to do: pick another provider, or try again when only one can play, pick another run mode, use `from`, or leave.
+When the list fails, the picker logs a warning and asks what to do: enter another key when the list played on the API key, pick another provider, or try again when only one can play, pick another run mode, use `from`, or leave.
+
+**Enter another key** asks for the key of the same provider and sign-in, with no **Provider** or **Sign-in** menu, and reads the list again.
 
 The first row is never `from`, and `from` is a row only when it can play in its own [run mode](../run-modes/run-mode-menu.md), which the row names.
 
@@ -49,6 +51,14 @@ Without a terminal, `npm run ask` calls the saved model in its saved run mode, `
 A signed-out plan can't sign in without a terminal, because the sign-in asks in the browser and the script has no one to ask. A saved plan token counts as ready, so a token that fails to refresh fails on the call.
 
 A Claude plan's login isn't checked without a terminal, since `planLogin.check()` runs only in the picker, so a missing login fails on the call.
+
+## API key
+
+A provider with no API key asks for one once it is picked, in API key mode or on the [Sign-in](sign-in.md#plan-login) menu's **API key** row: **Paste the API key for openai**. The [text question](terminal-menus.md#menus-and-questions) masks what you type, and takes a paste.
+
+- **Held.** `io.setApiKey` holds the key. The console passes the control layer's `setApiKey`, which keeps it in the config in memory until a saved setup writes it to the config file, as the [API key](../bridge-window/control/setup.md#api-key) says. `npm run ask` holds it for the run only.
+- **Refused.** A key the control layer refuses, such as a blank one, asks again with the reason.
+- **Esc.** Esc goes back to the menu before the question: **Sign-in** when it showed, or else **Provider**.
 
 ## Decisions
 
@@ -62,4 +72,6 @@ A Claude plan's login isn't checked without a terminal, since `planLogin.check()
 | The bridge applies no saved model without a terminal, except for the window | A launch with no terminal needs `--end-turn-only`, which calls no model, as [launch.md](../bridge-window/launch.md#decisions) says. The window applies it, since nothing plays until its user presses **Start** |
 | Esc goes back one menu, past the keep question and a sign-in that has run | A wrong pick of provider or model is one key to undo, at launch and from `e`. Going back into the keep question would ask about a sign-in that has already opened the browser |
 | After a failed list, the user chooses the saved model, and Enter never does | The saved model may cost more than the user meant to spend. A switch the user didn't see could run it for a whole game |
+| A provider with no key asks for it, with no mark for a missing key in the menu | The question says the key is missing, as the window's empty key field does. A key typed once is saved with the setup, so the user never edits the config file to start |
+| **Enter another key** comes first after a list that played on the key | The list is the request that tests the key, so a refused key is its likeliest failure. The row spends nothing until the new key lists |
 | The effort menu offers only the model's own levels | The SDK swaps an unsupported level for another without asking, so a pick of `minimal` can run at `low`. OpenRouter lists each model's levels |

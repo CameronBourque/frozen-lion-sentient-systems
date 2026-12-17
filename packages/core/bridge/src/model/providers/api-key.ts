@@ -15,7 +15,7 @@ function apiKeyCredential(name: Provider): Credential<string> {
 		// An empty key would let the SDK read an environment variable that
 		// withEnvironmentKeys doesn't read, so it isn't ready.
 		ready: (config) => keyOf(config) === ""
-			? { ok: false, reason: `No API key for ${name}. Set providers.${name}.apiKey in the config file, or ${KEY_VARIABLES[name]}` }
+			? { ok: false, reason: `No API key for ${name}. Enter one in the setup, or set providers.${name}.apiKey in the config file or ${KEY_VARIABLES[name]}` }
 			: { ok: true },
 		source: keyOf,
 		secret: (key) => Promise.resolve({ ok: true, secret: key }),

@@ -19,9 +19,11 @@ A [run mode](../run-modes/providers.md) with a `planLogin` can play on a plan's 
 - the plan, with the mode's `planLogin.check()`,
 - the key, with the `ready(config)` of the same provider's **API key** mode, so no provider needs its own key check.
 
-With both ready, the picker shows a **Sign-in** menu with the plan's `label` and **API key**, starting on the plan.
+The plan is usable when its login is ready. **API key** is usable whenever the provider has an API key mode, even with no key, since picking it asks for the [key](menus.md#api-key).
 
-With one ready, it skips the menu, picks that one, and logs the other's reason at the debug level as `sign_in_skipped`.
+With both usable, the picker shows a **Sign-in** menu with the plan's `label` and **API key**, starting on the plan.
+
+With one usable, it skips the menu, picks that one, and logs the other's reason at the debug level as `sign_in_skipped`. A missing key is then asked for.
 
 With neither, it warns with both reasons and shows the **What now?** menu, as after a failed sign-in.
 
@@ -37,4 +39,5 @@ A new provider with a plan login of its own adds a `planLogin` to its mode, and 
 | A signed-in plan asks too while the setting is blank | A blank setting keeps no tokens on disk, so that sign-in is one whose answer failed to save. Asking then saves the user's own answer, not a `false` they never chose |
 | The question starts on **No** | The window's checkbox starts off, and a sign-in kept on a shared computer is the costlier mistake |
 | The picker signs in through `io.signIn`, not the mode's `signIn` | The control layer saves the answer, refuses while a run plays, and shows the wait in the status. The picker gets the same rules as the window |
-| With one login ready, the picker skips the **Sign-in** menu and logs the other's reason at the debug level | You chose no plan login, or set no key, so a warning would only be noise |
+| With one login usable, the picker skips the **Sign-in** menu and logs the other's reason at the debug level | You chose no plan login, so a warning would only be noise |
+| **API key** is on the **Sign-in** menu with no key | Picking it asks for the key, as in API key mode, so a user with no key in the file isn't sent to a plan they didn't pick |

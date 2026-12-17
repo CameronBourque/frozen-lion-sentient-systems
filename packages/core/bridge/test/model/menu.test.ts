@@ -384,7 +384,11 @@ describe("textLines", () => {
 	});
 
 	test("draws a warning above the question", () => {
-		expect(textLines("Cost per run", "", "Too big")).toEqual(["Too big", "Cost per run (Enter to set, or Esc to go back)", "> "]);
+		expect(textLines("Cost per run", "", { warning: "Too big" })).toEqual(["Too big", "Cost per run (Enter to set, or Esc to go back)", "> "]);
+	});
+
+	test("draws a star for each character of a masked answer", () => {
+		expect(textLines("API key", "sk-é1", { masked: true })).toEqual(["API key (Enter to set, or Esc to go back)", "> *****"]);
 	});
 });
 
@@ -426,6 +430,18 @@ describe("askText", () => {
 		expect(terminal.raw).toEqual([true]);
 	});
 
+	test("takes a paste, which comes as one key for each character, and masks it", async () => {
+		const terminal = fakeTerminal();
+		const answer = askText("API key", terminal, { masked: true });
+
+		[..."sk-ab"].forEach((character) => terminal.press({ name: character, sequence: character }));
+		terminal.press({ name: "return", sequence: "\r" });
+
+		expect(await answer).toEqual({ text: "sk-ab" });
+		expect(terminal.output).toContain("> *****\n");
+		expect(terminal.output).not.toContain("sk-ab");
+	});
+
 	test("goes back on Esc, and returns nothing on Ctrl+C or a closed input", async () => {
 		const back = fakeTerminal();
 		const backed = askText("Turns", back);
@@ -448,7 +464,7 @@ describe("askText", () => {
 
 	test("holds the console's other lines until it closes, and shows its warning", async () => {
 		const terminal = fakeTerminal();
-		const answer = terminalAskText(terminal)("Turns", "Too big");
+		const answer = terminalAskText(terminal)("Turns", { warning: "Too big" });
 
 		expect(terminal.holds).toBe(1);
 		terminal.press({ name: "return" });

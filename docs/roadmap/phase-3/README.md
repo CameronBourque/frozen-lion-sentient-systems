@@ -59,7 +59,7 @@ The `#` column sets the order, and a step's file has no number. A step is one pu
 | 31 | Console header | The status row, link rows, and the line console's Enter | `feat(core): show the run status in the full-screen console's header` | Done. See [console-screens.md](done/console-screens.md#console-header) |
 | 32 | Console screens | The menus in the full-screen pane | `feat(core): show the menus in the full-screen console's pane` | Done. See [console-screens.md](done/console-screens.md#console-screens) |
 | 33 | Console main menu | The **Main menu**, the MCP screens, Esc, and dropping `--mcp` | `feat(core)!: add the console main menu` | Done. See [console-screens.md](done/console-screens.md#console-main-menu) |
-| 34 | [First install](first-install.md) | The window with no config file, and the bridge's start error in a message box | `feat(core): start the bridge window on a first install` | |
+| 34 | First install | An API key typed in the console, no config file in any front end, and the bridge's start error in a message box | `feat(core): start the bridge on a first install` | Done. See [launch.md](done/launch.md#first-install) |
 | 35 | [Installer](installer.md) | The NSIS installer, the app's version, and the first release for other people | `feat(core): release the bridge window installer` | |
 | 36 | [Phase 3 gate](gate.md) | Pass the gate, and measure the window with the game running | `docs: record the phase 3 gate` | |
 | 37 | [Close out phase 3](close-out.md) | Update the docs, and release core | `docs: close phase 3` | |
@@ -75,7 +75,7 @@ These steps depend on others:
 - The window feed pages, the window agent notes, and the window link status need only the window main screen, so they can run beside the other window steps.
 - The console screen model needs the launch flags. The full-screen console layout, the console log pane, the console header, the console screens, and the console main menu follow it in order. The console main menu also needs the MCP configuration formats.
 - The console header also needs the window page, for its status summary. The console steps need no other window step, so they can run beside them.
-- The first install needs window setup. The installer needs app CI and the first install, and the gate needs every step before it.
+- The first install needs window setup and the console main menu. The installer needs app CI and the first install, and the gate needs every step before it.
 
 ## Commits and pull requests
 

@@ -10,7 +10,7 @@ import { signInToPlan } from "../src/control/sign-in.js";
 import { saveModel, startConfig } from "../src/load-config.js";
 import { Logger } from "../src/log.js";
 import { type ModelRequest, callModel } from "../src/model/client.js";
-import { closeKeys, processLineDrawing, processTerminal, terminalAsk } from "../src/model/menu.js";
+import { closeKeys, processLineDrawing, processTerminal, terminalAsk, terminalAskText } from "../src/model/menu.js";
 import { cachedFacts, factsCachePath } from "../src/model/model-facts.js";
 import { type PickResult, type PickerIo, pickModel, savedModelWarning } from "../src/model/picker.js";
 import { providers } from "../src/model/providers/index.js";
@@ -52,6 +52,7 @@ async function main(): Promise<void> {
 	// A Ctrl+C after the picker, while no menu reads keys, exits.
 	const terminal = processTerminal(processLineDrawing(output), () => process.exit(130));
 	const ask = process.stdin.isTTY ? terminalAsk(terminal) : undefined;
+	const askText = terminalAskText(terminal);
 
 	logger.level = config.logLevel;
 	started.warnings.forEach((warning) => logger.warn("config_warning", warning));
@@ -64,7 +65,20 @@ async function main(): Promise<void> {
 	const saved: PickResult = { result: "kept", choice: { mode, provider, id, effort } };
 	// The script has no control layer, so it signs in to a plan directly.
 	const signIn: PickerIo["signIn"] = (provider, { keep }) => signInToPlan({ config, path: started.path, providers: offered, logger }, provider, keep);
-	const chosen = ask === undefined ? saved : await pickModel(config, { ask, providers: offered, listModels: lists.read, signIn, warn: (text) => logger.warn("model_warning", text), debug: (event, text) => logger.debug(event, text) });
+
+	// The script saves nothing, so a typed key holds for this run only.
+	const setApiKey: PickerIo["setApiKey"] = (provider, key) => {
+		if (key.trim() === "") {
+			return { ok: false, errors: [`The API key for ${provider} is empty`] };
+		}
+
+		config.providers = { ...config.providers, [provider]: { ...config.providers[provider], apiKey: key.trim() } };
+		lists.forget();
+
+		return { ok: true };
+	};
+
+	const chosen = ask === undefined ? saved : await pickModel(config, { ask, askText, setApiKey, providers: offered, listModels: lists.read, signIn, warn: (text) => logger.warn("model_warning", text), debug: (event, text) => logger.debug(event, text) });
 
 	// The picker is the script's only question, so the process can exit once
 	// it ends.
