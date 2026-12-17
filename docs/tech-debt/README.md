@@ -6,7 +6,6 @@ Add each new debt as a file, and list it in a table of File and Debt, in the ord
 
 | File | Debt |
 | --- | --- |
-| [tuner-send-failure.md](tuner-send-failure.md) | A tuner command sent while the socket is closed stays waiting, so every command after the next connect times out |
 | [defeated-agents-check.md](defeated-agents-check.md) | A run that ends as game over once every agent it has played is defeated, while an agent it hasn't played yet lives |
 | [comments-to-docs.md](comments-to-docs.md) | Code comments that explain the design, moved to the design docs, with the docs cut to concepts and entry functions |
 | [session-store.md](session-store.md) | The run's status kept in loose variables in `createControl`, and sent by hand after each change |
