@@ -58,7 +58,12 @@ The token is 32 random hex characters, made on each start, and it never goes int
 - The first event is the status at the time, so the page needs no `GET /status` first. The feed's lists come next, and a `feed` event later replaces the lists, as when a game loads.
 - The page reads the stream with `fetch`, not `EventSource`, because `EventSource` can't send the `Authorization` header. A client that disconnects stops getting events.
 - `readEvents()` in `ui/src/events.ts` yields the events of the response's body in order, and ends when the stream does. It joins the data lines of an event, skips other fields and comments, and warns and skips an event that isn't JSON.
-- `post()` in `ui/src/bridge.ts` posts a call with no body and gives the errors of a call that didn't act, or none. An answer that isn't 2xx and has no errors, or a request that fails, still gives one error that says what happened.
+- The page's client in `ui/src/bridge.ts` takes a command or read by its name, typed from `COMMANDS` and `READS`, so a wrong name or input fails `tsc`:
+
+  - `call(request, name, input)` posts the input as JSON to `/<name>` and gives the errors and `problems` of a command that didn't act, or none. An answer that isn't 2xx and has no errors, or a request that fails, still gives one error that says what happened.
+  - `read(request, name, input)` gets `/<name>` with the input as its query, leaving out a field with no value, and gives the read's reply with its declared type.
+  - `readPath(request, path)` gets a path that no read declares, such as `GET /records`.
+
 - Every request needs `Authorization: Bearer <token>` and a `Host` of `127.0.0.1:<port>`, which blocks DNS rebinding. CORS allows only the Tauri origins, `http://tauri.localhost` on Windows and `tauri://localhost` on the others.
 - A wrong `Host` or `Origin` gets 403, a missing or wrong token 401, and an unknown method and path 404. A preflight `OPTIONS` from a Tauri origin gets 204 with no token, because the browser sends none with it.
 - The token check compares in constant time, so the reply's timing gives no part of the token away.
@@ -71,6 +76,7 @@ The token is 32 random hex characters, made on each start, and it never goes int
 
 | Decision | Reason |
 | --- | --- |
+| The page calls commands and reads by name, typed from the declarations, not by path | The page imports the lists' types only, so it bundles no zod. A path written as text, or a body of the wrong shape, failed only at run time, as a 404 or a 400 |
 | `GET /api-key` gives the page the key itself | The user checks the key the provider plays on, which may come from the environment. The bridge serves only its own page, on loopback, behind the token |
 | The page listens for `bridge-ready` before it asks `bridge_address` | A READY line that comes between an answer of none and the listen would never reach the page. Listening first leaves no gap |
 | The page reads the events as an async generator | The page's loop is one `for await`, which ends with the stream. Chunks that end inside a line or a character join before an event is parsed |

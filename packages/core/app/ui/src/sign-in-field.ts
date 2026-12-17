@@ -3,7 +3,7 @@
 import type { Action } from "../../../bridge/src/control/actions.js";
 import type { SignInState } from "../../../bridge/src/control/session-store.js";
 import { actionButton } from "./action-button.js";
-import { type BridgeRequest, postCall, read } from "./bridge.js";
+import { type BridgeRequest, call, read } from "./bridge.js";
 import type { SignInView } from "./setup-fields.js";
 
 export interface SignInField {
@@ -44,7 +44,7 @@ export function signInField(document: Document, request: BridgeRequest): SignInF
 	const signedInNote = (): string => keep.checked ? SIGNED_IN : SIGNED_IN_NOW;
 
 	const readKeep = async (): Promise<void> => {
-		const result = await read<{ keep: boolean }>(request, "/keep-sign-in");
+		const result = await read(request, "keep-sign-in", {});
 
 		keep.checked = result.ok && result.value.keep;
 		keep.disabled = false;
@@ -57,7 +57,7 @@ export function signInField(document: Document, request: BridgeRequest): SignInF
 		keep.disabled = true;
 		draw();
 
-		const { errors } = await postCall(request, "/keep-sign-in", { keep: keep.checked });
+		const { errors } = await call(request, "keep-sign-in", { keep: keep.checked });
 
 		keep.disabled = false;
 
@@ -77,7 +77,7 @@ export function signInField(document: Document, request: BridgeRequest): SignInF
 		refused = "";
 		draw();
 
-		const { errors } = await postCall(request, "/sign-in", { provider: view.provider });
+		const { errors } = await call(request, "sign-in", { provider: view.provider });
 
 		refused = errors.join(" ");
 		draw();

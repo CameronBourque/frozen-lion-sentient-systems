@@ -1,7 +1,7 @@
 // Tests for bridge.ts.
 
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { type BridgeRequest, connect, post, postCall, quitApp, read } from "../src/bridge.js";
+import { type BridgeRequest, call, connect, quitApp, read, readPath } from "../src/bridge.js";
 
 type Tauri = Parameters<typeof connect>[0] & object;
 
@@ -118,65 +118,84 @@ describe("quitApp", () => {
 // A request function that answers with the response, or throws the error.
 const answering = (answer: Response | Error): BridgeRequest => vi.fn(() => answer instanceof Error ? Promise.reject(answer) : Promise.resolve(answer));
 
-describe("post", () => {
-	test("posts to the path, and gives no errors for a call that acts", async () => {
+const JSON_POST = { method: "POST", headers: { "Content-Type": "application/json" } };
+
+describe("call", () => {
+	test("posts the input as JSON to the command's path, and gives no errors for a command that acts", async () => {
 		const request = answering(new Response("{}"));
 
-		expect(await post(request, "/start")).toEqual([]);
-		expect(request).toHaveBeenCalledWith("/start", { method: "POST" });
+		expect(await call(request, "start", {})).toEqual({ errors: [], problems: {} });
+		expect(request).toHaveBeenCalledWith("/start", { ...JSON_POST, body: "{}" });
 	});
 
-	test("posts a body as JSON", async () => {
+	test("posts a body with its fields", async () => {
 		const request = answering(new Response("{}"));
 
-		expect(await post(request, "/limits", { turnsPerSession: 3, save: false })).toEqual([]);
-		expect(request).toHaveBeenCalledWith("/limits", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{\"turnsPerSession\":3,\"save\":false}" });
+		await call(request, "limits", { turnsPerSession: 3, save: false });
+
+		expect(request).toHaveBeenCalledWith("/limits", { ...JSON_POST, body: "{\"turnsPerSession\":3,\"save\":false}" });
 	});
 
-	test("gives the errors of a refused call", async () => {
+	test("gives the errors of a refused command", async () => {
 		const refused = Response.json({ errors: ["A run plays"] }, { status: 400 });
 
-		expect(await post(answering(refused), "/start")).toEqual(["A run plays"]);
+		expect((await call(answering(refused), "start", {})).errors).toEqual(["A run plays"]);
 	});
 
 	test("names the status of an answer with no errors", async () => {
-		expect(await post(answering(new Response("Bad gateway", { status: 502 })), "/stop")).toEqual(["The bridge answered 502 to POST /stop"]);
-		expect(await post(answering(Response.json({}, { status: 500 })), "/stop")).toEqual(["The bridge answered 500 to POST /stop"]);
+		const reason = { reason: "Stop was clicked" };
+
+		expect((await call(answering(new Response("Bad gateway", { status: 502 })), "stop", reason)).errors).toEqual(["The bridge answered 502 to POST /stop"]);
+		expect((await call(answering(Response.json({}, { status: 500 })), "stop", reason)).errors).toEqual(["The bridge answered 500 to POST /stop"]);
 	});
 
 	test("says the bridge can't be reached when the request fails", async () => {
-		expect(await post(answering(new TypeError("Failed to fetch")), "/pause")).toEqual(["Can't reach the bridge: Failed to fetch"]);
+		expect((await call(answering(new TypeError("Failed to fetch")), "pause", {})).errors).toEqual(["Can't reach the bridge: Failed to fetch"]);
 	});
-});
 
-describe("postCall", () => {
 	test("gives the field each error of a refused setup is about", async () => {
 		const refused = Response.json({ errors: ["No model is picked"], problems: { id: "No model is picked" } }, { status: 400 });
+		const choice = { mode: "api-key", provider: "openai", id: "", effort: "low" } as const;
 
-		expect(await postCall(answering(refused), "/setup", {})).toEqual({ errors: ["No model is picked"], problems: { id: "No model is picked" } });
+		expect(await call(answering(refused), "setup", choice)).toEqual({ errors: ["No model is picked"], problems: { id: "No model is picked" } });
 	});
 
 	test("gives no fields for a refusal that names none", async () => {
 		const refused = Response.json({ errors: ["A run plays"], problems: null }, { status: 400 });
 
-		expect(await postCall(answering(refused), "/start")).toEqual({ errors: ["A run plays"], problems: {} });
-		expect(await postCall(answering(new Response(null)), "/start")).toEqual({ errors: [], problems: {} });
+		expect(await call(answering(refused), "start", {})).toEqual({ errors: ["A run plays"], problems: {} });
 	});
 });
 
 describe("read", () => {
-	test("gives the answer's JSON", async () => {
+	test("gives the answer's JSON, from the read's path with no query for no input", async () => {
 		const request = answering(Response.json([{ mode: "api-key" }]));
 
-		expect(await read(request, "/setup-options")).toEqual({ ok: true, value: [{ mode: "api-key" }] });
+		expect(await read(request, "setup-options", {})).toEqual({ ok: true, value: [{ mode: "api-key" }] });
 		expect(request).toHaveBeenCalledWith("/setup-options");
 	});
 
+	test("puts the input in the query, leaving out a field with no value", async () => {
+		const request = answering(Response.json({ ok: true }));
+
+		await read(request, "models", { mode: "api-key", provider: "openai", signIn: undefined });
+
+		expect(request).toHaveBeenCalledWith("/models?mode=api-key&provider=openai");
+	});
+
 	test("names the status of an answer that isn't 2xx", async () => {
-		expect(await read(answering(new Response("", { status: 400 })), "/models?mode=api-key")).toEqual({ ok: false, error: "The bridge answered 400 to GET /models?mode=api-key" });
+		expect(await read(answering(new Response("", { status: 400 })), "api-key", { provider: "openai" })).toEqual({ ok: false, error: "The bridge answered 400 to GET /api-key?provider=openai" });
 	});
 
 	test("says the bridge can't be reached when the request fails", async () => {
-		expect(await read(answering(new TypeError("Failed to fetch")), "/setup-options")).toEqual({ ok: false, error: "Can't reach the bridge: Failed to fetch" });
+		expect(await read(answering(new TypeError("Failed to fetch")), "setup-options", {})).toEqual({ ok: false, error: "Can't reach the bridge: Failed to fetch" });
+	});
+});
+
+describe("readPath", () => {
+	test("reads a path that no read declares, such as the records", async () => {
+		const request = answering(Response.json({ entries: [], more: false }));
+
+		expect(await readPath(request, "/records?list=logs")).toEqual({ ok: true, value: { entries: [], more: false } });
 	});
 });

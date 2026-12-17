@@ -4,7 +4,7 @@ import type { Action } from "../../../bridge/src/control/actions.js";
 import { LIMIT_ROW_NAMES, fieldValue, limitAppliesTo, limitOf, limitRow, refusalText, shownValue, typedValue } from "../../../bridge/src/control/limit-rows.js";
 import type { LimitName, LimitsStatus } from "../../../bridge/src/control/limits.js";
 import { actionButton } from "./action-button.js";
-import { type BridgeRequest, post } from "./bridge.js";
+import { type BridgeRequest, call } from "./bridge.js";
 import type { SidebarFrame } from "./sidebar.js";
 
 function textElement(document: Document, tag: string, className: string, text = ""): HTMLElement {
@@ -81,7 +81,7 @@ function limitsForm(document: Document, request: BridgeRequest, close: () => voi
 			return;
 		}
 
-		const refused = errors.length > 0 ? errors : await post(request, "/limits", { ...changes, save: saving });
+		const refused = errors.length > 0 ? errors : (await call(request, "limits", { ...changes, save: saving })).errors;
 
 		if (refused.length === 0) {
 			close();
@@ -172,7 +172,7 @@ export function limitsFrame(document: Document, request: BridgeRequest): Sidebar
 
 		button.className = "reset-to-default";
 		setAction(action);
-		button.addEventListener("click", () => void post(request, "/use-config-value", { name }).then((errors) => {
+		button.addEventListener("click", () => void call(request, "use-config-value", { name }).then(({ errors }) => {
 			refusal.textContent = errors.join(" ");
 		}));
 

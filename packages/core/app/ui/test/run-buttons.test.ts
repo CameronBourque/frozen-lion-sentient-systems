@@ -67,7 +67,7 @@ describe("showRunButtons", () => {
 		update(sessionStatus({ phase: "paused" }));
 		button("Resume").click();
 
-		await vi.waitFor(() => expect(request).toHaveBeenCalledWith("/resume", { method: "POST" }));
+		await vi.waitFor(() => expect(request).toHaveBeenCalledWith("/resume", expect.objectContaining({ method: "POST", body: "{}" })));
 		expect(refusal()).toBe("");
 	});
 

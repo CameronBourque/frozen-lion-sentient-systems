@@ -1,7 +1,7 @@
 // API key field: docs/design/core/bridge-window/page/setup-form.md
 
 import type { Provider } from "../../../bridge/src/config.js";
-import { type BridgeRequest, postCall, read } from "./bridge.js";
+import { type BridgeRequest, call, read } from "./bridge.js";
 
 export interface KeyField {
 	wrap: HTMLElement;
@@ -64,7 +64,7 @@ export function keyField(document: Document, request: BridgeRequest, onSet: () =
 	};
 
 	const readKey = async (target: Provider): Promise<void> => {
-		const result = await read<{ key: string }>(request, `/api-key?${new URLSearchParams({ provider: target }).toString()}`);
+		const result = await read(request, "api-key", { provider: target });
 
 		if (provider !== target) {
 			return;
@@ -84,7 +84,7 @@ export function keyField(document: Document, request: BridgeRequest, onSet: () =
 			return true;
 		}
 
-		const { errors } = await postCall(request, "/api-key", { provider: target, key });
+		const { errors } = await call(request, "api-key", { provider: target, key });
 
 		error.textContent = errors.join(" ");
 

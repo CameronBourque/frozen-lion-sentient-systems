@@ -66,7 +66,7 @@ describe("connectionFrame", () => {
 		show({ connection, phase: "idle" });
 		mainMenu().click();
 
-		await vi.waitFor(() => expect(request).toHaveBeenCalledWith("/main-menu", { method: "POST" }));
+		await vi.waitFor(() => expect(request).toHaveBeenCalledWith("/main-menu", expect.objectContaining({ method: "POST", body: "{}" })));
 		expect(refusal()).toBe("");
 	});
 

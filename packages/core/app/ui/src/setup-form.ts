@@ -2,15 +2,14 @@
 
 import type { Action } from "../../../bridge/src/control/actions.js";
 import type { SessionStatus } from "../../../bridge/src/control/session-store.js";
-import type { SavedSetup } from "../../../bridge/src/control/setup.js";
 import type { Effort, Provider } from "../../../bridge/src/config.js";
 import type { RunMode } from "../../../bridge/src/model/run-modes.js";
-import type { ModelOptions, RunModeOption } from "../../../bridge/src/model/setup.js";
+import type { RunModeOption } from "../../../bridge/src/model/setup.js";
 import { actionButton } from "./action-button.js";
-import { type BridgeRequest, postCall, read } from "./bridge.js";
+import { type BridgeRequest, call, read } from "./bridge.js";
 import { keyField } from "./key-field.js";
 import { signInField } from "./sign-in-field.js";
-import { type Draft, type FormFields, type ModelsRead, choiceOf, formFields, hasApplied, modelsQuery, showsKey, signInOf, startDraft, withEffort, withMode, withModel, withModels, withProvider } from "./setup-fields.js";
+import { type Draft, type FormFields, type ModelsRead, choiceOf, formFields, hasApplied, modelsInput, showsKey, signInOf, startDraft, withEffort, withMode, withModel, withModels, withProvider } from "./setup-fields.js";
 
 export interface SetupForm {
 	open(): void;
@@ -142,7 +141,8 @@ export function setupForm(root: HTMLElement, covered: HTMLElement, request: Brid
 	};
 
 	const loadModels = async (): Promise<void> => {
-		const query = modelsQuery({ modes, draft });
+		const input = modelsInput({ modes, draft });
+		const query = input === undefined ? undefined : JSON.stringify(input);
 
 		if (query === asked) {
 			return;
@@ -151,11 +151,11 @@ export function setupForm(root: HTMLElement, covered: HTMLElement, request: Brid
 		asked = query;
 		models = query === undefined ? undefined : { state: "loading" };
 
-		if (query === undefined) {
+		if (input === undefined) {
 			return;
 		}
 
-		const result = await read<ModelOptions>(request, `/models?${query}`);
+		const result = await read(request, "models", input);
 
 		if (asked !== query) {
 			return;
@@ -185,7 +185,7 @@ export function setupForm(root: HTMLElement, covered: HTMLElement, request: Brid
 
 	const readModes = async (): Promise<void> => {
 		const applied = hasApplied(status ?? NONE_APPLIED);
-		const [result, saved] = await Promise.all([read<RunModeOption[]>(request, "/setup-options"), applied ? undefined : read<SavedSetup>(request, "/saved-setup")]);
+		const [result, saved] = await Promise.all([read(request, "setup-options", {}), applied ? undefined : read(request, "saved-setup", {})]);
 
 		if (root.hidden) {
 			return;
@@ -208,7 +208,7 @@ export function setupForm(root: HTMLElement, covered: HTMLElement, request: Brid
 	};
 
 	const readinessChanged = async (): Promise<void> => {
-		const result = await read<RunModeOption[]>(request, "/setup-options");
+		const result = await read(request, "setup-options", {});
 
 		if (root.hidden) {
 			return;
@@ -238,7 +238,7 @@ export function setupForm(root: HTMLElement, covered: HTMLElement, request: Brid
 			return;
 		}
 
-		const { errors, problems } = await postCall(request, "/setup", { ...choiceOf(draft), save: true });
+		const { errors, problems } = await call(request, "setup", { ...choiceOf(draft), save: true });
 
 		if (errors.length === 0) {
 			close();

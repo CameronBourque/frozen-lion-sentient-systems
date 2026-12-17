@@ -41,7 +41,7 @@ Under the fields, each button posts its call to the [control API](../control/con
 
 - **Drawn once.** `showRunButtons` in `ui/src/run-buttons.ts` draws the buttons when the page starts. They show, off, until the first status. Each status event then turns them on or off, and hides the row with MCP.
 - **Main menu.** With no connection, the row stays as it was, since the run's screen is hidden.
-- **Refusals.** A call that didn't act shows its errors beside the buttons, from `post()` in `ui/src/bridge.ts`. The next status event clears them.
+- **Refusals.** A call that didn't act shows its errors beside the buttons, from `call()` in `ui/src/bridge.ts`. The next status event clears them.
 
 ## Decisions
 

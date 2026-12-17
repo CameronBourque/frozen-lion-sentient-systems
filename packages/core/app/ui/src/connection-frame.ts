@@ -3,7 +3,7 @@
 import type { SessionStatus } from "../../../bridge/src/control/session-store.js";
 import { CONNECTIONS } from "../../../bridge/src/control/connections.js";
 import { actionButton } from "./action-button.js";
-import { type BridgeRequest, post } from "./bridge.js";
+import { type BridgeRequest, call } from "./bridge.js";
 import type { SidebarFrame } from "./sidebar.js";
 
 // A status event clears the refusal, since its reason may no longer hold.
@@ -25,8 +25,8 @@ export function connectionFrame(document: Document, request: BridgeRequest): Sid
 	about.className = "frame-note";
 	refusal.className = "refusal";
 	refusal.setAttribute("role", "status");
-	button.addEventListener("click", () => void post(request, "/connect", { kind: target.kind }).then(show));
-	mainMenu.button.addEventListener("click", () => void post(request, "/main-menu").then(show));
+	button.addEventListener("click", () => void call(request, "connect", { kind: target.kind }).then(({ errors }) => show(errors)));
+	mainMenu.button.addEventListener("click", () => void call(request, "main-menu", {}).then(({ errors }) => show(errors)));
 	buttons.className = "form-buttons";
 	buttons.append(button, mainMenu.button);
 
