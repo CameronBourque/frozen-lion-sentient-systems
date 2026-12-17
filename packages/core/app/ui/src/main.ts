@@ -2,7 +2,7 @@
 // docs/design/core/bridge-window/README.md has the design.
 
 import type { RunStatus } from "../../../bridge/src/control/runs.js";
-import { connect } from "./bridge.js";
+import { connect, quitApp } from "./bridge.js";
 import { connectionFrame } from "./connection-frame.js";
 import { readEvents } from "./events.js";
 import { showFeed } from "./feed.js";
@@ -33,7 +33,7 @@ const runScreen = pageElement("run-screen");
 // MCP shares the run's screen, whose header and sidebar follow the connection,
 // so the feed is drawn once.
 const setScreen = showScreens({ none: pageElement("main-menu"), agent: runScreen, mcp: runScreen });
-const setMainMenu = showMainMenu(pageElement("main-menu"), request);
+const setMainMenu = showMainMenu(pageElement("main-menu"), request, () => quitApp());
 const header = { fields: pageElement("status"), links: pageElement("links") };
 const setRunButtons = showRunButtons(pageElement("run-buttons"), request);
 const connection = connectionFrame(document, request);

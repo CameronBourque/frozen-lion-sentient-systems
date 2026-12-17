@@ -21,10 +21,15 @@ MCP shares the run's screen, so the feed is drawn once, and its [header](header.
 
 Both buttons follow the `connect` [action](../control/actions.md), as the [run buttons](header.md#run-buttons) do, so a setup check or a sign-in that waits turns them off with its reason. A refused choice shows its errors under the buttons until the next status event.
 
+**Quit** sits under the choices, as the **Quit** row of the console's **Main menu** does. It follows the `quit` action, and asks the app to quit through `quitApp` in `ui/src/bridge.ts`, which invokes the app's `quit_app` command.
+
+The command quits as **Quit** in the tray does. An ask the app didn't take shows its error under the buttons.
+
 ## Decisions
 
 | Decision | Reason |
 | --- | --- |
 | The connection in the status picks the screen, and the page keeps none of its own | The bridge holds the connection, and the console can change it. A screen that the page chose would show the **Main menu** after the console left it, or keep it after a reopen during a run |
 | Every screen stays hidden until the first status | A page that opens again during a run would otherwise show the **Main menu** for a moment, with buttons that a click could reach |
+| The **Main menu** has **Quit**, which quits through the app, not `POST /quit` | Without it, the window's user could quit only from the tray. Through the app, it shares the tray's path, which kills a bridge that hangs, and the bridge's exit ends the app and removes its tray icon |
 | The **Main menu** shows at launch only with no connection saved | The user left off on the saved connection, so it opens there. The connection doesn't spend by itself: the built-in agent waits for **Start**, so asking at each launch costs a click and guards nothing |
