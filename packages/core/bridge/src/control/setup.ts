@@ -9,6 +9,7 @@ import type { ProviderDef } from "../model/providers/provider.js";
 import { type RunMode, runModeLabel } from "../model/run-modes.js";
 import { type ListedFor, type ModelList, type RunModeOption, type SetupChoice, type SetupProblems, type SignInOption, resolveChoice, setupOptions, signInOptions } from "../model/setup.js";
 import { agentRunner } from "../model/target.js";
+import type { Settings } from "../settings.js";
 import type { ControlResult } from "./actions.js";
 import type { SessionLimits } from "./limits.js";
 import type { ModelLists } from "./model-lists.js";
@@ -32,6 +33,7 @@ export interface SetupContext {
 	store: SessionStore;
 	config: Config;
 	path: string;
+	settings: Settings;
 	providers: ProviderDef[];
 	logger: Logger;
 	lists: ModelLists;

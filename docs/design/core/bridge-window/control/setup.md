@@ -44,12 +44,12 @@ The picker's model menu, the window's form, and `applySetup` all read through it
 
 Whether to keep a plan's sign-in is a setting of the plan's tokens, apart from signing in. Both calls are in `src/control/sign-in.ts`:
 
-- `setKeepSignIn(keep)` calls `keepPlanSignIn`, which saves `keep` to [`keepPlanSignIn`](../../bridge/settings.md), then sets the answer on the sign-in of every provider's [subscription token](../../run-modes/subscription-token.md) mode. Its tokens go on or off the disk at once, with no browser, since one answer holds for every plan.
+- `setKeepSignIn(keep)` calls `keepPlanSignIn`, which saves `keep` to `keepPlanSignIn` through the [settings store](../../bridge/settings.md#settings-store), then sets the answer on the sign-in of every provider's [subscription token](../../run-modes/subscription-token.md) mode. Its tokens go on or off the disk at once, with no browser, since one answer holds for every plan.
 - `signIn(provider)` calls `signInToPlan`, which runs the sign-in of the provider's subscription token mode. Its tokens save as the last answer set.
 
 - A refusal comes before the wait: the `sign-in` action's reason, or a provider with no such mode. The status shows `waiting` only for a sign-in that runs.
 - A sign-in that fails or throws logs `sign_in_failed` with its reason, and returns it in `errors`. The status keeps it too, since the window's reply comes before the browser does.
-- No action blocks `setKeepSignIn`, since it only moves the tokens: a run and a sign-in that waits read them the same either way. A save that fails logs `sign_in_warning`, and the plans still keep or drop their tokens for this session.
+- No action blocks `setKeepSignIn`, since it only moves the tokens: a run and a sign-in that waits read them the same either way. A save that fails logs `setting_warning`, and the answer and the plans' tokens still hold for this session, so `keepSignIn()` and the plans agree.
 - A front end that asks the question with the sign-in sets the answer first, so a cancelled sign-in still keeps it.
 - `npm run ask` calls `keepPlanSignIn` and `signInToPlan` itself, since it has no control layer.
 - The status's `signIn` is the last sign-in's state: `{ state: "waiting" }` while it runs, which may wait up to five minutes for the browser, `{ state: "failed", provider, error }` after one that failed, and `{ state: "none" }` before any and after one that worked.

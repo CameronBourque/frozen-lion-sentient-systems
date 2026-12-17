@@ -6,11 +6,11 @@ This debt blocks no phase or step.
 
 ## Now
 
-- `packages/core/bridge/src/load-config.ts` has `saveModel`, `saveLimits`, `saveApiKey`, and `saveKeepPlanSignIn`. Each calls `editConfig` with its own YAML path and returns its own warning, which the caller logs with its own event.
-- After a save that works, the caller updates the config in memory, in `packages/core/bridge/src/control/`: `config.model` and `config.providers` in `setup.ts`, and `config.keepPlanSignIn` in `sign-in.ts`.
+- `packages/core/bridge/src/load-config.ts` has `saveModel`, `saveLimits`, and `saveApiKey`. Each calls `editConfig` with its own YAML path and returns its own warning, which the caller logs with its own event.
+- After a save that works, the caller updates the config in memory, in `packages/core/bridge/src/control/`: `config.model` and `config.providers` in `setup.ts`.
 - `sessionLimits` in `control/limits.ts` copies `config.limits` at launch, and its `saved` updates that copy after a save.
 - `scripts/ask.ts` calls `saveModel` and sets `config.providers` itself.
-- A failed save keeps the old value in memory for the model and `keepPlanSignIn`, and the new value for the limits and an API key. `keepPlanSignIn` still passes the new value to each provider, so the providers and `config` disagree.
+- A failed save keeps the old value in memory for the model, and the new value for the limits and an API key.
 
 ## Proposal
 

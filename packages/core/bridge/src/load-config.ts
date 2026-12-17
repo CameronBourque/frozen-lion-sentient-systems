@@ -190,12 +190,6 @@ export function saveApiKey(file: string, provider: Provider, key: string): strin
 	return error === undefined ? undefined : `Couldn't save the API key for ${provider} to ${file}, so it holds for this session only: ${error}`;
 }
 
-export function saveKeepPlanSignIn(file: string, keep: boolean): string | undefined {
-	const error = editConfig(file, (text) => withValues(text, [[["keepPlanSignIn"], keep]]));
-
-	return error === undefined ? undefined : `Couldn't save whether to keep the plan's sign-in to ${file}, so the bridge will ask again next time: ${error}`;
-}
-
 // A plan's run mode plays with no key.
 function keyWarning(config: Config, file: string): string | undefined {
 	const hasKey = Object.values(config.providers).some((provider) => provider.apiKey !== "");

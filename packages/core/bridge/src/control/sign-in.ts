@@ -1,15 +1,14 @@
 // Plan sign-in: docs/design/core/bridge-window/control/setup.md#sign-in
 
-import type { Config, Provider } from "../config.js";
-import { saveKeepPlanSignIn } from "../load-config.js";
+import type { Provider } from "../config.js";
 import type { Logger } from "../log.js";
 import type { ProviderDef, SignIn } from "../model/providers/provider.js";
+import type { Settings } from "../settings.js";
 import type { ControlResult } from "./actions.js";
 import type { SetupContext } from "./setup.js";
 
 export interface PlanSignInContext {
-	config: Config;
-	path: string;
+	settings: Pick<Settings, "save">;
 	providers: ProviderDef[];
 	logger: Pick<Logger, "warn">;
 }
@@ -30,15 +29,8 @@ function noPlanReason(provider: Provider): string {
 	return `${provider} has no plan to sign in to`;
 }
 
-export function keepPlanSignIn({ config, path, providers, logger }: PlanSignInContext, keep: boolean): void {
-	const error = saveKeepPlanSignIn(path, keep);
-
-	if (error === undefined) {
-		config.keepPlanSignIn = keep;
-	} else {
-		logger.warn("sign_in_warning", error);
-	}
-
+export function keepPlanSignIn({ settings, providers }: Pick<PlanSignInContext, "settings" | "providers">, keep: boolean): void {
+	settings.save("keepPlanSignIn", keep);
 	providers.forEach(({ name }) => planSignInOf(providers, name)?.setKeep(keep));
 }
 
@@ -61,7 +53,7 @@ export async function signInToPlan({ providers, logger }: Pick<PlanSignInContext
 }
 
 export function signInCalls(context: Omit<SetupContext, "limits">): SignInCalls {
-	const { store, config, providers, lists } = context;
+	const { store, settings, providers, lists } = context;
 
 	const signIn = async (provider: Provider): Promise<ControlResult> => {
 		const action = store.status().actions["sign-in"];
@@ -86,5 +78,5 @@ export function signInCalls(context: Omit<SetupContext, "limits">): SignInCalls 
 	};
 
 	// The tokens stay where they are, so the lists and the status keep theirs.
-	return { signIn, setKeepSignIn: (keep) => keepPlanSignIn(context, keep), keepSignIn: () => config.keepPlanSignIn === true };
+	return { signIn, setKeepSignIn: (keep) => keepPlanSignIn(context, keep), keepSignIn: () => settings.config.keepPlanSignIn === true };
 }

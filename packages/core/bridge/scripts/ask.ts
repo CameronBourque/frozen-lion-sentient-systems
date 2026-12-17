@@ -60,7 +60,7 @@ async function main(): Promise<void> {
 	// Without a terminal, the saved model plays in its own run mode.
 	const saved: PickResult = { result: "kept", choice: { mode, provider, id, effort } };
 	// No control layer here, so the script handles the plan itself.
-	const planContext = { config, path: started.path, providers: offered, logger };
+	const planContext = { settings: started.settings, providers: offered, logger };
 	const signIn: PickerIo["signIn"] = (provider) => signInToPlan(planContext, provider);
 	const setKeepSignIn: PickerIo["setKeepSignIn"] = (keep) => keepPlanSignIn(planContext, keep);
 
