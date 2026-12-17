@@ -20,6 +20,7 @@ The bridge code that the window and the console share, and the localhost API tha
 `createControl` in `src/control/runs.ts` holds the run's own calls and joins those of each part. Each part reads and sets the [session store](session-store.md):
 
 - `connectionCalls` in `src/control/connection.ts`, the [connection](session.md#connection) calls.
+- `limitsCalls` in `src/control/limits.ts`, the [limits](limits.md) calls.
 - `setupCalls` in `src/control/setup.ts` and `signInCalls` in `src/control/sign-in.ts`, the [setup](setup.md) calls.
 
 The control layer has these calls:

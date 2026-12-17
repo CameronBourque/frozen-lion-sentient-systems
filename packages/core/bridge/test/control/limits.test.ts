@@ -1,8 +1,15 @@
 // Tests of the session limits: docs/design/core/bridge-window/control/limits.md
 
-import { expect, test } from "vitest";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { DEFAULT_LIMITS, type Limits, parseConfig } from "../../src/config.js";
-import { type LimitChanges, sessionLimits } from "../../src/control/limits.js";
+import { type LimitChanges, limitsCalls, sessionLimits } from "../../src/control/limits.js";
+import type { RunStatus } from "../../src/control/runs.js";
+import type { SessionState } from "../../src/control/session-store.js";
+import { Logger } from "../../src/log.js";
+import { fakeStore } from "./fake-store.js";
 
 const CONFIG: Limits = { ...DEFAULT_LIMITS, tokensPerSession: 1000, costPerSession: 5 };
 
@@ -138,4 +145,94 @@ test("a saved value becomes the config value, and keeps counting from when it wa
 
 	expect(session.status()).toMatchObject({ values: { tokensPerSession: 800, tokensPerTurn: 40 }, counted: { tokensPerSession: 600 }, overrides: ["tokensPerTurn"] });
 	expect(CONFIG.tokensPerSession).toBe(1000);
+});
+
+describe("limitsCalls", () => {
+	let root: string;
+	let file: string;
+
+	beforeEach(() => {
+		root = fs.mkdtempSync(path.join(os.tmpdir(), "limits-"));
+		file = path.join(root, "sentient-systems.yaml");
+	});
+
+	afterEach(() => {
+		vi.restoreAllMocks();
+		fs.rmSync(root, { recursive: true, force: true, maxRetries: 3 });
+	});
+
+	// The calls over a store at this state, with each status it sends.
+	function calling(state: Partial<SessionState> = {}, config: Limits = DEFAULT_LIMITS) {
+		const limits = sessionLimits(config);
+		const store = fakeStore(state, limits);
+		const logger = new Logger("error");
+		const sent: RunStatus[] = [];
+
+		store.listen((status) => sent.push(status));
+
+		return { calls: limitsCalls({ store, limits, path: file, logger }), limits, store, logger, sent };
+	}
+
+	test("send the limits that apply and the overrides on each change, and nothing for a refused value", () => {
+		const { calls, sent } = calling({}, { ...DEFAULT_LIMITS, tokensPerSession: 1000 });
+
+		calls.setLimits({ costPerSession: 5 }, { save: false });
+		calls.setLimits({ costPerSession: 0 }, { save: false });
+		calls.setLimits({ turnsPerSession: 0 }, { save: false });
+
+		expect(sent).toHaveLength(1);
+		expect(sent[0]?.limits).toEqual({ values: { turnsPerSession: -1, tokensPerTurn: -1, tokensPerSession: 1000, costPerTurn: -1, costPerSession: 5 }, counted: { turnsPerSession: 0, tokensPerSession: 0, costPerSession: 0 }, overrides: ["costPerSession"] });
+
+		calls.setLimits({ turnsPerSession: 4 }, { save: false });
+
+		expect(sent.at(-1)?.limits).toMatchObject({ values: { turnsPerSession: 4 }, overrides: ["turnsPerSession", "costPerSession"] });
+
+		calls.useConfigValue("turnsPerSession");
+		calls.useConfigValue("costPerSession");
+
+		expect(sent).toHaveLength(4);
+		expect(sent.at(-1)?.limits).toMatchObject({ values: { turnsPerSession: -1, tokensPerSession: 1000, costPerSession: -1 }, overrides: [] });
+	});
+
+	test("refuse with the action's reason, and change nothing", () => {
+		const { calls, limits, sent } = calling({ connection: "mcp" });
+
+		expect(calls.setLimits({ costPerSession: 5 }, { save: false })).toEqual({ ok: false, errors: ["The MCP client plays the turns"] });
+		calls.useConfigValue("costPerSession");
+
+		expect(limits.status().overrides).toEqual([]);
+		expect(sent).toEqual([]);
+	});
+
+	test("with save, write the value to the config file with its comments, as a config value that counts from when it was set", () => {
+		const { calls, limits } = calling();
+
+		fs.writeFileSync(file, "limits:\n  # Played per session.\n  turnsPerSession: -1\n");
+		limits.turnEnded();
+
+		expect(calls.setLimits({ turnsPerSession: 2 }, { save: true })).toEqual({ ok: true });
+		expect(limits.status()).toMatchObject({ values: { turnsPerSession: 3 }, overrides: [] });
+		expect(fs.readFileSync(file, "utf8")).toBe("limits:\n  # Played per session.\n  turnsPerSession: 2\n");
+	});
+
+	test("with save, keep a value it couldn't save for this session, and warn", () => {
+		const { calls, limits, logger } = calling();
+		const warn = vi.spyOn(logger, "warn");
+
+		fs.writeFileSync(file, "limits:\n  costPerSession: -1\n");
+		// A folder where the temporary file goes makes the write fail.
+		fs.mkdirSync(`${file}.tmp`);
+
+		expect(calls.setLimits({ costPerSession: 3 }, { save: true })).toEqual({ ok: true });
+		expect(limits.status()).toMatchObject({ values: { costPerSession: 3 }, overrides: ["costPerSession"] });
+		expect(warn).toHaveBeenCalledWith("limits_warning", expect.stringMatching(/^Couldn't save the limits to .*, so they hold for this session only: /));
+		expect(fs.readFileSync(file, "utf8")).toBe("limits:\n  costPerSession: -1\n");
+	});
+
+	test("with save, save nothing for a refused value", () => {
+		const { calls } = calling();
+
+		expect(calls.setLimits({ turnsPerSession: 0 }, { save: true })).toMatchObject({ ok: false });
+		expect(fs.existsSync(file)).toBe(false);
+	});
 });

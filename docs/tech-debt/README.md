@@ -6,7 +6,7 @@ Add each new debt as a file, and list it in a table of File and Debt, in the ord
 
 | File | Debt |
 | --- | --- |
-| [session-store.md](session-store.md) | The limits and session calls kept in `createControl` and its test, beside the run's start and stop |
+| [session-store.md](session-store.md) | The session calls kept in `createControl` and its test, beside the run's start and stop |
 | [settings-store.md](settings-store.md) | A save function for each saved setting, and a line in the caller that updates the config in memory |
 | [control-commands.md](control-commands.md) | Each control command written in five places: the control layer, the action rules, the routes, the page, and the console |
 | [front-end-views.md](front-end-views.md) | The setup and the feed built twice for the console and the window, and the feed's lists missing from the console |

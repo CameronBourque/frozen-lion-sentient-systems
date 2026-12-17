@@ -9,7 +9,7 @@ import { resync } from "../connect.js";
 import type { ConnectionKind, ModelSetting, Provider } from "../config.js";
 import type { CoreEvent } from "../events.js";
 import type { Knowledge } from "../knowledge.js";
-import { type StartResult, saveLimits } from "../load-config.js";
+import type { StartResult } from "../load-config.js";
 import type { Logger } from "../log.js";
 import type { LogLevel } from "../log-levels.js";
 import type { MemorySource } from "../mcp/context.js";
@@ -17,9 +17,9 @@ import { localPlayer } from "../mcp/player.js";
 import type { FactsResult } from "../model/model-facts.js";
 import { type ProviderDef } from "../model/providers/provider.js";
 import type { TunerClient } from "../tuner/client.js";
-import type { Action, ActionName, Actions, ControlResult } from "./actions.js";
+import type { Action, ActionName, Actions } from "./actions.js";
 import { type ConnectionCalls, connectionCalls } from "./connection.js";
-import { type LimitChanges, type LimitName, type LimitsStatus, type SessionLimits, sessionLimits } from "./limits.js";
+import { type LimitsCalls, type LimitsStatus, limitsCalls, sessionLimits } from "./limits.js";
 import { type McpServerState, type StartMcp, mcpServer } from "./mcp-server.js";
 import { modelLists } from "./model-lists.js";
 import { type AppliedSetup, type SetupCalls, type SetupState, setupCalls } from "./setup.js";
@@ -71,8 +71,7 @@ export interface RunStatus {
 	logLevel: LogLevel;
 }
 
-export interface Control extends ConnectionCalls, SetupCalls, SignInCalls, Pick<SessionLimits, "useConfigValue"> {
-	setLimits: (changes: LimitChanges, options: { save: boolean }) => ControlResult;
+export interface Control extends ConnectionCalls, LimitsCalls, SetupCalls, SignInCalls {
 	ready: () => void;
 	start: () => Promise<void>;
 	stop: (reason: string) => Promise<void>;
@@ -210,46 +209,6 @@ export function createControl(context: ControlContext): Control {
 		}
 	};
 
-	const applyLimits = (change: () => ControlResult): ControlResult => {
-		const action = actionNow("limits");
-		const result = action.acts ? change() : { ok: false as const, errors: [action.reason] };
-
-		if (result.ok) {
-			store.refresh();
-		}
-
-		return result;
-	};
-
-	// A save that fails still applies the values, for this session only.
-	const saveChanges = (changes: LimitChanges): void => {
-		const error = saveLimits(started.path, changes);
-
-		if (error === undefined) {
-			limits.saved(changes);
-		} else {
-			logger.warn("limits_warning", error);
-		}
-	};
-
-	const setLimits: Control["setLimits"] = (changes, { save }) => applyLimits(() => {
-		const result = limits.setLimits(changes);
-
-		if (result.ok && save) {
-			saveChanges(changes);
-		}
-
-		return result;
-	});
-
-	const useConfigValue = (name: LimitName): void => {
-		applyLimits(() => {
-			limits.useConfigValue(name);
-
-			return { ok: true };
-		});
-	};
-
 	const playTurns = async ({ runner, model }: AppliedSetup): Promise<void> => {
 		const onStopRun = (): void => {
 			void endRun("A turn stopped the run, as its warning says");
@@ -289,7 +248,22 @@ export function createControl(context: ControlContext): Control {
 		}
 	};
 
-	const setup = { store, config, path: started.path, providers: context.providers, logger, lists };
+	const { path } = started;
+	const setup = { store, config, path, providers: context.providers, logger, lists };
 
-	return { ready, start, stop, pause, resume, quit, ...connectionCalls({ store, server, config, path: started.path, logger }), ...setupCalls({ ...setup, limits }), ...signInCalls(setup), status: () => store.status(), onStatus: store.listen, onEvent, setLimits, useConfigValue };
+	return {
+		ready,
+		start,
+		stop,
+		pause,
+		resume,
+		quit,
+		onEvent,
+		status: () => store.status(),
+		onStatus: store.listen,
+		...connectionCalls({ store, server, config, path, logger }),
+		...limitsCalls({ store, limits, path, logger }),
+		...setupCalls({ ...setup, limits }),
+		...signInCalls(setup),
+	};
 }

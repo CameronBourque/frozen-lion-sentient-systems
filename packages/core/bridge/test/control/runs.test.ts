@@ -6,7 +6,7 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { modelClientRunner } from "../../src/agents/runners/model-client-runner.js";
 import type { AgentRunner } from "../../src/agents/runners/shared.js";
-import { type Config, DEFAULT_LIMITS } from "../../src/config.js";
+import type { Config } from "../../src/config.js";
 import { actionsFor } from "../../src/control/actions.js";
 import type { StartMcp } from "../../src/control/mcp-server.js";
 import { type Connection, type ControlContext, type RunStatus, createControl } from "../../src/control/runs.js";
@@ -658,17 +658,6 @@ describe("actions", () => {
 	});
 });
 
-describe("connection", () => {
-	test("with MCP, refuses the limits and the setup with the reason", async () => {
-		const { control: runs } = control({ config: pickedConfig(), endTurnOnly: false, connection: "mcp" });
-		const reason = "The MCP client plays the turns";
-
-		expect(runs.setLimits({ costPerSession: 5 }, { save: false })).toEqual({ ok: false, errors: [reason] });
-		expect(await runs.applySetup(CHOICE, { save: false })).toEqual({ ok: false, errors: [reason], problems: {} });
-		expect(await runs.signIn("openai")).toEqual({ ok: false, errors: [reason] });
-	});
-});
-
 describe("MCP server", () => {
 	test("closes before the bridge exits", async () => {
 		const { startMcp, close } = fakeMcp();
@@ -870,30 +859,6 @@ describe("status", () => {
 		expect(runs.status().limits).toMatchObject({ values: { turnsPerSession: 3 }, counted: { turnsPerSession: 1 } });
 	});
 
-	test("reports the spending limits that apply and the overrides, on each change", () => {
-		const config = { ...configWithKeys({}), limits: { ...DEFAULT_LIMITS, tokensPerSession: 1000 } };
-		const statuses: RunStatus[] = [];
-		const { control: runs } = control({ config });
-
-		runs.onStatus((status) => statuses.push(status));
-		runs.setLimits({ costPerSession: 5 }, { save: false });
-		runs.setLimits({ costPerSession: 0 }, { save: false });
-		runs.setLimits({ turnsPerSession: 0 }, { save: false });
-
-		expect(statuses).toHaveLength(1);
-		expect(statuses[0]?.limits).toEqual({ values: { turnsPerSession: -1, tokensPerTurn: -1, tokensPerSession: 1000, costPerTurn: -1, costPerSession: 5 }, counted: { turnsPerSession: 0, tokensPerSession: 0, costPerSession: 0 }, overrides: ["costPerSession"] });
-
-		runs.setLimits({ turnsPerSession: 4 }, { save: false });
-
-		expect(statuses.at(-1)?.limits).toMatchObject({ values: { turnsPerSession: 4 }, overrides: ["turnsPerSession", "costPerSession"] });
-
-		runs.useConfigValue("turnsPerSession");
-		runs.useConfigValue("costPerSession");
-
-		expect(statuses).toHaveLength(4);
-		expect(statuses.at(-1)?.limits).toMatchObject({ values: { turnsPerSession: -1, tokensPerSession: 1000, costPerSession: -1 }, overrides: [] });
-	});
-
 	test("stops calling a listener once it is removed", async () => {
 		const { control: runs } = control();
 		const listener = vi.fn();
@@ -904,42 +869,4 @@ describe("status", () => {
 		expect(listener).not.toHaveBeenCalled();
 	});
 
-});
-
-describe("setLimits with save", () => {
-	test("writes the value to the config file with its comments, as a config value that counts from when it was set", async () => {
-		const { control: runs, context } = control({ exitAfterStop: false });
-		const file = context.started.path;
-
-		fs.writeFileSync(file, "limits:\n  # Played per session.\n  turnsPerSession: -1\n");
-		await runs.start();
-		runs.onEvent(onTurn(1));
-		await vi.waitFor(() => expect(runs.status().limits.counted.turnsPerSession).toBe(1));
-
-		expect(runs.setLimits({ turnsPerSession: 2 }, { save: true })).toEqual({ ok: true });
-		expect(runs.status().limits).toMatchObject({ values: { turnsPerSession: 3 }, overrides: [] });
-		expect(fs.readFileSync(file, "utf8")).toBe("limits:\n  # Played per session.\n  turnsPerSession: 2\n");
-	});
-
-	test("keeps a value it couldn't save for this session, and warns", () => {
-		const warn = vi.spyOn(logger, "warn");
-		const { control: runs, context } = control({ exitAfterStop: false });
-		const file = context.started.path;
-
-		fs.writeFileSync(file, "limits:\n  costPerSession: -1\n");
-		// A folder where the temporary file goes makes the write fail.
-		fs.mkdirSync(`${file}.tmp`);
-
-		expect(runs.setLimits({ costPerSession: 3 }, { save: true })).toEqual({ ok: true });
-		expect(runs.status().limits).toMatchObject({ values: { costPerSession: 3 }, overrides: ["costPerSession"] });
-		expect(warn).toHaveBeenCalledWith("limits_warning", expect.stringMatching(/^Couldn't save the limits to .*, so they hold for this session only: /));
-		expect(fs.readFileSync(file, "utf8")).toBe("limits:\n  costPerSession: -1\n");
-	});
-
-	test("saves nothing for a refused value", () => {
-		const { control: runs, context } = control({ exitAfterStop: false });
-
-		expect(runs.setLimits({ turnsPerSession: 0 }, { save: true })).toMatchObject({ ok: false });
-		expect(fs.existsSync(context.started.path)).toBe(false);
-	});
 });

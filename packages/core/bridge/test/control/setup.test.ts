@@ -229,6 +229,12 @@ describe("applySetup with a choice that can't play", () => {
 		expect(await calls(withFake(fake({ built: false }))).setup.applySetup(CHOICE, { save: false })).toEqual({ ok: false, errors: ["The runner couldn't start"], problems: {} });
 	});
 
+	test("refuses with the MCP connection, with the reason", async () => {
+		const context = setupContext({ path: file, config: pickedConfig(), store: fakeStore({ connection: "mcp" }) });
+
+		expect(await setupCalls(context).applySetup(CHOICE, { save: false })).toEqual({ ok: false, errors: ["The MCP client plays the turns"], problems: {} });
+	});
+
 	test("refuses while a run plays, with the reason", async () => {
 		const context = setupContext({ path: file, config: pickedConfig(), store: fakeStore({ phase: "running" }) });
 

@@ -104,11 +104,11 @@ describe("signIn", () => {
 		expect(warn).toHaveBeenCalledWith("sign_in_failed", "The sign-in failed: Error: port in use");
 	});
 
-	test("refuses while a run plays, and runs no sign-in", async () => {
+	test.each([[{ phase: "running" }, "A run plays"], [{ connection: "mcp" }, "The MCP client plays the turns"]] as const)("with %o, refuses with the reason and runs no sign-in", async (state, reason) => {
 		const plan = withPlanSignIn({ ok: true, secret: "token" });
-		const { calls } = signingIn(plan.providers, fakeStore({ phase: "running" }));
+		const { calls } = signingIn(plan.providers, fakeStore(state));
 
-		expect(await calls.signIn("openai")).toEqual({ ok: false, errors: ["A run plays"] });
+		expect(await calls.signIn("openai")).toEqual({ ok: false, errors: [reason] });
 		expect(plan.runs()).toBe(0);
 	});
 
