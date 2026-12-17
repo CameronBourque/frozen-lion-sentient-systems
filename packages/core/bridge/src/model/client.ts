@@ -58,7 +58,7 @@ export interface ModelReply {
 const AUTH_FIXES = {
 	"api-key": {
 		credential: "the API key",
-		fix: (provider: Provider) => `Check providers.${provider}.apiKey in the config file, or ${KEY_VARIABLES[provider]}`,
+		fix: (provider: Provider) => `Enter another key in the setup, or check providers.${provider}.apiKey in the config file or ${KEY_VARIABLES[provider]}`,
 	},
 	subscription: {
 		credential: "the plan sign-in",

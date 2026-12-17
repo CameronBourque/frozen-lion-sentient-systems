@@ -6,11 +6,11 @@ A missing config file isn't an error once both front ends can set up the agent: 
 
 ## Tasks
 
-1. **Console API key.** The console's **Provider** menu lists every provider that has the run mode, as the window does. A provider with no API key shows `(no API key)` after its name.
+1. **Console API key.** The console's **Provider** menu lists every provider that has the run mode, as the window does, with no mark for a missing key.
 
-   Picking it asks for the key in a text question that masks what you type and takes a paste. The same holds for the **Sign-in** menu's **API key** row. The key goes through `setApiKey`, so it is held until a setup with that provider is applied and saved, as in the window.
+   Picking a provider with no key asks for the key in a text question that masks what you type and takes a paste. The same holds for the **Sign-in** menu's **API key** row. The key goes through `setApiKey`, so it is held until a setup with that provider is applied and saved, as in the window.
 
-   Esc at the question goes back to the menu. When the model list fails after a typed key, the **What now?** menu offers **Enter another key**. Commit: `feat(core): enter an API key in the console`.
+   Esc at the question goes back to the menu. When the model list fails on a key, typed or from the file, the **What now?** menu offers **Enter another key**. Commit: `feat(core): enter an API key in the console`.
 2. **No config file.** A missing config file gets the template, and the bridge loads it, warns with its path, and keeps running, in every front end. When the template can't be written, the bridge runs on it from memory and warns that settings won't be saved.
 
    The warning for a missing key names both ways to give one: the setup, or the config file. Commit: `feat(core): start the bridge with no config file`.

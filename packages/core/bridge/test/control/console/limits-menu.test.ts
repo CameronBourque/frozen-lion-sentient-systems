@@ -78,8 +78,8 @@ describe("openLimits", () => {
 		const io = menuIo([2, SESSION_ONLY, 3, SESSION_ONLY, BACK], [{ text: " 1,500,000 " }, { text: "$0.25" }]);
 
 		expect(await openLimits(io)).toBe(true);
-		expect(io.askText).toHaveBeenCalledWith("Tokens to spend from now, blank for no limit. Now 0 of 2,000,000", undefined);
-		expect(io.askText).toHaveBeenCalledWith("Cost per turn in US dollars, blank for no limit. Now no limit", undefined);
+		expect(io.askText).toHaveBeenCalledWith("Tokens to spend from now, blank for no limit. Now 0 of 2,000,000", { warning: undefined });
+		expect(io.askText).toHaveBeenCalledWith("Cost per turn in US dollars, blank for no limit. Now no limit", { warning: undefined });
 		expect(io.session.limits()).toMatchObject({ tokensPerSession: 1500000, costPerTurn: 0.25 });
 		expect(io.ask).toHaveBeenCalledWith("Tokens per session", ["This session only", "Save to the config file", "Back"], 0, SAVE_BACK);
 		expect(io.control.setLimits).toHaveBeenCalledWith({ tokensPerSession: 1500000 }, { save: false });
@@ -99,7 +99,7 @@ describe("openLimits", () => {
 
 		await openLimits(io);
 
-		const warnings = io.askText.mock.calls.map((call) => call[1]);
+		const warnings = io.askText.mock.calls.map((call) => call[1]?.warning);
 
 		expect(warnings).toEqual([undefined, "Leave it blank for no limit, or write a whole number above 0.", "Leave it blank for no limit, or write a whole number above 0."]);
 		expect(io.session.limits().tokensPerTurn).toBe(300);
@@ -139,7 +139,7 @@ describe("openLimits", () => {
 		await openLimits(io);
 
 		expect(io.ask).toHaveBeenCalledWith("Turns per session", ["New value", "Use config value", "Back"], 0, 2);
-		expect(io.askText).toHaveBeenCalledWith("Turns to play from now, blank for no limit. Now 0 of 10", undefined);
+		expect(io.askText).toHaveBeenCalledWith("Turns to play from now, blank for no limit. Now 0 of 10", { warning: undefined });
 		expect(io.session.status()).toMatchObject({ values: { turnsPerSession: 3 }, overrides: ["turnsPerSession"] });
 		expect(io.session.limits().costPerSession).toBe(-1);
 	});

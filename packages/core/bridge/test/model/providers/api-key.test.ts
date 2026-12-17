@@ -9,7 +9,7 @@ import { configWithKeys, realProviders } from "../fake-providers.js";
 
 describe.each(realProviders())("$name", ({ name, modes }) => {
 	const mode = modes["api-key"] as CallModeSupport;
-	const missing = `No API key for ${name}. Set providers.${name}.apiKey in the config file, or ${KEY_VARIABLES[name]}`;
+	const missing = `No API key for ${name}. Enter one in the setup, or set providers.${name}.apiKey in the config file or ${KEY_VARIABLES[name]}`;
 
 	test("is ready and builds the model with the key from the config", () => {
 		const config = configWithKeys({ [name]: { apiKey: "key" } });

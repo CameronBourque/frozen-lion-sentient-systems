@@ -3,7 +3,7 @@
 
 import type { Config } from "../../config.js";
 import type { Logger } from "../../log.js";
-import type { Ask } from "../../model/menu.js";
+import type { Ask, AskText } from "../../model/menu.js";
 import { type PickOptions, type PickerIo, pickModel } from "../../model/picker.js";
 import type { ProviderDef } from "../../model/providers/provider.js";
 import type { Control } from "../runs.js";
@@ -11,10 +11,10 @@ import type { Control } from "../runs.js";
 // How a pick ended: applied, left with Quit or Back, or Ctrl+C.
 export type PickOutcome = "applied" | "cancelled" | "interrupted";
 
-// The picker's menus in the terminal, its sign-in and model lists through the
-// control layer, and its warnings in the log.
-export function pickerIo(ask: Ask, control: Pick<Control, "signIn" | "modelOptions">, providers: ProviderDef[], logger: Logger): PickerIo {
-	return { ask, providers, listModels: control.modelOptions, signIn: control.signIn, warn: (text) => logger.warn("model_warning", text), debug: (event, text) => logger.debug(event, text) };
+// The picker's menus and key question in the terminal, its sign-in, keys,
+// and model lists through the control layer, and its warnings in the log.
+export function pickerIo(asks: { ask: Ask; askText: AskText }, control: Pick<Control, "signIn" | "modelOptions" | "setApiKey">, providers: ProviderDef[], logger: Logger): PickerIo {
+	return { ...asks, providers, listModels: control.modelOptions, signIn: control.signIn, setApiKey: control.setApiKey, warn: (text) => logger.warn("model_warning", text), debug: (event, text) => logger.debug(event, text) };
 }
 
 // A new pick is saved, and a kept one isn't. A choice that can't play warns

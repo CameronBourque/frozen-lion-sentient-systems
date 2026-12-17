@@ -16,7 +16,7 @@ The form that sets up the built-in agent, which covers the feed while it is open
 `formFields` in `ui/src/setup-fields.ts` holds the form's rules apart from how it is drawn. It takes the choice so far and what the form has read, and gives each field's options, whether it acts, and the reason when it doesn't.
 
 - **Run mode.** A radio button for each mode, in the order the bridge gives them. A mode with no providers is off. A mode that doesn't hold the chosen provider drops it, with the model and the effort.
-- **Provider.** The mode's providers, each pickable. A provider that isn't ready shows its reason under the field, except where the key field or the [sign-in](#sign-in) stands in for it. The API key mode's reason says to set the key in the config file, and the sign-in fixes the plan's.
+- **Provider.** The mode's providers, each pickable. A provider that isn't ready shows its reason under the field, except where the key field or the [sign-in](#sign-in) stands in for it. The key field fixes the API key mode's reason, and the sign-in fixes the plan's.
 - **Model.** Off with the reason until the provider is picked, the provider is ready, and `GET /models` has answered. Outside API key mode, a failed list shows its error in the field's place. The list's warnings, and the chosen model's own warning, show under it.
 - **Valid key.** In API key mode, the model and effort fields say "Set a valid API key first" until the provider has a key and its list loads.
 - **Signed in.** For a provider that signs in through the browser, they say "Sign in first" until its plan is signed in.

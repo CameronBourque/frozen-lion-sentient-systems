@@ -205,14 +205,15 @@ const readKeys = (): void => {
 	const show = screen === undefined ? showStatus(control, output.print).show : screen.showLog;
 	const focusKeys = screen === undefined ? () => undefined : screen.showLog;
 	const keysAsk = terminalAsk(terminal);
-	const picker = pickerIo(keysAsk, control, offered, logger);
+	const keysAskText = terminalAskText(terminal);
+	const picker = pickerIo({ ask: keysAsk, askText: keysAskText }, control, offered, logger);
 	const mainMenu = { control, config: started.config, ask: keysAsk, warn: (text: string) => logger.warn("connection_warning", text) };
 
 	const pickConsoleSetup = (options: Parameters<typeof pickSetup>[3]) => pickSetup(control, started.config, picker, options);
 
 	// The file type and shapes chosen last, kept for the session.
 	const mcpChoice = firstMcpChoice();
-	const asks = { ask: keysAsk, askText: terminalAskText(terminal), askMainMenu: () => askMainMenu(mainMenu), askConnectionHelp: () => askConnectionHelp(terminal, control, mcpChoice), pickSetup: pickConsoleSetup };
+	const asks = { ask: keysAsk, askText: keysAskText, askMainMenu: () => askMainMenu(mainMenu), askConnectionHelp: () => askConnectionHelp(terminal, control, mcpChoice), pickSetup: pickConsoleSetup };
 
 	void readConsoleKeys({ screen: screen === undefined ? "line" : "full", control, terminal, ...asks, savedSetup: applySaved(), showStatus: show, focusKeys, paneKey: screen?.paneKey, exitAtOnce });
 };

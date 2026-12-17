@@ -37,7 +37,7 @@ async function askValue({ control, ask, askText }: LimitsMenuIo, name: LimitName
 	let save: boolean | undefined;
 
 	for (;;) {
-		const answer = await askText(question, warning);
+		const answer = await askText(question, { warning });
 
 		if (answer === undefined || answer === "back") {
 			return answer === "back";

@@ -19,9 +19,11 @@ A menu names the row that Esc returns as its back row, and its heading then name
 - **No row.** A menu that goes back with no row of its own, such as the [picker's](menus.md) menus after **Run mode**, names the row past its last label.
 - **None.** A menu with no back row ignores Esc, such as the console's [**Main menu**](../bridge-window/console/README.md#main-menu), or **Run mode** with **Quit**.
 
-`askText` beside it asks for a line of text, such as a limit's value, with the question above the typed text and an optional warning above the question.
+`askText` beside it asks for a line of text, such as a limit's value, with the question above the typed text and an optional warning above the question. With `masked`, it shows a `*` for each character in place of the text, for an API key.
 
-A key types its text when that is one printable character, and Backspace removes the last character, an emoji or an accented letter whole. Enter answers, Esc goes back, and Ctrl+C cancels, as in a menu. It holds the console's other lines as a menu does.
+A key types its text when that is one printable character, and Backspace removes the last character, an emoji or an accented letter whole. A paste arrives as one key for each character, so it types as keys do.
+
+Enter answers, Esc goes back, and Ctrl+C cancels, as in a menu. It holds the console's other lines as a menu does.
 
 Each menu and question draws through a drawing that the `Terminal` opens, as the [full-screen console](../bridge-window/console/full-screen/layout.md#drawing) says.
 

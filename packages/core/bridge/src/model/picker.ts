@@ -3,17 +3,23 @@
 // docs/design/core/run-modes/run-mode-menu.md have the design.
 
 import type { Config, Provider } from "../config.js";
-import type { Ask } from "./menu.js";
+import type { Ask, AskText } from "./menu.js";
 import type { ModeSupport, PlanLogin, ProviderDef, Ready, SignInChoice } from "./providers/provider.js";
 import { type RunMode, runModeLabel } from "./run-modes.js";
 import { type ModelList, type ModelOption, type RunModeOption, type SetupChoice, checkSetup, setupOptions, signInOptions } from "./setup.js";
 
 // The plan login's sign-in, when the mode has one, and whether the Sign-in
-// menu asked for it.
-type SignedIn = { ok: true; signIn: SignInChoice | undefined; asked: boolean } | { ok: false; reason: string };
+// menu asked for it. onKey says whether the choice plays on the provider's
+// API key, and needsKey whether that key is missing.
+type SignedIn = { ok: true; signIn: SignInChoice | undefined; asked: boolean; onKey: boolean; needsKey: boolean } | { ok: false; reason: string };
 
 export interface PickerIo {
 	ask: Ask;
+	// Asks for an API key, masked.
+	askText: AskText;
+	// The control layer's setApiKey, which holds the key until a saved setup
+	// writes it to the config file.
+	setApiKey: (provider: Provider, key: string) => { ok: true } | { ok: false; errors: string[] };
 	// providers(), or fakes in tests.
 	providers: ProviderDef[];
 	// The control layer's modelOptions, which logs the list's warnings and
@@ -72,14 +78,15 @@ function modeOption(config: Config, providers: ProviderDef[], mode: RunMode): Ru
 }
 
 // The providers that can play in a run mode. One that signs in is offered
-// while signed out too, since picking it signs in.
+// while signed out too, since picking it signs in, and in API key mode every
+// provider is, since picking one with no key asks for it.
 function offeredProviders(config: Config, providers: ProviderDef[], mode: RunMode): Offered[] {
 	return modeOption(config, providers, mode).providers.flatMap<Offered>(({ name, ready, signIn }) => {
 		// setupOptions lists only the providers that have the mode.
 		const support = providers.find((provider) => provider.name === name)?.modes[mode] as ModeSupport;
 
-		if (ready.ok) {
-			return [{ name, mode: support, ready: true, label: name }];
+		if (ready.ok || mode === "api-key") {
+			return [{ name, mode: support, ready: ready.ok, label: name }];
 		}
 
 		return signIn === undefined ? [] : [{ name, mode: support, ready: false, label: signIn }];
@@ -100,6 +107,13 @@ const BACK = Symbol("back");
 
 // A sign-in or a model list that failed, after which the user decides.
 const FAILED = Symbol("failed");
+
+// A model list that failed on the provider's API key, after which the user
+// can enter another key for the same provider and sign-in.
+interface KeyFailed {
+	provider: Provider;
+	keyFailed: SignInChoice | undefined;
+}
 
 // Asks one menu, starting on the given choice, or on the first row when the
 // choice isn't in the list. Esc goes back, with no row of its own, so the menu
@@ -127,17 +141,20 @@ async function askLeaving(picking: Picking, title: string, labels: string[], sta
 	return row === leaveRow ? "leave" : row;
 }
 
-type AfterFailure = "provider" | "mode" | "use";
+type AfterFailure = "key" | "provider" | "mode" | "use";
 
 // After a failed model list, the user decides. The first row is never the
 // model the pick started from, so Enter never spends money on a model the
-// user didn't pick. Use appears only when that model can play in its own run
-// mode, which may not be the one that failed.
-async function askAfterFailure(picking: Picking, offered: Offered[]): Promise<AfterFailure | "leave" | "interrupted"> {
+// user didn't pick. Enter another key comes first when the list played on the
+// API key, since the list is the request that tests the key. Use appears only
+// when that model can play in its own run mode, which may not be the one that
+// failed.
+async function askAfterFailure(picking: Picking, offered: Offered[], onKey: boolean): Promise<AfterFailure | "leave" | "interrupted"> {
 	const { config, io, from: { mode, provider, id } } = picking;
 	const fromCanPlay = Object.keys(checkSetup(config, io.providers, picking.from)).length === 0;
-	const choices: AfterFailure[] = ["provider", "mode", ...(fromCanPlay ? ["use" as const] : [])];
+	const choices: AfterFailure[] = [...(onKey ? ["key" as const] : []), "provider", "mode", ...(fromCanPlay ? ["use" as const] : [])];
 	const labels: Record<AfterFailure, string> = {
+		key: "Enter another key",
 		provider: offered.length > 1 ? "Pick another provider" : "Try again",
 		mode: "Pick another run mode",
 		use: `Use ${id} (${provider}, ${runModeLabel(mode)})`,
@@ -227,21 +244,24 @@ async function signInTo({ config, io }: Picking, provider: Provider, signedIn: b
 }
 
 // Asks for the provider in a run mode, then its model and effort, with the
-// providers as they are each time, since a sign-in may have changed them. A
-// menu after the Provider menu that goes back asks it again, on the provider
-// last chosen, and goes back to the Run mode menu when the Provider menu was
-// skipped. After a failure, the user decides.
+// providers as they are each time, since a sign-in or a key may have changed
+// them. A menu after the Provider menu that goes back asks it again, on the
+// provider last chosen, and goes back to the Run mode menu when the Provider
+// menu was skipped. After a failure, the user decides, and Enter another key
+// asks for the key of the provider that failed, with no Provider menu.
 async function pickProvider(picking: Picking, runMode: RunMode): Promise<PickResult | typeof BACK> {
 	const { config, io } = picking;
 	let from = picking.from.provider;
+	let again: KeyFailed | undefined;
 
 	for (;;) {
 		const offered = offeredProviders(config, io.providers, runMode);
 		const names = offered.map(({ name }) => name);
-		// The menu shows even for one provider when it needs a sign-in, so the
-		// browser never opens before the user asks.
+		// The menu shows even for one provider when it needs a sign-in or a
+		// key, so neither the browser nor the key question comes before the
+		// user asks.
 		const asks = names.length !== 1 || !offered[0].ready;
-		const provider = asks ? await askFor(io, "Provider", names, offered.map(({ label }) => label), from) : names[0];
+		const provider = again !== undefined ? again.provider : asks ? await askFor(io, "Provider", names, offered.map(({ label }) => label), from) : names[0];
 
 		if (provider === undefined) {
 			return INTERRUPTED;
@@ -253,17 +273,26 @@ async function pickProvider(picking: Picking, runMode: RunMode): Promise<PickRes
 
 		from = provider;
 
-		const picked = await pickSignedIn(picking, runMode, offered[names.indexOf(provider)]);
+		const picked = await pickSignedIn(picking, runMode, offered[names.indexOf(provider)], again);
+
+		again = undefined;
 
 		if (picked === BACK && asks) {
 			continue;
 		}
 
-		if (picked !== FAILED) {
+		const keyFailed = typeof picked === "object" && "keyFailed" in picked;
+
+		if (picked !== FAILED && !keyFailed) {
 			return picked;
 		}
 
-		const next = await askAfterFailure(picking, offeredProviders(config, io.providers, runMode));
+		const next = await askAfterFailure(picking, offeredProviders(config, io.providers, runMode), keyFailed);
+
+		if (next === "key") {
+			again = picked as KeyFailed;
+			continue;
+		}
 
 		if (next === "provider") {
 			continue;
@@ -283,13 +312,16 @@ function keptFrom({ from: { mode, provider, id, effort } }: Picking): PickResult
 }
 
 // Signs in to the provider when its mode has a sign-in, then asks for the
-// sign-in, the model, and the effort. A menu after the Sign-in menu that goes
-// back asks it again. Going back from the first menu here passes the keep
-// question, since the sign-in after it has already run.
-async function pickSignedIn(picking: Picking, runMode: RunMode, { name: provider, mode, ready }: Offered): Promise<PickResult | typeof BACK | typeof FAILED> {
+// sign-in, the API key when it is missing, the model, and the effort. A
+// question after the Sign-in menu that goes back asks it again. Going back
+// from the first menu here passes the keep question, since the sign-in after
+// it has already run. again asks for the key of a sign-in that failed on it,
+// with no Sign-in menu.
+async function pickSignedIn(picking: Picking, runMode: RunMode, { name: provider, mode, ready }: Offered, again?: KeyFailed): Promise<PickResult | typeof BACK | typeof FAILED | KeyFailed> {
 	const { config, io } = picking;
+	let rekey = again;
 
-	if (mode.signIn !== undefined) {
+	if (mode.signIn !== undefined && rekey === undefined) {
 		const signedIn = await signInTo(picking, provider, ready);
 
 		if (signedIn === "interrupted") {
@@ -302,7 +334,11 @@ async function pickSignedIn(picking: Picking, runMode: RunMode, { name: provider
 	}
 
 	for (;;) {
-		const chosen = await chooseSignIn(config, io, runMode, provider, mode.planLogin);
+		const chosen: SignedIn | typeof BACK | "interrupted" = rekey === undefined
+			? await chooseSignIn(config, io, runMode, provider, mode.planLogin, ready)
+			: { ok: true, signIn: rekey.keyFailed, asked: false, onKey: true, needsKey: true };
+
+		rekey = undefined;
 
 		if (chosen === "interrupted" || chosen === BACK) {
 			return chosen === BACK ? BACK : INTERRUPTED;
@@ -314,12 +350,28 @@ async function pickSignedIn(picking: Picking, runMode: RunMode, { name: provider
 			return FAILED;
 		}
 
+		if (chosen.needsKey) {
+			const keyed = await askKey(io, provider);
+
+			if (keyed === "interrupted") {
+				return INTERRUPTED;
+			}
+
+			if (keyed === BACK) {
+				if (chosen.asked) {
+					continue;
+				}
+
+				return BACK;
+			}
+		}
+
 		const listed = await io.listModels({ mode: runMode, provider, signIn: chosen.signIn });
 
 		if (!listed.ok) {
 			io.warn(listed.error);
 
-			return FAILED;
+			return chosen.onKey ? { provider, keyFailed: chosen.signIn } : FAILED;
 		}
 
 		const picked = await pickFromList(picking, { mode: runMode, provider, signIn: chosen.signIn }, listed.models);
@@ -330,36 +382,66 @@ async function pickSignedIn(picking: Picking, runMode: RunMode, { name: provider
 	}
 }
 
+// Asks for the provider's API key until the control layer holds it, masked
+// as it is typed. Esc goes back, and a refusal asks again with its reason.
+async function askKey(io: PickerIo, provider: Provider): Promise<true | typeof BACK | "interrupted"> {
+	let warning: string | undefined;
+
+	for (;;) {
+		const answer = await io.askText(`Paste the API key for ${provider}`, { warning, masked: true });
+
+		if (answer === undefined || answer === "back") {
+			return answer === "back" ? BACK : "interrupted";
+		}
+
+		const held = io.setApiKey(provider, answer.text);
+
+		if (held.ok) {
+			return true;
+		}
+
+		warning = held.errors.join(". ");
+	}
+}
+
 // A mode that can play on a plan's own login or on the provider's API key asks
-// which, when both are ready. A mode without a plan login has no sign-in.
-// asked says whether the Sign-in menu showed, so Esc can come back to it.
-async function chooseSignIn(config: Config, io: PickerIo, runMode: RunMode, provider: Provider, login: PlanLogin | undefined): Promise<SignedIn | typeof BACK | "interrupted"> {
+// which, when both can be used: the plan when it is logged in, and the key
+// even when it is missing, since picking it asks for it. A mode without a
+// plan login has no sign-in, and plays on the key in API key mode, where
+// ready is the key's. asked says whether the Sign-in menu showed, so Esc can
+// come back to it.
+async function chooseSignIn(config: Config, io: PickerIo, runMode: RunMode, provider: Provider, login: PlanLogin | undefined, ready: boolean): Promise<SignedIn | typeof BACK | "interrupted"> {
 	if (login === undefined) {
-		return { ok: true, signIn: undefined, asked: false };
+		const onKey = runMode === "api-key";
+
+		return { ok: true, signIn: undefined, asked: false, onKey, needsKey: onKey && !ready };
 	}
 
+	const hasKeyMode = io.providers.find(({ name }) => name === provider)?.modes["api-key"] !== undefined;
 	const options = await signInOptions(config, io.providers, runMode, provider);
-	const ready = options.filter((option) => option.ready.ok);
-	const notReady = reasons(options.map((option) => option.ready));
+	const usable = options.filter((option) => option.ready.ok || (option.choice === "api-key" && hasKeyMode));
+	const notUsable = reasons(options.filter((option) => !usable.includes(option)).map((option) => option.ready));
 
-	if (ready.length === 0) {
-		return { ok: false, reason: `${provider} can't sign in. ${notReady.join(". ")}` };
+	if (usable.length === 0) {
+		return { ok: false, reason: `${provider} can't sign in. ${notUsable.join(". ")}` };
 	}
 
-	// Only one is ready here, so the reason is the other one's.
-	if (ready.length === 1) {
-		io.debug("sign_in_skipped", `Skipped the Sign-in menu: ${notReady[0]}`);
+	const signedIn = ({ choice, ready: { ok } }: typeof options[number], asked: boolean): SignedIn => ({ ok: true, signIn: choice, asked, onKey: choice === "api-key", needsKey: !ok });
 
-		return { ok: true, signIn: ready[0].choice, asked: false };
+	// Only one can be used here, so the reason is the other one's.
+	if (usable.length === 1) {
+		io.debug("sign_in_skipped", `Skipped the Sign-in menu: ${notUsable[0]}`);
+
+		return signedIn(usable[0], false);
 	}
 
-	const choice = await askFor(io, "Sign-in", ready.map((option) => option.choice), ready.map(({ label }) => label), "plan");
+	const choice = await askFor(io, "Sign-in", usable.map((option) => option.choice), usable.map(({ label }) => label), "plan");
 
 	if (choice === undefined) {
 		return "interrupted";
 	}
 
-	return choice === BACK ? BACK : { ok: true, signIn: choice, asked: true };
+	return choice === BACK ? BACK : signedIn(usable.find((option) => option.choice === choice) as typeof options[number], true);
 }
 
 // Asks for the model and the effort from a provider's list. Esc in the Effort
