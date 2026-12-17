@@ -6,9 +6,6 @@ local Failed = Helpers.Failed
 
 local NONE = "You have no dedication to make. The dedications choice lists one when an era begins."
 
--- Returns an environment with the actions loaded, where player 0 may make the
--- number of dedications given from three, with the blockers given, the
--- dedication blocker when missing.
 local function Load(allowed, blockers)
 	local env = Game.new()
 	local dedications = { era = "ERA_CLASSICAL", age = allowed > 1 and "heroic" or "golden", allowed = allowed, options = { "SCIENTIFIC", "CULTURAL", "RELIGIOUS" } }

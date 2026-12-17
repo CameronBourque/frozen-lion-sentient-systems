@@ -1,8 +1,6 @@
--- The attack orders, with a ship's coastal raid. The units file loads this
--- file. The calls are in docs/findings/actions/.
+-- Attacks: docs/findings/actions/attacks.md
 
--- Returns the tiles the operation can hit, which the UI's attack range marks as
--- targets, each as x and y.
+-- The tiles the UI's attack range marks as targets.
 function SentientSystems_GetTargetTiles(results, plots, modifiers, isTarget)
 	local tiles = {}
 
@@ -17,8 +15,6 @@ function SentientSystems_GetTargetTiles(results, plots, modifiers, isTarget)
 	return tiles
 end
 
--- Returns nil when x, y is one of the target tiles, and the reason it isn't,
--- with the tiles that are, otherwise.
 function SentientSystems_GetTargetFailure(tiles, x, y)
 	if SentientSystems_HasTile(tiles, x, y) then
 		return nil
@@ -31,10 +27,7 @@ function SentientSystems_GetTargetFailure(tiles, x, y)
 	return "That tile isn't a target. The targets in range are " .. SentientSystems_ListTiles(tiles) .. "."
 end
 
--- Returns whether the tile holds a unit that the player sees or a city that
--- another player owns. Only a tile the player sees is asked. GetUnitsInPlot
--- leaves out the units of the religious, trade, and spy layers, so this asks
--- every layer, as UnitFlagManager.lua and WorldInput.lua do.
+-- Every layer, as UnitFlagManager.lua and WorldInput.lua ask.
 local function HasEnemy(playerID, x, y)
 	for _, other in ipairs(Units.GetUnitsInPlotLayerID(x, y, MapLayers.ANY)) do
 		if other:GetOwner() ~= playerID and PlayersVisibility[playerID]:IsUnitVisible(other) then
@@ -47,11 +40,7 @@ local function HasEnemy(playerID, x, y)
 	return city ~= nil and city:GetOwner() ~= playerID
 end
 
--- Returns how the unit attacks, as the UI picks: air units fly at a tile, a
--- unit that is stronger at range or bombard shoots, and the rest fight in melee
--- by moving into the tile. A religious unit has no combat strength and fights
--- in melee with its religious strength, at peace or at war. A unit with
--- neither can't attack.
+-- A religious unit fights in melee with religious strength, at peace too.
 local function GetAttackKind(unit)
 	local melee, ranged, bombard = unit:GetCombat(), unit:GetRangedCombat(), unit:GetBombardCombat()
 
@@ -88,7 +77,6 @@ local function GetAttackFailure(playerID, unit, x, y)
 	return SentientSystems_GetWarFailure(playerID, unit, x, y, "Attacking")
 end
 
--- Requests a melee attack on an adjacent tile, or returns why it can't.
 local function MeleeAttack(playerID, unit, x, y)
 	local parameters = SentientSystems_GetTileParams(UnitOperationTypes, x, y)
 
@@ -109,8 +97,6 @@ local function MeleeAttack(playerID, unit, x, y)
 	return SentientSystems_RequestUnitOperation(unit, UnitOperationTypes.MOVE_TO, parameters, "The game won't start that attack.")
 end
 
--- Requests a ranged or an air attack on a tile in range, or returns why it
--- can't. The UI's range display marks the tiles in range that hold a target.
 local function RangedAttack(unit, operation, x, y)
 	local R = UnitOperationResults
 	local tiles = SentientSystems_GetTargetTiles(UnitManager.GetOperationTargets(unit, operation), R.PLOTS, R.MODIFIERS, R.MODIFIER_IS_TARGET)
@@ -123,9 +109,7 @@ local function RangedAttack(unit, operation, x, y)
 	return SentientSystems_RequestUnitOperation(unit, operation, SentientSystems_GetTileParams(UnitOperationTypes, x, y), "The game won't start that attack.")
 end
 
--- Returns the land tiles a ship can hit with a coastal raid. The UI marks all
--- of the operation's plots, with no target flag. Other units have none. See
--- OnInterfaceModeChange_CoastalRaid in WorldInput.lua.
+-- As OnInterfaceModeChange_CoastalRaid, with no target flag.
 local function GetRaidTiles(unit)
 	local tiles = {}
 
@@ -144,18 +128,15 @@ local function GetRaidTiles(unit)
 	return tiles
 end
 
--- Requests a coastal raid on a tile of the raid list, or returns why it can't.
 local function Raid(unit, x, y)
 	return SentientSystems_RequestUnitOperation(unit, UnitOperationTypes.COASTAL_RAID, SentientSystems_GetTileParams(UnitOperationTypes, x, y), "The game won't start that raid.")
 end
 
--- Returns how a refusal ends: the tiles a ship could raid instead.
 local function ListRaidTiles(tiles)
 	return " A coastal raid can hit " .. SentientSystems_ListTiles(tiles) .. "."
 end
 
--- The UI tries a ranged attack, then a coastal raid, and then a move that
--- attacks, so a ship's attack on a land tile is a raid when the tile is one.
+-- The UI tries ranged, then a raid, then a move that attacks.
 SentientSystems_AddUnitAction("attack", function(playerID, unit, x, y)
 	local kind = GetAttackKind(unit)
 
@@ -192,9 +173,7 @@ SentientSystems_AddUnitAction("attack", function(playerID, unit, x, y)
 	return failure
 end)
 
--- A priority target hits the support or civilian unit that a military unit
--- escorts on a tile, instead of the military unit. The game marks the tiles
--- that have one. Spec ops and air units have it.
+-- Hits the escorted support or civilian unit; spec ops and air have it.
 SentientSystems_AddTileOrders({
 	priority_target = {
 		command = "PRIORITY_TARGET",

@@ -4,8 +4,7 @@ local Helpers = require("Helpers")
 
 local Failed, With = Helpers.Failed, Helpers.With
 
--- Techs for player 0: Mining in research, Sailing to research, Pottery
--- researched, Bronze Working behind Mining, and Writing unrevealed.
+-- Researching, to research, researched, behind Mining, and unrevealed.
 local TECHS = {
 	current = "TECH_MINING",
 	options = {
@@ -25,8 +24,6 @@ local CIVICS = {
 	},
 }
 
--- Returns an environment with the actions loaded into a fake game that has
--- player 0 with the techs and civics.
 local function Load(techs)
 	local env = Game.new()
 
@@ -36,9 +33,6 @@ local function Load(techs)
 	return env
 end
 
--- Returns the request the tree screen sends for the path of types, with the
--- operation, the parameter key, and the insert mode, by their names in
--- PlayerOperations.
 local function Request(env, path, operation, parameter, mode)
 	local P = env.PlayerOperations
 	local indexes = {}

@@ -4,12 +4,9 @@ local Helpers = require("Helpers")
 
 local Failed = Helpers.Failed
 
--- Player 0 has 2 envoys, has met Samarkand and Cahokia, and is at war with
--- Cahokia. Valletta is unmet, and the Free Cities can't take envoys.
+-- At war with Cahokia; Valletta unmet; the Free Cities take no envoys.
 local PLAYER = { influence = { tokens = 2 }, met = { 12, 13 }, atWar = { 13 } }
 
--- Returns an environment with the actions loaded into a fake game where player
--- 0 has the data given, or PLAYER.
 local function Load(player)
 	local env = Game.new()
 	local players = {

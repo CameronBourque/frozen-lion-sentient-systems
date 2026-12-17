@@ -6,8 +6,6 @@ local Failed, With = Helpers.Failed, Helpers.With
 
 local SCOUT = { id = 196608, type = "UNIT_SCOUT", x = 10, y = 10, moves = 3, paths = { { x = 11, y = 10 }, { x = 40, y = 40 } } }
 
--- Returns an environment with the actions loaded into a fake game that has
--- player 0 with the unit, who sees the given tiles.
 local function Load(unit, visible)
 	local env = Game.new()
 
@@ -76,8 +74,6 @@ describe("the stance, wake, delete, plunder, and promote actions", function()
 	describe("a unit that shares its tile", function()
 		local CHARIOT = { id = 655365, type = "UNIT_HEAVY_CHARIOT", x = 10, y = 10, moves = 3 }
 
-		-- Returns the knight's reason for the order, with player 0's other
-		-- units, and player 1's.
 		local function OrderWith(action, own, theirs)
 			local env = Game.new()
 			local units = { KNIGHT }
@@ -117,8 +113,6 @@ describe("the stance, wake, delete, plunder, and promote actions", function()
 			assert.equal(Failed("The unit has no moves left."), env.SentientSystems_UnitAction(0, KNIGHT.id, "plunder"))
 		end)
 
-		-- Returns the reason the first unit can't fortify, with the second on
-		-- its tile, both player 0's.
 		local function Pair(first, second)
 			local env = Game.new()
 
@@ -155,9 +149,6 @@ describe("the stance, wake, delete, plunder, and promote actions", function()
 	describe("the plunder reason", function()
 		local TRADER = { id = 100, type = "UNIT_TRADER", x = 10, y = 10, trader = true }
 
-		-- Returns the reason the knight can't plunder, with player 1's trader
-		-- on the tile when given, and player 0 at war with the players in
-		-- atWar.
 		local function Plunder(knight, trader, atWar)
 			local env = Game.new()
 
@@ -192,8 +183,6 @@ describe("the stance, wake, delete, plunder, and promote actions", function()
 	describe("the alert reason", function()
 		local ADMIRAL = { id = 300, type = "UNIT_GREAT_ADMIRAL", x = 12, y = 10 }
 
-		-- Returns the reason the knight can't go on alert, with player 1's
-		-- unit when given, and player 0 at war with the players in atWar.
 		local function Alert(knight, enemy, atWar)
 			local env = Game.new()
 

@@ -1,8 +1,6 @@
--- The upgrade order. SentientSystemsCore_ActionsUnits.lua loads this file. The
--- calls are in docs/findings/actions/.
+-- Upgrade: docs/design/core/mod/actions/units.md
 
--- Returns the rows of the units the given kind of unit upgrades through, the
--- nearest first. The game upgrades a unit to the last one it can reach.
+-- The game upgrades a unit to the last one it can reach.
 local function GetChain(unitType)
 	local chain = {}
 	local current = unitType
@@ -26,9 +24,7 @@ local function GetChain(unitType)
 	return chain
 end
 
--- Returns the unit in the chain that needs a tech or civic the player lacks,
--- and the name of that tech or civic. The upgrade needs every unit in the chain
--- to exist, so one missing step blocks it. Returns nil when none is missing.
+-- Every unit in the chain must exist, so one missing step blocks it.
 local function GetMissingPrereq(playerID, chain)
 	for _, unit in ipairs(chain) do
 		if unit.PrereqTech ~= nil then
@@ -51,9 +47,7 @@ local function GetMissingPrereq(playerID, chain)
 	return nil
 end
 
--- Returns why the unit can't upgrade. The game's loose check fails for a unit
--- with no moves left or a missing tech too, and gives no reason for them. The
--- game's real check names the unit the upgrade makes.
+-- The loose check gives no reason for no moves or a missing tech.
 local function GetUpgradeFailure(playerID, unit, results)
 	local chain = GetChain(GameInfo.Units[unit:GetUnitType()].UnitType)
 
@@ -71,8 +65,7 @@ local function GetUpgradeFailure(playerID, unit, results)
 		return "The upgrade goes through " .. Locale.Lookup(step.Name) .. ", which needs " .. prereq .. "."
 	end
 
-	-- The game names the gold and the resources the player lacks and the
-	-- territory the unit must stand in.
+	-- The game names the gold, resources, and territory the player lacks.
 	local reasons = SentientSystems_GetFailureReasons(results, UnitCommandResults.FAILURE_REASONS, " ")
 
 	if reasons == nil then
@@ -84,8 +77,7 @@ local function GetUpgradeFailure(playerID, unit, results)
 	return reasons .. " Upgrading to " .. Locale.Lookup(becomes.Name) .. " costs " .. unit:GetUpgradeCost() .. " gold."
 end
 
--- The panel checks the command loosely first and then for real. A unit that
--- is fortified, asleep, or on alert can still upgrade.
+-- A fortified, asleep, or alert unit can still upgrade.
 SentientSystems_AddUnitAction("upgrade", function(playerID, unit)
 	local canNow, results = UnitManager.CanStartCommand(unit, UnitCommandTypes.UPGRADE, false, true)
 

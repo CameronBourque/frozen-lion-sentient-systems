@@ -6,8 +6,6 @@ local Failed, With = Helpers.Failed, Helpers.With
 
 local ENGINEER = { id = 5898263, type = "UNIT_GREAT_ENGINEER", x = 10, y = 10, moves = 4, greatPerson = "GREAT_PERSON_CLASS_ENGINEER" }
 
--- Returns an environment with the actions loaded into a fake game that has
--- player 0 with the unit.
 local function Load(unit)
 	local env = Game.new()
 

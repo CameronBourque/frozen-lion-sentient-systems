@@ -10,8 +10,6 @@ local INQUISITOR = { id = 3801119, type = "UNIT_INQUISITOR", x = 20, y = 20, mov
 local GURU = { id = 3801117, type = "UNIT_GURU", x = 20, y = 20, moves = 3 }
 local APOSTLE = { id = 3801118, type = "UNIT_APOSTLE", x = 20, y = 20, moves = 4 }
 
--- Returns an environment with the actions loaded into a fake game that has
--- player 0 with the unit.
 local function Load(unit)
 	local env = Game.new()
 

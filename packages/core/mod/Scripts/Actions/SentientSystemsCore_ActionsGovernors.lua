@@ -1,11 +1,7 @@
--- The actions on the Governors panel: appoint, promote, and assign. Needs Rise
--- and Fall. SentientSystemsCore_Actions.lua loads this file. The calls are in
--- docs/findings/actions/governors.md.
+-- Governors, Rise and Fall: docs/design/core/mod/actions/governors.md
 
 SentientSystems_Include("SentientSystemsCore_Governors")
 
--- Returns the player's governors and the row of the governor by its type, or
--- nil and the reason.
 local function FindGovernor(playerID, typeName)
 	local player = SentientSystems_GetPlayer(playerID)
 	local failure = SentientSystems_GetGovernorsClosedReason(player)
@@ -23,7 +19,6 @@ local function FindGovernor(playerID, typeName)
 	return player:GetGovernors(), definition, nil
 end
 
--- Returns the player's appointed governor of the row, or nil and the reason.
 local function FindAppointed(governors, definition)
 	local _, list = governors:GetGovernorList()
 
@@ -36,8 +31,7 @@ local function FindAppointed(governors, definition)
 	return nil, "You haven't appointed " .. definition.GovernorType .. ". Appoint them first."
 end
 
--- Returns why the player can't appoint the governor, or nil. See Refresh in
--- GovernorPanel.lua.
+-- As Refresh in GovernorPanel.lua.
 local function GetAppointFailure(governors, definition)
 	local typeName = definition.GovernorType
 
@@ -70,8 +64,6 @@ local function AppointGovernor(playerID, typeName)
 	return nil
 end
 
--- Returns the row of the governor's promotion by its type, or nil and the
--- reason.
 local function FindPromotion(definition, typeName)
 	for _, row in ipairs(SentientSystems_GetPromotionRows(definition)) do
 		if row.GovernorPromotionType == typeName then
@@ -82,9 +74,7 @@ local function FindPromotion(definition, typeName)
 	return nil, tostring(typeName) .. " isn't a promotion of " .. definition.GovernorType .. ". Use a type from the governors choice."
 end
 
--- Returns the era a promotion waits for, from its row in
--- GameInfo.GovernorPromotionConditions, or nil when the game is in that era or
--- later. A Secret Society's later promotions wait for an era.
+-- A Secret Society's later promotions wait for an era.
 local function GetEraWait(promotion)
 	local current = Game.GetEras():GetCurrentEra()
 
@@ -101,10 +91,7 @@ local function GetEraWait(promotion)
 	return nil
 end
 
--- Returns why the governor can't earn the promotion now, or nil. The game's
--- CanPromoteGovernor is false both without a title and while no promotion can
--- be earned, so the action counts the titles itself. See Refresh in
--- GovernorPanel.lua, and CreatePromotionTree in GovernorDetailsPanel.lua.
+-- CanPromoteGovernor can't tell no title from none earnable.
 local function GetPromoteFailure(governors, governor, definition, promotion)
 	local typeName, promotionType = definition.GovernorType, promotion.GovernorPromotionType
 
@@ -157,8 +144,7 @@ local function PromoteGovernor(playerID, typeName, promotionType)
 	return nil
 end
 
--- Returns why the governor can't be assigned to any city, or nil. See Refresh
--- in GovernorPanel.lua.
+-- As Refresh in GovernorPanel.lua.
 local function GetAssignableFailure(governor, definition)
 	if SentientSystems_IsCannotAssign(definition) then
 		return definition.GovernorType .. " can't be assigned to a city."
@@ -171,8 +157,7 @@ local function GetAssignableFailure(governor, definition)
 	return nil
 end
 
--- Returns the city the chooser offers the governor, by its owner and ID, or nil
--- and the reason. See RefreshBottomPanel in GovernorAssignmentChooser.lua.
+-- As RefreshBottomPanel in GovernorAssignmentChooser.lua.
 local function FindTarget(player, governors, governor, definition, owner, cityID)
 	local current = governor:GetAssignedCity()
 
@@ -224,20 +209,14 @@ local function AssignGovernor(playerID, typeName, owner, cityID)
 	return nil
 end
 
--- Appoints the governor with a title and returns the result as JSON. The
--- governor is a type from the governors choice, such as GOVERNOR_THE_EDUCATOR.
 function SentientSystems_AppointGovernor(playerID, governor)
 	return SentientSystems_RunAction("AppointGovernor", AppointGovernor, playerID, governor)
 end
 
--- Gives the appointed governor the promotion with a title and returns the
--- result as JSON. The promotion is a type from the governors choice.
 function SentientSystems_PromoteGovernor(playerID, governor, promotion)
 	return SentientSystems_RunAction("PromoteGovernor", PromoteGovernor, playerID, governor, promotion)
 end
 
--- Sends the appointed governor to a city, by its owner and ID, and returns the
--- result as JSON. The city is one from the governors choice.
 function SentientSystems_AssignGovernor(playerID, governor, owner, cityID)
 	return SentientSystems_RunAction("AssignGovernor", AssignGovernor, playerID, governor, owner, cityID)
 end

@@ -1,13 +1,9 @@
--- The spy actions: a mission, a trip to another city, and an escape route.
--- Uses the lists of the spy missions choice and the escape screen's routes. The
--- calls are in docs/findings/actions/spies.md.
+-- Spies: docs/design/core/mod/actions/units.md
 
 SentientSystems_Include("SentientSystemsCore_ChoicesSpyMissions")
 SentientSystems_Include("SentientSystemsCore_Espionage")
 
--- Returns the player's spy, or the reason it can't act. A spy takes orders
--- only when it is ready to move and awake, as the chooser opens only then. See
--- GoToProperInterfaceMode in EspionageChooser.lua.
+-- As GoToProperInterfaceMode: only a ready, awake spy takes orders.
 local function FindReadySpy(playerID, unitID)
 	local spy, failure = SentientSystems_FindUnit(playerID, unitID)
 
@@ -30,8 +26,6 @@ local function FindReadySpy(playerID, unitID)
 	return spy, nil
 end
 
--- Returns a field of the missions, once each and joined, for the reason a
--- mission or a district isn't one of them.
 local function ListField(missions, field)
 	local values = {}
 	local seen = {}
@@ -46,8 +40,7 @@ local function ListField(missions, field)
 	return #values > 0 and table.concat(values, ", ") or "none"
 end
 
--- Returns the mission in the list that has the type and, when given, the
--- district. A mission that targets several districts has an entry for each.
+-- A mission that targets several districts has an entry for each.
 local function FindMission(missions, missionType, districtType)
 	for _, mission in ipairs(missions) do
 		if mission.type == missionType and (districtType == nil or mission.district == districtType) then
@@ -58,8 +51,6 @@ local function FindMission(missions, missionType, districtType)
 	return nil
 end
 
--- Returns the reason a mission can't start, or nil. missions is what the spy
--- can start in its city, and a mission the game refuses carries its reasons.
 local function GetMissionFailure(missions, missionType, districtType)
 	local mission = FindMission(missions, missionType, districtType)
 
@@ -78,8 +69,7 @@ local function GetMissionFailure(missions, missionType, districtType)
 	return nil
 end
 
--- Returns the district of the city by its type. The caller has checked that the
--- city has it, because the district came from the spy's missions.
+-- The district came from the spy's missions, so the city has it.
 local function FindDistrictByType(city, districtType)
 	for _, district in city:GetDistricts():Members() do
 		if GameInfo.Districts[district:GetType()].DistrictType == districtType then
@@ -88,9 +78,7 @@ local function FindDistrictByType(city, districtType)
 	end
 end
 
--- Returns the operation row of the spy mission and whether it is a counterspy
--- mission, or nil and the reason. A counterspy mission needs the district to
--- guard. missions is what the spy can start in its city.
+-- A counterspy mission needs the district to guard.
 local function FindSpyOperation(missions, mission, district)
 	local operation = GameInfo.UnitOperations[tostring(mission)]
 	local counterspy = operation ~= nil and operation.OperationType == "UNITOPERATION_SPY_COUNTERSPY"
@@ -106,8 +94,7 @@ local function FindSpyOperation(missions, mission, district)
 	return operation, counterspy, nil
 end
 
--- Requests the mission. A counterspy mission targets the district's tile, and
--- the others take no target.
+-- Only a counterspy mission takes a target, the district's tile.
 local function StartMission(spy, city, operation, counterspy, district)
 	if not counterspy then
 		UnitManager.RequestOperation(spy, operation.Hash)
@@ -153,18 +140,10 @@ local function SpyMission(playerID, unitID, mission, district)
 	return StartMission(spy, city, operation, counterspy, district)
 end
 
--- Starts a mission in the city the spy stands in, and returns the result as
--- JSON. mission is the type of a mission from the spy missions choice, such as
--- a counterspy or a siphon. A counterspy mission also takes the district to
--- guard. The game starts the other missions with no target, as the mission
--- briefing does, so a district isn't needed. An ok result means the mission has
--- begun, not that it has finished.
 function SentientSystems_SpyMission(playerID, unitID, mission, district)
 	return SentientSystems_RunAction("SpyMission", SpyMission, playerID, unitID, mission, district)
 end
 
--- Returns why the spy can't travel to the city, or nil. It must be free to
--- travel, not already there, and the city must be one of its destinations.
 local function GetTravelFailure(player, spy, city, name)
 	if not SentientSystems_CanSpyTravel(spy) then
 		return "The game won't send the spy to another city now."
@@ -213,15 +192,11 @@ local function SpyTravel(playerID, unitID, ownerID, cityID)
 	return SentientSystems_RequestUnitOperation(spy, UnitOperationTypes.SPY_TRAVEL_NEW_CITY, params, "The game won't send the spy to " .. name .. ".", Map.GetPlot(city:GetX(), city:GetY()))
 end
 
--- Sends the spy to a city of the spy missions choice, named by its owner and
--- its ID, and returns the result as JSON. An ok result means the spy has set
--- out, not that it has arrived.
 function SentientSystems_SpyTravel(playerID, unitID, ownerID, cityID)
 	return SentientSystems_RunAction("SpyTravel", SpyTravel, playerID, unitID, ownerID, cityID)
 end
 
--- Returns why the escaping spy can't take the route, or nil. This follows the
--- escape screen's buttons, which turn off a route the city has no district for.
+-- As the escape screen's buttons, off for a district the city lacks.
 local function GetEscapeRouteFailure(escape, route)
 	if escape == nil then
 		return "You have no spy escaping. The spies choice lists one when a spy is caught."
@@ -250,7 +225,7 @@ local function ChooseEscapeRoute(playerID, route)
 		return failure
 	end
 
-	-- Each button of the escape screen sends its district. See OnButton1.
+	-- Each button of the escape screen sends its district, as OnButton1.
 	local params = { [PlayerOperations.PARAM_DISTRICT_TYPE] = GameInfo.Districts[route].Index }
 
 	UI.RequestPlayerOperation(playerID, PlayerOperations.SET_ESCAPE_ROUTE, params)
@@ -258,8 +233,6 @@ local function ChooseEscapeRoute(playerID, route)
 	return nil
 end
 
--- Chooses the escaping spy's route, the type of one of its routes in the spies
--- choice, and returns the result as JSON.
 function SentientSystems_ChooseEscapeRoute(playerID, route)
 	return SentientSystems_RunAction("ChooseEscapeRoute", ChooseEscapeRoute, playerID, route)
 end

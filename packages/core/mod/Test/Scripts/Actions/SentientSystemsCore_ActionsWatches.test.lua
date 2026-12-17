@@ -7,8 +7,6 @@ local With = Helpers.With
 local SCOUT = { id = 196608, type = "UNIT_SCOUT", x = 10, y = 10, moves = 3, paths = { { x = 11, y = 10 } } }
 local ROME = { id = 65536, name = "LOC_CITY_NAME_ROME", x = 10, y = 10, population = 1 }
 
--- Returns an environment with the state and the actions loaded into a fake
--- game where player 0 has the units and the cities.
 local function Load(units, cities)
 	local env = Game.new()
 

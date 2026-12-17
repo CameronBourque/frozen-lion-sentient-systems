@@ -1,9 +1,6 @@
--- The formation orders: a corps, an army, and a stack of units. The units file
--- loads this file. The calls are in docs/findings/actions/.
+-- Formations: docs/design/core/mod/actions/units.md
 
--- The orders that join the unit with another, by action name. noun and where
--- finish the reasons, and the corps and the army need moves and a military
--- unit.
+-- A corps and an army need moves and a military unit.
 local JOINS = {
 	form_corps = {
 		command = "FORM_CORPS",
@@ -27,15 +24,12 @@ local JOINS = {
 	},
 }
 
--- Returns the units the command can join the unit with, as the game lists them,
--- each with a player and an ID.
 local function GetPartners(unit, command)
 	local targets = UnitManager.GetCommandTargets(unit, command)
 
 	return targets and targets[UnitCommandResults.UNITS] or {}
 end
 
--- Returns the partners as text, each a name with its ID.
 local function DescribePartners(partners)
 	local texts = {}
 
@@ -48,8 +42,7 @@ local function DescribePartners(partners)
 	return table.concat(texts, ", ")
 end
 
--- Returns why the unit can't join with the unit, or nil when the game gives
--- no more. The game gives no reasons for these commands, so each is checked.
+-- The game gives no reasons for these commands, so each is checked.
 local function GetJoinFailure(playerID, unit, action, otherID)
 	local join = JOINS[action]
 	local civic = GameInfo.UnitCommands[join.row].PrereqCivic
@@ -83,9 +76,7 @@ local function GetJoinFailure(playerID, unit, action, otherID)
 	return lead .. " The units that can are " .. DescribePartners(partners) .. "."
 end
 
--- Requests the command with the other unit, or returns why it can't start.
--- The UI asks for the other unit's player and ID, and checks the command with
--- them first.
+-- The UI checks the command with the other unit's player and ID first.
 local function Join(playerID, unit, action, otherID)
 	local command = UnitCommandTypes[JOINS[action].command]
 

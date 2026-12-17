@@ -7,8 +7,7 @@ local Failed, With = Helpers.Failed, Helpers.With
 -- A knight at (20, 20) with a melee strength, an attack left, and moves.
 local KNIGHT = { id = 6160397, type = "UNIT_KNIGHT", x = 20, y = 20, moves = 2, combat = 50, attacks = 1, paths = { { x = 21, y = 20 } } }
 
--- A crossbowman that is stronger at range, with two tiles in range, and a
--- target on one.
+-- Stronger at range, with two tiles in range and a target on one.
 local CROSSBOW = {
 	id = 4456460,
 	type = "UNIT_CROSSBOWMAN",
@@ -21,8 +20,6 @@ local CROSSBOW = {
 	targets = { { x = 22, y = 20, target = true }, { x = 21, y = 20, target = false } },
 }
 
--- Returns an environment with the actions loaded into a fake game that has
--- player 0 with the unit, who sees the tiles, and player 4 with the units.
 local function Load(unit, visible, rivals, cities)
 	local env = Game.new()
 	local world = { players = { [0] = { units = { unit }, visible = visible or { { 21, 20 }, { 22, 20 } } } } }
@@ -41,8 +38,7 @@ local function Rival(x, y, changes)
 	return With({ id = 1, type = "UNIT_BUILDER", x = x, y = y }, changes or {})
 end
 
--- A ship with a ranged strength, a target in range at (22, 20), and a land tile
--- at (21, 20) that it can raid.
+-- A target in range at (22, 20), and a raidable land tile at (21, 20).
 local SUBMARINE = With(CROSSBOW, { id = 16056482, type = "UNIT_NUCLEAR_SUBMARINE", domain = "DOMAIN_SEA", combat = 80, ranged = 85, raidTiles = { { x = 21, y = 20 } } })
 
 -- A ship that is stronger in melee, with the same land tile to raid.

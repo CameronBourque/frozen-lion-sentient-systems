@@ -13,8 +13,6 @@ local CITY = {
 	attackTargets = { { x = 22, y = 20, target = true }, { x = 21, y = 20, target = false } },
 }
 
--- Returns an environment with the actions loaded into a fake game that has
--- player 0 with the city, who sees the given tiles.
 local function Load(city, visible)
 	local env = Game.new()
 
@@ -59,8 +57,7 @@ describe("SentientSystems_CityAttack", function()
 	end)
 end)
 
--- A city with production options: a unit, a building, a wonder, a district, a
--- project, a unit the city can't produce yet, and one the panel hides.
+-- One of each item kind, one not yet producible, and one the panel hides.
 local PRODUCER = {
 	id = 65536,
 	name = "LOC_CITY_NAME_BIBRAX",
@@ -213,8 +210,7 @@ describe("SentientSystems_SetProduction", function()
 	end)
 end)
 
--- A city that can buy a unit, a building, and a district with gold, and a
--- missionary with faith, with one item for each way a purchase fails.
+-- One item for each way a purchase fails.
 local BUYER = {
 	id = 65536,
 	name = "LOC_CITY_NAME_BIBRAX",
@@ -311,8 +307,7 @@ describe("SentientSystems_Purchase", function()
 	end)
 end)
 
--- Loads the actions for player 0 with the given gold and a city that can buy a
--- tile for 30 gold and one for 45.
+-- Tiles to buy for 30 and 45 gold.
 local function LoadWithTiles(gold, city)
 	local env = Game.new()
 

@@ -1,14 +1,9 @@
--- The city actions. SentientSystemsCore_Actions.lua loads this file. The calls
--- are in docs/findings/actions/.
+-- City actions: docs/design/core/mod/actions/cities.md
 
 SentientSystems_Include("SentientSystemsCore_Placement")
 SentientSystems_Include("SentientSystemsCore_ChoicesPurchases")
 
--- Returns what the type names: the table of its row, the key of the operation
--- parameter that carries its hash, and whether it needs a tile. nil when the
--- type is no unit, building, district, wonder, or project. A wonder is a
--- building row, so its row says so. See BuildUnit, BuildBuilding, ZoneDistrict,
--- and AdvanceProject in ProductionPanel.lua.
+-- As BuildUnit, BuildBuilding, ZoneDistrict, AdvanceProject in ProductionPanel.
 local function FindProductionItem(item)
 	if type(item) ~= "string" then
 		return nil
@@ -41,14 +36,11 @@ local function FindProductionItem(item)
 	return nil
 end
 
--- Returns the reason the item is none of the types FindProductionItem knows.
--- choice names the choice whose options the item comes from.
 local function GetNotItemReason(item, choice)
 	return tostring(item) .. " isn't a unit, building, district, wonder, or project. Use the type of an option of the " .. choice .. " choice."
 end
 
--- Returns what CanProduce takes for the item: a standard formation of a unit,
--- or the hash of any other row.
+-- CanProduce takes a unit's standard formation, or another row's hash.
 local function GetCheckParams(row, key)
 	if key == CityOperationTypes.PARAM_UNIT_TYPE then
 		return { UnitType = row.Hash, MilitaryFormationType = MilitaryFormationTypes.STANDARD_MILITARY_FORMATION }
@@ -57,7 +49,6 @@ local function GetCheckParams(row, key)
 	return row.Hash
 end
 
--- Returns "<start> now" with the reasons after a colon, or without them.
 local function WithReasons(start, reasons)
 	if #reasons == 0 then
 		return start .. " now."
@@ -66,8 +57,6 @@ local function WithReasons(start, reasons)
 	return start .. " now: " .. table.concat(reasons, "; ")
 end
 
--- Returns why the city can't produce the item, from the game's full check and
--- its reasons when it gives some, or nil when it can.
 local function GetProduceFailure(buildQueue, checkParams, item)
 	local canProduce, results = buildQueue:CanProduce(checkParams, false, true)
 
@@ -78,10 +67,7 @@ local function GetProduceFailure(buildQueue, checkParams, item)
 	return WithReasons("This city can't produce " .. item, SentientSystems_GetFailureReasons(results, CityCommandResults.FAILURE_REASONS))
 end
 
--- Adds the tile at x and y to the build parameters, or returns why it is no
--- place for the district or the wonder. The city must own the tile, and the
--- item must be able to go there now. Tiles to buy get their own reason. See
--- SentientSystems_GetPlacement.
+-- Tiles to buy get their own reason, as SentientSystems_GetPlacement says.
 local function SetPlacementTile(parameters, city, row, key, item, x, y)
 	if x == nil or y == nil then
 		return item .. " goes on a tile. Give x and y, from the placement call."
@@ -110,9 +96,7 @@ local function SetPlacementTile(parameters, city, row, key, item, x, y)
 	return "(" .. x .. ", " .. y .. ") isn't a tile where " .. item .. " can go. Use a tile from the placement call."
 end
 
--- Returns whether the production panel would ask for a tile: the item needs
--- one, and the city hasn't placed it or built it. See BuildBuilding and
--- ZoneDistrict in ProductionPanel.lua.
+-- As BuildBuilding and ZoneDistrict in ProductionPanel.lua.
 local function NeedsTile(city, row, needsPlacement)
 	if not needsPlacement or city:GetBuildQueue():HasBeenPlaced(row.Hash) then
 		return false
@@ -121,15 +105,10 @@ local function NeedsTile(city, row, needsPlacement)
 	return not city:GetBuildings():HasBuilding(row.Hash)
 end
 
--- The most items the production queue holds after the current one. See
--- MAX_QUEUE_SIZE in ProductionHelper.lua.
+-- As MAX_QUEUE_SIZE in ProductionHelper.lua.
 local MAX_QUEUE_SIZE = 7
 
--- Sets where the build goes in the queue and returns why it can't, or nil. The
--- panel replaces the current item at position 0 when its queue is closed, and
--- adds to the end when it is open. It replaces the last item when the queue is
--- full, which the action refuses instead. See GetBuildInsertMode in
--- ProductionPanel.lua.
+-- As GetBuildInsertMode, but a full queue is refused, not overwritten.
 local function SetInsertMode(parameters, buildQueue, append)
 	if not append then
 		parameters[CityOperationTypes.PARAM_INSERT_MODE] = CityOperationTypes.VALUE_REPLACE_AT
@@ -147,8 +126,6 @@ local function SetInsertMode(parameters, buildQueue, append)
 	return nil
 end
 
--- Requests the build, or returns why the game won't start it, with the full
--- check's reasons when it gives some.
 local function StartBuild(city, parameters, buildQueue, checkParams, item)
 	if not CityManager.CanStartOperation(city, CityOperationTypes.BUILD, parameters, true) then
 		return GetProduceFailure(buildQueue, checkParams, item) or "The game won't start " .. item .. " in this city."
@@ -188,8 +165,7 @@ local function SetProduction(playerID, cityID, item, x, y, append)
 		return failure
 	end
 
-	-- CanProduce refuses a district or a wonder for want of a tile, which the
-	-- tile check explains better, so only the other items are asked.
+	-- The tile check explains a missing tile better than CanProduce.
 	if NeedsTile(city, row, needsPlacement) then
 		failure = SetPlacementTile(parameters, city, row, key, item, x, y)
 	else
@@ -202,24 +178,15 @@ local function SetProduction(playerID, cityID, item, x, y, append)
 
 	failure = StartBuild(city, parameters, buildQueue, checkParams, item)
 
-	-- Setting the item and queuing it both fire it. Setting also fires
-	-- CityProductionChanged, which queuing doesn't.
+	-- Both fire it; only setting fires CityProductionChanged.
 	return SentientSystems_Watched(failure, SentientSystems_WatchCity(playerID, cityID, "CityProductionQueueChanged"))
 end
 
--- Replaces what the city is producing with the item, or adds the item to the
--- end of its queue when append is true, and returns the result as JSON. The
--- item is the type of an option of the production choice, such as UNIT_WARRIOR.
--- A district or a wonder also takes the tile, x and y, from the city's
--- placement tiles, unless the city has placed it already. See
--- ConfirmPlaceDistrict and ConfirmPlaceWonder in
--- StrategicView_MapPlacement.lua.
+-- As ConfirmPlaceDistrict and ConfirmPlaceWonder in the placement view.
 function SentientSystems_SetProduction(playerID, cityID, item, x, y, append)
 	return SentientSystems_RunAction("SetProduction", SetProduction, playerID, cityID, item, x, y, append)
 end
 
--- Returns the purchase command's parameters for a unit or a building bought
--- with the yield, or nil and why the item can't be bought this way.
 local function GetPurchaseParams(purchase, row, key, item)
 	local params = { [CityCommandTypes.PARAM_YIELD_TYPE] = GameInfo.Yields[purchase.yield].Index }
 
@@ -235,9 +202,7 @@ local function GetPurchaseParams(purchase, row, key, item)
 	return params, nil
 end
 
--- Returns why the city can't buy the item now, or nil. The game's full check
--- gives its reasons, and the panel's text is added when the player can't
--- afford it.
+-- The panel's text is added when the player can't afford it.
 local function GetBuyFailure(city, params, canAfford, purchase, item, yield)
 	local canStart, results = CityManager.CanStartCommand(city, CityCommandTypes.PURCHASE, false, params, true)
 
@@ -299,18 +264,11 @@ local function Purchase(playerID, cityID, item, yield)
 	return SentientSystems_Watched(nil, SentientSystems_WatchCity(playerID, cityID, "CityMadePurchase", true))
 end
 
--- Buys a unit or a building in the city with gold or faith, and returns the
--- result as JSON.
--- The item is the type of an option of the purchases choice, such as
--- UNIT_BUILDER, and the yield is its key, gold or faith. A unit is a standard
--- unit, not a corps or an army. The game gives no reason when the player can't
--- afford an item, so the panel's text is added, as the choice does. See
--- PurchaseUnit and PurchaseBuilding in ProductionPanel.lua.
+-- As PurchaseUnit and PurchaseBuilding; the game gives no afford reason.
 function SentientSystems_Purchase(playerID, cityID, item, yield)
 	return SentientSystems_RunAction("Purchase", Purchase, playerID, cityID, item, yield)
 end
 
--- Returns the plot index of the tile the city can buy at x and y, or nil.
 local function FindPurchasableTile(city, x, y)
 	for _, plotIndex in ipairs(SentientSystems_GetPurchasablePlots(city)) do
 		local plot = Map.GetPlotByIndex(plotIndex)
@@ -323,8 +281,6 @@ local function FindPurchasableTile(city, x, y)
 	return nil
 end
 
--- Returns the lens's tooltip when the player's gold falls short of the tile's
--- cost, or nil when it covers it.
 local function GetTileCostFailure(player, city, plotIndex)
 	local cost = city:GetGold():GetPlotPurchaseCost(plotIndex)
 	local gold = player:GetTreasury():GetGoldBalance()
@@ -336,7 +292,6 @@ local function GetTileCostFailure(player, city, plotIndex)
 	return nil
 end
 
--- Requests the city command when the game allows it, or returns the refusal.
 local function RequestCityCommand(city, command, params, refusal)
 	if not CityManager.CanStartCommand(city, command, params) then
 		return refusal
@@ -381,15 +336,11 @@ local function PurchaseTile(playerID, cityID, x, y)
 	return SentientSystems_Watched(failure, SentientSystems_WatchCity(playerID, cityID))
 end
 
--- Buys the tile at x and y for the city with gold, and returns the result as
--- JSON. The tile is one of the tiles of the purchases choice. The game gives no
--- reason when the player can't afford it, so the lens's tooltip is the reason,
--- as the choice has it. See OnClickPurchasePlot in PlotInfo.lua.
+-- As OnClickPurchasePlot in PlotInfo.lua, with the lens's tooltip.
 function SentientSystems_PurchaseTile(playerID, cityID, x, y)
 	return SentientSystems_RunAction("PurchaseTile", PurchaseTile, playerID, cityID, x, y)
 end
 
--- Returns the tiles the city's shot can hit.
 local function GetCityTargetTiles(city)
 	local R = CityCommandResults
 
@@ -420,8 +371,7 @@ local function CityAttack(playerID, cityID, x, y)
 	return SentientSystems_Watched(failure, SentientSystems_WatchCity(playerID, cityID))
 end
 
--- Orders a city to shoot at a tile in its range, and returns the result as
--- JSON. A city's shot is a city command, and the UI shows no war dialog for it.
+-- A city's shot is a city command, and the UI shows no war dialog for it.
 function SentientSystems_CityAttack(playerID, cityID, x, y)
 	return SentientSystems_RunAction("CityAttack", CityAttack, playerID, cityID, x, y)
 end

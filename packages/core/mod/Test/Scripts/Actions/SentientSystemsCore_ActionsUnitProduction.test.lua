@@ -8,8 +8,7 @@ local ENGINEER = { id = 7405612, type = "UNIT_MILITARY_ENGINEER", x = 20, y = 20
 local FLOOD_BARRIER = { type = "BUILDING_FLOOD_BARRIER", turns = 3, cost = 40, progress = 0 }
 local AQUEDUCT = { type = "DISTRICT_AQUEDUCT", plot = { x = 21, y = 20 } }
 
--- Runs the action for the unit in a fake game where player 0 has the unit and,
--- when producing is given, a city on the unit's tile producing it.
+-- With producing, a city on the unit's tile produces it.
 local function Run(unit, producing)
 	local env = Game.new()
 	local player = { units = { unit } }

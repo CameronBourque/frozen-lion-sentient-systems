@@ -12,8 +12,6 @@ local OPEN_BORDERS = {
 	},
 }
 
--- Returns an environment with the actions loaded, where player 0 has the
--- proposals given, by the ID of the player who made each.
 local function Load(proposals)
 	local env = Game.new()
 
@@ -61,10 +59,6 @@ describe("SentientSystems_RespondToDeal", function()
 	end)
 end)
 
--- Returns an environment with the actions loaded, where player 0 has met
--- players 4, 5, and the city-state 12, and is at war with player 5. diplomacy
--- is player 0's entry for each other player, and proposals the deals put to
--- player 0.
 local function LoadWar(diplomacy, proposals)
 	local env = Game.new()
 
@@ -98,8 +92,6 @@ local SESSION_WORLD = {
 	},
 }
 
--- Returns an environment with the actions loaded, where player 4 has session 7
--- open with player 0, and player 5 session 8. data replaces player 0's data.
 local function LoadSessions(data)
 	local env = Game.new()
 	local world = { players = { [0] = data or { sessions = { [4] = { id = 7 }, [5] = { id = 8 } } }, [4] = {}, [5] = {} } }
@@ -294,10 +286,6 @@ describe("SentientSystems_DeclareWar", function()
 	end)
 end)
 
--- Returns an environment with the actions loaded, where player 0 has met
--- players 4, 5, and the city-state 12, and is at war with 4 and 12. diplomacy
--- is player 0's entry for each other player, and proposals the deals put to
--- player 0.
 local function LoadPeace(diplomacy, proposals)
 	local env = Game.new()
 

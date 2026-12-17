@@ -1,12 +1,8 @@
--- The actions on the Great People screen: recruit, pass, and patronize.
--- SentientSystemsCore_Actions.lua loads this file. The calls are in
--- docs/findings/actions/great-people.md.
+-- Great people: docs/design/core/mod/actions/great-people.md
 
 SentientSystems_Include("SentientSystemsCore_GreatPeople")
 
--- Recruit and pass, each with the capability that shows its button, the
--- game's check, and the request it sends. See AddRecruit in
--- GreatPeoplePopup.lua, OnRecruitButtonClick, and OnRejectButtonClick.
+-- As AddRecruit, OnRecruitButtonClick, and OnRejectButtonClick.
 local CLAIMS = {
 	recruit = {
 		name = "recruit",
@@ -26,9 +22,7 @@ local CLAIMS = {
 	},
 }
 
--- Returns the timeline entry of the great person by type, or nil and the
--- reason. The timeline lists the great person on offer in each class. See
--- PopulateData in GreatPeoplePopup.lua.
+-- As PopulateData in GreatPeoplePopup.lua.
 local function FindOffer(greatPeople, typeName)
 	local row = type(typeName) == "string" and GameInfo.GreatPersonIndividuals[typeName] or nil
 
@@ -45,8 +39,7 @@ local function FindOffer(greatPeople, typeName)
 	return nil, typeName .. " isn't on offer. Use a type from the great people state."
 end
 
--- Returns why the player can't claim the great person, as the screen's Cannot
--- Recruit text gives it, or nil. See GetEarnConditionsText.
+-- As GetEarnConditionsText.
 local function GetCantEarnFailure(greatPeople, playerID, entry)
 	local text = SentientSystems_CleanText(greatPeople:GetEarnConditionsText(playerID, entry.Individual))
 
@@ -57,7 +50,6 @@ local function GetCantEarnFailure(greatPeople, playerID, entry)
 	return "You can't claim " .. GameInfo.GreatPersonIndividuals[entry.Individual].GreatPersonIndividualType .. ". " .. text
 end
 
--- Returns why the player can't recruit or pass the great person, or nil.
 local function GetClaimFailure(claim, greatPeople, playerID, entry)
 	if not GameCapabilities.HasCapability(claim.capability) then
 		return "This game doesn't let players " .. claim.name .. " great people."
@@ -94,7 +86,6 @@ local function ClaimGreatPerson(playerID, claimName, typeName)
 	return nil
 end
 
--- Returns the patronage yield by its key, gold or faith, or nil and the reason.
 local function FindPatronageYield(key)
 	for _, entry in ipairs(SENTIENTSYSTEMS_PATRONAGE) do
 		if entry.key == key then
@@ -105,9 +96,7 @@ local function FindPatronageYield(key)
 	return nil, "Patronize with gold or faith, not " .. tostring(key) .. "."
 end
 
--- Returns why the player can't patronize the great person with the yield, or
--- nil. The screen shows a patronage button only while the player can neither
--- recruit nor pass, and turns both off while the World Congress is in session.
+-- Only while neither recruit nor pass is possible, and not in session.
 local function GetPatronageFailure(greatPeople, playerID, entry, yield)
 	local typeName = GameInfo.GreatPersonIndividuals[entry.Individual].GreatPersonIndividualType
 
@@ -165,21 +154,14 @@ local function PatronizeGreatPerson(playerID, typeName, key)
 	return nil
 end
 
--- Recruits the great person with the player's points and returns the result as
--- JSON. The great person is a type from the greatPeople choice, such as
--- GREAT_PERSON_INDIVIDUAL_ARYABHATA.
 function SentientSystems_RecruitGreatPerson(playerID, greatPerson)
 	return SentientSystems_RunAction("RecruitGreatPerson", ClaimGreatPerson, playerID, "recruit", greatPerson)
 end
 
--- Passes on the great person, as RecruitGreatPerson takes them, and returns the
--- result as JSON.
 function SentientSystems_PassGreatPerson(playerID, greatPerson)
 	return SentientSystems_RunAction("PassGreatPerson", ClaimGreatPerson, playerID, "pass", greatPerson)
 end
 
--- Recruits the great person with gold or faith, the yield, and returns the
--- result as JSON. The great person is a type from the great people state.
 function SentientSystems_PatronizeGreatPerson(playerID, greatPerson, yield)
 	return SentientSystems_RunAction("PatronizeGreatPerson", PatronizeGreatPerson, playerID, greatPerson, yield)
 end

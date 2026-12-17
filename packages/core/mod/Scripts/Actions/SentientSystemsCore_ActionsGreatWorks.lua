@@ -1,10 +1,7 @@
--- The great work move action on the Great Works screen.
--- SentientSystemsCore_Actions.lua loads this file. The call is in
--- docs/findings/actions/great-works.md.
+-- Great works: docs/design/core/mod/actions/great-works.md
 
 SentientSystems_Include("SentientSystemsCore_GreatWorks")
 
--- Returns the slot of the city's building with the number, or nil.
 local function FindSlot(slots, cityID, buildingType, slot)
 	for _, entry in ipairs(slots) do
 		if entry.city.id == cityID and entry.building == buildingType and entry.slot == slot then
@@ -25,8 +22,7 @@ local function MoveGreatWork(playerID, workIndex, cityID, buildingType, slot)
 		return failure
 	end
 
-	-- The screen names the cities and buildings of both slots, and the slot of
-	-- the destination. See MoveGreatWork.
+	-- As MoveGreatWork: both slots' cities and buildings, and the slot.
 	UI.RequestPlayerOperation(playerID, PlayerOperations.MOVE_GREAT_WORK, {
 		[PlayerOperations.PARAM_PLAYER_ONE] = playerID,
 		[PlayerOperations.PARAM_CITY_SRC] = source.city.id,
@@ -40,9 +36,7 @@ local function MoveGreatWork(playerID, workIndex, cityID, buildingType, slot)
 	return nil
 end
 
--- Moves the great work with the game's index to a slot of the great works
--- state, given by its city ID, building type, and slot number, and returns the
--- result as JSON. A filled slot swaps the two works.
+-- A filled slot swaps the two works.
 function SentientSystems_MoveGreatWork(playerID, workIndex, city, building, slot)
 	return SentientSystems_RunAction("MoveGreatWork", MoveGreatWork, playerID, workIndex, city, building, slot)
 end

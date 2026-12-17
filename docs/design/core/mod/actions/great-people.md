@@ -8,7 +8,7 @@ How the core mod runs the actions on the Great People screen: recruit, pass, and
 
 The great person is a `type` from the `greatPeople` choice, such as `GREAT_PERSON_INDIVIDUAL_ARYABHATA`.
 
-Both are one-line wrappers around one action, `ClaimGreatPerson`, which reads the capability, the game's check, and the request from its `CLAIMS` table.
+Both are one-line wrappers around one shared action, which reads the capability, the game's check, and the request from one table.
 
 The game takes a request the screen wouldn't offer, so the action checks first. See [great-people-screen.md](../../../../findings/actions/great-people-screen.md).
 

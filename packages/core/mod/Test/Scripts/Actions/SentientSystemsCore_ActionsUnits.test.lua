@@ -6,8 +6,6 @@ local Failed, With = Helpers.Failed, Helpers.With
 
 local SCOUT = { id = 196608, type = "UNIT_SCOUT", x = 10, y = 10, moves = 3, paths = { { x = 11, y = 10 }, { x = 40, y = 40 } } }
 
--- Returns an environment with the actions loaded into a fake game that has
--- player 0 with the unit, who sees the given tiles.
 local function Load(unit, visible)
 	local env = Game.new()
 

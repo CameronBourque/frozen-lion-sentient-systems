@@ -8,8 +8,6 @@ local KNIGHT = { id = 7405612, type = "UNIT_KNIGHT", x = 20, y = 20, moves = 4 }
 local OTHER = { id = 7405613, type = "UNIT_KNIGHT", x = 21, y = 20, moves = 4 }
 local BUILDER = { id = 7405614, type = "UNIT_BUILDER", x = 20, y = 20, moves = 2, formationClass = "FORMATION_CLASS_CIVILIAN" }
 
--- Returns an environment with the actions loaded into a fake game that has the
--- units for player 0 and the civics player 0 has researched.
 local function Load(units, researched)
 	local env = Game.new()
 	local civics = {}

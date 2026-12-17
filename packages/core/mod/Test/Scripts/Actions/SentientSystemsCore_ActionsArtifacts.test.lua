@@ -8,9 +8,6 @@ local BATTLE = { index = 9, type = 3, acting = 0, target = 62, era = "ERA_INDUST
 local VILLAGE = { index = 32, type = 1, acting = 0, era = "ERA_ANCIENT" }
 local NO_ARTIFACT = "You have no artifact to choose. The artifacts choice lists one once an archaeologist digs."
 
--- Returns an environment with the actions loaded, where player 0 has an
--- archaeologist digging the artifact given and the blockers given, the artifact
--- blocker when missing.
 local function Load(artifact, blockers)
 	local env = Game.new()
 	local archaeologist = artifact and { id = 2686995, name = "LOC_UNIT_NAME_REMO", x = 48, y = 25, artifact = artifact }

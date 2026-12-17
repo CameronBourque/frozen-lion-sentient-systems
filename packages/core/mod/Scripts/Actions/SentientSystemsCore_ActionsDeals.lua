@@ -1,13 +1,9 @@
--- The deal, session, and war actions of the diplomacy screens.
--- SentientSystemsCore_Actions.lua loads this file. The calls are in
--- docs/findings/actions/diplomacy.md and ai-sessions.md.
+-- Deals, sessions, and war: docs/design/core/mod/actions/deals.md
 
 SentientSystems_Include("SentientSystemsCore_StateProposals")
 SentientSystems_Include("SentientSystemsCore_StateSessions")
 
--- Accepts the deal as the screen's Accept button does, from the copy the screen
--- makes when the deal arrives. See OnProposeOrAcceptDeal in
--- DiplomacyDealView.lua.
+-- As OnProposeOrAcceptDeal in DiplomacyDealView.lua, from its copy.
 local function AcceptDeal(playerID, otherPlayerID, deal)
 	deal:Validate()
 
@@ -21,10 +17,7 @@ local function AcceptDeal(playerID, otherPlayerID, deal)
 	return nil
 end
 
--- Answers the deal the other player has put to the player, then closes the
--- session, as the leader screen does when the player leaves it. A refusal is
--- the response that the deal screen's Refuse button adds. See OnRefuseDeal in
--- DiplomacyDealView.lua, and ExitConversationMode in DiplomacyActionView.lua.
+-- As OnRefuseDeal and ExitConversationMode in the diplomacy views.
 local function RespondToDeal(playerID, otherPlayerID, accept)
 	SentientSystems_GetPlayer(playerID)
 	SentientSystems_GetPlayer(otherPlayerID)
@@ -50,15 +43,11 @@ local function RespondToDeal(playerID, otherPlayerID, accept)
 	return nil
 end
 
--- Accepts or rejects the deal another player has put to the player, and
--- returns the result as JSON.
 function SentientSystems_RespondToDeal(playerID, otherPlayerID, accept)
 	return SentientSystems_RunAction("RespondToDeal", RespondToDeal, playerID, otherPlayerID, accept)
 end
 
--- The response that the leader screen adds for each option. The goodbye closes
--- the session, and any other key is its own response. See
--- OnSelectConversationDiplomacyStatement in DiplomacyActionView.lua.
+-- As OnSelectConversationDiplomacyStatement in DiplomacyActionView.lua.
 local RESPONSES = {
 	CHOICE_POSITIVE = "POSITIVE",
 	CHOICE_NEGATIVE = "NEGATIVE",
@@ -86,9 +75,7 @@ local function GetOptionKeys(options)
 	return table.concat(keys, ", ")
 end
 
--- Returns why the player can't answer the session with the option, or nil.
--- The checks are those of the sessions section, so they match what the agent
--- read.
+-- The sessions section's checks, so they match what the agent read.
 local function GetSessionFailure(playerID, otherPlayerID, entry, option)
 	local who = "Player " .. otherPlayerID
 
@@ -121,9 +108,7 @@ local function GetSessionFailure(playerID, otherPlayerID, entry, option)
 	return nil
 end
 
--- Answers the leader screen the other player has open with the player, as a
--- click on the option does. A response can lead to another statement in the
--- same session, which the sessions section then lists.
+-- A response can lead to another statement in the same session.
 local function RespondToSession(playerID, otherPlayerID, option)
 	local player = SentientSystems_GetPlayer(playerID)
 
@@ -145,15 +130,11 @@ local function RespondToSession(playerID, otherPlayerID, option)
 	return nil
 end
 
--- Answers the other player's leader screen with an option key from the
--- sessions section, and returns the result as JSON.
 function SentientSystems_RespondToSession(playerID, otherPlayerID, option)
 	return SentientSystems_RunAction("RespondToSession", RespondToSession, playerID, otherPlayerID, option)
 end
 
--- Returns the other player of the session to answer first: the one whose
--- statement the core mod saw, since the others wait behind it, or else the
--- first open one. Returns nil when no session is open.
+-- The one whose statement the mod saw, since the others wait behind it.
 local function FindSessionToAnswer(playerID)
 	for _, statement in pairs(SentientSystems_OpenStatements) do
 		if statement.to == playerID and SentientSystems_GetOpenStatement(playerID, statement.from) ~= nil then
@@ -164,9 +145,7 @@ local function FindSessionToAnswer(playerID)
 	return SentientSystems_FindOpenSession(playerID)
 end
 
--- Returns why the player must answer a leader screen before acting, or nil.
--- The AI turns wait while a session is open, and the end turn would only close
--- the screen. The end turn and every action but the answers check it.
+-- The AI turns wait while a session is open.
 function SentientSystems_GetOpenSessionFailure(playerID)
 	local otherID = FindSessionToAnswer(playerID)
 
@@ -181,17 +160,14 @@ function SentientSystems_GetOpenSessionFailure(playerID)
 	return "Player " .. otherID .. " has a leader screen open with you. Answer it with the session response first."
 end
 
--- Returns whether the player is a city-state, which the war popup and the
--- city-state screen tell apart from a major civ by its level.
+-- The war popup tells a city-state from a major civ by its level.
 local function IsCityState(playerID)
 	local level = PlayerConfigurations[playerID]:GetCivilizationLevelTypeID()
 
 	return level ~= CivilizationLevelTypes.CIVILIZATION_LEVEL_FULL_CIV
 end
 
--- Returns the game's reasons that the leader screen's check gives for the
--- action, or the fallback when the check fails with none, or nil. See
--- DiplomacySupport_RemoveInvalidSelections in DiplomacyStatementSupport.lua.
+-- As DiplomacySupport_RemoveInvalidSelections in its support file.
 local function GetActionFailure(diplomacy, actionType, otherPlayerID, fallback)
 	local valid, results = diplomacy:IsDiplomaticActionValid(actionType, otherPlayerID, true)
 
@@ -202,8 +178,7 @@ local function GetActionFailure(diplomacy, actionType, otherPlayerID, fallback)
 	return SentientSystems_GetFailureReasons(results, "FailureReasons", " ") or fallback
 end
 
--- Returns why the player can't declare a surprise war on the other player, or
--- nil. The game's check gives no reason for a player already at war.
+-- The game's check gives no reason for a player already at war.
 local function GetWarFailure(diplomacy, otherPlayerID)
 	if not diplomacy:HasMet(otherPlayerID) then
 		return "You haven't met player " .. otherPlayerID .. "."
@@ -218,17 +193,13 @@ local function GetWarFailure(diplomacy, otherPlayerID)
 	return GetActionFailure(diplomacy, "DIPLOACTION_DECLARE_SURPRISE_WAR", otherPlayerID, fallback)
 end
 
--- Returns the parameters of a war or peace operation with a city-state.
 local function GetPlayerPairParams(playerID, otherPlayerID)
 	local P = PlayerOperations
 
 	return { [P.PARAM_PLAYER_ONE] = playerID, [P.PARAM_PLAYER_TWO] = otherPlayerID }
 end
 
--- Declares a surprise war as the war popup does: a diplomacy session for a
--- major civ, and a player operation for a city-state. See DeclareWar in
--- DeclareWarPopup.lua. The war takes effect when the request is sent, so the
--- session closes at once, as the leader screen does when the player leaves it.
+-- As DeclareWar in DeclareWarPopup.lua; the session closes at once.
 local function DeclareWar(playerID, otherPlayerID)
 	local player = SentientSystems_GetPlayer(playerID)
 
@@ -250,13 +221,11 @@ local function DeclareWar(playerID, otherPlayerID)
 	return nil
 end
 
--- Declares a surprise war on the other player, and returns the result as JSON.
 function SentientSystems_DeclareWar(playerID, otherPlayerID)
 	return SentientSystems_RunAction("DeclareWar", DeclareWar, playerID, otherPlayerID)
 end
 
--- Returns why the player can't propose peace to the other player, or nil. The
--- city-state screen checks CanMakePeaceWith, and gives no reason from the game.
+-- The city-state screen checks CanMakePeaceWith, with no game reason.
 local function GetPeaceFailure(diplomacy, otherPlayerID)
 	if not diplomacy:HasMet(otherPlayerID) then
 		return "You haven't met player " .. otherPlayerID .. "."
@@ -279,10 +248,7 @@ local function GetPeaceFailure(diplomacy, otherPlayerID)
 	return nil
 end
 
--- Sets the outgoing deal to peace alone, as the leader screen's Make Peace
--- does. Validating the deal adds peace on the other side, and any city that
--- the peace returns. See OnSelectInitialDiplomacyStatement in
--- DiplomacyActionView.lua.
+-- As OnSelectInitialDiplomacyStatement; validating adds the other side.
 local function SetPeaceDeal(playerID, otherPlayerID)
 	DealManager.ClearWorkingDeal(DealDirection.OUTGOING, playerID, otherPlayerID)
 
@@ -294,11 +260,7 @@ local function SetPeaceDeal(playerID, otherPlayerID)
 	deal:Validate()
 end
 
--- Proposes peace as the leader screen does for a major civ, with the deal and
--- the deal screen's Propose, and as the city-state screen does for a
--- city-state. An AI answers after the call, so the result says only that the
--- proposal went out. See ProposeWorkingDeal in DiplomacyDealView.lua and
--- OnChangeWarPeaceStatus in CityStates.lua.
+-- An AI answers after the call, so this says only it went out.
 local function ProposePeace(playerID, otherPlayerID)
 	local player = SentientSystems_GetPlayer(playerID)
 
@@ -324,7 +286,6 @@ local function ProposePeace(playerID, otherPlayerID)
 	return nil
 end
 
--- Proposes peace to the other player, and returns the result as JSON.
 function SentientSystems_ProposePeace(playerID, otherPlayerID)
 	return SentientSystems_RunAction("ProposePeace", ProposePeace, playerID, otherPlayerID)
 end
@@ -337,8 +298,7 @@ local function GetPeaceResult(playerID, otherPlayerID)
 	return nil
 end
 
--- Returns whether the war with the other player has ended, as an action
--- result in JSON. The bridge reads it after a proposal of peace.
+-- The bridge reads it after a proposal of peace.
 function SentientSystems_GetPeaceResult(playerID, otherPlayerID)
 	return SentientSystems_RunAction("GetPeaceResult", GetPeaceResult, playerID, otherPlayerID)
 end

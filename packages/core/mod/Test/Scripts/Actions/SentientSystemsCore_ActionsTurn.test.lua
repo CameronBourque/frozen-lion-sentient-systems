@@ -6,8 +6,6 @@ local Failed = Helpers.Failed
 
 local RESOLVE = "Resolve the blockers first, or pass force to end the turn anyway."
 
--- Returns an environment with the actions loaded, on turn 5, where player 0
--- has the data given.
 local function Load(player)
 	local env = Game.new()
 

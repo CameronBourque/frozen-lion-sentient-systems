@@ -9,9 +9,6 @@ local OWN = { id = 2, name = "Own", x = 13, y = 10, population = 5 }
 local FOREIGN = { minor = { name = "FOREIGN", leader = "LEADER_MINOR_CIV_FOREIGN" }, cities = { { id = 1, name = "Foreign", x = 30, y = 10, population = 5 } } }
 local TRADER = { id = 100, type = "UNIT_TRADER", x = 10, y = 10, trader = true, tradeTo = { { player = 0, id = 2 }, { player = 1, id = 1 } } }
 
--- Returns an environment with the actions loaded into a fake game where
--- player 0 has the unit, a home city, and an own city, with room for routes
--- unless the trade data says otherwise. Routes lists the potential routes.
 local function Load(unit, trade, home, routes)
 	local env = Game.new()
 
