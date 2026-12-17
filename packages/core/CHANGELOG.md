@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.90.1](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.90.0...core-v0.90.1) (2026-12-17)
+
+
+### Bug Fixes
+
+* **core:** send a tuner request before it waits for a reply ([7fcfdd0](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/7fcfdd0092496905b719ffb7106e5c077d60d8bd))
+
 ## [0.90.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.89.2...core-v0.90.0) (2026-12-17)
 
 
