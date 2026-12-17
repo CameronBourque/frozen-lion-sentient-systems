@@ -66,3 +66,21 @@ The focus stays with the key reader that waits, so the step needed no key reader
 - A menu's window, its count rows, and a back row with no row of its own are in [design/core/picker/terminal-menus.md](../../../design/core/picker/terminal-menus.md#menus-and-questions). Esc back one menu in the picker is in [design/core/picker/menus.md](../../../design/core/picker/menus.md).
 - Held output only in the line console is in [design/core/bridge-window/console/limits-menu.md](../../../design/core/bridge-window/console/limits-menu.md#held-output).
 - On 2026-12-16, in a running game, `l` and Esc swapped the pane, and `e` walked the setup menus in the pane, with Esc back one menu.
+
+## Console main menu
+
+Pull request: feat(core)!: add the console main menu.
+
+It gave the console the **Main menu**, which chooses the built-in agent or MCP as the window's does, and **Connection help**, which shows the MCP configuration to paste into a client. The status picks the console's screen, so the console and the window follow one flow, and `--mcp` is gone.
+
+- **Screens.** The console opens on the saved connection, or on the **Main menu** with none saved. **Built-in agent** with no setup applied walks the picker, whose **Back** returns to the **Main menu**.
+
+  The launch walks no picker of its own, so `setUpAtLaunch` went. The screens and the **Main menu** are in [design/core/bridge-window/console/README.md](../../../design/core/bridge-window/console/README.md#screens).
+- **Connection help.** It shows first each time the connection becomes MCP, starting on JSON, with a file type row and a shape row, the clients that read the shape, and the text with nothing before its lines. `h` shows it again.
+
+  It is in [design/core/bridge-window/console/mcp-screens.md](../../../design/core/bridge-window/console/mcp-screens.md). The window's frame is **MCP connection help**.
+- **Esc.** Esc returns to the **Main menu** by the `main-menu` action, so it does nothing while a run plays. In **Connection help**, it goes back one screen. The keys are in [design/core/bridge-window/console/keys.md](../../../design/core/bridge-window/console/keys.md).
+- **Shared code.** `CONNECTIONS` moved to `src/control/connections.ts`, and the MCP state sentences and the file type and shape choice to `src/control/mcp-choice.ts`, so both front ends read them, as [design/core/bridge-window/page/frames.md](../../../design/core/bridge-window/page/frames.md) says.
+- **No `--mcp`.** `--mcp` and `npm run mcp` are gone, so a terminal launch always reads keys. The launch is in [design/core/bridge-window/launch.md](../../../design/core/bridge-window/launch.md), and live checks choose **MCP** on the **Main menu**, as [design/testing.md](../../../design/testing.md#live-tests) says.
+- Tests cover each screen's keys, Esc in each screen, and `--mcp` as an unknown option.
+- On 2026-12-16, in a running game, the **Main menu** opened with no connection saved, and MCP opened on **Connection help** with the server's URL. Claude Code connected to the server through `.mcp.json` and read the tech tree, and Esc returned to the **Main menu**.
