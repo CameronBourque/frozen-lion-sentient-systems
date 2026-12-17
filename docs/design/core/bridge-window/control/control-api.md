@@ -12,7 +12,7 @@ It gives back a request function that adds the base URL and the token to each `f
 
 The token is 32 random hex characters, made on each start, and it never goes into a file or the log.
 
-- `GET /status` returns the snapshot. The other reads take their input in the query, and reply with what the control layer gives:
+- `GET /status` returns the snapshot, and `GET /records` the feed's records. `src/control/window/http.ts` serves each other [read](README.md#reads) in `READS` at `GET /<name>`, with its `input` from the query, and replies with what it gives:
 
 | Route | Query | Call |
 | --- | --- | --- |
@@ -24,26 +24,26 @@ The token is 32 random hex characters, made on each start, and it never goes int
 | `GET /models` | `mode`, `provider`, and an optional `signIn` | the `models` read, which may answer with the list's error |
 | `GET /records` | `list`, which is `actions`, `notes`, or `logs`, a cursor's `file` and `offset`, and a `count` from 1 to 500 | The feed's [page](../page/feed/pages.md#pages), as `{ "entries": [...], "more": true }`. A cursor in a file that the current game's records aren't in gets 400 |
 
-- Each call is a `POST` with a JSON body, and an empty body counts as `{}`:
+- It serves each [command](README.md#calls) in `COMMANDS` at `POST /<name>`, with its `input` as the JSON body, and an empty body counts as `{}`. A new command or read is served with no change to `http.ts`:
 
 | Route | Body | Call |
 | --- | --- | --- |
 | `POST /start` | none | the `start` command |
-| `POST /stop` | none | the `stop` command, with "The window stopped the run" as its reason |
+| `POST /stop` | `{ "reason": "The window stopped the run" }` | the `stop` command, which logs the reason |
 | `POST /pause` | none | the `pause` command |
 | `POST /resume` | none | the `resume` command |
 | `POST /limits` | any of the limits in [limits.md](limits.md) and an optional `save`, such as `{ "turnsPerSession": 3, "costPerSession": 5, "save": true }` | the `limits` command, with `save` false when it is left out |
 | `POST /use-config-value` | `{ "name": "costPerSession" }` | the `use-config-value` command |
-| `POST /connection` | `{ "kind": "mcp" }`, or `agent` | the `connect` command |
+| `POST /connect` | `{ "kind": "mcp" }`, or `agent` | the `connect` command |
 | `POST /main-menu` | none | the `main-menu` command |
 | `POST /sign-in` | `{ "provider": "openai" }` | the `sign-in` command |
 | `POST /keep-sign-in` | `{ "keep": true }` | the `keep-sign-in` command |
 | `POST /api-key` | `{ "provider": "openai", "key": "sk-..." }` | the `api-key` command |
 | `POST /setup` | the [setup choice](../../picker/setup-module.md#check) and an optional `save`, such as `{ "mode": "api-key", "provider": "openai", "id": "gpt-5", "effort": "low", "save": true }` | the `setup` command, with `save` false when it is left out |
-| `POST /quit` | none | the `quit` command, with "The window quit the bridge" as its reason, once the reply has gone out |
 
 - A call replies with the status once its command replies. A [command that goes on](README.md#calls), such as a start, a stop, or a sign-in, replies once nothing can refuse it, without waiting for its `done`. The events show the rest.
 - A command that doesn't act gets 400 with its action's reason.
+- The control API serves no `quit`, since the window [quits through the app](../page/screens.md), which can kill a bridge that hangs. A `quit` served here would also close the connection that its own reply goes out on.
 - `POST /setup` replies once the setup is checked. `POST /sign-in` replies at once with a refusal, or once the status shows the sign-in waiting, and the status and the log say why a sign-in that ran failed.
 - A body or a query of the wrong shape, or a value the control layer refuses, gets 400 and `{ "errors": [...] }`, with the message the console gets. A refused setup also names the field each error is about, in `problems`.
 - Zod schemas check only the shape. A command's body is the `input` of its [declaration](actions.md), and a read's query the `input` of its [declaration](README.md#reads). A body over 16 KB gets 413.
@@ -77,6 +77,7 @@ The token is 32 random hex characters, made on each start, and it never goes int
 | An event that isn't JSON is skipped with a warning | One bad event shouldn't end the feed, and the next status event brings the page up to date |
 | `connect()` gives a request function, not the port and token | Every request needs the same base URL and `Authorization` header, so one place adds them and the token stays out of the rest of the page |
 | The page uses the Tauri API on `window.__TAURI__` and types the part it calls | `withGlobalTauri` puts it there, so the page bundles no Tauri package, and the page build refuses packages |
+| `http.ts` serves the `COMMANDS` and `READS` lists, with no route of its own for each | A command's path is its name, and its body is its declared `input`, so the route can't drift from the command. A new command or read is served once it is declared |
 | The page talks to the bridge over localhost HTTP, not through Tauri's IPC | Each IPC call would need a Rust command that forwards it, so every new button would add Rust code. The console's control layer is already in the bridge |
 | A random port, a token from stdout, and a `Host` check | The port never clashes with the game's or `mcpPort`. Only the app reads the bridge's stdout, so another program on the machine or a web page can't call the bridge |
 | With `--window`, the bridge connects but starts no run until the window asks | The window sets up the model and limits before the first run, as the console's picker does at startup. The picker can't ask in a terminal that nobody watches |

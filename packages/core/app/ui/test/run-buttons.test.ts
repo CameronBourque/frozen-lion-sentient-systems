@@ -71,6 +71,16 @@ describe("showRunButtons", () => {
 		expect(refusal()).toBe("");
 	});
 
+	test("posts Stop with the window's reason", async () => {
+		const request = answering(() => new Response("{}"));
+		const update = showRunButtons(root, request);
+
+		update(sessionStatus({ phase: "running" }));
+		button("Stop").click();
+
+		await vi.waitFor(() => expect(request).toHaveBeenCalledWith("/stop", expect.objectContaining({ body: JSON.stringify({ reason: "The window stopped the run" }) })));
+	});
+
 	test("shows the errors of a refused call until the next status", async () => {
 		const update = showRunButtons(root, answering(() => Response.json({ errors: ["A run plays"] }, { status: 400 })));
 

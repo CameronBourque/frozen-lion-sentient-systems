@@ -9,21 +9,11 @@ import type { Logger } from "../../log.js";
 import type { SetupProblems } from "../../model/setup.js";
 import type { Feed, FeedEvent } from "../feed.js";
 import { FEED_LIST_NAMES, FEED_SIZE } from "../feed-lists.js";
-import { setApiKey } from "../commands/api-key.js";
-import { NO_INPUT } from "../commands/command.js";
-import { connect } from "../commands/connect.js";
-import { setKeepSignIn } from "../commands/keep-sign-in.js";
-import { setLimits } from "../commands/limits.js";
-import { applySetup } from "../commands/setup.js";
-import { signIn } from "../commands/sign-in.js";
-import { useConfigValue } from "../commands/use-config-value.js";
+import type { Command, Refused } from "../commands/command.js";
+import { COMMANDS } from "../commands/list.js";
 import type { Control } from "../control.js";
-import { apiKey } from "../reads/api-key.js";
-import { keepSignIn } from "../reads/keep-sign-in.js";
-import { modelOptions } from "../reads/models.js";
-import { savedSetup } from "../reads/saved-setup.js";
-import { signInOptions } from "../reads/sign-in-options.js";
-import { setupOptions } from "../reads/setup-options.js";
+import type { Read } from "../reads/read.js";
+import { READS } from "../reads/list.js";
 import type { SessionStatus } from "../session-store.js";
 
 // Loopback only, so no other machine can reach the bridge.
@@ -49,10 +39,7 @@ export interface ControlHttp {
 
 type Route = (input: unknown, res: ServerResponse) => Promise<void> | void;
 
-type CallResult =
-	| { ok: true }
-	| { ok: false; errors: string[]; problems?: SetupProblems }
-	| void;
+type Reply = { ok: true } | (Refused & { problems?: SetupProblems });
 
 export type ControlEvent =
 	| { type: "status"; status: SessionStatus }
@@ -87,32 +74,33 @@ function parseInput<T>(schema: z.ZodType<T>, input: unknown, whole: string, res:
 	return undefined;
 }
 
-function command<T>(control: ControlCalls, schema: z.ZodType<T>, call: (input: T) => CallResult | Promise<CallResult>): Route {
-	return async (input, res) => {
-		const parsed = parseInput(schema, input, "body", res);
+// The window quits through the app, which can kill a bridge that hangs.
+const SERVED = COMMANDS.filter(({ name }) => name !== "quit") as Command[];
+
+function serveCommand(control: ControlCalls, { name, input }: Command): Route {
+	return async (body, res) => {
+		const parsed = parseInput(input, body, "body", res);
 
 		if (parsed === undefined) {
 			return;
 		}
 
-		const result = await call(parsed);
+		const reply = await control.call(name as never, parsed as never) as Reply;
 
-		if (result !== undefined && !result.ok) {
-			sendJson(res, 400, { errors: result.errors, problems: result.problems });
-
-			return;
+		if (reply.ok) {
+			sendJson(res, 200, control.status());
+		} else {
+			sendJson(res, 400, { errors: reply.errors, problems: reply.problems });
 		}
-
-		sendJson(res, 200, control.status());
 	};
 }
 
-function read<T>(schema: z.ZodType<T>, call: (input: T) => unknown): Route {
-	return async (input, res) => {
-		const parsed = parseInput(schema, input, "query", res);
+function serveRead(control: ControlCalls, { name, input }: Read): Route {
+	return async (query, res) => {
+		const parsed = parseInput(input, query, "query", res);
 
 		if (parsed !== undefined) {
-			sendJson(res, 200, await call(parsed));
+			sendJson(res, 200, await control.read(name as never, parsed as never));
 		}
 	};
 }
@@ -133,34 +121,12 @@ function readRecords(feed: Feed): Route {
 }
 
 function controlRoutes(control: ControlCalls, feed: Feed): Record<string, Route> {
-	const quit = command(control, NO_INPUT, () => {});
-
 	return {
 		"GET /status": (_body, res) => sendJson(res, 200, control.status()),
 		"GET /events": (_body, res) => streamEvents(control, feed, res),
 		"GET /records": readRecords(feed),
-		"GET /setup-options": read(setupOptions.input, () => control.read("setup-options", {})),
-		"GET /api-key": read(apiKey.input, (query) => control.read("api-key", query)),
-		"GET /keep-sign-in": read(keepSignIn.input, () => control.read("keep-sign-in", {})),
-		"GET /saved-setup": read(savedSetup.input, () => control.read("saved-setup", {})),
-		"GET /sign-in-options": read(signInOptions.input, (query) => control.read("sign-in-options", query)),
-		"GET /models": read(modelOptions.input, (query) => control.read("models", query)),
-		"POST /setup": command(control, applySetup.input, (body) => control.call("setup", body)),
-		"POST /api-key": command(control, setApiKey.input, (body) => control.call("api-key", body)),
-		"POST /connection": command(control, connect.input, (body) => control.call("connect", body)),
-		"POST /main-menu": command(control, NO_INPUT, () => control.call("main-menu", {})),
-		"POST /sign-in": command(control, signIn.input, (body) => control.call("sign-in", body)),
-		"POST /keep-sign-in": command(control, setKeepSignIn.input, (body) => control.call("keep-sign-in", body)),
-		"POST /start": command(control, NO_INPUT, () => control.call("start", {})),
-		"POST /stop": command(control, NO_INPUT, () => control.call("stop", { reason: "The window stopped the run" })),
-		"POST /pause": command(control, NO_INPUT, () => control.call("pause", {})),
-		"POST /resume": command(control, NO_INPUT, () => control.call("resume", {})),
-		"POST /limits": command(control, setLimits.input, (body) => control.call("limits", body)),
-		"POST /use-config-value": command(control, useConfigValue.input, (body) => control.call("use-config-value", body)),
-		"POST /quit": async (body, res) => {
-			res.once("finish", () => void control.call("quit", { reason: "The window quit the bridge" }));
-			await quit(body, res);
-		},
+		...Object.fromEntries(READS.map((declared) => [`GET /${declared.name}`, serveRead(control, declared as Read)])),
+		...Object.fromEntries(SERVED.map((declared) => [`POST /${declared.name}`, serveCommand(control, declared)])),
 	};
 }
 

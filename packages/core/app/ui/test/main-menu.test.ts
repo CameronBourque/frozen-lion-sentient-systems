@@ -51,11 +51,11 @@ describe("showMainMenu", () => {
 		update(sessionStatus({ connection: "none", phase: "idle" }));
 		button("MCP").click();
 
-		await vi.waitFor(() => expect(request).toHaveBeenCalledWith("/connection", expect.objectContaining({ method: "POST", body: JSON.stringify({ kind: "mcp" }) })));
+		await vi.waitFor(() => expect(request).toHaveBeenCalledWith("/connect", expect.objectContaining({ method: "POST", body: JSON.stringify({ kind: "mcp" }) })));
 
 		button("Built-in agent").click();
 
-		await vi.waitFor(() => expect(request).toHaveBeenLastCalledWith("/connection", expect.objectContaining({ body: JSON.stringify({ kind: "agent" }) })));
+		await vi.waitFor(() => expect(request).toHaveBeenLastCalledWith("/connect", expect.objectContaining({ body: JSON.stringify({ kind: "agent" }) })));
 		expect(refusal()).toBe("");
 	});
 

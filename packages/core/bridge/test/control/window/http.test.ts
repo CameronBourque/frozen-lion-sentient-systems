@@ -183,14 +183,14 @@ describe("startControlHttp", () => {
 	test.each([
 		["/start", undefined, "start", {}],
 		["/start", {}, "start", {}],
-		["/stop", undefined, "stop", { reason: "The window stopped the run" }],
+		["/stop", { reason: "The window stopped the run" }, "stop", { reason: "The window stopped the run" }],
 		["/pause", undefined, "pause", {}],
 		["/resume", undefined, "resume", {}],
 		["/limits", { tokensPerTurn: 1000, costPerSession: 2.5 }, "limits", { tokensPerTurn: 1000, costPerSession: 2.5 }],
 		["/limits", { costPerSession: 5, save: true }, "limits", { costPerSession: 5, save: true }],
 		["/use-config-value", { name: "costPerSession" }, "use-config-value", { name: "costPerSession" }],
 		["/api-key", { provider: "openai", key: "sk-test" }, "api-key", { provider: "openai", key: "sk-test" }],
-		["/connection", { kind: "mcp" }, "connect", { kind: "mcp" }],
+		["/connect", { kind: "mcp" }, "connect", { kind: "mcp" }],
 		["/main-menu", undefined, "main-menu", {}],
 		["/keep-sign-in", { keep: false }, "keep-sign-in", { keep: false }],
 	] as const)("calls the command for POST %s with %j, and replies with the status", async (path, body, name, input) => {
@@ -310,17 +310,15 @@ describe("startControlHttp", () => {
 	test("refuses a connection the control layer refuses, with its reason", async () => {
 		vi.mocked(control.call).mockResolvedValueOnce({ ok: false, errors: ["A run plays"] });
 
-		const reply = await post("/connection", { kind: "mcp" });
+		const reply = await post("/connect", { kind: "mcp" });
 
 		expect(reply.status).toBe(400);
 		expect(JSON.parse(reply.body)).toEqual({ errors: ["A run plays"] });
 	});
 
-	test("quits once the reply has gone out", async () => {
-		const reply = await post("/quit");
-
-		expect(reply.status).toBe(200);
-		await vi.waitFor(() => expect(control.call).toHaveBeenCalledWith("quit", { reason: "The window quit the bridge" }));
+	test("serves no quit, since the window quits through the app", async () => {
+		expect((await post("/quit", { reason: "Quit was clicked" })).status).toBe(404);
+		expect(control.call).not.toHaveBeenCalled();
 	});
 
 	test.each([
@@ -346,7 +344,8 @@ describe("startControlHttp", () => {
 		["/api-key", { provider: "mistral", key: "sk-test" }, /^provider: /],
 		["/api-key", { provider: "openai" }, /^key: /],
 		["/limits", { costPerSession: 5, save: "yes" }, /^save: /],
-		["/connection", { kind: "none" }, /^kind: /],
+		["/connect", { kind: "none" }, /^kind: /],
+		["/stop", {}, /^reason: /],
 		["/sign-in", { provider: "openai", keep: true }, /^keep: Unknown field$/],
 		["/keep-sign-in", {}, /^keep: /],
 		["/keep-sign-in", { keep: "yes" }, /^keep: /],

@@ -5,21 +5,21 @@ import type { SessionStatus } from "../../../bridge/src/control/session-store.js
 import { actionButton } from "./action-button.js";
 import { type BridgeRequest, post } from "./bridge.js";
 
-const RUN_BUTTONS: { action: ActionName; label: string; path: string }[] = [
-	{ action: "start", label: "Start", path: "/start" },
-	{ action: "pause", label: "Pause", path: "/pause" },
-	{ action: "resume", label: "Resume", path: "/resume" },
-	{ action: "stop", label: "Stop", path: "/stop" },
+const RUN_BUTTONS: { action: ActionName; label: string; input?: object }[] = [
+	{ action: "start", label: "Start" },
+	{ action: "pause", label: "Pause" },
+	{ action: "resume", label: "Resume" },
+	{ action: "stop", label: "Stop", input: { reason: "The window stopped the run" } },
 ];
 
 // Drawn once, so a status never takes a button from the pointer.
 export function showRunButtons(root: HTMLElement, request: BridgeRequest): (status: SessionStatus) => void {
 	const document = root.ownerDocument;
 	const refusal = document.createElement("p");
-	const buttons = RUN_BUTTONS.map(({ action, label, path }) => {
+	const buttons = RUN_BUTTONS.map(({ action, label, input }) => {
 		const { button, setAction } = actionButton(document, label);
 
-		button.addEventListener("click", () => void post(request, path).then((errors) => {
+		button.addEventListener("click", () => void post(request, `/${action}`, input).then((errors) => {
 			refusal.textContent = errors.join(" ");
 		}));
 

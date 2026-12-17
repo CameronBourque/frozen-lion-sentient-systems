@@ -25,7 +25,7 @@ export function showMainMenu(root: HTMLElement, request: BridgeRequest, quit: ()
 	const buttons = Object.values(CONNECTIONS).map(({ kind, label, about }) => {
 		const { button, setAction } = actionButton(document, label);
 
-		button.addEventListener("click", () => void post(request, "/connection", { kind }).then((errors) => {
+		button.addEventListener("click", () => void post(request, "/connect", { kind }).then((errors) => {
 			refusal.textContent = errors.join(" ");
 		}));
 

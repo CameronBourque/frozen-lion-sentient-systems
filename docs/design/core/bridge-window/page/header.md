@@ -34,7 +34,7 @@ Under the fields, a line in the warning color, the feed's warning gold, for each
 
 Under the fields, each button posts its call to the [control API](../control/control-api.md). Each one is on while its [action](../control/actions.md) acts, and off with the action's reason as its title the rest of the time.
 
-- **Built-in agent.** **Start**, **Pause**, **Resume**, and **Stop**, which post their calls.
+- **Built-in agent.** **Start**, **Pause**, **Resume**, and **Stop**, which post their calls. **Stop** sends "The window stopped the run" as its reason, which the log names.
 - **MCP.** No buttons. The client plays no run of the bridge's, so the row hides. The [**Connection** frame](frames.md#connection-frame)'s **Main menu** ends the connection, and the MCP server closes.
 
 `actionButton` in `ui/src/action-button.ts` makes each one, and the [sidebar](sidebar.md#frames)'s buttons too.

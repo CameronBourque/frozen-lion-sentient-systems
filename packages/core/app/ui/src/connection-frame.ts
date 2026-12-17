@@ -25,7 +25,7 @@ export function connectionFrame(document: Document, request: BridgeRequest): Sid
 	about.className = "frame-note";
 	refusal.className = "refusal";
 	refusal.setAttribute("role", "status");
-	button.addEventListener("click", () => void post(request, "/connection", { kind: target.kind }).then(show));
+	button.addEventListener("click", () => void post(request, "/connect", { kind: target.kind }).then(show));
 	mainMenu.button.addEventListener("click", () => void post(request, "/main-menu").then(show));
 	buttons.className = "form-buttons";
 	buttons.append(button, mainMenu.button);
