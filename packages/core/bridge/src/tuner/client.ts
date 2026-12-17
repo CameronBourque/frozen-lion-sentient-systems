@@ -241,6 +241,13 @@ export class TunerClient extends EventEmitter<ClientEvents> {
 		const { id, prefix = "", timed = true } = options;
 
 		return new Promise((resolve, reject) => {
+			// Sends before it waits, so pending holds only requests that went
+			// out on the open socket. A send with no socket throws, which
+			// rejects the promise and leaves nothing to take a later reply. The
+			// reply can't come before the push, because socket data arrives
+			// after this call returns.
+			this.connection.send(tag, [text]);
+
 			const request: Pending = {
 				tag, id, prefix, lines: [], ending: undefined, resolve, reject, timer: undefined,
 			};
@@ -255,7 +262,6 @@ export class TunerClient extends EventEmitter<ClientEvents> {
 			}
 
 			this.pending.push(request);
-			this.connection.send(tag, [text]);
 		});
 	}
 

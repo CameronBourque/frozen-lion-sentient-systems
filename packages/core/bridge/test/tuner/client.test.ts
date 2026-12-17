@@ -391,4 +391,26 @@ describe("TunerClient.run", () => {
 
 		await expect(result).rejects.toThrow("Disconnected from the tuner");
 	});
+
+	test("fails a command queued behind a drop, and answers the next command after the reconnect", async () => {
+		game.onCommand = () => undefined;
+
+		const inFlight = client.run("InGame", "print(1)");
+		const queued = client.run("InGame", "print(2)");
+
+		await commandCount(1);
+
+		const reconnected = once(client, "connected");
+
+		await game.dropClient();
+
+		await expect(inFlight).rejects.toThrow("Disconnected from the tuner");
+		await expect(queued).rejects.toThrow("Not connected to the tuner");
+
+		game.onCommand = () => ({ output: ["after"] });
+		await reconnected;
+
+		expect(await client.run("InGame", "print(3)")).toEqual({ lines: ["after"] });
+		expect(await client.run("InGame", "print(4)")).toEqual({ lines: ["after"] });
+	});
 });
