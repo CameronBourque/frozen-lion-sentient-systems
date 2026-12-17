@@ -1,11 +1,8 @@
--- The government and policy choices, as the government screen shows them.
--- Follows GovernmentScreen.lua and its replacements in DLC/Expansion1 and 2.
--- Shape: bridge/src/choices/government.ts.
+-- Government and policies: docs/findings/choices/government.md
 
 SentientSystems_Include("SentientSystemsCore_Government")
 
--- Returns the player's government and its policy slots. See
--- PopulateLivePlayerData in GovernmentScreen.lua.
+-- As PopulateLivePlayerData in GovernmentScreen.lua.
 function SentientSystems_GetGovernmentChoices(player)
 	local culture = player:GetCulture()
 	local governmentIndex = culture:GetCurrentGovernment()
@@ -28,10 +25,7 @@ function SentientSystems_GetGovernmentChoices(player)
 	}
 end
 
--- Returns the policies the catalog shows, by slot type, each list in type
--- order, as the catalog sorts them, or nil for none. A slotted policy is left
--- out, as the catalog leaves it out. See RealizePolicyCatalog in
--- GovernmentScreen.lua, and PopulateLivePlayerData.
+-- As RealizePolicyCatalog, which leaves out slotted policies.
 local function GetPolicyOptions(culture)
 	local civicThisTurn = culture:CivicCompletedThisTurn() and GameInfo.Civics[culture:GetCivicCompletedThisTurn()]
 	local options = {}
@@ -56,13 +50,11 @@ local function GetPolicyOptions(culture)
 		end)
 	end
 
-	-- The JSON encoder writes an empty table as a list, so no policy at all
-	-- leaves options out.
+	-- An empty table is written as a list: docs/design/core/mod/json.md
 	return next(options) ~= nil and options or nil
 end
 
--- Returns the policy choice. The policies tab hides the unlock button after a
--- policy change this turn.
+-- The tab hides the unlock button after a policy change this turn.
 function SentientSystems_GetPolicyChoices(player)
 	local culture = player:GetCulture()
 
@@ -73,8 +65,7 @@ function SentientSystems_GetPolicyChoices(player)
 	}
 end
 
--- Returns the slot counts of a government by slot type, as its card shows them,
--- or nil for none. See PopulateStaticData in GovernmentScreen.lua.
+-- As PopulateStaticData in GovernmentScreen.lua.
 local function GetSlotCounts(governmentType)
 	local counts = {}
 
@@ -84,14 +75,11 @@ local function GetSlotCounts(governmentType)
 		end
 	end
 
-	-- The JSON encoder writes an empty table as a list, so no slots leaves them
-	-- out.
+	-- An empty table is written as a list: docs/design/core/mod/json.md
 	return next(counts) ~= nil and counts or nil
 end
 
--- Returns the percent a government's legacy bonus starts at, as its card shows
--- it: the Amount of the government's modifier whose BonusType is the
--- government's. See GetGovernmentFlatBonusPreview in GovernmentScreen.lua.
+-- As GetGovernmentFlatBonusPreview in GovernmentScreen.lua.
 local function GetLegacyPercent(row)
 	for modifier in GameInfo.GovernmentModifiers() do
 		if modifier.GovernmentType == row.GovernmentType then
@@ -116,9 +104,7 @@ local function GetLegacyPercent(row)
 	return 0
 end
 
--- Returns a government's diplomatic favor per turn, from Gathering Storm's
--- Governments_XP2, or nil without it. See GetGovernmentStatsText in
--- GovernmentScreen_Expansion2.lua.
+-- As GetGovernmentStatsText in GovernmentScreen_Expansion2.lua.
 local function GetFavor(governmentType)
 	if not SentientSystems_HasExpansion2() then
 		return nil
@@ -131,9 +117,7 @@ local function GetFavor(governmentType)
 	end
 end
 
--- Returns one government as its card on the View Governments tab shows it. Rise
--- and Fall and Gathering Storm remove the legacy bonuses. See
--- RealizeGovernmentInstance in GovernmentScreen.lua, and OnGovernmentSelected.
+-- As RealizeGovernmentInstance; expansions remove legacy bonuses.
 local function GetGovernmentOption(culture, row, currentIndex)
 	local option = {
 		type = row.GovernmentType,
@@ -168,8 +152,6 @@ local function GetGovernmentOption(culture, row, currentIndex)
 	return option
 end
 
--- Returns the government options, with the screen's rules for a change and for
--- the unlock from SentientSystemsCore_Government.lua.
 function SentientSystems_GetGovernmentOptions(player)
 	local culture = player:GetCulture()
 	local currentIndex = culture:GetCurrentGovernment()

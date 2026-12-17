@@ -1,10 +1,7 @@
--- The city fate choice: what to do with a captured city (RazeCity.lua) or a
--- rebelled one (DisloyalCityChooser.lua), as each screen offers it.
--- Shape: bridge/src/choices/city-fate.ts.
+-- City fate, as RazeCity.lua: docs/findings/choices/city-fate.md
 
 SentientSystems_Include("SentientSystemsCore_CityFate")
 
--- Returns the city fate choice. Returns nil when no city is waiting.
 function SentientSystems_GetCityFateChoices(player)
 	local list = {}
 

@@ -1,6 +1,4 @@
--- Builds one player's tech or civic tree as JSON, read from the running game
--- because Tech and Civic Shuffle changes it. Follows PopulateNode in
--- TechTree.lua and CivicsTree.lua. Shape: bridge/src/trees/research.ts.
+-- Tech and civic trees: docs/design/core/mod/trees.md
 
 include("SentientSystemsCore_Common")
 SentientSystems_Include("SentientSystemsCore_Json")
@@ -8,8 +6,6 @@ SentientSystems_Include("SentientSystemsCore_Lookups")
 SentientSystems_Include("SentientSystemsCore_Research")
 SentientSystems_Include("SentientSystemsCore_ChoicesResearch")
 
--- Returns the number of techs or civics that the player has, by kind, and the
--- latest era of those, or nil when the player has none.
 local function Researched(kind, player)
 	local store = kind.store(player)
 	local count, highest = 0, nil
@@ -27,15 +23,12 @@ local function Researched(kind, player)
 	return count, highest
 end
 
--- The game's calls for the tech tree and the civic tree. Each screen lists the
--- nodes from UITree, with the prerequisites the running game has. See
--- PopulateItemData in TechTree.lua, and in CivicsTree.lua.
+-- As PopulateItemData in TechTree.lua and CivicsTree.lua.
 local TREES = {
 	tech = {
 		nodes = function()
 			return UITree.GetAvailableTechs()
 		end,
-		-- The field of a node that holds its type.
 		name = "Name",
 		prerequisites = "PrereqTechTypes",
 	},
@@ -44,14 +37,12 @@ local TREES = {
 			return UITree.GetAvailableCivics()
 		end,
 		-- A civic node holds its index in CivicType, and its type in CivicName.
-		-- See PopulateItemData in CivicsTree.lua.
 		name = "CivicName",
 		prerequisites = "PrereqCivicTypes",
 	},
 }
 
--- Returns a node's status, as the tree screen colors it: researched, current,
--- ready, or blocked. See GetCurrentData in TechTree.lua, and in CivicsTree.lua.
+-- As GetCurrentData in TechTree.lua and CivicsTree.lua.
 local function Status(reader, row)
 	if reader.kind.has(reader.store, row.Index) then
 		return "researched"
@@ -64,10 +55,7 @@ local function Status(reader, row)
 	return "blocked"
 end
 
--- Returns the name of each node by its type: its type when the player has
--- revealed it, and "?1", "?2", and so on, in the tree's order, when the screen
--- shows it as Unrevealed. The numbers link a hidden node to the nodes it leads
--- to within one call, as the screen's lines do.
+-- Unrevealed nodes: docs/findings/choices/research.md
 local function NodeNames(tree, reader, nodes)
 	local names = {}
 	local hidden = 0
@@ -84,11 +72,7 @@ local function NodeNames(tree, reader, nodes)
 	return names
 end
 
--- Returns a node as the tree screen shows it. A revealed node has what the
--- chooser shows, except that the screen shows no boost or progress for a
--- researched node, and turns only while they are above 0. An unrevealed node
--- shows no name, cost, boost, or unlocks. The node in research shows the turns
--- from GetTurnsLeft. See PopulateNode in TechTree.lua, and in CivicsTree.lua.
+-- As PopulateNode in TechTree.lua and CivicsTree.lua.
 local function Node(tree, reader, node, names)
 	local row = reader.kind.row(node[tree.name])
 	local status = Status(reader, row)
@@ -129,11 +113,7 @@ local function Node(tree, reader, node, names)
 	return entry
 end
 
--- Returns the player and each player they have met, with the number of nodes
--- they have researched, and the latest era they have researched in, as the
--- timeline at the bottom of the screen marks it. The era is left out for a
--- player who has researched nothing. See GetCurrentData in TechTree.lua, and in
--- CivicsTree.lua.
+-- As the timeline in GetCurrentData marks it.
 local function PlayerProgress(kind, player)
 	local players = {}
 	local diplomacy = player:GetDiplomacy()
@@ -167,15 +147,10 @@ local function GetTree(kindName, playerID)
 	return SentientSystems_EncodeJson({ nodes = entries, players = PlayerProgress(reader.kind, player) })
 end
 
--- Returns the tech tree of the player with ID playerID as JSON. Raises an error
--- for an ID with no player. The bridge reads it through the stash, as
--- SentientSystems_Stash(SentientSystems_GetTechTree(playerID)).
 function SentientSystems_GetTechTree(playerID)
 	return GetTree("tech", playerID)
 end
 
--- Returns the civic tree of the player with ID playerID as JSON, in the same
--- form as the tech tree. Raises an error for an ID with no player.
 function SentientSystems_GetCivicTree(playerID)
 	return GetTree("civic", playerID)
 end

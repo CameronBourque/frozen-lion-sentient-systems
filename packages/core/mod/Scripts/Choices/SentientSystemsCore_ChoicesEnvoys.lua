@@ -1,11 +1,6 @@
--- The envoy choice: the city-states the player can send envoys to, as the
--- City-States screen offers them. Follows GetData in CityStates.lua.
--- Shape: bridge/src/choices/envoys.ts.
+-- Envoys, as GetData in CityStates.lua: docs/findings/choices/city-states.md
 
--- Returns the envoy choice. The screen's buttons allow a city-state the player
--- has met and isn't at war with. Returns nil unless the player can send envoys
--- and some city-state can take one. See GetData in CityStates.lua, and
--- RealizeEnvoyChangeButtons.
+-- As RealizeEnvoyChangeButtons: met and not at war.
 function SentientSystems_GetEnvoyChoices(player)
 	local influence = player:GetInfluence()
 	local tokens = influence:GetTokensToGive()

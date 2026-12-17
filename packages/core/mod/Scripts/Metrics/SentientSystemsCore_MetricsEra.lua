@@ -1,12 +1,8 @@
--- The era metrics: the era, a player's era score and age, and the scores the
--- next ages need. Shape: bridge/src/metrics/era.ts.
+-- Era metrics: docs/design/evaluation/metrics-line.md
 
 SentientSystems_Include("SentientSystemsCore_Eras")
 
--- Returns the player's era metrics, or nil without Rise and Fall, whose game
--- has no ages. Follows SentientSystems_GetEraState, and leaves out the
--- thresholds in the final era and the normal one in the Dramatic Ages mode, as
--- Refresh in EraProgressPanel.lua hides them.
+-- Hides thresholds as Refresh in EraProgressPanel.lua does.
 function SentientSystems_GetEraMetrics(player)
 	local eras = Game.GetEras()
 

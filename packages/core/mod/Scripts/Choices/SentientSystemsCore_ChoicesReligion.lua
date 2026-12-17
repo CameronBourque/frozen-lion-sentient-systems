@@ -1,12 +1,8 @@
--- The religion choices, as the pantheon chooser and the religion screen list
--- them. Follows PantheonChooser.lua and ReligionScreen.lua.
--- Shape: bridge/src/choices/religion.ts.
+-- Religion, as ReligionScreen.lua: docs/findings/choices/religion.md
 
 SentientSystems_Include("SentientSystemsCore_Religion")
 
--- Returns the pantheon choice. Returns nil unless the player can found a
--- pantheon now, as the launch bar opens the chooser only then. See Realize and
--- CanSelectBelief in PantheonChooser.lua, and LaunchBar.lua.
+-- LaunchBar.lua opens the chooser only when a pantheon can be founded.
 function SentientSystems_GetPantheonChoices(player)
 	local religion = player:GetReligion()
 
@@ -26,8 +22,7 @@ function SentientSystems_GetPantheonChoices(player)
 	return { beliefs = beliefs }
 end
 
--- Returns the religions that no player has founded, in the game's order. See
--- ChooseReligion in ReligionScreen.lua.
+-- As ChooseReligion in ReligionScreen.lua.
 local function GetReligionOptions()
 	local gameReligion = Game.GetReligion()
 	local canRename = GameCapabilities.HasCapability("CAPABILITY_RENAME")
@@ -42,10 +37,7 @@ local function GetReligionOptions()
 	return religions
 end
 
--- Returns the beliefs the screen offers for the player's religion: those that
--- aren't pantheon beliefs, that no player has taken, and of which the religion
--- doesn't have too many, ordered by class as the screen orders them. See
--- PopulateAvailableBeliefs in ReligionScreen.lua.
+-- As PopulateAvailableBeliefs in ReligionScreen.lua.
 local function GetBeliefOptions(religionType)
 	local gameReligion = Game.GetReligion()
 	local rows = {}
@@ -59,8 +51,7 @@ local function GetBeliefOptions(religionType)
 		end
 	end
 
-	-- The screen sorts by class, from the last name to the first, and keeps no
-	-- order within a class, so the game's order breaks ties.
+	-- No order within a class, so the game's order breaks ties.
 	table.sort(rows, function(a, b)
 		if a.BeliefClassType ~= b.BeliefClassType then
 			return a.BeliefClassType > b.BeliefClassType
@@ -78,11 +69,7 @@ local function GetBeliefOptions(religionType)
 	return beliefs
 end
 
--- Returns the religion choice. In one round the player picks at most one belief
--- of each class, and the first belief of a new religion is a follower belief.
--- Returns nil unless the screen offers a religion or beliefs: after the
--- pantheon, with more beliefs earned than the religion has. See ViewMyReligion
--- in ReligionScreen.lua, and OnBeliefSelected.
+-- As ViewMyReligion and OnBeliefSelected.
 function SentientSystems_GetReligionChoices(player)
 	local religion = player:GetReligion()
 	local picks = SentientSystems_GetBeliefPicks(player)

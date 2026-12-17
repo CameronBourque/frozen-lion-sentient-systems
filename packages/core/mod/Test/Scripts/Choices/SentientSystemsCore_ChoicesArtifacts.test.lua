@@ -1,9 +1,6 @@
 local FakeGame = require("FakeGame")
 local Game = require("Game")
 
--- Returns the artifact choice JSON for player 0, or nil when it is left out,
--- with an archaeologist digging the artifact given, of the site type given, and
--- the player's blockers, the artifact blocker when missing.
 local function ChoicesWith(artifact, blockers, text)
 	local env = Game.new()
 	local words = { LOC_UNIT_NAME_REMO = "Remo", LOC_LEADER_TRAJAN_NAME = "Trajan", LOC_LEADER_FREE_CITIES_NAME = "Free Cities" }

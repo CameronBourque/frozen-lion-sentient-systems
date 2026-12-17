@@ -1,12 +1,8 @@
--- The trade route choice, and the routes from any city. Follows
--- TradeRouteChooser.lua, TradeSupport.lua, and TradeOverview.lua.
--- Shape: bridge/src/choices/trade-routes.ts.
+-- Trade routes, as TradeRouteChooser.lua: docs/findings/choices/trade-routes.md
 
 SentientSystems_Include("SentientSystemsCore_Math")
 
--- Returns the traders that already have a route, by unit ID. A trader is idle
--- when no outgoing route names it. See GetIdleTradeUnits in TradeSupport.lua.
--- The trade route action uses this too.
+-- As GetIdleTradeUnits in TradeSupport.lua.
 function SentientSystems_GetBusyTraders(player)
 	local busy = {}
 
@@ -19,11 +15,7 @@ function SentientSystems_GetBusyTraders(player)
 	return busy
 end
 
--- Returns what one end of a potential route receives, as the yields the screen
--- lists and the religious pressure on that end, and whether a trading post on
--- the path adds to the origin. See GetYieldsForRoute and
--- GetReligiousPressureForCity in TradeSupport.lua. The trade routes in the
--- state use it too.
+-- As GetYieldsForRoute and GetReligiousPressureForCity.
 function SentientSystems_GetRouteEnd(originCity, destinationCity, side)
 	local tradeManager = Game.GetTradeManager()
 	local originOwner, originID = originCity:GetOwner(), originCity:GetID()
@@ -41,8 +33,7 @@ function SentientSystems_GetRouteEnd(originCity, destinationCity, side)
 		if info ~= nil then
 			local total = route[i] + path[i] + modifiers[i]
 
-			-- Only a route between two players gets the international
-			-- multiplier.
+			-- Only a route between two players is international.
 			if originOwner ~= destinationOwner then
 				total = total * Players[owner]:GetTrade():GetInternationalYieldModifier(i - 1)
 			end
@@ -69,8 +60,7 @@ function SentientSystems_GetRouteEnd(originCity, destinationCity, side)
 	return { yields = yields, pressure = pressure }, pathBonus
 end
 
--- Returns the name of the city-state quest to send a route to the city, or nil.
--- See AddCityToDestinationStack in TradeRouteChooser.lua.
+-- As AddCityToDestinationStack in TradeRouteChooser.lua.
 local function GetQuest(playerID, city)
 	local quest = GameInfo.Quests["QUEST_SEND_TRADE_ROUTE"]
 	local manager = Game.GetQuestsManager()
@@ -82,8 +72,7 @@ local function GetQuest(playerID, city)
 	return nil
 end
 
--- Returns one destination entry for a city that a route can go to, or nil when
--- the city has no path from the origin. See RefreshChooserPanel.
+-- As RefreshChooserPanel.
 local function GetRouteDestination(player, originCity, city)
 	local path = Game.GetTradeManager():GetTradeRoutePath(originCity:GetOwner(), originCity:GetID(), city:GetOwner(), city:GetID())
 
@@ -106,11 +95,7 @@ local function GetRouteDestination(player, originCity, city)
 	}
 end
 
--- Returns the trade route choice: each idle trader standing in a city. Returns
--- nil when there is none. The chooser opens only for a trader in a city, and an
--- idle one is the only one that can start a route. Its destinations are
--- SentientSystems_GetCityRoutes of that city, because checking every city in
--- the world for each trader is most of the choices' time.
+-- Destinations are a call of their own: docs/design/core/mod/choices.md
 function SentientSystems_GetTradeRouteChoices(player)
 	local busy = SentientSystems_GetBusyTraders(player)
 	local choices = {}
@@ -132,10 +117,7 @@ function SentientSystems_GetTradeRouteChoices(player)
 	return #choices > 0 and choices or nil
 end
 
--- Returns, as JSON, the destinations a route from the player's city could go
--- to, as the Available Routes tab lists them for that origin, the player's own
--- cities first. Raises an error when the player has no such city. Unlike the
--- choice, it needs no trader. See ViewAvailableRoutes in TradeOverview.lua.
+-- As ViewAvailableRoutes in TradeOverview.lua.
 function SentientSystems_GetCityRoutes(playerID, cityID)
 	local player = SentientSystems_GetPlayer(playerID)
 	local originCity, failure = SentientSystems_FindCity(playerID, cityID)

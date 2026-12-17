@@ -3,8 +3,6 @@ local Game = require("Game")
 
 local BUDDHISM = "RELIGION_BUDDHISM"
 
--- Returns the metrics JSON of the victory of player 0 in a world, or nil when
--- the victory is left out.
 local function VictoryOf(key, world)
 	local env = Game.new()
 

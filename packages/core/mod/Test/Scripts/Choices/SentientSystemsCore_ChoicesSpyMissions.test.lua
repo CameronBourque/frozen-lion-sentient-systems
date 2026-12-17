@@ -4,8 +4,7 @@ local Helpers = require("Helpers")
 
 local With = Helpers.With
 
--- Cities of player 0 and of player 1, a rival, and of player 5, a city-state,
--- with the districts and the plots each mission targets.
+-- The player's, a rival's, and a city-state's cities, with mission plots.
 local HOME = {
 	id = 1,
 	name = "LOC_CITY_HOME",
@@ -65,10 +64,6 @@ local function Spy(x, y, changes)
 	return With({ id = 700, type = "UNIT_SPY", x = x, y = y, name = "LOC_CITIZEN_SPY", spy = { travel = TRAVEL, ops = OPS } }, changes or {})
 end
 
--- Returns the spy missions choice JSON for player 0, or nil when it is left
--- out, with the units given and the players that replace the defaults. It
--- calls the choice alone, as the other choices ask the game about each
--- district a city has.
 local function ChoicesWith(units, players)
 	local env = Game.new()
 	local world = {

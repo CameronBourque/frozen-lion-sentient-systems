@@ -12,14 +12,12 @@ local function City(id, name, x, y, extra)
 	return city
 end
 
--- A trader of player 0 that can start routes to the cities in tradeTo, as
--- player and id.
+-- tradeTo lists the reachable cities, as player and id.
 local function Trader(id, x, y, tradeTo)
 	return { id = id, type = "UNIT_TRADER", x = x, y = y, trader = true, tradeTo = tradeTo }
 end
 
--- A potential route from player 0's city 1 to the city of a player, with the
--- yields of each end.
+-- A route from player 0's city 1, with each end's yields.
 local function Route(to, path, origin, destination)
 	return { from = { 0, 1 }, to = to, path = path, origin = origin, destination = destination or {} }
 end

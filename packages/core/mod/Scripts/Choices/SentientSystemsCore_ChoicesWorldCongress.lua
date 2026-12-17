@@ -1,11 +1,7 @@
--- The World Congress choice, as the congress screen shows it. Follows
--- the Populate* functions in WorldCongressPopup.lua.
--- Shape: bridge/src/choices/world-congress.ts.
+-- World Congress: docs/findings/choices/world-congress.md
 
 SentientSystems_Include("SentientSystemsCore_WorldCongress")
 
--- Returns the target of a resolution that passed, as the review shows it: a
--- player's name for a player target, and the game's text for anything else.
 local function GetChosenTarget(data, localPlayerID)
 	if data.TargetType == "PlayerType" then
 		local playerID = tonumber(data.ChosenThing)
@@ -16,9 +12,6 @@ local function GetChosenTarget(data, localPlayerID)
 	return Locale.Lookup(data.ChosenThing)
 end
 
--- Returns the resolutions in effect or just decided, from a call that returns
--- the chosen outcome of each. Adds turnsLeft when given, and the votes and
--- voters from the review's player selections.
 local function GetOutcomes(data, localPlayerID, turnsLeft)
 	local outcomes = {}
 
@@ -72,10 +65,7 @@ local function GetOutcomes(data, localPlayerID, turnsLeft)
 	return outcomes
 end
 
--- Returns the World Congress choice. Returns nil with nothing to show. The
--- congress screen opens only from its notification, so the session and the
--- results read only while their blocker is up. See SetStage in
--- WorldCongressPopup.lua.
+-- The screen opens only from its notification, so read under its blocker.
 function SentientSystems_GetWorldCongressChoices(player)
 	local playerID = player:GetID()
 	local congress = Game.GetWorldCongress()

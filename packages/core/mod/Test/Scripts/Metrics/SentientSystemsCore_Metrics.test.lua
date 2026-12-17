@@ -27,8 +27,6 @@ local NO_VICTORIES = {
 	VICTORY_DIPLOMATIC = true,
 }
 
--- Returns the categories JSON of a player with the points in civics and empire,
--- and 0 in the rest.
 local function Categories(civics, empire)
 	return "{\"CATEGORY_CIVICS\":" .. civics .. ",\"CATEGORY_EMPIRE\":" .. empire
 		.. ",\"CATEGORY_ERA_SCORE\":0,\"CATEGORY_GREAT_PEOPLE\":0,\"CATEGORY_RELIGION\":0,"

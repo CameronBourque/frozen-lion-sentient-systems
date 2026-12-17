@@ -1,11 +1,8 @@
--- The victory metrics: a player's progress toward each victory, with each
--- count beside the number the victory needs. Shape:
--- bridge/src/metrics/victories.ts.
+-- Victory metrics: docs/design/evaluation/metrics-line.md
 
 SentientSystems_Include("SentientSystemsCore_Math")
 SentientSystems_Include("SentientSystemsCore_Victories")
 
--- Returns whether a player holds the original capital of a major player.
 local function HoldsCapitalOf(holders, holderID, ownerID)
 	for _, owner in ipairs(holders[holderID] or {}) do
 		if owner == ownerID then
@@ -16,8 +13,6 @@ local function HoldsCapitalOf(holders, holderID, ownerID)
 	return false
 end
 
--- Returns the original capitals that a player holds and the ones the other
--- players hold, of major players other than the player.
 local function CountOtherCapitals(holders, id)
 	local held, total = 0, 0
 
@@ -33,8 +28,7 @@ local function CountOtherCapitals(holders, id)
 	return held, total
 end
 
--- Returns the domination metrics. The victory needs every original capital in
--- the game, so the captured capitals count up to the number needed.
+-- Captured capitals count up to the number needed.
 local function GetDominationMetrics(player, holders)
 	local id = player:GetID()
 	local captured, total = CountOtherCapitals(holders, id)
@@ -45,8 +39,6 @@ local function GetDominationMetrics(player, holders)
 	}
 end
 
--- Returns the science metrics: the stages done out of all of them, and with
--- Gathering Storm, the light years out of the player's own total.
 local function GetScienceMetrics(player)
 	local stages = SentientSystems_GetScienceStageProjects()
 	local done = 0
@@ -73,8 +65,7 @@ local function GetScienceMetrics(player)
 	return metrics
 end
 
--- Returns the culture metrics. The visiting tourists win once they reach the
--- number needed, and the domestic tourists raise every rival's number.
+-- Domestic tourists raise every rival's number needed.
 local function GetCultureMetrics(player)
 	local culture = player:GetCulture()
 
@@ -87,8 +78,6 @@ local function GetCultureMetrics(player)
 	}
 end
 
--- Returns the religion metrics: the living major players that follow the
--- player's religion out of all of them, 0 for a player with no religion.
 local function GetReligionMetrics(player)
 	local religion = player:GetReligion():GetReligionTypeCreated()
 	local converted = religion == -1 and 0 or #SentientSystems_GetConvertedCivs(religion)
@@ -105,8 +94,6 @@ local function GetDiplomaticMetrics(player)
 	}
 end
 
--- The victories, in the Overall tab's order, with the keys that each adds to
--- the player's progress.
 local VICTORY_METRICS = {
 	{ key = "science", type = "VICTORY_TECHNOLOGY", metrics = GetScienceMetrics },
 	{ key = "culture", type = "VICTORY_CULTURE", metrics = GetCultureMetrics },
@@ -115,9 +102,7 @@ local VICTORY_METRICS = {
 	{ key = "diplomatic", type = "VICTORY_DIPLOMATIC", expansion2 = true, metrics = GetDiplomaticMetrics },
 }
 
--- Returns, by the ID of each living player, the major players whose original
--- capitals they hold. SentientSystems_GetMetrics reads it once for every
--- player's domination metrics.
+-- Read once for every player's domination metrics.
 function SentientSystems_GetCapitalHolders()
 	local holders = {}
 
@@ -128,10 +113,7 @@ function SentientSystems_GetCapitalHolders()
 	return holders
 end
 
--- Returns the player's metrics for each victory that is on and that they can
--- win, as the victories section of the state lists them, or nil when there is
--- none, as the JSON would write an empty table as a list. The progress is
--- rounded to a thousandth, as the game's float carries noise.
+-- Rounded to a thousandth, as the game's float carries noise.
 function SentientSystems_GetVictoryMetrics(player, holders)
 	local victories = nil
 
