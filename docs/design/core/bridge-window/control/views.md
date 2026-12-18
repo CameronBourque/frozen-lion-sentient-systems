@@ -15,7 +15,7 @@ What a front end shows of a feature, as data with no layout, which the console a
 - `limit-rows.ts` gives the [limit rows](limits.md#limit-rows).
 - `mcp-choice.ts` gives the MCP state and choice for the console's [**Connection help**](../console/mcp-screens.md) and the window's [MCP frame](../page/frames.md).
 - `connections.ts` gives the [**Main menu**](../page/screens.md#main-menu)'s connections.
-- `feed-lists.ts` gives the [feed's lists](../page/feed/lists.md).
+- `feed-lists.ts` gives the [feed's lists](../page/feed/lists.md), and `feed-rows.ts` gives the [feed view](#feed-view).
 
 ## Setup view
 
@@ -33,6 +33,21 @@ Each field says whether it shows. A choice field also gives its options, its val
 - **Model.** Off with the reason until the fields before it are answered, such as "Pick a sign-in first" or "Set a valid API key first". Then it waits for the provider's list, and a failed list is its reason. The list's warnings, and the chosen model's own warning, are its notes.
 - **Effort.** The chosen model's efforts. A new model keeps the effort only when it offers it.
 
+## Feed view
+
+`feedRow` in `src/control/views/feed-rows.ts` gives what a feed record shows, by the list that `feedListOf` puts it in, with its local time. The window's [feed frame](../page/feed/frame.md) draws each row as an item.
+
+- **Actions.** The kind and the reason. The kind is the action's `order`, or else its tool, in words: **Found city** for `unit_action`'s `found_city`, **End turn** for `end_turn`. A failed action has its failure, after **Failed**.
+- **Notes.** The kind and the text: **Plan** and the plan, **Journal** and the entry, **Decision** with its id, the decision, and its reason as the detail, after **Because**, and **Result of** the decision's id, and the result. A note that wasn't saved has its failure, after **Not saved**.
+- **Logs.** The level and the message. A warning or an error has the same word the console prints, `warning` or `error`.
+
+`feedTabs` gives each list's label, whether it is off, and why. A list is off while the logger's level is quieter than its list's level in the table, as the log then holds none of its records.
+
+Both **Actions** and **Notes** are at `ACTION_LEVEL` in `src/log-levels.ts`, which is `decisions`, so they turn off together.
+
+- **Reason.** Each off list's reason names the records the log leaves out and the `logLevel` that shows them. The view's note names every list that is off, in one reason.
+- **Shown.** While the chosen list is off, the view shows **Logs**, which is never off, and the chosen list again once it is back on.
+
 ## Decisions
 
 | Decision | Reason |
@@ -43,5 +58,9 @@ Each field says whether it shows. A choice field also gives its options, its val
 | The page's `tsconfig.json` loads Node's types | The bridge types it imports name the types of the bridge's dependencies, and those name Node's. Without them the type check fails in those packages, not in the page |
 | A provider shows when it can play or the setup can make it ready | The key needs the provider picked to hold a key for it, and the sign-in needs it picked to sign in. A provider that nothing in the setup can fix would lead nowhere, so its reason shows under the field instead |
 | The console walks the setup view's fields | The window and the console then offer the same providers, logins, and models, from one set of rules that one test covers. Each keeps its own drawing, such as the console's skipped menus and **What now?** |
+| The feed view gives each record's words, and each front end its layout | An action named in words in the window and by its tool in the console would read as two records. The window lays out items with a muted detail, and the console lines of text |
+| A tab turns off below its list's level, with the reason | At `info` or quieter the log holds no actions or notes, so an empty list would look like an agent that does nothing |
+| Kinds in words, and a tool that takes many actions shows the one it took | A player reads **Found city** faster than `unit_action`, and every `unit_action` would look alike |
+| The view shows **Logs** while the chosen list is off, and the chosen list after | **Logs** holds records at every level. Turning the chosen list back on returns the user to the list they picked |
 | The setup view gives its fields in one order | The form lays them out in it and the console asks them in it, so neither keeps an order of its own that could drift |
 | A view gives data, and each front end draws it | The window lays out a form and the console asks one question at a time, so only the rules can be shared. A test of the view covers both |

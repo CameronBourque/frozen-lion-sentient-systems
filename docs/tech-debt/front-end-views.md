@@ -33,9 +33,11 @@ Only the full-screen console shows the feed's lists, since the line console has 
 4. **Console setup.** `pickModel` walks the setup view's shown fields in order, and keeps only the console's drawing: its menus, the key question, the keep question, and **What now?**. Move the rules from `docs/design/core/picker/` to [views.md](../design/core/bridge-window/control/views.md).
 
    Commit: `refactor(core): walk the setup view's fields in the console's picker`.
-5. **Console feed.** The full-screen console's pane draws the feed's lists from `packages/core/bridge/src/control/feed.ts`, with a key that switches the list, in place of its own store of 1000 lines.
+5. **Console feed.** The [feed view](../design/core/bridge-window/control/views.md#feed-view) gives each record's words and each list's tab, which the window draws.
 
-   Commit: `feat(core): show the feed's lists in the full-screen console`.
+   Then the full-screen console's pane draws the feed's lists from `packages/core/bridge/src/control/feed.ts` in place of its own store of 1000 lines. It opens on **Actions**, as the window does, Tab switches the list, and each list keeps its own scroll.
+
+   Commits: `refactor(core): give the feed's rows from a view`, then `feat(core): show the feed's lists in the full-screen console`.
 6. **Older pages.** Scrolling up past the pane's oldest line reads the page before it through `feed.page`, as the window's feed does.
 
    Commit: `feat(core): page back through older records in the full-screen console`.
