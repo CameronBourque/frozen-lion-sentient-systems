@@ -43,23 +43,36 @@ const CALLS: Record<string, z.ZodType> = {
 	LookupSection: SECTION_REPLY,
 };
 
-function fixtureNames(call: string): string[] {
+// Test/Game.lua names each fixture <call>.<test file>-<n>.json.
+function readFixtureNames(): string[] {
 	try {
-		return fs.readdirSync(path.join(FIXTURES, call)).filter((name) => name.endsWith(".json"));
+		return fs.readdirSync(FIXTURES).filter((name) => name.endsWith(".json"));
 	} catch {
 		return [];
 	}
 }
 
+const FIXTURE_NAMES = readFixtureNames();
+
+function callOf(name: string): string {
+	return name.slice(0, name.indexOf("."));
+}
+
+test("every call the Lua tests record has a schema", () => {
+	const unknown = [...new Set(FIXTURE_NAMES.map(callOf))].filter((call) => !(call in CALLS));
+
+	expect(unknown, "Add each call to CALLS with the schema the bridge reads it with.").toEqual([]);
+});
+
 describe.each(Object.entries(CALLS))("%s fixtures", (call, schema) => {
-	const names = fixtureNames(call);
+	const names = FIXTURE_NAMES.filter((name) => callOf(name) === call);
 
 	test("exist", () => {
 		expect(names.length, `No ${call} fixtures. Run npm run test:lua to write them.`).toBeGreaterThan(0);
 	});
 
 	test.each(names)("%s parses with nothing dropped", (name) => {
-		const json: unknown = JSON.parse(fs.readFileSync(path.join(FIXTURES, call, name), "utf8"));
+		const json: unknown = JSON.parse(fs.readFileSync(path.join(FIXTURES, name), "utf8"));
 		const result = schema.safeParse(json);
 
 		expect(result.error?.message).toBeUndefined();

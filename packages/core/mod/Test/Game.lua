@@ -99,7 +99,7 @@ local function Record(call, json)
 	local name = TestName()
 	local key = call .. "/" .. name
 	local count = (recorded[key] or 0) + 1
-	local file = io.open(FIXTURES .. call .. "/" .. name .. "-" .. count .. ".json", "w")
+	local file = io.open(FIXTURES .. call .. "." .. name .. "-" .. count .. ".json", "w")
 
 	recorded[key] = count
 
