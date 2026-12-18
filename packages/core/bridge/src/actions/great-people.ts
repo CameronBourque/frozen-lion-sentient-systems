@@ -1,15 +1,9 @@
 // Great people and works actions: docs/design/core/mod/actions/great-people.md
 
 import { z } from "zod";
-import { action, sendAction } from "./actions.js";
+import { action, orders } from "./actions.js";
 
-const RECRUIT_GREAT_PERSON = `Act on a great person on the Great People screen, a type such as GREAT_PERSON_INDIVIDUAL_ARYABHATA.
-
-- recruit, the default: recruit with your points, a great person from get_choices' greatPeople.
-- pass: pass on a great person from greatPeople.
-- patronize: recruit with gold or faith in yield, when get_state's greatPeople entry has patronage with can true for that yield.
-
-A refusal gives the screen's Cannot Recruit text, or the cost and your points.`;
+const RECRUIT_GREAT_PERSON = `Act on a great person on the Great People screen, a type such as GREAT_PERSON_INDIVIDUAL_ARYABHATA. A refusal gives the screen's Cannot Recruit text, or the cost and your points.`;
 
 const MOVE_GREAT_WORK = `Move one of your great works to a slot, as the Great Works screen does. A move into a filled slot swaps the two works.
 
@@ -17,23 +11,32 @@ Take the cityID, building, and slot from a move that get_great_work_moves gives 
 
 const CHOOSE_ARTIFACT = `Choose whose artifact your digging archaeologist uncovers, a player from the options of get_choices' artifacts.`;
 
-export const recruitGreatPerson = action({
+export const recruitGreatPerson = orders({
 	tool: "recruit_great_person",
-	description: RECRUIT_GREAT_PERSON,
-	input: z.object({
+	intro: RECRUIT_GREAT_PERSON,
+	key: "action",
+	fields: z.object({
 		greatPerson: z.string().describe("The great person's type, such as GREAT_PERSON_INDIVIDUAL_ARYABHATA."),
-		action: z.enum(["recruit", "pass", "patronize"]).optional(),
 		yield: z.enum(["gold", "faith"]).optional().describe("For patronize."),
 	}),
-	refuse: ({ action, yield: yieldKey }) => action === "patronize" && yieldKey === undefined ? "Give patronize a yield, gold or faith." : undefined,
-	run: (client, playerID, { greatPerson, action, yield: yieldKey }) => {
-		if (action === "pass") {
-			return sendAction(client, "SentientSystems_PassGreatPerson", [playerID, greatPerson]);
-		}
-
-		return action === "patronize"
-			? sendAction(client, "SentientSystems_PatronizeGreatPerson", [playerID, greatPerson, yieldKey])
-			: sendAction(client, "SentientSystems_RecruitGreatPerson", [playerID, greatPerson]);
+	defaultRow: "recruit",
+	rows: {
+		recruit: {
+			description: "recruit with your points, a great person from get_choices' greatPeople.",
+			lua: "SentientSystems_RecruitGreatPerson",
+			args: ({ greatPerson }) => [greatPerson],
+		},
+		pass: {
+			description: "pass on a great person from greatPeople.",
+			lua: "SentientSystems_PassGreatPerson",
+			args: ({ greatPerson }) => [greatPerson],
+		},
+		patronize: {
+			description: "recruit with gold or faith in yield, when get_state's greatPeople entry has patronage with can true for that yield.",
+			lua: "SentientSystems_PatronizeGreatPerson",
+			args: ({ greatPerson, yield: yieldKey }) => [greatPerson, yieldKey],
+			refuse: ({ yield: yieldKey }) => yieldKey === undefined ? "Give patronize a yield, gold or faith." : undefined,
+		},
 	},
 });
 

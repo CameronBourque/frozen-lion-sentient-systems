@@ -101,6 +101,7 @@ describe("the reason", () => {
 			"SentientSystems_UnitAction(3, 7, \"fortify\", nil, nil, nil)": OK,
 			"SentientSystems_DecideCity(3, 131072, \"RAZE\")": OK,
 			"SentientSystems_SpyMission(3, 7, \"UNITOPERATION_SPY_SIPHON_FUNDS\", nil)": OK,
+			"SentientSystems_RecruitGreatPerson(3, \"GREAT_PERSON_INDIVIDUAL_ARYABHATA\")": OK,
 		});
 
 		const mcp = await connectTools(client, PLAYER_3, logger);
@@ -108,9 +109,10 @@ describe("the reason", () => {
 		await callTool(mcp, "unit_action", { reason: REASON, unitID: 7, action: "fortify" });
 		await callTool(mcp, "decide_city", { reason: REASON, cityID: 131072, directive: "RAZE" });
 		await callTool(mcp, "spy_mission", { reason: REASON, unitID: 7, mission: "UNITOPERATION_SPY_SIPHON_FUNDS" });
+		await callTool(mcp, "recruit_great_person", { reason: REASON, greatPerson: "GREAT_PERSON_INDIVIDUAL_ARYABHATA" });
 		await callTool(mcp, "end_turn", { reason: REASON });
 
-		expect(logged.mock.calls.map(([, , fields]) => (fields as { order?: string }).order)).toEqual(["fortify", "RAZE", "SIPHON_FUNDS", undefined]);
+		expect(logged.mock.calls.map(([, , fields]) => (fields as { order?: string }).order)).toEqual(["fortify", "RAZE", "SIPHON_FUNDS", "recruit", undefined]);
 	});
 });
 

@@ -14,17 +14,18 @@ import { chooseArtifact, moveGreatWork, recruitGreatPerson } from "../actions/gr
 import { addBelief, foundPantheon, foundReligion } from "../actions/religion.js";
 import { setCivic, setResearch } from "../actions/research.js";
 import { endTurn } from "../actions/turn.js";
-import { moveUnit, startTradeRoute } from "../actions/units.js";
+import { moveUnit, startTradeRoute, unitAction } from "../actions/units.js";
 import { registerAction } from "./action.js";
 import type { ToolContext } from "./context.js";
 import { registerMemoryTools } from "./memory-tools.js";
 import { registerStateTools } from "./state-tools.js";
-import { registerUnitTools } from "./unit-tools.js";
 
 export const SERVER_NAME = "sentient-systems";
 
-// The tools list them in this order, after unit_action.
+// The tools list them in this order.
 const ACTIONS: ActionSpec[] = [
+	moveUnit,
+	unitAction,
 	startTradeRoute,
 	setProduction,
 	purchase,
@@ -65,8 +66,6 @@ export function createServer(context: ToolContext): McpServer {
 	const server = new McpServer({ name: SERVER_NAME, version: packageJson.version });
 
 	registerStateTools(server, context);
-	registerAction(server, context, moveUnit);
-	registerUnitTools(server, context);
 
 	for (const spec of ACTIONS) {
 		registerAction(server, context, spec);
