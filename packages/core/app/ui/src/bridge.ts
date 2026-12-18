@@ -23,8 +23,13 @@ declare global {
 
 export type BridgeRequest = (path: string, init?: RequestInit) => Promise<Response>;
 
+interface Bridge {
+	request: BridgeRequest;
+	findAgain: () => Promise<void>;
+}
+
 // Listen before asking, so a READY line between the two isn't missed.
-export async function connect(tauri: Tauri = window.__TAURI__): Promise<BridgeRequest> {
+async function appAddress(tauri: Tauri): Promise<Address> {
 	const ready = Promise.withResolvers<Address>();
 	const unlisten = await tauri.event.listen<Address>("bridge-ready", (event) => ready.resolve(event.payload));
 	const known = await tauri.core.invoke<Address | null>("bridge_address");
@@ -33,16 +38,27 @@ export async function connect(tauri: Tauri = window.__TAURI__): Promise<BridgeRe
 		ready.resolve(known);
 	}
 
-	const { port, token } = await ready.promise;
+	const address = await ready.promise;
 
 	unlisten();
 
-	return (path, init = {}) => {
-		const headers = new Headers(init.headers);
+	return address;
+}
 
-		headers.set("Authorization", `Bearer ${token}`);
+export async function connect(tauri: Tauri = window.__TAURI__): Promise<Bridge> {
+	let address = await appAddress(tauri);
 
-		return fetch(`http://127.0.0.1:${port}${path}`, { ...init, headers });
+	return {
+		request: (path, init = {}) => {
+			const headers = new Headers(init.headers);
+
+			headers.set("Authorization", `Bearer ${address.token}`);
+
+			return fetch(`http://127.0.0.1:${address.port}${path}`, { ...init, headers });
+		},
+		findAgain: async () => {
+			address = await appAddress(tauri);
+		},
 	};
 }
 

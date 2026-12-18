@@ -13,7 +13,7 @@ With `--window`, the bridge connects to the game and waits `idle`, with no setup
 
 The app keeps the address for its `bridge_address` command, and sends it in a `bridge-ready` event. The page's `connect()` in `ui/src/bridge.ts` listens for the event, then asks the command, and takes whichever answers.
 
-It gives back a request function that adds the base URL and the [token](access.md) to each `fetch`.
+It gives back a request function that adds the base URL and the [token](access.md) to each `fetch`, and `findAgain()`, which asks the app for the address again. Each request goes to the address found last.
 
 ## Routes
 
@@ -75,6 +75,7 @@ The page's client in `ui/src/bridge.ts` takes a command or read by its name, typ
 | `GET /api-key` gives the page the key itself | The user checks the key the provider plays on, which may come from the environment. The bridge serves only its own page, on loopback, behind the token |
 | The page listens for `bridge-ready` before it asks `bridge_address` | A READY line that comes between an answer of none and the listen would never reach the page. Listening first leaves no gap |
 | `connect()` gives a request function, not the port and token | Every request needs the same base URL and `Authorization` header, so one place adds them and the token stays out of the rest of the page |
+| Each request reads the address found last | A bridge that moves, such as a remote one that restarts with a new token, needs no new request function in each view |
 | The page uses the Tauri API on `window.__TAURI__` and types the part it calls | `withGlobalTauri` puts it there, so the page bundles no Tauri package, and the page build refuses packages |
 | `http.ts` serves the `COMMANDS` and `READS` lists, with no route of its own for each | A command's path is its name, and its body is its declared `input`, so the route can't drift from the command. A new command or read is served once it is declared |
 | The page talks to the bridge over localhost HTTP, not through Tauri's IPC | Each IPC call would need a Rust command that forwards it, so every new button would add Rust code. The console's control layer is already in the bridge |

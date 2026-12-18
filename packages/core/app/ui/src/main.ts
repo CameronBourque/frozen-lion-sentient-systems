@@ -26,7 +26,7 @@ function pageElement(id: string): HTMLElement {
 }
 
 // The views draw once the bridge is found, since their buttons post to it.
-const request = await connect();
+const { request } = await connect();
 const runScreen = pageElement("run-screen");
 // MCP shares the run's screen, so the feed is drawn once.
 const setScreen = showScreens({ none: pageElement("main-menu"), agent: runScreen, mcp: runScreen });
