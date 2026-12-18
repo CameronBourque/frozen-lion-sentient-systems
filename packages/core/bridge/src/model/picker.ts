@@ -4,7 +4,8 @@ import type { Config, Provider } from "../config.js";
 import type { Ask, AskText } from "./menu.js";
 import type { ModeSupport, PlanLogin, ProviderDef, Ready, SignInChoice } from "./providers/provider.js";
 import { type RunMode, runModeLabel } from "./run-modes.js";
-import { type ModelList, type ModelOption, type RunModeOption, type SetupChoice, checkSetup, setupOptions, signInOptions } from "./setup.js";
+import { type ModeOption, type SetupFields, setupFields } from "../control/views/setup.js";
+import { type ModelList, type ModelOption, type SetupChoice, checkSetup, setupOptions, signInOptions } from "./setup.js";
 
 // onKey: the choice plays on the API key; needsKey: that key is missing.
 type SignedIn = { ok: true; signIn: SignInChoice | undefined; asked: boolean; onKey: boolean; needsKey: boolean } | { ok: false; reason: string };
@@ -53,30 +54,24 @@ interface Offered {
 	label: string;
 }
 
-// setupOptions lists every run mode.
-function modeOption(config: Config, providers: ProviderDef[], mode: RunMode): RunModeOption {
-	return setupOptions(config, providers).find((option) => option.mode === mode) as RunModeOption;
+// The setup view's fields for a choice of the mode alone.
+function fieldsFor(config: Config, providers: ProviderDef[], mode: RunMode): SetupFields {
+	return setupFields({ modes: setupOptions(config, providers), draft: { mode, provider: "", id: "", effort: "" }, models: undefined }, { acts: true }).fields;
 }
 
+// A provider that isn't ready is named by its sign-in, where it has one.
 function offeredProviders(config: Config, providers: ProviderDef[], mode: RunMode): Offered[] {
-	return modeOption(config, providers, mode).providers.flatMap<Offered>(({ name, ready, signIn }) => {
-		// setupOptions lists only the providers that have the mode.
-		const support = providers.find((provider) => provider.name === name)?.modes[mode] as ModeSupport;
-
-		if (ready.ok || mode === "api-key") {
-			return [{ name, mode: support, ready: ready.ok, label: name }];
-		}
-
-		return signIn === undefined ? [] : [{ name, mode: support, ready: false, label: signIn }];
-	});
+	return fieldsFor(config, providers, mode).provider.options.map(({ name, ready, signIn }) => ({
+		name,
+		// The view shows only the providers that have the mode.
+		mode: providers.find((provider) => provider.name === name)?.modes[mode] as ModeSupport,
+		ready: ready.ok,
+		label: !ready.ok && signIn !== undefined ? signIn : name,
+	}));
 }
 
 function reasons(readies: Ready[]): string[] {
 	return readies.flatMap((ready) => ready.ok ? [] : [ready.reason]);
-}
-
-function notReadyReasons(config: Config, providers: ProviderDef[], mode: RunMode): string[] {
-	return reasons(modeOption(config, providers, mode).providers.map(({ ready }) => ready));
 }
 
 const BACK = Symbol("back");
@@ -129,9 +124,10 @@ async function askAfterFailure(picking: Picking, offered: Offered[], onKey: bool
 	return typeof row === "number" ? choices[row] : row;
 }
 
-async function askRunMode(picking: Picking, from: RunMode): Promise<RunModeOption | "leave" | "interrupted"> {
+// An off mode with no providers isn't available yet; another says why.
+async function askRunMode(picking: Picking, from: RunMode): Promise<ModeOption | "leave" | "interrupted"> {
 	const { config, io } = picking;
-	const options = setupOptions(config, io.providers);
+	const options = fieldsFor(config, io.providers, from).mode.options;
 	const labels = options.map(({ label, providers }) => providers.length > 0 ? label : `${label} (not available yet)`);
 	const start = Math.max(options.findIndex(({ mode }) => mode === from), 0);
 	const row = await askLeaving(picking, "Run mode", labels, start);
@@ -142,13 +138,13 @@ async function askRunMode(picking: Picking, from: RunMode): Promise<RunModeOptio
 
 	const chosen = options[row];
 
-	if (chosen.providers.length === 0) {
-		io.warn(`${chosen.label} isn't available yet, so pick another run mode`);
-
-		return askRunMode(picking, chosen.mode);
+	if (chosen.acts) {
+		return chosen;
 	}
 
-	return chosen;
+	io.warn(chosen.providers.length === 0 ? `${chosen.label} isn't available yet, so pick another run mode` : `No provider can play in ${chosen.label}, so pick another run mode or ${LEAVE_LABELS[picking.leave]}. ${chosen.reason}`);
+
+	return askRunMode(picking, chosen.mode);
 }
 
 const LEFT: Record<"leave" | "interrupted", PickResult> = { leave: CANCELLED, interrupted: INTERRUPTED };
@@ -158,7 +154,6 @@ export function pickModel(config: Config, io: PickerIo, { from = config.model, l
 }
 
 async function pickRunMode(picking: Picking): Promise<PickResult> {
-	const { config, io } = picking;
 	let from = picking.from.mode;
 
 	for (;;) {
@@ -169,13 +164,6 @@ async function pickRunMode(picking: Picking): Promise<PickResult> {
 		}
 
 		from = run.mode;
-
-		if (offeredProviders(config, io.providers, run.mode).length === 0) {
-			const why = notReadyReasons(config, io.providers, run.mode);
-
-			io.warn(`No provider can play in ${run.label}, so pick another run mode or ${LEAVE_LABELS[picking.leave]}. ${why.join(". ")}`);
-			continue;
-		}
 
 		const picked = await pickProvider(picking, run.mode);
 

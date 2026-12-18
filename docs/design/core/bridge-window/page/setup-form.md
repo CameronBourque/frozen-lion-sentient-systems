@@ -15,8 +15,8 @@ The form that sets up the built-in agent, which covers the feed while it is open
 
 `setupFields` in the [setup view](../control/views.md#setup-view) holds the form's rules apart from how it is drawn. It takes the choice so far and what the form has read, and gives each field's options, whether it acts, and the reason when it doesn't.
 
-- **Run mode.** A radio button for each mode, in the order the bridge gives them. A mode with no providers is off. A mode that doesn't hold the chosen provider drops it, with the model and the effort.
-- **Provider.** The mode's providers, each pickable. A provider that isn't ready shows its reason under the field, except where the key field or the [sign-in](#sign-in) stands in for it. The key field fixes the API key mode's reason, and the sign-in fixes the plan's.
+- **Run mode.** A radio button for each mode, in the order the bridge gives them. A mode with no providers is off, and so is one where no provider shows, with each provider's reason. A mode that doesn't hold or hides the chosen provider drops it, with the model and the effort.
+- **Provider.** The mode's providers that can play or that the form can make ready: every provider in API key mode, since the key field fixes it, and in a plan mode each one that is ready or has a [sign-in](#sign-in). The reasons of the others show under the field.
 - **Model.** Off with the reason until the provider is picked, the provider is ready, and `GET /models` has answered. Outside API key mode, a failed list shows its error in the field's place. The list's warnings, and the chosen model's own warning, show under it.
 - **Valid key.** In API key mode, the model and effort fields say "Set a valid API key first" until the provider has a key and its list loads.
 - **Signed in.** For a provider that signs in through the browser, they say "Sign in first" until its plan is signed in.
@@ -69,7 +69,7 @@ The Agent SDK mode's choice between the plan's own login and the API key waits f
 | The form covers the feed, not the sidebar | The sidebar is 240 pixels wide. A provider's reason and a model's label with its price need a line of their own |
 | The feed stays drawn under the form | A hidden list loses its scroll position, and the feed goes on following new records while the form is open |
 | The form's rules live apart from its view | Each field's state is data that the tests check without the DOM, and the API key and the sign-in add rules there, not branches in the view |
-| A provider that isn't ready is still pickable | Its reason shows on the form, and the API key field needs the provider picked to hold a key for it |
+| A provider shows when it can play or the form can make it ready | The API key field needs the provider picked to hold a key for it, and the sign-in needs it picked to sign in. A provider that nothing on the form can fix would lead nowhere, so its reason shows under the field instead |
 | **Save** saves the setup to the config file | The window is how a player sets up the agent. A setup that only lasts the session would ask again at each launch |
 | The form holds no limits | The **Limits** frame sets them, so a limit has one place to change |
 | The key field shows the key the provider plays on, masked | The user can check the key before a run spends on it. A mask on each load keeps it off the screen until they ask |

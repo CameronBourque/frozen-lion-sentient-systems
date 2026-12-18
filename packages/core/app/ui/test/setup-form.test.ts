@@ -176,12 +176,15 @@ describe("setupForm", () => {
 		expect(paths()).toEqual(["/setup-options", "/saved-setup", "/api-key?provider=google"]);
 	});
 
-	test("keeps the model and effort off with the provider's reason in a plan mode", async () => {
+	test("hides a plan mode's provider that can't play, turns the mode off, and notes why", async () => {
 		answers["/setup-options"] = () => Response.json([MODES[0], { ...MODES[1], providers: [{ name: "google", ready: { ok: false, reason: "google has no plan" } }] }]);
 		await openForm({ mode: "subscription", model: { provider: "google", id: "gemini-3", effort: "low", priced: false } });
 
+		expect(options("provider")).toEqual(["Pick a provider"]);
 		expect(noteOf("provider")).toBe("google has no plan");
-		expect(options("model")).toEqual(["google has no plan"]);
+		expect(radio("subscription").disabled).toBe(true);
+		expect(radio("subscription").parentElement!.title).toBe("google has no plan");
+		expect(options("model")).toEqual(["Pick a provider first"]);
 		expect(keyInput().closest("label")!.hidden).toBe(true);
 	});
 

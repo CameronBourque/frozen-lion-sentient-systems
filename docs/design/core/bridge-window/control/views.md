@@ -23,7 +23,7 @@ What a front end shows of a feature, as data with no layout, which the console a
 
 Each field says whether it shows. A choice field also gives its options, its value, its notes, whether it acts, and the reason when it doesn't. The window's [setup form](../page/setup-form.md#fields) draws the fields in that order and says what each one holds.
 
-The console's picker in `src/model/picker.ts` still holds its own rules, as [front-end-views.md](../../../../tech-debt/front-end-views.md) says.
+The console's picker in `src/model/picker.ts` takes its run modes and providers from the setup view, and still holds its other rules, as [front-end-views.md](../../../../tech-debt/front-end-views.md) says.
 
 ## Decisions
 

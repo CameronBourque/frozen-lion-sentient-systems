@@ -86,13 +86,23 @@ export function startDraft(status: Applied, saved?: SavedSetup): Draft {
 	return saved === undefined || saved.provider === "" ? { mode: "api-key", ...BLANK } : { ...saved };
 }
 
+// A provider the setup can't make ready, with a key or a sign-in, doesn't show.
+const shows = (mode: RunMode, { ready, signIn }: ProviderOption): boolean => ready.ok || mode === "api-key" || signIn !== undefined;
+
 const providersOf = (modes: RunModeOption[], mode: RunMode): ProviderOption[] => modes.find((option) => option.mode === mode)?.providers ?? [];
 
-const pickedProvider = ({ modes, draft }: Pick<SetupState, "modes" | "draft">): ProviderOption | undefined => providersOf(modes, draft.mode).find(({ name }) => name === draft.provider);
+const shownProviders = (modes: RunModeOption[], mode: RunMode): ProviderOption[] => providersOf(modes, mode).filter((provider) => shows(mode, provider));
+
+// What keeps each provider that doesn't show from playing.
+function hiddenReasons(mode: RunMode, providers: ProviderOption[]): string[] {
+	return providers.flatMap((provider) => shows(mode, provider) || provider.ready.ok ? [] : [provider.ready.reason]);
+}
+
+const pickedProvider = ({ modes, draft }: Pick<SetupState, "modes" | "draft">): ProviderOption | undefined => shownProviders(modes, draft.mode).find(({ name }) => name === draft.provider);
 
 // The model and effort stay until the new list shows.
 export function withMode(draft: Draft, modes: RunModeOption[], mode: RunMode): Draft {
-	const kept = providersOf(modes, mode).some(({ name }) => name === draft.provider);
+	const kept = shownProviders(modes, mode).some(({ name }) => name === draft.provider);
 
 	return kept ? { ...draft, mode } : { mode, ...BLANK };
 }
@@ -147,12 +157,9 @@ function modelReason(state: SetupState): string | undefined {
 		return SET_KEY;
 	}
 
-	if (provider.signIn !== undefined && !provider.ready.ok) {
-		return SIGN_IN;
-	}
-
+	// A provider that shows and isn't ready has a sign-in.
 	if (!provider.ready.ok) {
-		return provider.ready.reason;
+		return SIGN_IN;
 	}
 
 	if (state.models === undefined || state.models.state === "loading") {
@@ -185,7 +192,14 @@ function saveAction({ draft }: SetupState, model: ChoiceField<ModelOption>, setu
 	return draft.effort === "" ? { acts: false, reason: "Pick an effort" } : { acts: true };
 }
 
-const modeOption = (option: RunModeOption): ModeOption => option.providers.length === 0 ? { ...option, acts: false, reason: NO_PROVIDERS } : { ...option, acts: true };
+// A mode is off when no provider shows, with what keeps each one from playing.
+function modeOption(option: RunModeOption): ModeOption {
+	if (option.providers.length === 0) {
+		return { ...option, acts: false, reason: NO_PROVIDERS };
+	}
+
+	return shownProviders([option], option.mode).length > 0 ? { ...option, acts: true } : { ...option, acts: false, reason: hiddenReasons(option.mode, option.providers).join(". ") };
+}
 
 function signInField(provider: ProviderOption | undefined): SetupFields["signIn"] {
 	return provider?.signIn === undefined ? { shows: false } : { shows: true, provider: provider.name, label: provider.signIn, signedIn: provider.ready.ok };
@@ -198,13 +212,12 @@ export function setupFields(state: SetupState, setup: Action): SetupView {
 	const read = state.models?.state === "read" ? state.models : undefined;
 	const chosen = modelOf(state.models, draft.id);
 	const reading = modes.length === 0 ? READING_MODES : undefined;
-	const providerNote = provider === undefined || provider.ready.ok || showsKey(draft) || provider.signIn !== undefined ? [] : [provider.ready.reason];
 	const model = field(reason, read?.ok === true ? read.models : [], draft.id, [...read?.warnings ?? [], ...chosen?.warning === undefined ? [] : [chosen.warning]]);
 
 	return {
 		fields: {
 			mode: field(reading, modes.map(modeOption), draft.mode),
-			provider: field(reading, providersOf(modes, draft.mode), draft.provider, providerNote),
+			provider: field(reading, shownProviders(modes, draft.mode), draft.provider, hiddenReasons(draft.mode, providersOf(modes, draft.mode))),
 			key: showsKey(draft) ? { shows: true, provider: draft.provider as Provider, error: keyFailed(state) ?? "" } : { shows: false },
 			signIn: signInField(provider),
 			model,

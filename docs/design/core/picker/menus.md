@@ -22,7 +22,7 @@ Esc in each menu after **Run mode** goes back one menu, with no row of its own, 
 
 In a terminal, `pickModel` first asks for the **Run mode**, starting on `from`'s mode, from `RUN_MODES` in `src/model/run-modes.ts`, as [run-modes/run-mode-menu.md](../run-modes/run-mode-menu.md) describes. It reads each menu's rows from the [setup module](setup-module.md). Then it asks these menus, each starting on `from`:
 
-1. **Provider**, from the providers that can play in the run mode, and in API key mode every provider. With only one, the picker skips this menu, unless it needs a sign-in or a [key](#api-key).
+1. **Provider**, from the providers that the [setup view](../bridge-window/page/setup-form.md#fields) shows for the run mode: those that can play or sign in, and in API key mode every provider. With only one, the picker skips this menu, unless it needs a sign-in or a [key](#api-key).
 2. **Model**, from the provider's list, by name, ID, and price. Any other mode shows no price and leaves it unset.
 3. **Effort**, from the levels the model supports, with `provider-default` first. `src/model/model-facts.ts` reads them from OpenRouter's list:
    - every level for a model OpenRouter doesn't list,

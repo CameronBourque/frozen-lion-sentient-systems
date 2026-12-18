@@ -80,6 +80,10 @@ describe("draft changes", () => {
 		expect(withMode(DRAFT, MODES, "agent-sdk")).toEqual({ mode: "agent-sdk", provider: "", id: "", effort: "" });
 	});
 
+	test("a mode drops a provider it hides", () => {
+		expect(withMode({ ...DRAFT, provider: "google" }, MODES, "subscription")).toEqual({ mode: "subscription", provider: "", id: "", effort: "" });
+	});
+
 	test("a provider drops the model and effort", () => {
 		expect(withProvider(DRAFT, "google")).toEqual({ mode: "api-key", provider: "google", id: "", effort: "" });
 	});
@@ -196,14 +200,25 @@ describe("setupFields", () => {
 		expect(save).toEqual({ acts: false, reason: "Pick a provider" });
 	});
 
-	test("a provider that isn't ready in a plan mode gives its reason to the provider note, the fields, and Save", () => {
+	test("a plan mode hides a provider that isn't ready and has no sign-in, and notes its reason", () => {
 		const { fields, save } = setupFields(state({ draft: { mode: "subscription", provider: "google", id: "", effort: "" }, models: undefined }), ACTS);
 
+		expect(fields.provider.options.map(({ name }) => name)).toEqual(["openai"]);
 		expect(fields.provider.notes).toEqual(["google has no plan"]);
-		expect(reasonOf(fields.model)).toBe("google has no plan");
-		expect(reasonOf(fields.effort)).toBe("google has no plan");
-		expect(save).toEqual({ acts: false, reason: "google has no plan" });
+		expect(reasonOf(fields.model)).toBe("Pick a provider first");
+		expect(save).toEqual({ acts: false, reason: "Pick a provider first" });
 		expect(fields.key).toEqual({ shows: false });
+	});
+
+	test("API key mode shows a provider with no key, since the key field fixes it", () => {
+		expect(fieldsOf().provider.options.map(({ name }) => name)).toEqual(["openai", "google"]);
+	});
+
+	test("a mode where no provider shows is off, with each one's reason", () => {
+		const noPlans: RunModeOption = { mode: "subscription", label: "Subscription token", providers: [{ name: "openai", ready: { ok: false, reason: "openai has no plan" } }, { name: "google", ready: { ok: false, reason: "google has no plan" } }] };
+		const mode = fieldsOf({ modes: [MODES[0], noPlans] }).mode;
+
+		expect(reasonOf(mode.options[1])).toBe("openai has no plan. google has no plan");
 	});
 
 	test("a provider that isn't signed in asks for the sign-in, which stands for its note", () => {
