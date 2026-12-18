@@ -4,9 +4,9 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import type { GameClient } from "../../src/game/client.js";
 import { Logger } from "../../src/log.js";
 import { METRICS_LINE, metricsFilePath, type MetricsWrite, writeFinalMetrics, writeMetrics } from "../../src/metrics/metrics-file.js";
-import type { TunerClient } from "../../src/tuner/client.js";
 import { answerStash } from "../mcp/tools.js";
 import { EMPIRE, ERA, playerMetrics, VICTORIES, YIELDS } from "./player-metrics.js";
 import { type FakeGame, startGame } from "../tuner/fake-game.js";
@@ -32,7 +32,7 @@ describe("metricsFilePath", () => {
 
 describe("writeMetrics", () => {
 	let game: FakeGame;
-	let client: TunerClient;
+	let client: GameClient;
 	let folder: string;
 	let logger: Logger;
 
@@ -112,16 +112,13 @@ describe("writeMetrics", () => {
 		expect(warn).toHaveBeenCalledWith("metrics_failed", expect.stringContaining(`Can't write the metrics file ${metricsFile()}: `), expect.objectContaining({ turn: 1, path: metricsFile() }));
 	});
 	describe("writeFinalMetrics", () => {
-		function answerTurn(output: string[]): void {
-			const stash = game.onCommand;
-
-			game.onCommand = (stateIndex, lua) => (lua === "print(Game.GetCurrentGameTurn())" ? { output } : stash(stateIndex, lua));
+		function answerTurn(turn: number | null): void {
+			answerStash(game, { "SentientSystems_GetMetrics()": METRICS, "SentientSystems_GetGame()": { turn, localPlayer: 0 } });
 		}
 
 		test("writes the final lines for the game's current turn", async () => {
 			logger.openFile(path.join(folder, "game.log"));
-			answerStash(game, { "SentientSystems_GetMetrics()": METRICS });
-			answerTurn(["42"]);
+			answerTurn(42);
 
 			await writeFinalMetrics(client, logger, TIME);
 
@@ -132,8 +129,7 @@ describe("writeMetrics", () => {
 
 		test("adds the ending, and whether each player's team won it, to a game a team won", async () => {
 			logger.openFile(path.join(folder, "game.log"));
-			answerStash(game, { "SentientSystems_GetMetrics()": METRICS });
-			answerTurn(["91"]);
+			answerTurn(91);
 
 			await writeFinalMetrics(client, logger, TIME, { victory: "VICTORY_CULTURE", winners: [0] });
 
@@ -147,8 +143,7 @@ describe("writeMetrics", () => {
 
 		test("leaves the ending out when no team won", async () => {
 			logger.openFile(path.join(folder, "game.log"));
-			answerStash(game, { "SentientSystems_GetMetrics()": METRICS });
-			answerTurn(["42"]);
+			answerTurn(42);
 
 			await writeFinalMetrics(client, logger, TIME);
 
@@ -157,14 +152,14 @@ describe("writeMetrics", () => {
 
 		test("warns and writes nothing when the turn can't be read", async () => {
 			logger.openFile(path.join(folder, "game.log"));
-			answerTurn(["nil"]);
+			answerTurn(null);
 
 			const warn = vi.spyOn(logger, "warn");
 
 			await writeFinalMetrics(client, logger, TIME);
 
-			expect(warn).toHaveBeenCalledWith("metrics_failed", "Wrote no final metrics: Game.GetCurrentGameTurn() printed [\"nil\"], not a turn", {
-				reason: "Game.GetCurrentGameTurn() printed [\"nil\"], not a turn",
+			expect(warn).toHaveBeenCalledWith("metrics_failed", "Wrote no final metrics: The core mod's game JSON doesn't match the schema: turn: Invalid input: expected number, received null", {
+				reason: "The core mod's game JSON doesn't match the schema: turn: Invalid input: expected number, received null",
 			});
 			expect(fs.existsSync(metricsFile())).toBe(false);
 		});

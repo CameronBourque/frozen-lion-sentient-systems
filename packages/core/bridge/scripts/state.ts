@@ -1,13 +1,13 @@
 // npm run state: docs/design/core/bridge/toolchain.md
 
 import { readChoices } from "../src/choices/choices.js";
+import { GameClient } from "../src/game/client.js";
 import { localPlayer, type PlayerResult } from "../src/mcp/player.js";
 import { formatSectionSizes, sectionSizes } from "../src/state/sizes.js";
 import { readState } from "../src/state/state.js";
 import { readCivicTree, readTechTree } from "../src/trees/research.js";
-import { TunerClient } from "../src/tuner/client.js";
 
-const client = new TunerClient({});
+const client = new GameClient({});
 
 // The local player is the human at the screen.
 function pickPlayer(): Promise<PlayerResult> {

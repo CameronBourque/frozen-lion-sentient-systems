@@ -1,8 +1,8 @@
 // Tests: docs/design/core/mod/trees.md
 
 import { beforeEach, describe, expect, test } from "vitest";
+import type { GameClient } from "../../src/game/client.js";
 import { readGovernorTree } from "../../src/trees/governors.js";
-import type { TunerClient } from "../../src/tuner/client.js";
 import { type CommandResult, type FakeGame, startGame } from "../tuner/fake-game.js";
 
 const STASH = "SentientSystems_Stash(SentientSystems_GetGovernorTree(0))";
@@ -22,7 +22,7 @@ const GOVERNOR_TREE = {
 
 describe("readGovernorTree", () => {
 	let game: FakeGame;
-	let client: TunerClient;
+	let client: GameClient;
 
 	beforeEach(async () => {
 		({ game, client } = await startGame());

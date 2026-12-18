@@ -6,6 +6,8 @@ The client connects first, before the setup, to the FireTuner socket, which the 
 
 See [findings/tuner/protocol.md](../../../findings/tuner/protocol.md) and [findings/tuner/commands.md](../../../findings/tuner/commands.md). The client's layers are in `src/tuner/`. `framing.ts` turns bytes into frames. `connection.ts` holds the socket and reconnects with backoff. `client.ts` does the handshake, finds Lua states by name, and runs Lua.
 
+The rest of the bridge reaches the tuner client through the [game client](game-client.md).
+
 It sends one request at a time, and wraps each command in the marker wrapper from `wrapper.ts`. Only lines between a command's markers, from the command's own state, are its result. Every other print goes out as an `output` event.
 
 The command's Lua sits on lines of its own inside the wrapper, so a `--` comment at its end can't hide the closing `end`. A `pcall` keeps a runtime error from skipping the end marker.

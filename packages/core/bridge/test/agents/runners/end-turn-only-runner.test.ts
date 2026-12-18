@@ -10,9 +10,9 @@ import { endTurnOnlyRunner } from "../../../src/agents/runners/end-turn-only-run
 import { noSpend } from "../../../src/agents/spend.js";
 import { startTurnClock } from "../../../src/agents/turn-clock.js";
 import { DEFAULT_LIMITS } from "../../../src/config.js";
+import type { GameClient } from "../../../src/game/client.js";
 import { NO_MODEL } from "../../no-model.js";
 import { Logger } from "../../../src/log.js";
-import type { TunerClient } from "../../../src/tuner/client.js";
 import { answerStash } from "../../mcp/tools.js";
 import { playerMetrics } from "../../metrics/player-metrics.js";
 import { MINIMAL_STATE } from "../../state/minimal-state.js";
@@ -22,7 +22,7 @@ import { testAgent } from "../agent.js";
 const FORCED_END = "SentientSystems_EndTurn(3, true)";
 
 let game: FakeGame;
-let client: TunerClient;
+let client: GameClient;
 let root: string;
 let logger: Logger;
 

@@ -2,14 +2,14 @@
 
 import { beforeEach, describe, expect, test } from "vitest";
 import { unitAction } from "../../src/actions/units.js";
-import type { TunerClient } from "../../src/tuner/client.js";
+import type { GameClient } from "../../src/game/client.js";
 import { type FakeGame, startGame } from "../tuner/fake-game.js";
 
 const FAILED = "{\"ok\":false,\"reason\":\"The unit has no moves left.\"}";
 
 describe("unit actions", () => {
 	let game: FakeGame;
-	let client: TunerClient;
+	let client: GameClient;
 
 	beforeEach(async () => {
 		({ game, client } = await startGame());

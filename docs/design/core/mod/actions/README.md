@@ -51,7 +51,7 @@ The public function is one line that passes its arguments to `RunAction`, so a s
 
 The bridge reads the result through the stash. `sendAction` in [actions.ts](../../../../../packages/core/bridge/src/actions/actions.ts) turns a failure to reach the game, or a reply that isn't a result, into a failed result with that error as the reason. The shape is the schema in the same file.
 
-Each MCP tool in `src/mcp/` builds its call with `luaCall` from `src/lua.ts` and passes it to `sendAction`. `luaCall` writes numbers, booleans, `nil`, text, lists, and records as Lua. It escapes each quote, backslash, and control character in text as `\ddd`, because Lua 5.1 has no `\u` escape.
+Each MCP tool in `src/mcp/` passes the action's function name and its arguments to `sendAction(client, name, args, schema)`, and the [game client](../../bridge/game-client.md#lua-text) writes them as Lua.
 
 A file in `src/actions/` holds only an action with logic of its own, such as the result schema of `endTurn` or the wait in `proposePeace`.
 
@@ -63,5 +63,5 @@ A file in `src/actions/` holds only an action with logic of its own, such as the
 | Every failed action returns a reason | The agent can decide again instead of repeating a mistake |
 | Each action is a named local function, and its public function is a written-out one-line wrapper | A search for the global finds its definition, its parameters, and its comment. A helper that defines the global by name would hide all three |
 | An action calls one named function per major step, and each step returns the reason or nil | A step can be read alone, and a later action can reuse it. A step that several action files call moves to `SentientSystemsCore_Actions.lua` |
-| Every call into the core mod writes its arguments with `luaCall` | One function quotes all text, so no call can let text break out of its string. A tool sends its call itself, with no wrapper that only builds the string |
+| A tool sends its call itself | A tool names its function and arguments in one line, with no wrapper that only passes them on |
 | Actions have no line limit | Splitting by step keeps them short, and a fixed number would split some steps in the wrong place |

@@ -1,20 +1,12 @@
 // Auto-start: docs/findings/lua/front-end.md#auto-start
 
 import { parseLine, stripState } from "../events.js";
-import { explainFailure } from "../errors.js";
+import { explainFailure, type GameClient } from "../game/client.js";
 import type { Logger } from "../log.js";
-import type { TunerClient } from "../tuner/client.js";
-import { MENU_STATE } from "./setup.js";
 
 const START_WAIT_MS = 180_000;
 
-// The mod turns auto-start off at LoadScreenClose, so the next load waits.
-const HOST_LUA = [
-	"Automation.SetAutoStartEnabled(true)",
-	"Network.HostGame(ServerType.SERVER_TYPE_NONE)",
-].join("\n");
-
-function waitForGameReady(client: TunerClient, waitMs: number): Promise<number | undefined> {
+function waitForGameReady(client: GameClient, waitMs: number): Promise<number | undefined> {
 	return new Promise((resolve) => {
 		const done = (turn: number | undefined) => {
 			clearTimeout(timer);
@@ -36,12 +28,12 @@ function waitForGameReady(client: TunerClient, waitMs: number): Promise<number |
 	});
 }
 
-export async function startPreset(client: TunerClient, logger: Logger, waitMs = START_WAIT_MS): Promise<boolean> {
+export async function startPreset(client: GameClient, logger: Logger, waitMs = START_WAIT_MS): Promise<boolean> {
 	// Listens before the host, so a fast load can't print the line first.
 	const ready = waitForGameReady(client, waitMs);
 
 	try {
-		await client.run(MENU_STATE, HOST_LUA);
+		await client.menu.host();
 	} catch (error) {
 		logger.error("preset_failed", explainFailure(error, "game host"));
 

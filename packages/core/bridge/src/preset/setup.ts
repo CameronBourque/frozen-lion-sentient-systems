@@ -2,15 +2,9 @@
 
 import { once } from "node:events";
 import { setTimeout as sleep } from "node:timers/promises";
-import { explainFailure } from "../errors.js";
+import { explainFailure, type GameClient } from "../game/client.js";
 import type { Logger } from "../log.js";
 import type { Preset } from "../presets.js";
-import type { TunerClient } from "../tuner/client.js";
-
-export const MENU_STATE = "MainMenu";
-
-// The id in packages/core/mod/SentientSystemsCore.modinfo.
-const CORE_MOD_ID = "5D4B5856-E71F-492C-A434-A0938AF49451";
 
 const MENU_WAIT_MS = 120_000;
 
@@ -18,81 +12,8 @@ const CONNECT_WAIT_MS = 30_000;
 
 const POLL_MS = 1000;
 
-type SettingID = keyof Preset["map"] | keyof Preset["game"];
-
-// again: the refresh resets it, as MapSize_ValueChanged does city-states.
-const SETTINGS: Record<SettingID, { config: "MapConfiguration" | "GameConfiguration"; hash: boolean; again?: true }> = {
-	MAP_SCRIPT: { config: "MapConfiguration", hash: false },
-	MAP_SIZE: { config: "MapConfiguration", hash: true },
-	RANDOM_SEED: { config: "MapConfiguration", hash: false },
-	RULESET: { config: "GameConfiguration", hash: false },
-	GAME_HANDICAP: { config: "GameConfiguration", hash: true },
-	GAME_SPEED_TYPE: { config: "GameConfiguration", hash: true },
-	GAME_SYNC_RANDOM_SEED: { config: "GameConfiguration", hash: false },
-	CITY_STATE_COUNT: { config: "GameConfiguration", hash: false, again: true },
-	GAME_NO_BARBARIANS: { config: "GameConfiguration", hash: false },
-	GAME_REALISM: { config: "GameConfiguration", hash: false },
-};
-
-const PLAYER_COUNT = "PLAYERS";
-
-// JSON gives a Lua string for a type name, with the quotes escaped.
-function luaValue(value: string | number | boolean, hash: boolean): string {
-	const literal = typeof value === "string" ? JSON.stringify(value) : String(value);
-
-	return hash ? `DB.MakeHash(${literal})` : literal;
-}
-
-function readBack(name: string, written: string, read: string): string {
-	return `print(${JSON.stringify(`${name}\t`)} .. tostring(${written}) .. "\\t" .. tostring(${read}))`;
-}
-
-// After RULESET clears, so the preset's ruleset wins; difficulty after.
-function setupLua(preset: Preset): string {
-	const settings = Object.entries({ ...preset.map, ...preset.game }).map(([id, value]) => {
-		const { config, hash, again } = SETTINGS[id as SettingID];
-
-		return { id, config, again, value: luaValue(value, hash) };
-	});
-	const write = ({ id, config, value }: typeof settings[number]) => `${config}.SetValue("${id}", ${value})`;
-	const handicap = luaValue(preset.game.GAME_HANDICAP, true);
-
-	return [
-		"GameConfiguration.SetToDefaults()",
-		"GameConfiguration.SetValue(\"RULESET\", nil)",
-		...settings.map(write),
-		"BuildHeadlessGameSetup()",
-		"RebuildPlayerParameters(true)",
-		"GameSetup_RefreshParameters()",
-		"ReleasePlayerParameters()",
-		"HideGameSetup()",
-		...settings.filter(({ again }) => again).map(write),
-		...settings.map(({ id, config, value }) => readBack(id, value, `${config}.GetValue("${id}")`)),
-		readBack(PLAYER_COUNT, String(preset.players.agents + preset.players.ais), "GameConfiguration.GetParticipatingPlayerCount()"),
-		"for _, id in ipairs(GameConfiguration.GetParticipatingPlayerIDs()) do",
-		`\tPlayerConfigurations[id]:SetHandicapTypeID(${handicap})`,
-		`\tprint("HANDICAP_TYPE_ID " .. id .. "\\t" .. tostring(${handicap}) .. "\\t" .. tostring(PlayerConfigurations[id]:GetHandicapTypeID()))`,
-		"end",
-	].join("\n");
-}
-
-interface Mismatch {
-	id: string;
-	written: string;
-	read: string;
-}
-
-// The game's own lines have no tab; a line not in three parts mismatches.
-function findMismatches(lines: string[]): Mismatch[] {
-	return lines
-		.filter((line) => line.includes("\t"))
-		.map((line) => line.split("\t"))
-		.filter((parts) => parts.length !== 3 || parts[1] !== parts[2])
-		.map(([id = "", written = "", read = ""]) => ({ id, written, read }));
-}
-
 // A request waits for the handshake forever, so a script would hang.
-export async function connectToGame(client: TunerClient, logger: Logger, waitMs = CONNECT_WAIT_MS): Promise<boolean> {
+export async function connectToGame(client: GameClient, logger: Logger, waitMs = CONNECT_WAIT_MS): Promise<boolean> {
 	const connected = once(client, "connected", { signal: AbortSignal.timeout(waitMs) });
 
 	client.connect();
@@ -108,17 +29,12 @@ export async function connectToGame(client: TunerClient, logger: Logger, waitMs 
 	}
 }
 
-// A game that doesn't answer yet, as during the boot, counts as not up.
-async function waitForState(client: TunerClient, name: string, waitMs = MENU_WAIT_MS, pollMs = POLL_MS): Promise<boolean> {
+async function waitForMenu(client: GameClient, waitMs: number, pollMs: number): Promise<boolean> {
 	const deadline = Date.now() + waitMs;
 
 	for (;;) {
-		try {
-			if ((await client.listStates()).some((state) => state.name === name)) {
-				return true;
-			}
-		} catch {
-			// Not up yet. The next poll tries again.
+		if (await client.menu.isUp()) {
+			return true;
 		}
 
 		if (Date.now() >= deadline) {
@@ -129,40 +45,25 @@ async function waitForState(client: TunerClient, name: string, waitMs = MENU_WAI
 	}
 }
 
-// Without the core mod the game has no agent for the bridge to play.
-async function checkCoreMod(client: TunerClient, logger: Logger): Promise<void> {
-	const { lines } = await client.run(MENU_STATE, `print(tostring(Modding.IsModEnabled("${CORE_MOD_ID}")))`);
-
-	if (lines.join("") !== "true") {
-		logger.warn("core_mod_off", "Sentient Systems Core is off in Additional Content, so the game will have no agent. Turn it on, then run the preset again");
-	}
-}
-
-async function setAutosave(client: TunerClient, logger: Logger, autosave: NonNullable<Preset["autosave"]>): Promise<void> {
-	await client.run(MENU_STATE, [
-		`Options.SetUserOption("Gameplay", "AutoSaveFrequency", ${autosave.frequency})`,
-		`Options.SetUserOption("Gameplay", "AutoSaveKeepCount", ${autosave.keepCount})`,
-		"Options.SaveOptions()",
-	].join("\n"));
-	logger.info("autosave_set", `Set autosaves to every ${autosave.frequency} turns, keeping ${autosave.keepCount}`, { ...autosave });
-}
-
-export async function setUpGame(client: TunerClient, logger: Logger, preset: Preset, waitMs = MENU_WAIT_MS, pollMs = POLL_MS): Promise<boolean> {
-	if (!await waitForState(client, MENU_STATE, waitMs, pollMs)) {
+export async function setUpGame(client: GameClient, logger: Logger, preset: Preset, waitMs = MENU_WAIT_MS, pollMs = POLL_MS): Promise<boolean> {
+	if (!await waitForMenu(client, waitMs, pollMs)) {
 		logger.error("preset_failed", `The main menu didn't come up within ${waitMs / 1000} s`);
 
 		return false;
 	}
 
 	try {
-		await checkCoreMod(client, logger);
-
-		if (preset.autosave) {
-			await setAutosave(client, logger, preset.autosave);
+		// Without the core mod the game has no agent for the bridge to play.
+		if (!await client.menu.coreModOn()) {
+			logger.warn("core_mod_off", "Sentient Systems Core is off in Additional Content, so the game will have no agent. Turn it on, then run the preset again");
 		}
 
-		const { lines } = await client.run(MENU_STATE, setupLua(preset));
-		const mismatches = findMismatches(lines);
+		if (preset.autosave) {
+			await client.menu.setAutosave(preset.autosave);
+			logger.info("autosave_set", `Set autosaves to every ${preset.autosave.frequency} turns, keeping ${preset.autosave.keepCount}`, { ...preset.autosave });
+		}
+
+		const mismatches = await client.menu.setUp(preset);
 
 		mismatches.forEach(({ id, written, read }) => logger.warn("preset_mismatch", `The game changed ${id} from ${written} to ${read} in the setup`, { id, written, read }));
 		logger.info("preset_set_up", `Set up the game with ${mismatches.length} values changed`, { mismatches: mismatches.length });

@@ -2,19 +2,19 @@
 
 import { beforeEach, describe, expect, test } from "vitest";
 import { setPolicies } from "../../src/actions/policies.js";
-import type { TunerClient } from "../../src/tuner/client.js";
+import type { GameClient } from "../../src/game/client.js";
 import { type FakeGame, startGame } from "../tuner/fake-game.js";
 
 describe("setPolicies", () => {
 	let game: FakeGame;
-	let client: TunerClient;
+	let client: GameClient;
 
 	beforeEach(async () => {
 		({ game, client } = await startGame());
 	});
 
 	test("sends each slot by its number, with false for an empty slot", async () => {
-		const stash = "SentientSystems_Stash(SentientSystems_SetPolicies(0, {[0] = \"POLICY_DISCIPLINE\", [1] = false}))";
+		const stash = "SentientSystems_Stash(SentientSystems_SetPolicies(0, { [0] = \"POLICY_DISCIPLINE\", [1] = false }))";
 
 		game.onCommand = (_stateIndex, lua) => ({ [stash]: { output: ["1"] }, "SentientSystems_PrintPiece(1)": { output: ["{\"ok\":true}"] } })[lua] ?? {};
 
@@ -22,7 +22,7 @@ describe("setPolicies", () => {
 	});
 
 	test("escapes a policy's quotes", async () => {
-		const stash = "SentientSystems_Stash(SentientSystems_SetPolicies(0, {[0] = \"X\\034}\"}))";
+		const stash = "SentientSystems_Stash(SentientSystems_SetPolicies(0, { [0] = \"X\\034}\" }))";
 
 		game.onCommand = (_stateIndex, lua) => ({ [stash]: { output: ["1"] }, "SentientSystems_PrintPiece(1)": { output: ["{\"ok\":true}"] } })[lua] ?? {};
 

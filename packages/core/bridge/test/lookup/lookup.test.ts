@@ -1,8 +1,8 @@
 // Tests: docs/design/core/mod/civilopedia.md
 
 import { beforeEach, describe, expect, test } from "vitest";
+import type { GameClient } from "../../src/game/client.js";
 import { lookup, lookupPage, lookupSection, lookupSections } from "../../src/lookup/lookup.js";
-import type { TunerClient } from "../../src/tuner/client.js";
 import { type FakeGame, startGame } from "../tuner/fake-game.js";
 
 const PAGE = { sectionID: "UNITS", pageID: "UNIT_SETTLER", title: "Settler", text: "## Traits\n- 2 Movement Points" };
@@ -10,7 +10,7 @@ const SECTION = { sectionID: "CONCEPTS", title: "Concepts", groups: [{ title: "M
 
 describe("the lookup calls", () => {
 	let game: FakeGame;
-	let client: TunerClient;
+	let client: GameClient;
 
 	beforeEach(async () => {
 		({ game, client } = await startGame());

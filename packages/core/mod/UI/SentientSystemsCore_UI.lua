@@ -1,6 +1,7 @@
 -- UI script and its lines: docs/design/core/mod/lines.md
 
 include("SentientSystemsCore_Common")
+SentientSystems_Include("SentientSystemsCore_Game")
 SentientSystems_Include("SentientSystemsCore_State")
 SentientSystems_Include("SentientSystemsCore_Sessions")
 SentientSystems_Include("SentientSystemsCore_Popups")

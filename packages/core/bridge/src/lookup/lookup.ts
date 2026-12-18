@@ -1,9 +1,7 @@
 // Lookup: docs/design/core/mod/civilopedia.md
 
 import { z } from "zod";
-import { luaCall } from "../lua.js";
-import { readStash, type StashResult } from "../stash.js";
-import type { TunerClient } from "../tuner/client.js";
+import type { GameClient, StashResult } from "../game/client.js";
 
 const SECTION_ID = z.string().describe("Such as UNITS or CONCEPTS.");
 const PAGE_ID = z.string().describe("Such as UNIT_SETTLER or MOVEMENT_1. A game object's page ID is its type.");
@@ -70,19 +68,19 @@ function failNotFound<T extends object>(result: StashResult<T | { error: string 
 	return result as StashResult<T>;
 }
 
-export function lookup(client: TunerClient, query: string): Promise<StashResult<Search>> {
-	return readStash(client, luaCall("SentientSystems_Lookup", query), SEARCH, "lookup");
+export function lookup(client: GameClient, query: string): Promise<StashResult<Search>> {
+	return client.call("SentientSystems_Lookup", [query], SEARCH, "lookup");
 }
 
 // The section is needed only for a page ID such as INTRO that repeats.
-export async function lookupPage(client: TunerClient, pageID: string, sectionID?: string): Promise<StashResult<Page>> {
-	return failNotFound(await readStash(client, luaCall("SentientSystems_LookupPage", pageID, sectionID), PAGE_REPLY, "Civilopedia page"));
+export async function lookupPage(client: GameClient, pageID: string, sectionID?: string): Promise<StashResult<Page>> {
+	return failNotFound(await client.call("SentientSystems_LookupPage", [pageID, sectionID], PAGE_REPLY, "Civilopedia page"));
 }
 
-export function lookupSections(client: TunerClient): Promise<StashResult<Sections>> {
-	return readStash(client, "SentientSystems_LookupSections()", SECTIONS, "Civilopedia sections");
+export function lookupSections(client: GameClient): Promise<StashResult<Sections>> {
+	return client.call("SentientSystems_LookupSections", [], SECTIONS, "Civilopedia sections");
 }
 
-export async function lookupSection(client: TunerClient, sectionID: string): Promise<StashResult<Section>> {
-	return failNotFound(await readStash(client, luaCall("SentientSystems_LookupSection", sectionID), SECTION_REPLY, "Civilopedia section"));
+export async function lookupSection(client: GameClient, sectionID: string): Promise<StashResult<Section>> {
+	return failNotFound(await client.call("SentientSystems_LookupSection", [sectionID], SECTION_REPLY, "Civilopedia section"));
 }

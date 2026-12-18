@@ -3,7 +3,6 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { sendAction } from "../actions/actions.js";
-import { luaCall } from "../lua.js";
 import { registerAction } from "./action.js";
 import type { ToolContext } from "./context.js";
 
@@ -26,13 +25,13 @@ export function registerEspionageTools(server: McpServer, context: ToolContext):
 		unitID: SPY_ID,
 		mission: z.string().describe("The mission's type, such as UNITOPERATION_SPY_SIPHON_FUNDS."),
 		district: z.string().optional().describe("For a counterspy mission, the district to guard."),
-	}), (playerID, { unitID, mission, district }) => sendAction(client, luaCall("SentientSystems_SpyMission", playerID, unitID, mission, district)), ({ mission }) => mission.replace(/^UNITOPERATION_SPY_/, ""));
+	}), (playerID, { unitID, mission, district }) => sendAction(client, "SentientSystems_SpyMission", [playerID, unitID, mission, district]), ({ mission }) => mission.replace(/^UNITOPERATION_SPY_/, ""));
 	registerAction(server, context, "spy_travel", SPY_TRAVEL, z.object({
 		unitID: SPY_ID,
 		owner: z.int().describe("The destination city's owner."),
 		cityID: z.int().describe("The destination city's id."),
-	}), (playerID, { unitID, owner, cityID }) => sendAction(client, luaCall("SentientSystems_SpyTravel", playerID, unitID, owner, cityID)));
+	}), (playerID, { unitID, owner, cityID }) => sendAction(client, "SentientSystems_SpyTravel", [playerID, unitID, owner, cityID]));
 	registerAction(server, context, "choose_escape_route", CHOOSE_ESCAPE_ROUTE, z.object({
 		route: z.string().describe("The route's type, such as DISTRICT_HARBOR."),
-	}), (playerID, { route }) => sendAction(client, luaCall("SentientSystems_ChooseEscapeRoute", playerID, route)));
+	}), (playerID, { route }) => sendAction(client, "SentientSystems_ChooseEscapeRoute", [playerID, route]));
 }

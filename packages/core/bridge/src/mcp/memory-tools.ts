@@ -2,12 +2,12 @@
 
 import type { CallToolResult, McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
+import type { GameClient } from "../game/client.js";
+import { readGame } from "../game/game.js";
 import type { Logger } from "../log.js";
 import { logEvent } from "../log-events.js";
 import { type DecisionRecord, addDecision, addJournalEntry, readDecisions, setDecisionResult, writePlan } from "../memory/store.js";
-import type { TunerClient } from "../tuner/client.js";
 import type { ToolContext } from "./context.js";
-import { readGameNumber } from "./game-number.js";
 import { errorResult, forPlayer, textResult } from "./results.js";
 
 // Every turn's prompt holds these, so their length costs tokens each turn.
@@ -96,10 +96,10 @@ export function registerMemoryTools(server: McpServer, context: ToolContext): vo
 	}));
 }
 
-async function withTurn(client: TunerClient, run: (turn: number) => CallToolResult): Promise<CallToolResult> {
-	const turn = await readGameNumber(client, "Game.GetCurrentGameTurn()", "turn");
+async function withTurn(client: GameClient, run: (turn: number) => CallToolResult): Promise<CallToolResult> {
+	const game = await readGame(client);
 
-	return turn.ok ? run(turn.value) : errorResult(turn.error);
+	return game.ok ? run(game.value.turn) : errorResult(game.error);
 }
 
 // After a decisions.jsonl the store can't read has moved aside.

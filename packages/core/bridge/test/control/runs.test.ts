@@ -12,11 +12,11 @@ import type { StartMcp } from "../../src/control/mcp-server.js";
 import { type ControlContext, createControl } from "../../src/control/control.js";
 import type { Connection, SessionStatus } from "../../src/control/session-store.js";
 import type { CoreEvent } from "../../src/events.js";
+import { GameClient } from "../../src/game/client.js";
 import { Logger } from "../../src/log.js";
 import { settingsStore } from "../../src/settings.js";
 import type { FactsResult } from "../../src/model/model-facts.js";
 import type { ProviderDef } from "../../src/model/providers/provider.js";
-import { TunerClient } from "../../src/tuner/client.js";
 import { answerStash } from "../mcp/tools.js";
 import { configWithKeys } from "../model/fake-providers.js";
 import { type StreamResult, reply, replying } from "../model/mock-model.js";
@@ -30,7 +30,7 @@ const TURN_3: CoreEvent = { type: "turn", playerId: 3, turn: 1, again: false };
 const FORCED_END = "SentientSystems_EndTurn(3, true)";
 
 let game: FakeGame;
-let client: TunerClient;
+let client: GameClient;
 let root: string;
 let logger: Logger;
 
@@ -548,7 +548,7 @@ describe("pause", () => {
 });
 
 test("a start before the game connects leaves the resync to the connect", async () => {
-	client = new TunerClient();
+	client = new GameClient();
 
 	const { control: runs } = control();
 

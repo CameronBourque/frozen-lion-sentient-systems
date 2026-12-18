@@ -1,16 +1,16 @@
 // npm run tool-reference, with no game: docs/design/core/bridge/toolchain.md
 
 import { mkdir, writeFile } from "node:fs/promises";
+import type { GameClient } from "../src/game/client.js";
 import { Logger } from "../src/log.js";
 import { connectClient } from "../src/mcp/in-process.js";
 import { formatToolReference, type ToolListing } from "../src/mcp/reference.js";
 import { createServer } from "../src/mcp/server.js";
-import type { TunerClient } from "../src/tuner/client.js";
 
 const OUTPUT = new URL("../../../../docs/reference/tools.md", import.meta.url);
 
 const client = await connectClient(createServer({
-	client: {} as TunerClient,
+	client: {} as GameClient,
 	player: () => Promise.resolve({ ok: false, error: "The tool reference reads no game." }),
 	memory: () => "",
 	logger: new Logger("error"),

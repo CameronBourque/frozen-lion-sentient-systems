@@ -1,10 +1,8 @@
 // Placement: docs/design/core/bridge/reads.md
 
 import { z } from "zod";
-import { luaCall } from "../lua.js";
+import type { GameClient, StashResult } from "../game/client.js";
 import { POSITION, YIELDS } from "../schemas.js";
-import { readStash, type StashResult } from "../stash.js";
-import type { TunerClient } from "../tuner/client.js";
 
 const TILE = z.object({
 	...POSITION.shape,
@@ -22,6 +20,6 @@ export const PLACEMENT = z.object({
 
 export type Placement = z.infer<typeof PLACEMENT>;
 
-export function readPlacement(client: TunerClient, playerID: number, cityID: number, typeName: string): Promise<StashResult<Placement>> {
-	return readStash(client, luaCall("SentientSystems_GetPlacement", playerID, cityID, typeName), PLACEMENT, "placement");
+export function readPlacement(client: GameClient, playerID: number, cityID: number, typeName: string): Promise<StashResult<Placement>> {
+	return client.call("SentientSystems_GetPlacement", [playerID, cityID, typeName], PLACEMENT, "placement");
 }

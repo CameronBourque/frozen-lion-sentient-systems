@@ -3,7 +3,7 @@
 import { beforeEach, expect, test, vi } from "vitest";
 import { Logger } from "../../src/log.js";
 import { startPreset } from "../../src/preset/start.js";
-import type { TunerClient } from "../../src/tuner/client.js";
+import type { GameClient } from "../../src/game/client.js";
 import { type FakeGame, type FakeState, startGame } from "../tuner/fake-game.js";
 
 const MENU = 24;
@@ -11,7 +11,7 @@ const CORE = 130;
 const STATES: FakeState[] = [{ index: 0, name: "Main State" }, { index: MENU, name: "MainMenu" }, { index: CORE, name: "SentientSystemsCore_UI" }];
 
 let game: FakeGame;
-let client: TunerClient;
+let client: GameClient;
 let logger: Logger;
 
 beforeEach(async () => {

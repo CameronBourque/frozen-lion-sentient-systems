@@ -3,7 +3,7 @@
 import { beforeEach, expect, test, vi } from "vitest";
 import { Logger } from "../../src/log.js";
 import { acceptTermsScreens } from "../../src/preset/terms.js";
-import type { TunerClient } from "../../src/tuner/client.js";
+import type { GameClient } from "../../src/game/client.js";
 import { type CommandResult, type FakeGame, type FakeState, startGame } from "../tuner/fake-game.js";
 
 const INTRO = 2;
@@ -13,7 +13,7 @@ const MAIN_MENU: FakeState[] = [{ index: 0, name: "Main State" }, { index: MY2K,
 const COPYRIGHT: FakeState = { index: INTRO, name: "IntroScreen", contextId: "Intro" };
 
 let game: FakeGame;
-let client: TunerClient;
+let client: GameClient;
 let logger: Logger;
 
 beforeEach(() => {

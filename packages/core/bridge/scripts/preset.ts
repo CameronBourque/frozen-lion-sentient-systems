@@ -2,12 +2,12 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { GameClient } from "../src/game/client.js";
 import { Logger } from "../src/log.js";
 import { connectToGame, setUpGame } from "../src/preset/setup.js";
 import { startPreset } from "../src/preset/start.js";
 import { acceptTermsScreens } from "../src/preset/terms.js";
 import { parsePreset } from "../src/presets.js";
-import { TunerClient } from "../src/tuner/client.js";
 
 const PRESETS = path.join(import.meta.dirname, "..", "presets");
 const NAME = /^[\w-]+$/;
@@ -28,7 +28,7 @@ async function main(): Promise<string[]> {
 		return [`The preset ${file} has errors:`, ...parsed.errors];
 	}
 
-	const client = new TunerClient({});
+	const client = new GameClient({});
 	const logger = new Logger("info");
 
 	const ok = await connectToGame(client, logger)

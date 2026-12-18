@@ -2,8 +2,8 @@
 
 import type { Client } from "@modelcontextprotocol/client";
 import { beforeEach, describe, expect, test, vi } from "vitest";
+import type { GameClient } from "../../src/game/client.js";
 import { Logger } from "../../src/log.js";
-import type { TunerClient } from "../../src/tuner/client.js";
 import { MINIMAL_MODEL_STATE, MINIMAL_STATE, TILE_COLUMNS } from "../state/minimal-state.js";
 import { type FakeGame, startGame } from "../tuner/fake-game.js";
 import { NOT_CONNECTED, PLAYER_3, answerStash, callTool as call, connectTools } from "./tools.js";
@@ -11,7 +11,7 @@ import { NOT_CONNECTED, PLAYER_3, answerStash, callTool as call, connectTools } 
 const TREE = { nodes: [], players: [{ player: 3, researched: 0 }] };
 
 let game: FakeGame;
-let client: TunerClient;
+let client: GameClient;
 
 beforeEach(async () => {
 	({ game, client } = await startGame());
@@ -113,7 +113,7 @@ test("each read logs its tool, arguments, result, and bytes at the decisions lev
 });
 
 test("every tool answers at once when the bridge isn't connected to the game", async () => {
-	const mcp = await connect(PLAYER_3, { isConnected: false } as TunerClient);
+	const mcp = await connect(PLAYER_3, { isConnected: false } as GameClient);
 
 	for (const [name, args] of [["get_state", {}], ["search_civilopedia", { query: "x" }], ["read_civilopedia", {}]] as const) {
 		expect(await call(mcp, name, args)).toEqual(NOT_CONNECTED);

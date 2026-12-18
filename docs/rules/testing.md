@@ -54,9 +54,9 @@ How the tests run, where they go, and the coverage they need, in every package. 
   `Test/Helpers.lua` holds the helpers that many tests share, such as `With`, which copies a table with changes. Add a helper there once a second test file needs it.
 - The Lua tests also record the JSON that each top-level call returns, such as `SentientSystems_GetState`, as fixtures in `packages/core/bridge/test/lua-fixtures/`, which `.gitignore` lists.
 
-  `Test/Game.lua` wraps the calls and writes one file per call, named by the test file and the call's order in it. `npm run test:lua` and `npm run coverage:lua` empty the folder first.
+  `RECORDED` in `Test/Game.lua` lists the calls it wraps. It writes one file per call, `<call>.<test file>-<n>.json`, where `n` is the call's order in the test file. `npm run test:lua` and `npm run coverage:lua` empty the folder first.
 
-  `packages/core/bridge/test/contract.test.ts` parses each fixture with the schema the bridge reads it with, and fails with a message that names `npm run test:lua` when the folder is empty.
+  `CALLS` in `packages/core/bridge/test/contract.test.ts` gives each call the schema the bridge reads it with. The test parses each fixture with it, fails on a recorded call with no schema, and fails with a message that names `npm run test:lua` when a call has no fixtures.
 
   A fake game that leaves out a field the real game always has, such as a city's position, fails the test too, so give the fake a default.
 

@@ -2,9 +2,8 @@
 
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { describeChanges, listenForDone, TOOK_REQUEST } from "../../src/actions/changes.js";
-import { CORE_STATE } from "../../src/connect.js";
+import type { GameClient } from "../../src/game/client.js";
 import { Logger } from "../../src/log.js";
-import type { TunerClient } from "../../src/tuner/client.js";
 import { answerStash } from "../mcp/tools.js";
 import { type FakeGame, startGame } from "../tuner/fake-game.js";
 
@@ -14,11 +13,11 @@ const NO_BLOCKERS = { list: [], units: [] };
 const WAITS = { eventMs: 200, fixedMs: 10 };
 
 let game: FakeGame;
-let client: TunerClient;
+let client: GameClient;
 let logger: Logger;
 
 beforeEach(async () => {
-	({ game, client } = await startGame([{ index: 0, name: "Main State" }, { index: CORE_INDEX, name: CORE_STATE }]));
+	({ game, client } = await startGame([{ index: 0, name: "Main State" }, { index: CORE_INDEX, name: "SentientSystemsCore_UI" }]));
 	logger = new Logger("error");
 });
 

@@ -1,6 +1,7 @@
 // Control layer: docs/design/core/bridge-window/control/README.md
 
 import { endTurnOnlyRunner } from "../agents/runners/end-turn-only-runner.js";
+import type { GameClient } from "../game/client.js";
 import type { Knowledge } from "../knowledge.js";
 import type { StartResult } from "../load-config.js";
 import type { Logger } from "../log.js";
@@ -8,7 +9,6 @@ import type { MemorySource } from "../mcp/context.js";
 import { localPlayer } from "../mcp/player.js";
 import type { FactsResult } from "../model/model-facts.js";
 import type { ProviderDef } from "../model/providers/provider.js";
-import type { TunerClient } from "../tuner/client.js";
 import type { Command } from "./commands/command.js";
 import { COMMANDS, type CommandInput, type CommandName, type CommandReply } from "./commands/list.js";
 import { type ConnectionCalls, connectionCalls } from "./connection.js";
@@ -25,7 +25,7 @@ import { type SignInCalls, signInCalls } from "./sign-in.js";
 
 export interface ControlContext {
 	started: Pick<Extract<StartResult, { ok: true }>, "settings" | "endTurnOnly">;
-	client: TunerClient;
+	client: GameClient;
 	logger: Logger;
 	knowledge: Knowledge;
 	memory: MemorySource;

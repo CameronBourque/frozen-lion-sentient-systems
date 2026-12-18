@@ -2,9 +2,8 @@
 
 import fs from "node:fs";
 import { z } from "zod";
+import type { GameClient } from "../game/client.js";
 import type { Logger } from "../log.js";
-import { readStash } from "../stash.js";
-import type { TunerClient } from "../tuner/client.js";
 
 const TURN_VALUE = z.tuple([z.number(), z.number()]);
 
@@ -30,7 +29,7 @@ function replayFilePath(logFile: string): string {
 }
 
 // Each write holds the whole game, so it replaces the last one.
-export async function writeReplay(client: TunerClient, logger: Logger): Promise<void> {
+export async function writeReplay(client: GameClient, logger: Logger): Promise<void> {
 	const logFile = logger.filePath;
 
 	if (logFile === undefined) {
@@ -39,7 +38,7 @@ export async function writeReplay(client: TunerClient, logger: Logger): Promise<
 		return;
 	}
 
-	const replay = await readStash(client, "SentientSystems_GetReplayData()", REPLAY, "replay data");
+	const replay = await client.call("SentientSystems_GetReplayData", [], REPLAY, "replay data");
 
 	if (!replay.ok) {
 		logger.warn("replay_failed", `Wrote no replay data: ${replay.error}`, { reason: replay.error });

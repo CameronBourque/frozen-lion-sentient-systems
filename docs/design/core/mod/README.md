@@ -9,6 +9,7 @@ The core mod is core's in-game Lua. It signals turns, builds each player's view 
 | [state.md](state.md) | The state serializer and `SentientSystems_GetState` |
 | [choices.md](choices.md) | The choices and the placement tiles |
 | [trees.md](trees.md) | The tech, civic, and governor trees |
+| [game.md](game.md) | The current turn and the local player, from `SentientSystems_GetGame` |
 | [actions/](actions/README.md) | The action API |
 | [civilopedia.md](civilopedia.md) | The Civilopedia lookup: its index, search, and pages |
 

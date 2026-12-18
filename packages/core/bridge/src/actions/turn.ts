@@ -1,9 +1,8 @@
 // End turn: docs/design/core/mod/actions/turn.md
 
 import { z } from "zod";
-import { luaCall } from "../lua.js";
+import type { GameClient } from "../game/client.js";
 import { BLOCKERS } from "../schemas.js";
-import type { TunerClient } from "../tuner/client.js";
 import { ACTION_FAILURE, sendAction } from "./actions.js";
 
 export const END_TURN_RESULT = z.discriminatedUnion("ok", [
@@ -18,6 +17,6 @@ export const END_TURN_RESULT = z.discriminatedUnion("ok", [
 
 export type EndTurnResult = z.infer<typeof END_TURN_RESULT>;
 
-export function endTurn(client: TunerClient, playerID: number, force = false): Promise<EndTurnResult> {
-	return sendAction(client, luaCall("SentientSystems_EndTurn", playerID, force), END_TURN_RESULT);
+export function endTurn(client: GameClient, playerID: number, force = false): Promise<EndTurnResult> {
+	return sendAction(client, "SentientSystems_EndTurn", [playerID, force], END_TURN_RESULT);
 }

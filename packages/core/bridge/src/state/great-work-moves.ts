@@ -1,9 +1,8 @@
 // Where one great work can move: docs/findings/state/great-works.md
 
 import { z } from "zod";
+import type { GameClient, StashResult } from "../game/client.js";
 import { GREAT_WORK_SLOT_REF } from "../schemas.js";
-import { readStash, type StashResult } from "../stash.js";
-import type { TunerClient } from "../tuner/client.js";
 
 const NAMED_WORK = z.object({
 	index: z.number().describe("The game's index of the work."),
@@ -21,6 +20,6 @@ export const GREAT_WORK_MOVES = z.object({
 
 export type GreatWorkMoves = z.infer<typeof GREAT_WORK_MOVES>;
 
-export function readGreatWorkMoves(client: TunerClient, playerID: number, workIndex: number): Promise<StashResult<GreatWorkMoves>> {
-	return readStash(client, `SentientSystems_GetGreatWorkMoves(${playerID}, ${workIndex})`, GREAT_WORK_MOVES, "great work moves");
+export function readGreatWorkMoves(client: GameClient, playerID: number, workIndex: number): Promise<StashResult<GreatWorkMoves>> {
+	return client.call("SentientSystems_GetGreatWorkMoves", [playerID, workIndex], GREAT_WORK_MOVES, "great work moves");
 }

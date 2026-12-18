@@ -3,13 +3,13 @@
 import { Client, InMemoryTransport } from "@modelcontextprotocol/client";
 import { expect, test } from "vitest";
 import packageJson from "../../package.json" with { type: "json" };
+import type { GameClient } from "../../src/game/client.js";
 import { SERVER_NAME, createServer } from "../../src/mcp/server.js";
-import type { TunerClient } from "../../src/tuner/client.js";
 import { QUIET, connectTools } from "./tools.js";
 
 test("an in-process client connects and reads the bridge's name and version", async () => {
 	const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
-	const server = createServer({ client: {} as TunerClient, player: () => Promise.resolve({ ok: false, error: "No game" }), memory: () => "", logger: QUIET });
+	const server = createServer({ client: {} as GameClient, player: () => Promise.resolve({ ok: false, error: "No game" }), memory: () => "", logger: QUIET });
 	const client = new Client({ name: "test", version: "1.0.0" });
 
 	await server.connect(serverSide);
@@ -22,7 +22,7 @@ test("an in-process client connects and reads the bridge's name and version", as
 });
 
 test("the server lists every tool, each with a description", async () => {
-	const { tools } = await (await connectTools({} as TunerClient)).listTools();
+	const { tools } = await (await connectTools({} as GameClient)).listTools();
 
 	expect(tools.map((tool) => tool.name)).toEqual([
 		"get_state", "get_choices", "get_placement", "get_tech_tree", "get_civic_tree", "get_governor_tree", "get_trade_routes", "get_great_work_moves",

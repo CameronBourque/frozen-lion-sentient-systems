@@ -1,8 +1,7 @@
 // Governor tree: docs/design/core/mod/trees.md
 
 import { z } from "zod";
-import { readStash, type StashResult } from "../stash.js";
-import type { TunerClient } from "../tuner/client.js";
+import type { GameClient, StashResult } from "../game/client.js";
 
 // A candidate holds only its base ability.
 const GOVERNOR_PROMOTION = z.object({
@@ -46,6 +45,6 @@ export const GOVERNOR_TREE = z.object({
 
 export type GovernorTree = z.infer<typeof GOVERNOR_TREE>;
 
-export function readGovernorTree(client: TunerClient, playerID: number): Promise<StashResult<GovernorTree>> {
-	return readStash(client, `SentientSystems_GetGovernorTree(${playerID})`, GOVERNOR_TREE, "governor tree");
+export function readGovernorTree(client: GameClient, playerID: number): Promise<StashResult<GovernorTree>> {
+	return client.call("SentientSystems_GetGovernorTree", [playerID], GOVERNOR_TREE, "governor tree");
 }

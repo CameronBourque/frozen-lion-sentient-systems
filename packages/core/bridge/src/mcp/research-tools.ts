@@ -3,7 +3,6 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { sendAction } from "../actions/actions.js";
-import { luaCall } from "../lua.js";
 import { registerAction } from "./action.js";
 import type { ToolContext } from "./context.js";
 
@@ -24,6 +23,6 @@ export function registerResearchTools(server: McpServer, context: ToolContext): 
 		registerAction(server, context, research.tool, describeResearch(research), z.object({
 			type: z.string().describe(`The ${research.kind}'s type, such as ${research.example}.`),
 			queue: z.boolean().optional().describe("Add to the end of the queue instead of replacing it."),
-		}), (playerID, { type, queue }) => sendAction(context.client, luaCall(research.call, playerID, type, queue)));
+		}), (playerID, { type, queue }) => sendAction(context.client, research.call, [playerID, type, queue]));
 	}
 }

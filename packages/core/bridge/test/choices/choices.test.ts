@@ -2,7 +2,7 @@
 
 import { beforeEach, describe, expect, test } from "vitest";
 import { readChoices } from "../../src/choices/choices.js";
-import type { TunerClient } from "../../src/tuner/client.js";
+import type { GameClient } from "../../src/game/client.js";
 import { type CommandResult, type FakeGame, startGame } from "../tuner/fake-game.js";
 
 const STASH = "SentientSystems_Stash(SentientSystems_GetChoices(0))";
@@ -21,7 +21,7 @@ const JSON_TEXT = JSON.stringify(CHOICES);
 
 describe("readChoices", () => {
 	let game: FakeGame;
-	let client: TunerClient;
+	let client: GameClient;
 
 	beforeEach(async () => {
 		({ game, client } = await startGame());

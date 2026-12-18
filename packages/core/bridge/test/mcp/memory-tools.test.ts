@@ -5,18 +5,18 @@ import os from "node:os";
 import path from "node:path";
 import type { Client } from "@modelcontextprotocol/client";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import type { GameClient } from "../../src/game/client.js";
 import { Logger } from "../../src/log.js";
 import { LOG_EVENTS, type LogEventName } from "../../src/log-events.js";
 import { readMemory } from "../../src/memory/store.js";
-import type { TunerClient } from "../../src/tuner/client.js";
 import { type FakeGame, startGame } from "../tuner/fake-game.js";
-import { PLAYER_3, QUIET, callTool as call, connectTools } from "./tools.js";
+import { PLAYER_3, QUIET, answerStash, callTool as call, connectTools } from "./tools.js";
 
 const NOW = new Date("2026-11-21T10:20:30.456Z");
 
 let root: string;
 let game: FakeGame;
-let client: TunerClient;
+let client: GameClient;
 
 beforeEach(async () => {
 	root = fs.mkdtempSync(path.join(os.tmpdir(), "memory-tools-"));
@@ -36,8 +36,10 @@ function connect(memory = folder): Promise<Client> {
 	return connectTools(client, PLAYER_3, QUIET, memory);
 }
 
-function answerTurn(output: string[]): void {
-	game.onCommand = (_stateIndex, lua) => (lua === "print(Game.GetCurrentGameTurn())" ? { output } : {});
+const NO_TURN = "The core mod's game JSON doesn't match the schema: turn: Invalid input: expected number, received null";
+
+function answerTurn(turn: number | null): void {
+	answerStash(game, { "SentientSystems_GetGame()": { turn, localPlayer: 3 } });
 }
 
 // Logs at the decisions level, and gives each note's event and fields.
@@ -79,18 +81,18 @@ describe("add_journal_entry", () => {
 	test("appends each entry under the game's current turn", async () => {
 		const mcp = await connect();
 
-		answerTurn(["4"]);
+		answerTurn(4);
 		expect(await call(mcp, "add_journal_entry", { entry: "Met Rome." })).toEqual({ text: "Added the entry to your journal for turn 4.", isError: false });
-		answerTurn(["5"]);
+		answerTurn(5);
 		await call(mcp, "add_journal_entry", { entry: "Settled a second city." });
 
 		expect(readMemory(folder(3), NOW).memory.journal).toEqual([{ turn: 4, text: "Met Rome." }, { turn: 5, text: "Settled a second city." }]);
 	});
 
 	test("writes nothing when the game gives no turn", async () => {
-		answerTurn(["nil"]);
+		answerTurn(null);
 
-		expect(await call(await connect(), "add_journal_entry", { entry: "Met Rome." })).toEqual({ text: "Game.GetCurrentGameTurn() printed [\"nil\"], not a turn", isError: true });
+		expect(await call(await connect(), "add_journal_entry", { entry: "Met Rome." })).toEqual({ text: NO_TURN, isError: true });
 		expect(fs.existsSync(folder(3))).toBe(false);
 	});
 
@@ -98,7 +100,7 @@ describe("add_journal_entry", () => {
 		const blocked = path.join(root, "a-file");
 
 		fs.writeFileSync(blocked, "");
-		answerTurn(["4"]);
+		answerTurn(4);
 
 		expect(await call(await connect(() => blocked), "add_journal_entry", { entry: "Met Rome." })).toMatchObject({ text: expect.stringContaining("Couldn't save your journal") as unknown, isError: true });
 	});
@@ -110,7 +112,7 @@ describe("record_decision and record_result", () => {
 	test("record each decision under the turn with the next id, then its result", async () => {
 		const mcp = await connect();
 
-		answerTurn(["5"]);
+		answerTurn(5);
 		expect(await call(mcp, "record_decision", WAR)).toEqual({ text: "Recorded decision 1.", isError: false });
 		expect(await call(mcp, "record_decision", { decision: "Build a wall.", reason: "Rome is close." })).toEqual({ text: "Recorded decision 2.", isError: false });
 		expect(await call(mcp, "record_result", { id: 1, result: "Took two cities." })).toEqual({ text: "Recorded the result of decision 1.", isError: false });
@@ -126,7 +128,7 @@ describe("record_decision and record_result", () => {
 	});
 
 	test("record_decision writes nothing when the game gives no turn", async () => {
-		answerTurn([]);
+		answerTurn(null);
 
 		expect(await call(await connect(), "record_decision", WAR)).toMatchObject({ isError: true });
 		expect(fs.existsSync(folder(3))).toBe(false);
@@ -136,7 +138,7 @@ describe("record_decision and record_result", () => {
 		const blocked = path.join(root, "a-file");
 
 		fs.writeFileSync(blocked, "");
-		answerTurn(["5"]);
+		answerTurn(5);
 
 		expect(await call(await connect(() => blocked), "record_decision", WAR)).toMatchObject({ text: expect.stringContaining("Couldn't save your decision") as unknown, isError: true });
 	});
@@ -150,7 +152,7 @@ describe("record_decision and record_result", () => {
 	test("a decisions file it can't read moves aside, and the ids start again", async () => {
 		fs.mkdirSync(folder(3), { recursive: true });
 		fs.writeFileSync(path.join(folder(3), "decisions.jsonl"), "not JSON\n");
-		answerTurn(["5"]);
+		answerTurn(5);
 
 		expect(await call(await connect(), "record_decision", WAR)).toEqual({ text: "Recorded decision 1.", isError: false });
 		expect(fs.readdirSync(folder(3)).some((name) => name.startsWith("decisions.jsonl.unreadable-"))).toBe(true);
@@ -159,7 +161,7 @@ describe("record_decision and record_result", () => {
 	test("record_decision leaves a journal it can't read in place", async () => {
 		fs.mkdirSync(folder(3), { recursive: true });
 		fs.writeFileSync(path.join(folder(3), "journal.md"), "## Turn 4\n\nMet Rome.\n");
-		answerTurn(["5"]);
+		answerTurn(5);
 
 		expect(await call(await connect(), "record_decision", WAR)).toEqual({ text: "Recorded decision 1.", isError: false });
 		expect(fs.readdirSync(folder(3)).sort()).toEqual(["decisions.jsonl", "journal.md"]);
@@ -170,7 +172,7 @@ describe("notes in the log", () => {
 	test("each tool logs a note at the decisions level, with the fields of its event", async () => {
 		const { mcp, notes } = await connectLogged();
 
-		answerTurn(["4"]);
+		answerTurn(4);
 		await call(mcp, "update_plan", { plan: "Take the coast." });
 		await call(mcp, "add_journal_entry", { entry: "Met Rome." });
 		await call(mcp, "record_decision", { decision: "Settle the coast.", reason: "Fish and a harbor." });
@@ -212,7 +214,7 @@ describe("notes in the log", () => {
 		const blocked = path.join(root, "a-file");
 
 		fs.writeFileSync(blocked, "");
-		answerTurn(["5"]);
+		answerTurn(5);
 
 		const { mcp, notes } = await connectLogged(() => blocked);
 
@@ -227,12 +229,12 @@ describe("notes in the log", () => {
 test("two fake turns through the tools leave the second plan, both entries, and one decision with its result", async () => {
 	const mcp = await connect();
 
-	answerTurn(["4"]);
+	answerTurn(4);
 	await call(mcp, "update_plan", { plan: "Take the coast." });
 	await call(mcp, "add_journal_entry", { entry: "Met Rome." });
 	await call(mcp, "record_decision", { decision: "Settle the coast.", reason: "Fish and a harbor." });
 
-	answerTurn(["5"]);
+	answerTurn(5);
 	await call(mcp, "update_plan", { plan: "Build a navy." });
 	await call(mcp, "add_journal_entry", { entry: "Rome denounced us." });
 	await call(mcp, "record_result", { id: 1, result: "The city grew fast." });
