@@ -23,7 +23,7 @@ A [run mode](../run-modes/providers.md) with a `planLogin` can play on a plan's 
 - the plan, with the mode's `planLogin.check()`,
 - the key, with the `ready(config)` of the same provider's **API key** mode, so no provider needs its own key check.
 
-The plan is usable when its login is ready. **API key** is usable whenever the provider has an API key mode, even with no key, since picking it asks for the [key](menus.md#api-key).
+The setup view decides which logins are usable, for the picker and the window's [plan login](../bridge-window/page/setup-form.md#plan-login). The plan is usable when its login is ready. **API key** is usable whenever the provider has an API key mode, even with no key, since picking it asks for the [key](menus.md#api-key).
 
 With both usable, the picker shows a **Sign-in** menu with the plan's `label` and **API key**, starting on the plan.
 

@@ -12,6 +12,7 @@ export interface ProviderOption {
 	name: Provider;
 	ready: Ready;
 	signIn?: string;
+	planLogin?: string;
 }
 
 export interface RunModeOption {
@@ -34,7 +35,7 @@ export function setupOptions(config: Config, providers: ProviderDef[]): RunModeO
 		providers: providers.flatMap(({ name, modes }) => {
 			const support = modes[mode];
 
-			return support === undefined ? [] : [{ name, ready: support.ready(config), signIn: support.signIn?.label }];
+			return support === undefined ? [] : [{ name, ready: support.ready(config), signIn: support.signIn?.label, planLogin: support.planLogin?.label }];
 		}),
 	}));
 }

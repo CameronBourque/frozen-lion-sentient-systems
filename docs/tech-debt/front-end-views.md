@@ -29,7 +29,7 @@ Only the full-screen console shows the feed's lists, since the line console has 
 2. **Providers.** The setup view shows a provider that can play, or that the setup can fix with a key or a sign-in, and gives the others' reasons as the field's note. A run mode with no provider shown is off with those reasons. The picker takes them from the view, in place of `offeredProviders`.
 
    Commit: `refactor(core): take the setup's providers from the setup view`.
-3. **Plan login.** The setup view gives the sign-in choice from the `sign-in-options` read, with the picker's rule for which logins are usable, and shows the key field for **API key**. The form draws it and sends the choice. Delete [window-plan-login.md](window-plan-login.md) and move its decisions to the design.
+3. **Plan login.** The setup view gives the sign-in choice from the `sign-in-options` read, with the picker's rule for which logins are usable, and shows the key field for **API key**. The form draws it and sends the choice. Delete the plan login debt and move its decisions to the design.
 
    Commit: `feat(core): choose the plan login or the API key in the setup form`.
 4. **Console setup.** `pickModel` walks the setup view's shown fields in order, and keeps only the console's drawing: its menus, the key question, the keep question, and **What now?**. Move the rules from `docs/design/core/picker/` to [views.md](../design/core/bridge-window/control/views.md).

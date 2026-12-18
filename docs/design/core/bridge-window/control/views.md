@@ -19,11 +19,11 @@ What a front end shows of a feature, as data with no layout, which the console a
 
 ## Setup view
 
-`setupFields` in `src/control/views/setup.ts` gives the setup's fields in the order of `SETUP_FIELD_NAMES`: run mode, provider, key, sign-in, model, and effort, and whether **Save** acts.
+`setupFields` in `src/control/views/setup.ts` gives the setup's fields in the order of `SETUP_FIELD_NAMES`: run mode, provider, plan login, key, sign-in, model, and effort, and whether **Save** acts.
 
 Each field says whether it shows. A choice field also gives its options, its value, its notes, whether it acts, and the reason when it doesn't. The window's [setup form](../page/setup-form.md#fields) draws the fields in that order and says what each one holds.
 
-The console's picker in `src/model/picker.ts` takes its run modes and providers from the setup view, and still holds its other rules, as [front-end-views.md](../../../../tech-debt/front-end-views.md) says.
+The console's picker in `src/model/picker.ts` takes its run modes, providers, and usable plan logins from the setup view, and still holds its other rules, as [front-end-views.md](../../../../tech-debt/front-end-views.md) says.
 
 ## Decisions
 

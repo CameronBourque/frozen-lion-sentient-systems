@@ -2,9 +2,9 @@
 
 import { describe, expect, test } from "vitest";
 import type { Action } from "../../../src/control/actions.js";
-import type { ModelOption, RunModeOption } from "../../../src/model/setup.js";
+import type { ModelOption, RunModeOption, SignInOption } from "../../../src/model/setup.js";
 import { NO_PRICE } from "../../../src/config.js";
-import { type Draft, type ModelsRead, SETUP_FIELD_NAMES, type SetupState, choiceOf, hasApplied, modelsInput, setupFields, startDraft, withEffort, withMode, withModel, withModels, withProvider } from "../../../src/control/views/setup.js";
+import { type Draft, type LoginsRead, type ModelsRead, SETUP_FIELD_NAMES, type SetupState, choiceOf, hasApplied, loginsInput, modelsInput, setupFields, startDraft, withEffort, withLogins, withMode, withModel, withModels, withProvider, withSignIn } from "../../../src/control/views/setup.js";
 
 const MODES: RunModeOption[] = [
 	{
@@ -33,24 +33,24 @@ const MINI = model("gpt-5-mini", [{ effort: "low", label: "Low" }], "OpenRouter 
 
 const READ: ModelsRead = { state: "read", ok: true, models: [GPT, MINI], warnings: [] };
 
-const DRAFT: Draft = { mode: "api-key", provider: "openai", id: "gpt-5", effort: "high" };
+const DRAFT: Draft = { mode: "api-key", provider: "openai", id: "gpt-5", effort: "high", signIn: "" };
 
-const state = (changes: Partial<SetupState> = {}): SetupState => ({ modes: MODES, draft: DRAFT, models: READ, ...changes });
+const state = (changes: Partial<SetupState> = {}): SetupState => ({ modes: MODES, draft: DRAFT, models: READ, logins: undefined, ...changes });
 
 const ACTS = { acts: true } as const;
 
 const fieldsOf = (changes: Partial<SetupState> = {}) => setupFields(state(changes), ACTS).fields;
 
 // Why an off field or button is off, or undefined while it acts.
-const reasonOf = (action: Action): string | undefined => action.acts ? undefined : action.reason;
+const reasonOf = (action: Action | { shows: false }): string | undefined => "acts" in action && !action.acts ? action.reason : undefined;
 
 describe("startDraft", () => {
 	test("starts on the saved setup with none applied, and on the applied one over it", () => {
 		const saved = { mode: "subscription" as const, provider: "openai" as const, id: "gpt-5", effort: "low" as const };
 
-		expect(startDraft({ model: undefined, mode: undefined }, saved)).toEqual(saved);
-		expect(startDraft({ model: undefined, mode: undefined }, { ...saved, provider: "" })).toEqual({ mode: "api-key", provider: "", id: "", effort: "" });
-		expect(startDraft({ model: { provider: "google", id: "gemini-3", effort: "", priced: true }, mode: "api-key" }, saved)).toEqual({ mode: "api-key", provider: "google", id: "gemini-3", effort: "" });
+		expect(startDraft({ model: undefined, mode: undefined }, saved)).toEqual({ ...saved, signIn: "" });
+		expect(startDraft({ model: undefined, mode: undefined }, { ...saved, provider: "" })).toEqual({ mode: "api-key", provider: "", id: "", effort: "", signIn: "" });
+		expect(startDraft({ model: { provider: "google", id: "gemini-3", effort: "", priced: true }, mode: "api-key" }, saved)).toEqual({ mode: "api-key", provider: "google", id: "gemini-3", effort: "", signIn: "" });
 	});
 
 	test("says whether a setup is applied", () => {
@@ -64,7 +64,7 @@ describe("startDraft", () => {
 	});
 
 	test("starts blank in API key mode with no setup, or with --end-turn-only's", () => {
-		const blank = { mode: "api-key", provider: "", id: "", effort: "" };
+		const blank = { mode: "api-key", provider: "", id: "", effort: "", signIn: "" };
 
 		expect(startDraft({ model: undefined, mode: undefined })).toEqual(blank);
 		expect(startDraft({ model: { provider: "", id: "", effort: "", priced: true }, mode: "end-turn-only" })).toEqual(blank);
@@ -77,15 +77,15 @@ describe("draft changes", () => {
 	});
 
 	test("a mode drops a provider it doesn't hold, with the model and effort", () => {
-		expect(withMode(DRAFT, MODES, "agent-sdk")).toEqual({ mode: "agent-sdk", provider: "", id: "", effort: "" });
+		expect(withMode(DRAFT, MODES, "agent-sdk")).toEqual({ mode: "agent-sdk", provider: "", id: "", effort: "", signIn: "" });
 	});
 
 	test("a mode drops a provider it hides", () => {
-		expect(withMode({ ...DRAFT, provider: "google" }, MODES, "subscription")).toEqual({ mode: "subscription", provider: "", id: "", effort: "" });
+		expect(withMode({ ...DRAFT, provider: "google" }, MODES, "subscription")).toEqual({ mode: "subscription", provider: "", id: "", effort: "", signIn: "" });
 	});
 
 	test("a provider drops the model and effort", () => {
-		expect(withProvider(DRAFT, "google")).toEqual({ mode: "api-key", provider: "google", id: "", effort: "" });
+		expect(withProvider(DRAFT, "google")).toEqual({ mode: "api-key", provider: "google", id: "", effort: "", signIn: "" });
 	});
 
 	test("a model keeps an effort it offers, and drops one it doesn't", () => {
@@ -201,7 +201,7 @@ describe("setupFields", () => {
 	});
 
 	test("a plan mode hides a provider that isn't ready and has no sign-in, and notes its reason", () => {
-		const { fields, save } = setupFields(state({ draft: { mode: "subscription", provider: "google", id: "", effort: "" }, models: undefined }), ACTS);
+		const { fields, save } = setupFields(state({ draft: { mode: "subscription", provider: "google", id: "", effort: "", signIn: "" }, models: undefined }), ACTS);
 
 		expect(fields.provider.options.map(({ name }) => name)).toEqual(["openai"]);
 		expect(fields.provider.notes).toEqual(["google has no plan"]);
@@ -282,5 +282,97 @@ describe("setupFields", () => {
 		const setup = { acts: false, reason: "A run plays" } as const;
 
 		expect(setupFields(state(), setup).save).toBe(setup);
+	});
+});
+
+// Anthropic's Agent SDK mode, with a plan login, and its API key mode.
+const LOGIN_MODES = (keyMode = true): RunModeOption[] => [
+	...keyMode ? [{ mode: "api-key" as const, label: "API key", providers: [{ name: "anthropic" as const, ready: { ok: false as const, reason: "anthropic has no API key" } }] }] : [],
+	{ mode: "agent-sdk", label: "Agent SDK", providers: [{ name: "anthropic", ready: { ok: true }, planLogin: "Claude plan" }] },
+];
+
+const PLAN: SignInOption = { choice: "plan", label: "Claude plan", ready: { ok: true } };
+const NO_PLAN: SignInOption = { ...PLAN, ready: { ok: false, reason: "No Claude plan is logged in" } };
+const KEY: SignInOption = { choice: "api-key", label: "API key", ready: { ok: true } };
+const NO_KEY: SignInOption = { ...KEY, ready: { ok: false, reason: "anthropic has no API key" } };
+
+const read = (...options: SignInOption[]): LoginsRead => ({ state: "read", ok: true, options });
+
+const SDK: Draft = { mode: "agent-sdk", provider: "anthropic", id: "", effort: "", signIn: "" };
+
+const login = (changes: Partial<SetupState> = {}): SetupState => state({ modes: LOGIN_MODES(), draft: SDK, models: undefined, ...changes });
+
+describe("the plan login", () => {
+	test("shows only for a provider with a plan login", () => {
+		expect(fieldsOf().login).toEqual({ shows: false });
+		expect(loginsInput(state())).toBeUndefined();
+		expect(loginsInput(login())).toEqual({ mode: "agent-sdk", provider: "anthropic" });
+	});
+
+	test("holds the model list until the sign-ins are read", () => {
+		const { fields } = setupFields(login({ logins: { state: "loading" } }), ACTS);
+
+		expect(reasonOf(fields.login)).toBe("Reading the sign-ins");
+		expect(reasonOf(fields.model)).toBe("Reading the sign-ins");
+		expect(modelsInput(login({ logins: { state: "loading" } }))).toBeUndefined();
+	});
+
+	test("gives a read that failed as its reason", () => {
+		expect(reasonOf(setupFields(login({ logins: { state: "read", ok: false, error: "offline" } }), ACTS).fields.login)).toBe("offline");
+	});
+
+	test("offers the plan and the API key, and starts on the plan", () => {
+		const logins = read(PLAN, NO_KEY);
+		const draft = withLogins(SDK, LOGIN_MODES(), logins);
+		const { fields } = setupFields(login({ draft, logins }), ACTS);
+
+		expect(draft.signIn).toBe("plan");
+		expect(fields.login).toEqual({ shows: true, acts: true, options: [PLAN, NO_KEY], value: "plan", notes: [] });
+		expect(fields.key).toEqual({ shows: false });
+		expect(modelsInput(login({ draft, logins }))).toEqual({ mode: "agent-sdk", provider: "anthropic", signIn: "plan" });
+	});
+
+	test("waits for a sign-in to be picked", () => {
+		expect(reasonOf(setupFields(login({ logins: read(PLAN, KEY) }), ACTS).fields.model)).toBe("Pick a sign-in first");
+	});
+
+	test("with no plan, picks the API key, notes the plan's reason, and asks for the key", () => {
+		const logins = read(NO_PLAN, NO_KEY);
+		const draft = withLogins(SDK, LOGIN_MODES(), logins);
+		const { fields } = setupFields(login({ draft, logins }), ACTS);
+
+		expect(draft.signIn).toBe("api-key");
+		expect(fields.login).toMatchObject({ acts: true, options: [NO_KEY], notes: ["No Claude plan is logged in"] });
+		expect(fields.key).toEqual({ shows: true, provider: "anthropic", error: "" });
+		expect(reasonOf(fields.model)).toBe("Set a valid API key first");
+		expect(modelsInput(login({ draft, logins }))).toBeUndefined();
+	});
+
+	test("reads the list on the API key once it has a key", () => {
+		const logins = read(NO_PLAN, KEY);
+
+		expect(modelsInput(login({ draft: { ...SDK, signIn: "api-key" }, logins }))).toEqual({ mode: "agent-sdk", provider: "anthropic", signIn: "api-key" });
+	});
+
+	test("with neither usable, is off with both reasons", () => {
+		const noKeyMode: SignInOption = { ...KEY, ready: { ok: false, reason: "anthropic has no API key mode" } };
+		const { fields } = setupFields(login({ modes: LOGIN_MODES(false), logins: read(NO_PLAN, noKeyMode) }), ACTS);
+
+		expect(reasonOf(fields.login)).toBe("anthropic can't sign in. No Claude plan is logged in. anthropic has no API key mode");
+		expect(reasonOf(fields.model)).toBe("anthropic can't sign in. No Claude plan is logged in. anthropic has no API key mode");
+	});
+
+	test("keeps a usable sign-in, and starts again on a change of mode", () => {
+		const draft = withSignIn(SDK, "api-key");
+
+		expect(withLogins(draft, LOGIN_MODES(), read(PLAN, KEY))).toBe(draft);
+		expect(withLogins({ ...draft, provider: "" }, LOGIN_MODES(), read(PLAN, KEY))).toEqual({ ...draft, provider: "" });
+		expect(withLogins(draft, LOGIN_MODES(), { state: "loading" })).toBe(draft);
+		expect(withMode(draft, LOGIN_MODES(), "agent-sdk").signIn).toBe("");
+	});
+
+	test("the choice names the sign-in once it is picked", () => {
+		expect(choiceOf({ ...SDK, id: "opus", effort: "high", signIn: "plan" })).toEqual({ mode: "agent-sdk", provider: "anthropic", id: "opus", effort: "high", signIn: "plan" });
+		expect(choiceOf(SDK)).not.toHaveProperty("signIn");
 	});
 });

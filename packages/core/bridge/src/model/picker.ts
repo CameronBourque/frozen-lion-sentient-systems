@@ -2,10 +2,10 @@
 
 import type { Config, Provider } from "../config.js";
 import type { Ask, AskText } from "./menu.js";
-import type { ModeSupport, PlanLogin, ProviderDef, Ready, SignInChoice } from "./providers/provider.js";
+import type { ModeSupport, PlanLogin, ProviderDef, SignInChoice } from "./providers/provider.js";
 import { type RunMode, runModeLabel } from "./run-modes.js";
-import { type ModeOption, type SetupFields, setupFields } from "../control/views/setup.js";
-import { type ModelList, type ModelOption, type SetupChoice, checkSetup, setupOptions, signInOptions } from "./setup.js";
+import { type ChoiceField, type LoginsRead, type ModeOption, type SetupFields, setupFields } from "../control/views/setup.js";
+import { type ModelList, type ModelOption, type SetupChoice, type SignInOption, checkSetup, setupOptions, signInOptions } from "./setup.js";
 
 // onKey: the choice plays on the API key; needsKey: that key is missing.
 type SignedIn = { ok: true; signIn: SignInChoice | undefined; asked: boolean; onKey: boolean; needsKey: boolean } | { ok: false; reason: string };
@@ -54,9 +54,9 @@ interface Offered {
 	label: string;
 }
 
-// The setup view's fields for a choice of the mode alone.
-function fieldsFor(config: Config, providers: ProviderDef[], mode: RunMode): SetupFields {
-	return setupFields({ modes: setupOptions(config, providers), draft: { mode, provider: "", id: "", effort: "" }, models: undefined }, { acts: true }).fields;
+// The setup view's fields for a choice of the mode and provider alone.
+function fieldsFor(config: Config, providers: ProviderDef[], mode: RunMode, provider: Provider | "" = "", logins?: LoginsRead): SetupFields {
+	return setupFields({ modes: setupOptions(config, providers), draft: { mode, provider, id: "", effort: "", signIn: "" }, models: undefined, logins }, { acts: true }).fields;
 }
 
 // A provider that isn't ready is named by its sign-in, where it has one.
@@ -68,10 +68,6 @@ function offeredProviders(config: Config, providers: ProviderDef[], mode: RunMod
 		ready: ready.ok,
 		label: !ready.ok && signIn !== undefined ? signIn : name,
 	}));
-}
-
-function reasons(readies: Ready[]): string[] {
-	return readies.flatMap((ready) => ready.ok ? [] : [ready.reason]);
 }
 
 const BACK = Symbol("back");
@@ -348,20 +344,20 @@ async function chooseSignIn(config: Config, io: PickerIo, runMode: RunMode, prov
 		return { ok: true, signIn: undefined, asked: false, onKey, needsKey: onKey && !ready };
 	}
 
-	const hasKeyMode = io.providers.find(({ name }) => name === provider)?.modes["api-key"] !== undefined;
 	const options = await signInOptions(config, io.providers, runMode, provider);
-	const usable = options.filter((option) => option.ready.ok || (option.choice === "api-key" && hasKeyMode));
-	const notUsable = reasons(options.filter((option) => !usable.includes(option)).map((option) => option.ready));
+	// The mode has a plan login, so the field shows.
+	const field = fieldsFor(config, io.providers, runMode, provider, { state: "read", ok: true, options }).login as ChoiceField<SignInOption>;
 
-	if (usable.length === 0) {
-		return { ok: false, reason: `${provider} can't sign in. ${notUsable.join(". ")}` };
+	if (!field.acts) {
+		return { ok: false, reason: field.reason };
 	}
 
-	const signedIn = ({ choice, ready: { ok } }: typeof options[number], asked: boolean): SignedIn => ({ ok: true, signIn: choice, asked, onKey: choice === "api-key", needsKey: !ok });
+	const usable = field.options;
+	const signedIn = ({ choice, ready: { ok } }: SignInOption, asked: boolean): SignedIn => ({ ok: true, signIn: choice, asked, onKey: choice === "api-key", needsKey: !ok });
 
 	// Only one can be used, so the reason is the other one's.
 	if (usable.length === 1) {
-		io.debug("sign_in_skipped", `Skipped the Sign-in menu: ${notUsable[0]}`);
+		io.debug("sign_in_skipped", `Skipped the Sign-in menu: ${field.notes[0]}`);
 
 		return signedIn(usable[0], false);
 	}
@@ -372,7 +368,7 @@ async function chooseSignIn(config: Config, io: PickerIo, runMode: RunMode, prov
 		return "interrupted";
 	}
 
-	return choice === BACK ? BACK : signedIn(usable.find((option) => option.choice === choice) as typeof options[number], true);
+	return choice === BACK ? BACK : signedIn(usable.find((option) => option.choice === choice) as SignInOption, true);
 }
 
 // Applying warns about a model with no price, so the picker doesn't.

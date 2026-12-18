@@ -53,7 +53,7 @@ function fakeProviders(login: PlanLogin, key: Ready = READY): ProviderDef[] {
 }
 
 describe("setupOptions", () => {
-	test("lists each run mode with its providers, whether each is ready, and its sign-in", () => {
+	test("lists each run mode with its providers, whether each is ready, and its sign-in and plan login", () => {
 		const { login, checks } = planLogin(READY);
 
 		expect(setupOptions(configWithKeys({}), fakeProviders(login))).toEqual([
@@ -67,7 +67,7 @@ describe("setupOptions", () => {
 				],
 			},
 			{ mode: "subscription", label: "Subscription token", providers: [{ name: "openai", ready: NO_PLAN, signIn: "Continue with ChatGPT" }] },
-			{ mode: "agent-sdk", label: "Agent SDK", providers: [{ name: "anthropic", ready: READY, signIn: undefined }] },
+			{ mode: "agent-sdk", label: "Agent SDK", providers: [{ name: "anthropic", ready: READY, signIn: undefined, planLogin: "Claude plan" }] },
 		]);
 		expect(checks()).toBe(0);
 	});

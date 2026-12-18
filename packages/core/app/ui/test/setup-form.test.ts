@@ -316,6 +316,51 @@ describe("setupForm", () => {
 		expect(errorOf("model")).toBe("");
 	});
 
+	test("chooses the plan login or the API key, and sends the choice", async () => {
+		const sdk = { mode: "agent-sdk", label: "Agent SDK", providers: [{ name: "anthropic", ready: { ok: true }, planLogin: "Claude plan" }] };
+
+		const keys = { ...MODES[0], providers: [...MODES[0].providers, { name: "anthropic", ready: { ok: false, reason: "anthropic has no API key" } }] };
+
+		answers["/setup-options"] = () => Response.json([keys, MODES[1], sdk]);
+		answers["/sign-in-options"] = () => Response.json([{ choice: "plan", label: "Claude plan", ready: { ok: true } }, { choice: "api-key", label: "API key", ready: { ok: false, reason: "anthropic has no API key" } }]);
+		await openForm();
+
+		expect(select("login").closest("label")!.hidden).toBe(true);
+
+		radio("agent-sdk").click();
+		await settle();
+		await pick("provider", "anthropic");
+
+		expect(select("login").closest("label")!.hidden).toBe(false);
+		expect(options("login")).toEqual(["Pick a sign-in", "Claude plan", "API key"]);
+		expect(select("login").value).toBe("plan");
+		expect(paths()).toContain("/models?mode=agent-sdk&provider=anthropic&signIn=plan");
+
+		await pick("login", "api-key");
+
+		expect(keyInput().closest("label")!.hidden).toBe(false);
+		expect(options("model")).toEqual(["Set a valid API key first"]);
+
+		await pick("login", "plan");
+		await pick("model", "gpt-5");
+		await pick("effort", "high");
+		root.querySelector("form")!.requestSubmit();
+		await settle();
+
+		expect(posted().at(-1)).toEqual({ mode: "agent-sdk", provider: "anthropic", id: "gpt-5", effort: "high", signIn: "plan", save: true });
+	});
+
+	test("shows a sign-in read that failed in the sign-in field", async () => {
+		const sdk = { mode: "agent-sdk", label: "Agent SDK", providers: [{ name: "anthropic", ready: { ok: true }, planLogin: "Claude plan" }] };
+
+		answers["/setup-options"] = () => Response.json([MODES[0], sdk]);
+		answers["/sign-in-options"] = () => new Response("", { status: 500 });
+		await openForm({ mode: "agent-sdk", model: { provider: "anthropic", id: "opus", effort: "high", priced: false } });
+
+		expect(options("login")).toEqual(["The bridge answered 500 to GET /sign-in-options?mode=agent-sdk&provider=anthropic"]);
+		expect(options("model")).toEqual(["The bridge answered 500 to GET /sign-in-options?mode=agent-sdk&provider=anthropic"]);
+	});
+
 	test("shows the API key only in API key mode", async () => {
 		await openForm(APPLIED);
 

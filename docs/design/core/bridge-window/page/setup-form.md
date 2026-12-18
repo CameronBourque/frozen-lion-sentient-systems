@@ -21,6 +21,7 @@ The form that sets up the built-in agent, which covers the feed while it is open
 - **Valid key.** In API key mode, the model and effort fields say "Set a valid API key first" until the provider has a key and its list loads.
 - **Signed in.** For a provider that signs in through the browser, they say "Sign in first" until its plan is signed in.
 - **Price.** A model's label carries its price in API key mode, as the bridge writes it.
+- **Sign-in.** In a mode with a plan login, the [plan login](#plan-login) choice. The model and effort fields say "Reading the sign-ins" until the options are read.
 - **Effort.** The chosen model's efforts. A new model keeps the effort only when it offers it.
 - **Reads.** A change of mode or provider that leaves a ready provider reads its models. A list that answers after the mode or the provider changed is dropped, and a list that loads drops a model it doesn't hold.
 
@@ -50,7 +51,14 @@ The form that sets up the built-in agent, which covers the feed while it is open
 - **After a sign-in.** When the status stops waiting, the form reads `GET /setup-options` again, so the provider is ready, and reads its models.
 - **Failure.** A refusal shows under the field at once. A sign-in that failed after the browser shows the status's reason under the field, for its provider, until the next sign-in.
 
-The Agent SDK mode's choice between the plan's own login and the API key waits for its flag, as the [tech debt](../../../../tech-debt/window-plan-login.md) says.
+## Plan login
+
+In a mode with a [plan login](../../picker/sign-in.md#plan-login), such as a Claude plan in the Agent SDK, a **Sign-in** field under the provider chooses between the plan and **API key**. The setup view's login field shows once such a provider is picked.
+
+- **Options.** The form reads [`GET /sign-in-options`](../control/control-api.md) for the picked provider, and offers the logins that the picker's rule calls usable. The reason of one that isn't usable shows under the field, and with neither usable the field is off with both.
+- **Start.** The field starts on the first usable login, the plan when it is ready, as the picker's **Sign-in** menu does. With one usable, the form picks it and still shows it.
+- **API key.** Picking **API key** shows the [key field](#api-key), and the model list waits for a key, as in API key mode. A key that the bridge takes reads the sign-ins again.
+- **Sending.** The form sends the pick in the model list's query and in `POST /setup`, so the list and the setup play on the same login.
 
 ## Saving
 
@@ -80,4 +88,6 @@ The Agent SDK mode's choice between the plan's own login and the API key waits f
 | The form reads a sign-in's failure from the status | The reply comes before the browser does, so the result has to come later. The status already tells the form when the wait ends, and its failure comes with it, so the form needs no log parsing |
 | A signed-in plan still shows its button, as **Sign in again** | The user can switch accounts, or sign in again to change whether the tokens are kept |
 | Only **Save** follows each status | A status comes with each model call during a run, and a select drawn again would close under the user |
+| With one login usable, the form picks it and still shows the field | The field says which login the setup plays on, and the reason under it says why the other can't. The picker skips its menu since a menu with one row only costs a key |
+| A refusal for a hidden field shows under the fields | Its error on the field would never show, as for a sign-in refused in a mode with no plan login |
 | The form closes when the connection isn't the built-in agent | It sets up the built-in agent, and the sidebar no longer shows its frames |
