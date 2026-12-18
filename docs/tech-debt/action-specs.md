@@ -2,7 +2,7 @@
 
 An action's name, fields, and description sit in several bridge files, so a new order or action edits each of them.
 
-This debt blocks no phase or step. It goes more easily after [game-calls.md](game-calls.md).
+This debt blocks no phase or step.
 
 ## Now
 

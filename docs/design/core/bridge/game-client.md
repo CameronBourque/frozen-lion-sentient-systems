@@ -36,7 +36,7 @@ Every call names a core mod function and its arguments, such as `call("SentientS
 
 | Decision | Reason |
 | --- | --- |
-| The rest of the bridge takes a `GameClient`, not a `TunerClient` | The Lua state, the error text, and how the printed lines are read live in one file, so a caller can't get them wrong |
+| The rest of the bridge takes a `GameClient`, not a `TunerClient`, and lint refuses any import of `src/tuner/` outside `src/game/` | The Lua state, the error text, and how the printed lines are read live in one module, so a caller can't get them wrong. The [lint rule](../../../rules/code/lint.md) keeps it that way |
 | `explainFailure` lives in the game client, not in `src/errors.ts` | Its text depends on the tuner client's error classes, so it stays beside the only code that calls the tuner client |
 | Callers pass a function name and its arguments, never Lua text | One function quotes all text, so no call can let text break out of its string, and the rest of the bridge never writes Lua |
 | The front-end Lua stays in the bridge, as menu steps | The core mod adds nothing to the front end, and the terms screens come up before any game exists. The check that the core mod is on can't run inside it either |

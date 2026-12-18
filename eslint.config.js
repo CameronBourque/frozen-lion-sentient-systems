@@ -98,6 +98,34 @@ export default [
 		},
 	},
 
+	// Game client: docs/design/core/bridge/game-client.md#decisions
+	{
+		files: ["packages/core/bridge/{src,scripts}/**/*.ts"],
+		ignores: ["packages/core/bridge/src/{game,tuner}/**"],
+		rules: {
+			"@typescript-eslint/no-restricted-imports": ["error", {
+				patterns: [{
+					regex: "(?:^|/)tuner/",
+					message: "Reach the game through the game client in src/game/. Only it uses the tuner.",
+				}],
+			}],
+		},
+	},
+
+	// The fake game speaks the tuner's frames, so tests may read framing.ts.
+	{
+		files: ["packages/core/bridge/test/**/*.ts"],
+		ignores: ["packages/core/bridge/test/{game,tuner}/**"],
+		rules: {
+			"@typescript-eslint/no-restricted-imports": ["error", {
+				patterns: [{
+					regex: "(?:^|/)src/tuner/(?!framing\\.js$)",
+					message: "Test through the game client in src/game/. Only its tests and the tuner's use the tuner.",
+				}],
+			}],
+		},
+	},
+
 	// Views: docs/design/core/bridge-window/control/views.md
 	{
 		files: ["packages/core/bridge/src/control/views/**/*.ts"],

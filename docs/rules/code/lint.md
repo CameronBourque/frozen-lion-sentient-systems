@@ -8,6 +8,10 @@ What `npm run lint` checks, and the scripts it runs. Part of the [code rules](RE
 
   A view in `packages/core/bridge/src/control/views/` refuses a `node:` import too, and takes values only from other views and `bundledModules`, since the page bundles it.
 
+  In the bridge's `src/` and `scripts/`, only `src/game/` and `src/tuner/` itself may import from `src/tuner/`, since the [game client](../../design/core/bridge/game-client.md) is the one way to the game. In its tests, only `test/game/` and `test/tuner/` may, except `framing.ts`, whose frames the fake game speaks.
+
+  A tuner probe script, which runs raw Lua in any state, is the one exception. It fails lint, so it can't be committed by mistake. Delete it after the check.
+
   ESLint reads only JavaScript and TypeScript, so lint runs a comment script for each comment syntax, named for it rather than for a language. Each entry file lists its file patterns, so a new language with the same syntax only adds a pattern:
 
   - `scripts/dash-comments/` reads `--` comments, in Lua. The CI `lint` job has no Lua tool.
