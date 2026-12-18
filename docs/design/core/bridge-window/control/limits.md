@@ -38,7 +38,7 @@ A saved value is the config value from then on, so it is no longer marked as an 
 
 The value is checked before the save, so a refused value saves nothing. A save that fails, such as on a read-only file, still makes the value the config value for the session, as the store keeps every setting it can't write, and logs a `setting_warning`. A reset then keeps it.
 
-The console's **Limits** menu asks whether to save each new value, as [console/limits-menu.md](../console/limits-menu.md#limits-menu) says. The window sends `save` with the values to [`POST /limits`](control-api.md).
+The console's **Limits** menu asks whether to save each new value, as [console/limits-menu.md](../console/limits-menu.md#limits-menu) says. The window sends `save` with the values to [`POST /limits`](control-api/README.md).
 
 ## Session count
 

@@ -1,4 +1,4 @@
-// Sidecar and its lines: docs/design/core/bridge-window/control/control-api.md
+// Sidecar: docs/design/core/bridge-window/control/control-api/README.md
 
 use std::collections::VecDeque;
 use std::path::PathBuf;

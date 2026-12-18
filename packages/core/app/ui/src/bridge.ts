@@ -1,4 +1,4 @@
-// Control API: docs/design/core/bridge-window/control/control-api.md
+// Control API: docs/design/core/bridge-window/control/control-api/README.md
 
 import type { CommandInput, CommandName } from "../../../bridge/src/control/commands/list.js";
 import type { ReadInput, ReadName, ReadReply } from "../../../bridge/src/control/reads/list.js";

@@ -1,4 +1,4 @@
-// Tests: docs/design/core/bridge-window/control/control-api.md
+// Tests: docs/design/core/bridge-window/control/control-api/README.md
 
 import fs from "node:fs";
 import os from "node:os";

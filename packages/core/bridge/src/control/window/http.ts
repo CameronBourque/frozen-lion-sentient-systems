@@ -1,4 +1,4 @@
-// Control API: docs/design/core/bridge-window/control/control-api.md
+// Control API: docs/design/core/bridge-window/control/control-api/README.md
 
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";

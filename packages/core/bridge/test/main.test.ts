@@ -1,4 +1,4 @@
-// Tests: docs/design/core/bridge-window/control/control-api.md
+// Tests: docs/design/core/bridge-window/control/control-api/README.md
 
 import { type ChildProcessWithoutNullStreams, spawn } from "node:child_process";
 import fs from "node:fs";

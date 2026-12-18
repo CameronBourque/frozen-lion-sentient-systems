@@ -58,7 +58,7 @@ Whether to keep a plan's sign-in is a setting of the plan's tokens, apart from s
 
 ## Form
 
-The window sets up the built-in agent in one [form](../page/setup-form.md) that reads the [setup module](../../picker/setup-module.md) through the control layer's option reads and the [control API](control-api.md), as the console's [picker](../../picker/README.md) does:
+The window sets up the built-in agent in one [form](../page/setup-form.md) that reads the [setup module](../../picker/setup-module.md) through the control layer's option reads and the [control API](control-api/README.md), as the console's [picker](../../picker/README.md) does:
 
 - The run modes and their providers come from `setupOptions`, which names each provider's sign-in and plan login.
 - In a mode that signs in through the browser, the form's [sign-in](../page/setup-form.md#sign-in) calls `signIn`. The choice between a plan login and the API key comes from `signInOptions`, as the form's [plan login](../page/setup-form.md#plan-login) says.

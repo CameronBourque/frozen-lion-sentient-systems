@@ -1,4 +1,4 @@
-// Event stream: docs/design/core/bridge-window/control/control-api.md
+// Event stream: docs/design/core/bridge-window/control/control-api/events.md
 
 import type { ControlEvent } from "../../../bridge/src/control/window/http.js";
 

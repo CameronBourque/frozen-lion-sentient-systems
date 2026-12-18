@@ -43,13 +43,13 @@ The button follows the setup action, so it is off with the action's reason, such
 The list and the form leave out the [cost limits](../control/limits.md#limit-rows) while the applied model has no price.
 
 - **Values.** A session limit shows its count against the limit, such as `5 of 8`, a turn limit shows its value, and a limit with none shows "no limit".
-- **Overrides.** A limit set for this session is marked "set for this session" under its value, as the console marks its row. **Reset to default** under the mark posts [`POST /use-config-value`](../control/control-api.md) with the limit's name.
+- **Overrides.** A limit set for this session is marked "set for this session" under its value, as the console marks its row. **Reset to default** under the mark posts [`POST /use-config-value`](../control/control-api/README.md) with the limit's name.
 - **Status.** The list is empty until the first status, and each status replaces it.
 
 **Change limits** replaces the list with a field for each limit, labeled with its question from the limit rows, such as "Turns to play from now":
 
 - **Start values.** Each field starts at `fieldValue` from the limit rows: what is left of a session limit, a turn limit's value, or blank for none. A session limit counts from when it is set, so a field sent back unchanged sets the limit that applies now.
-- **Changed fields.** **Use for this session** and **Save as default** post the changed fields to [`POST /limits`](../control/control-api.md), with `save` false or true. A field left as it started isn't sent, so it gets no override. With no field changed, the form closes with no call.
+- **Changed fields.** **Use for this session** and **Save as default** post the changed fields to [`POST /limits`](../control/control-api/README.md), with `save` false or true. A field left as it started isn't sent, so it gets no override. With no field changed, the form closes with no call.
 - **Typed values.** A field reads as the console's question does, so blank is no limit, and commas and a leading `$` are dropped. Text that isn't a number is refused under its field before any call, with the same rule as the bridge's refusal.
 - **Refusals.** A 400 puts the rule of each refused limit under its field, such as "Leave it blank for no limit, or write a dollar amount above 0." Any other error shows under the fields. The form stays open, so the user can fix the value.
 - **Closing.** A post that acts, **Cancel**, or Esc closes the form and shows the list again, with the focus on **Change limits**.

@@ -6,10 +6,10 @@ This debt blocks no phase or step. No route is known to throw after its headers 
 
 ## Now
 
-- `startControlHttp` in `packages/core/bridge/src/control/window/http.ts` catches a failed request and calls `sendJson(res, 500, ...)`, as **Control API** in [design/core/bridge-window/control/control-api.md](../design/core/bridge-window/control/control-api.md) says.
 - `sendJson` calls `res.writeHead(...)` before `JSON.stringify(body)` runs. A body that can't be turned into JSON, such as one with a `BigInt` or a cycle, throws after the headers went out.
 - `streamEvents` writes its headers, then reads `control.status()`. A status read that throws there fails after the headers too.
 - In both cases the 500 handler's `writeHead` throws `ERR_HTTP_HEADERS_SENT`. The promise that `.catch` returns rejects with no handler, and Node ends the bridge on an unhandled rejection.
+- Each route in `packages/core/bridge/src/control/window/http.ts` returns its answer, and `writeAnswer` alone writes it, as **Control API** in [design/core/bridge-window/control/control-api/README.md](../design/core/bridge-window/control/control-api/README.md) says.
 
 ## Proposal
 
