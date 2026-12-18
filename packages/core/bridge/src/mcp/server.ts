@@ -2,20 +2,21 @@
 
 import { McpServer } from "@modelcontextprotocol/server";
 import packageJson from "../../package.json" with { type: "json" };
+import { setGovernment, setPolicies, unlockPolicies } from "../actions/government.js";
+import { endTurn } from "../actions/turn.js";
+import { registerAction } from "./action.js";
 import { registerCityTools } from "./city-tools.js";
 import { registerCongressTools } from "./congress-tools.js";
 import type { ToolContext } from "./context.js";
 import { registerDiplomacyTools } from "./diplomacy-tools.js";
 import { registerEraTools } from "./era-tools.js";
 import { registerEspionageTools } from "./espionage-tools.js";
-import { registerGovernmentTools } from "./government-tools.js";
 import { registerGovernorTools } from "./governor-tools.js";
 import { registerGreatPeopleTools } from "./great-people-tools.js";
 import { registerMemoryTools } from "./memory-tools.js";
 import { registerReligionTools } from "./religion-tools.js";
 import { registerResearchTools } from "./research-tools.js";
 import { registerStateTools } from "./state-tools.js";
-import { registerTurnTools } from "./turn-tools.js";
 import { registerUnitTools } from "./unit-tools.js";
 
 export const SERVER_NAME = "sentient-systems";
@@ -28,7 +29,9 @@ export function createServer(context: ToolContext): McpServer {
 	registerUnitTools(server, context);
 	registerCityTools(server, context);
 	registerResearchTools(server, context);
-	registerGovernmentTools(server, context);
+	registerAction(server, context, setPolicies);
+	registerAction(server, context, unlockPolicies);
+	registerAction(server, context, setGovernment);
 	registerEraTools(server, context);
 	registerReligionTools(server, context);
 	registerGovernorTools(server, context);
@@ -36,7 +39,7 @@ export function createServer(context: ToolContext): McpServer {
 	registerDiplomacyTools(server, context);
 	registerEspionageTools(server, context);
 	registerCongressTools(server, context);
-	registerTurnTools(server, context);
+	registerAction(server, context, endTurn);
 	registerMemoryTools(server, context);
 
 	return server;

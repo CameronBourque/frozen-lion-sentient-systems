@@ -1,6 +1,7 @@
 // Turn loop: docs/design/agents/turn-loop/README.md
 
 import type { Client } from "@modelcontextprotocol/client";
+import { runAction } from "../actions/actions.js";
 import { endTurn } from "../actions/turn.js";
 import type { Limits, ModelSetting } from "../config.js";
 import type { GameClient } from "../game/client.js";
@@ -234,7 +235,7 @@ async function reachLimit(agent: Agent, context: LoopContext, limit: LoopLimit):
 	const { client, logger } = context;
 	const player = agent.playerID;
 	const reason = LIMIT_TEXT[limit](context.limits());
-	const result = await endTurn(client, player, true);
+	const result = await runAction(client, endTurn, player, { force: true });
 
 	if (!result.ok) {
 		return stopTurn(logger, agent, `${reason}, and the forced end turn failed: ${result.reason}`, { limit });

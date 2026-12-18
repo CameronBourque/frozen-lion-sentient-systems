@@ -39,3 +39,39 @@ export async function sendAction<Result extends ActionResult = ActionResult>(
 
 	return result.ok ? result.value : { ok: false, reason: result.error };
 }
+
+type ActionInput = z.ZodObject;
+
+interface Declared<Input extends ActionInput> {
+	tool: string;
+	description: string;
+	input: Input;
+	order?(input: z.infer<Input>): string;
+}
+
+interface CallSpec<Input extends ActionInput, Result extends ActionResult> extends Declared<Input> {
+	lua: string;
+	args?(input: z.infer<Input>): LuaValue[];
+	result?: z.ZodType<Result>;
+}
+
+interface RunSpec<Input extends ActionInput, Result extends ActionResult> extends Declared<Input> {
+	run(client: GameClient, playerID: number, input: z.infer<Input>): Promise<Result | ActionFailure>;
+}
+
+export type ActionSpec<Input extends ActionInput = ActionInput, Result extends ActionResult = ActionResult> = CallSpec<Input, Result> | RunSpec<Input, Result>;
+
+export const action = <Input extends ActionInput, Result extends ActionResult = ActionResult>(spec: ActionSpec<Input, Result>): ActionSpec<Input, Result> => spec;
+
+export function runAction<Input extends ActionInput, Result extends ActionResult>(
+	client: GameClient,
+	spec: ActionSpec<Input, Result>,
+	playerID: number,
+	input: z.infer<Input>,
+): Promise<Result | ActionFailure> {
+	if ("run" in spec) {
+		return spec.run(client, playerID, input);
+	}
+
+	return sendAction(client, spec.lua, [playerID, ...spec.args?.(input) ?? []], spec.result);
+}

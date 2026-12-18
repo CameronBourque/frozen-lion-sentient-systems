@@ -18,13 +18,15 @@ The tools the [MCP server](README.md) serves: state tools that read, action tool
   Each tool's description names the fields whose meaning the JSON doesn't show, because the schemas' `.describe()` notes don't reach the model.
 - **Action tools.** There is one tool per verb of the [action API](../mod/actions/README.md), such as `move_unit`, `set_production`, and `end_turn`.
 
-  Each area has its own file, such as `src/mcp/unit-tools.ts`, `src/mcp/city-tools.ts`, and `src/mcp/turn-tools.ts`. Each goes through `registerAction` in `src/mcp/action.ts`, so a field that every action has is added in one place.
+  Each tool comes from the action's [spec](../mod/actions/README.md#specs), such as `endTurn` in `src/actions/turn.ts`, which `registerAction` in `src/mcp/action.ts` registers. So a field that every action has is added in one place.
+
+  The tools not yet declared as specs, such as those in `src/mcp/unit-tools.ts`, pass `registerAction` their name, description, fields, and call.
 
   Every action tool requires `reason`, one sentence of at most 200 characters, first in its schema so a model gives it before the action's fields.
 
   `registerAction` adds it, and logs each action at the `decisions` level as an `action` record with the tool, the player, the reason, the fields, and the result.
 
-  A tool that takes many actions passes `registerAction` a call that names the one it took, which the record keeps as `order`, so the [feed](../bridge-window/page/feed/frame.md#feed-frame) can show it: `unit_action`'s `action`, `decide_city`'s `directive`, and `spy_mission`'s `mission` without `UNITOPERATION_SPY_`.
+  A tool that takes many actions has an `order` that names the one it took, which the record keeps as `order`, so the [feed](../bridge-window/page/feed/frame.md#feed-frame) can show it: `unit_action`'s `action`, `decide_city`'s `directive`, and `spy_mission`'s `mission` without `UNITOPERATION_SPY_`.
 
   A success returns the records the action changed and the blockers after it, as [changes.md](../mod/actions/changes.md#tool-result) says. `end_turn`, which opens no watch, returns "The game took the request." A failed action returns its reason as a result marked `isError`.
 

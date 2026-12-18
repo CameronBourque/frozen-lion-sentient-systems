@@ -56,7 +56,7 @@ Paying it is the only way to change the government on a turn with no civic compl
 ## Method
 
 1. Send the file's code to `SentientSystemsCore_UI` as in [choices/production.md](../choices/production.md#method), step 4. Send `Scripts/SentientSystemsCore_Government.lua` first, then the government choices and the policy actions files.
-2. Call `setPolicies` from the bridge. Wait 1.5 seconds, then read each slot's `GetSlotPolicy(i)` and `PolicyChangeMade()`.
+2. Run the `setPolicies` spec from the bridge. Wait 1.5 seconds, then read each slot's `GetSlotPolicy(i)` and `PolicyChangeMade()`.
 3. To allow a change on a turn with no civic completed, pay the unlock with `UI.RequestPlayerOperation(0, PlayerOperations.UNLOCK_POLICIES, {})`. It spends the gold.
 4. To give the player gold for the unlock, in `GameCore_Tuner`, send `Players[0]:GetTreasury():ChangeGoldBalance(100)`.
 5. To find an unlocked government, read the governments choice. On Rome's save, Autocracy, Oligarchy, and Classical Republic were unlocked by turn 18.

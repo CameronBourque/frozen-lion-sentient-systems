@@ -1,9 +1,8 @@
 // End turn: docs/design/core/mod/actions/turn.md
 
 import { z } from "zod";
-import type { GameClient } from "../game/client.js";
 import { BLOCKERS } from "../schemas.js";
-import { ACTION_FAILURE, sendAction } from "./actions.js";
+import { ACTION_FAILURE, action } from "./actions.js";
 
 export const END_TURN_RESULT = z.discriminatedUnion("ok", [
 	z.object({
@@ -15,8 +14,17 @@ export const END_TURN_RESULT = z.discriminatedUnion("ok", [
 	ACTION_FAILURE,
 ]);
 
-export type EndTurnResult = z.infer<typeof END_TURN_RESULT>;
+const END_TURN = `End your turn, as the Next Turn button does. Call it when get_state's blockers.list and blockers.units are empty.
 
-export function endTurn(client: GameClient, playerID: number, force = false): Promise<EndTurnResult> {
-	return sendAction(client, "SentientSystems_EndTurn", [playerID, force], END_TURN_RESULT);
-}
+Without force, it fails while a blocker is left or a unit needs orders, and names each blocker with the choice that resolves it and the ids of those units. It fails while a diplomacy session is open, even with force, and for a second call in one turn.`;
+
+export const endTurn = action({
+	tool: "end_turn",
+	description: END_TURN,
+	input: z.object({
+		force: z.boolean().optional().describe("End the turn anyway, skipping the blockers and the units that need orders. Use it only when a blocker has no tool."),
+	}),
+	lua: "SentientSystems_EndTurn",
+	args: ({ force }) => [force ?? false],
+	result: END_TURN_RESULT,
+});

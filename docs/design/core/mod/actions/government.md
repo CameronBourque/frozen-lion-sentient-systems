@@ -18,7 +18,7 @@ Its reasons, in order, name a turn that isn't the player's, a change made this t
 
 Then the reasons name a list that doesn't give every slot once, a type that is no policy, a policy the player can't slot, a policy in two slots, and a policy in a slot of another type. Last, a set that matches the slots is refused.
 
-On the bridge, `setPolicies` in `src/actions/policies.ts` takes a list by slot number, with `null` for an empty slot.
+On the bridge, the `setPolicies` spec in `src/actions/government.ts` takes a list by slot number, with `null` for an empty slot, and sends it as a table with `false` for an empty slot.
 
 ## Unlock
 

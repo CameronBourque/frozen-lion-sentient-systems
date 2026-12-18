@@ -51,9 +51,16 @@ The public function is one line that passes its arguments to `RunAction`, so a s
 
 The bridge reads the result through the stash. `sendAction` in [actions.ts](../../../../../packages/core/bridge/src/actions/actions.ts) turns a failure to reach the game, or a reply that isn't a result, into a failed result with that error as the reason. The shape is the schema in the same file.
 
-Each MCP tool in `src/mcp/` passes the action's function name and its arguments to `sendAction(client, name, args, schema)`, and the [game client](../../bridge/game-client.md#lua-text) writes them as Lua.
+### Specs
 
-A file in `src/actions/` holds only an action with logic of its own, such as the result schema of `endTurn` or the wait in `proposePeace`.
+Each action is declared once on the bridge, as a spec made with `action` in `src/actions/actions.ts`. A spec holds the tool's name, its description, and its zod fields, then how it reaches the game:
+
+- `lua` names the core mod's public function, and `args` turns the fields into the arguments after the player ID, which comes first. `result` is the action's own schema, when it returns more than `ok`.
+- `run` takes the place of the call for an action with logic of its own, such as the wait in `proposePeace`.
+
+`runAction(client, spec, playerID, input)` runs a spec. The [MCP tool](../../mcp-server/tools.md) and the turn loop's forced end both go through it, and the [game client](../../bridge/game-client.md#lua-text) writes the call as Lua.
+
+Each area's specs live in a file in `src/actions/`, such as `government.ts` and `turn.ts`. The other tools still pass their call to `registerAction` in place of a spec, as [action-specs.md](../../../../tech-debt/action-specs.md) says.
 
 ## Decisions
 
@@ -63,5 +70,5 @@ A file in `src/actions/` holds only an action with logic of its own, such as the
 | Every failed action returns a reason | The agent can decide again instead of repeating a mistake |
 | Each action is a named local function, and its public function is a written-out one-line wrapper | A search for the global finds its definition, its parameters, and its comment. A helper that defines the global by name would hide all three |
 | An action calls one named function per major step, and each step returns the reason or nil | A step can be read alone, and a later action can reuse it. A step that several action files call moves to `SentientSystemsCore_Actions.lua` |
-| A tool sends its call itself | A tool names its function and arguments in one line, with no wrapper that only passes them on |
+| Each action is declared once, as a spec | Its tool, its fields, its description, and its call change together. Declared once, a new action edits one bridge file, and the tool and its type can't disagree |
 | Actions have no line limit | Splitting by step keeps them short, and a fixed number would split some steps in the wrong place |
