@@ -57,6 +57,7 @@ It gives back a request function that adds the base URL and the [token](access.m
 - A body or a query of the wrong shape, or a value the control layer refuses, gets 400 and `{ "errors": [...] }`, with the message the console gets. A refused setup also names the field each error is about, in `problems`.
 - Zod schemas check only the shape. A command's body is the `input` of its [declaration](../actions.md), and a read's query the `input` of its [declaration](../README.md#reads).
 - Each route returns its answer, which `writeAnswer` alone writes, with its JSON or first events made before the headers. A call that throws by then gets 500 with its error and logs `control_request_failed`. The bridge keeps serving.
+- A request that fails after its headers, such as an [event stream](events.md), logs `control_request_failed` and is closed.
 
 ## Page client
 

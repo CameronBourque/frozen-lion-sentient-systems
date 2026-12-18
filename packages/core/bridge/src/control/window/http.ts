@@ -100,13 +100,19 @@ function controlRoutes(control: ControlCalls, feed: Feed): Record<string, Route>
 
 const eventText = (event: ControlEvent): string => `data: ${JSON.stringify(event)}\n\n`;
 
-function writeAnswer(res: ServerResponse, answer: Answer, headers: Record<string, string>): void {
+function writeAnswer(res: ServerResponse, answer: Answer, headers: Record<string, string>, fail: (error: unknown) => void): void {
 	if ("listen" in answer) {
 		const opening = answer.first().map(eventText).join("");
 
 		res.writeHead(200, { ...headers, "Content-Type": "text/event-stream", "Cache-Control": "no-cache" }).write(opening);
 
-		const stops = answer.listen((event) => res.write(eventText(event)));
+		const stops = answer.listen((event) => {
+			try {
+				res.write(eventText(event));
+			} catch (error) {
+				fail(error);
+			}
+		});
 
 		res.once("close", () => stops.forEach((stop) => stop()));
 
@@ -158,21 +164,25 @@ function hasToken(req: IncomingMessage, token: string): boolean {
 	return given.length === expected.length && timingSafeEqual(given, expected);
 }
 
-function allowedHeaders(req: IncomingMessage, port: number): Record<string, string> | undefined {
+function isAllowed({ headers: { host, origin } }: IncomingMessage, port: number): boolean {
+	return host === `${CONTROL_HOST}:${port}` && (origin === undefined || TAURI_ORIGINS.has(origin));
+}
+
+function corsHeaders(req: IncomingMessage, port: number): Record<string, string> {
 	const { origin } = req.headers;
 
-	if (req.headers.host !== `${CONTROL_HOST}:${port}` || (origin !== undefined && !TAURI_ORIGINS.has(origin))) {
-		return undefined;
-	}
-
-	return origin === undefined ? {} : { "Access-Control-Allow-Origin": origin, "Access-Control-Allow-Headers": ALLOWED_HEADERS, "Access-Control-Allow-Methods": ALLOWED_METHODS, Vary: "Origin" };
+	return origin === undefined || !isAllowed(req, port) ? {} : { "Access-Control-Allow-Origin": origin, "Access-Control-Allow-Headers": ALLOWED_HEADERS, "Access-Control-Allow-Methods": ALLOWED_METHODS, Vary: "Origin" };
 }
 
 async function readInput(req: IncomingMessage, url: URL): Promise<BodyResult> {
 	return req.method === "GET" ? { ok: true, value: Object.fromEntries(url.searchParams) } : readBody(req);
 }
 
-async function answerAllowed(req: IncomingMessage, token: string, routes: Record<string, Route>): Promise<Answer> {
+async function answerRequest(req: IncomingMessage, port: number, token: string, routes: Record<string, Route>): Promise<Answer> {
+	if (!isAllowed(req, port)) {
+		return { status: 403 };
+	}
+
 	if (req.method === "OPTIONS") {
 		return { status: 204 };
 	}
@@ -197,18 +207,19 @@ export function startControlHttp(control: ControlCalls, logger: Logger, feed: Fe
 	const routes = controlRoutes(control, feed);
 	let port = 0;
 	const server = createServer((req, res) => {
-		const headers = allowedHeaders(req, port);
+		const headers = corsHeaders(req, port);
 
-		if (headers === undefined) {
-			writeAnswer(res, { status: 403 }, {});
-
-			return;
-		}
-
-		void answerAllowed(req, token, routes).then((answer) => writeAnswer(res, answer, headers)).catch((error: unknown) => {
+		const fail = (error: unknown): void => {
 			logger.error("control_request_failed", `The control API couldn't answer ${req.method} ${req.url}: ${String(error)}`, { reason: String(error) });
-			writeAnswer(res, { status: 500, body: { errors: [String(error)] } }, headers);
-		});
+
+			if (res.headersSent) {
+				res.destroy();
+			} else {
+				writeAnswer(res, { status: 500, body: { errors: [String(error)] } }, headers, fail);
+			}
+		};
+
+		void answerRequest(req, port, token, routes).then((answer) => writeAnswer(res, answer, headers, fail)).catch(fail);
 	});
 
 	return new Promise((resolve) => {
