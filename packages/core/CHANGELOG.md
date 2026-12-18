@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.91.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.90.1...core-v0.91.0) (2026-12-18)
+
+
+### Features
+
+* **core:** choose the plan login or the API key in the setup form ([34ccd0a](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/34ccd0ad83f6c4bb154453391e92dcb24f2ede56))
+* **core:** page back through older records in the full-screen console ([34ccd0a](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/34ccd0ad83f6c4bb154453391e92dcb24f2ede56))
+* **core:** show the feed's lists in the full-screen console ([34ccd0a](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/34ccd0ad83f6c4bb154453391e92dcb24f2ede56))
+
+
+### Bug Fixes
+
+* **core:** number each feed list's lines on its own in the console ([34ccd0a](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/34ccd0ad83f6c4bb154453391e92dcb24f2ede56))
+
 ## [0.90.1](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.90.0...core-v0.90.1) (2026-12-17)
 
 
