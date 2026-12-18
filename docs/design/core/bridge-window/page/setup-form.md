@@ -13,16 +13,12 @@ The form that sets up the built-in agent, which covers the feed while it is open
 
 ## Fields
 
-`setupFields` in the [setup view](../control/views.md#setup-view) holds the form's rules apart from how it is drawn. It takes the choice so far and what the form has read, and gives each field's options, whether it acts, and the reason when it doesn't.
+`setupFields` in the [setup view](../control/views.md#setup-view) holds the form's rules apart from how it is drawn, and says which fields show, what each offers, and why one is off. The form draws them in the view's order, top to bottom.
 
-- **Run mode.** A radio button for each mode, in the order the bridge gives them. A mode with no providers is off, and so is one where no provider shows, with each provider's reason. A mode that doesn't hold or hides the chosen provider drops it, with the model and the effort.
-- **Provider.** The mode's providers that can play or that the form can make ready: every provider in API key mode, since the key field fixes it, and in a plan mode each one that is ready or has a [sign-in](#sign-in). The reasons of the others show under the field.
-- **Model.** Off with the reason until the provider is picked, the provider is ready, and `GET /models` has answered. Outside API key mode, a failed list shows its error in the field's place. The list's warnings, and the chosen model's own warning, show under it.
-- **Valid key.** In API key mode, the model and effort fields say "Set a valid API key first" until the provider has a key and its list loads.
-- **Signed in.** For a provider that signs in through the browser, they say "Sign in first" until its plan is signed in.
+- **Run mode.** A radio button for each mode.
+- **Provider, sign-in, model, and effort.** A select each, whose off state shows the field's reason in its place. The field's notes show under it.
+- **Model list error.** Outside API key mode, a failed list shows its error in the model field's place. In API key mode it shows under the [key](#api-key).
 - **Price.** A model's label carries its price in API key mode, as the bridge writes it.
-- **Sign-in.** In a mode with a plan login, the [plan login](#plan-login) choice. The model and effort fields say "Reading the sign-ins" until the options are read.
-- **Effort.** The chosen model's efforts. A new model keeps the effort only when it offers it.
 - **Reads.** A change of mode or provider that leaves a ready provider reads its models. A list that answers after the mode or the provider changed is dropped, and a list that loads drops a model it doesn't hold.
 
 ## API key
@@ -55,8 +51,7 @@ The form that sets up the built-in agent, which covers the feed while it is open
 
 In a mode with a [plan login](../../picker/sign-in.md#plan-login), such as a Claude plan in the Agent SDK, a **Sign-in** field under the provider chooses between the plan and **API key**. The setup view's login field shows once such a provider is picked.
 
-- **Options.** The form reads [`GET /sign-in-options`](../control/control-api.md) for the picked provider, and offers the logins that the picker's rule calls usable. The reason of one that isn't usable shows under the field, and with neither usable the field is off with both.
-- **Start.** The field starts on the first usable login, the plan when it is ready, as the picker's **Sign-in** menu does. With one usable, the form picks it and still shows it.
+- **Options.** The form reads [`GET /sign-in-options`](../control/control-api.md) for the picked provider, and offers the logins that the [setup view](../control/views.md#setup-view) calls usable, starting on the one it picks. With one usable, the form picks it and still shows it.
 - **API key.** Picking **API key** shows the [key field](#api-key), and the model list waits for a key, as in API key mode. A key that the bridge takes reads the sign-ins again.
 - **Sending.** The form sends the pick in the model list's query and in `POST /setup`, so the list and the setup play on the same login.
 
@@ -77,7 +72,6 @@ In a mode with a [plan login](../../picker/sign-in.md#plan-login), such as a Cla
 | The form covers the feed, not the sidebar | The sidebar is 240 pixels wide. A provider's reason and a model's label with its price need a line of their own |
 | The feed stays drawn under the form | A hidden list loses its scroll position, and the feed goes on following new records while the form is open |
 | The form's rules live apart from its view | Each field's state is data that the tests check without the DOM, and the API key and the sign-in add rules there, not branches in the view |
-| A provider shows when it can play or the form can make it ready | The API key field needs the provider picked to hold a key for it, and the sign-in needs it picked to sign in. A provider that nothing on the form can fix would lead nowhere, so its reason shows under the field instead |
 | **Save** saves the setup to the config file | The window is how a player sets up the agent. A setup that only lasts the session would ask again at each launch |
 | The form holds no limits | The **Limits** frame sets them, so a limit has one place to change |
 | The key field shows the key the provider plays on, masked | The user can check the key before a run spends on it. A mask on each load keeps it off the screen until they ask |

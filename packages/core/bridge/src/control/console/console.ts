@@ -2,7 +2,7 @@
 
 import type { ConsoleOutput } from "../../console-output.js";
 import { type Ask, type AskText, type Key, type Terminal, readKeys } from "../../model/menu.js";
-import type { PickOptions } from "../../model/picker.js";
+import type { PickOptions } from "./picker.js";
 import type { SetupChoice } from "../../model/setup.js";
 import { openLimits } from "./limits-menu.js";
 import type { MainMenuOutcome } from "./main-menu.js";

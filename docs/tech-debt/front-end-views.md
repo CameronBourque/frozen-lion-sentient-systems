@@ -7,9 +7,7 @@ This debt blocks no phase or step. It builds on the [commands](../design/core/br
 ## Now
 
 - `packages/core/bridge/src/control/views/` holds the views that both front ends draw, such as the status summary and the limit rows, as [views.md](../design/core/bridge-window/control/views.md#shared-views) lists.
-- The setup is built twice. The console asks one question at a time in `packages/core/bridge/src/model/picker.ts` and `packages/core/bridge/src/control/console/pick-setup.ts`.
-- The window shows a form in `packages/core/app/ui/src/setup-form.ts`, `key-field.ts`, and `sign-in-field.ts`. Its rules live in the [setup view](../design/core/bridge-window/control/views.md#setup-view), `packages/core/bridge/src/control/views/setup.ts`, which the console doesn't use yet.
-- Both front ends read the same options from `packages/core/bridge/src/model/setup.ts`, but each decides which field shows next and what it says.
+- The setup's rules live in the [setup view](../design/core/bridge-window/control/views.md#setup-view), `packages/core/bridge/src/control/views/setup.ts`. The window draws its fields as a form in `packages/core/app/ui/src/setup-form.ts`, and the console's picker in `packages/core/bridge/src/control/console/picker.ts` asks them one at a time.
 - The window's feed has tabs for actions, notes, and logs, and pages back through older records with `GET /records`, as [design/core/bridge-window/page/feed/README.md](../design/core/bridge-window/page/feed/README.md) says.
 - The full-screen console's pane shows the newest 1000 log lines, with no tabs and no older records, as [design/core/bridge-window/console/full-screen/log-pane.md](../design/core/bridge-window/console/full-screen/log-pane.md) says.
 
@@ -46,4 +44,4 @@ Only the full-screen console shows the feed's lists, since the line console has 
 
 The console has the feed's lists and older pages, the setup's field logic lives in one view, and each feature in one front end exists in the other.
 
-The setup flows stay as they are: `packages/core/bridge/test/model/picker.test.ts` passes with changes only to how it passes the picker its inputs, and the form's tests show the same fields for the current providers.
+The setup flows stay as they are: `packages/core/bridge/test/control/console/picker.test.ts` passes with changes only to how it passes the picker its inputs, and the form's tests show the same fields for the current providers.

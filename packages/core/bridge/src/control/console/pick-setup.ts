@@ -3,7 +3,7 @@
 import type { Config } from "../../config.js";
 import type { Logger } from "../../log.js";
 import type { Ask, AskText } from "../../model/menu.js";
-import { type PickOptions, type PickerIo, pickModel } from "../../model/picker.js";
+import { type PickOptions, type PickerIo, pickModel } from "./picker.js";
 import type { ProviderDef } from "../../model/providers/provider.js";
 import { ended } from "../commands/command.js";
 import type { Control } from "../control.js";

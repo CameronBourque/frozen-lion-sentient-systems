@@ -52,7 +52,7 @@ export interface SetupFields {
 	mode: ChoiceField<ModeOption>;
 	provider: ChoiceField<ProviderOption>;
 	login: { shows: false } | ChoiceField<SignInOption>;
-	key: { shows: false } | { shows: true; provider: Provider; error: string };
+	key: { shows: false } | { shows: true; provider: Provider; ready: boolean; error: string };
 	signIn: { shows: false } | ({ shows: true } & SignInView);
 	model: ChoiceField<ModelOption>;
 	effort: ChoiceField<EffortOption>;
@@ -188,14 +188,8 @@ function loginReason({ modes, logins }: SetupState, provider: Provider): string 
 	return usable.length > 0 ? undefined : `${provider} can't sign in. ${notUsable(logins.options, usable).join(". ")}`;
 }
 
-// The API key login's key is ready when its option is.
-function keyReady(state: SetupState, provider: ProviderOption): boolean {
-	if (state.draft.mode === "api-key") {
-		return provider.ready.ok;
-	}
-
-	return state.logins?.state === "read" && state.logins.ok && state.logins.options.some(({ choice, ready }) => choice === "api-key" && ready.ok);
-}
+// A key is ready when the provider's API key mode is, for a plan login too.
+const keyReady = ({ modes }: Pick<SetupState, "modes">, provider: Provider): boolean => providersOf(modes, "api-key").some(({ name, ready }) => name === provider && ready.ok);
 
 // What the model list waits for, apart from the list itself.
 function listBlocker(state: SetupState): string | undefined {
@@ -213,7 +207,7 @@ function listBlocker(state: SetupState): string | undefined {
 		}
 	}
 
-	if (showsKey(state.draft) && !keyReady(state, provider)) {
+	if (showsKey(state.draft) && !keyReady(state, provider.name)) {
 		return SET_KEY;
 	}
 
@@ -315,7 +309,7 @@ export function setupFields(state: SetupState, setup: Action): SetupView {
 			mode: field(reading, modes.map(modeOption), draft.mode),
 			provider: field(reading, shownProviders(modes, draft.mode), draft.provider, hiddenReasons(draft.mode, providersOf(modes, draft.mode))),
 			login: loginField(state, provider),
-			key: showsKey(draft) ? { shows: true, provider: draft.provider as Provider, error: keyFailed(state) ?? "" } : { shows: false },
+			key: showsKey(draft) ? { shows: true, provider: draft.provider as Provider, ready: keyReady(state, draft.provider as Provider), error: keyFailed(state) ?? "" } : { shows: false },
 			signIn: signInField(provider),
 			model,
 			effort: field(reason ?? (chosen === undefined ? PICK_MODEL : undefined), chosen?.efforts ?? [], draft.effort),

@@ -122,8 +122,8 @@ describe("draft changes", () => {
 
 describe("the key field", () => {
 	test("shows once a provider is picked in API key mode, with the list's error", () => {
-		expect(fieldsOf().key).toEqual({ shows: true, provider: "openai", error: "" });
-		expect(fieldsOf({ models: { state: "read", ok: false, error: "openai refused the key", warnings: [] } }).key).toEqual({ shows: true, provider: "openai", error: "openai refused the key" });
+		expect(fieldsOf().key).toEqual({ shows: true, provider: "openai", ready: true, error: "" });
+		expect(fieldsOf({ models: { state: "read", ok: false, error: "openai refused the key", warnings: [] } }).key).toEqual({ shows: true, provider: "openai", ready: true, error: "openai refused the key" });
 	});
 
 	test("doesn't show with no provider, or in a plan mode", () => {
@@ -237,7 +237,7 @@ describe("setupFields", () => {
 		expect(reasonOf(fields.model)).toBe("Set a valid API key first");
 		expect(reasonOf(fields.effort)).toBe("Set a valid API key first");
 		expect(save).toEqual({ acts: false, reason: "Set a valid API key first" });
-		expect(fields.key).toEqual({ shows: true, provider: "google", error: "" });
+		expect(fields.key).toEqual({ shows: true, provider: "google", ready: false, error: "" });
 	});
 
 	test("the fields are off while the list loads", () => {
@@ -256,7 +256,7 @@ describe("setupFields", () => {
 	test("a list that failed in API key mode puts its error under the key, and asks for a valid key", () => {
 		const { fields, save } = setupFields(state({ models: { state: "read", ok: false, error: "openai refused the key", warnings: ["OpenRouter's list failed"] } }), ACTS);
 
-		expect(fields.key).toEqual({ shows: true, provider: "openai", error: "openai refused the key" });
+		expect(fields.key).toEqual({ shows: true, provider: "openai", ready: true, error: "openai refused the key" });
 		expect(fields.model).toEqual({ shows: true, acts: false, reason: "Set a valid API key first", options: [], value: "gpt-5", notes: ["OpenRouter's list failed"] });
 		expect(save).toEqual({ acts: false, reason: "Set a valid API key first" });
 	});
@@ -286,8 +286,8 @@ describe("setupFields", () => {
 });
 
 // Anthropic's Agent SDK mode, with a plan login, and its API key mode.
-const LOGIN_MODES = (keyMode = true): RunModeOption[] => [
-	...keyMode ? [{ mode: "api-key" as const, label: "API key", providers: [{ name: "anthropic" as const, ready: { ok: false as const, reason: "anthropic has no API key" } }] }] : [],
+const LOGIN_MODES = (keyMode = true, hasKey = false): RunModeOption[] => [
+	...keyMode ? [{ mode: "api-key" as const, label: "API key", providers: [{ name: "anthropic" as const, ready: hasKey ? { ok: true as const } : { ok: false as const, reason: "anthropic has no API key" } }] }] : [],
 	{ mode: "agent-sdk", label: "Agent SDK", providers: [{ name: "anthropic", ready: { ok: true }, planLogin: "Claude plan" }] },
 ];
 
@@ -343,15 +343,15 @@ describe("the plan login", () => {
 
 		expect(draft.signIn).toBe("api-key");
 		expect(fields.login).toMatchObject({ acts: true, options: [NO_KEY], notes: ["No Claude plan is logged in"] });
-		expect(fields.key).toEqual({ shows: true, provider: "anthropic", error: "" });
+		expect(fields.key).toEqual({ shows: true, provider: "anthropic", ready: false, error: "" });
 		expect(reasonOf(fields.model)).toBe("Set a valid API key first");
 		expect(modelsInput(login({ draft, logins }))).toBeUndefined();
 	});
 
-	test("reads the list on the API key once it has a key", () => {
+	test("reads the list on the API key once its API key mode has a key", () => {
 		const logins = read(NO_PLAN, KEY);
 
-		expect(modelsInput(login({ draft: { ...SDK, signIn: "api-key" }, logins }))).toEqual({ mode: "agent-sdk", provider: "anthropic", signIn: "api-key" });
+		expect(modelsInput(login({ modes: LOGIN_MODES(true, true), draft: { ...SDK, signIn: "api-key" }, logins }))).toEqual({ mode: "agent-sdk", provider: "anthropic", signIn: "api-key" });
 	});
 
 	test("with neither usable, is off with both reasons", () => {
