@@ -6,29 +6,29 @@ This debt blocks no phase or step.
 
 ## Now
 
+- `end_turn`, `set_policies`, `unlock_policies`, and `set_government` are [specs](../design/core/mod/actions/README.md#specs) in `packages/core/bridge/src/actions/turn.ts` and `government.ts`.
+- The other 29 action tools, in 10 files in `packages/core/bridge/src/mcp/`, still pass `registerAction` their name, description, fields, and a function that calls `sendAction`. `registerAction` turns them into a spec with `run`.
 - A unit order is written three times in the bridge, then once in the core mod:
 	- Its name and fields in the `UnitOrder` type in `packages/core/bridge/src/actions/units.ts`.
 	- Its description in the `ORDERS` record in `packages/core/bridge/src/mcp/unit-tools.ts`.
 	- Its fields again in the tool's zod schema.
 	- Its code in `packages/core/mod/Scripts/Actions/SentientSystemsCore_ActionsUnits.lua` and the files that file calls.
 - `orderArgument` in `actions/units.ts` picks the one field that the core mod reads as its argument, from a fixed list of field names.
-- On 2026-12-16, 12 files in `packages/core/bridge/src/mcp/` called `registerAction`, for 33 action tools. Each tool file pairs a function in `packages/core/bridge/src/actions/` with its schema and description.
+- `CALLS` in `packages/core/bridge/test/contract.test.ts` names each recorded action call's schema by hand.
 - `docs/reference/tools.md` comes from the registered tools, so it follows the tools already.
 
 ## Proposal
 
-Declare each action once, as a spec: its tool name, description, zod fields, the core mod function, and the order of its Lua arguments.
+Declare each action once, as a spec in `src/actions/`, and register every spec from one list. Unit orders become rows of one spec, and a test checks the specs against the core mod's functions.
 
-`registerAction` takes the spec, and the TypeScript type comes from the zod fields with `z.infer`.
+## Tasks
 
-For a tool with many orders, such as `unit_action`, each order is a row with its own fields and description, and the tool's schema is the union of the rows.
-
-A new action is then one spec row, its Lua code, and their tests.
-
-## Questions
-
-- Do the specs live beside the tools in `mcp/`, so the `actions/` files go away, or does `actions/` hold the specs?
-- Can a check compare each spec's Lua function and argument count with the core mod, as the contract test does for the state?
+1. Add the spec, `action`, and `runAction`, and make `registerAction` take a spec. Declare `end_turn` and the government tools as specs.
+2. Declare the other single-call tools as specs, with `run` for `propose_peace`, and a check for the optional tile.
+3. Declare each unit order as a row with its own fields, description, and Lua argument, and build `unit_action`'s schema and `UnitOrder` from the rows. Remove `orderArgument` and `ORDERS`.
+4. Register every spec from one list, and remove `registerAction`'s positional form and the tool files that are left with no tools.
+5. Add a test that compares each spec's `lua` function and argument count with the core mod's Lua, and each unit order with the core mod's orders. Build `CALLS`' action entries from the specs.
+6. Move the decisions into the design docs, and delete this file and its index row.
 
 ## Done when
 
