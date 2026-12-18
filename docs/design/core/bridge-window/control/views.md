@@ -4,6 +4,8 @@ What a front end shows of a feature, as data with no layout, which the console a
 
 `src/control/views/` holds a file for each feature's view. A view takes the choices so far and what the front end has read. It gives each field's options, whether it acts, and the reason when it doesn't, and the change each choice makes. The front end draws the fields and sends the [commands](README.md#calls).
 
+The console and the window offer the same features, so a feature's view lands with a drawing in each.
+
 - **Imports.** The page bundles every view with esbuild, so a view does no I/O and imports no `node:` module. It takes values only from other views and from the bridge modules that import nothing, which `bundledModules` in `eslint.config.js` lists, and only types from the rest of the bridge.
 
   Lint checks the imports, as [code/lint.md](../../../../rules/code/lint.md) says, and the page build fails if a view brings in a package, as the [bridge window](../README.md#build-and-release) says.
@@ -80,4 +82,5 @@ Both **Actions** and **Notes** are at `ACTION_LEVEL` in `src/log-levels.ts`, whi
 | A page that answers after a drop is dropped | After a load it holds another game's records, and after a return to the bottom it would add records above the newest 500 |
 | A failed page stops the list asking until it drops its pages | A list at its top would ask again on each scroll event |
 | The setup view gives its fields in one order | The form lays them out in it and the console asks them in it, so neither keeps an order of its own that could drift |
+| No check pairs each view with its drawings | Each view's tests cover its rules for both front ends, and a feature lands in both in the same change |
 | A view gives data, and each front end draws it | The window lays out a form and the console asks one question at a time, so only the rules can be shared. A test of the view covers both |

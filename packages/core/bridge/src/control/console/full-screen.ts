@@ -10,7 +10,7 @@ import { summarize } from "../views/status-summary.js";
 import { lineHeader, statusScreen } from "./console.js";
 import type { FeedPane, PaneChange } from "./feed-pane.js";
 import { type LogBody, type Screen, type ScreenSize, layoutScreen, paneHeight, rowsNeeded } from "./layout.js";
-import { FOLLOW, PANE_KEYS, type PaneView, type ScreenRow, moveView } from "./pane-view.js";
+import { FOLLOW, PANE_KEYS, type PaneView, type ScreenRow, atOldest, moveView } from "./pane-view.js";
 
 const ENTER = "\x1b[?1049h\x1b[?25l";
 const LEAVE = "\x1b[?25h\x1b[?1049l";
@@ -181,11 +181,15 @@ export function openFullScreen(pane: FeedPane, control: Pick<Control, "status" |
 
 			const move = PANE_KEYS.get(name);
 
+			// Tells the pane where the list is, which drops or reads pages.
 			return move === undefined ? undefined : () => {
 				const size = output.size();
 				const list = tabsNow().shown;
+				const height = paneHeight(screenNow(), size);
+				const view = moveView(pane.lines(list), views[list], move, size.columns, height);
 
-				views[list] = moveView(pane.lines(list), views[list], move, size.columns, paneHeight(screenNow(), size));
+				views[list] = view;
+				pane.scrolled(list, view.kind === "follow" ? "follows" : atOldest(pane.lines(list), view, size.columns, height) ? "oldest" : "held");
 				draw();
 			};
 		},

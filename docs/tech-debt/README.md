@@ -6,7 +6,6 @@ Add each new debt as a file, and list it in a table of File and Debt, in the ord
 
 | File | Debt |
 | --- | --- |
-| [front-end-views.md](front-end-views.md) | The setup and the feed built twice for the console and the window, and the feed's lists missing from the console |
 | [game-calls.md](game-calls.md) | Bridge files that write Lua text and call the tuner client themselves |
 | [action-specs.md](action-specs.md) | An action's name, fields, and description written in several bridge files |
 | [defeated-agents-check.md](defeated-agents-check.md) | A run that ends as game over once every agent it has played is defeated, while an agent it hasn't played yet lives |

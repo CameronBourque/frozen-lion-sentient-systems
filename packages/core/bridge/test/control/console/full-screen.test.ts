@@ -4,7 +4,7 @@ import fs from "node:fs";
 import { describe, expect, test, vi } from "vitest";
 import { openFullScreen, processScreenOutput } from "../../../src/control/console/full-screen.js";
 import { HEADER_ROWS } from "../../../src/control/console/header.js";
-import type { FeedPane, PaneChange } from "../../../src/control/console/feed-pane.js";
+import type { FeedPane, ListPlace, PaneChange } from "../../../src/control/console/feed-pane.js";
 import type { PaneLine } from "../../../src/control/console/pane-view.js";
 import type { FeedListName } from "../../../src/control/views/feed-lists.js";
 import type { ConsoleLevel } from "../../../src/console-output.js";
@@ -32,8 +32,11 @@ function fakePane() {
 	const added: Record<FeedListName, number> = { actions: 0, notes: 0, logs: 0 };
 	const tell = (change: PaneChange): void => listeners.forEach((listener) => listener(change));
 
-	const pane: FeedPane & { add: (text: string, level?: ConsoleLevel, list?: FeedListName) => void; replace: () => void } = {
+	const places: [FeedListName, ListPlace][] = [];
+	const pane: FeedPane & { add: (text: string, level?: ConsoleLevel, list?: FeedListName) => void; replace: () => void; places: typeof places } = {
 		lines: (list) => lists[list],
+		scrolled: (list, place) => places.push([list, place]),
+		places,
 		onChange: (listener) => {
 			listeners.add(listener);
 
@@ -42,7 +45,7 @@ function fakePane() {
 		add: (text, level = "log", list = "actions") => {
 			lists[list].push({ number: added[list], text, level });
 			added[list] += 1;
-			tell("added");
+			tell("changed");
 		},
 		replace: () => {
 			lists.actions = [];
@@ -349,6 +352,17 @@ describe("openFullScreen", () => {
 		pane.replace();
 		lines.forEach((text) => pane.add(text));
 		expect(rows().at(-3)).toBe("19");
+	});
+
+	test("tells the pane where each move leaves the shown list", () => {
+		const lines = Array.from({ length: 20 }, (_, index) => `${index}`);
+		const { screen, pane } = opened(lines);
+
+		screen.paneKey("pageup")?.();
+		screen.paneKey("home")?.();
+		screen.paneKey("end")?.();
+
+		expect(pane.places).toEqual([["actions", "held"], ["actions", "oldest"], ["actions", "follows"]]);
 	});
 
 	test("keeps the lines' view under a question's drawing", () => {
