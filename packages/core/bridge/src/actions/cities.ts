@@ -1,10 +1,7 @@
-// City tools: docs/design/core/mod/actions/cities.md
+// City actions: docs/design/core/mod/actions/cities.md
 
-import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
-import { sendAction } from "../actions/actions.js";
-import { optionalTile, registerAction } from "./action.js";
-import type { ToolContext } from "./context.js";
+import { action, refuseHalfTile } from "./actions.js";
 
 // docs/design/core/mod/actions/changes.md
 const CITY_RESULT = "The result holds the city's record after the action, as get_state's cities show it.";
@@ -42,48 +39,79 @@ const CITY_ID = z.int().describe("The city's id, from get_state.");
 // The types of the cityFates choice's options.
 const CITY_DIRECTIVES = ["LIBERATE_FOUNDER", "LIBERATE_PREVIOUS_OWNER", "KEEP", "RAZE", "REJECT"] as const;
 
-export function registerCityTools(server: McpServer, context: ToolContext): void {
-	const { client } = context;
-
-	registerAction(server, context, "set_production", SET_PRODUCTION, z.object({
+export const setProduction = action({
+	tool: "set_production",
+	description: SET_PRODUCTION,
+	input: z.object({
 		cityID: CITY_ID,
 		item: z.string().describe("The option's type, such as UNIT_BUILDER or DISTRICT_CAMPUS."),
 		x: z.int().optional().describe("The tile of a district or a wonder."),
 		y: z.int().optional(),
 		queue: z.boolean().optional().describe("Add to the end of the queue instead of replacing the current item."),
-	}), (playerID, { cityID, item, x, y, queue }) => {
-		const tile = optionalTile(x, y);
+	}),
+	refuse: refuseHalfTile,
+	lua: "SentientSystems_SetProduction",
+	args: ({ cityID, item, x, y, queue }) => [cityID, item, x, y, queue],
+});
 
-		if ("reason" in tile) {
-			return Promise.resolve(tile);
-		}
-
-		return sendAction(client, "SentientSystems_SetProduction", [playerID, cityID, item, x, y, queue]);
-	});
-	registerAction(server, context, "purchase", PURCHASE, z.object({
+export const purchase = action({
+	tool: "purchase",
+	description: PURCHASE,
+	input: z.object({
 		cityID: CITY_ID,
 		item: z.string().describe("The option's type, such as UNIT_BUILDER."),
 		yield: z.enum(["gold", "faith"]),
-	}), (playerID, { cityID, item, yield: yieldKey }) => sendAction(client, "SentientSystems_Purchase", [playerID, cityID, item, yieldKey]));
-	registerAction(server, context, "purchase_tile", PURCHASE_TILE, z.object({
+	}),
+	lua: "SentientSystems_Purchase",
+	args: ({ cityID, item, yield: yieldKey }) => [cityID, item, yieldKey],
+});
+
+export const purchaseTile = action({
+	tool: "purchase_tile",
+	description: PURCHASE_TILE,
+	input: z.object({
 		cityID: CITY_ID,
 		x: z.int(),
 		y: z.int(),
-	}), (playerID, { cityID, x, y }) => sendAction(client, "SentientSystems_PurchaseTile", [playerID, cityID, x, y]));
-	registerAction(server, context, "city_attack", CITY_ATTACK, z.object({
+	}),
+	lua: "SentientSystems_PurchaseTile",
+	args: ({ cityID, x, y }) => [cityID, x, y],
+});
+
+export const cityAttack = action({
+	tool: "city_attack",
+	description: CITY_ATTACK,
+	input: z.object({
 		cityID: CITY_ID,
 		x: z.int(),
 		y: z.int(),
-	}), (playerID, { cityID, x, y }) => sendAction(client, "SentientSystems_CityAttack", [playerID, cityID, x, y]));
-	registerAction(server, context, "silo_strike", SILO_STRIKE, z.object({
+	}),
+	lua: "SentientSystems_CityAttack",
+	args: ({ cityID, x, y }) => [cityID, x, y],
+});
+
+export const siloStrike = action({
+	tool: "silo_strike",
+	description: SILO_STRIKE,
+	input: z.object({
 		siloX: z.int().describe("The silo's tile, from get_state's wmdLaunchers."),
 		siloY: z.int(),
 		x: z.int().describe("The target tile."),
 		y: z.int(),
 		device: z.string().describe("Such as WMD_NUCLEAR_DEVICE or WMD_THERMONUCLEAR_DEVICE."),
-	}), (playerID, { siloX, siloY, x, y, device }) => sendAction(client, "SentientSystems_SiloStrike", [playerID, siloX, siloY, x, y, device]));
-	registerAction(server, context, "decide_city", DECIDE_CITY, z.object({
+	}),
+	lua: "SentientSystems_SiloStrike",
+	args: ({ siloX, siloY, x, y, device }) => [siloX, siloY, x, y, device],
+});
+
+export const decideCity = action({
+	tool: "decide_city",
+	description: DECIDE_CITY,
+	input: z.object({
 		cityID: z.int().describe("The city in cityFates."),
 		directive: z.enum(CITY_DIRECTIVES),
-	}), (playerID, { cityID, directive }) => sendAction(client, "SentientSystems_DecideCity", [playerID, cityID, directive]), ({ directive }) => directive);
-}
+	}),
+	order: ({ directive }) => directive,
+	lua: "SentientSystems_DecideCity",
+	args: ({ cityID, directive }) => [cityID, directive],
+});

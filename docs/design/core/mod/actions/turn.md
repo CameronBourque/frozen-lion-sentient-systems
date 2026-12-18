@@ -26,7 +26,7 @@ The turn signal's handler also clears it, because the game can cancel the end of
 
 Its reasons, in order, name a turn already ended, an open session, then the blockers, each with the choice that resolves it, and the IDs of the units that need orders.
 
-On the bridge, `endTurn` in `src/actions/turn.ts` sends the call.
+On the bridge, the `endTurn` spec in `src/actions/turn.ts` declares the tool and its call, and the turn loop runs it for a forced end.
 
 ## Decisions
 

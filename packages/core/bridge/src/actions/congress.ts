@@ -1,11 +1,8 @@
-// World Congress tools: docs/design/core/mod/actions/world-congress.md
+// World Congress actions: docs/design/core/mod/actions/world-congress.md
 
-import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
-import { sendAction } from "../actions/actions.js";
 import { RESOLUTION_OPTION } from "../schemas.js";
-import { registerAction } from "./action.js";
-import type { ToolContext } from "./context.js";
+import { action } from "./actions.js";
 
 const VOTE_IN_CONGRESS = `Cast every vote of a World Congress session from get_choices' worldCongress, submit them, and end your turn, as the congress screen's accept does. Call it last in the turn, because it ends the turn.
 
@@ -26,16 +23,25 @@ const VOTE = z.object({
 	against: z.boolean().optional().describe("For a proposal: true to oppose it."),
 });
 
-export function registerCongressTools(server: McpServer, context: ToolContext): void {
-	const { client } = context;
-
-	registerAction(server, context, "vote_in_congress", VOTE_IN_CONGRESS, z.object({
+export const voteInCongress = action({
+	tool: "vote_in_congress",
+	description: VOTE_IN_CONGRESS,
+	input: z.object({
 		votes: z.array(VOTE),
-	}), (playerID, { votes }) => sendAction(client, "SentientSystems_VoteInCongress", [playerID, votes]));
-	registerAction(server, context, "propose_in_congress", PROPOSE_IN_CONGRESS, z.object({
+	}),
+	lua: "SentientSystems_VoteInCongress",
+	args: ({ votes }) => [votes],
+});
+
+export const proposeInCongress = action({
+	tool: "propose_in_congress",
+	description: PROPOSE_IN_CONGRESS,
+	input: z.object({
 		proposals: z.array(z.object({
 			type: z.string().describe("The proposal's type."),
 			target: z.int().describe("The proposal's target."),
 		})),
-	}), (playerID, { proposals }) => sendAction(client, "SentientSystems_ProposeInCongress", [playerID, proposals]));
-}
+	}),
+	lua: "SentientSystems_ProposeInCongress",
+	args: ({ proposals }) => [proposals],
+});

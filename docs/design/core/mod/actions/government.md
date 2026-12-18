@@ -18,7 +18,7 @@ Its reasons, in order, name a turn that isn't the player's, a change made this t
 
 Then the reasons name a list that doesn't give every slot once, a type that is no policy, a policy the player can't slot, a policy in two slots, and a policy in a slot of another type. Last, a set that matches the slots is refused.
 
-On the bridge, `setPolicies` in `src/actions/policies.ts` takes a list by slot number, with `null` for an empty slot.
+On the bridge, the `setPolicies` spec in `src/actions/government.ts` takes a list by slot number, with `null` for an empty slot, and sends it as a table with `false` for an empty slot.
 
 ## Unlock
 
@@ -28,7 +28,7 @@ On the bridge, `setPolicies` in `src/actions/policies.ts` takes a list by slot n
 
 Its reasons, in order, name a turn that isn't the player's, a policy change made this turn with no unlock in the `governments` choice, no unlock to pay for, a World Congress in session, and a cost the player can't afford.
 
-On the bridge, the `unlock_policies` tool in `src/mcp/government-tools.ts` sends the call with only the player.
+On the bridge, the `unlock_policies` spec in `src/actions/government.ts` declares the call with only the player.
 
 ## Government
 
@@ -40,7 +40,7 @@ Its reasons, in order, name a turn that isn't the player's, a game that allows n
 
 Then the reasons name a type that is no government, the current government, and a government that isn't unlocked. A change the game refuses gives a reason too.
 
-On the bridge, the `set_government` tool in `src/mcp/government-tools.ts` sends the call with the government's type.
+On the bridge, the `set_government` spec in `src/actions/government.ts` declares the call with the government's type.
 
 ## Decisions
 

@@ -1,5 +1,6 @@
 // Runners: docs/design/agents/turn-loop/README.md#runners
 
+import { endTurn } from "../../actions/turn.js";
 import type { Limits } from "../../config.js";
 import type { ToolOutput } from "../../mcp/in-process.js";
 import type { ToolDefinition, Usage } from "../../model/client.js";
@@ -34,7 +35,7 @@ export interface AgentRunner {
 	runTurn: (turn: RunnerTurn, signal: AbortSignal) => Promise<TurnEnd>;
 }
 
-export const END_TURN = "end_turn";
+export const END_TURN = endTurn.tool;
 
 // A congress vote ends the turn too, so the player can't vote again.
 const TURN_ENDING_TOOLS = new Set([END_TURN, "vote_in_congress"]);

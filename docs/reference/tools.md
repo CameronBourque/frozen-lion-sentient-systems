@@ -180,8 +180,8 @@ The result holds the unit's record after the order, or gone: true when the order
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `reason` | string | yes | One sentence, in your own voice, on why you take this action. The narrator panel shows it, and the log keeps it. |
-| `unitID` | integer | yes | The unit's id, from get_state. |
 | `action` | one of 43 values | yes |  |
+| `unitID` | integer | yes | The unit's id, from get_state. |
 | `x` | integer | no | The target tile, for the orders that take one. |
 | `y` | integer | no |  |
 | `with` | integer | no | The other unit's id, for form_corps, form_army, and enter_formation. |
@@ -420,19 +420,17 @@ governors.assign lists your cities, then for an Ambassador the city-states you h
 
 ## `recruit_great_person`
 
-Act on a great person on the Great People screen, a type such as GREAT_PERSON_INDIVIDUAL_ARYABHATA.
+Act on a great person on the Great People screen, a type such as GREAT_PERSON_INDIVIDUAL_ARYABHATA. A refusal gives the screen's Cannot Recruit text, or the cost and your points.
 
 - recruit, the default: recruit with your points, a great person from get_choices' greatPeople.
 - pass: pass on a great person from greatPeople.
 - patronize: recruit with gold or faith in yield, when get_state's greatPeople entry has patronage with can true for that yield.
 
-A refusal gives the screen's Cannot Recruit text, or the cost and your points.
-
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `reason` | string | yes | One sentence, in your own voice, on why you take this action. The narrator panel shows it, and the log keeps it. |
-| `greatPerson` | string | yes | The great person's type, such as GREAT_PERSON_INDIVIDUAL_ARYABHATA. |
 | `action` | `"recruit"` \| `"pass"` \| `"patronize"` | no |  |
+| `greatPerson` | string | yes | The great person's type, such as GREAT_PERSON_INDIVIDUAL_ARYABHATA. |
 | `yield` | `"gold"` \| `"faith"` | no | For patronize. |
 
 ## `move_great_work`

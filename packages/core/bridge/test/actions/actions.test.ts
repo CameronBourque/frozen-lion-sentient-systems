@@ -1,7 +1,8 @@
 // Tests for actions.ts, against the fake game.
 
 import { beforeEach, describe, expect, test } from "vitest";
-import { sendAction } from "../../src/actions/actions.js";
+import { z } from "zod";
+import { action, runAction, sendAction } from "../../src/actions/actions.js";
 import type { GameClient } from "../../src/game/client.js";
 import { type CommandResult, type FakeGame, startGame } from "../tuner/fake-game.js";
 
@@ -52,5 +53,24 @@ describe("sendAction", () => {
 		game.onCommand = () => ({ luaError: "attempt to call a nil value\nstack traceback:" });
 
 		expect(await sendAction(client, NAME, ARGS)).toEqual({ ok: false, reason: "The action result request failed in the game: attempt to call a nil value" });
+	});
+});
+
+describe("runAction", () => {
+	test("sends a spec's call with the player first, then its arguments", async () => {
+		const { game, client } = await startGame();
+		const spec = action({ tool: "move_unit", description: "", input: z.object({ unitID: z.int() }), lua: NAME, args: ({ unitID }) => [unitID, 12, 8] });
+
+		game.onCommand = (_stateIndex, lua) => ({ [STASH]: { output: ["1"] }, "SentientSystems_PrintPiece(1)": { output: ["{\"ok\":true}"] } })[lua] ?? {};
+
+		expect(await runAction(client, spec, 0, { unitID: 65536 })).toEqual({ ok: true });
+	});
+
+	test("runs a spec's own run in place of a call", async () => {
+		const { game, client } = await startGame();
+		const spec = action({ tool: "wait", description: "", input: z.object({ turns: z.int() }), calls: [], run: (_client, playerID, { turns }) => Promise.resolve({ ok: false as const, reason: `${playerID} waits ${turns}` }) });
+
+		expect(await runAction(client, spec, 3, { turns: 2 })).toEqual({ ok: false, reason: "3 waits 2" });
+		expect(game.commands).toEqual([]);
 	});
 });

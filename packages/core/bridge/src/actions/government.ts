@@ -1,11 +1,7 @@
-// Government tools: docs/design/core/mod/actions/government.md
+// Government: docs/design/core/mod/actions/government.md
 
-import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
-import { sendAction } from "../actions/actions.js";
-import { setPolicies } from "../actions/policies.js";
-import { registerAction } from "./action.js";
-import type { ToolContext } from "./context.js";
+import { action } from "./actions.js";
 
 const SET_POLICIES = `Set the policy in every slot of your government, as the government screen's confirm does. slots lists every slot of get_choices' government by its number, from 0, with a policy type or null for an empty slot. A slot left out is refused, so no slot is emptied by mistake.
 
@@ -17,12 +13,30 @@ const SET_GOVERNMENT = `Change your government to a type from get_choices' gover
 
 You can change it when governments.canChange is true. A refusal names the rule, such as a change made this turn already, or a turn with no civic completed, which points at the unlock when governments shows one.`;
 
-export function registerGovernmentTools(server: McpServer, context: ToolContext): void {
-	registerAction(server, context, "set_policies", SET_POLICIES, z.object({
+export const setPolicies = action({
+	tool: "set_policies",
+	description: SET_POLICIES,
+	input: z.object({
 		slots: z.array(z.string().nullable()).describe("A policy type, such as POLICY_DISCIPLINE, or null, for each slot from 0."),
-	}), (playerID, { slots }) => setPolicies(context.client, playerID, slots));
-	registerAction(server, context, "unlock_policies", UNLOCK_POLICIES, z.object({}), (playerID) => sendAction(context.client, "SentientSystems_UnlockPolicies", [playerID]));
-	registerAction(server, context, "set_government", SET_GOVERNMENT, z.object({
+	}),
+	lua: "SentientSystems_SetPolicies",
+	// Slots count from 0, and false empties a slot, since nil would skip it.
+	args: ({ slots }) => [Object.fromEntries(slots.map((policy, slot) => [slot, policy ?? false]))],
+});
+
+export const unlockPolicies = action({
+	tool: "unlock_policies",
+	description: UNLOCK_POLICIES,
+	input: z.object({}),
+	lua: "SentientSystems_UnlockPolicies",
+});
+
+export const setGovernment = action({
+	tool: "set_government",
+	description: SET_GOVERNMENT,
+	input: z.object({
 		government: z.string().describe("The government's type, such as GOVERNMENT_AUTOCRACY."),
-	}), (playerID, { government }) => sendAction(context.client, "SentientSystems_SetGovernment", [playerID, government]));
-}
+	}),
+	lua: "SentientSystems_SetGovernment",
+	args: ({ government }) => [government],
+});

@@ -1,11 +1,12 @@
-// Tests for policies.ts, against the fake game.
+// Tests for government.ts, against the fake game.
 
 import { beforeEach, describe, expect, test } from "vitest";
-import { setPolicies } from "../../src/actions/policies.js";
+import { runAction } from "../../src/actions/actions.js";
+import { setPolicies } from "../../src/actions/government.js";
 import type { GameClient } from "../../src/game/client.js";
 import { type FakeGame, startGame } from "../tuner/fake-game.js";
 
-describe("setPolicies", () => {
+describe("the set policies spec", () => {
 	let game: FakeGame;
 	let client: GameClient;
 
@@ -18,7 +19,7 @@ describe("setPolicies", () => {
 
 		game.onCommand = (_stateIndex, lua) => ({ [stash]: { output: ["1"] }, "SentientSystems_PrintPiece(1)": { output: ["{\"ok\":true}"] } })[lua] ?? {};
 
-		expect(await setPolicies(client, 0, ["POLICY_DISCIPLINE", null])).toEqual({ ok: true });
+		expect(await runAction(client, setPolicies, 0, { slots: ["POLICY_DISCIPLINE", null] })).toEqual({ ok: true });
 	});
 
 	test("escapes a policy's quotes", async () => {
@@ -26,7 +27,7 @@ describe("setPolicies", () => {
 
 		game.onCommand = (_stateIndex, lua) => ({ [stash]: { output: ["1"] }, "SentientSystems_PrintPiece(1)": { output: ["{\"ok\":true}"] } })[lua] ?? {};
 
-		expect(await setPolicies(client, 0, ["X\"}"])).toEqual({ ok: true });
+		expect(await runAction(client, setPolicies, 0, { slots: ["X\"}"] })).toEqual({ ok: true });
 	});
 
 	test("returns the core mod's reason", async () => {
@@ -35,6 +36,6 @@ describe("setPolicies", () => {
 
 		game.onCommand = (_stateIndex, lua) => ({ [stash]: { output: ["1"] }, "SentientSystems_PrintPiece(1)": { output: [JSON.stringify({ ok: false, reason })] } })[lua] ?? {};
 
-		expect(await setPolicies(client, 0, [])).toEqual({ ok: false, reason });
+		expect(await runAction(client, setPolicies, 0, { slots: [] })).toEqual({ ok: false, reason });
 	});
 });

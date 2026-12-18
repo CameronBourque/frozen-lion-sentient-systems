@@ -67,7 +67,7 @@ So a check that must run at each turn start runs in the resync too. Seen once, o
 Run each step through the tuner, and record the Lua state you ran it in.
 
 1. **End the turn.** Run `UI.RequestAction(ActionTypes.ACTION_ENDTURN)`, and check that the next `AGENT_TURN` line arrives.
-2. **Run the action.** With a blocker left, call `endTurn` from `packages/core/bridge/src/actions/turn.ts` without `force`, then with `force`, then with `force` again. Check the reason, the end of the turn, and the refusal.
+2. **Run the action.** With a blocker left, run the `endTurn` spec from `packages/core/bridge/src/actions/turn.ts` without `force`, then with `force`, then with `force` again. Check the reason, the end of the turn, and the refusal.
 3. **Force the end at a limit.** Set `actionsPerTurn` to `1` in the config file, and start a run with a model on a new game, as [design/testing.md](../../design/testing.md#bridge-runs) says. Check that each turn ends and the log names what it skipped.
 
 ## Results

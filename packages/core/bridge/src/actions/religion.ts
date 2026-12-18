@@ -1,10 +1,7 @@
-// Religion tools: docs/design/core/mod/actions/religion.md
+// Religion actions: docs/design/core/mod/actions/religion.md
 
-import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
-import { sendAction } from "../actions/actions.js";
-import { registerAction } from "./action.js";
-import type { ToolContext } from "./context.js";
+import { action } from "./actions.js";
 
 const FOUND_PANTHEON = `Found your pantheon with a belief, a type from get_choices' pantheon, such as BELIEF_RELIGIOUS_SETTLEMENTS, as the pantheon chooser's confirm does.
 
@@ -18,14 +15,30 @@ const ADD_BELIEF = `Add one belief to your founded religion, a type from get_cho
 
 const BELIEF = z.string().describe("The belief's type, such as BELIEF_TITHE.");
 
-export function registerReligionTools(server: McpServer, context: ToolContext): void {
-	const { client } = context;
+export const foundPantheon = action({
+	tool: "found_pantheon",
+	description: FOUND_PANTHEON,
+	input: z.object({ belief: BELIEF }),
+	lua: "SentientSystems_FoundPantheon",
+	args: ({ belief }) => [belief],
+});
 
-	registerAction(server, context, "found_pantheon", FOUND_PANTHEON, z.object({ belief: BELIEF }), (playerID, { belief }) => sendAction(client, "SentientSystems_FoundPantheon", [playerID, belief]));
-	registerAction(server, context, "found_religion", FOUND_RELIGION, z.object({
+export const foundReligion = action({
+	tool: "found_religion",
+	description: FOUND_RELIGION,
+	input: z.object({
 		religion: z.string().describe("The religion's type, such as RELIGION_BUDDHISM."),
 		beliefs: z.array(z.string()).describe("The beliefs' types, a follower belief first."),
 		name: z.string().optional().describe("The religion's name, only when its customName is true."),
-	}), (playerID, { religion, beliefs, name }) => sendAction(client, "SentientSystems_FoundReligion", [playerID, religion, beliefs, name]));
-	registerAction(server, context, "add_belief", ADD_BELIEF, z.object({ belief: BELIEF }), (playerID, { belief }) => sendAction(client, "SentientSystems_AddBelief", [playerID, belief]));
-}
+	}),
+	lua: "SentientSystems_FoundReligion",
+	args: ({ religion, beliefs, name }) => [religion, beliefs, name],
+});
+
+export const addBelief = action({
+	tool: "add_belief",
+	description: ADD_BELIEF,
+	input: z.object({ belief: BELIEF }),
+	lua: "SentientSystems_AddBelief",
+	args: ({ belief }) => [belief],
+});

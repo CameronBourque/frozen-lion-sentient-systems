@@ -54,9 +54,15 @@ How the tests run, where they go, and the coverage they need, in every package. 
   `Test/Helpers.lua` holds the helpers that many tests share, such as `With`, which copies a table with changes. Add a helper there once a second test file needs it.
 - The Lua tests also record the JSON that each top-level call returns, such as `SentientSystems_GetState`, as fixtures in `packages/core/bridge/test/lua-fixtures/`, which `.gitignore` lists.
 
-  `RECORDED` in `Test/Game.lua` lists the calls it wraps. It writes one file per call, `<call>.<test file>-<n>.json`, where `n` is the call's order in the test file. `npm run test:lua` and `npm run coverage:lua` empty the folder first.
+  `RECORDED` in `Test/Game.lua` lists the reads it wraps. It also wraps `SentientSystems_RunAction`, so every action's result is recorded under the action's name, such as `EndTurn`.
 
-  `CALLS` in `packages/core/bridge/test/contract.test.ts` gives each call the schema the bridge reads it with. The test parses each fixture with it, fails on a recorded call with no schema, and fails with a message that names `npm run test:lua` when a call has no fixtures.
+  It writes one file per call, `<call>.<test file>-<n>.json`, where `n` is the call's order in the test file. `npm run test:lua` and `npm run coverage:lua` empty the folder first.
+
+  `CALLS` in `packages/core/bridge/test/contract.test.ts` gives each call the schema the bridge reads it with: by hand for a read, and from its [spec](../design/core/mod/actions/README.md#specs) for an action.
+
+  The test parses each fixture with it, fails on a recorded call with no schema, and fails with a message that names `npm run test:lua` when a call has no fixtures.
+
+  The same test checks each spec against the core mod. Each Lua function a spec calls must be a public function in `packages/core/mod/Scripts/` that takes as many parameters as the spec passes. `unit_action`'s rows must match the unit actions that the core mod lists in its reason for an unknown one.
 
   A fake game that leaves out a field the real game always has, such as a city's position, fails the test too, so give the fake a default.
 

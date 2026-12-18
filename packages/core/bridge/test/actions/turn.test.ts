@@ -1,10 +1,11 @@
 // Tests for turn.ts, against the fake game.
 
 import { describe, expect, test } from "vitest";
+import { runAction } from "../../src/actions/actions.js";
 import { endTurn } from "../../src/actions/turn.js";
 import { startGame } from "../tuner/fake-game.js";
 
-describe("endTurn", () => {
+describe("the end turn spec", () => {
 	test.each([
 		{ force: undefined, lua: "SentientSystems_EndTurn(0, false)" },
 		{ force: true, lua: "SentientSystems_EndTurn(0, true)" },
@@ -16,7 +17,7 @@ describe("endTurn", () => {
 			"SentientSystems_PrintPiece(1)": { output: ["{\"ok\":true}"] },
 		})[command] ?? {};
 
-		expect(await endTurn(client, 0, force)).toEqual({ ok: true });
+		expect(await runAction(client, endTurn, 0, { force })).toEqual({ ok: true });
 	});
 
 	test("reads the blockers a forced end skipped", async () => {
@@ -28,6 +29,6 @@ describe("endTurn", () => {
 			"SentientSystems_PrintPiece(1)": { output: [JSON.stringify({ ok: true, skipped })] },
 		})[command] ?? {};
 
-		expect(await endTurn(client, 0, true)).toEqual({ ok: true, skipped });
+		expect(await runAction(client, endTurn, 0, { force: true })).toEqual({ ok: true, skipped });
 	});
 });

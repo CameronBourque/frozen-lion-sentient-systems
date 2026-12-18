@@ -18,19 +18,21 @@ The tools the [MCP server](README.md) serves: state tools that read, action tool
   Each tool's description names the fields whose meaning the JSON doesn't show, because the schemas' `.describe()` notes don't reach the model.
 - **Action tools.** There is one tool per verb of the [action API](../mod/actions/README.md), such as `move_unit`, `set_production`, and `end_turn`.
 
-  Each area has its own file, such as `src/mcp/unit-tools.ts`, `src/mcp/city-tools.ts`, and `src/mcp/turn-tools.ts`. Each goes through `registerAction` in `src/mcp/action.ts`, so a field that every action has is added in one place.
+  Each tool comes from the action's [spec](../mod/actions/README.md#specs), such as `endTurn` in `src/actions/turn.ts`, which `registerAction` in `src/mcp/action.ts` registers. So a field that every action has is added in one place.
+
+  `ACTION_SPECS` in `src/actions/specs.ts` lists the specs in the order the tools show them.
 
   Every action tool requires `reason`, one sentence of at most 200 characters, first in its schema so a model gives it before the action's fields.
 
   `registerAction` adds it, and logs each action at the `decisions` level as an `action` record with the tool, the player, the reason, the fields, and the result.
 
-  A tool that takes many actions passes `registerAction` a call that names the one it took, which the record keeps as `order`, so the [feed](../bridge-window/page/feed/frame.md#feed-frame) can show it: `unit_action`'s `action`, `decide_city`'s `directive`, and `spy_mission`'s `mission` without `UNITOPERATION_SPY_`.
+  A tool that takes many actions has an `order` that names the one it took, which the record keeps as `order`, so the [feed](../bridge-window/page/feed/frame.md#feed-frame) can show it: the row a tool with [orders](../mod/actions/README.md#specs) took, such as `unit_action`'s `action`, `decide_city`'s `directive`, and `spy_mission`'s `mission` without `UNITOPERATION_SPY_`.
 
   A success returns the records the action changed and the blockers after it, as [changes.md](../mod/actions/changes.md#tool-result) says. `end_turn`, which opens no watch, returns "The game took the request." A failed action returns its reason as a result marked `isError`.
 
-  `unit_action` takes every order of the action API's `UnitOrder`, and its description lists them from one table, which TypeScript checks against the type. The core mod checks that an order has the fields it needs.
+  `unit_action` takes every order of the action API, one row each in `src/actions/units.ts`, and its description lists them from the rows. Each row names the field the core mod reads as its argument, and the core mod checks that an order has the fields it needs.
 
-  An action with an optional tile, such as `unit_action` and `set_production`, refuses `x` without `y`.
+  An action with an optional tile, such as `unit_action` and `set_production`, refuses `x` without `y`, through `refuseHalfTile` in `src/actions/actions.ts`.
 - **Memory tools.** `src/mcp/memory-tools.ts` registers `update_plan`, `add_journal_entry`, `record_decision`, and `record_result`, which write the player's [memory files](../../memory.md#files-on-disk) in the folder that the context's `memory` function returns. Phase 4 can return a restored snapshot's folder from it.
 
   `add_journal_entry` and `record_decision` read the turn from [`SentientSystems_GetGame()`](../mod/game.md) and file what they write under that turn. The plan is capped at 2000 characters, an entry at 1000, and a decision, its reason, and its result at 300 each, because every turn's prompt holds them.

@@ -1,10 +1,10 @@
 // Tests: docs/design/core/mod/actions/deals.md
 
 import { describe, expect, test } from "vitest";
-import { proposePeace } from "../../src/actions/deals.js";
+import { waitForPeace } from "../../src/actions/deals.js";
 import { startGame } from "../tuner/fake-game.js";
 
-describe("proposePeace", () => {
+describe("waitForPeace", () => {
 	const PROPOSE = "SentientSystems_ProposePeace(0, 10)";
 	const RESULT = "SentientSystems_GetPeaceResult(0, 10)";
 	const AT_WAR = "{\"ok\":false,\"reason\":\"Player 10 hasn't accepted peace. You are still at war.\"}";
@@ -37,21 +37,21 @@ describe("proposePeace", () => {
 	test("waits until the war ends", async () => {
 		const { client, reads } = await startPeace("{\"ok\":true}", 3);
 
-		expect(await proposePeace(client, 0, 10, WAIT)).toEqual({ ok: true });
+		expect(await waitForPeace(client, 0, 10, WAIT)).toEqual({ ok: true });
 		expect(reads()).toBe(3);
 	});
 
 	test("fails when the war goes on after the wait", async () => {
 		const { client } = await startPeace("{\"ok\":true}");
 
-		expect(await proposePeace(client, 0, 10, WAIT)).toEqual({ ok: false, reason: "Player 10 hasn't accepted peace. You are still at war." });
+		expect(await waitForPeace(client, 0, 10, WAIT)).toEqual({ ok: false, reason: "Player 10 hasn't accepted peace. You are still at war." });
 	});
 
 	test("returns a refused proposal without waiting", async () => {
 		const refused = "{\"ok\":false,\"reason\":\"You aren't at war with player 10.\"}";
 		const { client, reads } = await startPeace(refused);
 
-		expect(await proposePeace(client, 0, 10, WAIT)).toEqual({ ok: false, reason: "You aren't at war with player 10." });
+		expect(await waitForPeace(client, 0, 10, WAIT)).toEqual({ ok: false, reason: "You aren't at war with player 10." });
 		expect(reads()).toBe(0);
 	});
 });

@@ -24,7 +24,7 @@ Its reasons, in order, name a type that is no great person, one who isn't on off
 
 Last, they name a World Congress in session, and a cost the player can't afford.
 
-On the bridge, the `recruit_great_person` tool in `src/mcp/great-people-tools.ts` sends the call for its action.
+On the bridge, the `recruit_great_person` spec in `src/actions/great-people.ts` declares a row for each action, with its call. `recruit` is the default row.
 
 ## Decisions
 

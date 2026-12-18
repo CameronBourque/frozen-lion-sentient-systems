@@ -51,9 +51,27 @@ The public function is one line that passes its arguments to `RunAction`, so a s
 
 The bridge reads the result through the stash. `sendAction` in [actions.ts](../../../../../packages/core/bridge/src/actions/actions.ts) turns a failure to reach the game, or a reply that isn't a result, into a failed result with that error as the reason. The shape is the schema in the same file.
 
-Each MCP tool in `src/mcp/` passes the action's function name and its arguments to `sendAction(client, name, args, schema)`, and the [game client](../../bridge/game-client.md#lua-text) writes them as Lua.
+### Specs
 
-A file in `src/actions/` holds only an action with logic of its own, such as the result schema of `endTurn` or the wait in `proposePeace`.
+Each action is declared once on the bridge, as a spec made with `action` in `src/actions/actions.ts`. A spec holds the tool's name, its description, and its zod fields, then how it reaches the game:
+
+- `lua` names the core mod's public function, and `args` turns the fields into the arguments after the player ID, which comes first. `result` is the action's own schema, when it returns more than `ok`.
+- `run` takes the place of the call for an action with logic of its own, such as the wait for an answer in `proposePeace`. `calls` names the Lua functions it calls.
+- `refuse` gives a reason to refuse the fields before any call, such as `refuseHalfTile` for an `x` without a `y`.
+
+A tool with many orders, such as `unit_action` and `recruit_great_person`, is a spec made with `orders`. Its `key` field, such as `action`, picks a row, and each row has its own description, `lua`, `args`, and `refuse`.
+
+The tool's description lists the rows, and its schema puts the key first, then the fields that any row reads.
+
+`runAction(client, spec, playerID, input)` runs a spec. The [MCP tool](../../mcp-server/tools.md) and the turn loop's forced end both go through it, and the [game client](../../bridge/game-client.md#lua-text) writes the call as Lua.
+
+Each area's specs live in a file in `src/actions/`, such as `cities.ts` and `turn.ts`, and `ACTION_SPECS` in `src/actions/specs.ts` lists them all.
+
+The [contract test](../../../../rules/testing.md) checks each spec's Lua functions and their parameter counts against the core mod, and parses each action's recorded results with the spec's schema.
+
+A new action is its Lua function in the core mod, a spec in its area's file, and a line in `ACTION_SPECS`, with their tests. A new unit order is a row in `src/actions/units.ts` and a `SentientSystems_AddUnitAction` call in the core mod.
+
+`docs/reference/tools.md` comes from the registered tools, so `npm run tool-reference` writes the new tool there.
 
 ## Decisions
 
@@ -63,5 +81,7 @@ A file in `src/actions/` holds only an action with logic of its own, such as the
 | Every failed action returns a reason | The agent can decide again instead of repeating a mistake |
 | Each action is a named local function, and its public function is a written-out one-line wrapper | A search for the global finds its definition, its parameters, and its comment. A helper that defines the global by name would hide all three |
 | An action calls one named function per major step, and each step returns the reason or nil | A step can be read alone, and a later action can reuse it. A step that several action files call moves to `SentientSystemsCore_Actions.lua` |
-| A tool sends its call itself | A tool names its function and arguments in one line, with no wrapper that only passes them on |
+| Each action is declared once, as a spec | Its tool, its fields, its description, and its call change together. Declared once, a new action is one spec and a line in the list, and the tool, its type, and its call can't disagree |
+| A test checks each spec against the core mod's Lua | The spec and the Lua function are in two languages, so a renamed function, a new parameter, or a new unit action would otherwise fail only in a game |
+| A tool with many orders declares each as a row, with the key first in its schema | A row names the one field its call reads, so a field meant for another order never reaches the game. A model writes the fields in schema order, so it picks the order before the fields the order needs |
 | Actions have no line limit | Splitting by step keeps them short, and a fixed number would split some steps in the wrong place |
