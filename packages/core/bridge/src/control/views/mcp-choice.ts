@@ -1,7 +1,7 @@
 // MCP state and choice: docs/design/core/bridge-window/console/mcp-screens.md
 
-import type { McpConfiguration, McpShape } from "../mcp/configuration.js";
-import type { McpServerState } from "./mcp-server.js";
+import type { McpConfiguration, McpShape } from "../../mcp/configuration.js";
+import type { McpServerState } from "../mcp-server.js";
 
 export function mcpStateNote(server: McpServerState): string {
 	switch (server.state) {

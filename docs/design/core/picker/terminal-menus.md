@@ -8,7 +8,7 @@ How a menu and a text question draw in the terminal and read its keys. Part of t
 
 A menu fits the rows its drawing gives it at each draw: `MENU_ROWS` in the line console, and the pane's height in the full screen. Every row shows when they fit under the heading.
 
-A longer list scrolls in a window, with a more marker above it and below it. Each marker counts the rows out of sight that way, such as `↑ 3 rows above`, as the full screen's [count rows](../bridge-window/console/full-screen/log-pane.md) do. A marker with no rows that way is a blank row, so the menu keeps its height.
+A longer list scrolls in a window, with a more marker above it and below it. Each marker counts the rows out of sight that way, such as `↑ 3 rows above`, as the full screen's [count rows](../bridge-window/console/full-screen/feed-pane.md) do. A marker with no rows that way is a blank row, so the menu keeps its height.
 
 - **Window.** The menu moves the window just far enough to show the selected row, and no further down than a full window, so a window that grows on a resize shows no blank rows.
 - **Pages.** Page Up and Page Down move by the window of the last draw.

@@ -31,6 +31,9 @@ const stylisticRules = {
 	],
 };
 
+// Bridge modules with no imports, which the page bundles beside the views.
+const bundledModules = ["unset", "log-levels", "model/run-modes"];
+
 export default [
 	{ ignores: [".claude/", "coverage/", "**/build/", "**/dist/"] },
 
@@ -84,17 +87,28 @@ export default [
 						// Only files match; gitignore can't re-include a file.
 						group: [
 							"**/bridge/src/**/*.js",
-							"!**/bridge/src/unset.js",
-							"!**/bridge/src/control/amounts.js",
-							"!**/bridge/src/control/status-summary.js",
-							"!**/bridge/src/control/feed-lists.js",
-							"!**/bridge/src/control/limit-rows.js",
-							"!**/bridge/src/control/connections.js",
-							"!**/bridge/src/control/mcp-choice.js",
-							"!**/bridge/src/log-levels.js",
+							"!**/bridge/src/control/views/*.js",
+							...bundledModules.map((name) => `!**/bridge/src/${name}.js`),
 						],
 						allowTypeImports: true,
-						message: "Import this bridge module as a type. The page bundles only the bridge modules listed in eslint.config.js, so no Node module, yaml, or zod reaches the webview.",
+						message: "Import this bridge module as a type. The page bundles only the views and the modules in bundledModules, so no Node module, yaml, or zod reaches the webview.",
+					},
+				],
+			}],
+		},
+	},
+
+	// Views: docs/design/core/bridge-window/control/views.md
+	{
+		files: ["packages/core/bridge/src/control/views/**/*.ts"],
+		rules: {
+			"@typescript-eslint/no-restricted-imports": ["error", {
+				patterns: [
+					{ regex: "^node:", message: "The page bundles each view, and the webview has no Node." },
+					{
+						regex: `^\\.\\./(?!\\.\\./(?:${bundledModules.join("|")})\\.js$)`,
+						allowTypeImports: true,
+						message: "Import this bridge module as a type. The page bundles each view, so a view takes values only from other views and the modules in bundledModules.",
 					},
 				],
 			}],

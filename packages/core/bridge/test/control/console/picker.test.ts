@@ -1,16 +1,16 @@
 // Tests: docs/design/core/picker/menus.md
 
 import { describe, expect, test } from "vitest";
-import { type Config, DEFAULT_JOURNAL_ENTRIES, DEFAULT_LIMITS, DEFAULT_MCP_PORT, type ModelSetting, NO_PRICE, type Provider } from "../../src/config.js";
-import type { TextAnswer, TextOptions } from "../../src/model/menu.js";
-import { NO_MODEL } from "../no-model.js";
-import type { ListResult, ModelInfo } from "../../src/model/list-models.js";
-import type { FactsResult } from "../../src/model/model-facts.js";
-import { modelLists } from "../../src/control/model-lists.js";
-import { type PickOptions, type PickResult, type PickerIo, pickModel, savedModelWarning } from "../../src/model/picker.js";
-import type { CallModeSupport, ModeSupport, Ready, SignInChoice } from "../../src/model/providers/provider.js";
-import type { SetupChoice } from "../../src/model/setup.js";
-import { providersListing, realProviders } from "./fake-providers.js";
+import { type Config, DEFAULT_JOURNAL_ENTRIES, DEFAULT_LIMITS, DEFAULT_MCP_PORT, type ModelSetting, NO_PRICE, type Provider } from "../../../src/config.js";
+import type { TextAnswer, TextOptions } from "../../../src/model/menu.js";
+import { NO_MODEL } from "../../no-model.js";
+import type { ListResult, ModelInfo } from "../../../src/model/list-models.js";
+import type { FactsResult } from "../../../src/model/model-facts.js";
+import { modelLists } from "../../../src/control/model-lists.js";
+import { type PickOptions, type PickResult, type PickerIo, pickModel } from "../../../src/control/console/picker.js";
+import type { CallModeSupport, ModeSupport, Ready, SignInChoice } from "../../../src/model/providers/provider.js";
+import { type SetupChoice, savedModelWarning } from "../../../src/model/setup.js";
+import { providersListing, realProviders } from "../../model/fake-providers.js";
 
 const MODELS: ListResult = {
 	ok: true,

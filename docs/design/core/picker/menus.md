@@ -10,21 +10,27 @@ The console walks the picker when the built-in agent has no setup applied once t
 
 `pickModel` returns a [setup choice](setup-module.md#check), `cancelled` when the user left with **Quit** or **Back**, or `interrupted` on Ctrl+C. The choice has no price, and names the sign-in in a mode with a [plan login](sign-in.md#plan-login).
 
-`pickModel(config, io, options)` in `src/model/picker.ts` takes `from`, the choice the pick starts from, which is the saved model by default.
+`pickModel(config, io, options)` in `src/control/console/picker.ts` takes `from`, the choice the pick starts from, which is the saved model by default.
 
 `leave` names the last row of **Run mode** and **What now?**: **Quit** by default, or **Back**, which Esc chooses too. `config.model` stays the file's model, whose prices the list reads.
 
-Esc in each menu after **Run mode** goes back one menu, with no row of its own, as [terminal-menus.md](terminal-menus.md#menus-and-questions) says. The menu it goes back to starts on the last choice made there:
+Esc in each menu after **Run mode** goes back to the last menu that showed, with no row of its own, as [terminal-menus.md](terminal-menus.md#menus-and-questions) says. The menu it goes back to starts on the last choice made there, until a choice in a menu before it:
 
 - **Skipped.** A menu the picker skipped, such as **Provider** with one ready provider, is passed, so Esc goes back to the menu before it.
 - **Sign-in.** Esc in the keep question, or in the first menu after a sign-in, goes back to the menu before the sign-in, since the sign-in has already run.
 - **Pick another run mode.** After a failure, this row asks **Run mode** again as Esc does, starting on the mode last chosen.
 
-In a terminal, `pickModel` first asks for the **Run mode**, starting on `from`'s mode, from `RUN_MODES` in `src/model/run-modes.ts`, as [run-modes/run-mode-menu.md](../run-modes/run-mode-menu.md) describes. It reads each menu's rows from the [setup module](setup-module.md). Then it asks these menus, each starting on `from`:
+In a terminal, `pickModel` walks the [setup view](../bridge-window/control/views.md#setup-view)'s fields in their order, and asks each one that shows. The view decides what each menu offers and why a choice is off, from the [setup module](setup-module.md)'s options.
 
-1. **Provider**, from the providers that can play in the run mode, and in API key mode every provider. With only one, the picker skips this menu, unless it needs a sign-in or a [key](#api-key).
-2. **Model**, from the provider's list, by name, ID, and price. Any other mode shows no price and leaves it unset.
-3. **Effort**, from the levels the model supports, with `provider-default` first. `src/model/model-facts.ts` reads them from OpenRouter's list:
+The picker reads the options again before each menu, since a sign-in or a key may change them. Each menu starts on `from`:
+
+1. **Run mode**, from `RUN_MODES` in `src/model/run-modes.ts`, as [run-modes/run-mode-menu.md](../run-modes/run-mode-menu.md) describes.
+2. **Provider**, from the providers the view shows for the run mode. With only one, the picker skips this menu, unless it needs a sign-in or a [key](#api-key).
+3. **Sign-in**, in a mode with a [plan login](sign-in.md#plan-login).
+4. The [API key](#api-key) question, for a provider whose key is missing.
+5. The [keep question and browser sign-in](sign-in.md#browser-sign-in), for a provider that signs in through the browser.
+6. **Model**, from the provider's list, by name, ID, and price. Any other mode shows no price and leaves it unset.
+7. **Effort**, from the levels the model supports, with `provider-default` first. `src/model/model-facts.ts` reads them from OpenRouter's list:
    - every level for a model OpenRouter doesn't list,
    - only `provider-default` for a model without reasoning,
    - `provider-default` and the model's levels, when OpenRouter lists them, with the level that `provider-default` means, such as `provider-default (high)`,

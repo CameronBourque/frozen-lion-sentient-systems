@@ -8,7 +8,7 @@ import { Logger } from "../../../src/log.js";
 import { fakeCall, fakeRead } from "../fake-call.js";
 import type { ApplySetupResult } from "../../../src/control/setup.js";
 import type { Ask, AskText } from "../../../src/model/menu.js";
-import type { PickerIo } from "../../../src/model/picker.js";
+import type { PickerIo } from "../../../src/control/console/picker.js";
 import { configWithKeys, providersListing } from "../../model/fake-providers.js";
 
 const LISTING = providersListing(() => Promise.resolve({ ok: true, models: [{ id: "model-a", name: "model-a", efforts: ["provider-default"] }] }));

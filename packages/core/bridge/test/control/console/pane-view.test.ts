@@ -1,8 +1,7 @@
-// Tests: docs/design/core/bridge-window/console/full-screen/log-pane.md
+// Tests: docs/design/core/bridge-window/console/full-screen/feed-pane.md
 
 import { describe, expect, test } from "vitest";
-import { FOLLOW, type PaneView, moveView, paneLabels, viewRows } from "../../../src/control/console/pane-view.js";
-import type { PaneLine } from "../../../src/control/console/pane.js";
+import { FOLLOW, type PaneLine, type PaneView, atOldest, moveView, paneLabels, viewRows } from "../../../src/control/console/pane-view.js";
 
 // Numbered from first, as a pane that dropped older lines keeps them.
 const numbered = (texts: string[], first = 0): PaneLine[] => texts.map((text, index) => ({ number: first + index, text, level: "log" }));
@@ -41,6 +40,15 @@ describe("viewRows", () => {
 
 	test("holds the oldest line the pane keeps, from the top, once its line is dropped", () => {
 		expect(texts(counted(10, 5), held(2), 20, 3)).toEqual(["5", "6", "↓ 8 lines below"]);
+	});
+
+	test("finds its line by its number among numbers that skip, and holds the line after one that left", () => {
+		const lines: PaneLine[] = [-2, -1, 0, 0.5, 1, 2, 3].map((number) => ({ number, text: String(number), level: "log" }));
+
+		// The count rows cover the edge rows, as for any held line.
+		expect(texts(lines, held(0.5), 20, 3)).toEqual(["↑ 2 lines above", "0", "↓ 4 lines below"]);
+		expect(texts(lines, held(0.25), 20, 3)).toEqual(texts(lines, held(0.5), 20, 3));
+		expect(texts(lines, held(9), 20, 3)).toEqual(texts(lines, FOLLOW, 20, 3));
 	});
 
 	test("shows the same rows as following when it holds the newest line", () => {
@@ -118,6 +126,20 @@ describe("moveView", () => {
 
 	test("leaves the view as it is in a pane with no rows", () => {
 		expect(moveView(counted(10), held(5), "home", 20, 0)).toEqual(held(5));
+	});
+});
+
+describe("atOldest", () => {
+	test("says whether a held view shows the oldest line's first row", () => {
+		expect(atOldest(counted(10), held(2), 20, 3)).toBe(true);
+		expect(atOldest(counted(10), held(3), 20, 3)).toBe(false);
+		expect(atOldest(numbered(["abcdef", "x", "y"]), held(1), 3, 2)).toBe(false);
+	});
+
+	test("says no while it follows, with no lines, or in a pane with no rows", () => {
+		expect(atOldest(counted(2), FOLLOW, 20, 3)).toBe(false);
+		expect(atOldest([], held(0), 20, 3)).toBe(false);
+		expect(atOldest(counted(10), held(2), 20, 0)).toBe(false);
 	});
 });
 

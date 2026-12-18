@@ -1,7 +1,7 @@
 // Connection frame: docs/design/core/bridge-window/page/frames.md
 
 import type { SessionStatus } from "../../../bridge/src/control/session-store.js";
-import { CONNECTIONS } from "../../../bridge/src/control/connections.js";
+import { CONNECTIONS } from "../../../bridge/src/control/views/connections.js";
 import { actionButton } from "./action-button.js";
 import { type BridgeRequest, call } from "./bridge.js";
 import type { SidebarFrame } from "./sidebar.js";

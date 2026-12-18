@@ -1,9 +1,9 @@
 // Header: docs/design/core/bridge-window/page/header.md
 
-import { SESSION_AMOUNTS } from "../../../bridge/src/control/amounts.js";
+import { SESSION_AMOUNTS } from "../../../bridge/src/control/views/amounts.js";
 import type { SessionLimit } from "../../../bridge/src/control/limits.js";
 import type { SessionStatus } from "../../../bridge/src/control/session-store.js";
-import { type LimitPart, type LinkPart, type StatusSummary, linkText, summarize } from "../../../bridge/src/control/status-summary.js";
+import { type LimitPart, type LinkPart, type StatusSummary, linkText, summarize } from "../../../bridge/src/control/views/status-summary.js";
 
 interface HeaderElements {
 	fields: HTMLElement;

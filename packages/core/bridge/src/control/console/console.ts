@@ -2,21 +2,20 @@
 
 import type { ConsoleOutput } from "../../console-output.js";
 import { type Ask, type AskText, type Key, type Terminal, readKeys } from "../../model/menu.js";
-import type { PickOptions } from "../../model/picker.js";
+import type { PickOptions } from "./picker.js";
 import type { SetupChoice } from "../../model/setup.js";
 import { openLimits } from "./limits-menu.js";
 import type { MainMenuOutcome } from "./main-menu.js";
 import type { ConnectionHelpOutcome } from "./mcp-screen.js";
-import type { ConsolePane } from "./pane.js";
 import type { PickOutcome } from "./pick-setup.js";
 import type { ActionName } from "../actions.js";
 import type { CommandInput, CommandName } from "../commands/list.js";
-import { SESSION_AMOUNTS, SESSION_UNITS } from "../amounts.js";
+import { SESSION_AMOUNTS, SESSION_UNITS } from "../views/amounts.js";
 import { ended } from "../commands/command.js";
 import type { FrontEnd } from "../front-end.js";
 import type { Control } from "../control.js";
 import type { Connection, SessionStatus } from "../session-store.js";
-import { type StatusSummary, summarize } from "../status-summary.js";
+import { type StatusSummary, summarize } from "../views/status-summary.js";
 
 type ConsoleScreen = FrontEnd["screen"];
 
@@ -223,9 +222,20 @@ export function showStatus(control: Pick<Control, "onStatus" | "status">, print:
 	return { show: () => printStatus(control.status()), stop };
 }
 
-// Through the console output, so a menu holds the lines.
-export function printLines(pane: Pick<ConsolePane, "onLine">, print: ConsoleOutput["print"]): () => void {
-	return pane.onLine(({ text, level }) => print(text, level));
+// Prints through the console output, so a menu holds the lines.
+export function linePrinter(print: ConsoleOutput["print"]): { print: ConsoleOutput["print"]; stop: () => void } {
+	let printing = true;
+
+	return {
+		print: (text, level) => {
+			if (printing) {
+				print(text, level);
+			}
+		},
+		stop: () => {
+			printing = false;
+		},
+	};
 }
 
 type ScreenStep = "asked" | "keys";

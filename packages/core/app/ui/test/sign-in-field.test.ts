@@ -2,7 +2,7 @@
 
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import type { BridgeRequest } from "../src/bridge.js";
-import type { SignInView } from "../src/setup-fields.js";
+import type { SignInView } from "../../../bridge/src/control/views/setup.js";
 import { type SignInField, signInField } from "../src/sign-in-field.js";
 
 const ACTS = { acts: true } as const;

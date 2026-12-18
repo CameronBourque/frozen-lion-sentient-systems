@@ -7,11 +7,11 @@ import { getAsset, getAssetKeys, isSea } from "node:sea";
 import { KEY_VARIABLES } from "./config.js";
 import { onConnect } from "./connect.js";
 import { consoleOutput } from "./console-output.js";
-import { interrupt, printLines, readConsoleKeys, showStatus } from "./control/console/console.js";
+import { interrupt, linePrinter, readConsoleKeys, showStatus } from "./control/console/console.js";
 import { openFullScreen, processScreenOutput } from "./control/console/full-screen.js";
 import { askMainMenu } from "./control/console/main-menu.js";
 import { askConnectionHelp } from "./control/console/mcp-screen.js";
-import { createPane } from "./control/console/pane.js";
+import { createFeedPane } from "./control/console/feed-pane.js";
 import { frontEnd } from "./control/front-end.js";
 import { launch } from "./control/launch.js";
 import { type ControlHttp, startControlHttp } from "./control/window/http.js";
@@ -19,7 +19,7 @@ import { readAppInput } from "./control/window/stdin.js";
 import { createControl } from "./control/control.js";
 import { createFeed } from "./control/feed.js";
 import { pickSetup, pickerIo } from "./control/console/pick-setup.js";
-import { firstMcpChoice } from "./control/mcp-choice.js";
+import { firstMcpChoice } from "./control/views/mcp-choice.js";
 import { applySavedSetup } from "./control/setup-at-launch.js";
 import { type LineHandlers, readLine } from "./events.js";
 import { onLoadEvent } from "./game-load.js";
@@ -33,12 +33,12 @@ import { providers } from "./model/providers/index.js";
 import { TunerClient } from "./tuner/client.js";
 
 const output = consoleOutput();
-// The line console prints these until the full screen takes them.
-const pane = createPane();
-const stopPrinting = printLines(pane, output.print);
+// The line console prints each record until the full screen shows the feed.
+const printer = linePrinter(output.print);
 
 // Console only until the config loads, as the log folder sits beside it.
-const logger = new Logger(undefined, undefined, { print: pane.add });
+const logger = new Logger(undefined, undefined, printer);
+// It holds the records from the start, which the full screen shows.
 const feed = createFeed(logger);
 
 const started = startConfig({ args: process.argv.slice(2), cwd: process.cwd(), execPath: process.execPath, isExecutable: isSea(), env: process.env }, (text) => logger.warn("setting_warning", text));
@@ -103,12 +103,12 @@ const control = createControl({
 // It may cut off a Lua command, so a script can tell it from a clean exit.
 const exitAtOnce = (): void => process.exit(1);
 
-const opened = front.screen === "full" ? openFullScreen(pane, control, processScreenOutput()) : undefined;
+const opened = front.screen === "full" ? openFullScreen(createFeedPane(feed), control, processScreenOutput()) : undefined;
 const screen = opened?.ok === true ? opened.screen : undefined;
 
 // A terminal too small for the full screen keeps the line console.
 if (screen !== undefined) {
-	stopPrinting();
+	printer.stop();
 } else if (opened?.ok === false) {
 	logger.info("line_console", `The terminal is too small for the full-screen console, so the console prints lines. Start the bridge in a terminal at least ${opened.needed} rows tall to use it`, { needed: opened.needed });
 }

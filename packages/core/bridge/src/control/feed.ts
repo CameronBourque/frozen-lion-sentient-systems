@@ -2,7 +2,7 @@
 
 import path from "node:path";
 import type { Logger, RecordPlace } from "../log.js";
-import { FEED_LIST_NAMES, FEED_SIZE, type FeedEntry, type FeedListName, type FeedLists, type FeedPage, feedListOf, type RecordCursor } from "./feed-lists.js";
+import { FEED_LIST_NAMES, FEED_SIZE, type FeedEntry, type FeedListName, type FeedLists, type FeedPage, feedListOf, type RecordCursor } from "./views/feed-lists.js";
 import { readBefore } from "./feed-pages.js";
 
 export type FeedEvent =

@@ -27,7 +27,7 @@ Pull request: feat(core): show the agent's notes in the bridge window.
 It gave the agent's plan, journal entries, decisions, and results a **Notes** tab of their own, and named each action and note in words.
 
 - **Typed notes.** The `plan`, `journal`, `decision`, and `decision_result` records joined the event table, each with `failure` when it wasn't saved. The failure is the text the tool gives the model, and a result for an unknown decision id fails too.
-- **List table.** One table in `src/control/feed-lists.ts` gives each list its events and its level. `logs` takes every other record, and the bridge and the page build their lists and tabs from it.
+- **List table.** One table in `src/control/views/feed-lists.ts` gives each list its events and its level. `logs` takes every other record, and the bridge and the page build their lists and tabs from it.
 - **Notes tab.** **Notes** sits between **Actions** and **Logs**, with each note's kind and text, a decision's reason muted under it, and a note that wasn't saved marked. Each tab is off below its list's level, and **Actions** and **Notes** turn off together.
 - **Kinds in words.** Actions and notes show their kind in words, such as **End turn**. `unit_action`, `decide_city`, and `spy_mission` log the action they took as `order`, so `found_city` shows as **Found city**. The tabs dropped "Agent".
 - **Doc split.** The feed's design grew past the length limit and became the `page/feed/` folder.

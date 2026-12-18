@@ -9,7 +9,7 @@ Pull request: feat(core): show the run in the bridge window.
 It gave the bridge window its main screen, the second half of the step split at the [window page](window.md#window-page): a header with the run buttons, and a feed of the current game's newest records.
 
 - **Header and buttons.** The header lays out the status summary's parts, with a reached limit in color. **Start**, **Pause**, **Resume**, and **Stop** follow the status's actions, and a refused call shows its errors beside them until the next status event.
-- **Feed.** The bridge keeps the newest 500 agent actions and 500 other records, and a `LOAD_READY` line empties both. `src/control/feed-lists.ts` splits the records into lists for the bridge and the page alike, and `src/log-levels.ts` gives the page the level order.
+- **Feed.** The bridge keeps the newest 500 agent actions and 500 other records, and a `LOAD_READY` line empties both. `src/control/views/feed-lists.ts` splits the records into lists for the bridge and the page alike, and `src/log-levels.ts` gives the page the level order.
 - **Feed frame.** **Agent actions** and **Logs** each follow the newest record while scrolled to the bottom. Below `decisions`, **Agent actions** is off and the frame shows **Logs**.
 - **Styles.** The page's CSS split into `ui/styles/`, which esbuild bundles into one style sheet.
 - **Saved setup.** Debug builds of the app pass `--saved-setup`, which applies the config file's model until window setup removes it.
@@ -37,7 +37,7 @@ It added the sidebar beside the feed, with the **Setup** and **Limits** frames, 
 - **Limits frame.** Each limit shows its value from the limit rows, which the console's **Limits** menu shares, with a mark and **Reset to default** on each override.
 - **Change limits.** It opens a field for each limit. A session limit's field starts at what is left of it, and only changed fields are sent with **Use for this session** or **Save as default**.
 - **Refusals.** A refused value shows its limit's rule under its field, in the window and the console, in place of the config file's message.
-- **Shared modules.** The run modes moved to `src/model/run-modes.ts`, and the limit rows to `src/control/limit-rows.ts`, which the page bundles.
+- **Shared modules.** The run modes moved to `src/model/run-modes.ts`, and the limit rows to `src/control/views/limit-rows.ts`, which the page bundles.
 - **Live run.** On 2026-12-12, with `gpt-6.2-sol` on a ChatGPT plan, a turn count of 1 set in the sidebar showed in the header as 0 / 1. The run played one turn and stopped with "The session played its turn count of 1", and the header showed 1 / 1 in color.
 
   With the sidebar hidden, the feed took the window's width and kept its newest record in view, and the sidebar and the **Agent actions** tab stayed as they were after a relaunch. The feed held no records after the relaunch, since the bridge's lists start at its launch.
@@ -76,12 +76,12 @@ Pull request: feat(core): set up the agent in the bridge window.
 
 It gave the window a setup form over the feed, with the run mode, the provider, its API key or sign-in, the model, and the effort, and made every window launch apply the saved setup.
 
-- **Form.** **Set up** and **Edit** open the form in the feed's place, with **Save** and **Cancel**. Its rules live in `setup-fields.ts`, apart from its view. The form holds no limits, since the **Limits** frame sets them.
+- **Form.** **Set up** and **Edit** open the form in the feed's place, with **Save** and **Cancel**. Its rules live in `packages/core/bridge/src/control/views/setup.ts`, apart from its drawing. The form holds no limits, since the **Limits** frame sets them.
 - **API key.** In API key mode, the form shows the key the provider plays on, masked, with an eye button inside the box. A changed key goes to the bridge when the focus leaves, and the model list then tests it. A failed list shows under the key, and the fields ask for a valid key.
 - **Cost limits.** The status says whether the applied model has a price, and the **Limits** frame and the console's **Limits** menu show the cost limits only when it does.
 - **Sign-in.** In the subscription token mode, the form shows the provider's sign-in button with the keep checkbox, or **Sign in again** once signed in. The status carries the last sign-in's failure, so the form shows why one failed after the browser.
 - **Saved setup.** `--saved-setup` is gone. Every window launch applies the config file's saved setup at the first choice of the built-in agent, and applies nothing with none saved. With no setup applied, the form starts on the saved one.
-- **Follow-ups.** The Agent SDK mode's plan login choice is [tech debt](../../../tech-debt/window-plan-login.md) until its flag turns on, and so were the keep checkbox, which took effect only with a sign-in, since [fixed](../../../design/core/bridge-window/page/setup-form.md#sign-in), and extra tray icons, since [fixed](../../../design/core/bridge-window/README.md#parts). Remembering the connection at launch is the [saved connection](launch.md#saved-connection) step.
+- **Follow-ups.** The Agent SDK mode's plan login choice was tech debt, since [fixed](../../../design/core/bridge-window/page/setup-form.md#plan-login), and so were the keep checkbox, which took effect only with a sign-in, since [fixed](../../../design/core/bridge-window/page/setup-form.md#sign-in), and extra tray icons, since [fixed](../../../design/core/bridge-window/README.md#parts). Remembering the connection at launch is the [saved connection](launch.md#saved-connection) step.
 - **Live checks.** On 2026-12-14, the window saved a ChatGPT setup's effort to the config file, showed a made-up key's 401 under the key field without saving it, signed in again on kept tokens, and applied the saved setup at launch with **Start** on.
 
   With no model saved and no API key, a switch from MCP to the built-in agent left **Start** off until the form saved a setup. The form then set up an API key model, and the config file held the key and the model. With a ChatGPT plan, the window signed in and played a turn.

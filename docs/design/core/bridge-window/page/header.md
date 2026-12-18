@@ -9,7 +9,7 @@ The header shows the title, then one field for each part of the status summary, 
 - **Each status event.** `showHeader` in `ui/src/header.ts` replaces every field, so a part that the status drops, such as a cost limit removed, leaves the header.
 - **Reached limit.** A reached limit's field has the `reached` class, which colors its value.
 - **Turn.** Before a turn signal names a turn, **Turn** shows "none yet", so the fields after it don't move when one does.
-- **Amounts.** Each limit's count and limit come from `SESSION_AMOUNTS` in `src/control/amounts.ts`, which the console's spend line and the full-screen console's header use too.
+- **Amounts.** Each limit's count and limit come from `SESSION_AMOUNTS` in `src/control/views/amounts.ts`, which the console's spend line and the full-screen console's header use too.
 - **Text only.** The fields go into the page with `textContent`, so a model's id with markup in it stays text.
 
 The fields wrap onto a second row in a window too narrow for one.
@@ -26,7 +26,7 @@ Under the fields, a line in the warning color, the feed's warning gold, for each
 - **Model.** While a failed model call waits to be made again: the call's reason and the time of the next call, in the window's own time format, such as "The openai model call failed: Overloaded. Calling again at 2:32:05 PM."
 - **Paused.** A pause holds the call until **Resume**, so the line says "Calling again after Resume", with the time as the earliest.
 
-`linkText` in `src/control/status-summary.ts` writes each line, for the full-screen console's header too.
+`linkText` in `src/control/views/status-summary.ts` writes each line, for the full-screen console's header too.
 
 `showHeader` in `ui/src/header.ts` writes the lines into `#links`, a live region, so a screen reader reads a line that comes. It replaces them only when their text changes, since a status comes with each model call and turn, and each replace would read them again.
 

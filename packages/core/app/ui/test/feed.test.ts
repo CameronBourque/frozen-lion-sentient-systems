@@ -2,7 +2,7 @@
 
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import type { LogRecord } from "../../../bridge/src/log.js";
-import { FEED_SIZE, type FeedEntry, type FeedListName, type FeedPage } from "../../../bridge/src/control/feed-lists.js";
+import { FEED_SIZE, type FeedEntry, type FeedListName, type FeedPage } from "../../../bridge/src/control/views/feed-lists.js";
 import type { BridgeRequest } from "../src/bridge.js";
 import { type FeedView, showFeed } from "../src/feed.js";
 import { sessionStatus } from "../../../bridge/test/control/session-status.js";

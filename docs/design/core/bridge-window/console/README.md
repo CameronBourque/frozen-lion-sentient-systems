@@ -7,19 +7,19 @@ How the console drives the bridge from a terminal, through the same control laye
 | [keys.md](keys.md) | The status line, the keys, and how the focus passes from one key reader to the next |
 | [limits-menu.md](limits-menu.md) | The **Limits** menu, and the lines the line console holds while a menu asks |
 | [mcp-screens.md](mcp-screens.md) | **Connection help**, which shows the MCP configuration, its keys, and the log lines while an MCP client plays |
-| [full-screen/](full-screen/README.md) | The full screen: its layout, the menus in its pane, its log pane, its header, and the terminal it takes over |
+| [full-screen/](full-screen/README.md) | The full screen: its layout, the menus in its pane, its feed pane, its header, and the terminal it takes over |
 
 ## Screen
 
 The console draws one screen from two sources:
 
 - the control layer's status, which gives the header and the footer,
-- the pane, `ConsolePane` in `src/control/console/pane.ts`, which keeps the log lines with their levels and numbers.
+- the [feed](../page/feed/lists.md), whose records the line console prints as the logger writes them, and whose lists the full screen's [feed pane](full-screen/feed-pane.md) shows.
 
-The logger writes each console line to the pane from the bridge's start, so the pane holds the lines from before the console starts too. Two renderers draw the screen:
+The feed holds the records from the bridge's start, so the full screen shows the lines from before the console starts too. Two renderers draw the screen:
 
 - the full-screen console, `openFullScreen` in `src/control/console/full-screen.ts`, which draws the whole terminal again on each new line and each status change,
-- the line console, which prints each new pane line through `consoleOutput`, and the status lines when what they show changes.
+- the line console, which prints each record the logger writes through `consoleOutput`, and the status lines when what they show changes.
 
 The key table, the menus, and the status come from one place in `src/control/console/`, so the line console has no keys, menus, or status of its own. Nothing else in the console writes to the terminal.
 
@@ -37,7 +37,7 @@ The **Main menu** and the picker are questions that the key reader asks itself, 
 
 ## Main menu
 
-`askMainMenu` in `src/control/console/main-menu.ts` asks "Who plays the turns?", with a row for each connection and a **Quit** row. Each connection's row shows its name and what plays its turns, from `CONNECTIONS` in `src/control/connections.ts`, which the window's [**Main menu**](../page/screens.md#main-menu) reads too.
+`askMainMenu` in `src/control/console/main-menu.ts` asks "Who plays the turns?", with a row for each connection and a **Quit** row. Each connection's row shows its name and what plays its turns, from `CONNECTIONS` in `src/control/views/connections.ts`, which the window's [**Main menu**](../page/screens.md#main-menu) reads too.
 
 - **Start row.** The menu starts on the saved connection, which a return to the menu keeps, so Enter chooses the last one again.
 - **Choice.** A connection's row runs the `connect` command, as the window's buttons do, so the next launch opens on it. A refused choice logs its errors as a warning, and the menu asks again.
@@ -71,4 +71,4 @@ A terminal that shrinks below that size during a run shows a line that asks for 
 | The built-in agent walks the picker when no setup is applied, and the launch has no setup step | One path covers a launch on the saved agent and a choice from the **Main menu**. Leaving the picker returns to the **Main menu** in place of quitting, so the user can still choose MCP |
 | The **Main menu** has a **Quit** row and ignores Esc | It is the console's first screen, so Esc has nothing to go back to. The footer hides the keys while a menu reads them, so a row shows how to leave |
 | Both front ends name the connections from one table in the bridge | A connection with two names in two front ends would read as two things. The window's page already reads the status summary from the bridge, so it reads the table the same way |
-| A terminal that shrinks keeps the full-screen console | Switching renderers mid-run would move the log lines from the pane into the normal screen, or lose them. A line that asks for a larger terminal is enough until it grows |
+| A terminal that shrinks keeps the full-screen console | Switching renderers mid-run would move the feed from the pane into the normal screen, or lose it. A line that asks for a larger terminal is enough until it grows |

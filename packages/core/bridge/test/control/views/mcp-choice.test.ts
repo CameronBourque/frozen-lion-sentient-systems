@@ -1,8 +1,8 @@
 // Tests: docs/design/core/bridge-window/console/mcp-screens.md
 
 import { describe, expect, test } from "vitest";
-import { chosenIn, firstMcpChoice } from "../../src/control/mcp-choice.js";
-import { mcpConfigurations } from "../../src/mcp/configuration.js";
+import { chosenIn, firstMcpChoice } from "../../../src/control/views/mcp-choice.js";
+import { mcpConfigurations } from "../../../src/mcp/configuration.js";
 
 const CONFIGURATIONS = mcpConfigurations("http://127.0.0.1:4320/mcp");
 

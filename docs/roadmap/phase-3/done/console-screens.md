@@ -36,7 +36,7 @@ It numbered the pane's lines and laid out the pane from a view that follows the 
 
 Rows at the pane's edges count the lines above and below it, up to `999+`. The footer labels the scroll keys, Home, and End only while each acts.
 
-- The view, the scroll keys, the count rows, and the key labels are in [design/core/bridge-window/console/full-screen/log-pane.md](../../../design/core/bridge-window/console/full-screen/log-pane.md). The scroll keys outside the key table are in [design/core/bridge-window/console/keys.md](../../../design/core/bridge-window/console/keys.md#status-line-and-keys).
+- The view, the scroll keys, the count rows, and the key labels are in [design/core/bridge-window/console/full-screen/feed-pane.md](../../../design/core/bridge-window/console/full-screen/feed-pane.md). The scroll keys outside the key table are in [design/core/bridge-window/console/keys.md](../../../design/core/bridge-window/console/keys.md#status-line-and-keys).
 - The full-screen design passed the length limit, and became the [design/core/bridge-window/console/full-screen/](../../../design/core/bridge-window/console/full-screen/README.md) folder.
 - On 2026-12-15, in a running game, PgUp held the pane still while turns played, and End followed the newest line again. The key labels came after that check, and no running game has shown them yet.
 
@@ -80,7 +80,7 @@ It gave the console the **Main menu**, which chooses the built-in agent or MCP a
 
   It is in [design/core/bridge-window/console/mcp-screens.md](../../../design/core/bridge-window/console/mcp-screens.md). The window's frame is **MCP connection help**.
 - **Esc.** Esc returns to the **Main menu** by the `main-menu` action, so it does nothing while a run plays. In **Connection help**, it goes back one screen. The keys are in [design/core/bridge-window/console/keys.md](../../../design/core/bridge-window/console/keys.md).
-- **Shared code.** `CONNECTIONS` moved to `src/control/connections.ts`, and the MCP state sentences and the file type and shape choice to `src/control/mcp-choice.ts`, so both front ends read them, as [design/core/bridge-window/page/frames.md](../../../design/core/bridge-window/page/frames.md) says.
+- **Shared code.** `CONNECTIONS` moved to `src/control/views/connections.ts`, and the MCP state sentences and the file type and shape choice to `src/control/views/mcp-choice.ts`, so both front ends read them, as [design/core/bridge-window/page/frames.md](../../../design/core/bridge-window/page/frames.md) says.
 - **No `--mcp`.** `--mcp` and `npm run mcp` are gone, so a terminal launch always reads keys. The launch is in [design/core/bridge-window/launch.md](../../../design/core/bridge-window/launch.md), and live checks choose **MCP** on the **Main menu**, as [design/testing.md](../../../design/testing.md#live-tests) says.
 - Tests cover each screen's keys, Esc in each screen, and `--mcp` as an unknown option.
 - On 2026-12-16, in a running game, the **Main menu** opened with no connection saved, and MCP opened on **Connection help** with the server's URL. Claude Code connected to the server through `.mcp.json` and read the tech tree, and Esc returned to the **Main menu**.

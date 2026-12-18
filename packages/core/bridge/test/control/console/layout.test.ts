@@ -4,11 +4,11 @@ import { describe, expect, test } from "vitest";
 import { HEADER_ROWS, headerRows } from "../../../src/control/console/header.js";
 import { type PaneBody, type Screen, layoutScreen } from "../../../src/control/console/layout.js";
 import { FOLLOW, type ScreenRow } from "../../../src/control/console/pane-view.js";
-import { type StatusSummary, summarize } from "../../../src/control/status-summary.js";
+import { type StatusSummary, summarize } from "../../../src/control/views/status-summary.js";
 import { MENU_ROWS } from "../../../src/model/menu.js";
 import { sessionStatus } from "../session-status.js";
 
-const log = (...texts: string[]): PaneBody => ({ kind: "log", lines: texts.map((text, number) => ({ number, text, level: "log" })), view: FOLLOW });
+const log = (...texts: string[]): PaneBody => ({ kind: "log", heading: [], labels: [], lines: texts.map((text, number) => ({ number, text, level: "log" })), view: FOLLOW });
 
 // The header takes all its rows, so the pane just fits a menu.
 const LINKS_DOWN = summarize(sessionStatus({ connection: "mcp", turn: undefined, game: "disconnected", modelWait: { reason: "Overloaded.", nextCall: "2026-12-07T12:00:30.000Z" } }));
@@ -56,13 +56,13 @@ describe("layoutScreen", () => {
 	});
 
 	test("labels Home once the rows the labels take hide the oldest row", () => {
-		const body: PaneBody = { kind: "log", lines: Array.from({ length: MENU_ROWS + 2 }, (_, number) => ({ number, text: `${number}`, level: "log" })), view: { kind: "held", line: MENU_ROWS - 1, below: 0 } };
+		const body: PaneBody = { kind: "log", heading: [], labels: [], lines: Array.from({ length: MENU_ROWS + 2 }, (_, number) => ({ number, text: `${number}`, level: "log" })), view: { kind: "held", line: MENU_ROWS - 1, below: 0 } };
 
 		expect(texts(layoutScreen(screen(body), { columns: 20, rows: fitting(1) })).slice(-4)).toEqual(["[q] Quit", SCROLL, OLDEST, NEWEST]);
 	});
 
 	test("shows no labels when the labels read again at the pane they leave would leave it no rows", () => {
-		const body: PaneBody = { kind: "log", lines: Array.from({ length: MENU_ROWS + 2 }, (_, number) => ({ number, text: `${number}`, level: "log" })), view: { kind: "held", line: MENU_ROWS - 1, below: 0 } };
+		const body: PaneBody = { kind: "log", heading: [], labels: [], lines: Array.from({ length: MENU_ROWS + 2 }, (_, number) => ({ number, text: `${number}`, level: "log" })), view: { kind: "held", line: MENU_ROWS - 1, below: 0 } };
 
 		expect(texts(layoutScreen(screen(body, []), { columns: 5, rows: fitting(0) })).at(-1)).toBe("↓ 3 lines below");
 	});
@@ -71,6 +71,18 @@ describe("layoutScreen", () => {
 		const lines = Array.from({ length: MENU_ROWS + 1 }, (_, index) => `${index}`);
 
 		expect(texts(layoutScreen(screen(log(...lines), []), { columns: 1, rows: fitting(0) })).at(-1)).toBe(`${MENU_ROWS}`);
+	});
+
+	test("puts the heading over the lines, and the body's labels before the pane's", () => {
+		const body: PaneBody = { kind: "log", heading: ["[Actions]  Notes"], labels: ["[tab] Lists"], lines: [{ number: 0, text: "one", level: "log" }], view: FOLLOW };
+
+		expect(texts(layoutScreen(screen(body), { columns: 40, rows: fitting(1) }))).toEqual([...header(40), "[Actions]  Notes", ...blank(MENU_ROWS - 2), "one", "[q] Quit   [tab] Lists"]);
+	});
+
+	test("cuts a heading taller than the pane at the pane's bottom", () => {
+		const body: PaneBody = { kind: "log", heading: Array.from({ length: MENU_ROWS + 1 }, (_, index) => `${index}`), labels: [], lines: [], view: FOLLOW };
+
+		expect(texts(layoutScreen(screen(body), { columns: 40, rows: fitting(1) })).slice(-2)).toEqual([`${MENU_ROWS - 1}`, "[q] Quit"]);
 	});
 
 	test("lays out the same screen again at each size", () => {
@@ -89,7 +101,7 @@ describe("layoutScreen", () => {
 	});
 
 	test("keeps each line's level on its wrapped rows", () => {
-		const body: PaneBody = { kind: "log", lines: [{ number: 0, text: "abcdef", level: "warn" }], view: FOLLOW };
+		const body: PaneBody = { kind: "log", heading: [], labels: [], lines: [{ number: 0, text: "abcdef", level: "warn" }], view: FOLLOW };
 
 		expect(layoutScreen(screen(body, []), { columns: 3, rows: fitting(0) }).slice(-2)).toEqual([{ text: "abc", level: "warn" }, { text: "def", level: "warn" }]);
 	});

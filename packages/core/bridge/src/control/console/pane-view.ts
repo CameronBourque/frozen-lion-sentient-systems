@@ -1,8 +1,15 @@
-// Log pane: docs/design/core/bridge-window/console/full-screen/log-pane.md
+// Log pane: docs/design/core/bridge-window/console/full-screen/feed-pane.md
 
+import type { ConsoleLevel } from "../../console-output.js";
 import { wrapLine } from "../../console-width.js";
 import { countText } from "../../model/menu.js";
-import type { PaneLine } from "./pane.js";
+
+// Numbers grow down the list, so one names its line as others come and go.
+export interface PaneLine {
+	number: number;
+	text: string;
+	level: ConsoleLevel;
+}
 
 export type ScreenRow = Pick<PaneLine, "text" | "level">;
 
@@ -79,15 +86,14 @@ function filled(measured: Measured, place: RowPlace, height: number): RowPlace {
 	return above < height ? placeDown(measured, place, height - above) : place;
 }
 
-// A resize can leave the line fewer rows than below, so keep its first.
+// A line gone holds the next; a resize can leave fewer rows than below.
 function heldPlace(lines: readonly PaneLine[], { rows, last }: Measured, line: number, below: number): RowPlace {
-	const index = line - lines[0].number;
+	const found = lines.findIndex(({ number }) => number >= line);
+	const at = found === -1 ? last : found;
 
-	if (index < 0) {
-		return { index: 0, shown: 1 };
+	if (lines[at].number > line) {
+		return { index: at, shown: 1 };
 	}
-
-	const at = Math.min(index, last);
 
 	return { index: at, shown: rows(at) - Math.min(below, rows(at) - 1) };
 }
@@ -168,6 +174,17 @@ export function paneLabels(lines: readonly PaneLine[], view: PaneView, columns: 
 	};
 
 	return PANE_LABELS.filter(({ acts }) => acts(state)).map(({ label }) => label);
+}
+
+// Whether a held view shows the oldest line's first row, where pages load.
+export function atOldest(lines: readonly PaneLine[], view: PaneView, columns: number, height: number): boolean {
+	if (view.kind === "follow" || lines.length === 0 || height < 1) {
+		return false;
+	}
+
+	const measured = measure(lines, columns);
+
+	return rowsAbove(measured, bottomPlace(lines, measured, view, height), height + 1) <= height;
 }
 
 interface WindowRow {

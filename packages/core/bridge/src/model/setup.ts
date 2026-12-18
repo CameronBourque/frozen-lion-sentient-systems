@@ -12,6 +12,7 @@ export interface ProviderOption {
 	name: Provider;
 	ready: Ready;
 	signIn?: string;
+	planLogin?: string;
 }
 
 export interface RunModeOption {
@@ -34,7 +35,7 @@ export function setupOptions(config: Config, providers: ProviderDef[]): RunModeO
 		providers: providers.flatMap(({ name, modes }) => {
 			const support = modes[mode];
 
-			return support === undefined ? [] : [{ name, ready: support.ready(config), signIn: support.signIn?.label }];
+			return support === undefined ? [] : [{ name, ready: support.ready(config), signIn: support.signIn?.label, planLogin: support.planLogin?.label }];
 		}),
 	}));
 }
@@ -248,4 +249,20 @@ export async function resolveChoice(config: Config, providers: ProviderDef[], li
 	}
 
 	return { ok: true, model: { mode, provider, id, effort, price: option.price }, warnings: option.warning === undefined ? [] : [option.warning] };
+}
+
+// Why npm run ask can't play the saved model without a terminal.
+export function savedModelWarning(config: Config, file: string, providers: ProviderDef[]): string | undefined {
+	const { mode, provider, id } = config.model;
+	const problems = Object.values(checkSetup(config, providers, config.model));
+
+	if (problems.length === 0) {
+		return undefined;
+	}
+
+	if (provider === "" || id === "") {
+		return `No model is picked. Start the bridge in a terminal to pick one, or set model in ${file}`;
+	}
+
+	return `${provider} ${id} can't play in ${runModeLabel(mode)} mode: ${problems.join(". ")}. Start the bridge in a terminal to fix it or pick another model`;
 }

@@ -1,8 +1,8 @@
 // Feed lists: docs/design/core/bridge-window/page/feed/lists.md
 
-import type { LogRecord } from "../log.js";
-import type { LogEventName } from "../log-events.js";
-import { ACTION_LEVEL, type LogLevel } from "../log-levels.js";
+import type { LogRecord } from "../../log.js";
+import type { LogEventName } from "../../log-events.js";
+import { ACTION_LEVEL, type LogLevel } from "../../log-levels.js";
 
 export interface RecordCursor {
 	file: string;

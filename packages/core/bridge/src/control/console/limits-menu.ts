@@ -1,7 +1,7 @@
 // Limits menu: docs/design/core/bridge-window/console/limits-menu.md
 
 import type { Ask, AskText } from "../../model/menu.js";
-import { LIMIT_ROW_NAMES, limitAppliesTo, limitRow, refusalText, shownValue, typedValue } from "../limit-rows.js";
+import { LIMIT_ROW_NAMES, limitAppliesTo, limitRow, refusalText, shownValue, typedValue } from "../views/limit-rows.js";
 import type { LimitName, LimitsStatus } from "../limits.js";
 import type { Control } from "../control.js";
 

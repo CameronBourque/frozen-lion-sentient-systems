@@ -1,6 +1,6 @@
 // Connections: docs/design/core/bridge-window/page/screens.md
 
-import type { ConnectionKind } from "../config.js";
+import type { ConnectionKind } from "../../config.js";
 
 interface ConnectionChoice {
 	kind: ConnectionKind;

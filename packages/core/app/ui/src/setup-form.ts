@@ -1,28 +1,29 @@
 // Setup form: docs/design/core/bridge-window/page/setup-form.md
 
 import type { Action } from "../../../bridge/src/control/actions.js";
+import type { ReadInput } from "../../../bridge/src/control/reads/list.js";
 import type { SessionStatus } from "../../../bridge/src/control/session-store.js";
 import type { Effort, Provider } from "../../../bridge/src/config.js";
+import type { SignInChoice } from "../../../bridge/src/model/providers/provider.js";
 import type { RunMode } from "../../../bridge/src/model/run-modes.js";
-import type { RunModeOption } from "../../../bridge/src/model/setup.js";
 import { actionButton } from "./action-button.js";
 import { type BridgeRequest, call, read } from "./bridge.js";
 import { keyField } from "./key-field.js";
 import { signInField } from "./sign-in-field.js";
-import { type Draft, type FormFields, type ModelsRead, choiceOf, formFields, hasApplied, modelsInput, showsKey, signInOf, startDraft, withEffort, withMode, withModel, withModels, withProvider } from "./setup-fields.js";
+import type { Draft, LoginsRead, ModeOption, ModelsRead, SetupView } from "../../../bridge/src/control/views/setup.js";
+import { SETUP_FIELD_NAMES, choiceOf, hasApplied, loginsInput, modelsInput, setupFields, startDraft, withEffort, withLogins, withMode, withModel, withModels, withProvider, withSignIn } from "../../../bridge/src/control/views/setup.js";
+import type { RunModeOption } from "../../../bridge/src/model/setup.js";
 
 export interface SetupForm {
 	open(): void;
 	setStatus(status: SessionStatus): void;
 }
 
-type FieldName = "provider" | "model" | "effort";
+type FieldName = "provider" | "login" | "model" | "effort";
 
-const PROBLEM_FIELDS: Record<string, FieldName> = { provider: "provider", id: "model", effort: "effort" };
+const PROBLEM_FIELDS: Record<string, FieldName> = { provider: "provider", signIn: "login", id: "model", effort: "effort" };
 
-const READING_MODES = "Reading the run modes";
 const NONE_APPLIED = { model: undefined, mode: undefined };
-const NO_PROVIDERS = "No provider plays in this mode yet";
 
 function textElement(document: Document, tag: string, className: string, text = ""): HTMLElement {
 	const element = document.createElement(tag);
@@ -66,22 +67,58 @@ function fillSelect(select: HTMLSelectElement, pick: string, options: [string, s
 	select.title = action.acts ? "" : action.reason;
 }
 
-// A mode with no providers is off.
-function modeRadios(document: Document, modes: RunModeOption[], choose: (mode: RunMode) => void): HTMLLabelElement[] {
-	return modes.map(({ mode, label, providers }) => {
+function modeRadios(document: Document, modes: ModeOption[], choose: (mode: RunMode) => void): HTMLLabelElement[] {
+	return modes.map((option) => {
+		const { mode, label } = option;
 		const wrap = document.createElement("label");
 		const radio = document.createElement("input");
 
 		radio.type = "radio";
 		radio.name = "mode";
 		radio.value = mode;
-		radio.disabled = providers.length === 0;
-		wrap.title = radio.disabled ? NO_PROVIDERS : "";
+		radio.disabled = !option.acts;
+		wrap.title = option.acts ? "" : option.reason;
 		radio.addEventListener("change", () => choose(mode));
 		wrap.append(radio, label);
 
 		return wrap;
 	});
+}
+
+interface LatestRead<Input> {
+	load(input: Input | undefined): Promise<void>;
+	forget(): void;
+}
+
+// Reads once for each new input, and drops a reply that a newer input passed.
+function latestRead<Input, Result>(fetch: (input: Input) => Promise<Result>, start: (loading: boolean) => void, answer: (result: Result) => void): LatestRead<Input> {
+	let asked: string | undefined;
+
+	return {
+		load: async (input) => {
+			const query = input === undefined ? undefined : JSON.stringify(input);
+
+			if (query === asked) {
+				return;
+			}
+
+			asked = query;
+			start(input !== undefined);
+
+			if (input === undefined) {
+				return;
+			}
+
+			const result = await fetch(input);
+
+			if (asked === query) {
+				answer(result);
+			}
+		},
+		forget: () => {
+			asked = undefined;
+		},
+	};
 }
 
 // A reply after the draft or form moved on is dropped.
@@ -94,6 +131,7 @@ export function setupForm(root: HTMLElement, covered: HTMLElement, request: Brid
 	const radios = document.createElement("div");
 	const fields = {
 		provider: selectField(document, "provider", "Provider"),
+		login: selectField(document, "login", "Sign-in"),
 		model: selectField(document, "model", "Model"),
 		effort: selectField(document, "effort", "Effort"),
 	};
@@ -106,7 +144,7 @@ export function setupForm(root: HTMLElement, covered: HTMLElement, request: Brid
 	let modes: RunModeOption[] = [];
 	let draft: Draft = startDraft(NONE_APPLIED);
 	let models: ModelsRead | undefined;
-	let asked: string | undefined;
+	let logins: LoginsRead | undefined;
 	let opener: Element | null = null;
 
 	const setupAction = (): Action => status?.actions.setup ?? { acts: false, reason: "The bridge hasn't sent its status yet" };
@@ -119,56 +157,63 @@ export function setupForm(root: HTMLElement, covered: HTMLElement, request: Brid
 		});
 	};
 
-	const drawFields = (shown: FormFields): void => {
-		const providers = modes.length === 0 ? { acts: false, reason: READING_MODES } as const : { acts: true } as const;
-
-		fillSelect(fields.provider.select, "Pick a provider", shown.providers.map(({ name }) => [name, name]), draft.provider, providers);
-		fields.provider.note.textContent = shown.providerNote;
-		key.setListError(shown.keyError);
-		fillSelect(fields.model.select, "Pick a model", shown.model.options.map(({ id, label }) => [id, label]), draft.id, shown.model);
-		fields.model.note.textContent = shown.model.notes.join(" ");
-		fillSelect(fields.effort.select, "Pick an effort", shown.effort.options.map(({ effort, label }) => [effort, label]), draft.effort, shown.effort);
-		save.setAction(shown.save);
-	};
+	const view = (): SetupView => setupFields({ modes, draft, models, logins }, setupAction());
 
 	const draw = (): void => {
+		const { fields: shown, save: saveAction } = view();
+
 		radios.querySelectorAll("input").forEach((radio) => {
-			radio.checked = radio.value === draft.mode;
+			radio.checked = radio.value === shown.mode.value;
 		});
-		key.show(showsKey(draft) ? draft.provider as Provider : undefined);
-		signIn.show(signInOf({ modes, draft }));
-		drawFields(formFields({ modes, draft, models }, setupAction()));
+		fillSelect(fields.provider.select, "Pick a provider", shown.provider.options.map(({ name }) => [name, name]), shown.provider.value, shown.provider);
+		fields.provider.note.textContent = shown.provider.notes.join(" ");
+		fields.login.wrap.hidden = !shown.login.shows;
+
+		if (shown.login.shows) {
+			fillSelect(fields.login.select, "Pick a sign-in", shown.login.options.map(({ choice, label }) => [choice, label]), shown.login.value, shown.login);
+			fields.login.note.textContent = shown.login.notes.join(" ");
+		}
+
+		key.show(shown.key.shows ? shown.key.provider : undefined);
+		key.setListError(shown.key.shows ? shown.key.error : "");
+		signIn.show(shown.signIn.shows ? shown.signIn : undefined);
+		fillSelect(fields.model.select, "Pick a model", shown.model.options.map(({ id, label }) => [id, label]), shown.model.value, shown.model);
+		fields.model.note.textContent = shown.model.notes.join(" ");
+		fillSelect(fields.effort.select, "Pick an effort", shown.effort.options.map(({ effort, label }) => [effort, label]), shown.effort.value, shown.effort);
+		save.setAction(saveAction);
 	};
 
-	const loadModels = async (): Promise<void> => {
-		const input = modelsInput({ modes, draft });
-		const query = input === undefined ? undefined : JSON.stringify(input);
-
-		if (query === asked) {
-			return;
-		}
-
-		asked = query;
-		models = query === undefined ? undefined : { state: "loading" };
-
-		if (input === undefined) {
-			return;
-		}
-
-		const result = await read(request, "models", input);
-
-		if (asked !== query) {
-			return;
-		}
-
+	const modelReads = latestRead((input: ReadInput<"models">) => read(request, "models", input), (loading) => {
+		models = loading ? { state: "loading" } : undefined;
+	}, (result) => {
 		models = result.ok ? { state: "read", ...result.value } : { state: "read", ok: false, error: result.error, warnings: [] };
 		draft = withModels(draft, models);
 		draw();
+	});
+
+	const loadModels = (): Promise<void> => modelReads.load(modelsInput({ modes, draft, models, logins }));
+
+	// The model list waits for a sign-in that the plan login's read picks.
+	const loginReads = latestRead((input: ReadInput<"sign-in-options">) => read(request, "sign-in-options", input), (loading) => {
+		logins = loading ? { state: "loading" } : undefined;
+	}, (result) => {
+		logins = result.ok ? { state: "read", ok: true, options: result.value } : { state: "read", ok: false, error: result.error };
+		draft = withLogins(draft, modes, logins);
+		void loadModels();
+		draw();
+	});
+
+	const loadLogins = (): Promise<void> => loginReads.load(loginsInput({ modes, draft }));
+
+	const forgetReads = (): void => {
+		modelReads.forget();
+		loginReads.forget();
 	};
 
 	const change = (next: Draft): void => {
 		draft = next;
 		clearErrors();
+		void loadLogins();
 		void loadModels();
 		draw();
 	};
@@ -176,7 +221,7 @@ export function setupForm(root: HTMLElement, covered: HTMLElement, request: Brid
 	const close = (): void => {
 		root.hidden = true;
 		covered.inert = false;
-		asked = undefined;
+		forgetReads();
 
 		if (opener instanceof HTMLElement && opener.isConnected) {
 			opener.focus();
@@ -202,7 +247,7 @@ export function setupForm(root: HTMLElement, covered: HTMLElement, request: Brid
 		}
 
 		modes = result.value;
-		radios.replaceChildren(...modeRadios(document, modes, (mode) => change(withMode(draft, modes, mode))));
+		radios.replaceChildren(...modeRadios(document, view().fields.mode.options, (mode) => change(withMode(draft, modes, mode))));
 		change(withMode(draft, modes, draft.mode));
 		radios.querySelector<HTMLInputElement>("input:checked")?.focus();
 	};
@@ -221,7 +266,8 @@ export function setupForm(root: HTMLElement, covered: HTMLElement, request: Brid
 		}
 
 		modes = result.value;
-		asked = undefined;
+		forgetReads();
+		void loadLogins();
 		void loadModels();
 		draw();
 	};
@@ -246,20 +292,28 @@ export function setupForm(root: HTMLElement, covered: HTMLElement, request: Brid
 			return;
 		}
 
+		// A hidden field's error goes under the fields, where it shows.
+		const shownField = (name: string): FieldName | undefined => {
+			const field = PROBLEM_FIELDS[name] as FieldName | undefined;
+
+			return field !== undefined && !fields[field].wrap.hidden ? field : undefined;
+		};
+
 		for (const [name, message] of Object.entries(problems)) {
-			const field = PROBLEM_FIELDS[name];
+			const field = shownField(name);
 
 			if (field !== undefined) {
 				fields[field].error.textContent = message;
 			}
 		}
 
-		const fieldMessages = new Set(Object.entries(problems).filter(([name]) => PROBLEM_FIELDS[name] !== undefined).map(([, message]) => message));
+		const fieldMessages = new Set(Object.entries(problems).filter(([name]) => shownField(name) !== undefined).map(([, message]) => message));
 
 		refusal.textContent = errors.filter((message) => !fieldMessages.has(message)).join(" ");
 	};
 
 	fields.provider.select.addEventListener("change", () => change(withProvider(draft, fields.provider.select.value as Provider | "")));
+	fields.login.select.addEventListener("change", () => change(withSignIn(draft, fields.login.select.value as SignInChoice | "")));
 	fields.model.select.addEventListener("change", () => change(withModel(draft, models, fields.model.select.value)));
 	fields.effort.select.addEventListener("change", () => change(withEffort(draft, fields.effort.select.value as Effort | "")));
 	save.button.type = "submit";
@@ -281,7 +335,9 @@ export function setupForm(root: HTMLElement, covered: HTMLElement, request: Brid
 
 	buttons.className = "form-buttons";
 	buttons.append(save.button, cancel);
-	form.append(textElement(document, "h2", "", "Set up the built-in agent"), modeSet, fields.provider.wrap, key.wrap, signIn.wrap, fields.model.wrap, fields.effort.wrap, refusal, buttons);
+	const wraps: Record<typeof SETUP_FIELD_NAMES[number], HTMLElement> = { mode: modeSet, provider: fields.provider.wrap, login: fields.login.wrap, key: key.wrap, signIn: signIn.wrap, model: fields.model.wrap, effort: fields.effort.wrap };
+
+	form.append(textElement(document, "h2", "", "Set up the built-in agent"), ...SETUP_FIELD_NAMES.map((name) => wraps[name]), refusal, buttons);
 	root.classList.add("setup-form");
 	root.tabIndex = -1;
 	root.hidden = true;
@@ -292,7 +348,8 @@ export function setupForm(root: HTMLElement, covered: HTMLElement, request: Brid
 			opener = document.activeElement;
 			modes = [];
 			models = undefined;
-			asked = undefined;
+			logins = undefined;
+			forgetReads();
 			draft = startDraft(status ?? NONE_APPLIED);
 			radios.replaceChildren();
 			key.reset();
@@ -321,7 +378,7 @@ export function setupForm(root: HTMLElement, covered: HTMLElement, request: Brid
 			}
 
 			// Only Save follows the status, so a select stays as it was left.
-			save.setAction(formFields({ modes, draft, models }, setupAction()).save);
+			save.setAction(view().save);
 		},
 	};
 }

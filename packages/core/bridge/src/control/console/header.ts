@@ -1,8 +1,8 @@
 // Header: docs/design/core/bridge-window/console/full-screen/layout.md#header
 
 import { cutLine, wrapLine } from "../../console-width.js";
-import { SESSION_AMOUNTS, SESSION_UNITS } from "../amounts.js";
-import { type LimitPart, type StatusSummary, linkText } from "../status-summary.js";
+import { SESSION_AMOUNTS, SESSION_UNITS } from "../views/amounts.js";
+import { type LimitPart, type StatusSummary, linkText } from "../views/status-summary.js";
 import type { ScreenRow } from "./pane-view.js";
 
 // The row, and one for each link: the game and the model.
