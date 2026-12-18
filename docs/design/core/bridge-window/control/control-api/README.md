@@ -56,6 +56,7 @@ It gives back a request function that adds the base URL and the [token](access.m
 - `POST /setup` replies once the setup is checked. `POST /sign-in` replies at once with a refusal, or once the status shows the sign-in waiting, and the status and the log say why a sign-in that ran failed.
 - A body or a query of the wrong shape, or a value the control layer refuses, gets 400 and `{ "errors": [...] }`, with the message the console gets. A refused setup also names the field each error is about, in `problems`.
 - Zod schemas check only the shape. A command's body is the `input` of its [declaration](../actions.md), and a read's query the `input` of its [declaration](../README.md#reads).
+- Each route returns its answer, which `writeAnswer` alone writes, with its JSON or first events made before the headers. A call that throws by then gets 500 with its error and logs `control_request_failed`. The bridge keeps serving.
 
 ## Page client
 
@@ -83,3 +84,4 @@ The page's client in `ui/src/bridge.ts` takes a command or read by its name, typ
 | The reads are `GET` routes with their input in the query | They change no setting, so the page can read them again as the form changes, and a query keeps them apart from the commands |
 | A failed model list answers 200, with the list's error | A list that fails is the answer the form shows on the model field, not a request the page got wrong |
 | A call that throws gets 500, and the bridge keeps serving | A call now waits on the control layer, so a thrown error would end the request with no reply, and nothing else can drive the bridge |
+| Routes return answers that one function writes | Each step that can fail comes before the headers, while a 500 can still go out |

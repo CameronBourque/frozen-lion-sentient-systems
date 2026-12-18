@@ -37,101 +37,91 @@ export interface ControlHttp {
 	close: () => Promise<void>;
 }
 
-type Route = (input: unknown, res: ServerResponse) => Promise<void> | void;
-
-type Reply = { ok: true } | (Refused & { problems?: SetupProblems });
-
 export type ControlEvent =
 	| { type: "status"; status: SessionStatus }
 	| FeedEvent;
 
-function streamEvents(control: ControlCalls, feed: Feed, res: ServerResponse): void {
-	const send = (event: ControlEvent): void => {
-		res.write(`data: ${JSON.stringify(event)}\n\n`);
-	};
+type Send = (event: ControlEvent) => void;
+type Stop = () => void;
 
-	res.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-cache" });
-	send({ type: "status", status: control.status() });
-	send({ type: "feed", ...feed.lists() });
+type Answer =
+	| { status: number; body?: unknown }
+	| { first: () => ControlEvent[]; listen: (send: Send) => Stop[] };
 
-	const stops = [
-		control.onStatus((status) => send({ type: "status", status })),
-		feed.listen(send),
-	];
+type Route = (input: unknown) => Promise<Answer> | Answer;
 
-	res.once("close", () => stops.forEach((stop) => stop()));
-}
+type Reply = { ok: true } | (Refused & { problems?: SetupProblems });
 
-function parseInput<T>(schema: z.ZodType<T>, input: unknown, whole: string, res: ServerResponse): T | undefined {
+function checked<T>(schema: z.ZodType<T>, input: unknown, whole: string, answer: (value: T) => Promise<Answer>): Promise<Answer> | Answer {
 	const parsed = schema.safeParse(input);
 
-	if (parsed.success) {
-		return parsed.data;
-	}
-
-	sendJson(res, 400, { errors: describeIssues(parsed.error, whole) });
-
-	return undefined;
+	return parsed.success ? answer(parsed.data) : { status: 400, body: { errors: describeIssues(parsed.error, whole) } };
 }
 
 // The window quits through the app, which can kill a bridge that hangs.
 const SERVED = COMMANDS.filter(({ name }) => name !== "quit") as Command[];
 
 function serveCommand(control: ControlCalls, { name, input }: Command): Route {
-	return async (body, res) => {
-		const parsed = parseInput(input, body, "body", res);
-
-		if (parsed === undefined) {
-			return;
-		}
-
+	return (body) => checked(input, body, "body", async (parsed) => {
 		const reply = await control.call(name as never, parsed as never) as Reply;
 
-		if (reply.ok) {
-			sendJson(res, 200, control.status());
-		} else {
-			sendJson(res, 400, { errors: reply.errors, problems: reply.problems });
-		}
-	};
+		return reply.ok ? { status: 200, body: control.status() } : { status: 400, body: { errors: reply.errors, problems: reply.problems } };
+	});
 }
 
 function serveRead(control: ControlCalls, { name, input }: Read): Route {
-	return async (query, res) => {
-		const parsed = parseInput(input, query, "query", res);
-
-		if (parsed !== undefined) {
-			sendJson(res, 200, await control.read(name as never, parsed as never));
-		}
-	};
+	return (query) => checked(input, query, "query", async (parsed) => ({ status: 200, body: await control.read(name as never, parsed as never) }));
 }
 
 function readRecords(feed: Feed): Route {
-	return async (input, res) => {
-		const parsed = parseInput(RECORDS_QUERY, input, "query", res);
-
-		if (parsed === undefined) {
-			return;
-		}
-
-		const { list, file, offset, count } = parsed;
+	return (query) => checked(RECORDS_QUERY, query, "query", async ({ list, file, offset, count }) => {
 		const result = await feed.page({ list, cursor: { file, offset }, count });
 
-		sendJson(res, result.ok ? 200 : 400, result.ok ? result.page : { errors: result.errors });
+		return result.ok ? { status: 200, body: result.page } : { status: 400, body: { errors: result.errors } };
+	});
+}
+
+function streamEvents(control: ControlCalls, feed: Feed): Answer {
+	return {
+		first: () => [{ type: "status", status: control.status() }, { type: "feed", ...feed.lists() }],
+		listen: (send) => [control.onStatus((status) => send({ type: "status", status })), feed.listen(send)],
 	};
 }
 
 function controlRoutes(control: ControlCalls, feed: Feed): Record<string, Route> {
 	return {
-		"GET /status": (_body, res) => sendJson(res, 200, control.status()),
-		"GET /events": (_body, res) => streamEvents(control, feed, res),
+		"GET /status": () => ({ status: 200, body: control.status() }),
+		"GET /events": () => streamEvents(control, feed),
 		"GET /records": readRecords(feed),
 		...Object.fromEntries(READS.map((declared) => [`GET /${declared.name}`, serveRead(control, declared as Read)])),
 		...Object.fromEntries(SERVED.map((declared) => [`POST /${declared.name}`, serveCommand(control, declared)])),
 	};
 }
 
-function sendJson(res: ServerResponse, status: number, body: unknown): void {
-	res.writeHead(status, { "Content-Type": "application/json" }).end(JSON.stringify(body));
+const eventText = (event: ControlEvent): string => `data: ${JSON.stringify(event)}\n\n`;
+
+function writeAnswer(res: ServerResponse, answer: Answer, headers: Record<string, string>): void {
+	if ("listen" in answer) {
+		const opening = answer.first().map(eventText).join("");
+
+		res.writeHead(200, { ...headers, "Content-Type": "text/event-stream", "Cache-Control": "no-cache" }).write(opening);
+
+		const stops = answer.listen((event) => res.write(eventText(event)));
+
+		res.once("close", () => stops.forEach((stop) => stop()));
+
+		return;
+	}
+
+	if (answer.body === undefined) {
+		res.writeHead(answer.status, headers).end();
+
+		return;
+	}
+
+	const text = JSON.stringify(answer.body);
+
+	res.writeHead(answer.status, { ...headers, "Content-Type": "application/json" }).end(text);
 }
 
 type BodyResult =
@@ -168,64 +158,58 @@ function hasToken(req: IncomingMessage, token: string): boolean {
 	return given.length === expected.length && timingSafeEqual(given, expected);
 }
 
-function corsHeaders(origin: string): Record<string, string> {
-	return { "Access-Control-Allow-Origin": origin, "Access-Control-Allow-Headers": ALLOWED_HEADERS, "Access-Control-Allow-Methods": ALLOWED_METHODS, Vary: "Origin" };
+function allowedHeaders(req: IncomingMessage, port: number): Record<string, string> | undefined {
+	const { origin } = req.headers;
+
+	if (req.headers.host !== `${CONTROL_HOST}:${port}` || (origin !== undefined && !TAURI_ORIGINS.has(origin))) {
+		return undefined;
+	}
+
+	return origin === undefined ? {} : { "Access-Control-Allow-Origin": origin, "Access-Control-Allow-Headers": ALLOWED_HEADERS, "Access-Control-Allow-Methods": ALLOWED_METHODS, Vary: "Origin" };
 }
 
 async function readInput(req: IncomingMessage, url: URL): Promise<BodyResult> {
 	return req.method === "GET" ? { ok: true, value: Object.fromEntries(url.searchParams) } : readBody(req);
 }
 
-async function handle(req: IncomingMessage, res: ServerResponse, port: number, token: string, routes: Record<string, Route>): Promise<void> {
-	const { origin } = req.headers;
-
-	if (req.headers.host !== `${CONTROL_HOST}:${port}` || (origin !== undefined && !TAURI_ORIGINS.has(origin))) {
-		res.writeHead(403).end();
-
-		return;
-	}
-
-	if (origin !== undefined) {
-		Object.entries(corsHeaders(origin)).forEach(([name, value]) => res.setHeader(name, value));
-	}
-
+async function answerAllowed(req: IncomingMessage, token: string, routes: Record<string, Route>): Promise<Answer> {
 	if (req.method === "OPTIONS") {
-		res.writeHead(204).end();
-
-		return;
+		return { status: 204 };
 	}
 
 	if (!hasToken(req, token)) {
-		res.writeHead(401).end();
-
-		return;
+		return { status: 401 };
 	}
 
 	const url = new URL(req.url ?? "/", `http://${CONTROL_HOST}`);
 	const route = routes[`${req.method} ${url.pathname}`];
 
 	if (route === undefined) {
-		res.writeHead(404).end();
-
-		return;
+		return { status: 404 };
 	}
 
 	const input = await readInput(req, url);
 
-	if (input.ok) {
-		await route(input.value, res);
-	} else {
-		sendJson(res, input.status, { errors: input.errors });
-	}
+	return input.ok ? route(input.value) : { status: input.status, body: { errors: input.errors } };
 }
 
 export function startControlHttp(control: ControlCalls, logger: Logger, feed: Feed, token = randomBytes(16).toString("hex")): Promise<ControlHttp | undefined> {
 	const routes = controlRoutes(control, feed);
 	let port = 0;
-	const server = createServer((req, res) => void handle(req, res, port, token, routes).catch((error: unknown) => {
-		logger.error("control_request_failed", `The control API couldn't answer ${req.method} ${req.url}: ${String(error)}`, { reason: String(error) });
-		sendJson(res, 500, { errors: [String(error)] });
-	}));
+	const server = createServer((req, res) => {
+		const headers = allowedHeaders(req, port);
+
+		if (headers === undefined) {
+			writeAnswer(res, { status: 403 }, {});
+
+			return;
+		}
+
+		void answerAllowed(req, token, routes).then((answer) => writeAnswer(res, answer, headers)).catch((error: unknown) => {
+			logger.error("control_request_failed", `The control API couldn't answer ${req.method} ${req.url}: ${String(error)}`, { reason: String(error) });
+			writeAnswer(res, { status: 500, body: { errors: [String(error)] } }, headers);
+		});
+	});
 
 	return new Promise((resolve) => {
 		server.once("error", (error) => {
