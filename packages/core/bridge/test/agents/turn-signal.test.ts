@@ -338,7 +338,7 @@ test("a stop after a turn writes the final metrics for the game's current turn",
 	await signal.onEvent(TURN_3);
 	await signal.stop();
 
-	expect(sent().at(-1)).toBe("print(Game.GetCurrentGameTurn())");
+	expect(sent().at(-1)).toBe("SentientSystems_Stash(SentientSystems_GetGame())");
 });
 
 test("a stop with no turn since the last game load writes no final metrics", async () => {
@@ -352,7 +352,7 @@ test("a stop with no turn since the last game load writes no final metrics", asy
 	await loaded.onEvent({ type: "game_ready", turn: 1 });
 	await loaded.stop();
 
-	expect(sent()).not.toContain("print(Game.GetCurrentGameTurn())");
+	expect(sent()).not.toContain("SentientSystems_Stash(SentientSystems_GetGame())");
 });
 
 const GAME_OVER: CoreEvent = { type: "game_over", turn: 91, victory: "VICTORY_CULTURE", winners: [3] };
@@ -365,11 +365,8 @@ function finalMetricsFile(): string {
 		"SentientSystems_EndTurn(3, false)": { ok: true },
 		"SentientSystems_GetMetrics()": { players: [playerMetrics(3, 40), playerMetrics(4, 20)] },
 		"SentientSystems_GetReplayData()": { firstTurn: 1, lastTurn: 91, dataSets: [] },
+		"SentientSystems_GetGame()": { turn: 91, localPlayer: 3 },
 	});
-
-	const stash = game.onCommand;
-
-	game.onCommand = (stateIndex, lua) => (lua === "print(Game.GetCurrentGameTurn())" ? { output: ["91"] } : stash(stateIndex, lua));
 
 	return path.join(root, "game.metrics.jsonl");
 }
@@ -514,7 +511,7 @@ test("a stop after an exit to the main menu writes no final metrics", async () =
 	await signal.onEvent({ type: "game_exit", turn: 1 });
 	await signal.stop();
 
-	expect(sent()).not.toContain("print(Game.GetCurrentGameTurn())");
+	expect(sent()).not.toContain("SentientSystems_Stash(SentientSystems_GetGame())");
 });
 
 test("a turn signal in a pause starts the turn once the run resumes", async () => {

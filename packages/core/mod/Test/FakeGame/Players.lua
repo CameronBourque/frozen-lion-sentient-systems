@@ -56,6 +56,10 @@ return function(env, world, ctx)
 		return world.turn or 1
 	end
 
+	env.Game.GetLocalPlayer = function()
+		return world.localPlayer or 0
+	end
+
 	-- The living players, in ID order, as the game lists them.
 	env.PlayerManager = {
 		GetAlive = function()

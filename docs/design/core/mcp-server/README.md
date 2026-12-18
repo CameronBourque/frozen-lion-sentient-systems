@@ -12,7 +12,7 @@ How the bridge serves its tools over MCP: one server, reached in process by the 
 
 - **Player.** Every tool acts for the player that the context's `player` function returns. No tool takes a player ID, so a model can't read or act for another civ.
 
-  Over HTTP, `localPlayer(client)` in `src/mcp/player.ts` asks the game for `Game.GetLocalPlayer()` on each call, so a load of another save needs nothing more.
+  Over HTTP, `localPlayer(client)` in `src/mcp/player.ts` reads the local player from [`SentientSystems_GetGame()`](../mod/game.md) on each call, so a load of another save needs nothing more.
 
   In single player the agent plays the human slot, as [slot-type.md](../../agents/slot-type.md) says. For agents in computer slots, the agent loop builds one in-process server per agent, each with a source that returns that agent's player.
 

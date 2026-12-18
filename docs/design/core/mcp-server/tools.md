@@ -33,7 +33,7 @@ The tools the [MCP server](README.md) serves: state tools that read, action tool
   An action with an optional tile, such as `unit_action` and `set_production`, refuses `x` without `y`.
 - **Memory tools.** `src/mcp/memory-tools.ts` registers `update_plan`, `add_journal_entry`, `record_decision`, and `record_result`, which write the player's [memory files](../../memory.md#files-on-disk) in the folder that the context's `memory` function returns. Phase 4 can return a restored snapshot's folder from it.
 
-  `add_journal_entry` and `record_decision` ask the game for `Game.GetCurrentGameTurn()` and file what they write under that turn. The plan is capped at 2000 characters, an entry at 1000, and a decision, its reason, and its result at 300 each, because every turn's prompt holds them.
+  `add_journal_entry` and `record_decision` read the turn from [`SentientSystems_GetGame()`](../mod/game.md) and file what they write under that turn. The plan is capped at 2000 characters, an entry at 1000, and a decision, its reason, and its result at 300 each, because every turn's prompt holds them.
 
   They change no game, so they don't go through `registerAction`. Each call is logged at the `decisions` level as a `plan`, `journal`, `decision`, or `decision_result` [note](../bridge/logs.md#notes). A file the bridge can't write fails the tool, not the bridge, and the note's `failure` holds the reason the tool gives.
 

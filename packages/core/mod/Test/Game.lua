@@ -15,6 +15,7 @@ local GLOBALS = {
 local FIXTURES = MOD_ROOT .. "../bridge/test/lua-fixtures/"
 
 local RECORDED = {
+	"GetGame",
 	"GetState",
 	"GetChoices",
 	"GetTechTree",

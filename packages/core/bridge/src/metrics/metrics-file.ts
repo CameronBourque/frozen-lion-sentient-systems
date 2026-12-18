@@ -3,9 +3,9 @@
 import fs from "node:fs";
 import { z } from "zod";
 import type { GameClient } from "../game/client.js";
+import { readGame } from "../game/game.js";
 import type { Logger } from "../log.js";
 import { logEvent } from "../log-events.js";
-import { readGameNumber } from "../mcp/game-number.js";
 import { type Metrics, PLAYER_METRICS, readMetrics } from "./metrics.js";
 
 const METRICS_POINT = z.enum(["start", "final"]);
@@ -88,13 +88,13 @@ export async function writeMetrics(client: GameClient, logger: Logger, write: Me
 
 // The game may have moved past the agent's last turn.
 export async function writeFinalMetrics(client: GameClient, logger: Logger, time: Date, ending?: GameEnding): Promise<void> {
-	const turn = await readGameNumber(client, "Game.GetCurrentGameTurn()", "turn");
+	const game = await readGame(client);
 
-	if (!turn.ok) {
-		logEvent(logger, "metrics_failed", `Wrote no final metrics: ${turn.error}`, { reason: turn.error });
+	if (!game.ok) {
+		logEvent(logger, "metrics_failed", `Wrote no final metrics: ${game.error}`, { reason: game.error });
 
 		return;
 	}
 
-	await writeMetrics(client, logger, { turn: turn.value, point: "final", time, ending });
+	await writeMetrics(client, logger, { turn: game.value.turn, point: "final", time, ending });
 }
