@@ -18,25 +18,45 @@ export interface Draft {
 
 export type ModelsRead = { state: "loading" } | ({ state: "read" } & ModelOptions);
 
-export interface FormState {
+export interface SetupState {
 	modes: RunModeOption[];
 	draft: Draft;
 	models: ModelsRead | undefined;
 }
 
-export type SelectField<T> = Action & { options: T[]; notes: string[] };
+// The order each front end shows or asks the fields in.
+export const SETUP_FIELD_NAMES = ["mode", "provider", "key", "signIn", "model", "effort"] as const;
 
-export interface FormFields {
-	providers: ProviderOption[];
-	providerNote: string;
-	keyError: string;
-	model: SelectField<ModelOption>;
-	effort: SelectField<EffortOption>;
+// A field that picks one option. Its value is blank until one is picked.
+export type ChoiceField<T> = Action & { shows: true; options: T[]; value: string; notes: string[] };
+
+// A mode with no providers is off.
+export type ModeOption = RunModeOption & Action;
+
+export interface SignInView {
+	provider: Provider;
+	label: string;
+	signedIn: boolean;
+}
+
+export interface SetupFields {
+	mode: ChoiceField<ModeOption>;
+	provider: ChoiceField<ProviderOption>;
+	key: { shows: false } | { shows: true; provider: Provider; error: string };
+	signIn: { shows: false } | ({ shows: true } & SignInView);
+	model: ChoiceField<ModelOption>;
+	effort: ChoiceField<EffortOption>;
+}
+
+export interface SetupView {
+	fields: SetupFields;
 	save: Action;
 }
 
 const BLANK: Omit<Draft, "mode"> = { provider: "", id: "", effort: "" };
 
+const READING_MODES = "Reading the run modes";
+const NO_PROVIDERS = "No provider plays in this mode yet";
 const PICK_PROVIDER = "Pick a provider first";
 const PICK_MODEL = "Pick a model first";
 const LOADING = "Reading the provider's models";
@@ -68,7 +88,7 @@ export function startDraft(status: Applied, saved?: SavedSetup): Draft {
 
 const providersOf = (modes: RunModeOption[], mode: RunMode): ProviderOption[] => modes.find((option) => option.mode === mode)?.providers ?? [];
 
-const pickedProvider = ({ modes, draft }: Pick<FormState, "modes" | "draft">): ProviderOption | undefined => providersOf(modes, draft.mode).find(({ name }) => name === draft.provider);
+const pickedProvider = ({ modes, draft }: Pick<SetupState, "modes" | "draft">): ProviderOption | undefined => providersOf(modes, draft.mode).find(({ name }) => name === draft.provider);
 
 // The model and effort stay until the new list shows.
 export function withMode(draft: Draft, modes: RunModeOption[], mode: RunMode): Draft {
@@ -101,7 +121,7 @@ function modelOf(read: ModelsRead | undefined, id: string): ModelOption | undefi
 }
 
 // undefined until the provider is picked and ready.
-export function modelsInput(state: Pick<FormState, "modes" | "draft">): ReadInput<"models"> | undefined {
+export function modelsInput(state: Pick<SetupState, "modes" | "draft">): ReadInput<"models"> | undefined {
 	const provider = pickedProvider(state);
 
 	if (provider === undefined || !provider.ready.ok) {
@@ -111,10 +131,12 @@ export function modelsInput(state: Pick<FormState, "modes" | "draft">): ReadInpu
 	return { mode: state.draft.mode, provider: provider.name };
 }
 
-// The model list tests the key, so its failure is the key's.
-const keyFailed = ({ models }: FormState): string | undefined => models?.state === "read" && !models.ok ? models.error : undefined;
+const showsKey = ({ mode, provider }: Draft): boolean => mode === "api-key" && provider !== "";
 
-function modelReason(state: FormState): string | undefined {
+// The model list tests the key, so its failure is the key's.
+const keyFailed = ({ models }: SetupState): string | undefined => models?.state === "read" && !models.ok ? models.error : undefined;
+
+function modelReason(state: SetupState): string | undefined {
 	const provider = pickedProvider(state);
 
 	if (provider === undefined) {
@@ -140,10 +162,10 @@ function modelReason(state: FormState): string | undefined {
 	return state.models.ok ? undefined : state.models.error;
 }
 
-const field = <T>(reason: string | undefined, options: T[], notes: string[] = []): SelectField<T> => reason === undefined ? { acts: true, options, notes } : { acts: false, reason, options: [], notes };
+const field = <T>(reason: string | undefined, options: T[], value: string, notes: string[] = []): ChoiceField<T> => reason === undefined ? { shows: true, acts: true, options, value, notes } : { shows: true, acts: false, reason, options: [], value, notes };
 
 // Its reason names the first field left to pick.
-function saveAction({ draft }: FormState, model: SelectField<ModelOption>, setup: Action): Action {
+function saveAction({ draft }: SetupState, model: ChoiceField<ModelOption>, setup: Action): Action {
 	if (!setup.acts) {
 		return setup;
 	}
@@ -163,36 +185,33 @@ function saveAction({ draft }: FormState, model: SelectField<ModelOption>, setup
 	return draft.effort === "" ? { acts: false, reason: "Pick an effort" } : { acts: true };
 }
 
-export function formFields(state: FormState, setup: Action): FormFields {
+const modeOption = (option: RunModeOption): ModeOption => option.providers.length === 0 ? { ...option, acts: false, reason: NO_PROVIDERS } : { ...option, acts: true };
+
+function signInField(provider: ProviderOption | undefined): SetupFields["signIn"] {
+	return provider?.signIn === undefined ? { shows: false } : { shows: true, provider: provider.name, label: provider.signIn, signedIn: provider.ready.ok };
+}
+
+export function setupFields(state: SetupState, setup: Action): SetupView {
+	const { modes, draft } = state;
 	const provider = pickedProvider(state);
 	const reason = modelReason(state);
 	const read = state.models?.state === "read" ? state.models : undefined;
-	const chosen = modelOf(state.models, state.draft.id);
-	const model = field(reason, read?.ok === true ? read.models : [], [...read?.warnings ?? [], ...chosen?.warning === undefined ? [] : [chosen.warning]]);
-	const effort = field(reason ?? (chosen === undefined ? PICK_MODEL : undefined), chosen?.efforts ?? []);
+	const chosen = modelOf(state.models, draft.id);
+	const reading = modes.length === 0 ? READING_MODES : undefined;
+	const providerNote = provider === undefined || provider.ready.ok || showsKey(draft) || provider.signIn !== undefined ? [] : [provider.ready.reason];
+	const model = field(reason, read?.ok === true ? read.models : [], draft.id, [...read?.warnings ?? [], ...chosen?.warning === undefined ? [] : [chosen.warning]]);
 
 	return {
-		providers: providersOf(state.modes, state.draft.mode),
-		providerNote: provider === undefined || provider.ready.ok || showsKey(state.draft) || provider.signIn !== undefined ? "" : provider.ready.reason,
-		keyError: showsKey(state.draft) ? keyFailed(state) ?? "" : "",
-		model,
-		effort,
+		fields: {
+			mode: field(reading, modes.map(modeOption), draft.mode),
+			provider: field(reading, providersOf(modes, draft.mode), draft.provider, providerNote),
+			key: showsKey(draft) ? { shows: true, provider: draft.provider as Provider, error: keyFailed(state) ?? "" } : { shows: false },
+			signIn: signInField(provider),
+			model,
+			effort: field(reason ?? (chosen === undefined ? PICK_MODEL : undefined), chosen?.efforts ?? [], draft.effort),
+		},
 		save: saveAction(state, model, setup),
 	};
-}
-
-export const showsKey = ({ mode, provider }: Draft): boolean => mode === "api-key" && provider !== "";
-
-export interface SignInView {
-	provider: Provider;
-	label: string;
-	signedIn: boolean;
-}
-
-export function signInOf(state: Pick<FormState, "modes" | "draft">): SignInView | undefined {
-	const provider = pickedProvider(state);
-
-	return provider?.signIn === undefined ? undefined : { provider: provider.name, label: provider.signIn, signedIn: provider.ready.ok };
 }
 
 export const choiceOf = ({ mode, provider, id, effort }: Draft): SetupChoice => ({ mode, provider, id, effort });

@@ -4,12 +4,12 @@ import type { Action } from "../../../bridge/src/control/actions.js";
 import type { SessionStatus } from "../../../bridge/src/control/session-store.js";
 import type { Effort, Provider } from "../../../bridge/src/config.js";
 import type { RunMode } from "../../../bridge/src/model/run-modes.js";
-import type { RunModeOption } from "../../../bridge/src/model/setup.js";
 import { actionButton } from "./action-button.js";
 import { type BridgeRequest, call, read } from "./bridge.js";
 import { keyField } from "./key-field.js";
 import { signInField } from "./sign-in-field.js";
-import { type Draft, type FormFields, type ModelsRead, choiceOf, formFields, hasApplied, modelsInput, showsKey, signInOf, startDraft, withEffort, withMode, withModel, withModels, withProvider } from "../../../bridge/src/control/views/setup.js";
+import { type Draft, type ModeOption, type ModelsRead, SETUP_FIELD_NAMES, type SetupView, choiceOf, hasApplied, modelsInput, setupFields, startDraft, withEffort, withMode, withModel, withModels, withProvider } from "../../../bridge/src/control/views/setup.js";
+import type { RunModeOption } from "../../../bridge/src/model/setup.js";
 
 export interface SetupForm {
 	open(): void;
@@ -20,9 +20,7 @@ type FieldName = "provider" | "model" | "effort";
 
 const PROBLEM_FIELDS: Record<string, FieldName> = { provider: "provider", id: "model", effort: "effort" };
 
-const READING_MODES = "Reading the run modes";
 const NONE_APPLIED = { model: undefined, mode: undefined };
-const NO_PROVIDERS = "No provider plays in this mode yet";
 
 function textElement(document: Document, tag: string, className: string, text = ""): HTMLElement {
 	const element = document.createElement(tag);
@@ -66,17 +64,17 @@ function fillSelect(select: HTMLSelectElement, pick: string, options: [string, s
 	select.title = action.acts ? "" : action.reason;
 }
 
-// A mode with no providers is off.
-function modeRadios(document: Document, modes: RunModeOption[], choose: (mode: RunMode) => void): HTMLLabelElement[] {
-	return modes.map(({ mode, label, providers }) => {
+function modeRadios(document: Document, modes: ModeOption[], choose: (mode: RunMode) => void): HTMLLabelElement[] {
+	return modes.map((option) => {
+		const { mode, label } = option;
 		const wrap = document.createElement("label");
 		const radio = document.createElement("input");
 
 		radio.type = "radio";
 		radio.name = "mode";
 		radio.value = mode;
-		radio.disabled = providers.length === 0;
-		wrap.title = radio.disabled ? NO_PROVIDERS : "";
+		radio.disabled = !option.acts;
+		wrap.title = option.acts ? "" : option.reason;
 		radio.addEventListener("change", () => choose(mode));
 		wrap.append(radio, label);
 
@@ -119,25 +117,23 @@ export function setupForm(root: HTMLElement, covered: HTMLElement, request: Brid
 		});
 	};
 
-	const drawFields = (shown: FormFields): void => {
-		const providers = modes.length === 0 ? { acts: false, reason: READING_MODES } as const : { acts: true } as const;
-
-		fillSelect(fields.provider.select, "Pick a provider", shown.providers.map(({ name }) => [name, name]), draft.provider, providers);
-		fields.provider.note.textContent = shown.providerNote;
-		key.setListError(shown.keyError);
-		fillSelect(fields.model.select, "Pick a model", shown.model.options.map(({ id, label }) => [id, label]), draft.id, shown.model);
-		fields.model.note.textContent = shown.model.notes.join(" ");
-		fillSelect(fields.effort.select, "Pick an effort", shown.effort.options.map(({ effort, label }) => [effort, label]), draft.effort, shown.effort);
-		save.setAction(shown.save);
-	};
+	const view = (): SetupView => setupFields({ modes, draft, models }, setupAction());
 
 	const draw = (): void => {
+		const { fields: shown, save: saveAction } = view();
+
 		radios.querySelectorAll("input").forEach((radio) => {
-			radio.checked = radio.value === draft.mode;
+			radio.checked = radio.value === shown.mode.value;
 		});
-		key.show(showsKey(draft) ? draft.provider as Provider : undefined);
-		signIn.show(signInOf({ modes, draft }));
-		drawFields(formFields({ modes, draft, models }, setupAction()));
+		fillSelect(fields.provider.select, "Pick a provider", shown.provider.options.map(({ name }) => [name, name]), shown.provider.value, shown.provider);
+		fields.provider.note.textContent = shown.provider.notes.join(" ");
+		key.show(shown.key.shows ? shown.key.provider : undefined);
+		key.setListError(shown.key.shows ? shown.key.error : "");
+		signIn.show(shown.signIn.shows ? shown.signIn : undefined);
+		fillSelect(fields.model.select, "Pick a model", shown.model.options.map(({ id, label }) => [id, label]), shown.model.value, shown.model);
+		fields.model.note.textContent = shown.model.notes.join(" ");
+		fillSelect(fields.effort.select, "Pick an effort", shown.effort.options.map(({ effort, label }) => [effort, label]), shown.effort.value, shown.effort);
+		save.setAction(saveAction);
 	};
 
 	const loadModels = async (): Promise<void> => {
@@ -202,7 +198,7 @@ export function setupForm(root: HTMLElement, covered: HTMLElement, request: Brid
 		}
 
 		modes = result.value;
-		radios.replaceChildren(...modeRadios(document, modes, (mode) => change(withMode(draft, modes, mode))));
+		radios.replaceChildren(...modeRadios(document, view().fields.mode.options, (mode) => change(withMode(draft, modes, mode))));
 		change(withMode(draft, modes, draft.mode));
 		radios.querySelector<HTMLInputElement>("input:checked")?.focus();
 	};
@@ -281,7 +277,9 @@ export function setupForm(root: HTMLElement, covered: HTMLElement, request: Brid
 
 	buttons.className = "form-buttons";
 	buttons.append(save.button, cancel);
-	form.append(textElement(document, "h2", "", "Set up the built-in agent"), modeSet, fields.provider.wrap, key.wrap, signIn.wrap, fields.model.wrap, fields.effort.wrap, refusal, buttons);
+	const wraps: Record<typeof SETUP_FIELD_NAMES[number], HTMLElement> = { mode: modeSet, provider: fields.provider.wrap, key: key.wrap, signIn: signIn.wrap, model: fields.model.wrap, effort: fields.effort.wrap };
+
+	form.append(textElement(document, "h2", "", "Set up the built-in agent"), ...SETUP_FIELD_NAMES.map((name) => wraps[name]), refusal, buttons);
 	root.classList.add("setup-form");
 	root.tabIndex = -1;
 	root.hidden = true;
@@ -321,7 +319,7 @@ export function setupForm(root: HTMLElement, covered: HTMLElement, request: Brid
 			}
 
 			// Only Save follows the status, so a select stays as it was left.
-			save.setAction(formFields({ modes, draft, models }, setupAction()).save);
+			save.setAction(view().save);
 		},
 	};
 }

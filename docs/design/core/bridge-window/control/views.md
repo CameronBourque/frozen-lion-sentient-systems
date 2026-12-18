@@ -19,7 +19,9 @@ What a front end shows of a feature, as data with no layout, which the console a
 
 ## Setup view
 
-`formFields` in `src/control/views/setup.ts` gives the setup's fields, and `showsKey` and `signInOf` say when the API key and the sign-in show. The window's [setup form](../page/setup-form.md#fields) draws them and says what each field holds.
+`setupFields` in `src/control/views/setup.ts` gives the setup's fields in the order of `SETUP_FIELD_NAMES`: run mode, provider, key, sign-in, model, and effort, and whether **Save** acts.
+
+Each field says whether it shows. A choice field also gives its options, its value, its notes, whether it acts, and the reason when it doesn't. The window's [setup form](../page/setup-form.md#fields) draws the fields in that order and says what each one holds.
 
 The console's picker in `src/model/picker.ts` still holds its own rules, as [front-end-views.md](../../../../tech-debt/front-end-views.md) says.
 
@@ -31,4 +33,5 @@ The console's picker in `src/model/picker.ts` still holds its own rules, as [fro
 | A view takes values only from views and from bridge modules that import nothing | Lint then checks what the page bundles from the view's own imports. A value import of `config.ts` would pull in yaml and zod for one constant, with no error in the view |
 | The page takes values from views and `bundledModules`, and types from any bridge module | Types keep the page in step with the control API, and don't bundle. Another module would bundle Node code. Browser globals would catch nothing, since typescript-eslint turns off `no-undef` in `.ts` files |
 | The page's `tsconfig.json` loads Node's types | The bridge types it imports name the types of the bridge's dependencies, and those name Node's. Without them the type check fails in those packages, not in the page |
+| The setup view gives its fields in one order | The form lays them out in it and the console asks them in it, so neither keeps an order of its own that could drift |
 | A view gives data, and each front end draws it | The window lays out a form and the console asks one question at a time, so only the rules can be shared. A test of the view covers both |

@@ -13,7 +13,7 @@ The form that sets up the built-in agent, which covers the feed while it is open
 
 ## Fields
 
-`formFields` in the [setup view](../control/views.md#setup-view) holds the form's rules apart from how it is drawn. It takes the choice so far and what the form has read, and gives each field's options, whether it acts, and the reason when it doesn't.
+`setupFields` in the [setup view](../control/views.md#setup-view) holds the form's rules apart from how it is drawn. It takes the choice so far and what the form has read, and gives each field's options, whether it acts, and the reason when it doesn't.
 
 - **Run mode.** A radio button for each mode, in the order the bridge gives them. A mode with no providers is off. A mode that doesn't hold the chosen provider drops it, with the model and the effort.
 - **Provider.** The mode's providers, each pickable. A provider that isn't ready shows its reason under the field, except where the key field or the [sign-in](#sign-in) stands in for it. The key field fixes the API key mode's reason, and the sign-in fixes the plan's.
@@ -26,7 +26,7 @@ The form that sets up the built-in agent, which covers the feed while it is open
 
 ## API key
 
-`keyField` in `ui/src/key-field.ts` shows the provider's API key under the provider. `showsKey` in `src/control/views/setup.ts` shows it once a provider is picked in API key mode.
+`keyField` in `ui/src/key-field.ts` shows the provider's API key under the provider. The setup view's key field shows once a provider is picked in API key mode.
 
 - **Key.** Each time the field shows a new provider, it reads [`GET /api-key`](../control/control-api.md), and fills the key the provider plays on, or nothing. The field is off while it reads.
 - **Masked.** The key is masked each time the form opens or the provider changes. The eye button inside the box, at its right, shows the key, and masks it again.
@@ -36,7 +36,7 @@ The form that sets up the built-in agent, which covers the feed while it is open
 
 ## Sign-in
 
-`signInField` in `ui/src/sign-in-field.ts` shows the sign-in under the provider. `signInOf` in `src/control/views/setup.ts` shows it once the mode's picked provider has a sign-in, such as **Continue with ChatGPT** in the [subscription token](../../run-modes/subscription-token.md) mode.
+`signInField` in `ui/src/sign-in-field.ts` shows the sign-in under the provider. The setup view's sign-in field shows once the mode's picked provider has a sign-in, such as **Continue with ChatGPT** in the [subscription token](../../run-modes/subscription-token.md) mode.
 
 - **Button.** The provider's sign-in button, or **Sign in again** once its plan is signed in, so the user can change the account.
 
