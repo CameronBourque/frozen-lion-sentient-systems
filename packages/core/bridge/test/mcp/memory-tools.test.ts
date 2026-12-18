@@ -5,10 +5,10 @@ import os from "node:os";
 import path from "node:path";
 import type { Client } from "@modelcontextprotocol/client";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import type { GameClient } from "../../src/game/client.js";
 import { Logger } from "../../src/log.js";
 import { LOG_EVENTS, type LogEventName } from "../../src/log-events.js";
 import { readMemory } from "../../src/memory/store.js";
-import type { TunerClient } from "../../src/tuner/client.js";
 import { type FakeGame, startGame } from "../tuner/fake-game.js";
 import { PLAYER_3, QUIET, callTool as call, connectTools } from "./tools.js";
 
@@ -16,7 +16,7 @@ const NOW = new Date("2026-11-21T10:20:30.456Z");
 
 let root: string;
 let game: FakeGame;
-let client: TunerClient;
+let client: GameClient;
 
 beforeEach(async () => {
 	root = fs.mkdtempSync(path.join(os.tmpdir(), "memory-tools-"));

@@ -8,7 +8,7 @@ What the bridge does with the core mod's lines, on each connect, and on each loa
 
   The bridge undoes the core mod's escapes, a backslash, a newline, and a percent sign, splits the text at the `stack traceback:` line, and cuts each path to start at `Sid Meier's Civilization VI\`.
 
-  The cut covers both the `My Games` folder and the game's install folder. The core version line comes back in the lines of a `run()` call, not as an `output` event.
+  The cut covers both the `My Games` folder and the game's install folder. The core version line comes back in the lines of the game client's `lines()` call, not as an `output` event.
 - **Resync on connect.** When the bridge starts or reconnects, it asks the game whose turn it is. After the version call, `src/connect.ts` calls `SentientSystems_Resync()`, which prints the [turn and session signals](../mod/lines.md#resync) that are due.
 
   If the version call fails, the resync is skipped, since it would fail the same way. Events cover everything after that. Without this step, a bridge restart in the middle of a turn misses the turn-start event.

@@ -1,11 +1,11 @@
 // Session and game link: docs/design/core/bridge-window/control/session.md
 
-import type { TunerClient } from "../tuner/client.js";
+import type { GameClient } from "../game/client.js";
 import type { SessionStatus, SessionStore } from "./session-store.js";
 
 export interface SessionContext {
 	store: SessionStore;
-	client: Pick<TunerClient, "on" | "isConnected">;
+	client: Pick<GameClient, "on" | "isConnected">;
 }
 
 export interface SessionCalls {

@@ -2,9 +2,9 @@
 
 import type { Client } from "@modelcontextprotocol/client";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import type { GameClient } from "../../src/game/client.js";
 import { Logger } from "../../src/log.js";
 import { TOOK_REQUEST } from "../../src/actions/changes.js";
-import type { TunerClient } from "../../src/tuner/client.js";
 import { type FakeGame, startGame } from "../tuner/fake-game.js";
 import { NOT_CONNECTED, PLAYER_3, answerStash, callTool, connectTools } from "./tools.js";
 
@@ -13,7 +13,7 @@ const REASON = "Testing the tool.";
 const DONE = { text: TOOK_REQUEST, isError: false };
 
 let game: FakeGame;
-let client: TunerClient;
+let client: GameClient;
 let mcp: Client;
 
 beforeEach(async () => {
@@ -51,7 +51,7 @@ describe("registerAction", () => {
 	});
 
 	test("answers at once when the bridge isn't connected to the game", async () => {
-		const offline = await connectTools({ isConnected: false } as TunerClient);
+		const offline = await connectTools({ isConnected: false } as GameClient);
 
 		expect(await callTool(offline, "end_turn", { reason: REASON })).toEqual(NOT_CONNECTED);
 	});

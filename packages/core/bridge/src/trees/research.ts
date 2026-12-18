@@ -1,9 +1,8 @@
 // Research trees: docs/design/core/mod/trees.md
 
 import { z } from "zod";
+import type { GameClient, StashResult } from "../game/client.js";
 import { RESEARCH_ITEM } from "../schemas.js";
-import { readStash, type StashResult } from "../stash.js";
-import type { TunerClient } from "../tuner/client.js";
 
 // The tree's status takes the place of the choice's current.
 const NODE = RESEARCH_ITEM.extend({
@@ -39,10 +38,10 @@ export const TREE = z.object({
 
 export type Tree = z.infer<typeof TREE>;
 
-export function readTechTree(client: TunerClient, playerID: number): Promise<StashResult<Tree>> {
-	return readStash(client, `SentientSystems_GetTechTree(${playerID})`, TREE, "tech tree");
+export function readTechTree(client: GameClient, playerID: number): Promise<StashResult<Tree>> {
+	return client.call(`SentientSystems_GetTechTree(${playerID})`, TREE, "tech tree");
 }
 
-export function readCivicTree(client: TunerClient, playerID: number): Promise<StashResult<Tree>> {
-	return readStash(client, `SentientSystems_GetCivicTree(${playerID})`, TREE, "civic tree");
+export function readCivicTree(client: GameClient, playerID: number): Promise<StashResult<Tree>> {
+	return client.call(`SentientSystems_GetCivicTree(${playerID})`, TREE, "civic tree");
 }

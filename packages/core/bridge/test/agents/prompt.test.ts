@@ -3,10 +3,10 @@
 import path from "node:path";
 import { describe, expect, test } from "vitest";
 import { DEFAULT_PROFILE, systemPrompt, turnMessage } from "../../src/agents/prompt.js";
+import type { GameClient } from "../../src/game/client.js";
 import { knowledgeFromFolder } from "../../src/knowledge.js";
 import type { Memory } from "../../src/memory/store.js";
 import type { ModelState } from "../../src/state/state.js";
-import type { TunerClient } from "../../src/tuner/client.js";
 import { connectTools } from "../mcp/tools.js";
 import { MINIMAL_MODEL_STATE, MINIMAL_STATE } from "../state/minimal-state.js";
 
@@ -39,7 +39,7 @@ describe("systemPrompt", () => {
 	});
 
 	test("names only tools that the MCP server has", async () => {
-		const { tools } = await (await connectTools({} as TunerClient)).listTools();
+		const { tools } = await (await connectTools({} as GameClient)).listTools();
 		const named = [...(KNOWLEDGE.get("rules/play.md") ?? "").matchAll(/`([a-z]+(?:_[a-z]+)+)`/g)].map(([, name]) => name);
 
 		expect(named).toContain("end_turn");

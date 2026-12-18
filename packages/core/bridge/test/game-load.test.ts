@@ -10,7 +10,7 @@ import { onLoadEvent } from "../src/game-load.js";
 import { Logger } from "../src/log.js";
 import type { TunerClient } from "../src/tuner/client.js";
 import { Tag } from "../src/tuner/framing.js";
-import { type FakeGame, startGame } from "./tuner/fake-game.js";
+import { type FakeGame, startTuner } from "./tuner/fake-game.js";
 
 describe("onLoadEvent", () => {
 	let game: FakeGame;
@@ -21,7 +21,7 @@ describe("onLoadEvent", () => {
 	let files: number;
 
 	beforeEach(async () => {
-		({ game, client } = await startGame([{ index: 0, name: "Main State" }, { index: 119, name: "InGame" }]));
+		({ game, client } = await startTuner([{ index: 0, name: "Main State" }, { index: 119, name: "InGame" }]));
 		folder = fs.mkdtempSync(path.join(os.tmpdir(), "sentient-systems-"));
 		logger = new Logger("debug", "");
 		feed = createFeed(logger);

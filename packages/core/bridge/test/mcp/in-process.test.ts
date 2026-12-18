@@ -4,14 +4,14 @@ import { McpServer } from "@modelcontextprotocol/server";
 import { expect, test } from "vitest";
 import { z } from "zod";
 import packageJson from "../../package.json" with { type: "json" };
+import type { GameClient } from "../../src/game/client.js";
 import { callTool, connectClient, toolDefinitions } from "../../src/mcp/in-process.js";
 import { createServer } from "../../src/mcp/server.js";
-import type { TunerClient } from "../../src/tuner/client.js";
 import { PLAYER_3, QUIET } from "./tools.js";
 
 // Listing the tools calls none of them, so the tuner is never used.
 function bridgeServer(): McpServer {
-	return createServer({ client: {} as TunerClient, player: PLAYER_3, memory: () => "", logger: QUIET });
+	return createServer({ client: {} as GameClient, player: PLAYER_3, memory: () => "", logger: QUIET });
 }
 
 test("the server sees the agent client's name and the bridge's version", async () => {

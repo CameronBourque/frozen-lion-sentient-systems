@@ -23,6 +23,7 @@ import { firstMcpChoice } from "./control/views/mcp-choice.js";
 import { applySavedSetup } from "./control/setup-at-launch.js";
 import { type LineHandlers, readLine } from "./events.js";
 import { onLoadEvent } from "./game-load.js";
+import { GameClient } from "./game/client.js";
 import { KNOWLEDGE_FOLDER, knowledgeFromAssets, knowledgeFromFolder } from "./knowledge.js";
 import { startConfig } from "./load-config.js";
 import { logFilePath, Logger } from "./log.js";
@@ -30,7 +31,6 @@ import { memoryFolder } from "./memory/store.js";
 import { closeKeys, processLineDrawing, processTerminal, terminalAsk, terminalAskText } from "./model/menu.js";
 import { cachedFacts, factsCachePath } from "./model/model-facts.js";
 import { providers } from "./model/providers/index.js";
-import { TunerClient } from "./tuner/client.js";
 
 const output = consoleOutput();
 // The line console prints each record until the full screen shows the feed.
@@ -62,7 +62,7 @@ const knowledge = isSea() ? knowledgeFromAssets(getAssetKeys(), (key) => getAsse
 
 logger.info("knowledge_loaded", `Read ${knowledge.size} knowledge files`, { count: knowledge.size });
 
-const client = new TunerClient();
+const client = new GameClient();
 const memory = (playerID: number): string => memoryFolder(settings.path, playerID);
 let controlHttp: ControlHttp | undefined;
 let closedLogPath: string | undefined;

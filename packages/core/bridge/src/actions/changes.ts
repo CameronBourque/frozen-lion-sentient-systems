@@ -2,12 +2,11 @@
 
 import { z } from "zod";
 import { parseLine, stripState } from "../events.js";
+import type { GameClient } from "../game/client.js";
 import type { Logger } from "../log.js";
 import { BLOCKERS } from "../schemas.js";
 import { CITY } from "../state/cities.js";
 import { UNIT } from "../state/units.js";
-import { readStash } from "../stash.js";
-import type { TunerClient } from "../tuner/client.js";
 import type { Watch } from "./actions.js";
 
 // An ok result means the game took the request, not that it is done.
@@ -29,7 +28,7 @@ export interface DoneListener {
 }
 
 // Start before sending, since the line can come before the result.
-export function listenForDone(client: TunerClient): DoneListener {
+export function listenForDone(client: GameClient): DoneListener {
 	const done = new Set<number>();
 	const waiters = new Map<number, () => void>();
 
@@ -59,7 +58,7 @@ export function listenForDone(client: TunerClient): DoneListener {
 
 // A failed read falls back to the took-the-request text.
 export async function describeChanges(
-	client: TunerClient,
+	client: GameClient,
 	logger: Logger,
 	tool: string,
 	watch: Watch,
@@ -72,7 +71,7 @@ export async function describeChanges(
 		await listener.wait(watch.token, waits.eventMs);
 	}
 
-	const changed = await readStash(client, `SentientSystems_GetChanged(${watch.token})`, CHANGED, "action changes");
+	const changed = await client.call(`SentientSystems_GetChanged(${watch.token})`, CHANGED, "action changes");
 
 	if (!changed.ok) {
 		logger.warn("action_changes_failed", `Can't read what ${tool} changed, so it returns that the game took the request: ${changed.error}`, { tool, token: watch.token, reason: changed.error });

@@ -5,7 +5,7 @@ import { Logger } from "../../src/log.js";
 import { connectToGame, setUpGame } from "../../src/preset/setup.js";
 import type { Preset } from "../../src/presets.js";
 import { TunerClient } from "../../src/tuner/client.js";
-import { FakeGame, type FakeState, startGame } from "../tuner/fake-game.js";
+import { FakeGame, type FakeState, startTuner } from "../tuner/fake-game.js";
 
 const MENU = 24;
 const MAIN_MENU: FakeState[] = [{ index: 0, name: "Main State" }, { index: MENU, name: "MainMenu" }];
@@ -24,7 +24,7 @@ beforeEach(() => {
 });
 
 async function startMenu(enabled: string, setupLines: string[]): Promise<{ game: FakeGame; client: TunerClient }> {
-	const started = await startGame(MAIN_MENU);
+	const started = await startTuner(MAIN_MENU);
 
 	started.game.onCommand = (_, lua) => ({ output: lua.includes("Modding.IsModEnabled") ? [enabled] : lua.includes("HideGameSetup") ? setupLines : [] });
 
@@ -169,7 +169,7 @@ describe("setUpGame", () => {
 	});
 
 	test("fails when the main menu doesn't come up, and counts a failed list as not up", async () => {
-		({ client } = await startGame(BOOTING));
+		({ client } = await startTuner(BOOTING));
 		vi.spyOn(client, "listStates").mockRejectedValueOnce(new Error("no reply"));
 		const error = vi.spyOn(logger, "error");
 
@@ -178,7 +178,7 @@ describe("setUpGame", () => {
 	});
 
 	test("fails when the setup Lua fails", async () => {
-		({ game, client } = await startGame(MAIN_MENU));
+		({ game, client } = await startTuner(MAIN_MENU));
 		game.onCommand = () => ({ luaError: "attempt to call a nil value" });
 		const error = vi.spyOn(logger, "error");
 

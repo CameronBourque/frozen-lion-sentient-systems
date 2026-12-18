@@ -4,15 +4,15 @@ import { createServer as createHttpServer, request } from "node:http";
 import type { AddressInfo } from "node:net";
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import type { GameClient } from "../../src/game/client.js";
 import { Logger } from "../../src/log.js";
 import { type McpHttp, type McpHttpResult, startMcpHttp } from "../../src/mcp/http.js";
 import { SERVER_NAME } from "../../src/mcp/server.js";
 import type { ToolContext } from "../../src/mcp/context.js";
-import type { TunerClient } from "../../src/tuner/client.js";
 
 const logger = new Logger("debug");
 // No test here calls a tool, so the context needs no game.
-const context: ToolContext = { client: {} as TunerClient, player: () => Promise.resolve({ ok: false, error: "No game" }), memory: () => "", logger };
+const context: ToolContext = { client: {} as GameClient, player: () => Promise.resolve({ ok: false, error: "No game" }), memory: () => "", logger };
 
 beforeEach(() => {
 	vi.spyOn(console, "log").mockImplementation(() => {});

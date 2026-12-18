@@ -1,7 +1,7 @@
 // Auto-start: docs/findings/lua/front-end.md#auto-start
 
 import { parseLine, stripState } from "../events.js";
-import { explainFailure } from "../errors.js";
+import { explainFailure } from "../game/client.js";
 import type { Logger } from "../log.js";
 import type { TunerClient } from "../tuner/client.js";
 import { MENU_STATE } from "./setup.js";

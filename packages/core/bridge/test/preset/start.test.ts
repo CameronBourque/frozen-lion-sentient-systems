@@ -4,7 +4,7 @@ import { beforeEach, expect, test, vi } from "vitest";
 import { Logger } from "../../src/log.js";
 import { startPreset } from "../../src/preset/start.js";
 import type { TunerClient } from "../../src/tuner/client.js";
-import { type FakeGame, type FakeState, startGame } from "../tuner/fake-game.js";
+import { type FakeGame, type FakeState, startTuner } from "../tuner/fake-game.js";
 
 const MENU = 24;
 const CORE = 130;
@@ -15,7 +15,7 @@ let client: TunerClient;
 let logger: Logger;
 
 beforeEach(async () => {
-	({ game, client } = await startGame(STATES));
+	({ game, client } = await startTuner(STATES));
 	logger = new Logger("error");
 });
 

@@ -3,6 +3,7 @@
 import type { Client } from "@modelcontextprotocol/client";
 import { endTurn } from "../actions/turn.js";
 import type { Limits, ModelSetting } from "../config.js";
+import type { GameClient } from "../game/client.js";
 import type { Logger } from "../log.js";
 import { type LogEventFields, logEvent } from "../log-events.js";
 import type { ToolContext } from "../mcp/context.js";
@@ -11,7 +12,6 @@ import { writeMetrics } from "../metrics/metrics-file.js";
 import type { ToolDefinition } from "../model/client.js";
 import { sectionSizes } from "../state/sizes.js";
 import { type State, modelState, readState } from "../state/state.js";
-import type { TunerClient } from "../tuner/client.js";
 import type { RunPause } from "./pause.js";
 import { turnMessage } from "./prompt.js";
 import type { AgentRunner, Answered, LoopLimit, TurnEnd } from "./runners/shared.js";
@@ -37,7 +37,7 @@ export interface ModelWait {
 }
 
 export interface LoopContext {
-	client: TunerClient;
+	client: GameClient;
 	logger: Logger;
 	runner: AgentRunner;
 	model: ModelSetting;

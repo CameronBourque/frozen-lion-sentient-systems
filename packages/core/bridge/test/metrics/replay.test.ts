@@ -4,9 +4,9 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import type { GameClient } from "../../src/game/client.js";
 import { Logger } from "../../src/log.js";
 import { type Replay, writeReplay } from "../../src/metrics/replay.js";
-import type { TunerClient } from "../../src/tuner/client.js";
 import { answerStash } from "../mcp/tools.js";
 import { type FakeGame, startGame } from "../tuner/fake-game.js";
 
@@ -20,7 +20,7 @@ function replay(lastTurn: number): Replay {
 
 describe("writeReplay", () => {
 	let game: FakeGame;
-	let client: TunerClient;
+	let client: GameClient;
 	let folder: string;
 	let logger: Logger;
 

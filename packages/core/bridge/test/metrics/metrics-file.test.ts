@@ -4,9 +4,9 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import type { GameClient } from "../../src/game/client.js";
 import { Logger } from "../../src/log.js";
 import { METRICS_LINE, metricsFilePath, type MetricsWrite, writeFinalMetrics, writeMetrics } from "../../src/metrics/metrics-file.js";
-import type { TunerClient } from "../../src/tuner/client.js";
 import { answerStash } from "../mcp/tools.js";
 import { EMPIRE, ERA, playerMetrics, VICTORIES, YIELDS } from "./player-metrics.js";
 import { type FakeGame, startGame } from "../tuner/fake-game.js";
@@ -32,7 +32,7 @@ describe("metricsFilePath", () => {
 
 describe("writeMetrics", () => {
 	let game: FakeGame;
-	let client: TunerClient;
+	let client: GameClient;
 	let folder: string;
 	let logger: Logger;
 

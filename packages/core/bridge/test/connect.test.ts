@@ -3,14 +3,14 @@
 import { once } from "node:events";
 import { afterEach, beforeEach, describe, expect, type MockInstance, test, vi } from "vitest";
 import { onConnect } from "../src/connect.js";
+import type { GameClient } from "../src/game/client.js";
 import { Logger } from "../src/log.js";
-import type { TunerClient } from "../src/tuner/client.js";
 import { Tag } from "../src/tuner/framing.js";
 import { type FakeGame, startGame } from "./tuner/fake-game.js";
 
 describe("onConnect", () => {
 	let game: FakeGame;
-	let client: TunerClient;
+	let client: GameClient;
 	let logged: MockInstance<typeof console.log>;
 	let warned: MockInstance<typeof console.warn>;
 	const logger = new Logger("debug");
@@ -132,7 +132,7 @@ describe("onConnect", () => {
 	});
 
 	test("warns about a failure that isn't an Error", async () => {
-		vi.spyOn(client, "run").mockRejectedValue("boom");
+		vi.spyOn(client, "lines").mockRejectedValue("boom");
 
 		await onConnect(client, logger);
 

@@ -1,8 +1,8 @@
 // Unit orders: docs/design/core/mod/actions/units.md
 
+import type { GameClient } from "../game/client.js";
 import { luaCall, type LuaValue } from "../lua.js";
 import type { Position } from "../schemas.js";
-import type { TunerClient } from "../tuner/client.js";
 import { type ActionResult, sendAction } from "./actions.js";
 
 export type UnitOrder =
@@ -28,7 +28,7 @@ function orderArgument(order: UnitOrder): LuaValue {
 	return field === undefined ? undefined : (order as Partial<Record<ArgumentField, string | number>>)[field];
 }
 
-export function unitAction(client: TunerClient, playerID: number, unitID: number, order: UnitOrder): Promise<ActionResult> {
+export function unitAction(client: GameClient, playerID: number, unitID: number, order: UnitOrder): Promise<ActionResult> {
 	const tile = "x" in order ? order : undefined;
 
 	return sendAction(client, luaCall("SentientSystems_UnitAction", playerID, unitID, order.action, tile?.x, tile?.y, orderArgument(order)));

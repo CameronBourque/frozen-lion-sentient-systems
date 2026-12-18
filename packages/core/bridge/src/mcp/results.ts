@@ -1,8 +1,7 @@
 // Tool results: docs/design/core/mcp-server/tools.md
 
 import type { CallToolResult } from "@modelcontextprotocol/server";
-import type { StashResult } from "../stash.js";
-import type { TunerClient } from "../tuner/client.js";
+import type { GameClient, StashResult } from "../game/client.js";
 import type { PlayerSource } from "./player.js";
 
 type ReadResult = StashResult<unknown> | { ok: false; error: string };
@@ -23,11 +22,11 @@ function toolResult(result: ReadResult): CallToolResult {
 }
 
 // Runs a read if the bridge is connected to the game.
-export async function readFromGame(client: TunerClient, read: () => Promise<ReadResult>): Promise<CallToolResult> {
+export async function readFromGame(client: GameClient, read: () => Promise<ReadResult>): Promise<CallToolResult> {
 	return client.isConnected ? toolResult(await read()) : errorResult(NOT_CONNECTED);
 }
 
-export async function forPlayer(client: TunerClient, player: PlayerSource, run: (playerID: number) => Promise<CallToolResult>): Promise<CallToolResult> {
+export async function forPlayer(client: GameClient, player: PlayerSource, run: (playerID: number) => Promise<CallToolResult>): Promise<CallToolResult> {
 	if (!client.isConnected) {
 		return errorResult(NOT_CONNECTED);
 	}
@@ -38,6 +37,6 @@ export async function forPlayer(client: TunerClient, player: PlayerSource, run: 
 }
 
 // Runs a read for the server's player.
-export function readForPlayer(client: TunerClient, player: PlayerSource, read: (playerID: number) => Promise<ReadResult>): Promise<CallToolResult> {
+export function readForPlayer(client: GameClient, player: PlayerSource, read: (playerID: number) => Promise<ReadResult>): Promise<CallToolResult> {
 	return forPlayer(client, player, async (playerID) => toolResult(await read(playerID)));
 }

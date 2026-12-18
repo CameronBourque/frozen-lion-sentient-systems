@@ -1,18 +1,16 @@
 // Reads one whole number from the game, such as the turn.
 
-import { CORE_STATE } from "../connect.js";
-import { explainFailure } from "../errors.js";
-import type { TunerClient } from "../tuner/client.js";
+import { explainFailure, type GameClient } from "../game/client.js";
 
 export type NumberResult =
 	| { ok: true; value: number }
 	| { ok: false; error: string };
 
-export async function readGameNumber(client: TunerClient, call: string, what: string): Promise<NumberResult> {
+export async function readGameNumber(client: GameClient, call: string, what: string): Promise<NumberResult> {
 	let lines: string[];
 
 	try {
-		({ lines } = await client.run(CORE_STATE, `print(${call})`));
+		lines = await client.lines(`print(${call})`);
 	} catch (error) {
 		return { ok: false, error: explainFailure(error, `${what} request`) };
 	}

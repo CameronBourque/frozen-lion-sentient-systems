@@ -1,8 +1,7 @@
 // Metrics: docs/design/evaluation/metrics-line.md
 
 import { z } from "zod";
-import { readStash, type StashResult } from "../stash.js";
-import type { TunerClient } from "../tuner/client.js";
+import type { GameClient, StashResult } from "../game/client.js";
 import { EMPIRE } from "./empire.js";
 import { ERA } from "./era.js";
 import { VICTORY_METRICS } from "./victories.js";
@@ -26,6 +25,6 @@ export const METRICS = z.object({
 
 export type Metrics = z.infer<typeof METRICS>;
 
-export function readMetrics(client: TunerClient): Promise<StashResult<Metrics>> {
-	return readStash(client, "SentientSystems_GetMetrics()", METRICS, "metrics");
+export function readMetrics(client: GameClient): Promise<StashResult<Metrics>> {
+	return client.call("SentientSystems_GetMetrics()", METRICS, "metrics");
 }

@@ -4,7 +4,7 @@ import { beforeEach, expect, test, vi } from "vitest";
 import { Logger } from "../../src/log.js";
 import { acceptTermsScreens } from "../../src/preset/terms.js";
 import type { TunerClient } from "../../src/tuner/client.js";
-import { type CommandResult, type FakeGame, type FakeState, startGame } from "../tuner/fake-game.js";
+import { type CommandResult, type FakeGame, type FakeState, startTuner } from "../tuner/fake-game.js";
 
 const INTRO = 2;
 const MY2K = 5;
@@ -22,7 +22,7 @@ beforeEach(() => {
 
 // A state with no reply prints nothing.
 async function startWith(states: FakeState[], replies: Record<number, CommandResult>): Promise<void> {
-	({ game, client } = await startGame(states));
+	({ game, client } = await startTuner(states));
 	game.onCommand = (stateIndex) => replies[stateIndex] ?? {};
 }
 

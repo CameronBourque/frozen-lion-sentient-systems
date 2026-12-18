@@ -2,10 +2,10 @@
 
 import type { CallToolResult, McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
+import type { GameClient } from "../game/client.js";
 import type { Logger } from "../log.js";
 import { logEvent } from "../log-events.js";
 import { type DecisionRecord, addDecision, addJournalEntry, readDecisions, setDecisionResult, writePlan } from "../memory/store.js";
-import type { TunerClient } from "../tuner/client.js";
 import type { ToolContext } from "./context.js";
 import { readGameNumber } from "./game-number.js";
 import { errorResult, forPlayer, textResult } from "./results.js";
@@ -96,7 +96,7 @@ export function registerMemoryTools(server: McpServer, context: ToolContext): vo
 	}));
 }
 
-async function withTurn(client: TunerClient, run: (turn: number) => CallToolResult): Promise<CallToolResult> {
+async function withTurn(client: GameClient, run: (turn: number) => CallToolResult): Promise<CallToolResult> {
 	const turn = await readGameNumber(client, "Game.GetCurrentGameTurn()", "turn");
 
 	return turn.ok ? run(turn.value) : errorResult(turn.error);

@@ -1,8 +1,7 @@
 // Reads the choices: docs/design/core/bridge/reads.md
 
 import { z } from "zod";
-import { readStash, type StashResult } from "../stash.js";
-import type { TunerClient } from "../tuner/client.js";
+import type { GameClient, StashResult } from "../game/client.js";
 import { ARTIFACTS_CHOICE } from "./artifacts.js";
 import { CITY_FATE_CHOICE } from "./city-fate.js";
 import { DEDICATIONS_CHOICE } from "./dedications.js";
@@ -51,8 +50,8 @@ export const CHOICES = z.object({
 export type Choices = z.infer<typeof CHOICES>;
 
 // With cityID, production and purchases hold only that city.
-export function readChoices(client: TunerClient, playerID: number, cityID?: number): Promise<StashResult<Choices>> {
+export function readChoices(client: GameClient, playerID: number, cityID?: number): Promise<StashResult<Choices>> {
 	const args = cityID === undefined ? `${playerID}` : `${playerID}, ${cityID}`;
 
-	return readStash(client, `SentientSystems_GetChoices(${args})`, CHOICES, "choices");
+	return client.call(`SentientSystems_GetChoices(${args})`, CHOICES, "choices");
 }

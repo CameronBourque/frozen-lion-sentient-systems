@@ -1,9 +1,8 @@
 // Reads the state: docs/design/core/bridge/reads.md
 
 import { z } from "zod";
+import type { GameClient, StashResult } from "../game/client.js";
 import { BLOCKERS } from "../schemas.js";
-import { readStash, type StashResult } from "../stash.js";
-import type { TunerClient } from "../tuner/client.js";
 import { CITY } from "./cities.js";
 import { CONTINENT } from "./continents.js";
 import { DIPLOMACY } from "./diplomacy.js";
@@ -65,6 +64,6 @@ export function modelState(state: State): ModelState {
 	return { ...state, tiles: tileRows(state.tiles) };
 }
 
-export function readState(client: TunerClient, playerID: number): Promise<StashResult<State>> {
-	return readStash(client, `SentientSystems_GetState(${playerID})`, STATE, "state");
+export function readState(client: GameClient, playerID: number): Promise<StashResult<State>> {
+	return client.call(`SentientSystems_GetState(${playerID})`, STATE, "state");
 }

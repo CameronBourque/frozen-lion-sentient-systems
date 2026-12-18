@@ -1,8 +1,7 @@
 // Actions: docs/design/core/mod/actions/README.md
 
 import { z } from "zod";
-import { readStash } from "../stash.js";
-import type { TunerClient } from "../tuner/client.js";
+import type { GameClient } from "../game/client.js";
 
 export const ACTION_FAILURE = z.object({
 	ok: z.literal(false),
@@ -30,11 +29,11 @@ export type ActionResult = z.infer<typeof ACTION_RESULT>;
 
 // A failure to reach the game comes back as a failed result.
 export async function sendAction<Result extends ActionResult = ActionResult>(
-	client: TunerClient,
+	client: GameClient,
 	call: string,
 	schema: z.ZodType<Result> = ACTION_RESULT as unknown as z.ZodType<Result>,
 ): Promise<Result | ActionFailure> {
-	const result = await readStash(client, call, schema, "action result");
+	const result = await client.call(call, schema, "action result");
 
 	return result.ok ? result.value : { ok: false, reason: result.error };
 }

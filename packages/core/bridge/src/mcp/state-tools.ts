@@ -3,16 +3,15 @@
 import type { CallToolResult, McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { readChoices } from "../choices/choices.js";
+import type { GameClient, StashResult } from "../game/client.js";
 import type { Logger } from "../log.js";
 import { lookup, lookupPage, lookupSection, lookupSections } from "../lookup/lookup.js";
 import { readPlacement } from "../placement/placement.js";
-import type { StashResult } from "../stash.js";
 import { readCityRoutes } from "../state/city-routes.js";
 import { readGreatWorkMoves } from "../state/great-work-moves.js";
 import { type ModelState, modelState, readState } from "../state/state.js";
 import { readGovernorTree } from "../trees/governors.js";
 import { readCivicTree, readTechTree } from "../trees/research.js";
-import type { TunerClient } from "../tuner/client.js";
 import type { ToolContext } from "./context.js";
 import { readForPlayer, readFromGame } from "./results.js";
 
@@ -123,13 +122,13 @@ async function logRead(logger: Logger, tool: string, args: Record<string, unknow
 	return result;
 }
 
-async function readModelState(client: TunerClient, playerID: number): Promise<StashResult<ModelState>> {
+async function readModelState(client: GameClient, playerID: number): Promise<StashResult<ModelState>> {
 	const read = await readState(client, playerID);
 
 	return read.ok ? { ...read, value: modelState(read.value) } : read;
 }
 
-function readCivilopedia(client: TunerClient, pageID?: string, sectionID?: string): ReturnType<typeof lookupPage | typeof lookupSection | typeof lookupSections> {
+function readCivilopedia(client: GameClient, pageID?: string, sectionID?: string): ReturnType<typeof lookupPage | typeof lookupSection | typeof lookupSections> {
 	if (pageID !== undefined) {
 		return lookupPage(client, pageID, sectionID);
 	}

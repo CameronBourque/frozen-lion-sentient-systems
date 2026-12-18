@@ -2,10 +2,10 @@
 
 import fs from "node:fs";
 import { z } from "zod";
+import type { GameClient } from "../game/client.js";
 import type { Logger } from "../log.js";
 import { logEvent } from "../log-events.js";
 import { readGameNumber } from "../mcp/game-number.js";
-import type { TunerClient } from "../tuner/client.js";
 import { type Metrics, PLAYER_METRICS, readMetrics } from "./metrics.js";
 
 const METRICS_POINT = z.enum(["start", "final"]);
@@ -56,7 +56,7 @@ function endingField(ending: GameEnding | undefined, player: number): Pick<Metri
 }
 
 // Warns and writes nothing on a failure, so the turns go on.
-export async function writeMetrics(client: TunerClient, logger: Logger, write: MetricsWrite): Promise<void> {
+export async function writeMetrics(client: GameClient, logger: Logger, write: MetricsWrite): Promise<void> {
 	const { turn, point } = write;
 	const logFile = logger.filePath;
 
@@ -87,7 +87,7 @@ export async function writeMetrics(client: TunerClient, logger: Logger, write: M
 }
 
 // The game may have moved past the agent's last turn.
-export async function writeFinalMetrics(client: TunerClient, logger: Logger, time: Date, ending?: GameEnding): Promise<void> {
+export async function writeFinalMetrics(client: GameClient, logger: Logger, time: Date, ending?: GameEnding): Promise<void> {
 	const turn = await readGameNumber(client, "Game.GetCurrentGameTurn()", "turn");
 
 	if (!turn.ok) {

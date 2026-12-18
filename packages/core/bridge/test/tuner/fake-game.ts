@@ -3,8 +3,8 @@
 import { EventEmitter, once } from "node:events";
 import net from "node:net";
 import { onTestFinished } from "vitest";
-import { CORE_STATE } from "../../src/connect.js";
-import { TunerClient } from "../../src/tuner/client.js";
+import { GameClient } from "../../src/game/client.js";
+import { type ClientOptions, TunerClient } from "../../src/tuner/client.js";
 import { encodeFrame, type Frame, FrameDecoder, Tag } from "../../src/tuner/framing.js";
 import * as captured from "./captured.js";
 
@@ -186,16 +186,28 @@ export interface FakeState {
 }
 
 // The states of a game with the core mod loaded.
-export const CORE_STATES = [{ index: 0, name: "Main State" }, { index: 130, name: CORE_STATE }];
+export const CORE_STATES = [{ index: 0, name: "Main State" }, { index: 130, name: "SentientSystemsCore_UI" }];
 
 // Both close when the calling test ends, so a beforeEach can call it.
-export async function startGame(states: FakeState[] = CORE_STATES): Promise<{ game: FakeGame; client: TunerClient }> {
+export function startGame(states: FakeState[] = CORE_STATES): Promise<{ game: FakeGame; client: GameClient }> {
+	return startClient(states, (options) => new GameClient(options));
+}
+
+// For the preset, which still runs its Lua through the tuner client.
+export function startTuner(states: FakeState[]): Promise<{ game: FakeGame; client: TunerClient }> {
+	return startClient(states, (options) => new TunerClient(options));
+}
+
+async function startClient<Client extends GameClient | TunerClient>(
+	states: FakeState[],
+	makeClient: (options: ClientOptions) => Client,
+): Promise<{ game: FakeGame; client: Client }> {
 	const game = await FakeGame.start();
 
 	game.states = states;
 
 	// A short timeout, so a timeout test takes milliseconds.
-	const client = new TunerClient({ port: game.port, retryDelayMs: 10, timeoutMs: 100 });
+	const client = makeClient({ port: game.port, retryDelayMs: 10, timeoutMs: 100 });
 
 	onTestFinished(async () => {
 		client.close();

@@ -2,11 +2,11 @@
 
 import type { Feed } from "./control/feed.js";
 import type { CoreEvent } from "./events.js";
+import type { GameClient } from "./game/client.js";
 import type { Logger } from "./log.js";
-import type { TunerClient } from "./tuner/client.js";
 
 interface LoadTargets {
-	client: Pick<TunerClient, "forgetStates">;
+	client: Pick<GameClient, "forgetStates">;
 	logger: Pick<Logger, "openFile">;
 	feed: Pick<Feed, "startGame">;
 	newLogFile: () => string;

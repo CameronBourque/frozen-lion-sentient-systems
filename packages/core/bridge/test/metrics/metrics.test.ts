@@ -1,8 +1,8 @@
 // Tests: docs/design/evaluation/metrics-line.md
 
 import { beforeEach, describe, expect, test } from "vitest";
+import type { GameClient } from "../../src/game/client.js";
 import { readMetrics } from "../../src/metrics/metrics.js";
-import type { TunerClient } from "../../src/tuner/client.js";
 import { playerMetrics } from "./player-metrics.js";
 import { type CommandResult, type FakeGame, startGame } from "../tuner/fake-game.js";
 
@@ -14,7 +14,7 @@ const METRICS = { players: [playerMetrics(0, 48, { CATEGORY_CIVICS: 3 })] };
 
 describe("readMetrics", () => {
 	let game: FakeGame;
-	let client: TunerClient;
+	let client: GameClient;
 
 	beforeEach(async () => {
 		({ game, client } = await startGame());

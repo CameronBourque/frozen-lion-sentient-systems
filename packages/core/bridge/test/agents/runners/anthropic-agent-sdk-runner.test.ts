@@ -11,10 +11,11 @@ import { type LoopContext, playTurn } from "../../../src/agents/loop.js";
 import { NUDGE } from "../../../src/agents/runners/shared.js";
 import { noSpend } from "../../../src/agents/spend.js";
 import { DEFAULT_LIMITS, type Limits, type ModelSetting } from "../../../src/config.js";
+import type { GameClient } from "../../../src/game/client.js";
 import { NO_MODEL } from "../../no-model.js";
 import { Logger } from "../../../src/log.js";
 import * as http from "../../../src/mcp/http.js";
-import { type TunerClient, TunerTimeoutError } from "../../../src/tuner/client.js";
+import { TunerTimeoutError } from "../../../src/tuner/client.js";
 import { answerStash } from "../../mcp/tools.js";
 import { MINIMAL_STATE } from "../../state/minimal-state.js";
 import { type FakeGame, startGame } from "../../tuner/fake-game.js";
@@ -27,7 +28,7 @@ const REASON = "Nothing left to do.";
 const ENV = { PATH: "/opt/game" };
 
 let game: FakeGame;
-let client: TunerClient;
+let client: GameClient;
 let root: string;
 let folder: string;
 let logger: Logger;
@@ -276,9 +277,9 @@ test("a call after a cancel is denied, and the run ends", async () => {
 
 test("a failed call waits for a silent game, and a load during the wait cancels the turn", async () => {
 	const controller = new AbortController();
-	const run = client.run.bind(client);
+	const lines = client.lines.bind(client);
 
-	vi.spyOn(client, "run").mockImplementation((state, text) => (text === "return" ? Promise.reject(new TunerTimeoutError("No reply from the tuner in 100 ms")) : run(state, text)));
+	vi.spyOn(client, "lines").mockImplementation((text) => (text === "return" ? Promise.reject(new TunerTimeoutError("No reply from the tuner in 100 ms")) : lines(text)));
 	vi.spyOn(logger, "info").mockImplementation((event) => {
 		if (event === "game_silent") {
 			controller.abort();

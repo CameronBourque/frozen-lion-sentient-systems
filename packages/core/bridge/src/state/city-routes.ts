@@ -1,9 +1,8 @@
 // One city's available routes: docs/findings/state/trade.md
 
 import { z } from "zod";
+import type { GameClient, StashResult } from "../game/client.js";
 import { CITY_REF, ROUTE_END } from "../schemas.js";
-import { readStash, type StashResult } from "../stash.js";
-import type { TunerClient } from "../tuner/client.js";
 
 // A city a route could go to.
 const DESTINATION = z.object({
@@ -28,6 +27,6 @@ export const CITY_ROUTES = z.object({
 
 export type CityRoutes = z.infer<typeof CITY_ROUTES>;
 
-export function readCityRoutes(client: TunerClient, playerID: number, cityID: number): Promise<StashResult<CityRoutes>> {
-	return readStash(client, `SentientSystems_GetCityRoutes(${playerID}, ${cityID})`, CITY_ROUTES, "city routes");
+export function readCityRoutes(client: GameClient, playerID: number, cityID: number): Promise<StashResult<CityRoutes>> {
+	return client.call(`SentientSystems_GetCityRoutes(${playerID}, ${cityID})`, CITY_ROUTES, "city routes");
 }

@@ -10,11 +10,11 @@ import { modelClientRunner } from "../../src/agents/runners/model-client-runner.
 import { noSpend } from "../../src/agents/spend.js";
 import { type SignalContext, turnSignal } from "../../src/agents/turn-signal.js";
 import { DEFAULT_LIMITS } from "../../src/config.js";
+import type { GameClient } from "../../src/game/client.js";
 import { NO_MODEL } from "../no-model.js";
 import type { CoreEvent } from "../../src/events.js";
 import { Logger } from "../../src/log.js";
 import { addJournalEntry } from "../../src/memory/store.js";
-import type { TunerClient } from "../../src/tuner/client.js";
 import { answerStash } from "../mcp/tools.js";
 import { playerMetrics } from "../metrics/player-metrics.js";
 import { type StreamResult, reply, replying, scripted, waitingForAbort } from "../model/mock-model.js";
@@ -24,7 +24,7 @@ import { type FakeGame, startGame } from "../tuner/fake-game.js";
 const TURN_3: CoreEvent = { type: "turn", playerId: 3, turn: 1, again: false };
 
 let game: FakeGame;
-let client: TunerClient;
+let client: GameClient;
 let root: string;
 let logger: Logger;
 

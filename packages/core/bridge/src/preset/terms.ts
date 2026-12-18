@@ -1,6 +1,6 @@
 // Terms screens: docs/findings/lua/front-end.md#terms-screens
 
-import { explainFailure } from "../errors.js";
+import { explainFailure } from "../game/client.js";
 import type { Logger } from "../log.js";
 import { type TunerClient, TunerMissingStateError } from "../tuner/client.js";
 

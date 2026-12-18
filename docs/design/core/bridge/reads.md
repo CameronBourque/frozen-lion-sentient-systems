@@ -2,11 +2,7 @@
 
 How the bridge reads the core mod's JSON: the stash reader, and the readers of the state, the choices, the trees, and placement. Part of the [bridge](README.md).
 
-- **Stash reader.** `readStash(client, call, schema, what)` in `src/stash.ts` reads JSON that the core mod keeps in its [stash](../mod/json.md#stash).
-
-  It sends `SentientSystems_Stash(<call>)` to `SentientSystemsCore_UI`, reads the piece count, sends `SentientSystems_PrintPiece(<n>)` for each piece, and joins the pieces with nothing between them. A `zod` schema checks the JSON and gives it its type.
-
-  Every failure comes back as `{ ok: false, error }`, with what went wrong: a missing core mod, a timeout, a Lua error, invalid JSON, or each field that doesn't match the schema. `what` names the JSON in the error, such as `state`.
+- **Stash reader.** `call(call, schema, what)` on the [game client](game-client.md) reads JSON that the core mod keeps in its [stash](../mod/json.md#stash), and returns every failure as `{ ok: false, error }`.
 - **State.** `readState(client, playerID)` in `src/state/state.ts` reads one player's [state](../mod/state.md) through the stash reader, with the call `SentientSystems_GetState(<playerID>)`.
 
   The schema isn't strict, so a field from a newer core mod is dropped instead of failing the whole state. Each section's schema has its own file in `src/state/`, such as `cities.ts`, to match the core mod's file for that section in `Scripts/State/`.

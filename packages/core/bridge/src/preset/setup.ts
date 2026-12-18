@@ -2,7 +2,7 @@
 
 import { once } from "node:events";
 import { setTimeout as sleep } from "node:timers/promises";
-import { explainFailure } from "../errors.js";
+import { explainFailure } from "../game/client.js";
 import type { Logger } from "../log.js";
 import type { Preset } from "../presets.js";
 import type { TunerClient } from "../tuner/client.js";
