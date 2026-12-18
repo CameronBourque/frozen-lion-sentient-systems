@@ -2,6 +2,7 @@
 
 import { FEED_LIST_NAMES, FEED_SIZE, type FeedEntry, type FeedListName, type FeedLists, type FeedPage, feedListOf, type RecordCursor } from "../../../bridge/src/control/views/feed-lists.js";
 import { type FeedRow, feedRow, feedTabs } from "../../../bridge/src/control/views/feed-rows.js";
+import { EMPTY_LIST, type FeedListState, askOlder, atBottom, withEntries, withEntry, withOlder } from "../../../bridge/src/control/views/feed-list.js";
 import type { SessionStatus } from "../../../bridge/src/control/session-store.js";
 import type { LogLevel } from "../../../bridge/src/log-levels.js";
 import type { LogRecord } from "../../../bridge/src/log.js";
@@ -62,15 +63,11 @@ function feedList(document: Document, name: FeedListName, request: BridgeRequest
 	const list = document.createElement("ol");
 	const marker = textElement(document, "li", "marker", "New records");
 	const failure = textElement(document, "li", "older-failed", "");
+	// The item drawn for each entry the list holds.
+	const items = new Map<FeedEntry, HTMLElement>();
+	let state = EMPTY_LIST;
 	let follows = true;
 	let place = 0;
-	// Oldest first, one for each item but the marker and the failure.
-	let entries: FeedEntry[] = [];
-	// The bridge keeps the newest FEED_SIZE, so fewer means all.
-	let more = false;
-	let loading = false;
-	// So a page that answers after a drop is dropped too.
-	let drops = 0;
 
 	tab.type = "button";
 	tab.className = "tab";
@@ -82,55 +79,80 @@ function feedList(document: Document, name: FeedListName, request: BridgeRequest
 		list.scrollTop = follows ? list.scrollHeight : place;
 	};
 
-	const dropPages = (): void => {
-		marker.remove();
-		failure.remove();
+	// Moves only what changed: entries leave at the top, and come at each end.
+	const draw = (next: FeedListState): void => {
+		const kept = new Set(next.entries);
 
-		while (entries.length > FEED_SIZE) {
-			entries.shift();
-			(list.firstElementChild as Element).remove();
+		for (const [entry, element] of items) {
+			if (!kept.has(entry)) {
+				element.remove();
+				items.delete(entry);
+			}
 		}
 
-		more = entries.length === FEED_SIZE;
-		loading = false;
-		drops += 1;
+		const firstKept = next.entries.findIndex((entry) => items.has(entry));
+		const older = firstKept === -1 ? next.entries : next.entries.slice(0, firstKept);
+		const newer = firstKept === -1 ? [] : next.entries.slice(firstKept).filter((entry) => !items.has(entry));
+
+		const itemOf = (entry: FeedEntry): HTMLElement => {
+			const element = item(document, entry.record);
+
+			items.set(entry, element);
+
+			return element;
+		};
+
+		list.prepend(...older.map(itemOf));
+		list.append(...newer.map(itemOf));
+
+		// The marker sits before its entry, and the failure at the top.
+		if (next.marker === undefined) {
+			marker.remove();
+		} else {
+			list.insertBefore(marker, items.get(next.entries[next.marker]) as HTMLElement);
+		}
+
+		failure.textContent = next.failure;
+
+		if (next.failure === "") {
+			failure.remove();
+		} else {
+			list.prepend(failure);
+		}
+
+		state = next;
 	};
 
-	// A failed page stops more loads until the pages drop.
+	// The list keeps the records in view where they were as a page lands above.
 	const loadOlder = async (): Promise<void> => {
-		const cursor = entries[0]?.cursor;
+		const ask = askOlder(state);
 
-		if (loading || !more || cursor === undefined) {
+		if (ask === undefined) {
 			return;
 		}
 
-		const drop = drops;
+		state = ask.state;
 
-		loading = true;
-
-		const result = await readPath<FeedPage>(request, recordsPath(name, cursor));
-
-		if (drop !== drops) {
-			return;
-		}
-
-		loading = false;
-
-		if (!result.ok) {
-			more = false;
-			failure.textContent = `Can't load older records: ${result.error}`;
-			list.prepend(failure);
-
-			return;
-		}
-
+		const result = await readPath<FeedPage>(request, recordsPath(name, ask.cursor));
+		const before = state;
+		const next = withOlder(before, ask.drop, result.ok ? { ok: true, page: result.value } : result);
 		const height = list.scrollHeight;
 
-		more = result.value.more;
-		entries = [...result.value.entries, ...entries];
-		list.prepend(...result.value.entries.map(({ record }) => item(document, record)));
-		list.scrollTop += list.scrollHeight - height;
-		place = list.scrollTop;
+		draw(next);
+
+		// A dropped page or a failure moves nothing.
+		if (next.entries !== before.entries) {
+			list.scrollTop += list.scrollHeight - height;
+			place = list.scrollTop;
+		}
+	};
+
+	const followed = (next: FeedListState): void => {
+		draw(next);
+
+		if (follows) {
+			scrollToPlace();
+		}
 	};
 
 	list.addEventListener("scroll", () => {
@@ -142,8 +164,7 @@ function feedList(document: Document, name: FeedListName, request: BridgeRequest
 		place = list.scrollTop;
 
 		if (follows) {
-			dropPages();
-			scrollToPlace();
+			followed(atBottom(state));
 		} else if (list.scrollTop < 1) {
 			void loadOlder();
 		}
@@ -154,33 +175,15 @@ function feedList(document: Document, name: FeedListName, request: BridgeRequest
 		}
 	}).observe(list);
 
-	const show = (added: FeedEntry[]): void => {
-		entries.push(...added);
-		list.append(...added.map(({ record }) => item(document, record)));
-
-		if (follows) {
-			dropPages();
-			scrollToPlace();
-		}
-	};
-
 	return {
 		name,
 		tab,
 		list,
 		replace: (replaced: FeedEntry[]): void => {
-			list.replaceChildren();
-			entries = [];
 			follows = true;
-			show(replaced);
+			followed(withEntries(state, replaced));
 		},
-		add: (entry: FeedEntry): void => {
-			if (!follows && !marker.isConnected) {
-				list.append(marker);
-			}
-
-			show([entry]);
-		},
+		add: (entry: FeedEntry): void => followed(withEntry(state, entry, follows)),
 		// Only a list that was hidden scrolls, so a scroll in progress stays.
 		setShown: (shown: boolean): void => {
 			const showsAgain = shown && list.hidden;

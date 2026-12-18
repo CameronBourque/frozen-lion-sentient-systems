@@ -15,7 +15,7 @@ What a front end shows of a feature, as data with no layout, which the console a
 - `limit-rows.ts` gives the [limit rows](limits.md#limit-rows).
 - `mcp-choice.ts` gives the MCP state and choice for the console's [**Connection help**](../console/mcp-screens.md) and the window's [MCP frame](../page/frames.md).
 - `connections.ts` gives the [**Main menu**](../page/screens.md#main-menu)'s connections.
-- `feed-lists.ts` gives the [feed's lists](../page/feed/lists.md), and `feed-rows.ts` gives the [feed view](#feed-view).
+- `feed-lists.ts` gives the [feed's lists](../page/feed/lists.md), `feed-rows.ts` gives the [feed view](#feed-view), and `feed-list.ts` gives the [feed list view](#feed-list-view).
 
 ## Setup view
 
@@ -48,6 +48,18 @@ Both **Actions** and **Notes** are at `ACTION_LEVEL` in `src/log-levels.ts`, whi
 - **Reason.** Each off list's reason names the records the log leaves out and the `logLevel` that shows them. The view's note names every list that is off, in one reason.
 - **Shown.** While the chosen list is off, the view shows **Logs**, which is never off, and the chosen list again once it is back on.
 
+## Feed list view
+
+`src/control/views/feed-list.ts` holds one list's records as a front end shows them, with the pages it reads back and the marker for new records. The front end says whether the list follows, and asks for a page when it reaches the top. The window's [feed frame](../page/feed/frame.md) draws it.
+
+- **Following.** A list that follows holds the newest 500 records. `withEntry` adds each record, and `withEntries` replaces the list on a `feed` event, which follows again.
+- **Marker.** While a list is scrolled up, it keeps every record it has, and the records that arrive go under a **New records** marker.
+- **Older pages.** `askOlder` gives the cursor of the list's oldest record, for the [page](../page/feed/pages.md#pages) before it, one page at a time. `withOlder` puts the page above the records.
+
+  A list with fewer than 500 records asks for none, because the bridge's list then holds every record of the game. Neither does a list whose oldest record has no cursor, or whose last page said no older records are left.
+- **Back at the bottom.** `atBottom` drops the loaded pages and the marker, and keeps the newest 500 records. A `feed` event drops them too. A page that answers after a drop is dropped.
+- **Failed pages.** A page that doesn't load gives the list its reason, `Can't load older records:` and the error. The list asks for no more pages until it drops its pages.
+
 ## Decisions
 
 | Decision | Reason |
@@ -62,5 +74,10 @@ Both **Actions** and **Notes** are at `ACTION_LEVEL` in `src/log-levels.ts`, whi
 | A tab turns off below its list's level, with the reason | At `info` or quieter the log holds no actions or notes, so an empty list would look like an agent that does nothing |
 | Kinds in words, and a tool that takes many actions shows the one it took | A player reads **Found city** faster than `unit_action`, and every `unit_action` would look alike |
 | The view shows **Logs** while the chosen list is off, and the chosen list after | **Logs** holds records at every level. Turning the chosen list back on returns the user to the list they picked |
+| A list scrolled up keeps every record, and drops the loaded pages at the bottom | Cutting the oldest records would take away the ones the user scrolled up to read. At the bottom the user reads the newest records, and the page's memory comes from the game's |
+| The records that arrive while scrolled up show under a marker | The user sees where the new records start, without a jump from the record they read |
+| A list asks for older pages only while it holds 500 records | A list with fewer holds the whole game, and a request would read back through the game's files to find nothing |
+| A page that answers after a drop is dropped | After a load it holds another game's records, and after a return to the bottom it would add records above the newest 500 |
+| A failed page stops the list asking until it drops its pages | A list at its top would ask again on each scroll event |
 | The setup view gives its fields in one order | The form lays them out in it and the console asks them in it, so neither keeps an order of its own that could drift |
 | A view gives data, and each front end draws it | The window lays out a form and the console asks one question at a time, so only the rules can be shared. A test of the view covers both |
