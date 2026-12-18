@@ -10,10 +10,8 @@ import { actionButton } from "./action-button.js";
 import { type BridgeRequest, call, read } from "./bridge.js";
 import { keyField } from "./key-field.js";
 import { signInField } from "./sign-in-field.js";
-import {
-	type Draft, type LoginsRead, type ModeOption, type ModelsRead, SETUP_FIELD_NAMES, type SetupView,
-	choiceOf, hasApplied, loginsInput, modelsInput, setupFields, startDraft, withEffort, withLogins, withMode, withModel, withModels, withProvider, withSignIn,
-} from "../../../bridge/src/control/views/setup.js";
+import type { Draft, LoginsRead, ModeOption, ModelsRead, SetupView } from "../../../bridge/src/control/views/setup.js";
+import { SETUP_FIELD_NAMES, choiceOf, hasApplied, loginsInput, modelsInput, setupFields, startDraft, withEffort, withLogins, withMode, withModel, withModels, withProvider, withSignIn } from "../../../bridge/src/control/views/setup.js";
 import type { RunModeOption } from "../../../bridge/src/model/setup.js";
 
 export interface SetupForm {

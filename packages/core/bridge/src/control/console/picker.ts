@@ -5,10 +5,7 @@ import type { Ask, AskText } from "../../model/menu.js";
 import type { ProviderDef } from "../../model/providers/provider.js";
 import { type RunMode, runModeLabel } from "../../model/run-modes.js";
 import { type ModelList, type SetupChoice, type SignInOption, checkSetup, setupOptions, signInOptions } from "../../model/setup.js";
-import {
-	type ChoiceField, type Draft, type LoginsRead, type ModeOption, type ModelsRead, SETUP_FIELD_NAMES, type SetupFields,
-	choiceOf, setupFields, withLogins, withMode, withModel, withProvider, withSignIn,
-} from "../views/setup.js";
+import { type ChoiceField, type Draft, type LoginsRead, type ModeOption, type ModelsRead, SETUP_FIELD_NAMES, type SetupFields, choiceOf, setupFields, withLogins, withMode, withModel, withProvider, withSignIn } from "../views/setup.js";
 
 export interface PickerIo {
 	ask: Ask;
