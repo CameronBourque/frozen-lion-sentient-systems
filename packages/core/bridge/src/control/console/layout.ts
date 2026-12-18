@@ -4,10 +4,18 @@ import { wrapLine } from "../../console-width.js";
 import { MENU_ROWS, type Render } from "../../model/menu.js";
 import { KEY_GAP, type StatusScreen } from "./console.js";
 import { HEADER_ROWS, headerRows } from "./header.js";
-import type { PaneLine } from "./pane.js";
-import { type PaneView, type ScreenRow, blankRows, lineRows, paneLabels, viewRows } from "./pane-view.js";
+import { type PaneLine, type PaneView, type ScreenRow, blankRows, lineRows, paneLabels, viewRows } from "./pane-view.js";
 
-export type PaneBody = { kind: "log"; lines: readonly PaneLine[]; view: PaneView } | { kind: "drawing"; render: Render };
+// heading sits above the lines, and labels go before the pane's own.
+export interface LogBody {
+	kind: "log";
+	heading: readonly string[];
+	labels: readonly string[];
+	lines: readonly PaneLine[];
+	view: PaneView;
+}
+
+export type PaneBody = LogBody | { kind: "drawing"; render: Render };
 
 export interface Screen extends StatusScreen {
 	body: PaneBody;
@@ -54,8 +62,10 @@ function tooSmallRows(needed: number, { columns, rows }: ScreenSize): ScreenRow[
 	return [...shown, ...blankRows(rows - shown.length)];
 }
 
+// height is the rows left for the lines, under the heading.
 interface Frame {
 	top: ScreenRow[];
+	heading: ScreenRow[];
 	bottom: ScreenRow[];
 	height: number;
 }
@@ -64,10 +74,12 @@ interface Frame {
 function frame({ summary, keys, body }: Screen, { columns, rows }: ScreenSize): Frame {
 	const top = headerRows(summary, columns);
 
-	const framed = (labels: string[]): Frame => {
+	const framed = (labels: readonly string[]): Frame => {
 		const bottom = footerRows([...keys, ...labels], columns);
+		const pane = rows - top.length - bottom.length;
+		const heading = body.kind === "log" ? plainRows(body.heading, columns).slice(0, Math.max(pane, 0)) : [];
 
-		return { top, bottom, height: rows - top.length - bottom.length };
+		return { top, heading, bottom, height: pane - heading.length };
 	};
 
 	const plain = framed([]);
@@ -76,8 +88,8 @@ function frame({ summary, keys, body }: Screen, { columns, rows }: ScreenSize): 
 		return plain;
 	}
 
-	const first = framed(paneLabels(body.lines, body.view, columns, plain.height));
-	const labelled = framed(paneLabels(body.lines, body.view, columns, first.height));
+	const first = framed([...body.labels, ...paneLabels(body.lines, body.view, columns, plain.height)]);
+	const labelled = framed([...body.labels, ...paneLabels(body.lines, body.view, columns, first.height)]);
 
 	return labelled.height > 0 ? labelled : plain;
 }
@@ -95,8 +107,8 @@ export function layoutScreen(screen: Screen, size: ScreenSize): ScreenRow[] {
 		return tooSmallRows(needed, size);
 	}
 
-	const { top, bottom, height } = frame(screen, size);
+	const { top, heading, bottom, height } = frame(screen, size);
 	const pane = body.kind === "log" ? viewRows(body.lines, body.view, columns, height) : drawingRows(body.render, columns, height);
 
-	return [...top, ...pane, ...bottom];
+	return [...top, ...heading, ...pane, ...bottom];
 }

@@ -1,8 +1,7 @@
-// Tests: docs/design/core/bridge-window/console/full-screen/log-pane.md
+// Tests: docs/design/core/bridge-window/console/full-screen/feed-pane.md
 
 import { describe, expect, test } from "vitest";
-import { FOLLOW, type PaneView, moveView, paneLabels, viewRows } from "../../../src/control/console/pane-view.js";
-import type { PaneLine } from "../../../src/control/console/pane.js";
+import { FOLLOW, type PaneLine, type PaneView, moveView, paneLabels, viewRows } from "../../../src/control/console/pane-view.js";
 
 // Numbered from first, as a pane that dropped older lines keeps them.
 const numbered = (texts: string[], first = 0): PaneLine[] => texts.map((text, index) => ({ number: first + index, text, level: "log" }));

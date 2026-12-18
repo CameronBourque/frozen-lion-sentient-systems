@@ -14,12 +14,12 @@ const DECISIONS = "Set logLevel to decisions or noisier in the config file to se
 describe("feedRow", () => {
 	test("names an action's tool in words, or its order for a tool that takes many, with its local time", () => {
 		expect(feedRow(action({ tool: "set_production", reason: "Campus first" }))).toEqual({ shape: "kind", time: CLOCK, kind: "Set production", text: "Campus first" });
-		expect(feedRow(action({ tool: "spy_mission", order: "SIPHON_FUNDS" })).kind).toBe("Siphon funds");
+		expect(feedRow(action({ tool: "spy_mission", order: "SIPHON_FUNDS" }))).toMatchObject({ kind: "Siphon funds" });
 	});
 
 	test("marks a failed action with its failure", () => {
-		expect(feedRow(action({ ok: false, failure: "The tile is blocked" })).failure).toBe("Failed: The tile is blocked");
-		expect(feedRow(action({ ok: false })).failure).toBe("Failed: no reason given");
+		expect(feedRow(action({ ok: false, failure: "The tile is blocked" }))).toMatchObject({ failure: "Failed: The tile is blocked" });
+		expect(feedRow(action({ ok: false }))).toMatchObject({ failure: "Failed: no reason given" });
 	});
 
 	test("gives each note its kind, text, and a decision's reason", () => {
@@ -39,7 +39,7 @@ describe("feedRow", () => {
 	});
 
 	test("marks a note that wasn't saved", () => {
-		expect(feedRow(note("plan", { plan: "Go.", ok: false, failure: "disk full" })).failure).toBe("Not saved: disk full");
+		expect(feedRow(note("plan", { plan: "Go.", ok: false, failure: "disk full" }))).toMatchObject({ failure: "Not saved: disk full" });
 	});
 
 	test("labels a log line's warning or error as the console does", () => {

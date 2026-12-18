@@ -17,7 +17,7 @@ The feed is the current game's newest [log records](../../../bridge/logs.md), in
   A record with no cursor empties the list too, so the files start after it. The records of a file that couldn't be written are in no file, and a page that read back past them would skip them.
 - **Events.** After the first status, `GET /events` sends the lists in one `feed` event, then each record as a `log` event, as the [control API](../../control/control-api.md) says. A load sends a `feed` event with empty lists before its own record. A page that opens again, such as from the tray, gets the lists it had.
 
-`main.ts` creates the feed right after the logger, so its lists hold the launch's first records. It holds them in the console too, which doesn't read them.
+`main.ts` creates the feed right after the logger, so its lists hold the launch's first records. The full-screen console's [feed pane](../../console/full-screen/feed-pane.md) shows them too, from the bridge's start.
 
 ## Decisions
 

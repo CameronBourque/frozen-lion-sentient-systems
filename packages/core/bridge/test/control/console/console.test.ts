@@ -1,8 +1,7 @@
 // Tests: docs/design/core/bridge-window/console/keys.md
 
 import { type Mock, describe, expect, test, vi } from "vitest";
-import { type ConsoleIo, interrupt, printLines, readConsoleKeys, showStatus } from "../../../src/control/console/console.js";
-import { createPane } from "../../../src/control/console/pane.js";
+import { type ConsoleIo, interrupt, linePrinter, readConsoleKeys, showStatus } from "../../../src/control/console/console.js";
 import { actionsFor } from "../../../src/control/actions.js";
 import type { LimitsStatus } from "../../../src/control/limits.js";
 import type { BridgeSession, RunPhase, SessionStatus } from "../../../src/control/session-store.js";
@@ -256,18 +255,14 @@ async function startReading(io: ReturnType<typeof fakeIo>): Promise<{ reading: P
 	return { reading };
 }
 
-describe("printLines", () => {
-	test("prints each new line of the pane at its level until it stops", () => {
-		const pane = createPane();
+describe("linePrinter", () => {
+	test("prints each line at its level until it stops", () => {
 		const print = vi.fn();
+		const printer = linePrinter(print);
 
-		pane.add("before");
-
-		const stop = printLines(pane, print);
-
-		pane.add("seen", "warn");
-		stop();
-		pane.add("unseen");
+		printer.print("seen", "warn");
+		printer.stop();
+		printer.print("unseen");
 
 		expect(print).toHaveBeenCalledExactlyOnceWith("seen", "warn");
 	});

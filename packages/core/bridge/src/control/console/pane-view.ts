@@ -1,8 +1,15 @@
-// Log pane: docs/design/core/bridge-window/console/full-screen/log-pane.md
+// Log pane: docs/design/core/bridge-window/console/full-screen/feed-pane.md
 
+import type { ConsoleLevel } from "../../console-output.js";
 import { wrapLine } from "../../console-width.js";
 import { countText } from "../../model/menu.js";
-import type { PaneLine } from "./pane.js";
+
+// number grows with each line, so it names one line as old ones drop.
+export interface PaneLine {
+	number: number;
+	text: string;
+	level: ConsoleLevel;
+}
 
 export type ScreenRow = Pick<PaneLine, "text" | "level">;
 

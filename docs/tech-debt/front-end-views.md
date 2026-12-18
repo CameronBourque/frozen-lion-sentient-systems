@@ -9,7 +9,7 @@ This debt blocks no phase or step. It builds on the [commands](../design/core/br
 - `packages/core/bridge/src/control/views/` holds the views that both front ends draw, such as the status summary and the limit rows, as [views.md](../design/core/bridge-window/control/views.md#shared-views) lists.
 - The setup's rules live in the [setup view](../design/core/bridge-window/control/views.md#setup-view), `packages/core/bridge/src/control/views/setup.ts`. The window draws its fields as a form in `packages/core/app/ui/src/setup-form.ts`, and the console's picker in `packages/core/bridge/src/control/console/picker.ts` asks them one at a time.
 - The window's feed has tabs for actions, notes, and logs, and pages back through older records with `GET /records`, as [design/core/bridge-window/page/feed/README.md](../design/core/bridge-window/page/feed/README.md) says.
-- The full-screen console's pane shows the newest 1000 log lines, with no tabs and no older records, as [design/core/bridge-window/console/full-screen/log-pane.md](../design/core/bridge-window/console/full-screen/log-pane.md) says.
+- The full-screen console's pane shows the feed's lists, with Tab to switch them, and no older records yet, as [design/core/bridge-window/console/full-screen/feed-pane.md](../design/core/bridge-window/console/full-screen/feed-pane.md) says.
 
 ## Proposal
 

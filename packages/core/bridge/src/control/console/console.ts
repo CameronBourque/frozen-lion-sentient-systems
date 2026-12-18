@@ -7,7 +7,6 @@ import type { SetupChoice } from "../../model/setup.js";
 import { openLimits } from "./limits-menu.js";
 import type { MainMenuOutcome } from "./main-menu.js";
 import type { ConnectionHelpOutcome } from "./mcp-screen.js";
-import type { ConsolePane } from "./pane.js";
 import type { PickOutcome } from "./pick-setup.js";
 import type { ActionName } from "../actions.js";
 import type { CommandInput, CommandName } from "../commands/list.js";
@@ -223,9 +222,20 @@ export function showStatus(control: Pick<Control, "onStatus" | "status">, print:
 	return { show: () => printStatus(control.status()), stop };
 }
 
-// Through the console output, so a menu holds the lines.
-export function printLines(pane: Pick<ConsolePane, "onLine">, print: ConsoleOutput["print"]): () => void {
-	return pane.onLine(({ text, level }) => print(text, level));
+// Prints through the console output, so a menu holds the lines.
+export function linePrinter(print: ConsoleOutput["print"]): { print: ConsoleOutput["print"]; stop: () => void } {
+	let printing = true;
+
+	return {
+		print: (text, level) => {
+			if (printing) {
+				print(text, level);
+			}
+		},
+		stop: () => {
+			printing = false;
+		},
+	};
 }
 
 type ScreenStep = "asked" | "keys";

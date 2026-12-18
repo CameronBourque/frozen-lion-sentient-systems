@@ -36,7 +36,7 @@ It numbered the pane's lines and laid out the pane from a view that follows the 
 
 Rows at the pane's edges count the lines above and below it, up to `999+`. The footer labels the scroll keys, Home, and End only while each acts.
 
-- The view, the scroll keys, the count rows, and the key labels are in [design/core/bridge-window/console/full-screen/log-pane.md](../../../design/core/bridge-window/console/full-screen/log-pane.md). The scroll keys outside the key table are in [design/core/bridge-window/console/keys.md](../../../design/core/bridge-window/console/keys.md#status-line-and-keys).
+- The view, the scroll keys, the count rows, and the key labels are in [design/core/bridge-window/console/full-screen/feed-pane.md](../../../design/core/bridge-window/console/full-screen/feed-pane.md). The scroll keys outside the key table are in [design/core/bridge-window/console/keys.md](../../../design/core/bridge-window/console/keys.md#status-line-and-keys).
 - The full-screen design passed the length limit, and became the [design/core/bridge-window/console/full-screen/](../../../design/core/bridge-window/console/full-screen/README.md) folder.
 - On 2026-12-15, in a running game, PgUp held the pane still while turns played, and End followed the newest line again. The key labels came after that check, and no running game has shown them yet.
 

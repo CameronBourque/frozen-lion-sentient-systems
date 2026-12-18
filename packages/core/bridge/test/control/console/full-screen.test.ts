@@ -4,7 +4,10 @@ import fs from "node:fs";
 import { describe, expect, test, vi } from "vitest";
 import { openFullScreen, processScreenOutput } from "../../../src/control/console/full-screen.js";
 import { HEADER_ROWS } from "../../../src/control/console/header.js";
-import { createPane } from "../../../src/control/console/pane.js";
+import type { FeedPane, PaneChange } from "../../../src/control/console/feed-pane.js";
+import type { PaneLine } from "../../../src/control/console/pane-view.js";
+import type { FeedListName } from "../../../src/control/views/feed-lists.js";
+import type { ConsoleLevel } from "../../../src/console-output.js";
 import type { SessionStatus } from "../../../src/control/session-store.js";
 import { MENU_ROWS, askMenu } from "../../../src/model/menu.js";
 import { fakeTerminal } from "../../model/fake-terminal.js";
@@ -12,16 +15,48 @@ import { sessionStatus } from "../session-status.js";
 
 const ROW = "Sentient Systems   model-a   running   turn 42   0 turns   0 tokens";
 const LINE_HEADER = ["Sentient Systems   model-a   running   turn 42", "Session spend: 0 tokens"];
-const KEYS = "[x] Stop   [space] Pause   [l] Limits   [q] Quit";
+const STATUS_KEYS = "[x] Stop   [space] Pause   [l] Limits   [q] Quit";
+const KEYS = `${STATUS_KEYS}   [tab] Lists`;
+const TABS = "[Actions]  Notes  Logs";
 // The header with both links down, a pane that just fits a menu, the footer.
 const ROWS = HEADER_ROWS + MENU_ROWS + 1;
-// The pane's rows while both links answer.
-const PANE = ROWS - 2;
+// The rows of lines with both links up, under the header and the tabs.
+const PANE = ROWS - 3;
 
 const blank = (count: number): string[] => Array<string>(count).fill("");
 
+// add puts a line in Actions, the list the screen opens on, by default.
+function fakePane() {
+	const lists: Record<FeedListName, PaneLine[]> = { actions: [], notes: [], logs: [] };
+	const listeners = new Set<(change: PaneChange) => void>();
+	let added = 0;
+	const tell = (change: PaneChange): void => listeners.forEach((listener) => listener(change));
+
+	const pane: FeedPane & { add: (text: string, level?: ConsoleLevel, list?: FeedListName) => void; replace: () => void } = {
+		lines: (list) => lists[list],
+		onChange: (listener) => {
+			listeners.add(listener);
+
+			return () => listeners.delete(listener);
+		},
+		add: (text, level = "log", list = "actions") => {
+			lists[list].push({ number: added, text, level });
+			added += 1;
+			tell("added");
+		},
+		replace: () => {
+			lists.actions = [];
+			lists.notes = [];
+			lists.logs = [];
+			tell("replaced");
+		},
+	};
+
+	return pane;
+}
+
 function opening(lines: string[] = [], height = ROWS) {
-	const pane = createPane();
+	const pane = fakePane();
 	const written: string[] = [];
 	const atExit: string[] = [];
 	let status = sessionStatus();
@@ -93,7 +128,7 @@ describe("openFullScreen", () => {
 		const { written, rows } = opened(["one", "two"]);
 
 		expect(written[0]).toBe("\x1b[?1049h\x1b[?25l");
-		expect(rows()).toEqual([ROW, ...blank(PANE - 2), "one", "two", KEYS]);
+		expect(rows()).toEqual([ROW, TABS, ...blank(PANE - 2), "one", "two", KEYS]);
 	});
 
 	test("writes each row at its own row, from the top", () => {
@@ -108,7 +143,7 @@ describe("openFullScreen", () => {
 
 		pane.add("three");
 
-		expect(rows()).toEqual([ROW, ...blank(PANE - 3), "one", "two", "three", KEYS]);
+		expect(rows()).toEqual([ROW, TABS, ...blank(PANE - 3), "one", "two", "three", KEYS]);
 	});
 
 	test("draws again on each status change", () => {
@@ -125,7 +160,7 @@ describe("openFullScreen", () => {
 
 		change({ game: "disconnected" });
 
-		expect(rows()).toEqual([ROW, "\x1b[33mCan't reach the game. The bridge connects again once the game is running.\x1b[39m", ...blank(PANE - 2), "one", KEYS]);
+		expect(rows()).toEqual([ROW, "\x1b[33mCan't reach the game. The bridge connects again once the game is running.\x1b[39m", TABS, ...blank(PANE - 2), "one", KEYS]);
 	});
 
 	test("colours warnings and errors, and leaves other lines as they are", () => {
@@ -146,7 +181,7 @@ describe("openFullScreen", () => {
 
 		drawing.close();
 		screen.showLog();
-		expect(rows()).toEqual([ROW, ...blank(PANE - 1), "one", KEYS]);
+		expect(rows()).toEqual([ROW, TABS, ...blank(PANE - 1), "one", KEYS]);
 	});
 
 	test("keeps a closed question in the pane until the next one draws, while lines and status changes come", () => {
@@ -173,6 +208,15 @@ describe("openFullScreen", () => {
 		expect(rows()[1]).toBe("Limits");
 	});
 
+	test("shows an open question that hasn't drawn yet as an empty pane on showLog", () => {
+		const { screen, rows } = opened(["one"]);
+
+		screen.drawing();
+		screen.showLog();
+
+		expect(rows()).toEqual([ROW, ...blank(ROWS - 1)]);
+	});
+
 	test("shows the newest of the open drawings, and the one under it once it closes", () => {
 		const { screen, rows } = opened();
 		const under = screen.drawing();
@@ -190,7 +234,7 @@ describe("openFullScreen", () => {
 		const { pane, resize, rows } = opened(["one"]);
 
 		resize(ROWS + 2);
-		expect(rows()).toEqual([ROW, ...blank(PANE + 1), "one", KEYS]);
+		expect(rows()).toEqual([ROW, TABS, ...blank(PANE + 1), "one", KEYS]);
 
 		resize(ROWS - 1);
 		expect(rows()[0]).toContain("The terminal is too small");
@@ -198,7 +242,7 @@ describe("openFullScreen", () => {
 
 		resize(ROWS);
 		pane.add("two");
-		expect(rows()).toEqual([ROW, ...blank(PANE - 2), "one", "two", KEYS]);
+		expect(rows()).toEqual([ROW, TABS, ...blank(PANE - 2), "one", "two", KEYS]);
 	});
 
 	test("fills the pane with a long menu at each size, and pages by the window that shows", async () => {
@@ -219,29 +263,79 @@ describe("openFullScreen", () => {
 		expect(await answer).toBe(window + 4);
 	});
 
-	test("takes PgUp, PgDn, Home, and End, and no other key", () => {
+	test("takes Tab, PgUp, PgDn, Home, and End, and no other key", () => {
 		const { screen } = opened();
 
-		expect(["pageup", "pagedown", "home", "end"].map((name) => typeof screen.paneKey(name))).toEqual(Array<string>(4).fill("function"));
+		expect(["tab", "pageup", "pagedown", "home", "end"].map((name) => typeof screen.paneKey(name))).toEqual(Array<string>(5).fill("function"));
 		expect(screen.paneKey("q")).toBeUndefined();
 	});
 
 	test("PgUp holds the lines still as new ones come, with the scroll label after the keys and the counts at the pane's edges, and End follows again", () => {
 		const lines = Array.from({ length: 20 }, (_, index) => `${index}`);
 		const { screen, pane, rows } = opened(lines);
-		// The pane's rows, between the header's row and the footer's two rows.
-		const paneRows = (): string[] => rows().slice(1, -2);
+		// The rows of lines, between the tabs and the footer's two rows.
+		const paneRows = (): string[] => rows().slice(2, -2);
 
-		expect(rows().slice(-2)).toEqual([`${KEYS}   [pgup/pgdn] Scroll`, "[home] Oldest"]);
-		expect(paneRows()).toEqual(["↑ 12 lines above", ...lines.slice(12)]);
+		expect(rows().slice(-2)).toEqual([KEYS, "[pgup/pgdn] Scroll   [home] Oldest"]);
+		expect(paneRows()).toEqual(["↑ 13 lines above", ...lines.slice(13)]);
 
 		screen.paneKey("pageup")?.();
 		pane.add("new");
-		expect(paneRows()).toEqual(["↑ 5 lines above", ...lines.slice(5, 12), "↓ 9 lines below"]);
-		expect(rows().at(-1)).toBe("[home] Oldest   [end] Newest");
+		expect(paneRows()).toEqual(["↑ 7 lines above", ...lines.slice(7, 13), "↓ 8 lines below"]);
+		expect(rows().at(-1)).toBe("[pgup/pgdn] Scroll   [home] Oldest   [end] Newest");
 
 		screen.paneKey("end")?.();
 		expect(paneRows().at(-1)).toBe("new");
+	});
+
+	test("opens on Actions, and Tab shows the next list, each with its own view", () => {
+		const lines = Array.from({ length: 20 }, (_, index) => `${index}`);
+		const { screen, pane, rows } = opened(lines);
+
+		pane.add("Turn 3", "log", "logs");
+		screen.paneKey("home")?.();
+		screen.paneKey("tab")?.();
+		expect(rows()[1]).toBe("Actions  [Notes]  Logs");
+		expect(rows().slice(2, -1)).toEqual(blank(PANE));
+
+		screen.paneKey("tab")?.();
+		expect(rows().slice(1, 2)).toEqual(["Actions  Notes  [Logs]"]);
+		expect(rows().at(-2)).toBe("Turn 3");
+
+		screen.paneKey("tab")?.();
+		expect(rows()[1]).toBe(TABS);
+		expect(rows()[2]).toBe("0");
+	});
+
+	test("marks the lists the log leaves out, says why, shows Logs, and Tab passes them", () => {
+		const { screen, pane, change, rows } = opened(["Done"]);
+
+		pane.add("Turn 3", "log", "logs");
+		change({ logLevel: "info" });
+		expect(rows().slice(1, 4)).toEqual([
+			"Actions (off)  Notes (off)  [Logs]",
+			"The log level is info, which leaves out agent actions and the agent's notes. Set",
+			// The terminal wraps by characters, so a space starts it.
+			" logLevel to decisions or noisier in the config file to see them.",
+		]);
+		expect(rows().at(-1)).toBe(STATUS_KEYS);
+
+		screen.paneKey("tab")?.();
+		expect(rows()[1]).toBe("Actions (off)  Notes (off)  [Logs]");
+
+		// The chosen list shows again once it is back on.
+		change({ logLevel: "decisions" });
+		expect(rows()[1]).toBe(TABS);
+	});
+
+	test("follows the newest line of each list again after a load replaces the lists", () => {
+		const lines = Array.from({ length: 20 }, (_, index) => `${index}`);
+		const { screen, pane, rows } = opened(lines);
+
+		screen.paneKey("home")?.();
+		pane.replace();
+		lines.forEach((text) => pane.add(text));
+		expect(rows().at(-3)).toBe("19");
 	});
 
 	test("keeps the lines' view under a question's drawing", () => {
@@ -256,7 +350,7 @@ describe("openFullScreen", () => {
 
 		drawing.close();
 		screen.showLog();
-		expect(rows()[1]).toBe("0");
+		expect(rows()[2]).toBe("0");
 	});
 
 	test("moves nothing while the terminal is too small for the pane", () => {
@@ -266,7 +360,7 @@ describe("openFullScreen", () => {
 		resize(ROWS - 1);
 		screen.paneKey("home")?.();
 		resize(ROWS);
-		expect(rows()[1]).toBe("↑ 12 lines above");
+		expect(rows()[2]).toBe("↑ 13 lines above");
 	});
 
 	test("leaves the screen once, at once, and draws nothing after", () => {

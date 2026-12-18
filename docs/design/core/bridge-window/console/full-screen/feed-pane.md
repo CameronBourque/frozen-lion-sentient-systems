@@ -1,12 +1,28 @@
-# Full-screen log pane
+# Full-screen feed pane
 
-How the full-screen console's pane shows the log lines, scrolls back through them, and counts the lines out of sight. Part of the [full-screen console](README.md).
+How the full-screen console's pane shows the [feed's lists](../../page/feed/lists.md), switches between them, scrolls back through them, and counts the lines out of sight. Part of the [full-screen console](README.md).
+
+## Lists
+
+`createFeedPane` in `src/control/console/feed-pane.ts` takes the lists the [feed](../../page/feed/lists.md#feed) holds as the full screen opens, then each record the feed adds. So the pane shows the records from the bridge's start, as the window does, and the line console prints them until then.
+
+- **Lines.** Each record is one line of the row that the [feed view](../../control/views.md#feed-view) gives it: the local time, then the kind and the text, or a warning's or an error's word and the message, as the line console prints it. A detail and a failure go under the text on lines of their own, indented.
+- **Colour.** A warning shows in the warning colour, and an error, a failed action, and a note that wasn't saved in the error colour.
+- **Numbers.** The pane numbers each line as it adds it, from the bridge's start, so a number names the same line after older ones drop.
+- **Size.** Each list keeps the feed's newest 500 records. The [log file](../../../bridge/logs.md) keeps every line.
+- **Loads.** A load's `feed` event replaces the lists, and each list's view follows again.
+
+## Tabs
+
+The pane's top row names the lists in the feed's order, with the shown one in brackets, such as `[Actions]  Notes  Logs`. It opens on **Actions**, as the window does.
+
+- **Tab.** Tab shows the next list that is on, and comes back to the first after the last. The footer labels it `[tab] Lists` while more than one list is on.
+- **Off.** The feed view says which lists are off and why. An off list reads `(off)` after its name, and the view's note shows under the row, while it shows **Logs**. Tab passes an off list, and the chosen list shows again once it is back on.
+- **Views.** Each list keeps its own view, as each of the window's tabs keeps its place, so Tab back to a list scrolled up finds it where it was.
 
 ## View
 
-The pane keeps the newest 1000 log lines in memory. The [log file](../../../bridge/logs.md) keeps every line, so the pane drops the oldest ones. It numbers each line as it adds it, from the bridge's start, so a number names the same line after older ones drop.
-
-The full screen keeps a view of the pane, since the line console leaves the scrolling to the terminal. `layoutScreen` lays out the pane from the view, which either follows or is scrolled up:
+The full screen keeps a view of each list, since the line console leaves the scrolling to the terminal. `layoutScreen` lays out the shown list under the tab row from its view, which either follows or is scrolled up:
 
 - **Following.** The pane shows the newest rows, and each new line moves them up.
 - **Scrolled up.** The view holds the number of the line at the pane's bottom, and how many of that line's rows lie below the pane. New lines don't move it, and a resize wraps the lines again around the same line.
@@ -20,7 +36,7 @@ The key reader passes PgUp, PgDn, Home, and End to the pane, as [keys.md](../key
 
 A view that reaches the newest row follows again, so a scrolled-up view always has rows below it. When the lines fit in the pane, the keys leave it following.
 
-When the pane drops the line a view holds, the view holds the oldest line it keeps.
+When the list drops the line a view holds, the view holds the oldest line it keeps.
 
 A row at the pane's top counts the lines above it, such as `↑ 340 lines above`, and a row at its bottom counts the lines below, such as `↓ 12 lines below`. Each count stops at 999, and reads `999+` past it. A menu's more markers share the text.
 
@@ -28,6 +44,7 @@ A count row covers the pane's top or bottom row, and shows only when there are l
 
 The footer adds a label for each of the pane's keys after the status's keys, only while the keys act, as the key table's labels do:
 
+- `[tab] Lists` first, while more than one list is on,
 - `[pgup/pgdn] Scroll` while the lines take more rows than the pane has without the labels, since lines that fit there need no scrolling,
 - `[home] Oldest` while rows are above the pane,
 - `[end] Newest` while rows are below it.
@@ -40,8 +57,12 @@ A menu's footer shows no keys, so the size check leaves the labels out. While th
 
 | Decision | Reason |
 | --- | --- |
+| The pane shows the feed's lists, not a store of its own | The console and the window then show the same records, split and worded alike, and the console gets the window's lists with no second store of lines |
+| The pane opens on **Actions** | The window opens there too, and the actions are what a player watches the agent for |
+| Tab switches the list, and each list keeps its own view | Tab is free in the key table, and one key that cycles fits three lists without a letter each, where `l` is already **Limits**. A view per list matches the window's tabs |
+| A failed action or note shows in the error colour as a whole | A pane line has one colour, and the failure is what the player scans for |
 | A scrolled-up view holds a line's number, not its place in the pane | A full pane drops its oldest line on each new one, so a place in the kept lines would move the view by a line on each new line |
-| The view is the full screen's, not the pane's | The line console prints each line once, and the terminal scrolls it. A view in the pane would be state that the line console never reads |
+| The views are the full screen's, not the pane's | The line console prints each line once, and the terminal scrolls it. A view in the pane would be state that the line console never reads |
 | A count row covers an edge row, and the rows under it stay where they are | Whether a count shows depends on the rows the pane shows. A pane that shrank for a count row would move those rows, and could change the count |
 | The keys scroll by rows, and the count rows count lines | A long line wraps onto many rows, so a page of lines could pass the pane's height. Rows change with each resize, and a line is what the log file holds |
 | A view that reaches the newest row follows again | A view held at the bottom would show no lines below and still not follow, which looks like following until the next line |

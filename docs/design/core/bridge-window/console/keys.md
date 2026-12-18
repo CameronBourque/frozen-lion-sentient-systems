@@ -46,7 +46,7 @@ Only `s` waits for its command's `done`, so no key is read before the start asks
 - `q` stops the run and exits, for `quit`,
 - Enter prints the status lines. It is the line console's own key, with no action, and the table marks it so the full screen leaves it out.
 
-PgUp, PgDn, Home, and End aren't in the table. They scroll the full screen's [log pane](full-screen/log-pane.md), which takes them before the table does, so the line console has no scroll keys.
+Tab, PgUp, PgDn, Home, and End aren't in the table. Tab switches the list in the full screen's [feed pane](full-screen/feed-pane.md), and the others scroll it. The pane takes them before the table does, so the line console has none of them.
 
 In a `ready` session with the built-in agent and a setup applied, the key line in each phase is:
 
@@ -72,9 +72,9 @@ Once the console reads keys, [raw mode](../../picker/terminal-menus.md#raw-mode)
 The focus passes from one key reader to the next, and only one reads at a time. `readKeys` in `src/model/menu.ts` reads until its reader returns a result, so the reader that waits has every key:
 
 - **Screen.** Before each read, `readConsoleKeys` asks the **Main menu** with no connection, and the picker with the built-in agent and no setup, as the console's [screens](README.md#screens) say. Each reads the keys with its own `readKeys` until it is answered.
-- **Console.** `readConsoleKeys` reads while no question asks. The full screen's [log pane](full-screen/log-pane.md) takes PgUp, PgDn, Home, and End first, and the key table takes the rest.
+- **Console.** `readConsoleKeys` reads while no question asks. The full screen's [feed pane](full-screen/feed-pane.md) takes Tab, PgUp, PgDn, Home, and End first, and the key table takes the rest.
 - **Question.** `s`, `e`, and `l` wait for their call, so the console stops reading while the call runs. Each menu and text question that the call asks reads the keys with its own `readKeys` until it is answered.
-- **Back.** Once the call ends, the console reads again. Before each read, the full screen's pane goes back to the log lines.
+- **Back.** Once the call ends, the console reads again. Before each read, the full screen's pane goes back to the feed's lists.
 
 ## Decisions
 

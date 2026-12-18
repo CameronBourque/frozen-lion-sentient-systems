@@ -35,7 +35,7 @@ Each field says whether it shows. A choice field also gives its options, its val
 
 ## Feed view
 
-`feedRow` in `src/control/views/feed-rows.ts` gives what a feed record shows, by the list that `feedListOf` puts it in, with its local time. The window's [feed frame](../page/feed/frame.md) draws each row as an item.
+`feedRow` in `src/control/views/feed-rows.ts` gives what a feed record shows, by the list that `feedListOf` puts it in, with its local time. The window's [feed frame](../page/feed/frame.md) draws each row as an item, and the full-screen console's [feed pane](../console/full-screen/feed-pane.md) as a line.
 
 - **Actions.** The kind and the reason. The kind is the action's `order`, or else its tool, in words: **Found city** for `unit_action`'s `found_city`, **End turn** for `end_turn`. A failed action has its failure, after **Failed**.
 - **Notes.** The kind and the text: **Plan** and the plan, **Journal** and the entry, **Decision** with its id, the decision, and its reason as the detail, after **Because**, and **Result of** the decision's id, and the result. A note that wasn't saved has its failure, after **Not saved**.

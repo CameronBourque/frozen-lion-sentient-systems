@@ -7,7 +7,7 @@ How the full-screen console lays out its rows, measures each character, and puts
 `layoutScreen` in `src/control/console/layout.ts` lays out the rows from the screen and the terminal's size, so the tests check the rows with no terminal:
 
 - It gives exactly one row for each of the terminal's rows, so each draw covers the whole screen.
-- The pane shows the log lines from its [view](log-pane.md), from its bottom, with blank rows above when there are too few. A question's drawing renders at the pane's height instead, from the pane's top, and is cut at its bottom when its lines wrap onto more rows.
+- The pane shows the [feed pane](feed-pane.md)'s tab row at its top, then the shown list's lines from its bottom, with blank rows above when there are too few. A question's drawing renders at the pane's height instead, from the pane's top, and is cut at its bottom when its lines wrap onto more rows.
 - The footer packs the keys into rows and breaks only between keys, so a narrow terminal gives it more rows and hides no key. A key wider than a row wraps on its own.
 - When the pane has fewer rows than the line console gives a menu, `MENU_ROWS` in `src/model/menu.ts`, the rows show a warning that asks for a larger terminal in place of the layout. It names the rows the terminal needs at its width, since a narrow terminal wraps the footer onto more rows.
 - The size check counts the [header](#header) with every link down, so a link that goes down never brings up the warning. While a link answers, the pane gets its row.
