@@ -2,11 +2,12 @@
 
 import type { SessionStatus } from "../../../bridge/src/control/session-store.js";
 import { connect, quitApp } from "./bridge.js";
+import { showBridgeLine } from "./bridge-line.js";
 import { connectionFrame } from "./connection-frame.js";
-import { readEvents } from "./events.js";
 import { showFeed } from "./feed.js";
 import { showHeader } from "./header.js";
 import { limitsFrame } from "./limits-frame.js";
+import { keepLink } from "./link.js";
 import { showMainMenu } from "./main-menu.js";
 import { mcpFrame } from "./mcp-frame.js";
 import { showRunButtons } from "./run-buttons.js";
@@ -26,7 +27,7 @@ function pageElement(id: string): HTMLElement {
 }
 
 // The views draw once the bridge is found, since their buttons post to it.
-const { request } = await connect();
+const { request, findAgain } = await connect();
 const runScreen = pageElement("run-screen");
 // MCP shares the run's screen, so the feed is drawn once.
 const setScreen = showScreens({ none: pageElement("main-menu"), agent: runScreen, mcp: runScreen });
@@ -52,12 +53,17 @@ const statusViews: ((status: SessionStatus) => void)[] = [
 	feed.setStatus,
 ];
 
-for await (const event of readEvents(await request("/events"))) {
-	if (event.type === "status") {
-		statusViews.forEach((setStatus) => setStatus(event.status));
-	} else if (event.type === "feed") {
-		feed.replace(event);
-	} else {
-		feed.add(event);
-	}
-}
+await keepLink({
+	request,
+	findAgain,
+	setLost: showBridgeLine(pageElement("bridge-line")),
+	onEvent: (event) => {
+		if (event.type === "status") {
+			statusViews.forEach((setStatus) => setStatus(event.status));
+		} else if (event.type === "feed") {
+			feed.replace(event);
+		} else {
+			feed.add(event);
+		}
+	},
+});

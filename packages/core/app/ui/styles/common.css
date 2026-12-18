@@ -20,6 +20,13 @@ body {
 	color: var(--text);
 }
 
+/* Over every screen, in the warning color of the header's link line. */
+#bridge-line {
+	margin: 0;
+	padding: 8px 16px;
+	color: var(--gold);
+}
+
 /* Each screen fills the window under the last, and only one shows. */
 .screen {
 	display: flex;
