@@ -4,7 +4,6 @@ import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { sendAction } from "../actions/actions.js";
 import { unitAction, type UnitOrder } from "../actions/units.js";
-import { luaCall } from "../lua.js";
 import { optionalTile, registerAction } from "./action.js";
 import type { ToolContext } from "./context.js";
 
@@ -85,7 +84,7 @@ export function registerUnitTools(server: McpServer, context: ToolContext): void
 		unitID: UNIT_ID,
 		x: z.int(),
 		y: z.int(),
-	}), (playerID, { unitID, x, y }) => sendAction(client, luaCall("SentientSystems_MoveUnit", playerID, unitID, x, y)));
+	}), (playerID, { unitID, x, y }) => sendAction(client, "SentientSystems_MoveUnit", [playerID, unitID, x, y]));
 	registerAction(server, context, "unit_action", UNIT_ACTION, z.object({
 		unitID: UNIT_ID,
 		action: z.enum(ACTIONS),
@@ -110,5 +109,5 @@ export function registerUnitTools(server: McpServer, context: ToolContext): void
 		unitID: UNIT_ID.describe("The trader's id, from tradeRoutes."),
 		owner: z.int().describe("The destination city's owner."),
 		cityID: z.int().describe("The destination city's id."),
-	}), (playerID, { unitID, owner, cityID }) => sendAction(client, luaCall("SentientSystems_TradeRoute", playerID, unitID, owner, cityID)));
+	}), (playerID, { unitID, owner, cityID }) => sendAction(client, "SentientSystems_TradeRoute", [playerID, unitID, owner, cityID]));
 }

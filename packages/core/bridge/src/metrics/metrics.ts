@@ -26,5 +26,5 @@ export const METRICS = z.object({
 export type Metrics = z.infer<typeof METRICS>;
 
 export function readMetrics(client: GameClient): Promise<StashResult<Metrics>> {
-	return client.call("SentientSystems_GetMetrics()", METRICS, "metrics");
+	return client.call("SentientSystems_GetMetrics", [], METRICS, "metrics");
 }

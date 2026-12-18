@@ -21,5 +21,5 @@ export const GREAT_WORK_MOVES = z.object({
 export type GreatWorkMoves = z.infer<typeof GREAT_WORK_MOVES>;
 
 export function readGreatWorkMoves(client: GameClient, playerID: number, workIndex: number): Promise<StashResult<GreatWorkMoves>> {
-	return client.call(`SentientSystems_GetGreatWorkMoves(${playerID}, ${workIndex})`, GREAT_WORK_MOVES, "great work moves");
+	return client.call("SentientSystems_GetGreatWorkMoves", [playerID, workIndex], GREAT_WORK_MOVES, "great work moves");
 }

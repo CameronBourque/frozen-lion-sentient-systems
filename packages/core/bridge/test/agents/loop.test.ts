@@ -17,7 +17,6 @@ import { type Cache, USAGE_LIMIT_CODE } from "../../src/model/client.js";
 import { Logger } from "../../src/log.js";
 import { LOG_EVENTS, type LogEventFields } from "../../src/log-events.js";
 import { addJournalEntry } from "../../src/memory/store.js";
-import { TunerTimeoutError } from "../../src/tuner/client.js";
 import { answerStash } from "../mcp/tools.js";
 import { playerMetrics } from "../metrics/player-metrics.js";
 import { type Content, type StreamResult, reply, scripted, stream, waitingForAbort } from "../model/mock-model.js";
@@ -736,10 +735,9 @@ test("a game load while the state is read cancels the turn before the model is c
 
 test("a call the silent game doesn't answer waits for the game, and a load during the wait cancels the turn", async () => {
 	const controller = new AbortController();
-	const lines = client.lines.bind(client);
 
 	// The game stops answering after the end turn.
-	vi.spyOn(client, "lines").mockImplementation((lua) => (lua === "return" ? Promise.reject(new TunerTimeoutError("No reply from the tuner in 100 ms")) : lines(lua)));
+	vi.spyOn(client, "answers").mockResolvedValue(false);
 	vi.spyOn(logger, "info").mockImplementation((event) => {
 		if (event === "game_silent") {
 			controller.abort();
@@ -756,19 +754,9 @@ test("a call the silent game doesn't answer waits for the game, and a load durin
 
 test("a failed call waits for the game, and the turn goes on once it answers", async () => {
 	const info = vi.spyOn(logger, "info");
-	const lines = client.lines.bind(client);
-	let silences = 0;
 
 	// The first check after the blocked end turn gets no answer.
-	vi.spyOn(client, "lines").mockImplementation((lua) => {
-		if (lua === "return" && silences === 0) {
-			silences += 1;
-
-			return Promise.reject(new TunerTimeoutError("No reply from the tuner in 100 ms"));
-		}
-
-		return lines(lua);
-	});
+	vi.spyOn(client, "answers").mockResolvedValueOnce(false);
 
 	const model = scripted([reply([endTurn("call-1", false)]), reply([endTurn("call-2", true)])]);
 

@@ -65,5 +65,5 @@ export function modelState(state: State): ModelState {
 }
 
 export function readState(client: GameClient, playerID: number): Promise<StashResult<State>> {
-	return client.call(`SentientSystems_GetState(${playerID})`, STATE, "state");
+	return client.call("SentientSystems_GetState", [playerID], STATE, "state");
 }

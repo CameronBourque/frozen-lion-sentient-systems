@@ -71,7 +71,7 @@ export async function describeChanges(
 		await listener.wait(watch.token, waits.eventMs);
 	}
 
-	const changed = await client.call(`SentientSystems_GetChanged(${watch.token})`, CHANGED, "action changes");
+	const changed = await client.call("SentientSystems_GetChanged", [watch.token], CHANGED, "action changes");
 
 	if (!changed.ok) {
 		logger.warn("action_changes_failed", `Can't read what ${tool} changed, so it returns that the game took the request: ${changed.error}`, { tool, token: watch.token, reason: changed.error });

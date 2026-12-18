@@ -41,9 +41,9 @@ describe("call", () => {
 	}
 
 	test("gives two reads started together each their own JSON", async () => {
-		keepOneStash({ "GetA()": "{\"name\":\"A\"}", "GetB()": "{\"name\":\"B\"}" });
+		keepOneStash({ "GetA(1, \"x\")": "{\"name\":\"A\"}", "GetB()": "{\"name\":\"B\"}" });
 
-		const [a, b] = await Promise.all([client.call("GetA()", SCHEMA, "a"), client.call("GetB()", SCHEMA, "b")]);
+		const [a, b] = await Promise.all([client.call("GetA", [1, "x"], SCHEMA, "a"), client.call("GetB", [], SCHEMA, "b")]);
 
 		expect(a).toEqual({ ok: true, value: { name: "A" }, bytes: 12 });
 		expect(b).toEqual({ ok: true, value: { name: "B" }, bytes: 12 });
@@ -52,7 +52,7 @@ describe("call", () => {
 	test("runs the next read after one that fails", async () => {
 		keepOneStash({ "GetA()": new Error("attempt to call a nil value"), "GetB()": "{\"name\":\"B\"}" });
 
-		const [a, b] = await Promise.all([client.call("GetA()", SCHEMA, "a"), client.call("GetB()", SCHEMA, "b")]);
+		const [a, b] = await Promise.all([client.call("GetA", [], SCHEMA, "a"), client.call("GetB", [], SCHEMA, "b")]);
 
 		expect(a).toEqual({ ok: false, error: "The a request failed in the game: attempt to call a nil value" });
 		expect(b).toEqual({ ok: true, value: { name: "B" }, bytes: 12 });
@@ -62,11 +62,40 @@ describe("call", () => {
 test("forgetStates lists the states again on the next call", async () => {
 	const { game, client } = await startGame();
 
-	await client.lines("print(1)");
+	await client.lines("print", [1]);
 	client.forgetStates();
-	await client.lines("print(1)");
+	await client.lines("print", [1]);
 
 	expect(game.received.filter((frame) => frame.tag === Tag.StateList)).toHaveLength(2);
+});
+
+test("lines sends the call with its arguments and returns the printed lines", async () => {
+	const { game, client } = await startGame();
+
+	game.onCommand = (_stateIndex, lua) => (lua === "SentientSystems_GetVersion()" ? { output: ["a", "b"] } : {});
+
+	expect(await client.lines("SentientSystems_GetVersion")).toEqual(["a", "b"]);
+});
+
+describe("answers", () => {
+	test("is true when the game runs the command, even with a Lua error", async () => {
+		const { game, client } = await startGame();
+
+		expect(await client.answers()).toBe(true);
+		game.onCommand = () => ({ luaError: "attempt to call a nil value" });
+		expect(await client.answers()).toBe(true);
+	});
+
+	test("is false when the game doesn't reply or the core mod's state is missing", async () => {
+		const silent = await startGame();
+
+		silent.game.onCommand = () => undefined;
+		expect(await silent.client.answers()).toBe(false);
+
+		const loading = await startGame([{ index: 0, name: "Main State" }]);
+
+		expect(await loading.client.answers()).toBe(false);
+	});
 });
 
 describe("explainFailure", () => {

@@ -51,7 +51,7 @@ export type Choices = z.infer<typeof CHOICES>;
 
 // With cityID, production and purchases hold only that city.
 export function readChoices(client: GameClient, playerID: number, cityID?: number): Promise<StashResult<Choices>> {
-	const args = cityID === undefined ? `${playerID}` : `${playerID}, ${cityID}`;
+	const args = cityID === undefined ? [playerID] : [playerID, cityID];
 
-	return client.call(`SentientSystems_GetChoices(${args})`, CHOICES, "choices");
+	return client.call("SentientSystems_GetChoices", args, CHOICES, "choices");
 }

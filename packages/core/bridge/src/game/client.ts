@@ -4,6 +4,7 @@ import { EventEmitter } from "node:events";
 import type { z } from "zod";
 import { describeIssues } from "../errors.js";
 import { type ClientEvents, type ClientOptions, TunerClient, TunerLuaError, TunerMissingStateError, TunerTimeoutError } from "../tuner/client.js";
+import { type LuaValue, luaCall } from "./lua.js";
 
 const CORE_STATE = "SentientSystemsCore_UI";
 
@@ -58,11 +59,11 @@ export class GameClient extends EventEmitter<ClientEvents> {
 	}
 
 	// A failure comes back as an error, not an exception.
-	async call<T>(call: string, schema: z.ZodType<T>, what: string): Promise<StashResult<T>> {
+	async call<T>(name: string, args: LuaValue[], schema: z.ZodType<T>, what: string): Promise<StashResult<T>> {
 		let json: string;
 
 		try {
-			json = await this.readInTurn(call);
+			json = await this.readInTurn(luaCall(name, args));
 		} catch (error) {
 			return { ok: false, error: explainFailure(error, `${what} request`) };
 		}
@@ -84,19 +85,23 @@ export class GameClient extends EventEmitter<ClientEvents> {
 		return { ok: true, value: parsed.data, bytes: Buffer.byteLength(json) };
 	}
 
-	async lines(call: string): Promise<string[]> {
-		return (await this.tuner.run(CORE_STATE, call)).lines;
+	async lines(name: string, args: LuaValue[] = []): Promise<string[]> {
+		return this.run(luaCall(name, args));
 	}
 
 	// A missing core state means a load is under way.
 	async answers(): Promise<boolean> {
 		try {
-			await this.lines("return");
+			await this.run("return");
 
 			return true;
 		} catch (error) {
 			return error instanceof TunerLuaError;
 		}
+	}
+
+	private async run(lua: string): Promise<string[]> {
+		return (await this.tuner.run(CORE_STATE, lua)).lines;
 	}
 
 	private readInTurn(call: string): Promise<string> {
@@ -110,7 +115,7 @@ export class GameClient extends EventEmitter<ClientEvents> {
 
 	// The mod escapes each newline, so the pieces join with nothing between.
 	private async readPieces(call: string): Promise<string> {
-		const lines = await this.lines(`SentientSystems_Stash(${call})`);
+		const lines = await this.run(`SentientSystems_Stash(${call})`);
 		const count = Number(lines.at(-1));
 
 		if (lines.length !== 1 || !Number.isInteger(count) || count < 1) {
@@ -120,7 +125,7 @@ export class GameClient extends EventEmitter<ClientEvents> {
 		const pieces: string[] = [];
 
 		for (let piece = 1; piece <= count; piece++) {
-			pieces.push((await this.lines(`SentientSystems_PrintPiece(${piece})`)).join(""));
+			pieces.push((await this.lines("SentientSystems_PrintPiece", [piece])).join(""));
 		}
 
 		return pieces.join("");

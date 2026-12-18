@@ -2,7 +2,7 @@
 
 How the bridge reads the core mod's JSON: the stash reader, and the readers of the game facts, the state, the choices, the trees, and placement. Part of the [bridge](README.md).
 
-- **Stash reader.** `call(call, schema, what)` on the [game client](game-client.md) reads JSON that the core mod keeps in its [stash](../mod/json.md#stash), and returns every failure as `{ ok: false, error }`.
+- **Stash reader.** `call(name, args, schema, what)` on the [game client](game-client.md) reads JSON that the core mod keeps in its [stash](../mod/json.md#stash), and returns every failure as `{ ok: false, error }`.
 - **Game facts.** `readGame(client)` in `src/game/game.ts` reads the turn and the local player through the stash reader, with the call `SentientSystems_GetGame()`. See [game.md](../mod/game.md).
 - **State.** `readState(client, playerID)` in `src/state/state.ts` reads one player's [state](../mod/state.md) through the stash reader, with the call `SentientSystems_GetState(<playerID>)`.
 
@@ -17,7 +17,7 @@ How the bridge reads the core mod's JSON: the stash reader, and the readers of t
   Each kind of tree has its own file in `src/trees/`, to match the core mod's file in `Scripts/Trees/`: `research.ts` for the tech and civic trees, and `governors.ts` for the governor tree.
 - **Placement.** `readPlacement(client, playerID, cityID, type)` in `src/placement/placement.ts` reads where a city can place one district or wonder, through the stash reader, with the call `SentientSystems_GetPlacement(<playerID>, <cityID>, "<type>")`.
 
-  `luaCall` from `src/lua.ts` quotes the type, so any text stays inside the Lua string. The [actions](../mod/actions/README.md) and the lookup build their calls the same way.
+  The game client [quotes the type](game-client.md#lua-text), so any text stays inside the Lua string.
 
 ## Decisions
 

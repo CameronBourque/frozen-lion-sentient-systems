@@ -28,5 +28,5 @@ export const CITY_ROUTES = z.object({
 export type CityRoutes = z.infer<typeof CITY_ROUTES>;
 
 export function readCityRoutes(client: GameClient, playerID: number, cityID: number): Promise<StashResult<CityRoutes>> {
-	return client.call(`SentientSystems_GetCityRoutes(${playerID}, ${cityID})`, CITY_ROUTES, "city routes");
+	return client.call("SentientSystems_GetCityRoutes", [playerID, cityID], CITY_ROUTES, "city routes");
 }

@@ -216,7 +216,7 @@ describe("the research and government tools", () => {
 
 describe("the policy and dedication tools", () => {
 	test("set_policies lists every slot, with false for an empty one", async () => {
-		answerStash(game, { "SentientSystems_SetPolicies(3, {[0] = \"POLICY_DISCIPLINE\", [1] = false})": OK });
+		answerStash(game, { "SentientSystems_SetPolicies(3, { [0] = \"POLICY_DISCIPLINE\", [1] = false })": OK });
 
 		expect(await callTool(mcp, "set_policies", { reason: REASON, slots: ["POLICY_DISCIPLINE", null] })).toEqual(DONE);
 	});

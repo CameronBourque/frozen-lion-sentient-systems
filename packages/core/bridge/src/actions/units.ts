@@ -1,7 +1,7 @@
 // Unit orders: docs/design/core/mod/actions/units.md
 
 import type { GameClient } from "../game/client.js";
-import { luaCall, type LuaValue } from "../lua.js";
+import type { LuaValue } from "../game/lua.js";
 import type { Position } from "../schemas.js";
 import { type ActionResult, sendAction } from "./actions.js";
 
@@ -31,5 +31,5 @@ function orderArgument(order: UnitOrder): LuaValue {
 export function unitAction(client: GameClient, playerID: number, unitID: number, order: UnitOrder): Promise<ActionResult> {
 	const tile = "x" in order ? order : undefined;
 
-	return sendAction(client, luaCall("SentientSystems_UnitAction", playerID, unitID, order.action, tile?.x, tile?.y, orderArgument(order)));
+	return sendAction(client, "SentientSystems_UnitAction", [playerID, unitID, order.action, tile?.x, tile?.y, orderArgument(order)]);
 }

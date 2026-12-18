@@ -7,7 +7,7 @@ This debt blocks no phase or step.
 ## Now
 
 - `GameClient` in `packages/core/bridge/src/game/client.ts` wraps the tuner client, and the rest of the bridge takes it, except the preset files. Its `call`, `lines`, and `answers` run Lua in the core mod's state, and it holds `explainFailure` and `CORE_STATE`.
-- Callers still pass Lua text to `call` and `lines`, built in two ways. Some use `luaCall` from `lua.ts`. Others write the text themselves, such as `` `SentientSystems_GetState(${playerID})` `` in `state/state.ts`, and `sendAction` takes finished Lua text.
+- Callers of `call`, `lines`, and `sendAction` pass a function name and its arguments, and `luaCall` in `game/lua.ts` writes the Lua text.
 - The files in `preset/` take the tuner client and run Lua blocks in `MainMenu`, `IntroScreen`, and `My2K`.
 - The tests fake the game by the exact Lua each call sends, such as `SentientSystems_Stash(SentientSystems_EndTurn(0, true))`. The preset tests get a tuner client from `startTuner`.
 
@@ -24,9 +24,8 @@ Each task left sends the same Lua as before, so the existing tests show that not
 
 ## Tasks
 
-1. **Name calls by function and arguments.** `call`, `lines`, and `sendAction` take a function name and its arguments, and build the Lua with `luaCall`, which moves into `game/`. No caller writes a call as text. Commit: `refactor(core): name each game call by its function and arguments`.
-2. **Menu steps.** The Lua blocks in `preset/` move into `game/menu.ts` behind named steps on the game client, such as the setup and each terms screen, and `startTuner` leaves the tests. Commit: `refactor(core): run the preset's menu steps through the game module`.
-3. **Lint and docs.** A lint rule fails any import of `tuner/client.ts` outside `game/`. Move the answers above into [game-client.md](../design/core/bridge/game-client.md), then delete this file and its index row. Commit: `refactor(core): lint the tuner client's imports`.
+1. **Menu steps.** The Lua blocks in `preset/` move into `game/menu.ts` behind named steps on the game client, such as the setup and each terms screen, and `startTuner` leaves the tests. Commit: `refactor(core): run the preset's menu steps through the game module`.
+2. **Lint and docs.** A lint rule fails any import of `tuner/client.ts` outside `game/`. Move the answers above into [game-client.md](../design/core/bridge/game-client.md), then delete this file and its index row. Commit: `refactor(core): lint the tuner client's imports`.
 
 ## Done when
 

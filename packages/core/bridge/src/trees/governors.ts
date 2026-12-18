@@ -46,5 +46,5 @@ export const GOVERNOR_TREE = z.object({
 export type GovernorTree = z.infer<typeof GOVERNOR_TREE>;
 
 export function readGovernorTree(client: GameClient, playerID: number): Promise<StashResult<GovernorTree>> {
-	return client.call(`SentientSystems_GetGovernorTree(${playerID})`, GOVERNOR_TREE, "governor tree");
+	return client.call("SentientSystems_GetGovernorTree", [playerID], GOVERNOR_TREE, "governor tree");
 }

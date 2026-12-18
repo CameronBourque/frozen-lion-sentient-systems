@@ -2,7 +2,6 @@
 
 import { z } from "zod";
 import type { GameClient } from "../game/client.js";
-import { luaCall } from "../lua.js";
 import { BLOCKERS } from "../schemas.js";
 import { ACTION_FAILURE, sendAction } from "./actions.js";
 
@@ -19,5 +18,5 @@ export const END_TURN_RESULT = z.discriminatedUnion("ok", [
 export type EndTurnResult = z.infer<typeof END_TURN_RESULT>;
 
 export function endTurn(client: GameClient, playerID: number, force = false): Promise<EndTurnResult> {
-	return sendAction(client, luaCall("SentientSystems_EndTurn", playerID, force), END_TURN_RESULT);
+	return sendAction(client, "SentientSystems_EndTurn", [playerID, force], END_TURN_RESULT);
 }

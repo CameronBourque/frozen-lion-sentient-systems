@@ -38,7 +38,7 @@ export async function writeReplay(client: GameClient, logger: Logger): Promise<v
 		return;
 	}
 
-	const replay = await client.call("SentientSystems_GetReplayData()", REPLAY, "replay data");
+	const replay = await client.call("SentientSystems_GetReplayData", [], REPLAY, "replay data");
 
 	if (!replay.ok) {
 		logger.warn("replay_failed", `Wrote no replay data: ${replay.error}`, { reason: replay.error });

@@ -2,7 +2,6 @@
 
 import { z } from "zod";
 import type { GameClient, StashResult } from "../game/client.js";
-import { luaCall } from "../lua.js";
 import { POSITION, YIELDS } from "../schemas.js";
 
 const TILE = z.object({
@@ -22,5 +21,5 @@ export const PLACEMENT = z.object({
 export type Placement = z.infer<typeof PLACEMENT>;
 
 export function readPlacement(client: GameClient, playerID: number, cityID: number, typeName: string): Promise<StashResult<Placement>> {
-	return client.call(luaCall("SentientSystems_GetPlacement", playerID, cityID, typeName), PLACEMENT, "placement");
+	return client.call("SentientSystems_GetPlacement", [playerID, cityID, typeName], PLACEMENT, "placement");
 }

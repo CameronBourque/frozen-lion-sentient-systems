@@ -4,7 +4,6 @@ import { beforeEach, expect, test, vi } from "vitest";
 import { waitForGame } from "../../src/agents/game-wait.js";
 import type { GameClient } from "../../src/game/client.js";
 import { Logger } from "../../src/log.js";
-import { TunerTimeoutError } from "../../src/tuner/client.js";
 import { type FakeGame, startGame } from "../tuner/fake-game.js";
 
 const WAIT_MS = 5;
@@ -21,12 +20,12 @@ beforeEach(async () => {
 // The fake game never sends a late reply, as the real one does.
 function silentFor(silent: number): void {
 	let count = 0;
-	const lines = client.lines.bind(client);
+	const answers = client.answers.bind(client);
 
-	vi.spyOn(client, "lines").mockImplementation((lua) => {
+	vi.spyOn(client, "answers").mockImplementation(() => {
 		count += 1;
 
-		return count > silent ? lines(lua) : Promise.reject(new TunerTimeoutError("No reply from the tuner in 100 ms"));
+		return count > silent ? answers() : Promise.resolve(false);
 	});
 }
 

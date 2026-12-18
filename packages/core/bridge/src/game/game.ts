@@ -11,5 +11,5 @@ export const GAME = z.object({
 export type GameFacts = z.infer<typeof GAME>;
 
 export function readGame(client: GameClient): Promise<StashResult<GameFacts>> {
-	return client.call("SentientSystems_GetGame()", GAME, "game");
+	return client.call("SentientSystems_GetGame", [], GAME, "game");
 }

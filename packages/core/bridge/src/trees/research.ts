@@ -39,9 +39,9 @@ export const TREE = z.object({
 export type Tree = z.infer<typeof TREE>;
 
 export function readTechTree(client: GameClient, playerID: number): Promise<StashResult<Tree>> {
-	return client.call(`SentientSystems_GetTechTree(${playerID})`, TREE, "tech tree");
+	return client.call("SentientSystems_GetTechTree", [playerID], TREE, "tech tree");
 }
 
 export function readCivicTree(client: GameClient, playerID: number): Promise<StashResult<Tree>> {
-	return client.call(`SentientSystems_GetCivicTree(${playerID})`, TREE, "civic tree");
+	return client.call("SentientSystems_GetCivicTree", [playerID], TREE, "civic tree");
 }
