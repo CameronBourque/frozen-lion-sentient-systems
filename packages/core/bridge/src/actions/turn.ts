@@ -4,7 +4,7 @@ import { z } from "zod";
 import { BLOCKERS } from "../schemas.js";
 import { ACTION_FAILURE, action } from "./actions.js";
 
-export const END_TURN_RESULT = z.discriminatedUnion("ok", [
+const END_TURN_RESULT = z.discriminatedUnion("ok", [
 	z.object({
 		ok: z.literal(true),
 		skipped: BLOCKERS.optional().describe(

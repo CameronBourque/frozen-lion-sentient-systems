@@ -20,7 +20,7 @@ The tools the [MCP server](README.md) serves: state tools that read, action tool
 
   Each tool comes from the action's [spec](../mod/actions/README.md#specs), such as `endTurn` in `src/actions/turn.ts`, which `registerAction` in `src/mcp/action.ts` registers. So a field that every action has is added in one place.
 
-  `src/mcp/server.ts` lists the specs in the order the tools show them.
+  `ACTION_SPECS` in `src/actions/specs.ts` lists the specs in the order the tools show them.
 
   Every action tool requires `reason`, one sentence of at most 200 characters, first in its schema so a model gives it before the action's fields.
 

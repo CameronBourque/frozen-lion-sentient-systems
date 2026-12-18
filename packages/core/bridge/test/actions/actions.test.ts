@@ -68,7 +68,7 @@ describe("runAction", () => {
 
 	test("runs a spec's own run in place of a call", async () => {
 		const { game, client } = await startGame();
-		const spec = action({ tool: "wait", description: "", input: z.object({ turns: z.int() }), run: (_client, playerID, { turns }) => Promise.resolve({ ok: false as const, reason: `${playerID} waits ${turns}` }) });
+		const spec = action({ tool: "wait", description: "", input: z.object({ turns: z.int() }), calls: [], run: (_client, playerID, { turns }) => Promise.resolve({ ok: false as const, reason: `${playerID} waits ${turns}` }) });
 
 		expect(await runAction(client, spec, 3, { turns: 2 })).toEqual({ ok: false, reason: "3 waits 2" });
 		expect(game.commands).toEqual([]);

@@ -57,6 +57,7 @@ interface CallSpec<Input extends ActionInput, Result extends ActionResult> exten
 }
 
 interface RunSpec<Input extends ActionInput, Result extends ActionResult> extends Declared<Input> {
+	calls: string[];
 	run(client: GameClient, playerID: number, input: z.infer<Input>): Promise<Result | ActionFailure>;
 }
 

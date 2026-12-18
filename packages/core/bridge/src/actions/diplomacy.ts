@@ -71,5 +71,6 @@ export const proposePeace = action({
 	tool: "propose_peace",
 	description: PROPOSE_PEACE,
 	input: z.object({ player: OTHER_PLAYER }),
+	calls: ["SentientSystems_ProposePeace", "SentientSystems_GetPeaceResult"],
 	run: (client, playerID, { player }) => waitForPeace(client, playerID, player),
 });

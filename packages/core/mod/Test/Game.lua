@@ -26,10 +26,7 @@ local RECORDED = {
 	"GetReplayData",
 	"GetCityRoutes",
 	"GetGreatWorkMoves",
-	"MoveUnit",
-	"UnitAction",
 	"GetChanged",
-	"EndTurn",
 	"Lookup",
 	"LookupPage",
 	"LookupSections",
@@ -109,7 +106,27 @@ local function Record(call, json)
 	end
 end
 
+-- Every action's result passes through RunAction, which names the action.
+local function WrapActions(env)
+	local original = env.SentientSystems_RunAction
+
+	if original and not recorded[original] then
+		local wrapper = function(name, ...)
+			local json = original(name, ...)
+
+			Record(name, json)
+
+			return json
+		end
+
+		recorded[wrapper] = true
+		env.SentientSystems_RunAction = wrapper
+	end
+end
+
 local function WrapRecorded(env)
+	WrapActions(env)
+
 	for _, call in ipairs(RECORDED) do
 		local original = env["SentientSystems_" .. call]
 

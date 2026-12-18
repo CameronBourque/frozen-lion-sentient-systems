@@ -6,11 +6,10 @@ This debt blocks no phase or step.
 
 ## Now
 
-- Every action tool is a [spec](../design/core/mod/actions/README.md#specs) in a file in `packages/core/bridge/src/actions/`, and `src/mcp/server.ts` registers the 35 specs from one list.
+- Every action tool is a [spec](../design/core/mod/actions/README.md#specs) in a file in `packages/core/bridge/src/actions/`, and `ACTION_SPECS` in `src/actions/specs.ts` lists the 35 specs.
 - `unit_action`'s 43 orders and `recruit_great_person`'s 3 actions are rows, each with its description, its Lua function, and its arguments.
-- `propose_peace` is the one spec with `run`, because it waits for the answer, so a check can't read its calls from the spec.
-- Nothing checks the specs against the core mod. A unit order's name is written once in the bridge and once in the core mod, where `SentientSystems_AddUnitAction` in `packages/core/mod/Scripts/Actions/SentientSystemsCore_ActionsUnits.lua` adds it to the `ACTIONS` table.
-- `CALLS` in `packages/core/bridge/test/contract.test.ts` names each recorded action call's schema by hand.
+- `propose_peace` is the one spec with `run`, because it waits for the answer. Its `calls` names its two Lua functions.
+- `packages/core/bridge/test/contract.test.ts` checks each spec's Lua functions and their parameter counts against the core mod, and `unit_action`'s rows against the core mod's unit actions. Its `CALLS` takes each action's schema from its spec, and the Lua tests record every action's result.
 - `docs/reference/tools.md` comes from the registered tools, so it follows the tools already.
 
 ## Proposal
