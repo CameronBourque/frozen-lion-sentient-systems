@@ -1,10 +1,7 @@
-// Spy tools: docs/design/core/mod/actions/cities.md
+// Spy actions: docs/design/core/mod/actions/cities.md
 
-import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
-import { sendAction } from "../actions/actions.js";
-import { registerAction } from "./action.js";
-import type { ToolContext } from "./context.js";
+import { action } from "./actions.js";
 
 const SPY_MISSION = `Start a mission in the city a spy stands in, the type of one of its missions in get_choices' spyMissions, such as UNITOPERATION_SPY_SIPHON_FUNDS. A counterspy mission also takes the district to guard, such as DISTRICT_CAMPUS.
 
@@ -18,20 +15,37 @@ Ok means the game took the route, not that the spy got away. A route with blocke
 
 const SPY_ID = z.int().describe("The spy's unit id, from spyMissions.");
 
-export function registerEspionageTools(server: McpServer, context: ToolContext): void {
-	const { client } = context;
-
-	registerAction(server, context, "spy_mission", SPY_MISSION, z.object({
+export const spyMission = action({
+	tool: "spy_mission",
+	description: SPY_MISSION,
+	input: z.object({
 		unitID: SPY_ID,
 		mission: z.string().describe("The mission's type, such as UNITOPERATION_SPY_SIPHON_FUNDS."),
 		district: z.string().optional().describe("For a counterspy mission, the district to guard."),
-	}), (playerID, { unitID, mission, district }) => sendAction(client, "SentientSystems_SpyMission", [playerID, unitID, mission, district]), ({ mission }) => mission.replace(/^UNITOPERATION_SPY_/, ""));
-	registerAction(server, context, "spy_travel", SPY_TRAVEL, z.object({
+	}),
+	order: ({ mission }) => mission.replace(/^UNITOPERATION_SPY_/, ""),
+	lua: "SentientSystems_SpyMission",
+	args: ({ unitID, mission, district }) => [unitID, mission, district],
+});
+
+export const spyTravel = action({
+	tool: "spy_travel",
+	description: SPY_TRAVEL,
+	input: z.object({
 		unitID: SPY_ID,
 		owner: z.int().describe("The destination city's owner."),
 		cityID: z.int().describe("The destination city's id."),
-	}), (playerID, { unitID, owner, cityID }) => sendAction(client, "SentientSystems_SpyTravel", [playerID, unitID, owner, cityID]));
-	registerAction(server, context, "choose_escape_route", CHOOSE_ESCAPE_ROUTE, z.object({
+	}),
+	lua: "SentientSystems_SpyTravel",
+	args: ({ unitID, owner, cityID }) => [unitID, owner, cityID],
+});
+
+export const chooseEscapeRoute = action({
+	tool: "choose_escape_route",
+	description: CHOOSE_ESCAPE_ROUTE,
+	input: z.object({
 		route: z.string().describe("The route's type, such as DISTRICT_HARBOR."),
-	}), (playerID, { route }) => sendAction(client, "SentientSystems_ChooseEscapeRoute", [playerID, route]));
-}
+	}),
+	lua: "SentientSystems_ChooseEscapeRoute",
+	args: ({ route }) => [route],
+});

@@ -20,7 +20,7 @@ The tools the [MCP server](README.md) serves: state tools that read, action tool
 
   Each tool comes from the action's [spec](../mod/actions/README.md#specs), such as `endTurn` in `src/actions/turn.ts`, which `registerAction` in `src/mcp/action.ts` registers. So a field that every action has is added in one place.
 
-  The tools not yet declared as specs, such as those in `src/mcp/unit-tools.ts`, pass `registerAction` their name, description, fields, and call.
+  `unit_action`, in `src/mcp/unit-tools.ts`, is not a spec yet, and passes `registerAction` its name, description, fields, and call. `src/mcp/server.ts` lists the specs in the order the tools show them.
 
   Every action tool requires `reason`, one sentence of at most 200 characters, first in its schema so a model gives it before the action's fields.
 
@@ -32,7 +32,7 @@ The tools the [MCP server](README.md) serves: state tools that read, action tool
 
   `unit_action` takes every order of the action API's `UnitOrder`, and its description lists them from one table, which TypeScript checks against the type. The core mod checks that an order has the fields it needs.
 
-  An action with an optional tile, such as `unit_action` and `set_production`, refuses `x` without `y`.
+  An action with an optional tile, such as `unit_action` and `set_production`, refuses `x` without `y`, through `refuseHalfTile` in `src/actions/actions.ts`.
 - **Memory tools.** `src/mcp/memory-tools.ts` registers `update_plan`, `add_journal_entry`, `record_decision`, and `record_result`, which write the player's [memory files](../../memory.md#files-on-disk) in the folder that the context's `memory` function returns. Phase 4 can return a restored snapshot's folder from it.
 
   `add_journal_entry` and `record_decision` read the turn from [`SentientSystems_GetGame()`](../mod/game.md) and file what they write under that turn. The plan is capped at 2000 characters, an entry at 1000, and a decision, its reason, and its result at 300 each, because every turn's prompt holds them.

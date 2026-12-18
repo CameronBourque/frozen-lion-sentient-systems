@@ -1,11 +1,8 @@
-// Diplomacy tools: docs/design/core/mod/actions/README.md
+// Diplomacy actions: docs/design/core/mod/actions/deals.md
 
-import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
-import { sendAction } from "../actions/actions.js";
-import { proposePeace } from "../actions/deals.js";
-import { registerAction } from "./action.js";
-import type { ToolContext } from "./context.js";
+import { action } from "./actions.js";
+import { waitForPeace } from "./deals.js";
 
 const SEND_ENVOYS = `Send envoys to a city-state, a player id from get_choices' envoys.cityStates, as the City-States screen does. count is 1 when left out, and at most envoys.tokens.
 
@@ -29,19 +26,50 @@ A refusal gives the game's reasons when peace isn't allowed yet, such as the tur
 
 const OTHER_PLAYER = z.int().describe("The other player's id.");
 
-export function registerDiplomacyTools(server: McpServer, context: ToolContext): void {
-	registerAction(server, context, "send_envoys", SEND_ENVOYS, z.object({
+export const sendEnvoys = action({
+	tool: "send_envoys",
+	description: SEND_ENVOYS,
+	input: z.object({
 		cityState: z.int().describe("The city-state's player id."),
 		count: z.int().min(1).optional().describe("How many envoys, 1 when left out."),
-	}), (playerID, { cityState, count }) => sendAction(context.client, "SentientSystems_SendEnvoys", [playerID, cityState, count ?? 1]));
-	registerAction(server, context, "respond_to_deal", RESPOND_TO_DEAL, z.object({
+	}),
+	lua: "SentientSystems_SendEnvoys",
+	args: ({ cityState, count }) => [cityState, count ?? 1],
+});
+
+export const respondToDeal = action({
+	tool: "respond_to_deal",
+	description: RESPOND_TO_DEAL,
+	input: z.object({
 		player: OTHER_PLAYER.describe("The player who proposed the deal, from in proposals."),
 		accept: z.boolean(),
-	}), (playerID, { player, accept }) => sendAction(context.client, "SentientSystems_RespondToDeal", [playerID, player, accept]));
-	registerAction(server, context, "respond_to_session", RESPOND_TO_SESSION, z.object({
+	}),
+	lua: "SentientSystems_RespondToDeal",
+	args: ({ player, accept }) => [player, accept],
+});
+
+export const respondToSession = action({
+	tool: "respond_to_session",
+	description: RESPOND_TO_SESSION,
+	input: z.object({
 		player: OTHER_PLAYER.describe("The player with the session open, from in sessions."),
 		option: z.string().describe("An option's key, such as CHOICE_POSITIVE or CHOICE_EXIT."),
-	}), (playerID, { player, option }) => sendAction(context.client, "SentientSystems_RespondToSession", [playerID, player, option]));
-	registerAction(server, context, "declare_war", DECLARE_WAR, z.object({ player: OTHER_PLAYER }), (playerID, { player }) => sendAction(context.client, "SentientSystems_DeclareWar", [playerID, player]));
-	registerAction(server, context, "propose_peace", PROPOSE_PEACE, z.object({ player: OTHER_PLAYER }), (playerID, { player }) => proposePeace(context.client, playerID, player));
-}
+	}),
+	lua: "SentientSystems_RespondToSession",
+	args: ({ player, option }) => [player, option],
+});
+
+export const declareWar = action({
+	tool: "declare_war",
+	description: DECLARE_WAR,
+	input: z.object({ player: OTHER_PLAYER }),
+	lua: "SentientSystems_DeclareWar",
+	args: ({ player }) => [player],
+});
+
+export const proposePeace = action({
+	tool: "propose_peace",
+	description: PROPOSE_PEACE,
+	input: z.object({ player: OTHER_PLAYER }),
+	run: (client, playerID, { player }) => waitForPeace(client, playerID, player),
+});

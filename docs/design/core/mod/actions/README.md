@@ -56,11 +56,12 @@ The bridge reads the result through the stash. `sendAction` in [actions.ts](../.
 Each action is declared once on the bridge, as a spec made with `action` in `src/actions/actions.ts`. A spec holds the tool's name, its description, and its zod fields, then how it reaches the game:
 
 - `lua` names the core mod's public function, and `args` turns the fields into the arguments after the player ID, which comes first. `result` is the action's own schema, when it returns more than `ok`.
-- `run` takes the place of the call for an action with logic of its own, such as the wait in `proposePeace`.
+- `run` takes the place of the call for an action with logic of its own, such as the wait for an answer in `proposePeace`, or `recruitGreatPerson`, which picks one of three calls.
+- `refuse` gives a reason to refuse the fields before any call, such as `refuseHalfTile` for an `x` without a `y`.
 
 `runAction(client, spec, playerID, input)` runs a spec. The [MCP tool](../../mcp-server/tools.md) and the turn loop's forced end both go through it, and the [game client](../../bridge/game-client.md#lua-text) writes the call as Lua.
 
-Each area's specs live in a file in `src/actions/`, such as `government.ts` and `turn.ts`. The other tools still pass their call to `registerAction` in place of a spec, as [action-specs.md](../../../../tech-debt/action-specs.md) says.
+Each area's specs live in a file in `src/actions/`, such as `cities.ts` and `turn.ts`. `unit_action` still passes its call to `registerAction` in place of a spec, as [action-specs.md](../../../../tech-debt/action-specs.md) says.
 
 ## Decisions
 

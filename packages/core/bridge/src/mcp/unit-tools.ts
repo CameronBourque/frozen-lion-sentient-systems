@@ -2,9 +2,9 @@
 
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
-import { sendAction } from "../actions/actions.js";
-import { unitAction, type UnitOrder } from "../actions/units.js";
-import { optionalTile, registerAction } from "./action.js";
+import { refuseHalfTile } from "../actions/actions.js";
+import { UNIT_ID, unitAction, type UnitOrder } from "../actions/units.js";
+import { registerAction } from "./action.js";
 import type { ToolContext } from "./context.js";
 
 type OrderAction = UnitOrder["action"];
@@ -58,33 +58,15 @@ const ORDERS: Record<OrderAction, string> = {
 
 const ACTIONS = Object.keys(ORDERS) as [OrderAction, ...OrderAction[]];
 
-const MOVE_UNIT = `Move one of your units to a tile at x and y, by the game's own path, over as many turns as it takes. It never attacks and never declares war, so attack with unit_action.
-
-The result holds the unit's record after the move, as get_state's units show it. It shows the tile where the unit stopped this turn, with its destination when the move goes on. shown is false when the game hadn't finished the move in time, so the record may be the old one.
-
-A path through unrevealed tiles assumes they can be crossed. If a revealed tile blocks the way, the move is cancelled, the events say so, and the unit needs new orders.`;
-
 const UNIT_ACTION = `Give one of your units an order. A failed order returns the game's reason, or the core mod's when the game gives none, such as which units can join a formation.
 
 The result holds the unit's record after the order, or gone: true when the order removed it. found_city also holds the new city's record, as get_state's cities show it.
 
 ${ACTIONS.map((action) => `- ${action}: ${ORDERS[action]}`).join("\n")}`;
 
-const START_TRADE_ROUTE = `Start a trade route from the city a trader stands in, to a destination from get_trade_routes for that city. A destination is named by its owner and id. The trader then travels the route.
-
-get_choices' tradeRoutes lists each idle trader with its city. A refusal names why, such as a trader that already has a route or no free route slot.`;
-
-const UNIT_ID = z.int().describe("The unit's id, from get_state.");
 const COORDINATE = z.int().optional();
 
 export function registerUnitTools(server: McpServer, context: ToolContext): void {
-	const { client } = context;
-
-	registerAction(server, context, "move_unit", MOVE_UNIT, z.object({
-		unitID: UNIT_ID,
-		x: z.int(),
-		y: z.int(),
-	}), (playerID, { unitID, x, y }) => sendAction(client, "SentientSystems_MoveUnit", [playerID, unitID, x, y]));
 	registerAction(server, context, "unit_action", UNIT_ACTION, z.object({
 		unitID: UNIT_ID,
 		action: z.enum(ACTIONS),
@@ -95,19 +77,14 @@ export function registerUnitTools(server: McpServer, context: ToolContext): void
 		improvement: z.string().optional().describe("For improve."),
 		route: z.string().optional().describe("For build_road, such as ROUTE_MODERN_ROAD."),
 		device: z.string().optional().describe("For wmd_strike, such as WMD_NUCLEAR_DEVICE."),
-	}), (playerID, { unitID, x, y, ...order }) => {
-		const tile = optionalTile(x, y);
+	}), (playerID, { unitID, ...order }) => {
+		const refusal = refuseHalfTile(order);
 
-		if ("reason" in tile) {
-			return Promise.resolve(tile);
+		if (refusal !== undefined) {
+			return Promise.resolve({ ok: false, reason: refusal });
 		}
 
 		// The core mod checks the order's fields and names the missing ones.
-		return unitAction(client, playerID, unitID, { ...order, ...tile.tile } as UnitOrder);
+		return unitAction(context.client, playerID, unitID, order as UnitOrder);
 	}, ({ action }) => action);
-	registerAction(server, context, "start_trade_route", START_TRADE_ROUTE, z.object({
-		unitID: UNIT_ID.describe("The trader's id, from tradeRoutes."),
-		owner: z.int().describe("The destination city's owner."),
-		cityID: z.int().describe("The destination city's id."),
-	}), (playerID, { unitID, owner, cityID }) => sendAction(client, "SentientSystems_TradeRoute", [playerID, unitID, owner, cityID]));
 }

@@ -6,8 +6,9 @@ This debt blocks no phase or step.
 
 ## Now
 
-- `end_turn`, `set_policies`, `unlock_policies`, and `set_government` are [specs](../design/core/mod/actions/README.md#specs) in `packages/core/bridge/src/actions/turn.ts` and `government.ts`.
-- The other 29 action tools, in 10 files in `packages/core/bridge/src/mcp/`, still pass `registerAction` their name, description, fields, and a function that calls `sendAction`. `registerAction` turns them into a spec with `run`.
+- Every action tool but `unit_action` is a [spec](../design/core/mod/actions/README.md#specs) in a file in `packages/core/bridge/src/actions/`. `src/mcp/server.ts` registers `move_unit`, then `unit_action`, then the list of the other 33 specs.
+- `unit_action` still passes `registerAction` its name, description, fields, and a function that calls `unitAction`. `registerAction` turns them into a spec with `run`.
+- `propose_peace` and `recruit_great_person` are specs with `run`, so a check can't read their calls from the spec. `propose_peace` waits for the answer, and `recruit_great_person`'s `action` field picks one of three Lua functions.
 - A unit order is written three times in the bridge, then once in the core mod:
 	- Its name and fields in the `UnitOrder` type in `packages/core/bridge/src/actions/units.ts`.
 	- Its description in the `ORDERS` record in `packages/core/bridge/src/mcp/unit-tools.ts`.

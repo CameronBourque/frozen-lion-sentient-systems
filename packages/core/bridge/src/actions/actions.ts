@@ -47,6 +47,7 @@ interface Declared<Input extends ActionInput> {
 	description: string;
 	input: Input;
 	order?(input: z.infer<Input>): string;
+	refuse?(input: z.infer<Input>): string | undefined;
 }
 
 interface CallSpec<Input extends ActionInput, Result extends ActionResult> extends Declared<Input> {
@@ -69,9 +70,19 @@ export function runAction<Input extends ActionInput, Result extends ActionResult
 	playerID: number,
 	input: z.infer<Input>,
 ): Promise<Result | ActionFailure> {
+	const refusal = spec.refuse?.(input);
+
+	if (refusal !== undefined) {
+		return Promise.resolve({ ok: false, reason: refusal });
+	}
+
 	if ("run" in spec) {
 		return spec.run(client, playerID, input);
 	}
 
 	return sendAction(client, spec.lua, [playerID, ...spec.args?.(input) ?? []], spec.result);
+}
+
+export function refuseHalfTile({ x, y }: { x?: number; y?: number }): string | undefined {
+	return (x === undefined) === (y === undefined) ? undefined : "Give both x and y, or neither.";
 }

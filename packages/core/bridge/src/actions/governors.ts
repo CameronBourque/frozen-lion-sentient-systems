@@ -1,10 +1,7 @@
-// Governor tools: docs/design/core/mod/actions/governors.md
+// Governor actions: docs/design/core/mod/actions/governors.md
 
-import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
-import { sendAction } from "../actions/actions.js";
-import { registerAction } from "./action.js";
-import type { ToolContext } from "./context.js";
+import { action } from "./actions.js";
 
 const APPOINT_GOVERNOR = `Spend a governor title to appoint a governor from get_choices' governors.appoint, such as GOVERNOR_THE_DEFENDER. governors.appoint is there only with a title to spend.`;
 
@@ -16,17 +13,33 @@ governors.assign lists your cities, then for an Ambassador the city-states you h
 
 const GOVERNOR = z.string().describe("The governor's type, such as GOVERNOR_THE_DEFENDER.");
 
-export function registerGovernorTools(server: McpServer, context: ToolContext): void {
-	const { client } = context;
+export const appointGovernor = action({
+	tool: "appoint_governor",
+	description: APPOINT_GOVERNOR,
+	input: z.object({ governor: GOVERNOR }),
+	lua: "SentientSystems_AppointGovernor",
+	args: ({ governor }) => [governor],
+});
 
-	registerAction(server, context, "appoint_governor", APPOINT_GOVERNOR, z.object({ governor: GOVERNOR }), (playerID, { governor }) => sendAction(client, "SentientSystems_AppointGovernor", [playerID, governor]));
-	registerAction(server, context, "promote_governor", PROMOTE_GOVERNOR, z.object({
+export const promoteGovernor = action({
+	tool: "promote_governor",
+	description: PROMOTE_GOVERNOR,
+	input: z.object({
 		governor: GOVERNOR,
 		promotion: z.string().describe("The promotion's type, from governors.promote."),
-	}), (playerID, { governor, promotion }) => sendAction(client, "SentientSystems_PromoteGovernor", [playerID, governor, promotion]));
-	registerAction(server, context, "assign_governor", ASSIGN_GOVERNOR, z.object({
+	}),
+	lua: "SentientSystems_PromoteGovernor",
+	args: ({ governor, promotion }) => [governor, promotion],
+});
+
+export const assignGovernor = action({
+	tool: "assign_governor",
+	description: ASSIGN_GOVERNOR,
+	input: z.object({
 		governor: GOVERNOR,
 		owner: z.int().describe("The city's owner, from governors.assign."),
 		cityID: z.int().describe("The city's id, from governors.assign."),
-	}), (playerID, { governor, owner, cityID }) => sendAction(client, "SentientSystems_AssignGovernor", [playerID, governor, owner, cityID]));
-}
+	}),
+	lua: "SentientSystems_AssignGovernor",
+	args: ({ governor, owner, cityID }) => [governor, owner, cityID],
+});

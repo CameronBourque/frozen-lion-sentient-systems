@@ -5,7 +5,6 @@ import { z } from "zod";
 import { type ActionResult, type ActionSpec, action, runAction } from "../actions/actions.js";
 import { describeChanges, listenForDone, TOOK_REQUEST } from "../actions/changes.js";
 import { logEvent } from "../log-events.js";
-import type { Position } from "../schemas.js";
 import type { ToolContext } from "./context.js";
 import { errorResult, forPlayer, textResult } from "./results.js";
 
@@ -16,15 +15,6 @@ const REASON_MAX_LENGTH = 200;
 const REASON = z.string().min(1).max(REASON_MAX_LENGTH).describe(
 	"One sentence, in your own voice, on why you take this action. The narrator panel shows it, and the log keeps it.",
 );
-
-// A failure when only one of x and y is given.
-export function optionalTile(x: number | undefined, y: number | undefined): { tile?: Position } | { ok: false; reason: string } {
-	if (x === undefined || y === undefined) {
-		return x === y ? {} : { ok: false, reason: "Give both x and y, or neither." };
-	}
-
-	return { tile: { x, y } };
-}
 
 type Run<Input extends z.ZodObject> = (playerID: number, args: z.infer<Input>) => Promise<ActionResult>;
 

@@ -8,7 +8,7 @@ import { type ActionResult, sendAction } from "./actions.js";
 const PEACE_WAIT = { timeoutMs: 5000, intervalMs: 250 };
 
 // A war that goes on after the wait is how an AI's refusal shows.
-export async function proposePeace(client: GameClient, playerID: number, otherPlayerID: number, wait = PEACE_WAIT): Promise<ActionResult> {
+export async function waitForPeace(client: GameClient, playerID: number, otherPlayerID: number, wait = PEACE_WAIT): Promise<ActionResult> {
 	const sent = await sendAction(client, "SentientSystems_ProposePeace", [playerID, otherPlayerID]);
 
 	if (!sent.ok) {
