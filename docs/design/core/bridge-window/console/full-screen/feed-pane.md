@@ -8,7 +8,7 @@ How the full-screen console's pane shows the [feed's lists](../../page/feed/list
 
 - **Lines.** Each record is one line of the row that the [feed view](../../control/views.md#feed-view) gives it: the local time, then the kind and the text, or a warning's or an error's word and the message, as the line console prints it. A detail and a failure go under the text on lines of their own, indented.
 - **Colour.** A warning shows in the warning colour, and an error, a failed action, and a note that wasn't saved in the error colour.
-- **Numbers.** The pane numbers each line as it adds it, from the bridge's start, so a number names the same line after older ones drop.
+- **Numbers.** Each list numbers its own lines as it adds them, one after another, so a number names the same line after older ones drop.
 - **Size.** Each list keeps the feed's newest 500 records. The [log file](../../../bridge/logs.md) keeps every line.
 - **Loads.** A load's `feed` event replaces the lists, and each list's view follows again.
 
@@ -61,6 +61,7 @@ A menu's footer shows no keys, so the size check leaves the labels out. While th
 | The pane opens on **Actions** | The window opens there too, and the actions are what a player watches the agent for |
 | Tab switches the list, and each list keeps its own view | Tab is free in the key table, and one key that cycles fits three lists without a letter each, where `l` is already **Limits**. A view per list matches the window's tabs |
 | A failed action or note shows in the error colour as a whole | A pane line has one colour, and the failure is what the player scans for |
+| Each list numbers its own lines | A scrolled-up view finds its line by the count from the list's first line, so the numbers can't skip. One count for all the lists would skip the lines of the other lists, and land the view on another line |
 | A scrolled-up view holds a line's number, not its place in the pane | A full pane drops its oldest line on each new one, so a place in the kept lines would move the view by a line on each new line |
 | The views are the full screen's, not the pane's | The line console prints each line once, and the terminal scrolls it. A view in the pane would be state that the line console never reads |
 | A count row covers an edge row, and the rows under it stay where they are | Whether a count shows depends on the rows the pane shows. A pane that shrank for a count row would move those rows, and could change the count |

@@ -35,8 +35,8 @@ describe("createFeedPane", () => {
 
 		expect(pane.lines("actions")).toEqual([{ number: 0, text: `${CLOCK}  End turn  Done`, level: "log" }]);
 		expect(pane.lines("logs")).toEqual([
-			{ number: 1, text: `${CLOCK}  Connected`, level: "log" },
-			{ number: 2, text: `${CLOCK}  warning: Slow`, level: "warn" },
+			{ number: 0, text: `${CLOCK}  Connected`, level: "log" },
+			{ number: 1, text: `${CLOCK}  warning: Slow`, level: "warn" },
 		]);
 	});
 
@@ -59,6 +59,16 @@ describe("createFeedPane", () => {
 		expect(changes).toEqual(["added", "added", "added"]);
 	});
 
+	test("numbers each list's lines one after another, whichever lists the records between them go to", () => {
+		const feed = feedOf();
+		const pane = createFeedPane(feed);
+
+		[action("Go"), line("Turn 3"), line("Turn 4"), action("Stop")].forEach((entry) => feed.send({ type: "log", ...entry }));
+
+		expect(pane.lines("actions").map(({ number }) => number)).toEqual([0, 1]);
+		expect(pane.lines("logs").map(({ number }) => number)).toEqual([0, 1]);
+	});
+
 	test("replaces the lists on a feed event, as when a game loads, and stops telling a listener that stopped", () => {
 		const feed = feedOf({ ...EMPTY, logs: [line("old")] });
 		const pane = createFeedPane(feed);
@@ -70,7 +80,7 @@ describe("createFeedPane", () => {
 		feed.send({ type: "log", ...line("unseen") });
 
 		expect(pane.lines("logs").map(({ text }) => text)).toEqual([`${CLOCK}  unseen`]);
-		expect(pane.lines("actions")).toEqual([{ number: 1, text: `${CLOCK}  End turn  Go`, level: "log" }]);
+		expect(pane.lines("actions")).toEqual([{ number: 0, text: `${CLOCK}  End turn  Go`, level: "log" }]);
 		expect(changes).toEqual(["replaced"]);
 	});
 });

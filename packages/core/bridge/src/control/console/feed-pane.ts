@@ -34,13 +34,15 @@ function rowLine({ number, row }: { number: number; row: FeedRow }): PaneLine {
 export function createFeedPane(feed: Pick<Feed, "lists" | "listen">, size = FEED_SIZE): FeedPane {
 	const lists = Object.fromEntries(FEED_LIST_NAMES.map((name) => [name, [] as PaneLine[]])) as Record<FeedListName, PaneLine[]>;
 	const listeners = new Set<(change: PaneChange) => void>();
-	let added = 0;
+	// Each list counts its own, as a held view needs no gaps between them.
+	const added = Object.fromEntries(FEED_LIST_NAMES.map((name) => [name, 0])) as Record<FeedListName, number>;
 
 	const add = ({ record }: FeedEntry): void => {
-		const list = lists[feedListOf(record)];
+		const name = feedListOf(record);
+		const list = lists[name];
 
-		list.push(rowLine({ number: added, row: feedRow(record) }));
-		added += 1;
+		list.push(rowLine({ number: added[name], row: feedRow(record) }));
+		added[name] += 1;
 
 		if (list.length > size) {
 			list.shift();

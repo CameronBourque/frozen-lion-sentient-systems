@@ -4,7 +4,7 @@ import type { ConsoleLevel } from "../../console-output.js";
 import { wrapLine } from "../../console-width.js";
 import { countText } from "../../model/menu.js";
 
-// number grows with each line, so it names one line as old ones drop.
+// One more than the line before's, so a number finds its line as old ones drop.
 export interface PaneLine {
 	number: number;
 	text: string;

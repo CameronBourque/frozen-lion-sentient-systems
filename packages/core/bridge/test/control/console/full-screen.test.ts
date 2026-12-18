@@ -29,7 +29,7 @@ const blank = (count: number): string[] => Array<string>(count).fill("");
 function fakePane() {
 	const lists: Record<FeedListName, PaneLine[]> = { actions: [], notes: [], logs: [] };
 	const listeners = new Set<(change: PaneChange) => void>();
-	let added = 0;
+	const added: Record<FeedListName, number> = { actions: 0, notes: 0, logs: 0 };
 	const tell = (change: PaneChange): void => listeners.forEach((listener) => listener(change));
 
 	const pane: FeedPane & { add: (text: string, level?: ConsoleLevel, list?: FeedListName) => void; replace: () => void } = {
@@ -40,8 +40,8 @@ function fakePane() {
 			return () => listeners.delete(listener);
 		},
 		add: (text, level = "log", list = "actions") => {
-			lists[list].push({ number: added, text, level });
-			added += 1;
+			lists[list].push({ number: added[list], text, level });
+			added[list] += 1;
 			tell("added");
 		},
 		replace: () => {
@@ -305,6 +305,19 @@ describe("openFullScreen", () => {
 		screen.paneKey("tab")?.();
 		expect(rows()[1]).toBe(TABS);
 		expect(rows()[2]).toBe("0");
+	});
+
+	test("holds a list scrolled up while records arrive in the other lists", () => {
+		const lines = Array.from({ length: 20 }, (_, index) => `${index}`);
+		const { screen, pane, rows } = opened(lines);
+
+		screen.paneKey("pageup")?.();
+
+		const held = rows().slice(2, -2);
+
+		pane.add("Turn 3", "log", "logs");
+		pane.add("new");
+		expect(rows().slice(2, -3)).toEqual(held.slice(0, -1));
 	});
 
 	test("marks the lists the log leaves out, says why, shows Logs, and Tab passes them", () => {
