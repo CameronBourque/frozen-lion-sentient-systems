@@ -8,7 +8,7 @@ How the bridge serves its tools over MCP: one server, reached in process by the 
 | [transports.md](transports.md) | How the agent loop reaches the server in process, and outside clients over local HTTP while the connection is MCP |
 | [configuration.md](configuration.md) | The text a user pastes into an MCP client to reach the server, in each file type and shape that clients read |
 
-`createServer(context)` in `src/mcp/server.ts` builds the server with `@modelcontextprotocol/server`, the v2 MCP SDK. The server's name is `sentient-systems`, and its version is the bridge's. The context holds the tuner client, the player source, and the memory source.
+`createServer(context)` in `src/mcp/server.ts` builds the server with `@modelcontextprotocol/server`, the v2 MCP SDK. The server's name is `sentient-systems`, and its version is the bridge's. The context holds the [game client](../bridge/game-client.md), the player source, and the memory source.
 
 - **Player.** Every tool acts for the player that the context's `player` function returns. No tool takes a player ID, so a model can't read or act for another civ.
 

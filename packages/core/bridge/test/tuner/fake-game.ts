@@ -4,7 +4,6 @@ import { EventEmitter, once } from "node:events";
 import net from "node:net";
 import { onTestFinished } from "vitest";
 import { GameClient } from "../../src/game/client.js";
-import { type ClientOptions, TunerClient } from "../../src/tuner/client.js";
 import { encodeFrame, type Frame, FrameDecoder, Tag } from "../../src/tuner/framing.js";
 import * as captured from "./captured.js";
 
@@ -189,25 +188,13 @@ export interface FakeState {
 export const CORE_STATES = [{ index: 0, name: "Main State" }, { index: 130, name: "SentientSystemsCore_UI" }];
 
 // Both close when the calling test ends, so a beforeEach can call it.
-export function startGame(states: FakeState[] = CORE_STATES): Promise<{ game: FakeGame; client: GameClient }> {
-	return startClient(states, (options) => new GameClient(options));
-}
-
-// For the preset, which still runs its Lua through the tuner client.
-export function startTuner(states: FakeState[]): Promise<{ game: FakeGame; client: TunerClient }> {
-	return startClient(states, (options) => new TunerClient(options));
-}
-
-async function startClient<Client extends GameClient | TunerClient>(
-	states: FakeState[],
-	makeClient: (options: ClientOptions) => Client,
-): Promise<{ game: FakeGame; client: Client }> {
+export async function startGame(states: FakeState[] = CORE_STATES): Promise<{ game: FakeGame; client: GameClient }> {
 	const game = await FakeGame.start();
 
 	game.states = states;
 
 	// A short timeout, so a timeout test takes milliseconds.
-	const client = makeClient({ port: game.port, retryDelayMs: 10, timeoutMs: 100 });
+	const client = new GameClient({ port: game.port, retryDelayMs: 10, timeoutMs: 100 });
 
 	onTestFinished(async () => {
 		client.close();

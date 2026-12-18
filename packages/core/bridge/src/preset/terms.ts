@@ -1,47 +1,7 @@
 // Terms screens: docs/findings/lua/front-end.md#terms-screens
 
-import { explainFailure } from "../game/client.js";
+import { explainFailure, type GameClient } from "../game/client.js";
 import type { Logger } from "../log.js";
-import { type TunerClient, TunerMissingStateError } from "../tuner/client.js";
-
-// The state exists only while the screen is up.
-const COPYRIGHT_STATE = "IntroScreen";
-
-const LEGAL_STATE = "My2K";
-
-// A saved accept fires by itself, so AcceptEULA would fire it twice.
-const ACCEPT_COPYRIGHT = `
-local version = UI.GetAppVersion()
-if version ~= "" and Options.GetUserOption("Interface", "CopyrightAccept") == version then
-	print("saved")
-	return
-end
-AcceptEULA()
-print("accepted")
-`;
-
-// Only OnReturn returns My2K.lua's dialog data, and it closes the dialog.
-const ACCEPT_LEGAL = `
-if ContextPtr:IsHidden() then
-	print("hidden")
-	return
-end
-local data = OnReturn()
-if data == nil or data.documents == nil then
-	print("other")
-	return
-end
-local agree = { AgreeCount = #data.documents }
-for i, document in ipairs(data.documents) do
-	agree[i] = document.ID
-end
-if FiraxisLive.My2KLegalResponse(agree) then
-	print("accepted")
-	return
-end
-ShowLegalDialog(data)
-print("refused")
-`;
 
 // A reply that needs no line, such as a hidden panel, isn't listed.
 const REPLIES: Record<string, { level: "info" | "warn"; event: string; msg: string }> = {
@@ -51,16 +11,13 @@ const REPLIES: Record<string, { level: "info" | "warn"; event: string; msg: stri
 	"legal:refused": { level: "warn", event: "terms_failed", msg: "The game refused the accept on the 2K legal screen, so it waits for a click" },
 };
 
-// A missing state means the screen isn't up, which isn't a failure.
-async function acceptScreen(client: TunerClient, logger: Logger, screen: "copyright" | "legal", state: string, lua: string): Promise<void> {
+async function acceptScreen(logger: Logger, screen: "copyright" | "legal", accept: () => Promise<string>): Promise<void> {
 	let reply: string;
 
 	try {
-		reply = (await client.run(state, lua)).lines.join("");
+		reply = await accept();
 	} catch (error) {
-		if (!(error instanceof TunerMissingStateError)) {
-			logger.warn("terms_failed", explainFailure(error, `accept on the ${screen} screen`), { screen });
-		}
+		logger.warn("terms_failed", explainFailure(error, `accept on the ${screen} screen`), { screen });
 
 		return;
 	}
@@ -73,7 +30,7 @@ async function acceptScreen(client: TunerClient, logger: Logger, screen: "copyri
 }
 
 // The copyright screen comes first, since the main menu loads after it.
-export async function acceptTermsScreens(client: TunerClient, logger: Logger): Promise<void> {
-	await acceptScreen(client, logger, "copyright", COPYRIGHT_STATE, ACCEPT_COPYRIGHT);
-	await acceptScreen(client, logger, "legal", LEGAL_STATE, ACCEPT_LEGAL);
+export async function acceptTermsScreens(client: GameClient, logger: Logger): Promise<void> {
+	await acceptScreen(logger, "copyright", () => client.menu.acceptCopyright());
+	await acceptScreen(logger, "legal", () => client.menu.acceptLegal());
 }

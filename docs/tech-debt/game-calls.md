@@ -6,10 +6,9 @@ This debt blocks no phase or step.
 
 ## Now
 
-- `GameClient` in `packages/core/bridge/src/game/client.ts` wraps the tuner client, and the rest of the bridge takes it, except the preset files. Its `call`, `lines`, and `answers` run Lua in the core mod's state, and it holds `explainFailure` and `CORE_STATE`.
+- `GameClient` in `packages/core/bridge/src/game/client.ts` wraps the tuner client, and the rest of the bridge takes it. Its `call`, `lines`, and `answers` run Lua in the core mod's state, and `menu` runs the preset's steps in the front end.
 - Callers of `call`, `lines`, and `sendAction` pass a function name and its arguments, and `luaCall` in `game/lua.ts` writes the Lua text.
-- The files in `preset/` take the tuner client and run Lua blocks in `MainMenu`, `IntroScreen`, and `My2K`.
-- The tests fake the game by the exact Lua each call sends, such as `SentientSystems_Stash(SentientSystems_EndTurn(0, true))`. The preset tests get a tuner client from `startTuner`.
+- In `src/` and `scripts/`, only `game/` imports the tuner client, but nothing checks it. The probe methods in `findings/` still tell a script to call `TunerClient.run`.
 
 ## Proposal
 
@@ -24,8 +23,7 @@ Each task left sends the same Lua as before, so the existing tests show that not
 
 ## Tasks
 
-1. **Menu steps.** The Lua blocks in `preset/` move into `game/menu.ts` behind named steps on the game client, such as the setup and each terms screen, and `startTuner` leaves the tests. Commit: `refactor(core): run the preset's menu steps through the game module`.
-2. **Lint and docs.** A lint rule fails any import of `tuner/client.ts` outside `game/`. Move the answers above into [game-client.md](../design/core/bridge/game-client.md), then delete this file and its index row. Commit: `refactor(core): lint the tuner client's imports`.
+1. **Lint and docs.** A lint rule fails any import of `tuner/client.ts` outside `game/` and the tuner's own tests, and the probe methods name the game client. Move the answers above into [game-client.md](../design/core/bridge/game-client.md), and delete this file and its row. Commit: `refactor(core): lint the tuner client's imports`.
 
 ## Done when
 

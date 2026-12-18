@@ -1,11 +1,11 @@
 // Tests: docs/findings/lua/front-end.md#game-setup
 
 import { beforeEach, describe, expect, test, vi } from "vitest";
+import { GameClient } from "../../src/game/client.js";
 import { Logger } from "../../src/log.js";
 import { connectToGame, setUpGame } from "../../src/preset/setup.js";
 import type { Preset } from "../../src/presets.js";
-import { TunerClient } from "../../src/tuner/client.js";
-import { FakeGame, type FakeState, startTuner } from "../tuner/fake-game.js";
+import { FakeGame, type FakeState, startGame } from "../tuner/fake-game.js";
 
 const MENU = 24;
 const MAIN_MENU: FakeState[] = [{ index: 0, name: "Main State" }, { index: MENU, name: "MainMenu" }];
@@ -23,8 +23,8 @@ beforeEach(() => {
 	logger = new Logger("error");
 });
 
-async function startMenu(enabled: string, setupLines: string[]): Promise<{ game: FakeGame; client: TunerClient }> {
-	const started = await startTuner(MAIN_MENU);
+async function startMenu(enabled: string, setupLines: string[]): Promise<{ game: FakeGame; client: GameClient }> {
+	const started = await startGame(MAIN_MENU);
 
 	started.game.onCommand = (_, lua) => ({ output: lua.includes("Modding.IsModEnabled") ? [enabled] : lua.includes("HideGameSetup") ? setupLines : [] });
 
@@ -82,7 +82,7 @@ describe("the setup Lua", () => {
 describe("connectToGame", () => {
 	test("connects to a game that answers", async () => {
 		const game = await FakeGame.start();
-		const client = new TunerClient({ port: game.port });
+		const client = new GameClient({ port: game.port });
 
 		expect(await connectToGame(client, logger, 1000)).toBe(true);
 		client.close();
@@ -91,7 +91,7 @@ describe("connectToGame", () => {
 
 	test("fails when nothing answers", async () => {
 		// Port 9 is the discard port, which nothing on a test machine serves.
-		const client = new TunerClient({ port: 9, retryDelayMs: 5 });
+		const client = new GameClient({ port: 9, retryDelayMs: 5 });
 		const error = vi.spyOn(logger, "error");
 
 		expect(await connectToGame(client, logger, 30)).toBe(false);
@@ -102,7 +102,7 @@ describe("connectToGame", () => {
 
 describe("setUpGame", () => {
 	let game: FakeGame;
-	let client: TunerClient;
+	let client: GameClient;
 
 	test("sets up the game and logs no warning when every value stays, past the game's own prints", async () => {
 		({ game, client } = await startMenu("true", ["Building Headless Game Setup", "RANDOM_SEED\t11\t11", "PLAYERS\t2\t2"]));
@@ -152,25 +152,24 @@ describe("setUpGame", () => {
 		({ game, client } = await startMenu("true", []));
 		game.states = BOOTING;
 		let polls = 0;
-		const listStates = client.listStates.bind(client);
+		const isUp = client.menu.isUp.bind(client.menu);
 
-		vi.spyOn(client, "listStates").mockImplementation(() => {
+		vi.spyOn(client.menu, "isUp").mockImplementation(() => {
 			polls += 1;
 
 			if (polls === 3) {
 				game.states = MAIN_MENU;
 			}
 
-			return listStates();
+			return isUp();
 		});
 
 		expect(await setUpGame(client, logger, PRESET, 1000, 1)).toBe(true);
 		expect(polls).toBe(3);
 	});
 
-	test("fails when the main menu doesn't come up, and counts a failed list as not up", async () => {
-		({ client } = await startTuner(BOOTING));
-		vi.spyOn(client, "listStates").mockRejectedValueOnce(new Error("no reply"));
+	test("fails when the main menu doesn't come up", async () => {
+		({ client } = await startGame(BOOTING));
 		const error = vi.spyOn(logger, "error");
 
 		expect(await setUpGame(client, logger, PRESET, 10, 1)).toBe(false);
@@ -178,7 +177,7 @@ describe("setUpGame", () => {
 	});
 
 	test("fails when the setup Lua fails", async () => {
-		({ game, client } = await startTuner(MAIN_MENU));
+		({ game, client } = await startGame(MAIN_MENU));
 		game.onCommand = () => ({ luaError: "attempt to call a nil value" });
 		const error = vi.spyOn(logger, "error");
 

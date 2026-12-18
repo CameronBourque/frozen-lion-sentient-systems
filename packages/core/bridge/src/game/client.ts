@@ -5,6 +5,7 @@ import type { z } from "zod";
 import { describeIssues } from "../errors.js";
 import { type ClientEvents, type ClientOptions, TunerClient, TunerLuaError, TunerMissingStateError, TunerTimeoutError } from "../tuner/client.js";
 import { type LuaValue, luaCall } from "./lua.js";
+import { GameMenu } from "./menu.js";
 
 const CORE_STATE = "SentientSystemsCore_UI";
 
@@ -30,6 +31,7 @@ export function explainFailure(error: unknown, request: string, retry = ""): str
 }
 
 export class GameClient extends EventEmitter<ClientEvents> {
+	readonly menu: GameMenu;
 	private readonly tuner: TunerClient;
 	// The mod keeps one stash, so each read runs to its last piece first.
 	private lastRead: Promise<unknown> = Promise.resolve();
@@ -37,6 +39,7 @@ export class GameClient extends EventEmitter<ClientEvents> {
 	constructor(options: ClientOptions = {}) {
 		super();
 		this.tuner = new TunerClient(options);
+		this.menu = new GameMenu(this.tuner);
 		this.tuner.on("connected", () => this.emit("connected"));
 		this.tuner.on("disconnected", () => this.emit("disconnected"));
 		this.tuner.on("output", (line) => this.emit("output", line));

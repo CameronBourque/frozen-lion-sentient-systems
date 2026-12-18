@@ -6,22 +6,22 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { type Feed, createFeed } from "../src/control/feed.js";
 import { readLine } from "../src/events.js";
+import type { GameClient } from "../src/game/client.js";
 import { onLoadEvent } from "../src/game-load.js";
 import { Logger } from "../src/log.js";
-import type { TunerClient } from "../src/tuner/client.js";
 import { Tag } from "../src/tuner/framing.js";
-import { type FakeGame, startTuner } from "./tuner/fake-game.js";
+import { type FakeGame, startGame } from "./tuner/fake-game.js";
 
 describe("onLoadEvent", () => {
 	let game: FakeGame;
-	let client: TunerClient;
+	let client: GameClient;
 	let folder: string;
 	let logger: Logger;
 	let feed: Feed;
 	let files: number;
 
 	beforeEach(async () => {
-		({ game, client } = await startTuner([{ index: 0, name: "Main State" }, { index: 119, name: "InGame" }]));
+		({ game, client } = await startGame());
 		folder = fs.mkdtempSync(path.join(os.tmpdir(), "sentient-systems-"));
 		logger = new Logger("debug", "");
 		feed = createFeed(logger);
@@ -92,14 +92,14 @@ describe("onLoadEvent", () => {
 	});
 
 	test("lists the states again on the next command after GAME_READY", async () => {
-		await client.run("InGame", "print(1)");
+		await client.lines("print", [1]);
 
-		// Like a load that moved InGame while the socket stayed up.
-		game.states = [{ index: 0, name: "Main State" }, { index: 120, name: "InGame" }];
+		// Like a load that moved the core state while the socket stayed up.
+		game.states = [{ index: 0, name: "Main State" }, { index: 131, name: "SentientSystemsCore_UI" }];
 		read("[SENTIENTSYSTEMS] GAME_READY 1");
-		await client.run("InGame", "print(1)");
+		await client.lines("print", [1]);
 
-		expect(game.commands.map(({ stateIndex }) => stateIndex)).toEqual([119, 120]);
+		expect(game.commands.map(({ stateIndex }) => stateIndex)).toEqual([130, 131]);
 		expect(sent(Tag.StateList)).toBe(2);
 	});
 
@@ -115,21 +115,21 @@ describe("onLoadEvent", () => {
 	});
 
 	test("lists the states again on the next command after GAME_EXIT", async () => {
-		await client.run("InGame", "print(1)");
+		await client.lines("print", [1]);
 		read("[SENTIENTSYSTEMS] GAME_EXIT 12");
 
-		// The main menu's states, with no InGame.
+		// The main menu's states, with no core state.
 		game.states = [{ index: 0, name: "Main State" }, { index: 24, name: "MainMenu" }];
-		await client.run("MainMenu", "print(1)");
+		await client.menu.coreModOn();
 
-		expect(game.commands.map(({ stateIndex }) => stateIndex)).toEqual([119, 24]);
+		expect(game.commands.map(({ stateIndex }) => stateIndex)).toEqual([130, 24]);
 		expect(sent(Tag.StateList)).toBe(2);
 	});
 
 	test("does nothing for other events", async () => {
-		await client.run("InGame", "print(1)");
+		await client.lines("print", [1]);
 		read("[SENTIENTSYSTEMS] AGENT_TURN 0");
-		await client.run("InGame", "print(1)");
+		await client.lines("print", [1]);
 
 		expect(files).toBe(0);
 		expect(sent(Tag.StateList)).toBe(1);
