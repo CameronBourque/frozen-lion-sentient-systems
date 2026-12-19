@@ -50,8 +50,10 @@ To rebuild it, close the pull request, delete its branch, and run the **Release*
 
 1. Release-please writes each new version into its package's `package.json` and its `.modinfo`.
 2. It tags each released package and creates its GitHub release.
-3. If core changed, CI builds the bridge executable and publishes it to the core release with a checksum.
+3. If core changed, CI builds the bridge executable and the bridge window's installer for each system, and publishes them to the core release with the installer's updater file and a checksum file, as [distribution.md](distribution.md) names them.
 4. CI packages the changed mods, and they go to the Workshop.
+
+The first core release with the installer is the first one meant for other people. The core releases before it are development builds.
 
 The GitHub release always comes before the Workshop upload. Each Workshop version of the core mod then has a matching bridge release.
 

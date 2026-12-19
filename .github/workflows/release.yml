@@ -24,7 +24,8 @@ jobs:
         with:
           token: ${{ steps.app-token.outputs.token }}
 
-  bridge:
+  # Each system's bridge, installer, and updater files: docs/design/core/bridge-window/build.md
+  core-files:
     needs: release-please
     if: needs.release-please.outputs.core-released == 'true'
     strategy:
@@ -41,14 +42,19 @@ jobs:
         with:
           node-version-file: .nvmrc
       - run: npm ci
-      - run: npm run build:exe --workspace packages/core/bridge
+      - run: rustup toolchain install
+        working-directory: packages/core/app/src-tauri
+      # app:prepare builds the bridge executable before the installer.
+      - run: npm run build:app:release
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
       - run: npm run smoke:exe --workspace packages/core/bridge
       - name: Upload to the release
-        working-directory: packages/core/bridge/dist
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.release-please.outputs.core-tag }}
         run: |
-          sha256sum -- * > checksums.txt
-          gh release upload "$TAG" ./* --clobber
+          node packages/core/app/scripts/release-files.mjs "$RUNNER_TEMP/release" "$TAG" "$GITHUB_REPOSITORY"
+          gh release upload "$TAG" "$RUNNER_TEMP"/release/* --clobber

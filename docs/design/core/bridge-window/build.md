@@ -11,7 +11,9 @@ How the bridge window app is built, checked in CI, and released. Part of the [br
   The build fails if the bundle holds a Node module or any package, which catches a bridge module that brings in yaml or zod.
 - Rust 1.100 is pinned in `src-tauri/rust-toolchain.toml`, and `Cargo.lock` pins the crates. CI runs rustfmt, clippy, the Rust tests, and the release build in one `app` job on `windows-latest`, after `app:prepare`.
 - The Rust tests sit in `src-tauri/test/`, which mirrors `src/`, and each module loads its tests with `#[path]`.
-- The release uploads the app's NSIS installer beside the bare bridge executable. [distribution.md](../../distribution.md) says what each one is for.
+- The release's `core-files` job runs once for each system in its matrix. It runs `npm run build:app:release` with the signing secrets, which builds the bridge executable first, then `smoke:exe`.
+
+  `scripts/release-files.mjs` then gathers the system's files into one folder, and the job uploads them all to the core release. [distribution.md](../../distribution.md) names each file and says what it is for.
 
 ## Installer
 
@@ -50,4 +52,6 @@ How the bridge window app is built, checked in CI, and released. Part of the [br
 | The updater's public key is in `tauri.conf.json`, in the repo | The release build needs it to sign, and the app checks every update against it, so every release carries the same key. In the repo, a change to it shows in review. It can check signatures but not make them |
 | Only `npm run build:app:release` signs | A build that writes updater files fails without the private key. A local build needs no secret, and only the release workflow holds the key |
 | The private key and its password are repo secrets, with a copy outside the repo | If the key is lost, installed apps can't take an update in place again, and each user reinstalls by hand |
+| One release job builds each system's bridge, installer, and updater files | `app:prepare` already builds the bridge, so one build makes the files the installer holds and the files that ship apart from it. A system that fails to build leaves the other systems' files whole |
+| A script, not the workflow, gathers and names the release files | It runs the same on a local build, and the names and the updater file's format live in one file of code |
 | The installer and the bare executable both ship | Most users want the window. The console in a terminal and live tests need no window and no Rust |
