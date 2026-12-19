@@ -37,6 +37,9 @@ The spike tests a window for the [phase 3 bridge GUI](../roadmap/phase-3/README.
   A silent install, `/S`, puts `sentient-systems-app.exe`, `sentient-systems-bridge.exe`, and `uninstall.exe` in `%LOCALAPPDATA%\Sentient Systems`.
 
   The installed app starts the bridge from there, with `--config` in its data folder. A silent uninstall keeps the data folder. Confirmed. Source: Local install, 2026-12-19.
+- **Updater signature.** `bundle.createUpdaterArtifacts` needs `plugins.updater.pubkey` in the config, or the bundle step fails with `plugins > updater doesn't exist`. That config makes `generate_context!` use `serde_json`, so the app's crate needs it as a dependency.
+
+  With no `TAURI_SIGNING_PRIVATE_KEY`, the build writes the installer and then fails with `A public key has been found, but no private key`. With the key and its password, it writes a 452-byte `.sig` beside the installer. Confirmed with a throwaway key. Source: Local build, 2026-12-19.
 - **MSIX container.** A program started from inside an MSIX app, such as a shell that the Claude desktop app runs, writes `%LOCALAPPDATA%` and `%APPDATA%` into that app's `Packages\<package>\LocalCache` folder.
 
   An install from there lands in that folder, and only that app sees it. Confirmed. Source: Local install, 2026-12-19.

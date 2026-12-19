@@ -28,8 +28,10 @@ It ships for Windows only. Each task takes the system from a name, a matrix entr
    `Cargo.toml` keeps `0.1.0`, so a release leaves `Cargo.lock` alone. Commit: `chore(core): give the bridge window core's version`.
 7. **Updater files.** Run `npx tauri signer generate`. Add the private key and its password to the repo's secrets as `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`, and keep a copy of the key outside the repo.
 
-   Set `bundle.createUpdaterArtifacts` to `true`, so `tauri build` signs the installer and writes its `.sig`. Check what `npm run build:app` does without the key, and record it. Commit: `chore(core): sign the bridge window installer for updates`.
-8. **Release.** In `.github/workflows/release.yml`, the `bridge` job's matrix, which holds only `windows-latest`, also builds the installer after the executable.
+   Put the public key in `plugins.updater.pubkey` in `tauri.conf.json`, and add `serde_json` to `Cargo.toml`. Add `tauri.release.conf.json`, which sets `bundle.createUpdaterArtifacts`, and `npm run build:app:release`, which builds with it.
+
+   Commit: `chore(core): sign the bridge window installer for updates`.
+8. **Release.** In `.github/workflows/release.yml`, the `bridge` job's matrix, which holds only `windows-latest`, also runs `npm run build:app:release` after the executable, with the two secrets in its environment.
 
    Upload the installer, its `.sig`, and a `latest.json` that names them, beside the executable, with each file's SHA-256 in the system's `checksums-<platform>-<arch>.txt`, as [distribution.md](../../design/distribution.md) names it. Commit: `ci: release the bridge window installer`.
 
@@ -41,6 +43,5 @@ The window and the console both show that they wait for the tuner, since the San
 
 ## Record
 
-- [findings/tauri-window.md](../../findings/tauri-window.md): add the Sandbox check, with SmartScreen's behavior, and a build without the signing key.
-- [design/core/bridge-window/build.md](../../design/core/bridge-window/build.md): add the signed installer.
+- [findings/tauri-window.md](../../findings/tauri-window.md): add the Sandbox check, with SmartScreen's behavior.
 - [design/versioning.md](../../design/versioning.md#release-flow): say that the first release with the installer is the first one for other people, and the core releases before it are development builds. Add the installer and its updater files to the release's uploads.

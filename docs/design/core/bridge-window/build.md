@@ -24,6 +24,9 @@ How the bridge window app is built, checked in CI, and released. Part of the [br
 - The app has core's version. Release-please writes it into the app's `package.json`, and `tauri.conf.json` reads it from there, so the installer's name, the uninstall entry, and the app's file version carry it. `Cargo.toml` keeps `0.1.0`.
 
   An installer of a newer version installs over the old one in place, and keeps the shortcuts and the data folder.
+- `npm run build:app:release` adds `src-tauri/tauri.release.conf.json`, which sets `bundle.createUpdaterArtifacts`. Tauri then signs the installer with `TAURI_SIGNING_PRIVATE_KEY` and its password, and writes its `.sig` beside it. Without the key, the build stops. `npm run build:app` signs nothing.
+
+  The updater's public key is `plugins.updater.pubkey` in `tauri.conf.json`. Tauri needs it to sign, and the app's [update](../../distribution.md#updates) checks each installer against it. The config makes the app's generated code use `serde_json`, so `Cargo.toml` lists it.
 - The bridge's files stay in the app's [data folder](README.md#parts), apart from the install folder. A silent uninstall keeps them.
 
 ## Decisions
@@ -44,4 +47,7 @@ How the bridge window app is built, checked in CI, and released. Part of the [br
 | The console shortcut runs the bridge through `cmd /c`, which pauses after a failed exit | A bridge that can't start, such as on a config file with errors, would close its window before the user reads why. A clean quit exits with code 0 and closes the window |
 | The console and the window need no guard against each other | The tuner takes [one client at a time](../../../findings/tuner/protocol.md#what-we-know-now), so a second bridge waits and takes the link when the first exits |
 | `tauri.conf.json` reads its version from the app's `package.json`, not `Cargo.toml` | Release-please already writes the bridge's JSON versions, so the app is two more `extra-files` entries. Bumping `Cargo.toml` would leave the app's line in `Cargo.lock` behind, and each build would rewrite it |
+| The updater's public key is in `tauri.conf.json`, in the repo | The release build needs it to sign, and the app checks every update against it, so every release carries the same key. In the repo, a change to it shows in review. It can check signatures but not make them |
+| Only `npm run build:app:release` signs | A build that writes updater files fails without the private key. A local build needs no secret, and only the release workflow holds the key |
+| The private key and its password are repo secrets, with a copy outside the repo | If the key is lost, installed apps can't take an update in place again, and each user reinstalls by hand |
 | The installer and the bare executable both ship | Most users want the window. The console in a terminal and live tests need no window and no Rust |

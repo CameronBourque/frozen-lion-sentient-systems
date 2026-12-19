@@ -29,5 +29,10 @@
 		"active": true,
 		"icon": ["icons/icon.png", "icons/icon.ico"],
 		"externalBin": ["binaries/sentient-systems-bridge"]
+	},
+	"plugins": {
+		"updater": {
+			"pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDg4Mjk0MEJGRTk3N0NFOTAKUldTUXpuZnB2MEFwaUZSQnpmWVNYcnpPZkEwQVZMSFJST2Y1UENzMTR3ZHBXbDE4VUxsUTVLb0MK"
+		}
 	}
 }
