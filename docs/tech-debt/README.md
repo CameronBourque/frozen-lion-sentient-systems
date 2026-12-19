@@ -11,4 +11,3 @@ Add each new debt as a file, and list it in a table of File and Debt, in the ord
 | [console-curly-quotes.md](console-curly-quotes.md) | Console log lines with a curly apostrophe that break when they wrap, while the log file keeps them whole |
 | [optional-reason.md](optional-reason.md) | A setting that makes the `reason` field optional on the action tools, to save output tokens |
 | [stash-split-copies.md](stash-split-copies.md) | The core mod's stash, which copies the rest of the text for each piece it cuts |
-| [frame-decoder-copies.md](frame-decoder-copies.md) | The tuner frame decoder, which copies a large frame once for each read that carries part of it |

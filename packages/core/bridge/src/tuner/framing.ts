@@ -40,16 +40,18 @@ export function encodeFrame(tag: number, strings: readonly string[]): Buffer {
 
 // Make a new decoder for the new connection after a FrameError.
 export class FrameDecoder {
-	private pending = Buffer.alloc(0);
+	// Reads wait apart until a frame is whole, so its bytes are joined once.
+	private reads: Buffer[] = [];
+	private held = 0;
 
 	push(chunk: Buffer): Frame[] {
-		// Copying each read is fine at a few KB per reply.
-		this.pending = Buffer.concat([this.pending, chunk]);
+		this.reads.push(chunk);
+		this.held += chunk.length;
 
 		const frames: Frame[] = [];
 
-		while (this.pending.length >= HEADER_BYTES) {
-			const length = this.pending.readUInt32LE(0);
+		while (this.held >= HEADER_BYTES) {
+			const length = this.front(HEADER_BYTES).readUInt32LE(0);
 
 			// Checked once the header arrives, so a bad length fails at once.
 			if (length > MAX_PAYLOAD_BYTES) {
@@ -58,18 +60,58 @@ export class FrameDecoder {
 
 			const end = HEADER_BYTES + length;
 
-			if (this.pending.length < end) {
+			if (this.held < end) {
 				break;
 			}
 
+			const bytes = this.front(end);
+
 			frames.push({
-				tag: this.pending.readInt32LE(4),
-				strings: splitStrings(this.pending.subarray(HEADER_BYTES, end)),
+				tag: bytes.readInt32LE(4),
+				strings: splitStrings(bytes.subarray(HEADER_BYTES, end)),
 			});
-			this.pending = this.pending.subarray(end);
+			this.drop(end);
 		}
 
 		return frames;
+	}
+
+	// The first read, joined to the next ones until it holds `bytes` bytes.
+	private front(bytes: number): Buffer {
+		const first = this.reads[0] as Buffer;
+
+		if (first.length >= bytes) {
+			return first;
+		}
+
+		let count = 0;
+		let joined = 0;
+
+		while (joined < bytes) {
+			joined += (this.reads[count] as Buffer).length;
+			count++;
+		}
+
+		const last = this.reads[count - 1] as Buffer;
+		const rest = last.subarray(last.length - (joined - bytes));
+		const front = Buffer.concat(this.reads.slice(0, count), bytes);
+
+		this.reads.splice(0, count, front, ...(rest.length > 0 ? [rest] : []));
+
+		return front;
+	}
+
+	// Only called after front(bytes), so the first read holds them all.
+	private drop(bytes: number): void {
+		const rest = (this.reads[0] as Buffer).subarray(bytes);
+
+		if (rest.length > 0) {
+			this.reads[0] = rest;
+		} else {
+			this.reads.shift();
+		}
+
+		this.held -= bytes;
 	}
 }
 
