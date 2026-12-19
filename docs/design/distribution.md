@@ -38,7 +38,7 @@ The app's update check and the bridge's own update come with the self-update in 
 | --- | --- |
 | Build for the Steam Workshop and nontechnical users | The goal includes sharing the mods with friends |
 | Bridge on GitHub releases, linked from the Workshop | GitHub releases give versioning and bug reports, and users trust them more than an executable in a Workshop item |
-| The installer and the bare executable both ship | Most users want the window, and the console and live tests want no window. [bridge-window/](core/bridge-window/README.md#decisions) has the reasons |
+| The installer and the bare executable both ship | Most users want the window, and the console and live tests want no window. [bridge-window/build.md](core/bridge-window/build.md#decisions) has the reasons |
 | An installed bridge updates through the app's Tauri updater, and the bare executable updates itself | Each install has one owner of its files. The updater replaces the app and its bridge together, so the window and the console run one version. Only the bridge can replace the bare executable |
 | The app updates to the release that the bridge picked, not the newest one | The bridge must match the core mod. Each release's `latest.json` names only its own installer, so the release's download URL picks the version |
 | Each release signs its installer and uploads its updater files, from the installer's first release on | A release without them can never be an update's target. The key that signs them stays the same across releases, so it is set once, before any user installs |

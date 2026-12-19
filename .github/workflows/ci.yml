@@ -111,7 +111,7 @@ jobs:
           name: coverage-report
           path: coverage/
 
-  # Every Rust step runs after app:prepare: docs/design/core/bridge-window/README.md#decisions
+  # Every Rust step runs after app:prepare: docs/design/core/bridge-window/build.md#decisions
   app:
     runs-on: windows-latest
     steps:

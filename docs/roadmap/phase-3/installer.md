@@ -15,7 +15,7 @@ It ships for Windows only. Each task takes the system from a name, a matrix entr
 3. **Executable name.** `scripts/executable.mjs` names the bridge executable for its system and CPU, with `.exe` only on Windows, as [distribution.md](../../design/distribution.md) says. `scripts/build-exe.mjs`, `scripts/smoke-exe.mjs`, and the app's `scripts/prepare.mjs` read it.
 
    Commit: `refactor(core): name the bridge executable for its system`.
-4. **Installer build.** Add `npm run build:app`, which runs `tauri build` for the NSIS target. Its `beforeBuildCommand` runs `npm run app:prepare`, which builds the executable and the page, as the [build](../../design/core/bridge-window/README.md#build-and-release) says.
+4. **Installer build.** Add `npm run build:app`, which runs `tauri build` for the NSIS target. Its `beforeBuildCommand` runs `npm run app:prepare`, which builds the executable and the page, as the [build](../../design/core/bridge-window/build.md#build) says.
 
    Set the NSIS `installMode` to `currentUser`, so the install needs no admin prompt. Install it on the game machine, and check that the installed app finds its sidecar and writes its config file, logs, and cache in the data folder.
 

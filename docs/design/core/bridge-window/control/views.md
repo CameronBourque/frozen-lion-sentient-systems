@@ -8,7 +8,7 @@ The console and the window offer the same features, so a feature's view lands wi
 
 - **Imports.** The page bundles every view with esbuild, so a view does no I/O and imports no `node:` module. It takes values only from other views and from the bridge modules that import nothing, which `bundledModules` in `eslint.config.js` lists, and only types from the rest of the bridge.
 
-  Lint checks the imports, as [code/lint.md](../../../../rules/code/lint.md) says, and the page build fails if a view brings in a package, as the [bridge window](../README.md#build-and-release) says.
+  Lint checks the imports, as [code/lint.md](../../../../rules/code/lint.md) says, and the page build fails if a view brings in a package, as the [bridge window build](../build.md#build) says.
 - **Tests.** A view's tests sit in `test/control/views/`, and check what the front ends show with no DOM or terminal.
 
 ## Shared views

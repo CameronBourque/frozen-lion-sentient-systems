@@ -57,7 +57,7 @@ It checked, tested, and built the bridge window app in one `app` job on `windows
 Where the results live:
 
 - The `app` job, its cache, and the Rust test layout are in [rules/testing.md](../../../rules/testing.md), and the Rust rules in [rules/code/rust.md](../../../rules/code/rust.md).
-- The decisions for the job, the test layout, the release build, and no Rust coverage gate are in [design/core/bridge-window/README.md](../../../design/core/bridge-window/README.md#decisions).
+- The decisions for the job, the test layout, the release build, and no Rust coverage gate are in [design/core/bridge-window/build.md](../../../design/core/bridge-window/build.md#decisions).
 
 ## Window page
 

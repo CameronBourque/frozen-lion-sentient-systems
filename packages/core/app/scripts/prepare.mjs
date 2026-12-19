@@ -1,4 +1,4 @@
-// App build: docs/design/core/bridge-window/README.md
+// App build: docs/design/core/bridge-window/build.md
 
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
