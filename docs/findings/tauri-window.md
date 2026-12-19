@@ -50,6 +50,15 @@ The spike tests a window for the [phase 3 bridge GUI](../roadmap/phase-3/README.
   An uninstall from **Settings > Apps** with **Delete the application data** ticked removes the install folder, the data folder, and the desktop shortcut. The Start menu's **Recently added** list shows both entries for a few seconds more.
 
   Confirmed with core v0.93.0. Source: Windows Sandbox on Windows 10, 2026-12-19.
+- **Gate.** The installed app, started from the Start menu with no terminal, plays a single-agent game. It connects to the tuner at the game's main menu, and the setup signs in to ChatGPT and applies `openai gpt-6.2-sol` in Subscription token mode.
+
+  A **Start** before a game loads logs `resync_failed` and waits. After the load, **Start** plays turn 1: the agent founds a city, sets research and production, moves a unit, and ends the turn.
+
+  **Pause** holds the run, and a model reply that arrives during the pause is used after **Resume**. A session turn count of 1 stops the run when turn 1 ends.
+
+  **Stop** in the middle of turn 2 cancels the turn after the unit move in progress. The next **Start** plays turn 2 from the game's state, ends it, and goes on to turn 3.
+
+  Confirmed with core v0.93.0. Source: The log in the app's data folder, 2026-12-19.
 - **Updater signature.** `bundle.createUpdaterArtifacts` needs `plugins.updater.pubkey` in the config, or the bundle step fails with `plugins > updater doesn't exist`. That config makes `generate_context!` use `serde_json`, so the app's crate needs it as a dependency.
 
   With no `TAURI_SIGNING_PRIVATE_KEY`, the build writes the installer and then fails with `A public key has been found, but no private key`. With the key and its password, it writes a 452-byte `.sig` beside the installer. Confirmed with a throwaway key. Source: Local build, 2026-12-19.
@@ -98,4 +107,4 @@ The first force-kill logged `stopping: parent pipe closed` 1 ms before `stopped`
 
 Date checked: 2026-12-03, on Windows 10 with Node 26.12.0, Rust 1.84.0, `tauri` 2.11.6, and the WebView2 runtime that Windows had installed. The installer: 2026-12-19, on the same machine with Rust 1.100 and `tauri-cli` 2.13.0.
 
-The released installer: 2026-12-19, core v0.93.0 in Windows Sandbox on Windows 10.
+The released installer: 2026-12-19, core v0.93.0 in Windows Sandbox on Windows 10. The gate: 2026-12-19, core v0.93.0 with Civ VI on the first machine.
