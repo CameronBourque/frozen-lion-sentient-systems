@@ -66,7 +66,7 @@ In start 5 the model calls per turn fell to 11.8, but each sent 85,884 input tok
 
 The agent won by science on turn 200, ahead of India's culture victory, as [play.md](play.md#turns-180-to-200) says. It played 199 turns over 6 starts with no manual help in the game, in 116 minutes, about 35 seconds a turn.
 
-It spent 118,716,137 tokens, about 597,000 a turn with 87% read from the cache, on a ChatGPT Plus plan, so no API cost. Starts 1 to 5 each ended at one of the plan's usage limits.
+It spent 118,716,137 tokens, about 597,000 a turn with 87% read from the cache, on a ChatGPT Plus plan, so no API cost. Starts 1 to 5 each ended at one of the plan's usage limits. An API price per game needs a run with an API key.
 
 The state grew with each era until the map was revealed, and stayed near 177,000 bytes after:
 
