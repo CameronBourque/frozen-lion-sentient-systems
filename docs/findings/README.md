@@ -11,6 +11,7 @@ What we learn about Civ VI, FireTuner, and our tools while we build the bridge. 
 | [choices/](choices/README.md) | The game calls the choices use to list each choice's legal options, as the game's screens list them. |
 | [plan-access/](plan-access/README.md) | Which providers let the bridge use a user's paid plan in place of an API key, and how. |
 | [agent-runs/](agent-runs/README.md) | Runs of a model playing Civ VI through the MCP tools: the setup, calls per turn, failures, cost, and guesses. |
+| [tauri-window/](tauri-window/README.md) | The bridge window: a Tauri app over the bridge as a Node sidecar, its installer, and how it runs beside the game. |
 
 These files sit at the top, because each has no topic folder yet:
 
@@ -20,7 +21,6 @@ These files sit at the top, because each has no topic folder yet:
 | [civilopedia.md](civilopedia.md) | How the Civilopedia builds its pages, text, and search, and which of its calls the core mod's UI state can make |
 | [build-tooling.md](build-tooling.md) | The single-executable build tool |
 | [mcp-client-configs.md](mcp-client-configs.md) | The file type and entry shape each MCP client reads for a remote HTTP server |
-| [tauri-window.md](tauri-window.md) | A Tauri window over a Node sidecar: the start, the stop, the localhost link, and the memory |
 
 ## Local paths
 

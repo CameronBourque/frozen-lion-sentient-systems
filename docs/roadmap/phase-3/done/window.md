@@ -34,7 +34,7 @@ It added the Tauri app in `packages/core/app/`, which starts the bridge as its s
 Where the results live:
 
 - The app's parts, its build, and its decisions are in [design/core/bridge-window/README.md](../../../design/core/bridge-window/README.md), and the app's scripts in [packages/core/app/README.md](../../../../packages/core/app/README.md).
-- The toolchain and the tray checks are in [findings/tauri-window.md](../../../findings/tauri-window.md#what-we-know-now), and the `import.meta.url` fix in [findings/build-tooling.md](../../../findings/build-tooling.md#what-we-know-now).
+- The toolchain and the tray checks are in [findings/tauri-window/window.md](../../../findings/tauri-window/window.md#what-we-know-now), and the `import.meta.url` fix in [findings/build-tooling.md](../../../findings/build-tooling.md#what-we-know-now).
 - A local run opened the window, wrote the bridge's log to `tmp/logs/`, and kept the bridge running with the window closed.
 
   **Open** brought the window back with `--disable-gpu`, and **Quit** stopped the bridge with code 0 in 0.1 seconds, leaving no bridge or `msedgewebview2` process. The 5-second kill isn't tested.

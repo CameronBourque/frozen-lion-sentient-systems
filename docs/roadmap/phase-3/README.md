@@ -8,7 +8,7 @@ In both, you pick the built-in agent or MCP on the **Main menu**, set up the age
 
 ## Starting point
 
-The bridge runs in a console. The picker asks for the model at each start, the stop key or a limit stops the run and exits, and a restart resumes the turn. [findings/tauri-window.md](../../findings/tauri-window.md) proves the Tauri window, its sidecar, and its memory.
+The bridge runs in a console. The picker asks for the model at each start, the stop key or a limit stops the run and exits, and a restart resumes the turn. [findings/tauri-window/window.md](../../findings/tauri-window/window.md) proves the Tauri window, its sidecar, and its memory.
 
 Design: [core/bridge-window/](../../design/core/bridge-window/README.md), [core/run-modes/](../../design/core/run-modes/README.md), [core/picker/](../../design/core/picker/README.md), [core/settings.md](../../design/core/bridge/settings.md), [core/run-modes/subscription-token.md](../../design/core/run-modes/subscription-token.md), [core/mcp-server/](../../design/core/mcp-server/README.md), [agents/turn-loop/stopping.md](../../design/agents/turn-loop/stopping.md), [core/logs.md](../../design/core/bridge/logs.md).
 
@@ -61,7 +61,7 @@ The `#` column sets the order, and a step's file has no number. A step is one pu
 | 33 | Console main menu | The **Main menu**, the MCP screens, Esc, and dropping `--mcp` | `feat(core)!: add the console main menu` | Done. See [console-screens.md](done/console-screens.md#console-main-menu) |
 | 34 | First install | An API key typed in the console, no config file in any front end, and the bridge's start error in a message box | `feat(core): start the bridge on a first install` | Done. See [launch.md](done/launch.md#first-install) |
 | 35 | Installer | The data folder, the NSIS installer, its console shortcut, the app's version, the updater files, and the first release for other people | `feat(core): release the bridge window installer` | Done. See [release.md](done/release.md#installer) |
-| 36 | [Phase 3 gate](gate.md) | Check the released installer, pass the gate, and measure the window with the game running | `docs: record the phase 3 gate` | |
+| 36 | Phase 3 gate | Check the released installer, pass the gate, and measure the window with the game running | `docs: record the phase 3 gate` | Done. See [gate.md](done/gate.md#phase-3-gate) |
 | 37 | [Close out phase 3](close-out.md) | Update the docs, and release core | `docs: close phase 3` | |
 
 These steps depend on others:

@@ -8,7 +8,7 @@ This debt blocks no phase 3 step. The [installer](../roadmap/phase-3/done/releas
 
 - The `core-files` job in `.github/workflows/release.yml` builds the executable and the installer in a matrix of only `windows-latest`. `packages/core/app/scripts/release-files.mjs` knows only the Windows installer. The `app` job in `.github/workflows/ci.yml` runs only on `windows-latest`.
 - The bridge's code picks the system where it differs, such as `browserCommand` in `packages/core/bridge/src/model/sign-in/browser.ts`.
-- No one has run the phase 0 gate on macOS or Linux. [findings/tuner/setup.md](../findings/tuner/setup.md#questions) asks which builds open the tuner, and [findings/tauri-window.md](../findings/tauri-window.md#questions) asks whether the app runs on Linux with WebKitGTK.
+- No one has run the phase 0 gate on macOS or Linux. [findings/tuner/setup.md](../findings/tuner/setup.md#questions) asks which builds open the tuner, and [findings/tauri-window/window.md](../findings/tauri-window/window.md#questions) asks whether the app runs on Linux with WebKitGTK.
 - Tauri's `app_data_dir` already gives each system's [data folder](../glossary/core.md), such as `~/.local/share/dev.sentient-systems.window` on Linux and `~/Library/Application Support/dev.sentient-systems.window` on macOS.
 
 ## Proposal

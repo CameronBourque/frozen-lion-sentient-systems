@@ -20,4 +20,4 @@ The token is 32 random hex characters, made on each start, and it never goes int
 | --- | --- |
 | A random port, a token from stdout, and a `Host` check | The port never clashes with the game's or `mcpPort`. Only the app reads the bridge's stdout, so another program on the machine or a web page can't call the bridge |
 | A quit runs after its reply goes out | The exit closes every connection, which would cut off a reply still being sent |
-| The bridge exits when its stdin closes | Tauri can't run cleanup code when the app is killed. The closed pipe still stops the bridge, as the [finding](../../../../../findings/tauri-window.md#what-we-know-now) shows |
+| The bridge exits when its stdin closes | Tauri can't run cleanup code when the app is killed. The closed pipe still stops the bridge, as the [finding](../../../../../findings/tauri-window/window.md#what-we-know-now) shows |

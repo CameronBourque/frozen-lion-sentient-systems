@@ -15,3 +15,4 @@ The steps of [phase 3](../README.md) that are done, each with the pull request i
 | [window-feed.md](window-feed.md) | The window feed pages and the window agent notes |
 | [window-header.md](window-header.md) | The window link status |
 | [release.md](release.md) | The installer |
+| [gate.md](gate.md) | The phase 3 gate |
