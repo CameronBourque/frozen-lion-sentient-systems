@@ -1,8 +1,8 @@
 # Tuner printing
 
-Status: confirmed. The output size limit and how the game's log reads printed text are confirmed in a running game.
+Status: confirmed. The output size limit, how the game's log reads printed text, and the size of the reads that carry a large output are confirmed in a running game.
 
-What a command can print through the tuner: the size limit on its output, and how the game's log reads the printed text. How commands run is in [tuner/commands.md](commands.md).
+What a command can print through the tuner: the size limit on its output, how the game's log reads the printed text, and how a large output reaches the bridge. How commands run is in [tuner/commands.md](commands.md).
 
 ## Questions
 
@@ -22,12 +22,14 @@ None open.
   A governor tree with a `% s` at character 10,663 crashed the game each time it was printed whole. The first 9,000 characters, each promotion alone, and each governor alone never crashed. Strings with 208 icon tokens and 193,106 bytes printed fine, so neither the icons nor the length are the cause.
 
   The mod's JSON encoder writes `%` as `\u0025`, so the printed text has no `%`, and the bridge's `JSON.parse` reads it back. An error line writes it as `\p`. Confirmed. Source: [Results](#results).
+- **Reads of a large output.** A large output reaches the bridge in socket reads of 65,536 bytes, with a shorter read at each end. A stash piece of 1,000,000 bytes arrives in 16 reads. Confirmed. Source: [Results](#results).
 
 ## Method
 
 1. Turn on the tuner and start a game, as steps 1 and 2 of the [tuner protocol method](protocol.md#method) describe.
 2. To find the size limit, send `print(string.rep("a", <n>))` to `SentientSystemsCore_UI` from the bridge, on a new connection for each size, and note which sizes get a reply.
 3. To see how the log reads text, print text with a `%` in it, and compare `Lua.log` with what the tuner sent back.
+4. To see how a large output arrives, read a stash of 2,500,001 bytes through `SentientSystems_Stash` and `SentientSystems_PrintPiece`, and log the size of each socket read the bridge gets for each piece.
 
 ## Results
 
@@ -73,4 +75,13 @@ None open.
 
   A conversion that only reads a number, such as `% i`, `% o`, or `% f`, logs a garbage number and doesn't crash, and `% s` reads a pointer. The tuner's own output is the raw text, so the bridge saw the right text throughout.
 
-Date checked: 2026-10-23 and 2026-10-24 for the large prints from the core mod, and 2026-10-27 for printed text and the log.
+- **Reads of a large output.** On 2026-12-18, in a single-player game, the bridge stashed `string.rep("a", 2500001)` in `SentientSystemsCore_UI` three times, and printed each stash's three pieces.
+
+  It logged each socket read and the time its frame decoder took. That decoder joined each read to the bytes it held:
+
+  | Piece | Reads | Read sizes | Time | Decoder time |
+  | --- | --- | --- | --- | --- |
+  | 1,000,000 bytes, 6 times | 16 | 65,536 bytes, except the first, from 47,637 to 65,536, and the last, from 17,099 to 35,035 | 25 to 53 ms | 3.5 to 4.8 ms |
+  | 500,001 bytes, 3 times | 8 | 65,536 bytes, except the first, 65,495, and the last, 41,429 to 41,431 | 32 to 41 ms | 1.1 to 3.5 ms |
+
+Date checked: 2026-10-23 and 2026-10-24 for the large prints from the core mod, 2026-10-27 for printed text and the log, and 2026-12-18 for the reads of a large output.
