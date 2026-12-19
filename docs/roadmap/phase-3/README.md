@@ -61,7 +61,7 @@ The `#` column sets the order, and a step's file has no number. A step is one pu
 | 33 | Console main menu | The **Main menu**, the MCP screens, Esc, and dropping `--mcp` | `feat(core)!: add the console main menu` | Done. See [console-screens.md](done/console-screens.md#console-main-menu) |
 | 34 | First install | An API key typed in the console, no config file in any front end, and the bridge's start error in a message box | `feat(core): start the bridge on a first install` | Done. See [launch.md](done/launch.md#first-install) |
 | 35 | Installer | The data folder, the NSIS installer, its console shortcut, the app's version, the updater files, and the first release for other people | `feat(core): release the bridge window installer` | Done. See [release.md](done/release.md#installer) |
-| 36 | [Phase 3 gate](gate.md) | Check the released installer, pass the gate, and measure the window with the game running | `docs: record the phase 3 gate` | |
+| 36 | Phase 3 gate | Check the released installer, pass the gate, and measure the window with the game running | `docs: record the phase 3 gate` | Done. See [gate.md](done/gate.md#phase-3-gate) |
 | 37 | [Close out phase 3](close-out.md) | Update the docs, and release core | `docs: close phase 3` | |
 
 These steps depend on others:

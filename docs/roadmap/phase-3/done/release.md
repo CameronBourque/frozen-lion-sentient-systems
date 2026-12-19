@@ -21,7 +21,7 @@ It built the bridge window's NSIS installer, with a console shortcut and the fil
   A second bridge waited while the first held the tuner, and took the link when it exited. An uninstall removed the app and both shortcuts and kept the data folder, and an installer of a newer version upgraded in place and kept both.
 
   A build without the private key stopped after the installer with Tauri's message, and a throwaway key wrote the `.sig`. The gathering script wrote the five release files from a local build, with a placeholder signature.
-- The check of a downloaded installer in Windows Sandbox needs a real release, so it moved to the [phase 3 gate](../gate.md).
+- The check of a downloaded installer in Windows Sandbox needs a real release, so it moved to the [phase 3 gate](gate.md#phase-3-gate).
 
 Where the results live:
 
