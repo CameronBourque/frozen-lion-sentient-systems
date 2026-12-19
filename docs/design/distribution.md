@@ -3,7 +3,9 @@
 How a nontechnical user gets and runs the project: the mods on the Steam Workshop, and a bridge executable on GitHub releases that launches the game and sets itself up. Version rules are in [versioning.md](versioning.md).
 
 - The mods ship on the Steam Workshop.
-- The bridge ships on GitHub releases in two forms: the [bridge window](core/bridge-window/README.md)'s installer, which holds the bridge as its sidecar, and the bare executable for the console in a terminal and for live tests. The Workshop description links to the installer. [Updates](#updates) says how later versions arrive.
+- The bridge ships on GitHub releases in two forms: the [bridge window](core/bridge-window/README.md)'s installer, which holds the bridge as its sidecar, and the bare executable for live tests and a console with no install.
+
+  The installer adds a Start menu shortcut for the window and [one for the console](core/bridge-window/build.md#installer), which runs the same bridge. The Workshop description links to the installer. [Updates](#updates) says how later versions arrive.
 - The executable carries the [knowledge files](knowledge-files.md#file-layout) as Node SEA assets, so the user installs no folder next to it. `scripts/build-exe.mjs` adds every file in `packages/core/bridge/knowledge/`. In development, npm runs the bridge in its own folder, where it reads `knowledge/`. See [build-tooling.md](../findings/build-tooling.md).
 - The bare executable's name holds Node's `process.platform` and `process.arch`, such as `sentient-systems-bridge-win32-x64.exe`. `packages/core/bridge/scripts/executable.mjs` sets it. Each release's checksum file for a system is `checksums-<platform>-<arch>.txt`, with the same two values.
 - The mod detects a missing bridge and shows an in-game message with setup steps.

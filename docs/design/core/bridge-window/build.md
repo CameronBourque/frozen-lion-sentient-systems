@@ -18,6 +18,9 @@ How the bridge window app is built, checked in CI, and released. Part of the [br
 - `bundle.active` in `tauri.conf.json` turns on the bundle step. Without it, `tauri build` builds the app and no installer.
 - Each system's bundle settings sit in `src-tauri/tauri.<system>.conf.json`, which Tauri merges into `tauri.conf.json` on that system. `tauri.windows.conf.json` builds only the NSIS installer, into `src-tauri/target/release/bundle/nsis/`.
 - The installer installs for the current user, into `%LOCALAPPDATA%\Sentient Systems`, with no admin prompt. It puts the bridge beside the app as `sentient-systems-bridge.exe`, and adds a **Sentient Systems** shortcut to the Start menu and an uninstall entry for the user.
+- An install hook, `src-tauri/windows/hooks.nsh`, adds **Sentient Systems console** to the Start menu. It runs the installed bridge in a terminal with the data folder's `--config`, through `cmd /c`, which waits for a key when the bridge exits with an error.
+
+  An uninstall removes it, except in an update, as for Tauri's own shortcut.
 - The bridge's files stay in the app's [data folder](README.md#parts), apart from the install folder. A silent uninstall keeps them.
 
 ## Decisions
@@ -34,4 +37,7 @@ How the bridge window app is built, checked in CI, and released. Part of the [br
 | The Rust code has no coverage gate | Most of it calls Tauri and the sidecar, which a test can't run without the app and the bridge. The tests cover the parsing and the arguments, and the local app run covers the rest |
 | The installer installs for the current user | It needs no admin prompt, and the user owns the install folder, so an update writes it with no prompt either. Each Windows user who plays installs their own copy |
 | Each system's bundle settings sit in `tauri.<system>.conf.json` | Tauri merges the file for the system it builds on, so adding macOS or Linux adds a file and leaves the shared config and the Windows build alone |
+| The installer always adds both shortcuts, with no page to choose | Both run the one installed bridge, so the console costs no space and no update of its own. Tauri's installer has no page for parts, and adding one means keeping a copy of its whole script in step with Tauri |
+| The console shortcut runs the bridge through `cmd /c`, which pauses after a failed exit | A bridge that can't start, such as on a config file with errors, would close its window before the user reads why. A clean quit exits with code 0 and closes the window |
+| The console and the window need no guard against each other | The tuner takes [one client at a time](../../../findings/tuner/protocol.md#what-we-know-now), so a second bridge waits and takes the link when the first exits |
 | The installer and the bare executable both ship | Most users want the window. The console in a terminal and live tests need no window and no Rust |

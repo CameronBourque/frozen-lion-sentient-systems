@@ -42,6 +42,5 @@ The window and the console both show that they wait for the tuner, since the San
 ## Record
 
 - [findings/tauri-window.md](../../findings/tauri-window.md): add the Sandbox check, with SmartScreen's behavior, and a build without the signing key.
-- [design/core/bridge-window/build.md](../../design/core/bridge-window/build.md): add the console shortcut, the app's version, and the signed installer.
-- [design/distribution.md](../../design/distribution.md): add the console shortcut to the installer's form.
+- [design/core/bridge-window/build.md](../../design/core/bridge-window/build.md): add the app's version, and the signed installer.
 - [design/versioning.md](../../design/versioning.md#release-flow): say that the first release with the installer is the first one for other people, and the core releases before it are development builds. Add the app's version, and the installer and its updater files to the release's uploads.
