@@ -20,7 +20,7 @@ Run each script from the repo root with `npm run <script> --workspace packages/c
 
   It connects to the game's tuner, retries until the game is running, logs the core mod's version and any active turn on each connect, and logs each line that the core mod prints. It runs until you press Ctrl+C.
 - **`typecheck`.** Type-checks `src/`, `test/`, and `scripts/` with `tsc`. It emits no files.
-- **`build:exe`.** Builds `dist/sentient-systems-bridge.exe` with esbuild and Node SEA. The release workflow runs it. See `scripts/build-exe.mjs`.
+- **`build:exe`.** Builds the executable in `dist/`, named for its system, with esbuild and Node SEA. The release workflow runs it. See `scripts/build-exe.mjs`, and `scripts/executable.mjs` for the name.
 - **`smoke:exe`.** Runs the built executable in a temporary folder with no config file and `--window`, as a first install of the app does. It must write the template, print its `READY` line, and quit when its input closes.
 
   The release workflow runs it after `build:exe`, and the CI `app` job after `npm run app:prepare`, which builds the executable. See `scripts/smoke-exe.mjs`.

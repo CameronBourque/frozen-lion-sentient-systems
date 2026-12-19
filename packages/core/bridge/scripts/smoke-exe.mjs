@@ -5,9 +5,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { createInterface } from "node:readline";
+import { executable } from "./executable.mjs";
 
-const bridge = path.resolve(import.meta.dirname, "..");
-const executable = path.join(bridge, "dist", "sentient-systems-bridge.exe");
 // Outside dist/, which the release uploads, since logs go beside the config.
 const folder = fs.mkdtempSync(path.join(os.tmpdir(), "sentient-systems-smoke-"));
 const config = path.join(folder, "sentient-systems.yaml");

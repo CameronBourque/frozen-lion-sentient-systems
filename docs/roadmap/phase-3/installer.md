@@ -12,7 +12,7 @@ It ships for Windows only. Each task takes the system from a name, a matrix entr
 2. **Data folder.** In a release build, the app passes `--config` with `sentient-systems.yaml` in its [data folder](../../glossary/core.md), from Tauri's `app_data_dir`. A debug build keeps the repo's config.
 
    The bridge keeps its logs, cache, memory, and sign-in in the config file's folder, so they move with it. Commit: `feat(core): keep the installed app's files in its data folder`.
-3. **Executable name.** `scripts/build-exe.mjs` names the bridge executable `sentient-systems-bridge`, with `.exe` only on Windows, in the `output` of the SEA config it writes. `scripts/smoke-exe.mjs` and the app's `scripts/prepare.mjs` use the same name.
+3. **Executable name.** `scripts/executable.mjs` names the bridge executable for its system and CPU, with `.exe` only on Windows, as [distribution.md](../../design/distribution.md) says. `scripts/build-exe.mjs`, `scripts/smoke-exe.mjs`, and the app's `scripts/prepare.mjs` read it.
 
    Commit: `refactor(core): name the bridge executable for its system`.
 4. **Installer build.** Add `npm run build:app`, which runs `tauri build` for the NSIS target. Its `beforeBuildCommand` runs `npm run app:prepare`, which builds the executable and the page, as the [build](../../design/core/bridge-window/README.md#build-and-release) says.
@@ -31,7 +31,7 @@ It ships for Windows only. Each task takes the system from a name, a matrix entr
    Set `bundle.createUpdaterArtifacts` to `true`, so `tauri build` signs the installer and writes its `.sig`. Check what `npm run build:app` does without the key, and record it. Commit: `chore(core): sign the bridge window installer for updates`.
 8. **Release.** In `.github/workflows/release.yml`, the `bridge` job's matrix, which holds only `windows-latest`, also builds the installer after the executable.
 
-   Upload the installer, its `.sig`, and a `latest.json` that names them, beside the executable, with each file's SHA-256 in `checksums.txt`. Commit: `ci: release the bridge window installer`.
+   Upload the installer, its `.sig`, and a `latest.json` that names them, beside the executable, with each file's SHA-256 in the system's `checksums-<platform>-<arch>.txt`, as [distribution.md](../../design/distribution.md) names it. Commit: `ci: release the bridge window installer`.
 
 ## Done when
 
