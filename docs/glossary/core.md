@@ -16,6 +16,7 @@ The names for the core mod, the bridge, the tuner, and the bridge window. Part o
 | Core | The core mod and the bridge together. They are one package, `packages/core`, with one version. Core is the only code that talks to the game | [core/](../design/core/README.md) |
 | Core API | What core offers the feature mods. Feature mods reach the game only through it | [architecture.md](../design/architecture.md#core-boundary) |
 | Core mod | The in-game Lua and `.modinfo` in `packages/core/mod`. It does not include the bridge | [design/core/mod/](../design/core/mod/README.md) |
+| Data folder | The installed bridge window's own folder in the user's profile, from Tauri's `app_data_dir`. The installed bridge keeps its config file, logs, cache, memory, and sign-in there, apart from the install folder | [phase-3/installer.md](../roadmap/phase-3/installer.md) |
 | Exit line | The tagged line `GAME_EXIT <turn>` that the core mod prints when the player exits to the main menu | [design/core/mod/lines.md](../design/core/mod/lines.md#exit-line) |
 | Feed | The current game's newest log records that the bridge window shows, in three lists: the agent actions, its notes, and the other records. A game's load empties it | [page/feed/](../design/core/bridge-window/page/feed/README.md) |
 | FireTuner | The SDK's debug program, `FireTuner2.exe`. The FireTuner protocol is the wire protocol it uses | [tuner/protocol.md](../findings/tuner/protocol.md) |

@@ -19,16 +19,18 @@ What the bridge does with the core mod's lines, on each connect, and on each loa
   `src/main.ts` passes the handler to `readLine` as `chooseLogFile`, which runs before the line is logged, so the line that starts a file is its first. Both lines also cancel any agent turn.
 - **Version check on connect.** The bridge and the core mod share one version and release together. When the bridge connects, `src/connect.ts` calls `SentientSystems_GetVersion()` in the core mod's state, and the bridge logs the version. For now it only logs it.
 
-  A failure, such as the core mod's state missing at the main menu or the game not answering during a load, logs a warning that says what to do, and the next connect tries again. On a mismatch, the bridge asks the user to update, then downloads the GitHub release that matches the core mod.
+  A failure, such as the core mod's state missing at the main menu or the game not answering during a load, logs a warning that says what to do, and the next connect tries again.
 
-  If that release is missing, it offers the newest release with the same MAJOR version. It verifies the download, replaces itself, and restarts. Resync on connect makes the restart safe in the middle of a session. Feature mod checks are in [versioning.md](../../versioning.md#runtime-checks).
+  On a mismatch, the bridge offers an update as a control layer action, so the console and the window both ask the user. It picks the GitHub release that matches the core mod, or if that release is missing, the newest release with the same MAJOR version.
+
+  Once the user agrees, the update lands as [distribution.md](../../distribution.md#updates) says, and the bridge restarts on the new version. Resync on connect makes the restart safe in the middle of a session. Feature mod checks are in [versioning.md](../../versioning.md#runtime-checks).
 
 ## Decisions
 
 | Decision | Reason |
 | --- | --- |
 | Resync and version check when the bridge connects | A restart can miss events, and the mod and bridge update separately |
-| The bridge updates itself to the mod's version, after the user agrees | Nontechnical users should not install updates by hand. A matching version beats the latest one |
+| The bridge offers an update to the mod's version as a control layer action | Nontechnical users should not install updates by hand. A matching version beats the latest one. Only the bridge knows the core mod's version, and an action shows in the console and the window alike |
 | The bridge reads a tagged line from any Lua state | A list of allowed states would need upkeep for each new script. Anything else the bridge needs goes into a tagged line where it can. An untagged game line that the bridge must read is an exception |
 | A tagged line that doesn't parse logs a warning | A core mod newer than the bridge, or a Lua bug such as a `nil` player ID, shows in the log. Without it, an agent would never act and nothing would say why |
 | Paths in a Lua error start at the game's folder, at every log level | The part cut off is always one of two known folders, so it doesn't help debugging, and it holds the user's name. If the level changed what an error record holds, one event would look different in two logs |
