@@ -6,7 +6,7 @@ The order the bridge launches in for every front end, and which front end starts
 
 `launch` in `src/control/launch.ts` runs the same steps for every front end, in this order:
 
-1. It connects to the game, and starts the [control API](control/control-api.md) with `--window`. The control layer already holds the front end's [connection](control/session.md#connection): the saved one, or `none`, with the console's exception for `--end-turn-only`. With MCP, it starts the MCP server.
+1. It connects to the game, and starts the [control API](control/control-api/README.md) with `--window`. The control layer already holds the front end's [connection](control/session.md#connection): the saved one, or `none`, with the console's exception for `--end-turn-only`. With MCP, it starts the MCP server.
 2. It attaches the console, with `ready()`. The window is attached later, once the control API listens, as the [session](control/session.md) says.
 3. Without `--end-turn-only`, it applies the config file's [saved setup](#saved-setup) once the built-in agent is chosen, at launch or later.
 4. It starts the console's key reader, when the console reads keys. The reader shows the console's [screen](console/README.md#screens) for the connection: the **Main menu**, the picker, or the run's keys.
@@ -29,7 +29,7 @@ Then it applies the config file's saved provider, run mode, model, and effort, u
 
 ## Without a terminal
 
-Without a terminal and without [`--window`](control/control-api.md), the bridge logs `no_terminal` and exits with code 1, unless `--end-turn-only` is set. A run with no terminal and a model would spend with nobody to stop it.
+Without a terminal and without [`--window`](control/control-api/README.md), the bridge logs `no_terminal` and exits with code 1, unless `--end-turn-only` is set. A run with no terminal and a model would spend with nobody to stop it.
 
 With `--end-turn-only` and no terminal, the bridge shows no status lines, starts a run at once, and exits when the run stops: on the turn count, a game over, or the exit line, as [stopping.md](../../agents/turn-loop/stopping.md) says. Ctrl+C still quits through the signal. Scripts and live tests depend on the exit.
 

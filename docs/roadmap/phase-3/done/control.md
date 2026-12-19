@@ -34,7 +34,7 @@ It serves the control layer on `127.0.0.1` with a token from its `READY` line: t
 
 The console's and the window's control files moved into `src/control/console/` and `src/control/window/`, apart from the shared layer.
 
-- `--window`, the routes, their replies, the checks on each request, the events, and stdin are in [design/core/bridge-window/control/control-api.md](../../../design/core/bridge-window/control/control-api.md). `frontEnd`, which decides when the console reads keys, is in [design/core/bridge-window/console/README.md](../../../design/core/bridge-window/console/README.md#fallback).
+- `--window`, the routes, their replies, the checks on each request, the events, and stdin are in [design/core/bridge-window/control/control-api/README.md](../../../design/core/bridge-window/control/control-api/README.md). `frontEnd`, which decides when the console reads keys, is in [design/core/bridge-window/console/README.md](../../../design/core/bridge-window/console/README.md#fallback).
 - The tests call each route through `node:http` with and without the token, with a wrong `Host` and `Origin`, and with refused values. A test starts the bridge as its own process, reads the `READY` line, and checks that it exits with code 0 when stdin closes and on a `quit` line.
 - On 2026-12-08, in a running game with `--window --end-turn-only`, the status read `setup` until the first start. With a turn count of 1 set over the API, `POST /start` played one turn and went `idle` with the bridge still open.
 - In the same check, a second start played the next turn, `turns: 0` got 400, and a `quit` line exited the bridge.

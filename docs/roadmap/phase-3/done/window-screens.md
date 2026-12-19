@@ -21,7 +21,7 @@ It gave the bridge window its main screen, the second half of the step split at 
 
 Where the results live:
 
-- The header, the buttons, the feed, and its frame are in [design/core/bridge-window/page/header.md](../../../design/core/bridge-window/page/header.md) and [page/feed/](../../../design/core/bridge-window/page/feed/README.md). The `feed` event is in [control-api.md](../../../design/core/bridge-window/control/control-api.md), and the log level in the status is in the [control layer](../../../design/core/bridge-window/control/README.md).
+- The header, the buttons, the feed, and its frame are in [design/core/bridge-window/page/header.md](../../../design/core/bridge-window/page/header.md) and [page/feed/](../../../design/core/bridge-window/page/feed/README.md). The `feed` event is in [control-api/events.md](../../../design/core/bridge-window/control/control-api/events.md), and the log level in the status is in the [control layer](../../../design/core/bridge-window/control/README.md).
 - The bridge modules the page imports are in [status-summary.md](../../../design/core/bridge-window/control/status-summary.md), and the feed is in the [glossary](../../../glossary/core.md).
 - The styles and the saved setup flag are in [design/core/bridge-window/README.md](../../../design/core/bridge-window/README.md) and [launch.md](../../../design/core/bridge-window/launch.md#saved-setup).
 
@@ -89,5 +89,5 @@ It gave the window a setup form over the feed, with the run mode, the provider, 
 Where the results live:
 
 - The form, its fields, the API key, and the sign-in are in [page/setup-form.md](../../../design/core/bridge-window/page/setup-form.md), and the cost limits in [control/limits.md](../../../design/core/bridge-window/control/limits.md).
-- The held key, the sign-in's state, and the reads the form uses are in [control/setup.md](../../../design/core/bridge-window/control/setup.md) and [control/control-api.md](../../../design/core/bridge-window/control/control-api.md).
+- The held key, the sign-in's state, and the reads the form uses are in [control/setup.md](../../../design/core/bridge-window/control/setup.md) and [control/control-api/README.md](../../../design/core/bridge-window/control/control-api/README.md).
 - The saved setup at launch is in [launch.md](../../../design/core/bridge-window/launch.md#saved-setup).

@@ -2,7 +2,7 @@
 
 The bridge's config file: where it lives, what it holds, and what happens when it is missing or wrong. Part of the [bridge](README.md).
 
-The bridge reads its settings from `sentient-systems.yaml`, next to the executable. `--config <path>` reads another file, and `npm run dev` passes `tmp/sentient-systems.yaml` at the repo root. `--window` starts the bridge for the [bridge window](../bridge-window/control/control-api.md).
+The bridge reads its settings from `sentient-systems.yaml`, next to the executable. `--config <path>` reads another file, and `npm run dev` passes `tmp/sentient-systems.yaml` at the repo root. `--window` starts the bridge for the [bridge window](../bridge-window/control/control-api/README.md).
 
 `--plain` prints the console as lines in place of the [full screen](../bridge-window/console/README.md#fallback).
 

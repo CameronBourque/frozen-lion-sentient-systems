@@ -1,4 +1,4 @@
-// Tests: docs/design/core/bridge-window/control/control-api.md
+// Tests: docs/design/core/bridge-window/control/control-api/README.md
 
 import fs from "node:fs";
 import os from "node:os";
@@ -287,14 +287,20 @@ describe("startControlHttp", () => {
 		expect(JSON.parse(reply.body)).toEqual({ errors: ["No API key for openai"], problems: { provider: "No API key for openai" } });
 	});
 
-	test("answers a call that throws with 500, logs it, and keeps serving", async () => {
-		vi.mocked(control.call).mockRejectedValueOnce(new Error("lost"));
+	test.each([
+		["a call that throws", "POST", "/setup", JSON.stringify(CHOICE), (): void => void vi.mocked(control.call).mockRejectedValueOnce(new Error("lost")), "Error: lost"],
+		["a reply that isn't JSON", "GET", "/setup-options", "", (): void => void vi.mocked(control.read).mockResolvedValueOnce({ count: 1n } as never), "TypeError: Do not know how to serialize a BigInt"],
+		["a stream whose first status throws", "GET", "/events", "", (): void => void vi.mocked(control.status).mockImplementationOnce(() => {
+			throw new Error("no status");
+		}), "Error: no status"],
+	])("answers %s with 500, logs it, and keeps serving", async (_case, method, path, body, breakIt, error) => {
+		breakIt();
 
-		const reply = await post("/setup", CHOICE);
+		const reply = await call(method, path, {}, body);
 
 		expect(reply.status).toBe(500);
-		expect(JSON.parse(reply.body)).toEqual({ errors: ["Error: lost"] });
-		expect(console.error).toHaveBeenCalledWith(expect.stringContaining("The control API couldn't answer POST /setup: Error: lost"));
+		expect(JSON.parse(reply.body)).toEqual({ errors: [error] });
+		expect(console.error).toHaveBeenCalledWith(expect.stringContaining(`The control API couldn't answer ${method} ${path}: ${error}`));
 		expect((await call("GET", "/status")).status).toBe(200);
 	});
 
@@ -373,12 +379,14 @@ describe("startControlHttp", () => {
 	});
 
 	// next waits for the events so far to reach a count.
-	const openEvents = (): Promise<{ headers: IncomingHttpHeaders; events: ControlEvent[]; next: (count: number) => Promise<void>; close: () => void }> => new Promise((opened) => {
+	const openEvents = (): Promise<{ headers: IncomingHttpHeaders; events: ControlEvent[]; next: (count: number) => Promise<void>; closed: Promise<void>; close: () => void }> => new Promise((opened) => {
 		const events: ControlEvent[] = [];
 		const waits: (() => void)[] = [];
 		let buffer = "";
 		const req = request({ host: "127.0.0.1", port, path: "/events", headers: { host: `127.0.0.1:${port}`, authorization: `Bearer ${TOKEN}` } }, (response) => {
 			response.setEncoding("utf8");
+			// A stream the bridge cuts off ends in an "aborted" error.
+			response.on("error", () => undefined);
 			response.on("data", (chunk: string) => {
 				buffer += chunk;
 
@@ -396,6 +404,7 @@ describe("startControlHttp", () => {
 						await new Promise<void>((wake) => waits.push(wake));
 					}
 				},
+				closed: new Promise((done) => response.once("close", () => done())),
 				close: () => req.destroy(),
 			});
 		});
@@ -479,6 +488,18 @@ describe("startControlHttp", () => {
 		expect(control.statusListeners.size).toBe(0);
 		// Nothing writes to the closed stream.
 		logger.info("after", "After the client left");
+	});
+
+	test("closes a stream whose later event can't be sent, logs it, and keeps serving", async () => {
+		const stream = await openEvents();
+
+		await stream.next(2);
+		control.statusListeners.forEach((listener) => listener({ ...STATUS, turn: 1n } as unknown as SessionStatus));
+		await stream.closed;
+
+		expect(console.error).toHaveBeenCalledWith(expect.stringContaining("The control API couldn't answer GET /events: TypeError: Do not know how to serialize a BigInt"));
+		await vi.waitFor(() => expect(control.statusListeners.size).toBe(0));
+		expect((await call("GET", "/status")).status).toBe(200);
 	});
 
 	test.each([["GET", "/other"], ["GET", "/start"], ["POST", "/status"], ["POST", "/turns"]])("answers %s %s with 404", async (method, path) => {

@@ -10,6 +10,5 @@ Add each new debt as a file, and list it in a table of File and Debt, in the ord
 | [state-sections.md](state-sections.md) | A `sections` argument on `get_state`, so a model re-reads only the sections an action changed |
 | [console-curly-quotes.md](console-curly-quotes.md) | Console log lines with a curly apostrophe that break when they wrap, while the log file keeps them whole |
 | [optional-reason.md](optional-reason.md) | A setting that makes the `reason` field optional on the action tools, to save output tokens |
-| [control-api-late-error.md](control-api-late-error.md) | A control API call that throws after its headers went out, which makes the 500 handler throw with no handler |
 | [stash-split-copies.md](stash-split-copies.md) | The core mod's stash, which copies the rest of the text for each piece it cuts |
 | [frame-decoder-copies.md](frame-decoder-copies.md) | The tuner frame decoder, which copies a large frame once for each read that carries part of it |

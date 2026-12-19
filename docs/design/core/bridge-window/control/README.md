@@ -12,7 +12,7 @@ The bridge code that the window and the console share, and the localhost API tha
 | [limits.md](limits.md) | The turn count and spending limits that you set for a session, and what the session counts toward them |
 | [status-summary.md](status-summary.md) | What the front ends show of the status, as parts that each one lays out |
 | [views.md](views.md) | What a front end shows of a feature, as data with no layout, which the console and the window each draw |
-| [control-api.md](control-api.md) | The localhost API that serves the control layer to the window, and the app's lines on stdin |
+| [control-api/](control-api/README.md) | The localhost API that serves the control layer to the window: its routes, its event stream, who can call it, and the app's lines on stdin |
 
 ## Calls
 
@@ -42,7 +42,7 @@ A front end changes the session only through `call(name, input)`, which runs one
 
 `call` checks the command's [action](actions.md) first, and refuses with its reason while it doesn't act, so no part checks its own.
 
-A new command is its file in `src/control/commands/`, its entry in `COMMANDS`, and a widget in each front end. The [control API](control-api.md) serves it, and the page's `call` and the console's [keys](../console/keys.md) take it by name. The wiring tests in `test/control/commands/` fail until it has a case.
+A new command is its file in `src/control/commands/`, its entry in `COMMANDS`, and a widget in each front end. The [control API](control-api/README.md) serves it, and the page's `call` and the console's [keys](../console/keys.md) take it by name. The wiring tests in `test/control/commands/` fail until it has a case.
 
 A reply is `{ ok: true }`, or `{ ok: false, errors: [...] }` with the action's reason or the values the command can't take. A refused setup also names the field each error is about.
 

@@ -32,7 +32,7 @@ Under the fields, a line in the warning color, the feed's warning gold, for each
 
 ## Run buttons
 
-Under the fields, each button posts its call to the [control API](../control/control-api.md). Each one is on while its [action](../control/actions.md) acts, and off with the action's reason as its title the rest of the time.
+Under the fields, each button posts its call to the [control API](../control/control-api/README.md). Each one is on while its [action](../control/actions.md) acts, and off with the action's reason as its title the rest of the time.
 
 - **Built-in agent.** **Start**, **Pause**, **Resume**, and **Stop**, which post their calls. **Stop** sends "The window stopped the run" as its reason, which the log names.
 - **MCP.** No buttons. The client plays no run of the bridge's, so the row hides. The [**Connection** frame](frames.md#connection-frame)'s **Main menu** ends the connection, and the MCP server closes.

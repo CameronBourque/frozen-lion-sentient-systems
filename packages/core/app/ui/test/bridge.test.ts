@@ -6,9 +6,10 @@ import { type BridgeRequest, call, connect, quitApp, read, readPath } from "../s
 type Tauri = Parameters<typeof connect>[0] & object;
 
 const ADDRESS = { port: 51234, token: "secret" };
+const MOVED = { port: 51300, token: "rotated" };
 
-// calls records the order of the calls.
-function fakeTauri(known: typeof ADDRESS | null) {
+// calls records the order of the calls; each ask gives the next known address.
+function fakeTauri(...known: (typeof ADDRESS | null)[]) {
 	const calls: string[] = [];
 	let handler: ((event: { payload: typeof ADDRESS }) => void) | undefined;
 	const unlisten = vi.fn(() => calls.push("unlisten"));
@@ -17,7 +18,7 @@ function fakeTauri(known: typeof ADDRESS | null) {
 			invoke: (command: string) => {
 				calls.push(`invoke ${command}`);
 
-				return Promise.resolve(known);
+				return Promise.resolve(known.length > 1 ? known.shift() : known[0]);
 			},
 		},
 		event: {
@@ -68,7 +69,7 @@ describe("connect", () => {
 
 		vi.stubGlobal("fetch", fetch);
 
-		const request = await connect(fakeTauri(ADDRESS).tauri);
+		const { request } = await connect(fakeTauri(ADDRESS).tauri);
 
 		await request("/start", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
 
@@ -89,7 +90,7 @@ describe("connect", () => {
 
 		vi.stubGlobal("fetch", fetch);
 
-		const request = await connect(fakeTauri(ADDRESS).tauri);
+		const { request } = await connect(fakeTauri(ADDRESS).tauri);
 
 		await request("/status");
 
@@ -97,6 +98,24 @@ describe("connect", () => {
 
 		expect(url).toBe("http://127.0.0.1:51234/status");
 		expect(new Headers(init.headers).get("Authorization")).toBe("Bearer secret");
+	});
+
+	test("sends each request to the address it found last", async () => {
+		const fetch = vi.fn(() => Promise.resolve(new Response("{}")));
+		const fake = fakeTauri(ADDRESS, MOVED);
+
+		vi.stubGlobal("fetch", fetch);
+
+		const bridge = await connect(fake.tauri);
+
+		await bridge.findAgain();
+		await bridge.request("/status");
+
+		const [url, init] = fetch.mock.calls[0] as unknown as [string, RequestInit];
+
+		expect(url).toBe("http://127.0.0.1:51300/status");
+		expect(new Headers(init.headers).get("Authorization")).toBe("Bearer rotated");
+		expect(fake.calls).toEqual(["listen bridge-ready", "invoke bridge_address", "unlisten", "listen bridge-ready", "invoke bridge_address", "unlisten"]);
 	});
 });
 

@@ -1,4 +1,4 @@
-// App lines on stdin: docs/design/core/bridge-window/control/control-api.md
+// Stdin: docs/design/core/bridge-window/control/control-api/access.md
 
 import { createInterface } from "node:readline";
 import type { Readable } from "node:stream";
