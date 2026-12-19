@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.92.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.91.0...core-v0.92.0) (2026-12-19)
+
+
+### Features
+
+* **core:** reopen the window's event stream when it ends ([1fb6527](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/1fb6527f67fa3ba10ebe10aeef24d737d0f9155c))
+
+
+### Bug Fixes
+
+* **core:** close a control API request that fails after its headers ([1fb6527](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/1fb6527f67fa3ba10ebe10aeef24d737d0f9155c))
+
 ## [0.91.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.90.1...core-v0.91.0) (2026-12-18)
 
 
