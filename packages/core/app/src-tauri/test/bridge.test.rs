@@ -27,14 +27,31 @@ fn skips_other_lines() {
 }
 
 #[test]
-fn passes_window_and_the_repo_config_in_debug() {
-    let args = bridge_args();
+fn passes_window_and_the_config() {
+    let config = Path::new("C:/Users/Ana Lúcia/AppData/Roaming/app/sentient-systems.yaml");
 
-    assert_eq!(args[0], "--window");
-    assert_eq!(args[1], "--config");
-    assert!(PathBuf::from(&args[2]).ends_with("tmp/sentient-systems.yaml"));
+    assert_eq!(
+        bridge_args(Some(config)),
+        [
+            OsString::from("--window"),
+            OsString::from("--config"),
+            config.as_os_str().to_owned()
+        ]
+    );
+}
+
+#[test]
+fn passes_only_window_with_no_config() {
+    assert_eq!(bridge_args(None), [OsString::from("--window")]);
+}
+
+#[test]
+fn finds_the_repo_config() {
+    let config = repo_config();
+
+    assert!(config.ends_with("tmp/sentient-systems.yaml"));
     assert!(
-        PathBuf::from(&args[2])
+        config
             .parent()
             .unwrap()
             .parent()
@@ -42,7 +59,6 @@ fn passes_window_and_the_repo_config_in_debug() {
             .join("package.json")
             .exists()
     );
-    assert_eq!(args.len(), 3);
 }
 
 #[test]

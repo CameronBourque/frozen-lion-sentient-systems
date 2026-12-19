@@ -4,6 +4,7 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { build } from "esbuild";
+import { executable } from "./executable.mjs";
 
 const bridge = path.resolve(import.meta.dirname, "..");
 
@@ -29,6 +30,7 @@ const knowledge = fs.readdirSync(path.join(bridge, "knowledge"), { recursive: tr
 	.map((entry) => path.relative(bridge, path.join(entry.parentPath, entry.name)).split(path.sep).join("/"));
 const config = JSON.parse(fs.readFileSync(path.join(bridge, "sea-config.json"), "utf8"));
 
+config.output = path.relative(bridge, executable).split(path.sep).join("/");
 config.assets = Object.fromEntries(knowledge.map((file) => [file, file]));
 fs.writeFileSync(path.join(bridge, "build", "sea-config.json"), JSON.stringify(config, null, "\t"));
 

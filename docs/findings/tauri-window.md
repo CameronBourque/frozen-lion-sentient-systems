@@ -8,7 +8,6 @@ The spike tests a window for the [phase 3 bridge GUI](../roadmap/phase-3/README.
 
 1. How much memory and GPU time does the open window take while Civ VI is running, and does the game's frame rate change?
 2. Does the same build run on Linux with WebKitGTK, and how much memory does it take there?
-3. Does `tauri build` bundle the sidecar into the NSIS installer, and does the installed app find it?
 
 ## What we know now
 
@@ -33,6 +32,17 @@ The spike tests a window for the [phase 3 bridge GUI](../roadmap/phase-3/README.
 - **Memory.** With the window open, the app and its WebView2 processes take about 165 MB private. With `--disable-gpu`, they take about 100 MB, and the page looks the same.
 
   In the tray, the app takes about 6 MB. The WebView2 GPU process is the largest single process, at about 82 MB private. Confirmed, without the game running. Source: [Results](#results).
+- **Installer.** `tauri build` bundles the sidecar into the NSIS installer, which is 28.24 MB with the bridge. `tauri-cli` 2.13.0 downloads NSIS 3.13 and `nsis_tauri_utils` 0.6.1 on its first build, and checks their hashes.
+
+  A silent install, `/S`, puts `sentient-systems-app.exe`, `sentient-systems-bridge.exe`, and `uninstall.exe` in `%LOCALAPPDATA%\Sentient Systems`.
+
+  The installed app starts the bridge from there, with `--config` in its data folder. A silent uninstall keeps the data folder. Confirmed. Source: Local install, 2026-12-19.
+- **Updater signature.** `bundle.createUpdaterArtifacts` needs `plugins.updater.pubkey` in the config, or the bundle step fails with `plugins > updater doesn't exist`. That config makes `generate_context!` use `serde_json`, so the app's crate needs it as a dependency.
+
+  With no `TAURI_SIGNING_PRIVATE_KEY`, the build writes the installer and then fails with `A public key has been found, but no private key`. With the key and its password, it writes a 452-byte `.sig` beside the installer. Confirmed with a throwaway key. Source: Local build, 2026-12-19.
+- **MSIX container.** A program started from inside an MSIX app, such as a shell that the Claude desktop app runs, writes `%LOCALAPPDATA%` and `%APPDATA%` into that app's `Packages\<package>\LocalCache` folder.
+
+  An install from there lands in that folder, and only that app sees it. Confirmed. Source: Local install, 2026-12-19.
 
 ## Method
 
@@ -44,6 +54,13 @@ The spike tests a window for the [phase 3 bridge GUI](../roadmap/phase-3/README.
 6. Close the window with `CloseMainWindow()`, wait 10 seconds, and measure again.
 7. Force-kill the app with `Stop-Process -Force`, and check that the sidecar log shows `stopping: parent pipe closed` and that no `bridge-stub` process remains.
 8. Repeat steps 3, 5, and 7 with `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--disable-gpu`.
+
+To check the installer, run these from a terminal outside any MSIX app:
+
+1. Run `npm run build:app` at the repo root.
+2. Run the installer in `packages/core/app/src-tauri/target/release/bundle/nsis/` with `/S`, and check the files in `%LOCALAPPDATA%\Sentient Systems`.
+3. Start the app from its Start menu shortcut. Check that the bridge's command line, from `Get-CimInstance Win32_Process`, has `--config` in `%APPDATA%\dev.sentient-systems.window`, and that the bridge wrote its config file and logs there.
+4. Run `uninstall.exe /S`, and check that the data folder remains.
 
 ## Results
 
@@ -59,4 +76,4 @@ The window open runs had 6 WebView2 processes. The largest was the GPU process, 
 
 The first force-kill logged `stopping: parent pipe closed` 1 ms before `stopped`. Neither force-kill left a `bridge-stub` or `msedgewebview2` process.
 
-Date checked: 2026-12-03, on Windows 10 with Node 26.12.0, Rust 1.84.0, `tauri` 2.11.6, and the WebView2 runtime that Windows had installed.
+Date checked: 2026-12-03, on Windows 10 with Node 26.12.0, Rust 1.84.0, `tauri` 2.11.6, and the WebView2 runtime that Windows had installed. The installer: 2026-12-19, on the same machine with Rust 1.100 and `tauri-cli` 2.13.0.

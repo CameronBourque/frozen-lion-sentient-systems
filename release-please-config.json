@@ -11,6 +11,8 @@
       "extra-files": [
         { "type": "json", "path": "bridge/package.json", "jsonpath": "$.version" },
         { "type": "json", "path": "/package-lock.json", "jsonpath": "$.packages['packages/core/bridge'].version" },
+        { "type": "json", "path": "app/package.json", "jsonpath": "$.version" },
+        { "type": "json", "path": "/package-lock.json", "jsonpath": "$.packages['packages/core/app'].version" },
         "mod/SentientSystemsCore.modinfo"
       ]
     },

@@ -32,7 +32,7 @@ What could go wrong, what it would cost, and the fallback. Open questions that a
 - **UI Lua may not be able to dismiss the hotseat pass screen.** Impact: If games with you and agents use hotseat, agent turns must start without a click. Fallback or mitigation: None yet. Tracked in: [game-api.md](findings/game-api.md#questions), question 2.
 - **macOS and Linux builds are untested.** Impact: They decide which platforms ship.
 
-  Fallback or mitigation: Ship Windows only until each platform passes the phase 0 gate on a real machine. macOS also needs signing and notarization, or Gatekeeper blocks the download. Tracked in: [distribution.md](design/distribution.md), [tuner/setup.md](findings/tuner/setup.md), question 1.
+  Fallback or mitigation: Ship Windows only until each platform passes the phase 0 gate on a real machine. macOS also needs signing and notarization, or Gatekeeper blocks the download. Tracked in: [distribution.md](design/distribution.md), [tuner/setup.md](findings/tuner/setup.md), question 1, [tech-debt/macos-linux-releases.md](tech-debt/macos-linux-releases.md).
 - **Antivirus tools flag the unsigned executable.** Impact: SmartScreen blocks the download on its first run, and a nontechnical user may stop at the warning. Fallback or mitigation: Sign the code before the first release. Tracked in: [build-tooling.md](findings/build-tooling.md#what-we-know-now).
 - **The Civilopedia's text is written for human players.** Impact: It leans on context a player brings, such as the screens, the icons, and play experience, so an agent may misread a rule or miss a number that only the screen shows.
 
