@@ -22,7 +22,11 @@ The bridge window has three parts:
 
   A process that is ended at once can't remove its icon, so Windows draws it until the pointer passes over it. `tauri dev` ends the app that way when it restarts it after a change to `src-tauri/`.
 
-  The app starts the bridge with `--window`. A debug build also passes `--config` with `tmp/sentient-systems.yaml` at the repo root, which `npm run dev` uses too. A release build passes none, so the bridge reads the config file next to it, as the bare executable does.
+  The app starts the bridge with `--window` and `--config`. A debug build passes `tmp/sentient-systems.yaml` at the repo root, which `npm run dev` uses too.
+
+  A release build passes `sentient-systems.yaml` in the app's **data folder**, from Tauri's `app_data_dir`, which is `%APPDATA%\dev.sentient-systems.window` on Windows. The bridge keeps its logs, cache, memory, and sign-in in its config file's folder, so they sit there too.
+
+  If Tauri can't find the data folder, the app says so and passes no `--config`, so the bridge keeps its files beside itself, as the bare executable does.
 
   The app exits when the bridge does. When the bridge can't be spawned, or exits before its `READY` line, the app first shows why in a native error box, from `tauri-plugin-dialog`.
 
@@ -67,7 +71,8 @@ The window opens at 960 by 640 pixels, with room for a header above the [sidebar
 | The Tauri CLI comes from npm | `package-lock.json` pins its version on every machine and in CI, and npm installs it with no Rust build. `cargo install tauri-cli` builds it, and each machine keeps the version it last built |
 | Tauri runs `npm run app:prepare` before each dev run and build, and waits for it | The Rust build reads the page and the sidecar, and a build that starts before them copies the old sidecar. `tauri dev` doesn't wait for its before command unless the config sets `wait` |
 | `npm run app` turns off the Tauri CLI's dev server | The dev server serves the page from `http://127.0.0.1:1430`, which the control API's CORS refuses. Without it, the page comes from `http://tauri.localhost`, as in the installed app |
-| A debug build passes the repo's config file, and a release build passes none | Under `tauri dev`, the bridge runs from `src-tauri/target/debug/`. Its config, logs, and cache would land there, apart from those of `npm run dev`, and `cargo clean` would delete them |
+| A debug build passes the repo's config file | Under `tauri dev`, the bridge runs from `src-tauri/target/debug/`. Its config, logs, and cache would land there, apart from those of `npm run dev`, and `cargo clean` would delete them |
+| A release build passes the config file in the app's data folder | An installed bridge sits in the install folder, which an update replaces and an uninstall removes, and which a per-machine install can't write. The data folder is the app's own, and Tauri finds it on each system |
 | The page build fails on a Node module or a package in the bundle | Lint checks only the page's own imports. A bridge module the page may import could later import one that brings in yaml or zod, and the bundle would grow with no error. The page needs no package, since Tauri's API is a global |
 | The page's CSS sits in a file, not in the HTML | The CSP can then refuse inline styles, so injected markup can't restyle the page |
 | The CSS splits into a file for each view, and esbuild bundles them into one | Each view's rules sit beside the shared ones they build on, so a file stays small as views are added. The window still loads one style sheet, and esbuild already builds the page |

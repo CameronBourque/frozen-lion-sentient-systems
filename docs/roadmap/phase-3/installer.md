@@ -42,8 +42,6 @@ The window and the console both show that they wait for the tuner, since the San
 ## Record
 
 - [findings/tauri-window.md](../../findings/tauri-window.md): answer question 3, and add the Sandbox check, with SmartScreen's behavior, what a second bridge does with the game link, and a build without the signing key.
-- [design/core/bridge-window/README.md](../../design/core/bridge-window/README.md): name `npm run build:app`, and add the data folder, the per-user install, the console shortcut, the app's version, and the signed installer.
-- [design/core/bridge/settings.md](../../design/core/bridge/settings.md): say that the installed app's config file sits in the data folder.
-- [glossary/core.md](../../glossary/core.md): point **Data folder** at the bridge window's design.
+- [design/core/bridge-window/README.md](../../design/core/bridge-window/README.md): name `npm run build:app`, and add the per-user install, the console shortcut, the app's version, and the signed installer.
 - [design/distribution.md](../../design/distribution.md): add the console shortcut to the installer's form.
 - [design/versioning.md](../../design/versioning.md#release-flow): say that the first release with the installer is the first one for other people, and the core releases before it are development builds. Add the app's version, and the installer and its updater files to the release's uploads.
