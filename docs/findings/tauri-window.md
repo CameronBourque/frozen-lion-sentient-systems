@@ -37,6 +37,19 @@ The spike tests a window for the [phase 3 bridge GUI](../roadmap/phase-3/README.
   A silent install, `/S`, puts `sentient-systems-app.exe`, `sentient-systems-bridge.exe`, and `uninstall.exe` in `%LOCALAPPDATA%\Sentient Systems`.
 
   The installed app starts the bridge from there, with `--config` in its data folder. A silent uninstall keeps the data folder. Confirmed. Source: Local install, 2026-12-19.
+- **Released installer.** Microsoft Edge flags `sentient-systems-setup-win32-x64.exe` as not commonly downloaded. It offers **Delete** first, with **Keep** in that button's menu.
+
+  SmartScreen shows "Windows protected your PC" with "Unknown publisher", and **Run anyway** appears only after **More info**.
+
+  The installer shows no admin prompt, and its default folder is `%LOCALAPPDATA%\Sentient Systems`. Without the WebView2 runtime, it downloads and runs the WebView2 bootstrapper, which takes a few minutes with no progress shown.
+
+  It always adds both **Sentient Systems** and **Sentient Systems console** to the Start menu. Its last page offers a desktop shortcut for the window.
+
+  With no game, the window and the console both show "Can't reach the game. The bridge connects again once the game is running." The bridge writes `sentient-systems.yaml` and `logs/` to `%APPDATA%\dev.sentient-systems.window`, and logs `started` with "Waiting for the game's tuner".
+
+  An uninstall from **Settings > Apps** with **Delete the application data** ticked removes the install folder, the data folder, and the desktop shortcut. The Start menu's **Recently added** list shows both entries for a few seconds more.
+
+  Confirmed with core v0.93.0. Source: Windows Sandbox on Windows 10, 2026-12-19.
 - **Updater signature.** `bundle.createUpdaterArtifacts` needs `plugins.updater.pubkey` in the config, or the bundle step fails with `plugins > updater doesn't exist`. That config makes `generate_context!` use `serde_json`, so the app's crate needs it as a dependency.
 
   With no `TAURI_SIGNING_PRIVATE_KEY`, the build writes the installer and then fails with `A public key has been found, but no private key`. With the key and its password, it writes a 452-byte `.sig` beside the installer. Confirmed with a throwaway key. Source: Local build, 2026-12-19.
@@ -62,6 +75,13 @@ To check the installer, run these from a terminal outside any MSIX app:
 3. Start the app from its Start menu shortcut. Check that the bridge's command line, from `Get-CimInstance Win32_Process`, has `--config` in `%APPDATA%\dev.sentient-systems.window`, and that the bridge wrote its config file and logs there.
 4. Run `uninstall.exe /S`, and check that the data folder remains.
 
+To check the released installer, in Windows Sandbox:
+
+1. In Microsoft Edge, download `sentient-systems-setup-win32-x64.exe` from the core release, and run it. Note what Edge and SmartScreen show, and check that no admin prompt appears.
+2. Check that the Start menu has **Sentient Systems** and **Sentient Systems console**. Start each one, and check that its header shows that it can't reach the game.
+3. Check that `%APPDATA%\dev.sentient-systems.window` holds `sentient-systems.yaml` and a log with `"event":"started"`.
+4. Quit both, and uninstall from **Settings > Apps** with **Delete the application data** ticked. Check that `%LOCALAPPDATA%\Sentient Systems`, the data folder, and the shortcuts are gone.
+
 ## Results
 
 Memory is in MB, from `WorkingSet64` and `PrivateMemorySize64`. Working sets count shared pages once per process, so their sum overstates the total. Private bytes are the memory that the game can't use.
@@ -77,3 +97,5 @@ The window open runs had 6 WebView2 processes. The largest was the GPU process, 
 The first force-kill logged `stopping: parent pipe closed` 1 ms before `stopped`. Neither force-kill left a `bridge-stub` or `msedgewebview2` process.
 
 Date checked: 2026-12-03, on Windows 10 with Node 26.12.0, Rust 1.84.0, `tauri` 2.11.6, and the WebView2 runtime that Windows had installed. The installer: 2026-12-19, on the same machine with Rust 1.100 and `tauri-cli` 2.13.0.
+
+The released installer: 2026-12-19, core v0.93.0 in Windows Sandbox on Windows 10.
