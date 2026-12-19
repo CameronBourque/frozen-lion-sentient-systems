@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.93.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.92.0...core-v0.93.0) (2026-12-19)
+
+
+### Features
+
+* **core:** add a console shortcut to the installer ([5331e78](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/5331e78e4f3f4d78be629f155c3665465f4f76d3))
+* **core:** keep the installed app's files in its data folder ([5331e78](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/5331e78e4f3f4d78be629f155c3665465f4f76d3))
+
 ## [0.92.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.91.0...core-v0.92.0) (2026-12-19)
 
 
