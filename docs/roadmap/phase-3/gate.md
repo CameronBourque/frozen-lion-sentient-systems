@@ -19,8 +19,9 @@ A fix that a task needs goes in its own `fix:` pull request first.
 
 ## Done when
 
-The released installer installs, runs, and uninstalls in Windows Sandbox, the gate passes, and [tauri-window.md](../../findings/tauri-window.md) has no open question for Windows.
+The released installer installs, runs, and uninstalls in Windows Sandbox, the gate passes, and [findings/tauri-window/](../../findings/tauri-window/README.md) has no open question for Windows.
 
 ## Record
 
-- [findings/tauri-window.md](../../findings/tauri-window.md): add the Sandbox check, with SmartScreen's behavior, and answer question 1, with the results.
+- [findings/tauri-window/installer.md](../../findings/tauri-window/installer.md): add the Sandbox check, with SmartScreen's behavior.
+- [findings/tauri-window/with-the-game.md](../../findings/tauri-window/with-the-game.md): record the gate, and answer question 1, with the results.

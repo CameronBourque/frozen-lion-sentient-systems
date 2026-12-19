@@ -2,7 +2,7 @@
 
 The Tauri app that shows the bridge window. It holds no game or model logic.
 
-Design: [docs/design/core/bridge-window/](../../../docs/design/core/bridge-window/README.md). Spike: [docs/findings/tauri-window.md](../../../docs/findings/tauri-window.md).
+Design: [docs/design/core/bridge-window/](../../../docs/design/core/bridge-window/README.md). Spike: [docs/findings/tauri-window/window.md](../../../docs/findings/tauri-window/window.md).
 
 ## Layout
 

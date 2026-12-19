@@ -27,4 +27,4 @@ Where the results live:
 
 - The build, the installer, its shortcut, its uninstall, its version, its signing, and the release job are in [bridge-window/build.md](../../../design/core/bridge-window/build.md), and the data folder is in [bridge-window/README.md](../../../design/core/bridge-window/README.md#parts).
 - The release's files and how an update reaches the window and the console are in [distribution.md](../../../design/distribution.md), and the first release for other people in [versioning.md](../../../design/versioning.md#release-flow).
-- The installer facts are in [findings/tauri-window.md](../../../findings/tauri-window.md), and the one tuner client in [findings/tuner/protocol.md](../../../findings/tuner/protocol.md).
+- The installer facts are in [findings/tauri-window/installer.md](../../../findings/tauri-window/installer.md), and the one tuner client in [findings/tuner/protocol.md](../../../findings/tuner/protocol.md).
