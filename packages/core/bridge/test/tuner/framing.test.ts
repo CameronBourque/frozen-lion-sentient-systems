@@ -1,7 +1,7 @@
 // Tests: docs/findings/tuner/protocol.md#message-examples
 
-import { describe, expect, test } from "vitest";
-import { encodeFrame, FrameDecoder, Tag } from "../../src/tuner/framing.js";
+import { describe, expect, test, vi } from "vitest";
+import { encodeFrame, type Frame, FrameDecoder, Tag } from "../../src/tuner/framing.js";
 import { appReply } from "./captured.js";
 
 function hex(dump: string): Buffer {
@@ -87,6 +87,31 @@ describe("FrameDecoder", () => {
 			expect(decoder.push(bytes.subarray(0, offset))).toEqual([]);
 			expect(decoder.push(bytes.subarray(offset))).toEqual([{ tag: Tag.App, strings: appReply }]);
 		}
+	});
+
+	test("joins a frame spread over many reads with one copy", () => {
+		// A stash piece arrives in reads of 64 KiB: findings/tuner/printing.md.
+		const text = "a".repeat(1_000_000);
+		const bytes = Buffer.concat([encodeFrame(Tag.Output, ["O", text]), hex("00000000 03000000")]);
+		const decoder = new FrameDecoder();
+		const concat = vi.spyOn(Buffer, "concat");
+		const frames: Frame[] = [];
+
+		for (let start = 0; start < bytes.length; start += 64 * 1024) {
+			frames.push(...decoder.push(bytes.subarray(start, start + 64 * 1024)));
+		}
+
+		expect(frames).toEqual([{ tag: Tag.Output, strings: ["O", text] }, { tag: Tag.Command, strings: [] }]);
+		expect(concat).toHaveBeenCalledTimes(1);
+		concat.mockRestore();
+	});
+
+	test("copies nothing for a frame inside one read", () => {
+		const concat = vi.spyOn(Buffer, "concat");
+
+		expect(new FrameDecoder().push(stream)).toEqual(expected);
+		expect(concat).not.toHaveBeenCalled();
+		concat.mockRestore();
 	});
 
 	test("keeps a multibyte character that is split across reads", () => {

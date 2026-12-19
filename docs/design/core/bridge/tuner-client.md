@@ -27,6 +27,7 @@ A quit to the main menu keeps the socket open, so the client lists the states ag
 | Decision | Reason |
 | --- | --- |
 | The tuner client has a framing layer, a connection layer, and a client layer | Each layer is tested on its own. Framing does no input or output, and the connection knows framing but not the protocol |
+| The frame decoder keeps reads apart until a frame is whole, then joins its bytes once | A 1,000,000-byte stash piece arrives in 16 reads, as [findings/tuner/printing.md](../../../findings/tuner/printing.md) says. Joining each read to the bytes held copied about 8 MB and took about 4 ms a piece |
 | Each command runs inside the marker wrapper | Replies carry no request ID, and an unprompted print looks the same as a command's output. The markers tie each line to its command. The wrapper is one expression, so it runs whichever way the game runs a command |
 | One request at a time, through one queue | Replies carry no request ID. A round trip takes 18 to 54 ms, which is small next to a model call |
 | A request waits for its reply only after its frame goes out | A reply goes to the first waiting request with its tag, so a request that never went out would take the reply of the one after it |
