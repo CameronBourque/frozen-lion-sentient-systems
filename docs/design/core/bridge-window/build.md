@@ -21,6 +21,9 @@ How the bridge window app is built, checked in CI, and released. Part of the [br
 - An install hook, `src-tauri/windows/hooks.nsh`, adds **Sentient Systems console** to the Start menu. It runs the installed bridge in a terminal with the data folder's `--config`, through `cmd /c`, which waits for a key when the bridge exits with an error.
 
   An uninstall removes it, except in an update, as for Tauri's own shortcut.
+- The app has core's version. Release-please writes it into the app's `package.json`, and `tauri.conf.json` reads it from there, so the installer's name, the uninstall entry, and the app's file version carry it. `Cargo.toml` keeps `0.1.0`.
+
+  An installer of a newer version installs over the old one in place, and keeps the shortcuts and the data folder.
 - The bridge's files stay in the app's [data folder](README.md#parts), apart from the install folder. A silent uninstall keeps them.
 
 ## Decisions
@@ -40,4 +43,5 @@ How the bridge window app is built, checked in CI, and released. Part of the [br
 | The installer always adds both shortcuts, with no page to choose | Both run the one installed bridge, so the console costs no space and no update of its own. Tauri's installer has no page for parts, and adding one means keeping a copy of its whole script in step with Tauri |
 | The console shortcut runs the bridge through `cmd /c`, which pauses after a failed exit | A bridge that can't start, such as on a config file with errors, would close its window before the user reads why. A clean quit exits with code 0 and closes the window |
 | The console and the window need no guard against each other | The tuner takes [one client at a time](../../../findings/tuner/protocol.md#what-we-know-now), so a second bridge waits and takes the link when the first exits |
+| `tauri.conf.json` reads its version from the app's `package.json`, not `Cargo.toml` | Release-please already writes the bridge's JSON versions, so the app is two more `extra-files` entries. Bumping `Cargo.toml` would leave the app's line in `Cargo.lock` behind, and each build would rewrite it |
 | The installer and the bare executable both ship | Most users want the window. The console in a terminal and live tests need no window and no Rust |

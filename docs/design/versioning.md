@@ -36,7 +36,7 @@ Commit messages trigger the bumps. The commit format and which type bumps which 
 
 Release-please runs in manifest mode. It bumps only the packages whose files a commit touched. A commit's scope doesn't limit this, so a `feat(core)` commit that also touches `packages/agents` bumps agents too.
 
-The bridge and the core mod live in one package folder, `packages/core`, so they always share one version.
+The bridge and the core mod live in one package folder, `packages/core`, so they always share one version. The bridge window app lives there too, and its installer takes core's version, as [build.md](core/bridge-window/build.md#installer) says.
 
 Pull requests are squash-merged, so a pull request is one commit with its title's type. A change to a package's folder inside a `feat` or `fix` pull request releases that package, even when its own commit was `docs:`. Put such a change in its own pull request.
 
