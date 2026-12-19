@@ -19,6 +19,9 @@ Sources read on 2026-10-16. The Windows capture on 2026-10-19 confirmed most of 
 - **Official client.** `FireTuner2.exe` in the SDK. Confirmed. Source: SDK folder.
 - **Port.** `127.0.0.1:4318`. The game process, `CivilizationVI`, listens on it. It also listens on `127.0.0.1:4319`. Confirmed. Source: `netstat` and `Get-NetTCPConnection` on Windows, 2026-10-19.
 - **Port after a crash.** After the game was ended from Task Manager and relaunched, it listened on 4318 and 4319 again under a new process ID. Steam did not need a restart. FireTuner kept retrying and reconnected by itself. Confirmed, one test. Source: Windows, 2026-10-19.
+- **One client.** The game takes one client on 4318 at a time. While a bridge held the link, the game listened on 4319 only, and a second bridge, started with it, kept retrying with no link.
+
+  When the first bridge exited, the second connected within about 10 seconds. Confirmed, one test, with the core mod's state not loaded. Source: `Get-NetTCPConnection` on Windows, with the installed app's bridge and a second bridge in a terminal, 2026-12-19.
 - **Second port.** Port 4319 has no Lua states. In single player, `APP:` gets the normal reply, `LSQ:` gets an empty list, and `CMD:0:print` gets an empty tag 3 reply with no output.
 
   In hotseat, `APP:` got the normal reply, and the next request, apparently `LSQ:`, crashed the game with `EXCEPTION_ACCESS_VIOLATION` reading `0x0`.
@@ -146,4 +149,4 @@ length 189, tag 3, "ERR:Runtime Error: [string \"_cmdr = {error(\"boom\")}\"]:1:
 - **Round-trip time.** From a request to its reply took 19 to 27 ms for the handshake and for each command.
 - **Segments.** Each reply arrived in one TCP segment, the 2,358-byte state list included.
 
-Date checked: 2026-10-19, and 2026-10-22 for the listener.
+Date checked: 2026-10-19, 2026-10-22 for the listener, and 2026-12-19 for one client.

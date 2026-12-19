@@ -4,7 +4,7 @@ How the bridge window app is built, checked in CI, and released. Part of the [br
 
 ## Build
 
-- `npm run app` runs `tauri dev --no-dev-server`, and the release runs `tauri build`, from the `@tauri-apps/cli` in the root dev dependencies.
+- `npm run app` runs `tauri dev --no-dev-server`, and `npm run build:app` runs `tauri build`, from the `@tauri-apps/cli` in the root dev dependencies.
 - Before each, Tauri runs `npm run app:prepare` and waits for it. It builds the page into `ui/dist/` first, then the bridge into `src-tauri/binaries/` under the sidecar's target name.
 - The page build copies `ui/index.html`, and esbuild bundles `ui/src/main.ts` into `main.js` for the browser and `ui/styles/index.css` into `style.css`, so the page loads one of each.
 
@@ -12,6 +12,13 @@ How the bridge window app is built, checked in CI, and released. Part of the [br
 - Rust 1.100 is pinned in `src-tauri/rust-toolchain.toml`, and `Cargo.lock` pins the crates. CI runs rustfmt, clippy, the Rust tests, and the release build in one `app` job on `windows-latest`, after `app:prepare`.
 - The Rust tests sit in `src-tauri/test/`, which mirrors `src/`, and each module loads its tests with `#[path]`.
 - The release uploads the app's NSIS installer beside the bare bridge executable. [distribution.md](../../distribution.md) says what each one is for.
+
+## Installer
+
+- `bundle.active` in `tauri.conf.json` turns on the bundle step. Without it, `tauri build` builds the app and no installer.
+- Each system's bundle settings sit in `src-tauri/tauri.<system>.conf.json`, which Tauri merges into `tauri.conf.json` on that system. `tauri.windows.conf.json` builds only the NSIS installer, into `src-tauri/target/release/bundle/nsis/`.
+- The installer installs for the current user, into `%LOCALAPPDATA%\Sentient Systems`, with no admin prompt. It puts the bridge beside the app as `sentient-systems-bridge.exe`, and adds a **Sentient Systems** shortcut to the Start menu and an uninstall entry for the user.
+- The bridge's files stay in the app's [data folder](README.md#parts), apart from the install folder. A silent uninstall keeps them.
 
 ## Decisions
 
@@ -25,4 +32,6 @@ How the bridge window app is built, checked in CI, and released. Part of the [br
 | CI builds the release app, not the debug app | `cargo test` already compiles and links the debug app. Only the release build has the LTO profile and the Windows subsystem that ship. A warm release build took 1 minute 46 seconds on 2026-12-11, most of it the LTO link |
 | The Rust tests sit in `src-tauri/test/` and load with `#[path]` | It matches the bridge's `test/` beside `src/`. A test file is a child module, so it reaches private functions and nothing turns public for a test. Cargo's `tests/` sees only a library's public items, and the app is a binary |
 | The Rust code has no coverage gate | Most of it calls Tauri and the sidecar, which a test can't run without the app and the bridge. The tests cover the parsing and the arguments, and the local app run covers the rest |
+| The installer installs for the current user | It needs no admin prompt, and the user owns the install folder, so an update writes it with no prompt either. Each Windows user who plays installs their own copy |
+| Each system's bundle settings sit in `tauri.<system>.conf.json` | Tauri merges the file for the system it builds on, so adding macOS or Linux adds a file and leaves the shared config and the Windows build alone |
 | The installer and the bare executable both ship | Most users want the window. The console in a terminal and live tests need no window and no Rust |

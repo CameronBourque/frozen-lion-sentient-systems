@@ -12,6 +12,7 @@
   ],
   "scripts": {
     "app": "npm run app --workspace packages/core/app",
+    "build:app": "npm run build:app --workspace packages/core/app",
     "check-docs": "node scripts/check-docs/src/index.mjs",
     "coverage": "npm run coverage:lua && npm run test:contract && npm run coverage:ts",
     "coverage:lua": "node scripts/clean-lua-fixtures/src/index.mjs && node scripts/lua-coverage/src/index.mjs",
