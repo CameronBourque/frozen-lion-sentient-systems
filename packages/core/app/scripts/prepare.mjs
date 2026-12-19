@@ -1,9 +1,10 @@
-// App build: docs/design/core/bridge-window/README.md
+// App build: docs/design/core/bridge-window/build.md
 
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { build } from "esbuild";
+import { executable } from "../../bridge/scripts/executable.mjs";
 
 const app = path.resolve(import.meta.dirname, "..");
 const bridge = path.resolve(app, "..", "bridge");
@@ -42,8 +43,7 @@ execFileSync(process.execPath, [path.join(bridge, "scripts", "build-exe.mjs")], 
 
 // Tauri finds a sidecar by its name and the host's target triple.
 const triple = execFileSync("rustc", ["--print", "host-tuple"], { cwd: path.join(app, "src-tauri"), encoding: "utf8" }).trim();
-const executable = path.join(bridge, "dist", "sentient-systems-bridge.exe");
-const { name, ext } = path.parse(executable);
+const sidecar = `sentient-systems-bridge-${triple}${path.extname(executable)}`;
 
 fs.mkdirSync(binaries, { recursive: true });
-fs.copyFileSync(executable, path.join(binaries, `${name}-${triple}${ext}`));
+fs.copyFileSync(executable, path.join(binaries, sidecar));

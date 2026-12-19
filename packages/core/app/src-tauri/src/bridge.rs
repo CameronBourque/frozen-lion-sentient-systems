@@ -1,7 +1,8 @@
 // Sidecar: docs/design/core/bridge-window/control/control-api/README.md
 
 use std::collections::VecDeque;
-use std::path::PathBuf;
+use std::ffi::OsString;
+use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::thread;
@@ -13,6 +14,7 @@ use tauri_plugin_shell::ShellExt;
 use tauri_plugin_shell::process::{CommandChild, CommandEvent};
 
 const SIDECAR: &str = "sentient-systems-bridge";
+const CONFIG_NAME: &str = "sentient-systems.yaml";
 const QUIT_WAIT: Duration = Duration::from_secs(5);
 const START_LINES: usize = 20;
 
@@ -86,24 +88,39 @@ fn parse_ready(line: &str) -> Option<Address> {
     Some(Address { port, token })
 }
 
-// A debug build shares npm run dev's config; a release passes none.
-fn bridge_args() -> Vec<String> {
-    let mut args = vec!["--window".to_string()];
-
+// A debug build shares npm run dev's config; a release keeps its own.
+fn config_path(app: &AppHandle) -> Option<PathBuf> {
     if cfg!(debug_assertions) {
-        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-            .ancestors()
-            .nth(4)
-            .expect("src-tauri is four folders below the repo root")
-            .to_path_buf();
+        return Some(repo_config());
+    }
 
-        args.push("--config".to_string());
-        args.push(
-            root.join("tmp")
-                .join("sentient-systems.yaml")
-                .to_string_lossy()
-                .into_owned(),
-        );
+    match app.path().app_data_dir() {
+        Ok(folder) => Some(folder.join(CONFIG_NAME)),
+        Err(error) => {
+            say!(
+                "Couldn't find the app's data folder, so the bridge keeps its files beside it: {error}"
+            );
+
+            None
+        }
+    }
+}
+
+fn repo_config() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .ancestors()
+        .nth(4)
+        .expect("src-tauri is four folders below the repo root")
+        .join("tmp")
+        .join(CONFIG_NAME)
+}
+
+fn bridge_args(config: Option<&Path>) -> Vec<OsString> {
+    let mut args = vec![OsString::from("--window")];
+
+    if let Some(config) = config {
+        args.push(OsString::from("--config"));
+        args.push(config.as_os_str().to_owned());
     }
 
     args
@@ -111,10 +128,11 @@ fn bridge_args() -> Vec<String> {
 
 // The app exits when the bridge does: docs/design/core/bridge-window/README.md
 pub fn start(app: &AppHandle) {
-    let spawned = app
-        .shell()
-        .sidecar(SIDECAR)
-        .and_then(|command| command.args(bridge_args()).spawn());
+    let spawned = app.shell().sidecar(SIDECAR).and_then(|command| {
+        command
+            .args(bridge_args(config_path(app).as_deref()))
+            .spawn()
+    });
     let (mut events, child) = match spawned {
         Ok(spawned) => spawned,
         Err(error) => {

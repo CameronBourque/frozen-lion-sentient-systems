@@ -2,7 +2,9 @@
 
 The bridge's config file: where it lives, what it holds, and what happens when it is missing or wrong. Part of the [bridge](README.md).
 
-The bridge reads its settings from `sentient-systems.yaml`, next to the executable. `--config <path>` reads another file, and `npm run dev` passes `tmp/sentient-systems.yaml` at the repo root. `--window` starts the bridge for the [bridge window](../bridge-window/control/control-api/README.md).
+The bridge reads its settings from `sentient-systems.yaml`, next to the executable. `--config <path>` reads another file.
+
+The installed [bridge window](../bridge-window/README.md#parts) passes the file in its data folder, and `npm run dev` passes `tmp/sentient-systems.yaml` at the repo root. `--window` starts the bridge for the [bridge window](../bridge-window/control/control-api/README.md).
 
 `--plain` prints the console as lines in place of the [full screen](../bridge-window/console/README.md#fallback).
 
@@ -68,7 +70,7 @@ Every saved setting goes through `save`: the connection, `keepPlanSignIn`, the m
 
 | Decision | Reason |
 | --- | --- |
-| The config file is YAML next to the executable, with `--config` to read another path | Users edit it by hand, and YAML allows comments that explain each field. Next to the executable, users find it without searching. `--config` keeps a developer's keys under the repo's ignored `tmp/` |
+| The config file is YAML next to the executable, with `--config` to read another path | Users edit it by hand, and YAML allows comments on each field. Next to the bare executable, users find it. `--config` gives the installed app a folder its updates keep, and keeps a developer's keys in `tmp/` |
 | The `yaml` package parses the config file | It ships its own types and keeps comments when it rewrites a file, which the in-game key box needs. `js-yaml` drops comments when it writes |
 | The config file holds only settings for the whole bridge | Agent slots, personalities, and sweat levels belong to a game, so they save with it. A player ID in the config would point at the wrong player after loading another save |
 | One API key per provider in `providers` | An agent and its subagents can each use a model from a different provider |

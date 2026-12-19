@@ -4,9 +4,7 @@ Status: confirmed. The released executable runs in Windows Sandbox, a clean Wind
 
 The bridge ships as one executable that Node SEA builds. [design/core/bridge/toolchain.md](../design/core/bridge/toolchain.md#decisions) says why.
 
-The release workflow runs `npm ci` at the repo root and `npm run build:exe` in the bridge workspace on a `windows-latest` runner, runs `npm run smoke:exe` there, then checksums and uploads every file in `dist/`.
-
-`build:exe` must therefore leave only the executable in `dist/`, and `smoke:exe` writes nothing there.
+The release workflow builds the executable through `npm run build:app:release` on a `windows-latest` runner, runs `npm run smoke:exe` there, then gathers and uploads the release files, as [bridge-window/build.md](../design/core/bridge-window/build.md#build) says. `smoke:exe` writes nothing in `dist/`.
 
 The CI `app` job builds the executable through `npm run app:prepare` and runs `smoke:exe` on each pull request too, since the tests run the source with Node and miss a bundle that can't start.
 

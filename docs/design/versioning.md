@@ -36,7 +36,7 @@ Commit messages trigger the bumps. The commit format and which type bumps which 
 
 Release-please runs in manifest mode. It bumps only the packages whose files a commit touched. A commit's scope doesn't limit this, so a `feat(core)` commit that also touches `packages/agents` bumps agents too.
 
-The bridge and the core mod live in one package folder, `packages/core`, so they always share one version.
+The bridge and the core mod live in one package folder, `packages/core`, so they always share one version. The bridge window app lives there too, and its installer takes core's version, as [build.md](core/bridge-window/build.md#installer) says.
 
 Pull requests are squash-merged, so a pull request is one commit with its title's type. A change to a package's folder inside a `feat` or `fix` pull request releases that package, even when its own commit was `docs:`. Put such a change in its own pull request.
 
@@ -50,8 +50,10 @@ To rebuild it, close the pull request, delete its branch, and run the **Release*
 
 1. Release-please writes each new version into its package's `package.json` and its `.modinfo`.
 2. It tags each released package and creates its GitHub release.
-3. If core changed, CI builds the bridge executable and publishes it to the core release with a checksum.
+3. If core changed, CI builds the bridge executable and the bridge window's installer for each system, and publishes them to the core release with the installer's updater file and a checksum file, as [distribution.md](distribution.md) names them.
 4. CI packages the changed mods, and they go to the Workshop.
+
+The first core release with the installer is the first one meant for other people. The core releases before it are development builds.
 
 The GitHub release always comes before the Workshop upload. Each Workshop version of the core mod then has a matching bridge release.
 
