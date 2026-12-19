@@ -143,21 +143,25 @@ function SentientSystems_EncodeJson(value)
 	return table.concat(parts)
 end
 
--- Moves back past UTF-8 continuation bytes, 0x80 to 0xBF.
-function SentientSystems_CutText(text, bytes)
-	local finish = math.min(bytes, #text)
+local function IsContinuationByte(byte)
+	return byte ~= nil and byte >= 0x80 and byte <= 0xBF
+end
 
-	while finish < #text and finish > 0 do
-		local nextByte = text:byte(finish + 1)
+function SentientSystems_CutText(text, bytes, start)
+	start = start or 1
 
-		if nextByte < 0x80 or nextByte > 0xBF then
-			break
-		end
+	local limit = math.min(start + bytes - 1, #text)
+	local finish = limit
 
+	while finish >= start and IsContinuationByte(text:byte(finish + 1)) do
 		finish = finish - 1
 	end
 
-	return text:sub(1, finish)
+	if finish < start and IsContinuationByte(text:byte(start)) then
+		finish = limit
+	end
+
+	return text:sub(start, finish)
 end
 
 -- The bridge decodes each print on its own, so never split a character.
@@ -166,7 +170,7 @@ local function Split(text)
 	local start = 1
 
 	repeat
-		local piece = SentientSystems_CutText(text:sub(start), PIECE_BYTES)
+		local piece = SentientSystems_CutText(text, PIECE_BYTES, start)
 
 		pieces[#pieces + 1] = piece
 		start = start + #piece

@@ -23,7 +23,11 @@ So long text crosses in several commands. `SentientSystems_Stash(text)` keeps th
 
 The bridge then sends `SentientSystems_PrintPiece(<n>)` once for each piece and joins the pieces. After the last piece, the stash is cleared. The bridge decodes each print as UTF-8 on its own, so a piece never ends inside a UTF-8 character.
 
-`SentientSystems_CutText(text, bytes)` makes that cut. It returns the longest start of the text of at most that many bytes, moved back past UTF-8 continuation bytes, `0x80` to `0xBF`. The Civilopedia search cuts its snippets with it too.
+`SentientSystems_CutText(text, bytes, start)` makes that cut. It returns the longest piece of the text from `start`, or from its first byte, of at most that many bytes, moved back past UTF-8 continuation bytes, `0x80` to `0xBF`.
+
+The stash passes each piece's start, so it copies each byte of the text once. The Civilopedia search cuts its snippets with it too.
+
+When the byte at `start` is itself a continuation byte, the text there isn't UTF-8 and no cut keeps a character whole, so the cut stays at the bytes. Without that, the stash would cut an empty piece and never move on.
 
 Each build replaces the stash, so `call` on the bridge's game client, in `src/game/client.ts`, runs each client's reads one at a time, from the build to the last piece. A read that fails doesn't hold up the next one.
 
@@ -36,4 +40,5 @@ Each build replaces the stash, so `call` on the bridge's game client, in `src/ga
 | An empty table encodes as an empty list | Lua can't tell an empty list from an empty object. Lists, such as units or promotions, are often empty, and objects rarely are |
 | Long JSON crosses in pieces of 1,000,000 bytes, one command each, from a stash | A command whose output passes about 2 MiB gets no reply and stops the connection, however many prints it makes. The stash encodes the state once. A 1 MB print arrives in about 40 ms |
 | Every cut of text that the bridge reads goes through `SentientSystems_CutText` | The bridge decodes the text as UTF-8, so a cut inside a character becomes a replacement character. The stash and the search snippet once each had their own cut, and only the stash's kept characters whole |
+| The cut takes a start, so the stash cuts each piece in place | The stash once cut each piece from a copy of the rest of the text, which copied about 4.5 MB to cut 2.5 MB. A cut of its own in the stash would bring back a second cut |
 | The bridge runs stash reads one at a time per client, in `src/game/client.ts`, with no timeout of their own | Only the stash needs several commands in a row, and holding the tuner queue would block the read's own commands. Each command times out, so a stuck read waits at most 10 s a piece |

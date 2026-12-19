@@ -10,4 +10,3 @@ Add each new debt as a file, and list it in a table of File and Debt, in the ord
 | [state-sections.md](state-sections.md) | A `sections` argument on `get_state`, so a model re-reads only the sections an action changed |
 | [console-curly-quotes.md](console-curly-quotes.md) | Console log lines with a curly apostrophe that break when they wrap, while the log file keeps them whole |
 | [optional-reason.md](optional-reason.md) | A setting that makes the `reason` field optional on the action tools, to save output tokens |
-| [stash-split-copies.md](stash-split-copies.md) | The core mod's stash, which copies the rest of the text for each piece it cuts |
