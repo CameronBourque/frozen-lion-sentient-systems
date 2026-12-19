@@ -14,3 +14,4 @@ The steps of [phase 3](../README.md) that are done, each with the pull request i
 | [window-screens.md](window-screens.md) | The window main screen, the window sidebar, the window main menu, and the window setup |
 | [window-feed.md](window-feed.md) | The window feed pages and the window agent notes |
 | [window-header.md](window-header.md) | The window link status |
+| [release.md](release.md) | The installer |

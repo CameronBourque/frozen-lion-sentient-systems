@@ -29,7 +29,10 @@ How the bridge window app is built, checked in CI, and released. Part of the [br
 - `npm run build:app:release` adds `src-tauri/tauri.release.conf.json`, which sets `bundle.createUpdaterArtifacts`. Tauri then signs the installer with `TAURI_SIGNING_PRIVATE_KEY` and its password, and writes its `.sig` beside it. Without the key, the build stops. `npm run build:app` signs nothing.
 
   The updater's public key is `plugins.updater.pubkey` in `tauri.conf.json`. Tauri needs it to sign, and the app's [update](../../distribution.md#updates) checks each installer against it. The config makes the app's generated code use `serde_json`, so `Cargo.toml` lists it.
-- The bridge's files stay in the app's [data folder](README.md#parts), apart from the install folder. A silent uninstall keeps them.
+- The bridge's files stay in the app's [data folder](README.md#parts), apart from the install folder.
+- The user uninstalls from **Settings > Apps**, with `uninstall.exe` in the install folder, or from the installer run again over the same version, which offers to uninstall.
+
+  An uninstall removes the app, the bridge, both shortcuts, and the uninstall entry. It keeps the data folder unless the user ticks **Delete the application data**, which also deletes the window's WebView2 data. A silent uninstall keeps it.
 
 ## Decisions
 
@@ -54,4 +57,5 @@ How the bridge window app is built, checked in CI, and released. Part of the [br
 | The private key and its password are repo secrets, with a copy outside the repo | If the key is lost, installed apps can't take an update in place again, and each user reinstalls by hand |
 | One release job builds each system's bridge, installer, and updater files | `app:prepare` already builds the bridge, so one build makes the files the installer holds and the files that ship apart from it. A system that fails to build leaves the other systems' files whole |
 | A script, not the workflow, gathers and names the release files | It runs the same on a local build, and the names and the updater file's format live in one file of code |
+| An uninstall keeps the data folder unless the user ticks the box | The folder holds API keys, the sign-in, and the agent's memory, which a reinstall should find. Tauri's uninstaller offers the box, so the user can still remove it all |
 | The installer and the bare executable both ship | Most users want the window. The console in a terminal and live tests need no window and no Rust |

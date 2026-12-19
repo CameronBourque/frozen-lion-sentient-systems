@@ -2,7 +2,7 @@
 
 The bridge window's installer and the bridge executable for macOS and Linux, which core releases don't build yet.
 
-This debt blocks no phase 3 step. The [installer](../roadmap/phase-3/installer.md) step builds for Windows only, and takes the system from a name, a matrix entry, or a folder that Tauri finds on each system.
+This debt blocks no phase 3 step. The [installer](../roadmap/phase-3/done/release.md#installer) step builds for Windows only, and takes the system from a name, a matrix entry, or a folder that Tauri finds on each system.
 
 ## Now
 
