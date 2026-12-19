@@ -30,10 +30,17 @@ What could go wrong, what it would cost, and the fallback. Open questions that a
 - **Some map-reveal mods change game data.** Impact: A reveal could leak information to an agent. Fallback or mitigation: Pick a rendering-only reveal and test it. Tracked in: [cover-and-spectator.md](design/agents/cover-and-spectator.md#map-reveal), [phase 6](roadmap/phase-6/README.md).
 - **The game property API may not be writable from the needed Lua state.** Impact: Checkpoint IDs depend on it. Fallback or mitigation: None yet. Tracked in: [game-api.md](findings/game-api.md#game-properties-for-checkpoint-ids), question 1.
 - **UI Lua may not be able to dismiss the hotseat pass screen.** Impact: If games with you and agents use hotseat, agent turns must start without a click. Fallback or mitigation: None yet. Tracked in: [game-api.md](findings/game-api.md#questions), question 2.
+- **The bridge window takes memory beside the game.** Impact: With a game loaded, the window, its WebView2 processes, and the bridge took 207.3 MB private on 2026-12-19, and WebView2 was 100.4 MB of it. A player with little free memory may see the game slow.
+
+  The game held its 60 fps cap in every state, but a cost that leaves it above the cap doesn't show. Fallback or mitigation: Closing the window to the tray ends every WebView2 process, which left 107.1 MB, almost all of it the bridge. The full-screen console runs with no WebView2.
+
+  Tracked in: [with-the-game.md](findings/tauri-window/with-the-game.md#what-we-know-now), [window.md](findings/tauri-window/window.md), question 1.
 - **macOS and Linux builds are untested.** Impact: They decide which platforms ship.
 
   Fallback or mitigation: Ship Windows only until each platform passes the phase 0 gate on a real machine. macOS also needs signing and notarization, or Gatekeeper blocks the download. Tracked in: [distribution.md](design/distribution.md), [tuner/setup.md](findings/tuner/setup.md), question 1, [tech-debt/macos-linux-releases.md](tech-debt/macos-linux-releases.md).
-- **Antivirus tools flag the unsigned executable.** Impact: SmartScreen blocks the download on its first run, and a nontechnical user may stop at the warning. Fallback or mitigation: Sign the code before the first release. Tracked in: [build-tooling.md](findings/build-tooling.md#what-we-know-now).
+- **Antivirus tools flag the unsigned executable.** Impact: The bridge executable and the installer ship unsigned. Microsoft Edge flags the installer's download and offers **Delete** first. SmartScreen then blocks it with "Unknown publisher", and **Run anyway** shows only after **More info**.
+
+  A nontechnical user may stop at either warning. Fallback or mitigation: Sign the code before [phase 6](roadmap/phase-6/README.md), whose gate has a nontechnical user install the app. Tracked in: [build-tooling.md](findings/build-tooling.md#what-we-know-now), [installer.md](findings/tauri-window/installer.md#what-we-know-now).
 - **The Civilopedia's text is written for human players.** Impact: It leans on context a player brings, such as the screens, the icons, and play experience, so an agent may misread a rule or miss a number that only the screen shows.
 
   Fallback or mitigation: The lookup gives the row's stats beside the text. Concept guides fill the gaps that the phase 2 games show. Tracked in: [knowledge-files.md](design/knowledge-files.md#layers), [findings/civilopedia.md](findings/civilopedia.md#titles-and-text).

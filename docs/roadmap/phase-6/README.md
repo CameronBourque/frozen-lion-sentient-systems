@@ -16,6 +16,7 @@ This phase makes the mods usable by a nontechnical user and ships the first rele
 - In-game API key setting
 - A stop button and spending limit settings in the game, so a player can [stop an agent](../../design/agents/turn-loop/stopping.md) without leaving the game. Decide whether it is still needed beside the [bridge GUI](../phase-3/README.md)'s stop button.
 - Missing-bridge message, and the [updates](../../design/distribution.md#updates) of the installed app and the bare executable
+- Sign the installer and the bridge executable, so Microsoft Edge and SmartScreen don't block a first install. See the [unsigned executable risk](../../risks.md)
 - Bridge release on GitHub and mod upload to the Workshop
 
 Design: [agents/slot-type.md](../../design/agents/slot-type.md), [agents/cover-and-spectator.md](../../design/agents/cover-and-spectator.md), [distribution.md](../../design/distribution.md), [versioning.md](../../design/versioning.md).
