@@ -6,8 +6,7 @@ This phase makes the mods usable by a nontechnical user and ships the first rele
 
 ## Scope
 
-- **Agent** option in the player-type dropdown
-- Personality and sweat level dropdowns per slot
+- Personality and sweat level dropdowns per slot, beside the **Agent** option that [phase 4](../phase-4/README.md) adds
 - Spectator mode setup option, pacing, and camera, including the camera moves that closed popups still start, such as the jump to a natural wonder and its fly-around, and the timeline, great work gallery, and leader screens, which the core mod closes when a spectator opens them in an agent's game
 - Map reveal toggle, rendering only. Test the observer view in question 1 of [state/tile-visibility.md](../../findings/state/tile-visibility.md#questions) first
 - Relabel **Difficulty** as **AI Difficulty**
