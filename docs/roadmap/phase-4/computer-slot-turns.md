@@ -2,7 +2,7 @@
 
 Test when a computer player's turn starts, and whether the turn can wait for an agent. Part of [phase 4](README.md).
 
-This is question 3 of the [computer slot test](../../design/agents/slot-type.md#computer-slot-test). Turn processing can't wait for a model, and computer players may move while you do. Run each task with the native AI held back in the way [computer-slot-agent.md](computer-slot-agent.md) found, because holding it back may change when the turn runs.
+This is question 3 of the [computer slot test](../../design/agents/slot-type.md#computer-slot-test). Turn processing can't wait for a model, and computer players may move while you do. Run each task with the native AI held back in the way [findings/lua/computer-slots.md](../../findings/lua/computer-slots.md#what-we-know-now) describes, because holding it back may change when the turn runs.
 
 ## Tasks
 
@@ -11,9 +11,9 @@ This is question 3 of the [computer slot test](../../design/agents/slot-type.md#
 
 ## Done when
 
-`docs/findings/lua/computer-slots.md*` says when a computer slot agent can act, and how the turn waits for it, or that it can't.
+`docs/findings/lua/computer-slots.md` says when a computer slot agent can act, and how the turn waits for it, or that it can't.
 
 ## Record
 
-- `docs/findings/lua/computer-slots.md*`: the results.
+- `docs/findings/lua/computer-slots.md`: the results.
 - [design/agents/turn-loop/turn-signal.md](../../design/agents/turn-loop/turn-signal.md): note what the turn signal needs for a computer slot.

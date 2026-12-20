@@ -12,9 +12,9 @@ This is question 2 of the [computer slot test](../../design/agents/slot-type.md#
 
 ## Done when
 
-`docs/findings/lua/computer-slots.md*` says which requests act for another player, and which actions need a fix.
+`docs/findings/lua/computer-slots.md` says which requests act for another player, and which actions need a fix.
 
 ## Record
 
-- `docs/findings/lua/computer-slots.md*`: the results and the list.
+- `docs/findings/lua/computer-slots.md`: the results and the list.
 - [actions-for-any-player.md](actions-for-any-player.md): name the actions to fix.

@@ -5,6 +5,7 @@ The Lua states in the running game, what each one can call, and how the list cha
 | File | Topic |
 | --- | --- |
 | [contexts.md](contexts.md) | Lua states and what each one can call |
+| [computer-slots.md](computer-slots.md) | Whether the native AI can be held back for one computer player, so an agent can play it |
 | [dialect.md](dialect.md) | The game's Lua against Lua 5.1.5: version, numbers, library functions, and errors |
 | [front-end.md](front-end.md) | The calls that set up and start a game from the main menu, auto-start, and the terms screens |
 | [slots.md](slots.md) | Which player is human after a single-player host, an all-computer host, and autoplay |
