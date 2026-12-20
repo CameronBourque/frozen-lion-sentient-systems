@@ -15,5 +15,5 @@ An agent player's units and cities change only through the agent's actions, befo
 
 ## Record
 
-- `docs/findings/lua/computer-slots.md*`: the five-turn check.
+- `docs/findings/lua/computer-slots.md`: the five-turn check.
 - [design/agents/slot-type.md](../../design/agents/slot-type.md): how the native AI is held back.

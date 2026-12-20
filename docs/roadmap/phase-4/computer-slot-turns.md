@@ -11,9 +11,9 @@ This is question 3 of the [computer slot test](../../design/agents/slot-type.md#
 
 ## Done when
 
-`docs/findings/lua/computer-slots.md*` says when a computer slot agent can act, and how the turn waits for it, or that it can't.
+`docs/findings/lua/computer-slots.md` says when a computer slot agent can act, and how the turn waits for it, or that it can't.
 
 ## Record
 
-- `docs/findings/lua/computer-slots.md*`: the results.
+- `docs/findings/lua/computer-slots.md`: the results.
 - [design/agents/turn-loop/turn-signal.md](../../design/agents/turn-loop/turn-signal.md): note what the turn signal needs for a computer slot.
