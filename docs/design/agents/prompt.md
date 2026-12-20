@@ -44,7 +44,7 @@ Each action's result holds the records it changed and the blockers after it, as 
 
 Between turns, the prompt cache keeps only the system prompt and the tools. A provider caches a prefix, up to the first byte that differs. The turn message starts with the turn number, the memory, and the decisions, which change every turn, so each turn's first call pays for the whole state again.
 
-[Phase 4](../../roadmap/phase-4/README.md#scope) plans to order the state for the cache.
+Phase 4 orders the state for the cache, in [cache-ordered-state.md](../../roadmap/phase-4/cache-ordered-state.md).
 
 The parts that rarely change, such as the terrain, features, and resources of known tiles, would come first and in a fixed order, with newly seen tiles added at their end. The parts that change each turn would follow. The agent still gets the whole state.
 
