@@ -4,6 +4,8 @@ End the run as game over only once every agent player in the game is defeated, n
 
 The debt and its proposal are in [defeated-agents-check.md](../../tech-debt/defeated-agents-check.md).
 
+The tasks put the rule in the core mod, which knows the agent players from their mark. If [choose-game-mode.md](choose-game-mode.md) gives the bridge the list of agent players, as when the bridge hosts the game, put the rule in the bridge instead, and drop the core mod line.
+
 ## Tasks
 
 1. **Core mod line.** When an agent player is defeated and no agent player is left alive, print a game over line of its own after `AGENT_DEFEATED`. Commit: `feat(core): print a line when every agent player is defeated`.

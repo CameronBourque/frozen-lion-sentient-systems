@@ -12,7 +12,9 @@ The list of actions to fix comes from [requests-for-another-player.md](requests-
 
 ## Done when
 
-An agent in a computer slot plays a full turn through the MCP tools, and no action or read uses the local player.
+No action or read uses the local player. Tests cover each fixed action for a player who isn't the local player, and a direct call of each one from the tuner acts for an agent in a computer slot during your turn.
+
+The full turn through the MCP tools is checked in [agent turns in a computer slot](agent-turns-in-computer-slot.md), because that step gives the agent its turn.
 
 ## Record
 

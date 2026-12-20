@@ -8,7 +8,7 @@ The design is in [cover-and-spectator.md](../../design/agents/cover-and-spectato
 
 1. **Card.** Add the card's UI context to the core mod, with the leader's name, such as "Montezuma is thinking", and one status line. Commit: `feat(core): add the cover card`.
 2. **Show and hide.** Show the card when an agent turn starts and a human is in the game, and hide it when the agent ends its turn or the run stops. Commit: `feat(core): cover the map during agent turns`.
-3. **Status line.** Let the bridge set the card's status line, such as the agent's current action. Commit: `feat(core): show the agent's status on the cover card`.
+3. **Status line.** Let the bridge set the card's status line, such as the agent's current action, in the way that [in-game-bridge-window.md](in-game-bridge-window.md) found. Commit: `feat(core): show the agent's status on the cover card`.
 
 ## Done when
 

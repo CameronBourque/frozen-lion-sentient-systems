@@ -2,7 +2,7 @@
 
 Test when a computer player's turn starts, and whether the turn can wait for an agent. Part of [phase 4](README.md).
 
-This is question 3 of the [computer slot test](../../design/agents/slot-type.md#computer-slot-test). Turn processing can't wait for a model, and computer players may move while you do.
+This is question 3 of the [computer slot test](../../design/agents/slot-type.md#computer-slot-test). Turn processing can't wait for a model, and computer players may move while you do. Run each task with the native AI held back in the way [computer-slot-agent.md](computer-slot-agent.md) found, because holding it back may change when the turn runs.
 
 ## Tasks
 
