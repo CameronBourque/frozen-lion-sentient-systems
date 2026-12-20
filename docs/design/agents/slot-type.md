@@ -20,7 +20,7 @@ The first plan put the last two rows in hotseat, with each agent in a human slot
 
 Before [phase 4](../../roadmap/phase-4/README.md), a test puts an agent in a computer slot in a single-player game, where the tuner stays open. If it works, **Agent** shows in the dropdown of both human and computer slots. The test answers these questions:
 
-1. Can the native AI be held back for that one civ? Otherwise it fights the agent for the same units.
+1. Can the native AI be held back for that one civ? Otherwise it fights the agent for the same units. Yes. Moving the human player to that civ at its turn start holds the AI back. See [findings/lua/computer-slots.md](../../findings/lua/computer-slots.md#what-we-know-now).
 2. Can the request functions act for a player who isn't the local player?
 3. When does the agent take its turn? Turn processing can't wait for an LLM, and computer players may move while you do.
 4. How does the mod mark a player as an agent? The game data has no requirement that checks a per-player flag. Only `REQUIREMENT_PLOT_PROPERTY_MATCHES` exists. Gameplay Lua can attach modifiers to one player with `AttachModifierByID`.
