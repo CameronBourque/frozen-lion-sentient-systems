@@ -2,7 +2,7 @@
 
 Hold back the native AI for each agent player in a computer slot, so it doesn't move the agent's units and cities. Part of [phase 4](README.md).
 
-The way comes from [computer-slot-agent.md](computer-slot-agent.md).
+The way, and the reload that drops it, are in [findings/lua/computer-slots.md](../../findings/lua/computer-slots.md#what-we-know-now).
 
 ## Tasks
 
