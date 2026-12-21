@@ -1,6 +1,6 @@
 # AI diplomacy sessions
 
-Status: confirmed. Comments, closing them from a listener, and how an open session holds the turns are confirmed in a running game with Gathering Storm, with calls sent through the tuner.
+Status: open. Comments, closing them from a listener, and how an open session holds the turns are confirmed in a running game with Gathering Storm, with calls sent through the tuner.
 
 The game calls that read and answer a session an AI opens with no deal, such as a comment, a request, or a first meeting, with the Lua state they run in.
 
@@ -10,7 +10,7 @@ The core mod's result format is in [design/core/mod/actions/README.md](../../../
 
 ## Questions
 
-None open.
+1. Why did player 4's session with player 0 at the start of turn 199 send no `Events.DiplomacyStatement`? The era popup was up when it opened. See the results.
 
 ## What we know now
 
@@ -120,4 +120,10 @@ A single-player game with Gathering Storm, in `SentientSystemsCore_UI`:
 | End turns 85 to 90, with the closing listener | Persia's kudo and the Netherlands' warning and denouncement closed. Five deals held the turns until rejected. No statement between two AIs | 2026-11-13 |
 | `SentientSystems_DeclareWar(0, 4)` on turn 85, with the shared open session check and the session messages | `{"ok":true}` and at war. The Maori reply and Scythia's warning closed as messages, and no session was left open | 2026-11-13 |
 
-Date checked: game files on 2026-11-13. Running game on Windows on 2026-11-13.
+A second game, on turn 198, with the statement listener and the core mod:
+
+| Call | Result | Date |
+| --- | --- | --- |
+| End turn 198 | Player 4's session with player 0 was open at the start of turn 199, behind the era popup. Neither listener saw a `DiplomacyStatement`, and `CHOICE_EXIT` closed it | 2026-12-20 |
+
+Date checked: game files on 2026-11-13. Running game on Windows on 2026-11-13 and 2026-12-20.
