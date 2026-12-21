@@ -2,7 +2,7 @@
 
 Test whether a mod's own front-end screen or main menu button can load by replacing one of the game's front-end screens. Part of [phase 4](README.md).
 
-A front-end `AddUserInterfaces` action made no Lua state. See [lua/front-end.md](../../findings/lua/front-end.md#mod-lua-in-the-front-end). This step tries the other way in.
+A front-end `AddUserInterfaces` action made no Lua state. See [lua/front-end/mod-lua.md](../../findings/lua/front-end/mod-lua.md). This step tries the other way in.
 
 ## Tasks
 
@@ -11,8 +11,8 @@ A front-end `AddUserInterfaces` action made no Lua state. See [lua/front-end.md]
 
 ## Done when
 
-[lua/front-end.md](../../findings/lua/front-end.md) says whether a mod can run Lua in the front end, and by which way.
+[lua/front-end/mod-lua.md](../../findings/lua/front-end/mod-lua.md) says whether a mod can run Lua in the front end, and by which way.
 
 ## Record
 
-- [findings/lua/front-end.md](../../findings/lua/front-end.md#mod-lua-in-the-front-end): the results. The file nears the length limit, so split it by topic first if the results don't fit.
+- [findings/lua/front-end/mod-lua.md](../../findings/lua/front-end/mod-lua.md): the results.

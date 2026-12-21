@@ -24,7 +24,7 @@ None open.
   FireTuner reconnects too, and goes back to `Main State`. `Lua.log` has the two events in this order in every load. Confirmed, two loads, 2026-10-23.
 - **Auto-click.** `OnLoadGameViewStateDone` in `<game>\Base\Assets\UI\FrontEnd\LoadScreen.lua` clicks the button for the player in a resync load, in any multiplayer game, hotseat included, in World Builder, and when `Automation.IsAutoStartEnabled()` is true.
 
-  Then both events fire one after the other. From game files, 2026-10-23. A launch from the main menu turns on that flag, as [front-end.md](front-end.md#auto-start) describes.
+  Then both events fire one after the other. From game files, 2026-10-23. A launch from the main menu turns on that flag, as [front-end/auto-start.md](front-end/auto-start.md) describes.
 - **Indexes after a load.** After a reload of the same save, all 122 in-game states other than `Main State` and `DebugHotloadCache` had their old indexes.
 
   The core mod's state adds one: with the mod on, `SentientSystemsCore_UI` is 109, and every state after it moves up by one, so `InGame` is 120, not 119. Confirmed, 2026-10-21 and 2026-10-23.

@@ -1,4 +1,4 @@
-// Game setup calls: docs/findings/lua/front-end.md#game-setup
+// Game setup calls: docs/findings/lua/front-end/game-setup.md
 
 import { once } from "node:events";
 import { setTimeout as sleep } from "node:timers/promises";

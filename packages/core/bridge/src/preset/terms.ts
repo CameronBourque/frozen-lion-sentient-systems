@@ -1,4 +1,4 @@
-// Terms screens: docs/findings/lua/front-end.md#terms-screens
+// Terms screens: docs/findings/lua/front-end/terms-screens.md
 
 import { explainFailure, type GameClient } from "../game/client.js";
 import type { Logger } from "../log.js";

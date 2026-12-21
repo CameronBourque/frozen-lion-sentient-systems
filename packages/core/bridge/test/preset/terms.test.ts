@@ -1,4 +1,4 @@
-// Tests: docs/findings/lua/front-end.md#terms-screens
+// Tests: docs/findings/lua/front-end/terms-screens.md
 
 import { beforeEach, expect, test, vi } from "vitest";
 import { Logger } from "../../src/log.js";

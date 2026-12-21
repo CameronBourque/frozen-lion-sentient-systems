@@ -2,7 +2,7 @@
 
 Status: open. Which slots are human before and after a single-player host, an all-computer host, and a short autoplay are confirmed in a running game on Windows.
 
-How a single-player game hosted from the `MainMenu` state picks its human player, and whether every civ can be a computer. The setup calls are in [front-end.md](front-end.md#game-setup). The design that needs this is the [computer slot test](../../design/agents/slot-type.md#computer-slot-test).
+How a single-player game hosted from the `MainMenu` state picks its human player, and whether every civ can be a computer. The setup calls are in [front-end/game-setup.md](front-end/game-setup.md). The design that needs this is the [computer slot test](../../design/agents/slot-type.md#computer-slot-test).
 
 ## Questions
 
@@ -22,7 +22,7 @@ How a single-player game hosted from the `MainMenu` state picks its human player
 
 ## Method
 
-1. With the game at the main menu, run the Play Now setup through the tuner, as [front-end.md](front-end.md#game-setup) describes. Print `GameConfiguration.GetHumanPlayerIDs()`, `GetAIPlayerIDs()`, and each slot's `GetSlotStatus()` and `IsHuman()`.
+1. With the game at the main menu, run the Play Now setup through the tuner, as [front-end/game-setup.md](front-end/game-setup.md) describes. Print `GameConfiguration.GetHumanPlayerIDs()`, `GetAIPlayerIDs()`, and each slot's `GetSlotStatus()` and `IsHuman()`.
 2. Host with auto-start on. In `InGame`, print `Game.GetLocalPlayer()`, and each major player's `IsHuman()` and slot status.
 3. Exit with `Events.ExitToMainMenu()`. Set up again, set each participating slot to `SS_COMPUTER`, host, and print the same values.
 4. In that game, start `AutoplayManager` for 3 turns with the observer as the watcher. Print the turn, `AutoplayManager.IsActive()`, and the local player every 5 s.

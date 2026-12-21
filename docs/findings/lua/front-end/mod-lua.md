@@ -1,0 +1,32 @@
+# Mod Lua in the front end
+
+Status: confirmed. A mod's front-end UI context that doesn't load, and a print on the exit to the main menu, are confirmed in a running game on Windows.
+
+Whether a mod can run Lua in the front end, and what the bridge sees when a game exits to the main menu. See the [front-end findings](README.md).
+
+## Questions
+
+None open.
+
+## What we know now
+
+- **A front-end UI context doesn't load.** An `AddUserInterfaces` action with `<Context>FrontEnd</Context>` in a mod's `<FrontEndActions>` made no Lua state, and its script printed nothing to `Lua.log`. The mod was on, and `Modding.log` had no line for the action. Confirmed, one boot, 2026-11-29.
+- **No front-end hook loads extra files.** In `<game>\Base\Assets\UI\`, the files that call `include("Name_", true)` to load the files that match a prefix are all in-game screens. None is in `FrontEnd\`. From game files, 2026-11-29.
+- **Front-end actions in other mods.** The game's own `.modinfo` files use `UpdateDatabase`, `UpdateText`, `UpdateIcons`, `UpdateArt`, `UpdateColors`, `AddMap`, and `ImportFiles` in `<FrontEndActions>`, and import no Lua.
+
+  The mod manager mod in Steam Workshop item 1601259406 changes a front-end screen by importing its own `UI/mods.lua` and `mods.xml` in place of the game's. From game files, 2026-11-29.
+- **The exit event.** `OnYes` in `<game>\Base\Assets\UI\Menus\InGameTopOptionsMenu.lua`, `EndGameMenu.lua`, and `ActionPanel.lua` call `Events.ExitToMainMenu()` to exit to the main menu. `ARXManager.lua` listens for it in game. From game files, 2026-11-29.
+- **A print on the exit gets through.** A print from an `Events.ExitToMainMenu` handler in the core mod's UI state reached the tuner client 0.27 s before the first front-end output. The socket stayed open. Confirmed, one exit from the pause menu, 2026-11-29.
+- **The tuner reaches the front end.** The bridge can run Lua in `MainMenu` and list the states, as [game-setup.md](game-setup.md) and [state-list.md](../state-list.md#state-list-over-a-session) describe. Confirmed, 2026-11-29.
+
+## Method
+
+1. Add an `AddUserInterfaces` action with `<Context>FrontEnd</Context>` to `<FrontEndActions>` in a test copy of the core mod's `.modinfo`, with a script that prints a line. Restart the game. Check the state list, `Lua.log`, and `Modding.log`.
+2. To check the exit, start a game, and listen to the tuner's output with a script under `packages/core/bridge/scripts/` that logs each line with its time. Exit to the main menu from the pause menu.
+3. Check that the core mod's `GAME_EXIT` line comes before the front-end output. Delete the script after the check.
+
+## Results
+
+On 2026-11-29, the front-end UI context made no state and printed nothing, after one boot with the mod on. On the exit from the pause menu, the core mod's print reached the tuner client 0.27 s before the first front-end output.
+
+Date checked: running game on Windows on 2026-11-29, and the game files on 2026-11-29.

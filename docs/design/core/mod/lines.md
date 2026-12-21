@@ -55,13 +55,13 @@ The UI script prints these lines during a load:
 
 The socket resets right after the click, and the `GAME_READY` line reaches the bridge first. In hotseat and other games where the game clicks the button, the two lines come one right after the other. See [findings/lua/state-list.md](../../../findings/lua/state-list.md#state-list-over-a-session).
 
-`Events.LoadScreenClose` also calls `Automation.SetAutoStartEnabled(false)`. A test preset turns on [auto-start](../../../findings/lua/front-end.md#auto-start) so the loading screen clicks its own button, and the flag stays on through the load. With it off, the player's next load waits for their click.
+`Events.LoadScreenClose` also calls `Automation.SetAutoStartEnabled(false)`. A test preset turns on [auto-start](../../../findings/lua/front-end/auto-start.md) so the loading screen clicks its own button, and the flag stays on through the load. With it off, the player's next load waits for their click.
 
 ## Exit line
 
 `Events.ExitToMainMenu` prints `GAME_EXIT <turn>`, with the turn from `Game.GetCurrentGameTurn()`, when the player exits to the main menu from the pause menu or the end-of-game screen. The socket stays open through the exit, and the line reaches the bridge before the in-game states close.
 
-No mod Lua runs in the front end, so this line is the bridge's only sign of the exit. See [findings/lua/front-end.md](../../../findings/lua/front-end.md#mod-lua-in-the-front-end). An exit to the desktop closes the socket, and the bridge logs `disconnected`.
+No mod Lua runs in the front end, so this line is the bridge's only sign of the exit. See [findings/lua/front-end/mod-lua.md](../../../findings/lua/front-end/mod-lua.md). An exit to the desktop closes the socket, and the bridge logs `disconnected`.
 
 ## Game over lines
 

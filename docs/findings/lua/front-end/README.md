@@ -1,0 +1,12 @@
+# Front-end calls
+
+The calls that set up and start a game from the main menu, how a launch skips the loading screen's button, how the two terms screens are accepted, and what a mod can run in the front end. See the [Lua findings](../README.md).
+
+The Lua states that the front end lists are in [state-list.md](../state-list.md).
+
+| File | Topic |
+| --- | --- |
+| [game-setup.md](game-setup.md) | The calls that set up and host a game from the main menu with no setup screen, and the settings a preset writes |
+| [auto-start.md](auto-start.md) | How a launch skips the loading screen's button, and how the flag is turned off again |
+| [terms-screens.md](terms-screens.md) | How the copyright screen and the 2K legal screen are accepted before the main menu |
+| [mod-lua.md](mod-lua.md) | Whether a mod can run Lua in the front end, and what the bridge sees when a game exits to the main menu |

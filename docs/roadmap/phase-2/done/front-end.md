@@ -16,7 +16,7 @@ On 2026-11-29, four games hosted from `MainMenu` started on a tiny Pangaea map w
 
 A save loaded by the player afterward waited at its button, and a print on the exit reached the bridge before the front end loaded.
 
-- The setup calls, the setting IDs, auto-start, the terms screens, and the front-end Lua result are in [findings/lua/front-end.md](../../../findings/lua/front-end.md).
+- The setup calls, the setting IDs, auto-start, the terms screens, and the front-end Lua result are in [findings/lua/front-end/](../../../findings/lua/front-end/README.md).
 - The exit line and the auto-start call are in [design/core/mod/lines.md](../../../design/core/mod/lines.md#exit-line).
 - What the bridge does on the exit line is in [design/core/bridge/connect-and-load.md](../../../design/core/bridge/connect-and-load.md), [logs.md](../../../design/core/bridge/logs.md), and [agents/game-load.md](../../../design/agents/game-load.md).
 - The open questions on the terms screens moved to the preset launcher.
@@ -34,5 +34,5 @@ The setup writes the city-state count again after the refresh, which resets it, 
 On 2026-11-30, two runs of the smoke test preset started on turn 1 in about 30 s each, with the same terrain and the same starting positions. Player 0 was human, and every value matched the preset.
 
 - The preset files and the launcher are in [design/testing.md](../../../design/testing.md#presets).
-- The terms screens, the setup values, the player difficulty, and autosaves are in [findings/lua/front-end.md](../../../findings/lua/front-end.md). The question on the 2K legal screen stays open there.
+- The terms screens, the setup values, the player difficulty, and autosaves are in [findings/lua/front-end/](../../../findings/lua/front-end/README.md). The question on the 2K legal screen stays open there.
 - Which player is human after a host, and the all-computer test, are in [findings/lua/slots.md](../../../findings/lua/slots.md). The proposal to put agents only in computer slots is in [design/agents/slot-type.md](../../../design/agents/slot-type.md#agents-only-in-computer-slots).
