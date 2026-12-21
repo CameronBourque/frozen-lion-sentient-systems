@@ -6,7 +6,9 @@ The tuner already hosts a game from the `MainMenu` state with no click. See [lua
 
 ## Tasks
 
-1. **Marked slots.** From the tuner at the main menu, set up a game with you in slot 0 and two agents in computer slots, with a mark that the [Agent option test](agent-option-test.md) found.
+1. **Marked slots.** From the tuner at the main menu, set up a game with you in slot 0 and two agents in computer slots, with a mark from [findings/lua/setup-screen/player-marks.md](../../findings/lua/setup-screen/player-marks.md#what-we-know-now).
+
+   A player configuration value written in `MainMenu` before the host read `true` in game and after a reload, confirmed on 2026-12-20.
 
    Hold back the native AI for them in the way [findings/lua/computer-slots/hold-back.md](../../findings/lua/computer-slots/hold-back.md#what-we-know-now) describes. Host the game, and check each slot's status and mark in game.
 

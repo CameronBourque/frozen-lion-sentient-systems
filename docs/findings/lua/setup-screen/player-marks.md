@@ -1,12 +1,12 @@
 # Player marks
 
-Status: open. A player property, a player configuration value written from the tuner, and a modifier are confirmed in a running game on Windows, before and after a reload. A mark set on the setup screen isn't tested yet.
+Status: confirmed. A player property, a player configuration value, and a modifier are confirmed in a running game on Windows, before and after a reload. So is a configuration value written in `MainMenu` before the host.
 
-How the mod can mark one player as an agent, so that `SentientSystemsCore_UI` reads the mark for that player and the mark survives a save and reload. See the [setup screen findings](README.md). The step that tests it is the [Agent option test](../../../roadmap/phase-4/agent-option-test.md).
+How the mod can mark one player as an agent, so that `SentientSystemsCore_UI` reads the mark for that player and the mark survives a save and reload. See the [setup screen findings](README.md). The step that tested it is in [phase 4's done steps](../../../roadmap/phase-4/done.md#agent-option-test).
 
 ## Questions
 
-1. Does a player parameter set on the setup screen reach `PlayerConfigurations[id]` in game, as the value written from the tuner does?
+None open.
 
 ## What we know now
 
@@ -22,6 +22,12 @@ How the mod can mark one player as an agent, so that `SentientSystemsCore_UI` re
 
   `GetObjectsPlayerId(GetModifierOwner(instance))` gave player 1, and `GetModifierActive(instance)` read `true`. Confirmed, 2026-12-20.
 - **The modifier survives a reload.** After the same save and reload, both states found instance `398` on player 1, active. Confirmed, one reload, 2026-12-20.
+- **A mark written before the host.** With a player parameter for `SENTIENT_SYSTEMS_AGENT` loaded, the `smoke` preset's setup wrote `false` for each slot.
+
+  `PlayerConfigurations[1]:SetValue` in `MainMenu`, after the setup and before `Network.HostGame`, set player 1's value to `true`. Confirmed, 2026-12-20.
+- **The game reads it.** In `SentientSystemsCore_UI` on turn 1, `GetValue` read `true` for player 1, the computer player, and `false` for player 0, the human player. Players 62 and 63 read `nil`. Confirmed, 2026-12-20.
+- **It survives a reload.** After the same save and reload, the values read the same. Confirmed, one reload, 2026-12-20.
+- **The setup screen can't set it.** **Advanced Setup** shows no control for a player parameter, so a mark set before the host comes from the tuner or from a screen of the mod's own. See [slot-options.md](slot-options.md). Confirmed, 2026-12-20.
 
 ## Method
 
@@ -32,8 +38,11 @@ How the mod can mark one player as an agent, so that `SentientSystemsCore_UI` re
 5. For the modifier, add a gameplay `UpdateDatabase` action with a `Modifiers` row that has no effect, and restart the game. In `GameCore_Tuner`, call `Players[id]:AttachModifierByID`.
 
    In both states, find the instance in `GameEffects.GetModifiers()` by `GetModifierDefinition(instance).Id`, and print its owner's player ID.
-6. Save and reload as in [game-mode.md](game-mode.md#method), step 9. Print the values again in both states.
-7. Delete the save, the script, and the test mod.
+6. For the mark written before the host, load a player parameter as in [slot-options.md](slot-options.md#method). At the main menu, run the `smoke` preset's setup through the bridge's `GameMenu`.
+
+   Then call `PlayerConfigurations[id]:SetValue` in `MainMenu` for one computer slot, and host. Print `GetValue` for each participating player in `SentientSystemsCore_UI`.
+7. Save and reload as in [game-mode.md](game-mode.md#method), step 9. Print the values again in both states.
+8. Delete the save, the script, and the test mod.
 
 ## Results
 
@@ -46,7 +55,8 @@ Read for the computer player, player 1, in a game with two civs on turn 1:
 | Configuration value | `GameCore_Tuner` | The write failed | `nil` | No value |
 | Configuration value | `SentientSystemsCore_UI` | No `GetValue` | `true` | `true` in the UI state |
 | Modifier | `GameCore_Tuner` | Instance `398`, player 1 | Instance `398`, player 1 | The same in both |
+| Configuration value | `MainMenu`, before the host | No `GetValue` | `true` | `true` in the UI state |
 
-The reloaded game answered in `SentientSystemsCore_UI` 21 s after the load call. The modifier ran in a second game of the same preset, which answered 24 s after the load call.
+The reloaded game answered in `SentientSystemsCore_UI` 21 s after the load call. The modifier and the mark written before the host ran in a second game of the same preset, which answered 24 s after the load call.
 
 Date checked: running game on Windows on 2026-12-20.

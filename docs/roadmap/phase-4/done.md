@@ -85,3 +85,22 @@ It found that a mod adds a game parameter and a game mode to the setup screen wi
 Where the results live:
 
 - The method and results are in [findings/lua/setup-screen/game-mode.md](../../findings/lua/setup-screen/game-mode.md).
+
+## Agent option test
+
+Pull request: docs: test an Agent option on the setup screen.
+
+It found three ways to mark one player as an agent that the UI state reads after a reload, and that the setup screen can't offer an **Agent** choice with data alone.
+
+- **Marks.** A player property that gameplay Lua writes, a player configuration value that UI Lua writes, and a modifier attached with `AttachModifierByID` each marked one player and survived a reload.
+- **Set before the host.** A configuration value written in `MainMenu` after the setup and before the host read `true` in game for that player only, and after a reload.
+- **Slot option.** A mod's player parameter reaches the setup logic, which writes its default for each slot, but **Advanced Setup** draws no control for it.
+- **Player-type dropdown.** It is a fixed Lua table in the multiplayer staging room, and single player has none, so an **Agent** choice needs a replaced front-end screen.
+- **Mod on.** A new mod can start turned off, and `Modding.EnableMod` and a restart turn it on.
+
+Where the results live:
+
+- The marks are in [findings/lua/setup-screen/player-marks.md](../../findings/lua/setup-screen/player-marks.md).
+- The slot option and the dropdown are in [findings/lua/setup-screen/slot-options.md](../../findings/lua/setup-screen/slot-options.md).
+- The answer to question 4 of the computer slot test, and the dropdown result, are in [design/agents/slot-type.md](../../design/agents/slot-type.md#computer-slot-test).
+- The setup screen findings moved into [findings/lua/setup-screen/](../../findings/lua/setup-screen/README.md).
