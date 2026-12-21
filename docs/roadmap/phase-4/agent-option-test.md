@@ -15,9 +15,9 @@ The mark answers question 4 of the [computer slot test](../../design/agents/slot
 
 ## Done when
 
-`docs/findings/lua/setup-screen.md*` says which marks in-game Lua can read for a player after a reload, and how a slot can be marked as **Agent** on the setup screen.
+`docs/findings/lua/setup-screen.md` says which marks in-game Lua can read for a player after a reload, and how a slot can be marked as **Agent** on the setup screen.
 
 ## Record
 
-- `docs/findings/lua/setup-screen.md*`: the methods and results.
+- `docs/findings/lua/setup-screen.md`: the methods and results.
 - [design/agents/slot-type.md](../../design/agents/slot-type.md#computer-slot-test): answer question 4, and note which ways work.

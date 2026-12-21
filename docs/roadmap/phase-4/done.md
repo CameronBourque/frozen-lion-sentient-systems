@@ -70,3 +70,18 @@ Where the results live:
 - The freeze and the flag errors are in [findings/lua/computer-slots/hold-back.md](../../findings/lua/computer-slots/hold-back.md).
 - The answer to question 5 of the computer slot test is in [design/agents/slot-type.md](../../design/agents/slot-type.md#computer-slot-test), and the diplomacy section's decision is in [design/core/mod/state.md](../../design/core/mod/state.md).
 - The diplomacy findings moved into [findings/actions/diplomacy/](../../findings/actions/diplomacy/README.md).
+
+## Setup screen game mode
+
+Pull request: docs: test a game mode on the setup screen.
+
+It found that a mod adds a game parameter and a game mode to the setup screen with front-end data alone, and that in-game Lua reads the choice after a reload.
+
+- **On the screen.** A test mod's `UpdateDatabase` action added a game parameter to the game options list and a game mode to the **Game Modes** section, with no Lua.
+- **In game.** `GameConfiguration.GetValue` read the ticked mode as `true` and the untouched parameter as `false` on turn 1. Both read the same after a save, a cleared configuration, and a load.
+- **Mode icon.** The mode's icon is named `ICON_` and its `ParameterId`, in any case. The icon row needs an atlas of the mod's own, because an atlas from the Barbarian Clans mode loads later.
+- **Restart.** A change to front-end data loads only after a restart.
+
+Where the results live:
+
+- The method and results are in [findings/lua/setup-screen.md](../../findings/lua/setup-screen.md).
