@@ -2,7 +2,7 @@
 
 Let an agent play a computer slot's turn before the turn ends, and write the metrics once per game turn when several agents play. Part of [phase 4](README.md).
 
-When the agent can act, and how the turn waits, comes from [computer-slot-turns.md](computer-slot-turns.md).
+When the agent can act, and how the turn waits, is in [turns.md](../../findings/lua/computer-slots/turns.md#what-we-know-now).
 
 The MCP tools' player is the local player, which is another player outside the agent's turn. See [requests.md](../../findings/lua/computer-slots/requests.md#what-assumes-the-local-player).
 

@@ -33,3 +33,20 @@ Where the results live:
 
 - The results and the list of what assumes the local player are in [findings/lua/computer-slots/requests.md](../../findings/lua/computer-slots/requests.md).
 - The answer to question 2 of the computer slot test is in [design/agents/slot-type.md](../../design/agents/slot-type.md#computer-slot-test).
+
+## Computer slot turns
+
+Pull request: docs: test when a computer slot agent plays.
+
+It found that a held-back player's turn comes in ID order, as its own turn, and stays open until its end turn, with every later player waiting.
+
+- **Turn start.** The hold-back handler makes the player human inside `GameEvents.PlayerTurnStarted`, and `Events.PlayerTurnActivated` fires about 0.1 s later with it as the local player, so `AGENT_TURN` prints for it.
+- **Waiting.** Its turn stayed open for 20 s on three turns and for 300 s on one. The rest of the round followed within 0.4 s of its end turn. Nothing else ended it.
+- **You.** Player 0 can't act during a held-back turn. A move for player 0 was refused, and worked on player 0's own turn. So you wait for the whole of an agent's turn.
+- **Events.** `Events.LocalPlayerTurnBegin` and `GameEvents.PlayerTurnEnded` didn't fire. The local player stays the held-back player until player 0's turn starts.
+
+Where the results live:
+
+- The timings, the long hold, and the check on player 0 are in [findings/lua/computer-slots/turns.md](../../findings/lua/computer-slots/turns.md).
+- The answer to question 3 of the computer slot test is in [design/agents/slot-type.md](../../design/agents/slot-type.md#computer-slot-test).
+- What the turn signal needs for a computer slot is in [design/agents/turn-loop/turn-signal.md](../../design/agents/turn-loop/turn-signal.md).

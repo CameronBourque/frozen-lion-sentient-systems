@@ -22,7 +22,7 @@ Before [phase 4](../../roadmap/phase-4/README.md), a test puts an agent in a com
 
 1. Can the native AI be held back for that one civ? Otherwise it fights the agent for the same units. Yes. Moving the human player to that civ at its turn start holds the AI back. See [findings/lua/computer-slots/hold-back.md](../../findings/lua/computer-slots/hold-back.md#what-we-know-now).
 2. Can the request functions act for a player who isn't the local player? No. The game carries them out only for the local player during its turn, and a held-back player is the local player then, so they act for it. See [findings/lua/computer-slots/requests.md](../../findings/lua/computer-slots/requests.md#what-we-know-now).
-3. When does the agent take its turn? Turn processing can't wait for an LLM, and computer players may move while you do.
+3. When does the agent take its turn? In ID order, as its own turn, after yours. The turn stays open until the agent ends it, and every later player waits, so you wait for the whole of its turn. See [findings/lua/computer-slots/turns.md](../../findings/lua/computer-slots/turns.md#what-we-know-now).
 4. How does the mod mark a player as an agent? The game data has no requirement that checks a per-player flag. Only `REQUIREMENT_PLOT_PROPERTY_MATCHES` exists. Gameplay Lua can attach modifiers to one player with `AttachModifierByID`.
 5. How does an agent in a computer slot learn and answer what an AI asks of it, such as a promise or a delegation? An AI opens a leader screen only with a human player. See [AI diplomacy sessions](../../findings/actions/ai-sessions.md).
 
