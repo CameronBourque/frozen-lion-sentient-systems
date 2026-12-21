@@ -4,6 +4,8 @@ How the setup screen marks a player as an agent, and which game mode each mix of
 
 The setup screen gets an **Agent** option in each slot's player-type dropdown. The engine's slot types are fixed enums, so **Agent** is a label over one of them. Each **Agent** slot also gets a dropdown for personality and one for [sweat level](sweat-level.md).
 
+Data alone can't add **Agent** to that dropdown. Its choices are a fixed Lua table in the multiplayer staging room, and single player has no player-type dropdown. See [findings/lua/setup-screen/slot-options.md](../../findings/lua/setup-screen/slot-options.md). [Choosing the game mode](../../roadmap/phase-4/choose-game-mode.md) decides how the option is built.
+
 The personality dropdown has a **Random** option. The game picks a personality for it when the game starts, and the pick saves with the game, so the agent keeps it for the whole game. The bridge always gets a named personality.
 
 ## Game modes
