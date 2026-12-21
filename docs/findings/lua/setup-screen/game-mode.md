@@ -1,8 +1,10 @@
-# Setup screen
+# Game mode
 
 Status: confirmed. A mod's game parameter and game mode on the setup screen, the mode's icon, and the mode's value in game and after a reload are confirmed in a running game on Windows.
 
-Whether a mod can add a game mode or a game parameter of its own to the setup screen with data alone, and whether in-game Lua can read the choice. A mod's Lua doesn't load in the front end, as [front-end.md](front-end.md#mod-lua-in-the-front-end) shows. The step that tested it is in [phase 4's done steps](../../roadmap/phase-4/done.md#setup-screen-game-mode).
+Whether a mod can add a game mode or a game parameter of its own to the setup screen with data alone, and whether in-game Lua can read the choice. See the [setup screen findings](README.md).
+
+A mod's Lua doesn't load in the front end, as [front-end.md](../front-end.md#mod-lua-in-the-front-end) shows. The step that tested it is in [phase 4's done steps](../../../roadmap/phase-4/done.md#setup-screen-game-mode).
 
 ## Questions
 
@@ -10,7 +12,7 @@ None open.
 
 ## What we know now
 
-- **A mod's front-end data loads.** The game's own `.modinfo` files use `UpdateDatabase` in `<FrontEndActions>`, and import no Lua. See [front-end.md](front-end.md#mod-lua-in-the-front-end). From game files, 2026-11-29.
+- **A mod's front-end data loads.** The game's own `.modinfo` files use `UpdateDatabase` in `<FrontEndActions>`, and import no Lua. See [front-end.md](../front-end.md#mod-lua-in-the-front-end). From game files, 2026-11-29.
 - **How a game mode is defined.** `<game>\DLC\BarbarianClansMode\BarbarianClansMode.modinfo` loads `Data/BarbarianClansMode_ConfigData.xml` with an `UpdateDatabase` action in `<FrontEndActions>`. That file adds the following rows:
   - One `Parameters` row for each ruleset, with `Key1="Ruleset"` and `Key2` set to the ruleset.
 
@@ -20,9 +22,11 @@ None open.
 
   From game files, 2026-12-20.
 - **Single player by default.** The `Parameters` table in `<game>\Base\Assets\Configuration\Data\Schema\SetupParameters.sql` gives `SupportsSinglePlayer` a default of 1, so a row doesn't need the column to show in a single-player game. From game files, 2026-12-20.
-- **A new mod is on at once.** After a restart, `Modding.GetInstalledMods()` in `MainMenu` listed a new local mod as enabled, with no click in **Additional Content**. Confirmed, 2026-12-20.
+- **A new mod may be on at once, or not.** After a restart, `Modding.GetInstalledMods()` in `MainMenu` listed a new local mod as enabled, with no click in **Additional Content**. Confirmed, 2026-12-20.
+
+  A second new mod listed with `Enabled=false`, and its rows didn't load. `Modding.EnableMod(handle)` in `MainMenu` turned it on, and its rows loaded after the next restart. `EnableMod` returns no value. Confirmed, 2026-12-20.
 - **A mod's rows reach the config database.** A mod's front-end `UpdateDatabase` action added its `Parameters` and `GameModeItems` rows. `DB.ConfigurationQuery` in `MainMenu` read them, and `Modding.log` showed `ModdingUpdateConfigurationDatabase - Loading` for the file. Confirmed, 2026-12-20.
-- **The setup logic builds them.** After the [Play Now](front-end.md#game-setup) calls up to `GameSetup_RefreshParameters()`, the parameter list held the mod's game parameter in `GameOptions` and its game mode in `GameModes`.
+- **The setup logic builds them.** After the [Play Now](../front-end.md#game-setup) calls up to `GameSetup_RefreshParameters()`, the parameter list held the mod's game parameter in `GameOptions` and its game mode in `GameModes`.
 
   Both were visible and not read-only, with the value `false`. Confirmed, 2026-12-20.
 - **Both show on the screen.** The mod's game parameter showed in the game options list of **Advanced Setup**.

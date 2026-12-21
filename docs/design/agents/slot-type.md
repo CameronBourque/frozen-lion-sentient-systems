@@ -4,6 +4,8 @@ How the setup screen marks a player as an agent, and which game mode each mix of
 
 The setup screen gets an **Agent** option in each slot's player-type dropdown. The engine's slot types are fixed enums, so **Agent** is a label over one of them. Each **Agent** slot also gets a dropdown for personality and one for [sweat level](sweat-level.md).
 
+Data alone can't add **Agent** to that dropdown. Its choices are a fixed Lua table in the multiplayer staging room, and single player has no player-type dropdown. See [findings/lua/setup-screen/slot-options.md](../../findings/lua/setup-screen/slot-options.md). [Choosing the game mode](../../roadmap/phase-4/choose-game-mode.md) decides how the option is built.
+
 The personality dropdown has a **Random** option. The game picks a personality for it when the game starts, and the pick saves with the game, so the agent keeps it for the whole game. The bridge always gets a named personality.
 
 ## Game modes
@@ -24,6 +26,12 @@ Before [phase 4](../../roadmap/phase-4/README.md), a test puts an agent in a com
 2. Can the request functions act for a player who isn't the local player? No. The game carries them out only for the local player during its turn, and a held-back player is the local player then, so they act for it. See [findings/lua/computer-slots/requests.md](../../findings/lua/computer-slots/requests.md#what-we-know-now).
 3. When does the agent take its turn? In ID order, as its own turn, after yours. The turn stays open until the agent ends it, and every later player waits, so you wait for the whole of its turn. See [findings/lua/computer-slots/turns.md](../../findings/lua/computer-slots/turns.md#what-we-know-now).
 4. How does the mod mark a player as an agent? The game data has no requirement that checks a per-player flag. Only `REQUIREMENT_PLOT_PROPERTY_MATCHES` exists. Gameplay Lua can attach modifiers to one player with `AttachModifierByID`.
+
+   Three marks work for one player, and each survives a reload. UI Lua reads all three. See [findings/lua/setup-screen/player-marks.md](../../findings/lua/setup-screen/player-marks.md).
+
+   - A player property, which only gameplay Lua can write.
+   - A player configuration value, which UI Lua or `MainMenu` before the host can write. Gameplay Lua can't read it.
+   - A modifier of the mod's own, attached with `AttachModifierByID`, which UI Lua finds through `GameEffects`.
 5. How does an agent in a computer slot learn and answer what an AI asks of it, such as a promise or a delegation? The same way as in a human slot.
 
    An AI that plays while the agent's player is the human player opens a leader screen at once, and one that plays earlier in the round opens a session that waits for the agent's turn. See [findings/actions/diplomacy/computer-slot-requests.md](../../findings/actions/diplomacy/computer-slot-requests.md).
