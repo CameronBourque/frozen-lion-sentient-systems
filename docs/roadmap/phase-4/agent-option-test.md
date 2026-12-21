@@ -19,10 +19,10 @@ The mark answers question 4 of the [computer slot test](../../design/agents/slot
 
 ## Done when
 
-[findings/lua/player-marks.md](../../findings/lua/player-marks.md) says which marks in-game Lua can read for a player after a reload, and `docs/findings/lua/setup-screen.md` says how a slot can be marked as **Agent** on the setup screen.
+[findings/lua/setup-screen/player-marks.md](../../findings/lua/setup-screen/player-marks.md) says which marks in-game Lua can read for a player after a reload, and [slot-options.md](../../findings/lua/setup-screen/slot-options.md) says how a slot can be marked as **Agent** on the setup screen.
 
 ## Record
 
-- [findings/lua/player-marks.md](../../findings/lua/player-marks.md): the marks written from the tuner, the modifier, and the saved mark.
-- `docs/findings/lua/setup-screen.md`: the player parameter and the player-type dropdown.
+- [findings/lua/setup-screen/player-marks.md](../../findings/lua/setup-screen/player-marks.md): the marks written from the tuner, the modifier, and the saved mark.
+- [findings/lua/setup-screen/slot-options.md](../../findings/lua/setup-screen/slot-options.md): the player parameter and the player-type dropdown.
 - [design/agents/slot-type.md](../../design/agents/slot-type.md#computer-slot-test): answer question 4, and note which ways work.

@@ -2,7 +2,7 @@
 
 Status: open. A player property, a player configuration value written from the tuner, and a modifier are confirmed in a running game on Windows, before and after a reload. A mark set on the setup screen isn't tested yet.
 
-How the mod can mark one player as an agent, so that `SentientSystemsCore_UI` reads the mark for that player and the mark survives a save and reload. The step that tests it is the [Agent option test](../../roadmap/phase-4/agent-option-test.md).
+How the mod can mark one player as an agent, so that `SentientSystemsCore_UI` reads the mark for that player and the mark survives a save and reload. See the [setup screen findings](README.md). The step that tests it is the [Agent option test](../../../roadmap/phase-4/agent-option-test.md).
 
 ## Questions
 
@@ -32,7 +32,7 @@ How the mod can mark one player as an agent, so that `SentientSystemsCore_UI` re
 5. For the modifier, add a gameplay `UpdateDatabase` action with a `Modifiers` row that has no effect, and restart the game. In `GameCore_Tuner`, call `Players[id]:AttachModifierByID`.
 
    In both states, find the instance in `GameEffects.GetModifiers()` by `GetModifierDefinition(instance).Id`, and print its owner's player ID.
-6. Save and reload as in [setup-screen.md](setup-screen.md#method), step 9. Print the values again in both states.
+6. Save and reload as in [game-mode.md](game-mode.md#method), step 9. Print the values again in both states.
 7. Delete the save, the script, and the test mod.
 
 ## Results

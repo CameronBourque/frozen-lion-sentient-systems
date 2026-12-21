@@ -58,7 +58,7 @@ See [lua/contexts.md](lua/contexts.md). The gameplay event is `GameEvents.Player
 
 - `Game:SetProperty(key, value)` and `Game:GetProperty(key)` appear in `DLC/CivRoyaleScenario/Scripts/CivRoyaleScenario_StartScript.lua`, lines 158 and 173. That file is a gameplay script. Confirmed in files.
 - Players have the same methods. `pPlayer:SetProperty` appears in `DLC/BlackDeathScenario/Scripts/BlackDeathScenario.lua`, line 373.
-- A player property survives a save and reload, and a UI script has `GetProperty` but no `SetProperty` on a player. See [lua/player-marks.md](lua/player-marks.md). Confirmed on Windows on 2026-12-20.
+- A player property survives a save and reload, and a UI script has `GetProperty` but no `SetProperty` on a player. See [lua/setup-screen/player-marks.md](lua/setup-screen/player-marks.md). Confirmed on Windows on 2026-12-20.
 - Unconfirmed: whether a game property survives a save and reload. Test it in phase 4.
 
 ### Mod metadata

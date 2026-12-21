@@ -25,7 +25,7 @@ Before [phase 4](../../roadmap/phase-4/README.md), a test puts an agent in a com
 3. When does the agent take its turn? In ID order, as its own turn, after yours. The turn stays open until the agent ends it, and every later player waits, so you wait for the whole of its turn. See [findings/lua/computer-slots/turns.md](../../findings/lua/computer-slots/turns.md#what-we-know-now).
 4. How does the mod mark a player as an agent? The game data has no requirement that checks a per-player flag. Only `REQUIREMENT_PLOT_PROPERTY_MATCHES` exists. Gameplay Lua can attach modifiers to one player with `AttachModifierByID`.
 
-   A player property that gameplay Lua writes, and a player configuration value that UI Lua writes, each mark one player, and both survive a reload. UI Lua reads both. See [findings/lua/player-marks.md](../../findings/lua/player-marks.md).
+   A player property that gameplay Lua writes, and a player configuration value that UI Lua writes, each mark one player, and both survive a reload. UI Lua reads both. See [findings/lua/setup-screen/player-marks.md](../../findings/lua/setup-screen/player-marks.md).
 5. How does an agent in a computer slot learn and answer what an AI asks of it, such as a promise or a delegation? The same way as in a human slot.
 
    An AI that plays while the agent's player is the human player opens a leader screen at once, and one that plays earlier in the round opens a session that waits for the agent's turn. See [findings/actions/diplomacy/computer-slot-requests.md](../../findings/actions/diplomacy/computer-slot-requests.md).

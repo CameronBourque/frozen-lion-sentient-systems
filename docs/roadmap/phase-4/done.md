@@ -84,4 +84,4 @@ It found that a mod adds a game parameter and a game mode to the setup screen wi
 
 Where the results live:
 
-- The method and results are in [findings/lua/setup-screen.md](../../findings/lua/setup-screen.md).
+- The method and results are in [findings/lua/setup-screen/game-mode.md](../../findings/lua/setup-screen/game-mode.md).
