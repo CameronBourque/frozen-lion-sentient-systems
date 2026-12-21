@@ -1,6 +1,6 @@
 # Mod Lua in the front end
 
-Status: confirmed. A mod's front-end UI context that doesn't load, and a print on the exit to the main menu, are confirmed in a running game on Windows.
+Status: confirmed. A replaced front-end screen that loads, a mod's front-end UI context that doesn't load, and a print on the exit to the main menu are confirmed in a running game on Windows.
 
 Whether a mod can run Lua in the front end, and what the bridge sees when a game exits to the main menu. See the [front-end findings](README.md).
 
@@ -11,6 +11,10 @@ None open.
 ## What we know now
 
 - **A front-end UI context doesn't load.** An `AddUserInterfaces` action with `<Context>FrontEnd</Context>` in a mod's `<FrontEndActions>` made no Lua state, and its script printed nothing to `Lua.log`. The mod was on, and `Modding.log` had no line for the action. Confirmed, one boot, 2026-11-29.
+- **A replaced front-end screen loads.** A mod's front-end `ImportFiles` action with `UI/FrontEnd/MainMenu.lua` replaced the game's file of that name. The copy ran in the `MainMenu` state on the first boot, with the mod on at once. Confirmed, one boot, 2026-12-21.
+
+  Its print reached `Lua.log` from `MainMenu`, and a global it set read `true` there from the tuner. The state list held the same 32 states as without the mod, and `Lua.log` had no errors. `Modding.log` listed the mod, with no line for the import.
+- **Another mod can replace the same file.** The Workshop mod in item 2357532056 imports its own `ui/mainmenu.lua` in `<FrontEndActions>` too. Which copy wins when both are on is not tested. From mod files, 2026-12-21.
 - **No front-end hook loads extra files.** In `<game>\Base\Assets\UI\`, the files that call `include("Name_", true)` to load the files that match a prefix are all in-game screens. None is in `FrontEnd\`. From game files, 2026-11-29.
 - **Front-end actions in other mods.** The game's own `.modinfo` files use `UpdateDatabase`, `UpdateText`, `UpdateIcons`, `UpdateArt`, `UpdateColors`, `AddMap`, and `ImportFiles` in `<FrontEndActions>`, and import no Lua.
 
@@ -22,11 +26,15 @@ None open.
 ## Method
 
 1. Add an `AddUserInterfaces` action with `<Context>FrontEnd</Context>` to `<FrontEndActions>` in a test copy of the core mod's `.modinfo`, with a script that prints a line. Restart the game. Check the state list, `Lua.log`, and `Modding.log`.
-2. To check the exit, start a game, and listen to the tuner's output with a script under `packages/core/bridge/scripts/` that logs each line with its time. Exit to the main menu from the pause menu.
-3. Check that the core mod's `GAME_EXIT` line comes before the front-end output. Delete the script after the check.
+2. To check a replaced screen, copy `<game>\Base\Assets\UI\FrontEnd\MainMenu.lua` into a test mod with a print and a global at the top, and import it with a front-end `ImportFiles` action.
+3. Restart the game. Check `Lua.log`, `Modding.log`, and the state list, and read the global in `MainMenu` from the tuner.
+4. To check the exit, start a game, and listen to the tuner's output with a script under `packages/core/bridge/scripts/` that logs each line with its time. Exit to the main menu from the pause menu.
+5. Check that the core mod's `GAME_EXIT` line comes before the front-end output. Delete the script after the check.
 
 ## Results
 
 On 2026-11-29, the front-end UI context made no state and printed nothing, after one boot with the mod on. On the exit from the pause menu, the core mod's print reached the tuner client 0.27 s before the first front-end output.
 
-Date checked: running game on Windows on 2026-11-29, and the game files on 2026-11-29.
+On 2026-12-21, the replaced `MainMenu.lua` printed `SENTIENT_HOOK_TEST MainMenu.lua from the test mod loaded` from `MainMenu` on the first boot. Its global read `true` from the tuner, and the mod read as enabled.
+
+Date checked: running game on Windows on 2026-11-29 and 2026-12-21, and the game files on 2026-11-29.
