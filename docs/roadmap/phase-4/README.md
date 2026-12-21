@@ -16,19 +16,19 @@ Design: [agents/slot-type.md](../../design/agents/slot-type.md), [agents/cover-a
 
 ## Steps
 
-The `#` column sets the order, and a step's file has no number. A step is one pull request, and its tasks are its commits.
+The `#` column sets the order, and a step's file has no number. A step is one pull request, and its tasks are its commits. The done steps are in [done/](done/README.md).
 
 | # | Step | Covers | Pull request title | Status |
 | --- | --- | --- | --- | --- |
-| 1 | Agent in a computer slot | Holding back the native AI for one civ | `docs: test an agent in a computer slot` | Done. See [done.md](done.md#agent-in-a-computer-slot) |
-| 2 | Requests for another player | Which requests act for a player who isn't the local player | `docs: test requests for another player` | Done. See [done.md](done.md#requests-for-another-player) |
-| 3 | Computer slot turns | When a computer player's turn starts, and whether it can wait for an agent | `docs: test when a computer slot agent plays` | Done. See [done.md](done.md#computer-slot-turns) |
-| 4 | Computer slot diplomacy | What an AI sends a computer player in place of a leader screen | `docs: test diplomacy with a computer slot` | Done. See [done.md](done.md#computer-slot-diplomacy) |
-| 5 | Setup screen game mode | Whether a mod adds a game mode to the setup screen with data alone | `docs: test a game mode on the setup screen` | Done. See [done.md](done.md#setup-screen-game-mode) |
-| 6 | Agent option test | How to mark a player as an agent, an **Agent** choice in each slot, and the mark saved with the game | `docs: test an Agent option on the setup screen` | Done. See [done.md](done.md#agent-option-test) |
-| 7 | Front-end screen hook | Whether a replaced front-end screen loads a mod's Lua | `docs: test a front-end screen hook` | Done. See [done.md](done.md#front-end-screen-hook) |
-| 8 | Game hosted by the bridge | The bridge sets up marked slots and hosts a game, with no setup screen | `docs: test a game hosted by the bridge` | Done. See [done.md](done.md#game-hosted-by-the-bridge) |
-| 9 | [Deals between held-back players](deals-between-held-back-players.md) | Whether the native AI answers a deal sent to a held-back player, and whether a deal can wait for its receiver's turn | `docs: test deals between held-back players` | |
+| 1 | Agent in a computer slot | Holding back the native AI for one civ | `docs: test an agent in a computer slot` | Done. See [computer-slots.md](done/computer-slots.md#agent-in-a-computer-slot) |
+| 2 | Requests for another player | Which requests act for a player who isn't the local player | `docs: test requests for another player` | Done. See [computer-slots.md](done/computer-slots.md#requests-for-another-player) |
+| 3 | Computer slot turns | When a computer player's turn starts, and whether it can wait for an agent | `docs: test when a computer slot agent plays` | Done. See [computer-slots.md](done/computer-slots.md#computer-slot-turns) |
+| 4 | Computer slot diplomacy | What an AI sends a computer player in place of a leader screen | `docs: test diplomacy with a computer slot` | Done. See [computer-slots.md](done/computer-slots.md#computer-slot-diplomacy) |
+| 5 | Setup screen game mode | Whether a mod adds a game mode to the setup screen with data alone | `docs: test a game mode on the setup screen` | Done. See [setup.md](done/setup.md#setup-screen-game-mode) |
+| 6 | Agent option test | How to mark a player as an agent, an **Agent** choice in each slot, and the mark saved with the game | `docs: test an Agent option on the setup screen` | Done. See [setup.md](done/setup.md#agent-option-test) |
+| 7 | Front-end screen hook | Whether a replaced front-end screen loads a mod's Lua | `docs: test a front-end screen hook` | Done. See [setup.md](done/setup.md#front-end-screen-hook) |
+| 8 | Game hosted by the bridge | The bridge sets up marked slots and hosts a game, with no setup screen | `docs: test a game hosted by the bridge` | Done. See [setup.md](done/setup.md#game-hosted-by-the-bridge) |
+| 9 | Deals between held-back players | Whether the native AI answers a deal sent to a held-back player, and whether a deal can wait for its receiver's turn | `docs: test deals between held-back players` | Done. See [computer-slots.md](done/computer-slots.md#deals-between-held-back-players) |
 | 10 | [Two people in single player](two-people-in-single-player.md) | Whether the view follows the human player to a second person, and the freeze after a switch | `docs: test two people in a single-player game` | |
 | 11 | [Choose the game mode](choose-game-mode.md) | The game mode, how the **Agent** option is built, and the risks | `docs: choose the game mode for you and several agents` | |
 | 12 | [Agent option](agent-option.md) | The **Agent** option in each slot, and the mark saved with the game | `feat(core): add the Agent option to the setup screen` | |
