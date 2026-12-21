@@ -1,12 +1,14 @@
 # Setup screen
 
-Status: confirmed. A mod's game parameter and game mode on the setup screen, the mode's icon, and the mode's value in game and after a reload are confirmed in a running game on Windows.
+Status: open. A mod's game parameter and game mode on the setup screen, the mode's icon, and the mode's value in game and after a reload are confirmed in a running game on Windows. So is a player parameter in the setup logic, with no control on the screen.
 
-Whether a mod can add a game mode or a game parameter of its own to the setup screen with data alone, and whether in-game Lua can read the choice. A mod's Lua doesn't load in the front end, as [front-end.md](front-end.md#mod-lua-in-the-front-end) shows. The step that tested it is in [phase 4's done steps](../../roadmap/phase-4/done.md#setup-screen-game-mode).
+Whether a mod can add a game mode or a game parameter of its own to the setup screen with data alone, and whether in-game Lua can read the choice. Also whether a mod can add an option to each player slot.
+
+A mod's Lua doesn't load in the front end, as [front-end.md](front-end.md#mod-lua-in-the-front-end) shows. The step that tested it is in [phase 4's done steps](../../roadmap/phase-4/done.md#setup-screen-game-mode).
 
 ## Questions
 
-None open.
+1. Can data alone add a choice to a slot's player-type dropdown? The single-player **Advanced Setup** shows no such dropdown.
 
 ## What we know now
 
@@ -20,7 +22,9 @@ None open.
 
   From game files, 2026-12-20.
 - **Single player by default.** The `Parameters` table in `<game>\Base\Assets\Configuration\Data\Schema\SetupParameters.sql` gives `SupportsSinglePlayer` a default of 1, so a row doesn't need the column to show in a single-player game. From game files, 2026-12-20.
-- **A new mod is on at once.** After a restart, `Modding.GetInstalledMods()` in `MainMenu` listed a new local mod as enabled, with no click in **Additional Content**. Confirmed, 2026-12-20.
+- **A new mod may be on at once, or not.** After a restart, `Modding.GetInstalledMods()` in `MainMenu` listed a new local mod as enabled, with no click in **Additional Content**. Confirmed, 2026-12-20.
+
+  A second new mod listed with `Enabled=false`, and its rows didn't load. `Modding.EnableMod(handle)` in `MainMenu` turned it on, and its rows loaded after the next restart. `EnableMod` returns no value. Confirmed, 2026-12-20.
 - **A mod's rows reach the config database.** A mod's front-end `UpdateDatabase` action added its `Parameters` and `GameModeItems` rows. `DB.ConfigurationQuery` in `MainMenu` read them, and `Modding.log` showed `ModdingUpdateConfigurationDatabase - Loading` for the file. Confirmed, 2026-12-20.
 - **The setup logic builds them.** After the [Play Now](front-end.md#game-setup) calls up to `GameSetup_RefreshParameters()`, the parameter list held the mod's game parameter in `GameOptions` and its game mode in `GameModes`.
 
@@ -49,6 +53,14 @@ None open.
 
   `Network.LoadGame` in `MainMenu` with the same fields, `FileType = SaveFileTypes.GAME_STATE`, and `Directory = SaveDirectories.DEFAULT` loaded it. The game's own `Automation_StandardTests.lua` uses these fields. Confirmed, 2026-12-20.
 
+- **A player parameter reaches the setup logic.** A front-end `UpdateDatabase` action loaded a `Parameters` row modeled on `PlayerDifficulty`, with `ConfigurationGroup="Player"`, `GroupId="PlayerOptions"`, `Domain="bool"`, and `DefaultValue="0"`.
+
+  After the Play Now calls up to `GameSetup_RefreshParameters()`, `GetPlayerParameters(id).Parameters` held it for each of the six slots, visible, not read-only, with the value `false`. Confirmed, 2026-12-20.
+- **The setup logic writes its default.** After the refresh, `PlayerConfigurations[id]:GetValue` in `MainMenu` read `false` for each slot. Confirmed, 2026-12-20.
+- **No control on the screen.** **Advanced Setup** showed no control for the player parameter. Each player row has only a civilization pulldown, a leader pulldown, and a remove button. Confirmed, 2026-12-20.
+- **Why it has no control.** `Player_UI_CreateParameter` in `<game>\Base\Assets\UI\FrontEnd\PlayerSetupLogic.lua` does nothing. A comment there says the UI makes the leader, team, and difficulty controls itself, and doesn't make them from the parameters. From game files, 2026-12-20.
+- **No player-type dropdown in single player.** The player rows of the single-player **Advanced Setup** have no dropdown for human or computer. Confirmed, 2026-12-20.
+
 ## Method
 
 1. Make a test mod in the user mods folder. In its `.modinfo`, add a `<FrontEndActions>` block with an `UpdateDatabase` action that loads a config XML, and an `UpdateText` action for its names.
@@ -63,6 +75,13 @@ None open.
 8. In `InGame` on turn 1, print `GameConfiguration.GetValue` for each `ConfigurationId` and for `GAMEMODES_ENABLED_NAMES`.
 9. Save with `Network.SaveGame`, and exit with `Events.ExitToMainMenu()`. In `MainMenu`, call `GameConfiguration.SetToDefaults()`, turn auto-start on, and load the save with `Network.LoadGame`. Print the values again in `InGame`.
 10. Delete the test mod, the save, and the script.
+
+For the player parameter:
+
+1. Make a second test mod with a front-end `UpdateDatabase` action that loads a `Parameters` row like `PlayerDifficulty` in `<game>\Base\Assets\Configuration\Data\SetupParameters.xml`, with `Domain="bool"` and a `ConfigurationId` of its own.
+2. Restart the game. If `Modding.GetInstalledMods()` lists the mod as off, call `Modding.EnableMod` with its handle, and restart again.
+3. Run the Play Now calls up to `GameSetup_RefreshParameters()`. For each ID in `GameConfiguration.GetParticipatingPlayerIDs()`, print the parameter in `GetPlayerParameters(id).Parameters`, and `PlayerConfigurations[id]:GetValue` for its `ConfigurationId`.
+4. Open **Advanced Setup**, and look for a control in each player row.
 
 ## Results
 

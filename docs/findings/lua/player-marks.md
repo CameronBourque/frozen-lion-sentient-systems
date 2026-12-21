@@ -1,13 +1,12 @@
 # Player marks
 
-Status: open. A player property and a player configuration value, written from the tuner, are confirmed in a running game on Windows, before and after a reload. A modifier and a mark set on the setup screen aren't tested yet.
+Status: open. A player property, a player configuration value written from the tuner, and a modifier are confirmed in a running game on Windows, before and after a reload. A mark set on the setup screen isn't tested yet.
 
 How the mod can mark one player as an agent, so that `SentientSystemsCore_UI` reads the mark for that player and the mark survives a save and reload. The step that tests it is the [Agent option test](../../roadmap/phase-4/agent-option-test.md).
 
 ## Questions
 
-1. Can a modifier attached with `AttachModifierByID` mark a player, and can UI Lua read it?
-2. Does a player parameter set on the setup screen reach `PlayerConfigurations[id]` in game, as the value written from the tuner does?
+1. Does a player parameter set on the setup screen reach `PlayerConfigurations[id]` in game, as the value written from the tuner does?
 
 ## What we know now
 
@@ -18,6 +17,11 @@ How the mod can mark one player as an agent, so that `SentientSystemsCore_UI` re
 - **Both survive a reload.** After a save, an exit to the main menu, and `GameConfiguration.SetToDefaults()`, `PlayerConfigurations[1]:GetValue(key)` in `MainMenu` read `nil`.
 
   After `Network.LoadGame` of the save, both states read the property as `1` again, and `SentientSystemsCore_UI` read the configuration value as `true`. Player 0 read `nil` for both. Confirmed, one reload, 2026-12-20.
+- **A modifier.** A gameplay `UpdateDatabase` action added a `Modifiers` row of type `MODIFIER_PLAYER_UNITS_ADJUST_MOVEMENT`, with an `Amount` of 0, so it has no effect. `Players[1]:AttachModifierByID(id)` in `GameCore_Tuner` returned the instance, `398`. Confirmed, 2026-12-20.
+- **UI Lua reads the modifier.** `GameEffects` has the same functions in `GameCore_Tuner` and `SentientSystemsCore_UI`. In both, `GetModifiers()` listed the instance, and `GetModifierDefinition(instance).Id` gave the row's ID.
+
+  `GetObjectsPlayerId(GetModifierOwner(instance))` gave player 1, and `GetModifierActive(instance)` read `true`. Confirmed, 2026-12-20.
+- **The modifier survives a reload.** After the same save and reload, both states found instance `398` on player 1, active. Confirmed, one reload, 2026-12-20.
 
 ## Method
 
@@ -25,8 +29,11 @@ How the mod can mark one player as an agent, so that `SentientSystemsCore_UI` re
 2. Run Lua through a script under `packages/core/bridge/scripts/` that calls `TunerClient.run`. Pick the first major player in `PlayerManager.GetAliveMajorIDs()` whose `IsHuman()` is false.
 3. In `GameCore_Tuner` and in `SentientSystemsCore_UI`, call `Players[id]:SetProperty` and `PlayerConfigurations[id]:SetValue` inside `pcall`, with a key of each state's own.
 4. In both states, print each key's value and type for that player and for player 0.
-5. Save and reload as in [setup-screen.md](setup-screen.md#method), step 9. Print the values again in both states.
-6. Delete the save and the script.
+5. For the modifier, add a gameplay `UpdateDatabase` action with a `Modifiers` row that has no effect, and restart the game. In `GameCore_Tuner`, call `Players[id]:AttachModifierByID`.
+
+   In both states, find the instance in `GameEffects.GetModifiers()` by `GetModifierDefinition(instance).Id`, and print its owner's player ID.
+6. Save and reload as in [setup-screen.md](setup-screen.md#method), step 9. Print the values again in both states.
+7. Delete the save, the script, and the test mod.
 
 ## Results
 
@@ -38,7 +45,8 @@ Read for the computer player, player 1, in a game with two civs on turn 1:
 | Player property | `SentientSystemsCore_UI` | The write failed | The write failed | No value |
 | Configuration value | `GameCore_Tuner` | The write failed | `nil` | No value |
 | Configuration value | `SentientSystemsCore_UI` | No `GetValue` | `true` | `true` in the UI state |
+| Modifier | `GameCore_Tuner` | Instance `398`, player 1 | Instance `398`, player 1 | The same in both |
 
-The reloaded game answered in `SentientSystemsCore_UI` 21 s after the load call.
+The reloaded game answered in `SentientSystemsCore_UI` 21 s after the load call. The modifier ran in a second game of the same preset, which answered 24 s after the load call.
 
 Date checked: running game on Windows on 2026-12-20.
