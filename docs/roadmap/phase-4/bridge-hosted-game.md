@@ -8,7 +8,7 @@ The tuner already hosts a game from the `MainMenu` state with no click. See [lua
 
 1. **Marked slots.** From the tuner at the main menu, set up a game with you in slot 0 and two agents in computer slots, with a mark that the [Agent option test](agent-option-test.md) found.
 
-   Hold back the native AI for them in the way [findings/lua/computer-slots.md](../../findings/lua/computer-slots.md#what-we-know-now) describes. Host the game, and check each slot's status and mark in game.
+   Hold back the native AI for them in the way [findings/lua/computer-slots/hold-back.md](../../findings/lua/computer-slots/hold-back.md#what-we-know-now) describes. Host the game, and check each slot's status and mark in game.
 
    Commit: `docs: test hosting a game with marked agent slots`.
 2. **Reload.** Save, quit to the main menu, and load the save. Check that the marks and the held-back native AI survive. Commit: `docs: test a hosted game's marks across a reload`.

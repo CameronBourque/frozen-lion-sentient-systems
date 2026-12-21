@@ -15,5 +15,5 @@ It found one way to hold back the native AI for a computer player in a single-pl
 
 Where the results live:
 
-- The way, the failed candidates, and the open questions are in [findings/lua/computer-slots.md](../../findings/lua/computer-slots.md).
+- The way, the failed candidates, and the open questions are in [findings/lua/computer-slots/hold-back.md](../../findings/lua/computer-slots/hold-back.md).
 - The answer to question 1 of the computer slot test is in [design/agents/slot-type.md](../../design/agents/slot-type.md#computer-slot-test).

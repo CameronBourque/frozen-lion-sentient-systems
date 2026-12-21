@@ -6,7 +6,7 @@ This is question 2 of the [computer slot test](../../design/agents/slot-type.md#
 
 ## Tasks
 
-1. **Unit and city requests.** Hold back the native AI for one computer player the way [computer-slots.md](../../findings/lua/computer-slots.md#method) does, which makes that player the local player during its turn. Through the core mod's actions, move one of its units, change one city's production, and buy one item:
+1. **Unit and city requests.** Hold back the native AI for one computer player the way [hold-back.md](../../findings/lua/computer-slots/hold-back.md#method) does, which makes that player the local player during its turn. Through the core mod's actions, move one of its units, change one city's production, and buy one item:
    - during its held-back turn, while it is the local player;
    - during player 0's turn, while it isn't.
 
@@ -16,9 +16,9 @@ This is question 2 of the [computer slot test](../../design/agents/slot-type.md#
 
 ## Done when
 
-`docs/findings/lua/computer-slots.md` says which requests act for another player, and which actions need a fix.
+`docs/findings/lua/computer-slots/requests.md` says which requests act for another player, and which actions need a fix.
 
 ## Record
 
-- `docs/findings/lua/computer-slots.md`: the results and the list.
+- `docs/findings/lua/computer-slots/requests.md`: the results and the list.
 - [actions-for-any-player.md](actions-for-any-player.md): name the actions to fix.
