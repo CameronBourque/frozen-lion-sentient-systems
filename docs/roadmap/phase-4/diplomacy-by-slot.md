@@ -2,7 +2,7 @@
 
 Give an agent only what a native AI gets from another AI, in a computer slot and a human slot alike. Part of [phase 4](README.md).
 
-No leader screen opens between two AIs or two humans. What an AI gets comes from [computer-slot-diplomacy.md](computer-slot-diplomacy.md). The session handling is in [turn-actions.md](../phase-1/done/turn-actions.md#diplomacy-sessions).
+No leader screen opens between two AIs or two humans. What an AI gets is in [between-ais.md](../../findings/actions/diplomacy/between-ais.md), and what an agent in a computer slot gets is in [computer-slot-requests.md](../../findings/actions/diplomacy/computer-slot-requests.md). The session handling is in [turn-actions.md](../phase-1/done/turn-actions.md#diplomacy-sessions).
 
 The core mod tells an AI from a human with `IsHuman()`, which changes each turn for a held-back player. See [requests.md](../../findings/lua/computer-slots/requests.md#what-assumes-the-local-player).
 

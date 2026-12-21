@@ -50,3 +50,23 @@ Where the results live:
 - The timings, the long hold, and the check on player 0 are in [findings/lua/computer-slots/turns.md](../../findings/lua/computer-slots/turns.md).
 - The answer to question 3 of the computer slot test is in [design/agents/slot-type.md](../../design/agents/slot-type.md#computer-slot-test).
 - What the turn signal needs for a computer slot is in [design/agents/turn-loop/turn-signal.md](../../design/agents/turn-loop/turn-signal.md).
+
+## Computer slot diplomacy
+
+Pull request: docs: test diplomacy with a computer slot.
+
+It found that two AIs settle their diplomacy with no session, and that an AI asks a held-back player the same way it asks a human player.
+
+- **Between two AIs.** No statement went between two AIs, and 656 polls found no session open between them. They still enacted deals and declared friendship, which the UI state sees only through events such as `Events.DiplomacyDealEnacted`.
+- **Requests while the held-back player is the human player.** An AI that plays after it opens a leader screen at once, and the core mod prints `AGENT_SESSION` and answers it for that player.
+- **Requests while it is a computer player.** An AI that plays before it opens a session that waits, with no statement, while the AI turns go on. The statement arrives when the held-back player's turn starts.
+- **No native answer.** The native AI didn't answer any session for the held-back player.
+- **Freeze.** One run froze the game at player 0's turn start, after three held-back turns. Each switch of the human player throws a `UnitFlagManager.lua` error.
+
+Where the results live:
+
+- The sessions and agreements between two AIs are in [findings/actions/diplomacy/between-ais.md](../../findings/actions/diplomacy/between-ais.md).
+- How a request reaches a held-back player, and the sessions that ended with no statement, are in [findings/actions/diplomacy/computer-slot-requests.md](../../findings/actions/diplomacy/computer-slot-requests.md).
+- The freeze and the flag errors are in [findings/lua/computer-slots/hold-back.md](../../findings/lua/computer-slots/hold-back.md).
+- The answer to question 5 of the computer slot test is in [design/agents/slot-type.md](../../design/agents/slot-type.md#computer-slot-test), and the diplomacy section's decision is in [design/core/mod/state.md](../../design/core/mod/state.md).
+- The diplomacy findings moved into [findings/actions/diplomacy/](../../findings/actions/diplomacy/README.md).
