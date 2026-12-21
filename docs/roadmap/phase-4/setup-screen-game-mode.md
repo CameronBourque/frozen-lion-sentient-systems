@@ -6,15 +6,15 @@ A mod's Lua doesn't load in the front end, but the game's own mods change it wit
 
 ## Tasks
 
-1. **Finding.** Add `docs/findings/lua/setup-screen.md*` with this step's questions and a method. List it in the folder's index. Commit: `docs: add the setup screen finding`.
+1. **Finding.** Add `docs/findings/lua/setup-screen.md` with this step's questions and a method. List it in the folder's index. Commit: `docs: add the setup screen finding`.
 2. **Game mode entry.** In a test copy of the core mod, add a game mode or a game parameter with an `UpdateDatabase` front-end action. Check that the setup screen shows it. Check that `GameConfiguration.GetValue` reads it in game and after a reload.
 
    Commit: `docs: test a mod's game mode on the setup screen`.
 
 ## Done when
 
-`docs/findings/lua/setup-screen.md*` says whether a mod's game mode shows on the setup screen, and how a game reads it.
+`docs/findings/lua/setup-screen.md` says whether a mod's game mode shows on the setup screen, and how a game reads it.
 
 ## Record
 
-- `docs/findings/lua/setup-screen.md*`: the method and results.
+- `docs/findings/lua/setup-screen.md`: the method and results.
