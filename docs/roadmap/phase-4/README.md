@@ -19,7 +19,7 @@ The `#` column sets the order, and a step's file has no number. A step is one pu
 | # | Step | Covers | Pull request title | Status |
 | --- | --- | --- | --- | --- |
 | 1 | Agent in a computer slot | Holding back the native AI for one civ | `docs: test an agent in a computer slot` | Done. See [done.md](done.md#agent-in-a-computer-slot) |
-| 2 | [Requests for another player](requests-for-another-player.md) | Which requests act for a player who isn't the local player | `docs: test requests for another player` | |
+| 2 | Requests for another player | Which requests act for a player who isn't the local player | `docs: test requests for another player` | Done. See [done.md](done.md#requests-for-another-player) |
 | 3 | [Computer slot turns](computer-slot-turns.md) | When a computer player's turn starts, and whether it can wait for an agent | `docs: test when a computer slot agent plays` | |
 | 4 | [Computer slot diplomacy](computer-slot-diplomacy.md) | What an AI sends a computer player in place of a leader screen | `docs: test diplomacy with a computer slot` | |
 | 5 | [Setup screen game mode](setup-screen-game-mode.md) | Whether a mod adds a game mode to the setup screen with data alone | `docs: test a game mode on the setup screen` | |
