@@ -2,7 +2,7 @@
 
 Test whether the bridge can set up the slots, mark the agents, and host a game from the main menu, with no setup screen. Part of [phase 4](README.md).
 
-The tuner already hosts a game from the `MainMenu` state with no click. See [lua/front-end.md](../../findings/lua/front-end.md#game-setup) and [lua/slots.md](../../findings/lua/slots.md).
+The tuner already hosts a game from the `MainMenu` state with no click. See [lua/front-end/game-setup.md](../../findings/lua/front-end/game-setup.md) and [lua/slots.md](../../findings/lua/slots.md).
 
 ## Tasks
 

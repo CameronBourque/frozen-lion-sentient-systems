@@ -1,4 +1,4 @@
-// Auto-start: docs/findings/lua/front-end.md#auto-start
+// Auto-start: docs/findings/lua/front-end/auto-start.md
 
 import { parseLine, stripState } from "../events.js";
 import { explainFailure, type GameClient } from "../game/client.js";

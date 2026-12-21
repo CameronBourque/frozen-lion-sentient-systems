@@ -18,7 +18,7 @@ Every call names a core mod function and its arguments, such as `call("SentientS
 
 ## Menu steps
 
-`client.menu`, a `GameMenu` from `src/game/menu.ts`, holds the Lua that sets up and starts a game from the front end, before the core mod's state exists. The [preset script](../../testing.md#presets) calls each step and logs what it returns. The calls are in [findings/lua/front-end.md](../../../findings/lua/front-end.md).
+`client.menu`, a `GameMenu` from `src/game/menu.ts`, holds the Lua that sets up and starts a game from the front end, before the core mod's state exists. The [preset script](../../testing.md#presets) calls each step and logs what it returns. The calls are in [findings/lua/front-end/](../../../findings/lua/front-end/README.md).
 
 - **Main menu.** `isUp()` says whether the game lists the `MainMenu` state. A game that doesn't answer, as during the boot, isn't up.
 - **Setup.** `coreModOn()` says whether Sentient Systems Core is on. `setAutosave(autosave)` sets and saves the autosave options. `setUp(preset)` writes the preset's values, reads each back, and returns each one the game changed.

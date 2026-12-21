@@ -1,4 +1,4 @@
-// Tests: docs/findings/lua/front-end.md#auto-start
+// Tests: docs/findings/lua/front-end/auto-start.md
 
 import { beforeEach, expect, test, vi } from "vitest";
 import { Logger } from "../../src/log.js";

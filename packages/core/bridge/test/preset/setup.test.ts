@@ -1,4 +1,4 @@
-// Tests: docs/findings/lua/front-end.md#game-setup
+// Tests: docs/findings/lua/front-end/game-setup.md
 
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { GameClient } from "../../src/game/client.js";

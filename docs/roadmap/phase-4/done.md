@@ -104,3 +104,19 @@ Where the results live:
 - The slot option and the dropdown are in [findings/lua/setup-screen/slot-options.md](../../findings/lua/setup-screen/slot-options.md).
 - The answer to question 4 of the computer slot test, and the dropdown result, are in [design/agents/slot-type.md](../../design/agents/slot-type.md#computer-slot-test).
 - The setup screen findings moved into [findings/lua/setup-screen/](../../findings/lua/setup-screen/README.md).
+
+## Front-end screen hook
+
+Pull request: docs: test a front-end screen hook.
+
+It found that a mod runs Lua in the front end by replacing a screen's Lua file, and that a main menu button from the mod opens a screen of its own.
+
+- **Replaced screen.** A front-end `ImportFiles` action with the mod's own `MainMenu.lua` replaced the game's file, and ran in the `MainMenu` state on the first boot.
+- **Own button.** An entry added to the main menu loaded a screen of the mod's own as a new context, and opened and closed it. The game's own entries still worked.
+- **Restart.** New front-end files load only after a restart.
+- **Conflict.** A Workshop mod replaces the same file, and which copy wins is not tested.
+
+Where the results live:
+
+- The results are in [findings/lua/front-end/mod-lua.md](../../findings/lua/front-end/mod-lua.md).
+- The front-end findings moved into [findings/lua/front-end/](../../findings/lua/front-end/README.md).
