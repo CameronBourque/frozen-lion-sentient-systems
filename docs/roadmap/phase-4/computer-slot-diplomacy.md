@@ -2,7 +2,7 @@
 
 Test what an AI sends to a computer player in place of a leader screen, so an agent in a computer slot can learn and answer it. Part of [phase 4](README.md).
 
-This is question 5 of the [computer slot test](../../design/agents/slot-type.md#computer-slot-test), and question 1 of [ai-sessions.md](../../findings/actions/ai-sessions.md#questions).
+This is question 5 of the [computer slot test](../../design/agents/slot-type.md#computer-slot-test), and question 1 of [findings/actions/diplomacy/between-ais.md](../../findings/actions/diplomacy/between-ais.md#questions).
 
 ## Tasks
 
@@ -15,6 +15,6 @@ The findings say what a native AI gets from another AI, and how an agent in a co
 
 ## Record
 
-- [findings/actions/ai-sessions.md](../../findings/actions/ai-sessions.md): answer question 1.
-- [findings/actions/ai-requests.md](../../findings/actions/ai-requests.md): add how a request reaches a computer player.
+- [findings/actions/diplomacy/between-ais.md](../../findings/actions/diplomacy/between-ais.md): answer question 1.
+- [findings/actions/diplomacy/ai-requests.md](../../findings/actions/diplomacy/ai-requests.md): add how a request reaches a computer player.
 - [design/core/mod/state.md](../../design/core/mod/state.md): note what the diplomacy section needs for a computer slot.

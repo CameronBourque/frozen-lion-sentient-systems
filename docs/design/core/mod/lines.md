@@ -26,7 +26,7 @@ One function in `SentientSystemsCore_UI.lua` decides which players are agent pla
 
 The UI script prints `AGENT_SESSION <playerID>` when an AI opens a leader screen with a choice or a deal for an agent player outside that player's turn.
 
-The AI turns wait until the screen is answered, so the bridge has the agent answer it. See [findings/actions/ai-sessions.md](../../../findings/actions/ai-sessions.md#comments).
+The AI turns wait until the screen is answered, so the bridge has the agent answer it. See [findings/actions/diplomacy/sessions.md](../../../findings/actions/diplomacy/sessions.md#comments).
 
 It prints the line from `Events.DiplomacyStatement`, after the [sessions file](state.md) closes a goodbye or keeps the statement. A goodbye closes, so it prints nothing. During the agent's own turn the line isn't printed, because the running turn answers the screen.
 

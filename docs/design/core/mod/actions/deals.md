@@ -4,7 +4,7 @@ How the core mod answers a deal another player proposes, as the deal screen does
 
 ## Respond to a deal
 
-`SentientSystems_RespondToDeal(playerID, otherPlayerID, accept)` in `Scripts/Actions/SentientSystemsCore_ActionsDeals.lua` answers the deal that the other player has put to the player. See [diplomacy.md](../../../../findings/actions/diplomacy.md#answering-a-deal).
+`SentientSystems_RespondToDeal(playerID, otherPlayerID, accept)` in `Scripts/Actions/SentientSystemsCore_ActionsDeals.lua` answers the deal that the other player has put to the player. See [findings/actions/diplomacy/deals.md](../../../../findings/actions/diplomacy/deals.md#answering-a-deal).
 
 To accept, it copies the incoming deal to the outgoing one and sends it as `ACCEPTED`, as **Accept** does. To reject, it adds the `NEGATIVE` response, as **Refuse** does. Either way, it then closes the session, as the leader screen does when the player leaves it.
 
@@ -16,7 +16,7 @@ On the bridge, the `respond_to_deal` spec in `src/actions/diplomacy.ts` declares
 
 ## Respond to a session
 
-`SentientSystems_RespondToSession(playerID, otherPlayerID, option)` in the same file answers the leader screen the other player has open with the player, such as a request, a promise, or a first meeting. `option` is a key from the state's `sessions` section. See [the options](../../../../findings/actions/ai-sessions.md#the-options).
+`SentientSystems_RespondToSession(playerID, otherPlayerID, option)` in the same file answers the leader screen the other player has open with the player, such as a request, a promise, or a first meeting. `option` is a key from the state's `sessions` section. See [the options](../../../../findings/actions/diplomacy/sessions.md#the-options).
 
 `CHOICE_EXIT` closes the session, as the leader screen does when the player leaves. Any other key adds the response the screen adds for it: `POSITIVE`, `NEGATIVE`, `RESPONSE_IGNORE`, `REJECTED_PERMANENT` for `CHOICE_STOP_ASKING`, and the key itself for any other.
 
@@ -30,7 +30,7 @@ On the bridge, the `respond_to_session` spec in `src/actions/diplomacy.ts` decla
 
 ## Declare war
 
-`SentientSystems_DeclareWar(playerID, otherPlayerID)` in the same file declares a surprise war. See [declaring war](../../../../findings/actions/war-and-peace.md#declaring-war).
+`SentientSystems_DeclareWar(playerID, otherPlayerID)` in the same file declares a surprise war. See [declaring war](../../../../findings/actions/diplomacy/war-and-peace.md#declaring-war).
 
 For a major civ, it asks for the `DECLARE_SURPRISE_WAR` session and closes it at once, which keeps the war. The leader screen stays open on the overview until the turn ends. The popups step closes it. For a city-state, it sends the `DIPLOMACY_DECLARE_WAR` player operation, which opens no session.
 
@@ -40,7 +40,7 @@ On the bridge, the `declare_war` spec in `src/actions/diplomacy.ts` declares the
 
 ## Propose peace
 
-`SentientSystems_ProposePeace(playerID, otherPlayerID)` in the same file proposes peace. See [proposing peace](../../../../findings/actions/war-and-peace.md#proposing-peace).
+`SentientSystems_ProposePeace(playerID, otherPlayerID)` in the same file proposes peace. See [proposing peace](../../../../findings/actions/diplomacy/war-and-peace.md#proposing-peace).
 
 For a major civ, it sets the outgoing deal to the leader screen's peace item, asks for a `MAKE_DEAL` session, proposes the deal, and closes the session.
 

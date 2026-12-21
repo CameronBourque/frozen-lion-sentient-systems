@@ -2,9 +2,9 @@
 
 Status: open. The meetings in no man's land, near the AI, and near the player are confirmed in a running game with Gathering Storm, with calls sent through the tuner.
 
-The leader screen sessions an AI opens when it and the player first meet, and how a second meeting waits behind the first. How a session is read and answered is in [ai-sessions.md](ai-sessions.md).
+The leader screen sessions an AI opens when it and the player first meet, and how a second meeting waits behind the first. How a session is read and answered is in [sessions.md](sessions.md).
 
-The core mod's result format is in [design/core/mod/actions/README.md](../../design/core/mod/actions/README.md). The other actions are in the [actions index](README.md).
+The core mod's result format is in [design/core/mod/actions/README.md](../../../design/core/mod/actions/README.md). The other actions are in the [actions index](../README.md).
 
 ## Questions
 
@@ -40,7 +40,7 @@ A queued session looks open to every call. While Portugal's session was up, `Fin
 
 ## Method
 
-1. Add the listeners in step 1 of the [AI sessions method](ai-sessions.md#method).
+1. Add the listeners in step 1 of the [AI sessions method](sessions.md#method).
 2. To meet a civ, move a unit until it sees a tile the civ owns. A great merchant with 5 moves reaches far. To have a civ find the player, spawn its unit next to the player's land with `UnitManager.InitUnit(playerID, "UNIT_SCOUT", x, y)` in `GameCore_Tuner`, then end the turn.
 3. To answer, send `AddResponse` with the response, or `CloseSession` for `CHOICE_EXIT`. Read the log, `PlayersVisibility[0]:IsRevealed` on the other player's capital, and the sessions section of the state.
 

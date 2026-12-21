@@ -2,9 +2,9 @@
 
 Status: open. The troop, settling, and spying promises, the delegation, the embassy, and the friendship request are confirmed in a running game with Gathering Storm, with calls sent through the tuner. The other requests are confirmed in files only.
 
-The leader screen sessions where an AI asks the player for something, such as a delegation, an embassy, or a promise. How a session is read and answered is in [ai-sessions.md](ai-sessions.md), with the options of each statement.
+The leader screen sessions where an AI asks the player for something, such as a delegation, an embassy, or a promise. How a session is read and answered is in [sessions.md](sessions.md), with the options of each statement.
 
-The core mod's result format is in [design/core/mod/actions/README.md](../../design/core/mod/actions/README.md). The other actions are in the [actions index](README.md).
+The core mod's result format is in [design/core/mod/actions/README.md](../../../design/core/mod/actions/README.md). The other actions are in the [actions index](../README.md).
 
 ## Questions
 
@@ -55,7 +55,7 @@ With the request up, Kongo's incoming working deal held an old 100 gold gift, wh
 
 ## Method
 
-1. Add the listeners in step 1 of the [AI sessions method](ai-sessions.md#method), or load the core mod, whose sessions section lists each statement.
+1. Add the listeners in step 1 of the [AI sessions method](sessions.md#method), or load the core mod, whose sessions section lists each statement.
 2. Load a save with a request or a promise up, or move troops next to an AI's border, settle near its cities, or buy tiles near them, and end the turn.
 3. To answer, send `AddResponse` with the response. Read the follow-up statement, the messages, and the change, such as `HasDelegationAt`, `HasEmbassyAt`, or `IsAtWarWith`.
 

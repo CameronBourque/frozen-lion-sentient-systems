@@ -2,9 +2,9 @@
 
 Status: confirmed. Declaring a surprise war and proposing peace, on a major civ and a city-state, are confirmed in a running game with Gathering Storm, by hand and through the actions, with the files sent through the tuner. So is the core mod's close of the leader screen a peace leaves open.
 
-The game calls that the war and peace actions wrap, with the Lua state they run in. Answering a deal is in [diplomacy.md](diplomacy.md).
+The game calls that the war and peace actions wrap, with the Lua state they run in. Answering a deal is in [deals.md](deals.md).
 
-The core mod's result format is in [design/core/mod/actions/README.md](../../design/core/mod/actions/README.md). The other actions are in the [actions index](README.md).
+The core mod's result format is in [design/core/mod/actions/README.md](../../../design/core/mod/actions/README.md). The other actions are in the [actions index](../README.md).
 
 ## Questions
 

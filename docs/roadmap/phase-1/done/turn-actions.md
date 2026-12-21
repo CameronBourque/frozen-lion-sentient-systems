@@ -29,7 +29,7 @@ The bridge's `proposePeace` waits for the AI's answer. A plain peace keeps the c
 The leader screen that a war or a peace leaves open moved to [popups for agent players](popups.md#popups-for-agent-players), and the sessions an AI opens with no deal to [diplomacy sessions](#diplomacy-sessions).
 
 - The reasons are in [design/core/mod/actions/turn.md](../../../design/core/mod/actions/turn.md) and [deals.md](../../../design/core/mod/actions/deals.md).
-- The calls are in [actions/end-turn.md](../../../findings/actions/end-turn.md), [actions/diplomacy.md](../../../findings/actions/diplomacy.md), and [actions/war-and-peace.md](../../../findings/actions/war-and-peace.md).
+- The calls are in [actions/end-turn.md](../../../findings/actions/end-turn.md), [actions/diplomacy/deals.md](../../../findings/actions/diplomacy/deals.md), and [actions/diplomacy/war-and-peace.md](../../../findings/actions/diplomacy/war-and-peace.md).
 - The parts of an action are in the [core README](../../../../packages/core/README.md#parts-of-an-action).
 
 ## Diplomacy sessions
@@ -45,5 +45,5 @@ The other screens, such as a request, a promise, or a first meeting, are a new `
 The messages and the closing are for a human slot only. Phase 4 replaces them with what the [computer slot test](../../../design/agents/slot-type.md#computer-slot-test) finds a native AI gets.
 
 - The sessions section and the messages are in [design/core/mod/state.md](../../../design/core/mod/state.md#decisions), and the reasons in [design/core/mod/actions/deals.md](../../../design/core/mod/actions/deals.md#respond-to-a-session) and [turn.md](../../../design/core/mod/actions/turn.md).
-- The calls are in [actions/ai-sessions.md](../../../findings/actions/ai-sessions.md), [actions/ai-requests.md](../../../findings/actions/ai-requests.md), [actions/first-meetings.md](../../../findings/actions/first-meetings.md), and [actions/end-turn-holds.md](../../../findings/actions/end-turn-holds.md#with-a-leader-screen-up).
+- The calls are in [actions/diplomacy/sessions.md](../../../findings/actions/diplomacy/sessions.md), [actions/diplomacy/ai-requests.md](../../../findings/actions/diplomacy/ai-requests.md), [actions/diplomacy/first-meetings.md](../../../findings/actions/diplomacy/first-meetings.md), and [actions/end-turn-holds.md](../../../findings/actions/end-turn-holds.md#with-a-leader-screen-up).
 - The parts of an action are in the [core README](../../../../packages/core/README.md#parts-of-an-action).

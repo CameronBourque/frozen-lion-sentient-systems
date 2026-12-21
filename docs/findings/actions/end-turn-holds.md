@@ -14,7 +14,7 @@ None open. The project built and rock band popups are in [popups.md](popups.md#p
 
 With a leader screen up, the request closes the screen and doesn't end the turn. Twice on turn 85, the request closed the screen, and the turn stayed at 85 with the player's turn active:
 
-- Scythia's comment, with its session open. The request closed the session. See [comments](ai-sessions.md#comments).
+- Scythia's comment, with its session open. The request closed the session. See [comments](diplomacy/sessions.md#comments).
 - The Netherlands leader's goodbye after `SentientSystems_DeclareWar`, with no session open.
 
 A third request, with only the map up, ended the turn. Confirmed on Windows on 2026-11-13.

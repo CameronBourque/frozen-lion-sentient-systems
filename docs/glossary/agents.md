@@ -12,9 +12,9 @@ The names for the agents, the feature mods, and what the agents meet in the game
 | Checkpoint ID | A UUID that a gameplay script writes into the save after each agent turn, so the bridge can restore the matching memory | [memory.md](../design/memory.md#checkpoint-ids) |
 | Cover card | The full-screen card that hides the map during agent turns when a human plays | [cover-and-spectator.md](../design/agents/cover-and-spectator.md#cover-card) |
 | Deep strategic review | A mode of the agent loop that uses a stronger model and compacts the journal | [knowledge-files.md](../design/knowledge-files.md#file-layout) |
-| Diplomacy session | A conversation between two players on the leader screen, under one session ID. It holds one or more statements, and it stays open until a player closes it | [ai-sessions.md](../findings/actions/ai-sessions.md#what-a-session-holds) |
+| Diplomacy session | A conversation between two players on the leader screen, under one session ID. It holds one or more statements, and it stays open until a player closes it | [findings/actions/diplomacy/sessions.md](../findings/actions/diplomacy/sessions.md#what-a-session-holds) |
 | Feature mod | The agent players mod or the advisors mod. Each has its own version and a required core range | [versioning.md](../design/versioning.md#packages) |
-| First meeting | The diplomacy session an AI opens when it and the player meet. Its statements depend on who found whom and where | [first-meetings.md](../findings/actions/first-meetings.md) |
+| First meeting | The diplomacy session an AI opens when it and the player meet. Its statements depend on who found whom and where | [findings/actions/diplomacy/first-meetings.md](../findings/actions/diplomacy/first-meetings.md) |
 | Knowledge files | The concept guides, civ notes, opening books, personalities, and sweat level files that teach agents the game | [knowledge-files.md](../design/knowledge-files.md) |
 | Native AI | The game's built-in computer players | [slot-type.md](../design/agents/slot-type.md) |
 | Opening book | A tree of plans for the first turns of a game. The agent picks an opening that fits its personality and start, and the opening branches as it learns more | [opening-books.md](../design/decision-support/opening-books.md) |
