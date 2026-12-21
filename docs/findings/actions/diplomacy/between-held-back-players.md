@@ -1,22 +1,27 @@
 # Deals between held-back players
 
-Status: open. Who answers a deal sent to a held-back player, and how a deal sent on the receiver's turn waits for it, are confirmed in a running game with Gathering Storm, with calls sent through the tuner. How a person sees a held deal is not known.
+Status: open. How a deal sent on the receiver's turn waits for it is confirmed in a running game with Gathering Storm, through the tuner. The native AI answered some deals sent outside the receiver's turn and not another, for no known reason. How a person sees a held deal is not known.
 
 Who answers a deal between two held-back players, or between player 0 and a held-back player, and whether a deal can wait for its receiver's turn. How an AI's request reaches a held-back player is in [computer-slot-requests.md](computer-slot-requests.md).
 
 ## Questions
 
 1. How can a deal sent on a person's turn show to that person? No screen opens for it, and `Events.DiplomacyStatement` fired from Lua arrives with no values. See the results.
-2. Does the native AI answer a deal that player 0 sends to a held-back player on player 0's turn? Not tested.
+2. Why did player 2's native AI answer player 1's deals on player 1's turn, but not player 0's deal on player 0's turn? In the second case, player 2 had already played its held-back turn that round, and player 0 was the sender. See the results.
+3. Where does a deal that the native AI never answers go? Its session stayed open, and the game crashed before player 0's turn ended.
 
 ## What we know now
 
 The native AI was held back the way [lua/computer-slots/hold-back.md](../../lua/computer-slots/hold-back.md#what-we-know-now) describes. Outside its own turn, a held-back player is a computer player, and so is player 0. Confirmed on Windows on 2026-12-21.
 
-- **Outside its turn, the native AI answers at once.** A deal from held-back player 1 to held-back player 2, sent on player 1's turn, got player 2's answer in the same call, through the native AI:
+- **On the sender's turn, before the receiver's turn, the native AI answered at once.** A deal from held-back player 1 to held-back player 2, sent on player 1's turn, got player 2's answer in the same call, through the native AI:
   - A gift got `AI_ACCEPT_DEAL`, and `Events.DiplomacyDealEnacted` fired.
   - A request for gold got `AI_REFUSE_DEAL`, and nothing changed.
   - A gift from player 1 to player 0 got `AI_ACCEPT_DEAL` from player 0's native AI, and went through.
+- **After the receiver's turn, the native AI didn't answer.** A gift from player 0 to held-back player 2, sent on player 0's turn after player 2's held-back turn, got no statement:
+  - Player 2's incoming working deal held it, and `SentientSystems_GetProposedDeal(2, 0)` found it, while player 2's `IsHuman()` was false.
+  - `CloseSession` on its session fired no `Events.DiplomacySessionClosed`, and the session still read as open.
+  - `SentientSystems_EndTurn(0, true)` refused, because the open session reads as a leader screen waiting for player 0.
 - **On its turn, the receiver answers.** The same deal from player 1, sent on player 2's turn while player 2 was the human player, got no answer and no statement:
   - Player 2's incoming working deal held it, and `SentientSystems_GetProposedDeal(2, 1)` found it.
   - `SentientSystems_RespondToDeal(2, 1, true)` enacted it. Player 1 answered with `HUMAN_ACCEPT_DEAL`, and its native AI took no part.
@@ -63,6 +68,14 @@ A single-player game with Gathering Storm, on turn 96, with 12 civs and player 0
 | Player 2's, turn 96 | Player 1 gives player 2 50 gold, then player 2 refuses | None until the refusal, then `NONE` from player 1 | Nothing changed. The session closed |
 | Player 0's, turn 97 | Player 1 gives player 0 50 gold | None | The deal waited in session 1. No screen opened |
 
-After player 2's turn ended, player 3 proposed a deal to player 2, which was still the human player. It waited until `SentientSystems_RespondToDeal(2, 3, false)` refused it, and player 0's turn 97 started after that. This happened the same way in two runs of the round.
+A third run from the same save held back only player 2:
+
+| Turn | Deal | Answer | Result |
+| --- | --- | --- | --- |
+| Player 0's, turn 97 | Player 0 gives player 2 10 gold | None | The deal waited in session 2, and player 2's gold stayed at 752. `CloseSession` didn't close it, and the end turn refused |
+
+After player 2's turn ended, player 3 proposed a deal to player 2, which was still the human player. It waited until `SentientSystems_RespondToDeal(2, 3, false)` refused it, and player 0's turn 97 started after that. This happened the same way in three runs of the round.
+
+Opening a leader screen after the switches froze or crashed the game in some runs. Those results are in [lua/computer-slots/hold-back.md](../../lua/computer-slots/hold-back.md#results).
 
 Date checked: running game on Windows on 2026-12-21.
