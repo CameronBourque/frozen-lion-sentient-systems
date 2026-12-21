@@ -4,13 +4,15 @@ Choose the game mode for you and several agents, and how the **Agent** option is
 
 ## Tasks
 
-1. **Game mode.** In [slot-type.md](../../design/agents/slot-type.md#game-modes), fill in the game mode for each mix of players, and add the decision and its reason. Commit: `docs: choose the game mode for you and several agents`.
+1. **Game mode.** In [slot-type.md](../../design/agents/slot-type.md#game-modes), fill in the game mode for each mix of players, and add the decision and its reason.
+
+   Weigh a single-player game where the human player moves between people and agents against hotseat through another way into the game's Lua, from the results of [deals between held-back players](deals-between-held-back-players.md) and [two people in single player](two-people-in-single-player.md). Commit: `docs: choose the game mode for you and several agents`.
 2. **Agent option.** In [slot-type.md](../../design/agents/slot-type.md), say how the **Agent** option is built and where it is set: the setup screen, a screen of the mod's own, or the bridge window. Say which mod holds it. If it isn't core, change the scope in the later steps' titles.
 
    Commit: `docs: choose how the Agent option is built`.
 3. **Risks.** In [risks.md](../../risks.md), settle the hotseat risks, and add any risk the tests found. Commit: `docs: update the risks from the computer slot tests`.
 
-If the tests show that an agent can't play a computer slot, stop here, and plan the rest of the phase again from the fallbacks in [risks.md](../../risks.md).
+If the tests show that an agent can't play a computer slot, or that a deal between two held-back players can't be settled, stop here, and plan the rest of the phase again from the fallbacks in [risks.md](../../risks.md).
 
 ## Done when
 
