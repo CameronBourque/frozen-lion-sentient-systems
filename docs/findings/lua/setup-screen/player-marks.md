@@ -25,6 +25,7 @@ None open.
 - **A mark written before the host.** With a player parameter for `SENTIENT_SYSTEMS_AGENT` loaded, the `smoke` preset's setup wrote `false` for each slot.
 
   `PlayerConfigurations[1]:SetValue` in `MainMenu`, after the setup and before `Network.HostGame`, set player 1's value to `true`. Confirmed, 2026-12-20.
+- **No player parameter needed.** With no parameter loaded, the same `SetValue` after the `mvp-gate` setup marked players 1 and 2. In `MainMenu`, `GetValue` returned no value at all for an unmarked slot, not `nil`. In game, the marks read `true`. See [slots.md](../slots.md#what-we-know-now). Confirmed, 2026-12-21.
 - **The game reads it.** In `SentientSystemsCore_UI` on turn 1, `GetValue` read `true` for player 1, the computer player, and `false` for player 0, the human player. Players 62 and 63 read `nil`. Confirmed, 2026-12-20.
 - **It survives a reload.** After the same save and reload, the values read the same. Confirmed, one reload, 2026-12-20.
 - **The setup screen can't set it.** **Advanced Setup** shows no control for a player parameter, so a mark set before the host comes from the tuner or from a screen of the mod's own. See [slot-options.md](slot-options.md). Confirmed, 2026-12-20.
