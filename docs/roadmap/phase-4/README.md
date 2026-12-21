@@ -24,7 +24,7 @@ The `#` column sets the order, and a step's file has no number. A step is one pu
 | 4 | Computer slot diplomacy | What an AI sends a computer player in place of a leader screen | `docs: test diplomacy with a computer slot` | Done. See [done.md](done.md#computer-slot-diplomacy) |
 | 5 | Setup screen game mode | Whether a mod adds a game mode to the setup screen with data alone | `docs: test a game mode on the setup screen` | Done. See [done.md](done.md#setup-screen-game-mode) |
 | 6 | Agent option test | How to mark a player as an agent, an **Agent** choice in each slot, and the mark saved with the game | `docs: test an Agent option on the setup screen` | Done. See [done.md](done.md#agent-option-test) |
-| 7 | [Front-end screen hook](front-end-screen-hook.md) | Whether a replaced front-end screen loads a mod's Lua | `docs: test a front-end screen hook` | |
+| 7 | Front-end screen hook | Whether a replaced front-end screen loads a mod's Lua | `docs: test a front-end screen hook` | Done. See [done.md](done.md#front-end-screen-hook) |
 | 8 | [Game hosted by the bridge](bridge-hosted-game.md) | The bridge sets up marked slots and hosts a game, with no setup screen | `docs: test a game hosted by the bridge` | |
 | 9 | [Choose the game mode](choose-game-mode.md) | The game mode, how the **Agent** option is built, and the risks | `docs: choose the game mode for you and several agents` | |
 | 10 | [Agent option](agent-option.md) | The **Agent** option in each slot, and the mark saved with the game | `feat(core): add the Agent option to the setup screen` | |

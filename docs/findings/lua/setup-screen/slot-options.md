@@ -24,7 +24,7 @@ None open.
   Picking a choice calls `OnSlotType`, which calls `SetSlotStatus` with that value, and `SetMajorCiv()` for Human or AI. From game files, 2026-12-20.
 - **No data feeds it.** The setup database's 78 tables, read with `DB.ConfigurationQuery` on `sqlite_master` in `SentientSystemsCore_UI`, hold none for slot types. Confirmed, 2026-12-20.
 - **No DLC replaces it.** No file named `StagingRoom.lua` is in `<game>\DLC\`. From game files, 2026-12-20.
-- **So data alone can't add a choice.** An **Agent** choice needs a change to `StagingRoom.lua`, through a front-end screen the mod replaces, and shows only in a multiplayer game. See the [front-end screen hook](../../../roadmap/phase-4/front-end-screen-hook.md) step.
+- **So data alone can't add a choice.** An **Agent** choice needs a change to `StagingRoom.lua`, through a front-end screen the mod replaces, and shows only in a multiplayer game. A replaced front-end screen runs a mod's Lua, as [front-end/mod-lua.md](../front-end/mod-lua.md) shows.
 
 ## Method
 
