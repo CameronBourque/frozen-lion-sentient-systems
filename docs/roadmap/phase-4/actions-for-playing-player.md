@@ -12,7 +12,7 @@ Every action takes the player ID already, and runs through `SentientSystems_RunA
 
 The guard also fixes the end turn, which ends the local player's turn whoever is named. Its check for a second end turn stays as it is, because `AGENT_TURN` resets it at each agent's turn.
 
-The other items on the list aren't actions, and belong to other steps: `IsAgentPlayer` to [agent players from the mark](agent-players-from-mark.md), the `IsHuman()` checks in diplomacy to [diplomacy by slot](diplomacy-by-slot.md), and the MCP tools' player to [agent turns in a computer slot](agent-turns-in-computer-slot.md).
+The other items on the list aren't actions, and belong to other steps: `IsAgentPlayer` to [agent players from the mark](agent-players-from-mark.md), the `IsHuman()` checks in diplomacy to [leader screens in a computer slot](computer-slot-leader-screens.md), and the MCP tools' player to [agent turns in a computer slot](agent-turns-in-computer-slot.md).
 
 ## Done when
 
