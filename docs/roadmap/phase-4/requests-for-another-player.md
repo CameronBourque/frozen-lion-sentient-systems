@@ -21,4 +21,4 @@ This is question 2 of the [computer slot test](../../design/agents/slot-type.md#
 ## Record
 
 - `docs/findings/lua/computer-slots/requests.md`: the results and the list.
-- [actions-for-any-player.md](actions-for-any-player.md): name the actions to fix.
+- [actions-for-playing-player.md](actions-for-playing-player.md): name the actions to fix.
