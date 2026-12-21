@@ -1,13 +1,12 @@
 # Setup screen
 
-Status: open. A mod's game mode on the setup screen, and its value in game and after a reload, are confirmed in a running game on Windows. The checkbox icon's source is read from the game files.
+Status: confirmed. A mod's game parameter and game mode on the setup screen, the mode's icon, and the mode's value in game and after a reload are confirmed in a running game on Windows.
 
-Whether a mod can add a game mode or a game parameter of its own to the setup screen with data alone, and whether in-game Lua can read the choice. A mod's Lua doesn't load in the front end, as [front-end.md](front-end.md#mod-lua-in-the-front-end) shows. The step that needs this is in [setup-screen-game-mode.md](../../roadmap/phase-4/setup-screen-game-mode.md).
+Whether a mod can add a game mode or a game parameter of its own to the setup screen with data alone, and whether in-game Lua can read the choice. A mod's Lua doesn't load in the front end, as [front-end.md](front-end.md#mod-lua-in-the-front-end) shows. The step that tested it is in [phase 4's done steps](../../roadmap/phase-4/done.md#setup-screen-game-mode).
 
 ## Questions
 
-1. Does a game parameter with `GroupId="GameOptions"` show in the game options list on the **Advanced Setup** screen? The setup logic builds it as visible, as [the setup logic](#what-we-know-now) shows, but nobody has looked at the screen for it.
-2. Does an `IconDefinitions` row named `ICON_<ParameterId>`, added with a front-end `UpdateIcons` action, replace the question mark on the mode's checkbox?
+None open.
 
 ## What we know now
 
@@ -26,12 +25,22 @@ Whether a mod can add a game mode or a game parameter of its own to the setup sc
 - **The setup logic builds them.** After the [Play Now](front-end.md#game-setup) calls up to `GameSetup_RefreshParameters()`, the parameter list held the mod's game parameter in `GameOptions` and its game mode in `GameModes`.
 
   Both were visible and not read-only, with the value `false`. Confirmed, 2026-12-20.
-- **The mode shows on the screen.** The mod's game mode showed in the game modes section of **Advanced Setup**, with its name from the mod's `UpdateText` action. Its checkbox showed a question mark in place of an icon. Confirmed, 2026-12-20.
+- **Both show on the screen.** The mod's game parameter showed in the game options list of **Advanced Setup**.
+
+  Its game mode showed in the **Game Modes** section of **Create Game**, as an icon with a checkbox, and as a plain checkbox in **Advanced Setup**. The names came from the mod's `UpdateText` action. Confirmed, 2026-12-20.
 - **Where the checkbox icon comes from.** `AdvancedSetup.lua` in `<game>\Base\Assets\UI\FrontEnd\` sets each game mode checkbox's icon with `SetIcon("ICON_" .. parameter.ParameterId)`.
 
   The `GameModeItems` row's `Icon`, `Portrait`, and `Background` show only in the tooltip, through `OnGameModeMouseEnter`.
 
-  The Barbarian Clans mode's icon is `ICON_GAMEMODE_BARBARIANCLANS`, which matches `ICON_GameMode_BarbarianClans` only when case is ignored. From game files, 2026-12-20.
+  From game files, 2026-12-20.
+- **Icon names ignore case.** `IconManager:FindIconAtlas` in `MainMenu` found `ICON_GameMode_BarbarianClans` and `ICON_GAMEMODE_BARBARIANCLANS` in the same atlas, and the same for the Monopolies mode. Confirmed, 2026-12-20.
+- **A mod's mode icon.** With no icon named `ICON_<ParameterId>`, the mode's icon on **Create Game** showed a question mark, and its tooltip showed the `GameModeItems` row's `Icon`.
+
+  A front-end `UpdateIcons` action with an `IconTextureAtlases` row of the mod's own and an `IconDefinitions` row named `ICON_GAMEMODE_SENTIENTSYSTEMSTEST` replaced the question mark. Confirmed, 2026-12-20.
+- **An icon can't use an atlas that loads later.** An `IconDefinitions` row that pointed at `ICON_ATLAS_BARBARIAN_CLANS_GAME_MODES` failed with `FOREIGN KEY constraint failed` in `Database.log`. `Modding.log` loaded the test mod's icons before `BarbarianClansMode_Icons_GameModes.xml`.
+
+  An atlas row of the mod's own with `Filename="Barbarians"` loaded the same texture. Confirmed, 2026-12-20.
+- **Front-end data needs a restart.** After a change to a front-end data file, `Modding.DisableMod` and `Modding.EnableMod` in `MainMenu` loaded nothing again, and `Modding.log` showed no new lines. A restart loaded the change. Confirmed, 2026-12-20.
 - **The game reads the choice.** With the mode ticked on the screen and the parameter left alone, `GameConfiguration.GetValue` in `InGame` on turn 1 read the mode's `ConfigurationId` as `true` and the parameter's as `false`, both of type `boolean`. Confirmed, 2026-12-20.
 - **A parameter left at its default is written.** The parameter that nobody touched read `false`, not `nil`, in game. The setup logic wrote `false` for it in `MainMenu` too. Confirmed, 2026-12-20.
 - **The enabled names.** `GAMEMODES_ENABLED_NAMES` read as a table with one entry: a JSON string that holds the mode's `Name` tag and its text in each locale. Confirmed, 2026-12-20.
@@ -45,12 +54,15 @@ Whether a mod can add a game mode or a game parameter of its own to the setup sc
 1. Make a test mod in the user mods folder. In its `.modinfo`, add a `<FrontEndActions>` block with an `UpdateDatabase` action that loads a config XML, and an `UpdateText` action for its names.
 2. In the config XML, add a game parameter with `GroupId="GameOptions"`, `Domain="bool"`, `ConfigurationGroup="Game"`, and a `ConfigurationId` of its own.
 3. In the same file, add a game mode: one `Parameters` row for each ruleset with `GroupId="GameModes"` and `NameArrayConfigurationId="GAMEMODES_ENABLED_NAMES"`, and a `GameModeItems` row. Reuse the Barbarian Clans mode's `Portrait`, `Background`, and `Icon`.
-4. Restart the game. Run Lua in `MainMenu` through a script under `packages/core/bridge/scripts/` that calls `TunerClient.run`. Check that `Modding.GetInstalledMods()` lists the mod, and that `DB.ConfigurationQuery` reads its rows.
-5. Run the Play Now calls up to `GameSetup_RefreshParameters()`, and print each test parameter in `g_GameParameters.Parameters`. Then call `ReleasePlayerParameters()` and `HideGameSetup()`.
-6. Open **Single Player**, then **Create Game**, then **Advanced Setup**. Check that both options show. Tick the mode, leave the parameter alone, and start the game.
-7. In `InGame` on turn 1, print `GameConfiguration.GetValue` for each `ConfigurationId` and for `GAMEMODES_ENABLED_NAMES`.
-8. Save with `Network.SaveGame`, and exit with `Events.ExitToMainMenu()`. In `MainMenu`, call `GameConfiguration.SetToDefaults()`, turn auto-start on, and load the save with `Network.LoadGame`. Print the values again in `InGame`.
-9. Delete the test mod, the save, and the script.
+4. Add an `UpdateIcons` action with an `IconTextureAtlases` row that loads the `Barbarians` texture, and an `IconDefinitions` row named `ICON_` and the mode's `ParameterId`.
+5. Restart the game. Run Lua in `MainMenu` through a script under `packages/core/bridge/scripts/` that calls `TunerClient.run`. Check that `Modding.GetInstalledMods()` lists the mod, and that `DB.ConfigurationQuery` reads its rows.
+6. Run the Play Now calls up to `GameSetup_RefreshParameters()`, and print each test parameter in `g_GameParameters.Parameters`. Then call `ReleasePlayerParameters()` and `HideGameSetup()`.
+7. Open **Single Player**, then **Create Game**, then **Advanced Setup**. Check that both options show, and that the mode's icon on **Create Game** isn't a question mark.
+
+   Print `IconManager:FindIconAtlas` for the icon name in `MainMenu`. Tick the mode, leave the parameter alone, and start the game.
+8. In `InGame` on turn 1, print `GameConfiguration.GetValue` for each `ConfigurationId` and for `GAMEMODES_ENABLED_NAMES`.
+9. Save with `Network.SaveGame`, and exit with `Events.ExitToMainMenu()`. In `MainMenu`, call `GameConfiguration.SetToDefaults()`, turn auto-start on, and load the save with `Network.LoadGame`. Print the values again in `InGame`.
+10. Delete the test mod, the save, and the script.
 
 ## Results
 

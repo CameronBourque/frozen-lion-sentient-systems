@@ -22,7 +22,7 @@ The `#` column sets the order, and a step's file has no number. A step is one pu
 | 2 | Requests for another player | Which requests act for a player who isn't the local player | `docs: test requests for another player` | Done. See [done.md](done.md#requests-for-another-player) |
 | 3 | Computer slot turns | When a computer player's turn starts, and whether it can wait for an agent | `docs: test when a computer slot agent plays` | Done. See [done.md](done.md#computer-slot-turns) |
 | 4 | Computer slot diplomacy | What an AI sends a computer player in place of a leader screen | `docs: test diplomacy with a computer slot` | Done. See [done.md](done.md#computer-slot-diplomacy) |
-| 5 | [Setup screen game mode](setup-screen-game-mode.md) | Whether a mod adds a game mode to the setup screen with data alone | `docs: test a game mode on the setup screen` | |
+| 5 | Setup screen game mode | Whether a mod adds a game mode to the setup screen with data alone | `docs: test a game mode on the setup screen` | Done. See [done.md](done.md#setup-screen-game-mode) |
 | 6 | [Agent option test](agent-option-test.md) | How to mark a player as an agent, an **Agent** choice in each slot, and the mark saved with the game | `docs: test an Agent option on the setup screen` | |
 | 7 | [Front-end screen hook](front-end-screen-hook.md) | Whether a replaced front-end screen loads a mod's Lua | `docs: test a front-end screen hook` | |
 | 8 | [Game hosted by the bridge](bridge-hosted-game.md) | The bridge sets up marked slots and hosts a game, with no setup screen | `docs: test a game hosted by the bridge` | |
