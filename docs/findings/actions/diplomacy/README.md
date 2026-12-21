@@ -1,0 +1,13 @@
+# Diplomacy
+
+The game calls that answer deals and leader screens, declare war, and propose peace, and what AIs open with the player and with each other. See the [actions findings](../README.md).
+
+| File | Topic |
+| --- | --- |
+| [deals.md](deals.md) | The game calls that accept and reject a deal, and how the session closes |
+| [sessions.md](sessions.md) | The game calls that read and answer a session an AI opens with no deal, the options of each statement, and what an open session stops |
+| [ai-requests.md](ai-requests.md) | What the AI's requests and promises offer, and what each answer does |
+| [first-meetings.md](first-meetings.md) | The sessions an AI opens when it and the player first meet, and how a second meeting waits behind the first |
+| [war-and-peace.md](war-and-peace.md) | The game calls that declare war and propose peace, and the leader screen they leave open |
+| [computer-slot-requests.md](computer-slot-requests.md) | How an AI's request reaches a held-back computer player, and how that player answers it |
+| [between-ais.md](between-ais.md) | Whether two AIs open diplomacy sessions with each other, and what a Lua state can see of them |

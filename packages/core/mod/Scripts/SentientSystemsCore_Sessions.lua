@@ -1,4 +1,4 @@
--- AI sessions: docs/findings/actions/ai-sessions.md
+-- AI sessions: docs/findings/actions/diplomacy/sessions.md
 
 include("SentientSystemsCore_Common")
 SentientSystems_Include("SentientSystemsCore_Text")

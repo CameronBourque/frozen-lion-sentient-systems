@@ -24,7 +24,11 @@ Before [phase 4](../../roadmap/phase-4/README.md), a test puts an agent in a com
 2. Can the request functions act for a player who isn't the local player? No. The game carries them out only for the local player during its turn, and a held-back player is the local player then, so they act for it. See [findings/lua/computer-slots/requests.md](../../findings/lua/computer-slots/requests.md#what-we-know-now).
 3. When does the agent take its turn? In ID order, as its own turn, after yours. The turn stays open until the agent ends it, and every later player waits, so you wait for the whole of its turn. See [findings/lua/computer-slots/turns.md](../../findings/lua/computer-slots/turns.md#what-we-know-now).
 4. How does the mod mark a player as an agent? The game data has no requirement that checks a per-player flag. Only `REQUIREMENT_PLOT_PROPERTY_MATCHES` exists. Gameplay Lua can attach modifiers to one player with `AttachModifierByID`.
-5. How does an agent in a computer slot learn and answer what an AI asks of it, such as a promise or a delegation? An AI opens a leader screen only with a human player. See [AI diplomacy sessions](../../findings/actions/ai-sessions.md).
+5. How does an agent in a computer slot learn and answer what an AI asks of it, such as a promise or a delegation? The same way as in a human slot.
+
+   An AI that plays while the agent's player is the human player opens a leader screen at once, and one that plays earlier in the round opens a session that waits for the agent's turn. See [findings/actions/diplomacy/computer-slot-requests.md](../../findings/actions/diplomacy/computer-slot-requests.md).
+
+   Two AIs open no sessions with each other. See [findings/actions/diplomacy/between-ais.md](../../findings/actions/diplomacy/between-ais.md).
 
 An agent gets the same bonuses in a human slot and a computer slot. Difficulty bonuses are data.
 

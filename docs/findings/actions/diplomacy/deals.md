@@ -2,9 +2,9 @@
 
 Status: confirmed. Accepting and rejecting a deal an AI proposes are confirmed in a running game with Gathering Storm, by hand and through `SentientSystems_RespondToDeal`, with the files sent through the tuner.
 
-The game calls that the deal action wraps, with the Lua state they run in. How the state reads a proposed deal is in [state/diplomacy.md](../state/diplomacy.md#deal-screen). Declaring war and proposing peace are in [war-and-peace.md](war-and-peace.md).
+The game calls that the deal action wraps, with the Lua state they run in. How the state reads a proposed deal is in [state/diplomacy.md](../../state/diplomacy.md#deal-screen). Declaring war and proposing peace are in [war-and-peace.md](war-and-peace.md).
 
-The core mod's result format is in [design/core/mod/actions/README.md](../../design/core/mod/actions/README.md). The other actions are in the [actions index](README.md).
+The core mod's result format is in [design/core/mod/actions/README.md](../../../design/core/mod/actions/README.md). The other actions are in the [actions index](../README.md).
 
 ## Questions
 
@@ -32,7 +32,7 @@ The copy, `ACCEPTED`, and `CloseSession`, sent together, made the deal. Open Bor
 
 ### The deal action
 
-`SentientSystems_RespondToDeal` sends the same calls from `SentientSystemsCore_UI`. See [design/core/mod/actions/deals.md](../../design/core/mod/actions/deals.md).
+`SentientSystems_RespondToDeal` sends the same calls from `SentientSystemsCore_UI`. See [design/core/mod/actions/deals.md](../../../design/core/mod/actions/deals.md).
 
 It rejected Qin's deal and accepted player 5's, and the leader screen closed after each. A second call for each player returned the reason for no deal waiting. Confirmed on Windows on 2026-11-11.
 

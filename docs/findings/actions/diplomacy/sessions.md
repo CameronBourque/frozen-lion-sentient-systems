@@ -4,13 +4,13 @@ Status: open. Comments, closing them from a listener, and how an open session ho
 
 The game calls that read and answer a session an AI opens with no deal, such as a comment, a request, or a first meeting, with the Lua state they run in.
 
-The first meetings are in [first-meetings.md](first-meetings.md), and the requests and promises in [ai-requests.md](ai-requests.md). Sessions that hold a deal are in [diplomacy.md](diplomacy.md). Declaring war and proposing peace are in [war-and-peace.md](war-and-peace.md).
+The first meetings are in [first-meetings.md](first-meetings.md), and the requests and promises in [ai-requests.md](ai-requests.md). Sessions that hold a deal are in [deals.md](deals.md). Declaring war and proposing peace are in [war-and-peace.md](war-and-peace.md). Sessions between two AIs are in [between-ais.md](between-ais.md).
 
-The core mod's result format is in [design/core/mod/actions/README.md](../../design/core/mod/actions/README.md). The other actions are in the [actions index](README.md).
+The core mod's result format is in [design/core/mod/actions/README.md](../../../design/core/mod/actions/README.md). The other actions are in the [actions index](../README.md).
 
 ## Questions
 
-1. Do two AIs open sessions with each other, out of sight of the UI state? See [between two AIs](#between-two-ais), and the [computer slot test](../../design/agents/slot-type.md#computer-slot-test).
+1. Why did player 4's session with player 0 at the start of turn 199 send no `Events.DiplomacyStatement`? The era popup was up when it opened. See the results.
 
 ## What we know now
 
@@ -87,17 +87,13 @@ It closed these statements:
 
 Right after the call, `IsSessionIDOpen` returned `false` for the war reply and `true` for the others, and the close event came in the same second.
 
-### Between two AIs
-
-Over six AI turns, from turn 85 to turn 91, the listener saw 15 statements. Every one went from an AI to the player, and none went between two AIs. The UI state may get this event only for sessions with the local player. Confirmed on Windows on 2026-11-13.
-
 ### What an open session stops
 
 The game won't save with a leader screen up. The player has to leave the screen first, so a save made from the menu holds no open session. Confirmed on Windows on 2026-11-13.
 
 A session waits behind another open session, and a war request then fails. See [declaring war](war-and-peace.md#declaring-war).
 
-An end turn request with a leader screen up closes the screen and doesn't end the turn. See [with a leader screen up](end-turn-holds.md#with-a-leader-screen-up).
+An end turn request with a leader screen up closes the screen and doesn't end the turn. See [with a leader screen up](../end-turn-holds.md#with-a-leader-screen-up).
 
 ## Method
 
@@ -124,4 +120,10 @@ A single-player game with Gathering Storm, in `SentientSystemsCore_UI`:
 | End turns 85 to 90, with the closing listener | Persia's kudo and the Netherlands' warning and denouncement closed. Five deals held the turns until rejected. No statement between two AIs | 2026-11-13 |
 | `SentientSystems_DeclareWar(0, 4)` on turn 85, with the shared open session check and the session messages | `{"ok":true}` and at war. The Maori reply and Scythia's warning closed as messages, and no session was left open | 2026-11-13 |
 
-Date checked: game files on 2026-11-13. Running game on Windows on 2026-11-13.
+A second game, on turn 198, with the statement listener and the core mod:
+
+| Call | Result | Date |
+| --- | --- | --- |
+| End turn 198 | Player 4's session with player 0 was open at the start of turn 199, behind the era popup. Neither listener saw a `DiplomacyStatement`, and `CHOICE_EXIT` closed it | 2026-12-20 |
+
+Date checked: game files on 2026-11-13. Running game on Windows on 2026-11-13 and 2026-12-20.

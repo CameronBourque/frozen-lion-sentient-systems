@@ -83,7 +83,7 @@ local function GetStatementEntry(player, otherID, statement)
 	return entry
 end
 
--- One the player started: docs/findings/actions/first-meetings.md
+-- One the player started: docs/findings/actions/diplomacy/first-meetings.md
 function SentientSystems_GetSessionEntry(player, otherID)
 	local playerID = player:GetID()
 	local statement, sessionID = SentientSystems_GetOpenStatement(playerID, otherID)

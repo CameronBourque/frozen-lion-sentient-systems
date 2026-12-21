@@ -1,6 +1,8 @@
 # Holding back the native AI
 
-Status: open. Moving the human player to each held-back computer player at its turn start held the native AI back for two players, before and after a reload, in a running game on Windows. Why some units still move when a held-back turn ends is a guess.
+Status: open. Moving the human player to each held-back computer player at its turn start held the native AI back for two players, before and after a reload, in a running game on Windows.
+
+Why some units still move when a held-back turn ends is a guess. In a third game, the game froze at player 0's turn start after three held-back turns, for a reason not yet known.
 
 Whether the native AI can be held back for one computer player, so an agent can play that civ in a single-player game where the tuner stays open. This is question 1 of the [computer slot test](../../../design/agents/slot-type.md#computer-slot-test). Part of [computer slots](README.md).
 
@@ -10,6 +12,7 @@ Which slots are human after a host and after an autoplay is in [lua/slots.md](..
 
 1. Does a unit keep a move order from an earlier turn, and carry it out when its player's held-back turn ends? While each player held the human player, its units waited with full moves. Some moved one tile after its turn ended. See the results.
 2. What loads from a save made while a held-back player is the human player, such as an autosave?
+3. Why did the game freeze at player 0's turn start on turn 109 of the third game? The freeze came after the handler gave player 0 the human player back, and before the next tuner request ran. See the results.
 
 ## What we know now
 
@@ -21,6 +24,9 @@ Which slots are human after a host and after an autoplay is in [lua/slots.md](..
   - On its turn, each held-back player waited as the human player, with full moves. Its units didn't move while it waited.
   - `UI.RequestAction(ActionTypes.ACTION_ENDTURN)` from `SentientSystemsCore_UI` ended its turn. The next held-back player then got the human player, and player 0 got it back on the next turn.
   - Computer players without the handler kept playing between the held-back players.
+- **Each switch of the human player throws a UI error.** In the third game, `UnitFlagManager.lua:1364: attempt to index a nil value`, from `UpdateIconStack` in `OnUnitVisibilityChanged`, fired before each turn start of player 0 and of player 1.
+
+  The turns went on after each error. Confirmed, 2026-12-20.
 - **A reload drops the handler.** After a load, the handler was `nil`, the held-back players were `SS_COMPUTER`, and the native AI played them again. The same handler, added again after the load, held them back. Confirmed, one load, 2026-12-20.
 - **Turns ran one player at a time.** During player 0's turn, no other player's `IsTurnActive()` was true. Confirmed in a game with 18 civs and 18 city-states, 2026-12-20.
 - **Autoplay returns to a player of its choice.** With `SetTurns(1)`, `SetReturnAsPlayer(1)`, and `SetObserveAsPlayer(1)`, autoplay played one turn for every civ. Then player 1 was the human player, and player 0 was a computer player. Confirmed, 2026-12-20.
@@ -84,5 +90,12 @@ The second game was on turn 198, with player 0 as the human player, 18 civs, and
 | After the load, handler added again | 199 to 200 | Each waited with full moves. Player 2's warrior moved from (74,55) to (74,54) after its turn ended | Players 3 and 15 moved. Player 26 didn't move | Not compared |
 
 During each held-back turn, no unit of players 2 or 13 had `HasPendingOperations()` true.
+
+The third game was on turn 106, with player 0 as the human player, Ambiorix, and 12 civs. The handler held back player 1, Poundmaker. A probe sent a status request to `SentientSystemsCore_UI` every 2 s, answered each leader screen, and ended each turn 4 s after it started.
+
+| Turns | Player 1 | Result |
+| --- | --- | --- |
+| 106 to 108 | Waited as the human player on each turn. Accepted a deal from player 5 and an embassy from player 6 | 9 `UnitFlagManager.lua` errors, one before each turn start of player 0 and player 1 |
+| 109 | None | `Lua.log` ended with player 0's `PlayerTurnActivated` on turn 109. The next status request never began, the tuner stopped replying, and the game froze |
 
 Date checked: running game on Windows on 2026-12-20, and the game files on 2026-12-20.
