@@ -6,7 +6,11 @@ This is question 2 of the [computer slot test](../../design/agents/slot-type.md#
 
 ## Tasks
 
-1. **Unit and city requests.** With the native AI held back for one computer player, move one of its units, change one city's production, and buy one item. Check each result on the map and in `Lua.log`. Commit: `docs: test unit and city requests for another player`.
+1. **Unit and city requests.** Hold back the native AI for one computer player the way [computer-slots.md](../../findings/lua/computer-slots.md#method) does, which makes that player the local player during its turn. Through the core mod's actions, move one of its units, change one city's production, and buy one item:
+   - during its held-back turn, while it is the local player;
+   - during player 0's turn, while it isn't.
+
+   Check each result on the map and in `Lua.log`. Commit: `docs: test unit and city requests for another player`.
 2. **Empire requests.** Run research, civics, a policy change, and an end turn for the same player. Commit: `docs: test empire requests for another player`.
 3. **List.** Read the core mod's action calls for each use of `Game.GetLocalPlayer()`, and list the ones a fix needs. Commit: `docs: list the actions that assume the local player`.
 
