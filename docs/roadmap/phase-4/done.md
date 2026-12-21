@@ -120,3 +120,18 @@ Where the results live:
 
 - The results are in [findings/lua/front-end/mod-lua.md](../../findings/lua/front-end/mod-lua.md).
 - The front-end findings moved into [findings/lua/front-end/](../../findings/lua/front-end/README.md).
+
+## Game hosted by the bridge
+
+Pull request: docs: test a game hosted by the bridge.
+
+It found that the bridge can host a game from the main menu with marked agent slots, and that the marks survive a reload and rebuild the hold-back.
+
+- **Marks.** `PlayerConfigurations[id]:SetValue` in `MainMenu`, after the preset's setup and before the host, marked two computer slots with no player parameter loaded.
+- **Hold-back.** The IDs read from the marks in `SentientSystemsCore_UI` held back the native AI for those players. An unmarked computer player kept playing.
+- **Reload.** The marks read the same after a reload. The hold-back handler was gone, and adding it again from the marks held the players back.
+
+Where the results live:
+
+- The results are in [findings/lua/slots.md](../../findings/lua/slots.md#what-we-know-now).
+- The mark with no player parameter is in [findings/lua/setup-screen/player-marks.md](../../findings/lua/setup-screen/player-marks.md#what-we-know-now).

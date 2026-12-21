@@ -1,6 +1,6 @@
 # Player slots
 
-Status: open. Which slots are human before and after a single-player host, an all-computer host, and a short autoplay are confirmed in a running game on Windows. So is a host with marked agent slots, before a reload.
+Status: open. Which slots are human before and after a single-player host, an all-computer host, and a short autoplay are confirmed in a running game on Windows. So is a host with marked agent slots, across one reload.
 
 How a single-player game hosted from the `MainMenu` state picks its human player, and whether every civ can be a computer. The setup calls are in [front-end/game-setup.md](front-end/game-setup.md). The design that needs this is the [computer slot test](../../design/agents/slot-type.md#computer-slot-test).
 
@@ -25,6 +25,9 @@ How a single-player game hosted from the `MainMenu` state picks its human player
   - Players 1 and 2 each waited as the human player, with their units unmoved, and ended their turn from the UI state.
   - Player 3, with no mark, founded a city and moved on turn 1.
   - The marks read the same after the human player moved through players 1 and 2.
+- **The marks rebuild the hold-back after a reload.** After a save, an exit to the main menu, `SetToDefaults()`, and a load, players 1 and 2 still read `true` in `SentientSystemsCore_UI`, and players 0 and 3 no mark. Confirmed, one reload, 2026-12-21:
+  - The handler was gone, and players 1 and 2 were `SS_COMPUTER`, as [hold-back.md](computer-slots/hold-back.md#what-we-know-now) says.
+  - The handler, added again with the IDs read from the marks, held players 1 and 2 back for two more turns. Player 3 kept moving.
 - **Exit from the tuner.** `Events.ExitToMainMenu()` in `InGame` reached the `MainMenu` state within 1 s, from an unsaved game. Confirmed, two exits, 2026-11-30.
 
 ## Method
@@ -37,7 +40,8 @@ How a single-player game hosted from the `MainMenu` state picks its human player
 6. In `MainMenu`, call `PlayerConfigurations[id]:SetValue("SENTIENT_SYSTEMS_AGENT", true)` for players 1 and 2, and host with auto-start on.
 7. In `SentientSystemsCore_UI`, print each major player's slot status, `IsHuman()`, and mark, and collect the marked IDs.
 8. In `GameCore_Tuner`, add the hold-back handler for player 0 and the marked IDs. End the turn from `SentientSystemsCore_UI` three times. After each, print each player's slot status, `IsTurnActive()`, city count, and unit plots and moves.
-9. Delete the script.
+9. Save with `Network.SaveGame`, exit with `Events.ExitToMainMenu()`, and load with `Network.LoadGame`, as in [game-mode.md](setup-screen/game-mode.md#what-we-know-now). Run steps 7 and 8 again.
+10. Delete the save and the script.
 
 ## Results
 
@@ -56,6 +60,8 @@ Marked agent slots, in a game of the `mvp-gate` preset with 4 civs, on 2026-12-2
 | Player 1's turn, turn 1 | 1 | `SS_COMPUTER` | Player 1 `SS_TAKEN`, units unmoved | `SS_COMPUTER` |
 | Player 2's turn, turn 1 | 2 | `SS_COMPUTER` | Player 2 `SS_TAKEN`, units unmoved | `SS_COMPUTER` |
 | Turn 2 | 0 | `SS_TAKEN` | `SS_COMPUTER`, no cities, units unmoved | 1 city |
+| After the reload, turn 2 | 0 | `SS_TAKEN`, no mark | `SS_COMPUTER`, mark `true`, no handler | `SS_COMPUTER`, no mark |
+| Handler added again, turn 4 | 0 | `SS_TAKEN` | `SS_COMPUTER`, no cities, units unmoved | 1 city, warrior moved on turn 3 |
 
 The slot status values are `SS_OPEN` 0, `SS_COMPUTER` 1, `SS_CLOSED` 2, `SS_TAKEN` 3, and `SS_OBSERVER` 4.
 
