@@ -1,0 +1,44 @@
+# Player marks
+
+Status: open. A player property and a player configuration value, written from the tuner, are confirmed in a running game on Windows, before and after a reload. A modifier and a mark set on the setup screen aren't tested yet.
+
+How the mod can mark one player as an agent, so that `SentientSystemsCore_UI` reads the mark for that player and the mark survives a save and reload. The step that tests it is the [Agent option test](../../roadmap/phase-4/agent-option-test.md).
+
+## Questions
+
+1. Can a modifier attached with `AttachModifierByID` mark a player, and can UI Lua read it?
+2. Does a player parameter set on the setup screen reach `PlayerConfigurations[id]` in game, as the value written from the tuner does?
+
+## What we know now
+
+- **A player property.** `Players[id]:SetProperty(key, 1)` in `GameCore_Tuner` set the value. `Players[id]:GetProperty(key)` read it as the number `1` in `GameCore_Tuner` and in `SentientSystemsCore_UI`, and as `nil` for player 0. Confirmed, 2026-12-20.
+- **UI Lua can't write a property.** `Players[id].SetProperty` is `nil` in `SentientSystemsCore_UI`, so the call failed with `function expected instead of nil`. UI Lua has `GetProperty` only. Confirmed, 2026-12-20.
+- **A player configuration value.** `PlayerConfigurations[id]:SetValue(key, true)` in `SentientSystemsCore_UI` set the value. `GetValue(key)` there read it as the boolean `true`, and as `nil` for player 0. Confirmed, 2026-12-20.
+- **Gameplay Lua can't read a configuration value.** In `GameCore_Tuner`, `PlayerConfigurations[id]` is a table with `GetLeaderTypeName` but no `GetValue` or `SetValue`. Confirmed, 2026-12-20.
+- **Both survive a reload.** After a save, an exit to the main menu, and `GameConfiguration.SetToDefaults()`, `PlayerConfigurations[1]:GetValue(key)` in `MainMenu` read `nil`.
+
+  After `Network.LoadGame` of the save, both states read the property as `1` again, and `SentientSystemsCore_UI` read the configuration value as `true`. Player 0 read `nil` for both. Confirmed, one reload, 2026-12-20.
+
+## Method
+
+1. Start a single-player game with one computer civ, such as the `smoke` preset with `npm run preset -- smoke` from `packages/core/bridge`.
+2. Run Lua through a script under `packages/core/bridge/scripts/` that calls `TunerClient.run`. Pick the first major player in `PlayerManager.GetAliveMajorIDs()` whose `IsHuman()` is false.
+3. In `GameCore_Tuner` and in `SentientSystemsCore_UI`, call `Players[id]:SetProperty` and `PlayerConfigurations[id]:SetValue` inside `pcall`, with a key of each state's own.
+4. In both states, print each key's value and type for that player and for player 0.
+5. Save and reload as in [setup-screen.md](setup-screen.md#method), step 9. Print the values again in both states.
+6. Delete the save and the script.
+
+## Results
+
+Read for the computer player, player 1, in a game with two civs on turn 1:
+
+| Mark | Written in | Read in `GameCore_Tuner` | Read in `SentientSystemsCore_UI` | After the reload |
+| --- | --- | --- | --- | --- |
+| Player property | `GameCore_Tuner` | `1` | `1` | `1` in both |
+| Player property | `SentientSystemsCore_UI` | The write failed | The write failed | No value |
+| Configuration value | `GameCore_Tuner` | The write failed | `nil` | No value |
+| Configuration value | `SentientSystemsCore_UI` | No `GetValue` | `true` | `true` in the UI state |
+
+The reloaded game answered in `SentientSystemsCore_UI` 21 s after the load call.
+
+Date checked: running game on Windows on 2026-12-20.
