@@ -2,7 +2,7 @@
 
 Hold back the native AI for each agent player in a computer slot, so it doesn't move the agent's units and cities. Part of [phase 4](README.md).
 
-The way, and the reload that drops it, are in [findings/lua/computer-slots.md](../../findings/lua/computer-slots.md#what-we-know-now).
+The way, and the reload that drops it, are in [findings/lua/computer-slots/hold-back.md](../../findings/lua/computer-slots/hold-back.md#what-we-know-now).
 
 ## Tasks
 
@@ -15,5 +15,5 @@ An agent player's units and cities change only through the agent's actions, befo
 
 ## Record
 
-- `docs/findings/lua/computer-slots.md`: the five-turn check.
+- `docs/findings/lua/computer-slots/hold-back.md`: the five-turn check.
 - [design/agents/slot-type.md](../../design/agents/slot-type.md): how the native AI is held back.

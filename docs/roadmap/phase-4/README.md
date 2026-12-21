@@ -19,7 +19,7 @@ The `#` column sets the order, and a step's file has no number. A step is one pu
 | # | Step | Covers | Pull request title | Status |
 | --- | --- | --- | --- | --- |
 | 1 | Agent in a computer slot | Holding back the native AI for one civ | `docs: test an agent in a computer slot` | Done. See [done.md](done.md#agent-in-a-computer-slot) |
-| 2 | [Requests for another player](requests-for-another-player.md) | Which requests act for a player who isn't the local player | `docs: test requests for another player` | |
+| 2 | Requests for another player | Which requests act for a player who isn't the local player | `docs: test requests for another player` | Done. See [done.md](done.md#requests-for-another-player) |
 | 3 | [Computer slot turns](computer-slot-turns.md) | When a computer player's turn starts, and whether it can wait for an agent | `docs: test when a computer slot agent plays` | |
 | 4 | [Computer slot diplomacy](computer-slot-diplomacy.md) | What an AI sends a computer player in place of a leader screen | `docs: test diplomacy with a computer slot` | |
 | 5 | [Setup screen game mode](setup-screen-game-mode.md) | Whether a mod adds a game mode to the setup screen with data alone | `docs: test a game mode on the setup screen` | |
@@ -30,7 +30,7 @@ The `#` column sets the order, and a step's file has no number. A step is one pu
 | 10 | [Agent option](agent-option.md) | The **Agent** option in each slot, and the mark saved with the game | `feat(core): add the Agent option to the setup screen` | |
 | 11 | [Agent players from the mark](agent-players-from-mark.md) | The core mod picks agent players from the mark, not the human players | `feat(core): pick agent players from the Agent option` | |
 | 12 | [Native AI held back](native-ai-held-back.md) | No native AI for an agent player in a computer slot | `feat(core): hold back the native AI for agent players` | |
-| 13 | [Actions for any player](actions-for-any-player.md) | Requests that act for an agent player who isn't the local player | `feat(core): act for agent players in computer slots` | |
+| 13 | [Actions for the playing player](actions-for-playing-player.md) | Every action refuses for a player who isn't the one playing | `fix(core): refuse actions for players who aren't playing` | |
 | 14 | [Agent turns in a computer slot](agent-turns-in-computer-slot.md) | The agent plays a computer slot's turn before the turn ends, and metrics once per game turn | `feat(core): play agent turns in computer slots` | |
 | 15 | [Diplomacy by slot](diplomacy-by-slot.md) | What an agent gets from an AI, the same in a computer slot and a human slot | `feat(core): give agents what the native AI gets in diplomacy` | |
 | 16 | [Game over for every agent](game-over-for-every-agent.md) | Game over once every agent player in the game is defeated | `fix(core): end the run only when every agent player is defeated` | |
@@ -52,11 +52,11 @@ These steps depend on others:
 - The setup screen game mode, the **Agent** option test, and the front-end screen hook need no other step, so they can run beside the computer slot tests. The game hosted by the bridge needs an agent in a computer slot and the **Agent** option test.
 - Choosing the game mode needs every test before it. Every build step after it follows its choices.
 - The **Agent** option needs the chosen game mode, and agent players from the mark follow it.
-- The native AI held back and actions for any player need agent players from the mark. Agent turns in a computer slot need both, and diplomacy by slot needs agent players from the mark.
-- Actions for any player are checked with tests and direct calls. Agent turns in a computer slot check a full turn through the MCP tools, because an agent in a computer slot gets no turn before that step.
+- The native AI held back needs agent players from the mark. Actions for the playing player need no build step. Agent turns in a computer slot need both, and diplomacy by slot needs agent players from the mark.
+- Actions for the playing player are checked with tests and direct calls from the tuner. Agent turns in a computer slot check a full turn through the MCP tools, because an agent in a computer slot gets no turn before that step.
 - Game over for every agent needs agent players from the mark, because the chosen game mode decides which side owns the rule.
 - Checkpoint IDs need the saved game property and agent turns in a computer slot, because the ID is written when an agent turn ends. Memory snapshots follow them. The checkpoint ID in metrics needs checkpoint IDs and the metrics written once per game turn.
-- The cover card needs agent turns in a computer slot, and the bridge window in the game for its status line. The fog of war check needs actions for any player and agent turns in a computer slot.
+- The cover card needs agent turns in a computer slot, and the bridge window in the game for its status line. The fog of war check needs actions for the playing player and agent turns in a computer slot.
 - The logs command and the state ordered for the cache need no other step, so they can run beside any step.
 - The gate needs every step before it.
 

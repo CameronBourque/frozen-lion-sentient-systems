@@ -1,8 +1,10 @@
-# Computer slots
+# Holding back the native AI
 
 Status: open. Moving the human player to each held-back computer player at its turn start held the native AI back for two players, before and after a reload, in a running game on Windows. Why some units still move when a held-back turn ends is a guess.
 
-Whether the native AI can be held back for one computer player, so an agent can play that civ in a single-player game where the tuner stays open. This is question 1 of the [computer slot test](../../design/agents/slot-type.md#computer-slot-test). Which slots are human after a host and after an autoplay is in [lua/slots.md](slots.md).
+Whether the native AI can be held back for one computer player, so an agent can play that civ in a single-player game where the tuner stays open. This is question 1 of the [computer slot test](../../../design/agents/slot-type.md#computer-slot-test). Part of [computer slots](README.md).
+
+Which slots are human after a host and after an autoplay is in [lua/slots.md](../slots.md).
 
 ## Questions
 

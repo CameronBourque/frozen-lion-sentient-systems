@@ -4,6 +4,8 @@ Give an agent only what a native AI gets from another AI, in a computer slot and
 
 No leader screen opens between two AIs or two humans. What an AI gets comes from [computer-slot-diplomacy.md](computer-slot-diplomacy.md). The session handling is in [turn-actions.md](../phase-1/done/turn-actions.md#diplomacy-sessions).
 
+The core mod tells an AI from a human with `IsHuman()`, which changes each turn for a held-back player. See [requests.md](../../findings/lua/computer-slots/requests.md#what-assumes-the-local-player).
+
 ## Tasks
 
 1. **Computer slot.** For an agent in a computer slot, remove the diplomacy session state, the closing of goodbye sessions, and their messages. Commit: `feat(core): skip leader screens for computer slot agents`.
