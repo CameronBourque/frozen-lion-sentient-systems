@@ -2,7 +2,7 @@
 
 Status: confirmed. A mod's player parameter in the setup logic, with no control on the screen, is confirmed in a running game on Windows. The player-type dropdown is confirmed from game files and the setup database.
 
-Whether a mod can add an option to each player slot on the setup screen with data alone, and whether data can add a choice to a slot's player-type dropdown. See the [setup screen findings](README.md). The step that tested it is in [phase 4's done steps](../../../roadmap/phase-4/done.md#agent-option-test).
+Whether a mod can add an option to each player slot on the setup screen with data alone, and whether data can add a choice to a slot's player-type dropdown. See the [setup screen findings](README.md). The step that tested it is in [phase 4's done steps](../../../roadmap/phase-4/done/setup.md#agent-option-test).
 
 ## Questions
 

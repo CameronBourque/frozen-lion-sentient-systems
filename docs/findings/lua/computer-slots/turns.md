@@ -29,6 +29,9 @@ None open.
 - **Which turn events fire.** In `SentientSystemsCore_UI`, `Events.LocalPlayerTurnEnd` fired at the end of player 0's turn and of player 1's turn. `Events.TurnBegin` fired before player 0's `PlayerTurnActivated`, and `Events.TurnEnd` after player 63's `PlayerTurnDeactivated`. Confirmed, 2026-12-20:
   - `Events.LocalPlayerTurnBegin` didn't fire for either player, though [popups.md](../../actions/popups.md) saw it once after a lock.
   - `GameEvents.PlayerTurnEnded` exists in `GameCore_Tuner` and didn't fire.
+- **The leader screen's buttons stay off on player 0's turn.** `DiplomacyActionView.lua` turns off its buttons while its `g_bIsLocalPlayerTurn` is false. `LocalPlayerTurnEnd` sets it false, and only `LocalPlayerTurnBegin` sets it true. Confirmed in a game with Gathering Storm, 2026-12-21:
+  - On player 0's turn 97, after held-back players 1 and 2 played turn 96, `g_bIsLocalPlayerTurn` read `false` in the `DiplomacyActionView` state, and the leader screen's buttons didn't respond.
+  - `Events.LocalPlayerTurnBegin()` fired from `SentientSystemsCore_UI` set it to `true`. In one run, the buttons of player 2's leader screen then showed enabled. In another, with only player 2 held back, they still didn't respond.
 - **`os.clock()` counts whole seconds.** In both states, its value changed only in steps of 1. The times below come from the probe, when each line reached it. Confirmed, 2026-12-20.
 
 ## Method
@@ -65,4 +68,4 @@ On turn 5, player 0's warrior was at (25,21) with 2 moves, and the move was to (
 | --- | --- | --- |
 | `SentientSystems_MoveUnit(0, 131073, 26, 21)` | Failed: `The game won't start that move.` The warrior stayed at (25,21) with 2 moves | Moved to (26,21), with 1 move left |
 
-Date checked: running game on Windows on 2026-12-20.
+Date checked: running game on Windows on 2026-12-20, and the leader screen's flag on 2026-12-21.

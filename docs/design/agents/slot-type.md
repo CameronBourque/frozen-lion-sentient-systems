@@ -37,6 +37,9 @@ Before [phase 4](../../roadmap/phase-4/README.md), a test puts an agent in a com
    An AI that plays while the agent's player is the human player opens a leader screen at once, and one that plays earlier in the round opens a session that waits for the agent's turn. See [findings/actions/diplomacy/computer-slot-requests.md](../../findings/actions/diplomacy/computer-slot-requests.md).
 
    Two AIs open no sessions with each other. See [findings/actions/diplomacy/between-ais.md](../../findings/actions/diplomacy/between-ais.md).
+6. Who answers a deal sent to a held-back player, or to you? A deal sent on the receiver's turn waits for the receiver, who accepts or refuses it with no AI. That deal opens no screen.
+
+   Outside the receiver's turn, its native AI answered some deals at once, and one deal got no answer and left its session stuck open. See [findings/actions/diplomacy/between-held-back-players.md](../../findings/actions/diplomacy/between-held-back-players.md).
 
 An agent gets the same bonuses in a human slot and a computer slot. Difficulty bonuses are data.
 

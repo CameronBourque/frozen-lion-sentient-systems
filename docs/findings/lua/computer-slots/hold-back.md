@@ -14,6 +14,8 @@ Which slots are human after a host and after an autoplay is in [lua/slots.md](..
 2. What loads from a save made while a held-back player is the human player, such as an autosave?
 3. Why did the game freeze at player 0's turn start on turn 109 of the third game? The freeze came after the handler gave player 0 the human player back, and before the next tuner request ran. See the results.
 
+   Each freeze in the third and fourth games held back player 1, Poundmaker. The first and second games held back other players and didn't freeze. In the fourth game, opening a leader screen after the switches froze or crashed the game.
+
 ## What we know now
 
 - **One human player, and it can move.** The native AI plays every player that isn't the human player. `PlayerManager.SetLocalPlayerAndObserver(id)` in `GameCore_Tuner` makes that player the human player right away. The old one becomes a computer player. Confirmed, 2026-12-20:
@@ -98,4 +100,20 @@ The third game was on turn 106, with player 0 as the human player, Ambiorix, and
 | 106 to 108 | Waited as the human player on each turn. Accepted a deal from player 5 and an embassy from player 6 | 9 `UnitFlagManager.lua` errors, one before each turn start of player 0 and player 1 |
 | 109 | None | `Lua.log` ended with player 0's `PlayerTurnActivated` on turn 109. The next status request never began, the tuner stopped replying, and the game froze |
 
-Date checked: running game on Windows on 2026-12-20, and the game files on 2026-12-20.
+The fourth game was the third game's save on turn 96, during the [deals test](../../actions/diplomacy/between-held-back-players.md). Each run loaded the save again. Player 0 opened leader screens by hand on turn 97, after one round of switches.
+
+The core mod closes a leader screen that player 0 opens with no session, because it counts every human player as an agent player. Runs marked "closing off" replaced `SentientSystems_ClosePopups` with an empty function first.
+
+| Run | Held back | Before the click | Click | Result |
+| --- | --- | --- | --- | --- |
+| 1 | Players 1 and 2 | A deal from player 1 waited in an open session. `Events.DiplomacyStatement` and `LocalPlayerTurnBegin` fired from Lua | Player 1's leader screen | The game froze |
+| 2 | Players 1 and 2 | `LocalPlayerTurnBegin` fired from Lua. No session open | Player 2's leader screen, then player 1's | Player 2's opened, and its buttons showed enabled. Player 1's froze the game |
+| 3 | None | Nothing | Player 1's leader screen | It opened, and the core mod closed it at once |
+| 3 | None | Closing off | Player 1's leader screen | It opened, and a deal proposed through it worked |
+| 4 | Players 1 and 2 | Closing off, and the deal from run 3 | None | `Lua.log` ended at `AGENT_TURN 1 96`, after the `UnitFlagManager.lua` error, and the game froze |
+| 5 | Player 2 | Closing off. `LocalPlayerTurnBegin` fired from Lua | Player 2's leader screen | It opened, and its buttons didn't respond |
+| 5 | Player 2 | The same, and a deal from player 0 waited in an open session with player 2 | Player 2's leader screen | The game crashed |
+
+`Lua.log` was empty while the game hung, and the runs that froze were not read after a restart.
+
+Date checked: running game on Windows on 2026-12-20 and 2026-12-21, and the game files on 2026-12-20.

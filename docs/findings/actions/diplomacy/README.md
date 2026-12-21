@@ -10,4 +10,5 @@ The game calls that answer deals and leader screens, declare war, and propose pe
 | [first-meetings.md](first-meetings.md) | The sessions an AI opens when it and the player first meet, and how a second meeting waits behind the first |
 | [war-and-peace.md](war-and-peace.md) | The game calls that declare war and propose peace, and the leader screen they leave open |
 | [computer-slot-requests.md](computer-slot-requests.md) | How an AI's request reaches a held-back computer player, and how that player answers it |
+| [between-held-back-players.md](between-held-back-players.md) | Who answers a deal sent to a held-back player, and how a deal sent on the receiver's turn waits for it |
 | [between-ais.md](between-ais.md) | Whether two AIs open diplomacy sessions with each other, and what a Lua state can see of them |

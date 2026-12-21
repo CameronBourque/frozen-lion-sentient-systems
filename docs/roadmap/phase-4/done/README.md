@@ -1,0 +1,8 @@
+# Phase 4: done steps
+
+The steps of [phase 4](../README.md) that are done, each with the pull request it merged in, what it delivered, and where its results live. The step table's `#` column sets their order. A file holds each kind of step.
+
+| File | Steps |
+| --- | --- |
+| [computer-slots.md](computer-slots.md) | An agent in a computer slot, requests for another player, computer slot turns, computer slot diplomacy, and deals between held-back players |
+| [setup.md](setup.md) | The setup screen game mode, the **Agent** option test, the front-end screen hook, and the game hosted by the bridge |
