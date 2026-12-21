@@ -6,7 +6,7 @@ Choose the game mode for you and several agents, and how the **Agent** option is
 
 1. **Game mode.** In [slot-type.md](../../design/agents/slot-type.md#game-modes), fill in the game mode for each mix of players, and add the decision and its reason.
 
-   Weigh a single-player game where the human player moves between people and agents against hotseat through another way into the game's Lua, from the results of [deals between held-back players](deals-between-held-back-players.md) and [two people in single player](two-people-in-single-player.md). Commit: `docs: choose the game mode for you and several agents`.
+   Weigh a single-player game where the human player moves between people and agents against hotseat through another way into the game's Lua, from the results of [deals between held-back players](../../findings/actions/diplomacy/between-held-back-players.md) and [two people in single player](two-people-in-single-player.md). Commit: `docs: choose the game mode for you and several agents`.
 2. **Agent option.** In [slot-type.md](../../design/agents/slot-type.md), say how the **Agent** option is built and where it is set: the setup screen, a screen of the mod's own, or the bridge window. Say which mod holds it. If it isn't core, change the scope in the later steps' titles.
 
    Commit: `docs: choose how the Agent option is built`.

@@ -4,7 +4,7 @@ Status: confirmed. A mod's game parameter and game mode on the setup screen, the
 
 Whether a mod can add a game mode or a game parameter of its own to the setup screen with data alone, and whether in-game Lua can read the choice. See the [setup screen findings](README.md).
 
-A mod's Lua doesn't load in the front end, as [front-end/mod-lua.md](../front-end/mod-lua.md) shows. The step that tested it is in [phase 4's done steps](../../../roadmap/phase-4/done.md#setup-screen-game-mode).
+A mod's Lua doesn't load in the front end, as [front-end/mod-lua.md](../front-end/mod-lua.md) shows. The step that tested it is in [phase 4's done steps](../../../roadmap/phase-4/done/setup.md#setup-screen-game-mode).
 
 ## Questions
 

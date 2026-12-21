@@ -2,7 +2,7 @@
 
 Status: confirmed. A player property, a player configuration value, and a modifier are confirmed in a running game on Windows, before and after a reload. So is a configuration value written in `MainMenu` before the host.
 
-How the mod can mark one player as an agent, so that `SentientSystemsCore_UI` reads the mark for that player and the mark survives a save and reload. See the [setup screen findings](README.md). The step that tested it is in [phase 4's done steps](../../../roadmap/phase-4/done.md#agent-option-test).
+How the mod can mark one player as an agent, so that `SentientSystemsCore_UI` reads the mark for that player and the mark survives a save and reload. See the [setup screen findings](README.md). The step that tested it is in [phase 4's done steps](../../../roadmap/phase-4/done/setup.md#agent-option-test).
 
 ## Questions
 
