@@ -16,5 +16,5 @@ The findings say what a native AI gets from another AI, and how an agent in a co
 ## Record
 
 - [findings/actions/diplomacy/between-ais.md](../../findings/actions/diplomacy/between-ais.md#what-we-know-now): what two AIs open with each other.
-- [findings/actions/diplomacy/ai-requests.md](../../findings/actions/diplomacy/ai-requests.md): add how a request reaches a computer player.
+- [findings/actions/diplomacy/computer-slot-requests.md](../../findings/actions/diplomacy/computer-slot-requests.md): how a request reaches a computer player.
 - [design/core/mod/state.md](../../design/core/mod/state.md): note what the diplomacy section needs for a computer slot.
