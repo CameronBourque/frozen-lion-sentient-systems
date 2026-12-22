@@ -51,3 +51,21 @@ Where the results live:
 - The times, and what can hold a round, are in [findings/tuner/late-turn-ends.md](../../../findings/tuner/late-turn-ends.md).
 - How to turn a single-player save into one with human seats is in [findings/tuner/human-seat-saves.md](../../../findings/tuner/human-seat-saves.md#from-a-single-player-save).
 - The script that ends the agents' turns is in [findings/tuner/human-seats.md](../../../findings/tuner/human-seats.md#method), and the stall risk is in [risks.md](../../../risks.md).
+
+## Deals in human seats
+
+Pull request: docs: test deals between human seats.
+
+It found that you and an agent, and two agents, can send, accept, and refuse deals in human seats.
+
+- **Sending.** You send during your turn. An agent has to be the local player to send, during your turn or after it.
+- **Answering.** Each player answers as the local player, and a deal stays pending into the next turn. You answer from the game's own notification and leader screen.
+- **The native AI.** A switch turns the player it leaves into a computer player, whose native AI accepts deals. Setting the slot back to human before the send stops that.
+- **Your screen.** The leader screen opens during an agent's deals, unless the diplomacy views get an override.
+- **Still open.** The game froze and crashed twice while a leader screen for you was open and an agent was the local player.
+
+Where the results live:
+
+- The deals, the override, and the crashes are in [findings/actions/diplomacy/between-human-seats.md](../../../findings/actions/diplomacy/between-human-seats.md).
+- What setting the slot back does to seats and turns is in [findings/tuner/human-seats.md](../../../findings/tuner/human-seats.md#what-we-know-now).
+- The online account that hosting needs is in [findings/tuner/multiplayer.md](../../../findings/tuner/multiplayer.md#hosted-from-the-tuner-with-two-humans).

@@ -15,5 +15,5 @@ A finding says when in the turn an agent's war and peace act, and where an AI's 
 
 ## Record
 
-- [findings/tuner/human-seats.md](../../findings/tuner/human-seats.md#questions): question 4.
+- [findings/tuner/human-seats.md](../../findings/tuner/human-seats.md#questions): question 3.
 - [findings/actions/diplomacy/computer-slot-requests.md](../../findings/actions/diplomacy/computer-slot-requests.md): how an AI's request reaches a human seat.

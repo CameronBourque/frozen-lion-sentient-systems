@@ -1,6 +1,6 @@
 # Agents in human seats
 
-Status: open. In a game hosted with `SERVER_TYPE_STEAM`, two agents in human seats got orders through the tuner, and ended their turns within about 0.25 s after player 0 ended its own. Late in a game, that took about 14 s. Deals between human seats work in part.
+Status: open. In a game hosted with `SERVER_TYPE_STEAM`, two agents in human seats got orders through the tuner, and ended their turns within about 0.25 s after player 0 ended its own. Late in a game, that took about 14 s. Deals between human seats are in [between-human-seats.md](../actions/diplomacy/between-human-seats.md).
 
 Whether an agent can play a second human seat with no game client, how its turn ends, and which requests act for it. How to host the game is in [multiplayer.md](multiplayer.md#method).
 
@@ -8,10 +8,9 @@ Whether an agent can play a second human seat with no game client, how its turn 
 
 1. What else holds a round when the agents end their turns? The late-game questions are in [late-turn-ends.md](late-turn-ends.md#questions).
 2. Can the agents end their turns while a person still plays? The native AI played player 0 for the time it wasn't the local player.
-3. Can an agent accept a deal with its items? The one accept that went through sent an empty deal.
-4. Does a war declaration act for an agent that is the local player? It returned `ok` and did nothing while player 0 was local.
-5. Do policies, envoys, and World Congress votes act for an agent?
-6. Which parts of player 0's screen change during the switch?
+3. Does a war declaration act for an agent that is the local player? It returned `ok` and did nothing while player 0 was local.
+4. Do policies, envoys, and World Congress votes act for an agent?
+5. Which parts of player 0's screen change during the switch?
 
 ## What we know now
 
@@ -24,11 +23,11 @@ Players 0, 1, and 2 were human, and player 0 was the local player. Confirmed on 
 
   It took 0.20 to 0.27 s for two agents. The next turn began about 1 s later, with every seat human and no unit moved by the native AI. It worked in 8 of 8 rounds that began with every seat human.
 - **A switch makes the player it leaves a computer player.** If that player's turn is still active, the native AI plays it at once. In 0.2 s, it founded player 0's city and moved its warrior.
+- **A slot set back at once keeps the seat.** With `SS_TAKEN` and `Network.BroadcastPlayerInfo` for the player a switch left, sent on `Events.LocalPlayerChanged`, all three seats stayed human and lost no turn in two rounds.
+- **A turn that begins again then holds the round.** Player 2's turn began again after it ended. With its slot human, no native AI finished it, and the round waited for a second end turn.
 - **A lost seat comes back on the next turn.** `SetSlotStatus(SlotStatus.SS_TAKEN)`, then `Network.BroadcastPlayerInfo(id)`, made the seat human from the next turn's start. Without the broadcast, the slot read `SS_TAKEN`, and `IsHuman()` stayed false for 13 turns.
 - **Late in a game, the turn ends pause the game for longer.** The times, and the turns that begin again, are in [late-turn-ends.md](late-turn-ends.md#what-we-know-now).
 - **Switching back at the end of the game turn is too late.** With `GameEvents.OnGameTurnEnded` switching back, the last agent's seat went to the native AI in one round, and stayed local in the next.
-- **A deal from player 0 waits for the agent.** `DealManager.HasPendingDeal` read true for it, and no AI answered. The deal screen opened for player 0, the sender.
-- **A deal from an agent needs a switch.** Sent while player 0 was local, it never became pending. Sent while the agent was local, it did.
 - **An open leader screen blocks the agent's actions.** The core mod refused the purchase and the war until player 0's deal session was closed.
 
 ## Method
