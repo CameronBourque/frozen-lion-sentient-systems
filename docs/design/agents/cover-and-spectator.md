@@ -8,6 +8,14 @@ When a human plays in the game, a full-screen card covers the map during each ag
 
 The agent plays under it through the API. The card is mandatory in that case, because a few seconds of an agent's view show you its unit positions.
 
+When an agent plays a computer slot, the hold-back handler makes it the human player for its turn, and the view follows it: the fog, flags, banners, top panel, and notifications are the agent's.
+
+So the card must cover the whole screen from the switch to the agent until the switch back to you, including the seconds the game pauses at each switch.
+
+The card doesn't fix the Government screen, which keeps the last player's policies after a switch, unlike the rest of the view.
+
+The core mod needs a handler on `Events.LocalPlayerChanged` that refreshes it, or you see the agent's policies on your turn. See [findings/lua/computer-slots/second-person.md](../../findings/lua/computer-slots/second-person.md#what-we-know-now).
+
 ## Spectator mode
 
 Spectator mode is a game setup option. It unlocks only when every player is an agent. When it is on, the agent pauses between actions and the camera pans to each unit before it moves. When it is off, the agent plays at full speed under the cover card.

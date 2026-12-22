@@ -8,7 +8,7 @@ This phase adds games with a human and several agents, the **Agent** option on t
 
 One agent plays the human slot of a single-player game, and the core mod picks the human players as agent players. The game closes the tuner in hotseat, so hotseat can't hold you and an agent. See [findings/tuner/multiplayer.md](../../findings/tuner/multiplayer.md#hotseat).
 
-The steps go in order of importance. They first test an agent in a computer slot, the ways a game of the mod's own could start, deals between held-back players, and a second person in single player.
+The steps go in order of importance. They first test an agent in a computer slot, the ways a game of the mod's own could start, deals between held-back players, a second person in single player, and the human player apart from the view.
 
 Then they choose the game mode. Next they build what the gate needs: two agents in computer slots, then the reload. The steps that no other step needs come last.
 
@@ -29,32 +29,34 @@ The `#` column sets the order, and a step's file has no number. A step is one pu
 | 7 | Front-end screen hook | Whether a replaced front-end screen loads a mod's Lua | `docs: test a front-end screen hook` | Done. See [setup.md](done/setup.md#front-end-screen-hook) |
 | 8 | Game hosted by the bridge | The bridge sets up marked slots and hosts a game, with no setup screen | `docs: test a game hosted by the bridge` | Done. See [setup.md](done/setup.md#game-hosted-by-the-bridge) |
 | 9 | Deals between held-back players | Whether the native AI answers a deal sent to a held-back player, and whether a deal can wait for its receiver's turn | `docs: test deals between held-back players` | Done. See [computer-slots.md](done/computer-slots.md#deals-between-held-back-players) |
-| 10 | [Two people in single player](two-people-in-single-player.md) | Whether the view follows the human player to a second person, and the freeze after a switch | `docs: test two people in a single-player game` | |
-| 11 | [Choose the game mode](choose-game-mode.md) | The game mode, how the **Agent** option is built, and the risks | `docs: choose the game mode for you and several agents` | |
-| 12 | [Agent option](agent-option.md) | The **Agent** option in each slot, and the mark saved with the game | `feat(core): add the Agent option to the setup screen` | |
-| 13 | [Agent players from the mark](agent-players-from-mark.md) | The core mod picks agent players from the mark, not the human players | `feat(core): pick agent players from the Agent option` | |
-| 14 | [Native AI held back](native-ai-held-back.md) | No native AI for an agent player in a computer slot | `feat(core): hold back the native AI for agent players` | |
-| 15 | [Actions for the playing player](actions-for-playing-player.md) | Every action refuses for a player who isn't the one playing | `fix(core): refuse actions for players who aren't playing` | |
-| 16 | [Agent turns in a computer slot](agent-turns-in-computer-slot.md) | The agent plays a computer slot's turn before the turn ends, and metrics once per game turn | `feat(core): play agent turns in computer slots` | |
-| 17 | [Leader screens in a computer slot](computer-slot-leader-screens.md) | Agents told apart from AIs by the mark in diplomacy, and leader screens answered through the MCP tools in a computer slot | `fix(core): tell agents and AIs apart by the mark in diplomacy` | |
-| 18 | [Game over for every agent](game-over-for-every-agent.md) | Game over once every agent player in the game is defeated | `fix(core): end the run only when every agent player is defeated` | |
-| 19 | [Saved game property](saved-game-property.md) | Whether a game property survives a save and reload, for checkpoint IDs | `docs: test game properties in saves` | |
-| 20 | [Checkpoint IDs](checkpoint-ids.md) | The core mod's gameplay script, a new ID after each agent turn, and the ID sent to the bridge | `feat(core): write a checkpoint ID after each agent turn` | |
-| 21 | [Memory snapshots](memory-snapshots.md) | A snapshot for each checkpoint ID, a restore on load, and no stale memory rule | `feat(core): restore agent memory from the save's checkpoint` | |
-| 22 | [Checkpoint ID in metrics](checkpoint-in-metrics.md) | The checkpoint ID on each metrics line | `feat(core): add the checkpoint ID to the metrics line` | |
-| 23 | [Bridge window in the game](in-game-bridge-window.md) | Whether the bridge window's controls could live in a panel in the game | `docs: test bridge controls in the game` | |
-| 24 | [Cover card](cover-card.md) | A card over the map during agent turns while a human plays | `feat(core): cover the map during agent turns` | |
-| 25 | [Fog of war check](fog-of-war-check.md) | Each agent's state holds only what its player can see | `docs: check that agents see only their own fog of war` | |
-| 26 | [Logs command](logs-command.md) | A `logs` command that filters a log file by level, event, and player | `feat(core): filter log files with a logs command` | |
-| 27 | [State ordered for the cache](cache-ordered-state.md) | The parts of the state that rarely change first, and the measured saving | `feat(core): order the state for the prompt cache` | |
-| 28 | [Phase 4 gate](gate.md) | You play against two agents, with a reload to an earlier save | `docs: record the phase 4 gate` | |
-| 29 | [Close out phase 4](close-out.md) | Update the docs, and release core | `docs: close phase 4` | |
+| 10 | Two people in single player | Whether the view follows the human player to a second person, and the freeze after a switch | `docs: test a second person playing a held-back player` | Done. See [computer-slots.md](done/computer-slots.md#two-people-in-single-player) |
+| 11 | [Player apart from the view](player-apart-from-view.md) | Whether the human player can move to an agent while the view stays with you, and the tuner in a hosted game with two humans | `docs: test the player apart from the view` | |
+| 12 | [Choose the game mode](choose-game-mode.md) | The game mode, how the **Agent** option is built, and the risks | `docs: choose the game mode for you and several agents` | |
+| 13 | [Agent option](agent-option.md) | The **Agent** option in each slot, and the mark saved with the game | `feat(core): add the Agent option to the setup screen` | |
+| 14 | [Agent players from the mark](agent-players-from-mark.md) | The core mod picks agent players from the mark, not the human players | `feat(core): pick agent players from the Agent option` | |
+| 15 | [Native AI held back](native-ai-held-back.md) | No native AI for an agent player in a computer slot | `feat(core): hold back the native AI for agent players` | |
+| 16 | [Actions for the playing player](actions-for-playing-player.md) | Every action refuses for a player who isn't the one playing | `fix(core): refuse actions for players who aren't playing` | |
+| 17 | [Agent turns in a computer slot](agent-turns-in-computer-slot.md) | The agent plays a computer slot's turn before the turn ends, and metrics once per game turn | `feat(core): play agent turns in computer slots` | |
+| 18 | [Leader screens in a computer slot](computer-slot-leader-screens.md) | Agents told apart from AIs by the mark in diplomacy, and leader screens answered through the MCP tools in a computer slot | `fix(core): tell agents and AIs apart by the mark in diplomacy` | |
+| 19 | [Game over for every agent](game-over-for-every-agent.md) | Game over once every agent player in the game is defeated | `fix(core): end the run only when every agent player is defeated` | |
+| 20 | [Saved game property](saved-game-property.md) | Whether a game property survives a save and reload, for checkpoint IDs | `docs: test game properties in saves` | |
+| 21 | [Checkpoint IDs](checkpoint-ids.md) | The core mod's gameplay script, a new ID after each agent turn, and the ID sent to the bridge | `feat(core): write a checkpoint ID after each agent turn` | |
+| 22 | [Memory snapshots](memory-snapshots.md) | A snapshot for each checkpoint ID, a restore on load, and no stale memory rule | `feat(core): restore agent memory from the save's checkpoint` | |
+| 23 | [Checkpoint ID in metrics](checkpoint-in-metrics.md) | The checkpoint ID on each metrics line | `feat(core): add the checkpoint ID to the metrics line` | |
+| 24 | [Bridge window in the game](in-game-bridge-window.md) | Whether the bridge window's controls could live in a panel in the game | `docs: test bridge controls in the game` | |
+| 25 | [Cover card](cover-card.md) | A card over the map during agent turns while a human plays | `feat(core): cover the map during agent turns` | |
+| 26 | [Fog of war check](fog-of-war-check.md) | Each agent's state holds only what its player can see | `docs: check that agents see only their own fog of war` | |
+| 27 | [Logs command](logs-command.md) | A `logs` command that filters a log file by level, event, and player | `feat(core): filter log files with a logs command` | |
+| 28 | [State ordered for the cache](cache-ordered-state.md) | The parts of the state that rarely change first, and the measured saving | `feat(core): order the state for the prompt cache` | |
+| 29 | [Phase 4 gate](gate.md) | You play against two agents, with a reload to an earlier save | `docs: record the phase 4 gate` | |
+| 30 | [Close out phase 4](close-out.md) | Update the docs, and release core | `docs: close phase 4` | |
 
 These steps depend on others:
 
 - Requests for another player, computer slot turns, and computer slot diplomacy need an agent in a computer slot, and run with its way of holding back the native AI.
 - The setup screen game mode, the **Agent** option test, and the front-end screen hook need no other step, so they can run beside the computer slot tests. The game hosted by the bridge needs an agent in a computer slot and the **Agent** option test.
 - Deals between held-back players and two people in single player need an agent in a computer slot, and run with its way of holding back the native AI. They need no other step, so they can run beside each other.
+- The player apart from the view needs two people in single player for its late-game save and stall timing.
 - Choosing the game mode needs every test before it. Every build step after it follows its choices.
 - The **Agent** option needs the chosen game mode, and agent players from the mark follow it.
 - The native AI held back needs agent players from the mark. Actions for the playing player need no build step. Agent turns in a computer slot need both. Leader screens in a computer slot need agent players from the mark, and agent turns in a computer slot for the check through the MCP tools.

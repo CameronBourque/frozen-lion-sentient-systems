@@ -8,6 +8,8 @@ Who answers a deal between two held-back players, or between player 0 and a held
 
 1. How can a deal sent on a person's turn show to that person? No screen opens for it, and `Events.DiplomacyStatement` fired from Lua arrives with no values. See the results.
 2. Why did player 2's native AI answer player 1's deals on player 1's turn, but not player 0's deal on player 0's turn? In the second case, player 2 had already played its held-back turn that round, and player 0 was the sender. See the results.
+
+   In a later game, player 0's native AI accepted a gift from held-back player 1 at once, after player 0's turn that round. So a receiver that has played its turn can still answer. See [second-person.md](../../lua/computer-slots/second-person.md#results).
 3. Where does a deal that the native AI never answers go? Its session stayed open, and the game crashed before player 0's turn ended.
 
 ## What we know now
