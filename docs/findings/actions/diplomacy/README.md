@@ -12,4 +12,6 @@ The game calls that answer deals and leader screens, declare war, and propose pe
 | [computer-slot-requests.md](computer-slot-requests.md) | How an AI's request reaches a held-back computer player, and how that player answers it |
 | [between-held-back-players.md](between-held-back-players.md) | Who answers a deal sent to a held-back player, and how a deal sent on the receiver's turn waits for it |
 | [between-human-seats.md](between-human-seats.md) | How a deal between you and an agent in a human seat is sent, accepted, and refused, and when the native AI answers it |
+| [human-seat-wars.md](human-seat-wars.md) | When a war or a peace from an agent in a human seat takes effect, by who the local player is, and who answers the peace |
+| [human-seat-requests.md](human-seat-requests.md) | How an AI's warning or deal reaches an agent in a human seat, and how the agent answers it |
 | [between-ais.md](between-ais.md) | Whether two AIs open diplomacy sessions with each other, and what a Lua state can see of them |

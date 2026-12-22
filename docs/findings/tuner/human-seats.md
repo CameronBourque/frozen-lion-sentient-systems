@@ -1,6 +1,8 @@
 # Agents in human seats
 
-Status: open. In a game hosted with `SERVER_TYPE_STEAM`, two agents in human seats got orders through the tuner, and ended their turns within about 0.25 s after player 0 ended its own. Late in a game, that took about 14 s. Deals between human seats are in [between-human-seats.md](../actions/diplomacy/between-human-seats.md).
+Status: open. In a game hosted with `SERVER_TYPE_STEAM`, two agents in human seats got orders through the tuner, and ended their turns within about 0.25 s after player 0 ended its own. Late in a game, that took about 14 s.
+
+Deals between human seats are in [between-human-seats.md](../actions/diplomacy/between-human-seats.md), an agent's wars and peace in [human-seat-wars.md](../actions/diplomacy/human-seat-wars.md), and AI requests to an agent in [human-seat-requests.md](../actions/diplomacy/human-seat-requests.md).
 
 Whether an agent can play a second human seat with no game client, how its turn ends, and which requests act for it. How to host the game is in [multiplayer.md](multiplayer.md#method).
 
@@ -8,9 +10,8 @@ Whether an agent can play a second human seat with no game client, how its turn 
 
 1. What else holds a round when the agents end their turns? The late-game questions are in [late-turn-ends.md](late-turn-ends.md#questions).
 2. Can the agents end their turns while a person still plays? The native AI played player 0 for the time it wasn't the local player.
-3. Does a war declaration act for an agent that is the local player? It returned `ok` and did nothing while player 0 was local.
-4. Do policies, envoys, and World Congress votes act for an agent?
-5. Which parts of player 0's screen change during the switch?
+3. Do policies, envoys, and World Congress votes act for an agent?
+4. Which parts of player 0's screen change during the switch?
 
 ## What we know now
 
@@ -24,6 +25,11 @@ Players 0, 1, and 2 were human, and player 0 was the local player. Confirmed on 
   It took 0.20 to 0.27 s for two agents. The next turn began about 1 s later, with every seat human and no unit moved by the native AI. It worked in 8 of 8 rounds that began with every seat human.
 - **A switch makes the player it leaves a computer player.** If that player's turn is still active, the native AI plays it at once. In 0.2 s, it founded player 0's city and moved its warrior.
 - **A slot set back at once keeps the seat.** With `SS_TAKEN` and `Network.BroadcastPlayerInfo` for the player a switch left, sent on `Events.LocalPlayerChanged`, all three seats stayed human and lost no turn in two rounds.
+- **The slot can be set back in the switch call itself.** `GameCore_Tuner` has no `SetSlotStatus` and no `Network`, but it can call a UI function shared through `ExposedMembers`. That is the one-call switch in the [method](#method).
+
+  The UI state read `SS_TAKEN` for player 0 about 5 s before `Events.LocalPlayerChanged`. A deal sent to player 0 on that event stayed pending, with no answer from the native AI.
+
+  It switched away from an active turn during player 0's turn five times. Every seat stayed human, and no unit of players 0 and 1 moved.
 - **A turn that begins again then holds the round.** Player 2's turn began again after it ended. With its slot human, no native AI finished it, and the round waited for a second end turn.
 - **A lost seat comes back on the next turn.** `SetSlotStatus(SlotStatus.SS_TAKEN)`, then `Network.BroadcastPlayerInfo(id)`, made the seat human from the next turn's start. Without the broadcast, the slot read `SS_TAKEN`, and `IsHuman()` stayed false for 13 turns.
 - **Late in a game, the turn ends pause the game for longer.** The times, and the turns that begin again, are in [late-turn-ends.md](late-turn-ends.md#what-we-know-now).
@@ -82,6 +88,25 @@ Players 0, 1, and 2 were human, and player 0 was the local player. Confirmed on 
 
 4. Give each agent an order, then end player 0's turn. On the next turn, print each seat's `IsHuman()`, `IsTurnActive()`, and unit plots and moves.
 5. For deals, call `SetHasMet` for each pair in `GameCore_Tuner`, and send them as [between-held-back-players.md](../actions/diplomacy/between-held-back-players.md#method) does. Read `DealManager.HasPendingDeal(to, from)`.
+6. To set the slot back in the switch call, share this from `SentientSystemsCore_UI`:
+
+	```lua
+	ExposedMembers.SSProbeReseat = function(to)
+		for id = 0, 2 do
+			if id ~= to then
+				PlayerConfigurations[id]:SetSlotStatus(SlotStatus.SS_TAKEN)
+				Network.BroadcastPlayerInfo(id)
+			end
+		end
+	end
+	```
+
+	Then switch from `GameCore_Tuner`:
+
+	```lua
+	PlayerManager.SetLocalPlayerAndObserver(1)
+	ExposedMembers.SSProbeReseat(1)
+	```
 
 ## Results
 

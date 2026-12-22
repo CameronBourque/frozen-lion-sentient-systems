@@ -69,3 +69,20 @@ Where the results live:
 - The deals, the override, and the crashes are in [findings/actions/diplomacy/between-human-seats.md](../../../findings/actions/diplomacy/between-human-seats.md).
 - What setting the slot back does to seats and turns is in [findings/tuner/human-seats.md](../../../findings/tuner/human-seats.md#what-we-know-now).
 - The online account that hosting needs is in [findings/tuner/multiplayer.md](../../../findings/tuner/multiplayer.md#hosted-from-the-tuner-with-two-humans).
+
+## War and AI requests in human seats
+
+Pull request: docs: test war and AI requests in human seats.
+
+It found that an agent in a human seat can declare war, make peace, and answer an AI, as the local player.
+
+- **War and peace.** Both act for an agent only while it is the local player, during your turn or after it. With a city-state, both act with no switch.
+- **Who answers a peace.** An AI answers at once. You and another agent get a pending deal, which waits into the next turn.
+- **AI requests.** An AI's warning or deal becomes a notification for the agent, which can open and answer it on that turn or the next. The agent's state doesn't show a waiting warning.
+- **The switch.** The slot of the player a switch leaves can be set back to human in the same call, so its native AI didn't act.
+
+Where the results live:
+
+- War and peace are in [findings/actions/diplomacy/human-seat-wars.md](../../../findings/actions/diplomacy/human-seat-wars.md).
+- The AI requests are in [findings/actions/diplomacy/human-seat-requests.md](../../../findings/actions/diplomacy/human-seat-requests.md).
+- The one-call switch is in [findings/tuner/human-seats.md](../../../findings/tuner/human-seats.md#method).

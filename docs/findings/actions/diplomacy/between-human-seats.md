@@ -7,8 +7,7 @@ How a deal between you and an agent, or between two agents, is sent, accepted, a
 ## Questions
 
 1. Did an open leader screen cause both freezes? In each one, a leader screen for player 0 was open while an agent was the local player.
-2. Why does the notification of a deal sent after your turn leave out the leader's name? It read " has proposed a deal."
-3. Do deals with items other than gold work the same way? Every deal tested was a gift of gold.
+2. Do deals with items other than gold work the same way? Every deal tested was a gift of gold.
 
 ## What we know now
 
@@ -29,6 +28,8 @@ Players 0, 1, and 2 were human, and you were player 0. Confirmed on Windows, 202
 - **A switch sets your slot to `SS_COMPUTER`.** Your native AI then answers a deal sent to you with `AI_ACCEPT_DEAL`, during your turn or after it. `IsHuman()` on the player still read true, and on the player configuration it read false.
 - **Your slot set back before the send makes the deal wait.** After the switch, `SetSlotStatus(SlotStatus.SS_TAKEN)` and `Network.BroadcastPlayerInfo(0)` fired `Events.PlayerInfoChanged` within about 1 s. A deal sent after that event stayed pending, with no answer from the native AI.
 - **The send has to wait for that event.** Sent in the same call as the broadcast, the deal still got `AI_ACCEPT_DEAL`.
+- **The one-call switch needs no wait.** With the switch in [tuner/human-seats.md](../../tuner/human-seats.md#method), a deal sent on `Events.LocalPlayerChanged` stayed pending. Tried once.
+- **The notification can leave out the agent's name.** It read " has proposed a deal." for deals sent during your turn and after it. In a human seat, `PlayerConfigurations[1]:GetPlayerName()` was empty, and for an AI it was the leader's name.
 - **You get a notification, and answer the deal.** `NOTIFICATION_DIPLOMACY_SESSION` said that Poundmaker had proposed a deal, and no screen opened. `ViewPendingDeal(0, 1)` opened the leader screen, and `SentientSystems_RespondToDeal(0, 1, true)` moved the gold.
 - **The deal works by hand too.** A click on the notification opened a second deal, and accepting it on the leader screen made the deal.
 - **The short switch kept your turn.** Your turn stayed active in each one. In the two where they were compared, none of your 195 units moved. The switch back took about 5 s on turn 99.
