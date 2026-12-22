@@ -6,7 +6,7 @@ What the tuner and the core mod can do in hotseat and online games. The advisors
 
 ## Questions
 
-1. Does a game hosted with `SERVER_TYPE_STEAM` load from a save, and run for many turns with the tuner open?
+1. Does a game hosted with `SERVER_TYPE_STEAM` run for many turns with the tuner open?
 2. Can someone else find or join that game when `PRIVATE_GAME` is true?
 3. Do `SERVER_TYPE_CROSSPLAY`, `SERVER_TYPE_FIRAXIS_CLOUD`, and `SERVER_TYPE_STEAM_DEDICATED` keep the tuner open? Crossplay needs an Epic sign-in, and failed with `EOS_InvalidUser` without one.
 
@@ -43,7 +43,7 @@ Two slots were set to `SS_TAKEN` in `MainMenu`, and the game was hosted with `Ne
 - **A switch after player 0's turn ends it.** With player 0's turn over, `SetLocalPlayerAndObserver(1)` left player 0's units alone, and `ACTION_ENDTURN` then ended player 1's turn.
 
   The switch back came 1 s later, after turn 2 had started. The native AI played player 0's turn 2 and founded its city, and then played player 1's turn 3. A faster switch back avoids that, as [human-seats.md](human-seats.md#what-we-know-now) shows.
-- **It saves.** `Network.SaveGame` with `SaveTypes.NETWORK_MULTIPLAYER` wrote the file to `Saves\Multi\`.
+- **It saves.** `Network.SaveGame` with `SaveTypes.NETWORK_MULTIPLAYER` wrote the file to `Saves\Multi\`. How it loads is in [human-seat-saves.md](human-seat-saves.md).
 - **It is the server type of the hidden Pitboss lobby.** `LobbyTypes.lua` in `<game>\Base\Assets\UI\FrontEnd\Multiplayer\` maps the `PITBOSS_INTERNET` and `PITBOSS_LAN` lobbies to it. No menu button opens either one. Confirmed in files.
 - **Its screen stays at "joining".** The game never showed its lobby. `Network.LaunchGame()` in `MainMenu` started the map anyway.
 - **It is an online game.** The game started a game server and connected it to Steam. `GameConfiguration.IsAnyMultiplayer()` was true, so the code that skips a popup or a movie in multiplayer skips it here.

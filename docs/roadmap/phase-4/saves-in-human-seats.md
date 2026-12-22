@@ -2,7 +2,7 @@
 
 Test whether a game with agents in human seats loads from a save with its seats, its marks, and the tuner. Part of [phase 4](README.md).
 
-The phase's gate needs a reload to an earlier save, so this test comes before the others. The game saves to `Saves\Multi\`, and no load of such a save is tested. See [multiplayer.md](../../findings/tuner/multiplayer.md#hosted-from-the-tuner-with-two-humans).
+The phase's gate needs a reload to an earlier save, so this test comes before the others. What a load from the tuner keeps is in [human-seat-saves.md](../../findings/tuner/human-seat-saves.md#what-we-know-now).
 
 ## Tasks
 
@@ -17,4 +17,4 @@ A finding says how to load a game with agents in human seats with the tuner open
 
 ## Record
 
-- [findings/tuner/multiplayer.md](../../findings/tuner/multiplayer.md#questions): question 1.
+- [findings/tuner/human-seat-saves.md](../../findings/tuner/human-seat-saves.md#questions): question 1.
