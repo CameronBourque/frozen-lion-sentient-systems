@@ -1,14 +1,12 @@
 # Your screen with agents in human seats
 
-Status: open. During the round, an agent's completed tech, wonder, and natural wonder opened no popup, added no notification of the agent's, and moved no camera on player 0's screen. The switch that ends the agents' turns is untested.
+Status: confirmed. During the round, an agent's completed tech, wonder, and natural wonder opened no popup, added no notification of the agent's, and moved no camera on player 0's screen.
 
-What you see of an agent in a human seat while you're the local player. How the game is hosted and how the agents' turns end is in [human-seats.md](human-seats.md).
+What you see of an agent in a human seat while you're the local player. What shows while the agents end their turns is in [your-screen-switch.md](your-screen-switch.md). How the game is hosted and how the agents' turns end is in [human-seats.md](human-seats.md).
 
 ## Questions
 
-1. Why did a wonder that player 1 completed force one of player 0's jet fighters to another base? It happened in both runs.
-
-What the switch changes on your screen is question 3 in [human-seats.md](human-seats.md#questions).
+None open.
 
 ## What we know now
 
@@ -22,7 +20,9 @@ Players 0, 1, and 2 were human, and player 0 was the local player for the whole 
 - **Your own popups wait for a click.** In this game, player 0's completed tech and historic moments showed as notifications, and no popup opened by itself.
 - **The two wonder popups never open.** `WonderBuiltPopup.lua` and `NaturalWonderPopup.lua` add no handlers when `GameConfiguration.IsAnyMultiplayer()` is true, for any player. Confirmed in files.
 - **The core mod closes your popups too.** It takes every human player for an agent player, so it closes popups and turns off the tech and civic popups for player 0. With that on, player 0's tech notification opened nothing.
-- **One notification of yours came with an agent's wonder.** As player 1's Hagia Sophia completed at (43,19), player 0 got `NOTIFICATION_AIRCRAFT_FORCED_REBASE` for a jet fighter at (41,23), a tile that player 1 owns.
+- **One notification of yours came with an agent's wonder.** As player 1's Hagia Sophia completed at (43,19), player 0 got `NOTIFICATION_AIRCRAFT_FORCED_REBASE` for a jet fighter at (41,23).
+
+  That tile had no owner before the wonder completed, and was player 1's after it. Player 1 went from 161 tiles to 163. Neither player had open borders with the other, before or after.
 
 ## Method
 

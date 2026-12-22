@@ -4,7 +4,7 @@ What a human sees while agents play. When a human is in the game, a card hides t
 
 ## Cover card
 
-When a human plays in the game, a full-screen card covers the map during each agent turn. It shows text such as "Montezuma is thinking" and one status line.
+When a human plays in the game, a full-screen card covers the screen whenever an agent is the local player. It shows text such as "Montezuma is thinking" and one status line.
 
 The agent plays under it through the API. The card is mandatory in that case, because a few seconds of an agent's view show you its unit positions.
 
@@ -12,9 +12,15 @@ When an agent plays a computer slot, the hold-back handler makes it the human pl
 
 So the card must cover the whole screen from the switch to the agent until the switch back to you, including the seconds the game pauses at each switch.
 
-Your own screen may be able to stay up instead. A second call keeps the fog of war and the minimap with you, and an override keeps the panels, with problems left to solve.
+When agents play human seats, most of their orders act while you're the local player. Nothing of theirs shows on your screen then, so those orders need no card. See [findings/tuner/your-screen.md](../../findings/tuner/your-screen.md#what-we-know-now).
 
-See [findings/lua/computer-slots/own-panels.md](../../findings/lua/computer-slots/own-panels.md#what-we-know-now) and [your screen in human seats](../../roadmap/phase-4/your-screen-in-human-seats.md), which decides whether the card is needed.
+An agent's deal, war, or peace needs a switch to it, as [between-human-seats.md](../../findings/actions/diplomacy/between-human-seats.md#what-we-know-now) and [human-seat-wars.md](../../findings/actions/diplomacy/human-seat-wars.md) say. The card must cover that switch too if it runs during your turn.
+
+At the end of the round, the card goes up when your turn ends, before the first switch, and covers the switches that end the agents' turns. It comes down once your own view is drawn again, which late in a game is about 5 s after the last switch.
+
+Keeping your own screen up can't replace the card. With the fog of war, the panels, and the camera all kept with you, the camera still showed each agent's unit flag for about 0.12 s early in a game.
+
+See [findings/tuner/your-screen-switch.md](../../findings/tuner/your-screen-switch.md#the-fixes).
 
 The card doesn't fix the Government screen, which keeps the last player's policies after a switch, unlike the rest of the view.
 
@@ -36,5 +42,7 @@ See [findings/state/tile-visibility.md](../../findings/state/tile-visibility.md#
 
 | Decision | Reason |
 | --- | --- |
-| Cover card during agent turns when a human plays | An agent's view would show you its positions |
-| Spectator mode only in agent-only games | Same reason |
+| Cover card while an agent is the local player and a human plays | An agent's view would show you its positions |
+| No cover card while agents in human seats act with no switch | Nothing of theirs shows on your screen |
+| A card, not your own screen kept up | The camera still jumps to the agents' land early in a game, and shows their unit flags |
+| Spectator mode only in agent-only games | An agent's view would show you its positions |
