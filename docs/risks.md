@@ -20,7 +20,7 @@ What could go wrong, what it would cost, and the fallback. Open questions that a
 - **Switching the human player stalls late games.** Impact: An agent in a computer slot needs a switch at each of its turns. Late in a game, each switch paused the game for 3 to 6 s, and some stalled it for 9 to 21 minutes. Four scripted runs of the same turns didn't stall. The cause isn't known.
 
   Fallback or mitigation: Test a switch a moment after the turn start. Otherwise games with you and agents use hotseat and its backups above. Tracked in: [switch-stalls.md](findings/lua/computer-slots/switch-stalls.md#what-we-know-now).
-- **The tuner closes in online games.** Impact: Advisors can't read your state through the tuner in an online game. Fallback or mitigation: Advisors start in single player.
+- **The tuner closes in online games.** Impact: Advisors can't read your state through the tuner in a LAN or Internet game. Fallback or mitigation: Advisors start in single player.
 
   The core mod still runs online and its prints reach `Lua.log`, so a read-only channel through the log may work. See [advisors.md](design/advisors.md#open-questions). Backup: a hook DLL. Tracked in: [tuner/multiplayer.md](findings/tuner/multiplayer.md#online).
 - **Game state is large.** Impact: Too much state makes turns slow and expensive. In the MVP gate run the state grew from 13,835 bytes on turn 1 to about 177,000 once the map was revealed, and the tiles were half of it.
