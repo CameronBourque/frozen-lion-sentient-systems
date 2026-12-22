@@ -40,6 +40,7 @@ A single-player save from turn 96, with 12 civs, became a multiplayer save with 
 - **It loads as a hosted game.** After `SetToDefaults(GameModeTypes.INTERNET)`, `Network.LoadGame` with `SaveTypes.SINGLE_PLAYER` and `SERVER_TYPE_STEAM` opened a session. `GameConfiguration.IsAnyMultiplayer()` was true, and the tuner stayed open.
 - **The agents need their seats set once.** Player 0's slot was `SS_TAKEN`, and the other 11 were `SS_COMPUTER`. Setting slots 1 and 2 to `SS_TAKEN` before the launch made both players human in game, on turn 96.
 - **The native AI didn't play them.** On that first turn, every unit of players 0, 1, and 2 had all its moves.
+- **Take every agent's seat before the first launch.** In the multiplayer save, the native AI had already played turn 96 for player 3. Made human after that load, player 3 had no active turn.
 - **The multiplayer save keeps the seats.** `Network.SaveGame` with `SaveTypes.NETWORK_MULTIPLAYER` wrote it to `Saves\Multi\`. It loaded with both seats and marks, with no slot set again. The single-player file didn't change.
 
 ## Method
