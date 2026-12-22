@@ -2,7 +2,7 @@
 
 Status: open. In a game hosted with `SERVER_TYPE_STEAM`, two agents in human seats got orders through the tuner, and ended their turns within about 0.25 s after player 0 ended its own. Late in a game, that took about 14 s.
 
-Deals between human seats are in [between-human-seats.md](../actions/diplomacy/between-human-seats.md), and an agent's wars in [human-seat-wars.md](../actions/diplomacy/human-seat-wars.md).
+Deals between human seats are in [between-human-seats.md](../actions/diplomacy/between-human-seats.md), an agent's wars and peace in [human-seat-wars.md](../actions/diplomacy/human-seat-wars.md), and AI requests to an agent in [human-seat-requests.md](../actions/diplomacy/human-seat-requests.md).
 
 Whether an agent can play a second human seat with no game client, how its turn ends, and which requests act for it. How to host the game is in [multiplayer.md](multiplayer.md#method).
 
