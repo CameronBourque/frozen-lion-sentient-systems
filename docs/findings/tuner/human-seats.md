@@ -2,7 +2,7 @@
 
 Status: open. In a game hosted with `SERVER_TYPE_STEAM`, two agents in human seats got orders through the tuner, and ended their turns within about 0.25 s after player 0 ended its own. Late in a game, that took about 14 s.
 
-Deals between human seats are in [between-human-seats.md](../actions/diplomacy/between-human-seats.md), an agent's wars and peace in [human-seat-wars.md](../actions/diplomacy/human-seat-wars.md), and AI requests to an agent in [human-seat-requests.md](../actions/diplomacy/human-seat-requests.md).
+Deals between human seats are in [between-human-seats.md](../actions/diplomacy/between-human-seats.md), an agent's wars and peace in [human-seat-wars.md](../actions/diplomacy/human-seat-wars.md), and AI requests to an agent in [human-seat-requests.md](../actions/diplomacy/human-seat-requests.md). An agent's policies and government are in [human-seat-choices.md](../actions/human-seat-choices.md).
 
 Whether an agent can play a second human seat with no game client, how its turn ends, and which requests act for it. How to host the game is in [multiplayer.md](multiplayer.md#method).
 
@@ -10,7 +10,7 @@ Whether an agent can play a second human seat with no game client, how its turn 
 
 1. What else holds a round when the agents end their turns? The late-game questions are in [late-turn-ends.md](late-turn-ends.md#questions).
 2. Can the agents end their turns while a person still plays? The native AI played player 0 for the time it wasn't the local player.
-3. Do policies, envoys, and World Congress votes act for an agent?
+3. Do envoys and World Congress votes act for an agent? See [human-seat-choices.md](../actions/human-seat-choices.md#questions).
 4. Which parts of player 0's screen change during the switch?
 
 ## What we know now

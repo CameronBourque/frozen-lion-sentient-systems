@@ -2,7 +2,7 @@
 
 Test whether an agent in a human seat can set its policies and government, send envoys, and vote in the World Congress. Part of [phase 4](README.md).
 
-Research and production act for an agent while you're the local player. These choices aren't tested. See [human-seats.md](../../findings/tuner/human-seats.md#what-we-know-now).
+Research and production act for an agent while you're the local player. Policies and the government do too, as [human-seat-choices.md](../../findings/actions/human-seat-choices.md) shows. Envoys and votes aren't tested.
 
 ## Tasks
 
@@ -15,4 +15,5 @@ A finding lists each of these choices, and says whether it acts at any time in t
 
 ## Record
 
+- [findings/actions/human-seat-choices.md](../../findings/actions/human-seat-choices.md#questions): each question.
 - [findings/tuner/human-seats.md](../../findings/tuner/human-seats.md#questions): question 3.

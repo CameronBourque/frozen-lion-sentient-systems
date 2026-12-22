@@ -30,6 +30,7 @@ The game calls the action API wraps, with the reasons their checks give. See the
 | [religion.md](religion.md) | The game calls that found a pantheon and a religion and add a belief, and the checks the game doesn't make |
 | [research.md](research.md) | The game calls that set and queue the tech and the civic in research, and the checks the game doesn't make |
 | [policies.md](policies.md) | The game calls that set the policies in every slot, pay the unlock, and change the government, and the checks the game doesn't make |
+| [human-seat-choices.md](human-seat-choices.md) | Which empire choices, such as policies and the government, act for an agent in a human seat, by who the local player is |
 | [diplomacy/](diplomacy/README.md) | The game calls that answer deals and leader screens, declare war, and propose peace, and what AIs open with the player and with each other |
 | [end-turn.md](end-turn.md) | The game call that ends the turn, and how the end-turn blockers interact with it |
 | [end-turn-holds.md](end-turn-holds.md) | What keeps an end turn request from ending the turn: a leader screen and the cinematic popups |
