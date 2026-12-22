@@ -46,6 +46,9 @@ Two slots were set to `SS_TAKEN` in `MainMenu`, and the game was hosted with `Ne
 - **It saves.** `Network.SaveGame` with `SaveTypes.NETWORK_MULTIPLAYER` wrote the file to `Saves\Multi\`. How it loads is in [human-seat-saves.md](human-seat-saves.md).
 - **It is the server type of the hidden Pitboss lobby.** `LobbyTypes.lua` in `<game>\Base\Assets\UI\FrontEnd\Multiplayer\` maps the `PITBOSS_INTERNET` and `PITBOSS_LAN` lobbies to it. No menu button opens either one. Confirmed in files.
 - **Its screen stays at "joining".** The game never showed its lobby. `Network.LaunchGame()` in `MainMenu` started the map anyway.
+- **It needs the 2K account connected.** With the account offline, `Network.IsInternetLobbyServiceAvailable()` was false, and the load failed with "Failed to host game" in `net_connection_debug.log`. Steam was running and signed in.
+
+  After a restart with the account connected, it was true, and the load worked.
 - **It is an online game.** The game started a game server and connected it to Steam. `GameConfiguration.IsAnyMultiplayer()` was true, so the code that skips a popup or a movie in multiplayer skips it here.
 - **`SERVER_TYPE_HOTSEAT`, `SERVER_TYPE_LAN`, and `SERVER_TYPE_INTERNET` close the tuner.** It closed when the game was hosted, before a map loaded. It came back after the lobby was left, with no restart of the game.
 - **`SERVER_TYPE_NONE` keeps one human.** With `GameConfiguration.SetGameMode(GameModeTypes.HOTSEAT)` before the host, `IsHotseat()` was true in the menu. In game it was false, and only player 0 was human.
