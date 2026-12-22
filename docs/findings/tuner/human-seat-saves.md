@@ -1,25 +1,35 @@
 # Saves with agents in human seats
 
-Status: open. A game hosted with `SERVER_TYPE_STEAM` loads from the tuner with the tuner open. The load turns each agent's seat into a computer player, and setting the slot again before the launch gives the seat back.
+Status: confirmed. A game hosted with `SERVER_TYPE_STEAM` loads with its human seats, its marks, and the tuner, when the game mode is `INTERNET` before the load. After single-player defaults, the load turns each agent into a computer player.
 
-How to load a game with agents in human seats, and what of the seats and marks the load keeps. How to host the game is in [multiplayer.md](multiplayer.md#method), and how the agents' turns end is in [human-seats.md](human-seats.md).
+How to load a game with agents in human seats, from the tuner and from the game's own load screen. How to host the game is in [multiplayer.md](multiplayer.md#method), and how the agents' turns end is in [human-seats.md](human-seats.md).
 
 ## Questions
 
-1. Does the save load from the game's own load screen with the seats, the marks, and the tuner?
+None open.
 
 ## What we know now
 
 Confirmed on Windows, 2026-12-22:
 
-- **The tuner stays open.** `Network.LoadGame` in `MainMenu` with `SERVER_TYPE_STEAM` returned true, and the tuner answered in the session, through the load, and in game.
+- **The game mode before the load decides the seats.** After `GameConfiguration.SetToDefaults(GameModeTypes.INTERNET)`, `Network.LoadGame` with `SERVER_TYPE_STEAM` kept each agent's slot at `SS_TAKEN`. After `SetToDefaults()`, which sets single player, both slots were `SS_COMPUTER`.
+- **Lost seats let the native AI play.** Launched with the slots at `SS_COMPUTER`, the game had moved both agents' warriors before you could act. Setting the slots to `SS_TAKEN` again before the launch, with `Network.BroadcastPlayerInfo`, gave the seats back.
+- **The marks survive in both modes.** A player configuration value set in `MainMenu` before the host read `true` for each agent in the session, before the launch, and in game.
+- **The tuner stays open.** It answered in the session, through the load, and in game.
 - **The load stops before the map.** `Network.IsInSession()` turned true, and the map loaded only after `Network.LaunchGame()`, as when the game is hosted.
-- **The load loses the agents' seats.** Every seat was human at the save. In the session after the load, player 0's slot was `SS_TAKEN`, and both agents' slots were `SS_COMPUTER`.
-- **A launch without the seats lets the native AI play.** When you could act, `IsHuman()` was false for both agents, and their warriors had moved and had no moves left.
-- **The marks survive.** A player configuration value set in `MainMenu` before the host read `true` for each agent in the session, before the launch, and in game. It read `nil` in the menu before the load.
-- **Setting the slots before the launch keeps the seats.** For each marked player, the test called `SetSlotStatus(SlotStatus.SS_TAKEN)` and `Network.BroadcastPlayerInfo`. In game, every seat was human and active, and each unit had the plot and moves it had at the save.
-- **The turn end works after the load.** The chain in [human-seats.md](human-seats.md#method) ended the agents' turns for three rounds after each load. Its handlers don't survive the load, so the test added them again.
+- **The turn end works after the load.** The chain in [human-seats.md](human-seats.md#method) ended the agents' turns for three rounds after a load. Its handlers don't survive the load, so the test added them again.
 - **Autosaves load the same way.** With `AutoSaveFrequency` at 1, the game wrote one for each turn to `Saves\Multi\auto\`. `IsAutosave = true` in the load finds them there.
+
+### From the game's load screen
+
+The screen is `LoadGameMenu.lua` in `<game>\Base\Assets\UI\FrontEnd\`. It lists the saves of the current game mode, and loads with the server type that the screen before it set. The test called the functions that the buttons call. Confirmed on Windows, 2026-12-22:
+
+- **The main menu's Load Game doesn't list the save.** `OnLoadSinglePlayer` sets single-player defaults, so the screen lists only `Saves\Single\`. Its folder list is hidden for saves.
+- **The Internet lobby's load closes the tuner.** Its screen lists `Saves\Multi\` and loads with `SERVER_TYPE_INTERNET`. The seats and marks were kept in the staging room, and the tuner came back after `Network.LeaveGame()`.
+- **The load screen works with two values changed.** With `INTERNET` defaults and `LuaEvents.MainMenu_SetLoadGameServerType(ServerType.SERVER_TYPE_STEAM)` before it opened, it listed the save and loaded it with the seats, the marks, and the tuner.
+- **That load needs a launch too.** `MultiplayerJoinRoomComplete` and `MultiplayerJoinGameComplete`, which open the staging room, didn't fire in the 7 s before the launch.
+- **A handler can launch it.** A handler in `MainMenu` called `Network.LaunchGame()` on `Events.FinishedGameplayContentConfigure`, once `Network.IsInSession()` was true. The game reached the map with no tuner call after the click.
+- **The pause menu has no load in multiplayer.** `InGameTopOptionsMenu.lua` hides **Load Game** when the game is multiplayer. From game files, 2026-12-22.
 
 ## Method
 
@@ -29,7 +39,7 @@ Confirmed on Windows, 2026-12-22:
 4. Call `Events.ExitToMainMenu()`. In `MainMenu`, when `Network.IsInSession()` is false, load the save:
 
 	```lua
-	GameConfiguration.SetToDefaults()
+	GameConfiguration.SetToDefaults(GameModeTypes.INTERNET)
 	Network.LoadGame({
 		Name = "<save>", Location = SaveLocations.LOCAL_STORAGE,
 		Type = SaveTypes.NETWORK_MULTIPLAYER, FileType = SaveFileTypes.GAME_STATE,
@@ -37,31 +47,32 @@ Confirmed on Windows, 2026-12-22:
 	}, ServerType.SERVER_TYPE_STEAM)
 	```
 
-5. When `Network.IsInSession()` is true, set the marked slots, then launch:
+5. When `Network.IsInSession()` is true, print each slot's status and mark. Call `Automation.SetAutoStartEnabled(true)`, then `Network.LaunchGame()`.
+6. In `InGame`, print the seats, the marks, and each unit's plot and moves. Add the chain again, and play three more rounds.
+7. To load from the game's screen, run this in `MainMenu` in place of step 4, then pick the save and click **Load Game**:
 
 	```lua
-	for _, id in ipairs(GameConfiguration.GetParticipatingPlayerIDs()) do
-		if PlayerConfigurations[id]:GetValue("SSP_AGENT") == true then
-			PlayerConfigurations[id]:SetSlotStatus(SlotStatus.SS_TAKEN)
-			Network.BroadcastPlayerInfo(id)
-		end
-	end
-	Automation.SetAutoStartEnabled(true)
-	Network.LaunchGame()
+	GameConfiguration.SetToDefaults(GameModeTypes.INTERNET)
+	LuaEvents.MainMenu_SetLoadGameServerType(ServerType.SERVER_TYPE_STEAM)
+	UIManager:QueuePopup(Controls.LoadGameMenu, PopupPriority.Current)
 	```
 
-6. In `InGame`, print the seats, the marks, and each unit's plot and moves. Add the chain again, and play three more rounds.
+8. Delete the saves.
 
 ## Results
 
-Loads of one game with you and two agents:
+Loads of one game with you and two agents, with every seat human at the save:
 
-| Save | Slots set before the launch | Agents' seats in game | Rounds after |
-| --- | --- | --- | --- |
-| Manual, turn 4 | No | Computer players, moved by the native AI | None played |
-| Manual, turn 4 | Yes | Human, marked, and active | 3, every seat human on each next turn |
-| Autosave, turn 6 | Yes | Human, marked, and active | 3, every seat human on each next turn |
+| Loaded from | Mode before the load | Server type | Agents' slots in the session | In game |
+| --- | --- | --- | --- | --- |
+| Tuner, 4 loads | Single player | `SERVER_TYPE_STEAM` | `SS_COMPUTER` | One launched as loaded: computer players. One with the slots set again: human for 3 rounds |
+| Tuner, 2 loads | `INTERNET` | `SERVER_TYPE_STEAM` | `SS_TAKEN` | Not launched |
+| Tuner, autosave | Single player | `SERVER_TYPE_STEAM` | `SS_COMPUTER` | Slots set again: human for 3 rounds |
+| Tuner, autosave | `INTERNET` | `SERVER_TYPE_STEAM` | `SS_TAKEN` | Not launched |
+| Load screen | `INTERNET` | `SERVER_TYPE_STEAM` | `SS_TAKEN` | Human for 3 rounds |
+| Load screen, launched by the handler | `INTERNET` | `SERVER_TYPE_STEAM` | Not read | Human on the first turn |
+| Internet lobby's load screen | `INTERNET` | `SERVER_TYPE_INTERNET` | `SS_TAKEN` | Not launched, tuner closed |
 
 `GAME_READY` came 21 s after the launch in each load.
 
-Date checked: running game on Windows on 2026-12-22.
+Date checked: running game on Windows, and the game files, on 2026-12-22.

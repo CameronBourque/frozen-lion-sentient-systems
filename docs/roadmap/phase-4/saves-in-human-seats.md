@@ -17,4 +17,4 @@ A finding says how to load a game with agents in human seats with the tuner open
 
 ## Record
 
-- [findings/tuner/human-seat-saves.md](../../findings/tuner/human-seat-saves.md#questions): question 1.
+- [findings/tuner/human-seat-saves.md](../../findings/tuner/human-seat-saves.md): the load from the tuner and from the menu.
