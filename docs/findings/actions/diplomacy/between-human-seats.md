@@ -6,9 +6,8 @@ How a deal between you and an agent in a human seat is sent, accepted, and refus
 
 ## Questions
 
-1. Does an agent's deal open and work by hand, from its notification? The test answered it with calls.
-2. Did the open leader screen cause the freeze after the switch during your turn? The later switches ran with it closed and your turn over, and none froze.
-3. Does an agent's refusal of another agent's deal work the same way as its refusal of yours?
+1. Did the open leader screen cause the freeze after the switch during your turn? The later switches ran with it closed and your turn over, and none froze.
+2. Does an agent's refusal of another agent's deal work the same way as its refusal of yours?
 
 ## What we know now
 
@@ -30,6 +29,7 @@ Players 0, 1, and 2 were human, and you were player 0. Confirmed on Windows, 202
 - **Your slot set back before the send makes the deal wait.** After the switch, `SetSlotStatus(SlotStatus.SS_TAKEN)` and `Network.BroadcastPlayerInfo(0)` fired `Events.PlayerInfoChanged` within about 1 s. A deal sent after that event stayed pending, with no answer from the native AI.
 - **The send has to wait for that event.** Sent in the same call as the broadcast, the deal still got `AI_ACCEPT_DEAL`.
 - **You get a notification, and answer the deal.** `NOTIFICATION_DIPLOMACY_SESSION` said that Poundmaker had proposed a deal, and no screen opened. `ViewPendingDeal(0, 1)` opened the leader screen, and `SentientSystems_RespondToDeal(0, 1, true)` moved the gold.
+- **The deal works by hand too.** A click on the notification opened a second deal, and accepting it on the leader screen made the deal.
 - **The short switch kept your turn.** Your turn stayed active in each one. In the two where they were compared, none of your 195 units moved. The switch back took about 5 s on turn 99.
 - **You can refuse a pending deal.** `SentientSystems_RespondToDeal(0, 1, false)` refused a deal from player 1's native AI, after `ViewPendingDeal(0, 1)`.
 
