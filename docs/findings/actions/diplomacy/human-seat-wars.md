@@ -1,16 +1,18 @@
-# Wars from a human seat
+# War and peace from a human seat
 
-Status: open. In a running game with Gathering Storm, an agent in a human seat declared war on an AI, a city-state, another agent, and you while the agent was the local player. While you were the local player, only its war on a city-state acted.
+Status: confirmed. In a running game with Gathering Storm, an agent in a human seat declared war on an AI, a city-state, another agent, and you while the agent was the local player. It proposed peace the same way. While you were the local player, only its war and peace with a city-state acted.
 
-When a war that an agent in a human seat declares takes effect, by who the local player is. How the game is hosted and how the agents' turns end is in [tuner/human-seats.md](../../tuner/human-seats.md), and the game calls are in [war-and-peace.md](war-and-peace.md).
+When a war or a peace from an agent in a human seat takes effect, by who the local player is, and who answers the peace. How the game is hosted and how the agents' turns end is in [tuner/human-seats.md](../../tuner/human-seats.md), and the game calls are in [war-and-peace.md](war-and-peace.md).
 
 ## Questions
 
-1. When does a peace that an agent proposes act, and who answers it?
+None open.
 
 ## What we know now
 
-Players 0, 1, and 2 were human, and you were player 0. No session was open before each declaration. Confirmed on Windows, 2026-12-22.
+Players 0, 1, and 2 were human, and you were player 0. No session was open before each call. Confirmed on Windows, 2026-12-22.
+
+### War
 
 - **A war on a major civ needs the agent as the local player.** While you were the local player, `SentientSystems_DeclareWar` returned `ok` for an AI, an agent, and you, and none of the wars began.
 - **The early close isn't the cause.** The action closes its session at once. A `DECLARE_SURPRISE_WAR` session left open for 3 s, while you were the local player, started no war either.
@@ -21,6 +23,16 @@ Players 0, 1, and 2 were human, and you were player 0. No session was open befor
 - **City-states join in.** When an agent declared war on a major civ, `DiplomacyDeclareWar` fired for some city-states against that agent too.
 - **You get a notification, and no leader screen.** `NOTIFICATION_DIPLOMACY_SESSION` said "has declared war on your civilization.", with the agent's name left out. The diplomacy views had the override in [between-human-seats.md](between-human-seats.md#method).
 
+### Peace
+
+- **Peace with a major civ needs the agent as the local player.** While you were the local player, `SentientSystems_ProposePeace` returned `ok` for an AI, an agent, and you, and no deal was sent.
+- **Peace with a city-state needs no switch.** It began within 3 s while you were the local player.
+- **An AI answers at once.** AI 4 accepted during your turn, and AI 5 refused after it, each within 3 s.
+- **You and another agent answer like any other deal.** The proposal stays pending after its session closes. The receiver calls `DealManager.ViewPendingDeal` as the local player, then `SentientSystems_RespondToDeal`.
+- **It waits past your turn.** Player 2's proposal, sent after your turn ended, was still pending on your next turn.
+- **Accepting ends the war within 3 s.** Refusing leaves it on. When you accepted player 1's peace, three city-states made peace with player 1 too.
+- **The game allows peace 8 turns after the war.** Wars from turns 96 and 97 could end on turn 105, and all of them were still on then.
+
 ## Method
 
 1. Load a save with agents in human seats, as [human-seat-saves.md](../../tuner/human-seat-saves.md#method) says. The agent must have met its targets and be at peace with them.
@@ -30,10 +42,13 @@ Players 0, 1, and 2 were human, and you were player 0. No session was open befor
 5. End player 0's turn, and switch to player 1 with `PlayerManager.SetLocalPlayerAndObserver(1)` in `GameCore_Tuner`. After `Events.PlayerInfoChanged`, wait for 10 `Events.GameCoreEventPublishComplete` events, then repeat the calls.
 6. End the agents' turns, switch back to player 0, and read the wars on the next turn.
 7. During player 0's turn, print each unit's plot and moves. Switch to player 2, declare war, switch back, and print them again.
+8. Play to turn 105 with the chain in [tuner/human-seats.md](../../tuner/human-seats.md#method). Check that `IsDiplomaticActionValid("DIPLOACTION_MAKE_PEACE", other, true)` is true for each war.
+9. Repeat steps 4 to 7 with `SentientSystems_ProposePeace`. Switch with the one-call switch in [tuner/human-seats.md](../../tuner/human-seats.md#method), so that no native AI answers for a player.
+10. For each pending proposal, switch to its receiver. Call `DealManager.ViewPendingDeal(receiver, sender)`, then `SentientSystems_RespondToDeal`.
 
 ## Results
 
-A game with 12 civs, on turns 96 and 97:
+A game with 12 civs. The wars, on turns 96 and 97:
 
 | War | Local player | Your turn | Result |
 | --- | --- | --- | --- |
@@ -49,6 +64,19 @@ A game with 12 civs, on turns 96 and 97:
 | 2 on AI 5 | 2 | Active | `ok`, and at war |
 | 2 on you | 2 | Active | `ok`, and at war |
 
-On turn 96, player 2's turn began again after it ended, and the round waited for a second end turn. [late-turn-ends.md](../../tuner/late-turn-ends.md) covers that.
+The peace proposals, on turns 105 and 106:
+
+| Peace | Local player | Your turn | Result |
+| --- | --- | --- | --- |
+| 1 to AI 4, to agent 2, and to you | 0 | Active | `ok` for each, and nothing pending |
+| 1 to city-state 12 | 0 | Active | At peace |
+| 1 to AI 4 | 1 | Active | `AI_ACCEPT_DEAL`, and at peace |
+| 1 to agent 2 | 1 | Active | Pending. Player 2 accepted it after your turn, and they were at peace |
+| 1 to you | 1 | Active | Pending. You accepted it, and were at peace |
+| 1 to city-state 13 | 1 | Active | At peace |
+| 2 to AI 5 | 2 | Over | `AI_REFUSE_DEAL`, and still at war |
+| 2 to you | 2 | Over | Pending on your next turn. You refused it, and were still at war |
+
+On turn 96, player 2's turn began again after it ended, and on turn 105 player 1's did. Each round waited for a second end turn. [late-turn-ends.md](../../tuner/late-turn-ends.md) covers that.
 
 Date checked: running game on Windows on 2026-12-22.

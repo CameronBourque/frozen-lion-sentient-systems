@@ -2,7 +2,7 @@
 
 Test whether an agent in a human seat can declare war, make peace, and answer an AI. Part of [phase 4](README.md).
 
-An agent's war on a major civ needs the agent as the local player. See [human-seat-wars.md](../../findings/actions/diplomacy/human-seat-wars.md#what-we-know-now).
+An agent's war on a major civ, and its peace with one, need the agent as the local player. See [human-seat-wars.md](../../findings/actions/diplomacy/human-seat-wars.md#what-we-know-now).
 
 ## Tasks
 
