@@ -9,7 +9,6 @@ The core mod's result format is in [design/core/mod/actions/README.md](../../des
 ## Questions
 
 1. Does the game check a vote's Favor itself, or only the screen?
-2. Why does the game take only the costliest item's Favor at the submit, when the screen adds up every item's cost? Is the rest taken when the session ends?
 
 ## What we know now
 
@@ -58,9 +57,9 @@ The Special Session met on the next turn, with the proposal on the floor and the
 
 So one item can't cost more than the player has, and the action's cost reason only comes up for votes on several items.
 
-Right after the submit, the Favor went down by the cost of the costliest item, not the sum. With 10 votes on one resolution and 5 on the other, in either order, it went down by 220, the cost of 10. Confirmed on Windows on 2026-11-11.
+Right after the submit, the Favor went down by the sum of every item's cost. With 10 votes on one resolution and 5 on the other, in either order, it went down by 220: 180 for the 10, and 40 for the 5. Confirmed on Windows on 2026-11-11.
 
-The action checks the sum, as the screen does, so it refuses no votes the game would take for less.
+With 3 votes on each of four items, at 12 each, it went down by 48. Confirmed on Windows on 2026-12-22. The action checks the sum, as the screen does.
 
 The screen's tooltip says that some of the Favor spent on resolutions comes back when the congress doesn't agree with the player's choice. Confirmed in files and on Windows on 2026-11-11.
 

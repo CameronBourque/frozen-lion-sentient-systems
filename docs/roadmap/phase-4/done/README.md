@@ -5,5 +5,5 @@ The steps of [phase 4](../README.md) that are done, each with the pull request i
 | File | Steps |
 | --- | --- |
 | [computer-slots.md](computer-slots.md) | An agent in a computer slot, requests for another player, computer slot turns, computer slot diplomacy, deals between held-back players, and two people in single player |
-| [human-seats.md](human-seats.md) | The player apart from the view, saves in human seats, long games in human seats, deals in human seats, and war and AI requests in human seats |
+| [human-seats.md](human-seats.md) | The player apart from the view, saves in human seats, long games in human seats, deals in human seats, war and AI requests in human seats, and empire choices in human seats |
 | [setup.md](setup.md) | The setup screen game mode, the **Agent** option test, the front-end screen hook, and the game hosted by the bridge |

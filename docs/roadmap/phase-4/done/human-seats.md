@@ -86,3 +86,18 @@ Where the results live:
 - War and peace are in [findings/actions/diplomacy/human-seat-wars.md](../../../findings/actions/diplomacy/human-seat-wars.md).
 - The AI requests are in [findings/actions/diplomacy/human-seat-requests.md](../../../findings/actions/diplomacy/human-seat-requests.md).
 - The one-call switch is in [findings/tuner/human-seats.md](../../../findings/tuner/human-seats.md#method).
+
+## Empire choices in human seats
+
+Pull request: docs: test empire choices in human seats.
+
+It found that policies, the unlock, the government, envoys, and World Congress votes act for an agent at any time in the turn, with no switch.
+
+- **The congress.** A session meets inside the turn, gives every human player an active turn again, and holds the round until each one ends.
+- **Two faults in the vote action.** An agent's vote ended your turn while you were the local player, and a second agent's vote was refused. [Actions for the playing player](../actions-for-playing-player.md) fixes both.
+- **Favor.** The game takes the sum of every item's cost, not the costliest item's.
+
+Where the results live:
+
+- The choices and the session are in [findings/actions/human-seat-choices.md](../../../findings/actions/human-seat-choices.md).
+- The Favor cost is in [findings/actions/world-congress.md](../../../findings/actions/world-congress.md#favor).
