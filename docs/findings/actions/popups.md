@@ -40,7 +40,9 @@ Stopping the camera on that `GameCoreEventPlaybackComplete` freed it, after the 
 
 ### Natural disaster popup
 
-`DLC/Expansion2/UI/Additions/NaturalDisasterPopup.lua` locks with `ExclusivePopupManager:Lock` and fires `LuaEvents.NaturalDisasterPopup_Shown`, as the wonder built popup does. `ShowRandomEvent` checks only that the local player is human, not where the disaster is. Confirmed in files.
+`DLC/Expansion2/UI/Additions/NaturalDisasterPopup.lua` locks with `ExclusivePopupManager:Lock` and fires `LuaEvents.NaturalDisasterPopup_Shown`, as the wonder built popup does. Confirmed in files.
+
+`ShowRandomEvent` opens it only for a human local player who has revealed the disaster's tile and has a city within 6 tiles of it, outside multiplayer. The disaster also needs an `Animation` in `RandomEvent_Presentation`. Confirmed in files on 2026-12-22.
 
 A meteor shower or a comet strike has the `SCENE_EVENT_TRIGGER` sequence type in `RandomEvent_Presentation`. Its popup opens on `Events.RandomEventStarted`, and on `Events.RandomEventOccurred` takes a second lock with `AcquireSequenceLock`.
 
