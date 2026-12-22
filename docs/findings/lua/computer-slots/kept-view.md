@@ -1,6 +1,6 @@
 # A switch that keeps the view
 
-Status: open. The human player can move to a held-back player while the fog of war and the minimap stay with player 0, in a running game on Windows. The panels still follow the human player.
+Status: open. The human player can move to a held-back player while the fog of war and the minimap stay with player 0, in a running game on Windows. The panels still follow the human player, unless they get the override in [own-panels.md](own-panels.md).
 
 Whether the human player can move to an agent while the view stays with you. Part of [computer slots](README.md).
 
