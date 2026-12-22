@@ -22,3 +22,15 @@ Where the results live:
 - The hosting tries are in [findings/tuner/multiplayer.md](../../../findings/tuner/multiplayer.md#hosted-from-the-tuner-with-two-humans).
 - The turn end, the orders, and the deals of an agent in a human seat are in [findings/tuner/human-seats.md](../../../findings/tuner/human-seats.md).
 - What the switch means for the cover card is in [design/agents/cover-and-spectator.md](../../../design/agents/cover-and-spectator.md#cover-card).
+
+## Saves in human seats
+
+Pull request: docs: test saves with agents in human seats.
+
+It found that a game with agents in human seats loads with its seats, its marks, and the tuner, from the tuner and from the game's own load screen.
+
+- **The game mode matters.** The seats stay human when the game mode is `INTERNET` before the load. After single-player defaults, each agent became a computer player.
+- **After a load.** Three rounds ran with every seat human, from a manual save and from an autosave.
+- **The game's menus.** No button in the game loads the save with the tuner open. The load screen does it once the game mode and the server type are set for it.
+
+The results are in [findings/tuner/human-seat-saves.md](../../../findings/tuner/human-seat-saves.md).
