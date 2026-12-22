@@ -2,7 +2,7 @@
 
 Add the **Agent** option to each player slot, and save the mark with the game. Part of [phase 4](README.md).
 
-How the option is built and where it is set comes from [choose-game-mode.md](choose-game-mode.md). The personality and sweat level dropdowns stay in [phase 6](../phase-6/README.md).
+How the option is built and where it is set comes from [plan-build-steps.md](plan-build-steps.md). The personality and sweat level dropdowns stay in [phase 6](../phase-6/README.md).
 
 ## Tasks
 

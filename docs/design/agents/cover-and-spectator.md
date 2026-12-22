@@ -14,7 +14,7 @@ So the card must cover the whole screen from the switch to the agent until the s
 
 Your own screen may be able to stay up instead. A second call keeps the fog of war and the minimap with you, and an override keeps the panels, with problems left to solve.
 
-See [findings/lua/computer-slots/own-panels.md](../../findings/lua/computer-slots/own-panels.md#what-we-know-now) and [your UI during agent turns](../../roadmap/phase-4/your-ui-during-agent-turns.md), which decides whether the card is needed.
+See [findings/lua/computer-slots/own-panels.md](../../findings/lua/computer-slots/own-panels.md#what-we-know-now) and [your screen in human seats](../../roadmap/phase-4/your-screen-in-human-seats.md), which decides whether the card is needed.
 
 The card doesn't fix the Government screen, which keeps the last player's policies after a switch, unlike the rest of the view.
 
