@@ -1,12 +1,12 @@
 # Agents in human seats
 
-Status: open. In a game hosted with `SERVER_TYPE_STEAM`, two agents in human seats got orders through the tuner, and ended their turns with a switch of about 0.25 s after player 0 ended its own. Deals between human seats work in part.
+Status: open. In a game hosted with `SERVER_TYPE_STEAM`, two agents in human seats got orders through the tuner, and ended their turns within about 0.25 s after player 0 ended its own. Late in a game, that took about 14 s. Deals between human seats work in part.
 
 Whether an agent can play a second human seat with no game client, how its turn ends, and which requests act for it. How to host the game is in [multiplayer.md](multiplayer.md#method).
 
 ## Questions
 
-1. Does the turn end stay clean late in a game, with more agents, and how long does each switch pause the game?
+1. What else holds a round when the agents end their turns? The late-game questions are in [late-turn-ends.md](late-turn-ends.md#questions).
 2. Can the agents end their turns while a person still plays? The native AI played player 0 for the time it wasn't the local player.
 3. Can an agent accept a deal with its items? The one accept that went through sent an empty deal.
 4. Does a war declaration act for an agent that is the local player? It returned `ok` and did nothing while player 0 was local.
@@ -25,6 +25,7 @@ Players 0, 1, and 2 were human, and player 0 was the local player. Confirmed on 
   It took 0.20 to 0.27 s for two agents. The next turn began about 1 s later, with every seat human and no unit moved by the native AI. It worked in 8 of 8 rounds that began with every seat human.
 - **A switch makes the player it leaves a computer player.** If that player's turn is still active, the native AI plays it at once. In 0.2 s, it founded player 0's city and moved its warrior.
 - **A lost seat comes back on the next turn.** `SetSlotStatus(SlotStatus.SS_TAKEN)`, then `Network.BroadcastPlayerInfo(id)`, made the seat human from the next turn's start. Without the broadcast, the slot read `SS_TAKEN`, and `IsHuman()` stayed false for 13 turns.
+- **Late in a game, the turn ends pause the game for longer.** The times, and the turns that begin again, are in [late-turn-ends.md](late-turn-ends.md#what-we-know-now).
 - **Switching back at the end of the game turn is too late.** With `GameEvents.OnGameTurnEnded` switching back, the last agent's seat went to the native AI in one round, and stayed local in the next.
 - **A deal from player 0 waits for the agent.** `DealManager.HasPendingDeal` read true for it, and no AI answered. The deal screen opened for player 0, the sender.
 - **A deal from an agent needs a switch.** Sent while player 0 was local, it never became pending. Sent while the agent was local, it did.
@@ -56,6 +57,13 @@ Players 0, 1, and 2 were human, and player 0 was the local player. Confirmed on 
 		if target and id == target then
 			UI.RequestAction(ActionTypes.ACTION_ENDTURN, { REASON = "UserForced" })
 		end
+		-- Goes back to an agent whose turn began again after it ended.
+		if id == 0 and not target and not Players[0]:IsTurnActive() then
+			for agent = 1, 2 do
+				if Players[agent]:IsTurnActive() then table.insert(agents, agent) end
+			end
+			if #agents > 0 then nextSeat() end
+		end
 	end)
 	Events.PlayerTurnDeactivated.Add(function(id)
 		if target and id == target then
@@ -63,6 +71,12 @@ Players 0, 1, and 2 were human, and player 0 was the local player. Confirmed on 
 		elseif id == 0 and not target then
 			agents = { 1, 2 }
 			nextSeat()
+		end
+	end)
+	-- Ends a turn that began again after the switch.
+	Events.PlayerTurnActivated.Add(function(id)
+		if target and id == target then
+			UI.RequestAction(ActionTypes.ACTION_ENDTURN, { REASON = "UserForced" })
 		end
 	end)
 	```

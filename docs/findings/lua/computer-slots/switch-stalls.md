@@ -27,7 +27,7 @@ The native AI was held back the way [hold-back.md](hold-back.md#what-we-know-now
 
 ## Method
 
-Load the turn 96 save of the [hold-back](hold-back.md#results) third and fourth games, with player 0, Ambiorix, as the human player and player 1, Poundmaker, held back.
+Load the turn 96 save of the [hold-back](hold-back.md#results) third and fourth games, with player 0, Ambiorix, as the human player and player 1, Poundmaker, held back. Its file is `test 4o`.
 
 Add the handler in [second-person.md](second-person.md#method), and send `SentientSystems_GetGame` to `SentientSystemsCore_UI` every 2 s. A request that takes more than a second marks a pause, and a request that times out after 10 s marks a stall.
 

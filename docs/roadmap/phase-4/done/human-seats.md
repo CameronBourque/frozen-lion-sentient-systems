@@ -34,3 +34,20 @@ It found that a game with agents in human seats loads with its seats, its marks,
 - **The game's menus.** No button in the game loads the save with the tuner open. The load screen does it once the game mode and the server type are set for it.
 
 The results are in [findings/tuner/human-seat-saves.md](../../../findings/tuner/human-seat-saves.md).
+
+## Long games in human seats
+
+Pull request: docs: test long games with agents in human seats.
+
+It found that agents in human seats keep their seats late in a game, and that ending their turns pauses the game for many seconds each round.
+
+- **The late save.** The single-player turn 96 save loaded with agents in human seats, and saved as a multiplayer save that keeps them.
+- **The pause.** Ending the agents' turns took about 14 s a round for two agents and 23 s for four. With no switch, nothing paused for more than 1 s.
+- **No stall and no lost seat.** No scripted round from turn 96 to turn 110 stalled for minutes or lost a seat to the native AI. The stall risk stays open, because no person played those rounds.
+- **Turns that begin again.** An agent's turn sometimes began again after a switch. A second end turn fixed it, except on turn 110, where the turn had already ended once and the test ended it by hand.
+
+Where the results live:
+
+- The times, and what can hold a round, are in [findings/tuner/late-turn-ends.md](../../../findings/tuner/late-turn-ends.md).
+- How to turn a single-player save into one with human seats is in [findings/tuner/human-seat-saves.md](../../../findings/tuner/human-seat-saves.md#from-a-single-player-save).
+- The script that ends the agents' turns is in [findings/tuner/human-seats.md](../../../findings/tuner/human-seats.md#method), and the stall risk is in [risks.md](../../../risks.md).
