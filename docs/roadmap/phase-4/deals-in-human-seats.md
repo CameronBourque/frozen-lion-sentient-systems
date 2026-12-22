@@ -2,7 +2,7 @@
 
 Test whether an agent in a human seat can send, accept, and refuse a deal, and which of these need the switch. Part of [phase 4](README.md).
 
-An agent can accept and refuse your deal after your turn, and your native AI answers an agent's deal to you. See [between-human-seats.md](../../findings/actions/diplomacy/between-human-seats.md#what-we-know-now).
+An agent can accept and refuse your deal after your turn. An agent's deal waits for you when your slot is set back to human before the send. See [between-human-seats.md](../../findings/actions/diplomacy/between-human-seats.md#what-we-know-now).
 
 ## Tasks
 

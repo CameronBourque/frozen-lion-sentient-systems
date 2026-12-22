@@ -1,12 +1,12 @@
 # Deals between human seats
 
-Status: open. An agent in a human seat accepted and refused a deal from you, after you ended your turn, in a running game with Gathering Storm. No deal from an agent waited for your answer, because your native AI accepted each one that arrived.
+Status: open. In a running game with Gathering Storm, an agent in a human seat accepted and refused a deal from you after your turn, and you accepted a deal from an agent during your turn. An agent's deal waits for you only when your slot is set back to human before the send.
 
 How a deal between you and an agent in a human seat is sent, accepted, and refused, and when in the turn each one acts. How the game is hosted and how the agents' turns end is in [tuner/human-seats.md](../../tuner/human-seats.md).
 
 ## Questions
 
-1. How can an agent offer you a deal that you answer yourself? Each way tried is in the results. One way not tested is that you send the same deal to the agent, once you agree to it, and the agent accepts it.
+1. Does an agent's deal open and work by hand, from its notification? The test answered it with calls.
 2. Did the open leader screen cause the freeze after the switch during your turn? The later switches ran with it closed and your turn over, and none froze.
 3. Does an agent's refusal of another agent's deal work the same way as its refusal of yours?
 
@@ -26,9 +26,12 @@ Players 0, 1, and 2 were human, and you were player 0. Confirmed on Windows, 202
 ### From an agent to you
 
 - **An agent sends only as the local player.** Sent while you were the local player, its deal opened a session with no deal in it, both during your turn and after it.
-- **Your native AI answers for you.** A switch makes the player it leaves a computer player, and that player's native AI answered with `AI_ACCEPT_DEAL`. This happened after your turn, and in a switch during your turn that went straight back to you.
-- **The switch that goes straight back kept your seat.** Your turn stayed active, and none of your 195 units moved. The switch back came 5 s after the switch to the agent.
-- **A deal from a native AI does wait for you.** The game shows it as a "Deal Proposed" notification, `NOTIFICATION_DIPLOMACY_SESSION`, and opens no screen. `ViewPendingDeal(0, 1)` opened the leader screen, and `SentientSystems_RespondToDeal(0, 1, false)` refused the deal.
+- **A switch sets your slot to `SS_COMPUTER`.** Your native AI then answers a deal sent to you with `AI_ACCEPT_DEAL`, during your turn or after it. `IsHuman()` on the player still read true, and on the player configuration it read false.
+- **Your slot set back before the send makes the deal wait.** After the switch, `SetSlotStatus(SlotStatus.SS_TAKEN)` and `Network.BroadcastPlayerInfo(0)` fired `Events.PlayerInfoChanged` within about 1 s. A deal sent after that event stayed pending, with no answer from the native AI.
+- **The send has to wait for that event.** Sent in the same call as the broadcast, the deal still got `AI_ACCEPT_DEAL`.
+- **You get a notification, and answer the deal.** `NOTIFICATION_DIPLOMACY_SESSION` said that Poundmaker had proposed a deal, and no screen opened. `ViewPendingDeal(0, 1)` opened the leader screen, and `SentientSystems_RespondToDeal(0, 1, true)` moved the gold.
+- **The short switch kept your turn.** Your turn stayed active in each one. In the two where they were compared, none of your 195 units moved. The switch back took about 5 s on turn 99.
+- **You can refuse a pending deal.** `SentientSystems_RespondToDeal(0, 1, false)` refused a deal from player 1's native AI, after `ViewPendingDeal(0, 1)`.
 
 ### Between two agents
 
@@ -55,7 +58,11 @@ Players 0, 1, and 2 were human, and you were player 0. Confirmed on Windows, 202
 	```
 
 6. Close every session before you end an agent's turn. After the last agent, switch back to player 0 and set the seats again, as [tuner/human-seats.md](../../tuner/human-seats.md#method) does.
-7. Read who answered each deal in `DiplomacyManager.csv`, and what moved in `DiplomacyDeals.log`. Both are in the game's `Logs` folder.
+7. To send a deal from player 1 to you during your turn, do these steps in `SentientSystemsCore_UI`:
+	1. Switch to player 1. On `Events.LocalPlayerChanged`, set slot 0 to `SS_TAKEN` and call `Network.BroadcastPlayerInfo(0)`.
+	2. After `Events.PlayerInfoChanged` for player 0, wait for 10 `Events.GameCoreEventPublishComplete` events, then send the deal.
+	3. Switch back to player 0, and set all the seats again.
+8. Read who answered each deal in `DiplomacyManager.csv`, and what moved in `DiplomacyDeals.log`. Both are in the game's `Logs` folder.
 
 ## Results
 
@@ -70,6 +77,8 @@ A game with 12 civs, from turn 96 to turn 99. Each deal was a gift of gold from 
 | 1 to 0, 40 gold | 0 | Active, then over | Not pending. An empty session opened both times |
 | 1 to 0, 40 gold, with player 1 a computer player | 0 | Active | Never reached player 0. `HasPendingDeal(1, 0)` was true and `HasPendingDeal(0, 1)` false |
 | 1 to 0, 40 gold, in a switch that went straight back | 1 | Active | `AI_ACCEPT_DEAL` from player 0, and enacted within seconds of the switch back |
+| 1 to 0, 25 gold, with slot 0 set back in the same call as the send | 1 | Active | `AI_ACCEPT_DEAL` from player 0, and enacted |
+| 1 to 0, 35 gold, sent after `PlayerInfoChanged` for slot 0 | 1 | Active | Pending. You accepted it. Your gold went from 13,620 to 13,655, and player 1's from 581 to 546 |
 | 2 to 1, 30 gold, after player 1's turn | 2 | Over | `AI_ACCEPT_DEAL` from player 1 at once |
 | 1 to 2, 30 gold | 1 | Over | Pending. Player 2 accepted it. Player 1's gold went from 487 to 457, and player 2's from 586 to 616 |
 
