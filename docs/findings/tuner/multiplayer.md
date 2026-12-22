@@ -1,14 +1,14 @@
 # Multiplayer
 
-Status: open. Hotseat, LAN, and an Internet game close the tuner on Windows. A game hosted with `SERVER_TYPE_STEAM` from the tuner keeps it open, with two human players. A move sent through the tuner acted for the second one. How its turn ends isn't known.
+Status: open. Hotseat, LAN, and an Internet game close the tuner on Windows. A game hosted with `SERVER_TYPE_STEAM` from the tuner keeps it open, with two human players. Requests sent through the tuner acted for the second one, but only a switch of the human player ended its turn.
 
 What the tuner and the core mod can do in hotseat and online games. The advisors mod needs the tuner in online games. See [design/advisors.md](../../design/advisors.md). Agent players need a way to act in any game that has you and an agent in it. See [design/agents/slot-type.md](../../design/agents/slot-type.md).
 
 ## Questions
 
-1. In a game hosted with `SERVER_TYPE_STEAM`, how does the turn of the second human player end, with no switch of the human player? Its slot has no game client. Does the round go on when player 0 ends its turn, or when a turn timer runs out?
-2. Do the other requests, such as production and research, act for the second human player?
-3. Does that game save, load, and run for many turns with the tuner open?
+1. In a game hosted with `SERVER_TYPE_STEAM`, can the second human player's turn end without the native AI playing either human player on the next turn? One try is to switch back and set both slots to `SS_TAKEN` before the next turn starts.
+2. Do diplomacy, purchases, and policies act for the second human player?
+3. Does that game load from a save, and run for many turns with the tuner open?
 4. Can someone else find or join that game when `PRIVATE_GAME` is true?
 5. Do `SERVER_TYPE_CROSSPLAY`, `SERVER_TYPE_FIRAXIS_CLOUD`, and `SERVER_TYPE_STEAM_DEDICATED` keep the tuner open? Crossplay needs an Epic sign-in, and failed with `EOS_InvalidUser` without one.
 
@@ -35,7 +35,17 @@ Two slots were set to `SS_TAKEN` in `MainMenu`, and the game was hosted with `Ne
   In single player, the game refuses that move for a held-back player, as [requests.md](../lua/computer-slots/requests.md#what-we-know-now) shows.
 - **A switch gives the other player to the native AI.** After `SetLocalPlayerAndObserver(1)`, player 0's slot was `SS_COMPUTER`, and its settler and warrior had been used. After the switch back, the same happened to player 1.
 
-  So the turn ends sent after that switch don't show how the turn ends with two human players.
+- **More requests act for the second human player with no switch.** Confirmed, 2026-12-22:
+  - `UnitManager.RequestOperation` with `FOUND_CITY` founded player 1's city.
+  - `SentientSystems_SetResearch(1, "TECH_MINING")` returned `ok`, and the research was set.
+  - `SentientSystems_SetProduction` returned `ok` for a slinger and a monument. The city's queue wasn't read after it.
+- **The round waits for the second human player.** After player 0 ended its turn, player 1's stayed active for 100 s, until the test ended it.
+- **A turn timer didn't end its turn.** `TURN_TIMER_TYPE` was `TURNTIMER_STANDARD` and `TURN_TIMER_TIME` was 60, both set before the host. Player 1's turn was still active 111 s after it began.
+- **No function ends a named player's turn.** `PlayerManager`, the player objects, and `PlayerOperations` have none in `InGame` or `GameCore_Tuner`. `PlayerConfigurations[1]:SetReady(true)` changed nothing.
+- **A switch after player 0's turn ends it.** With player 0's turn over, `SetLocalPlayerAndObserver(1)` left player 0's units alone, and `ACTION_ENDTURN` then ended player 1's turn.
+
+  The switch back came 1 s later, after turn 2 had started. The native AI played player 0's turn 2 and founded its city, and then played player 1's turn 3.
+- **It saves.** `Network.SaveGame` with `SaveTypes.NETWORK_MULTIPLAYER` wrote the file to `Saves\Multi\`.
 - **Its screen stays at "joining".** The game never showed its lobby. `Network.LaunchGame()` in `MainMenu` started the map anyway.
 - **It is an online game.** The game started a game server and connected it to Steam. `GameConfiguration.IsAnyMultiplayer()` was true, so the code that skips a popup or a movie in multiplayer skips it here.
 - **`SERVER_TYPE_HOTSEAT`, `SERVER_TYPE_LAN`, and `SERVER_TYPE_INTERNET` close the tuner.** It closed when the game was hosted, before a map loaded. It came back after the lobby was left, with no restart of the game.
@@ -95,7 +105,7 @@ Hosted from the tuner on 2026-12-22, with slots 0 and 1 set to `SS_TAKEN`:
 | `SERVER_TYPE_STEAM` | `INTERNET` | Turn 1 | Players 0 and 1 | Open |
 | `SERVER_TYPE_CROSSPLAY` | `CROSSPLAY` | Not hosted, `EOS_InvalidUser` | None | Open in the menu |
 
-Two hosts with `SERVER_TYPE_STEAM` reached turn 1. The moves and switches ran in the second.
+Three hosts with `SERVER_TYPE_STEAM` reached turn 1. The move and its switches ran in the second, and the other requests, the timer, and the save in the third.
 
 The game hosted from the Internet screen:
 
