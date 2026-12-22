@@ -2,7 +2,7 @@
 
 Test whether an agent in a human seat can send, accept, and refuse a deal, and which of these need the switch. Part of [phase 4](README.md).
 
-A deal from you to an agent waits for the agent. A deal from an agent became pending only while the agent was the local player, and no accept moved any gold yet. See [human-seats.md](../../findings/tuner/human-seats.md#what-we-know-now).
+An agent can accept and refuse your deal after your turn, and your native AI answers an agent's deal to you. See [between-human-seats.md](../../findings/actions/diplomacy/between-human-seats.md#what-we-know-now).
 
 ## Tasks
 
@@ -15,5 +15,4 @@ A finding says how a deal between you and an agent, and between two agents, is s
 
 ## Record
 
-- [findings/tuner/human-seats.md](../../findings/tuner/human-seats.md#questions): question 3.
-- [findings/actions/diplomacy/](../../findings/actions/diplomacy/README.md): a new file for deals between human seats, with its index row.
+- [findings/actions/diplomacy/between-human-seats.md](../../findings/actions/diplomacy/between-human-seats.md#questions): question 3, and the screens that open for you.

@@ -15,4 +15,4 @@ A finding lists each of these choices, and says whether it acts at any time in t
 
 ## Record
 
-- [findings/tuner/human-seats.md](../../findings/tuner/human-seats.md#questions): question 5.
+- [findings/tuner/human-seats.md](../../findings/tuner/human-seats.md#questions): question 4.

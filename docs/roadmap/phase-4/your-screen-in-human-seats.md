@@ -17,5 +17,5 @@ A finding lists what you see of an agent during the round and during the switch.
 
 ## Record
 
-- [findings/tuner/human-seats.md](../../findings/tuner/human-seats.md#questions): question 6.
+- [findings/tuner/human-seats.md](../../findings/tuner/human-seats.md#questions): question 5.
 - [design/agents/cover-and-spectator.md](../../design/agents/cover-and-spectator.md#cover-card): whether the cover card is still needed, and when.
