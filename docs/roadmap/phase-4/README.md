@@ -37,7 +37,7 @@ The `#` column sets the order, and a step's file has no number. A step is one pu
 | 11 | Player apart from the view | Whether the human player can move to an agent while the view stays with you, and the tuner in a hosted game with two humans | `docs: test the player apart from the view` | Done. See [human-seats.md](done/human-seats.md#player-apart-from-the-view) |
 | 12 | Saves in human seats | Loading a game with agents in human seats, with the tuner open | `docs: test saves with agents in human seats` | Done. See [human-seats.md](done/human-seats.md#saves-in-human-seats) |
 | 13 | Long games in human seats | The agents' turn end late in a game, and with more agents | `docs: test long games with agents in human seats` | Done. See [human-seats.md](done/human-seats.md#long-games-in-human-seats) |
-| 14 | [Deals in human seats](deals-in-human-seats.md) | Deals between you and an agent, and between two agents | `docs: test deals between human seats` | |
+| 14 | Deals in human seats | Deals between you and an agent, and between two agents | `docs: test deals between human seats` | Done. See [human-seats.md](done/human-seats.md#deals-in-human-seats) |
 | 15 | [War and AI requests in human seats](war-in-human-seats.md) | War and peace from an agent, and where an AI's request to it goes | `docs: test war and AI requests in human seats` | |
 | 16 | [Empire choices in human seats](empire-choices-in-human-seats.md) | Policies, government, envoys, and World Congress votes from an agent's seat | `docs: test empire choices in human seats` | |
 | 17 | [Your screen in human seats](your-screen-in-human-seats.md) | What you see of an agent, and whether the cover card is needed | `docs: test your screen with agents in human seats` | |
