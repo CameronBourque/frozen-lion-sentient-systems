@@ -40,6 +40,11 @@ Before [phase 4](../../roadmap/phase-4/README.md), a test puts an agent in a com
 6. Who answers a deal sent to a held-back player, or to you? A deal sent on the receiver's turn waits for the receiver, who accepts or refuses it with no AI. That deal opens no screen.
 
    Outside the receiver's turn, its native AI answered some deals at once, and one deal got no answer and left its session stuck open. See [findings/actions/diplomacy/between-held-back-players.md](../../findings/actions/diplomacy/between-held-back-players.md).
+7. Can a person play a held-back player, with the view following the human player at each switch? Yes, early in a game.
+
+   The fog, flags, banners, top panel, notifications, and launch bar follow, and each popup opens on its own player's turn. The Government screen and the leader screen need a handler on `Events.LocalPlayerChanged`.
+
+   Late in a game, each switch pauses the game for seconds, and some stall it for minutes, for a reason not yet known. See [findings/lua/computer-slots/second-person.md](../../findings/lua/computer-slots/second-person.md) and [switch-stalls.md](../../findings/lua/computer-slots/switch-stalls.md).
 
 An agent gets the same bonuses in a human slot and a computer slot. Difficulty bonuses are data.
 

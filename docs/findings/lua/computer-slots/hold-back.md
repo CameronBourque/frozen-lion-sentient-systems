@@ -2,7 +2,7 @@
 
 Status: open. Moving the human player to each held-back computer player at its turn start held the native AI back for two players, before and after a reload, in a running game on Windows.
 
-Why some units still move when a held-back turn ends is a guess. In a third game, the game froze at player 0's turn start after three held-back turns, for a reason not yet known.
+Why some units still move when a held-back turn ends is a guess. Late in a game, some switches stall the game for minutes, for a reason not yet known.
 
 Whether the native AI can be held back for one computer player, so an agent can play that civ in a single-player game where the tuner stays open. This is question 1 of the [computer slot test](../../../design/agents/slot-type.md#computer-slot-test). Part of [computer slots](README.md).
 
@@ -12,9 +12,11 @@ Which slots are human after a host and after an autoplay is in [lua/slots.md](..
 
 1. Does a unit keep a move order from an earlier turn, and carry it out when its player's held-back turn ends? While each player held the human player, its units waited with full moves. Some moved one tile after its turn ended. See the results.
 2. What loads from a save made while a held-back player is the human player, such as an autosave?
-3. Why did the game freeze at player 0's turn start on turn 109 of the third game? The freeze came after the handler gave player 0 the human player back, and before the next tuner request ran. See the results.
+3. Why did the game freeze at player 0's turn start on turn 109 of the third game? It was a stall. Late in a game, some switches stall the game for 9 to 21 minutes, and the rest pause it for seconds.
 
-   Each freeze in the third and fourth games held back player 1, Poundmaker. The first and second games held back other players and didn't freeze. In the fourth game, opening a leader screen after the switches froze or crashed the game.
+   With no switch, the same turns don't pause. The stall is outside the UI Lua, and its cause isn't known. See [switch-stalls.md](switch-stalls.md#what-we-know-now).
+
+   In the fourth game, opening a leader screen after the switches froze or crashed the game. In a later game, a handler that refreshes the leader screen at each switch fixed it. See [second-person.md](second-person.md#what-we-know-now).
 
 ## What we know now
 
@@ -28,7 +30,7 @@ Which slots are human after a host and after an autoplay is in [lua/slots.md](..
   - Computer players without the handler kept playing between the held-back players.
 - **Each switch of the human player throws a UI error.** In the third game, `UnitFlagManager.lua:1364: attempt to index a nil value`, from `UpdateIconStack` in `OnUnitVisibilityChanged`, fired before each turn start of player 0 and of player 1.
 
-  The turns went on after each error. Confirmed, 2026-12-20.
+  The turns went on after each error. It also fires with no switch, as [switch-stalls.md](switch-stalls.md#what-we-know-now) shows. Confirmed, 2026-12-20.
 - **A reload drops the handler.** After a load, the handler was `nil`, the held-back players were `SS_COMPUTER`, and the native AI played them again. The same handler, added again after the load, held them back. Confirmed, one load, 2026-12-20.
 - **Turns ran one player at a time.** During player 0's turn, no other player's `IsTurnActive()` was true. Confirmed in a game with 18 civs and 18 city-states, 2026-12-20.
 - **Autoplay returns to a player of its choice.** With `SetTurns(1)`, `SetReturnAsPlayer(1)`, and `SetObserveAsPlayer(1)`, autoplay played one turn for every civ. Then player 1 was the human player, and player 0 was a computer player. Confirmed, 2026-12-20.
@@ -115,5 +117,7 @@ The core mod closes a leader screen that player 0 opens with no session, because
 | 5 | Player 2 | The same, and a deal from player 0 waited in an open session with player 2 | Player 2's leader screen | The game crashed |
 
 `Lua.log` was empty while the game hung, and the runs that froze were not read after a restart.
+
+The fifth game loaded the same save, and stalled at the same point on turn 109, after a natural disaster popup. It answered again after about 9 minutes. See [switch-stalls.md](switch-stalls.md).
 
 Date checked: running game on Windows on 2026-12-20 and 2026-12-21, and the game files on 2026-12-20.
