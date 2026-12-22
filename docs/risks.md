@@ -14,13 +14,13 @@ What could go wrong, what it would cost, and the fallback. Open questions that a
   Commands then fail or run in the wrong state. Fallback or mitigation: The core mod's `GAME_READY` line drops the bridge's state list after each load, so the next command lists the states again.
 
   Each command checks its state with `ContextPtr:GetID()`. On `ERR:Invalid Lua State`, the bridge lists the states again. Tracked in: [lua/state-list.md](findings/lua/state-list.md#state-list-over-a-session).
-- **The tuner closes in hotseat.** Impact: Agents can't act in a hotseat game, so you can't play alongside agents. Fallback or mitigation: Phase 0 and the MVP stay single player.
+- **The tuner closes in hotseat.** Impact: Agents can't act in a hotseat game, so you can't play alongside agents. Fallback or mitigation: Phase 0 and the MVP stay single player. A game hosted with `SERVER_TYPE_STEAM` keeps the tuner open, as [tuner/multiplayer.md](findings/tuner/multiplayer.md#hosted-from-the-tuner-with-two-humans) shows.
 
   A later test puts an agent in a computer slot with the native AI held back. See [slot-type.md](design/agents/slot-type.md#computer-slot-test). Backups: live reload of a UI Lua file for input with `Lua.log` for output, then a hook DLL. Tracked in: [tuner/multiplayer.md](findings/tuner/multiplayer.md#hotseat).
-- **Switching the human player stalls late games.** Impact: An agent in a computer slot needs a switch at each of its turns. Late in a game, each switch paused the game for 3 to 6 s, and some stalled it for 9 to 21 minutes. The cause isn't known.
+- **Switching the human player stalls late games.** Impact: An agent in a computer slot needs a switch at each of its turns. Late in a game, each switch paused the game for 3 to 6 s, and some stalled it for 9 to 21 minutes. Four scripted runs of the same turns didn't stall. The cause isn't known.
 
   Fallback or mitigation: Test a switch a moment after the turn start. Otherwise games with you and agents use hotseat and its backups above. Tracked in: [switch-stalls.md](findings/lua/computer-slots/switch-stalls.md#what-we-know-now).
-- **The tuner closes in online games.** Impact: Advisors can't read your state through the tuner in an online game. Fallback or mitigation: Advisors start in single player.
+- **The tuner closes in online games.** Impact: Advisors can't read your state through the tuner in a LAN or Internet game. Fallback or mitigation: Advisors start in single player.
 
   The core mod still runs online and its prints reach `Lua.log`, so a read-only channel through the log may work. See [advisors.md](design/advisors.md#open-questions). Backup: a hook DLL. Tracked in: [tuner/multiplayer.md](findings/tuner/multiplayer.md#online).
 - **Game state is large.** Impact: Too much state makes turns slow and expensive. In the MVP gate run the state grew from 13,835 bytes on turn 1 to about 177,000 once the map was revealed, and the tiles were half of it.
