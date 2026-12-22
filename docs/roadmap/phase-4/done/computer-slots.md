@@ -88,3 +88,20 @@ Where the results live:
 - The leader screen's turn flag is in [findings/lua/computer-slots/turns.md](../../../findings/lua/computer-slots/turns.md#what-we-know-now).
 - The freezes and the crash are in [findings/lua/computer-slots/hold-back.md](../../../findings/lua/computer-slots/hold-back.md#results).
 - The answer to question 6 of the computer slot test is in [design/agents/slot-type.md](../../../design/agents/slot-type.md#computer-slot-test).
+
+## Two people in single player
+
+Pull request: docs: test a second person playing a held-back player.
+
+It found that the view follows the human player at each switch, and that late in a game some switches stall the game for minutes, for a reason not yet known.
+
+- **The view.** The fog, flags, banners, top panel, notifications, and launch bar follow each switch, and each popup opens on its own player's turn. The Government screen and the leader screen keep the old player until a handler on `Events.LocalPlayerChanged` refreshes them.
+- **Deals.** A gift between the two people went to the receiver's native AI, which accepted it at once.
+- **The freeze.** It was a stall. From the turn 96 save, each switch paused the game for 3 to 6 s, and some stalled it for 9 to 21 minutes. With no switch, the same turns ran with no pause. The `UnitFlagManager.lua` error is a base-game bug and isn't the cause.
+
+Where the results live:
+
+- The view and the deals are in [findings/lua/computer-slots/second-person.md](../../../findings/lua/computer-slots/second-person.md).
+- The stalls are in [findings/lua/computer-slots/switch-stalls.md](../../../findings/lua/computer-slots/switch-stalls.md), and question 3 of [hold-back.md](../../../findings/lua/computer-slots/hold-back.md#questions) links them.
+- The answer to question 7 of the computer slot test is in [design/agents/slot-type.md](../../../design/agents/slot-type.md#computer-slot-test), and what the cover card must hide is in [design/agents/cover-and-spectator.md](../../../design/agents/cover-and-spectator.md#cover-card).
+- The stall risk is in [risks.md](../../../risks.md).
