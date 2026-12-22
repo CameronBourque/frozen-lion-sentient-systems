@@ -2,7 +2,9 @@
 
 Status: confirmed. A game hosted with `SERVER_TYPE_STEAM` loads with its human seats, its marks, and the tuner, when the game mode is `INTERNET` before the load. After single-player defaults, the load turns each agent into a computer player.
 
-How to load a game with agents in human seats, from the tuner and from the game's own load screen. How to host the game is in [multiplayer.md](multiplayer.md#method), and how the agents' turns end is in [human-seats.md](human-seats.md).
+A single-player save can become a game with agents in human seats too.
+
+How to load a game with agents in human seats, from the tuner and from the game's own load screen, and how to turn a single-player save into one. How to host the game is in [multiplayer.md](multiplayer.md#method), and how the agents' turns end is in [human-seats.md](human-seats.md).
 
 ## Questions
 
@@ -31,6 +33,15 @@ The screen is `LoadGameMenu.lua` in `<game>\Base\Assets\UI\FrontEnd\`. It lists 
 - **A handler can launch it.** A handler in `MainMenu` called `Network.LaunchGame()` on `Events.FinishedGameplayContentConfigure`, once `Network.IsInSession()` was true. The game reached the map with no tuner call after the click.
 - **The pause menu has no load in multiplayer.** `InGameTopOptionsMenu.lua` hides **Load Game** when the game is multiplayer. From game files, 2026-12-22.
 
+### From a single-player save
+
+A single-player save from turn 96, with 12 civs, became a multiplayer save with two agents in human seats. Confirmed on Windows, 2026-12-22:
+
+- **It loads as a hosted game.** After `SetToDefaults(GameModeTypes.INTERNET)`, `Network.LoadGame` with `SaveTypes.SINGLE_PLAYER` and `SERVER_TYPE_STEAM` opened a session. `GameConfiguration.IsAnyMultiplayer()` was true, and the tuner stayed open.
+- **The agents need their seats set once.** Player 0's slot was `SS_TAKEN`, and the other 11 were `SS_COMPUTER`. Setting slots 1 and 2 to `SS_TAKEN` before the launch made both players human in game, on turn 96.
+- **The native AI didn't play them.** On that first turn, every unit of players 0, 1, and 2 had all its moves.
+- **The multiplayer save keeps the seats.** `Network.SaveGame` with `SaveTypes.NETWORK_MULTIPLAYER` wrote it to `Saves\Multi\`. It loaded with both seats and marks, with no slot set again. The single-player file didn't change.
+
 ## Method
 
 1. Host a game as [multiplayer.md](multiplayer.md#method) says, with slots 0 to 2 set to `SS_TAKEN`. Before the host, call `PlayerConfigurations[id]:SetValue("SSP_AGENT", true)` for players 1 and 2.
@@ -57,7 +68,17 @@ The screen is `LoadGameMenu.lua` in `<game>\Base\Assets\UI\FrontEnd\`. It lists 
 	UIManager:QueuePopup(Controls.LoadGameMenu, PopupPriority.Current)
 	```
 
-8. Delete the saves.
+8. To convert a single-player save, load it with step 4, with `SaveTypes.SINGLE_PLAYER` as the `Type`. In the session, run this in `MainMenu` before the launch, then save as step 3 says:
+
+	```lua
+	for id = 1, 2 do
+		PlayerConfigurations[id]:SetSlotStatus(SlotStatus.SS_TAKEN)
+		PlayerConfigurations[id]:SetValue("SSP_AGENT", true)
+		Network.BroadcastPlayerInfo(id)
+	end
+	```
+
+9. Delete the saves.
 
 ## Results
 
@@ -71,8 +92,10 @@ Loads of one game with you and two agents, with every seat human at the save:
 | Tuner, autosave | `INTERNET` | `SERVER_TYPE_STEAM` | `SS_TAKEN` | Not launched |
 | Load screen | `INTERNET` | `SERVER_TYPE_STEAM` | `SS_TAKEN` | Human for 3 rounds |
 | Load screen, launched by the handler | `INTERNET` | `SERVER_TYPE_STEAM` | Not read | Human on the first turn |
+| Tuner, single-player save | `INTERNET` | `SERVER_TYPE_STEAM` | `SS_COMPUTER` | Slots set to `SS_TAKEN`: human on the first turn |
+| Tuner, the multiplayer save made from it | `INTERNET` | `SERVER_TYPE_STEAM` | `SS_TAKEN` | Human for 5 rounds |
 | Internet lobby's load screen | `INTERNET` | `SERVER_TYPE_INTERNET` | `SS_TAKEN` | Not launched, tuner closed |
 
-`GAME_READY` came 21 s after the launch in each load.
+`GAME_READY` came 21 s after the launch in each load of the early game. The turn 96 game answered about 50 s after the launch.
 
 Date checked: running game on Windows, and the game files, on 2026-12-22.

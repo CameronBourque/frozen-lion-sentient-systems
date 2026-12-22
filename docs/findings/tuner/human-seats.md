@@ -1,12 +1,12 @@
 # Agents in human seats
 
-Status: open. In a game hosted with `SERVER_TYPE_STEAM`, two agents in human seats got orders through the tuner, and ended their turns with a switch of about 0.25 s after player 0 ended its own. Deals between human seats work in part.
+Status: open. In a game hosted with `SERVER_TYPE_STEAM`, two agents in human seats got orders through the tuner, and ended their turns within about 0.25 s after player 0 ended its own. Late in a game, the switches took about 14 s. Deals between human seats work in part.
 
 Whether an agent can play a second human seat with no game client, how its turn ends, and which requests act for it. How to host the game is in [multiplayer.md](multiplayer.md#method).
 
 ## Questions
 
-1. Does the turn end stay clean late in a game, with more agents, and how long does each switch pause the game?
+1. Does the turn end stay clean over many late rounds, and with more agents? Does the second end turn in the [method](#method) recover a lost one? It hasn't been needed since it was added.
 2. Can the agents end their turns while a person still plays? The native AI played player 0 for the time it wasn't the local player.
 3. Can an agent accept a deal with its items? The one accept that went through sent an empty deal.
 4. Does a war declaration act for an agent that is the local player? It returned `ok` and did nothing while player 0 was local.
@@ -25,6 +25,9 @@ Players 0, 1, and 2 were human, and player 0 was the local player. Confirmed on 
   It took 0.20 to 0.27 s for two agents. The next turn began about 1 s later, with every seat human and no unit moved by the native AI. It worked in 8 of 8 rounds that began with every seat human.
 - **A switch makes the player it leaves a computer player.** If that player's turn is still active, the native AI plays it at once. In 0.2 s, it founded player 0's city and moved its warrior.
 - **A lost seat comes back on the next turn.** `SetSlotStatus(SlotStatus.SS_TAKEN)`, then `Network.BroadcastPlayerInfo(id)`, made the seat human from the next turn's start. Without the broadcast, the slot read `SS_TAKEN`, and `IsHuman()` stayed false for 13 turns.
+- **Late in a game, each switch pauses the game.** On turns 97 to 100 with 12 civs, three switches took about 14 s in total for two agents. The next turn began about 25 s after player 0 ended its own.
+- **An agent's end turn can get lost late in a game.** On turn 96, player 2's turn began again after the switch and the end turn, and stayed active until the test ended it by hand. The same request worked then, with a city's production still not chosen.
+- **The native AI left the seats alone late in a game.** Cities with nothing to build stayed idle, and a finished tech wasn't replaced. 18 of the 22 units that moved with no order were checked, and all were traders.
 - **Switching back at the end of the game turn is too late.** With `GameEvents.OnGameTurnEnded` switching back, the last agent's seat went to the native AI in one round, and stayed local in the next.
 - **A deal from player 0 waits for the agent.** `DealManager.HasPendingDeal` read true for it, and no AI answered. The deal screen opened for player 0, the sender.
 - **A deal from an agent needs a switch.** Sent while player 0 was local, it never became pending. Sent while the agent was local, it did.
@@ -65,6 +68,12 @@ Players 0, 1, and 2 were human, and player 0 was the local player. Confirmed on 
 			nextSeat()
 		end
 	end)
+	-- Ends a turn that began again after the switch.
+	Events.PlayerTurnActivated.Add(function(id)
+		if target and id == target then
+			UI.RequestAction(ActionTypes.ACTION_ENDTURN, { REASON = "UserForced" })
+		end
+	end)
 	```
 
 4. Give each agent an order, then end player 0's turn. On the next turn, print each seat's `IsHuman()`, `IsTurnActive()`, and unit plots and moves.
@@ -81,6 +90,13 @@ Three ways to end the agents' turns, in one game with two agents:
 | The switch back on `OnGameTurnEnded` | 2 | Player 2 a computer player in the first, and still local in the second |
 
 Between the first 2 and the last 6 rounds of the chain, two more rounds started with a seat that the third way had lost. In the second of them, the native AI played players 0 and 1.
+
+The chain in a game with 12 civs and two agents, [made from a single-player save](human-seat-saves.md#from-a-single-player-save):
+
+| Turns | Result |
+| --- | --- |
+| 96 | Player 2's end turn lost, and sent again by hand. Every seat human on turn 97 |
+| 97 to 100 | Every seat human on each next turn, with the second end turn added and not needed |
 
 The requests in the diplomacy game, on turn 1:
 

@@ -7,7 +7,9 @@ The turn end still switches the local player once for each agent. In single play
 ## Tasks
 
 1. **A late save.** Try to load the single-player turn 96 save in [switch-stalls.md](../../findings/lua/computer-slots/switch-stalls.md#method) with `SERVER_TYPE_STEAM` and two agents in human seats. If it doesn't load that way, make a late game with human seats. Commit: `docs: test a late game with agents in human seats`.
-2. **Pauses.** Run 15 rounds with two agents, then 5 with four, with the turn end in [human-seats.md](../../findings/tuner/human-seats.md#method), and a status request every 2 s. Record the pause at each round, any stall, and any city banner wider than the screen. Commit: `docs: time the agents' turn ends late in a game`.
+2. **Pauses.** Load the save from [human-seat-saves.md](../../findings/tuner/human-seat-saves.md#from-a-single-player-save).
+
+   Run 15 rounds with two agents, then 5 with four, with the turn end in [human-seats.md](../../findings/tuner/human-seats.md#method), and a status request every 2 s. Record the pause at each round, any stall, and any city banner wider than the screen. Commit: `docs: time the agents' turn ends late in a game`.
 
 ## Done when
 
