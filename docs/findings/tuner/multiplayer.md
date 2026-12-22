@@ -1,15 +1,16 @@
 # Multiplayer
 
-Status: open. Hotseat, LAN, and an Internet game close the tuner on Windows. A game hosted with `SERVER_TYPE_STEAM` from the tuner keeps it open, with two human players. Whether an agent can play the second one isn't tested.
+Status: open. Hotseat, LAN, and an Internet game close the tuner on Windows. A game hosted with `SERVER_TYPE_STEAM` from the tuner keeps it open, with two human players. A move sent through the tuner acted for the second one. How its turn ends isn't known.
 
 What the tuner and the core mod can do in hotseat and online games. The advisors mod needs the tuner in online games. See [design/advisors.md](../../design/advisors.md). Agent players need a way to act in any game that has you and an agent in it. See [design/agents/slot-type.md](../../design/agents/slot-type.md).
 
 ## Questions
 
-1. In a game hosted with `SERVER_TYPE_STEAM`, can a request act for the second human player, whose slot has no game client? Does its turn end, and does the round go on?
-2. Does that game save, load, and run for many turns with the tuner open?
-3. Can someone else find or join that game when `PRIVATE_GAME` is true?
-4. Do `SERVER_TYPE_CROSSPLAY`, `SERVER_TYPE_FIRAXIS_CLOUD`, and `SERVER_TYPE_STEAM_DEDICATED` keep the tuner open? Crossplay needs an Epic sign-in, and failed with `EOS_InvalidUser` without one.
+1. In a game hosted with `SERVER_TYPE_STEAM`, how does the turn of the second human player end, with no switch of the human player? Its slot has no game client. Does the round go on when player 0 ends its turn, or when a turn timer runs out?
+2. Do the other requests, such as production and research, act for the second human player?
+3. Does that game save, load, and run for many turns with the tuner open?
+4. Can someone else find or join that game when `PRIVATE_GAME` is true?
+5. Do `SERVER_TYPE_CROSSPLAY`, `SERVER_TYPE_FIRAXIS_CLOUD`, and `SERVER_TYPE_STEAM_DEDICATED` keep the tuner open? Crossplay needs an Epic sign-in, and failed with `EOS_InvalidUser` without one.
 
 ## What we know now
 
@@ -29,6 +30,12 @@ Two slots were set to `SS_TAKEN` in `MainMenu`, and the game was hosted with `Ne
 
 - **`SERVER_TYPE_STEAM` keeps the tuner open.** The tuner answered in the session, through the load, and in game on turn 1. `Players[0]:IsHuman()` and `Players[1]:IsHuman()` were both true, and `Game.GetLocalPlayer()` was 0.
 - **Both turns were active at once.** `IsTurnActive()` was true for players 0 and 1 on turn 1, and false for the two AI players. In hotseat, the humans play one at a time.
+- **A move acts for the second human player with no switch.** While `Game.GetLocalPlayer()` was 0, `UnitManager.RequestOperation` with `MOVE_TO` in `InGame` moved player 1's unit from (32,26) to (32,27).
+
+  In single player, the game refuses that move for a held-back player, as [requests.md](../lua/computer-slots/requests.md#what-we-know-now) shows.
+- **A switch gives the other player to the native AI.** After `SetLocalPlayerAndObserver(1)`, player 0's slot was `SS_COMPUTER`, and its settler and warrior had been used. After the switch back, the same happened to player 1.
+
+  So the turn ends sent after that switch don't show how the turn ends with two human players.
 - **Its screen stays at "joining".** The game never showed its lobby. `Network.LaunchGame()` in `MainMenu` started the map anyway.
 - **It is an online game.** The game started a game server and connected it to Steam. `GameConfiguration.IsAnyMultiplayer()` was true, so the code that skips a popup or a movie in multiplayer skips it here.
 - **`SERVER_TYPE_HOTSEAT`, `SERVER_TYPE_LAN`, and `SERVER_TYPE_INTERNET` close the tuner.** It closed when the game was hosted, before a map loaded. It came back after the lobby was left, with no restart of the game.
@@ -87,6 +94,8 @@ Hosted from the tuner on 2026-12-22, with slots 0 and 1 set to `SS_TAKEN`:
 | `SERVER_TYPE_INTERNET` | `INTERNET` | Lobby | Two slots taken | Closed |
 | `SERVER_TYPE_STEAM` | `INTERNET` | Turn 1 | Players 0 and 1 | Open |
 | `SERVER_TYPE_CROSSPLAY` | `CROSSPLAY` | Not hosted, `EOS_InvalidUser` | None | Open in the menu |
+
+Two hosts with `SERVER_TYPE_STEAM` reached turn 1. The moves and switches ran in the second.
 
 The game hosted from the Internet screen:
 
