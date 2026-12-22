@@ -35,7 +35,7 @@ The `#` column sets the order, and a step's file has no number. A step is one pu
 | 9 | Deals between held-back players | Whether the native AI answers a deal sent to a held-back player, and whether a deal can wait for its receiver's turn | `docs: test deals between held-back players` | Done. See [computer-slots.md](done/computer-slots.md#deals-between-held-back-players) |
 | 10 | Two people in single player | Whether the view follows the human player to a second person, and the freeze after a switch | `docs: test a second person playing a held-back player` | Done. See [computer-slots.md](done/computer-slots.md#two-people-in-single-player) |
 | 11 | Player apart from the view | Whether the human player can move to an agent while the view stays with you, and the tuner in a hosted game with two humans | `docs: test the player apart from the view` | Done. See [human-seats.md](done/human-seats.md#player-apart-from-the-view) |
-| 12 | [Saves in human seats](saves-in-human-seats.md) | Loading a game with agents in human seats, with the tuner open | `docs: test saves with agents in human seats` | |
+| 12 | Saves in human seats | Loading a game with agents in human seats, with the tuner open | `docs: test saves with agents in human seats` | Done. See [human-seats.md](done/human-seats.md#saves-in-human-seats) |
 | 13 | [Long games in human seats](long-games-in-human-seats.md) | The agents' turn end late in a game, and with more agents | `docs: test long games with agents in human seats` | |
 | 14 | [Deals in human seats](deals-in-human-seats.md) | Deals between you and an agent, and between two agents | `docs: test deals between human seats` | |
 | 15 | [War and AI requests in human seats](war-in-human-seats.md) | War and peace from an agent, and where an AI's request to it goes | `docs: test war and AI requests in human seats` | |
@@ -71,7 +71,7 @@ These steps depend on others:
 - The setup screen game mode, the **Agent** option test, and the front-end screen hook need no other step, so they can run beside the computer slot tests. The game hosted by the bridge needs an agent in a computer slot and the **Agent** option test.
 - Deals between held-back players and two people in single player need an agent in a computer slot, and run with its way of holding back the native AI. They need no other step, so they can run beside each other.
 - The player apart from the view needs two people in single player for its late-game save and stall timing.
-- The human seat tests and the hosting tests need the player apart from the view, and host the game the way it found. Saves in human seats come first, because the gate needs a reload. The others need no other step, so they can run in any order.
+- The human seat tests and the hosting tests need the player apart from the view, and host the game the way it found. They need no other step, so they can run in any order.
 - Choosing the game mode needs every test before it, and planning the build steps needs the game mode. Every build step after them follows their choices.
 - The **Agent** option needs the planned build steps, and agent players from the mark follow it.
 - The native AI held back needs agent players from the mark. Actions for the playing player need no build step. Agent turns in a computer slot need both. Leader screens in a computer slot need agent players from the mark, and agent turns in a computer slot for the check through the MCP tools.
