@@ -13,6 +13,8 @@ The build steps are written for agents in computer slots. The game mode comes fr
 
    The cover card is now only for games with several people, so change its step and the check in the [gate](gate.md). Add a step for [deals and wars](../../design/agents/deals-and-wars.md) held until your turn ends.
 
+   Add a step that gives agents [up-to-date visibility](../../findings/tuner/agent-reads.md#visibility) while you're the local player, before the [fog of war check](fog-of-war-check.md). It needs the gameplay script planned in [checkpoint-ids.md](checkpoint-ids.md), so say which step adds the script.
+
    Add a step for the lobby and one for the agents' turn end. Give each step at most two tasks where the work allows it. Commit: `docs: plan the build steps for the chosen game mode`.
 
 ## Done when
