@@ -1,14 +1,15 @@
 # Your screen while agents end their turns
 
-Status: open. With the plain switch, the whole screen becomes each agent's while its turn ends: 12 s in total for two agents on turn 96, and 0.3 s on turn 2. Four fixes together kept it player 0's in five early rounds and two late ones.
+Status: open. With the plain switch, the whole screen becomes each agent's while its turn ends: 12 s in total for two agents late in a game, and 0.3 s early in one.
+
+Four fixes together kept it player 0's in seven rounds, and when an agent sent a deal, a war, or a peace during player 0's turn.
 
 What player 0's screen shows between the end of its turn and its next turn, and what stays wrong after it. What shows during the round is in [your-screen.md](your-screen.md), and the switch is in [human-seats.md](human-seats.md#method).
 
 ## Questions
 
 1. Which call moves the camera to the new local player's capital? No `OnLocalPlayerChanged` handler that was read does.
-2. Do the four fixes hold when an agent's deal, war, or peace switches to it during your turn? Only the switches at the end of the round were tested.
-3. Why did player 0's turn begin again right after its first end turn on turns 97 and 98 of the late game? The second end turn went through each time.
+2. Why did player 0's turn begin again right after its first end turn on turns 97 and 98 of the late game? The second end turn went through each time.
 
 ## What we know now
 
@@ -39,6 +40,16 @@ Each fix was added to the ones before it:
 - **Small changes remain.** At a switch, the world tracker and some map icons go missing for one frame late in a game. Your own unit flags are hidden until your next turn early in a game.
 - **The pauses remain.** The fixes keep the picture, but the game still stops for 5 to 8 s at each switch late in a game.
 - **No city banner stretched.** The widest control in `CityBannerManager` was 14,175 pixels wide before and after the round on turn 98, and on turn 100.
+
+### A switch during your turn
+
+An agent's deal, war, or peace needs a [switch to it](../actions/diplomacy/between-human-seats.md#what-we-know-now). With all four fixes on:
+
+- **Your view holds.** The camera stayed still for a deal, a war, and a peace. No agent's flag showed early in the game, with the camera over player 2's city for its war and its peace.
+- **Your turn goes on.** It stayed active, and your units kept their plots and moves.
+- **Your selected unit is deselected.** A musketman selected before the switch wasn't selected after it.
+- **It interrupts you late in a game.** The switch back came about 9 s after the switch to the agent, and 0.4 s after it early in a game.
+- **You can still answer.** Player 1's deal opened your leader screen with the right offer, and accepting it moved the gold. Accepting player 2's peace ended the war.
 
 ## Method
 
@@ -88,7 +99,8 @@ Each fix was added to the ones before it:
 	```
 
 10. Turn off the turn timer in the setup. A new game's standard timer ends player 0's turn after 60 s, which runs the chain again.
-11. Look at every frame around each change of the picture.
+11. For a deal, a war, or a peace during player 0's turn, save the camera position first and use the one-call switch in [human-seats.md](human-seats.md#method). Act on `Events.LocalPlayerChanged`, then switch back after 10 `Events.GameCoreEventPublishComplete` events.
+12. Look at every frame around each change of the picture.
 
 ## Results
 
@@ -108,5 +120,16 @@ The time is from the switch to player 1 to the switch back to player 0:
 Turns 96 to 99 are from a game with 12 civs, recorded at 30 frames a second. The others are from a new game, recorded at 60. Each save was loaded again before the rounds with all four fixes, so some turns appear twice.
 
 On turn 6, the camera was over player 1's city, under player 0's fog, for the whole round. No flag showed.
+
+The switches during player 0's turn, all with the four fixes and none with an agent's land on screen:
+
+| Turn | Action | Switch to switch back | Result |
+| --- | --- | --- | --- |
+| 99 | 1 to you, 25 gold | 8.8 s | Pending |
+| 99 | 2's war on you | 8.8 s | At war. The recording ended before the switch back |
+| 99 | 1's war on you | 9.5 s | Refused by the game, with player 1's deal still pending |
+| 2 | 1 to you, 25 gold | 0.4 s | Pending. You accepted it, and the gold moved |
+| 2 | 2's war on you | 0.4 s | At war |
+| 10 | 2's peace to you | 0.4 s | Pending. You accepted it, and were at peace |
 
 Date checked: running game on Windows on 2026-12-22.

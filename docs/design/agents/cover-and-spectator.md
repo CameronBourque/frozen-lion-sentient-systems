@@ -8,7 +8,7 @@ When you are the only person in the game, your screen stays yours while an agent
 
 Four fixes keep it: the local observer, the panels, the camera, and the unit flags all stay with you. See [findings/tuner/your-screen-switch.md](../../findings/tuner/your-screen-switch.md#the-fixes) for what each one does and what still changes.
 
-They were tested on the switches at the end of the round. An agent's deal, war, or peace also switches to it, during your turn, and that needs its own test.
+They hold at the end of the round, and when an agent's deal, war, or peace switches to it during your turn. That second switch deselects your unit, and late in a game it interrupts you for about 9 s or more.
 
 ## Cover card
 

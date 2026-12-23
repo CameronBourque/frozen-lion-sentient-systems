@@ -28,7 +28,9 @@ Players 0, 1, and 2 were human, and you were player 0. Confirmed on Windows, 202
 - **A switch sets your slot to `SS_COMPUTER`.** Your native AI then answers a deal sent to you with `AI_ACCEPT_DEAL`, during your turn or after it. `IsHuman()` on the player still read true, and on the player configuration it read false.
 - **Your slot set back before the send makes the deal wait.** After the switch, `SetSlotStatus(SlotStatus.SS_TAKEN)` and `Network.BroadcastPlayerInfo(0)` fired `Events.PlayerInfoChanged` within about 1 s. A deal sent after that event stayed pending, with no answer from the native AI.
 - **The send has to wait for that event.** Sent in the same call as the broadcast, the deal still got `AI_ACCEPT_DEAL`.
-- **The one-call switch needs no wait.** With the switch in [tuner/human-seats.md](../../tuner/human-seats.md#method), a deal sent on `Events.LocalPlayerChanged` stayed pending. Tried once.
+- **The one-call switch needs no wait.** With the switch in [tuner/human-seats.md](../../tuner/human-seats.md#method), a deal sent on `Events.LocalPlayerChanged` stayed pending in each of three tries, and so did a peace.
+
+  With slot 0 set back on that event instead, the native AI accepted the deal for you, and the gold moved.
 - **The notification can leave out the agent's name.** It read " has proposed a deal." for deals sent during your turn and after it. In a human seat, `PlayerConfigurations[1]:GetPlayerName()` was empty, and for an AI it was the leader's name.
 - **You get a notification, and answer the deal.** `NOTIFICATION_DIPLOMACY_SESSION` said that Poundmaker had proposed a deal, and no screen opened. `ViewPendingDeal(0, 1)` opened the leader screen, and `SentientSystems_RespondToDeal(0, 1, true)` moved the gold.
 - **The deal works by hand too.** A click on the notification opened a second deal, and accepting it on the leader screen made the deal.
