@@ -27,7 +27,7 @@ What could go wrong, what it would cost, and the fallback. Open questions that a
 - **The tuner closes in online games.** Impact: Advisors can't read your state through the tuner in a LAN or Internet game. Fallback or mitigation: Advisors start in single player.
 
   The core mod still runs online and its prints reach `Lua.log`, so a read-only channel through the log may work. See [advisors.md](design/advisors.md#open-questions). Backup: a hook DLL. Tracked in: [tuner/multiplayer.md](findings/tuner/multiplayer.md#online).
-- **A DLL of our own breaks.** Impact: A game update can move the functions it hooks, a bug in it can crash the game, and another mod that replaces the gameplay DLL can take its place.
+- **A DLL of our own breaks.** Impact: A game update can move the functions it hooks, a bug in it can crash the game, and another mod that replaces the gameplay DLL can take its place. Without it, an AI's deal to an agent [stops a local game's round](findings/actions/diplomacy/local-game-wars.md#an-ais-deal-while-the-ais-play) for good.
 
   Fallback or mitigation: It checks each function's bytes, and hooks nothing when they differ. The core mod can read which mod's DLL the game was told to load. Tracked in: [dll/loading.md](findings/dll/loading.md#when-the-dll-cant-work).
 - **Someone else joins your hosted game.** Impact: They may take an agent's seat or an AI's. `PRIVATE_GAME` doesn't hide the game on your own network, and no one who owns Civ VI has looked for it from another network or tried to join it.

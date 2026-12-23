@@ -8,6 +8,8 @@ Only the first three turns of a local game were played. In a hosted game, the tu
 
 1. **Pauses.** Load the turn 96 save in [switch-stalls.md](../../findings/lua/computer-slots/switch-stalls.md#method) with `SERVER_TYPE_NONE`. Make two agents' seats human, as [local-human-seats.md](../../findings/tuner/local-human-seats.md#method) says.
 
+   Use the DLL in `tmp/dll-loader/`, with the hooks of [human-deals.md](../../findings/dll/human-deals.md#method), so that no AI request stops a round.
+
    Run 15 rounds, then 5 with four agents, with a status request every 2 s. Record the pause at each round, any stall, any turn that begins again, and any seat lost to the native AI. Commit: `docs: time a local game late in the game`.
 2. **Your screen.** Add the four fixes in [your-screen-switch.md](../../findings/tuner/your-screen-switch.md#method), and run three rounds. In each agent's turn, give it an order before its turn end.
 

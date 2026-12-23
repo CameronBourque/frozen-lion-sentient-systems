@@ -17,3 +17,21 @@ Where the results live:
 
 - How the DLL loads, and when it doesn't, is in [findings/dll/loading.md](../../../findings/dll/loading.md).
 - The hook and the game's request functions are in [findings/dll/ai-requests/hook.md](../../../findings/dll/ai-requests/hook.md).
+
+## Request hook test
+
+Pull request: docs: test a hook on AI requests.
+
+It found that hooks in our DLL let a local game's round go on after an AI's request to an agent, keep each request for the agent's turn, and deliver deals between human players.
+
+- **The round goes on.** Each AI request to an agent became a notification, and an unanswered deal didn't hold a turn. Requests to you still open on your screen.
+- **Waiting costs nothing.** Over 26 turns, no opinion change named an ignored request. Settling, spying, and converting warnings weren't tested.
+- **The DLL keeps requests.** Two more hooks keep a request that the game would replace with one of another type, or refuse because a session is open. A newer request of the same type still replaces the older one.
+- **The agent answers on its own turn.** It opened its notifications and answered them with the actions it has, also after a reload.
+- **Deals between human players arrive.** Deals sent the normal way waited for their receivers, between you and an agent and between two agents. When two cross, the newer one hides the older one. A peace offer wasn't tested.
+
+Where the results live:
+
+- AI requests are in [findings/dll/ai-requests/](../../../findings/dll/ai-requests/README.md).
+- Deals between human players are in [findings/dll/human-deals.md](../../../findings/dll/human-deals.md).
+- What the core mod does with them is in [design/agents/deals-and-wars.md](../../../design/agents/deals-and-wars.md).

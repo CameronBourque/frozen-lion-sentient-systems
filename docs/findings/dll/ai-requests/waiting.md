@@ -2,7 +2,7 @@
 
 Status: open. In a running game on Windows, the agents opened their notifications on their own turns and answered them, also after a reload. Leaving requests unanswered cost the agents nothing over 26 turns. A newer request from the same AI replaces the older notification, unless [the DLL keeps it](keeping.md).
 
-What happens to an AI's request that the [hook](hook.md) turns into a notification: what it costs the agent to wait, what gets lost, and how the agent answers it. The [request hook test](../../../roadmap/phase-4/request-hook-test.md) tests the rest.
+What happens to an AI's request that the [hook](hook.md) turns into a notification: what it costs the agent to wait, what gets lost, and how the agent answers it.
 
 ## Questions
 
