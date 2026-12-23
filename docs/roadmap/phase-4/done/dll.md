@@ -16,4 +16,4 @@ It found that a mod can make the game load a DLL of our own in place of its game
 Where the results live:
 
 - How the DLL loads, and when it doesn't, is in [findings/dll/loading.md](../../../findings/dll/loading.md).
-- The hook and the game's request functions are in [findings/dll/ai-requests.md](../../../findings/dll/ai-requests.md).
+- The hook and the game's request functions are in [findings/dll/ai-requests/hook.md](../../../findings/dll/ai-requests/hook.md).
