@@ -2,11 +2,12 @@
 
 Status: open. In a running game on Windows, a mod's DLL loaded in place of the Gathering Storm gameplay DLL and passed every export to it, through six turns, a save, and a reload. With one hook added, it still loaded, played, and loaded again.
 
-How a mod gets the game to load a DLL of its own, and how that DLL uses the game's real one. The [DLL loader test](../../roadmap/phase-4/dll-loader-test.md) tests it.
+How a mod gets the game to load a DLL of its own, and how that DLL uses the game's real one.
 
 ## Questions
 
-1. What happens when a function's bytes don't match, or when another mod changes `DllPrefix` too?
+1. How can the core mod tell that the DLL loaded but hooked nothing? Only the DLL's own log says so.
+2. Does the DLL load with `CivilizationVI_DX12.exe`? Only DirectX 11 was tested.
 
 ## What we know now
 
@@ -37,6 +38,14 @@ Confirmed on Windows with Civ VI 1.0.12.74, DirectX 11, on 2026-12-23, except wh
 - **It can hook the real DLL.** One hook ran through three rounds of the turn 96 save, an exit to the main menu, and a new game, with no crash. See [ai-requests.md](ai-requests.md).
 - **It adds nothing to the game's folder.** The DLL stays in the mod's folder.
 
+### When the DLL can't work
+
+- **Bytes that don't match leave the game alone.** The DLL expected one wrong byte in the function it hooks. It logged that the code isn't the build it knows, and hooked nothing. The game played to turn 5.
+- **The mod whose SQL runs first wins.** A test mod changed the row first, with a `LoadOrder` of 10. Its DLL loaded, and the core mod's didn't. Both mods' SQL changed the row only while `DllPrefix` was `GameCore_XP2`, so the later one did nothing. The game gave no message.
+- **The core mod can read who won.** `DB.ConfigurationQuery` on `GameCores` works in `SentientSystemsCore_UI` during a game. The row named the other mod's DLL and ID.
+- **Other DLL mods do the same.** Civ6AssetsLimitFix, Steam Workshop item 3806322238, changes the row with a `LoadOrder` of 10 and the same condition. It wasn't turned on, because its DLL holds code that replaces `DatabaseDLL_FinalRelease.dll` in the game's folder. From mod files.
+- **The file is locked until the next game starts.** After an exit to the main menu, the game still held the DLL, and it couldn't be replaced. After a restart, it could.
+
 ## Method
 
 The source is in `tmp/dll-loader/`, which isn't committed.
@@ -53,6 +62,8 @@ The source is in `tmp/dll-loader/`, which isn't committed.
 5. Restart the game. If `Modding.GetInstalledMods()` in `MainMenu` lists the mod as not enabled, call `Modding.EnableMod(handle)` and restart again. Read the row with `DB.ConfigurationQuery("SELECT * FROM GameCores")`.
 6. Host a game as [game-setup.md](../lua/front-end/game-setup.md#what-we-know-now) says. List the game process's modules whose names start with `GameCore`, and read the DLL's log.
 7. Play five turns, save, exit to the main menu, load the save, and play a turn. Then load a save made without the mod, and list the modules again.
+8. To test a mismatch, change one byte that the DLL expects, and play four turns. Read its log.
+9. To test another DLL mod, add a second test mod with a DLL name of its own and a `LoadOrder` of 10. Start a game with both on, list the modules, and read the row in `SentientSystemsCore_UI`.
 
 ## Results
 
@@ -64,6 +75,8 @@ The source is in `tmp/dll-loader/`, which isn't committed.
 | The same, on the load of its own save | The mod's | The mod's, and the real one through it |
 | The same, on the turn 96 save made without the mod | The mod's | The game's own |
 | A copy of the core mod with the DLL, on the turn 96 save | The mod's | The mod's, and the real one through it |
+| The same, with one wrong byte expected | The mod's | The mod's with no hook, and the real one through it |
+| The same, with a second DLL mod that runs first | The second mod's | The second mod's, and the real one through it |
 
 A new game reached turn 1 in 26 s with the mod's DLL, in one run. With the game's own, it took 26 s and 27 s.
 

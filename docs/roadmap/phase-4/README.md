@@ -46,7 +46,7 @@ The `#` column sets the order, and a step's file has no number. A step is one pu
 | 20 | Private and offline hosting | Who can find or join the hosted game, and playing offline | `docs: test private and offline hosting` | Done. See [setup.md](done/setup.md#private-and-offline-hosting) |
 | 21 | Deals and wars in a local game | Deals, wars, peace, and AI requests when the players take their turns one at a time | `docs: test deals and wars in a local game` | Done. See [local-game.md](done/local-game.md#deals-and-wars-in-a-local-game) |
 | 22 | Notices in a local game | A notification of the mod's own for an agent's offer or war, and what an AI asks an agent while the AIs play | `docs: test notices in a local game` | Done. See [local-game.md](done/local-game.md#notices-in-a-local-game) |
-| 23 | [DLL loader test](dll-loader-test.md) | A DLL of our own that loads with the gameplay DLL and hooks one function | `docs: test a DLL loader of our own` | |
+| 23 | DLL loader test | A DLL of our own that loads with the gameplay DLL and hooks one function | `docs: test a DLL loader of our own` | Done. See [dll.md](done/dll.md#dll-loader-test) |
 | 24 | [Request hook test](request-hook-test.md) | An AI's request to an agent that no longer stops the round, and waits for the agent's turn | `docs: test a hook on AI requests` | |
 | 25 | [Long local game](long-local-game.md) | The agents' turn ends late in a local game, and your screen | `docs: test a long local game` | |
 | 26 | [Choose the game mode](choose-game-mode.md) | The game mode, and the risks | `docs: choose the game mode for you and several agents` | |

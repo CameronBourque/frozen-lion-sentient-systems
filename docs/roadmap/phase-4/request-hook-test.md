@@ -2,7 +2,9 @@
 
 Test whether a hook can stop an AI's request from holding a local game's round, and keep the request for the agent. Part of [phase 4](README.md).
 
-It uses the DLL from the [DLL loader test](dll-loader-test.md). The problem it tries to fix is in [local-game-wars.md](../../findings/actions/diplomacy/local-game-wars.md#an-ais-deal-while-the-ais-play).
+It uses the DLL from the [DLL loader test](done/dll.md#dll-loader-test), whose source is in `tmp/dll-loader/`. Write any code added to it ourselves, as [architecture.md](../../design/architecture.md#decisions) says.
+
+The problem it tries to fix is in [local-game-wars.md](../../findings/actions/diplomacy/local-game-wars.md#an-ais-deal-while-the-ais-play).
 
 ## Tasks
 
