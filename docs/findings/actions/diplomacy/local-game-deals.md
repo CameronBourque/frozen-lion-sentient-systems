@@ -8,9 +8,8 @@ How the game gets its human seats is in [local-human-seats.md](../../tuner/local
 
 ## Questions
 
-1. How can an offer show to you? A written deal opened no leader screen, and whether one can be opened on it wasn't tested.
-2. Do deals with items other than gold and peace work the same way? No other item was tested.
-3. Why did player 2's turn begin again after its first end turn on turn 96? It had no open session and no pending deal, and a second end turn worked.
+1. Do deals with items other than gold and peace work the same way? Gold, favor, and peace were the only items tested.
+2. Why did player 2's turn begin again after its first end turn on turn 96? It had no open session and no pending deal, and a second end turn worked.
 
 ## What we know now
 
@@ -32,7 +31,7 @@ Players 0, 1, and 2 were human, and you were player 0. Confirmed on Windows, 202
 - **The receiver refuses it.** No gold moved, for you and for each agent.
 - **The sender does nothing.** It isn't the local player, its turn is over or hasn't begun, and its native AI doesn't answer.
 - **Nothing stays pending.** `HasPendingDeal` stayed false, and the accept or the refusal closed the session. Your turn and player 1's ended normally after these deals.
-- **No leader screen opened for you.** An agent's offer to you waited in an open session, with no new screen.
+- **No leader screen opened for you.** An agent's offer to you waited in an open session, with no new screen. [local-game-notices.md](local-game-notices.md#the-leader-screen) says how to open it.
 - **The items stay in the incoming deal.** They were still there after the answer, with no session. Clear the incoming deal before you write the next one.
 
 ## Method
