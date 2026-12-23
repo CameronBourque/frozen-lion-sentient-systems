@@ -8,7 +8,7 @@ How the game gets its human seats is in [local-human-seats.md](../../tuner/local
 
 ## Questions
 
-1. Do deals with items other than gold and peace work the same way? Gold, favor, and peace were the only items tested.
+1. Do deals with items other than gold and peace work the same way when written on the receiver's turn? Gold, favor, and peace were the only items tested.
 2. Why did player 2's turn begin again after its first end turn on turn 96? It had no open session and no pending deal, and a second end turn worked.
 
 ## What we know now
@@ -23,6 +23,7 @@ Players 0, 1, and 2 were human, and you were player 0. Confirmed on Windows, 202
 - **It opens the sender's turn again.** Each end turn of player 0 or player 1 with such a deal pending made the same turn active again, within 1 s. With no deal, the turn ended.
 - **The sender's slot doesn't matter.** With the sender in `SS_COMPUTER` and the receiver as the local player on its own turn, the deal still stayed with the sender.
 - **The sender can withdraw it on its own turn.** `DealManager.SendWorkingDeal(DealProposalAction.CLOSED, from, to)` made `HasPendingDeal` false, and the next end turn worked. Sent outside the sender's turn, it left the deal pending.
+- **A hook in our DLL delivers it.** The deal then waits for the receiver, as in a hosted game. See [dll/human-deals.md](../../dll/human-deals.md).
 - **Withdrawing copies the items to the receiver.** Player 1's incoming deal then held the 21 gold. On player 1's turn, `RequestSession(0, 1, "MAKE_DEAL")` and an accept moved it.
 
 ### A deal written on the receiver's turn

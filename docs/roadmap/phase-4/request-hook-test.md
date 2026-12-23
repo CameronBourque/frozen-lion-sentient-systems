@@ -30,7 +30,7 @@ The problem it tries to fix is in [local-game-wars.md](../../findings/actions/di
    Record the results in [keeping.md](../../findings/dll/ai-requests/keeping.md). Commit: `docs: test sending a lost request again`.
 5. **Deals between human players.** Find why [a deal sent the normal way](../../findings/actions/diplomacy/local-game-deals.md#a-deal-sent-the-normal-way) stays with its sender, and why the sender's turn begins again.
 
-   Start with the check at `0x5c861` in [hook.md](../../findings/dll/ai-requests/hook.md#why-the-round-stops). Test whether a hook can deliver it as a hosted game does. Commit: `docs: test delivering a deal between human players`.
+   Start with the check at `0x5c861` in [hook.md](../../findings/dll/ai-requests/hook.md#why-the-round-stops). Test whether a hook can deliver it as a hosted game does. Record the results in [human-deals.md](../../findings/dll/human-deals.md). Commit: `docs: test delivering a deal between human players`.
 
 If task 1 fails, stop here, and choose the game mode without the DLL.
 
@@ -40,6 +40,6 @@ The finding says whether a local game's round goes on after an AI's request to a
 
 ## Record
 
-- [findings/dll/ai-requests/](../../findings/dll/ai-requests/README.md): the method and results.
+- [findings/dll/ai-requests/](../../findings/dll/ai-requests/README.md) and [human-deals.md](../../findings/dll/human-deals.md): the method and results.
 - [local-game-wars.md](../../findings/actions/diplomacy/local-game-wars.md#an-ais-deal-while-the-ais-play): what frees the round.
 - [deals-and-wars.md](../../design/agents/deals-and-wars.md): what the core mod does with a held request.
