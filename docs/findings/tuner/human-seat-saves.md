@@ -31,6 +31,7 @@ The screen is `LoadGameMenu.lua` in `<game>\Base\Assets\UI\FrontEnd\`. It lists 
 - **The load screen works with two values changed.** With `INTERNET` defaults and `LuaEvents.MainMenu_SetLoadGameServerType(ServerType.SERVER_TYPE_STEAM)` before it opened, it listed the save and loaded it with the seats, the marks, and the tuner.
 - **That load needs a launch too.** `MultiplayerJoinRoomComplete` and `MultiplayerJoinGameComplete`, which open the staging room, didn't fire in the 7 s before the launch.
 - **A handler can launch it.** A handler in `MainMenu` called `Network.LaunchGame()` on `Events.FinishedGameplayContentConfigure`, once `Network.IsInSession()` was true. The game reached the map with no tuner call after the click.
+- **A lobby of the mod's own can open it.** Its **Load** button set both values, and the save loaded with no tuner call. See [own-lobby.md](../lua/front-end/own-lobby.md#loading-a-save).
 - **The pause menu has no load in multiplayer.** `InGameTopOptionsMenu.lua` hides **Load Game** when the game is multiplayer. From game files, 2026-12-22.
 
 ### From a single-player save

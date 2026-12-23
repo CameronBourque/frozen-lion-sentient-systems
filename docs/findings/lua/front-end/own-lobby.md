@@ -1,14 +1,14 @@
 # Lobby of the mod's own
 
-Status: open. A screen opened from the mod's main menu button set four seats and started a game with the tuner open, with no call from the tuner. The lobby can hide the game's "joining" screen, report a failed host, and start a local game with no connection. How to load a save is not tested.
+Status: confirmed. A screen opened from the mod's main menu button set four seats and started a game with the tuner open, with no call from the tuner. The lobby can hide the game's "joining" screen, report a failed host, start a local game with no connection, and load a save of either kind.
 
-Whether a lobby screen in the mod can give each seat a human, agent, or AI player, and start the game from its own button. See the [front-end findings](README.md).
+Whether a lobby screen in the mod can give each seat a human, agent, or AI player, and start or load the game from its own buttons. See the [front-end findings](README.md).
 
 How a mod adds the button and the screen is in [mod-lua.md](mod-lua.md). What `SERVER_TYPE_STEAM` does is in [multiplayer.md](../../tuner/multiplayer.md#hosted-from-the-tuner-with-two-humans).
 
 ## Questions
 
-1. Can a button of the mod's own load a save with agents?
+None open.
 
 ## What we know now
 
@@ -33,6 +33,17 @@ Confirmed on Windows, 2026-12-22:
 - **A join that fails after the host is not seen.** No test caused `MultiplayerJoinRoomFailed` or `MultiplayerGameAbandoned`.
 - **The lobby opens again after a game.** The host code has to be in the replaced `MainMenu.lua`, as [mod-lua.md](mod-lua.md#what-we-know-now) explains.
 
+### Loading a save
+
+The lobby's **Load** button opened the game's own load screen. Confirmed on Windows, 2026-12-22:
+
+- **The lobby's mode picks the saves.** Local listed the saves in `Saves\Single\`, and Online the ones in `Saves\Multi\`.
+- **Both kinds loaded with no call from the tuner.** Each agent's seat was human and marked, no unit of a human seat had moved, and the tuner answered. A local game's seats come from the script in [local-human-seats.md](../../tuner/local-human-seats.md#method).
+- **An online save needs the launch handler.** It is the handler that starts a new online game. A local save loads the map without it.
+- **The load screen fires the launch event too early.** `Events.FinishedGameplayContentConfigure` fired when the screen opened, with `Success` true and no session. The handler has to check `Network.IsInSession()`.
+- **A canceled load has to turn the handler off.** Otherwise it could launch the next game that is hosted. The lobby turned it off when it closed.
+- **The main menu's Load Game still works.** After a canceled online load, a local save loaded from **Single Player** with its seats and marks, and the handler didn't launch it.
+
 ## Method
 
 1. In a test mod, replace `MainMenu.lua` and add a button that opens a screen, as [mod-lua.md](mod-lua.md#method) says. Restart the game.
@@ -47,6 +58,11 @@ Confirmed on Windows, 2026-12-22:
 10. After `Network.HostGame`, show a message when `Network.IsInSession()` is false. Quit Civ VI, disconnect the network, start Civ VI, and click **Start**.
 11. For the submenu, add an entry with `submenu` and a `callback` that calls `ToggleOption`. In that callback, set `m_internetButton`, `m_crossPlayButton`, and `m_cloudGamesButton` to `nil`, because the submenus share their buttons.
 12. For **Local**, call `GameConfiguration.SetToDefaults()` with no game mode, and host with `SERVER_TYPE_NONE`. Leave out `Network.LaunchGame()`.
+13. For **Load**, call `GameConfiguration.SetToDefaults`, with `GameModeTypes.INTERNET` for an online game and no game mode for a local one.
+
+	Then call `LuaEvents.MainMenu_SetLoadGameServerType` with `SERVER_TYPE_STEAM` or `SERVER_TYPE_NONE`, and `UIManager:QueuePopup(Controls.LoadGameMenu, PopupPriority.Current)`. Turn on the handler from step 6 for an online game only, and turn it off when the lobby closes.
+14. Save a game of each kind, exit to the main menu, and load each one with **Load**. Print the seats.
+15. Open the load screen from **Online**, back out, and close the lobby. Load the local save from **Single Player**, then **Load Game**.
 
 ## Results
 
@@ -68,5 +84,13 @@ Starts with the default seats, with and without the "joining" screen:
 | Disconnected at the main menu | Shown | 1 | Turn 1 |
 | Disconnected before Civ VI started | Shown and hidden | 7 | Host refused, no message |
 | The same session, reconnected, 2K account signed out | Shown | 1 | Host refused, with the lobby's message |
+
+Loads, with you in seat 0 and agents in seats 1 and 2:
+
+| Save | Loaded from | Launched by the handler | Seats 0 to 2 |
+| --- | --- | --- | --- |
+| Local, turn 3 | The lobby, Local | No | Human, set by the script |
+| Online, turn 1 | The lobby, Online | Yes | Human, from the save |
+| Local, turn 3 | The main menu, after a canceled online load | No | Human, set by the script |
 
 Date checked: running game on Windows, and the game files, on 2026-12-22.

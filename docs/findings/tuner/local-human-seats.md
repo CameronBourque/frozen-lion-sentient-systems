@@ -1,6 +1,6 @@
 # Human seats in a local game
 
-Status: open. In a single-player game started with no 2K account, the mod gave two agents and you human seats, with the tuner open. It held through one full round and one reload. Only the first two turns were played.
+Status: open. In a single-player game started with no 2K account, the mod gave two agents and you human seats, with the tuner open. It held through full rounds and reloads. Only the first three turns were played.
 
 Whether agents can play human seats in a game that needs no connection. A hosted game needs the 2K account, as [multiplayer.md](multiplayer.md#hosted-from-the-tuner-with-two-humans) says. How agents play and end their turns in a hosted game is in [human-seats.md](human-seats.md).
 
@@ -24,6 +24,7 @@ Confirmed on Windows, 2026-12-22, with the 2K account signed out:
 - **A mod can set the seats.** A UI script on `Events.LoadScreenClose` set the seats from marks saved in the player configurations. No call came from the tuner.
 - **A load drops the seats, and the marks survive.** After a save and a load, players 1 and 2 were `SS_COMPUTER`, with their marks. The same script set the seats again, and player 1's turn then waited.
 - **Without the calls, the native AI plays the agents.** In a game where the script wasn't loaded, it founded both agents' cities on turn 1.
+- **You can save and load only on your turn.** While an agent's turn is active, the pause menu disables **Save**, **Quick Save**, **Load**, and **Retire**. They came back on your turn. The checks are in `LocalPlayerActionSupport.lua`.
 - **Other server types don't replace it.** With the network connected, the game refused to host with `SERVER_TYPE_STEAM`, `SERVER_TYPE_STEAM_DEDICATED`, and `SERVER_TYPE_LAN`. `SERVER_TYPE_HOTSEAT` hosted and closed the tuner.
 
 ## Method
