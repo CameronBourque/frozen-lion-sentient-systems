@@ -119,3 +119,20 @@ Where the results live:
 - What shows during the round is in [findings/tuner/your-screen.md](../../../findings/tuner/your-screen.md).
 - The switches and the fixes are in [findings/tuner/your-screen-switch.md](../../../findings/tuner/your-screen-switch.md).
 - The design is in [cover-and-spectator.md](../../../design/agents/cover-and-spectator.md) and [deals-and-wars.md](../../../design/agents/deals-and-wars.md).
+
+## Agent turn beside yours
+
+Pull request: docs: test an agent's turn beside yours.
+
+It found that an agent can play its turn while you play yours, and that the round waits when you end your turn first.
+
+- **What an agent misses.** Its visibility is stale until the next switch to it, and its concerts do nothing without a switch. The `continents` list is the local player's. The rest of its state, its choices, and its other events were right.
+- **The visibility fix.** A gameplay script of the core mod's own has the right tiles, and shares them with the UI script.
+- **Your turn opens again.** Each order that an agent gives after you end your turn makes your turn active again. Ending it again at once worked.
+- **The plan.** [Planning the build steps](../plan-build-steps.md) adds steps for the visibility and for the orders of agents in human seats.
+
+Where the results live:
+
+- The state, the visibility, and the events are in [findings/tuner/agent-reads.md](../../../findings/tuner/agent-reads.md).
+- The order of the turn ends is in [findings/tuner/early-turn-end.md](../../../findings/tuner/early-turn-end.md).
+- The `continents` fix is in [tech-debt/continents-per-player.md](../../../tech-debt/continents-per-player.md).

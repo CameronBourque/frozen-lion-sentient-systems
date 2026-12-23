@@ -4,6 +4,10 @@ Status: open. In a game hosted with `SERVER_TYPE_STEAM`, two agents in human sea
 
 Deals between human seats are in [between-human-seats.md](../actions/diplomacy/between-human-seats.md), an agent's wars and peace in [human-seat-wars.md](../actions/diplomacy/human-seat-wars.md), and AI requests to an agent in [human-seat-requests.md](../actions/diplomacy/human-seat-requests.md). An agent's policies, government, envoys, and World Congress votes are in [human-seat-choices.md](../actions/human-seat-choices.md).
 
+What the core mod reads for an agent while you're the local player is in [agent-reads.md](agent-reads.md).
+
+What happens when you end your turn before an agent, or after it, is in [early-turn-end.md](early-turn-end.md).
+
 What you see of an agent during the round is in [your-screen.md](your-screen.md), and during the switch in [your-screen-switch.md](your-screen-switch.md).
 
 Whether an agent can play a second human seat with no game client, how its turn ends, and which requests act for it. How to host the game is in [multiplayer.md](multiplayer.md#method).
@@ -11,13 +15,13 @@ Whether an agent can play a second human seat with no game client, how its turn 
 ## Questions
 
 1. What else holds a round when the agents end their turns? The late-game questions are in [late-turn-ends.md](late-turn-ends.md#questions).
-2. Can the agents end their turns while a person still plays? The native AI played player 0 for the time it wasn't the local player.
 
 ## What we know now
 
 Players 0, 1, and 2 were human, and player 0 was the local player. Confirmed on Windows, 2026-12-22.
 
 - **Orders need no switch.** Moves, founding a city, research, production, and a purchase with gold acted for an agent while player 0 was local. A monument set for each agent stayed in its city's queue over 5 turns.
+- **A concert needs a switch, and a move leaves the agent's visibility stale.** See [agent-reads.md](agent-reads.md#visibility).
 - **An agent's state reads with no switch.** `SentientSystems_GetState(1)` and `SentientSystems_GetBlockerState(1)` returned with no error. Player 1's seat had gone to the native AI by then.
 - **The end turn goes to the local player.** `ACTION_ENDTURN` ends the turn of the player that `Game.GetLocalPlayer()` returns in the UI state. That value changes a frame or more after `SetLocalPlayerAndObserver`, so the end turn has to wait for `Events.LocalPlayerChanged`.
 - **Agents can end their turns right after player 0.** With player 0's turn over, a chain in the UI state switched to each agent, ended its turn, and switched back to player 0.

@@ -9,8 +9,10 @@ How the bridge reaches the game: turning on the tuner, the wire protocol, how co
 | [printing.md](printing.md) | The size limit on a command's output, and how the game's log reads printed text |
 | [setup.md](setup.md) | Turning on the tuner: the menu toggle, the SDK, and achievements |
 | [human-seats.md](human-seats.md) | Whether an agent can play a second human seat, how its turn ends, and which requests act for it |
+| [agent-reads.md](agent-reads.md) | What the core mod reads for an agent in a human seat while you are the local player |
 | [your-screen.md](your-screen.md) | What you see of an agent in a human seat while you are the local player |
 | [your-screen-switch.md](your-screen-switch.md) | What your screen shows while the agents end their turns, and which fixes keep it yours |
+| [early-turn-end.md](early-turn-end.md) | What happens when you end your turn before an agent, or after it |
 | [late-turn-ends.md](late-turn-ends.md) | How long the agents' turn ends pause a late game, and what can hold a round |
 | [human-seat-saves.md](human-seat-saves.md) | How to load a game with agents in human seats, from the tuner and from the game's load screen, and how to make one from a single-player save |
 | [multiplayer.md](multiplayer.md) | What the tuner and the core mod can do in hotseat and online games, and which way of hosting keeps the tuner open with two humans |

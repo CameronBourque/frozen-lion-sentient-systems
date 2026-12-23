@@ -6,6 +6,7 @@ Add each new debt as a file, and list it in a table of File and Debt, in the ord
 
 | File | Debt |
 | --- | --- |
+| [continents-per-player.md](continents-per-player.md) | An agent's `continents` list that holds the continents the local player has revealed, not its own |
 | [defeated-agents-check.md](defeated-agents-check.md) | A run that ends as game over once every agent it has played is defeated, while an agent it hasn't played yet lives |
 | [state-sections.md](state-sections.md) | A `sections` argument on `get_state`, so a model re-reads only the sections an action changed |
 | [console-curly-quotes.md](console-curly-quotes.md) | Console log lines with a curly apostrophe that break when they wrap, while the log file keeps them whole |

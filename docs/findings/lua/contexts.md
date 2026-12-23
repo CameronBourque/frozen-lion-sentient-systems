@@ -6,7 +6,7 @@ Civ VI runs Lua in separate states. Gameplay scripts and UI scripts have differe
 
 ## Questions
 
-1. Can a UI state read data from a gameplay state, and the other way around? Through what: `ExposedMembers`, `LuaEvents`, or properties?
+1. Besides `ExposedMembers`, can a UI state and a gameplay state share data through `LuaEvents` or properties?
 
 
 ## What we know now
@@ -65,6 +65,7 @@ civ6-mcp sends commands to `InGame`, which matches the assumption that the actio
 
   A gameplay script `SentientSystemsCore_Gameplay.lua` ran in `SentientSystemsCore_Gameplay`. The tuner list and `Lua.log` both use these names. Confirmed.
 - **Globals.** Two files in one `AddGameplayScripts` action don't share globals. A global set in the first read as `nil` in the second. Confirmed.
+- **Shared functions.** A UI state can call a function that a gameplay state put in `ExposedMembers`, and the other way around. Confirmed on Windows on 2026-12-22. See [agent-reads.md](../tuner/agent-reads.md#visibility).
 - **Shared files.** A file listed in `ImportFiles` loads into a state with `include("SentientSystemsCore_Tag")`, the file name without its extension. It worked in a gameplay state and in a UI state.
 
   `include` finds a file by name among the imported files of every enabled mod, so a generic name such as `Version` can load another mod's file. Confirmed.
