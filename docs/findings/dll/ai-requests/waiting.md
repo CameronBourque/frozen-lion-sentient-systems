@@ -1,14 +1,13 @@
 # AI requests that wait for an agent
 
-Status: open. In a running game on Windows, leaving requests unanswered cost the agents nothing over 26 turns. A newer request from the same AI replaces the older notification. An agent answering one later isn't tested yet.
+Status: open. In a running game on Windows, the agents opened their notifications on their own turns and answered them, also after a reload. Leaving requests unanswered cost the agents nothing over 26 turns. A newer request from the same AI replaces the older notification.
 
-What happens to an AI's request that the [hook](hook.md) turns into a notification: what it costs the agent to wait, what gets lost. The [request hook test](../../../roadmap/phase-4/request-hook-test.md) tests the rest.
+What happens to an AI's request that the [hook](hook.md) turns into a notification: what it costs the agent to wait, what gets lost, and how the agent answers it. The [request hook test](../../../roadmap/phase-4/request-hook-test.md) tests the rest.
 
 ## Questions
 
-1. Can the agent open the notification on its own turn and answer the request, also after a reload?
-2. What happens to a deal that is sent while the pair has an open session?
-3. Does a settling, spying, or converting warning cost the agent anything while it waits? Only troop warnings and agenda warnings were tested.
+1. What happens to a deal that is sent while the pair has an open session?
+2. Does a settling, spying, or converting warning cost the agent anything while it waits? Only troop warnings and agenda warnings were tested.
 
 ## What we know now
 
@@ -41,6 +40,16 @@ Confirmed on Windows, 2026-12-23.
 - **Each agent has one for each AI.** A newer request from the same AI removes the older notification. Player 9's greeting, warning, and deal to player 1 each replaced the one before.
 - **A deal can end before the agent answers.** Player 7's deal to player 1 was pending from turn 99 to 104. Player 5's to player 2, sent on turn 104, was gone on turn 105, when player 5's troop warning came.
 
+### How an agent answers
+
+Confirmed on Windows, 2026-12-23. The agent was the local player, on its own turn. The first four requests were opened after a load of the turn 102 save.
+
+- **`Activate(true)` on the notification opens the request again.** The game's log says "Restoring Session", and `DiplomacyStatement` follows. It works for a deal too, with no `ViewPendingDeal`.
+- **The state and the actions work as they are.** `proposals` listed a deal's items, and `sessions` a request's options. `SentientSystems_RespondToDeal` and `SentientSystems_RespondToSession` returned `ok`.
+- **A refused deal's notification stays for a while.** Its deal was no longer pending, but the notification was still listed 3 s later. It was gone by the next turn.
+- **An agenda comment closes by itself.** Its statement came, and no session was open at the next check, so there was nothing to answer.
+- **The game withdraws a deal the AI can't pay for.** With the AI's gold set to 0, the deal was no longer pending within 1 s, and nothing opened. The notification went too. A deal that the agent can no longer pay for wasn't tested.
+
 ## Method
 
 Play with the hook and the seats that [hook.md](hook.md#method) sets up.
@@ -49,9 +58,22 @@ Play with the hook and the seats that [hook.md](hook.md#method) sets up.
 2. Place five crossbowmen for each of players 0 and 1 next to the borders of players 6, 8, and 9. Close the warnings with `CloseSession`.
 
    On turn 104, do the same for player 2 next to players 5, 6, and 7, and wait 3 s before each switch to its seat, so that its warnings become notifications. Play to turn 118.
+3. For the answers, load the turn 102 save. On each agent's turn, find the notification by the leader's name in `GetSummary()`, and call `Activate(true)`. Answer 1 s later, once `FindOpenSessionID` finds the session.
+
+   For a deal the AI can't pay for, call `GetTreasury():SetGoldBalance(0)` for that AI in `GameCore_Tuner`.
 
 ## Results
 
-The changes in opinion are in the section on [what a waiting request costs](#what-a-waiting-request-costs).
+The answers of the agents, on turns 102 and 103:
+
+| Request | Answer | Result |
+| --- | --- | --- |
+| Player 7's deal to 1, from turn 99 | Accepted | 21 gold went from player 7 to player 1, and its borders opened |
+| Player 11's deal to 1 | Refused | No longer pending, and no gold moved |
+| Player 9's agenda warning to 1 | None | It closed by itself |
+| Player 6's embassy at 1 | `CHOICE_POSITIVE` | 25 gold went from player 6 to player 1 |
+| Player 3's deal to 2, with no gold left | None | Withdrawn before player 2's turn |
+| Player 9's deal to 1, with its gold removed as it was opened | None | Withdrawn |
+| Troop warnings from 6, 7, and 8 to 2 | `CHOICE_POSITIVE` | "Promise Made" in `DiplomacySummary.csv` for each |
 
 Date checked: running game on Windows and the game files on 2026-12-23.
