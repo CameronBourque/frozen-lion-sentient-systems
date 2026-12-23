@@ -16,7 +16,7 @@ Choose the game mode for you and several agents, from the tests before it. Part 
 
    Weigh that a local game needs a DLL of our own. Without it, [an AI's deal](../../findings/actions/diplomacy/local-game-wars.md#an-ais-deal-while-the-ais-play) to an agent stops the round for good. Agents in computer slots while the AIs play avoid it, and the native AI then acts for them.
 
-   With the DLL, [the round went on](../../findings/dll/ai-requests/hook.md#a-hook-that-lets-the-round-go-on), and [deals between human players](../../findings/dll/human-deals.md) arrived. Both passed on Windows on 2026-12-23. For what a DLL costs, see the DLL risk in [risks.md](../../risks.md).
+   With the DLL, [the round went on](../../findings/dll/ai-requests/hook.md#a-hook-that-lets-the-round-go-on), and [deals between human players](../../findings/dll/human-deals.md) arrived. Both passed on Windows on 2026-12-23. For what a DLL costs, see the DLL risk in [risks.md](../../risks.md), and [the other DLL mods](../../findings/dll/other-mods.md) it can and can't work beside.
 
    Commit: `docs: choose the game mode for you and several agents`.
 2. **Risks.** In [risks.md](../../risks.md), settle the hotseat risks, and add any risk the tests found. Commit: `docs: update the risks from the computer slot tests`.
