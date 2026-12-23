@@ -8,7 +8,7 @@ When you are the only person in the game, your screen stays yours while an agent
 
 Four fixes keep it: the local observer, the panels, the camera, and the unit flags all stay with you. See [findings/tuner/your-screen-switch.md](../../findings/tuner/your-screen-switch.md#the-fixes) for what each one does and what still changes.
 
-They hold at the end of the round, and when an agent's deal, war, or peace switches to it during your turn. That second switch deselects your unit, and late in a game it interrupts you for about 9 s or more.
+They hold at the end of the round. An agent's deals and wars use the same switches, as [deals-and-wars.md](deals-and-wars.md) says, so none interrupts your turn.
 
 ## Cover card
 
@@ -21,8 +21,6 @@ When an agent plays a computer slot, the hold-back handler makes it the human pl
 So the card must cover the whole screen from the switch to the agent until the switch back to you, including the seconds the game pauses at each switch.
 
 When agents play human seats, most of their orders act while you're the local player. Nothing of theirs shows on your screen then, so those orders need no card. See [findings/tuner/your-screen.md](../../findings/tuner/your-screen.md#what-we-know-now).
-
-An agent's deal, war, or peace needs a switch to it, as [between-human-seats.md](../../findings/actions/diplomacy/between-human-seats.md#what-we-know-now) and [human-seat-wars.md](../../findings/actions/diplomacy/human-seat-wars.md) say. The card must cover that switch too if it runs during your turn.
 
 At the end of the round, the card goes up when your turn ends, before the first switch, and covers the switches that end the agents' turns. It comes down once your own view is drawn again, which late in a game is about 5 s after the last switch.
 

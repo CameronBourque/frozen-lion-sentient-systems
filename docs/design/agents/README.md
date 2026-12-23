@@ -9,6 +9,7 @@ This mod turns a player slot into an agent. It depends on the core mod, declares
 | [game-load.md](game-load.md) | How a game load cancels an agent's turn, and the wait while the game doesn't answer |
 | [prompt.md](prompt.md) | How the bridge builds an agent's prompt from sections |
 | [cover-and-spectator.md](cover-and-spectator.md) | The cover card during agent turns, spectator mode, and the map reveal |
+| [deals-and-wars.md](deals-and-wars.md) | When deals, wars, and peace go out between you and agents, and how each side answers |
 | [narration-and-messaging.md](narration-and-messaging.md) | The narrator panel, `reason` fields, and messages between players |
 | [sweat-level.md](sweat-level.md) | How hard each agent pushes toward victory, and **AI Difficulty** |
 
