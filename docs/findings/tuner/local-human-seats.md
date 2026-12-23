@@ -9,6 +9,7 @@ Whether agents can play human seats in a game that needs no connection. A hosted
 1. How long do the agents' turn ends pause a local game late in the game?
 2. Can a second person play one of the human seats?
 3. Do deals, wars, and AI requests work for a human seat as they do in a hosted game?
+4. Do the [fixes](your-screen-switch.md#the-fixes) that keep your screen in a hosted game work in a local one?
 
 ## What we know now
 
