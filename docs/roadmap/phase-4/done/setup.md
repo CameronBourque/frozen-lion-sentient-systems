@@ -84,3 +84,23 @@ Where the results live:
 - The lobby is in [findings/lua/front-end/own-lobby.md](../../../findings/lua/front-end/own-lobby.md).
 - The human seats of a local game are in [findings/tuner/local-human-seats.md](../../../findings/tuner/local-human-seats.md).
 - The load screen is in [findings/tuner/human-seat-saves.md](../../../findings/tuner/human-seat-saves.md#from-the-games-load-screen).
+
+## Private and offline hosting
+
+Pull request: docs: test private and offline hosting.
+
+It found that `PRIVATE_GAME` doesn't hide a hosted game on your own network, and that a local game plays with Steam in offline mode.
+
+- **On your network.** The LAN tab of Steam's server browser listed the game with `PRIVATE_GAME` on and off.
+- **For a Steam friend.** A friend who doesn't own Civ VI saw no way to the game, with `PRIVATE_GAME` off.
+- **Offline.** A local game started and played three rounds with Steam in offline mode. A hosted game was refused.
+- **Network drop.** A hosted game went on for 18 rounds with the network off, and its Steam server reconnected by itself.
+- **Defeat during a switch.** An agent defeated in its switch left the screen on its seat, and the native AI played yours.
+- **Not tested.** Whether someone who owns Civ VI can find or join the game, and whose seat they would take.
+
+Where the results live:
+
+- Who can find the game, and the open questions, are in [findings/tuner/hosted-game-search.md](../../../findings/tuner/hosted-game-search.md).
+- What works offline is in [findings/tuner/offline-hosting.md](../../../findings/tuner/offline-hosting.md).
+- The defeat is in [findings/tuner/human-seats.md](../../../findings/tuner/human-seats.md#what-we-know-now).
+- The risks are in [risks.md](../../../risks.md).
