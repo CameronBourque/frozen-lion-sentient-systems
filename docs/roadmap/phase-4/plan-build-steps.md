@@ -22,7 +22,7 @@ The build steps are written for agents in computer slots. The game mode comes fr
    - Keep `requestedTurn` in `SentientSystemsCore_ActionsTurn.lua` for each player.
    - Hold an agent's [concerts](../../findings/tuner/agent-reads.md#events) until the switch to that agent.
 
-   Add a step for the lobby and one for the agents' turn end. Give each step at most two tasks where the work allows it. Commit: `docs: plan the build steps for the chosen game mode`.
+   Add a step for the lobby and one for the agents' turn end. The turn end has to switch back to you when [an agent is defeated during its switch](../../findings/tuner/human-seats.md#what-we-know-now). Give each step at most two tasks where the work allows it. Commit: `docs: plan the build steps for the chosen game mode`.
 
 ## Done when
 

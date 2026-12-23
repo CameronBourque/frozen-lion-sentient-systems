@@ -43,7 +43,7 @@ The `#` column sets the order, and a step's file has no number. A step is one pu
 | 17 | Your screen in human seats | What you see of an agent, and whether the cover card is needed | `docs: test your screen with agents in human seats` | Done. See [human-seats.md](done/human-seats.md#your-screen-in-human-seats) |
 | 18 | Agent turn beside yours | What an agent misses while you're the local player, and ending your turn before it | `docs: test an agent's turn beside yours` | Done. See [human-seats.md](done/human-seats.md#agent-turn-beside-yours) |
 | 19 | Lobby of the mod's own | A menu button that opens a lobby with human, agent, and AI seats, and starts the game | `docs: test a lobby of the mod's own` | Done. See [setup.md](done/setup.md#lobby-of-the-mods-own) |
-| 20 | [Private and offline hosting](private-and-offline-hosting.md) | Who can find or join the hosted game, and playing offline | `docs: test private and offline hosting` | |
+| 20 | Private and offline hosting | Who can find or join the hosted game, and playing offline | `docs: test private and offline hosting` | Done. See [setup.md](done/setup.md#private-and-offline-hosting) |
 | 21 | [Choose the game mode](choose-game-mode.md) | The game mode, and the risks | `docs: choose the game mode for you and several agents` | |
 | 22 | [Plan the build steps](plan-build-steps.md) | How the **Agent** option is built, and the build steps for the chosen game mode | `docs: plan the build steps for the game mode` | |
 | 23 | [Agent option](agent-option.md) | The **Agent** option in each slot, and the mark saved with the game | `feat(core): add the Agent option to the setup screen` | |

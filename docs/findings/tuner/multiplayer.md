@@ -1,14 +1,13 @@
 # Multiplayer
 
-Status: open. Hotseat, LAN, and an Internet game close the tuner on Windows. A game hosted with `SERVER_TYPE_STEAM` from the tuner keeps it open, with two human players. How an agent plays the second one is in [human-seats.md](human-seats.md).
+Status: open. Hotseat, LAN, and an Internet game close the tuner on Windows. A game hosted with `SERVER_TYPE_STEAM` from the tuner keeps it open, with two human players. How an agent plays the second one is in [human-seats.md](human-seats.md), and who can find the game is in [hosted-game-search.md](hosted-game-search.md).
 
 What the tuner and the core mod can do in hotseat and online games. The advisors mod needs the tuner in online games. See [design/advisors.md](../../design/advisors.md). Agent players need a way to act in any game that has you and an agent in it. See [design/agents/slot-type.md](../../design/agents/slot-type.md).
 
 ## Questions
 
 1. Does a game hosted with `SERVER_TYPE_STEAM` run for many turns with the tuner open?
-2. Can someone else find or join that game when `PRIVATE_GAME` is true?
-3. Do `SERVER_TYPE_CROSSPLAY`, `SERVER_TYPE_FIRAXIS_CLOUD`, and `SERVER_TYPE_STEAM_DEDICATED` keep the tuner open? Crossplay needs an Epic sign-in, and failed with `EOS_InvalidUser` without one.
+2. Do `SERVER_TYPE_CROSSPLAY`, `SERVER_TYPE_FIRAXIS_CLOUD`, and `SERVER_TYPE_STEAM_DEDICATED` keep the tuner open? Crossplay needs an Epic sign-in, and failed with `EOS_InvalidUser` without one.
 
 ## What we know now
 
@@ -49,7 +48,7 @@ Two slots were set to `SS_TAKEN` in `MainMenu`, and the game was hosted with `Ne
 - **It needs the 2K account to have connected since Civ VI started.** With Civ VI started offline, the game refused to host, with Steam running and signed in. It still refused after the network came back, while the account was signed out.
 
   An earlier load with the account offline failed with "Failed to host game" in `net_connection_debug.log`. It worked after a restart with the account connected.
-- **It hosts after the network drops.** With the network disconnected at the main menu, `Network.IsInternetLobbyServiceAvailable()` was false, and the game still hosted and reached turn 1. Its Steam server failed to connect until the network came back.
+- **It hosts after the network drops.** With the network disconnected at the main menu, `Network.IsInternetLobbyServiceAvailable()` was false, and the game still hosted and reached turn 1. Its Steam server failed to connect until the network came back. For a drop in game, see [offline-hosting.md](offline-hosting.md).
 - **It is an online game.** The game started a game server and connected it to Steam. `GameConfiguration.IsAnyMultiplayer()` was true, so the code that skips a popup or a movie in multiplayer skips it here.
 - **`SERVER_TYPE_HOTSEAT`, `SERVER_TYPE_LAN`, and `SERVER_TYPE_INTERNET` close the tuner.** It closed when the game was hosted, before a map loaded. It came back after the lobby was left, with no restart of the game.
 - **`SERVER_TYPE_NONE` starts with one human.** With `GameConfiguration.SetGameMode(GameModeTypes.HOTSEAT)` before the host, `IsHotseat()` was true in the menu. In game it was false, and only player 0 was human. The mod can make more seats human after the load, as [local-human-seats.md](local-human-seats.md#what-we-know-now) shows.
