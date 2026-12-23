@@ -8,8 +8,7 @@ How a deal is written on the receiver's turn is in [local-game-deals.md](local-g
 
 ## Questions
 
-1. Does accepting a peace offer on the leader screen end the war, once the game allows peace? The offer was accepted only one turn after the war.
-2. Do the patches work from files in a mod? They were set from the tuner, and a load removes them.
+1. Do the patches work from files in a mod? They were set from the tuner, and a load removes them.
 
 ## What we know now
 
@@ -41,6 +40,7 @@ Players 0, 1, and 2 were human, and you were player 0. Confirmed on Windows, 202
   - A gift has no **Accept Deal** button.
 - **Reading the player's configuration fixes both.** With `IsHuman` replaced in `DiplomacyDealView`, a gift could be accepted, and a refusal closed the screen.
 - **A peace offer shows as a deal.** **Make Peace** was on both sides, with both buttons.
+- **Accepting peace ends the war.** On turn 105, with `CanMakePeaceWith` true, the war was over within 2.5 s and the screen closed.
 - **A peace accepted too early does nothing.** `DiplomacyDeals.log` showed the deal enacted, and the war stayed on. `CanMakePeaceWith` was false.
 
 ## Method
@@ -108,5 +108,6 @@ Players 0, 1, and 2 were human, and you were player 0. Confirmed on Windows, 202
 | Player 1, peace on turn 96 | `DIPLOMACY_SESSION` | All | Refused by hand | Closed, and still at war |
 | Player 2, a war | `DIPLOMACY_SESSION` | All | Clicked by hand | No screen opened |
 | Player 1, peace on turn 97 | None, opened from the tuner | All | Accepted from the tuner | Still at war |
+| Player 1, peace on turn 105 | None, opened from the tuner | All | Accepted from the tuner | At peace |
 
 Date checked: running game on Windows on 2026-12-23.

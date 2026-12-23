@@ -1,6 +1,6 @@
 # Wars and AI requests in a local game
 
-Status: open. In a local game, an agent declared war, made peace, and answered an AI's warning on its own turn. An AI that asks an agent something while the AIs play stops the round until the session closes, and the agent can't read the request.
+Status: open. In a local game, an agent declared war, made peace, and answered an AI's warning on its own turn. An AI's request to an agent while the AIs play stops the round until it's closed, and only the local player can read it. A deal to any other human player stops the round for good.
 
 When a war, a peace, or an AI's request takes effect for an agent in a human seat of a local game, where the players take their turns one at a time.
 
@@ -8,7 +8,7 @@ How the game gets its human seats is in [local-human-seats.md](../../tuner/local
 
 ## Questions
 
-1. Can an agent read a request that arrives while the AIs play, if that agent is the local player at the time? After player 2's turn, with player 2 still the local player, the core mod printed `AGENT_SESSION 2` for a session from player 3. What it held wasn't read.
+1. Can anything free a round that [a deal to another human player](#an-ais-deal-while-the-ais-play) stopped? Only a reload did.
 
 ## What we know now
 
@@ -32,12 +32,26 @@ Players 0, 1, and 2 were human, and you were player 0. Confirmed on Windows, 202
 
 ### AI requests while the AIs play
 
-You were the local player, and both agents' turns were over.
+Both agents' turns were over.
 
 - **The round stops.** Player 5's `DIPLOMATIC_KUDO` to player 1 held the round for 46 s, until the test closed the session. In a hosted game, such a request becomes a notification.
-- **The agent can't read it.** Its state showed `"unknown": true`, with no text and no options. Switching to player 1 afterward didn't change that.
-- **Closing it frees the round.** `CHOICE_EXIT` worked with you as the local player, and the next AI played.
+- **Only the local player can read it.** For any other agent, the state showed `"unknown": true`, with no text and no options. A switch to that agent afterward didn't change that.
+- **The last agent can stay the local player.** With player 2 left as the local player after its turn, a deal from player 3 was in its `proposals`, with every item. The statement of a warning from player 10 reached it too.
+- **`GetSessionInfo` doesn't name the request.** It holds only `FromPlayer` and `ToPlayer`.
+- **The log names it.** `DiplomacyManager.csv` had the statement's type, such as `RESIDENT_EMBASSY` or `DENOUNCE`, while the session was still open. It doesn't list the options.
+- **Closing it frees the round.** `CHOICE_EXIT` worked with you as the local player, and the next AI played. With a check every 0.5 s, each request was closed at the first check that saw it.
+- **The agent can't answer later.** On its next turn, no session was open, and both responses were refused.
+- **The AIs didn't ask again.** Players 6 and 10 asked player 1 for an embassy on turn 96, and player 3 sent player 2 a deal. None repeated it on turn 97.
 - **A direct reply doesn't close it.** `DiplomacyManager.AddResponse(session, 1, "POSITIVE")` was processed, and the session stayed open.
+
+### An AI's deal while the AIs play
+
+- **The local player can answer it.** Player 2 refused player 3's deal within 0.3 s, as the local player, and the next AI played. Your own deals from players 6 and 10 were refused the same way while you were the local player.
+- **For another human player, it stops the round for good.** Player 3's deal to player 2 did while you were the local player, and player 6's deal to you did while player 2 was. `HasPendingDeal` stayed true, and the AI's turn never ended.
+- **No answer freed it.** After a switch to the receiver, a refusal closed the session, and the deal stayed pending. An acceptance enacted the deal, and it stayed pending too.
+- **Withdrawing it didn't either.** `CLOSED` from each side and both players in `SS_COMPUTER` slots changed nothing.
+- **The items can be read.** Before any answer, `DealManager.GetWorkingDeal(DealDirection.OUTGOING, 3, 2)` held all six.
+- **A switch between the two deals saved one round.** Player 2 stayed the local player until it refused player 3's deal. The switch to you came before player 6's deal, and the round ended. It worked because the order of the deals was known from an earlier load.
 
 ### Agents in computer slots while the AIs play
 
@@ -61,7 +75,8 @@ You were the local player, and both agents' turns were over.
 	item:SetLocked(true)
 	```
 
-9. Read what the AIs sent in `DiplomacyManager.csv` and `DiplomacyDeals.log`, in the game's `Logs` folder.
+9. For an AI's deal, load the save again and play one round. Player 3 sends player 2 a deal in each load, and player 6 sends you one. Keep player 2 as the local player after its turn, and read `proposals`. Answer with `SentientSystems_RespondToDeal`, and read `HasPendingDeal` 2 s later.
+10. Read what the AIs sent in `DiplomacyManager.csv` and `DiplomacyDeals.log`, in the game's `Logs` folder.
 
 ## Results
 
@@ -85,5 +100,14 @@ The peace, on turns 105 and 106:
 | 0 to 2 | Written on player 2's turn | Refused, and still at war |
 | 1 to 0 | Written on your turn | Accepted, and at peace |
 | 2 to 0 | Written on your turn | Refused, and still at war |
+
+The AIs' deals, on turn 96:
+
+| Deal | Local player | Answer | Result |
+| --- | --- | --- | --- |
+| 3 to 2 | 0 | Refused after a switch to 2 | Still pending, and the round stopped |
+| 3 to 2 | 2 | Refused | Cleared, and the next AI played |
+| 6 to 0 | 2 | Accepted after a switch to 0 | Enacted, still pending, and the round stopped |
+| 6 to 0 | 0 | Refused | Cleared, and the next AI played |
 
 Date checked: running game on Windows on 2026-12-23.

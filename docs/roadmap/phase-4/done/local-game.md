@@ -19,3 +19,19 @@ Where the results live:
 
 - Deals are in [findings/actions/diplomacy/local-game-deals.md](../../../findings/actions/diplomacy/local-game-deals.md).
 - Wars, peace, and AI requests are in [findings/actions/diplomacy/local-game-wars.md](../../../findings/actions/diplomacy/local-game-wars.md).
+
+## Notices in a local game
+
+Pull request: docs: test notices in a local game.
+
+It found that the mod can tell you of an agent's offer or war, and that an AI's deal can stop a local game's round for good.
+
+- **Notices to you.** The mod can send the game's own diplomacy notification. A click opens the leader screen, where you accept or refuse a deal or a peace, after three patches to the game's screens.
+- **What an AI asked.** Only the local player can read a request that comes while the AIs play. The mod can close any other agent's request at once, and that agent can't answer it later.
+- **An AI's deal.** Sent to a human player who isn't the local player, it stays pending whatever the answer, and the AI's turn never ends.
+
+Where the results live:
+
+- Notifications and the leader screen are in [findings/actions/diplomacy/local-game-notices.md](../../../findings/actions/diplomacy/local-game-notices.md).
+- AI requests and deals are in [findings/actions/diplomacy/local-game-wars.md](../../../findings/actions/diplomacy/local-game-wars.md#ai-requests-while-the-ais-play).
+- What the core mod does with an offer is in [design/agents/deals-and-wars.md](../../../design/agents/deals-and-wars.md#in-a-local-game).
