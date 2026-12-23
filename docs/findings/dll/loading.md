@@ -35,7 +35,7 @@ Confirmed on Windows with Civ VI 1.0.12.74, DirectX 11, on 2026-12-23, except wh
 - **It passes every export on.** Each export is a jump through a table of addresses. The first call to any of them loads the real DLL by its full path and fills the table. All 157 were found.
 - **The game plays on it.** A new game reached turn 6, with cities for the AIs, then saved. The tuner stayed open, and the core mod printed its lines.
 - **It unloads and loads again.** On the load of the save, the game freed the DLL, and the DLL freed the real one. Both then loaded again, and the game played on to turn 7. No crash dump was written.
-- **It can hook the real DLL.** One hook ran through three rounds of the turn 96 save, an exit to the main menu, and a new game, with no crash. See [ai-requests.md](ai-requests.md).
+- **It can hook the real DLL.** One hook ran through three rounds of the turn 96 save, an exit to the main menu, and a new game, with no crash. See [ai-requests/hook.md](ai-requests/hook.md).
 - **It adds nothing to the game's folder.** The DLL stays in the mod's folder.
 
 ### When the DLL can't work

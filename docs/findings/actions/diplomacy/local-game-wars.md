@@ -52,7 +52,7 @@ Both agents' turns were over.
 - **For another human player, it stops the round for good.** Player 3's deal to player 2 did while you were the local player, and player 6's deal to you did while player 2 was. `HasPendingDeal` stayed true, and the AI's turn never ended.
 - **No answer freed it.** After a switch to the receiver, a refusal closed the session, and the deal stayed pending. An acceptance enacted the deal, and it stayed pending too.
 - **Withdrawing it didn't either.** `CLOSED` from each side and both players in `SS_COMPUTER` slots changed nothing.
-- **A hook in our DLL lets the round go on.** The deal waits as a notification. See [dll/ai-requests.md](../../dll/ai-requests.md#a-hook-that-lets-the-round-go-on). No Lua call did it.
+- **A hook in our DLL lets the round go on.** The deal waits as a notification. See [dll/ai-requests/hook.md](../../dll/ai-requests/hook.md#a-hook-that-lets-the-round-go-on). No Lua call did it.
 - **The items can be read.** Before any answer, `DealManager.GetWorkingDeal(DealDirection.OUTGOING, 3, 2)` held all six.
 - **A switch between the two deals saved one round.** Player 2 stayed the local player until it refused player 3's deal. The switch to you came before player 6's deal, and the round ended. It worked because the order of the deals was known from an earlier load.
 
