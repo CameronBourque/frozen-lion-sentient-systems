@@ -6,3 +6,4 @@ A DLL of our own that loads with the game's gameplay DLL, and what its hooks can
 | --- | --- |
 | [loading.md](loading.md) | How a mod gets the game to load its own DLL in place of the gameplay DLL, and how that DLL passes every call to the real one |
 | [ai-requests/](ai-requests/README.md) | What a hook in the DLL does with an AI's request to an agent, and what happens to a request that waits |
+| [human-deals.md](human-deals.md) | Why a deal between two human players stays with its sender in a local game, and a hook that delivers it |
