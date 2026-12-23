@@ -66,3 +66,21 @@ Where the results live:
 
 - The results are in [findings/lua/slots.md](../../../findings/lua/slots.md#what-we-know-now).
 - The mark with no player parameter is in [findings/lua/setup-screen/player-marks.md](../../../findings/lua/setup-screen/player-marks.md#what-we-know-now).
+
+## Lobby of the mod's own
+
+Pull request: docs: test a lobby of the mod's own.
+
+It found that a menu button of the mod's own can set up, start, and load a game with human, agent, and AI seats, with the tuner open and no call from it.
+
+- **Local and Online.** A submenu offers both. **Online** hosts with `SERVER_TYPE_STEAM`, and grays out when there is no connection.
+- **Local games.** A single-player game needs no 2K account or connection. The mod makes the agents' seats human after each load, and the players take their turns one at a time.
+- **The "joining" screen.** The lobby can hide it, and can report a host that the game refused.
+- **Load.** The lobby opens the game's own load screen for either kind of save. The main menu's **Load Game** still works.
+- **Not tested.** Long local games, a second person in a local game, and a join that fails after the host.
+
+Where the results live:
+
+- The lobby is in [findings/lua/front-end/own-lobby.md](../../../findings/lua/front-end/own-lobby.md).
+- The human seats of a local game are in [findings/tuner/local-human-seats.md](../../../findings/tuner/local-human-seats.md).
+- The load screen is in [findings/tuner/human-seat-saves.md](../../../findings/tuner/human-seat-saves.md#from-the-games-load-screen).

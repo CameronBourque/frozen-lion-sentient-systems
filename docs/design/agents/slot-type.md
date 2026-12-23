@@ -16,7 +16,9 @@ The personality dropdown has a **Random** option. The game picks a personality f
 | You, agents, and the native AI | Open | Waits for the computer slot test |
 | Agents only | Open | Waits for the computer slot test |
 
-The first plan put the last two rows in hotseat, with each agent in a human slot. That doesn't work through the tuner, because the game closes the tuner port in hotseat. Single player keeps one human, so it can't hold you and an agent as two humans. See [findings/tuner/multiplayer.md](../../findings/tuner/multiplayer.md#hotseat).
+The first plan put the last two rows in hotseat, with each agent in a human slot. That doesn't work through the tuner, because the game closes the tuner port in hotseat. See [findings/tuner/multiplayer.md](../../findings/tuner/multiplayer.md#hotseat).
+
+Single player starts with one human, and the mod can make more seats human after the load. See [findings/tuner/local-human-seats.md](../../findings/tuner/local-human-seats.md).
 
 ## Computer slot test
 

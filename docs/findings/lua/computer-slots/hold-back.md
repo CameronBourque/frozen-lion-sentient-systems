@@ -34,9 +34,9 @@ Which slots are human after a host and after an autoplay is in [lua/slots.md](..
 - **A reload drops the handler.** After a load, the handler was `nil`, the held-back players were `SS_COMPUTER`, and the native AI played them again. The same handler, added again after the load, held them back. Confirmed, one load, 2026-12-20.
 - **Turns ran one player at a time.** During player 0's turn, no other player's `IsTurnActive()` was true. Confirmed in a game with 18 civs and 18 city-states, 2026-12-20.
 - **Autoplay returns to a player of its choice.** With `SetTurns(1)`, `SetReturnAsPlayer(1)`, and `SetObserveAsPlayer(1)`, autoplay played one turn for every civ. Then player 1 was the human player, and player 0 was a computer player. Confirmed, 2026-12-20.
-- **Changing the slot status in the UI state does nothing in game.** `PlayerConfigurations[1]:SetSlotStatus(SlotStatus.SS_TAKEN)` in `SentientSystemsCore_UI` made the UI state read player 1 as human. Confirmed, 2026-12-20:
-  - `GameCore_Tuner` still read `SS_COMPUTER` and `IsHuman()` false.
-  - On the next turn, the native AI founded a city and moved player 1's warrior.
+- **The slot status alone does nothing in game.** After `PlayerConfigurations[1]:SetSlotStatus(SlotStatus.SS_TAKEN)` in `SentientSystemsCore_UI`, `GameCore_Tuner` still read `SS_COMPUTER`, and the native AI played player 1. Confirmed, 2026-12-20.
+
+  With `Network.BroadcastPlayerInfo(1)` after it, the seat is human. See [local-human-seats.md](../../tuner/local-human-seats.md#what-we-know-now).
 - **Taking moves at the turn start doesn't stop the native AI.** `UnitManager.FinishMoves` on each of player 1's units, in a `GameEvents.PlayerTurnStarted` handler, ran on turns 4 and 5. Player 1's warrior still moved one tile each turn. Confirmed, 2026-12-20.
 - **No call turns the native AI off for a player.** No AI object has such a function, in the game's Lua or in a running game. Confirmed, 2026-12-20:
   - In `GameCore_Tuner`, the player has `GetAi_Diplomacy`, `GetAi_Military`, and `GetAi_Religion`.

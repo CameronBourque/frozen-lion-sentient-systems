@@ -46,16 +46,17 @@ Two slots were set to `SS_TAKEN` in `MainMenu`, and the game was hosted with `Ne
 - **It saves.** `Network.SaveGame` with `SaveTypes.NETWORK_MULTIPLAYER` wrote the file to `Saves\Multi\`. How it loads is in [human-seat-saves.md](human-seat-saves.md).
 - **It is the server type of the hidden Pitboss lobby.** `LobbyTypes.lua` in `<game>\Base\Assets\UI\FrontEnd\Multiplayer\` maps the `PITBOSS_INTERNET` and `PITBOSS_LAN` lobbies to it. No menu button opens either one. Confirmed in files.
 - **Its screen stays at "joining".** The game never showed its lobby. `Network.LaunchGame()` in `MainMenu` started the map anyway.
-- **It needs the 2K account connected.** With the account offline, `Network.IsInternetLobbyServiceAvailable()` was false, and the load failed with "Failed to host game" in `net_connection_debug.log`. Steam was running and signed in.
+- **It needs the 2K account to have connected since Civ VI started.** With Civ VI started offline, the game refused to host, with Steam running and signed in. It still refused after the network came back, while the account was signed out.
 
-  After a restart with the account connected, it was true, and the load worked.
+  An earlier load with the account offline failed with "Failed to host game" in `net_connection_debug.log`. It worked after a restart with the account connected.
+- **It hosts after the network drops.** With the network disconnected at the main menu, `Network.IsInternetLobbyServiceAvailable()` was false, and the game still hosted and reached turn 1. Its Steam server failed to connect until the network came back.
 - **It is an online game.** The game started a game server and connected it to Steam. `GameConfiguration.IsAnyMultiplayer()` was true, so the code that skips a popup or a movie in multiplayer skips it here.
 - **`SERVER_TYPE_HOTSEAT`, `SERVER_TYPE_LAN`, and `SERVER_TYPE_INTERNET` close the tuner.** It closed when the game was hosted, before a map loaded. It came back after the lobby was left, with no restart of the game.
-- **`SERVER_TYPE_NONE` keeps one human.** With `GameConfiguration.SetGameMode(GameModeTypes.HOTSEAT)` before the host, `IsHotseat()` was true in the menu. In game it was false, and only player 0 was human.
+- **`SERVER_TYPE_NONE` starts with one human.** With `GameConfiguration.SetGameMode(GameModeTypes.HOTSEAT)` before the host, `IsHotseat()` was true in the menu. In game it was false, and only player 0 was human. The mod can make more seats human after the load, as [local-human-seats.md](local-human-seats.md#what-we-know-now) shows.
 
 ### Several humans in single player
 
-Single player keeps one human, so it can't stand in for hotseat with the tuner on. Each of these tries ended with one human, checked with `Players[id]:IsHuman()` in game:
+A single-player game starts with one human, whatever the setup says. [local-human-seats.md](local-human-seats.md) adds more in game. Each of these tries ended with one human, checked with `Players[id]:IsHuman()` in game:
 
 - Setting a second slot to `SlotStatus.SS_TAKEN` on the single-player setup screen and clicking Start. The one human moved to the changed slot.
 - Setting two slots to `SS_TAKEN`, reading both back as taken, and launching with `Network.HostGame(ServerType.SERVER_TYPE_NONE)` from the tuner. Firaxis's test code launches the same way, in `Base/Assets/UI/Automation/Automation_StandardTests.lua`, lines 121 to 157 and 309.
@@ -88,7 +89,7 @@ To host with two humans and the tuner open:
 
 1. At the main menu, run the setup calls in [front-end/game-setup.md](../lua/front-end/game-setup.md#what-we-know-now) in `MainMenu`, with `GameConfiguration.SetToDefaults(GameModeTypes.INTERNET)` first. Leave out the host.
 2. In `MainMenu`, set `PRIVATE_GAME` to true, set slots 0 and 1 to `SS_TAKEN`, and call `Network.HostGame(ServerType.SERVER_TYPE_STEAM)`.
-3. When `Network.IsInSession()` is true, call `Automation.SetAutoStartEnabled(true)`, then `Network.LaunchGame()`.
+3. When `Network.IsInSession()` is true, call `Network.LaunchGame()`.
 4. In `InGame`, print each major player's `IsHuman()` and `IsTurnActive()`.
 5. Leave with `Events.ExitToMainMenu()`. If the "joining" screen is still up in the menu, call `HandleExitRequest()` in `JoiningRoom`.
 
