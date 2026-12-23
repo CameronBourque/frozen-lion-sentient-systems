@@ -24,7 +24,7 @@ The build steps are written for agents in computer slots. The game mode comes fr
 
    Add a step for the lobby and one for the agents' turn end. The turn end has to switch back to you when [an agent is defeated during its switch](../../findings/tuner/human-seats.md#what-we-know-now).
 
-   If the choice is a local game, add two more steps. One [writes a deal or a peace on its receiver's turn](../../findings/actions/diplomacy/local-game-deals.md#a-deal-written-on-the-receivers-turn). The other closes [an AI's request to an agent](../../findings/actions/diplomacy/local-game-wars.md#ai-requests-while-the-ais-play) that stops the round.
+   If the choice is a local game, add a step for what [deals-and-wars.md](../../design/agents/deals-and-wars.md#in-a-local-game) asks of the core mod there. In it, first test a peace offer through the hook, and a click on the notification of an agent's deal.
 
    If the chosen game mode needs the DLL, add a step that builds it into the core mod, and one for each hook. Say where its code lives, how CI builds and checks it, and how the core mod tells you that it didn't load.
 
