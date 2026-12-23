@@ -18,6 +18,8 @@ Choose the game mode for you and several agents, from the tests before it. Part 
 
    Weigh above all that [an AI's deal](../../findings/actions/diplomacy/local-game-wars.md#an-ais-deal-while-the-ais-play) to any other human player stops the round for good. Agents in computer slots while the AIs play avoid it, and the native AI then acts for them.
 
+   Weigh whether the [request hook test](request-hook-test.md) fixed both, and what a DLL costs: see the DLL risk in [risks.md](../../risks.md).
+
    Commit: `docs: choose the game mode for you and several agents`.
 2. **Risks.** In [risks.md](../../risks.md), settle the hotseat risks, and add any risk the tests found. Commit: `docs: update the risks from the computer slot tests`.
 
