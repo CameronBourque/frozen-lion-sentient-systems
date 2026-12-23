@@ -24,7 +24,9 @@ None open.
 - **`include` doesn't find a new file after a game.** The replaced `MainMenu.lua` included a file with a name that the game doesn't have. It loaded at the boot. After a game and an exit to the main menu, `include` raised no error and loaded nothing, by name or by path.
 
   The replaced `MainMenu.lua` still ran, and `ContextPtr:LoadNewContext` still loaded the mod's screen. With the code moved into `MainMenu.lua`, the button worked after an exit. Confirmed, one exit each, 2026-12-22.
-- **An edit to the replaced file reloads it.** `MainMenu.lua` ran again with the edit while the main menu was open, with no restart. Confirmed, once, 2026-12-22.
+- **An edit to the replaced file reloads it.** `MainMenu.lua` ran again with the edit while the main menu was open, with no restart. Confirmed, 2026-12-22.
+
+  Close the mod's screen before the edit. With the screen open, the reload removed it and left the main menu hidden. `UIManager:DequeuePopup(ContextPtr)`, then `UIManager:QueuePopup(ContextPtr, PopupPriority.Low)`, in `MainMenu` brought the menu back.
 - **Another mod can replace the same file.** The Workshop mod in item 2357532056 imports its own `ui/mainmenu.lua` in `<FrontEndActions>` too. Which copy wins when both are on is not tested. From mod files, 2026-12-21.
 - **No front-end hook loads extra files.** In `<game>\Base\Assets\UI\`, the files that call `include("Name_", true)` to load the files that match a prefix are all in-game screens. None is in `FrontEnd\`. From game files, 2026-11-29.
 - **Front-end actions in other mods.** The game's own `.modinfo` files use `UpdateDatabase`, `UpdateText`, `UpdateIcons`, `UpdateArt`, `UpdateColors`, `AddMap`, and `ImportFiles` in `<FrontEndActions>`, and import no Lua.

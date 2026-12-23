@@ -1,6 +1,6 @@
 # Lobby of the mod's own
 
-Status: open. A screen opened from the mod's main menu button set four seats and started a game with the tuner open, with no call from the tuner. How to close the game's "joining" screen, and how to load a save, are not tested.
+Status: open. A screen opened from the mod's main menu button set four seats and started a game with the tuner open, with no call from the tuner. The lobby can hide the game's "joining" screen and report a failed host. How to load a save is not tested.
 
 Whether a lobby screen in the mod can give each seat a human, agent, or AI player, and start the game from its own button. See the [front-end findings](README.md).
 
@@ -8,9 +8,7 @@ How a mod adds the button and the screen is in [mod-lua.md](mod-lua.md). What `S
 
 ## Questions
 
-1. Can the lobby start the map without showing the "joining" screen?
-2. Does a failed start return to the menu?
-3. Can a button of the mod's own load a save with agents?
+1. Can a button of the mod's own load a save with agents?
 
 ## What we know now
 
@@ -26,6 +24,10 @@ Confirmed on Windows, 2026-12-22:
 - **The "joining" screen opens on an event that comes after the launch.** `FrontEnd.lua` opens `JoiningRoom` on `Events.MultiplayerJoinRoomAttempt`. In the second game, that event reached the handlers after the call to `Network.LaunchGame()`.
 - **That screen waits for an event that didn't come.** `JoiningRoom.lua` moves on after `Events.MultiplayerJoinGameComplete`. `Lua.log` had no print from its handler in either game.
 - **That screen handles a failed join only while it shows.** Its handlers for `MultiplayerJoinRoomFailed` and `MultiplayerGameAbandoned` show the error, leave the session, and close the screen. They do nothing while it is hidden. From game files.
+- **The lobby can hide the "joining" screen.** A handler for `LuaEvents.JoiningRoom_Showing` closed it with `UIManager:DequeuePopup`. No "joining" screen was seen, and the map loaded. Left alone, the screen showed until the map loaded.
+- **A refused host is silent.** With Civ VI started offline, `Network.HostGame` returned with `Network.IsInSession()` false. No join event fired, and the "joining" screen never opened. `Events.FinishedGameplayContentConfigure` still fired, with `Success` true.
+- **The lobby can report it.** It checked `Network.IsInSession()` after the host call and showed a message with `LuaEvents.MultiplayerPopup`. The message closed to the lobby, and the lobby closed to the main menu.
+- **A join that fails after the host is not seen.** No test caused `MultiplayerJoinRoomFailed` or `MultiplayerGameAbandoned`.
 - **The lobby opens again after a game.** The host code has to be in the replaced `MainMenu.lua`, as [mod-lua.md](mod-lua.md#what-we-know-now) explains.
 
 ## Method
@@ -38,6 +40,8 @@ Confirmed on Windows, 2026-12-22:
 6. In a handler for `Events.FinishedGameplayContentConfigure`, call `Network.LaunchGame()` once, when `Success` and `Network.IsInSession()` are true.
 7. On turn 1, print each major player's `IsHuman()`, slot status, mark, and units' moves in `SentientSystemsCore_UI`.
 8. Exit to the main menu, and open the lobby again.
+9. To hide the "joining" screen, close `ContextPtr:LookUpControl("/FrontEnd/JoiningRoom")` with `UIManager:DequeuePopup` in a handler for `LuaEvents.JoiningRoom_Showing`. Start a game.
+10. After `Network.HostGame`, show a message when `Network.IsInSession()` is false. Quit Civ VI, disconnect the network, start Civ VI, and click **Start**.
 
 ## Results
 
@@ -50,5 +54,14 @@ Confirmed on Windows, 2026-12-22:
 | 2 | 3 | Human | `SS_TAKEN` | `true` | `nil` |
 
 `PRIVATE_GAME` read `true` in both games.
+
+Starts with the default seats, with and without the "joining" screen:
+
+| Network | "Joining" screen | Clicks | Result |
+| --- | --- | --- | --- |
+| Online | Hidden | 1 | Turn 1 |
+| Disconnected at the main menu | Shown | 1 | Turn 1 |
+| Disconnected before Civ VI started | Shown and hidden | 7 | Host refused, no message |
+| The same session, reconnected, 2K account signed out | Shown | 1 | Host refused, with the lobby's message |
 
 Date checked: running game on Windows, and the game files, on 2026-12-22.
