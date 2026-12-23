@@ -2,7 +2,7 @@
 
 Check that each agent's state holds only what its own player can see. Part of [phase 4](README.md).
 
-What a player knows about each tile is in [tile-visibility.md](../../findings/state/tile-visibility.md).
+What a player knows about each tile is in [tile-visibility.md](../../findings/state/tile-visibility.md). In the core mod's state, an agent's visibility is [stale until a switch to it](../../findings/tuner/agent-reads.md#visibility), so compare with `PlayersVisibility` in `GameCore_Tuner`.
 
 ## Tasks
 

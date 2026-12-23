@@ -26,6 +26,8 @@ What a player can know about each tile and the rivals on it, and the calls that 
 | `IsUnitVisible(unit)` | `true` when the player can see that unit |
 | `GetLayerValue(layer, plotIndex)` | The value of one of the player's `VisibilityLayerTypes` layers on a plot. See [Visibility layers](#visibility-layers) |
 
+In a UI state, the values of a player who isn't the local player can be stale, as [agent-reads.md](../tuner/agent-reads.md#visibility) shows.
+
 A tile under fog is revealed but not visible now. In the game below, no tile was visible without being revealed.
 
 ### What a player knows about a tile under fog

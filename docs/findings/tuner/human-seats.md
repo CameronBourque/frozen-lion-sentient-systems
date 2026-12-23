@@ -20,6 +20,7 @@ Whether an agent can play a second human seat with no game client, how its turn 
 Players 0, 1, and 2 were human, and player 0 was the local player. Confirmed on Windows, 2026-12-22.
 
 - **Orders need no switch.** Moves, founding a city, research, production, and a purchase with gold acted for an agent while player 0 was local. A monument set for each agent stayed in its city's queue over 5 turns.
+- **A concert needs a switch, and a move leaves the agent's visibility stale.** See [agent-reads.md](agent-reads.md#visibility).
 - **An agent's state reads with no switch.** `SentientSystems_GetState(1)` and `SentientSystems_GetBlockerState(1)` returned with no error. Player 1's seat had gone to the native AI by then.
 - **The end turn goes to the local player.** `ACTION_ENDTURN` ends the turn of the player that `Game.GetLocalPlayer()` returns in the UI state. That value changes a frame or more after `SetLocalPlayerAndObserver`, so the end turn has to wait for `Events.LocalPlayerChanged`.
 - **Agents can end their turns right after player 0.** With player 0's turn over, a chain in the UI state switched to each agent, ended its turn, and switched back to player 0.
