@@ -9,7 +9,9 @@ The build steps are written for agents in computer slots. The game mode comes fr
 1. **Agent option.** In [slot-type.md](../../design/agents/slot-type.md), say how the **Agent** option is built and where it is set: the setup screen, a screen of the mod's own, or the bridge window. Say which mod holds it. If it isn't core, change the scope in the later steps' titles.
 
    Commit: `docs: choose how the Agent option is built`.
-2. **Build steps.** If agents play human seats, rewrite the build steps in the [step table](README.md#steps): drop the native AI held back, and the cover card if [your screen](your-screen-in-human-seats.md) stays yours.
+2. **Build steps.** If agents play human seats, rewrite the build steps in the [step table](README.md#steps): drop the native AI held back, and add a step that keeps [your own screen](../../design/agents/cover-and-spectator.md#your-own-screen).
+
+   The cover card is now only for games with several people, so change its step and the check in the [gate](gate.md). Add a step for [deals and wars](../../design/agents/deals-and-wars.md) held until your turn ends.
 
    Add a step for the lobby and one for the agents' turn end. Give each step at most two tasks where the work allows it. Commit: `docs: plan the build steps for the chosen game mode`.
 

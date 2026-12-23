@@ -101,3 +101,21 @@ Where the results live:
 
 - The choices and the session are in [findings/actions/human-seat-choices.md](../../../findings/actions/human-seat-choices.md).
 - The Favor cost is in [findings/actions/world-congress.md](../../../findings/actions/world-congress.md#favor).
+
+## Your screen in human seats
+
+Pull request: docs: test your screen with agents in human seats.
+
+It found that nothing of an agent's shows on your screen during the round, and that four fixes keep the screen yours during the switches.
+
+- **The plain switch.** Your whole screen becomes each agent's, for about 12 s in total late in a game with two agents.
+- **The fixes.** Your fog of war, panels, and camera stay with you, and a check hides the agents' unit flags. The pauses remain.
+- **During your turn.** The fixes hold for an agent's deal, war, and peace too, but the switch deselects your unit and interrupts you late in a game.
+- **The cover card.** A game with one person needs none. It is for games with several people.
+- **Deals and wars.** An agent's deals, wars, and peace offers wait until you end your turn, and its offers reach you as notifications on the next one.
+
+Where the results live:
+
+- What shows during the round is in [findings/tuner/your-screen.md](../../../findings/tuner/your-screen.md).
+- The switches and the fixes are in [findings/tuner/your-screen-switch.md](../../../findings/tuner/your-screen-switch.md).
+- The design is in [cover-and-spectator.md](../../../design/agents/cover-and-spectator.md) and [deals-and-wars.md](../../../design/agents/deals-and-wars.md).
