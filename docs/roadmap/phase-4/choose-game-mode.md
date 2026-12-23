@@ -10,7 +10,11 @@ Choose the game mode for you and several agents, from the tests before it. Part 
 
    Choose the local game if its tests pass, because it needs no connection. A hosted game then waits for online multiplayer.
 
-   Use the results of [deals between held-back players](../../findings/actions/diplomacy/between-held-back-players.md), [two people in single player](../../findings/lua/computer-slots/second-person.md), [agents in human seats](../../findings/tuner/human-seats.md), [their turn ends late in a game](../../findings/tuner/late-turn-ends.md), [who can find a hosted game](../../findings/tuner/hosted-game-search.md), [offline hosting](../../findings/tuner/offline-hosting.md), the human seat tests, and the tests of [deals and wars](local-deals-and-wars.md) and a [long game](long-local-game.md) in a local game.
+   Use the results of [deals between held-back players](../../findings/actions/diplomacy/between-held-back-players.md), [two people in single player](../../findings/lua/computer-slots/second-person.md), [agents in human seats](../../findings/tuner/human-seats.md), [their turn ends late in a game](../../findings/tuner/late-turn-ends.md), [who can find a hosted game](../../findings/tuner/hosted-game-search.md), [offline hosting](../../findings/tuner/offline-hosting.md), and the human seat tests.
+
+   From a local game, use the results of [deals](../../findings/actions/diplomacy/local-game-deals.md), [wars and AI requests](../../findings/actions/diplomacy/local-game-wars.md), and the [long local game](long-local-game.md).
+
+   Weigh that [an AI's request to an agent](../../findings/actions/diplomacy/local-game-wars.md#ai-requests-while-the-ais-play) stops a local game's round while the AIs play, and that the agent can't read it.
 
    Commit: `docs: choose the game mode for you and several agents`.
 2. **Risks.** In [risks.md](../../risks.md), settle the hotseat risks, and add any risk the tests found. Commit: `docs: update the risks from the computer slot tests`.

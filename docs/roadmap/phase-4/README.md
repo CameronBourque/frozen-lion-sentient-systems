@@ -44,7 +44,7 @@ The `#` column sets the order, and a step's file has no number. A step is one pu
 | 18 | Agent turn beside yours | What an agent misses while you're the local player, and ending your turn before it | `docs: test an agent's turn beside yours` | Done. See [human-seats.md](done/human-seats.md#agent-turn-beside-yours) |
 | 19 | Lobby of the mod's own | A menu button that opens a lobby with human, agent, and AI seats, and starts the game | `docs: test a lobby of the mod's own` | Done. See [setup.md](done/setup.md#lobby-of-the-mods-own) |
 | 20 | Private and offline hosting | Who can find or join the hosted game, and playing offline | `docs: test private and offline hosting` | Done. See [setup.md](done/setup.md#private-and-offline-hosting) |
-| 21 | [Deals and wars in a local game](local-deals-and-wars.md) | Deals, wars, peace, and AI requests when the players take their turns one at a time | `docs: test deals and wars in a local game` | |
+| 21 | Deals and wars in a local game | Deals, wars, peace, and AI requests when the players take their turns one at a time | `docs: test deals and wars in a local game` | Done. See [local-game.md](done/local-game.md#deals-and-wars-in-a-local-game) |
 | 22 | [Long local game](long-local-game.md) | The agents' turn ends late in a local game, and your screen | `docs: test a long local game` | |
 | 23 | [Choose the game mode](choose-game-mode.md) | The game mode, and the risks | `docs: choose the game mode for you and several agents` | |
 | 24 | [Plan the build steps](plan-build-steps.md) | How the **Agent** option is built, and the build steps for the chosen game mode | `docs: plan the build steps for the game mode` | |
