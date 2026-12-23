@@ -6,7 +6,7 @@ Choose the game mode for you and several agents, from the tests before it. Part 
 
 1. **Game mode.** In [slot-type.md](../../design/agents/slot-type.md#game-modes), fill in the game mode for each mix of players, and add the decision and its reason.
 
-   Weigh agents in human seats, in a game hosted from [a lobby of the mod's own](own-lobby.md), against agents in computer slots of a single-player game.
+   Weigh agents in human seats, in a hosted game and in [a local game](../../findings/tuner/local-human-seats.md) from [a lobby of the mod's own](own-lobby.md), against agents in computer slots of a single-player game.
 
    Use the results of [deals between held-back players](../../findings/actions/diplomacy/between-held-back-players.md), [two people in single player](../../findings/lua/computer-slots/second-person.md), [agents in human seats](../../findings/tuner/human-seats.md), [their turn ends late in a game](../../findings/tuner/late-turn-ends.md), and the human seat tests before this step.
 

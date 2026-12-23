@@ -1,6 +1,6 @@
 # Lobby of the mod's own
 
-Status: open. A screen opened from the mod's main menu button set four seats and started a game with the tuner open, with no call from the tuner. The lobby can hide the game's "joining" screen and report a failed host. How to load a save is not tested.
+Status: open. A screen opened from the mod's main menu button set four seats and started a game with the tuner open, with no call from the tuner. The lobby can hide the game's "joining" screen, report a failed host, and start a local game with no connection. How to load a save is not tested.
 
 Whether a lobby screen in the mod can give each seat a human, agent, or AI player, and start the game from its own button. See the [front-end findings](README.md).
 
@@ -27,6 +27,9 @@ Confirmed on Windows, 2026-12-22:
 - **The lobby can hide the "joining" screen.** A handler for `LuaEvents.JoiningRoom_Showing` closed it with `UIManager:DequeuePopup`. No "joining" screen was seen, and the map loaded. Left alone, the screen showed until the map loaded.
 - **A refused host is silent.** With Civ VI started offline, `Network.HostGame` returned with `Network.IsInSession()` false. No join event fired, and the "joining" screen never opened. `Events.FinishedGameplayContentConfigure` still fired, with `Success` true.
 - **The lobby can report it.** It checked `Network.IsInSession()` after the host call and showed a message with `LuaEvents.MultiplayerPopup`. The message closed to the lobby, and the lobby closed to the main menu.
+- **The menu button can open a submenu.** A **Sentient Systems** entry with a `submenu` table and `ToggleOption` opened **Local** and **Online**, as the game's **Multiplayer** entry does.
+- **An entry can gray out when there is no connection.** The `buttonState` function of **Online** disabled it when `Network.IsInternetLobbyServiceAvailable()` was false. `[ICON_CheckFail]` in its label draws the game's red X.
+- **Local starts a single-player game.** It hosted with `SERVER_TYPE_NONE`, with Civ VI started offline. The loading screen waited for its button, and no "joining" screen opened. How the seats become human is in [local-human-seats.md](../../tuner/local-human-seats.md).
 - **A join that fails after the host is not seen.** No test caused `MultiplayerJoinRoomFailed` or `MultiplayerGameAbandoned`.
 - **The lobby opens again after a game.** The host code has to be in the replaced `MainMenu.lua`, as [mod-lua.md](mod-lua.md#what-we-know-now) explains.
 
@@ -42,6 +45,8 @@ Confirmed on Windows, 2026-12-22:
 8. Exit to the main menu, and open the lobby again.
 9. To hide the "joining" screen, close `ContextPtr:LookUpControl("/FrontEnd/JoiningRoom")` with `UIManager:DequeuePopup` in a handler for `LuaEvents.JoiningRoom_Showing`. Start a game.
 10. After `Network.HostGame`, show a message when `Network.IsInSession()` is false. Quit Civ VI, disconnect the network, start Civ VI, and click **Start**.
+11. For the submenu, add an entry with `submenu` and a `callback` that calls `ToggleOption`. In that callback, set `m_internetButton`, `m_crossPlayButton`, and `m_cloudGamesButton` to `nil`, because the submenus share their buttons.
+12. For **Local**, call `GameConfiguration.SetToDefaults()` with no game mode, and host with `SERVER_TYPE_NONE`. Leave out `Network.LaunchGame()`.
 
 ## Results
 

@@ -52,11 +52,11 @@ Two slots were set to `SS_TAKEN` in `MainMenu`, and the game was hosted with `Ne
 - **It hosts after the network drops.** With the network disconnected at the main menu, `Network.IsInternetLobbyServiceAvailable()` was false, and the game still hosted and reached turn 1. Its Steam server failed to connect until the network came back.
 - **It is an online game.** The game started a game server and connected it to Steam. `GameConfiguration.IsAnyMultiplayer()` was true, so the code that skips a popup or a movie in multiplayer skips it here.
 - **`SERVER_TYPE_HOTSEAT`, `SERVER_TYPE_LAN`, and `SERVER_TYPE_INTERNET` close the tuner.** It closed when the game was hosted, before a map loaded. It came back after the lobby was left, with no restart of the game.
-- **`SERVER_TYPE_NONE` keeps one human.** With `GameConfiguration.SetGameMode(GameModeTypes.HOTSEAT)` before the host, `IsHotseat()` was true in the menu. In game it was false, and only player 0 was human.
+- **`SERVER_TYPE_NONE` starts with one human.** With `GameConfiguration.SetGameMode(GameModeTypes.HOTSEAT)` before the host, `IsHotseat()` was true in the menu. In game it was false, and only player 0 was human. The mod can make more seats human after the load, as [local-human-seats.md](local-human-seats.md#what-we-know-now) shows.
 
 ### Several humans in single player
 
-Single player keeps one human, so it can't stand in for hotseat with the tuner on. Each of these tries ended with one human, checked with `Players[id]:IsHuman()` in game:
+A single-player game starts with one human, whatever the setup says. [local-human-seats.md](local-human-seats.md) adds more in game. Each of these tries ended with one human, checked with `Players[id]:IsHuman()` in game:
 
 - Setting a second slot to `SlotStatus.SS_TAKEN` on the single-player setup screen and clicking Start. The one human moved to the changed slot.
 - Setting two slots to `SS_TAKEN`, reading both back as taken, and launching with `Network.HostGame(ServerType.SERVER_TYPE_NONE)` from the tuner. Firaxis's test code launches the same way, in `Base/Assets/UI/Automation/Automation_StandardTests.lua`, lines 121 to 157 and 309.
