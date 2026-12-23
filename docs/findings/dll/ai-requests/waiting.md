@@ -1,13 +1,12 @@
 # AI requests that wait for an agent
 
-Status: open. In a running game on Windows, the agents opened their notifications on their own turns and answered them, also after a reload. Leaving requests unanswered cost the agents nothing over 26 turns. A newer request from the same AI replaces the older notification.
+Status: open. In a running game on Windows, the agents opened their notifications on their own turns and answered them, also after a reload. Leaving requests unanswered cost the agents nothing over 26 turns. A newer request from the same AI replaces the older notification, unless [the DLL keeps it](keeping.md).
 
 What happens to an AI's request that the [hook](hook.md) turns into a notification: what it costs the agent to wait, what gets lost, and how the agent answers it. The [request hook test](../../../roadmap/phase-4/request-hook-test.md) tests the rest.
 
 ## Questions
 
-1. What happens to a deal that is sent while the pair has an open session?
-2. Does a settling, spying, or converting warning cost the agent anything while it waits? Only troop warnings and agenda warnings were tested.
+1. Does a settling, spying, or converting warning cost the agent anything while it waits? Only troop warnings and agenda warnings were tested.
 
 ## What we know now
 
@@ -20,7 +19,7 @@ One session can be open for each pair of players. On turn 100, player 9 greeted 
 - **The AI sends a refused agenda comment again.** Player 9's warning came again on turn 101, and became a notification. That is confirmed in the running game.
 
   The functions at `0x2aee80` and `0x2aef60` send the agenda kudos and warnings. When one is refused, they add it to a list of the AI's. The function at `0x2a3d30` empties that list and sends each one again.
-- **Other requests have no such list.** The calls at `0x307223`, `0x58c371`, and `0x944a60` don't read the result, so a request refused there isn't sent again.
+- **Other requests have no such list.** The calls at `0x307223`, `0x58c371`, and `0x944a60` don't read the result, so a request refused there isn't sent again. A refused deal is lost this way too. [The DLL can hold it](keeping.md#a-refused-request).
 
 ### What a waiting request costs
 
@@ -37,7 +36,7 @@ Confirmed on Windows, 2026-12-23, over turns 96 to 121.
 Confirmed on Windows, 2026-12-23.
 
 - **It survives a save and a reload.** All nine requests were still listed after a load on turn 102, and the three deals checked were still pending.
-- **Each agent has one for each AI.** A newer request from the same AI removes the older notification. Player 9's greeting, warning, and deal to player 1 each replaced the one before.
+- **Each agent has one for each AI.** A newer request from the same AI removes the older notification. Player 9's greeting, warning, and deal to player 1 each replaced the one before. [The DLL can keep both](keeping.md#a-replaced-notification).
 - **A deal can end before the agent answers.** Player 7's deal to player 1 was pending from turn 99 to 104. Player 5's to player 2, sent on turn 104, was gone on turn 105, when player 5's troop warning came.
 
 ### How an agent answers
@@ -48,7 +47,9 @@ Confirmed on Windows, 2026-12-23. The agent was the local player, on its own tur
 - **The state and the actions work as they are.** `proposals` listed a deal's items, and `sessions` a request's options. `SentientSystems_RespondToDeal` and `SentientSystems_RespondToSession` returned `ok`.
 - **A refused deal's notification stays for a while.** Its deal was no longer pending, but the notification was still listed 3 s later. It was gone by the next turn.
 - **An agenda comment closes by itself.** Its statement came, and no session was open at the next check, so there was nothing to answer.
-- **The game withdraws a deal the AI can't pay for.** With the AI's gold set to 0, the deal was no longer pending within 1 s, and nothing opened. The notification went too. A deal that the agent can no longer pay for wasn't tested.
+- **The game can withdraw a deal the AI can't pay for.** With player 9's gold set to 0, its deal to player 1 was no longer pending within 1 s, and nothing opened. The notification went too.
+
+  It doesn't always. Player 4's deal to you offered 2 gold, and it was still pending and opened after 4 s with no gold. `SentientSystems_RespondToDeal` checks `IsValid()` before it accepts, but that wasn't tested on such a deal. A deal that the agent can no longer pay for wasn't tested.
 
 ## Method
 
