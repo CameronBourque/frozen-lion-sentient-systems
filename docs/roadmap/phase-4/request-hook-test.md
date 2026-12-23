@@ -6,12 +6,14 @@ It uses the DLL from the [DLL loader test](dll-loader-test.md). The problem it t
 
 ## Tasks
 
-1. **The round goes on.** Add `docs/findings/dll/ai-requests.md*` with this step's questions and a method. In the hook, drop an AI's request to an agent, and clear its pending deal.
+1. **The round goes on.** For a request to an agent, make the check at `0x18705e` in [ai-requests.md](../../findings/dll/ai-requests.md#why-the-round-stops) true, so that the game sends its own notification and closes the session, as it does in a hosted game. If the round still stops, drop the request in the hook and clear its pending deal.
 
-   Load the turn 96 save as [local-game-wars.md](../../findings/actions/diplomacy/local-game-wars.md#method) says, with you as the local player. Check that player 3's deal to player 2 no longer stops the round, that `HasPendingDeal` is false, and that your own requests still open. Play five rounds.
+   Load the turn 96 save as [local-game-wars.md](../../findings/actions/diplomacy/local-game-wars.md#method) says, with you as the local player. Check that player 3's deal to player 2 no longer stops the round, and that your own requests still open. Play five rounds.
 
-   Commit: `docs: test dropping an AI's request to an agent`.
-2. **The agent answers later.** Keep each dropped request, with a deal's items, and give the list to the core mod's Lua. On the agent's turn, open the request again and answer it. Accept one deal, refuse one, and answer one warning.
+   Commit: `docs: test notifications for an AI's request to an agent`.
+2. **The agent answers later.** On the agent's turn, open the notification and answer it, as [human-seat-requests.md](../../findings/actions/diplomacy/human-seat-requests.md#method) does. Accept one deal, refuse one, and answer one warning.
+
+   If the notification can't be opened, keep the request in the DLL and give it to the core mod's Lua.
 
    Commit: `docs: test an AI's request held for the agent's turn`.
 3. **Deals between human players.** Find why [a deal sent the normal way](../../findings/actions/diplomacy/local-game-deals.md#a-deal-sent-the-normal-way) stays with its sender, and test whether a hook can deliver it as a hosted game does. Commit: `docs: test delivering a deal between human players`.
@@ -24,6 +26,6 @@ The finding says whether a local game's round goes on after an AI's request to a
 
 ## Record
 
-- `docs/findings/dll/ai-requests.md*`: the method and results.
+- [findings/dll/ai-requests.md](../../findings/dll/ai-requests.md): the method and results.
 - [local-game-wars.md](../../findings/actions/diplomacy/local-game-wars.md#questions): question 1.
 - [deals-and-wars.md](../../design/agents/deals-and-wars.md): what the core mod does with a held request.

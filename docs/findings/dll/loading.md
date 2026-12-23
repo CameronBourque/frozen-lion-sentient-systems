@@ -1,14 +1,12 @@
 # DLL loading
 
-Status: open. In a running game on Windows, a mod's DLL loaded in place of the Gathering Storm gameplay DLL and passed every export to it, through six turns, a save, and a reload. A hook isn't tested yet.
+Status: open. In a running game on Windows, a mod's DLL loaded in place of the Gathering Storm gameplay DLL and passed every export to it, through six turns, a save, and a reload. With one hook added, it still loaded, played, and loaded again.
 
 How a mod gets the game to load a DLL of its own, and how that DLL uses the game's real one. The [DLL loader test](../../roadmap/phase-4/dll-loader-test.md) tests it.
 
 ## Questions
 
-1. Can the DLL hook a function of the real one with no crash?
-2. What happens when a function's bytes don't match, or when another mod changes `DllPrefix` too?
-3. Does an older save that was made with the core mod load the DLL once the core mod holds it?
+1. What happens when a function's bytes don't match, or when another mod changes `DllPrefix` too?
 
 ## What we know now
 
@@ -23,6 +21,7 @@ Confirmed on Windows with Civ VI 1.0.12.74, DirectX 11, on 2026-12-23, except wh
 - **The action needs a late load order.** With no `LoadOrder`, the SQL ran before `Expansion2_Config.xml` added the row. It changed nothing and logged no error. With a `LoadOrder` of 1000, it changed the row.
 - **The mod needs an action in game.** With only a front-end action, the row named the mod's DLL, and the game loaded its own with no message. After an `<InGameActions>` action was added, the game loaded the mod's.
 - **A save made without the mod loads the game's own DLL.** The row still named the mod's DLL. The game loaded the save with no message.
+- **A save made with the mod loads the DLL that the mod holds now.** The turn 96 save was made with the core mod, before it had a DLL. With the DLL in a copy of the core mod, the save loaded it.
 - **The main menu uses another DLL.** The game loads `GameCore_Base_FinalRelease.dll` at startup, and loads the ruleset's DLL when a game starts. `Modding.log` shows "Unloading Gameplay DLL." and "Reloading Gameplay DLL." at each start and load.
 
 ### The real DLL
@@ -35,6 +34,7 @@ Confirmed on Windows with Civ VI 1.0.12.74, DirectX 11, on 2026-12-23, except wh
 - **It passes every export on.** Each export is a jump through a table of addresses. The first call to any of them loads the real DLL by its full path and fills the table. All 157 were found.
 - **The game plays on it.** A new game reached turn 6, with cities for the AIs, then saved. The tuner stayed open, and the core mod printed its lines.
 - **It unloads and loads again.** On the load of the save, the game freed the DLL, and the DLL freed the real one. Both then loaded again, and the game played on to turn 7. No crash dump was written.
+- **It can hook the real DLL.** One hook ran through three rounds of the turn 96 save, an exit to the main menu, and a new game, with no crash. See [ai-requests.md](ai-requests.md).
 - **It adds nothing to the game's folder.** The DLL stays in the mod's folder.
 
 ## Method
@@ -63,6 +63,7 @@ The source is in `tmp/dll-loader/`, which isn't committed.
 | The same, with an in-game action | The mod's | The mod's, and the real one through it |
 | The same, on the load of its own save | The mod's | The mod's, and the real one through it |
 | The same, on the turn 96 save made without the mod | The mod's | The game's own |
+| A copy of the core mod with the DLL, on the turn 96 save | The mod's | The mod's, and the real one through it |
 
 A new game reached turn 1 in 26 s with the mod's DLL, in one run. With the game's own, it took 26 s and 27 s.
 

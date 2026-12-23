@@ -13,7 +13,7 @@ Write all of the DLL's code ourselves, as [architecture.md](../../design/archite
    In a test copy of the core mod, point `DllPrefix` at it. Start a game, play five turns, save, exit to the main menu, and load the save. Commit: `docs: test a DLL of our own beside the gameplay DLL`.
 2. **One hook.** Find the function that logs "Requesting session between two AIs!" by its string in the real DLL. Check its bytes against the ones you found, hook it, and log the sender, the receiver, and the statement's type for each call.
 
-   Put the DLL in a test copy of the core mod, so that [saves made with the core mod](../../findings/dll/loading.md#questions) can load it.
+   Put the DLL in a test copy of the core mod, so that [saves made with the core mod](../../findings/dll/loading.md#how-the-game-picks-the-dll) load it. Record the results in [ai-requests.md](../../findings/dll/ai-requests.md).
 
    Compare the lines with `DiplomacyManager.csv` over three rounds. Commit: `docs: test a hook on diplomacy requests`.
 3. **Failures.** Change one expected byte, and check that the DLL hooks nothing and the game plays on. Enable another mod that changes `DllPrefix`, and record which DLL loads and how the core mod can tell. Commit: `docs: test the DLL when it can't hook`.
@@ -25,4 +25,5 @@ The finding says whether the DLL loads, reloads, and hooks a function with no cr
 ## Record
 
 - [findings/dll/loading.md](../../findings/dll/loading.md): the method and results.
+- [findings/dll/ai-requests.md](../../findings/dll/ai-requests.md): the hook on diplomacy requests.
 - [risks.md](../../risks.md): the DLL risk.
