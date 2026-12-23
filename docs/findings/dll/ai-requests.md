@@ -7,7 +7,10 @@ Which functions of the gameplay DLL carry an AI's request, and what a hook on th
 ## Questions
 
 1. Can the agent open the notification on its own turn, and answer the request?
-2. Is a second request in the same turn lost? The game refused one from player 9 to player 1 while player 9's greeting was open, and no notification came for it.
+2. Does an AI's opinion of an agent change when its request is refused, or when it waits unanswered as a notification?
+3. Does a refused agenda comment come again on the AI's next turn, as the code shows?
+4. Does a notification survive a save and a reload, and can the agent still open it?
+5. What happens to a deal that is sent while the pair has an open session, and to a second deal from the same AI?
 
 ## What we know now
 
@@ -60,6 +63,15 @@ Confirmed on Windows, 2026-12-23. The hook is on the function at `0x1657e0`. It 
 - **An unanswered deal doesn't hold the agent's turn.** Player 2 ended four turns with player 3's deal pending.
 - **The notifications wait.** After five rounds, all eight were still in the agents' lists.
 - **A request on the agent's own turn opens as before.** Player 10's troop warning to player 1 on turn 100 opened a session, and player 1 answered it.
+
+### A request the game refuses
+
+One session can be open for each pair of players. On turn 100, player 9 greeted player 1 and sent an agenda warning 2 ms later. The game refused the warning, and no notification came for it. Confirmed on Windows, 2026-12-23. The rest is from game files, on the same date.
+
+- **The refusal isn't an answer.** The function at `0x187660` writes "Already has open session!", deletes the statement, and returns false. It sends no response in the player's name.
+- **It doesn't depend on the hook.** The function makes this check for every request that involves a human player.
+- **The AI keeps a refused agenda comment.** The functions at `0x2aee80` and `0x2aef60` send the agenda kudos and warnings. When one is refused, they add it to a list of the AI's. The function at `0x2a3d30` empties that list and sends each one again.
+- **Other requests have no such list.** The calls at `0x307223`, `0x58c371`, and `0x944a60` don't read the result, so a request refused there isn't sent again.
 
 ## Method
 

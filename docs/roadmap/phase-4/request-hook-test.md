@@ -15,12 +15,20 @@ The problem it tries to fix is in [local-game-wars.md](../../findings/actions/di
    Load the turn 96 save as [local-game-wars.md](../../findings/actions/diplomacy/local-game-wars.md#method) says, with you as the local player. Check that player 3's deal to player 2 no longer stops the round, and that your own requests still open. Play five rounds.
 
    Commit: `docs: test notifications for an AI's request to an agent`.
-2. **The agent answers later.** On the agent's turn, open the notification and answer it, as [human-seat-requests.md](../../findings/actions/diplomacy/human-seat-requests.md#method) does. Accept one deal, refuse one, and answer one warning.
+2. **Nothing is lost or counted as a no.** Answer questions 2 to 4 of [ai-requests.md](../../findings/dll/ai-requests.md#questions).
 
-   If the notification can't be opened, keep the request in the DLL and give it to the core mod's Lua.
+   Read each AI's opinion of the agent, and the reasons for it, before and after a refused request and an unanswered one. Compare them with the same request to you, left unanswered for as long. Save with notifications waiting, load the save, and list them.
+
+   If a waiting request costs the agent anything that it doesn't cost you, stop and fix that first. Commit: `docs: test what a refused or waiting request costs an agent`.
+3. **The agent answers later.** On the agent's turn, open the notification and answer it, as [human-seat-requests.md](../../findings/actions/diplomacy/human-seat-requests.md#method) does. Accept one deal, refuse one, and answer one warning. Then open a request that no longer applies, such as a deal the AI can't pay for.
+
+   The game's notifications are the queue. If they can't be opened, or don't survive a reload, keep the requests in the DLL and give them to the core mod's Lua, which saves them with the game.
 
    Commit: `docs: test an AI's request held for the agent's turn`.
-3. **Deals between human players.** Find why [a deal sent the normal way](../../findings/actions/diplomacy/local-game-deals.md#a-deal-sent-the-normal-way) stays with its sender, and why the sender's turn begins again.
+4. **Refused requests come again.** Answer question 5 of [ai-requests.md](../../findings/dll/ai-requests.md#questions). For a request that [the game refuses and doesn't send again](../../findings/dll/ai-requests.md#a-request-the-game-refuses), keep a copy in the hook. Send it once the pair's session closes, and check that it becomes a notification.
+
+   Leave the agenda comments to the game, so that none comes twice. Commit: `docs: test sending a refused request again`.
+5. **Deals between human players.** Find why [a deal sent the normal way](../../findings/actions/diplomacy/local-game-deals.md#a-deal-sent-the-normal-way) stays with its sender, and why the sender's turn begins again.
 
    Start with the check at `0x5c861` in [ai-requests.md](../../findings/dll/ai-requests.md#why-the-round-stops). Test whether a hook can deliver it as a hosted game does. Commit: `docs: test delivering a deal between human players`.
 
@@ -28,7 +36,7 @@ If task 1 fails, stop here, and choose the game mode without the DLL.
 
 ## Done when
 
-The finding says whether a local game's round goes on after an AI's request to an agent, whether the agent can answer it on its own turn, and whether a hook can deliver a deal between human players.
+The finding says whether a local game's round goes on after an AI's request to an agent, whether a refused or waiting request costs the agent anything, whether the agent can answer it on its own turn, and whether a hook can deliver a deal between human players.
 
 ## Record
 
