@@ -30,6 +30,9 @@ What could go wrong, what it would cost, and the fallback. Open questions that a
 - **Someone else joins your hosted game.** Impact: They may take an agent's seat or an AI's. `PRIVATE_GAME` doesn't hide the game on your own network, and no test has tried to join it or looked for it from another network.
 
   Fallback or mitigation: A [local game](findings/tuner/local-human-seats.md) starts no game server. Tracked in: [hosted-game-search.md](findings/tuner/hosted-game-search.md#questions).
+- **A hosted game needs a connection to start.** Impact: With Steam in offline mode, or the 2K account signed out, you can't start one. A game that is already running goes on when the network drops.
+
+  Fallback or mitigation: A [local game](findings/tuner/local-human-seats.md) starts with neither. Tracked in: [offline-hosting.md](findings/tuner/offline-hosting.md#what-we-know-now).
 - **Game state is large.** Impact: Too much state makes turns slow and expensive. In the MVP gate run the state grew from 13,835 bytes on turn 1 to about 177,000 once the map was revealed, and the tiles were half of it.
 
   Each byte costs about 0.4 tokens, and each model call sends the turn's state again, so the tokens per turn grew from 248,000 to over 1,000,000.

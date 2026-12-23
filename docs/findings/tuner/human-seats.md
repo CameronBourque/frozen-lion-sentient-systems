@@ -38,6 +38,9 @@ Players 0, 1, and 2 were human, and player 0 was the local player. Confirmed on 
 - **A lost seat comes back on the next turn.** `SetSlotStatus(SlotStatus.SS_TAKEN)`, then `Network.BroadcastPlayerInfo(id)`, made the seat human from the next turn's start. Without the broadcast, the slot read `SS_TAKEN`, and `IsHuman()` stayed false for 13 turns.
 - **Late in a game, the turn ends pause the game for longer.** The times, and the turns that begin again, are in [late-turn-ends.md](late-turn-ends.md#what-we-know-now).
 - **Switching back at the end of the game turn is too late.** With `GameEvents.OnGameTurnEnded` switching back, the last agent's seat went to the native AI in one round, and stayed local in the next.
+- **A defeat during an agent's switch leaves you in its seat.** Player 1 was defeated on turn 31, while a chain that waits for `Events.PlayerTurnDeactivated` had it as the local player. The chain never switched back.
+
+  The screen stayed on player 1's view, with no units. Player 0 became a computer player, and the native AI played it to turn 118, when the test ended. Confirmed, one game, 2026-12-23.
 - **An open leader screen blocks the agent's actions.** The core mod refused the purchase and the war until player 0's deal session was closed.
 
 ## Method
