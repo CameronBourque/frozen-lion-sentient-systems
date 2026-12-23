@@ -36,5 +36,6 @@ A feature moves into core when a second mod needs it. It does not move because a
 | Feature mods reach the game only through core | Moving a feature into core stays a small refactor |
 | Move a feature into core when a second mod needs it | No speculative shared code |
 | Use FireTuner as the bridge channel | Civ VI Lua has no sockets, and there is no gameplay DLL source |
-| No reverse engineering or custom DLL for now | The bridge covers every action a person can take. Save it for a gap the bridge can't fill |
+| A DLL of our own only for a gap that Lua can't fill | An AI's deal to an agent [stops a local game's round](../findings/actions/diplomacy/local-game-wars.md#an-ais-deal-while-the-ais-play), and no Lua call freed it. A DLL can crash the game, so everything else stays in Lua and the bridge |
+| No code from other Civ VI DLL mods or loaders | The DLL stays ours to license and change |
 | Event-driven turn tracking from the start | No polling phase to replace later |

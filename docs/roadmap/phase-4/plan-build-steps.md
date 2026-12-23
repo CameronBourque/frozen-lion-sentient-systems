@@ -26,6 +26,8 @@ The build steps are written for agents in computer slots. The game mode comes fr
 
    If the choice is a local game, add two more steps. One [writes a deal or a peace on its receiver's turn](../../findings/actions/diplomacy/local-game-deals.md#a-deal-written-on-the-receivers-turn). The other closes [an AI's request to an agent](../../findings/actions/diplomacy/local-game-wars.md#ai-requests-while-the-ais-play) that stops the round.
 
+   If the chosen game mode needs the DLL, add a step that builds it into the core mod, and one for each hook. Say where its code lives, how CI builds and checks it, and how the core mod tells you that it didn't load.
+
    Give each step at most two tasks where the work allows it. Commit: `docs: plan the build steps for the chosen game mode`.
 
 ## Done when
