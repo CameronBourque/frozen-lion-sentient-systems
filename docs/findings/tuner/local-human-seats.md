@@ -26,6 +26,8 @@ Confirmed on Windows, 2026-12-22, with the 2K account signed out:
 - **Without the calls, the native AI plays the agents.** In a game where the script wasn't loaded, it founded both agents' cities on turn 1.
 - **Deals and AI requests differ from a hosted game.** See [local-game-deals.md](../actions/diplomacy/local-game-deals.md) and [local-game-wars.md](../actions/diplomacy/local-game-wars.md).
 - **You can save and load only on your turn.** While an agent's turn is active, the pause menu disables **Save**, **Quick Save**, **Load**, and **Retire**. They came back on your turn. The checks are in `LocalPlayerActionSupport.lua`.
+- **A hosted game's save loads as a local game.** Loaded with `SERVER_TYPE_NONE`, it reached turn 105 with the tuner open, and `IsAnyMultiplayer()` was false. Confirmed, 2026-12-23.
+- **The tuner is closed at the Continue Game button.** Port 4318 doesn't listen until the click. [auto-start.md](../lua/front-end/auto-start.md) says how to skip it. Confirmed, 2026-12-23.
 - **Other server types don't replace it.** With the network connected, the game refused to host with `SERVER_TYPE_STEAM`, `SERVER_TYPE_STEAM_DEDICATED`, and `SERVER_TYPE_LAN`. `SERVER_TYPE_HOTSEAT` hosted and closed the tuner.
 
 ## Method
