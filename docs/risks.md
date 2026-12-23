@@ -27,7 +27,7 @@ What could go wrong, what it would cost, and the fallback. Open questions that a
 - **The tuner closes in online games.** Impact: Advisors can't read your state through the tuner in a LAN or Internet game. Fallback or mitigation: Advisors start in single player.
 
   The core mod still runs online and its prints reach `Lua.log`, so a read-only channel through the log may work. See [advisors.md](design/advisors.md#open-questions). Backup: a hook DLL. Tracked in: [tuner/multiplayer.md](findings/tuner/multiplayer.md#online).
-- **Someone else joins your hosted game.** Impact: They may take an agent's seat or an AI's. `PRIVATE_GAME` doesn't hide the game on your own network, and no test has tried to join it or looked for it from another network.
+- **Someone else joins your hosted game.** Impact: They may take an agent's seat or an AI's. `PRIVATE_GAME` doesn't hide the game on your own network, and no one who owns Civ VI has looked for it from another network or tried to join it.
 
   Fallback or mitigation: A [local game](findings/tuner/local-human-seats.md) starts no game server. Tracked in: [hosted-game-search.md](findings/tuner/hosted-game-search.md#questions).
 - **A hosted game needs a connection to start.** Impact: With Steam in offline mode, or the 2K account signed out, you can't start one. A game that is already running goes on when the network drops.

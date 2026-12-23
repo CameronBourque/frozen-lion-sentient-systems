@@ -6,7 +6,7 @@ The game starts a Steam game server even for one person on one machine, and does
 
 ## Tasks
 
-1. **Who can join.** The checks from the host's own computer are done. With someone on another network, answer the [questions left](../../findings/tuner/hosted-game-search.md#questions). Commit: `docs: test who can find a hosted game`.
+1. **Who can join.** The checks from the host's own computer and with a Steam friend who doesn't own Civ VI are done. With someone who owns it, answer the [questions left](../../findings/tuner/hosted-game-search.md#questions). Commit: `docs: test who can find a hosted game`.
 2. **Offline.** Done. The results are in [offline-hosting.md](../../findings/tuner/offline-hosting.md). Commit: `docs: test hosting a game offline`.
 
 ## Done when
