@@ -15,6 +15,13 @@ The build steps are written for agents in computer slots. The game mode comes fr
 
    Add a step that gives agents [up-to-date visibility](../../findings/tuner/agent-reads.md#visibility) while you're the local player, before the [fog of war check](fog-of-war-check.md). It needs the gameplay script planned in [checkpoint-ids.md](checkpoint-ids.md), so say which step adds the script.
 
+   Add a step for the orders of agents in human seats, in place of [actions for the playing player](actions-for-playing-player.md):
+
+   - Let an agent act while you're the local player. That step's guard would refuse it.
+   - End your turn again when [an agent's order makes it active](../../findings/tuner/early-turn-end.md#orders-after-the-end), but not when you cancel it yourself.
+   - Keep `requestedTurn` in `SentientSystemsCore_ActionsTurn.lua` for each player.
+   - Hold an agent's [concerts](../../findings/tuner/agent-reads.md#events) until the switch to that agent.
+
    Add a step for the lobby and one for the agents' turn end. Give each step at most two tasks where the work allows it. Commit: `docs: plan the build steps for the chosen game mode`.
 
 ## Done when

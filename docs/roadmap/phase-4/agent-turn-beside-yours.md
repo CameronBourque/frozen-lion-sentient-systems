@@ -19,4 +19,4 @@ A finding lists what an agent's state lacks while you're the local player, and s
 ## Record
 
 - [findings/tuner/agent-reads.md](../../findings/tuner/agent-reads.md): what an agent's reads lack, and its events.
-- [findings/tuner/human-seats.md](../../findings/tuner/human-seats.md#questions): question 2.
+- [findings/tuner/early-turn-end.md](../../findings/tuner/early-turn-end.md): a round that you end first.
