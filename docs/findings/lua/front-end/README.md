@@ -10,3 +10,4 @@ The Lua states that the front end lists are in [state-list.md](../state-list.md)
 | [auto-start.md](auto-start.md) | How a launch skips the loading screen's button, and how the flag is turned off again |
 | [terms-screens.md](terms-screens.md) | How the copyright screen and the 2K legal screen are accepted before the main menu |
 | [mod-lua.md](mod-lua.md) | Whether a mod can run Lua in the front end, and what the bridge sees when a game exits to the main menu |
+| [own-lobby.md](own-lobby.md) | Whether a lobby screen in the mod can set human, agent, and AI seats, and start the game from its own button |

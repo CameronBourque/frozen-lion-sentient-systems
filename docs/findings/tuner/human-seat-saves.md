@@ -59,7 +59,7 @@ A single-player save from turn 96, with 12 civs, became a multiplayer save with 
 	}, ServerType.SERVER_TYPE_STEAM)
 	```
 
-5. When `Network.IsInSession()` is true, print each slot's status and mark. Call `Automation.SetAutoStartEnabled(true)`, then `Network.LaunchGame()`.
+5. When `Network.IsInSession()` is true, print each slot's status and mark. Then call `Network.LaunchGame()`.
 6. In `InGame`, print the seats, the marks, and each unit's plot and moves. Add the chain again, and play three more rounds.
 7. To load from the game's screen, run this in `MainMenu` in place of step 4, then pick the save and click **Load Game**:
 

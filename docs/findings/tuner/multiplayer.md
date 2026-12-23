@@ -88,7 +88,7 @@ To host with two humans and the tuner open:
 
 1. At the main menu, run the setup calls in [front-end/game-setup.md](../lua/front-end/game-setup.md#what-we-know-now) in `MainMenu`, with `GameConfiguration.SetToDefaults(GameModeTypes.INTERNET)` first. Leave out the host.
 2. In `MainMenu`, set `PRIVATE_GAME` to true, set slots 0 and 1 to `SS_TAKEN`, and call `Network.HostGame(ServerType.SERVER_TYPE_STEAM)`.
-3. When `Network.IsInSession()` is true, call `Automation.SetAutoStartEnabled(true)`, then `Network.LaunchGame()`.
+3. When `Network.IsInSession()` is true, call `Network.LaunchGame()`.
 4. In `InGame`, print each major player's `IsHuman()` and `IsTurnActive()`.
 5. Leave with `Events.ExitToMainMenu()`. If the "joining" screen is still up in the menu, call `HandleExitRequest()` in `JoiningRoom`.
 
