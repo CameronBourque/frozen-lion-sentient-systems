@@ -8,7 +8,7 @@ Whether agents can play human seats in a game that needs no connection. A hosted
 
 1. How long do the agents' turn ends pause a local game late in the game?
 2. Can a second person play one of the human seats?
-3. Do deals, wars, and AI requests work for a human seat as they do in a hosted game?
+3. Do the [fixes](your-screen-switch.md#the-fixes) that keep your screen in a hosted game work in a local one?
 
 ## What we know now
 
@@ -24,6 +24,7 @@ Confirmed on Windows, 2026-12-22, with the 2K account signed out:
 - **A mod can set the seats.** A UI script on `Events.LoadScreenClose` set the seats from marks saved in the player configurations. No call came from the tuner.
 - **A load drops the seats, and the marks survive.** After a save and a load, players 1 and 2 were `SS_COMPUTER`, with their marks. The same script set the seats again, and player 1's turn then waited.
 - **Without the calls, the native AI plays the agents.** In a game where the script wasn't loaded, it founded both agents' cities on turn 1.
+- **Deals and AI requests differ from a hosted game.** See [local-game-deals.md](../actions/diplomacy/local-game-deals.md) and [local-game-wars.md](../actions/diplomacy/local-game-wars.md).
 - **You can save and load only on your turn.** While an agent's turn is active, the pause menu disables **Save**, **Quick Save**, **Load**, and **Retire**. They came back on your turn. The checks are in `LocalPlayerActionSupport.lua`.
 - **Other server types don't replace it.** With the network connected, the game refused to host with `SERVER_TYPE_STEAM`, `SERVER_TYPE_STEAM_DEDICATED`, and `SERVER_TYPE_LAN`. `SERVER_TYPE_HOTSEAT` hosted and closed the tuner.
 

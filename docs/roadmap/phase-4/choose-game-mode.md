@@ -8,7 +8,13 @@ Choose the game mode for you and several agents, from the tests before it. Part 
 
    Weigh agents in human seats, in a hosted game and in [a local game](../../findings/tuner/local-human-seats.md) from [a lobby of the mod's own](../../findings/lua/front-end/own-lobby.md), against agents in computer slots of a single-player game.
 
-   Use the results of [deals between held-back players](../../findings/actions/diplomacy/between-held-back-players.md), [two people in single player](../../findings/lua/computer-slots/second-person.md), [agents in human seats](../../findings/tuner/human-seats.md), [their turn ends late in a game](../../findings/tuner/late-turn-ends.md), [who can find a hosted game](../../findings/tuner/hosted-game-search.md), [offline hosting](../../findings/tuner/offline-hosting.md), and the human seat tests before this step.
+   Choose the local game if its tests pass, because it needs no connection. A hosted game then waits for online multiplayer.
+
+   Use the results of [deals between held-back players](../../findings/actions/diplomacy/between-held-back-players.md), [two people in single player](../../findings/lua/computer-slots/second-person.md), [agents in human seats](../../findings/tuner/human-seats.md), [their turn ends late in a game](../../findings/tuner/late-turn-ends.md), [who can find a hosted game](../../findings/tuner/hosted-game-search.md), [offline hosting](../../findings/tuner/offline-hosting.md), and the human seat tests.
+
+   From a local game, use the results of [deals](../../findings/actions/diplomacy/local-game-deals.md), [wars and AI requests](../../findings/actions/diplomacy/local-game-wars.md), the [notices](local-game-notices.md), and the [long local game](long-local-game.md).
+
+   Weigh that [an AI's request to an agent](../../findings/actions/diplomacy/local-game-wars.md#ai-requests-while-the-ais-play) stops a local game's round while the AIs play. The test of the [notices](local-game-notices.md) says whether the agent can still learn what the AI asked.
 
    Commit: `docs: choose the game mode for you and several agents`.
 2. **Risks.** In [risks.md](../../risks.md), settle the hotseat risks, and add any risk the tests found. Commit: `docs: update the risks from the computer slot tests`.
