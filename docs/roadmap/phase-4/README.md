@@ -40,7 +40,7 @@ The `#` column sets the order, and a step's file has no number. A step is one pu
 | 14 | Deals in human seats | Deals between you and an agent, and between two agents | `docs: test deals between human seats` | Done. See [human-seats.md](done/human-seats.md#deals-in-human-seats) |
 | 15 | War and AI requests in human seats | War and peace from an agent, and where an AI's request to it goes | `docs: test war and AI requests in human seats` | Done. See [human-seats.md](done/human-seats.md#war-and-ai-requests-in-human-seats) |
 | 16 | Empire choices in human seats | Policies, government, envoys, and World Congress votes from an agent's seat | `docs: test empire choices in human seats` | Done. See [human-seats.md](done/human-seats.md#empire-choices-in-human-seats) |
-| 17 | [Your screen in human seats](your-screen-in-human-seats.md) | What you see of an agent, and whether the cover card is needed | `docs: test your screen with agents in human seats` | |
+| 17 | Your screen in human seats | What you see of an agent, and whether the cover card is needed | `docs: test your screen with agents in human seats` | Done. See [human-seats.md](done/human-seats.md#your-screen-in-human-seats) |
 | 18 | [Agent turn beside yours](agent-turn-beside-yours.md) | What an agent misses while you're the local player, and ending your turn before it | `docs: test an agent's turn beside yours` | |
 | 19 | [Lobby of the mod's own](own-lobby.md) | A menu button that opens a lobby with human, agent, and AI seats, and starts the game | `docs: test a lobby of the mod's own` | |
 | 20 | [Private and offline hosting](private-and-offline-hosting.md) | Who can find or join the hosted game, and playing offline | `docs: test private and offline hosting` | |
