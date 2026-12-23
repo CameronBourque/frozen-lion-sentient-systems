@@ -1,0 +1,64 @@
+# Keeping every AI request
+
+Status: confirmed. In a running game on Windows, two more hooks in our DLL kept the requests that the game replaces or refuses. Each one reached the agent as its own notification.
+
+How the DLL keeps a request that [the game would lose](waiting.md#a-request-the-game-refuses). The hook that makes the notifications is in [hook.md](hook.md).
+
+## Questions
+
+None open.
+
+## What we know now
+
+The offsets are from the start of `GameCore_XP2_FinalRelease.dll` in Civ VI 1.0.12.74. What the functions do is from game files, and the results are confirmed on Windows, 2026-12-23.
+
+### A replaced notification
+
+- **The game marks the older one.** When a diplomacy notification comes, the function at `0x653280` runs for each older one in the list. If both are from the same player, it sets the byte at `0x19c` of the older one, and the game removes it.
+- **The hook clears that mark when the types differ.** So a warning stays beside a deal from the same AI. A newer request of the same type still replaces the older one.
+- **The game does the rest.** The notifications stay in its own list, and it saves them. After a load, all 11 were there, with three from player 10 to player 2.
+- **The agent can answer them in any order.** Player 1 accepted player 9's deal while two of its warnings waited. On its next turn, it answered the troop warning.
+
+### A refused request
+
+- **It takes two requests at almost the same time.** An agent's session closes as soon as its notification is sent. With you as the receiver, the session stays open until you answer.
+- **The hook can hold the statement itself.** The game deletes a refused statement, and its callers don't use it after the call. So the hook on `0x187660` keeps it, skips the call, and returns true.
+- **It goes out once the session closes.** The function at `0x186e50` handles the waiting statements on each update of the game. The hook on it first sends each held request whose pair has no session. For the agents, that took up to 2.2 s.
+- **An agenda comment isn't held.** The hook lets the game refuse the calls that return to `0x2aeef2` and `0x2af05b`, because [the AI sends those again](waiting.md#a-request-the-game-refuses).
+- **A deal that is no longer pending is dropped.** The function at `0x58ab20` is behind `HasPendingDeal`. The hook asks it with the AI first, because a held deal is pending only on that side.
+- **A held request isn't saved.** It is in the DLL's memory until it goes out.
+
+All the hooks ran on one thread of the game, so the list of held requests needs no lock.
+
+## Method
+
+1. Add the two hooks to the DLL of [hook.md](hook.md#method), and compare the bytes of each function they use.
+2. To make the game refuse a request, add a test switch. Before each request of an AI to players 0 to 2, it makes a troop warning with the function at `0x18c480` and sends it. The real request then meets an open session.
+3. Load the turn 102 save of [waiting.md](waiting.md#method), and play two rounds with the switch off. List the notifications.
+4. Load it again, and play three rounds with the switch on. Answer some of the requests on the agents' turns. On turn 104, save.
+5. Load that save, and list the notifications. While player 5's deal to player 0 is held, call `SendWorkingDeal(DealProposalAction.REJECTED, 5, 0)`, then close the warning.
+
+The switch is a file in the game's `Logs` folder. The game empties that folder when it starts, so make the file after that.
+
+## Results
+
+With the switch off, on turns 102 and 103:
+
+| Receiver | Older request, kept | Newer request |
+| --- | --- | --- |
+| Player 1 | Player 8's embassy | Its agenda warning |
+| Player 1 | Player 9's agenda warning | Its deal |
+| Player 2 | Player 10's agenda warning | Its deal |
+
+With the switch on, on turns 102 to 104:
+
+| Refused request | Result |
+| --- | --- |
+| Deals from 9 and 5 to player 1, and from 10, 5, and 8 to player 2 | A notification beside the warning |
+| Deals from 9, 10, and 4 to player 0 | Opened on the screen after the warning was closed |
+| Player 5's deal to player 0, withdrawn while held | Dropped |
+| Player 8's agenda warnings to player 1 | Refused, and sent again by the AI |
+
+No crash dump was written.
+
+Date checked: running game on Windows and the game files on 2026-12-23.

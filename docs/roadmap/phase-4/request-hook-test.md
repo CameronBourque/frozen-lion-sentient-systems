@@ -23,11 +23,11 @@ The problem it tries to fix is in [local-game-wars.md](../../findings/actions/di
    Open one more after a reload. If the notifications can't be opened, keep the requests in the DLL and give them to the core mod's Lua, which saves them with the game.
 
    Commit: `docs: test an AI's request held for the agent's turn`.
-4. **Lost requests come again.** Answer question 1 of [waiting.md](../../findings/dll/ai-requests/waiting.md#questions). For a request that [the game refuses and doesn't send again](../../findings/dll/ai-requests/waiting.md#a-request-the-game-refuses), keep a copy in the hook. Send it once the pair's session closes, and check that it becomes a notification.
+4. **Lost requests come again.** For a request that [the game refuses and doesn't send again](../../findings/dll/ai-requests/waiting.md#a-request-the-game-refuses), hold it in the hook. Send it once the pair's session closes, and check that it becomes a notification. Drop it if it was a deal that is no longer pending.
 
-   Leave the refused agenda comments to the game, so that none comes twice. Also keep a request whose notification [a newer one replaced](../../findings/dll/ai-requests/waiting.md#what-a-notification-keeps), and send it once the agent has answered the newer one. Drop it if it was a deal that is no longer pending.
+   Leave the refused agenda comments to the game, so that none comes twice. Also keep a notification that [a newer one replaces](../../findings/dll/ai-requests/waiting.md#what-a-notification-keeps), so that the agent can answer both.
 
-   Commit: `docs: test sending a lost request again`.
+   Record the results in [keeping.md](../../findings/dll/ai-requests/keeping.md). Commit: `docs: test sending a lost request again`.
 5. **Deals between human players.** Find why [a deal sent the normal way](../../findings/actions/diplomacy/local-game-deals.md#a-deal-sent-the-normal-way) stays with its sender, and why the sender's turn begins again.
 
    Start with the check at `0x5c861` in [hook.md](../../findings/dll/ai-requests/hook.md#why-the-round-stops). Test whether a hook can deliver it as a hosted game does. Commit: `docs: test delivering a deal between human players`.
