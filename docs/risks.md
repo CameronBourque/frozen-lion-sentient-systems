@@ -27,6 +27,9 @@ What could go wrong, what it would cost, and the fallback. Open questions that a
 - **The tuner closes in online games.** Impact: Advisors can't read your state through the tuner in a LAN or Internet game. Fallback or mitigation: Advisors start in single player.
 
   The core mod still runs online and its prints reach `Lua.log`, so a read-only channel through the log may work. See [advisors.md](design/advisors.md#open-questions). Backup: a hook DLL. Tracked in: [tuner/multiplayer.md](findings/tuner/multiplayer.md#online).
+- **Someone else joins your hosted game.** Impact: They may take an agent's seat or an AI's. `PRIVATE_GAME` doesn't hide the game on your own network, and no test has tried to join it or looked for it from another network.
+
+  Fallback or mitigation: A [local game](findings/tuner/local-human-seats.md) starts no game server. Tracked in: [hosted-game-search.md](findings/tuner/hosted-game-search.md#questions).
 - **Game state is large.** Impact: Too much state makes turns slow and expensive. In the MVP gate run the state grew from 13,835 bytes on turn 1 to about 177,000 once the map was revealed, and the tiles were half of it.
 
   Each byte costs about 0.4 tokens, and each model call sends the turn's state again, so the tokens per turn grew from 248,000 to over 1,000,000.

@@ -6,7 +6,7 @@ The game starts a Steam game server even for one person on one machine, and does
 
 ## Tasks
 
-1. **Who can join.** With `PRIVATE_GAME` on, look for the game from a second Steam account and in Steam's server list. With it off, check whether the game's own server browser lists the game, and whether it can filter by mod. Commit: `docs: test who can find a hosted game`.
+1. **Who can join.** The checks from the host's own computer are done. With someone on another network, answer the [questions left](../../findings/tuner/hosted-game-search.md#questions). Commit: `docs: test who can find a hosted game`.
 2. **Offline.** Start a local game with Steam in offline mode. Check whether a hosted game goes on when the network drops during it. Commit: `docs: test hosting a game offline`.
 
 ## Done when
@@ -15,5 +15,5 @@ A finding says whether anyone else can find or join the game with `PRIVATE_GAME`
 
 ## Record
 
-- [findings/tuner/multiplayer.md](../../findings/tuner/multiplayer.md#questions): question 2.
+- [findings/tuner/hosted-game-search.md](../../findings/tuner/hosted-game-search.md): who can find or join the game.
 - [risks.md](../../risks.md): the risk that a stranger joins, and the fallback if a game needs Steam or the 2K account online.

@@ -1,14 +1,13 @@
 # Multiplayer
 
-Status: open. Hotseat, LAN, and an Internet game close the tuner on Windows. A game hosted with `SERVER_TYPE_STEAM` from the tuner keeps it open, with two human players. How an agent plays the second one is in [human-seats.md](human-seats.md).
+Status: open. Hotseat, LAN, and an Internet game close the tuner on Windows. A game hosted with `SERVER_TYPE_STEAM` from the tuner keeps it open, with two human players. How an agent plays the second one is in [human-seats.md](human-seats.md), and who can find the game is in [hosted-game-search.md](hosted-game-search.md).
 
 What the tuner and the core mod can do in hotseat and online games. The advisors mod needs the tuner in online games. See [design/advisors.md](../../design/advisors.md). Agent players need a way to act in any game that has you and an agent in it. See [design/agents/slot-type.md](../../design/agents/slot-type.md).
 
 ## Questions
 
 1. Does a game hosted with `SERVER_TYPE_STEAM` run for many turns with the tuner open?
-2. Can someone else find or join that game when `PRIVATE_GAME` is true?
-3. Do `SERVER_TYPE_CROSSPLAY`, `SERVER_TYPE_FIRAXIS_CLOUD`, and `SERVER_TYPE_STEAM_DEDICATED` keep the tuner open? Crossplay needs an Epic sign-in, and failed with `EOS_InvalidUser` without one.
+2. Do `SERVER_TYPE_CROSSPLAY`, `SERVER_TYPE_FIRAXIS_CLOUD`, and `SERVER_TYPE_STEAM_DEDICATED` keep the tuner open? Crossplay needs an Epic sign-in, and failed with `EOS_InvalidUser` without one.
 
 ## What we know now
 
