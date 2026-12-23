@@ -12,6 +12,7 @@ What we learn about Civ VI, FireTuner, and our tools while we build the bridge. 
 | [plan-access/](plan-access/README.md) | Which providers let the bridge use a user's paid plan in place of an API key, and how. |
 | [agent-runs/](agent-runs/README.md) | Runs of a model playing Civ VI through the MCP tools: the setup, calls per turn, failures, cost, and guesses. |
 | [tauri-window/](tauri-window/README.md) | The bridge window: a Tauri app over the bridge as a Node sidecar, its installer, and how it runs beside the game. |
+| [dll/](dll/README.md) | A DLL of our own that loads with the game's gameplay DLL, and what its hooks can do. |
 
 These files sit at the top, because each has no topic folder yet:
 
