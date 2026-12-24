@@ -33,7 +33,7 @@ What could go wrong, what it would cost, and the fallback. Open questions that a
 
   It [loads the DLL](findings/dll/chaining.md) that another mod named before ours. Under Civ6DllLoader, [our hooks run as a plugin](findings/dll/loader-plugin.md), unless another plugin hooks one of our functions first.
 
-  The core mod can read which mod's DLL the game was told to load. Tracked in: [dll/loading.md](findings/dll/loading.md#when-the-dll-cant-work), [dll/other-mods.md](findings/dll/other-mods.md#questions).
+  The core mod [can read](findings/dll/status.md) whether our hooks are on, and which mod's DLL the game was told to load. Tracked in: [dll/status.md](findings/dll/status.md#questions), [dll/other-mods.md](findings/dll/other-mods.md#questions).
 - **Someone else joins your hosted game.** Impact: They may take an agent's seat or an AI's. `PRIVATE_GAME` doesn't hide the game on your own network, and no one who owns Civ VI has looked for it from another network or tried to join it.
 
   Fallback or mitigation: A [local game](findings/tuner/local-human-seats.md) starts no game server. Tracked in: [hosted-game-search.md](findings/tuner/hosted-game-search.md#questions).

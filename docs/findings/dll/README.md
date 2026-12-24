@@ -9,4 +9,5 @@ A DLL of our own that loads with the game's gameplay DLL, and what its hooks can
 | [other-mods.md](other-mods.md) | Which other mods load a DLL, how each one takes the gameplay DLL's place, and what that does to ours |
 | [chaining.md](chaining.md) | How our DLL finds the DLL that another mod named in the row, and loads it so that both mods work |
 | [loader-plugin.md](loader-plugin.md) | Our hooks as a plugin of Civ6DllLoader, beside another mod's plugin |
+| [status.md](status.md) | How the core mod reads from Lua that our hooks are on, or which mod's DLL took our place |
 | [human-deals.md](human-deals.md) | Why a deal between two human players stays with its sender in a local game, and a hook that delivers it |

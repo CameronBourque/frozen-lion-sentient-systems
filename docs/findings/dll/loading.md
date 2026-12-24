@@ -6,8 +6,7 @@ How a mod gets the game to load a DLL of its own, and how that DLL uses the game
 
 ## Questions
 
-1. How can the core mod tell that the DLL loaded but hooked nothing? Only the DLL's own log says so.
-2. Does the DLL load with `CivilizationVI_DX12.exe`? Only DirectX 11 was tested.
+1. Does the DLL load with `CivilizationVI_DX12.exe`? Only DirectX 11 was tested.
 
 ## What we know now
 
@@ -44,7 +43,7 @@ Confirmed on Windows with Civ VI 1.0.12.74, DirectX 11, on 2026-12-23, except wh
 - **The mod whose SQL runs first wins.** A test mod changed the row first, with a `LoadOrder` of 10. Its DLL loaded, and the core mod's didn't. Both mods' SQL changed the row only while `DllPrefix` was `GameCore_XP2`, so the later one did nothing. The game gave no message.
 
   SQL that [saves the old row](chaining.md#finding-the-old-row) avoids this.
-- **The core mod can read who won.** `DB.ConfigurationQuery` on `GameCores` works in `SentientSystemsCore_UI` during a game. The row named the other mod's DLL and ID.
+- **The core mod can read who won.** `DB.ConfigurationQuery` on `GameCores` works in `SentientSystemsCore_UI` during a game. The row named the other mod's DLL and ID. It can also read [whether our hooks are on](status.md).
 - **Other DLL mods do the same.** Civ6AssetsLimitFix, Steam Workshop item 3806322238, changes the row with a `LoadOrder` of 10 and the same condition. It wasn't turned on, because its DLL holds code that replaces `DatabaseDLL_FinalRelease.dll` in the game's folder. From mod files.
 - **The file is locked until the next game starts.** After an exit to the main menu, the game still held the DLL, and it couldn't be replaced. After a restart, it could.
 

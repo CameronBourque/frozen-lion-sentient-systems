@@ -34,5 +34,5 @@ The findings say whether our hooks work beside DeDesync and beside a Civ6DllLoad
 - [chaining.md](../../findings/dll/chaining.md): how our DLL loads another mod's.
 - [loader-plugin.md](../../findings/dll/loader-plugin.md): our hooks as a plugin.
 - [other-mods.md](../../findings/dll/other-mods.md): the results, and which mods can't work with ours.
-- [loading.md](../../findings/dll/loading.md#questions): question 1.
+- [status.md](../../findings/dll/status.md): how the core mod sees whether our hooks are on.
 - [risks.md](../../risks.md): the DLL risk.
