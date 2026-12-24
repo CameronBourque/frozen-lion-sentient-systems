@@ -29,7 +29,7 @@ Confirmed on Windows, 2026-12-22. One round waited until the test ended an agent
 Confirmed on Windows, 2026-12-23, with our DLL and its hooks on [AI requests](../dll/ai-requests/hook.md) and [deals](../dll/human-deals.md):
 
 - **The pause is as long as in a hosted game.** For two agents, a round's switches took 13.7 to 15.1 s from turn 96 to turn 111. For four, they took 23.0 to 24.2 s from turn 96 to turn 100. Each switch took 3.8 to 4.6 s.
-- **With DeDesync on, the pause was gone.** Each switch took 0.3 to 0.4 s in two games with that mod, over 34 switches. In a game with the same fixes and without it, each took 3.9 to 4.5 s. What in the mod does it wasn't checked. Both games are in [stall-cause.md](../lua/computer-slots/stall-cause.md#results).
+- **With DeDesync on, the pause was gone.** Each switch took 0.3 to 0.4 s in two games with that mod, over 34 switches. In a game with the same fixes and without it, each took 3.9 to 4.5 s. The cause of the pause is in [switch-pause.md](../lua/computer-slots/switch-pause.md). Both games are in [stall-cause.md](../lua/computer-slots/stall-cause.md#results).
 - **The game is frozen for most of it.** No game event arrived for 4 to 6 s around each switch.
 - **No round stalled for minutes.** No status request timed out. No person played these rounds either.
 - **No seat was lost.** Every seat was human at each turn start from turn 97. The agents' cities went idle one by one, as nobody gave them production. At most one unit of an agent other than traders moved with no queued move in a counted round, and what moved it wasn't checked.
