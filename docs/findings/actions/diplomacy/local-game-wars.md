@@ -1,6 +1,8 @@
 # Wars and AI requests in a local game
 
-Status: open. In a local game, an agent declared war, made peace, and answered an AI's warning on its own turn. An AI's request to an agent while the AIs play stops the round until it's closed, and only the local player can read it. A deal to any other human player stops the round for good.
+Status: confirmed. In a local game, an agent declared war, made peace, and answered an AI's warning on its own turn. An AI's request to an agent while the AIs play stops the round until it's closed, and only the local player can read it. A deal to any other human player stops it for good.
+
+A hook in a DLL of our own frees both.
 
 When a war, a peace, or an AI's request takes effect for an agent in a human seat of a local game, where the players take their turns one at a time.
 
@@ -8,7 +10,7 @@ How the game gets its human seats is in [local-human-seats.md](../../tuner/local
 
 ## Questions
 
-1. Can anything free a round that [a deal to another human player](#an-ais-deal-while-the-ais-play) stopped? Only a reload did.
+None open.
 
 ## What we know now
 
@@ -50,6 +52,7 @@ Both agents' turns were over.
 - **For another human player, it stops the round for good.** Player 3's deal to player 2 did while you were the local player, and player 6's deal to you did while player 2 was. `HasPendingDeal` stayed true, and the AI's turn never ended.
 - **No answer freed it.** After a switch to the receiver, a refusal closed the session, and the deal stayed pending. An acceptance enacted the deal, and it stayed pending too.
 - **Withdrawing it didn't either.** `CLOSED` from each side and both players in `SS_COMPUTER` slots changed nothing.
+- **A hook in our DLL lets the round go on.** The deal waits as a notification. See [dll/ai-requests/hook.md](../../dll/ai-requests/hook.md#a-hook-that-lets-the-round-go-on). No Lua call did it.
 - **The items can be read.** Before any answer, `DealManager.GetWorkingDeal(DealDirection.OUTGOING, 3, 2)` held all six.
 - **A switch between the two deals saved one round.** Player 2 stayed the local player until it refused player 3's deal. The switch to you came before player 6's deal, and the round ended. It worked because the order of the deals was known from an earlier load.
 

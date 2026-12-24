@@ -14,11 +14,9 @@ Choose the game mode for you and several agents, from the tests before it. Part 
 
    From a local game, use the results of [deals](../../findings/actions/diplomacy/local-game-deals.md), [wars and AI requests](../../findings/actions/diplomacy/local-game-wars.md), the [notices](../../findings/actions/diplomacy/local-game-notices.md), and the [long local game](long-local-game.md).
 
-   Weigh that [an AI's request to an agent](../../findings/actions/diplomacy/local-game-wars.md#ai-requests-while-the-ais-play) stops a local game's round while the AIs play. Only one human player, the local one, can read it.
+   Weigh that a local game needs a DLL of our own. Without it, [an AI's deal](../../findings/actions/diplomacy/local-game-wars.md#an-ais-deal-while-the-ais-play) to an agent stops the round for good. Agents in computer slots while the AIs play avoid it, and the native AI then acts for them.
 
-   Weigh above all that [an AI's deal](../../findings/actions/diplomacy/local-game-wars.md#an-ais-deal-while-the-ais-play) to any other human player stops the round for good. Agents in computer slots while the AIs play avoid it, and the native AI then acts for them.
-
-   Weigh whether the [request hook test](request-hook-test.md) fixed both, and what a DLL costs: see the DLL risk in [risks.md](../../risks.md).
+   With the DLL, [the round went on](../../findings/dll/ai-requests/hook.md#a-hook-that-lets-the-round-go-on), and [deals between human players](../../findings/dll/human-deals.md) arrived. Both passed on Windows on 2026-12-23. For what a DLL costs, see the DLL risk in [risks.md](../../risks.md), and [the other DLL mods](../../findings/dll/other-mods.md) it can and can't work beside.
 
    Commit: `docs: choose the game mode for you and several agents`.
 2. **Risks.** In [risks.md](../../risks.md), settle the hotseat risks, and add any risk the tests found. Commit: `docs: update the risks from the computer slot tests`.
