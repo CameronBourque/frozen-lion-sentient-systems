@@ -16,11 +16,11 @@ It uses the DLL in `tmp/dll-loader/`, with the hooks of [human-deals.md](../../f
    Play three rounds, save, and load. Check that an AI's request to an agent becomes a notification, and that DeDesync's changes are in the game's code. Commit: `docs: test our DLL beside DeDesync`.
 3. **A plugin of Civ6DllLoader.** Build the same hooks as a plugin. Write the declarations it needs ourselves, because the loader has no license.
 
-   The loader puts one hook on each function and calls each plugin's from it. Find how our hook on the game mode can tell its callers apart there, because it reads the return address.
+   Check that our hook on the game mode still knows its callers under the loader, because it reads the return address.
 
-   Run it with another plugin on, and play three rounds. Then turn the loader's plugins off, and check that our DLL loads through the row and hooks each function once.
+   Run it with Civ6 Performance (Full), which includes the loader and a gameplay plugin, and play three rounds. Then turn the loader's plugins off, and check that our DLL loads through the row and hooks each function once.
 
-   The loader adds `winmm.dll` to the game's folder. Delete that file after the test. Commit: `docs: test our DLL as a Civ6DllLoader plugin`.
+   The loader adds `winmm.dll` and a `Civ6DllLoader` folder to the game's folder. Delete both after the test. Commit: `docs: test our DLL as a Civ6DllLoader plugin`.
 4. **When it can't load.** Read in `SentientSystemsCore_UI` whether our hooks are on, and which mod's DLL took the place of ours. Commit: `docs: test how the core mod sees that the DLL is missing`.
 
 Before you download a mod or the loader, ask the person whose game it is. If task 2 finds no way to read the old row, record that, and go on with task 3.
@@ -32,6 +32,7 @@ The findings say whether our hooks work beside DeDesync and beside a Civ6DllLoad
 ## Record
 
 - [chaining.md](../../findings/dll/chaining.md): how our DLL loads another mod's.
+- [loader-plugin.md](../../findings/dll/loader-plugin.md): our hooks as a plugin.
 - [other-mods.md](../../findings/dll/other-mods.md): the results, and which mods can't work with ours.
 - [loading.md](../../findings/dll/loading.md#questions): question 1.
 - [risks.md](../../risks.md): the DLL risk.
