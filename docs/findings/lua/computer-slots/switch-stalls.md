@@ -10,7 +10,7 @@ The native AI was held back the way [hold-back.md](hold-back.md#what-we-know-now
 
 ## Questions
 
-1. What runs during a stall? No UI Lua prints during it, and the status requests wait.
+1. Were these stalls the loop that [stall-cause.md](stall-cause.md) found in a later freeze? That one was in the notification panel.
 2. Why do some switches stall for minutes, when the others pause for seconds with the same visibility events?
 3. Does a natural disaster popup at a switch cause the stall? One stall came right after such a popup. None opened in the four scripted runs, because no disaster with a popup struck near a city of player 0.
 

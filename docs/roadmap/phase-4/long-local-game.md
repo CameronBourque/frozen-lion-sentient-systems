@@ -21,5 +21,5 @@ A finding gives the pause of a round late in a local game for two and four agent
 
 ## Record
 
-- [findings/tuner/local-human-seats.md](../../findings/tuner/local-human-seats.md#questions): question 2.
+- [findings/tuner/local-screen.md](../../findings/tuner/local-screen.md#questions): question 1.
 - [risks.md](../../risks.md): the stall risk.

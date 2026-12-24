@@ -7,7 +7,6 @@ Whether agents can play human seats in a game that needs no connection. A hosted
 ## Questions
 
 1. Can a second person play one of the human seats?
-2. Do the [fixes](your-screen-switch.md#the-fixes) that keep your screen in a hosted game work in a local one?
 
 ## What we know now
 
@@ -25,6 +24,7 @@ Confirmed on Windows, 2026-12-22, with the 2K account signed out:
 - **Without the calls, the native AI plays the agents.** In a game where the script wasn't loaded, it founded both agents' cities on turn 1.
 - **Deals and AI requests differ from a hosted game.** See [local-game-deals.md](../actions/diplomacy/local-game-deals.md) and [local-game-wars.md](../actions/diplomacy/local-game-wars.md).
 - **Late in a game, the turn ends pause it as long as a hosted one.** The times are in [late-turn-ends.md](late-turn-ends.md#in-a-local-game).
+- **The fixes for your screen work, with two gaps.** The gaps, and a crash and a freeze in the games with the fixes, are in [local-screen.md](local-screen.md).
 - **You can save and load only on your turn.** While an agent's turn is active, the pause menu disables **Save**, **Quick Save**, **Load**, and **Retire**. They came back on your turn. The checks are in `LocalPlayerActionSupport.lua`.
 - **A hosted game's save loads as a local game.** Loaded with `SERVER_TYPE_NONE`, it reached turn 105 with the tuner open, and `IsAnyMultiplayer()` was false. Confirmed, 2026-12-23.
 - **The tuner is closed at the Continue Game button.** Port 4318 doesn't listen until the click. [auto-start.md](../lua/front-end/auto-start.md) says how to skip it. Confirmed, 2026-12-23.

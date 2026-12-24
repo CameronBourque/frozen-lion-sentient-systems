@@ -33,6 +33,7 @@ Confirmed on Windows with Civ VI 1.0.12.74, DirectX 11, on 2026-12-23, except wh
 - **The rounds went on.** Over three rounds, our DLL logged the same 15 requests as the game, in the same order. Each AI request to an agent became a notification.
 - **A save and a load worked.** After the load, both were in the code again, and the next round went on.
 - **DeDesync shows a warning at the start of a game.** It reads the row, finds our DLL there, and says that it needs its own to apply its fixes. Its fixes were applied all the same. From mod files, and the popup was open in the game.
+- **Late switches are much faster with it.** The numbers are in [late-turn-ends.md](../tuner/late-turn-ends.md#in-a-local-game).
 - **DeDesync keeps the real DLL loaded.** After our DLL unloaded, the real one stayed. Our DLL removed its hooks from it and added them again in the next game.
 
 ## Method

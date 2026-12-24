@@ -10,4 +10,5 @@ Whether an agent can play a computer slot in a single-player game where the tune
 | [requests.md](requests.md) | Which of the core mod's requests act for a held-back player, during its turn and outside it |
 | [second-person.md](second-person.md) | Whether a second person can play a held-back player, and whether the view follows the human player at each switch |
 | [switch-stalls.md](switch-stalls.md) | Why the game stalls at a switch of the human player late in a game |
+| [stall-cause.md](stall-cause.md) | What the game was doing during a freeze at a late switch, and a crash in the same setup |
 | [turns.md](turns.md) | When a held-back player's turn starts, and whether the turn waits for it |
