@@ -6,7 +6,7 @@ Whether the [four fixes](your-screen-switch.md#the-fixes) for a hosted game keep
 
 ## Questions
 
-1. How can your panels stay yours without the override? Every late local game with it crashed or froze, and none without it did, as [stall-cause.md](../lua/computer-slots/stall-cause.md#which-fix-it-comes-with) says.
+1. How can your panels stay yours without the override? Without it, the agents' top panel and turn button [show for about 5 s](../lua/computer-slots/switch-pause.md#whole-rounds-with-the-first-pause-gone) a round. Every late local game with it crashed or froze, and none without it did, as [stall-cause.md](../lua/computer-slots/stall-cause.md#which-fix-it-comes-with) says.
 2. How can a fix hide an agent's wonder that shows through your fog?
 
 ## What we know now
