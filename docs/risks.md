@@ -21,7 +21,7 @@ What could go wrong, what it would cost, and the fallback. Open questions that a
   A later test puts an agent in a computer slot with the native AI held back. See [slot-type.md](design/agents/slot-type.md#computer-slot-test). Backups: live reload of a UI Lua file for input with `Lua.log` for output, then a hook DLL. Tracked in: [tuner/multiplayer.md](findings/tuner/multiplayer.md#hotseat).
 - **Switching the human player stalls late games.** Impact: An agent in a computer slot needs a switch at each of its turns. Late in a game, each switch paused the game for 3 to 6 s, and some stalled it for 9 to 21 minutes. Four scripted runs of the same turns didn't stall. The cause isn't known.
 
-  Agents in human seats need the switches too. Scripted rounds paused about 14 s for two agents and 23 s for four, with no stall. No person played those rounds, so they don't rule a stall out.
+  Agents in human seats need the switches too. Scripted rounds of a hosted and a local game paused about 14 s for two agents and 23 s for four, with no stall. No person played those rounds, so they don't rule a stall out.
 
   Fallback or mitigation: Test a switch a moment after the turn start. Otherwise games with you and agents use hotseat and its backups above. Tracked in: [switch-stalls.md](findings/lua/computer-slots/switch-stalls.md#what-we-know-now), [late-turn-ends.md](findings/tuner/late-turn-ends.md#what-we-know-now).
 - **The tuner closes in online games.** Impact: Advisors can't read your state through the tuner in a LAN or Internet game. Fallback or mitigation: Advisors start in single player.
