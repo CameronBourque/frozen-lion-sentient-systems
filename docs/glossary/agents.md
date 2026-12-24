@@ -22,3 +22,4 @@ The names for the agents, the feature mods, and what the agents meet in the game
 | Spectator mode | A game setup option for agent-only games that lets you watch agents play | [cover-and-spectator.md](../design/agents/cover-and-spectator.md#spectator-mode) |
 | Spending limit | A cap in the config file on what model calls cost in one agent turn or one run of the bridge. A run is one start of the bridge | [turn-loop/stopping.md](../design/agents/turn-loop/stopping.md) |
 | Sweat level | How hard an agent pushes toward victory: no sweat, balanced, or super sweat | [sweat-level.md](../design/agents/sweat-level.md) |
+| Turn style | Whether the players of a game play at the same time or one at a time: simultaneous, dynamic, or one at a time. The game calls it the turn mode | [choose-game-mode.md](../roadmap/phase-4/choose-game-mode.md) |

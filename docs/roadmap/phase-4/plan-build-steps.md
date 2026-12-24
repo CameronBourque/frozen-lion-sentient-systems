@@ -22,6 +22,8 @@ The build steps are written for agents in computer slots. The game mode comes fr
    - Keep `requestedTurn` in `SentientSystemsCore_ActionsTurn.lua` for each player.
    - Hold an agent's [concerts](../../findings/tuner/agent-reads.md#events) until the switch to that agent.
 
+   Add a step for the [turn style](choose-game-mode.md) that you pick for a game. Say where it is set, and which styles the lobby offers when several people play on one computer.
+
    Add a step for the lobby and one for the agents' turn end. The turn end has to switch back to you when [an agent is defeated during its switch](../../findings/tuner/human-seats.md#what-we-know-now).
 
    If the choice is a local game, add a step for what [deals-and-wars.md](../../design/agents/deals-and-wars.md#in-a-local-game) asks of the core mod there. In it, first test a peace offer through the hook, and a click on the notification of an agent's deal.
