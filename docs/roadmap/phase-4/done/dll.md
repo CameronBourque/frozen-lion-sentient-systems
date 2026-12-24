@@ -35,3 +35,22 @@ Where the results live:
 - AI requests are in [findings/dll/ai-requests/](../../../findings/dll/ai-requests/README.md).
 - Deals between human players are in [findings/dll/human-deals.md](../../../findings/dll/human-deals.md).
 - What the core mod does with them is in [design/agents/deals-and-wars.md](../../../design/agents/deals-and-wars.md).
+
+## DLL compatibility test
+
+Pull request: docs: test our DLL beside other DLL mods.
+
+It found that our hooks work beside DeDesync and beside a Civ6DllLoader plugin, and that the core mod can tell when they aren't on.
+
+- **Beside another mod's DLL.** Ours takes the `GameCores` row, loads the DLL that was in it, and adds its hooks last. Four rounds with DeDesync went on, with a save and a load.
+- **Under Civ6DllLoader.** The same hooks run as a plugin when the loader ignores the row. Three rounds beside Civ6 Performance (Full) went on. With the loader's gameplay plugins off, our DLL loaded through the row.
+- **Two limits.** The loader lets one plugin hook a function, so ours can't work beside one that hooks the same function first, such as civ6-block-ai-diplomacy. A hook that another mod adds after ours can stop the round.
+- **The core mod can tell.** One Lua call says whether our hooks are on. The row names the mod whose DLL took our place, but Lua can't name a plugin that blocked ours.
+- **Not tested.** Community Extension is broken on this build. The other mods that change the row weren't run beside ours.
+
+Where the results live:
+
+- How our DLL loads another mod's is in [findings/dll/chaining.md](../../../findings/dll/chaining.md).
+- Our hooks as a plugin are in [findings/dll/loader-plugin.md](../../../findings/dll/loader-plugin.md).
+- How the core mod sees our hooks is in [findings/dll/status.md](../../../findings/dll/status.md).
+- Each mod, and hooks on the same functions, are in [findings/dll/other-mods.md](../../../findings/dll/other-mods.md).

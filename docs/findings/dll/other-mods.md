@@ -6,8 +6,6 @@ Which Civ VI mods load a DLL of their own, how each one takes the gameplay DLL's
 
 ## Questions
 
-The [DLL compatibility test](../../roadmap/phase-4/dll-compatibility-test.md) answers these.
-
 1. Can our hook on the game mode tell its callers apart when another mod's hook runs before it? See [the order of the hooks](#hooks-on-the-same-functions).
 
 ## What we know now

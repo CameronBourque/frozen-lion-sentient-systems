@@ -26,7 +26,9 @@ The build steps are written for agents in computer slots. The game mode comes fr
 
    If the choice is a local game, add a step for what [deals-and-wars.md](../../design/agents/deals-and-wars.md#in-a-local-game) asks of the core mod there. In it, first test a peace offer through the hook, and a click on the notification of an agent's deal.
 
-   If the chosen game mode needs the DLL, add a step that builds it into the core mod, and one for each hook. Say where its code lives, how CI builds and checks it, and how the core mod tells you that it didn't load.
+   If the chosen game mode needs the DLL, add a step that builds it into the core mod, and one for each hook. Say where its code lives, and how CI builds and checks it.
+
+   Plan the DLL for both ways in: [through the row](../../findings/dll/chaining.md), and as [a plugin of Civ6DllLoader](../../findings/dll/loader-plugin.md). Say what the core mod tells you in each case where [our hooks aren't on](../../findings/dll/status.md).
 
    Give each step at most two tasks where the work allows it. Commit: `docs: plan the build steps for the chosen game mode`.
 
