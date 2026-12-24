@@ -30,6 +30,7 @@ Players 0, 1, and 2 were human, and the [chain](human-seats.md#method) ended the
 Each fix was added to the ones before it:
 
 - **The view call keeps the fog of war and the minimap.** The [second call](../lua/computer-slots/kept-view.md#what-we-know-now) kept them with player 0. The camera still moved to each agent's capital, and the panels still changed.
+- **The override isn't safe late in a local game.** Every such game with it [crashed or froze](../lua/computer-slots/stall-cause.md#which-fix-it-comes-with).
 - **The override keeps the panels.** With the [override](../lua/computer-slots/own-panels.md#method), the top panel, world tracker, and notifications stayed player 0's. The camera still moved.
 - **An instant camera move holds the view.** `UI.LookAtPosition(x, y, true)` on each `Events.LocalPlayerChanged` kept the camera still in every round, early and late. Once per switch was enough.
 - **Without `true`, the camera still jumps.** It was over each agent's land for about 0.12 s on turn 3, and over player 0's capital for about 0.13 s on turn 99.

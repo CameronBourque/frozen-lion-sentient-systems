@@ -8,7 +8,7 @@ Each test ran with the switch in [kept-view.md](kept-view.md#method), which keep
 
 ## Questions
 
-1. Does the city banner still stretch if `CityBannerManager.lua` skips its rebuild at a switch? The rebuild may also cause part of the pause at each switch.
+1. Does the city banner still stretch if `CityBannerManager.lua` skips its rebuild at a switch? The rebuild also causes the [pause at each switch](switch-pause.md) with the Barbarian Clans mode on.
 2. Which of the two changes stretches the banner, the switch that keeps the view or the replaced functions? Every run had both or neither.
 3. Does a click on the turn button do nothing on a held-back player's turn, with End Turn blocked? The block was tested with the key's handler only.
 4. Whose notifications does the notification panel show on a held-back player's turn, and what do its arrows select?

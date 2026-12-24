@@ -10,7 +10,7 @@ The native AI was held back the way [hold-back.md](hold-back.md#what-we-know-now
 
 ## Questions
 
-1. What runs during a stall? No UI Lua prints during it, and the status requests wait.
+1. Were these stalls the loop that [stall-cause.md](stall-cause.md) found in a later freeze? That one was in the notification panel.
 2. Why do some switches stall for minutes, when the others pause for seconds with the same visibility events?
 3. Does a natural disaster popup at a switch cause the stall? One stall came right after such a popup. None opened in the four scripted runs, because no disaster with a popup struck near a city of player 0.
 
@@ -23,6 +23,7 @@ The native AI was held back the way [hold-back.md](hold-back.md#what-we-know-now
 - **More visibility events alone don't cause the stall.** The switch that keeps the view brought about 5,750 plot events at each switch to player 1, where the plain switch brought about 1,630, and it didn't stall. Confirmed, 2026-12-22.
 - **Each switch floods the UI with visibility events.** A switch to player 0 brought about 4,865 plot and 455 unit visibility events, the same at each switch. Confirmed, 2026-12-21.
 - **The `UnitFlagManager.lua` error isn't the cause.** It fired with no switch too. It's a bug in the base game, for a tile with more than three units. Confirmed, 2026-12-21.
+- **The pause has a cause.** It's the city banner script of the Barbarian Clans mode, as [switch-pause.md](switch-pause.md) says. Whether that also causes the stalls isn't known.
 - **What's left to try.** Switch a moment after the turn start, once the game has finished starting the turn. The native AI must not move the held-back player's units in that gap. Not tested.
 
 ## Method

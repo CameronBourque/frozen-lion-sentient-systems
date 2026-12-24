@@ -35,3 +35,23 @@ Where the results live:
 - Notifications and the leader screen are in [findings/actions/diplomacy/local-game-notices.md](../../../findings/actions/diplomacy/local-game-notices.md).
 - AI requests and deals are in [findings/actions/diplomacy/local-game-wars.md](../../../findings/actions/diplomacy/local-game-wars.md#ai-requests-while-the-ais-play).
 - What the core mod does with an offer is in [design/agents/deals-and-wars.md](../../../design/agents/deals-and-wars.md#in-a-local-game).
+
+## Long local game
+
+Pull request: docs: test a long local game.
+
+It found that late rounds of a local game work without a fix that keeps your panels, and why each switch between players pauses a late game.
+
+- **Rounds.** Scripted rounds on turns 96 to 111 lost no seat, with two and four agents. A round's switches paused the game for about 14 s with two agents, and 23 s with four.
+- **The pause.** Part of it is a script of the Barbarian Clans mode. With that script's color calls skipped, two agents' switches paused a round for about 8 s. The rest is in the game's engine, and is longer with the call that keeps your fog of war.
+- **Your screen.** Your map, fog of war, camera, and minimap can stay yours. An agent's orders don't start your turn again.
+- **Your panels.** Each of the three games with the panels override crashed or froze within four rounds. Without it, the agents' top panel, notifications, and turn button show for about 5 s a round.
+- **Not tested.** A person playing late rounds, a city founded with the color calls skipped, and whether the stalls of 9 to 21 minutes still come.
+
+Where the results live:
+
+- The round times are in [findings/tuner/late-turn-ends.md](../../../findings/tuner/late-turn-ends.md#in-a-local-game).
+- Your screen is in [findings/tuner/local-screen.md](../../../findings/tuner/local-screen.md).
+- The pause is in [findings/lua/computer-slots/switch-pause.md](../../../findings/lua/computer-slots/switch-pause.md).
+- The crashes and the freeze are in [findings/lua/computer-slots/stall-cause.md](../../../findings/lua/computer-slots/stall-cause.md).
+- The stall risk is in [risks.md](../../../risks.md).
