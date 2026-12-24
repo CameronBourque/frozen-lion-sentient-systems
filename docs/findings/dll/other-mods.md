@@ -1,6 +1,6 @@
 # Other DLL mods
 
-Status: unconfirmed for the mods, which were read from their source or files and didn't run beside our DLL. Confirmed for hooks on the same functions, which a test DLL of ours added in a running game on Windows.
+Status: unconfirmed for the mods, except DeDesync, which ran beside our DLL in a running game on Windows. The others were read from their source or files. Confirmed for hooks on the same functions, which a test DLL of ours added.
 
 Which Civ VI mods load a DLL of their own, how each one takes the gameplay DLL's place, and what that does to ours. How the game picks the DLL is in [loading.md](loading.md#how-the-game-picks-the-dll).
 
@@ -8,9 +8,8 @@ Which Civ VI mods load a DLL of their own, how each one takes the gameplay DLL's
 
 The [DLL compatibility test](../../roadmap/phase-4/dll-compatibility-test.md) answers these.
 
-1. Can our DLL find out which mod's DLL the row named before ours, and load that one next?
-2. Does our DLL work as a plugin of Civ6DllLoader?
-3. Can our hook on the game mode tell its callers apart when another mod's hook runs before it? See [the order of the hooks](#hooks-on-the-same-functions).
+1. Does our DLL work as a plugin of Civ6DllLoader?
+2. Can our hook on the game mode tell its callers apart when another mod's hook runs before it? See [the order of the hooks](#hooks-on-the-same-functions).
 
 ## What we know now
 
@@ -18,10 +17,11 @@ A mod with no DLL doesn't touch the `GameCores` row, so it can't take our DLL's 
 
 ### Mods that change the row
 
-Only one mod's DLL can be in the row, so two of these mods exclude each other.
+Only one mod's DLL can be in the row, so two of these mods exclude each other, unless one [loads the other's DLL](chaining.md).
 
-- **[Community Extension](https://github.com/Wild-W/CivilizationVI_CommunityExtension/tree/2986a746b396eb93aad14f9afffb043a09c2c489) always changes the row.** That is commit `2986a74`. Its SQL has a `LoadOrder` of 10 and doesn't check `DllPrefix` first. Ours runs later and changes only the game's own row, so theirs stays.
+- **[Community Extension](https://github.com/Wild-W/CivilizationVI_CommunityExtension/tree/2986a746b396eb93aad14f9afffb043a09c2c489) always changes the row.** That is commit `2986a74`. Its SQL has a `LoadOrder` of 10 and doesn't check `DllPrefix` first.
 - **It adds Lua functions for modders.** Its DLL loads the real one and hooks it. None of the function offsets that our hooks use is in its source.
+- **Community Extension is older than the game's current build.** Its last commit is from 2026-11-04, and the game's files are from 2026-11-20. It is reported broken since that update. Its author [says](https://forums.civfanatics.com/threads/community-extension-main-thread.690878/) that an update to the gameplay DLL breaks it.
 - **Civ6AssetsLimitFix changes the row only when it's the game's own.** See [loading.md](loading.md#when-the-dll-cant-work).
 - **DeDesync changes the row only when it's the game's own.** Its `LoadOrder` is 100, so it runs before ours. Its `.modinfo` blocks Community Extension. Steam Workshop item 3847143504, version 794, from mod files.
 - **Civ6 Performance (Full) always changes the row.** Its `LoadOrder` is 100. The DLL it names installs Civ6DllLoader, which the mod includes with a gameplay plugin. Steam Workshop item 3856548507, version 300, from mod files.
@@ -82,13 +82,13 @@ Confirmed on Windows, 2026-12-23. A second DLL hooked two of the functions that 
 
 ## Results
 
-| Mod | How it gets in | Our DLL beside it, as it is now |
+| Mod | How it gets in | Our DLL beside it |
 | --- | --- | --- |
-| Community Extension | The row | Doesn't load |
-| Civ6AssetsLimitFix | The row | Doesn't load |
-| DeDesync | The row | Doesn't load |
-| Civ6 Performance (Full) | The row, then `winmm.dll` in the game's folder | Doesn't load |
-| c6se mods | The row | One of the two doesn't load |
+| Community Extension | The row | Not tested, because it is broken on this build |
+| Civ6AssetsLimitFix | The row | Not tested |
+| DeDesync | The row | Works. See [chaining.md](chaining.md#beside-dedesync) |
+| Civ6 Performance (Full) | The row, then `winmm.dll` in the game's folder | Not tested |
+| c6se mods | The row | Not tested |
 | Civ6DllLoader, with a gameplay plugin | `winmm.dll` in the game's folder | Doesn't load |
 | Civ6DllLoader, with no gameplay plugin | The same | Loads |
 

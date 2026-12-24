@@ -11,9 +11,9 @@ It uses the DLL in `tmp/dll-loader/`, with the hooks of [human-deals.md](../../f
    To test, have a second DLL hook two of the same functions first. Check that both DLLs' hooks run, and that a file with one changed byte still hooks nothing. Commit: `docs: test our hooks on top of another mod's`.
 2. **The DLL that was in the row.** Save the old row in the SQL, then change the row whatever it holds. Load the DLL that it named from ours, and pass the exports on to it. Add our hooks after that DLL has added its own, because [a hook on top of ours can stop the round](../../findings/dll/other-mods.md#hooks-on-the-same-functions).
 
-   Find how our DLL can read the old row while [the database is locked](../../findings/dll/other-mods.md#gcml-the-gamecore-mod-loader). Test it first with a test mod, then with Community Extension.
+   Find how our DLL can read the old row while [the database is locked](../../findings/dll/other-mods.md#gcml-the-gamecore-mod-loader). Test it first with a test mod that always changes the row, then with DeDesync. Community Extension [is broken on this build](../../findings/dll/other-mods.md#mods-that-change-the-row).
 
-   Play three rounds, save, and load. Check that an AI's request to an agent becomes a notification, and that one of Community Extension's Lua functions works. Commit: `docs: test our DLL beside Community Extension`.
+   Play three rounds, save, and load. Check that an AI's request to an agent becomes a notification, and that DeDesync's changes are in the game's code. Commit: `docs: test our DLL beside DeDesync`.
 3. **A plugin of Civ6DllLoader.** Build the same hooks as a plugin. Write the declarations it needs ourselves, because the loader has no license.
 
    The loader puts one hook on each function and calls each plugin's from it. Find how our hook on the game mode can tell its callers apart there, because it reads the return address.
@@ -27,10 +27,11 @@ Before you download a mod or the loader, ask the person whose game it is. If tas
 
 ## Done when
 
-The findings say whether our hooks work beside Community Extension and beside a Civ6DllLoader plugin, and how the core mod can tell that they don't.
+The findings say whether our hooks work beside DeDesync and beside a Civ6DllLoader plugin, and how the core mod can tell that they don't.
 
 ## Record
 
+- [chaining.md](../../findings/dll/chaining.md): how our DLL loads another mod's.
 - [other-mods.md](../../findings/dll/other-mods.md): the results, and which mods can't work with ours.
 - [loading.md](../../findings/dll/loading.md#questions): question 1.
 - [risks.md](../../risks.md): the DLL risk.
