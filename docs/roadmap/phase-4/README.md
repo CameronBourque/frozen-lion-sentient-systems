@@ -51,7 +51,7 @@ The `#` column sets the order, and a step's file has no number. A step is one pu
 | 23 | DLL loader test | A DLL of our own that loads with the gameplay DLL and hooks one function | `docs: test a DLL loader of our own` | Done. See [dll.md](done/dll.md#dll-loader-test) |
 | 24 | Request hook test | An AI's request to an agent that no longer stops the round, and waits for the agent's turn | `docs: test a hook on AI requests` | Done. See [dll.md](done/dll.md#request-hook-test) |
 | 25 | DLL compatibility test | Our DLL beside other mods that load a DLL | `docs: test our DLL beside other DLL mods` | Done. See [dll.md](done/dll.md#dll-compatibility-test) |
-| 26 | [Long local game](long-local-game.md) | The agents' turn ends late in a local game, and your screen | `docs: test a long local game` | |
+| 26 | Long local game | The agents' turn ends late in a local game, and your screen | `docs: test a long local game` | Done. See [local-game.md](done/local-game.md#long-local-game) |
 | 27 | [Choose the game mode](choose-game-mode.md) | The game mode, and the risks | `docs: choose the game mode for you and several agents` | |
 | 28 | [Plan the build steps](plan-build-steps.md) | How the **Agent** option is built, and the build steps for the chosen game mode | `docs: plan the build steps for the game mode` | |
 | 29 | [Agent option](agent-option.md) | The **Agent** option in each slot, and the mark saved with the game | `feat(core): add the Agent option to the setup screen` | |
