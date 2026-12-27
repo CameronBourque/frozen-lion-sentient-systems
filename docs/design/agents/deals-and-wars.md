@@ -4,7 +4,7 @@ When a deal, a war, or a peace goes out between you and agents in human seats, h
 
 ## What agents send
 
-An agent decides on a deal, a war, or a peace during the round, and the agent players mod holds it. It goes out after you end your turn, at the switch that ends that agent's turn.
+An agent decides on a deal, a war, or a peace during the round, and the agent players mod [holds it](../architecture.md#held-requests). It goes out after you end your turn, at the switch that ends that agent's turn.
 
 - **Deals and peace offers** wait for you as notifications at the start of your next turn, with the game's other notifications. A click on one opens the leader screen, where you accept or refuse it.
 - **Wars** begin as your turn ends. The notification only tells you.

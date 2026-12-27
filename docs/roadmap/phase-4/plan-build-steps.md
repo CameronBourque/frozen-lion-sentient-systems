@@ -20,13 +20,12 @@ The build steps are written for agents in computer slots. The [chosen game mode]
    - Let an agent act while you're the local player. That step's guard would refuse it.
    - End your turn again when [an agent's order makes it active](../../findings/tuner/early-turn-end.md#orders-after-the-end), but not when you cancel it yourself.
    - Keep `requestedTurn` in `SentientSystemsCore_ActionsTurn.lua` for each player.
-   - Hold an agent's [concerts](../../findings/tuner/agent-reads.md#events) until the switch to that agent.
 
    Add a step for the [turn style](../../design/agents/slot-type.md#turn-styles) that you pick in the lobby, and one for the [saves and autosaves](../../design/agents/slot-type.md#saves). Add a step that starts [**Local**](../../design/agents/slot-type.md#local) as a hosted game, or as a local game when it can't.
 
-   Add a first step that creates the agent players mod. In it, test that the mod can pass the [player list](../../design/architecture.md#player-list) to core before the first turn event.
+   Add a first step that creates the agent players mod. In it, test that the mod can pass the [player list](../../design/architecture.md#player-list) to core before the first turn event, and that each mod can call the other's function.
 
-   Say how core's action API hands an agent's end turn, deals, and wars to the agent players mod, which makes the switches and holds the deals. The player list doesn't cover that.
+   Add a step for [held requests](../../design/architecture.md#held-requests), before the agents' turn end and the deals and wars, which need it.
 
    Add a step for the lobby and one for the agents' turn end. In the lobby's step, test [another mod's `MainMenu.lua`](../../findings/lua/front-end/mod-lua.md#questions) beside ours. The turn end has to switch back to you when [an agent is defeated during its switch](../../findings/tuner/human-seats.md#what-we-know-now).
 
@@ -46,4 +45,4 @@ The step table and the build step files match the chosen game mode.
 
 - [design/agents/slot-type.md](../../design/agents/slot-type.md): how the **Agent** option is built.
 - [design/core/mod/lines.md](../../design/core/mod/lines.md): how the core mod decides which players are agent players.
-- [design/architecture.md](../../design/architecture.md#core-boundary): what core holds, and the player list.
+- [design/architecture.md](../../design/architecture.md#core-boundary): what core holds, the player list, and held requests.

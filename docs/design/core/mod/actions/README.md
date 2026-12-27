@@ -35,6 +35,8 @@ The action is a named local function that takes the arguments after it. Its firs
 
 An action that worked can return a table second, and its fields go in the result beside `ok`. The [end turn action](turn.md) lists the blockers that `force` skipped that way. The bridge reads such a result with the action's own schema, which `sendAction` takes. [changes.md](changes.md) adds `changed` to an ok result.
 
+Phase 4 adds `held: true` to the result of a [held request](../../../architecture.md#held-requests). It tells the agent that the request hasn't gone out yet, so a war it declared hasn't begun.
+
 ### Answer a leader screen first
 
 `RunAction` refuses every action while another player's leader screen or deal waits on the player, and the action doesn't run.
