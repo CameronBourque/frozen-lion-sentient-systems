@@ -6,7 +6,7 @@ The names for the agents, the feature mods, and what the agents meet in the game
 | --- | --- | --- |
 | Advisors mod | The feature mod that gives a human player read-only advisors, one per victory condition | [advisors.md](../design/advisors.md) |
 | Agent | An LLM that plays Civ VI as a full player in an **Agent** slot. It is not the native AI | [knowledge-files.md](../design/knowledge-files.md#file-layout) |
-| **Agent** slot | A player slot that an agent plays. The setup screen shows it as **Agent**. Which engine slot type holds it is open | [slot-type.md](../design/agents/slot-type.md) |
+| **Agent** slot | A player slot that an agent plays. The setup screen shows it as **Agent**. In the game, it is a human seat | [slot-type.md](../design/agents/slot-type.md) |
 | Agent loop | The bridge code that runs an agent's turn. It sends the model a prompt and passes the model's tool calls to the MCP server | [turn-loop/](../design/agents/turn-loop/README.md) |
 | Agent players mod | The feature mod that adds agents, the turn loop, spectator mode, the narrator panel, and messaging | [agents/](../design/agents/README.md) |
 | Checkpoint ID | A UUID that a gameplay script writes into the save after each agent turn, so the bridge can restore the matching memory | [memory.md](../design/memory.md#checkpoint-ids) |
@@ -22,4 +22,4 @@ The names for the agents, the feature mods, and what the agents meet in the game
 | Spectator mode | A game setup option for agent-only games that lets you watch agents play | [cover-and-spectator.md](../design/agents/cover-and-spectator.md#spectator-mode) |
 | Spending limit | A cap in the config file on what model calls cost in one agent turn or one run of the bridge. A run is one start of the bridge | [turn-loop/stopping.md](../design/agents/turn-loop/stopping.md) |
 | Sweat level | How hard an agent pushes toward victory: no sweat, balanced, or super sweat | [sweat-level.md](../design/agents/sweat-level.md) |
-| Turn style | Whether the players of a game play at the same time or one at a time: simultaneous, dynamic, or one at a time. The game calls it the turn mode | [choose-game-mode.md](../roadmap/phase-4/choose-game-mode.md) |
+| Turn style | Whether the players of a game play at the same time or one at a time: simultaneous, dynamic, or one at a time. The game calls it the turn mode | [slot-type.md](../design/agents/slot-type.md#turn-styles) |
