@@ -3,6 +3,7 @@
 local Game = {}
 
 local MOD_ROOT = debug.getinfo(1, "S").source:match("^@(.*)Test[/\\][^/\\]*$")
+local CORE_MODINFO = MOD_ROOT .. "SentientSystemsCore.modinfo"
 
 -- Unchecked game functions stay out until a test needs them.
 local GLOBALS = {
@@ -36,8 +37,8 @@ local RECORDED = {
 -- By "call/file".
 local recorded = {}
 
-local function ReadPaths(pattern)
-	local file = assert(io.open(MOD_ROOT .. "SentientSystemsCore.modinfo"))
+local function ReadPaths(modinfo, pattern)
+	local file = assert(io.open(modinfo))
 	local text = file:read("*a")
 	local paths = {}
 
@@ -52,18 +53,41 @@ local function ReadPaths(pattern)
 	return paths
 end
 
--- The game's include finds only these files.
-local function ReadImports()
-	local imports = {}
+function Game.fileLists(modinfo)
+	modinfo = modinfo or CORE_MODINFO
 
-	for _, path in ipairs(ReadPaths("<ImportFiles.-</ImportFiles>")) do
-		imports[path:match("([^/]+)%.lua$")] = path
-	end
-
-	return imports
+	return {
+		imports = ReadPaths(modinfo, "<ImportFiles.-</ImportFiles>"),
+		files = ReadPaths(modinfo, "<Files>.-</Files>"),
+	}
 end
 
-local IMPORTS = ReadImports()
+-- The mod folder of each path in Files.
+local roots = {}
+
+-- The game's include finds only these files, by name, in every mod.
+local imports = {}
+
+local function AddUnique(map, key, value)
+	assert(map[key] == nil, "two mods list " .. key)
+	map[key] = value
+end
+
+-- Second mod: docs/rules/testing.md
+function Game.addMod(modinfo)
+	local root = modinfo:match("^(.*[/\\])")
+	local lists = Game.fileLists(modinfo)
+
+	for _, path in ipairs(lists.imports) do
+		AddUnique(imports, path:match("([^/]+)%.lua$"), path)
+	end
+
+	for _, path in ipairs(lists.files) do
+		AddUnique(roots, path, root)
+	end
+end
+
+Game.addMod(CORE_MODINFO)
 
 local function Copy(source)
 	local copy = {}
@@ -172,7 +196,7 @@ function Game.new()
 	end
 
 	function env.include(name)
-		local path = IMPORTS[name]
+		local path = imports[name]
 
 		if path == nil then
 			return {}
@@ -180,17 +204,10 @@ function Game.new()
 
 		Game.run(env, path)
 
-		return { MOD_ROOT .. path }
+		return { roots[path] .. path }
 	end
 
 	return env
-end
-
-function Game.fileLists()
-	return {
-		imports = ReadPaths("<ImportFiles.-</ImportFiles>"),
-		files = ReadPaths("<Files>.-</Files>"),
-	}
 end
 
 -- Compiled once per run; setfenv gives each run its own environment.
@@ -200,7 +217,9 @@ function Game.run(env, path)
 	local chunk = chunks[path]
 
 	if chunk == nil then
-		chunk = assert(loadfile(MOD_ROOT .. path))
+		local root = assert(roots[path], "no mod lists " .. path)
+
+		chunk = assert(loadfile(root .. path))
 		chunks[path] = chunk
 	end
 

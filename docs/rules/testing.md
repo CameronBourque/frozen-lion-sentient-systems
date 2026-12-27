@@ -43,6 +43,8 @@ How the tests run, where they go, and the coverage they need, in every package. 
 
   `Test/Game.lua` loads a mod file into an environment that matches the game's Lua. Its `include` finds files through `ImportFiles` in the `.modinfo`, as the game does, so a file missing from the `.modinfo` fails in the tests too.
 
+  Another mod's tests add it with `Game.addMod("<path to its .modinfo>")`, once in each test file. Then `include` and `Game.run` find the files of both mods, as in a game with both on. Two mods that import the same file name raise an error.
+
   `Test/FakeGame.lua` fakes the game's Lua API with only the calls the core mod makes. Its core builds the shared `GameInfo` tables, players, cities, and units from a test's world table.
 
   Each area of the game is a feature in `Test/FakeGame/`: a file that returns an install function, registered at the end of `FakeGame.lua` in the order installs run.
