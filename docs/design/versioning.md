@@ -84,5 +84,5 @@ At runtime, the bridge matches the core version exactly, as described in [core/b
 | Dependabot titles use `fix(deps)` for dependencies the bridge ships, `chore(deps-dev)` for development tools, and `ci` for GitHub Actions and CI's actionlint | An update to what ships releases a core PATCH. Other updates change nothing that ships, so they release nothing |
 | Workflows use the `pull_request` event, not `pull_request_target` | The checks only read the pull request. `pull_request_target` gives more access than they need |
 | The `.modinfo` holds the full `MAJOR.MINOR.PATCH` version, not a whole-number counter | The game accepts a three-part version, and saves made with it reload. The mod menu and the bridge then show the release's own version |
-| `1.0.0` waits for the first public release | From then on, a break in saved data or in the core API is a MAJOR bump. Phases 4 to 6 still change both |
+| `1.0.0` waits for the first public release | From then on, a break in saved data or in the core API is a MAJOR bump. Phases 4 and 5 still change both. [Phase 6](../roadmap/phase-6/README.md) comes after it, and mostly adds new files and settings. A format that it changes gets a migration |
 | Schema versions in memory, civ note, and config files | Migrations keep format changes from breaking saved games |

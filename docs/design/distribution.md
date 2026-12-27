@@ -31,7 +31,7 @@ The bridge decides when to update and to which release, as [connect-and-load.md]
   It reads the updater file for its system from the release that the bridge picked, downloads that release's installer, checks its signature, and runs it. The window and the console then run the new version together.
 - **The bare executable.** The bridge updates itself. It downloads the release's executable for its system and checks it against the release's checksum file for its system. Then it renames the running file aside, writes the new one in its place, and restarts.
 
-The app's update check and the bridge's own update come with the self-update in [phase 6](../roadmap/phase-6/README.md). From the installer's first release, each release carries the signed installer, its `.sig`, and its updater file.
+The app's update check and the bridge's own update come with the self-update in [phase 5](../roadmap/phase-5/README.md). From the installer's first release, each release carries the signed installer, its `.sig`, and its updater file.
 
 ## Open questions
 

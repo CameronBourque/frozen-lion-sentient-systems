@@ -24,7 +24,7 @@ The personality dropdown has a **Random** option. The game picks a personality f
 | One agent against the native AI | Single player, with the agent in the human slot | Built in the [MVP](../../roadmap/phase-2/README.md) |
 | You, agents, and the native AI | **Local**, with you and each agent in a human seat | Planned for [phase 4](../../roadmap/phase-4/README.md) |
 | Several people on one computer, agents, and the native AI | **Local**, one at a time | Planned, with no test yet of a second person at the keyboard |
-| Agents only | **Local**, with an agent in player 0's seat too | Planned for [phase 6](../../roadmap/phase-6/README.md), not tested |
+| Agents only | **Local**, with an agent in player 0's seat too | Planned for [phase 5](../../roadmap/phase-5/README.md), not tested |
 | People on several computers | **Online**, a menu of its own | Not planned yet |
 
 Hotseat holds no agents, because the game [closes the tuner](../../findings/tuner/multiplayer.md#hotseat) there.

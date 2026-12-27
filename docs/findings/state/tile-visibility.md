@@ -8,7 +8,7 @@ What a player can know about each tile and the rivals on it, and the calls that 
 
 1. Does `PlayerManager.SetLocalObserverTo(PlayerTypes.OBSERVER)` show the whole map without changing any player's `PlayersVisibility`?
 
-   Do the action API's requests still work while it's on? **Set Observer To OBSERVER** on FireTuner's **Map** panel calls it, in `<game>\Debug\Map.ltp`. Test in phase 6.
+   Do the action API's requests still work while it's on? **Set Observer To OBSERVER** on FireTuner's **Map** panel calls it, in `<game>\Debug\Map.ltp`. Test in phase 5.
 
    With a player's ID, it moves the fog of war and the minimap to that player and leaves the human player alone, as [kept-view.md](../lua/computer-slots/kept-view.md#what-we-know-now) shows.
 
