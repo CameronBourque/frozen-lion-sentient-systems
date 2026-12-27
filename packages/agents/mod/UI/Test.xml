@@ -2,9 +2,13 @@
 <Context Name="Test">
 	<Instance Name="MenuEntry">
 		<Container ID="Top" Size="300,40">
-			<GridButton ID="Button" Style="ShellFlag" Size="279,32" ToolTip="Play with LLM agents.">
-				<Label Style="ShellFlagButtonFont" Anchor="L,C" Offset="9,0" String="Sentient Systems" TruncateWidth="240"/>
-			</GridButton>
+			<SlideAnim ID="FlagAnim" Begin="-300,0" End="-10,0" Size="300,32" Speed="4" Cycle="Bounce" Function="OutQuad" FunctionPower="1" Stopped="1">
+				<GridButton ID="Button" Style="ShellFlag" Size="300,32" ToolTip="Play with LLM agents.">
+					<AlphaAnim ID="LabelAlphaAnim" AlphaBegin="0" AlphaEnd="1" Size="parent,parent" Speed="1" Cycle="Once" Function="Root" Stopped="1">
+						<Label Style="ShellFlagButtonFont" Anchor="L,C" Offset="30,0" String="Sentient Systems" TruncateWidth="240"/>
+					</AlphaAnim>
+				</GridButton>
+			</SlideAnim>
 		</Container>
 	</Instance>
 </Context>

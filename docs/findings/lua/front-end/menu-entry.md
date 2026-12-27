@@ -31,6 +31,15 @@ Confirmed on Windows, Civ VI 1.0.12.74, 2026-12-27, unless a line says otherwise
 - **An edit to `Test.lua` adds a second button.** The file runs again with the main menu open, and the first button stays until the next restart or exit from a game.
 - **A new mod is off in a mod group of your own.** The test mods stayed off until `Modding.EnableMod`, and each one's files loaded after a restart.
 
+### Animation
+
+How the menu's own entries move, from `BuildMenu` and `TopMenuOptionAnimationCallback` in the game's `MainMenu.lua`. An entry with the same animation moved with them, frame by frame:
+
+- **Each entry slides in after the one above it.** Its `FlagAnim` starts 0.18 s after the last one's, and its label fades in 0.2 s after its flag starts. The first start of the game adds 1.5 s to every entry.
+- **`GetPauseTime` reads an entry's delay.** After a start of the game, **Multiplayer** read 1.86 s and the entry below it 2.04 s.
+- **A callback stops the slide.** The flag slides out to -10 and turns back. The callback stops it at a progress of 0.2, where its offset is -21.
+- **A menu that shows with a submenu open doesn't play it.** `BuildAllMenus` then builds only the submenu again.
+
 ## Method
 
 1. In a test mod, import `UI/FrontEnd/MainMenu.lua` in `<FrontEndActions>`. In it, call `include` with each spelling of the game's file, and print the list it returns and whether `BuildMenu` exists.
