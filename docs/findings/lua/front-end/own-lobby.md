@@ -4,7 +4,7 @@ Status: confirmed. A screen opened from the mod's main menu button set four seat
 
 Whether a lobby screen in the mod can give each seat a human, agent, or AI player, and start or load the game from its own buttons. See the [front-end findings](README.md).
 
-How a mod adds the button and the screen is in [mod-lua.md](mod-lua.md). What `SERVER_TYPE_STEAM` does is in [multiplayer.md](../../tuner/multiplayer.md#hosted-from-the-tuner-with-two-humans).
+The test added its button with a replaced `MainMenu.lua`, as [mod-lua.md](mod-lua.md) describes. A way that leaves that file alone is in [menu-entry.md](menu-entry.md). What `SERVER_TYPE_STEAM` does is in [multiplayer.md](../../tuner/multiplayer.md#hosted-from-the-tuner-with-two-humans).
 
 ## Questions
 
@@ -31,7 +31,7 @@ Confirmed on Windows, 2026-12-22:
 - **An entry can gray out when there is no connection.** The `buttonState` function of **Online** disabled it when `Network.IsInternetLobbyServiceAvailable()` was false. `[ICON_CheckFail]` in its label draws the game's red X.
 - **Local starts a single-player game.** It hosted with `SERVER_TYPE_NONE`, with Civ VI started offline. The loading screen waited for its button, and no "joining" screen opened. How the seats become human is in [local-human-seats.md](../../tuner/local-human-seats.md).
 - **A join that fails after the host is not seen.** No test caused `MultiplayerJoinRoomFailed` or `MultiplayerGameAbandoned`.
-- **The lobby opens again after a game.** The host code has to be in the replaced `MainMenu.lua`, as [mod-lua.md](mod-lua.md#what-we-know-now) explains.
+- **The lobby opens again after a game.** The host code has to be in a file that replaces one of the game's, such as `MainMenu.lua`, as [mod-lua.md](mod-lua.md#what-we-know-now) explains.
 
 ### Loading a save
 

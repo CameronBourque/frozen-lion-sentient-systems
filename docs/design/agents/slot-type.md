@@ -4,14 +4,14 @@ How the lobby marks a player as an agent, and which game mode each mix of player
 
 ## Agent option
 
-You set **Agent** in a [lobby of the mod's own](../../findings/lua/front-end/own-lobby.md), which a **Sentient Systems** entry in the main menu opens. The agent players mod holds the menu entry and the lobby.
+You set **Agent** in a [lobby of the mod's own](../../findings/lua/front-end/own-lobby.md), which a **Sentient Systems** entry in the main menu opens directly, until [**Online**](#online) adds a submenu. The agent players mod holds the menu entry and the lobby.
 
 - **Each seat is a human, an agent, or an AI.** The engine's slot types are fixed enums, so **Agent** is a label over a human seat.
 - **The lobby marks each agent's seat.** The mark is a [player configuration value](../../findings/lua/setup-screen/player-marks.md#what-we-know-now), written before the game starts, and it saves with the game.
 - **Each other person's seat gets a mark of its own.** A local game [loses its human seats](../../findings/tuner/local-human-seats.md#what-we-know-now) on each load, and the marks say which to set again.
 - **Core doesn't read the marks.** The agent players mod turns them into the [player list](../architecture.md#player-list).
 
-The menu entry needs a replaced `MainMenu.lua`, which another mod can replace too. See question 1 in [mod-lua.md](../../findings/lua/front-end/mod-lua.md#questions).
+The agent players mod replaces `Test.lua`, an empty screen that the game always loads, and adds the menu entry [from there](../../findings/lua/front-end/menu-entry.md#what-we-know-now). The game's `MainMenu.lua` stays as it is.
 
 Each **Agent** seat also gets a dropdown for personality and one for [sweat level](sweat-level.md).
 
@@ -31,7 +31,7 @@ Hotseat holds no agents, because the game [closes the tuner](../../findings/tune
 
 ### Local
 
-**Local** is one choice in the mod's menu. The mod starts one of two kinds of game for it:
+**Local** is the lobby's only choice for now. The mod starts one of two kinds of game for it:
 
 1. **A hosted game,** when the 2K account is connected. It is private, and it needs no DLL.
 2. **A local game with our DLL,** when the hosted game can't start. It is a single-player game whose [seats the agent players mod makes human](../../findings/tuner/local-human-seats.md). It needs no connection to 2K, but the agents' models still need one to their provider.
@@ -62,6 +62,8 @@ You pick simultaneous, dynamic, or one at a time in the lobby. The agent players
 - **Other games keep their autosaves.** The agent players mod [puts the player's setting back](../../findings/tuner/autosaves.md#a-switch-for-the-mods-games-only) on every way out of its own games.
 
 ### Online
+
+When we add **Online**, the **Sentient Systems** entry gets a submenu with **Local** and **Online**. The mod has to build it, because `Test.lua` can't call the main menu's own submenu code.
 
 In an online game, each computer has one person, so a seat can't go to a second person on the same computer. The turn styles can stay the same. Whether the bridge can reach such a game is a [risk](../../risks.md) of its own.
 
@@ -104,6 +106,7 @@ An agent gets the same bonuses in a human slot and a computer slot. Difficulty b
 | **Agent** is a label over a human seat | The engine's slot types are fixed enums |
 | **Agent** is set in a lobby of the mod's own | Single player [has no player-type dropdown](../../findings/lua/setup-screen/slot-options.md), and the lobby also sets the turn style and picks the kind of game |
 | The agent players mod holds the lobby, not core | The advisors mod doesn't need it |
+| The menu entry comes from a replaced `Test.lua`, not a replaced `MainMenu.lua` | A replaced `MainMenu.lua` [can't load the game's](../../findings/lua/front-end/menu-entry.md#what-we-know-now), so it needs a full copy that a game update makes stale. When another mod replaces it too, only one copy runs |
 | **Random** resolves to a personality when the game starts, not in the bridge | A personality stays the same for the whole game, through bridge restarts and reloads, as a random leader does |
 | One agent against the native AI runs in single player, with the agent in the human slot | The tuner stays open in single player |
 | Agents play human seats, not computer slots | Agents can play beside you, where a computer slot makes you wait for each agent. The native AI has to be held back at every turn of a computer slot, and it [answers some deals](../../findings/actions/diplomacy/between-held-back-players.md) for the agent |
