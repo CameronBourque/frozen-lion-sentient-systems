@@ -12,6 +12,7 @@ const packages = path.resolve(import.meta.dirname, "../../../packages");
 // Each name is the mod's folder in the game's Mods folder.
 const mods = [
 	{ name: "SentientSystemsCore", target: path.join(packages, "core/mod") },
+	{ name: "SentientSystemsAgents", target: path.join(packages, "agents/mod") },
 ];
 
 // Junctions and the registry are Windows only.

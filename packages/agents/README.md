@@ -5,3 +5,13 @@ Turns a human player slot into an LLM agent. It depends on the core mod, and its
 Design: [docs/design/agents/](../../docs/design/agents/README.md).
 
 The personality and sweat level files live in the bridge, in `packages/core/bridge/knowledge/`. See [knowledge-files.md](../../docs/design/knowledge-files.md#file-layout).
+
+## Tests
+
+The Lua tests are in `mod/Test/`. From the repo root, run `npm run test:lua`, which runs the core mod's tests too. See [testing.md](../../docs/rules/testing.md#tests-and-coverage).
+
+## Install for testing
+
+Follow the [core mod's steps](../core/mod/README.md#install-for-testing). `npm run link-mod` links both mods. In **Additional Content**, turn on **Sentient Systems Agents** as well as **Sentient Systems Core**.
+
+When a game loads with the mod on, `Lua.log` has the line `SentientSystemsAgents_UI loaded, version <version>`. The log's folder is in [local paths](../../docs/findings/README.md#local-paths).
