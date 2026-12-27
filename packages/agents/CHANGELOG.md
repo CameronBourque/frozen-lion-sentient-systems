@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.2.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/agents-v0.1.0...agents-v0.2.0) (2026-12-27)
+
+
+### Features
+
+* **agents:** add a main menu entry ([20b6255](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/20b6255af036aa47c5ccba00f38b298c039a3a45))
+* **agents:** add the lobby ([20b6255](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/20b6255af036aa47c5ccba00f38b298c039a3a45))
+* **agents:** animate the main menu entry ([20b6255](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/20b6255af036aa47c5ccba00f38b298c039a3a45))
+
 ## 0.1.0 (2026-12-27)
 
 
