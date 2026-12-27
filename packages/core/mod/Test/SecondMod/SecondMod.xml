@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Not a .modinfo, which the game could list as a mod. -->
+<Mod>
+	<InGameActions>
+		<ImportFiles>
+			<File>Scripts/SecondMod_Tag.lua</File>
+		</ImportFiles>
+	</InGameActions>
+	<Files>
+		<File>Scripts/SecondMod_Tag.lua</File>
+	</Files>
+</Mod>

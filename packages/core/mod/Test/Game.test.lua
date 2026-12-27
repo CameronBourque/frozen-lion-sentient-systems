@@ -120,3 +120,37 @@ describe("Game.run", function()
 		end)
 	end)
 end)
+
+describe("Game.addMod", function()
+	local MODINFO = "packages/core/mod/Test/SecondMod/SecondMod.xml"
+
+	setup(function()
+		Game.addMod(MODINFO)
+	end)
+
+	it("makes include find the second mod's files, which can include core's", function()
+		local env = Game.new()
+		local loaded = env.include("SecondMod_Tag")
+
+		assert.same({ "packages/core/mod/Test/SecondMod/Scripts/SecondMod_Tag.lua" }, loaded)
+		assert.equal("[SENTIENTSYSTEMS] second", env.SECOND_MOD_TAG)
+	end)
+
+	it("runs a second mod's file by its path", function()
+		local env = Game.new()
+
+		Game.run(env, "Scripts/SecondMod_Tag.lua")
+
+		assert.equal("[SENTIENTSYSTEMS] second", env.SECOND_MOD_TAG)
+	end)
+
+	it("still finds core's files", function()
+		assert.equal(1, #Game.new().include("SentientSystemsCore_Common"))
+	end)
+
+	it("raises an error when two mods import the same file name", function()
+		assert.has_error(function()
+			Game.addMod(MODINFO)
+		end, "two mods list SecondMod_Tag")
+	end)
+end)

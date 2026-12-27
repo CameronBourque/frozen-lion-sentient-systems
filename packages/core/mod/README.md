@@ -21,7 +21,9 @@ The script finds your Documents folder from the registry value `HKCU\Software\Mi
 
 If it can't read the value, it warns and uses `%USERPROFILE%\Documents`. It makes the `Mods` folder if the game hasn't yet, but it needs the game to have started once.
 
-Running it again is safe. If the link already points at this checkout, it says so and exits 0. If the link points at another folder, or a real folder is in its place, it prints the path, exits 1, and changes nothing.
+The script links each mod in the `mods` list in `scripts/link-mod/src/index.mjs`. When one mod can't be linked, it still links the others and exits 1.
+
+Running it again is safe. If the link already points at this checkout, it says so and exits 0. If the link points at another folder, or a real folder is in its place, it prints the path, exits 1, and leaves that mod as it was.
 
 After a change, load the game again. You don't need to restart the game or turn the mod on again. This held for changes to the Lua files and to the `.modinfo` on 2026-10-22.
 
@@ -29,4 +31,4 @@ After you add a file to the `.modinfo`, restart the game instead, because the ga
 
 To try a change to a file in `Scripts/` without a load, send `SentientSystems_Include("<file name>")` to `SentientSystemsCore_UI` from the tuner, which reads the file from disk again. See [lua/contexts.md](../../../docs/findings/lua/contexts.md#the-core-mods-states).
 
-To remove the link, run `npm run link-mod -- --remove`. In PowerShell, write the `--` as `'--'`. It removes only a link, never a real folder. To remove it by hand, run `rmdir` on the junction in the `Mods` folder. `rmdir` without `/S` removes only the link and leaves this folder alone.
+To remove the links, run `npm run link-mod -- --remove`. In PowerShell, write the `--` as `'--'`. It removes only links, never a real folder. To remove one by hand, run `rmdir` on its junction in the `Mods` folder. `rmdir` without `/S` removes only the link and leaves this folder alone.
