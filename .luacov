@@ -1,12 +1,12 @@
--- luacov measures the core mod's Lua coverage when busted runs with --coverage.
+-- luacov measures each mod's Lua coverage when busted runs with --coverage.
 -- npm run coverage:lua runs both and checks the total. includeuntestedfiles
 -- counts a mod file that no test loads as 0%.
 return {
 	statsfile = "coverage/lua/luacov.stats.out",
 	reportfile = "coverage/lua/luacov.report.out",
-	include = { "^packages/core/mod/" },
-	exclude = { "^packages/core/mod/Test/" },
-	-- Only the mod, since luacov fails on a path it can't stat, as in Rust's
+	include = { "^packages/core/mod/", "^packages/agents/mod/" },
+	exclude = { "^packages/core/mod/Test/", "^packages/agents/mod/Test/" },
+	-- Only the mods, since luacov fails on a path it can't stat, as in Rust's
 	-- build folder.
-	includeuntestedfiles = { "packages/core/mod/" },
+	includeuntestedfiles = { "packages/core/mod/", "packages/agents/mod/" },
 }
