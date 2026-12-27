@@ -4,20 +4,24 @@
 local SEAT_COUNT = 6
 
 local PLAYERS = { "Human", "AI" }
+local YOUR_PLAYER = "Human"
 local DEFAULT_PLAYER = "AI"
 
-local function SetPlayer(row, player)
+local seats = {}
+
+local function SetPlayer(row, seat, player)
+	seats[seat] = player
 	row.Player:GetButton():SetText(player)
 end
 
-local function AddChoices(row)
+local function AddChoices(row, seat)
 	for _, player in ipairs(PLAYERS) do
 		local choice = {}
 
 		row.Player:BuildEntry("InstanceOne", choice)
 		choice.Button:SetText(player)
 		choice.Button:RegisterCallback(Mouse.eLClick, function()
-			SetPlayer(row, player)
+			SetPlayer(row, seat, player)
 		end)
 	end
 
@@ -34,10 +38,16 @@ local function AddSeat(seat)
 	row.You:SetHide(not yours)
 	row.Player:SetHide(yours)
 
-	if not yours then
-		AddChoices(row)
-		SetPlayer(row, DEFAULT_PLAYER)
+	if yours then
+		seats[seat] = YOUR_PLAYER
+	else
+		AddChoices(row, seat)
+		SetPlayer(row, seat, DEFAULT_PLAYER)
 	end
+end
+
+local function StartGame()
+	LuaEvents.SentientSystemsAgents_StartGame(seats)
 end
 
 local function CloseLobby()
@@ -60,4 +70,5 @@ end
 
 Controls.SeatStack:CalculateSize()
 Controls.BackButton:RegisterCallback(Mouse.eLClick, CloseLobby)
+Controls.StartButton:RegisterCallback(Mouse.eLClick, StartGame)
 ContextPtr:SetInputHandler(HandleInput, true)

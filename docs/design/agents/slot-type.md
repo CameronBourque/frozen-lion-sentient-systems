@@ -40,6 +40,8 @@ Without the DLL, an AI's request to an agent [stops a local game's round](../../
 
 A hosted game that is running [goes on when the network drops](../../findings/tuner/offline-hosting.md#what-we-know-now). A save loads as either kind, so you can go on with a hosted game while 2K is out of reach.
 
+The game's "joining" screen stays up, because [hiding it can crash the game](../../findings/lua/front-end/joining-screen.md).
+
 Both kinds share the lobby, the agents' marks, the orders, the turn ends, the turn styles, and the saves. Three parts differ:
 
 | Part | Hosted game | Local game |

@@ -3,6 +3,7 @@ local Game = require("Game")
 local env
 local rows
 local closed
+local started
 local onInput
 
 local function Button()
@@ -70,6 +71,7 @@ before_each(function()
 	env = Game.new()
 	rows = {}
 	closed = {}
+	started = {}
 	env.Mouse = { eLClick = "click" }
 	env.KeyEvents = { KeyUp = "up", KeyDown = "down" }
 	env.Keys = { VK_ESCAPE = "escape", VK_RETURN = "return" }
@@ -78,8 +80,14 @@ before_each(function()
 			closed[#closed + 1] = screen
 		end,
 	}
+	env.LuaEvents = {
+		SentientSystemsAgents_StartGame = function(seats)
+			started[#started + 1] = { unpack(seats) }
+		end,
+	}
 	env.Controls = {
 		BackButton = Button(),
+		StartButton = Button(),
 		SeatStack = {
 			CalculateSize = function(self)
 				self.calculated = true
@@ -147,6 +155,27 @@ describe("the lobby's seats", function()
 		rows[3].Player.entries[2].callbacks.click()
 
 		assert.equal("AI", rows[3].Player:GetButton().text)
+	end)
+end)
+
+describe("starting a game", function()
+	it("sends you and an AI in every other seat by default", function()
+		assert.same({}, started)
+
+		env.Controls.StartButton.callbacks.click()
+
+		assert.same({ { "Human", "AI", "AI", "AI", "AI", "AI" } }, started)
+	end)
+
+	it("sends the players you picked, and keeps the lobby open", function()
+		rows[2].Player.entries[1].callbacks.click()
+		rows[4].Player.entries[1].callbacks.click()
+		rows[4].Player.entries[2].callbacks.click()
+		rows[6].Player.entries[1].callbacks.click()
+		env.Controls.StartButton.callbacks.click()
+
+		assert.same({ { "Human", "Human", "AI", "AI", "AI", "Human" } }, started)
+		assert.same({}, closed)
 	end)
 end)
 

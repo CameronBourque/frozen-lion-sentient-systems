@@ -10,6 +10,7 @@
 			</Container>
 			<Grid Style="SubContainer4" Size="parent-10,parent-100" Anchor="C,T" Color="7,28,50" Offset="0,55">
 				<Stack ID="SeatStack" Anchor="C,T" Offset="0,30" StackGrowth="Down" StackPadding="8"/>
+				<GridButton ID="StartButton" Style="ButtonConfirm" Size="340,45" Anchor="C,B" Offset="0,20" String="LOC_START_GAME"/>
 			</Grid>
 		</Container>
 	</Box>
