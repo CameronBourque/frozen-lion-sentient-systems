@@ -1,0 +1,20 @@
+# Local game
+
+Start and load a game as a local one when a hosted game can't start. Part of [phase 4](README.md).
+
+What differs from a [hosted game](hosted-game.md) is in [slot-type.md](../../design/agents/slot-type.md#local).
+
+## Tasks
+
+1. **Start and load.** When the host is refused, set the game up again with single-player defaults, and host it with `SERVER_TYPE_NONE`. Do the same for a load from the lobby. Say in the lobby which kind starts. Commit: `feat(agents): start a local game when hosting fails`.
+2. **Seats.** After each start and load, [make the marked seats human](../../findings/tuner/local-human-seats.md#method). Check that `AGENT_TURN` prints for each agent on the first turn, and that the native AI gives no order first. Commit: `feat(agents): give agents human seats in a local game`.
+3. **Missing hooks.** Add the check in the lobby and the message in game that [dll.md](../../design/agents/dll.md#when-the-hooks-arent-on) describes, with a Lua test for each row of its table. Commit: `feat(agents): say why a local game can't run`.
+
+## Done when
+
+With Steam in offline mode, **Start** and **Load** bring you into a game with two agents in human seats, in each turn style. A save of a hosted game goes on as a local game, and back. With another mod's DLL in the row, the message names that mod.
+
+## Record
+
+- [design/agents/slot-type.md](../../design/agents/slot-type.md#local): the local game as built.
+- [findings/tuner/turn-style-data.md](../../findings/tuner/turn-style-data.md): anything the turn styles do differently.

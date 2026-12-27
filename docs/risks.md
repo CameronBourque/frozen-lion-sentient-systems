@@ -24,22 +24,22 @@ What could go wrong, what it would cost, and the fallback. Open questions that a
 
   It [loads the DLL](findings/dll/chaining.md) that another mod named before ours. Under Civ6DllLoader, [our hooks run as a plugin](findings/dll/loader-plugin.md), unless another plugin hooks one of our functions first.
 
-  The core mod [can read](findings/dll/status.md) whether our hooks are on, and which mod's DLL the game was told to load. Tracked in: [dll/status.md](findings/dll/status.md#questions), [dll/other-mods.md](findings/dll/other-mods.md#questions).
+  The agent players mod [can read](findings/dll/status.md) whether our hooks are on, and which mod's DLL the game was told to load. Tracked in: [dll/status.md](findings/dll/status.md#questions), [dll/other-mods.md](findings/dll/other-mods.md#questions).
 - **Someone else joins your hosted game.** Impact: They may take an agent's seat or an AI's. `PRIVATE_GAME` doesn't hide the game on your own network, and no one who owns Civ VI has looked for it from another network or tried to join it.
 
   Fallback or mitigation: A [local game](findings/tuner/local-human-seats.md) starts no game server. Tracked in: [hosted-game-search.md](findings/tuner/hosted-game-search.md#questions).
 - **Neither kind of Local game can start.** Impact: A hosted game needs Steam online and the 2K account signed in, and a local game needs our DLL. With neither, you can't play beside agents.
 
-  Fallback or mitigation: The lobby says what is missing. A hosted game that is running goes on when the network drops. Tracked in: [offline-hosting.md](findings/tuner/offline-hosting.md#what-we-know-now), [dll/status.md](findings/dll/status.md#questions).
+  Fallback or mitigation: A message says what is missing. A hosted game that is running goes on when the network drops. Tracked in: [offline-hosting.md](findings/tuner/offline-hosting.md#what-we-know-now), [dll/status.md](findings/dll/status.md#questions).
 - **The local game is tested less than the hosted one.** Impact: No real agent has played simultaneous turns in it. The turn style's data hasn't run through a World Congress there, or beside DeDesync and Civ6 Performance (Full).
 
   Fallback or mitigation: One at a time needs no data. Tracked in: [turn-style-data.md](findings/tuner/turn-style-data.md#questions).
 - **A second person sees the first one's screen.** Impact: Nothing covers the change between two people on one computer. No second person has played from the keyboard.
 
   Fallback or mitigation: A card between two people, like the [cover card](design/agents/cover-and-spectator.md#cover-card). Tracked in: [turn-styles.md](findings/tuner/turn-styles.md#questions).
-- **The player's autosaves stay off.** Impact: The core mod turns them off in its own games. If the game crashes after a save of the options, they stay off.
+- **The player's autosaves stay off.** Impact: The agent players mod turns them off in its own games. If the game crashes after a save of the options, they stay off.
 
-  Fallback or mitigation: The next ordinary game with the core mod on turns them back on. Tracked in: [autosaves.md](findings/tuner/autosaves.md#a-switch-for-the-mods-games-only).
+  Fallback or mitigation: The next ordinary game with that mod on turns them back on. Tracked in: [autosaves.md](findings/tuner/autosaves.md#a-switch-for-the-mods-games-only).
 - **Game state is large.** Impact: Too much state makes turns slow and expensive. In the MVP gate run the state grew from 13,835 bytes on turn 1 to about 177,000 once the map was revealed, and the tiles were half of it.
 
   Each byte costs about 0.4 tokens, and each model call sends the turn's state again, so the tokens per turn grew from 248,000 to over 1,000,000.
@@ -49,8 +49,8 @@ What could go wrong, what it would cost, and the fallback. Open questions that a
 
   Fallback or mitigation: Simultaneous turns, the default, let agents think during your turn. Handle trivial actions in plain code, run fewer deep reviews, and use smaller models where tests allow. Tracked in: [beside-you.md](findings/agent-runs/beside-you.md#questions), [turn-loop/](design/agents/turn-loop/README.md).
 - **No sweat is hard to steer.** Impact: Models default to reasonable play. Fallback or mitigation: Tune from logs, decision records, and playtests. Tracked in: [sweat-level.md](design/agents/sweat-level.md).
-- **Some map-reveal mods change game data.** Impact: A reveal could leak information to an agent. Fallback or mitigation: Pick a rendering-only reveal and test it. Tracked in: [cover-and-spectator.md](design/agents/cover-and-spectator.md#map-reveal), [phase 6](roadmap/phase-6/README.md).
-- **The game property API may not be writable from the needed Lua state.** Impact: Checkpoint IDs depend on it. Fallback or mitigation: None yet. Tracked in: [game-api.md](findings/game-api.md#game-properties-for-checkpoint-ids), question 1.
+- **Some map-reveal mods change game data.** Impact: A reveal could leak information to an agent. Fallback or mitigation: Pick a rendering-only reveal and test it. Tracked in: [cover-and-spectator.md](design/agents/cover-and-spectator.md#map-reveal), [phase 5](roadmap/phase-5/README.md).
+- **The game property API may not be writable from the needed Lua state.** Impact: Checkpoint IDs depend on it. Fallback or mitigation: A player property. Tracked in: [game-api.md](findings/game-api.md#game-properties-for-checkpoint-ids), question 1.
 - **The bridge window takes memory beside the game.** Impact: With a game loaded, the window, its WebView2 processes, and the bridge took 207.3 MB private on 2026-12-19, and WebView2 was 100.4 MB of it. A player with little free memory may see the game slow.
 
   The game held its 60 fps cap in every state, but a cost that leaves it above the cap doesn't show. Fallback or mitigation: Closing the window to the tray ends every WebView2 process, which left 107.1 MB, almost all of it the bridge. The full-screen console runs with no WebView2.
@@ -61,7 +61,7 @@ What could go wrong, what it would cost, and the fallback. Open questions that a
   Fallback or mitigation: Ship Windows only until each platform passes the phase 0 gate on a real machine. macOS also needs signing and notarization, or Gatekeeper blocks the download. Tracked in: [distribution.md](design/distribution.md), [tuner/setup.md](findings/tuner/setup.md), question 1, [tech-debt/macos-linux-releases.md](tech-debt/macos-linux-releases.md).
 - **Antivirus tools flag the unsigned executable.** Impact: The bridge executable and the installer ship unsigned. Microsoft Edge flags the installer's download and offers **Delete** first. SmartScreen then blocks it with "Unknown publisher", and **Run anyway** shows only after **More info**.
 
-  A nontechnical user may stop at either warning. Fallback or mitigation: Sign the code before [phase 6](roadmap/phase-6/README.md), whose gate has a nontechnical user install the app. Tracked in: [build-tooling.md](findings/build-tooling.md#what-we-know-now), [installer.md](findings/tauri-window/installer.md#what-we-know-now).
+  A nontechnical user may stop at either warning. Fallback or mitigation: Sign the code before [phase 5](roadmap/phase-5/README.md), whose gate has a nontechnical user install the app. Tracked in: [build-tooling.md](findings/build-tooling.md#what-we-know-now), [installer.md](findings/tauri-window/installer.md#what-we-know-now).
 - **The Civilopedia's text is written for human players.** Impact: It leans on context a player brings, such as the screens, the icons, and play experience, so an agent may misread a rule or miss a number that only the screen shows.
 
   Fallback or mitigation: The lookup gives the row's stats beside the text. Concept guides fill the gaps that the phase 2 games show. Tracked in: [knowledge-files.md](design/knowledge-files.md#layers), [findings/civilopedia.md](findings/civilopedia.md#titles-and-text).

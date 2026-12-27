@@ -52,6 +52,8 @@ An AI answers after the call.
 
 On the bridge, the `proposePeace` spec in `src/actions/diplomacy.ts` runs `waitForPeace` in `src/actions/deals.ts`, which sends the call, then reads `SentientSystems_GetPeaceResult` every 250 ms for up to 5 s. It returns ok once the war has ended, and the last result, a failure, when it hasn't.
 
+Phase 4 makes `waitForPeace` return a [held](../../../architecture.md#held-requests) proposal's result at once, because no answer can come before the switch.
+
 ## Decisions
 
 | Decision | Reason |

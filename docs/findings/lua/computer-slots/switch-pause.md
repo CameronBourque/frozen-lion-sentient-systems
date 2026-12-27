@@ -8,7 +8,7 @@ What the game does during the pause when the human player changes late in a game
 
 ## Questions
 
-1. Where should a fix go? The core mod can't edit the game's script. The test changed the banners' UI state through the tuner.
+1. Does the fix work from a mod's own file? The test changed the banners' UI state through the tuner. Expansion 2's `CityBannerManager.lua` ends with `include("CityBannerManager_", true)`, which loads every imported file with that prefix.
 2. With the fix, does a new city still get the right colors? The version in [step 5](#method) skips the calls only during a switch, so it should.
 3. Can the second pause be shortened? It would take a DLL, or a way to keep your fog of war with fewer events.
 4. Does the fix also end the stalls of minutes, or the failures with the [panels override](own-panels.md#method)?

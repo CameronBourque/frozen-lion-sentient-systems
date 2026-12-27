@@ -1,6 +1,6 @@
 # Cover card and spectator mode
 
-What a human sees while agents play. When one person plays, their own screen stays up while agents play. When several do, a card hides the agents' view. In agent-only games, spectator mode lets you watch.
+What a human sees while agents play. When one person plays, their own screen stays up while agents play. When several do, a card hides each player's view from the others. In agent-only games, spectator mode lets you watch.
 
 ## Your own screen
 
@@ -12,21 +12,18 @@ They hold at the end of the round. An agent's deals and wars use the same switch
 
 ## Cover card
 
-When several people play in the game, a full-screen card covers the screen whenever an agent is the local player. It shows text such as "Montezuma is thinking" and one status line.
+When several people share the computer, a full-screen card covers the screen at each change of player. One person's game never shows it.
 
-The agent plays under it through the API. The card is mandatory in that case, because a few seconds of an agent's view show you its unit positions.
+- **Between two people,** the card names the next one and waits for a click on **Ready**. The game has [nothing of its own](../../findings/tuner/turn-styles.md#a-second-person) there, and shows the next person's view at once.
+- **While an agent is the local player,** the card reads "Montezuma is thinking". A few seconds of an agent's view would show its unit positions.
 
-When an agent plays a computer slot, the hold-back handler makes it the human player for its turn, and the view follows it: the fog, flags, banners, top panel, and notifications are the agent's.
+The card goes up before the switch. It comes down once the view of the person who plays next is drawn, which late in a game is about 5 s after the switch.
 
-So the card must cover the whole screen from the switch to the agent until the switch back to you, including the seconds the game pauses at each switch.
-
-When agents play human seats, most of their orders act while you're the local player. Nothing of theirs shows on your screen then, so those orders need no card. See [findings/tuner/your-screen.md](../../findings/tuner/your-screen.md#what-we-know-now).
-
-At the end of the round, the card goes up when your turn ends, before the first switch, and covers the switches that end the agents' turns. It comes down once your own view is drawn again, which late in a game is about 5 s after the last switch.
+Most of an agent's orders act with no switch, and nothing of theirs shows on your screen. The person who played last can keep looking at their own view then, so those orders need no card. See [findings/tuner/your-screen.md](../../findings/tuner/your-screen.md#what-we-know-now).
 
 The card doesn't fix the Government screen, which keeps the last player's policies after a switch, unlike the rest of the view.
 
-The core mod needs a handler on `Events.LocalPlayerChanged` that refreshes it, or you see the agent's policies on your turn. See [findings/lua/computer-slots/second-person.md](../../findings/lua/computer-slots/second-person.md#what-we-know-now).
+The agent players mod needs a handler on `Events.LocalPlayerChanged` that refreshes it, or a person sees another player's policies. See [findings/lua/computer-slots/second-person.md](../../findings/lua/computer-slots/second-person.md#what-we-know-now).
 
 ## Spectator mode
 
@@ -45,6 +42,7 @@ See [findings/state/tile-visibility.md](../../findings/state/tile-visibility.md#
 | Decision | Reason |
 | --- | --- |
 | Your own screen stays up when you are the only person | A card on every round would interrupt a single-player game |
-| Cover card while an agent is the local player and several people play | An agent's view would show you its positions |
+| Cover card between two people, and while an agent is the local player, when several people play | Each view would show a player's positions to someone else |
+| No status line on the card | It is up for a few seconds at each switch, and the bridge would need a way to write to it |
 | No cover card while agents in human seats act with no switch | Nothing of theirs shows on your screen |
 | Spectator mode only in agent-only games | An agent's view would show you its positions |

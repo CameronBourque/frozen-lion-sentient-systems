@@ -1,17 +1,18 @@
 # Checkpoint ID in metrics
 
-Add the checkpoint ID to each metrics line, so a review can tell the branches of a game apart. Part of [phase 4](README.md).
+Tell the branches of a game apart in its evaluation. Part of [phase 4](README.md).
 
-The metrics file has one line for each player each game turn after [agent turns in a computer slot](agent-turns-in-computer-slot.md), so each line takes the ID of the game turn it was written in.
+Today, the review keeps [the latest write of each turn](../../design/evaluation/metrics-line.md#decisions). After a load, it still counts later turns that the load undid.
 
 ## Tasks
 
-1. **Field.** Add the turn's checkpoint ID to each line in `src/metrics/metrics-file.ts`, and bump the line's schema version. Commit: `feat(core): add the checkpoint ID to the metrics line`.
+1. **Field.** Add the game's checkpoint ID to each metrics line, in `src/metrics/metrics-file.ts`. Commit: `feat(core): add the checkpoint ID to the metrics line`.
+2. **Branch.** In `src/evaluation/game-data.ts`, start at the last line's ID and go back through the logged IDs to the start of the game. Keep only the lines on that path. A log with no IDs reads as it does today. Commit: `feat(core): evaluate only the branch that finished`.
 
 ## Done when
 
-Each metrics line written after a checkpoint carries its ID, and a line from before checkpoint IDs still reads.
+You play to turn 20, load turn 10, and play to turn 15. The report covers turns 1 to 15, with turns 11 to 15 from the second branch.
 
 ## Record
 
-- [design/evaluation/metrics-line.md](../../design/evaluation/metrics-line.md): check that it names the field.
+- [design/evaluation/metrics-line.md](../../design/evaluation/metrics-line.md#turns-and-failures): the field, and how the review follows a branch.

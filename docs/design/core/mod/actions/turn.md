@@ -26,6 +26,8 @@ The turn signal's handler also clears it, because the game can cancel the end of
 
 Its reasons, in order, name a turn already ended, an open session, then the blockers, each with the choice that resolves it, and the IDs of the units that need orders.
 
+Phase 4 makes the end turn a [held request](../../../architecture.md#held-requests) for an agent that isn't the local player. `SentientSystems_RequestEndTurn` passes it on, so the end turn after a vote is held too. The action then keeps the turn of the last request for each player.
+
 On the bridge, the `endTurn` spec in `src/actions/turn.ts` declares the tool and its call, and the turn loop runs it for a forced end.
 
 ## Decisions

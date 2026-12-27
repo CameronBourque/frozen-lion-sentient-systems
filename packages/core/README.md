@@ -1,6 +1,6 @@
 # Core
 
-Core is the bridge, the core mod, and the app that shows the bridge window. They share one version and release together. Core is the only code that talks to the game.
+Core is the bridge, the core mod, and the app that shows the bridge window. They share one version and release together. A model reads the game and acts in it only through core.
 
 | Folder | Contents |
 | --- | --- |

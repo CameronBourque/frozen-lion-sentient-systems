@@ -17,4 +17,4 @@ This step only tests. Building the panel is a later phase's work.
 ## Record
 
 - `docs/findings/tuner/in-game-controls.md*`: the method, results, and list.
-- [roadmap/phase-6/README.md](../phase-6/README.md#scope): if it works, note the panel next to the in-game settings.
+- [roadmap/phase-5/README.md](../phase-5/README.md#scope): if it works, note the panel next to the in-game settings.

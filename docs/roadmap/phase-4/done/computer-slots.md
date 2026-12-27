@@ -26,7 +26,6 @@ It found that the core mod's requests act for a held-back player only during its
 
 - **During its turn.** Moving a unit, production, buying, research, civics, policies, and the end turn each acted for the held-back player, as they did for player 0.
 - **Outside its turn.** The move and the purchase failed. Production, research, and civics returned `ok` and were dropped. The end turn ended player 0's turn instead.
-- **Plan.** One guard in `SentientSystems_RunAction` refuses an action for a player who isn't playing, in [actions for the playing player](../actions-for-playing-player.md). The other local player assumptions go to the steps that own that code.
 - **Open.** A policy change outside the held-back turn isn't tested, because the native AI filled the slots first.
 
 Where the results live:

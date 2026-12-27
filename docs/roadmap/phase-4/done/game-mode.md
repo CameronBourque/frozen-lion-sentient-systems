@@ -1,6 +1,6 @@
-# Phase 4: game mode step
+# Phase 4: game mode steps
 
-The done step of [phase 4](../README.md) that chose the game mode for you and several agents.
+The done steps of [phase 4](../README.md) that chose the game mode for you and several agents, and planned how to build it.
 
 ## Choose the game mode
 
@@ -22,3 +22,23 @@ Where the results live:
 - The turns beside two agents are in [findings/agent-runs/beside-you.md](../../../findings/agent-runs/beside-you.md).
 - The saves are in [findings/tuner/shared-saves.md](../../../findings/tuner/shared-saves.md) and [findings/tuner/autosaves.md](../../../findings/tuner/autosaves.md).
 - The risks are in [risks.md](../../../risks.md).
+
+## Plan the build steps
+
+Pull request: docs: plan the build steps for the game mode.
+
+It chose how the **Agent** option is built, and rewrote the build steps for agents in human seats.
+
+- **The mods.** The lobby, the marks, the turn ends, and the DLL are in the agent players mod. Core is the interface that the feature mods use, and it learns who the agents are from a list that the agent players mod sets.
+- **Held requests.** An agent's end turn, wars, and deals wait for the switch to it after your turn.
+- **Checkpoints.** The bridge makes the checkpoint ID and copies the memory just before an end turn, so a save during your turn has the agents' latest finished memory.
+- **The DLL.** Its hooks do nothing until the agent players mod turns them on in a local game with agents. No test has used that switch yet.
+- **The gate.** It needs a hosted game and a local one.
+- **Later phases.** The first public release, at `1.0.0`, comes in phase 5, before the work on personalities and play quality.
+
+Where the results live:
+
+- The boundary, the player list, and held requests are in [design/architecture.md](../../../design/architecture.md#core-boundary).
+- The **Agent** option and the lobby are in [design/agents/slot-type.md](../../../design/agents/slot-type.md#agent-option).
+- The checkpoints are in [design/memory.md](../../../design/memory.md#checkpoint-ids), and the DLL is in [design/agents/dll.md](../../../design/agents/dll.md).
+- The steps are in the [step table](../README.md#steps), and the release is in [design/versioning.md](../../../design/versioning.md#bump-rules).

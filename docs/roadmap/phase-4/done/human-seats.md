@@ -94,7 +94,7 @@ Pull request: docs: test empire choices in human seats.
 It found that policies, the unlock, the government, envoys, and World Congress votes act for an agent at any time in the turn, with no switch.
 
 - **The congress.** A session meets inside the turn, gives every human player an active turn again, and holds the round until each one ends.
-- **Two faults in the vote action.** An agent's vote ended your turn while you were the local player, and a second agent's vote was refused. [Actions for the playing player](../actions-for-playing-player.md) fixes both.
+- **Two faults in the vote action.** An agent's vote ended your turn while you were the local player, and a second agent's vote was refused. [Held requests](../held-requests.md) fix both.
 - **Favor.** The game takes the sum of every item's cost, not the costliest item's.
 
 Where the results live:
@@ -129,7 +129,7 @@ It found that an agent can play its turn while you play yours, and that the roun
 - **What an agent misses.** Its visibility is stale until the next switch to it, and its concerts do nothing without a switch. The `continents` list is the local player's. The rest of its state, its choices, and its other events were right.
 - **The visibility fix.** A gameplay script of the core mod's own has the right tiles, and shares them with the UI script.
 - **Your turn opens again.** Each order that an agent gives after you end your turn makes your turn active again. Ending it again at once worked.
-- **The plan.** [Planning the build steps](../plan-build-steps.md) adds steps for the visibility and for the orders of agents in human seats.
+- **The plan.** [Agent visibility](../agent-visibility.md) and [agent orders beside you](../agent-orders.md) build the fixes.
 
 Where the results live:
 

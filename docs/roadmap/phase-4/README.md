@@ -1,8 +1,8 @@
 # Phase 4: You and several agents
 
-This phase adds games with a human and several agents, the **Agent** option on the setup screen, the cover card, and memory snapshots that survive reloads.
+This phase adds games with a human and several agents, the **Agent** option in a lobby of the mod's own, the cover card, and memory snapshots that survive reloads.
 
-**Gate.** You play a game against two agents, with at least one reload to an earlier save.
+**Gate.** You play against two agents in a hosted game and in a local one, each with at least one reload to an earlier save.
 
 ## Starting point
 
@@ -16,11 +16,11 @@ Some of those local game tests use a DLL of our own, for what Lua can't fix ther
 
 Then they test the turn styles, which you pick for each game, and a game beside two real agents.
 
-From those tests they chose the [game mode](../../design/agents/slot-type.md#game-modes): agents in human seats, in a lobby of the mod's own. The build steps are still written for computer slots, and planning them rewrites them.
+From those tests they chose the [game mode](../../design/agents/slot-type.md#game-modes): agents in human seats, in a lobby of the mod's own. The build steps make a hosted game work first, then the local game that takes over when hosting fails.
 
 Next they build what the gate needs: two agents, then the reload. The steps that no other step needs come last.
 
-Design: [agents/slot-type.md](../../design/agents/slot-type.md), [agents/cover-and-spectator.md](../../design/agents/cover-and-spectator.md), [memory.md](../../design/memory.md#checkpoint-ids), [agents/prompt.md](../../design/agents/prompt.md#across-turns), [core/bridge/logs.md](../../design/core/bridge/logs.md).
+Design: [agents/slot-type.md](../../design/agents/slot-type.md), [agents/cover-and-spectator.md](../../design/agents/cover-and-spectator.md), [agents/dll.md](../../design/agents/dll.md), [memory.md](../../design/memory.md#checkpoint-ids), [agents/prompt.md](../../design/agents/prompt.md#across-turns), [core/bridge/logs.md](../../design/core/bridge/logs.md).
 
 ## Steps
 
@@ -55,25 +55,43 @@ The `#` column sets the order, and a step's file has no number. A step is one pu
 | 25 | DLL compatibility test | Our DLL beside other mods that load a DLL | `docs: test our DLL beside other DLL mods` | Done. See [dll.md](done/dll.md#dll-compatibility-test) |
 | 26 | Long local game | The agents' turn ends late in a local game, and your screen | `docs: test a long local game` | Done. See [local-game.md](done/local-game.md#long-local-game) |
 | 27 | Choose the game mode | The turn styles, 10 turns beside two real agents, the game mode, and the risks | `docs: choose the game mode for you and several agents` | Done. See [game-mode.md](done/game-mode.md#choose-the-game-mode) |
-| 28 | [Plan the build steps](plan-build-steps.md) | How the **Agent** option is built, and the build steps for the chosen game mode | `docs: plan the build steps for the game mode` | |
-| 29 | [Agent option](agent-option.md) | The **Agent** option in each slot, and the mark saved with the game | `feat(core): add the Agent option to the setup screen` | |
-| 30 | [Agent players from the mark](agent-players-from-mark.md) | The core mod picks agent players from the mark, not the human players | `feat(core): pick agent players from the Agent option` | |
-| 31 | [Native AI held back](native-ai-held-back.md) | No native AI for an agent player in a computer slot | `feat(core): hold back the native AI for agent players` | |
-| 32 | [Actions for the playing player](actions-for-playing-player.md) | Every action refuses for a player who isn't the one playing | `fix(core): refuse actions for players who aren't playing` | |
-| 33 | [Agent turns in a computer slot](agent-turns-in-computer-slot.md) | The agent plays a computer slot's turn before the turn ends, and metrics once per game turn | `feat(core): play agent turns in computer slots` | |
-| 34 | [Leader screens in a computer slot](computer-slot-leader-screens.md) | Agents told apart from AIs by the mark in diplomacy, and leader screens answered through the MCP tools in a computer slot | `fix(core): tell agents and AIs apart by the mark in diplomacy` | |
-| 35 | [Game over for every agent](game-over-for-every-agent.md) | Game over once every agent player in the game is defeated | `fix(core): end the run only when every agent player is defeated` | |
-| 36 | [Saved game property](saved-game-property.md) | Whether a game property survives a save and reload, for checkpoint IDs | `docs: test game properties in saves` | |
-| 37 | [Checkpoint IDs](checkpoint-ids.md) | The core mod's gameplay script, a new ID after each agent turn, and the ID sent to the bridge | `feat(core): write a checkpoint ID after each agent turn` | |
-| 38 | [Memory snapshots](memory-snapshots.md) | A snapshot for each checkpoint ID, a restore on load, and no stale memory rule | `feat(core): restore agent memory from the save's checkpoint` | |
-| 39 | [Checkpoint ID in metrics](checkpoint-in-metrics.md) | The checkpoint ID on each metrics line | `feat(core): add the checkpoint ID to the metrics line` | |
-| 40 | [Bridge window in the game](in-game-bridge-window.md) | Whether the bridge window's controls could live in a panel in the game | `docs: test bridge controls in the game` | |
-| 41 | [Cover card](cover-card.md) | A card over the map during agent turns while a human plays | `feat(core): cover the map during agent turns` | |
-| 42 | [Fog of war check](fog-of-war-check.md) | Each agent's state holds only what its player can see | `docs: check that agents see only their own fog of war` | |
-| 43 | [Logs command](logs-command.md) | A `logs` command that filters a log file by level, event, and player | `feat(core): filter log files with a logs command` | |
-| 44 | [State ordered for the cache](cache-ordered-state.md) | The parts of the state that rarely change first, and the measured saving | `feat(core): order the state for the prompt cache` | |
-| 45 | [Phase 4 gate](gate.md) | You play against two agents, with a reload to an earlier save | `docs: record the phase 4 gate` | |
-| 46 | [Close out phase 4](close-out.md) | Update the docs, and release core | `docs: close phase 4` | |
+| 28 | Plan the build steps | How the **Agent** option is built, and the build steps for the chosen game mode | `docs: plan the build steps for the game mode` | Done. See [game-mode.md](done/game-mode.md#plan-the-build-steps) |
+| 29 | [Agent players mod](agent-players-mod.md) | The mod itself, the tools for a second mod, and what two mods can share | `feat(agents): add the agent players mod` | |
+| 30 | [Lobby](lobby.md) | The **Sentient Systems** entry in the main menu, and a lobby with a row for each seat | `feat(agents): add a lobby to the main menu` | |
+| 31 | [Hosted game](hosted-game.md) | A private hosted game started from the lobby, and a message when the game refuses | `feat(agents): start a hosted game from the lobby` | |
+| 32 | [Agent option](agent-option.md) | The **Agent** option in each seat of the lobby, and the mark saved with the game | `feat(agents): add the Agent option to the lobby` | |
+| 33 | [Player list](player-list.md) | The agent players mod tells core which players are agents, in place of the human players | `feat: pick agent players from the lobby's marks` | |
+| 34 | [Game settings in the lobby](lobby-settings.md) | Leaders, map, size, speed, difficulty, and city-states | `feat(agents): choose the game settings in the lobby` | |
+| 35 | [Turn styles](turn-styles.md) | Simultaneous, dynamic, and one at a time, picked in the lobby | `feat(agents): choose the turn style in the lobby` | |
+| 36 | [Saves in the lobby](lobby-saves.md) | A folder for the mod's saves, and a load from the lobby | `feat(agents): save and load games from the lobby` | |
+| 37 | [Autosaves](autosaves.md) | The mod's own autosaves, and the game's turned off in the mod's games only | `feat(agents): autosave the mod's games` | |
+| 38 | [Held requests](held-requests.md) | An end turn, a war, a peace, or a concert kept until the switch to its agent | `feat: hold an agent's requests until its switch` | |
+| 39 | [Agents' turn ends](agent-turn-ends.md) | The switch to each agent after your turn, and rounds that go on when a turn begins again | `feat(agents): end the agents' turns after yours` | |
+| 40 | [Agent orders beside you](agent-orders.md) | Your ended turn stays ended while agents act, and an MCP client never plays your seat | `feat: let agents act beside you` | |
+| 41 | [Two agents in one game](two-agents.md) | Two agents played at once through one bridge, and metrics once per game turn | `fix(core): write the metrics once per game turn` | |
+| 42 | [Agent visibility](agent-visibility.md) | The core mod's gameplay script, and each agent's own tiles, units, and continents | `fix(core): give agents beside you their own visible tiles` | |
+| 43 | [Your own screen](your-screen.md) | Your view, camera, and unit flags kept during the switches, and a shorter pause | `feat(agents): keep your screen while agents end their turns` | |
+| 44 | [Requests that wait for an agent](waiting-requests.md) | AI requests and your deals, answered by the agent at its switch | `feat: let agents answer waiting requests` | |
+| 45 | [Wars and peace from an agent](agent-wars.md) | Notifications that name the agent, and an event for a held request that failed | `feat: tell you about an agent's wars and peace` | |
+| 46 | [Game over for every agent](game-over-for-every-agent.md) | Game over once every agent player in the game is defeated | `fix(core): end the run only when every agent player is defeated` | |
+| 47 | [Fog of war check](fog-of-war-check.md) | Each agent's state holds only what its player can see | `docs: check that agents see only their own fog of war` | |
+| 48 | [Checkpoint IDs](checkpoint-ids.md) | An ID in every save that names the agents' memory, made before each agent's end turn | `feat(core): keep a checkpoint ID in the game` | |
+| 49 | [Memory snapshots](memory-snapshots.md) | A copy of the memory for each checkpoint ID, and the right copy back after a load | `feat(core): restore agent memory from the save's checkpoint` | |
+| 50 | [Checkpoint ID in metrics](checkpoint-in-metrics.md) | The checkpoint ID on each metrics line, and a report on the finished branch only | `feat(core): evaluate only the branch that finished` | |
+| 51 | [DLL build](dll-build.md) | Our DLL built in the repo and in CI, and loaded by the game with no hooks | `feat(agents): load a DLL of the mod's own` | |
+| 52 | [AI requests in the DLL](dll-ai-requests.md) | Hooks that turn an AI's request to an agent into a notification, and keep each one | `feat(agents): let a local round go on after an AI's request` | |
+| 53 | [Deals in the DLL](dll-deals.md) | Hooks that deliver deals between human seats, and a test of peace offers | `feat(agents): deliver deals between human seats in a local game` | |
+| 54 | [DLL switch and plugin](dll-status.md) | Hooks that act only in a local game with agents, their status, and Civ6DllLoader | `feat(agents): turn the DLL's hooks on only for local games` | |
+| 55 | [Local game](local-game.md) | A local game when hosting fails, its human seats, and a message when it can't run | `feat(agents): start a local game when hosting fails` | |
+| 56 | [Deals in a local game](local-game-deals.md) | An agent's deals on the game's own screens, and a notice of its wars | `feat(agents): answer agents' deals in a local game` | |
+| 57 | [Long local rounds](local-game-rounds.md) | Late rounds beside two real agents, a World Congress, and other DLL mods | `docs: play long local rounds beside two agents` | |
+| 58 | [A second person at the keyboard](second-person.md) | The seat passed from person to person, and 10 turns played by hand in two seats | `feat(agents): pass the seat to the next person` | |
+| 59 | [Cover card](cover-card.md) | A card between two people and over each agent's view, in games with several people | `feat(agents): cover the screen between players` | |
+| 60 | [Bridge window in the game](in-game-bridge-window.md) | Whether the bridge window's controls could live in a panel in the game | `docs: test bridge controls in the game` | |
+| 61 | [Logs command](logs-command.md) | A `logs` command that filters a log file by level, event, and player | `feat(core): filter log files with a logs command` | |
+| 62 | [State ordered for the cache](cache-ordered-state.md) | The parts of the state that rarely change first, and the measured saving | `feat(core): order the state for the prompt cache` | |
+| 63 | [Phase 4 gate](gate.md) | You play against two agents in a hosted and a local game, each with a reload | `docs: record the phase 4 gate` | |
+| 64 | [Close out phase 4](close-out.md) | Update the docs, and release core and the agent players mod | `docs: close phase 4` | |
 
 These steps depend on others:
 
@@ -85,13 +103,18 @@ These steps depend on others:
 - The local game tests need the lobby of the mod's own, which found how a local game gets human seats. The notices come after the deals and wars, which found what is missing. The long local game comes after both, because a deal that can't be settled ends the tests.
 - The DLL loader test needs no other step. The request hook test needs its DLL, and the DLL compatibility test needs the hooks of both. The long local game comes after all three, because a hook can change how its rounds end.
 - Choosing the game mode needs every test before it, and planning the build steps needs the game mode. Every build step after them follows their choices.
-- The **Agent** option needs the planned build steps, and agent players from the mark follow it.
-- The native AI held back needs agent players from the mark. Actions for the playing player need no build step. Agent turns in a computer slot need both. Leader screens in a computer slot need agent players from the mark, and agent turns in a computer slot for the check through the MCP tools.
-- Actions for the playing player are checked with tests and direct calls from the tuner. Agent turns in a computer slot check a full turn through the MCP tools, because an agent in a computer slot gets no turn before that step.
-- Game over for every agent needs agent players from the mark, because the chosen game mode decides which side owns the rule.
-- Checkpoint IDs need the saved game property and agent turns in a computer slot, because the ID is written when an agent turn ends. Memory snapshots follow them. The checkpoint ID in metrics needs checkpoint IDs and the metrics written once per game turn.
-- The cover card needs agent turns in a computer slot, and the bridge window in the game for its status line. The fog of war check needs actions for the playing player and agent turns in a computer slot.
-- The logs command and the state ordered for the cache need no other step, so they can run beside any step.
+- The steps from the agent players mod to the player list go in order, because each one needs the one before it.
+- The game settings in the lobby need the hosted game. No other step needs them, so they can run beside any later step.
+- The turn styles and the saves in the lobby need the **Agent** option, because both depend on which seats are people. The autosaves need the saves in the lobby.
+- The held requests need the player list, and the agents' turn ends need the held requests and the turn styles. The agent orders and two agents in one game follow in that order.
+- The agent visibility needs only the player list, so it can run beside the steps before it.
+- Your own screen needs the agents' turn ends. So do the requests that wait for an agent, and the wars and peace come after them, because an agent answers before its own requests go out.
+- Game over for every agent needs the player list. The fog of war check needs two agents in one game and the agent visibility.
+- Checkpoint IDs need the held requests, and the gameplay script of the agent visibility. Memory snapshots follow them. The checkpoint ID in metrics needs checkpoint IDs and two agents in one game.
+- The DLL steps go in order. The DLL build needs only the agent players mod, so they can run beside the steps before them, with the seats set from the tuner.
+- The local game needs the DLL switch and the saves in the lobby. The deals in a local game need it and the wars and peace from an agent. The long local rounds need every step that the hosted game's own rounds need, and the deals in a local game.
+- A second person at the keyboard needs the agents' turn ends and the turn styles, and the cover card follows it. The gate's own game has one person.
+- The bridge window in the game, the logs command, and the state ordered for the cache need no other step, so they can run beside any step.
 - The gate needs every step before it.
 
 ## Commits and pull requests

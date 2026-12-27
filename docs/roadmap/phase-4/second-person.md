@@ -1,0 +1,20 @@
+# A second person at the keyboard
+
+Give each person their own seat in turn, when several people share the computer. Part of [phase 4](README.md).
+
+These games run [one at a time](../../design/agents/slot-type.md#turn-styles). Scripts have played such a game, but [no person has](../../findings/tuner/turn-styles.md#questions).
+
+## Tasks
+
+1. **Next person.** Move the local seat to the next person when their turn begins. After an agent's turn end, switch back to the person whose turn is active, not always to player 0. Commit: `feat(agents): pass the seat to the next person`.
+2. **Screens.** The Government screen and the leader screen [keep the last player](../../findings/lua/computer-slots/second-person.md#what-we-know-now) after a switch. Refresh both on `Events.LocalPlayerChanged`. Commit: `fix(agents): show each person their own government`.
+3. **Game.** Play 10 turns by hand in two seats, beside an agent. Try a deal between the two people, a load during the second person's turn, and the defeat of one person. Commit: `docs: play two seats by hand`.
+
+## Done when
+
+Both people play 10 turns with the mouse and keyboard, each screen shows the person who plays, and the round goes on after one of them is defeated.
+
+## Record
+
+- [findings/tuner/turn-styles.md](../../findings/tuner/turn-styles.md#questions): the turns played by hand, and question 1.
+- [design/agents/slot-type.md](../../design/agents/slot-type.md#game-modes): the status of this game mode.

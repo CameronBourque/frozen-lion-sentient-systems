@@ -68,7 +68,7 @@ The [rules of play](#rules-of-play) say how to read a row, and that a Civilopedi
 
 ## Profile
 
-An agent's profile is the names of its personality and sweat level files. The [setup screen](slot-type.md) will set them, and resolves **Random** to a personality when the game starts. Until it has its dropdowns, every agent gets `neutral` and `balanced`.
+An agent's profile is the names of its personality and sweat level files. The [lobby](slot-type.md#agent-option) will set them, and resolves **Random** to a personality when the game starts. Until it has its dropdowns, every agent gets `neutral` and `balanced`.
 
 A name with no file gets a warning and falls back to `neutral` or `balanced`.
 
