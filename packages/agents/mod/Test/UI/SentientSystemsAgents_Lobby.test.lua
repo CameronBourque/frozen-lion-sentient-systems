@@ -5,6 +5,10 @@ local rows
 local closed
 local started
 local onInput
+local onShow
+local shutdown
+local online
+local steamEvents
 
 local function Button()
 	return {
@@ -14,6 +18,25 @@ local function Button()
 		end,
 		SetText = function(self, text)
 			self.text = text
+		end,
+		SetDisabled = function(self, disabled)
+			self.disabled = disabled
+		end,
+		SetToolTipString = function(self, text)
+			self.tooltip = text
+		end,
+	}
+end
+
+local function SteamEvent(name)
+	return {
+		Add = function(handler)
+			steamEvents[name] = handler
+		end,
+		Remove = function(handler)
+			assert.equal(steamEvents[name], handler)
+
+			steamEvents[name] = nil
 		end,
 	}
 end
@@ -72,6 +95,8 @@ before_each(function()
 	rows = {}
 	closed = {}
 	started = {}
+	online = true
+	steamEvents = {}
 	env.Mouse = { eLClick = "click" }
 	env.KeyEvents = { KeyUp = "up", KeyDown = "down" }
 	env.Keys = { VK_ESCAPE = "escape", VK_RETURN = "return" }
@@ -84,6 +109,15 @@ before_each(function()
 		SentientSystemsAgents_StartGame = function(seats)
 			started[#started + 1] = { unpack(seats) }
 		end,
+	}
+	env.Network = {
+		IsInternetLobbyServiceAvailable = function()
+			return online
+		end,
+	}
+	env.Events = {
+		SteamServersConnected = SteamEvent("connected"),
+		SteamServersDisconnected = SteamEvent("disconnected"),
 	}
 	env.Controls = {
 		BackButton = Button(),
@@ -108,6 +142,12 @@ before_each(function()
 			assert.is_true(takesStruct)
 
 			onInput = handler
+		end,
+		SetShowHandler = function(_, handler)
+			onShow = handler
+		end,
+		SetShutdown = function(_, handler)
+			shutdown = handler
 		end,
 	}
 
@@ -176,6 +216,47 @@ describe("starting a game", function()
 
 		assert.same({ { "Human", "Human", "AI", "AI", "AI", "Human" } }, started)
 		assert.same({}, closed)
+	end)
+end)
+
+describe("the start button", function()
+	local start
+
+	before_each(function()
+		start = env.Controls.StartButton
+	end)
+
+	it("works while the game is online, with no tooltip", function()
+		onShow()
+
+		assert.is_false(start.disabled)
+		assert.is_nil(start.tooltip)
+	end)
+
+	it("is off when the lobby opens offline, and says what to do", function()
+		online = false
+		onShow()
+
+		assert.is_true(start.disabled)
+		assert.truthy(start.tooltip:find("sign in to your 2K account", 1, true))
+	end)
+
+	it("follows Steam while the lobby is open", function()
+		onShow()
+		online = false
+		steamEvents.disconnected()
+		assert.is_true(start.disabled)
+
+		online = true
+		steamEvents.connected()
+		assert.is_false(start.disabled)
+		assert.is_nil(start.tooltip)
+	end)
+
+	it("stops following Steam when the front end closes", function()
+		shutdown()
+
+		assert.same({}, steamEvents)
 	end)
 end)
 

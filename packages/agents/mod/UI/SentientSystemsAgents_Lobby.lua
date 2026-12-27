@@ -7,6 +7,8 @@ local PLAYERS = { "Human", "AI" }
 local YOUR_PLAYER = "Human"
 local DEFAULT_PLAYER = "AI"
 
+local OFFLINE_TOOLTIP = "Go online in Steam, and sign in to your 2K account. If Civ VI started offline, restart it."
+
 local seats = {}
 
 local function SetPlayer(row, seat, player)
@@ -50,6 +52,14 @@ local function StartGame()
 	LuaEvents.SentientSystemsAgents_StartGame(seats)
 end
 
+-- The check that grays out the game's own Internet button.
+local function UpdateStartButton()
+	local online = Network.IsInternetLobbyServiceAvailable()
+
+	Controls.StartButton:SetDisabled(not online)
+	Controls.StartButton:SetToolTipString(not online and OFFLINE_TOOLTIP or nil)
+end
+
 local function CloseLobby()
 	UIManager:DequeuePopup(ContextPtr)
 end
@@ -72,3 +82,10 @@ Controls.SeatStack:CalculateSize()
 Controls.BackButton:RegisterCallback(Mouse.eLClick, CloseLobby)
 Controls.StartButton:RegisterCallback(Mouse.eLClick, StartGame)
 ContextPtr:SetInputHandler(HandleInput, true)
+ContextPtr:SetShowHandler(UpdateStartButton)
+Events.SteamServersConnected.Add(UpdateStartButton)
+Events.SteamServersDisconnected.Add(UpdateStartButton)
+ContextPtr:SetShutdown(function()
+	Events.SteamServersConnected.Remove(UpdateStartButton)
+	Events.SteamServersDisconnected.Remove(UpdateStartButton)
+end)
