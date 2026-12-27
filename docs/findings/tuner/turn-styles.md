@@ -1,8 +1,8 @@
 # Turn styles
 
-Status: open. A hosted game runs simultaneous, dynamic, and one at a time, with no DLL. A local game runs only one at a time. No second person has played from the keyboard.
+Status: open. A hosted game runs simultaneous, dynamic, and one at a time, with no DLL. With the game's own setting, a local game runs only one at a time. No second person has played from the keyboard.
 
-Which turn styles each kind of game runs, and what a switch to a second person's seat shows. How to host a game is in [human-seats.md](human-seats.md), and how to start a local game is in [local-human-seats.md](local-human-seats.md).
+Which turn styles each kind of game runs with the game's own setting, and what a switch to a second person's seat shows. The mod's data can give a local game [every style](turn-style-data.md). How to host a game is in [human-seats.md](human-seats.md), and how to start a local game is in [local-human-seats.md](local-human-seats.md).
 
 ## Questions
 
@@ -16,8 +16,8 @@ Players 0, 1, and 2 were human, player 0 was you, and scripts played every seat.
 
 | Turn style | Hosted game | Local game |
 | --- | --- | --- |
-| Simultaneous | Yes, by default | No. The setting holds, but the turns stay one at a time |
-| Dynamic | Yes, with `TURNPHASE_DYNAMIC` | Not tested |
+| Simultaneous | Yes, by default | Not with the setting. [The mod's data](turn-style-data.md#simultaneous-in-a-local-game) does it |
+| Dynamic | Yes, with `TURNPHASE_DYNAMIC` | Not with the setting. [The mod's data](turn-style-data.md#dynamic-in-a-local-game) does it |
 | One at a time | Yes, in two ways | Yes, always |
 
 ### Dynamic
@@ -49,7 +49,7 @@ Players 0, 1, and 2 were human, player 0 was you, and scripts played every seat.
 ### Simultaneous in a local game
 
 - **The setting has no effect.** `TURN_PHASE_TYPE` read `TURNPHASE_SIMULTANEOUS` in game, and each human's turn began only when the one before ended. `IsAnyMultiplayer()` was false.
-- **A stopped round is still possible there.** The turns are never active together, so [an AI's deal](../actions/diplomacy/local-game-wars.md#an-ais-deal-while-the-ais-play) works as before.
+- **A stopped round is still possible there.** [An AI's deal](../actions/diplomacy/local-game-wars.md#an-ais-deal-while-the-ais-play) works as before.
 
 ## Method
 
