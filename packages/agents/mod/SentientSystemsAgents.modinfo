@@ -15,6 +15,8 @@
 		<ImportFiles id="SentientSystemsAgents_FrontEnd">
 			<File>UI/Test.lua</File>
 			<File>UI/Test.xml</File>
+			<File>UI/SentientSystemsAgents_Lobby.lua</File>
+			<File>UI/SentientSystemsAgents_Lobby.xml</File>
 		</ImportFiles>
 	</FrontEndActions>
 	<InGameActions>
@@ -26,6 +28,8 @@
 		</AddUserInterfaces>
 	</InGameActions>
 	<Files>
+		<File>UI/SentientSystemsAgents_Lobby.lua</File>
+		<File>UI/SentientSystemsAgents_Lobby.xml</File>
 		<File>UI/SentientSystemsAgents_UI.lua</File>
 		<File>UI/SentientSystemsAgents_UI.xml</File>
 		<File>UI/Test.lua</File>

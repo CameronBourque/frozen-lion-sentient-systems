@@ -8,6 +8,8 @@ local entry
 local handlers
 local shutdown
 local sounds
+local loaded
+local opened
 
 local function Animation()
 	local animation = { plays = 0, progress = 0, reversing = false }
@@ -119,6 +121,8 @@ before_each(function()
 	handlers = {}
 	shutdown = nil
 	sounds = {}
+	loaded = {}
+	opened = {}
 	stack = {
 		children = { MenuOption("SinglePlayer", 1.5), MenuOption("Multiplayer", 2), MenuOption("Options", 2.5) },
 		sized = 0,
@@ -137,7 +141,13 @@ before_each(function()
 		self.sized = self.sized + 1
 	end
 
-	env.Mouse = { eMouseEnter = "enter" }
+	env.Mouse = { eMouseEnter = "enter", eLClick = "click" }
+	env.PopupPriority = { Current = "current" }
+	env.UIManager = {
+		QueuePopup = function(_, screen, priority)
+			opened[#opened + 1] = { screen = screen, priority = priority }
+		end,
+	}
 	env.UI = {
 		PlaySound = function(name)
 			sounds[#sounds + 1] = name
@@ -176,6 +186,11 @@ before_each(function()
 			}
 			parent.children[#parent.children + 1] = instance.Top
 		end,
+		LoadNewContext = function(_, name)
+			loaded[#loaded + 1] = name
+
+			return name .. " screen"
+		end,
 		SetShutdown = function(_, handler)
 			shutdown = handler
 		end,
@@ -203,6 +218,19 @@ describe("the main menu entry", function()
 		entry.Button.callbacks.enter()
 
 		assert.same({ "Main_Menu_Mouse_Over" }, sounds)
+	end)
+
+	it("opens the lobby, and loads it only once", function()
+		Game.run(env, "UI/Test.lua")
+		assert.same({}, loaded)
+
+		entry.Button.callbacks.click()
+		entry.Button.callbacks.click()
+
+		local lobby = { screen = "SentientSystemsAgents_Lobby screen", priority = "current" }
+
+		assert.same({ "SentientSystemsAgents_Lobby" }, loaded)
+		assert.same({ lobby, lobby }, opened)
 	end)
 
 	it("stops listening when the front end closes", function()

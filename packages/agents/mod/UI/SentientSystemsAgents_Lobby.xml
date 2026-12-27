@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Context Name="SentientSystemsAgents_Lobby" Style="FontNormal14">
+	<Box Style="ShellBGBox">
+		<Container Style="ShellWindowContainer" Anchor="C,B">
+			<Container Style="ShellHeaderContainer">
+				<Grid Style="ShellHeaderButtonGrid">
+					<GridButton ID="BackButton" Style="ShellButtonOrnateFlat" Anchor="R,C" Offset="1,0" String="LOC_MULTIPLAYER_BACK"/>
+				</Grid>
+				<Label Style="ShellHeader" Anchor="C,C" String="SENTIENT SYSTEMS"/>
+			</Container>
+			<Grid Style="SubContainer4" Size="parent-10,parent-100" Anchor="C,T" Color="7,28,50" Offset="0,55">
+				<Stack ID="SeatStack" Anchor="C,T" Offset="0,30" StackGrowth="Down" StackPadding="8"/>
+			</Grid>
+		</Container>
+	</Box>
+	<Instance Name="Seat">
+		<Box Size="600,44" Color="62,152,203,20">
+			<Label ID="Number" Style="ShellSubHeaderText" Anchor="L,C" Offset="20,0"/>
+			<Label ID="You" Style="ShellSubHeaderText" Anchor="R,C" Offset="20,0" String="You"/>
+			<PullDown ID="Player" Style="PullDownBlue" Anchor="R,C" Offset="20,0" Size="220,24"/>
+		</Box>
+	</Instance>
+</Context>

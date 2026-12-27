@@ -11,6 +11,7 @@ local LABEL_DELAY = 0.2
 
 local stack = ContextPtr:LookUpControl(MENU_STACK)
 local entry = {}
+local lobby
 
 -- As the game's own: docs/findings/lua/front-end/menu-entry.md#animation
 local function MoveFlag(flag)
@@ -59,9 +60,15 @@ local function PlaceMenuEntry()
 	end
 end
 
+local function OpenLobby()
+	lobby = lobby or ContextPtr:LoadNewContext("SentientSystemsAgents_Lobby")
+	UIManager:QueuePopup(lobby, PopupPriority.Current)
+end
+
 local function AddMenuEntry()
 	ContextPtr:BuildInstanceForControl("MenuEntry", entry, stack)
 	entry.FlagAnim:RegisterAnimCallback(MoveFlag)
+	entry.Button:RegisterCallback(Mouse.eLClick, OpenLobby)
 	entry.Button:RegisterCallback(Mouse.eMouseEnter, function()
 		UI.PlaySound("Main_Menu_Mouse_Over")
 	end)
