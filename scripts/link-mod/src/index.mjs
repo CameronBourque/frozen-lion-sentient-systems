@@ -5,7 +5,14 @@ import os from "node:os";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { findDocuments, REGISTRY_KEY, REGISTRY_VALUE } from "./documents.mjs";
-import { linkMod, unlinkMod } from "./link.mjs";
+import { linkMods, unlinkMods } from "./link.mjs";
+
+const packages = path.resolve(import.meta.dirname, "../../../packages");
+
+// Each name is the mod's folder in the game's Mods folder.
+const mods = [
+	{ name: "SentientSystemsCore", target: path.join(packages, "core/mod") },
+];
 
 // Junctions and the registry are Windows only.
 if (process.platform !== "win32") {
@@ -22,8 +29,6 @@ try {
 	process.exit(1);
 }
 
-const target = path.resolve(import.meta.dirname, "../../../packages/core/mod");
-
 const { documents, warnings } = findDocuments({
 	readRegistry: () => execFileSync("reg", ["query", REGISTRY_KEY, "/v", REGISTRY_VALUE], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }),
 	env: process.env,
@@ -32,7 +37,7 @@ const { documents, warnings } = findDocuments({
 
 for (const warning of warnings) console.warn(`Warning: ${warning}`);
 
-const { lines, exitCode } = remove ? unlinkMod({ documents }) : linkMod({ documents, target });
+const { lines, exitCode } = remove ? unlinkMods({ documents, mods }) : linkMods({ documents, mods });
 
 for (const line of lines) console.log(line);
 
