@@ -57,7 +57,7 @@ The `#` column sets the order, and a step's file has no number. A step is one pu
 | 27 | Choose the game mode | The turn styles, 10 turns beside two real agents, the game mode, and the risks | `docs: choose the game mode for you and several agents` | Done. See [game-mode.md](done/game-mode.md#choose-the-game-mode) |
 | 28 | Plan the build steps | How the **Agent** option is built, and the build steps for the chosen game mode | `docs: plan the build steps for the game mode` | Done. See [game-mode.md](done/game-mode.md#plan-the-build-steps) |
 | 29 | Tools for a second mod | A mod link and a Lua test loader that work for more than one mod | `test: run the Lua tests for a second mod` | Done. See [agent-players-mod.md](done/agent-players-mod.md#tools-for-a-second-mod) |
-| 30 | [Agent players mod](agent-players-mod.md) | The mod itself, and what two mods can share | `feat(agents): add the agent players mod` | |
+| 30 | Agent players mod | The mod itself, and what two mods can share | `feat(agents): add the agent players mod` | Done. See [agent-players-mod.md](done/agent-players-mod.md#agent-players-mod) |
 | 31 | [Lobby](lobby.md) | The **Sentient Systems** entry in the main menu, and a lobby with a row for each seat | `feat(agents): add a lobby to the main menu` | |
 | 32 | [Hosted game](hosted-game.md) | A private hosted game started from the lobby, and a message when the game refuses | `feat(agents): start a hosted game from the lobby` | |
 | 33 | [Agent option](agent-option.md) | The **Agent** option in each seat of the lobby, and the mark saved with the game | `feat(agents): add the Agent option to the lobby` | |

@@ -9,7 +9,9 @@ The rules for the list are in [architecture.md](../../design/architecture.md#pla
 1. **Core.** Make a new shared table when the UI script loads. Make `IsAgentPlayer` read the list in it, and count the human players when there is none.
 
    Add Lua tests for a listed player, a human who isn't on the list, no list, and a list left from an earlier game. Commit: `feat(core): pick agent players from a list`.
-2. **Agent players mod.** Give the UI script a `LoadOrder`, so it loads after core's. Set the list from the marks when it loads, and leave it out when no seat has a mark. Commit: `feat(agents): list the agents that the lobby marks`.
+2. **Agent players mod.** Give the UI script a `LoadOrder`, so it loads after core's. Say in the core mod's README that a changed `LoadOrder` needs a restart.
+
+   Set the list from the marks when it loads, and leave it out when no seat has a mark. Commit: `feat(agents): list the agents that the lobby marks`.
 3. **Popups.** Check that the popups and leader screens that the core mod closes for an agent player stay open for you. Commit: `test(core): cover popups for a human who isn't an agent`.
 
 ## Done when
