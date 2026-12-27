@@ -15,7 +15,7 @@ The executable, copied alone to an empty folder, read the 3 files. A test builds
 - Where the files live, their format, and the neutral personality are in [design/knowledge-files.md](../../../design/knowledge-files.md#file-layout).
 - How the prompt is built, and why the state goes in once per turn, are in [design/agents/prompt.md](../../../design/agents/prompt.md).
 - How the executable carries the files is in [design/distribution.md](../../../design/distribution.md), with the asset facts in [findings/build-tooling.md](../../../findings/build-tooling.md).
-- **Random** resolving to a personality when the game starts is in [design/agents/slot-type.md](../../../design/agents/slot-type.md).
+- **Random** resolving to a personality when the game starts is in [design/agents/slot-type/agent-option.md](../../../design/agents/slot-type/agent-option.md).
 
 ## Memory and decision records
 

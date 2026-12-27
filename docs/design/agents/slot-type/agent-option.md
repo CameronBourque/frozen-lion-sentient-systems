@@ -1,0 +1,26 @@
+# Agent option
+
+How you make a seat an agent in the lobby, and how the game remembers it. Part of the [agent slot type](README.md).
+
+You set **Agent** in a [lobby of the mod's own](../../../findings/lua/front-end/own-lobby.md), which a **Sentient Systems** entry in the main menu opens directly, until [**Online**](game-modes.md#online) adds a submenu. The agent players mod holds the menu entry and the lobby.
+
+- **Each seat but yours is a human, an agent, or an AI.** The engine's slot types are fixed enums, so **Agent** is a label over a human seat.
+- **The lobby marks each agent's seat.** The mark is a [player configuration value](../../../findings/lua/setup-screen/player-marks.md#what-we-know-now), written before the game starts, and it saves with the game.
+- **Each other person's seat gets a mark of its own.** A local game [loses its human seats](../../../findings/tuner/local-human-seats.md#what-we-know-now) on each load, and the marks say which to set again.
+- **Core doesn't read the marks.** The agent players mod turns them into the [player list](../../architecture.md#player-list).
+
+The agent players mod replaces `Test.lua`, an empty screen that the game always loads, and adds the menu entry [from there](../../../findings/lua/front-end/menu-entry.md#what-we-know-now). The game's `MainMenu.lua` stays as it is.
+
+Each **Agent** seat also gets a dropdown for personality and one for [sweat level](../sweat-level.md).
+
+The personality dropdown has a **Random** option. The game picks a personality for it when the game starts, and the pick saves with the game, so the agent keeps it for the whole game. The bridge always gets a named personality.
+
+## Decisions
+
+| Decision | Reason |
+| --- | --- |
+| **Agent** is a label over a human seat | The engine's slot types are fixed enums |
+| **Agent** is set in a lobby of the mod's own | Single player [has no player-type dropdown](../../../findings/lua/setup-screen/slot-options.md), and the lobby also sets the turn style and picks the kind of game |
+| The agent players mod holds the lobby, not core | The advisors mod doesn't need it |
+| The menu entry comes from a replaced `Test.lua`, not a replaced `MainMenu.lua` | A replaced `MainMenu.lua` [can't load the game's](../../../findings/lua/front-end/menu-entry.md#what-we-know-now), so it needs a full copy that a game update makes stale. When another mod replaces it too, only one copy runs |
+| **Random** resolves to a personality when the game starts, not in the bridge | A personality stays the same for the whole game, through bridge restarts and reloads, as a random leader does |

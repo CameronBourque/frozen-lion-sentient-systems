@@ -42,7 +42,7 @@ The other screens, such as a request, a promise, or a first meeting, are a new `
 
 `respondToSession` answers one with an option key, and a first meeting goes on through each of its statements. `endTurn` refuses while any session is open, even with `force`. The proposals section leaves out an old deal that stays in the incoming deal while the session holds another statement.
 
-The messages and the closing are for a human slot only. Phase 4 replaces them with what the [computer slot test](../../../design/agents/slot-type.md#computer-slot-test) finds a native AI gets.
+The messages and the closing are for a human slot only. Phase 4 replaces them with what the [computer slot test](../../../design/agents/slot-type/computer-slot-test.md) finds a native AI gets.
 
 - The sessions section and the messages are in [design/core/mod/state.md](../../../design/core/mod/state.md#decisions), and the reasons in [design/core/mod/actions/deals.md](../../../design/core/mod/actions/deals.md#respond-to-a-session) and [turn.md](../../../design/core/mod/actions/turn.md).
 - The calls are in [actions/diplomacy/sessions.md](../../../findings/actions/diplomacy/sessions.md), [actions/diplomacy/ai-requests.md](../../../findings/actions/diplomacy/ai-requests.md), [actions/diplomacy/first-meetings.md](../../../findings/actions/diplomacy/first-meetings.md), and [actions/end-turn-holds.md](../../../findings/actions/end-turn-holds.md#with-a-leader-screen-up).

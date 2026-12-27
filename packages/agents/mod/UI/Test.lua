@@ -1,4 +1,4 @@
--- Main menu entry and game start: docs/design/agents/slot-type.md
+-- Main menu entry and game start: docs/design/agents/slot-type/agent-option.md
 
 include("PlayerSetupLogic")
 

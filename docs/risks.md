@@ -20,7 +20,7 @@ What could go wrong, what it would cost, and the fallback. Open questions that a
   Backups: `Lua.log` as a [read-only channel](design/advisors.md#open-questions) for advisors, then a hook DLL. Tracked in: [tuner/multiplayer.md](findings/tuner/multiplayer.md#online).
 - **A DLL of our own breaks.** Impact: A game update can move the functions it hooks, a bug in it can crash the game, and another mod that replaces the gameplay DLL can take its place. Without it, an AI's deal to an agent [stops a local game's round](findings/actions/diplomacy/local-game-wars.md#an-ais-deal-while-the-ais-play) for good.
 
-  Fallback or mitigation: Only the backup kind of [**Local** game](design/agents/slot-type.md#local) needs the DLL. It checks each function's bytes in the game's file, and hooks nothing when they differ. It adds its hooks after another mod's, because [a hook on top of ours can stop the round](findings/dll/other-mods.md#hooks-on-the-same-functions).
+  Fallback or mitigation: Only the backup kind of [**Local** game](design/agents/slot-type/game-modes.md#local) needs the DLL. It checks each function's bytes in the game's file, and hooks nothing when they differ. It adds its hooks after another mod's, because [a hook on top of ours can stop the round](findings/dll/other-mods.md#hooks-on-the-same-functions).
 
   It [loads the DLL](findings/dll/chaining.md) that another mod named before ours. Under Civ6DllLoader, [our hooks run as a plugin](findings/dll/loader-plugin.md), unless another plugin hooks one of our functions first.
 

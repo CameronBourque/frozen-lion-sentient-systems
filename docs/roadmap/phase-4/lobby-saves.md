@@ -17,4 +17,4 @@ You save a game from the pause menu, exit to the main menu, and load it from the
 ## Record
 
 - [findings/tuner/shared-saves.md](../../findings/tuner/shared-saves.md): how the pause menu's save reaches the folder.
-- [design/agents/slot-type.md](../../design/agents/slot-type.md#saves): the folder and the load as built.
+- [design/agents/slot-type/game-modes.md](../../design/agents/slot-type/game-modes.md#saves): the folder and the load as built.

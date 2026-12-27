@@ -18,6 +18,6 @@ After a restart with the mod on, the main menu has a **Sentient Systems** entry 
 
 **Start Game** starts a private hosted game with those seats, where an agent's seat is a human seat. It needs a connection to the 2K account. With no connection, the button is gray.
 
-How the mod adds the lobby is in [slot-type.md](../../docs/design/agents/slot-type.md#agent-option).
+How the mod adds the lobby is in [agent-option.md](../../docs/design/agents/slot-type/agent-option.md).
 
 When a game loads with the mod on, `Lua.log` has the line `SentientSystemsAgents_UI loaded, version <version>`. The log's folder is in [local paths](../../docs/findings/README.md#local-paths).

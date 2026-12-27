@@ -38,7 +38,7 @@ Each of these is added once, and needs no tuning after it works.
 - The [check of the core range](../../design/versioning.md#runtime-checks): a message in the game that names the mod to update when core is outside a feature mod's range
 - Core and the agent players mod at `1.0.0` for that release, with the [footer](../../design/versioning.md#bump-rules) that asks for it, and the agent players mod's core range at `core >=1.0 <2`. First check the core API against what the [advisors mod](../phase-7/README.md) needs, because a break after it makes core `2.0.0`
 
-Design: [agents/slot-type.md](../../design/agents/slot-type.md), [agents/cover-and-spectator.md](../../design/agents/cover-and-spectator.md), [distribution.md](../../design/distribution.md), [versioning.md](../../design/versioning.md), [testing.md](../../design/testing.md#test-matrix).
+Design: [agents/slot-type/](../../design/agents/slot-type/README.md), [agents/cover-and-spectator.md](../../design/agents/cover-and-spectator.md), [distribution.md](../../design/distribution.md), [versioning.md](../../design/versioning.md), [testing.md](../../design/testing.md#test-matrix).
 
 ## Steps
 

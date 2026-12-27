@@ -22,4 +22,4 @@ A game starts with the leaders, the map, the size, the speed, and the difficulty
 
 ## Record
 
-- [design/agents/slot-type.md](../../design/agents/slot-type.md): what the lobby sets, and which of the game's screens it looks like.
+- [design/agents/slot-type/agent-option.md](../../design/agents/slot-type/agent-option.md): what the lobby sets, and which of the game's screens it looks like.

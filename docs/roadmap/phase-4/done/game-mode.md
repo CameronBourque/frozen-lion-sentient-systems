@@ -17,7 +17,7 @@ It chose human seats for the agents, in a hosted game when the 2K account is con
 
 Where the results live:
 
-- The game modes, turn styles, and saves are in [design/agents/slot-type.md](../../../design/agents/slot-type.md#game-modes).
+- The game modes, turn styles, and saves are in [design/agents/slot-type/game-modes.md](../../../design/agents/slot-type/game-modes.md).
 - The turn styles are in [findings/tuner/turn-styles.md](../../../findings/tuner/turn-styles.md) and [findings/tuner/turn-style-data.md](../../../findings/tuner/turn-style-data.md).
 - The turns beside two agents are in [findings/agent-runs/beside-you.md](../../../findings/agent-runs/beside-you.md).
 - The saves are in [findings/tuner/shared-saves.md](../../../findings/tuner/shared-saves.md) and [findings/tuner/autosaves.md](../../../findings/tuner/autosaves.md).
@@ -39,6 +39,6 @@ It chose how the **Agent** option is built, and rewrote the build steps for agen
 Where the results live:
 
 - The boundary, the player list, and held requests are in [design/architecture.md](../../../design/architecture.md#core-boundary).
-- The **Agent** option and the lobby are in [design/agents/slot-type.md](../../../design/agents/slot-type.md#agent-option).
+- The **Agent** option and the lobby are in [design/agents/slot-type/agent-option.md](../../../design/agents/slot-type/agent-option.md).
 - The checkpoints are in [design/memory.md](../../../design/memory.md#checkpoint-ids), and the DLL is in [design/agents/dll.md](../../../design/agents/dll.md).
 - The steps are in the [step table](../README.md#steps), and the release is in [design/versioning.md](../../../design/versioning.md#bump-rules).

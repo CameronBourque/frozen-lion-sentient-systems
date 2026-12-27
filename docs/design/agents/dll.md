@@ -1,6 +1,6 @@
 # Our DLL
 
-The DLL of the agent players mod, which a [local game](slot-type.md#local) needs. What a hook does, and how each one was found, is in the [DLL findings](../../findings/dll/README.md).
+The DLL of the agent players mod, which a [local game](slot-type/game-modes.md#local) needs. What a hook does, and how each one was found, is in the [DLL findings](../../findings/dll/README.md).
 
 ## What it does
 

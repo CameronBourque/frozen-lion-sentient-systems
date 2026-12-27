@@ -16,11 +16,11 @@ Some of those local game tests use a DLL of our own, for what Lua can't fix ther
 
 Then they test the turn styles, which you pick for each game, and a game beside two real agents.
 
-From those tests they chose the [game mode](../../design/agents/slot-type.md#game-modes): agents in human seats, in a lobby of the mod's own. The build steps make a hosted game work first, then the local game that takes over when hosting fails.
+From those tests they chose the [game mode](../../design/agents/slot-type/game-modes.md): agents in human seats, in a lobby of the mod's own. The build steps make a hosted game work first, then the local game that takes over when hosting fails.
 
 Next they build what the gate needs: two agents, then the reload. The steps that no other step needs come last.
 
-Design: [agents/slot-type.md](../../design/agents/slot-type.md), [agents/cover-and-spectator.md](../../design/agents/cover-and-spectator.md), [agents/dll.md](../../design/agents/dll.md), [memory.md](../../design/memory.md#checkpoint-ids), [agents/prompt.md](../../design/agents/prompt.md#across-turns), [core/bridge/logs.md](../../design/core/bridge/logs.md).
+Design: [agents/slot-type/](../../design/agents/slot-type/README.md), [agents/cover-and-spectator.md](../../design/agents/cover-and-spectator.md), [agents/dll.md](../../design/agents/dll.md), [memory.md](../../design/memory.md#checkpoint-ids), [agents/prompt.md](../../design/agents/prompt.md#across-turns), [core/bridge/logs.md](../../design/core/bridge/logs.md).
 
 ## Steps
 

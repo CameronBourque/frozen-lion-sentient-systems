@@ -16,7 +16,7 @@ It found one way to hold back the native AI for a computer player in a single-pl
 Where the results live:
 
 - The way, the failed candidates, and the open questions are in [findings/lua/computer-slots/hold-back.md](../../../findings/lua/computer-slots/hold-back.md).
-- The answer to question 1 of the computer slot test is in [design/agents/slot-type.md](../../../design/agents/slot-type.md#computer-slot-test).
+- The answer to question 1 of the computer slot test is in [design/agents/slot-type/computer-slot-test.md](../../../design/agents/slot-type/computer-slot-test.md).
 
 ## Requests for another player
 
@@ -31,7 +31,7 @@ It found that the core mod's requests act for a held-back player only during its
 Where the results live:
 
 - The results and the list of what assumes the local player are in [findings/lua/computer-slots/requests.md](../../../findings/lua/computer-slots/requests.md).
-- The answer to question 2 of the computer slot test is in [design/agents/slot-type.md](../../../design/agents/slot-type.md#computer-slot-test).
+- The answer to question 2 of the computer slot test is in [design/agents/slot-type/computer-slot-test.md](../../../design/agents/slot-type/computer-slot-test.md).
 
 ## Computer slot turns
 
@@ -47,7 +47,7 @@ It found that a held-back player's turn comes in ID order, as its own turn, and 
 Where the results live:
 
 - The timings, the long hold, and the check on player 0 are in [findings/lua/computer-slots/turns.md](../../../findings/lua/computer-slots/turns.md).
-- The answer to question 3 of the computer slot test is in [design/agents/slot-type.md](../../../design/agents/slot-type.md#computer-slot-test).
+- The answer to question 3 of the computer slot test is in [design/agents/slot-type/computer-slot-test.md](../../../design/agents/slot-type/computer-slot-test.md).
 - What the turn signal needs for a computer slot is in [design/agents/turn-loop/turn-signal.md](../../../design/agents/turn-loop/turn-signal.md).
 
 ## Computer slot diplomacy
@@ -67,7 +67,7 @@ Where the results live:
 - The sessions and agreements between two AIs are in [findings/actions/diplomacy/between-ais.md](../../../findings/actions/diplomacy/between-ais.md).
 - How a request reaches a held-back player, and the sessions that ended with no statement, are in [findings/actions/diplomacy/computer-slot-requests.md](../../../findings/actions/diplomacy/computer-slot-requests.md).
 - The freeze and the flag errors are in [findings/lua/computer-slots/hold-back.md](../../../findings/lua/computer-slots/hold-back.md).
-- The answer to question 5 of the computer slot test is in [design/agents/slot-type.md](../../../design/agents/slot-type.md#computer-slot-test), and the diplomacy section's decision is in [design/core/mod/state.md](../../../design/core/mod/state.md).
+- The answer to question 5 of the computer slot test is in [design/agents/slot-type/computer-slot-test.md](../../../design/agents/slot-type/computer-slot-test.md), and the diplomacy section's decision is in [design/core/mod/state.md](../../../design/core/mod/state.md).
 - The diplomacy findings moved into [findings/actions/diplomacy/](../../../findings/actions/diplomacy/README.md).
 
 ## Deals between held-back players
@@ -86,7 +86,7 @@ Where the results live:
 - The deals and their open questions are in [findings/actions/diplomacy/between-held-back-players.md](../../../findings/actions/diplomacy/between-held-back-players.md).
 - The leader screen's turn flag is in [findings/lua/computer-slots/turns.md](../../../findings/lua/computer-slots/turns.md#what-we-know-now).
 - The freezes and the crash are in [findings/lua/computer-slots/hold-back.md](../../../findings/lua/computer-slots/hold-back.md#results).
-- The answer to question 6 of the computer slot test is in [design/agents/slot-type.md](../../../design/agents/slot-type.md#computer-slot-test).
+- The answer to question 6 of the computer slot test is in [design/agents/slot-type/computer-slot-test.md](../../../design/agents/slot-type/computer-slot-test.md).
 
 ## Two people in single player
 
@@ -102,5 +102,5 @@ Where the results live:
 
 - The view and the deals are in [findings/lua/computer-slots/second-person.md](../../../findings/lua/computer-slots/second-person.md).
 - The stalls are in [findings/lua/computer-slots/switch-stalls.md](../../../findings/lua/computer-slots/switch-stalls.md), and question 3 of [hold-back.md](../../../findings/lua/computer-slots/hold-back.md#questions) links them.
-- The answer to question 7 of the computer slot test is in [design/agents/slot-type.md](../../../design/agents/slot-type.md#computer-slot-test), and what the cover card must hide is in [design/agents/cover-and-spectator.md](../../../design/agents/cover-and-spectator.md#cover-card).
+- The answer to question 7 of the computer slot test is in [design/agents/slot-type/computer-slot-test.md](../../../design/agents/slot-type/computer-slot-test.md), and what the cover card must hide is in [design/agents/cover-and-spectator.md](../../../design/agents/cover-and-spectator.md#cover-card).
 - The stall risk is in [risks.md](../../../risks.md).

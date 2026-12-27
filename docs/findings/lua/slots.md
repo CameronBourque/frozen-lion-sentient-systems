@@ -2,7 +2,7 @@
 
 Status: open. Which slots are human before and after a single-player host, an all-computer host, and a short autoplay are confirmed in a running game on Windows. So is a host with marked agent slots, across one reload.
 
-How a single-player game hosted from the `MainMenu` state picks its human player, and whether every civ can be a computer. The setup calls are in [front-end/game-setup.md](front-end/game-setup.md). The design that needs this is the [computer slot test](../../design/agents/slot-type.md#computer-slot-test).
+How a single-player game hosted from the `MainMenu` state picks its human player, and whether every civ can be a computer. The setup calls are in [front-end/game-setup.md](front-end/game-setup.md). The design that needs this is the [computer slot test](../../design/agents/slot-type/computer-slot-test.md).
 
 ## Questions
 

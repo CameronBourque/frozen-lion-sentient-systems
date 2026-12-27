@@ -2,7 +2,7 @@
 
 Status: confirmed. In two running games with Gathering Storm, AIs made deals and declared friendship with each other with no session and no statement that a Lua state could find.
 
-Whether two AIs open diplomacy sessions with each other, and what a Lua state can see of them. This is question 5 of the [computer slot test](../../../design/agents/slot-type.md#computer-slot-test). How a session is read and answered is in [sessions.md](sessions.md).
+Whether two AIs open diplomacy sessions with each other, and what a Lua state can see of them. This is question 5 of the [computer slot test](../../../design/agents/slot-type/computer-slot-test.md). How a session is read and answered is in [sessions.md](sessions.md).
 
 ## Questions
 

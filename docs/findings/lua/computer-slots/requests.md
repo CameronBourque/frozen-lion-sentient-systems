@@ -2,7 +2,7 @@
 
 Status: open. The core mod's unit, city, and empire requests acted for a held-back player during its turn, and not during player 0's turn, in a running game on Windows. The list of what assumes the local player comes from reading the core mod and the bridge.
 
-Which of the core mod's requests act for a computer player whose native AI is held back, such as an agent in a computer slot. This is question 2 of the [computer slot test](../../../design/agents/slot-type.md#computer-slot-test). Part of [computer slots](README.md).
+Which of the core mod's requests act for a computer player whose native AI is held back, such as an agent in a computer slot. This is question 2 of the [computer slot test](../../../design/agents/slot-type/computer-slot-test.md). Part of [computer slots](README.md).
 
 During its turn, the held-back player is the local player, as [hold-back.md](hold-back.md#what-we-know-now) describes.
 

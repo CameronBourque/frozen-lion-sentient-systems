@@ -49,7 +49,7 @@ It added the **Sentient Systems** entry to the main menu, and the lobby that the
 
 Where the results live:
 
-- How the mod adds the entry is in [design/agents/slot-type.md](../../../design/agents/slot-type.md#agent-option).
+- How the mod adds the entry is in [design/agents/slot-type/agent-option.md](../../../design/agents/slot-type/agent-option.md).
 - How the game's own entries are built and move is in [findings/lua/front-end/menu-entry.md](../../../findings/lua/front-end/menu-entry.md#what-we-know-now).
 - What the lobby does so far is in [packages/agents/README.md](../../../../packages/agents/README.md).
 
@@ -66,7 +66,7 @@ It added **Start Game** to the lobby, which starts a private hosted game with th
 
 Where the results live:
 
-- How **Start Game** works is in [packages/agents/README.md](../../../../packages/agents/README.md#install-for-testing), and the kinds of game are in [design/agents/slot-type.md](../../../design/agents/slot-type.md#local).
+- How **Start Game** works is in [packages/agents/README.md](../../../../packages/agents/README.md#install-for-testing), and the kinds of game are in [design/agents/slot-type/game-modes.md](../../../design/agents/slot-type/game-modes.md#local).
 - Why the "joining" screen stays up is in [findings/lua/front-end/joining-screen.md](../../../findings/lua/front-end/joining-screen.md#what-we-know-now).
 - When the game can host is in [findings/lua/front-end/own-lobby.md](../../../findings/lua/front-end/own-lobby.md#what-we-know-now).
 - Why the code that hosts a game is in `Test.lua` is in [findings/lua/front-end/mod-lua.md](../../../findings/lua/front-end/mod-lua.md#what-we-know-now).

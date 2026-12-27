@@ -2,7 +2,7 @@
 
 Choose simultaneous, dynamic, or one at a time in the lobby. Part of [phase 4](README.md).
 
-The design is in [slot-type.md](../../design/agents/slot-type.md#turn-styles), and the data that sets a style is in [turn-style-data.md](../../findings/tuner/turn-style-data.md#method).
+The design is in [game-modes.md](../../design/agents/slot-type/game-modes.md#turn-styles), and the data that sets a style is in [turn-style-data.md](../../findings/tuner/turn-style-data.md#method).
 
 ## Tasks
 
@@ -15,4 +15,4 @@ A hosted game starts in each style, and keeps it after a load. With two people, 
 
 ## Record
 
-- [design/agents/slot-type.md](../../design/agents/slot-type.md#turn-styles): the setting's name, and the styles as built.
+- [design/agents/slot-type/game-modes.md](../../design/agents/slot-type/game-modes.md#turn-styles): the setting's name, and the styles as built.
