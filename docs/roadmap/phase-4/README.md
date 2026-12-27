@@ -55,7 +55,7 @@ The `#` column sets the order, and a step's file has no number. A step is one pu
 | 25 | DLL compatibility test | Our DLL beside other mods that load a DLL | `docs: test our DLL beside other DLL mods` | Done. See [dll.md](done/dll.md#dll-compatibility-test) |
 | 26 | Long local game | The agents' turn ends late in a local game, and your screen | `docs: test a long local game` | Done. See [local-game.md](done/local-game.md#long-local-game) |
 | 27 | Choose the game mode | The turn styles, 10 turns beside two real agents, the game mode, and the risks | `docs: choose the game mode for you and several agents` | Done. See [game-mode.md](done/game-mode.md#choose-the-game-mode) |
-| 28 | [Plan the build steps](plan-build-steps.md) | How the **Agent** option is built, and the build steps for the chosen game mode | `docs: plan the build steps for the game mode` | |
+| 28 | Plan the build steps | How the **Agent** option is built, and the build steps for the chosen game mode | `docs: plan the build steps for the game mode` | Done. See [game-mode.md](done/game-mode.md#plan-the-build-steps) |
 | 29 | [Agent players mod](agent-players-mod.md) | The mod itself, the tools for a second mod, and what two mods can share | `feat(agents): add the agent players mod` | |
 | 30 | [Lobby](lobby.md) | The **Sentient Systems** entry in the main menu, and a lobby with a row for each seat | `feat(agents): add a lobby to the main menu` | |
 | 31 | [Hosted game](hosted-game.md) | A private hosted game started from the lobby, and a message when the game refuses | `feat(agents): start a hosted game from the lobby` | |
