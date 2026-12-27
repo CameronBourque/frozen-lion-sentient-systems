@@ -12,7 +12,7 @@ The native AI was held back the way [hold-back.md](hold-back.md#what-we-know-now
 
 ## What we know now
 
-- **No call moves the human player alone.** `PlayerManager` has two setters, `SetLocalPlayerAndObserver` and `SetLocalObserverTo`, and only in `GameCore_Tuner`. In `SentientSystemsCore_UI` it has neither. Confirmed, 2026-12-22.
+- **No call moves the human player alone.** `PlayerManager` has two setters, `SetLocalPlayerAndObserver` and `SetLocalObserverTo`, in `GameCore_Tuner`. In `SentientSystemsCore_UI` it has neither. Confirmed, 2026-12-22. The first also works [from a gameplay script](../../agent-runs/beside-you.md#what-we-know-now).
 - **Two calls keep the view.** `SetLocalPlayerAndObserver(id)`, then `SetLocalObserverTo(0)`, make that player the human player and leave the view with player 0. Confirmed, 2026-12-22:
   - In `GameCore_Tuner`, `Game.GetLocalPlayer()` was the held-back player and `Game.GetLocalObserver()` was 0, still so 5 s after the switch.
   - The fog of war, the unit flags on the map, and the minimap were player 0's.
