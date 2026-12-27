@@ -6,8 +6,7 @@ How a load menu of the mod can show all its games, load each as either kind, and
 
 ## Questions
 
-1. Can the mod tell an online game's autosave from a local one's? The game writes its autosaves to its own folders, and no field of a save was found that the mod can set.
-2. Does a save of a game that a second person joined load as a local game? Nobody has joined one.
+1. Does a save of a game that a second person joined load as a local game? Nobody has joined one.
 
 ## What we know now
 
@@ -24,7 +23,7 @@ Confirmed on Windows with Civ VI 1.0.12.74, DirectX 11, on 2026-12-27:
 - **`Network.SaveGame` takes a path.** With `Path` set to a file in `Saves/Sentient Systems/Local/`, the game made the folder and saved there.
 - **A query takes a folder.** The fifth argument of `UI.QuerySaveGameList` is the path to list.
 - **In such a folder, the type doesn't matter.** Queries for single-player and multiplayer saves both returned the same file. The `Type` of an entry is the type that the query asked for.
-- **Two folders can keep online and local games apart.** Each menu lists its own.
+- **Two folders can keep online and local games apart.** Each menu lists its own. The mod's own autosaves can go there too, as [autosaves.md](autosaves.md) shows.
 - **The query also returned a quicksave from another folder.** It asked for quicksaves, and the entry's `Path` shows the other folder.
 
 ### One file, either kind
