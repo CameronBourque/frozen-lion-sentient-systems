@@ -1,12 +1,12 @@
 # Mod Lua in the front end
 
-Status: open. A replaced front-end screen that loads, a main menu button that opens a screen of the mod's own, a mod's front-end UI context that doesn't load, and a print on the exit to the main menu are confirmed in a running game on Windows.
+Status: confirmed. A replaced front-end screen that loads, a main menu button that opens a screen of the mod's own, a mod's front-end UI context that doesn't load, and a print on the exit to the main menu are confirmed in a running game on Windows.
 
 Whether a mod can run Lua in the front end, and what the bridge sees when a game exits to the main menu. See the [front-end findings](README.md).
 
 ## Questions
 
-1. When two mods replace `MainMenu.lua`, which copy wins, and can ours keep the other mod's changes?
+None open.
 
 ## What we know now
 
@@ -27,7 +27,7 @@ Whether a mod can run Lua in the front end, and what the bridge sees when a game
 - **An edit to the replaced file reloads it.** `MainMenu.lua` ran again with the edit while the main menu was open, with no restart. Confirmed, 2026-12-22.
 
   Close the mod's screen before the edit. With the screen open, the reload removed it and left the main menu hidden. `UIManager:DequeuePopup(ContextPtr)`, then `UIManager:QueuePopup(ContextPtr, PopupPriority.Low)`, in `MainMenu` brought the menu back.
-- **Another mod can replace the same file.** The Workshop mod in item 2357532056 imports its own `ui/mainmenu.lua` in `<FrontEndActions>` too. Which copy wins when both are on is not tested. From mod files, 2026-12-21.
+- **Another mod can replace the same file.** The Workshop mod in item 2357532056 imports its own `ui/mainmenu.lua` in `<FrontEndActions>` too. Which copy wins, and how a mod adds an entry with no replaced `MainMenu.lua`, is in [menu-entry.md](menu-entry.md).
 - **No front-end hook loads extra files.** In `<game>\Base\Assets\UI\`, the files that call `include("Name_", true)` to load the files that match a prefix are all in-game screens. None is in `FrontEnd\`. From game files, 2026-11-29.
 - **Front-end actions in other mods.** The game's own `.modinfo` files use `UpdateDatabase`, `UpdateText`, `UpdateIcons`, `UpdateArt`, `UpdateColors`, `AddMap`, and `ImportFiles` in `<FrontEndActions>`, and import no Lua.
 

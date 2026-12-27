@@ -144,6 +144,10 @@ describe("Game.addMod", function()
 		assert.equal("[SENTIENTSYSTEMS] second", env.SECOND_MOD_TAG)
 	end)
 
+	it("leaves out an imported file that isn't Lua", function()
+		assert.same({}, Game.new().include("SecondMod_Screen"))
+	end)
+
 	it("still finds core's files", function()
 		assert.equal(1, #Game.new().include("SentientSystemsCore_Common"))
 	end)

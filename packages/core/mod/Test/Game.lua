@@ -79,7 +79,11 @@ function Game.addMod(modinfo)
 	local lists = Game.fileLists(modinfo)
 
 	for _, path in ipairs(lists.imports) do
-		AddUnique(imports, path:match("([^/]+)%.lua$"), path)
+		local name = path:match("([^/]+)%.lua$")
+
+		if name then
+			AddUnique(imports, name, path)
+		end
 	end
 
 	for _, path in ipairs(lists.files) do
