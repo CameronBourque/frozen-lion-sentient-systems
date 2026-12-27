@@ -25,10 +25,14 @@ Confirmed on Windows, 2026-12-22:
 - **That screen waits for an event that didn't come.** `JoiningRoom.lua` moves on after `Events.MultiplayerJoinGameComplete`. `Lua.log` had no print from its handler in either game.
 - **That screen handles a failed join only while it shows.** Its handlers for `MultiplayerJoinRoomFailed` and `MultiplayerGameAbandoned` show the error, leave the session, and close the screen. They do nothing while it is hidden. From game files.
 - **The lobby can hide the "joining" screen.** A handler for `LuaEvents.JoiningRoom_Showing` closed it with `UIManager:DequeuePopup`. No "joining" screen was seen, and the map loaded. Left alone, the screen showed until the map loaded.
+
+  Hiding it can also reset the game to single player and crash it, as [joining-screen.md](joining-screen.md#what-we-know-now) shows.
 - **A refused host is silent.** With Civ VI started offline, `Network.HostGame` returned with `Network.IsInSession()` false. No join event fired, and the "joining" screen never opened. `Events.FinishedGameplayContentConfigure` still fired, with `Success` true.
 - **The lobby can report it.** It checked `Network.IsInSession()` after the host call and showed a message with `LuaEvents.MultiplayerPopup`. The message closed to the lobby, and the lobby closed to the main menu.
 - **The menu button can open a submenu.** A **Sentient Systems** entry with a `submenu` table and `ToggleOption` opened **Local** and **Online**, as the game's **Multiplayer** entry does.
 - **An entry can gray out when there is no connection.** The `buttonState` function of **Online** disabled it when `Network.IsInternetLobbyServiceAvailable()` was false. `[ICON_CheckFail]` in its label draws the game's red X.
+- **The check stays false after a start in offline mode.** With Civ VI started while Steam was in offline mode, the lobby's **Start Game** was gray. It stayed gray after Steam went online with Civ VI still open. After a restart of Civ VI, it was on and started a game. Confirmed, 2026-12-27.
+- **Steam leaves Civ VI open when it changes mode.** It did so when it left offline mode. Confirmed, 2026-12-27.
 - **Local starts a single-player game.** It hosted with `SERVER_TYPE_NONE`, with Civ VI started offline. The loading screen waited for its button, and no "joining" screen opened. How the seats become human is in [local-human-seats.md](../../tuner/local-human-seats.md).
 - **A join that fails after the host is not seen.** No test caused `MultiplayerJoinRoomFailed` or `MultiplayerGameAbandoned`.
 - **The lobby opens again after a game.** The host code has to be in a file that replaces one of the game's, such as `MainMenu.lua`, as [mod-lua.md](mod-lua.md#what-we-know-now) explains.
@@ -93,4 +97,4 @@ Loads, with you in seat 0 and agents in seats 1 and 2:
 | Online, turn 1 | The lobby, Online | Yes | Human, from the save |
 | Local, turn 3 | The main menu, after a canceled online load | No | Human, set by the script |
 
-Date checked: running game on Windows, and the game files, on 2026-12-22.
+Date checked: running game on Windows on 2026-12-22 and 2026-12-27, and the game files on 2026-12-22.

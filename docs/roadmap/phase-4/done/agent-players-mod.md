@@ -44,7 +44,7 @@ It added the **Sentient Systems** entry to the main menu, and the lobby that the
 
 - **Menu entry.** It comes after **Multiplayer** and moves like the game's own entries. It returned to its place after a game and an exit.
 - **Lobby.** It has six seats, as many as the game's default map size has players. The first is yours, and each other seat is a human or an AI. It opened, changed a seat, and closed after a start of the game and after an exit from a game.
-- **Not kept.** The choices stay when the lobby opens again, but not after a game or a restart. Nothing reads them until the [hosted game](../hosted-game.md) step.
+- **Not kept.** The choices stay when the lobby opens again, but not after a game or a restart. The [hosted game](#hosted-game) step reads them.
 - **Not tested.** The game's own menu entries other than **Game Options**, with the lobby in place.
 
 Where the results live:
@@ -52,3 +52,22 @@ Where the results live:
 - How the mod adds the entry is in [design/agents/slot-type.md](../../../design/agents/slot-type.md#agent-option).
 - How the game's own entries are built and move is in [findings/lua/front-end/menu-entry.md](../../../findings/lua/front-end/menu-entry.md#what-we-know-now).
 - What the lobby does so far is in [packages/agents/README.md](../../../../packages/agents/README.md).
+
+## Hosted game
+
+Pull request: feat(agents): start a hosted game from the lobby.
+
+It added **Start Game** to the lobby, which starts a private hosted game with the seats you pick.
+
+- **Start.** Two games in a row, with an exit between them, reached turn 1 with one click each and with the tuner open. In the second, the two human seats were human, and the four AI seats were AI.
+- **The "joining" screen.** It stays up until the map loads. The step first planned to hide it, but hiding it reset the game to single player in the middle of the launch, and crashed it twice.
+- **No connection.** **Start Game** is gray, with a tooltip that says what to do. After a start of Civ VI in offline mode, it stayed gray until a restart online, so a refused host needs no message.
+- **Not tested.** A connection that drops while the lobby is open.
+
+Where the results live:
+
+- How **Start Game** works is in [packages/agents/README.md](../../../../packages/agents/README.md#install-for-testing), and the kinds of game are in [design/agents/slot-type.md](../../../design/agents/slot-type.md#local).
+- Why the "joining" screen stays up is in [findings/lua/front-end/joining-screen.md](../../../findings/lua/front-end/joining-screen.md#what-we-know-now).
+- When the game can host is in [findings/lua/front-end/own-lobby.md](../../../findings/lua/front-end/own-lobby.md#what-we-know-now).
+- Why the code that hosts a game is in `Test.lua` is in [findings/lua/front-end/mod-lua.md](../../../findings/lua/front-end/mod-lua.md#what-we-know-now).
+- A way to add the menu entry without `Test.lua` is in [tech-debt/main-menu-script.md](../../../tech-debt/main-menu-script.md).

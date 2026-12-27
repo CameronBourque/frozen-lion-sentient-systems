@@ -25,7 +25,7 @@ Confirmed on Windows, Civ VI 1.0.12.74, 2026-12-27, unless a line says otherwise
 
   `OnShow` in `MainMenu.lua` calls `LuaEvents.UpdateFiraxisLiveState()` after it builds them. A handler that called `AddChildAtIndex(button, 2)` there kept the button after **Multiplayer**. The index starts at 0.
 - **The button opens a screen of the mod's own.** Its callback calls `ContextPtr:LoadNewContext` once, then `UIManager:QueuePopup`. A click opened the screen, and Esc and its **Close** button each closed it.
-- **The `Test` state can host a game.** After `include("PlayerSetupLogic")`, the calls in [game-setup.md](game-setup.md#what-we-know-now) and `Network.HostGame` with `SERVER_TYPE_NONE` started a game, which reached turn 1. An online host from this state was not tested.
+- **The `Test` state can host a game.** After `include("PlayerSetupLogic")`, the calls in [game-setup.md](game-setup.md#what-we-know-now) and `Network.HostGame` with `SERVER_TYPE_NONE` started a game, which reached turn 1. It can host an online game too, as [joining-screen.md](joining-screen.md#what-we-know-now) shows.
 - **It all works again after a game.** After an exit to the main menu, `Test.lua` ran again, added the button, and opened the screen.
 - **It works beside a mod that replaces the main menu.** With the Workshop mod in item 2357532056 on, the menu showed that mod's version label and the button.
 - **An edit to `Test.lua` adds a second button.** The file runs again with the main menu open, and the first button stays until the next restart or exit from a game.

@@ -5,8 +5,11 @@ local STACK = "/FrontEnd/MainMenu/MainMenuOptionStack"
 local env
 local stack
 local entry
-local handlers
+local events
 local shutdown
+local calls
+local refused
+local inSession
 local sounds
 local loaded
 local opened
@@ -88,10 +91,102 @@ local function RemoveEntry()
 	end
 end
 
-local function FireShow()
-	for _, handler in ipairs(handlers) do
-		handler()
+local function Event(name)
+	local handlers = {}
+
+	events[name] = handlers
+
+	return {
+		Add = function(handler)
+			handlers[#handlers + 1] = handler
+		end,
+		Remove = function(handler)
+			for i, added in ipairs(handlers) do
+				if added == handler then
+					table.remove(handlers, i)
+				end
+			end
+		end,
+	}
+end
+
+local function Fire(name, argument)
+	for _, handler in ipairs(events[name]) do
+		handler(argument)
 	end
+end
+
+local function FireShow()
+	Fire("UpdateFiraxisLiveState")
+end
+
+local function CountHandlers()
+	local count = 0
+
+	for _, handlers in pairs(events) do
+		count = count + #handlers
+	end
+
+	return count
+end
+
+local function AddCall(name)
+	return function(...)
+		calls[#calls + 1] = { name, ... }
+	end
+end
+
+local function CountCalls(name)
+	local count = 0
+
+	for _, call in ipairs(calls) do
+		if call[1] == name then
+			count = count + 1
+		end
+	end
+
+	return count
+end
+
+-- What the start of a game reads and calls.
+local function AddGameSetup()
+	env.GameModeTypes = { INTERNET = "internet" }
+	env.ServerType = { SERVER_TYPE_STEAM = "steam" }
+	env.SlotStatus = { SS_TAKEN = "taken", SS_COMPUTER = "computer" }
+	env.DB = {
+		MakeHash = function(name)
+			return "hash of " .. name
+		end,
+	}
+	env.GameConfiguration = { SetToDefaults = AddCall("SetToDefaults"), SetValue = AddCall("SetValue") }
+	env.MapConfiguration = { SetValue = AddCall("SetMapValue") }
+	env.PlayerConfigurations = {}
+
+	for id = 0, 5 do
+		env.PlayerConfigurations[id] = {
+			SetSlotStatus = function(_, status)
+				calls[#calls + 1] = { "SetSlotStatus", id, status }
+			end,
+		}
+	end
+
+	for _, name in ipairs({
+		"BuildHeadlessGameSetup", "RebuildPlayerParameters", "GameSetup_RefreshParameters", "ReleasePlayerParameters",
+		"HideGameSetup",
+	}) do
+		env[name] = AddCall(name)
+	end
+
+	env.Network = {
+		IsInSession = function()
+			return inSession
+		end,
+		HostGame = function(serverType)
+			calls[#calls + 1] = { "HostGame", serverType }
+			inSession = not refused
+		end,
+		LaunchGame = AddCall("LaunchGame"),
+	}
 end
 
 -- The game moves its own entries to the end, then fires the event.
@@ -118,7 +213,10 @@ end)
 before_each(function()
 	env = Game.new()
 	entry = nil
-	handlers = {}
+	events = {}
+	calls = {}
+	refused = false
+	inSession = false
 	shutdown = nil
 	sounds = {}
 	loaded = {}
@@ -154,19 +252,11 @@ before_each(function()
 		end,
 	}
 	env.LuaEvents = {
-		UpdateFiraxisLiveState = {
-			Add = function(handler)
-				handlers[#handlers + 1] = handler
-			end,
-			Remove = function(handler)
-				for i, added in ipairs(handlers) do
-					if added == handler then
-						table.remove(handlers, i)
-					end
-				end
-			end,
-		},
+		UpdateFiraxisLiveState = Event("UpdateFiraxisLiveState"),
+		SentientSystemsAgents_StartGame = Event("StartGame"),
 	}
+	env.Events = { FinishedGameplayContentConfigure = Event("Configured") }
+	AddGameSetup()
 	env.ContextPtr = {
 		LookUpControl = function(_, path)
 			return path == STACK and stack or nil
@@ -235,9 +325,11 @@ describe("the main menu entry", function()
 
 	it("stops listening when the front end closes", function()
 		Game.run(env, "UI/Test.lua")
+		assert.equal(3, CountHandlers())
+
 		shutdown()
 
-		assert.same({}, handlers)
+		assert.equal(0, CountHandlers())
 	end)
 
 	it("prints a warning and adds nothing when the menu has no list of entries", function()
@@ -246,7 +338,7 @@ describe("the main menu entry", function()
 		Game.run(env, "UI/Test.lua")
 
 		assert.same({ "SentientSystemsAgents found no main menu to add its entry to" }, env.printed)
-		assert.same({}, handlers)
+		assert.equal(0, CountHandlers())
 	end)
 end)
 
@@ -307,5 +399,91 @@ describe("the main menu entry's animation", function()
 
 		assert.is_true(flag.stopped)
 		assert.equal(0.2, flag.progress)
+	end)
+end)
+
+describe("a game started from the lobby", function()
+	local SEATS = { "Human", "Human", "AI", "AI", "AI", "AI" }
+
+	before_each(function()
+		Game.run(env, "UI/Test.lua")
+	end)
+
+	it("is a private hosted game with no turn timer, on a map for the lobby's seats", function()
+		Fire("StartGame", SEATS)
+
+		assert.same({
+			{ "SetToDefaults", "internet" },
+			{ "SetValue", "RULESET" },
+			{ "SetValue", "PRIVATE_GAME", true },
+			{ "SetValue", "TURN_TIMER_TYPE", "hash of TURNTIMER_NONE" },
+			{ "SetMapValue", "MAP_SIZE", "hash of MAPSIZE_SMALL" },
+			{ "BuildHeadlessGameSetup" },
+			{ "RebuildPlayerParameters", true },
+			{ "GameSetup_RefreshParameters" },
+			{ "ReleasePlayerParameters" },
+			{ "HideGameSetup" },
+			{ "SetSlotStatus", 0, "taken" },
+			{ "SetSlotStatus", 1, "taken" },
+			{ "SetSlotStatus", 2, "computer" },
+			{ "SetSlotStatus", 3, "computer" },
+			{ "SetSlotStatus", 4, "computer" },
+			{ "SetSlotStatus", 5, "computer" },
+			{ "HostGame", "steam" },
+		}, calls)
+	end)
+
+	it("launches once, when the game is configured", function()
+		Fire("StartGame", SEATS)
+		assert.equal(0, CountCalls("LaunchGame"))
+
+		Fire("Configured", { Success = true })
+		Fire("Configured", { Success = true })
+
+		assert.equal(1, CountCalls("LaunchGame"))
+	end)
+
+	it("doesn't launch when the configuration failed", function()
+		Fire("StartGame", SEATS)
+		Fire("Configured", { Success = false })
+
+		assert.equal(0, CountCalls("LaunchGame"))
+	end)
+
+	it("doesn't launch after the session ended", function()
+		Fire("StartGame", SEATS)
+		inSession = false
+		Fire("Configured", { Success = true })
+
+		assert.equal(0, CountCalls("LaunchGame"))
+	end)
+
+	it("hosts only once for a double click", function()
+		Fire("StartGame", SEATS)
+		Fire("StartGame", SEATS)
+
+		assert.equal(1, CountCalls("HostGame"))
+	end)
+
+	it("doesn't launch a game that the lobby didn't start", function()
+		inSession = true
+		Fire("Configured", { Success = true })
+
+		assert.same({}, calls)
+	end)
+
+	it("doesn't launch another game after a refused host, and can start again", function()
+		refused = true
+		Fire("StartGame", SEATS)
+		inSession = true
+		Fire("Configured", { Success = true })
+		assert.equal(0, CountCalls("LaunchGame"))
+
+		refused = false
+		inSession = false
+		Fire("StartGame", SEATS)
+		Fire("Configured", { Success = true })
+
+		assert.equal(1, CountCalls("LaunchGame"))
 	end)
 end)

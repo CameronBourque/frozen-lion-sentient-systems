@@ -59,7 +59,7 @@ The `#` column sets the order, and a step's file has no number. A step is one pu
 | 29 | Tools for a second mod | A mod link and a Lua test loader that work for more than one mod | `test: run the Lua tests for a second mod` | Done. See [agent-players-mod.md](done/agent-players-mod.md#tools-for-a-second-mod) |
 | 30 | Agent players mod | The mod itself, and what two mods can share | `feat(agents): add the agent players mod` | Done. See [agent-players-mod.md](done/agent-players-mod.md#agent-players-mod) |
 | 31 | Lobby | The **Sentient Systems** entry in the main menu, and a lobby with a row for each seat | `feat(agents): add a lobby to the main menu` | Done. See [agent-players-mod.md](done/agent-players-mod.md#lobby) |
-| 32 | [Hosted game](hosted-game.md) | A private hosted game started from the lobby, and a message when the game refuses | `feat(agents): start a hosted game from the lobby` | |
+| 32 | Hosted game | A private hosted game started from the lobby, and a **Start Game** that is off with no connection | `feat(agents): start a hosted game from the lobby` | Done. See [agent-players-mod.md](done/agent-players-mod.md#hosted-game) |
 | 33 | [Agent option](agent-option.md) | The **Agent** option in each seat of the lobby, and the mark saved with the game | `feat(agents): add the Agent option to the lobby` | |
 | 34 | [Player list](player-list.md) | The agent players mod tells core which players are agents, in place of the human players | `feat: pick agent players from the lobby's marks` | |
 | 35 | [Game settings in the lobby](lobby-settings.md) | Leaders, map, size, speed, difficulty, and city-states, in the look of the game's own setup screens | `feat(agents): choose the game settings in the lobby` | |

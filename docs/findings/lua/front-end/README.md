@@ -11,4 +11,5 @@ The Lua states that the front end lists are in [state-list.md](../state-list.md)
 | [terms-screens.md](terms-screens.md) | How the copyright screen and the 2K legal screen are accepted before the main menu |
 | [mod-lua.md](mod-lua.md) | Whether a mod can run Lua in the front end, and what the bridge sees when a game exits to the main menu |
 | [menu-entry.md](menu-entry.md) | How a mod adds an entry to the main menu, and why it can't do so by replacing `MainMenu.lua` and loading the game's own copy |
+| [joining-screen.md](joining-screen.md) | What happens when a script hides the "joining" screen while a hosted game launches |
 | [own-lobby.md](own-lobby.md) | Whether a lobby screen in the mod can set human, agent, and AI seats, and start or load the game from its own buttons |
