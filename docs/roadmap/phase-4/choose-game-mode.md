@@ -51,7 +51,7 @@ A finding says which turn styles each kind of game runs, and another gives your 
 
 ## Record
 
-- `docs/findings/tuner/turn-styles.md*`: the turn styles of each kind of game, and the second person.
+- [findings/tuner/turn-styles.md](../../findings/tuner/turn-styles.md): the turn styles of each kind of game, and the second person.
 - `docs/findings/agent-runs/beside-you.md*`: the 10 turns beside two agents.
 - [design/agents/slot-type.md](../../design/agents/slot-type.md): the game mode and the turn styles.
 - [risks.md](../../risks.md): the settled and new risks.
