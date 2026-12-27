@@ -14,7 +14,9 @@ That last test found a way to host a game with several human seats and the tuner
 
 Some of those local game tests use a DLL of our own, for what Lua can't fix there. One checks that it works beside other DLL mods.
 
-Then they choose the game mode: agents in human seats, in a lobby of the mod's own, or agents in computer slots. The build steps are written for computer slots, and planning them rewrites them if the choice is human seats.
+Then they test the turn styles, which you pick for each game, and a game beside two real agents.
+
+From those tests they chose the [game mode](../../design/agents/slot-type.md#game-modes): agents in human seats, in a lobby of the mod's own. The build steps are still written for computer slots, and planning them rewrites them.
 
 Next they build what the gate needs: two agents, then the reload. The steps that no other step needs come last.
 
@@ -52,7 +54,7 @@ The `#` column sets the order, and a step's file has no number. A step is one pu
 | 24 | Request hook test | An AI's request to an agent that no longer stops the round, and waits for the agent's turn | `docs: test a hook on AI requests` | Done. See [dll.md](done/dll.md#request-hook-test) |
 | 25 | DLL compatibility test | Our DLL beside other mods that load a DLL | `docs: test our DLL beside other DLL mods` | Done. See [dll.md](done/dll.md#dll-compatibility-test) |
 | 26 | Long local game | The agents' turn ends late in a local game, and your screen | `docs: test a long local game` | Done. See [local-game.md](done/local-game.md#long-local-game) |
-| 27 | [Choose the game mode](choose-game-mode.md) | The game mode, and the risks | `docs: choose the game mode for you and several agents` | |
+| 27 | Choose the game mode | The turn styles, 10 turns beside two real agents, the game mode, and the risks | `docs: choose the game mode for you and several agents` | Done. See [game-mode.md](done/game-mode.md#choose-the-game-mode) |
 | 28 | [Plan the build steps](plan-build-steps.md) | How the **Agent** option is built, and the build steps for the chosen game mode | `docs: plan the build steps for the game mode` | |
 | 29 | [Agent option](agent-option.md) | The **Agent** option in each slot, and the mark saved with the game | `feat(core): add the Agent option to the setup screen` | |
 | 30 | [Agent players from the mark](agent-players-from-mark.md) | The core mod picks agent players from the mark, not the human players | `feat(core): pick agent players from the Agent option` | |

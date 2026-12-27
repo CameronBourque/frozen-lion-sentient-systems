@@ -9,7 +9,6 @@ This file lists the game calls the bridge needs, apart from the actions, which a
 ## Questions
 
 1. Can a script write a game property that saves keep, for checkpoint IDs?
-2. Can UI Lua dismiss the hotseat pass screen, so agent turns start without a click? Test in phase 4.
 
 ## What we know now
 

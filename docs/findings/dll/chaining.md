@@ -18,6 +18,7 @@ Confirmed on Windows with Civ VI 1.0.12.74, DirectX 11, on 2026-12-23, except wh
 - **Our SQL saves the old row before it changes it.** It copies `DllPrefix` and `PackageId` into a table of its own, then changes the row whatever it holds. A `LoadOrder` of 1000 puts it after the mods that use 10 or 100.
 - **The game writes the database to a file before it loads the DLL.** The file is `Cache/DebugConfiguration.sqlite` in the game's folder of local data. In five game starts, it was 71 to 1,048 ms old when our DLL read it. The live database [is locked](other-mods.md#gcml-the-gamecore-mod-loader) at that moment.
 - **The file follows a change to the mods.** With the test mod turned on at the main menu, the next game's file held its row. With it turned off again, the next game's file held the game's own row. Neither needed a restart.
+- **DeDesync once needed a restart.** Turned off at the main menu, it still loaded in the next game. After a restart, it was gone. Confirmed, one game, 2026-12-26.
 - **Windows can read the file.** `winsqlite3.dll` in `System32` is SQLite. Our DLL needs no copy of its own.
 - **`Mods.sqlite` gives the mod's folder.** It has the path of each mod's `.modinfo` by mod ID. The DLL is in `Binaries/Win64/` beside it.
 

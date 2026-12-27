@@ -35,4 +35,4 @@ On 2026-11-30, two runs of the smoke test preset started on turn 1 in about 30 s
 
 - The preset files and the launcher are in [design/testing.md](../../../design/testing.md#presets).
 - The terms screens, the setup values, the player difficulty, and autosaves are in [findings/lua/front-end/](../../../findings/lua/front-end/README.md). The question on the 2K legal screen stays open there.
-- Which player is human after a host, and the all-computer test, are in [findings/lua/slots.md](../../../findings/lua/slots.md). The proposal to put agents only in computer slots is in [design/agents/slot-type.md](../../../design/agents/slot-type.md#agents-only-in-computer-slots).
+- Which player is human after a host, and the all-computer test, are in [findings/lua/slots.md](../../../findings/lua/slots.md). Which slots agents play is in [design/agents/slot-type.md](../../../design/agents/slot-type.md#decisions).
