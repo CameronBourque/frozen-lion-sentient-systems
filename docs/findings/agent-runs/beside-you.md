@@ -6,10 +6,9 @@ A person and two agents that a model played, from turn 1 to turn 10. How the tur
 
 ## Questions
 
-1. What interrupted you on screen, such as a popup, a camera jump, or a deselected unit? The logs don't show it.
-2. How long do you wait late in a game? The agents' turns get longer, and [each switch pauses the game](../tuner/late-turn-ends.md).
-3. How long do you wait when you end your turn first?
-4. Why did `PlayerTurnActivated` fire for you during turn 10, with no end turn before it?
+1. How long do you wait late in a game? The agents' turns get longer, and [each switch pauses the game](../tuner/late-turn-ends.md).
+2. How long do you wait when you end your turn first?
+3. Why did `PlayerTurnActivated` fire for you during turn 10, with no end turn before it?
 
 ## What we know now
 
@@ -22,6 +21,7 @@ You were player 0, and `gpt-6.2-sol` at low effort played players 1 and 2 throug
 - **No order failed because something moved.** One order of the agents' 74 failed, on turn 1: `The unit has no moves left.` On turn 11, your scouts were 2 tiles from a unit of each agent.
 - **An agent's turn can begin again during its switch.** It happened to player 1 on turn 6, and to player 2 on turns 6 and 10. A second end turn went through within 0.05 s each time.
 - **The game reported your turn as begun again once.** On turn 10, `PlayerTurnActivated` fired for you with `isFirstTime` false, 0.8 s after the last `end_turn` call. The log has no end of your turn before it, and you don't remember one. You ended the turn once, 6.8 s later.
+- **The camera jumps distracted you.** At each end turn, the screen went to each agent's view and back. It was the only interruption you named. The copy had none of [the fixes that keep your view](../tuner/your-screen-switch.md#the-fixes).
 - **Every seat was human on turn 11.** No wars began, and no AI opened a leader screen.
 
 The copy of the core mod showed three more facts in scripted rounds on 2026-12-26:
