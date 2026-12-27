@@ -9,7 +9,7 @@ The mod's part of the work is in [architecture.md](../../design/architecture.md#
 1. **Tools.** Make `npm run link-mod` link both mods. Make busted, luacov, and the test loader in `Test/Game.lua` read a second mod folder, so its Lua gets the same tests and coverage as core's. Commit: `test: run the Lua tests for a second mod`.
 2. **Mod.** Add `packages/agents/mod/SentientSystemsAgents.modinfo`, which depends on the core mod, and a UI script that loads in game. Start each file name with `SentientSystemsAgents_`.
 
-   Add the `.modinfo` to the package's `extra-files` in `release-please-config.json`. Commit: `feat(agents): add the agent players mod`.
+   Give the mod its required core range, as [versioning.md](../../design/versioning.md#bump-rules) says for versions below `1.0.0`. Add the `.modinfo` to the package's `extra-files` in `release-please-config.json`. Commit: `feat(agents): add the agent players mod`.
 3. **Sharing.** Answer question 2 in [lua/contexts.md](../../findings/lua/contexts.md#questions) with a new game, a load, and each mod's UI script loading first. Commit: `docs: test what two mods share`.
 
 If the UI states can't share, choose another way in [architecture.md](../../design/architecture.md#player-list) before the [player list](player-list.md) step.

@@ -17,6 +17,7 @@ This phase makes the mods usable by a nontechnical user and ships the first rele
 - Missing-bridge message, and the [updates](../../design/distribution.md#updates) of the installed app and the bare executable
 - Sign the installer and the bridge executable, so Microsoft Edge and SmartScreen don't block a first install. See the [unsigned executable risk](../../risks.md)
 - Bridge release on GitHub and mod upload to the Workshop
+- Core and the agent players mod at `1.0.0` for that release, with the [footer](../../design/versioning.md#bump-rules) that asks for it, and the agent players mod's core range at `core >=1.0 <2`. First check the core API against what the [advisors mod](../phase-7/README.md) needs, because a break after it makes core `2.0.0`
 
 Design: [agents/slot-type.md](../../design/agents/slot-type.md), [agents/cover-and-spectator.md](../../design/agents/cover-and-spectator.md), [distribution.md](../../design/distribution.md), [versioning.md](../../design/versioning.md).
 

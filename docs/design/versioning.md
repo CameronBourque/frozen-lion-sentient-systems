@@ -26,7 +26,15 @@ The protocol between the core mod and the bridge does not count toward MAJOR, be
 
 Memory files, civ notes, and the config file each carry their own schema version. When a format changes, the bridge migrates old files when it loads them. A format change with a migration is not breaking.
 
-Development starts at `0.1.0`. `initial-version` in `release-please-config.json` sets each package's first release, because release-please otherwise starts a package at `1.0.0`. Below `1.0.0`, a breaking change bumps MINOR. The first public Workshop release is `1.0.0`.
+Development starts at `0.1.0`. `initial-version` in `release-please-config.json` sets each package's first release, because release-please otherwise starts a package at `1.0.0`. Below `1.0.0`, a breaking change bumps MINOR.
+
+The first public Workshop release is `1.0.0`, for core and for the agent players mod. Commits never reach it by themselves, because of `bump-minor-pre-major` in `release-please-config.json`. The squash commit of one pull request that touches both packages asks for it, with this footer:
+
+```
+Release-As: 1.0.0
+```
+
+Until then, a feature mod's core range is `core >=0.95 <1`, with the oldest core that it works with. A pull request that breaks the core API raises that minimum, because the MINOR bump doesn't show the break.
 
 ## Commits
 
@@ -76,4 +84,5 @@ At runtime, the bridge matches the core version exactly, as described in [core/b
 | Dependabot titles use `fix(deps)` for dependencies the bridge ships, `chore(deps-dev)` for development tools, and `ci` for GitHub Actions and CI's actionlint | An update to what ships releases a core PATCH. Other updates change nothing that ships, so they release nothing |
 | Workflows use the `pull_request` event, not `pull_request_target` | The checks only read the pull request. `pull_request_target` gives more access than they need |
 | The `.modinfo` holds the full `MAJOR.MINOR.PATCH` version, not a whole-number counter | The game accepts a three-part version, and saves made with it reload. The mod menu and the bridge then show the release's own version |
+| `1.0.0` waits for the first public release | From then on, a break in saved data or in the core API is a MAJOR bump. Phases 4 to 6 still change both |
 | Schema versions in memory, civ note, and config files | Migrations keep format changes from breaking saved games |
