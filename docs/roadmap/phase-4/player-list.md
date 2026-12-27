@@ -6,13 +6,15 @@ The rules for the list are in [architecture.md](../../design/architecture.md#pla
 
 ## Tasks
 
-1. **Core.** Make `IsAgentPlayer` read the list, and count the human players when there is none. Add Lua tests for a listed player, a human who isn't on the list, and no list. Commit: `feat(core): pick agent players from a list`.
-2. **Agent players mod.** Set the list from the marks when the UI script loads, and clear it when no seat has a mark. Commit: `feat(agents): list the agents that the lobby marks`.
+1. **Core.** Make a new shared table when the UI script loads. Make `IsAgentPlayer` read the list in it, and count the human players when there is none.
+
+   Add Lua tests for a listed player, a human who isn't on the list, no list, and a list left from an earlier game. Commit: `feat(core): pick agent players from a list`.
+2. **Agent players mod.** Give the UI script a `LoadOrder`, so it loads after core's. Set the list from the marks when it loads, and leave it out when no seat has a mark. Commit: `feat(agents): list the agents that the lobby marks`.
 3. **Popups.** Check that the popups and leader screens that the core mod closes for an agent player stay open for you. Commit: `test(core): cover popups for a human who isn't an agent`.
 
 ## Done when
 
-In a hosted game with you and two agents, the bridge gets `AGENT_TURN` for both agents and none for you, on turn 1 and after a load. A single-player game with no marks still gives your seat to the agent.
+In a hosted game with you and two agents, the bridge gets `AGENT_TURN` for both agents and none for you, on turn 1 and after a load. A single-player game with no marks still gives your seat to the agent, also right after a hosted game with the agent players mod turned off in between.
 
 ## Record
 

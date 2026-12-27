@@ -11,7 +11,7 @@ The mod's part of the work is in [architecture.md](../../design/architecture.md#
    Add the mod to the list in `link-mod`, and its folder to `.busted` and `.luacov`, so its Lua gets the same tests and coverage as core's. Its tests add the mod to core's test loader, so this pull request changes nothing in `packages/core/`.
 
    Give the mod its required core range, as [versioning.md](../../design/versioning.md#bump-rules) says for versions below `1.0.0`, with the current core as its minimum. Add the `.modinfo` to the package's `extra-files` in `release-please-config.json`. Commit: `feat(agents): add the agent players mod`.
-2. **Sharing.** Answer question 2 in [lua/contexts.md](../../findings/lua/contexts.md#questions) with a new game, a load, and each mod's UI script loading first. Commit: `docs: test what two mods share`.
+2. **Sharing.** Test [what two mods share](../../findings/lua/contexts.md#what-two-mods-share) with a new game, a load, and each mod's UI script loading first. Commit: `docs: test what two mods share`.
 
 If the UI states can't share, choose another way in [architecture.md](../../design/architecture.md#player-list) before the [player list](player-list.md) step.
 
