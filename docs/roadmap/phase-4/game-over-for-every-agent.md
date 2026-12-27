@@ -4,7 +4,7 @@ End the run as game over only once every agent player in the game is defeated, n
 
 The debt and its proposal are in [defeated-agents-check.md](../../tech-debt/defeated-agents-check.md).
 
-The tasks put the rule in the core mod, which knows the agent players from their mark. If [choose-game-mode.md](choose-game-mode.md) gives the bridge the list of agent players, as when the bridge hosts the game, put the rule in the bridge instead, and drop the core mod line.
+The tasks put the rule in the core mod, which knows the agent players from their mark. If [plan-build-steps.md](plan-build-steps.md) gives the bridge the list of agent players, as when the bridge hosts the game, put the rule in the bridge instead, and drop the core mod line.
 
 ## Tasks
 

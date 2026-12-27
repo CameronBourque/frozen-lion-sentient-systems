@@ -2,14 +2,14 @@
 
 Choose how the **Agent** option is built, and rewrite the build steps for the chosen game mode. Part of [phase 4](README.md).
 
-The build steps are written for agents in computer slots. The game mode comes from [choose-game-mode.md](choose-game-mode.md).
+The build steps are written for agents in computer slots. The [chosen game mode](../../design/agents/slot-type.md#game-modes) puts them in human seats.
 
 ## Tasks
 
 1. **Agent option.** In [slot-type.md](../../design/agents/slot-type.md), say how the **Agent** option is built and where it is set: the setup screen, a screen of the mod's own, or the bridge window. Say which mod holds it. If it isn't core, change the scope in the later steps' titles.
 
    Commit: `docs: choose how the Agent option is built`.
-2. **Build steps.** If agents play human seats, rewrite the build steps in the [step table](README.md#steps): drop the native AI held back, and add a step that keeps [your own screen](../../design/agents/cover-and-spectator.md#your-own-screen).
+2. **Build steps.** Rewrite the build steps for human seats in the [step table](README.md#steps): drop the native AI held back, and add a step that keeps [your own screen](../../design/agents/cover-and-spectator.md#your-own-screen).
 
    The cover card is now only for games with several people, so change its step and the check in the [gate](gate.md). Add a step for [deals and wars](../../design/agents/deals-and-wars.md) held until your turn ends.
 
@@ -22,13 +22,13 @@ The build steps are written for agents in computer slots. The game mode comes fr
    - Keep `requestedTurn` in `SentientSystemsCore_ActionsTurn.lua` for each player.
    - Hold an agent's [concerts](../../findings/tuner/agent-reads.md#events) until the switch to that agent.
 
-   Add a step for the [turn style](choose-game-mode.md) that you pick for a game. Say where it is set, and which styles the lobby offers when several people play on one computer.
+   Add a step for the [turn style](../../design/agents/slot-type.md#turn-styles) that you pick in the lobby, and one for the [saves and autosaves](../../design/agents/slot-type.md#saves). Add a step that starts [**Local**](../../design/agents/slot-type.md#local) as a hosted game, or as a local game when it can't.
 
    Add a step for the lobby and one for the agents' turn end. The turn end has to switch back to you when [an agent is defeated during its switch](../../findings/tuner/human-seats.md#what-we-know-now).
 
-   If the choice is a local game, add a step for what [deals-and-wars.md](../../design/agents/deals-and-wars.md#in-a-local-game) asks of the core mod there. In it, first test a peace offer through the hook, and a click on the notification of an agent's deal.
+   For the local game, add a step for what [deals-and-wars.md](../../design/agents/deals-and-wars.md#in-a-local-game) asks of the core mod there. In it, first test a peace offer through the hook, and a click on the notification of an agent's deal.
 
-   If the chosen game mode needs the DLL, add a step that builds it into the core mod, and one for each hook. Say where its code lives, and how CI builds and checks it.
+   The local game needs the DLL, so add a step that builds it into the core mod, and one for each hook. Say where its code lives, and how CI builds and checks it.
 
    Plan the DLL for both ways in: [through the row](../../findings/dll/chaining.md), and as [a plugin of Civ6DllLoader](../../findings/dll/loader-plugin.md). Say what the core mod tells you in each case where [our hooks aren't on](../../findings/dll/status.md).
 
