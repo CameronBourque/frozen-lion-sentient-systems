@@ -8,12 +8,14 @@ Put the code that hosts a game in the agent players mod's `Test.lua`, because `i
 
 ## Tasks
 
-1. **Start.** Make **Start** set up the seats and host with `INTERNET` defaults, `PRIVATE_GAME` on, no turn timer, and `SERVER_TYPE_STEAM`. Launch the game once `Network.IsInSession()` is true, and hide the "joining" screen. Commit: `feat(agents): start a hosted game from the lobby`.
+1. **Start.** Make **Start** set up the seats and host with `INTERNET` defaults, `PRIVATE_GAME` on, no turn timer, and `SERVER_TYPE_STEAM`. Launch the game once `Network.IsInSession()` is true.
+
+   Leave the "joining" screen up, because [hiding it can crash the game](../../findings/lua/front-end/joining-screen.md#what-we-know-now). Commit: `feat(agents): start a hosted game from the lobby`.
 2. **Refused host.** When `Network.IsInSession()` is false after the host call, show a message that names what a hosted game needs, and stay in the lobby. Commit: `feat(agents): say why a game can't start`.
 
 ## Done when
 
-A game with two human seats and an AI reaches turn 1 with one click and with the tuner open. With Steam in offline mode, **Start** shows the message.
+A game with two human seats and an AI reaches turn 1 with one click and with the tuner open, also after an exit from a game. With Steam in offline mode, **Start** shows the message.
 
 ## Record
 

@@ -75,7 +75,7 @@ It found that a menu button of the mod's own can set up, start, and load a game 
 
 - **Local and Online.** A submenu offers both. **Online** hosts with `SERVER_TYPE_STEAM`, and grays out when there is no connection.
 - **Local games.** A single-player game needs no 2K account or connection. The mod makes the agents' seats human after each load, and the players take their turns one at a time.
-- **The "joining" screen.** The lobby can hide it, and can report a host that the game refused.
+- **The "joining" screen.** The lobby can hide it, but doing so [can crash the game](../../../findings/lua/front-end/joining-screen.md). It can report a host that the game refused.
 - **Load.** The lobby opens the game's own load screen for either kind of save. The main menu's **Load Game** still works.
 - **Not tested.** A second person in a local game, and a join that fails after the host.
 

@@ -25,6 +25,8 @@ Confirmed on Windows, 2026-12-22:
 - **That screen waits for an event that didn't come.** `JoiningRoom.lua` moves on after `Events.MultiplayerJoinGameComplete`. `Lua.log` had no print from its handler in either game.
 - **That screen handles a failed join only while it shows.** Its handlers for `MultiplayerJoinRoomFailed` and `MultiplayerGameAbandoned` show the error, leave the session, and close the screen. They do nothing while it is hidden. From game files.
 - **The lobby can hide the "joining" screen.** A handler for `LuaEvents.JoiningRoom_Showing` closed it with `UIManager:DequeuePopup`. No "joining" screen was seen, and the map loaded. Left alone, the screen showed until the map loaded.
+
+  Hiding it can also reset the game to single player and crash it, as [joining-screen.md](joining-screen.md#what-we-know-now) shows.
 - **A refused host is silent.** With Civ VI started offline, `Network.HostGame` returned with `Network.IsInSession()` false. No join event fired, and the "joining" screen never opened. `Events.FinishedGameplayContentConfigure` still fired, with `Success` true.
 - **The lobby can report it.** It checked `Network.IsInSession()` after the host call and showed a message with `LuaEvents.MultiplayerPopup`. The message closed to the lobby, and the lobby closed to the main menu.
 - **The menu button can open a submenu.** A **Sentient Systems** entry with a `submenu` table and `ToggleOption` opened **Local** and **Online**, as the game's **Multiplayer** entry does.
