@@ -167,6 +167,9 @@ local function AddGameSetup()
 			SetSlotStatus = function(_, status)
 				calls[#calls + 1] = { "SetSlotStatus", id, status }
 			end,
+			SetValue = function(_, key, value)
+				calls[#calls + 1] = { "SetPlayerValue", id, key, value }
+			end,
 		}
 	end
 
@@ -409,7 +412,7 @@ describe("a game started from the lobby", function()
 		Game.run(env, "UI/Test.lua")
 	end)
 
-	it("is a private hosted game with no turn timer, on a map for the lobby's seats", function()
+	it("is a private hosted game with no turn timer, on a map for the lobby's seats, with a mark for each human and agent", function()
 		Fire("StartGame", SEATS)
 
 		assert.same({
@@ -424,8 +427,11 @@ describe("a game started from the lobby", function()
 			{ "ReleasePlayerParameters" },
 			{ "HideGameSetup" },
 			{ "SetSlotStatus", 0, "taken" },
+			{ "SetPlayerValue", 0, "SENTIENT_SYSTEMS_HUMAN", true },
 			{ "SetSlotStatus", 1, "taken" },
+			{ "SetPlayerValue", 1, "SENTIENT_SYSTEMS_HUMAN", true },
 			{ "SetSlotStatus", 2, "taken" },
+			{ "SetPlayerValue", 2, "SENTIENT_SYSTEMS_AGENT", true },
 			{ "SetSlotStatus", 3, "computer" },
 			{ "SetSlotStatus", 4, "computer" },
 			{ "SetSlotStatus", 5, "computer" },

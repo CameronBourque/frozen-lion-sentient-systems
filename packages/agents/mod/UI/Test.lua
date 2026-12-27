@@ -14,6 +14,12 @@ local LABEL_DELAY = 0.2
 -- Has as many players as the lobby has seats.
 local MAP_SIZE = "MAPSIZE_SMALL"
 
+local SEAT_SETUPS = {
+	Human = { status = SlotStatus.SS_TAKEN, mark = "SENTIENT_SYSTEMS_HUMAN" },
+	Agent = { status = SlotStatus.SS_TAKEN, mark = "SENTIENT_SYSTEMS_AGENT" },
+	AI = { status = SlotStatus.SS_COMPUTER },
+}
+
 local stack = ContextPtr:LookUpControl(MENU_STACK)
 local entry = {}
 local lobby
@@ -88,9 +94,14 @@ end
 -- Seats count from 1, and player IDs from 0.
 local function SetSeatPlayers(seats)
 	for seat, player in ipairs(seats) do
-		local status = player == "AI" and SlotStatus.SS_COMPUTER or SlotStatus.SS_TAKEN
+		local config = PlayerConfigurations[seat - 1]
+		local setup = SEAT_SETUPS[player]
 
-		PlayerConfigurations[seat - 1]:SetSlotStatus(status)
+		config:SetSlotStatus(setup.status)
+
+		if setup.mark then
+			config:SetValue(setup.mark, true)
+		end
 	end
 end
 
