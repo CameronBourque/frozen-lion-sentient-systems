@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/agents-v0.2.0...agents-v0.3.0) (2026-12-27)
+
+
+### Features
+
+* **agents:** gray out Start Game with no connection ([dbba75f](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/dbba75f95cef9daa9e0523c77ea0c71530b2d5cf))
+* **agents:** start a hosted game from the lobby ([dbba75f](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/dbba75f95cef9daa9e0523c77ea0c71530b2d5cf))
+
 ## [0.2.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/agents-v0.1.0...agents-v0.2.0) (2026-12-27)
 
 
