@@ -35,3 +35,20 @@ Where the results live:
 - The mod's core range is in [design/versioning.md](../../../design/versioning.md#bump-rules).
 - Where each mod's Lua tests go is in [rules/testing.md](../../../rules/testing.md#tests-and-coverage).
 - How to link and test the mod is in [packages/agents/README.md](../../../../packages/agents/README.md#install-for-testing).
+
+## Lobby
+
+Pull request: feat(agents): add a lobby to the main menu.
+
+It added the **Sentient Systems** entry to the main menu, and the lobby that the entry opens.
+
+- **Menu entry.** It comes after **Multiplayer** and moves like the game's own entries. It returned to its place after a game and an exit.
+- **Lobby.** It has six seats, as many as the game's default map size has players. The first is yours, and each other seat is a human or an AI. It opened, changed a seat, and closed after a start of the game and after an exit from a game.
+- **Not kept.** The choices stay when the lobby opens again, but not after a game or a restart. Nothing reads them until the [hosted game](../hosted-game.md) step.
+- **Not tested.** The game's own menu entries other than **Game Options**, with the lobby in place.
+
+Where the results live:
+
+- How the mod adds the entry is in [design/agents/slot-type.md](../../../design/agents/slot-type.md#agent-option).
+- How the game's own entries are built and move is in [findings/lua/front-end/menu-entry.md](../../../findings/lua/front-end/menu-entry.md#what-we-know-now).
+- What the lobby does so far is in [packages/agents/README.md](../../../../packages/agents/README.md).
