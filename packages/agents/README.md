@@ -14,9 +14,9 @@ The Lua tests are in `mod/Test/`. From the repo root, run `npm run test:lua`, wh
 
 Follow the [core mod's steps](../core/mod/README.md#install-for-testing). `npm run link-mod` links both mods. In **Additional Content**, turn on **Sentient Systems Agents** as well as **Sentient Systems Core**.
 
-After a restart with the mod on, the main menu has a **Sentient Systems** entry after **Multiplayer**. It opens the mod's lobby, where each seat but yours is a human or an AI.
+After a restart with the mod on, the main menu has a **Sentient Systems** entry after **Multiplayer**. It opens the mod's lobby, where each seat but yours is a human, an agent, or an AI.
 
-**Start Game** starts a private hosted game with those seats, which needs a connection to the 2K account. With no connection, the button is gray.
+**Start Game** starts a private hosted game with those seats, where an agent's seat is a human seat. It needs a connection to the 2K account. With no connection, the button is gray.
 
 How the mod adds the lobby is in [slot-type.md](../../docs/design/agents/slot-type.md#agent-option).
 

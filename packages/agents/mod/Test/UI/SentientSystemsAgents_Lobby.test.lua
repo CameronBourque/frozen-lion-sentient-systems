@@ -175,24 +175,24 @@ describe("the lobby's seats", function()
 		end
 	end)
 
-	it("offers a human and an AI", function()
+	it("offers a human, an agent, and an AI", function()
 		local texts = {}
 
 		for i, choice in ipairs(rows[2].Player.entries) do
 			texts[i] = choice.text
 		end
 
-		assert.same({ "Human", "AI" }, texts)
+		assert.same({ "Human", "Agent", "AI" }, texts)
 		assert.is_true(rows[2].Player.calculated)
 	end)
 
 	it("changes only the seat you pick a player for", function()
-		rows[3].Player.entries[1].callbacks.click()
+		rows[3].Player.entries[2].callbacks.click()
 
 		assert.equal("AI", rows[2].Player:GetButton().text)
-		assert.equal("Human", rows[3].Player:GetButton().text)
+		assert.equal("Agent", rows[3].Player:GetButton().text)
 
-		rows[3].Player.entries[2].callbacks.click()
+		rows[3].Player.entries[3].callbacks.click()
 
 		assert.equal("AI", rows[3].Player:GetButton().text)
 	end)
@@ -210,11 +210,11 @@ describe("starting a game", function()
 	it("sends the players you picked, and keeps the lobby open", function()
 		rows[2].Player.entries[1].callbacks.click()
 		rows[4].Player.entries[1].callbacks.click()
-		rows[4].Player.entries[2].callbacks.click()
-		rows[6].Player.entries[1].callbacks.click()
+		rows[4].Player.entries[3].callbacks.click()
+		rows[6].Player.entries[2].callbacks.click()
 		env.Controls.StartButton.callbacks.click()
 
-		assert.same({ { "Human", "Human", "AI", "AI", "AI", "Human" } }, started)
+		assert.same({ { "Human", "Human", "AI", "AI", "AI", "Agent" } }, started)
 		assert.same({}, closed)
 	end)
 end)

@@ -6,7 +6,7 @@ How the lobby marks a player as an agent, and which game mode each mix of player
 
 You set **Agent** in a [lobby of the mod's own](../../findings/lua/front-end/own-lobby.md), which a **Sentient Systems** entry in the main menu opens directly, until [**Online**](#online) adds a submenu. The agent players mod holds the menu entry and the lobby.
 
-- **Each seat is a human, an agent, or an AI.** The engine's slot types are fixed enums, so **Agent** is a label over a human seat.
+- **Each seat but yours is a human, an agent, or an AI.** The engine's slot types are fixed enums, so **Agent** is a label over a human seat.
 - **The lobby marks each agent's seat.** The mark is a [player configuration value](../../findings/lua/setup-screen/player-marks.md#what-we-know-now), written before the game starts, and it saves with the game.
 - **Each other person's seat gets a mark of its own.** A local game [loses its human seats](../../findings/tuner/local-human-seats.md#what-we-know-now) on each load, and the marks say which to set again.
 - **Core doesn't read the marks.** The agent players mod turns them into the [player list](../architecture.md#player-list).

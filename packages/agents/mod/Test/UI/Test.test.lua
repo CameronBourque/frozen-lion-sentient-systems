@@ -403,7 +403,7 @@ describe("the main menu entry's animation", function()
 end)
 
 describe("a game started from the lobby", function()
-	local SEATS = { "Human", "Human", "AI", "AI", "AI", "AI" }
+	local SEATS = { "Human", "Human", "Agent", "AI", "AI", "AI" }
 
 	before_each(function()
 		Game.run(env, "UI/Test.lua")
@@ -425,7 +425,7 @@ describe("a game started from the lobby", function()
 			{ "HideGameSetup" },
 			{ "SetSlotStatus", 0, "taken" },
 			{ "SetSlotStatus", 1, "taken" },
-			{ "SetSlotStatus", 2, "computer" },
+			{ "SetSlotStatus", 2, "taken" },
 			{ "SetSlotStatus", 3, "computer" },
 			{ "SetSlotStatus", 4, "computer" },
 			{ "SetSlotStatus", 5, "computer" },
