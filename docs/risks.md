@@ -30,7 +30,7 @@ What could go wrong, what it would cost, and the fallback. Open questions that a
   Fallback or mitigation: A [local game](findings/tuner/local-human-seats.md) starts no game server. Tracked in: [hosted-game-search.md](findings/tuner/hosted-game-search.md#questions).
 - **Neither kind of Local game can start.** Impact: A hosted game needs Steam online and the 2K account signed in, and a local game needs our DLL. With neither, you can't play beside agents.
 
-  Fallback or mitigation: The lobby says what is missing. A hosted game that is running goes on when the network drops. Tracked in: [offline-hosting.md](findings/tuner/offline-hosting.md#what-we-know-now), [dll/status.md](findings/dll/status.md#questions).
+  Fallback or mitigation: A message says what is missing. A hosted game that is running goes on when the network drops. Tracked in: [offline-hosting.md](findings/tuner/offline-hosting.md#what-we-know-now), [dll/status.md](findings/dll/status.md#questions).
 - **The local game is tested less than the hosted one.** Impact: No real agent has played simultaneous turns in it. The turn style's data hasn't run through a World Congress there, or beside DeDesync and Civ6 Performance (Full).
 
   Fallback or mitigation: One at a time needs no data. Tracked in: [turn-style-data.md](findings/tuner/turn-style-data.md#questions).

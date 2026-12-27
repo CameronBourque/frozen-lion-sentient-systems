@@ -2,7 +2,7 @@
 
 Start a private hosted game from the lobby, and say why when the game refuses. Part of [phase 4](README.md).
 
-The calls are in [own-lobby.md](../../findings/lua/front-end/own-lobby.md#method). The local game that takes over when the host is refused is a later step.
+The calls are in [own-lobby.md](../../findings/lua/front-end/own-lobby.md#method). The [local game](local-game.md) that takes over when the host is refused is a later step.
 
 ## Tasks
 

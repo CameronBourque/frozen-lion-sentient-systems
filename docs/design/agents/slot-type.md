@@ -36,7 +36,7 @@ Hotseat holds no agents, because the game [closes the tuner](../../findings/tune
 1. **A hosted game,** when the 2K account is connected. It is private, and it needs no DLL.
 2. **A local game with our DLL,** when the hosted game can't start. It is a single-player game whose [seats the agent players mod makes human](../../findings/tuner/local-human-seats.md). It needs no connection to 2K, but the agents' models still need one to their provider.
 
-Without the DLL, an AI's request to an agent [stops a local game's round](../../findings/tuner/turn-style-data.md#what-still-needs-the-dll). So when neither kind can run, the lobby says what is missing and doesn't start the game.
+Without the DLL, an AI's request to an agent [stops a local game's round](../../findings/tuner/turn-style-data.md#what-still-needs-the-dll). So when neither kind can run, a message [says what is missing](dll.md#when-the-hooks-arent-on), in the lobby where it can and otherwise as the game opens.
 
 A hosted game that is running [goes on when the network drops](../../findings/tuner/offline-hosting.md#what-we-know-now). A save loads as either kind, so you can go on with a hosted game while 2K is out of reach.
 
