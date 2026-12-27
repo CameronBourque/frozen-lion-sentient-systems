@@ -11,6 +11,12 @@
 	<Dependencies>
 		<Mod id="5D4B5856-E71F-492C-A434-A0938AF49451" title="Sentient Systems Core"/>
 	</Dependencies>
+	<FrontEndActions>
+		<ImportFiles id="SentientSystemsAgents_FrontEnd">
+			<File>UI/Test.lua</File>
+			<File>UI/Test.xml</File>
+		</ImportFiles>
+	</FrontEndActions>
 	<InGameActions>
 		<AddUserInterfaces id="SentientSystemsAgents_UserInterfaces">
 			<Properties>
@@ -22,5 +28,7 @@
 	<Files>
 		<File>UI/SentientSystemsAgents_UI.lua</File>
 		<File>UI/SentientSystemsAgents_UI.xml</File>
+		<File>UI/Test.lua</File>
+		<File>UI/Test.xml</File>
 	</Files>
 </Mod>

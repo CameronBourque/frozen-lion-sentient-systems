@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Context Name="Test">
+	<Instance Name="MenuEntry">
+		<Container ID="Top" Size="300,40">
+			<GridButton ID="Button" Style="ShellFlag" Size="279,32" ToolTip="Play with LLM agents.">
+				<Label Style="ShellFlagButtonFont" Anchor="L,C" Offset="9,0" String="Sentient Systems" TruncateWidth="240"/>
+			</GridButton>
+		</Container>
+	</Instance>
+</Context>

@@ -4,9 +4,11 @@
 	<InGameActions>
 		<ImportFiles>
 			<File>Scripts/SecondMod_Tag.lua</File>
+			<File>UI/SecondMod_Screen.xml</File>
 		</ImportFiles>
 	</InGameActions>
 	<Files>
 		<File>Scripts/SecondMod_Tag.lua</File>
+		<File>UI/SecondMod_Screen.xml</File>
 	</Files>
 </Mod>

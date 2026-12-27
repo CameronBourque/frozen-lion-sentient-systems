@@ -14,4 +14,6 @@ The Lua tests are in `mod/Test/`. From the repo root, run `npm run test:lua`, wh
 
 Follow the [core mod's steps](../core/mod/README.md#install-for-testing). `npm run link-mod` links both mods. In **Additional Content**, turn on **Sentient Systems Agents** as well as **Sentient Systems Core**.
 
+After a restart with the mod on, the main menu has a **Sentient Systems** entry after **Multiplayer**. How the mod adds it is in [slot-type.md](../../docs/design/agents/slot-type.md#agent-option).
+
 When a game loads with the mod on, `Lua.log` has the line `SentientSystemsAgents_UI loaded, version <version>`. The log's folder is in [local paths](../../docs/findings/README.md#local-paths).
