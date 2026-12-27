@@ -4,6 +4,8 @@ Start a private hosted game from the lobby, and say why when the game refuses. P
 
 The calls are in [own-lobby.md](../../findings/lua/front-end/own-lobby.md#method). The [local game](local-game.md) that takes over when the host is refused is a later step.
 
+Put the code that hosts a game in the agent players mod's `Test.lua`, because `include` [doesn't find a new file after a game](../../findings/lua/front-end/mod-lua.md#what-we-know-now).
+
 ## Tasks
 
 1. **Start.** Make **Start** set up the seats and host with `INTERNET` defaults, `PRIVATE_GAME` on, no turn timer, and `SERVER_TYPE_STEAM`. Launch the game once `Network.IsInSession()` is true, and hide the "joining" screen. Commit: `feat(agents): start a hosted game from the lobby`.
