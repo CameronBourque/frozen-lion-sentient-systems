@@ -16,7 +16,7 @@ Some of those local game tests use a DLL of our own, for what Lua can't fix ther
 
 Then they test the turn styles, which you pick for each game, and a game beside two real agents.
 
-From those tests they chose the [game mode](../../design/agents/slot-type.md#game-modes): agents in human seats, in a lobby of the mod's own. The build steps up to the fog of war check are planned for that mode. Planning them still has to rewrite the later ones.
+From those tests they chose the [game mode](../../design/agents/slot-type.md#game-modes): agents in human seats, in a lobby of the mod's own. The build steps are planned for that mode, except those for the local game, which planning still has to add.
 
 Next they build what the gate needs: two agents, then the reload. The steps that no other step needs come last.
 
@@ -75,12 +75,12 @@ The `#` column sets the order, and a step's file has no number. A step is one pu
 | 45 | [Wars and peace from an agent](agent-wars.md) | Notifications that name the agent, and an event for a held request that failed | `feat: tell you about an agent's wars and peace` | |
 | 46 | [Game over for every agent](game-over-for-every-agent.md) | Game over once every agent player in the game is defeated | `fix(core): end the run only when every agent player is defeated` | |
 | 47 | [Fog of war check](fog-of-war-check.md) | Each agent's state holds only what its player can see | `docs: check that agents see only their own fog of war` | |
-| 48 | [Saved game property](saved-game-property.md) | Whether a game property survives a save and reload, for checkpoint IDs | `docs: test game properties in saves` | |
-| 49 | [Checkpoint IDs](checkpoint-ids.md) | A new ID after each agent turn, and the ID sent to the bridge | `feat(core): write a checkpoint ID after each agent turn` | |
-| 50 | [Memory snapshots](memory-snapshots.md) | A snapshot for each checkpoint ID, a restore on load, and no stale memory rule | `feat(core): restore agent memory from the save's checkpoint` | |
-| 51 | [Checkpoint ID in metrics](checkpoint-in-metrics.md) | The checkpoint ID on each metrics line | `feat(core): add the checkpoint ID to the metrics line` | |
-| 52 | [Bridge window in the game](in-game-bridge-window.md) | Whether the bridge window's controls could live in a panel in the game | `docs: test bridge controls in the game` | |
-| 53 | [Cover card](cover-card.md) | A card over the map during agent turns while a human plays | `feat(agents): cover the map during agent turns` | |
+| 48 | [Checkpoint IDs](checkpoint-ids.md) | An ID in every save that names the agents' memory, made before each agent's end turn | `feat(core): keep a checkpoint ID in the game` | |
+| 49 | [Memory snapshots](memory-snapshots.md) | A copy of the memory for each checkpoint ID, and the right copy back after a load | `feat(core): restore agent memory from the save's checkpoint` | |
+| 50 | [Checkpoint ID in metrics](checkpoint-in-metrics.md) | The checkpoint ID on each metrics line, and a report on the finished branch only | `feat(core): evaluate only the branch that finished` | |
+| 51 | [A second person at the keyboard](second-person.md) | The seat passed from person to person, and 10 turns played by hand in two seats | `feat(agents): pass the seat to the next person` | |
+| 52 | [Cover card](cover-card.md) | A card between two people and over each agent's view, in games with several people | `feat(agents): cover the screen between players` | |
+| 53 | [Bridge window in the game](in-game-bridge-window.md) | Whether the bridge window's controls could live in a panel in the game | `docs: test bridge controls in the game` | |
 | 54 | [Logs command](logs-command.md) | A `logs` command that filters a log file by level, event, and player | `feat(core): filter log files with a logs command` | |
 | 55 | [State ordered for the cache](cache-ordered-state.md) | The parts of the state that rarely change first, and the measured saving | `feat(core): order the state for the prompt cache` | |
 | 56 | [Phase 4 gate](gate.md) | You play against two agents, with a reload to an earlier save | `docs: record the phase 4 gate` | |
@@ -103,9 +103,9 @@ These steps depend on others:
 - The agent visibility needs only the player list, so it can run beside the steps before it.
 - Your own screen needs the agents' turn ends. So do the requests that wait for an agent, and the wars and peace come after them, because an agent answers before its own requests go out.
 - Game over for every agent needs the player list. The fog of war check needs two agents in one game and the agent visibility.
-- Checkpoint IDs need the saved game property, the agents' turn ends, and the gameplay script of the agent visibility. Memory snapshots follow them. The checkpoint ID in metrics needs checkpoint IDs and two agents in one game.
-- The cover card needs the agents' turn ends, and the bridge window in the game for its status line.
-- The logs command and the state ordered for the cache need no other step, so they can run beside any step.
+- Checkpoint IDs need the held requests, and the gameplay script of the agent visibility. Memory snapshots follow them. The checkpoint ID in metrics needs checkpoint IDs and two agents in one game.
+- A second person at the keyboard needs the agents' turn ends and the turn styles, and the cover card follows it. The gate's own game has one person.
+- The bridge window in the game, the logs command, and the state ordered for the cache need no other step, so they can run beside any step.
 - The gate needs every step before it.
 
 ## Commits and pull requests

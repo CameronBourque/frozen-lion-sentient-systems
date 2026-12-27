@@ -9,9 +9,7 @@ The build steps are written for agents in computer slots. The [chosen game mode]
 1. **Agent option.** In [slot-type.md](../../design/agents/slot-type.md), say how the **Agent** option is built and where it is set: the setup screen, a screen of the mod's own, or the bridge window. Say which mod holds it. If it isn't core, change the scope in the later steps' titles.
 
    Commit: `docs: choose how the Agent option is built`.
-2. **Build steps.** The [step table](README.md#steps) has the steps for human seats up to the [fog of war check](fog-of-war-check.md). Rewrite the steps after them for human seats.
-
-   The cover card is now only for games with several people, so change its step and the check in the [gate](gate.md).
+2. **Build steps.** The [step table](README.md#steps) has the steps for a hosted game. Add those for a local game before the [gate](gate.md), and say whether the gate needs a local game too.
 
    Add a step that starts [**Local**](../../design/agents/slot-type.md#local) as a local game when the [hosted game](hosted-game.md) can't start.
 

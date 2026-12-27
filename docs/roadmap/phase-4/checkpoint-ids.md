@@ -1,19 +1,24 @@
 # Checkpoint IDs
 
-Write a new checkpoint ID into the game after each agent turn, and send it to the bridge. Part of [phase 4](README.md).
+Keep a checkpoint ID in the game, so that every save names the agents' memory that belongs to it. Part of [phase 4](README.md).
 
-The design is in [memory.md](../../design/memory.md#checkpoint-ids). The Lua state that writes the ID comes from the [saved game property](saved-game-property.md) test. When an agent turn ends comes from the [agents' turn ends](agent-turn-ends.md).
+When the bridge makes a new ID is in [memory.md](../../design/memory.md#checkpoint-ids).
 
 ## Tasks
 
-1. **New ID.** When each agent turn ends, have the core mod's [gameplay script](agent-visibility.md) write a new UUID into a game property, and print a checkpoint line with it. Commit: `feat(core): write a checkpoint ID after each agent turn`.
-2. **Bridge.** Parse the line, and read the ID on each connect and load from `SentientSystems_Resync()`. Keep the current ID in the session. Commit: `feat(core): read the checkpoint ID in the bridge`.
+1. **Property.** In `GameCore_Tuner`, write a test key with `Game:SetProperty`. Save, exit to the main menu, load the save, and read the key there and in `SentientSystemsCore_UI`.
+
+   If it doesn't survive, use a property of player 0, because [a player's property does](../../findings/lua/setup-screen/player-marks.md#what-we-know-now). Commit: `docs: test a game property across a reload`.
+2. **Core mod.** Add a function to the [gameplay script](agent-visibility.md) that writes the ID, one that the bridge calls through the UI script, and the ID to `SentientSystems_GetGame()`. Commit: `feat(core): keep a checkpoint ID in the game`.
+3. **Bridge.** Make a new ID at the three times that the design names, and log it with the ID before it. Commit: `feat(core): write a checkpoint ID before each end turn`.
 
 ## Done when
 
-The bridge logs a new checkpoint ID after each agent turn, and the same ID after a reload of a save made after that turn.
+The bridge logs a new ID for each agent's turn, a held end turn included. A save made during your turn reads back the last of them after a load.
 
 ## Record
 
-- [design/core/mod/README.md](../../design/core/mod/README.md#checkpoint-id): the script and the property.
-- [design/core/mod/lines.md](../../design/core/mod/lines.md): the checkpoint line and its resync.
+- [findings/game-api.md](../../findings/game-api.md#questions): answer question 1.
+- [risks.md](../../risks.md): settle the game property risk.
+- [design/core/mod/game.md](../../design/core/mod/game.md): the ID in the game facts, and the function that writes it.
+- [design/core/bridge/logs.md](../../design/core/bridge/logs.md): the log event.

@@ -16,7 +16,7 @@ Each agent's files are private. No agent can read another agent's memory.
 
 ## Files on disk
 
-`src/memory/store.ts` in the bridge reads and writes the files in `memory/player-<ID>/`, next to the config file. The caller passes the folder, so a snapshot can be restored by pointing the store at it.
+`src/memory/store.ts` in the bridge reads and writes the files in `memory/player-<ID>/`, next to the config file. The caller passes the folder.
 
 | File | Format | Tools |
 | --- | --- | --- |
@@ -44,14 +44,28 @@ A reload can give an agent memories of turns that no longer exist. Branching sav
 
 The checkpoint ID fixes both cases:
 
-1. After each agent turn, a gameplay script writes a new UUID into a game property.
-2. The bridge snapshots every agent's memory under that UUID.
-3. Every save made after that point carries the UUID inside it. This covers manual saves, autosaves, and renamed files.
-4. When a game loads, the bridge reads the UUID and restores that snapshot.
+1. The bridge makes a new UUID and copies every agent's memory under it, to `memory/checkpoints/<UUID>/player-<ID>/`.
+2. It then sends the UUID to the core mod, whose gameplay script writes it into a property of the game.
+3. Every save made after that carries the UUID inside it. This covers manual saves, autosaves, and renamed files.
+4. When a game loads, the bridge reads the UUID and copies that snapshot back.
+
+The bridge makes a new ID at three times:
+
+- **Before each end turn goes out,** forced or held. The agent has finished with its memory by then, and an autosave can follow the end turn at once. A held end turn counts, because you can save before it goes out.
+- **After an agent answers a leader screen outside its turn.**
+- **At the first agent turn of a game with no ID.** The agents start with empty memory.
+
+Agents can play at the same time, so a save can come while one is in its turn. That save has the agent's orders so far, and its memory from the last checkpoint. After a load, the agent gets its turn again.
+
+These rules apply to a restore:
+
+- **The agents play in a copy.** The snapshot itself never changes, so you can load the same save twice.
+- **A bridge that restarts keeps the memory it has,** when the save's ID is the memory's own. Your edits to a plan then stay. A load always restores.
+- **A game with no ID, or an ID with no snapshot, starts with empty memory,** and the bridge warns. Memory that no snapshot holds moves aside first.
 
 The save holds only the UUID, one short string. The memory itself stays in files the bridge manages, so you can read it while you tune agents. Snapshots are small text files, so the bridge keeps all of them and needs no pruning.
 
-Whether the property API works from the needed Lua state is still open. See [findings/game-api.md](../findings/game-api.md#game-properties-for-checkpoint-ids).
+Whether saves keep a property of the game is still open. They [keep one of a player](../findings/lua/setup-screen/player-marks.md#what-we-know-now), which is the fallback. See [findings/game-api.md](../findings/game-api.md#game-properties-for-checkpoint-ids).
 
 ## Decisions
 
@@ -59,7 +73,9 @@ Whether the property API works from the needed Lua state is still open. See [fin
 | --- | --- |
 | The bridge owns memory, and the agent edits it through tools | The model keeps nothing between turns |
 | Checkpoint UUID in the save, memory in bridge files | Handles reloads and branches without size limits |
-| All of an agent's memory in one folder | A snapshot is a copy of the folder, and a restore points the store at the copy |
+| All of an agent's memory in one folder | A snapshot is a copy of the folder, and a restore copies it back |
+| The bridge makes the ID, and copies the memory before the game gets it | No save can then name a snapshot that doesn't exist, and the core mod needs no line for it |
+| One ID for the game, not one for each agent | The metrics and the review need one path through the game's branches |
 | The plan and journal are Markdown with YAML front matter | You read and edit them while you tune agents, and the front matter holds the schema version |
 | A file the store can't read moves aside instead of being replaced | A hand edit or a newer bridge's file isn't lost, and the agent still plays |
 | The decision tools read only `decisions.jsonl`, through the same function `readMemory` uses | A record costs the same however long the journal grows, and the two reads can't drift apart |
