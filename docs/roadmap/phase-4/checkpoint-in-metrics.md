@@ -2,7 +2,7 @@
 
 Add the checkpoint ID to each metrics line, so a review can tell the branches of a game apart. Part of [phase 4](README.md).
 
-The metrics file has one line for each player each game turn after [agent turns in a computer slot](agent-turns-in-computer-slot.md), so each line takes the ID of the game turn it was written in.
+The metrics file has one line for each player each game turn after [two agents in one game](two-agents.md), so each line takes the ID of the game turn it was written in.
 
 ## Tasks
 

@@ -16,7 +16,7 @@ Some of those local game tests use a DLL of our own, for what Lua can't fix ther
 
 Then they test the turn styles, which you pick for each game, and a game beside two real agents.
 
-From those tests they chose the [game mode](../../design/agents/slot-type.md#game-modes): agents in human seats, in a lobby of the mod's own. The build steps up to the autosaves are planned for that mode. The later ones are still written for computer slots, and planning them rewrites them.
+From those tests they chose the [game mode](../../design/agents/slot-type.md#game-modes): agents in human seats, in a lobby of the mod's own. The build steps up to the fog of war check are planned for that mode. Planning them still has to rewrite the later ones.
 
 Next they build what the gate needs: two agents, then the reload. The steps that no other step needs come last.
 
@@ -65,22 +65,26 @@ The `#` column sets the order, and a step's file has no number. A step is one pu
 | 35 | [Turn styles](turn-styles.md) | Simultaneous, dynamic, and one at a time, picked in the lobby | `feat(agents): choose the turn style in the lobby` | |
 | 36 | [Saves in the lobby](lobby-saves.md) | A folder for the mod's saves, and a load from the lobby | `feat(agents): save and load games from the lobby` | |
 | 37 | [Autosaves](autosaves.md) | The mod's own autosaves, and the game's turned off in the mod's games only | `feat(agents): autosave the mod's games` | |
-| 38 | [Native AI held back](native-ai-held-back.md) | No native AI for an agent player in a computer slot | `feat(core): hold back the native AI for agent players` | |
-| 39 | [Actions for the playing player](actions-for-playing-player.md) | Every action refuses for a player who isn't the one playing | `fix(core): refuse actions for players who aren't playing` | |
-| 40 | [Agent turns in a computer slot](agent-turns-in-computer-slot.md) | The agent plays a computer slot's turn before the turn ends, and metrics once per game turn | `feat(core): play agent turns in computer slots` | |
-| 41 | [Leader screens in a computer slot](computer-slot-leader-screens.md) | Agents told apart from AIs by the mark in diplomacy, and leader screens answered through the MCP tools in a computer slot | `fix(core): tell agents and AIs apart by the mark in diplomacy` | |
-| 42 | [Game over for every agent](game-over-for-every-agent.md) | Game over once every agent player in the game is defeated | `fix(core): end the run only when every agent player is defeated` | |
-| 43 | [Saved game property](saved-game-property.md) | Whether a game property survives a save and reload, for checkpoint IDs | `docs: test game properties in saves` | |
-| 44 | [Checkpoint IDs](checkpoint-ids.md) | The core mod's gameplay script, a new ID after each agent turn, and the ID sent to the bridge | `feat(core): write a checkpoint ID after each agent turn` | |
-| 45 | [Memory snapshots](memory-snapshots.md) | A snapshot for each checkpoint ID, a restore on load, and no stale memory rule | `feat(core): restore agent memory from the save's checkpoint` | |
-| 46 | [Checkpoint ID in metrics](checkpoint-in-metrics.md) | The checkpoint ID on each metrics line | `feat(core): add the checkpoint ID to the metrics line` | |
-| 47 | [Bridge window in the game](in-game-bridge-window.md) | Whether the bridge window's controls could live in a panel in the game | `docs: test bridge controls in the game` | |
-| 48 | [Cover card](cover-card.md) | A card over the map during agent turns while a human plays | `feat(agents): cover the map during agent turns` | |
-| 49 | [Fog of war check](fog-of-war-check.md) | Each agent's state holds only what its player can see | `docs: check that agents see only their own fog of war` | |
-| 50 | [Logs command](logs-command.md) | A `logs` command that filters a log file by level, event, and player | `feat(core): filter log files with a logs command` | |
-| 51 | [State ordered for the cache](cache-ordered-state.md) | The parts of the state that rarely change first, and the measured saving | `feat(core): order the state for the prompt cache` | |
-| 52 | [Phase 4 gate](gate.md) | You play against two agents, with a reload to an earlier save | `docs: record the phase 4 gate` | |
-| 53 | [Close out phase 4](close-out.md) | Update the docs, and release core | `docs: close phase 4` | |
+| 38 | [Held requests](held-requests.md) | An end turn, a war, a peace, or a concert kept until the switch to its agent | `feat: hold an agent's requests until its switch` | |
+| 39 | [Agents' turn ends](agent-turn-ends.md) | The switch to each agent after your turn, and rounds that go on when a turn begins again | `feat(agents): end the agents' turns after yours` | |
+| 40 | [Agent orders beside you](agent-orders.md) | Your ended turn stays ended while agents act, and an MCP client never plays your seat | `feat: let agents act beside you` | |
+| 41 | [Two agents in one game](two-agents.md) | Two agents played at once through one bridge, and metrics once per game turn | `fix(core): write the metrics once per game turn` | |
+| 42 | [Agent visibility](agent-visibility.md) | The core mod's gameplay script, and each agent's own tiles, units, and continents | `fix(core): give agents beside you their own visible tiles` | |
+| 43 | [Your own screen](your-screen.md) | Your view, camera, and unit flags kept during the switches, and a shorter pause | `feat(agents): keep your screen while agents end their turns` | |
+| 44 | [Requests that wait for an agent](waiting-requests.md) | AI requests and your deals, answered by the agent at its switch | `feat: let agents answer waiting requests` | |
+| 45 | [Wars and peace from an agent](agent-wars.md) | Notifications that name the agent, and an event for a held request that failed | `feat: tell you about an agent's wars and peace` | |
+| 46 | [Game over for every agent](game-over-for-every-agent.md) | Game over once every agent player in the game is defeated | `fix(core): end the run only when every agent player is defeated` | |
+| 47 | [Fog of war check](fog-of-war-check.md) | Each agent's state holds only what its player can see | `docs: check that agents see only their own fog of war` | |
+| 48 | [Saved game property](saved-game-property.md) | Whether a game property survives a save and reload, for checkpoint IDs | `docs: test game properties in saves` | |
+| 49 | [Checkpoint IDs](checkpoint-ids.md) | A new ID after each agent turn, and the ID sent to the bridge | `feat(core): write a checkpoint ID after each agent turn` | |
+| 50 | [Memory snapshots](memory-snapshots.md) | A snapshot for each checkpoint ID, a restore on load, and no stale memory rule | `feat(core): restore agent memory from the save's checkpoint` | |
+| 51 | [Checkpoint ID in metrics](checkpoint-in-metrics.md) | The checkpoint ID on each metrics line | `feat(core): add the checkpoint ID to the metrics line` | |
+| 52 | [Bridge window in the game](in-game-bridge-window.md) | Whether the bridge window's controls could live in a panel in the game | `docs: test bridge controls in the game` | |
+| 53 | [Cover card](cover-card.md) | A card over the map during agent turns while a human plays | `feat(agents): cover the map during agent turns` | |
+| 54 | [Logs command](logs-command.md) | A `logs` command that filters a log file by level, event, and player | `feat(core): filter log files with a logs command` | |
+| 55 | [State ordered for the cache](cache-ordered-state.md) | The parts of the state that rarely change first, and the measured saving | `feat(core): order the state for the prompt cache` | |
+| 56 | [Phase 4 gate](gate.md) | You play against two agents, with a reload to an earlier save | `docs: record the phase 4 gate` | |
+| 57 | [Close out phase 4](close-out.md) | Update the docs, and release core | `docs: close phase 4` | |
 
 These steps depend on others:
 
@@ -95,11 +99,12 @@ These steps depend on others:
 - The steps from the agent players mod to the player list go in order, because each one needs the one before it.
 - The game settings in the lobby need the hosted game. No other step needs them, so they can run beside any later step.
 - The turn styles and the saves in the lobby need the **Agent** option, because both depend on which seats are people. The autosaves need the saves in the lobby.
-- The native AI held back needs the player list. Actions for the playing player need no build step. Agent turns in a computer slot need both. Leader screens in a computer slot need the player list, and agent turns in a computer slot for the check through the MCP tools.
-- Actions for the playing player are checked with tests and direct calls from the tuner. Agent turns in a computer slot check a full turn through the MCP tools, because an agent in a computer slot gets no turn before that step.
-- Game over for every agent needs the player list, because the chosen game mode decides which side owns the rule.
-- Checkpoint IDs need the saved game property and agent turns in a computer slot, because the ID is written when an agent turn ends. Memory snapshots follow them. The checkpoint ID in metrics needs checkpoint IDs and the metrics written once per game turn.
-- The cover card needs agent turns in a computer slot, and the bridge window in the game for its status line. The fog of war check needs actions for the playing player and agent turns in a computer slot.
+- The held requests need the player list, and the agents' turn ends need the held requests and the turn styles. The agent orders and two agents in one game follow in that order.
+- The agent visibility needs only the player list, so it can run beside the steps before it.
+- Your own screen needs the agents' turn ends. So do the requests that wait for an agent, and the wars and peace come after them, because an agent answers before its own requests go out.
+- Game over for every agent needs the player list. The fog of war check needs two agents in one game and the agent visibility.
+- Checkpoint IDs need the saved game property, the agents' turn ends, and the gameplay script of the agent visibility. Memory snapshots follow them. The checkpoint ID in metrics needs checkpoint IDs and two agents in one game.
+- The cover card needs the agents' turn ends, and the bridge window in the game for its status line.
 - The logs command and the state ordered for the cache need no other step, so they can run beside any step.
 - The gate needs every step before it.
 
