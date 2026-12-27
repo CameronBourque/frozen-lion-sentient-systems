@@ -1,6 +1,6 @@
 # Phase 4: You and several agents
 
-This phase adds games with a human and several agents, the **Agent** option on the setup screen, the cover card, and memory snapshots that survive reloads.
+This phase adds games with a human and several agents, the **Agent** option in a lobby of the mod's own, the cover card, and memory snapshots that survive reloads.
 
 **Gate.** You play a game against two agents, with at least one reload to an earlier save.
 
@@ -56,7 +56,7 @@ The `#` column sets the order, and a step's file has no number. A step is one pu
 | 26 | Long local game | The agents' turn ends late in a local game, and your screen | `docs: test a long local game` | Done. See [local-game.md](done/local-game.md#long-local-game) |
 | 27 | Choose the game mode | The turn styles, 10 turns beside two real agents, the game mode, and the risks | `docs: choose the game mode for you and several agents` | Done. See [game-mode.md](done/game-mode.md#choose-the-game-mode) |
 | 28 | [Plan the build steps](plan-build-steps.md) | How the **Agent** option is built, and the build steps for the chosen game mode | `docs: plan the build steps for the game mode` | |
-| 29 | [Agent option](agent-option.md) | The **Agent** option in each slot, and the mark saved with the game | `feat(core): add the Agent option to the setup screen` | |
+| 29 | [Agent option](agent-option.md) | The **Agent** option in each seat of the lobby, and the mark saved with the game | `feat(agents): add the Agent option to the lobby` | |
 | 30 | [Agent players from the mark](agent-players-from-mark.md) | The core mod picks agent players from the mark, not the human players | `feat(core): pick agent players from the Agent option` | |
 | 31 | [Native AI held back](native-ai-held-back.md) | No native AI for an agent player in a computer slot | `feat(core): hold back the native AI for agent players` | |
 | 32 | [Actions for the playing player](actions-for-playing-player.md) | Every action refuses for a player who isn't the one playing | `fix(core): refuse actions for players who aren't playing` | |
@@ -68,7 +68,7 @@ The `#` column sets the order, and a step's file has no number. A step is one pu
 | 38 | [Memory snapshots](memory-snapshots.md) | A snapshot for each checkpoint ID, a restore on load, and no stale memory rule | `feat(core): restore agent memory from the save's checkpoint` | |
 | 39 | [Checkpoint ID in metrics](checkpoint-in-metrics.md) | The checkpoint ID on each metrics line | `feat(core): add the checkpoint ID to the metrics line` | |
 | 40 | [Bridge window in the game](in-game-bridge-window.md) | Whether the bridge window's controls could live in a panel in the game | `docs: test bridge controls in the game` | |
-| 41 | [Cover card](cover-card.md) | A card over the map during agent turns while a human plays | `feat(core): cover the map during agent turns` | |
+| 41 | [Cover card](cover-card.md) | A card over the map during agent turns while a human plays | `feat(agents): cover the map during agent turns` | |
 | 42 | [Fog of war check](fog-of-war-check.md) | Each agent's state holds only what its player can see | `docs: check that agents see only their own fog of war` | |
 | 43 | [Logs command](logs-command.md) | A `logs` command that filters a log file by level, event, and player | `feat(core): filter log files with a logs command` | |
 | 44 | [State ordered for the cache](cache-ordered-state.md) | The parts of the state that rarely change first, and the measured saving | `feat(core): order the state for the prompt cache` | |

@@ -24,13 +24,17 @@ The build steps are written for agents in computer slots. The [chosen game mode]
 
    Add a step for the [turn style](../../design/agents/slot-type.md#turn-styles) that you pick in the lobby, and one for the [saves and autosaves](../../design/agents/slot-type.md#saves). Add a step that starts [**Local**](../../design/agents/slot-type.md#local) as a hosted game, or as a local game when it can't.
 
-   Add a step for the lobby and one for the agents' turn end. The turn end has to switch back to you when [an agent is defeated during its switch](../../findings/tuner/human-seats.md#what-we-know-now).
+   Add a first step that creates the agent players mod. In it, test that the mod can pass the [player list](../../design/architecture.md#player-list) to core before the first turn event.
 
-   For the local game, add a step for what [deals-and-wars.md](../../design/agents/deals-and-wars.md#in-a-local-game) asks of the core mod there. In it, first test a peace offer through the hook, and a click on the notification of an agent's deal.
+   Say how core's action API hands an agent's end turn, deals, and wars to the agent players mod, which makes the switches and holds the deals. The player list doesn't cover that.
 
-   The local game needs the DLL, so add a step that builds it into the core mod, and one for each hook. Say where its code lives, and how CI builds and checks it.
+   Add a step for the lobby and one for the agents' turn end. In the lobby's step, test [another mod's `MainMenu.lua`](../../findings/lua/front-end/mod-lua.md#questions) beside ours. The turn end has to switch back to you when [an agent is defeated during its switch](../../findings/tuner/human-seats.md#what-we-know-now).
 
-   Plan the DLL for both ways in: [through the row](../../findings/dll/chaining.md), and as [a plugin of Civ6DllLoader](../../findings/dll/loader-plugin.md). Say what the core mod tells you in each case where [our hooks aren't on](../../findings/dll/status.md).
+   For the local game, add a step for what [deals-and-wars.md](../../design/agents/deals-and-wars.md#in-a-local-game) asks of the agent players mod there. In it, first test a peace offer through the hook, and a click on the notification of an agent's deal.
+
+   The local game needs the DLL, so add a step that builds it into the agent players mod, and one for each hook. Say where its code lives, and how CI builds and checks it.
+
+   Plan the DLL for both ways in: [through the row](../../findings/dll/chaining.md), and as [a plugin of Civ6DllLoader](../../findings/dll/loader-plugin.md). Say what the agent players mod tells you in each case where [our hooks aren't on](../../findings/dll/status.md).
 
    Give each step at most two tasks where the work allows it. Commit: `docs: plan the build steps for the chosen game mode`.
 
@@ -42,3 +46,4 @@ The step table and the build step files match the chosen game mode.
 
 - [design/agents/slot-type.md](../../design/agents/slot-type.md): how the **Agent** option is built.
 - [design/core/mod/lines.md](../../design/core/mod/lines.md): how the core mod decides which players are agent players.
+- [design/architecture.md](../../design/architecture.md#core-boundary): what core holds, and the player list.

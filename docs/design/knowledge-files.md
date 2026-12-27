@@ -38,7 +38,7 @@ Mod authors do not need a special format. A better Civilopedia entry gives a bet
 
 The files live in `packages/core/bridge/knowledge/`, because the bridge reads them to build the prompt. The executable carries them, so a user installs nothing next to it.
 
-The game's Lua has no `io`, as [lua/dialect.md](../findings/lua/dialect.md) shows, so the agent players mod can't read the files. When the setup screen gets its personality and sweat level dropdowns, a script generates their options from these folders into the agent players mod.
+The game's Lua has no `io`, as [lua/dialect.md](../findings/lua/dialect.md) shows, so the agent players mod can't read the files. When the lobby gets its personality and sweat level dropdowns, a script generates their options from these folders into the agent players mod.
 
 A personality or sweat level file is plain Markdown. Its body goes into the prompt as it is. `rules/play.md` holds the rules of play that every agent gets. [prompt.md](agents/prompt.md) says how the files become the prompt.
 
@@ -70,7 +70,7 @@ An agent at runtime is a slot ID, a personality file, a sweat level, and a memor
 | --- | --- |
 | No separate agent definitions or subagents | Personality plus sweat level defines an agent |
 | The knowledge files live in the bridge, and the executable carries them | The bridge is the only part that reads them. A change to a file releases core, which rebuilds the executable |
-| Generate the setup screen's dropdown options from the knowledge files | The game's Lua can't read the files, and one home for the list keeps the dropdowns and the bridge in step |
+| Generate the lobby's dropdown options from the knowledge files | The game's Lua can't read the files, and one home for the list keeps the dropdowns and the bridge in step |
 | Personality and sweat level files are plain Markdown with no frontmatter | Their body is prompt text. Weights for the [decision helpers](decision-support/helpers.md#weights) get a format when a helper reads them |
 | Ship a neutral personality | Baseline runs need a personality that doesn't push the agent toward one victory or playstyle |
 | The system prompt holds the game's text for the agent's own civ and leader | An agent that isn't told its bonuses finds them by chance, as the [MVP gate run](../findings/agent-runs/mvp-gate/play.md) did. The text is a game fact, so it comes from `GameInfo`, not a file |

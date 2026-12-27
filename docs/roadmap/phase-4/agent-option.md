@@ -1,19 +1,18 @@
 # Agent option
 
-Add the **Agent** option to each player slot, and save the mark with the game. Part of [phase 4](README.md).
+Add the **Agent** option to each seat of the lobby, and save the mark with the game. Part of [phase 4](README.md).
 
-How the option is built and where it is set comes from [plan-build-steps.md](plan-build-steps.md). The personality and sweat level dropdowns stay in [phase 6](../phase-6/README.md).
+How the option is built and where it is set is in [slot-type.md](../../design/agents/slot-type.md#agent-option). The personality and sweat level dropdowns stay in [phase 6](../phase-6/README.md).
 
 ## Tasks
 
-1. **Option.** Add **Agent** to each slot as [slot-type.md](../../design/agents/slot-type.md) chooses, with its text. Commit: `feat(core): add the Agent option to the setup screen`.
-2. **Mark.** When a game starts, save the mark for each **Agent** slot with the game, in the way the tests found. Commit: `feat(core): save the Agent mark with the game`.
+1. **Option.** Add **Agent** to each seat of the lobby, with its text. Commit: `feat(agents): add the Agent option to the lobby`.
+2. **Mark.** When a game starts, save the mark for each **Agent** slot with the game, as a player configuration value. Commit: `feat(agents): save the Agent mark with the game`.
 
 ## Done when
 
-You set two computer slots to **Agent**, start the game, and read both marks in game and after a reload.
+You set two seats to **Agent**, start the game, and read both marks in game and after a reload.
 
 ## Record
 
 - [design/agents/slot-type.md](../../design/agents/slot-type.md): the option as built.
-- [glossary/agents.md](../../glossary/agents.md): settle which engine slot type holds an **Agent** slot.

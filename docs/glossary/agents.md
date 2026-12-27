@@ -6,9 +6,9 @@ The names for the agents, the feature mods, and what the agents meet in the game
 | --- | --- | --- |
 | Advisors mod | The feature mod that gives a human player read-only advisors, one per victory condition | [advisors.md](../design/advisors.md) |
 | Agent | An LLM that plays Civ VI as a full player in an **Agent** slot. It is not the native AI | [knowledge-files.md](../design/knowledge-files.md#file-layout) |
-| **Agent** slot | A player slot that an agent plays. The setup screen shows it as **Agent**. In the game, it is a human seat | [slot-type.md](../design/agents/slot-type.md) |
+| **Agent** slot | A player slot that an agent plays. The lobby shows it as **Agent**. In the game, it is a human seat | [slot-type.md](../design/agents/slot-type.md#agent-option) |
 | Agent loop | The bridge code that runs an agent's turn. It sends the model a prompt and passes the model's tool calls to the MCP server | [turn-loop/](../design/agents/turn-loop/README.md) |
-| Agent players mod | The feature mod that adds agents, the turn loop, spectator mode, the narrator panel, and messaging | [agents/](../design/agents/README.md) |
+| Agent players mod | The feature mod that adds the lobby, agents, the turn loop, spectator mode, the narrator panel, and messaging | [agents/](../design/agents/README.md) |
 | Checkpoint ID | A UUID that a gameplay script writes into the save after each agent turn, so the bridge can restore the matching memory | [memory.md](../design/memory.md#checkpoint-ids) |
 | Cover card | The full-screen card that hides the map during agent turns when a human plays | [cover-and-spectator.md](../design/agents/cover-and-spectator.md#cover-card) |
 | Deep strategic review | A mode of the agent loop that uses a stronger model and compacts the journal | [knowledge-files.md](../design/knowledge-files.md#file-layout) |
@@ -19,6 +19,7 @@ The names for the agents, the feature mods, and what the agents meet in the game
 | Native AI | The game's built-in computer players | [slot-type.md](../design/agents/slot-type.md) |
 | Opening book | A tree of plans for the first turns of a game. The agent picks an opening that fits its personality and start, and the opening branches as it learns more | [opening-books.md](../design/decision-support/opening-books.md) |
 | Personality | A file that sets an agent's priorities, behavior rules, and narrator voice | [knowledge-files.md](../design/knowledge-files.md#layers) |
+| Player list | The IDs of the players that the bridge plays. The agent players mod sets it, and core reads it | [architecture.md](../design/architecture.md#player-list) |
 | Spectator mode | A game setup option for agent-only games that lets you watch agents play | [cover-and-spectator.md](../design/agents/cover-and-spectator.md#spectator-mode) |
 | Spending limit | A cap in the config file on what model calls cost in one agent turn or one run of the bridge. A run is one start of the bridge | [turn-loop/stopping.md](../design/agents/turn-loop/stopping.md) |
 | Sweat level | How hard an agent pushes toward victory: no sweat, balanced, or super sweat | [sweat-level.md](../design/agents/sweat-level.md) |

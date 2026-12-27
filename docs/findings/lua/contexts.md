@@ -7,6 +7,7 @@ Civ VI runs Lua in separate states. Gameplay scripts and UI scripts have differe
 ## Questions
 
 1. Besides `ExposedMembers`, can a UI state and a gameplay state share data through `LuaEvents` or properties?
+2. Can the UI states of two mods share a value through `ExposedMembers`, and is it set before the first turn event of a load?
 
 
 ## What we know now

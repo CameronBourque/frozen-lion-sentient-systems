@@ -24,7 +24,7 @@ What could go wrong, what it would cost, and the fallback. Open questions that a
 
   It [loads the DLL](findings/dll/chaining.md) that another mod named before ours. Under Civ6DllLoader, [our hooks run as a plugin](findings/dll/loader-plugin.md), unless another plugin hooks one of our functions first.
 
-  The core mod [can read](findings/dll/status.md) whether our hooks are on, and which mod's DLL the game was told to load. Tracked in: [dll/status.md](findings/dll/status.md#questions), [dll/other-mods.md](findings/dll/other-mods.md#questions).
+  The agent players mod [can read](findings/dll/status.md) whether our hooks are on, and which mod's DLL the game was told to load. Tracked in: [dll/status.md](findings/dll/status.md#questions), [dll/other-mods.md](findings/dll/other-mods.md#questions).
 - **Someone else joins your hosted game.** Impact: They may take an agent's seat or an AI's. `PRIVATE_GAME` doesn't hide the game on your own network, and no one who owns Civ VI has looked for it from another network or tried to join it.
 
   Fallback or mitigation: A [local game](findings/tuner/local-human-seats.md) starts no game server. Tracked in: [hosted-game-search.md](findings/tuner/hosted-game-search.md#questions).
@@ -37,9 +37,9 @@ What could go wrong, what it would cost, and the fallback. Open questions that a
 - **A second person sees the first one's screen.** Impact: Nothing covers the change between two people on one computer. No second person has played from the keyboard.
 
   Fallback or mitigation: A card between two people, like the [cover card](design/agents/cover-and-spectator.md#cover-card). Tracked in: [turn-styles.md](findings/tuner/turn-styles.md#questions).
-- **The player's autosaves stay off.** Impact: The core mod turns them off in its own games. If the game crashes after a save of the options, they stay off.
+- **The player's autosaves stay off.** Impact: The agent players mod turns them off in its own games. If the game crashes after a save of the options, they stay off.
 
-  Fallback or mitigation: The next ordinary game with the core mod on turns them back on. Tracked in: [autosaves.md](findings/tuner/autosaves.md#a-switch-for-the-mods-games-only).
+  Fallback or mitigation: The next ordinary game with that mod on turns them back on. Tracked in: [autosaves.md](findings/tuner/autosaves.md#a-switch-for-the-mods-games-only).
 - **Game state is large.** Impact: Too much state makes turns slow and expensive. In the MVP gate run the state grew from 13,835 bytes on turn 1 to about 177,000 once the map was revealed, and the tiles were half of it.
 
   Each byte costs about 0.4 tokens, and each model call sends the turn's state again, so the tokens per turn grew from 248,000 to over 1,000,000.

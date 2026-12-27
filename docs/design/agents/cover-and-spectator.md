@@ -26,7 +26,7 @@ At the end of the round, the card goes up when your turn ends, before the first 
 
 The card doesn't fix the Government screen, which keeps the last player's policies after a switch, unlike the rest of the view.
 
-The core mod needs a handler on `Events.LocalPlayerChanged` that refreshes it, or you see the agent's policies on your turn. See [findings/lua/computer-slots/second-person.md](../../findings/lua/computer-slots/second-person.md#what-we-know-now).
+The agent players mod needs a handler on `Events.LocalPlayerChanged` that refreshes it, or you see the agent's policies on your turn. See [findings/lua/computer-slots/second-person.md](../../findings/lua/computer-slots/second-person.md#what-we-know-now).
 
 ## Spectator mode
 

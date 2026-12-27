@@ -1,10 +1,19 @@
 # Agent slot type
 
-How the setup screen marks a player as an agent, and which game mode each mix of players runs in. You and the agents all play human seats, in a hosted game or in a local game.
+How the lobby marks a player as an agent, and which game mode each mix of players runs in. You and the agents all play human seats, in a hosted game or in a local game.
 
-The setup screen gets an **Agent** option in each slot's player-type dropdown. The engine's slot types are fixed enums, so **Agent** is a label over one of them. Each **Agent** slot also gets a dropdown for personality and one for [sweat level](sweat-level.md).
+## Agent option
 
-Data alone can't add **Agent** to that dropdown. Its choices are a fixed Lua table in the multiplayer staging room, and single player has no player-type dropdown. See [findings/lua/setup-screen/slot-options.md](../../findings/lua/setup-screen/slot-options.md). [Planning the build steps](../../roadmap/phase-4/plan-build-steps.md) decides how the option is built.
+You set **Agent** in a [lobby of the mod's own](../../findings/lua/front-end/own-lobby.md), which a **Sentient Systems** entry in the main menu opens. The agent players mod holds the menu entry and the lobby.
+
+- **Each seat is a human, an agent, or an AI.** The engine's slot types are fixed enums, so **Agent** is a label over a human seat.
+- **The lobby marks each agent's seat.** The mark is a [player configuration value](../../findings/lua/setup-screen/player-marks.md#what-we-know-now), written before the game starts, and it saves with the game.
+- **Each other person's seat gets a mark of its own.** A local game [loses its human seats](../../findings/tuner/local-human-seats.md#what-we-know-now) on each load, and the marks say which to set again.
+- **Core doesn't read the marks.** The agent players mod turns them into the [player list](../architecture.md#player-list).
+
+The menu entry needs a replaced `MainMenu.lua`, which another mod can replace too. See question 1 in [mod-lua.md](../../findings/lua/front-end/mod-lua.md#questions).
+
+Each **Agent** seat also gets a dropdown for personality and one for [sweat level](sweat-level.md).
 
 The personality dropdown has a **Random** option. The game picks a personality for it when the game starts, and the pick saves with the game, so the agent keeps it for the whole game. The bridge always gets a named personality.
 
@@ -25,7 +34,7 @@ Hotseat holds no agents, because the game [closes the tuner](../../findings/tune
 **Local** is one choice in the mod's menu. The mod starts one of two kinds of game for it:
 
 1. **A hosted game,** when the 2K account is connected. It is private, and it needs no DLL.
-2. **A local game with our DLL,** when the hosted game can't start. It is a single-player game whose [seats the core mod makes human](../../findings/tuner/local-human-seats.md). It needs no connection to 2K, but the agents' models still need one to their provider.
+2. **A local game with our DLL,** when the hosted game can't start. It is a single-player game whose [seats the agent players mod makes human](../../findings/tuner/local-human-seats.md). It needs no connection to 2K, but the agents' models still need one to their provider.
 
 Without the DLL, an AI's request to an agent [stops a local game's round](../../findings/tuner/turn-style-data.md#what-still-needs-the-dll). So when neither kind can run, the lobby says what is missing and doesn't start the game.
 
@@ -36,12 +45,12 @@ Both kinds share the lobby, the agents' marks, the orders, the turn ends, the tu
 | Part | Hosted game | Local game |
 | --- | --- | --- |
 | Start and load | `INTERNET` defaults and `SERVER_TYPE_STEAM` | Single-player defaults and `SERVER_TYPE_NONE` |
-| Human seats | Set before the host | Set by the core mod after each load |
-| Deals, wars, and AI requests | The game delivers them | Our DLL and the core mod [deliver them](deals-and-wars.md#in-a-local-game) |
+| Human seats | Set before the host | Set by the agent players mod after each load |
+| Deals, wars, and AI requests | The game delivers them | Our DLL and the agent players mod [deliver them](deals-and-wars.md#in-a-local-game) |
 
 ### Turn styles
 
-You pick simultaneous, dynamic, or one at a time in the lobby. The core mod sets the style through [its own game data](../../findings/tuner/turn-style-data.md#the-setting), in the same way for both kinds of game, and the save keeps it. To change the style of a running game, change the setting, save, and load.
+You pick simultaneous, dynamic, or one at a time in the lobby. The agent players mod sets the style through [its own game data](../../findings/tuner/turn-style-data.md#the-setting), in the same way for both kinds of game, and the save keeps it. To change the style of a running game, change the setting, save, and load.
 
 - **Simultaneous is the default.** The agents think while you play. One at a time, you [wait for each agent's whole turn](../../findings/agent-runs/beside-you.md#what-we-know-now).
 - **Several people on one computer play one at a time,** because they share its screen. The lobby offers them no other style.
@@ -49,8 +58,8 @@ You pick simultaneous, dynamic, or one at a time in the lobby. The core mod sets
 ### Saves
 
 - **Each menu has its own folder.** Saves go to `Saves/Sentient Systems/Local/`, whichever kind of game made them. The load menu lists that folder. **Online** gets its own beside it, so the two never mix. See [shared-saves.md](../../findings/tuner/shared-saves.md#a-folder-of-the-mods-own).
-- **The core mod writes the autosaves.** In the mod's games, it turns the game's autosave off and saves to `auto` in that folder at the start of each turn. Each game needs names of its own, or a second game writes over the first.
-- **Other games keep their autosaves.** The core mod [puts the player's setting back](../../findings/tuner/autosaves.md#a-switch-for-the-mods-games-only) on every way out of its own games.
+- **The agent players mod writes the autosaves.** In the mod's games, it turns the game's autosave off and saves to `auto` in that folder at the start of each turn. Each game needs names of its own, or a second game writes over the first.
+- **Other games keep their autosaves.** The agent players mod [puts the player's setting back](../../findings/tuner/autosaves.md#a-switch-for-the-mods-games-only) on every way out of its own games.
 
 ### Online
 
@@ -92,12 +101,14 @@ An agent gets the same bonuses in a human slot and a computer slot. Difficulty b
 
 | Decision | Reason |
 | --- | --- |
-| **Agent** is a label over the engine's slot types | The engine's slot types are fixed enums |
+| **Agent** is a label over a human seat | The engine's slot types are fixed enums |
+| **Agent** is set in a lobby of the mod's own | Single player [has no player-type dropdown](../../findings/lua/setup-screen/slot-options.md), and the lobby also sets the turn style and picks the kind of game |
+| The agent players mod holds the lobby, not core | The advisors mod doesn't need it |
 | **Random** resolves to a personality when the game starts, not in the bridge | A personality stays the same for the whole game, through bridge restarts and reloads, as a random leader does |
 | One agent against the native AI runs in single player, with the agent in the human slot | The tuner stays open in single player |
 | Agents play human seats, not computer slots | Agents can play beside you, where a computer slot makes you wait for each agent. The native AI has to be held back at every turn of a computer slot, and it [answers some deals](../../findings/actions/diplomacy/between-held-back-players.md) for the agent |
 | **Local** starts a hosted game first, and a local game with our DLL as the backup | A hosted game needs no DLL, which a game update or [another DLL mod](../../findings/dll/other-mods.md) can break. The backup keeps the mod playable with no 2K account |
-| The core mod's data sets the turn style, not the game's own setting | The game's setting does nothing in a local game, and a load of a hosted game loses it |
+| The mod's data sets the turn style, not the game's own setting | The game's setting does nothing in a local game, and a load of a hosted game loses it |
 | Saves split by menu, not by the kind of game or the number of people | One file loads as either kind, so only online games have to stay apart |
-| The core mod writes the autosaves in its own games | The game's autosave folders can't be moved |
+| The agent players mod writes the autosaves in its own games | The game's autosave folders can't be moved |
 | No LAN games with separate clients | Simultaneous turns cost a game copy per agent |

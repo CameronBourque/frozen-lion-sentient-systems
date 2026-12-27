@@ -2,7 +2,7 @@
 
 The rules for how the parts fit together, in every package. Each rule links to the design decision that explains it. Part of the [code rules](README.md).
 
-- [Only core talks to the game. Feature mods use the core API and never call FireTuner or game Lua directly](../../design/architecture.md#core-boundary).
+- [A model reads the game and acts in it only through core. A feature mod calls game Lua only for its own screens, game setup, and turn handling](../../design/architecture.md#core-boundary).
 - [Move code into core only when a second mod needs it](../../design/architecture.md#core-boundary).
 - [Actions go through the game's own request functions, so the game checks legality](../../design/core/mod/actions/README.md).
 - [Agent state comes from the player's visibility data, never from the screen](../../design/core/mod/state.md#decisions).

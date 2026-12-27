@@ -1,6 +1,6 @@
 # Agent players mod
 
-Turns a human player slot into an LLM agent. It depends on the core mod and reaches the game only through the core API.
+Turns a human player slot into an LLM agent. It depends on the core mod, and its agents read the game and act only through the core API.
 
 Design: [docs/design/agents/](../../docs/design/agents/README.md).
 

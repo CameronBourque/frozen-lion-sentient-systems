@@ -1,6 +1,6 @@
 # Core
 
-Core is the core mod and the bridge. The core mod is the in-game Lua, and the bridge is the external TypeScript program. They ship together with one shared version. Core is the only code that talks to the game (see [../architecture.md](../architecture.md#core-boundary)).
+Core is the core mod and the bridge. The core mod is the in-game Lua, and the bridge is the external TypeScript program. They ship together with one shared version. A model reads the game and acts in it only through core (see [../architecture.md](../architecture.md#core-boundary)).
 
 | File | Covers |
 | --- | --- |

@@ -1,12 +1,12 @@
 # Mod Lua in the front end
 
-Status: confirmed. A replaced front-end screen that loads, a main menu button that opens a screen of the mod's own, a mod's front-end UI context that doesn't load, and a print on the exit to the main menu are confirmed in a running game on Windows.
+Status: open. A replaced front-end screen that loads, a main menu button that opens a screen of the mod's own, a mod's front-end UI context that doesn't load, and a print on the exit to the main menu are confirmed in a running game on Windows.
 
 Whether a mod can run Lua in the front end, and what the bridge sees when a game exits to the main menu. See the [front-end findings](README.md).
 
 ## Questions
 
-None open.
+1. When two mods replace `MainMenu.lua`, which copy wins, and can ours keep the other mod's changes?
 
 ## What we know now
 
