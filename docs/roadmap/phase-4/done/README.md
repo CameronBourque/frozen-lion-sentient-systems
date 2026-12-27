@@ -4,7 +4,7 @@ The steps of [phase 4](../README.md) that are done, each with the pull request i
 
 | File | Steps |
 | --- | --- |
-| [agent-players-mod.md](agent-players-mod.md) | The tools for a second mod, the agent players mod with what two mods share, the lobby, and the hosted game that it starts |
+| [agent-players-mod.md](agent-players-mod.md) | The tools for a second mod, the agent players mod with what two mods share, the lobby, the hosted game that it starts, and the **Agent** option |
 | [computer-slots.md](computer-slots.md) | An agent in a computer slot, requests for another player, computer slot turns, computer slot diplomacy, deals between held-back players, and two people in single player |
 | [dll.md](dll.md) | The DLL loader test, the request hook test, and the DLL compatibility test |
 | [game-mode.md](game-mode.md) | The choice of the game mode, with the turn styles and a game beside two real agents, and the plan of the build steps |

@@ -71,3 +71,19 @@ Where the results live:
 - When the game can host is in [findings/lua/front-end/own-lobby.md](../../../findings/lua/front-end/own-lobby.md#what-we-know-now).
 - Why the code that hosts a game is in `Test.lua` is in [findings/lua/front-end/mod-lua.md](../../../findings/lua/front-end/mod-lua.md#what-we-know-now).
 - A way to add the menu entry without `Test.lua` is in [tech-debt/main-menu-script.md](../../../tech-debt/main-menu-script.md).
+
+## Agent option
+
+Pull request: feat(agents): add the Agent option to the lobby.
+
+It added **Agent** to each seat of the lobby but yours, and marks that say which seats are agents and which are people.
+
+- **Start.** A hosted game from the lobby had two agents, two people, and two AI players. On turn 1, each agent's and person's seat was human in game and had its own mark. The AI seats had none.
+- **Reload.** The seats and marks read the same after a save, an exit to the main menu, and a load with `INTERNET` defaults and `SERVER_TYPE_STEAM`. The tuner made the save and the load.
+- **Second game.** A game with other seats, started in the same session after the load, had no marks from the first. The tuner sent its seats to the code behind **Start Game**.
+- **Not tested.** The marks in a local game started from the lobby, because the lobby doesn't start one yet.
+
+Where the results live:
+
+- The option and the marks are in [design/agents/slot-type/agent-option.md](../../../design/agents/slot-type/agent-option.md).
+- How a mark lasts through a load is in [findings/lua/setup-screen/player-marks.md](../../../findings/lua/setup-screen/player-marks.md#what-we-know-now).
