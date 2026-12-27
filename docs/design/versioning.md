@@ -34,7 +34,9 @@ The first public Workshop release is `1.0.0`, for core and for the agent players
 Release-As: 1.0.0
 ```
 
-Until then, a feature mod's core range is `core >=0.95 <1`, with the oldest core that it works with. A pull request that breaks the core API raises that minimum, because the MINOR bump doesn't show the break.
+Until then, a feature mod's core range is one such as `core >=0.93 <1`, with the oldest core that it works with. A pull request that breaks the core API raises that minimum, because the MINOR bump doesn't show the break.
+
+The range is in `<Properties><CoreRange>` in the mod's `.modinfo`, because a mod in `<Dependencies>` has only an ID and a title.
 
 ## Commits
 

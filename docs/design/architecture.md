@@ -37,9 +37,12 @@ The player list holds the IDs of the players that the bridge plays. A feature mo
 
 - **The agent players mod sets the list.** Its UI script reads the [marks](agents/slot-type.md#agent-option) on each load, and sets the list before the first turn event. A list set too late would make the bridge play your turn.
 - **Core reads the list at each check.** It keeps no copy, so a load can't leave an old one behind.
-- **With no list, the human players are the agent players.** One agent in single player then needs only core. The agent players mod clears the list when no seat has a mark.
+- **With no list, the human players are the agent players.** One agent in single player then needs only core. The agent players mod sets no list when no seat has a mark.
 
-The two mods share the list, and the functions for held requests, through `ExposedMembers`. No test has shared either between two mods' UI states yet. See question 2 in [lua/contexts.md](../findings/lua/contexts.md#questions).
+The two mods share the list, and the functions for held requests, in one table in `ExposedMembers`. The game [keeps `ExposedMembers`](../findings/lua/contexts.md#what-two-mods-share) from one game to the next, even after a mod is turned off, so these rules keep an old list out:
+
+- **Core makes a new, empty table each time its UI script loads.** Without the agent players mod, the table then stays empty, and the human players are the agent players.
+- **The agent players mod's UI script loads after core's.** A `LoadOrder` in its `.modinfo` sets this. If it loaded first, core would erase its list.
 
 ## Held requests
 
@@ -66,6 +69,7 @@ These rules apply to them:
 | A model's reads and actions go through core only | Both feature mods need them, and the visibility checks and failure reasons stay in one place |
 | A feature mod calls game Lua for its own screens, game setup, and turn handling | No other mod needs them. A rule that kept all game Lua in core would put every feature there |
 | The agent players mod tells core which players the bridge plays | Core runs without the feature mods, and a change to the lobby or the marks leaves core alone |
+| Core makes the shared table, not the agent players mod | Core is the one mod that's always on. A mod that's turned off can't clear what it left |
 | The agent players mod holds an agent's requests, not core | Only agents beside you need a hold. Core would otherwise have to know about your turn and the switches |
 | The bridge doesn't hold them | Every switch would depend on the tuner, and the seat has to be [set back in the same call](../findings/tuner/human-seats.md#what-we-know-now) as the switch |
 | Core checks a request both when the agent asks and when it goes out | The first check lets the agent decide again in the same turn. The second one catches what changed since |

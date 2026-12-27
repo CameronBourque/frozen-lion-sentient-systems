@@ -17,7 +17,10 @@
       ]
     },
     "packages/agents": {
-      "component": "agents"
+      "component": "agents",
+      "extra-files": [
+        "mod/SentientSystemsAgents.modinfo"
+      ]
     },
     "packages/advisors": {
       "component": "advisors"

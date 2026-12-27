@@ -1,14 +1,12 @@
 # Lua states
 
-Status: open. The `InGame` probe, the core mod's own states, and a move requested from the core mod's UI state are confirmed in a running game on Windows. The rest is partly confirmed from game files.
+Status: open. The `InGame` probe, the core mod's own states, a move requested from the core mod's UI state, and what two mods share are confirmed in a running game on Windows. The rest is partly confirmed from game files.
 
 Civ VI runs Lua in separate states. Gameplay scripts and UI scripts have different APIs. Which states exist, and how the list changes over a session, is in [lua/state-list.md](state-list.md). The Lua dialect is in [lua/dialect.md](dialect.md).
 
 ## Questions
 
 1. Besides `ExposedMembers`, can a UI state and a gameplay state share data through `LuaEvents` or properties?
-2. Can the UI states of two mods share a value and call each other's functions through `ExposedMembers`, and are they set before the first turn event of a load?
-
 
 ## What we know now
 
@@ -84,6 +82,19 @@ civ6-mcp sends commands to `InGame`, which matches the assumption that the actio
 
 The first five items were checked on Windows on 2026-10-22, and the last three on 2026-10-24.
 
+### What two mods share
+
+These facts are about the UI scripts of the core mod and the agent players mod, `SentientSystemsCore_UI` and `SentientSystemsAgents_UI`. Confirmed on Windows on 2026-12-27.
+
+- **Values, tables, and functions cross both ways.** Each state read a string and a list that the other put in `ExposedMembers`, and called the other's function. The function ran in the state that made it.
+- **They're set before the first turn event of a new game.** Each script saw the other's values from `Events.LoadGameViewStateDone` on, before `LocalPlayerTurnBegin` and `PlayerTurnActivated`. The script that loads first sees nothing from the other mod while it loads.
+- **They're set when a load ends.** Each script saw the other's new values at `LoadGameViewStateDone` and `LoadScreenClose`. No turn event had fired by then.
+- **`ExposedMembers` outlives the game that set it.** The old values were still there when the scripts loaded again after an in-game load, an exit to the main menu, and a new game. A restart of the program cleared them.
+- **A mod's values stay after the mod is turned off.** With the agent players mod turned off in the main menu, a new game's core script still read its old list. A call to its old function raised `attempt to index a nil value`, and the game went on.
+- **`LoadOrder` sets which script loads first.** With none, core's script loaded first each time. With a `LoadOrder` of 100 in the `<Properties>` of core's `AddUserInterfaces`, it loaded after the other mod's.
+- **A changed `LoadOrder` needs a restart.** After the change, a new game kept the old order until the program restarted.
+- **`Modding.GetModProperty` reads a property of our own.** `CoreRange` in `<Properties>` came back as `core >=0.93 <1`, from the escaped text in the `.modinfo`.
+
 ## Method
 
 1. Connect FireTuner to a running game.
@@ -94,8 +105,29 @@ The first five items were checked on Windows on 2026-10-22, and the last three o
    ```
 
 3. Load the core mod and check which new states appear.
+4. For what two mods share, add a temporary probe to the end of each mod's UI script:
+	1. Print what `ExposedMembers` already holds.
+	2. Set a string with a new ID, a list, and a function that returns `ContextPtr:GetID()`.
+	3. At each of the events above, print the other mod's values and the result of its function.
+5. Start a new game, save it, and load it from the game and from the main menu. Read the lines in `Lua.log`.
+6. Turn the agent players mod off in the main menu, start a new game, and read the lines again.
+7. Give core's `AddUserInterfaces` a `LoadOrder` of 100, restart the game, and repeat the new game and the load.
 
 ## Results
+
+### Sharing by game start
+
+| Start | First script to load | Old values at load | Both ways at `LoadScreenClose` |
+| --- | --- | --- | --- |
+| New game after a restart | Core | None | Yes |
+| Load from the game | Core | Yes | Yes |
+| Load from the main menu | Core | Yes | Yes |
+| New game from the main menu | Core | Yes | Yes |
+| New game, agent players mod off | Core | Yes | Only the old values |
+| New game after a restart, core's `LoadOrder` 100 | Agent players mod | None | Yes |
+| Load from the game, core's `LoadOrder` 100 | Agent players mod | Yes | Yes |
+
+Each row is one run.
 
 ### API probe by state
 
@@ -104,4 +136,4 @@ The first five items were checked on Windows on 2026-10-22, and the last three o
 | `InGame` | `function` | `table` | `function` | `function` |
 | `SentientSystemsCore_UI` | `function` | Not checked | `function` | Not checked |
 
-Date checked: game files on 2026-10-16. Running game on Windows: 2026-10-22, and the move from the core mod's UI state on 2026-10-23.
+Date checked: game files on 2026-10-16. Running game on Windows: 2026-10-22, the move from the core mod's UI state on 2026-10-23, and what two mods share on 2026-12-27.

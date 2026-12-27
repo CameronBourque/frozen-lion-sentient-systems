@@ -37,9 +37,13 @@ How the tests run, where they go, and the coverage they need, in every package. 
   It uses no Docker image, since Docker Hub refuses anonymous pulls from the shared runners past its rate limit. Dependabot bumps the version with a `ci` pull request. To bump it by hand, run `go get -tool github.com/rhysd/actionlint/cmd/actionlint@<version>` in `scripts/actionlint/`.
 
   To run it locally with Go installed, run `go -C scripts/actionlint build -o <file> github.com/rhysd/actionlint/cmd/actionlint` from the repo root, then run `<file>` from there.
-- `npm run test:lua` runs busted on the core mod's Lua tests, with the settings in `.busted`. Lua tests go in `packages/core/mod/Test/`, which mirrors the mod folder and uses PascalCase, as `Scripts/` and `UI/` do.
+- `npm run test:lua` runs busted on each mod's Lua tests, with the settings in `.busted`. Lua tests go in the mod's `Test/` folder, such as `packages/core/mod/Test/`.
+
+  `Test/` mirrors the mod folder and uses PascalCase, as `Scripts/` and `UI/` do.
 
   A test file ends in `.test.lua`, so the tests for `Scripts/SentientSystemsCore_Common.lua` go in `Test/Scripts/SentientSystemsCore_Common.test.lua`.
+
+  The core mod's `Test/` also holds the helpers that every mod's tests use.
 
   `Test/Game.lua` loads a mod file into an environment that matches the game's Lua. Its `include` finds files through `ImportFiles` in the `.modinfo`, as the game does, so a file missing from the `.modinfo` fails in the tests too.
 
