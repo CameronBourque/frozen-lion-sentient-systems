@@ -14,7 +14,7 @@ Every player in a game is in the same stage on a given turn. A number compared w
 
 The review sums the measures up for each era: the median rank over the era's turns, and each ratio on the era's last turn. Eras mark the stages of a game on any game speed.
 
-The native AI's bonuses at higher difficulties skew every relative measure. The MVP gate preset uses Prince. The targets below assume a difficulty that gives the native AI no bonus.
+The native AI's bonuses at higher difficulties skew every relative measure. The MVP gate preset uses Prince, which [gives the AI a small bonus](../../findings/lua/front-end/player-difficulty.md#what-we-know-now). The targets below assume a difficulty that gives the native AI no bonus.
 
 ## Targets
 

@@ -34,6 +34,8 @@ None open.
   The exception is `CITY_STATE_COUNT`. `MapSize_ValueChanged` in `GameSetupLogic.lua` sets the map size's player count, such as 4 for tiny, and its default city-state count. A count written again after the refresh stays. Confirmed, 2026-11-29 and 2026-11-30.
 - **Player difficulty.** Each player's `HANDICAP_TYPE_ID` stays at Prince when `GAME_HANDICAP` changes. `PlayerConfigurations[id]:SetHandicapTypeID` after the refresh sets it. Confirmed in `MainMenu`, 2026-11-30.
 - **Difficulty in a hosted game.** `GameDifficulty` in `SetupParameters.xml` has `SupportsInternetMultiplayer="0"`, so an internet game doesn't offer it. `PlayerDifficulty` has no such limit. `StagingRoom.lua` makes a dropdown of it for each player. From game files, 2026-12-28.
+
+  What it changes is in [player-difficulty.md](player-difficulty.md).
 - **Default player count in a network game.** `MapSize_ValueChanged` in `GameSetupLogic.lua` limits the map size's default player count to 8 in a network game. The defaults are 10 for large and 12 for huge. From game files, 2026-12-28.
 
   `GameConfiguration.SetParticipatingPlayerCount(12)` right after it goes past the limit. A private hosted game on a huge map started with 12 major civs. Confirmed, 2026-12-28.
