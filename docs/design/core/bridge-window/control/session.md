@@ -49,6 +49,7 @@ The connection says who plays the turns: `agent`, the built-in agent, or `mcp`, 
 
 - It is `off` until the connection becomes `mcp`, then `starting`, then `serving` with the `url` and the [MCP configurations](../../mcp-server/configuration.md), or `failed` with the `reason`, such as a taken port.
 - It goes back to `off` when the connection leaves `mcp`, and the server closes. The bridge closes it before it exits, so no request is cut off mid-reply.
+- A close also clears the [seat claim](../../mcp-server/README.md) that the client's actions set. It sends the call at once, so a run started next sets its own claim after it.
 - `connect` and `toMainMenu` return before the server starts or closes, and status events report each state.
 - Each start and close runs after the one before, so a close frees the port before the next start listens on it. A start that a switch away overtook starts nothing, and a server that started after the switch closes without showing `serving`.
 - A failed server stays `failed` while the connection is `mcp`. To try again, go back to the **Main menu** and choose MCP.

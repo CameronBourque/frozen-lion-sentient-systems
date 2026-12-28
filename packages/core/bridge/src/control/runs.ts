@@ -65,12 +65,7 @@ export function runCalls(context: RunContext): RunCalls {
 		logger.info("stopping", "Stopping once the Lua command in progress ends. Press Ctrl+C to exit at once.");
 		await agents?.stop();
 		agents = undefined;
-
-		// With no connection, the next connect clears it.
-		if (client.isConnected) {
-			await clearSeatClaim(client, logger);
-		}
-
+		await clearSeatClaim(client, logger);
 		// The stop ended the turns' waits, so the next run starts unpaused.
 		runHold.resume();
 		logger.warn("stopped", `Stopped the run: ${reason}. The run spent ${describeSpend(runSpend())}`, { reason, ...runSpend() });

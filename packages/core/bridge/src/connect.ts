@@ -28,8 +28,22 @@ export async function resyncForRun(client: GameClient, logger: Logger, onEvent: 
 	}
 }
 
+// Warns and never throws, so the action that claims the seat still runs.
+export async function claimSeat(client: GameClient, logger: Logger): Promise<void> {
+	try {
+		await callCore(client, logger, SET_SEAT_CLAIM, [true], {});
+	} catch (error) {
+		logger.warn("seat_claim_failed", explainFailure(error, "seat claim", ". The next action claims the seat again"));
+	}
+}
+
 // Warns and never throws, so a run always finishes its stop.
 export async function clearSeatClaim(client: GameClient, logger: Logger): Promise<void> {
+	// With no connection, the next connect clears it.
+	if (!client.isConnected) {
+		return;
+	}
+
 	try {
 		await callCore(client, logger, SET_SEAT_CLAIM, [false], {});
 	} catch (error) {

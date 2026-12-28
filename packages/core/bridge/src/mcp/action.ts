@@ -17,10 +17,12 @@ const REASON = z.string().min(1).max(REASON_MAX_LENGTH).describe(
 );
 
 // The reason comes first, so a model gives it before the action's fields.
-export function registerAction(server: McpServer, { client, player, logger }: ToolContext, spec: ActionSpec): void {
+export function registerAction(server: McpServer, { client, player, logger, claimSeat }: ToolContext, spec: ActionSpec): void {
 	const { tool, description, input } = spec;
 	const schema = z.object({ reason: REASON, ...input.shape });
 	const handle = ({ reason, ...args }: z.infer<typeof schema>): Promise<CallToolResult> => forPlayer(client, player, async (playerID) => {
+		await claimSeat?.();
+
 		const listener = listenForDone(client);
 
 		try {

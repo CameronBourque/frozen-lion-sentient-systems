@@ -1,8 +1,11 @@
 // Tests: docs/design/core/bridge-window/control/session.md#mcp-server-state
 
-import { expect, test, vi } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { type McpServerState, type StartMcp, mcpServer } from "../../src/control/mcp-server.js";
+import type { GameClient } from "../../src/game/client.js";
+import type { ToolContext } from "../../src/mcp/context.js";
 import type { McpHttpResult } from "../../src/mcp/http.js";
+import { type FakeGame, startGame } from "../tuner/fake-game.js";
 import { MCP_URL, SERVING, toolContext } from "./fake-mcp.js";
 
 // A server whose start answers with served, and the states it went through.
@@ -87,4 +90,100 @@ test("a close that fails warns, and the next start still runs", async () => {
 	expect(warn).toHaveBeenCalledWith("mcp_failed", "The MCP server failed: Error: socket hang up", { reason: "Error: socket hang up" });
 	expect(startMcp).toHaveBeenCalledTimes(2);
 	expect(states.at(-1)).toEqual(SERVING);
+});
+
+describe("seat claim", () => {
+	const CLAIM = "SentientSystems_SetSeatClaim(true)";
+	const CLEAR = "SentientSystems_SetSeatClaim(false)";
+
+	// A served server over the fake game, and the context its tools get.
+	async function served() {
+		const { game, client } = await startGame();
+		const close = vi.fn(() => Promise.resolve());
+		const context = { ...toolContext(), client };
+		let tools: ToolContext | undefined;
+		const made = mcpServer(3000, context, () => undefined, (_port, given) => {
+			tools = given;
+
+			return serving(close);
+		});
+
+		await made.start();
+
+		return { game, client, made, close, logger: context.logger, claim: async () => tools?.claimSeat?.() };
+	}
+
+	const sent = (game: FakeGame): string[] => game.commands.map(({ lua }) => lua);
+
+	test("an action sets it each time, since a load clears it, and the close clears it once", async () => {
+		const { game, made, claim } = await served();
+
+		await claim();
+		await claim();
+		await made.close();
+		await made.close();
+
+		expect(sent(game)).toEqual([CLAIM, CLAIM, CLEAR]);
+	});
+
+	test("a close with no action before it sends nothing", async () => {
+		const { game, made } = await served();
+
+		await made.close();
+
+		expect(sent(game)).toEqual([]);
+	});
+
+	test("an action still under way at the close sets no claim", async () => {
+		const { game, made, claim } = await served();
+
+		await claim();
+
+		const closing = made.close();
+
+		await claim();
+		await closing;
+
+		expect(sent(game)).toEqual([CLAIM, CLEAR]);
+	});
+
+	// A run started right after the switch would lose its claim otherwise.
+	test("the close clears it before a run started next can set its own", async () => {
+		const { game, client, made, claim } = await served();
+
+		await claim();
+
+		const closing = made.close();
+
+		await client.lines("SentientSystems_SetSeatClaim", [true]);
+		await closing;
+
+		expect(sent(game)).toEqual([CLAIM, CLEAR, CLAIM]);
+	});
+
+	test("a claim that fails warns, and the action goes on", async () => {
+		const { game, claim, logger } = await served();
+		const warn = vi.spyOn(logger, "warn");
+
+		game.onCommand = () => ({ luaError: "boom" });
+		await claim();
+
+		expect(warn).toHaveBeenCalledWith("seat_claim_failed", "The seat claim failed in the game: boom");
+	});
+
+	test("a close with no connection to the game sends nothing", async () => {
+		const context = { ...toolContext(), client: { isConnected: false, lines: vi.fn(() => Promise.resolve([])) } as unknown as GameClient };
+		let tools: ToolContext | undefined;
+		const made = mcpServer(3000, context, () => undefined, (_port, given) => {
+			tools = given;
+
+			return serving(() => Promise.resolve());
+		});
+
+		await made.start();
+		await tools?.claimSeat?.();
+		await made.close();
+
+		expect(context.client.lines).toHaveBeenCalledExactlyOnceWith("SentientSystems_SetSeatClaim", [true]);
+	});
 });

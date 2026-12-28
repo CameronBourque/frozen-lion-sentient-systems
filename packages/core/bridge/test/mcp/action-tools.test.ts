@@ -4,9 +4,11 @@ import type { Client } from "@modelcontextprotocol/client";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import type { GameClient } from "../../src/game/client.js";
 import { Logger } from "../../src/log.js";
+import { createServer } from "../../src/mcp/server.js";
+import { connectClient } from "../../src/mcp/in-process.js";
 import { TOOK_REQUEST } from "../../src/actions/changes.js";
 import { type FakeGame, startGame } from "../tuner/fake-game.js";
-import { NOT_CONNECTED, PLAYER_3, answerStash, callTool, connectTools } from "./tools.js";
+import { NOT_CONNECTED, PLAYER_3, QUIET, answerStash, callTool, connectTools } from "./tools.js";
 
 const OK = { ok: true };
 const REASON = "Testing the tool.";
@@ -54,6 +56,49 @@ describe("registerAction", () => {
 		const offline = await connectTools({ isConnected: false } as GameClient);
 
 		expect(await callTool(offline, "end_turn", { reason: REASON })).toEqual(NOT_CONNECTED);
+	});
+});
+
+describe("the seat claim", () => {
+	const CLAIMED = "claimed";
+
+	// Notes each claim among the commands the game got.
+	async function claiming(): Promise<{ outside: Client; order: string[] }> {
+		const order: string[] = [];
+		const outside = await connectClient(createServer({ client, player: PLAYER_3, memory: () => "", logger: QUIET, claimSeat: () => {
+			order.push(CLAIMED);
+
+			return Promise.resolve();
+		} }));
+		const stash = game.onCommand;
+
+		game.onCommand = (stateIndex, lua) => {
+			order.push(lua);
+
+			return stash(stateIndex, lua);
+		};
+
+		return { outside, order };
+	}
+
+	test("comes before each action", async () => {
+		answerStash(game, { "SentientSystems_EndTurn(3, false)": OK });
+
+		const { outside, order } = await claiming();
+
+		await callTool(outside, "end_turn", { reason: REASON });
+		await callTool(outside, "end_turn", { reason: REASON });
+
+		expect(order.filter((step) => !step.startsWith("SentientSystems_PrintPiece"))).toEqual([CLAIMED, "SentientSystems_Stash(SentientSystems_EndTurn(3, false))", CLAIMED, "SentientSystems_Stash(SentientSystems_EndTurn(3, false))"]);
+	});
+
+	test("never comes with a read", async () => {
+		const { outside, order } = await claiming();
+
+		await callTool(outside, "get_state");
+
+		expect(order).toContain("SentientSystems_Stash(SentientSystems_GetState(3))");
+		expect(order).not.toContain(CLAIMED);
 	});
 });
 
