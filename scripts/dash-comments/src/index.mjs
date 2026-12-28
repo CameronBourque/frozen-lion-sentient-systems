@@ -7,4 +7,4 @@ import { checkComments } from "./check.mjs";
 
 const root = path.resolve(import.meta.dirname, "../../..");
 
-report(checkComments(readRepoFiles(["*.lua"]), undefined, repoDocs(root)));
+report(checkComments(readRepoFiles(["*.lua", "*.sql"]), undefined, repoDocs(root)));

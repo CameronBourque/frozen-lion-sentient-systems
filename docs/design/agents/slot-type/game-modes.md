@@ -40,6 +40,16 @@ You pick simultaneous, dynamic, or one at a time in the lobby. The agent players
 - **Simultaneous is the default.** The agents think while you play. One at a time, you [wait for each agent's whole turn](../../../findings/agent-runs/beside-you.md#what-we-know-now).
 - **Several people on one computer play one at a time,** because they share its screen. The lobby offers them no other style.
 
+The setting is the game configuration value `SENTIENT_SYSTEMS_TURN_STYLE`. It holds the game's own name for the mode, which the agent players mod writes to its turn data:
+
+| Turn style | Value |
+| --- | --- |
+| Simultaneous | `TURNMODE_SIMULTANEOUS` |
+| Dynamic | `TURNMODE_DYNAMIC` |
+| One at a time | `TURNMODE_SEQUENTIAL` |
+
+A game with no value keeps its own turns, so an ordinary game doesn't change.
+
 ## Saves
 
 - **Each menu has its own folder.** Saves go to `Saves/Sentient Systems/Local/`, whichever kind of game made them. The load menu lists that folder. **Online** gets its own beside it, so the two never mix. See [shared-saves.md](../../../findings/tuner/shared-saves.md#a-folder-of-the-mods-own).

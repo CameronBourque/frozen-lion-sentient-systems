@@ -14,7 +14,7 @@ What `npm run lint` checks, and the scripts it runs. Part of the [code rules](RE
 
   ESLint reads only JavaScript and TypeScript, so lint runs a comment script for each comment syntax, named for it rather than for a language. Each entry file lists its file patterns, so a new language with the same syntax only adds a pattern:
 
-  - `scripts/dash-comments/` reads `--` comments, in Lua. The CI `lint` job has no Lua tool.
+  - `scripts/dash-comments/` reads `--` comments, in Lua and SQL. The CI `lint` job has no Lua tool.
   - `scripts/hash-comments/` reads `#` comments, in YAML. It runs only the block and doc path rules below.
   - `scripts/slash-comments/` reads `//` and `/* */` comments, in Rust and CSS. It reads a `/* */` comment only when nothing follows it on its last line.
 
