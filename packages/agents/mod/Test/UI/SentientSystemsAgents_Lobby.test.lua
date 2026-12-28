@@ -23,6 +23,7 @@ local popup
 local luaEvents
 local released
 local leaderRows
+local difficultyMenus
 local playerErrors
 local tooltip
 local events
@@ -243,6 +244,11 @@ local function AddGameSetup()
 	function env.RebuildPlayerParameters(headless)
 		calls[#calls + 1] = { "RebuildPlayerParameters", headless }
 		leaderRows = {}
+		difficultyMenus = {}
+	end
+
+	function env.SetupHandicapPulldown(id, menu)
+		difficultyMenus[id] = menu
 	end
 
 	function env.SetupLeaderPulldown(id, row, name, _, _, _, _, controls)
@@ -370,6 +376,7 @@ before_each(function()
 	luaEvents = {}
 	released = {}
 	leaderRows = {}
+	difficultyMenus = {}
 	playerErrors = {}
 	tooltip = nil
 	env.LuaEvents = LuaEvents()
@@ -447,6 +454,7 @@ before_each(function()
 			row.Number = Label()
 			row.You = Label()
 			row.Player = PullDown()
+			row.Difficulty = PullDown()
 			rows[#rows + 1] = row
 		end,
 		SetInputHandler = function(_, handler, takesStruct)
@@ -795,6 +803,34 @@ describe("the leaders", function()
 		assert.same({ "IconInstance", "Top", "info stack" }, tooltip.HeaderIconIM)
 		assert.same({ "CivIconInstance", "Top", "info stack" }, tooltip.CivHeaderIconIM)
 		assert.same({ "HeaderInstance", "Top", "info stack" }, tooltip.HeaderIM)
+	end)
+end)
+
+describe("the difficulty", function()
+	before_each(function()
+		onShow()
+	end)
+
+	it("has the game's dropdown in each seat, yours too", function()
+		for seat = 1, 6 do
+			assert.equal(rows[seat].Difficulty, difficultyMenus[seat - 1])
+		end
+
+		assert.is_nil(difficultyMenus[6])
+	end)
+
+	it("gets new dropdowns for the seats of a new map size", function()
+		PickMapSize("MAPSIZE_HUGE")
+
+		assert.equal(rows[1].Difficulty, difficultyMenus[0])
+		assert.equal(rows[12].Difficulty, difficultyMenus[11])
+	end)
+
+	it("stays when the seat's player changes", function()
+		players[1].HANDICAP_TYPE_ID = "deity"
+		rows[2].Player.entries[2].callbacks.click()
+
+		assert.equal("deity", players[1].HANDICAP_TYPE_ID)
 	end)
 end)
 

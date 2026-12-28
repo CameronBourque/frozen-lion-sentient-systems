@@ -114,6 +114,7 @@
 					</GridButton>
 				</InstanceData>
 			</PullDown>
+			<PullDown ID="Difficulty" Style="PullDownBlue" Anchor="L,C" Offset="640,0" Size="140,24" ScrollThreshold="400" AutoSizePopUp="1"/>
 		</Box>
 	</Instance>
 	<!-- The leader tooltip, as in StagingRoom.xml. -->

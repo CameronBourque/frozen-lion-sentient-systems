@@ -111,7 +111,7 @@ local function GetSeatCount()
 	return GameConfiguration.GetParticipatingPlayerCount() - GameConfiguration.GetHiddenPlayerCount()
 end
 
--- The leader dropdowns belong to the player parameters, so both are new.
+-- These dropdowns belong to the player parameters, so both are new.
 local function RebuildSeats()
 	RebuildPlayerParameters()
 
@@ -121,6 +121,7 @@ local function RebuildSeats()
 		end
 
 		SetupLeaderPulldown(seat - 1, rows[seat], "PlayerPullDown", nil, nil, nil, nil, leaderTooltip)
+		SetupHandicapPulldown(seat - 1, rows[seat].Difficulty)
 	end
 end
 
