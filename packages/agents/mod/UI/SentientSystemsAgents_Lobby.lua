@@ -197,6 +197,13 @@ local function GetDefaultPlayerCount(size)
 	return sizes and sizes[1] and sizes[1].DefaultPlayers
 end
 
+-- The game closes only AI slots: docs/findings/lua/front-end/game-setup.md
+local function ReleaseSeatsAfter(count)
+	for seat = count + 1, GetSeatCount() do
+		SetSeatPlayer(seat, DEFAULT_PLAYER)
+	end
+end
+
 local function CountChoices(choices)
 	local count = 0
 
@@ -322,9 +329,13 @@ end
 
 -- The game stops at 8: docs/findings/lua/front-end/game-setup.md
 function MapSize_ValueChanged(parameter)
-	ChangeMapSize(parameter)
-
 	local count = GetDefaultPlayerCount(parameter.Value)
+
+	if count then
+		ReleaseSeatsAfter(count)
+	end
+
+	ChangeMapSize(parameter)
 
 	if count then
 		GameConfiguration.SetParticipatingPlayerCount(count + GameConfiguration.GetHiddenPlayerCount())

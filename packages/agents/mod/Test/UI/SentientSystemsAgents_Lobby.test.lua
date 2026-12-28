@@ -203,12 +203,16 @@ local function AddGameSetup()
 		GetHiddenPlayerCount = function()
 			return hiddenCount
 		end,
-		-- The game closes the other slots, and clears what they held.
+		-- The game closes the other slots and clears them, but not a taken one.
 		SetParticipatingPlayerCount = function(count)
 			playerCount = count
 
 			for id = count, 11 do
-				players[id] = { status = "closed" }
+				if players[id].status == "taken" then
+					playerCount = playerCount + 1
+				else
+					players[id] = { status = "closed" }
+				end
 			end
 		end,
 	}
@@ -831,6 +835,17 @@ describe("a map size", function()
 		assert.is_true(rows[3].Top.hidden)
 	end)
 
+	it("closes the seats of the people and agents that a smaller map has no room for", function()
+		rows[5].Player.entries[1].callbacks.click()
+		rows[6].Player.entries[2].callbacks.click()
+		PickMapSize("MAPSIZE_DUEL")
+
+		assert.equal(2, playerCount)
+		assert.same({ "Human", "AI" }, SeatTexts())
+		assert.equal("closed", players[4].status)
+		assert.equal("closed", players[5].status)
+	end)
+
 	it("keeps the picks of the seats that stay, and starts the others over as AI", function()
 		rows[2].Player.entries[2].callbacks.click()
 		rows[6].Player.entries[2].callbacks.click()
@@ -1016,6 +1031,7 @@ describe("starting a game", function()
 
 	it("hosts the game as the lobby set it up, and keeps the lobby open", function()
 		rows[2].Player.entries[2].callbacks.click()
+		calls = {}
 		ClickStart()
 
 		assert.same({ { "HostGame", "steam" } }, calls)
