@@ -30,7 +30,7 @@ const RECORDS_QUERY = z.strictObject({
 	count: z.coerce.number().int().min(1).max(FEED_SIZE),
 });
 
-export type ControlCalls = Omit<Control, "ready" | "onEvent">;
+export type ControlCalls = Omit<Control, "ready" | "onEvent" | "isRunOn">;
 
 export interface ControlHttp {
 	ready: string;

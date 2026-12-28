@@ -415,7 +415,7 @@ test("a stop with exitAfterStop exits before the run goes idle", async () => {
 	expect(phases).toEqual(["stopping"]);
 });
 
-test("a stop called while the run stops resolves once the run has stopped", async () => {
+test("a stop called while the run stops is refused, and the first resolves once the run has stopped", async () => {
 	const { control: runs } = control({ exitAfterStop: false });
 
 	await ended(runs.call("start", {}));
@@ -424,10 +424,10 @@ test("a stop called while the run stops resolves once the run has stopped", asyn
 
 	expect(runs.status().phase).toBe("stopping");
 
-	await ended(runs.call("stop", { reason: "q was pressed" }));
+	expect(await runs.call("stop", { reason: "q was pressed" })).toEqual({ ok: false, errors: ["The run is stopping"] });
 
-	expect(runs.status().phase).toBe("idle");
 	await first;
+	expect(runs.status().phase).toBe("idle");
 });
 
 // The game goes on to turn 2 while no run plays, as an AI's turn would.
@@ -544,6 +544,87 @@ describe("pause", () => {
 		await ended(runs.call("start", {}));
 		expect(runs.status().phase).toBe("paused");
 		expect(sent().filter((lua) => lua === "SentientSystems_Resync()")).toHaveLength(1);
+	});
+});
+
+describe("seat claim", () => {
+	const CLAIM = "SentientSystems_SetSeatClaim(true)";
+	const CLEAR = "SentientSystems_SetSeatClaim(false)";
+
+	// Answers the call that clears the claim with the result given.
+	const answerClear = (result: CommandResult): void => {
+		game.onCommand = (_stateIndex, lua) => lua === CLEAR ? result : {};
+	};
+
+	test("a start claims the seat before the resync, and a stop clears it before the run goes idle", async () => {
+		const { control: runs } = control({ exitAfterStop: false });
+
+		expect(runs.isRunOn()).toBe(false);
+		await ended(runs.call("start", {}));
+		expect(sent()).toEqual([CLAIM, "SentientSystems_Resync()"]);
+		expect(runs.isRunOn()).toBe(true);
+
+		await ended(runs.call("stop", { reason: "x was pressed" }));
+		expect(sent()).toEqual([CLAIM, "SentientSystems_Resync()", CLEAR]);
+		expect(runs.isRunOn()).toBe(false);
+	});
+
+	test("a pause keeps the claim", async () => {
+		const { control: runs } = control({ exitAfterStop: false });
+
+		await ended(runs.call("start", {}));
+		void runs.call("pause", {});
+
+		expect(runs.isRunOn()).toBe(true);
+		expect(sent()).not.toContain(CLEAR);
+	});
+
+	test("a quit clears the claim before the bridge exits", async () => {
+		const { control: runs, exit } = control({ exitAfterStop: false });
+
+		exit.mockImplementation(() => expect(sent()).toContain(CLEAR));
+		await ended(runs.call("start", {}));
+		await ended(runs.call("quit", { reason: "q was pressed" }));
+
+		expect(exit).toHaveBeenCalledOnce();
+	});
+
+	test("a claim that can't be cleared warns, and the run still stops", async () => {
+		answerClear({ luaError: "boom" });
+
+		const warn = vi.spyOn(logger, "warn");
+		const { control: runs } = control({ exitAfterStop: false });
+
+		await ended(runs.call("start", {}));
+		await ended(runs.call("stop", { reason: "x was pressed" }));
+
+		expect(warn).toHaveBeenCalledWith("seat_claim_failed", expect.stringContaining("failed in the game: boom"));
+		expect(runs.status().phase).toBe("idle");
+	});
+
+	test("a stop at the main menu warns about no claim", async () => {
+		const warn = vi.spyOn(logger, "warn");
+		const { control: runs } = control({ exitAfterStop: false });
+
+		await ended(runs.call("start", {}));
+		game.states = [{ index: 0, name: "Main State" }];
+		client.forgetStates();
+		await ended(runs.call("stop", { reason: "x was pressed" }));
+
+		expect(warn).not.toHaveBeenCalledWith("seat_claim_failed", expect.anything());
+		expect(runs.status().phase).toBe("idle");
+	});
+
+	test("a stop with no connection sends nothing", async () => {
+		client = new GameClient();
+
+		const { control: runs } = control({ exitAfterStop: false });
+
+		await ended(runs.call("start", {}));
+		await ended(runs.call("stop", { reason: "x was pressed" }));
+
+		expect(sent()).toEqual([]);
+		expect(runs.status().phase).toBe("idle");
 	});
 });
 

@@ -50,7 +50,7 @@ export type Call = <Name extends CommandName>(name: Name, input: CommandInput<Na
 
 export type ReadCall = <Name extends ReadName>(name: Name, input: ReadInput<Name>) => Promise<ReadReply<Name>>;
 
-export type Control = SessionCalls & Pick<RunCalls, "onEvent"> & { call: Call; read: ReadCall };
+export type Control = SessionCalls & Pick<RunCalls, "onEvent" | "isRunOn"> & { call: Call; read: ReadCall };
 
 const BY_NAME = new Map<string, Command>(COMMANDS.map((declared) => [declared.name, declared as Command]));
 
@@ -100,5 +100,5 @@ export function createControl(context: ControlContext): Control {
 
 	const read = ((name: ReadName, input: unknown) => Promise.resolve((READ_BY_NAME.get(name) as Read).run(parts, input))) as ReadCall;
 
-	return { ...session, onEvent: parts.runs.onEvent, call, read };
+	return { ...session, onEvent: parts.runs.onEvent, isRunOn: parts.runs.isRunOn, call, read };
 }

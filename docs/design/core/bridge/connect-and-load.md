@@ -11,7 +11,9 @@ What the bridge does with the core mod's lines, on each connect, and on each loa
   The cut covers both the `My Games` folder and the game's install folder. The core version line comes back in the lines of the game client's `lines()` call, not as an `output` event.
 - **Resync on connect.** When the bridge starts or reconnects, it asks the game whose turn it is. After the version call, `src/connect.ts` calls `SentientSystems_Resync()`, which prints the [turn and session signals](../mod/lines.md#resync) that are due.
 
-  If the version call fails, the resync is skipped, since it would fail the same way. Events cover everything after that. Without this step, a bridge restart in the middle of a turn misses the turn-start event.
+  Before the resync, the bridge calls `SentientSystems_SetSeatClaim()`. It sets the [seat claim](../../architecture.md#seat-claim) if a run goes on and clears it if none does. The resync names only agent players, so core must know about your seat first.
+
+  If the version call fails, the seat claim and the resync are skipped, since they would fail the same way. Events cover everything after that. Without this step, a bridge restart in the middle of a turn misses the turn-start event.
 - **Load reset.** `src/game-load.ts` handles the [load signal](../mod/lines.md#load-signal). On `LOAD_READY` and the [exit line](../mod/lines.md#exit-line), the bridge starts a new log file, as [logs.md](logs.md) describes. On `GAME_READY` and the exit line, it drops the client's state list with `forgetStates()`, so the next command lists the states again.
 
   On `LOAD_READY`, it also empties the bridge window's [feed](../bridge-window/page/feed/README.md), so the feed starts where the game's log file does.

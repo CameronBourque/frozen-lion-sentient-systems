@@ -143,7 +143,7 @@ const lineHandlers: LineHandlers = {
 client.on("connected", () => {
 	logger.info("connected", "Connected to the game's tuner");
 	// onConnect warns about its own failures, so nothing waits on it.
-	void onConnect(client, logger, lineHandlers);
+	void onConnect(client, logger, control.isRunOn, lineHandlers);
 });
 client.on("disconnected", () => logger.info("disconnected", "Disconnected from the game's tuner"));
 client.on("output", (line) => readLine(line, logger, lineHandlers));
