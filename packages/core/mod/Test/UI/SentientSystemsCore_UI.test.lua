@@ -497,6 +497,103 @@ describe("the popups", function()
 
 		assert.equal(1, turnedOff)
 	end)
+
+	describe("with you in seat 0 and an agent in seat 1", function()
+		before_each(function()
+			SetPlayers({ [0] = Player(0, true, true), [1] = Player(1, true, true) })
+			env.ExposedMembers.SentientSystems.agentPlayers = { 1 }
+		end)
+
+		it("leaves an open popup and leader screen to you, and closes them for the agent", function()
+			local closed = {}
+			local controls = {
+				["/InGame/EraReviewPopup"] = { name = "EraReviewPopup" },
+				["/InGame/DiplomacyActionView"] = {
+					IsHidden = function()
+						return false
+					end,
+				},
+				["/InGame/DiplomacyActionView/CloseButton"] = {
+					DoLeftClick = function()
+						closed[#closed + 1] = "DiplomacyActionView"
+					end,
+				},
+			}
+
+			env.ContextPtr.LookUpControl = function(_, path)
+				return controls[path]
+			end
+			env.UIManager = {
+				IsInPopupQueue = function()
+					return true
+				end,
+				DequeuePopup = function(_, context)
+					closed[#closed + 1] = context.name
+				end,
+			}
+			env.DiplomacyManager = {
+				FindOpenSessionID = function()
+					return nil
+				end,
+			}
+
+			for _, event in ipairs({ "GameCoreEventPublishComplete", "LoadScreenClose", "UIIdle" }) do
+				SetLocalPlayer(0)
+				Helpers.Fire(env.Events, event)
+				assert.same({}, closed)
+
+				SetLocalPlayer(1)
+				Helpers.Fire(env.Events, event)
+				assert.same({ "EraReviewPopup", "DiplomacyActionView" }, closed)
+				closed = {}
+			end
+		end)
+
+		it("leaves a dialog raised through InGamePopup to you", function()
+			local noted = {}
+
+			env.SentientSystems_NoteRaisedDialog = function(id)
+				noted[#noted + 1] = id
+			end
+
+			SetLocalPlayer(0)
+			Helpers.Fire(env.LuaEvents, "OnRaisePopupInGame", "UnitCaptured", {})
+			assert.same({}, noted)
+
+			SetLocalPlayer(1)
+			Helpers.Fire(env.LuaEvents, "OnRaisePopupInGame", "UnitCaptured", {})
+			assert.same({ "UnitCaptured" }, noted)
+		end)
+
+		it("keeps your tech, civic, and boost popups on", function()
+			local turnedOff = 0
+
+			env.LuaEvents.TutorialUIRoot_DisableTechAndCivicPopups = function()
+				turnedOff = turnedOff + 1
+			end
+
+			SetLocalPlayer(0)
+			Helpers.Fire(env.Events, "LoadGameViewStateDone")
+			assert.equal(0, turnedOff)
+
+			SetLocalPlayer(1)
+			Helpers.Fire(env.Events, "LoadGameViewStateDone")
+			assert.equal(1, turnedOff)
+		end)
+
+		it("leaves an AI's statement to you, even a goodbye that it would close for the agent", function()
+			local handled = {}
+
+			env.SentientSystems_HandleStatement = function(_, toID)
+				handled[#handled + 1] = toID
+			end
+
+			Helpers.Fire(env.Events, "DiplomacyStatement", 4, 0, { SessionID = 7 })
+			Helpers.Fire(env.Events, "DiplomacyStatement", 4, 1, { SessionID = 8 })
+
+			assert.same({ 1 }, handled)
+		end)
+	end)
 end)
 
 describe("SentientSystems_Resync", function()
