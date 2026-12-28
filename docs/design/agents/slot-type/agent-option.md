@@ -26,6 +26,8 @@ The seats get the wider side, because a row also holds the player type and the d
 
 The settings are in two columns when both fit beside the seats, and in one column when they don't. The window is at least 1,248 wide, so on a narrower screen the seats lose their right edge.
 
+Each column's options are centered under its header. The settings share a left and a right edge, and each label sits just left of its control, as on the game's setup screens.
+
 ## Leaders
 
 Each seat has the leader and color dropdowns of the game's **Create Game** screen, laid out like a player's row in the staging room.
