@@ -25,15 +25,30 @@ local PICKER_WINDOWS = { "CityStatePicker", "LeaderPicker", DEFAULT_PICKER }
 -- The leader lists hold these too, but a pool can't.
 local RANDOM_LEADERS = { RANDOM = true, RANDOM_POOL1 = true, RANDOM_POOL2 = true }
 
+local LEADER_POOLS = {
+	{ setting = "LeaderPool1", id = LeaderRandomPoolTypes.LEADER_RANDOM_POOL_1 },
+	{ setting = "LeaderPool2", id = LeaderRandomPoolTypes.LEADER_RANDOM_POOL_2 },
+}
+
 local OFFLINE_TOOLTIP = "Go online in Steam, and sign in to your 2K account. If Civ VI started offline, restart it."
 
 local rows = {}
 local launching = false
 local warning = PopupDialog:new("CityStateWarningPopup")
+local leaderTooltip = {}
 
 -- The game's setup scripts call these by name, so a new one replaces it.
 local CreateSetting = GameParameters_UI_CreateParameter
 local ChangeMapSize = MapSize_ValueChanged
+
+-- No one has joined yet: docs/findings/lua/front-end/setup-leaders.md
+function CheckExternalEnabled(_, enabled)
+	return enabled
+end
+
+function SetupParameters.Config_CanWriteParameter()
+	return not Network.IsInSession()
+end
 
 -- Seats count from 1, and player IDs from 0.
 local function GetSeatConfig(seat)
@@ -96,13 +111,22 @@ local function GetSeatCount()
 	return GameConfiguration.GetParticipatingPlayerCount() - GameConfiguration.GetHiddenPlayerCount()
 end
 
+-- The leader dropdowns belong to the player parameters, so both are new.
+local function RebuildSeats()
+	RebuildPlayerParameters()
+
+	for seat = 1, GetSeatCount() do
+		if not rows[seat] then
+			AddSeat(seat)
+		end
+
+		SetupLeaderPulldown(seat - 1, rows[seat], "PlayerPullDown", nil, nil, nil, nil, leaderTooltip)
+	end
+end
+
 -- A new map size can add seats, whose slots have no player yet.
 local function UpdateSeats()
 	local count = GetSeatCount()
-
-	for seat = #rows + 1, count do
-		AddSeat(seat)
-	end
 
 	for seat, row in ipairs(rows) do
 		row.Top:SetHide(seat > count)
@@ -123,10 +147,10 @@ local function GetDefaultPlayerCount(size)
 	return sizes and sizes[1] and sizes[1].DefaultPlayers
 end
 
-local function CountChoices(parameter)
+local function CountChoices(choices)
 	local count = 0
 
-	for _, choice in ipairs(parameter.Values) do
+	for _, choice in ipairs(choices) do
 		if not RANDOM_LEADERS[choice.Value] then
 			count = count + 1
 		end
@@ -136,7 +160,7 @@ local function CountChoices(parameter)
 end
 
 local function ShowPicked(button, parameter)
-	local total = CountChoices(parameter)
+	local total = CountChoices(parameter.Values)
 	local picked = parameter.Value and #parameter.Value or 0
 
 	-- These settings hold what you leave out.
@@ -256,7 +280,7 @@ function MapSize_ValueChanged(parameter)
 		GameConfiguration.SetParticipatingPlayerCount(count + GameConfiguration.GetHiddenPlayerCount())
 	end
 
-	RebuildPlayerParameters(true)
+	RebuildSeats()
 end
 
 -- The menu resets the game mode: docs/findings/lua/front-end/joining-screen.md
@@ -267,7 +291,7 @@ local function SetUpGame()
 		GameConfiguration.SetValue("PRIVATE_GAME", true)
 	end
 
-	RebuildPlayerParameters(true)
+	RebuildSeats()
 	GameSetup_RefreshParameters()
 end
 
@@ -289,6 +313,34 @@ local function HasTooFewCityStates()
 	return #cityStates.AllValues - excluded < count.Value
 end
 
+local function CountPoolSeats(pool)
+	local count = 0
+
+	for seat = 1, GetSeatCount() do
+		if GetSeatConfig(seat):GetLeaderRandomPoolID() == pool.id then
+			count = count + 1
+		end
+	end
+
+	return count
+end
+
+local function HasTooFewLeaders()
+	for _, pool in ipairs(LEADER_POOLS) do
+		local setting = GetSetting(pool.setting)
+
+		if setting then
+			local excluded = setting.Value and #setting.Value or 0
+
+			if CountPoolSeats(pool) > CountChoices(setting.AllValues) - excluded then
+				return true
+			end
+		end
+	end
+
+	return false
+end
+
 local function HostGame()
 	local name = GameConfiguration.GetValue("GAME_NAME")
 
@@ -301,6 +353,14 @@ local function HostGame()
 	launching = Network.IsInSession()
 end
 
+local function CheckLeaderPools()
+	if HasTooFewLeaders() then
+		warning:ShowOkCancelDialog(Locale.Lookup("LOC_LEADER_POOL_TOO_FEW_WARNING"), HostGame)
+	else
+		HostGame()
+	end
+end
+
 local function StartGame()
 	-- A second click can come before the joining screen opens.
 	if Network.IsInSession() then
@@ -308,9 +368,9 @@ local function StartGame()
 	end
 
 	if HasTooFewCityStates() then
-		warning:ShowOkCancelDialog(Locale.Lookup("LOC_CITY_STATE_PICKER_TOO_FEW_WARNING"), HostGame)
+		warning:ShowOkCancelDialog(Locale.Lookup("LOC_CITY_STATE_PICKER_TOO_FEW_WARNING"), CheckLeaderPools)
 	else
-		HostGame()
+		CheckLeaderPools()
 	end
 end
 
@@ -328,7 +388,17 @@ local function GetStartProblem()
 		return OFFLINE_TOOLTIP
 	end
 
-	return GetGameParametersError() and Locale.Lookup("LOC_SETUP_PARAMETER_ERROR") or nil
+	if GetGameParametersError() then
+		return Locale.Lookup("LOC_SETUP_PARAMETER_ERROR")
+	end
+
+	for seat = 1, GetSeatCount() do
+		if GetPlayerParameterError(seat - 1) then
+			return Locale.Lookup("LOC_SETUP_PLAYER_PARAMETER_ERROR")
+		end
+	end
+
+	return nil
 end
 
 local function UpdateStartButton()
@@ -369,6 +439,15 @@ local function HandleInput(input)
 	return false
 end
 
+local function AddLeaderTooltip()
+	ContextPtr:BuildInstanceForControl("CivToolTip", leaderTooltip, Controls.TooltipContainer)
+	leaderTooltip.UniqueIconIM = InstanceManager:new("IconInfoInstance", "Top", leaderTooltip.InfoStack)
+	leaderTooltip.HeaderIconIM = InstanceManager:new("IconInstance", "Top", leaderTooltip.InfoStack)
+	leaderTooltip.CivHeaderIconIM = InstanceManager:new("CivIconInstance", "Top", leaderTooltip.InfoStack)
+	leaderTooltip.HeaderIM = InstanceManager:new("HeaderInstance", "Top", leaderTooltip.InfoStack)
+end
+
+AddLeaderTooltip()
 Controls.BackButton:RegisterCallback(Mouse.eLClick, CloseLobby)
 Controls.StartButton:RegisterCallback(Mouse.eLClick, StartGame)
 ContextPtr:SetInputHandler(HandleInput, true)

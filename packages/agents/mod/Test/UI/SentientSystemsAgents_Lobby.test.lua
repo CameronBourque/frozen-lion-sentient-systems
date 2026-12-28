@@ -22,6 +22,9 @@ local gameName
 local popup
 local luaEvents
 local released
+local leaderRows
+local playerErrors
+local tooltip
 local events
 
 local function Button()
@@ -145,6 +148,9 @@ local function PlayerConfiguration(id)
 		GetValue = function(_, key)
 			return players[id][key]
 		end,
+		GetLeaderRandomPoolID = function()
+			return players[id].pool or 0
+		end,
 	}
 end
 
@@ -204,7 +210,7 @@ local function AddGameSetup()
 		env.PlayerConfigurations[id] = PlayerConfiguration(id)
 	end
 
-	for _, name in ipairs({ "RebuildPlayerParameters", "ReleasePlayerParameters", "HideGameSetup" }) do
+	for _, name in ipairs({ "ReleasePlayerParameters", "HideGameSetup" }) do
 		env[name] = AddCall(name)
 	end
 
@@ -220,6 +226,30 @@ local function AddGameSetup()
 
 	function env.GameParameters_UI_CreateParameter(setup, parameter)
 		calls[#calls + 1] = { "CreateParameter", setup, parameter.ParameterId }
+	end
+
+	env.LeaderRandomPoolTypes = { LEADER_RANDOM_POOL_1 = 1, LEADER_RANDOM_POOL_2 = 2 }
+	env.SetupParameters = {}
+	env.InstanceManager = {
+		new = function(_, instance, top, parent)
+			return { instance, top, parent }
+		end,
+	}
+
+	function env.GetPlayerParameterError(id)
+		return playerErrors[id]
+	end
+
+	function env.RebuildPlayerParameters(headless)
+		calls[#calls + 1] = { "RebuildPlayerParameters", headless }
+		leaderRows = {}
+	end
+
+	function env.SetupLeaderPulldown(id, row, name, _, _, _, _, controls)
+		assert.equal("PlayerPullDown", name)
+		assert.equal(tooltip, controls)
+
+		leaderRows[id] = row
 	end
 
 	env.g_ParameterFactories = {}
@@ -339,6 +369,9 @@ before_each(function()
 	popup = Popup()
 	luaEvents = {}
 	released = {}
+	leaderRows = {}
+	playerErrors = {}
+	tooltip = nil
 	env.LuaEvents = LuaEvents()
 	env.PopupDialog = {
 		new = function()
@@ -386,6 +419,7 @@ before_each(function()
 				self.calculated = true
 			end,
 		},
+		TooltipContainer = {},
 		CityStatePicker = Label(),
 		LeaderPicker = Label(),
 		MultiSelectWindow = Label(),
@@ -397,6 +431,15 @@ before_each(function()
 	}
 	env.ContextPtr = {
 		BuildInstanceForControl = function(_, name, row, parent)
+			if name == "CivToolTip" then
+				assert.equal(env.Controls.TooltipContainer, parent)
+
+				row.InfoStack = "info stack"
+				tooltip = row
+
+				return
+			end
+
 			assert.equal("Seat", name)
 			assert.equal(env.Controls.SeatStack, parent)
 
@@ -435,7 +478,7 @@ describe("the lobby's setup", function()
 			{ "SetToDefaults", "internet" },
 			{ "SetValue", "RULESET" },
 			{ "SetValue", "PRIVATE_GAME", true },
-			{ "RebuildPlayerParameters", true },
+			{ "RebuildPlayerParameters" },
 			{ "GameSetup_RefreshParameters" },
 		}, calls)
 	end)
@@ -669,7 +712,7 @@ describe("a map size", function()
 		calls = {}
 		PickMapSize("MAPSIZE_HUGE")
 
-		assert.same({ "RebuildPlayerParameters", true }, calls[1])
+		assert.same({ "RebuildPlayerParameters" }, calls[1])
 	end)
 
 	it("hides the seats that a smaller map has no room for", function()
@@ -707,6 +750,51 @@ describe("a map size", function()
 		sizes = nil
 		PickMapSize("MAPSIZE_HUGE")
 		assert.equal(8, #SeatTexts())
+	end)
+end)
+
+describe("the leaders", function()
+	before_each(function()
+		onShow()
+	end)
+
+	it("have the game's dropdown in each seat", function()
+		for seat = 1, 6 do
+			assert.equal(rows[seat], leaderRows[seat - 1])
+		end
+
+		assert.is_nil(leaderRows[6])
+	end)
+
+	it("get new dropdowns for the seats of a new map size", function()
+		PickMapSize("MAPSIZE_HUGE")
+
+		assert.equal(rows[1], leaderRows[0])
+		assert.equal(rows[12], leaderRows[11])
+
+		PickMapSize("MAPSIZE_DUEL")
+
+		assert.equal(rows[2], leaderRows[1])
+		assert.is_nil(leaderRows[2])
+	end)
+
+	it("can change in every seat, since no one has joined yet", function()
+		assert.is_true(env.CheckExternalEnabled(1, true))
+		assert.is_false(env.CheckExternalEnabled(1, false))
+		assert.is_true(env.SetupParameters.Config_CanWriteParameter())
+	end)
+
+	it("can't change once the game is hosted", function()
+		inSession = true
+
+		assert.is_false(env.SetupParameters.Config_CanWriteParameter())
+	end)
+
+	it("share one tooltip, with the parts that the game fills", function()
+		assert.same({ "IconInfoInstance", "Top", "info stack" }, tooltip.UniqueIconIM)
+		assert.same({ "IconInstance", "Top", "info stack" }, tooltip.HeaderIconIM)
+		assert.same({ "CivIconInstance", "Top", "info stack" }, tooltip.CivHeaderIconIM)
+		assert.same({ "HeaderInstance", "Top", "info stack" }, tooltip.HeaderIM)
 	end)
 end)
 
@@ -836,6 +924,59 @@ describe("starting a game", function()
 		end)
 	end)
 
+	describe("with a leader pool", function()
+		local WARNING = "text of LOC_LEADER_POOL_TOO_FEW_WARNING"
+
+		before_each(function()
+			local leaders = { { Value = "RANDOM" }, { Value = "A" }, { Value = "B" }, { Value = "C" } }
+
+			settings.LeaderPool2 = { AllValues = leaders, Value = { { Value = "C" } } }
+			players[1].pool = 2
+			players[2].pool = 2
+		end)
+
+		it("starts when the pool has a leader for each of its seats", function()
+			ClickStart()
+
+			assert.is_nil(popup.text)
+			assert.equal(1, CountCalls("HostGame"))
+		end)
+
+		it("asks first when more seats use the pool", function()
+			players[3].pool = 2
+			ClickStart()
+
+			assert.equal(WARNING, popup.text)
+			assert.same({}, calls)
+
+			popup.confirm()
+
+			assert.same({ { "HostGame", "steam" } }, calls)
+		end)
+
+		it("counts every leader when you left none out", function()
+			settings.LeaderPool2.Value = nil
+			players[3].pool = 2
+			ClickStart()
+
+			assert.is_nil(popup.text)
+		end)
+
+		it("asks about the city-states, and then the pool", function()
+			settings.CityStates = { AllValues = {} }
+			settings.CityStateCount = { Value = 3 }
+			players[3].pool = 2
+			ClickStart()
+
+			assert.equal("text of LOC_CITY_STATE_PICKER_TOO_FEW_WARNING", popup.text)
+
+			popup.confirm()
+
+			assert.equal(WARNING, popup.text)
+			assert.same({}, calls)
+		end)
+	end)
+
 	it("doesn't ask when there are enough city-states", function()
 		settings.CityStates = { AllValues = { 1, 2, 3 } }
 		settings.CityStateCount = { Value = 3 }
@@ -954,6 +1095,15 @@ describe("the start button", function()
 		env.GameSetup_RefreshParameters()
 
 		assert.is_false(start.disabled)
+	end)
+
+	it("is off while a seat's leader is wrong, and says so", function()
+		onShow()
+		playerErrors[5] = { Reason = "duplicate" }
+		env.GameSetup_RefreshParameters()
+
+		assert.is_true(start.disabled)
+		assert.equal("text of LOC_SETUP_PLAYER_PARAMETER_ERROR", start.tooltip)
 	end)
 
 	it("stops listening to the game when the front end closes", function()

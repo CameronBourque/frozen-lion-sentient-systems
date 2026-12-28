@@ -41,7 +41,7 @@ None open.
 - **Drawn settings.** `GameSetup_RefreshParameters()` with no `BuildHeadlessGameSetup()` before it draws a control for each setting. The context needs the stacks and the instances of `HostGame.xml`, with the same names.
 
   It calls the globals `GameParameters_UI_CreateParameter(o, parameter)`, `MapSize_ValueChanged(parameter)`, and `UI_PostRefreshParameters()`, so a context can replace them in its own state. A setting with no control still keeps its value. Confirmed, 2026-12-28.
-- **Locked dropdowns before the host.** `CheckExternalEnabled` in `PlayerSetupLogic.lua` turns off the leader and difficulty dropdowns of every other player in a multiplayer game, unless `Network.IsGameHost()` is true. From game files, 2026-12-28.
+- **Locked dropdowns before the host.** `CheckExternalEnabled` in `PlayerSetupLogic.lua` turns off the leader and difficulty dropdowns of every other player in a multiplayer game, unless `Network.IsGameHost()` is true. A screen can [replace the rule](setup-leaders.md#what-we-know-now). From game files, 2026-12-28.
 - **Slots before the host.** After the setup, every slot reads `SS_COMPUTER`, and `Network.GetLocalPlayerID()` returns -1. Confirmed, 2026-11-30.
 - **Online speed.** `GAMESPEED_ONLINE` has `SupportsSinglePlayer="0"` in `SetupParameters.xml`, so the setup screen doesn't offer it in a single-player game. A raw value written before the refresh stays. Confirmed, 2026-11-30.
 - **Autosaves.** The options screen in `<game>\Base\Assets\UI\Options.lua` sets the turns between autosaves with the `Gameplay` user option `AutoSaveFrequency`, and how many it keeps with `AutoSaveKeepCount`, where 999999 keeps all. They aren't setup parameters.

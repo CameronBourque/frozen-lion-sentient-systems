@@ -18,6 +18,14 @@ The lobby works on the game's own setup, as the game's **Host Game** screen does
 - **The choices reset when you close the lobby.** The main menu [sets up a single-player game](../../../findings/lua/front-end/joining-screen.md#what-we-know-now) each time it shows. The lobby starts from the defaults only when it finds a game that isn't a hosted one.
 - **The setup stays as it is during a launch.** A lobby that shows again while the game is in a session changes nothing.
 
+## Leaders
+
+Each seat has the leader and color dropdowns of the game's **Create Game** screen, laid out like a player's row in the staging room.
+
+- **You choose for every seat,** agents and other people too. The game [locks the human seats](../../../findings/lua/front-end/setup-leaders.md#what-we-know-now) before the host, so the lobby replaces those rules in its own Lua state. No one else can be in the game yet.
+- **A seat can draw from a leader pool.** **Start Game** asks first when a pool has fewer leaders than seats, as **Create Game** does.
+- **Start Game is gray while a seat's leader isn't allowed,** such as when two seats have the same one.
+
 ## Game settings
 
 Below the seats, the lobby shows the settings of the game's **Host Game** screen.
