@@ -29,6 +29,8 @@ None open.
 - **Too few city-states.** The city-state picker locks **OK** when fewer are picked than the count. The count can still go up afterwards, so `HostGame.lua` asks before it hosts. From game files, 2026-12-28.
 - **An empty game name.** After you clear the **Game Name** box, `GameConfiguration.GetValue("GAME_NAME")` returns the number 0, not an empty string. Confirmed, 2026-12-28.
 
+- **A list from another mod.** A test mod added a checkbox and an `Array` parameter with three `DomainValues` rows. Both showed in the lobby, and the list opened in `MultiSelectWindow`. Confirmed, 2026-12-28.
+
 ## Method
 
 1. Open the lobby, pick city-states, natural wonders, and a leader pool, and start the game.
@@ -43,5 +45,12 @@ One hosted game on a small map, 2026-12-28:
 | City-states | 9, with a count of 11 | The same 9 |
 | Natural wonders | Chocolate Hills and Crater Lake | The same 2 |
 | Leader pool 1 | All but Abraham Lincoln | `LEADER_POOL_1` held `LEADER_ABRAHAM_LINCOLN` |
+
+Another hosted game, with the test mod on, 2026-12-28:
+
+| Setting | Picked in the lobby | In `InGame` on turn 1 |
+| --- | --- | --- |
+| The test mod's checkbox | On | `true` |
+| The test mod's list | The first and third choices | The same 2 |
 
 Date checked: running game on Windows and the game files on 2026-12-28.
