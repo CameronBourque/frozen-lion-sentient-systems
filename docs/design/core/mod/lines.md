@@ -28,7 +28,9 @@ The UI script prints `AGENT_SESSION <playerID>` when an AI opens a leader screen
 
 The AI turns wait until the screen is answered, so the bridge has the agent answer it. See [findings/actions/diplomacy/sessions.md](../../../findings/actions/diplomacy/sessions.md#comments).
 
-It prints the line from `Events.DiplomacyStatement`, after the [sessions file](state.md) closes a goodbye or keeps the statement. A goodbye closes, so it prints nothing. During the agent's own turn the line isn't printed, because the running turn answers the screen.
+It prints the line from `Events.DiplomacyStatement`. The [sessions file](state.md) first keeps the statement, and closes it if it is a goodbye, which then prints nothing. For a person who isn't an agent player, it only keeps the statement.
+
+During the agent's own turn the line isn't printed, because the running turn answers the screen.
 
 ## Resync
 

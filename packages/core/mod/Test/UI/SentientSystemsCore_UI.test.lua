@@ -320,22 +320,23 @@ describe("the move checks", function()
 end)
 
 describe("the diplomacy statement event", function()
-	-- Records each statement passed on, in place of closing it.
-	local closed
+	-- The sessions it checks for a goodbye.
+	local checked
 
 	before_each(function()
-		closed = {}
-		env.SentientSystems_HandleStatement = function(fromID, toID, statement)
-			closed[#closed + 1] = { fromID, toID, statement.SessionID }
+		checked = {}
+		env.SentientSystems_CloseGoodbye = function(sessionID)
+			checked[#checked + 1] = sessionID
 		end
 	end)
 
-	it("passes a statement to a human player on, to close a goodbye or remember it", function()
+	it("keeps a statement to an agent player, and checks it for a goodbye", function()
 		SetPlayers({ [0] = Player(0, true, true) })
 
 		Helpers.Fire(env.Events, "DiplomacyStatement", 4, 0, { SessionID = 7 })
 
-		assert.same({ { 4, 0, 7 } }, closed)
+		assert.same({ [7] = { from = 4, to = 0, SessionID = 7 } }, env.SentientSystems_OpenStatements)
+		assert.same({ 7 }, checked)
 	end)
 
 	it("leaves a statement to an AI player or a player that doesn't exist", function()
@@ -344,17 +345,25 @@ describe("the diplomacy statement event", function()
 		Helpers.Fire(env.Events, "DiplomacyStatement", 4, 5, { SessionID = 7 })
 		Helpers.Fire(env.Events, "DiplomacyStatement", 4, 9, { SessionID = 8 })
 
-		assert.same({}, closed)
+		assert.same({}, env.SentientSystems_OpenStatements)
+		assert.same({}, checked)
+	end)
+
+	it("signals a statement that opened before the player became an agent player", function()
+		SetPlayers({ [0] = Player(0, true, false) })
+		env.ExposedMembers.SentientSystems.agentPlayers = {}
+
+		Helpers.Fire(env.Events, "DiplomacyStatement", 4, 0, { SessionID = 7 })
+		env.SentientSystems_Resync()
+		assert.same({}, env.printed)
+
+		env.ExposedMembers.SentientSystems.agentPlayers = { 0 }
+		env.SentientSystems_Resync()
+
+		assert.same({ "[SENTIENTSYSTEMS] AGENT_SESSION 0" }, env.printed)
 	end)
 
 	describe("the session signal", function()
-		-- Keeps each statement open, as a request or a deal stays.
-		before_each(function()
-			env.SentientSystems_HandleStatement = function(fromID, toID, statement)
-				env.SentientSystems_OpenStatements[statement.SessionID] = { from = fromID, to = toID }
-			end
-		end)
-
 		it("prints AGENT_SESSION when a session stays open outside the human player's turn", function()
 			SetPlayers({ [0] = Player(0, true, false) })
 
@@ -372,7 +381,7 @@ describe("the diplomacy statement event", function()
 		end)
 
 		it("prints nothing when the session closed, as a goodbye does", function()
-			env.SentientSystems_HandleStatement = function() end
+			env.SentientSystems_CloseGoodbye = env.SentientSystems_ForgetSession
 			SetPlayers({ [0] = Player(0, true, false) })
 
 			Helpers.Fire(env.Events, "DiplomacyStatement", 4, 0, { SessionID = 7 })
@@ -581,17 +590,18 @@ describe("the popups", function()
 			assert.equal(1, turnedOff)
 		end)
 
-		it("leaves an AI's statement to you, even a goodbye that it would close for the agent", function()
-			local handled = {}
+		it("keeps an AI's statement to you, and leaves open a goodbye that it would close for the agent", function()
+			local checked = {}
 
-			env.SentientSystems_HandleStatement = function(_, toID)
-				handled[#handled + 1] = toID
+			env.SentientSystems_CloseGoodbye = function(sessionID)
+				checked[#checked + 1] = sessionID
 			end
 
 			Helpers.Fire(env.Events, "DiplomacyStatement", 4, 0, { SessionID = 7 })
 			Helpers.Fire(env.Events, "DiplomacyStatement", 4, 1, { SessionID = 8 })
 
-			assert.same({ 1 }, handled)
+			assert.equal(0, env.SentientSystems_OpenStatements[7].to)
+			assert.same({ 8 }, checked)
 		end)
 	end)
 end)

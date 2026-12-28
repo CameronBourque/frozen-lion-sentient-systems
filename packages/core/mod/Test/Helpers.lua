@@ -39,6 +39,12 @@ function Helpers.Fire(events, name, ...)
 	end
 end
 
+-- As the UI script does for an agent player.
+function Helpers.ReceiveStatement(env, fromID, toID, statement)
+	env.SentientSystems_KeepStatement(fromID, toID, statement)
+	env.SentientSystems_CloseGoodbye(statement.SessionID)
+end
+
 function Helpers.Failed(reason)
 	return "{\"ok\":false,\"reason\":\"" .. reason .. "\"}"
 end

@@ -101,15 +101,24 @@ end
 
 Events.UnitMoveComplete.Add(SentientSystems_CatchErrors("OnUnitMoveComplete", OnUnitMoveComplete))
 
--- The AI turns wait while a session is open.
+-- Keeps a person's statements too: docs/design/core/mod/state.md
 local function OnDiplomacyStatement(fromID, toID, statement)
-	if not IsAgentID(toID) then
+	local player = Players[toID]
+
+	if player == nil or not player:IsHuman() then
 		return
 	end
 
-	SentientSystems_HandleStatement(fromID, toID, statement)
+	SentientSystems_KeepStatement(fromID, toID, statement)
 
-	if SentientSystems_OpenStatements[statement.SessionID] ~= nil and not Players[toID]:IsTurnActive() then
+	if not IsAgentPlayer(player) then
+		return
+	end
+
+	SentientSystems_CloseGoodbye(statement.SessionID)
+
+	-- The AI turns wait while a session is open.
+	if SentientSystems_OpenStatements[statement.SessionID] ~= nil and not player:IsTurnActive() then
 		SentientSystems_Print("AGENT_SESSION", toID)
 	end
 end
