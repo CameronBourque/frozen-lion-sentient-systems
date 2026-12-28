@@ -17,6 +17,11 @@ local playerCount
 local hiddenCount
 local sizes
 local setupError
+local settings
+local gameName
+local popup
+local luaEvents
+local released
 local events
 
 local function Button()
@@ -34,6 +39,9 @@ local function Button()
 		SetToolTipString = function(self, text)
 			self.tooltip = text
 		end,
+		LocalizeAndSetText = function(self, text, amount)
+			self.text = amount and text .. " " .. amount or text
+		end,
 	}
 end
 
@@ -46,6 +54,54 @@ local function Event(name)
 			assert.equal(events[name], handler)
 
 			events[name] = nil
+		end,
+	}
+end
+
+-- The screens of the front end share these, so every handler gets each one.
+local function LuaEvents()
+	return setmetatable({}, {
+		__index = function(_, name)
+			local handlers = luaEvents[name] or {}
+			luaEvents[name] = handlers
+
+			return setmetatable({
+				Add = function(handler)
+					handlers[#handlers + 1] = handler
+				end,
+				Remove = function(handler)
+					for i, known in ipairs(handlers) do
+						if known == handler then
+							table.remove(handlers, i)
+
+							return
+						end
+					end
+
+					error("no such handler of " .. name)
+				end,
+			}, {
+				__call = function(_, ...)
+					for _, handler in ipairs(handlers) do
+						handler(...)
+					end
+				end,
+			})
+		end,
+	})
+end
+
+local function Popup()
+	return {
+		ShowOkCancelDialog = function(self, text, confirm)
+			self.text = text
+			self.confirm = confirm
+		end,
+		IsOpen = function(self)
+			return self.text ~= nil
+		end,
+		Close = function(self)
+			self.text = nil
 		end,
 	}
 end
@@ -92,6 +148,17 @@ local function PlayerConfiguration(id)
 	}
 end
 
+local function Label()
+	return {
+		SetText = function(self, text)
+			self.text = text
+		end,
+		SetHide = function(self, hidden)
+			self.hidden = hidden
+		end,
+	}
+end
+
 local function AddGameSetup()
 	env.GameModeTypes = { INTERNET = "internet" }
 	env.ServerType = { SERVER_TYPE_STEAM = "steam" }
@@ -102,6 +169,12 @@ local function AddGameSetup()
 			ResetConfiguration(newMode)
 		end,
 		SetValue = AddCall("SetValue"),
+		GetValue = function(key)
+			assert.equal("GAME_NAME", key)
+
+			return gameName
+		end,
+		SetToDefaultGameName = AddCall("SetToDefaultGameName"),
 		IsInternetMultiplayer = function()
 			return mode == "internet"
 		end,
@@ -149,6 +222,39 @@ local function AddGameSetup()
 		calls[#calls + 1] = { "CreateParameter", setup, parameter.ParameterId }
 	end
 
+	env.g_ParameterFactories = {}
+	env.g_SortingMap = {}
+	env.g_GameParameters = {
+		Controls = {},
+		Parameters = settings,
+		SetParameterValue = function(_, parameter, value)
+			parameter.Value = value
+		end,
+	}
+	env.g_ButtonParameterManager = {
+		GetInstance = function()
+			return {
+				Button = Button(),
+				StringName = Label(),
+				ButtonRoot = {
+					ChangeParent = function(self, parent)
+						self.parent = parent
+					end,
+					SetHide = function(self, hidden)
+						self.hidden = hidden
+					end,
+				},
+			}
+		end,
+		ReleaseInstance = function(_, row)
+			released[#released + 1] = row
+		end,
+	}
+
+	function env.GetControlStack(group)
+		return group == "MapOptions" and "map stack" or nil
+	end
+
 	-- The game's own stops at 8 players in a hosted game.
 	function env.MapSize_ValueChanged()
 		playerCount = 8
@@ -182,17 +288,6 @@ local function PullDown()
 		end,
 		CalculateInternals = function(self)
 			self.calculated = true
-		end,
-		SetHide = function(self, hidden)
-			self.hidden = hidden
-		end,
-	}
-end
-
-local function Label()
-	return {
-		SetText = function(self, text)
-			self.text = text
 		end,
 		SetHide = function(self, hidden)
 			self.hidden = hidden
@@ -239,6 +334,17 @@ before_each(function()
 	events = {}
 	hiddenCount = 0
 	setupError = nil
+	settings = {}
+	gameName = "My game"
+	popup = Popup()
+	luaEvents = {}
+	released = {}
+	env.LuaEvents = LuaEvents()
+	env.PopupDialog = {
+		new = function()
+			return popup
+		end,
+	}
 	sizes = {
 		["StandardMapSizes MAPSIZE_DUEL"] = { DefaultPlayers = 2 },
 		["StandardMapSizes MAPSIZE_HUGE"] = { DefaultPlayers = 12 },
@@ -263,6 +369,7 @@ before_each(function()
 			inSession = not refused
 		end,
 		LaunchGame = AddCall("LaunchGame"),
+		BroadcastGameConfig = AddCall("BroadcastGameConfig"),
 	}
 	env.Events = {
 		SteamServersConnected = Event("connected"),
@@ -279,6 +386,9 @@ before_each(function()
 				self.calculated = true
 			end,
 		},
+		CityStatePicker = Label(),
+		LeaderPicker = Label(),
+		MultiSelectWindow = Label(),
 		SeatScrollPanel = {
 			CalculateInternalSize = function(self)
 				self.calculated = true
@@ -386,6 +496,157 @@ describe("the lobby's settings", function()
 	it("leaves out the settings that the mod decides", function()
 		assert.same({}, CreatedFor("PrivateGame"))
 		assert.same({}, CreatedFor("TurnPhaseType"))
+	end)
+end)
+
+describe("a setting that holds a list", function()
+	local control
+
+	local function Choices(...)
+		local choices = {}
+
+		for i, value in ipairs({ ... }) do
+			choices[i] = { Value = value }
+		end
+
+		return choices
+	end
+
+	local function AddList(id, values, hint)
+		settings[id] = {
+			ParameterId = id,
+			GroupId = "MapOptions",
+			Name = "name of " .. id,
+			Description = "about " .. id,
+			Array = true,
+			UxHint = hint,
+			Values = values,
+			AllValues = values,
+		}
+		env.GameParameters_UI_CreateParameter(env.g_GameParameters, settings[id])
+		control = env.g_GameParameters.Controls[id]
+	end
+
+	local function TextFor(value)
+		settings.LIST.Value = value
+		control.UpdateValue(value, settings.LIST)
+
+		return control.Control.Button.text
+	end
+
+	it("is a button with the setting's name, among the settings of its group", function()
+		AddList("LIST", Choices("A", "B"))
+
+		local row = control.Control
+
+		assert.equal("name of LIST", row.StringName.text)
+		assert.equal("about LIST", row.Button.tooltip)
+		assert.equal("map stack", row.ButtonRoot.parent)
+		assert.equal(settings.LIST, env.g_SortingMap[tostring(row.ButtonRoot)])
+		assert.same({}, calls)
+	end)
+
+	it("says how much of the list you picked", function()
+		AddList("LIST", Choices("A", "B", "C"))
+
+		assert.equal("LOC_SELECTION_NOTHING", TextFor(nil))
+		assert.equal("LOC_SELECTION_CUSTOM 2", TextFor(Choices("A", "B")))
+		assert.equal("LOC_SELECTION_EVERYTHING", TextFor(Choices("A", "B", "C")))
+	end)
+
+	it("counts what stays when the setting holds what you leave out", function()
+		AddList("LIST", Choices("A", "B", "C"), "InvertSelection")
+
+		assert.equal("LOC_SELECTION_EVERYTHING", TextFor(nil))
+		assert.equal("LOC_SELECTION_CUSTOM 2", TextFor(Choices("A")))
+		assert.equal("LOC_SELECTION_NOTHING", TextFor(Choices("A", "B", "C")))
+	end)
+
+	it("doesn't count the random leaders, which a pool can't hold", function()
+		AddList("LIST", Choices("RANDOM", "RANDOM_POOL1", "RANDOM_POOL2", "A", "B"), "InvertSelection")
+
+		assert.equal("LOC_SELECTION_CUSTOM 1", TextFor(Choices("A")))
+	end)
+
+	it("follows the setup scripts", function()
+		AddList("LIST", Choices("A", "B"))
+		control.SetEnabled(true, settings.LIST)
+		control.SetVisible(true)
+
+		assert.is_false(control.Control.Button.disabled)
+		assert.is_false(control.Control.ButtonRoot.hidden)
+
+		control.SetEnabled(false, settings.LIST)
+		control.SetVisible(false)
+
+		assert.is_true(control.Control.Button.disabled)
+		assert.is_true(control.Control.ButtonRoot.hidden)
+
+		settings.LIST.Values = Choices("A")
+		control.SetEnabled(true, settings.LIST)
+		assert.is_true(control.Control.Button.disabled)
+
+		control.Destroy()
+		assert.same({ control.Control }, released)
+	end)
+
+	for id, window in pairs({
+		CityStates = "CityStatePicker",
+		LeaderPool1 = "LeaderPicker",
+		LeaderPool2 = "LeaderPicker",
+		NaturalWonders = "MultiSelectWindow",
+		ANOTHER_MOD_LIST = "MultiSelectWindow",
+	}) do
+		it("opens the game's " .. window .. " for " .. id, function()
+			local opened
+
+			env.LuaEvents[window .. "_Initialize"].Add(function(...)
+				opened = { ... }
+			end)
+			AddList(id, Choices("A", "B"))
+			control.Control.Button.callbacks.click()
+
+			assert.equal(settings[id], opened[1])
+			assert.equal(env.g_GameParameters, opened[2])
+			assert.is_false(env.Controls[window].hidden)
+		end)
+
+		it("takes your picks from the game's " .. window .. " for " .. id, function()
+			AddList(id, Choices("A", "B", "C"))
+			env.LuaEvents[window .. "_SetParameterValues"](id, { "C", "A", "GONE" })
+
+			assert.same(Choices("A", "C"), settings[id].Value)
+			assert.same({ { "BroadcastGameConfig" } }, calls)
+		end)
+	end
+
+	it("puts the city-state count back when you leave the picker", function()
+		settings.CityStateCount = { Value = 12 }
+		env.LuaEvents.CityStatePicker_SetParameterValue("CityStateCount", 9)
+
+		assert.equal(9, settings.CityStateCount.Value)
+	end)
+
+	it("ignores the picks of the game's own screens while the lobby is closed", function()
+		env.g_GameParameters = nil
+		env.LuaEvents.LeaderPicker_SetParameterValues("LeaderPool1", { "A" })
+		env.LuaEvents.CityStatePicker_SetParameterValue("CityStateCount", 9)
+
+		assert.same({}, calls)
+	end)
+
+	it("isn't shown when its group has no place on the screen", function()
+		settings.LIST = { ParameterId = "LIST", GroupId = "UNKNOWN", Array = true }
+		env.GameParameters_UI_CreateParameter(env.g_GameParameters, settings.LIST)
+
+		assert.is_nil(env.g_GameParameters.Controls.LIST)
+	end)
+
+	it("keeps a control of its own when another mod gives it one", function()
+		env.g_ParameterFactories.LIST = function() end
+		AddList("LIST", Choices("A"))
+
+		assert.same({ { "CreateParameter", env.g_GameParameters, "LIST" } }, calls)
 	end)
 end)
 
@@ -537,6 +798,53 @@ describe("starting a game", function()
 		assert.same({}, closed)
 	end)
 
+	it("gives the game its default name when you clear the name", function()
+		for _, cleared in ipairs({ 0, "" }) do
+			calls = {}
+			inSession = false
+			gameName = cleared
+			ClickStart()
+
+			assert.same({ { "SetToDefaultGameName" }, { "HostGame", "steam" } }, calls)
+		end
+	end)
+
+	describe("with fewer city-states than the game has room for", function()
+		before_each(function()
+			settings.CityStates = { AllValues = { 1, 2, 3 }, Value = { 1 } }
+			settings.CityStateCount = { Value = 3 }
+		end)
+
+		it("asks first, as the game's own screen does", function()
+			ClickStart()
+
+			assert.equal("text of LOC_CITY_STATE_PICKER_TOO_FEW_WARNING", popup.text)
+			assert.same({}, calls)
+
+			popup.confirm()
+
+			assert.same({ { "HostGame", "steam" } }, calls)
+		end)
+
+		it("goes back to the lobby with Esc", function()
+			ClickStart()
+
+			assert.is_true(Press("up", "escape"))
+			assert.is_false(popup:IsOpen())
+			assert.same({}, closed)
+			assert.same({}, calls)
+		end)
+	end)
+
+	it("doesn't ask when there are enough city-states", function()
+		settings.CityStates = { AllValues = { 1, 2, 3 } }
+		settings.CityStateCount = { Value = 3 }
+		ClickStart()
+
+		assert.is_nil(popup.text)
+		assert.equal(1, CountCalls("HostGame"))
+	end)
+
 	it("launches once, when the game is configured", function()
 		ClickStart()
 		assert.equal(0, CountCalls("LaunchGame"))
@@ -652,6 +960,10 @@ describe("the start button", function()
 		shutdown()
 
 		assert.same({}, events)
+
+		for _, handlers in pairs(luaEvents) do
+			assert.same({}, handlers)
+		end
 	end)
 end)
 

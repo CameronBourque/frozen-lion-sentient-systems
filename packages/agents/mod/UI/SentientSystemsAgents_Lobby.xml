@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Lobby: docs/design/agents/slot-type/agent-option.md -->
 <Context Name="SentientSystemsAgents_Lobby" Style="FontNormal18" ColorSet="Beige_Black_Alpha" FontStyle="Shadow">
+	<Include File="PopupDialog"/>
 	<Box Style="ShellBGBox">
 		<Container Style="ShellWindowContainer" Size="1024,parent-124" Anchor="C,B">
 			<Container Style="ShellHeaderContainer">
@@ -46,6 +47,10 @@
 			<GridButton ID="StartButton" Style="ButtonConfirm" Size="340,45" Anchor="C,B" Offset="0,8" String="LOC_START_GAME"/>
 		</Container>
 	</Box>
+	<!-- The game's own picker windows, as in HostGame.xml. -->
+	<LuaContext FileName="CityStatePicker" ID="CityStatePicker" Hidden="1"/>
+	<LuaContext FileName="LeaderPicker" ID="LeaderPicker" Hidden="1"/>
+	<LuaContext FileName="MultiSelectWindow" ID="MultiSelectWindow" Hidden="1"/>
 	<Instance Name="Seat">
 		<Box ID="Top" Size="960,44" Color="62,152,203,20">
 			<Label ID="Number" Style="ShellSubHeaderText" Anchor="L,C" Offset="20,0"/>
@@ -92,4 +97,5 @@
 			</GridButton>
 		</Container>
 	</Instance>
+	<MakeInstance Name="PopupDialog"/>
 </Context>

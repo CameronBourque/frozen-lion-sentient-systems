@@ -1,6 +1,7 @@
 -- Lobby: docs/design/agents/slot-type/agent-option.md
 
 include("PlayerSetupLogic")
+include("PopupDialog")
 
 local HUMAN_MARK = "SENTIENT_SYSTEMS_HUMAN"
 local AGENT_MARK = "SENTIENT_SYSTEMS_AGENT"
@@ -16,10 +17,19 @@ local DEFAULT_PLAYER = PLAYERS[3]
 -- The game stays private, and the mod sets the turn style.
 local HIDDEN_SETTINGS = { PrivateGame = true, TurnPhaseType = true }
 
+-- Any other list, from another mod too, opens the last one.
+local PICKERS = { CityStates = "CityStatePicker", LeaderPool1 = "LeaderPicker", LeaderPool2 = "LeaderPicker" }
+local DEFAULT_PICKER = "MultiSelectWindow"
+local PICKER_WINDOWS = { "CityStatePicker", "LeaderPicker", DEFAULT_PICKER }
+
+-- The leader lists hold these too, but a pool can't.
+local RANDOM_LEADERS = { RANDOM = true, RANDOM_POOL1 = true, RANDOM_POOL2 = true }
+
 local OFFLINE_TOOLTIP = "Go online in Steam, and sign in to your 2K account. If Civ VI started offline, restart it."
 
 local rows = {}
 local launching = false
+local warning = PopupDialog:new("CityStateWarningPopup")
 
 -- The game's setup scripts call these by name, so a new one replaces it.
 local CreateSetting = GameParameters_UI_CreateParameter
@@ -113,10 +123,127 @@ local function GetDefaultPlayerCount(size)
 	return sizes and sizes[1] and sizes[1].DefaultPlayers
 end
 
+local function CountChoices(parameter)
+	local count = 0
+
+	for _, choice in ipairs(parameter.Values) do
+		if not RANDOM_LEADERS[choice.Value] then
+			count = count + 1
+		end
+	end
+
+	return count
+end
+
+local function ShowPicked(button, parameter)
+	local total = CountChoices(parameter)
+	local picked = parameter.Value and #parameter.Value or 0
+
+	-- These settings hold what you leave out.
+	if parameter.UxHint == "InvertSelection" then
+		picked = total - picked
+	end
+
+	if picked == total then
+		button:LocalizeAndSetText("LOC_SELECTION_EVERYTHING")
+	elseif picked == 0 then
+		button:LocalizeAndSetText("LOC_SELECTION_NOTHING")
+	else
+		button:LocalizeAndSetText("LOC_SELECTION_CUSTOM", picked)
+	end
+end
+
+local function OpenPicker(setup, id)
+	local window = PICKERS[id] or DEFAULT_PICKER
+
+	LuaEvents[window .. "_Initialize"](setup.Parameters[id], setup)
+	Controls[window]:SetHide(false)
+end
+
+-- As HostGame.lua does: docs/findings/lua/front-end/setup-pickers.md
+local function CreatePicker(setup, parameter)
+	local stack = GetControlStack(parameter.GroupId)
+
+	if not stack then
+		return nil
+	end
+
+	local row = g_ButtonParameterManager:GetInstance()
+
+	g_SortingMap[tostring(row.ButtonRoot)] = parameter
+	row.ButtonRoot:ChangeParent(stack)
+	row.StringName:SetText(parameter.Name)
+	row.Button:SetToolTipString(parameter.Description)
+	row.Button:RegisterCallback(Mouse.eLClick, function()
+		OpenPicker(setup, parameter.ParameterId)
+	end)
+
+	return {
+		Control = row,
+		UpdateValue = function(_, current)
+			ShowPicked(row.Button, current)
+		end,
+		SetEnabled = function(enabled, current)
+			row.Button:SetDisabled(not enabled or #current.Values <= 1)
+		end,
+		SetVisible = function(visible)
+			row.ButtonRoot:SetHide(not visible)
+		end,
+		Destroy = function()
+			g_ButtonParameterManager:ReleaseInstance(row)
+		end,
+	}
+end
+
 function GameParameters_UI_CreateParameter(setup, parameter)
-	if not HIDDEN_SETTINGS[parameter.ParameterId] then
+	local id = parameter.ParameterId
+
+	if HIDDEN_SETTINGS[id] then
+		return
+	end
+
+	if parameter.Array and not g_ParameterFactories[id] then
+		setup.Controls[id] = CreatePicker(setup, parameter)
+	else
 		CreateSetting(setup, parameter)
 	end
+end
+
+local function GetSetting(id)
+	return g_GameParameters and g_GameParameters.Parameters and g_GameParameters.Parameters[id]
+end
+
+local function SetSetting(id, value)
+	local parameter = GetSetting(id)
+
+	if parameter then
+		g_GameParameters:SetParameterValue(parameter, value)
+		Network.BroadcastGameConfig()
+	end
+end
+
+-- The game's own screens send these events too, while the lobby is closed.
+local function SetPicked(id, picked)
+	local parameter = GetSetting(id)
+
+	if not parameter then
+		return
+	end
+
+	local isPicked = {}
+	local values = {}
+
+	for _, value in ipairs(picked) do
+		isPicked[value] = true
+	end
+
+	for _, choice in ipairs(parameter.Values) do
+		if isPicked[choice.Value] then
+			values[#values + 1] = choice
+		end
+	end
+
+	SetSetting(id, values)
 end
 
 -- The game stops at 8: docs/findings/lua/front-end/game-setup.md
@@ -149,14 +276,42 @@ local function ReleaseSetup()
 	HideGameSetup()
 end
 
+local function HasTooFewCityStates()
+	local cityStates = GetSetting("CityStates")
+	local count = GetSetting("CityStateCount")
+
+	if not cityStates or not count then
+		return false
+	end
+
+	local excluded = cityStates.Value and #cityStates.Value or 0
+
+	return #cityStates.AllValues - excluded < count.Value
+end
+
 local function HostGame()
+	local name = GameConfiguration.GetValue("GAME_NAME")
+
+	-- A name that you clear reads back as the number 0.
+	if type(name) ~= "string" or name == "" then
+		GameConfiguration.SetToDefaultGameName()
+	end
+
+	Network.HostGame(ServerType.SERVER_TYPE_STEAM)
+	launching = Network.IsInSession()
+end
+
+local function StartGame()
 	-- A second click can come before the joining screen opens.
 	if Network.IsInSession() then
 		return
 	end
 
-	Network.HostGame(ServerType.SERVER_TYPE_STEAM)
-	launching = Network.IsInSession()
+	if HasTooFewCityStates() then
+		warning:ShowOkCancelDialog(Locale.Lookup("LOC_CITY_STATE_PICKER_TOO_FEW_WARNING"), HostGame)
+	else
+		HostGame()
+	end
 end
 
 -- Other hosts and the load screen fire it too, so launch only our own.
@@ -202,7 +357,11 @@ end
 
 local function HandleInput(input)
 	if input:GetMessageType() == KeyEvents.KeyUp and input:GetKey() == Keys.VK_ESCAPE then
-		CloseLobby()
+		if warning:IsOpen() then
+			warning:Close()
+		else
+			CloseLobby()
+		end
 
 		return true
 	end
@@ -211,15 +370,27 @@ local function HandleInput(input)
 end
 
 Controls.BackButton:RegisterCallback(Mouse.eLClick, CloseLobby)
-Controls.StartButton:RegisterCallback(Mouse.eLClick, HostGame)
+Controls.StartButton:RegisterCallback(Mouse.eLClick, StartGame)
 ContextPtr:SetInputHandler(HandleInput, true)
 ContextPtr:SetShowHandler(ShowLobby)
 ContextPtr:SetHideHandler(ReleaseSetup)
 Events.FinishedGameplayContentConfigure.Add(LaunchHostedGame)
 Events.SteamServersConnected.Add(UpdateStartButton)
 Events.SteamServersDisconnected.Add(UpdateStartButton)
+
+for _, window in ipairs(PICKER_WINDOWS) do
+	LuaEvents[window .. "_SetParameterValues"].Add(SetPicked)
+end
+
+-- Sent when you leave the picker, to undo a change to the count.
+LuaEvents.CityStatePicker_SetParameterValue.Add(SetSetting)
 ContextPtr:SetShutdown(function()
 	Events.FinishedGameplayContentConfigure.Remove(LaunchHostedGame)
 	Events.SteamServersConnected.Remove(UpdateStartButton)
 	Events.SteamServersDisconnected.Remove(UpdateStartButton)
+	LuaEvents.CityStatePicker_SetParameterValue.Remove(SetSetting)
+
+	for _, window in ipairs(PICKER_WINDOWS) do
+		LuaEvents[window .. "_SetParameterValues"].Remove(SetPicked)
+	end
 end)

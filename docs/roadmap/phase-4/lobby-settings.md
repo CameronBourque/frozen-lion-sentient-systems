@@ -13,6 +13,8 @@ The lobby includes the game's shared setup scripts, `PlayerSetupLogic.lua` and `
 3. **Pickers.** Open the game's own windows for the city-states, natural wonders, and leader pools, as `HostGame.lua` does. Commit: `feat(agents): pick city-states, wonders, and leader pools in the lobby`.
 4. **Leaders.** Lay out each seat like a player's row in `StagingRoom.xml`, with its player type, player color, civ icon, and leader portrait. Fill the leader dropdown with `SetupLeaderPulldown`, and replace `CheckExternalEnabled` in the lobby's own state so that it isn't locked.
 
+   Warn before the start when more seats use a leader pool than it has leaders, as `ShouldShowLeaderPoolWarning` in `AdvancedSetup.lua` does.
+
    Commit: `feat(agents): choose leaders in the lobby`.
 5. **Difficulty.** Give each AI seat a difficulty dropdown with `SetupHandicapPulldown`. Test that it changes that AI's bonuses, and no other player's. Commit: `feat(agents): choose each AI's difficulty in the lobby`.
 
