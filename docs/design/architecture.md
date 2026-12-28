@@ -43,7 +43,7 @@ The player list holds the IDs of the players that the bridge plays. Core reads i
 
 Until the [single-player agent](../roadmap/phase-4/single-player-agent.md) step, the bridge sets no list, and core takes the human players as agent players when there is none.
 
-The two mods share the list, and the functions for held requests, in one table in `ExposedMembers`. The game [keeps `ExposedMembers`](../findings/lua/contexts.md#what-two-mods-share) from one game to the next, even after a mod is turned off, so these rules keep an old list out:
+The two mods share the list, and the functions for held requests, in one table, `ExposedMembers.SentientSystems`. Its `agentPlayers` is the list, an array of player IDs. The game [keeps `ExposedMembers`](../findings/lua/contexts.md#what-two-mods-share) from one game to the next, even after a mod is turned off, so these rules keep an old list out:
 
 - **Core makes a new, empty table each time its UI script loads.** A list from an earlier game is then gone, and a run that goes on after a load puts your seat on the list again.
 - **The agent players mod's UI script loads after core's.** A `LoadOrder` in its `.modinfo` sets this. If it loaded first, core would erase its list.

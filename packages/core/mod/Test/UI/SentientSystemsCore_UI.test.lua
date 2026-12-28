@@ -48,6 +48,7 @@ before_each(function()
 		end,
 	}
 	env.Events = Helpers.EventTable()
+	env.ExposedMembers = {}
 	env.LuaEvents = Helpers.EventTable()
 	env.Game = {
 		GetCurrentGameTurn = function()
@@ -198,6 +199,92 @@ describe("the turn event", function()
 		Helpers.Fire(env.Events, "PlayerTurnActivated", 0, true)
 
 		assert.same({ "[SENTIENTSYSTEMS] ERROR OnPlayerTurnActivated no players" }, env.printed)
+	end)
+end)
+
+describe("the player list", function()
+	local function FireTurns()
+		Helpers.Fire(env.Events, "PlayerTurnActivated", 0, true)
+		Helpers.Fire(env.Events, "PlayerTurnActivated", 1, true)
+		Helpers.Fire(env.Events, "PlayerTurnActivated", 2, true)
+		Helpers.Fire(env.Events, "PlayerTurnActivated", 5, true)
+	end
+
+	before_each(function()
+		SetPlayers({
+			[0] = Player(0, true, true),
+			[1] = Player(1, true, true),
+			[2] = Player(2, true, true),
+			[5] = Player(5, false, true),
+		})
+	end)
+
+	it("prints AGENT_TURN for the listed players only, not for a human who isn't listed", function()
+		env.ExposedMembers.SentientSystems.agentPlayers = { 1, 2 }
+
+		FireTurns()
+
+		assert.same({ "[SENTIENTSYSTEMS] AGENT_TURN 1 12", "[SENTIENTSYSTEMS] AGENT_TURN 2 12" }, env.printed)
+	end)
+
+	it("resyncs the listed players only", function()
+		env.ExposedMembers.SentientSystems.agentPlayers = { 1, 2 }
+
+		env.SentientSystems_Resync()
+
+		assert.same({ "[SENTIENTSYSTEMS] AGENT_TURN 1 12", "[SENTIENTSYSTEMS] AGENT_TURN 2 12" }, env.printed)
+	end)
+
+	it("counts player 0 when it's listed", function()
+		env.ExposedMembers.SentientSystems.agentPlayers = { 0 }
+
+		FireTurns()
+
+		assert.same({ "[SENTIENTSYSTEMS] AGENT_TURN 0 12" }, env.printed)
+	end)
+
+	it("counts no player with an empty list", function()
+		env.ExposedMembers.SentientSystems.agentPlayers = {}
+
+		FireTurns()
+		env.SentientSystems_Resync()
+
+		assert.same({}, env.printed)
+	end)
+
+	it("counts the human players with no list", function()
+		FireTurns()
+
+		assert.same({
+			"[SENTIENTSYSTEMS] AGENT_TURN 0 12",
+			"[SENTIENTSYSTEMS] AGENT_TURN 1 12",
+			"[SENTIENTSYSTEMS] AGENT_TURN 2 12",
+		}, env.printed)
+	end)
+
+	it("reads the list at each check", function()
+		env.ExposedMembers.SentientSystems.agentPlayers = { 1 }
+		FireTurns()
+		env.ExposedMembers.SentientSystems.agentPlayers = { 2 }
+		FireTurns()
+
+		assert.same({ "[SENTIENTSYSTEMS] AGENT_TURN 1 12", "[SENTIENTSYSTEMS] AGENT_TURN 2 12" }, env.printed)
+	end)
+
+	it("drops a list left from an earlier game when the script loads", function()
+		env.ExposedMembers.SentientSystems.agentPlayers = { 1, 2 }
+
+		-- New event tables, as the handlers of the earlier game are gone.
+		env.Events = Helpers.EventTable()
+		env.LuaEvents = Helpers.EventTable()
+		Game.run(env, "UI/SentientSystemsCore_UI.lua")
+		env.SentientSystems_CancelDeadMoves = function() end
+		env.printed = {}
+
+		Helpers.Fire(env.Events, "PlayerTurnActivated", 0, true)
+
+		assert.is_nil(env.ExposedMembers.SentientSystems.agentPlayers)
+		assert.same({ "[SENTIENTSYSTEMS] AGENT_TURN 0 12" }, env.printed)
 	end)
 end)
 
