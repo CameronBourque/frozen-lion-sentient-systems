@@ -40,8 +40,6 @@ The player list holds the IDs of the players that the bridge plays. Core reads i
 - **A game with only people gets an empty list.** Any mark makes the agent players mod set the list, even when no seat is an agent's. With no marks at all, it sets none.
 - **With no list and no seat claim, no player is an agent player.** You can play alone, or with advisors, while the core mod is on.
 
-Until the [single-player agent](../roadmap/phase-4/single-player-agent.md) step, the bridge claims no seat, and core takes the human players as agent players when there is no list.
-
 The two mods share the list, and the functions for held requests, in one table, `ExposedMembers.SentientSystems`. Its `agentPlayers` is the list, an array of player IDs. The game [keeps `ExposedMembers`](../findings/lua/contexts.md#what-two-mods-share) from one game to the next, even after a mod is turned off, so these rules keep an old list out:
 
 - **Core makes a new, empty table each time its UI script loads.** A list from an earlier game is then gone.

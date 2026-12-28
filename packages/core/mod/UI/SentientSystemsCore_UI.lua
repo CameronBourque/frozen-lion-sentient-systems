@@ -51,7 +51,7 @@ local function IsAgentPlayer(player)
 	local agentPlayers = ExposedMembers.SentientSystems.agentPlayers
 
 	if agentPlayers == nil then
-		return IsClaimedSeat(player) or player:IsHuman()
+		return IsClaimedSeat(player)
 	end
 
 	for _, playerID in ipairs(agentPlayers) do
@@ -67,6 +67,13 @@ local function IsAgentID(playerID)
 	local player = Players[playerID]
 
 	return player ~= nil and IsAgentPlayer(player)
+end
+
+-- An agent may take a person's seat later, so core keeps notes for both.
+local function IsPersonOrAgentID(playerID)
+	local player = Players[playerID]
+
+	return player ~= nil and (player:IsHuman() or IsAgentPlayer(player))
 end
 
 -- Keys Options.lua sets in UserConfiguration from the Gameplay options.
@@ -85,8 +92,12 @@ end
 
 -- isFirstTime is false when the game cancels the end of the turn.
 local function OnPlayerTurnActivated(playerID, isFirstTime)
-	if IsAgentID(playerID) then
+	-- A run can stop before the game cancels the end of its turn.
+	if IsPersonOrAgentID(playerID) then
 		SentientSystems_ForgetEndTurn()
+	end
+
+	if IsAgentID(playerID) then
 		SentientSystems_CancelDeadMoves(playerID)
 		PrintOptionsOff()
 
@@ -155,11 +166,11 @@ LuaEvents.OnRaisePopupInGame.Add(SentientSystems_CatchErrors("OnRaisePopupInGame
 
 -- The popup shows only for the local player.
 local function OnUnitCaptured(ownerID, unitID, owningID, capturerID)
-	if IsAgentID(ownerID) then
+	if IsPersonOrAgentID(ownerID) then
 		SentientSystems_NoteUnitLost(ownerID, capturerID)
 	end
 
-	if IsAgentID(capturerID) then
+	if IsPersonOrAgentID(capturerID) then
 		SentientSystems_NoteUnitCaptured(capturerID, ownerID)
 	end
 end
@@ -167,7 +178,7 @@ end
 Events.UnitCaptured.Add(SentientSystems_CatchErrors("OnUnitCaptured", OnUnitCaptured))
 
 local function OnPostTourismBomb(ownerID, unitID, x, y, resultID, tourism)
-	if IsAgentID(ownerID) then
+	if IsPersonOrAgentID(ownerID) then
 		SentientSystems_NoteConcert(ownerID, unitID, resultID, tourism)
 	end
 end
@@ -175,7 +186,7 @@ end
 Events.PostTourismBomb.Add(SentientSystems_CatchErrors("OnPostTourismBomb", OnPostTourismBomb))
 
 local function OnGoodyHutReward(playerID, unitID, typeHash, subTypeHash)
-	if IsAgentID(playerID) then
+	if IsPersonOrAgentID(playerID) then
 		SentientSystems_NoteVillageReward(playerID, unitID, subTypeHash)
 	end
 end

@@ -19,7 +19,7 @@ A gameplay script writes the checkpoint ID described in [memory.md](../../memory
 
 ## Popups
 
-An agent player can't see the screen, so the core mod closes each popup that waits for a click when it opens for an agent player. The popups of a person who isn't an agent player stay open.
+An agent player can't see the screen, so the core mod closes each popup that waits for a click when it opens for an agent player. The popups of a person who isn't an agent player stay open, as yours do in single player while no agent plays your seat.
 
 When the bridge sets the [seat claim](../../architecture.md#seat-claim), the core mod closes the goodbyes and popups that are already open for you.
 

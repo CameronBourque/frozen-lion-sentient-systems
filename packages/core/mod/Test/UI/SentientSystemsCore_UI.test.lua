@@ -40,6 +40,10 @@ local function SetPlayers(players)
 	end
 end
 
+local function SetAgents(playerIDs)
+	env.ExposedMembers.SentientSystems.agentPlayers = playerIDs
+end
+
 before_each(function()
 	env = Game.new()
 	env.ContextPtr = {
@@ -113,7 +117,11 @@ describe("SentientSystems_GetVersion", function()
 end)
 
 describe("the turn event", function()
-	it("prints AGENT_TURN when a human player's turn starts", function()
+	before_each(function()
+		SetAgents({ 0 })
+	end)
+
+	it("prints AGENT_TURN when an agent player's turn starts", function()
 		SetPlayers({ [0] = Player(0, true, true) })
 
 		Helpers.Fire(env.Events, "PlayerTurnActivated", 0, true)
@@ -155,7 +163,7 @@ describe("the turn event", function()
 		assert.same({ "[SENTIENTSYSTEMS] AGENT_TURN 0 12" }, env.printed)
 	end)
 
-	it("forgets the end turn request when a human player's turn starts again", function()
+	it("forgets the end turn request when an agent player's turn starts again", function()
 		local forgot = 0
 
 		env.SentientSystems_ForgetEndTurn = function()
@@ -167,6 +175,25 @@ describe("the turn event", function()
 
 		assert.equal(1, forgot)
 		assert.same({ "[SENTIENTSYSTEMS] AGENT_TURN 0 12 again" }, env.printed)
+	end)
+
+	-- A run started again in the same turn must be able to end it.
+	it("forgets the end turn request for a person too, and leaves their turn and moves alone", function()
+		local calls = {}
+
+		env.SentientSystems_ForgetEndTurn = function()
+			calls[#calls + 1] = "forget"
+		end
+		env.SentientSystems_CancelDeadMoves = function()
+			calls[#calls + 1] = "cancel"
+		end
+		SetAgents(nil)
+		SetPlayers({ [0] = Player(0, true, true) })
+
+		Helpers.Fire(env.Events, "PlayerTurnActivated", 0, false)
+
+		assert.same({ "forget" }, calls)
+		assert.same({}, env.printed)
 	end)
 
 	it("prints nothing for an AI player's turn", function()
@@ -252,14 +279,11 @@ describe("the player list", function()
 		assert.same({}, env.printed)
 	end)
 
-	it("counts the human players with no list", function()
+	it("counts no player with no list and no seat claim", function()
 		FireTurns()
+		env.SentientSystems_Resync()
 
-		assert.same({
-			"[SENTIENTSYSTEMS] AGENT_TURN 0 12",
-			"[SENTIENTSYSTEMS] AGENT_TURN 1 12",
-			"[SENTIENTSYSTEMS] AGENT_TURN 2 12",
-		}, env.printed)
+		assert.same({}, env.printed)
 	end)
 
 	it("reads the list at each check", function()
@@ -272,7 +296,7 @@ describe("the player list", function()
 	end)
 
 	it("drops a list left from an earlier game when the script loads", function()
-		env.ExposedMembers.SentientSystems.agentPlayers = { 1, 2 }
+		env.ExposedMembers.SentientSystems.agentPlayers = { 0 }
 
 		-- New event tables, as the handlers of the earlier game are gone.
 		env.Events = Helpers.EventTable()
@@ -284,35 +308,41 @@ describe("the player list", function()
 		Helpers.Fire(env.Events, "PlayerTurnActivated", 0, true)
 
 		assert.is_nil(env.ExposedMembers.SentientSystems.agentPlayers)
-		assert.same({ "[SENTIENTSYSTEMS] AGENT_TURN 0 12" }, env.printed)
+		assert.same({}, env.printed)
 	end)
 end)
 
 describe("the move checks", function()
-	it("checks a human player's units when their turn starts", function()
+	before_each(function()
+		SetAgents({ 0 })
+	end)
+
+	it("checks an agent player's units when their turn starts", function()
 		local checked = {}
 
 		env.SentientSystems_CancelDeadMoves = function(playerID)
 			checked[#checked + 1] = playerID
 		end
-		SetPlayers({ [0] = Player(0, true, true), [5] = Player(5, false, true) })
+		SetPlayers({ [0] = Player(0, true, true), [1] = Player(1, true, true), [5] = Player(5, false, true) })
 
 		Helpers.Fire(env.Events, "PlayerTurnActivated", 0, true)
 		Helpers.Fire(env.Events, "PlayerTurnActivated", 0, false)
+		Helpers.Fire(env.Events, "PlayerTurnActivated", 1, true)
 		Helpers.Fire(env.Events, "PlayerTurnActivated", 5, true)
 
 		assert.same({ 0, 0 }, checked)
 	end)
 
-	it("checks a human player's unit when its move ends", function()
+	it("checks an agent player's unit when its move ends", function()
 		local checked = {}
 
 		env.SentientSystems_CancelDeadMove = function(playerID, unitID)
 			checked[#checked + 1] = { playerID, unitID }
 		end
-		SetPlayers({ [0] = Player(0, true, true), [5] = Player(5, false, true) })
+		SetPlayers({ [0] = Player(0, true, true), [1] = Player(1, true, true), [5] = Player(5, false, true) })
 
 		Helpers.Fire(env.Events, "UnitMoveComplete", 0, 131073, 11, 17)
+		Helpers.Fire(env.Events, "UnitMoveComplete", 1, 65537, 3, 4)
 		Helpers.Fire(env.Events, "UnitMoveComplete", 5, 22, 1, 1)
 
 		assert.same({ { 0, 131073 } }, checked)
@@ -328,6 +358,7 @@ describe("the diplomacy statement event", function()
 		env.SentientSystems_CloseGoodbye = function(sessionID)
 			checked[#checked + 1] = sessionID
 		end
+		SetAgents({ 0 })
 	end)
 
 	it("keeps a statement to an agent player, and checks it for a goodbye", function()
@@ -364,7 +395,7 @@ describe("the diplomacy statement event", function()
 	end)
 
 	describe("the session signal", function()
-		it("prints AGENT_SESSION when a session stays open outside the human player's turn", function()
+		it("prints AGENT_SESSION when a session stays open outside the agent player's turn", function()
 			SetPlayers({ [0] = Player(0, true, false) })
 
 			Helpers.Fire(env.Events, "DiplomacyStatement", 4, 0, { SessionID = 7 })
@@ -372,7 +403,7 @@ describe("the diplomacy statement event", function()
 			assert.same({ "[SENTIENTSYSTEMS] AGENT_SESSION 0" }, env.printed)
 		end)
 
-		it("prints nothing during the human player's turn, which answers the session itself", function()
+		it("prints nothing during the agent player's turn, which answers the session itself", function()
 			SetPlayers({ [0] = Player(0, true, true) })
 
 			Helpers.Fire(env.Events, "DiplomacyStatement", 4, 0, { SessionID = 7 })
@@ -409,24 +440,44 @@ describe("the popups", function()
 		end
 	end
 
-	it("closes the popups when a batch of game events or a load ends, or the interface is idle, for a human player only", function()
+	it("closes the popups when a batch of game events or a load ends, or the interface is idle, for an agent player only", function()
 		local sweeps = 0
 
 		env.SentientSystems_ClosePopups = function()
 			sweeps = sweeps + 1
 		end
-		SetPlayers({ [0] = Player(0, true, true), [5] = Player(5, false, true) })
+		SetAgents({ 0 })
+		SetPlayers({ [0] = Player(0, true, true), [1] = Player(1, true, true) })
 
 		SetLocalPlayer(0)
 		Helpers.Fire(env.Events, "GameCoreEventPublishComplete")
 		Helpers.Fire(env.Events, "LoadScreenClose")
 		Helpers.Fire(env.Events, "UIIdle")
-		SetLocalPlayer(5)
+		SetLocalPlayer(1)
 		Helpers.Fire(env.Events, "GameCoreEventPublishComplete")
 		Helpers.Fire(env.Events, "LoadScreenClose")
 		Helpers.Fire(env.Events, "UIIdle")
 
 		assert.equal(3, sweeps)
+	end)
+
+	it("leaves every popup to you with no list and no seat claim", function()
+		local calls = {}
+
+		env.SentientSystems_ClosePopups = function()
+			calls[#calls + 1] = "close"
+		end
+		env.LuaEvents.TutorialUIRoot_DisableTechAndCivicPopups = function()
+			calls[#calls + 1] = "off"
+		end
+		SetPlayers({ [0] = Player(0, true, true) })
+		SetLocalPlayer(0)
+
+		for _, event in ipairs({ "LoadGameViewStateDone", "LoadScreenClose", "GameCoreEventPublishComplete", "UIIdle" }) do
+			Helpers.Fire(env.Events, event)
+		end
+
+		assert.same({}, calls)
 	end)
 
 	it("closes a unit captured dialog that was raised before the player became an agent player", function()
@@ -465,7 +516,7 @@ describe("the popups", function()
 		assert.equal(1, clicks)
 	end)
 
-	it("keeps a unit capture for each human player on either side", function()
+	it("keeps a unit capture for each person on either side", function()
 		local noted = {}
 
 		env.SentientSystems_NoteUnitLost = function(playerID, capturerID)
@@ -483,21 +534,24 @@ describe("the popups", function()
 		assert.same({ { "lost", 0, 5 }, { "captured", 0, 5 } }, noted)
 	end)
 
-	it("keeps a village reward of a human player's only", function()
+	it("keeps a village reward of a person's or an agent player's, not of an AI player's", function()
 		local noted = {}
 
 		env.SentientSystems_NoteVillageReward = function(...)
 			noted[#noted + 1] = { ... }
 		end
-		SetPlayers({ [0] = Player(0, true, true), [5] = Player(5, false, true) })
+		-- An agent in a computer slot isn't human between its turns.
+		SetAgents({ 4 })
+		SetPlayers({ [0] = Player(0, true, true), [4] = Player(4, false, true), [5] = Player(5, false, true) })
 
 		Helpers.Fire(env.Events, "GoodyHutReward", 0, 196608, 11, 12)
+		Helpers.Fire(env.Events, "GoodyHutReward", 4, 21, 11, 12)
 		Helpers.Fire(env.Events, "GoodyHutReward", 5, 22, 11, 12)
 
-		assert.same({ { 0, 196608, 12 } }, noted)
+		assert.same({ { 0, 196608, 12 }, { 4, 21, 12 } }, noted)
 	end)
 
-	it("keeps a concert of a human player's only", function()
+	it("keeps a person's concert, not an AI player's", function()
 		local noted = {}
 
 		env.SentientSystems_NoteConcert = function(...)
@@ -511,17 +565,18 @@ describe("the popups", function()
 		assert.same({ { 0, 21, 2, 1000 } }, noted)
 	end)
 
-	it("turns off the tech, civic, and boost popups when a load ends, for a human player only", function()
+	it("turns off the tech, civic, and boost popups when a load ends, for an agent player only", function()
 		local turnedOff = 0
 
 		env.LuaEvents.TutorialUIRoot_DisableTechAndCivicPopups = function()
 			turnedOff = turnedOff + 1
 		end
-		SetPlayers({ [0] = Player(0, true, true), [5] = Player(5, false, true) })
+		SetAgents({ 0 })
+		SetPlayers({ [0] = Player(0, true, true), [1] = Player(1, true, true) })
 
 		SetLocalPlayer(0)
 		Helpers.Fire(env.Events, "LoadGameViewStateDone")
-		SetLocalPlayer(5)
+		SetLocalPlayer(1)
 		Helpers.Fire(env.Events, "LoadGameViewStateDone")
 
 		assert.equal(1, turnedOff)
@@ -613,7 +668,6 @@ end)
 describe("SentientSystems_SetSeatClaim", function()
 	local calls
 
-	-- Not human, so the fallback with no list doesn't count seat 0.
 	before_each(function()
 		calls = {}
 
@@ -630,7 +684,7 @@ describe("SentientSystems_SetSeatClaim", function()
 		env.Game.GetLocalPlayer = function()
 			return 0
 		end
-		SetPlayers({ [0] = Player(0, false, true), [5] = Player(5, false, true) })
+		SetPlayers({ [0] = Player(0, true, true), [5] = Player(5, false, true) })
 	end)
 
 	it("makes only the local player an agent player, until it's cleared", function()
@@ -672,7 +726,11 @@ describe("SentientSystems_SetSeatClaim", function()
 end)
 
 describe("SentientSystems_Resync", function()
-	it("prints AGENT_TURN for each human player whose turn is active", function()
+	before_each(function()
+		SetAgents({ 0, 1 })
+	end)
+
+	it("prints AGENT_TURN for each agent player whose turn is active", function()
 		SetPlayers({
 			[0] = Player(0, true, true),
 			[1] = Player(1, true, false),
@@ -706,7 +764,7 @@ describe("SentientSystems_Resync", function()
 		assert.same({}, env.printed)
 	end)
 
-	it("prints AGENT_SESSION between turns for a human player with a leader screen waiting", function()
+	it("prints AGENT_SESSION between turns for an agent player with a leader screen waiting", function()
 		env.SentientSystems_OpenStatements[7] = { from = 4, to = 1 }
 		SetPlayers({
 			[0] = Player(0, true, false),
@@ -752,6 +810,7 @@ describe("the game over signal", function()
 			Victories = { [3] = { VictoryType = "VICTORY_CULTURE" } },
 			Defeats = { [1] = { DefeatType = "DEFEAT_ELIMINATED" } },
 		}
+		SetAgents({ 0 })
 		SetPlayers({ [0] = Player(0, true, false), [1] = Player(1, false, false, 0), [2] = Player(2, false, false) })
 	end)
 

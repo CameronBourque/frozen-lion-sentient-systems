@@ -22,7 +22,7 @@ The action keeps the turn of its last request, and fails for a second call in th
 
 `SentientSystems_RequestEndTurn` sends the request and keeps its turn. The [vote action](world-congress.md#vote-in-a-session) ends the turn through it too, so an end turn after a vote fails the same way.
 
-The turn signal's handler also clears it, because the game can cancel the end of a turn and start the same turn again.
+The turn signal's handler also clears it, because the game can cancel the end of a turn and start the same turn again. It does so for a person's turn too, because a run can stop before the game cancels the end of its turn. A run started again in that turn can then end it.
 
 Its reasons, in order, name a turn already ended, an open session, then the blockers, each with the choice that resolves it, and the IDs of the units that need orders.
 

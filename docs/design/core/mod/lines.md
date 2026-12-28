@@ -22,7 +22,7 @@ It reads each option with `UserConfiguration.GetValue(<option>)`, which returned
 
 One function in `SentientSystemsCore_UI.lua` decides which players are agent players. It reads the [player list](../../architecture.md#player-list) at each check.
 
-With no list, it picks the local player while the [seat claim](../../architecture.md#seat-claim) is set. `SentientSystems_SetSeatClaim(isClaimed)` in the same file sets and clears it. It also picks the human players, until the [single-player agent](../../../roadmap/phase-4/single-player-agent.md) step.
+With no list, it picks the local player while the [seat claim](../../architecture.md#seat-claim) is set. `SentientSystems_SetSeatClaim(isClaimed)` in the same file sets and clears it. With no claim either, it picks no player.
 
 ## Session signal
 
