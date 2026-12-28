@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.6.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/agents-v0.5.0...agents-v0.6.0) (2026-12-28)
+
+
+### Features
+
+* **agents:** center the options in the lobby's columns ([b0faf9a](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/b0faf9a6393a71f0a80eb5bfc3a892798b7a6712))
+* **agents:** choose each player's difficulty in the lobby ([b0faf9a](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/b0faf9a6393a71f0a80eb5bfc3a892798b7a6712))
+* **agents:** choose leaders in the lobby ([b0faf9a](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/b0faf9a6393a71f0a80eb5bfc3a892798b7a6712))
+* **agents:** hide the online-only settings in the lobby ([b0faf9a](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/b0faf9a6393a71f0a80eb5bfc3a892798b7a6712))
+* **agents:** pick city-states, wonders, and leader pools in the lobby ([b0faf9a](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/b0faf9a6393a71f0a80eb5bfc3a892798b7a6712))
+* **agents:** show the multiplayer game settings in the lobby ([b0faf9a](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/b0faf9a6393a71f0a80eb5bfc3a892798b7a6712))
+* **agents:** show the seats and settings side by side ([b0faf9a](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/b0faf9a6393a71f0a80eb5bfc3a892798b7a6712))
+
 ## [0.5.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/agents-v0.4.0...agents-v0.5.0) (2026-12-28)
 
 
