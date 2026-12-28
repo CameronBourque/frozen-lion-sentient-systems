@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.5.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/agents-v0.4.0...agents-v0.5.0) (2026-12-28)
+
+
+### Features
+
+* **agents:** list the agents that the lobby marks ([8ebaf87](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/8ebaf879e18ab39ff7a1b9d639cbb6c286679de8))
+* **core:** pick agent players from a list ([8ebaf87](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/8ebaf879e18ab39ff7a1b9d639cbb6c286679de8))
+
 ## [0.4.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/agents-v0.3.0...agents-v0.4.0) (2026-12-28)
 
 
