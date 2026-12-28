@@ -4,7 +4,7 @@ Status: open. Moving the human player to each held-back computer player at its t
 
 Why some units still move when a held-back turn ends is a guess. Late in a game, some switches stall the game for minutes, for a reason not yet known.
 
-Whether the native AI can be held back for one computer player, so an agent can play that civ in a single-player game where the tuner stays open. This is question 1 of the [computer slot test](../../../design/agents/slot-type.md#computer-slot-test). Part of [computer slots](README.md).
+Whether the native AI can be held back for one computer player, so an agent can play that civ in a single-player game where the tuner stays open. This is question 1 of the [computer slot test](../../../design/agents/slot-type/computer-slot-test.md). Part of [computer slots](README.md).
 
 Which slots are human after a host and after an autoplay is in [lua/slots.md](../slots.md).
 

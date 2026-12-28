@@ -1,0 +1,64 @@
+# Game modes
+
+Which game mode each mix of players runs in, and the turn styles and saves of the mod's own games. Part of the [agent slot type](README.md).
+
+| Players | Game mode | Status |
+| --- | --- | --- |
+| One agent against the native AI | Single player, with the agent in the human slot | Built in the [MVP](../../../roadmap/phase-2/README.md) |
+| You, agents, and the native AI | **Local**, with you and each agent in a human seat | Planned for [phase 4](../../../roadmap/phase-4/README.md) |
+| Several people on one computer, agents, and the native AI | **Local**, one at a time | Planned, with no test yet of a second person at the keyboard |
+| Agents only | **Local**, with an agent in player 0's seat too | Planned for [phase 5](../../../roadmap/phase-5/README.md), not tested |
+| People on several computers | **Online**, a menu of its own | Not planned yet |
+
+Hotseat holds no agents, because the game [closes the tuner](../../../findings/tuner/multiplayer.md#hotseat) there.
+
+## Local
+
+**Local** is the lobby's only choice for now. The mod starts one of two kinds of game for it:
+
+1. **A hosted game,** when the 2K account is connected. It is private, and it needs no DLL.
+2. **A local game with our DLL,** when the hosted game can't start. It is a single-player game whose [seats the agent players mod makes human](../../../findings/tuner/local-human-seats.md). It needs no connection to 2K, but the agents' models still need one to their provider.
+
+Without the DLL, an AI's request to an agent [stops a local game's round](../../../findings/tuner/turn-style-data.md#what-still-needs-the-dll). So when neither kind can run, a message [says what is missing](../dll.md#when-the-hooks-arent-on), in the lobby where it can and otherwise as the game opens.
+
+A hosted game that is running [goes on when the network drops](../../../findings/tuner/offline-hosting.md#what-we-know-now). A save loads as either kind, so you can go on with a hosted game while 2K is out of reach.
+
+The game's "joining" screen stays up, because [hiding it can crash the game](../../../findings/lua/front-end/joining-screen.md).
+
+Both kinds share the lobby, the agents' marks, the orders, the turn ends, the turn styles, and the saves. Three parts differ:
+
+| Part | Hosted game | Local game |
+| --- | --- | --- |
+| Start and load | `INTERNET` defaults and `SERVER_TYPE_STEAM` | Single-player defaults and `SERVER_TYPE_NONE` |
+| Human seats | Set before the host | Set by the agent players mod after each load |
+| Deals, wars, and AI requests | The game delivers them | Our DLL and the agent players mod [deliver them](../deals-and-wars.md#in-a-local-game) |
+
+## Turn styles
+
+You pick simultaneous, dynamic, or one at a time in the lobby. The agent players mod sets the style through [its own game data](../../../findings/tuner/turn-style-data.md#the-setting), in the same way for both kinds of game, and the save keeps it. To change the style of a running game, change the setting, save, and load.
+
+- **Simultaneous is the default.** The agents think while you play. One at a time, you [wait for each agent's whole turn](../../../findings/agent-runs/beside-you.md#what-we-know-now).
+- **Several people on one computer play one at a time,** because they share its screen. The lobby offers them no other style.
+
+## Saves
+
+- **Each menu has its own folder.** Saves go to `Saves/Sentient Systems/Local/`, whichever kind of game made them. The load menu lists that folder. **Online** gets its own beside it, so the two never mix. See [shared-saves.md](../../../findings/tuner/shared-saves.md#a-folder-of-the-mods-own).
+- **The agent players mod writes the autosaves.** In the mod's games, it turns the game's autosave off and saves to `auto` in that folder at the start of each turn. Each game needs names of its own, or a second game writes over the first.
+- **Other games keep their autosaves.** The agent players mod [puts the player's setting back](../../../findings/tuner/autosaves.md#a-switch-for-the-mods-games-only) on every way out of its own games.
+
+## Online
+
+When we add **Online**, the **Sentient Systems** entry gets a submenu with **Local** and **Online**. The mod has to build it, because `Test.lua` can't call the main menu's own submenu code.
+
+In an online game, each computer has one person, so a seat can't go to a second person on the same computer. The turn styles can stay the same. Whether the bridge can reach such a game is a [risk](../../../risks.md) of its own.
+
+## Decisions
+
+| Decision | Reason |
+| --- | --- |
+| One agent against the native AI runs in single player, with the agent in the human slot | The tuner stays open in single player |
+| **Local** starts a hosted game first, and a local game with our DLL as the backup | A hosted game needs no DLL, which a game update or [another DLL mod](../../../findings/dll/other-mods.md) can break. The backup keeps the mod playable with no 2K account |
+| The mod's data sets the turn style, not the game's own setting | The game's setting does nothing in a local game, and a load of a hosted game loses it |
+| Saves split by menu, not by the kind of game or the number of people | One file loads as either kind, so only online games have to stay apart |
+| The agent players mod writes the autosaves in its own games | The game's autosave folders can't be moved |
+| No LAN games with separate clients | Simultaneous turns cost a game copy per agent |

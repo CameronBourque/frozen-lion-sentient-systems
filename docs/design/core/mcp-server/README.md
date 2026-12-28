@@ -14,7 +14,7 @@ How the bridge serves its tools over MCP: one server, reached in process by the 
 
   Over HTTP, `localPlayer(client)` in `src/mcp/player.ts` reads the local player from [`SentientSystems_GetGame()`](../mod/game.md) on each call, so a load of another save needs nothing more.
 
-  In single player the agent plays the human slot, as [slot-type.md](../../agents/slot-type.md) says. For agents in computer slots, the agent loop builds one in-process server per agent, each with a source that returns that agent's player.
+  In single player the agent plays the human slot, as [game-modes.md](../../agents/slot-type/game-modes.md) says. For agents in computer slots, the agent loop builds one in-process server per agent, each with a source that returns that agent's player.
 
 ## Decisions
 

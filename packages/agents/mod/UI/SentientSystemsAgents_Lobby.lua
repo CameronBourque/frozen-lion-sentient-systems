@@ -1,9 +1,9 @@
--- Lobby: docs/design/agents/slot-type.md#agent-option
+-- Lobby: docs/design/agents/slot-type/agent-option.md
 
 -- The game's own default size, small, has six players.
 local SEAT_COUNT = 6
 
-local PLAYERS = { "Human", "AI" }
+local PLAYERS = { "Human", "Agent", "AI" }
 local YOUR_PLAYER = "Human"
 local DEFAULT_PLAYER = "AI"
 

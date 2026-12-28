@@ -2,7 +2,7 @@
 
 Status: confirmed. In a running game on Windows, a held-back player's turn started in ID order and stayed open until its end turn, for 20 s on three turns and for 5 minutes on one. Every later player and the next game turn waited for it, and player 0 couldn't act in the meantime.
 
-When a computer player whose native AI is held back takes its turn, and whether the turn waits for it. This is question 3 of the [computer slot test](../../../design/agents/slot-type.md#computer-slot-test). Part of [computer slots](README.md).
+When a computer player whose native AI is held back takes its turn, and whether the turn waits for it. This is question 3 of the [computer slot test](../../../design/agents/slot-type/computer-slot-test.md). Part of [computer slots](README.md).
 
 The native AI was held back the way [hold-back.md](hold-back.md#what-we-know-now) describes.
 

@@ -29,4 +29,4 @@ Replace a small file that `MainMenu.lua` includes, so that the mod's code runs i
 
 ## Done when
 
-The entry comes from code in the `MainMenu` state, with no replaced `Test.lua`, and it shows after a start of the game and after an exit from a game. If the tests rule that out, [slot-type.md](../design/agents/slot-type.md#decisions) says why `Test.lua` stays.
+The entry comes from code in the `MainMenu` state, with no replaced `Test.lua`, and it shows after a start of the game and after an exit from a game. If the tests rule that out, [agent-option.md](../design/agents/slot-type/agent-option.md#decisions) says why `Test.lua` stays.

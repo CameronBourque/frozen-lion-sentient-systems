@@ -25,7 +25,7 @@ The turn signal runs the other way. At turn start, the core mod prints a tagged 
 
 Only core talks to the bridge, reads game state for a model, and runs a model's actions. The agent players mod and the advisors mod use the core API for those, and never call FireTuner.
 
-A feature mod may call game Lua for its own screens, game setup, and turn handling. The [lobby](agents/slot-type.md#agent-option) of the agent players mod does.
+A feature mod may call game Lua for its own screens, game setup, and turn handling. The [lobby](agents/slot-type/agent-option.md) of the agent players mod does.
 
 With that boundary, the feature mods stay independent, and moving a feature into core takes a small refactor. The advisors mod will have an advisor module in the bridge next to the agent loop.
 
@@ -35,7 +35,7 @@ A feature moves into core when a second mod needs it. It does not move because a
 
 The player list holds the IDs of the players that the bridge plays. A feature mod sets it and core reads it, so core knows nothing about the lobby or its marks.
 
-- **The agent players mod sets the list.** Its UI script reads the [marks](agents/slot-type.md#agent-option) on each load, and sets the list before the first turn event. A list set too late would make the bridge play your turn.
+- **The agent players mod sets the list.** Its UI script reads the [marks](agents/slot-type/agent-option.md) on each load, and sets the list before the first turn event. A list set too late would make the bridge play your turn.
 - **Core reads the list at each check.** It keeps no copy, so a load can't leave an old one behind.
 - **With no list, the human players are the agent players.** One agent in single player then needs only core. The agent players mod sets no list when no seat has a mark.
 

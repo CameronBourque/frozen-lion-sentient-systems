@@ -16,11 +16,11 @@ Some of those local game tests use a DLL of our own, for what Lua can't fix ther
 
 Then they test the turn styles, which you pick for each game, and a game beside two real agents.
 
-From those tests they chose the [game mode](../../design/agents/slot-type.md#game-modes): agents in human seats, in a lobby of the mod's own. The build steps make a hosted game work first, then the local game that takes over when hosting fails.
+From those tests they chose the [game mode](../../design/agents/slot-type/game-modes.md): agents in human seats, in a lobby of the mod's own. The build steps make a hosted game work first, then the local game that takes over when hosting fails.
 
 Next they build what the gate needs: two agents, then the reload. The steps that no other step needs come last.
 
-Design: [agents/slot-type.md](../../design/agents/slot-type.md), [agents/cover-and-spectator.md](../../design/agents/cover-and-spectator.md), [agents/dll.md](../../design/agents/dll.md), [memory.md](../../design/memory.md#checkpoint-ids), [agents/prompt.md](../../design/agents/prompt.md#across-turns), [core/bridge/logs.md](../../design/core/bridge/logs.md).
+Design: [agents/slot-type/](../../design/agents/slot-type/README.md), [agents/cover-and-spectator.md](../../design/agents/cover-and-spectator.md), [agents/dll.md](../../design/agents/dll.md), [memory.md](../../design/memory.md#checkpoint-ids), [agents/prompt.md](../../design/agents/prompt.md#across-turns), [core/bridge/logs.md](../../design/core/bridge/logs.md).
 
 ## Steps
 
@@ -60,7 +60,7 @@ The `#` column sets the order, and a step's file has no number. A step is one pu
 | 30 | Agent players mod | The mod itself, and what two mods can share | `feat(agents): add the agent players mod` | Done. See [agent-players-mod.md](done/agent-players-mod.md#agent-players-mod) |
 | 31 | Lobby | The **Sentient Systems** entry in the main menu, and a lobby with a row for each seat | `feat(agents): add a lobby to the main menu` | Done. See [agent-players-mod.md](done/agent-players-mod.md#lobby) |
 | 32 | Hosted game | A private hosted game started from the lobby, and a **Start Game** that is off with no connection | `feat(agents): start a hosted game from the lobby` | Done. See [agent-players-mod.md](done/agent-players-mod.md#hosted-game) |
-| 33 | [Agent option](agent-option.md) | The **Agent** option in each seat of the lobby, and the mark saved with the game | `feat(agents): add the Agent option to the lobby` | |
+| 33 | Agent option | The **Agent** option in each seat of the lobby but yours, and the marks saved with the game | `feat(agents): add the Agent option to the lobby` | Done. See [agent-players-mod.md](done/agent-players-mod.md#agent-option) |
 | 34 | [Player list](player-list.md) | The agent players mod tells core which players are agents, in place of the human players | `feat: pick agent players from the lobby's marks` | |
 | 35 | [Game settings in the lobby](lobby-settings.md) | Leaders, map, size, speed, difficulty, and city-states, in the look of the game's own setup screens | `feat(agents): choose the game settings in the lobby` | |
 | 36 | [Turn styles](turn-styles.md) | Simultaneous, dynamic, and one at a time, picked in the lobby | `feat(agents): choose the turn style in the lobby` | |

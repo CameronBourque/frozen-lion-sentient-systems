@@ -2,7 +2,7 @@
 
 Status: open. How a request reaches a held-back computer player, and how the player answers it, are confirmed in a running game with Gathering Storm, with calls sent through the tuner. Why some sessions end with no statement is not known.
 
-How an AI's request, such as a promise or a deal, reaches a computer player whose native AI is held back, and how that player answers it. This is question 5 of the [computer slot test](../../../design/agents/slot-type.md#computer-slot-test). The requests and their options are in [ai-requests.md](ai-requests.md).
+How an AI's request, such as a promise or a deal, reaches a computer player whose native AI is held back, and how that player answers it. This is question 5 of the [computer slot test](../../../design/agents/slot-type/computer-slot-test.md). The requests and their options are in [ai-requests.md](ai-requests.md).
 
 ## Questions
 

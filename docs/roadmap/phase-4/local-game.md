@@ -2,7 +2,7 @@
 
 Start and load a game as a local one when a hosted game can't start. Part of [phase 4](README.md).
 
-What differs from a [hosted game](done/agent-players-mod.md#hosted-game) is in [slot-type.md](../../design/agents/slot-type.md#local).
+What differs from a [hosted game](done/agent-players-mod.md#hosted-game) is in [game-modes.md](../../design/agents/slot-type/game-modes.md#local).
 
 ## Tasks
 
@@ -18,5 +18,5 @@ With Steam in offline mode, **Start** and **Load** bring you into a game with tw
 
 ## Record
 
-- [design/agents/slot-type.md](../../design/agents/slot-type.md#local): the local game as built.
+- [design/agents/slot-type/game-modes.md](../../design/agents/slot-type/game-modes.md#local): the local game as built.
 - [findings/tuner/turn-style-data.md](../../findings/tuner/turn-style-data.md): anything the turn styles do differently.

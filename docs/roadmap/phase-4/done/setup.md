@@ -33,7 +33,7 @@ Where the results live:
 
 - The marks are in [findings/lua/setup-screen/player-marks.md](../../../findings/lua/setup-screen/player-marks.md).
 - The slot option and the dropdown are in [findings/lua/setup-screen/slot-options.md](../../../findings/lua/setup-screen/slot-options.md).
-- The answer to question 4 of the computer slot test, and the dropdown result, are in [design/agents/slot-type.md](../../../design/agents/slot-type.md#computer-slot-test).
+- The answer to question 4 of the computer slot test, and the dropdown result, are in [design/agents/slot-type/computer-slot-test.md](../../../design/agents/slot-type/computer-slot-test.md).
 - The setup screen findings moved into [findings/lua/setup-screen/](../../../findings/lua/setup-screen/README.md).
 
 ## Front-end screen hook

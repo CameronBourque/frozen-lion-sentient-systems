@@ -2,7 +2,7 @@
 
 Give each person their own seat in turn, when several people share the computer. Part of [phase 4](README.md).
 
-These games run [one at a time](../../design/agents/slot-type.md#turn-styles). Scripts have played such a game, but [no person has](../../findings/tuner/turn-styles.md#questions).
+These games run [one at a time](../../design/agents/slot-type/game-modes.md#turn-styles). Scripts have played such a game, but [no person has](../../findings/tuner/turn-styles.md#questions).
 
 ## Tasks
 
@@ -17,4 +17,4 @@ Both people play 10 turns with the mouse and keyboard, each screen shows the per
 ## Record
 
 - [findings/tuner/turn-styles.md](../../findings/tuner/turn-styles.md#questions): the turns played by hand, and question 1.
-- [design/agents/slot-type.md](../../design/agents/slot-type.md#game-modes): the status of this game mode.
+- [design/agents/slot-type/game-modes.md](../../design/agents/slot-type/game-modes.md): the status of this game mode.
