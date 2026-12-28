@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.7.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/agents-v0.6.0...agents-v0.7.0) (2026-12-28)
+
+
+### Features
+
+* **agents:** choose the turn style in the lobby ([6080231](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/60802318e686b50b7d576cd29050fd29d8ca999a))
+* **agents:** set the turn style from game data ([6080231](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/60802318e686b50b7d576cd29050fd29d8ca999a))
+
+
+### Bug Fixes
+
+* **agents:** close the seats that a smaller map removes ([6080231](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/60802318e686b50b7d576cd29050fd29d8ca999a))
+
 ## [0.6.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/agents-v0.5.0...agents-v0.6.0) (2026-12-28)
 
 
