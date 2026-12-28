@@ -20,7 +20,7 @@ The names for the agents, the feature mods, and what the agents meet in the game
 | Native AI | The game's built-in computer players | [game-modes.md](../design/agents/slot-type/game-modes.md) |
 | Opening book | A tree of plans for the first turns of a game. The agent picks an opening that fits its personality and start, and the opening branches as it learns more | [opening-books.md](../design/decision-support/opening-books.md) |
 | Personality | A file that sets an agent's priorities, behavior rules, and narrator voice | [knowledge-files.md](../design/knowledge-files.md#layers) |
-| Player list | The IDs of the players that the bridge plays. The agent players mod sets it, and core reads it | [architecture.md](../design/architecture.md#player-list) |
+| Player list | The IDs of the players that the bridge plays. The agent players mod sets it, or the bridge in single player, and core reads it | [architecture.md](../design/architecture.md#player-list) |
 | Spectator mode | A game setup option for agent-only games that lets you watch agents play | [cover-and-spectator.md](../design/agents/cover-and-spectator.md#spectator-mode) |
 | Spending limit | A cap in the config file on what model calls cost in one agent turn or one run of the bridge. A run is one start of the bridge | [turn-loop/stopping.md](../design/agents/turn-loop/stopping.md) |
 | Sweat level | How hard an agent pushes toward victory: no sweat, balanced, or super sweat | [sweat-level.md](../design/agents/sweat-level.md) |
