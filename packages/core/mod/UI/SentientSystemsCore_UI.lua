@@ -36,9 +36,24 @@ function SentientSystems_GetVersion()
 	return version
 end
 
--- Every turn check goes through here: docs/findings/lua/slots.md
+-- New on each load, so no old list stays: docs/design/architecture.md
+ExposedMembers.SentientSystems = {}
+
+-- Every agent check goes through here: docs/design/architecture.md
 local function IsAgentPlayer(player)
-	return player:IsHuman()
+	local agentPlayers = ExposedMembers.SentientSystems.agentPlayers
+
+	if agentPlayers == nil then
+		return player:IsHuman()
+	end
+
+	for _, playerID in ipairs(agentPlayers) do
+		if playerID == player:GetID() then
+			return true
+		end
+	end
+
+	return false
 end
 
 local function IsAgentID(playerID)

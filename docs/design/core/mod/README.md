@@ -19,7 +19,7 @@ A gameplay script writes the checkpoint ID described in [memory.md](../../memory
 
 ## Popups
 
-An agent player can't see the screen, so the core mod closes each popup that waits for a click when it opens for an agent player.
+An agent player can't see the screen, so the core mod closes each popup that waits for a click when it opens for an agent player. The popups of a person who isn't on the [player list](../../architecture.md#player-list) stay open.
 
 `SENTIENTSYSTEMS_POPUPS` in `SentientSystemsCore_Popups.lua` lists each popup by its context's name, with how it closes.
 

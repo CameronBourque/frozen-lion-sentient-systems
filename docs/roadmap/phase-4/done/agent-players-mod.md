@@ -25,7 +25,7 @@ It added the mod in `packages/agents/mod/`, and tested what its UI script can sh
 
 - **The mod.** It depends on the core mod, and its UI script prints the mod's version when a game loads. The game listed it, and the script loaded after a new game and after a load.
 - **Sharing.** Each mod read the other's values and called its function before the first turn event of a new game, and by the time a load ended. It worked with either script loading first.
-- **Old values.** What a mod shares stays until the game program restarts, even after the mod is turned off. So core makes a new shared table on each load, which the [player list](../player-list.md) step builds.
+- **Old values.** What a mod shares stays until the game program restarts, even after the mod is turned off. So core makes a new shared table on each load, which the [player list](#player-list) step built.
 - **Not tested.** Sharing before the first turn event of a load, because no turn event had fired when the load screen closed.
 
 Where the results live:
@@ -87,3 +87,23 @@ Where the results live:
 
 - The option and the marks are in [design/agents/slot-type/agent-option.md](../../../design/agents/slot-type/agent-option.md).
 - How a mark lasts through a load is in [findings/lua/setup-screen/player-marks.md](../../../findings/lua/setup-screen/player-marks.md#what-we-know-now).
+
+## Player list
+
+Pull request: feat: pick agent players from the lobby's marks.
+
+The agent players mod now tells core which players are agents, so the bridge no longer plays the seats of people in a game from the lobby.
+
+- **You and two agents.** On turn 1 of a hosted game, the bridge got `AGENT_TURN` for both agents and none for you.
+- **Load.** After a save, an exit to the main menu, and a load, the list held the same two agents. `SentientSystems_Resync()` printed `AGENT_TURN` for both and none for you. The tuner made the load and the call, with the bridge closed.
+- **Two people.** In a hosted game with two people and no agents, the bridge got no `AGENT_TURN`.
+- **Single player.** With the agent players mod off, in the same run of Civ VI as the hosted games, the bridge got `AGENT_TURN` for your seat. No list was left from the earlier games.
+- **Popups.** In a running game, your popups stayed open until you closed them.
+- **Not tested.** A round that ends with two agents. Core refused the second agent's `end_turn`, because it keeps one `requestedTurn` for every player. The [held requests](../held-requests.md) step fixes that.
+
+Where the results live:
+
+- The rules for the list are in [design/architecture.md](../../../design/architecture.md#player-list).
+- How core picks agent players is in [design/core/mod/lines.md](../../../design/core/mod/lines.md#turn-events).
+- Whose popups the core mod closes is in [design/core/mod/README.md](../../../design/core/mod/README.md#popups).
+- When a change needs a restart or a load is in [packages/core/mod/README.md](../../../../packages/core/mod/README.md#install-for-testing).

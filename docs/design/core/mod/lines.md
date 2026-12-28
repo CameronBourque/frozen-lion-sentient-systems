@@ -20,7 +20,7 @@ Before the turn line, the script prints `OPTION_OFF <option>` for each [fast tur
 
 It reads each option with `UserConfiguration.GetValue(<option>)`, which returned the number `0` for an option that was off, on Windows on 2026-11-27. The check counts `false` and `0` as off, and a `nil` value prints nothing. The bridge logs the line as an `option_off` warning.
 
-One function in `SentientSystemsCore_UI.lua` decides which players are agent players. For now it picks the human players. [Phase 4](../../../roadmap/phase-4/README.md) makes it read the [player list](../../architecture.md#player-list) that the agent players mod sets.
+One function in `SentientSystemsCore_UI.lua` decides which players are agent players. It reads the [player list](../../architecture.md#player-list) at each check. With no list, it picks the human players, until the [single-player agent](../../../roadmap/phase-4/single-player-agent.md) step.
 
 ## Session signal
 

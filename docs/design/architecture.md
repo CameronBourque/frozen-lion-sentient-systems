@@ -33,15 +33,19 @@ A feature moves into core when a second mod needs it. It does not move because a
 
 ## Player list
 
-The player list holds the IDs of the players that the bridge plays. A feature mod sets it and core reads it, so core knows nothing about the lobby or its marks.
+The player list holds the IDs of the players that the bridge plays. Core reads it and never guesses who is an agent, so it leaves your popups and your turn alone unless your seat is on the list.
 
 - **The agent players mod sets the list.** Its UI script reads the [marks](agents/slot-type/agent-option.md) on each load, and sets the list before the first turn event. A list set too late would make the bridge play your turn.
 - **Core reads the list at each check.** It keeps no copy, so a load can't leave an old one behind.
-- **With no list, the human players are the agent players.** One agent in single player then needs only core. The agent players mod sets no list when no seat has a mark.
+- **A game with only people gets an empty list.** Any mark makes the agent players mod set the list, even when no seat is an agent's. With no marks at all, it sets none.
+- **In single player, the bridge sets the list.** When there is none, the start of a run puts your seat on it, and the stop of that run takes it off. One agent in single player then needs only core.
+- **With no list, no player is an agent player.** You can play alone, or with advisors, while the core mod is on.
 
-The two mods share the list, and the functions for held requests, in one table in `ExposedMembers`. The game [keeps `ExposedMembers`](../findings/lua/contexts.md#what-two-mods-share) from one game to the next, even after a mod is turned off, so these rules keep an old list out:
+Until the [single-player agent](../roadmap/phase-4/single-player-agent.md) step, the bridge sets no list, and core takes the human players as agent players when there is none.
 
-- **Core makes a new, empty table each time its UI script loads.** Without the agent players mod, the table then stays empty, and the human players are the agent players.
+The two mods share the list, and the functions for held requests, in one table, `ExposedMembers.SentientSystems`. Its `agentPlayers` is the list, an array of player IDs. The game [keeps `ExposedMembers`](../findings/lua/contexts.md#what-two-mods-share) from one game to the next, even after a mod is turned off, so these rules keep an old list out:
+
+- **Core makes a new, empty table each time its UI script loads.** A list from an earlier game is then gone, and a run that goes on after a load puts your seat on the list again.
 - **The agent players mod's UI script loads after core's.** A `LoadOrder` in its `.modinfo` sets this. If it loaded first, core would erase its list.
 
 ## Held requests
@@ -69,6 +73,8 @@ These rules apply to them:
 | A model's reads and actions go through core only | Both feature mods need them, and the visibility checks and failure reasons stay in one place |
 | A feature mod calls game Lua for its own screens, game setup, and turn handling | No other mod needs them. A rule that kept all game Lua in core would put every feature there |
 | The agent players mod tells core which players the bridge plays | Core runs without the feature mods, and a change to the lobby or the marks leaves core alone |
+| With no list, no player is an agent player | Core can't tell a person in single player from an agent. A guess closes that person's popups and lets a run take their seat |
+| In single player, the start of a run names the agent | You start a run to have your seat played, so you need no lobby and no second mod |
 | Core makes the shared table, not the agent players mod | Core is the one mod that's always on. A mod that's turned off can't clear what it left |
 | The agent players mod holds an agent's requests, not core | Only agents beside you need a hold. Core would otherwise have to know about your turn and the switches |
 | The bridge doesn't hold them | Every switch would depend on the tuner, and the seat has to be [set back in the same call](../findings/tuner/human-seats.md#what-we-know-now) as the switch |

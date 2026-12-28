@@ -48,6 +48,7 @@ before_each(function()
 		end,
 	}
 	env.Events = Helpers.EventTable()
+	env.ExposedMembers = {}
 	env.LuaEvents = Helpers.EventTable()
 	env.Game = {
 		GetCurrentGameTurn = function()
@@ -198,6 +199,92 @@ describe("the turn event", function()
 		Helpers.Fire(env.Events, "PlayerTurnActivated", 0, true)
 
 		assert.same({ "[SENTIENTSYSTEMS] ERROR OnPlayerTurnActivated no players" }, env.printed)
+	end)
+end)
+
+describe("the player list", function()
+	local function FireTurns()
+		Helpers.Fire(env.Events, "PlayerTurnActivated", 0, true)
+		Helpers.Fire(env.Events, "PlayerTurnActivated", 1, true)
+		Helpers.Fire(env.Events, "PlayerTurnActivated", 2, true)
+		Helpers.Fire(env.Events, "PlayerTurnActivated", 5, true)
+	end
+
+	before_each(function()
+		SetPlayers({
+			[0] = Player(0, true, true),
+			[1] = Player(1, true, true),
+			[2] = Player(2, true, true),
+			[5] = Player(5, false, true),
+		})
+	end)
+
+	it("prints AGENT_TURN for the listed players only, not for a human who isn't listed", function()
+		env.ExposedMembers.SentientSystems.agentPlayers = { 1, 2 }
+
+		FireTurns()
+
+		assert.same({ "[SENTIENTSYSTEMS] AGENT_TURN 1 12", "[SENTIENTSYSTEMS] AGENT_TURN 2 12" }, env.printed)
+	end)
+
+	it("resyncs the listed players only", function()
+		env.ExposedMembers.SentientSystems.agentPlayers = { 1, 2 }
+
+		env.SentientSystems_Resync()
+
+		assert.same({ "[SENTIENTSYSTEMS] AGENT_TURN 1 12", "[SENTIENTSYSTEMS] AGENT_TURN 2 12" }, env.printed)
+	end)
+
+	it("counts player 0 when it's listed", function()
+		env.ExposedMembers.SentientSystems.agentPlayers = { 0 }
+
+		FireTurns()
+
+		assert.same({ "[SENTIENTSYSTEMS] AGENT_TURN 0 12" }, env.printed)
+	end)
+
+	it("counts no player with an empty list", function()
+		env.ExposedMembers.SentientSystems.agentPlayers = {}
+
+		FireTurns()
+		env.SentientSystems_Resync()
+
+		assert.same({}, env.printed)
+	end)
+
+	it("counts the human players with no list", function()
+		FireTurns()
+
+		assert.same({
+			"[SENTIENTSYSTEMS] AGENT_TURN 0 12",
+			"[SENTIENTSYSTEMS] AGENT_TURN 1 12",
+			"[SENTIENTSYSTEMS] AGENT_TURN 2 12",
+		}, env.printed)
+	end)
+
+	it("reads the list at each check", function()
+		env.ExposedMembers.SentientSystems.agentPlayers = { 1 }
+		FireTurns()
+		env.ExposedMembers.SentientSystems.agentPlayers = { 2 }
+		FireTurns()
+
+		assert.same({ "[SENTIENTSYSTEMS] AGENT_TURN 1 12", "[SENTIENTSYSTEMS] AGENT_TURN 2 12" }, env.printed)
+	end)
+
+	it("drops a list left from an earlier game when the script loads", function()
+		env.ExposedMembers.SentientSystems.agentPlayers = { 1, 2 }
+
+		-- New event tables, as the handlers of the earlier game are gone.
+		env.Events = Helpers.EventTable()
+		env.LuaEvents = Helpers.EventTable()
+		Game.run(env, "UI/SentientSystemsCore_UI.lua")
+		env.SentientSystems_CancelDeadMoves = function() end
+		env.printed = {}
+
+		Helpers.Fire(env.Events, "PlayerTurnActivated", 0, true)
+
+		assert.is_nil(env.ExposedMembers.SentientSystems.agentPlayers)
+		assert.same({ "[SENTIENTSYSTEMS] AGENT_TURN 0 12" }, env.printed)
 	end)
 end)
 
@@ -409,6 +496,103 @@ describe("the popups", function()
 		Helpers.Fire(env.Events, "LoadGameViewStateDone")
 
 		assert.equal(1, turnedOff)
+	end)
+
+	describe("with you in seat 0 and an agent in seat 1", function()
+		before_each(function()
+			SetPlayers({ [0] = Player(0, true, true), [1] = Player(1, true, true) })
+			env.ExposedMembers.SentientSystems.agentPlayers = { 1 }
+		end)
+
+		it("leaves an open popup and leader screen to you, and closes them for the agent", function()
+			local closed = {}
+			local controls = {
+				["/InGame/EraReviewPopup"] = { name = "EraReviewPopup" },
+				["/InGame/DiplomacyActionView"] = {
+					IsHidden = function()
+						return false
+					end,
+				},
+				["/InGame/DiplomacyActionView/CloseButton"] = {
+					DoLeftClick = function()
+						closed[#closed + 1] = "DiplomacyActionView"
+					end,
+				},
+			}
+
+			env.ContextPtr.LookUpControl = function(_, path)
+				return controls[path]
+			end
+			env.UIManager = {
+				IsInPopupQueue = function()
+					return true
+				end,
+				DequeuePopup = function(_, context)
+					closed[#closed + 1] = context.name
+				end,
+			}
+			env.DiplomacyManager = {
+				FindOpenSessionID = function()
+					return nil
+				end,
+			}
+
+			for _, event in ipairs({ "GameCoreEventPublishComplete", "LoadScreenClose", "UIIdle" }) do
+				SetLocalPlayer(0)
+				Helpers.Fire(env.Events, event)
+				assert.same({}, closed)
+
+				SetLocalPlayer(1)
+				Helpers.Fire(env.Events, event)
+				assert.same({ "EraReviewPopup", "DiplomacyActionView" }, closed)
+				closed = {}
+			end
+		end)
+
+		it("leaves a dialog raised through InGamePopup to you", function()
+			local noted = {}
+
+			env.SentientSystems_NoteRaisedDialog = function(id)
+				noted[#noted + 1] = id
+			end
+
+			SetLocalPlayer(0)
+			Helpers.Fire(env.LuaEvents, "OnRaisePopupInGame", "UnitCaptured", {})
+			assert.same({}, noted)
+
+			SetLocalPlayer(1)
+			Helpers.Fire(env.LuaEvents, "OnRaisePopupInGame", "UnitCaptured", {})
+			assert.same({ "UnitCaptured" }, noted)
+		end)
+
+		it("keeps your tech, civic, and boost popups on", function()
+			local turnedOff = 0
+
+			env.LuaEvents.TutorialUIRoot_DisableTechAndCivicPopups = function()
+				turnedOff = turnedOff + 1
+			end
+
+			SetLocalPlayer(0)
+			Helpers.Fire(env.Events, "LoadGameViewStateDone")
+			assert.equal(0, turnedOff)
+
+			SetLocalPlayer(1)
+			Helpers.Fire(env.Events, "LoadGameViewStateDone")
+			assert.equal(1, turnedOff)
+		end)
+
+		it("leaves an AI's statement to you, even a goodbye that it would close for the agent", function()
+			local handled = {}
+
+			env.SentientSystems_HandleStatement = function(_, toID)
+				handled[#handled + 1] = toID
+			end
+
+			Helpers.Fire(env.Events, "DiplomacyStatement", 4, 0, { SessionID = 7 })
+			Helpers.Fire(env.Events, "DiplomacyStatement", 4, 1, { SessionID = 8 })
+
+			assert.same({ 1 }, handled)
+		end)
 	end)
 end)
 

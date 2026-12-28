@@ -4,12 +4,34 @@ local MOD_ID = "A650D0FD-3418-4B54-8FC1-9B1DD42ECC89"
 
 local env
 
+-- The marks of each player ID. An unmarked seat returns no value at all.
+local function SetMarks(marks)
+	env.GameConfiguration = {
+		GetParticipatingPlayerIDs = function()
+			return { 0, 1, 2, 3 }
+		end,
+	}
+	env.PlayerConfigurations = {}
+
+	for id = 0, 3 do
+		env.PlayerConfigurations[id] = {
+			GetValue = function(_, key)
+				if marks[id] == key then
+					return true
+				end
+			end,
+		}
+	end
+end
+
 setup(function()
 	Game.addMod("packages/agents/mod/SentientSystemsAgents.modinfo")
 end)
 
 before_each(function()
 	env = Game.new()
+	env.ExposedMembers = { SentientSystems = {} }
+	SetMarks({})
 	env.Modding = {
 		GetActiveMods = function()
 			return {
@@ -38,5 +60,62 @@ describe("SentientSystemsAgents_UI", function()
 		Game.run(env, "UI/SentientSystemsAgents_UI.lua")
 
 		assert.same({ "[SENTIENTSYSTEMS] ERROR PrintAgentsVersion no mods" }, env.printed)
+	end)
+end)
+
+describe("the player list", function()
+	local function LoadScript()
+		Game.run(env, "UI/SentientSystemsAgents_UI.lua")
+
+		return env.ExposedMembers.SentientSystems.agentPlayers
+	end
+
+	it("holds the seats that the lobby marked as agents", function()
+		SetMarks({ [0] = "SENTIENT_SYSTEMS_HUMAN", [1] = "SENTIENT_SYSTEMS_AGENT", [3] = "SENTIENT_SYSTEMS_AGENT" })
+
+		assert.same({ 1, 3 }, LoadScript())
+	end)
+
+	it("is empty when the lobby marked only people", function()
+		SetMarks({ [0] = "SENTIENT_SYSTEMS_HUMAN", [1] = "SENTIENT_SYSTEMS_HUMAN" })
+
+		assert.same({}, LoadScript())
+	end)
+
+	it("isn't set when no seat has a mark", function()
+		assert.is_nil(LoadScript())
+	end)
+
+	it("isn't set by a mark that reads false", function()
+		env.PlayerConfigurations[1].GetValue = function()
+			return false
+		end
+
+		assert.is_nil(LoadScript())
+	end)
+
+	it("reports an error when core made no shared table", function()
+		env.ExposedMembers = {}
+
+		Game.run(env, "UI/SentientSystemsAgents_UI.lua")
+
+		assert.equal(2, #env.printed)
+		assert.is_truthy(env.printed[2]:find("[SENTIENTSYSTEMS] ERROR SetAgentPlayers", 1, true))
+	end)
+end)
+
+describe("the load order", function()
+	it("puts the script after core's, which has none", function()
+		local function ReadLoadOrder(path)
+			local file = assert(io.open(path))
+			local text = file:read("*a")
+
+			file:close()
+
+			return tonumber(text:match("<AddUserInterfaces.-</AddUserInterfaces>"):match("<LoadOrder>(%d+)</LoadOrder>"))
+		end
+
+		assert.is_nil(ReadLoadOrder("packages/core/mod/SentientSystemsCore.modinfo"))
+		assert.equal(100, ReadLoadOrder("packages/agents/mod/SentientSystemsAgents.modinfo"))
 	end)
 end)

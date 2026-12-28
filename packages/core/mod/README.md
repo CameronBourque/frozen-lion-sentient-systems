@@ -27,7 +27,9 @@ Running it again is safe. If the link already points at this checkout, it says s
 
 After a change, load the game again. You don't need to restart the game or turn the mod on again. This held for changes to the Lua files and to the `.modinfo` on 2026-10-22.
 
-After you add a file to the `.modinfo`, restart the game instead, because the game reads each mod's file list only when it starts.
+After you add a file to the `.modinfo`, restart the game instead, because the game reads each mod's file list only when it starts. Restart it after you change a `LoadOrder` too, because the game [keeps the old order](../../../docs/findings/lua/contexts.md#what-two-mods-share) until then.
+
+While a game runs, saving a change to `UI/SentientSystemsCore_UI.lua` [reloads that script](../../../docs/findings/lua/state-list.md) on its own. This empties the [player list](../../../docs/design/architecture.md#player-list), so load a save before you go on with a game from the lobby.
 
 To try a change to a file in `Scripts/` without a load, send `SentientSystems_Include("<file name>")` to `SentientSystemsCore_UI` from the tuner, which reads the file from disk again. See [lua/contexts.md](../../../docs/findings/lua/contexts.md#the-core-mods-states).
 
