@@ -2,10 +2,6 @@
 
 include("PlayerSetupLogic")
 
--- The game's own default size, small, has six players.
-local MAP_SIZE = "MAPSIZE_SMALL"
-local SEAT_COUNT = 6
-
 local HUMAN_MARK = "SENTIENT_SYSTEMS_HUMAN"
 local AGENT_MARK = "SENTIENT_SYSTEMS_AGENT"
 
@@ -17,10 +13,17 @@ local PLAYERS = {
 local YOUR_PLAYER = PLAYERS[1]
 local DEFAULT_PLAYER = PLAYERS[3]
 
+-- The game stays private, and the mod sets the turn style.
+local HIDDEN_SETTINGS = { PrivateGame = true, TurnPhaseType = true }
+
 local OFFLINE_TOOLTIP = "Go online in Steam, and sign in to your 2K account. If Civ VI started offline, restart it."
 
 local rows = {}
 local launching = false
+
+-- The game's setup scripts call these by name, so a new one replaces it.
+local CreateSetting = GameParameters_UI_CreateParameter
+local ChangeMapSize = MapSize_ValueChanged
 
 -- Seats count from 1, and player IDs from 0.
 local function GetSeatConfig(seat)
@@ -36,7 +39,7 @@ local function GetSeatPlayer(seat)
 		end
 	end
 
-	return DEFAULT_PLAYER
+	return seat == 1 and YOUR_PLAYER or DEFAULT_PLAYER
 end
 
 local function SetSeatPlayer(seat, player)
@@ -47,10 +50,8 @@ local function SetSeatPlayer(seat, player)
 	config:SetValue(AGENT_MARK, player.mark == AGENT_MARK)
 end
 
-local function ShowSeatPlayers()
-	for seat, row in ipairs(rows) do
-		row.Player:GetButton():SetText(GetSeatPlayer(seat).name)
-	end
+local function ShowSeatPlayer(seat)
+	rows[seat].Player:GetButton():SetText(GetSeatPlayer(seat).name)
 end
 
 local function AddChoices(row, seat)
@@ -61,7 +62,7 @@ local function AddChoices(row, seat)
 		choice.Button:SetText(player.name)
 		choice.Button:RegisterCallback(Mouse.eLClick, function()
 			SetSeatPlayer(seat, player)
-			ShowSeatPlayers()
+			ShowSeatPlayer(seat)
 		end)
 	end
 
@@ -81,17 +82,64 @@ local function AddSeat(seat)
 	rows[seat] = row
 end
 
--- As Play Now does: docs/findings/lua/front-end/game-setup.md
-local function SetDefaults()
-	GameConfiguration.SetToDefaults(GameModeTypes.INTERNET)
-	GameConfiguration.SetValue("RULESET", nil)
-	GameConfiguration.SetValue("PRIVATE_GAME", true)
-	GameConfiguration.SetValue("TURN_TIMER_TYPE", DB.MakeHash("TURNTIMER_NONE"))
-	MapConfiguration.SetValue("MAP_SIZE", DB.MakeHash(MAP_SIZE))
+local function GetSeatCount()
+	return GameConfiguration.GetParticipatingPlayerCount() - GameConfiguration.GetHiddenPlayerCount()
 end
 
-local function BuildSetup()
-	BuildHeadlessGameSetup()
+-- A new map size can add seats, whose slots have no player yet.
+local function UpdateSeats()
+	local count = GetSeatCount()
+
+	for seat = #rows + 1, count do
+		AddSeat(seat)
+	end
+
+	for seat, row in ipairs(rows) do
+		row.Top:SetHide(seat > count)
+	end
+
+	for seat = 1, count do
+		SetSeatPlayer(seat, GetSeatPlayer(seat))
+		ShowSeatPlayer(seat)
+	end
+
+	Controls.SeatStack:CalculateSize()
+	Controls.SeatScrollPanel:CalculateInternalSize()
+end
+
+local function GetDefaultPlayerCount(size)
+	local sizes = CachedQuery("SELECT DefaultPlayers FROM MapSizes WHERE Domain = ? AND MapSizeType = ? LIMIT 1", size.Domain, size.Value)
+
+	return sizes and sizes[1] and sizes[1].DefaultPlayers
+end
+
+function GameParameters_UI_CreateParameter(setup, parameter)
+	if not HIDDEN_SETTINGS[parameter.ParameterId] then
+		CreateSetting(setup, parameter)
+	end
+end
+
+-- The game stops at 8: docs/findings/lua/front-end/game-setup.md
+function MapSize_ValueChanged(parameter)
+	ChangeMapSize(parameter)
+
+	local count = GetDefaultPlayerCount(parameter.Value)
+
+	if count then
+		GameConfiguration.SetParticipatingPlayerCount(count + GameConfiguration.GetHiddenPlayerCount())
+	end
+
+	RebuildPlayerParameters(true)
+end
+
+-- The menu resets the game mode: docs/findings/lua/front-end/joining-screen.md
+local function SetUpGame()
+	if not GameConfiguration.IsInternetMultiplayer() then
+		GameConfiguration.SetToDefaults(GameModeTypes.INTERNET)
+		GameConfiguration.SetValue("RULESET", nil)
+		GameConfiguration.SetValue("PRIVATE_GAME", true)
+	end
+
 	RebuildPlayerParameters(true)
 	GameSetup_RefreshParameters()
 end
@@ -99,24 +147,6 @@ end
 local function ReleaseSetup()
 	ReleasePlayerParameters()
 	HideGameSetup()
-end
-
--- The menu resets the game mode: docs/findings/lua/front-end/joining-screen.md
-local function SetUpGame()
-	local isNew = not GameConfiguration.IsInternetMultiplayer()
-
-	if isNew then
-		SetDefaults()
-	end
-
-	BuildSetup()
-
-	-- The refresh can reset the slots, so the seats come after it.
-	if isNew then
-		for seat = 1, SEAT_COUNT do
-			SetSeatPlayer(seat, seat == 1 and YOUR_PLAYER or DEFAULT_PLAYER)
-		end
-	end
 end
 
 local function HostGame()
@@ -137,22 +167,33 @@ local function LaunchHostedGame(event)
 	end
 end
 
--- The check that grays out the game's own Internet button.
-local function UpdateStartButton()
-	local online = Network.IsInternetLobbyServiceAvailable()
+local function GetStartProblem()
+	-- The check that grays out the game's own Internet button.
+	if not Network.IsInternetLobbyServiceAvailable() then
+		return OFFLINE_TOOLTIP
+	end
 
-	Controls.StartButton:SetDisabled(not online)
-	Controls.StartButton:SetToolTipString(not online and OFFLINE_TOOLTIP or nil)
+	return GetGameParametersError() and Locale.Lookup("LOC_SETUP_PARAMETER_ERROR") or nil
+end
+
+local function UpdateStartButton()
+	local problem = GetStartProblem()
+
+	Controls.StartButton:SetDisabled(problem ~= nil)
+	Controls.StartButton:SetToolTipString(problem)
+end
+
+-- The game's setup scripts call it after each change to a setting.
+function UI_PostRefreshParameters()
+	UpdateSeats()
+	UpdateStartButton()
 end
 
 local function ShowLobby()
 	-- A setup rebuilt during a launch could change the game that starts.
 	if not Network.IsInSession() then
 		SetUpGame()
-		ShowSeatPlayers()
 	end
-
-	UpdateStartButton()
 end
 
 local function CloseLobby()
@@ -169,11 +210,6 @@ local function HandleInput(input)
 	return false
 end
 
-for seat = 1, SEAT_COUNT do
-	AddSeat(seat)
-end
-
-Controls.SeatStack:CalculateSize()
 Controls.BackButton:RegisterCallback(Mouse.eLClick, CloseLobby)
 Controls.StartButton:RegisterCallback(Mouse.eLClick, HostGame)
 ContextPtr:SetInputHandler(HandleInput, true)

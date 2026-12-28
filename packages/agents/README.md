@@ -16,7 +16,9 @@ Follow the [core mod's steps](../core/mod/README.md#install-for-testing). `npm r
 
 After a restart with the mod on, the main menu has a **Sentient Systems** entry after **Multiplayer**. It opens the mod's lobby, where each seat but yours is a human, an agent, or an AI.
 
-**Start Game** starts a private hosted game with those seats, where an agent's seat is a human seat. It needs a connection to the 2K account. With no connection, the button is gray.
+Below the seats are the settings of the game's **Host Game** screen, and the map size sets how many seats there are.
+
+**Start Game** starts a private hosted game with those seats and settings, where an agent's seat is a human seat. It needs a connection to the 2K account. With no connection, the button is gray.
 
 How the mod adds the lobby is in [agent-option.md](../../docs/design/agents/slot-type/agent-option.md).
 

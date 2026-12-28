@@ -13,6 +13,10 @@ local onHide
 local shutdown
 local online
 local mode
+local playerCount
+local hiddenCount
+local sizes
+local setupError
 local events
 
 local function Button()
@@ -67,8 +71,9 @@ end
 -- The main menu does this each time it shows.
 local function ResetConfiguration(newMode)
 	mode = newMode
+	playerCount = 6
 
-	for id = 0, 5 do
+	for id = 0, 11 do
 		players[id] = { status = "computer" }
 	end
 end
@@ -91,11 +96,6 @@ local function AddGameSetup()
 	env.GameModeTypes = { INTERNET = "internet" }
 	env.ServerType = { SERVER_TYPE_STEAM = "steam" }
 	env.SlotStatus = { SS_TAKEN = "taken", SS_COMPUTER = "computer" }
-	env.DB = {
-		MakeHash = function(name)
-			return "hash of " .. name
-		end,
-	}
 	env.GameConfiguration = {
 		SetToDefaults = function(newMode)
 			calls[#calls + 1] = { "SetToDefaults", newMode }
@@ -105,27 +105,65 @@ local function AddGameSetup()
 		IsInternetMultiplayer = function()
 			return mode == "internet"
 		end,
+		GetParticipatingPlayerCount = function()
+			return playerCount
+		end,
+		GetHiddenPlayerCount = function()
+			return hiddenCount
+		end,
+		-- The game closes the other slots, and clears what they held.
+		SetParticipatingPlayerCount = function(count)
+			playerCount = count
+
+			for id = count, 11 do
+				players[id] = { status = "closed" }
+			end
+		end,
 	}
-	env.MapConfiguration = { SetValue = AddCall("SetMapValue") }
+	env.Locale = {
+		Lookup = function(key)
+			return "text of " .. key
+		end,
+	}
 	env.PlayerConfigurations = {}
 
-	for id = 0, 5 do
+	for id = 0, 11 do
 		env.PlayerConfigurations[id] = PlayerConfiguration(id)
 	end
 
-	for _, name in ipairs({
-		"BuildHeadlessGameSetup", "RebuildPlayerParameters", "ReleasePlayerParameters", "HideGameSetup",
-	}) do
+	for _, name in ipairs({ "RebuildPlayerParameters", "ReleasePlayerParameters", "HideGameSetup" }) do
 		env[name] = AddCall(name)
+	end
+
+	function env.GetGameParametersError()
+		return setupError
+	end
+
+	function env.CachedQuery(sql, domain, size)
+		assert.truthy(sql:find("FROM MapSizes", 1, true))
+
+		return sizes and { sizes[domain .. " " .. size] }
+	end
+
+	function env.GameParameters_UI_CreateParameter(setup, parameter)
+		calls[#calls + 1] = { "CreateParameter", setup, parameter.ParameterId }
+	end
+
+	-- The game's own stops at 8 players in a hosted game.
+	function env.MapSize_ValueChanged()
+		playerCount = 8
 	end
 
 	function env.GameSetup_RefreshParameters()
 		calls[#calls + 1] = { "GameSetup_RefreshParameters" }
-
-		for id = 0, 5 do
-			players[id].refreshedAs = players[id].status
-		end
+		env.UI_PostRefreshParameters()
 	end
+end
+
+-- The game's setup scripts do this when you pick a map size.
+local function PickMapSize(size)
+	env.MapSize_ValueChanged({ Value = { Domain = "StandardMapSizes", Value = size } })
+	env.GameSetup_RefreshParameters()
 end
 
 local function PullDown()
@@ -165,8 +203,10 @@ end
 local function SeatTexts()
 	local texts = {}
 
-	for i, row in ipairs(rows) do
-		texts[i] = row.Player:GetButton().text
+	for _, row in ipairs(rows) do
+		if not row.Top.hidden then
+			texts[#texts + 1] = row.Player:GetButton().text
+		end
 	end
 
 	return texts
@@ -197,6 +237,12 @@ before_each(function()
 	refused = false
 	online = true
 	events = {}
+	hiddenCount = 0
+	setupError = nil
+	sizes = {
+		["StandardMapSizes MAPSIZE_DUEL"] = { DefaultPlayers = 2 },
+		["StandardMapSizes MAPSIZE_HUGE"] = { DefaultPlayers = 12 },
+	}
 	env.Mouse = { eLClick = "click" }
 	env.KeyEvents = { KeyUp = "up", KeyDown = "down" }
 	env.Keys = { VK_ESCAPE = "escape", VK_RETURN = "return" }
@@ -233,12 +279,18 @@ before_each(function()
 				self.calculated = true
 			end,
 		},
+		SeatScrollPanel = {
+			CalculateInternalSize = function(self)
+				self.calculated = true
+			end,
+		},
 	}
 	env.ContextPtr = {
 		BuildInstanceForControl = function(_, name, row, parent)
 			assert.equal("Seat", name)
 			assert.equal(env.Controls.SeatStack, parent)
 
+			row.Top = Label()
 			row.Number = Label()
 			row.You = Label()
 			row.Player = PullDown()
@@ -264,7 +316,7 @@ before_each(function()
 end)
 
 describe("the lobby's setup", function()
-	it("starts as a private hosted game with no turn timer, on a map for the lobby's seats", function()
+	it("starts as a private hosted game, with the game's defaults for the rest", function()
 		assert.same({}, calls)
 
 		onShow()
@@ -273,19 +325,9 @@ describe("the lobby's setup", function()
 			{ "SetToDefaults", "internet" },
 			{ "SetValue", "RULESET" },
 			{ "SetValue", "PRIVATE_GAME", true },
-			{ "SetValue", "TURN_TIMER_TYPE", "hash of TURNTIMER_NONE" },
-			{ "SetMapValue", "MAP_SIZE", "hash of MAPSIZE_SMALL" },
-			{ "BuildHeadlessGameSetup" },
 			{ "RebuildPlayerParameters", true },
 			{ "GameSetup_RefreshParameters" },
 		}, calls)
-	end)
-
-	it("sets the seats after the refresh, which can reset them", function()
-		onShow()
-
-		assert.equal("computer", players[0].refreshedAs)
-		assert.equal("taken", players[0].status)
 	end)
 
 	it("is released when the lobby hides", function()
@@ -314,7 +356,7 @@ describe("the lobby's setup", function()
 		onShow()
 
 		assert.equal(1, CountCalls("SetToDefaults"))
-		assert.equal(2, CountCalls("BuildHeadlessGameSetup"))
+		assert.equal(2, CountCalls("GameSetup_RefreshParameters"))
 		assert.same({ "Human", "Agent", "AI", "AI", "AI", "AI" }, SeatTexts())
 	end)
 
@@ -328,6 +370,85 @@ describe("the lobby's setup", function()
 	end)
 end)
 
+describe("the lobby's settings", function()
+	local function CreatedFor(id)
+		calls = {}
+		env.GameParameters_UI_CreateParameter("setup", { ParameterId = id })
+
+		return calls
+	end
+
+	it("shows a setting as the game's own screen does, one from another mod too", function()
+		assert.same({ { "CreateParameter", "setup", "GameSpeeds" } }, CreatedFor("GameSpeeds"))
+		assert.same({ { "CreateParameter", "setup", "ANOTHER_MOD_SETTING" } }, CreatedFor("ANOTHER_MOD_SETTING"))
+	end)
+
+	it("leaves out the settings that the mod decides", function()
+		assert.same({}, CreatedFor("PrivateGame"))
+		assert.same({}, CreatedFor("TurnPhaseType"))
+	end)
+end)
+
+describe("a map size", function()
+	before_each(function()
+		onShow()
+	end)
+
+	it("gives the lobby its default number of seats, past the game's 8", function()
+		PickMapSize("MAPSIZE_HUGE")
+
+		assert.equal(12, playerCount)
+		assert.equal(12, #SeatTexts())
+		assert.equal("AI", SeatTexts()[12])
+		assert.equal("computer", players[11].status)
+		assert.is_false(players[11].SENTIENT_SYSTEMS_AGENT)
+	end)
+
+	it("rebuilds the players' own settings for the new seats", function()
+		calls = {}
+		PickMapSize("MAPSIZE_HUGE")
+
+		assert.same({ "RebuildPlayerParameters", true }, calls[1])
+	end)
+
+	it("hides the seats that a smaller map has no room for", function()
+		PickMapSize("MAPSIZE_DUEL")
+
+		assert.same({ "Human", "AI" }, SeatTexts())
+		assert.is_true(rows[3].Top.hidden)
+	end)
+
+	it("keeps the picks of the seats that stay, and starts the others over as AI", function()
+		rows[2].Player.entries[2].callbacks.click()
+		rows[6].Player.entries[2].callbacks.click()
+		PickMapSize("MAPSIZE_DUEL")
+		PickMapSize("MAPSIZE_HUGE")
+
+		assert.equal("Agent", SeatTexts()[2])
+		assert.equal("taken", players[1].status)
+		assert.equal("AI", SeatTexts()[6])
+		assert.equal("computer", players[5].status)
+		assert.equal(12, #rows)
+	end)
+
+	it("keeps the game's hidden players, with no seats for them", function()
+		hiddenCount = 1
+		PickMapSize("MAPSIZE_HUGE")
+
+		assert.equal(13, playerCount)
+		assert.equal(12, #SeatTexts())
+	end)
+
+	it("keeps the game's own number of seats when it isn't in the setup database", function()
+		PickMapSize("ANOTHER_MOD_SIZE")
+		assert.equal(8, #SeatTexts())
+
+		sizes = nil
+		PickMapSize("MAPSIZE_HUGE")
+		assert.equal(8, #SeatTexts())
+	end)
+end)
+
 describe("the lobby's seats", function()
 	before_each(function()
 		onShow()
@@ -338,6 +459,7 @@ describe("the lobby's seats", function()
 		assert.equal("Seat 1", rows[1].Number.text)
 		assert.equal("Seat 6", rows[6].Number.text)
 		assert.is_true(env.Controls.SeatStack.calculated)
+		assert.is_true(env.Controls.SeatScrollPanel.calculated)
 	end)
 
 	it("keeps the first seat yours", function()
@@ -510,6 +632,20 @@ describe("the start button", function()
 		events.connected()
 		assert.is_false(start.disabled)
 		assert.is_nil(start.tooltip)
+	end)
+
+	it("is off while a setting is wrong, and says so", function()
+		onShow()
+		setupError = "error"
+		env.GameSetup_RefreshParameters()
+
+		assert.is_true(start.disabled)
+		assert.equal("text of LOC_SETUP_PARAMETER_ERROR", start.tooltip)
+
+		setupError = nil
+		env.GameSetup_RefreshParameters()
+
+		assert.is_false(start.disabled)
 	end)
 
 	it("stops listening to the game when the front end closes", function()
