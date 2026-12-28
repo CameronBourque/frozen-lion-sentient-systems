@@ -30,6 +30,13 @@ local LEADER_POOLS = {
 	{ setting = "LeaderPool2", id = LeaderRandomPoolTypes.LEADER_RANDOM_POOL_2 },
 }
 
+local WINDOW_SHARE = 0.78
+local MIN_SEATS_WIDTH = 770
+local SETTINGS_COLUMN_WIDTH = 430
+local SETTINGS_BORDER = 20
+local PANEL_GAPS = 28
+local SEAT_BORDER = 16
+
 local OFFLINE_TOOLTIP = "Go online in Steam, and sign in to your 2K account. If Civ VI started offline, restart it."
 
 local rows = {}
@@ -100,7 +107,7 @@ local function AddSeat(seat)
 	local yours = seat == 1
 
 	ContextPtr:BuildInstanceForControl("Seat", row, Controls.SeatStack)
-	row.Number:SetText("Seat " .. seat)
+	row.Number:SetText(seat)
 	row.You:SetHide(not yours)
 	row.Player:SetHide(yours)
 	AddChoices(row, seat)
@@ -125,6 +132,47 @@ local function RebuildSeats()
 	end
 end
 
+local function ResizeSeats()
+	local width = Controls.SeatScrollPanel:GetSizeX() - SEAT_BORDER
+
+	for _, row in ipairs(rows) do
+		row.Top:SetSizeX(width)
+	end
+end
+
+-- The game's setup scripts size the stacks in the columns, but not these.
+local function ResizeSettings()
+	Controls.SettingsColumn1:CalculateSize()
+	Controls.SettingsColumn2:CalculateSize()
+	Controls.ParametersStack:CalculateSize()
+	Controls.ParametersScrollPanel:CalculateInternalSize()
+end
+
+-- The layout file can't hold a share of the screen, only fixed sizes.
+local function ResizeLobby()
+	local screenWidth = UIManager:GetScreenSizeVal()
+	local settingsWidth = SETTINGS_COLUMN_WIDTH + SETTINGS_BORDER
+	local minWidth = MIN_SEATS_WIDTH + PANEL_GAPS + settingsWidth
+	local width = math.min(screenWidth, math.max(minWidth, math.floor(screenWidth * WINDOW_SHARE)))
+
+	if width >= minWidth + SETTINGS_COLUMN_WIDTH then
+		settingsWidth = settingsWidth + SETTINGS_COLUMN_WIDTH
+	end
+
+	Controls.Window:SetSizeX(width)
+	Controls.SettingsPanel:SetSizeX(settingsWidth)
+	Controls.SeatPanel:SetSizeX(width - PANEL_GAPS - settingsWidth)
+	Controls.ParametersStack:SetWrapWidth(settingsWidth - SETTINGS_BORDER / 2)
+	ResizeSettings()
+	ResizeSeats()
+end
+
+local function HandleSystemUpdate(update)
+	if update == SystemUpdateUI.ScreenResize then
+		ResizeLobby()
+	end
+end
+
 -- A new map size can add seats, whose slots have no player yet.
 local function UpdateSeats()
 	local count = GetSeatCount()
@@ -138,6 +186,7 @@ local function UpdateSeats()
 		ShowSeatPlayer(seat)
 	end
 
+	ResizeSeats()
 	Controls.SeatStack:CalculateSize()
 	Controls.SeatScrollPanel:CalculateInternalSize()
 end
@@ -412,6 +461,7 @@ end
 -- The game's setup scripts call it after each change to a setting.
 function UI_PostRefreshParameters()
 	UpdateSeats()
+	ResizeSettings()
 	UpdateStartButton()
 end
 
@@ -449,12 +499,14 @@ local function AddLeaderTooltip()
 end
 
 AddLeaderTooltip()
+ResizeLobby()
 Controls.BackButton:RegisterCallback(Mouse.eLClick, CloseLobby)
 Controls.StartButton:RegisterCallback(Mouse.eLClick, StartGame)
 ContextPtr:SetInputHandler(HandleInput, true)
 ContextPtr:SetShowHandler(ShowLobby)
 ContextPtr:SetHideHandler(ReleaseSetup)
 Events.FinishedGameplayContentConfigure.Add(LaunchHostedGame)
+Events.SystemUpdateUI.Add(HandleSystemUpdate)
 Events.SteamServersConnected.Add(UpdateStartButton)
 Events.SteamServersDisconnected.Add(UpdateStartButton)
 
@@ -466,6 +518,7 @@ end
 LuaEvents.CityStatePicker_SetParameterValue.Add(SetSetting)
 ContextPtr:SetShutdown(function()
 	Events.FinishedGameplayContentConfigure.Remove(LaunchHostedGame)
+	Events.SystemUpdateUI.Remove(HandleSystemUpdate)
 	Events.SteamServersConnected.Remove(UpdateStartButton)
 	Events.SteamServersDisconnected.Remove(UpdateStartButton)
 	LuaEvents.CityStatePicker_SetParameterValue.Remove(SetSetting)

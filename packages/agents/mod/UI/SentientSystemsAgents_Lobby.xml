@@ -2,47 +2,57 @@
 <!-- Lobby: docs/design/agents/slot-type/agent-option.md -->
 <Context Name="SentientSystemsAgents_Lobby" Style="FontNormal18" ColorSet="Beige_Black_Alpha" FontStyle="Shadow">
 	<Include File="PopupDialog"/>
-	<Box Style="ShellBGBox">
-		<Container Style="ShellWindowContainer" Size="1024,parent-124" Anchor="C,B">
-			<Container Style="ShellHeaderContainer">
+	<Box ID="Window" Style="ShellBGBox">
+		<Container Style="ShellWindowContainer" Size="parent,parent-124" Anchor="C,B">
+			<Container Style="ShellHeaderContainer" Size="parent,54">
 				<Grid Style="ShellHeaderButtonGrid">
 					<GridButton ID="BackButton" Style="ShellButtonOrnateFlat" Anchor="R,C" Offset="1,0" String="LOC_MULTIPLAYER_BACK"/>
 				</Grid>
 				<Label Style="ShellHeader" Anchor="C,C" String="SENTIENT SYSTEMS"/>
 			</Container>
-			<Grid Style="SubContainer4" Size="parent-10,330" Anchor="C,T" Color="7,28,50" Offset="0,55">
-				<ScrollPanel ID="SeatScrollPanel" Anchor="C,T" Offset="-2,8" Size="parent-8,parent-16" Vertical="1" AutoScrollBar="1">
-					<ScrollBar Style="Slider_Blue" Length="parent" Offset="2,0" Anchor="R,T"/>
-					<Stack ID="SeatStack" Anchor="C,T" StackGrowth="Down" StackPadding="4"/>
-				</ScrollPanel>
-			</Grid>
-			<Grid Style="SubContainer4" Size="parent-10,parent-450" Anchor="C,T" Color="7,28,50" Offset="0,388">
-				<Grid Style="DecoGrid" Anchor="C,T" Size="parent-6,parent-6" Offset="0,3" Color="26,61,90,255"/>
-				<ScrollPanel ID="ParametersScrollPanel" Anchor="C,T" Offset="-2,6" Size="parent-8,parent-12" Vertical="1" AutoScrollBar="1">
-					<ScrollBar Style="Slider_Blue" Length="parent" Offset="2,0" Anchor="R,T"/>
-					<Stack ID="ParametersStack" Anchor="C,T" Padding="10" StackGrowth="Bottom">
-						<Grid Size="parent,21" Texture="Shell_SectionHeader" SliceCorner="154,10" SliceTextureSize="308,21" Color="20,144,140,100" Offset="0,8">
-							<Image Texture="Controls_Gradient_HalfRadial" Color="20,144,140,100" FlipY="1" Anchor="C,T" Size="225,94"/>
-							<Label Anchor="C,C" Style="ShellOptionText" WrapWidth="320" String="LOC_MAP_OPTIONS"/>
-						</Grid>
-						<Stack ID="PrimaryParametersStack" Anchor="L,T" Offset="50,0" Padding="3" StackGrowth="Bottom" Size="parent-60,auto"/>
-						<Grid ID="GameModeParametersHeader" Size="parent,21" Texture="Shell_SectionHeader" SliceCorner="154,10" SliceTextureSize="308,21" Color="20,144,140,100" Offset="0,8">
-							<Image Texture="Controls_Gradient_HalfRadial" Color="20,144,140,100" FlipY="1" Anchor="C,T" Size="225,94"/>
-							<Label Anchor="C,C" Style="ShellOptionText" WrapWidth="320" String="LOC_SETUP_GAME_MODES"/>
-						</Grid>
-						<Stack ID="GameModeParameterStack" Anchor="L,T" Offset="50,0" Padding="3" StackGrowth="Bottom" Size="parent-60,auto"/>
-						<Grid ID="VictoryParametersHeader" Size="parent,21" Texture="Shell_SectionHeader" SliceCorner="154,10" SliceTextureSize="308,21" Color="20,144,140,100" Offset="0,8">
-							<Image Texture="Controls_Gradient_HalfRadial" Color="20,144,140,100" FlipY="1" Anchor="C,T" Size="225,94"/>
-							<Label Anchor="C,C" Style="ShellOptionText" WrapWidth="320" String="LOC_SETUP_VICTORY_CONDITIONS"/>
-						</Grid>
-						<Stack ID="VictoryParameterStack" Anchor="L,T" Offset="50,0" Padding="3" StackGrowth="Bottom" Size="parent-60,auto"/>
-						<Grid ID="SecondaryParametersHeader" Size="parent,21" Texture="Shell_SectionHeader" SliceCorner="154,10" SliceTextureSize="308,21" Color="20,144,140,100" Offset="0,8">
-							<Image Texture="Controls_Gradient_HalfRadial" Color="20,144,140,100" FlipY="1" Anchor="C,T" Size="225,94"/>
-							<Label Anchor="C,C" Style="ShellOptionText" WrapWidth="320" String="LOC_ADVANCED_OPTIONS"/>
-						</Grid>
-						<Stack ID="SecondaryParametersStack" Anchor="L,T" Offset="50,0" Padding="3" StackGrowth="Bottom" Size="parent-60,auto"/>
-					</Stack>
-				</ScrollPanel>
+			<!-- Side by side, as in AdvancedSetup.xml. -->
+			<Grid Style="SubContainer4" Size="parent-10,parent-117" Anchor="C,T" Color="7,28,50" Offset="0,55">
+				<Grid ID="SeatPanel" Style="DecoGrid" Anchor="L,T" Size="770,parent-12" Offset="6,6" Color="30,66,96,255">
+					<Grid Size="parent,21" Texture="Shell_SectionHeader" SliceCorner="154,10" SliceTextureSize="308,21" Color="20,144,140,100" Offset="0,8">
+						<Image Texture="Controls_Gradient_HalfRadial" Color="20,144,140,100" FlipY="1" Anchor="C,T" Size="225,94"/>
+						<Label Anchor="C,C" Style="ShellOptionText" WrapWidth="320" String="LOC_PLAYERS"/>
+					</Grid>
+					<ScrollPanel ID="SeatScrollPanel" Anchor="C,T" Offset="0,38" Size="parent-8,parent-46" Vertical="1" AutoScrollBar="1">
+						<ScrollBar Style="Slider_Blue" Length="parent" Offset="2,0" Anchor="R,T"/>
+						<Stack ID="SeatStack" Anchor="L,T" Offset="4,0" StackGrowth="Down" StackPadding="4"/>
+					</ScrollPanel>
+				</Grid>
+				<Grid ID="SettingsPanel" Style="DecoGrid" Anchor="R,T" Size="450,parent-12" Offset="6,6" Color="30,66,96,240">
+					<ScrollPanel ID="ParametersScrollPanel" Anchor="C,T" Offset="0,4" Size="parent-8,parent-8" Vertical="1" AutoScrollBar="1">
+						<ScrollBar Style="Slider_Blue" Length="parent" Offset="2,0" Anchor="R,T"/>
+						<Stack ID="ParametersStack" Anchor="L,T" Offset="4,0" StackGrowth="Right" WrapWidth="430" WrapGrowth="Bottom">
+							<Stack ID="SettingsColumn1" Padding="10" StackGrowth="Bottom">
+								<Grid Size="430,21" Texture="Shell_SectionHeader" SliceCorner="154,10" SliceTextureSize="308,21" Color="20,144,140,100" Offset="0,8">
+									<Image Texture="Controls_Gradient_HalfRadial" Color="20,144,140,100" FlipY="1" Anchor="C,T" Size="225,94"/>
+									<Label Anchor="C,C" Style="ShellOptionText" WrapWidth="320" String="LOC_MAP_OPTIONS"/>
+								</Grid>
+								<Stack ID="PrimaryParametersStack" Anchor="C,T" Padding="3" StackGrowth="Bottom"/>
+							</Stack>
+							<Stack ID="SettingsColumn2" Padding="10" StackGrowth="Bottom">
+								<Grid ID="GameModeParametersHeader" Size="430,21" Texture="Shell_SectionHeader" SliceCorner="154,10" SliceTextureSize="308,21" Color="20,144,140,100" Offset="0,8">
+									<Image Texture="Controls_Gradient_HalfRadial" Color="20,144,140,100" FlipY="1" Anchor="C,T" Size="225,94"/>
+									<Label Anchor="C,C" Style="ShellOptionText" WrapWidth="320" String="LOC_SETUP_GAME_MODES"/>
+								</Grid>
+								<Stack ID="GameModeParameterStack" Anchor="C,T" Padding="3" StackGrowth="Bottom"/>
+								<Grid ID="VictoryParametersHeader" Size="430,21" Texture="Shell_SectionHeader" SliceCorner="154,10" SliceTextureSize="308,21" Color="20,144,140,100" Offset="0,8">
+									<Image Texture="Controls_Gradient_HalfRadial" Color="20,144,140,100" FlipY="1" Anchor="C,T" Size="225,94"/>
+									<Label Anchor="C,C" Style="ShellOptionText" WrapWidth="320" String="LOC_SETUP_VICTORY_CONDITIONS"/>
+								</Grid>
+								<Stack ID="VictoryParameterStack" Anchor="C,T" Padding="3" StackGrowth="Bottom"/>
+								<Grid ID="SecondaryParametersHeader" Size="430,21" Texture="Shell_SectionHeader" SliceCorner="154,10" SliceTextureSize="308,21" Color="20,144,140,100" Offset="0,8">
+									<Image Texture="Controls_Gradient_HalfRadial" Color="20,144,140,100" FlipY="1" Anchor="C,T" Size="225,94"/>
+									<Label Anchor="C,C" Style="ShellOptionText" WrapWidth="320" String="LOC_ADVANCED_OPTIONS"/>
+								</Grid>
+								<Stack ID="SecondaryParametersStack" Anchor="C,T" Padding="3" StackGrowth="Bottom"/>
+							</Stack>
+						</Stack>
+					</ScrollPanel>
+				</Grid>
 			</Grid>
 			<GridButton ID="StartButton" Style="ButtonConfirm" Size="340,45" Anchor="C,B" Offset="0,8" String="LOC_START_GAME"/>
 			<Container ID="TooltipContainer" Size="420,parent-60" Anchor="R,B" Offset="-10,0"/>
@@ -54,11 +64,11 @@
 	<LuaContext FileName="MultiSelectWindow" ID="MultiSelectWindow" Hidden="1"/>
 	<!-- The leader and color dropdowns, as in AdvancedSetup.xml. -->
 	<Instance Name="Seat">
-		<Box ID="Top" Size="960,48" Color="62,152,203,20">
-			<Label ID="Number" Style="ShellSubHeaderText" Anchor="L,C" Offset="10,0"/>
-			<Label ID="You" Style="ShellSubHeaderText" Anchor="L,C" Offset="90,0" String="You"/>
-			<PullDown ID="Player" Style="PullDownBlue" Anchor="L,C" Offset="80,0" Size="140,24"/>
-			<PullDown ID="ColorPullDown" Anchor="L,T" Offset="236,1" ScrollThreshold="350" Size="65,46" AutoSizePopUp="1" AutoFlip="1" SpaceForScroll="1">
+		<Box ID="Top" Size="746,48" Color="62,152,203,20">
+			<Label ID="Number" Style="ShellSubHeaderText" Anchor="L,C" Offset="8,0"/>
+			<Label ID="You" Style="ShellSubHeaderText" Anchor="L,C" Offset="52,0" String="You"/>
+			<PullDown ID="Player" Style="PullDownBlue" Anchor="L,C" Offset="44,0" Size="140,24"/>
+			<PullDown ID="ColorPullDown" Anchor="L,T" Offset="192,1" ScrollThreshold="350" Size="65,46" AutoSizePopUp="1" AutoFlip="1" SpaceForScroll="1">
 				<ButtonData>
 					<GridButton Size="65,45" Style="TabFont" TextAnchor="L,T" DisabledMouseMoveCallbacks="1">
 						<GridData Texture="Controls_DropDownControlLarge" StateOffsetIncrement="0,45" SliceCorner="10,15" SliceTextureSize="45,45"/>
@@ -83,7 +93,7 @@
 					</GridButton>
 				</InstanceData>
 			</PullDown>
-			<PullDown ID="PlayerPullDown" Anchor="L,T" Offset="306,1" Size="285,46" AutoSizePopup="0" AutoFlip="1" ScrollThreshold="350" SpaceForScroll="15">
+			<PullDown ID="PlayerPullDown" Anchor="L,T" Offset="262,1" Size="325,46" AutoSizePopup="0" AutoFlip="1" ScrollThreshold="350" SpaceForScroll="15">
 				<ButtonData>
 					<GridButton Size="325,45" Style="TabFont">
 						<GridData Texture="Controls_DropDownControlLarge" StateOffsetIncrement="0,45" SliceCorner="10,15" SliceTextureSize="45,45"/>
@@ -91,7 +101,7 @@
 							<Image Texture="Controls_CircleBacking45" Size="51,51" Anchor="L,T" Offset="-3,-3"/>
 							<Image ID="LeaderIcon" Texture="Leaders45" Size="45,45" Anchor="C,C"/>
 						</Container>
-						<ScrollTextField ID="ScrollText" Size="200,50" Offset="55,0" Style="TabFont" Anchor="L,C"/>
+						<ScrollTextField ID="ScrollText" Size="225,50" Offset="55,0" Style="TabFont" Anchor="L,C"/>
 					</GridButton>
 				</ButtonData>
 				<GridData Offset="-70,50" Texture="Controls_DropdownPanel" InnerPadding="0,6" SliceCorner="10,10" SliceTextureSize="22,22"/>
@@ -114,7 +124,7 @@
 					</GridButton>
 				</InstanceData>
 			</PullDown>
-			<PullDown ID="Difficulty" Style="PullDownBlue" Anchor="L,C" Offset="640,0" Size="140,24" ScrollThreshold="400" AutoSizePopUp="1"/>
+			<PullDown ID="Difficulty" Style="PullDownBlue" Anchor="L,C" Offset="598,0" Size="140,24" ScrollThreshold="400" AutoSizePopUp="1"/>
 		</Box>
 	</Instance>
 	<!-- The leader tooltip, as in StagingRoom.xml. -->
@@ -172,14 +182,14 @@
 	</Instance>
 	<!-- The setup scripts build a setting from these, as in HostGame.xml. -->
 	<Instance Name="BooleanParameterInstance">
-		<GridButton ID="CheckBox" Anchor="C,T" Style="CheckBoxControl" Size="330,24" States="8"/>
+		<GridButton ID="CheckBox" Anchor="C,T" Style="CheckBoxControl" Size="380,24" States="8"/>
 	</Instance>
 	<Instance Name="SliderParameterInstance">
-		<Container ID="Root" Size="330,55" Anchor="C,T">
+		<Container ID="Root" Size="402,55" Anchor="C,T">
 			<Container Size="auto,55" Anchor="R,T">
 				<Stack StackGrowth="Right" Size="auto,53" Anchor="R,T">
 					<Label ID="OptionTitle" Style="ShellOptionText" Anchor="L,C"/>
-					<Slider ID="OptionSlider" Style="SliderControl" Size="198,13" Anchor="L,C"/>
+					<Slider ID="OptionSlider" Style="SliderControl" Size="168,13" Anchor="L,C"/>
 					<Image Texture="Controls_CircleCompass" Size="52,53" Color="ShellControl">
 						<Label ID="NumberDisplay" Style="FontFlair40" Anchor="C,C" FontStyle="stroke" Color0="208,212,217,255" Color1="0,0,0,50"/>
 					</Image>
@@ -188,23 +198,23 @@
 		</Container>
 	</Instance>
 	<Instance Name="StringParameterInstance">
-		<Container ID="StringRoot" Anchor="C,T" Size="300,30">
-			<Grid Style="EditTextArea" Size="314,30">
+		<Container ID="StringRoot" Anchor="L,T" Size="402,30">
+			<Grid Style="EditTextArea" Anchor="R,T" Size="228,30">
 				<EditBox ID="StringEdit" Anchor="L,C" Offset="6,0" Size="parent,23" EditMode="1" Style="FontNormal14" ColorSet="BodyTextCool" FontStyle="stroke" MaxLength="22"/>
 				<Label ID="StringName" Anchor="L,C" AnchorSide="O,I" Style="FontNormal16" ColorSet="ShellOptionText" FontStyle="stroke" WrapWidth="180"/>
 			</Grid>
 		</Container>
 	</Instance>
 	<Instance Name="PullDownParameterInstance">
-		<Container ID="Root" Anchor="L,T" Size="parent,24">
-			<PullDown ID="PullDown" Anchor="C,T" Style="PullDownBlue" Size="330,24">
+		<Container ID="Root" Anchor="L,T" Size="402,24">
+			<PullDown ID="PullDown" Anchor="R,T" Style="PullDownBlue" Size="228,24">
 				<Label ID="StringName" Style="ShellOptionText" AnchorSide="O,I" Anchor="L,C"/>
 			</PullDown>
 		</Container>
 	</Instance>
 	<Instance Name="ButtonParameterInstance">
-		<Container ID="ButtonRoot" Anchor="L,T" Size="parent,24">
-			<GridButton ID="Button" Anchor="C,T" Style="ButtonControl" Size="330,24">
+		<Container ID="ButtonRoot" Anchor="L,T" Size="402,24">
+			<GridButton ID="Button" Anchor="R,T" Style="ButtonControl" Size="228,24">
 				<Label ID="StringName" Anchor="L,C" Style="ShellOptionText" AnchorSide="O,I"/>
 			</GridButton>
 		</Container>

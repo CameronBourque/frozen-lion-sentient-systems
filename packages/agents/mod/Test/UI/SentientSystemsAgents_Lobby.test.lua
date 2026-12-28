@@ -26,6 +26,7 @@ local leaderRows
 local difficultyMenus
 local playerErrors
 local tooltip
+local screenWidth
 local events
 
 local function Button()
@@ -162,6 +163,24 @@ local function Label()
 		end,
 		SetHide = function(self, hidden)
 			self.hidden = hidden
+		end,
+	}
+end
+
+-- A control with a width, whose content the lobby can measure again.
+local function Panel()
+	return {
+		SetSizeX = function(self, width)
+			self.width = width
+		end,
+		SetWrapWidth = function(self, width)
+			self.wrapWidth = width
+		end,
+		CalculateSize = function(self)
+			self.calculated = true
+		end,
+		CalculateInternalSize = function(self)
+			self.calculated = true
 		end,
 	}
 end
@@ -379,6 +398,7 @@ before_each(function()
 	difficultyMenus = {}
 	playerErrors = {}
 	tooltip = nil
+	screenWidth = 2560
 	env.LuaEvents = LuaEvents()
 	env.PopupDialog = {
 		new = function()
@@ -396,6 +416,9 @@ before_each(function()
 		DequeuePopup = function(_, screen)
 			closed[#closed + 1] = screen
 		end,
+		GetScreenSizeVal = function()
+			return screenWidth, 1440
+		end,
 	}
 	env.Network = {
 		IsInternetLobbyServiceAvailable = function()
@@ -411,7 +434,9 @@ before_each(function()
 		LaunchGame = AddCall("LaunchGame"),
 		BroadcastGameConfig = AddCall("BroadcastGameConfig"),
 	}
+	env.SystemUpdateUI = { ScreenResize = "resize" }
 	env.Events = {
+		SystemUpdateUI = Event("system update"),
 		SteamServersConnected = Event("connected"),
 		SteamServersDisconnected = Event("disconnected"),
 		FinishedGameplayContentConfigure = Event("configured"),
@@ -430,7 +455,17 @@ before_each(function()
 		CityStatePicker = Label(),
 		LeaderPicker = Label(),
 		MultiSelectWindow = Label(),
+		Window = Panel(),
+		SeatPanel = Panel(),
+		SettingsPanel = Panel(),
+		SettingsColumn1 = Panel(),
+		SettingsColumn2 = Panel(),
+		ParametersStack = Panel(),
+		ParametersScrollPanel = Panel(),
 		SeatScrollPanel = {
+			GetSizeX = function()
+				return env.Controls.SeatPanel.width - 8
+			end,
 			CalculateInternalSize = function(self)
 				self.calculated = true
 			end,
@@ -451,6 +486,9 @@ before_each(function()
 			assert.equal(env.Controls.SeatStack, parent)
 
 			row.Top = Label()
+			row.Top.SetSizeX = function(self, width)
+				self.width = width
+			end
 			row.Number = Label()
 			row.You = Label()
 			row.Player = PullDown()
@@ -528,6 +566,72 @@ describe("the lobby's setup", function()
 		onShow()
 
 		assert.same({}, calls)
+	end)
+end)
+
+describe("the lobby's width", function()
+	local function Resize(width)
+		screenWidth = width
+		events["system update"]("resize")
+	end
+
+	local function Widths()
+		return { env.Controls.Window.width, env.Controls.SeatPanel.width, env.Controls.SettingsPanel.width }
+	end
+
+	it("is 78% of the screen, with two columns of settings", function()
+		assert.same({ 1996, 1088, 880 }, Widths())
+		assert.equal(870, env.Controls.ParametersStack.wrapWidth)
+	end)
+
+	it("has one column of settings when two don't fit", function()
+		Resize(1920)
+
+		assert.same({ 1497, 1019, 450 }, Widths())
+		assert.equal(440, env.Controls.ParametersStack.wrapWidth)
+	end)
+
+	it("keeps room for a seat's dropdowns on a small screen", function()
+		Resize(1366)
+
+		assert.same({ 1248, 770, 450 }, Widths())
+	end)
+
+	it("is never wider than the screen", function()
+		Resize(1024)
+
+		assert.equal(1024, env.Controls.Window.width)
+	end)
+
+	it("follows the screen, and so do the seats", function()
+		onShow()
+
+		assert.equal(1064, rows[6].Top.width)
+
+		Resize(1920)
+
+		assert.equal(995, rows[1].Top.width)
+		assert.equal(995, rows[6].Top.width)
+	end)
+
+	it("stays the same after any other system update", function()
+		screenWidth = 1920
+		events["system update"]("another update")
+
+		assert.equal(1996, env.Controls.Window.width)
+	end)
+
+	it("measures the settings again after each change to one", function()
+		env.Controls.SettingsColumn1.calculated = nil
+		env.Controls.SettingsColumn2.calculated = nil
+		env.Controls.ParametersStack.calculated = nil
+		env.Controls.ParametersScrollPanel.calculated = nil
+		onShow()
+
+		assert.is_true(env.Controls.SettingsColumn1.calculated)
+		assert.is_true(env.Controls.SettingsColumn2.calculated)
+		assert.is_true(env.Controls.ParametersStack.calculated)
+		assert.is_true(env.Controls.ParametersScrollPanel.calculated)
 	end)
 end)
 
@@ -841,8 +945,8 @@ describe("the lobby's seats", function()
 
 	it("has a numbered row for each player of a default game", function()
 		assert.equal(6, #rows)
-		assert.equal("Seat 1", rows[1].Number.text)
-		assert.equal("Seat 6", rows[6].Number.text)
+		assert.equal(1, rows[1].Number.text)
+		assert.equal(6, rows[6].Number.text)
 		assert.is_true(env.Controls.SeatStack.calculated)
 		assert.is_true(env.Controls.SeatScrollPanel.calculated)
 	end)

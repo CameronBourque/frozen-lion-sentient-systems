@@ -18,6 +18,14 @@ The lobby works on the game's own setup, as the game's **Host Game** screen does
 - **The choices reset when you close the lobby.** The main menu [sets up a single-player game](../../../findings/lua/front-end/joining-screen.md#what-we-know-now) each time it shows. The lobby starts from the defaults only when it finds a game that isn't a hosted one.
 - **The setup stays as it is during a launch.** A lobby that shows again while the game is in a session changes nothing.
 
+## Layout
+
+The seats are on the left and the settings are on the right, as in the game's **Advanced Setup**. Each side scrolls by itself, so you see the seats and the settings at once.
+
+The seats get the wider side, because a row also holds the player type and the difficulty. The window is 78% of the screen's width, and it follows a change of resolution.
+
+The settings are in two columns when both fit beside the seats, and in one column when they don't. The window is at least 1,248 wide, so on a narrower screen the seats lose their right edge.
+
 ## Leaders
 
 Each seat has the leader and color dropdowns of the game's **Create Game** screen, laid out like a player's row in the staging room.
@@ -32,7 +40,7 @@ Each seat has a [difficulty](../sweat-level.md#difficulty) dropdown, yours and t
 
 ## Game settings
 
-Below the seats, the lobby shows the settings of the game's **Host Game** screen.
+Beside the seats, the lobby shows the settings of the game's **Host Game** screen.
 
 - **The game's own scripts draw them.** They make a control for each row in the [setup database](../../../findings/lua/front-end/game-setup.md#what-we-know-now), so a setting that another mod adds there shows too.
 - **Two settings are hidden.** **Private Game** stays on, and the [turn style](game-modes.md) decides the turn phase.
