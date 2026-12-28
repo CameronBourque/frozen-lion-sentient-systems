@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.96.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.95.0...core-v0.96.0) (2026-12-28)
+
+
+### Features
+
+* **core:** let the bridge name the single-player agent ([d8905d7](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/d8905d7badfdd5d196604481e22326375f44cfc1))
+* **core:** name the single-player agent for an MCP client ([d8905d7](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/d8905d7badfdd5d196604481e22326375f44cfc1))
+* **core:** name the single-player agent when a run starts ([d8905d7](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/d8905d7badfdd5d196604481e22326375f44cfc1))
+
+
+### Bug Fixes
+
+* **core:** leave your popups open when no agent plays ([d8905d7](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/d8905d7badfdd5d196604481e22326375f44cfc1))
+* **core:** remember leader screens that open before an agent plays ([d8905d7](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/d8905d7badfdd5d196604481e22326375f44cfc1))
+
 ## [0.95.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.94.0...core-v0.95.0) (2026-12-28)
 
 
