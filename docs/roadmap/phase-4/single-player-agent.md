@@ -6,27 +6,38 @@ With no [player list](../../design/architecture.md#player-list), core takes ever
 
 ## Tasks
 
-1. **Core.** Add a function that puts the local player on the list when there is none, and one that takes that seat off again. Neither changes a list that the agent players mod set.
+The rules for the [seat claim](../../design/architecture.md#seat-claim) are in architecture.md.
 
-   When the seat goes on the list, close the popups that are open, and turn off the tech, civic, and boost popups. Commit: `feat(core): let the bridge name the single-player agent`.
-2. **Runs.** Put the seat on the list before the resync when a run starts, and before the resync of each connect while a run goes on. Take it off when the run stops.
+1. **Open leader screens.** Core remembers an AI's open statement only when it is for an agent player, and no game call returns it later. Remember the statements to every human player. Close goodbyes and print `AGENT_SESSION` only for an agent player, as now.
+
+   Add Lua tests for a statement that opens before the player becomes an agent player. Commit: `fix(core): remember leader screens that open before an agent plays`.
+2. **Core.** Add one function that sets or clears the seat claim. Make `IsAgentPlayer` read the list if there is one, and the claim if there is none. Keep the fallback to the human players until the last task.
+
+   When the claim makes your seat an agent's, close the open popups and goodbyes, and turn off the tech, civic, and boost popups. Turn those popups on again when the claim is cleared.
+
+   Commit: `feat(core): let the bridge name the single-player agent`.
+3. **Runs.** Set the claim before the resync when a run starts, and clear it once the run has stopped. On each connect, set it if a run goes on and clear it if none does, before the resync.
 
    Commit: `feat(core): name the single-player agent when a run starts`.
-3. **MCP client.** An outside MCP client plays your seat with no run. Put the seat on the list at its first action, not at a read, because an advisor reads too. Decide when the seat comes off again.
+4. **MCP client.** Set the claim before each action of an outside MCP client, and never for a read. Clear it when the connection leaves MCP and when the bridge exits.
 
    Commit: `feat(core): name the single-player agent for an MCP client`.
-4. **Fallback.** With no list, count no player as an agent player. Change the Lua tests that rely on a human player with no list. Commit: `fix(core): leave your popups open when no agent plays`.
+5. **Fallback.** With no list and no claim, count no player as an agent player. Change the Lua tests that rely on a human player with no list. Commit: `fix(core): leave your popups open when no agent plays`.
 
 ## Done when
 
 With only the core mod on, you play five turns of a single-player game with no run. Each popup stays open until you close it, and the bridge gets no `AGENT_TURN`.
 
-A run started in that game plays your seat, also after a load while it goes on. After you stop the run, the next popup stays open. An MCP client with no run can still play a turn.
+A run started in that game plays your seat, also after a load while it goes on. A run started while a leader screen waits for an answer reads the AI's statement and answers it.
+
+After you stop the run, the next popup stays open, and so does the next tech popup. The same holds after you end the bridge's process during a run and start the bridge again with no run.
+
+An MCP client with no run can still play a turn. Its reads leave your popups open, and so does the game once you leave the MCP connection.
 
 ## Record
 
-- [design/architecture.md](../../design/architecture.md#player-list): remove the paragraph on the fallback, and say when an MCP client's seat comes off the list.
-- [design/core/mod/lines.md](../../design/core/mod/lines.md#turn-events): the rule that picks agent players.
+- [design/architecture.md](../../design/architecture.md#player-list): remove the paragraph on the fallback.
+- [design/core/mod/lines.md](../../design/core/mod/lines.md#turn-events): the rule that picks agent players, and the statements that core remembers.
 - [design/core/mod/README.md](../../design/core/mod/README.md#popups): when the core mod closes popups in single player.
-- [design/core/bridge/connect-and-load.md](../../design/core/bridge/connect-and-load.md): what the bridge does before a resync while a run goes on.
-- [design/core/mcp-server/README.md](../../design/core/mcp-server/README.md): how an MCP client gets your seat.
+- [design/core/bridge/connect-and-load.md](../../design/core/bridge/connect-and-load.md): how each connect sets or clears the claim before the resync.
+- [design/core/mcp-server/README.md](../../design/core/mcp-server/README.md): when an MCP client's action claims your seat, and when the claim is cleared.
