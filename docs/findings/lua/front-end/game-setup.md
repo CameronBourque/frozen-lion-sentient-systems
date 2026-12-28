@@ -39,7 +39,15 @@ None open.
 - **Default player count in a network game.** `MapSize_ValueChanged` in `GameSetupLogic.lua` limits the map size's default player count to 8 in a network game. The defaults are 10 for large and 12 for huge. From game files, 2026-12-28.
 
   `GameConfiguration.SetParticipatingPlayerCount(12)` right after it goes past the limit. A private hosted game on a huge map started with 12 major civs. Confirmed, 2026-12-28.
-- **Slots after a new player count.** A lower count sets the slots past it to `SS_CLOSED`, and clears the values that a mod wrote to them. A higher count opens them as `SS_COMPUTER`. Confirmed, 2026-12-28.
+- **Slots after a new player count.** A lower count sets the `SS_COMPUTER` slots past it to `SS_CLOSED`, and clears the values that a mod wrote to them. A higher count opens them as `SS_COMPUTER`. Confirmed, 2026-12-28.
+
+  An `SS_TAKEN` slot past the count stays in the game, with its values. Set to `SS_COMPUTER` before `MapSize_ValueChanged`, it closed too. Set after it, the lower count left 4 players in place of 2. Confirmed, 2026-12-28.
+- **A setting for one screen only.** `GetRelevantParameters(o, parameter)` in `GameSetupLogic.lua` drops a `Parameters` row that doesn't support the game mode. A row that supports none was missing, with no value, from single-player, internet, and hotseat setups in `MainMenu`.
+
+  A context that replaced the function in its own state got the row, with its control and its default value. Confirmed, 2026-12-28.
+- **Fewer choices for a setting.** When a context defines `GameParameters_FilterValues(o, parameter, values)`, the setup calls it for each setting. `o:Default_Parameter_FilterValues` is the game's own filter.
+
+  When it left out the picked value and the default, the setup picked the first value left. A dropdown with one choice is gray. Confirmed, 2026-12-28.
 - **Drawn settings.** `GameSetup_RefreshParameters()` with no `BuildHeadlessGameSetup()` before it draws a control for each setting. The context needs the stacks and the instances of `HostGame.xml`, with the same names.
 
   It calls the globals `GameParameters_UI_CreateParameter(o, parameter)`, `MapSize_ValueChanged(parameter)`, and `UI_PostRefreshParameters()`, so a context can replace them in its own state. A setting with no control still keeps its value. Confirmed, 2026-12-28.

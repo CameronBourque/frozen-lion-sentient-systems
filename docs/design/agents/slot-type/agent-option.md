@@ -45,9 +45,9 @@ Each seat has a [difficulty](../sweat-level.md#difficulty) dropdown, yours and t
 Beside the seats, the lobby shows the settings of the game's **Host Game** screen.
 
 - **The game's own scripts draw them.** They make a control for each row in the [setup database](../../../findings/lua/front-end/game-setup.md#what-we-know-now), so a setting that another mod adds there shows too.
-- **Four settings are hidden.** **Private Game** stays on, and the [turn style](game-modes.md) decides the turn phase. **Game Name** and **Kick Voting** only matter in an [online game](game-modes.md#online), so they keep the game's defaults.
+- **Four settings are hidden.** **Private Game** stays on, and the lobby's own [turn style](game-modes.md#turn-styles) takes the place of **Turn Mode**. **Game Name** and **Kick Voting** only matter in an [online game](game-modes.md#online), so they keep the game's defaults.
 - **City-states, natural wonders, and leader pools open the game's own windows.** So does [any other list](../../../findings/lua/front-end/setup-pickers.md#what-we-know-now) that another mod adds.
-- **The map size sets the number of seats,** with no limit of 8. A bigger map adds AI seats. A smaller one removes the last seats, and what you picked for them.
+- **The map size sets the number of seats,** with no limit of 8. A bigger map adds AI seats. A smaller one removes the last seats, and what you picked for them, people and agents too.
 - **Start Game is gray while a setting is wrong.** Its tooltip says so.
 - **Start Game asks first when there are too few city-states** for the count you set, as the **Host Game** screen does.
 

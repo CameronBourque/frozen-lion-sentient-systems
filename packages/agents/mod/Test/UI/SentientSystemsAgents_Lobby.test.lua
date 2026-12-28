@@ -203,12 +203,16 @@ local function AddGameSetup()
 		GetHiddenPlayerCount = function()
 			return hiddenCount
 		end,
-		-- The game closes the other slots, and clears what they held.
+		-- The game closes the other slots and clears them, but not a taken one.
 		SetParticipatingPlayerCount = function(count)
 			playerCount = count
 
 			for id = count, 11 do
-				players[id] = { status = "closed" }
+				if players[id].status == "taken" then
+					playerCount = playerCount + 1
+				else
+					players[id] = { status = "closed" }
+				end
 			end
 		end,
 	}
@@ -239,6 +243,10 @@ local function AddGameSetup()
 
 	function env.GameParameters_UI_CreateParameter(setup, parameter)
 		calls[#calls + 1] = { "CreateParameter", setup, parameter.ParameterId }
+	end
+
+	function env.GetRelevantParameters(_, parameter)
+		return parameter.ParameterId ~= "HOTSEAT_ONLY"
 	end
 
 	env.LeaderRandomPoolTypes = { LEADER_RANDOM_POOL_1 = 1, LEADER_RANDOM_POOL_2 = 2 }
@@ -544,10 +552,11 @@ describe("the lobby's setup", function()
 		onShow()
 		rows[2].Player.entries[2].callbacks.click()
 		onHide()
+		calls = {}
 		onShow()
 
-		assert.equal(1, CountCalls("SetToDefaults"))
-		assert.equal(2, CountCalls("GameSetup_RefreshParameters"))
+		assert.equal(0, CountCalls("SetToDefaults"))
+		assert.equal(1, CountCalls("GameSetup_RefreshParameters"))
 		assert.same({ "Human", "Agent", "AI", "AI", "AI", "AI" }, SeatTexts())
 	end)
 
@@ -648,6 +657,82 @@ describe("the lobby's settings", function()
 	it("leaves out the settings that only an online game needs", function()
 		assert.same({}, CreatedFor("GameName"))
 		assert.same({}, CreatedFor("KickVote"))
+	end)
+end)
+
+describe("the turn style", function()
+	local STYLES = { { Value = "TURNMODE_SIMULTANEOUS" }, { Value = "TURNMODE_DYNAMIC" }, { Value = "TURNMODE_SEQUENTIAL" } }
+
+	-- The game keeps its own filter under this name.
+	local function Choices(id)
+		local setup = {
+			Default_Parameter_FilterValues = function(_, parameter, values)
+				return { filtered = parameter.ParameterId, unpack(values) }
+			end,
+		}
+
+		return env.GameParameters_FilterValues(setup, { ParameterId = id }, STYLES)
+	end
+
+	local function StyleValues()
+		local values = {}
+
+		for i, style in ipairs(Choices("SentientSystemsTurnStyle")) do
+			values[i] = style.Value
+		end
+
+		return values
+	end
+
+	before_each(function()
+		onShow()
+	end)
+
+	it("is a setting of the game, which no player has", function()
+		local parameter = { ParameterId = "SentientSystemsTurnStyle" }
+
+		assert.is_true(env.GetRelevantParameters({}, parameter))
+		assert.is_false(env.GetRelevantParameters({ PlayerId = 0 }, parameter))
+	end)
+
+	it("leaves the game's rule for the other settings", function()
+		assert.is_true(env.GetRelevantParameters({}, { ParameterId = "GameSpeeds" }))
+		assert.is_false(env.GetRelevantParameters({}, { ParameterId = "HOTSEAT_ONLY" }))
+	end)
+
+	it("offers every style to one person beside agents", function()
+		rows[2].Player.entries[2].callbacks.click()
+
+		assert.same({ "TURNMODE_SIMULTANEOUS", "TURNMODE_DYNAMIC", "TURNMODE_SEQUENTIAL" }, StyleValues())
+	end)
+
+	it("offers only one at a time to several people, until one leaves", function()
+		rows[3].Player.entries[1].callbacks.click()
+		assert.same({ "TURNMODE_SEQUENTIAL" }, StyleValues())
+
+		rows[3].Player.entries[3].callbacks.click()
+		assert.equal(3, #StyleValues())
+	end)
+
+	it("doesn't count a person whose seat a smaller map removed", function()
+		rows[6].Player.entries[1].callbacks.click()
+		PickMapSize("MAPSIZE_DUEL")
+
+		assert.equal(3, #StyleValues())
+	end)
+
+	it("leaves the choices of the other settings to the game", function()
+		rows[3].Player.entries[1].callbacks.click()
+
+		assert.equal("GameSpeeds", Choices("GameSpeeds").filtered)
+		assert.equal(3, #Choices("GameSpeeds"))
+	end)
+
+	it("follows each change of a seat's player", function()
+		calls = {}
+		rows[3].Player.entries[1].callbacks.click()
+
+		assert.equal(1, CountCalls("GameSetup_RefreshParameters"))
 	end)
 end)
 
@@ -829,6 +914,17 @@ describe("a map size", function()
 
 		assert.same({ "Human", "AI" }, SeatTexts())
 		assert.is_true(rows[3].Top.hidden)
+	end)
+
+	it("closes the seats of the people and agents that a smaller map has no room for", function()
+		rows[5].Player.entries[1].callbacks.click()
+		rows[6].Player.entries[2].callbacks.click()
+		PickMapSize("MAPSIZE_DUEL")
+
+		assert.equal(2, playerCount)
+		assert.same({ "Human", "AI" }, SeatTexts())
+		assert.equal("closed", players[4].status)
+		assert.equal("closed", players[5].status)
 	end)
 
 	it("keeps the picks of the seats that stay, and starts the others over as AI", function()
@@ -1016,6 +1112,7 @@ describe("starting a game", function()
 
 	it("hosts the game as the lobby set it up, and keeps the lobby open", function()
 		rows[2].Player.entries[2].callbacks.click()
+		calls = {}
 		ClickStart()
 
 		assert.same({ { "HostGame", "steam" } }, calls)

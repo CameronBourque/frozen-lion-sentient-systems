@@ -11,7 +11,33 @@
 	<Dependencies>
 		<Mod id="5D4B5856-E71F-492C-A434-A0938AF49451" title="Sentient Systems Core"/>
 	</Dependencies>
+	<ActionCriteria>
+		<Criteria id="SentientSystemsAgents_TurnStyleSimultaneous">
+			<ConfigurationValueMatches>
+				<Group>Game</Group>
+				<ConfigurationId>SENTIENT_SYSTEMS_TURN_STYLE</ConfigurationId>
+				<Value>TURNMODE_SIMULTANEOUS</Value>
+			</ConfigurationValueMatches>
+		</Criteria>
+		<Criteria id="SentientSystemsAgents_TurnStyleDynamic">
+			<ConfigurationValueMatches>
+				<Group>Game</Group>
+				<ConfigurationId>SENTIENT_SYSTEMS_TURN_STYLE</ConfigurationId>
+				<Value>TURNMODE_DYNAMIC</Value>
+			</ConfigurationValueMatches>
+		</Criteria>
+		<Criteria id="SentientSystemsAgents_TurnStyleOneAtATime">
+			<ConfigurationValueMatches>
+				<Group>Game</Group>
+				<ConfigurationId>SENTIENT_SYSTEMS_TURN_STYLE</ConfigurationId>
+				<Value>TURNMODE_SEQUENTIAL</Value>
+			</ConfigurationValueMatches>
+		</Criteria>
+	</ActionCriteria>
 	<FrontEndActions>
+		<UpdateDatabase id="SentientSystemsAgents_Setup">
+			<File>Data/SentientSystemsAgents_Setup.sql</File>
+		</UpdateDatabase>
 		<ImportFiles id="SentientSystemsAgents_FrontEnd">
 			<File>UI/Test.lua</File>
 			<File>UI/Test.xml</File>
@@ -20,6 +46,24 @@
 		</ImportFiles>
 	</FrontEndActions>
 	<InGameActions>
+		<UpdateDatabase id="SentientSystemsAgents_TurnStyleSimultaneous" criteria="SentientSystemsAgents_TurnStyleSimultaneous">
+			<Properties>
+				<LoadOrder>1000</LoadOrder>
+			</Properties>
+			<File>Data/SentientSystemsAgents_TurnStyleSimultaneous.sql</File>
+		</UpdateDatabase>
+		<UpdateDatabase id="SentientSystemsAgents_TurnStyleDynamic" criteria="SentientSystemsAgents_TurnStyleDynamic">
+			<Properties>
+				<LoadOrder>1000</LoadOrder>
+			</Properties>
+			<File>Data/SentientSystemsAgents_TurnStyleDynamic.sql</File>
+		</UpdateDatabase>
+		<UpdateDatabase id="SentientSystemsAgents_TurnStyleOneAtATime" criteria="SentientSystemsAgents_TurnStyleOneAtATime">
+			<Properties>
+				<LoadOrder>1000</LoadOrder>
+			</Properties>
+			<File>Data/SentientSystemsAgents_TurnStyleOneAtATime.sql</File>
+		</UpdateDatabase>
 		<AddUserInterfaces id="SentientSystemsAgents_UserInterfaces">
 			<Properties>
 				<Context>InGame</Context>
@@ -29,6 +73,10 @@
 		</AddUserInterfaces>
 	</InGameActions>
 	<Files>
+		<File>Data/SentientSystemsAgents_Setup.sql</File>
+		<File>Data/SentientSystemsAgents_TurnStyleDynamic.sql</File>
+		<File>Data/SentientSystemsAgents_TurnStyleOneAtATime.sql</File>
+		<File>Data/SentientSystemsAgents_TurnStyleSimultaneous.sql</File>
 		<File>UI/SentientSystemsAgents_Lobby.lua</File>
 		<File>UI/SentientSystemsAgents_Lobby.xml</File>
 		<File>UI/SentientSystemsAgents_UI.lua</File>
