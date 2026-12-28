@@ -19,9 +19,7 @@ Each queues itself with `UIManager:QueuePopup`, and its `Close` is only `UIManag
 
 Both opened by themselves on turn 15, the hero popup first and the Secret Society popup once it closed, with no click on the notifications. Confirmed on Windows on 2026-11-14.
 
-With the hero popup up, `SentientSystems_EndTurn(0, true)` ended the turn, and turn 16 began with the popup still up.
-
-With the Secret Society popup up, the same call ended turn 16. Player 5 then opened a session, and the player's turn became active again on turn 16. Confirmed on Windows on 2026-11-14.
+With either popup up, `SentientSystems_EndTurn(0, true)` still ended the turn. Confirmed on Windows on 2026-11-14.
 
 `UIManager:DequeuePopup` on `/InGame/HeroesPopup`, then on `/InGame/SecretSocietyPopup`, from `SentientSystemsCore_UI` closed each, and `UIManager:IsInPopupQueue` returned `false`. Confirmed on Windows on 2026-11-14.
 
@@ -81,6 +79,8 @@ With the core mod's close, a great artist's `activate` order created a great wor
 
 Both stop adding popups after `LuaEvents.TutorialUIRoot_DisableTechAndCivicPopups()`, until `LuaEvents.TutorialUIRoot_EnableTechAndCivicPopups()`. `TutorialUIRoot.lua` fires them, in the tutorial only. The switch lives in each popup's own Lua state, so a load turns it back on. Confirmed in files.
 
+After the second call, both came back. Confirmed on Windows on 2026-12-28.
+
 Each popup adds an entry only from the notification panel's `LuaEvents`, such as `NotificationPanel_ShowTechDiscovered` and `NotificationPanel_ShowTechBoost`, so none opens before the load ends. Confirmed in files.
 
 The completed popup fires `LuaEvents.TechCivicCompletedPopup_TechShown` and `_CivicShown` when the player closes each one. Only `TutorialLoader_Expansion2.lua` listens to them. Confirmed in files.
@@ -115,5 +115,6 @@ With the switch on, a civic boost and a civic completed later in the same sessio
 | `LuaEvents.GreatWorksOverview_ViewGreatWork` for that work | `SentientSystemsCore_UI` | The screen shown, then hidden within 5 s | 2026-11-15 |
 | `SetCivic` for Naval Tradition on turn 50, then for Exploration on turn 51, with the core mod's close | `GameCore_Tuner` | Moments of interest level 3 and their notifications, and no popup | 2026-11-15 |
 | A world wonder forced to complete on turn 51, then the moment's notification and the timeline button clicked, with the core mod's close | Game, by hand | Each popup closed at once, with `HistoricMoments_Opened` then `_Closed` | 2026-11-15 |
+| The second switch call, from a stopped run | Game, by hand | Tech and civic popups opened again | 2026-12-28 |
 
-Date checked: game files on 2026-11-14. Running game on Windows on 2026-11-14 and 2026-11-15.
+Date checked: game files on 2026-11-14. Running game on Windows on 2026-11-14, 2026-11-15, and 2026-12-28.
