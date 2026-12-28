@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.4.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/agents-v0.3.0...agents-v0.4.0) (2026-12-28)
+
+
+### Features
+
+* **agents:** add the Agent option to the lobby ([c582140](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/c5821405ef689ce45b86ace23232d8a5c5232ec9))
+* **agents:** save the Agent mark with the game ([c582140](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/c5821405ef689ce45b86ace23232d8a5c5232ec9))
+
 ## [0.3.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/agents-v0.2.0...agents-v0.3.0) (2026-12-27)
 
 
