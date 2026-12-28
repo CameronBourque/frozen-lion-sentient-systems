@@ -12,9 +12,14 @@ These descriptions are a starting point. Tuning comes from logs, decision record
 
 The level files live in `sweat/`. See [knowledge-files.md](../knowledge-files.md).
 
-## AI difficulty
+## Difficulty
 
-The base **Difficulty** setting keeps its job. It sets the native AI's bonuses. Agents are human slots, so the setting affects only the native AI. We plan to relabel the setting **AI Difficulty** with a text change.
+Difficulty is the game's own setting, and it is separate from the sweat level. The [lobby](slot-type/agent-option.md#difficulty) gives each seat one, as the game's multiplayer staging room does.
+
+- **An AI** gets [more yields and units](../../findings/lua/front-end/player-difficulty.md#what-we-know-now) the higher it is.
+- **You and the agents** get modifiers for people. A low difficulty helps in combat, and a high one makes a few things harder. It never gives an agent an AI's bonuses.
+
+A hosted game [doesn't offer the base **Difficulty** setting](../../findings/lua/front-end/game-setup.md#what-we-know-now), which sets one difficulty for the whole game.
 
 ## Decisions
 
@@ -22,4 +27,4 @@ The base **Difficulty** setting keeps its job. It sets the native AI's bonuses. 
 | --- | --- |
 | Sweat level is a mindset, not a model choice | It describes how competitively an agent plays |
 | Sweat level per agent, separate from difficulty | Agents in one game can play at different levels |
-| Relabel **Difficulty** as **AI Difficulty**, keep its job | It still sets native AI bonuses |
+| A difficulty for each seat, not one for the game | The game's multiplayer setup works this way. One game can mix weak and strong AIs, and give a person or an agent an easier or harder game |

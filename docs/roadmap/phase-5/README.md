@@ -26,7 +26,6 @@ Each of these is added once, and needs no tuning after it works.
 
 - Spectator mode setup option, pacing, and camera, including the camera moves that closed popups still start, such as the jump to a natural wonder and its fly-around, and the timeline, great work gallery, and leader screens, which the core mod closes when a spectator opens them in an agent's game
 - Map reveal toggle, rendering only. Test the observer view in question 1 of [state/tile-visibility.md](../../findings/state/tile-visibility.md#questions) first
-- Relabel **Difficulty** as **AI Difficulty**
 - Launcher shortcut that starts the bridge and the game
 - First-run `EnableTuner` setup, with permission
 - In-game API key setting

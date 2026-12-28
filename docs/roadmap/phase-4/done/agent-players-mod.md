@@ -69,7 +69,6 @@ Where the results live:
 - How **Start Game** works is in [packages/agents/README.md](../../../../packages/agents/README.md#install-for-testing), and the kinds of game are in [design/agents/slot-type/game-modes.md](../../../design/agents/slot-type/game-modes.md#local).
 - Why the "joining" screen stays up is in [findings/lua/front-end/joining-screen.md](../../../findings/lua/front-end/joining-screen.md#what-we-know-now).
 - When the game can host is in [findings/lua/front-end/own-lobby.md](../../../findings/lua/front-end/own-lobby.md#what-we-know-now).
-- Why the code that hosts a game is in `Test.lua` is in [findings/lua/front-end/mod-lua.md](../../../findings/lua/front-end/mod-lua.md#what-we-know-now).
 - A way to add the menu entry without `Test.lua` is in [tech-debt/main-menu-script.md](../../../tech-debt/main-menu-script.md).
 
 ## Agent option
@@ -131,3 +130,22 @@ Where the results live:
 - When an MCP client claims it is in [design/core/mcp-server/README.md](../../../design/core/mcp-server/README.md).
 - What core does at a claim is in [design/core/mod/README.md](../../../design/core/mod/README.md#popups), and how it picks agent players is in [design/core/mod/lines.md](../../../design/core/mod/lines.md#turn-events).
 - The switch for the tech and civic popups is in [findings/actions/plain-popups.md](../../../findings/actions/plain-popups.md#tech-civic-and-boost-popups).
+
+## Game settings in the lobby
+
+Pull request: feat(agents): choose the game settings in the lobby.
+
+The lobby now shows the settings of the game's **Host Game** screen, and a leader and a difficulty for each seat.
+
+- **Start.** Hosted games started with the settings, city-states, wonders, leaders, and difficulties picked in the lobby.
+- **Other mods.** A checkbox and a list from a test mod showed in the lobby, and the game started with their values.
+- **Seats.** A huge map gave 12 seats. A scenario gave its own 4, with its own leaders.
+- **Difficulty.** Only the AIs with a higher difficulty got more units and yields. A person on Settler got the combat bonus, and an agent on Deity got no units.
+- **Not built.** Buttons that add and remove seats, and teams.
+- **Not tested.** A leader from another mod, a started scenario, and another person who joins a seat with a chosen leader.
+
+Where the results live:
+
+- What the lobby sets is in [design/agents/slot-type/agent-option.md](../../../design/agents/slot-type/agent-option.md#setup).
+- How the game's setup scripts work is in [game-setup.md](../../../findings/lua/front-end/game-setup.md), [setup-pickers.md](../../../findings/lua/front-end/setup-pickers.md), and [setup-leaders.md](../../../findings/lua/front-end/setup-leaders.md).
+- What a difficulty changes is in [player-difficulty.md](../../../findings/lua/front-end/player-difficulty.md#what-we-know-now).

@@ -2,7 +2,7 @@
 
 The agent players mod adds its main menu entry from a replaced `Test.lua`, a leftover test screen of the game, and not from the `MainMenu` state that owns the menu.
 
-This debt blocks no phase or step. `Test.lua` adds the entry, opens the lobby, and can host a game.
+This debt blocks no phase or step. `Test.lua` adds the entry and opens the lobby, and the lobby hosts the game.
 
 ## Now
 
