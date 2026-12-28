@@ -202,6 +202,22 @@ describe("SentientSystems_CloseGoodbye", function()
 	end)
 end)
 
+describe("SentientSystems_CloseGoodbyes", function()
+	it("closes each goodbye that was kept for the player, and nothing else", function()
+		local env = Load()
+
+		env.SentientSystems_KeepStatement(4, 0, Statement())
+		env.SentientSystems_KeepStatement(4, 0, Statement({ SessionID = 8, StatementType = "DIPLOMATIC_DELEGATION" }))
+		env.SentientSystems_KeepStatement(4, 5, Statement({ SessionID = 9 }))
+
+		env.SentientSystems_CloseGoodbyes(0)
+
+		assert.same({ { close = 7 } }, env.requests)
+		assert.is_not_nil(env.SentientSystems_OpenStatements[8])
+		assert.is_not_nil(env.SentientSystems_OpenStatements[9])
+	end)
+end)
+
 describe("SentientSystems_GetOpenStatement", function()
 	it("gives a copy of the statement of a session left open, with its players", function()
 		local env = Load()

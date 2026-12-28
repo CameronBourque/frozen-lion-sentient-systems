@@ -429,20 +429,40 @@ describe("the popups", function()
 		assert.equal(3, sweeps)
 	end)
 
-	it("passes a dialog raised through InGamePopup on, for a human player only", function()
-		local noted = {}
+	it("closes a unit captured dialog that was raised before the player became an agent player", function()
+		local clicks = 0
 
-		env.SentientSystems_NoteRaisedDialog = function(id)
-			noted[#noted + 1] = id
+		local function Control(id, children)
+			return {
+				GetID = function()
+					return id
+				end,
+				GetChildren = function()
+					return children
+				end,
+				IsHidden = function()
+					return false
+				end,
+				DoLeftClick = function()
+					clicks = clicks + 1
+				end,
+			}
 		end
-		SetPlayers({ [0] = Player(0, true, true), [5] = Player(5, false, true) })
 
+		env.ContextPtr.LookUpControl = function(_, path)
+			return path == "/InGame/InGamePopup" and Control("InGamePopup", { Control("PopupRoot", { Control("Button") }) }) or nil
+		end
+		SetPlayers({ [0] = Player(0, true, true) })
 		SetLocalPlayer(0)
-		Helpers.Fire(env.LuaEvents, "OnRaisePopupInGame", "UnitCaptured", {})
-		SetLocalPlayer(5)
-		Helpers.Fire(env.LuaEvents, "OnRaisePopupInGame", "UnitCaptured", {})
+		env.ExposedMembers.SentientSystems.agentPlayers = {}
 
-		assert.same({ "UnitCaptured" }, noted)
+		Helpers.Fire(env.LuaEvents, "OnRaisePopupInGame", "UnitCaptured", {})
+		Helpers.Fire(env.Events, "UIIdle")
+		assert.equal(0, clicks)
+
+		env.ExposedMembers.SentientSystems.agentPlayers = { 0 }
+		Helpers.Fire(env.Events, "UIIdle")
+		assert.equal(1, clicks)
 	end)
 
 	it("keeps a unit capture for each human player on either side", function()
@@ -558,22 +578,6 @@ describe("the popups", function()
 			end
 		end)
 
-		it("leaves a dialog raised through InGamePopup to you", function()
-			local noted = {}
-
-			env.SentientSystems_NoteRaisedDialog = function(id)
-				noted[#noted + 1] = id
-			end
-
-			SetLocalPlayer(0)
-			Helpers.Fire(env.LuaEvents, "OnRaisePopupInGame", "UnitCaptured", {})
-			assert.same({}, noted)
-
-			SetLocalPlayer(1)
-			Helpers.Fire(env.LuaEvents, "OnRaisePopupInGame", "UnitCaptured", {})
-			assert.same({ "UnitCaptured" }, noted)
-		end)
-
 		it("keeps your tech, civic, and boost popups on", function()
 			local turnedOff = 0
 
@@ -603,6 +607,67 @@ describe("the popups", function()
 			assert.equal(0, env.SentientSystems_OpenStatements[7].to)
 			assert.same({ 8 }, checked)
 		end)
+	end)
+end)
+
+describe("SentientSystems_SetSeatClaim", function()
+	local calls
+
+	-- Not human, so the fallback with no list doesn't count seat 0.
+	before_each(function()
+		calls = {}
+
+		local function Record(name)
+			return function(...)
+				calls[#calls + 1] = { name, ... }
+			end
+		end
+
+		env.SentientSystems_CloseGoodbyes = Record("goodbyes")
+		env.SentientSystems_ClosePopups = Record("popups")
+		env.LuaEvents.TutorialUIRoot_DisableTechAndCivicPopups = Record("off")
+		env.LuaEvents.TutorialUIRoot_EnableTechAndCivicPopups = Record("on")
+		env.Game.GetLocalPlayer = function()
+			return 0
+		end
+		SetPlayers({ [0] = Player(0, false, true), [5] = Player(5, false, true) })
+	end)
+
+	it("makes only the local player an agent player, until it's cleared", function()
+		env.SentientSystems_SetSeatClaim(true)
+		env.SentientSystems_Resync()
+		assert.same({ "[SENTIENTSYSTEMS] AGENT_TURN 0 12" }, env.printed)
+
+		env.printed = {}
+		env.SentientSystems_SetSeatClaim(false)
+		env.SentientSystems_Resync()
+		assert.same({}, env.printed)
+	end)
+
+	it("closes the goodbyes, then the popups, and turns the tech popups off, then on again when cleared", function()
+		env.SentientSystems_SetSeatClaim(true)
+		assert.same({ { "goodbyes", 0 }, { "popups" }, { "off" } }, calls)
+
+		calls = {}
+		env.SentientSystems_SetSeatClaim(false)
+		assert.same({ { "on" } }, calls)
+	end)
+
+	it("leaves the tech popups as they are when there was no claim to clear", function()
+		env.SentientSystems_SetSeatClaim(false)
+
+		assert.same({}, calls)
+	end)
+
+	it("changes nothing for you when the lobby's list leaves your seat out", function()
+		env.ExposedMembers.SentientSystems.agentPlayers = { 5 }
+
+		env.SentientSystems_SetSeatClaim(true)
+		env.SentientSystems_Resync()
+
+		assert.same({}, calls)
+		assert.same({ "[SENTIENTSYSTEMS] AGENT_TURN 5 12" }, env.printed)
+		assert.same({ 5 }, env.ExposedMembers.SentientSystems.agentPlayers)
 	end)
 end)
 

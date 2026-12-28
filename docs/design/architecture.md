@@ -51,7 +51,7 @@ The two mods share the list, and the functions for held requests, in one table, 
 
 In single player no mod sets a player list, so the bridge tells core that it plays your seat. One agent in single player then needs only core. Core counts the local player as an agent player while the claim is set and there is no list.
 
-- **The claim is not on the list.** Core's UI script keeps it, and a list always wins over it. So the bridge can't change what the lobby set.
+- **The claim is not on the list.** Core's UI script keeps it, set by `SentientSystems_SetSeatClaim()`, and a list always wins over it. So the bridge can't change what the lobby set.
 - **A run claims the seat from its start to its stop.** Each connect sets the claim if a run goes on, and clears it if none does. A claim left by a bridge that crashed ends there.
 - **An MCP client claims the seat with each action.** The claim ends when the connection leaves MCP or the bridge exits. A read claims nothing, because an advisor reads too.
 - **A load clears the claim.** Each load runs core's UI script again. The next connect sets the claim again for a run, and the next action does for an MCP client.

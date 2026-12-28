@@ -166,6 +166,21 @@ function SentientSystems_CloseGoodbye(sessionID)
 	})
 end
 
+function SentientSystems_CloseGoodbyes(playerID)
+	local sessionIDs = {}
+
+	-- A close can bring the next statement, so list them first.
+	for sessionID, statement in pairs(SentientSystems_OpenStatements) do
+		if statement.to == playerID then
+			sessionIDs[#sessionIDs + 1] = sessionID
+		end
+	end
+
+	for _, sessionID in ipairs(sessionIDs) do
+		SentientSystems_CloseGoodbye(sessionID)
+	end
+end
+
 function SentientSystems_ForgetSession(sessionID)
 	SentientSystems_OpenStatements[sessionID] = nil
 end

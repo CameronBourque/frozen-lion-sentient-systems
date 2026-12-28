@@ -269,6 +269,15 @@ describe("the unit captured dialog", function()
 		assert.same({}, calls)
 	end)
 
+	it("leaves open a strike to confirm that was raised after you closed a unit captured dialog", function()
+		SetDialog(false)
+		env.SentientSystems_NoteRaisedDialog("UnitCaptured")
+		env.SentientSystems_NoteRaisedDialog("ConfirmWMDStrike")
+		env.SentientSystems_ClosePopups()
+
+		assert.same({}, calls)
+	end)
+
 	it("leaves the dialog open for another raise, such as a strike to confirm", function()
 		SetDialog(false)
 		env.SentientSystems_NoteRaisedDialog("ConfirmWMDStrike")

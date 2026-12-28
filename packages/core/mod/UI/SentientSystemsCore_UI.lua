@@ -39,12 +39,19 @@ end
 -- New on each load, so no old list stays: docs/design/architecture.md
 ExposedMembers.SentientSystems = {}
 
+-- Off on each load: docs/design/architecture.md#seat-claim
+local isSeatClaimed = false
+
+local function IsClaimedSeat(player)
+	return isSeatClaimed and player:GetID() == Game.GetLocalPlayer()
+end
+
 -- Every agent check goes through here: docs/design/architecture.md
 local function IsAgentPlayer(player)
 	local agentPlayers = ExposedMembers.SentientSystems.agentPlayers
 
 	if agentPlayers == nil then
-		return player:IsHuman()
+		return IsClaimedSeat(player) or player:IsHuman()
 	end
 
 	for _, playerID in ipairs(agentPlayers) do
@@ -144,13 +151,7 @@ Events.GameCoreEventPublishComplete.Add(SentientSystems_CatchErrors("ClosePopups
 Events.LoadScreenClose.Add(SentientSystems_CatchErrors("ClosePopups", ClosePopups))
 Events.UIIdle.Add(SentientSystems_CatchErrors("ClosePopups", ClosePopups))
 
-local function OnRaisePopupInGame(id)
-	if IsLocalAgent() then
-		SentientSystems_NoteRaisedDialog(id)
-	end
-end
-
-LuaEvents.OnRaisePopupInGame.Add(SentientSystems_CatchErrors("OnRaisePopupInGame", OnRaisePopupInGame))
+LuaEvents.OnRaisePopupInGame.Add(SentientSystems_CatchErrors("OnRaisePopupInGame", SentientSystems_NoteRaisedDialog))
 
 -- The popup shows only for the local player.
 local function OnUnitCaptured(ownerID, unitID, owningID, capturerID)
@@ -189,6 +190,21 @@ local function TurnOffTechAndCivicPopups()
 end
 
 Events.LoadGameViewStateDone.Add(SentientSystems_CatchErrors("TurnOffTechAndCivicPopups", TurnOffTechAndCivicPopups))
+
+-- The bridge calls it: docs/design/architecture.md#seat-claim
+function SentientSystems_SetSeatClaim(isClaimed)
+	local wasClaimed = isSeatClaimed
+
+	isSeatClaimed = isClaimed
+
+	if isClaimed and IsLocalAgent() then
+		SentientSystems_CloseGoodbyes(Game.GetLocalPlayer())
+		ClosePopups()
+		TurnOffTechAndCivicPopups()
+	elseif wasClaimed and not IsLocalAgent() then
+		LuaEvents.TutorialUIRoot_EnableTechAndCivicPopups()
+	end
+end
 
 -- After a load the turn event may not fire, so resync.
 function SentientSystems_Resync()
