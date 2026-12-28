@@ -39,14 +39,19 @@ You pick simultaneous, dynamic, or one at a time in the lobby. The agent players
 
 - **Simultaneous is the default.** The agents think while you play. One at a time, you [wait for each agent's whole turn](../../../findings/agent-runs/beside-you.md#what-we-know-now).
 - **Several people on one computer play one at a time,** because they share its screen. The lobby offers them no other style.
+- **The style stays when the second person's seat goes.** You can then pick another one.
+
+The lobby shows the style with the [game settings](agent-option.md#game-settings), as **Turn Style**. It is a row in the setup database that supports no game mode, so the game's own screens leave it out. Only the lobby [lets it through](../../../findings/lua/front-end/game-setup.md#what-we-know-now).
 
 The setting is the game configuration value `SENTIENT_SYSTEMS_TURN_STYLE`. It holds the game's own name for the mode, which the agent players mod writes to its turn data:
 
-| Turn style | Value |
-| --- | --- |
-| Simultaneous | `TURNMODE_SIMULTANEOUS` |
-| Dynamic | `TURNMODE_DYNAMIC` |
-| One at a time | `TURNMODE_SEQUENTIAL` |
+| Turn style | In the lobby | Value |
+| --- | --- | --- |
+| Simultaneous | **Simultaneous Turns** | `TURNMODE_SIMULTANEOUS` |
+| Dynamic | **Dynamic Turns** | `TURNMODE_DYNAMIC` |
+| One at a time | **Sequential Turns** | `TURNMODE_SEQUENTIAL` |
+
+The names in the lobby are the game's own text, so they follow its language. **Sequential Turns** comes from the notification that two people at war get.
 
 A game with no value keeps its own turns, so an ordinary game doesn't change.
 
@@ -69,6 +74,8 @@ In an online game, each computer has one person, so a seat can't go to a second 
 | One agent against the native AI runs in single player, with the agent in the human slot | The tuner stays open in single player |
 | **Local** starts a hosted game first, and a local game with our DLL as the backup | A hosted game needs no DLL, which a game update or [another DLL mod](../../../findings/dll/other-mods.md) can break. The backup keeps the mod playable with no 2K account |
 | The mod's data sets the turn style, not the game's own setting | The game's setting does nothing in a local game, and a load of a hosted game loses it |
+| The turn style is a row in the setup database, not a dropdown that the lobby builds | The game's setup scripts draw it, set its default, and move it to an allowed style, as they do for every other setting |
+| No game mode supports that row | With one, the game's own screens would write its default into ordinary games and change their turns |
 | Saves split by menu, not by the kind of game or the number of people | One file loads as either kind, so only online games have to stay apart |
 | The agent players mod writes the autosaves in its own games | The game's autosave folders can't be moved |
 | No LAN games with separate clients | Simultaneous turns cost a game copy per agent |

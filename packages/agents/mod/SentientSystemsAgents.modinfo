@@ -35,6 +35,9 @@
 		</Criteria>
 	</ActionCriteria>
 	<FrontEndActions>
+		<UpdateDatabase id="SentientSystemsAgents_Setup">
+			<File>Data/SentientSystemsAgents_Setup.sql</File>
+		</UpdateDatabase>
 		<ImportFiles id="SentientSystemsAgents_FrontEnd">
 			<File>UI/Test.lua</File>
 			<File>UI/Test.xml</File>
@@ -70,6 +73,7 @@
 		</AddUserInterfaces>
 	</InGameActions>
 	<Files>
+		<File>Data/SentientSystemsAgents_Setup.sql</File>
 		<File>Data/SentientSystemsAgents_TurnStyleDynamic.sql</File>
 		<File>Data/SentientSystemsAgents_TurnStyleOneAtATime.sql</File>
 		<File>Data/SentientSystemsAgents_TurnStyleSimultaneous.sql</File>

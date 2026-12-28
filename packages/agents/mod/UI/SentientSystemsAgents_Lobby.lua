@@ -17,6 +17,10 @@ local DEFAULT_PLAYER = PLAYERS[3]
 -- The game stays private, and the mod sets the turn style.
 local HIDDEN_SETTINGS = { GameName = true, KickVote = true, PrivateGame = true, TurnPhaseType = true }
 
+-- The rows in Data/SentientSystemsAgents_Setup.sql.
+local TURN_STYLE_SETTING = "SentientSystemsTurnStyle"
+local ONE_AT_A_TIME = "TURNMODE_SEQUENTIAL"
+
 -- Any other list, from another mod too, opens the last one.
 local PICKERS = { CityStates = "CityStatePicker", LeaderPool1 = "LeaderPicker", LeaderPool2 = "LeaderPicker" }
 local DEFAULT_PICKER = "MultiSelectWindow"
@@ -47,6 +51,7 @@ local leaderTooltip = {}
 -- The game's setup scripts call these by name, so a new one replaces it.
 local CreateSetting = GameParameters_UI_CreateParameter
 local ChangeMapSize = MapSize_ValueChanged
+local IsSettingRelevant = GetRelevantParameters
 
 -- No one has joined yet: docs/findings/lua/front-end/setup-leaders.md
 function CheckExternalEnabled(_, enabled)
@@ -94,7 +99,7 @@ local function AddChoices(row, seat)
 		choice.Button:SetText(player.name)
 		choice.Button:RegisterCallback(Mouse.eLClick, function()
 			SetSeatPlayer(seat, player)
-			ShowSeatPlayer(seat)
+			GameSetup_RefreshParameters()
 		end)
 	end
 
@@ -116,6 +121,40 @@ end
 
 local function GetSeatCount()
 	return GameConfiguration.GetParticipatingPlayerCount() - GameConfiguration.GetHiddenPlayerCount()
+end
+
+local function CountPeople()
+	local count = 0
+
+	for seat = 1, GetSeatCount() do
+		if GetSeatPlayer(seat) == YOUR_PLAYER then
+			count = count + 1
+		end
+	end
+
+	return count
+end
+
+-- Only the lobby lets the turn style through, so other games keep theirs.
+function GetRelevantParameters(setup, parameter)
+	if parameter.ParameterId == TURN_STYLE_SETTING then
+		return setup.PlayerId == nil
+	end
+
+	return IsSettingRelevant(setup, parameter)
+end
+
+-- The game's setup scripts call it when a screen defines it.
+function GameParameters_FilterValues(setup, parameter, values)
+	if parameter.ParameterId ~= TURN_STYLE_SETTING or CountPeople() == 1 then
+		return setup:Default_Parameter_FilterValues(parameter, values)
+	end
+
+	for _, value in ipairs(values) do
+		if value.Value == ONE_AT_A_TIME then
+			return { value }
+		end
+	end
 end
 
 -- These dropdowns belong to the player parameters, so both are new.

@@ -1,6 +1,6 @@
 # Phase 4: game mode steps
 
-The done steps of [phase 4](../README.md) that chose the game mode for you and several agents, and planned how to build it.
+The done steps of [phase 4](../README.md) that chose the game mode for you and several agents, planned how to build it, and built the turn styles.
 
 ## Choose the game mode
 
@@ -42,3 +42,21 @@ Where the results live:
 - The **Agent** option and the lobby are in [design/agents/slot-type/agent-option.md](../../../design/agents/slot-type/agent-option.md).
 - The checkpoints are in [design/memory.md](../../../design/memory.md#checkpoint-ids), and the DLL is in [design/agents/dll.md](../../../design/agents/dll.md).
 - The steps are in the [step table](../README.md#steps), and the release is in [design/versioning.md](../../../design/versioning.md#bump-rules).
+
+## Turn styles
+
+Pull request: feat(agents): choose the turn style in the lobby.
+
+You pick simultaneous, dynamic, or one at a time in the lobby, and the game keeps the style after a load.
+
+- **Styles.** A hosted game started in each style, with the setting written from the tuner. Each kept its style after a save and a load.
+- **Lobby.** With a second person in a seat, the lobby offered one at a time only. A game started from that setup played one at a time, also after a load.
+- **Ordinary games.** The game's own setups got no turn style, and a hosted game with none kept its own turns.
+- **Fixed on the way.** A smaller map left a person or an agent in the game with no row in the lobby.
+- **Not tested.** The styles in a local game with the agent players mod, and a second person at the keyboard. The tuner changed the seats and the style in the lobby, not the mouse.
+
+Where the results live:
+
+- The setting and its rules are in [design/agents/slot-type/game-modes.md](../../../design/agents/slot-type/game-modes.md#turn-styles).
+- The data that sets a style is in [findings/tuner/turn-style-data.md](../../../findings/tuner/turn-style-data.md).
+- How a setting shows in one screen only is in [findings/lua/front-end/game-setup.md](../../../findings/lua/front-end/game-setup.md#what-we-know-now).

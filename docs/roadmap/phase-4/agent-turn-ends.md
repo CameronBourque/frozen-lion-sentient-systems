@@ -7,7 +7,7 @@ The switch and the chain of switches are in [human-seats.md](../../findings/tune
 ## Tasks
 
 1. **Switch.** Add a gameplay script to the agent players mod that moves the local seat, and sets every other human seat back in the same call. A script of a mod's own [can switch the seat](../../findings/agent-runs/beside-you.md#what-we-know-now). Commit: `feat(agents): switch the local seat`.
-2. **Chain.** Begin once the only active human turns are those of agents with a held end turn. Switch to each agent, send its held requests, and switch back to you. One rule then covers every [turn style](turn-styles.md). Commit: `feat(agents): end the agents' turns after yours`.
+2. **Chain.** Begin once the only active human turns are those of agents with a held end turn. Switch to each agent, send its held requests, and switch back to you. One rule then covers every [turn style](../../design/agents/slot-type/game-modes.md#turn-styles). Commit: `feat(agents): end the agents' turns after yours`.
 3. **Recovery.** Cover the ways that a round can stop, with a Lua test for each:
 
    - An agent's turn begins again, during its switch or after it. End it again.
