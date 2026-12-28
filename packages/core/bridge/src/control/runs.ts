@@ -4,7 +4,7 @@ import { runPause } from "../agents/pause.js";
 import { type Spend, describeSpend } from "../agents/spend.js";
 import { type TurnSignal, turnSignal } from "../agents/turn-signal.js";
 import type { ModelWait } from "../agents/loop.js";
-import { resync } from "../connect.js";
+import { clearSeatClaim, resyncForRun } from "../connect.js";
 import type { Config } from "../config.js";
 import type { CoreEvent } from "../events.js";
 import type { GameClient } from "../game/client.js";
@@ -37,6 +37,7 @@ export interface RunCalls {
 	resume: () => void;
 	quit: (reason: string) => Promise<void>;
 	onEvent: (event: CoreEvent) => void;
+	isRunOn: () => boolean;
 }
 
 export function runCalls(context: RunContext): RunCalls {
@@ -64,6 +65,7 @@ export function runCalls(context: RunContext): RunCalls {
 		logger.info("stopping", "Stopping once the Lua command in progress ends. Press Ctrl+C to exit at once.");
 		await agents?.stop();
 		agents = undefined;
+		await clearSeatClaim(client, logger);
 		// The stop ended the turns' waits, so the next run starts unpaused.
 		runHold.resume();
 		logger.warn("stopped", `Stopped the run: ${reason}. The run spent ${describeSpend(runSpend())}`, { reason, ...runSpend() });
@@ -147,12 +149,14 @@ export function runCalls(context: RunContext): RunCalls {
 		store.set({ phase: "running" });
 
 		if (client.isConnected) {
-			await resync(client, logger, onEvent);
+			await resyncForRun(client, logger, onEvent);
 		}
 	};
 
 	// The start action acts only with a setup applied.
 	const start = (): Promise<void> => playTurns(store.get().applied as AppliedSetup);
 
-	return { start, stop: endRun, pause, resume, quit, onEvent };
+	const isRunOn = (): boolean => agents !== undefined;
+
+	return { start, stop: endRun, pause, resume, quit, onEvent, isRunOn };
 }

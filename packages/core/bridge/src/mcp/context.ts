@@ -12,4 +12,6 @@ export interface ToolContext {
 	player: PlayerSource;
 	memory: MemorySource;
 	logger: Logger;
+	// Only an outside client's: a run claims the seat for its own agents.
+	claimSeat?: () => Promise<void>;
 }

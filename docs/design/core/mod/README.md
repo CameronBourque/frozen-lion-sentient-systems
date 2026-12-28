@@ -19,7 +19,9 @@ A gameplay script writes the checkpoint ID described in [memory.md](../../memory
 
 ## Popups
 
-An agent player can't see the screen, so the core mod closes each popup that waits for a click when it opens for an agent player. The popups of a person who isn't on the [player list](../../architecture.md#player-list) stay open.
+An agent player can't see the screen, so the core mod closes each popup that waits for a click when it opens for an agent player. The popups of a person who isn't an agent player stay open, as yours do in single player while no agent plays your seat.
+
+When the bridge sets the [seat claim](../../architecture.md#seat-claim), the core mod closes the goodbyes and popups that are already open for you.
 
 `SENTIENTSYSTEMS_POPUPS` in `SentientSystemsCore_Popups.lua` lists each popup by its context's name, with how it closes.
 
@@ -37,11 +39,15 @@ A meteor shower or a comet strike lets its animation drive its popup. The popup 
 
 The natural wonder's fly-around starts after the batch ends, and keeps the camera until it stops. So the core mod stops the camera again on the next `Events.GameCoreEventPlaybackComplete` after that popup closes. See [findings/actions/popups.md](../../../findings/actions/popups.md#natural-wonder-popup).
 
-The unit captured message comes through the shared `InGamePopup` dialog, which also asks the player to confirm strikes and cities. So the core mod closes it only after `LuaEvents.OnRaisePopupInGame` raises `UnitCaptured`, by pressing the dialog's own button, found through `GetChildren()`.
+The unit captured message comes through the shared `InGamePopup` dialog, which also asks the player to confirm strikes and cities. So the core mod closes it only when the last raise from `LuaEvents.OnRaisePopupInGame` was `UnitCaptured`.
+
+It presses the dialog's own button, found through `GetChildren()`. It notes each raise for a person too, so a claim can close a dialog that is already open.
 
 Where the game has a switch that keeps a popup from opening, the core mod uses it instead.
 
-When a load ends, `SentientSystemsCore_UI.lua` fires the tutorial's `LuaEvents.TutorialUIRoot_DisableTechAndCivicPopups()` for an agent player, which turns off the tech, civic, and boost popups. See [findings/actions/popups.md](../../../findings/actions/plain-popups.md#tech-civic-and-boost-popups).
+When a load ends or the seat claim is set, `SentientSystemsCore_UI.lua` fires the tutorial's `LuaEvents.TutorialUIRoot_DisableTechAndCivicPopups()` for an agent player, which turns off the tech, civic, and boost popups. See [findings/actions/plain-popups.md](../../../findings/actions/plain-popups.md#tech-civic-and-boost-popups).
+
+When the claim is cleared, it turns them on again. With no claim to clear it leaves them alone, because the tutorial uses the same switch.
 
 ## Game text
 

@@ -137,20 +137,25 @@ local function CopyStatement(fromID, toID, statement)
 	return copy
 end
 
-function SentientSystems_HandleStatement(fromID, toID, statement)
+function SentientSystems_KeepStatement(fromID, toID, statement)
+	-- The game may reuse the table, so keep a copy.
+	SentientSystems_OpenStatements[statement.SessionID] = CopyStatement(fromID, toID, statement)
+end
+
+-- Takes a kept statement, so it can close one that came earlier.
+function SentientSystems_CloseGoodbye(sessionID)
+	local statement = SentientSystems_OpenStatements[sessionID]
+	local fromID, toID = statement.from, statement.to
 	local row, selections = SentientSystems_GetStatementRows(fromID, toID, statement)
 
 	if not IsGoodbyeStatement(fromID, toID, statement, row, selections) then
-		-- The game may reuse the table, so keep a copy.
-		SentientSystems_OpenStatements[statement.SessionID] = CopyStatement(fromID, toID, statement)
-
 		return
 	end
 
 	local text, reason = SentientSystems_GetStatementText(row, fromID, toID, statement)
 
-	DiplomacyManager.CloseSession(statement.SessionID)
-	SentientSystems_OpenStatements[statement.SessionID] = nil
+	DiplomacyManager.CloseSession(sessionID)
+	SentientSystems_OpenStatements[sessionID] = nil
 	SentientSystems_SessionMessages = SentientSystems_AddRecent(SentientSystems_SessionMessages, {
 		from = fromID,
 		to = toID,
@@ -159,6 +164,21 @@ function SentientSystems_HandleStatement(fromID, toID, statement)
 		text = text,
 		reason = reason,
 	})
+end
+
+function SentientSystems_CloseGoodbyes(playerID)
+	local sessionIDs = {}
+
+	-- A close can bring the next statement, so list them first.
+	for sessionID, statement in pairs(SentientSystems_OpenStatements) do
+		if statement.to == playerID then
+			sessionIDs[#sessionIDs + 1] = sessionID
+		end
+	end
+
+	for _, sessionID in ipairs(sessionIDs) do
+		SentientSystems_CloseGoodbye(sessionID)
+	end
 end
 
 function SentientSystems_ForgetSession(sessionID)

@@ -32,7 +32,9 @@ The view holds what a player sees on these screens, grouped by screen. The list 
 
   The other leader screens open with the player, such as a request or a first meeting, are their own section, with what the leader says and the options the screen offers.
 
-  No game call returns a screen's statement, so the core mod keeps it as it arrives. A screen queued behind another looks open to every game call, so while one has its statement up, the others are listed as queued. After a load it lists an open screen as unknown, which only the goodbye can close.
+  No game call returns a screen's statement, so the core mod keeps it as it arrives, for a person too. An agent that takes over the seat can then answer the screen.
+
+  A screen queued behind another looks open to every game call, so while one has its statement up, the others are listed as queued. After a load it lists an open screen as unknown, which only the goodbye can close.
 - **The Trade Overview.** The player's routes, with the yields of both ends, the routes of other players that end in the player's cities, and the tourism bonus of a route.
 
   Its Available Routes tab is too large for the state, so `SentientSystems_GetCityRoutes(playerID, cityID)` returns it as JSON for one city on demand. It raises an error for a city the player doesn't have.
@@ -57,7 +59,7 @@ A feature that isn't in the ruleset, such as loyalty without the Rise and Fall e
 
 `SentientSystems_GetState(playerID)` in `Scripts/State/SentientSystemsCore_State.lua` returns the view as JSON, and the UI script loads it with `include`. The bridge reads it through the stash.
 
-The events come from `Scripts/SentientSystemsCore_Events.lua`, which the UI script fills from `Events.UnitCaptured`, `Events.PostTourismBomb`, and `Events.GoodyHutReward`.
+The events come from `Scripts/SentientSystemsCore_Events.lua`, which the UI script fills from `Events.UnitCaptured`, `Events.PostTourismBomb`, and `Events.GoodyHutReward`. It keeps them for a person too, so an agent that takes your seat reads what happened last turn.
 
 A village reward names its kind, not its amount, as [village-rewards.md](../../../findings/state/village-rewards.md) explains. The move actions add the moves they cancel, as [units.md](actions/units.md#moves) says.
 

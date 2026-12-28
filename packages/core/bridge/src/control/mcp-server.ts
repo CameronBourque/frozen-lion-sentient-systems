@@ -1,5 +1,6 @@
 // docs/design/core/bridge-window/control/session.md#mcp-server-state
 
+import { claimSeat, clearSeatClaim } from "../connect.js";
 import { type McpConfiguration, mcpConfigurations } from "../mcp/configuration.js";
 import type { ToolContext } from "../mcp/context.js";
 import { type McpHttp, type McpHttpResult, startMcpHttp } from "../mcp/http.js";
@@ -24,6 +25,18 @@ export function mcpServer(port: number, toolContext: ToolContext, onChange: (sta
 	let steps = Promise.resolve();
 	// A step whose call is no longer the last changes no state.
 	let calls = 0;
+	let isSeatClaimed = false;
+	const { client, logger } = toolContext;
+
+	// A close clears the claim, so an action still under way sets none.
+	const claimForAction = async (): Promise<void> => {
+		if (state.state !== "off") {
+			isSeatClaimed = true;
+			await claimSeat(client, logger);
+		}
+	};
+
+	const context: ToolContext = { ...toolContext, claimSeat: claimForAction };
 
 	const setState = (next: McpServerState): void => {
 		state = next;
@@ -32,7 +45,7 @@ export function mcpServer(port: number, toolContext: ToolContext, onChange: (sta
 
 	const queue = (step: () => Promise<void>): Promise<void> => {
 		steps = steps.then(step).catch((error: unknown) => {
-			toolContext.logger.warn("mcp_failed", `The MCP server failed: ${String(error)}`, { reason: String(error) });
+			logger.warn("mcp_failed", `The MCP server failed: ${String(error)}`, { reason: String(error) });
 		});
 
 		return steps;
@@ -53,7 +66,7 @@ export function mcpServer(port: number, toolContext: ToolContext, onChange: (sta
 				return;
 			}
 
-			const served = await startMcp(port, toolContext);
+			const served = await startMcp(port, context);
 
 			if (served.ok) {
 				http = served.http;
@@ -65,14 +78,22 @@ export function mcpServer(port: number, toolContext: ToolContext, onChange: (sta
 		});
 	};
 
-	const close = (): Promise<void> => {
+	// Sent at once, so a run started next sets its own claim after it.
+	const releaseSeat = async (): Promise<void> => {
+		if (isSeatClaimed) {
+			isSeatClaimed = false;
+			await clearSeatClaim(client, logger);
+		}
+	};
+
+	const close = async (): Promise<void> => {
 		calls++;
 
 		if (state.state !== "off") {
 			setState({ state: "off" });
 		}
 
-		return queue(closeHttp);
+		await Promise.all([releaseSeat(), queue(closeHttp)]);
 	};
 
 	return { start, close };

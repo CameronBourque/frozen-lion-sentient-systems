@@ -109,7 +109,7 @@ end
 
 -- Has player 4 make the statement of the given type in session 7.
 local function Say(env, statementType)
-	env.SentientSystems_HandleStatement(4, 0, { SessionID = 7, StatementType = statementType, StatementSubType = "NONE", Initiator = 4 })
+	env.SentientSystems_KeepStatement(4, 0, { SessionID = 7, StatementType = statementType, StatementSubType = "NONE", Initiator = 4 })
 	env.requests = {}
 end
 
@@ -197,7 +197,7 @@ describe("an action while a leader screen waits", function()
 	it("refuses, and names the screen whose statement the core mod saw over one queued behind it", function()
 		local env = LoadSessions()
 
-		env.SentientSystems_HandleStatement(5, 0, { SessionID = 8, StatementType = "FIRST_MEET", StatementSubType = "NONE", Initiator = 5 })
+		env.SentientSystems_KeepStatement(5, 0, { SessionID = 8, StatementType = "FIRST_MEET", StatementSubType = "NONE", Initiator = 5 })
 
 		assert.equal(
 			Failed("Player 5 has a leader screen open with you. Answer it with the session response first."),

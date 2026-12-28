@@ -107,3 +107,27 @@ Where the results live:
 - How core picks agent players is in [design/core/mod/lines.md](../../../design/core/mod/lines.md#turn-events).
 - Whose popups the core mod closes is in [design/core/mod/README.md](../../../design/core/mod/README.md#popups).
 - When a change needs a restart or a load is in [packages/core/mod/README.md](../../../../packages/core/mod/README.md#install-for-testing).
+
+## Single-player agent
+
+Pull request: feat(core): name the agent in single player.
+
+In single player, your seat is an agent's only while a run or an MCP client plays it. The bridge tells core with the seat claim, and core no longer takes every human player as an agent player.
+
+The checks ran on Windows on 2026-12-28, in saves of one single-player game with only the core mod on.
+
+- **No agent.** You played five turns by hand with no run. Each popup stayed open until you closed it, a goodbye too, and the bridge got no `AGENT_TURN`.
+- **Run.** A run started and played your seat. A load while it went on gave the agent its turn 0.7 s after the game was ready.
+- **Stop.** The popups came back after a stop, the tech and civic popups too. A new run in the same turn could still end it.
+- **Killed bridge.** With the bridge's process ended during a run, the popups stayed away. They came back once a new bridge connected, with no run.
+- **Leader screen.** A leader called before the run started. The agent's first state held the statement, and the agent answered it.
+- **MCP client.** Its reads left your popups open. Its first action claimed your seat, and it played a turn with no run. The popups came back after you left the MCP connection.
+- **Not tested.** A goodbye or a unit captured message that is already open when the claim is set.
+
+Where the results live:
+
+- The rules for the claim are in [design/architecture.md](../../../design/architecture.md#seat-claim).
+- When a run claims your seat is in [design/core/bridge-window/control/runs.md](../../../design/core/bridge-window/control/runs.md#start-and-stop), and each connect is in [design/core/bridge/connect-and-load.md](../../../design/core/bridge/connect-and-load.md).
+- When an MCP client claims it is in [design/core/mcp-server/README.md](../../../design/core/mcp-server/README.md).
+- What core does at a claim is in [design/core/mod/README.md](../../../design/core/mod/README.md#popups), and how it picks agent players is in [design/core/mod/lines.md](../../../design/core/mod/lines.md#turn-events).
+- The switch for the tech and civic popups is in [findings/actions/plain-popups.md](../../../findings/actions/plain-popups.md#tech-civic-and-boost-popups).

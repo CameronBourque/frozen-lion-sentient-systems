@@ -110,7 +110,7 @@ describe("SentientSystems_GetProposalState", function()
 		Game.run(env, "Scripts/State/SentientSystemsCore_State.lua")
 		assert.truthy(env.SentientSystems_GetState(0):find("\"proposals\":[{", 1, true))
 
-		env.SentientSystems_HandleStatement(4, 0, { SessionID = 7, StatementType = "WARNING_STOP_SPYING_ON_ME", Initiator = 4 })
+		env.SentientSystems_KeepStatement(4, 0, { SessionID = 7, StatementType = "WARNING_STOP_SPYING_ON_ME", Initiator = 4 })
 
 		assert.truthy(env.SentientSystems_GetState(0):find("\"proposals\":[]", 1, true))
 	end)

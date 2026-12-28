@@ -84,11 +84,9 @@ local CLOSED_DIALOGS = {
 
 local isDialogPending = false
 
--- Call it from OnRaisePopupInGame.
+-- Each raise replaces the dialog: docs/findings/actions/in-game-dialogs.md
 function SentientSystems_NoteRaisedDialog(id)
-	if CLOSED_DIALOGS[id] then
-		isDialogPending = true
-	end
+	isDialogPending = CLOSED_DIALOGS[id] == true
 end
 
 -- A path doesn't reach InGamePopup's controls, but its children do.

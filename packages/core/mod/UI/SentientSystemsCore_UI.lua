@@ -39,12 +39,19 @@ end
 -- New on each load, so no old list stays: docs/design/architecture.md
 ExposedMembers.SentientSystems = {}
 
+-- Off on each load: docs/design/architecture.md#seat-claim
+local isSeatClaimed = false
+
+local function IsClaimedSeat(player)
+	return isSeatClaimed and player:GetID() == Game.GetLocalPlayer()
+end
+
 -- Every agent check goes through here: docs/design/architecture.md
 local function IsAgentPlayer(player)
 	local agentPlayers = ExposedMembers.SentientSystems.agentPlayers
 
 	if agentPlayers == nil then
-		return player:IsHuman()
+		return IsClaimedSeat(player)
 	end
 
 	for _, playerID in ipairs(agentPlayers) do
@@ -60,6 +67,13 @@ local function IsAgentID(playerID)
 	local player = Players[playerID]
 
 	return player ~= nil and IsAgentPlayer(player)
+end
+
+-- An agent may take a person's seat later, so core keeps notes for both.
+local function IsPersonOrAgentID(playerID)
+	local player = Players[playerID]
+
+	return player ~= nil and (player:IsHuman() or IsAgentPlayer(player))
 end
 
 -- Keys Options.lua sets in UserConfiguration from the Gameplay options.
@@ -78,8 +92,12 @@ end
 
 -- isFirstTime is false when the game cancels the end of the turn.
 local function OnPlayerTurnActivated(playerID, isFirstTime)
-	if IsAgentID(playerID) then
+	-- A run can stop before the game cancels the end of its turn.
+	if IsPersonOrAgentID(playerID) then
 		SentientSystems_ForgetEndTurn()
+	end
+
+	if IsAgentID(playerID) then
 		SentientSystems_CancelDeadMoves(playerID)
 		PrintOptionsOff()
 
@@ -101,15 +119,24 @@ end
 
 Events.UnitMoveComplete.Add(SentientSystems_CatchErrors("OnUnitMoveComplete", OnUnitMoveComplete))
 
--- The AI turns wait while a session is open.
+-- Keeps a person's statements too: docs/design/core/mod/state.md
 local function OnDiplomacyStatement(fromID, toID, statement)
-	if not IsAgentID(toID) then
+	local player = Players[toID]
+
+	if player == nil or not player:IsHuman() then
 		return
 	end
 
-	SentientSystems_HandleStatement(fromID, toID, statement)
+	SentientSystems_KeepStatement(fromID, toID, statement)
 
-	if SentientSystems_OpenStatements[statement.SessionID] ~= nil and not Players[toID]:IsTurnActive() then
+	if not IsAgentPlayer(player) then
+		return
+	end
+
+	SentientSystems_CloseGoodbye(statement.SessionID)
+
+	-- The AI turns wait while a session is open.
+	if SentientSystems_OpenStatements[statement.SessionID] ~= nil and not player:IsTurnActive() then
 		SentientSystems_Print("AGENT_SESSION", toID)
 	end
 end
@@ -135,21 +162,15 @@ Events.GameCoreEventPublishComplete.Add(SentientSystems_CatchErrors("ClosePopups
 Events.LoadScreenClose.Add(SentientSystems_CatchErrors("ClosePopups", ClosePopups))
 Events.UIIdle.Add(SentientSystems_CatchErrors("ClosePopups", ClosePopups))
 
-local function OnRaisePopupInGame(id)
-	if IsLocalAgent() then
-		SentientSystems_NoteRaisedDialog(id)
-	end
-end
-
-LuaEvents.OnRaisePopupInGame.Add(SentientSystems_CatchErrors("OnRaisePopupInGame", OnRaisePopupInGame))
+LuaEvents.OnRaisePopupInGame.Add(SentientSystems_CatchErrors("OnRaisePopupInGame", SentientSystems_NoteRaisedDialog))
 
 -- The popup shows only for the local player.
 local function OnUnitCaptured(ownerID, unitID, owningID, capturerID)
-	if IsAgentID(ownerID) then
+	if IsPersonOrAgentID(ownerID) then
 		SentientSystems_NoteUnitLost(ownerID, capturerID)
 	end
 
-	if IsAgentID(capturerID) then
+	if IsPersonOrAgentID(capturerID) then
 		SentientSystems_NoteUnitCaptured(capturerID, ownerID)
 	end
 end
@@ -157,7 +178,7 @@ end
 Events.UnitCaptured.Add(SentientSystems_CatchErrors("OnUnitCaptured", OnUnitCaptured))
 
 local function OnPostTourismBomb(ownerID, unitID, x, y, resultID, tourism)
-	if IsAgentID(ownerID) then
+	if IsPersonOrAgentID(ownerID) then
 		SentientSystems_NoteConcert(ownerID, unitID, resultID, tourism)
 	end
 end
@@ -165,7 +186,7 @@ end
 Events.PostTourismBomb.Add(SentientSystems_CatchErrors("OnPostTourismBomb", OnPostTourismBomb))
 
 local function OnGoodyHutReward(playerID, unitID, typeHash, subTypeHash)
-	if IsAgentID(playerID) then
+	if IsPersonOrAgentID(playerID) then
 		SentientSystems_NoteVillageReward(playerID, unitID, subTypeHash)
 	end
 end
@@ -180,6 +201,21 @@ local function TurnOffTechAndCivicPopups()
 end
 
 Events.LoadGameViewStateDone.Add(SentientSystems_CatchErrors("TurnOffTechAndCivicPopups", TurnOffTechAndCivicPopups))
+
+-- The bridge calls it: docs/design/architecture.md#seat-claim
+function SentientSystems_SetSeatClaim(isClaimed)
+	local wasClaimed = isSeatClaimed
+
+	isSeatClaimed = isClaimed
+
+	if isClaimed and IsLocalAgent() then
+		SentientSystems_CloseGoodbyes(Game.GetLocalPlayer())
+		ClosePopups()
+		TurnOffTechAndCivicPopups()
+	elseif wasClaimed and not IsLocalAgent() then
+		LuaEvents.TutorialUIRoot_EnableTechAndCivicPopups()
+	end
+end
 
 -- After a load the turn event may not fire, so resync.
 function SentientSystems_Resync()

@@ -11,7 +11,7 @@ Every call names a core mod function and its arguments, such as `call("SentientS
   It sends `SentientSystems_Stash(<call>)`, reads the piece count, sends `SentientSystems_PrintPiece(<n>)` for each piece, and joins the pieces with nothing between them. A `zod` schema checks the JSON and gives it its type.
 
   Every failure comes back as `{ ok: false, error }`, with what went wrong: a missing core mod, a timeout, a Lua error, invalid JSON, or each field that doesn't match the schema. `what` names the JSON in the error, such as `state`.
-- **Printed lines.** `lines(name, args)` runs a call and returns the lines it printed, for the version and resync calls in `src/connect.ts`. A failure throws.
+- **Printed lines.** `lines(name, args)` runs a call and returns the lines it printed, for the version, seat claim, and resync calls in `src/connect.ts`. A failure throws.
 - **Game check.** `answers()` sends an empty command and says whether the game answers, for the [wait after a failed call](../../agents/game-load.md). A Lua error counts as an answer, and a missing core mod state or a timeout doesn't.
 - **Failure text.** `explainFailure(error, request, retry)` turns a failed call into text that says what to do, for a missing core mod state, a timeout, a Lua error, or any other failure. `retry` follows only a missing state or a timeout, which may pass.
 - **State list.** `forgetStates()` drops the tuner client's [state list](tuner-client.md#state-list), on a load that keeps the socket.

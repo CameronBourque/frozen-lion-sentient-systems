@@ -13,9 +13,13 @@ export type StashResult<T> =
 	| { ok: true; value: T; bytes: number }
 	| { ok: false; error: string };
 
+export function isCoreMissing(error: unknown): boolean {
+	return error instanceof TunerMissingStateError;
+}
+
 // retry follows only a missing state or a timeout, which may pass.
 export function explainFailure(error: unknown, request: string, retry = ""): string {
-	if (error instanceof TunerMissingStateError) {
+	if (isCoreMissing(error)) {
 		return `The core mod's state ${CORE_STATE} isn't loaded. Turn on Sentient Systems Core in Additional Content, then load a game${retry}`;
 	}
 

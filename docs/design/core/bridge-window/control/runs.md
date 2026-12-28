@@ -8,15 +8,17 @@ How **Start**, **Stop**, and **Quit** start, end, and resume runs, while the bri
 
 A run is one press of **Start**, from start to stop. No run starts at launch, as the [launch order](../launch.md#order) says, except where nobody can press **Start**. When a run stops, the bridge stays open, still connected to the game.
 
-**Start** builds a new turn signal for the chosen model and calls `SentientSystems_Resync()`. It keeps the session's counts, so the [session limits](limits.md#session-count) go on from the last run. The `stopped` line names what the run itself spent.
+**Start** builds a new turn signal for the chosen model, sets the [seat claim](../../../architecture.md#seat-claim), and calls `SentientSystems_Resync()`. It keeps the session's counts, so the [session limits](limits.md#session-count) go on from the last run. The `stopped` line names what the run itself spent.
 
 A start plays the [applied setup](setup.md#applied-setup) and asks nothing, so a start after a stop plays the same model. With none, a start refuses, as the [actions](actions.md) say. To play another model, apply another setup between runs, with the console's `e` key.
 
-The resync runs only when the game is already connected. On the first start, the connect runs it instead.
+The claim and the resync run only when the game is already connected. If it isn't, the [connect](../../bridge/connect-and-load.md) runs them instead.
 
 The resync prints `AGENT_TURN` for the turn in progress, so the agent picks up where the last run left it, as a restart of the bridge does. **Start** is the same button for a first start and a resume.
 
 **Stop** ends the run as the [stop key](../../../agents/turn-loop/stopping.md) does, also while it is [paused](../../../agents/turn-loop/stopping.md#pause). It aborts the model call, waits for the Lua command in progress, and sends no end turn. The tuner connection stays open. A spending limit, the [turn count](limits.md), or a plan's usage limit ends the run the same way.
+
+Once the turns have ended, the stop clears the seat claim. With no connection, the next connect clears it. If the call fails, a `seat_claim_failed` warning says so and the run still stops. At the main menu no claim is left, so nothing is logged.
 
 When a turn stops the run, its `turn_stopped` or `turn_failed` warning holds the reason, so the `stopped` line points to that warning instead of repeating it.
 

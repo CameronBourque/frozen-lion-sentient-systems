@@ -13,7 +13,7 @@ Most orders [need no switch](../../findings/tuner/human-seats.md#what-we-know-no
    Commit: `feat: keep your turn ended while agents act`.
 2. **MCP client.** The tools of an outside MCP client act for the local player, which is you in these games. In `src/mcp/player.ts`, use the local player only when it is an agent player, and otherwise the first agent player whose turn is active.
 
-   With no list, keep what the [single-player agent](single-player-agent.md) step built.
+   With no list, keep the local player and the [seat claim](../../design/architecture.md#seat-claim).
 
    Commit: `fix(core): never play your seat for an MCP client`.
 

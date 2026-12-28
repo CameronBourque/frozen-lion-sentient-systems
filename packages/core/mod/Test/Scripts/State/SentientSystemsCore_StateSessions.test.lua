@@ -1,5 +1,6 @@
 local FakeGame = require("FakeGame")
 local Game = require("Game")
+local Helpers = require("Helpers")
 
 -- A delegation, a first meeting, a human's request, and a deal.
 local STATEMENTS = {
@@ -88,7 +89,7 @@ describe("SentientSystems_GetSessionState", function()
 	it("lists what the leader says, the reason, and the options in the screen's order", function()
 		local env = Load(WithOneSession())
 
-		env.SentientSystems_HandleStatement(4, 0, Statement(4, { AiReason = 2, AiModifier = "X" }))
+		Helpers.ReceiveStatement(env, 4, 0, Statement(4, { AiReason = 2, AiModifier = "X" }))
 
 		assert.equal(
 			"[{\"from\":4,\"options\":[{\"key\":\"CHOICE_POSITIVE\",\"text\":\"Yes\"},"
@@ -101,8 +102,8 @@ describe("SentientSystems_GetSessionState", function()
 	it("drops the offer to stop asking for a human, and gives the subtype and an option with no text", function()
 		local env = Load()
 
-		env.SentientSystems_HandleStatement(4, 0, Statement(4, { StatementType = "FIRST_MEET", StatementSubType = "NO_MANS" }))
-		env.SentientSystems_HandleStatement(5, 0, Statement(5))
+		Helpers.ReceiveStatement(env, 4, 0, Statement(4, { StatementType = "FIRST_MEET", StatementSubType = "NO_MANS" }))
+		Helpers.ReceiveStatement(env, 5, 0, Statement(5))
 
 		assert.equal(
 			"[{\"from\":4,\"options\":[{\"key\":\"CHOICE_POSITIVE\"}],\"statement\":\"FIRST_MEET\",\"subType\":\"NO_MANS\"},"
@@ -117,7 +118,7 @@ describe("SentientSystems_GetSessionState", function()
 			local invalid = { DIPLOACTION_DIPLOMATIC_DELEGATION = reasons }
 			local env = Load(WithOneSession({ diplomacy = { [4] = { invalid = invalid } } }))
 
-			env.SentientSystems_HandleStatement(4, 0, Statement(4))
+			Helpers.ReceiveStatement(env, 4, 0, Statement(4))
 
 			return GetSessionsJson(env):match("\"options\":(%b[])")
 		end
@@ -130,7 +131,7 @@ describe("SentientSystems_GetSessionState", function()
 	it("marks a statement with no row as unknown", function()
 		local env = Load(WithOneSession())
 
-		env.SentientSystems_HandleStatement(4, 0, Statement(4, { StatementType = "DIPLOMATIC_NEW" }))
+		Helpers.ReceiveStatement(env, 4, 0, Statement(4, { StatementType = "DIPLOMATIC_NEW" }))
 
 		assert.equal("[{\"from\":4,\"statement\":\"DIPLOMATIC_NEW\",\"unknown\":true}]", GetSessionsJson(env))
 	end)
@@ -144,7 +145,7 @@ describe("SentientSystems_GetSessionState", function()
 	it("marks a session as queued while another has its statement up", function()
 		local env = Load()
 
-		env.SentientSystems_HandleStatement(5, 0, Statement(5))
+		Helpers.ReceiveStatement(env, 5, 0, Statement(5))
 
 		assert.truthy(GetSessionsJson(env):find("[{\"from\":4,\"queued\":true},{\"from\":5,", 1, true))
 	end)
@@ -153,7 +154,7 @@ describe("SentientSystems_GetSessionState", function()
 		local seen = Load(WithOneSession())
 		local unseen = Load({ [0] = { human = true, proposals = { [4] = { items = { { id = 2, type = "GOLD", from = 4, amount = 1 } } } } } })
 
-		seen.SentientSystems_HandleStatement(4, 0, Statement(4, { StatementType = "MAKE_DEAL" }))
+		Helpers.ReceiveStatement(seen, 4, 0, Statement(4, { StatementType = "MAKE_DEAL" }))
 
 		assert.equal("[]", GetSessionsJson(seen))
 		assert.equal("[]", GetSessionsJson(unseen))
