@@ -26,6 +26,10 @@ Each seat has the leader and color dropdowns of the game's **Create Game** scree
 - **A seat can draw from a leader pool.** **Start Game** asks first when a pool has fewer leaders than seats, as **Create Game** does.
 - **Start Game is gray while a seat's leader isn't allowed,** such as when two seats have the same one.
 
+## Difficulty
+
+Each seat has a [difficulty](../sweat-level.md#difficulty) dropdown, yours and the agents' too, as in the staging room. It starts at Prince, the game's default, and it stays when you change the seat's player.
+
 ## Game settings
 
 Below the seats, the lobby shows the settings of the game's **Host Game** screen.

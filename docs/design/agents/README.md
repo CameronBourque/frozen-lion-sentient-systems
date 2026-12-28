@@ -12,7 +12,7 @@ This mod turns a player slot into an agent. It depends on the core mod, declares
 | [deals-and-wars.md](deals-and-wars.md) | When deals, wars, and peace go out between you and agents, how each side answers, and what happens to an AI's request to an agent |
 | [dll.md](dll.md) | The DLL that a local game needs: what it does, when it acts, and what you read when it can't |
 | [narration-and-messaging.md](narration-and-messaging.md) | The narrator panel, `reason` fields, and messages between players |
-| [sweat-level.md](sweat-level.md) | How hard each agent pushes toward victory, and **AI Difficulty** |
+| [sweat-level.md](sweat-level.md) | How hard each agent pushes toward victory, and how it differs from the difficulty |
 
 What makes up an agent at runtime is in [knowledge-files.md](../knowledge-files.md#file-layout).
 
