@@ -35,7 +35,9 @@ Confirmed on Windows, 2026-12-22:
 - **Steam leaves Civ VI open when it changes mode.** It did so when it left offline mode. Confirmed, 2026-12-27.
 - **Local starts a single-player game.** It hosted with `SERVER_TYPE_NONE`, with Civ VI started offline. The loading screen waited for its button, and no "joining" screen opened. How the seats become human is in [local-human-seats.md](../../tuner/local-human-seats.md).
 - **A join that fails after the host is not seen.** No test caused `MultiplayerJoinRoomFailed` or `MultiplayerGameAbandoned`.
-- **The lobby opens again after a game.** The host code has to be in a file that replaces one of the game's, such as `MainMenu.lua`, as [mod-lua.md](mod-lua.md#what-we-know-now) explains.
+- **The lobby's own state can set up, host, and launch the game.** Its script includes `PlayerSetupLogic`, sets up the game when the lobby shows, and calls `Network.HostGame` and `Network.LaunchGame()`. Two games in a row reached turn 1, with an exit between them. Confirmed, 2026-12-28.
+- **Closing the lobby resets the game's setup.** With the lobby open, the configuration was a private internet game with the chosen seats and marks. After it closed, `GameConfiguration.IsInternetMultiplayer()` was false and the marks were gone. Confirmed, 2026-12-28.
+- **The lobby opens again after a game.** Its code has to be in the file that `ContextPtr:LoadNewContext` loads or in one that replaces a file of the game's, because `include` doesn't find a new file then. See [mod-lua.md](mod-lua.md#what-we-know-now).
 
 ### Loading a save
 
@@ -97,4 +99,4 @@ Loads, with you in seat 0 and agents in seats 1 and 2:
 | Online, turn 1 | The lobby, Online | Yes | Human, from the save |
 | Local, turn 3 | The main menu, after a canceled online load | No | Human, set by the script |
 
-Date checked: running game on Windows on 2026-12-22 and 2026-12-27, and the game files on 2026-12-22.
+Date checked: running game on Windows on 2026-12-22, 2026-12-27, and 2026-12-28, and the game files on 2026-12-22.

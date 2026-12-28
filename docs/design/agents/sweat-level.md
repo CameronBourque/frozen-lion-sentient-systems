@@ -14,7 +14,9 @@ The level files live in `sweat/`. See [knowledge-files.md](../knowledge-files.md
 
 ## AI difficulty
 
-The base **Difficulty** setting keeps its job. It sets the native AI's bonuses. Agents are human slots, so the setting affects only the native AI. We plan to relabel the setting **AI Difficulty** with a text change.
+Difficulty sets the native AI's bonuses, and an agent has a sweat level in its place. The [lobby](slot-type/agent-option.md) will give each AI seat a difficulty of its own, as the game's multiplayer staging room does. You and the agents stay on Prince.
+
+A hosted game [doesn't offer the base **Difficulty** setting](../../findings/lua/front-end/game-setup.md#what-we-know-now), which sets one difficulty for the whole game.
 
 ## Decisions
 
@@ -22,4 +24,4 @@ The base **Difficulty** setting keeps its job. It sets the native AI's bonuses. 
 | --- | --- |
 | Sweat level is a mindset, not a model choice | It describes how competitively an agent plays |
 | Sweat level per agent, separate from difficulty | Agents in one game can play at different levels |
-| Relabel **Difficulty** as **AI Difficulty**, keep its job | It still sets native AI bonuses |
+| A difficulty for each AI seat, not one for the game | The game's multiplayer setup works this way, and one game can mix weak and strong AIs |

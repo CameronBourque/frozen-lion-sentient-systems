@@ -9,7 +9,22 @@ You set **Agent** in a [lobby of the mod's own](../../../findings/lua/front-end/
 - **Each person's seat gets `SENTIENT_SYSTEMS_HUMAN`,** yours too. A local game [loses its human seats](../../../findings/tuner/local-human-seats.md#what-we-know-now) on each load, and the marks say which to set again.
 - **Core doesn't read the marks.** The agent players mod turns them into the [player list](../../architecture.md#player-list).
 
+## Setup
+
+The lobby works on the game's own setup, as the game's **Host Game** screen does. It keeps no copy of your choices.
+
+- **It sets up the game when it opens.** The setup starts from the game's defaults for a hosted game. **Start Game** hosts it as it is.
+- **Each choice goes into the game's configuration at once.** The lobby reads its rows back from there, the seats too.
+- **The choices reset when you close the lobby.** The main menu [sets up a single-player game](../../../findings/lua/front-end/joining-screen.md#what-we-know-now) each time it shows. The lobby starts from the defaults only when it finds a game that isn't a hosted one.
+- **The setup stays as it is during a launch.** A lobby that shows again while the game is in a session changes nothing.
+
+## Menu entry
+
 The agent players mod replaces `Test.lua`, an empty screen that the game always loads, and adds the menu entry [from there](../../../findings/lua/front-end/menu-entry.md#what-we-know-now). The game's `MainMenu.lua` stays as it is.
+
+`Test.lua` only adds the entry and opens the lobby. The lobby's own script sets up, hosts, and launches the game.
+
+## Personality and sweat level
 
 Each **Agent** seat also gets a dropdown for personality and one for [sweat level](../sweat-level.md).
 
@@ -21,6 +36,7 @@ The personality dropdown has a **Random** option. The game picks a personality f
 | --- | --- |
 | **Agent** is a label over a human seat | The engine's slot types are fixed enums |
 | **Agent** is set in a lobby of the mod's own | Single player [has no player-type dropdown](../../../findings/lua/setup-screen/slot-options.md), and the lobby also sets the turn style and picks the kind of game |
+| The game's configuration holds the choices, not the lobby | The game's setup scripts read and write it, so a setting from the game or another mod works beside the seats. A second copy could differ from the game that starts |
 | The agent players mod holds the lobby, not core | The advisors mod doesn't need it |
 | The menu entry comes from a replaced `Test.lua`, not a replaced `MainMenu.lua` | A replaced `MainMenu.lua` [can't load the game's](../../../findings/lua/front-end/menu-entry.md#what-we-know-now), so it needs a full copy that a game update makes stale. When another mod replaces it too, only one copy runs |
 | **Random** resolves to a personality when the game starts, not in the bridge | A personality stays the same for the whole game, through bridge restarts and reloads, as a random leader does |

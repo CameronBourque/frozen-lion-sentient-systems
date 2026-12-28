@@ -69,7 +69,6 @@ Where the results live:
 - How **Start Game** works is in [packages/agents/README.md](../../../../packages/agents/README.md#install-for-testing), and the kinds of game are in [design/agents/slot-type/game-modes.md](../../../design/agents/slot-type/game-modes.md#local).
 - Why the "joining" screen stays up is in [findings/lua/front-end/joining-screen.md](../../../findings/lua/front-end/joining-screen.md#what-we-know-now).
 - When the game can host is in [findings/lua/front-end/own-lobby.md](../../../findings/lua/front-end/own-lobby.md#what-we-know-now).
-- Why the code that hosts a game is in `Test.lua` is in [findings/lua/front-end/mod-lua.md](../../../findings/lua/front-end/mod-lua.md#what-we-know-now).
 - A way to add the menu entry without `Test.lua` is in [tech-debt/main-menu-script.md](../../../tech-debt/main-menu-script.md).
 
 ## Agent option
