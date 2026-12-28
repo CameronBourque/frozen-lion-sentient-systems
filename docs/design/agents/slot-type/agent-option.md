@@ -43,11 +43,11 @@ Each seat has a [difficulty](../sweat-level.md#difficulty) dropdown, yours and t
 Beside the seats, the lobby shows the settings of the game's **Host Game** screen.
 
 - **The game's own scripts draw them.** They make a control for each row in the [setup database](../../../findings/lua/front-end/game-setup.md#what-we-know-now), so a setting that another mod adds there shows too.
-- **Two settings are hidden.** **Private Game** stays on, and the [turn style](game-modes.md) decides the turn phase.
+- **Four settings are hidden.** **Private Game** stays on, and the [turn style](game-modes.md) decides the turn phase. **Game Name** and **Kick Voting** only matter in an [online game](game-modes.md#online), so they keep the game's defaults.
 - **City-states, natural wonders, and leader pools open the game's own windows.** So does [any other list](../../../findings/lua/front-end/setup-pickers.md#what-we-know-now) that another mod adds.
 - **The map size sets the number of seats,** with no limit of 8. A bigger map adds AI seats. A smaller one removes the last seats, and what you picked for them.
 - **Start Game is gray while a setting is wrong.** Its tooltip says so.
-- **Start Game asks first when there are too few city-states** for the count you set. It also gives the game its default name when you clear the name. The **Host Game** screen does both.
+- **Start Game asks first when there are too few city-states** for the count you set, as the **Host Game** screen does.
 
 The lobby changes the game's setup functions only in its own Lua state. The game's screens, and other mods' screens, keep theirs.
 
@@ -70,7 +70,7 @@ The personality dropdown has a **Random** option. The game picks a personality f
 | **Agent** is a label over a human seat | The engine's slot types are fixed enums |
 | **Agent** is set in a lobby of the mod's own | Single player [has no player-type dropdown](../../../findings/lua/setup-screen/slot-options.md), and the lobby also sets the turn style and picks the kind of game |
 | The game's configuration holds the choices, not the lobby | The game's setup scripts read and write it, so a setting from the game or another mod works beside the seats. A second copy could differ from the game that starts |
-| The lobby shows every setting of the **Host Game** screen, not a chosen list | Other mods' settings work with no code for them, and a game update can't leave the list out of date |
+| The lobby lists the settings that it hides, not the ones that it shows | Other mods' settings work with no code for them, and a game update can't leave the list out of date |
 | The agent players mod holds the lobby, not core | The advisors mod doesn't need it |
 | The menu entry comes from a replaced `Test.lua`, not a replaced `MainMenu.lua` | A replaced `MainMenu.lua` [can't load the game's](../../../findings/lua/front-end/menu-entry.md#what-we-know-now), so it needs a full copy that a game update makes stale. When another mod replaces it too, only one copy runs |
 | **Random** resolves to a personality when the game starts, not in the bridge | A personality stays the same for the whole game, through bridge restarts and reloads, as a random leader does |

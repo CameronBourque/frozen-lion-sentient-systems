@@ -18,7 +18,6 @@ local hiddenCount
 local sizes
 local setupError
 local settings
-local gameName
 local popup
 local luaEvents
 local released
@@ -195,12 +194,6 @@ local function AddGameSetup()
 			ResetConfiguration(newMode)
 		end,
 		SetValue = AddCall("SetValue"),
-		GetValue = function(key)
-			assert.equal("GAME_NAME", key)
-
-			return gameName
-		end,
-		SetToDefaultGameName = AddCall("SetToDefaultGameName"),
 		IsInternetMultiplayer = function()
 			return mode == "internet"
 		end,
@@ -390,7 +383,6 @@ before_each(function()
 	hiddenCount = 0
 	setupError = nil
 	settings = {}
-	gameName = "My game"
 	popup = Popup()
 	luaEvents = {}
 	released = {}
@@ -651,6 +643,11 @@ describe("the lobby's settings", function()
 	it("leaves out the settings that the mod decides", function()
 		assert.same({}, CreatedFor("PrivateGame"))
 		assert.same({}, CreatedFor("TurnPhaseType"))
+	end)
+
+	it("leaves out the settings that only an online game needs", function()
+		assert.same({}, CreatedFor("GameName"))
+		assert.same({}, CreatedFor("KickVote"))
 	end)
 end)
 
@@ -1024,17 +1021,6 @@ describe("starting a game", function()
 		assert.same({ { "HostGame", "steam" } }, calls)
 		assert.equal("taken", players[1].status)
 		assert.same({}, closed)
-	end)
-
-	it("gives the game its default name when you clear the name", function()
-		for _, cleared in ipairs({ 0, "" }) do
-			calls = {}
-			inSession = false
-			gameName = cleared
-			ClickStart()
-
-			assert.same({ { "SetToDefaultGameName" }, { "HostGame", "steam" } }, calls)
-		end
 	end)
 
 	describe("with fewer city-states than the game has room for", function()

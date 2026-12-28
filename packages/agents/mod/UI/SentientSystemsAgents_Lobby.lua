@@ -15,7 +15,7 @@ local YOUR_PLAYER = PLAYERS[1]
 local DEFAULT_PLAYER = PLAYERS[3]
 
 -- The game stays private, and the mod sets the turn style.
-local HIDDEN_SETTINGS = { PrivateGame = true, TurnPhaseType = true }
+local HIDDEN_SETTINGS = { GameName = true, KickVote = true, PrivateGame = true, TurnPhaseType = true }
 
 -- Any other list, from another mod too, opens the last one.
 local PICKERS = { CityStates = "CityStatePicker", LeaderPool1 = "LeaderPicker", LeaderPool2 = "LeaderPicker" }
@@ -392,13 +392,6 @@ local function HasTooFewLeaders()
 end
 
 local function HostGame()
-	local name = GameConfiguration.GetValue("GAME_NAME")
-
-	-- A name that you clear reads back as the number 0.
-	if type(name) ~= "string" or name == "" then
-		GameConfiguration.SetToDefaultGameName()
-	end
-
 	Network.HostGame(ServerType.SERVER_TYPE_STEAM)
 	launching = Network.IsInSession()
 end
