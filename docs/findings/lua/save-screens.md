@@ -23,7 +23,9 @@ Confirmed on Windows with Civ VI 1.0.12.74, DirectX 11, on 2026-12-28, unless a 
 - **Two overrides send it to the folder.** `InitializeDirectoryBrowsing` sets `g_CurrentDirectoryPath`, which the screen lists. A `Network` table in that Lua state adds a `Path` to each save that has none.
 - **New saves and overwrites both went there.** The game made the folder on the first save. The overwrite question showed for a name that was in the folder.
 - **The game has two of these screens.** `SaveGameMenu` is in the state list twice in game, and the action replaced both.
-- **A save to the cloud has no path.** `OnActionButton` sends it to the cloud's own location. The **Cloud** box is off in a hosted game, and a local game can have it on. From game files.
+- **A save to the cloud has no path.** `OnActionButton` sends it to the cloud's own location. From game files.
+
+  With the cloud service on, the **Cloud** box was off in a hosted game and on in an ordinary local game. A show handler that calls the game's `OnShow` and then turns the box off kept it off in a local game.
 
 ### Only in the mod's games
 

@@ -6,9 +6,8 @@ The calls are in [save-screens.md](../../findings/lua/save-screens.md), and the 
 
 ## Tasks
 
-1. **Save.** Point the game's save screen at `Saves/Sentient Systems/Local/` in the mod's games, and turn its **Cloud** box off there. Commit: `feat(agents): save the mod's games in their own folder`.
-2. **Quicksave.** After each quicksave in the mod's games, save again as `quicksave` in that folder. Press the quicksave key once to check it. Commit: `feat(agents): keep quicksaves in the mod's folder`.
-3. **Load.** Add **Load** to the lobby. It opens the game's load screen on that folder, without the game's quicksaves, the **Autosaves** box, and the **Cloud** box.
+1. **Quicksave.** After each quicksave in the mod's games, save again as `quicksave` in the mod's folder. Press the quicksave key once to check it. Commit: `feat(agents): keep quicksaves in the mod's folder`.
+2. **Load.** Add **Load** to the lobby. It opens the game's load screen on that folder, without the game's quicksaves, the **Autosaves** box, and the **Cloud** box.
 
    Load with `INTERNET` defaults and `SERVER_TYPE_STEAM`, and launch it as a new game. Turn **Load** gray when **Start Game** is gray for no connection. Commit: `feat(agents): load a game from the lobby`.
 

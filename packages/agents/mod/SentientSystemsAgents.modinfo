@@ -33,6 +33,24 @@
 				<Value>TURNMODE_SEQUENTIAL</Value>
 			</ConfigurationValueMatches>
 		</Criteria>
+		<!-- Only a game from the lobby has a turn style. -->
+		<Criteria id="SentientSystemsAgents_FromLobby" any="1">
+			<ConfigurationValueMatches>
+				<Group>Game</Group>
+				<ConfigurationId>SENTIENT_SYSTEMS_TURN_STYLE</ConfigurationId>
+				<Value>TURNMODE_SIMULTANEOUS</Value>
+			</ConfigurationValueMatches>
+			<ConfigurationValueMatches>
+				<Group>Game</Group>
+				<ConfigurationId>SENTIENT_SYSTEMS_TURN_STYLE</ConfigurationId>
+				<Value>TURNMODE_DYNAMIC</Value>
+			</ConfigurationValueMatches>
+			<ConfigurationValueMatches>
+				<Group>Game</Group>
+				<ConfigurationId>SENTIENT_SYSTEMS_TURN_STYLE</ConfigurationId>
+				<Value>TURNMODE_SEQUENTIAL</Value>
+			</ConfigurationValueMatches>
+		</Criteria>
 	</ActionCriteria>
 	<FrontEndActions>
 		<UpdateDatabase id="SentientSystemsAgents_Setup">
@@ -64,6 +82,12 @@
 			</Properties>
 			<File>Data/SentientSystemsAgents_TurnStyleOneAtATime.sql</File>
 		</UpdateDatabase>
+		<ReplaceUIScript id="SentientSystemsAgents_SaveGameMenu" criteria="SentientSystemsAgents_FromLobby">
+			<Properties>
+				<LuaContext>SaveGameMenu</LuaContext>
+				<LuaReplace>UI/SentientSystemsAgents_SaveGameMenu.lua</LuaReplace>
+			</Properties>
+		</ReplaceUIScript>
 		<AddUserInterfaces id="SentientSystemsAgents_UserInterfaces">
 			<Properties>
 				<Context>InGame</Context>
@@ -79,6 +103,7 @@
 		<File>Data/SentientSystemsAgents_TurnStyleSimultaneous.sql</File>
 		<File>UI/SentientSystemsAgents_Lobby.lua</File>
 		<File>UI/SentientSystemsAgents_Lobby.xml</File>
+		<File>UI/SentientSystemsAgents_SaveGameMenu.lua</File>
 		<File>UI/SentientSystemsAgents_UI.lua</File>
 		<File>UI/SentientSystemsAgents_UI.xml</File>
 		<File>UI/Test.lua</File>
