@@ -57,6 +57,22 @@ Confirmed on Windows, 2026-12-29, in new hosted games with simultaneous turns, w
 - **The round ends with no second end turn from you.** Turns 1 to 4 each ended once both agents had ended theirs, and no turn was skipped.
 - **Orders close together are safe.** After 30 orders in 1.6 s, your turn began again once. An order sent right behind the mod's end turn didn't begin it again.
 
+### The other turn styles
+
+Confirmed on Windows, 2026-12-29, with the mod's rule, in new hosted games with Gathering Storm:
+
+- **Dynamic works as simultaneous does at peace.** Each agent's order made your turn active again, and the mod ended it. From the turn after agent 1 declared war on you, no order of either agent did so.
+- **One at a time, an agent's order leaves your turn over.** You can't cancel either: `CanUnreadyTurn()` was false while an agent played.
+- **Each round ended with one end turn from you.** That was 3 rounds one at a time, and 3 dynamic ones, the last with agent 1 waiting for its turn because of the war.
+
+### A queued move that stops short
+
+Confirmed on Windows, 2026-12-29, with the mod's rule and simultaneous turns, with your units sent toward hidden water:
+
+- **Your turn stays active.** On turn 6, a settler's route broke as your turn ended. The game made the turn active again, and the mod left it.
+- **An order at the same moment ends it.** On turn 7, a warrior's route broke, and agent 1's order went out right behind your end turn. The mod ended your turn again, so the warrior stood still for that turn.
+- **It never loops.** The game had dropped the broken move, and your turn stayed over after each of the next two orders.
+
 ### The agents end first
 
 - **The agents can end their turns while you still play.** The [one-call switch](human-seats.md#method) went to each agent, ended its turn, and went back to player 0, whose turn stayed active. No native AI played player 0. It could still move a unit, and its end turn started the next turn.

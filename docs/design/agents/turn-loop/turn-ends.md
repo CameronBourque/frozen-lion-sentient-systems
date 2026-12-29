@@ -40,6 +40,8 @@ An agent beside you can act after you end your turn, and each of its orders can 
 
 The mod sees your end turn and your cancel in the turn panel. `UI/SentientSystemsAgents_ActionPanel.lua` replaces the game's `ActionPanel` script in games from the lobby. It includes the script it replaces, and tells the mod's UI script of both requests before it sends them.
 
+One case ends your turn too soon. When a move of yours stops short [just as an agent acts](../../../findings/tuner/early-turn-end.md#a-queued-move-that-stops-short), the mod ends your turn, and that unit waits a turn. The game stops the move about 0.2 s after you end your turn, so an agent has to act in that time.
+
 During a switch, the panel acts for the agent in the seat, so the mod ignores both.
 
 ## A World Congress session

@@ -32,6 +32,10 @@ A blocker appears once for each of its notifications, and `GetNumNotificationsOf
   A warrior with 2 moves left read `true`, and `false` once fortified, with its moves unchanged. `player:GetUnits():GetFirstReadyUnit()` returns the first such unit, and `IsReadyToMove()` gave the same answers. Confirmed in files and on Windows on 2026-10-24.
 - **Unit blockers update on game events only.** After `UnitManager.RestoreMovement` in `GameCore_Tuner` gave the scout 3 moves, `IsReadyToSelect()` was `true`, but `GetAllEndTurnBlocking` listed no unit blocker. Confirmed on Windows on 2026-10-24.
 
+A player with many blockers can make `ActionPanel.lua` fail at line 233 with `attempt to index a nil value`. It draws up to four blockers beside the active one, and has buttons for three.
+
+It happened at each switch to an agent that a script had left with about six blockers, and the turns still ended. Confirmed in files and on Windows on 2026-12-29.
+
 When nothing blocks, `DoEndTurn` still selects the next unit with moves left, and then a city that can make a ranged attack, before it ends the turn. These prompts don't stop `UI.RequestAction(ActionTypes.ACTION_ENDTURN)`. Confirmed in files.
 
 The table has 30 values in a game with Gathering Storm. `NO_ENDTURN_BLOCKING`, which is 0, means nothing blocks. The UI files name 26 others, and each has a screen, listed here with the expansion each one needs.
