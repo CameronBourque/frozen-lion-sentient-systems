@@ -1,6 +1,7 @@
 -- Turn ends: docs/design/agents/turn-loop/turn-ends.md
 
 SentientSystems_Include("SentientSystemsAgents_HeldRequests")
+SentientSystems_Include("SentientSystemsAgents_QueuedMoves")
 SentientSystems_Include("SentientSystemsAgents_Seats")
 
 -- Your seat, only while the switches go on.
@@ -127,7 +128,11 @@ function SentientSystems_FinishSwitch(playerID)
 end
 
 local function HandleYourTurn(playerID, hasBegunAgain)
-	local mustEnd = hasBegunAgain and hasAgentActed and not hasCancelled
+	if not hasBegunAgain then
+		SentientSystems_ForgetQueuedMoves()
+	end
+
+	local mustEnd = hasBegunAgain and hasAgentActed and not hasCancelled and not SentientSystems_HasMoveStoppedShort(playerID)
 
 	hasCancelled = false
 
@@ -155,8 +160,11 @@ end
 -- During the switches, the panel acts for the agent in the seat.
 function SentientSystems_NoteYourEndTurn()
 	if seatID == nil then
-		begunRounds[Game.GetLocalPlayer()] = SentientSystems_GetRound()
+		local playerID = Game.GetLocalPlayer()
+
+		begunRounds[playerID] = SentientSystems_GetRound()
 		hasAgentActed, hasCancelled = false, false
+		SentientSystems_KeepQueuedMoves(playerID)
 	end
 end
 

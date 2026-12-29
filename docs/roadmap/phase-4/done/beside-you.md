@@ -53,7 +53,7 @@ The checks ran on Windows on 2026-12-29, in new hosted games of the installed mo
 
 - **Your ended turn.** Each round ended with no second end turn from you, in all three turn styles, and with an agent at war with you in the dynamic one.
 - **Your cancel.** Your turn stayed active, also with an agent's order right behind the cancel. A real click and the Enter key were checked with a test mod, before the build.
-- **A queued move that stops short.** Your turn stayed active. When an agent acts at that same moment, the mod ends your turn, and the unit waits a turn.
+- **A queued move that stops short.** Your turn stayed active, also when an agent acted at that same moment.
 - **World Congress.** You voted first, then each agent ordered and voted, in all three turn styles. Your votes were the requests of the congress screen, sent by the script.
 - **MCP client.** It played agent 1, then agent 2, and got an error once both were done. In a game with no agents, it played your seat.
 - **Not tested.** Rounds that a model plays, a Special Session, and late rounds.

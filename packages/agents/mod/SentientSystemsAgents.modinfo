@@ -96,6 +96,7 @@
 			<File>UI/SentientSystemsAgents_Connection.lua</File>
 			<File>UI/SentientSystemsAgents_HeldRequests.lua</File>
 			<File>UI/SentientSystemsAgents_PendingLoad.lua</File>
+			<File>UI/SentientSystemsAgents_QueuedMoves.lua</File>
 			<File>UI/SentientSystemsAgents_SaveFolder.lua</File>
 			<File>UI/SentientSystemsAgents_Seats.lua</File>
 			<File>UI/SentientSystemsAgents_TurnEnds.lua</File>
@@ -177,6 +178,7 @@
 		<File>UI/SentientSystemsAgents_Lobby.lua</File>
 		<File>UI/SentientSystemsAgents_Lobby.xml</File>
 		<File>UI/SentientSystemsAgents_PendingLoad.lua</File>
+		<File>UI/SentientSystemsAgents_QueuedMoves.lua</File>
 		<File>UI/SentientSystemsAgents_Quicksave.lua</File>
 		<File>UI/SentientSystemsAgents_Quicksave.xml</File>
 		<File>UI/SentientSystemsAgents_SaveFolder.lua</File>

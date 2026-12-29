@@ -70,8 +70,9 @@ Confirmed on Windows, 2026-12-29, with the mod's rule, in new hosted games with 
 Confirmed on Windows, 2026-12-29, with the mod's rule and simultaneous turns, with your units sent toward hidden water:
 
 - **Your turn stays active.** On turn 6, a settler's route broke as your turn ended. The game made the turn active again, and the mod left it.
-- **An order at the same moment ends it.** On turn 7, a warrior's route broke, and agent 1's order went out right behind your end turn. The mod ended your turn again, so the warrior stood still for that turn.
-- **It never loops.** The game had dropped the broken move, and your turn stayed over after each of the next two orders.
+- **The broken move is gone by then.** At `PlayerTurnActivated`, `GetQueuedDestination` gave `nil` for the unit, which stood short of its destination with both moves left. A unit that was still on its way kept its destination.
+- **An order at the same moment changes nothing.** Agent 1's order went out right behind your end turn on turns 1 to 8. Your turn stayed active on turns 6 and 7, when a route broke, and was ended again on the others.
+- **It never loops.** After your next end turn, the mod ended your turn again for each order.
 
 ### The agents end first
 
