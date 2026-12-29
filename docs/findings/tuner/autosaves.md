@@ -17,7 +17,9 @@ Confirmed on Windows with Civ VI 1.0.12.74, DirectX 11, on 2026-12-27:
 ### The game's own autosaves
 
 - **Their folder is fixed.** `auto` and `auto/prev`, inside `Saves/Single/`, `Saves/Multi/`, and `Saves/Hotseat/`, are text in `CivilizationVI.exe`. No option names a folder. The only options are `AutoSaveFrequency` and `AutoSaveKeepCount`.
-- **A new game drops the autosaves of the game before last.** It moves the files in `auto` to `auto/prev`, and the files that were in `prev` are gone. Loading a save as a hosted game didn't do this, and neither did a new game with the autosave off.
+- **A new game drops the autosaves of the game before last.** It moves the files in `auto` to `auto/prev`, and the files that were in `prev` are gone. The game's list of autosaves shows only `auto`, checked with a save copied to `Saves/Multi/auto/prev/` on 2026-12-28.
+
+  Loading a save as a hosted game didn't move them, and neither did a new game with the autosave off.
 - **The game's autosave can be off.** With `AutoSaveFrequency` at 999999, set in the middle of a game, the game wrote no more autosaves, in a local and in a hosted game.
 - **The options screen calls that value "All".** With **Turns between autosaves** on **All**, `UserOptions.txt` had 999999, and three turns of a hosted game wrote no autosave.
 - **But that changes the player's options.** `Options.SetUserOption` without `Options.SaveOptions()` still reached `UserOptions.txt` after the game was left for the main menu, so it would hold for the player's other games too, unless [the mod puts it back](#a-switch-for-the-mods-games-only).
@@ -33,7 +35,10 @@ Confirmed on Windows with Civ VI 1.0.12.74, DirectX 11, on 2026-12-27:
 - **They load as either kind.** One from the local game loaded as a hosted game, and one from that hosted game loaded as a local game. The three seats were human, the turn style was the same, and the next round ended both times.
 
 - **A load can leave that turn's autosave alone.** The agent players mod skips the turn that `GameConfiguration.IsSavedGame()` and the current turn give as its script loads. After a load of the turn 3 autosave, the file kept its time. Checked on 2026-12-28.
-- **The mod can keep only the newest ones.** With `AutoSaveKeepCount` at 2, the agent players mod left two autosaves of the game after each of turns 3 to 6, and all three of an earlier game. Checked on 2026-12-28.
+- **A mod can't move a save.** The game's `UI` calls for saves only list, date, and delete them, `os.rename` is `nil`, and there is no `io`. Checked on 2026-12-28, in the main menu and the game files.
+- **A folder that doesn't exist lists as empty.** `UI.QuerySaveGameList` returned an ID for it, and the result had no files. Checked on 2026-12-28.
+- **A file's date is a string of 18 digits.** Two dates from `UI.GetSaveGameModificationTimeRaw` compare in order. A date compared with a number raises an error. Checked on 2026-12-28.
+- **The mod can keep only the newest ones.** With `AutoSaveKeepCount` at 2, the agent players mod left two of the files it counted after each of turns 3 to 6. Checked on 2026-12-28.
 
   After a load of a turn 3 save, with turns 5 and 6 on disk, turn 4 was saved and turn 5 was deleted. The file times from `UI.GetSaveGameModificationTimeRaw` set the order.
 - **`Events.SaveComplete` tells the two autosaves apart.** Its location options were `SaveLocationOptions.AUTOSAVE` for the game's and 0 for the mod's. The mod's event came first on turns 2 to 5. Checked on 2026-12-28.
