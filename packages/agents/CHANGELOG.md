@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.10.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/agents-v0.9.0...agents-v0.10.0) (2026-12-29)
+
+
+### Features
+
+* **agents:** load a game from the pause menu ([048c27b](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/048c27b8e3e96ddcf0fae6aebe3a81b6af6a8291))
+
+
+### Bug Fixes
+
+* **agents:** start the next game after a load that failed ([048c27b](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/048c27b8e3e96ddcf0fae6aebe3a81b6af6a8291))
+
 ## [0.9.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/agents-v0.8.0...agents-v0.9.0) (2026-12-29)
 
 
