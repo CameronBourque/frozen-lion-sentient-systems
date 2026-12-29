@@ -24,7 +24,7 @@ A load with no connection has to wait, because the save can only load as a singl
    Only one file picks the kind of game, so the local game step changes one place. Commit: `refactor(agents): share the launch of a hosted game`.
 2. **Handover.** Use the lobby's load screen script for the pause menu's `LoadGameMenu` too, in the mod's games only. There, a load stores the save and exits to the main menu. The main menu entry takes the save, clears it, and loads it after the menu has reset the game's setup.
 
-   Check that a load that fails leaves you at the main menu, and that the next visit to the menu loads nothing. Commit: `refactor(agents): finish a game's load at the main menu`.
+   Check that a load that fails leaves you at the main menu, that the next visit to the menu loads nothing, and that the next game starts. Commit: `refactor(agents): finish a game's load at the main menu`.
 3. **Button.** Add a **Load Game** button of the mod's own to the pause menu's stack, after **Save Game**, in the mod's hosted games only. The menu's scripts stay as they are, so the expansions' changes to it do too.
 
    Leave it out when more than one seat has the `SENTIENT_SYSTEMS_HUMAN` mark, because the game's hotseat has no load either. Agents don't count.

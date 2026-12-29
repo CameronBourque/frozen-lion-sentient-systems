@@ -1,4 +1,4 @@
--- Lobby load screen: docs/design/agents/slot-type/game-modes.md#saves
+-- Load screen: docs/design/agents/slot-type/game-modes.md#saves
 
 include("LoadGameMenu")
 include("SentientSystemsAgents_SaveFolder")
@@ -7,7 +7,7 @@ include("SentientSystemsAgents_AutosaveFolders")
 local GameNetwork = Network
 local ShowGameFiles = OnFileListQueryResults
 
--- The main menu entry picks the kind of game, not the game's screen.
+-- The mod picks the kind of game, not the game's screen.
 local function RequestLoad(file)
 	LuaEvents.SentientSystemsAgents_LoadGame(file)
 end

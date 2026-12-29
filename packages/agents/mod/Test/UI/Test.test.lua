@@ -201,6 +201,9 @@ before_each(function()
 		SentientSystemsAgents_HostGame = Event("SentientSystemsAgents_HostGame"),
 		SentientSystemsAgents_LoadGame = Event("SentientSystemsAgents_LoadGame"),
 		UpdateFiraxisLiveState = Event("UpdateFiraxisLiveState"),
+		GameDebug_AddValue = function() end,
+		GameDebug_GetValues = function() end,
+		GameDebug_Return = Event("GameDebug_Return"),
 	}
 	env.ContextPtr = {
 		LookUpControl = function(_, path)
@@ -270,7 +273,7 @@ describe("the main menu entry", function()
 
 	it("stops listening when the front end closes", function()
 		Game.run(env, "UI/Test.lua")
-		assert.equal(4, CountHandlers())
+		assert.equal(5, CountHandlers())
 
 		shutdown()
 
@@ -283,7 +286,7 @@ describe("the main menu entry", function()
 		Game.run(env, "UI/Test.lua")
 
 		assert.same({ "SentientSystemsAgents found no main menu to add its entry to" }, env.printed)
-		assert.same({}, events.UpdateFiraxisLiveState)
+		assert.equal(1, #events.UpdateFiraxisLiveState)
 		assert.equal(1, #events.SentientSystemsAgents_LoadGame)
 	end)
 end)

@@ -1,5 +1,7 @@
 -- Game starts: docs/design/agents/slot-type/game-modes.md#starts-and-loads
 
+include("SentientSystemsAgents_PendingLoad")
+
 local launching = false
 
 -- A refused host or load opens no session, so nothing launches.
@@ -16,6 +18,20 @@ end
 local function LoadSavedGame(file)
 	Network.LoadGame(file, ServerType.SERVER_TYPE_STEAM)
 	ExpectLaunch()
+
+	-- Or the next game hangs on it: docs/findings/lua/in-game-load.md
+	if not launching then
+		Network.LeaveGame()
+	end
+end
+
+-- The menu resets the setup first: docs/findings/lua/in-game-load.md
+local function FinishPendingLoad()
+	local file = SentientSystems_TakePendingLoad()
+
+	if file then
+		LoadSavedGame(file)
+	end
 end
 
 -- Other hosts and the load screen fire it too, so launch only our own.
@@ -29,11 +45,13 @@ end
 function SentientSystems_ListenForStarts()
 	LuaEvents.SentientSystemsAgents_HostGame.Add(HostNewGame)
 	LuaEvents.SentientSystemsAgents_LoadGame.Add(LoadSavedGame)
+	LuaEvents.UpdateFiraxisLiveState.Add(FinishPendingLoad)
 	Events.FinishedGameplayContentConfigure.Add(LaunchStartedGame)
 end
 
 function SentientSystems_StopListeningForStarts()
 	LuaEvents.SentientSystemsAgents_HostGame.Remove(HostNewGame)
 	LuaEvents.SentientSystemsAgents_LoadGame.Remove(LoadSavedGame)
+	LuaEvents.UpdateFiraxisLiveState.Remove(FinishPendingLoad)
 	Events.FinishedGameplayContentConfigure.Remove(LaunchStartedGame)
 end

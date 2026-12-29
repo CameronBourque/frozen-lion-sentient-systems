@@ -5,6 +5,7 @@ local calls
 local inSession
 local refused
 local handlers
+local cache
 
 local function Event(name)
 	return setmetatable({
@@ -50,6 +51,7 @@ before_each(function()
 	inSession = false
 	refused = false
 	handlers = {}
+	cache = {}
 	env = Game.new()
 	env.ServerType = { SERVER_TYPE_STEAM = "steam" }
 	env.Network = {
@@ -67,11 +69,26 @@ before_each(function()
 		LaunchGame = function()
 			calls[#calls + 1] = { "LaunchGame" }
 		end,
+		LeaveGame = function()
+			calls[#calls + 1] = { "LeaveGame" }
+		end,
 	}
 	env.Events = { FinishedGameplayContentConfigure = Event("configured") }
 	env.LuaEvents = {
 		SentientSystemsAgents_HostGame = Event("host"),
 		SentientSystemsAgents_LoadGame = Event("load"),
+		UpdateFiraxisLiveState = Event("menu shown"),
+		GameDebug_Return = Event("cache read"),
+		-- As in the game's DebugHotloadCache.lua.
+		GameDebug_AddValue = function(name, key, value)
+			cache[name] = cache[name] or {}
+			cache[name][key] = value
+		end,
+		GameDebug_GetValues = function(name)
+			assert.is_truthy(cache[name])
+			env.LuaEvents.GameDebug_Return("another script's", { file = "another file" })
+			env.LuaEvents.GameDebug_Return(name, cache[name])
+		end,
 	}
 	Game.run(env, "UI/SentientSystemsAgents_GameStart.lua")
 	env.SentientSystems_ListenForStarts()
@@ -94,6 +111,13 @@ describe("a game start", function()
 
 		Configure(true)
 		assert.equal(1, CountLaunches())
+	end)
+
+	it("makes the game forget a save that it refused", function()
+		refused = true
+		env.LuaEvents.SentientSystemsAgents_LoadGame({})
+
+		assert.same({ "LeaveGame" }, calls[2])
 	end)
 
 	it("launches only once", function()
@@ -140,6 +164,35 @@ describe("a game start", function()
 			assert.equal(1, CountLaunches())
 		end)
 	end
+
+	describe("handed over by a game", function()
+		local file = { Name = "turn 5" }
+
+		before_each(function()
+			env.SentientSystems_SetPendingLoad(file)
+		end)
+
+		it("loads when the main menu shows, and launches", function()
+			env.LuaEvents.UpdateFiraxisLiveState()
+			Configure(true)
+
+			assert.same({ { "LoadGame", file, "steam" }, { "LaunchGame" } }, calls)
+		end)
+
+		it("loads only once, also when the load is refused", function()
+			refused = true
+			env.LuaEvents.UpdateFiraxisLiveState()
+			env.LuaEvents.UpdateFiraxisLiveState()
+
+			assert.same({ { "LoadGame", file, "steam" }, { "LeaveGame" } }, calls)
+		end)
+	end)
+
+	it("changes nothing when the main menu shows with no save handed over", function()
+		env.LuaEvents.UpdateFiraxisLiveState()
+
+		assert.same({}, calls)
+	end)
 
 	it("stops listening", function()
 		env.SentientSystems_StopListeningForStarts()

@@ -99,7 +99,7 @@ before_each(function()
 	end
 end)
 
-describe("the lobby's load screen", function()
+describe("the mod's load screen", function()
 	it("opens on the mod's folder, with no cloud saves", function()
 		LoadScreen()
 		showHandler()
@@ -133,7 +133,7 @@ describe("the lobby's load screen", function()
 		assert.same({ path = FOLDER, gameAutosaves = false }, listed[#listed])
 	end)
 
-	it("asks the main menu entry to load a save, whatever kind the game asks for", function()
+	it("asks the mod to load a save, whatever kind of game the screen asks for", function()
 		LoadScreen()
 
 		env.Network.LoadGame({ Name = "turn 5" }, "none")

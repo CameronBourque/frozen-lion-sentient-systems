@@ -67,6 +67,7 @@
 			<File>UI/SentientSystemsAgents_AutosaveFolders.lua</File>
 			<File>UI/SentientSystemsAgents_AutosaveSetting.lua</File>
 			<File>UI/SentientSystemsAgents_GameStart.lua</File>
+			<File>UI/SentientSystemsAgents_PendingLoad.lua</File>
 		</ImportFiles>
 	</FrontEndActions>
 	<InGameActions>
@@ -91,12 +92,19 @@
 		<ImportFiles id="SentientSystemsAgents_SharedScripts">
 			<File>UI/SentientSystemsAgents_AutosaveFolders.lua</File>
 			<File>UI/SentientSystemsAgents_AutosaveSetting.lua</File>
+			<File>UI/SentientSystemsAgents_PendingLoad.lua</File>
 			<File>UI/SentientSystemsAgents_SaveFolder.lua</File>
 		</ImportFiles>
 		<ReplaceUIScript id="SentientSystemsAgents_SaveGameMenu" criteria="SentientSystemsAgents_FromLobby">
 			<Properties>
 				<LuaContext>SaveGameMenu</LuaContext>
 				<LuaReplace>UI/SentientSystemsAgents_SaveGameMenu.lua</LuaReplace>
+			</Properties>
+		</ReplaceUIScript>
+		<ReplaceUIScript id="SentientSystemsAgents_LoadGameMenu" criteria="SentientSystemsAgents_FromLobby">
+			<Properties>
+				<LuaContext>LoadGameMenu</LuaContext>
+				<LuaReplace>UI/SentientSystemsAgents_LoadGameMenu.lua</LuaReplace>
 			</Properties>
 		</ReplaceUIScript>
 		<AddUserInterfaces id="SentientSystemsAgents_UserInterfaces">
@@ -124,6 +132,12 @@
 			</Properties>
 			<File>UI/SentientSystemsAgents_Quicksave.xml</File>
 		</AddUserInterfaces>
+		<AddUserInterfaces id="SentientSystemsAgents_InGameLoad" criteria="SentientSystemsAgents_FromLobby">
+			<Properties>
+				<Context>InGame</Context>
+			</Properties>
+			<File>UI/SentientSystemsAgents_InGameLoad.xml</File>
+		</AddUserInterfaces>
 	</InGameActions>
 	<Files>
 		<File>Data/SentientSystemsAgents_Setup.sql</File>
@@ -137,10 +151,13 @@
 		<File>UI/SentientSystemsAgents_AutosaveSwitch.lua</File>
 		<File>UI/SentientSystemsAgents_AutosaveSwitch.xml</File>
 		<File>UI/SentientSystemsAgents_GameStart.lua</File>
+		<File>UI/SentientSystemsAgents_InGameLoad.lua</File>
+		<File>UI/SentientSystemsAgents_InGameLoad.xml</File>
 		<File>UI/SentientSystemsAgents_LoadGameMenu.lua</File>
 		<File>UI/SentientSystemsAgents_LoadGameMenu.xml</File>
 		<File>UI/SentientSystemsAgents_Lobby.lua</File>
 		<File>UI/SentientSystemsAgents_Lobby.xml</File>
+		<File>UI/SentientSystemsAgents_PendingLoad.lua</File>
 		<File>UI/SentientSystemsAgents_Quicksave.lua</File>
 		<File>UI/SentientSystemsAgents_Quicksave.xml</File>
 		<File>UI/SentientSystemsAgents_SaveFolder.lua</File>

@@ -6,7 +6,7 @@ Whether a hosted game can load a save as a hosted game, and how the main menu ca
 
 ## Questions
 
-1. Does the load work from the mod's own code as the main menu opens? The tuner sent it a few seconds later. The menu [resets the game's setup when it shows](front-end/joining-screen.md#what-we-know-now), so a load before that could lose its game mode.
+None open.
 
 ## What we know now
 
@@ -23,11 +23,20 @@ Confirmed on Windows, 2026-12-29, unless a line says otherwise:
 
 - **A table survives the exit.** `DebugHotloadCache` is a state of the game's own that [stays through an exit](state-list.md#state-list-over-a-session). A save's table, stored there with `LuaEvents.GameDebug_AddValue` in game, was whole when the `Test` state read it at the main menu.
 - **The main menu can load it.** With `INTERNET` defaults, `Network.LoadGame` opened a session, and a [launch handler](front-end/own-lobby.md#loading-a-save) started the game.
+- **The mod can load it as the menu opens, with no wait.** A handler for `LuaEvents.UpdateFiraxisLiveState` loaded it. The menu fires that event right after it [resets the game's setup](front-end/joining-screen.md#what-we-know-now). `GAME_READY` came 18 s after the click in the load screen.
+- **The load needs no game mode first.** It worked with the single-player setup that the menu's reset leaves.
 - **The game is as saved.** A quicksave and an autosave each loaded with the map, the three human seats, the marks, and the turn style of the save. The quicksave was from another game than the one that was running.
 - **The autosave played on.** The next round ended, turn 2 began for both agents, and the mod autosaved it.
 - **The autosave setting follows.** It was 1 at the main menu, and 900001 in the loaded game, as [the switch](../tuner/autosaves.md#a-switch-for-the-mods-games-only) sets it.
 - **An entry from the game's file list works as it is.** The autosave's table came from `LuaEvents.FileListQueryResults`, with its 26 required mods.
 - **A read of a missing entry logs an error.** `OnGetValues` in `DebugHotloadCache.lua` calls `UI.DataError` when nothing was stored under the name. From game files.
+
+### A save that can't be opened
+
+- **No session opens.** `Network.IsInSession()` was false right after `Network.LoadGame` with a path that doesn't exist, and the main menu stayed up.
+- **The engine keeps the file for the next game.** The next hosted game stayed on the joining screen for more than 20 s, and didn't launch. `net_connection_debug.log` had `Multiplayer Load Game Failed` with the old file's name.
+- **`Network.LeaveGame()` clears it.** With that call right after the refused load, the next hosted game started as usual.
+- **Set no game mode before the load.** `SetToDefaults(GameModeTypes.INTERNET)` stays after a refused load. The lobby then took the setup for its own, and the next game had `PRIVATE_GAME` false.
 
 ### The pause menu
 
@@ -65,7 +74,8 @@ Confirmed on Windows, 2026-12-29, unless a line says otherwise:
 	```
 
 7. Print the seats, the marks, the turn style, and the autosave setting in game. Repeat steps 5 and 6 with an autosave from `UI.QuerySaveGameList`, then end the round with the chain in [human-seats.md](../tuner/human-seats.md#method).
-8. Delete the saves.
+8. In a hosted game, call `LuaEvents.SentientSystemsAgents_LoadGame` with a table whose `Path` doesn't exist. At the main menu, start a game from the lobby, and read `net_connection_debug.log`. Repeat without the mod's `Network.LeaveGame()`.
+9. Delete the saves.
 
 ## Results
 
@@ -75,6 +85,8 @@ Confirmed on Windows, 2026-12-29, unless a line says otherwise:
 | Quicksave | In game | No | Main menu, nothing loaded |
 | Quicksave | Main menu, handed over | No | Turn 1, seats, marks, and turn style as saved |
 | Autosave | Main menu, handed over | No | Turn 1, seats, marks, and turn style as saved, then turn 2 |
+| Quicksave | Main menu, handed over by the mod's scripts | Yes, by the load screen | Turn 1, city, seats, and marks as saved |
+| No such file | Main menu, handed over by the mod's scripts | No | Main menu, and the next game starts |
 
 The main menu's states answered about 3 s after the exit. `GAME_READY` came about 15 s after each load from there.
 
