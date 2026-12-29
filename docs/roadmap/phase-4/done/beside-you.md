@@ -22,3 +22,23 @@ Where the results live:
 - The rules are in [design/architecture.md](../../../design/architecture.md#held-requests).
 - How an action is held is in [design/core/mod/actions/README.md](../../../design/core/mod/actions/README.md#results), and the held end turn and peace are in [turn.md](../../../design/core/mod/actions/turn.md) and [deals.md](../../../design/core/mod/actions/deals.md#propose-peace).
 - What happens when the requests go out is in [findings/actions/held-requests.md](../../../findings/actions/held-requests.md), and the war operation is in [human-seat-wars.md](../../../findings/actions/diplomacy/human-seat-wars.md#war).
+
+## Agents' turn ends
+
+Pull request: feat(agents): end the agents' turns after yours.
+
+Once you've ended your turn, the agent players mod switches to each agent that has ended its own, sends its held requests and its end turn, and gives your seat back. Core sends no turn signal for a turn that an agent has ended.
+
+The checks ran on Windows on 2026-12-29, in new hosted games of the installed mod, with a script giving the end turns.
+
+- **Turn styles.** Ten rounds with two agents ended in each style, with every seat human at each turn start. In at least half of them, an agent ended after you. In the last 5 dynamic rounds, an agent was at war with you.
+- **Defeat.** A round with an agent defeated as the local player ended in your seat, and the next two rounds went on. The game over screen showed for that agent, which [your-screen.md](../your-screen.md) fixes.
+- **Turns that begin again.** The mod ended each one again, yours and an agent's, in 9 rounds with simultaneous turns.
+- **World Congress.** The first check found that the mod ended the session before anyone could vote. With the fix, you and both agents voted, with simultaneous turns and one at a time.
+- **Not tested.** Late rounds with the installed mod, a Special Session, a session with dynamic turns, and rounds that a model plays.
+
+Where the results live:
+
+- The rules are in [turn-ends.md](../../../design/agents/turn-loop/turn-ends.md), and the turn signal is in [design/architecture.md](../../../design/architecture.md#agents-that-are-done).
+- The rounds are in [findings/tuner/human-seats.md](../../../findings/tuner/human-seats.md#what-we-know-now), and the turns that begin again in [early-turn-end.md](../../../findings/tuner/early-turn-end.md#orders-after-the-end).
+- The session is in [findings/actions/human-seat-choices.md](../../../findings/actions/human-seat-choices.md#votes-in-a-session).

@@ -6,7 +6,7 @@ These games run [one at a time](../../design/agents/slot-type/game-modes.md#turn
 
 ## Tasks
 
-1. **Next person.** Move the local seat to the next person when their turn begins. After the agents' turns end, the mod [switches back](agent-turn-ends.md) to the person it left. If another person's turn is active by then, go to that person instead. Commit: `feat(agents): pass the seat to the next person`.
+1. **Next person.** Move the local seat to the next person when their turn begins. After the agents' turns end, the mod [switches back](../../design/agents/turn-loop/turn-ends.md) to the person it left. If another person's turn is active by then, go to that person instead. Commit: `feat(agents): pass the seat to the next person`.
 2. **Screens.** The Government screen and the leader screen [keep the last player](../../findings/lua/computer-slots/second-person.md#what-we-know-now) after a switch. Refresh both on `Events.LocalPlayerChanged`. Commit: `fix(agents): show each person their own government`.
 3. **Game.** Play 10 turns by hand in two seats, beside an agent. Try a deal between the two people, a load during the second person's turn, and the defeat of one person. Commit: `docs: play two seats by hand`.
 
