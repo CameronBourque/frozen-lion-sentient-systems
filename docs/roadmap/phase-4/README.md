@@ -67,7 +67,7 @@ The `#` column sets the order, and a step's file has no number. A step is one pu
 | 37 | Turn styles | Simultaneous, dynamic, and one at a time, picked in the lobby | `feat(agents): choose the turn style in the lobby` | Done. See [game-mode.md](done/game-mode.md#turn-styles) |
 | 38 | Saves in the lobby | A folder for the mod's saves, and a load from the lobby | `feat(agents): save and load games from the lobby` | Done. See [game-mode.md](done/game-mode.md#saves-in-the-lobby) |
 | 39 | Autosaves | The mod's own autosaves, and the game's turned off in the mod's games only | `feat(agents): autosave the mod's games` | Done. See [game-mode.md](done/game-mode.md#autosaves) |
-| 40 | [Load in the pause menu](pause-menu-load.md) | A load from inside one of the mod's games, with no trip through the lobby | `feat(agents): load a game from the pause menu` | |
+| 40 | Load in the pause menu | A load from inside one of the mod's games, with no trip through the lobby | `feat(agents): load a game from the pause menu` | Done. See [game-mode.md](done/game-mode.md#load-in-the-pause-menu) |
 | 41 | [Held requests](held-requests.md) | An end turn, a war, a peace, or a concert kept until the switch to its agent | `feat: hold an agent's requests until its switch` | |
 | 42 | [Agents' turn ends](agent-turn-ends.md) | The switch to each agent after your turn, and rounds that go on when a turn begins again | `feat(agents): end the agents' turns after yours` | |
 | 43 | [Agent orders beside you](agent-orders.md) | Your ended turn stays ended while agents act, and an MCP client never plays your seat | `feat: let agents act beside you` | |
@@ -108,7 +108,7 @@ These steps depend on others:
 - Choosing the game mode needs every test before it, and planning the build steps needs the game mode. Every build step after them follows their choices.
 - The steps from the tools for a second mod to the player list go in order, because each one needs the one before it.
 - The game settings in the lobby need the hosted game. No other step needs them, so they can run beside any later step.
-- The turn styles and the saves in the lobby need the **Agent** option, because both depend on which seats are people. The autosaves need the saves in the lobby, and the load in the pause menu needs both. No later step needs that load, so it can run beside them.
+- The turn styles and the saves in the lobby need the **Agent** option, because both depend on which seats are people. The autosaves need the saves in the lobby, and the load in the pause menu needs both. The local game needs that load, and no step before it does.
 - The single-player agent needs only the player list. The held requests and the agent orders come after it, because both depend on which seats are agents.
 - The held requests need the player list, and the agents' turn ends need the held requests and the turn styles. The agent orders and two agents in one game follow in that order.
 - The agent visibility needs only the player list, so it can run beside the steps before it.

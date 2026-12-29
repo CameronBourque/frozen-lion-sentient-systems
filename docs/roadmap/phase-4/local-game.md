@@ -10,11 +10,20 @@ What differs from a [hosted game](done/agent-players-mod.md#hosted-game) is in [
 
    Keep **Start Game** on with no connection, in place of the [gray button](done/agent-players-mod.md#hosted-game). Commit: `feat(agents): start a local game when hosting fails`.
 2. **Seats.** After each start and load, [make the marked seats human](../../findings/tuner/local-human-seats.md#method). Check that `AGENT_TURN` prints for each agent on the first turn, and that the native AI gives no order first. Commit: `feat(agents): give agents human seats in a local game`.
-3. **Missing hooks.** Add the check in the lobby and the message in game that [dll.md](../../design/agents/dll.md#when-the-hooks-arent-on) describes, with a Lua test for each row of its table. Commit: `feat(agents): say why a local game can't run`.
+3. **Load in the pause menu.** Turn on the mod's **Load Game** in a hosted game with no connection, which the [pause menu step](done/game-mode.md#load-in-the-pause-menu) leaves gray. The main menu then loads the save as a local game.
+
+   In a local game, the game shows its own **Load Game**, so leave out the mod's. It opens the same load screen, which hands the save to the main menu too.
+
+   With several people, take the game's button out of the menu, and turn off the quickload key. With one person, check that key. Commit: `feat(agents): load a game offline from the pause menu`.
+4. **Missing hooks.** Add the check in the lobby and the message in game that [dll.md](../../design/agents/dll.md#when-the-hooks-arent-on) describes, with a Lua test for each row of its table. Commit: `feat(agents): say why a local game can't run`.
 
 ## Done when
 
-With Steam in offline mode, **Start** and **Load** bring you into a game with two agents in human seats, in each turn style. A save of a hosted game goes on as a local game, and back. With another mod's DLL in the row, the message names that mod.
+With Steam in offline mode, **Start** and **Load** bring you into a game with two agents in human seats, in each turn style. A save of a hosted game goes on as a local game, and back.
+
+**Load Game** in the pause menu works offline, from a local game and from a hosted game whose connection dropped.
+
+With another mod's DLL in the row, the message names that mod.
 
 ## Record
 

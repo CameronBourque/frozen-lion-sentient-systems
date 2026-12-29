@@ -35,7 +35,6 @@ before_each(function()
 	env.SaveTypes = { SINGLE_PLAYER = "single" }
 	env.SaveLocationOptions = { NO_OPTIONS = 0, NORMAL = 1 }
 	env.SaveFileTypes = { GAME_STATE = "state" }
-	env.ServerType = { SERVER_TYPE_STEAM = "steam", SERVER_TYPE_NONE = "none" }
 	env.UI = {
 		GetSaveLocationPath = function()
 			return savePath
@@ -52,18 +51,13 @@ before_each(function()
 		end,
 	}
 	env.Network = {
-		LoadGame = function(file, serverType)
-			calls[#calls + 1] = { "LoadGame", file.Name, serverType }
-
-			return true
-		end,
 		LeaveGame = function()
 			return "the game's"
 		end,
 	}
 	env.LuaEvents = {
-		SentientSystemsAgents_LoadedGame = function()
-			calls[#calls + 1] = { "LoadedGame" }
+		SentientSystemsAgents_LoadGame = function(file)
+			calls[#calls + 1] = { "SentientSystemsAgents_LoadGame", file.Name }
 		end,
 	}
 	env.Controls = {
@@ -105,7 +99,7 @@ before_each(function()
 	end
 end)
 
-describe("the lobby's load screen", function()
+describe("the mod's load screen", function()
 	it("opens on the mod's folder, with no cloud saves", function()
 		LoadScreen()
 		showHandler()
@@ -139,11 +133,11 @@ describe("the lobby's load screen", function()
 		assert.same({ path = FOLDER, gameAutosaves = false }, listed[#listed])
 	end)
 
-	it("loads a save as a hosted game, and then tells the lobby", function()
+	it("asks the mod to load a save, whatever kind of game the screen asks for", function()
 		LoadScreen()
 
-		assert.is_true(env.Network.LoadGame({ Name = "turn 5" }, "none"))
-		assert.same({ { "LoadGame", "turn 5", "steam" }, { "LoadedGame" } }, calls)
+		env.Network.LoadGame({ Name = "turn 5" }, "none")
+		assert.same({ { "SentientSystemsAgents_LoadGame", "turn 5" } }, calls)
 	end)
 
 	it("keeps the game's other network calls", function()

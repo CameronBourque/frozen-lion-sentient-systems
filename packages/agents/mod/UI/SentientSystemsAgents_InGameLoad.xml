@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Context Name="SentientSystemsAgents_InGameLoad">
+	<Instance Name="LoadGameEntry">
+		<GridButton ID="Button" Anchor="C,T" Style="PauseMenuButton" Size="250,36" String="{LOC_GAME_MENU_LOAD:upper}"/>
+	</Instance>
+</Context>

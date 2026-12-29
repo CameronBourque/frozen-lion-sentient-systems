@@ -116,6 +116,16 @@ local function AddCall(name)
 	end
 end
 
+-- The main menu entry hosts the game when the lobby asks.
+local function AddMenuEntry()
+	luaEvents.SentientSystemsAgents_HostGame = {
+		function()
+			calls[#calls + 1] = { "HostGame" }
+			inSession = not refused
+		end,
+	}
+end
+
 local function CountCalls(name)
 	local count = 0
 
@@ -186,7 +196,6 @@ end
 
 local function AddGameSetup()
 	env.GameModeTypes = { INTERNET = "internet" }
-	env.ServerType = { SERVER_TYPE_STEAM = "steam" }
 	env.SlotStatus = { SS_TAKEN = "taken", SS_COMPUTER = "computer" }
 	env.GameConfiguration = {
 		SetToDefaults = function(newMode)
@@ -427,11 +436,6 @@ before_each(function()
 		IsInSession = function()
 			return inSession
 		end,
-		HostGame = function(serverType)
-			calls[#calls + 1] = { "HostGame", serverType }
-			inSession = not refused
-		end,
-		LaunchGame = AddCall("LaunchGame"),
 		BroadcastGameConfig = AddCall("BroadcastGameConfig"),
 	}
 	env.SystemUpdateUI = { ScreenResize = "resize" }
@@ -439,7 +443,6 @@ before_each(function()
 		SystemUpdateUI = Event("system update"),
 		SteamServersConnected = Event("connected"),
 		SteamServersDisconnected = Event("disconnected"),
-		FinishedGameplayContentConfigure = Event("configured"),
 	}
 	AddGameSetup()
 	ResetConfiguration("single player")
@@ -563,6 +566,7 @@ describe("the lobby's setup", function()
 	end)
 
 	it("isn't touched when the lobby shows again during a launch", function()
+		AddMenuEntry()
 		onShow()
 		env.Controls.StartButton.callbacks.click()
 		calls = {}
@@ -1108,6 +1112,7 @@ describe("starting a game", function()
 	end
 
 	before_each(function()
+		AddMenuEntry()
 		onShow()
 		calls = {}
 	end)
@@ -1117,7 +1122,7 @@ describe("starting a game", function()
 		calls = {}
 		ClickStart()
 
-		assert.same({ { "HostGame", "steam" } }, calls)
+		assert.same({ { "HostGame" } }, calls)
 		assert.equal("taken", players[1].status)
 		assert.same({}, closed)
 	end)
@@ -1136,7 +1141,7 @@ describe("starting a game", function()
 
 			popup.confirm()
 
-			assert.same({ { "HostGame", "steam" } }, calls)
+			assert.same({ { "HostGame" } }, calls)
 		end)
 
 		it("goes back to the lobby with Esc", function()
@@ -1176,7 +1181,7 @@ describe("starting a game", function()
 
 			popup.confirm()
 
-			assert.same({ { "HostGame", "steam" } }, calls)
+			assert.same({ { "HostGame" } }, calls)
 		end)
 
 		it("counts every leader when you left none out", function()
@@ -1211,39 +1216,6 @@ describe("starting a game", function()
 		assert.equal(1, CountCalls("HostGame"))
 	end)
 
-	it("launches once, when the game is configured", function()
-		ClickStart()
-		assert.equal(0, CountCalls("LaunchGame"))
-
-		events.configured({ Success = true })
-		events.configured({ Success = true })
-
-		assert.equal(1, CountCalls("LaunchGame"))
-	end)
-
-	it("launches after the joining screen hid the lobby", function()
-		ClickStart()
-		onHide()
-		events.configured({ Success = true })
-
-		assert.equal(1, CountCalls("LaunchGame"))
-	end)
-
-	it("doesn't launch when the configuration failed", function()
-		ClickStart()
-		events.configured({ Success = false })
-
-		assert.equal(0, CountCalls("LaunchGame"))
-	end)
-
-	it("doesn't launch after the session ended", function()
-		ClickStart()
-		inSession = false
-		events.configured({ Success = true })
-
-		assert.equal(0, CountCalls("LaunchGame"))
-	end)
-
 	it("hosts only once for a double click", function()
 		ClickStart()
 		ClickStart()
@@ -1251,26 +1223,12 @@ describe("starting a game", function()
 		assert.equal(1, CountCalls("HostGame"))
 	end)
 
-	it("doesn't launch a game that the lobby didn't start", function()
-		inSession = true
-		events.configured({ Success = true })
-
-		assert.same({}, calls)
-	end)
-
-	it("doesn't launch another game after a refused host, and can start again", function()
+	it("can start again after a refused host", function()
 		refused = true
 		ClickStart()
-		inSession = true
-		events.configured({ Success = true })
-		assert.equal(0, CountCalls("LaunchGame"))
-
-		refused = false
-		inSession = false
 		ClickStart()
-		events.configured({ Success = true })
 
-		assert.equal(1, CountCalls("LaunchGame"))
+		assert.equal(2, CountCalls("HostGame"))
 	end)
 end)
 
@@ -1293,23 +1251,6 @@ describe("loading a game", function()
 	it("doesn't open it while a game launches", function()
 		inSession = true
 		env.Controls.LoadButton.callbacks.click()
-
-		assert.same({}, calls)
-	end)
-
-	it("launches the loaded game once", function()
-		inSession = true
-		env.LuaEvents.SentientSystemsAgents_LoadedGame()
-		events.configured({ Success = true })
-		events.configured({ Success = true })
-
-		assert.same({ { "LaunchGame" } }, calls)
-	end)
-
-	it("doesn't launch another game after a refused load", function()
-		env.LuaEvents.SentientSystemsAgents_LoadedGame()
-		inSession = true
-		events.configured({ Success = true })
 
 		assert.same({}, calls)
 	end)
