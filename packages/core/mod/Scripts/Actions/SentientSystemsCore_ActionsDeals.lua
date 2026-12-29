@@ -273,6 +273,10 @@ local function ProposePeace(playerID, otherPlayerID)
 		return nil
 	end
 
+	if SentientSystems_HoldRequest("ProposePeace", playerID, otherPlayerID) then
+		return nil, { held = true }
+	end
+
 	SetPeaceDeal(playerID, otherPlayerID)
 	DiplomacyManager.RequestSession(playerID, otherPlayerID, "MAKE_DEAL")
 	DealManager.SendWorkingDeal(DealProposalAction.PROPOSED, playerID, otherPlayerID)
@@ -280,6 +284,8 @@ local function ProposePeace(playerID, otherPlayerID)
 
 	return nil
 end
+
+SentientSystems_AddHeldAction("ProposePeace", ProposePeace)
 
 function SentientSystems_ProposePeace(playerID, otherPlayerID)
 	return SentientSystems_RunAction("ProposePeace", ProposePeace, playerID, otherPlayerID)

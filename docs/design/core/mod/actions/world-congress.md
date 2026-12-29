@@ -14,7 +14,9 @@ The screen's **Accept** sends one `WORLD_CONGRESS_RESOLUTION_VOTE` for each reso
 
 The submit alone clears the session blocker, but no player acts after voting. Without the end turn, the agent's end turn action would refuse, since it had already ended that turn number before the session. See [congress-popups.md](../../../../findings/actions/congress-popups.md).
 
-The action ends the turn through `SentientSystems_RequestEndTurn`, so the [end turn action](turn.md#end-the-turn) refuses a call after the vote. It also keeps the turn of each player's last vote, and refuses that player's second vote in the turn.
+The action ends the turn through `SentientSystems_RequestEndTurn`, so the [end turn action](turn.md#end-the-turn) refuses a call after the vote. For an agent that isn't the local player, the votes go out at once and only the end turn is [held](../../../architecture.md#held-requests), so the result has no `held`.
+
+It also keeps the turn of each player's last vote, and refuses that player's second vote in the turn.
 
 The session can still show before the turn changes, and a second submit breaks the votes and the Favor they cost.
 

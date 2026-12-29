@@ -44,6 +44,8 @@ On the bridge, the `declare_war` spec in `src/actions/diplomacy.ts` declares the
 
 `SentientSystems_ProposePeace(playerID, otherPlayerID)` in the same file proposes peace. See [proposing peace](../../../../findings/actions/diplomacy/war-and-peace.md#proposing-peace).
 
+For an agent that isn't the local player, peace with a major civ is a [held request](../../../architecture.md#held-requests), and the steps below run after the switch.
+
 For a major civ, it sets the outgoing deal to the leader screen's peace item, asks for a `MAKE_DEAL` session, proposes the deal, and closes the session.
 
 Validating the deal adds what the game puts in a peace, such as an occupied city ceded to the player. For a city-state, it sends the `DIPLOMACY_MAKE_PEACE` player operation.

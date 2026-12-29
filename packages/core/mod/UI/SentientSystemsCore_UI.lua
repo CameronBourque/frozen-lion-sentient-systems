@@ -37,7 +37,7 @@ function SentientSystems_GetVersion()
 end
 
 -- New on each load, so no old list stays: docs/design/architecture.md
-ExposedMembers.SentientSystems = {}
+ExposedMembers.SentientSystems = { sendHeldRequest = SentientSystems_SendHeldRequest }
 
 -- Off on each load: docs/design/architecture.md#seat-claim
 local isSeatClaimed = false

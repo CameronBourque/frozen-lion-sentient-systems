@@ -31,13 +31,19 @@ local function AnswerSessionsFirst(name, action)
 end
 
 -- A Lua error comes back as a failure with the error's first line.
-function SentientSystems_RunAction(name, action, ...)
-	local playerID = ...
+function SentientSystems_TryAction(name, action, ...)
 	local ok, reason, fields = pcall(AnswerSessionsFirst(name, action), ...)
 
 	if not ok then
-		reason = name .. " failed: " .. tostring(reason):match("[^\n]*")
+		return name .. " failed: " .. tostring(reason):match("[^\n]*")
 	end
+
+	return reason, fields
+end
+
+function SentientSystems_RunAction(name, action, ...)
+	local playerID = ...
+	local reason, fields = SentientSystems_TryAction(name, action, ...)
 
 	if reason == nil then
 		local result = { ok = true }
@@ -46,7 +52,7 @@ function SentientSystems_RunAction(name, action, ...)
 			result[key] = value
 		end
 
-		if result.watch == nil and not UNWATCHED_ACTIONS[name] then
+		if result.watch == nil and not result.held and not UNWATCHED_ACTIONS[name] then
 			result.watch = SentientSystems_WatchPlayer(playerID)
 		end
 
@@ -144,6 +150,7 @@ function SentientSystems_ListTiles(tiles)
 end
 
 SentientSystems_Include("SentientSystemsCore_ActionsWatches")
+SentientSystems_Include("SentientSystemsCore_ActionsHeld")
 SentientSystems_Include("SentientSystemsCore_ActionsUnits")
 SentientSystems_Include("SentientSystemsCore_ActionsWmds")
 SentientSystems_Include("SentientSystemsCore_ActionsCities")

@@ -28,7 +28,9 @@ It does so for a person's turn too, because a run can stop before the game cance
 
 Its reasons, in order, name a turn already ended, an open session, then the blockers, each with the choice that resolves it, and the IDs of the units that need orders.
 
-Phase 4 makes the end turn a [held request](../../../architecture.md#held-requests) for an agent that isn't the local player. `SentientSystems_RequestEndTurn` passes it on, so the end turn after a vote is held too.
+The end turn is a [held request](../../../architecture.md#held-requests) for an agent that isn't the local player. `SentientSystems_RequestEndTurn` holds it and returns true, so the end turn after a vote is held too.
+
+A held end turn counts as the player's request for the turn, so a second call fails. After the switch it goes out with no checks.
 
 On the bridge, the `endTurn` spec in `src/actions/turn.ts` declares the tool and its call, and the turn loop runs it for a forced end.
 

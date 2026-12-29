@@ -137,6 +137,19 @@ describe("SentientSystems_VoteInCongress", function()
 		assert.equal(Failed("You already voted and ended turn 1. Wait for your next turn."), env.SentientSystems_VoteInCongress(1, {}))
 	end)
 
+	it("sends the votes at once and holds the end turn for an agent that isn't the local player", function()
+		local env = Load()
+		local held = {}
+
+		env.ExposedMembers.SentientSystems.holdRequest = function(...)
+			held[#held + 1] = { ... }
+		end
+
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_VoteInCongress(1, {})))
+		assert.same({ { "EndTurn", 1 } }, held)
+		assert.same({ { player = 1, operation = env.PlayerOperations.WORLD_CONGRESS_SUBMIT_TURN, parameters = {} } }, env.requests)
+	end)
+
 	it("votes in a session that reopened a turn the player already ended", function()
 		local env = Load()
 

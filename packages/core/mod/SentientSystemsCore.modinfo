@@ -44,6 +44,7 @@
 			<File>Scripts/SentientSystemsCore_CivilopediaBrowse.lua</File>
 			<File>Scripts/Actions/SentientSystemsCore_Actions.lua</File>
 			<File>Scripts/Actions/SentientSystemsCore_ActionsWatches.lua</File>
+			<File>Scripts/Actions/SentientSystemsCore_ActionsHeld.lua</File>
 			<File>Scripts/Actions/SentientSystemsCore_ActionsUnits.lua</File>
 			<File>Scripts/Actions/SentientSystemsCore_ActionsUnitStances.lua</File>
 			<File>Scripts/Actions/SentientSystemsCore_ActionsUnitTiles.lua</File>
@@ -160,6 +161,7 @@
 		<File>Scripts/SentientSystemsCore_CivilopediaBrowse.lua</File>
 		<File>Scripts/Actions/SentientSystemsCore_Actions.lua</File>
 		<File>Scripts/Actions/SentientSystemsCore_ActionsWatches.lua</File>
+		<File>Scripts/Actions/SentientSystemsCore_ActionsHeld.lua</File>
 		<File>Scripts/Actions/SentientSystemsCore_ActionsUnits.lua</File>
 		<File>Scripts/Actions/SentientSystemsCore_ActionsUnitStances.lua</File>
 		<File>Scripts/Actions/SentientSystemsCore_ActionsUnitTiles.lua</File>

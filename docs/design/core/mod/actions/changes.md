@@ -55,7 +55,7 @@ A watch whose event isn't confirmed has no `event`, and no handler ends it. The 
 
 An action that worked without returning a watch gets one on its player, with no event, from `SentientSystems_RunAction`. Its changes hold only the blockers.
 
-Every action's first argument is its player ID, so `RunAction` reads it there. `end_turn` opens no watch, and its tool returns "The game took the request."
+Every action's first argument is its player ID, so `RunAction` reads it there. `end_turn` opens no watch, and its tool returns "The game took the request." A held request opens none either.
 
 ### Watches by action
 

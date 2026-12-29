@@ -308,6 +308,7 @@ describe("the player list", function()
 		Helpers.Fire(env.Events, "PlayerTurnActivated", 0, true)
 
 		assert.is_nil(env.ExposedMembers.SentientSystems.agentPlayers)
+		assert.equal(env.SentientSystems_SendHeldRequest, env.ExposedMembers.SentientSystems.sendHeldRequest)
 		assert.same({}, env.printed)
 	end)
 end)
