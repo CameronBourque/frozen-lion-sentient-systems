@@ -7,7 +7,7 @@ Civ VI runs Lua in separate states. Gameplay scripts and UI scripts have differe
 ## Questions
 
 1. Besides `ExposedMembers`, can a UI state and a gameplay state share data through `LuaEvents` or properties?
-2. Does `ContextPtr:SetUpdate` run a function on each frame in a mod's UI script that shows nothing? The agent players mod needs it for [an end turn that fires no event](../../roadmap/phase-4/agent-turn-ends.md#tasks).
+2. Does `ContextPtr:SetUpdate` run a function on each frame once a mod's context is shown with nothing in it? In `SentientSystemsAgents_UI`, which was hidden, it ran 0 times in 4 s on 2026-12-29. The agent players mod needs it for [an end turn that fires no event](../../roadmap/phase-4/agent-turn-ends.md#tasks).
 
 ## What we know now
 
