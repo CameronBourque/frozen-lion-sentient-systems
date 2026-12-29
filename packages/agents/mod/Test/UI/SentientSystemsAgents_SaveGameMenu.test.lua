@@ -8,6 +8,7 @@ local saved
 local showHandler
 local savePath
 local cloudDisabled
+local shown
 
 local function LoadScreen()
 	Game.run(env, "UI/SentientSystemsAgents_SaveGameMenu.lua")
@@ -22,6 +23,7 @@ before_each(function()
 	showHandler = nil
 	savePath = "C:/My Games/Saves/Single"
 	cloudDisabled = false
+	shown = {}
 
 	env = Game.new()
 	env.SaveLocations = { LOCAL_STORAGE = "local" }
@@ -66,6 +68,10 @@ before_each(function()
 	function env.InitializeDirectoryBrowsing()
 		env.g_CurrentDirectoryPath = ""
 	end
+
+	function env.OnFileListQueryResults(files, id)
+		shown[#shown + 1] = { files = files, id = id }
+	end
 end)
 
 describe("the save screen", function()
@@ -104,6 +110,15 @@ describe("the save screen", function()
 		showHandler()
 
 		assert.is_true(cloudDisabled)
+	end)
+
+	it("shows only the list that it asked for", function()
+		LoadScreen()
+		env.g_LastFileQueryRequestID = 4
+		env.OnFileListQueryResults({ "an autosave" }, 5)
+		env.OnFileListQueryResults({ "a save" }, 4)
+
+		assert.same({ { files = { "a save" }, id = 4 } }, shown)
 	end)
 
 	it("finds the folder when the path ends in a slash", function()

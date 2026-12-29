@@ -33,6 +33,10 @@ Confirmed on Windows with Civ VI 1.0.12.74, DirectX 11, on 2026-12-27:
 - **They load as either kind.** One from the local game loaded as a hosted game, and one from that hosted game loaded as a local game. The three seats were human, the turn style was the same, and the next round ended both times.
 
 - **A load can leave that turn's autosave alone.** The agent players mod skips the turn that `GameConfiguration.IsSavedGame()` and the current turn give as its script loads. After a load of the turn 3 autosave, the file kept its time. Checked on 2026-12-28.
+- **The mod can keep only the newest ones.** With `AutoSaveKeepCount` at 2, the agent players mod left two autosaves of the game after each of turns 3 to 6, and all three of an earlier game. Checked on 2026-12-28.
+
+  After a load of a turn 3 save, with turns 5 and 6 on disk, turn 4 was saved and turn 5 was deleted. The file times from `UI.GetSaveGameModificationTimeRaw` set the order.
+- **`Events.SaveComplete` tells the two autosaves apart.** Its location options were `SaveLocationOptions.AUTOSAVE` for the game's and 0 for the mod's. The mod's event came first on turns 2 to 5. Checked on 2026-12-28.
 - **Two games use the same names.** With only the turn in the name, a second game wrote over the first game's files.
 
 ### A switch for the mod's games only

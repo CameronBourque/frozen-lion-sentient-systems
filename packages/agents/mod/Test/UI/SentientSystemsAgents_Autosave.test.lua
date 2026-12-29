@@ -9,9 +9,25 @@ local turn
 local frequency
 local isLoaded
 local beginTurn
+local completeSave
+local answerList
+local keepCount
+local queries
+local closed
+local deleted
+
+local FOLDER = "C:/My Games/Saves/Sentient Systems/Local/auto"
+local AUTOSAVE = 4
 
 local function LoadScript()
 	Game.run(env, "UI/SentientSystemsAgents_Autosave.lua")
+end
+
+local function AnswerWith(files, id)
+	LoadScript()
+	beginTurn(0, true)
+	completeSave(0, "single", 0, 0)
+	answerList(files, id or 1)
 end
 
 setup(function()
@@ -25,14 +41,35 @@ before_each(function()
 	frequency = 1
 	isLoaded = false
 	beginTurn = nil
+	completeSave = nil
+	answerList = nil
+	keepCount = 2
+	queries = {}
+	closed = {}
+	deleted = {}
 
 	env = Game.new()
 	env.SaveLocations = { LOCAL_STORAGE = "local" }
 	env.SaveTypes = { SINGLE_PLAYER = "single" }
-	env.SaveLocationOptions = { NO_OPTIONS = 0 }
+	env.SaveLocationOptions = { NO_OPTIONS = 0, NORMAL = 1, AUTOSAVE = AUTOSAVE }
+	env.SaveFileTypes = { GAME_STATE = "state" }
 	env.UI = {
 		GetSaveLocationPath = function()
 			return savePath
+		end,
+		QuerySaveGameList = function(...)
+			queries[#queries + 1] = { ... }
+
+			return #queries
+		end,
+		CloseFileListQuery = function(id)
+			closed[#closed + 1] = id
+		end,
+		GetSaveGameModificationTimeRaw = function(file)
+			return file.time
+		end,
+		DeleteSavedGame = function(file)
+			deleted[#deleted + 1] = file.Name
 		end,
 	}
 	env.Network = {
@@ -57,13 +94,25 @@ before_each(function()
 	}
 	env.Options = {
 		GetUserOption = function(group, option)
-			return group == "Gameplay" and option == "AutoSaveFrequency" and frequency or nil
+			return group == "Gameplay" and ({ AutoSaveFrequency = frequency, AutoSaveKeepCount = keepCount })[option] or nil
 		end,
 	}
 	env.Events = {
 		PlayerTurnActivated = {
 			Add = function(handler)
 				beginTurn = handler
+			end,
+		},
+		SaveComplete = {
+			Add = function(handler)
+				completeSave = handler
+			end,
+		},
+	}
+	env.LuaEvents = {
+		FileListQueryResults = {
+			Add = function(handler)
+				answerList = handler
 			end,
 		},
 	}
@@ -149,6 +198,84 @@ describe("an autosave", function()
 		beginTurn(0, true)
 
 		assert.same({ "[SENTIENTSYSTEMS] ERROR AutosaveTurn disk full" }, env.printed)
+	end)
+end)
+
+describe("the old autosaves", function()
+	it("are listed from the mod's folder once an autosave is written", function()
+		LoadScript()
+		beginTurn(0, true)
+		assert.same({}, queries)
+
+		completeSave(0, "single", 0, 0)
+		completeSave(0, "single", 0, 0)
+
+		assert.same({ { "local", "single", 1, "state", FOLDER } }, queries)
+	end)
+
+	it("aren't listed after any other save", function()
+		LoadScript()
+		completeSave(0, "single", 0, 0)
+		beginTurn(0, true)
+		completeSave(0, "multi", AUTOSAVE, 0)
+
+		assert.same({}, queries)
+	end)
+
+	it("aren't listed when the autosave is refused", function()
+		env.Network.SaveGame = function()
+			return false
+		end
+		LoadScript()
+		beginTurn(0, true)
+		completeSave(0, "single", 0, 0)
+
+		assert.same({}, queries)
+	end)
+
+	it("are deleted past the player's count, the oldest by date and not by turn", function()
+		AnswerWith({
+			{ Name = "AutoSave_1234_0099.Civ6Save", time = 1 },
+			{ Name = "AutoSave_1234_0007.Civ6Save", time = 4 },
+			{ Name = "AutoSave_1234_0100.Civ6Save", time = 2 },
+			{ Name = "AutoSave_1234_0006.Civ6Save", time = 3 },
+		})
+
+		assert.same({ "AutoSave_1234_0100.Civ6Save", "AutoSave_1234_0099.Civ6Save" }, deleted)
+		assert.same({ 1 }, closed)
+	end)
+
+	it("stay when they are another game's", function()
+		keepCount = 1
+		AnswerWith({
+			{ Name = "AutoSave_1234_0007.Civ6Save", time = 9 },
+			{ Name = "AutoSave_12345_0003.Civ6Save", time = 1 },
+			{ Name = "AutoSave_99_0002.Civ6Save", time = 2 },
+			{ Name = "my AutoSave_1234_0001.Civ6Save", time = 3 },
+		})
+
+		assert.same({}, deleted)
+	end)
+
+	it("stay when the player keeps them all", function()
+		keepCount = 999999
+		AnswerWith({
+			{ Name = "AutoSave_1234_0001.Civ6Save", time = 1 },
+			{ Name = "AutoSave_1234_0002.Civ6Save", time = 2 },
+		})
+
+		assert.same({}, deleted)
+	end)
+
+	it("aren't deleted from a list that another script asked for", function()
+		keepCount = 1
+		AnswerWith({
+			{ Name = "AutoSave_1234_0001.Civ6Save", time = 1 },
+			{ Name = "AutoSave_1234_0002.Civ6Save", time = 2 },
+		}, 8)
+
+		assert.same({}, deleted)
+		assert.same({}, closed)
 	end)
 end)
 
