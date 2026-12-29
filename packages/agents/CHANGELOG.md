@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.9.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/agents-v0.8.0...agents-v0.9.0) (2026-12-29)
+
+
+### Features
+
+* **agents:** autosave the mod's games ([417d034](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/417d034435a49f72b1a3dffa978a4da38627efe2))
+* **agents:** delete a game's oldest autosaves ([417d034](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/417d034435a49f72b1a3dffa978a4da38627efe2))
+* **agents:** list the autosaves in the lobby ([417d034](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/417d034435a49f72b1a3dffa978a4da38627efe2))
+* **agents:** turn off the game's autosave in the mod's games ([417d034](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/417d034435a49f72b1a3dffa978a4da38627efe2))
+
+
+### Bug Fixes
+
+* **agents:** keep the last game's autosaves as Civ VI does ([417d034](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/417d034435a49f72b1a3dffa978a4da38627efe2))
+
 ## [0.8.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/agents-v0.7.0...agents-v0.8.0) (2026-12-29)
 
 
