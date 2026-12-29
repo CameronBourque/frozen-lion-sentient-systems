@@ -63,7 +63,10 @@ A game with no value keeps its own turns, so an ordinary game doesn't change.
 - **The Cloud box is off in both screens.** A save to the cloud goes to no folder, so the lobby wouldn't list it. The load screen has no **Autosaves** box, because it lists the game's own.
 - **Only the mod's games change.** A game with a [turn style](#turn-styles) gets the changed save screen each time it loads, and an ordinary game gets the game's. No option of the player's changes, so a crash leaves nothing to put back.
 - **A quicksave is written twice.** The game writes its own, and the agent players mod then saves `quicksave` in the mod's folder. A new quicksave writes over the last one, as in the game. The load screen leaves out the game's, because it can be from an ordinary game.
-- **The agent players mod writes the autosaves.** In the mod's games, it turns the game's autosave off and saves to `auto` in that folder at the start of each turn. Each game needs names of its own, or a second game writes over the first.
+- **The agent players mod writes the autosaves.** In the mod's games, it saves to `auto` in that folder when your turn begins, as often as the player's `AutoSaveFrequency` says.
+- **A turn is autosaved once.** A turn that [begins again](../../../findings/actions/end-turn.md) isn't saved again. Neither is the turn that you load a save on, because that save can be from the middle of the turn.
+- **An autosave's name has the game random seed and the turn,** such as `AutoSave_1234_0007`, so a second game doesn't write over the first. Two games with the same seed do share names.
+- **The game's own autosave goes off in the mod's games.** The [autosaves step](../../../roadmap/phase-4/autosaves.md) builds this. Until then, the game writes its own too.
 - **Other games keep their autosaves.** The agent players mod [puts the player's setting back](../../../findings/tuner/autosaves.md#a-switch-for-the-mods-games-only) on every way out of its own games.
 
 ## Online
@@ -85,4 +88,5 @@ In an online game, each computer has one person, so a seat can't go to a second 
 | The mod changes the game's save and load screens, and has none of its own | The game's files draw and run them, so a game update reaches them too. [Two overrides](../../../findings/lua/save-screens.md#the-save-screen) set the folder |
 | The mod adds its own quicksave after the game's | The key's script [can't be replaced in part](../../../findings/lua/save-screens.md#quicksaves), and the expansions already replace the button's |
 | The agent players mod writes the autosaves in its own games | The game's autosave folders can't be moved |
+| The autosaves are named by the game random seed | The game's configuration and its saves hold it already, so the mod stores no ID of its own |
 | No LAN games with separate clients | Simultaneous turns cost a game copy per agent |

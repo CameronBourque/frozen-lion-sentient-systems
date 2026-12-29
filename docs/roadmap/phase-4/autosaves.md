@@ -6,10 +6,16 @@ The design is in [game-modes.md](../../design/agents/slot-type/game-modes.md#sav
 
 ## Tasks
 
-1. **Autosave.** Save to `auto` in the mod's folder when your turn begins, as often as the player's `AutoSaveFrequency` says. Put the game seed and the turn in the name, so that a second game doesn't write over the first.
+1. **Autosave.** Save to `auto` in the mod's folder when your turn begins, as often as the player's `AutoSaveFrequency` says. Put the game random seed and the turn in the name. Commit: `feat(agents): autosave the mod's games`.
 
-   Delete that game's oldest files past the player's `AutoSaveKeepCount`, and list the folder in the lobby's **Load**. Commit: `feat(agents): autosave the mod's games`.
-2. **Switch.** Turn the game's autosave off in the mod's games, and put the player's setting back on every way out. Add Lua tests for a normal setting, one that is off already, and one that a crash left off. Commit: `feat(agents): turn off the game's autosave in the mod's games`.
+   In the game, check that a load of a save from the middle of a turn doesn't write over that turn's autosave.
+2. **Old files.** Delete that game's oldest files past the player's `AutoSaveKeepCount`. Go by the file's date, because a load of an earlier turn makes the newest file's turn the lowest. Commit: `feat(agents): delete a game's oldest autosaves`.
+3. **Load.** Show the **Autosaves** box in the lobby's load screen, and list the `auto` folder with it. Commit: `feat(agents): list the autosaves in the lobby`.
+4. **Switch.** Turn the game's autosave off in the mod's games, and put the player's setting back on every way out. The script loads in every game, so that the next ordinary game repairs the setting after a crash.
+
+   Check the setting again each turn, because the player can change it during a game. Read the player's frequency through the switch, because the off value hides it.
+
+   Add Lua tests for a normal setting, one that is off already, and one that a crash left off. Commit: `feat(agents): turn off the game's autosave in the mod's games`.
 
 ## Done when
 

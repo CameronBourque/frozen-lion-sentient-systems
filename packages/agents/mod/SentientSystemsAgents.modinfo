@@ -101,6 +101,12 @@
 			</Properties>
 			<File>UI/SentientSystemsAgents_UI.xml</File>
 		</AddUserInterfaces>
+		<AddUserInterfaces id="SentientSystemsAgents_Autosave" criteria="SentientSystemsAgents_FromLobby">
+			<Properties>
+				<Context>InGame</Context>
+			</Properties>
+			<File>UI/SentientSystemsAgents_Autosave.xml</File>
+		</AddUserInterfaces>
 		<AddUserInterfaces id="SentientSystemsAgents_Quicksave" criteria="SentientSystemsAgents_FromLobby">
 			<Properties>
 				<Context>InGame</Context>
@@ -113,6 +119,8 @@
 		<File>Data/SentientSystemsAgents_TurnStyleDynamic.sql</File>
 		<File>Data/SentientSystemsAgents_TurnStyleOneAtATime.sql</File>
 		<File>Data/SentientSystemsAgents_TurnStyleSimultaneous.sql</File>
+		<File>UI/SentientSystemsAgents_Autosave.lua</File>
+		<File>UI/SentientSystemsAgents_Autosave.xml</File>
 		<File>UI/SentientSystemsAgents_LoadGameMenu.lua</File>
 		<File>UI/SentientSystemsAgents_LoadGameMenu.xml</File>
 		<File>UI/SentientSystemsAgents_Lobby.lua</File>
