@@ -365,7 +365,7 @@ function finalMetricsFile(): string {
 		"SentientSystems_EndTurn(3, false)": { ok: true },
 		"SentientSystems_GetMetrics()": { players: [playerMetrics(3, 40), playerMetrics(4, 20)] },
 		"SentientSystems_GetReplayData()": { firstTurn: 1, lastTurn: 91, dataSets: [] },
-		"SentientSystems_GetGame()": { turn: 91, localPlayer: 3 },
+		"SentientSystems_GetGame()": { turn: 91, player: 3 },
 	});
 
 	return path.join(root, "game.metrics.jsonl");

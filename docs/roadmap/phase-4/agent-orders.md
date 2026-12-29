@@ -6,16 +6,11 @@ Most orders [need no switch](../../findings/tuner/human-seats.md#what-we-know-no
 
 The agent players mod now [ends it again](../../design/agents/turn-loop/turn-ends.md#your-turn), unless you cancelled. That [passed](../../findings/tuner/early-turn-end.md#your-turn-ended-again-by-the-mod) with orders given by a script.
 
+The tools of an outside MCP client act for [the agents, one after the other](../../design/core/mod/game.md#player), and never for you. That passed over HTTP on Windows, 2026-12-29, with calls from a script, for both agents on turns 3 and 4.
+
 ## Tasks
 
-1. **MCP client.** The tools of an outside MCP client act for the local player, which is you in these games. Have `SentientSystems_GetGame()` return the player to act for, and use it in `src/mcp/player.ts`.
-
-   With a player list, that is the first agent player whose turn is active and who isn't [done](../../design/architecture.md#agents-that-are-done). An agent's turn stays active after its end turn is held, so without the second check the client never reaches the next agent. With no such agent, the tools return an error.
-
-   With no list, keep the local player and the [seat claim](../../design/architecture.md#seat-claim).
-
-   Commit: `fix(core): never play your seat for an MCP client`.
-2. **Game.** Play the checks below with you and two agents from the lobby. Also check these, which the script didn't cover:
+1. **Game.** Play the checks below with you and two agents from the lobby. Also check these, which the script didn't cover:
 
    - A World Congress session where an agent votes after you.
    - A queued move of yours that stops short as you end your turn.
@@ -31,5 +26,4 @@ An MCP client in the same game plays each agent in turn, and never you.
 
 ## Record
 
-- [design/core/mcp-server/README.md](../../design/core/mcp-server/README.md) and [design/core/mod/game.md](../../design/core/mod/game.md): which player the tools act for.
 - [findings/tuner/early-turn-end.md](../../findings/tuner/early-turn-end.md#your-turn-ended-again-by-the-mod): the checks in the game.

@@ -2,18 +2,17 @@
 
 import { readChoices } from "../src/choices/choices.js";
 import { GameClient } from "../src/game/client.js";
-import { localPlayer, type PlayerResult } from "../src/mcp/player.js";
+import { currentPlayer, type PlayerResult } from "../src/mcp/player.js";
 import { formatSectionSizes, sectionSizes } from "../src/state/sizes.js";
 import { readState } from "../src/state/state.js";
 import { readCivicTree, readTechTree } from "../src/trees/research.js";
 
 const client = new GameClient({});
 
-// The local player is the human at the screen.
 function pickPlayer(): Promise<PlayerResult> {
 	const argument = process.argv[2];
 
-	return argument === undefined ? localPlayer(client)() : Promise.resolve({ ok: true, playerID: Number(argument) });
+	return argument === undefined ? currentPlayer(client)() : Promise.resolve({ ok: true, playerID: Number(argument) });
 }
 
 async function main(): Promise<void> {

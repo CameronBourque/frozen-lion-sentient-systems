@@ -6,7 +6,7 @@ import type { Knowledge } from "../knowledge.js";
 import type { StartResult } from "../load-config.js";
 import type { Logger } from "../log.js";
 import type { MemorySource } from "../mcp/context.js";
-import { localPlayer } from "../mcp/player.js";
+import { currentPlayer } from "../mcp/player.js";
 import type { FactsResult } from "../model/model-facts.js";
 import type { ProviderDef } from "../model/providers/provider.js";
 import type { Command } from "./commands/command.js";
@@ -79,7 +79,7 @@ export function createControl(context: ControlContext): Control {
 		checking: false,
 		applied: started.endTurnOnly ? endTurnsOnly(context) : undefined,
 	}, { limits, logger });
-	const server = mcpServer(config.mcpPort, { client, player: localPlayer(client), memory: context.memory, logger }, (mcpServer) => store.set({ mcpServer }), context.startMcp);
+	const server = mcpServer(config.mcpPort, { client, player: currentPlayer(client), memory: context.memory, logger }, (mcpServer) => store.set({ mcpServer }), context.startMcp);
 	const setup = { store, settings: started.settings, providers, logger, lists };
 	const { knowledge, memory, now, exit, exitAfterStop } = context;
 

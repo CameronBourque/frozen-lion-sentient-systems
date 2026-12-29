@@ -39,7 +39,7 @@ function connect(memory = folder): Promise<Client> {
 const NO_TURN = "The core mod's game JSON doesn't match the schema: turn: Invalid input: expected number, received null";
 
 function answerTurn(turn: number | null): void {
-	answerStash(game, { "SentientSystems_GetGame()": { turn, localPlayer: 3 } });
+	answerStash(game, { "SentientSystems_GetGame()": { turn, player: 3 } });
 }
 
 // Logs at the decisions level, and gives each note's event and fields.

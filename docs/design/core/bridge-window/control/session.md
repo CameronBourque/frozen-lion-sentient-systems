@@ -45,7 +45,7 @@ The connection says who plays the turns: `agent`, the built-in agent, or `mcp`, 
 
 ### MCP server state
 
-`mcpServer` in the status says whether the [MCP server](../../mcp-server/transports.md) serves over HTTP. `mcpServer(port, toolContext, onChange)` in `src/control/mcp-server.ts` starts and closes it, for the local player, and passes each state it reaches to `onChange`, which sets it in the [session store](session-store.md).
+`mcpServer` in the status says whether the [MCP server](../../mcp-server/transports.md) serves over HTTP. `mcpServer(port, toolContext, onChange)` in `src/control/mcp-server.ts` starts and closes it, for the [player that core picks](../../mod/game.md#player), and passes each state it reaches to `onChange`, which sets it in the [session store](session-store.md).
 
 - It is `off` until the connection becomes `mcp`, then `starting`, then `serving` with the `url` and the [MCP configurations](../../mcp-server/configuration.md), or `failed` with the `reason`, such as a taken port.
 - It goes back to `off` when the connection leaves `mcp`, and the server closes. The bridge closes it before it exits, so no request is cut off mid-reply.

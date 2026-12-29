@@ -9,8 +9,10 @@ export type PlayerResult =
 
 export type PlayerSource = () => Promise<PlayerResult>;
 
-// Asked on each call, so a load needs nothing more: docs/findings/game-api.md
-export function localPlayer(client: GameClient): PlayerSource {
+const NO_PLAYER = "No agent has a turn to play now. Each one has ended its turn, or its next turn hasn't started. Try again later";
+
+// Asked on each call, since an end turn moves on to the next agent.
+export function currentPlayer(client: GameClient): PlayerSource {
 	return async () => {
 		const read = await readGame(client);
 
@@ -18,8 +20,8 @@ export function localPlayer(client: GameClient): PlayerSource {
 			return read;
 		}
 
-		const { localPlayer } = read.value;
+		const { player } = read.value;
 
-		return localPlayer >= 0 ? { ok: true, playerID: localPlayer } : { ok: false, error: `The game's local player is ${localPlayer}, not a player ID` };
+		return player === undefined ? { ok: false, error: NO_PLAYER } : { ok: true, playerID: player };
 	};
 }
