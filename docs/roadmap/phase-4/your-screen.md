@@ -28,4 +28,4 @@ In 10 late rounds with two agents, no recording shows an agent's land, fog of wa
 
 - [design/agents/cover-and-spectator.md](../../design/agents/cover-and-spectator.md#your-own-screen): the fixes as built, and whether the panels stay yours.
 - [findings/lua/computer-slots/switch-pause.md](../../findings/lua/computer-slots/switch-pause.md#questions): where the fix goes, and the colors of a new city.
-- [risks.md](../../risks.md): the pause and the panels override.
+- [risks/games.md](../../risks/games.md): the pause and the panels override.

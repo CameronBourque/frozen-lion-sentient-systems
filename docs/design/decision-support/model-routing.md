@@ -51,7 +51,7 @@ Escalation has a budget, such as a number of escalations every 10 turns. When th
 
 A change of model starts a new prompt cache, so the first call after a change costs more. Routing therefore picks the tier once at the start of the turn and changes it only on escalation.
 
-[risks.md](../../risks.md) considers a spending limit in the settings. If the settings get one, routing drops the strong tier to standard when a game nears the limit, and logs a warning.
+[risks/release.md](../../risks/release.md) considers a spending limit in the settings. If the settings get one, routing drops the strong tier to standard when a game nears the limit, and logs a warning.
 
 If a tier's model fails, such as on a provider outage after retries, the turn falls back to the next tier down, and the bridge logs a warning.
 

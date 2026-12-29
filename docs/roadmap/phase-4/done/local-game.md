@@ -54,4 +54,4 @@ Where the results live:
 - Your screen is in [findings/tuner/local-screen.md](../../../findings/tuner/local-screen.md).
 - The pause is in [findings/lua/computer-slots/switch-pause.md](../../../findings/lua/computer-slots/switch-pause.md).
 - The crashes and the freeze are in [findings/lua/computer-slots/stall-cause.md](../../../findings/lua/computer-slots/stall-cause.md).
-- The stall risk is in [risks.md](../../../risks.md).
+- The stall risk is in [risks/games.md](../../../risks/games.md).

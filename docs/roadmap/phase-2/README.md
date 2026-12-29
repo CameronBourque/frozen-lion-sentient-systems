@@ -15,6 +15,6 @@ The gate passed on 2026-12-06, and the phase is done.
 - A metrics line after each agent turn records every player's score, yields, empire, era, and victory progress. `npm run evaluate` turns a game's log into the skill measure report.
 - `npm run preset` starts a test preset from the main menu with no click.
 - The agent played the smoke test to a culture victory on turn 91, and the MVP gate to a science victory on turn 200, with no manual help in the game and no `ERROR` lines. The runs are in [findings/agent-runs/](../../findings/agent-runs/README.md).
-- The state grows to about 177,000 bytes once the map is revealed, and a game spent about 597,000 tokens a turn. [risks.md](../../risks.md) tracks both.
+- The state grows to about 177,000 bytes once the map is revealed, and a game spent about 597,000 tokens a turn. [risks/](../../risks/README.md) tracks both.
 
 The results are in [done/](done/README.md).

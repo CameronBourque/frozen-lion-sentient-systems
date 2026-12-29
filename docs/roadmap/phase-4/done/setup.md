@@ -103,4 +103,4 @@ Where the results live:
 - Who can find the game, and the open questions, are in [findings/tuner/hosted-game-search.md](../../../findings/tuner/hosted-game-search.md).
 - What works offline is in [findings/tuner/offline-hosting.md](../../../findings/tuner/offline-hosting.md).
 - The defeat is in [findings/tuner/human-seats.md](../../../findings/tuner/human-seats.md#what-we-know-now).
-- The risks are in [risks.md](../../../risks.md).
+- The risks are in [risks/games.md](../../../risks/games.md).

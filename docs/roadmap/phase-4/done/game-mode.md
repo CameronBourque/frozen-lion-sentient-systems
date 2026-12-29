@@ -21,7 +21,7 @@ Where the results live:
 - The turn styles are in [findings/tuner/turns/turn-styles.md](../../../findings/tuner/turns/turn-styles.md) and [findings/tuner/turns/turn-style-data.md](../../../findings/tuner/turns/turn-style-data.md).
 - The turns beside two agents are in [findings/agent-runs/beside-you.md](../../../findings/agent-runs/beside-you.md).
 - The saves are in [findings/tuner/shared-saves.md](../../../findings/tuner/shared-saves.md) and [findings/tuner/autosaves.md](../../../findings/tuner/autosaves.md).
-- The risks are in [risks.md](../../../risks.md).
+- The risks are in [risks/games.md](../../../risks/games.md).
 
 ## Plan the build steps
 

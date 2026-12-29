@@ -93,7 +93,7 @@ In its games, the agent players mod writes the autosaves, in the same way as Civ
 
 When we add **Online**, the **Sentient Systems** entry gets a submenu with **Local** and **Online**. The mod has to build it, because `Test.lua` can't call the main menu's own submenu code. The **Online** lobby also shows the **Game Name** and **Kick Voting** settings, which the local one [hides](agent-option.md#game-settings).
 
-In an online game, each computer has one person, so a seat can't go to a second person on the same computer. The turn styles can stay the same. Whether the bridge can reach such a game is a [risk](../../../risks.md) of its own.
+In an online game, each computer has one person, so a seat can't go to a second person on the same computer. The turn styles can stay the same. Whether the bridge can reach such a game is a [risk](../../../risks/connection.md) of its own.
 
 ## Decisions
 

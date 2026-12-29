@@ -32,7 +32,7 @@ Where each kind of fact lives:
 | What to do next, and in what order | [roadmap/](../roadmap/README.md) |
 | Known debt in the code and docs, and the proposed fix | [tech-debt/](../tech-debt/README.md) |
 | What an MCP tool does and the fields it takes | The tool's code. [reference/](../reference/README.md) has the generated page |
-| What could go wrong, and the fallback | [risks.md](../risks.md) |
+| What could go wrong, and the fallback | [risks/](../risks/README.md) |
 | Rules | [rules/](README.md) |
 | What a term means | [glossary/](../glossary/README.md) |
 
@@ -83,7 +83,7 @@ Where each kind of fact lives:
 - To close a phase:
   1. Check that every step's status is Done.
   2. Update its status in [roadmap/README.md](../roadmap/README.md).
-  3. Update [risks.md](../risks.md).
+  3. Update [risks/](../risks/README.md).
   4. Move what it proved into findings or design.
   5. Delete any step files that remain. In the phase README, replace the step table with a short list of what the phase proved and a link to its `done.md` or `done/` folder.
 
@@ -97,8 +97,8 @@ Where each kind of fact lives:
 
 ## Risks
 
-- [risks.md](../risks.md) lists each risk with its impact and fallback.
-- An open question that a test can answer belongs in a finding's `## Questions`. The risk row links to it.
+- [risks/](../risks/README.md) has one file per topic, and each file lists its risks with their impact and fallback.
+- An open question that a test can answer belongs in a finding's `## Questions`. The risk links to it.
 - An open design question belongs in the design file it affects.
 
 ## Automated check

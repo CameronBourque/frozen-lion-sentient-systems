@@ -12,7 +12,7 @@ Start here. Each folder has a README with one line per file. Open the index for 
 | [reference/](reference/README.md) | What each MCP tool does and the fields it takes, generated from the code | When a tool changes |
 | [tech-debt/](tech-debt/README.md) | Known debt in the code and docs, and the proposed fix for each | As debt is found or fixed |
 | [glossary/](glossary/README.md) | The one name for each thing, and what it means, by topic | When a term is added or renamed |
-| [risks.md](risks.md) | What could go wrong, and the fallbacks | When a risk is settled or found |
+| [risks/](risks/README.md) | What could go wrong, and the fallbacks | When a risk is settled or found |
 
 Each package also has a README that links to its design docs: [core](../packages/core/README.md), [agents](../packages/agents/README.md), [advisors](../packages/advisors/README.md).
 

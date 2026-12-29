@@ -18,7 +18,7 @@ It found that the human player can move to an agent while the map stays with you
 Where the results live:
 
 - The switch that keeps the view is in [findings/lua/computer-slots/kept-view.md](../../../findings/lua/computer-slots/kept-view.md), and the override in [own-panels.md](../../../findings/lua/computer-slots/own-panels.md).
-- The late-game runs are in [findings/lua/computer-slots/switch-stalls.md](../../../findings/lua/computer-slots/switch-stalls.md#results), and the stall risk is in [risks.md](../../../risks.md).
+- The late-game runs are in [findings/lua/computer-slots/switch-stalls.md](../../../findings/lua/computer-slots/switch-stalls.md#results), and the stall risk is in [risks/games.md](../../../risks/games.md).
 - The hosting tries are in [findings/tuner/multiplayer.md](../../../findings/tuner/multiplayer.md#hosted-from-the-tuner-with-two-humans).
 - The turn end, the orders, and the deals of an agent in a human seat are in [findings/tuner/human-seats.md](../../../findings/tuner/human-seats.md).
 - What the switch means for the cover card is in [design/agents/cover-and-spectator.md](../../../design/agents/cover-and-spectator.md#cover-card).
@@ -50,7 +50,7 @@ Where the results live:
 
 - The times, and what can hold a round, are in [findings/tuner/turns/late-turn-ends.md](../../../findings/tuner/turns/late-turn-ends.md).
 - How to turn a single-player save into one with human seats is in [findings/tuner/human-seat-saves.md](../../../findings/tuner/human-seat-saves.md#from-a-single-player-save).
-- The script that ends the agents' turns is in [findings/tuner/human-seats.md](../../../findings/tuner/human-seats.md#method), and the stall risk is in [risks.md](../../../risks.md).
+- The script that ends the agents' turns is in [findings/tuner/human-seats.md](../../../findings/tuner/human-seats.md#method), and the stall risk is in [risks/games.md](../../../risks/games.md).
 
 ## Deals in human seats
 

@@ -103,4 +103,4 @@ Where the results live:
 - The view and the deals are in [findings/lua/computer-slots/second-person.md](../../../findings/lua/computer-slots/second-person.md).
 - The stalls are in [findings/lua/computer-slots/switch-stalls.md](../../../findings/lua/computer-slots/switch-stalls.md), and question 3 of [hold-back.md](../../../findings/lua/computer-slots/hold-back.md#questions) links them.
 - The answer to question 7 of the computer slot test is in [design/agents/slot-type/computer-slot-test.md](../../../design/agents/slot-type/computer-slot-test.md), and what the cover card must hide is in [design/agents/cover-and-spectator.md](../../../design/agents/cover-and-spectator.md#cover-card).
-- The stall risk is in [risks.md](../../../risks.md).
+- The stall risk is in [risks/games.md](../../../risks/games.md).
