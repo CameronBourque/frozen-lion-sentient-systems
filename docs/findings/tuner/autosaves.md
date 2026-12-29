@@ -19,6 +19,7 @@ Confirmed on Windows with Civ VI 1.0.12.74, DirectX 11, on 2026-12-27:
 - **Their folder is fixed.** `auto` and `auto/prev`, inside `Saves/Single/`, `Saves/Multi/`, and `Saves/Hotseat/`, are text in `CivilizationVI.exe`. No option names a folder. The only options are `AutoSaveFrequency` and `AutoSaveKeepCount`.
 - **A new game drops the autosaves of the game before last.** It moves the files in `auto` to `auto/prev`, and the files that were in `prev` are gone. Loading a save as a hosted game didn't do this, and neither did a new game with the autosave off.
 - **The game's autosave can be off.** With `AutoSaveFrequency` at 999999, set in the middle of a game, the game wrote no more autosaves, in a local and in a hosted game.
+- **The options screen calls that value "All".** With **Turns between autosaves** on **All**, `UserOptions.txt` had 999999, and three turns of a hosted game wrote no autosave.
 - **But that changes the player's options.** `Options.SetUserOption` without `Options.SaveOptions()` still reached `UserOptions.txt` after the game was left for the main menu, so it would hold for the player's other games too, unless [the mod puts it back](#a-switch-for-the-mods-games-only).
 
 ### The mod's own autosaves
@@ -31,6 +32,7 @@ Confirmed on Windows with Civ VI 1.0.12.74, DirectX 11, on 2026-12-27:
 - **The mod can delete old ones.** `UI.DeleteSavedGame(entry)` in `SentientSystemsCore_UI` removed a file that `UI.QuerySaveGameList` had listed. It returns nothing.
 - **They load as either kind.** One from the local game loaded as a hosted game, and one from that hosted game loaded as a local game. The three seats were human, the turn style was the same, and the next round ended both times.
 
+- **A load can leave that turn's autosave alone.** The agent players mod skips the turn that `GameConfiguration.IsSavedGame()` and the current turn give as its script loads. After a load of the turn 3 autosave, the file kept its time. Checked on 2026-12-28.
 - **Two games use the same names.** With only the turn in the name, a second game wrote over the first game's files.
 
 ### A switch for the mod's games only
