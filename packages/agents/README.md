@@ -22,7 +22,7 @@ Beside the seats are the settings of the game's **Host Game** screen, and the ma
 
 How the mod adds the lobby is in [agent-option.md](../../docs/design/agents/slot-type/agent-option.md).
 
-In a game from the lobby, **Save Game** in the pause menu saves to `Saves/Sentient Systems/Local/`, and a quicksave is saved there too. Other games keep the game's own folders. See [game-modes.md](../../docs/design/agents/slot-type/game-modes.md#saves).
+In a game from the lobby, **Save Game** in the pause menu saves to `Saves/Sentient Systems/Local/`, and a quicksave is saved there too. **Load Game** in the lobby lists that folder. Other games keep the game's own folders. See [game-modes.md](../../docs/design/agents/slot-type/game-modes.md#saves).
 
 When a game from the lobby loads, the mod tells core [which seats are agents](../../docs/design/architecture.md#player-list), so an agent never plays your seat.
 

@@ -49,6 +49,8 @@ Confirmed on Windows with Civ VI 1.0.12.74, DirectX 11, on 2026-12-28, unless a 
 - **The game's quicksave shows in the list.** The screen asks for quicksaves too, and got the one in `Saves/Multi/quick/`. A replaced `OnFileListQueryResults` that drops each entry with `IsQuicksave` left only the folder's files.
 - **It loads with the seats.** With `INTERNET` defaults and `SERVER_TYPE_STEAM`, **Load Game** opened a session, and a [launch handler](front-end/own-lobby.md#loading-a-save) started the game. The three human seats, the marks, and the turn style were as saved.
 - **It opens again after a game.** `ContextPtr:LoadNewContext` found the mod's files after an exit to the main menu. Give the context an ID as the third argument, or the tuner can't match its state.
+- **It can include a file of the mod's own.** The front-end `ImportFiles` action listed that file too. `include` found it when the lobby first opened after a game. [Another test](front-end/mod-lua.md#what-we-know-now) found no new file then, from a replaced `MainMenu.lua`.
+- **A save that needs a missing mod doesn't load.** **Load Game** did nothing, and `Lua.log` had an error from `OnLoadConfirmModCompatibility` in the game's `LoadGameMenu.lua`. The save needed a test mod that was no longer installed.
 
 ## Method
 

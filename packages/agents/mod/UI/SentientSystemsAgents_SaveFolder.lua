@@ -15,3 +15,22 @@ function SentientSystems_GetSaveFolder()
 
 	return saves .. FOLDER
 end
+
+-- For a script that includes the game's save or load screen.
+function SentientSystems_UseSaveFolder(folder)
+	local ShowGameScreen = OnShow
+
+	function InitializeDirectoryBrowsing()
+		g_CurrentDirectoryPath = folder
+		g_CurrentDirectorySegments = {}
+		g_DontUpdateFileName = false
+	end
+
+	-- A cloud save has no folder: docs/findings/lua/save-screens.md
+	function OnShow()
+		ShowGameScreen()
+		Controls.CloudCheck:SetDisabled(true)
+	end
+
+	ContextPtr:SetShowHandler(OnShow)
+end

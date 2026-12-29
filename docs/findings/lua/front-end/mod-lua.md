@@ -23,6 +23,8 @@ None open.
 - **New front-end files need a restart.** After the button and the screen's files were added, the button showed with no restart, and a click opened a blank screen. After a restart, it opened the panel. Why the menu changed with no restart is not known. Confirmed, one boot each, 2026-12-21.
 - **`include` doesn't find a new file after a game.** The replaced `MainMenu.lua` included a file with a name that the game doesn't have. It loaded at the boot. After a game and an exit to the main menu, `include` raised no error and loaded nothing, by name or by path.
 
+  A file in a front-end `ImportFiles` action [was found](../save-screens.md#the-load-screen).
+
   The replaced `MainMenu.lua` still ran, and `ContextPtr:LoadNewContext` still loaded the mod's screen. With the code moved into `MainMenu.lua`, the button worked after an exit. Confirmed, one exit each, 2026-12-22.
 - **An edit to the replaced file reloads it.** `MainMenu.lua` ran again with the edit while the main menu was open, with no restart. Confirmed, 2026-12-22.
 

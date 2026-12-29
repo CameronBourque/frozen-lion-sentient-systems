@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lobby load screen: docs/design/agents/slot-type/game-modes.md#saves -->
+<Context ColorSet="BodyTextCool" Style="FontNormal22" FontEffect="Stroke">
+	<Include File="LoadGameMenu"/>
+</Context>

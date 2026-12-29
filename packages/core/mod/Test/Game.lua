@@ -37,16 +37,21 @@ local RECORDED = {
 -- By "call/file".
 local recorded = {}
 
+-- A file can load in the front end and in game, in an action for each.
 local function ReadPaths(modinfo, pattern)
 	local file = assert(io.open(modinfo))
 	local text = file:read("*a")
 	local paths = {}
+	local seen = {}
 
 	file:close()
 
 	for block in text:gmatch(pattern) do
 		for path in block:gmatch("<File>(.-)</File>") do
-			paths[#paths + 1] = path
+			if not seen[path] then
+				seen[path] = true
+				paths[#paths + 1] = path
+			end
 		end
 	end
 
