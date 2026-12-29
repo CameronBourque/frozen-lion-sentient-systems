@@ -8,6 +8,7 @@ How long the agents' turn ends pause a late game, and what can hold a round. How
 
 1. Does the last handler in the [chain](human-seats.md#method) free a round when an agent's turn begins again after its end? The test freed that round by hand, and no later round needed the handler.
 2. Why does an agent's turn begin again after a switch late in a game?
+3. Does the World Congress cause the [second round](#in-a-local-game) of a game turn, and does an agent have to act in it?
 
 ## What we know now
 
