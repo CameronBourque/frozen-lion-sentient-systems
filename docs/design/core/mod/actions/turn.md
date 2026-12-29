@@ -26,6 +26,8 @@ The turn signal's handler also clears the turn of the player whose turn starts, 
 
 It does so for a person's turn too, because a run can stop before the game cancels the end of its turn. A run started again in that turn can then end it.
 
+It keeps the turn of an agent that is [done](../../../architecture.md#agents-that-are-done), whose turn the agent players mod ends again.
+
 Its reasons, in order, name a turn already ended, an open session, then the blockers, each with the choice that resolves it, and the IDs of the units that need orders.
 
 The end turn is a [held request](../../../architecture.md#held-requests) for an agent that isn't the local player. `SentientSystems_RequestEndTurn` holds it and returns true, so the end turn after a vote is held too.
