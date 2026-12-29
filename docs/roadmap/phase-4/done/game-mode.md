@@ -92,3 +92,22 @@ Where the results live:
 
 - The folders, the settings, and the switch are in [design/agents/slot-type/game-modes.md](../../../design/agents/slot-type/game-modes.md#autosaves).
 - The calls and the checks are in [findings/tuner/autosaves.md](../../../findings/tuner/autosaves.md).
+
+## Load in the pause menu
+
+Pull request: feat(agents): load a game from the pause menu.
+
+The pause menu of the mod's hosted games has a **Load Game** button, which loads a save with no trip through the lobby.
+
+- **Load.** A quicksave and an autosave each loaded from the button, with the seats and marks as saved. The game exits to the main menu, which loads the save with no click.
+- **Failed load.** A save that doesn't exist left the game at the main menu, and the next game from the lobby started as usual.
+- **Several people.** A game with two people had no button, and its save loaded from the lobby.
+- **Ordinary games.** In a single-player game, `Modding.log` showed none of the load's scripts, so the game keeps its own.
+- **Fixed on the way.** After a load that failed, in the lobby too, the next hosted game stayed on the joining screen.
+- **Not tested.** A load from the pause menu of an ordinary single-player game, online or with Steam in offline mode, and the pause menu of an ordinary hosted game. A real loss of the connection, because a script stood in for it. Scripts clicked the buttons, not the mouse.
+
+Where the results live:
+
+- The button and the way a load goes are in [design/agents/slot-type/game-modes.md](../../../design/agents/slot-type/game-modes.md#starts-and-loads).
+- What the game does with a load, and with one that fails, is in [findings/lua/in-game-load.md](../../../findings/lua/in-game-load.md).
+- The load with no connection is part of the [local game](../local-game.md) step.

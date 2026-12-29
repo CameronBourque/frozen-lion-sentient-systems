@@ -24,6 +24,8 @@ How the mod adds the lobby is in [agent-option.md](../../docs/design/agents/slot
 
 In a game from the lobby, **Save Game** in the pause menu saves to `Saves/Sentient Systems/Local/`, and a quicksave is saved there too. Its autosaves go to a folder in `auto` there. **Load Game** in the lobby lists that folder, and its **Autosaves** box lists the last game's.
 
+**Load Game** in the pause menu lists the same saves. The game exits to the main menu, and the save loads from there with no click. The button is gray with no connection. A game with several people doesn't have it, so load its saves from the lobby.
+
 Other games keep the game's own folders. See [game-modes.md](../../docs/design/agents/slot-type/game-modes.md#saves).
 
 When a game from the lobby loads, the mod tells core [which seats are agents](../../docs/design/architecture.md#player-list), so an agent never plays your seat.

@@ -10,7 +10,7 @@ What differs from a [hosted game](done/agent-players-mod.md#hosted-game) is in [
 
    Keep **Start Game** on with no connection, in place of the [gray button](done/agent-players-mod.md#hosted-game). Commit: `feat(agents): start a local game when hosting fails`.
 2. **Seats.** After each start and load, [make the marked seats human](../../findings/tuner/local-human-seats.md#method). Check that `AGENT_TURN` prints for each agent on the first turn, and that the native AI gives no order first. Commit: `feat(agents): give agents human seats in a local game`.
-3. **Load in the pause menu.** Turn on the mod's **Load Game** in a hosted game with no connection, which the [pause menu step](pause-menu-load.md) leaves gray. The main menu then loads the save as a local game.
+3. **Load in the pause menu.** Turn on the mod's **Load Game** in a hosted game with no connection, which the [pause menu step](done/game-mode.md#load-in-the-pause-menu) leaves gray. The main menu then loads the save as a local game.
 
    In a local game, the game shows its own **Load Game**, so leave out the mod's. It opens the same load screen, which hands the save to the main menu too.
 
