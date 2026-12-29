@@ -65,6 +65,7 @@
 			<File>UI/SentientSystemsAgents_LoadGameMenu.xml</File>
 			<File>UI/SentientSystemsAgents_SaveFolder.lua</File>
 			<File>UI/SentientSystemsAgents_AutosaveFolders.lua</File>
+			<File>UI/SentientSystemsAgents_AutosaveSetting.lua</File>
 		</ImportFiles>
 	</FrontEndActions>
 	<InGameActions>
@@ -88,6 +89,7 @@
 		</UpdateDatabase>
 		<ImportFiles id="SentientSystemsAgents_SharedScripts">
 			<File>UI/SentientSystemsAgents_AutosaveFolders.lua</File>
+			<File>UI/SentientSystemsAgents_AutosaveSetting.lua</File>
 			<File>UI/SentientSystemsAgents_SaveFolder.lua</File>
 		</ImportFiles>
 		<ReplaceUIScript id="SentientSystemsAgents_SaveGameMenu" criteria="SentientSystemsAgents_FromLobby">
@@ -102,6 +104,12 @@
 				<LoadOrder>100</LoadOrder>
 			</Properties>
 			<File>UI/SentientSystemsAgents_UI.xml</File>
+		</AddUserInterfaces>
+		<AddUserInterfaces id="SentientSystemsAgents_AutosaveSwitch" criteria="SentientSystemsAgents_FromLobby">
+			<Properties>
+				<Context>InGame</Context>
+			</Properties>
+			<File>UI/SentientSystemsAgents_AutosaveSwitch.xml</File>
 		</AddUserInterfaces>
 		<AddUserInterfaces id="SentientSystemsAgents_Autosave" criteria="SentientSystemsAgents_FromLobby">
 			<Properties>
@@ -124,6 +132,9 @@
 		<File>UI/SentientSystemsAgents_Autosave.lua</File>
 		<File>UI/SentientSystemsAgents_Autosave.xml</File>
 		<File>UI/SentientSystemsAgents_AutosaveFolders.lua</File>
+		<File>UI/SentientSystemsAgents_AutosaveSetting.lua</File>
+		<File>UI/SentientSystemsAgents_AutosaveSwitch.lua</File>
+		<File>UI/SentientSystemsAgents_AutosaveSwitch.xml</File>
 		<File>UI/SentientSystemsAgents_LoadGameMenu.lua</File>
 		<File>UI/SentientSystemsAgents_LoadGameMenu.xml</File>
 		<File>UI/SentientSystemsAgents_Lobby.lua</File>

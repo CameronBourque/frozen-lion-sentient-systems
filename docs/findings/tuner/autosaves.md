@@ -8,7 +8,6 @@ Whether the mod can keep the autosaves of online and local games apart, as it ca
 
 1. How long does the save hold up a late game? The test game was on turns 1 to 13, with files of about 0.7 MB.
 2. Does the save at the start of a turn hold everything when a World Congress opens on that turn?
-3. Does the game's options screen show the switch's value as a blank choice? Its list has only 1 to 10, 50, 100, and 999999.
 
 ## What we know now
 
@@ -55,6 +54,14 @@ The core mod turned the game's autosave off in its own games and back on for all
 - **`Events.ExitToMainMenu` and `Events.UserConfirmedClose` put it back on the other two ways out.** Both ran before the game wrote `UserOptions.txt`.
 - **A crash usually leaves the file alone.** Ending the game's process in one of the mod's games left the player's setting in the file.
 - **A crash after the options were saved leaves the off value.** The next ordinary game put it back as its UI script loaded, and autosaved its next turn. If the core mod is off by then, nothing puts it back.
+
+The agent players mod has the switch as built. In a hosted game from its lobby, checked on 2026-12-28 with the setting at 1:
+
+- **Only the mod autosaved.** Turns 1 and 2 wrote the mod's files, and none of the game's.
+- **The pause menu's events come in time.** The setting was 1 with the menu open. Changed to 2 there, it was 900002 after the menu closed.
+- **Both ways out put it back.** It was 1 after an exit to the main menu, and in `UserOptions.txt` after a quit to the desktop.
+- **The main menu repairs it after a crash.** With the process ended after `Options.SaveOptions()`, the file had 900001. At the next start, the setting was 1 in the main menu.
+- **An ordinary game autosaves as before.** A hosted game with no turn style wrote the game's autosaves on turns 1 and 2.
 
 ## Method
 
@@ -110,4 +117,4 @@ The switch, with the player's setting at 1:
 | Local game of the mod | Process ended | 1 | Not checked |
 | Local game of the mod | Process ended after the options were saved | 900001, then 1 in the next ordinary game | In that game |
 
-Date checked: running game on Windows on 2026-12-27.
+Date checked: running game on Windows on 2026-12-27, and on 2026-12-28 where a line says so.

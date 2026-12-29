@@ -193,6 +193,17 @@ describe("an autosave", function()
 		assert.equal("AutoSave_0010", saved[2].Name)
 	end)
 
+	it("follows the player's setting while the game's autosave is off", function()
+		frequency = 900005
+		LoadScript()
+
+		for current = 1, 11 do
+			PlayTurn(current)
+		end
+
+		assert.equal(2, #saved)
+	end)
+
 	it("isn't saved when the player's setting is off", function()
 		frequency = 999999
 		LoadScript()

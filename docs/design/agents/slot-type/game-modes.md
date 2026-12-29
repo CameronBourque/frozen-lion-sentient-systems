@@ -76,8 +76,9 @@ In its games, the agent players mod writes the autosaves, in the same way as Civ
 
   The first autosave of a new game empties the other folder and goes there. A loaded game goes on in the current one.
 - **The Autosaves box lists the current folder.** Civ VI doesn't list `prev` either. To load an autosave of the game before, move its file to `Saves/Sentient Systems/Local/`.
-- **The game's own autosave goes off in the mod's games.** The [autosaves step](../../../roadmap/phase-4/autosaves.md) builds this. Until then, the game writes its own too.
-- **Other games keep their autosaves.** The agent players mod [puts the player's setting back](../../../findings/tuner/autosaves.md#a-switch-for-the-mods-games-only) on every way out of its own games.
+- **The game's own autosave is off in the mod's games.** The mod adds 900000 to `AutoSaveFrequency`, so the value still holds the player's setting. If the mod has no folder to save to, the game's autosave stays on.
+- **The player's setting is back in the pause menu.** The options screen opens from there, so it shows the setting, and the player can change it. The game's autosave goes off again when the menu closes.
+- **Other games keep their autosaves.** The mod [puts the setting back](../../../findings/tuner/autosaves.md#a-switch-for-the-mods-games-only) on every way out of its own games. After a crash, the main menu puts it back at the next start.
 
 ## Online
 
@@ -99,5 +100,6 @@ In an online game, each computer has one person, so a seat can't go to a second 
 | The mod adds its own quicksave after the game's | The key's script [can't be replaced in part](../../../findings/lua/save-screens.md#quicksaves), and the expansions already replace the button's |
 | The agent players mod writes the autosaves in its own games | The game's autosave folders can't be moved |
 | Old autosaves go by date, not by turn | After a load of an earlier turn, the newest autosave has the lowest turn |
+| The main menu repairs the autosave setting, not each ordinary game | Every start of the game goes through it, so the setting is right before any game or options screen opens |
 | Two autosave folders that take turns | They keep the last game's autosaves for one more game, as Civ VI does, and need no file moved |
 | No LAN games with separate clients | Simultaneous turns cost a game copy per agent |

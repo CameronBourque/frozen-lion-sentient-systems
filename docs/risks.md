@@ -39,7 +39,7 @@ What could go wrong, what it would cost, and the fallback. Open questions that a
   Fallback or mitigation: A card between two people, like the [cover card](design/agents/cover-and-spectator.md#cover-card). Tracked in: [turn-styles.md](findings/tuner/turn-styles.md#questions).
 - **The player's autosaves stay off.** Impact: The agent players mod turns them off in its own games. If the game crashes after a save of the options, they stay off.
 
-  Fallback or mitigation: The next ordinary game with that mod on turns them back on. Tracked in: [autosaves.md](findings/tuner/autosaves.md#a-switch-for-the-mods-games-only).
+  Fallback or mitigation: With that mod on, the main menu turns them back on. Tracked in: [autosaves.md](findings/tuner/autosaves.md#a-switch-for-the-mods-games-only).
 - **Game state is large.** Impact: Too much state makes turns slow and expensive. In the MVP gate run the state grew from 13,835 bytes on turn 1 to about 177,000 once the map was revealed, and the tiles were half of it.
 
   Each byte costs about 0.4 tokens, and each model call sends the turn's state again, so the tokens per turn grew from 248,000 to over 1,000,000.

@@ -3,6 +3,7 @@
 include("SentientSystemsCore_Common")
 include("SentientSystemsAgents_SaveFolder")
 include("SentientSystemsAgents_AutosaveFolders")
+include("SentientSystemsAgents_AutosaveSetting")
 
 -- The lobby's first seat, which is always yours.
 local YOUR_PLAYER_ID = 0
@@ -41,7 +42,7 @@ local function AutosaveTurn(playerID, isFirstTime)
 
 	local turn = Game.GetCurrentGameTurn()
 
-	if turn == loadedTurn or turn % Options.GetUserOption("Gameplay", "AutoSaveFrequency") ~= 0 then
+	if turn == loadedTurn or turn % SentientSystems_GetAutosaveFrequency() ~= 0 then
 		return
 	end
 
