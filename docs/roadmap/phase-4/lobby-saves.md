@@ -6,8 +6,7 @@ The calls are in [save-screens.md](../../findings/lua/save-screens.md), and the 
 
 ## Tasks
 
-1. **Quicksave.** After each quicksave in the mod's games, save again as `quicksave` in the mod's folder. Press the quicksave key once to check it. Commit: `feat(agents): keep quicksaves in the mod's folder`.
-2. **Load.** Add **Load** to the lobby. It opens the game's load screen on that folder, without the game's quicksaves, the **Autosaves** box, and the **Cloud** box.
+1. **Load.** Add **Load** to the lobby. It opens the game's load screen on that folder, without the game's quicksaves, the **Autosaves** box, and the **Cloud** box.
 
    Load with `INTERNET` defaults and `SERVER_TYPE_STEAM`, and launch it as a new game. Turn **Load** gray when **Start Game** is gray for no connection. Commit: `feat(agents): load a game from the lobby`.
 
@@ -17,5 +16,4 @@ You save a game from the pause menu, exit to the main menu, and load it from the
 
 ## Record
 
-- [findings/lua/save-screens.md](../../findings/lua/save-screens.md#questions): what the quicksave key does.
 - [design/agents/slot-type/game-modes.md](../../design/agents/slot-type/game-modes.md#saves): the folder and the load as built.

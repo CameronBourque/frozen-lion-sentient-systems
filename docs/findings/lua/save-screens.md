@@ -6,7 +6,7 @@ How the mod can point the game's save screen, quicksaves, and load screen at [a 
 
 ## Questions
 
-1. Does pressing the quicksave key take the same path as the call to its handler? The test called `OnInputActionTriggered` in `InGame`, and pressed no key.
+None open.
 
 ## What we know now
 
@@ -39,6 +39,7 @@ Confirmed on Windows with Civ VI 1.0.12.74, DirectX 11, on 2026-12-28, unless a 
 - **Neither script suits a replacement.** A comment in `InGame.lua` says that mods can't replace it in part. The expansions already replace `InGameTopOptionsMenu`. From game files.
 - **`Events.SaveComplete` tells of both.** Its arguments were the result, the save type, the location options, and the file type. The options were `SaveLocationOptions.QUICKSAVE` for a quicksave and 0 for a save from the screen.
 - **A handler can save again there.** After a quicksave, a UI script's handler for that event called `Network.SaveGame` with a `Path` in the mod's folder and `IsQuicksave` false. The second file was written about 0.1 s after the first, and its own event had the options at 0.
+- **The key and the button each make two files.** With that handler, one press of F5 and one call of the button's handler wrote both files each, and `Events.SaveComplete` fired twice each time.
 - **A quicksave takes a path too.** With `IsQuicksave` true and a `Path`, the file went to that path.
 
 ### The load screen
@@ -76,7 +77,7 @@ Confirmed on Windows with Civ VI 1.0.12.74, DirectX 11, on 2026-12-28, unless a 
 2. Add an in-game UI script with a handler that prints the arguments of `Events.SaveComplete`.
 3. Import the load screen's `.lua` and `.xml` with a front-end `ImportFiles` action. Turn the mod on, and restart the game.
 4. Host a game with two agents and a turn style, as [human-seat-saves.md](../tuner/human-seat-saves.md#method) says. In the second `SaveGameMenu` state, open the screen with `UIManager:QueuePopup`, set the name, and call `OnActionButton()`. Save the same name again, and call `OnYes()`.
-5. Call `OnInputActionTriggered(Input.GetActionId("QuickSave"))` in `InGame`, and `OnQuickSaveGame()` in `InGameTopOptionsMenu`. List the new files after each.
+5. Press F5, or call `OnInputActionTriggered(Input.GetActionId("QuickSave"))` in `InGame`. Then call `OnQuickSaveGame()` in `InGameTopOptionsMenu`. List the new files after each.
 6. Exit to the main menu. In `Test`, open the load screen with `ContextPtr:LoadNewContext(name, ContextPtr, name)`, pick the save, and call `OnActionButton()`. Print the seats and marks in game.
 7. Start an ordinary game with the mod on, and save it. Load each game's save from the other, and check which script runs.
 8. Delete the saves and the test mod.

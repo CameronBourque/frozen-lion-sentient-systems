@@ -1,19 +1,10 @@
 -- Pause menu save screen: docs/design/agents/slot-type/game-modes.md#saves
 
 include("SaveGameMenu")
-
-local FOLDER = "/Sentient Systems/Local"
+include("SentientSystemsAgents_SaveFolder")
 
 local GameNetwork = Network
 local ShowGameScreen = OnShow
-
--- The mod's folder sits beside the game's own Single folder.
-local function FindFolder()
-	local single = UI.GetSaveLocationPath(SaveLocations.LOCAL_STORAGE, SaveTypes.SINGLE_PLAYER, SaveLocationOptions.NO_OPTIONS)
-	local saves = single and single:match("^(.+)/[^/]+/?$")
-
-	return saves and saves .. FOLDER
-end
 
 local function UseFolder(folder)
 	function InitializeDirectoryBrowsing()
@@ -38,10 +29,8 @@ local function UseFolder(folder)
 	end)
 end
 
-local folder = FindFolder()
+local folder = SentientSystems_GetSaveFolder()
 
 if folder then
 	UseFolder(folder)
-else
-	print("SentientSystemsAgents found no save folder, so saves go to the game's own")
 end

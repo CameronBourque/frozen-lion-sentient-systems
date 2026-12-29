@@ -82,6 +82,9 @@
 			</Properties>
 			<File>Data/SentientSystemsAgents_TurnStyleOneAtATime.sql</File>
 		</UpdateDatabase>
+		<ImportFiles id="SentientSystemsAgents_SharedScripts">
+			<File>UI/SentientSystemsAgents_SaveFolder.lua</File>
+		</ImportFiles>
 		<ReplaceUIScript id="SentientSystemsAgents_SaveGameMenu" criteria="SentientSystemsAgents_FromLobby">
 			<Properties>
 				<LuaContext>SaveGameMenu</LuaContext>
@@ -95,6 +98,12 @@
 			</Properties>
 			<File>UI/SentientSystemsAgents_UI.xml</File>
 		</AddUserInterfaces>
+		<AddUserInterfaces id="SentientSystemsAgents_Quicksave" criteria="SentientSystemsAgents_FromLobby">
+			<Properties>
+				<Context>InGame</Context>
+			</Properties>
+			<File>UI/SentientSystemsAgents_Quicksave.xml</File>
+		</AddUserInterfaces>
 	</InGameActions>
 	<Files>
 		<File>Data/SentientSystemsAgents_Setup.sql</File>
@@ -103,6 +112,9 @@
 		<File>Data/SentientSystemsAgents_TurnStyleSimultaneous.sql</File>
 		<File>UI/SentientSystemsAgents_Lobby.lua</File>
 		<File>UI/SentientSystemsAgents_Lobby.xml</File>
+		<File>UI/SentientSystemsAgents_Quicksave.lua</File>
+		<File>UI/SentientSystemsAgents_Quicksave.xml</File>
+		<File>UI/SentientSystemsAgents_SaveFolder.lua</File>
 		<File>UI/SentientSystemsAgents_SaveGameMenu.lua</File>
 		<File>UI/SentientSystemsAgents_UI.lua</File>
 		<File>UI/SentientSystemsAgents_UI.xml</File>
