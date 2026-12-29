@@ -8,7 +8,7 @@ local HELD = "{\"held\":true,\"ok\":true}"
 
 -- Player 0 is at the screen, and player 1 is an agent beside them.
 local function Load(agent, hasNoHold)
-	local world = { turn = 5, players = { [0] = {}, [1] = agent or {}, [4] = {}, [12] = { minor = { name = "LOC_A", leader = "LEADER_MINOR_CIV_SCIENTIFIC" } } } }
+	local world = { turn = 5, expansion2 = true, players = { [0] = {}, [1] = agent or {}, [4] = {}, [12] = { minor = { name = "LOC_A", leader = "LEADER_MINOR_CIV_SCIENTIFIC" } } } }
 	local env = Game.new()
 	local held = {}
 
@@ -88,6 +88,90 @@ describe("an end turn", function()
 
 		assert.same({}, env.requests)
 		assert.same({ { "EndTurn", 1 } }, held)
+	end)
+end)
+
+describe("a request", function()
+	it("is held once until it is sent, and once more after that", function()
+		local env, held = Load()
+
+		env.SentientSystems_EndTurn(1)
+		env.SentientSystems_ForgetEndTurn(1)
+
+		assert.equal(HELD, env.SentientSystems_EndTurn(1))
+		assert.equal(1, #held)
+
+		env.SentientSystems_SendHeldRequest("EndTurn", 1)
+
+		assert.equal(2, #held)
+	end)
+
+	it("fails, and isn't kept as held, when the agent players mod can't take it", function()
+		local env = Load()
+
+		env.ExposedMembers.SentientSystems.holdRequest = function()
+			error("no queue", 0)
+		end
+
+		assert.equal(Failed("EndTurn failed: no queue"), env.SentientSystems_EndTurn(1))
+		assert.is_false(env.SentientSystems_IsRequestHeld("EndTurn", 1))
+	end)
+end)
+
+describe("a concert", function()
+	local BAND_ID = 131073
+
+	local function LoadBand(canNow)
+		return Load({ units = { { id = BAND_ID, type = "UNIT_ROCK_BAND", x = 7, y = 13, moves = 3, maxMoves = 3, ready = true, canNow = canNow or { "concert" } } } })
+	end
+
+	it("is held after its checks, with no watch", function()
+		local env, held = LoadBand()
+		local refused, refusedHeld = LoadBand({})
+
+		assert.equal(HELD, env.SentientSystems_UnitAction(1, BAND_ID, "concert"))
+		assert.same({ { "UnitAction", 1, BAND_ID, "concert" } }, held)
+		assert.same({}, env.requests)
+		assert.same({}, env.SentientSystems_OpenWatches)
+
+		refused.SentientSystems_UnitAction(1, BAND_ID, "concert")
+
+		assert.same({}, refusedHeld)
+	end)
+
+	it("takes its band out of the units that need orders until it is sent", function()
+		local env, _, world = LoadBand()
+
+		assert.same({ BAND_ID }, env.SentientSystems_GetBlockerState(1).units)
+
+		env.SentientSystems_UnitAction(1, BAND_ID, "concert")
+
+		assert.same({}, env.SentientSystems_GetBlockerState(1).units)
+		assert.equal(HELD, env.SentientSystems_EndTurn(1))
+
+		world.localPlayer = 1
+		env.SentientSystems_SendHeldRequest("UnitAction", 1, BAND_ID, "concert")
+
+		assert.same({ BAND_ID }, env.SentientSystems_GetBlockerState(1).units)
+	end)
+
+	it("goes out after the switch, or returns the reason it can't", function()
+		local env, _, world = LoadBand()
+
+		world.localPlayer = 1
+
+		assert.is_nil(env.SentientSystems_SendHeldRequest("UnitAction", 1, BAND_ID, "concert"))
+		assert.equal(1, #env.requests)
+		assert.equal("Player 1 has no unit 9.", env.SentientSystems_SendHeldRequest("UnitAction", 1, 9, "concert"))
+	end)
+
+	it("leaves the unit's other orders to go out at once", function()
+		local env, held = LoadBand({ "skip" })
+
+		env.SentientSystems_UnitAction(1, BAND_ID, "skip")
+
+		assert.same({}, held)
+		assert.equal(1, #env.requests)
 	end)
 end)
 

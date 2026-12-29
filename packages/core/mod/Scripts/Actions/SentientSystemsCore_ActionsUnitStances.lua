@@ -190,6 +190,10 @@ function SentientSystems_DoOperation(unit, action, operationType, options)
 		return SentientSystems_GetOrderFailure(unit, action, canEver, options and options.hint)
 	end
 
+	if options and options.needsSeat and SentientSystems_HoldRequest("UnitAction", unit:GetOwner(), unit:GetID(), action) then
+		return nil, { held = true }
+	end
+
 	UnitManager.RequestOperation(unit, hash)
 
 	return nil

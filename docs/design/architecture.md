@@ -67,14 +67,14 @@ A war isn't held. It [begins at once](agents/deals-and-wars.md#wars).
 3. After you end your turn, the agent players mod switches to the agent. The agent first answers [the deals and requests that wait for it](agents/deals-and-wars.md#offers-that-cross).
 4. The agent players mod sends each held request with core's `sendHeldRequest`, in the order it came, with the end turn last.
 
-Both functions are in the [shared table](#player-list) and take the action's name, the player ID, and the action's other arguments. `Scripts/Actions/SentientSystemsCore_ActionsHeld.lua` in the core mod holds and sends.
+Both functions are in the [shared table](#player-list) and take the action's name, the player ID, and the action's other arguments. `Scripts/SentientSystemsCore_Held.lua` in the core mod holds and sends.
 
 These rules apply to them:
 
 - **Core checks a held request again before it sends it.** The game may have changed since the agent called the tool. When a check fails, the request doesn't go out, and `sendHeldRequest` returns the reason. The agent reads it in its events on its next turn.
 - **An end turn isn't checked again.** A blocker that came up since then would refuse it, and the round would wait for good.
 - **Core never sends for a player who isn't in the seat.** A request sent before the switch is held again, so an agent's end turn can't end yours.
-- **A repeated request is held once.** Otherwise the second peace offer to an AI would fail, because the first one ended the war.
+- **A repeated request is held once.** Otherwise the second peace offer to an AI would fail, because the first one ended the war. Core keeps a note of each held request until it sends it, and passes on only a new one. So the agent players mod must send every request it takes.
 - **With no agent players mod, core sends every request at once.** One agent in single player is always the local player.
 - **Held requests don't save with the game.** An agent whose turn is still active after a load gets its turn signal again, and decides again.
 - **The hold prints nothing.** A line printed inside an action [breaks its reply](../findings/agent-runs/beside-you.md#what-we-know-now).

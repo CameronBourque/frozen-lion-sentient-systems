@@ -4,6 +4,7 @@ include("SentientSystemsCore_Common")
 SentientSystems_Include("SentientSystemsCore_Json")
 SentientSystems_Include("SentientSystemsCore_Text")
 SentientSystems_Include("SentientSystemsCore_Lookups")
+SentientSystems_Include("SentientSystemsCore_Held")
 
 local MAX_LISTED = 8
 
@@ -150,7 +151,6 @@ function SentientSystems_ListTiles(tiles)
 end
 
 SentientSystems_Include("SentientSystemsCore_ActionsWatches")
-SentientSystems_Include("SentientSystemsCore_ActionsHeld")
 SentientSystems_Include("SentientSystemsCore_ActionsUnits")
 SentientSystems_Include("SentientSystemsCore_ActionsWmds")
 SentientSystems_Include("SentientSystemsCore_ActionsCities")

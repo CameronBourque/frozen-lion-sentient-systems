@@ -13,7 +13,7 @@ The rules are in [architecture.md](../../design/architecture.md#held-requests). 
 
    Add the function that sends a held request. It runs the action again, except for an end turn, which skips the checks. Commit: `feat(core): hold requests that need the local seat`.
 5. **Concert.** Hold a rock band's concert too. The band keeps its moves until the switch, so leave a unit with a held concert out of the units that need orders. Commit: `feat(core): hold a rock band's concert`.
-6. **Agent players mod.** Keep each agent's held requests in order, once each, and send them on request with the end turn last. Empty the list before sending, since core can hold a request again. Commit: `feat(agents): keep each agent's held requests`.
+6. **Agent players mod.** Keep each agent's held requests in order, and send every one of them on request, with the end turn last. Core passes each on once. Empty the list before sending, since core can hold a request again. Commit: `feat(agents): keep each agent's held requests`.
 
 ## Done when
 

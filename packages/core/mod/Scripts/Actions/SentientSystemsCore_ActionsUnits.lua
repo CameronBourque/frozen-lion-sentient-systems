@@ -183,10 +183,18 @@ local function UnitAction(playerID, unitID, action, x, y, type)
 		return "Unknown unit action " .. tostring(action) .. ". The actions are " .. GetActionNames() .. "."
 	end
 
-	failure = ACTIONS[action](playerID, unit, x, y, type)
+	local fields
+
+	failure, fields = ACTIONS[action](playerID, unit, x, y, type)
+
+	if fields ~= nil then
+		return failure, fields
+	end
 
 	return SentientSystems_Watched(failure, GetOrderWatch(playerID, unit, action))
 end
+
+SentientSystems_AddHeldAction("UnitAction", UnitAction)
 
 function SentientSystems_UnitAction(playerID, unitID, action, x, y, type)
 	return SentientSystems_RunAction("UnitAction", UnitAction, playerID, unitID, action, x, y, type)

@@ -91,6 +91,6 @@ export const BLOCKERS = z.object({
 		"Each end-turn blocker once, in the game's order. The first one is the Next Turn button's prompt.",
 	),
 	units: z.array(z.number()).describe(
-		"The IDs of the player's units that need orders: those with moves left and no standing order, such as fortify. The list comes from the units, because the game updates its unit blockers only on its own events.",
+		"The IDs of the player's units that need orders: those with moves left and no standing order, such as fortify or a held concert. The list comes from the units, because the game updates its unit blockers only on its own events.",
 	),
 });
