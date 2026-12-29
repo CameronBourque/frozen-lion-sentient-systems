@@ -12,6 +12,9 @@ local seatID = nil
 -- The game changes the local player later: docs/findings/tuner/human-seats.md
 local isSwitching = false
 
+-- Your turn, begun again while the switches go on.
+local hasYourTurnBegunAgain = false
+
 local function IsPlaying(playerID)
 	local player = Players[playerID]
 
@@ -72,13 +75,30 @@ function SentientSystems_FinishSwitch(playerID)
 	isSwitching = false
 
 	if playerID == yourID then
-		yourID, seatID = nil, nil
+		if hasYourTurnBegunAgain and IsPlaying(playerID) then
+			SentientSystems_SendEndTurn(playerID)
+		end
+
+		yourID, seatID, hasYourTurnBegunAgain = nil, nil, false
 	elseif IsPlaying(playerID) then
 		SentientSystems_SendHeldRequests(playerID)
 		SentientSystems_SendEndTurn(playerID)
 	end
 
 	SentientSystems_EndAgentTurns()
+end
+
+-- A second end turn can skip a turn: docs/findings/actions/end-turn.md
+function SentientSystems_EndTurnAgain(playerID, isFirstTime)
+	if seatID == nil then
+		return
+	end
+
+	if playerID == yourID then
+		hasYourTurnBegunAgain = isFirstTime == false
+	elseif playerID == seatID and not isSwitching and isFirstTime == false then
+		SentientSystems_SendEndTurn(playerID)
+	end
 end
 
 -- An end turn held after yours fires no game event, so it starts the switches.

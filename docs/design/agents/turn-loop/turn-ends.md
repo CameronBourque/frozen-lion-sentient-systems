@@ -16,13 +16,20 @@ The game ends the turn of the local player only, and in your own game that is yo
 
 The rules cover every [turn style](../slot-type/game-modes.md#turn-styles). One at a time, an agent's turn begins only when the last one ends, so your seat comes back while that agent thinks. An agent at war with you in a dynamic game plays after the others, in the same way.
 
-They also cover an agent whose turn begins again after the switch away from it, because that agent is done and active once more.
-
 ## What starts them
 
 - **Each batch of game events.** `Events.GameCoreEventPublishComplete` follows the end of a turn, a defeat, and a turn that begins again.
 - **An agent's end turn.** One that comes after yours sends the game nothing, so no event has to follow. The hold itself runs the rules.
 - **`Events.LocalPlayerChanged`.** It says that a switch is done. The game changes the local player only after the call that asks for it, and an end turn sent before then would end the wrong turn.
+
+## A turn that begins again
+
+An order can make a turn that is over [begin again](../../../findings/tuner/early-turn-end.md#orders-after-the-end), and the round then waits for that player. `SentientSystems_EndTurnAgain(playerID, isFirstTime)` runs on `Events.PlayerTurnActivated`, which passes `isFirstTime` as false for such a turn. What the mod does depends on whose turn it is:
+
+- **The agent in the seat.** It sends a second end turn at once.
+- **An agent whose seat it has left.** It sends nothing. That agent is done and active once more, so the rules above switch to it again.
+- **You, while the switches go on.** It switches back to your seat and ends your turn there. Then the rules go on with the agents that are left.
+- **You, with no switch going on.** It leaves your turn alone, because you may have cancelled your end turn yourself.
 
 ## The local seat
 
@@ -39,6 +46,7 @@ It leaves a defeated player's seat alone.
 | --- | --- |
 | The next switch comes from the game's state, not from a list made when you end your turn | A list is wrong once a turn begins after it was made, begins again, or ends by a defeat |
 | One handler runs on each batch of game events, not one for each kind of event | In two tests, [the event for a turn's end never came](../../../findings/tuner/turn-styles.md#results), and the round stopped. Any later batch now moves the round on |
+| A second end turn goes out only on `Events.PlayerTurnActivated`, not after a wait | A second end turn in the same turn [can skip a turn](../../../findings/actions/end-turn.md#ending-the-turn) |
 | Your seat comes back while an agent still plays | You see your own screen while you wait. Late in a game, the extra switch costs [a pause of some seconds](../../../findings/tuner/late-turn-ends.md#what-we-know-now) |
 | The gameplay script has a table of its own, not core's shared one | Core makes its table again each time its UI script loads, which would erase the function |
 | A switch sets back every marked seat, not only the one it leaves | A seat that was lost in an earlier switch comes back too |

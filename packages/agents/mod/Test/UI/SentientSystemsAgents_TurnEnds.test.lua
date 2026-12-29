@@ -287,3 +287,108 @@ describe("a round that goes wrong", function()
 		assert.same({ AGENT_1 }, switches)
 	end)
 end)
+
+describe("a turn that begins again during a switch", function()
+	local function BeginTurn(id, isFirstTime)
+		playing[id] = true
+		env.SentientSystems_EndTurnAgain(id, isFirstTime)
+	end
+
+	-- The first end turn of the agent in the seat is lost.
+	local function LoseFirstEndTurn(id, isFirstTime)
+		local isLost = false
+
+		onEndTurn = function(endedID)
+			if endedID == id and not isLost then
+				isLost = true
+				playing[id] = true
+			end
+		end
+		EndYourTurn()
+		env.SentientSystems_EndTurnAgain(id, isFirstTime)
+		RunGame()
+	end
+
+	before_each(function()
+		EndAgentTurn(AGENT_1)
+		EndAgentTurn(AGENT_2)
+	end)
+
+	it("is ended again at once when it is the agent's in the seat", function()
+		LoseFirstEndTurn(AGENT_1, false)
+
+		assert.same({ { "EndTurn", AGENT_1 }, { "EndTurn", AGENT_1 }, { "EndTurn", AGENT_2 } }, sent)
+		assert.same({ AGENT_1, AGENT_2, YOU }, switches)
+	end)
+
+	it("gets no second end turn when the agent's turn begins for the first time", function()
+		LoseFirstEndTurn(AGENT_1, true)
+
+		assert.same({ { "EndTurn", AGENT_1 } }, sent)
+	end)
+
+	it("gets no second end turn before the switch to the agent is done", function()
+		playing[YOU] = false
+		env.SentientSystems_EndAgentTurns()
+		BeginTurn(AGENT_1, false)
+
+		assert.same({}, sent)
+
+		RunGame()
+
+		assert.same({ { "EndTurn", AGENT_1 }, { "EndTurn", AGENT_2 } }, sent)
+	end)
+
+	it("is ended again after the switch back when it is yours, and the other agents follow", function()
+		onEndTurn = function(id)
+			if id == AGENT_1 then
+				BeginTurn(YOU, false)
+			end
+		end
+		EndYourTurn()
+
+		assert.same({ AGENT_1, YOU, AGENT_2, YOU }, switches)
+		assert.same({ { "EndTurn", AGENT_1 }, { "EndTurn", YOU }, { "EndTurn", AGENT_2 } }, sent)
+	end)
+
+	it("isn't ended when it is your next turn", function()
+		onEndTurn = function(id)
+			if id == AGENT_1 then
+				env.SentientSystems_EndTurnAgain(YOU, false)
+			elseif id == AGENT_2 then
+				turn = 6
+				BeginTurn(YOU, true)
+			end
+		end
+		EndYourTurn()
+
+		assert.same({ { "EndTurn", AGENT_1 }, { "EndTurn", AGENT_2 } }, sent)
+		assert.is_true(playing[YOU])
+	end)
+
+	it("is left alone once the switches are over, since you can cancel your end turn", function()
+		EndYourTurn()
+		BeginTurn(YOU, false)
+		RunGame()
+
+		assert.same({ { "EndTurn", AGENT_1 }, { "EndTurn", AGENT_2 } }, sent)
+		assert.is_true(playing[YOU])
+	end)
+
+	it("is ended once, not in the switches of a later round", function()
+		onEndTurn = function(id)
+			if id == AGENT_1 and turn == 5 then
+				BeginTurn(YOU, false)
+			end
+		end
+		EndYourTurn()
+		turn = 6
+		playing = { [AGENT_1] = true, [AGENT_2] = true }
+		sent = {}
+		EndAgentTurn(AGENT_1)
+		EndAgentTurn(AGENT_2)
+		RunGame()
+
+		assert.same({ { "EndTurn", AGENT_1 }, { "EndTurn", AGENT_2 } }, sent)
+	end)
+end)

@@ -120,6 +120,7 @@ describe("the turn ends", function()
 
 		Helpers.Fire(env.Events, "GameCoreEventPublishComplete")
 		Helpers.Fire(env.Events, "LocalPlayerChanged", 1)
+		Helpers.Fire(env.Events, "PlayerTurnActivated", 1, false)
 
 		assert.same({}, env.printed)
 	end)

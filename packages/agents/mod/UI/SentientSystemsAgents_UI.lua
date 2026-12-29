@@ -36,3 +36,4 @@ SentientSystems_CatchErrors("ShareWithCore", ShareWithCore)()
 -- Each batch of game events, since a turn can end or begin again in any.
 Events.GameCoreEventPublishComplete.Add(SentientSystems_CatchErrors("EndAgentTurns", SentientSystems_EndAgentTurns))
 Events.LocalPlayerChanged.Add(SentientSystems_CatchErrors("FinishSwitch", SentientSystems_FinishSwitch))
+Events.PlayerTurnActivated.Add(SentientSystems_CatchErrors("EndTurnAgain", SentientSystems_EndTurnAgain))
