@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.97.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.96.0...core-v0.97.0) (2026-12-29)
+
+
+### Features
+
+* **agents:** keep quicksaves in the mod's folder ([385df8f](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/385df8f92aeb81052ce104f8706655f745bc9d7e))
+* **agents:** load a game from the lobby ([385df8f](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/385df8f92aeb81052ce104f8706655f745bc9d7e))
+* **agents:** save the mod's games in their own folder ([385df8f](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/385df8f92aeb81052ce104f8706655f745bc9d7e))
+
 ## [0.96.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.95.0...core-v0.96.0) (2026-12-28)
 
 
