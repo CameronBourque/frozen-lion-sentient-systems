@@ -32,7 +32,7 @@ Each of these is added once, and needs no tuning after it works.
 - A stop button and spending limit settings in the game, so a player can [stop an agent](../../design/agents/turn-loop/stopping.md) without leaving the game. Decide whether it is still needed beside the [bridge GUI](../phase-3/README.md)'s stop button.
 - A checkbox in the game, for single player, that keeps your popups open while an MCP client has the [seat claim](../../design/architecture.md#seat-claim). Decide what it does with the popups that [hold the event queue](../../design/core/mod/README.md#popups), since the client's requests wait until those close
 - Missing-bridge message, and the [updates](../../design/distribution.md#updates) of the installed app and the bare executable
-- Sign the installer and the bridge executable, so Microsoft Edge and SmartScreen don't block a first install. See the [unsigned executable risk](../../risks.md)
+- Sign the installer and the bridge executable, so Microsoft Edge and SmartScreen don't block a first install. See the [unsigned executable risk](../../risks/release.md)
 - A recommended model in the model picker, with its measured cost for a game, from a short test of a few models
 - Bridge release on GitHub and mod upload to the Workshop
 - The [check of the core range](../../design/versioning.md#runtime-checks): a message in the game that names the mod to update when core is outside a feature mod's range

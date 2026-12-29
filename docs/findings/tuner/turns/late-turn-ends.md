@@ -2,7 +2,7 @@
 
 Status: open. On turns 96 to 110 of a game with 12 civs, ending the agents' turns took about 14 s a round for two agents and 23 s for four, in a hosted game and in a local one. No round stalled for minutes or lost a seat.
 
-How long the agents' turn ends pause a late game, and what can hold a round. How the turns end is in [human-seats.md](human-seats.md#method).
+How long the agents' turn ends pause a late game, and what can hold a round. How the turns end is in [human-seats.md](../human-seats.md#method).
 
 ## Questions
 
@@ -25,36 +25,36 @@ Confirmed on Windows, 2026-12-22. One round waited until the test ended an agent
 
 ### In a local game
 
-Confirmed on Windows, 2026-12-23, with our DLL and its hooks on [AI requests](../dll/ai-requests/hook.md) and [deals](../dll/human-deals.md):
+Confirmed on Windows, 2026-12-23, with our DLL and its hooks on [AI requests](../../dll/ai-requests/hook.md) and [deals](../../dll/human-deals.md):
 
 - **The pause is as long as in a hosted game.** For two agents, a round's switches took 13.7 to 15.1 s from turn 96 to turn 111. For four, they took 23.0 to 24.2 s from turn 96 to turn 100. Each switch took 3.8 to 4.6 s.
 - **With DeDesync on, the first part of the pause was gone.** Each switch reached `LocalPlayerChanged` in 0.3 to 0.4 s in two games with that mod, over 34 switches. In a game with the same fixes and without it, in 3.9 to 4.5 s. The game still froze for up to 3 s after that.
-- **The pause has two causes.** They're in [switch-pause.md](../lua/computer-slots/switch-pause.md). The two games with DeDesync are in [stall-cause.md](../lua/computer-slots/stall-cause.md#results).
+- **The pause has two causes.** They're in [switch-pause.md](../../lua/computer-slots/switch-pause.md). The two games with DeDesync are in [stall-cause.md](../../lua/computer-slots/stall-cause.md#results).
 - **The game is frozen for most of it.** No game event arrived for 4 to 6 s around each switch.
 - **No round stalled for minutes.** No status request timed out. No person played these rounds either.
 - **No seat was lost.** Every seat was human at each turn start from turn 97. The agents' cities went idle one by one, as nobody gave them production. At most one unit of an agent other than traders moved with no queued move in a counted round, and what moved it wasn't checked.
 - **No AI request to an agent stopped a round.** The deals that the AIs sent to the agents stayed pending, and the rounds went on.
 - **An agent's turn began again only after the switch to it.** A second end turn worked each of the four times. No agent's turn began again after it ended.
-- **Turns 110 and 111 each had a second round.** Players 0, 1, and 2 each got a second turn with the same turn number, with the same switches. The World Congress [met on both turns](../actions/human-seat-choices.md#results) in the hosted game from this save. A session [is a second round](../actions/human-seat-choices.md#votes-in-a-session) of its game turn, and each agent votes in it.
-- **An early close can hold a round.** On turn 108, the test closed player 10's deal to player 0 before the leader screen had opened. The screen stayed open and the round stopped, as [local-game-wars.md](../actions/diplomacy/local-game-wars.md#method) says. It went on once the test closed the screen.
+- **Turns 110 and 111 each had a second round.** Players 0, 1, and 2 each got a second turn with the same turn number, with the same switches. The World Congress [met on both turns](../../actions/human-seat-choices.md#results) in the hosted game from this save. A session [is a second round](../../actions/human-seat-choices.md#votes-in-a-session) of its game turn, and each agent votes in it.
+- **An early close can hold a round.** On turn 108, the test closed player 10's deal to player 0 before the leader screen had opened. The screen stayed open and the round stopped, as [local-game-wars.md](../../actions/diplomacy/local-game-wars.md#method) says. It went on once the test closed the screen.
 
 ## Method
 
 ### Hosted game
 
-1. Load the turn 96 save in [switch-stalls.md](../lua/computer-slots/switch-stalls.md#method) as [human-seat-saves.md](human-seat-saves.md#method) says. Before its first launch, set the slot of each agent to `SS_TAKEN`. For the rounds with no switch, leave them at `SS_COMPUTER`.
+1. Load the turn 96 save in [switch-stalls.md](../../lua/computer-slots/switch-stalls.md#method) as [human-seat-saves.md](../human-seat-saves.md#method) says. Before its first launch, set the slot of each agent to `SS_TAKEN`. For the rounds with no switch, leave them at `SS_COMPUTER`.
 2. Check that each seat's `IsHuman()` and `IsTurnActive()` are true.
-3. Add the chain in [human-seats.md](human-seats.md#method), with a print of the time in each handler.
+3. Add the chain in [human-seats.md](../human-seats.md#method), with a print of the time in each handler.
 4. End player 0's turn from `InGame` 4 s after it starts. Send a status request every 2 s, and close the open diplomacy sessions in it.
 5. At each turn start, print each seat's `IsHuman()`, its cities with no production, and its units' plots and queued moves.
 6. In `CityBannerManager`, walk the children of each control in `Controls`, and count those wider than the screen.
 
 ### Local game
 
-1. Install the DLL of [human-deals.md](../dll/human-deals.md#method). Load the same save with `SERVER_TYPE_NONE`, and set the agents' seats on player 0's turn, as [local-human-seats.md](local-human-seats.md#method) says.
-2. Replace `Game.GetLocalPlayer` in the diplomacy views with the version from [between-human-seats.md](../actions/diplomacy/between-human-seats.md#method).
+1. Install the DLL of [human-deals.md](../../dll/human-deals.md#method). Load the same save with `SERVER_TYPE_NONE`, and set the agents' seats on player 0's turn, as [local-human-seats.md](../local-human-seats.md#method) says.
+2. Replace `Game.GetLocalPlayer` in the diplomacy views with the version from [between-human-seats.md](../../actions/diplomacy/between-human-seats.md#method).
 3. In `SentientSystemsCore_UI`, end the agents' turns from events. An agent's turn starts only when the turn before it ends, so the chain of the hosted game doesn't fit:
-	- On an agent's `Events.PlayerTurnActivated`, switch to it with the one-call switch in [human-seats.md](human-seats.md#method). If it already is the local player, end its turn.
+	- On an agent's `Events.PlayerTurnActivated`, switch to it with the one-call switch in [human-seats.md](../human-seats.md#method). If it already is the local player, end its turn.
 	- On `Events.LocalPlayerChanged` to an agent whose turn is active, end its turn.
 	- On the last agent's `Events.PlayerTurnDeactivated`, switch to player 0.
 4. Print `Automation.GetTime()` in each handler. `os.clock()` counts whole seconds.

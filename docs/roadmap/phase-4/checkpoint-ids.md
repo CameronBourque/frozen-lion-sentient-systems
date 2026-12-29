@@ -19,6 +19,6 @@ The bridge logs a new ID for each agent's turn, a held end turn included. A save
 ## Record
 
 - [findings/game-api.md](../../findings/game-api.md#questions): answer question 1.
-- [risks.md](../../risks.md): settle the game property risk.
+- [risks/connection.md](../../risks/connection.md): settle the game property risk.
 - [design/core/mod/game.md](../../design/core/mod/game.md): the ID in the game facts, and the function that writes it.
 - [design/core/bridge/logs.md](../../design/core/bridge/logs.md): the log event.

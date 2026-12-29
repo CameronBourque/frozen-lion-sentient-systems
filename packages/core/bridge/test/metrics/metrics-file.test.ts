@@ -113,7 +113,7 @@ describe("writeMetrics", () => {
 	});
 	describe("writeFinalMetrics", () => {
 		function answerTurn(turn: number | null): void {
-			answerStash(game, { "SentientSystems_GetMetrics()": METRICS, "SentientSystems_GetGame()": { turn, localPlayer: 0 } });
+			answerStash(game, { "SentientSystems_GetMetrics()": METRICS, "SentientSystems_GetGame()": { turn, player: 0 } });
 		}
 
 		test("writes the final lines for the game's current turn", async () => {

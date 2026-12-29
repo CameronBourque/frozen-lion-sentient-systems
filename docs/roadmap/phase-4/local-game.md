@@ -28,4 +28,4 @@ With another mod's DLL in the row, the message names that mod.
 ## Record
 
 - [design/agents/slot-type/game-modes.md](../../design/agents/slot-type/game-modes.md#local): the local game as built.
-- [findings/tuner/turn-style-data.md](../../findings/tuner/turn-style-data.md): anything the turn styles do differently.
+- [findings/tuner/turns/turn-style-data.md](../../findings/tuner/turns/turn-style-data.md): anything the turn styles do differently.

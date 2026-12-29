@@ -32,6 +32,7 @@ end)
 before_each(function()
 	env = Game.new()
 	env.Events = Helpers.EventTable()
+	env.LuaEvents = Helpers.EventTable()
 	env.ExposedMembers = { SentientSystems = {} }
 	SetMarks({})
 	env.Modding = {
@@ -107,14 +108,23 @@ describe("the player list", function()
 end)
 
 describe("the turn ends", function()
-	it("give core the hold and the done check, with or without marks", function()
+	it("give core the hold, the done check, and the note of an action, with or without marks", function()
 		Game.run(env, "UI/SentientSystemsAgents_UI.lua")
 
 		assert.equal(env.SentientSystems_HoldForAgent, env.ExposedMembers.SentientSystems.holdRequest)
 		assert.equal(env.SentientSystems_IsTurnDone, env.ExposedMembers.SentientSystems.isTurnDone)
+		assert.equal(env.SentientSystems_NoteAction, env.ExposedMembers.SentientSystems.noteAction)
 	end)
 
 	it("do nothing in a game with no marks", function()
+		env.Game = {
+			GetCurrentGameTurn = function()
+				return 5
+			end,
+			GetLocalPlayer = function()
+				return 1
+			end,
+		}
 		Game.run(env, "UI/SentientSystemsAgents_UI.lua")
 		env.printed = {}
 

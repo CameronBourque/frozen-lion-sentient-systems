@@ -2,7 +2,7 @@
 
 Play a late local game beside two real agents, and fix what the hosted game doesn't show. Part of [phase 4](README.md).
 
-No real agent has played simultaneous turns in a local game. See the [risk](../../risks.md).
+No real agent has played simultaneous turns in a local game. See the [risk](../../risks/games.md).
 
 ## Tasks
 
@@ -15,6 +15,6 @@ No round stops, crashes, or loses a seat, and each agent plays each turn once.
 
 ## Record
 
-- [findings/tuner/turn-style-data.md](../../findings/tuner/turn-style-data.md#questions): the World Congress, and the two mods.
+- [findings/tuner/turns/turn-style-data.md](../../findings/tuner/turns/turn-style-data.md#questions): the World Congress, and the two mods.
 - [findings/tuner/local-screen.md](../../findings/tuner/local-screen.md): what your screen shows.
-- [risks.md](../../risks.md): the local game's risk.
+- [risks/games.md](../../risks/games.md): the local game's risk.

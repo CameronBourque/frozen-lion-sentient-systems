@@ -77,7 +77,7 @@ Code can't check fun or advice. Agent players must be more fun to play against t
 
 ## State size
 
-Measurement sets the state size per turn. Phase 2 sends the full state, measures it, and trims. See the [risk](../risks.md).
+Measurement sets the state size per turn. Phase 2 sends the full state, measures it, and trims. See the [risk](../risks/agents.md).
 
 `npm run state` prints the size in bytes of the state, the choices, and each tree, and under the state and the choices, the size and share of each section, largest first. During a game, the bridge logs the state's sizes on each turn in a `state_size` record, as [logs.md](core/bridge/logs.md) says.
 

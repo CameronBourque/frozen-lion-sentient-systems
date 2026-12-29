@@ -92,9 +92,7 @@ end
 
 -- Agents that are done: docs/design/core/mod/lines.md#turn-events
 local function IsDoneAgentID(playerID)
-	local isTurnDone = ExposedMembers.SentientSystems.isTurnDone
-
-	return isTurnDone ~= nil and IsAgentID(playerID) and isTurnDone(playerID)
+	return IsAgentID(playerID) and SentientSystems_IsAgentDone(playerID)
 end
 
 local function PrintAgentTurn(playerID, ...)

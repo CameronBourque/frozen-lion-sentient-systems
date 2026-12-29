@@ -1,29 +1,35 @@
 // Tests for mcp/player.ts, against the fake game.
 
 import { expect, test } from "vitest";
-import { localPlayer } from "../../src/mcp/player.js";
+import { currentPlayer } from "../../src/mcp/player.js";
 import { startGame } from "../tuner/fake-game.js";
 import { answerStash } from "./tools.js";
 
-test("localPlayer asks the core mod's state for the local player", async () => {
+test("currentPlayer asks the core mod's state for the player on each call", async () => {
 	const { game, client } = await startGame();
 
-	answerStash(game, { "SentientSystems_GetGame()": { turn: 1, localPlayer: 2 } });
+	answerStash(game, { "SentientSystems_GetGame()": { turn: 1, player: 1 } });
 
-	expect(await localPlayer(client)()).toEqual({ ok: true, playerID: 2 });
+	const player = currentPlayer(client);
+
+	expect(await player()).toEqual({ ok: true, playerID: 1 });
 	expect(game.commands[0]).toMatchObject({ stateIndex: 130 });
+
+	answerStash(game, { "SentientSystems_GetGame()": { turn: 1, player: 2 } });
+
+	expect(await player()).toEqual({ ok: true, playerID: 2 });
 });
 
-test("localPlayer fails on a local player that isn't a player ID", async () => {
+test("currentPlayer fails while no agent has a turn to play", async () => {
 	const { game, client } = await startGame();
 
-	answerStash(game, { "SentientSystems_GetGame()": { turn: 1, localPlayer: -1 } });
+	answerStash(game, { "SentientSystems_GetGame()": { turn: 1 } });
 
-	expect(await localPlayer(client)()).toEqual({ ok: false, error: "The game's local player is -1, not a player ID" });
+	expect(await currentPlayer(client)()).toEqual({ ok: false, error: expect.stringContaining("No agent has a turn to play now") as unknown });
 });
 
-test("localPlayer says what to do when the core mod isn't loaded", async () => {
+test("currentPlayer says what to do when the core mod isn't loaded", async () => {
 	const { client } = await startGame([{ index: 0, name: "Main State" }]);
 
-	expect(await localPlayer(client)()).toMatchObject({ ok: false, error: expect.stringContaining("Turn on Sentient Systems Core") as unknown });
+	expect(await currentPlayer(client)()).toMatchObject({ ok: false, error: expect.stringContaining("Turn on Sentient Systems Core") as unknown });
 });

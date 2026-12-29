@@ -67,7 +67,7 @@ A war isn't held. It [begins at once](agents/deals-and-wars.md#wars).
 3. After you end your turn, the agent players mod [switches to the agent](agents/turn-loop/turn-ends.md). The agent first answers [the deals and requests that wait for it](agents/deals-and-wars.md#offers-that-cross).
 4. The agent players mod sends each held request with core's `sendHeldRequest`, in the order it came, with the end turn last.
 
-Both functions are in the [shared table](#player-list) and take the action's name, the player ID, and the action's other arguments. `Scripts/SentientSystemsCore_Held.lua` in the core mod holds and sends.
+`sendHeldRequest` and `holdRequest` are in the [shared table](#player-list) and take the action's name, the player ID, and the action's other arguments. `Scripts/SentientSystemsCore_Held.lua` in the core mod holds and sends.
 
 `UI/SentientSystemsAgents_HeldRequests.lua` in the agent players mod keeps a list for each agent, and `SentientSystems_SendHeldRequests(playerID)` there empties one agent's list and sends it.
 
@@ -83,9 +83,13 @@ These rules apply to them:
 - **Held requests don't save with the game.** An agent whose turn is still active after a load gets its turn signal again, and decides again.
 - **The hold prints nothing.** A line printed inside an action [breaks its reply](../findings/agent-runs/beside-you.md#what-we-know-now).
 
+### Actions beside you
+
+Core calls `noteAction()`, in the [shared table](#player-list), before each action that it runs or sends. An agent's order can begin your turn again after you end it, and the agent players mod then [ends it again](agents/turn-loop/turn-ends.md#your-turn). With no such function, core only runs the action.
+
 ### Agents that are done
 
-An agent is done with a round when the agent players mod holds its end turn, or has already sent it. A game turn has one round, and a second when a [World Congress meets](agents/turn-loop/turn-ends.md#a-world-congress-session). The agent has nothing left to decide, but its turn can still be active, or [begin again](../findings/tuner/late-turn-ends.md#what-we-know-now).
+An agent is done with a round when the agent players mod holds its end turn, or has already sent it. A game turn has one round, and a second when a [World Congress meets](agents/turn-loop/turn-ends.md#a-world-congress-session). The agent has nothing left to decide, but its turn can still be active, or [begin again](../findings/tuner/turns/late-turn-ends.md#what-we-know-now).
 
 Core asks before it prints a turn signal, with `isTurnDone(playerID)` in the [shared table](#player-list), and prints none for an agent that is done. With no such function, as in single player, no agent is done early and core prints every signal.
 
@@ -105,6 +109,7 @@ Core asks before it prints a turn signal, with `isTurnDone(playerID)` in the [sh
 | Core makes the shared table, not the agent players mod | Core is the one mod that's always on. A mod that's turned off can't clear what it left |
 | The agent players mod holds an agent's requests, not core | Only agents beside you need a hold. Core would otherwise have to know about your turn and the switches |
 | The agent players mod says when an agent is done, not core or the bridge | It ends the turn, so it knows whether it will end it again. A model that played the turn again could have its late `end_turn` held for the next turn, which would then end unplayed |
+| Core tells of each action, not only of those that send the game a request | Core can't tell which request will begin your turn again. A note too many changes nothing unless your turn begins again |
 | The bridge doesn't hold them | Every switch would depend on the tuner, and the seat has to be [set back in the same call](../findings/tuner/human-seats.md#what-we-know-now) as the switch |
 | Core checks a request both when the agent asks and when it goes out | The first check lets the agent decide again in the same turn. The second one catches what changed since |
 | Move a feature into core when a second mod needs it | No speculative shared code |

@@ -15,7 +15,7 @@ Confirmed on Windows, 2026-12-22, with the 2K account signed out:
 - **The game starts with one human.** `Network.HostGame(ServerType.SERVER_TYPE_NONE)` started a single-player game. Player 0 was `SS_TAKEN`, and the other players were `SS_COMPUTER`, even with their slots set to `SS_TAKEN` before the host.
 - **Two calls make a seat human in game.** `SetSlotStatus(SlotStatus.SS_TAKEN)`, then `Network.BroadcastPlayerInfo(id)`, ran in a UI state on turn 1. `Players[id]:IsHuman()` in `GameCore_Tuner` was then true for players 0 to 2.
 - **The tuner stays open.** `GameConfiguration.IsAnyMultiplayer()` is false.
-- **Humans play one at a time.** Player 1's turn began when player 0's ended, and player 2's when player 1's ended. The game's own setting doesn't change that, but [the mod's data](turn-style-data.md) does.
+- **Humans play one at a time.** Player 1's turn began when player 0's ended, and player 2's when player 1's ended. The game's own setting doesn't change that, but [the mod's data](turns/turn-style-data.md) does.
 - **The native AI leaves the seats alone.** Player 1's turn stayed active for 14 s, until the test ended it, and its units didn't move. Player 3, a computer player, founded its city.
 - **An agent's order needs no switch.** `FOUND_CITY` acted for players 1 and 2 on their own turns, while player 0 was the local player.
 - **An agent's turn end needs a switch.** The one-call switch in [human-seats.md](human-seats.md#method), then `ACTION_ENDTURN`, ended each agent's turn. Turn 2 began for player 0 with every seat still human.
@@ -23,7 +23,7 @@ Confirmed on Windows, 2026-12-22, with the 2K account signed out:
 - **A load drops the seats, and the marks survive.** After a save and a load, players 1 and 2 were `SS_COMPUTER`, with their marks. The same script set the seats again, and player 1's turn then waited.
 - **Without the calls, the native AI plays the agents.** In a game where the script wasn't loaded, it founded both agents' cities on turn 1.
 - **Deals and AI requests differ from a hosted game.** See [local-game-deals.md](../actions/diplomacy/local-game-deals.md) and [local-game-wars.md](../actions/diplomacy/local-game-wars.md).
-- **Late in a game, the turn ends pause it as long as a hosted one.** The times are in [late-turn-ends.md](late-turn-ends.md#in-a-local-game).
+- **Late in a game, the turn ends pause it as long as a hosted one.** The times are in [late-turn-ends.md](turns/late-turn-ends.md#in-a-local-game).
 - **The fixes for your screen work, with two gaps.** The gaps, and a crash and a freeze in the games with the fixes, are in [local-screen.md](local-screen.md).
 - **You can save and load only on your turn.** While an agent's turn is active, the pause menu disables **Save**, **Quick Save**, **Load**, and **Retire**. They came back on your turn. The checks are in `LocalPlayerActionSupport.lua`.
 - **A hosted game's save loads as a local game.** Loaded with `SERVER_TYPE_NONE`, it reached turn 105 with the tuner open, and `IsAnyMultiplayer()` was false. Confirmed, 2026-12-23.

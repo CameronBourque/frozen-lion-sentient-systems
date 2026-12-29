@@ -40,5 +40,25 @@ The checks ran on Windows on 2026-12-29, in new hosted games of the installed mo
 Where the results live:
 
 - The rules are in [turn-ends.md](../../../design/agents/turn-loop/turn-ends.md), and the turn signal is in [design/architecture.md](../../../design/architecture.md#agents-that-are-done).
-- The rounds are in [findings/tuner/human-seats.md](../../../findings/tuner/human-seats.md#what-we-know-now), and the turns that begin again in [early-turn-end.md](../../../findings/tuner/early-turn-end.md#orders-after-the-end).
+- The rounds are in [findings/tuner/human-seats.md](../../../findings/tuner/human-seats.md#what-we-know-now), and the turns that begin again in [early-turn-end.md](../../../findings/tuner/turns/early-turn-end.md#orders-after-the-end).
 - The session is in [findings/actions/human-seat-choices.md](../../../findings/actions/human-seat-choices.md#votes-in-a-session).
+
+## Agent orders beside you
+
+Pull request: feat: let agents act beside you.
+
+An agent's order can make your turn active again after you end it. The agent players mod then ends it again, unless you cancelled. The tools of an outside MCP client act for each agent in turn, and never for you.
+
+The checks ran on Windows on 2026-12-29, in new hosted games of the installed mod with two agents. A script gave the orders and the end turns, and called the MCP tools over HTTP.
+
+- **Your ended turn.** Each round ended with no second end turn from you, in all three turn styles, and with an agent at war with you in the dynamic one.
+- **Your cancel.** Your turn stayed active, also with an agent's order right behind the cancel. A real click and the Enter key were checked with a test mod, before the build.
+- **A queued move that stops short.** Your turn stayed active, also when an agent acted at that same moment.
+- **World Congress.** You voted first, then each agent ordered and voted, in all three turn styles. Your votes were the requests of the congress screen, sent by the script.
+- **MCP client.** It played agent 1, then agent 2, and got an error once both were done. In a game with no agents, it played your seat.
+- **Not tested.** Rounds that a model plays, a Special Session, and late rounds.
+
+Where the results live:
+
+- The rule for your turn is in [turn-ends.md](../../../design/agents/turn-loop/turn-ends.md#your-turn), and the player that the tools act for is in [game.md](../../../design/core/mod/game.md#player).
+- The turns are in [reopened-turns.md](../../../findings/tuner/turns/reopened-turns.md#your-turn-ended-again-by-the-mod), and the session is in [human-seat-choices.md](../../../findings/actions/human-seat-choices.md#votes-in-a-session).

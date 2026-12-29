@@ -1,13 +1,11 @@
 -- Turn ends: docs/design/agents/turn-loop/turn-ends.md
 
 SentientSystems_Include("SentientSystemsAgents_HeldRequests")
+SentientSystems_Include("SentientSystemsAgents_QueuedMoves")
 SentientSystems_Include("SentientSystemsAgents_Seats")
 
 -- Your seat, only while the switches go on.
 local yourID = nil
-
--- The round you ended when the switches began.
-local yourRound = nil
 
 -- The seat of the last switch, only while the switches go on.
 local seatID = nil
@@ -17,6 +15,15 @@ local isSwitching = false
 
 -- Your turn, begun again while the switches go on.
 local hasYourTurnBegunAgain = false
+
+-- By player ID, the last round the player's turn began in.
+local begunRounds = {}
+
+-- Since your last end turn, so an earlier action never ends your turn.
+local hasAgentActed = false
+
+-- Your cancel, until your turn begins again.
+local hasCancelled = false
 
 local function IsPlaying(playerID)
 	local player = Players[playerID]
@@ -52,6 +59,23 @@ local function IsEnding(playerID)
 	return IsPlaying(playerID) and SentientSystems_IsTurnDone(playerID)
 end
 
+-- Only this turn begins again: docs/findings/tuner/turns/early-turn-end.md
+local function IsYou(playerID)
+	if playerID ~= (yourID or Game.GetLocalPlayer()) then
+		return false
+	end
+
+	local _, people = SentientSystems_GetMarkedSeats()
+
+	for _, personID in ipairs(people) do
+		if personID == playerID then
+			return true
+		end
+	end
+
+	return false
+end
+
 local function StartSwitch(playerID)
 	seatID = playerID
 	isSwitching = true
@@ -68,13 +92,18 @@ function SentientSystems_EndAgentTurns()
 
 	if agentID ~= nil then
 		if yourID == nil then
-			yourID, yourRound = Game.GetLocalPlayer(), SentientSystems_GetRound()
+			yourID = Game.GetLocalPlayer()
 		end
 
 		StartSwitch(agentID)
 	elseif yourID ~= nil then
 		StartSwitch(yourID)
 	end
+end
+
+local function EndYourTurnAgain(playerID)
+	SentientSystems_SendEndTurn(playerID)
+	hasAgentActed = false
 end
 
 function SentientSystems_FinishSwitch(playerID)
@@ -86,7 +115,7 @@ function SentientSystems_FinishSwitch(playerID)
 
 	if playerID == yourID then
 		if hasYourTurnBegunAgain and IsPlaying(playerID) then
-			SentientSystems_SendEndTurn(playerID)
+			EndYourTurnAgain(playerID)
 		end
 
 		yourID, seatID, hasYourTurnBegunAgain = nil, nil, false
@@ -98,17 +127,54 @@ function SentientSystems_FinishSwitch(playerID)
 	SentientSystems_EndAgentTurns()
 end
 
--- A second end turn can skip a turn: docs/findings/actions/end-turn.md
-function SentientSystems_EndTurnAgain(playerID, isFirstTime)
-	if seatID == nil then
-		return
+local function HandleYourTurn(playerID, hasBegunAgain)
+	if not hasBegunAgain then
+		SentientSystems_ForgetQueuedMoves()
 	end
 
-	if playerID == yourID then
-		hasYourTurnBegunAgain = isFirstTime == false and yourRound == SentientSystems_GetRound()
+	local mustEnd = hasBegunAgain and hasAgentActed and not hasCancelled and not SentientSystems_HasMoveStoppedShort(playerID)
+
+	hasCancelled = false
+
+	if mustEnd and seatID == nil then
+		EndYourTurnAgain(playerID)
+	else
+		hasYourTurnBegunAgain = mustEnd
+	end
+end
+
+-- A second end turn can skip a turn: docs/findings/actions/end-turn.md
+function SentientSystems_EndTurnAgain(playerID, isFirstTime)
+	local round = SentientSystems_GetRound()
+	local hasBegunAgain = isFirstTime == false and begunRounds[playerID] == round
+
+	begunRounds[playerID] = round
+
+	if IsYou(playerID) then
+		HandleYourTurn(playerID, hasBegunAgain)
 	elseif playerID == seatID and not isSwitching and isFirstTime == false and SentientSystems_IsTurnDone(playerID) then
 		SentientSystems_SendEndTurn(playerID)
 	end
+end
+
+-- During the switches, the panel acts for the agent in the seat.
+function SentientSystems_NoteYourEndTurn()
+	if seatID == nil then
+		local playerID = Game.GetLocalPlayer()
+
+		begunRounds[playerID] = SentientSystems_GetRound()
+		hasAgentActed, hasCancelled = false, false
+		SentientSystems_KeepQueuedMoves(playerID)
+	end
+end
+
+function SentientSystems_NoteYourCancel()
+	hasCancelled = seatID == nil
+end
+
+-- Core calls it before each action, and an action can begin your turn again.
+function SentientSystems_NoteAction()
+	hasAgentActed = true
 end
 
 -- An end turn held after yours fires no game event, so it starts the switches.

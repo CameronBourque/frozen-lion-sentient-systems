@@ -2,7 +2,7 @@
 
 Status: open. In a local game on Windows, the four fixes kept your camera, panels, and fog of war while two agents took their turns, except for a trader's flag and a wonder. Both games with the fixes failed within four rounds: one crashed, and one froze. The panels override is the likely cause.
 
-Whether the [four fixes](your-screen-switch.md#the-fixes) for a hosted game keep your screen in a local one, and whether an agent's orders disturb your turn. How long the turn ends pause the game is in [late-turn-ends.md](late-turn-ends.md#in-a-local-game).
+Whether the [four fixes](your-screen-switch.md#the-fixes) for a hosted game keep your screen in a local one, and whether an agent's orders disturb your turn. How long the turn ends pause the game is in [late-turn-ends.md](turns/late-turn-ends.md#in-a-local-game).
 
 ## Questions
 
@@ -24,7 +24,7 @@ Confirmed on Windows from recordings of the game window and the logs, 2026-12-23
 
 ## Method
 
-1. Load the game and end the agents' turns as [late-turn-ends.md](late-turn-ends.md#local-game) says, with the four fixes in [your-screen-switch.md](your-screen-switch.md#method). Give the switch in its step 6 the reseat of the one-call switch.
+1. Load the game and end the agents' turns as [late-turn-ends.md](turns/late-turn-ends.md#local-game) says, with the four fixes in [your-screen-switch.md](your-screen-switch.md#method). Give the switch in its step 6 the reseat of the one-call switch.
 2. On each agent's turn start, move a land unit to a free tile next to it with `SentientSystems_MoveUnit`. Switch to the agent 3 s later, move another unit, and end its turn 2 s later.
 3. Before you end your turn, move the camera over an agent's capital. Record the window as [your-screen-switch.md](your-screen-switch.md#method) says.
 4. In `UnitFlagManager`, add the second check after the flag fix:

@@ -44,7 +44,7 @@ The four fixes are in [your-screen-switch.md](../../tuner/your-screen-switch.md#
 - **No game without it failed.** With the other three fixes and the same orders, one game played 10 full rounds and another played 8.
 - **DeDesync alone doesn't explain the second crash.** Steam installed that mod between the runs, so the second crash and the 8 rounds had it, and the others didn't.
 - **The override isn't the only cause of stalls.** One of the stalled games in [switch-stalls.md](switch-stalls.md#results) had none of the fixes.
-- **Without the fixes, neither happened.** The 23 rounds in [late-turn-ends.md](../../tuner/late-turn-ends.md#local-game-1) used the plain switch on the same save, with the same DLL.
+- **Without the fixes, neither happened.** The 23 rounds in [late-turn-ends.md](../../tuner/turns/late-turn-ends.md#local-game-1) used the plain switch on the same save, with the same DLL.
 - **A few late rounds can pass with it.** A hosted game played turns 97 and 98 with all four fixes.
 
 ## Method

@@ -47,16 +47,16 @@ From the files of the game:
 - **With our hooks, the same round went on.** The game played turns 97 to 102 from the same save, the last two with dynamic turns and a war. Each request to an agent became a notification.
 - **Your own requests still wait for you.** An AI's offer to you held the round until its screen closed.
 - **Deals between human players arrive in the same turn.** You sent agent 1 gold, and agent 1 sent agent 2 gold. Both got the notification while every turn was active. Each accepted on the next turn, and the gold moved.
-- **The sender has to close its session.** While it was open, `SentientSystems_RespondToDeal` found no deal. After the close, the receiver needed `ViewPendingDeal` first, as in [human-deals.md](../dll/human-deals.md#method).
+- **The sender has to close its session.** While it was open, `SentientSystems_RespondToDeal` found no deal. After the close, the receiver needed `ViewPendingDeal` first, as in [human-deals.md](../../dll/human-deals.md#method).
 
 ## Method
 
 1. Turn on the agent players mod. Its criteria and `UpdateDatabase` actions are in `packages/agents/mod/SentientSystemsAgents.modinfo`, and its SQL is in `packages/agents/mod/Data/`.
 2. In the core mod's UI script, when it loads in a local game, set each marked seat to `SS_TAKEN` and call `Network.BroadcastPlayerInfo(id)`.
-3. In `MainMenu`, set `SENTIENT_SYSTEMS_TURN_STYLE` to a [style's value](../../design/agents/slot-type/game-modes.md#turn-styles) before the host. Start a local game as [local-human-seats.md](local-human-seats.md#method) says.
+3. In `MainMenu`, set `SENTIENT_SYSTEMS_TURN_STYLE` to a [style's value](../../../design/agents/slot-type/game-modes.md#turn-styles) before the host. Start a local game as [local-human-seats.md](../local-human-seats.md#method) says.
 4. In game, read `TurnMode` with `GameInfo.TurnPhases()`, and print each player's `IsHuman()` and `IsTurnActive()`.
 5. Play rounds with the seats ending in different orders. Declare war from an agent's seat, and play three more.
-6. Load the turn 96 save in [switch-stalls.md](../lua/computer-slots/switch-stalls.md#method), set the style and the marks, save, and load it. Play rounds without the DLL, then with [the hooks](../dll/ai-requests/hook.md#a-hook-that-lets-the-round-go-on).
+6. Load the turn 96 save in [switch-stalls.md](../../lua/computer-slots/switch-stalls.md#method), set the style and the marks, save, and load it. Play rounds without the DLL, then with [the hooks](../../dll/ai-requests/hook.md#a-hook-that-lets-the-round-go-on).
 7. Close your own sessions and the leader screen. The screen locks the game while it is open, so a script that closes only the session leaves the round stopped.
 
 ## Results

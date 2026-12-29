@@ -6,7 +6,7 @@ Deals between human seats are in [between-human-seats.md](../actions/diplomacy/b
 
 What the core mod reads for an agent while you're the local player is in [agent-reads.md](agent-reads.md).
 
-What happens when you end your turn before an agent, or after it, is in [early-turn-end.md](early-turn-end.md).
+What happens when you end your turn before an agent, or after it, is in [early-turn-end.md](turns/early-turn-end.md).
 
 What you see of an agent during the round is in [your-screen.md](your-screen.md), and during the switch in [your-screen-switch.md](your-screen-switch.md).
 
@@ -14,7 +14,7 @@ Whether an agent can play a second human seat with no game client, how its turn 
 
 ## Questions
 
-1. What else holds a round when the agents end their turns? The late-game questions are in [late-turn-ends.md](late-turn-ends.md#questions).
+1. What else holds a round when the agents end their turns? The late-game questions are in [late-turn-ends.md](turns/late-turn-ends.md#questions).
 
 ## What we know now
 
@@ -46,7 +46,7 @@ Players 0, 1, and 2 were human, and player 0 was the local player. Confirmed on 
   An agent was defeated before its switch once, and as the local player twice. Each round ended in player 0's seat. Confirmed, 2026-12-29, on turns 1 to 14, with a script giving the end turns.
 - **A turn that begins again then holds the round.** Player 2's turn began again after it ended. With its slot human, no native AI finished it, and the round waited for a second end turn.
 - **A lost seat comes back on the next turn.** `SetSlotStatus(SlotStatus.SS_TAKEN)`, then `Network.BroadcastPlayerInfo(id)`, made the seat human from the next turn's start. Without the broadcast, the slot read `SS_TAKEN`, and `IsHuman()` stayed false for 13 turns.
-- **Late in a game, the turn ends pause the game for longer.** The times, and the turns that begin again, are in [late-turn-ends.md](late-turn-ends.md#what-we-know-now).
+- **Late in a game, the turn ends pause the game for longer.** The times, and the turns that begin again, are in [late-turn-ends.md](turns/late-turn-ends.md#what-we-know-now).
 - **Switching back at the end of the game turn is too late.** With `GameEvents.OnGameTurnEnded` switching back, the last agent's seat went to the native AI in one round, and stayed local in the next.
 - **A defeat during an agent's switch leaves you in its seat.** Player 1 was defeated on turn 31, while a chain that waits for `Events.PlayerTurnDeactivated` had it as the local player. The chain never switched back.
 

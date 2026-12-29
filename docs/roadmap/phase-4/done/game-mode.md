@@ -18,10 +18,10 @@ It chose human seats for the agents, in a hosted game when the 2K account is con
 Where the results live:
 
 - The game modes, turn styles, and saves are in [design/agents/slot-type/game-modes.md](../../../design/agents/slot-type/game-modes.md).
-- The turn styles are in [findings/tuner/turn-styles.md](../../../findings/tuner/turn-styles.md) and [findings/tuner/turn-style-data.md](../../../findings/tuner/turn-style-data.md).
+- The turn styles are in [findings/tuner/turns/turn-styles.md](../../../findings/tuner/turns/turn-styles.md) and [findings/tuner/turns/turn-style-data.md](../../../findings/tuner/turns/turn-style-data.md).
 - The turns beside two agents are in [findings/agent-runs/beside-you.md](../../../findings/agent-runs/beside-you.md).
 - The saves are in [findings/tuner/shared-saves.md](../../../findings/tuner/shared-saves.md) and [findings/tuner/autosaves.md](../../../findings/tuner/autosaves.md).
-- The risks are in [risks.md](../../../risks.md).
+- The risks are in [risks/games.md](../../../risks/games.md).
 
 ## Plan the build steps
 
@@ -58,7 +58,7 @@ You pick simultaneous, dynamic, or one at a time in the lobby, and the game keep
 Where the results live:
 
 - The setting and its rules are in [design/agents/slot-type/game-modes.md](../../../design/agents/slot-type/game-modes.md#turn-styles).
-- The data that sets a style is in [findings/tuner/turn-style-data.md](../../../findings/tuner/turn-style-data.md).
+- The data that sets a style is in [findings/tuner/turns/turn-style-data.md](../../../findings/tuner/turns/turn-style-data.md).
 - How a setting shows in one screen only is in [findings/lua/front-end/game-setup.md](../../../findings/lua/front-end/game-setup.md#what-we-know-now).
 
 ## Saves in the lobby

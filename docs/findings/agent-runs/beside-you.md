@@ -6,7 +6,7 @@ A person and two agents that a model played, from turn 1 to turn 10. How the tur
 
 ## Questions
 
-1. How long do you wait late in a game? The agents' turns get longer, and [each switch pauses the game](../tuner/late-turn-ends.md).
+1. How long do you wait late in a game? The agents' turns get longer, and [each switch pauses the game](../tuner/turns/late-turn-ends.md).
 2. How long do you wait when you end your turn first?
 3. Why did `PlayerTurnActivated` fire for you during turn 10, with no end turn before it?
 

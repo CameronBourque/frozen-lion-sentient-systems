@@ -2,12 +2,11 @@
 
 Status: open. The round waits for every agent in a human seat, and nothing of yours is lost. Each order that an agent gives after you end your turn makes your turn active again, so the round can wait for you too.
 
-What happens when you and the agents end your turns in a different order. How an agent's turn ends is in [human-seats.md](human-seats.md#what-we-know-now).
+What happens when you and the agents end your turns in a different order. How an agent's turn ends is in [human-seats.md](../human-seats.md#what-we-know-now), and which turns the mod ends again is in [reopened-turns.md](reopened-turns.md).
 
 ## Questions
 
 1. Which player's turn do an agent's policies, envoys, and World Congress votes make active again? The test covered production, purchases, research, civics, and two unit orders.
-2. How can the core mod tell your own cancel from an agent's order? Both fire the same events.
 
 ## What we know now
 
@@ -32,33 +31,33 @@ Players 0, 1, and 2 were human, player 0 was the local player, and the agents go
 - **Ending your turn again at once works.** A handler sent `ACTION_ENDTURN` for player 0 on each `PlayerTurnActivated` with `isFirstTime` false. After each of three production orders for player 1, player 0's turn was over again within 2 s, and the round ended normally.
 - **An agent's turn opens again while it is the local player.** An order from player 2, sent as player 1's turn ended at its switch, made player 1's turn active 0.2 s later. By then the mod had switched to player 2, and it switched back to player 1.
 
-  An `ACTION_UNREADYTURN` sent right after player 1's end turn opened it with player 1 still in the seat. The [agent players mod](../../design/agents/turn-loop/turn-ends.md#a-turn-that-begins-again) ended the turn again each time.
+  An `ACTION_UNREADYTURN` sent right after player 1's end turn opened it with player 1 still in the seat. The [agent players mod](../../../design/agents/turn-loop/turn-ends.md#a-turn-that-begins-again) ended the turn again each time.
 
   It did the same for player 0's turn, opened by an order at the first switch. All 9 of these rounds ended with every seat human. Confirmed, 2026-12-29, on turns 2 to 12 of a new hosted game with simultaneous turns.
 - **Your own orders are mostly refused.** With player 0's turn over, moves and purchases failed. Research returned `ok` and wasn't set. Production was set, and made the turn active again.
 
 ### The agents end first
 
-- **The agents can end their turns while you still play.** The [one-call switch](human-seats.md#method) went to each agent, ended its turn, and went back to player 0, whose turn stayed active. No native AI played player 0. It could still move a unit, and its end turn started the next turn.
-- **The switches clear your envoy blocker.** After both agents ended, player 0's cities, units, tiles, and research read the same, but `ENDTURN_BLOCKING_GIVE_INFLUENCE_TOKEN` was gone. The same happens to an agent, as [agent-reads.md](agent-reads.md#reads) says.
+- **The agents can end their turns while you still play.** The [one-call switch](../human-seats.md#method) went to each agent, ended its turn, and went back to player 0, whose turn stayed active. No native AI played player 0. It could still move a unit, and its end turn started the next turn.
+- **The switches clear your envoy blocker.** After both agents ended, player 0's cities, units, tiles, and research read the same, but `ENDTURN_BLOCKING_GIVE_INFLUENCE_TOKEN` was gone. The same happens to an agent, as [agent-reads.md](../agent-reads.md#reads) says.
 - **The switches still pause the game.** Each agent took about 13 s from the switch to player 0's return, as [late-turn-ends.md](late-turn-ends.md#what-we-know-now) shows for a late game.
 
 ### The core mod's end turn
 
 - **One player's end turn blocks the others'.** After `SentientSystems_EndTurn(0, true)`, the call for player 1 failed with `You already ended turn 97. Wait for your next turn.` It failed with player 1 as the local player too.
 
-  The core mod kept one turn for every player then, and now [keeps one for each](../../design/core/mod/actions/turn.md#end-the-turn).
+  The core mod kept one turn for every player then, and now [keeps one for each](../../../design/core/mod/actions/turn.md#end-the-turn).
 - **A cancel clears it.** After player 0's cancel, `SentientSystems_EndTurn(0, true)` ended the turn again.
 
 ## Method
 
-1. Load a late save with agents in human seats, as [human-seat-saves.md](human-seat-saves.md#method) says.
+1. Load a late save with agents in human seats, as [human-seat-saves.md](../human-seat-saves.md#method) says.
 2. In `SentientSystemsCore_UI`, log `PlayerTurnActivated`, `PlayerTurnDeactivated`, `LocalPlayerTurnUnready`, and `UnitMoveComplete`.
 3. End player 0's turn with `UI.RequestAction(ActionTypes.ACTION_ENDTURN, { REASON = "UserForced" })`. Read the turn number, and each seat's `IsHuman()` and `IsTurnActive()`.
 4. Give player 0 a move, a purchase, research, and production. Watch the log for a turn that opens again.
 5. Send `ACTION_UNREADYTURN`, give the same orders, and end the turn again.
 6. For an agent's orders, end player 0's turn before each one, and read `Players[0]:IsTurnActive()` for 1.8 s after it.
-7. End each agent's turn with the one-call switch in [human-seats.md](human-seats.md#method). If a turn begins again after it ended, end it again.
+7. End each agent's turn with the one-call switch in [human-seats.md](../human-seats.md#method). If a turn begins again after it ended, end it again.
 8. On the next turn, compare player 0's units, production, and gold with those before its last end turn.
 9. For the agents first, do step 7 with player 0's turn active. Compare the sections of `SentientSystems_GetState(0)` before and after.
 
@@ -83,4 +82,4 @@ Player 0's orders with its turn over, and after a cancel:
 | Research | `ok`, but not set | Set |
 | Production | Set, and the turn was active again | Set |
 
-Date checked: running game on Windows on 2026-12-22.
+Date checked: running game on Windows on 2026-12-22, and the turns opened during a switch on 2026-12-29.
