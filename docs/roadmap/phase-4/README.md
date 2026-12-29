@@ -65,7 +65,7 @@ The `#` column sets the order, and a step's file has no number. A step is one pu
 | 35 | Single-player agent | Your seat named as an agent's only while a run or an MCP client plays it, and your popups left open otherwise | `feat(core): name the agent in single player` | Done. See [agent-players-mod.md](done/agent-players-mod.md#single-player-agent) |
 | 36 | Game settings in the lobby | The game's multiplayer settings, other mods' settings too, and a leader and difficulty for each seat, in the look of the game's own setup screens | `feat(agents): choose the game settings in the lobby` | Done. See [agent-players-mod.md](done/agent-players-mod.md#game-settings-in-the-lobby) |
 | 37 | Turn styles | Simultaneous, dynamic, and one at a time, picked in the lobby | `feat(agents): choose the turn style in the lobby` | Done. See [game-mode.md](done/game-mode.md#turn-styles) |
-| 38 | [Saves in the lobby](lobby-saves.md) | A folder for the mod's saves, and a load from the lobby | `feat(agents): save and load games from the lobby` | |
+| 38 | Saves in the lobby | A folder for the mod's saves, and a load from the lobby | `feat(agents): save and load games from the lobby` | Done. See [game-mode.md](done/game-mode.md#saves-in-the-lobby) |
 | 39 | [Autosaves](autosaves.md) | The mod's own autosaves, and the game's turned off in the mod's games only | `feat(agents): autosave the mod's games` | |
 | 40 | [Held requests](held-requests.md) | An end turn, a war, a peace, or a concert kept until the switch to its agent | `feat: hold an agent's requests until its switch` | |
 | 41 | [Agents' turn ends](agent-turn-ends.md) | The switch to each agent after your turn, and rounds that go on when a turn begins again | `feat(agents): end the agents' turns after yours` | |

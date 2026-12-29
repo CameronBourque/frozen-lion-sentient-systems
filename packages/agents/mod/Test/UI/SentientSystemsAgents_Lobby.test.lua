@@ -445,7 +445,9 @@ before_each(function()
 	ResetConfiguration("single player")
 	env.Controls = {
 		BackButton = Button(),
+		LoadButton = Button(),
 		StartButton = Button(),
+		SentientSystemsAgents_LoadGameMenu = "load screen",
 		SeatStack = {
 			CalculateSize = function(self)
 				self.calculated = true
@@ -1269,6 +1271,60 @@ describe("starting a game", function()
 		events.configured({ Success = true })
 
 		assert.equal(1, CountCalls("LaunchGame"))
+	end)
+end)
+
+describe("loading a game", function()
+	before_each(function()
+		env.UIManager.QueuePopup = function(_, screen, priority)
+			calls[#calls + 1] = { "QueuePopup", screen, priority }
+		end
+		env.PopupPriority = { Current = "current" }
+		onShow()
+		calls = {}
+	end)
+
+	it("opens the load screen", function()
+		env.Controls.LoadButton.callbacks.click()
+
+		assert.same({ { "QueuePopup", "load screen", "current" } }, calls)
+	end)
+
+	it("doesn't open it while a game launches", function()
+		inSession = true
+		env.Controls.LoadButton.callbacks.click()
+
+		assert.same({}, calls)
+	end)
+
+	it("launches the loaded game once", function()
+		inSession = true
+		env.LuaEvents.SentientSystemsAgents_LoadedGame()
+		events.configured({ Success = true })
+		events.configured({ Success = true })
+
+		assert.same({ { "LaunchGame" } }, calls)
+	end)
+
+	it("doesn't launch another game after a refused load", function()
+		env.LuaEvents.SentientSystemsAgents_LoadedGame()
+		inSession = true
+		events.configured({ Success = true })
+
+		assert.same({}, calls)
+	end)
+
+	it("is off only while the game is offline", function()
+		local load = env.Controls.LoadButton
+
+		setupError = "error"
+		env.GameSetup_RefreshParameters()
+		assert.is_false(load.disabled)
+
+		online = false
+		events.disconnected()
+		assert.is_true(load.disabled)
+		assert.truthy(load.tooltip:find("sign in to your 2K account", 1, true))
 	end)
 end)
 

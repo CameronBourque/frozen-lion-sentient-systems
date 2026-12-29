@@ -1,6 +1,6 @@
 # Phase 4: game mode steps
 
-The done steps of [phase 4](../README.md) that chose the game mode for you and several agents, planned how to build it, and built the turn styles.
+The done steps of [phase 4](../README.md) that chose the game mode for you and several agents, planned how to build it, and built the turn styles and the saves.
 
 ## Choose the game mode
 
@@ -60,3 +60,19 @@ Where the results live:
 - The setting and its rules are in [design/agents/slot-type/game-modes.md](../../../design/agents/slot-type/game-modes.md#turn-styles).
 - The data that sets a style is in [findings/tuner/turn-style-data.md](../../../findings/tuner/turn-style-data.md).
 - How a setting shows in one screen only is in [findings/lua/front-end/game-setup.md](../../../findings/lua/front-end/game-setup.md#what-we-know-now).
+
+## Saves in the lobby
+
+Pull request: feat(agents): save and load games from the lobby.
+
+The mod's games save to a folder of their own, and the lobby loads them from it.
+
+- **Save.** **Save Game** in the pause menu opened on the folder, in the mod's games only. A press of the quicksave key wrote the game's file and the mod's.
+- **Load.** A game started in the lobby was quicksaved, and loaded from the lobby after an exit to the main menu. It had the same seats, marks, and turn style.
+- **Ordinary games.** They saved to the game's own folder. The main menu's **Load Game** listed and loaded an ordinary save.
+- **Not tested.** **Load Game** in the lobby with no connection, in the game. The unit tests cover it.
+
+Where the results live:
+
+- The folder and the load are in [design/agents/slot-type/game-modes.md](../../../design/agents/slot-type/game-modes.md#saves).
+- How the mod changes the game's screens is in [findings/lua/save-screens.md](../../../findings/lua/save-screens.md).

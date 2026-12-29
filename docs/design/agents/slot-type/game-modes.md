@@ -58,6 +58,11 @@ A game with no value keeps its own turns, so an ordinary game doesn't change.
 ## Saves
 
 - **Each menu has its own folder.** Saves go to `Saves/Sentient Systems/Local/`, whichever kind of game made them. The load menu lists that folder. **Online** gets its own beside it, so the two never mix. See [shared-saves.md](../../../findings/tuner/shared-saves.md#a-folder-of-the-mods-own).
+- **The game's own screens do the saving and loading.** In the mod's games, the save screen in the pause menu opens on that folder. The lobby's **Load Game** opens the game's load screen on it.
+- **A loaded game is hosted, as a new one is.** So **Load Game** is gray with no connection, as **Start Game** is. It stays on while a setting in the lobby is wrong, because the save brings its own.
+- **The Cloud box is off in both screens.** A save to the cloud goes to no folder, so the lobby wouldn't list it. The load screen has no **Autosaves** box, because it lists the game's own.
+- **Only the mod's games change.** A game with a [turn style](#turn-styles) gets the changed save screen each time it loads, and an ordinary game gets the game's. No option of the player's changes, so a crash leaves nothing to put back.
+- **A quicksave is written twice.** The game writes its own, and the agent players mod then saves `quicksave` in the mod's folder. A new quicksave writes over the last one, as in the game. The load screen leaves out the game's, because it can be from an ordinary game.
 - **The agent players mod writes the autosaves.** In the mod's games, it turns the game's autosave off and saves to `auto` in that folder at the start of each turn. Each game needs names of its own, or a second game writes over the first.
 - **Other games keep their autosaves.** The agent players mod [puts the player's setting back](../../../findings/tuner/autosaves.md#a-switch-for-the-mods-games-only) on every way out of its own games.
 
@@ -77,5 +82,7 @@ In an online game, each computer has one person, so a seat can't go to a second 
 | The turn style is a row in the setup database, not a dropdown that the lobby builds | The game's setup scripts draw it, set its default, and move it to an allowed style, as they do for every other setting |
 | No game mode supports that row | With one, the game's own screens would write its default into ordinary games and change their turns |
 | Saves split by menu, not by the kind of game or the number of people | One file loads as either kind, so only online games have to stay apart |
+| The mod changes the game's save and load screens, and has none of its own | The game's files draw and run them, so a game update reaches them too. [Two overrides](../../../findings/lua/save-screens.md#the-save-screen) set the folder |
+| The mod adds its own quicksave after the game's | The key's script [can't be replaced in part](../../../findings/lua/save-screens.md#quicksaves), and the expansions already replace the button's |
 | The agent players mod writes the autosaves in its own games | The game's autosave folders can't be moved |
 | No LAN games with separate clients | Simultaneous turns cost a game copy per agent |

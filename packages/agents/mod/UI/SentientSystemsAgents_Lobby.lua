@@ -441,9 +441,14 @@ local function HasTooFewLeaders()
 	return false
 end
 
+-- A refused host or load opens no session, so nothing launches.
+local function ExpectLaunch()
+	launching = Network.IsInSession()
+end
+
 local function HostGame()
 	Network.HostGame(ServerType.SERVER_TYPE_STEAM)
-	launching = Network.IsInSession()
+	ExpectLaunch()
 end
 
 local function CheckLeaderPools()
@@ -467,6 +472,12 @@ local function StartGame()
 	end
 end
 
+local function OpenLoadScreen()
+	if not Network.IsInSession() then
+		UIManager:QueuePopup(Controls.SentientSystemsAgents_LoadGameMenu, PopupPriority.Current)
+	end
+end
+
 -- Other hosts and the load screen fire it too, so launch only our own.
 local function LaunchHostedGame(event)
 	if launching and event.Success and Network.IsInSession() then
@@ -475,12 +486,12 @@ local function LaunchHostedGame(event)
 	end
 end
 
-local function GetStartProblem()
-	-- The check that grays out the game's own Internet button.
-	if not Network.IsInternetLobbyServiceAvailable() then
-		return OFFLINE_TOOLTIP
-	end
+-- The check that grays out the game's own Internet button.
+local function GetOfflineProblem()
+	return not Network.IsInternetLobbyServiceAvailable() and OFFLINE_TOOLTIP or nil
+end
 
+local function GetSetupProblem()
 	if GetGameParametersError() then
 		return Locale.Lookup("LOC_SETUP_PARAMETER_ERROR")
 	end
@@ -494,18 +505,24 @@ local function GetStartProblem()
 	return nil
 end
 
-local function UpdateStartButton()
-	local problem = GetStartProblem()
+local function ShowProblem(button, problem)
+	button:SetDisabled(problem ~= nil)
+	button:SetToolTipString(problem)
+end
 
-	Controls.StartButton:SetDisabled(problem ~= nil)
-	Controls.StartButton:SetToolTipString(problem)
+-- A load brings its own setup, so the lobby's can be wrong.
+local function UpdateGameButtons()
+	local offline = GetOfflineProblem()
+
+	ShowProblem(Controls.LoadButton, offline)
+	ShowProblem(Controls.StartButton, offline or GetSetupProblem())
 end
 
 -- The game's setup scripts call it after each change to a setting.
 function UI_PostRefreshParameters()
 	UpdateSeats()
 	ResizeSettings()
-	UpdateStartButton()
+	UpdateGameButtons()
 end
 
 local function ShowLobby()
@@ -544,14 +561,16 @@ end
 AddLeaderTooltip()
 ResizeLobby()
 Controls.BackButton:RegisterCallback(Mouse.eLClick, CloseLobby)
+Controls.LoadButton:RegisterCallback(Mouse.eLClick, OpenLoadScreen)
 Controls.StartButton:RegisterCallback(Mouse.eLClick, StartGame)
 ContextPtr:SetInputHandler(HandleInput, true)
 ContextPtr:SetShowHandler(ShowLobby)
 ContextPtr:SetHideHandler(ReleaseSetup)
 Events.FinishedGameplayContentConfigure.Add(LaunchHostedGame)
 Events.SystemUpdateUI.Add(HandleSystemUpdate)
-Events.SteamServersConnected.Add(UpdateStartButton)
-Events.SteamServersDisconnected.Add(UpdateStartButton)
+Events.SteamServersConnected.Add(UpdateGameButtons)
+Events.SteamServersDisconnected.Add(UpdateGameButtons)
+LuaEvents.SentientSystemsAgents_LoadedGame.Add(ExpectLaunch)
 
 for _, window in ipairs(PICKER_WINDOWS) do
 	LuaEvents[window .. "_SetParameterValues"].Add(SetPicked)
@@ -562,8 +581,9 @@ LuaEvents.CityStatePicker_SetParameterValue.Add(SetSetting)
 ContextPtr:SetShutdown(function()
 	Events.FinishedGameplayContentConfigure.Remove(LaunchHostedGame)
 	Events.SystemUpdateUI.Remove(HandleSystemUpdate)
-	Events.SteamServersConnected.Remove(UpdateStartButton)
-	Events.SteamServersDisconnected.Remove(UpdateStartButton)
+	Events.SteamServersConnected.Remove(UpdateGameButtons)
+	Events.SteamServersDisconnected.Remove(UpdateGameButtons)
+	LuaEvents.SentientSystemsAgents_LoadedGame.Remove(ExpectLaunch)
 	LuaEvents.CityStatePicker_SetParameterValue.Remove(SetSetting)
 
 	for _, window in ipairs(PICKER_WINDOWS) do
