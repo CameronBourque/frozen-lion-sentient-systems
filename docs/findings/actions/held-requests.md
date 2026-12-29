@@ -49,5 +49,7 @@ Players 0, 1, and 2 were human, and you were player 0. Confirmed on Windows, 202
 | One per batch | Peace to you, to player 1, and to AI 5, then end turn | All sent, turn ended |
 | All in one call, with the narrower check | Peace to player 2 and to you, concert, end turn | All sent, concert played, turn ended |
 | All in one call, with the narrower check | Peace to AI 5, to you, and to player 1, then end turn | AI 5 refused, the others went out, turn ended |
+| All in one call, with core's check as built | Peace to AI 4 and to player 2, concert, end turn | AI 4 accepted, the other offer went out, concert played, turn ended |
+| All in one call, with core's check as built | Peace to AI 5 and to you, then end turn | AI 5 refused, the other offer went out, turn ended, and the next turn began |
 
 Date checked: running game on Windows on 2026-12-29.
