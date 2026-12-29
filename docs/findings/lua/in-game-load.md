@@ -39,7 +39,7 @@ Confirmed on Windows, 2026-12-29, unless a line says otherwise:
 
 ## Method
 
-1. Open the lobby, and set the turn style and two agent seats. Host the game with `SERVER_TYPE_STEAM`, and call `LuaEvents.SentientSystemsAgents_LoadedGame()` to have the lobby launch it.
+1. Open the lobby, and set the turn style and two agent seats. Call `LuaEvents.SentientSystemsAgents_HostGame()` to host and launch it.
 2. Found a city, and quicksave with `OnQuickSaveGame()` in `InGameTopOptionsMenu`. That state's `ContextPtr:GetID()` is `TopOptionsMenu`, so a check of the state's name against the list fails.
 3. In `LoadGameMenu`, add a handler that calls `Network.LaunchGame()`, as [own-lobby.md](front-end/own-lobby.md#method) says. Call `Network.LeaveGame()`, then load the quicksave with its `Path` and `SERVER_TYPE_STEAM`. Print `Network.IsInSession()` in handlers for the network events.
 4. Host again, and repeat step 3 without `Network.LeaveGame()`. Read `net_message_debug.log` after each.

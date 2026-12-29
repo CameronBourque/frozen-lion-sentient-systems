@@ -196,7 +196,12 @@ before_each(function()
 			frequency = value
 		end,
 	}
-	env.LuaEvents = { UpdateFiraxisLiveState = Event("UpdateFiraxisLiveState") }
+	env.Events = { FinishedGameplayContentConfigure = Event("FinishedGameplayContentConfigure") }
+	env.LuaEvents = {
+		SentientSystemsAgents_HostGame = Event("SentientSystemsAgents_HostGame"),
+		SentientSystemsAgents_LoadGame = Event("SentientSystemsAgents_LoadGame"),
+		UpdateFiraxisLiveState = Event("UpdateFiraxisLiveState"),
+	}
 	env.ContextPtr = {
 		LookUpControl = function(_, path)
 			return path == STACK and stack or nil
@@ -265,20 +270,21 @@ describe("the main menu entry", function()
 
 	it("stops listening when the front end closes", function()
 		Game.run(env, "UI/Test.lua")
-		assert.equal(1, CountHandlers())
+		assert.equal(4, CountHandlers())
 
 		shutdown()
 
 		assert.equal(0, CountHandlers())
 	end)
 
-	it("prints a warning and adds nothing when the menu has no list of entries", function()
+	it("prints a warning when the menu has no list of entries, and still starts games", function()
 		stack = nil
 
 		Game.run(env, "UI/Test.lua")
 
 		assert.same({ "SentientSystemsAgents found no main menu to add its entry to" }, env.printed)
-		assert.equal(0, CountHandlers())
+		assert.same({}, events.UpdateFiraxisLiveState)
+		assert.equal(1, #events.SentientSystemsAgents_LoadGame)
 	end)
 end)
 

@@ -1,0 +1,39 @@
+-- Game starts: docs/design/agents/slot-type/game-modes.md#starts-and-loads
+
+local launching = false
+
+-- A refused host or load opens no session, so nothing launches.
+local function ExpectLaunch()
+	launching = Network.IsInSession()
+end
+
+local function HostNewGame()
+	Network.HostGame(ServerType.SERVER_TYPE_STEAM)
+	ExpectLaunch()
+end
+
+-- Hosted as a new game is, so the agents keep their human seats.
+local function LoadSavedGame(file)
+	Network.LoadGame(file, ServerType.SERVER_TYPE_STEAM)
+	ExpectLaunch()
+end
+
+-- Other hosts and the load screen fire it too, so launch only our own.
+local function LaunchStartedGame(event)
+	if launching and event.Success and Network.IsInSession() then
+		launching = false
+		Network.LaunchGame()
+	end
+end
+
+function SentientSystems_ListenForStarts()
+	LuaEvents.SentientSystemsAgents_HostGame.Add(HostNewGame)
+	LuaEvents.SentientSystemsAgents_LoadGame.Add(LoadSavedGame)
+	Events.FinishedGameplayContentConfigure.Add(LaunchStartedGame)
+end
+
+function SentientSystems_StopListeningForStarts()
+	LuaEvents.SentientSystemsAgents_HostGame.Remove(HostNewGame)
+	LuaEvents.SentientSystemsAgents_LoadGame.Remove(LoadSavedGame)
+	Events.FinishedGameplayContentConfigure.Remove(LaunchStartedGame)
+end

@@ -33,6 +33,13 @@ Both kinds share the lobby, the agents' marks, the orders, the turn ends, the tu
 | Human seats | Set before the host | Set by the agent players mod after each load |
 | Deals, wars, and AI requests | The game delivers them | Our DLL and the agent players mod [deliver them](../deals-and-wars.md#in-a-local-game) |
 
+## Starts and loads
+
+The main menu entry starts every game of the mod's, new or loaded. The lobby and its load screen ask it to with a `LuaEvents` call, and `SentientSystemsAgents_GameStart.lua` picks the kind of game, opens the session, and launches it.
+
+- **It launches only its own games.** The [event that a launch waits for](../../../findings/lua/front-end/own-lobby.md#what-we-know-now) also fires for games from the game's own screens.
+- **A refused start launches nothing.** It opens no session, so you can try again.
+
 ## Turn styles
 
 You pick simultaneous, dynamic, or one at a time in the lobby. The agent players mod sets the style through [its own game data](../../../findings/tuner/turn-style-data.md#the-setting), in the same way for both kinds of game, and the save keeps it. To change the style of a running game, change the setting, save, and load.
@@ -95,6 +102,7 @@ In an online game, each computer has one person, so a seat can't go to a second 
 | The mod's data sets the turn style, not the game's own setting | The game's setting does nothing in a local game, and a load of a hosted game loses it |
 | The turn style is a row in the setup database, not a dropdown that the lobby builds | The game's setup scripts draw it, set its default, and move it to an allowed style, as they do for every other setting |
 | No game mode supports that row | With one, the game's own screens would write its default into ordinary games and change their turns |
+| The main menu entry starts the games, not each screen | It stays loaded for as long as the front end does, so one launch handler covers the lobby, its load screen, and any other way in |
 | Saves split by menu, not by the kind of game or the number of people | One file loads as either kind, so only online games have to stay apart |
 | The mod changes the game's save and load screens, and has none of its own | The game's files draw and run them, so a game update reaches them too. [Two overrides](../../../findings/lua/save-screens.md#the-save-screen) set the folder |
 | The mod adds its own quicksave after the game's | The key's script [can't be replaced in part](../../../findings/lua/save-screens.md#quicksaves), and the expansions already replace the button's |

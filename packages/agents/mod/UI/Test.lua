@@ -1,6 +1,7 @@
 -- Main menu entry: docs/design/agents/slot-type/agent-option.md
 
 include("SentientSystemsAgents_AutosaveSetting")
+include("SentientSystemsAgents_GameStart")
 
 local MENU_STACK = "/FrontEnd/MainMenu/MainMenuOptionStack"
 
@@ -78,9 +79,6 @@ local function AddMenuEntry()
 	stack:CalculateSize()
 
 	LuaEvents.UpdateFiraxisLiveState.Add(PlaceMenuEntry)
-	ContextPtr:SetShutdown(function()
-		LuaEvents.UpdateFiraxisLiveState.Remove(PlaceMenuEntry)
-	end)
 end
 
 if stack then
@@ -88,6 +86,12 @@ if stack then
 else
 	print("SentientSystemsAgents found no main menu to add its entry to")
 end
+
+SentientSystems_ListenForStarts()
+ContextPtr:SetShutdown(function()
+	LuaEvents.UpdateFiraxisLiveState.Remove(PlaceMenuEntry)
+	SentientSystems_StopListeningForStarts()
+end)
 
 -- A crash in one of the mod's games can leave it off.
 SentientSystems_PutBackGameAutosave()

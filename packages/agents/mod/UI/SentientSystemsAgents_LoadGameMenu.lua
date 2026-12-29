@@ -7,16 +7,12 @@ include("SentientSystemsAgents_AutosaveFolders")
 local GameNetwork = Network
 local ShowGameFiles = OnFileListQueryResults
 
--- As the lobby hosts a new game, so the agents keep their human seats.
-local function LoadHostedGame(file)
-	local loaded = GameNetwork.LoadGame(file, ServerType.SERVER_TYPE_STEAM)
-
-	LuaEvents.SentientSystemsAgents_LoadedGame()
-
-	return loaded
+-- The main menu entry picks the kind of game, not the game's screen.
+local function RequestLoad(file)
+	LuaEvents.SentientSystemsAgents_LoadGame(file)
 end
 
-Network = setmetatable({ LoadGame = LoadHostedGame }, { __index = GameNetwork })
+Network = setmetatable({ LoadGame = RequestLoad }, { __index = GameNetwork })
 
 -- The game adds its own quicksave: docs/findings/lua/save-screens.md
 function OnFileListQueryResults(files, id)

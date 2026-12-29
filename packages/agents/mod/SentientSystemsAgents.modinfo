@@ -66,6 +66,7 @@
 			<File>UI/SentientSystemsAgents_SaveFolder.lua</File>
 			<File>UI/SentientSystemsAgents_AutosaveFolders.lua</File>
 			<File>UI/SentientSystemsAgents_AutosaveSetting.lua</File>
+			<File>UI/SentientSystemsAgents_GameStart.lua</File>
 		</ImportFiles>
 	</FrontEndActions>
 	<InGameActions>
@@ -135,6 +136,7 @@
 		<File>UI/SentientSystemsAgents_AutosaveSetting.lua</File>
 		<File>UI/SentientSystemsAgents_AutosaveSwitch.lua</File>
 		<File>UI/SentientSystemsAgents_AutosaveSwitch.xml</File>
+		<File>UI/SentientSystemsAgents_GameStart.lua</File>
 		<File>UI/SentientSystemsAgents_LoadGameMenu.lua</File>
 		<File>UI/SentientSystemsAgents_LoadGameMenu.xml</File>
 		<File>UI/SentientSystemsAgents_Lobby.lua</File>

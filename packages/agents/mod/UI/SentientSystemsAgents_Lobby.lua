@@ -44,7 +44,6 @@ local SEAT_BORDER = 16
 local OFFLINE_TOOLTIP = "Go online in Steam, and sign in to your 2K account. If Civ VI started offline, restart it."
 
 local rows = {}
-local launching = false
 local warning = PopupDialog:new("CityStateWarningPopup")
 local leaderTooltip = {}
 
@@ -441,14 +440,8 @@ local function HasTooFewLeaders()
 	return false
 end
 
--- A refused host or load opens no session, so nothing launches.
-local function ExpectLaunch()
-	launching = Network.IsInSession()
-end
-
 local function HostGame()
-	Network.HostGame(ServerType.SERVER_TYPE_STEAM)
-	ExpectLaunch()
+	LuaEvents.SentientSystemsAgents_HostGame()
 end
 
 local function CheckLeaderPools()
@@ -475,14 +468,6 @@ end
 local function OpenLoadScreen()
 	if not Network.IsInSession() then
 		UIManager:QueuePopup(Controls.SentientSystemsAgents_LoadGameMenu, PopupPriority.Current)
-	end
-end
-
--- Other hosts and the load screen fire it too, so launch only our own.
-local function LaunchHostedGame(event)
-	if launching and event.Success and Network.IsInSession() then
-		launching = false
-		Network.LaunchGame()
 	end
 end
 
@@ -566,11 +551,9 @@ Controls.StartButton:RegisterCallback(Mouse.eLClick, StartGame)
 ContextPtr:SetInputHandler(HandleInput, true)
 ContextPtr:SetShowHandler(ShowLobby)
 ContextPtr:SetHideHandler(ReleaseSetup)
-Events.FinishedGameplayContentConfigure.Add(LaunchHostedGame)
 Events.SystemUpdateUI.Add(HandleSystemUpdate)
 Events.SteamServersConnected.Add(UpdateGameButtons)
 Events.SteamServersDisconnected.Add(UpdateGameButtons)
-LuaEvents.SentientSystemsAgents_LoadedGame.Add(ExpectLaunch)
 
 for _, window in ipairs(PICKER_WINDOWS) do
 	LuaEvents[window .. "_SetParameterValues"].Add(SetPicked)
@@ -579,11 +562,9 @@ end
 -- Sent when you leave the picker, to undo a change to the count.
 LuaEvents.CityStatePicker_SetParameterValue.Add(SetSetting)
 ContextPtr:SetShutdown(function()
-	Events.FinishedGameplayContentConfigure.Remove(LaunchHostedGame)
 	Events.SystemUpdateUI.Remove(HandleSystemUpdate)
 	Events.SteamServersConnected.Remove(UpdateGameButtons)
 	Events.SteamServersDisconnected.Remove(UpdateGameButtons)
-	LuaEvents.SentientSystemsAgents_LoadedGame.Remove(ExpectLaunch)
 	LuaEvents.CityStatePicker_SetParameterValue.Remove(SetSetting)
 
 	for _, window in ipairs(PICKER_WINDOWS) do

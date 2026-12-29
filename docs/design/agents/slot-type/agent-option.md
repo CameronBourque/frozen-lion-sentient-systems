@@ -57,7 +57,7 @@ The lobby changes the game's setup functions only in its own Lua state. The game
 
 The agent players mod replaces `Test.lua`, an empty screen that the game always loads, and adds the menu entry [from there](../../../findings/lua/front-end/menu-entry.md#what-we-know-now). The game's `MainMenu.lua` stays as it is.
 
-`Test.lua` only adds the entry and opens the lobby. The lobby's own script sets up, hosts, and launches the game.
+`Test.lua` adds the entry, opens the lobby, and [starts the games](game-modes.md#starts-and-loads). The lobby's own script sets up the game.
 
 ## Personality and sweat level
 
