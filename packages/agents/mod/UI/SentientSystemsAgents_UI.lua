@@ -27,6 +27,7 @@ end
 local function ShareWithCore()
 	ExposedMembers.SentientSystems.holdRequest = SentientSystems_HoldForAgent
 	ExposedMembers.SentientSystems.isTurnDone = SentientSystems_IsTurnDone
+	ExposedMembers.SentientSystems.noteAction = SentientSystems_NoteAction
 	ExposedMembers.SentientSystems.agentPlayers = GetAgentPlayers()
 end
 
@@ -37,3 +38,7 @@ SentientSystems_CatchErrors("ShareWithCore", ShareWithCore)()
 Events.GameCoreEventPublishComplete.Add(SentientSystems_CatchErrors("EndAgentTurns", SentientSystems_EndAgentTurns))
 Events.LocalPlayerChanged.Add(SentientSystems_CatchErrors("FinishSwitch", SentientSystems_FinishSwitch))
 Events.PlayerTurnActivated.Add(SentientSystems_CatchErrors("EndTurnAgain", SentientSystems_EndTurnAgain))
+
+-- From the turn panel: docs/design/agents/turn-loop/turn-ends.md#your-turn
+LuaEvents.SentientSystemsAgents_EndTurn.Add(SentientSystems_CatchErrors("NoteYourEndTurn", SentientSystems_NoteYourEndTurn))
+LuaEvents.SentientSystemsAgents_CancelEndTurn.Add(SentientSystems_CatchErrors("NoteYourCancel", SentientSystems_NoteYourCancel))

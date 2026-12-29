@@ -109,6 +109,13 @@
 				<LuaReplace>UI/SentientSystemsAgents_SaveGameMenu.lua</LuaReplace>
 			</Properties>
 		</ReplaceUIScript>
+		<ReplaceUIScript id="SentientSystemsAgents_ActionPanel" criteria="SentientSystemsAgents_FromLobby">
+			<Properties>
+				<LoadOrder>1000</LoadOrder>
+				<LuaContext>ActionPanel</LuaContext>
+				<LuaReplace>UI/SentientSystemsAgents_ActionPanel.lua</LuaReplace>
+			</Properties>
+		</ReplaceUIScript>
 		<ReplaceUIScript id="SentientSystemsAgents_LoadGameMenu" criteria="SentientSystemsAgents_FromLobby">
 			<Properties>
 				<LuaContext>LoadGameMenu</LuaContext>
@@ -153,6 +160,7 @@
 		<File>Data/SentientSystemsAgents_TurnStyleOneAtATime.sql</File>
 		<File>Data/SentientSystemsAgents_TurnStyleSimultaneous.sql</File>
 		<File>Scripts/SentientSystemsAgents_Gameplay.lua</File>
+		<File>UI/SentientSystemsAgents_ActionPanel.lua</File>
 		<File>UI/SentientSystemsAgents_Autosave.lua</File>
 		<File>UI/SentientSystemsAgents_Autosave.xml</File>
 		<File>UI/SentientSystemsAgents_AutosaveFolders.lua</File>

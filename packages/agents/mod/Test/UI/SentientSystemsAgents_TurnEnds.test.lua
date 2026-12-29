@@ -39,6 +39,7 @@ end
 -- Core sends the end turn of the local player only.
 local function SendHeldRequest(name, playerID, ...)
 	assert.equal(seat, playerID)
+	env.ExposedMembers.SentientSystems.noteAction()
 	sent[#sent + 1] = { name, playerID, ... }
 
 	if name == "EndTurn" then
@@ -68,6 +69,7 @@ before_each(function()
 	}
 	env.Network = { BroadcastPlayerInfo = function() end }
 	env.Events = Helpers.EventTable()
+	env.LuaEvents = Helpers.EventTable()
 	env.Modding = {
 		GetActiveMods = function()
 			return {}
@@ -107,8 +109,22 @@ local function RunGame()
 end
 
 local function EndYourTurn()
+	Helpers.Fire(env.LuaEvents, "SentientSystemsAgents_EndTurn")
 	playing[YOU] = false
 	RunGame()
+end
+
+local function BeginTurn(id, isFirstTime)
+	playing[id] = true
+	Helpers.Fire(env.Events, "PlayerTurnActivated", id, isFirstTime)
+end
+
+local function CancelYourTurn()
+	Helpers.Fire(env.LuaEvents, "SentientSystemsAgents_CancelEndTurn")
+end
+
+local function ActAsAgent()
+	env.ExposedMembers.SentientSystems.noteAction()
 end
 
 local function EndAgentTurn(id)
@@ -289,11 +305,6 @@ describe("a round that goes wrong", function()
 end)
 
 describe("a turn that begins again during a switch", function()
-	local function BeginTurn(id, isFirstTime)
-		playing[id] = true
-		env.SentientSystems_EndTurnAgain(id, isFirstTime)
-	end
-
 	-- The first end turn of the agent in the seat is lost.
 	local function LoseFirstEndTurn(id, isFirstTime)
 		local isLost = false
@@ -354,22 +365,14 @@ describe("a turn that begins again during a switch", function()
 	it("isn't ended when it is your next turn", function()
 		onEndTurn = function(id)
 			if id == AGENT_1 then
-				env.SentientSystems_EndTurnAgain(YOU, false)
+				BeginTurn(YOU, false)
+				playing[YOU] = false
 			elseif id == AGENT_2 then
 				turn = 6
 				BeginTurn(YOU, true)
 			end
 		end
 		EndYourTurn()
-
-		assert.same({ { "EndTurn", AGENT_1 }, { "EndTurn", AGENT_2 } }, sent)
-		assert.is_true(playing[YOU])
-	end)
-
-	it("is left alone once the switches are over, since you can cancel your end turn", function()
-		EndYourTurn()
-		BeginTurn(YOU, false)
-		RunGame()
 
 		assert.same({ { "EndTurn", AGENT_1 }, { "EndTurn", AGENT_2 } }, sent)
 		assert.is_true(playing[YOU])
@@ -390,6 +393,119 @@ describe("a turn that begins again during a switch", function()
 		RunGame()
 
 		assert.same({ { "EndTurn", AGENT_1 }, { "EndTurn", AGENT_2 } }, sent)
+	end)
+end)
+
+describe("your turn that begins again while the agents act", function()
+	before_each(function()
+		EndYourTurn()
+	end)
+
+	it("is ended again after each agent's action", function()
+		for _ = 1, 2 do
+			ActAsAgent()
+			BeginTurn(YOU, false)
+		end
+
+		assert.same({ { "EndTurn", YOU }, { "EndTurn", YOU } }, sent)
+		assert.is_false(playing[YOU])
+		assert.same({}, switches)
+	end)
+
+	it("lets the round end with no click from you", function()
+		ActAsAgent()
+		BeginTurn(YOU, false)
+		EndAgentTurn(AGENT_1)
+		EndAgentTurn(AGENT_2)
+		RunGame()
+
+		assert.same({ { "EndTurn", YOU }, { "EndTurn", AGENT_1 }, { "EndTurn", AGENT_2 } }, sent)
+		assert.same({ AGENT_1, AGENT_2, YOU }, switches)
+	end)
+
+	it("stays active when you cancel, whichever side of the cancel an agent acts on", function()
+		ActAsAgent()
+		CancelYourTurn()
+		ActAsAgent()
+		BeginTurn(YOU, false)
+
+		assert.same({}, sent)
+		assert.is_true(playing[YOU])
+	end)
+
+	it("is ended again after a cancel once you end it again", function()
+		CancelYourTurn()
+		BeginTurn(YOU, false)
+		EndYourTurn()
+		ActAsAgent()
+		BeginTurn(YOU, false)
+
+		assert.same({ { "EndTurn", YOU } }, sent)
+	end)
+
+	it("stays active when no agent has acted, since a unit of yours can need orders", function()
+		BeginTurn(YOU, false)
+
+		assert.same({}, sent)
+	end)
+
+	it("stays active the second time when an agent acted only before the first", function()
+		ActAsAgent()
+		BeginTurn(YOU, false)
+		BeginTurn(YOU, false)
+
+		assert.same({ { "EndTurn", YOU } }, sent)
+		assert.is_true(playing[YOU])
+	end)
+
+	it("stays active on your next turn, after a cancel that came too late too", function()
+		CancelYourTurn()
+		ActAsAgent()
+		turn = 6
+		BeginTurn(YOU, true)
+
+		assert.same({}, sent)
+
+		EndYourTurn()
+		ActAsAgent()
+		BeginTurn(YOU, false)
+
+		assert.same({ { "EndTurn", YOU } }, sent)
+	end)
+
+	it("stays active in a seat with no mark", function()
+		env.PlayerConfigurations[YOU].GetValue = function() end
+		ActAsAgent()
+		BeginTurn(YOU, false)
+
+		assert.same({}, sent)
+	end)
+end)
+
+describe("an action of an agent before your end turn", function()
+	it("doesn't end your turn", function()
+		ActAsAgent()
+		EndYourTurn()
+		BeginTurn(YOU, false)
+
+		assert.same({}, sent)
+	end)
+end)
+
+describe("the turn panel during a switch", function()
+	it("acts for the agent in the seat, so your turn is still ended again", function()
+		EndAgentTurn(AGENT_1)
+		EndAgentTurn(AGENT_2)
+		onEndTurn = function(id)
+			if id == AGENT_1 then
+				CancelYourTurn()
+				Helpers.Fire(env.LuaEvents, "SentientSystemsAgents_EndTurn")
+				BeginTurn(YOU, false)
+			end
+		end
+		EndYourTurn()
+
+		assert.same({ { "EndTurn", AGENT_1 }, { "EndTurn", YOU }, { "EndTurn", AGENT_2 } }, sent)
 	end)
 end)
 
@@ -430,6 +546,16 @@ describe("a World Congress", function()
 		assert.same({ AGENT_1, AGENT_2, YOU }, switches)
 		assert.same({ { "EndTurn", AGENT_1 }, { "EndTurn", AGENT_2 } }, sent)
 		assert.same({ [YOU] = true, [AGENT_1] = true, [AGENT_2] = true }, playing)
+	end)
+
+	-- The World Congress screen ends your turn, not the turn panel.
+	it("keeps your turn ended once you have voted, while the agents vote", function()
+		sent = {}
+		playing[YOU] = false
+		ActAsAgent()
+		BeginTurn(YOU, false)
+
+		assert.same({ { "EndTurn", YOU } }, sent)
 	end)
 
 	it("ends the agents' turns again once they have voted and yours is over", function()

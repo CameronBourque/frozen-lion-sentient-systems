@@ -33,6 +33,12 @@ end
 
 -- A Lua error comes back as a failure with the error's first line.
 function SentientSystems_TryAction(name, action, ...)
+	local noteAction = ExposedMembers.SentientSystems.noteAction
+
+	if noteAction ~= nil then
+		noteAction()
+	end
+
 	local ok, reason, fields = pcall(AnswerSessionsFirst(name, action), ...)
 
 	if not ok then

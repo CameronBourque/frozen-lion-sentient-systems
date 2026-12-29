@@ -5,6 +5,7 @@ local env
 
 before_each(function()
 	env = Game.new()
+	env.ExposedMembers = { SentientSystems = {} }
 	Game.run(env, "Scripts/Actions/SentientSystemsCore_Actions.lua")
 	-- No leader screen is open, so no action waits for an answer.
 	env.DiplomacyManager = {
@@ -17,6 +18,19 @@ end)
 describe("SentientSystems_RunAction", function()
 	it("returns ok when the action returns nothing", function()
 		assert.equal("{\"ok\":true}", Helpers.Unwatched(Helpers.Unwatched(Helpers.Unwatched(Helpers.Unwatched(env.SentientSystems_RunAction("MoveUnit", function() end))))))
+	end)
+
+	it("tells the agent players mod before the action runs", function()
+		local calls = {}
+
+		env.ExposedMembers.SentientSystems.noteAction = function()
+			calls[#calls + 1] = "note"
+		end
+		env.SentientSystems_RunAction("MoveUnit", function()
+			calls[#calls + 1] = "action"
+		end)
+
+		assert.same({ "note", "action" }, calls)
 	end)
 
 	it("returns the reason when the action returns one", function()

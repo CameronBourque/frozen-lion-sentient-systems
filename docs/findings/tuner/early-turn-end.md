@@ -47,6 +47,16 @@ Confirmed on Windows, 2026-12-29, on turn 1 of new hosted games with simultaneou
 - **A cancel right before an order counts.** The request was logged, and the turn began again once.
 - **A click right after an order isn't a cancel.** Your turn is active again from `LocalPlayerTurnUnready`, about 0.07 s before `PlayerTurnActivated`, so the panel sends no `ACTION_UNREADYTURN`.
 
+### Your turn ended again by the mod
+
+Confirmed on Windows, 2026-12-29, in new hosted games with simultaneous turns, with [the rule](../../design/agents/turn-loop/turn-ends.md#your-turn) in the installed mod:
+
+- **Your turn is over again about 0.05 s after an agent's order began it.** Three orders, 0.8 s apart, each did so. It worked with the standard rules and with Gathering Storm.
+- **A cancel keeps it active.** So did a cancel with an agent's order right behind it.
+- **An `ACTION_UNREADYTURN` from another script keeps it active.** No agent had acted since the end turn, as when a queued move stops short.
+- **The round ends with no second end turn from you.** Turns 1 to 4 each ended once both agents had ended theirs, and no turn was skipped.
+- **Orders close together are safe.** After 30 orders in 1.6 s, your turn began again once. An order sent right behind the mod's end turn didn't begin it again.
+
 ### The agents end first
 
 - **The agents can end their turns while you still play.** The [one-call switch](human-seats.md#method) went to each agent, ended its turn, and went back to player 0, whose turn stayed active. No native AI played player 0. It could still move a unit, and its end turn started the next turn.

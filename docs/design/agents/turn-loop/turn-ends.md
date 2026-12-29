@@ -28,8 +28,19 @@ An order can make a turn that is over [begin again](../../../findings/tuner/earl
 
 - **The agent in the seat.** It sends a second end turn at once.
 - **An agent whose seat it has left.** It sends nothing. That agent is done and active once more, so the rules above switch to it again.
-- **You, while the switches go on.** It switches back to your seat and ends your turn there. Then the rules go on with the agents that are left.
-- **You, with no switch going on.** It leaves your turn alone, because you may have cancelled your end turn yourself.
+- **You.** It ends your turn again when an agent's action began it, as [your turn](#your-turn) says. While the switches go on, it first switches back to your seat. Then the rules go on with the agents that are left.
+
+### Your turn
+
+An agent beside you can act after you end your turn, and each of its orders can begin your turn again. The game also does so when you cancel your end turn, and when [a queued move of yours stops short](../../../findings/actions/end-turn.md#with-a-queued-move-that-stops-short). The events are the same, so the mod ends your turn again only when all of these are true:
+
+- **It began before in the same round.** The first time is a new turn or a [World Congress session](#a-world-congress-session).
+- **An agent has acted since your last end turn.** Core calls `noteAction` in the [shared table](../../architecture.md#held-requests) before each action. One action ends your turn again once at most, so a unit that stops short can't end it over and over.
+- **You didn't cancel.** A cancel counts until your turn begins again, even when an agent acts beside it.
+
+The mod sees your end turn and your cancel in the turn panel. `UI/SentientSystemsAgents_ActionPanel.lua` replaces the game's `ActionPanel` script in games from the lobby. It includes the script it replaces, and tells the mod's UI script of both requests before it sends them.
+
+During a switch, the panel acts for the agent in the seat, so the mod ignores both.
 
 ## A World Congress session
 
@@ -56,6 +67,9 @@ It leaves a defeated player's seat alone.
 | The next switch comes from the game's state, not from a list made when you end your turn | A list is wrong once a turn begins after it was made, begins again, or ends by a defeat |
 | One handler runs on each batch of game events, not one for each kind of event | In two tests, [the event for a turn's end never came](../../../findings/tuner/turn-styles.md#results), and the round stopped. Any later batch now moves the round on |
 | A second end turn goes out only on `Events.PlayerTurnActivated`, not after a wait | A second end turn in the same turn [can skip a turn](../../../findings/actions/end-turn.md#ending-the-turn) |
+| The mod asks whether an agent acted since your end turn, not how long ago | Requests reach the game in the order they were sent, so an earlier action can't begin your turn again. A time limit would end a turn that you cancelled, or miss a slow order |
+| Your turn is ended again only after an agent's action, not each time you didn't cancel | The game begins your turn again for a unit that needs orders. That unit would stop each end turn, and the mod would end your turn without end |
+| The mod replaces the turn panel's script | Only the panel's request [tells your cancel from an agent's order](../../../findings/tuner/early-turn-end.md#your-cancel-and-an-agents-order). Another mod that replaces the same script may not work beside it |
 | An agent is done with a round, not with a game turn | By turn number alone, the mod ended every turn of a session before anyone could vote, yours too |
 | Your seat comes back while an agent still plays | You see your own screen while you wait. Late in a game, the extra switch costs [a pause of some seconds](../../../findings/tuner/late-turn-ends.md#what-we-know-now) |
 | The gameplay script has a table of its own, not core's shared one | Core makes its table again each time its UI script loads, which would erase the function |
