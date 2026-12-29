@@ -29,7 +29,7 @@ A load with no connection has to wait, because the save can only load as a singl
 
    Leave it out when more than one seat has the `SENTIENT_SYSTEMS_HUMAN` mark, because the game's hotseat has no load either. Agents don't count.
 
-   It's on whenever **Save Game** is, also when it isn't your turn. It's gray with no connection, with the lobby's tooltip, and it changes when the connection drops or comes back. Commit: `feat(agents): load a game from the pause menu`.
+   It's on when it isn't your turn too. It's gray only with no connection, with the lobby's tooltip, and it changes when the connection drops or comes back. Commit: `feat(agents): load a game from the pause menu`.
 
 ## Done when
 

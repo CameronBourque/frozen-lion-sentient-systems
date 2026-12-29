@@ -39,6 +39,7 @@ The main menu entry starts every game of the mod's, new or loaded. The lobby and
 
 - **It launches only its own games.** The [event that a launch waits for](../../../findings/lua/front-end/own-lobby.md#what-we-know-now) also fires for games from the game's own screens.
 - **A load in a game goes through the main menu.** A hosted game [can't load another in place](../../../findings/lua/in-game-load.md#a-load-in-the-game). `SentientSystemsAgents_InGameLoad.lua` stores the save and exits, and the main menu entry loads it once.
+- **The pause menu gets a Load Game button.** Only a hosted game with one person has it. The game shows its own in a local game, and none in hotseat.
 - **A refused start launches nothing.** It opens no session, so you can try again. After a refused load, the mod also leaves the game, or [the next one hangs](../../../findings/lua/in-game-load.md#a-save-that-cant-be-opened).
 
 ## Turn styles
@@ -104,7 +105,7 @@ In an online game, each computer has one person, so a seat can't go to a second 
 | The turn style is a row in the setup database, not a dropdown that the lobby builds | The game's setup scripts draw it, set its default, and move it to an allowed style, as they do for every other setting |
 | No game mode supports that row | With one, the game's own screens would write its default into ordinary games and change their turns |
 | The main menu entry starts the games, not each screen | It stays loaded for as long as the front end does, so one launch handler covers the lobby, its load screen, and any other way in |
-| The load screen sends the same request in the lobby and in a game | One script serves both, and whichever side listens knows how to load from there |
+| The load screen sends one request, in the lobby or in a game | Whichever side listens knows how to load from there |
 | Saves split by menu, not by the kind of game or the number of people | One file loads as either kind, so only online games have to stay apart |
 | The mod changes the game's save and load screens, and has none of its own | The game's files draw and run them, so a game update reaches them too. [Two overrides](../../../findings/lua/save-screens.md#the-save-screen) set the folder |
 | The mod adds its own quicksave after the game's | The key's script [can't be replaced in part](../../../findings/lua/save-screens.md#quicksaves), and the expansions already replace the button's |

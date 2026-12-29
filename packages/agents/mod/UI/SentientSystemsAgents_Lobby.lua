@@ -2,6 +2,7 @@
 
 include("PlayerSetupLogic")
 include("PopupDialog")
+include("SentientSystemsAgents_Connection")
 
 local HUMAN_MARK = "SENTIENT_SYSTEMS_HUMAN"
 local AGENT_MARK = "SENTIENT_SYSTEMS_AGENT"
@@ -40,8 +41,6 @@ local SETTINGS_COLUMN_WIDTH = 430
 local SETTINGS_BORDER = 20
 local PANEL_GAPS = 28
 local SEAT_BORDER = 16
-
-local OFFLINE_TOOLTIP = "Go online in Steam, and sign in to your 2K account. If Civ VI started offline, restart it."
 
 local rows = {}
 local warning = PopupDialog:new("CityStateWarningPopup")
@@ -471,11 +470,6 @@ local function OpenLoadScreen()
 	end
 end
 
--- The check that grays out the game's own Internet button.
-local function GetOfflineProblem()
-	return not Network.IsInternetLobbyServiceAvailable() and OFFLINE_TOOLTIP or nil
-end
-
 local function GetSetupProblem()
 	if GetGameParametersError() then
 		return Locale.Lookup("LOC_SETUP_PARAMETER_ERROR")
@@ -497,7 +491,7 @@ end
 
 -- A load brings its own setup, so the lobby's can be wrong.
 local function UpdateGameButtons()
-	local offline = GetOfflineProblem()
+	local offline = SentientSystems_GetOfflineProblem()
 
 	ShowProblem(Controls.LoadButton, offline)
 	ShowProblem(Controls.StartButton, offline or GetSetupProblem())
