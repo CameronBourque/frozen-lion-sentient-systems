@@ -14,10 +14,13 @@ The tests changed the game's UI states through the tuner. A mod has to load its 
 4. **Panels.** Without the panels override, your panels show the agent's for about 5 s late in a game. With it, every late local game [crashed or froze](../../findings/lua/computer-slots/stall-cause.md#which-fix-it-comes-with).
 
    Play 15 late rounds of a hosted game with it. Add it only if none crashes or freezes, and otherwise record what still shows. Commit: `docs: test the panels override in long hosted games`.
+5. **Defeat screen.** An agent defeated at its switch [shows you the game over screen](../../findings/state/victories/game-end.md#what-we-know-now), and your own defeat during a switch shows none.
+
+   Show the screen for your defeat only, whoever is the local player. `EndGameMenu.lua` loads every imported file whose name starts with `EndGameMenu_`, so put the fix in one. Check a victory during a switch too. Commit: `fix(agents): show the game over screen for your own defeat only`.
 
 ## Done when
 
-In 10 late rounds with two agents, no recording shows an agent's land, fog of war, or unit flags, and your camera stays where you left it.
+In 10 late rounds with two agents, no recording shows an agent's land, fog of war, or unit flags, and your camera stays where you left it. An agent's defeat at its switch shows you no game over screen, and yours shows one.
 
 ## Record
 
