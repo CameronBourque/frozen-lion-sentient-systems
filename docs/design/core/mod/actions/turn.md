@@ -16,7 +16,7 @@ The action leaves out the three unit blockers, `ENDTURN_BLOCKING_UNITS`, `ENDTUR
 
 The action fails while any diplomacy session is open with the player, with or without `force`, and names the player. A deal points to the deal response, and any other session to the session response.
 
-The reason comes from `SentientSystems_GetOpenSessionFailure`, which [every other action](README.md#answer-a-leader-screen-first) checks too. See [with a leader screen up](../../../../findings/actions/end-turn-holds.md#with-a-leader-screen-up).
+The reason comes from `SentientSystems_GetOpenSessionFailure`. It also counts a session that the player opened, which [the other actions](README.md#answer-a-leader-screen-first) leave out. See [with a leader screen up](../../../../findings/actions/end-turn-holds.md#with-a-leader-screen-up).
 
 The action keeps the turn of each player's last request, and fails for a player's second call in that turn, with or without `force`. The turns are kept in the UI script's Lua state, so a reload clears them.
 

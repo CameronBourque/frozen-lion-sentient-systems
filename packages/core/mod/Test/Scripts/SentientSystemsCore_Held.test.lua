@@ -8,7 +8,7 @@ local HELD = "{\"held\":true,\"ok\":true}"
 
 -- Player 0 is at the screen, and player 1 is an agent beside them.
 local function Load(agent, hasNoHold)
-	local world = { turn = 5, expansion2 = true, players = { [0] = {}, [1] = agent or {}, [4] = {}, [12] = { minor = { name = "LOC_A", leader = "LEADER_MINOR_CIV_SCIENTIFIC" } } } }
+	local world = { turn = 5, expansion2 = true, players = { [0] = {}, [1] = agent or {}, [4] = {}, [5] = {}, [12] = { minor = { name = "LOC_A", leader = "LEADER_MINOR_CIV_SCIENTIFIC" } } } }
 	local env = Game.new()
 	local held = {}
 
@@ -208,6 +208,16 @@ describe("a peace offer", function()
 		assert.is_nil(env.SentientSystems_SendHeldRequest("ProposePeace", 1, 4))
 		assert.same({ send = { env.DealProposalAction.PROPOSED, 1, 4 } }, env.requests[5])
 		assert.same({}, env.SentientSystems_OpenWatches)
+	end)
+
+	it("lets the next request go out while its own session is still open", function()
+		local env, _, world = Load({ met = { 4, 5 }, atWar = { 4, 5 } })
+
+		world.localPlayer = 1
+
+		assert.is_nil(env.SentientSystems_SendHeldRequest("ProposePeace", 1, 4))
+		assert.is_nil(env.SentientSystems_SendHeldRequest("ProposePeace", 1, 5))
+		assert.same({ send = { env.DealProposalAction.PROPOSED, 1, 5 } }, env.requests[11])
 	end)
 
 	it("returns the reason when the game no longer allows it, or a leader screen waits", function()

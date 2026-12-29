@@ -45,7 +45,9 @@ An action that needs the local seat calls `SentientSystems_HoldRequest(name, pla
 
 `RunAction` refuses every action while another player's leader screen or deal waits on the player, and the action doesn't run.
 
-The reason names the player and points to the session response or the deal response, as the [end turn](turn.md) does. `SentientSystems_GetOpenSessionFailure` in `SentientSystemsCore_ActionsDeals.lua` gives it for both.
+The reason names the player and points to the session response or the deal response. `SentientSystems_GetWaitingSessionFailure` in `SentientSystemsCore_ActionsDeals.lua` gives it.
+
+A session that the player opened doesn't count, unless the other player's statement waits in it. A peace offer's session [stays open for a moment](../../../../findings/actions/held-requests.md#what-we-know-now) after the action closes it, and the agent's next action can go out in that time. The [end turn](turn.md) is stricter, and refuses for any open session.
 
 The answers, `RespondToSession` and `RespondToDeal`, still run, and so do `GetPeaceResult`, which only reads, and `EndTurn`, which first fails for a turn already ended.
 

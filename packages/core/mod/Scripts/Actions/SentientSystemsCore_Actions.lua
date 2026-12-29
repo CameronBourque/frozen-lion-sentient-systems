@@ -21,7 +21,7 @@ local function AnswerSessionsFirst(name, action)
 	end
 
 	return function(playerID, ...)
-		local failure = SentientSystems_GetOpenSessionFailure(playerID)
+		local failure = SentientSystems_GetWaitingSessionFailure(playerID)
 
 		if failure ~= nil then
 			return failure

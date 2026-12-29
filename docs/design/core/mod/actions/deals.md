@@ -52,7 +52,7 @@ Validating the deal adds what the game puts in a peace, such as an occupied city
 
 Its reasons, in order, name a player not met, a player at peace, the game's own reasons for a major civ, or its own when the game gives none, and its own for a city-state that `CanMakePeaceWith` refuses. Like every action, it refuses while a leader screen waits.
 
-An AI answers after the call.
+An AI answers after the call. The agent's own offers in one call [don't cancel each other](../../../../findings/actions/held-requests.md#what-we-know-now).
 
 On the bridge, the `proposePeace` spec in `src/actions/diplomacy.ts` runs `waitForPeace` in `src/actions/deals.ts`, which sends the call, then reads `SentientSystems_GetPeaceResult` every 250 ms for up to 5 s. It returns ok once the war has ended, and the last result, a failure, when it hasn't.
 
@@ -73,4 +73,4 @@ On the bridge, the `proposePeace` spec in `src/actions/diplomacy.ts` runs `waitF
 | Every war goes out as the player operation, not the war popup's session | The session acts only for the local player, so an agent beside you would have to wait for its switch and lose that turn's attacks |
 | Peace is the game's own peace deal, with nothing added | It keeps the cities the player occupies, which the game cedes to the player. Asking for more is proposing a deal, which is planned for phase 5 |
 | The bridge waits for an AI's answer to peace | The answer comes after the call, within a second. A result that waits tells the agent whether the war is over, so it doesn't plan the next move on a guess. An AI that answers after the wait shows in the state |
-| The peace action closes its session at once, and refuses while another session is open, for a city-state too | An open session holds up the AI turns. A session asked for behind an open one waits, and closing it then cancels it. With a city-state, the AI turns still wait for the answer |
+| The peace action closes its session at once, and refuses while another player's session is open, for a city-state too | An open session holds up the AI turns. A session asked for behind an open one waits, and closing it then cancels it. With a city-state, the AI turns still wait for the answer |

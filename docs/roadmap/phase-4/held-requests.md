@@ -20,7 +20,7 @@ The rules are in [architecture.md](../../design/architecture.md#held-requests). 
 
 While you're the local player, an agent's war begins at once. Its peace offer returns `held: true` and doesn't go out, and its end turn leaves your turn active. After a switch from the tuner, the held requests go out in order. Both agents can vote in one World Congress session.
 
-The [live check](../../findings/actions/held-requests.md) passed on 2026-12-29, except for a request right after a peace. Task 7 covers that.
+The [live check](../../findings/actions/held-requests.md) passed on 2026-12-29, with a stand-in for task 7's check.
 
 ## Record
 

@@ -135,20 +135,17 @@ function SentientSystems_RespondToSession(playerID, otherPlayerID, option)
 end
 
 -- The one whose statement the mod saw, since the others wait behind it.
-local function FindSessionToAnswer(playerID)
+local function FindSeenSession(playerID)
 	for _, statement in pairs(SentientSystems_OpenStatements) do
 		if statement.to == playerID and SentientSystems_GetOpenStatement(playerID, statement.from) ~= nil then
 			return statement.from
 		end
 	end
 
-	return SentientSystems_FindOpenSession(playerID)
+	return nil
 end
 
--- The AI turns wait while a session is open.
-function SentientSystems_GetOpenSessionFailure(playerID)
-	local otherID = FindSessionToAnswer(playerID)
-
+local function GetAnswerFirstFailure(playerID, otherID)
 	if otherID == nil then
 		return nil
 	end
@@ -158,6 +155,16 @@ function SentientSystems_GetOpenSessionFailure(playerID)
 	end
 
 	return "Player " .. otherID .. " has a leader screen open with you. Answer it with the session response first."
+end
+
+-- For the end turn, which any open session holds up.
+function SentientSystems_GetOpenSessionFailure(playerID)
+	return GetAnswerFirstFailure(playerID, FindSeenSession(playerID) or SentientSystems_FindOpenSession(playerID))
+end
+
+-- For the other actions, which only a session to answer holds up.
+function SentientSystems_GetWaitingSessionFailure(playerID)
+	return GetAnswerFirstFailure(playerID, FindSeenSession(playerID) or SentientSystems_FindSessionFromOther(playerID))
 end
 
 -- The war popup tells a city-state from a major civ by its level.

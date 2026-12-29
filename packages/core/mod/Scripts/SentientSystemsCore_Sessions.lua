@@ -208,6 +208,20 @@ function SentientSystems_FindOpenSession(playerID)
 	return nil
 end
 
+-- Leaves out the player's own, which stay open a moment after a close.
+function SentientSystems_FindSessionFromOther(playerID)
+	for otherID = 0, 63 do
+		local sessionID = DiplomacyManager.FindOpenSessionID(playerID, otherID)
+
+		if otherID ~= playerID and sessionID ~= nil and sessionID ~= -1
+			and DiplomacyManager.GetSessionInfo(sessionID).FromPlayer == otherID then
+			return otherID, sessionID
+		end
+	end
+
+	return nil
+end
+
 function SentientSystems_GetOpenStatement(playerID, otherID)
 	local sessionID = DiplomacyManager.FindOpenSessionID(playerID, otherID)
 

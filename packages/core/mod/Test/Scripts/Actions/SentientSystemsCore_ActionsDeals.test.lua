@@ -233,6 +233,28 @@ describe("an action while a leader screen waits", function()
 		end
 	end)
 
+	it("runs with only a session that the player opened, but doesn't end the turn", function()
+		local env = LoadSessions({ sessions = { [4] = { id = 7, from = 0 } } })
+
+		env.SentientSystems_RunAction("SetResearch", Act, 0)
+
+		assert.is_true(ran)
+		assert.equal(
+			Failed("Player 4 has a leader screen open with you. Answer it with the session response first."),
+			env.SentientSystems_EndTurn(0)
+		)
+	end)
+
+	it("refuses for another player's session behind one that the player opened", function()
+		local env = LoadSessions({ sessions = { [4] = { id = 7, from = 0 }, [5] = { id = 8 } } })
+
+		assert.equal(
+			Failed("Player 5 has a leader screen open with you. Answer it with the session response first."),
+			env.SentientSystems_RunAction("SetResearch", Act, 0)
+		)
+		assert.is_false(ran)
+	end)
+
 	it("runs once no screen waits", function()
 		Helpers.Unwatched(LoadSessions({}).SentientSystems_RunAction("SetResearch", Act, 0))
 
