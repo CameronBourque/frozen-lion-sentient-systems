@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.98.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.97.0...core-v0.98.0) (2026-12-29)
+
+
+### Features
+
+* **agents:** end the agents' turns after yours ([790376a](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/790376a014e7be3316d5940697dbb29049047ce4))
+* **agents:** keep each agent's held requests ([a89f247](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/a89f247f7f529ceac5aafce6eeb0e3160a4bc93c))
+* **agents:** switch the local seat ([790376a](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/790376a014e7be3316d5940697dbb29049047ce4))
+* **core:** hold a rock band's concert ([a89f247](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/a89f247f7f529ceac5aafce6eeb0e3160a4bc93c))
+* **core:** hold requests that need the local seat ([a89f247](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/a89f247f7f529ceac5aafce6eeb0e3160a4bc93c))
+* **core:** skip the turn signal of an agent that is done ([790376a](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/790376a014e7be3316d5940697dbb29049047ce4))
+* **core:** start an agent's war on the turn it declares it ([a89f247](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/a89f247f7f529ceac5aafce6eeb0e3160a4bc93c))
+* **core:** tell the agent that a request is held ([a89f247](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/a89f247f7f529ceac5aafce6eeb0e3160a4bc93c))
+
+
+### Bug Fixes
+
+* **agents:** end a turn that begins again ([790376a](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/790376a014e7be3316d5940697dbb29049047ce4))
+* **agents:** let everyone vote when the World Congress meets ([790376a](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/790376a014e7be3316d5940697dbb29049047ce4))
+* **core:** keep each player's end turn and vote apart ([a89f247](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/a89f247f7f529ceac5aafce6eeb0e3160a4bc93c))
+* **core:** let an agent act right after its own peace offer ([a89f247](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/a89f247f7f529ceac5aafce6eeb0e3160a4bc93c))
+
 ## [0.97.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.96.0...core-v0.97.0) (2026-12-29)
 
 
