@@ -14,10 +14,13 @@ The rules are in [architecture.md](../../design/architecture.md#held-requests). 
    Add the function that sends a held request. It runs the action again, except for an end turn, which skips the checks. Commit: `feat(core): hold requests that need the local seat`.
 5. **Concert.** Hold a rock band's concert too. The band keeps its moves until the switch, so leave a unit with a held concert out of the units that need orders. Commit: `feat(core): hold a rock band's concert`.
 6. **Agent players mod.** Keep each agent's held requests in order, and send every one of them on request, with the end turn last. Core passes each on once. Empty the list before sending, since core can hold a request again. Commit: `feat(agents): keep each agent's held requests`.
+7. **Wait between requests.** A held request right after a held peace is [refused and lost](../../findings/actions/held-requests.md#what-we-know-now). Send one request per batch of game events, with the end turn last. Answer the finding's two questions with a peace to an AI. Commit: `fix(agents): wait for a held peace before the next request`.
 
 ## Done when
 
 While you're the local player, an agent's war begins at once. Its peace offer returns `held: true` and doesn't go out, and its end turn leaves your turn active. After a switch from the tuner, the held requests go out in order. Both agents can vote in one World Congress session.
+
+The [live check](../../findings/actions/held-requests.md) passed on 2026-12-29, except for a request right after a peace. Task 7 covers that.
 
 ## Record
 
