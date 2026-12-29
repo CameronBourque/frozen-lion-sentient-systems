@@ -199,7 +199,7 @@ local function GetPlayerPairParams(playerID, otherPlayerID)
 	return { [P.PARAM_PLAYER_ONE] = playerID, [P.PARAM_PLAYER_TWO] = otherPlayerID }
 end
 
--- As DeclareWar in DeclareWarPopup.lua; the session closes at once.
+-- The popup's session needs the local seat, and this call doesn't.
 local function DeclareWar(playerID, otherPlayerID)
 	local player = SentientSystems_GetPlayer(playerID)
 
@@ -211,12 +211,7 @@ local function DeclareWar(playerID, otherPlayerID)
 		return failure
 	end
 
-	if IsCityState(otherPlayerID) then
-		UI.RequestPlayerOperation(playerID, PlayerOperations.DIPLOMACY_DECLARE_WAR, GetPlayerPairParams(playerID, otherPlayerID))
-	else
-		DiplomacyManager.RequestSession(playerID, otherPlayerID, "DECLARE_SURPRISE_WAR")
-		DiplomacyManager.CloseSession(DiplomacyManager.FindOpenSessionID(playerID, otherPlayerID))
-	end
+	UI.RequestPlayerOperation(playerID, PlayerOperations.DIPLOMACY_DECLARE_WAR, GetPlayerPairParams(playerID, otherPlayerID))
 
 	return nil
 end

@@ -9,7 +9,7 @@ The design is in [deals-and-wars.md](../../design/agents/deals-and-wars.md#in-a-
 1. **Deal screen.** Make `DiplomacyDealView` read an agent's player configuration, so that you can refuse its deal and accept its gift. The screen loads every imported file whose name starts with `DiplomacyDealView_`.
 
    Click the notification of an agent's deal, which no test has done with the DLL. Commit: `feat(agents): answer an agent's deal in a local game`.
-2. **War notice.** Send you a notification when an agent declares war, and ignore a click on it. `NotificationPanel` loads extra files the same way. Commit: `feat(agents): tell you of an agent's war in a local game`.
+2. **War notice.** Check that an agent's war [begins with no switch](../../findings/actions/diplomacy/local-game-wars.md#questions). Send you a notification when an agent declares war, and ignore a click on it. `NotificationPanel` loads extra files the same way. Commit: `feat(agents): tell you of an agent's war in a local game`.
 
 ## Done when
 

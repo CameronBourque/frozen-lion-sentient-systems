@@ -8,7 +8,7 @@ When you are the only person in the game, your screen stays yours while an agent
 
 Four fixes keep it: the local observer, the panels, the camera, and the unit flags all stay with you. See [findings/tuner/your-screen-switch.md](../../findings/tuner/your-screen-switch.md#the-fixes) for what each one does and what still changes.
 
-They hold at the end of the round. An agent's deals and wars use the same switches, as [deals-and-wars.md](deals-and-wars.md) says, so none interrupts your turn.
+They hold at the end of the round. An agent's deals and peace offers use the same switches, as [deals-and-wars.md](deals-and-wars.md) says, so none interrupts your turn. Its wars need no switch.
 
 ## Cover card
 

@@ -7,16 +7,17 @@ The rules are in [architecture.md](../../design/architecture.md#held-requests). 
 ## Tasks
 
 1. **Records.** Keep the turn of the last end turn and of the last vote for each player, so that one agent's end turn or vote doesn't refuse the next agent's. Commit: `fix(core): keep each player's end turn and vote apart`.
-2. **Bridge.** Read `held` in an action's result, and return a held peace at once from `waitForPeace`. Say in the tools' descriptions what `held` means. This comes before the hold, so that an agent never reads a held war as begun. Commit: `feat(core): tell the agent that a request is held`.
-3. **Core.** When the agent isn't the local player, pass an end turn, and a war or a peace with a major civ, to the agent players mod after their checks. A held result opens no [watch](../../design/core/mod/actions/changes.md), since nothing changes until the switch.
+2. **Bridge.** Read `held` in an action's result, and return a held peace at once from `waitForPeace`. Say in the tools' descriptions what `held` means. This comes before the hold, so that an agent never reads a held peace as sent. Commit: `feat(core): tell the agent that a request is held`.
+3. **Wars.** Send every war as the player operation that [needs no switch](../../findings/actions/diplomacy/human-seat-wars.md#war), so that none is held. Commit: `feat(core): start an agent's war on the turn it declares it`.
+4. **Core.** When the agent isn't the local player, pass an end turn, and a peace with a major civ, to the agent players mod after their checks. A held result opens no [watch](../../design/core/mod/actions/changes.md), since nothing changes until the switch.
 
    Add the function that sends a held request. It runs the action again, except for an end turn, which skips the checks. Commit: `feat(core): hold requests that need the local seat`.
-4. **Concert.** Hold a rock band's concert too. The band keeps its moves until the switch, so leave a unit with a held concert out of the units that need orders. Commit: `feat(core): hold a rock band's concert`.
-5. **Agent players mod.** Keep each agent's held requests in order, once each, and send them on request with the end turn last. Commit: `feat(agents): keep each agent's held requests`.
+5. **Concert.** Hold a rock band's concert too. The band keeps its moves until the switch, so leave a unit with a held concert out of the units that need orders. Commit: `feat(core): hold a rock band's concert`.
+6. **Agent players mod.** Keep each agent's held requests in order, once each, and send them on request with the end turn last. Commit: `feat(agents): keep each agent's held requests`.
 
 ## Done when
 
-While you're the local player, an agent's war returns `held: true` and doesn't begin, and its end turn leaves your turn active. After a switch from the tuner, the held requests go out in order. Both agents can vote in one World Congress session.
+While you're the local player, an agent's war begins at once. Its peace offer returns `held: true` and doesn't go out, and its end turn leaves your turn active. After a switch from the tuner, the held requests go out in order. Both agents can vote in one World Congress session.
 
 ## Record
 

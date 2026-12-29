@@ -46,13 +46,12 @@ describe("registerAction", () => {
 		expect(await callTool(mcp, "move_unit", { reason: REASON, unitID: 7, x: 10, y: 12 })).toEqual({ text: JSON.stringify(changed), isError: false });
 	});
 
-	test("returns that a request is held, for a war, a peace, and an end turn", async () => {
+	test("returns that a request is held, for a peace and an end turn", async () => {
 		const held = { ok: true, held: true };
 		const text = { text: HOLDS_REQUEST, isError: false };
 
-		answerStash(game, { "SentientSystems_DeclareWar(3, 5)": held, "SentientSystems_ProposePeace(3, 5)": held, "SentientSystems_EndTurn(3, false)": held });
+		answerStash(game, { "SentientSystems_ProposePeace(3, 5)": held, "SentientSystems_EndTurn(3, false)": held });
 
-		expect(await callTool(mcp, "declare_war", { reason: REASON, player: 5 })).toEqual(text);
 		expect(await callTool(mcp, "propose_peace", { reason: REASON, player: 5 })).toEqual(text);
 		expect(await callTool(mcp, "end_turn", { reason: REASON })).toEqual(text);
 	});

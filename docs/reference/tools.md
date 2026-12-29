@@ -496,7 +496,7 @@ The session may go on with another statement, which the next get_state lists. An
 
 Declare a surprise war on a major civilization or a city-state you have met. A refusal gives the game's reasons when it doesn't allow the war.
 
-Moves and attacks never declare war on their own, so declare it first. When the result says the war is held, it hasn't begun, so plan your attacks for your next turn.
+Moves and attacks never declare war on their own, so declare it first. The war begins at once, so you can attack in the same turn.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |

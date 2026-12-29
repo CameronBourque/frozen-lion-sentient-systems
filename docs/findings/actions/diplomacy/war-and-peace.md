@@ -31,7 +31,9 @@ It tells them apart by `GetCivilizationLevelTypeID`. The formal war and the othe
 - **Other players' sessions.** After a war on player 4, and again after a war on city-state 12, Scythia opened a session of their own to comment, as their agenda reacts to the war. It held no deal. Confirmed on Windows on 2026-11-11 and 2026-11-12.
 - **City-states.** The war on a city-state wasn't in place right after the call, and was a moment later. Confirmed on Windows on 2026-11-12.
 
-`SentientSystems_DeclareWar` declared war on city-state 12 with no session, and on players 4 and 7 with the session closed at once. A second call for each returned the reason for a player already at war. Confirmed on Windows on 2026-11-11.
+- **The operation works on a major civ too.** It opens no leader screen and [needs no switch](human-seat-wars.md#war). It doesn't check the rules: a war that `IsDiplomaticActionValid` refused began anyway. Confirmed on Windows on 2026-12-29.
+
+While it sent a session for a major civ, `SentientSystems_DeclareWar` declared war on city-state 12 with no session, and on players 4 and 7 with the session closed at once. A second call for each returned the reason for a player already at war. Confirmed on Windows on 2026-11-11.
 
 ### Proposing peace
 
@@ -54,7 +56,7 @@ The screen enables the button with `CanMakePeaceWith`, and its tooltip names a s
 
 ### The leader screen
 
-A war request plays the leader screen through: the other leader's reply, the leader scene, the reaction animation, and the goodbye. In `SentientSystemsCore_UI`, the reply statement and `Events.LeaderScreenFinishedLoading` came within a second of the request.
+A war sent as a session plays the leader screen through: the other leader's reply, the leader scene, the reaction animation, and the goodbye. In `SentientSystemsCore_UI`, the reply statement and `Events.LeaderScreenFinishedLoading` came within a second of the request.
 
 `Events.LeaderAnimationComplete` with `DECLARE_WAR_FROM_HUMAN` came 7 s to 9 s after it. Confirmed on Windows on 2026-11-12.
 
@@ -64,7 +66,7 @@ No timing of `CloseSession` closed the screen. Closed at once, on the reply, or 
 
 The screen closes itself with `OnForceClose` when the local player's turn ends or begins, and when the wonder or natural wonder popup signals it opened. `InGame.lua` hides the whole HUD on those same popup signals. Confirmed in files.
 
-With the core mod's goodbye close in `SentientSystemsCore_UI`, `SentientSystems_DeclareWar` on player 4 left no leader screen. The screen opened and closed itself, the war held, and no session was open 3 s to 15 s after. Confirmed on Windows on 2026-11-15.
+With the core mod's goodbye close in `SentientSystemsCore_UI`, a war sent as a session on player 4 left no leader screen. The screen opened and closed itself, the war held, and no session was open 3 s to 15 s after. Confirmed on Windows on 2026-11-15.
 
 `SentientSystems_ProposePeace` on player 10, at war since turn 52, made peace on turn 85 of another game. The leader screen showed at once and stayed open on the overview for 15 s, with no session open. Confirmed on Windows on 2026-11-15.
 
@@ -109,4 +111,6 @@ A single-player game with Gathering Storm, on turn 54, in `SentientSystemsCore_U
 | The same after a reload, then `DoLeftClick()` on `/InGame/DiplomacyActionView/CloseButton` 6 s after | The leader screen hidden at once, `SELECTION`, and no session | 2026-11-15 |
 | `SentientSystems_ProposePeace(0, 10)` then `SentientSystems_DeclareWar(0, 4)`, after a reload with the core mod's close | `{"ok":true}` for each. The leader screen hidden from 3 s after each, `SELECTION`, and no session | 2026-11-15 |
 
-Date checked: game files on 2026-11-11 and 2026-11-12. Running game on Windows: the war action on 2026-11-11, and the leader screen and peace on 2026-11-12.
+The war action sent a session for a major civ in these tests.
+
+Date checked: game files on 2026-11-11 and 2026-11-12. Running game on Windows: the war action on 2026-11-11, the leader screen and peace on 2026-11-12, and the operation on a major civ on 2026-12-29.

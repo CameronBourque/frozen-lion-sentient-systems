@@ -68,7 +68,7 @@ The `#` column sets the order, and a step's file has no number. A step is one pu
 | 38 | Saves in the lobby | A folder for the mod's saves, and a load from the lobby | `feat(agents): save and load games from the lobby` | Done. See [game-mode.md](done/game-mode.md#saves-in-the-lobby) |
 | 39 | Autosaves | The mod's own autosaves, and the game's turned off in the mod's games only | `feat(agents): autosave the mod's games` | Done. See [game-mode.md](done/game-mode.md#autosaves) |
 | 40 | Load in the pause menu | A load from inside one of the mod's games, with no trip through the lobby | `feat(agents): load a game from the pause menu` | Done. See [game-mode.md](done/game-mode.md#load-in-the-pause-menu) |
-| 41 | [Held requests](held-requests.md) | An end turn, a war, a peace, or a concert kept until the switch to its agent | `feat: hold an agent's requests until its switch` | |
+| 41 | [Held requests](held-requests.md) | An end turn, a peace, or a concert kept until the switch to its agent, and a war that needs no switch | `feat: hold an agent's requests until its switch` | |
 | 42 | [Agents' turn ends](agent-turn-ends.md) | The switch to each agent after your turn, and rounds that go on when a turn begins again | `feat(agents): end the agents' turns after yours` | |
 | 43 | [Agent orders beside you](agent-orders.md) | Your ended turn stays ended while agents act, and an MCP client never plays your seat | `feat: let agents act beside you` | |
 | 44 | [Two agents in one game](two-agents.md) | Two agents played at once through one bridge, and metrics once per game turn | `fix(core): write the metrics once per game turn` | |

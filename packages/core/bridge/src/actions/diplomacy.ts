@@ -18,7 +18,7 @@ The session may go on with another statement, which the next get_state lists. An
 
 const DECLARE_WAR = `Declare a surprise war on a major civilization or a city-state you have met. A refusal gives the game's reasons when it doesn't allow the war.
 
-Moves and attacks never declare war on their own, so declare it first. When the result says the war is held, it hasn't begun, so plan your attacks for your next turn.`;
+Moves and attacks never declare war on their own, so declare it first. The war begins at once, so you can attack in the same turn.`;
 
 const PROPOSE_PEACE = `Propose peace to a major civilization or a city-state you are at war with, then wait up to 5 seconds for the answer. Ok means peace is in place, unless the result says the proposal is held.
 

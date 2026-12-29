@@ -35,7 +35,7 @@ The action is a named local function that takes the arguments after it. Its firs
 
 An action that worked can return a table second, and its fields go in the result beside `ok`. The [end turn action](turn.md) lists the blockers that `force` skipped that way. The bridge reads such a result with the action's own schema, which `sendAction` takes. [changes.md](changes.md) adds `changed` to an ok result.
 
-An ok result with `held: true` is a [held request](../../../architecture.md#held-requests), which hasn't gone out yet, so a war it declared hasn't begun. The bridge reads `held` from every action, and its tool [tells the agent](changes.md#tool-result). Phase 4 makes the core mod return it.
+An ok result with `held: true` is a [held request](../../../architecture.md#held-requests), which hasn't gone out yet, so a peace it proposed has no answer. The bridge reads `held` from every action, and its tool [tells the agent](changes.md#tool-result). Phase 4 makes the core mod return it.
 
 ### Answer a leader screen first
 

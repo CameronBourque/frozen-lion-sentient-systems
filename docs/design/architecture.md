@@ -58,7 +58,9 @@ If you take over from an MCP client by hand, your popups keep closing until you 
 
 ## Held requests
 
-Most of an agent's orders act while you're the local player. Some act only while the agent is: its end turn, a rock band's concert, and a war, a deal, or a peace with a major civ. The agent players mod holds those until its switch to the agent.
+Most of an agent's orders act while you're the local player. Some act only while the agent is: its end turn, a rock band's concert, and a deal or a peace with a major civ. The agent players mod holds those until its switch to the agent.
+
+A war isn't held. It [begins at once](agents/deals-and-wars.md#wars).
 
 1. The agent calls a tool, and core runs the action's checks. A request that the game doesn't allow fails at once with its reason.
 2. If the agent isn't the local player, core passes the action's name and arguments to the agent players mod. The action returns ok with `held: true`.
@@ -69,7 +71,7 @@ These rules apply to them:
 
 - **Core checks a held request again before it sends it.** The game may have changed since the agent called the tool. When a check fails, the request doesn't go out, and the agent reads the reason in its events on its next turn.
 - **An end turn isn't checked again.** A blocker that came up since then would refuse it, and the round would wait for good.
-- **A repeated request is held once.** Otherwise the second war on a player would fail, because the first one began.
+- **A repeated request is held once.** Otherwise the second peace offer to an AI would fail, because the first one ended the war.
 - **With no agent players mod, core sends every request at once.** One agent in single player is always the local player.
 - **Held requests don't save with the game.** An agent whose turn is still active after a load gets its turn signal again, and decides again.
 - **The hold prints nothing.** A line printed inside an action [breaks its reply](../findings/agent-runs/beside-you.md#what-we-know-now).
