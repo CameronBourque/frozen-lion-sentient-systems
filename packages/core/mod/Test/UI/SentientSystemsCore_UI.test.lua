@@ -164,16 +164,16 @@ describe("the turn event", function()
 	end)
 
 	it("forgets the end turn request when an agent player's turn starts again", function()
-		local forgot = 0
+		local forgot = {}
 
-		env.SentientSystems_ForgetEndTurn = function()
-			forgot = forgot + 1
+		env.SentientSystems_ForgetEndTurn = function(playerID)
+			forgot[#forgot + 1] = playerID
 		end
 		SetPlayers({ [0] = Player(0, true, true) })
 
 		Helpers.Fire(env.Events, "PlayerTurnActivated", 0, false)
 
-		assert.equal(1, forgot)
+		assert.same({ 0 }, forgot)
 		assert.same({ "[SENTIENTSYSTEMS] AGENT_TURN 0 12 again" }, env.printed)
 	end)
 
@@ -308,6 +308,7 @@ describe("the player list", function()
 		Helpers.Fire(env.Events, "PlayerTurnActivated", 0, true)
 
 		assert.is_nil(env.ExposedMembers.SentientSystems.agentPlayers)
+		assert.equal(env.SentientSystems_SendHeldRequest, env.ExposedMembers.SentientSystems.sendHeldRequest)
 		assert.same({}, env.printed)
 	end)
 end)

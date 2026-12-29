@@ -94,7 +94,7 @@ Pull request: docs: test empire choices in human seats.
 It found that policies, the unlock, the government, envoys, and World Congress votes act for an agent at any time in the turn, with no switch.
 
 - **The congress.** A session meets inside the turn, gives every human player an active turn again, and holds the round until each one ends.
-- **Two faults in the vote action.** An agent's vote ended your turn while you were the local player, and a second agent's vote was refused. [Held requests](../held-requests.md) fix both.
+- **Two faults in the vote action.** An agent's vote ended your turn while you were the local player, and a second agent's vote was refused. [Held requests](beside-you.md#held-requests) fix both.
 - **Favor.** The game takes the sum of every item's cost, not the costliest item's.
 
 Where the results live:

@@ -56,6 +56,8 @@ return function(env, world, ctx)
 		return world.turn or 1
 	end
 
+	env.ExposedMembers = { SentientSystems = {} }
+
 	env.Game.GetLocalPlayer = function()
 		return world.localPlayer or 0
 	end

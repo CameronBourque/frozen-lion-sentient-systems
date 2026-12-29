@@ -15,7 +15,7 @@ None open. The project built and rock band popups are in [popups.md](popups.md#p
 With a leader screen up, the request closes the screen and doesn't end the turn. Twice on turn 85, the request closed the screen, and the turn stayed at 85 with the player's turn active:
 
 - Scythia's comment, with its session open. The request closed the session. See [comments](diplomacy/sessions.md#comments).
-- The Netherlands leader's goodbye after `SentientSystems_DeclareWar`, with no session open.
+- The Netherlands leader's goodbye after `SentientSystems_DeclareWar`, which sent a session then, with no session open.
 
 A third request, with only the map up, ended the turn. Confirmed on Windows on 2026-11-13.
 
@@ -49,7 +49,7 @@ A natural disaster popup held the AI turns. On turn 87, the player's turn stayed
 
 Run each step through the tuner, and record the Lua state you ran it in.
 
-1. **End the turn with a leader screen up.** Declare war on a major civ with `SentientSystems_DeclareWar`, then send `UI.RequestAction(ActionTypes.ACTION_ENDTURN)`. Read `Game.GetCurrentGameTurn()` and `Players[0]:IsTurnActive()` 10 s later.
+1. **End the turn with a leader screen up.** Declare war with a `DECLARE_SURPRISE_WAR` session, close it, then send `UI.RequestAction(ActionTypes.ACTION_ENDTURN)`. Read `Game.GetCurrentGameTurn()` and `Players[0]:IsTurnActive()` 10 s later.
 2. **Act with the wonder built popup up.** Force a wonder to finish, so the popup opens. Send a move and `SentientSystems_EndTurn(0, true)`, and read the unit and the turn. Then release the lock's event ID from `Lua.log` with the steps of `Close`, and read them again.
 
 ## Results

@@ -47,6 +47,13 @@ describe("waitForPeace", () => {
 		expect(await waitForPeace(client, 0, 10, WAIT)).toEqual({ ok: false, reason: "Player 10 hasn't accepted peace. You are still at war." });
 	});
 
+	test("returns a held proposal without waiting", async () => {
+		const { client, reads } = await startPeace("{\"ok\":true,\"held\":true}");
+
+		expect(await waitForPeace(client, 0, 10, WAIT)).toEqual({ ok: true, held: true });
+		expect(reads()).toBe(0);
+	});
+
 	test("returns a refused proposal without waiting", async () => {
 		const refused = "{\"ok\":false,\"reason\":\"You aren't at war with player 10.\"}";
 		const { client, reads } = await startPeace(refused);

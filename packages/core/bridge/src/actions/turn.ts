@@ -2,11 +2,12 @@
 
 import { z } from "zod";
 import { BLOCKERS } from "../schemas.js";
-import { ACTION_FAILURE, action } from "./actions.js";
+import { ACTION_FAILURE, HELD, action } from "./actions.js";
 
 const END_TURN_RESULT = z.discriminatedUnion("ok", [
 	z.object({
 		ok: z.literal(true),
+		held: HELD,
 		skipped: BLOCKERS.optional().describe(
 			"With force, the blockers the game skipped, and the units that needed orders. The list leaves out the unit blockers, because the units stand in for them. Left out without force.",
 		),

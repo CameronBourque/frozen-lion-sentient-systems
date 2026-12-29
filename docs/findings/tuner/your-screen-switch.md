@@ -44,7 +44,7 @@ Each fix was added to the ones before it:
 
 ### A switch during your turn
 
-An agent's deal, war, or peace needs a [switch to it](../actions/diplomacy/between-human-seats.md#what-we-know-now). With all four fixes on:
+An agent's deal or peace needs a [switch to it](../actions/diplomacy/between-human-seats.md#what-we-know-now). A war did too in this test, which sent it as a session, but [the player operation needs none](../actions/diplomacy/human-seat-wars.md#war). With all four fixes on:
 
 - **Your view holds.** The camera stayed still for a deal, a war, and a peace. No agent's flag showed early in the game, with the camera over player 2's city for its war and its peace.
 - **Your turn goes on.** It stayed active, and your units kept their plots and moves.

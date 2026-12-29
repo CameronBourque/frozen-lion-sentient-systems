@@ -40,7 +40,9 @@ Players 0, 1, and 2 were human, player 0 was the local player, and the agents go
 
 ### The core mod's end turn
 
-- **One player's end turn blocks the others'.** After `SentientSystems_EndTurn(0, true)`, the call for player 1 failed with `You already ended turn 97. Wait for your next turn.` It failed with player 1 as the local player too. `requestedTurn` holds one value for every player.
+- **One player's end turn blocks the others'.** After `SentientSystems_EndTurn(0, true)`, the call for player 1 failed with `You already ended turn 97. Wait for your next turn.` It failed with player 1 as the local player too.
+
+  The core mod kept one turn for every player then, and now [keeps one for each](../../design/core/mod/actions/turn.md#end-the-turn).
 - **A cancel clears it.** After player 0's cancel, `SentientSystems_EndTurn(0, true)` ended the turn again.
 
 ## Method

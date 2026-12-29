@@ -19,8 +19,15 @@ const WATCH = z.object({
 
 export type Watch = z.infer<typeof WATCH>;
 
+// Held requests: docs/design/architecture.md#held-requests
+export const HELD = z.literal(true).optional().describe("The request passed its checks and waits for the switch to its agent, so the game hasn't seen it yet. Left out once it is sent.");
+
 export const ACTION_RESULT = z.discriminatedUnion("ok", [
-	z.object({ ok: z.literal(true), watch: WATCH.optional().describe("The watch that waits for the game to show the effect. Left out by an action with no records to report.") }),
+	z.object({
+		ok: z.literal(true),
+		held: HELD,
+		watch: WATCH.optional().describe("The watch that waits for the game to show the effect. Left out by an action with no records to report."),
+	}),
 	ACTION_FAILURE,
 ]);
 

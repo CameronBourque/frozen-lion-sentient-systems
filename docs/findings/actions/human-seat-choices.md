@@ -33,7 +33,7 @@ Players 0, 1, and 2 were human, and you were player 0. Each change showed when t
 - **Votes need no switch.** The screen's vote requests and `WORLD_CONGRESS_SUBMIT_TURN` acted for an agent while you were the local player, in a Special Session and in a regular one. The review held each vote as sent.
 - **They act during the switch too.** With each agent as the local player, its votes acted after your turn ended.
 - **An agent's vote through the action ends your turn.** `SentientSystems_VoteInCongress` also requests an end turn, which goes to the local player. Your turn ended with your session blocker still up, and the review held 0 votes for you.
-- **The action refuses the second agent.** After player 1's vote, player 2 got `You already voted and ended turn 111. Wait for your next turn.` The core mod keeps one `votedTurn` for every player. Player 2's own requests then acted.
+- **The action refuses the second agent.** After player 1's vote, player 2 got `You already voted and ended turn 111. Wait for your next turn.` The core mod kept one turn of the last vote for every player then, and now [keeps one for each](../../design/core/mod/actions/world-congress.md#vote-in-a-session). Player 2's own requests then acted.
 - **The session holds the round until each agent's turn ends.** With your turn over and both agents' votes in, the session stayed open for the 5 s it was watched. It closed after the last agent's turn ended.
 - **An agent can end its turn without voting.** A forced end turn went through with player 2's session blocker still up. The review held 1 vote for player 2 on each resolution, and 1 against the proposal.
 

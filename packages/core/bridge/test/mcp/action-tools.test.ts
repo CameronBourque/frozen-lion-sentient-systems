@@ -6,7 +6,7 @@ import type { GameClient } from "../../src/game/client.js";
 import { Logger } from "../../src/log.js";
 import { createServer } from "../../src/mcp/server.js";
 import { connectClient } from "../../src/mcp/in-process.js";
-import { TOOK_REQUEST } from "../../src/actions/changes.js";
+import { HOLDS_REQUEST, TOOK_REQUEST } from "../../src/actions/changes.js";
 import { type FakeGame, startGame } from "../tuner/fake-game.js";
 import { NOT_CONNECTED, PLAYER_3, QUIET, answerStash, callTool, connectTools } from "./tools.js";
 
@@ -44,6 +44,16 @@ describe("registerAction", () => {
 		await game.print(130, "[SENTIENTSYSTEMS] ACTION_DONE 1");
 
 		expect(await callTool(mcp, "move_unit", { reason: REASON, unitID: 7, x: 10, y: 12 })).toEqual({ text: JSON.stringify(changed), isError: false });
+	});
+
+	test("returns that a request is held, for a peace and an end turn", async () => {
+		const held = { ok: true, held: true };
+		const text = { text: HOLDS_REQUEST, isError: false };
+
+		answerStash(game, { "SentientSystems_ProposePeace(3, 5)": held, "SentientSystems_EndTurn(3, false)": held });
+
+		expect(await callTool(mcp, "propose_peace", { reason: REASON, player: 5 })).toEqual(text);
+		expect(await callTool(mcp, "end_turn", { reason: REASON })).toEqual(text);
 	});
 
 	test("returns a failed action's reason as an error result", async () => {

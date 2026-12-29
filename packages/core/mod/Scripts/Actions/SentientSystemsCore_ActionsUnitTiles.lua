@@ -210,6 +210,7 @@ SentientSystems_AddUnitAction("concert", function(_, unit)
 	end
 
 	return SentientSystems_DoOperation(unit, "concert", "UNITOPERATION_TOURISM_BOMB", {
+		needsSeat = true,
 		kind = function(row)
 			local xp2 = GameInfo.Units_XP2[row.UnitType]
 

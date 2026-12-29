@@ -35,13 +35,19 @@ The action is a named local function that takes the arguments after it. Its firs
 
 An action that worked can return a table second, and its fields go in the result beside `ok`. The [end turn action](turn.md) lists the blockers that `force` skipped that way. The bridge reads such a result with the action's own schema, which `sendAction` takes. [changes.md](changes.md) adds `changed` to an ok result.
 
-Phase 4 adds `held: true` to the result of a [held request](../../../architecture.md#held-requests). It tells the agent that the request hasn't gone out yet, so a war it declared hasn't begun.
+An ok result with `held: true` is a [held request](../../../architecture.md#held-requests), which hasn't gone out yet, so a peace it proposed has no answer. The bridge reads `held` from every action, and its tool [tells the agent](changes.md#tool-result).
+
+An action that needs the local seat calls `SentientSystems_HoldRequest(name, playerID, ...)` after its checks, just before it sends. When that returns true, the action returns `held` and sends nothing.
+
+`SentientSystems_AddHeldAction(name, action)` names the function that sends the request after the switch. For most it's the action itself, which checks again.
 
 ### Answer a leader screen first
 
 `RunAction` refuses every action while another player's leader screen or deal waits on the player, and the action doesn't run.
 
-The reason names the player and points to the session response or the deal response, as the [end turn](turn.md) does. `SentientSystems_GetOpenSessionFailure` in `SentientSystemsCore_ActionsDeals.lua` gives it for both.
+The reason names the player and points to the session response or the deal response. `SentientSystems_GetWaitingSessionFailure` in `SentientSystemsCore_ActionsDeals.lua` gives it.
+
+A session that the player opened doesn't count, unless the other player's statement waits in it. A peace offer's session [stays open for a moment](../../../../findings/actions/held-requests.md#what-we-know-now) after the action closes it, and the agent's next action can go out in that time. The [end turn](turn.md) is stricter, and refuses for any open session.
 
 The answers, `RespondToSession` and `RespondToDeal`, still run, and so do `GetPeaceResult`, which only reads, and `EndTurn`, which first fails for a turn already ended.
 

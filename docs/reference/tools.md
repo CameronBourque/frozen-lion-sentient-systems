@@ -145,7 +145,7 @@ The result holds the unit's record after the order, or gone: true when the order
 - pillage: Pillage the improvement or district on the unit's tile, then the road on a second order.
 - excavate: Dig up the antiquity site or shipwreck on an archaeologist's tile, at once. Then choose whose artifact it is with choose_artifact.
 - plunder: Plunder the enemy trade route on the unit's tile.
-- concert: Start a rock band's concert on its tile.
+- concert: Start a rock band's concert on its tile. When the result says it is held, leave the band where it is.
 - activate: Use a great person's ability on its tile, such as a great engineer's production for a wonder.
 - harvest_wonder: The game's harvest wonder command for a great person.
 - found_religion: Found a religion with a prophet on its Holy Site. Then choose its name and beliefs.
@@ -496,7 +496,7 @@ The session may go on with another statement, which the next get_state lists. An
 
 Declare a surprise war on a major civilization or a city-state you have met. A refusal gives the game's reasons when it doesn't allow the war.
 
-Moves and attacks never declare war on their own, so declare it first.
+Moves and attacks never declare war on their own, so declare it first. The war begins at once, so you can attack in the same turn.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -505,7 +505,9 @@ Moves and attacks never declare war on their own, so declare it first.
 
 ## `propose_peace`
 
-Propose peace to a major civilization or a city-state you are at war with, then wait up to 5 seconds for the answer. Ok means peace is in place.
+Propose peace to a major civilization or a city-state you are at war with, then wait up to 5 seconds for the answer. Ok means peace is in place, unless the result says the proposal is held.
+
+A held proposal has no answer yet. Your next turn's state shows whether the war is over.
 
 A refusal gives the game's reasons when peace isn't allowed yet, such as the turns to wait after a war is declared, or says the war goes on, which is how an AI's no shows. The game may add what a peace needs, such as an occupied city ceded back.
 

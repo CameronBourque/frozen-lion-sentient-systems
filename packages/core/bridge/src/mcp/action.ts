@@ -3,7 +3,7 @@
 import type { CallToolResult, McpServer, ToolCallback } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { type ActionSpec, runAction } from "../actions/actions.js";
-import { describeChanges, listenForDone, TOOK_REQUEST } from "../actions/changes.js";
+import { describeChanges, HOLDS_REQUEST, listenForDone, TOOK_REQUEST } from "../actions/changes.js";
 import { logEvent } from "../log-events.js";
 import type { ToolContext } from "./context.js";
 import { errorResult, forPlayer, textResult } from "./results.js";
@@ -40,6 +40,10 @@ export function registerAction(server: McpServer, { client, player, logger, clai
 
 			if (!result.ok) {
 				return errorResult(result.reason);
+			}
+
+			if (result.held) {
+				return textResult(HOLDS_REQUEST);
 			}
 
 			return textResult(result.watch === undefined ? TOOK_REQUEST : await describeChanges(client, logger, tool, result.watch, listener));

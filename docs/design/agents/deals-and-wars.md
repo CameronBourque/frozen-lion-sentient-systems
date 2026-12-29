@@ -4,14 +4,21 @@ When a deal, a war, or a peace goes out between you and agents in human seats, h
 
 ## What agents send
 
-An agent decides on a deal, a war, or a peace during the round, and the agent players mod [holds it](../architecture.md#held-requests). It goes out after you end your turn, at the switch that ends that agent's turn.
+### Deals and peace offers
 
-- **Deals and peace offers** wait for you as notifications at the start of your next turn, with the game's other notifications. A click on one opens the leader screen, where you accept or refuse it.
-- **Wars** begin as your turn ends. The notification only tells you.
+An agent decides on a deal or a peace during the round, and the agent players mod [holds it](../architecture.md#held-requests). It goes out after you end your turn, at the switch that ends that agent's turn.
+
+The offers wait for you as notifications at the start of your next turn, with the game's other notifications. A click on one opens the leader screen, where you accept or refuse it.
+
+Peace with a city-state needs no switch, so it isn't held.
+
+### Wars
+
+A war begins as soon as the agent declares it, which can be during your turn. It needs no switch, so the agent can attack in the same turn. A notification tells you, and no leader screen opens.
+
+### Names
 
 In a hosted game, the notifications leave out the agent's name, as [between-human-seats.md](../../findings/actions/diplomacy/between-human-seats.md#from-an-agent-to-you) shows, so the agent players mod must add it.
-
-Peace and war with a city-state need no switch, so they aren't held.
 
 ### In a local game
 
@@ -54,10 +61,10 @@ A newer request of the same type from the same AI still replaces the older one.
 
 | Decision | Reason |
 | --- | --- |
-| An agent's deals, wars, and peace offers wait until you end your turn | Each needs a switch to the agent, which [deselects your unit and interrupts you](../../findings/tuner/your-screen-switch.md#a-switch-during-your-turn) late in a game |
+| An agent's deals and peace offers wait until you end your turn | Each needs a switch to the agent, which [deselects your unit and interrupts you](../../findings/tuner/your-screen-switch.md#a-switch-during-your-turn) late in a game |
 | Offers reach you as the game's own notifications | They show up with the rest at the start of your turn, and you open them when you want |
 | In a local game, a hook makes the game deliver deals, in place of notices from the agent players mod | An AI's deal already makes the DLL necessary there. With the hook, that mod needn't store offers, send them again, or open the leader screen, and both kinds of game work the same way |
 | The agent players mod's notice of a war is a `DIPLOMACY_SESSION` notification | It has the diplomacy icon that a hosted game shows. A `USER_DEFINED_` type has an exclamation mark |
 | An agent answers the deals that wait for it before its own go out | A newer deal between the same two players hides the older one |
 | The agent players mod never refuses an AI's request for an agent | A refusal is an answer to the AI. A no to a troop warning [declares war](../../findings/actions/diplomacy/ai-requests.md#promises), and waiting cost nothing |
-| An agent can't declare war during your turn | The war would need the same switch |
+| An agent's war begins at once, during your turn too | It goes out just before the agent's end turn if it waits, so the agent would lose that turn's attacks. [No switch is needed](../../findings/actions/diplomacy/human-seat-wars.md#war) |

@@ -86,7 +86,7 @@ export const unitAction = orders({
 		pillage: unitOrder("Pillage the improvement or district on the unit's tile, then the road on a second order."),
 		excavate: unitOrder("Dig up the antiquity site or shipwreck on an archaeologist's tile, at once. Then choose whose artifact it is with choose_artifact."),
 		plunder: unitOrder("Plunder the enemy trade route on the unit's tile."),
-		concert: unitOrder("Start a rock band's concert on its tile."),
+		concert: unitOrder("Start a rock band's concert on its tile. When the result says it is held, leave the band where it is."),
 		activate: unitOrder("Use a great person's ability on its tile, such as a great engineer's production for a wonder."),
 		harvest_wonder: unitOrder("The game's harvest wonder command for a great person."),
 		found_religion: unitOrder("Found a religion with a prophet on its Holy Site. Then choose its name and beliefs."),

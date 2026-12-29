@@ -1,5 +1,7 @@
 -- Blockers: docs/findings/state/end-turn-blockers.md
 
+SentientSystems_Include("SentientSystemsCore_Held")
+
 -- Unit blockers and values no UI file names get no choice.
 local CHOICES = {
 	ENDTURN_BLOCKING_PRODUCTION = "production",
@@ -54,12 +56,17 @@ local function GetBlockerList(playerID)
 	return list
 end
 
+-- The band keeps its moves until its concert goes out.
+local function HasHeldConcert(player, unit)
+	return SentientSystems_IsRequestHeld("UnitAction", player:GetID(), unit:GetID(), "concert")
+end
+
 -- The game updates unit blockers only on its own events, so read units.
 local function GetUnitsNeedingOrders(player)
 	local ids = {}
 
 	for _, unit in player:GetUnits():Members() do
-		if unit:IsReadyToSelect() then
+		if unit:IsReadyToSelect() and not HasHeldConcert(player, unit) then
 			ids[#ids + 1] = unit:GetID()
 		end
 	end

@@ -233,6 +233,28 @@ describe("an action while a leader screen waits", function()
 		end
 	end)
 
+	it("runs with only a session that the player opened, but doesn't end the turn", function()
+		local env = LoadSessions({ sessions = { [4] = { id = 7, from = 0 } } })
+
+		env.SentientSystems_RunAction("SetResearch", Act, 0)
+
+		assert.is_true(ran)
+		assert.equal(
+			Failed("Player 4 has a leader screen open with you. Answer it with the session response first."),
+			env.SentientSystems_EndTurn(0)
+		)
+	end)
+
+	it("refuses for another player's session behind one that the player opened", function()
+		local env = LoadSessions({ sessions = { [4] = { id = 7, from = 0 }, [5] = { id = 8 } } })
+
+		assert.equal(
+			Failed("Player 5 has a leader screen open with you. Answer it with the session response first."),
+			env.SentientSystems_RunAction("SetResearch", Act, 0)
+		)
+		assert.is_false(ran)
+	end)
+
 	it("runs once no screen waits", function()
 		Helpers.Unwatched(LoadSessions({}).SentientSystems_RunAction("SetResearch", Act, 0))
 
@@ -241,11 +263,14 @@ describe("an action while a leader screen waits", function()
 end)
 
 describe("SentientSystems_DeclareWar", function()
-	it("asks for the war popup's session for a major civ, then closes it", function()
-		local env = LoadWar()
+	it("sends the war operation for a major civ and a city-state, with no session", function()
+		for _, otherID in ipairs({ 4, 12 }) do
+			local env = LoadWar()
+			local P = env.PlayerOperations
 
-		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_DeclareWar(0, 4)))
-		assert.same({ { session = { 0, 4, "DECLARE_SURPRISE_WAR" } }, { close = 1 } }, env.requests)
+			assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_DeclareWar(0, otherID)))
+			assert.same({ { player = 0, operation = P.DIPLOMACY_DECLARE_WAR, parameters = { [P.PARAM_PLAYER_ONE] = 0, [P.PARAM_PLAYER_TWO] = otherID } } }, env.requests)
+		end
 	end)
 
 	it("fails while a deal waits on the player, for a city-state too", function()
@@ -255,14 +280,6 @@ describe("SentientSystems_DeclareWar", function()
 		assert.equal(waiting, env.SentientSystems_DeclareWar(0, 4))
 		assert.equal(waiting, env.SentientSystems_DeclareWar(0, 12))
 		assert.same({}, env.requests)
-	end)
-
-	it("sends the war popup's player operation for a city-state", function()
-		local env = LoadWar()
-		local P = env.PlayerOperations
-
-		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_DeclareWar(0, 12)))
-		assert.same({ { player = 0, operation = P.DIPLOMACY_DECLARE_WAR, parameters = { [P.PARAM_PLAYER_ONE] = 0, [P.PARAM_PLAYER_TWO] = 12 } } }, env.requests)
 	end)
 
 	it("fails for a player not met, or one already at war", function()

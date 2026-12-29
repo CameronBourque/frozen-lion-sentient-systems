@@ -81,7 +81,7 @@ The game sent `Events.DiplomacySessionClosed` for each, and the AI turns went on
 
 It closed these statements:
 
-- The Maori leader's reply to `SentientSystems_DeclareWar`, `DECLARE_SURPRISE_WAR`. The player opened that session, so `Initiator` was the player. This is the goodbye the war action leaves up. See [declaring war](war-and-peace.md#declaring-war).
+- The Maori leader's reply to `SentientSystems_DeclareWar`, `DECLARE_SURPRISE_WAR`. The player opened that session, so `Initiator` was the player. This is the goodbye that a war sent as a session leaves up, as the war action did then. See [declaring war](war-and-peace.md#declaring-war).
 - Scythia's `DIPLOMATIC_WARNING` and Persia's `DIPLOMATIC_KUDO`.
 - The Netherlands' `DIPLOMATIC_HIDDEN_AGENDA_WARNING` and `DENOUNCE`.
 

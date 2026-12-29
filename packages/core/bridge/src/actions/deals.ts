@@ -11,7 +11,8 @@ const PEACE_WAIT = { timeoutMs: 5000, intervalMs: 250 };
 export async function waitForPeace(client: GameClient, playerID: number, otherPlayerID: number, wait = PEACE_WAIT): Promise<ActionResult> {
 	const sent = await sendAction(client, "SentientSystems_ProposePeace", [playerID, otherPlayerID]);
 
-	if (!sent.ok) {
+	// No answer can come before the switch that sends a held proposal.
+	if (!sent.ok || sent.held) {
 		return sent;
 	}
 
