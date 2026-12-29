@@ -1,4 +1,4 @@
--- Local seat: docs/design/agents/turn-loop/turn-signal.md#the-local-seat
+-- Local seat: docs/design/agents/turn-loop/turn-ends.md#the-local-seat
 
 -- The lobby's marks: docs/design/agents/slot-type/agent-option.md
 local AGENT_MARK = "SENTIENT_SYSTEMS_AGENT"

@@ -20,7 +20,7 @@ Instead, the mod works out the next switch from the game's state each time. An a
    - Switch to an active agent that is done. After `Events.LocalPlayerChanged`, send its held requests, with the end turn last.
    - When its turn is over or it is defeated, work out the next switch. With no such agent left, switch back.
 
-   A held end turn sends the game nothing, so an agent that ends after you may fire no event. First test whether `ContextPtr:SetUpdate` can check the state while an end turn is held. See question 2 in [contexts.md](../../findings/lua/contexts.md#questions).
+   A held end turn sends the game nothing, so an agent that ends after you may fire no event. Work out the next switch from the call that holds the end turn too.
 
    Add a Lua test for each turn style, for an agent that ends after you, and for a [defeat during the switch](../../findings/tuner/human-seats.md#what-we-know-now). Commit: `feat(agents): end the agents' turns after yours`.
 4. **Turns that begin again.** The rules above cover an agent's turn that begins again after the switch away from it. For the other two cases, send a second end turn, with a Lua test for each:
@@ -39,7 +39,6 @@ A round in which an agent is defeated ends in your seat. No agent plays a game t
 
 ## Record
 
-- [design/agents/turn-loop/turn-signal.md](../../design/agents/turn-loop/turn-signal.md): how an agent's turn ends beside you, and when it gets no signal.
-- [design/architecture.md](../../design/architecture.md#held-requests): `isTurnDone`, and what starts the switches.
-- [findings/lua/contexts.md](../../findings/lua/contexts.md#questions): what a UI script can run on when no event fires.
+- [design/agents/turn-loop/turn-ends.md](../../design/agents/turn-loop/turn-ends.md): how an agent's turn ends beside you, and what starts the switches.
+- [design/architecture.md](../../design/architecture.md#held-requests): `isTurnDone`.
 - [findings/tuner/late-turn-ends.md](../../findings/tuner/late-turn-ends.md#questions): whether a turn that begins again still holds a round, and the second rounds.

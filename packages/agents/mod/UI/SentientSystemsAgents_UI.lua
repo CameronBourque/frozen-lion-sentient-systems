@@ -1,8 +1,8 @@
 -- UI script of the agent players mod: docs/design/agents/README.md
 
 include("SentientSystemsCore_Common")
-SentientSystems_Include("SentientSystemsAgents_HeldRequests")
 SentientSystems_Include("SentientSystemsAgents_Seats")
+SentientSystems_Include("SentientSystemsAgents_TurnEnds")
 
 -- The id attribute in SentientSystemsAgents.modinfo.
 local MOD_ID = "A650D0FD-3418-4B54-8FC1-9B1DD42ECC89"
@@ -25,9 +25,14 @@ end
 
 -- Core made the table: docs/design/architecture.md#player-list
 local function ShareWithCore()
-	ExposedMembers.SentientSystems.holdRequest = SentientSystems_KeepHeldRequest
+	ExposedMembers.SentientSystems.holdRequest = SentientSystems_HoldForAgent
+	ExposedMembers.SentientSystems.isTurnDone = SentientSystems_IsTurnDone
 	ExposedMembers.SentientSystems.agentPlayers = GetAgentPlayers()
 end
 
 SentientSystems_CatchErrors("PrintAgentsVersion", PrintAgentsVersion)()
 SentientSystems_CatchErrors("ShareWithCore", ShareWithCore)()
+
+-- Each batch of game events, since a turn can end or begin again in any.
+Events.GameCoreEventPublishComplete.Add(SentientSystems_CatchErrors("EndAgentTurns", SentientSystems_EndAgentTurns))
+Events.LocalPlayerChanged.Add(SentientSystems_CatchErrors("FinishSwitch", SentientSystems_FinishSwitch))

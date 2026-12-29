@@ -64,12 +64,14 @@ A war isn't held. It [begins at once](agents/deals-and-wars.md#wars).
 
 1. The agent calls a tool, and core runs the action's checks. A request that the game doesn't allow fails at once with its reason.
 2. If the agent isn't the local player, core passes the action's name and arguments to the agent players mod's `holdRequest`. The action returns ok with `held: true`.
-3. After you end your turn, the agent players mod switches to the agent. The agent first answers [the deals and requests that wait for it](agents/deals-and-wars.md#offers-that-cross).
+3. After you end your turn, the agent players mod [switches to the agent](agents/turn-loop/turn-ends.md). The agent first answers [the deals and requests that wait for it](agents/deals-and-wars.md#offers-that-cross).
 4. The agent players mod sends each held request with core's `sendHeldRequest`, in the order it came, with the end turn last.
 
 Both functions are in the [shared table](#player-list) and take the action's name, the player ID, and the action's other arguments. `Scripts/SentientSystemsCore_Held.lua` in the core mod holds and sends.
 
 `UI/SentientSystemsAgents_HeldRequests.lua` in the agent players mod keeps a list for each agent, and `SentientSystems_SendHeldRequests(playerID)` there empties one agent's list and sends it.
+
+The end turn isn't on the list. The file keeps the game turn it was for, and `SentientSystems_SendEndTurn(playerID)` sends it.
 
 These rules apply to them:
 
@@ -86,8 +88,6 @@ These rules apply to them:
 An agent is done with a game turn when the agent players mod holds its end turn, or has already sent it. The agent has nothing left to decide, but its turn can still be active, or [begin again](../findings/tuner/late-turn-ends.md#what-we-know-now).
 
 Core asks before it prints a turn signal, with `isTurnDone(playerID)` in the [shared table](#player-list), and prints none for an agent that is done. With no such function, as in single player, no agent is done early and core prints every signal.
-
-The agent players mod doesn't share the function yet. [agent-turn-ends.md](../roadmap/phase-4/agent-turn-ends.md) adds it with the switches.
 
 ## Decisions
 

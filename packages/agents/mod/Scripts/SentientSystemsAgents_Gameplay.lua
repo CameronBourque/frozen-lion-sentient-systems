@@ -1,4 +1,4 @@
--- Local seat: docs/design/agents/turn-loop/turn-signal.md#the-local-seat
+-- Local seat: docs/design/agents/turn-loop/turn-ends.md#the-local-seat
 
 -- A UI state can't move the seat: docs/findings/lua/computer-slots/kept-view.md
 local function SetLocalPlayer(playerID)

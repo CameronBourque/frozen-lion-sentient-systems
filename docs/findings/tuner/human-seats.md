@@ -39,6 +39,11 @@ Players 0, 1, and 2 were human, and player 0 was the local player. Confirmed on 
   In 7 switches during player 0's active turn, one of them from agent to agent, every seat stayed human and no unit of the three moved.
 
   A round then ended through it. Player 0's end turn and each agent's held end turn went out, and turn 2 began 1.4 s after player 0's turn ended, with every seat human. Confirmed, 2026-12-29, on turns 1 and 2 of a new game with DeDesync on.
+- **The agent players mod ends the agents' turns by itself.** In new hosted games of the installed mod, 5 simultaneous rounds, 5 one at a time, and 5 dynamic ones ended with every seat human.
+
+  From turn 3 of the dynamic game, player 1 was at war with player 0. Either side ended first, and only the mod switched.
+
+  With players 1 and 2 defeated, one before its switch and one as the local player, the round ended in player 0's seat. Confirmed, 2026-12-29, on turns 1 to 12, with a script giving the end turns.
 - **A turn that begins again then holds the round.** Player 2's turn began again after it ended. With its slot human, no native AI finished it, and the round waited for a second end turn.
 - **A lost seat comes back on the next turn.** `SetSlotStatus(SlotStatus.SS_TAKEN)`, then `Network.BroadcastPlayerInfo(id)`, made the seat human from the next turn's start. Without the broadcast, the slot read `SS_TAKEN`, and `IsHuman()` stayed false for 13 turns.
 - **Late in a game, the turn ends pause the game for longer.** The times, and the turns that begin again, are in [late-turn-ends.md](late-turn-ends.md#what-we-know-now).
