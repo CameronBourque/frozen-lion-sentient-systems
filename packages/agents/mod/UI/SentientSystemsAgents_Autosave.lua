@@ -24,7 +24,7 @@ local function AutosaveTurn(playerID, isFirstTime)
 	local turn = Game.GetCurrentGameTurn()
 
 	if turn ~= loadedTurn and turn % Options.GetUserOption("Gameplay", "AutoSaveFrequency") == 0 then
-		SentientSystems_SaveToFolder(folder .. "/auto", GetAutosaveName(turn), SaveTypes.SINGLE_PLAYER)
+		SentientSystems_SaveToFolder(SentientSystems_GetAutosaveFolder(folder), GetAutosaveName(turn), SaveTypes.SINGLE_PLAYER)
 	end
 end
 

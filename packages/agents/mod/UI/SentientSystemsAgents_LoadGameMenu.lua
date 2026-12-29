@@ -35,11 +35,15 @@ local folder = SentientSystems_GetSaveFolder()
 if folder then
 	SentientSystems_UseSaveFolder(folder)
 
-	local ShowSaveFolder = OnShow
+	local ListFiles = SetupFileList
 
-	-- The box lists the game's own autosaves.
-	ContextPtr:SetShowHandler(function()
-		ShowSaveFolder()
-		Controls.AutoCheck:SetHide(true)
-	end)
+	-- With its box checked, the game would ask for its own autosaves.
+	function SetupFileList()
+		local isAutosaves = g_ShowAutoSaves
+
+		g_CurrentDirectoryPath = isAutosaves and SentientSystems_GetAutosaveFolder(folder) or folder
+		g_ShowAutoSaves = false
+		ListFiles()
+		g_ShowAutoSaves = isAutosaves
+	end
 end

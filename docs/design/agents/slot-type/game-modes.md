@@ -60,7 +60,8 @@ A game with no value keeps its own turns, so an ordinary game doesn't change.
 - **Each menu has its own folder.** Saves go to `Saves/Sentient Systems/Local/`, whichever kind of game made them. The load menu lists that folder. **Online** gets its own beside it, so the two never mix. See [shared-saves.md](../../../findings/tuner/shared-saves.md#a-folder-of-the-mods-own).
 - **The game's own screens do the saving and loading.** In the mod's games, the save screen in the pause menu opens on that folder. The lobby's **Load Game** opens the game's load screen on it.
 - **A loaded game is hosted, as a new one is.** So **Load Game** is gray with no connection, as **Start Game** is. It stays on while a setting in the lobby is wrong, because the save brings its own.
-- **The Cloud box is off in both screens.** A save to the cloud goes to no folder, so the lobby wouldn't list it. The load screen has no **Autosaves** box, because it lists the game's own.
+- **The Cloud box is off in both screens.** A save to the cloud goes to no folder, so the lobby wouldn't list it.
+- **The Autosaves box lists the mod's own autosaves.** In the lobby's load screen, it switches the list to the `auto` folder, and not to the game's autosaves.
 - **Only the mod's games change.** A game with a [turn style](#turn-styles) gets the changed save screen each time it loads, and an ordinary game gets the game's. No option of the player's changes, so a crash leaves nothing to put back.
 - **A quicksave is written twice.** The game writes its own, and the agent players mod then saves `quicksave` in the mod's folder. A new quicksave writes over the last one, as in the game. The load screen leaves out the game's, because it can be from an ordinary game.
 - **The agent players mod writes the autosaves.** In the mod's games, it saves to `auto` in that folder when your turn begins, as often as the player's `AutoSaveFrequency` says.

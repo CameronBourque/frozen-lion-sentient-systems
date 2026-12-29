@@ -8,7 +8,7 @@ local savePath
 local shown
 local showHandler
 local cloudDisabled
-local autosavesHidden
+local listed
 
 local function LoadScreen()
 	Game.run(env, "UI/SentientSystemsAgents_LoadGameMenu.lua")
@@ -24,7 +24,7 @@ before_each(function()
 	shown = nil
 	showHandler = nil
 	cloudDisabled = false
-	autosavesHidden = false
+	listed = {}
 
 	env = Game.new()
 	env.SaveLocations = { LOCAL_STORAGE = "local" }
@@ -57,11 +57,6 @@ before_each(function()
 				cloudDisabled = disabled
 			end,
 		},
-		AutoCheck = {
-			SetHide = function(_, hidden)
-				autosavesHidden = hidden
-			end,
-		},
 	}
 	env.ContextPtr = {
 		SetShowHandler = function(_, handler)
@@ -69,11 +64,16 @@ before_each(function()
 		end,
 	}
 
-	-- As in the game's LoadGameMenu.lua, which shows both boxes by itself.
+	-- As in the game's LoadGameMenu.lua, which turns the cloud box on.
 	function env.OnShow()
 		cloudDisabled = false
-		autosavesHidden = false
+		env.g_ShowAutoSaves = false
 		env.InitializeDirectoryBrowsing()
+		env.SetupFileList()
+	end
+
+	function env.SetupFileList()
+		listed[#listed + 1] = { path = env.g_CurrentDirectoryPath, gameAutosaves = env.g_ShowAutoSaves }
 	end
 
 	function env.InitializeDirectoryBrowsing()
@@ -86,14 +86,29 @@ before_each(function()
 end)
 
 describe("the lobby's load screen", function()
-	it("opens on the mod's folder, with no cloud saves or autosaves", function()
+	it("opens on the mod's folder, with no cloud saves", function()
 		LoadScreen()
 		showHandler()
 		showHandler()
 
 		assert.equal(FOLDER, env.g_CurrentDirectoryPath)
 		assert.is_true(cloudDisabled)
-		assert.is_true(autosavesHidden)
+		assert.same({ path = FOLDER, gameAutosaves = false }, listed[#listed])
+	end)
+
+	it("lists the mod's autosaves while their box is checked", function()
+		LoadScreen()
+		showHandler()
+		env.g_ShowAutoSaves = true
+		env.SetupFileList()
+
+		assert.same({ path = FOLDER .. "/auto", gameAutosaves = false }, listed[#listed])
+		assert.is_true(env.g_ShowAutoSaves)
+
+		env.g_ShowAutoSaves = false
+		env.SetupFileList()
+
+		assert.same({ path = FOLDER, gameAutosaves = false }, listed[#listed])
 	end)
 
 	it("loads a save as a hosted game, and then tells the lobby", function()

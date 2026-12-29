@@ -16,6 +16,10 @@ function SentientSystems_GetSaveFolder()
 	return saves .. FOLDER
 end
 
+function SentientSystems_GetAutosaveFolder(folder)
+	return folder .. "/auto"
+end
+
 function SentientSystems_SaveToFolder(folder, name, saveType)
 	return Network.SaveGame({
 		Name = name,
