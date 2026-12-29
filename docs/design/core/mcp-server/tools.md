@@ -28,7 +28,7 @@ The tools the [MCP server](README.md) serves: state tools that read, action tool
 
   A tool that takes many actions has an `order` that names the one it took, which the record keeps as `order`, so the [feed](../bridge-window/page/feed/frame.md#feed-frame) can show it: the row a tool with [orders](../mod/actions/README.md#specs) took, such as `unit_action`'s `action`, `decide_city`'s `directive`, and `spy_mission`'s `mission` without `UNITOPERATION_SPY_`.
 
-  A success returns the records the action changed and the blockers after it, as [changes.md](../mod/actions/changes.md#tool-result) says. `end_turn`, which opens no watch, returns "The game took the request." A failed action returns its reason as a result marked `isError`.
+  A success returns the records the action changed and the blockers after it, as [changes.md](../mod/actions/changes.md#tool-result) says. `end_turn`, which opens no watch, returns "The game took the request." A [held request](../../architecture.md#held-requests) returns that it is held. A failed action returns its reason as a result marked `isError`.
 
   `unit_action` takes every order of the action API, one row each in `src/actions/units.ts`, and its description lists them from the rows. Each row names the field the core mod reads as its argument, and the core mod checks that an order has the fields it needs.
 

@@ -80,6 +80,8 @@ The events below fired for each action in the [event runs](../../../../findings/
 
 `registerAction` in `src/mcp/action.ts` returns `changed` as compact JSON, through `describeChanges` in `src/actions/changes.ts`, in place of "The game took the request.", with `shown` when it is `false`. A failure still returns its reason, marked `isError`.
 
+A [held request](../../../architecture.md#held-requests) returns `HOLDS_REQUEST` instead, with no records. It says that nothing has changed yet, when the request goes out, and not to send it again.
+
 ## Open questions
 
 - Which event ends a watch for an attack, a promotion, an upgrade, a builder job, and the other unit orders? Each order keeps the 300 ms wait until a running game shows its event.
@@ -96,4 +98,5 @@ The events below fired for each action in the [event runs](../../../../findings/
 | `changed` uses the state's shapes, built by the state's own single-record functions | The model reads one shape for a unit or a city, and the two can't drift apart |
 | Every action returns the blockers | Most actions change the blockers, and the model needs them to end the turn |
 | A late effect returns the records as they are, with `shown` set to `false` | The model still gets the records, and reads `get_state` later if it needs to. A failure would make it repeat an action the game took |
+| A held request returns its own text, not the records | The records wouldn't have changed, and "The game took the request." would read as a war that has begun |
 | Watches without a confirmed event wait 300 ms | Every effect in the finding but one showed within 266 ms. A guessed event that never fires would cost 3 seconds each time |
