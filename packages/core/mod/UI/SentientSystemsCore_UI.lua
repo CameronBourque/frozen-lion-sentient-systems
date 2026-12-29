@@ -94,7 +94,7 @@ end
 local function OnPlayerTurnActivated(playerID, isFirstTime)
 	-- A run can stop before the game cancels the end of its turn.
 	if IsPersonOrAgentID(playerID) then
-		SentientSystems_ForgetEndTurn()
+		SentientSystems_ForgetEndTurn(playerID)
 	end
 
 	if IsAgentID(playerID) then

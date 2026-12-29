@@ -18,15 +18,17 @@ The action fails while any diplomacy session is open with the player, with or wi
 
 The reason comes from `SentientSystems_GetOpenSessionFailure`, which [every other action](README.md#answer-a-leader-screen-first) checks too. See [with a leader screen up](../../../../findings/actions/end-turn-holds.md#with-a-leader-screen-up).
 
-The action keeps the turn of its last request, and fails for a second call in that turn, with or without `force`. The turn is kept in the UI script's Lua state, so a reload clears it.
+The action keeps the turn of each player's last request, and fails for a player's second call in that turn, with or without `force`. The turns are kept in the UI script's Lua state, so a reload clears them.
 
-`SentientSystems_RequestEndTurn` sends the request and keeps its turn. The [vote action](world-congress.md#vote-in-a-session) ends the turn through it too, so an end turn after a vote fails the same way.
+`SentientSystems_RequestEndTurn(playerID)` sends the request and keeps its turn for the player. The [vote action](world-congress.md#vote-in-a-session) ends the turn through it too, so an end turn after a vote fails the same way.
 
-The turn signal's handler also clears it, because the game can cancel the end of a turn and start the same turn again. It does so for a person's turn too, because a run can stop before the game cancels the end of its turn. A run started again in that turn can then end it.
+The turn signal's handler also clears the turn of the player whose turn starts, because the game can cancel the end of a turn and start the same turn again.
+
+It does so for a person's turn too, because a run can stop before the game cancels the end of its turn. A run started again in that turn can then end it.
 
 Its reasons, in order, name a turn already ended, an open session, then the blockers, each with the choice that resolves it, and the IDs of the units that need orders.
 
-Phase 4 makes the end turn a [held request](../../../architecture.md#held-requests) for an agent that isn't the local player. `SentientSystems_RequestEndTurn` passes it on, so the end turn after a vote is held too. The action then keeps the turn of the last request for each player.
+Phase 4 makes the end turn a [held request](../../../architecture.md#held-requests) for an agent that isn't the local player. `SentientSystems_RequestEndTurn` passes it on, so the end turn after a vote is held too.
 
 On the bridge, the `endTurn` spec in `src/actions/turn.ts` declares the tool and its call, and the turn loop runs it for a forced end.
 
@@ -38,5 +40,5 @@ On the bridge, the `endTurn` spec in `src/actions/turn.ts` declares the tool and
 | A forced end lists the blockers it skipped in its result | The list comes from the same read as the check, in one call, so the bridge can log what a forced end skipped without a second read that could go stale |
 | Units that need orders block the turn, from the units list | The **Next Turn** button waits for them too. The game updates the unit blockers only on its own events, so they can be stale |
 | An open session refuses the end turn, even with `force` | With a session open, the request only closes the leader screen, and the AI turns wait for the session. The action records the request, so a refusal keeps the next call from failing as a turn already ended |
-| One request at most in a turn, even with `force` | A second request while the first is in progress can skip a turn |
+| One request at most in a turn for each player, even with `force` | A player's second request while the first is in progress can skip a turn. One turn kept for every player would refuse the second agent's end turn |
 | The turn signal clears the request | When the game cancels the end of a turn, it starts the turn again on the same turn number. The request no longer stands, so a new one can't skip a turn |

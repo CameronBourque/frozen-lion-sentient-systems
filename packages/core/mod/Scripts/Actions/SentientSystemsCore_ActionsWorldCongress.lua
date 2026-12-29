@@ -3,7 +3,7 @@
 SentientSystems_Include("SentientSystemsCore_WorldCongress")
 
 -- A second submit breaks the votes and their Favor.
-local votedTurn = nil
+local votedTurns = {}
 
 local function NameProposal(type, target)
 	return tostring(type) .. " with target " .. tostring(target)
@@ -162,7 +162,7 @@ local function VoteInCongress(playerID, votes)
 	local player = SentientSystems_GetPlayer(playerID)
 	local turn = Game.GetCurrentGameTurn()
 
-	if votedTurn == turn then
+	if votedTurns[playerID] == turn then
 		return "You already voted and ended turn " .. turn .. ". Wait for your next turn."
 	end
 
@@ -193,8 +193,8 @@ local function VoteInCongress(playerID, votes)
 
 	-- A proposal left out is an abstention; no player acts after voting.
 	UI.RequestPlayerOperation(playerID, PlayerOperations.WORLD_CONGRESS_SUBMIT_TURN, {})
-	SentientSystems_RequestEndTurn()
-	votedTurn = turn
+	SentientSystems_RequestEndTurn(playerID)
+	votedTurns[playerID] = turn
 
 	return nil
 end

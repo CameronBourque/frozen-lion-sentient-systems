@@ -98,7 +98,7 @@ The agent players mod now tells core which players are agents, so the bridge no 
 - **Two people.** In a hosted game with two people and no agents, the bridge got no `AGENT_TURN`.
 - **Single player.** With the agent players mod off, in the same run of Civ VI as the hosted games, the bridge got `AGENT_TURN` for your seat. No list was left from the earlier games.
 - **Popups.** In a running game, your popups stayed open until you closed them.
-- **Not tested.** A round that ends with two agents. Core refused the second agent's `end_turn`, because it keeps one `requestedTurn` for every player. The [held requests](../held-requests.md) step fixes that.
+- **Not tested.** A round that ends with two agents. Core refused the second agent's `end_turn`, because it kept one `requestedTurn` for every player. The [held requests](../held-requests.md) step fixes that.
 
 Where the results live:
 

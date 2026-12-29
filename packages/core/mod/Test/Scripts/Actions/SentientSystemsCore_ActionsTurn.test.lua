@@ -6,10 +6,10 @@ local Failed = Helpers.Failed
 
 local RESOLVE = "Resolve the blockers first, or pass force to end the turn anyway."
 
-local function Load(player)
+local function Load(player, other)
 	local env = Game.new()
 
-	FakeGame.Install(env, { turn = 5, players = { [0] = player or {} } })
+	FakeGame.Install(env, { turn = 5, players = { [0] = player or {}, [1] = other } })
 	Game.run(env, "Scripts/Actions/SentientSystemsCore_Actions.lua")
 
 	return env
@@ -87,10 +87,28 @@ describe("SentientSystems_EndTurn", function()
 		local env = Load()
 
 		env.SentientSystems_EndTurn(0)
-		env.SentientSystems_ForgetEndTurn()
+		env.SentientSystems_ForgetEndTurn(0)
 
 		assert.equal("{\"ok\":true}", env.SentientSystems_EndTurn(0))
 		assert.equal(2, #env.requests)
+	end)
+
+	it("sends each player's request in the same turn", function()
+		local env = Load({}, {})
+
+		env.SentientSystems_EndTurn(0)
+
+		assert.equal("{\"ok\":true}", env.SentientSystems_EndTurn(1))
+		assert.equal(2, #env.requests)
+	end)
+
+	it("still refuses a player's second request after another player's turn starts again", function()
+		local env = Load({}, {})
+
+		env.SentientSystems_EndTurn(0)
+		env.SentientSystems_ForgetEndTurn(1)
+
+		assert.equal(Failed("You already ended turn 5. Wait for your next turn."), env.SentientSystems_EndTurn(0))
 	end)
 
 	it("fails while a leader screen is open, even with force", function()

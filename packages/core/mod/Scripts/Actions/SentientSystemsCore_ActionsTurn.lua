@@ -11,17 +11,17 @@ local UNIT_BLOCKERS = {
 }
 
 -- A second request in one turn can skip a turn.
-local requestedTurn = nil
+local requestedTurns = {}
 
 -- A cancelled end starts the same turn again: docs/findings/actions/end-turn.md
-function SentientSystems_ForgetEndTurn()
-	requestedTurn = nil
+function SentientSystems_ForgetEndTurn(playerID)
+	requestedTurns[playerID] = nil
 end
 
 -- The vote action ends the turn through it too.
-function SentientSystems_RequestEndTurn()
+function SentientSystems_RequestEndTurn(playerID)
 	UI.RequestAction(ActionTypes.ACTION_ENDTURN)
-	requestedTurn = Game.GetCurrentGameTurn()
+	requestedTurns[playerID] = Game.GetCurrentGameTurn()
 end
 
 local function GetTurnBlockers(playerID)
@@ -74,7 +74,7 @@ local function EndTurn(playerID, force)
 
 	local turn = Game.GetCurrentGameTurn()
 
-	if requestedTurn == turn then
+	if requestedTurns[playerID] == turn then
 		return "You already ended turn " .. turn .. ". Wait for your next turn."
 	end
 
@@ -95,7 +95,7 @@ local function EndTurn(playerID, force)
 		end
 	end
 
-	SentientSystems_RequestEndTurn()
+	SentientSystems_RequestEndTurn(playerID)
 
 	if force then
 		return nil, { skipped = blockers }

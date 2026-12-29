@@ -13,7 +13,10 @@ local function Load(favor, blockers, inSession)
 	local env = Game.new()
 
 	FakeGame.Install(env, {
-		players = { [0] = { favor = favor or 100, blockers = blockers or SESSION } },
+		players = {
+			[0] = { favor = favor or 100, blockers = blockers or SESSION },
+			[1] = { favor = 100, blockers = SESSION },
+		},
 		congress = { inSession = inSession ~= false, maxVotes = 3, costs = { [0] = 0, 4, 12 }, proposals = { AID, BETRAYAL } },
 	})
 	Game.run(env, "Scripts/Actions/SentientSystemsCore_Actions.lua")
@@ -122,6 +125,16 @@ describe("SentientSystems_VoteInCongress", function()
 
 		assert.equal(Failed("You already ended turn 1. Wait for your next turn."), env.SentientSystems_EndTurn(0, true))
 		assert.same(Requests(env, {}), env.requests)
+	end)
+
+	it("takes each player's vote in the same session", function()
+		local env = Load()
+
+		env.SentientSystems_VoteInCongress(0, {})
+
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_VoteInCongress(1, {})))
+		assert.equal(1, env.requests[3].player)
+		assert.equal(Failed("You already voted and ended turn 1. Wait for your next turn."), env.SentientSystems_VoteInCongress(1, {}))
 	end)
 
 	it("votes in a session that reopened a turn the player already ended", function()
