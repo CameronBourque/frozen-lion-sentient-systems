@@ -34,7 +34,7 @@ It chose how the **Agent** option is built, and rewrote the build steps for agen
 - **Checkpoints.** The bridge makes the checkpoint ID and copies the memory just before an end turn, so a save during your turn has the agents' latest finished memory.
 - **The DLL.** Its hooks do nothing until the agent players mod turns them on in a local game with agents. No test has used that switch yet.
 - **The gate.** It needs a hosted game and a local one.
-- **Later phases.** The first public release, at `1.0.0`, comes in phase 5, before the work on personalities and play quality.
+- **Later phases.** The first public release, at `1.0.0`, comes in phase 6, before the work on personalities and play quality.
 
 Where the results live:
 

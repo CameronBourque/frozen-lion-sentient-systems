@@ -2,7 +2,7 @@
 
 Tell you about an agent's wars and peace offers, and tell the agent when a held offer fails. Part of [phase 4](README.md).
 
-The design is in [deals-and-wars.md](../../design/agents/deals-and-wars.md#what-agents-send). Other deals from an agent come with [phase 5](../phase-5/README.md), which adds the action that proposes them.
+The design is in [deals-and-wars.md](../../design/agents/deals-and-wars.md#what-agents-send). Other deals from an agent come with [phase 6](../phase-6/README.md), which adds the action that proposes them.
 
 ## Tasks
 

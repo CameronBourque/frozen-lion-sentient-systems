@@ -54,7 +54,7 @@ In single player no mod sets a player list, so the bridge tells core that it pla
 - **An MCP client claims the seat with each action.** The claim ends when the connection leaves MCP or the bridge exits. A read claims nothing, because an advisor reads too.
 - **A load clears the claim.** Each load runs core's UI script again. The next connect sets the claim again for a run, and the next action does for an MCP client.
 
-If you take over from an MCP client by hand, your popups keep closing until you leave the MCP connection. A [checkbox in the game](../roadmap/phase-5/README.md#setup-spectating-and-release) is planned for that.
+If you take over from an MCP client by hand, your popups keep closing until you leave the MCP connection. A [checkbox in the game](../roadmap/phase-6/README.md#setup-spectating-and-release) is planned for that.
 
 ## Held requests
 

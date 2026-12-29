@@ -4,7 +4,7 @@ What could keep a player from installing the bridge, running it, or paying for i
 
 - **Antivirus tools flag the unsigned executable.** Impact: The bridge executable and the installer ship unsigned. Microsoft Edge flags the installer's download and offers **Delete** first. SmartScreen then blocks it with "Unknown publisher", and **Run anyway** shows only after **More info**.
 
-  A nontechnical user may stop at either warning. Fallback or mitigation: Sign the code before [phase 5](../roadmap/phase-5/README.md), whose gate has a nontechnical user install the app. Tracked in: [build-tooling.md](../findings/build-tooling.md#what-we-know-now), [installer.md](../findings/tauri-window/installer.md#what-we-know-now).
+  A nontechnical user may stop at either warning. Fallback or mitigation: Sign the code before [phase 6](../roadmap/phase-6/README.md), whose gate has a nontechnical user install the app. Tracked in: [build-tooling.md](../findings/build-tooling.md#what-we-know-now), [installer.md](../findings/tauri-window/installer.md#what-we-know-now).
 - **macOS and Linux builds are untested.** Impact: They decide which platforms ship.
 
   Fallback or mitigation: Ship Windows only until each platform passes the phase 0 gate on a real machine. macOS also needs signing and notarization, or Gatekeeper blocks the download. Tracked in: [distribution.md](../design/distribution.md), [tuner/setup.md](../findings/tuner/setup.md), question 1, [tech-debt/macos-linux-releases.md](../tech-debt/macos-linux-releases.md).
