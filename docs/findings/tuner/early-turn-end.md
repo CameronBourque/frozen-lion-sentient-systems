@@ -7,7 +7,6 @@ What happens when you and the agents end your turns in a different order. How an
 ## Questions
 
 1. Which player's turn do an agent's policies, envoys, and World Congress votes make active again? The test covered production, purchases, research, civics, and two unit orders.
-2. How can the core mod tell your own cancel from an agent's order? Both fire the same events.
 
 ## What we know now
 
@@ -37,6 +36,17 @@ Players 0, 1, and 2 were human, player 0 was the local player, and the agents go
   It did the same for player 0's turn, opened by an order at the first switch. All 9 of these rounds ended with every seat human. Confirmed, 2026-12-29, on turns 2 to 12 of a new hosted game with simultaneous turns.
 - **Your own orders are mostly refused.** With player 0's turn over, moves and purchases failed. Research returned `ok` and wasn't set. Production was set, and made the turn active again.
 
+### Your cancel and an agent's order
+
+Confirmed on Windows, 2026-12-29, on turn 1 of new hosted games with simultaneous turns, one with the standard rules and one with Gathering Storm:
+
+- **The events can't tell them apart.** A cancel and an agent's order each fired `LocalPlayerTurnUnready`, then `PlayerTurnActivated` with `isFirstTime` false.
+- **Only your cancel comes from the turn panel.** `DoEndTurn` in `ActionPanel.lua` is the only code in the game's UI files that sends `ACTION_UNREADYTURN`. Confirmed in files.
+- **A script that replaces the panel's sees the request.** It includes the script it replaces and wraps `UI`. It also ran in place of Expansion 2's replacement, and the panel drew and worked as before.
+- **Each cancel logged one request.** A click on the turn button and the Enter key did, about 0.1 s before the turn began again. None of the agents' orders logged one.
+- **A cancel right before an order counts.** The request was logged, and the turn began again once.
+- **A click right after an order isn't a cancel.** Your turn is active again from `LocalPlayerTurnUnready`, about 0.07 s before `PlayerTurnActivated`, so the panel sends no `ACTION_UNREADYTURN`.
+
 ### The agents end first
 
 - **The agents can end their turns while you still play.** The [one-call switch](human-seats.md#method) went to each agent, ended its turn, and went back to player 0, whose turn stayed active. No native AI played player 0. It could still move a unit, and its end turn started the next turn.
@@ -62,6 +72,30 @@ Players 0, 1, and 2 were human, player 0 was the local player, and the agents go
 8. On the next turn, compare player 0's units, production, and gold with those before its last end turn.
 9. For the agents first, do step 7 with player 0's turn active. Compare the sections of `SentientSystems_GetState(0)` before and after.
 
+To tell a cancel from an order:
+
+1. In a test mod, add a `ReplaceUIScript` action with the `LuaContext` `ActionPanel` and a `LoadOrder` of 1000. Start its script with this:
+
+	```lua
+	if Modding.IsModActive("4873eb62-8ccc-4574-b784-dda455e74e68") then
+		include("ActionPanel_Expansion2")
+	elseif Modding.IsModActive("1B28771A-C749-434B-9053-D1380C553DE9") then
+		include("ActionPanel_Expansion1")
+	else
+		include("ActionPanel")
+	end
+
+	local GameUI = UI
+	UI = setmetatable({ RequestAction = function(action, ...)
+		if action == ActionTypes.ACTION_UNREADYTURN then print("cancel") end
+		return GameUI.RequestAction(action, ...)
+	end }, { __index = GameUI })
+	```
+
+2. In the same script, log the events of step 2 above.
+3. Host a game with two agents. End your turn with Shift and Enter, and cancel it with a click on the turn button, then with Enter.
+4. End your turn again, and set an agent's research from `SentientSystemsCore_UI`. Then send the order and call `OnEndTurnClicked()` in `ActionPanel` right after each other, in both orders.
+
 ## Results
 
 A game with 12 civs, from turn 96 to turn 101:
@@ -83,4 +117,14 @@ Player 0's orders with its turn over, and after a cancel:
 | Research | `ok`, but not set | Set |
 | Production | Set, and the turn was active again | Set |
 
-Date checked: running game on Windows on 2026-12-22.
+What logged a cancel, with player 0's turn over:
+
+| What happened | Requests logged | Turn active again |
+| --- | --- | --- |
+| A click on the turn button | One | Yes |
+| The Enter key | One | Yes |
+| Player 1's research | None | Yes |
+| A cancel, then player 1's research | One | Yes, once |
+| Player 1's research, then a click | None | Yes, once |
+
+Date checked: running game on Windows on 2026-12-22, and the cancels on 2026-12-29.
