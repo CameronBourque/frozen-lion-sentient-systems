@@ -1,6 +1,7 @@
 -- UI script of the agent players mod: docs/design/agents/README.md
 
 include("SentientSystemsCore_Common")
+SentientSystems_Include("SentientSystemsAgents_HeldRequests")
 
 -- The id attribute in SentientSystemsAgents.modinfo.
 local MOD_ID = "A650D0FD-3418-4B54-8FC1-9B1DD42ECC89"
@@ -41,9 +42,10 @@ local function GetMarkedAgents()
 end
 
 -- Core made the table: docs/design/architecture.md#player-list
-local function SetAgentPlayers()
+local function ShareWithCore()
+	ExposedMembers.SentientSystems.holdRequest = SentientSystems_KeepHeldRequest
 	ExposedMembers.SentientSystems.agentPlayers = GetMarkedAgents()
 end
 
 SentientSystems_CatchErrors("PrintAgentsVersion", PrintAgentsVersion)()
-SentientSystems_CatchErrors("SetAgentPlayers", SetAgentPlayers)()
+SentientSystems_CatchErrors("ShareWithCore", ShareWithCore)()

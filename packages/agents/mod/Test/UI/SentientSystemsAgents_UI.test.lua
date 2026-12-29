@@ -100,7 +100,16 @@ describe("the player list", function()
 		Game.run(env, "UI/SentientSystemsAgents_UI.lua")
 
 		assert.equal(2, #env.printed)
-		assert.is_truthy(env.printed[2]:find("[SENTIENTSYSTEMS] ERROR SetAgentPlayers", 1, true))
+		assert.is_truthy(env.printed[2]:find("[SENTIENTSYSTEMS] ERROR ShareWithCore", 1, true))
+	end)
+end)
+
+describe("held requests", function()
+	it("gives core the function that keeps them, with or without marks", function()
+		Game.run(env, "UI/SentientSystemsAgents_UI.lua")
+
+		assert.is_function(env.ExposedMembers.SentientSystems.holdRequest)
+		assert.equal(env.SentientSystems_KeepHeldRequest, env.ExposedMembers.SentientSystems.holdRequest)
 	end)
 end)
 

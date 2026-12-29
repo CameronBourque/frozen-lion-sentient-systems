@@ -69,9 +69,11 @@ A war isn't held. It [begins at once](agents/deals-and-wars.md#wars).
 
 Both functions are in the [shared table](#player-list) and take the action's name, the player ID, and the action's other arguments. `Scripts/SentientSystemsCore_Held.lua` in the core mod holds and sends.
 
+`UI/SentientSystemsAgents_HeldRequests.lua` in the agent players mod keeps a list for each agent, and `SentientSystems_SendHeldRequests(playerID)` there empties one agent's list and sends it.
+
 These rules apply to them:
 
-- **Core checks a held request again before it sends it.** The game may have changed since the agent called the tool. When a check fails, the request doesn't go out, and `sendHeldRequest` returns the reason. The agent reads it in its events on its next turn.
+- **Core checks a held request again before it sends it.** The game may have changed since the agent called the tool. When a check fails, the request doesn't go out, and `sendHeldRequest` returns the reason. The agent players mod logs it, until [a later step](../roadmap/phase-4/agent-wars.md) adds it to the agent's events.
 - **An end turn isn't checked again.** A blocker that came up since then would refuse it, and the round would wait for good.
 - **Core never sends for a player who isn't in the seat.** A request sent before the switch is held again, so an agent's end turn can't end yours.
 - **A repeated request is held once.** Otherwise the second peace offer to an AI would fail, because the first one ended the war. Core keeps a note of each held request until it sends it, and passes on only a new one. So the agent players mod must send every request it takes.
@@ -86,6 +88,7 @@ These rules apply to them:
 | A model's reads and actions go through core only | Both feature mods need them, and the visibility checks and failure reasons stay in one place |
 | A feature mod calls game Lua for its own screens, game setup, and turn handling | No other mod needs them. A rule that kept all game Lua in core would put every feature there |
 | Core holds a request where it would send it, after the checks | An agent hears of a request that can't work while it can still choose another. The end turn after a vote takes the same path, so it's held too |
+| The agent players mod keeps the lists, not core | It makes the switches, so it knows when each agent's requests can go out. Core needs no idea of a switch |
 | The agent players mod tells core which players the bridge plays | Core runs without the feature mods, and a change to the lobby or the marks leaves core alone |
 | With no list and no seat claim, no player is an agent player | Core can't tell a person in single player from an agent. A guess closes that person's popups and lets a run take their seat |
 | In single player, the start of a run names the agent | You start a run to have your seat played, so you need no lobby and no second mod |

@@ -6,7 +6,7 @@ The design is in [deals-and-wars.md](../../design/agents/deals-and-wars.md#what-
 
 ## Tasks
 
-1. **Failures.** When a held request fails its second check, add the reason to the agent's events for its next turn. Commit: `feat(core): report a held request that failed`.
+1. **Failures.** When a held request fails its second check, add the reason to the agent's events for its next turn, in place of the agent players mod's log line. Commit: `feat(core): report a held request that failed`.
 2. **Names.** The game's notifications of an agent's war and peace [leave out the agent's name](../../findings/actions/diplomacy/between-human-seats.md#from-an-agent-to-you). Add the leader's name to them. Commit: `feat(agents): name the agent in its notifications`.
 
 ## Done when
