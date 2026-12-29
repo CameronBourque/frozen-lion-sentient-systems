@@ -23,6 +23,9 @@ Confirmed on Windows with Civ VI 1.0.12.74, DirectX 11, on 2026-12-28, unless a 
 - **Two overrides send it to the folder.** `InitializeDirectoryBrowsing` sets `g_CurrentDirectoryPath`, which the screen lists. A `Network` table in that Lua state adds a `Path` to each save that has none.
 - **New saves and overwrites both went there.** The game made the folder on the first save. The overwrite question showed for a name that was in the folder.
 - **The game has two of these screens.** `SaveGameMenu` is in the state list twice in game, and the action replaced both.
+- **It shows any script's list.** Its `OnFileListQueryResults` gets the result of every query and doesn't check the ID. From game files.
+
+  With a replaced one that compares the ID with `g_LastFileQueryRequestID`, the open screen kept its own two files when another script's list arrived.
 - **A save to the cloud has no path.** `OnActionButton` sends it to the cloud's own location. From game files.
 
   With the cloud service on, the **Cloud** box was off in a hosted game and on in an ordinary local game. A show handler that calls the game's `OnShow` and then turns the box off kept it off in a local game.
@@ -47,6 +50,7 @@ Confirmed on Windows with Civ VI 1.0.12.74, DirectX 11, on 2026-12-28, unless a 
 - **A context of the mod's own can be the game's screen.** Its `.xml` holds only `<Include File="LoadGameMenu"/>`, and its `.lua` starts with `include("LoadGameMenu")`. The screen drew as the game's own, with its controls and its list.
 - **The same override lists the folder.** `InitializeDirectoryBrowsing` works there as on the save screen.
 - **The game's quicksave shows in the list.** The screen asks for quicksaves too, and got the one in `Saves/Multi/quick/`. A replaced `OnFileListQueryResults` that drops each entry with `IsQuicksave` left only the folder's files.
+- **The Autosaves box can list a folder too.** A replaced `SetupFileList` set `g_CurrentDirectoryPath` to the `auto` folder and called the game's with `g_ShowAutoSaves` false. The list had only that folder's files, and one of them loaded.
 - **It loads with the seats.** With `INTERNET` defaults and `SERVER_TYPE_STEAM`, **Load Game** opened a session, and a [launch handler](front-end/own-lobby.md#loading-a-save) started the game. The three human seats, the marks, and the turn style were as saved.
 - **It opens again after a game.** `ContextPtr:LoadNewContext` found the mod's files after an exit to the main menu. Give the context an ID as the third argument, or the tuner can't match its state.
 - **It can include a file of the mod's own.** The front-end `ImportFiles` action listed that file too. `include` found it when the lobby first opened after a game. [Another test](front-end/mod-lua.md#what-we-know-now) found no new file then, from a replaced `MainMenu.lua`.

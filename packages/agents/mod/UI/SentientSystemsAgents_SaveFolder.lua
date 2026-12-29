@@ -16,6 +16,17 @@ function SentientSystems_GetSaveFolder()
 	return saves .. FOLDER
 end
 
+function SentientSystems_SaveToFolder(folder, name, saveType)
+	return Network.SaveGame({
+		Name = name,
+		Path = folder .. "/" .. name,
+		Location = SaveLocations.LOCAL_STORAGE,
+		Type = saveType,
+		IsAutosave = false,
+		IsQuicksave = false,
+	})
+end
+
 -- For a script that includes the game's save or load screen.
 function SentientSystems_UseSaveFolder(folder)
 	local ShowGameScreen = OnShow

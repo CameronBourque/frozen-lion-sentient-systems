@@ -60,11 +60,25 @@ A game with no value keeps its own turns, so an ordinary game doesn't change.
 - **Each menu has its own folder.** Saves go to `Saves/Sentient Systems/Local/`, whichever kind of game made them. The load menu lists that folder. **Online** gets its own beside it, so the two never mix. See [shared-saves.md](../../../findings/tuner/shared-saves.md#a-folder-of-the-mods-own).
 - **The game's own screens do the saving and loading.** In the mod's games, the save screen in the pause menu opens on that folder. The lobby's **Load Game** opens the game's load screen on it.
 - **A loaded game is hosted, as a new one is.** So **Load Game** is gray with no connection, as **Start Game** is. It stays on while a setting in the lobby is wrong, because the save brings its own.
-- **The Cloud box is off in both screens.** A save to the cloud goes to no folder, so the lobby wouldn't list it. The load screen has no **Autosaves** box, because it lists the game's own.
+- **The Cloud box is off in both screens.** A save to the cloud goes to no folder, so the lobby wouldn't list it.
 - **Only the mod's games change.** A game with a [turn style](#turn-styles) gets the changed save screen each time it loads, and an ordinary game gets the game's. No option of the player's changes, so a crash leaves nothing to put back.
 - **A quicksave is written twice.** The game writes its own, and the agent players mod then saves `quicksave` in the mod's folder. A new quicksave writes over the last one, as in the game. The load screen leaves out the game's, because it can be from an ordinary game.
-- **The agent players mod writes the autosaves.** In the mod's games, it turns the game's autosave off and saves to `auto` in that folder at the start of each turn. Each game needs names of its own, or a second game writes over the first.
-- **Other games keep their autosaves.** The agent players mod [puts the player's setting back](../../../findings/tuner/autosaves.md#a-switch-for-the-mods-games-only) on every way out of its own games.
+- **The save screen shows only the list that it asked for.** The game sends each list of files to every script, so the mod's list of autosaves would otherwise replace the one on the open screen.
+
+### Autosaves
+
+In its games, the agent players mod writes the autosaves, in the same way as Civ VI does for other games:
+
+- **They follow the player's settings.** The mod saves when your turn begins, as often as `AutoSaveFrequency` says. After each autosave, it deletes that game's oldest ones past `AutoSaveKeepCount`, by date.
+- **A turn is autosaved once.** A turn that [begins again](../../../findings/actions/end-turn.md) isn't saved again. Neither is the turn that you load a save on, because that save can be from the middle of the turn.
+- **An autosave's name has only the turn,** such as `AutoSave_0007`. A turn that you play again after a load writes over the old one.
+- **The last game's autosaves are kept until the next new game.** Civ VI moves them to `auto/prev`. A mod [can't move files](../../../findings/tuner/autosaves.md#the-mods-own-autosaves), so it takes turns between two folders, `auto/1` and `auto/2`. The current one has the newest autosave.
+
+  The first autosave of a new game empties the other folder and goes there. A loaded game goes on in the current one.
+- **The Autosaves box lists the current folder.** Civ VI doesn't list `prev` either. To load an autosave of the game before, move its file to `Saves/Sentient Systems/Local/`.
+- **The game's own autosave is off in the mod's games.** The mod adds 900000 to `AutoSaveFrequency`, so the value still holds the player's setting. If the mod has no folder to save to, the game's autosave stays on.
+- **The player's setting is back in the pause menu.** The options screen opens from there, so it shows the setting, and the player can change it. The game's autosave goes off again when the menu closes.
+- **Other games keep their autosaves.** The mod [puts the setting back](../../../findings/tuner/autosaves.md#a-switch-for-the-mods-games-only) on every way out of its own games. After a crash, the main menu puts it back at the next start.
 
 ## Online
 
@@ -85,4 +99,7 @@ In an online game, each computer has one person, so a seat can't go to a second 
 | The mod changes the game's save and load screens, and has none of its own | The game's files draw and run them, so a game update reaches them too. [Two overrides](../../../findings/lua/save-screens.md#the-save-screen) set the folder |
 | The mod adds its own quicksave after the game's | The key's script [can't be replaced in part](../../../findings/lua/save-screens.md#quicksaves), and the expansions already replace the button's |
 | The agent players mod writes the autosaves in its own games | The game's autosave folders can't be moved |
+| Old autosaves go by date, not by turn | After a load of an earlier turn, the newest autosave has the lowest turn |
+| The main menu repairs the autosave setting, not each ordinary game | Every start of the game goes through it, so the setting is right before any game or options screen opens |
+| Two autosave folders that take turns | They keep the last game's autosaves for one more game, as Civ VI does, and need no file moved |
 | No LAN games with separate clients | Simultaneous turns cost a game copy per agent |

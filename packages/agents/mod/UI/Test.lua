@@ -1,5 +1,7 @@
 -- Main menu entry: docs/design/agents/slot-type/agent-option.md
 
+include("SentientSystemsAgents_AutosaveSetting")
+
 local MENU_STACK = "/FrontEnd/MainMenu/MainMenuOptionStack"
 
 -- Counts from 0, so the entry goes after Multiplayer.
@@ -86,3 +88,6 @@ if stack then
 else
 	print("SentientSystemsAgents found no main menu to add its entry to")
 end
+
+-- A crash in one of the mod's games can leave it off.
+SentientSystems_PutBackGameAutosave()

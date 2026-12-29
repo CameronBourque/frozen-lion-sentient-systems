@@ -14,6 +14,15 @@ local function SaveInFolder(file)
 end
 
 if folder then
+	local ShowSaveFiles = OnFileListQueryResults
+
+	-- The autosave script asks for lists too, and each one comes here.
+	function OnFileListQueryResults(files, id)
+		if id == g_LastFileQueryRequestID then
+			ShowSaveFiles(files, id)
+		end
+	end
+
 	SentientSystems_UseSaveFolder(folder)
 	Network = setmetatable({ SaveGame = SaveInFolder }, { __index = GameNetwork })
 end

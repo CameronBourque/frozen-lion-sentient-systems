@@ -76,3 +76,19 @@ Where the results live:
 
 - The folder and the load are in [design/agents/slot-type/game-modes.md](../../../design/agents/slot-type/game-modes.md#saves).
 - How the mod changes the game's screens is in [findings/lua/save-screens.md](../../../findings/lua/save-screens.md).
+
+## Autosaves
+
+Pull request: feat(agents): autosave the mod's games.
+
+The mod's games autosave to a folder of their own, the lobby loads them, and the game's own autosave is off in those games only.
+
+- **Autosave.** Hosted games from the lobby wrote only the mod's autosaves, one for each turn. The last game's stayed until the next new game.
+- **Load.** The **Autosaves** box listed the current game's files, and one of them loaded and played on.
+- **Ordinary games.** The next one wrote the game's own autosaves, with the player's setting unchanged. The setting was also right after a quit and after a crash.
+- **Not tested.** A late game, so how long an autosave holds one up is still a [question](../../../findings/tuner/autosaves.md#questions). Scripts changed the setting with the pause menu open, not the mouse in the options screen.
+
+Where the results live:
+
+- The folders, the settings, and the switch are in [design/agents/slot-type/game-modes.md](../../../design/agents/slot-type/game-modes.md#autosaves).
+- The calls and the checks are in [findings/tuner/autosaves.md](../../../findings/tuner/autosaves.md).

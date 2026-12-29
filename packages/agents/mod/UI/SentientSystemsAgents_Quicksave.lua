@@ -9,18 +9,9 @@ local folder = SentientSystems_GetSaveFolder()
 
 -- Not a quicksave itself, or it would save again without end.
 local function CopyQuicksave(_, saveType, options)
-	if options ~= SaveLocationOptions.QUICKSAVE then
-		return
+	if options == SaveLocationOptions.QUICKSAVE then
+		SentientSystems_SaveToFolder(folder, NAME, saveType)
 	end
-
-	Network.SaveGame({
-		Name = NAME,
-		Path = folder .. "/" .. NAME,
-		Location = SaveLocations.LOCAL_STORAGE,
-		Type = saveType,
-		IsAutosave = false,
-		IsQuicksave = false,
-	})
 end
 
 if folder then

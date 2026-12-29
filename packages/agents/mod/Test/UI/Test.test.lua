@@ -10,6 +10,7 @@ local shutdown
 local sounds
 local loaded
 local opened
+local frequency
 
 local function Animation()
 	local animation = { plays = 0, progress = 0, reversing = false }
@@ -156,6 +157,7 @@ before_each(function()
 	sounds = {}
 	loaded = {}
 	opened = {}
+	frequency = 5
 	stack = {
 		children = { MenuOption("SinglePlayer", 1.5), MenuOption("Multiplayer", 2), MenuOption("Options", 2.5) },
 		sized = 0,
@@ -184,6 +186,14 @@ before_each(function()
 	env.UI = {
 		PlaySound = function(name)
 			sounds[#sounds + 1] = name
+		end,
+	}
+	env.Options = {
+		GetUserOption = function()
+			return frequency
+		end,
+		SetUserOption = function(_, _, value)
+			frequency = value
 		end,
 	}
 	env.LuaEvents = { UpdateFiraxisLiveState = Event("UpdateFiraxisLiveState") }
@@ -269,6 +279,24 @@ describe("the main menu entry", function()
 
 		assert.same({ "SentientSystemsAgents found no main menu to add its entry to" }, env.printed)
 		assert.equal(0, CountHandlers())
+	end)
+end)
+
+describe("the game's autosave in the main menu", function()
+	it("is put back when a crash left it off", function()
+		frequency = 900005
+		Game.run(env, "UI/Test.lua")
+
+		assert.equal(5, frequency)
+	end)
+
+	it("doesn't change otherwise", function()
+		for _, value in ipairs({ 1, 100, 999999 }) do
+			frequency = value
+			Game.run(env, "UI/Test.lua")
+
+			assert.equal(value, frequency)
+		end
 	end)
 end)
 
