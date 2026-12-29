@@ -5,6 +5,7 @@ What an agent does on its turn: resolve the end-turn blockers, act through a sma
 | File | Covers |
 | --- | --- |
 | [turn-signal.md](turn-signal.md) | Which turn each signal starts, one turn at a time, and when the agents play |
+| [turn-ends.md](turn-ends.md) | How an agent's turn ends beside you: the switches to each agent, and what starts them |
 | [failure-handling.md](failure-handling.md) | The turn limits, the forced end turn, and model outages |
 | [stopping.md](stopping.md) | The stop key, the turn count, the spending limits, and resuming |
 | [decision-records.md](decision-records.md) | The decisions the agent records during testing, and their results |

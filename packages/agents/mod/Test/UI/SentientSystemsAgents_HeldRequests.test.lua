@@ -4,6 +4,7 @@ local Game = require("Game")
 local env
 local sent
 local reasons
+local turn
 
 setup(function()
 	Game.addMod("packages/agents/mod/SentientSystemsAgents.modinfo")
@@ -13,6 +14,12 @@ before_each(function()
 	env = Game.new()
 	sent = {}
 	reasons = {}
+	turn = 5
+	env.Game = {
+		GetCurrentGameTurn = function()
+			return turn
+		end,
+	}
 	env.ExposedMembers = {
 		SentientSystems = {
 			sendHeldRequest = function(...)
@@ -26,45 +33,83 @@ before_each(function()
 end)
 
 describe("SentientSystems_SendHeldRequests", function()
-	it("sends the player's requests in the order they came, with the end turn last", function()
+	it("sends the player's requests in the order they came, and leaves the end turn", function()
 		env.SentientSystems_KeepHeldRequest("ProposePeace", 1, 4)
 		env.SentientSystems_KeepHeldRequest("EndTurn", 1)
 		env.SentientSystems_KeepHeldRequest("UnitAction", 1, 131073, "concert")
 
 		env.SentientSystems_SendHeldRequests(1)
 
-		assert.same({ { "ProposePeace", 1, 4 }, { "UnitAction", 1, 131073, "concert" }, { "EndTurn", 1 } }, sent)
+		assert.same({ { "ProposePeace", 1, 4 }, { "UnitAction", 1, 131073, "concert" } }, sent)
 		assert.same({}, env.printed)
 	end)
 
-	it("keeps each player's requests apart", function()
-		env.SentientSystems_KeepHeldRequest("EndTurn", 1)
-		env.SentientSystems_KeepHeldRequest("EndTurn", 2)
+	it("keeps each player's requests apart, and sends each once", function()
+		env.SentientSystems_KeepHeldRequest("ProposePeace", 1, 4)
+		env.SentientSystems_KeepHeldRequest("ProposePeace", 2, 4)
 
 		env.SentientSystems_SendHeldRequests(2)
-
-		assert.same({ { "EndTurn", 2 } }, sent)
-	end)
-
-	it("sends each request once, and nothing for a player with none", function()
-		env.SentientSystems_KeepHeldRequest("EndTurn", 1)
-
-		env.SentientSystems_SendHeldRequests(1)
-		env.SentientSystems_SendHeldRequests(1)
+		env.SentientSystems_SendHeldRequests(2)
 		env.SentientSystems_SendHeldRequests(3)
 
-		assert.equal(1, #sent)
+		assert.same({ { "ProposePeace", 2, 4 } }, sent)
 	end)
 
 	it("logs the reason a request didn't go out, and sends the rest", function()
 		reasons.ProposePeace = "You aren't at war with player 4."
 		env.SentientSystems_KeepHeldRequest("ProposePeace", 1, 4)
-		env.SentientSystems_KeepHeldRequest("EndTurn", 1)
+		env.SentientSystems_KeepHeldRequest("UnitAction", 1, 131073, "concert")
 
 		env.SentientSystems_SendHeldRequests(1)
 
 		assert.equal(2, #sent)
 		assert.same({ "Player 1's held ProposePeace didn't go out: You aren't at war with player 4." }, env.printed)
+	end)
+end)
+
+describe("SentientSystems_IsTurnDone", function()
+	it("holds from an agent's end turn to the next game turn, sent or not", function()
+		env.SentientSystems_KeepHeldRequest("ProposePeace", 1, 4)
+
+		assert.is_false(env.SentientSystems_IsTurnDone(1))
+
+		env.SentientSystems_KeepHeldRequest("EndTurn", 1)
+
+		assert.is_true(env.SentientSystems_IsTurnDone(1))
+		assert.is_false(env.SentientSystems_IsTurnDone(2))
+
+		env.SentientSystems_SendEndTurn(1)
+
+		assert.same({ { "EndTurn", 1 } }, sent)
+		assert.is_true(env.SentientSystems_IsTurnDone(1))
+
+		turn = 6
+
+		assert.is_false(env.SentientSystems_IsTurnDone(1))
+	end)
+
+	it("starts over for a World Congress, which meets in the same game turn", function()
+		local isInSession = false
+
+		env.Game.GetWorldCongress = function()
+			return {
+				IsInSession = function()
+					return isInSession
+				end,
+			}
+		end
+		env.SentientSystems_KeepHeldRequest("EndTurn", 1)
+		isInSession = true
+
+		assert.is_false(env.SentientSystems_IsTurnDone(1))
+
+		env.SentientSystems_KeepHeldRequest("EndTurn", 1)
+
+		-- The session closes before the turn number changes.
+		isInSession = false
+
+		assert.is_true(env.SentientSystems_IsTurnDone(1))
+		assert.is_false(env.SentientSystems_IsTurnDone(2))
 	end)
 end)
 
@@ -92,6 +137,7 @@ describe("with core's actions", function()
 
 		world.localPlayer = 1
 		env.SentientSystems_SendHeldRequests(1)
+		env.SentientSystems_SendEndTurn(1)
 
 		assert.same({ send = { core.DealProposalAction.PROPOSED, 1, 4 } }, core.requests[5])
 		assert.same({ action = core.ActionTypes.ACTION_ENDTURN }, core.requests[#core.requests])
@@ -106,6 +152,7 @@ describe("with core's actions", function()
 
 		world.localPlayer = 1
 		env.SentientSystems_SendHeldRequests(1)
+		env.SentientSystems_SendEndTurn(1)
 
 		assert.same({ action = core.ActionTypes.ACTION_ENDTURN }, core.requests[#core.requests])
 	end)

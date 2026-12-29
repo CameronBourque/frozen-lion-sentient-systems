@@ -29,6 +29,9 @@ Players 0, 1, and 2 were human, and you were player 0. Each change showed when t
 ### Votes in a session
 
 - **The session meets inside the turn.** After the last player's turn ended, the game turn stayed the same and every human player's turn became active again. Each had `ENDTURN_BLOCKING_WORLD_CONGRESS_SESSION`.
+- **Every turn begins again, as after a cancelled end.** `Events.PlayerTurnActivated` passed `isFirstTime` as false for each human player. `IsInSession()` turned true before the last player's turn was over, and false before the turn number changed.
+
+  With one turn at a time, each player's turn began again only when the one before it had voted. Confirmed, 2026-12-29, on turn 117 of new games that start in the Renaissance.
 - **Each agent can read the session with no switch.** `SentientSystems_GetCongressSession` returned the items and each agent's own vote costs. `Game.IsAllowStrategicCommands` was `false` for the agents during the session.
 - **Votes need no switch.** The screen's vote requests and `WORLD_CONGRESS_SUBMIT_TURN` acted for an agent while you were the local player, in a Special Session and in a regular one. The review held each vote as sent.
 - **They act during the switch too.** With each agent as the local player, its votes acted after your turn ended.
@@ -86,4 +89,4 @@ The votes. The Special Session had two proposals, and the regular session had th
 
 After turn 105 and after both sessions of the first game, player 2's turn began again after it ended, and the round waited for a second end turn. [late-turn-ends.md](../tuner/late-turn-ends.md) covers that.
 
-Date checked: running game on Windows on 2026-12-22.
+Date checked: running game on Windows on 2026-12-22 and 2026-12-29.

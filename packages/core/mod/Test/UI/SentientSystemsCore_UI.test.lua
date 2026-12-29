@@ -313,6 +313,79 @@ describe("the player list", function()
 	end)
 end)
 
+describe("an agent that is done", function()
+	local calls
+
+	before_each(function()
+		calls = {}
+		env.SentientSystems_ForgetEndTurn = function(playerID)
+			calls[#calls + 1] = "forget " .. playerID
+		end
+		env.SentientSystems_CancelDeadMoves = function(playerID)
+			calls[#calls + 1] = "cancel " .. playerID
+		end
+		env.options = { QuickMovement = false, QuickCombat = false }
+		SetAgents({ 1, 2 })
+		SetPlayers({ [0] = Player(0, true, true), [1] = Player(1, true, true), [2] = Player(2, true, true) })
+		env.ExposedMembers.SentientSystems.isTurnDone = function(playerID)
+			return playerID == 1
+		end
+	end)
+
+	it("gets no turn signal when its turn begins again, and keeps its end turn request", function()
+		Helpers.Fire(env.Events, "PlayerTurnActivated", 1, false)
+
+		assert.same({}, env.printed)
+		assert.same({ "cancel 1" }, calls)
+	end)
+
+	it("gets no turn signal from a second round of the same turn", function()
+		Helpers.Fire(env.Events, "PlayerTurnActivated", 1, true)
+
+		assert.same({}, env.printed)
+		assert.same({ "cancel 1" }, calls)
+	end)
+
+	it("leaves the signal of an agent that isn't done", function()
+		env.options = {}
+
+		Helpers.Fire(env.Events, "PlayerTurnActivated", 2, false)
+
+		assert.same({ "[SENTIENTSYSTEMS] AGENT_TURN 2 12 again" }, env.printed)
+		assert.same({ "cancel 2", "forget 2" }, calls)
+	end)
+
+	it("is left out of the resync", function()
+		env.options = {}
+
+		env.SentientSystems_Resync()
+
+		assert.same({ "[SENTIENTSYSTEMS] AGENT_TURN 2 12" }, env.printed)
+	end)
+
+	it("is never a person, whose end turn request is still forgotten", function()
+		env.ExposedMembers.SentientSystems.isTurnDone = function()
+			return true
+		end
+
+		Helpers.Fire(env.Events, "PlayerTurnActivated", 0, false)
+
+		assert.same({}, env.printed)
+		assert.same({ "forget 0" }, calls)
+	end)
+
+	it("is checked again on each event", function()
+		env.options = {}
+		Helpers.Fire(env.Events, "PlayerTurnActivated", 1, true)
+		env.ExposedMembers.SentientSystems.isTurnDone = function()
+			return false
+		end
+		Helpers.Fire(env.Events, "PlayerTurnActivated", 1, true)
+
+		assert.same({ "[SENTIENTSYSTEMS] AGENT_TURN 1 12" }, env.printed)
+	end)
+end)
+
 describe("the move checks", function()
 	before_each(function()
 		SetAgents({ 0 })

@@ -16,6 +16,8 @@ The bridge also reads a line with no turn, from a core mod before the turn was a
 
 When the event's `isFirstTime` is false, the line is `AGENT_TURN <playerID> <turn> again`. The game fires the event again when it cancels the end of a turn, such as when a queued move stops short. The bridge logs that the turn started again. See [findings/actions/end-turn.md](../../../findings/actions/end-turn.md#with-a-queued-move-that-stops-short).
 
+An agent beside you can be [done](../../architecture.md#agents-that-are-done) with a turn that is still active. The script prints no line for it, so the bridge doesn't play the turn a second time. It still cancels the agent's moves that can't go on, because such a move would cancel the next end of the turn too.
+
 Before the turn line, the script prints `OPTION_OFF <option>` for each [fast turn option](../../agents/turn-loop/README.md#game-options) that's off.
 
 It reads each option with `UserConfiguration.GetValue(<option>)`, which returned the number `0` for an option that was off, on Windows on 2026-11-27. The check counts `false` and `0` as off, and a `nil` value prints nothing. The bridge logs the line as an `option_off` warning.
@@ -36,7 +38,7 @@ During the agent's own turn the line isn't printed, because the running turn ans
 
 ## Resync
 
-`SentientSystems_Resync()` in the UI script prints `AGENT_TURN <playerID> <turn>` for each living agent player whose turn is active, after the same `OPTION_OFF` lines, as the turn event does.
+`SentientSystems_Resync()` in the UI script prints `AGENT_TURN <playerID> <turn>` for each living agent player whose turn is active and who isn't [done](../../architecture.md#agents-that-are-done), after the same `OPTION_OFF` lines, as the turn event does.
 
 Between turns it prints `AGENT_SESSION <playerID>` for each agent player with a leader screen waiting, and nothing for the rest.
 

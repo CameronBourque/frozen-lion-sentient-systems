@@ -30,6 +30,11 @@ Players 0, 1, and 2 were human, player 0 was the local player, and the agents go
 - **The turn that opens again is the local player's.** Production set for player 1 after its own turn had ended made player 0's turn active, and left player 1's over.
 - **The round then waits for you.** With player 0's turn active again and both agents' turns over, turn 98 didn't end for 60 s. It ended after player 0's next end turn.
 - **Ending your turn again at once works.** A handler sent `ACTION_ENDTURN` for player 0 on each `PlayerTurnActivated` with `isFirstTime` false. After each of three production orders for player 1, player 0's turn was over again within 2 s, and the round ended normally.
+- **An agent's turn opens again while it is the local player.** An order from player 2, sent as player 1's turn ended at its switch, made player 1's turn active 0.2 s later. By then the mod had switched to player 2, and it switched back to player 1.
+
+  An `ACTION_UNREADYTURN` sent right after player 1's end turn opened it with player 1 still in the seat. The [agent players mod](../../design/agents/turn-loop/turn-ends.md#a-turn-that-begins-again) ended the turn again each time.
+
+  It did the same for player 0's turn, opened by an order at the first switch. All 9 of these rounds ended with every seat human. Confirmed, 2026-12-29, on turns 2 to 12 of a new hosted game with simultaneous turns.
 - **Your own orders are mostly refused.** With player 0's turn over, moves and purchases failed. Research returned `ok` and wasn't set. Production was set, and made the turn active again.
 
 ### The agents end first

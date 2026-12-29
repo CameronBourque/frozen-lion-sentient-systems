@@ -6,8 +6,7 @@ How long the agents' turn ends pause a late game, and what can hold a round. How
 
 ## Questions
 
-1. Does the last handler in the [chain](human-seats.md#method) free a round when an agent's turn begins again after its end? The test freed that round by hand, and no later round needed the handler.
-2. Why does an agent's turn begin again after a switch late in a game?
+1. Why does an agent's turn begin again after a switch late in a game?
 
 ## What we know now
 
@@ -36,7 +35,7 @@ Confirmed on Windows, 2026-12-23, with our DLL and its hooks on [AI requests](..
 - **No seat was lost.** Every seat was human at each turn start from turn 97. The agents' cities went idle one by one, as nobody gave them production. At most one unit of an agent other than traders moved with no queued move in a counted round, and what moved it wasn't checked.
 - **No AI request to an agent stopped a round.** The deals that the AIs sent to the agents stayed pending, and the rounds went on.
 - **An agent's turn began again only after the switch to it.** A second end turn worked each of the four times. No agent's turn began again after it ended.
-- **Turns 110 and 111 each had a second round.** Players 0, 1, and 2 each got a second turn with the same turn number, with the same switches. The World Congress [met on both turns](../actions/human-seat-choices.md#results) in the hosted game from this save. Whether it caused the second rounds wasn't checked.
+- **Turns 110 and 111 each had a second round.** Players 0, 1, and 2 each got a second turn with the same turn number, with the same switches. The World Congress [met on both turns](../actions/human-seat-choices.md#results) in the hosted game from this save. A session [is a second round](../actions/human-seat-choices.md#votes-in-a-session) of its game turn, and each agent votes in it.
 - **An early close can hold a round.** On turn 108, the test closed player 10's deal to player 0 before the leader screen had opened. The screen stayed open and the round stopped, as [local-game-wars.md](../actions/diplomacy/local-game-wars.md#method) says. It went on once the test closed the screen.
 
 ## Method

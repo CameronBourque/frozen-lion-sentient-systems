@@ -90,21 +90,39 @@ local function PrintOptionsOff()
 	end
 end
 
+-- Agents that are done: docs/design/core/mod/lines.md#turn-events
+local function IsDoneAgentID(playerID)
+	local isTurnDone = ExposedMembers.SentientSystems.isTurnDone
+
+	return isTurnDone ~= nil and IsAgentID(playerID) and isTurnDone(playerID)
+end
+
+local function PrintAgentTurn(playerID, ...)
+	PrintOptionsOff()
+	SentientSystems_Print("AGENT_TURN", playerID, Game.GetCurrentGameTurn(), ...)
+end
+
 -- isFirstTime is false when the game cancels the end of the turn.
 local function OnPlayerTurnActivated(playerID, isFirstTime)
+	-- A move that stops short would cancel the next end of the turn too.
+	if IsAgentID(playerID) then
+		SentientSystems_CancelDeadMoves(playerID)
+	end
+
+	if IsDoneAgentID(playerID) then
+		return
+	end
+
 	-- A run can stop before the game cancels the end of its turn.
 	if IsPersonOrAgentID(playerID) then
 		SentientSystems_ForgetEndTurn(playerID)
 	end
 
 	if IsAgentID(playerID) then
-		SentientSystems_CancelDeadMoves(playerID)
-		PrintOptionsOff()
-
 		if isFirstTime == false then
-			SentientSystems_Print("AGENT_TURN", playerID, Game.GetCurrentGameTurn(), "again")
+			PrintAgentTurn(playerID, "again")
 		else
-			SentientSystems_Print("AGENT_TURN", playerID, Game.GetCurrentGameTurn())
+			PrintAgentTurn(playerID)
 		end
 	end
 end
@@ -221,8 +239,9 @@ end
 function SentientSystems_Resync()
 	for _, player in ipairs(PlayerManager.GetAlive()) do
 		if IsAgentPlayer(player) and player:IsTurnActive() then
-			PrintOptionsOff()
-			SentientSystems_Print("AGENT_TURN", player:GetID(), Game.GetCurrentGameTurn())
+			if not IsDoneAgentID(player:GetID()) then
+				PrintAgentTurn(player:GetID())
+			end
 		elseif IsAgentPlayer(player) and SentientSystems_HasOpenStatement(player:GetID()) then
 			SentientSystems_Print("AGENT_SESSION", player:GetID())
 		end

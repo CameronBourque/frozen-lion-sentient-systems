@@ -1,4 +1,5 @@
 local Game = require("Game")
+local Helpers = require("Helpers")
 
 local MOD_ID = "A650D0FD-3418-4B54-8FC1-9B1DD42ECC89"
 
@@ -30,6 +31,7 @@ end)
 
 before_each(function()
 	env = Game.new()
+	env.Events = Helpers.EventTable()
 	env.ExposedMembers = { SentientSystems = {} }
 	SetMarks({})
 	env.Modding = {
@@ -104,12 +106,23 @@ describe("the player list", function()
 	end)
 end)
 
-describe("held requests", function()
-	it("gives core the function that keeps them, with or without marks", function()
+describe("the turn ends", function()
+	it("give core the hold and the done check, with or without marks", function()
 		Game.run(env, "UI/SentientSystemsAgents_UI.lua")
 
-		assert.is_function(env.ExposedMembers.SentientSystems.holdRequest)
-		assert.equal(env.SentientSystems_KeepHeldRequest, env.ExposedMembers.SentientSystems.holdRequest)
+		assert.equal(env.SentientSystems_HoldForAgent, env.ExposedMembers.SentientSystems.holdRequest)
+		assert.equal(env.SentientSystems_IsTurnDone, env.ExposedMembers.SentientSystems.isTurnDone)
+	end)
+
+	it("do nothing in a game with no marks", function()
+		Game.run(env, "UI/SentientSystemsAgents_UI.lua")
+		env.printed = {}
+
+		Helpers.Fire(env.Events, "GameCoreEventPublishComplete")
+		Helpers.Fire(env.Events, "LocalPlayerChanged", 1)
+		Helpers.Fire(env.Events, "PlayerTurnActivated", 1, false)
+
+		assert.same({}, env.printed)
 	end)
 end)
 

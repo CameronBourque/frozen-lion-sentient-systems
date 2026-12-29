@@ -70,6 +70,7 @@ civ6-mcp sends commands to `InGame`, which matches the assumption that the actio
   `include` finds a file by name among the imported files of every enabled mod, so a generic name such as `Version` can load another mod's file. Confirmed.
 - **Calls from the tuner.** The tuner can call the mod's global functions, such as `SentientSystems_Print` and `SentientSystems_GetVersion`, in the mod's gameplay and UI states. Confirmed.
 - **Request functions.** In `SentientSystemsCore_UI`, `type(UnitManager.RequestOperation)` and `type(UI.RequestAction)` are both `function`. Confirmed.
+- **Updates while hidden.** `ContextPtr:SetUpdate` ran its function 0 times in 4 s in `SentientSystemsAgents_UI`, which was hidden. Confirmed, 2026-12-29.
 - **`include` result.** `include(name)` returns a list of the full paths of the files it loaded, such as `C:\Users\<name>\...\Mods\SentientSystemsCore\Scripts\SentientSystemsCore_Json.lua`. For a name that the game doesn't know, it returns an empty list and raises no error. Confirmed.
 - **New files.** The game reads each mod's `ImportFiles` list when it starts. After `Scripts/SentientSystemsCore_State.lua` was added to `ImportFiles`, `include` found no file through two save loads.
 

@@ -97,7 +97,12 @@
 			<File>UI/SentientSystemsAgents_HeldRequests.lua</File>
 			<File>UI/SentientSystemsAgents_PendingLoad.lua</File>
 			<File>UI/SentientSystemsAgents_SaveFolder.lua</File>
+			<File>UI/SentientSystemsAgents_Seats.lua</File>
+			<File>UI/SentientSystemsAgents_TurnEnds.lua</File>
 		</ImportFiles>
+		<AddGameplayScripts id="SentientSystemsAgents_GameplayScripts">
+			<File>Scripts/SentientSystemsAgents_Gameplay.lua</File>
+		</AddGameplayScripts>
 		<ReplaceUIScript id="SentientSystemsAgents_SaveGameMenu" criteria="SentientSystemsAgents_FromLobby">
 			<Properties>
 				<LuaContext>SaveGameMenu</LuaContext>
@@ -147,6 +152,7 @@
 		<File>Data/SentientSystemsAgents_TurnStyleDynamic.sql</File>
 		<File>Data/SentientSystemsAgents_TurnStyleOneAtATime.sql</File>
 		<File>Data/SentientSystemsAgents_TurnStyleSimultaneous.sql</File>
+		<File>Scripts/SentientSystemsAgents_Gameplay.lua</File>
 		<File>UI/SentientSystemsAgents_Autosave.lua</File>
 		<File>UI/SentientSystemsAgents_Autosave.xml</File>
 		<File>UI/SentientSystemsAgents_AutosaveFolders.lua</File>
@@ -167,6 +173,8 @@
 		<File>UI/SentientSystemsAgents_Quicksave.xml</File>
 		<File>UI/SentientSystemsAgents_SaveFolder.lua</File>
 		<File>UI/SentientSystemsAgents_SaveGameMenu.lua</File>
+		<File>UI/SentientSystemsAgents_Seats.lua</File>
+		<File>UI/SentientSystemsAgents_TurnEnds.lua</File>
 		<File>UI/SentientSystemsAgents_UI.lua</File>
 		<File>UI/SentientSystemsAgents_UI.xml</File>
 		<File>UI/Test.lua</File>

@@ -34,6 +34,16 @@ Players 0, 1, and 2 were human, and player 0 was the local player. Confirmed on 
   The UI state read `SS_TAKEN` for player 0 about 5 s before `Events.LocalPlayerChanged`. A deal sent to player 0 on that event stayed pending, with no answer from the native AI.
 
   It switched away from an active turn during player 0's turn five times. Every seat stayed human, and no unit of players 0 and 1 moved.
+- **The agent players mod's own scripts can make the one-call switch.** `SentientSystems_SwitchSeat` called the mod's gameplay script from its UI state, then set the slots back.
+
+  In 7 switches during player 0's active turn, one of them from agent to agent, every seat stayed human and no unit of the three moved.
+
+  A round then ended through it. Player 0's end turn and each agent's held end turn went out, and turn 2 began 1.4 s after player 0's turn ended, with every seat human. Confirmed, 2026-12-29, on turns 1 and 2 of a new game with DeDesync on.
+- **The agent players mod ends the agents' turns by itself.** In new hosted games of the installed mod, 15 simultaneous rounds, 15 one at a time, and 15 dynamic ones ended with every seat human. In the 30 where it was checked, no agent got two turn signals for one turn.
+
+  In 8 of the dynamic rounds, player 1 was at war with player 0. Either side ended first, and only the mod switched.
+
+  An agent was defeated before its switch once, and as the local player twice. Each round ended in player 0's seat. Confirmed, 2026-12-29, on turns 1 to 14, with a script giving the end turns.
 - **A turn that begins again then holds the round.** Player 2's turn began again after it ended. With its slot human, no native AI finished it, and the round waited for a second end turn.
 - **A lost seat comes back on the next turn.** `SetSlotStatus(SlotStatus.SS_TAKEN)`, then `Network.BroadcastPlayerInfo(id)`, made the seat human from the next turn's start. Without the broadcast, the slot read `SS_TAKEN`, and `IsHuman()` stayed false for 13 turns.
 - **Late in a game, the turn ends pause the game for longer.** The times, and the turns that begin again, are in [late-turn-ends.md](late-turn-ends.md#what-we-know-now).
@@ -138,4 +148,4 @@ The requests in the diplomacy game, on turn 1:
 | Player 1's purchase of a scout | 0 | Bought for 60 gold |
 | Player 1's war on player 2 | 0 | `ok`, and no war 2 s later |
 
-Date checked: running game on Windows on 2026-12-22.
+Date checked: running game on Windows on 2026-12-22, and the mod's own switch on 2026-12-29.

@@ -6,7 +6,7 @@ How the game reports its end, as the end-of-game screen in `Base/Assets/UI/EndGa
 
 ## Questions
 
-1. Does an agent eliminated before any team wins fire `Events.PlayerDefeat`, and does a team's victory fire it for the losers too?
+1. Does a team's victory fire `Events.PlayerDefeat` for the losers too?
 
 ## What we know now
 
@@ -14,6 +14,10 @@ How the game reports its end, as the end-of-game screen in `Base/Assets/UI/EndGa
 - **The events.** `EndGameMenu.lua` listens for `Events.TeamVictory(team, victory, eventID)` and `Events.PlayerDefeat(player, defeat, eventID)`, outside the tutorial ruleset.
 
   `OnTeamVictory` reads the victory as `GameInfo.Victories[victory].VictoryType`, and `OnPlayerDefeat` the defeat as `GameInfo.Defeats[defeat].DefeatType`. Each falls back to `VICTORY_DEFAULT` or `DEFEAT_DEFAULT` when the table has no row.
+- **A defeat before any team wins.** `Events.PlayerDefeat` fired for each of two agents that lost their last unit with no city, on turns 6 and 9. Confirmed, 2026-12-29.
+- **Whose screen it is.** `OnPlayerDefeat` shows the screen when the defeated player is the local player. In hotseat, it also does for any human. From game files.
+
+  So an agent defeated at its [switch](../../../design/agents/turn-loop/turn-ends.md) showed you the defeat screen, and the round went on behind it. Confirmed, 2026-12-29. By the same check, your own defeat during an agent's switch would show nothing.
 - **The pause.** `OnTeamVictory` calls `UI.SetPauseEventID(eventID)`, and the game stays paused until the player closes the screen. No turn signal comes while it shows.
 - **The winner.** `Game.GetWinningTeam()` returns two values: the winning team and the victory's index in `GameInfo.Victories`. On the turn 91 save, it returned `0, 3`, and `GameInfo.Victories[3]` is `VICTORY_CULTURE`.
 - **The progress.** The winner's `Game.GetVictoryProgressForTeam` for the victory it won is `1`. The losing AI's was 0.048.
@@ -30,4 +34,4 @@ How the game reports its end, as the end-of-game screen in `Base/Assets/UI/EndGa
 
 - **The victory screen on turn 91.** `Game.GetWinningTeam()` returned `0, 3`, for player 0's culture victory. Player 0's culture progress was `1`, and the scores were 586 to 260. `ContextPtr:IsHidden()` in `EndGameMenu` was false.
 
-Date checked: game files and a running game on Windows on 2026-12-04.
+Date checked: game files and a running game on Windows on 2026-12-04, and the defeats on 2026-12-29.
