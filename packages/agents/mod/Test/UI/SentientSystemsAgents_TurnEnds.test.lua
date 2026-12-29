@@ -392,3 +392,57 @@ describe("a turn that begins again during a switch", function()
 		assert.same({ { "EndTurn", AGENT_1 }, { "EndTurn", AGENT_2 } }, sent)
 	end)
 end)
+
+describe("a World Congress", function()
+	local isInSession
+
+	-- The session opens first, then every turn begins again.
+	local function MeetAfter(id)
+		onEndTurn = function(endedID)
+			if endedID == id and not isInSession then
+				isInSession = true
+				env.SentientSystems_EndAgentTurns()
+
+				for playerID = YOU, AGENT_2 do
+					playing[playerID] = true
+					env.SentientSystems_EndTurnAgain(playerID, false)
+				end
+			end
+		end
+	end
+
+	before_each(function()
+		isInSession = false
+		env.Game.GetWorldCongress = function()
+			return {
+				IsInSession = function()
+					return isInSession
+				end,
+			}
+		end
+		EndAgentTurn(AGENT_1)
+		EndAgentTurn(AGENT_2)
+		MeetAfter(AGENT_2)
+		EndYourTurn()
+	end)
+
+	it("gives your seat back with every turn active, so that each player can vote", function()
+		assert.same({ AGENT_1, AGENT_2, YOU }, switches)
+		assert.same({ { "EndTurn", AGENT_1 }, { "EndTurn", AGENT_2 } }, sent)
+		assert.same({ [YOU] = true, [AGENT_1] = true, [AGENT_2] = true }, playing)
+	end)
+
+	it("ends the agents' turns again once they have voted and yours is over", function()
+		sent, switches = {}, {}
+		EndYourTurn()
+
+		assert.same({}, switches)
+
+		EndAgentTurn(AGENT_1)
+		EndAgentTurn(AGENT_2)
+		RunGame()
+
+		assert.same({ AGENT_1, AGENT_2, YOU }, switches)
+		assert.same({ { "EndTurn", AGENT_1 }, { "EndTurn", AGENT_2 } }, sent)
+	end)
+end)

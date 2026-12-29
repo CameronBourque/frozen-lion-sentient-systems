@@ -31,6 +31,15 @@ An order can make a turn that is over [begin again](../../../findings/tuner/earl
 - **You, while the switches go on.** It switches back to your seat and ends your turn there. Then the rules go on with the agents that are left.
 - **You, with no switch going on.** It leaves your turn alone, because you may have cancelled your end turn yourself.
 
+## A World Congress session
+
+A session [meets inside the game turn](../../../findings/actions/human-seat-choices.md#votes-in-a-session). Once the last turn is over, every human player's turn begins again with the same turn number, so that each can vote. The game reports it as it does a turn that begins again.
+
+So the mod counts rounds, not game turns. `SentientSystems_GetRound()` in `UI/SentientSystemsAgents_HeldRequests.lua` names the game turn, and the session once one has opened in it. An agent is done with one round only:
+
+- **Your seat comes back, with your turn active.** The mod sends no second end turn, for you or for an agent.
+- **Each agent gets a new turn signal.** Its vote holds its next end turn, and the rules above end the round.
+
 ## The local seat
 
 `SentientSystems_SwitchSeat(playerID)` in `UI/SentientSystemsAgents_Seats.lua` makes a switch:
@@ -47,6 +56,7 @@ It leaves a defeated player's seat alone.
 | The next switch comes from the game's state, not from a list made when you end your turn | A list is wrong once a turn begins after it was made, begins again, or ends by a defeat |
 | One handler runs on each batch of game events, not one for each kind of event | In two tests, [the event for a turn's end never came](../../../findings/tuner/turn-styles.md#results), and the round stopped. Any later batch now moves the round on |
 | A second end turn goes out only on `Events.PlayerTurnActivated`, not after a wait | A second end turn in the same turn [can skip a turn](../../../findings/actions/end-turn.md#ending-the-turn) |
+| An agent is done with a round, not with a game turn | By turn number alone, the mod ended every turn of a session before anyone could vote, yours too |
 | Your seat comes back while an agent still plays | You see your own screen while you wait. Late in a game, the extra switch costs [a pause of some seconds](../../../findings/tuner/late-turn-ends.md#what-we-know-now) |
 | The gameplay script has a table of its own, not core's shared one | Core makes its table again each time its UI script loads, which would erase the function |
 | A switch sets back every marked seat, not only the one it leaves | A seat that was lost in an earlier switch comes back too |

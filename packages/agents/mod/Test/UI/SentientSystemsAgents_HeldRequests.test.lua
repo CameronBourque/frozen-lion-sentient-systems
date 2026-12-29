@@ -87,6 +87,30 @@ describe("SentientSystems_IsTurnDone", function()
 
 		assert.is_false(env.SentientSystems_IsTurnDone(1))
 	end)
+
+	it("starts over for a World Congress, which meets in the same game turn", function()
+		local isInSession = false
+
+		env.Game.GetWorldCongress = function()
+			return {
+				IsInSession = function()
+					return isInSession
+				end,
+			}
+		end
+		env.SentientSystems_KeepHeldRequest("EndTurn", 1)
+		isInSession = true
+
+		assert.is_false(env.SentientSystems_IsTurnDone(1))
+
+		env.SentientSystems_KeepHeldRequest("EndTurn", 1)
+
+		-- The session closes before the turn number changes.
+		isInSession = false
+
+		assert.is_true(env.SentientSystems_IsTurnDone(1))
+		assert.is_false(env.SentientSystems_IsTurnDone(2))
+	end)
 end)
 
 describe("with core's actions", function()

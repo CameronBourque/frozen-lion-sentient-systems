@@ -71,7 +71,7 @@ Both functions are in the [shared table](#player-list) and take the action's nam
 
 `UI/SentientSystemsAgents_HeldRequests.lua` in the agent players mod keeps a list for each agent, and `SentientSystems_SendHeldRequests(playerID)` there empties one agent's list and sends it.
 
-The end turn isn't on the list. The file keeps the game turn it was for, and `SentientSystems_SendEndTurn(playerID)` sends it.
+The end turn isn't on the list. The file keeps the round it was for, and `SentientSystems_SendEndTurn(playerID)` sends it.
 
 These rules apply to them:
 
@@ -85,7 +85,7 @@ These rules apply to them:
 
 ### Agents that are done
 
-An agent is done with a game turn when the agent players mod holds its end turn, or has already sent it. The agent has nothing left to decide, but its turn can still be active, or [begin again](../findings/tuner/late-turn-ends.md#what-we-know-now).
+An agent is done with a round when the agent players mod holds its end turn, or has already sent it. A game turn has one round, and a second when a [World Congress meets](agents/turn-loop/turn-ends.md#a-world-congress-session). The agent has nothing left to decide, but its turn can still be active, or [begin again](../findings/tuner/late-turn-ends.md#what-we-know-now).
 
 Core asks before it prints a turn signal, with `isTurnDone(playerID)` in the [shared table](#player-list), and prints none for an agent that is done. With no such function, as in single player, no agent is done early and core prints every signal.
 

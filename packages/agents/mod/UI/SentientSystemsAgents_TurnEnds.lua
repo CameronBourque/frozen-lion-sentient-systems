@@ -6,6 +6,9 @@ SentientSystems_Include("SentientSystemsAgents_Seats")
 -- Your seat, only while the switches go on.
 local yourID = nil
 
+-- The round you ended when the switches began.
+local yourRound = nil
+
 -- The seat of the last switch, only while the switches go on.
 local seatID = nil
 
@@ -45,6 +48,10 @@ local function FindAgentToEnd()
 	return found
 end
 
+local function IsEnding(playerID)
+	return IsPlaying(playerID) and SentientSystems_IsTurnDone(playerID)
+end
+
 local function StartSwitch(playerID)
 	seatID = playerID
 	isSwitching = true
@@ -53,14 +60,17 @@ end
 
 function SentientSystems_EndAgentTurns()
 	-- The agent in the seat has its end turn on the way.
-	if isSwitching or (seatID ~= nil and IsPlaying(seatID)) then
+	if isSwitching or (seatID ~= nil and IsEnding(seatID)) then
 		return
 	end
 
 	local agentID = FindAgentToEnd()
 
 	if agentID ~= nil then
-		yourID = yourID or Game.GetLocalPlayer()
+		if yourID == nil then
+			yourID, yourRound = Game.GetLocalPlayer(), SentientSystems_GetRound()
+		end
+
 		StartSwitch(agentID)
 	elseif yourID ~= nil then
 		StartSwitch(yourID)
@@ -80,7 +90,7 @@ function SentientSystems_FinishSwitch(playerID)
 		end
 
 		yourID, seatID, hasYourTurnBegunAgain = nil, nil, false
-	elseif IsPlaying(playerID) then
+	elseif IsEnding(playerID) then
 		SentientSystems_SendHeldRequests(playerID)
 		SentientSystems_SendEndTurn(playerID)
 	end
@@ -95,8 +105,8 @@ function SentientSystems_EndTurnAgain(playerID, isFirstTime)
 	end
 
 	if playerID == yourID then
-		hasYourTurnBegunAgain = isFirstTime == false
-	elseif playerID == seatID and not isSwitching and isFirstTime == false then
+		hasYourTurnBegunAgain = isFirstTime == false and yourRound == SentientSystems_GetRound()
+	elseif playerID == seatID and not isSwitching and isFirstTime == false and SentientSystems_IsTurnDone(playerID) then
 		SentientSystems_SendEndTurn(playerID)
 	end
 end

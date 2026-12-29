@@ -3,13 +3,29 @@
 -- By player ID, each in the order they came.
 local heldRequests = {}
 
--- By player ID, the last game turn the agent ended.
-local doneTurns = {}
+-- By player ID, the last round the agent ended.
+local doneRounds = {}
+
+-- The last game turn with a World Congress session.
+local congressTurn = nil
+
+-- A session is a second round: docs/design/agents/turn-loop/turn-ends.md
+function SentientSystems_GetRound()
+	local turn = Game.GetCurrentGameTurn()
+	local congress = Game.GetWorldCongress and Game.GetWorldCongress()
+
+	-- Kept, since the session closes before the turn number changes.
+	if congress and congress:IsInSession() then
+		congressTurn = turn
+	end
+
+	return turn .. (congressTurn == turn and " congress" or "")
+end
 
 -- Core calls it inside an action, so it prints nothing.
 function SentientSystems_KeepHeldRequest(name, playerID, ...)
 	if name == "EndTurn" then
-		doneTurns[playerID] = Game.GetCurrentGameTurn()
+		doneRounds[playerID] = SentientSystems_GetRound()
 
 		return
 	end
@@ -21,7 +37,7 @@ function SentientSystems_KeepHeldRequest(name, playerID, ...)
 end
 
 function SentientSystems_IsTurnDone(playerID)
-	return doneTurns[playerID] == Game.GetCurrentGameTurn()
+	return doneRounds[playerID] == SentientSystems_GetRound()
 end
 
 local function SendRequest(name, playerID, ...)
