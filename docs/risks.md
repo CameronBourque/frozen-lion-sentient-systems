@@ -4,7 +4,7 @@ What could go wrong, what it would cost, and the fallback. Open questions that a
 
 - **The FireTuner protocol is undocumented, slow, or unstable.** Impact: The whole bridge depends on it. Fallback or mitigation: An agent played [199 turns](findings/agent-runs/mvp-gate/README.md) through it. Once, the game stopped listening on 4318 after a long session.
 
-  If the tuner fails later, a hook DLL, found through reverse engineering, adds a native socket. Tracked in: [tuner/protocol.md](findings/tuner/protocol.md#results), [game-api.md](findings/game-api.md#results), [build-tooling.md](findings/build-tooling.md#results).
+  If the tuner fails later, a hook DLL, made by reverse engineering, adds a socket. Tracked in: [tuner/protocol.md](findings/tuner/protocol.md#results), [game-api.md](findings/game-api.md#results), [build-tooling.md](findings/build-tooling.md#results).
 - **The bridge's state list goes stale while the tuner stays connected.** Impact: After a quit to the main menu, the socket stays open and `InGame` is gone. A later load may move states to new indexes.
 
   Commands then fail or run in the wrong state. Fallback or mitigation: The core mod's `GAME_READY` line drops the bridge's state list after each load, so the next command lists the states again.
@@ -12,7 +12,7 @@ What could go wrong, what it would cost, and the fallback. Open questions that a
   Each command checks its state with `ContextPtr:GetID()`. On `ERR:Invalid Lua State`, the bridge lists the states again. Tracked in: [lua/state-list.md](findings/lua/state-list.md#state-list-over-a-session).
 - **Switching the human player pauses late games.** Impact: Each agent's turn end needs a switch to its seat. Scripted late rounds paused 14 s for two agents and 23 s for four, in a hosted and in a local game. All three local games with the panels override crashed or froze.
 
-  Fallback or mitigation: Leave out the override, and [skip one script's color calls](findings/lua/computer-slots/switch-pause.md) at a switch, which cut 14 s to 8 s. Tracked in: [stall-cause.md](findings/lua/computer-slots/stall-cause.md#questions), [late-turn-ends.md](findings/tuner/late-turn-ends.md#questions).
+  Fallback or mitigation: Leave out the override, and [skip one script's color calls](findings/lua/computer-slots/switch-pause.md) at a switch, which cut 14 s to 8 s. Tracked in: [stall-cause.md](findings/lua/computer-slots/stall-cause.md#questions), [late-turn-ends.md](findings/tuner/turns/late-turn-ends.md#questions).
 - **The tuner closes in online games.** Impact: In a game hosted from the game's own Internet screen, agents can't act, and advisors can't read your state.
 
   Fallback or mitigation: Agents play in **Local** games, and advisors start in single player. A game that the mod hosts [keeps the tuner open](findings/tuner/multiplayer.md#hosted-from-the-tuner-with-two-humans), but no person on another computer has joined one.
@@ -33,10 +33,10 @@ What could go wrong, what it would cost, and the fallback. Open questions that a
   Fallback or mitigation: A message says what is missing. A hosted game that is running goes on when the network drops. Tracked in: [offline-hosting.md](findings/tuner/offline-hosting.md#what-we-know-now), [dll/status.md](findings/dll/status.md#questions).
 - **The local game is tested less than the hosted one.** Impact: No real agent has played simultaneous turns in it. The turn style's data hasn't run through a World Congress there, or beside DeDesync and Civ6 Performance (Full).
 
-  Fallback or mitigation: One at a time needs no data. Tracked in: [turn-style-data.md](findings/tuner/turn-style-data.md#questions).
+  Fallback or mitigation: One at a time needs no data. Tracked in: [turn-style-data.md](findings/tuner/turns/turn-style-data.md#questions).
 - **A second person sees the first one's screen.** Impact: Nothing covers the change between two people on one computer. No second person has played from the keyboard.
 
-  Fallback or mitigation: A card between two people, like the [cover card](design/agents/cover-and-spectator.md#cover-card). Tracked in: [turn-styles.md](findings/tuner/turn-styles.md#questions).
+  Fallback or mitigation: A card between two people, like the [cover card](design/agents/cover-and-spectator.md#cover-card). Tracked in: [turn-styles.md](findings/tuner/turns/turn-styles.md#questions).
 - **The player's autosaves stay off.** Impact: The agent players mod turns them off in its own games. If the game crashes after a save of the options, they stay off.
 
   Fallback or mitigation: With that mod on, the main menu turns them back on. Tracked in: [autosaves.md](findings/tuner/autosaves.md#a-switch-for-the-mods-games-only).

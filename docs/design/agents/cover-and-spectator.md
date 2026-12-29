@@ -14,7 +14,7 @@ They hold at the end of the round. An agent's deals and peace offers use the sam
 
 When several people share the computer, a full-screen card covers the screen at each change of player. One person's game never shows it.
 
-- **Between two people,** the card names the next one and waits for a click on **Ready**. The game has [nothing of its own](../../findings/tuner/turn-styles.md#a-second-person) there, and shows the next person's view at once.
+- **Between two people,** the card names the next one and waits for a click on **Ready**. The game has [nothing of its own](../../findings/tuner/turns/turn-styles.md#a-second-person) there, and shows the next person's view at once.
 - **While an agent is the local player,** the card reads "Montezuma is thinking". A few seconds of an agent's view would show its unit positions.
 
 The card goes up before the switch. It comes down once the view of the person who plays next is drawn, which late in a game is about 5 s after the switch.

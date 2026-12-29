@@ -2,7 +2,7 @@
 
 Status: open. A hosted game runs simultaneous, dynamic, and one at a time, with no DLL. With the game's own setting, a local game runs only one at a time. No second person has played from the keyboard.
 
-Which turn styles each kind of game runs with the game's own setting, and what a switch to a second person's seat shows. The mod's data can give a local game [every style](turn-style-data.md). How to host a game is in [human-seats.md](human-seats.md), and how to start a local game is in [local-human-seats.md](local-human-seats.md).
+Which turn styles each kind of game runs with the game's own setting, and what a switch to a second person's seat shows. The mod's data can give a local game [every style](turn-style-data.md). How to host a game is in [human-seats.md](../human-seats.md), and how to start a local game is in [local-human-seats.md](../local-human-seats.md).
 
 ## Questions
 
@@ -49,7 +49,7 @@ Players 0, 1, and 2 were human, player 0 was you, and scripts played every seat.
 ### Simultaneous in a local game
 
 - **The setting has no effect.** `TURN_PHASE_TYPE` read `TURNPHASE_SIMULTANEOUS` in game, and each human's turn began only when the one before ended. `IsAnyMultiplayer()` was false.
-- **A stopped round is still possible there.** [An AI's deal](../actions/diplomacy/local-game-wars.md#an-ais-deal-while-the-ais-play) works as before.
+- **A stopped round is still possible there.** [An AI's deal](../../actions/diplomacy/local-game-wars.md#an-ais-deal-while-the-ais-play) works as before.
 
 ## Method
 
@@ -69,10 +69,10 @@ Players 0, 1, and 2 were human, player 0 was you, and scripts played every seat.
 	```
 
 4. In game, print `TURN_PHASE_TYPE`, and each player's `IsHuman()` and `IsTurnActive()`.
-5. Add a chain on `Events.PlayerTurnDeactivated` that makes the next seat local with the one-call switch in [human-seats.md](human-seats.md#method). On each seat's turn, move a unit, then end the turn.
+5. Add a chain on `Events.PlayerTurnDeactivated` that makes the next seat local with the one-call switch in [human-seats.md](../human-seats.md#method). On each seat's turn, move a unit, then end the turn.
 6. For dynamic, declare war from an agent's seat, and print the active turns after each turn end.
 7. For the second person, take a picture of the screen on player 1's turn and on your next turn.
-8. For a local game, host with `SERVER_TYPE_NONE`, set the style before and after the host, and make the seats human as [local-human-seats.md](local-human-seats.md#method) says.
+8. For a local game, host with `SERVER_TYPE_NONE`, set the style before and after the host, and make the seats human as [local-human-seats.md](../local-human-seats.md#method) says.
 
 ## Results
 

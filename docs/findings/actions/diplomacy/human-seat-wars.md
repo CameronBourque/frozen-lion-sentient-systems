@@ -96,6 +96,6 @@ The peace proposals, on turns 105 and 106:
 | 2 to AI 5 | 2 | Over | `AI_REFUSE_DEAL`, and still at war |
 | 2 to you | 2 | Over | Pending on your next turn. You refused it, and were still at war |
 
-On turn 96, player 2's turn began again after it ended, and on turn 105 player 1's did. Each round waited for a second end turn. [late-turn-ends.md](../../tuner/late-turn-ends.md) covers that.
+On turn 96, player 2's turn began again after it ended, and on turn 105 player 1's did. Each round waited for a second end turn. [late-turn-ends.md](../../tuner/turns/late-turn-ends.md) covers that.
 
 Date checked: running game on Windows on 2026-12-22 and 2026-12-29.

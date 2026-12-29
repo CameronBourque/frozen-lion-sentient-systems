@@ -40,7 +40,7 @@ The checks ran on Windows on 2026-12-29, in new hosted games of the installed mo
 Where the results live:
 
 - The rules are in [turn-ends.md](../../../design/agents/turn-loop/turn-ends.md), and the turn signal is in [design/architecture.md](../../../design/architecture.md#agents-that-are-done).
-- The rounds are in [findings/tuner/human-seats.md](../../../findings/tuner/human-seats.md#what-we-know-now), and the turns that begin again in [early-turn-end.md](../../../findings/tuner/early-turn-end.md#orders-after-the-end).
+- The rounds are in [findings/tuner/human-seats.md](../../../findings/tuner/human-seats.md#what-we-know-now), and the turns that begin again in [early-turn-end.md](../../../findings/tuner/turns/early-turn-end.md#orders-after-the-end).
 - The session is in [findings/actions/human-seat-choices.md](../../../findings/actions/human-seat-choices.md#votes-in-a-session).
 
 ## Agent orders beside you
@@ -61,4 +61,4 @@ The checks ran on Windows on 2026-12-29, in new hosted games of the installed mo
 Where the results live:
 
 - The rule for your turn is in [turn-ends.md](../../../design/agents/turn-loop/turn-ends.md#your-turn), and the player that the tools act for is in [game.md](../../../design/core/mod/game.md#player).
-- The turns are in [early-turn-end.md](../../../findings/tuner/early-turn-end.md#your-turn-ended-again-by-the-mod), and the session is in [human-seat-choices.md](../../../findings/actions/human-seat-choices.md#votes-in-a-session).
+- The turns are in [reopened-turns.md](../../../findings/tuner/turns/reopened-turns.md#your-turn-ended-again-by-the-mod), and the session is in [human-seat-choices.md](../../../findings/actions/human-seat-choices.md#votes-in-a-session).

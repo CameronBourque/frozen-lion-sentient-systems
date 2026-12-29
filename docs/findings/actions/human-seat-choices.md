@@ -90,6 +90,6 @@ The votes. The Special Session had two proposals, and the regular session had th
 | Player 1, 3 on each item, with the requests | Regular, reloaded | 0 | Recorded. Favor from 64 to 16 |
 | Player 2, a forced end turn with no vote | Regular, reloaded | 2 | Its turn ended, and 1 vote on each item was recorded |
 
-After turn 105 and after both sessions of the first game, player 2's turn began again after it ended, and the round waited for a second end turn. [late-turn-ends.md](../tuner/late-turn-ends.md) covers that.
+After turn 105 and after both sessions of the first game, player 2's turn began again after it ended, and the round waited for a second end turn. [late-turn-ends.md](../tuner/turns/late-turn-ends.md) covers that.
 
 Date checked: running game on Windows on 2026-12-22 and 2026-12-29.

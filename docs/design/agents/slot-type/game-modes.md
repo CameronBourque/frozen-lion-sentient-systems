@@ -19,7 +19,7 @@ Hotseat holds no agents, because the game [closes the tuner](../../../findings/t
 1. **A hosted game,** when the 2K account is connected. It is private, and it needs no DLL.
 2. **A local game with our DLL,** when the hosted game can't start. It is a single-player game whose [seats the agent players mod makes human](../../../findings/tuner/local-human-seats.md). It needs no connection to 2K, but the agents' models still need one to their provider.
 
-Without the DLL, an AI's request to an agent [stops a local game's round](../../../findings/tuner/turn-style-data.md#what-still-needs-the-dll). So when neither kind can run, a message [says what is missing](../dll.md#when-the-hooks-arent-on), in the lobby where it can and otherwise as the game opens.
+Without the DLL, an AI's request to an agent [stops a local game's round](../../../findings/tuner/turns/turn-style-data.md#what-still-needs-the-dll). So when neither kind can run, a message [says what is missing](../dll.md#when-the-hooks-arent-on), in the lobby where it can and otherwise as the game opens.
 
 A hosted game that is running [goes on when the network drops](../../../findings/tuner/offline-hosting.md#what-we-know-now). A save loads as either kind, so you can go on with a hosted game while 2K is out of reach.
 
@@ -44,7 +44,7 @@ The main menu entry starts every game of the mod's, new or loaded. The lobby and
 
 ## Turn styles
 
-You pick simultaneous, dynamic, or one at a time in the lobby. The agent players mod sets the style through [its own game data](../../../findings/tuner/turn-style-data.md#the-setting), in the same way for both kinds of game, and the save keeps it. To change the style of a running game, change the setting, save, and load.
+You pick simultaneous, dynamic, or one at a time in the lobby. The agent players mod sets the style through [its own game data](../../../findings/tuner/turns/turn-style-data.md#the-setting), in the same way for both kinds of game, and the save keeps it. To change the style of a running game, change the setting, save, and load.
 
 - **Simultaneous is the default.** The agents think while you play. One at a time, you [wait for each agent's whole turn](../../../findings/agent-runs/beside-you.md#what-we-know-now).
 - **Several people on one computer play one at a time,** because they share its screen. The lobby offers them no other style.

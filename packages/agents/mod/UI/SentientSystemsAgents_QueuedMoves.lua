@@ -15,7 +15,7 @@ function SentientSystems_ForgetQueuedMoves()
 	destinations = {}
 end
 
--- The game drops a broken move: docs/findings/tuner/early-turn-end.md
+-- The game drops a broken move: docs/findings/tuner/turns/reopened-turns.md
 local function HasStoppedShort(unit)
 	local destination = destinations[unit:GetID()]
 

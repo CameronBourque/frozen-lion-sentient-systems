@@ -29,7 +29,7 @@ Confirmed on Windows with Civ VI 1.0.12.74, DirectX 11, on 2026-12-27:
 ### One file, either kind
 
 - **One save loaded as both kinds.** A hosted game was saved on turn 6 with `SaveTypes.SINGLE_PLAYER`. It loaded with `INTERNET` defaults and `SERVER_TYPE_STEAM`, then with single-player defaults and `SERVER_TYPE_NONE`.
-- **The game was the same both times.** The turn, the units, the three human seats, the active turn, and [the turn style](turn-style-data.md#the-setting) matched. In the local game, the core mod made the seats human again.
+- **The game was the same both times.** The turn, the units, the three human seats, the active turn, and [the turn style](turns/turn-style-data.md#the-setting) matched. In the local game, the core mod made the seats human again.
 - **The local game went on.** Agent 2 ended its turn, and turn 7 began with all three seats human.
 
 ### What didn't work

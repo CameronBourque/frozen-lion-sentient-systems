@@ -48,7 +48,7 @@ It found that agents in human seats keep their seats late in a game, and that en
 
 Where the results live:
 
-- The times, and what can hold a round, are in [findings/tuner/late-turn-ends.md](../../../findings/tuner/late-turn-ends.md).
+- The times, and what can hold a round, are in [findings/tuner/turns/late-turn-ends.md](../../../findings/tuner/turns/late-turn-ends.md).
 - How to turn a single-player save into one with human seats is in [findings/tuner/human-seat-saves.md](../../../findings/tuner/human-seat-saves.md#from-a-single-player-save).
 - The script that ends the agents' turns is in [findings/tuner/human-seats.md](../../../findings/tuner/human-seats.md#method), and the stall risk is in [risks.md](../../../risks.md).
 
@@ -134,5 +134,5 @@ It found that an agent can play its turn while you play yours, and that the roun
 Where the results live:
 
 - The state, the visibility, and the events are in [findings/tuner/agent-reads.md](../../../findings/tuner/agent-reads.md).
-- The order of the turn ends is in [findings/tuner/early-turn-end.md](../../../findings/tuner/early-turn-end.md).
+- The order of the turn ends is in [findings/tuner/turns/early-turn-end.md](../../../findings/tuner/turns/early-turn-end.md).
 - The `continents` fix is in [tech-debt/continents-per-player.md](../../../tech-debt/continents-per-player.md).

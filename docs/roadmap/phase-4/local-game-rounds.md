@@ -15,6 +15,6 @@ No round stops, crashes, or loses a seat, and each agent plays each turn once.
 
 ## Record
 
-- [findings/tuner/turn-style-data.md](../../findings/tuner/turn-style-data.md#questions): the World Congress, and the two mods.
+- [findings/tuner/turns/turn-style-data.md](../../findings/tuner/turns/turn-style-data.md#questions): the World Congress, and the two mods.
 - [findings/tuner/local-screen.md](../../findings/tuner/local-screen.md): what your screen shows.
 - [risks.md](../../risks.md): the local game's risk.

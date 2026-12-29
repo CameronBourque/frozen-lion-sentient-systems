@@ -59,7 +59,7 @@ local function IsEnding(playerID)
 	return IsPlaying(playerID) and SentientSystems_IsTurnDone(playerID)
 end
 
--- Only the local player's begins again: docs/findings/tuner/early-turn-end.md
+-- Only this turn begins again: docs/findings/tuner/turns/early-turn-end.md
 local function IsYou(playerID)
 	if playerID ~= (yourID or Game.GetLocalPlayer()) then
 		return false

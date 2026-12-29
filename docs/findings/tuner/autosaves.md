@@ -48,7 +48,7 @@ Confirmed on Windows with Civ VI 1.0.12.74, DirectX 11, on 2026-12-27:
 The core mod turned the game's autosave off in its own games and back on for all others, in every way out of a game that was tried:
 
 - **The off value holds the player's setting.** The mod adds 900000 to it, so 900001 means off, and 1 before. Nothing else has to be stored. A setting of 999999 is off already, and stays.
-- **A value in the game's configuration marks the mod's games.** The [turn style's setting](turn-style-data.md#the-setting) was set in them and not in an ordinary game, also after a load.
+- **A value in the game's configuration marks the mod's games.** The [turn style's setting](turns/turn-style-data.md#the-setting) was set in them and not in an ordinary game, also after a load.
 - **The core mod's UI script loads early enough.** It ran before turn 1 began, and before the first turn after a load, so no autosave went to the wrong folder.
 - **`Events.LeaveGameComplete` puts it back when the player loads another save.** It ran inside `Network.LeaveGame()`, which the game's load screen calls first.
 - **`Events.ExitToMainMenu` and `Events.UserConfirmedClose` put it back on the other two ways out.** Both ran before the game wrote `UserOptions.txt`.
@@ -66,7 +66,7 @@ The agent players mod has the switch as built. In a hosted game from its lobby, 
 ## Method
 
 1. Copy the `auto` folders of `Saves` first, because a new game drops files from them.
-2. Start a game with three human seats, as [turn-style-data.md](turn-style-data.md#method) says.
+2. Start a game with three human seats, as [turn-style-data.md](turns/turn-style-data.md#method) says.
 3. In `SentientSystemsCore_UI`, save when player 0's turn starts:
 
 	```lua

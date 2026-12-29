@@ -2,7 +2,7 @@
 
 include("Civ6Common")
 
--- An expansion replaces the panel too: docs/findings/tuner/early-turn-end.md
+-- Expansions replace it too: docs/findings/tuner/turns/reopened-turns.md
 if IsExpansion2Active() then
 	include("ActionPanel_Expansion2")
 elseif IsExpansion1Active() then

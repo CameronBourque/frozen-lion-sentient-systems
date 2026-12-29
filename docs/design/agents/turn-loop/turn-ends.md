@@ -24,7 +24,7 @@ The rules cover every [turn style](../slot-type/game-modes.md#turn-styles). One 
 
 ## A turn that begins again
 
-An order can make a turn that is over [begin again](../../../findings/tuner/early-turn-end.md#orders-after-the-end), and the round then waits for that player. `SentientSystems_EndTurnAgain(playerID, isFirstTime)` runs on `Events.PlayerTurnActivated`, which passes `isFirstTime` as false for such a turn. What the mod does depends on whose turn it is:
+An order can make a turn that is over [begin again](../../../findings/tuner/turns/early-turn-end.md#orders-after-the-end), and the round then waits for that player. `SentientSystems_EndTurnAgain(playerID, isFirstTime)` runs on `Events.PlayerTurnActivated`, which passes `isFirstTime` as false for such a turn. What the mod does depends on whose turn it is:
 
 - **The agent in the seat.** It sends a second end turn at once.
 - **An agent whose seat it has left.** It sends nothing. That agent is done and active once more, so the rules above switch to it again.
@@ -66,13 +66,13 @@ It leaves a defeated player's seat alone.
 | Decision | Reason |
 | --- | --- |
 | The next switch comes from the game's state, not from a list made when you end your turn | A list is wrong once a turn begins after it was made, begins again, or ends by a defeat |
-| One handler runs on each batch of game events, not one for each kind of event | In two tests, [the event for a turn's end never came](../../../findings/tuner/turn-styles.md#results), and the round stopped. Any later batch now moves the round on |
+| One handler runs on each batch of game events, not one for each kind of event | In two tests, [the event for a turn's end never came](../../../findings/tuner/turns/turn-styles.md#results), and the round stopped. Any later batch now moves the round on |
 | A second end turn goes out only on `Events.PlayerTurnActivated`, not after a wait | A second end turn in the same turn [can skip a turn](../../../findings/actions/end-turn.md#ending-the-turn) |
 | The mod asks whether an agent acted since your end turn, not how long ago | Requests reach the game in the order they were sent, so an earlier action can't begin your turn again. A time limit would end a turn that you cancelled, or miss a slow order |
 | Your turn is ended again only after an agent's action, not each time you didn't cancel | The game begins your turn again for a unit that needs orders. That unit would stop each end turn, and the mod would end your turn without end |
 | The mod looks at your units for a move that stopped short, not only at whether an agent acted | An agent can act in the 0.2 s before the game begins your turn again for the unit. The mod would end your turn, and the unit would stand still with no word to you |
-| The mod replaces the turn panel's script | Only the panel's request [tells your cancel from an agent's order](../../../findings/tuner/early-turn-end.md#your-cancel-and-an-agents-order). Another mod that replaces the same script may not work beside it |
+| The mod replaces the turn panel's script | Only the panel's request [tells your cancel from an agent's order](../../../findings/tuner/turns/reopened-turns.md#your-cancel-and-an-agents-order). Another mod that replaces the same script may not work beside it |
 | An agent is done with a round, not with a game turn | By turn number alone, the mod ended every turn of a session before anyone could vote, yours too |
-| Your seat comes back while an agent still plays | You see your own screen while you wait. Late in a game, the extra switch costs [a pause of some seconds](../../../findings/tuner/late-turn-ends.md#what-we-know-now) |
+| Your seat comes back while an agent still plays | You see your own screen while you wait. Late in a game, the extra switch costs [a pause of some seconds](../../../findings/tuner/turns/late-turn-ends.md#what-we-know-now) |
 | The gameplay script has a table of its own, not core's shared one | Core makes its table again each time its UI script loads, which would erase the function |
 | A switch sets back every marked seat, not only the one it leaves | A seat that was lost in an earlier switch comes back too |
