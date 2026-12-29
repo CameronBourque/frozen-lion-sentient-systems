@@ -1,13 +1,12 @@
 # Held requests after a switch
 
-Status: confirmed. In a running game with Gathering Storm, an agent's held requests went out after a switch to it. A held concert right after a held peace was refused, because the peace's session was still open.
+Status: confirmed. In a running game with Gathering Storm, an agent's held requests went out after a switch to it. A held concert right after a held peace was refused by core's own check for an open session, not by the game.
 
-What happens when the agent players mod sends an agent's [held requests](../../design/architecture.md#held-requests), and how long to wait between two of them.
+What happens when the agent players mod sends an agent's [held requests](../../design/architecture.md#held-requests), and which of them block each other.
 
 ## Questions
 
-1. Does a request sent one batch after a peace offer to an AI pass its check? The AI answers in the same session. Only an end turn, which has no checks, was sent after one.
-2. Does an AI still answer a peace offer when the end turn follows one batch later? AI 5 stayed at war, and its answer wasn't read.
+None open.
 
 ## What we know now
 
@@ -17,6 +16,12 @@ Players 0, 1, and 2 were human, and you were player 0. Confirmed on Windows, 202
 - **A war doesn't wait.** `SentientSystems_DeclareWar` began player 1's war on AI 7 at once.
 - **A send before the switch is safe.** Core held both requests again, and they went out after the switch.
 - **A peace blocks the next request in the same call.** Its session was still open, so the concert's check failed with "has a leader screen open with you". The mod had emptied its list, so the concert was lost. A second peace offer failed the same way. The end turn has no checks, and went out.
+- **Only core's check refuses it.** `SentientSystems_GetOpenSessionFailure` counts a session that the agent opened itself. With a check that skipped those, two peace offers, a concert, and an end turn all took effect from one call. So did three peace offers and an end turn.
+- **`FromPlayer` tells whose session it is.** `DiplomacyManager.GetSessionInfo` gave the agent's own ID for each peace offer it had sent.
+- **An AI answers before the turn ends.** AI 5's `AI_REFUSE_DEAL` came 0.3 s after the call that sent the offer, two more offers, and the end turn. The turn ended 0.2 s later.
+- **A deal always opens a session.** `DealManager.SendWorkingDeal` opened one without `DiplomacyManager.RequestSession`. With an AI, it closed by itself after the answer. With another human seat, it stayed open until `CloseSession`.
+- **A negotiated peace works the same way.** Peace with 50 gold from player 1, sent with no `RequestSession`, was enacted with AI 4 within 0.1 s. Three other deals went out in the same call.
+- **No session request still needs the switch.** Sent while you were the local player, such deals were enacted for no one.
 - **The session is gone at the next batch.** After a peace offer to you, `FindOpenSessionID` returned nil at the first `Events.GameCoreEventPublishComplete`, 0.07 s later.
 - **One request per batch works.** Player 2's peace offers to you, to player 1, and to AI 5 all passed their checks, and its end turn followed. The offers to you and to player 1 were pending afterwards.
 - **A held concert plays.** With no peace before it, the band played on the wonder after the switch, for 750 tourism.
@@ -29,9 +34,11 @@ Players 0, 1, and 2 were human, and you were player 0. Confirmed on Windows, 202
 2. In `GameCore_Tuner`, create a rock band with `UnitManager.InitUnit`, and put it on another player's wonder with `UnitManager.PlaceUnit` and `UnitManager.RestoreMovement`. Name it with `UnitCommandTypes.NAME_UNIT`. Wait 1 s, since the check reads the old tile in the same call.
 3. With player 0 as the local player, call `SentientSystems_DeclareWar`, `SentientSystems_ProposePeace`, `SentientSystems_UnitAction` with `concert`, and `SentientSystems_EndTurn` for player 1. Then call `SentientSystems_SendHeldRequests(1)`.
 4. End player 0's turn. Close any session that waits for the agent, since it blocks the same checks. Switch with the one-call switch in [human-seats.md](../tuner/human-seats.md#method), and call `SentientSystems_SendHeldRequests(1)` again.
-5. For the wait, propose peace as the local player, and log `DiplomacyManager.FindOpenSessionID` at each `Events.GameCoreEventPublishComplete`. Then send a list of held requests one per event.
-6. For the vote, load a save with a session up. Call `SentientSystems_VoteInCongress` for each agent, then for player 0, and send each agent's end turn after a switch.
-7. For the installed mod, host a new game with `SENTIENT_SYSTEMS_AGENT` set for two seats, and end turn 1 the same way.
+5. For the check, replace `SentientSystems_GetOpenSessionFailure` with one that skips a session whose `FromPlayer` is the player, and send a list with two peace offers before a concert.
+6. For a deal with no session request, build it as [between-held-back-players.md](diplomacy/between-held-back-players.md#method) does, and leave out `RequestSession`. Read `FindOpenSessionID` in the same call.
+7. For the wait, propose peace as the local player, and log `DiplomacyManager.FindOpenSessionID` at each `Events.GameCoreEventPublishComplete`. Then send a list of held requests one per event.
+8. For the vote, load a save with a session up. Call `SentientSystems_VoteInCongress` for each agent, then for player 0, and send each agent's end turn after a switch.
+9. For the installed mod, host a new game with `SENTIENT_SYSTEMS_AGENT` set for two seats, and end turn 1 the same way.
 
 ## Results
 
@@ -40,5 +47,7 @@ Players 0, 1, and 2 were human, and you were player 0. Confirmed on Windows, 202
 | All in one call | Peace to AI 4, concert, end turn | Peace made, concert refused, turn ended |
 | One per batch | Concert, end turn | Concert played, turn ended |
 | One per batch | Peace to you, to player 1, and to AI 5, then end turn | All sent, turn ended |
+| All in one call, with the narrower check | Peace to player 2 and to you, concert, end turn | All sent, concert played, turn ended |
+| All in one call, with the narrower check | Peace to AI 5, to you, and to player 1, then end turn | AI 5 refused, the others went out, turn ended |
 
 Date checked: running game on Windows on 2026-12-29.
