@@ -30,7 +30,14 @@ local function FinishPendingLoad()
 	local file = SentientSystems_TakePendingLoad()
 
 	if file then
+		-- Without it, the agents' seats load as computer players.
+		GameConfiguration.SetToDefaults(GameModeTypes.INTERNET)
 		LoadSavedGame(file)
+
+		-- The lobby would take the setup for its own, and skip its changes.
+		if not launching then
+			GameConfiguration.SetToDefaults()
+		end
 	end
 end
 

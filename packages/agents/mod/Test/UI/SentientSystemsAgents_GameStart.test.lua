@@ -53,6 +53,12 @@ before_each(function()
 	handlers = {}
 	cache = {}
 	env = Game.new()
+	env.GameModeTypes = { INTERNET = "internet" }
+	env.GameConfiguration = {
+		SetToDefaults = function(mode)
+			calls[#calls + 1] = { "SetToDefaults", mode }
+		end,
+	}
 	env.ServerType = { SERVER_TYPE_STEAM = "steam" }
 	env.Network = {
 		IsInSession = function()
@@ -176,15 +182,15 @@ describe("a game start", function()
 			env.LuaEvents.UpdateFiraxisLiveState()
 			Configure(true)
 
-			assert.same({ { "LoadGame", file, "steam" }, { "LaunchGame" } }, calls)
+			assert.same({ { "SetToDefaults", "internet" }, { "LoadGame", file, "steam" }, { "LaunchGame" } }, calls)
 		end)
 
-		it("loads only once, also when the load is refused", function()
+		it("loads only once, and puts the menu's setup back when the load is refused", function()
 			refused = true
 			env.LuaEvents.UpdateFiraxisLiveState()
 			env.LuaEvents.UpdateFiraxisLiveState()
 
-			assert.same({ { "LoadGame", file, "steam" }, { "LeaveGame" } }, calls)
+			assert.same({ { "SetToDefaults", "internet" }, { "LoadGame", file, "steam" }, { "LeaveGame" }, { "SetToDefaults" } }, calls)
 		end)
 	end)
 

@@ -24,7 +24,7 @@ Confirmed on Windows, 2026-12-29, unless a line says otherwise:
 - **A table survives the exit.** `DebugHotloadCache` is a state of the game's own that [stays through an exit](state-list.md#state-list-over-a-session). A save's table, stored there with `LuaEvents.GameDebug_AddValue` in game, was whole when the `Test` state read it at the main menu.
 - **The main menu can load it.** With `INTERNET` defaults, `Network.LoadGame` opened a session, and a [launch handler](front-end/own-lobby.md#loading-a-save) started the game.
 - **The mod can load it as the menu opens, with no wait.** A handler for `LuaEvents.UpdateFiraxisLiveState` loaded it. The menu fires that event right after it [resets the game's setup](front-end/joining-screen.md#what-we-know-now). `GAME_READY` came 18 s after the click in the load screen.
-- **The load needs no game mode first.** It worked with the single-player setup that the menu's reset leaves.
+- **The load needs the online game mode first.** Without `SetToDefaults(GameModeTypes.INTERNET)`, the save loaded as a hosted game, but both agents' seats were computer players, in two of two loads. The marks were still there. With the call, a quicksave and an autosave kept all three human seats.
 - **The game is as saved.** A quicksave and an autosave each loaded with the map, the three human seats, the marks, and the turn style of the save. The quicksave was from another game than the one that was running.
 - **The autosave played on.** The next round ended, turn 2 began for both agents, and the mod autosaved it.
 - **The autosave setting follows.** It was 1 at the main menu, and 900001 in the loaded game, as [the switch](../tuner/autosaves.md#a-switch-for-the-mods-games-only) sets it.
@@ -36,10 +36,12 @@ Confirmed on Windows, 2026-12-29, unless a line says otherwise:
 - **No session opens.** `Network.IsInSession()` was false right after `Network.LoadGame` with a path that doesn't exist, and the main menu stayed up.
 - **The engine keeps the file for the next game.** The next hosted game stayed on the joining screen for more than 20 s, and didn't launch. `net_connection_debug.log` had `Multiplayer Load Game Failed` with the old file's name.
 - **`Network.LeaveGame()` clears it.** With that call right after the refused load, the next hosted game started as usual.
-- **Set no game mode before the load.** `SetToDefaults(GameModeTypes.INTERNET)` stays after a refused load. The lobby then took the setup for its own, and the next game had `PRIVATE_GAME` false.
+- **The game mode stays after a refused load.** The lobby then took the setup for its own, and the next game had `PRIVATE_GAME` false. With `SetToDefaults()` after the refused load, the next game was private.
 
 ### The pause menu
 
+- **A script finds the menu only once the game has loaded.** While a context from `AddUserInterfaces` loads, `LookUpControl` returns nil for the stack. `LuaEvents.InGameTopOptionsMenu_Show` works. The menu fires it each time it shows, right before it sets its buttons and sizes the stack.
+- **A button of the mod's own works there.** Built from an instance and moved with `AddChildAtIndex`, it had the size of the menu's own buttons, and it was there again after a load.
 - **A UI script of the mod's can reach the buttons.** In `SentientSystemsAgents_UI`, `ContextPtr:LookUpControl("/InGame/TopOptionsMenu/MainStack")` returned the stack. Counted from 0, **Load Game** is child 5, after **Save Game**.
 - **The game offers a load in single player only.** Its **Load Game** is hidden when `GameConfiguration.IsAnyMultiplayer()` is true, which includes hotseat. In single player, it's on during your turn, with no check for a connection. From game files.
 - **The game hides its own button again.** `SetupButtons` hides **Load Game** in every multiplayer game. It runs each time the menu shows, and when a turn begins or ends with the menu open. From game files.
@@ -86,7 +88,8 @@ Confirmed on Windows, 2026-12-29, unless a line says otherwise:
 | Quicksave | Main menu, handed over | No | Turn 1, seats, marks, and turn style as saved |
 | Autosave | Main menu, handed over | No | Turn 1, seats, marks, and turn style as saved, then turn 2 |
 | Quicksave | Main menu, handed over by the mod's scripts | Yes, by the load screen | Turn 1, city, seats, and marks as saved |
-| No such file | Main menu, handed over by the mod's scripts | No | Main menu, and the next game starts |
+| Quicksave and autosave | Main menu, from the mod's button | Yes, by the load screen | Turn 1, seats and marks as saved |
+| No such file | Main menu, handed over by the mod's scripts | No | Main menu, and the next game starts, private |
 
 The main menu's states answered about 3 s after the exit. `GAME_READY` came about 15 s after each load from there.
 
