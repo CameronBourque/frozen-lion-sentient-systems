@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.12.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/agents-v0.11.0...agents-v0.12.0) (2026-12-29)
+
+
+### Features
+
+* keep your turn ended while agents act ([9bfb058](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/9bfb058025a4619285a38245e48162c2e1f9bc56))
+
+
+### Bug Fixes
+
+* **agents:** keep your turn open when a move stops short ([9bfb058](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/9bfb058025a4619285a38245e48162c2e1f9bc56))
+* **core:** never play your seat for an MCP client ([9bfb058](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/9bfb058025a4619285a38245e48162c2e1f9bc56))
+
 ## [0.11.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/agents-v0.10.0...agents-v0.11.0) (2026-12-29)
 
 
