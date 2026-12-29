@@ -32,6 +32,7 @@ Confirmed on Windows, 2026-12-29, unless a line says otherwise:
 ### The pause menu
 
 - **A UI script of the mod's can reach the buttons.** In `SentientSystemsAgents_UI`, `ContextPtr:LookUpControl("/InGame/TopOptionsMenu/MainStack")` returned the stack. Counted from 0, **Load Game** is child 5, after **Save Game**.
+- **The game offers a load in single player only.** Its **Load Game** is hidden when `GameConfiguration.IsAnyMultiplayer()` is true, which includes hotseat. In single player, it's on during your turn, with no check for a connection. From game files.
 - **The game hides its own button again.** `SetupButtons` hides **Load Game** in every multiplayer game. It runs each time the menu shows, and when a turn begins or ends with the menu open. From game files.
 - **The expansions replace the menu's script.** So do the Civ Royale and Pirates scenarios. From game files.
 - **Save Game stays on in a hosted game.** `CanLocalPlayerSaveGame` checks for your turn only when the game isn't a network game. From game files.

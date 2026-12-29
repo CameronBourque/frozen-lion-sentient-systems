@@ -108,7 +108,7 @@ These steps depend on others:
 - Choosing the game mode needs every test before it, and planning the build steps needs the game mode. Every build step after them follows their choices.
 - The steps from the tools for a second mod to the player list go in order, because each one needs the one before it.
 - The game settings in the lobby need the hosted game. No other step needs them, so they can run beside any later step.
-- The turn styles and the saves in the lobby need the **Agent** option, because both depend on which seats are people. The autosaves need the saves in the lobby, and the load in the pause menu needs both. No later step needs that load, so it can run beside them.
+- The turn styles and the saves in the lobby need the **Agent** option, because both depend on which seats are people. The autosaves need the saves in the lobby, and the load in the pause menu needs both. The local game needs that load, and no step before it does.
 - The single-player agent needs only the player list. The held requests and the agent orders come after it, because both depend on which seats are agents.
 - The held requests need the player list, and the agents' turn ends need the held requests and the turn styles. The agent orders and two agents in one game follow in that order.
 - The agent visibility needs only the player list, so it can run beside the steps before it.
