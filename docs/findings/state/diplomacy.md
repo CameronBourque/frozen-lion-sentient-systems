@@ -43,6 +43,8 @@ The calls the diplomacy status and the proposals use, as the Intel Report in `Di
 
   `GetAllianceType` is -1 without an alliance. At level 3 the screen shows MAX. An alliance made with the tuner gave `ALLIANCE_RESEARCH`, 1.25 points per turn, and 20 turns until it expires. Confirmed in files and on Windows on 2026-10-29.
 
+- **Wars.** The kinds of war come from [the check of each kind](../actions/diplomacy/kinds-of-war.md#the-rules).
+
 ### Deal screen
 
 `DiplomacyDealView.lua`, and the Gathering Storm copy in `DLC/Expansion2/UI/Replacements`, draw the deal.

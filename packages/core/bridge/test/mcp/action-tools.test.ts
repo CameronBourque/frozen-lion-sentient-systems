@@ -403,16 +403,18 @@ describe("the World Congress tools", () => {
 });
 
 describe("the diplomacy tools", () => {
-	test("respond_to_deal, respond_to_session, and declare_war send their calls", async () => {
+	test("respond_to_deal, respond_to_session, declare_war, and denounce send their calls", async () => {
 		answerStash(game, {
 			"SentientSystems_RespondToDeal(3, 5, true)": OK,
 			"SentientSystems_RespondToSession(3, 5, \"CHOICE_POSITIVE\")": OK,
-			"SentientSystems_DeclareWar(3, 5)": OK,
+			"SentientSystems_DeclareWar(3, 5, \"FORMAL_WAR\")": OK,
+			"SentientSystems_Denounce(3, 5)": OK,
 		});
 
 		expect(await callTool(mcp, "respond_to_deal", { reason: REASON, player: 5, accept: true })).toEqual(DONE);
 		expect(await callTool(mcp, "respond_to_session", { reason: REASON, player: 5, option: "CHOICE_POSITIVE" })).toEqual(DONE);
-		expect(await callTool(mcp, "declare_war", { reason: REASON, player: 5 })).toEqual(DONE);
+		expect(await callTool(mcp, "declare_war", { reason: REASON, player: 5, type: "FORMAL_WAR" })).toEqual(DONE);
+		expect(await callTool(mcp, "denounce", { reason: REASON, player: 5 })).toEqual(DONE);
 	});
 
 	test("propose_peace proposes, then returns ok once the war has ended", async () => {

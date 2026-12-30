@@ -73,6 +73,22 @@ return function(env, world, ctx)
 		end
 	end
 
+	env.WarTypes = { NO_WAR = -1, SURPRISE_WAR = 1133958949, FORMAL_WAR = 1941490022, HOLY_WAR = 166064814 }
+
+	-- wars maps each kind that a player can declare to its grievances.
+	for _, data in pairs(world.players or {}) do
+		for _, with in pairs(data.diplomacy or {}) do
+			for name in pairs(with.wars or {}) do
+				env.WarTypes[name] = name
+			end
+		end
+	end
+
+	if world.expansion2 then
+		env.GlobalParameters.GRIEVANCES_SUZERAIN_CITY_STATE_DOW = 100
+		env.GlobalParameters.GRIEVANCES_HAVE_ENVOYS_CITY_STATE_DOW = 50
+	end
+
 	-- What a player has with another player.
 	local function With(data, otherID)
 		return (data.diplomacy or {})[otherID] or {}
@@ -125,6 +141,17 @@ return function(env, world, ctx)
 
 			function diplomacy.IsDiplomaticActionValid(_, action, otherID)
 				local check = CHECKS[action]
+				local war = action:match("^DIPLOACTION_DECLARE_(.+)$")
+
+				if check == nil and war ~= nil then
+					local reasons = (With(data, otherID).invalid or {})[action]
+
+					if reasons == nil then
+						reasons = { "LOC_NO_DENOUNCEMENT" }
+					end
+
+					return (With(data, otherID).wars or {})[war] ~= nil, { FailureReasons = reasons or nil }
+				end
 
 				if check == nil then
 					return IsOtherActionValid(action, otherID)
@@ -161,6 +188,16 @@ return function(env, world, ctx)
 			if world.expansion2 then
 				function diplomacy.GetGrievancesAgainst(_, otherID)
 					return (With(data, otherID).grievances or {}).balance or 0
+				end
+
+				function diplomacy.ComputeDOWWarmongerPoints(_, otherID, warType)
+					for name, grievances in pairs(With(data, otherID).wars or {}) do
+						if env.WarTypes[name] == warType then
+							return grievances
+						end
+					end
+
+					return 150
 				end
 			end
 

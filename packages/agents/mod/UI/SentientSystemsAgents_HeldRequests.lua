@@ -1,4 +1,4 @@
--- Held requests: docs/design/architecture.md#held-requests
+-- Held requests: docs/design/architecture/held-requests.md
 
 -- By player ID, each in the order they came.
 local heldRequests = {}
@@ -40,14 +40,6 @@ function SentientSystems_IsTurnDone(playerID)
 	return doneRounds[playerID] == SentientSystems_GetRound()
 end
 
-local function SendRequest(name, playerID, ...)
-	local reason = ExposedMembers.SentientSystems.sendHeldRequest(name, playerID, ...)
-
-	if reason ~= nil then
-		print("Player " .. playerID .. "'s held " .. name .. " didn't go out: " .. reason)
-	end
-end
-
 function SentientSystems_SendHeldRequests(playerID)
 	local requests = heldRequests[playerID] or {}
 
@@ -55,10 +47,14 @@ function SentientSystems_SendHeldRequests(playerID)
 	heldRequests[playerID] = nil
 
 	for _, request in ipairs(requests) do
-		SendRequest(request.name, playerID, unpack(request.arguments))
+		ExposedMembers.SentientSystems.sendHeldRequest(request.name, playerID, unpack(request.arguments))
 	end
 end
 
 function SentientSystems_SendEndTurn(playerID)
-	SendRequest("EndTurn", playerID)
+	local reason = ExposedMembers.SentientSystems.sendHeldRequest("EndTurn", playerID)
+
+	if reason ~= nil then
+		print("Player " .. playerID .. "'s held end turn didn't go out: " .. reason)
+	end
 end

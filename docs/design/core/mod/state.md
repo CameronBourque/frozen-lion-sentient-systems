@@ -23,10 +23,10 @@ The view holds what a player sees on these screens, grouped by screen. The list 
 - **The Resources tab of Reports.** Strategic and luxury resources, and, with Gathering Storm, strategic stockpiles.
 - **The Era Progress panel.** The era, era score, current age, the thresholds for the next age, turns until the next era, and the active effects.
 - **The Great People screen.** Each candidate's era and effect, each met player's recruit progress, points per turn, and the gold and faith patronage costs.
-- **The City-States screen.** Envoy tokens, the bonuses of each kind of city-state, and each city-state's envoys, suzerain, suzerain bonus, resources, quests, and the players with envoys there.
+- **The City-States screen.** Envoy tokens, the bonuses of each kind of city-state, and each city-state's envoys, suzerain, suzerain bonus, resources, quests, war status, and the players with envoys there.
 - **The Governors panel.** The appointed governors, their cities, and their promotions.
 - **The Religion screen.** The pantheon, the religion, and its followers.
-- **The diplomacy screens.** War or peace with each met player, proposed deals, relationships, grievances, and agendas.
+- **The diplomacy screens.** War or peace with each met player, possible wars, denouncements, proposed deals, relationships, grievances, and agendas.
 
   The leader screens that offer an agent player only a goodbye, such as a comment, are closed by the core mod as they arrive. What the leader said stays with that player until the end of the next turn. It is lost when the game loads.
 
@@ -61,7 +61,7 @@ A feature that isn't in the ruleset, such as loyalty without the Rise and Fall e
 
 The events come from `Scripts/SentientSystemsCore_Events.lua`, which the UI script fills from `Events.UnitCaptured`, `Events.PostTourismBomb`, and `Events.GoodyHutReward`. It keeps them for a person too, so an agent that takes your seat reads what happened last turn.
 
-A village reward names its kind, not its amount, as [village-rewards.md](../../../findings/state/village-rewards.md) explains. The move actions add the moves they cancel, as [units.md](actions/units.md#moves) says.
+A village reward names its kind, not its amount, as [village-rewards.md](../../../findings/state/village-rewards.md) explains. The move actions add the moves they cancel, as [units.md](actions/units.md#moves) says. Core adds each [held request](../../architecture/held-requests.md) that failed.
 
 Each section of the view has its own file in `Scripts/State/`, such as `SentientSystemsCore_StateCities.lua`, which defines one global, such as `SentientSystems_GetCityStates(player)`. The state file loads each one and puts the sections together.
 

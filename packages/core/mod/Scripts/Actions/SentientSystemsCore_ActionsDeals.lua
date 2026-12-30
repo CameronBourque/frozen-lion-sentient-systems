@@ -1,8 +1,11 @@
--- Deals, sessions, and war: docs/design/core/mod/actions/deals.md
+-- Deals, sessions, and wars: docs/design/core/mod/actions/deals.md
 
 SentientSystems_Include("SentientSystemsCore_Game")
 SentientSystems_Include("SentientSystemsCore_StateProposals")
 SentientSystems_Include("SentientSystemsCore_StateSessions")
+SentientSystems_Include("SentientSystemsCore_DiplomacyRefusals")
+
+local CITY_STATE_WAR = "SURPRISE_WAR"
 
 -- As OnProposeOrAcceptDeal in DiplomacyDealView.lua, from its copy.
 local function AcceptDeal(playerID, otherPlayerID, deal)
@@ -211,18 +214,24 @@ local function GetActionFailure(diplomacy, actionType, otherPlayerID, fallback)
 end
 
 -- The game's check gives no reason for a player already at war.
-local function GetWarFailure(diplomacy, otherPlayerID)
-	if not diplomacy:HasMet(otherPlayerID) then
+local function GetWarFailure(playerID, otherPlayerID, warName)
+	if SentientSystems_GetWarAction(warName) == nil then
+		return warName .. " isn't a kind of war. Use " .. table.concat(SentientSystems_GetWarNames(), ", ") .. "."
+	end
+
+	if not Players[playerID]:GetDiplomacy():HasMet(otherPlayerID) then
 		return "You haven't met player " .. otherPlayerID .. "."
 	end
 
-	if diplomacy:IsAtWarWith(otherPlayerID) then
+	if ExposedMembers.SentientSystems.isAtWar(playerID, otherPlayerID) then
 		return "You are already at war with player " .. otherPlayerID .. "."
 	end
 
-	local fallback = "The game doesn't allow a war with player " .. otherPlayerID .. " now."
+	if IsCityState(otherPlayerID) and warName ~= CITY_STATE_WAR then
+		return "Player " .. otherPlayerID .. " is a city-state, which takes only a " .. CITY_STATE_WAR .. "."
+	end
 
-	return GetActionFailure(diplomacy, "DIPLOACTION_DECLARE_SURPRISE_WAR", otherPlayerID, fallback)
+	return SentientSystems_GetWarRefusal(playerID, otherPlayerID, warName)
 end
 
 local function GetPlayerPairParams(playerID, otherPlayerID)
@@ -231,25 +240,71 @@ local function GetPlayerPairParams(playerID, otherPlayerID)
 	return { [P.PARAM_PLAYER_ONE] = playerID, [P.PARAM_PLAYER_TWO] = otherPlayerID }
 end
 
--- The popup's session needs the local seat, and this call doesn't.
-local function DeclareWar(playerID, otherPlayerID)
-	local player = SentientSystems_GetPlayer(playerID)
-
+-- The gameplay call takes a kind of war, and needs no local seat.
+local function DeclareWar(playerID, otherPlayerID, warName)
+	SentientSystems_GetPlayer(playerID)
 	SentientSystems_GetPlayer(otherPlayerID)
 
-	local failure = GetWarFailure(player:GetDiplomacy(), otherPlayerID)
+	local failure = GetWarFailure(playerID, otherPlayerID, warName)
 
 	if failure ~= nil then
 		return failure
 	end
 
-	UI.RequestPlayerOperation(playerID, PlayerOperations.DIPLOMACY_DECLARE_WAR, GetPlayerPairParams(playerID, otherPlayerID))
+	ExposedMembers.SentientSystems.declareWar(playerID, otherPlayerID, WarTypes[warName])
 
 	return nil
 end
 
-function SentientSystems_DeclareWar(playerID, otherPlayerID)
-	return SentientSystems_RunAction("DeclareWar", DeclareWar, playerID, otherPlayerID)
+function SentientSystems_DeclareWar(playerID, otherPlayerID, warName)
+	return SentientSystems_RunAction("DeclareWar", DeclareWar, playerID, otherPlayerID, warName)
+end
+
+-- The game's check would allow a city-state, which no screen offers.
+local function GetDenounceFailure(playerID, otherPlayerID)
+	if not Players[playerID]:GetDiplomacy():HasMet(otherPlayerID) then
+		return "You haven't met player " .. otherPlayerID .. "."
+	end
+
+	if IsCityState(otherPlayerID) then
+		return "Player " .. otherPlayerID .. " is a city-state, which you can't denounce."
+	end
+
+	return SentientSystems_GetDenounceRefusal(playerID, otherPlayerID)
+end
+
+-- The game sends it only from or to the local player.
+local function Denounce(playerID, otherPlayerID)
+	SentientSystems_GetPlayer(playerID)
+	SentientSystems_GetPlayer(otherPlayerID)
+
+	local failure = GetDenounceFailure(playerID, otherPlayerID)
+
+	if failure ~= nil then
+		return failure
+	end
+
+	if otherPlayerID ~= Game.GetLocalPlayer() and SentientSystems_HoldRequest("Denounce", playerID, otherPlayerID) then
+		return nil, { held = true }
+	end
+
+	DiplomacyManager.SendAction(playerID, otherPlayerID, DiplomacyActionTypes.DENOUNCE, {})
+
+	local noteDenouncement = ExposedMembers.SentientSystems.noteDenouncement
+
+	if noteDenouncement ~= nil then
+		noteDenouncement(playerID, otherPlayerID)
+	end
+
+	return nil
+end
+
+SentientSystems_AddHeldAction("Denounce", Denounce, function(otherPlayerID)
+	return "denouncement of player " .. otherPlayerID
+end)
+
+function SentientSystems_Denounce(playerID, otherPlayerID)
+	return SentientSystems_RunAction("Denounce", Denounce, playerID, otherPlayerID)
 end
 
 -- The city-state screen checks CanMakePeaceWith, with no game reason.
@@ -317,7 +372,9 @@ local function ProposePeace(playerID, otherPlayerID)
 	return nil
 end
 
-SentientSystems_AddHeldAction("ProposePeace", ProposePeace)
+SentientSystems_AddHeldAction("ProposePeace", ProposePeace, function(otherPlayerID)
+	return "peace offer to player " .. otherPlayerID
+end)
 
 function SentientSystems_ProposePeace(playerID, otherPlayerID)
 	return SentientSystems_RunAction("ProposePeace", ProposePeace, playerID, otherPlayerID)

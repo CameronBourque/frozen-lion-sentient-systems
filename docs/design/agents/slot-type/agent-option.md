@@ -7,7 +7,7 @@ You set **Agent** in a [lobby of the mod's own](../../../findings/lua/front-end/
 - **Each seat but yours is a human, an agent, or an AI.** The engine's slot types are fixed enums, so **Agent** is a label over a human seat.
 - **The lobby marks each agent's seat.** `SENTIENT_SYSTEMS_AGENT` is a [player configuration value](../../../findings/lua/setup-screen/player-marks.md#what-we-know-now), written before the game starts, and it saves with the game.
 - **Each person's seat gets `SENTIENT_SYSTEMS_HUMAN`,** yours too. A local game [loses its human seats](../../../findings/tuner/local-human-seats.md#what-we-know-now) on each load, and the marks say which to set again.
-- **Core doesn't read the marks.** The agent players mod turns them into the [player list](../../architecture.md#player-list).
+- **Core doesn't read the marks.** The agent players mod turns them into the [player list](../../architecture/agent-players.md#player-list).
 
 ## Setup
 

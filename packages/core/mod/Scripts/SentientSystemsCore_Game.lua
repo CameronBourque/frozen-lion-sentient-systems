@@ -4,7 +4,7 @@ include("SentientSystemsCore_Common")
 SentientSystems_Include("SentientSystemsCore_Json")
 SentientSystems_Include("SentientSystemsCore_Sessions")
 
--- Agents that are done: docs/design/architecture.md#agents-that-are-done
+-- Done agents: docs/design/architecture/held-requests.md#agents-that-are-done
 function SentientSystems_IsAgentDone(playerID)
 	local isTurnDone = ExposedMembers.SentientSystems.isTurnDone
 

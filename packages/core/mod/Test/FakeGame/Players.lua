@@ -65,6 +65,23 @@ return function(env, world, ctx)
 	-- What the gameplay script shares, right for every player.
 	env.ExposedMembers = {
 		SentientSystems = {
+			declareWar = function(playerID, otherID, warType)
+				env.requests[#env.requests + 1] = { war = { playerID, otherID, warType } }
+			end,
+			-- newWars lists wars that the UI state doesn't see yet.
+			isAtWar = function(playerID, otherID)
+				local data = world.players[playerID]
+
+				for _, wars in ipairs({ data.atWar or {}, data.newWars or {} }) do
+					for _, enemyID in ipairs(wars) do
+						if enemyID == otherID then
+							return true
+						end
+					end
+				end
+
+				return false
+			end,
 			isRevealed = function(playerID, ...)
 				return IsIn(revealedBy[playerID], ...)
 			end,
@@ -118,6 +135,9 @@ return function(env, world, ctx)
 			end,
 			GetCivilizationLevelTypeID = function()
 				return data.minor and 1 or 0
+			end,
+			GetCivilizationTypeName = function()
+				return data.civilization or ("CIVILIZATION_" .. id)
 			end,
 			GetPlayerName = function()
 				return data.playerName or ("LOC_LEADER_" .. id .. "_NAME")

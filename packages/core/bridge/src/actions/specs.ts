@@ -3,7 +3,7 @@
 import type { ActionSpec } from "./actions.js";
 import { cityAttack, decideCity, purchase, purchaseTile, setProduction, siloStrike } from "./cities.js";
 import { proposeInCongress, voteInCongress } from "./congress.js";
-import { declareWar, proposePeace, respondToDeal, respondToSession, sendEnvoys } from "./diplomacy.js";
+import { declareWar, denounce, proposePeace, respondToDeal, respondToSession, sendEnvoys } from "./diplomacy.js";
 import { chooseDedications } from "./era.js";
 import { chooseEscapeRoute, spyMission, spyTravel } from "./espionage.js";
 import { setGovernment, setPolicies, unlockPolicies } from "./government.js";
@@ -44,6 +44,7 @@ export const ACTION_SPECS: ActionSpec[] = [
 	respondToDeal,
 	respondToSession,
 	declareWar,
+	denounce,
 	proposePeace,
 	spyMission,
 	spyTravel,

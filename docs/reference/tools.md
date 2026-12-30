@@ -494,9 +494,27 @@ The session may go on with another statement, which the next get_state lists. An
 
 ## `declare_war`
 
-Declare a surprise war on a major civilization or a city-state you have met. A refusal gives the game's reasons when it doesn't allow the war.
+Declare a war on a major civilization or a city-state you have met. get_state's diplomacy lists the kinds of war you can declare on each player now in wars, with the grievances each one costs. A city-state takes only a SURPRISE_WAR, while its canDeclareWar is there.
+
+A refusal says everything the war is missing, such as a civic, a denouncement, or the answer to a deal that waits. It also gives the kind's special condition when the game hasn't checked it yet, so compare that with your state before you denounce anyone.
 
 Moves and attacks never declare war on their own, so declare it first. The war begins at once, so you can attack in the same turn.
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `reason` | string | yes | One sentence, in your own voice, on why you take this action. The narrator panel shows it, and the log keeps it. |
+| `player` | integer | yes | The other player's id. |
+| `type` | string | yes | The kind of war, such as SURPRISE_WAR or FORMAL_WAR. |
+
+## `denounce`
+
+Denounce a major civilization you have met. It gives that player 25 grievances against you with Gathering Storm, and opens the wars that need a denouncement.
+
+Most of them open after a wait, and a PROTECTORATE_WAR or a GOLDEN_AGE_WAR at once. The length of the wait can vary, so read the turns left from turnsUntilWars in get_state's diplomacy, under denounced.
+
+When the result says it is held, it goes out at the end of the round, and the wait starts then. Your next turn's state shows it.
+
+You can't denounce a player at war with you, a friend, or an ally. When that player has denounced you, you need no denouncement of your own.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |

@@ -1,9 +1,9 @@
 local FakeGame = require("FakeGame")
 local Game = require("Game")
 
-local function DiplomacyOf(playerID, players, noRiseAndFall, gatheringStorm)
+local function DiplomacyOf(playerID, players, noRiseAndFall, gatheringStorm, noDealNotices)
 	local env = Game.new()
-	local world = { turn = 85, players = players }
+	local world = { turn = 85, players = players, noDealNotices = noDealNotices }
 
 	world.expansion2 = gatheringStorm
 	world.era = not noRiseAndFall and { type = "ERA_CLASSICAL", minEnd = 100, maxEnd = 110 } or nil
@@ -25,7 +25,7 @@ describe("SentientSystems_GetDiplomacyState", function()
 		assert.equal(
 			"[{\"access\":{\"level\":0,\"name\":\"LOC_VISIBILITY_0\"},\"agendas\":{\"hidden\":0,\"list\":[]}," .. NO_AGREEMENTS
 				.. ",\"alliance\":{\"level\":1,\"points\":0,\"pointsNeeded\":40},\"atWar\":false,\"player\":1,"
-				.. "\"relationship\":{\"reasons\":[]},\"state\":\"DIPLO_STATE_NEUTRAL\"}]",
+				.. "\"relationship\":{\"reasons\":[]},\"state\":\"DIPLO_STATE_NEUTRAL\",\"wars\":[{\"type\":\"SURPRISE_WAR\"}]}]",
 			json
 		)
 	end)
@@ -49,7 +49,60 @@ describe("SentientSystems_GetDiplomacyState", function()
 		local json = DiplomacyOf(0, { [0] = { met = { 1 } }, [1] = { human = true } })
 
 		assert.falsy(json:find("state", 1, true))
-		assert.truthy(json:find("\"player\":1}", 1, true))
+		assert.truthy(json:find("\"player\":1,\"wars\":", 1, true))
+	end)
+
+	it("lists the kinds of war the game allows, a human player too, with their grievances", function()
+		local json = DiplomacyOf(0, {
+			[0] = { met = { 1 }, diplomacy = { [1] = { wars = { FORMAL_WAR = 100, PROTECTORATE_WAR = 0 } } } },
+			[1] = { human = true, diplomacy = { [0] = { wars = { HOLY_WAR = 50 } } } },
+		}, false, true)
+
+		assert.equal(
+			"[{\"grievances\":100,\"type\":\"FORMAL_WAR\"},{\"grievances\":0,\"type\":\"PROTECTORATE_WAR\"},{\"grievances\":150,\"type\":\"SURPRISE_WAR\"}]",
+			json:match("\"wars\":(%b[])")
+		)
+	end)
+
+	it("leaves out the wars when the game allows none", function()
+		local json = DiplomacyOf(0, { [0] = { met = { 1 }, atWar = { 1 } }, [1] = {} })
+
+		assert.falsy(json:find("\"wars\"", 1, true))
+	end)
+
+	it("says who denounced whom, and the turns until the player's denouncement opens wars", function()
+		local function Denounced(ours, theirs)
+			return DiplomacyOf(0, {
+				[0] = { met = { 1 }, diplomacy = { [1] = { denounce = ours } } },
+				[1] = { human = true, diplomacy = { [0] = { denounce = theirs } } },
+			}):match("\"denounced\":(%b{})")
+		end
+
+		assert.equal("{\"mine\":true,\"turnsUntilWars\":5}", Denounced(85, nil))
+		assert.equal("{\"mine\":true,\"turnsUntilWars\":1}", Denounced(81, nil))
+		assert.equal("{\"mine\":true}", Denounced(80, nil))
+		assert.equal("{\"theirs\":true}", Denounced(nil, 85))
+		assert.equal("{\"mine\":true,\"theirs\":true}", Denounced(85, 84))
+		-- The last of the 20 turns, and the turn after it.
+		assert.equal("{\"mine\":true}", Denounced(65, nil))
+		assert.is_nil(Denounced(64, nil))
+		assert.is_nil(Denounced(nil, nil))
+	end)
+
+	it("says who has to answer a deal that waits between the two", function()
+		local function WaitsFor(receiver, noDealNotices)
+			local players = { [0] = { met = { 1 } }, [1] = {} }
+
+			players[receiver].waitingDeals = { 1 - receiver }
+
+			return DiplomacyOf(0, players, false, false, noDealNotices):match("\"dealWaitsFor\":(%d+)")
+		end
+
+		assert.equal("0", WaitsFor(0))
+		assert.equal("1", WaitsFor(1))
+		-- A local game sends no notification, so only the sender shows it.
+		assert.equal("0", WaitsFor(0, true))
+		assert.equal("1", WaitsFor(1, true))
 	end)
 
 	it("gives the access level and the government, or the turns of anarchy", function()
@@ -84,7 +137,7 @@ describe("SentientSystems_GetDiplomacyState", function()
 			[1] = { diplomacy = { [0] = { state = "DIPLO_STATE_DECLARED_FRIEND" } } },
 		})
 
-		assert.truthy(json:find("\"state\":\"DIPLO_STATE_DECLARED_FRIEND\",\"turnsLeft\":5}", 1, true))
+		assert.truthy(json:find("\"state\":\"DIPLO_STATE_DECLARED_FRIEND\",\"turnsLeft\":5,", 1, true))
 	end)
 
 	it("counts the turns of a denouncement from the later turn, with the order of the players", function()

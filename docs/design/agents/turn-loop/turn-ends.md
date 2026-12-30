@@ -8,9 +8,9 @@ The game ends the turn of the local player only, and in your own game that is yo
 
 `SentientSystems_EndAgentTurns()` in `UI/SentientSystemsAgents_TurnEnds.lua` works out the next switch from the game's state each time it runs:
 
-1. While a person's turn is active, or that of an agent that isn't [done](../../architecture.md#agents-that-are-done), it switches to no agent.
+1. While a person's turn is active, or that of an agent that isn't [done](../../architecture/held-requests.md#agents-that-are-done), it switches to no agent.
 2. Otherwise, it switches to the first active agent that is done. It remembers the local player as the seat to go back to.
-3. When the agent is the local player, the mod opens the [requests that wait for it](#waiting-requests), one at a time. Then it sends the agent's other [held requests](../../architecture.md#held-requests), and its end turn last.
+3. When the agent is the local player, the mod opens the [requests that wait for it](#waiting-requests), one at a time. Then it sends the agent's other [held requests](../../architecture/held-requests.md), and its end turn last.
 4. When the agent's turn is over or the agent is defeated, it starts again from the first rule.
 5. With no agent to switch to, it switches back to your seat.
 
@@ -28,12 +28,12 @@ An AI's request, or a deal from you or another agent, waits as a `NOTIFICATION_D
 
 It tries each request once until the game loads again, since a withdrawn deal [opens nothing and stays on the list](../../../findings/actions/diplomacy/opening-requests.md#when-nothing-waits-for-an-answer).
 
-An open request needs someone to answer it, so the mod opens one only while a run or an MCP client [claims the seat](../../architecture.md#seat-claim):
+An open request needs someone to answer it, so the mod opens one only while a run or an MCP client [claims the seat](../../architecture/agent-players.md#seat-claim):
 
 - **With no claim,** the requests stay on the list for a later turn, and the round goes on.
 - **When the claim ends while one is open,** the mod closes it with no answer, through core's [`closeSessions`](../../core/mod/actions/deals.md#close-sessions). The others stay on the list.
 
-Core adds `isSeatClaimed`, `findSessionFromOther`, and `closeSessions` to the [shared table](../../architecture.md#player-list) for this.
+Core adds `isSeatClaimed`, `findSessionFromOther`, and `closeSessions` to the [shared table](../../architecture/agent-players.md#player-list) for this.
 
 ## What starts them
 
@@ -54,7 +54,7 @@ An order can make a turn that is over [begin again](../../../findings/tuner/turn
 An agent beside you can act after you end your turn, and each of its orders can begin your turn again. The game also does so when you cancel your end turn, and when [a queued move of yours stops short](../../../findings/actions/end-turn.md#with-a-queued-move-that-stops-short). The events are the same, so the mod ends your turn again only when all of these are true:
 
 - **It began before in the same round.** The first time is a new turn or a [World Congress session](#a-world-congress-session).
-- **An agent has acted since your last end turn.** Core calls `noteAction` in the [shared table](../../architecture.md#held-requests) before each action. One action ends your turn again once at most.
+- **An agent has acted since your last end turn.** Core calls `noteAction` in the [shared table](../../architecture/held-requests.md) before each action. One action ends your turn again once at most.
 - **You didn't cancel.** A cancel counts until your turn begins again, even when an agent acts beside it.
 - **No move of yours stopped short.** The mod notes where each of your units is going when you end your turn. A unit stopped short when its queued move is gone, it isn't there, and it has moves left. Your turn then stays active, even when an agent acts at that moment.
 

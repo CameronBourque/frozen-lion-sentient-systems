@@ -36,10 +36,10 @@ function SentientSystems_GetVersion()
 	return version
 end
 
--- Off on each load: docs/design/architecture.md#seat-claim
+-- Off on each load: docs/design/architecture/agent-players.md#seat-claim
 local isSeatClaimed = false
 
--- The gameplay script made the table: docs/design/architecture.md#player-list
+-- Made by the gameplay script: docs/design/architecture/agent-players.md
 local shared = ExposedMembers.SentientSystems
 
 shared.sendHeldRequest = SentientSystems_SendHeldRequest
@@ -54,7 +54,7 @@ local function IsClaimedSeat(player)
 	return isSeatClaimed and player:GetID() == Game.GetLocalPlayer()
 end
 
--- Every agent check goes through here: docs/design/architecture.md
+-- Every agent check uses this: docs/design/architecture/agent-players.md
 local function IsAgentPlayer(player)
 	local agentPlayers = ExposedMembers.SentientSystems.agentPlayers
 
@@ -263,7 +263,7 @@ end
 
 Events.LoadGameViewStateDone.Add(SentientSystems_CatchErrors("TurnOffTechAndCivicPopups", TurnOffTechAndCivicPopups))
 
--- The bridge calls it: docs/design/architecture.md#seat-claim
+-- The bridge calls it: docs/design/architecture/agent-players.md#seat-claim
 function SentientSystems_SetSeatClaim(isClaimed)
 	local wasClaimed = isSeatClaimed
 

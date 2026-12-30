@@ -13,7 +13,7 @@ import type { Watch } from "./actions.js";
 export const TOOK_REQUEST = "The game took the request.";
 
 // It covers a held end turn too, so it names both turns.
-export const HOLDS_REQUEST = "The request is allowed, and it is held. It goes out once you and every person playing have ended your turns, so nothing has changed yet. Don't send it again.";
+export const HOLDS_REQUEST = "The request is allowed, and it is held. It goes out once you and every person playing have ended your turns, so nothing has changed yet. Don't send it again. If the game no longer allows it by then, your next turn's events say why.";
 
 export const CHANGED = z.object({
 	units: z.array(z.union([z.object({ id: z.number(), gone: z.literal(true) }), UNIT])),

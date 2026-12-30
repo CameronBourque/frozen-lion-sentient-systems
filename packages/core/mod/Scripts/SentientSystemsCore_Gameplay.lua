@@ -9,5 +9,20 @@ local function IsRevealed(playerID, ...)
 	return PlayersVisibility[playerID]:IsRevealed(...)
 end
 
--- New on each load, so no old list stays: docs/design/architecture.md
-ExposedMembers.SentientSystems = { isRevealed = IsRevealed, isVisible = IsVisible }
+-- The UI state sees a new war late, and this state at once.
+local function IsAtWar(playerID, otherID)
+	return Players[playerID]:GetDiplomacy():IsAtWarWith(otherID)
+end
+
+-- Checks no rules, and only a gameplay state has the call.
+local function DeclareWar(playerID, otherID, warType)
+	Players[playerID]:GetDiplomacy():DeclareWarOn(otherID, warType, true)
+end
+
+-- New on each load, so no list stays: docs/design/architecture/agent-players.md
+ExposedMembers.SentientSystems = {
+	declareWar = DeclareWar,
+	isAtWar = IsAtWar,
+	isRevealed = IsRevealed,
+	isVisible = IsVisible,
+}

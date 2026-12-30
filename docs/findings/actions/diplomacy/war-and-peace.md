@@ -18,7 +18,7 @@ None open.
 
 For a city-state, it sends `UI.RequestPlayerOperation` with `PlayerOperations.DIPLOMACY_DECLARE_WAR`, and `PARAM_PLAYER_ONE` and `PARAM_PLAYER_TWO` set to the two players.
 
-It tells them apart by `GetCivilizationLevelTypeID`. The formal war and the other casus belli are their own sessions, such as `DECLARE_FORMAL_WAR`. Confirmed in files.
+It tells them apart by `GetCivilizationLevelTypeID`. The formal war and the other [kinds](kinds-of-war.md) are their own sessions, such as `DECLARE_FORMAL_WAR`. Confirmed in files.
 
 - **The check.** The leader screen tests each option with `player:GetDiplomacy():IsDiplomaticActionValid(actionType, other, true)`, which returns whether it is allowed and a table whose `FailureReasons` are text keys.
 

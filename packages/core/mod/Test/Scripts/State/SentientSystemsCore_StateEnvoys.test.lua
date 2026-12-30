@@ -36,8 +36,8 @@ describe("SentientSystems_GetEnvoyState", function()
 		}
 
 		assert.equal(
-			"[{\"envoys\":2,\"influencedBy\":[{\"envoys\":3,\"player\":1},{\"envoys\":2,\"player\":0}],\"name\":\"Samarkand\",\"player\":12,\"suzerain\":1,\"suzerainNeeds\":4,\"type\":\"TRADE\"},"
-				.. "{\"envoys\":1,\"influencedBy\":[{\"envoys\":1,\"player\":0}],\"name\":\"LOC_CIVILIZATION_SCIENTIFIC_NAME\",\"player\":13,\"suzerainNeeds\":3,\"type\":\"SCIENTIFIC\"}]",
+			"[{\"canDeclareWar\":true,\"envoys\":2,\"influencedBy\":[{\"envoys\":3,\"player\":1},{\"envoys\":2,\"player\":0}],\"name\":\"Samarkand\",\"player\":12,\"suzerain\":1,\"suzerainNeeds\":4,\"type\":\"TRADE\"},"
+				.. "{\"canDeclareWar\":true,\"envoys\":1,\"influencedBy\":[{\"envoys\":1,\"player\":0}],\"name\":\"LOC_CIVILIZATION_SCIENTIFIC_NAME\",\"player\":13,\"suzerainNeeds\":3,\"type\":\"SCIENTIFIC\"}]",
 			EnvoysWith(players):match("\"cityStates\":(%b[])")
 		)
 	end)
@@ -49,6 +49,19 @@ describe("SentientSystems_GetEnvoyState", function()
 		}
 
 		assert.truthy(EnvoysWith(players):find("\"suzerain\":0,\"suzerainNeeds\":4,", 1, true))
+	end)
+
+	it("says whether the player is at war with it or can be, and the grievances with Gathering Storm", function()
+		local players = {
+			[0] = { met = { 12 }, atWar = { 12 } },
+			[12] = CityState("SAMARKAND", "LEADER_MINOR_CIV_TRADE", {}),
+		}
+		local json = EnvoysWith(players, true)
+
+		assert.truthy(json:find("\"atWar\":true,\"envoys\":0", 1, true))
+		assert.falsy(json:find("canDeclareWar", 1, true))
+		assert.truthy(json:find("\"warGrievances\":{\"suzerain\":100,\"withEnvoys\":50}", 1, true))
+		assert.falsy(EnvoysWith(players):find("warGrievances", 1, true))
 	end)
 
 	it("hides a suzerain the player hasn't met", function()
@@ -72,7 +85,7 @@ describe("SentientSystems_GetEnvoyState", function()
 		}
 
 		assert.equal(
-			"{\"cityStates\":[{\"envoys\":0,\"influencedBy\":[],\"name\":\"Samarkand\",\"player\":12,\"suzerainNeeds\":3}],"
+			"{\"cityStates\":[{\"canDeclareWar\":true,\"envoys\":0,\"influencedBy\":[],\"name\":\"Samarkand\",\"player\":12,\"suzerainNeeds\":3}],"
 				.. "\"influence\":{\"envoys\":1,\"perTurn\":0,\"points\":0,\"threshold\":50},\"tokens\":0}",
 			EnvoysWith(players)
 		)

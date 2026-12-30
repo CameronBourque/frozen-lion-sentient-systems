@@ -24,6 +24,7 @@ The game's UI Lua files ship as plain text and show which call each screen makes
 | [world-congress.md](world-congress.md) | Voting in a World Congress session, and making a proposal |
 | [dedications.md](dedications.md) | Making an era's dedications |
 | [deals.md](deals.md) | Accepting or rejecting a deal another player proposes, declaring war, and proposing peace |
+| [denounce.md](denounce.md) | Denouncing a player, when it is held, and what a refusal says |
 | [turn.md](turn.md) | Ending the turn, with the blockers as the reason |
 | [changes.md](changes.md) | The records an action changed, in its result, and the watch that waits for the game to show them |
 
@@ -35,9 +36,11 @@ The action is a named local function that takes the arguments after it. Its firs
 
 An action that worked can return a table second, and its fields go in the result beside `ok`. The [end turn action](turn.md) lists the blockers that `force` skipped that way. The bridge reads such a result with the action's own schema, which `sendAction` takes. [changes.md](changes.md) adds `changed` to an ok result.
 
-An ok result with `held: true` is a [held request](../../../architecture.md#held-requests), which hasn't gone out yet, so a peace it proposed has no answer. The bridge reads `held` from every action, and its tool [tells the agent](changes.md#tool-result).
+An ok result with `held: true` is a [held request](../../../architecture/held-requests.md), which hasn't gone out yet, so a peace it proposed has no answer. The bridge reads `held` from every action, and its tool [tells the agent](changes.md#tool-result).
 
 An action that needs the local seat calls `SentientSystems_HoldRequest(name, playerID, ...)` after its checks, just before it sends. When that returns true, the action returns `held` and sends nothing.
+
+The action also calls `SentientSystems_AddHeldAction(name, action, getLabel)`, so core can run it after the switch. `getLabel` names the request in the event that says it failed. The end turn passes none, so it has no event.
 
 `SentientSystems_AddHeldAction(name, action)` names the function that sends the request after the switch. For most it's the action itself, which checks again.
 

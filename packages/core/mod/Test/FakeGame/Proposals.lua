@@ -27,6 +27,67 @@ return function(env, world, ctx)
 		env.GameInfo.DiplomaticActions[hash] = { DiplomaticActionType = "DIPLOACTION_" .. name }
 	end
 
+	-- Any other kind waits 5 turns after a denouncement.
+	local WAITS = { SURPRISE_WAR = -1, PROTECTORATE_WAR = 0 }
+
+	local CIVICS = { HOLY_WAR = "CIVIC_DIPLOMATIC_SERVICE" }
+
+	for name in pairs(env.WarTypes) do
+		if name ~= "NO_WAR" then
+			local action = "DIPLOACTION_DECLARE_" .. name
+
+			env.GameInfo.DiplomaticActions[action] = {
+				DiplomaticActionType = action,
+				DenouncementTurnsRequired = WAITS[name] or 5,
+				InitiatorPrereqCivic = CIVICS[name],
+			}
+		end
+	end
+
+	-- waitingDeals lists the players whose deals wait for this player.
+	local function HasDealFrom(playerID, otherID)
+		for _, fromID in ipairs(((world.players or {})[playerID] or {}).waitingDeals or {}) do
+			if fromID == otherID then
+				return true
+			end
+		end
+
+		return false
+	end
+
+	-- In a local game only the sender's side shows the deal.
+	function env.DealManager.HasPendingDeal(playerID, otherID)
+		return HasDealFrom(otherID, playerID) or (not world.noDealNotices and HasDealFrom(playerID, otherID))
+	end
+
+	env.DiplomacyActionTypes = { DENOUNCE = 1284509143, MAKE_DEAL = -2065048438 }
+
+	function env.NotificationManager.GetList(playerID)
+		local list = {}
+
+		for i in ipairs(not world.noDealNotices and world.players[playerID].waitingDeals or {}) do
+			list[i] = i
+		end
+
+		return list
+	end
+
+	function env.NotificationManager.Find(playerID, notificationID)
+		local values = {
+			FromPlayer = world.players[playerID].waitingDeals[notificationID],
+			StatementType = env.DiplomacyActionTypes.MAKE_DEAL,
+		}
+
+		return {
+			GetTypeName = function()
+				return "NOTIFICATION_DIPLOMACY_SESSION"
+			end,
+			GetValue = function(_, name)
+				return values[name]
+			end,
+		}
+	end
+
 	-- The rows that the items' values name, in the tables that hold them.
 	local TABLES = {
 		RESOURCES = { "Resources", "ResourceType" },
@@ -193,6 +254,14 @@ return function(env, world, ctx)
 	local sessions, requested = {}, {}
 
 	env.DiplomacyManager = {
+		-- Drops any other: docs/findings/actions/diplomacy/denouncements.md
+		SendAction = function(playerID, otherID, action)
+			local localID = env.Game.GetLocalPlayer()
+
+			if playerID == localID or otherID == localID then
+				env.requests[#env.requests + 1] = { action = { playerID, otherID, action } }
+			end
+		end,
 		FindOpenSessionID = function(playerID, otherID)
 			local proposal = (world.players[playerID] or {}).proposals
 			proposal = (proposal or {})[otherID] or requested[otherID]

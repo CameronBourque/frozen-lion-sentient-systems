@@ -160,6 +160,61 @@ describe("a request", function()
 	end)
 end)
 
+describe("a held request that the game refuses at the switch", function()
+	local function Refused(agent, ...)
+		local env, _, world = Load(agent)
+
+		world.localPlayer = 1
+		env.SentientSystems_SendHeldRequest(...)
+
+		return env, world
+	end
+
+	it("becomes an event of its agent, with the request and the reason", function()
+		local peace = Refused({ met = { 4 } }, "ProposePeace", 1, 4)
+		local concert = Refused(nil, "UnitAction", 1, 9, "concert")
+
+		assert.same({
+			{ turn = 5, kind = "requestFailed", text = "Your held peace offer to player 4 didn't go out: You aren't at war with player 4." },
+		}, peace.SentientSystems_GetEventMessages(1))
+		assert.same({}, peace.SentientSystems_GetEventMessages(0))
+		assert.same({
+			{ turn = 5, kind = "requestFailed", text = "Your held concert order to unit 9 didn't go out: Player 1 has no unit 9." },
+		}, concert.SentientSystems_GetEventMessages(1))
+	end)
+
+	it("is in the agent's state on its next turn", function()
+		local env, world = Refused({ met = { 4 } }, "ProposePeace", 1, 4)
+
+		Game.run(env, "Scripts/State/SentientSystemsCore_State.lua")
+		world.turn = 6
+
+		assert.is_truthy(env.SentientSystems_GetState(1):find("\"kind\":\"requestFailed\"", 1, true))
+	end)
+
+	it("adds no event when it goes out, or when it is held again", function()
+		local sent = Refused(AtWar(), "ProposePeace", 1, 4)
+		local early = Load(AtWar())
+
+		early.SentientSystems_SendHeldRequest("ProposePeace", 1, 4)
+
+		assert.same({}, sent.SentientSystems_GetEventMessages(1))
+		assert.same({}, early.SentientSystems_GetEventMessages(1))
+	end)
+
+	it("adds no event for an end turn, and returns its reason", function()
+		local env, _, world = Load()
+
+		world.localPlayer = 1
+		env.UI.RequestAction = function()
+			error("no action", 0)
+		end
+
+		assert.equal("EndTurn failed: no action", env.SentientSystems_SendHeldRequest("EndTurn", 1))
+		assert.same({}, env.SentientSystems_GetEventMessages(1))
+	end)
+end)
+
 describe("a concert", function()
 	local BAND_ID = 131073
 
@@ -276,5 +331,37 @@ describe("a peace offer", function()
 		)
 		assert.same({}, peace.requests)
 		assert.same({}, open.requests)
+	end)
+end)
+
+describe("a denouncement", function()
+	it("isn't held when it is of the local player", function()
+		local env, held = Load({ met = { 0 } })
+
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_Denounce(1, 0)))
+		assert.same({}, held)
+		assert.same({ { action = { 1, 0, env.DiplomacyActionTypes.DENOUNCE } } }, env.requests)
+	end)
+
+	it("is held for any other player, and goes out after the switch", function()
+		local env, held, world = Load({ met = { 4 } })
+
+		assert.equal(HELD, env.SentientSystems_Denounce(1, 4))
+		assert.same({ { "Denounce", 1, 4 } }, held)
+		assert.same({}, env.requests)
+
+		world.localPlayer = 1
+
+		assert.is_nil(env.SentientSystems_SendHeldRequest("Denounce", 1, 4))
+		assert.same({ { action = { 1, 4, env.DiplomacyActionTypes.DENOUNCE } } }, env.requests)
+	end)
+
+	it("adds an event when the game no longer allows it", function()
+		local env, _, world = Load({ met = { 4 }, newWars = { 4 }, diplomacy = { [4] = { invalid = { DIPLOACTION_DENOUNCE = false } } } })
+
+		world.localPlayer = 1
+
+		assert.equal("You are at war with player 4.", env.SentientSystems_SendHeldRequest("Denounce", 1, 4))
+		assert.equal("Your held denouncement of player 4 didn't go out: You are at war with player 4.", env.SentientSystems_GetEventMessages(1)[1].text)
 	end)
 end)

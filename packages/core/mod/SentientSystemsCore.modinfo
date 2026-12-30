@@ -19,6 +19,7 @@
 		</AddGameplayScripts>
 		<ImportFiles id="SentientSystemsCore_SharedScripts">
 			<File>Scripts/SentientSystemsCore_Common.lua</File>
+			<File>Scripts/SentientSystemsCore_DiplomacyRefusals.lua</File>
 			<File>Scripts/SentientSystemsCore_Json.lua</File>
 			<File>Scripts/SentientSystemsCore_Text.lua</File>
 			<File>Scripts/SentientSystemsCore_Game.lua</File>
@@ -37,6 +38,7 @@
 			<File>Scripts/SentientSystemsCore_GreatWorks.lua</File>
 			<File>Scripts/SentientSystemsCore_CityFate.lua</File>
 			<File>Scripts/SentientSystemsCore_Espionage.lua</File>
+			<File>Scripts/SentientSystemsCore_Wars.lua</File>
 			<File>Scripts/SentientSystemsCore_Wmds.lua</File>
 			<File>Scripts/SentientSystemsCore_WorldCongress.lua</File>
 			<File>Scripts/SentientSystemsCore_Sessions.lua</File>
@@ -137,6 +139,7 @@
 	</InGameActions>
 	<Files>
 		<File>Scripts/SentientSystemsCore_Common.lua</File>
+		<File>Scripts/SentientSystemsCore_DiplomacyRefusals.lua</File>
 		<File>Scripts/SentientSystemsCore_Json.lua</File>
 		<File>Scripts/SentientSystemsCore_Text.lua</File>
 		<File>Scripts/SentientSystemsCore_Game.lua</File>
@@ -155,6 +158,7 @@
 		<File>Scripts/SentientSystemsCore_GreatWorks.lua</File>
 		<File>Scripts/SentientSystemsCore_CityFate.lua</File>
 		<File>Scripts/SentientSystemsCore_Espionage.lua</File>
+		<File>Scripts/SentientSystemsCore_Wars.lua</File>
 		<File>Scripts/SentientSystemsCore_Wmds.lua</File>
 		<File>Scripts/SentientSystemsCore_WorldCongress.lua</File>
 		<File>Scripts/SentientSystemsCore_Sessions.lua</File>

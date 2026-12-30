@@ -31,7 +31,7 @@ It added the mod in `packages/agents/mod/`, and tested what its UI script can sh
 Where the results live:
 
 - What two mods share, and when, is in [findings/lua/contexts.md](../../../findings/lua/contexts.md#what-two-mods-share).
-- The rules for the shared table are in [design/architecture.md](../../../design/architecture.md#player-list).
+- The rules for the shared table are in [design/architecture/agent-players.md](../../../design/architecture/agent-players.md#player-list).
 - The mod's core range is in [design/versioning.md](../../../design/versioning.md#bump-rules).
 - Where each mod's Lua tests go is in [rules/testing.md](../../../rules/testing.md#tests-and-coverage).
 - How to link and test the mod is in [packages/agents/README.md](../../../../packages/agents/README.md#install-for-testing).
@@ -102,7 +102,7 @@ The agent players mod now tells core which players are agents, so the bridge no 
 
 Where the results live:
 
-- The rules for the list are in [design/architecture.md](../../../design/architecture.md#player-list).
+- The rules for the list are in [design/architecture/agent-players.md](../../../design/architecture/agent-players.md#player-list).
 - How core picks agent players is in [design/core/mod/lines.md](../../../design/core/mod/lines.md#turn-events).
 - Whose popups the core mod closes is in [design/core/mod/README.md](../../../design/core/mod/README.md#popups).
 - When a change needs a restart or a load is in [packages/core/mod/README.md](../../../../packages/core/mod/README.md#install-for-testing).
@@ -125,7 +125,7 @@ The checks ran on Windows on 2026-12-28, in saves of one single-player game with
 
 Where the results live:
 
-- The rules for the claim are in [design/architecture.md](../../../design/architecture.md#seat-claim).
+- The rules for the claim are in [design/architecture/agent-players.md](../../../design/architecture/agent-players.md#seat-claim).
 - When a run claims your seat is in [design/core/bridge-window/control/runs.md](../../../design/core/bridge-window/control/runs.md#start-and-stop), and each connect is in [design/core/bridge/connect-and-load.md](../../../design/core/bridge/connect-and-load.md).
 - When an MCP client claims it is in [design/core/mcp-server/README.md](../../../design/core/mcp-server/README.md).
 - What core does at a claim is in [design/core/mod/README.md](../../../design/core/mod/README.md#popups), and how it picks agent players is in [design/core/mod/lines.md](../../../design/core/mod/lines.md#turn-events).

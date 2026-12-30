@@ -20,19 +20,19 @@ The game fires the event again when it cancels the end of a turn, such as when a
 
 The count is how often that player's turn has started again in this game turn. A game load clears it.
 
-An agent beside you can be [done](../../architecture.md#agents-that-are-done) with a turn that is still active. The script prints no line for it, so the bridge doesn't play the turn a second time. It still cancels the agent's moves that can't go on, because such a move would cancel the next end of the turn too.
+An agent beside you can be [done](../../architecture/held-requests.md#agents-that-are-done) with a turn that is still active. The script prints no line for it, so the bridge doesn't play the turn a second time. It still cancels the agent's moves that can't go on, because such a move would cancel the next end of the turn too.
 
 Before the turn line, the script prints `OPTION_OFF <option>` for each [fast turn option](../../agents/turn-loop/README.md#game-options) that's off.
 
 It reads each option with `UserConfiguration.GetValue(<option>)`, which returned the number `0` for an option that was off, on Windows on 2026-11-27. The check counts `false` and `0` as off, and a `nil` value prints nothing. The bridge logs the line as an `option_off` warning.
 
-One function in `SentientSystemsCore_UI.lua` decides which players are agent players. It reads the [player list](../../architecture.md#player-list) at each check.
+One function in `SentientSystemsCore_UI.lua` decides which players are agent players. It reads the [player list](../../architecture/agent-players.md#player-list) at each check.
 
-With no list, it picks the local player while the [seat claim](../../architecture.md#seat-claim) is set. `SentientSystems_SetSeatClaim(isClaimed)` in the same file sets and clears it. With no claim either, it picks no player.
+With no list, it picks the local player while the [seat claim](../../architecture/agent-players.md#seat-claim) is set. `SentientSystems_SetSeatClaim(isClaimed)` in the same file sets and clears it. With no claim either, it picks no player.
 
 ## Session signal
 
-The UI script prints `AGENT_SESSION <playerID>` when a leader screen with a choice or a deal waits for the agent in the seat, and its turn is over or it is [done](../../architecture.md#agents-that-are-done).
+The UI script prints `AGENT_SESSION <playerID>` when a leader screen with a choice or a deal waits for the agent in the seat, and its turn is over or it is done.
 
 The round waits for the answer, so the bridge [has the agent give it](../../agents/turn-loop/answer-turns.md).
 
@@ -42,7 +42,7 @@ It prints none while the agent plays its turn, which answers the screen itself, 
 
 ## Resync
 
-`SentientSystems_Resync()` in the UI script prints the turn line for each living agent player whose turn is active and who isn't [done](../../architecture.md#agents-that-are-done), after the same `OPTION_OFF` lines, as the turn event does.
+`SentientSystems_Resync()` in the UI script prints the turn line for each living agent player whose turn is active and who isn't done, after the same `OPTION_OFF` lines, as the turn event does.
 
 It prints [session signals](#session-signal) by the event's rule.
 

@@ -2,7 +2,7 @@
 
 Status: confirmed. In a running game with Gathering Storm, an agent's held requests went out after a switch to it. A held concert right after a held peace was refused by core's check for an open session, not by the game. That check now leaves out the agent's own sessions.
 
-What happens when the agent players mod sends an agent's [held requests](../../design/architecture.md#held-requests), and which of them block each other.
+What happens when the agent players mod sends an agent's [held requests](../../design/architecture/held-requests.md), and which of them block each other.
 
 ## Questions
 

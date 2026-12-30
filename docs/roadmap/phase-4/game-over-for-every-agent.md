@@ -4,7 +4,7 @@ End the run as game over only once every agent player in the game is defeated, n
 
 The debt and its proposal are in [defeated-agents-check.md](../../tech-debt/defeated-agents-check.md).
 
-The rule goes in the core mod, which reads the agent players from the [player list](../../design/architecture.md#player-list).
+The rule goes in the core mod, which reads the agent players from the [player list](../../design/architecture/agent-players.md#player-list).
 
 ## Tasks
 
