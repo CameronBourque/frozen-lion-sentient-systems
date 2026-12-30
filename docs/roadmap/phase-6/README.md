@@ -19,6 +19,11 @@ Each of these is added once, and needs no tuning after it works.
 - Gossip, and climate and disasters in the state, with the climate stage
 - Game mode actions and state: the Apocalypse mode's soothsayer, the Heroes and Legends mode's heroes, the Barbarian Clans mode's clans, the Zombie Defense mode's barricades and traps, and the Monopolies and Corporations mode's corporations, which a great merchant with a charge left founds
 - Diplomacy actions beyond answering a proposed deal, declaring war, and proposing peace, such as proposing other deals and sending gifts
+- The agent's notifications in its state, during its turn too, with the [deals and requests that wait for it](../../design/agents/deals-and-wars.md). None of them blocks its other actions:
+  - **Read a deal early.** Show its terms before the agent has the seat. An AI's deal [could be read from the sender's side](../../findings/actions/diplomacy/local-game-wars.md#an-ais-deal-while-the-ais-play), so test that for a deal from you and from another agent.
+  - **Read a request early.** The notification gives only its summary, such as "Chandragupta has sent you a warning." The options come when it opens at the agent's switch.
+  - **Answer early.** The answer needs the seat, so core [holds it](../../design/architecture.md#held-requests) and sends it at the switch.
+  - **Leave one for a later turn.** The agent says which to skip, and the agent players mod doesn't open those at its switch, because a deal that opens and closes with no answer [is gone](../../findings/actions/diplomacy/opening-requests.md#a-session-closed-with-no-answer)
 - A tool that puts each policy in a slot of the right type, so the agent can call `setPolicies` without matching every slot itself
 - Run the [test matrix](../../design/testing.md#test-matrix) for Gathering Storm: map sizes, player counts, and each optional game mode
 
