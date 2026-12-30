@@ -8,7 +8,7 @@ At an agent's switch, its requests open one after another, so it can play severa
 
 ## The signal
 
-The core mod prints `AGENT_SESSION <playerID>` when a screen waits for the agent in the seat and it has no turn left to play. The resync prints it too, as [lines.md](../../core/mod/lines.md#session-signal) says. A goodbye closes on its own, so it prints nothing.
+The core mod prints `AGENT_SESSION <playerID>` when a screen waits for the agent in the seat and it has no turn left to play. The resync prints it too, as [lines/turns.md](../../core/mod/lines/turns.md#session-signal) says. A goodbye closes on its own, so it prints nothing.
 
 `turnSignal` in `src/agents/turn-signal.ts` starts an answer turn on the line. It shares the one turn at a time of each agent with the normal turns, so a session signal while a turn runs [waits for it](turn-signal.md#signals-that-wait) and logs `session_waiting`.
 

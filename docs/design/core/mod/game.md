@@ -14,7 +14,7 @@ The memory tools file each entry under the turn, the final metrics take the turn
 
 ## Player
 
-- **With a [player list](../../architecture/agent-players.md#player-list).** It is the first agent on the list who is alive, whose turn is active, and who isn't [done](../../architecture/held-requests.md#agents-that-are-done). It is never you. An agent that is done counts too while it has the seat and a [session waits](lines.md#session-signal) for its answer.
+- **With a [player list](../../architecture/agent-players.md#player-list).** It is the first agent on the list who is alive, whose turn is active, and who isn't [done](../../architecture/held-requests.md#agents-that-are-done). It is never you. An agent that is done counts too while it has the seat and a [session waits](lines/turns.md#session-signal) for its answer.
 - **With no list.** It is the local player, from `Game.GetLocalPlayer()`, as [findings/game-api.md](../../../findings/game-api.md) describes. It doesn't wait for the [seat claim](../../architecture/agent-players.md#seat-claim), which only an action sets.
 
 `player` and `name` are left out when there is no player, so a read of the turn still works. That is when no agent has a turn to play, or when the game's local player is negative, which is no player.

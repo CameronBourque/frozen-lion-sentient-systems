@@ -1,4 +1,4 @@
-// Tests: docs/design/core/mod/lines.md
+// Tests: docs/design/core/mod/lines/README.md
 
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { parseLine, readLine, stripState } from "../src/events.js";

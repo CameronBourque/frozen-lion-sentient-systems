@@ -21,7 +21,7 @@ Where the results live:
 
 - The rules are in [deals-and-wars.md](../../../design/agents/deals-and-wars.md#what-an-ai-sends-an-agent), and how the mod opens each request is in [turn-ends.md](../../../design/agents/turn-loop/turn-ends.md#waiting-requests).
 - How the bridge has an agent answer, and what closes a request, is in [answer-turns.md](../../../design/agents/turn-loop/answer-turns.md#with-no-answer).
-- The signal is in [lines.md](../../../design/core/mod/lines.md#session-signal), and the seat claim that the mod reads is in [agent-players.md](../../../design/architecture/agent-players.md#seat-claim).
+- The signal is in [lines/turns.md](../../../design/core/mod/lines/turns.md#session-signal), and the seat claim that the mod reads is in [agent-players.md](../../../design/architecture/agent-players.md#seat-claim).
 - Your leader screen is in [cover-and-spectator.md](../../../design/agents/cover-and-spectator.md#leader-screen).
 - What the game does is in [opening-requests.md](../../../findings/actions/diplomacy/opening-requests.md).
 

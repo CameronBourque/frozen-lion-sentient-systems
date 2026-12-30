@@ -2,7 +2,7 @@
 
 Status: open. A victory is confirmed in a running game: a culture victory on turn 91 fired `Events.TeamVictory` in the core mod's UI state, and the calls that say who won and how matched the victory screen. So is a defeat, of a person, an agent, and a native AI.
 
-How the game reports its end, as the end-of-game screen in `Base/Assets/UI/EndGame/EndGameMenu.lua` reads it. The core mod's lines for it are in [lines.md](../../../design/core/mod/lines.md#game-over-lines).
+How the game reports its end, as the end-of-game screen in `Base/Assets/UI/EndGame/EndGameMenu.lua` reads it. The core mod's lines for it are in [lines/load-and-end.md](../../../design/core/mod/lines/load-and-end.md#game-over-lines).
 
 ## Questions
 

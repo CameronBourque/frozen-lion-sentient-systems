@@ -103,7 +103,7 @@ The agent players mod now tells core which players are agents, so the bridge no 
 Where the results live:
 
 - The rules for the list are in [design/architecture/agent-players.md](../../../design/architecture/agent-players.md#player-list).
-- How core picks agent players is in [design/core/mod/lines.md](../../../design/core/mod/lines.md#turn-events).
+- How core picks agent players is in [design/core/mod/lines/turns.md](../../../design/core/mod/lines/turns.md#turn-events).
 - Whose popups the core mod closes is in [design/core/mod/README.md](../../../design/core/mod/README.md#popups).
 - When a change needs a restart or a load is in [packages/core/mod/README.md](../../../../packages/core/mod/README.md#install-for-testing).
 
@@ -128,7 +128,7 @@ Where the results live:
 - The rules for the claim are in [design/architecture/agent-players.md](../../../design/architecture/agent-players.md#seat-claim).
 - When a run claims your seat is in [design/core/bridge-window/control/runs.md](../../../design/core/bridge-window/control/runs.md#start-and-stop), and each connect is in [design/core/bridge/connect-and-load.md](../../../design/core/bridge/connect-and-load.md).
 - When an MCP client claims it is in [design/core/mcp-server/README.md](../../../design/core/mcp-server/README.md).
-- What core does at a claim is in [design/core/mod/README.md](../../../design/core/mod/README.md#popups), and how it picks agent players is in [design/core/mod/lines.md](../../../design/core/mod/lines.md#turn-events).
+- What core does at a claim is in [design/core/mod/README.md](../../../design/core/mod/README.md#popups), and how it picks agent players is in [design/core/mod/lines/turns.md](../../../design/core/mod/lines/turns.md#turn-events).
 - The switch for the tech and civic popups is in [findings/actions/plain-popups.md](../../../findings/actions/plain-popups.md#tech-civic-and-boost-popups).
 
 ## Game settings in the lobby

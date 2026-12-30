@@ -32,10 +32,10 @@ The bridge stops a run in these ways:
 
   The game waits on the agent, so no turn signal would come to play the turn again, and the run would never end. A cancelled or skipped turn doesn't stop it.
 
-- **Game over.** A [game over line](../../core/mod/lines.md#game-over-lines) stops the run as the stop key does: on `GAME_OVER`, or on `AGENT_DEFEATED` once every agent the bridge has played is defeated. The game pauses on its end screen, so no turn signal would come.
+- **Game over.** A [game over line](../../core/mod/lines/load-and-end.md#game-over-lines) stops the run as the stop key does: on `GAME_OVER`, or on `AGENT_DEFEATED` once every agent the bridge has played is defeated. The game pauses on its end screen, so no turn signal would come.
 
   The `final` [metrics lines](../../evaluation/metrics-line.md#turns-and-failures) then say who won and how. A game load forgets both, since the loaded save may come before the end.
-- **Exit line.** Without a terminal, the [exit line](../../core/mod/lines.md#exit-line) stops the run as the stop key does, and the bridge exits. Nobody is there to load another game, so no turn signal would come. The turns cancel first, so the stop writes no final metrics.
+- **Exit line.** Without a terminal, the [exit line](../../core/mod/lines/load-and-end.md#exit-line) stops the run as the stop key does, and the bridge exits. Nobody is there to load another game, so no turn signal would come. The turns cancel first, so the stop writes no final metrics.
 
   When the console reads keys or the window drives the bridge, the exit line only cancels the turns, as a [game load](../game-load.md) does, and the run plays on in the next game loaded.
 

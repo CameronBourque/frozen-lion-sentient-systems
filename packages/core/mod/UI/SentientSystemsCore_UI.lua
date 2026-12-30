@@ -1,4 +1,4 @@
--- UI script and its lines: docs/design/core/mod/lines.md
+-- UI script and its lines: docs/design/core/mod/lines/README.md
 
 include("SentientSystemsCore_Common")
 SentientSystems_Include("SentientSystemsCore_Game")
@@ -98,7 +98,7 @@ local function PrintOptionsOff()
 	end
 end
 
--- Agents that are done: docs/design/core/mod/lines.md#turn-events
+-- Agents that are done: docs/design/core/mod/lines/turns.md#turn-events
 local function IsDoneAgentID(playerID)
 	return IsAgentID(playerID) and SentientSystems_IsAgentDone(playerID)
 end
@@ -164,7 +164,7 @@ end
 
 Events.UnitMoveComplete.Add(SentientSystems_CatchErrors("OnUnitMoveComplete", OnUnitMoveComplete))
 
--- When a session needs its line: docs/design/core/mod/lines.md#session-signal
+-- Session lines: docs/design/core/mod/lines/turns.md#session-signal
 local function IsAgentSeatedAfterTurn(player)
 	local playerID = player:GetID()
 
@@ -202,7 +202,7 @@ local function PrintOpenSession(playerID)
 	end
 end
 
--- Your screen can still be open: docs/design/core/mod/lines.md#session-signal
+-- Session lines: docs/design/core/mod/lines/turns.md#session-signal
 Events.LocalPlayerChanged.Add(SentientSystems_CatchErrors("PrintOpenSession", PrintOpenSession))
 
 -- The local player is the only player popups open for.

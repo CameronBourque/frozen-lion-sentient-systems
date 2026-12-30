@@ -19,7 +19,7 @@ If the bridge keeps the check, it needs the list of agent players from the core 
 
 ## Questions
 
-- Which side owns the rule, the core mod or the bridge? A rule in the core mod needs a new line in [design/core/mod/lines.md](../design/core/mod/lines.md#game-over-lines).
+- Which side owns the rule, the core mod or the bridge? A rule in the core mod needs a new line in [design/core/mod/lines/load-and-end.md](../design/core/mod/lines/load-and-end.md#game-over-lines).
 - Can a defeated player return to the game? If not, the check needs no undo.
 
 ## Done when

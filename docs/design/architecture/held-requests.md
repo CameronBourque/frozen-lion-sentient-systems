@@ -36,7 +36,7 @@ Core calls `noteAction()`, in the [shared table](agent-players.md#player-list), 
 
 An agent is done with a round when the agent players mod holds its end turn, or has already sent it. A game turn has one round, and a second when a [World Congress meets](../agents/turn-loop/turn-ends.md#a-world-congress-session). The agent has nothing left to decide, but its turn can still be active, or [begin again](../../findings/tuner/turns/late-turn-ends.md#what-we-know-now).
 
-Core asks before it prints a turn signal, with `isTurnDone(playerID)` in the [shared table](agent-players.md#player-list), and prints none for an agent that is done. A [session signal](../core/mod/lines.md#session-signal) still goes out at its switch. With no such function, as in single player, no agent is done early and core prints every signal.
+Core asks before it prints a turn signal, with `isTurnDone(playerID)` in the [shared table](agent-players.md#player-list), and prints none for an agent that is done. A [session signal](../core/mod/lines/turns.md#session-signal) still goes out at its switch. With no such function, as in single player, no agent is done early and core prints every signal.
 
 ## Decisions
 

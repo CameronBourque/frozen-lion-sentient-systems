@@ -18,5 +18,5 @@ A run in a game with two agent players stops as game over only when both are def
 
 ## Record
 
-- [design/core/mod/lines.md](../../design/core/mod/lines.md#game-over-lines): the new line.
+- [design/core/mod/lines/load-and-end.md](../../design/core/mod/lines/load-and-end.md#game-over-lines): the new line.
 - [design/agents/turn-loop/stopping.md](../../design/agents/turn-loop/stopping.md): the game over rule.

@@ -17,7 +17,7 @@ On 2026-11-29, four games hosted from `MainMenu` started on a tiny Pangaea map w
 A save loaded by the player afterward waited at its button, and a print on the exit reached the bridge before the front end loaded.
 
 - The setup calls, the setting IDs, auto-start, the terms screens, and the front-end Lua result are in [findings/lua/front-end/](../../../findings/lua/front-end/README.md).
-- The exit line and the auto-start call are in [design/core/mod/lines.md](../../../design/core/mod/lines.md#exit-line).
+- The exit line and the auto-start call are in [design/core/mod/lines/load-and-end.md](../../../design/core/mod/lines/load-and-end.md#exit-line).
 - What the bridge does on the exit line is in [design/core/bridge/connect-and-load.md](../../../design/core/bridge/connect-and-load.md), [logs.md](../../../design/core/bridge/logs.md), and [agents/game-load.md](../../../design/agents/game-load.md).
 - The open questions on the terms screens moved to the preset launcher.
 

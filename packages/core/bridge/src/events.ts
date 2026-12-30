@@ -1,4 +1,4 @@
-// Line format: docs/design/core/mod/lines.md
+// Line format: docs/design/core/mod/lines/README.md
 
 import type { LogFields, Logger } from "./log.js";
 import type { LogLevel } from "./log-levels.js";
