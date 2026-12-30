@@ -206,6 +206,32 @@ local function GetOthers(other, playerID)
 	return list
 end
 
+-- The turn of a denouncement that still counts, or nil.
+local function GetActiveDenounceTurn(fromID, toID)
+	local turn = Players[fromID]:GetDiplomacy():GetDenounceTurn(toID)
+	local limit = Game.GetGameDiplomacy():GetDenounceTimeLimit()
+
+	return turn ~= -1 and turn + limit >= Game.GetCurrentGameTurn() and turn or nil
+end
+
+-- A denouncement by the other side opens the wars with no wait.
+local function GetDenounced(playerID, otherID)
+	local mine = GetActiveDenounceTurn(playerID, otherID)
+	local theirs = GetActiveDenounceTurn(otherID, playerID)
+
+	if mine == nil and theirs == nil then
+		return nil
+	end
+
+	local turnsLeft = theirs == nil and mine + SentientSystems_GetDenouncementWait() - Game.GetCurrentGameTurn() or 0
+
+	return {
+		mine = mine ~= nil or nil,
+		theirs = theirs ~= nil or nil,
+		turnsUntilWars = turnsLeft > 0 and turnsLeft or nil,
+	}
+end
+
 -- The state is how they see the player, left out for a human.
 local function GetEntry(player, other)
 	local playerID, otherID = player:GetID(), other:GetID()
@@ -220,9 +246,16 @@ local function GetEntry(player, other)
 		agreements = GetAgreements(playerID, otherID),
 		alliance = GetAlliance(playerID, otherID),
 		grievances = GetGrievances(player, otherID),
+		wars = SentientSystems_GetAllowedWars(player, otherID),
+		denounced = GetDenounced(playerID, otherID),
+		dealWaitsFor = SentientSystems_GetDealAnswerer(playerID, otherID),
 		others = GetOthers(other, playerID),
 		messages = SentientSystems_GetSessionMessages(playerID, otherID),
 	}
+
+	if #entry.wars == 0 then
+		entry.wars = nil
+	end
 
 	if #entry.others == 0 then
 		entry.others = nil

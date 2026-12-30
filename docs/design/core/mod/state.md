@@ -23,10 +23,10 @@ The view holds what a player sees on these screens, grouped by screen. The list 
 - **The Resources tab of Reports.** Strategic and luxury resources, and, with Gathering Storm, strategic stockpiles.
 - **The Era Progress panel.** The era, era score, current age, the thresholds for the next age, turns until the next era, and the active effects.
 - **The Great People screen.** Each candidate's era and effect, each met player's recruit progress, points per turn, and the gold and faith patronage costs.
-- **The City-States screen.** Envoy tokens, the bonuses of each kind of city-state, and each city-state's envoys, suzerain, suzerain bonus, resources, quests, and the players with envoys there.
+- **The City-States screen.** Envoy tokens, the bonuses of each kind of city-state, and each city-state's envoys, suzerain, suzerain bonus, resources, quests, war status, and the players with envoys there.
 - **The Governors panel.** The appointed governors, their cities, and their promotions.
 - **The Religion screen.** The pantheon, the religion, and its followers.
-- **The diplomacy screens.** War or peace with each met player, proposed deals, relationships, grievances, and agendas.
+- **The diplomacy screens.** War or peace with each met player, possible wars, denouncements, proposed deals, relationships, grievances, and agendas.
 
   The leader screens that offer an agent player only a goodbye, such as a comment, are closed by the core mod as they arrive. What the leader said stays with that player until the end of the next turn. It is lost when the game loads.
 

@@ -136,6 +136,8 @@ local function GetCityState(player, cityState)
 		resources = GetResources(cityState),
 		quests = GetQuests(playerID, cityStateID),
 		influencedBy = GetInfluencedBy(player, influence),
+		atWar = player:GetDiplomacy():IsAtWarWith(cityStateID) or nil,
+		canDeclareWar = SentientSystems_IsWarAllowed(player, cityStateID, "SURPRISE_WAR") or nil,
 	}
 
 	if suzerain == playerID or (suzerain >= 0 and player:GetDiplomacy():HasMet(suzerain)) then
@@ -152,6 +154,14 @@ local function IsMetCityState(player, minor)
 	return minor:GetID() ~= player:GetID()
 		and minor:GetInfluence():CanReceiveInfluence()
 		and player:GetDiplomacy():HasMet(minor:GetID())
+end
+
+-- As DeclareWarPopup_Expansion2.lua; needs Gathering Storm.
+local function GetWarGrievances()
+	local suzerain = GlobalParameters.GRIEVANCES_SUZERAIN_CITY_STATE_DOW
+	local withEnvoys = GlobalParameters.GRIEVANCES_HAVE_ENVOYS_CITY_STATE_DOW
+
+	return suzerain ~= nil and { suzerain = suzerain, withEnvoys = withEnvoys } or nil
 end
 
 -- As RealizeListHeader in CityStates.lua.
@@ -182,6 +192,7 @@ function SentientSystems_GetEnvoyState(player)
 			threshold = influence:GetPointsThreshold(),
 			envoys = influence:GetTokensPerThreshold(),
 		},
+		warGrievances = #cityStates > 0 and GetWarGrievances() or nil,
 		cityStates = cityStates,
 	}
 end

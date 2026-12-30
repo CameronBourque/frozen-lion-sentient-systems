@@ -13,11 +13,16 @@ export const ENVOYS = z.object({
 	bonuses: z.record(z.string(), z.array(z.string())).optional().describe(
 		"The bonuses at 1, 3, and 6 envoys of each kind of city-state the player has met, such as TRADE, in the game's language. Left out with none met.",
 	),
+	warGrievances: z.object({ suzerain: z.number(), withEnvoys: z.number() }).optional().describe(
+		"What a war on a city-state gives its suzerain against the player, and each other player with envoys there. Left out without Gathering Storm, and with none met.",
+	),
 	cityStates: z.array(z.object({
 		player: z.number().describe("The city-state's player ID."),
 		name: z.string(),
 		type: z.string().optional().describe("Its kind, such as TRADE. Left out for a city-state of no kind."),
-		envoys: z.number().describe("The player's envoys there."),
+		envoys: z.number().describe("The player's envoys there. A war on the city-state loses them."),
+		atWar: z.literal(true).optional().describe("There while the player is at war with it."),
+		canDeclareWar: z.literal(true).optional().describe("There when the player can declare war on it now, which is always a SURPRISE_WAR."),
 		suzerain: z.number().optional().describe(
 			"The suzerain's player ID, when it is the player or a player they have met. Left out with no suzerain.",
 		),

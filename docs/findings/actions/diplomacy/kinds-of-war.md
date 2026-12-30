@@ -29,7 +29,11 @@ Players 0, 1, and 2 were human, and you were player 0, with your turn active. Co
 - **The call checks no rules.** It began each war in the results that the game didn't allow.
 - **It counts a war that is already on.** Player 2 was at war with player 9, and the call added 100 grievances for a formal war.
 - **`IsDiplomaticActionValid` has an action for each kind.** The action is `DIPLOACTION_DECLARE_` and the name in `WarTypes`, such as `DIPLOACTION_DECLARE_WAR_OF_RETRIBUTION`.
+- **Checking every kind is fast.** 110 checks, 11 kinds on 10 players, took 4 ms with the forecasts.
 - **A denouncement from either side counts.** Player 7 had denounced you on turn 88, and the game allowed you a formal and a colonial war on turn 96. Player 2 had denounced players 9, 10, and 11, and could declare a formal war on each.
+- **Only your own denouncement has a wait.** On turn 97, the reason for a formal war was "available in 5 turns" after a denouncement on turn 97, 4 after one on turn 96, and 1 after one on turn 93. The game allowed it 5 turns after.
+
+  With a denouncement from the target, a formal war had no wait on the same turn. The same held when both had denounced each other.
 - **Two kinds need no wait after the denouncement.** `DenouncementTurnsRequired` is 0 for a protectorate war and a golden age war, and 5 for the others but a surprise war. Without a denouncement, the game refused both of them too.
 
 ### Refusals with no reason
@@ -39,6 +43,10 @@ Players 0, 1, and 2 were human, and you were player 0, with your turn active. Co
 - **The civic is missing.** `InitiatorPrereqCivic` in `DiplomaticActions` names it. Players 1 and 2 lacked those of an ideological and a territorial war, and the game gave no reason for these two kinds only.
 - **A deal waits between the two.** Player 6's deal waited for you, and the game refused a surprise war both ways, and your denouncement. All were allowed again once the deal was open, and after you refused it. `DealManager.HasPendingDeal` tells of it.
 - **A modifier bans the war.** Canada can't declare a surprise war, and no one can declare one on Canada. Whether the game gives a reason wasn't tested. Confirmed in files.
+
+`HasPendingDeal` doesn't tell who has to answer. It was true from both sides for player 10's deal to you. The deal's `NOTIFICATION_DIPLOMACY_SESSION` is only in the list of the player who has to answer. Its `FromPlayer` is the sender, and its `StatementType` is `MAKE_DEAL`.
+
+In a local game without our DLL, there is no notification, and [only the sender's side is true](local-game-deals.md).
 
 The leader screen leaves out an option that is refused with no reason. See [the check](war-and-peace.md#declaring-war).
 
@@ -64,6 +72,7 @@ Canada's bans are modifiers with general effects, which another mod's civ can us
 
 - **Each kind has its own.** The numbers in the results match `WarmongerPercent` in `DiplomaticActions`.
 - **The game can forecast them.** In the UI state, `GetDiplomacy():ComputeDOWWarmongerPoints(other, WarTypes.<kind>)` gave the number that the target got, for each kind that it was called for.
+- **The forecast is wrong for a city-state.** It was 150 for each one, with or without a suzerain, and the suzerain gets 100.
 - **Friends and allies of the target add more.** The log had 25 for "War Declared on Friend: Vietnam" and 50 for "War Declared on Ally: Brazil", each as an entry of its own.
 
 ## Method
@@ -82,8 +91,9 @@ Canada's bans are modifiers with general effects, which another mod's civ can us
 5. In `GameCore_Tuner`, create a crossbowman for the agent next to a unit of a player at peace with it. Attack with `SentientSystems_UnitAction`, declare the war, and attack again.
 6. For the city-states, declare war on ones with no suzerain, an AI suzerain, and you as the suzerain, with the call and with `DIPLOMACY_DECLARE_WAR`. Read the envoys and the suzerain before and after.
 7. For the refusals, read `IsDiplomaticActionValid` for each kind and pair of players, with `HasCivic` for its civic and `HasPendingDeal`. Open the deal from its notification with `Activate(true)`, refuse it, and read them again.
-8. For the bans, list the modifiers in `SentientSystemsCore_UI` whose `EffectType` in `DynamicModifiers` is one of the two effects.
-9. End the round with the chain in [tuner/human-seats.md](../../tuner/human-seats.md#method), and read the wars again.
+8. For a waiting deal, read `HasPendingDeal` from both sides, and print `GetValue` of each `NOTIFICATION_DIPLOMACY_SESSION` in `NotificationManager.GetList` of both players.
+9. For the bans, list the modifiers in `SentientSystemsCore_UI` whose `EffectType` in `DynamicModifiers` is one of the two effects.
+10. End the round with the chain in [tuner/human-seats.md](../../tuner/human-seats.md#method), and read the wars again.
 
 ## Results
 

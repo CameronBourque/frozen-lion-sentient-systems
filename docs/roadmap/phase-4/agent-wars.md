@@ -12,7 +12,7 @@ The design is in [deals-and-wars.md](../../design/agents/deals-and-wars.md#what-
 2. **City-state wars.** Test the same call on a city-state, with and without a suzerain. Compare the start, the grievances, and the notification with the player operation that `SentientSystems_DeclareWar` sends now. Commit: `docs: test wars on city-states with no session`.
 3. **Denouncements.** Look for a way to denounce with no session, and record what stops it. Commit: `docs: test a denouncement with no session`.
 4. **Failures.** When a held request fails its second check, add the reason to the agent's events for its next turn, in place of the agent players mod's log line. Commit: `feat(core): report a held request that failed`.
-5. **Wars in the state.** For each met player, list the kinds of war that the game allows now, each with [the grievances it would cost](../../findings/actions/diplomacy/kinds-of-war.md#grievances), and the turn on which each side denounced the other. Show all of it for a human player and an agent too.
+5. **Wars in the state.** For each met player, list the kinds of war that the game allows now, each with [the grievances it would cost](../../findings/actions/diplomacy/kinds-of-war.md#grievances), who denounced whom, and the turns until a denouncement opens the wars that need one. Show all of it for a human player and an agent too.
 
    A deal that waits between the two blocks every war and denouncement. So say that it waits, and which of the two has to answer it. Commit: `feat(core): show the wars an agent can declare`.
 6. **War action.** Add a required `type` to `declare_war`, and send every war through core's gameplay script, on a city-state too. A city-state takes a surprise war only.

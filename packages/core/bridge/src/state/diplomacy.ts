@@ -10,6 +10,20 @@ export const DIPLOMACY = z.array(z.object({
 	state: z.string().optional().describe(
 		"How they see the player, a DIPLO_STATE_ type such as DIPLO_STATE_FRIENDLY. Left out for a human player and, once agents exist, for an agent.",
 	),
+	wars: z.array(z.object({
+		type: z.string().describe("Such as SURPRISE_WAR or FORMAL_WAR."),
+		grievances: z.number().optional().describe("What they would get against the player. Their friends and allies get some too. Left out without Gathering Storm."),
+	})).optional().describe("The kinds of war the player can declare on them now. Left out when there are none."),
+	denounced: z.object({
+		mine: z.literal(true).optional().describe("There when the player denounced them."),
+		theirs: z.literal(true).optional().describe("There when they denounced the player."),
+		turnsUntilWars: z.number().optional().describe(
+			"The turns left before the player's denouncement opens the kinds of war that wait for it, such as FORMAL_WAR. Each can still need more, such as a civic. Left out when the wait is over, or when they denounced the player, which needs no wait.",
+		),
+	}).optional().describe("The denouncements that still count. Left out when there are none."),
+	dealWaitsFor: z.number().optional().describe(
+		"The player who has to answer a deal that waits between the two. Neither can declare war on the other or denounce them until then.",
+	),
 	turnsLeft: z.number().optional().describe("Of a declared friendship or a denouncement."),
 	access: z.object({ level: z.number(), name: z.string() }),
 	government: z.string().optional().describe("Or anarchyTurns, while they are in anarchy."),
