@@ -31,7 +31,7 @@ Players 0, 1, and 2 were human, and you were player 0. Confirmed on Windows, 202
 - **The one-call switch needs no wait.** With the switch in [tuner/human-seats.md](../../tuner/human-seats.md#method), a deal sent on `Events.LocalPlayerChanged` stayed pending in each of three tries, and so did a peace.
 
   With slot 0 set back on that event instead, the native AI accepted the deal for you, and the gold moved.
-- **The notification can leave out the agent's name.** It read " has proposed a deal." for deals sent during your turn and after it. In a human seat, `PlayerConfigurations[1]:GetPlayerName()` was empty, and for an AI it was the leader's name.
+- **The notification can leave out the agent's name.** It read " has proposed a deal." for deals sent during your turn and after it. In a human seat, `PlayerConfigurations[1]:GetPlayerName()` was empty, and for an AI it was the leader's name. A seat can [get a name](../../tuner/player-names.md#what-we-know-now).
 - **You get a notification, and answer the deal.** `NOTIFICATION_DIPLOMACY_SESSION` said that Poundmaker had proposed a deal, and no screen opened. `ViewPendingDeal(0, 1)` opened the leader screen, and `SentientSystems_RespondToDeal(0, 1, true)` moved the gold.
 - **The deal works by hand too.** A click on the notification opened a second deal, and accepting it on the leader screen made the deal.
 - **The short switch kept your turn.** Your turn stayed active in each one. In the two where they were compared, none of your 195 units moved. The switch back took about 5 s on turn 99.

@@ -16,6 +16,11 @@ It comes before the [release](../phase-6/README.md), because it changes the conf
 
 - A throwaway mockup of the window and the console, to settle the layout before the build
 - A line for each agent in the window and the console, with its leader, its setup, and whether it plays, waits, is done, or is defeated
+- A name that each agent picks on its first turn and keeps for the whole game, in place of its leader's name. An agent that picks none keeps the leader's name
+  - The name has at most 32 characters, no formatting codes, and isn't another player's
+  - After a load of a save from before the pick, the agent picks again
+  - In a hosted game, the game shows the picked name too. A single-player game [shows only the leader's](../../findings/tuner/player-names.md#in-a-single-player-game)
+  - The feed shows the leader beside the picked name, so you still see which civ acted
 - Named setups in the config file, one of them the default, with a migration from the one `model`
 - An assignment of a setup to each agent. An agent with none plays the default, so a game with one agent works as it does in phase 4
 - A new assignment during a run, which starts at that agent's next turn. The agent keeps its civ's [memory](../../design/memory.md)

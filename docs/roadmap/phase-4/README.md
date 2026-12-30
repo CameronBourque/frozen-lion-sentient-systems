@@ -73,11 +73,11 @@ The `#` column sets the order, and a step's file has no number. A step is one pu
 | 43 | Agent orders beside you | Your ended turn stays ended while agents act, and an MCP client never plays your seat | `feat: let agents act beside you` | Done. See [beside-you.md](done/beside-you.md#agent-orders-beside-you) |
 | 44 | Two agents in one game | Two agents played at once through one bridge, metrics once per game turn, and the player on each agent's log records | `fix(core): write the metrics once per game turn` | Done. See [beside-you.md](done/beside-you.md#two-agents-in-one-game) |
 | 45 | A report for each agent | Each agent's strength, reliability, and cost in the evaluation report | `feat(core): measure each agent in the evaluation report` | Done. See [beside-you.md](done/beside-you.md#a-report-for-each-agent) |
-| 46 | [Agent names in the feed](agent-names.md) | The leader's name on each action and note, and a retry notice for each agent, in the window and the console | `feat(core): name the agent in the feed` | |
+| 46 | [Player names](agent-names.md) | A name for each person and agent in the lobby and the game, the agent's name on each action and note, and a retry notice for each agent | `feat: name every player` | |
 | 47 | [Agent visibility](agent-visibility.md) | The core mod's gameplay script, and each agent's own tiles, units, and continents | `fix(core): give agents beside you their own visible tiles` | |
 | 48 | [Your own screen](your-screen.md) | Your view, camera, and unit flags kept during the switches, and a shorter pause | `feat(agents): keep your screen while agents end their turns` | |
 | 49 | [Requests that wait for an agent](waiting-requests.md) | AI requests and your deals, answered by the agent at its switch | `feat: let agents answer waiting requests` | |
-| 50 | [Wars and peace from an agent](agent-wars.md) | Notifications that name the agent, and an event for a held request that failed | `feat: tell you about an agent's wars and peace` | |
+| 50 | [Wars and peace from an agent](agent-wars.md) | An event for a held request that failed, and a check that the notifications name the agent | `feat: tell you about an agent's wars and peace` | |
 | 51 | [Game over for every agent](game-over-for-every-agent.md) | Game over once every agent player in the game is defeated | `fix(core): end the run only when every agent player is defeated` | |
 | 52 | [Fog of war check](fog-of-war-check.md) | Each agent's state holds only what its player can see | `docs: check that agents see only their own fog of war` | |
 | 53 | [Checkpoint IDs](checkpoint-ids.md) | An ID in every save that names the agents' memory, made before each agent's end turn | `feat(core): keep a checkpoint ID in the game` | |
@@ -114,7 +114,7 @@ These steps depend on others:
 - The single-player agent needs only the player list. The held requests and the agent orders come after it, because both depend on which seats are agents.
 - The held requests need the player list, and the agents' turn ends need the held requests and the turn styles. The agent orders and two agents in one game follow in that order.
 - A report for each agent needs two agents in one game, for the player on each model call and a game to check it on. No other step needs it.
-- The agent names in the feed need two agents in one game. No step needs them, but they come next so that the feed says who acted in every later game.
+- The player names need the lobby and two agents in one game. No step needs them, but they come next so that the feed says who acted in every later game.
 - The agent visibility needs only the player list, so it can run beside the steps before it.
 - Your own screen needs the agents' turn ends. So do the requests that wait for an agent, and the wars and peace come after them, because an agent answers before its own requests go out.
 - Game over for every agent needs the player list. The fog of war check needs two agents in one game and the agent visibility.
