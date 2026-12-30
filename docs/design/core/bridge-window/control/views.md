@@ -14,6 +14,7 @@ The console and the window offer the same features, so a feature's view lands wi
 ## Shared views
 
 - `status-summary.ts` and `amounts.ts` give the [status summary](status-summary.md) and the amount formats.
+- `agent-label.ts` gives the [agent label](#agent-label).
 - `limit-rows.ts` gives the [limit rows](limits.md#limit-rows).
 - `mcp-choice.ts` gives the MCP state and choice for the console's [**Connection help**](../console/mcp-screens.md) and the window's [MCP frame](../page/frames.md).
 - `connections.ts` gives the [**Main menu**](../page/screens.md#main-menu)'s connections.
@@ -39,7 +40,7 @@ Each field says whether it shows. A choice field also gives its options, its val
 
 `feedRow` in `src/control/views/feed-rows.ts` gives what a feed record shows, by the list that `feedListOf` puts it in, with its local time. The window's [feed frame](../page/feed/frame.md) draws each row as an item, and the full-screen console's [feed pane](../console/full-screen/feed-pane.md) as a line.
 
-- **Agent.** Each action and note names its agent, from the record's [`playerName`](../../bridge/logs.md), with one agent in the game too. One with no name shows its player ID, such as **Player 2**.
+- **Agent.** Each action and note names its agent, from the record's [`playerName`](../../bridge/logs.md), as its [label](#agent-label), with one agent in the game too.
 - **Actions.** The kind and the reason. The kind is the action's `order`, or else its tool, in words: **Found city** for `unit_action`'s `found_city`, **End turn** for `end_turn`. A failed action has its failure, after **Failed**.
 - **Notes.** The kind and the text: **Plan** and the plan, **Journal** and the entry, **Decision** with its id, the decision, and its reason as the detail, after **Because**, and **Result of** the decision's id, and the result. A note that wasn't saved has its failure, after **Not saved**.
 - **Logs.** The level and the message. A warning or an error has the same word the console prints, `warning` or `error`.
@@ -50,6 +51,10 @@ Both **Actions** and **Notes** are at `ACTION_LEVEL` in `src/log-levels.ts`, whi
 
 - **Reason.** Each off list's reason names the records the log leaves out and the `logLevel` that shows them. The view's note names every list that is off, in one reason.
 - **Shown.** While the chosen list is off, the view shows **Logs**, which is never off, and the chosen list again once it is back on.
+
+## Agent label
+
+`agentLabel` in `src/control/views/agent-label.ts` gives what the front ends call an agent: its name, or its player ID when it has none, such as **Player 2**. The feed view and the [status summary](status-summary.md) use it.
 
 ## Feed list view
 

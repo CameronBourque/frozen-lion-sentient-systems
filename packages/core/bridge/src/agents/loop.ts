@@ -36,8 +36,10 @@ export interface Agent {
 	endedTurn?: TurnStart;
 }
 
-// An ISO time, since the status goes to the window as JSON.
+// One agent's; an ISO time, since the status goes to the window as JSON.
 export interface ModelWait {
+	player: number;
+	playerName: string | undefined;
 	reason: string;
 	nextCall: string;
 }
@@ -52,7 +54,7 @@ export interface LoopContext {
 	limits: () => Limits;
 	sessionSpend: Spend;
 	onSpend?: () => void;
-	onModelWait?: (wait: ModelWait | undefined) => void;
+	onModelWait?: (player: number, wait: ModelWait | undefined) => void;
 	now: () => Date;
 	pause: RunPause;
 	// One set for the game, so the agents write each turn's metrics once.

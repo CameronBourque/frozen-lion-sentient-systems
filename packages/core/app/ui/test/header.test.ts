@@ -22,7 +22,7 @@ function lines(): string[] {
 	return [...links.children].map((line) => line.textContent ?? "");
 }
 
-const WAIT = { reason: "The openai model call failed: Overloaded.", nextCall: "2026-12-07T12:00:30.000Z" };
+const WAIT = { player: 1, playerName: "Dido", reason: "The openai model call failed: Overloaded.", nextCall: "2026-12-07T12:00:30.000Z" };
 const AT = new Date(WAIT.nextCall).toLocaleTimeString();
 
 // Each field as its label and value, with "reached" after a reached limit.
@@ -79,11 +79,11 @@ describe("showHeader", () => {
 	});
 
 	test("shows the game's line and then the model's when both are down, and none once both answer", () => {
-		show(sessionStatus({ game: "disconnected", modelWait: WAIT }));
+		show(sessionStatus({ game: "disconnected", modelWaits: [WAIT] }));
 
 		expect(lines()).toEqual([
 			"Can't reach the game. The bridge connects again once the game is running.",
-			`The openai model call failed: Overloaded. Calling again at ${AT}.`,
+			`Dido: The openai model call failed: Overloaded. Calling again at ${AT}.`,
 		]);
 
 		show(sessionStatus());
@@ -92,25 +92,57 @@ describe("showHeader", () => {
 	});
 
 	test("says a paused run's model call waits for Resume", () => {
-		show(sessionStatus({ phase: "paused", modelWait: WAIT }));
+		show(sessionStatus({ phase: "paused", modelWaits: [WAIT] }));
 
-		expect(lines()).toEqual([`The openai model call failed: Overloaded. Calling again after Resume, at ${AT} at the earliest.`]);
+		expect(lines()).toEqual([`Dido: The openai model call failed: Overloaded. Calling again after Resume, at ${AT} at the earliest.`]);
 	});
 
 	test("keeps the lines when a status doesn't change them, so a screen reader doesn't read them again", () => {
-		show(sessionStatus({ modelWait: WAIT }));
+		show(sessionStatus({ modelWaits: [WAIT] }));
 
 		const line = links.firstElementChild;
 
-		show(sessionStatus({ modelWait: WAIT, turn: 43 }));
+		show(sessionStatus({ modelWaits: [WAIT], turn: 43 }));
 
 		expect(links.firstElementChild).toBe(line);
 	});
 
-	test("writes the model's reason as text, not markup", () => {
-		show(sessionStatus({ modelWait: { ...WAIT, reason: "<b>Overloaded</b>" } }));
+	test("keeps an agent's line while another agent's comes, changes, and goes", () => {
+		const other = { ...WAIT, player: 0, playerName: "Gorgo" };
 
-		expect(lines()).toEqual([`<b>Overloaded</b>. Calling again at ${AT}.`]);
+		show(sessionStatus({ modelWaits: [WAIT] }));
+
+		const line = links.firstElementChild;
+
+		show(sessionStatus({ modelWaits: [other, WAIT] }));
+
+		expect(lines().map((text) => text?.split(":")[0])).toEqual(["Gorgo", "Dido"]);
+		expect(links.children[1]).toBe(line);
+
+		show(sessionStatus({ modelWaits: [{ ...other, reason: "Rate limited." }, WAIT] }));
+
+		expect(lines()[0]).toBe(`Gorgo: Rate limited. Calling again at ${AT}.`);
+		expect(links.children[1]).toBe(line);
+
+		show(sessionStatus({ modelWaits: [WAIT] }));
+
+		expect([...links.children]).toEqual([line]);
+	});
+
+	test("drops one of two lines that read the same", () => {
+		show(sessionStatus({ modelWaits: [WAIT, { ...WAIT, player: 2 }] }));
+
+		expect(lines()).toHaveLength(2);
+
+		show(sessionStatus({ modelWaits: [WAIT] }));
+
+		expect(lines()).toHaveLength(1);
+	});
+
+	test("writes the model's reason as text, not markup", () => {
+		show(sessionStatus({ modelWaits: [{ ...WAIT, reason: "<b>Overloaded</b>" }] }));
+
+		expect(lines()).toEqual([`Dido: <b>Overloaded</b>. Calling again at ${AT}.`]);
 		expect(links.querySelector("b")).toBeNull();
 	});
 

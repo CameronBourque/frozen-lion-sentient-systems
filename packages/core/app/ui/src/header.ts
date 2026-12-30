@@ -59,21 +59,23 @@ function fieldElement(document: Document, { label, value, reached = false }: Fie
 	return field;
 }
 
-// The list is a live region, so replace only changed text.
+// The list is a live region, so a line that stays keeps its element.
 function showLinks(list: HTMLElement, links: LinkPart[]): void {
 	const texts = links.map(linkText);
 
-	if (texts.join("\n") === [...list.children].map((line) => line.textContent).join("\n")) {
-		return;
-	}
+	[...list.children].filter((line) => !texts.includes(line.textContent)).forEach((line) => line.remove());
 
-	list.replaceChildren(...texts.map((text) => {
-		const line = list.ownerDocument.createElement("li");
+	texts.forEach((text, index) => {
+		if (list.children[index]?.textContent !== text) {
+			const line = list.ownerDocument.createElement("li");
 
-		line.textContent = text;
+			line.textContent = text;
+			list.insertBefore(line, list.children[index] ?? null);
+		}
+	});
 
-		return line;
-	}));
+	// Two agents can share a name, and so a line.
+	[...list.children].slice(texts.length).forEach((line) => line.remove());
 }
 
 export function showHeader({ fields, links }: HeaderElements, status: SessionStatus): void {

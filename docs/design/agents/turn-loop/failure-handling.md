@@ -26,7 +26,7 @@ A blocked `end_turn` counts as a failed action, and one that goes through ends t
 
 A model call can fail on something that passes on its own, such as an overloaded server, a rate limit, or a dropped connection. The [model client](../../core/bridge/model-client.md#failures) marks these `passing`, mid-stream too.
 
-The model client runner calls the model again after a wait: 30 seconds, then 1 minute, 2 minutes, and on, doubling each time. Each wait logs `model_retry` as a warning, with the failure and the wait. The [status](../../core/bridge-window/control/session.md#model-link) names the wait until the call answers.
+The model client runner calls the model again after a wait: 30 seconds, then 1 minute, 2 minutes, and on, doubling each time. Each wait logs `model_retry` as a warning, with the failure and the wait. The [status](../../core/bridge-window/control/session.md#model-link) names the agent and the wait until the call answers.
 
 A load or a stop ends the wait and cancels the turn.
 

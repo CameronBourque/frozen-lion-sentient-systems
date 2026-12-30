@@ -10,7 +10,7 @@ How the full-screen console lays out its rows, measures each character, and puts
 - The pane shows the [feed pane](feed-pane.md)'s tab row at its top, then the shown list's lines from its bottom, with blank rows above when there are too few. A question's drawing renders at the pane's height instead, from the pane's top, and is cut at its bottom when its lines wrap onto more rows.
 - The footer packs the keys into rows and breaks only between keys, so a narrow terminal gives it more rows and hides no key. A key wider than a row wraps on its own.
 - When the pane has fewer rows than the line console gives a menu, `MENU_ROWS` in `src/model/menu.ts`, the rows show a warning that asks for a larger terminal in place of the layout. It names the rows the terminal needs at its width, since a narrow terminal wraps the footer onto more rows.
-- The size check counts the [header](#header) with every link down, so a link that goes down never brings up the warning. While a link answers, the pane gets its row.
+- The size check counts three rows for the [header](#header), the fewest that can show the links that are down. So a link that goes down never brings up the warning. While a link answers, the pane gets its row.
 - Each row keeps its line's level, so the full screen colours warnings and errors as it draws them, since it writes every row to one output.
 
 ## Character width
@@ -56,7 +56,9 @@ Sentient Systems   claude-opus-5-5   running   turn 42   5/8 turns   41,200/2,00
 
   A limit shows what the session played over the limit, or the played amount alone when no limit is set. A reached limit adds "reached", such as `8/8 turns reached`.
 - **Narrow.** When the row is too wide, it drops one part at a time until it fits: the title, then the limits not reached from the right, then the turn, then the model. The phase and a reached limit stay, and the row is cut at the edge when they alone are too wide.
-- **Links.** Under the row, a row in the warning colour for each [link](../../control/status-summary.md) that is down, the game first, with the window's [link line](../../page/header.md#link-line) text. Each is cut to one row, so the header takes at most three rows.
+- **Links.** Under the row, a row in the warning colour for each [link](../../control/status-summary.md) that is down, the game first, with the window's [link line](../../page/header.md#link-line) text. Each is cut to one row.
+
+  The header takes three rows at most, and more when the terminal has rows that a menu doesn't need. When more agents wait than fit, the last row counts the rest, such as "2 more agents wait to call the model again".
 - **MCP.** The row shows the title and the turn, as the window's [MCP header](../../page/header.md#mcp-header) does, and the link rows still show.
 
 The line console keeps its status line and spend line. The full screen prints them when it leaves, onto the normal screen. It offers no Enter, since the header shows each change.
@@ -73,6 +75,7 @@ The line console keeps its status line and spend line. The full screen prints th
 | A drawing has a start and a `close`, and the line console's hold is part of it | The line console holds its other lines only while a question shows, and the full screen brings the log lines back when it ends. Both need the question's start and end, so the `Terminal` has no `hold` of its own |
 | The header is one row that drops parts, not lines that wrap | A wrapped header moves the pane each time the spend grows a digit. Parts that drop keep the header one row, and the phase stays, since it says what the keys do |
 | The title drops first, and a reached limit never drops | The title says nothing about the run. A reached limit is why the run stopped, so it stays with the phase |
-| Each link takes one row, cut at the edge, and the size check counts both | A model's error can be long. A link that wrapped, or that the size check didn't count, would hide the pane behind the warning in the middle of a run |
+| Each link takes one row, cut at the edge, and the size check counts two of them | A model's error can be long. A link that wrapped, or that the size check didn't count, would hide the pane behind the warning in the middle of a run |
+| The agents that wait share the rows a menu doesn't need, and the last row counts the ones left out | A provider that is down makes every agent wait at once. A size check that counted them all would ask for a taller terminal in most games, and a row that said nothing of the rest would hide them |
 | The layout needs room for `MENU_ROWS`, not only for the header and the footer | A menu can open at any key, and its window needs rows between its heading and its more markers. The line console's rows are enough for each menu to scroll, and a layout that changed when a menu opened would jump |
 | A menu fills the pane, not the line console's window | The pane has the rows, so a menu that fills it scrolls less. A window of 5 rows in a tall pane would leave most of the screen blank |

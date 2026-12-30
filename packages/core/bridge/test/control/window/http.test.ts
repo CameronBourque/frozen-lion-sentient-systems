@@ -20,7 +20,7 @@ const TOKEN = "0123456789abcdef0123456789abcdef";
 const STATUS: SessionStatus = {
 	session: "ready",
 	game: "connected",
-	modelWait: undefined,
+	modelWaits: [],
 	connection: "agent",
 	mcpServer: { state: "off" },
 	phase: "idle",

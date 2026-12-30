@@ -25,7 +25,7 @@ export type SignInState =
 export interface SessionStatus {
 	session: BridgeSession;
 	game: GameLink;
-	modelWait: ModelWait | undefined;
+	modelWaits: readonly ModelWait[];
 	connection: Connection;
 	mcpServer: McpServerState;
 	phase: RunPhase;
@@ -42,7 +42,7 @@ export interface SessionStatus {
 export interface SessionState {
 	session: BridgeSession;
 	game: GameLink;
-	modelWait: ModelWait | undefined;
+	modelWaits: readonly ModelWait[];
 	connection: Connection;
 	mcpServer: McpServerState;
 	phase: RunPhase;
@@ -85,13 +85,13 @@ function modelOf(applied: AppliedSetup | undefined): SessionStatus["model"] {
 }
 
 function statusOf(state: SessionState, { limits, logger }: StatusSources): SessionStatus {
-	const { session, game, modelWait, connection, mcpServer, phase, turn, signIn, applied } = state;
+	const { session, game, modelWaits, connection, mcpServer, phase, turn, signIn, applied } = state;
 	const setup = setupState(state);
 
 	return {
 		session,
 		game,
-		modelWait,
+		modelWaits,
 		connection,
 		mcpServer,
 		phase,

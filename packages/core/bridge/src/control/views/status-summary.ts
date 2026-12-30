@@ -4,6 +4,7 @@ import { runModeLabel } from "../../model/run-modes.js";
 import { UNSET, reachesLimit } from "../../unset.js";
 import type { SessionLimit } from "../limits.js";
 import type { Connection, SessionStatus } from "../session-store.js";
+import { agentLabel } from "./agent-label.js";
 
 export interface LimitPart {
 	name: SessionLimit;
@@ -19,7 +20,7 @@ export type SetupPart =
 
 export type LinkPart =
 	| { link: "game" }
-	| { link: "model"; reason: string; nextCall: string; held: boolean };
+	| { link: "model"; agent: string; reason: string; nextCall: string; held: boolean };
 
 export interface StatusSummary {
 	connection: Connection;
@@ -57,9 +58,9 @@ function setupPart({ mode, model }: SessionStatus): SetupPart {
 	return { kind: "model", id: model.id, provider: model.provider, runMode: runModeLabel(mode), effort: model.effort };
 }
 
-function linkParts({ game, modelWait, phase }: SessionStatus): LinkPart[] {
+function linkParts({ game, modelWaits, phase }: SessionStatus): LinkPart[] {
 	const gameDown: LinkPart[] = game === "disconnected" ? [{ link: "game" }] : [];
-	const modelDown: LinkPart[] = modelWait === undefined ? [] : [{ link: "model", ...modelWait, held: phase === "paused" }];
+	const modelDown = modelWaits.map((wait): LinkPart => ({ link: "model", agent: agentLabel(wait), reason: wait.reason, nextCall: wait.nextCall, held: phase === "paused" }));
 
 	return [...gameDown, ...modelDown];
 }
@@ -77,10 +78,10 @@ export function linkText(part: LinkPart): string {
 		return "Can't reach the game. The bridge connects again once the game is running.";
 	}
 
-	const reason = part.reason.replace(/\.$/u, "");
+	const failure = `${part.agent}: ${part.reason.replace(/\.$/u, "")}`;
 	const time = new Date(part.nextCall).toLocaleTimeString();
 
-	return part.held ? `${reason}. Calling again after Resume, at ${time} at the earliest.` : `${reason}. Calling again at ${time}.`;
+	return part.held ? `${failure}. Calling again after Resume, at ${time} at the earliest.` : `${failure}. Calling again at ${time}.`;
 }
 
 export function summarize(status: SessionStatus): StatusSummary {

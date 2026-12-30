@@ -65,7 +65,7 @@ A read's name may match a command's, as `api-key` and `keep-sign-in` do, since t
 
 The control layer also has these calls:
 
-- `status()`, a snapshot: the [session](session.md), the game link, the [model wait](session.md#model-link), the [connection](session.md#connection), the run's phase (`idle`, `running`, `paused`, or `stopping`).
+- `status()`, a snapshot: the [session](session.md), the game link, the [model waits](session.md#model-link), the [connection](session.md#connection), the run's phase (`idle`, `running`, `paused`, or `stopping`).
 
   It also holds the [setup state](setup.md#applied-setup), the [sign-in state](setup.md#sign-in), the [actions](actions.md), the applied setup's model and run mode, the turn, and the [limits](limits.md#status) with the session's count toward them.
 

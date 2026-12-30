@@ -3,6 +3,7 @@
 import type { LogEventFields } from "../../log-events.js";
 import { LOG_LEVELS, type LogLevel, writesLevel } from "../../log-levels.js";
 import type { LogRecord } from "../../log.js";
+import { agentLabel } from "./agent-label.js";
 import { FEED_LIST_NAMES, FEED_LISTS, type FeedListName, feedListOf } from "./feed-lists.js";
 
 // An agent's action or note; failure holds the mark and its reason.
@@ -74,8 +75,10 @@ const NOTES: { [Name in NoteEvent]: (record: LogEventFields<Name>) => Kinded } =
 	decision_result: ({ id, result }) => ({ kind: `Result of ${id}`, text: result }),
 };
 
-function kindRow({ time, player, playerName, ok, failure }: AgentRecord, kinded: Kinded, failed: string): KindRow {
-	return { shape: "kind", time: clockOf(time), agent: playerName ?? `Player ${player}`, ...kinded, ...ok ? {} : { failure: `${failed}: ${failure ?? "no reason given"}` } };
+function kindRow(record: AgentRecord, kinded: Kinded, failed: string): KindRow {
+	const { time, ok, failure } = record;
+
+	return { shape: "kind", time: clockOf(time), agent: agentLabel(record), ...kinded, ...ok ? {} : { failure: `${failed}: ${failure ?? "no reason given"}` } };
 }
 
 // An action is named by its order, for a tool that takes many, or by its tool.

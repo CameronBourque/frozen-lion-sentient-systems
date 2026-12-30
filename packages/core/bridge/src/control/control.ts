@@ -70,7 +70,7 @@ export function createControl(context: ControlContext): Control {
 	const store = sessionStore({
 		session: "launching",
 		game: "disconnected",
-		modelWait: undefined,
+		modelWaits: [],
 		connection: context.connection,
 		mcpServer: { state: "off" },
 		phase: "idle",

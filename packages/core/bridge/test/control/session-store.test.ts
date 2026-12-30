@@ -39,7 +39,7 @@ describe("set", () => {
 	test("sends nothing when no field changes", () => {
 		const { store: session, sent } = store({ turn: 4 });
 
-		session.set({ turn: 4, modelWait: undefined });
+		session.set({ turn: 4, phase: "idle" });
 
 		expect(sent).toEqual([]);
 	});

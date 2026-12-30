@@ -2,10 +2,10 @@
 
 import { cutLine, wrapLine } from "../../console-width.js";
 import { SESSION_AMOUNTS, SESSION_UNITS } from "../views/amounts.js";
-import { type LimitPart, type StatusSummary, linkText } from "../views/status-summary.js";
+import { type LimitPart, type LinkPart, type StatusSummary, linkText } from "../views/status-summary.js";
 import type { ScreenRow } from "./pane-view.js";
 
-// The row, and one for each link: the game and the model.
+// The fewest the header may need: its row, the game, and the agents' waits.
 export const HEADER_ROWS = 3;
 
 const PART_GAP = "   ";
@@ -53,8 +53,20 @@ function fitRow(parts: Part[], columns: number): string {
 	return fitRow(parts.filter((_, index) => index !== next), columns);
 }
 
-export function headerRows(summary: StatusSummary, columns: number): ScreenRow[] {
-	const links = summary.links.map((part): ScreenRow => ({ text: cutLine(linkText(part), columns), level: "warn" }));
+// The game is the first link, so only agents' waits are ever counted.
+function linkTexts(links: LinkPart[], room: number): string[] {
+	if (links.length <= room) {
+		return links.map(linkText);
+	}
+
+	const shown = links.slice(0, room - 1);
+
+	return [...shown.map(linkText), `${links.length - shown.length} more agents wait to call the model again`];
+}
+
+// height is the most rows the header may take, at least HEADER_ROWS.
+export function headerRows(summary: StatusSummary, columns: number, height: number): ScreenRow[] {
+	const links = linkTexts(summary.links, height - 1).map((text): ScreenRow => ({ text: cutLine(text, columns), level: "warn" }));
 
 	return [{ text: fitRow(rowParts(summary), columns), level: "log" }, ...links];
 }

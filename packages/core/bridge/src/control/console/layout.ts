@@ -72,7 +72,7 @@ interface Frame {
 
 // A menu's footer has no keys, so the size check leaves the labels out.
 function frame({ summary, keys, body }: Screen, { columns, rows }: ScreenSize): Frame {
-	const top = headerRows(summary, columns);
+	const top = headerRows(summary, columns, HEADER_ROWS + rows - rowsNeeded({ keys }, columns));
 
 	const framed = (labels: readonly string[]): Frame => {
 		const bottom = footerRows([...keys, ...labels], columns);

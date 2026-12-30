@@ -19,7 +19,7 @@ export function sessionStatus(changes: Partial<SessionStatus> = {}): SessionStat
 	return {
 		session,
 		game: "connected",
-		modelWait: undefined,
+		modelWaits: [],
 		connection,
 		mcpServer: { state: "off" },
 		phase,
