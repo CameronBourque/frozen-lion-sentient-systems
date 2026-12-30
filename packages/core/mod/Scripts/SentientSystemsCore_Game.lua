@@ -10,7 +10,7 @@ function SentientSystems_IsAgentDone(playerID)
 	return isTurnDone ~= nil and isTurnDone(playerID)
 end
 
-local function HasTurnToPlay(playerID)
+function SentientSystems_HasTurnToPlay(playerID)
 	local player = Players[playerID]
 
 	return player:IsAlive() and player:IsTurnActive() and not SentientSystems_IsAgentDone(playerID)
@@ -27,7 +27,7 @@ local function FindPlayer()
 	end
 
 	for _, playerID in ipairs(agentPlayers) do
-		if HasTurnToPlay(playerID) then
+		if SentientSystems_HasTurnToPlay(playerID) then
 			return playerID
 		end
 	end

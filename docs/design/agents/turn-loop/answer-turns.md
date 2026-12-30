@@ -6,7 +6,7 @@ The AI turns wait until a leader screen with a choice, or a deal, is answered, a
 
 ## The signal
 
-The core mod prints `AGENT_SESSION <playerID>` when a screen stays open for an agent player outside its turn, and the resync prints it too, as [lines.md](../../core/mod/lines.md#session-signal) says. A goodbye closes on its own, so it prints nothing.
+The core mod prints `AGENT_SESSION <playerID>` when a screen waits for the agent in the seat and it has no turn left to play. The resync prints it too, as [lines.md](../../core/mod/lines.md#session-signal) says. A goodbye closes on its own, so it prints nothing.
 
 `turnSignal` in `src/agents/turn-signal.ts` starts an answer turn on the line. It shares the one turn at a time of each agent with the normal turns, so a session signal while a turn runs logs `turn_skipped`.
 

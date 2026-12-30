@@ -13,6 +13,9 @@ local function Player(id, isHuman, isTurnActive, team)
 		GetTeam = function()
 			return team or id
 		end,
+		IsAlive = function()
+			return true
+		end,
 		IsHuman = function()
 			return isHuman
 		end,
@@ -48,6 +51,18 @@ end
 
 local function SetAgents(playerIDs)
 	env.ExposedMembers.SentientSystems.agentPlayers = playerIDs
+end
+
+local function SetSeat(playerID)
+	env.Game.GetLocalPlayer = function()
+		return playerID
+	end
+end
+
+local function SetDoneAgent(agentID)
+	env.ExposedMembers.SentientSystems.isTurnDone = function(playerID)
+		return playerID == agentID
+	end
 end
 
 before_each(function()
@@ -490,6 +505,7 @@ describe("the diplomacy statement event", function()
 			checked[#checked + 1] = sessionID
 		end
 		SetAgents({ 0 })
+		SetSeat(0)
 	end)
 
 	it("keeps a statement to an agent player, and checks it for a goodbye", function()
@@ -538,6 +554,26 @@ describe("the diplomacy statement event", function()
 			SetPlayers({ [0] = Player(0, true, true) })
 
 			Helpers.Fire(env.Events, "DiplomacyStatement", 4, 0, { SessionID = 7 })
+
+			assert.same({}, env.printed)
+		end)
+
+		it("prints AGENT_SESSION at the switch of an agent that is done, though its turn is active", function()
+			SetPlayers({ [0] = Player(0, true, true) })
+			SetDoneAgent(0)
+
+			Helpers.Fire(env.Events, "DiplomacyStatement", 4, 0, { SessionID = 7 })
+
+			assert.same({ "[SENTIENTSYSTEMS] AGENT_SESSION 0" }, env.printed)
+		end)
+
+		it("prints nothing for an agent beside you, whose session is your own screen", function()
+			SetPlayers({ [0] = Player(0, true, true), [1] = Player(1, true, true) })
+			SetAgents({ 1 })
+			SetDoneAgent(1)
+
+			Helpers.Fire(env.Events, "DiplomacyStatement", 0, 1, { SessionID = 7 })
+			env.SentientSystems_Resync()
 
 			assert.same({}, env.printed)
 		end)
@@ -895,8 +931,20 @@ describe("SentientSystems_Resync", function()
 		assert.same({}, env.printed)
 	end)
 
+	it("prints AGENT_SESSION at the switch of an agent that is done", function()
+		env.SentientSystems_OpenStatements[7] = { from = 4, to = 1 }
+		SetSeat(1)
+		SetDoneAgent(1)
+		SetPlayers({ [0] = Player(0, true, true), [1] = Player(1, true, true) })
+
+		env.SentientSystems_Resync()
+
+		assert.same({ "[SENTIENTSYSTEMS] AGENT_TURN 0 12", "[SENTIENTSYSTEMS] AGENT_SESSION 1" }, env.printed)
+	end)
+
 	it("prints AGENT_SESSION between turns for an agent player with a leader screen waiting", function()
 		env.SentientSystems_OpenStatements[7] = { from = 4, to = 1 }
+		SetSeat(1)
 		SetPlayers({
 			[0] = Player(0, true, false),
 			[1] = Player(1, true, false),

@@ -32,19 +32,19 @@ With no list, it picks the local player while the [seat claim](../../architectur
 
 ## Session signal
 
-The UI script prints `AGENT_SESSION <playerID>` when an AI opens a leader screen with a choice or a deal for an agent player outside that player's turn.
+The UI script prints `AGENT_SESSION <playerID>` when a leader screen with a choice or a deal waits for the agent in the seat, and its turn is over or it is [done](../../architecture.md#agents-that-are-done).
 
-The AI turns wait until the screen is answered, so the bridge has the agent answer it. See [findings/actions/diplomacy/sessions.md](../../../findings/actions/diplomacy/sessions.md#comments).
+The round waits until the screen is answered, so the bridge [has the agent answer it](../../agents/turn-loop/answer-turns.md).
 
-It prints the line from `Events.DiplomacyStatement`. The [sessions file](state.md) first keeps the statement, and closes it if it is a goodbye, which then prints nothing. For a person who isn't an agent player, it only keeps the statement.
+It prints the line from `Events.DiplomacyStatement`. The [sessions file](state.md) first keeps the statement, and closes it if it is a goodbye, which then prints nothing. For a person, it only keeps the statement.
 
-During the agent's own turn the line isn't printed, because the running turn answers the screen.
+It prints none while the agent plays its turn, which answers the screen itself, or for an agent beside you, whose session is [your own leader screen](actions/README.md#answer-a-leader-screen-first).
 
 ## Resync
 
 `SentientSystems_Resync()` in the UI script prints the turn line for each living agent player whose turn is active and who isn't [done](../../architecture.md#agents-that-are-done), after the same `OPTION_OFF` lines, as the turn event does.
 
-Between turns it prints `AGENT_SESSION <playerID>` for each agent player with a leader screen waiting, and nothing for the rest.
+It prints [session signals](#session-signal) by the event's rule.
 
 After a load, the turn event can fire during the socket reset or not at all, so the resync's lines may be the only turn start the bridge gets. See [end-turn.md](../../../findings/actions/end-turn.md#with-a-queued-move-that-stops-short).
 

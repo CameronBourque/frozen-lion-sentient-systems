@@ -156,6 +156,13 @@ end
 
 Events.UnitMoveComplete.Add(SentientSystems_CatchErrors("OnUnitMoveComplete", OnUnitMoveComplete))
 
+-- When a session needs its line: docs/design/core/mod/lines.md#session-signal
+local function IsAgentSeatedAfterTurn(player)
+	local playerID = player:GetID()
+
+	return IsAgentPlayer(player) and playerID == Game.GetLocalPlayer() and not SentientSystems_HasTurnToPlay(playerID)
+end
+
 -- Keeps a person's statements too: docs/design/core/mod/state.md
 local function OnDiplomacyStatement(fromID, toID, statement)
 	local player = Players[toID]
@@ -172,8 +179,8 @@ local function OnDiplomacyStatement(fromID, toID, statement)
 
 	SentientSystems_CloseGoodbye(statement.SessionID)
 
-	-- The AI turns wait while a session is open.
-	if SentientSystems_OpenStatements[statement.SessionID] ~= nil and not player:IsTurnActive() then
+	-- The round waits while a session is open.
+	if SentientSystems_OpenStatements[statement.SessionID] ~= nil and IsAgentSeatedAfterTurn(player) then
 		SentientSystems_Print("AGENT_SESSION", toID)
 	end
 end
@@ -257,11 +264,9 @@ end
 -- After a load the turn event may not fire, so resync.
 function SentientSystems_Resync()
 	for _, player in ipairs(PlayerManager.GetAlive()) do
-		if IsAgentPlayer(player) and player:IsTurnActive() then
-			if not IsDoneAgentID(player:GetID()) then
-				PrintAgentTurn(player:GetID())
-			end
-		elseif IsAgentPlayer(player) and SentientSystems_HasOpenStatement(player:GetID()) then
+		if IsAgentPlayer(player) and SentientSystems_HasTurnToPlay(player:GetID()) then
+			PrintAgentTurn(player:GetID())
+		elseif IsAgentSeatedAfterTurn(player) and SentientSystems_HasOpenStatement(player:GetID()) then
 			SentientSystems_Print("AGENT_SESSION", player:GetID())
 		end
 	end

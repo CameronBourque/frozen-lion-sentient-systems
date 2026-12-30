@@ -35,7 +35,9 @@ A comment and a denouncement have the same notification type as a request, `NOTI
 
 ### The session signal
 
-The core mod printed no `AGENT_SESSION` for any of these sessions. The agent's turn is still active at its switch, and the core mod prints the line only for a turn that is over.
+The agent's turn is still active at its switch, though the agent is [done](../../../design/architecture.md#agents-that-are-done). So a session signal that waits for the turn to be over never comes.
+
+Your deal to an agent that is done fires `DiplomacyStatement` twice: once as you send it, and once as it opens at the agent's switch. Only the second one is the agent's to answer.
 
 ### Your leader screen beside an agent
 

@@ -10,7 +10,7 @@ The mod opens nothing until the last task, because an open request stops the rou
 
 1. **Leader screens.** Done. Your leader screen [skips an agent's statements](../../design/agents/cover-and-spectator.md#leader-screen). Commit: `feat(agents): keep an agent's leader screens off your screen`.
 2. **Your open screen.** Done. An agent [keeps playing](../../design/core/mod/actions/README.md#answer-a-leader-screen-first) while you write it a deal. Commit: `fix(core): let an agent play while your deal screen is open`.
-3. **Signal.** Print `AGENT_SESSION` for an agent that is [done](../../design/architecture.md#agents-that-are-done), also in the resync, though its turn is still active at its switch. Commit: `fix(core): signal a session at an agent's switch`.
+3. **Signal.** Done. Core [signals a session](../../design/core/mod/lines.md#session-signal) that opens at an agent's switch. Commit: `fix(core): signal a session at an agent's switch`.
 4. **Answer.** In the bridge, keep a session signal that comes while a turn is ending, and play it after that turn. When an answer turn reaches a limit or the run stops, close the open sessions with no answer. A limit then no longer stops the run.
 
    Commit: `feat(core): answer waiting requests before the turn ends`.
@@ -27,4 +27,3 @@ In one round, an agent answers a troop warning from an AI and a deal from you, a
 - [design/agents/deals-and-wars.md](../../design/agents/deals-and-wars.md#what-an-ai-sends-an-agent): the limit on an answer, and what closes a session.
 - [design/agents/turn-loop/turn-ends.md](../../design/agents/turn-loop/turn-ends.md#order-of-the-switches): the requests in the order of the switches.
 - [design/agents/turn-loop/answer-turns.md](../../design/agents/turn-loop/answer-turns.md): the answer turn at a switch, and what a limit does.
-- [design/core/mod/lines.md](../../design/core/mod/lines.md#session-signal): when `AGENT_SESSION` prints for an agent beside you.
