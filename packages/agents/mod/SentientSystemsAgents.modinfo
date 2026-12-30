@@ -99,6 +99,7 @@
 			<File>UI/SentientSystemsAgents_PendingLoad.lua</File>
 			<File>UI/SentientSystemsAgents_QueuedMoves.lua</File>
 			<File>UI/SentientSystemsAgents_SaveFolder.lua</File>
+			<File>UI/SentientSystemsAgents_SeatNames.lua</File>
 			<File>UI/SentientSystemsAgents_Seats.lua</File>
 			<File>UI/SentientSystemsAgents_TurnEnds.lua</File>
 		</ImportFiles>

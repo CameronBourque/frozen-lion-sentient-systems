@@ -40,6 +40,9 @@ local function AddPlayer(id, mark)
 				return true
 			end
 		end,
+		GetNickName = function()
+			return "Named"
+		end,
 		SetSlotStatus = function() end,
 	}
 end
@@ -92,6 +95,11 @@ before_each(function()
 		end,
 	}
 	env.Network = { BroadcastPlayerInfo = function() end }
+	env.Locale = {
+		Lookup = function(key)
+			return key
+		end,
+	}
 	env.Events = Helpers.EventTable()
 	env.LuaEvents = Helpers.EventTable()
 	env.Modding = {

@@ -30,3 +30,16 @@ function SentientSystems_NumberDefaultNames(configs)
 		end
 	end
 end
+
+-- Only in game, since the lobby can't tell who a random leader will be.
+function SentientSystems_NameAgents(playerIDs)
+	for _, playerID in ipairs(playerIDs) do
+		local config = PlayerConfigurations[playerID]
+
+		if IsBlank(config:GetNickName() or "") then
+			SentientSystems_SetSeatName(config, Locale.Lookup(config:GetLeaderName()))
+			-- The gameplay side, which writes the notifications, needs it.
+			Network.BroadcastPlayerInfo(playerID)
+		end
+	end
+end

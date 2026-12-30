@@ -4,6 +4,7 @@ local Helpers = require("Helpers")
 local MOD_ID = "A650D0FD-3418-4B54-8FC1-9B1DD42ECC89"
 
 local env
+local names
 
 -- The marks of each player ID. An unmarked seat returns no value at all.
 local function SetMarks(marks)
@@ -21,6 +22,15 @@ local function SetMarks(marks)
 					return true
 				end
 			end,
+			GetNickName = function()
+				return names[id] or ""
+			end,
+			GetLeaderName = function()
+				return "LOC_LEADER_" .. id
+			end,
+			SetValue = function(_, _, name)
+				names[id] = name
+			end,
 		}
 	end
 end
@@ -34,6 +44,13 @@ before_each(function()
 	env.Events = Helpers.EventTable()
 	env.LuaEvents = Helpers.EventTable()
 	env.ExposedMembers = { SentientSystems = {} }
+	env.Network = { BroadcastPlayerInfo = function() end }
+	env.Locale = {
+		Lookup = function(key)
+			return "text of " .. key
+		end,
+	}
+	names = {}
 	SetMarks({})
 	env.Modding = {
 		GetActiveMods = function()
@@ -104,6 +121,16 @@ describe("the player list", function()
 
 		assert.equal(2, #env.printed)
 		assert.is_truthy(env.printed[2]:find("[SENTIENTSYSTEMS] ERROR ShareWithCore", 1, true))
+	end)
+end)
+
+describe("the agents' names", function()
+	it("go to the seats that the lobby marked as agents", function()
+		SetMarks({ [0] = "SENTIENT_SYSTEMS_HUMAN", [1] = "SENTIENT_SYSTEMS_AGENT", [3] = "SENTIENT_SYSTEMS_AGENT" })
+
+		Game.run(env, "UI/SentientSystemsAgents_UI.lua")
+
+		assert.same({ [1] = "text of LOC_LEADER_1", [3] = "text of LOC_LEADER_3" }, names)
 	end)
 end)
 

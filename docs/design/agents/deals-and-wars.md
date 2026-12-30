@@ -18,7 +18,7 @@ A war begins as soon as the agent declares it, which can be during your turn. It
 
 ### Names
 
-In a hosted game, the notifications leave out the agent's name, as [between-human-seats.md](../../findings/actions/diplomacy/between-human-seats.md#from-an-agent-to-you) shows, so the agent players mod must add it.
+In a hosted game, the notifications name the agent, because the agent players mod [names its seat](slot-type/agent-option.md#agents). They [leave out the name](../../findings/actions/diplomacy/between-human-seats.md#from-an-agent-to-you) of a seat that has none.
 
 ### In a local game
 
