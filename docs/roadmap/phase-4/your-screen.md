@@ -30,7 +30,10 @@ Every fix asks one question: who is the [viewer](../../design/agents/cover-and-s
 6. **Panels.** Without the panels override, your panels show the agent's for about 5 s late in a game. Play 15 late rounds of a hosted game with it, and record whether it is safe.
 
    It is, [with the notification panel left out](../../findings/lua/computer-slots/stall-cause.md#which-fix-it-comes-with). Commit: `docs: test the panels override in long hosted games`.
-7. **Game over screen.** The game shows it when the local player is defeated, so an agent defeated at its switch [shows it to you](../../findings/state/victories/game-end.md#what-we-know-now), and your own defeat during a switch doesn't.
+7. **Your panels.** Make the top panel, the leaders' scores, the world tracker, and the turn button read the viewer. Leave the notification panel alone, and send nothing from the turn button during a switch.
+
+   Play 15 late rounds with them. Commit: `feat(agents): keep your panels while agents end their turns`.
+8. **Game over screen.** The game shows it when the local player is defeated, so an agent defeated at its switch [shows it to you](../../findings/state/victories/game-end.md#what-we-know-now), and your own defeat during a switch doesn't.
 
    Show it only when the last person is defeated, or when a person or an agent wins. Show a win from the viewer's side, whoever is the local player. Ask first whether an AI civ's win shows it too, as it does now.
 
@@ -38,13 +41,13 @@ Every fix asks one question: who is the [viewer](../../design/agents/cover-and-s
 
 ## Done when
 
-In 10 late rounds with two agents, no recording shows an agent's land, fog of war, or unit flags, and your camera stays where you left it.
+In 10 late rounds with two agents, no recording shows an agent's land, fog of war, or unit flags, and your camera and [your panels](../../design/agents/cover-and-spectator.md#your-panels) stay yours.
 
 An agent's defeat at its switch shows you no game over screen. The last person's defeat shows one, and so does an agent's win, from your view.
 
 ## Record
 
-- [design/agents/cover-and-spectator.md](../../design/agents/cover-and-spectator.md#your-own-screen): the fixes as built, and whether the panels stay yours.
+- [design/agents/cover-and-spectator.md](../../design/agents/cover-and-spectator.md#your-own-screen): the fixes as built.
 - [design/agents/turn-loop/turn-ends.md](../../design/agents/turn-loop/turn-ends.md#the-local-seat): the switch with a viewer.
 - [findings/tuner/great-wall.md](../../findings/tuner/great-wall.md): why an agent's Great Wall shows, and what each fix did.
 - [findings/lua/computer-slots/switch-pause.md](../../findings/lua/computer-slots/switch-pause.md#questions): where the fix goes, and the colors of a new city.

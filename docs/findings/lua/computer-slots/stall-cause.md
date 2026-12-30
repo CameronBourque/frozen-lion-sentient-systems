@@ -73,7 +73,8 @@ The four fixes are in [your-screen-switch.md](../../tuner/your-screen-switch.md#
 | 5 | All but the override | Yes | Turns 96 to 103 played, no failure |
 | 6, hosted | All four | No | Freeze on turn 101, after five full rounds |
 | 7 and 8, hosted | All four, with no override in the notification panel | No | Turns 96 to 110 played in each, no failure |
+| 9, hosted | All four, with the override in the [mod's four panels](../../../design/agents/cover-and-spectator.md#your-panels) only | No | Turns 97 to 111 played, no failure |
 
-In games 6 to 8, Civ6DllLoader was in the game's folder. Its log shows that it loaded no plugin.
+In games 6 to 9, Civ6DllLoader was in the game's folder. Its log shows that it loaded no plugin.
 
 Date checked: running game on Windows on 2026-12-23 and 2026-12-30, and the game files on 2026-12-23.

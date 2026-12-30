@@ -22,6 +22,7 @@ Each test ran with the switch in [kept-view.md](kept-view.md#method), which keep
 - **The override keeps the panels with player 0.** With both functions returning 0, the top panel, the leader portrait, and the tech tree were player 0's on the held-back player's turn. Confirmed, 2026-12-22.
 - **It must leave the notification panel out.** With that panel included, late games [crashed or froze](stall-cause.md#which-fix-it-comes-with). Without it, 30 late rounds passed. Confirmed, 2026-12-30.
 - **The notifications are then the agents' for about 5 s a round.** The top panel, the world tracker, and the turn button stayed player 0's in the rounds measured. Confirmed, 2026-12-30.
+- **A mod can put it in a panel by itself.** A script that replaces the panel's sets both functions, then includes the game's. In a small hosted game, the top panel, the leaders' scores, the world tracker, and the turn button loaded that way with no error. Confirmed, 2026-12-30.
 - **No banner stretched in those rounds.** The agent players mod's [skipped color calls](../../../design/agents/cover-and-spectator.md#the-pause-at-a-switch) were in place. Confirmed, 2026-12-30.
 - **It takes about 5 s for the whole UI.** The probe replaced the functions in 110 or 111 states, one after another, through the tuner. A reload removes them. Confirmed, 2026-12-22.
 - **Some states refused it.** The tuner client's check of the state's name failed for these:

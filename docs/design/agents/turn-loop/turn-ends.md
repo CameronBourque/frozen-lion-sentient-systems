@@ -41,7 +41,7 @@ An agent beside you can act after you end your turn, and each of its orders can 
 
 The mod sees your end turn and your cancel in the turn panel. `UI/SentientSystemsAgents_ActionPanel.lua` replaces the game's `ActionPanel` script in games from the lobby. It includes the script it replaces, and tells the mod's UI script of both requests before it sends them.
 
-During a switch, the panel acts for the agent in the seat, so the mod ignores both.
+During a switch, the panel sends neither. It [shows your turn](../cover-and-spectator.md#your-panels), but a request would act for the agent in the seat.
 
 ## A World Congress session
 

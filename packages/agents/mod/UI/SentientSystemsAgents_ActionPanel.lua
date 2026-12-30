@@ -1,22 +1,21 @@
 -- Turn panel: docs/design/agents/turn-loop/turn-ends.md#your-turn
 
-include("Civ6Common")
-
--- Expansions replace it too: docs/findings/tuner/turns/reopened-turns.md
-if IsExpansion2Active() then
-	include("ActionPanel_Expansion2")
-elseif IsExpansion1Active() then
-	include("ActionPanel_Expansion1")
-else
-	include("ActionPanel")
-end
+include("SentientSystemsAgents_ViewerPanel")
+SentientSystems_LoadViewerPanel("ActionPanel", "ActionPanel_Expansion1", "ActionPanel_Expansion2")
 
 local GameUI = UI
 
 local function RequestAction(action, ...)
-	if action == ActionTypes.ACTION_ENDTURN then
+	local isEndTurn, isCancel = action == ActionTypes.ACTION_ENDTURN, action == ActionTypes.ACTION_UNREADYTURN
+
+	-- It would end the turn of the agent in the seat.
+	if (isEndTurn or isCancel) and not SentientSystems_IsViewerSeated() then
+		return
+	end
+
+	if isEndTurn then
 		LuaEvents.SentientSystemsAgents_EndTurn()
-	elseif action == ActionTypes.ACTION_UNREADYTURN then
+	elseif isCancel then
 		LuaEvents.SentientSystemsAgents_CancelEndTurn()
 	end
 

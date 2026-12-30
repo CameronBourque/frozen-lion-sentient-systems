@@ -6,9 +6,9 @@ What a human sees while agents play. When one person plays, their own screen sta
 
 When you are the only person in the game, your screen stays yours while an agent is the local player. A card on every round would interrupt a single-player game.
 
-The local observer, the camera, and the unit flags stay with you. The top panel, the notifications, and the turn button become the agent's for some seconds late in a game.
+The local observer, the camera, the unit flags, and [the panels that are always up](#your-panels) stay with you. The notifications become the agent's for some seconds late in a game.
 
-The mod doesn't have the fix that keeps those panels. It is safe only [with the notification panel left out](../../findings/lua/computer-slots/stall-cause.md#which-fix-it-comes-with). What each fix does is in [findings/tuner/your-screen-switch.md](../../findings/tuner/your-screen-switch.md#the-fixes).
+What each fix does is in [findings/tuner/your-screen-switch.md](../../findings/tuner/your-screen-switch.md#the-fixes).
 
 The fixes hold at the end of the round. An agent's deals and peace offers use the same switches, as [deals-and-wars.md](deals-and-wars.md) says, so none interrupts your turn. Its wars need no switch.
 
@@ -17,6 +17,18 @@ The fixes hold at the end of the round. An agent's deals and peace offers use th
 The viewer is the person whose screen it is. A switch to an agent keeps the viewer, and a switch to a person makes that person the viewer. So a switch names two players: the one who gets the seat, and the viewer.
 
 Each fix reads the viewer, not the local player, which is the agent during a switch. Anything the viewer can't see stays hidden, such as an agent's unit flags. The viewer is built in phase 4, in [your-screen.md](../../roadmap/phase-4/your-screen.md).
+
+### Your panels
+
+Each of the game's panels asks who the local player is. So during a switch, it would show the agent's gold, research, and scores.
+
+`UI/SentientSystemsAgents_ViewerPanel.lua` makes a panel read the viewer instead, then loads the game's own script for the expansion in play. Four panels start from it, and each has a file that replaces the game's: the top panel, the leaders' scores, the world tracker, and the turn button.
+
+- **The turn button sends nothing during a switch.** It shows your turn, but a request would act for the agent in the seat.
+- **The notification panel stays the game's.** With the same change there, late games [crashed or froze](../../findings/lua/computer-slots/stall-cause.md#which-fix-it-comes-with).
+- **Other screens stay the game's too.** One that you open during a switch can show the agent's values until your seat is back.
+
+Only a game from the lobby loads them.
 
 ### Unit flags
 
@@ -77,7 +89,8 @@ See [findings/state/tile-visibility.md](../../findings/state/tile-visibility.md#
 | --- | --- |
 | Your own screen stays up when you are the only person | A card on every round would interrupt a single-player game |
 | A switch names the viewer apart from the player who gets the seat | The game's UI states can't tell whose screen it is: [`Game.GetLocalObserver()` returns the agent there](../../findings/lua/computer-slots/kept-view.md#what-we-know-now) |
-| The panels show the agent's values for some seconds late in a game | The fix that keeps them isn't in the mod. In the notification panel, it comes with crashes and freezes |
+| Only the four panels that are always up read the viewer | You see them at every switch. Each panel more is a script that can clash with another mod's |
+| The notifications show the agent's for some seconds late in a game | The change that keeps the panels yours comes with crashes and freezes there |
 | An agent's Great Wall shows through your fog | It is a bug in the game's renderer, out of reach of our DLL. Changing the view again to put it right came with a crash late in a game, and a wall drawn wrong is better than a crash |
 | Every player's flags follow the viewer, not only the agents' | At its switch, an agent also brings up the flags of the neighbors and barbarians that it sees |
 | The mod replaces the unit flag script | The script loads no extra files. Another mod that replaces the same script may not work beside it |
