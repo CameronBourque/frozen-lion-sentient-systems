@@ -4,7 +4,6 @@ import type { CallToolResult, McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { readChoices } from "../choices/choices.js";
 import type { GameClient, StashResult } from "../game/client.js";
-import type { Logger } from "../log.js";
 import { lookup, lookupPage, lookupSection, lookupSections } from "../lookup/lookup.js";
 import { readPlacement } from "../placement/placement.js";
 import { readCityRoutes } from "../state/city-routes.js";
@@ -13,7 +12,8 @@ import { type ModelState, modelState, readState } from "../state/state.js";
 import { readGovernorTree } from "../trees/governors.js";
 import { readCivicTree, readTechTree } from "../trees/research.js";
 import type { ToolContext } from "./context.js";
-import { readForPlayer, readFromGame } from "./results.js";
+import type { PlayerResult } from "./player.js";
+import { errorResult, findPlayer, readFromGame, type ReadResult, toolResult } from "./results.js";
 
 const GET_STATE = `Read your empire and everything you can see, as JSON. Each turn message already holds it as the turn began, and each action's result shows what it changed. It's large, so call it only when a decision needs something neither shows.
 
@@ -71,53 +71,67 @@ const READ_CIVILOPEDIA = `Open the Civilopedia by ID, as JSON. Use it for exact 
 - sectionID alone: lists that section's pages by group.
 - Neither: lists the sections.`;
 
-export function registerStateTools(server: McpServer, { client, player, logger }: ToolContext): void {
-	server.registerTool("get_state", { description: GET_STATE }, () => logRead(logger, "get_state", {}, readForPlayer(client, player, (playerID) => readModelState(client, playerID))));
+export function registerStateTools(server: McpServer, context: ToolContext): void {
+	const { client } = context;
+
+	server.registerTool("get_state", { description: GET_STATE }, () => readForPlayer(context, "get_state", {}, (playerID) => readModelState(client, playerID)));
 	server.registerTool("get_choices", {
 		description: GET_CHOICES,
 		inputSchema: z.object({
 			cityID: z.int().optional().describe("One of your cities' id, from get_state. Leave it out for every city."),
 		}),
-	}, ({ cityID }) => logRead(logger, "get_choices", { cityID }, readForPlayer(client, player, (playerID) => readChoices(client, playerID, cityID))));
+	}, ({ cityID }) => readForPlayer(context, "get_choices", { cityID }, (playerID) => readChoices(client, playerID, cityID)));
 	server.registerTool("get_placement", {
 		description: GET_PLACEMENT,
 		inputSchema: z.object({
 			cityID: z.int().describe("The city's id, from get_state."),
 			type: z.string().describe("The district or wonder, such as DISTRICT_CAMPUS or BUILDING_STONEHENGE."),
 		}),
-	}, ({ cityID, type }) => logRead(logger, "get_placement", { cityID, type }, readForPlayer(client, player, (playerID) => readPlacement(client, playerID, cityID, type))));
-	server.registerTool("get_tech_tree", { description: GET_TECH_TREE }, () => logRead(logger, "get_tech_tree", {}, readForPlayer(client, player, (playerID) => readTechTree(client, playerID))));
-	server.registerTool("get_civic_tree", { description: GET_CIVIC_TREE }, () => logRead(logger, "get_civic_tree", {}, readForPlayer(client, player, (playerID) => readCivicTree(client, playerID))));
-	server.registerTool("get_governor_tree", { description: GET_GOVERNOR_TREE }, () => logRead(logger, "get_governor_tree", {}, readForPlayer(client, player, (playerID) => readGovernorTree(client, playerID))));
+	}, ({ cityID, type }) => readForPlayer(context, "get_placement", { cityID, type }, (playerID) => readPlacement(client, playerID, cityID, type)));
+	server.registerTool("get_tech_tree", { description: GET_TECH_TREE }, () => readForPlayer(context, "get_tech_tree", {}, (playerID) => readTechTree(client, playerID)));
+	server.registerTool("get_civic_tree", { description: GET_CIVIC_TREE }, () => readForPlayer(context, "get_civic_tree", {}, (playerID) => readCivicTree(client, playerID)));
+	server.registerTool("get_governor_tree", { description: GET_GOVERNOR_TREE }, () => readForPlayer(context, "get_governor_tree", {}, (playerID) => readGovernorTree(client, playerID)));
 	server.registerTool("get_trade_routes", {
 		description: GET_TRADE_ROUTES,
 		inputSchema: z.object({ cityID: z.int().describe("The id of one of your cities, from get_state.") }),
-	}, ({ cityID }) => logRead(logger, "get_trade_routes", { cityID }, readForPlayer(client, player, (playerID) => readCityRoutes(client, playerID, cityID))));
+	}, ({ cityID }) => readForPlayer(context, "get_trade_routes", { cityID }, (playerID) => readCityRoutes(client, playerID, cityID)));
 	server.registerTool("get_great_work_moves", {
 		description: GET_GREAT_WORK_MOVES,
 		inputSchema: z.object({ workIndex: z.int().describe("The work's index, from greatWorks.slots[].work.index in get_state.") }),
-	}, ({ workIndex }) => logRead(logger, "get_great_work_moves", { workIndex }, readForPlayer(client, player, (playerID) => readGreatWorkMoves(client, playerID, workIndex))));
+	}, ({ workIndex }) => readForPlayer(context, "get_great_work_moves", { workIndex }, (playerID) => readGreatWorkMoves(client, playerID, workIndex)));
 	server.registerTool("search_civilopedia", {
 		description: SEARCH_CIVILOPEDIA,
 		inputSchema: z.object({
 			query: z.string().min(1).describe("Words to find, such as campus adjacency or Gilgamesh."),
 		}),
-	}, ({ query }) => logRead(logger, "search_civilopedia", { query }, readFromGame(client, () => lookup(client, query))));
+	}, ({ query }) => readForAnyone(context, "search_civilopedia", { query }, () => lookup(client, query)));
 	server.registerTool("read_civilopedia", {
 		description: READ_CIVILOPEDIA,
 		inputSchema: z.object({
 			pageID: z.string().min(1).optional().describe("The page to open, such as UNIT_SETTLER."),
 			sectionID: z.string().min(1).optional().describe("The section, such as UNITS or CONCEPTS."),
 		}),
-	}, ({ pageID, sectionID }) => logRead(logger, "read_civilopedia", { pageID, sectionID }, readFromGame(client, () => readCivilopedia(client, pageID, sectionID))));
+	}, ({ pageID, sectionID }) => readForAnyone(context, "read_civilopedia", { pageID, sectionID }, () => readCivilopedia(client, pageID, sectionID)));
+}
+
+type ReadArgs = Record<string, unknown>;
+
+function readForPlayer(context: ToolContext, tool: string, args: ReadArgs, read: (playerID: number) => Promise<ReadResult>): Promise<CallToolResult> {
+	return logRead(context, tool, args, async (found) => found.ok ? toolResult(await read(found.playerID)) : errorResult(found.error));
+}
+
+// The Civilopedia is the same for every player, so it opens with none too.
+function readForAnyone(context: ToolContext, tool: string, args: ReadArgs, read: () => Promise<ReadResult>): Promise<CallToolResult> {
+	return logRead(context, tool, args, () => readFromGame(context.client, read));
 }
 
 // The bytes show how much each read adds to the turn's conversation.
-async function logRead(logger: Logger, tool: string, args: Record<string, unknown>, read: Promise<CallToolResult>): Promise<CallToolResult> {
-	const result = await read;
+async function logRead({ client, player, logger }: ToolContext, tool: string, args: ReadArgs, read: (found: PlayerResult) => Promise<CallToolResult>): Promise<CallToolResult> {
+	const found = await findPlayer(client, player);
+	const result = await read(found);
 	const bytes = result.content.filter((part) => part.type === "text").reduce((total, part) => total + Buffer.byteLength(part.text), 0);
 
-	logger.decision("read", `${tool}: ${bytes} bytes`, { tool, args, ok: result.isError !== true, bytes });
+	logger.decision("read", `${tool}: ${bytes} bytes`, { ...(found.ok ? { player: found.playerID } : {}), tool, args, ok: result.isError !== true, bytes });
 
 	return result;
 }

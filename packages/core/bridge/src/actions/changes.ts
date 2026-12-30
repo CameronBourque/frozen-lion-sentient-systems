@@ -59,12 +59,17 @@ export function listenForDone(client: GameClient): DoneListener {
 	};
 }
 
+export interface WatchedAction {
+	tool: string;
+	player: number;
+	watch: Watch;
+}
+
 // A failed read falls back to the took-the-request text.
 export async function describeChanges(
 	client: GameClient,
 	logger: Logger,
-	tool: string,
-	watch: Watch,
+	{ tool, player, watch }: WatchedAction,
 	listener: DoneListener,
 	waits = WAITS,
 ): Promise<string> {
@@ -77,7 +82,7 @@ export async function describeChanges(
 	const changed = await client.call("SentientSystems_GetChanged", [watch.token], CHANGED, "action changes");
 
 	if (!changed.ok) {
-		logger.warn("action_changes_failed", `Can't read what ${tool} changed, so it returns that the game took the request: ${changed.error}`, { tool, token: watch.token, reason: changed.error });
+		logger.warn("action_changes_failed", `Can't read what ${tool} changed, so it returns that the game took the request: ${changed.error}`, { tool, player, token: watch.token, reason: changed.error });
 
 		return TOOK_REQUEST;
 	}
@@ -85,7 +90,7 @@ export async function describeChanges(
 	const { shown, ...records } = changed.value;
 
 	if (!shown) {
-		logger.warn("action_late", `The game didn't show ${tool}'s effect in time, so its records may be the old ones`, { tool, token: watch.token });
+		logger.warn("action_late", `The game didn't show ${tool}'s effect in time, so its records may be the old ones`, { tool, player, token: watch.token });
 	}
 
 	return JSON.stringify(shown ? records : { ...records, shown });

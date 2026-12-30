@@ -154,7 +154,10 @@ describe("record_decision and record_result", () => {
 		fs.writeFileSync(path.join(folder(3), "decisions.jsonl"), "not JSON\n");
 		answerTurn(5);
 
+		const warn = vi.spyOn(QUIET, "warn");
+
 		expect(await call(await connect(), "record_decision", WAR)).toEqual({ text: "Recorded decision 1.", isError: false });
+		expect(warn).toHaveBeenCalledWith("memory_unreadable", expect.any(String), { player: 3, folder: folder(3) });
 		expect(fs.readdirSync(folder(3)).some((name) => name.startsWith("decisions.jsonl.unreadable-"))).toBe(true);
 	});
 

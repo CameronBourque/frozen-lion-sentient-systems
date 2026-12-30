@@ -36,20 +36,20 @@ describe("what readLine logs for each event", () => {
 	}
 
 	test("names a turn by its player ID and game turn", () => {
-		expect(logged("[SENTIENTSYSTEMS] AGENT_TURN 0 54")).toEqual(["info", "turn", "Player 0's turn 54 started", { playerId: 0, turn: 54 }]);
+		expect(logged("[SENTIENTSYSTEMS] AGENT_TURN 0 54")).toEqual(["info", "turn", "Player 0's turn 54 started", { player: 0, turn: 54 }]);
 	});
 
 	test("says when a turn starts again", () => {
-		expect(logged("[SENTIENTSYSTEMS] AGENT_TURN 0 54 again")).toEqual(["info", "turn", "Player 0's turn 54 started again, because the game cancelled its end", { playerId: 0, turn: 54, again: true }]);
+		expect(logged("[SENTIENTSYSTEMS] AGENT_TURN 0 54 again")).toEqual(["info", "turn", "Player 0's turn 54 started again, because the game cancelled its end", { player: 0, turn: 54, again: true }]);
 	});
 
 	test("names a turn from an older core mod by its player ID alone", () => {
-		expect(logged("[SENTIENTSYSTEMS] AGENT_TURN 0")).toEqual(["info", "turn", "Player 0's turn started", { playerId: 0 }]);
-		expect(logged("[SENTIENTSYSTEMS] AGENT_TURN 0 again")).toEqual(["info", "turn", "Player 0's turn started again, because the game cancelled its end", { playerId: 0, again: true }]);
+		expect(logged("[SENTIENTSYSTEMS] AGENT_TURN 0")).toEqual(["info", "turn", "Player 0's turn started", { player: 0 }]);
+		expect(logged("[SENTIENTSYSTEMS] AGENT_TURN 0 again")).toEqual(["info", "turn", "Player 0's turn started again, because the game cancelled its end", { player: 0, again: true }]);
 	});
 
 	test("names the player a leader screen waits on", () => {
-		expect(logged("[SENTIENTSYSTEMS] AGENT_SESSION 0")).toEqual(["info", "session", "A leader screen waits on player 0's answer outside its turn", { playerId: 0 }]);
+		expect(logged("[SENTIENTSYSTEMS] AGENT_SESSION 0")).toEqual(["info", "session", "A leader screen waits on player 0's answer outside its turn", { player: 0 }]);
 	});
 
 	test("names the core version", () => {
@@ -90,7 +90,7 @@ describe("what readLine logs for each event", () => {
 			"info",
 			"agent_defeated",
 			"Player 0 was defeated on turn 40 with DEFEAT_DEFAULT",
-			{ playerId: 0, turn: 40, defeat: "DEFEAT_DEFAULT" },
+			{ player: 0, turn: 40, defeat: "DEFEAT_DEFAULT" },
 		]);
 	});
 

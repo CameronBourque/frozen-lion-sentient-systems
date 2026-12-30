@@ -46,7 +46,7 @@ export function registerAction(server: McpServer, { client, player, logger, clai
 				return textResult(HOLDS_REQUEST);
 			}
 
-			return textResult(result.watch === undefined ? TOOK_REQUEST : await describeChanges(client, logger, tool, result.watch, listener));
+			return textResult(result.watch === undefined ? TOOK_REQUEST : await describeChanges(client, logger, { tool, player: playerID, watch: result.watch }, listener));
 		} finally {
 			listener.stop();
 		}

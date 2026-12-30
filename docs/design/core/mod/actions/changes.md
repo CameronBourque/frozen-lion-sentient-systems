@@ -45,9 +45,9 @@ The request and the watch go in the same command, and the game handles the reque
 
 ### Time limit
 
-The bridge waits 3 seconds for the line. The slowest effect in the finding showed after 1.9 seconds. When the time passes, the bridge calls `SentientSystems_GetChanged(token)` anyway, and the result holds `shown = false`. It logs an `action_late` warning with the tool and the token.
+The bridge waits 3 seconds for the line. The slowest effect in the finding showed after 1.9 seconds. When the time passes, the bridge calls `SentientSystems_GetChanged(token)` anyway, and the result holds `shown = false`. It logs an `action_late` warning with the tool, the player, and the token.
 
-If `SentientSystems_GetChanged` fails, such as after a load clears the open watches, the tool returns "The game took the request." as before, and the bridge logs an `action_changes_failed` warning with the error.
+If `SentientSystems_GetChanged` fails, such as after a load clears the open watches, the tool returns "The game took the request." as before, and the bridge logs an `action_changes_failed` warning with the same fields and the error.
 
 ### Watches with no event
 

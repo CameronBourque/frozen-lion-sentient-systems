@@ -65,7 +65,7 @@ describe("describeChanges", () => {
 		answerStash(game, { "SentientSystems_GetChanged(1)": { units: [GONE], cities: [], blockers: NO_BLOCKERS, shown: true } });
 		await done(1);
 
-		expect(await describeChanges(client, logger, "move_unit", { token: 1, event: "UnitMoveComplete" }, listener, WAITS)).toBe(JSON.stringify({ units: [GONE], cities: [], blockers: NO_BLOCKERS }));
+		expect(await describeChanges(client, logger, { tool: "move_unit", player: 3, watch: { token: 1, event: "UnitMoveComplete" } }, listener, WAITS)).toBe(JSON.stringify({ units: [GONE], cities: [], blockers: NO_BLOCKERS }));
 		listener.stop();
 	});
 
@@ -74,7 +74,7 @@ describe("describeChanges", () => {
 
 		answerStash(game, { "SentientSystems_GetChanged(2)": { units: [GONE], cities: [], blockers: NO_BLOCKERS, shown: true } });
 
-		expect(await describeChanges(client, logger, "unit_action", { token: 2 }, listener, WAITS)).toBe(JSON.stringify({ units: [GONE], cities: [], blockers: NO_BLOCKERS }));
+		expect(await describeChanges(client, logger, { tool: "unit_action", player: 3, watch: { token: 2 } }, listener, WAITS)).toBe(JSON.stringify({ units: [GONE], cities: [], blockers: NO_BLOCKERS }));
 		listener.stop();
 	});
 
@@ -84,8 +84,8 @@ describe("describeChanges", () => {
 
 		answerStash(game, { "SentientSystems_GetChanged(3)": { units: [GONE], cities: [], blockers: NO_BLOCKERS, shown: false } });
 
-		expect(await describeChanges(client, logger, "move_unit", { token: 3, event: "UnitMoveComplete" }, listener, WAITS)).toBe(JSON.stringify({ units: [GONE], cities: [], blockers: NO_BLOCKERS, shown: false }));
-		expect(warn).toHaveBeenCalledWith("action_late", expect.stringContaining("move_unit"), { tool: "move_unit", token: 3 });
+		expect(await describeChanges(client, logger, { tool: "move_unit", player: 3, watch: { token: 3, event: "UnitMoveComplete" } }, listener, WAITS)).toBe(JSON.stringify({ units: [GONE], cities: [], blockers: NO_BLOCKERS, shown: false }));
+		expect(warn).toHaveBeenCalledWith("action_late", expect.stringContaining("move_unit"), { tool: "move_unit", player: 3, token: 3 });
 		listener.stop();
 	});
 
@@ -95,8 +95,8 @@ describe("describeChanges", () => {
 
 		game.onCommand = () => ({ error: "no open watch 4" });
 
-		expect(await describeChanges(client, logger, "unit_action", { token: 4 }, listener, WAITS)).toBe(TOOK_REQUEST);
-		expect(warn).toHaveBeenCalledWith("action_changes_failed", expect.stringContaining("unit_action"), expect.objectContaining({ tool: "unit_action", token: 4 }));
+		expect(await describeChanges(client, logger, { tool: "unit_action", player: 3, watch: { token: 4 } }, listener, WAITS)).toBe(TOOK_REQUEST);
+		expect(warn).toHaveBeenCalledWith("action_changes_failed", expect.stringContaining("unit_action"), expect.objectContaining({ tool: "unit_action", player: 3, token: 4 }));
 		listener.stop();
 	});
 });

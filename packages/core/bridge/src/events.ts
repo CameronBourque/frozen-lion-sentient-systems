@@ -203,10 +203,10 @@ function describeEvent(event: CoreEvent): EventLog {
 	switch (event.type) {
 		case "turn":
 			return event.again
-				? { level: "info", event: "turn", msg: `${turnName(event)} started again, because the game cancelled its end`, fields: { playerId: event.playerId, ...turnField(event.turn), again: true } }
-				: { level: "info", event: "turn", msg: `${turnName(event)} started`, fields: { playerId: event.playerId, ...turnField(event.turn) } };
+				? { level: "info", event: "turn", msg: `${turnName(event)} started again, because the game cancelled its end`, fields: { player: event.playerId, ...turnField(event.turn), again: true } }
+				: { level: "info", event: "turn", msg: `${turnName(event)} started`, fields: { player: event.playerId, ...turnField(event.turn) } };
 		case "session":
-			return { level: "info", event: "session", msg: `A leader screen waits on player ${event.playerId}'s answer outside its turn`, fields: { playerId: event.playerId } };
+			return { level: "info", event: "session", msg: `A leader screen waits on player ${event.playerId}'s answer outside its turn`, fields: { player: event.playerId } };
 		case "version":
 			return { level: "info", event: "core_version", msg: `Core mod version is ${event.version}`, fields: { version: event.version } };
 		case "loaded":
@@ -229,7 +229,7 @@ function describeEvent(event: CoreEvent): EventLog {
 				level: "info",
 				event: "agent_defeated",
 				msg: `Player ${event.playerId} was defeated on turn ${event.turn} with ${event.defeat}`,
-				fields: { playerId: event.playerId, turn: event.turn, defeat: event.defeat },
+				fields: { player: event.playerId, turn: event.turn, defeat: event.defeat },
 			};
 		case "option_off":
 			return {

@@ -69,7 +69,7 @@ describe("Logger", () => {
 		const print = spyAll();
 
 		vi.useFakeTimers({ now: new Date(2026, 9, 22, 9, 0, 0) });
-		new Logger().info("turn", "Player 0's turn started", { playerId: 0 });
+		new Logger().info("turn", "Player 0's turn started", { player: 0 });
 
 		expect(print.log.mock.calls).toEqual([["9:00:00 AM  Player 0's turn started"]]);
 	});
@@ -236,11 +236,11 @@ describe("Logger files", () => {
 
 		vi.useFakeTimers({ now: new Date(Date.UTC(2026, 9, 23, 23, 19, 11)) });
 		logger.openFile(file);
-		logger.info("turn", "Player 0's turn started", { playerId: 0 });
+		logger.info("turn", "Player 0's turn started", { player: 0 });
 		logger.warn("bad_line", "bad");
 
 		expect(fs.readFileSync(file, "utf8")).toBe([
-			"{\"time\":\"2026-10-23T23:19:11.000Z\",\"level\":\"info\",\"event\":\"turn\",\"msg\":\"Player 0's turn started\",\"playerId\":0}",
+			"{\"time\":\"2026-10-23T23:19:11.000Z\",\"level\":\"info\",\"event\":\"turn\",\"msg\":\"Player 0's turn started\",\"player\":0}",
 			"{\"time\":\"2026-10-23T23:19:11.000Z\",\"level\":\"warn\",\"event\":\"bad_line\",\"msg\":\"bad\"}",
 			"",
 		].join("\n"));
