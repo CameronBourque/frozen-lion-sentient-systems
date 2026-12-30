@@ -6,7 +6,7 @@ The page's frame that shows the feed's lists in tabs, scrolls back through them,
 
 Under the header, the feed's frame fills the rest of the window beside the [sidebar](../sidebar.md), and opens on the tab chosen last. `showFeed` in `ui/src/feed.ts` draws a tab for each list, in the table's order: **Actions**, **Notes**, and **Logs**.
 
-A tab shows its list, and each list puts the oldest record at the top. Each item draws the record's row from the [feed view](../../control/views.md#feed-view): its local time, then its kind and text, or its level and message.
+A tab shows its list, and each list puts the oldest record at the top. Each item draws the record's row from the [feed view](../../control/views.md#feed-view): its local time, then its agent, kind, and text, or its level and message. A long name wraps in its column.
 
 - **Marks.** A failed action, and a note that wasn't saved, are marked, with the failure under the text. A decision's reason sits under it in muted text. A warning or an error is marked in color.
 - **Events.** A `feed` event replaces the lists, and each `log` event adds its record to its list.

@@ -34,7 +34,7 @@ function rowLine(number: number, row: FeedRow): PaneLine {
 
 	const under = [row.detail, row.failure].filter((part) => part !== undefined).map((part) => `\n${INDENT}${part}`);
 
-	return { number, text: `${row.time}  ${row.kind}  ${row.text}${under.join("")}`, level: row.failure === undefined ? "log" : "error" };
+	return { number, text: `${row.time}  ${row.agent}  ${row.kind}  ${row.text}${under.join("")}`, level: row.failure === undefined ? "log" : "error" };
 }
 
 // Newer entries count up and older pages down; the marker sits between numbers.

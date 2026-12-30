@@ -39,6 +39,7 @@ Each field says whether it shows. A choice field also gives its options, its val
 
 `feedRow` in `src/control/views/feed-rows.ts` gives what a feed record shows, by the list that `feedListOf` puts it in, with its local time. The window's [feed frame](../page/feed/frame.md) draws each row as an item, and the full-screen console's [feed pane](../console/full-screen/feed-pane.md) as a line.
 
+- **Agent.** Each action and note names its agent, from the record's [`playerName`](../../bridge/logs.md), with one agent in the game too. One with no name shows its player ID, such as **Player 2**.
 - **Actions.** The kind and the reason. The kind is the action's `order`, or else its tool, in words: **Found city** for `unit_action`'s `found_city`, **End turn** for `end_turn`. A failed action has its failure, after **Failed**.
 - **Notes.** The kind and the text: **Plan** and the plan, **Journal** and the entry, **Decision** with its id, the decision, and its reason as the detail, after **Because**, and **Result of** the decision's id, and the result. A note that wasn't saved has its failure, after **Not saved**.
 - **Logs.** The level and the message. A warning or an error has the same word the console prints, `warning` or `error`.
@@ -73,6 +74,7 @@ Both **Actions** and **Notes** are at `ACTION_LEVEL` in `src/log-levels.ts`, whi
 | A provider shows when it can play or the setup can make it ready | The key needs the provider picked to hold a key for it, and the sign-in needs it picked to sign in. A provider that nothing in the setup can fix would lead nowhere, so its reason shows under the field instead |
 | The console walks the setup view's fields | The window and the console then offer the same providers, logins, and models, from one set of rules that one test covers. Each keeps its own drawing, such as the console's skipped menus and **What now?** |
 | The feed view gives each record's words, and each front end its layout | An action named in words in the window and by its tool in the console would read as two records. The window lays out items with a muted detail, and the console lines of text |
+| Every row names its agent, not only in a game with several | A rule for one agent would change the rows when a second one acts, and the name tells you whom you watch |
 | A tab turns off below its list's level, with the reason | At `info` or quieter the log holds no actions or notes, so an empty list would look like an agent that does nothing |
 | Kinds in words, and a tool that takes many actions shows the one it took | A player reads **Found city** faster than `unit_action`, and every `unit_action` would look alike |
 | The view shows **Logs** while the chosen list is off, and the chosen list after | **Logs** holds records at every level. Turning the chosen list back on returns the user to the list they picked |

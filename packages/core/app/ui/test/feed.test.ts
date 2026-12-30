@@ -89,7 +89,7 @@ describe("showFeed", () => {
 	test("lists each action's tool in words and its reason, with its local time", () => {
 		feed.replace({ actions: [action("set_production", "Campus first")], notes: [], logs: [] });
 
-		expect(shown("actions")).toEqual(["Set production | Campus first"]);
+		expect(shown("actions")).toEqual(["Player 0 | Set production | Campus first"]);
 		expect(list("actions").querySelector(".time")?.textContent).toBe(new Date(TIME).toLocaleTimeString("en-US"));
 	});
 
@@ -97,14 +97,21 @@ describe("showFeed", () => {
 		feed.add({ record: { ...action("unit_action", "A river site").record, order: "found_city" } });
 		feed.add({ record: { ...action("spy_mission", "Their treasury is full").record, order: "SIPHON_FUNDS" } });
 
-		expect(shown("actions")).toEqual(["Found city | A river site", "Siphon funds | Their treasury is full"]);
+		expect(shown("actions")).toEqual(["Player 0 | Found city | A river site", "Player 0 | Siphon funds | Their treasury is full"]);
+	});
+
+	test("puts the agent's name before the kind", () => {
+		feed.add({ record: { ...action("end_turn", "Done").record, playerName: "Dido" } });
+
+		expect(shown("actions")).toEqual(["Dido | End turn | Done"]);
+		expect(list("actions").querySelector(".agent")?.textContent).toBe("Dido");
 	});
 
 	test("marks a failed action with its failure", () => {
 		feed.add(action("move_unit", "Scout east", "The tile is blocked"));
 		feed.add({ record: { ...action("end_turn", "Done").record, ok: false } });
 
-		expect(shown("actions")).toEqual(["Move unit | Scout east | Failed: The tile is blocked", "End turn | Done | Failed: no reason given"]);
+		expect(shown("actions")).toEqual(["Player 0 | Move unit | Scout east | Failed: The tile is blocked", "Player 0 | End turn | Done | Failed: no reason given"]);
 		expect(list("actions").children[0].classList.contains("failed")).toBe(true);
 	});
 
@@ -112,7 +119,7 @@ describe("showFeed", () => {
 		feed.add(action("end_turn", "Done"));
 		feed.add(line("info", "Turn 3"));
 
-		expect(shown("actions")).toEqual(["End turn | Done"]);
+		expect(shown("actions")).toEqual(["Player 0 | End turn | Done"]);
 		expect(shown("logs")).toEqual(["Turn 3"]);
 	});
 
@@ -123,10 +130,10 @@ describe("showFeed", () => {
 		feed.add(note("decision_result", { tool: "record_result", id: 1, result: "The city grew fast." }));
 
 		expect(shown("notes")).toEqual([
-			"Plan | Take the coast.",
-			"Journal | Met Rome.",
-			"Decision 1 | Settle the coast. | Because: Fish and a harbor.",
-			"Result of 1 | The city grew fast.",
+			"Player 0 | Plan | Take the coast.",
+			"Player 0 | Journal | Met Rome.",
+			"Player 0 | Decision 1 | Settle the coast. | Because: Fish and a harbor.",
+			"Player 0 | Result of 1 | The city grew fast.",
 		]);
 		expect(list("notes").querySelector(".detail")?.textContent).toBe("Because: Fish and a harbor.");
 		expect(list("notes").querySelector(".time")?.textContent).toBe(new Date(TIME).toLocaleTimeString("en-US"));
@@ -139,9 +146,9 @@ describe("showFeed", () => {
 		feed.add({ record: { ...note("plan", { tool: "update_plan", plan: "Take the coast." }).record, ok: false } });
 
 		expect(shown("notes")).toEqual([
-			"Decision | Settle the coast. | Because: Fish. | Not saved: Couldn't save your decision: disk full",
-			"Result of 4 | Took two cities. | Not saved: No decision has the id 4.",
-			"Plan | Take the coast. | Not saved: no reason given",
+			"Player 0 | Decision | Settle the coast. | Because: Fish. | Not saved: Couldn't save your decision: disk full",
+			"Player 0 | Result of 4 | Took two cities. | Not saved: No decision has the id 4.",
+			"Player 0 | Plan | Take the coast. | Not saved: no reason given",
 		]);
 		expect([...list("notes").children].map((item) => item.classList.contains("failed"))).toEqual([true, true, true]);
 	});
@@ -167,8 +174,8 @@ describe("showFeed", () => {
 		feed.add(action("end_turn", "Newest"));
 
 		expect(list("actions").childElementCount).toBe(FEED_SIZE);
-		expect(shown("actions")[0]).toBe("End turn | Turn 1");
-		expect(shown("actions").at(-1)).toBe("End turn | Newest");
+		expect(shown("actions")[0]).toBe("Player 0 | End turn | Turn 1");
+		expect(shown("actions").at(-1)).toBe("Player 0 | End turn | Newest");
 	});
 
 	test("follows the newest record at the bottom, and stays put when scrolled up", () => {
@@ -292,7 +299,7 @@ describe("showFeed", () => {
 		feed.add(action("end_turn", "<img src=x>"));
 		feed.add(line("warn", "<b>bold</b>"));
 
-		expect(shown("actions")).toEqual(["End turn | <img src=x>"]);
+		expect(shown("actions")).toEqual(["Player 0 | End turn | <img src=x>"]);
 		expect(shown("logs")).toEqual(["warning | <b>bold</b>"]);
 		expect(root.querySelector("img, b")).toBeNull();
 	});
@@ -328,7 +335,7 @@ describe("showFeed", () => {
 			await settle();
 
 			expect(request).toHaveBeenCalledWith("/records?list=actions&file=game.log&offset=1000&count=500");
-			expect(shown("actions").slice(0, 3)).toEqual(["End turn | Turn 1", "End turn | Turn 2", "End turn | Turn 1000"]);
+			expect(shown("actions").slice(0, 3)).toEqual(["Player 0 | End turn | Turn 1", "Player 0 | End turn | Turn 2", "Player 0 | End turn | Turn 1000"]);
 			expect(element.scrollTop).toBe(20);
 
 			scrollTo(element, 0);
@@ -378,7 +385,7 @@ describe("showFeed", () => {
 
 			scrollTo(element, element.scrollHeight);
 
-			expect(shown("actions")[0]).toBe("End turn | Turn 1000");
+			expect(shown("actions")[0]).toBe("Player 0 | End turn | Turn 1000");
 		});
 
 		test("shows the records that arrive while scrolled up under a marker, and keeps every record", () => {
@@ -389,8 +396,8 @@ describe("showFeed", () => {
 			feed.add(action("end_turn", "Live one"));
 			feed.add(action("end_turn", "Live two"));
 
-			expect(shown("actions").slice(-3)).toEqual(["New records", "End turn | Live one", "End turn | Live two"]);
-			expect(shown("actions")[0]).toBe("End turn | Turn 1000");
+			expect(shown("actions").slice(-3)).toEqual(["New records", "Player 0 | End turn | Live one", "Player 0 | End turn | Live two"]);
+			expect(shown("actions")[0]).toBe("Player 0 | End turn | Turn 1000");
 			expect(element.scrollTop).toBe(100);
 		});
 
@@ -405,8 +412,8 @@ describe("showFeed", () => {
 			scrollTo(element, element.scrollHeight);
 
 			expect(shown("actions")).toHaveLength(FEED_SIZE);
-			expect(shown("actions")[0]).toBe("End turn | Turn 1001");
-			expect(shown("actions").at(-1)).toBe("End turn | Live");
+			expect(shown("actions")[0]).toBe("Player 0 | End turn | Turn 1001");
+			expect(shown("actions").at(-1)).toBe("Player 0 | End turn | Live");
 			expect(element.scrollTop).toBe(element.scrollHeight);
 		});
 
@@ -421,7 +428,7 @@ describe("showFeed", () => {
 			page.resolve(Response.json({ entries: [placed(1)], more: true }));
 			await settle();
 
-			expect(shown("actions")).toEqual(["End turn | New game"]);
+			expect(shown("actions")).toEqual(["Player 0 | End turn | New game"]);
 		});
 	});
 });

@@ -42,7 +42,11 @@ function rowItem(document: Document, row: FeedRow): HTMLElement {
 	}
 
 	item.classList.toggle("failed", row.failure !== undefined);
-	item.append(textElement(document, "span", "kind", row.kind), textElement(document, "span", "text", row.text));
+	item.append(
+		textElement(document, "span", "agent", row.agent),
+		textElement(document, "span", "kind", row.kind),
+		textElement(document, "span", "text", row.text),
+	);
 
 	for (const [className, text] of [["detail", row.detail], ["failure", row.failure]]) {
 		if (text !== undefined) {
