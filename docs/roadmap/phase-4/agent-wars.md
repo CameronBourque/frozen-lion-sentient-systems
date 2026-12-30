@@ -10,9 +10,7 @@ The design is in [deals-and-wars.md](../../design/agents/deals-and-wars.md#what-
 
    Then test the kinds not tried yet: colonial, reconquest, protectorate, retribution, and ideological. Check that the wars hold on the next turn. Commit: `docs: test each kind of war with no session`.
 2. **City-state wars.** Test the same call on a city-state, with and without a suzerain. Compare the start, the grievances, and the notification with the player operation that `SentientSystems_DeclareWar` sends now. Commit: `docs: test wars on city-states with no session`.
-3. **Denouncements.** Look for a way to denounce with no session, as a `DENOUNCE` session acts only for the local player. Try the game's other Lua calls first, then a call from a DLL.
-
-   Also check that a held denouncement goes out at the agent's switch and leaves no leader screen open. Commit: `docs: test a denouncement with no session`.
+3. **Denouncements.** Look for a way to denounce with no session, and record what stops it. Commit: `docs: test a denouncement with no session`.
 4. **Failures.** When a held request fails its second check, add the reason to the agent's events for its next turn, in place of the agent players mod's log line. Commit: `feat(core): report a held request that failed`.
 5. **Wars in the state.** For each met player, list the kinds of war that the game allows now, each with [the grievances it would cost](../../findings/actions/diplomacy/kinds-of-war.md#grievances), and the turn on which each side denounced the other. Show all of it for a human player and an agent too.
 
@@ -28,16 +26,12 @@ The design is in [deals-and-wars.md](../../design/agents/deals-and-wars.md#what-
    - The [ban](../../findings/actions/diplomacy/kinds-of-war.md#bans-on-a-kind-of-war), read from the modifiers in the game, so that it covers Canada and any civ of another mod.
 
    If none applies, say that the game refuses this kind of war for a reason it doesn't give. Check a ban in a game with Canada. Commit: `feat(core): let agents choose the kind of war`.
-7. **Denounce action.** Add a `denounce` tool, with the Lua call that task 3 found or as a held request. Commit: `feat(core): let agents denounce a player`.
+7. **Denounce action.** Add a `denounce` tool that sends [`SendAction`](../../findings/actions/diplomacy/denouncements.md#the-call). It goes out at once when the target is you. For another target, hold it until the agent's switch, and tell the agent so.
+
+   The call checks no rules, so check them first, and give the reason for a refusal as `declare_war` does. Also refuse a player that the agent denounced before, as the game gives no reason for that.
+
+   The game doesn't tell you that an agent denounced you. So send you a notification of the mod's own, with the agent's name. Commit: `feat(core): let agents denounce a player`.
 8. **Notifications.** The [player names](done/beside-you.md#player-names) put the agent's name in [the war notification](../../findings/tuner/player-names.md#results). Check the ones for a denouncement and a peace offer too, and record all of them. Commit: `docs: check the notifications of an agent's wars and peace`.
-
-## If a denouncement needs a DLL
-
-Give it a DLL of its own, for denouncements and any later diplomacy action that only a DLL can send. Keep it apart from [the local game's DLL](../../design/agents/dll.md), with its own build, hooks, and status, so that each one works without the other.
-
-- **On in every game.** It loads and works in each game with the mod on, hosted or local. The local game's hooks stay off until [a local game with agents](../../design/agents/dll.md#when-it-acts) turns them on.
-- **Its own step.** Add a step for it after the [DLL build](dll-build.md). This step ends with the held denouncement, which stays as the fallback when the DLL can't load, such as after a game update.
-- **Both in one game.** The `GameCores` row names one DLL. The local game's DLL loads in every game too, with its hooks off. So test the two together in a hosted game and a local one, as [chaining.md](../../findings/dll/chaining.md) does with another mod's DLL, and as [plugins](../../findings/dll/loader-plugin.md) of Civ6DllLoader.
 
 ## Done when
 
@@ -49,7 +43,7 @@ The agent also declares war on you, denounces you, and later offers you peace. E
 
 ## Record
 
-- [findings/actions/diplomacy/](../../findings/actions/diplomacy/README.md): the kinds of war in [kinds-of-war.md](../../findings/actions/diplomacy/kinds-of-war.md), and a new finding for the denouncement.
+- [findings/actions/diplomacy/](../../findings/actions/diplomacy/README.md): the kinds of war in [kinds-of-war.md](../../findings/actions/diplomacy/kinds-of-war.md), and the denouncement in [denouncements.md](../../findings/actions/diplomacy/denouncements.md).
 - [design/core/mod/actions/deals.md](../../design/core/mod/actions/deals.md#declare-war): the war and denounce actions, and their decisions.
 - [design/agents/deals-and-wars.md](../../design/agents/deals-and-wars.md#what-agents-send): denouncements, and the notifications as built.
 - [design/core/mod/state.md](../../design/core/mod/state.md): the new event, the kinds of war, and the denouncements.
