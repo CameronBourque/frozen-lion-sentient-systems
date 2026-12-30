@@ -317,7 +317,9 @@ local function ProposePeace(playerID, otherPlayerID)
 	return nil
 end
 
-SentientSystems_AddHeldAction("ProposePeace", ProposePeace)
+SentientSystems_AddHeldAction("ProposePeace", ProposePeace, function(otherPlayerID)
+	return "peace offer to player " .. otherPlayerID
+end)
 
 function SentientSystems_ProposePeace(playerID, otherPlayerID)
 	return SentientSystems_RunAction("ProposePeace", ProposePeace, playerID, otherPlayerID)

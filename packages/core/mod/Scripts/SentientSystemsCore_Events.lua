@@ -59,6 +59,11 @@ function SentientSystems_NoteMoveCancelled(playerID, unit, x, y)
 	AddEventMessage(playerID, "moveCancelled", text)
 end
 
+-- Held requests: docs/design/architecture/held-requests.md
+function SentientSystems_NoteRequestFailed(playerID, label, reason)
+	AddEventMessage(playerID, "requestFailed", "Your held " .. label .. " didn't go out: " .. reason)
+end
+
 local function FindVillageReward(hash)
 	for row in GameInfo.GoodyHutSubTypes() do
 		if DB.MakeHash(row.SubTypeGoodyHut) == hash then

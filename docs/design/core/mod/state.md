@@ -61,7 +61,7 @@ A feature that isn't in the ruleset, such as loyalty without the Rise and Fall e
 
 The events come from `Scripts/SentientSystemsCore_Events.lua`, which the UI script fills from `Events.UnitCaptured`, `Events.PostTourismBomb`, and `Events.GoodyHutReward`. It keeps them for a person too, so an agent that takes your seat reads what happened last turn.
 
-A village reward names its kind, not its amount, as [village-rewards.md](../../../findings/state/village-rewards.md) explains. The move actions add the moves they cancel, as [units.md](actions/units.md#moves) says.
+A village reward names its kind, not its amount, as [village-rewards.md](../../../findings/state/village-rewards.md) explains. The move actions add the moves they cancel, as [units.md](actions/units.md#moves) says. Core adds each [held request](../../architecture/held-requests.md) that failed.
 
 Each section of the view has its own file in `Scripts/State/`, such as `SentientSystemsCore_StateCities.lua`, which defines one global, such as `SentientSystems_GetCityStates(player)`. The state file loads each one and puts the sections together.
 

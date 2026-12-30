@@ -20,6 +20,7 @@ The end turn isn't on the list. The file keeps the round it was for, and `Sentie
 These rules apply to them:
 
 - **Core checks a held request again before it sends it.** The game may have changed since the agent called the tool. When a check fails, the request doesn't go out, and core adds a `requestFailed` event with the reason to the agent's [events](../core/mod/state.md). The agent reads it on its next turn.
+- **A failed end turn goes to the log.** The round can't go on without it, so no agent would read an event. `sendHeldRequest` returns the reason, and the agent players mod prints it.
 - **An end turn isn't checked again.** A blocker that came up since then would refuse it, and the round would wait for good.
 - **Core never sends for a player who isn't in the seat.** A request sent before the switch is held again, so an agent's end turn can't end yours.
 - **A repeated request is held once.** Otherwise the second peace offer to an AI would fail, because the first one ended the war. Core keeps a note of each held request until it sends it, and passes on only a new one. So the agent players mod must send every request it takes.
@@ -47,4 +48,5 @@ Core asks before it prints a turn signal, with `isTurnDone(playerID)` in the [sh
 | The agent players mod says when an agent is done, not core or the bridge | It ends the turn, so it knows whether it will end it again. A model that played the turn again could have its late `end_turn` held for the next turn, which would then end unplayed |
 | Core tells of each action, not only of those that send the game a request | Core can't tell which request will begin your turn again. A note too many changes nothing unless your turn begins again |
 | The bridge doesn't hold them | Every switch would depend on the tuner, and the seat has to be [set back in the same call](../../findings/tuner/human-seats.md#what-we-know-now) as the switch |
+| Core records a held request that failed, not the agent players mod | Core has the reason, the words for each action, and the agent's events |
 | Core checks a request both when the agent asks and when it goes out | The first check lets the agent decide again in the same turn. The second one catches what changed since |

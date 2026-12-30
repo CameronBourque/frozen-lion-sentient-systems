@@ -39,6 +39,8 @@ An ok result with `held: true` is a [held request](../../../architecture/held-re
 
 An action that needs the local seat calls `SentientSystems_HoldRequest(name, playerID, ...)` after its checks, just before it sends. When that returns true, the action returns `held` and sends nothing.
 
+The action also calls `SentientSystems_AddHeldAction(name, action, getLabel)`, so core can run it after the switch. `getLabel` names the request in the event that says it failed. The end turn passes none, so it has no event.
+
 `SentientSystems_AddHeldAction(name, action)` names the function that sends the request after the switch. For most it's the action itself, which checks again.
 
 ### Answer a leader screen first

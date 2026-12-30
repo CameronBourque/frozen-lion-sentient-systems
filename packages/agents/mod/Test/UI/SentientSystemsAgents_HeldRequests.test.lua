@@ -55,7 +55,7 @@ describe("SentientSystems_SendHeldRequests", function()
 		assert.same({ { "ProposePeace", 2, 4 } }, sent)
 	end)
 
-	it("logs the reason a request didn't go out, and sends the rest", function()
+	it("sends the rest after one that core refuses, and leaves the reason to core", function()
 		reasons.ProposePeace = "You aren't at war with player 4."
 		env.SentientSystems_KeepHeldRequest("ProposePeace", 1, 4)
 		env.SentientSystems_KeepHeldRequest("UnitAction", 1, 131073, "concert")
@@ -63,7 +63,17 @@ describe("SentientSystems_SendHeldRequests", function()
 		env.SentientSystems_SendHeldRequests(1)
 
 		assert.equal(2, #sent)
-		assert.same({ "Player 1's held ProposePeace didn't go out: You aren't at war with player 4." }, env.printed)
+		assert.same({}, env.printed)
+	end)
+end)
+
+describe("SentientSystems_SendEndTurn", function()
+	it("logs the reason an end turn didn't go out", function()
+		reasons.EndTurn = "EndTurn failed: no action"
+
+		env.SentientSystems_SendEndTurn(1)
+
+		assert.same({ "Player 1's held end turn didn't go out: EndTurn failed: no action" }, env.printed)
 	end)
 end)
 

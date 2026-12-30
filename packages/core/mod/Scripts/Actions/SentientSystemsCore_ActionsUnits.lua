@@ -194,7 +194,9 @@ local function UnitAction(playerID, unitID, action, x, y, type)
 	return SentientSystems_Watched(failure, GetOrderWatch(playerID, unit, action))
 end
 
-SentientSystems_AddHeldAction("UnitAction", UnitAction)
+SentientSystems_AddHeldAction("UnitAction", UnitAction, function(unitID, action)
+	return action .. " order to unit " .. unitID
+end)
 
 function SentientSystems_UnitAction(playerID, unitID, action, x, y, type)
 	return SentientSystems_RunAction("UnitAction", UnitAction, playerID, unitID, action, x, y, type)
