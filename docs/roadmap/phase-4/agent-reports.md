@@ -8,10 +8,10 @@ The [metrics file](../../design/evaluation/metrics-line.md) already has a line f
 
 1. **Numbers.** In `src/evaluation/`, measure each player with a `turn_ended` record. The JSON report holds a list of agents, each with its player, models, snapshots, reliability, and state size.
 
-   Remove the warning that only the first player is measured. Commit: `feat(core): measure every agent in a game`.
-2. **Markdown.** Start the report with a table that has a row for each agent: its last score rank, failed action rate, forced turns, and tokens and cost per turn.
+   In the Markdown, give each agent a section with its own tables. A game with one agent keeps today's layout.
 
-   Then give each agent a section with its own tables. A game with one agent keeps today's layout. Commit: `feat(core): report on each agent`.
+   Remove the warning that only the first player is measured. Commit: `feat(core): measure every agent in a game`.
+2. **Summary.** Start the Markdown of a game with several agents with a table that has a row for each agent: its last score rank, failed action rate, forced turns, and tokens and cost per turn. Commit: `feat(core): compare the agents at the top of the report`.
 
 ## Done when
 

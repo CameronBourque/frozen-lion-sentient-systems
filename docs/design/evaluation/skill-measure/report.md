@@ -14,7 +14,9 @@ A relative path is read from the folder `npm` was started in, so a path from the
 
 `writeReport` in `src/evaluation/report.ts` builds and writes the report, and `scripts/evaluate.ts` only prints its warnings and the files it wrote.
 
-The agent's player is the `player` of the log's `turn_ended` records, because the metrics lines don't mark which player is the agent. A log with no `turn_ended` record has no agent to measure, so the command writes no report and exits with code 1 and a message that says why.
+The agents are the players with a `turn_ended` record in the log, because the metrics lines don't mark which players are agents. The evaluator measures each of them.
+
+A log with no `turn_ended` record has no agent to measure, so the command writes no report and exits with code 1 and a message that says why.
 
 A game with no metrics file still gets a report. The command warns, marks every measure missing, and writes the reliability numbers. A log file with no metrics file gets a warning, and the other files' metrics still count.
 
@@ -22,9 +24,7 @@ A game with no metrics file still gets a report. The command warns, marks every 
 
 The log records are checked with the schemas in `src/log-events.ts`, which the code that writes them uses too, and the metrics lines with `METRICS_LINE` in `src/metrics/metrics-file.ts`.
 
-If more than one player ends turns, the evaluator measures the first and warns.
-
-`readGame` keeps the records of the measured agent and those that name no player, so no measure mixes two agents.
+`readGame` gives each agent its own records and those that name no player, so no measure mixes two agents. The metrics lines, the log files, and the warnings belong to the game, and the agents share them.
 
 ## Snapshot turns
 
@@ -34,7 +34,9 @@ The snapshots use the game's turn number, with no change for game speed, because
 
 Every 10 turns gives a curve that shows where the agent fell ahead or behind, and a short test run still gets a few snapshots. The report's JSON holds every snapshot. Its Markdown table shows every 50th turn and the last turn, so a full game stays about 10 rows.
 
-The game's turns are the ones with metrics lines and the ones the agent ended, from its `turn_ended` records, so a last turn that stopped before its end still counts.
+The game's turns are the ones with metrics lines and the ones that any agent ended, from the `turn_ended` records, so a last turn that stopped before its end still counts.
+
+Every agent has the same snapshot turns, so their numbers line up. An agent that is defeated has its measures missing from then on.
 
 The snapshots start at the first multiple of 10 at or after the log's first turn, so a log that starts after a load still lines up with other runs.
 
@@ -42,11 +44,11 @@ For each turn and point, the evaluator reads the latest write, as [metrics-line.
 
 ## Reliability
 
-The report holds the agent's reliability numbers beside the measures, for the whole game and for each snapshot's window. [reliability.md](reliability.md) says how they're computed.
+The report holds each agent's reliability numbers beside the measures, for the whole game and for each snapshot's window. [reliability.md](reliability.md) says how they're computed.
 
 ## State size
 
-The report holds the state's size at each snapshot, in bytes and in tokens, and each model's tokens per byte. [state-size.md](state-size.md) says how they're computed.
+The report holds the size of each agent's state at each snapshot, in bytes and in tokens, and each model's tokens per byte. [state-size.md](state-size.md) says how they're computed.
 
 ## Files written
 
@@ -54,14 +56,19 @@ The report goes next to the earliest log file, as `<name>.evaluation.json` and `
 
 The JSON file holds these fields:
 
-- `game`, the earliest log file's name, and `player`, the agent's player ID,
-- `logs`, each log file in the order it was read, with its path from the report's folder, the time of its first record, and the first and last turn the agent ended in it,
-- `models`, the model IDs from the `model_call` records,
+- `game`, the earliest log file's name,
+- `logs`, each log file in the order it was read, with its path from the report's folder, the time of its first record, and the first and last turn that an agent ended in it,
 - `lastTurn`, the game's last turn, which is the last snapshot's turn,
+- `agents`, one for each agent, in the order of their player IDs,
+- `warnings`, the lines the evaluator skipped and the files it couldn't read, which the command prints too.
+
+Each agent holds these fields:
+
+- `player`, its player ID,
+- `models`, the model IDs from its `model_call` records,
 - `snapshots`, one for each snapshot turn, each with its `turn`, its `measures`, the `reliability` numbers of its window, and its `state`, with its bytes, its tokens, and each section's, largest first,
 - `reliability`, the numbers for the whole game,
-- `tokenFits`, each model's [state size](#state-size) line in each run mode, with its turn messages, its fixed tokens, and its tokens per byte,
-- `warnings`, the lines the evaluator skipped and the files it couldn't read, which the command prints too.
+- `tokenFits`, each model's [state size](#state-size) line in each run mode, with its turn messages, its fixed tokens, and its tokens per byte.
 
 A missing number is `null`. Each snapshot and each `reliability` has a `missing` list that names each missing number and its reason, such as `median is 0` or `no metrics lines`.
 
@@ -71,7 +78,11 @@ A table of the models follows, with each model's calls, turns, and tokens and co
 
 The state size section follows, with a table of each model's line and a table of the state's bytes, its tokens, and its 3 largest sections in bytes.
 
-That table has the same turns as the measures table. A table of the log files ends the report, with each file's start and turns, so a gap between runs shows there. A missing number shows as `missing`.
+That table has the same turns as the measures table.
+
+In a game with several agents, the file starts with the game, the players, and the last turn. Each agent then has a section with its models and these tables.
+
+A table of the log files ends the report, with each file's start and turns, so a gap between runs shows there. A missing number shows as `missing`.
 
 Only the Markdown rounds. The ratios have 2 decimals, the failed action rate is a percentage with 1 decimal, the tokens per byte have 3 decimals, the counts, bytes, and tokens are whole numbers, and the cost is in dollars with 3 decimals. The JSON keeps every digit.
 
@@ -85,7 +96,9 @@ Only the Markdown rounds. The ratios have 2 decimals, the failed action rate is 
 | The report goes next to the game's earliest log file, as JSON and as Markdown | The game's files stay in one place, and a game with one log file gets the same name as before. The JSON is for code that compares runs, and the Markdown is for a person |
 | You name a game's log files, and the evaluator joins them in the order they started | No file says which game it belongs to, and a replayed turn has to come after its first try |
 | A gap between log files gets no note of its own | The log files table shows each file's start and turns, so a gap already shows |
-| The agent's player comes from the `turn_ended` records | The metrics lines list every player the same way, and only the agent ends turns through the bridge |
-| `readGame` picks out the agent's records, not each measure | A measure with a check of its own can miss an event, and then counts another agent's records |
+| The agents come from the `turn_ended` records | The metrics lines list every player the same way, and only an agent ends turns through the bridge |
+| One report covers every agent, and `agents` is a list even with one | Each agent is compared with the others on the same turn, and code that reads the JSON handles one shape |
+| The snapshot turns come from the game, not from each agent | The agents' numbers line up turn for turn, even after one is defeated |
+| `readGame` picks out each agent's records, not each measure | A measure with a check of its own can miss an event, and then counts another agent's records |
 | A missing number is `null` with a reason, and the report is still written | One missing number or file doesn't hide the rest of the game |
 | A bad line in the log or the metrics file is skipped with a warning | A game that crashes mid-write can leave a cut-off last line, and one bad line shouldn't stop the report |

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { agentPlayer, parseLog, parseMetrics } from "../../src/evaluation/game-data.js";
+import { gameAgents, parseLog, parseMetrics } from "../../src/evaluation/game-data.js";
 import { lines, logLine, metricsLine } from "./game-lines.js";
 
 describe("parseLog", () => {
@@ -108,27 +108,19 @@ describe("parseMetrics", () => {
 	});
 });
 
-describe("agentPlayer", () => {
-	test("is the player of the turn_ended records", () => {
+describe("gameAgents", () => {
+	test("is each player with a turn_ended record, by player ID", () => {
 		const { value: records } = parseLog(lines(
 			logLine("turn_forced", { player: 5, reason: "Slow", limit: "turnMinutes" }),
 			logLine("turn_ended", { player: 3, turn: 1 }),
+			logLine("turn_ended", { player: 1, turn: 1 }),
 			logLine("turn_ended", { player: 3, turn: 2 }),
 		), "game.log");
 
-		expect(agentPlayer(records)).toEqual({ value: 3, warnings: [] });
+		expect(gameAgents(records).map(({ player }) => player)).toEqual([1, 3]);
 	});
 
-	test("is undefined with no turn_ended record", () => {
-		expect(agentPlayer([])).toEqual({ value: undefined, warnings: [] });
-	});
-
-	test("is the first player to end a turn when several do, with a warning", () => {
-		const { value: records } = parseLog(lines(
-			logLine("turn_ended", { player: 3, turn: 1 }),
-			logLine("turn_ended", { player: 1, turn: 1 }),
-		), "game.log");
-
-		expect(agentPlayer(records)).toEqual({ value: 3, warnings: ["Players 3, 1 all ended turns, so only player 3 is measured"] });
+	test("is empty with no turn_ended record", () => {
+		expect(gameAgents([])).toEqual([]);
 	});
 });

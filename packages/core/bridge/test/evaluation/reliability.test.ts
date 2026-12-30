@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import type { GameRecord } from "../../src/evaluation/game-data.js";
-import type { GameData } from "../../src/evaluation/read-game.js";
 import { measureReliability } from "../../src/evaluation/reliability.js";
+import { agentGame } from "./game-lines.js";
 
 function ended(turn: number): GameRecord {
 	return { event: "turn_ended", player: 3, turn };
@@ -15,13 +15,13 @@ function call(inputTokens: number, outputTokens: number, cost?: number, id = "cl
 	return { event: "model_call", provider: "anthropic", id, inputTokens, cacheReadTokens: 0, cacheWriteTokens: 0, outputTokens, ...(cost === undefined ? {} : { cost }) };
 }
 
-function game(...records: GameRecord[]): GameData {
-	return { player: 3, records, warnings: [] };
+function game(...records: GameRecord[]): ReturnType<typeof agentGame> {
+	return agentGame(3, records);
 }
 
 describe("measureReliability", () => {
 	test("counts the agent's actions, forced turns, and stopped turns", () => {
-		const { game: whole } = measureReliability(game(
+		const { game: whole } = measureReliability(...game(
 			action(true),
 			action(false),
 			{ event: "turn_forced", player: 3, reason: "Slow", limit: "turnMinutes" },
@@ -46,7 +46,7 @@ describe("measureReliability", () => {
 	});
 
 	test("gives the cost and tokens per turn that ended, with each model's own numbers", () => {
-		const { game: whole } = measureReliability(game(
+		const { game: whole } = measureReliability(...game(
 			call(100, 10, 0.5),
 			ended(1),
 			call(300, 30, 1.5),
@@ -62,7 +62,7 @@ describe("measureReliability", () => {
 	});
 
 	test("marks the cost missing when a model has no price, and keeps the tokens and the priced model's cost", () => {
-		const { game: whole } = measureReliability(game(call(100, 10, 0.5), action(true), ended(1), call(100, 10, undefined, "gpt-x"), ended(2)));
+		const { game: whole } = measureReliability(...game(call(100, 10, 0.5), action(true), ended(1), call(100, 10, undefined, "gpt-x"), ended(2)));
 
 		expect(whole).toMatchObject({ inputTokensPerTurn: 100, costPerTurn: null });
 		expect(whole.missing).toEqual([{ name: "costPerTurn", reason: "a model call has no price" }]);
@@ -70,19 +70,19 @@ describe("measureReliability", () => {
 	});
 
 	test("counts a turn started again once, with the records of both plays", () => {
-		const { game: whole } = measureReliability(game(call(100, 10, 1), ended(4), action(false), call(100, 10, 1), ended(4)));
+		const { game: whole } = measureReliability(...game(call(100, 10, 1), ended(4), action(false), call(100, 10, 1), ended(4)));
 
 		expect(whole).toMatchObject({ turnsEnded: 1, actions: 1, costPerTurn: 2 });
 	});
 
 	test("counts the records of a turn that never ended, but not its calls' cost", () => {
-		const { game: whole } = measureReliability(game(call(100, 10, 1), ended(1), action(false), call(500, 50, 5)));
+		const { game: whole } = measureReliability(...game(call(100, 10, 1), ended(1), action(false), call(500, 50, 5)));
 
 		expect(whole).toMatchObject({ turnsEnded: 1, actions: 1, failedActions: 1, costPerTurn: 1, inputTokensPerTurn: 100 });
 	});
 
 	test("keeps the turns played before a load", () => {
-		const { game: whole } = measureReliability(game(ended(1), action(true), ended(2), action(true), ended(1), action(false), ended(2)));
+		const { game: whole } = measureReliability(...game(ended(1), action(true), ended(2), action(true), ended(1), action(false), ended(2)));
 
 		expect(whole).toMatchObject({ turnsEnded: 2, actions: 3, failedActions: 1 });
 	});
@@ -96,7 +96,7 @@ describe("measureReliability", () => {
 
 		records.push(action(false));
 
-		const { windows } = measureReliability(game(...records));
+		const { windows } = measureReliability(...game(...records));
 
 		expect([...windows.keys()]).toEqual([10, 20, 21]);
 		expect(windows.get(10)).toMatchObject({ turnsEnded: 3, actions: 3, failedActions: 0, costPerTurn: 1 });
@@ -105,7 +105,7 @@ describe("measureReliability", () => {
 	});
 
 	test("marks the failed action rate missing in a window with no actions", () => {
-		const { game: whole } = measureReliability(game(call(10, 1, 1), ended(1)));
+		const { game: whole } = measureReliability(...game(call(10, 1, 1), ended(1)));
 
 		expect(whole.failedActionRate).toBeNull();
 		expect(whole.missing).toEqual([{ name: "failedActionRate", reason: "no action records" }]);
@@ -114,7 +114,7 @@ describe("measureReliability", () => {
 	test("marks the per-turn numbers missing when no turn ended", () => {
 		// The agent's turn comes from the metrics lines, as it never ended.
 		const metrics = new Map([[1, {}]]);
-		const { game: whole } = measureReliability({ ...game(action(true), call(10, 1, 1)), metrics });
+		const { game: whole } = measureReliability(...agentGame(3, [action(true), call(10, 1, 1)], metrics));
 
 		expect(whole.missing.map(({ name, reason }) => [name, reason])).toEqual([
 			["inputTokensPerTurn", "no turn ended"],
@@ -124,7 +124,7 @@ describe("measureReliability", () => {
 	});
 
 	test("marks the decisions numbers missing in a log with no decisions records", () => {
-		const { game: whole } = measureReliability(game(ended(1), { event: "turn_forced", player: 3, reason: "Slow", limit: "turnMinutes" }, ended(2)));
+		const { game: whole } = measureReliability(...game(ended(1), { event: "turn_forced", player: 3, reason: "Slow", limit: "turnMinutes" }, ended(2)));
 
 		expect(whole).toMatchObject({ turnsEnded: 2, forcedTurns: 1, failedActionRate: null, costPerTurn: null, models: [] });
 		expect(new Set(whole.missing.map(({ reason }) => reason))).toEqual(new Set(["the log holds no decisions records"]));

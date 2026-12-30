@@ -4,7 +4,7 @@ How cleanly the agent played its turns, from the [agent numbers](../README.md#ag
 
 ## Numbers
 
-The evaluator reads them from these log events, for the agent's player:
+The evaluator reads them from these log events, for each agent's player:
 
 - **Failed action rate.** The `action` records with `ok` false, over all the agent's `action` records. A blocked `end_turn` counts as a failed action, as [failure-handling.md](../../agents/turn-loop/failure-handling.md) says.
 - **Forced turns.** The number of `turn_forced` records, with a count for each `limit`.
@@ -25,7 +25,7 @@ The turns played before a load still count, as the agent played them. A turn tha
 
 The records after the last `turn_ended` belong to a turn that never ended, such as one that stopped. Its actions and its forced and stopped turns count, and its model calls stay out of the tokens and cost per turn.
 
-Each `model_call` record names its `player`, so the calls of an agent that plays at the same time stay out. One from an older log names none, and counts as the agent's.
+Each `model_call` record names its `player`, so the calls of an agent that plays at the same time stay out. One from an older log names none, and counts for every agent in the log.
 
 ## Windows
 

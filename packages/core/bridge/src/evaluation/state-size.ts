@@ -1,7 +1,7 @@
 // State size: docs/design/evaluation/skill-measure/state-size.md
 
 import type { RunMode } from "../model/run-modes.js";
-import type { GameRecord } from "./game-data.js";
+import type { AgentData, GameRecord } from "./game-data.js";
 import { gameSnapshotTurns, type Missing } from "./measures.js";
 import type { GameData } from "./read-game.js";
 
@@ -128,11 +128,11 @@ function stateSnapshot(record: StateSizeRecord | undefined, pairs: Pair[], fits:
 }
 
 // A snapshot reads its turn's first record outside an answer turn.
-export function measureStateSize(game: GameData): GameStateSize {
-	const pairs = pairCalls(game.records);
+export function measureStateSize(game: GameData, agent: AgentData): GameStateSize {
+	const pairs = pairCalls(agent.records);
 	const fits = fitModels(pairs);
 	const fitsByModel = new Map(fits.map((fit) => [modelKey(fit), fit]));
-	const records = game.records.filter((record): record is StateSizeRecord => record.event === "state_size" && record.answer !== true);
+	const records = agent.records.filter((record): record is StateSizeRecord => record.event === "state_size" && record.answer !== true);
 	const snapshots = new Map(gameSnapshotTurns(game).map((turn) => [turn, stateSnapshot(records.find((record) => record.turn === turn), pairs, fitsByModel)]));
 
 	return { fits, snapshots };

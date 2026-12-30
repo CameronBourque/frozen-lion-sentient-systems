@@ -64,7 +64,7 @@ describe("writeReport", () => {
 		writeGame([ended(1)], [metricsLine(1, 3, 12), metricsLine(1, 4, 24)]);
 
 		expect(writeReport([logFile])).toEqual({ ok: true, files: [path.join(folder, "game.evaluation.json"), path.join(folder, "game.evaluation.md")], warnings: [] });
-		expect(JSON.parse(fs.readFileSync(path.join(folder, "game.evaluation.json"), "utf8"))).toMatchObject({ game: "game.log", player: 3, lastTurn: 1, snapshots: [{ turn: 1, measures: { scoreRatio: 0.5 } }] });
+		expect(JSON.parse(fs.readFileSync(path.join(folder, "game.evaluation.json"), "utf8"))).toMatchObject({ game: "game.log", lastTurn: 1, agents: [{ player: 3, snapshots: [{ turn: 1, measures: { scoreRatio: 0.5 } }] }] });
 		expect(fs.readFileSync(path.join(folder, "game.evaluation.md"), "utf8")).toMatch(/^# Evaluation of game\.log\n/);
 	});
 
@@ -73,10 +73,10 @@ describe("writeReport", () => {
 
 		const { json } = report();
 
-		expect(json).toMatchObject({ game: "game.log", player: 3, models: ["claude-x", "claude-y"], lastTurn: 12 });
+		expect(json).toMatchObject({ game: "game.log", lastTurn: 12, agents: [{ player: 3, models: ["claude-x", "claude-y"] }] });
 		expect(json.warnings).toEqual([expect.stringContaining("game.log") as unknown]);
-		expect(json.snapshots.map(({ turn, measures, reliability }) => [turn, measures.scoreRatio, reliability.turnsEnded])).toEqual([[10, 0.5, 10], [12, 40 / 60, 2]]);
-		expect(json.reliability.turnsEnded).toBe(12);
+		expect(json.agents[0].snapshots.map(({ turn, measures, reliability }) => [turn, measures.scoreRatio, reliability.turnsEnded])).toEqual([[10, 0.5, 10], [12, 40 / 60, 2]]);
+		expect(json.agents[0].reliability.turnsEnded).toBe(12);
 	});
 
 	test("shows every 50th turn and the last turn, with the ratios rounded and a missing number marked", () => {
@@ -120,8 +120,8 @@ describe("writeReport", () => {
 
 		const { json, markdown } = report();
 
-		expect(json.tokenFits).toMatchObject([{ id: "claude-x", points: 50, fixedTokens: expect.closeTo(1200) as unknown, tokensPerByte: expect.closeTo(0.3) as unknown }]);
-		expect(json.snapshots[0].state).toMatchObject({ bytes: 1000, tokens: expect.closeTo(300) as unknown });
+		expect(json.agents[0].tokenFits).toMatchObject([{ id: "claude-x", points: 50, fixedTokens: expect.closeTo(1200) as unknown, tokensPerByte: expect.closeTo(0.3) as unknown }]);
+		expect(json.agents[0].snapshots[0].state).toMatchObject({ bytes: 1000, tokens: expect.closeTo(300) as unknown });
 		expect(markdown).toContain("| Model | Run mode | Turn messages | Fixed tokens | Tokens per byte |\n| --- | --- | --- | --- | --- |\n| anthropic claude-x | API key | 50 | 1200 | 0.300 |");
 		expect(markdown).toContain("| 50 | 1000 | 300 | tiles 400, player 300, victories 200 |");
 	});
@@ -167,7 +167,7 @@ describe("writeReport", () => {
 
 		const { json, markdown } = report([laterLog, logFile]);
 
-		expect(json).toMatchObject({ game: "game.log", lastTurn: 3, reliability: { turnsEnded: 3 } });
+		expect(json).toMatchObject({ game: "game.log", lastTurn: 3, agents: [{ reliability: { turnsEnded: 3 } }] });
 		expect(json.logs).toEqual([
 			{ file: "game.log", start: new Date(0).toISOString(), firstTurn: 1, lastTurn: 1 },
 			{ file: path.join("resumed", "after.log"), start: "2026-11-29T12:00:00.000Z", firstTurn: 2, lastTurn: 3 },
@@ -177,6 +177,28 @@ describe("writeReport", () => {
 | game.log | 1970-01-01T00:00:00.000Z | 1 to 1 |
 | ${path.join("resumed", "after.log")} | 2026-11-29T12:00:00.000Z | 2 to 3 |
 `);
+	});
+
+	test("measures each agent of a game, with a section for each in the Markdown", () => {
+		const usage = { provider: "anthropic", inputTokens: 1000, cacheReadTokens: 0, cacheWriteTokens: 0, outputTokens: 100 };
+
+		writeGame([
+			{ event: "model_call", player: 4, id: "gpt-y", ...usage },
+			{ event: "model_call", player: 3, id: "claude-x", ...usage },
+			{ event: "turn_ended", player: 4, turn: 1 },
+			{ event: "model_call", player: 3, id: "claude-x", ...usage },
+			ended(1),
+		], [metricsLine(1, 3, 12), metricsLine(1, 4, 24)]);
+
+		const { json, markdown } = report();
+
+		expect(json.agents.map(({ player, models, snapshots, reliability }) => [player, models, snapshots[0].measures.scoreRank, reliability.models[0].calls])).toEqual([[3, ["claude-x"], 2, 2], [4, ["gpt-y"], 1, 1]]);
+		expect(json.warnings).toEqual([]);
+		expect(markdown).toContain("# Evaluation of game.log\n\n- Players: 3, 4\n- Last turn: 1\n\n## Player 3\n\n- Models: claude-x\n\n### Measures\n");
+		expect(markdown.split("\n").filter((line) => line.startsWith("#")).slice(1)).toEqual([
+			...["3", "4"].flatMap((player) => [`## Player ${player}`, "### Measures", "### Reliability", "### Models", "### State size"]),
+			"## Log files",
+		]);
 	});
 
 	test("marks a log file with no start or turns", () => {

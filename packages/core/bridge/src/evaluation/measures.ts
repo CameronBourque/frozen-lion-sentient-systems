@@ -1,7 +1,7 @@
 // Strength: docs/design/evaluation/skill-measure/strength.md
 
 import type { MetricsLine } from "../metrics/metrics-file.js";
-import type { MetricsTurn } from "./game-data.js";
+import { type AgentData, endedTurns, type MetricsTurn } from "./game-data.js";
 import type { GameData } from "./read-game.js";
 
 // Snapshots fall on each multiple of this, and on the last turn.
@@ -139,20 +139,20 @@ function snapshotLines(turn: MetricsTurn | undefined, last: boolean): Map<number
 	return last ? turn?.final ?? turn?.start : turn?.start;
 }
 
-// A turn that stopped before its end still counts.
+// The game's turns, so every agent has the same snapshots.
 export function gameSnapshotTurns(game: GameData): number[] {
-	const ended = game.records.flatMap((record) => record.event === "turn_ended" ? [record.turn] : []);
+	const ended = game.agents.flatMap(({ records }) => endedTurns(records));
 
 	return snapshotTurns([...ended, ...(game.metrics?.keys() ?? [])]);
 }
 
 // A game with no metrics file still gets snapshots, all missing.
-export function measureGame(game: GameData): MeasureSnapshot[] {
+export function measureGame(game: GameData, agent: AgentData): MeasureSnapshot[] {
 	const turns = gameSnapshotTurns(game);
 	const last = turns.at(-1);
 
 	return turns.map((turn) => ({
 		turn,
-		...(game.metrics === undefined ? allMissing("no metrics file") : measureTurn(snapshotLines(game.metrics.get(turn), turn === last), game.player)),
+		...(game.metrics === undefined ? allMissing("no metrics file") : measureTurn(snapshotLines(game.metrics.get(turn), turn === last), agent.player)),
 	}));
 }

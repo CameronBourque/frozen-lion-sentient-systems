@@ -38,13 +38,13 @@ test("reads the log and the metrics file next to it", () => {
 		return;
 	}
 
-	expect(result.game.player).toBe(3);
-	expect(result.game.records.map(({ event }) => event)).toEqual(["action", "turn_ended"]);
+	expect(result.game.agents.map(({ player }) => player)).toEqual([3]);
+	expect(result.game.agents[0].records.map(({ event }) => event)).toEqual(["action", "turn_ended"]);
 	expect([...(result.game.metrics?.get(1)?.start?.keys() ?? [])]).toEqual([3, 4]);
 	expect(result.game.warnings).toEqual([]);
 });
 
-test("holds only the measured agent's records when two agents play at once", () => {
+test("holds each agent's own records when two agents play at once", () => {
 	const usage = { provider: "anthropic", id: "claude-x", inputTokens: 10, cacheReadTokens: 0, cacheWriteTokens: 0, outputTokens: 5 };
 	const size = { turn: 1, stateBytes: 100, messageBytes: 200, sections: [] };
 
@@ -60,10 +60,24 @@ test("holds only the measured agent's records when two agents play at once", () 
 
 	const result = readGame([logFile]);
 
-	expect(result.ok && result.game.records).toEqual([
-		{ event: "state_size", player: 3, ...size },
-		{ event: "model_call", player: 3, ...usage },
-		{ event: "turn_ended", player: 3, turn: 1 },
+	expect(result.ok && result.game.agents).toEqual([
+		{
+			player: 3,
+			records: [
+				{ event: "state_size", player: 3, ...size },
+				{ event: "model_call", player: 3, ...usage },
+				{ event: "turn_ended", player: 3, turn: 1 },
+			],
+		},
+		{
+			player: 4,
+			records: [
+				{ event: "state_size", player: 4, ...size },
+				{ event: "model_call", player: 4, ...usage, id: "gpt-y" },
+				{ event: "action", tool: "end_turn", player: 4, reason: "Done", args: {}, ok: true },
+				{ event: "turn_ended", player: 4, turn: 1 },
+			],
+		},
 	]);
 });
 
@@ -76,7 +90,7 @@ test("keeps the records that name no player, as a model call in an older log", (
 
 	const result = readGame([logFile]);
 
-	expect(result.ok && result.game.records.map(({ event }) => event)).toEqual(["model_call", "metrics_failed", "turn_ended"]);
+	expect(result.ok && result.game.agents[0].records.map(({ event }) => event)).toEqual(["model_call", "metrics_failed", "turn_ended"]);
 });
 
 test("passes on the warnings of both files", () => {
@@ -103,7 +117,7 @@ test("warns and reads the log alone when the game has no metrics file", () => {
 	}
 
 	expect(result.game.metrics).toBeUndefined();
-	expect(result.game.records).toHaveLength(2);
+	expect(result.game.agents[0].records).toHaveLength(2);
 	expect(result.game.warnings).toEqual([
 		expect.stringContaining(`Can't read the metrics file ${metricsFile}: `),
 		"The game has no metrics file, so every measure is missing",
@@ -147,7 +161,7 @@ test("joins a game's files in the order they started, and a replayed turn keeps 
 		return;
 	}
 
-	expect(result.game.records.map((record) => record.event === "action" ? record.reason : record.event)).toEqual(["turn_ended", "First try", "Replay", "turn_ended"]);
+	expect(result.game.agents[0].records.map((record) => record.event === "action" ? record.reason : record.event)).toEqual(["turn_ended", "First try", "Replay", "turn_ended"]);
 	expect(result.game.metrics?.get(1)?.start?.get(3)?.score).toBe(10);
 	expect(result.game.metrics?.get(2)?.start?.get(3)?.score).toBe(20);
 	expect(result.game.warnings).toEqual([]);	expect(result.logs).toEqual([

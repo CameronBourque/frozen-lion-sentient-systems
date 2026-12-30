@@ -2,7 +2,8 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { gameSnapshotTurns, type MeasureName, measureGame, type MeasureSnapshot, type Measures } from "./measures.js";
+import type { AgentData } from "./game-data.js";
+import { gameSnapshotTurns, type MeasureName, measureGame, type MeasureSnapshot } from "./measures.js";
 import { readGame, type GameData, type LogFile } from "./read-game.js";
 import { measureReliability, type ModelUse, type Reliability } from "./reliability.js";
 import { runModeLabel } from "../model/run-modes.js";
@@ -18,40 +19,50 @@ export interface ReportSnapshot extends MeasureSnapshot {
 	state: StateSnapshot;
 }
 
-export interface Report {
-	game: string;
-	logs: LogFile[];
+export interface AgentReport {
 	player: number;
 	models: string[];
-	lastTurn: number | null;
 	snapshots: ReportSnapshot[];
 	reliability: Reliability;
 	tokenFits: TokenFit[];
+}
+
+export interface Report {
+	game: string;
+	logs: LogFile[];
+	lastTurn: number | null;
+	agents: AgentReport[];
 	warnings: string[];
 }
 
 export type WriteResult = { ok: true; files: string[]; warnings: string[] } | { ok: false; error: string };
 
-function buildReport(game: GameData, logs: LogFile[]): Report {
-	const { game: whole, windows } = measureReliability(game);
-	const stateSize = measureStateSize(game);
-	const models = [...new Set(game.records.flatMap((record) => record.event === "model_call" ? [record.id] : []))];
-	const folder = path.dirname(logs[0].file);
+function buildAgentReport(game: GameData, agent: AgentData): AgentReport {
+	const { game: whole, windows } = measureReliability(game, agent);
+	const stateSize = measureStateSize(game, agent);
 
 	return {
-		game: path.basename(logs[0].file),
-		logs: logs.map((log) => ({ ...log, file: path.relative(folder, log.file) })),
-		player: game.player,
-		models,
-		lastTurn: gameSnapshotTurns(game).at(-1) ?? null,
+		player: agent.player,
+		models: [...new Set(agent.records.flatMap((record) => record.event === "model_call" ? [record.id] : []))],
 		// All three come from the same turns.
-		snapshots: measureGame(game).map((snapshot) => ({
+		snapshots: measureGame(game, agent).map((snapshot) => ({
 			...snapshot,
 			reliability: windows.get(snapshot.turn) as Reliability,
 			state: stateSize.snapshots.get(snapshot.turn) as StateSnapshot,
 		})),
 		reliability: whole,
 		tokenFits: stateSize.fits,
+	};
+}
+
+function buildReport(game: GameData, logs: LogFile[]): Report {
+	const folder = path.dirname(logs[0].file);
+
+	return {
+		game: path.basename(logs[0].file),
+		logs: logs.map((log) => ({ ...log, file: path.relative(folder, log.file) })),
+		lastTurn: gameSnapshotTurns(game).at(-1) ?? null,
+		agents: game.agents.map((agent) => buildAgentReport(game, agent)),
 		warnings: game.warnings,
 	};
 }
@@ -135,43 +146,60 @@ function table(headings: string[], rows: string[][]): string[] {
 	return [headings, headings.map(() => "---"), ...rows].map((row) => `| ${row.join(" | ")} |`);
 }
 
+function columnTable<T>(columns: { heading: string; value: (item: T) => string }[], items: T[]): string[] {
+	return table(columns.map(({ heading }) => heading), items.map((item) => columns.map(({ value }) => value(item))));
+}
+
+function modelsLine({ models }: AgentReport): string {
+	return `- Models: ${models.length === 0 ? "none" : models.join(", ")}`;
+}
+
 // Rounded here only, so the JSON keeps every digit.
-function reportMarkdown(report: Report): string {
-	const shown = report.snapshots.filter(({ turn }) => turn % TABLE_EVERY === 0 || turn === report.lastTurn);
-	const measure = (measures: Measures, name: MeasureName, format: (value: number) => string): string => cell(measures[name], format);
-	const models = report.reliability.models;
+function agentTables({ snapshots, reliability, tokenFits }: AgentReport, lastTurn: number | null, heading: string): string[] {
+	const shown = snapshots.filter(({ turn }) => turn % TABLE_EVERY === 0 || turn === lastTurn);
 
 	return [
-		`# Evaluation of ${report.game}`,
+		`${heading} Measures`,
 		"",
-		`- Player: ${String(report.player)}`,
-		`- Models: ${report.models.length === 0 ? "none" : report.models.join(", ")}`,
-		`- Last turn: ${report.lastTurn === null ? "none" : String(report.lastTurn)}`,
-		"",
-		"## Measures",
-		"",
-		...table(["Turn", ...MEASURE_COLUMNS.map(({ heading }) => heading)], shown.map(({ turn, measures }) => [
+		...table(["Turn", ...MEASURE_COLUMNS.map((column) => column.heading)], shown.map(({ turn, measures }) => [
 			String(turn),
-			...MEASURE_COLUMNS.map(({ name, format }) => measure(measures, name, format)),
+			...MEASURE_COLUMNS.map(({ name, format }) => cell(measures[name], format)),
 		])),
 		"",
-		"## Reliability",
+		`${heading} Reliability`,
 		"",
-		...table(["Number", "Whole game"], RELIABILITY_ROWS.map(({ heading, value }) => [heading, value(report.reliability)])),
+		...table(["Number", "Whole game"], RELIABILITY_ROWS.map((row) => [row.heading, row.value(reliability)])),
 		"",
-		"## Models",
+		`${heading} Models`,
 		"",
-		...(models.length === 0 ? ["No model calls."] : table(MODEL_COLUMNS.map(({ heading }) => heading), models.map((use) => MODEL_COLUMNS.map(({ value }) => value(use))))),
+		...(reliability.models.length === 0 ? ["No model calls."] : columnTable(MODEL_COLUMNS, reliability.models)),
 		"",
-		"## State size",
+		`${heading} State size`,
 		"",
-		...(report.tokenFits.length === 0 ? ["No turn message was read by a model call."] : table(FIT_COLUMNS.map(({ heading }) => heading), report.tokenFits.map((fit) => FIT_COLUMNS.map(({ value }) => value(fit))))),
+		...(tokenFits.length === 0 ? ["No turn message was read by a model call."] : columnTable(FIT_COLUMNS, tokenFits)),
 		"",
-		...table(["Turn", ...STATE_COLUMNS.map(({ heading }) => heading)], shown.map(({ turn, state }) => [String(turn), ...STATE_COLUMNS.map(({ value }) => value(state))])),
+		...table(["Turn", ...STATE_COLUMNS.map((column) => column.heading)], shown.map(({ turn, state }) => [String(turn), ...STATE_COLUMNS.map(({ value }) => value(state))])),
 		"",
+	];
+}
+
+function agentSection(agent: AgentReport, lastTurn: number | null): string[] {
+	return [`## Player ${String(agent.player)}`, "", modelsLine(agent), "", ...agentTables(agent, lastTurn, "###")];
+}
+
+function reportMarkdown({ game, logs, lastTurn, agents }: Report): string {
+	const several = agents.length > 1;
+
+	return [
+		`# Evaluation of ${game}`,
+		"",
+		...(several ? [`- Players: ${agents.map(({ player }) => String(player)).join(", ")}`] : [`- Player: ${String(agents[0].player)}`, modelsLine(agents[0])]),
+		`- Last turn: ${lastTurn === null ? "none" : String(lastTurn)}`,
+		"",
+		...(several ? agents.flatMap((agent) => agentSection(agent, lastTurn)) : agentTables(agents[0], lastTurn, "##")),
 		"## Log files",
 		"",
-		...table(LOG_COLUMNS.map(({ heading }) => heading), report.logs.map((log) => LOG_COLUMNS.map(({ value }) => value(log)))),
+		...columnTable(LOG_COLUMNS, logs),
 		"",
 	].join("\n");
 }
