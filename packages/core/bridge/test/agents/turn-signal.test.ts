@@ -21,7 +21,7 @@ import { type StreamResult, reply, replying, scripted, waitingForAbort } from ".
 import { MINIMAL_STATE } from "../state/minimal-state.js";
 import { type FakeGame, startGame } from "../tuner/fake-game.js";
 
-const TURN_3: CoreEvent = { type: "turn", playerId: 3, turn: 1, again: false };
+const TURN_3: CoreEvent = { type: "turn", playerId: 3, turn: 1, again: 0 };
 
 let game: FakeGame;
 let client: GameClient;
@@ -151,9 +151,45 @@ test("a second signal on a turn already ended plays nothing, and an again signal
 	expect(model.doStreamCalls).toHaveLength(1);
 	expect(info).not.toHaveBeenCalledWith("turn_ended", expect.anything(), expect.anything());
 
-	await onTurn({ ...TURN_3, again: true });
+	await onTurn({ ...TURN_3, again: 1 });
 
 	expect(model.doStreamCalls).toHaveLength(2);
+});
+
+// As a World Congress session does, on a connection that then dropped.
+test("a resync plays a turn that started again while its signal was lost, each time it did", async () => {
+	const model = scripted([endTurn(), endTurn(), endTurn()]);
+	const { onEvent: onTurn } = turnSignal(context(model));
+
+	await onTurn(TURN_3);
+	await onTurn({ ...TURN_3, again: 1 });
+	await onTurn({ ...TURN_3, again: 1 });
+
+	expect(model.doStreamCalls).toHaveLength(2);
+
+	await onTurn({ ...TURN_3, again: 2 });
+
+	expect(model.doStreamCalls).toHaveLength(3);
+});
+
+test("a resync while a turn that started again is played plays nothing more once it ends", async () => {
+	const info = vi.spyOn(logger, "info");
+	let resync: Promise<void> | undefined;
+	const model = replying(() => {
+		if (model.doStreamCalls.length === 2) {
+			resync = onTurn({ ...TURN_3, again: 1 });
+		}
+
+		return endTurn();
+	});
+	const { onEvent: onTurn } = turnSignal(context(model));
+
+	await onTurn(TURN_3);
+	await onTurn({ ...TURN_3, again: 1 });
+	await resync;
+
+	expect(model.doStreamCalls).toHaveLength(2);
+	expect(info).toHaveBeenCalledWith("turn_skipped", "Player 3 already ended turn 1", { player: 3, turn: 1 });
 });
 
 test("a game load cancels the running turn, and the next signal plays the loaded game's turn", async () => {
@@ -375,7 +411,7 @@ function onGameTurn(turn: number): void {
 	});
 }
 
-const turnOf = (playerId: number, turn: number): CoreEvent => ({ type: "turn", playerId, turn, again: false });
+const turnOf = (playerId: number, turn: number): CoreEvent => ({ type: "turn", playerId, turn, again: 0 });
 
 const linesOf = (turn: number): string[] => [3, 4, 5].map((player) => `turn ${turn}, player ${player}`);
 

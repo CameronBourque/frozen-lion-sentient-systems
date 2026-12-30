@@ -219,7 +219,7 @@ test("replies with no tool call count as failures, and past the retries limit th
 	expect(warn).toHaveBeenCalledWith("turn_forced", "Player 3's turn was ended with force: It reached the retries per action limit of 1, with 2 failures in a row", expect.objectContaining({ player: 3, limit: "retriesPerAction" }));
 	expect(model.doStreamCalls).toHaveLength(2);
 	expect(forcedEnds()).toHaveLength(1);
-	expect(player.endedTurn).toBe(1);
+	expect(player.endedTurn).toEqual({ turn: 1, again: 0 });
 });
 
 test("failed actions in a row past the retries limit end the turn with force", async () => {
@@ -540,7 +540,7 @@ test("the agent plays again once the turn number changes", async () => {
 	nextTurn();
 
 	expect(await playTurn(player, context(model))).toEqual({ ended: true });
-	expect(player.endedTurn).toBe(2);
+	expect(player.endedTurn).toEqual({ turn: 2, again: 0 });
 });
 
 test("a turn started again plays, though the agent already ended it", async () => {
@@ -549,7 +549,7 @@ test("a turn started again plays, though the agent already ended it", async () =
 
 	await playTurn(player, context(model));
 
-	expect(await playTurn(player, context(model), { again: true })).toEqual({ ended: true });
+	expect(await playTurn(player, context(model), { again: 1 })).toEqual({ ended: true });
 	expect(model.doStreamCalls).toHaveLength(2);
 	expect(JSON.stringify(model.doStreamCalls[0].prompt)).not.toContain("still the same turn");
 	expect(JSON.stringify(model.doStreamCalls[1].prompt)).toContain("still the same turn");
@@ -589,7 +589,7 @@ test("a turn started again logs its state size again, marked as started again", 
 	const model = scripted([reply([endTurn("call-1", true)]), reply([endTurn("call-2", true)])]);
 
 	await playTurn(player, context(model));
-	await playTurn(player, context(model), { again: true });
+	await playTurn(player, context(model), { again: 1 });
 
 	expect(stateSizes(info).map(({ turn, again }) => ({ turn, again }))).toEqual([{ turn: 1, again: undefined }, { turn: 1, again: true }]);
 });
@@ -606,7 +606,7 @@ test("a turn started again keeps its first start metrics lines", async () => {
 	});
 
 	await playTurn(player, context(model));
-	await playTurn(player, context(model), { again: true });
+	await playTurn(player, context(model), { again: 1 });
 	logger.closeFile();
 
 	expect(fs.readFileSync(path.join(root, "game.metrics.jsonl"), "utf8").trimEnd().split("\n")).toHaveLength(1);

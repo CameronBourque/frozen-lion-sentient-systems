@@ -12,9 +12,13 @@ The tuner adds the state's name in front, so the bridge receives lines such as `
 
 The UI script listens for `Events.PlayerTurnActivated` and prints `AGENT_TURN <playerID> <turn>` when an agent player's turn starts, with the game turn. The tuner connection carries that line to the bridge, which logs the turn number as the turn starts.
 
-The bridge also reads a line with no turn, from a core mod before the turn was added, and logs the start without a number.
+The bridge also reads a line with no turn, from an older core mod, and logs the start without a number. It reads an `again` with no count as a count of 1.
 
-When the event's `isFirstTime` is false, the line is `AGENT_TURN <playerID> <turn> again`. The game fires the event again when it cancels the end of a turn, such as when a queued move stops short. The bridge logs that the turn started again. See [findings/actions/end-turn.md](../../../findings/actions/end-turn.md#with-a-queued-move-that-stops-short).
+When the event's `isFirstTime` is false, the line is `AGENT_TURN <playerID> <turn> again <count>`.
+
+The game fires the event again when it cancels the end of a turn, such as when a queued move stops short, and when a [World Congress session](../../agents/turn-loop/turn-ends.md#a-world-congress-session) opens. See [findings/actions/end-turn.md](../../../findings/actions/end-turn.md#with-a-queued-move-that-stops-short).
+
+The count is how often that player's turn has started again in this game turn. A game load clears it.
 
 An agent beside you can be [done](../../architecture.md#agents-that-are-done) with a turn that is still active. The script prints no line for it, so the bridge doesn't play the turn a second time. It still cancels the agent's moves that can't go on, because such a move would cancel the next end of the turn too.
 
@@ -38,13 +42,13 @@ During the agent's own turn the line isn't printed, because the running turn ans
 
 ## Resync
 
-`SentientSystems_Resync()` in the UI script prints `AGENT_TURN <playerID> <turn>` for each living agent player whose turn is active and who isn't [done](../../architecture.md#agents-that-are-done), after the same `OPTION_OFF` lines, as the turn event does.
+`SentientSystems_Resync()` in the UI script prints the turn line for each living agent player whose turn is active and who isn't [done](../../architecture.md#agents-that-are-done), after the same `OPTION_OFF` lines, as the turn event does.
 
 Between turns it prints `AGENT_SESSION <playerID>` for each agent player with a leader screen waiting, and nothing for the rest.
 
 After a load, the turn event can fire during the socket reset or not at all, so the resync's lines may be the only turn start the bridge gets. See [end-turn.md](../../../findings/actions/end-turn.md#with-a-queued-move-that-stops-short).
 
-The bridge calls it when it connects, so a restart in the middle of a turn doesn't miss the turn.
+The bridge calls it when it connects, so a restart in the middle of a turn doesn't miss the turn. A turn that started again gets the `again <count>` that its event printed.
 
 ## Load line
 

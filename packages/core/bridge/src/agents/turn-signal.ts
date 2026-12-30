@@ -54,7 +54,7 @@ export function turnSignal(context: SignalContext): TurnSignal {
 		running.forEach(({ controller }) => controller.abort(reason));
 	};
 
-	const play = async (playerId: number, mode: { answer: boolean; again: boolean }, signal: AbortSignal): Promise<void> => {
+	const play = async (playerId: number, mode: { answer: boolean; again: number }, signal: AbortSignal): Promise<void> => {
 		try {
 			// A stop ends the wait, and the turn then finds its signal aborted.
 			await context.pause.wait(signal);
@@ -176,13 +176,13 @@ export function turnSignal(context: SignalContext): TurnSignal {
 		}
 
 		const controller = new AbortController();
-		const mode = event.type === "session" ? { answer: true, again: false } : { answer: false, again: event.again };
+		const mode = event.type === "session" ? { answer: true, again: 0 } : { answer: false, again: event.again };
 		const done = play(playerId, mode, controller.signal);
 
 		running.set(playerId, { controller, done, answer: mode.answer, turn: event.type === "turn" ? event.turn : undefined });
 		await done;
 
-		// A signal for a turn the agent just ended plays nothing.
+		// A signal for a start the agent just ended plays nothing.
 		const next = waiting.get(playerId);
 
 		if (next !== undefined) {

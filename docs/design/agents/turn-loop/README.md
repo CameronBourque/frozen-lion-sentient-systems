@@ -33,9 +33,9 @@ When an agent turn starts, the core mod checks both and prints an `OPTION_OFF` l
 `playTurn(agent, context, { again, signal })` in `src/agents/loop.ts` plays one turn for one agent:
 
 1. It reads the state for the agent's player. A state it can't read stops the turn before any model call.
-2. It skips the turn when the agent already ended that game turn, so a later signal on the same turn, such as one from the resync, never sends a second end turn. It logs `turn_skipped` with the turn and calls no model.
+2. It skips the turn when the agent already ended that start of it, so a second signal for the same start, such as one from the resync, never sends a second end turn. It logs `turn_skipped` with the turn and calls no model.
 
-   An `again` signal still plays, because the game cancelled the end and the turn number stays the same. Its turn message tells the model so, because a model can't tell on its own, as [claude-code-gate.md](../../../findings/agent-runs/claude-code-gate.md#second-run) shows.
+   A signal with a higher `again` count still plays, because the turn started again and the turn number stays the same. Its turn message tells the model so, because a model can't tell on its own, as [claude-code-gate.md](../../../findings/agent-runs/claude-code-gate.md#second-run) shows.
 
    Only an end turn that goes through counts, so a turn that stops plays again on the next start.
 3. It writes the `start` [metrics lines](../../evaluation/metrics-line.md) for the game turn, before the model plays, so a turn that stops or fails still has them. It skips this when another agent already wrote them for this game turn.
@@ -43,7 +43,7 @@ When an agent turn starts, the core mod checks both and prints an `OPTION_OFF` l
    A turn started again, or the first turn after a load when it already has them, skips this too, so its lines stay the ones from its real start.
 4. It reads the agent's [memory](../../memory.md). On the agent's first turn after the bridge starts or a [game loads](../game-load.md#cancel-and-reset), it calls `startMemory`, so [stale memory](../../memory.md#stale-memory) moves aside. On later turns, it calls `readMemory`. It logs each warning either returns as `memory_warning`.
 5. It hands the [turn message](../prompt.md#public-calls) to the run mode's [runner](#runners), which plays the turn's tool calls.
-6. It turns how the runner's turn ended into the turn's result: it keeps the game turn on the agent after an `end_turn` that goes through, ends the turn with `force` at a limit, stops the turn or the run, or cancels it.
+6. It turns how the runner's turn ended into the turn's result: it keeps the game turn and its `again` count on the agent after an `end_turn` that goes through, ends the turn with `force` at a limit, stops the turn or the run, or cancels it.
 7. After a turn that ends, it logs `turn_ended` with the game turn.
 
 When the bridge stops, `stop` in `src/agents/turn-signal.ts` writes the `final` metrics lines once the running turns end, if a turn started since the last game load.

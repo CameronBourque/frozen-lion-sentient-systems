@@ -6,7 +6,9 @@ How the bridge starts each agent's turn from the core mod's signal. Part of the 
 
 The first signal for a player builds its agent: the system prompt, an in-process MCP server whose tools act for that player, and the player's memory folder. Later turns reuse it.
 
-One turn runs at a time for each agent. A turn signal while the agent's turn still runs logs `turn_waiting` with the signal's game turn, and plays once that turn ends. A signal on a turn the agent already ended logs `turn_skipped`, as [one turn](README.md#one-turn) says.
+One turn runs at a time for each agent. A turn signal while the agent's turn still runs logs `turn_waiting` with the signal's game turn, and plays once that turn ends. A signal on a [start of a turn](../../core/mod/lines.md#turn-events) the agent already ended logs `turn_skipped`, as [one turn](README.md#one-turn) says.
+
+The game turn and the `again` count name one start of a turn. A resync names the same start as the event did, so the bridge plays a start whose signal was lost while it was disconnected, and skips one that it already played.
 
 Two agents can play the same game turn at once, each with its own turn. They share what belongs to the game, such as the set of game turns whose [metrics lines](../../evaluation/metrics-line.md#turns-and-failures) are written.
 
@@ -27,4 +29,5 @@ An agent beside you gets no signal for a turn that it is [done](../../architectu
 | Decision | Reason |
 | --- | --- |
 | A turn signal while the turn runs waits for it, not skipped | The game can start the next turn before the last one's end returns, as after a World Congress vote. A skipped signal never comes again, so the game waits forever |
+| The turn line counts the times a turn started again, on the event and the resync alike | A session or a cancelled end keeps the turn number. Without the count, a resync's line looks like the turn the agent already ended, or like one more start of a turn it is still playing |
 | The bridge plays every player that `AGENT_TURN` names, with no list of agents in the config | The core mod decides which players are agents, and agent slots save with the game, as [settings.md](../../core/bridge/settings.md) says. A computer slot agent needs no bridge change |

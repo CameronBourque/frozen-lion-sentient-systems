@@ -65,7 +65,7 @@ describe("onConnect", () => {
 
 		await onConnect(client, logger, noRun, { onEvent });
 
-		expect(onEvent.mock.calls).toEqual([[{ type: "version", version: "0.1.0" }], [{ type: "turn", playerId: 0, again: false }]]);
+		expect(onEvent.mock.calls).toEqual([[{ type: "version", version: "0.1.0" }], [{ type: "turn", playerId: 0, again: 0 }]]);
 	});
 
 	// A run may start or stop while the version call waits.

@@ -26,7 +26,7 @@ import { ended } from "../../src/control/commands/command.js";
 import { fakeMcp } from "./fake-mcp.js";
 import { CHOICE, NO_FACTS, pickedConfig, readyOpenAi } from "./fake-setup.js";
 
-const TURN_3: CoreEvent = { type: "turn", playerId: 3, turn: 1, again: false };
+const TURN_3: CoreEvent = { type: "turn", playerId: 3, turn: 1, again: 0 };
 const FORCED_END = "SentientSystems_EndTurn(3, true)";
 
 let game: FakeGame;
@@ -181,7 +181,7 @@ test("a run stops at the config file's turn count, once, and reports what it spe
 function onTurn(turn: number): CoreEvent {
 	answerStash(game, { "SentientSystems_GetState(3)": { ...MINIMAL_STATE, turn }, [FORCED_END]: { ok: true } });
 
-	return { type: "turn", playerId: 3, turn, again: false };
+	return { type: "turn", playerId: 3, turn, again: 0 };
 }
 
 // A count from the run's start would stop after the second turn.
