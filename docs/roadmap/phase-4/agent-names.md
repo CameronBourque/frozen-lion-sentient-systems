@@ -8,7 +8,8 @@ In a hosted game, an agent's player name [is empty](../../findings/actions/diplo
 | --- | --- |
 | You | Your multiplayer name, as in an online game |
 | Another person at your computer | **Player 2**, **Player 3**, and so on, which you can edit, as in hotseat |
-| An agent | Its leader's name, until [phase 5](../phase-5/README.md#scope) lets it pick its own |
+| An agent | The name that you type in the lobby, or else its leader's name, until [phase 5](../phase-5/README.md#scope) lets it pick its own |
+| An AI | None. The lobby labels it **Computer**, as the staging room does |
 
 A game with one agent names it too.
 
@@ -26,6 +27,7 @@ A game with one agent names it too.
    Read it at the start of each turn, and with the player that an MCP client acts for. Put the name on each action and note record. Commit: `feat(core): log each agent's name`.
 5. **Feed.** Show the record's name on each action and note in `src/control/views/feed-rows.ts`, and draw it in the window and the console. A record with no name shows its player ID. Commit: `feat(core): name the agent in the feed`.
 6. **Retry notice.** The status holds one [model wait](../../design/core/bridge-window/control/session.md#model-link) for all agents, so any agent's next call clears it. Keep one for each agent, and name the agent in each notice. Commit: `fix(core): keep each agent's model wait`.
+7. **Name boxes.** Show a name box in every row of the lobby, and line it up with the dropdowns. You can name an agent there. Your box and an AI's are off. Commit: `feat(agents): show a name box for every player`.
 
 ## Done when
 

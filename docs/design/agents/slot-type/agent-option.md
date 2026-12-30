@@ -34,22 +34,33 @@ Every person and every agent has a name, a single agent too. An AI's seat has no
 
 The name is the game's own: [`NICK_NAME`](../../../findings/tuner/player-names.md#what-we-know-now) in the seat's configuration, so the game's screens show it and it saves with the game.
 
-### People
+### Name boxes
 
-Each other person's seat has a box with their name, under its player dropdown. An agent's seat and an AI's have no box.
+Each seat has a name box under its player dropdown, as every row of the game's staging room has a name.
+
+| Seat | Dropdown | Name box |
+| --- | --- | --- |
+| Yours | **Human**, off | **You**, off. The game gives you your multiplayer name when it hosts, and the lobby can't read it before that |
+| Another person's | On | Their name, which you can edit |
+| An agent's | On | Empty, with the hint **Leader's name**, or the name that you type |
+| An AI's | On | **Computer**, off, in your game's language. It is only a label, so the AI isn't renamed |
+
+- **A name counts as soon as you leave the box,** with Enter or a click elsewhere, **Start Game** included. Esc drops what you typed and keeps the lobby open.
+- **A box with only spaces is empty.**
+- **A seat loses its name when its player changes,** such as from a person to an agent.
+- **A hint is a label under the text,** because the game's text boxes have none. It hides while the box has text.
+
+### People
 
 - **A person starts as Player 2, Player 3, and so on,** in your game's language. You are the first person, so the others count from 2.
 - **The default names are numbered again when a seat changes,** as in hotseat. A name that you typed stays, and isn't counted.
-- **A box that you clear goes back to the default name.** So does one with only spaces.
-- **A name counts as soon as you leave the box,** with Enter or a click elsewhere, **Start Game** included. Esc drops what you typed and keeps the lobby open.
-- **A seat loses its name when it becomes an agent's or an AI's.**
-- **Your own row says "You".** The game gives you your multiplayer name when it hosts, and the lobby can't read it before that.
+- **A box that you clear goes back to the default name.**
 
 ### Agents
 
-An agent has its leader's name, in your game's language.
+An agent has the name that you type in the lobby. With none, it has its leader's name, in your game's language.
 
-- **The agent players mod sets it when a game loads,** not in the lobby, because a random leader has no name there yet.
+- **The agent players mod sets the leader's name when a game loads,** not in the lobby, because a random leader has no name there yet.
 - **It names only a seat that has no name.** A load keeps the name, and an older save gets one.
 - **It broadcasts each name.** The gameplay side writes the notifications, and it [keeps the old name](../../../findings/tuner/player-names.md#changing-a-name-in-a-running-game) without a broadcast.
 
@@ -97,6 +108,7 @@ The personality dropdown has a **Random** option. The game picks a personality f
 | **Agent** is a label over a human seat | The engine's slot types are fixed enums |
 | **Agent** is set in a lobby of the mod's own | Single player [has no player-type dropdown](../../../findings/lua/setup-screen/slot-options.md), and the lobby also sets the turn style and picks the kind of game |
 | The other people and the agents have default names, not empty ones | With no name, the game's notifications [leave out who acted](../../../findings/tuner/player-names.md#results) |
+| Every seat has a name box, and yours and an AI's are off | Each row then has the same layout, so the dropdowns line up. A box only on some rows moved their dropdowns, and a row with none looked like a player that can't have a name |
 | The game's configuration holds the choices, not the lobby | The game's setup scripts read and write it, so a setting from the game or another mod works beside the seats. A second copy could differ from the game that starts |
 | The lobby lists the settings that it hides, not the ones that it shows | Other mods' settings work with no code for them, and a game update can't leave the list out of date |
 | The agent players mod holds the lobby, not core | The advisors mod doesn't need it |

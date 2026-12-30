@@ -13,8 +13,9 @@ local function IsNumbered(name)
 	return name:sub(1, #DEFAULT_PREFIX) == DEFAULT_PREFIX and tonumber(name:sub(#DEFAULT_PREFIX + 1)) ~= nil
 end
 
+-- A blank name is none, so the seat can get its default.
 function SentientSystems_SetSeatName(config, name)
-	config:SetValue(NAME, name)
+	config:SetValue(NAME, not IsBlank(name or "") and name or nil)
 end
 
 -- You are the first person, so the others count from 2.

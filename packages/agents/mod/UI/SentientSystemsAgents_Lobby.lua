@@ -10,11 +10,15 @@ local AGENT_MARK = "SENTIENT_SYSTEMS_AGENT"
 
 local PLAYERS = {
 	{ name = "Human", status = SlotStatus.SS_TAKEN, mark = HUMAN_MARK },
-	{ name = "Agent", status = SlotStatus.SS_TAKEN, mark = AGENT_MARK },
-	{ name = "AI", status = SlotStatus.SS_COMPUTER },
+	{ name = "Agent", status = SlotStatus.SS_TAKEN, mark = AGENT_MARK, nameHint = "Leader's name" },
+	{ name = "AI", status = SlotStatus.SS_COMPUTER, nameHint = Locale.Lookup("LOC_SLOTLABEL_COMPUTER") },
 }
 local YOUR_PLAYER = PLAYERS[1]
 local DEFAULT_PLAYER = PLAYERS[3]
+
+-- The game gives your name only when it hosts.
+local YOUR_NAME_HINT = "You"
+local LOCKED_NAME_ALPHA = 0.7
 
 -- The game stays private, and the mod sets the turn style.
 local HIDDEN_SETTINGS = { GameName = true, KickVote = true, PrivateGame = true, TurnPhaseType = true }
@@ -81,24 +85,35 @@ end
 local function SetSeatPlayer(seat, player)
 	local config = GetSeatConfig(seat)
 
+	-- A name belongs to its player, so an agent never keeps a person's.
+	if player ~= GetSeatPlayer(seat) then
+		SentientSystems_SetSeatName(config, nil)
+	end
+
 	config:SetSlotStatus(player.status)
 	config:SetValue(HUMAN_MARK, player.mark == HUMAN_MARK)
 	config:SetValue(AGENT_MARK, player.mark == AGENT_MARK)
+end
 
-	-- Only people have a name here, so an agent never keeps a person's.
-	if player ~= YOUR_PLAYER then
-		SentientSystems_SetSeatName(config, nil)
-	end
+-- A text box has no hint of its own, so a label under it holds one.
+local function ShowSeatName(seat, player)
+	local row = rows[seat]
+	local yours = seat == 1
+	local locked = yours or player == DEFAULT_PLAYER
+	local name = GetSeatConfig(seat):GetNickName()
+
+	row.Name:SetText(name)
+	row.Name:SetHide(locked)
+	row.NameHint:SetText(yours and YOUR_NAME_HINT or player.nameHint or "")
+	row.NameHint:SetHide(not locked and name ~= "")
+	row.NameBox:SetAlpha(locked and LOCKED_NAME_ALPHA or 1)
 end
 
 local function ShowSeatPlayer(seat)
-	local row = rows[seat]
 	local player = GetSeatPlayer(seat)
 
-	row.Player:GetButton():SetText(player.name)
-	row.NameBox:SetHide(seat == 1 or player ~= YOUR_PLAYER)
-	row.Name:SetText(GetSeatConfig(seat):GetNickName())
-	row.PlayerStack:CalculateSize()
+	rows[seat].Player:GetButton():SetText(player.name)
+	ShowSeatName(seat, player)
 end
 
 local function AddChoices(row, seat)
@@ -119,13 +134,14 @@ end
 -- The first seat is yours, so its player can't change.
 local function AddSeat(seat)
 	local row = {}
-	local yours = seat == 1
 
 	ContextPtr:BuildInstanceForControl("Seat", row, Controls.SeatStack)
 	row.Number:SetText(seat)
-	row.You:SetHide(not yours)
-	row.Player:SetHide(yours)
+	row.Player:SetDisabled(seat == 1)
 	AddChoices(row, seat)
+	row.Name:RegisterStringChangedCallback(function()
+		row.NameHint:SetHide(row.Name:GetText() ~= "")
+	end)
 	row.Name:RegisterCommitCallback(function(name)
 		SentientSystems_SetSeatName(GetSeatConfig(seat), name)
 		GameSetup_RefreshParameters()
