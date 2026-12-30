@@ -24,6 +24,7 @@
 			<File>Scripts/SentientSystemsCore_Game.lua</File>
 			<File>Scripts/SentientSystemsCore_Math.lua</File>
 			<File>Scripts/SentientSystemsCore_Lookups.lua</File>
+			<File>Scripts/SentientSystemsCore_Visibility.lua</File>
 			<File>Scripts/SentientSystemsCore_Score.lua</File>
 			<File>Scripts/SentientSystemsCore_Governors.lua</File>
 			<File>Scripts/SentientSystemsCore_Eras.lua</File>
@@ -141,6 +142,7 @@
 		<File>Scripts/SentientSystemsCore_Game.lua</File>
 		<File>Scripts/SentientSystemsCore_Math.lua</File>
 		<File>Scripts/SentientSystemsCore_Lookups.lua</File>
+		<File>Scripts/SentientSystemsCore_Visibility.lua</File>
 		<File>Scripts/SentientSystemsCore_Score.lua</File>
 		<File>Scripts/SentientSystemsCore_Governors.lua</File>
 		<File>Scripts/SentientSystemsCore_Eras.lua</File>

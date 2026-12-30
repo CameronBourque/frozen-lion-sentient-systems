@@ -2,7 +2,6 @@
 
 -- A banner shows on a revealed tile, fogged or not.
 function SentientSystems_GetRivalCityStates(playerID)
-	local visibility = PlayersVisibility[playerID]
 	local cities = {}
 
 	for _, player in ipairs(PlayerManager.GetAlive()) do
@@ -10,7 +9,7 @@ function SentientSystems_GetRivalCityStates(playerID)
 
 		if owner ~= playerID then
 			for _, city in player:GetCities():Members() do
-				if visibility:IsRevealed(city:GetX(), city:GetY()) then
+				if SentientSystems_IsTileRevealed(playerID, city:GetX(), city:GetY()) then
 					cities[#cities + 1] = {
 						owner = owner,
 						id = city:GetID(),
@@ -30,9 +29,7 @@ function SentientSystems_GetRivalCityStates(playerID)
 	return cities
 end
 
--- IsUnitVisible leaves out a stealthy unit on a visible tile.
 function SentientSystems_GetRivalUnitStates(playerID)
-	local visibility = PlayersVisibility[playerID]
 	local units = {}
 
 	for _, player in ipairs(PlayerManager.GetAlive()) do
@@ -40,7 +37,7 @@ function SentientSystems_GetRivalUnitStates(playerID)
 
 		if owner ~= playerID then
 			for _, unit in player:GetUnits():Members() do
-				if SentientSystems_IsUnitOnMap(unit) and visibility:IsVisible(unit:GetX(), unit:GetY()) and visibility:IsUnitVisible(unit) then
+				if SentientSystems_IsUnitOnMap(unit) and SentientSystems_IsUnitVisible(playerID, unit) then
 					units[#units + 1] = {
 						owner = owner,
 						id = unit:GetID(),

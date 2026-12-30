@@ -2,7 +2,7 @@
 
 -- Civ6Common.lua opens a dialog here, which has no call to answer.
 function SentientSystems_GetWarFailure(playerID, unit, x, y, verb)
-	if PlayersVisibility[playerID]:IsVisible(x, y) then
+	if SentientSystems_IsTileVisible(playerID, x, y) then
 		local wars = CombatManager.IsAttackChangeWarState(unit:GetComponentID(), x, y)
 
 		if wars ~= nil and #wars > 0 then

@@ -183,10 +183,10 @@ describe("the stance, wake, delete, plunder, and promote actions", function()
 	describe("the alert reason", function()
 		local ADMIRAL = { id = 300, type = "UNIT_GREAT_ADMIRAL", x = 12, y = 10 }
 
-		local function Alert(knight, enemy, atWar)
+		local function Alert(knight, enemy, atWar, visible)
 			local env = Game.new()
 
-			FakeGame.Install(env, { players = { [0] = { units = { knight }, atWar = atWar }, [1] = { units = { enemy } } } })
+			FakeGame.Install(env, { players = { [0] = { units = { knight }, atWar = atWar, visible = visible or { { 12, 10 }, { 13, 10 }, { 14, 10 } } }, [1] = { units = { enemy } } } })
 			Game.run(env, "Scripts/Actions/SentientSystemsCore_Actions.lua")
 
 			return env.SentientSystems_UnitAction(0, knight.id, "alert")
@@ -210,6 +210,7 @@ describe("the stance, wake, delete, plunder, and promote actions", function()
 			assert.equal(general, Alert(KNIGHT_AWAKE, With(ADMIRAL, { x = 13 }), { 1 }))
 			assert.equal(general, Alert(With(KNIGHT_AWAKE, { sight = 3 }), With(ADMIRAL, { x = 14 }), { 1 }))
 			assert.equal(general, Alert(KNIGHT_AWAKE, With(ADMIRAL, { hidden = true }), { 1 }))
+			assert.equal(general, Alert(KNIGHT_AWAKE, ADMIRAL, { 1 }, {}))
 			assert.equal(general, Alert(KNIGHT_AWAKE, ADMIRAL, {}))
 		end)
 

@@ -3,6 +3,7 @@
 include("SentientSystemsCore_Common")
 SentientSystems_Include("SentientSystemsCore_Json")
 SentientSystems_Include("SentientSystemsCore_Lookups")
+SentientSystems_Include("SentientSystemsCore_Visibility")
 SentientSystems_Include("SentientSystemsCore_Text")
 SentientSystems_Include("SentientSystemsCore_Math")
 SentientSystems_Include("SentientSystemsCore_Sessions")

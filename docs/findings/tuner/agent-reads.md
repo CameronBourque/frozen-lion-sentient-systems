@@ -1,6 +1,6 @@
 # An agent's reads outside the local seat
 
-Status: open. While you're the local player, the core mod doesn't see the tiles that an agent's units uncover until the next switch to that agent. A gameplay script of the core mod's own can give it the right tiles. An agent's concert spends its moves and does nothing.
+Status: open. While you're the local player, the UI states don't see the tiles that an agent's units uncover until the next switch to that agent. The core mod's gameplay script has the right tiles. An agent's concert spends its moves and does nothing.
 
 The agent's other events arrive, and its other reads match those of the same agent as the local player, except the `continents` list.
 
@@ -30,8 +30,8 @@ Players 0, 1, and 2 were human. Confirmed on Windows, 2026-12-22, except where a
 ### Visibility
 
 - **An agent's visibility in the UI states is stale until a switch to it.** After player 1's units moved with player 0 as the local player, `PlayersVisibility[1]` in `SentientSystemsCore_UI` kept its old tiles. In `GameCore_Tuner`, it had the new ones.
-- **The state lacks those tiles.** `SentientSystems_GetTileStates(1)` returned 1,776 tiles, and 1,792 once its visibility calls went to `GameCore_Tuner`.
-- **Actions refuse a tile that the agent sees.** An attack next to the unit failed with `You can't see that tile.` It went through with the visibility from `GameCore_Tuner`.
+- **A state built from the UI side lacks those tiles.** `SentientSystems_GetTileStates(1)` returned 1,776 tiles, and 1,792 once its visibility calls went to `GameCore_Tuner`.
+- **A check on the UI side refuses a tile that the agent sees.** An attack next to the unit failed with `You can't see that tile.` It went through with the visibility from `GameCore_Tuner`.
 - **The local player's visibility is right.** Player 0's counts matched in both states after each step, and so did player 1's as the local player.
 - **A switch to the agent updates it.** Both states agreed after each switch to player 1. Player 2, with no switch, stayed at its old counts.
 - **A new turn can begin with stale visibility.** After a round that ended with the chain, player 1's counts differed again on turn 97, and still did 8 s later. Player 2's matched.
@@ -43,6 +43,10 @@ Players 0, 1, and 2 were human. Confirmed on Windows, 2026-12-22, except where a
 	- The gameplay side decides whether the unit's tile is visible.
 	- If `unit:HasHiddenVisibility()` is true, or the unit's `GameInfo.Units` row has `Spy`, the UI side's `IsUnitVisible` decides. Any other unit on a visible tile is visible.
 - **A spy needs its own check.** `HasHiddenVisibility()` is false for a spy, but `IsUnitVisible` never showed a rival's. Without the check, player 1's state listed another player's spy.
+- **The core mod's state and actions now use those values.** With player 0 as the local player, player 1's state listed the new tiles and a barbarian on one of them, and the attack on it did damage. The UI side still said the tile wasn't visible.
+
+  The state left out another player's spies and a submarine on tiles that player 1 saw. Confirmed on Windows, 2026-12-30.
+- **The calls between the states cost no time that shows.** On turn 96, the 1,599 tiles took 8 to 11 ms with the gameplay script's values and with the UI side's. The whole state took 74 to 92 ms with either. Confirmed on Windows, 2026-12-30.
 
 ### Events
 
@@ -60,9 +64,7 @@ Players 0, 1, and 2 were human. Confirmed on Windows, 2026-12-22, except where a
 6. For a blocker in the middle of a turn, complete the research of an agent and of player 0 the same way, and read their blockers before and after a switch.
 7. For visibility, count the plots with `IsVisible` and `IsRevealed` in `SentientSystemsCore_UI` and in `GameCore_Tuner`. Create a scout at the edge of the player's revealed land with `UnitManager.InitUnit`, move it, and count again. Do it for an agent and for player 0.
 
-	For the fix, add a gameplay script to the `.modinfo` that shares `IsVisible` and `IsRevealed` through `ExposedMembers`, and restart the game.
-
-	Replace `PlayersVisibility` in `SentientSystemsCore_UI` with a table that calls them. For the rule, create one unit of each type as the barbarians on tiles that the agent sees.
+	Count again with `SentientSystems_IsTileVisible` and `SentientSystems_IsTileRevealed` in `SentientSystemsCore_UI`, and compare the tiles in `SentientSystems_GetTileStates`. For the rule, create one unit of each type as the barbarians on tiles that the agent sees.
 8. For the events, log `GoodyHutReward`, `UnitCaptured`, `PostTourismBomb`, and `UnitMoveComplete`, and read `SentientSystems_GetEventMessages` after each step. Create the units with `UnitManager.InitUnit`:
 	- **Village.** Set `IMPROVEMENT_GOODY_HUT` next to a scout, and move the scout onto it.
 	- **Captures.** Attack a barbarian builder with an agent's knight. Then declare war between the agents, and take one's builder with the other's knight. If the tile isn't visible, share the visibility calls from `GameCore_Tuner`.
@@ -105,6 +107,13 @@ The same counts for player 1 with the test script, on turn 96 after a fresh load
 | After its move | 0 | 429 and 1,580 | 448 and 1,604 | 448 and 1,604 | 448 and 1,604 |
 | After an attack, and a switch | 1 | 448 and 1,609 | 448 and 1,609 | 448 and 1,609 | 448 and 1,609 |
 
+The same counts in the core mod's state, on turn 96 of the same save, with player 0 as the local player:
+
+| Step | `PlayersVisibility` in `SentientSystemsCore_UI` | `SentientSystems_GetTileStates(1)` |
+| --- | --- | --- |
+| Before a new knight | 429 and 1,580 | 429 and 1,580 |
+| After it | 429 and 1,580 | 448 and 1,599 |
+
 Player 1's events:
 
 | Event | Player 0 as the local player | Player 1 as the local player |
@@ -115,4 +124,4 @@ Player 1's events:
 | Move cancelled | Noted | Noted |
 | Concert | 3 tries, and none performed | 3 tries, and each performed and was noted |
 
-Date checked: running game on Windows on 2026-12-22.
+Date checked: running game on Windows on 2026-12-22 and 2026-12-30.

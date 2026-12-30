@@ -29,13 +29,12 @@ end
 
 -- As AddDestination.
 function SentientSystems_GetSpyDestinations(player, spy)
-	local visibility = PlayersVisibility[player:GetID()]
 	local destinations = {}
 
 	for _, other in ipairs(Game.GetPlayers()) do
 		if ListsPlayer(player, other) then
 			for _, city in other:GetCities():Members() do
-				if visibility:IsRevealed(city:GetX(), city:GetY()) then
+				if SentientSystems_IsTileRevealed(player:GetID(), city:GetX(), city:GetY()) then
 					local destination = SentientSystems_GetCityRef(city)
 					local travel = UnitManager.GetTravelTime(spy, city)
 					local establish = UnitManager.GetEstablishInCityTime(spy, city)
