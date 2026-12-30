@@ -6,8 +6,7 @@ No real agent has played simultaneous turns in a local game. See the [risk](../.
 
 ## Tasks
 
-1. **Traders.** A trader's flag can [stay on land you can't see](../../findings/tuner/local-screen.md#what-we-know-now). Check a flag again when its unit moves. Commit: `fix(agents): hide an agent's trader when it leaves your sight`.
-2. **Rounds.** Play 15 late rounds with simultaneous turns, through a World Congress. Then play 5 beside DeDesync, and 5 beside Civ6 Performance (Full). Commit: `docs: play long local rounds beside two agents`.
+1. **Rounds.** Play 15 late rounds with simultaneous turns, through a World Congress. Then play 5 beside DeDesync, and 5 beside Civ6 Performance (Full). Commit: `docs: play long local rounds beside two agents`.
 
 ## Done when
 

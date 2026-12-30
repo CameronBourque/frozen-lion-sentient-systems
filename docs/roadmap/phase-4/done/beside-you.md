@@ -32,7 +32,7 @@ Once you've ended your turn, the agent players mod switches to each agent that h
 The checks ran on Windows on 2026-12-29, in new hosted games of the installed mod, with a script giving the end turns.
 
 - **Turn styles.** Ten rounds with two agents ended in each style, with every seat human at each turn start. In at least half of them, an agent ended after you. In the last 5 dynamic rounds, an agent was at war with you.
-- **Defeat.** A round with an agent defeated as the local player ended in your seat, and the next two rounds went on. The game over screen showed for that agent, which [your-screen.md](../your-screen.md) fixes.
+- **Defeat.** A round with an agent defeated as the local player ended in your seat, and the next two rounds went on. The game over screen showed for that agent, which [your own screen](your-screen.md#your-own-screen) fixed.
 - **Turns that begin again.** The mod ended each one again, yours and an agent's, in 9 rounds with simultaneous turns.
 - **World Congress.** The first check found that the mod ended the session before anyone could vote. With the fix, you and both agents voted, with simultaneous turns and one at a time.
 - **Not tested.** Late rounds with the installed mod, a Special Session, a session with dynamic turns, and rounds that a model plays.

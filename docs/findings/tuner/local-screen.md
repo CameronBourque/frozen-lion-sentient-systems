@@ -1,13 +1,14 @@
 # Your screen in a local game
 
-Status: open. In a local game on Windows, the four fixes kept your camera, panels, and fog of war while two agents took their turns, except for a trader's flag and a wonder. Both games with the fixes failed within four rounds: one crashed, and one froze. The panels override is the likely cause.
+Status: open. In a local game on Windows, the four fixes kept your camera, panels, and fog of war while two agents took their turns, except for a trader's flag and a Great Wall.
+
+Both games with the fixes failed within four rounds: one crashed, and one froze. The panels override in the notification panel is the likely cause.
 
 Whether the [four fixes](your-screen-switch.md#the-fixes) for a hosted game keep your screen in a local one, and whether an agent's orders disturb your turn. How long the turn ends pause the game is in [late-turn-ends.md](turns/late-turn-ends.md#in-a-local-game).
 
 ## Questions
 
-1. How can your panels stay yours without the override? Without it, the agents' top panel and turn button [show for about 5 s](../lua/computer-slots/switch-pause.md#whole-rounds-with-the-first-pause-gone) a round. Every late local game with it crashed or froze, and none without it did, as [stall-cause.md](../lua/computer-slots/stall-cause.md#which-fix-it-comes-with) says.
-2. How can a fix hide an agent's wonder that shows through your fog?
+- Does the panels override hold in a late local game with the notification panel left out? It [did in two hosted ones](../lua/computer-slots/stall-cause.md#which-fix-it-comes-with).
 
 ## What we know now
 
@@ -19,7 +20,17 @@ Confirmed on Windows from recordings of the game window and the logs, 2026-12-23
 - **An agent's orders don't start your turn again.** Each agent moved one unit before the switch to it and one after it. All of the moves checked reached their tile, and your turn stayed over until the round ended.
 - **A trader's flag can stay on fogged land.** Traders move when their player's turn ends. The game sets a flag's fog state only on a visibility event, so the flag of a trader that walks out of your sight stayed up until the next switch, for about 8 to 10 s.
 - **A second check hides it.** With the flag checked again on `Events.UnitMoved` and `Events.UnitMoveComplete`, both flags on turn 96 went away as soon as the units moved, and none stayed up on turn 98.
-- **An agent's Great Wall can show through your fog.** About 1 s after the switch back to you on turn 96, player 2's wall was drawn in full color near its capital. Part of it stood on land you hadn't explored.
+- **The agent players mod keeps the flags yours by itself.** In a new hosted game with no other mods, no flag showed for a unit that player 0 couldn't see, in 7 rounds with two agents. Player 0's own flags stayed up through every switch. Confirmed, 2026-12-30.
+
+  A scout that walked out of sight during its player's switch lost its flag with the move, 0.2 s before the game's own event.
+- **A plain tile check isn't enough.** In a round with the game's own rule, a submarine of player 1's showed 2 tiles from player 0's scout during player 1's switch. Player 0 saw the tile, but hadn't found the submarine. Confirmed, 2026-12-30.
+- **An agent brings up other players' flags too.** At the switches, the game asked for the flags of barbarians and of player 5 on land that player 0 couldn't see. Confirmed, 2026-12-30.
+- **The game can ask for a flag too early.** It asked for a barbarian's flag while the unit's tile was still out of player 0's sight, and didn't ask again once the unit was in view. A check that only hides left that flag down. Confirmed, 2026-12-30.
+- **The Barbarian Clans icons still work.** After a bribe, the clan's warrior showed the bribe icon, and still did a round later. The incite icon wasn't tried. Confirmed, 2026-12-30.
+- **An agent's Great Wall can show through your fog.** It did about 1 s after the switch back to you on turn 96. The cause is in [great-wall.md](great-wall.md).
+- **Lua can show a tile you can't see.** `NaturalWonderPopup.lua` does it with `UI.AddTemporaryPlotVisibility(name, plots, RevealedState.VISIBLE)`, and undoes it with `UI.ClearTemporaryPlotVisibility(name)`.
+
+  No script in the game passes `RevealedState.HIDDEN`. From game files, 2026-12-30.
 - **A black frame isn't the switch.** The window went black for about 0.1 s once, at the moment the game logged that its window was no longer in front.
 
 ## Method
@@ -55,4 +66,4 @@ Confirmed on Windows from recordings of the game window and the logs, 2026-12-23
 
 In game 1, a check in another UI state read the flags on each game event. Game 2 didn't have it.
 
-Date checked: running game on Windows on 2026-12-23.
+Date checked: running game on Windows on 2026-12-23 and 2026-12-30, and the game files on 2026-12-30.

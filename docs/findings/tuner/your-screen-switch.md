@@ -30,15 +30,21 @@ Players 0, 1, and 2 were human, and the [chain](human-seats.md#method) ended the
 Each fix was added to the ones before it:
 
 - **The view call keeps the fog of war and the minimap.** The [second call](../lua/computer-slots/kept-view.md#what-we-know-now) kept them with player 0. The camera still moved to each agent's capital, and the panels still changed.
-- **The override isn't safe late in a local game.** Every such game with it [crashed or froze](../lua/computer-slots/stall-cause.md#which-fix-it-comes-with).
+- **The override isn't safe in the notification panel.** Every late game with it there [crashed or froze](../lua/computer-slots/stall-cause.md#which-fix-it-comes-with).
 - **The override keeps the panels.** With the [override](../lua/computer-slots/own-panels.md#method), the top panel, world tracker, and notifications stayed player 0's. The camera still moved.
 - **An instant camera move holds the view.** `UI.LookAtPosition(x, y, true)` on each `Events.LocalPlayerChanged` kept the camera still in every round, early and late. Once per switch was enough.
+- **The agent players mod holds the camera by itself.** In three rounds of a new hosted game, the position and the zoom were the same after each of the nine switches, and no recorded frame showed another place.
+
+  In one of them, the camera moved after your end turn, while the agents still played. It stayed at the new place. Confirmed, 2026-12-30.
+- **All of the mod's fixes together hold late in a game.** In 15 hosted rounds from turn 97, no recorded frame showed another place, and the fog of war and the [mod's four panels](../../design/agents/cover-and-spectator.md#your-panels) stayed player 0's.
+
+  The recording had 5 frames a second, so a shorter jump could be missed. Confirmed, 2026-12-30.
 - **Without `true`, the camera still jumps.** It was over each agent's land for about 0.12 s on turn 3, and over player 0's capital for about 0.13 s on turn 99.
 
   In the handler, `UI.GetMapLookAtWorldTarget()` still returned player 0's position, so the game moves the camera after it.
 - **An agent's unit flags show through your fog.** When the camera jumped, a unit flag of player 1's and one of player 2's were on unrevealed land. `PlayersVisibility[0]:IsVisible` was false for each unit's tile.
 - **A check in `UnitFlagManager` hides them.** The game sets each agent's flags to visible at its switch. With the check, no flag showed on turn 9, though the camera jumped. Without it, both did on turn 7.
-- **Small changes remain.** At a switch, the world tracker and some map icons go missing for one frame late in a game. Your own unit flags are hidden until your next turn early in a game.
+- **Small changes remain.** At a switch, the world tracker and some map icons go missing for one frame late in a game. Your own unit flags are hidden until your next turn early in a game, except with [the agent players mod](local-screen.md#what-we-know-now).
 - **The pauses remain.** The fixes keep the picture, but the game still stops for 5 to 8 s at each switch late in a game.
 - **No city banner stretched.** The widest control in `CityBannerManager` was 14,175 pixels wide before and after the round on turn 98, and on turn 100.
 
@@ -133,4 +139,4 @@ The switches during player 0's turn, all with the four fixes and none with an ag
 | 2 | 2's war on you | 0.4 s | At war |
 | 10 | 2's peace to you | 0.4 s | Pending. You accepted it, and were at peace |
 
-Date checked: running game on Windows on 2026-12-22.
+Date checked: running game on Windows on 2026-12-22 and 2026-12-30.

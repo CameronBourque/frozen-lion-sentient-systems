@@ -41,7 +41,7 @@ An agent beside you can act after you end your turn, and each of its orders can 
 
 The mod sees your end turn and your cancel in the turn panel. `UI/SentientSystemsAgents_ActionPanel.lua` replaces the game's `ActionPanel` script in games from the lobby. It includes the script it replaces, and tells the mod's UI script of both requests before it sends them.
 
-During a switch, the panel acts for the agent in the seat, so the mod ignores both.
+During a switch, the panel sends neither. It [shows your turn](../cover-and-spectator.md#your-panels), but a request would act for the agent in the seat.
 
 ## A World Congress session
 
@@ -54,12 +54,15 @@ So the mod counts rounds, not game turns. `SentientSystems_GetRound()` in `UI/Se
 
 ## The local seat
 
-`SentientSystems_SwitchSeat(playerID)` in `UI/SentientSystemsAgents_Seats.lua` makes a switch:
+`SentientSystems_SwitchSeat(playerID, viewerID)` in `UI/SentientSystemsAgents_Seats.lua` makes a switch:
 
-1. It calls `setLocalPlayer`, which `Scripts/SentientSystemsAgents_Gameplay.lua` shares in `ExposedMembers.SentientSystemsAgents`. Only a gameplay script [can move the seat](../../../findings/lua/computer-slots/kept-view.md#what-we-know-now).
-2. In the same call, it sets every other seat that the lobby marked back to a human one. The game [gives the seat that a switch leaves to the native AI](../../../findings/tuner/human-seats.md#what-we-know-now), which would play that turn at once.
+1. It calls `moveSeat`, which `Scripts/SentientSystemsAgents_Gameplay.lua` shares in `ExposedMembers.SentientSystemsAgents`. Only a gameplay script [can move the seat](../../../findings/lua/computer-slots/kept-view.md#what-we-know-now).
+2. `moveSeat` makes the player the local one, then sets the local observer back to the [viewer](../cover-and-spectator.md#the-viewer), so your fog of war and minimap stay up. It shares the viewer as `viewerID` in the same table. Before the first switch there is none, and the local player is the viewer.
+3. In the same call, `SentientSystems_SwitchSeat` sets every other seat that the lobby marked back to a human one. The game [gives the seat that a switch leaves to the native AI](../../../findings/tuner/human-seats.md#what-we-know-now), which would play that turn at once.
 
 It leaves a defeated player's seat alone.
+
+The game moves the camera to the new local player's capital at each switch. So `UI/SentientSystemsAgents_Camera.lua` reads the camera's position right before the switch, and sets it again on `Events.LocalPlayerChanged`, before the next switch starts.
 
 ## Decisions
 
@@ -75,4 +78,5 @@ It leaves a defeated player's seat alone.
 | An agent is done with a round, not with a game turn | By turn number alone, the mod ended every turn of a session before anyone could vote, yours too |
 | Your seat comes back while an agent still plays | You see your own screen while you wait. Late in a game, the extra switch costs [a pause of some seconds](../../../findings/tuner/turns/late-turn-ends.md#what-we-know-now) |
 | The gameplay script has a table of its own, not core's shared one | Core's gameplay script makes the shared table on each load. If it loaded after this mod's gameplay script, it would erase the function |
+| The camera's position is read right before each switch, not when you end your turn | You can move the camera while an agent still thinks. An older position would take you back from where you look |
 | A switch sets back every marked seat, not only the one it leaves | A seat that was lost in an earlier switch comes back too |

@@ -26,3 +26,4 @@ The names for the agents, the feature mods, and what the agents meet in the game
 | Spending limit | A cap in the config file on what model calls cost in one agent turn or one run of the bridge. A run is one start of the bridge | [turn-loop/stopping.md](../design/agents/turn-loop/stopping.md) |
 | Sweat level | How hard an agent pushes toward victory: no sweat, balanced, or super sweat | [sweat-level.md](../design/agents/sweat-level.md) |
 | Turn style | Whether the players of a game play at the same time or one at a time: simultaneous, dynamic, or one at a time. The game calls it the turn mode, and one at a time sequential turns | [game-modes.md](../design/agents/slot-type/game-modes.md#turn-styles) |
+| Viewer | The person whose screen it is. It stays the same while an agent is the local player | [cover-and-spectator.md](../design/agents/cover-and-spectator.md#the-viewer) |

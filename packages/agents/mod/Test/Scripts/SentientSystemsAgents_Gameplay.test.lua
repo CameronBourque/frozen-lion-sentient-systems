@@ -1,7 +1,7 @@
 local Game = require("Game")
 
 local env
-local switches
+local calls
 
 setup(function()
 	Game.addMod("packages/agents/mod/SentientSystemsAgents.modinfo")
@@ -9,24 +9,39 @@ end)
 
 before_each(function()
 	env = Game.new()
-	switches = {}
+	calls = {}
 	env.ExposedMembers = { SentientSystems = {} }
 	env.PlayerManager = {
 		SetLocalPlayerAndObserver = function(...)
-			switches[#switches + 1] = { ... }
+			calls[#calls + 1] = { "seat", ... }
+		end,
+		SetLocalObserverTo = function(...)
+			calls[#calls + 1] = { "observer", ... }
 		end,
 	}
 end)
 
 describe("SentientSystemsAgents_Gameplay", function()
-	it("shares a function that moves the local seat", function()
+	it("moves the local seat, then gives the view back to the viewer", function()
 		Game.run(env, "Scripts/SentientSystemsAgents_Gameplay.lua")
 
-		assert.same({}, switches)
+		assert.same({}, calls)
 
-		env.ExposedMembers.SentientSystemsAgents.setLocalPlayer(2)
+		env.ExposedMembers.SentientSystemsAgents.moveSeat(2, 0)
 
-		assert.same({ { 2 } }, switches)
+		assert.same({ { "seat", 2 }, { "observer", 0 } }, calls)
+	end)
+
+	it("shares the viewer, and none before the first switch", function()
+		Game.run(env, "Scripts/SentientSystemsAgents_Gameplay.lua")
+
+		local shared = env.ExposedMembers.SentientSystemsAgents
+
+		assert.is_nil(shared.viewerID)
+
+		shared.moveSeat(2, 0)
+
+		assert.equal(0, shared.viewerID)
 	end)
 
 	it("replaces the table of an earlier game, and leaves core's alone", function()

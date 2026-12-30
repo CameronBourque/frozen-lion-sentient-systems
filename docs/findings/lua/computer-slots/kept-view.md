@@ -1,6 +1,6 @@
 # A switch that keeps the view
 
-Status: open. The human player can move to a held-back player while the fog of war and the minimap stay with player 0, in a running game on Windows. The panels still follow the human player, unless they get the override in [own-panels.md](own-panels.md).
+Status: confirmed. The human player can move to a held-back player while the fog of war and the minimap stay with player 0, in a running game on Windows. The panels still follow the human player, unless they get the override in [own-panels.md](own-panels.md).
 
 Whether the human player can move to an agent while the view stays with you. Part of [computer slots](README.md).
 
@@ -8,11 +8,13 @@ The native AI was held back the way [hold-back.md](hold-back.md#what-we-know-now
 
 ## Questions
 
-1. Do the other requests in [requests.md](requests.md#what-we-know-now) act for a held-back player while the view stays with player 0? One move did.
+None open.
 
 ## What we know now
 
-- **No call moves the human player alone.** `PlayerManager` has two setters, `SetLocalPlayerAndObserver` and `SetLocalObserverTo`, in `GameCore_Tuner`. In `SentientSystemsCore_UI` it has neither. Confirmed, 2026-12-22. The first also works [from a gameplay script](../../agent-runs/beside-you.md#what-we-know-now).
+- **No call moves the human player alone.** `PlayerManager` has two setters, `SetLocalPlayerAndObserver` and `SetLocalObserverTo`, in `GameCore_Tuner`. In `SentientSystemsCore_UI` it has neither. Confirmed, 2026-12-22. Both also work from a mod's gameplay script, as the next bullet says.
+- **The agent players mod keeps the view by itself.** In a new hosted game, its switches kept player 0 as the observer in 5 of 5 rounds with two agents, and lost no seat or turn. In a recording of three of them, the fog of war and the minimap stayed player 0's. Confirmed, 2026-12-30.
+- **An agent's requests act while the view stays with you.** In those rounds, each end turn acted, and so did a rock band's concert, for 2,000 tourism. A deal, a war, and a peace [did too](../../tuner/your-screen-switch.md#a-switch-during-your-turn). Confirmed, 2026-12-30.
 - **Two calls keep the view.** `SetLocalPlayerAndObserver(id)`, then `SetLocalObserverTo(0)`, make that player the human player and leave the view with player 0. Confirmed, 2026-12-22:
   - In `GameCore_Tuner`, `Game.GetLocalPlayer()` was the held-back player and `Game.GetLocalObserver()` was 0, still so 5 s after the switch.
   - The fog of war, the unit flags on the map, and the minimap were player 0's.
@@ -69,4 +71,4 @@ On player 1's turn 7, the screen compared with the tuner this way:
 | Turn button | Player 1's | **Choose Production**, where player 0 had no city |
 | Tech tree | Player 1's | Menelik II at the turn marker |
 
-Date checked: running game on Windows on 2026-12-22, and the game files on 2026-12-22.
+Date checked: running game on Windows on 2026-12-22 and 2026-12-30, and the game files on 2026-12-22.

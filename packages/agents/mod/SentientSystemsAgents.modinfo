@@ -94,6 +94,7 @@
 		<ImportFiles id="SentientSystemsAgents_SharedScripts">
 			<File>UI/SentientSystemsAgents_AutosaveFolders.lua</File>
 			<File>UI/SentientSystemsAgents_AutosaveSetting.lua</File>
+			<File>UI/SentientSystemsAgents_Camera.lua</File>
 			<File>UI/SentientSystemsAgents_Connection.lua</File>
 			<File>UI/SentientSystemsAgents_HeldRequests.lua</File>
 			<File>UI/SentientSystemsAgents_PendingLoad.lua</File>
@@ -102,6 +103,14 @@
 			<File>UI/SentientSystemsAgents_SeatNames.lua</File>
 			<File>UI/SentientSystemsAgents_Seats.lua</File>
 			<File>UI/SentientSystemsAgents_TurnEnds.lua</File>
+			<File>UI/SentientSystemsAgents_Viewer.lua</File>
+			<File>UI/SentientSystemsAgents_ViewerPanel.lua</File>
+		</ImportFiles>
+		<ImportFiles id="SentientSystemsAgents_CityBanners" criteria="SentientSystemsAgents_FromLobby">
+			<File>UI/CityBannerManager_SentientSystemsAgents.lua</File>
+		</ImportFiles>
+		<ImportFiles id="SentientSystemsAgents_GameOverScreen" criteria="SentientSystemsAgents_FromLobby">
+			<File>UI/EndGameMenu_SentientSystemsAgents.lua</File>
 		</ImportFiles>
 		<AddGameplayScripts id="SentientSystemsAgents_GameplayScripts">
 			<File>Scripts/SentientSystemsAgents_Gameplay.lua</File>
@@ -117,6 +126,34 @@
 				<LoadOrder>1000</LoadOrder>
 				<LuaContext>ActionPanel</LuaContext>
 				<LuaReplace>UI/SentientSystemsAgents_ActionPanel.lua</LuaReplace>
+			</Properties>
+		</ReplaceUIScript>
+		<ReplaceUIScript id="SentientSystemsAgents_DiplomacyRibbon" criteria="SentientSystemsAgents_FromLobby">
+			<Properties>
+				<LoadOrder>1000</LoadOrder>
+				<LuaContext>DiplomacyRibbon</LuaContext>
+				<LuaReplace>UI/SentientSystemsAgents_DiplomacyRibbon.lua</LuaReplace>
+			</Properties>
+		</ReplaceUIScript>
+		<ReplaceUIScript id="SentientSystemsAgents_TopPanel" criteria="SentientSystemsAgents_FromLobby">
+			<Properties>
+				<LoadOrder>1000</LoadOrder>
+				<LuaContext>TopPanel</LuaContext>
+				<LuaReplace>UI/SentientSystemsAgents_TopPanel.lua</LuaReplace>
+			</Properties>
+		</ReplaceUIScript>
+		<ReplaceUIScript id="SentientSystemsAgents_WorldTracker" criteria="SentientSystemsAgents_FromLobby">
+			<Properties>
+				<LoadOrder>1000</LoadOrder>
+				<LuaContext>WorldTracker</LuaContext>
+				<LuaReplace>UI/SentientSystemsAgents_WorldTracker.lua</LuaReplace>
+			</Properties>
+		</ReplaceUIScript>
+		<ReplaceUIScript id="SentientSystemsAgents_UnitFlagManager" criteria="SentientSystemsAgents_FromLobby">
+			<Properties>
+				<LoadOrder>1000</LoadOrder>
+				<LuaContext>UnitFlagManager</LuaContext>
+				<LuaReplace>UI/SentientSystemsAgents_UnitFlagManager.lua</LuaReplace>
 			</Properties>
 		</ReplaceUIScript>
 		<ReplaceUIScript id="SentientSystemsAgents_LoadGameMenu" criteria="SentientSystemsAgents_FromLobby">
@@ -163,6 +200,8 @@
 		<File>Data/SentientSystemsAgents_TurnStyleOneAtATime.sql</File>
 		<File>Data/SentientSystemsAgents_TurnStyleSimultaneous.sql</File>
 		<File>Scripts/SentientSystemsAgents_Gameplay.lua</File>
+		<File>UI/CityBannerManager_SentientSystemsAgents.lua</File>
+		<File>UI/EndGameMenu_SentientSystemsAgents.lua</File>
 		<File>UI/SentientSystemsAgents_ActionPanel.lua</File>
 		<File>UI/SentientSystemsAgents_Autosave.lua</File>
 		<File>UI/SentientSystemsAgents_Autosave.xml</File>
@@ -170,7 +209,9 @@
 		<File>UI/SentientSystemsAgents_AutosaveSetting.lua</File>
 		<File>UI/SentientSystemsAgents_AutosaveSwitch.lua</File>
 		<File>UI/SentientSystemsAgents_AutosaveSwitch.xml</File>
+		<File>UI/SentientSystemsAgents_Camera.lua</File>
 		<File>UI/SentientSystemsAgents_Connection.lua</File>
+		<File>UI/SentientSystemsAgents_DiplomacyRibbon.lua</File>
 		<File>UI/SentientSystemsAgents_GameStart.lua</File>
 		<File>UI/SentientSystemsAgents_HeldRequests.lua</File>
 		<File>UI/SentientSystemsAgents_InGameLoad.lua</File>
@@ -187,9 +228,14 @@
 		<File>UI/SentientSystemsAgents_SaveGameMenu.lua</File>
 		<File>UI/SentientSystemsAgents_SeatNames.lua</File>
 		<File>UI/SentientSystemsAgents_Seats.lua</File>
+		<File>UI/SentientSystemsAgents_TopPanel.lua</File>
 		<File>UI/SentientSystemsAgents_TurnEnds.lua</File>
 		<File>UI/SentientSystemsAgents_UI.lua</File>
 		<File>UI/SentientSystemsAgents_UI.xml</File>
+		<File>UI/SentientSystemsAgents_UnitFlagManager.lua</File>
+		<File>UI/SentientSystemsAgents_Viewer.lua</File>
+		<File>UI/SentientSystemsAgents_ViewerPanel.lua</File>
+		<File>UI/SentientSystemsAgents_WorldTracker.lua</File>
 		<File>UI/Test.lua</File>
 		<File>UI/Test.xml</File>
 	</Files>

@@ -33,11 +33,11 @@ local function KeepHumanSeats(playerIDs, localPlayerID)
 	end
 end
 
-function SentientSystems_SwitchSeat(playerID)
+function SentientSystems_SwitchSeat(playerID, viewerID)
 	-- Read first, so an error can't come between the switch and the seats.
 	local agents, people = SentientSystems_GetMarkedSeats()
 
-	ExposedMembers.SentientSystemsAgents.setLocalPlayer(playerID)
+	ExposedMembers.SentientSystemsAgents.moveSeat(playerID, viewerID)
 	KeepHumanSeats(agents, playerID)
 	KeepHumanSeats(people, playerID)
 end

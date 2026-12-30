@@ -15,6 +15,7 @@ How the bridge reaches the game: turning on the tuner, the wire protocol, how co
 | [your-screen.md](your-screen.md) | What you see of an agent in a human seat while you are the local player |
 | [your-screen-switch.md](your-screen-switch.md) | What your screen shows while the agents end their turns, and which fixes keep it yours |
 | [local-screen.md](local-screen.md) | Whether the fixes keep your screen in a local game, and whether an agent's orders disturb your turn |
+| [great-wall.md](great-wall.md) | Why an agent's Great Wall shows through your fog, and what each fix did |
 | [human-seat-saves.md](human-seat-saves.md) | How to load a game with agents in human seats, from the tuner and from the game's load screen, and how to make one from a single-player save |
 | [player-names.md](player-names.md) | How to name the people and agents in human seats, and what the game shows with no name |
 | [shared-saves.md](shared-saves.md) | How one load menu can list both kinds of save, load a save as either kind, and keep online games apart |

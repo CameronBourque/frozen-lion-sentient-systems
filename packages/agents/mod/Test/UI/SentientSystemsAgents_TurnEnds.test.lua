@@ -11,6 +11,8 @@ local playing
 local defeated
 local sent
 local switches
+local viewers
+local camera
 local onEndTurn
 local units
 
@@ -62,10 +64,19 @@ end
 before_each(function()
 	env = Game.new()
 	seat, pendingSeat, turn = YOU, nil, 5
-	defeated, sent, switches = {}, {}, {}
+	defeated, sent, switches, viewers = {}, {}, {}, {}
 	playing = { [YOU] = true, [AGENT_1] = true, [AGENT_2] = true }
 	onEndTurn = function() end
 	units = {}
+	camera = "your units"
+	env.UI = {
+		GetMapLookAtWorldTarget = function()
+			return camera, 0
+		end,
+		LookAtPosition = function(x)
+			camera = x
+		end,
+	}
 	env.UnitManager = {
 		GetQueuedDestination = function(unit)
 			return unit.destination
@@ -117,10 +128,11 @@ before_each(function()
 	env.ExposedMembers = {
 		SentientSystems = { sendHeldRequest = SendHeldRequest },
 		SentientSystemsAgents = {
-			setLocalPlayer = function(id)
+			moveSeat = function(id, viewerID)
 				assert.is_nil(pendingSeat)
 				pendingSeat = id
 				switches[#switches + 1] = id
+				viewers[#viewers + 1] = viewerID
 			end,
 		},
 	}
@@ -135,6 +147,8 @@ local function RunGame()
 		-- A batch of events can come before the switch is done.
 		env.SentientSystems_EndAgentTurns()
 		seat, pendingSeat = pendingSeat, nil
+		-- The game moves it to the new local player's capital.
+		camera = "capital of " .. seat
 		env.SentientSystems_FinishSwitch(seat)
 		env.SentientSystems_EndAgentTurns()
 	end
@@ -174,8 +188,24 @@ describe("simultaneous turns", function()
 		EndYourTurn()
 
 		assert.same({ AGENT_1, AGENT_2, YOU }, switches)
+		assert.same({ YOU, YOU, YOU }, viewers)
+		assert.equal("your units", camera)
 		assert.same({ { "EndTurn", AGENT_1 }, { "EndTurn", AGENT_2 } }, sent)
 		assert.equal(YOU, seat)
+	end)
+
+	it("keep the camera where you moved it between two switches", function()
+		playing[AGENT_2] = false
+		EndAgentTurn(AGENT_1)
+		EndYourTurn()
+
+		camera = "an enemy city"
+		playing[AGENT_2] = true
+		EndAgentTurn(AGENT_2)
+		RunGame()
+
+		assert.same({ AGENT_1, YOU, AGENT_2, YOU }, switches)
+		assert.equal("an enemy city", camera)
 	end)
 
 	it("wait for an agent that ends after you, and start from its end turn", function()
