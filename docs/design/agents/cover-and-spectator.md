@@ -18,6 +18,14 @@ The viewer is the person whose screen it is. A switch to an agent keeps the view
 
 Each fix reads the viewer, not the local player, which is the agent during a switch. Anything the viewer can't see stays hidden, such as an agent's unit flags and its Great Wall. The viewer is built in phase 4, in [your-screen.md](../../roadmap/phase-4/your-screen.md).
 
+### The pause at a switch
+
+The game builds every city banner again when the local player changes. With the Barbarian Clans mode on, its banner script reads the game's color files again for each one, which [pauses a late game for about 4 s](../../findings/lua/computer-slots/switch-pause.md#the-first-pause).
+
+`UI/CityBannerManager_SentientSystemsAgents.lua` skips those color calls inside the banner script's `OnLocalPlayerChanged`. A switch changes no color. A new city still makes the calls, because it needs them.
+
+The game's script loads every imported file whose name starts with `CityBannerManager_`, so the file replaces nothing and works beside other mods. Only a game from the lobby loads it.
+
 ## Cover card
 
 When several people share the computer, a full-screen card covers the screen at each change of player. One person's game never shows it.
@@ -52,6 +60,7 @@ See [findings/state/tile-visibility.md](../../findings/state/tile-visibility.md#
 | Your own screen stays up when you are the only person | A card on every round would interrupt a single-player game |
 | A switch names the viewer apart from the player who gets the seat | The game's UI states can't tell whose screen it is: [`Game.GetLocalObserver()` returns the agent there](../../findings/lua/computer-slots/kept-view.md#what-we-know-now) |
 | The panels show the agent's values for some seconds late in a game | The fix that keeps them comes with crashes and freezes |
+| The color calls are skipped in a switch only, not in the whole game | A new city needs them to get its colors |
 | Cover card between two people, and while an agent is the local player, when several people play | Each view would show a player's positions to someone else |
 | No status line on the card | It is up for a few seconds at each switch, and the bridge would need a way to write to it |
 | No cover card while agents in human seats act with no switch | Nothing of theirs shows on your screen |

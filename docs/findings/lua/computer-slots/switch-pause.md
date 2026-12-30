@@ -8,10 +8,8 @@ What the game does during the pause when the human player changes late in a game
 
 ## Questions
 
-1. Does the fix work from a mod's own file? The test changed the banners' UI state through the tuner. Expansion 2's `CityBannerManager.lua` ends with `include("CityBannerManager_", true)`, which loads every imported file with that prefix.
-2. With the fix, does a new city still get the right colors? The version in [step 5](#method) skips the calls only during a switch, so it should.
-3. Can the second pause be shortened? It would take a DLL, or a way to keep your fog of war with fewer events.
-4. Does the fix also end the stalls of minutes, or the failures with the [panels override](own-panels.md#method)?
+1. Can the second pause be shortened? It would take a DLL, or a way to keep your fog of war with fewer events.
+2. Does the fix also end the stalls of minutes, or the failures with the [panels override](own-panels.md#method)?
 
 ## What we know now
 
@@ -25,6 +23,10 @@ Confirmed on Windows, 2026-12-23, on turn 96 of a game with 12 civs, two agents 
 - **Most of the time is one of the two.** In samples of the main thread, 84% of a slow switch was in one of these functions and 8% in the other. At least a third of the switch was opening, reading, and closing files.
 - **The colors stay right at a switch.** With the calls skipped, `UI.GetPlayerColors` gave the same colors for players 0 to 62, and the banners and borders near your capital looked the same.
 - **The script needs the calls for a new city.** Its comment says that a city added during the game needs the colors rebuilt. A switch adds none.
+- **The fix works from a mod's own file.** `CityBannerManager_SentientSystemsAgents.lua` of the agent players mod skips the calls inside `OnLocalPlayerChanged`. In a new game with 58 added cities and DeDesync off, a switch took 0.08 to 0.10 s with it, and 0.58 to 0.61 s with the calls made again.
+
+  Each switch built 68 banners. Confirmed, 2026-12-30.
+- **A new city still gets its colors.** After 15 switches in that game, a new city of player 0 made both calls. Its banner and borders had player 0's colors, and `UI.GetPlayerColors` returned the same ones for players 0 to 3. Confirmed, 2026-12-30.
 - **Only this mode has the script.** The mode's `.modinfo` loads it with the criteria `BarbarianClansMode`, and the save has the mode on. From files. A late game without the mode wasn't timed.
 - **DeDesync shortens the first pause.** With that mod on, the same switches took 0.36 to 0.39 s. With it off, they took 4.40 to 4.51 s. The names in its DLL include hooks on loading colors. What they change wasn't checked.
 
@@ -73,6 +75,16 @@ To `LocalPlayerChanged`:
 | Off | Skipped | 0.15, 0.17, 0.16, and 0.16 s |
 | Off | Made again | 3.79, 3.85, 3.76, and 3.89 s |
 
+With the mod's own file, on turns 1 to 5 of the new game, from the end of a turn to `LocalPlayerChanged`:
+
+| Turn | Color calls | To player 1 | To player 2 | Back |
+| --- | --- | --- | --- | --- |
+| 1 | Skipped | 0.10 s | 0.09 s | 0.10 s |
+| 2 | Made | 0.61 s | 0.59 s | 0.59 s |
+| 3 | Skipped | 0.09 s | 0.09 s | 0.08 s |
+| 4 | Made | 0.60 s | 0.58 s | 0.58 s |
+| 5 | Skipped | 0.09 s | 0.08 s | 0.09 s |
+
 The gap between game events, with the color calls skipped:
 
 | DeDesync | Fog of war kept | To player 1 | Back | To player 2 | Back |
@@ -82,4 +94,4 @@ The gap between game events, with the color calls skipped:
 | On | No | 0.63 s | 1.45 s | 0.37 s | 1.38 s |
 | On | Yes | 2.59 s | 1.45 s | 2.81 s | 1.44 s |
 
-Date checked: running game on Windows and the game files on 2026-12-23.
+Date checked: running game on Windows on 2026-12-23 and 2026-12-30, and the game files on 2026-12-30.
