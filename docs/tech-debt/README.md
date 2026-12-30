@@ -14,3 +14,4 @@ Add each new debt as a file, and list it in a table of File and Debt, in the ord
 | [menu-script-after-exit.md](menu-script-after-exit.md) | An error in the agent players mod's menu script after a game, which can leave the lobby unable to start one |
 | [main-menu-script.md](main-menu-script.md) | The main menu entry added from a replaced `Test.lua`, not from the `MainMenu` state that owns the menu |
 | [great-wall-under-fog.md](great-wall-under-fog.md) | An agent's Great Wall that shows through your fog, and a fix that may crash a late game |
+| [notifications-at-a-switch.md](notifications-at-a-switch.md) | Your notification list that shows an agent's for about 5 s a round late in a game |
