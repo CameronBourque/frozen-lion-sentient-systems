@@ -13,6 +13,10 @@ This phase makes agents distinct and better. It adds personalities, all sweat le
 - Relationships memory and journal compaction
 - Deep strategic reviews with a stronger model
 - The decision support parts that the smoke test and MVP gate records point to, and the scenario tests that measure them. See [decision-support/](../../design/decision-support/README.md) and [testing.md](../../design/testing.md#scenario-tests)
+- An evaluations tab in the [bridge window](../../design/core/bridge-window/README.md), to look at a game's [report](../../design/evaluation/skill-measure/report.md) once the game is over
+  - The bridge writes the report itself after a game over. Today only `npm run evaluate` does, from log files that you name
+  - The tab compares the game's agents, a defeated one too, and says who won and how
+  - Reports of earlier games stay in the tab, so you can compare runs
 - Messaging panel and `send_message`
 - Narrator panel in the game UI
 - An action that joins or rejects an emergency, for `ENDTURN_BLOCKING_EMERGENCY_NEEDS_ATTENTION`, tested with Rise and Fall alone once the test matrix adds it. See [choices/emergencies.md](../../findings/choices/emergencies.md#questions)
