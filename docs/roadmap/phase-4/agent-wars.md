@@ -14,7 +14,7 @@ The design is in [deals-and-wars.md](../../design/agents/deals-and-wars.md#what-
 
    Also check that a held denouncement goes out at the agent's switch and leaves no leader screen open. Commit: `docs: test a denouncement with no session`.
 4. **Failures.** When a held request fails its second check, add the reason to the agent's events for its next turn, in place of the agent players mod's log line. Commit: `feat(core): report a held request that failed`.
-5. **Wars in the state.** For each met player, list the kinds of war that the game allows now, and the turn on which each side denounced the other. Show both for a human player and an agent too. Commit: `feat(core): show the wars an agent can declare`.
+5. **Wars in the state.** For each met player, list the kinds of war that the game allows now, each with [the grievances it would cost](../../findings/actions/diplomacy/kinds-of-war.md#grievances), and the turn on which each side denounced the other. Show all of it for a human player and an agent too. Commit: `feat(core): show the wars an agent can declare`.
 6. **War action.** Add a required `type` to `declare_war`, and send every war through core's gameplay script. Keep the player operation for city-states if task 2 finds a difference.
 
    `DeclareWarOn` doesn't check the game's rules, and adds grievances for a war that is already on. So check both first, and return the game's reasons. Commit: `feat(core): let agents choose the kind of war`.
