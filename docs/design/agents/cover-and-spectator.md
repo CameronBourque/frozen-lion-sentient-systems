@@ -18,6 +18,18 @@ The viewer is the person whose screen it is. A switch to an agent keeps the view
 
 Each fix reads the viewer, not the local player, which is the agent during a switch. Anything the viewer can't see stays hidden, such as an agent's unit flags and its Great Wall. The viewer is built in phase 4, in [your-screen.md](../../roadmap/phase-4/your-screen.md).
 
+### Unit flags
+
+The game shows a unit's flag when the local player sees the unit. So during a switch, it would show the agent's units on land you can't see, and its spies and submarines beside you.
+
+`UI/SentientSystemsAgents_UnitFlagManager.lua` asks what the viewer sees instead, with the core mod's [visibility check](../core/mod/state.md#visibility):
+
+- **When the game shows a flag,** it stays down if the viewer can't see the unit. The check covers every player's units, because an agent also sees its neighbors'.
+- **When a unit moves,** its flag goes up or down by what the viewer sees at that moment. The game [sends no event for some moves, and sends others too early](../../findings/tuner/local-screen.md#what-we-know-now).
+- **At a switch,** the flags stay as they are while the viewer stays the same. The game takes them all down, so yours would blink.
+
+The game's script loads no extra files, so the mod replaces it with a file that includes it. With the Barbarian Clans mode on, it includes the mode's script, which keeps the bribe and incite icons. Only a game from the lobby loads it.
+
 ### The pause at a switch
 
 The game builds every city banner again when the local player changes. With the Barbarian Clans mode on, its banner script reads the game's color files again for each one, which [pauses a late game for about 4 s](../../findings/lua/computer-slots/switch-pause.md#the-first-pause).
@@ -60,6 +72,8 @@ See [findings/state/tile-visibility.md](../../findings/state/tile-visibility.md#
 | Your own screen stays up when you are the only person | A card on every round would interrupt a single-player game |
 | A switch names the viewer apart from the player who gets the seat | The game's UI states can't tell whose screen it is: [`Game.GetLocalObserver()` returns the agent there](../../findings/lua/computer-slots/kept-view.md#what-we-know-now) |
 | The panels show the agent's values for some seconds late in a game | The fix that keeps them comes with crashes and freezes |
+| Every player's flags follow the viewer, not only the agents' | At its switch, an agent also brings up the flags of the neighbors and barbarians that it sees |
+| The mod replaces the unit flag script | The script loads no extra files. Another mod that replaces the same script may not work beside it |
 | The color calls are skipped in a switch only, not in the whole game | A new city needs them to get its colors |
 | Cover card between two people, and while an agent is the local player, when several people play | Each view would show a player's positions to someone else |
 | No status line on the card | It is up for a few seconds at each switch, and the bridge would need a way to write to it |

@@ -103,6 +103,7 @@
 			<File>UI/SentientSystemsAgents_SeatNames.lua</File>
 			<File>UI/SentientSystemsAgents_Seats.lua</File>
 			<File>UI/SentientSystemsAgents_TurnEnds.lua</File>
+			<File>UI/SentientSystemsAgents_Viewer.lua</File>
 		</ImportFiles>
 		<ImportFiles id="SentientSystemsAgents_CityBanners" criteria="SentientSystemsAgents_FromLobby">
 			<File>UI/CityBannerManager_SentientSystemsAgents.lua</File>
@@ -121,6 +122,13 @@
 				<LoadOrder>1000</LoadOrder>
 				<LuaContext>ActionPanel</LuaContext>
 				<LuaReplace>UI/SentientSystemsAgents_ActionPanel.lua</LuaReplace>
+			</Properties>
+		</ReplaceUIScript>
+		<ReplaceUIScript id="SentientSystemsAgents_UnitFlagManager" criteria="SentientSystemsAgents_FromLobby">
+			<Properties>
+				<LoadOrder>1000</LoadOrder>
+				<LuaContext>UnitFlagManager</LuaContext>
+				<LuaReplace>UI/SentientSystemsAgents_UnitFlagManager.lua</LuaReplace>
 			</Properties>
 		</ReplaceUIScript>
 		<ReplaceUIScript id="SentientSystemsAgents_LoadGameMenu" criteria="SentientSystemsAgents_FromLobby">
@@ -196,6 +204,8 @@
 		<File>UI/SentientSystemsAgents_TurnEnds.lua</File>
 		<File>UI/SentientSystemsAgents_UI.lua</File>
 		<File>UI/SentientSystemsAgents_UI.xml</File>
+		<File>UI/SentientSystemsAgents_UnitFlagManager.lua</File>
+		<File>UI/SentientSystemsAgents_Viewer.lua</File>
 		<File>UI/Test.lua</File>
 		<File>UI/Test.xml</File>
 	</Files>

@@ -41,7 +41,7 @@ Each fix was added to the ones before it:
   In the handler, `UI.GetMapLookAtWorldTarget()` still returned player 0's position, so the game moves the camera after it.
 - **An agent's unit flags show through your fog.** When the camera jumped, a unit flag of player 1's and one of player 2's were on unrevealed land. `PlayersVisibility[0]:IsVisible` was false for each unit's tile.
 - **A check in `UnitFlagManager` hides them.** The game sets each agent's flags to visible at its switch. With the check, no flag showed on turn 9, though the camera jumped. Without it, both did on turn 7.
-- **Small changes remain.** At a switch, the world tracker and some map icons go missing for one frame late in a game. Your own unit flags are hidden until your next turn early in a game.
+- **Small changes remain.** At a switch, the world tracker and some map icons go missing for one frame late in a game. Your own unit flags are hidden until your next turn early in a game, except with [the agent players mod](local-screen.md#what-we-know-now).
 - **The pauses remain.** The fixes keep the picture, but the game still stops for 5 to 8 s at each switch late in a game.
 - **No city banner stretched.** The widest control in `CityBannerManager` was 14,175 pixels wide before and after the round on turn 98, and on turn 100.
 
