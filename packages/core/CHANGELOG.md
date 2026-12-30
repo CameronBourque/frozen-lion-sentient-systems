@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.99.1](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.99.0...core-v0.99.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* **core:** count only the measured agent's model calls ([a14e41b](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/a14e41b4e610b59d44d594f307502bdf58d5001a))
+* **core:** name the player on every agent record ([a14e41b](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/a14e41b4e610b59d44d594f307502bdf58d5001a))
+* **core:** play a turn that began again before a reconnect ([a14e41b](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/a14e41b4e610b59d44d594f307502bdf58d5001a))
+* **core:** write the metrics once per game turn ([a14e41b](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/a14e41b4e610b59d44d594f307502bdf58d5001a))
+
 ## [0.99.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.98.0...core-v0.99.0) (2026-12-29)
 
 
