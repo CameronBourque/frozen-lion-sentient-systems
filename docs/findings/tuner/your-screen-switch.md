@@ -33,6 +33,9 @@ Each fix was added to the ones before it:
 - **The override isn't safe late in a local game.** Every such game with it [crashed or froze](../lua/computer-slots/stall-cause.md#which-fix-it-comes-with).
 - **The override keeps the panels.** With the [override](../lua/computer-slots/own-panels.md#method), the top panel, world tracker, and notifications stayed player 0's. The camera still moved.
 - **An instant camera move holds the view.** `UI.LookAtPosition(x, y, true)` on each `Events.LocalPlayerChanged` kept the camera still in every round, early and late. Once per switch was enough.
+- **The agent players mod holds the camera by itself.** In three rounds of a new hosted game, the position and the zoom were the same after each of the nine switches, and no recorded frame showed another place.
+
+  In one of them, the camera moved after your end turn, while the agents still played. It stayed at the new place. Confirmed, 2026-12-30.
 - **Without `true`, the camera still jumps.** It was over each agent's land for about 0.12 s on turn 3, and over player 0's capital for about 0.13 s on turn 99.
 
   In the handler, `UI.GetMapLookAtWorldTarget()` still returned player 0's position, so the game moves the camera after it.
@@ -133,4 +136,4 @@ The switches during player 0's turn, all with the four fixes and none with an ag
 | 2 | 2's war on you | 0.4 s | At war |
 | 10 | 2's peace to you | 0.4 s | Pending. You accepted it, and were at peace |
 
-Date checked: running game on Windows on 2026-12-22.
+Date checked: running game on Windows on 2026-12-22 and 2026-12-30.

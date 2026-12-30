@@ -62,6 +62,8 @@ So the mod counts rounds, not game turns. `SentientSystems_GetRound()` in `UI/Se
 
 It leaves a defeated player's seat alone.
 
+The game moves the camera to the new local player's capital at each switch. So `UI/SentientSystemsAgents_Camera.lua` reads the camera's position right before the switch, and sets it again on `Events.LocalPlayerChanged`, before the next switch starts.
+
 ## Decisions
 
 | Decision | Reason |
@@ -76,4 +78,5 @@ It leaves a defeated player's seat alone.
 | An agent is done with a round, not with a game turn | By turn number alone, the mod ended every turn of a session before anyone could vote, yours too |
 | Your seat comes back while an agent still plays | You see your own screen while you wait. Late in a game, the extra switch costs [a pause of some seconds](../../../findings/tuner/turns/late-turn-ends.md#what-we-know-now) |
 | The gameplay script has a table of its own, not core's shared one | Core's gameplay script makes the shared table on each load. If it loaded after this mod's gameplay script, it would erase the function |
+| The camera's position is read right before each switch, not when you end your turn | You can move the camera while an agent still thinks. An older position would take you back from where you look |
 | A switch sets back every marked seat, not only the one it leaves | A seat that was lost in an earlier switch comes back too |

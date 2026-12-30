@@ -1,5 +1,6 @@
 -- Turn ends: docs/design/agents/turn-loop/turn-ends.md
 
+SentientSystems_Include("SentientSystemsAgents_Camera")
 SentientSystems_Include("SentientSystemsAgents_HeldRequests")
 SentientSystems_Include("SentientSystemsAgents_QueuedMoves")
 SentientSystems_Include("SentientSystemsAgents_Seats")
@@ -79,6 +80,7 @@ end
 local function StartSwitch(playerID)
 	seatID = playerID
 	isSwitching = true
+	SentientSystems_HoldCamera()
 	SentientSystems_SwitchSeat(playerID, yourID)
 end
 
@@ -112,6 +114,8 @@ function SentientSystems_FinishSwitch(playerID)
 	end
 
 	isSwitching = false
+	-- Before the next switch, which holds it again.
+	SentientSystems_ReturnCamera()
 
 	if playerID == yourID then
 		if hasYourTurnBegunAgain and IsPlaying(playerID) then
