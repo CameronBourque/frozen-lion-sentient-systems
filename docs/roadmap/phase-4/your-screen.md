@@ -24,14 +24,9 @@ Every fix asks one question: who is the [viewer](../../design/agents/cover-and-s
    `UnitFlagManager.lua` loads no extra files by prefix, so replace it with a file that includes the script it replaces. The Barbarian Clans mode replaces it too, so include `UnitFlagManager_BarbarianClansMode` when that mode is on.
 
    Test that the mode's bribe and incite icons still show. Commit: `feat(agents): hide agents' unit flags under your fog`.
-5. **Great Wall.** An agent's Great Wall [showed through your fog](../../findings/tuner/local-screen.md#what-we-know-now) after a switch back. Repeat it on the same save with the camera over the wall, with tasks 1 to 4 on. Then use the plain switch, to learn whether the view call causes it.
+5. **Great Wall.** Find a call that hides an agent's Great Wall under your fog. None did safely, so it is a [known gap](../../design/agents/cover-and-spectator.md#an-agents-great-wall).
 
-   Try these fixes in order, and keep the first one that hides the wall:
-
-   - Set the local observer to the viewer again once the switch back is done.
-   - Hide the wall's tiles that the viewer can't see with `UI.AddTemporaryPlotVisibility` and `RevealedState.HIDDEN`. Clear them when the viewer sees them.
-
-   If neither works, record why, and choose between a hook in the DLL and a known gap. Commit: `fix(agents): hide an agent's Great Wall under your fog`.
+   Commit: `docs: record that an agent's Great Wall shows through your fog`.
 6. **Panels.** Without the panels override, your panels show the agent's for about 5 s late in a game. With it, every late local game [crashed or froze](../../findings/lua/computer-slots/stall-cause.md#which-fix-it-comes-with).
 
    Play 15 late rounds of a hosted game with it. Add it only if none crashes or freezes, and otherwise record what still shows. Commit: `docs: test the panels override in long hosted games`.
@@ -43,7 +38,7 @@ Every fix asks one question: who is the [viewer](../../design/agents/cover-and-s
 
 ## Done when
 
-In 10 late rounds with two agents, no recording shows an agent's land, fog of war, or unit flags, and your camera stays where you left it. In 5 of them, the camera is over an agent's Great Wall under your fog, and the wall doesn't show.
+In 10 late rounds with two agents, no recording shows an agent's land, fog of war, or unit flags, and your camera stays where you left it.
 
 An agent's defeat at its switch shows you no game over screen. The last person's defeat shows one, and so does an agent's win, from your view.
 
@@ -51,6 +46,6 @@ An agent's defeat at its switch shows you no game over screen. The last person's
 
 - [design/agents/cover-and-spectator.md](../../design/agents/cover-and-spectator.md#your-own-screen): the fixes as built, and whether the panels stay yours.
 - [design/agents/turn-loop/turn-ends.md](../../design/agents/turn-loop/turn-ends.md#the-local-seat): the switch with a viewer.
-- [findings/tuner/local-screen.md](../../findings/tuner/local-screen.md#questions): what draws the Great Wall, and what hides it.
+- [findings/tuner/great-wall.md](../../findings/tuner/great-wall.md): why an agent's Great Wall shows, and what each fix did.
 - [findings/lua/computer-slots/switch-pause.md](../../findings/lua/computer-slots/switch-pause.md#questions): where the fix goes, and the colors of a new city.
 - [risks/games.md](../../risks/games.md): the pause and the panels override.

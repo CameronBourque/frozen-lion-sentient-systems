@@ -6,8 +6,7 @@ Whether the [four fixes](your-screen-switch.md#the-fixes) for a hosted game keep
 
 ## Questions
 
-1. How can your panels stay yours without the override? Without it, the agents' top panel and turn button [show for about 5 s](../lua/computer-slots/switch-pause.md#whole-rounds-with-the-first-pause-gone) a round. Every late local game with it crashed or froze, and none without it did, as [stall-cause.md](../lua/computer-slots/stall-cause.md#which-fix-it-comes-with) says.
-2. Why did an agent's Great Wall show through your fog, and which call hides it? It was seen once, with all four fixes on.
+- How can your panels stay yours without the override? Without it, the agents' top panel and turn button [show for about 5 s](../lua/computer-slots/switch-pause.md#whole-rounds-with-the-first-pause-gone) a round. Every late local game with it crashed or froze, and none without it did, as [stall-cause.md](../lua/computer-slots/stall-cause.md#which-fix-it-comes-with) says.
 
 ## What we know now
 
@@ -26,8 +25,7 @@ Confirmed on Windows from recordings of the game window and the logs, 2026-12-23
 - **An agent brings up other players' flags too.** At the switches, the game asked for the flags of barbarians and of player 5 on land that player 0 couldn't see. Confirmed, 2026-12-30.
 - **The game can ask for a flag too early.** It asked for a barbarian's flag while the unit's tile was still out of player 0's sight, and didn't ask again once the unit was in view. A check that only hides left that flag down. Confirmed, 2026-12-30.
 - **The Barbarian Clans icons still work.** After a bribe, the clan's warrior showed the bribe icon, and still did a round later. The incite icon wasn't tried. Confirmed, 2026-12-30.
-- **An agent's Great Wall can show through your fog.** About 1 s after the switch back to you on turn 96, player 2's wall was drawn in full color near its capital. Part of it stood on land you hadn't explored.
-- **The Great Wall has an update step of its own.** It is China's own improvement, not a wonder. `CivilizationVI.exe` names `GreatWallSystem_Update` apart from `FOWContext_Update`, whose name fits the fog of war. From game files, 2026-12-30.
+- **An agent's Great Wall can show through your fog.** It did about 1 s after the switch back to you on turn 96. The cause is in [great-wall.md](great-wall.md).
 - **Lua can show a tile you can't see.** `NaturalWonderPopup.lua` does it with `UI.AddTemporaryPlotVisibility(name, plots, RevealedState.VISIBLE)`, and undoes it with `UI.ClearTemporaryPlotVisibility(name)`.
 
   No script in the game passes `RevealedState.HIDDEN`. From game files, 2026-12-30.

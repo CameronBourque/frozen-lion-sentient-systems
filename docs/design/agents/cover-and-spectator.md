@@ -16,7 +16,7 @@ The fixes hold at the end of the round. An agent's deals and peace offers use th
 
 The viewer is the person whose screen it is. A switch to an agent keeps the viewer, and a switch to a person makes that person the viewer. So a switch names two players: the one who gets the seat, and the viewer.
 
-Each fix reads the viewer, not the local player, which is the agent during a switch. Anything the viewer can't see stays hidden, such as an agent's unit flags and its Great Wall. The viewer is built in phase 4, in [your-screen.md](../../roadmap/phase-4/your-screen.md).
+Each fix reads the viewer, not the local player, which is the agent during a switch. Anything the viewer can't see stays hidden, such as an agent's unit flags. The viewer is built in phase 4, in [your-screen.md](../../roadmap/phase-4/your-screen.md).
 
 ### Unit flags
 
@@ -29,6 +29,12 @@ The game shows a unit's flag when the local player sees the unit. So during a sw
 - **At a switch,** the flags stay as they are while the viewer stays the same. The game takes them all down, so yours would blink.
 
 The game's script loads no extra files, so the mod replaces it with a file that includes it. With the Barbarian Clans mode on, it includes the mode's script, which keeps the bribe and incite icons. Only a game from the lobby loads it.
+
+### An agent's Great Wall
+
+One thing of an agent's still shows. When an agent plays China, its Great Wall shows through your fog during its switch, and a piece on land you haven't explored can stay afterward.
+
+The game's renderer gets the wall wrong when the view changes twice in one frame, as each switch does. A second pair of changes can put it right, but a late game [crashed with one](../../findings/tuner/great-wall.md#the-crash), so the mod leaves the wall alone. The next step is in [tech-debt/great-wall-under-fog.md](../../tech-debt/great-wall-under-fog.md).
 
 ### The pause at a switch
 
@@ -72,6 +78,7 @@ See [findings/state/tile-visibility.md](../../findings/state/tile-visibility.md#
 | Your own screen stays up when you are the only person | A card on every round would interrupt a single-player game |
 | A switch names the viewer apart from the player who gets the seat | The game's UI states can't tell whose screen it is: [`Game.GetLocalObserver()` returns the agent there](../../findings/lua/computer-slots/kept-view.md#what-we-know-now) |
 | The panels show the agent's values for some seconds late in a game | The fix that keeps them comes with crashes and freezes |
+| An agent's Great Wall shows through your fog | It is a bug in the game's renderer, out of reach of our DLL. Changing the view again to put it right came with a crash late in a game, and a wall drawn wrong is better than a crash |
 | Every player's flags follow the viewer, not only the agents' | At its switch, an agent also brings up the flags of the neighbors and barbarians that it sees |
 | The mod replaces the unit flag script | The script loads no extra files. Another mod that replaces the same script may not work beside it |
 | The color calls are skipped in a switch only, not in the whole game | A new city needs them to get its colors |
