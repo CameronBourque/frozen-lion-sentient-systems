@@ -219,7 +219,7 @@ local function GetWarFailure(playerID, otherPlayerID, warName)
 		return warName .. " isn't a kind of war. Use " .. table.concat(SentientSystems_GetWarNames(), ", ") .. "."
 	end
 
-	if not Players[playerID]:GetDiplomacy():HasMet(otherPlayerID) then
+	if not SentientSystems_HasMet(playerID, otherPlayerID) then
 		return "You haven't met player " .. otherPlayerID .. "."
 	end
 
@@ -262,7 +262,7 @@ end
 
 -- The game's check would allow a city-state, which no screen offers.
 local function GetDenounceFailure(playerID, otherPlayerID)
-	if not Players[playerID]:GetDiplomacy():HasMet(otherPlayerID) then
+	if not SentientSystems_HasMet(playerID, otherPlayerID) then
 		return "You haven't met player " .. otherPlayerID .. "."
 	end
 
@@ -308,8 +308,10 @@ function SentientSystems_Denounce(playerID, otherPlayerID)
 end
 
 -- The city-state screen checks CanMakePeaceWith, with no game reason.
-local function GetPeaceFailure(diplomacy, otherPlayerID)
-	if not diplomacy:HasMet(otherPlayerID) then
+local function GetPeaceFailure(playerID, otherPlayerID)
+	local diplomacy = Players[playerID]:GetDiplomacy()
+
+	if not SentientSystems_HasMet(playerID, otherPlayerID) then
 		return "You haven't met player " .. otherPlayerID .. "."
 	end
 
@@ -344,11 +346,10 @@ end
 
 -- An AI answers after the call, so this says only it went out.
 local function ProposePeace(playerID, otherPlayerID)
-	local player = SentientSystems_GetPlayer(playerID)
-
+	SentientSystems_GetPlayer(playerID)
 	SentientSystems_GetPlayer(otherPlayerID)
 
-	local failure = GetPeaceFailure(player:GetDiplomacy(), otherPlayerID)
+	local failure = GetPeaceFailure(playerID, otherPlayerID)
 
 	if failure ~= nil then
 		return failure

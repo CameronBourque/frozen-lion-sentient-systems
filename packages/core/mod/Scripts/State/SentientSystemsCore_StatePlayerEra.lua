@@ -82,7 +82,7 @@ local function GetCivilizations(eras, player)
 		local otherID = other:GetID()
 
 		if otherID ~= player:GetID() then
-			if player:GetDiplomacy():HasMet(otherID) then
+			if SentientSystems_HasMet(player:GetID(), otherID) then
 				local list = byAge[SentientSystems_GetAge(eras, otherID)]
 
 				list[#list + 1] = otherID

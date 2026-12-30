@@ -14,7 +14,7 @@ function SentientSystems_GetReligionDetails(player, other)
 	local civs = SentientSystems_GetConvertedCivs(religion)
 
 	for _, id in ipairs(civs) do
-		if SentientSystems_IsKnownPlayer(player, id) then
+		if SentientSystems_IsKnownPlayer(player:GetID(), id) then
 			converted[#converted + 1] = id
 		end
 	end

@@ -9,7 +9,7 @@ local function GetProgress(player, classIndex)
 	for _, other in ipairs(Game.GetPlayers({ Major = true, Alive = true })) do
 		local otherID = other:GetID()
 		local points = other:GetGreatPeoplePoints()
-		local known = otherID == player:GetID() or player:GetDiplomacy():HasMet(otherID)
+		local known = SentientSystems_IsKnownPlayer(player:GetID(), otherID)
 
 		progress[#progress + 1] = {
 			id = otherID,

@@ -193,7 +193,7 @@ local function GetOthers(other, playerID)
 		local thirdID = third:GetID()
 
 		if thirdID ~= playerID and thirdID ~= other:GetID()
-			and other:GetDiplomacy():HasMet(thirdID) then
+			and SentientSystems_HasMet(other:GetID(), thirdID) then
 			local index = third:GetDiplomaticAI():GetDiplomaticStateIndex(other:GetID())
 			local stateType = GameInfo.DiplomaticStates[index].StateType
 
@@ -276,7 +276,7 @@ function SentientSystems_GetDiplomacyState(player)
 	local list = {}
 
 	for _, other in ipairs(PlayerManager.GetAliveMajors()) do
-		if other:GetID() ~= player:GetID() and player:GetDiplomacy():HasMet(other:GetID()) then
+		if other:GetID() ~= player:GetID() and SentientSystems_HasMet(player:GetID(), other:GetID()) then
 			list[#list + 1] = GetEntry(player, other)
 		end
 	end

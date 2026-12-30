@@ -18,7 +18,7 @@ function SentientSystems_GetDominationDetails(player, other)
 		else
 			details.capitalsCaptured = details.capitalsCaptured + 1
 
-			if SentientSystems_IsKnownPlayer(player, owner) then
+			if SentientSystems_IsKnownPlayer(player:GetID(), owner) then
 				captured[#captured + 1] = owner
 			end
 		end

@@ -1,6 +1,7 @@
 -- Congress rules: docs/findings/choices/world-congress.md
 
 include("SentientSystemsCore_Common")
+SentientSystems_Include("SentientSystemsCore_Visibility")
 
 -- As OnVoteResolution in WorldCongressPopup.lua.
 SENTIENTSYSTEMS_RESOLUTION_OPTIONS = {
@@ -21,7 +22,7 @@ end
 
 -- As GetVisiblePlayerNameAndIcons in PlayerSupport.lua.
 function SentientSystems_GetCongressPlayerName(playerID, localPlayerID)
-	if playerID ~= localPlayerID and not Players[localPlayerID]:GetDiplomacy():HasMet(playerID) then
+	if not SentientSystems_IsKnownPlayer(localPlayerID, playerID) then
 		return Locale.Lookup("LOC_DIPLOPANEL_UNMET_PLAYER")
 	end
 
