@@ -28,6 +28,18 @@ The settings are in two columns when both fit beside the seats, and in one colum
 
 Each column's options are centered under its header. The settings share a left and a right edge, and each label sits just left of its control, as on the game's setup screens.
 
+## Names
+
+Each other person's seat has a box with their name, under its player dropdown. An agent's seat and an AI's have none.
+
+- **The name is the game's own.** The lobby writes [`NICK_NAME`](../../../findings/tuner/player-names.md#what-we-know-now) in the seat's configuration, so the game's screens show it and it saves with the game.
+- **A person starts as Player 2, Player 3, and so on,** in your game's language. You are the first person, so the others count from 2.
+- **The default names are numbered again when a seat changes,** as in hotseat. A name that you typed stays, and isn't counted.
+- **A box that you clear goes back to the default name.** So does one with only spaces.
+- **A name counts as soon as you leave the box,** with Enter or a click elsewhere, **Start Game** included. Esc drops what you typed and keeps the lobby open.
+- **A seat loses its name when it becomes an agent's or an AI's.**
+- **Your own row says "You".** The game gives you your multiplayer name when it hosts, and the lobby can't read it before that.
+
 ## Leaders
 
 Each seat has the leader and color dropdowns of the game's **Create Game** screen, laid out like a player's row in the staging room.
@@ -71,6 +83,7 @@ The personality dropdown has a **Random** option. The game picks a personality f
 | --- | --- |
 | **Agent** is a label over a human seat | The engine's slot types are fixed enums |
 | **Agent** is set in a lobby of the mod's own | Single player [has no player-type dropdown](../../../findings/lua/setup-screen/slot-options.md), and the lobby also sets the turn style and picks the kind of game |
+| The other people have default names, not empty ones | With no name, the game's notifications [leave out who acted](../../../findings/tuner/player-names.md#results) |
 | The game's configuration holds the choices, not the lobby | The game's setup scripts read and write it, so a setting from the game or another mod works beside the seats. A second copy could differ from the game that starts |
 | The lobby lists the settings that it hides, not the ones that it shows | Other mods' settings work with no code for them, and a game update can't leave the list out of date |
 | The agent players mod holds the lobby, not core | The advisors mod doesn't need it |

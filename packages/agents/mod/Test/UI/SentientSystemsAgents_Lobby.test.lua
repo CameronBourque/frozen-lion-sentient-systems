@@ -162,6 +162,9 @@ local function PlayerConfiguration(id)
 		GetLeaderRandomPoolID = function()
 			return players[id].pool or 0
 		end,
+		GetNickName = function()
+			return players[id].NICK_NAME or ""
+		end,
 	}
 end
 
@@ -383,6 +386,12 @@ local function Press(message, key)
 	})
 end
 
+local function PressEscape()
+	Press("down", "escape")
+
+	return Press("up", "escape")
+end
+
 setup(function()
 	Game.addMod("packages/agents/mod/SentientSystemsAgents.modinfo")
 end)
@@ -497,6 +506,12 @@ before_each(function()
 			row.Number = Label()
 			row.You = Label()
 			row.Player = PullDown()
+			row.PlayerStack = Panel()
+			row.NameBox = Label()
+			row.Name = Label()
+			row.Name.RegisterCommitCallback = function(self, callback)
+				self.commit = callback
+			end
 			row.Difficulty = PullDown()
 			rows[#rows + 1] = row
 		end,
@@ -1106,6 +1121,100 @@ describe("the lobby's seats", function()
 	end)
 end)
 
+describe("the people's names", function()
+	local HUMAN, AGENT, AI = 1, 2, 3
+
+	local function Pick(seat, choice)
+		rows[seat].Player.entries[choice].callbacks.click()
+	end
+
+	-- What each name box shows, by seat, with none for a hidden one.
+	local function Names()
+		local names = {}
+
+		for seat, row in ipairs(rows) do
+			if not row.Top.hidden and not row.NameBox.hidden then
+				assert.equal(players[seat - 1].NICK_NAME, row.Name.text)
+
+				names[seat] = row.Name.text
+			end
+		end
+
+		return names
+	end
+
+	before_each(function()
+		onShow()
+	end)
+
+	it("have a box for each other person only", function()
+		Pick(3, HUMAN)
+		Pick(4, AGENT)
+
+		assert.same({ [3] = "text of LOC_HOTSEAT_DEFAULT_PLAYER_NAME 2" }, Names())
+		assert.is_true(rows[3].PlayerStack.calculated)
+	end)
+
+	it("leave your seat to the game, which names it at the host", function()
+		assert.is_nil(players[0].NICK_NAME)
+	end)
+
+	it("are numbered again when a seat changes", function()
+		Pick(3, HUMAN)
+		Pick(5, HUMAN)
+		Pick(2, HUMAN)
+
+		assert.same({
+			[2] = "text of LOC_HOTSEAT_DEFAULT_PLAYER_NAME 2",
+			[3] = "text of LOC_HOTSEAT_DEFAULT_PLAYER_NAME 3",
+			[5] = "text of LOC_HOTSEAT_DEFAULT_PLAYER_NAME 4",
+		}, Names())
+
+		Pick(3, AI)
+
+		assert.same({
+			[2] = "text of LOC_HOTSEAT_DEFAULT_PLAYER_NAME 2",
+			[5] = "text of LOC_HOTSEAT_DEFAULT_PLAYER_NAME 3",
+		}, Names())
+	end)
+
+	it("keep the name you type, and number the others without it", function()
+		Pick(2, HUMAN)
+		Pick(3, HUMAN)
+		rows[2].Name.commit("Ada")
+
+		assert.same({ [2] = "Ada", [3] = "text of LOC_HOTSEAT_DEFAULT_PLAYER_NAME 2" }, Names())
+	end)
+
+	it("go back to the default when you clear them", function()
+		Pick(2, HUMAN)
+
+		for _, blank in ipairs({ "", "  " }) do
+			rows[2].Name.commit("Ada")
+			rows[2].Name.commit(blank)
+
+			assert.same({ [2] = "text of LOC_HOTSEAT_DEFAULT_PLAYER_NAME 2" }, Names())
+		end
+	end)
+
+	it("keep a name that only starts like a default", function()
+		Pick(2, HUMAN)
+		rows[2].Name.commit("text of LOC_HOTSEAT_DEFAULT_PLAYER_NAME Two")
+
+		assert.same({ [2] = "text of LOC_HOTSEAT_DEFAULT_PLAYER_NAME Two" }, Names())
+	end)
+
+	it("go when the seat becomes an agent's or an AI's", function()
+		for _, choice in ipairs({ AGENT, AI }) do
+			Pick(2, HUMAN)
+			rows[2].Name.commit("Ada")
+			Pick(2, choice)
+
+			assert.is_nil(players[1].NICK_NAME)
+		end
+	end)
+end)
+
 describe("starting a game", function()
 	local function ClickStart()
 		env.Controls.StartButton.callbacks.click()
@@ -1147,7 +1256,7 @@ describe("starting a game", function()
 		it("goes back to the lobby with Esc", function()
 			ClickStart()
 
-			assert.is_true(Press("up", "escape"))
+			assert.is_true(PressEscape())
 			assert.is_false(popup:IsOpen())
 			assert.same({}, closed)
 			assert.same({}, calls)
@@ -1345,7 +1454,18 @@ describe("closing the lobby", function()
 	end)
 
 	it("closes with Esc, and keeps the key from the menu", function()
+		assert.is_true(PressEscape())
+		assert.same({ env.ContextPtr }, closed)
+	end)
+
+	it("stays open for the Esc that leaves a text box", function()
+		onShow()
+
 		assert.is_true(Press("up", "escape"))
+		assert.same({}, closed)
+
+		PressEscape()
+
 		assert.same({ env.ContextPtr }, closed)
 	end)
 
