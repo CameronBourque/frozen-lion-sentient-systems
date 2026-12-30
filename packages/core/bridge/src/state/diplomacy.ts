@@ -60,8 +60,12 @@ export const DIPLOMACY = z.array(z.object({
 			text: z.string().optional(),
 		})).describe("By turn."),
 	}).optional().describe("Left out without Gathering Storm."),
-	others: z.array(z.object({ player: z.number(), state: z.string() })).optional().describe(
-		"How each other player they have met sees them. Left out for neutral ones and when there are none.",
+	others: z.array(z.object({
+		player: z.number().optional(),
+		unmet: z.literal(true).optional().describe("There in place of player for one that the player whose state this is hasn't met."),
+		state: z.string(),
+	})).optional().describe(
+		"How each other player this one has met sees this one. Left out for neutral ones and when there are none.",
 	),
 	alliance: z.object({
 		level: z.number(),

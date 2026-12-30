@@ -85,6 +85,8 @@ The Grievances tab, with Gathering Storm, has `GetGrievancesAgainst(other)`, pos
 
 The Overview's Relationships row is how each other player the selected player has met sees them. Confirmed in files and on Windows on 2026-10-30.
 
+The row shows the state of a player that the local player hasn't met, and names them **Unmet Player**. Confirmed in files.
+
 - **On the saves.** Menelik's reasons were +9, +2, and an unknown +6, with one agenda shown and one hidden at **Limited** access. Vietnam had 55 grievances in a log of 6 entries, such as `War Declared on City-State: Hong Kong`.
 
   On the turn 26 save, 10 met players had their agendas and reasons, and 6 had other relationships. Confirmed on Windows on 2026-10-30.
@@ -111,4 +113,4 @@ A single-player game with Gathering Storm, on turns 73 and 85, with 11 other pla
 | Qin's proposal of Horses and Chu Ci for Metamorphoses, Open Borders, and gold, on turn 54 | `GREATWORK_QU_YUAN_1` and `GREATWORK_OVID_1`, with their names, as the deal screen showed. Before the fix, the row at each work's index named two other works |
 | A pending proposal from Kupe, with a city added | `PROPOSALS` parsed 1 proposal with 6 asks and 3 offers: the Horses, Bagacum with its 2 Niter, 1 Honey, and 2 great works, and from Kupe the Open Borders and the two gold items, as the deal screen showed |
 
-Date checked: game files and a running game on Windows on 2026-10-29 and 2026-10-30, and the great work items on 2026-11-11.
+Date checked: game files and a running game on Windows on 2026-10-29 and 2026-10-30, the great work items on 2026-11-11, and the unmet player in files on 2026-12-30.
