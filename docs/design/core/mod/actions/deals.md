@@ -80,7 +80,7 @@ On the bridge, the `proposePeace` spec in `src/actions/diplomacy.ts` runs `waitF
 | The session action takes an option key, not a response | The key is what the state lists, and the action maps it as the leader screen does, so the agent never needs the game's response names |
 | Stop asking needs no confirmation | The leader screen asks the player to confirm. The agent confirms by choosing the option |
 | The bridge doesn't wait for the AI's reply to a session | The reply comes in the same session. A goodbye closes on its own and a choice shows in the next state, so the agent reads it there |
-| Declaring war is always a surprise war | The formal war and the other casus belli need conditions the state doesn't show yet. They come with the other diplomacy actions in phase 6 |
+| Declaring war is always a surprise war | The formal war and the other casus belli need conditions the state doesn't show yet. [A step of phase 4](../../../../roadmap/phase-4/agent-wars.md) adds both |
 | Every war goes out as the player operation, not the war popup's session | The session acts only for the local player, so an agent beside you would have to wait for its switch and lose that turn's attacks |
 | Peace is the game's own peace deal, with nothing added | It keeps the cities the player occupies, which the game cedes to the player. Asking for more is proposing a deal, which is planned for phase 6 |
 | The bridge waits for an AI's answer to peace | The answer comes after the call, within a second. A result that waits tells the agent whether the war is over, so it doesn't plan the next move on a guess. An AI that answers after the wait shows in the state |

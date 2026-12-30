@@ -1,19 +1,35 @@
 # Wars and peace from an agent
 
-Tell you about an agent's wars and peace offers, and tell the agent when a held offer fails. Part of [phase 4](README.md).
+Let an agent choose the kind of war it declares, let it denounce a player, and tell it when a held request fails. Part of [phase 4](README.md).
 
-The design is in [deals-and-wars.md](../../design/agents/deals-and-wars.md#what-agents-send). Other deals from an agent come with [phase 6](../phase-6/README.md), which adds the action that proposes them.
+The design is in [deals-and-wars.md](../../design/agents/deals-and-wars.md#what-agents-send). Friendships, alliances, and other deals from an agent come with [phase 6](../phase-6/README.md).
 
 ## Tasks
 
-1. **Failures.** When a held request fails its second check, add the reason to the agent's events for its next turn, in place of the agent players mod's log line. Commit: `feat(core): report a held request that failed`.
-2. **Notifications.** The [player names](done/beside-you.md#player-names) put the agent's name in [the war notification](../../findings/tuner/player-names.md#results). Check the one for a peace offer too, and record both. Commit: `docs: check the notifications of an agent's wars and peace`.
+1. **Kinds of war.** Record the test of `DeclareWarOn`, called from the UI state through core's gameplay script: when each war begins, and its grievances.
+
+   Then test the kinds not tried yet: colonial, reconquest, protectorate, retribution, and ideological. Check that the wars hold on the next turn. Commit: `docs: test each kind of war with no session`.
+2. **City-state wars.** Test the same call on a city-state, with and without a suzerain. Compare the start, the grievances, and the notification with the player operation that `SentientSystems_DeclareWar` sends now. Commit: `docs: test wars on city-states with no session`.
+3. **Denouncements.** Look for a way to denounce with no session, as a `DENOUNCE` session acts only for the local player. Try the game's other Lua calls first, then a call in our own DLL.
+
+   If none works, check that a held denouncement goes out at the agent's switch and leaves no leader screen open. Commit: `docs: test a denouncement with no session`.
+4. **Failures.** When a held request fails its second check, add the reason to the agent's events for its next turn, in place of the agent players mod's log line. Commit: `feat(core): report a held request that failed`.
+5. **Wars in the state.** For each met player, list the kinds of war that the game allows now, and the turn on which each side denounced the other. Show both for a human player and an agent too. Commit: `feat(core): show the wars an agent can declare`.
+6. **War action.** Add a required `type` to `declare_war`, and send every war through core's gameplay script. Keep the player operation for city-states if task 2 finds a difference.
+
+   `DeclareWarOn` doesn't check the game's rules, and adds grievances for a war that is already on. So check both first, and return the game's reasons. Commit: `feat(core): let agents choose the kind of war`.
+7. **Denounce action.** Add a `denounce` tool, with the call that task 3 found or as a held request. Commit: `feat(core): let agents denounce a player`.
+8. **Notifications.** The [player names](done/beside-you.md#player-names) put the agent's name in [the war notification](../../findings/tuner/player-names.md#results). Check the ones for a denouncement and a peace offer too, and record all of them. Commit: `docs: check the notifications of an agent's wars and peace`.
 
 ## Done when
 
-An agent declares war on you and on an AI in one turn, and offers you peace later. The wars begin at once, both notifications name the agent, and a click on the peace offer opens a leader screen that you can answer. A peace that is no longer allowed shows in the agent's events.
+During your turn, an agent declares a formal war on a player whom it denounced at least 5 turns before, and attacks that player in the same turn. The target gets the grievances of a formal war. A kind of war that the game doesn't allow returns the game's reasons, and no war begins.
+
+The agent also declares war on you, denounces you, and later offers you peace. Each notification names the agent, and a click on the peace offer opens a leader screen that you can answer. A peace that is no longer allowed shows in the agent's events.
 
 ## Record
 
-- [design/agents/deals-and-wars.md](../../design/agents/deals-and-wars.md#what-agents-send): the notifications as built.
-- [design/core/mod/state.md](../../design/core/mod/state.md): the new event.
+- [findings/actions/diplomacy/](../../findings/actions/diplomacy/README.md): a new finding for the kinds of war and the denouncement, since [war-and-peace.md](../../findings/actions/diplomacy/war-and-peace.md) is near the length limit.
+- [design/core/mod/actions/deals.md](../../design/core/mod/actions/deals.md#declare-war): the war and denounce actions, and their decisions.
+- [design/agents/deals-and-wars.md](../../design/agents/deals-and-wars.md#what-agents-send): denouncements, and the notifications as built.
+- [design/core/mod/state.md](../../design/core/mod/state.md): the new event, the kinds of war, and the denouncements.
