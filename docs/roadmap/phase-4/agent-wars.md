@@ -37,7 +37,7 @@ The agent also declares war on you, denounces you, and later offers you peace. E
 
 ## Record
 
-- [findings/actions/diplomacy/](../../findings/actions/diplomacy/README.md): a new finding for the kinds of war and the denouncement, since [war-and-peace.md](../../findings/actions/diplomacy/war-and-peace.md) is near the length limit.
+- [findings/actions/diplomacy/](../../findings/actions/diplomacy/README.md): the kinds of war in [kinds-of-war.md](../../findings/actions/diplomacy/kinds-of-war.md), and a new finding for the denouncement.
 - [design/core/mod/actions/deals.md](../../design/core/mod/actions/deals.md#declare-war): the war and denounce actions, and their decisions.
 - [design/agents/deals-and-wars.md](../../design/agents/deals-and-wars.md#what-agents-send): denouncements, and the notifications as built.
 - [design/core/mod/state.md](../../design/core/mod/state.md): the new event, the kinds of war, and the denouncements.
