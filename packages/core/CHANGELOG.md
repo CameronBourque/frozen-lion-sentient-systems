@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.101.1](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.101.0...core-v0.101.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* **core:** give agents beside you their own visible tiles ([b98e79a](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/b98e79a4b48853f73ac74bd5ff3d63ff5f67d8d6))
+* **core:** list each agent's own continents ([b98e79a](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/b98e79a4b48853f73ac74bd5ff3d63ff5f67d8d6))
+* **core:** show agents the stealthy units they find ([b98e79a](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/b98e79a4b48853f73ac74bd5ff3d63ff5f67d8d6))
+
 ## [0.101.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.100.0...core-v0.101.0) (2026-12-30)
 
 
