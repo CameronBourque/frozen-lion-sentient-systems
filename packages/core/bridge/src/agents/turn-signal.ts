@@ -10,8 +10,9 @@ import { createServer } from "../mcp/server.js";
 import { writeReplay } from "../metrics/replay.js";
 import { DEFAULT_PROFILE, systemPrompt } from "./prompt.js";
 import { type Agent, type CancelReason, type LoopContext, type TurnResult, answerSessions, playTurn } from "./loop.js";
+import { closeSessions } from "./unanswered.js";
 
-type TurnEvent = Extract<CoreEvent, { type: "turn" }>;
+type Signal = Extract<CoreEvent, { type: "turn" | "session" }>;
 
 export interface SignalContext extends Omit<LoopContext, "metricsTurns"> {
 	knowledge: Knowledge;
@@ -34,8 +35,6 @@ interface SignalAgent extends Agent {
 interface RunningTurn {
 	controller: AbortController;
 	done: Promise<void>;
-	answer: boolean;
-	turn?: number;
 }
 
 // The promise onEvent returns settles when its turns end, and never rejects.
@@ -43,7 +42,10 @@ export function turnSignal(context: SignalContext): TurnSignal {
 	const { logger } = context;
 	const agents = new Map<number, SignalAgent>();
 	const running = new Map<number, RunningTurn>();
-	const waiting = new Map<number, TurnEvent>();
+	// In the order they came, with one of each type at most.
+	const waiting = new Map<number, Signal[]>();
+	// The players a leader screen may still wait on, for a stop.
+	const signalled = new Set<number>();
 	const loaded = new Set<number>();
 	const metricsTurns = new Set<number>();
 	const loopContext: LoopContext = { ...context, metricsTurns };
@@ -58,6 +60,19 @@ export function turnSignal(context: SignalContext): TurnSignal {
 	const cancelAll = (reason: CancelReason): void => {
 		waiting.clear();
 		running.forEach(({ controller }) => controller.abort(reason));
+	};
+
+	const wait = (signal: Signal): void => {
+		const { playerId } = signal;
+		const others = (waiting.get(playerId) ?? []).filter(({ type }) => type !== signal.type);
+
+		waiting.set(playerId, [...others, signal]);
+
+		if (signal.type === "turn") {
+			logger.info("turn_waiting", `${turnName(signal)} waits for the turn in progress to end`, { player: playerId, ...turnField(signal.turn) });
+		} else {
+			logger.info("session_waiting", `Player ${playerId}'s leader screen waits for the turn in progress to end`, { player: playerId });
+		}
 	};
 
 	const play = async (playerId: number, mode: { answer: boolean; again: number }, signal: AbortSignal): Promise<void> => {
@@ -102,6 +117,11 @@ export function turnSignal(context: SignalContext): TurnSignal {
 		cancelAll("stop");
 		await Promise.all([...running.values()].map(({ done }) => done));
 
+		// The round would wait on them with no one to answer.
+		for (const playerId of signalled) {
+			await closeSessions(context.client, logger, playerId, "The run stopped");
+		}
+
 		if (playedSinceLoad) {
 			await writeFinalMetrics(context.client, logger, context.now(), ending);
 			await writeReplay(context.client, logger);
@@ -118,6 +138,7 @@ export function turnSignal(context: SignalContext): TurnSignal {
 				}
 			});
 			playedSinceLoad = false;
+			signalled.clear();
 			ending = undefined;
 			defeated.clear();
 			cancelAll("load");
@@ -147,6 +168,7 @@ export function turnSignal(context: SignalContext): TurnSignal {
 		// No game is left to play a turn or read the final metrics from.
 		if (event.type === "game_exit") {
 			playedSinceLoad = false;
+			signalled.clear();
 			cancelAll("exit");
 
 			return;
@@ -159,8 +181,12 @@ export function turnSignal(context: SignalContext): TurnSignal {
 		const { playerId } = event;
 		const current = running.get(playerId);
 
-		// Waits for a cancelled or answer turn, so two never share the agent.
-		if (current?.controller.signal.aborted === true || (current?.answer === true && event.type === "turn")) {
+		if (event.type === "session") {
+			signalled.add(playerId);
+		}
+
+		// Waits for a cancelled turn, so two never share the agent.
+		if (current?.controller.signal.aborted === true) {
 			await current.done;
 		}
 
@@ -169,15 +195,8 @@ export function turnSignal(context: SignalContext): TurnSignal {
 			return;
 		}
 
-		const busy = running.get(playerId);
-
-		if (busy !== undefined) {
-			if (event.type === "turn") {
-				waiting.set(playerId, event);
-				logger.info("turn_waiting", `${turnName(event)} waits for the turn in progress to end`, { player: playerId, ...turnField(event.turn) });
-			} else {
-				logger.info("turn_skipped", `${turnName({ playerId, turn: busy.turn })} is already being played`, { player: playerId, ...turnField(busy.turn) });
-			}
+		if (running.has(playerId)) {
+			wait(event);
 
 			return;
 		}
@@ -186,14 +205,13 @@ export function turnSignal(context: SignalContext): TurnSignal {
 		const mode = event.type === "session" ? { answer: true, again: 0 } : { answer: false, again: event.again };
 		const done = play(playerId, mode, controller.signal);
 
-		running.set(playerId, { controller, done, answer: mode.answer, turn: event.type === "turn" ? event.turn : undefined });
+		running.set(playerId, { controller, done });
 		await done;
 
-		// A signal for a start the agent just ended plays nothing.
-		const next = waiting.get(playerId);
+		// One that the turn already ended or answered plays nothing.
+		const next = waiting.get(playerId)?.shift();
 
 		if (next !== undefined) {
-			waiting.delete(playerId);
 			await onEvent(next);
 		}
 	};

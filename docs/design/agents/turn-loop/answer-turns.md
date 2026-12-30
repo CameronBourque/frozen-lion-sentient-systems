@@ -8,9 +8,10 @@ The AI turns wait until a leader screen with a choice, or a deal, is answered, a
 
 The core mod prints `AGENT_SESSION <playerID>` when a screen waits for the agent in the seat and it has no turn left to play. The resync prints it too, as [lines.md](../../core/mod/lines.md#session-signal) says. A goodbye closes on its own, so it prints nothing.
 
-`turnSignal` in `src/agents/turn-signal.ts` starts an answer turn on the line. It shares the one turn at a time of each agent with the normal turns, so a session signal while a turn runs logs `turn_skipped`.
+`turnSignal` in `src/agents/turn-signal.ts` starts an answer turn on the line. It shares the one turn at a time of each agent with the normal turns, so a session signal while a turn runs [waits for it](turn-signal.md#signals-that-wait) and logs `session_waiting`.
 
-The AI turns go on as soon as the last screen is answered, so the agent's next `AGENT_TURN` can come before the answer turn returns. That turn waits for the answer turn instead of being skipped.
+- **A session signal during a turn.** A screen can open at the agent's [switch](turn-ends.md), as soon as its end turn is held and before the bridge has finished that turn.
+- **A turn signal during an answer turn.** The AI turns go on as soon as the last screen is answered, so the agent's next `AGENT_TURN` can come before the answer turn returns.
 
 ## One answer turn
 
@@ -26,9 +27,17 @@ The core mod refuses every other action while a screen waits, as [actions/README
 
 An answer turn writes no metrics, sets no ended turn, and logs no `turn_ended`, so the turn count and the evaluator see only real turns. Its model calls count against the session's spending limits.
 
-A [turn limit](failure-handling.md) stops an answer turn with `turn_stopped`, with no forced end turn, since the agent already ended its turn. The run then stops, as for any stopped turn.
+## With no answer
 
-`--end-turn-only` has no model to answer with, so its answer turn fails at its end turn, and the run stops.
+The round waits on each open screen, so the bridge closes the ones that get no answer. `closeSessions` in `src/agents/unanswered.ts` calls the core mod's [`SentientSystems_CloseSessions`](../../core/mod/actions/deals.md#close-sessions), which accepts and refuses nothing. It logs `sessions_closed` with the players and the reason.
+
+- **A [turn limit](failure-handling.md).** The answer turn ends, and the run goes on.
+- **`--end-turn-only`.** It has no model to answer with, so it closes the screens at once, and the run goes on. Its runner says so with `canAnswer`.
+- **A run that stops.** Once its turns end, the bridge closes the screens of each player that had a session signal since the last load. This covers a [session spending limit](stopping.md) and a failed model call, which stop the run.
+
+A game load, or an exit to the main menu, closes nothing, since the screens went with the game.
+
+When the screens can't be closed, the bridge logs `sessions_not_closed`. At a limit, the answer turn then stops with `turn_stopped`, and the run stops.
 
 ## Decisions
 
@@ -37,4 +46,6 @@ A [turn limit](failure-handling.md) stops an answer turn with `turn_stopped`, wi
 | A screen outside the agent's turn starts its own short turn | The AI turns wait for the answer, and no turn signal comes until they finish |
 | The answer turn ends once the state shows nothing waiting | It has no end turn to send. A screen can bring another statement in the same session, so one answer isn't always the end |
 | The answer turn keeps every tool, and the core mod refuses the rest | One check in the core mod covers every action and every runner, including the Agent SDK's, which serves the tools itself |
-| A limit stops an answer turn, with no forced end | The agent already ended its turn, so a forced end turn would only fail |
+| A limit closes the screens and lets the run go on | The agent already ended its turn, so a forced end turn would only fail. One stuck answer would otherwise hold the round for every player |
+| A screen is closed, not refused | A refusal is an answer, and the agent gave none, as [deals-and-wars.md](../deals-and-wars.md#decisions) says |
+| A run that stops closes the screens, though it sends no end turn | The next run plays an unfinished turn again. A screen outside a turn holds up the players that are still taking theirs, with no agent left to answer |

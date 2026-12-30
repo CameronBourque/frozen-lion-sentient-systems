@@ -198,7 +198,7 @@ export function turnName({ playerId, turn }: { playerId: number; turn?: number }
 	return `Player ${playerId}'s turn${turn === undefined ? "" : ` ${turn}`}`;
 }
 
-function playersName(ids: number[]): string {
+export function playersName(ids: number[]): string {
 	return ids.length === 1 ? `player ${ids[0]}` : `players ${ids.slice(0, -1).join(", ")} and ${ids.at(-1)}`;
 }
 

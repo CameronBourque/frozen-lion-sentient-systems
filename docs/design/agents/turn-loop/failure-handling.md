@@ -4,6 +4,8 @@ How the turn loop limits retries, actions, and time in a turn, ends a stuck turn
 
 When an action fails, the agent gets the reason and decides again. The loop limits retries per action, actions per turn, and time per turn. When the loop hits a limit, it ends the turn with `force`, which skips the blockers that are left, so one stuck turn cannot stop a game.
 
+An [answer turn](answer-turns.md#with-no-answer) at a limit closes its leader screens instead, since the agent already ended its turn.
+
 The forced end logs `turn_forced` as a warning, with the limit's name in `limit`. It then logs the blockers it skipped as one `blockers_skipped` warning, and the units that needed orders as one `units_skipped` warning, from the list that the [end turn action](../../core/mod/actions/turn.md) returns. An empty list logs nothing.
 
 A forced end can still fail, such as with a deal waiting or a game that doesn't answer. The turn then stops and logs `turn_stopped`, with the limit's reason and the failure, and the run stops. A restart plays the turn again.

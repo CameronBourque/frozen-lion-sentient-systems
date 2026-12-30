@@ -9,6 +9,7 @@ import { CHANGED } from "../src/actions/changes.js";
 import { ACTION_SPECS } from "../src/actions/specs.js";
 import { unitAction } from "../src/actions/units.js";
 import { CHOICES } from "../src/choices/choices.js";
+import { CLOSED_SESSIONS } from "../src/agents/unanswered.js";
 import { GAME } from "../src/game/game.js";
 import { PAGE_REPLY, SEARCH, SECTION_REPLY, SECTIONS } from "../src/lookup/lookup.js";
 import { METRICS } from "../src/metrics/metrics.js";
@@ -71,6 +72,7 @@ const READS: Record<string, z.ZodType> = {
 	GetChanged: CHANGED,
 	GetCityRoutes: CITY_ROUTES,
 	GetGreatWorkMoves: GREAT_WORK_MOVES,
+	CloseSessions: CLOSED_SESSIONS,
 	Lookup: SEARCH,
 	LookupPage: PAGE_REPLY,
 	LookupSections: SECTIONS,

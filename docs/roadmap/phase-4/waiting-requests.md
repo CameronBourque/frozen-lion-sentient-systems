@@ -11,9 +11,7 @@ The mod opens nothing until the last task, because an open request stops the rou
 1. **Leader screens.** Done. Your leader screen [skips an agent's statements](../../design/agents/cover-and-spectator.md#leader-screen). Commit: `feat(agents): keep an agent's leader screens off your screen`.
 2. **Your open screen.** Done. An agent [keeps playing](../../design/core/mod/actions/README.md#answer-a-leader-screen-first) while you write it a deal. Commit: `fix(core): let an agent play while your deal screen is open`.
 3. **Signal.** Done. Core [signals a session](../../design/core/mod/lines.md#session-signal) that opens at an agent's switch. Commit: `fix(core): signal a session at an agent's switch`.
-4. **Answer.** In the bridge, keep a session signal that comes while a turn is ending, and play it after that turn. When an answer turn reaches a limit or the run stops, close the open sessions with no answer. A limit then no longer stops the run.
-
-   Commit: `feat(core): answer waiting requests before the turn ends`.
+4. **Answer.** Done. The bridge keeps a session signal that comes while a turn is ending, and [closes what gets no answer](../../design/agents/turn-loop/answer-turns.md#with-no-answer). Commit: `feat(core): answer waiting requests before the turn ends`.
 5. **Open.** In `SentientSystems_EndAgentTurns()`, open the next waiting request of the agent in the seat, one at a time. Send its held requests and its end turn only when no session is open and no request waits.
 
    Remember each notification that it tried, because [a withdrawn deal](../../findings/actions/diplomacy/opening-requests.md#when-nothing-waits-for-an-answer) opens nothing and stays on the list. Commit: `feat(agents): open an agent's waiting requests at its switch`.

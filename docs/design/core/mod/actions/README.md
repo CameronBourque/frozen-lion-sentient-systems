@@ -53,7 +53,7 @@ Only the player in the seat has a session to answer. An AI's request to an agent
 
 `SentientSystems_FindSession` in `SentientSystemsCore_Sessions.lua` finds none for a player outside the seat, and every check, state section, and answer reads sessions through it. So the agent keeps playing while you write it a deal, and can't close your screen.
 
-The answers, `RespondToSession` and `RespondToDeal`, still run, and so do `GetPeaceResult`, which only reads, and `EndTurn`, which first fails for a turn already ended.
+The answers, `RespondToSession` and `RespondToDeal`, still run, and so do `CloseSessions`, which gives none, `GetPeaceResult`, which only reads, and `EndTurn`, which first fails for a turn already ended.
 
 When the core mod saw the statement of one session, the reason names that one. A session queued behind it waits, so answering it would fail. A session the core mod didn't see, as after a load, can still be closed with `CHOICE_EXIT`.
 

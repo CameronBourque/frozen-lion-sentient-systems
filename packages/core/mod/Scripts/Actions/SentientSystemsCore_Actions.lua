@@ -10,10 +10,10 @@ SentientSystems_Include("SentientSystemsCore_Held")
 local MAX_LISTED = 8
 
 -- Ending the turn changes no record the agent reads in the same turn.
-local UNWATCHED_ACTIONS = { EndTurn = true }
+local UNWATCHED_ACTIONS = { CloseSessions = true, EndTurn = true }
 
 -- The answers, the read-only peace check, and the end turn's own check.
-local SESSION_ACTIONS = { RespondToSession = true, RespondToDeal = true, GetPeaceResult = true, EndTurn = true }
+local SESSION_ACTIONS = { CloseSessions = true, RespondToSession = true, RespondToDeal = true, GetPeaceResult = true, EndTurn = true }
 
 -- The AI turns wait for the answer, so the agent answers first.
 local function AnswerSessionsFirst(name, action)
