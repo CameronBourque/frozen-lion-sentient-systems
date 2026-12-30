@@ -35,7 +35,7 @@ Every fix asks one question: who is the [viewer](../../design/agents/cover-and-s
    Play 15 late rounds with them. Commit: `feat(agents): keep your panels while agents end their turns`.
 8. **Game over screen.** The game shows it when the local player is defeated, so an agent defeated at its switch [shows it to you](../../findings/state/victories/game-end.md#what-we-know-now), and your own defeat during a switch doesn't.
 
-   Show it only when the last person is defeated, or when a person or an agent wins. Show a win from the viewer's side, whoever is the local player. Ask first whether an AI civ's win shows it too, as it does now.
+   Show it only when the last person is defeated, or when a person or an agent wins. Show a win from the viewer's side, whoever is the local player. A native AI's win shows it too.
 
    `EndGameMenu.lua` loads every imported file whose name starts with `EndGameMenu_`, so put the fix in one. Test each case during a switch. Commit: `fix(agents): show the game over screen only when the game is over`.
 

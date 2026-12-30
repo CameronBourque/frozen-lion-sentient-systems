@@ -25,7 +25,7 @@ Each of the game's panels asks who the local player is. So during a switch, it w
 `UI/SentientSystemsAgents_ViewerPanel.lua` makes a panel read the viewer instead, then loads the game's own script for the expansion in play. Four panels start from it, and each has a file that replaces the game's: the top panel, the leaders' scores, the world tracker, and the turn button.
 
 - **The turn button sends nothing during a switch.** It shows your turn, but a request would act for the agent in the seat.
-- **The notification panel stays the game's.** With the same change there, late games [crashed or froze](../../findings/lua/computer-slots/stall-cause.md#which-fix-it-comes-with).
+- **The notification panel stays the game's.** With the same change there, late games [crashed or froze](../../findings/lua/computer-slots/stall-cause.md#which-fix-it-comes-with). The next step is in [tech-debt/notifications-at-a-switch.md](../../tech-debt/notifications-at-a-switch.md).
 - **Other screens stay the game's too.** One that you open during a switch can show the agent's values until your seat is back.
 
 Only a game from the lobby loads them.
@@ -55,6 +55,15 @@ The game builds every city banner again when the local player changes. With the 
 `UI/CityBannerManager_SentientSystemsAgents.lua` skips those color calls inside the banner script's `OnLocalPlayerChanged`. A switch changes no color. A new city still makes the calls, because it needs them.
 
 The game's script loads every imported file whose name starts with `CityBannerManager_`, so the file replaces nothing and works beside other mods. Only a game from the lobby loads it.
+
+### Game over screen
+
+The game shows its end screen to the local player, which is the agent during a switch. `UI/EndGameMenu_SentientSystemsAgents.lua` makes the screen read the viewer, and decides which defeat ends the game:
+
+- **A defeat shows only when the last person is defeated.** An agent's or a native AI's defeat shows nothing. With several people, the first to be defeated sees nothing until the others are too.
+- **Every win shows,** a person's, an agent's, or a native AI's. You see it as your victory or your defeat.
+
+The game's script loads every imported file whose name starts with `EndGameMenu_`, so the file replaces nothing. Only a game from the lobby loads it.
 
 ## Cover card
 
@@ -93,6 +102,7 @@ See [findings/state/tile-visibility.md](../../findings/state/tile-visibility.md#
 | The notifications show the agent's for some seconds late in a game | The change that keeps the panels yours comes with crashes and freezes there |
 | An agent's Great Wall shows through your fog | It is a bug in the game's renderer, out of reach of our DLL. Changing the view again to put it right came with a crash late in a game, and a wall drawn wrong is better than a crash |
 | Every player's flags follow the viewer, not only the agents' | At its switch, an agent also brings up the flags of the neighbors and barbarians that it sees |
+| An agent's defeat shows no game over screen, but a native AI's win does | The game goes on for you after the one, and is over for you after the other |
 | The mod replaces the unit flag script | The script loads no extra files. Another mod that replaces the same script may not work beside it |
 | The color calls are skipped in a switch only, not in the whole game | A new city needs them to get its colors |
 | Cover card between two people, and while an agent is the local player, when several people play | Each view would show a player's positions to someone else |

@@ -109,6 +109,9 @@
 		<ImportFiles id="SentientSystemsAgents_CityBanners" criteria="SentientSystemsAgents_FromLobby">
 			<File>UI/CityBannerManager_SentientSystemsAgents.lua</File>
 		</ImportFiles>
+		<ImportFiles id="SentientSystemsAgents_GameOverScreen" criteria="SentientSystemsAgents_FromLobby">
+			<File>UI/EndGameMenu_SentientSystemsAgents.lua</File>
+		</ImportFiles>
 		<AddGameplayScripts id="SentientSystemsAgents_GameplayScripts">
 			<File>Scripts/SentientSystemsAgents_Gameplay.lua</File>
 		</AddGameplayScripts>
@@ -198,6 +201,7 @@
 		<File>Data/SentientSystemsAgents_TurnStyleSimultaneous.sql</File>
 		<File>Scripts/SentientSystemsAgents_Gameplay.lua</File>
 		<File>UI/CityBannerManager_SentientSystemsAgents.lua</File>
+		<File>UI/EndGameMenu_SentientSystemsAgents.lua</File>
 		<File>UI/SentientSystemsAgents_ActionPanel.lua</File>
 		<File>UI/SentientSystemsAgents_Autosave.lua</File>
 		<File>UI/SentientSystemsAgents_Autosave.xml</File>

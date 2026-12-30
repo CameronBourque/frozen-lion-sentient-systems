@@ -5,9 +5,7 @@ include("SentientSystemsAgents_Viewer")
 
 -- Each expansion replaces a panel's script, and includes the one before it.
 function SentientSystems_LoadViewerPanel(base, expansion1, expansion2)
-	-- Each UI state has its own Game table, so no other script reads this.
-	Game.GetLocalPlayer = SentientSystems_GetViewer
-	Game.GetLocalObserver = SentientSystems_GetViewer
+	SentientSystems_ReadViewer()
 
 	if IsExpansion2Active() then
 		include(expansion2)
