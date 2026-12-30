@@ -174,7 +174,7 @@ describe("measureTurn", () => {
 });
 
 describe("measureGame", () => {
-	const RECORDS: GameRecord[] = [ended(0, 9), ended(5, 30), ended(0, 10), ended(0, 11), ended(0, 12)];
+	const RECORDS: GameRecord[] = [ended(0, 9), ended(0, 10), ended(0, 11), ended(0, 12)];
 
 	test("measures each snapshot of the agent's turns, and marks a turn with no lines", () => {
 		const metrics = new Map([

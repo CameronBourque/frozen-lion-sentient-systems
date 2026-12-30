@@ -141,7 +141,7 @@ function snapshotLines(turn: MetricsTurn | undefined, last: boolean): Map<number
 
 // A turn that stopped before its end still counts.
 export function gameSnapshotTurns(game: GameData): number[] {
-	const ended = game.records.flatMap((record) => record.event === "turn_ended" && record.player === game.player ? [record.turn] : []);
+	const ended = game.records.flatMap((record) => record.event === "turn_ended" ? [record.turn] : []);
 
 	return snapshotTurns([...ended, ...(game.metrics?.keys() ?? [])]);
 }

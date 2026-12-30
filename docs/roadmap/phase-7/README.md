@@ -1,16 +1,25 @@
-# Phase 7: Advisors mod
+# Phase 7: Personalities and play quality
 
-This phase builds the separate advisors mod, with read-only advisors, one per victory condition, in their own UI panel.
+This phase makes agents distinct and better. It adds personalities, all sweat levels, civ notes, fuller memory, deep reviews, and the narrator and messaging panels.
 
-**Gate.** In playtests over a full game, a player follows an advisor's advice and judges it as good.
+**Gate.** In playtests, agents with different sweat levels and personalities play visibly different games. Compare the victory type pursued, wars declared, and districts built.
 
 ## Scope
 
-- Read-only advisor tools
-- One advisor personality per victory condition
-- Advisor UI panel
+- Personality and sweat level dropdowns per slot, beside the **Agent** option that [phase 4](../phase-4/README.md) adds
+- Personality files and concept guides
+- Descriptions for every [sweat level](../../design/agents/sweat-level.md)
+- Civ notes for Gathering Storm civs, generation and cache for other civs, and the `overrides/` folder
+- Relationships memory and journal compaction
+- Deep strategic reviews with a stronger model
+- The decision support parts that the smoke test and MVP gate records point to, and the scenario tests that measure them. See [decision-support/](../../design/decision-support/README.md) and [testing.md](../../design/testing.md#scenario-tests)
+- Messaging panel and `send_message`
+- Narrator panel in the game UI
+- An action that joins or rejects an emergency, for `ENDTURN_BLOCKING_EMERGENCY_NEEDS_ATTENTION`, tested with Rise and Fall alone once the test matrix adds it. See [choices/emergencies.md](../../findings/choices/emergencies.md#questions)
+- Tune the recommended models in the model picker from more testing
+- Run the test matrix for the other rulesets
 
-Design: [advisors.md](../../design/advisors.md).
+Design: [knowledge-files.md](../../design/knowledge-files.md), [agents/sweat-level.md](../../design/agents/sweat-level.md), [agents/narration-and-messaging.md](../../design/agents/narration-and-messaging.md) (includes an open question for this phase), [memory.md](../../design/memory.md), [testing.md](../../design/testing.md#test-matrix).
 
 ## Steps
 

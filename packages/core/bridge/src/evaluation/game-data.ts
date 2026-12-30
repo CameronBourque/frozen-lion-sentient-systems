@@ -108,3 +108,8 @@ export function agentPlayer(records: GameRecord[]): Parsed<number | undefined> {
 
 	return { value: players[0], warnings };
 }
+
+// A record that names no player belongs to the game, or to an older log.
+export function agentRecords(records: GameRecord[], player: number): GameRecord[] {
+	return records.filter((record) => !("player" in record) || record.player === undefined || record.player === player);
+}

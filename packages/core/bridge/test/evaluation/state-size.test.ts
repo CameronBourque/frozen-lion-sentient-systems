@@ -13,10 +13,10 @@ function call(inputTokens: number, id = "claude-x", mode?: RunMode): GameRecord 
 }
 
 // A state of 100 bytes in two sections, unless kind gives other fields.
-function state(turn: number, messageBytes: number, kind: { player?: number; answer?: true; again?: true; stateBytes?: number } = {}): GameRecord {
-	const { player = 3, stateBytes = 100, ...flags } = kind;
+function state(turn: number, messageBytes: number, kind: { answer?: true; again?: true; stateBytes?: number } = {}): GameRecord {
+	const { stateBytes = 100, ...flags } = kind;
 
-	return { event: "state_size", player, turn, stateBytes, messageBytes, sections: [{ name: "tiles", bytes: 60 }, { name: "player", bytes: 30 }], ...flags };
+	return { event: "state_size", player: 3, turn, stateBytes, messageBytes, sections: [{ name: "tiles", bytes: 60 }, { name: "player", bytes: 30 }], ...flags };
 }
 
 function game(...records: GameRecord[]): GameData {
@@ -68,13 +68,11 @@ describe("measureStateSize", () => {
 		expect(fits[2]).not.toHaveProperty("mode");
 	});
 
-	test("skips a turn message no call read, and another player's", () => {
+	test("skips a turn message no call read", () => {
 		const { fits } = measureStateSize(game(
 			state(1, 5000),
 			state(1, 1000),
 			call(1500),
-			state(2, 9000, { player: 5 }),
-			call(9000),
 			state(2, 2000),
 			call(1800),
 		));

@@ -62,6 +62,7 @@ function context(fake: FakeQuery, limits: Partial<Limits> = {}, model: ModelSett
 		limits: () => ({ ...DEFAULT_LIMITS, ...limits }),
 		sessionSpend: noSpend(),
 		pause: runPause(),
+		metricsTurns: new Set(),
 		now: () => new Date("2026-11-27T12:00:00Z"),
 	};
 }
@@ -359,7 +360,7 @@ test("each model call counts once against the spend, and each round logs as one 
 
 	expect(await playTurn(await testAgent(client, logger, folder), turn)).toEqual({ ended: true });
 	expect(turn.sessionSpend.tokens).toBe(125 + 40 + 10 + 30);
-	expect(decision).toHaveBeenCalledWith("model_call", ": 125 input (20 read from the cache, 5 written to it) and 40 output tokens", expect.anything());
+	expect(decision).toHaveBeenCalledWith("model_call", ": 125 input (20 read from the cache, 5 written to it) and 40 output tokens", expect.objectContaining({ player: 3 }));
 });
 
 test("the round an end turn stops still logs and counts its output, from the SDK's last result", async () => {

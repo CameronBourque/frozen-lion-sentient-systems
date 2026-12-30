@@ -10,7 +10,7 @@ The tools the [MCP server](README.md) serves: state tools that read, action tool
 
   `read_civilopedia` opens a page by `pageID`, lists a section's pages by `sectionID`, or lists the sections with neither.
 
-  Each call is logged at the `decisions` level as a `read` record with the tool, its fields, whether it worked, and the bytes of its result.
+  Each call is logged at the `decisions` level as a `read` record with the player, the tool, its fields, whether it worked, and the bytes of its result.
 - **Results.** `src/mcp/results.ts` returns a read as compact JSON text. A failed read, or a missing player, is a result marked `isError` with the error text, not a protocol error, so the model reads why.
 
   While the bridge isn't connected to the game, every tool answers at once that it isn't. A request would otherwise wait for the game's handshake, and the tool would never answer.

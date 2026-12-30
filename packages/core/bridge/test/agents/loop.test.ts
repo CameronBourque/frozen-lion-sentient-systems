@@ -59,7 +59,7 @@ const CACHE: Cache = (key) => ({ call: { test: { key } } });
 function context(model: MockLanguageModelV4, limits: Partial<Limits> = {}, setting: ModelSetting = NO_MODEL): LoopContext {
 	const runner = modelClientRunner({ model, provider: "anthropic", mode: "api-key", effort: "", cache: CACHE });
 
-	return { client, logger, runner, model: setting, journalEntries: 5, limits: () => ({ ...DEFAULT_LIMITS, ...limits }), sessionSpend: noSpend(), pause: runPause(), now: () => new Date("2026-11-25T12:00:00Z") };
+	return { client, logger, runner, model: setting, journalEntries: 5, limits: () => ({ ...DEFAULT_LIMITS, ...limits }), sessionSpend: noSpend(), pause: runPause(), metricsTurns: new Set(), now: () => new Date("2026-11-25T12:00:00Z") };
 }
 
 function endTurn(id: string, force: boolean): Content {
@@ -219,7 +219,7 @@ test("replies with no tool call count as failures, and past the retries limit th
 	expect(warn).toHaveBeenCalledWith("turn_forced", "Player 3's turn was ended with force: It reached the retries per action limit of 1, with 2 failures in a row", expect.objectContaining({ player: 3, limit: "retriesPerAction" }));
 	expect(model.doStreamCalls).toHaveLength(2);
 	expect(forcedEnds()).toHaveLength(1);
-	expect(player.endedTurn).toBe(1);
+	expect(player.endedTurn).toEqual({ turn: 1, again: 0 });
 });
 
 test("failed actions in a row past the retries limit end the turn with force", async () => {
@@ -540,7 +540,7 @@ test("the agent plays again once the turn number changes", async () => {
 	nextTurn();
 
 	expect(await playTurn(player, context(model))).toEqual({ ended: true });
-	expect(player.endedTurn).toBe(2);
+	expect(player.endedTurn).toEqual({ turn: 2, again: 0 });
 });
 
 test("a turn started again plays, though the agent already ended it", async () => {
@@ -549,7 +549,7 @@ test("a turn started again plays, though the agent already ended it", async () =
 
 	await playTurn(player, context(model));
 
-	expect(await playTurn(player, context(model), { again: true })).toEqual({ ended: true });
+	expect(await playTurn(player, context(model), { again: 1 })).toEqual({ ended: true });
 	expect(model.doStreamCalls).toHaveLength(2);
 	expect(JSON.stringify(model.doStreamCalls[0].prompt)).not.toContain("still the same turn");
 	expect(JSON.stringify(model.doStreamCalls[1].prompt)).toContain("still the same turn");
@@ -589,7 +589,7 @@ test("a turn started again logs its state size again, marked as started again", 
 	const model = scripted([reply([endTurn("call-1", true)]), reply([endTurn("call-2", true)])]);
 
 	await playTurn(player, context(model));
-	await playTurn(player, context(model), { again: true });
+	await playTurn(player, context(model), { again: 1 });
 
 	expect(stateSizes(info).map(({ turn, again }) => ({ turn, again }))).toEqual([{ turn: 1, again: undefined }, { turn: 1, again: true }]);
 });
@@ -606,42 +606,10 @@ test("a turn started again keeps its first start metrics lines", async () => {
 	});
 
 	await playTurn(player, context(model));
-	await playTurn(player, context(model), { again: true });
+	await playTurn(player, context(model), { again: 1 });
 	logger.closeFile();
 
 	expect(fs.readFileSync(path.join(root, "game.metrics.jsonl"), "utf8").trimEnd().split("\n")).toHaveLength(1);
-});
-
-test("a load onto a turn with start metrics lines keeps them, and the turns after it write again", async () => {
-	const player = await agent();
-	const model = scripted([1, 2, 3, 4].map((call) => reply([endTurn(`call-${String(call)}`, true)])));
-	const onTurn = (turn: number): void => answerStash(game, {
-		"SentientSystems_GetState(3)": { ...MINIMAL_STATE, turn },
-		"SentientSystems_EndTurn(3, true)": { ok: true },
-		"SentientSystems_GetMetrics()": { players: [playerMetrics(3, 25)] },
-	});
-
-	logger.openFile(path.join(root, "game.log"));
-
-	for (const turn of [1, 2]) {
-		onTurn(turn);
-		await playTurn(player, context(model));
-	}
-
-	// What the turn signal does on a game load.
-	player.first = true;
-	player.endedTurn = undefined;
-
-	for (const turn of [1, 2]) {
-		onTurn(turn);
-		await playTurn(player, context(model));
-	}
-
-	logger.closeFile();
-
-	const turns = fs.readFileSync(path.join(root, "game.metrics.jsonl"), "utf8").trimEnd().split("\n").map((line) => (JSON.parse(line) as { turn: number }).turn);
-
-	expect(turns).toEqual([1, 2, 2]);
 });
 
 test("a game load during the model call cancels the turn, without a stop warning", async () => {
@@ -784,6 +752,14 @@ test("the first turn moves memory from another game aside, and later turns read 
 
 	expect(JSON.stringify(model.doStreamCalls[0].prompt)).toContain("Kept.");
 	expect(fs.existsSync(player.memoryFolder)).toBe(true);
+});
+
+test("each model call's log record names the agent's player", async () => {
+	const decision = vi.spyOn(logger, "decision");
+
+	await playTurn(await agent(), context(scripted([reply([endTurn("call-1", true)])])));
+
+	expect(decision).toHaveBeenCalledWith("model_call", expect.any(String), expect.objectContaining({ player: 3 }));
 });
 
 // Pauses the run once a model call answers, before its tool calls run.

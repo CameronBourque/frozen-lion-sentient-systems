@@ -50,9 +50,10 @@ describe("logModelCall", () => {
 		const logger = new Logger("debug", "");
 		const decision = vi.spyOn(logger, "decision");
 
-		logModelCall(logger, MODEL, usage(200_000, 10_000));
+		logModelCall(logger, MODEL, usage(200_000, 10_000), 3);
 
 		expect(decision).toHaveBeenCalledWith("model_call", "claude-x: 200000 input and 10000 output tokens, $0.7500", {
+			player: 3,
 			mode: "api-key",
 			provider: "anthropic",
 			id: "claude-x",

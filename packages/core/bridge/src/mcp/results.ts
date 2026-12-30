@@ -2,9 +2,9 @@
 
 import type { CallToolResult } from "@modelcontextprotocol/server";
 import type { GameClient, StashResult } from "../game/client.js";
-import type { PlayerSource } from "./player.js";
+import type { PlayerResult, PlayerSource } from "./player.js";
 
-type ReadResult = StashResult<unknown> | { ok: false; error: string };
+export type ReadResult = StashResult<unknown> | { ok: false; error: string };
 
 // A request waits for the game while it isn't connected, so check first.
 const NOT_CONNECTED = "The bridge isn't connected to the game. Load a game with the tuner on, then try again";
@@ -17,7 +17,7 @@ export function errorResult(text: string): CallToolResult {
 	return { ...textResult(text), isError: true };
 }
 
-function toolResult(result: ReadResult): CallToolResult {
+export function toolResult(result: ReadResult): CallToolResult {
 	return result.ok ? textResult(JSON.stringify(result.value)) : errorResult(result.error);
 }
 
@@ -26,17 +26,12 @@ export async function readFromGame(client: GameClient, read: () => Promise<ReadR
 	return client.isConnected ? toolResult(await read()) : errorResult(NOT_CONNECTED);
 }
 
-export async function forPlayer(client: GameClient, player: PlayerSource, run: (playerID: number) => Promise<CallToolResult>): Promise<CallToolResult> {
-	if (!client.isConnected) {
-		return errorResult(NOT_CONNECTED);
-	}
-
-	const found = await player();
-
-	return found.ok ? run(found.playerID) : errorResult(found.error);
+export async function findPlayer(client: GameClient, player: PlayerSource): Promise<PlayerResult> {
+	return client.isConnected ? await player() : { ok: false, error: NOT_CONNECTED };
 }
 
-// Runs a read for the server's player.
-export function readForPlayer(client: GameClient, player: PlayerSource, read: (playerID: number) => Promise<ReadResult>): Promise<CallToolResult> {
-	return forPlayer(client, player, async (playerID) => toolResult(await read(playerID)));
+export async function forPlayer(client: GameClient, player: PlayerSource, run: (playerID: number) => Promise<CallToolResult>): Promise<CallToolResult> {
+	const found = await findPlayer(client, player);
+
+	return found.ok ? run(found.playerID) : errorResult(found.error);
 }

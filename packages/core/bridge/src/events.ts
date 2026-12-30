@@ -6,8 +6,8 @@ import type { LogLevel } from "./log-levels.js";
 const TAG = "[SENTIENTSYSTEMS]";
 
 export type CoreEvent =
-	// A core mod older than the turn in the line sends no turn.
-	| { type: "turn"; playerId: number; turn?: number; again: boolean }
+	// again counts the restarts. An older core mod may send no turn.
+	| { type: "turn"; playerId: number; turn?: number; again: number }
 	| { type: "session"; playerId: number }
 	| { type: "version"; version: string }
 	| { type: "loaded"; context: string }
@@ -34,6 +34,7 @@ interface Kind {
 
 const PLAYER_ID = /^\d+$/;
 const TURN = /^\d+$/;
+const COUNT = /^\d+$/;
 // A mod with no version prints "nil".
 const VERSION = /^\d+\.\d+\.\d+(-[\w.]+)?$/;
 const CONTEXT = /^\w+$/;
@@ -72,14 +73,16 @@ function parseError(args: string[]): CoreEvent | string {
 }
 
 function parseTurn(args: string[]): CoreEvent | string {
-	const again = args.at(-1) === "again";
-	const [player, turn, ...rest] = again ? args.slice(0, -1) : args;
+	const at = args.indexOf("again");
+	const [player, turn, ...rest] = at === -1 ? args : args.slice(0, at);
+	// An older core mod sends no count.
+	const [count = "1", ...extra] = at === -1 ? ["0"] : args.slice(at + 1);
 
-	if (!PLAYER_ID.test(player ?? "") || rest.length > 0 || (turn !== undefined && !PLAYER_ID.test(turn))) {
-		return `AGENT_TURN needs a player ID, the turn, and an optional "again", and got "${args.join(" ")}"`;
+	if (!PLAYER_ID.test(player ?? "") || (turn !== undefined && !TURN.test(turn)) || !COUNT.test(count) || rest.length + extra.length > 0) {
+		return `AGENT_TURN needs a player ID, the turn, and an optional "again" with its count, and got "${args.join(" ")}"`;
 	}
 
-	return { type: "turn", playerId: Number(player), ...(turn === undefined ? {} : { turn: Number(turn) }), again };
+	return { type: "turn", playerId: Number(player), ...(turn === undefined ? {} : { turn: Number(turn) }), again: Number(count) };
 }
 
 function parseGameOver(args: string[]): CoreEvent | string {
@@ -202,11 +205,11 @@ function playersName(ids: number[]): string {
 function describeEvent(event: CoreEvent): EventLog {
 	switch (event.type) {
 		case "turn":
-			return event.again
-				? { level: "info", event: "turn", msg: `${turnName(event)} started again, because the game cancelled its end`, fields: { playerId: event.playerId, ...turnField(event.turn), again: true } }
-				: { level: "info", event: "turn", msg: `${turnName(event)} started`, fields: { playerId: event.playerId, ...turnField(event.turn) } };
+			return event.again > 0
+				? { level: "info", event: "turn", msg: `${turnName(event)} started again, because the game cancelled its end`, fields: { player: event.playerId, ...turnField(event.turn), again: true } }
+				: { level: "info", event: "turn", msg: `${turnName(event)} started`, fields: { player: event.playerId, ...turnField(event.turn) } };
 		case "session":
-			return { level: "info", event: "session", msg: `A leader screen waits on player ${event.playerId}'s answer outside its turn`, fields: { playerId: event.playerId } };
+			return { level: "info", event: "session", msg: `A leader screen waits on player ${event.playerId}'s answer outside its turn`, fields: { player: event.playerId } };
 		case "version":
 			return { level: "info", event: "core_version", msg: `Core mod version is ${event.version}`, fields: { version: event.version } };
 		case "loaded":
@@ -229,7 +232,7 @@ function describeEvent(event: CoreEvent): EventLog {
 				level: "info",
 				event: "agent_defeated",
 				msg: `Player ${event.playerId} was defeated on turn ${event.turn} with ${event.defeat}`,
-				fields: { playerId: event.playerId, turn: event.turn, defeat: event.defeat },
+				fields: { player: event.playerId, turn: event.turn, defeat: event.defeat },
 			};
 		case "option_off":
 			return {

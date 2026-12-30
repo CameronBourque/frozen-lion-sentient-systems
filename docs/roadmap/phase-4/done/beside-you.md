@@ -62,3 +62,24 @@ Where the results live:
 
 - The rule for your turn is in [turn-ends.md](../../../design/agents/turn-loop/turn-ends.md#your-turn), and the player that the tools act for is in [game.md](../../../design/core/mod/game.md#player).
 - The turns are in [reopened-turns.md](../../../findings/tuner/turns/reopened-turns.md#your-turn-ended-again-by-the-mod), and the session is in [human-seat-choices.md](../../../findings/actions/human-seat-choices.md#votes-in-a-session).
+
+## Two agents in one game
+
+Pull request: fix(core): write the metrics once per game turn.
+
+One bridge plays two agents at once. It writes each game turn's metrics once, names the player on each agent's log records, and counts only the measured agent's model calls in the report.
+
+A turn signal also carries how often the turn began again, so a reconnect during a World Congress session doesn't lose a turn.
+
+The check ran on Windows on 2026-12-29, in a hosted game from the lobby. A model played two agents for 10 turns, and a script ended your turns.
+
+- **Turns.** Each agent played each turn once, also when you ended your turn first.
+- **Reconnect and load.** A lost connection on turn 4 and a load on turn 7 both came while the agents played, and the run went on after each.
+- **Metrics, report, and logs.** The metrics had one line for each player each turn, the report counted one agent's calls, and each agent's records had its `player`.
+- **Not tested.** A reconnect during a World Congress session in a running game, which only the automated tests cover, a person in your seat, and late rounds.
+
+Where the results live:
+
+- The turns, the waits, and the checks are in [findings/agent-runs/beside-you.md](../../../findings/agent-runs/beside-you.md#a-game-from-the-lobby).
+- The signals are in [turn-signal.md](../../../design/agents/turn-loop/turn-signal.md), and the count is in [lines.md](../../../design/core/mod/lines.md#turn-events).
+- The metrics rule is in [metrics-line.md](../../../design/evaluation/metrics-line.md#turns-and-failures), the counted calls are in [reliability.md](../../../design/evaluation/reliability.md#records-and-turns), and the `player` field is in [logs.md](../../../design/core/bridge/logs.md).

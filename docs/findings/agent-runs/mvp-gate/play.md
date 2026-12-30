@@ -38,7 +38,7 @@ The Khmer attacked on turn 105, with Cahokia, a city-state they are suzerain of.
 
 ### Turns 138 to 159
 
-The Khmer had no units left to attack with, but they refused peace. The agent offered it 13 times, and `propose_peace` can't offer anything in return, as the [phase 5 scope](../../../roadmap/phase-5/README.md#scope) says.
+The Khmer had no units left to attack with, but they refused peace. The agent offered it 13 times, and `propose_peace` can't offer anything in return, as the [phase 6 scope](../../../roadmap/phase-6/README.md#scope) says.
 
 - **Spaceports.** The agent built each space project in the capital's spaceport, and built no other. The exoplanet expedition goes faster with projects in several spaceports at once, so the agent should build them before it gets there. It prepared too late here too, as with its walls.
 - **Research grants.** The agent started the campus research grants project 22 times. It builds science, but the land was little improved, and a few cities building builders would have helped.

@@ -1,44 +1,33 @@
-# Phase 5: Full game support, spectating, and release
+# Phase 5: A setup for each agent
 
-This phase gives agents the parts of the game they can't see or use yet, makes the mods usable by a nontechnical user, and ships the first release. It adds spectator mode, the launcher, first-run setup, and self-update.
+This phase lets each agent play with its own setup: a run mode, provider, model, and effort. You assign the setups to the agents in the bridge window or the console, and change them during the game.
 
-It comes before [personalities and play quality](../phase-6/README.md), because that work is tuned over and over. After the release, each improvement can ship as an update.
+**Gate.** Two agents play one game on different providers, you swap their setups during the game, and the swap survives a reload.
 
-**Gate.** A nontechnical user installs the mods and the bridge, sets them up, and watches an agent-only game without editing a file.
+## Starting point
+
+[Phase 4](../phase-4/README.md) plays several agents through one bridge, and names them in the feed. They all play the one [applied setup](../../design/core/bridge-window/control/setup.md#applied-setup), which changes only while no run plays.
+
+Each agent already has its own tools, memory, and turn. The setup form, the sign-ins, and the feed can stay as they are.
+
+It comes before the [release](../phase-6/README.md), because it changes the config file and both front ends.
 
 ## Scope
 
-### Game support
+- A throwaway mockup of the window and the console, to settle the layout before the build
+- A line for each agent in the window and the console, with its leader, its setup, and whether it plays, waits, is done, or is defeated
+- Named setups in the config file, one of them the default, with a migration from the one `model`
+- An assignment of a setup to each agent. An agent with none plays the default, so a game with one agent works as it does in phase 4
+- A new assignment during a run, which starts at that agent's next turn. The agent keeps its civ's [memory](../../design/memory.md)
+- An edit of a setup reaches every agent that uses it
+- Assignments kept for each game. A load of an earlier save keeps the current ones. The bridge has to recognize the game, which can build on phase 4's [checkpoint IDs](../phase-4/checkpoint-ids.md)
+- An agent whose model fails waits for a retry or another setup, while the others play on. Today, [a stopped turn](../../design/agents/turn-loop/stopping.md) stops the run
+- The tokens and cost of each agent, at its own model's price
+- The turn limit counted in game turns, not in every agent's turns
 
-Each of these is added once, and needs no tuning after it works.
+The personality and the sweat level stay in the lobby, as [phase 7](../phase-7/README.md) plans. A setup says only which model plays and how you pay for it.
 
-- The game's text for the agent's civ and leader abilities and unique items in the system prompt, first, since the [MVP gate run](../../findings/agent-runs/mvp-gate/play.md) agent wasn't told its own bonuses. See [knowledge-files.md](../../design/knowledge-files.md#civ-notes)
-- The attacks on the agent's units and cities since its last turn, in the turn message: the attacker's unit and tile as the animation showed them, even once fog hides them, and the damage. A player gets these, and the [MVP gate run](../../findings/agent-runs/mvp-gate/play.md) lost a scout without them. The combat event needs a finding first
-- Citizen focus and worked tiles in the state, with an action that changes them
-- Each city's next border expansion in the state
-- Gossip, and climate and disasters in the state, with the climate stage
-- Game mode actions and state: the Apocalypse mode's soothsayer, the Heroes and Legends mode's heroes, the Barbarian Clans mode's clans, the Zombie Defense mode's barricades and traps, and the Monopolies and Corporations mode's corporations, which a great merchant with a charge left founds
-- Diplomacy actions beyond answering a proposed deal, declaring war, and proposing peace, such as proposing other deals and sending gifts
-- A tool that puts each policy in a slot of the right type, so the agent can call `setPolicies` without matching every slot itself
-- Run the [test matrix](../../design/testing.md#test-matrix) for Gathering Storm: map sizes, player counts, and each optional game mode
-
-### Setup, spectating, and release
-
-- Spectator mode setup option, pacing, and camera, including the camera moves that closed popups still start, such as the jump to a natural wonder and its fly-around, and the timeline, great work gallery, and leader screens, which the core mod closes when a spectator opens them in an agent's game
-- Map reveal toggle, rendering only. Test the observer view in question 1 of [state/tile-visibility.md](../../findings/state/tile-visibility.md#questions) first
-- Launcher shortcut that starts the bridge and the game
-- First-run `EnableTuner` setup, with permission
-- In-game API key setting
-- A stop button and spending limit settings in the game, so a player can [stop an agent](../../design/agents/turn-loop/stopping.md) without leaving the game. Decide whether it is still needed beside the [bridge GUI](../phase-3/README.md)'s stop button.
-- A checkbox in the game, for single player, that keeps your popups open while an MCP client has the [seat claim](../../design/architecture.md#seat-claim). Decide what it does with the popups that [hold the event queue](../../design/core/mod/README.md#popups), since the client's requests wait until those close
-- Missing-bridge message, and the [updates](../../design/distribution.md#updates) of the installed app and the bare executable
-- Sign the installer and the bridge executable, so Microsoft Edge and SmartScreen don't block a first install. See the [unsigned executable risk](../../risks/release.md)
-- A recommended model in the model picker, with its measured cost for a game, from a short test of a few models
-- Bridge release on GitHub and mod upload to the Workshop
-- The [check of the core range](../../design/versioning.md#runtime-checks): a message in the game that names the mod to update when core is outside a feature mod's range
-- Core and the agent players mod at `1.0.0` for that release, with the [footer](../../design/versioning.md#bump-rules) that asks for it, and the agent players mod's core range at `core >=1.0 <2`. First check the core API against what the [advisors mod](../phase-7/README.md) needs, because a break after it makes core `2.0.0`
-
-Design: [agents/slot-type/](../../design/agents/slot-type/README.md), [agents/cover-and-spectator.md](../../design/agents/cover-and-spectator.md), [distribution.md](../../design/distribution.md), [versioning.md](../../design/versioning.md), [testing.md](../../design/testing.md#test-matrix).
+Design: [core/bridge-window/](../../design/core/bridge-window/README.md), [core/bridge/settings.md](../../design/core/bridge/settings.md), [core/picker/](../../design/core/picker/README.md), [agents/turn-loop/](../../design/agents/turn-loop/README.md).
 
 ## Steps
 

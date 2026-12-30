@@ -4,7 +4,7 @@ The state's size at each snapshot, in bytes and in tokens, from the `state_size`
 
 ## Tokens per byte
 
-The tokens come from the model that played, so the evaluator needs no tokenizer. It pairs each `state_size` record with the first `model_call` after it, whose input tokens count the turn message and everything sent before it.
+The tokens come from the model that played, so the evaluator needs no tokenizer. It pairs each `state_size` record with the agent's first `model_call` after it, whose input tokens count the turn message and everything sent before it.
 
 For each model in each run mode, a least squares line through those pairs gives a fixed part, the system prompt and the tools, and the tokens per byte of the turn message. Each model gets its own line, because models count tokens differently.
 

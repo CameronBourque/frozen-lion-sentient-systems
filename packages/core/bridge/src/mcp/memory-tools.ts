@@ -73,7 +73,7 @@ export function registerMemoryTools(server: McpServer, context: ToolContext): vo
 		}),
 	}, ({ decision, reason }) => forPlayer(client, player, (playerID) => withTurn(client, (turn) => {
 		const folder = memory(playerID);
-		const written = tryWrite(() => addDecision(folder, decisionsFor(folder, logger), { turn, decision, reason }), "decision");
+		const written = tryWrite(() => addDecision(folder, decisionsFor(folder, playerID, logger), { turn, decision, reason }), "decision");
 
 		logEvent(logger, "decision", `record_decision: ${decision}`, { tool: "record_decision", player: playerID, turn, decision, reason, ...(written.ok ? { id: written.value } : {}), ...outcomeOf(written) });
 
@@ -88,7 +88,7 @@ export function registerMemoryTools(server: McpServer, context: ToolContext): vo
 		}),
 	}, ({ id, result }) => forPlayer(client, player, (playerID) => {
 		const folder = memory(playerID);
-		const written = foundOrFailure(tryWrite(() => setDecisionResult(folder, decisionsFor(folder, logger), id, result), "result"), `No decision has the id ${id}.`);
+		const written = foundOrFailure(tryWrite(() => setDecisionResult(folder, decisionsFor(folder, playerID, logger), id, result), "result"), `No decision has the id ${id}.`);
 
 		logEvent(logger, "decision_result", `record_result: ${result}`, { tool: "record_result", player: playerID, id, result, ...outcomeOf(written) });
 
@@ -103,11 +103,11 @@ async function withTurn(client: GameClient, run: (turn: number) => CallToolResul
 }
 
 // After a decisions.jsonl the store can't read has moved aside.
-function decisionsFor(folder: string, logger: Logger): DecisionRecord[] {
+function decisionsFor(folder: string, player: number, logger: Logger): DecisionRecord[] {
 	const { decisions, warnings } = readDecisions(folder, new Date());
 
 	for (const warning of warnings) {
-		logger.warn("memory_unreadable", warning, { folder });
+		logger.warn("memory_unreadable", warning, { player, folder });
 	}
 
 	return decisions;

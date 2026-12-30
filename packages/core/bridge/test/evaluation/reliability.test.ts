@@ -3,12 +3,12 @@ import type { GameRecord } from "../../src/evaluation/game-data.js";
 import type { GameData } from "../../src/evaluation/read-game.js";
 import { measureReliability } from "../../src/evaluation/reliability.js";
 
-function ended(turn: number, player = 3): GameRecord {
-	return { event: "turn_ended", player, turn };
+function ended(turn: number): GameRecord {
+	return { event: "turn_ended", player: 3, turn };
 }
 
-function action(ok: boolean, player = 3): GameRecord {
-	return { event: "action", tool: "move_unit", player, reason: "Scout ahead", args: {}, ok };
+function action(ok: boolean): GameRecord {
+	return { event: "action", tool: "move_unit", player: 3, reason: "Scout ahead", args: {}, ok };
 }
 
 function call(inputTokens: number, outputTokens: number, cost?: number, id = "claude-x"): GameRecord {
@@ -20,15 +20,12 @@ function game(...records: GameRecord[]): GameData {
 }
 
 describe("measureReliability", () => {
-	test("counts the agent's actions, forced turns, and stopped turns, and leaves out other players", () => {
+	test("counts the agent's actions, forced turns, and stopped turns", () => {
 		const { game: whole } = measureReliability(game(
 			action(true),
 			action(false),
-			action(false, 5),
 			{ event: "turn_forced", player: 3, reason: "Slow", limit: "turnMinutes" },
-			{ event: "turn_forced", player: 5, reason: "Slow", limit: "turnMinutes" },
 			{ event: "metrics_failed", turn: 1, reason: "no log file" },
-			ended(1, 5),
 			ended(1),
 			action(true),
 			{ event: "turn_forced", player: 3, reason: "Busy", limit: "actionsPerTurn" },

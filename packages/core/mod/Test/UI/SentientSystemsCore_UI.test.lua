@@ -174,7 +174,7 @@ describe("the turn event", function()
 		Helpers.Fire(env.Events, "PlayerTurnActivated", 0, false)
 
 		assert.same({ 0 }, forgot)
-		assert.same({ "[SENTIENTSYSTEMS] AGENT_TURN 0 12 again" }, env.printed)
+		assert.same({ "[SENTIENTSYSTEMS] AGENT_TURN 0 12 again 1" }, env.printed)
 	end)
 
 	-- A run started again in the same turn must be able to end it.
@@ -194,6 +194,49 @@ describe("the turn event", function()
 
 		assert.same({ "forget" }, calls)
 		assert.same({}, env.printed)
+	end)
+
+	it("counts each time the turn starts again, and the resync names the same start", function()
+		SetPlayers({ [0] = Player(0, true, true) })
+
+		Helpers.Fire(env.Events, "PlayerTurnActivated", 0, true)
+		env.SentientSystems_Resync()
+		Helpers.Fire(env.Events, "PlayerTurnActivated", 0, false)
+		env.SentientSystems_Resync()
+		Helpers.Fire(env.Events, "PlayerTurnActivated", 0, false)
+		env.SentientSystems_Resync()
+
+		assert.same({
+			"[SENTIENTSYSTEMS] AGENT_TURN 0 12",
+			"[SENTIENTSYSTEMS] AGENT_TURN 0 12",
+			"[SENTIENTSYSTEMS] AGENT_TURN 0 12 again 1",
+			"[SENTIENTSYSTEMS] AGENT_TURN 0 12 again 1",
+			"[SENTIENTSYSTEMS] AGENT_TURN 0 12 again 2",
+			"[SENTIENTSYSTEMS] AGENT_TURN 0 12 again 2",
+		}, env.printed)
+	end)
+
+	it("counts each player's turn, and each game turn, on its own", function()
+		local turn = 12
+
+		env.Game.GetCurrentGameTurn = function()
+			return turn
+		end
+		SetAgents({ 0, 1 })
+		SetPlayers({ [0] = Player(0, true, true), [1] = Player(1, true, true) })
+
+		Helpers.Fire(env.Events, "PlayerTurnActivated", 0, false)
+		env.SentientSystems_Resync()
+		turn = 13
+		env.SentientSystems_Resync()
+
+		assert.same({
+			"[SENTIENTSYSTEMS] AGENT_TURN 0 12 again 1",
+			"[SENTIENTSYSTEMS] AGENT_TURN 0 12 again 1",
+			"[SENTIENTSYSTEMS] AGENT_TURN 1 12",
+			"[SENTIENTSYSTEMS] AGENT_TURN 0 13",
+			"[SENTIENTSYSTEMS] AGENT_TURN 1 13",
+		}, env.printed)
 	end)
 
 	it("prints nothing for an AI player's turn", function()
@@ -351,7 +394,7 @@ describe("an agent that is done", function()
 
 		Helpers.Fire(env.Events, "PlayerTurnActivated", 2, false)
 
-		assert.same({ "[SENTIENTSYSTEMS] AGENT_TURN 2 12 again" }, env.printed)
+		assert.same({ "[SENTIENTSYSTEMS] AGENT_TURN 2 12 again 1" }, env.printed)
 		assert.same({ "cancel 2", "forget 2" }, calls)
 	end)
 

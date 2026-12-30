@@ -95,13 +95,38 @@ local function IsDoneAgentID(playerID)
 	return IsAgentID(playerID) and SentientSystems_IsAgentDone(playerID)
 end
 
-local function PrintAgentTurn(playerID, ...)
+-- By player ID, how often its last turn to start again has done so.
+local restarts = {}
+
+local function GetRestartCount(playerID)
+	local restart = restarts[playerID]
+
+	return restart ~= nil and restart.turn == Game.GetCurrentGameTurn() and restart.count or 0
+end
+
+local function CountRestart(playerID)
+	restarts[playerID] = { turn = Game.GetCurrentGameTurn(), count = GetRestartCount(playerID) + 1 }
+end
+
+-- The count tells one start of a turn from the next, on a resync too.
+local function PrintAgentTurn(playerID)
+	local count = GetRestartCount(playerID)
+
 	PrintOptionsOff()
-	SentientSystems_Print("AGENT_TURN", playerID, Game.GetCurrentGameTurn(), ...)
+
+	if count > 0 then
+		SentientSystems_Print("AGENT_TURN", playerID, Game.GetCurrentGameTurn(), "again", count)
+	else
+		SentientSystems_Print("AGENT_TURN", playerID, Game.GetCurrentGameTurn())
+	end
 end
 
 -- isFirstTime is false when the game cancels the end of the turn.
 local function OnPlayerTurnActivated(playerID, isFirstTime)
+	if isFirstTime == false then
+		CountRestart(playerID)
+	end
+
 	-- A move that stops short would cancel the next end of the turn too.
 	if IsAgentID(playerID) then
 		SentientSystems_CancelDeadMoves(playerID)
@@ -117,11 +142,7 @@ local function OnPlayerTurnActivated(playerID, isFirstTime)
 	end
 
 	if IsAgentID(playerID) then
-		if isFirstTime == false then
-			PrintAgentTurn(playerID, "again")
-		else
-			PrintAgentTurn(playerID)
-		end
+		PrintAgentTurn(playerID)
 	end
 end
 

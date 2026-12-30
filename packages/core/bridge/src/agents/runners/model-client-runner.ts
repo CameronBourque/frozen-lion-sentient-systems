@@ -42,7 +42,7 @@ async function converse(run: TurnRun, target: ModelTarget, messages: ModelMessag
 			return { failed: result.error, stopRun: result.kind === RUN_FAILURE };
 		}
 
-		logModelCall(run.context.logger, run.context.model, result.reply.usage);
+		logModelCall(run.context.logger, run.context.model, result.reply.usage, agent.playerID);
 
 		const spent = spendCall(run, result.reply.usage);
 

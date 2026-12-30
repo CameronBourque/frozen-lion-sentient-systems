@@ -93,7 +93,7 @@ describe("the player tools", () => {
 	});
 });
 
-test("each read logs its tool, arguments, result, and bytes at the decisions level", async () => {
+test("each read logs its player, tool, arguments, result, and bytes at the decisions level", async () => {
 	vi.spyOn(console, "log").mockImplementation(() => {});
 
 	const logger = new Logger("decisions", "");
@@ -107,8 +107,8 @@ test("each read logs its tool, arguments, result, and bytes at the decisions lev
 	await call(mcp, "get_tech_tree");
 
 	expect(logged.mock.calls).toEqual([
-		["read", `get_choices: ${Buffer.byteLength(choices.text)} bytes`, { tool: "get_choices", args: { cityID: 65536 }, ok: false, bytes: Buffer.byteLength(choices.text) }],
-		["read", `get_tech_tree: ${JSON.stringify(TREE).length} bytes`, { tool: "get_tech_tree", args: {}, ok: true, bytes: JSON.stringify(TREE).length }],
+		["read", `get_choices: ${Buffer.byteLength(choices.text)} bytes`, { player: 3, tool: "get_choices", args: { cityID: 65536 }, ok: false, bytes: Buffer.byteLength(choices.text) }],
+		["read", `get_tech_tree: ${JSON.stringify(TREE).length} bytes`, { player: 3, tool: "get_tech_tree", args: {}, ok: true, bytes: JSON.stringify(TREE).length }],
 	]);
 });
 
@@ -146,6 +146,19 @@ describe("the Civilopedia tools", () => {
 		expect((await call(mcp, "read_civilopedia", { pageID: "INTRO", sectionID: "UNITS" })).text).toBe(JSON.stringify(PAGE));
 		expect((await call(mcp, "read_civilopedia", { sectionID: "UNITS" })).text).toBe(JSON.stringify(SECTION));
 		expect((await call(mcp, "read_civilopedia")).text).toBe(JSON.stringify(SECTIONS));
+	});
+
+	test("a page opens with or without a player, and the log names the player there is", async () => {
+		vi.spyOn(console, "log").mockImplementation(() => {});
+
+		const logger = new Logger("decisions", "");
+		const logged = vi.spyOn(logger, "decision");
+		const page = { text: JSON.stringify(PAGE), isError: false };
+
+		expect(await call(await connect(PLAYER_3, client, logger), "read_civilopedia", { pageID: "UNIT_SETTLER" })).toEqual(page);
+		expect(await call(await connect(() => Promise.resolve({ ok: false, error: "No agent has a turn" }), client, logger), "read_civilopedia", { pageID: "UNIT_SETTLER" })).toEqual(page);
+		expect(logged.mock.calls[0][2]).toHaveProperty("player", 3);
+		expect(logged.mock.calls[1][2]).not.toHaveProperty("player");
 	});
 
 	test("a missing argument is an error result", async () => {

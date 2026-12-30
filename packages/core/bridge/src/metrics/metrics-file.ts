@@ -19,7 +19,7 @@ export interface GameEnding {
 
 export const METRICS_LINE = z.object({
 	turn: z.number(),
-	point: METRICS_POINT.describe("start at the start of the agent's turn, and final when the bridge stops."),
+	point: METRICS_POINT.describe("start when the first agent starts the game turn, and final when the bridge stops."),
 	time: z.string().describe("When the lines were written, in ISO 8601 form. Every line of one write has the same time."),
 	...PLAYER_METRICS.shape,
 	ending: z.object({
