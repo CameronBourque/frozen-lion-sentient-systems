@@ -30,9 +30,9 @@ The console prints the local time and `msg`, with `warning: ` or `error: ` in fr
 - **Home folder.** Before it writes a record, the logger replaces the user's home folder with `~` in `msg` and in every string field, such as `~\OneDrive\Documents\sentient-systems.yaml`. The match ignores case, and it only matches a whole folder name.
 - **Log files.** The logger writes each record as one JSON line to `logs/<date>-<time>.log` in the config file's folder, such as `logs/2026-10-23-181911.log`, named by local time. The first file opens when the config file loads, so it holds the startup lines.
 
-  Each load starts a new file on the `LOAD_READY` line of the [load signal](../mod/lines.md#load-signal), so a game's file begins at its loading screen. A reconnect doesn't start a file. The core mod prints `CORE_LOADED` early in a load, before `LOAD_READY`, so that record ends the old game's file.
+  Each load starts a new file on the `LOAD_READY` line of the [load signal](../mod/lines/load-and-end.md#load-signal), so a game's file begins at its loading screen. A reconnect doesn't start a file. The core mod prints `CORE_LOADED` early in a load, before `LOAD_READY`, so that record ends the old game's file.
 
-  An exit to the main menu starts a new file on the [exit line](../mod/lines.md#exit-line), `GAME_EXIT`, so the game's file ends there, and the main menu's lines go to a file of their own until the next load.
+  An exit to the main menu starts a new file on the [exit line](../mod/lines/load-and-end.md#exit-line), `GAME_EXIT`, so the game's file ends there, and the main menu's lines go to a file of their own until the next load.
 
   `readLine` in `src/events.ts` calls `chooseLogFile` before it logs a line, so the line that starts a new file is the first record in it. It calls `onEvent` after, so what the bridge does about a line, such as stopping a run on `GAME_EXIT`, is logged after the line.
 

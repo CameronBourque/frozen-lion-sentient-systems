@@ -4,9 +4,9 @@ How an agent's turn handles a game load: the cancel and the reset when the load 
 
 ## Cancel and reset
 
-A `GAME_READY` line from the [load signal](../core/mod/lines.md#load-signal) cancels each running turn through its abort signal. The turn logs `turn_cancelled`, not `turn_stopped`, because the game it played is gone.
+A `GAME_READY` line from the [load signal](../core/mod/lines/load-and-end.md#load-signal) cancels each running turn through its abort signal. The turn logs `turn_cancelled`, not `turn_stopped`, because the game it played is gone.
 
-A `GAME_EXIT` line from the [exit line](../core/mod/lines.md#exit-line) cancels each running turn the same way. A stop after the exit writes no final metrics, because no game is left to read them from.
+A `GAME_EXIT` line from the [exit line](../core/mod/lines/load-and-end.md#exit-line) cancels each running turn the same way. A stop after the exit writes no final metrics, because no game is left to read them from.
 
 A signal that comes while a cancelled turn still waits on a call waits for it to finish, so the new turn never shares the agent with the old one.
 

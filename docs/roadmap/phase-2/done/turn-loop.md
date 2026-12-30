@@ -74,7 +74,7 @@ The step also made `--mcp` skip the model picker and play no agent turns, becaus
 
 On 2026-11-27, with both options off in a running game, the bridge logged both warnings before the turn line, once on connect and once after the end of turn 1. With `--mcp`, it asked for no model and made no model calls.
 
-- The options the loop checks are in [design/agents/turn-loop/](../../../design/agents/turn-loop/README.md#game-options), and the `OPTION_OFF` line and the value the game returns in [design/core/mod/lines.md](../../../design/core/mod/lines.md#turn-events).
+- The options the loop checks are in [design/agents/turn-loop/](../../../design/agents/turn-loop/README.md#game-options), and the `OPTION_OFF` line and the value the game returns in [design/core/mod/lines/turns.md](../../../design/core/mod/lines/turns.md#turn-events).
 - The load that fired no turn event is in [findings/actions/end-turn.md](../../../findings/actions/end-turn.md#with-a-queued-move-that-stops-short).
 - `--mcp` turning the agent loop off is in [design/agents/turn-loop/](../../../design/agents/turn-loop/turn-signal.md).
 

@@ -54,7 +54,6 @@ export function turnSignal(context: SignalContext): TurnSignal {
 	// A bridge that stops at the main menu writes no final metrics.
 	let playedSinceLoad = false;
 	let ending: GameEnding | undefined;
-	const defeated = new Set<number>();
 
 	// A waiting signal belongs to the game or the run that is ending.
 	const cancelAll = (reason: CancelReason): void => {
@@ -99,16 +98,34 @@ export function turnSignal(context: SignalContext): TurnSignal {
 			if (result.ended && !mode.answer) {
 				ended += 1;
 				context.onTurnEnded?.(ended);
-			} else if ("reason" in result) {
+			} else if ("reason" in result && (result.stopRun || !signal.aborted)) {
 				// No signal would come to play it again, so the run stops.
 				context.onStopRun?.(result.reason);
 			}
 		} catch (error) {
-			// A turn that throws stops the run the same way.
+			// A turn that throws stops the run the same way, unless cancelled.
 			logger.warn("turn_failed", `Player ${playerId}'s turn failed: ${String(error)}`, { player: playerId, reason: String(error) });
-			context.onStopRun?.(String(error));
+
+			if (!signal.aborted) {
+				context.onStopRun?.(String(error));
+			}
 		} finally {
 			running.delete(playerId);
+		}
+	};
+
+	// Defeats: docs/design/agents/turn-loop/turn-signal.md#a-defeated-agent
+	const endAgent = async (playerId: number): Promise<void> => {
+		const turn = running.get(playerId);
+
+		waiting.delete(playerId);
+		// A stop before the turn ends closes its screens instead.
+		signalled.add(playerId);
+		turn?.controller.abort("defeat");
+		await turn?.done;
+
+		if (!stopped && signalled.delete(playerId)) {
+			await closeSessions(context.client, logger, playerId, "The agent was defeated");
 		}
 	};
 
@@ -140,7 +157,6 @@ export function turnSignal(context: SignalContext): TurnSignal {
 			playedSinceLoad = false;
 			signalled.clear();
 			ending = undefined;
-			defeated.clear();
 			cancelAll("load");
 
 			return;
@@ -154,13 +170,15 @@ export function turnSignal(context: SignalContext): TurnSignal {
 			return;
 		}
 
-		// With no agent left, no turn would ever come.
 		if (event.type === "agent_defeated") {
-			defeated.add(event.playerId);
+			await endAgent(event.playerId);
 
-			if ([...agents.keys()].every((playerId) => defeated.has(playerId))) {
-				context.onGameOver?.("Every agent was defeated");
-			}
+			return;
+		}
+
+		// With no agent left, no turn would ever come.
+		if (event.type === "no_agents_left") {
+			context.onGameOver?.("Every agent was defeated");
 
 			return;
 		}

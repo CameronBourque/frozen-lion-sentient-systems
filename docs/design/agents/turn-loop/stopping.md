@@ -30,12 +30,14 @@ The bridge stops a run in these ways:
   A [plan's usage limit](../../core/run-modes/subscription-token.md) stops the run the same way, because every later call fails until the plan resets.
 - **A stopped turn.** Any turn that stops without an end turn, or throws, stops the run too, such as a failed model call or a state that can't be read.
 
-  The game waits on the agent, so no turn signal would come to play the turn again, and the run would never end. A cancelled or skipped turn doesn't stop it.
+  The game waits on the agent, so no turn signal would come to play the turn again, and the run would never end. A cancelled or skipped turn doesn't stop it. Neither does a turn that fails or reaches a turn limit while it is cancelled, since the cancel can cause both.
 
-- **Game over.** A [game over line](../../core/mod/lines.md#game-over-lines) stops the run as the stop key does: on `GAME_OVER`, or on `AGENT_DEFEATED` once every agent the bridge has played is defeated. The game pauses on its end screen, so no turn signal would come.
+- **Game over.** A [game over line](../../core/mod/lines/load-and-end.md#game-over-lines) stops the run as the stop key does: on `GAME_OVER`, or on `NO_AGENTS_LEFT` once every agent player in the game is defeated. No turn signal would come after either one, because the game pauses on its end screen or has no agent left to play.
 
-  The `final` [metrics lines](../../evaluation/metrics-line.md#turns-and-failures) then say who won and how. A game load forgets both, since the loaded save may come before the end.
-- **Exit line.** Without a terminal, the [exit line](../../core/mod/lines.md#exit-line) stops the run as the stop key does, and the bridge exits. Nobody is there to load another game, so no turn signal would come. The turns cancel first, so the stop writes no final metrics.
+  One agent's defeat [ends only that agent's turn](turn-signal.md#a-defeated-agent), since the run plays every agent. A run that starts after the last defeat stops at once, because the resync prints the line again.
+
+  After a `GAME_OVER`, the `final` [metrics lines](../../evaluation/metrics-line.md#turns-and-failures) say who won and how. A game load forgets it, since the loaded save may come before the end.
+- **Exit line.** Without a terminal, the [exit line](../../core/mod/lines/load-and-end.md#exit-line) stops the run as the stop key does, and the bridge exits. Nobody is there to load another game, so no turn signal would come. The turns cancel first, so the stop writes no final metrics.
 
   When the console reads keys or the window drives the bridge, the exit line only cancels the turns, as a [game load](../game-load.md) does, and the run plays on in the next game loaded.
 
@@ -71,6 +73,7 @@ The [turn clock](failure-handling.md) stands still too, so the time in a pause n
 | --- | --- |
 | A pause holds the run at its next step, and lets a model call in progress finish | An aborted call still costs its tokens, and the agent would make it again after the resume. The step after it waits, so a pause spends at most the call in progress |
 | A pause stops the turn clock | A turn paused while the user sets limits would reach `turnMinutes` and end with force, and the evaluator would count a `turn_forced` that the model never caused |
+| The core mod says when no agent is left, and the bridge keeps no list of defeated agents | The bridge knows only the agents that have played in this run, so it would stop while one that has yet to play still lives |
 | A game over stops the run | The game pauses on its end screen, so the bridge would wait for a turn that never comes. A game's end is a valid end to a test playthrough, and the final metrics record it |
 | The exit line stops the run only without a terminal | With no terminal, nobody loads another game, so a run with no turn count would wait forever. A person at the console or the window may load another game, and the run plays on there |
 | The stop key aborts the model call and sends no end turn | Stopping costs nothing more, and the turn resumes from the state when the next run starts |

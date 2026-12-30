@@ -81,6 +81,7 @@ const CANCEL_TEXT = {
 	load: "a game loaded",
 	exit: "the player exited to the main menu",
 	stop: "the bridge is stopping",
+	defeat: "the agent was defeated",
 };
 
 export type CancelReason = keyof typeof CANCEL_TEXT;
@@ -254,13 +255,20 @@ async function finishTurn(agent: Agent, context: LoopContext, end: TurnEnd, sign
 		return stopRun(logger, agent, LIMIT_TEXT[end.sessionLimit](context.limits()), { limit: end.sessionLimit });
 	}
 
-	if ("failed" in end) {
-		return end.stopRun ? stopRun(logger, agent, end.failed) : stopTurn(logger, agent, end.failed);
+	if ("failed" in end && end.stopRun) {
+		return stopRun(logger, agent, end.failed);
 	}
 
-	const limit = "limit" in end ? end.limit : signal.reason === TIME_LIMIT ? TIME_LIMIT : undefined;
+	// Before the failures and limits, which a cancel can cause.
+	if (signal.aborted && signal.reason !== TIME_LIMIT) {
+		return cancelTurn(logger, agent, signal);
+	}
 
-	return limit === undefined ? cancelTurn(logger, agent, signal) : await atLimit(limit);
+	if ("failed" in end) {
+		return stopTurn(logger, agent, end.failed);
+	}
+
+	return await atLimit("limit" in end ? end.limit : TIME_LIMIT);
 }
 
 async function reachLimit(agent: Agent, context: LoopContext, limit: LoopLimit): Promise<TurnResult> {
@@ -291,10 +299,14 @@ async function reachLimit(agent: Agent, context: LoopContext, limit: LoopLimit):
 
 type StopFields = Omit<LogEventFields<"turn_stopped">, "player" | "reason">;
 
-function cancelTurn(logger: Logger, agent: Agent, signal: AbortSignal): TurnResult {
-	const reason: CancelReason = signal.reason === "stop" ? "stop" : signal.reason === "exit" ? "exit" : "load";
+function isCancelReason(reason: unknown): reason is CancelReason {
+	return typeof reason === "string" && Object.hasOwn(CANCEL_TEXT, reason);
+}
 
-	logger.info("turn_cancelled", `Player ${agent.playerID}'s turn was cancelled, because ${CANCEL_TEXT[reason]}`, { player: agent.playerID });
+function cancelTurn(logger: Logger, agent: Agent, signal: AbortSignal): TurnResult {
+	const why = isCancelReason(signal.reason) ? CANCEL_TEXT[signal.reason] : CANCEL_TEXT.load;
+
+	logger.info("turn_cancelled", `Player ${agent.playerID}'s turn was cancelled, because ${why}`, { player: agent.playerID });
 
 	return { ended: false, cancelled: true };
 }

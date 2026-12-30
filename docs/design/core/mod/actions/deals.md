@@ -34,7 +34,7 @@ On the bridge, the `respond_to_session` spec in `src/actions/diplomacy.ts` decla
 
 It closes nothing, and returns an empty list, in two cases:
 
-- **The player has a turn to play.** It can answer in that turn. `SentientSystems_HasTurnToPlay` checks this, as it does for the [session signal](../lines.md#session-signal).
+- **The player has a turn to play.** It can answer in that turn. `SentientSystems_HasTurnToPlay` checks this, as it does for the [session signal](../lines/turns.md#session-signal).
 - **The player isn't the local player.** Only the local player's sessions can be read.
 
 It is no tool of the agent's. The bridge calls it for a screen that [gets no answer](../../../agents/turn-loop/answer-turns.md#with-no-answer).

@@ -1,4 +1,4 @@
--- Shared helpers and tagged lines: docs/design/core/mod/lines.md
+-- Shared helpers and tagged lines: docs/design/core/mod/lines/README.md
 
 SENTIENTSYSTEMS_TAG = "[SENTIENTSYSTEMS]"
 

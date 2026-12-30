@@ -1,4 +1,4 @@
-// Line format: docs/design/core/mod/lines.md
+// Line format: docs/design/core/mod/lines/README.md
 
 import type { LogFields, Logger } from "./log.js";
 import type { LogLevel } from "./log-levels.js";
@@ -16,6 +16,7 @@ export type CoreEvent =
 	| { type: "game_exit"; turn: number }
 	| { type: "game_over"; turn: number; victory: string; winners: number[] }
 	| { type: "agent_defeated"; playerId: number; turn: number; defeat: string }
+	| { type: "no_agents_left"; turn: number }
 	| { type: "option_off"; option: string }
 	| { type: "action_done"; token: number }
 	| { type: "error"; handler: string; message: string; traceback?: string };
@@ -156,6 +157,13 @@ const KINDS: Kind[] = [
 			: `AGENT_DEFEATED needs a player ID, the turn, and the defeat, and got "${args.join(" ")}"`,
 	},
 	{
+		name: "NO_AGENTS_LEFT",
+		example: "[SENTIENTSYSTEMS] NO_AGENTS_LEFT 40",
+		parse: (args) => args.length === 1 && TURN.test(args[0])
+			? { type: "no_agents_left", turn: Number(args[0]) }
+			: `NO_AGENTS_LEFT needs one turn, and got "${args.join(" ")}"`,
+	},
+	{
 		name: "OPTION_OFF",
 		example: "[SENTIENTSYSTEMS] OPTION_OFF QuickCombat",
 		parse: (args) => args.length === 1 && OPTION.test(args[0])
@@ -234,6 +242,8 @@ function describeEvent(event: CoreEvent): EventLog {
 				msg: `Player ${event.playerId} was defeated on turn ${event.turn} with ${event.defeat}`,
 				fields: { player: event.playerId, turn: event.turn, defeat: event.defeat },
 			};
+		case "no_agents_left":
+			return { level: "info", event: "no_agents_left", msg: `No agent player is left alive on turn ${event.turn}`, fields: { turn: event.turn } };
 		case "option_off":
 			return {
 				level: "warn",

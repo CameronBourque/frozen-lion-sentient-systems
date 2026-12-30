@@ -1,4 +1,4 @@
--- UI script and its lines: docs/design/core/mod/lines.md
+-- UI script and its lines: docs/design/core/mod/lines/README.md
 
 include("SentientSystemsCore_Common")
 SentientSystems_Include("SentientSystemsCore_Game")
@@ -50,19 +50,15 @@ function shared.isSeatClaimed()
 	return isSeatClaimed
 end
 
-local function IsClaimedSeat(player)
-	return isSeatClaimed and player:GetID() == Game.GetLocalPlayer()
-end
-
 -- Every agent check uses this: docs/design/architecture/agent-players.md
-local function IsAgentPlayer(player)
+local function GetAgentIDs()
 	local agentPlayers = ExposedMembers.SentientSystems.agentPlayers
 
-	if agentPlayers == nil then
-		return IsClaimedSeat(player)
-	end
+	return agentPlayers or (isSeatClaimed and { Game.GetLocalPlayer() }) or {}
+end
 
-	for _, playerID in ipairs(agentPlayers) do
+local function IsAgentPlayer(player)
+	for _, playerID in ipairs(GetAgentIDs()) do
 		if playerID == player:GetID() then
 			return true
 		end
@@ -98,7 +94,7 @@ local function PrintOptionsOff()
 	end
 end
 
--- Agents that are done: docs/design/core/mod/lines.md#turn-events
+-- Agents that are done: docs/design/core/mod/lines/turns.md#turn-events
 local function IsDoneAgentID(playerID)
 	return IsAgentID(playerID) and SentientSystems_IsAgentDone(playerID)
 end
@@ -149,7 +145,7 @@ local function OnPlayerTurnActivated(playerID, isFirstTime)
 		SentientSystems_ForgetEndTurn(playerID)
 	end
 
-	if IsAgentID(playerID) then
+	if IsAgentID(playerID) and Players[playerID]:IsAlive() then
 		PrintAgentTurn(playerID)
 	end
 end
@@ -164,11 +160,11 @@ end
 
 Events.UnitMoveComplete.Add(SentientSystems_CatchErrors("OnUnitMoveComplete", OnUnitMoveComplete))
 
--- When a session needs its line: docs/design/core/mod/lines.md#session-signal
+-- Session lines: docs/design/core/mod/lines/turns.md#session-signal
 local function IsAgentSeatedAfterTurn(player)
 	local playerID = player:GetID()
 
-	return IsAgentPlayer(player) and playerID == Game.GetLocalPlayer() and not SentientSystems_HasTurnToPlay(playerID)
+	return IsAgentPlayer(player) and player:IsAlive() and playerID == Game.GetLocalPlayer() and not SentientSystems_HasTurnToPlay(playerID)
 end
 
 -- Keeps a person's statements too: docs/design/core/mod/state.md
@@ -202,7 +198,7 @@ local function PrintOpenSession(playerID)
 	end
 end
 
--- Your screen can still be open: docs/design/core/mod/lines.md#session-signal
+-- Session lines: docs/design/core/mod/lines/turns.md#session-signal
 Events.LocalPlayerChanged.Add(SentientSystems_CatchErrors("PrintOpenSession", PrintOpenSession))
 
 -- The local player is the only player popups open for.
@@ -278,6 +274,27 @@ function SentientSystems_SetSeatClaim(isClaimed)
 	end
 end
 
+-- A game with no agent player at all prints nothing.
+local function PrintNoAgentsLeft(defeatedID)
+	local hasAgent = false
+
+	for _, playerID in ipairs(GetAgentIDs()) do
+		local player = Players[playerID]
+
+		if player ~= nil then
+			if playerID ~= defeatedID and player:IsAlive() then
+				return
+			end
+
+			hasAgent = true
+		end
+	end
+
+	if hasAgent then
+		SentientSystems_Print("NO_AGENTS_LEFT", Game.GetCurrentGameTurn())
+	end
+end
+
 -- After a load the turn event may not fire, so resync.
 function SentientSystems_Resync()
 	for _, player in ipairs(PlayerManager.GetAlive()) do
@@ -287,6 +304,8 @@ function SentientSystems_Resync()
 			PrintOpenSession(player:GetID())
 		end
 	end
+
+	PrintNoAgentsLeft()
 end
 
 -- The tuner doesn't run commands until the click.
@@ -347,6 +366,7 @@ local function OnPlayerDefeat(playerID, defeat)
 		local defeatType = row and row.DefeatType or "DEFEAT_DEFAULT"
 
 		SentientSystems_Print("AGENT_DEFEATED", playerID, Game.GetCurrentGameTurn(), defeatType)
+		PrintNoAgentsLeft(playerID)
 	end
 end
 

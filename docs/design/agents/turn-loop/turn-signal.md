@@ -6,7 +6,7 @@ How the bridge starts each agent's turn from the core mod's signal. Part of the 
 
 The first signal for a player builds its agent: the system prompt, an in-process MCP server whose tools act for that player, and the player's memory folder. Later turns reuse it. Each turn starts with a read of the agent's [name](../../core/mod/game.md#name), which its [records](../../core/bridge/logs.md) hold.
 
-One turn runs at a time for each agent. A signal on a [start of a turn](../../core/mod/lines.md#turn-events) the agent already ended logs `turn_skipped`, as [one turn](README.md#one-turn) says.
+One turn runs at a time for each agent. A signal on a [start of a turn](../../core/mod/lines/turns.md#turn-events) the agent already ended logs `turn_skipped`, as [one turn](README.md#one-turn) says.
 
 The game turn and the `again` count name one start of a turn. A resync names the same start as the event did, so the bridge plays a start whose signal was lost while it was disconnected, and skips one that it already played.
 
@@ -15,6 +15,18 @@ The game turn and the `again` count name one start of a turn. A resync names the
 A signal that comes while the agent's turn still runs plays once that turn ends. A turn signal logs `turn_waiting` with its game turn, and a [session signal](answer-turns.md#the-signal) logs `session_waiting`.
 
 The signals play in the order they came. Only the newest of each kind waits, since one answer turn answers every open screen. One that the turn before it already ended or answered plays nothing.
+
+## A defeated agent
+
+One run plays every agent, so a defeated agent stops playing and the run stays on for the others. On [`AGENT_DEFEATED`](../../core/mod/lines/load-and-end.md#game-over-lines), the bridge ends that agent's part:
+
+1. It cancels the agent's turn and the model call in progress, and logs `turn_cancelled`. It sends no end turn.
+2. It drops the signals that wait for the agent.
+3. It [closes the leader screens](answer-turns.md#with-no-answer) that are open with the agent.
+
+Nothing goes to its model after that, because the core mod prints no turn or session line for a defeated agent. A load of a save from before the defeat brings the agent back, and its next line starts its turn.
+
+The run ends once [no agent is left](stopping.md).
 
 ## Agents and games
 
@@ -38,4 +50,5 @@ An agent beside you gets no signal for a turn that it is [done](../../architectu
 | --- | --- |
 | A signal while the turn runs waits for it, not skipped | The game can start the next turn, or open a screen at the agent's switch, before the last turn's end returns. A skipped signal never comes again, so the game waits forever |
 | The turn line counts the times a turn started again, on the event and the resync alike | A session or a cancelled end keeps the turn number. Without the count, a resync's line looks like the turn the agent already ended, or like one more start of a turn it is still playing |
+| A defeated agent leaves no mark in the bridge | The core mod names only living agents, so nothing would read the mark, and a load of an earlier save would have to clear it |
 | The bridge plays every player that `AGENT_TURN` names, with no list of agents in the config | The core mod decides which players are agents, and agent slots save with the game, as [settings.md](../../core/bridge/settings.md) says. A computer slot agent needs no bridge change |
