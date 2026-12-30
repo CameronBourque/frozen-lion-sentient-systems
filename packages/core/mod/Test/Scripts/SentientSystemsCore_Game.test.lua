@@ -42,6 +42,8 @@ describe("the player to act for with a player list", function()
 	local dead
 	local done
 	local agents
+	local seat
+	local statement
 
 	-- Player 0 is you, at the screen.
 	local function PlayerNow()
@@ -51,7 +53,7 @@ describe("the player to act for with a player list", function()
 				return 40
 			end,
 			GetLocalPlayer = function()
-				return 0
+				return seat
 			end,
 		}
 		env.Players = {}
@@ -82,6 +84,7 @@ describe("the player to act for with a player list", function()
 			},
 		}
 		Game.run(env, "Scripts/SentientSystemsCore_Game.lua")
+		env.SentientSystems_OpenStatements = { [7] = statement }
 
 		return env.SentientSystems_GetGame()
 	end
@@ -91,6 +94,8 @@ describe("the player to act for with a player list", function()
 		dead = {}
 		done = {}
 		agents = { 1, 2 }
+		seat = 0
+		statement = nil
 	end)
 
 	it("is the first agent, never you", function()
@@ -114,6 +119,22 @@ describe("the player to act for with a player list", function()
 
 	it("is no one while your turn goes on after every agent is done", function()
 		done = { true, true }
+
+		assert.equal("{\"turn\":40}", PlayerNow())
+	end)
+
+	it("is the agent at its switch while a session waits for its answer", function()
+		done = { true, true }
+		seat = 2
+		assert.equal("{\"turn\":40}", PlayerNow())
+
+		statement = { from = 0, to = 2 }
+		assert.equal("{\"name\":\"Agent 2\",\"player\":2,\"turn\":40}", PlayerNow())
+	end)
+
+	it("is no one while a session is open with an agent beside the seat", function()
+		done = { true, true }
+		statement = { from = 0, to = 2 }
 
 		assert.equal("{\"turn\":40}", PlayerNow())
 	end)
