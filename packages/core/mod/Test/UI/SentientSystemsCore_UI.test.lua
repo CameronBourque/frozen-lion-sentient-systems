@@ -558,6 +558,20 @@ describe("the diplomacy statement event", function()
 			assert.same({}, env.printed)
 		end)
 
+		it("prints AGENT_SESSION for your open screen once the agent takes the seat, and none for you", function()
+			env.SentientSystems_OpenStatements[7] = { from = 4, to = 1 }
+			SetAgents({ 1 })
+			SetDoneAgent(1)
+			SetPlayers({ [0] = Player(0, true, false), [1] = Player(1, true, true) })
+
+			Helpers.Fire(env.Events, "LocalPlayerChanged", 0)
+			assert.same({}, env.printed)
+
+			SetSeat(1)
+			Helpers.Fire(env.Events, "LocalPlayerChanged", 1)
+			assert.same({ "[SENTIENTSYSTEMS] AGENT_SESSION 1" }, env.printed)
+		end)
+
 		it("prints AGENT_SESSION at the switch of an agent that is done, though its turn is active", function()
 			SetPlayers({ [0] = Player(0, true, true) })
 			SetDoneAgent(0)
@@ -872,6 +886,16 @@ describe("SentientSystems_SetSeatClaim", function()
 		calls = {}
 		env.SentientSystems_SetSeatClaim(false)
 		assert.same({ { "on" } }, calls)
+	end)
+
+	it("tells the agent players mod of the claim, and shares the sessions with it", function()
+		local shared = env.ExposedMembers.SentientSystems
+
+		assert.is_false(shared.isSeatClaimed())
+		env.SentientSystems_SetSeatClaim(true)
+		assert.is_true(shared.isSeatClaimed())
+		assert.equal(env.SentientSystems_FindSessionFromOther, shared.findSessionFromOther)
+		assert.equal(env.SentientSystems_CloseSessions, shared.closeSessions)
 	end)
 
 	it("leaves the tech popups as they are when there was no claim to clear", function()

@@ -39,6 +39,14 @@ The agent's turn is still active at its switch, though the agent is [done](../..
 
 Your deal to an agent that is done fires `DiplomacyStatement` twice: once as you send it, and once as it opens at the agent's switch. Only the second one is the agent's to answer.
 
+### Your session still open at the switch
+
+A deal sent from Lua leaves your session with the agent open, where the leader screen closes it.
+
+- **It stops the switch.** With your session still open, no `DiplomacyStatement` fires at the switch to the agent, so nothing tells the bridge of it.
+- **The agent can answer it there.** `SentientSystems_RespondToDeal` enacted the deal, the session closed, and the round went on.
+- **Closed before the switch, the deal still waits.** After you call `CloseSession` for your own session, the notification stays in the agent's list and opens as usual.
+
 ### Your leader screen beside an agent
 
 - **The overview opens no session.** With your leader screen on player 1's overview, player 1's state and actions were as usual.

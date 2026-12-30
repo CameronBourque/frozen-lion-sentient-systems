@@ -36,11 +36,19 @@ function SentientSystems_GetVersion()
 	return version
 end
 
--- The gameplay script made the table: docs/design/architecture.md#player-list
-ExposedMembers.SentientSystems.sendHeldRequest = SentientSystems_SendHeldRequest
-
 -- Off on each load: docs/design/architecture.md#seat-claim
 local isSeatClaimed = false
+
+-- The gameplay script made the table: docs/design/architecture.md#player-list
+local shared = ExposedMembers.SentientSystems
+
+shared.sendHeldRequest = SentientSystems_SendHeldRequest
+shared.findSessionFromOther = SentientSystems_FindSessionFromOther
+shared.closeSessions = SentientSystems_CloseSessions
+
+function shared.isSeatClaimed()
+	return isSeatClaimed
+end
 
 local function IsClaimedSeat(player)
 	return isSeatClaimed and player:GetID() == Game.GetLocalPlayer()
@@ -188,6 +196,15 @@ end
 Events.DiplomacyStatement.Add(SentientSystems_CatchErrors("OnDiplomacyStatement", OnDiplomacyStatement))
 Events.DiplomacySessionClosed.Add(SentientSystems_CatchErrors("OnDiplomacySessionClosed", SentientSystems_ForgetSession))
 
+local function PrintOpenSession(playerID)
+	if IsAgentID(playerID) and IsAgentSeatedAfterTurn(Players[playerID]) and SentientSystems_HasOpenStatement(playerID) then
+		SentientSystems_Print("AGENT_SESSION", playerID)
+	end
+end
+
+-- Your screen can still be open: docs/design/core/mod/lines.md#session-signal
+Events.LocalPlayerChanged.Add(SentientSystems_CatchErrors("PrintOpenSession", PrintOpenSession))
+
 -- The local player is the only player popups open for.
 local function IsLocalAgent()
 	return IsAgentID(Game.GetLocalPlayer())
@@ -266,8 +283,8 @@ function SentientSystems_Resync()
 	for _, player in ipairs(PlayerManager.GetAlive()) do
 		if IsAgentPlayer(player) and SentientSystems_HasTurnToPlay(player:GetID()) then
 			PrintAgentTurn(player:GetID())
-		elseif IsAgentSeatedAfterTurn(player) and SentientSystems_HasOpenStatement(player:GetID()) then
-			SentientSystems_Print("AGENT_SESSION", player:GetID())
+		else
+			PrintOpenSession(player:GetID())
 		end
 	end
 end
