@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.103.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.102.0...core-v0.103.0) (2026-12-30)
+
+
+### Features
+
+* **core:** let agents choose the kind of war ([bcb2ed4](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/bcb2ed4aaaf386ab7a62c09c5f7a1c3fb8abd681))
+* **core:** let agents denounce a player ([bcb2ed4](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/bcb2ed4aaaf386ab7a62c09c5f7a1c3fb8abd681))
+* **core:** report a held request that failed ([bcb2ed4](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/bcb2ed4aaaf386ab7a62c09c5f7a1c3fb8abd681))
+* **core:** show the wars an agent can declare ([bcb2ed4](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/bcb2ed4aaaf386ab7a62c09c5f7a1c3fb8abd681))
+
 ## [0.102.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.101.1...core-v0.102.0) (2026-12-30)
 
 
