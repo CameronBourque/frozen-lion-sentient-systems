@@ -1,20 +1,34 @@
 local FakeGame = require("FakeGame")
 local Game = require("Game")
 
--- Returns the game JSON of a world, with what the agent players mod shares.
-local function GameOf(world, shared)
+-- Returns the game JSON of a world, for one player if the call names it.
+local function GameOf(world, playerID)
 	local env = Game.new()
 
 	FakeGame.Install(env, world)
-	env.ExposedMembers.SentientSystems = shared or {}
+	env.ExposedMembers.SentientSystems = {}
 	Game.run(env, "Scripts/SentientSystemsCore_Game.lua")
 
-	return env.SentientSystems_GetGame()
+	return env.SentientSystems_GetGame(playerID)
 end
 
 describe("SentientSystems_GetGame", function()
 	it("gives the turn and the local player with no player list", function()
-		assert.equal("{\"player\":2,\"turn\":40}", GameOf({ turn = 40, localPlayer = 2 }))
+		local world = { turn = 40, localPlayer = 2, players = { [2] = { nickName = "Ada" } } }
+
+		assert.equal("{\"name\":\"Ada\",\"player\":2,\"turn\":40}", GameOf(world))
+	end)
+
+	it("gives the player that the call names", function()
+		local world = { turn = 40, localPlayer = 2, players = { [2] = {}, [3] = { nickName = "Ada" } } }
+
+		assert.equal("{\"name\":\"Ada\",\"player\":3,\"turn\":40}", GameOf(world, 3))
+	end)
+
+	it("gives the leader's name for a player that has no name", function()
+		local world = { turn = 40, localPlayer = 2, players = { [2] = {} }, text = { LOC_LEADER_2_NAME = "Dido" } }
+
+		assert.equal("{\"name\":\"Dido\",\"player\":2,\"turn\":40}", GameOf(world))
 	end)
 
 	it("gives no player with no list while the game has no local player", function()
@@ -41,6 +55,7 @@ describe("the player to act for with a player list", function()
 			end,
 		}
 		env.Players = {}
+		env.PlayerConfigurations = {}
 
 		for id = 0, 2 do
 			env.Players[id] = {
@@ -49,6 +64,11 @@ describe("the player to act for with a player list", function()
 				end,
 				IsTurnActive = function()
 					return active[id] == true
+				end,
+			}
+			env.PlayerConfigurations[id] = {
+				GetNickName = function()
+					return "Agent " .. id
 				end,
 			}
 		end
@@ -74,22 +94,22 @@ describe("the player to act for with a player list", function()
 	end)
 
 	it("is the first agent, never you", function()
-		assert.equal("{\"player\":1,\"turn\":40}", PlayerNow())
+		assert.equal("{\"name\":\"Agent 1\",\"player\":1,\"turn\":40}", PlayerNow())
 	end)
 
 	it("is the next agent once the first is done, though its turn is still active", function()
 		done = { true }
 
-		assert.equal("{\"player\":2,\"turn\":40}", PlayerNow())
+		assert.equal("{\"name\":\"Agent 2\",\"player\":2,\"turn\":40}", PlayerNow())
 	end)
 
 	it("skips an agent whose turn isn't active, or who is out of the game", function()
 		active[1] = false
-		assert.equal("{\"player\":2,\"turn\":40}", PlayerNow())
+		assert.equal("{\"name\":\"Agent 2\",\"player\":2,\"turn\":40}", PlayerNow())
 
 		active[1] = true
 		dead[1] = true
-		assert.equal("{\"player\":2,\"turn\":40}", PlayerNow())
+		assert.equal("{\"name\":\"Agent 2\",\"player\":2,\"turn\":40}", PlayerNow())
 	end)
 
 	it("is no one while your turn goes on after every agent is done", function()
@@ -107,6 +127,6 @@ describe("the player to act for with a player list", function()
 	it("counts no agent as done with no done check", function()
 		done = nil
 
-		assert.equal("{\"player\":1,\"turn\":40}", PlayerNow())
+		assert.equal("{\"name\":\"Agent 1\",\"player\":1,\"turn\":40}", PlayerNow())
 	end)
 end)

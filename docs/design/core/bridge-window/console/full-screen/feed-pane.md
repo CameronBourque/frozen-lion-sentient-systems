@@ -6,7 +6,7 @@ How the full-screen console's pane shows the [feed's lists](../../page/feed/list
 
 `createFeedPane` in `src/control/console/feed-pane.ts` takes the lists the [feed](../../page/feed/lists.md#feed) holds as the full screen opens, then each record the feed adds. So the pane shows the records from the bridge's start, as the window does, and the line console prints them until then.
 
-- **Lines.** Each record is one line of the row that the [feed view](../../control/views.md#feed-view) gives it: the local time, then the kind and the text, or a warning's or an error's word and the message, as the line console prints it. A detail and a failure go under the text on lines of their own, indented.
+- **Lines.** Each record is one line of the row that the [feed view](../../control/views.md#feed-view) gives it: the local time, then the agent, the kind, and the text, or a warning's or an error's word and the message, as the line console prints it. A detail and a failure go under the text on lines of their own, indented.
 - **Colour.** A warning shows in the warning colour, and an error, a failed action, and a note that wasn't saved in the error colour.
 - **Records.** Each list keeps its records in the [feed list view](../../control/views.md#feed-list-view), as the window's lists do. A list that follows keeps the newest 500, and one scrolled up keeps every record, with the **New records** marker line before the first that came after.
 - **Numbers.** Each line's number is greater than the line's above it. New records count up, older pages count down from the oldest line, and the marker and a failed page's line take a number between, so a number names the same line as others come and go.

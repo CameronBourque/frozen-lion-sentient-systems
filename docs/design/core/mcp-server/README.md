@@ -10,9 +10,9 @@ How the bridge serves its tools over MCP: one server, reached in process by the 
 
 `createServer(context)` in `src/mcp/server.ts` builds the server with `@modelcontextprotocol/server`, the v2 MCP SDK. The server's name is `sentient-systems`, and its version is the bridge's. The context holds the [game client](../bridge/game-client.md), the player source, and the memory source.
 
-- **Player.** Every tool acts for the player that the context's `player` function returns. No tool takes a player ID, so a model can't read or act for another civ.
+- **Player.** Every tool acts for the player that the context's `player` function returns, and the tools log that player's name. No tool takes a player ID, so a model can't read or act for another civ.
 
-  Over HTTP, `currentPlayer(client)` in `src/mcp/player.ts` reads the [player to act for](../mod/game.md#player) from `SentientSystems_GetGame()` on each call, so a load of another save needs nothing more.
+  Over HTTP, `currentPlayer(client)` in `src/mcp/player.ts` reads the [player to act for](../mod/game.md#player) and its name from `SentientSystems_GetGame()` on each call, so a load of another save needs nothing more.
 
   In a game with agents beside you, one client plays each agent in turn, and never you. Once it ends an agent's turn, its next call acts for the next agent, so a memory tool called after `end_turn` writes to that agent's files.
 

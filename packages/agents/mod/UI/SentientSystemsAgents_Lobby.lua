@@ -3,17 +3,22 @@
 include("PlayerSetupLogic")
 include("PopupDialog")
 include("SentientSystemsAgents_Connection")
+include("SentientSystemsAgents_SeatNames")
 
 local HUMAN_MARK = "SENTIENT_SYSTEMS_HUMAN"
 local AGENT_MARK = "SENTIENT_SYSTEMS_AGENT"
 
 local PLAYERS = {
 	{ name = "Human", status = SlotStatus.SS_TAKEN, mark = HUMAN_MARK },
-	{ name = "Agent", status = SlotStatus.SS_TAKEN, mark = AGENT_MARK },
-	{ name = "AI", status = SlotStatus.SS_COMPUTER },
+	{ name = "Agent", status = SlotStatus.SS_TAKEN, mark = AGENT_MARK, nameHint = "Leader's name" },
+	{ name = "AI", status = SlotStatus.SS_COMPUTER, nameHint = Locale.Lookup("LOC_SLOTLABEL_COMPUTER") },
 }
 local YOUR_PLAYER = PLAYERS[1]
 local DEFAULT_PLAYER = PLAYERS[3]
+
+-- The game gives your name only when it hosts.
+local YOUR_NAME_HINT = "You"
+local LOCKED_NAME_ALPHA = 0.7
 
 -- The game stays private, and the mod sets the turn style.
 local HIDDEN_SETTINGS = { GameName = true, KickVote = true, PrivateGame = true, TurnPhaseType = true }
@@ -80,13 +85,35 @@ end
 local function SetSeatPlayer(seat, player)
 	local config = GetSeatConfig(seat)
 
+	-- A name belongs to its player, so an agent never keeps a person's.
+	if player ~= GetSeatPlayer(seat) then
+		SentientSystems_SetSeatName(config, nil)
+	end
+
 	config:SetSlotStatus(player.status)
 	config:SetValue(HUMAN_MARK, player.mark == HUMAN_MARK)
 	config:SetValue(AGENT_MARK, player.mark == AGENT_MARK)
 end
 
+-- A text box has no hint of its own, so a label under it holds one.
+local function ShowSeatName(seat, player)
+	local row = rows[seat]
+	local yours = seat == 1
+	local locked = yours or player == DEFAULT_PLAYER
+	local name = GetSeatConfig(seat):GetNickName()
+
+	row.Name:SetText(name)
+	row.Name:SetHide(locked)
+	row.NameHint:SetText(yours and YOUR_NAME_HINT or player.nameHint or "")
+	row.NameHint:SetHide(not locked and name ~= "")
+	row.NameBox:SetAlpha(locked and LOCKED_NAME_ALPHA or 1)
+end
+
 local function ShowSeatPlayer(seat)
-	rows[seat].Player:GetButton():SetText(GetSeatPlayer(seat).name)
+	local player = GetSeatPlayer(seat)
+
+	rows[seat].Player:GetButton():SetText(player.name)
+	ShowSeatName(seat, player)
 end
 
 local function AddChoices(row, seat)
@@ -107,13 +134,18 @@ end
 -- The first seat is yours, so its player can't change.
 local function AddSeat(seat)
 	local row = {}
-	local yours = seat == 1
 
 	ContextPtr:BuildInstanceForControl("Seat", row, Controls.SeatStack)
 	row.Number:SetText(seat)
-	row.You:SetHide(not yours)
-	row.Player:SetHide(yours)
+	row.Player:SetDisabled(seat == 1)
 	AddChoices(row, seat)
+	row.Name:RegisterStringChangedCallback(function()
+		row.NameHint:SetHide(row.Name:GetText() ~= "")
+	end)
+	row.Name:RegisterCommitCallback(function(name)
+		SentientSystems_SetSeatName(GetSeatConfig(seat), name)
+		GameSetup_RefreshParameters()
+	end)
 	rows[seat] = row
 end
 
@@ -121,16 +153,17 @@ local function GetSeatCount()
 	return GameConfiguration.GetParticipatingPlayerCount() - GameConfiguration.GetHiddenPlayerCount()
 end
 
-local function CountPeople()
-	local count = 0
+-- The people beside you, whose seats come after yours.
+local function GetOtherPeople()
+	local configs = {}
 
-	for seat = 1, GetSeatCount() do
+	for seat = 2, GetSeatCount() do
 		if GetSeatPlayer(seat) == YOUR_PLAYER then
-			count = count + 1
+			configs[#configs + 1] = GetSeatConfig(seat)
 		end
 	end
 
-	return count
+	return configs
 end
 
 -- Only the lobby lets the turn style through, so other games keep theirs.
@@ -144,7 +177,7 @@ end
 
 -- The game's setup scripts call it when a screen defines it.
 function GameParameters_FilterValues(setup, parameter, values)
-	if parameter.ParameterId ~= TURN_STYLE_SETTING or CountPeople() == 1 then
+	if parameter.ParameterId ~= TURN_STYLE_SETTING or #GetOtherPeople() == 0 then
 		return setup:Default_Parameter_FilterValues(parameter, values)
 	end
 
@@ -220,6 +253,11 @@ local function UpdateSeats()
 
 	for seat = 1, count do
 		SetSeatPlayer(seat, GetSeatPlayer(seat))
+	end
+
+	SentientSystems_NumberDefaultNames(GetOtherPeople())
+
+	for seat = 1, count do
 		ShowSeatPlayer(seat)
 	end
 
@@ -515,13 +553,26 @@ local function CloseLobby()
 	UIManager:DequeuePopup(ContextPtr)
 end
 
+-- A text box takes the Esc that leaves it, so only its key up gets here.
+local escapeDown = false
+
 local function HandleInput(input)
-	if input:GetMessageType() == KeyEvents.KeyUp and input:GetKey() == Keys.VK_ESCAPE then
-		if warning:IsOpen() then
+	if input:GetKey() ~= Keys.VK_ESCAPE then
+		return false
+	end
+
+	local message = input:GetMessageType()
+
+	if message == KeyEvents.KeyDown then
+		escapeDown = true
+	elseif message == KeyEvents.KeyUp then
+		if escapeDown and warning:IsOpen() then
 			warning:Close()
-		else
+		elseif escapeDown then
 			CloseLobby()
 		end
+
+		escapeDown = false
 
 		return true
 	end

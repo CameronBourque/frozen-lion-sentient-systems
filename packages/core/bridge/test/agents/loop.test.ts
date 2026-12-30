@@ -408,16 +408,20 @@ test("a model call that fails mid-stream on a passing failure is called again af
 	]);
 });
 
-test("a model call that waits to be made again names its reason and next call, until it answers", async () => {
+test("a model call that waits to be made again names its agent, reason, and next call, until it answers", async () => {
 	const onModelWait = vi.fn();
 	const model = overloaded(2, [reply([endTurn("call-1", true)])]);
 	const reason = "The anthropic model call failed: Our servers are currently overloaded.";
 
-	expect(await playTurn(await agent(), { ...context(model), retryWaitMs: 5, onModelWait })).toEqual({ ended: true });
+	const named = await agent();
+
+	named.toolContext.player = () => Promise.resolve({ ok: true, playerID: 3, name: "Dido" });
+
+	expect(await playTurn(named, { ...context(model), retryWaitMs: 5, onModelWait })).toEqual({ ended: true });
 	expect(onModelWait.mock.calls).toEqual([
-		[{ reason, nextCall: "2026-11-25T12:00:00.005Z" }],
-		[{ reason, nextCall: "2026-11-25T12:00:00.010Z" }],
-		[undefined],
+		[3, { player: 3, playerName: "Dido", reason, nextCall: "2026-11-25T12:00:00.005Z" }],
+		[3, { player: 3, playerName: "Dido", reason, nextCall: "2026-11-25T12:00:00.010Z" }],
+		[3, undefined],
 	]);
 });
 
@@ -426,7 +430,7 @@ test("a model call that answers at once names no wait", async () => {
 	const model = scripted([reply([endTurn("call-1", true)])]);
 
 	expect(await playTurn(await agent(), { ...context(model), onModelWait })).toEqual({ ended: true });
-	expect(onModelWait.mock.calls).toEqual([[undefined]]);
+	expect(onModelWait.mock.calls).toEqual([[3, undefined]]);
 });
 
 test("a passing failure stops the turn once the next wait would end past the time limit", async () => {
@@ -453,7 +457,7 @@ test("a game load during the wait before a model call is made again cancels the 
 
 	expect(await playTurn(await agent(), { ...context(model), retryWaitMs: 60_000, onModelWait }, { signal: controller.signal })).toEqual({ ended: false, cancelled: true });
 	expect(model.doStreamCalls).toHaveLength(1);
-	expect(onModelWait).toHaveBeenLastCalledWith(undefined);
+	expect(onModelWait).toHaveBeenLastCalledWith(3, undefined);
 });
 
 // Each mock call spends 10 input and 5 output tokens.

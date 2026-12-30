@@ -11,7 +11,7 @@ import { sessionStatus } from "../session-status.js";
 const log = (...texts: string[]): PaneBody => ({ kind: "log", heading: [], labels: [], lines: texts.map((text, number) => ({ number, text, level: "log" })), view: FOLLOW });
 
 // The header takes all its rows, so the pane just fits a menu.
-const LINKS_DOWN = summarize(sessionStatus({ connection: "mcp", turn: undefined, game: "disconnected", modelWait: { reason: "Overloaded.", nextCall: "2026-12-07T12:00:30.000Z" } }));
+const LINKS_DOWN = summarize(sessionStatus({ connection: "mcp", turn: undefined, game: "disconnected", modelWaits: [{ player: 1, playerName: "Dido", reason: "Overloaded.", nextCall: "2026-12-07T12:00:30.000Z" }] }));
 const LINKS_UP = summarize(sessionStatus({ connection: "mcp", turn: undefined }));
 
 function screen(body: PaneBody, keys = ["[q] Quit"], summary: StatusSummary = LINKS_DOWN): Screen {
@@ -24,7 +24,7 @@ const SCROLLED = `${SCROLL}   ${OLDEST}`;
 const texts = (rows: ScreenRow[]): string[] => rows.map(({ text }) => text);
 
 // The header's rows at the width, with both links down.
-const header = (columns: number): string[] => texts(headerRows(LINKS_DOWN, columns));
+const header = (columns: number): string[] => texts(headerRows(LINKS_DOWN, columns, HEADER_ROWS));
 
 const blank = (count: number): string[] => Array<string>(count).fill("");
 
@@ -150,6 +150,16 @@ describe("layoutScreen", () => {
 
 	test("puts the header's link rows under its row, as warnings", () => {
 		expect(layoutScreen(screen(log()), { columns: 20, rows: fitting(1) }).slice(0, HEADER_ROWS).map(({ level }) => level)).toEqual(["log", "warn", "warn"]);
+	});
+
+	test("gives the agents that wait the rows a menu doesn't need", () => {
+		const modelWaits = ["Dido", "Gorgo", "Trajan"].map((playerName, player) => ({ player, playerName, reason: "Overloaded.", nextCall: "2026-12-07T12:00:30.000Z" }));
+		const waiting = screen(log(), undefined, summarize(sessionStatus({ modelWaits })));
+		const warnings = (rows: number): number => layoutScreen(waiting, { columns: 80, rows }).filter(({ level }) => level === "warn").length;
+
+		expect(warnings(fitting(1))).toBe(2);
+		expect(warnings(fitting(1) + 1)).toBe(3);
+		expect(warnings(fitting(1) + 9)).toBe(3);
 	});
 
 	test("cuts the line that asks for a larger terminal at the terminal's last row", () => {

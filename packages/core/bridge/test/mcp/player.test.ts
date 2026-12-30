@@ -8,16 +8,16 @@ import { answerStash } from "./tools.js";
 test("currentPlayer asks the core mod's state for the player on each call", async () => {
 	const { game, client } = await startGame();
 
-	answerStash(game, { "SentientSystems_GetGame()": { turn: 1, player: 1 } });
+	answerStash(game, { "SentientSystems_GetGame()": { turn: 1, player: 1, name: "Ada" } });
 
 	const player = currentPlayer(client);
 
-	expect(await player()).toEqual({ ok: true, playerID: 1 });
+	expect(await player()).toEqual({ ok: true, playerID: 1, name: "Ada" });
 	expect(game.commands[0]).toMatchObject({ stateIndex: 130 });
 
-	answerStash(game, { "SentientSystems_GetGame()": { turn: 1, player: 2 } });
+	answerStash(game, { "SentientSystems_GetGame()": { turn: 1, player: 2, name: "Dido" } });
 
-	expect(await player()).toEqual({ ok: true, playerID: 2 });
+	expect(await player()).toEqual({ ok: true, playerID: 2, name: "Dido" });
 });
 
 test("currentPlayer fails while no agent has a turn to play", async () => {

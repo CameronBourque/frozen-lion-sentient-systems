@@ -40,6 +40,17 @@ export interface RunCalls {
 	isRunOn: () => boolean;
 }
 
+// The same list when nothing changes, so the store sends no status.
+function withWait(waits: readonly ModelWait[], player: number, wait: ModelWait | undefined): readonly ModelWait[] {
+	const others = waits.filter((other) => other.player !== player);
+
+	if (wait === undefined) {
+		return others.length === waits.length ? waits : others;
+	}
+
+	return [...others, wait].sort((a, b) => a.player - b.player);
+}
+
 export function runCalls(context: RunContext): RunCalls {
 	const { store, limits, server, client, logger, config } = context;
 	let agents: TurnSignal | undefined;
@@ -140,7 +151,7 @@ export function runCalls(context: RunContext): RunCalls {
 			void endRun(reason);
 		};
 
-		const onModelWait = (modelWait: ModelWait | undefined): void => store.set({ modelWait });
+		const onModelWait = (player: number, wait: ModelWait | undefined): void => store.set({ modelWaits: withWait(store.get().modelWaits, player, wait) });
 
 		spendAtStart = { ...limits.spend };
 		const reports = { onTurnEnded, onStopRun, onGameOver, onSpend: store.refresh, onModelWait };

@@ -10,7 +10,7 @@ import { configWithKeys } from "../model/fake-providers.js";
 export const READY_AGENT: SessionState = {
 	session: "ready",
 	game: "connected",
-	modelWait: undefined,
+	modelWaits: [],
 	connection: "agent",
 	mcpServer: { state: "off" },
 	phase: "idle",

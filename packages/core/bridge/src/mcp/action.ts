@@ -20,7 +20,7 @@ const REASON = z.string().min(1).max(REASON_MAX_LENGTH).describe(
 export function registerAction(server: McpServer, { client, player, logger, claimSeat }: ToolContext, spec: ActionSpec): void {
 	const { tool, description, input } = spec;
 	const schema = z.object({ reason: REASON, ...input.shape });
-	const handle = ({ reason, ...args }: z.infer<typeof schema>): Promise<CallToolResult> => forPlayer(client, player, async (playerID) => {
+	const handle = ({ reason, ...args }: z.infer<typeof schema>): Promise<CallToolResult> => forPlayer(client, player, async ({ playerID, name }) => {
 		await claimSeat?.();
 
 		const listener = listenForDone(client);
@@ -31,6 +31,7 @@ export function registerAction(server: McpServer, { client, player, logger, clai
 			logEvent(logger, "action", `${tool}: ${reason}`, {
 				tool,
 				player: playerID,
+				playerName: name,
 				reason,
 				args,
 				...(spec.order === undefined ? {} : { order: spec.order(args) }),

@@ -162,6 +162,9 @@ local function PlayerConfiguration(id)
 		GetLeaderRandomPoolID = function()
 			return players[id].pool or 0
 		end,
+		GetNickName = function()
+			return players[id].NICK_NAME or ""
+		end,
 	}
 end
 
@@ -354,10 +357,31 @@ local function PullDown()
 		CalculateInternals = function(self)
 			self.calculated = true
 		end,
-		SetHide = function(self, hidden)
-			self.hidden = hidden
+		SetDisabled = function(self, disabled)
+			self.disabled = disabled
 		end,
 	}
+end
+
+local function TextBox()
+	local box = Label()
+
+	function box.GetText(self)
+		return self.text
+	end
+
+	function box.RegisterCommitCallback(self, callback)
+		self.commit = callback
+	end
+
+	function box.RegisterStringChangedCallback(self, callback)
+		self.type = function(text)
+			self.text = text
+			callback(self)
+		end
+	end
+
+	return box
 end
 
 local function SeatTexts()
@@ -381,6 +405,12 @@ local function Press(message, key)
 			return key
 		end,
 	})
+end
+
+local function PressEscape()
+	Press("down", "escape")
+
+	return Press("up", "escape")
 end
 
 setup(function()
@@ -495,8 +525,14 @@ before_each(function()
 				self.width = width
 			end
 			row.Number = Label()
-			row.You = Label()
 			row.Player = PullDown()
+			row.NameBox = {
+				SetAlpha = function(self, alpha)
+					self.alpha = alpha
+				end,
+			}
+			row.NameHint = Label()
+			row.Name = TextBox()
 			row.Difficulty = PullDown()
 			rows[#rows + 1] = row
 		end,
@@ -1051,8 +1087,8 @@ describe("the lobby's seats", function()
 	end)
 
 	it("keeps the first seat yours", function()
-		assert.is_false(rows[1].You.hidden)
-		assert.is_true(rows[1].Player.hidden)
+		assert.equal("Human", rows[1].Player:GetButton().text)
+		assert.is_true(rows[1].Player.disabled)
 		assert.equal("taken", players[0].status)
 		assert.is_true(players[0].SENTIENT_SYSTEMS_HUMAN)
 		assert.is_false(players[0].SENTIENT_SYSTEMS_AGENT)
@@ -1060,8 +1096,7 @@ describe("the lobby's seats", function()
 
 	it("starts every other seat as an AI", function()
 		for i = 2, 6 do
-			assert.is_true(rows[i].You.hidden)
-			assert.is_false(rows[i].Player.hidden)
+			assert.is_false(rows[i].Player.disabled)
 			assert.equal("AI", rows[i].Player:GetButton().text)
 			assert.equal("computer", players[i - 1].status)
 			assert.is_false(players[i - 1].SENTIENT_SYSTEMS_HUMAN)
@@ -1106,6 +1141,152 @@ describe("the lobby's seats", function()
 	end)
 end)
 
+describe("the players' names", function()
+	local HUMAN, AGENT, AI = 1, 2, 3
+
+	local function Pick(seat, choice)
+		rows[seat].Player.entries[choice].callbacks.click()
+	end
+
+	-- The names that the boxes show, by seat, with none for an empty one.
+	local function Names()
+		local names = {}
+
+		for seat, row in ipairs(rows) do
+			if not row.Name.hidden and row.Name.text ~= "" then
+				assert.equal(players[seat - 1].NICK_NAME, row.Name.text)
+				assert.is_true(row.NameHint.hidden)
+
+				names[seat] = row.Name.text
+			end
+		end
+
+		return names
+	end
+
+	local function Hint(seat)
+		local row = rows[seat]
+
+		return { row.NameHint.text, hidden = row.NameHint.hidden, locked = row.Name.hidden, alpha = row.NameBox.alpha }
+	end
+
+	before_each(function()
+		onShow()
+	end)
+
+	it("start as a default for each other person", function()
+		Pick(3, HUMAN)
+		Pick(4, AGENT)
+
+		assert.same({ [3] = "text of LOC_HOTSEAT_DEFAULT_PLAYER_NAME 2" }, Names())
+		assert.equal(1, rows[3].NameBox.alpha)
+	end)
+
+	it("have a locked box for you and for an AI, which names neither", function()
+		-- A game that you come back from can leave your name.
+		players[0].NICK_NAME = "Ada"
+		Pick(3, AI)
+
+		assert.same({ "You", hidden = false, locked = true, alpha = 0.7 }, Hint(1))
+		assert.same({ "text of LOC_SLOTLABEL_COMPUTER", hidden = false, locked = true, alpha = 0.7 }, Hint(3))
+		assert.is_nil(players[2].NICK_NAME)
+	end)
+
+	it("say that an agent with none gets its leader's", function()
+		Pick(2, AGENT)
+
+		assert.same({ "Leader's name", hidden = false, locked = false, alpha = 1 }, Hint(2))
+		assert.is_nil(players[1].NICK_NAME)
+	end)
+
+	it("keep the one you type for an agent, through a change to another seat", function()
+		Pick(2, AGENT)
+		rows[2].Name.commit("Ada")
+		Pick(3, AGENT)
+
+		assert.same({ [2] = "Ada" }, Names())
+
+		rows[2].Name.commit("  ")
+
+		assert.is_false(Hint(2).hidden)
+		assert.is_nil(players[1].NICK_NAME)
+	end)
+
+	it("hide the hint while you type", function()
+		Pick(2, AGENT)
+		rows[2].Name.type("A")
+
+		assert.is_true(Hint(2).hidden)
+
+		rows[2].Name.type("")
+
+		assert.is_false(Hint(2).hidden)
+	end)
+
+	it("leave your seat to the game, which names it at the host", function()
+		assert.is_nil(players[0].NICK_NAME)
+	end)
+
+	it("are numbered again when a seat changes", function()
+		Pick(3, HUMAN)
+		Pick(5, HUMAN)
+		Pick(2, HUMAN)
+
+		assert.same({
+			[2] = "text of LOC_HOTSEAT_DEFAULT_PLAYER_NAME 2",
+			[3] = "text of LOC_HOTSEAT_DEFAULT_PLAYER_NAME 3",
+			[5] = "text of LOC_HOTSEAT_DEFAULT_PLAYER_NAME 4",
+		}, Names())
+
+		Pick(3, AI)
+
+		assert.same({
+			[2] = "text of LOC_HOTSEAT_DEFAULT_PLAYER_NAME 2",
+			[5] = "text of LOC_HOTSEAT_DEFAULT_PLAYER_NAME 3",
+		}, Names())
+	end)
+
+	it("keep the name you type, and number the others without it", function()
+		Pick(2, HUMAN)
+		Pick(3, HUMAN)
+		rows[2].Name.commit("Ada")
+
+		assert.same({ [2] = "Ada", [3] = "text of LOC_HOTSEAT_DEFAULT_PLAYER_NAME 2" }, Names())
+	end)
+
+	it("go back to the default when you clear them", function()
+		Pick(2, HUMAN)
+
+		for _, blank in ipairs({ "", "  " }) do
+			rows[2].Name.commit("Ada")
+			rows[2].Name.commit(blank)
+
+			assert.same({ [2] = "text of LOC_HOTSEAT_DEFAULT_PLAYER_NAME 2" }, Names())
+		end
+	end)
+
+	it("keep a name that only starts like a default", function()
+		Pick(2, HUMAN)
+		rows[2].Name.commit("text of LOC_HOTSEAT_DEFAULT_PLAYER_NAME Two")
+
+		assert.same({ [2] = "text of LOC_HOTSEAT_DEFAULT_PLAYER_NAME Two" }, Names())
+	end)
+
+	it("go when the seat's player changes, and stay when you pick the same one", function()
+		for _, choice in ipairs({ { HUMAN, AGENT }, { HUMAN, AI }, { AGENT, AI } }) do
+			Pick(2, choice[1])
+			rows[2].Name.commit("Ada")
+			Pick(2, choice[1])
+
+			assert.same({ [2] = "Ada" }, Names())
+
+			Pick(2, choice[2])
+
+			assert.is_nil(players[1].NICK_NAME)
+		end
+	end)
+end)
+
 describe("starting a game", function()
 	local function ClickStart()
 		env.Controls.StartButton.callbacks.click()
@@ -1147,7 +1328,7 @@ describe("starting a game", function()
 		it("goes back to the lobby with Esc", function()
 			ClickStart()
 
-			assert.is_true(Press("up", "escape"))
+			assert.is_true(PressEscape())
 			assert.is_false(popup:IsOpen())
 			assert.same({}, closed)
 			assert.same({}, calls)
@@ -1345,7 +1526,18 @@ describe("closing the lobby", function()
 	end)
 
 	it("closes with Esc, and keeps the key from the menu", function()
+		assert.is_true(PressEscape())
+		assert.same({ env.ContextPtr }, closed)
+	end)
+
+	it("stays open for the Esc that leaves a text box", function()
+		onShow()
+
 		assert.is_true(Press("up", "escape"))
+		assert.same({}, closed)
+
+		PressEscape()
+
 		assert.same({ env.ContextPtr }, closed)
 	end)
 

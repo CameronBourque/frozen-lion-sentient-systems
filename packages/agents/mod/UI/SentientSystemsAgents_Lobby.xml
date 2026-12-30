@@ -68,12 +68,17 @@
 	<LuaContext FileName="MultiSelectWindow" ID="MultiSelectWindow" Hidden="1"/>
 	<!-- The leader and color dropdowns, as in AdvancedSetup.xml. -->
 	<Instance Name="Seat">
-		<Box ID="Top" Size="746,48" Color="62,152,203,20">
+		<Box ID="Top" Size="746,56" Color="62,152,203,20">
 			<Container Size="746,parent" Anchor="C,C">
 				<Label ID="Number" Style="ShellSubHeaderText" Anchor="L,C" Offset="8,0"/>
-				<Label ID="You" Style="ShellSubHeaderText" Anchor="L,C" Offset="52,0" String="You"/>
-				<PullDown ID="Player" Style="PullDownBlue" Anchor="L,C" Offset="44,0" Size="140,24"/>
-				<PullDown ID="ColorPullDown" Anchor="L,T" Offset="192,1" ScrollThreshold="350" Size="65,46" AutoSizePopUp="1" AutoFlip="1" SpaceForScroll="1">
+				<Container Anchor="L,C" Offset="44,0" Size="140,48">
+					<PullDown ID="Player" Style="PullDownBlue" Anchor="L,T" Size="140,24"/>
+					<Grid ID="NameBox" Style="EditTextArea" Anchor="L,B" Size="140,22">
+						<Label ID="NameHint" Anchor="L,C" Offset="6,0" Style="FontNormal14" Color="160,180,200,220"/>
+						<EditBox ID="Name" Anchor="L,C" Offset="6,0" Size="parent-12,20" EditMode="1" Style="FontNormal14" ColorSet="BodyTextCool" FontStyle="stroke" MaxLength="32"/>
+					</Grid>
+				</Container>
+				<PullDown ID="ColorPullDown" Anchor="L,C" Offset="192,0" ScrollThreshold="350" Size="65,46" AutoSizePopUp="1" AutoFlip="1" SpaceForScroll="1">
 					<ButtonData>
 						<GridButton Size="65,45" Style="TabFont" TextAnchor="L,T" DisabledMouseMoveCallbacks="1">
 							<GridData Texture="Controls_DropDownControlLarge" StateOffsetIncrement="0,45" SliceCorner="10,15" SliceTextureSize="45,45"/>
@@ -98,7 +103,7 @@
 						</GridButton>
 					</InstanceData>
 				</PullDown>
-				<PullDown ID="PlayerPullDown" Anchor="L,T" Offset="262,1" Size="325,46" AutoSizePopup="0" AutoFlip="1" ScrollThreshold="350" SpaceForScroll="15">
+				<PullDown ID="PlayerPullDown" Anchor="L,C" Offset="262,0" Size="325,46" AutoSizePopup="0" AutoFlip="1" ScrollThreshold="350" SpaceForScroll="15">
 					<ButtonData>
 						<GridButton Size="325,45" Style="TabFont">
 							<GridData Texture="Controls_DropDownControlLarge" StateOffsetIncrement="0,45" SliceCorner="10,15" SliceTextureSize="45,45"/>

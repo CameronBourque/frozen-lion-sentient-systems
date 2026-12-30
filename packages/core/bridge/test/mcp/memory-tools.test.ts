@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import type { GameClient } from "../../src/game/client.js";
 import { Logger } from "../../src/log.js";
 import { LOG_EVENTS, type LogEventName } from "../../src/log-events.js";
+import type { PlayerSource } from "../../src/mcp/player.js";
 import { readMemory } from "../../src/memory/store.js";
 import { type FakeGame, startGame } from "../tuner/fake-game.js";
 import { PLAYER_3, QUIET, answerStash, callTool as call, connectTools } from "./tools.js";
@@ -42,6 +43,8 @@ function answerTurn(turn: number | null): void {
 	answerStash(game, { "SentientSystems_GetGame()": { turn, player: 3 } });
 }
 
+const ADA: PlayerSource = async () => ({ ...await PLAYER_3(), name: "Ada" });
+
 // Logs at the decisions level, and gives each note's event and fields.
 async function connectLogged(memory = folder) {
 	vi.spyOn(console, "log").mockImplementation(() => {});
@@ -50,7 +53,7 @@ async function connectLogged(memory = folder) {
 	const logged = vi.spyOn(logger, "decision");
 	const notes = () => logged.mock.calls.map(([event, , fields]) => ({ event, fields }));
 
-	return { mcp: await connectTools(client, PLAYER_3, logger, memory), notes };
+	return { mcp: await connectTools(client, ADA, logger, memory), notes };
 }
 
 describe("update_plan", () => {
@@ -182,10 +185,10 @@ describe("notes in the log", () => {
 		await call(mcp, "record_result", { id: 1, result: "The city grew fast." });
 
 		expect(notes()).toEqual([
-			{ event: "plan", fields: { tool: "update_plan", player: 3, plan: "Take the coast.", ok: true } },
-			{ event: "journal", fields: { tool: "add_journal_entry", player: 3, turn: 4, entry: "Met Rome.", ok: true } },
-			{ event: "decision", fields: { tool: "record_decision", player: 3, turn: 4, decision: "Settle the coast.", reason: "Fish and a harbor.", id: 1, ok: true } },
-			{ event: "decision_result", fields: { tool: "record_result", player: 3, id: 1, result: "The city grew fast.", ok: true } },
+			{ event: "plan", fields: { tool: "update_plan", player: 3, playerName: "Ada", plan: "Take the coast.", ok: true } },
+			{ event: "journal", fields: { tool: "add_journal_entry", player: 3, playerName: "Ada", turn: 4, entry: "Met Rome.", ok: true } },
+			{ event: "decision", fields: { tool: "record_decision", player: 3, playerName: "Ada", turn: 4, decision: "Settle the coast.", reason: "Fish and a harbor.", id: 1, ok: true } },
+			{ event: "decision_result", fields: { tool: "record_result", player: 3, playerName: "Ada", id: 1, result: "The city grew fast.", ok: true } },
 		]);
 
 		for (const { event, fields } of notes()) {
@@ -201,7 +204,7 @@ describe("notes in the log", () => {
 		const { mcp, notes } = await connectLogged(() => blocked);
 		const reply = await call(mcp, "update_plan", { plan: "Take the coast." });
 
-		expect(notes()).toEqual([{ event: "plan", fields: { tool: "update_plan", player: 3, plan: "Take the coast.", ok: false, failure: reply.text } }]);
+		expect(notes()).toEqual([{ event: "plan", fields: { tool: "update_plan", player: 3, playerName: "Ada", plan: "Take the coast.", ok: false, failure: reply.text } }]);
 		expect(reply.text).toContain("Couldn't save your plan");
 	});
 
@@ -210,7 +213,7 @@ describe("notes in the log", () => {
 
 		await call(mcp, "record_result", { id: 4, result: "Took two cities." });
 
-		expect(notes()).toEqual([{ event: "decision_result", fields: { tool: "record_result", player: 3, id: 4, result: "Took two cities.", ok: false, failure: "No decision has the id 4." } }]);
+		expect(notes()).toEqual([{ event: "decision_result", fields: { tool: "record_result", player: 3, playerName: "Ada", id: 4, result: "Took two cities.", ok: false, failure: "No decision has the id 4." } }]);
 	});
 
 	test("a decision that wasn't saved has no id", async () => {

@@ -13,8 +13,14 @@ const DECISIONS = "Set logLevel to decisions or noisier in the config file to se
 
 describe("feedRow", () => {
 	test("names an action's tool in words, or its order for a tool that takes many, with its local time", () => {
-		expect(feedRow(action({ tool: "set_production", reason: "Campus first" }))).toEqual({ shape: "kind", time: CLOCK, kind: "Set production", text: "Campus first" });
+		expect(feedRow(action({ tool: "set_production", reason: "Campus first" }))).toEqual({ shape: "kind", time: CLOCK, agent: "Player 0", kind: "Set production", text: "Campus first" });
 		expect(feedRow(action({ tool: "spy_mission", order: "SIPHON_FUNDS" }))).toMatchObject({ kind: "Siphon funds" });
+	});
+
+	test("names the agent of an action and a note, or gives its player ID for a record with no name", () => {
+		expect(feedRow(action({ playerName: "Dido" }))).toMatchObject({ agent: "Dido" });
+		expect(feedRow(note("plan", { plan: "Go.", playerName: "Ada" }))).toMatchObject({ agent: "Ada" });
+		expect(feedRow(action({ player: 2 }))).toMatchObject({ agent: "Player 2" });
 	});
 
 	test("marks a failed action with its failure", () => {
@@ -30,11 +36,11 @@ describe("feedRow", () => {
 			note("decision", { decision: "Settle.", reason: "Fish." }),
 			note("decision_result", { id: 1, result: "It grew." }),
 		].map(feedRow)).toEqual([
-			{ shape: "kind", time: CLOCK, kind: "Plan", text: "Take the coast." },
-			{ shape: "kind", time: CLOCK, kind: "Journal", text: "Met Rome." },
-			{ shape: "kind", time: CLOCK, kind: "Decision 1", text: "Settle the coast.", detail: "Because: Fish." },
-			{ shape: "kind", time: CLOCK, kind: "Decision", text: "Settle.", detail: "Because: Fish." },
-			{ shape: "kind", time: CLOCK, kind: "Result of 1", text: "It grew." },
+			{ shape: "kind", time: CLOCK, agent: "Player 0", kind: "Plan", text: "Take the coast." },
+			{ shape: "kind", time: CLOCK, agent: "Player 0", kind: "Journal", text: "Met Rome." },
+			{ shape: "kind", time: CLOCK, agent: "Player 0", kind: "Decision 1", text: "Settle the coast.", detail: "Because: Fish." },
+			{ shape: "kind", time: CLOCK, agent: "Player 0", kind: "Decision", text: "Settle.", detail: "Because: Fish." },
+			{ shape: "kind", time: CLOCK, agent: "Player 0", kind: "Result of 1", text: "It grew." },
 		]);
 	});
 

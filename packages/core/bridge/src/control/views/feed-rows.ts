@@ -3,12 +3,14 @@
 import type { LogEventFields } from "../../log-events.js";
 import { LOG_LEVELS, type LogLevel, writesLevel } from "../../log-levels.js";
 import type { LogRecord } from "../../log.js";
+import { agentLabel } from "./agent-label.js";
 import { FEED_LIST_NAMES, FEED_LISTS, type FeedListName, feedListOf } from "./feed-lists.js";
 
-// An action or a note, by its kind; failure holds the mark and its reason.
+// An agent's action or note; failure holds the mark and its reason.
 export interface KindRow {
 	shape: "kind";
 	time: string;
+	agent: string;
 	kind: string;
 	text: string;
 	detail?: string;
@@ -44,7 +46,9 @@ type ActionRecord = LogRecord & LogEventFields<"action">;
 
 type NoteEvent = typeof FEED_LISTS.notes.events[number];
 
-type Kinded = Omit<KindRow, "shape" | "time" | "failure">;
+type AgentRecord = ActionRecord | (LogRecord & LogEventFields<NoteEvent>);
+
+type Kinded = Omit<KindRow, "shape" | "time" | "agent" | "failure">;
 
 // records names what the log leaves out while the list is off.
 const LIST_LABELS: Record<FeedListName, { label: string; records: string }> = {
@@ -71,8 +75,10 @@ const NOTES: { [Name in NoteEvent]: (record: LogEventFields<Name>) => Kinded } =
 	decision_result: ({ id, result }) => ({ kind: `Result of ${id}`, text: result }),
 };
 
-function kindRow({ time, ok, failure }: { time: string; ok: boolean; failure?: string }, kinded: Kinded, failed: string): KindRow {
-	return { shape: "kind", time: clockOf(time), ...kinded, ...ok ? {} : { failure: `${failed}: ${failure ?? "no reason given"}` } };
+function kindRow(record: AgentRecord, kinded: Kinded, failed: string): KindRow {
+	const { time, ok, failure } = record;
+
+	return { shape: "kind", time: clockOf(time), agent: agentLabel(record), ...kinded, ...ok ? {} : { failure: `${failed}: ${failure ?? "no reason given"}` } };
 }
 
 // An action is named by its order, for a tool that takes many, or by its tool.

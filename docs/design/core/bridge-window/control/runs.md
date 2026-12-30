@@ -4,7 +4,7 @@ How **Start**, **Stop**, and **Quit** start, end, and resume runs, while the bri
 
 ## Start and stop
 
-`runCalls` in `src/control/runs.ts` starts and stops the runs, as the [control layer](README.md) does for each call. It takes the core mod's events too, so it sets the turn in the status, and the runner reports the [model wait](session.md#model-link) through it.
+`runCalls` in `src/control/runs.ts` starts and stops the runs, as the [control layer](README.md) does for each call. It takes the core mod's events too, so it sets the turn in the status, and the runner reports each agent's [model wait](session.md#model-link) through it.
 
 A run is one press of **Start**, from start to stop. No run starts at launch, as the [launch order](../launch.md#order) says, except where nobody can press **Start**. When a run stops, the bridge stays open, still connected to the game.
 

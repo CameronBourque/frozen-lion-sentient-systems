@@ -78,12 +78,14 @@ async function callAgain(run: TurnRun, call: () => Promise<ModelResult>): Promis
 	try {
 		return await retryPassing(run, call);
 	} finally {
-		run.context.onModelWait?.(undefined);
+		run.context.onModelWait?.(run.agent.playerID, undefined);
 	}
 }
 
 async function retryPassing(run: TurnRun, call: () => Promise<ModelResult>): Promise<ModelResult> {
 	const { agent, context, signal, clock } = run;
+	const player = await agent.toolContext.player();
+	const playerName = player.ok ? player.name : undefined;
 
 	for (let waitMs = context.retryWaitMs ?? RETRY_WAIT_MS; ; waitMs *= 2) {
 		const result = await call();
@@ -93,7 +95,7 @@ async function retryPassing(run: TurnRun, call: () => Promise<ModelResult>): Pro
 		}
 
 		context.logger.warn("model_retry", `${clause(result.error)}. Player ${agent.playerID}'s turn calls it again in ${waitText(waitMs)}`, { player: agent.playerID, waitMs, failure: result.error });
-		context.onModelWait?.({ reason: result.error, nextCall: new Date(context.now().getTime() + waitMs).toISOString() });
+		context.onModelWait?.(agent.playerID, { player: agent.playerID, playerName, reason: result.error, nextCall: new Date(context.now().getTime() + waitMs).toISOString() });
 
 		try {
 			await sleep(waitMs, undefined, { signal });

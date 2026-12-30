@@ -46,10 +46,10 @@ export function registerMemoryTools(server: McpServer, context: ToolContext): vo
 	server.registerTool("update_plan", {
 		description: UPDATE_PLAN,
 		inputSchema: z.object({ plan: z.string().min(1).max(PLAN_MAX_LENGTH).describe("Your whole plan.") }),
-	}, ({ plan }) => forPlayer(client, player, (playerID) => {
+	}, ({ plan }) => forPlayer(client, player, ({ playerID, name }) => {
 		const written = tryWrite(() => writePlan(memory(playerID), plan), "plan");
 
-		logEvent(logger, "plan", `update_plan: ${plan}`, { tool: "update_plan", player: playerID, plan, ...outcomeOf(written) });
+		logEvent(logger, "plan", `update_plan: ${plan}`, { tool: "update_plan", player: playerID, playerName: name, plan, ...outcomeOf(written) });
 
 		return Promise.resolve(replyTo(written, () => "Saved your plan."));
 	}));
@@ -57,10 +57,10 @@ export function registerMemoryTools(server: McpServer, context: ToolContext): vo
 	server.registerTool("add_journal_entry", {
 		description: ADD_JOURNAL_ENTRY,
 		inputSchema: z.object({ entry: z.string().min(1).max(ENTRY_MAX_LENGTH).describe("The entry's text.") }),
-	}, ({ entry }) => forPlayer(client, player, (playerID) => withTurn(client, (turn) => {
+	}, ({ entry }) => forPlayer(client, player, ({ playerID, name }) => withTurn(client, (turn) => {
 		const written = tryWrite(() => addJournalEntry(memory(playerID), { turn, text: entry }), "journal");
 
-		logEvent(logger, "journal", `add_journal_entry: ${entry}`, { tool: "add_journal_entry", player: playerID, turn, entry, ...outcomeOf(written) });
+		logEvent(logger, "journal", `add_journal_entry: ${entry}`, { tool: "add_journal_entry", player: playerID, playerName: name, turn, entry, ...outcomeOf(written) });
 
 		return replyTo(written, () => `Added the entry to your journal for turn ${turn}.`);
 	})));
@@ -71,11 +71,11 @@ export function registerMemoryTools(server: McpServer, context: ToolContext): vo
 			decision: DECISION_TEXT.describe("What you decided, in one sentence."),
 			reason: DECISION_TEXT.describe("Why, in one sentence."),
 		}),
-	}, ({ decision, reason }) => forPlayer(client, player, (playerID) => withTurn(client, (turn) => {
+	}, ({ decision, reason }) => forPlayer(client, player, ({ playerID, name }) => withTurn(client, (turn) => {
 		const folder = memory(playerID);
 		const written = tryWrite(() => addDecision(folder, decisionsFor(folder, playerID, logger), { turn, decision, reason }), "decision");
 
-		logEvent(logger, "decision", `record_decision: ${decision}`, { tool: "record_decision", player: playerID, turn, decision, reason, ...(written.ok ? { id: written.value } : {}), ...outcomeOf(written) });
+		logEvent(logger, "decision", `record_decision: ${decision}`, { tool: "record_decision", player: playerID, playerName: name, turn, decision, reason, ...(written.ok ? { id: written.value } : {}), ...outcomeOf(written) });
 
 		return replyTo(written, (id) => `Recorded decision ${id}.`);
 	})));
@@ -86,11 +86,11 @@ export function registerMemoryTools(server: McpServer, context: ToolContext): vo
 			id: z.int().min(1).describe("The decision's id."),
 			result: DECISION_TEXT.describe("What happened, and whether the decision worked."),
 		}),
-	}, ({ id, result }) => forPlayer(client, player, (playerID) => {
+	}, ({ id, result }) => forPlayer(client, player, ({ playerID, name }) => {
 		const folder = memory(playerID);
 		const written = foundOrFailure(tryWrite(() => setDecisionResult(folder, decisionsFor(folder, playerID, logger), id, result), "result"), `No decision has the id ${id}.`);
 
-		logEvent(logger, "decision_result", `record_result: ${result}`, { tool: "record_result", player: playerID, id, result, ...outcomeOf(written) });
+		logEvent(logger, "decision_result", `record_result: ${result}`, { tool: "record_result", player: playerID, playerName: name, id, result, ...outcomeOf(written) });
 
 		return Promise.resolve(replyTo(written, () => `Recorded the result of decision ${id}.`));
 	}));

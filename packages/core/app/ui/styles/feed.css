@@ -47,7 +47,7 @@
 .feed-list.actions li,
 .feed-list.notes li {
 	display: grid;
-	grid-template-columns: auto auto 1fr;
+	grid-template-columns: auto fit-content(10em) auto 1fr;
 	gap: 0 12px;
 }
 
@@ -64,6 +64,13 @@
 	font-variant-numeric: tabular-nums;
 }
 
+/* Spans the rows under the text, so a wrapped name moves none of them. */
+.feed-list .agent {
+	grid-area: 1 / 2 / span 3;
+	overflow-wrap: anywhere;
+	font-weight: 600;
+}
+
 .feed-list .kind {
 	color: var(--gold);
 }
@@ -71,7 +78,7 @@
 /* A detail, such as a decision's reason, and a failure go under the text. */
 .feed-list .detail,
 .feed-list .failure {
-	grid-column: 3;
+	grid-column: 4;
 }
 
 .feed-list .detail {

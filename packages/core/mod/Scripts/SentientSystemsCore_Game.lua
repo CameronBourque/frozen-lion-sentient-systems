@@ -35,9 +35,20 @@ local function FindPlayer()
 	return nil
 end
 
-function SentientSystems_GetGame()
+-- Not GetPlayerName: docs/design/core/mod/game.md#name
+local function GetName(playerID)
+	local config = PlayerConfigurations[playerID]
+	local name = config:GetNickName() or ""
+
+	return name ~= "" and name or Locale.Lookup(config:GetLeaderName())
+end
+
+function SentientSystems_GetGame(playerID)
+	playerID = playerID or FindPlayer()
+
 	return SentientSystems_EncodeJson({
 		turn = Game.GetCurrentGameTurn(),
-		player = FindPlayer(),
+		player = playerID,
+		name = playerID and GetName(playerID),
 	})
 end

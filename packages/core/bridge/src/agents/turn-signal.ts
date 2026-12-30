@@ -1,6 +1,7 @@
 // Turn signal: docs/design/agents/turn-loop/turn-signal.md
 
 import { type CoreEvent, turnField, turnName } from "../events.js";
+import { readGame } from "../game/game.js";
 import type { Knowledge } from "../knowledge.js";
 import type { MemorySource, ToolContext } from "../mcp/context.js";
 import { connectClient, toolDefinitions } from "../mcp/in-process.js";
@@ -25,6 +26,11 @@ export interface TurnSignal {
 	stop: () => Promise<void>;
 }
 
+interface SignalAgent extends Agent {
+	// Its tools log the name that the last read gave.
+	readName: () => Promise<void>;
+}
+
 interface RunningTurn {
 	controller: AbortController;
 	done: Promise<void>;
@@ -35,7 +41,7 @@ interface RunningTurn {
 // The promise onEvent returns settles when its turns end, and never rejects.
 export function turnSignal(context: SignalContext): TurnSignal {
 	const { logger } = context;
-	const agents = new Map<number, Agent>();
+	const agents = new Map<number, SignalAgent>();
 	const running = new Map<number, RunningTurn>();
 	const waiting = new Map<number, TurnEvent>();
 	const loaded = new Set<number>();
@@ -63,6 +69,7 @@ export function turnSignal(context: SignalContext): TurnSignal {
 
 			agents.set(playerId, agent);
 			playedSinceLoad = true;
+			await agent.readName();
 
 			// The loaded game may be an earlier save, so the agent starts over.
 			if (loaded.delete(playerId)) {
@@ -195,14 +202,26 @@ export function turnSignal(context: SignalContext): TurnSignal {
 }
 
 // Each agent gets its own MCP server, whose tools act for its player.
-async function buildAgent(context: SignalContext, playerID: number): Promise<Agent> {
+async function buildAgent(context: SignalContext, playerID: number): Promise<SignalAgent> {
 	const { client, logger, memory } = context;
 	const system = systemPrompt(context.knowledge, DEFAULT_PROFILE);
 
 	system.warnings.forEach((warning) => logger.warn("prompt_warning", warning, { player: playerID }));
 
-	const toolContext: ToolContext = { client, player: () => Promise.resolve({ ok: true, playerID }), memory, logger };
+	let name: string | undefined;
+
+	const readName = async (): Promise<void> => {
+		const game = await readGame(client, playerID);
+
+		if (game.ok) {
+			({ name } = game.value);
+		} else {
+			logger.warn("name_unread", `Player ${playerID}'s name couldn't be read: ${game.error}`, { player: playerID, reason: game.error });
+		}
+	};
+
+	const toolContext: ToolContext = { client, player: () => Promise.resolve({ ok: true, playerID, name }), memory, logger };
 	const tools = await connectClient(createServer(toolContext));
 
-	return { playerID, system: system.text, tools, definitions: await toolDefinitions(tools), memoryFolder: memory(playerID), toolContext, first: true };
+	return { playerID, system: system.text, tools, definitions: await toolDefinitions(tools), memoryFolder: memory(playerID), toolContext, first: true, readName };
 }

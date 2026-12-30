@@ -38,19 +38,21 @@ describe("summarize", () => {
 		expect(summarize(sessionStatus()).links).toEqual([]);
 	});
 
-	test("lists the game and then the model when both are down, with the model's wait", () => {
-		const modelWait = { reason: "The openai model call failed: Overloaded.", nextCall: "2026-12-07T12:00:30.000Z" };
+	test("lists the game and then each agent whose model call waits, by its name or its player ID", () => {
+		const modelWaits = [{ player: 1, playerName: "Dido", reason: "The openai model call failed: Overloaded.", nextCall: "2026-12-07T12:00:30.000Z" }, { player: 3, playerName: undefined, reason: "The openai model call failed: Overloaded.", nextCall: "2026-12-07T12:00:30.000Z" }];
+		const [{ reason, nextCall }] = modelWaits;
 
-		expect(summarize(sessionStatus({ game: "disconnected", modelWait })).links).toEqual([
+		expect(summarize(sessionStatus({ game: "disconnected", modelWaits })).links).toEqual([
 			{ link: "game" },
-			{ link: "model", ...modelWait, held: false },
+			{ link: "model", agent: "Dido", reason, nextCall, held: false },
+			{ link: "model", agent: "Player 3", reason, nextCall, held: false },
 		]);
 	});
 
-	test("says a pause holds the model call that waits", () => {
-		const modelWait = { reason: "The openai model call failed: Overloaded.", nextCall: "2026-12-07T12:00:30.000Z" };
+	test("says a pause holds each model call that waits", () => {
+		const modelWaits = [{ player: 1, playerName: "Dido", reason: "The openai model call failed: Overloaded.", nextCall: "2026-12-07T12:00:30.000Z" }, { player: 3, playerName: undefined, reason: "The openai model call failed: Overloaded.", nextCall: "2026-12-07T12:00:30.000Z" }];
 
-		expect(summarize(sessionStatus({ phase: "paused", modelWait })).links).toEqual([{ link: "model", ...modelWait, held: true }]);
+		expect(summarize(sessionStatus({ phase: "paused", modelWaits })).links).toMatchObject([{ agent: "Dido", held: true }, { agent: "Player 3", held: true }]);
 	});
 
 	test("leaves the turn out until a turn signal names one", () => {
@@ -87,12 +89,12 @@ describe("linkText", () => {
 		expect(linkText({ link: "game" })).toBe("Can't reach the game. The bridge connects again once the game is running.");
 	});
 
-	test("gives the model call's reason, with one period, and the time of the next call", () => {
-		expect(linkText({ link: "model", reason: "Overloaded.", nextCall, held: false })).toBe(`Overloaded. Calling again at ${time}.`);
-		expect(linkText({ link: "model", reason: "Overloaded", nextCall, held: false })).toBe(`Overloaded. Calling again at ${time}.`);
+	test("gives the agent, its model call's reason, with one period, and the time of the next call", () => {
+		expect(linkText({ link: "model", agent: "Dido", reason: "Overloaded.", nextCall, held: false })).toBe(`Dido: Overloaded. Calling again at ${time}.`);
+		expect(linkText({ link: "model", agent: "Dido", reason: "Overloaded", nextCall, held: false })).toBe(`Dido: Overloaded. Calling again at ${time}.`);
 	});
 
 	test("says a paused call waits for Resume, with the time as the earliest", () => {
-		expect(linkText({ link: "model", reason: "Overloaded.", nextCall, held: true })).toBe(`Overloaded. Calling again after Resume, at ${time} at the earliest.`);
+		expect(linkText({ link: "model", agent: "Dido", reason: "Overloaded.", nextCall, held: true })).toBe(`Dido: Overloaded. Calling again after Resume, at ${time} at the earliest.`);
 	});
 });

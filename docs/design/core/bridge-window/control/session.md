@@ -13,17 +13,17 @@ The status holds the bridge session and the links apart from the run's phase, be
 
 ## Model link
 
-`modelWait` in the status names a model call that failed and waits to be made again, after a [passing failure](../../../agents/turn-loop/failure-handling.md#passing-failures), so a run that waits doesn't look stuck.
+`modelWaits` in the status lists each agent's model call that failed and waits to be made again, after a [passing failure](../../../agents/turn-loop/failure-handling.md#passing-failures), so a run that waits doesn't look stuck.
 
-It has the provider's `reason` and `nextCall`, the ISO time the call goes out. It is undefined while no call waits.
+Each wait has the agent's `player` ID and `playerName`, the provider's `reason`, and `nextCall`, the ISO time the call goes out. The list is in the order of the player IDs, and empty while no call waits.
 
-- **Set.** The model client runner reports each wait through `onModelWait` in the loop context, before it sleeps. A wait after the next failure replaces it, with the later time.
-- **Cleared.** The runner clears it when the retries end: the call answers, a failure that isn't passing comes, the next wait would pass the time limit, or a load or a stop ends the wait.
+- **Set.** The model client runner reports each wait through `onModelWait` in the loop context, with its agent's player ID, before it sleeps. A wait after the agent's next failure replaces it, with the later time.
+- **Cleared.** The runner clears its own agent's wait when the retries end: the call answers, a failure that isn't passing comes, the next wait would pass the time limit, or a load or a stop ends the wait.
 
   A failure stops the turn, and the [run stops](../../../agents/turn-loop/stopping.md), so the log's warning keeps the reason. A load cancels the turn, and the next turn's call shows its own wait.
-- **Pause.** A pause during the wait holds the next call until the resume, and `modelWait` stays with the time the wait ended. A front end reads the phase to say the call waits for the resume.
-- **One link.** Every agent calls the same provider, so the status holds one wait, the last one reported. A clear with no wait sends no status.
-- **Agent SDK.** The Agent SDK keeps its own retries, which the bridge doesn't see, so `modelWait` stays undefined in that run mode.
+- **Pause.** A pause during the wait holds the next call until the resume, and the wait stays with the time the wait ended. A front end reads the phase to say the call waits for the resume.
+- **One for each agent.** An agent's report changes only its own wait, so another agent's call that answers clears none but its own. A clear with no wait sends no status.
+- **Agent SDK.** The Agent SDK keeps its own retries, which the bridge doesn't see, so `modelWaits` stays empty in that run mode.
 
 ## Connection
 
@@ -60,6 +60,7 @@ The connection says who plays the turns: `agent`, the built-in agent, or `mcp`, 
 | --- | --- |
 | The session and the game link are fields apart from the phase | A run can play while the game drops or the bridge quits. One phase for all three would need a value for each mix of them |
 | The model link is the call that waits, not a state of the provider | The bridge learns of the provider only from its calls, so a failure that stops the run says nothing about the next one. The wait is what the user waits on, with a time it ends |
+| Each agent has its own wait, though they all call the same provider | The agents play at the same time. One wait for all of them would clear when any agent's call answered, while another agent still waited |
 | The model wait's next call is a time, not a countdown | A status is sent only when it changes. A front end counts down from the time, and a countdown in the status would go stale between statuses |
 | The runner clears the wait itself, not the stop | Every way out of the retries ends the wait, a load too, which stops no run. One clear where the retries end covers each of them |
 | The session is `launching` until the front end is attached | A front end that isn't attached yet can't act on the status, so a status from before then says so in place of `ready` |

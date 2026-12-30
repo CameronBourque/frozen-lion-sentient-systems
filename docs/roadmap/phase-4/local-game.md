@@ -9,7 +9,9 @@ What differs from a [hosted game](done/agent-players-mod.md#hosted-game) is in [
 1. **Start and load.** When the host is refused, set the game up again with single-player defaults, and host it with `SERVER_TYPE_NONE`. Do the same for a load from the lobby. Say in the lobby which kind starts.
 
    Keep **Start Game** on with no connection, in place of the [gray button](done/agent-players-mod.md#hosted-game). Commit: `feat(agents): start a local game when hosting fails`.
-2. **Seats.** After each start and load, [make the marked seats human](../../findings/tuner/local-human-seats.md#method). Check that `AGENT_TURN` prints for each agent on the first turn, and that the native AI gives no order first. Commit: `feat(agents): give agents human seats in a local game`.
+2. **Seats.** After each start and load, [make the marked seats human](../../findings/tuner/local-human-seats.md#method). Check that `AGENT_TURN` prints for each agent on the first turn, and that the native AI gives no order first.
+
+   Set each seat's name again too. A single-player game [loses a name set before the host](../../findings/tuner/player-names.md#in-a-single-player-game), and its screens show the leader's name. Check what they show for the other human seats. Commit: `feat(agents): give agents human seats in a local game`.
 3. **Load in the pause menu.** Turn on the mod's **Load Game** in a hosted game with no connection, which the [pause menu step](done/game-mode.md#load-in-the-pause-menu) leaves gray. The main menu then loads the save as a local game.
 
    In a local game, the game shows its own **Load Game**, so leave out the mod's. It opens the same load screen, which hands the save to the main menu too.

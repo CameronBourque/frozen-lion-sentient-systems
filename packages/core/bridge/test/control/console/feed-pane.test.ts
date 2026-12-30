@@ -19,7 +19,7 @@ const fullLogs = (from = 1000): FeedEntry[] => Array.from({ length: FEED_SIZE },
 
 const texts = (lines: readonly { text: string }[]): string[] => lines.map(({ text }) => text.replace(`${CLOCK}  `, ""));
 
-const action = (reason: string, fields: Record<string, unknown> = {}): FeedEntry => ({ record: { time: TIME, level: "decisions", event: "action", msg: reason, tool: "end_turn", player: 0, reason, args: {}, ok: true, ...fields } });
+const action = (reason: string, fields: Record<string, unknown> = {}): FeedEntry => ({ record: { time: TIME, level: "decisions", event: "action", msg: reason, tool: "end_turn", player: 0, playerName: "Dido", reason, args: {}, ok: true, ...fields } });
 
 const EMPTY: FeedLists = { actions: [], notes: [], logs: [] };
 
@@ -42,7 +42,7 @@ describe("createFeedPane", () => {
 	test("starts with the lists the feed holds, as lines of the feed view's rows", () => {
 		const pane = createFeedPane(feedOf({ ...EMPTY, actions: [action("Done")], logs: [line("Connected"), line("Slow", "warn")] }));
 
-		expect(pane.lines("actions")).toEqual([{ number: 0, text: `${CLOCK}  End turn  Done`, level: "log" }]);
+		expect(pane.lines("actions")).toEqual([{ number: 0, text: `${CLOCK}  Dido  End turn  Done`, level: "log" }]);
 		expect(pane.lines("logs")).toEqual([
 			{ number: 0, text: `${CLOCK}  Connected`, level: "log" },
 			{ number: 1, text: `${CLOCK}  warning: Slow`, level: "warn" },
@@ -53,7 +53,7 @@ describe("createFeedPane", () => {
 		const decision: FeedEntry = { record: { time: TIME, level: "decisions", event: "decision", msg: "", player: 0, decision: "Settle.", reason: "Fish.", ok: false, failure: "disk full" } };
 		const pane = createFeedPane(feedOf({ ...EMPTY, notes: [decision] }));
 
-		expect(pane.lines("notes")).toEqual([{ number: 0, text: `${CLOCK}  Decision  Settle.\n  Because: Fish.\n  Not saved: disk full`, level: "error" }]);
+		expect(pane.lines("notes")).toEqual([{ number: 0, text: `${CLOCK}  Player 0  Decision  Settle.\n  Because: Fish.\n  Not saved: disk full`, level: "error" }]);
 	});
 
 	test("adds each record to its list, numbered on, keeps the newest while it follows, and tells its listeners", () => {
@@ -141,7 +141,7 @@ describe("createFeedPane", () => {
 		feed.send({ type: "log", ...line("unseen") });
 
 		expect(pane.lines("logs").map(({ text }) => text)).toEqual([`${CLOCK}  unseen`]);
-		expect(pane.lines("actions")).toEqual([{ number: 0, text: `${CLOCK}  End turn  Go`, level: "log" }]);
+		expect(pane.lines("actions")).toEqual([{ number: 0, text: `${CLOCK}  Dido  End turn  Go`, level: "log" }]);
 		expect(changes).toEqual(["replaced"]);
 	});
 });

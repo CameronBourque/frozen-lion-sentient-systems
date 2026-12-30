@@ -5,6 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { modelClientRunner } from "../../src/agents/runners/model-client-runner.js";
+import type { ModelWait } from "../../src/agents/loop.js";
 import type { AgentRunner } from "../../src/agents/runners/shared.js";
 import type { Config } from "../../src/config.js";
 import { actionsFor } from "../../src/control/actions.js";
@@ -763,7 +764,7 @@ describe("status", () => {
 
 		const actions = actionsFor({ session: "ready", connection: "agent", phase: "idle", setup: "applied", signIn: { state: "none" } });
 
-		const links = { game: "connected", modelWait: undefined };
+		const links = { game: "connected", modelWaits: [] };
 
 		expect(runs.status()).toEqual({ session: "ready", ...links, connection: "agent", mcpServer: { state: "off" }, phase: "idle", setup: "applied", signIn: { state: "none" }, actions, model: undefined, mode: "end-turn-only", turn: undefined, limits: noLimits, logLevel: "error" });
 
@@ -820,36 +821,49 @@ describe("status", () => {
 		expect(stays.control.status().session).toBe("ready");
 	});
 
-	test("names the model call that waits to be made again until the runner clears it, and a clear with none waiting sends nothing", async () => {
-		const wait = { reason: "The openai model call failed: Overloaded.", nextCall: "2026-12-07T12:00:30.000Z" };
-		const waits: (typeof wait | undefined)[] = [];
-		let release = (): void => undefined;
-		const held = new Promise<void>((resolve) => {
-			release = resolve;
-		});
+	test("keeps each agent's model wait until its own runner clears it, in the order of the players", async () => {
+		const waitOf = (player: number): ModelWait => ({ player, playerName: undefined, reason: "The openai model call failed: Overloaded.", nextCall: "2026-12-07T12:00:30.000Z" });
+		const releases = new Map<number, () => void>();
 		const runner: AgentRunner = {
-			runTurn: async ({ context }) => {
-				context.onModelWait?.(undefined);
-				context.onModelWait?.(wait);
-				await held;
-				context.onModelWait?.(undefined);
+			runTurn: async ({ agent: { playerID }, context }) => {
+				context.onModelWait?.(playerID, undefined);
+
+				// Player 4's calls all answer.
+				if (playerID !== 4) {
+					context.onModelWait?.(playerID, waitOf(playerID));
+					await new Promise<void>((resolve) => {
+						releases.set(playerID, resolve);
+					});
+					context.onModelWait?.(playerID, undefined);
+				}
 
 				return { ended: true };
 			},
 		};
 		const { control: runs } = control({ config: pickedConfig(), endTurnOnly: false, exitAfterStop: false, providers: readyOpenAi(runner) });
+		const waiting = (): number[] => runs.status().modelWaits.map(({ player }) => player);
 
+		answerStash(game, { "SentientSystems_GetState(3)": MINIMAL_STATE, "SentientSystems_GetState(4)": MINIMAL_STATE, "SentientSystems_GetState(5)": MINIMAL_STATE });
 		await runs.call("setup", CHOICE);
 		await ended(runs.call("start", {}));
-		runs.onStatus(({ modelWait }) => waits.push(modelWait));
+		runs.onEvent({ ...TURN_3, playerId: 5 });
+		await vi.waitFor(() => expect(runs.status().modelWaits).toEqual([waitOf(5)]));
 		runs.onEvent(TURN_3);
-		await vi.waitFor(() => expect(runs.status().modelWait).toEqual(wait));
-		release();
-		await vi.waitFor(() => expect(runs.status().modelWait).toBeUndefined());
-		await ended(runs.call("stop", { reason: "x was pressed" }));
+		await vi.waitFor(() => expect(runs.status().modelWaits).toEqual([waitOf(3), waitOf(5)]));
 
-		// The one status before the wait is the turn signal's.
-		expect(waits.slice(0, waits.indexOf(wait))).toEqual([undefined]);
+		const statuses: SessionStatus[] = [];
+
+		runs.onStatus((status) => statuses.push(status));
+		runs.onEvent({ ...TURN_3, playerId: 4 });
+		await vi.waitFor(() => expect(runs.status().limits.counted.turnsPerSession).toBe(1));
+		expect(statuses.every(({ modelWaits }) => modelWaits === statuses[0].modelWaits)).toBe(true);
+		expect(waiting()).toEqual([3, 5]);
+
+		releases.get(3)?.();
+		await vi.waitFor(() => expect(waiting()).toEqual([5]));
+		releases.get(5)?.();
+		await vi.waitFor(() => expect(waiting()).toEqual([]));
+		await ended(runs.call("stop", { reason: "x was pressed" }));
 	});
 
 	test("names the chosen model and run mode", async () => {
