@@ -2,7 +2,7 @@
 
 After an exit from a game to the main menu, the agent players mod's menu script can stop partway with an error.
 
-This debt blocks no phase or step. It was seen once, and a restart of the game loads the script again.
+This debt blocks no phase or step. It was seen on two of three exits, and a restart of the game loads the script again.
 
 ## Now
 
@@ -10,7 +10,7 @@ This debt blocks no phase or step. It was seen once, and a restart of the game l
 - Line 90 calls `SentientSystems_ListenForStarts()`, from `SentientSystemsAgents_GameStart.lua`. So that `include` probably loaded nothing. A front-end `include` [can do that after a game](../findings/lua/front-end/mod-lua.md#what-we-know-now), with no error.
 - The script adds the menu entry before line 90, so the entry should still show. Nothing listens for the lobby's starts and loads, so they should do nothing until a restart. Neither was checked.
 - The pause menu's load finishes in the same file, so it should fail too.
-- It happened on one of two exits that day. DeDesync was on for the exit that worked, and off for the one that failed.
+- It happened on two of three exits that day. One of the two games had no mods but ours, so another mod isn't the cause. DeDesync was on in the game whose exit worked.
 
 ## Proposal
 
@@ -21,7 +21,7 @@ Find the cause first. If the include fails, pick one of these:
 
 ## Questions
 
-- How often does it fail, and does it depend on the game that was left, or on another mod?
+- How often does it fail, and does it depend on the game that was left?
 - Which of the script's includes load nothing? `SentientSystemsAgents_AutosaveSetting` is another one, and the script uses it on its last line.
 - Does it fail without `UI/CityBannerManager_SentientSystemsAgents.lua`, which was new that day?
 
