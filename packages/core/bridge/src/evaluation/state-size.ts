@@ -52,12 +52,12 @@ function modelKey({ mode, provider, id }: { mode?: RunMode; provider: string; id
 }
 
 // A turn that stopped before it called the model pairs with nothing.
-function pairCalls(records: GameRecord[], player: number): Pair[] {
+function pairCalls(records: GameRecord[]): Pair[] {
 	const pairs: Pair[] = [];
 	let waiting: StateSizeRecord | undefined;
 
 	for (const record of records) {
-		if (record.event === "state_size" && record.player === player) {
+		if (record.event === "state_size") {
 			waiting = record;
 		} else if (record.event === "model_call" && waiting !== undefined) {
 			pairs.push({ state: waiting, call: record });
@@ -129,10 +129,10 @@ function stateSnapshot(record: StateSizeRecord | undefined, pairs: Pair[], fits:
 
 // A snapshot reads its turn's first record outside an answer turn.
 export function measureStateSize(game: GameData): GameStateSize {
-	const pairs = pairCalls(game.records, game.player);
+	const pairs = pairCalls(game.records);
 	const fits = fitModels(pairs);
 	const fitsByModel = new Map(fits.map((fit) => [modelKey(fit), fit]));
-	const records = game.records.filter((record): record is StateSizeRecord => record.event === "state_size" && record.player === game.player && record.answer !== true);
+	const records = game.records.filter((record): record is StateSizeRecord => record.event === "state_size" && record.answer !== true);
 	const snapshots = new Map(gameSnapshotTurns(game).map((turn) => [turn, stateSnapshot(records.find((record) => record.turn === turn), pairs, fitsByModel)]));
 
 	return { fits, snapshots };

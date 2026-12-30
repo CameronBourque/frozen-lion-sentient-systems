@@ -92,6 +92,8 @@ The log records are checked with the schemas in `src/log-events.ts`, which the c
 
 If more than one player ends turns, the evaluator measures the first and warns.
 
+`readGame` keeps the records of the measured agent and those that name no player, so no measure mixes two agents.
+
 The JSON file holds these fields:
 
 - `game`, the earliest log file's name, and `player`, the agent's player ID,
@@ -134,6 +136,7 @@ Only the Markdown rounds. The ratios have 2 decimals, the failed action rate is 
 | You name a game's log files, and the evaluator joins them in the order they started | No file says which game it belongs to, and a replayed turn has to come after its first try |
 | A gap between log files gets no note of its own | The log files table shows each file's start and turns, so a gap already shows |
 | The agent's player comes from the `turn_ended` records | The metrics lines list every player the same way, and only the agent ends turns through the bridge |
+| `readGame` picks out the agent's records, not each measure | A measure with a check of its own can miss an event, and then counts another agent's records |
 | A missing number is `null` with a reason, and the report is still written | One missing number or file doesn't hide the rest of the game |
 | Players with the same score share a place in score | A tie for the lead is still the lead, so the rank doesn't depend on the order of the lines |
 | A bad line in the log or the metrics file is skipped with a warning | A game that crashes mid-write can leave a cut-off last line, and one bad line shouldn't stop the report |

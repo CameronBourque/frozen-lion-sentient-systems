@@ -754,6 +754,14 @@ test("the first turn moves memory from another game aside, and later turns read 
 	expect(fs.existsSync(player.memoryFolder)).toBe(true);
 });
 
+test("each model call's log record names the agent's player", async () => {
+	const decision = vi.spyOn(logger, "decision");
+
+	await playTurn(await agent(), context(scripted([reply([endTurn("call-1", true)])])));
+
+	expect(decision).toHaveBeenCalledWith("model_call", expect.any(String), expect.objectContaining({ player: 3 }));
+});
+
 // Pauses the run once a model call answers, before its tool calls run.
 function pauseAfterModelCall(pause: ReturnType<typeof runPause>): void {
 	vi.spyOn(logger, "log").mockImplementation((_level, event) => {

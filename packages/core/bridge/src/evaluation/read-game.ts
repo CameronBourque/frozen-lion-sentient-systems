@@ -3,11 +3,12 @@
 import fs from "node:fs";
 import path from "node:path";
 import { metricsFilePath } from "../metrics/metrics-file.js";
-import { agentPlayer, type GameRecord, type MetricsTurns, parseLog, parseMetrics } from "./game-data.js";
+import { agentPlayer, agentRecords, type GameRecord, type MetricsTurns, parseLog, parseMetrics } from "./game-data.js";
 
 // No metrics file leaves every measure missing; reliability still counts.
 export interface GameData {
 	player: number;
+	// The player's own, so a measure never checks whose a record is.
 	records: GameRecord[];
 	metrics?: MetricsTurns;
 	warnings: string[];
@@ -155,7 +156,7 @@ export function readGame(paths: string[]): GameResult {
 	}
 
 	const agent = player.value;
-	const game = { player: agent, records, metrics: metricsRead ? metrics : undefined, warnings: [...warnings, ...player.warnings] };
+	const game = { player: agent, records: agentRecords(records, agent), metrics: metricsRead ? metrics : undefined, warnings: [...warnings, ...player.warnings] };
 
 	return { ok: true, game, logs: logs.map((log) => logFile(log, agent)) };
 }

@@ -236,7 +236,7 @@ function countRound(sdkRun: SdkRun, { usage }: SDKResultMessage): TurnEnd | unde
 
 	sdkRun.outputTokens = usage.output_tokens;
 	sdkRun.round = noUsage();
-	logModelCall(sdkRun.run.context.logger, sdkRun.run.context.model, round);
+	logModelCall(sdkRun.run.context.logger, sdkRun.run.context.model, round, sdkRun.run.agent.playerID);
 
 	return spendCall(sdkRun.run, { ...noUsage(), outputTokens });
 }

@@ -44,6 +44,41 @@ test("reads the log and the metrics file next to it", () => {
 	expect(result.game.warnings).toEqual([]);
 });
 
+test("holds only the measured agent's records when two agents play at once", () => {
+	const usage = { provider: "anthropic", id: "claude-x", inputTokens: 10, cacheReadTokens: 0, cacheWriteTokens: 0, outputTokens: 5 };
+	const size = { turn: 1, stateBytes: 100, messageBytes: 200, sections: [] };
+
+	fs.writeFileSync(logFile, lines(
+		logLine("state_size", { player: 3, ...size }),
+		logLine("state_size", { player: 4, ...size }),
+		logLine("model_call", { player: 4, ...usage, id: "gpt-y" }),
+		logLine("model_call", { player: 3, ...usage }),
+		logLine("action", { tool: "end_turn", player: 4, reason: "Done", args: {}, ok: true }),
+		logLine("turn_ended", { player: 3, turn: 1 }),
+		logLine("turn_ended", { player: 4, turn: 1 }),
+	));
+
+	const result = readGame([logFile]);
+
+	expect(result.ok && result.game.records).toEqual([
+		{ event: "state_size", player: 3, ...size },
+		{ event: "model_call", player: 3, ...usage },
+		{ event: "turn_ended", player: 3, turn: 1 },
+	]);
+});
+
+test("keeps the records that name no player, as a model call in an older log", () => {
+	fs.writeFileSync(logFile, lines(
+		logLine("model_call", { provider: "anthropic", id: "claude-x", inputTokens: 10, cacheReadTokens: 0, cacheWriteTokens: 0, outputTokens: 5 }),
+		logLine("metrics_failed", { turn: 1, reason: "no log file" }),
+		logLine("turn_ended", { player: 3, turn: 1 }),
+	));
+
+	const result = readGame([logFile]);
+
+	expect(result.ok && result.game.records.map(({ event }) => event)).toEqual(["model_call", "metrics_failed", "turn_ended"]);
+});
+
 test("passes on the warnings of both files", () => {
 	fs.writeFileSync(logFile, lines("not json", LOG));
 	fs.writeFileSync(metricsFile, lines("not json"));

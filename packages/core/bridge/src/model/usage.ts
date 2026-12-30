@@ -42,13 +42,14 @@ export function callCost(usage: Usage, price: Price): number | undefined {
 	return cost;
 }
 
-export function logModelCall(logger: Logger, model: ModelSetting, usage: Usage): void {
+export function logModelCall(logger: Logger, model: ModelSetting, usage: Usage, player?: number): void {
 	const cost = callCost(usage, model.price);
 	const cached = usage.cacheReadTokens + usage.cacheWriteTokens;
 	const input = `${usage.inputTokens} input${cached === 0 ? "" : ` (${usage.cacheReadTokens} read from the cache, ${usage.cacheWriteTokens} written to it)`}`;
 	const tokens = `${input} and ${usage.outputTokens} output tokens`;
 
 	logEvent(logger, "model_call", `${model.id}: ${tokens}${cost === undefined ? "" : `, $${cost.toFixed(4)}`}`, {
+		player,
 		mode: model.mode,
 		provider: model.provider,
 		id: model.id,

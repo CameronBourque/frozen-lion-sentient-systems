@@ -59,6 +59,7 @@ export const LOG_EVENTS = {
 	model_call: {
 		level: "decisions",
 		fields: z.object({
+			player: z.number().optional().describe("The agent whose turn made the call. Left out by npm run ask, which plays no turn, and in logs from before it was logged."),
 			mode: z.enum(RUN_MODE_NAMES).optional().describe("How the bridge ran the model. Left out in logs from before it was logged."),
 			provider: z.string(),
 			id: z.string(),

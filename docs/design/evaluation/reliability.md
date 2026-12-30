@@ -25,7 +25,7 @@ The turns played before a load still count, as the agent played them. A turn tha
 
 The records after the last `turn_ended` belong to a turn that never ended, such as one that stopped. Its actions and its forced and stopped turns count, and its model calls stay out of the tokens and cost per turn.
 
-A `model_call` record carries no player, which holds while one agent plays.
+Each `model_call` record names its `player`, so the calls of an agent that plays at the same time stay out. One from an older log names none, and counts as the agent's.
 
 ## Windows
 
@@ -38,10 +38,6 @@ The `action` and `model_call` records are at the `decisions` level, which is the
 A window with no `action` records marks its failed action rate missing. A range with no turn that ended marks its tokens and cost per turn missing.
 
 A model with no price logs no `cost`, as on a [subscription plan](../core/run-modes/subscription-token.md). If any call in a range has no price, the cost per turn is missing, and the tokens and each priced model's cost still show.
-
-## Open questions
-
-- With several agents in a game, `model_call` needs the player, so the cost and tokens go to the right agent.
 
 ## Decisions
 

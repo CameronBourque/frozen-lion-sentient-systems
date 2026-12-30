@@ -49,17 +49,15 @@ interface TurnRecords {
 const PER_TURN: ReliabilityName[] = ["inputTokensPerTurn", "outputTokensPerTurn", "costPerTurn"];
 
 // A turn started again counts once; a load's records go to the next.
-function groupTurns(records: GameRecord[], player: number): TurnRecords[] {
+function groupTurns(records: GameRecord[]): TurnRecords[] {
 	const turns = new Map<number, GameRecord[]>();
 	let pending: GameRecord[] = [];
 
 	for (const record of records) {
 		if (record.event === "turn_ended") {
-			if (record.player === player) {
-				turns.set(record.turn, [...(turns.get(record.turn) ?? []), ...pending]);
-				pending = [];
-			}
-		} else if (record.event === "model_call" || ("player" in record && record.player === player)) {
+			turns.set(record.turn, [...(turns.get(record.turn) ?? []), ...pending]);
+			pending = [];
+		} else {
 			pending.push(record);
 		}
 	}
@@ -184,7 +182,7 @@ function summarize(turns: TurnRecords[], decisions: boolean): Reliability {
 
 // The records of a turn that never ended go to the last window.
 export function measureReliability(game: GameData): GameReliability {
-	const turns = groupTurns(game.records, game.player);
+	const turns = groupTurns(game.records);
 	const decisions = game.records.some((record) => record.event === "action" || record.event === "model_call");
 	const snapshots = gameSnapshotTurns(game);
 	const windows = new Map(snapshots.map((snapshot, index) => {
