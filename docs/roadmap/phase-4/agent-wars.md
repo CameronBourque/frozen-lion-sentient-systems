@@ -15,9 +15,11 @@ The design is in [deals-and-wars.md](../../design/agents/deals-and-wars.md#what-
    Also check that a held denouncement goes out at the agent's switch and leaves no leader screen open. Commit: `docs: test a denouncement with no session`.
 4. **Failures.** When a held request fails its second check, add the reason to the agent's events for its next turn, in place of the agent players mod's log line. Commit: `feat(core): report a held request that failed`.
 5. **Wars in the state.** For each met player, list the kinds of war that the game allows now, each with [the grievances it would cost](../../findings/actions/diplomacy/kinds-of-war.md#grievances), and the turn on which each side denounced the other. Show all of it for a human player and an agent too. Commit: `feat(core): show the wars an agent can declare`.
-6. **War action.** Add a required `type` to `declare_war`, and send every war through core's gameplay script. Keep the player operation for city-states if task 2 finds a difference.
+6. **War action.** Add a required `type` to `declare_war`, and send every war through core's gameplay script, on a city-state too. A city-state takes a surprise war only.
 
-   `DeclareWarOn` doesn't check the game's rules, and adds grievances for a war that is already on. So check both first, and return the game's reasons. Commit: `feat(core): let agents choose the kind of war`.
+   `DeclareWarOn` doesn't check the game's rules, and adds grievances for a war that is already on. So check both first, and return the game's reasons.
+
+   Every refusal says why. When [the game gives no reason](../../findings/actions/diplomacy/kinds-of-war.md#refusals-with-no-reason), name the civic that is missing, the deal that waits, or Canada's ban on surprise wars. Commit: `feat(core): let agents choose the kind of war`.
 7. **Denounce action.** Add a `denounce` tool, with the Lua call that task 3 found or as a held request. Commit: `feat(core): let agents denounce a player`.
 8. **Notifications.** The [player names](done/beside-you.md#player-names) put the agent's name in [the war notification](../../findings/tuner/player-names.md#results). Check the ones for a denouncement and a peace offer too, and record all of them. Commit: `docs: check the notifications of an agent's wars and peace`.
 
