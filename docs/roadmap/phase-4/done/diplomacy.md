@@ -24,3 +24,23 @@ Where the results live:
 - The signal is in [lines.md](../../../design/core/mod/lines.md#session-signal), and the seat claim that the mod reads is in [agent-players.md](../../../design/architecture/agent-players.md#seat-claim).
 - Your leader screen is in [cover-and-spectator.md](../../../design/agents/cover-and-spectator.md#leader-screen).
 - What the game does is in [opening-requests.md](../../../findings/actions/diplomacy/opening-requests.md).
+
+## Wars and peace from an agent
+
+Pull request: feat: let agents choose their kind of war.
+
+An agent declares any kind of war that the game allows, at once and with no switch, and a refusal names everything that is missing. It denounces you at once, and anyone else at its switch. When a held request fails, its events say why on its next turn.
+
+The checks ran on Windows on 2026-12-30 in running games, with only our mods on. Scripts sent the agents' calls, so no model played.
+
+- **Wars.** Each kind that the test games allowed began at once, on city-states too. An agent attacked right after it declared a war. A formal war followed 9 turns after its denouncement and gave you 100 grievances. The attack and that war were tested apart.
+- **Refusals.** All 11 kinds were read with a missing civic, a missing denouncement, its wait, and a friendship. A deal that waits, a recent peace, and Canada's bans were checked too.
+- **Denouncements.** Yours went out during your turn, and the ones of an AI and of another agent at the switches. The wait for wars was 5 turns on Marathon and on Online speed.
+- **Notifications.** Each one named the agent. A click on a peace offer opened a leader screen, and accepting it ended the war.
+- **Not tested.** Refusing a peace offer on that screen, a real model's use of the tools, and the icon of the denouncement's notification. The newest files were sent to the game by hand, so their load from the mod's file list wasn't seen.
+
+Where the results live:
+
+- The war action and its refusals are in [deals.md](../../../design/core/mod/actions/deals.md#declare-war), and the denounce action is in [denounce.md](../../../design/core/mod/actions/denounce.md).
+- What you see is in [deals-and-wars.md](../../../design/agents/deals-and-wars.md#wars), and what waits for a switch is in [held-requests.md](../../../design/architecture/held-requests.md).
+- What the game does is in [kinds-of-war.md](../../../findings/actions/diplomacy/kinds-of-war.md), [war-check-order.md](../../../findings/actions/diplomacy/war-check-order.md), [denouncements.md](../../../findings/actions/diplomacy/denouncements.md), and [agent-notifications.md](../../../findings/actions/diplomacy/agent-notifications.md).

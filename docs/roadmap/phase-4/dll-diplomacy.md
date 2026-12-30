@@ -2,7 +2,7 @@
 
 A small DLL that lets an agent denounce any player during your turn, with no switch. Part of [phase 4](README.md).
 
-The game drops an agent's denouncement of an AI or another agent, because of [one check in its DLL](../../findings/actions/diplomacy/denouncements.md#why-the-game-drops-it). Without this DLL, [the denounce tool](agent-wars.md) holds those until the agent's switch.
+The game drops an agent's denouncement of an AI or another agent, because of [one check in its DLL](../../findings/actions/diplomacy/denouncements.md#why-the-game-drops-it). Without this DLL, [the denounce tool](../../design/core/mod/actions/denounce.md#when-it-goes-out) holds those until the agent's switch.
 
 Keep it apart from [the local game's DLL](../../design/agents/dll.md), with its own build, hooks, and status, so that each one works without the other. It holds only diplomacy actions that need it: denouncements now, and any that [phase 6](../phase-6/README.md) finds.
 
