@@ -348,7 +348,6 @@ function FakeGame.Install(env, world)
 	end
 
 	env.Players = {}
-	env.PlayersVisibility = {}
 	env.PlayerConfigurations = {}
 
 	for id, data in pairs(world.players or {}) do

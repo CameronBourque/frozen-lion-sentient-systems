@@ -1,16 +1,12 @@
 -- Tile orders: docs/findings/actions/unit-orders/tile-orders.md
 
 -- A city on a revealed tile shows its banner, so the player knows it.
-local function KnowsTile(playerID, x, y)
-	return PlayersVisibility[playerID]:IsRevealed(x, y)
-end
-
 local function FindCityInRange(playerID, x, y)
 	for _, player in ipairs(PlayerManager.GetAlive()) do
 		for _, city in player:GetCities():Members() do
 			local near = Map.GetPlotDistance(x, y, city:GetX(), city:GetY()) <= GlobalParameters.CITY_MIN_RANGE
 
-			if near and KnowsTile(playerID, city:GetX(), city:GetY()) then
+			if near and SentientSystems_IsTileRevealed(playerID, city:GetX(), city:GetY()) then
 				return Locale.Lookup(city:GetName())
 			end
 		end

@@ -64,6 +64,7 @@ function Game.fileLists(modinfo)
 	return {
 		imports = ReadPaths(modinfo, "<ImportFiles.-</ImportFiles>"),
 		files = ReadPaths(modinfo, "<Files>.-</Files>"),
+		gameplay = ReadPaths(modinfo, "<AddGameplayScripts.-</AddGameplayScripts>"),
 	}
 end
 

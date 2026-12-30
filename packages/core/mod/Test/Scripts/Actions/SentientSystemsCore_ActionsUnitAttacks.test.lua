@@ -120,7 +120,7 @@ describe("attack", function()
 
 	describe("in melee", function()
 		it("moves into an adjacent tile with an enemy unit, with the attack modifier", function()
-			local env = Load(KNIGHT, nil, { Rival(21, 20, { hidden = false }) })
+			local env = Load(KNIGHT, nil, { Rival(21, 20, { stealthy = true, foundBy = { 0 } }) })
 			local M = env.UnitOperationMoveModifiers
 
 			assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_UnitAction(0, KNIGHT.id, "attack", 21, 20)))
@@ -161,7 +161,7 @@ describe("attack", function()
 
 		it("fails for a tile with nothing to attack, or a unit the player doesn't see", function()
 			assert.equal(Failed("There is nothing to attack on that tile."), Load(KNIGHT).SentientSystems_UnitAction(0, KNIGHT.id, "attack", 21, 20))
-			assert.equal(Failed("There is nothing to attack on that tile."), Load(KNIGHT, nil, { Rival(21, 20, { hidden = true }) }).SentientSystems_UnitAction(0, KNIGHT.id, "attack", 21, 20))
+			assert.equal(Failed("There is nothing to attack on that tile."), Load(KNIGHT, nil, { Rival(21, 20, { stealthy = true }) }).SentientSystems_UnitAction(0, KNIGHT.id, "attack", 21, 20))
 		end)
 
 		it("fails when the game won't start the attack", function()

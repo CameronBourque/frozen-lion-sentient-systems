@@ -71,14 +71,13 @@ end
 
 -- As PlotToolTip.lua shows them.
 function SentientSystems_GetTileStates(playerID)
-	local visibility = PlayersVisibility[playerID]
 	local fallout = Game.GetFalloutManager()
 	local resources = Players[playerID]:GetResources()
 	local culture = Players[playerID]:GetCulture()
 	local tiles = {}
 
 	for index = 0, Map.GetPlotCount() - 1 do
-		if visibility:IsRevealed(index) then
+		if SentientSystems_IsTileRevealed(playerID, index) then
 			local plot = Map.GetPlotByIndex(index)
 			local improvement = TypeAt(GameInfo.Improvements, plot:GetImprovementType(), "ImprovementType")
 			local route = TypeAt(GameInfo.Routes, plot:GetRouteType(), "RouteType")
@@ -101,7 +100,7 @@ function SentientSystems_GetTileStates(playerID)
 				appeal = GetAppeal(plot),
 				continent = GetContinent(plot),
 				fallout = falloutTurns > 0 and falloutTurns or nil,
-				visible = visibility:IsVisible(index),
+				visible = SentientSystems_IsTileVisible(playerID, index),
 				tourism = tourism.tourism,
 				tourists = tourism.tourists ~= 0 and tourism.tourists or nil,
 				lifetime = tourism.lifetime,

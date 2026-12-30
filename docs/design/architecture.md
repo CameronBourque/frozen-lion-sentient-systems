@@ -42,8 +42,8 @@ The player list holds the IDs of the players that the bridge plays. Core reads i
 
 The two mods share the list, and the functions for held requests, in one table, `ExposedMembers.SentientSystems`. Its `agentPlayers` is the list, an array of player IDs. The game [keeps `ExposedMembers`](../findings/lua/contexts.md#what-two-mods-share) from one game to the next, even after a mod is turned off, so these rules keep an old list out:
 
-- **Core makes a new, empty table each time its UI script loads.** A list from an earlier game is then gone.
-- **The agent players mod's UI script loads after core's.** A `LoadOrder` in its `.modinfo` sets this. If it loaded first, core would erase its list.
+- **Core's gameplay script makes a new table on each load.** A list from an earlier game is then gone. The script [loads before core's UI script](../findings/lua/script-load-order.md#what-we-know-now), which adds to the table.
+- **The agent players mod's UI script loads after core's.** A `LoadOrder` in its `.modinfo` sets this. Its core range allows versions of core whose UI script makes the table, which would erase the list.
 
 ## Seat claim
 
@@ -107,6 +107,7 @@ Core asks before it prints a turn signal, with `isTurnDone(playerID)` in the [sh
 | The bridge's claim is apart from the player list | With both in one list, core would have to track who added a seat, or a stop could erase what the lobby set |
 | An MCP client's claim lasts until the connection ends, not until its turn ends | Popups also open during the AI turns, and some of them hold up the game until they close |
 | Core makes the shared table, not the agent players mod | Core is the one mod that's always on. A mod that's turned off can't clear what it left |
+| Core's gameplay script makes it, not its UI script | It loads first, so both scripts share one table |
 | The agent players mod holds an agent's requests, not core | Only agents beside you need a hold. Core would otherwise have to know about your turn and the switches |
 | The agent players mod says when an agent is done, not core or the bridge | It ends the turn, so it knows whether it will end it again. A model that played the turn again could have its late `end_turn` held for the next turn, which would then end unplayed |
 | Core tells of each action, not only of those that send the game a request | Core can't tell which request will begin your turn again. A note too many changes nothing unless your turn begins again |

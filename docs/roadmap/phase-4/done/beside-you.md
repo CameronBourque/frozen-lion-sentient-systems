@@ -122,3 +122,21 @@ Where the results live:
 - The function that returns an agent's name is in [design/core/mod/game.md](../../../design/core/mod/game.md), and the name on each record is in [design/core/bridge/logs.md](../../../design/core/bridge/logs.md).
 - The name in the feed is in [design/core/bridge-window/control/views.md](../../../design/core/bridge-window/control/views.md#feed-view), and one wait for each agent is in [session.md](../../../design/core/bridge-window/control/session.md#model-link).
 - What the notifications say is in [design/agents/deals-and-wars.md](../../../design/agents/deals-and-wars.md#what-agents-send).
+
+## Agent visibility
+
+Pull request: fix(core): give agents beside you their own visible tiles.
+
+While you're the local player, each agent's state has the tiles, units, and continents that its own player sees now, and its actions accept them. An agent also sees the stealthy units that it has found.
+
+The checks ran on Windows on 2026-12-30, in a hosted save on turn 96 with player 0 as the local player.
+
+- **Tiles and units.** Player 1's next state listed the tiles and the barbarian that a new knight uncovered, and its attack went through.
+- **Continents.** Player 1's list left out one that only others had found.
+- **Stealthy units.** Its state listed a privateer once a frigate moved beside it, and its attack on another went through. It listed no rival spy.
+- **Not tested.** Turns that a model plays, and the stealthy unit check after a restart. It was sent to the running game.
+
+Where the results live:
+
+- The rules are in [state.md](../../../design/core/mod/state.md#visibility), and the script is in [design/core/mod/README.md](../../../design/core/mod/README.md#gameplay-script).
+- The findings are in [agent-reads.md](../../../findings/tuner/agent-reads.md#visibility), [stealthy-units.md](../../../findings/state/stealthy-units.md), and [continents.md](../../../findings/state/continents.md#the-state).

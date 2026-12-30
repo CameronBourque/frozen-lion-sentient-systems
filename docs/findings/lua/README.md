@@ -9,6 +9,7 @@ The Lua states in the running game, what each one can call, and how the list cha
 | [dialect.md](dialect.md) | The game's Lua against Lua 5.1.5: version, numbers, library functions, and errors |
 | [front-end/](front-end/README.md) | The calls that set up and start a game from the main menu, auto-start, the terms screens, and what a mod can run in the front end |
 | [setup-screen/](setup-screen/README.md) | What a mod adds to the setup screen with data alone: a game mode, a game parameter, and slot options. How the mod can mark a player as an agent |
+| [script-load-order.md](script-load-order.md) | Which of one mod's two script types loads first, the gameplay script or the UI script |
 | [slots.md](slots.md) | Which player is human after a single-player host, an all-computer host, and autoplay |
 | [save-screens.md](save-screens.md) | How the mod can point the game's save screen, quicksaves, and load screen at a folder of its own, and leave other games alone |
 | [in-game-load.md](in-game-load.md) | Whether a hosted game can load a save as a hosted game, and how the main menu can finish that load |

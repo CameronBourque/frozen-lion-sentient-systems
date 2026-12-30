@@ -14,7 +14,7 @@ local function FindEnemyInSight(unit)
 			for _, other in player:GetUnits():Members() do
 				local near = Map.GetPlotDistance(unit:GetX(), unit:GetY(), other:GetX(), other:GetY()) <= range
 
-				if near and PlayersVisibility[playerID]:IsUnitVisible(other) then
+				if near and SentientSystems_IsUnitVisible(playerID, other) then
 					return other
 				end
 			end

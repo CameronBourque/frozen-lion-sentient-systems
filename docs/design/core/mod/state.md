@@ -67,11 +67,21 @@ Each section of the view has its own file in `Scripts/State/`, such as `Sentient
 
 The shape of each section is in the schemas in [packages/core/bridge/src/state/](../../../../packages/core/bridge/src/state).
 
+## Visibility
+
+`Scripts/SentientSystemsCore_Visibility.lua` answers what a player sees: whether a tile is visible, whether it's revealed, and whether a unit is visible. The state, the choices, and the actions all ask it, so an agent can act on each tile and unit that its state lists.
+
+- **Tiles.** The answer comes from the [gameplay script](README.md#gameplay-script), which is right for every player.
+- **Units.** A unit shows only on a tile that the player sees, and a spy never does. For a stealthy unit, the game's own [`GetBestDefender`](../../../findings/state/stealthy-units.md#the-call-that-knows) says whether the player has found it.
+
 ## Decisions
 
 | Decision | Reason |
 | --- | --- |
 | State comes from the player's visibility data, not the screen | A map reveal that changes only the view can never leak to an agent |
+| The `continents` list comes from the tiles that the state already holds | The game's own list follows the local player, so an agent would learn of continents that only you have found |
+| The game says which stealthy units a player has found | A rule of the mod's own would need each unit's line of sight |
+| One file answers what a player sees, and no other script in the UI state reads `PlayersVisibility` | The UI state's own tiles are old for an agent beside you. With one file, a new section or action can't read them by mistake |
 | Tile contents come from the live plot, as the tooltip shows them | A player learns a tile's contents by hovering over it. The map's resource icons come from the `RESOURCES` layer, which is empty on tiles revealed without being seen, such as near a rival's city. The tooltip still shows them |
 | The state includes the scoreboard and victory progress | A human sees it, and sweat levels measure against it |
 | Find the state size by measurement | No useful budget exists before the first full game |

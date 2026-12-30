@@ -30,7 +30,7 @@ end
 -- Every layer, as UnitFlagManager.lua and WorldInput.lua ask.
 local function HasEnemy(playerID, x, y)
 	for _, other in ipairs(Units.GetUnitsInPlotLayerID(x, y, MapLayers.ANY)) do
-		if other:GetOwner() ~= playerID and PlayersVisibility[playerID]:IsUnitVisible(other) then
+		if other:GetOwner() ~= playerID and SentientSystems_IsUnitVisible(playerID, other) then
 			return true
 		end
 	end

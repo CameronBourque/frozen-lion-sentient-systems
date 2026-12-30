@@ -1,0 +1,36 @@
+-- What a player sees: docs/design/core/mod/state.md#visibility
+
+-- Takes a plot index, or x and y, as the game's own call does.
+function SentientSystems_IsTileVisible(playerID, ...)
+	return ExposedMembers.SentientSystems.isVisible(playerID, ...)
+end
+
+function SentientSystems_IsTileRevealed(playerID, ...)
+	return ExposedMembers.SentientSystems.isRevealed(playerID, ...)
+end
+
+-- A spy and a trader find nothing, so this asks each city and unit.
+local function HasFoundStealthyUnit(playerID, unit)
+	local player = Players[playerID]
+
+	for _, owned in ipairs({ player:GetCities(), player:GetUnits() }) do
+		for _, seeker in owned:Members() do
+			local owner, id = CombatManager.GetBestDefender(seeker:GetComponentID(), unit:GetX(), unit:GetY())
+
+			if owner == unit:GetOwner() and id == unit:GetID() then
+				return true
+			end
+		end
+	end
+
+	return false
+end
+
+-- For another player's unit: docs/findings/state/stealthy-units.md
+function SentientSystems_IsUnitVisible(playerID, unit)
+	if GameInfo.Units[unit:GetUnitType()].Spy or not SentientSystems_IsTileVisible(playerID, unit:GetX(), unit:GetY()) then
+		return false
+	end
+
+	return not unit:HasHiddenVisibility() or HasFoundStealthyUnit(playerID, unit)
+end

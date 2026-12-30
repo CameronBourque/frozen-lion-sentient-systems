@@ -4,6 +4,7 @@ include("SentientSystemsCore_Common")
 SentientSystems_Include("SentientSystemsCore_Json")
 SentientSystems_Include("SentientSystemsCore_Text")
 SentientSystems_Include("SentientSystemsCore_Lookups")
+SentientSystems_Include("SentientSystemsCore_Visibility")
 SentientSystems_Include("SentientSystemsCore_Held")
 
 local MAX_LISTED = 8
@@ -111,7 +112,7 @@ function SentientSystems_GetUnseenTileFailure(playerID, x, y)
 		return offMap
 	end
 
-	if not PlayersVisibility[playerID]:IsVisible(x, y) then
+	if not SentientSystems_IsTileVisible(playerID, x, y) then
 		return "You can't see that tile."
 	end
 

@@ -40,6 +40,12 @@ local function SetPlayers(players)
 	end
 end
 
+-- In the order that the game loads them.
+local function LoadScripts()
+	Game.run(env, "Scripts/SentientSystemsCore_Gameplay.lua")
+	Game.run(env, "UI/SentientSystemsCore_UI.lua")
+end
+
 local function SetAgents(playerIDs)
 	env.ExposedMembers.SentientSystems.agentPlayers = playerIDs
 end
@@ -81,7 +87,7 @@ before_each(function()
 		end,
 	}
 	SetPlayers({})
-	Game.run(env, "UI/SentientSystemsCore_UI.lua")
+	LoadScripts()
 	env.SentientSystems_CancelDeadMoves = function() end
 	env.printed = {}
 end)
@@ -338,13 +344,13 @@ describe("the player list", function()
 		assert.same({ "[SENTIENTSYSTEMS] AGENT_TURN 1 12", "[SENTIENTSYSTEMS] AGENT_TURN 2 12" }, env.printed)
 	end)
 
-	it("drops a list left from an earlier game when the script loads", function()
+	it("drops a list left from an earlier game when a game loads", function()
 		env.ExposedMembers.SentientSystems.agentPlayers = { 0 }
 
 		-- New event tables, as the handlers of the earlier game are gone.
 		env.Events = Helpers.EventTable()
 		env.LuaEvents = Helpers.EventTable()
-		Game.run(env, "UI/SentientSystemsCore_UI.lua")
+		LoadScripts()
 		env.SentientSystems_CancelDeadMoves = function() end
 		env.printed = {}
 
@@ -353,6 +359,14 @@ describe("the player list", function()
 		assert.is_nil(env.ExposedMembers.SentientSystems.agentPlayers)
 		assert.equal(env.SentientSystems_SendHeldRequest, env.ExposedMembers.SentientSystems.sendHeldRequest)
 		assert.same({}, env.printed)
+	end)
+
+	it("keeps the list when only the UI script loads again", function()
+		SetAgents({ 1 })
+
+		Game.run(env, "UI/SentientSystemsCore_UI.lua")
+
+		assert.same({ 1 }, env.ExposedMembers.SentientSystems.agentPlayers)
 	end)
 end)
 

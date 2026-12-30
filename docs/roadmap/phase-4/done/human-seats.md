@@ -129,10 +129,10 @@ It found that an agent can play its turn while you play yours, and that the roun
 - **What an agent misses.** Its visibility is stale until the next switch to it, and its concerts do nothing without a switch. The `continents` list is the local player's. The rest of its state, its choices, and its other events were right.
 - **The visibility fix.** A gameplay script of the core mod's own has the right tiles, and shares them with the UI script.
 - **Your turn opens again.** Each order that an agent gives after you end your turn makes your turn active again. Ending it again at once worked.
-- **The plan.** [Agent visibility](../agent-visibility.md) and [agent orders beside you](beside-you.md#agent-orders-beside-you) build the fixes.
+- **The plan.** [Agent visibility](beside-you.md#agent-visibility) and [agent orders beside you](beside-you.md#agent-orders-beside-you) build the fixes.
 
 Where the results live:
 
 - The state, the visibility, and the events are in [findings/tuner/agent-reads.md](../../../findings/tuner/agent-reads.md).
 - The order of the turn ends is in [findings/tuner/turns/early-turn-end.md](../../../findings/tuner/turns/early-turn-end.md).
-- The `continents` fix is in [tech-debt/continents-per-player.md](../../../tech-debt/continents-per-player.md).
+- The `continents` list is in [findings/state/continents.md](../../../findings/state/continents.md#the-state).

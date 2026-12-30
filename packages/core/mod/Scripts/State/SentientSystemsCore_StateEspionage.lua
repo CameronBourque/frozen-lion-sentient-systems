@@ -128,14 +128,13 @@ end
 
 -- As AddPlayerCities and AddCity.
 local function GetRivalCities(player)
-	local visibility = PlayersVisibility[player:GetID()]
 	local diplomacy = player:GetDiplomacy()
 	local cities = {}
 
 	for _, other in ipairs(Game.GetPlayers()) do
 		if other:GetID() ~= player:GetID() and other:IsMajor() then
 			for _, city in other:GetCities():Members() do
-				if visibility:IsRevealed(city:GetX(), city:GetY()) then
+				if SentientSystems_IsTileRevealed(player:GetID(), city:GetX(), city:GetY()) then
 					local turns = diplomacy:GetSourceTurnsRemaining(city)
 
 					cities[#cities + 1] = {

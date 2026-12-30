@@ -56,7 +56,23 @@ return function(env, world, ctx)
 		return world.turn or 1
 	end
 
-	env.ExposedMembers = { SentientSystems = {} }
+	local revealedBy, visibleTo = {}, {}
+
+	local function IsIn(tiles, indexOrX, y)
+		return tiles[y and PlotIndex(indexOrX, y) or indexOrX] == true
+	end
+
+	-- What the gameplay script shares, right for every player.
+	env.ExposedMembers = {
+		SentientSystems = {
+			isRevealed = function(playerID, ...)
+				return IsIn(revealedBy[playerID], ...)
+			end,
+			isVisible = function(playerID, ...)
+				return IsIn(visibleTo[playerID], ...)
+			end,
+		},
+	}
 
 	env.Game.GetLocalPlayer = function()
 		return world.localPlayer or 0
@@ -137,17 +153,6 @@ return function(env, world, ctx)
 			visible[PlotIndex(position[1], position[2])] = true
 		end
 
-		-- Each takes a plot index, or x and y, as in the game.
-		env.PlayersVisibility[id] = {
-			IsRevealed = function(_, indexOrX, y)
-				return revealed[y and PlotIndex(indexOrX, y) or indexOrX] == true
-			end,
-			IsVisible = function(_, indexOrX, y)
-				return visible[y and PlotIndex(indexOrX, y) or indexOrX] == true
-			end,
-			IsUnitVisible = function(_, unit)
-				return not unit.hidden
-			end,
-		}
+		revealedBy[id], visibleTo[id] = revealed, visible
 	end)
 end

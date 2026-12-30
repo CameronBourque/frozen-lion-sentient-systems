@@ -67,8 +67,14 @@ return function(env, world, ctx)
 
 		-- The available promotions, for the fake UnitManager.CanStartCommand.
 		unit.availablePromotions = experience and Indexes(experience.available)
-		-- Whether other players' IsUnitVisible hides the unit.
-		unit.hidden = data.hidden == true
+		unit.combat = data.combat or 0
+		-- The players who have found a stealthy unit.
+		unit.foundBy = data.foundBy or {}
+
+		-- False for a spy, as in the game.
+		function unit.HasHiddenVisibility()
+			return data.stealthy == true
+		end
 
 		function unit.GetAbility()
 			return {

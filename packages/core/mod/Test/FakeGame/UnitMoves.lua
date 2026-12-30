@@ -50,7 +50,40 @@ return function(env, world, ctx)
 		env.requests[#env.requests + 1] = { unit = unit.GetID(), operation = operation, parameters = parameters }
 	end
 
+	local function HasFound(playerID, unit)
+		for _, id in ipairs(unit.foundBy) do
+			if id == playerID then
+				return true
+			end
+		end
+
+		return not unit:HasHiddenVisibility()
+	end
+
 	env.CombatManager = {
+		-- The strongest unit that the attacker's owner sees on the tile.
+		GetBestDefender = function(attacker, x, y)
+			local row = attacker.GetUnitType and env.GameInfo.Units[attacker:GetUnitType()] or {}
+			local best
+
+			if row.Spy or row.MakeTradeRoute then
+				return nil
+			end
+
+			for id, player in pairs(env.Players) do
+				for _, unit in player:GetUnits():Members() do
+					local isThere = id ~= attacker:GetOwner() and unit:GetX() == x and unit:GetY() == y
+
+					if isThere and HasFound(attacker:GetOwner(), unit) and (best == nil or unit.combat > best.combat) then
+						best = unit
+					end
+				end
+			end
+
+			if best ~= nil then
+				return best:GetOwner(), best:GetID()
+			end
+		end,
 		IsAttackChangeWarState = function(unit, x, y)
 			for _, tile in ipairs(unit.startsWar) do
 				if tile.x == x and tile.y == y then
