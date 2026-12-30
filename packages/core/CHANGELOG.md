@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.103.1](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.103.0...core-v0.103.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* **core:** end a defeated agent's turn ([63812ef](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/63812ef0e9c14f1f61497f3b70136ecc78245125))
+* **core:** end the run only when every agent player is defeated ([63812ef](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/63812ef0e9c14f1f61497f3b70136ecc78245125))
+* **core:** print a line when no agent player is left ([63812ef](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/63812ef0e9c14f1f61497f3b70136ecc78245125))
+
 ## [0.103.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.102.0...core-v0.103.0) (2026-12-30)
 
 
