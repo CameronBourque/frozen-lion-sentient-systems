@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.100.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.99.1...core-v0.100.0) (2026-12-30)
+
+
+### Features
+
+* **core:** compare the agents at the top of the report ([1b067a3](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/1b067a3d9afd9c5b0fa707d87ae3c56a1e787423))
+* **core:** measure every agent in a game ([1b067a3](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/1b067a3d9afd9c5b0fa707d87ae3c56a1e787423))
+
 ## [0.99.1](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.99.0...core-v0.99.1) (2026-12-30)
 
 
