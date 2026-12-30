@@ -1,8 +1,8 @@
 import { describe, expect, test } from "vitest";
 import type { GameRecord } from "../../src/evaluation/game-data.js";
-import type { GameData } from "../../src/evaluation/read-game.js";
 import { measureStateSize } from "../../src/evaluation/state-size.js";
 import type { RunMode } from "../../src/model/run-modes.js";
+import { agentGame } from "./game-lines.js";
 
 function ended(turn: number): GameRecord {
 	return { event: "turn_ended", player: 3, turn };
@@ -19,13 +19,13 @@ function state(turn: number, messageBytes: number, kind: { answer?: true; again?
 	return { event: "state_size", player: 3, turn, stateBytes, messageBytes, sections: [{ name: "tiles", bytes: 60 }, { name: "player", bytes: 30 }], ...flags };
 }
 
-function game(...records: GameRecord[]): GameData {
-	return { player: 3, records, warnings: [] };
+function game(...records: GameRecord[]): ReturnType<typeof agentGame> {
+	return agentGame(3, records);
 }
 
 describe("measureStateSize", () => {
 	test("fits each model's first call after a turn message as a fixed part plus tokens per byte", () => {
-		const { fits } = measureStateSize(game(
+		const { fits } = measureStateSize(...game(
 			state(1, 1000),
 			call(1500),
 			call(9999),
@@ -47,7 +47,7 @@ describe("measureStateSize", () => {
 	});
 
 	test("fits each run mode on its own, and leaves the mode out when the log doesn't name it", () => {
-		const { fits } = measureStateSize(game(
+		const { fits } = measureStateSize(...game(
 			state(1, 1000),
 			call(1500, "claude-x", "api-key"),
 			state(2, 2000),
@@ -69,7 +69,7 @@ describe("measureStateSize", () => {
 	});
 
 	test("skips a turn message no call read", () => {
-		const { fits } = measureStateSize(game(
+		const { fits } = measureStateSize(...game(
 			state(1, 5000),
 			state(1, 1000),
 			call(1500),
@@ -81,13 +81,13 @@ describe("measureStateSize", () => {
 	});
 
 	test("leaves the fit missing when every turn message has the same bytes", () => {
-		const { fits } = measureStateSize(game(state(1, 1000), call(1500), state(2, 1000), call(1600)));
+		const { fits } = measureStateSize(...game(state(1, 1000), call(1500), state(2, 1000), call(1600)));
 
 		expect(fits[0]).toMatchObject({ points: 2, tokensPerByte: null, missing: [{ name: "fixedTokens", reason: "every turn message has the same bytes" }, { name: "tokensPerByte", reason: "every turn message has the same bytes" }] });
 	});
 
 	test("gives each snapshot the state its turn began with, in bytes and in tokens", () => {
-		const { snapshots } = measureStateSize(game(
+		const { snapshots } = measureStateSize(...game(
 			state(10, 1000, { answer: true, stateBytes: 7 }),
 			call(1500),
 			state(10, 2000),
@@ -106,7 +106,7 @@ describe("measureStateSize", () => {
 	});
 
 	test("marks a snapshot's numbers missing, with the reason, when it has no record, no call, or no fit", () => {
-		const { snapshots } = measureStateSize(game(
+		const { snapshots } = measureStateSize(...game(
 			ended(10),
 			state(20, 1000),
 			ended(20),

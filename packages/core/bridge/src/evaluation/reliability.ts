@@ -1,7 +1,7 @@
-// Reliability: docs/design/evaluation/reliability.md
+// Reliability: docs/design/evaluation/skill-measure/reliability.md
 
 import type { Limits } from "../config.js";
-import type { GameRecord } from "./game-data.js";
+import type { AgentData, GameRecord } from "./game-data.js";
 import { gameSnapshotTurns, type Missing } from "./measures.js";
 import type { GameData } from "./read-game.js";
 
@@ -181,9 +181,9 @@ function summarize(turns: TurnRecords[], decisions: boolean): Reliability {
 }
 
 // The records of a turn that never ended go to the last window.
-export function measureReliability(game: GameData): GameReliability {
-	const turns = groupTurns(game.records);
-	const decisions = game.records.some((record) => record.event === "action" || record.event === "model_call");
+export function measureReliability(game: GameData, agent: AgentData): GameReliability {
+	const turns = groupTurns(agent.records);
+	const decisions = agent.records.some((record) => record.event === "action" || record.event === "model_call");
 	const snapshots = gameSnapshotTurns(game);
 	const windows = new Map(snapshots.map((snapshot, index) => {
 		const after = index === 0 ? -Infinity : snapshots[index - 1];

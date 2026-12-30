@@ -82,4 +82,21 @@ Where the results live:
 
 - The turns, the waits, and the checks are in [findings/agent-runs/beside-you.md](../../../findings/agent-runs/beside-you.md#a-game-from-the-lobby).
 - The signals are in [turn-signal.md](../../../design/agents/turn-loop/turn-signal.md), and the count is in [lines.md](../../../design/core/mod/lines.md#turn-events).
-- The metrics rule is in [metrics-line.md](../../../design/evaluation/metrics-line.md#turns-and-failures), the counted calls are in [reliability.md](../../../design/evaluation/reliability.md#records-and-turns), and the `player` field is in [logs.md](../../../design/core/bridge/logs.md).
+- The metrics rule is in [metrics-line.md](../../../design/evaluation/metrics-line.md#turns-and-failures), the counted calls are in [reliability.md](../../../design/evaluation/skill-measure/reliability.md#records-and-turns), and the `player` field is in [logs.md](../../../design/core/bridge/logs.md).
+
+## A report for each agent
+
+Pull request: feat(core): measure each agent in the evaluation report.
+
+The evaluation report measures every agent of a game, in one JSON file and one Markdown file. With several agents, the Markdown starts with a table that compares them, and then has a section for each.
+
+The checks ran on 2026-12-29, on the logs of games played before.
+
+- **Two agents.** The report on the 10 turns of the step before has a section for each agent. It counts 44 model calls for one and 37 for the other, which add up to the log's 81.
+- **One agent.** The report on the MVP gate game has the same numbers and the same Markdown as before.
+- **Not tested.** A game where an agent is defeated, which only the automated tests cover.
+
+Where the results live:
+
+- The report's fields, its sections, and the players it measures are in [report.md](../../../design/evaluation/skill-measure/report.md).
+- How the records are split between agents is in [reliability.md](../../../design/evaluation/skill-measure/reliability.md#records-and-turns).

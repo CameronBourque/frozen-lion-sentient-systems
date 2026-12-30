@@ -1,15 +1,13 @@
-// Reading a game: docs/design/evaluation/skill-measure.md
+// Reading a game: docs/design/evaluation/skill-measure/report.md
 
 import fs from "node:fs";
 import path from "node:path";
 import { metricsFilePath } from "../metrics/metrics-file.js";
-import { agentPlayer, agentRecords, type GameRecord, type MetricsTurns, parseLog, parseMetrics } from "./game-data.js";
+import { type AgentData, endedTurns, gameAgents, type GameRecord, type MetricsTurns, parseLog, parseMetrics } from "./game-data.js";
 
 // No metrics file leaves every measure missing; reliability still counts.
 export interface GameData {
-	player: number;
-	// The player's own, so a measure never checks whose a record is.
-	records: GameRecord[];
+	agents: AgentData[];
 	metrics?: MetricsTurns;
 	warnings: string[];
 }
@@ -52,8 +50,8 @@ function expandFolders(paths: string[]): { ok: true; files: string[] } | { ok: f
 	return { ok: true, files };
 }
 
-function logFile({ file, start, records }: LogText, player: number): LogFile {
-	const turns = records.flatMap((record) => record.event === "turn_ended" && record.player === player ? [record.turn] : []);
+function logFile({ file, start, records }: LogText): LogFile {
+	const turns = endedTurns(records);
 
 	return { file, start, firstTurn: turns.at(0) ?? null, lastTurn: turns.at(-1) ?? null };
 }
@@ -145,9 +143,9 @@ export function readGame(paths: string[]): GameResult {
 		metricsRead = readMetrics(log.file, metrics, warnings) || metricsRead;
 	}
 
-	const player = agentPlayer(records);
+	const agents = gameAgents(records);
 
-	if (player.value === undefined) {
+	if (agents.length === 0) {
 		return { ok: false, error: `No turn_ended record in ${expanded.files.join(", ")}, so there is no agent to measure` };
 	}
 
@@ -155,8 +153,5 @@ export function readGame(paths: string[]): GameResult {
 		warnings.push("The game has no metrics file, so every measure is missing");
 	}
 
-	const agent = player.value;
-	const game = { player: agent, records: agentRecords(records, agent), metrics: metricsRead ? metrics : undefined, warnings: [...warnings, ...player.warnings] };
-
-	return { ok: true, game, logs: logs.map((log) => logFile(log, agent)) };
+	return { ok: true, game: { agents, metrics: metricsRead ? metrics : undefined, warnings }, logs: logs.map(logFile) };
 }

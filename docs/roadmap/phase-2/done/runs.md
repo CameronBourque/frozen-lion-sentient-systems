@@ -30,5 +30,5 @@ The state was trimmed on turn 103 with `feat(core): trim the state`, and `feat(c
 
 - The setup, the pauses, the numbers per turn, the state size per era, and the evaluation report, the baseline for phase 7, are in [findings/agent-runs/mvp-gate/](../../../findings/agent-runs/mvp-gate/README.md).
 - Where the play fell short is in [play.md](../../../findings/agent-runs/mvp-gate/play.md).
-- The `state_size` record is in [design/core/bridge/logs.md](../../../design/core/bridge/logs.md), and its report in [design/evaluation/skill-measure.md](../../../design/evaluation/skill-measure.md#report).
+- The `state_size` record is in [design/core/bridge/logs.md](../../../design/core/bridge/logs.md), and its report in [design/evaluation/skill-measure/report.md](../../../design/evaluation/skill-measure/report.md).
 - The state size of the game and the trim are in [design/testing.md](../../../design/testing.md#the-mvp-gate-game), and the cost per game in [findings/agent-runs/mvp-gate/](../../../findings/agent-runs/mvp-gate/README.md#the-game).

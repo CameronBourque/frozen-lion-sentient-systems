@@ -1,4 +1,4 @@
-// Game data: docs/design/evaluation/skill-measure.md
+// Game data: docs/design/evaluation/skill-measure/report.md
 
 import type { z } from "zod";
 import { LOG_EVENTS, type LogEventName } from "../log-events.js";
@@ -9,6 +9,12 @@ export type GameRecord = { [Name in LogEventName]: { event: Name } & z.infer<typ
 export type MetricsTurn = Partial<Record<MetricsPoint, Map<number, MetricsLine>>>;
 
 export type MetricsTurns = Map<number, MetricsTurn>;
+
+// The agent's own records, so a measure never checks whose a record is.
+export interface AgentData {
+	player: number;
+	records: GameRecord[];
+}
 
 export interface Parsed<T> {
 	value: T;
@@ -101,15 +107,17 @@ export function parseMetrics(text: string, file: string): Parsed<MetricsTurns> {
 	return { value: turns, warnings };
 }
 
-// Phase 2 has one agent, so a second player's turns are left out.
-export function agentPlayer(records: GameRecord[]): Parsed<number | undefined> {
-	const players = [...new Set(records.flatMap((record) => record.event === "turn_ended" ? [record.player] : []))];
-	const warnings = players.length > 1 ? [`Players ${players.join(", ")} all ended turns, so only player ${players[0]} is measured`] : [];
-
-	return { value: players[0], warnings };
+// A record that names no player belongs to the game, or to an older log.
+function agentRecords(records: GameRecord[], player: number): GameRecord[] {
+	return records.filter((record) => !("player" in record) || record.player === undefined || record.player === player);
 }
 
-// A record that names no player belongs to the game, or to an older log.
-export function agentRecords(records: GameRecord[], player: number): GameRecord[] {
-	return records.filter((record) => !("player" in record) || record.player === undefined || record.player === player);
+export function endedTurns(records: GameRecord[]): number[] {
+	return records.flatMap((record) => record.event === "turn_ended" ? [record.turn] : []);
+}
+
+export function gameAgents(records: GameRecord[]): AgentData[] {
+	const players = new Set(records.flatMap((record) => record.event === "turn_ended" ? [record.player] : []));
+
+	return [...players].sort((a, b) => a - b).map((player) => ({ player, records: agentRecords(records, player) }));
 }
