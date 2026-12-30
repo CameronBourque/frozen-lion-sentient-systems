@@ -112,7 +112,7 @@ describe("SentientSystems_GetRivalUnitStates", function()
 	end)
 
 	it("leaves out a rival unit that hides on a visible tile", function()
-		assert.equal("[]", RivalUnitsFor({ visible = { { 25, 14 } } }, { With(WARRIOR, { hidden = true }) }))
+		assert.equal("[]", RivalUnitsFor({ visible = { { 25, 14 } } }, { With(WARRIOR, { stealthy = true }) }))
 	end)
 
 	it("leaves out a rival unit that isn't on the map or is dead", function()

@@ -154,16 +154,5 @@ return function(env, world, ctx)
 		end
 
 		revealedBy[id], visibleTo[id] = revealed, visible
-
-		-- No tile calls: docs/findings/tuner/agent-reads.md#visibility
-		env.PlayersVisibility[id] = {
-			IsUnitVisible = function(_, unit)
-				local canHide = unit:HasHiddenVisibility() or env.GameInfo.Units[unit:GetUnitType()].Spy
-
-				assert(canHide, "stale for a unit that can't hide")
-
-				return not unit.hidden
-			end,
-		}
 	end)
 end

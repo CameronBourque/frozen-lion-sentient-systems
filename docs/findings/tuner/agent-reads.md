@@ -9,7 +9,6 @@ What the core mod reads for an agent in a human seat while you're the local play
 ## Questions
 
 1. What besides a switch updates an agent's visibility in the UI states?
-2. When an agent's unit reveals a stealthy unit, does the UI side know before the next switch? A destroyer next to a submarine didn't reveal it, even with the agent as the local player, so the test had nothing to compare.
 
 ## What we know now
 
@@ -39,10 +38,7 @@ Players 0, 1, and 2 were human. Confirmed on Windows, 2026-12-22, except where a
 
   It shared `IsVisible` and `IsRevealed` through `ExposedMembers`, and `SentientSystemsCore_UI` got the same counts from them.
 - **With those values, an agent's state matches its own seat.** The state for player 1 listed the new tiles and a barbarian builder on one of them, and the attack on it went through. After a switch to player 1, only `continents` differed.
-- **The gameplay side can't say which units are hidden.** `PlayersVisibility` has no `IsUnitVisible` there. This rule agreed with the UI side's `IsUnitVisible` for 143 unit types on visible tiles, and for the spies already in the game:
-	- The gameplay side decides whether the unit's tile is visible.
-	- If `unit:HasHiddenVisibility()` is true, or the unit's `GameInfo.Units` row has `Spy`, the UI side's `IsUnitVisible` decides. Any other unit on a visible tile is visible.
-- **A spy needs its own check.** `HasHiddenVisibility()` is false for a spy, but `IsUnitVisible` never showed a rival's. Without the check, player 1's state listed another player's spy.
+- **Stealthy units and spies need more than the tile.** The checks are in [stealthy-units.md](../state/stealthy-units.md).
 - **The core mod's state and actions now use those values.** With player 0 as the local player, player 1's state listed the new tiles and a barbarian on one of them, and the attack on it did damage. The UI side still said the tile wasn't visible.
 
   The state left out another player's spies and a submarine on tiles that player 1 saw. Confirmed on Windows, 2026-12-30.
@@ -64,7 +60,7 @@ Players 0, 1, and 2 were human. Confirmed on Windows, 2026-12-22, except where a
 6. For a blocker in the middle of a turn, complete the research of an agent and of player 0 the same way, and read their blockers before and after a switch.
 7. For visibility, count the plots with `IsVisible` and `IsRevealed` in `SentientSystemsCore_UI` and in `GameCore_Tuner`. Create a scout at the edge of the player's revealed land with `UnitManager.InitUnit`, move it, and count again. Do it for an agent and for player 0.
 
-	Count again with `SentientSystems_IsTileVisible` and `SentientSystems_IsTileRevealed` in `SentientSystemsCore_UI`, and compare the tiles in `SentientSystems_GetTileStates`. For the rule, create one unit of each type as the barbarians on tiles that the agent sees.
+	Count again with `SentientSystems_IsTileVisible` and `SentientSystems_IsTileRevealed` in `SentientSystemsCore_UI`, and compare the tiles in `SentientSystems_GetTileStates`.
 8. For the events, log `GoodyHutReward`, `UnitCaptured`, `PostTourismBomb`, and `UnitMoveComplete`, and read `SentientSystems_GetEventMessages` after each step. Create the units with `UnitManager.InitUnit`:
 	- **Village.** Set `IMPROVEMENT_GOODY_HUT` next to a scout, and move the scout onto it.
 	- **Captures.** Attack a barbarian builder with an agent's knight. Then declare war between the agents, and take one's builder with the other's knight. If the tile isn't visible, share the visibility calls from `GameCore_Tuner`.

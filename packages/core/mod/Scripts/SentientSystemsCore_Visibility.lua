@@ -9,15 +9,28 @@ function SentientSystems_IsTileRevealed(playerID, ...)
 	return ExposedMembers.SentientSystems.isRevealed(playerID, ...)
 end
 
--- Only the UI state knows: docs/findings/tuner/agent-reads.md#visibility
-local function CanHide(unit)
-	return unit:HasHiddenVisibility() or GameInfo.Units[unit:GetUnitType()].Spy
+-- A spy and a trader find nothing, so this asks each city and unit.
+local function HasFoundStealthyUnit(playerID, unit)
+	local player = Players[playerID]
+
+	for _, owned in ipairs({ player:GetCities(), player:GetUnits() }) do
+		for _, seeker in owned:Members() do
+			local owner, id = CombatManager.GetBestDefender(seeker:GetComponentID(), unit:GetX(), unit:GetY())
+
+			if owner == unit:GetOwner() and id == unit:GetID() then
+				return true
+			end
+		end
+	end
+
+	return false
 end
 
+-- For another player's unit: docs/findings/state/stealthy-units.md
 function SentientSystems_IsUnitVisible(playerID, unit)
-	if not SentientSystems_IsTileVisible(playerID, unit:GetX(), unit:GetY()) then
+	if GameInfo.Units[unit:GetUnitType()].Spy or not SentientSystems_IsTileVisible(playerID, unit:GetX(), unit:GetY()) then
 		return false
 	end
 
-	return not CanHide(unit) or PlayersVisibility[playerID]:IsUnitVisible(unit)
+	return not unit:HasHiddenVisibility() or HasFoundStealthyUnit(playerID, unit)
 end

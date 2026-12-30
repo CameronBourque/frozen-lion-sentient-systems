@@ -26,9 +26,9 @@ See `CityBanner:UpdateStats` in `DLC/Expansion1/UI/CityBanners/CityBannerManager
 
 Each living player's units come from `GetUnits():Members()`, with the same calls as the player's own. Unit IDs repeat across players: player 0's scout and player 1's builder both had ID 196608, and both warriors had ID 131073.
 
-A rival unit is visible to the player when `PlayersVisibility[playerID]:IsVisible(x, y)` and `IsUnitVisible(unit)` are both `true`.
+A rival unit is visible to the player when its tile is, except a stealthy unit and a spy, which [stealthy-units.md](stealthy-units.md) covers.
 
-That holds in a UI state for the local player. For any other player, use the rule in [agent-reads.md](../tuner/agent-reads.md#visibility). See [state/tile-visibility.md](tile-visibility.md#rival-cities-and-units). Confirmed on Windows on 2026-10-24.
+In a UI state, `PlayersVisibility[playerID]:IsVisible(x, y)` is right only for [the local player](../tuner/agent-reads.md#visibility). See [state/tile-visibility.md](tile-visibility.md#rival-cities-and-units). Confirmed on Windows on 2026-10-24.
 
 ## Method
 

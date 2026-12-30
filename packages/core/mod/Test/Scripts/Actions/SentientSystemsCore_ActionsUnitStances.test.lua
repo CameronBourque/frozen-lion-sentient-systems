@@ -209,7 +209,7 @@ describe("the stance, wake, delete, plunder, and promote actions", function()
 
 			assert.equal(general, Alert(KNIGHT_AWAKE, With(ADMIRAL, { x = 13 }), { 1 }))
 			assert.equal(general, Alert(With(KNIGHT_AWAKE, { sight = 3 }), With(ADMIRAL, { x = 14 }), { 1 }))
-			assert.equal(general, Alert(KNIGHT_AWAKE, With(ADMIRAL, { hidden = true }), { 1 }))
+			assert.equal(general, Alert(KNIGHT_AWAKE, With(ADMIRAL, { stealthy = true }), { 1 }))
 			assert.equal(general, Alert(KNIGHT_AWAKE, ADMIRAL, { 1 }, {}))
 			assert.equal(general, Alert(KNIGHT_AWAKE, ADMIRAL, {}))
 		end)

@@ -1,25 +1,33 @@
 local FakeGame = require("FakeGame")
 local Game = require("Game")
+local Helpers = require("Helpers")
+
+local With = Helpers.With
+
+local SEEKER = { id = 9, type = "UNIT_WARRIOR", x = 0, y = 0 }
+local SUBMARINE = { id = 1, type = "UNIT_SUBMARINE", x = 5, y = 5, combat = 65, stealthy = true, foundBy = { 0 } }
 
 local env
 
 -- Player 0 sees (5, 5), and has only revealed (6, 5).
-local function Load(rival)
+local function Load(rivals, own)
+	own = own or { units = { SEEKER } }
 	env = Game.new()
 
 	FakeGame.Install(env, {
 		players = {
-			[0] = { visible = { { 5, 5 } }, revealed = { { 6, 5 } } },
-			[1] = { units = { rival } },
+			[0] = { visible = { { 5, 5 } }, revealed = { { 6, 5 } }, units = own.units, cities = own.cities },
+			[1] = { units = rivals },
 		},
 	})
 	Game.run(env, "Scripts/State/SentientSystemsCore_State.lua")
 end
 
-local function SeesUnit(rival)
-	Load(rival)
+-- Whether player 0 sees the first of the units, all of player 1.
+local function SeesUnit(rivals, own)
+	Load(rivals, own)
 
-	return env.SentientSystems_IsUnitVisible(0, env.Players[1]:GetUnits():FindID(rival.id))
+	return env.SentientSystems_IsUnitVisible(0, env.Players[1]:GetUnits():FindID(rivals[1].id))
 end
 
 describe("the tile checks", function()
@@ -66,20 +74,37 @@ describe("the tile checks", function()
 end)
 
 describe("SentientSystems_IsUnitVisible", function()
-	it("shows a unit on a visible tile", function()
-		assert.is_true(SeesUnit({ id = 1, type = "UNIT_WARRIOR", x = 5, y = 5 }))
+	it("shows a unit on a visible tile, with nothing to find it", function()
+		assert.is_true(SeesUnit({ With(SEEKER, { x = 5, y = 5 }) }, {}))
 	end)
 
-	it("hides a unit on a fogged tile", function()
-		assert.is_false(SeesUnit({ id = 1, type = "UNIT_WARRIOR", x = 6, y = 5 }))
+	it("hides a unit on a fogged tile, stealthy or not", function()
+		assert.is_false(SeesUnit({ With(SEEKER, { x = 6, y = 5 }) }))
+		assert.is_false(SeesUnit({ With(SUBMARINE, { x = 6 }) }))
 	end)
 
-	it("shows a stealthy unit only when the UI state does", function()
-		assert.is_false(SeesUnit({ id = 1, type = "UNIT_SUBMARINE", x = 5, y = 5, hidden = true }))
-		assert.is_true(SeesUnit({ id = 1, type = "UNIT_SUBMARINE", x = 5, y = 5, hidden = false }))
+	it("shows a stealthy unit only to a player who has found it", function()
+		assert.is_true(SeesUnit({ SUBMARINE }))
+		assert.is_false(SeesUnit({ With(SUBMARINE, { foundBy = {} }) }))
+		assert.is_false(SeesUnit({ With(SUBMARINE, { foundBy = { 2 } }) }))
 	end)
 
-	it("hides another player's spy, which has no hidden visibility of its own", function()
-		assert.is_false(SeesUnit({ id = 1, type = "UNIT_SPY", x = 5, y = 5, hidden = true }))
+	it("doesn't take another unit on the tile for the stealthy one", function()
+		local builder = { id = 2, type = "UNIT_BUILDER", x = 5, y = 5 }
+
+		assert.is_true(SeesUnit({ SUBMARINE, builder }))
+		assert.is_false(SeesUnit({ With(SUBMARINE, { foundBy = {} }), builder }))
+	end)
+
+	it("asks past a spy and a trader, and asks the cities of a player with nothing else", function()
+		local spy = { id = 7, type = "UNIT_SPY", x = 0, y = 0 }
+
+		assert.is_true(SeesUnit({ SUBMARINE }, { units = { spy, SEEKER } }))
+		assert.is_true(SeesUnit({ SUBMARINE }, { units = { spy }, cities = { { id = 1, name = "LOC_CITY_NAME_ROME", x = 1, y = 1 } } }))
+		assert.is_false(SeesUnit({ SUBMARINE }, { units = { spy } }))
+	end)
+
+	it("hides another player's spy", function()
+		assert.is_false(SeesUnit({ { id = 1, type = "UNIT_SPY", x = 5, y = 5 } }))
 	end)
 end)

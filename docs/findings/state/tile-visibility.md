@@ -23,7 +23,7 @@ What a player can know about each tile and the rivals on it, and the calls that 
 | `IsRevealed(plotIndex)` or `IsRevealed(x, y)` | `true` once the player has seen the tile |
 | `IsVisible(plotIndex)` or `IsVisible(x, y)` | `true` while one of the player's units or cities sees the tile now |
 | `GetState(plotIndex)` or `GetState(x, y)` | A `RevealedState`: `HIDDEN` is 0, `REVEALED` is 1, and `VISIBLE` is 2 |
-| `IsUnitVisible(unit)` | `true` when the player can see that unit |
+| `IsUnitVisible(unit)` | `true` when the player can see that unit, but `false` for each rival's [stealthy unit](stealthy-units.md) |
 | `GetLayerValue(layer, plotIndex)` | The value of one of the player's `VisibilityLayerTypes` layers on a plot. See [Visibility layers](#visibility-layers) |
 
 In a UI state, the values of a player who isn't the local player can be stale, as [agent-reads.md](../tuner/agent-reads.md#visibility) shows.

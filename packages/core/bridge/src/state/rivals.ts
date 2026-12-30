@@ -29,5 +29,5 @@ export const RIVAL_UNIT = z.object({
 		"The religion of a religious unit, such as RELIGION_SHINTO, as its flag shows it. Left out for any other unit. condemn_heretic needs it.",
 	),
 }).describe(
-	"A unit on a tile that is visible now, as its flag shows it. A stealthy unit or a spy is listed only while the player can see it. A unit on a fogged tile is never listed.",
+	"A unit on a tile that is visible now, as its flag shows it. A stealthy unit is listed only while the player can see it, and a spy never is. A unit on a fogged tile is never listed.",
 );
