@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.101.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.100.0...core-v0.101.0) (2026-12-30)
+
+
+### Features
+
+* **agents:** name each agent after its leader ([237c5c3](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/237c5c3eed6848a620a19ebd58ca278c531a35e4))
+* **agents:** name the people in the lobby ([237c5c3](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/237c5c3eed6848a620a19ebd58ca278c531a35e4))
+* **agents:** show a name box for every player ([237c5c3](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/237c5c3eed6848a620a19ebd58ca278c531a35e4))
+* **core:** log each agent's name ([237c5c3](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/237c5c3eed6848a620a19ebd58ca278c531a35e4))
+* **core:** name the agent in the feed ([237c5c3](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/237c5c3eed6848a620a19ebd58ca278c531a35e4))
+
+
+### Bug Fixes
+
+* **core:** keep each agent's model wait ([237c5c3](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/237c5c3eed6848a620a19ebd58ca278c531a35e4))
+
 ## [0.100.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.99.1...core-v0.100.0) (2026-12-30)
 
 
