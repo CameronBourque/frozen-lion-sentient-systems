@@ -8,6 +8,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { runPause } from "../../src/agents/pause.js";
 import { endTurnOnlyRunner } from "../../src/agents/runners/end-turn-only-runner.js";
 import { modelClientRunner } from "../../src/agents/runners/model-client-runner.js";
+import type { AgentRunner, TurnEnd } from "../../src/agents/runners/shared.js";
 import { noSpend } from "../../src/agents/spend.js";
 import { type SignalContext, turnSignal } from "../../src/agents/turn-signal.js";
 import { DEFAULT_LIMITS } from "../../src/config.js";
@@ -772,6 +773,150 @@ test("a stop closes nothing with no session signal, or with one from before a lo
 	}
 
 	expect(closes()).toBe(0);
+});
+
+const DEFEAT_3: CoreEvent = { type: "agent_defeated", playerId: 3, turn: 1, defeat: "DEFEAT_DEFAULT" };
+
+function endTurnsSent(): string[] {
+	return sent().filter((lua) => lua.includes("SentientSystems_EndTurn"));
+}
+
+test("a defeat cancels that agent's model call and drops what waits for it, and the run goes on for another agent", async () => {
+	const info = vi.spyOn(logger, "info");
+	const stops: string[] = [];
+	const { model, started } = waitingForAbort([endTurn()]);
+	const report = (reason: string): number => stops.push(reason);
+	const signal = turnSignal({ ...context(model), onStopRun: report, onGameOver: report });
+
+	answerStash(game, {
+		"SentientSystems_GetState(3)": MINIMAL_STATE,
+		"SentientSystems_GetState(5)": MINIMAL_STATE,
+		"SentientSystems_EndTurn(5, false)": { ok: true },
+		[CLOSE]: { ok: true, closed: [] },
+	});
+
+	const turn = signal.onEvent(TURN_3);
+
+	await started;
+	await signal.onEvent({ ...TURN_3, turn: 2 });
+	await signal.onEvent(DEFEAT_3);
+	await turn;
+
+	expect(info).toHaveBeenCalledWith("turn_cancelled", "Player 3's turn was cancelled, because the agent was defeated", { player: 3 });
+	expect(model.doStreamCalls).toHaveLength(1);
+	expect(endTurnsSent()).toEqual([]);
+
+	await signal.onEvent({ ...TURN_3, playerId: 5 });
+
+	expect(endTurnsSent()).toEqual([expect.stringContaining("SentientSystems_EndTurn(5, false)")]);
+	expect(stops).toEqual([]);
+});
+
+test("a defeat closes the screens that wait on the agent, once", async () => {
+	const warn = vi.spyOn(logger, "warn");
+	const { model, started } = waitingForAbort([]);
+	const signal = turnSignal(context(model));
+
+	closeAnswers({ ok: true, closed: [4] });
+
+	const turn = signal.onEvent(SESSION_3);
+
+	await started;
+	await signal.onEvent(DEFEAT_3);
+	await turn;
+	await signal.stop();
+
+	expect(warn).toHaveBeenCalledWith("sessions_closed", "Player 3 left the leader screens of player 4 with no answer: The agent was defeated", expect.anything());
+	expect(closes()).toBe(1);
+});
+
+test("a stop right after a defeat closes the agent's screens itself, once", async () => {
+	const { model, started } = waitingForAbort([]);
+	const signal = turnSignal(context(model));
+
+	closeAnswers({ ok: true, closed: [4] });
+
+	const turn = signal.onEvent(TURN_3);
+
+	await started;
+	await Promise.all([signal.onEvent(DEFEAT_3), signal.stop(), turn]);
+
+	expect(closes()).toBe(1);
+});
+
+// The defeat comes while the runner works, and the turn ends as given.
+function defeatedRun(end: () => TurnEnd): { played: Promise<void>; reasons: string[] } {
+	const reasons: string[] = [];
+	const runner: AgentRunner = {
+		runTurn: () => {
+			void signal.onEvent(DEFEAT_3);
+
+			return Promise.resolve().then(end);
+		},
+	};
+	const signal = turnSignal({ ...context(scripted([])), runner, onStopRun: (reason) => reasons.push(reason) });
+
+	return { played: signal.onEvent(TURN_3), reasons };
+}
+
+test.each<{ name: string; end: TurnEnd }>([
+	{ name: "a failure", end: { failed: "The forced end turn failed", stopRun: false } },
+	{ name: "a limit", end: { limit: "retriesPerAction" } },
+])("$name in a defeated agent's turn sends no end turn, and doesn't stop the run", async ({ end }) => {
+	const { played, reasons } = defeatedRun(() => end);
+
+	await played;
+
+	expect(reasons).toEqual([]);
+	expect(endTurnsSent()).toEqual([]);
+});
+
+test("a defeated agent's turn that throws doesn't stop the run", async () => {
+	const { played, reasons } = defeatedRun(() => {
+		throw new Error("No tools");
+	});
+
+	await played;
+
+	expect(reasons).toEqual([]);
+});
+
+test("a plan's usage limit still stops the run in a defeated agent's turn", async () => {
+	const { played, reasons } = defeatedRun(() => ({ failed: "The plan's limit is reached", stopRun: true }));
+
+	await played;
+
+	expect(reasons).toEqual(["The plan's limit is reached"]);
+});
+
+test("a forced end turn that fails because the agent was just defeated doesn't stop the run", async () => {
+	const reasons: string[] = [];
+	const runner: AgentRunner = { runTurn: () => Promise.resolve({ limit: "actionsPerTurn" }) };
+	const signal = turnSignal({ ...context(scripted([])), runner, onStopRun: (reason) => reasons.push(reason) });
+
+	answerStash(game, {
+		"SentientSystems_GetState(3)": MINIMAL_STATE,
+		get "SentientSystems_EndTurn(3, true)"() {
+			void signal.onEvent(DEFEAT_3);
+
+			return { ok: false, reason: "Player 3 is defeated." };
+		},
+	});
+	await signal.onEvent(TURN_3);
+
+	expect(endTurnsSent()).toHaveLength(1);
+	expect(reasons).toEqual([]);
+});
+
+test("a defeated agent plays again after a load of a save from before its defeat", async () => {
+	const model = scripted([endTurn()]);
+	const signal = turnSignal(context(model));
+
+	await signal.onEvent(DEFEAT_3);
+	await signal.onEvent({ type: "game_ready", turn: 1 });
+	await signal.onEvent(TURN_3);
+
+	expect(model.doStreamCalls).toHaveLength(1);
 });
 
 test("a turn signal during an answer turn waits for it, then plays the turn", async () => {

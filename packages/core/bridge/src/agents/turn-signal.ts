@@ -98,16 +98,34 @@ export function turnSignal(context: SignalContext): TurnSignal {
 			if (result.ended && !mode.answer) {
 				ended += 1;
 				context.onTurnEnded?.(ended);
-			} else if ("reason" in result) {
+			} else if ("reason" in result && (result.stopRun || !signal.aborted)) {
 				// No signal would come to play it again, so the run stops.
 				context.onStopRun?.(result.reason);
 			}
 		} catch (error) {
-			// A turn that throws stops the run the same way.
+			// A turn that throws stops the run the same way, unless cancelled.
 			logger.warn("turn_failed", `Player ${playerId}'s turn failed: ${String(error)}`, { player: playerId, reason: String(error) });
-			context.onStopRun?.(String(error));
+
+			if (!signal.aborted) {
+				context.onStopRun?.(String(error));
+			}
 		} finally {
 			running.delete(playerId);
+		}
+	};
+
+	// Defeats: docs/design/agents/turn-loop/turn-signal.md#a-defeated-agent
+	const endAgent = async (playerId: number): Promise<void> => {
+		const turn = running.get(playerId);
+
+		waiting.delete(playerId);
+		// A stop before the turn ends closes its screens instead.
+		signalled.add(playerId);
+		turn?.controller.abort("defeat");
+		await turn?.done;
+
+		if (!stopped && signalled.delete(playerId)) {
+			await closeSessions(context.client, logger, playerId, "The agent was defeated");
 		}
 	};
 
@@ -148,6 +166,12 @@ export function turnSignal(context: SignalContext): TurnSignal {
 		if (event.type === "game_over") {
 			ending = { victory: event.victory, winners: event.winners };
 			context.onGameOver?.(`The game ended with ${event.victory}`);
+
+			return;
+		}
+
+		if (event.type === "agent_defeated") {
+			await endAgent(event.playerId);
 
 			return;
 		}

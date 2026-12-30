@@ -145,7 +145,7 @@ local function OnPlayerTurnActivated(playerID, isFirstTime)
 		SentientSystems_ForgetEndTurn(playerID)
 	end
 
-	if IsAgentID(playerID) then
+	if IsAgentID(playerID) and Players[playerID]:IsAlive() then
 		PrintAgentTurn(playerID)
 	end
 end
@@ -164,7 +164,7 @@ Events.UnitMoveComplete.Add(SentientSystems_CatchErrors("OnUnitMoveComplete", On
 local function IsAgentSeatedAfterTurn(player)
 	local playerID = player:GetID()
 
-	return IsAgentPlayer(player) and playerID == Game.GetLocalPlayer() and not SentientSystems_HasTurnToPlay(playerID)
+	return IsAgentPlayer(player) and player:IsAlive() and playerID == Game.GetLocalPlayer() and not SentientSystems_HasTurnToPlay(playerID)
 end
 
 -- Keeps a person's statements too: docs/design/core/mod/state.md

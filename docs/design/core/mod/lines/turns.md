@@ -4,6 +4,8 @@ The lines that say an agent has a turn to play or a leader screen to answer, and
 
 ## Turn events
 
+A defeated agent gets no turn or session line, so the bridge starts nothing for it.
+
 The UI script listens for `Events.PlayerTurnActivated` and prints `AGENT_TURN <playerID> <turn>` when an agent player's turn starts, with the game turn. The tuner connection carries that line to the bridge, which logs the turn number as the turn starts.
 
 The bridge also reads a line with no turn, from an older core mod, and logs the start without a number. It reads an `again` with no count as a count of 1.

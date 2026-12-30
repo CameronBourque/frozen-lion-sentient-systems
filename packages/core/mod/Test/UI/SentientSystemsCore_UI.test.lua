@@ -162,6 +162,14 @@ describe("the turn event", function()
 		assert.same({ "[SENTIENTSYSTEMS] AGENT_TURN 0 12" }, env.printed)
 	end)
 
+	it("prints nothing for an agent player that was defeated", function()
+		SetPlayers({ [0] = DeadPlayer(0) })
+
+		Helpers.Fire(env.Events, "PlayerTurnActivated", 0, true)
+
+		assert.same({}, env.printed)
+	end)
+
 	it("prints OPTION_OFF before AGENT_TURN for each option that's off", function()
 		env.options = { QuickMovement = false, QuickCombat = 0 }
 		SetPlayers({ [0] = Player(0, true, true) })
@@ -600,6 +608,14 @@ describe("the diplomacy statement event", function()
 
 			Helpers.Fire(env.Events, "DiplomacyStatement", 0, 1, { SessionID = 7 })
 			env.SentientSystems_Resync()
+
+			assert.same({}, env.printed)
+		end)
+
+		it("prints nothing for an agent player that was defeated in the seat", function()
+			SetPlayers({ [0] = DeadPlayer(0) })
+
+			Helpers.Fire(env.Events, "DiplomacyStatement", 4, 0, { SessionID = 7 })
 
 			assert.same({}, env.printed)
 		end)

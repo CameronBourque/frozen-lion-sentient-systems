@@ -30,11 +30,11 @@ The bridge stops a run in these ways:
   A [plan's usage limit](../../core/run-modes/subscription-token.md) stops the run the same way, because every later call fails until the plan resets.
 - **A stopped turn.** Any turn that stops without an end turn, or throws, stops the run too, such as a failed model call or a state that can't be read.
 
-  The game waits on the agent, so no turn signal would come to play the turn again, and the run would never end. A cancelled or skipped turn doesn't stop it.
+  The game waits on the agent, so no turn signal would come to play the turn again, and the run would never end. A cancelled or skipped turn doesn't stop it. Neither does a turn that fails or reaches a turn limit while it is cancelled, since the cancel can cause both.
 
 - **Game over.** A [game over line](../../core/mod/lines/load-and-end.md#game-over-lines) stops the run as the stop key does: on `GAME_OVER`, or on `NO_AGENTS_LEFT` once every agent player in the game is defeated. No turn signal would come after either one, because the game pauses on its end screen or has no agent left to play.
 
-  One agent's defeat doesn't stop the run, since the run plays every agent. A run that starts after the last defeat stops at once, because the resync prints the line again.
+  One agent's defeat [ends only that agent's turn](turn-signal.md#a-defeated-agent), since the run plays every agent. A run that starts after the last defeat stops at once, because the resync prints the line again.
 
   After a `GAME_OVER`, the `final` [metrics lines](../../evaluation/metrics-line.md#turns-and-failures) say who won and how. A game load forgets it, since the loaded save may come before the end.
 - **Exit line.** Without a terminal, the [exit line](../../core/mod/lines/load-and-end.md#exit-line) stops the run as the stop key does, and the bridge exits. Nobody is there to load another game, so no turn signal would come. The turns cancel first, so the stop writes no final metrics.

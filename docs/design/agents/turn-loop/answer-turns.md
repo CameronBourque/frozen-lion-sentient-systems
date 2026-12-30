@@ -35,6 +35,7 @@ The round waits on each open screen, so the bridge closes the ones that get no a
 
 - **A [turn limit](failure-handling.md).** The answer turn ends, and the run goes on.
 - **`--end-turn-only`.** It has no model to answer with, so it closes the screens at once, and the run goes on. Its runner says so with `canAnswer`.
+- **A [defeated agent](turn-signal.md#a-defeated-agent).** Once its turn is cancelled, the bridge closes its screens, and the run goes on.
 - **A run that stops.** Once its turns end, the bridge closes the screens of each player that had a session signal since the last load. This covers a [session spending limit](stopping.md) and a failed model call, which stop the run.
 
 A game load, or an exit to the main menu, closes nothing, since the screens went with the game.
