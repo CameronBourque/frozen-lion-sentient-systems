@@ -1,6 +1,6 @@
 # Notices of a denouncement
 
-Status: confirmed. A notification of the type `NOTIFICATION_DIPLO_FRIENDSHIP_EXPIRED`, sent from the UI state, took the mod's text, could be dismissed, and was still listed on your next turn.
+Status: confirmed. A notification of the type `NOTIFICATION_DIPLO_FRIENDSHIP_EXPIRED`, sent from the UI state, took the mod's text, could be dismissed, and was still on the panel on your next turn.
 
 Which of the game's notification types can tell you that an agent denounced you, as [the game doesn't](denouncements.md#the-call).
 
@@ -15,7 +15,8 @@ Confirmed on Windows in a single-player game with Gathering Storm, 2026-12-30.
 - **Name the type by its hash.** `DB.MakeHash("NOTIFICATION_DECLARE_WAR")` worked. `NotificationTypes` has only some types under a short name, such as `DIPLOMACY_SESSION` and `USER_DEFINED_1`.
 - **Two types last into your next turn.** They are the expired friendship and the expired alliance. Their rows in `Notifications.xml` set `ExpiresEndOfNextTurn`.
 - **The other types depend on when they come.** One sent during your turn was gone when the next began. Of those sent just after you ended it, only the grievances one was still listed.
-- **A click does nothing special.** `NotificationPanel.lua` has no handler for the expired friendship, so the default one looks at the notification's place, and this one has none. From game files.
+- **`GetList` also lists what you dismissed.** `IsDismissed()` tells them apart, and `GetNotificationEntry` in `NotificationPanel` finds only those on the panel. Checked that way in a hosted game, the expired friendship was on the panel on the next turn and gone the turn after.
+- **A click does nothing special.** `NotificationPanel.lua` has no handler for the expired friendship, so the default one looks at the notification's place, and this one has none. A click [opened nothing](agent-notifications.md).
 - **The game has the words.** `LOC_DIPLOMACY_DENOUNCE_NOTIFICATION_MESSAGE_INITIAL` is "You have been Denounced", and the same key with `SUMMARY` is "{name} has denounced your civilization."
 
 ## Method

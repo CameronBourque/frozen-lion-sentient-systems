@@ -13,6 +13,7 @@ The game calls that answer deals and leader screens, declare war, and propose pe
 | [war-check-order.md](war-check-order.md) | What each kind of war needs, and which reason the game gives when more than one thing is missing |
 | [denouncements.md](denouncements.md) | The game call that denounces a player with no session, and the check that stops it for some targets |
 | [denouncement-notices.md](denouncement-notices.md) | Which of the game's notification types can tell you of a denouncement, and how long each one lasts |
+| [agent-notifications.md](agent-notifications.md) | What you are told of an agent's war, denouncement, and peace offer, and what a click on each one does |
 | [computer-slot-requests.md](computer-slot-requests.md) | How an AI's request reaches a held-back computer player, and how that player answers it |
 | [between-held-back-players.md](between-held-back-players.md) | Who answers a deal sent to a held-back player, and how a deal sent on the receiver's turn waits for it |
 | [between-human-seats.md](between-human-seats.md) | How a deal between you and an agent in a human seat is sent, accepted, and refused, and when the native AI answers it |

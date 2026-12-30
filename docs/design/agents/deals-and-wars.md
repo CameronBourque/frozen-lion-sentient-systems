@@ -10,6 +10,8 @@ An agent decides on a deal or a peace during the round, and the agent players mo
 
 The offers wait for you as notifications at the start of your next turn, with the game's other notifications. A click on one opens the leader screen, where you accept or refuse it.
 
+The game's notification calls a peace offer [a deal](../../findings/actions/diplomacy/agent-notifications.md), and only the leader screen shows that it is peace. When several offers wait, a click opens the oldest one first.
+
 Peace with a city-state needs no switch, so it isn't held.
 
 ### Wars
