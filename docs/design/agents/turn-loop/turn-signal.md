@@ -8,6 +8,8 @@ The first signal for a player builds its agent: the system prompt, an in-process
 
 One turn runs at a time for each agent. A turn signal while the agent's turn still runs logs `turn_waiting` with the signal's game turn, and plays once that turn ends. A signal on a turn the agent already ended logs `turn_skipped`, as [one turn](README.md#one-turn) says.
 
+Two agents can play the same game turn at once, each with its own turn. They share what belongs to the game, such as the set of game turns whose [metrics lines](../../evaluation/metrics-line.md#turns-and-failures) are written.
+
 A game load cancels the running turns and resets the agents, as [game-load.md](../game-load.md) says. A turn that ends logs `turn_ended` with the game turn it ended, and one that throws logs `turn_failed` as a warning and [stops the run](stopping.md), as a turn that stops does.
 
 An agent in a computer slot gets its turn the same way. The core mod's hold-back handler makes it the human player and the local player at its turn start, before `PlayerTurnActivated` fires, so the line prints for it.

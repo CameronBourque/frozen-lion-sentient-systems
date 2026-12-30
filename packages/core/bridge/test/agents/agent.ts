@@ -14,5 +14,5 @@ export async function testAgent(client: GameClient, logger: Logger, folder: stri
 	const toolContext: ToolContext = { client, player: PLAYER_3, memory: () => folder, logger };
 	const tools = await connectClient(createServer(toolContext));
 
-	return { playerID: 3, system: SYSTEM, tools, definitions: await toolDefinitions(tools), memoryFolder: folder, toolContext, first, metricsTurns: new Set() };
+	return { playerID: 3, system: SYSTEM, tools, definitions: await toolDefinitions(tools), memoryFolder: folder, toolContext, first };
 }

@@ -355,6 +355,85 @@ test("a stop with no turn since the last game load writes no final metrics", asy
 	expect(sent()).not.toContain("SentientSystems_Stash(SentientSystems_GetGame())");
 });
 
+// The turn and the player of each start line, in the file's order.
+function startLines(): string[] {
+	logger.closeFile();
+
+	const lines = fs.readFileSync(path.join(root, "game.metrics.jsonl"), "utf8").trimEnd().split("\n").map((line) => JSON.parse(line) as { point: string; turn: number; player: number });
+
+	return lines.filter(({ point }) => point === "start").map(({ turn, player }) => `turn ${turn}, player ${player}`);
+}
+
+// Players 3 and 4 are agents, and player 5 is not.
+function onGameTurn(turn: number): void {
+	answerStash(game, {
+		"SentientSystems_GetState(3)": { ...MINIMAL_STATE, turn },
+		"SentientSystems_GetState(4)": { ...MINIMAL_STATE, turn },
+		"SentientSystems_EndTurn(3, false)": { ok: true },
+		"SentientSystems_EndTurn(4, false)": { ok: true },
+		"SentientSystems_GetMetrics()": { players: [playerMetrics(3, 40), playerMetrics(4, 20), playerMetrics(5, 30)] },
+	});
+}
+
+const turnOf = (playerId: number, turn: number): CoreEvent => ({ type: "turn", playerId, turn, again: false });
+
+const linesOf = (turn: number): string[] => [3, 4, 5].map((player) => `turn ${turn}, player ${player}`);
+
+test("two agents that start a game turn at once write one start line for each player", async () => {
+	const signal = turnSignal(context(scripted([1, 2, 3, 4].map(endTurn))));
+
+	logger.openFile(path.join(root, "game.log"));
+
+	for (const turn of [1, 2]) {
+		onGameTurn(turn);
+		await Promise.all([signal.onEvent(turnOf(3, turn)), signal.onEvent(turnOf(4, turn))]);
+	}
+
+	expect(startLines()).toEqual([...linesOf(1), ...linesOf(2)]);
+});
+
+test("an agent that starts a game turn after the other ended it writes no start lines", async () => {
+	const signal = turnSignal(context(scripted([1, 2].map(endTurn))));
+
+	logger.openFile(path.join(root, "game.log"));
+	onGameTurn(1);
+	await signal.onEvent(turnOf(3, 1));
+	await signal.onEvent(turnOf(4, 1));
+
+	expect(startLines()).toEqual(linesOf(1));
+});
+
+test("a load onto a turn with start lines keeps them, and the turns after it write again", async () => {
+	const signal = turnSignal(context(scripted([1, 2, 3, 4, 5, 6, 7, 8].map(endTurn))));
+
+	const play = async (turn: number): Promise<void> => {
+		onGameTurn(turn);
+		await Promise.all([signal.onEvent(turnOf(3, turn)), signal.onEvent(turnOf(4, turn))]);
+	};
+
+	logger.openFile(path.join(root, "game.log"));
+	await play(1);
+	await play(2);
+	await signal.onEvent({ type: "game_ready", turn: 1 });
+	await play(1);
+	await play(2);
+
+	expect(startLines()).toEqual([...linesOf(1), ...linesOf(2), ...linesOf(2)]);
+});
+
+test("a load onto a turn with no start lines writes them", async () => {
+	const signal = turnSignal(context(scripted([1, 2].map(endTurn))));
+
+	logger.openFile(path.join(root, "game.log"));
+	onGameTurn(5);
+	await signal.onEvent(turnOf(3, 5));
+	await signal.onEvent({ type: "game_ready", turn: 3 });
+	onGameTurn(3);
+	await signal.onEvent(turnOf(3, 3));
+
+	expect(startLines()).toEqual([...linesOf(5), ...linesOf(3)]);
+});
+
 const GAME_OVER: CoreEvent = { type: "game_over", turn: 91, victory: "VICTORY_CULTURE", winners: [3] };
 
 // The final metrics and replay data go next to the log file.

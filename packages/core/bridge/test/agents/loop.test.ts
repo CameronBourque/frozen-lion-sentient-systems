@@ -59,7 +59,7 @@ const CACHE: Cache = (key) => ({ call: { test: { key } } });
 function context(model: MockLanguageModelV4, limits: Partial<Limits> = {}, setting: ModelSetting = NO_MODEL): LoopContext {
 	const runner = modelClientRunner({ model, provider: "anthropic", mode: "api-key", effort: "", cache: CACHE });
 
-	return { client, logger, runner, model: setting, journalEntries: 5, limits: () => ({ ...DEFAULT_LIMITS, ...limits }), sessionSpend: noSpend(), pause: runPause(), now: () => new Date("2026-11-25T12:00:00Z") };
+	return { client, logger, runner, model: setting, journalEntries: 5, limits: () => ({ ...DEFAULT_LIMITS, ...limits }), sessionSpend: noSpend(), pause: runPause(), metricsTurns: new Set(), now: () => new Date("2026-11-25T12:00:00Z") };
 }
 
 function endTurn(id: string, force: boolean): Content {
@@ -610,38 +610,6 @@ test("a turn started again keeps its first start metrics lines", async () => {
 	logger.closeFile();
 
 	expect(fs.readFileSync(path.join(root, "game.metrics.jsonl"), "utf8").trimEnd().split("\n")).toHaveLength(1);
-});
-
-test("a load onto a turn with start metrics lines keeps them, and the turns after it write again", async () => {
-	const player = await agent();
-	const model = scripted([1, 2, 3, 4].map((call) => reply([endTurn(`call-${String(call)}`, true)])));
-	const onTurn = (turn: number): void => answerStash(game, {
-		"SentientSystems_GetState(3)": { ...MINIMAL_STATE, turn },
-		"SentientSystems_EndTurn(3, true)": { ok: true },
-		"SentientSystems_GetMetrics()": { players: [playerMetrics(3, 25)] },
-	});
-
-	logger.openFile(path.join(root, "game.log"));
-
-	for (const turn of [1, 2]) {
-		onTurn(turn);
-		await playTurn(player, context(model));
-	}
-
-	// What the turn signal does on a game load.
-	player.first = true;
-	player.endedTurn = undefined;
-
-	for (const turn of [1, 2]) {
-		onTurn(turn);
-		await playTurn(player, context(model));
-	}
-
-	logger.closeFile();
-
-	const turns = fs.readFileSync(path.join(root, "game.metrics.jsonl"), "utf8").trimEnd().split("\n").map((line) => (JSON.parse(line) as { turn: number }).turn);
-
-	expect(turns).toEqual([1, 2, 2]);
 });
 
 test("a game load during the model call cancels the turn, without a stop warning", async () => {

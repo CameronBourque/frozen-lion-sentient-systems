@@ -12,7 +12,7 @@ import { type Agent, type CancelReason, type LoopContext, type TurnResult, answe
 
 type TurnEvent = Extract<CoreEvent, { type: "turn" }>;
 
-export interface SignalContext extends LoopContext {
+export interface SignalContext extends Omit<LoopContext, "metricsTurns"> {
 	knowledge: Knowledge;
 	memory: MemorySource;
 	onTurnEnded?: (ended: number) => void;
@@ -39,6 +39,8 @@ export function turnSignal(context: SignalContext): TurnSignal {
 	const running = new Map<number, RunningTurn>();
 	const waiting = new Map<number, TurnEvent>();
 	const loaded = new Set<number>();
+	const metricsTurns = new Set<number>();
+	const loopContext: LoopContext = { ...context, metricsTurns };
 	let stopped = false;
 	let ended = 0;
 	// A bridge that stops at the main menu writes no final metrics.
@@ -69,8 +71,8 @@ export function turnSignal(context: SignalContext): TurnSignal {
 			}
 
 			const result: TurnResult = mode.answer
-				? await answerSessions(agent, context, { signal })
-				: await playTurn(agent, context, { again: mode.again, signal });
+				? await answerSessions(agent, loopContext, { signal })
+				: await playTurn(agent, loopContext, { again: mode.again, signal });
 
 			if (result.ended && !mode.answer) {
 				ended += 1;
@@ -102,6 +104,12 @@ export function turnSignal(context: SignalContext): TurnSignal {
 	const onEvent = async (event: CoreEvent): Promise<void> => {
 		if (event.type === "game_ready") {
 			agents.forEach((_, playerId) => loaded.add(playerId));
+			// The save can come from mid-turn, so its turn keeps its lines.
+			metricsTurns.forEach((turn) => {
+				if (turn !== event.turn) {
+					metricsTurns.delete(turn);
+				}
+			});
 			playedSinceLoad = false;
 			ending = undefined;
 			defeated.clear();
@@ -196,5 +204,5 @@ async function buildAgent(context: SignalContext, playerID: number): Promise<Age
 	const toolContext: ToolContext = { client, player: () => Promise.resolve({ ok: true, playerID }), memory, logger };
 	const tools = await connectClient(createServer(toolContext));
 
-	return { playerID, system: system.text, tools, definitions: await toolDefinitions(tools), memoryFolder: memory(playerID), toolContext, first: true, metricsTurns: new Set() };
+	return { playerID, system: system.text, tools, definitions: await toolDefinitions(tools), memoryFolder: memory(playerID), toolContext, first: true };
 }

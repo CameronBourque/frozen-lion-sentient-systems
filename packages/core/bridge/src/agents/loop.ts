@@ -28,7 +28,6 @@ export interface Agent {
 	toolContext: ToolContext;
 	first: boolean;
 	endedTurn?: number;
-	metricsTurns: Set<number>;
 }
 
 // An ISO time, since the status goes to the window as JSON.
@@ -50,6 +49,8 @@ export interface LoopContext {
 	onModelWait?: (wait: ModelWait | undefined) => void;
 	now: () => Date;
 	pause: RunPause;
+	// One set for the game, so the agents write each turn's metrics once.
+	metricsTurns: Set<number>;
 	gameWaitMs?: number;
 	retryWaitMs?: number;
 }
@@ -106,9 +107,10 @@ export async function playTurn(agent: Agent, context: LoopContext, { again = fal
 	}
 
 	// At the start, so the score and its categories agree.
-	if (!again && !(agent.first && agent.metricsTurns.has(turn))) {
+	if (!again && !context.metricsTurns.has(turn)) {
+		// Before the write, since another agent can start during it.
+		context.metricsTurns.add(turn);
 		await writeMetrics(client, logger, { turn, point: "start", time: now() });
-		agent.metricsTurns.add(turn);
 	}
 
 	const read = agent.first ? startMemory(agent.memoryFolder, turn, now()) : readMemory(agent.memoryFolder, now());

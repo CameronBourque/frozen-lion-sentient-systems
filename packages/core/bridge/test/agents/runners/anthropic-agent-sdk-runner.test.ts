@@ -62,6 +62,7 @@ function context(fake: FakeQuery, limits: Partial<Limits> = {}, model: ModelSett
 		limits: () => ({ ...DEFAULT_LIMITS, ...limits }),
 		sessionSpend: noSpend(),
 		pause: runPause(),
+		metricsTurns: new Set(),
 		now: () => new Date("2026-11-27T12:00:00Z"),
 	};
 }

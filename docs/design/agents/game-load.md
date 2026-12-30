@@ -12,6 +12,8 @@ A signal that comes while a cancelled turn still waits on a call waits for it to
 
 The load also resets every agent. Its next turn plays even on a turn number it already ended, because the loaded save may be an earlier copy of that turn. It calls `startMemory` again, as on a restart, because the loaded game may be another game or an earlier save.
 
+The turns after the loaded one write their [metrics lines](../evaluation/metrics-line.md#turns-and-failures) again, and the loaded turn keeps the ones it has.
+
 ## Silent game
 
 The game stops answering a while before a load's `GAME_READY`, such as while its load menu is open. Each tool call then waits out the tuner's 10 s timeout and fails, and before this wait, the model was called again for each failure.
