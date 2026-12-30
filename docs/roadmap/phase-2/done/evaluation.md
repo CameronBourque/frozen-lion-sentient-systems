@@ -10,9 +10,9 @@ The skill measure compares the agent with every other living major player every 
 
 The reliability numbers come from the log at the default level: the failed action rate, the forced and stopped turns, and the cost and tokens per turn. The report design names what `npm run evaluate` reads, and the fields of its JSON and Markdown files.
 
-- The measures, the reliability numbers, the report, and their decisions are in [design/evaluation/skill-measure.md](../../../design/evaluation/skill-measure.md).
-- The reliability numbers moved to [design/evaluation/reliability.md](../../../design/evaluation/reliability.md) in the evaluator step, with the open question on `model_call` with several agents.
-- The open question on a native AI reference run is in the skill measure's [open questions](../../../design/evaluation/skill-measure.md#open-questions).
+- The measures, the reliability numbers, the report, and their decisions are in [design/evaluation/skill-measure/](../../../design/evaluation/skill-measure/README.md).
+- The reliability numbers moved to [design/evaluation/skill-measure/reliability.md](../../../design/evaluation/skill-measure/reliability.md) in the evaluator step, with the open question on `model_call` with several agents.
+- The open question on a native AI reference run is in the skill measure's [open questions](../../../design/evaluation/skill-measure/strength.md#open-questions).
 
 ## Evaluator
 
@@ -28,6 +28,6 @@ On 2026-11-29, `--end-turn-only --turns 10` on a save at turn 85, with 12 living
 
 The **Score** tab, read once the game reached turn 93, showed the agent first with 1202 against 453, and the 12 players in the same order. Each score was a few points higher, because the game updates the score when it processes the turn.
 
-- The command, the report's fields, and the snapshots are in [design/evaluation/skill-measure.md](../../../design/evaluation/skill-measure.md#report).
-- The reliability numbers and how the log's records map to turns are in [design/evaluation/reliability.md](../../../design/evaluation/reliability.md).
+- The command, the report's fields, and the snapshots are in [design/evaluation/skill-measure/report.md](../../../design/evaluation/skill-measure/report.md).
+- The reliability numbers and how the log's records map to turns are in [design/evaluation/skill-measure/reliability.md](../../../design/evaluation/skill-measure/reliability.md).
 - The `start` and `final` writes, and which write the review keeps, are in [design/evaluation/metrics-line.md](../../../design/evaluation/metrics-line.md#turns-and-failures).

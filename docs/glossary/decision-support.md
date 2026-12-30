@@ -14,7 +14,7 @@ The names for the bridge code that helps the agents decide, and for how their pl
 | Relative measure | One of the agent's numbers compared with the other players' numbers on the same turn, such as its rank or its ratio to the leader | [measures.md](../design/evaluation/measures.md#relative-measures) |
 | Scenario test | A test that loads a save at one hard moment, lets the agent play a few turns, and checks the outcome with code | [testing.md](../design/testing.md#scenario-tests) |
 | Significance score | The bridge's score for how much a model turn matters, from its wake triggers, the decisions waiting, and the scoreboard. It sets the model tier | [model-routing.md](../design/decision-support/model-routing.md#significance-score) |
-| Skill measure | The measures of how strong the agent's play is against the other living major players, apart from the sweat level targets | [skill-measure.md](../design/evaluation/skill-measure.md) |
+| Skill measure | The measures of how strong the agent's play is against the other living major players, apart from the sweat level targets | [skill-measure/](../design/evaluation/skill-measure/README.md) |
 | Standing order | A multi-turn plan, such as a build list or a unit goal, that plain code in the bridge carries out each turn until it finishes or the agent cancels it | [standing-orders.md](../design/decision-support/standing-orders.md#orders) |
 | State diff | The changes since the agent's last model turn, which the bridge sends in place of the full state | [standing-orders.md](../design/decision-support/standing-orders.md#state-diff) |
 | Target band | The range of relative measures that counts as on target for one sweat level | [measures.md](../design/evaluation/measures.md#targets) |

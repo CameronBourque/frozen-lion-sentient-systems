@@ -1,4 +1,4 @@
-// Game data: docs/design/evaluation/skill-measure.md
+// Game data: docs/design/evaluation/skill-measure/report.md
 
 import type { z } from "zod";
 import { LOG_EVENTS, type LogEventName } from "../log-events.js";

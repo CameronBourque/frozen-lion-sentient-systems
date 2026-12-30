@@ -1,4 +1,4 @@
-// Reliability: docs/design/evaluation/reliability.md
+// Reliability: docs/design/evaluation/skill-measure/reliability.md
 
 import type { Limits } from "../config.js";
 import type { GameRecord } from "./game-data.js";

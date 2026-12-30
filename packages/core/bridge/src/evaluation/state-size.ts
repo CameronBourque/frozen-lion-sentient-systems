@@ -1,4 +1,4 @@
-// State size: docs/design/evaluation/state-size.md
+// State size: docs/design/evaluation/skill-measure/state-size.md
 
 import type { RunMode } from "../model/run-modes.js";
 import type { GameRecord } from "./game-data.js";

@@ -90,7 +90,7 @@ When the loaded turn's own write failed before the load, such as when the load c
 
 The turns after a load replay the game, so they write their `start` lines again. The review keeps the latest write for each turn and point, so a player who left the game drops out of a replayed turn.
 
-A load starts new files, so the replay is often in a later file, and the evaluator [joins a game's files](skill-measure.md#report) in the order they started.
+A load starts new files, so the replay is often in a later file, and the evaluator [joins a game's files](skill-measure/report.md#files-read) in the order they started.
 
 The file holds the writes in the order they were made, so the latest is the last one in the file, whatever its `time`.
 

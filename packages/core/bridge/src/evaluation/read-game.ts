@@ -1,4 +1,4 @@
-// Reading a game: docs/design/evaluation/skill-measure.md
+// Reading a game: docs/design/evaluation/skill-measure/report.md
 
 import fs from "node:fs";
 import path from "node:path";

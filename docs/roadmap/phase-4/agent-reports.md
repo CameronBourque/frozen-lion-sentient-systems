@@ -19,5 +19,5 @@ The report on the 10 turns of [two agents in one game](../../findings/agent-runs
 
 ## Record
 
-- [design/evaluation/skill-measure.md](../../design/evaluation/skill-measure.md#report): the report's fields and sections, and which players it measures.
-- [design/evaluation/reliability.md](../../design/evaluation/reliability.md#records-and-turns): how records are split between agents.
+- [design/evaluation/skill-measure/report.md](../../design/evaluation/skill-measure/report.md): the report's fields and sections, and which players it measures.
+- [design/evaluation/skill-measure/reliability.md](../../design/evaluation/skill-measure/reliability.md#records-and-turns): how records are split between agents.

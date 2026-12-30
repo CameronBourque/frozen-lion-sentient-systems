@@ -82,4 +82,4 @@ Where the results live:
 
 - The turns, the waits, and the checks are in [findings/agent-runs/beside-you.md](../../../findings/agent-runs/beside-you.md#a-game-from-the-lobby).
 - The signals are in [turn-signal.md](../../../design/agents/turn-loop/turn-signal.md), and the count is in [lines.md](../../../design/core/mod/lines.md#turn-events).
-- The metrics rule is in [metrics-line.md](../../../design/evaluation/metrics-line.md#turns-and-failures), the counted calls are in [reliability.md](../../../design/evaluation/reliability.md#records-and-turns), and the `player` field is in [logs.md](../../../design/core/bridge/logs.md).
+- The metrics rule is in [metrics-line.md](../../../design/evaluation/metrics-line.md#turns-and-failures), the counted calls are in [reliability.md](../../../design/evaluation/skill-measure/reliability.md#records-and-turns), and the `player` field is in [logs.md](../../../design/core/bridge/logs.md).

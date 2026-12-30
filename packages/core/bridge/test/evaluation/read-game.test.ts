@@ -1,4 +1,4 @@
-// Tests: docs/design/evaluation/skill-measure.md
+// Tests: docs/design/evaluation/skill-measure/report.md
 
 import fs from "node:fs";
 import os from "node:os";

@@ -1,14 +1,14 @@
 # Reliability
 
-How cleanly the agent played its turns, from the [agent numbers](README.md#agent-numbers) in the game's log. The [skill measure](skill-measure.md) report holds these numbers beside the measures of strength.
+How cleanly the agent played its turns, from the [agent numbers](../README.md#agent-numbers) in the game's log. The [report](report.md) holds these numbers beside the measures of strength.
 
 ## Numbers
 
 The evaluator reads them from these log events, for the agent's player:
 
-- **Failed action rate.** The `action` records with `ok` false, over all the agent's `action` records. A blocked `end_turn` counts as a failed action, as [failure-handling.md](../agents/turn-loop/failure-handling.md) says.
+- **Failed action rate.** The `action` records with `ok` false, over all the agent's `action` records. A blocked `end_turn` counts as a failed action, as [failure-handling.md](../../agents/turn-loop/failure-handling.md) says.
 - **Forced turns.** The number of `turn_forced` records, with a count for each `limit`.
-- **Stopped turns.** The number of `turn_stopped` records, which include a stop at a [spending limit](../agents/turn-loop/stopping.md).
+- **Stopped turns.** The number of `turn_stopped` records, which include a stop at a [spending limit](../../agents/turn-loop/stopping.md).
 - **Tokens per turn.** The input and output tokens of the `model_call` records, over the turns that ended. The input tokens count cached ones too.
 - **Cost per turn.** The `cost` of the `model_call` records, over the turns that ended.
 - **Models.** For each model, its calls, the turns it made calls in, and its tokens and cost per turn over those turns, so a run that changes model shows what each one used.
@@ -29,15 +29,15 @@ Each `model_call` record names its `player`, so the calls of an agent that plays
 
 ## Windows
 
-The evaluator gives each number for the whole game, and for the window of each [snapshot turn](skill-measure.md#snapshot-turns): the sum of the turns after the snapshot turn before it, up to its own. So the reliability numbers line up with the measures. The records of a turn that never ended go to the last window.
+The evaluator gives each number for the whole game, and for the window of each [snapshot turn](report.md#snapshot-turns): the sum of the turns after the snapshot turn before it, up to its own. So the reliability numbers line up with the measures. The records of a turn that never ended go to the last window.
 
 ## Missing numbers
 
-The `action` and `model_call` records are at the `decisions` level, which is the default [log level](../core/bridge/logs.md). A log with neither, such as one at `info` or quieter, marks the failed action rate and the tokens and cost per turn missing, as missing data would be in a production service's logs.
+The `action` and `model_call` records are at the `decisions` level, which is the default [log level](../../core/bridge/logs.md). A log with neither, such as one at `info` or quieter, marks the failed action rate and the tokens and cost per turn missing, as missing data would be in a production service's logs.
 
 A window with no `action` records marks its failed action rate missing. A range with no turn that ended marks its tokens and cost per turn missing.
 
-A model with no price logs no `cost`, as on a [subscription plan](../core/run-modes/subscription-token.md). If any call in a range has no price, the cost per turn is missing, and the tokens and each priced model's cost still show.
+A model with no price logs no `cost`, as on a [subscription plan](../../core/run-modes/subscription-token.md). If any call in a range has no price, the cost per turn is missing, and the tokens and each priced model's cost still show.
 
 ## Decisions
 

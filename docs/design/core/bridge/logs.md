@@ -17,7 +17,7 @@ The console prints the local time and `msg`, with `warning: ` or `error: ` in fr
   `decisions` holds each agent action and its reason, as an `action` record from the [MCP server](../mcp-server/tools.md), and each read, as a `read` record. It holds each of the agent's [notes](#notes) too. Until the config file loads, the logger writes at `decisions`.
 
   `debug` adds each tool call with its input and outcome, as a `tool_call` record, and the game's confirmation of each action, as an `action_done` record.
-- **Event table.** The events that the [evaluator](../../evaluation/reliability.md) reads back are `turn_ended`, `state_size`, `action`, `model_call`, `turn_forced`, `turn_stopped`, and `metrics_failed`. The bridge window's [feed](../bridge-window/page/feed/README.md) reads back `action` and the [notes](#notes).
+- **Event table.** The events that the [evaluator](../../evaluation/skill-measure/reliability.md) reads back are `turn_ended`, `state_size`, `action`, `model_call`, `turn_forced`, `turn_stopped`, and `metrics_failed`. The bridge window's [feed](../bridge-window/page/feed/README.md) reads back `action` and the [notes](#notes).
 
   `state_size` comes before the model's first call on each turn the agent plays, answer turns and turns started again included.
 

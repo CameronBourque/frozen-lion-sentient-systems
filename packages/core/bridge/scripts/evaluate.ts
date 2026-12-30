@@ -1,4 +1,4 @@
-// npm run evaluate: docs/design/evaluation/skill-measure.md
+// npm run evaluate: docs/design/evaluation/skill-measure/report.md
 
 import path from "node:path";
 import { writeReport } from "../src/evaluation/report.js";

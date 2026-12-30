@@ -1,4 +1,4 @@
-// Skill measures: docs/design/evaluation/measures.md
+// Strength: docs/design/evaluation/skill-measure/strength.md
 
 import type { MetricsLine } from "../metrics/metrics-file.js";
 import type { MetricsTurn } from "./game-data.js";
