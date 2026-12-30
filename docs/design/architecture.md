@@ -43,12 +43,13 @@ The player list holds the IDs of the players that the bridge plays. Core reads i
 The two mods share the list, and the functions for held requests, in one table, `ExposedMembers.SentientSystems`. Its `agentPlayers` is the list, an array of player IDs. The game [keeps `ExposedMembers`](../findings/lua/contexts.md#what-two-mods-share) from one game to the next, even after a mod is turned off, so these rules keep an old list out:
 
 - **Core's gameplay script makes a new table on each load.** A list from an earlier game is then gone. The script [loads before core's UI script](../findings/lua/script-load-order.md#what-we-know-now), which adds to the table.
-- **The agent players mod's UI script loads after core's.** A `LoadOrder` in its `.modinfo` sets this. Its core range allows versions of core whose UI script makes the table, which would erase the list.
+- **The agent players mod's UI script loads after core's.** A `LoadOrder` in its `.modinfo` sets this.
 
 ## Seat claim
 
 In single player no mod sets a player list, so the bridge tells core that it plays your seat. One agent in single player then needs only core. Core counts the local player as an agent player while the claim is set and there is no list.
 
+- **The agent players mod reads it.** It [opens requests](agents/turn-loop/turn-ends.md#waiting-requests) only during a claim.
 - **The claim is not on the list.** Core's UI script keeps it, set by `SentientSystems_SetSeatClaim()`, and a list always wins over it. So the bridge can't change what the lobby set.
 - **A run claims the seat from its start to its stop.** Each connect sets the claim if a run goes on, and clears it if none does. A claim left by a bridge that crashed ends there.
 - **An MCP client claims the seat with each action.** The claim ends when the connection leaves MCP or the bridge exits. A read claims nothing, because an advisor reads too.
@@ -91,7 +92,7 @@ Core calls `noteAction()`, in the [shared table](#player-list), before each acti
 
 An agent is done with a round when the agent players mod holds its end turn, or has already sent it. A game turn has one round, and a second when a [World Congress meets](agents/turn-loop/turn-ends.md#a-world-congress-session). The agent has nothing left to decide, but its turn can still be active, or [begin again](../findings/tuner/turns/late-turn-ends.md#what-we-know-now).
 
-Core asks before it prints a turn signal, with `isTurnDone(playerID)` in the [shared table](#player-list), and prints none for an agent that is done. With no such function, as in single player, no agent is done early and core prints every signal.
+Core asks before it prints a turn signal, with `isTurnDone(playerID)` in the [shared table](#player-list), and prints none for an agent that is done. A [session signal](core/mod/lines.md#session-signal) still goes out at its switch. With no such function, as in single player, no agent is done early and core prints every signal.
 
 ## Decisions
 

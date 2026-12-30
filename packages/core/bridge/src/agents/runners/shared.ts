@@ -32,6 +32,8 @@ export type TurnEnd =
 	| { aborted: true };
 
 export interface AgentRunner {
+	// False with no model, so the loop asks it for no answers.
+	canAnswer?: false;
 	runTurn: (turn: RunnerTurn, signal: AbortSignal) => Promise<TurnEnd>;
 }
 

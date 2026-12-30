@@ -109,12 +109,10 @@ end
 
 -- Put when the other started an open session and the deal has items.
 function SentientSystems_GetProposedDeal(playerID, otherID)
-	local sessionID = DiplomacyManager.FindOpenSessionID(playerID, otherID)
+	local sessionID, isFromOther = SentientSystems_FindSession(playerID, otherID)
 	local deal = DealManager.GetWorkingDeal(DealDirection.INCOMING, playerID, otherID)
 
-	if otherID ~= playerID and sessionID and sessionID ~= -1
-		and DiplomacyManager.GetSessionInfo(sessionID).FromPlayer == otherID
-		and deal ~= nil and deal:GetItemCount() > 0
+	if isFromOther and deal ~= nil and deal:GetItemCount() > 0
 		and not IsOtherStatement(playerID, otherID) then
 		return deal, sessionID
 	end

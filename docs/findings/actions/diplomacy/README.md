@@ -17,4 +17,5 @@ The game calls that answer deals and leader screens, declare war, and propose pe
 | [local-game-notices.md](local-game-notices.md) | How the mod can tell you of an agent's deal, peace offer, or war in a local game, and open the leader screen on it |
 | [human-seat-wars.md](human-seat-wars.md) | Which war call acts for an agent in a human seat with no switch, when its peace takes effect, and who answers the peace |
 | [human-seat-requests.md](human-seat-requests.md) | How an AI's warning or deal reaches an agent in a human seat, and how the agent answers it |
+| [opening-requests.md](opening-requests.md) | When a request that waits for an agent shows as an open session, what happens when nothing opens, and what your open leader screen blocks |
 | [between-ais.md](between-ais.md) | Whether two AIs open diplomacy sessions with each other, and what a Lua state can see of them |

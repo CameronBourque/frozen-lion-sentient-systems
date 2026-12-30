@@ -8,6 +8,7 @@ const END_TURN_ONLY_REASON = "Ending the turn with no model, for a test run.";
 
 export function endTurnOnlyRunner(): AgentRunner {
 	return {
+		canAnswer: false,
 		runTurn: async (turn, signal) => {
 			const run = startRun(turn, signal);
 

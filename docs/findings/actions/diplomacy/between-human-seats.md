@@ -45,6 +45,7 @@ Players 0, 1, and 2 were human, and you were player 0. Confirmed on Windows, 202
 - **The leader screen opens for you.** `DiplomacyActionView`, `DiplomacyDealView`, and `LeaderScene` opened each time an agent sent or viewed a deal as the local player.
 - **An override keeps the leader screen closed.** With `Game.GetLocalPlayer` in the two diplomacy views returning -1 while an agent was the local player, no screen opened. The views still opened for your own deal.
 - **An override that returns 0 can freeze the game.** It kept the screen closed for deals between agents. When player 1 sent a deal to you, the game froze as the leader screen began to open, and crashed minutes later.
+- **Skipping the statement keeps it closed with no freeze.** `DiplomacyActionView` read you as the local player, and ignored `DiplomacyStatement` while an agent had the seat. No screen opened when player 1 accepted your deal and sent you one. Confirmed on Windows, 2026-12-30.
 - **An open session begins the sender's turn again.** Player 1 ended its turn with its session open, and `PlayerTurnActivated` fired for it again. The next switch then lost its seat.
 
 ### Old items in the working deal

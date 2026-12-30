@@ -570,6 +570,20 @@ describe("seat claim", () => {
 		expect(runs.isRunOn()).toBe(false);
 	});
 
+	// Another request could open behind the one that it closes.
+	test("a stop clears the claim before it closes the leader screens that wait", async () => {
+		const CLOSE = "SentientSystems_CloseSessions(3)";
+		const { control: runs } = control({ exitAfterStop: false });
+
+		await ended(runs.call("start", {}));
+		runs.onEvent({ type: "session", playerId: 3 });
+		await ended(runs.call("stop", { reason: "x was pressed" }));
+
+		const order = sent().filter((lua) => lua === CLEAR || lua.includes(CLOSE)).map((lua) => lua === CLEAR ? "clear" : "close");
+
+		expect(order).toEqual(["clear", "close"]);
+	});
+
 	test("a pause keeps the claim", async () => {
 		const { control: runs } = control({ exitAfterStop: false });
 

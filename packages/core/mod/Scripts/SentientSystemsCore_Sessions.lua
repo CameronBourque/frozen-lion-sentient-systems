@@ -195,12 +195,27 @@ function SentientSystems_HasOpenStatement(playerID)
 	return false
 end
 
+-- Beside the seat, it is your screen: docs/design/core/mod/actions/README.md
+function SentientSystems_FindSession(playerID, otherID)
+	if playerID ~= Game.GetLocalPlayer() or otherID == playerID then
+		return nil
+	end
+
+	local sessionID = DiplomacyManager.FindOpenSessionID(playerID, otherID)
+
+	if sessionID == nil or sessionID == -1 then
+		return nil
+	end
+
+	return sessionID, DiplomacyManager.GetSessionInfo(sessionID).FromPlayer == otherID
+end
+
 -- A queued session counts, as the game reports it open.
 function SentientSystems_FindOpenSession(playerID)
 	for otherID = 0, 63 do
-		local sessionID = DiplomacyManager.FindOpenSessionID(playerID, otherID)
+		local sessionID = SentientSystems_FindSession(playerID, otherID)
 
-		if otherID ~= playerID and sessionID ~= nil and sessionID ~= -1 then
+		if sessionID ~= nil then
 			return otherID, sessionID
 		end
 	end
@@ -211,10 +226,9 @@ end
 -- Leaves out the player's own, which stay open a moment after a close.
 function SentientSystems_FindSessionFromOther(playerID)
 	for otherID = 0, 63 do
-		local sessionID = DiplomacyManager.FindOpenSessionID(playerID, otherID)
+		local sessionID, isFromOther = SentientSystems_FindSession(playerID, otherID)
 
-		if otherID ~= playerID and sessionID ~= nil and sessionID ~= -1
-			and DiplomacyManager.GetSessionInfo(sessionID).FromPlayer == otherID then
+		if isFromOther then
 			return otherID, sessionID
 		end
 	end
@@ -223,9 +237,9 @@ function SentientSystems_FindSessionFromOther(playerID)
 end
 
 function SentientSystems_GetOpenStatement(playerID, otherID)
-	local sessionID = DiplomacyManager.FindOpenSessionID(playerID, otherID)
+	local sessionID = SentientSystems_FindSession(playerID, otherID)
 
-	if sessionID == nil or sessionID == -1 then
+	if sessionID == nil then
 		return nil
 	end
 

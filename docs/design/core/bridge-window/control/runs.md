@@ -18,7 +18,7 @@ The resync prints `AGENT_TURN` for the turn in progress, so the agent picks up w
 
 **Stop** ends the run as the [stop key](../../../agents/turn-loop/stopping.md) does, also while it is [paused](../../../agents/turn-loop/stopping.md#pause). It aborts the model call, waits for the Lua command in progress, and sends no end turn. The tuner connection stays open. A spending limit, the [turn count](limits.md), or a plan's usage limit ends the run the same way.
 
-Once the turns have ended, the stop clears the seat claim. With no connection, the next connect clears it. If the call fails, a `seat_claim_failed` warning says so and the run still stops. At the main menu no claim is left, so nothing is logged.
+The stop clears the seat claim as it cancels the turns, so no new [request opens](../../../agents/turn-loop/turn-ends.md) for an agent after them. With no connection, the next connect clears it. If the call fails, a `seat_claim_failed` warning says so and the run still stops. At the main menu no claim is left, so nothing is logged.
 
 When a turn stops the run, its `turn_stopped` or `turn_failed` warning holds the reason, so the `stopped` line points to that warning instead of repeating it.
 

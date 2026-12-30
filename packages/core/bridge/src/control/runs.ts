@@ -74,9 +74,9 @@ export function runCalls(context: RunContext): RunCalls {
 	const stopRun = async (reason: string): Promise<void> => {
 		store.set(afterStop === "exit" ? { session: "quitting", phase: "stopping" } : { phase: "stopping" });
 		logger.info("stopping", "Stopping once the Lua command in progress ends. Press Ctrl+C to exit at once.");
-		await agents?.stop();
+		// The claim ends as the turns do, so no request opens after them.
+		await Promise.all([agents?.stop(), clearSeatClaim(client, logger)]);
 		agents = undefined;
-		await clearSeatClaim(client, logger);
 		// The stop ended the turns' waits, so the next run starts unpaused.
 		runHold.resume();
 		logger.warn("stopped", `Stopped the run: ${reason}. The run spent ${describeSpend(runSpend())}`, { reason, ...runSpend() });

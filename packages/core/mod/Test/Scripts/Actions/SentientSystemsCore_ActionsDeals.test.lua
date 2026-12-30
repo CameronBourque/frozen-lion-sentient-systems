@@ -182,6 +182,55 @@ describe("SentientSystems_RespondToSession", function()
 	end)
 end)
 
+describe("SentientSystems_CloseSessions", function()
+	local function LoadAfterTurn(data, isTurnActive)
+		local env = LoadSessions(data)
+
+		env.Players[0].IsAlive = function()
+			return true
+		end
+		env.Players[0].IsTurnActive = function()
+			return isTurnActive == true
+		end
+
+		return env
+	end
+
+	it("closes each session with no answer, also a deal's", function()
+		local env = LoadAfterTurn()
+		local deal = LoadAfterTurn({ proposals = { [4] = OPEN_BORDERS } })
+
+		assert.equal("{\"closed\":[4,5],\"ok\":true}", env.SentientSystems_CloseSessions(0))
+		assert.same({ { close = 7 }, { close = 8 } }, env.requests)
+		assert.equal("{\"closed\":[4],\"ok\":true}", deal.SentientSystems_CloseSessions(0))
+		assert.equal(1, #deal.requests)
+	end)
+
+	it("closes nothing while the player has a turn to answer in, or beside the seat", function()
+		local playing = LoadAfterTurn(nil, true)
+		local beside = LoadAfterTurn()
+
+		beside.Game.GetLocalPlayer = function()
+			return 4
+		end
+
+		for _, env in ipairs({ playing, beside }) do
+			assert.equal("{\"closed\":[],\"ok\":true}", env.SentientSystems_CloseSessions(0))
+			assert.same({}, env.requests)
+		end
+	end)
+
+	it("closes them for a player that is done, though its turn is active", function()
+		local env = LoadAfterTurn(nil, true)
+
+		env.ExposedMembers.SentientSystems.isTurnDone = function()
+			return true
+		end
+
+		assert.equal("{\"closed\":[4,5],\"ok\":true}", env.SentientSystems_CloseSessions(0))
+	end)
+end)
+
 describe("an action while a leader screen waits", function()
 	local ran
 

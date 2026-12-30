@@ -1,5 +1,6 @@
 -- Deals, sessions, and war: docs/design/core/mod/actions/deals.md
 
+SentientSystems_Include("SentientSystemsCore_Game")
 SentientSystems_Include("SentientSystemsCore_StateProposals")
 SentientSystems_Include("SentientSystemsCore_StateSessions")
 
@@ -132,6 +133,30 @@ end
 
 function SentientSystems_RespondToSession(playerID, otherPlayerID, option)
 	return SentientSystems_RunAction("RespondToSession", RespondToSession, playerID, otherPlayerID, option)
+end
+
+-- An agent with a turn left to play answers in it.
+local function CloseSessions(playerID)
+	local closed = {}
+
+	if SentientSystems_HasTurnToPlay(playerID) then
+		return nil, { closed = closed }
+	end
+
+	for otherID = 0, 63 do
+		local sessionID = SentientSystems_FindSession(playerID, otherID)
+
+		if sessionID ~= nil then
+			DiplomacyManager.CloseSession(sessionID)
+			closed[#closed + 1] = otherID
+		end
+	end
+
+	return nil, { closed = closed }
+end
+
+function SentientSystems_CloseSessions(playerID)
+	return SentientSystems_RunAction("CloseSessions", CloseSessions, playerID)
 end
 
 -- The one whose statement the mod saw, since the others wait behind it.

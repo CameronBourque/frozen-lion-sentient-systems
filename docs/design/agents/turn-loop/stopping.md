@@ -11,6 +11,7 @@ The bridge stops a run in these ways:
 - **Stop key.** Press Ctrl+C in the bridge's console. The bridge aborts the model call in progress, waits for the Lua command in progress, logs `stopped`, and exits with code 0, in a terminal too. It sends no end turn, so the game waits on the agent's turn.
 
   Each running turn logs `turn_cancelled`, as a turn does when a [game loads](../game-load.md), and no new turn starts. Ctrl+C while a run stops, by any cause, exits at once with code 1. The console's `x` key stops the run the same way and keeps the bridge open, and `q` stops it and exits.
+  Every stop also [closes the leader screens](answer-turns.md#with-no-answer) that wait on an agent outside its turn, with no answer, so the round goes on.
 - **Turn count.** `turnsPerSession` in `limits` in the [config file](../../core/bridge/settings.md) stops the run the same way once the agents end that many turns in the session.
 
   Live tests use it to play a fixed number of turns, with `--end-turn-only` when the check needs no model. See [runners](README.md#runners).

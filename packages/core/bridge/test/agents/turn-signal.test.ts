@@ -6,6 +6,7 @@ import path from "node:path";
 import type { MockLanguageModelV4 } from "ai/test";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { runPause } from "../../src/agents/pause.js";
+import { endTurnOnlyRunner } from "../../src/agents/runners/end-turn-only-runner.js";
 import { modelClientRunner } from "../../src/agents/runners/model-client-runner.js";
 import { noSpend } from "../../src/agents/spend.js";
 import { type SignalContext, turnSignal } from "../../src/agents/turn-signal.js";
@@ -146,17 +147,6 @@ test("a turn signal while the player's turn is still running waits, and plays on
 	expect(info).toHaveBeenCalledWith("turn_ended", "Player 3 ended turn 1", { player: 3, turn: 1 });
 	expect(info).toHaveBeenCalledWith("turn_ended", "Player 3 ended turn 2", { player: 3, turn: 2 });
 	expect(model.doStreamCalls).toHaveLength(2);
-});
-
-test("a session signal while the player's turn is still running is skipped", async () => {
-	const info = vi.spyOn(logger, "info");
-	const model = scripted([endTurn()]);
-	const { onEvent } = turnSignal(context(model));
-
-	await Promise.all([onEvent(TURN_3), onEvent({ type: "session", playerId: 3 })]);
-
-	expect(model.doStreamCalls).toHaveLength(1);
-	expect(info).toHaveBeenCalledWith("turn_skipped", "Player 3's turn 1 is already being played", { player: 3, turn: 1 });
 });
 
 test("each agent is built once, and later turns reuse it", async () => {
@@ -632,15 +622,154 @@ test("a session signal with no screen waiting plays nothing", async () => {
 	expect(model.doStreamCalls).toEqual([]);
 });
 
-test("an answer turn at a limit stops with no end turn, and the game waits", async () => {
-	const warn = vi.spyOn(logger, "warn");
-	const limits = { ...DEFAULT_LIMITS, retriesPerAction: 0 };
+// A session opens at the agent's switch, as its end turn returns.
+test("a session signal while the player's turn is still running plays once that turn ends", async () => {
+	const info = vi.spyOn(logger, "info");
+	const model = scripted([endTurn(), answer()]);
+	const { onEvent } = turnSignal(context(model));
 
 	waitingScreens(1);
-	await turnSignal({ ...context(scripted([reply([{ type: "text", text: "Hmm." }])])), limits: () => limits }).onEvent(SESSION_3);
+	await Promise.all([onEvent(TURN_3), onEvent(SESSION_3), onEvent(SESSION_3)]);
 
-	expect(warn).toHaveBeenCalledWith("turn_stopped", expect.stringContaining("retries per action limit"), expect.objectContaining({ player: 3, limit: "retriesPerAction" }));
+	expect(info).toHaveBeenCalledWith("session_waiting", "Player 3's leader screen waits for the turn in progress to end", { player: 3 });
+	expect(info).toHaveBeenCalledWith("turn_ended", "Player 3 ended turn 1", { player: 3, turn: 1 });
+	expect(info).toHaveBeenCalledWith("sessions_answered", expect.anything(), expect.anything());
+	expect(model.doStreamCalls).toHaveLength(2);
+});
+
+// The mod opens the next request as soon as the last one closes.
+test("a session signal as an answer turn ends plays another one", async () => {
+	const info = vi.spyOn(logger, "info");
+	const model = scripted([answer(), answer()]);
+	const signal = turnSignal(context(model));
+	let next: Promise<void> | undefined;
+
+	waitingScreens(1);
+	info.mockImplementation((event) => {
+		if (event === "sessions_answered" && next === undefined) {
+			waitingScreens(1);
+			next = signal.onEvent(SESSION_3);
+		}
+	});
+	await signal.onEvent(SESSION_3);
+
+	expect(model.doStreamCalls).toHaveLength(2);
+	expect(info.mock.calls.filter(([event]) => event === "sessions_answered")).toHaveLength(2);
+});
+
+test("a session and a turn that both wait play in the order they came", async () => {
+	const info = vi.spyOn(logger, "info");
+	const { onEvent } = turnSignal(context(scripted([endTurn(), answer(), endTurn()])));
+
+	waitingScreens(1);
+	await Promise.all([onEvent(TURN_3), onEvent(SESSION_3), onEvent({ ...TURN_3, again: 1 })]);
+
+	const played = info.mock.calls.map(([event]) => event).filter((event) => event === "turn_ended" || event === "sessions_answered");
+
+	expect(played).toEqual(["turn_ended", "sessions_answered", "turn_ended"]);
+});
+
+const CLOSE = "SentientSystems_CloseSessions(3)";
+
+function closes(): number {
+	return sent().filter((lua) => lua.includes(CLOSE)).length;
+}
+
+// One screen waits on player 3, and the game gives this answer to a close.
+function closeAnswers(answered: unknown): void {
+	answerStash(game, {
+		"SentientSystems_GetState(3)": { ...MINIMAL_STATE, sessions: [{ from: 4, statement: "DIPLOMATIC_DELEGATION" }] },
+		"SentientSystems_EndTurn(3, false)": { ok: true },
+		[CLOSE]: answered,
+	});
+}
+
+test("an answer turn at a limit closes the screens with no answer, and the run goes on", async () => {
+	const warn = vi.spyOn(logger, "warn");
+	const reasons: string[] = [];
+	const limits = { ...DEFAULT_LIMITS, retriesPerAction: 0 };
+
+	closeAnswers({ ok: true, closed: [4] });
+	await turnSignal({ ...context(scripted([reply([{ type: "text", text: "Hmm." }])])), limits: () => limits, onStopRun: (reason) => reasons.push(reason) }).onEvent(SESSION_3);
+
+	expect(warn).toHaveBeenCalledWith("sessions_closed", expect.stringContaining("Player 3 left the leader screens of player 4 with no answer: It reached the retries per action limit"), expect.objectContaining({ player: 3, from: [4] }));
+	expect(reasons).toEqual([]);
 	expect(sent().some((lua) => lua.includes("SentientSystems_EndTurn"))).toBe(false);
+});
+
+test("an answer turn at a limit stops the run when the screens can't be closed", async () => {
+	const warn = vi.spyOn(logger, "warn");
+	const reasons: string[] = [];
+	const limits = { ...DEFAULT_LIMITS, retriesPerAction: 0 };
+
+	closeAnswers({ ok: false, reason: "No player 3." });
+	await turnSignal({ ...context(scripted([reply([{ type: "text", text: "Hmm." }])])), limits: () => limits, onStopRun: (reason) => reasons.push(reason) }).onEvent(SESSION_3);
+
+	expect(warn).toHaveBeenCalledWith("sessions_not_closed", "Player 3's leader screens couldn't be closed: No player 3.", { player: 3, reason: "No player 3." });
+	expect(warn).toHaveBeenCalledWith("turn_stopped", expect.stringContaining("retries per action limit"), expect.objectContaining({ player: 3, limit: "retriesPerAction" }));
+	expect(reasons).toEqual([expect.stringContaining("its leader screens couldn't be closed: No player 3.")]);
+});
+
+test("a run with no model closes the screens, and goes on", async () => {
+	const warn = vi.spyOn(logger, "warn");
+	const reasons: string[] = [];
+
+	closeAnswers({ ok: true, closed: [4, 5] });
+	await turnSignal({ ...context(scripted([])), runner: endTurnOnlyRunner(), onStopRun: (reason) => reasons.push(reason) }).onEvent(SESSION_3);
+
+	expect(warn).toHaveBeenCalledWith("sessions_closed", "Player 3 left the leader screens of players 4 and 5 with no answer: The run has no model to answer with", expect.anything());
+	expect(reasons).toEqual([]);
+});
+
+test("a stop during an answer turn closes the screens with no answer", async () => {
+	const warn = vi.spyOn(logger, "warn");
+	const { model, started } = waitingForAbort([]);
+	const signal = turnSignal(context(model));
+
+	closeAnswers({ ok: true, closed: [4] });
+
+	const turn = signal.onEvent(SESSION_3);
+
+	await started;
+	await signal.stop();
+	await turn;
+
+	expect(warn).toHaveBeenCalledWith("sessions_closed", "Player 3 left the leader screens of player 4 with no answer: The run stopped", expect.anything());
+});
+
+test("a stop closes the screens whose signal still waits", async () => {
+	const { model, started } = waitingForAbort([]);
+	const signal = turnSignal(context(model));
+
+	closeAnswers({ ok: true, closed: [4] });
+
+	const turn = signal.onEvent(TURN_3);
+
+	await started;
+	await signal.onEvent(SESSION_3);
+	await signal.stop();
+	await turn;
+
+	expect(closes()).toBe(1);
+	expect(model.doStreamCalls).toHaveLength(1);
+});
+
+test("a stop closes nothing with no session signal, or with one from before a load or an exit", async () => {
+	const signal = turnSignal(context(scripted([endTurn()])));
+	const loaded: CoreEvent[] = [{ type: "game_ready", turn: 1 }, { type: "game_exit", turn: 1 }];
+
+	await signal.onEvent(TURN_3);
+	await signal.stop();
+
+	for (const event of loaded) {
+		const other = turnSignal(context(scripted([])));
+
+		await other.onEvent(SESSION_3);
+		await other.onEvent(event);
+		await other.stop();
+	}
+
+	expect(closes()).toBe(0);
 });
 
 test("a turn signal during an answer turn waits for it, then plays the turn", async () => {

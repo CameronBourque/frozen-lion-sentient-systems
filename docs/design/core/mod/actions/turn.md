@@ -14,7 +14,7 @@ The blockers come from `SentientSystems_GetBlockerState`, the same list the stat
 
 The action leaves out the three unit blockers, `ENDTURN_BLOCKING_UNITS`, `ENDTURN_BLOCKING_UNIT_NEEDS_ORDERS`, and `ENDTURN_BLOCKING_STACKED_UNITS`, and lists the units that need orders in their place. See [end-turn-blockers.md](../../../../findings/state/end-turn-blockers.md).
 
-The action fails while any diplomacy session is open with the player, with or without `force`, and names the player. A deal points to the deal response, and any other session to the session response.
+The action fails while any diplomacy session is open with the [player in the seat](README.md#answer-a-leader-screen-first), with or without `force`, and names the player. A deal points to the deal response, and any other session to the session response.
 
 The reason comes from `SentientSystems_GetOpenSessionFailure`. It also counts a session that the player opened, which [the other actions](README.md#answer-a-leader-screen-first) leave out. See [with a leader screen up](../../../../findings/actions/end-turn-holds.md#with-a-leader-screen-up).
 

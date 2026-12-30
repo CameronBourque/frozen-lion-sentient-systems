@@ -18,6 +18,7 @@ import { turnMessage } from "./prompt.js";
 import type { AgentRunner, Answered, LoopLimit, TurnEnd } from "./runners/shared.js";
 import type { Spend } from "./spend.js";
 import { TIME_LIMIT, startTurnClock } from "./turn-clock.js";
+import { closeSessions } from "./unanswered.js";
 
 // A game turn, and how often it had started again: 0 for its first start.
 export interface TurnStart {
@@ -67,6 +68,7 @@ export type TurnResult =
 	| { ended: true }
 	| { ended: false; reason: string; stopRun?: true }
 	| { ended: false; skipped: true }
+	| { ended: false; unanswered: true }
 	| { ended: false; cancelled: true };
 
 export interface TurnOptions {
@@ -131,7 +133,8 @@ export async function playTurn(agent: Agent, context: LoopContext, { again = 0, 
 
 	logStateSize(logger, agent.playerID, state.value, message, isAgain ? { again: true } : {});
 
-	const result = await runInTime(agent, context, message, signal);
+	const atLimit = (limit: LoopLimit): Promise<TurnResult> => reachLimit(agent, context, limit);
+	const result = await runInTime(agent, context, message, { cancel: signal, atLimit });
 
 	if (result.ended) {
 		agent.endedTurn = { turn, again };
@@ -178,6 +181,10 @@ export async function answerSessions(agent: Agent, context: LoopContext, { signa
 		return { ended: false, skipped: true };
 	}
 
+	if (context.runner.canAnswer === false) {
+		return leaveUnanswered(agent, context, "The run has no model to answer with");
+	}
+
 	// After a restart between turns, this is the agent's first call.
 	const read = agent.first ? startMemory(agent.memoryFolder, state.value.turn, now()) : readMemory(agent.memoryFolder, now());
 
@@ -195,7 +202,8 @@ export async function answerSessions(agent: Agent, context: LoopContext, { signa
 
 	logStateSize(logger, player, state.value, message, { answer: true });
 
-	const result = await runInTime(agent, context, message, signal, answered);
+	const atLimit = (limit: LoopLimit): Promise<TurnResult> => leaveUnanswered(agent, context, LIMIT_TEXT[limit](context.limits()), limit);
+	const result = await runInTime(agent, context, message, { cancel: signal, atLimit, answered });
 
 	if (result.ended) {
 		logger.info("sessions_answered", `Player ${player} answered every leader screen waiting on turn ${state.value.turn}`, { player, turn: state.value.turn });
@@ -204,21 +212,38 @@ export async function answerSessions(agent: Agent, context: LoopContext, { signa
 	return result;
 }
 
+// The round waits on the screens, so the run goes on without an answer.
+async function leaveUnanswered(agent: Agent, context: LoopContext, reason: string, limit?: LoopLimit): Promise<TurnResult> {
+	const result = await closeSessions(context.client, context.logger, agent.playerID, reason);
+
+	if (!result.ok) {
+		return stopTurn(context.logger, agent, `${reason}, and its leader screens couldn't be closed: ${result.reason}`, { limit });
+	}
+
+	return { ended: false, unanswered: true };
+}
+
+interface RunOptions {
+	cancel: AbortSignal | undefined;
+	atLimit: (limit: LoopLimit) => Promise<TurnResult>;
+	answered?: Answered;
+}
+
 // A combined signal takes the reason of the first one to abort.
-async function runInTime(agent: Agent, context: LoopContext, message: string, cancel: AbortSignal | undefined, answered?: Answered): Promise<TurnResult> {
+async function runInTime(agent: Agent, context: LoopContext, message: string, { cancel, atLimit, answered }: RunOptions): Promise<TurnResult> {
 	const clock = startTurnClock(context.limits().turnMinutes * 60_000, context.now, context.pause);
 	const signal = cancel === undefined ? clock.signal : AbortSignal.any([cancel, clock.signal]);
 
 	try {
 		const end = await context.runner.runTurn({ agent, message, context, answered, clock }, signal);
 
-		return await finishTurn(agent, context, end, signal, answered !== undefined);
+		return await finishTurn(agent, context, end, signal, atLimit);
 	} finally {
 		clock.stop();
 	}
 }
 
-async function finishTurn(agent: Agent, context: LoopContext, end: TurnEnd, signal: AbortSignal, answer: boolean): Promise<TurnResult> {
+async function finishTurn(agent: Agent, context: LoopContext, end: TurnEnd, signal: AbortSignal, atLimit: RunOptions["atLimit"]): Promise<TurnResult> {
 	const { logger } = context;
 
 	if ("ended" in end) {
@@ -235,11 +260,7 @@ async function finishTurn(agent: Agent, context: LoopContext, end: TurnEnd, sign
 
 	const limit = "limit" in end ? end.limit : signal.reason === TIME_LIMIT ? TIME_LIMIT : undefined;
 
-	if (limit === undefined) {
-		return cancelTurn(logger, agent, signal);
-	}
-
-	return answer ? stopTurn(logger, agent, LIMIT_TEXT[limit](context.limits()), { limit }) : await reachLimit(agent, context, limit);
+	return limit === undefined ? cancelTurn(logger, agent, signal) : await atLimit(limit);
 }
 
 async function reachLimit(agent: Agent, context: LoopContext, limit: LoopLimit): Promise<TurnResult> {

@@ -2,6 +2,7 @@
 
 include("SentientSystemsCore_Common")
 SentientSystems_Include("SentientSystemsCore_Json")
+SentientSystems_Include("SentientSystemsCore_Sessions")
 
 -- Agents that are done: docs/design/architecture.md#agents-that-are-done
 function SentientSystems_IsAgentDone(playerID)
@@ -10,10 +11,15 @@ function SentientSystems_IsAgentDone(playerID)
 	return isTurnDone ~= nil and isTurnDone(playerID)
 end
 
-local function HasTurnToPlay(playerID)
+function SentientSystems_HasTurnToPlay(playerID)
 	local player = Players[playerID]
 
 	return player:IsAlive() and player:IsTurnActive() and not SentientSystems_IsAgentDone(playerID)
+end
+
+-- The round waits for its answer, though its turn is done.
+local function HasSessionToAnswer(playerID)
+	return playerID == Game.GetLocalPlayer() and SentientSystems_HasOpenStatement(playerID)
 end
 
 -- Whom an MCP client plays: docs/design/core/mod/game.md#player
@@ -27,7 +33,7 @@ local function FindPlayer()
 	end
 
 	for _, playerID in ipairs(agentPlayers) do
-		if HasTurnToPlay(playerID) then
+		if SentientSystems_HasTurnToPlay(playerID) or HasSessionToAnswer(playerID) then
 			return playerID
 		end
 	end

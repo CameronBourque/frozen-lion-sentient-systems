@@ -36,11 +36,19 @@ function SentientSystems_GetVersion()
 	return version
 end
 
--- The gameplay script made the table: docs/design/architecture.md#player-list
-ExposedMembers.SentientSystems.sendHeldRequest = SentientSystems_SendHeldRequest
-
 -- Off on each load: docs/design/architecture.md#seat-claim
 local isSeatClaimed = false
+
+-- The gameplay script made the table: docs/design/architecture.md#player-list
+local shared = ExposedMembers.SentientSystems
+
+shared.sendHeldRequest = SentientSystems_SendHeldRequest
+shared.findSessionFromOther = SentientSystems_FindSessionFromOther
+shared.closeSessions = SentientSystems_CloseSessions
+
+function shared.isSeatClaimed()
+	return isSeatClaimed
+end
 
 local function IsClaimedSeat(player)
 	return isSeatClaimed and player:GetID() == Game.GetLocalPlayer()
@@ -156,6 +164,13 @@ end
 
 Events.UnitMoveComplete.Add(SentientSystems_CatchErrors("OnUnitMoveComplete", OnUnitMoveComplete))
 
+-- When a session needs its line: docs/design/core/mod/lines.md#session-signal
+local function IsAgentSeatedAfterTurn(player)
+	local playerID = player:GetID()
+
+	return IsAgentPlayer(player) and playerID == Game.GetLocalPlayer() and not SentientSystems_HasTurnToPlay(playerID)
+end
+
 -- Keeps a person's statements too: docs/design/core/mod/state.md
 local function OnDiplomacyStatement(fromID, toID, statement)
 	local player = Players[toID]
@@ -172,14 +187,23 @@ local function OnDiplomacyStatement(fromID, toID, statement)
 
 	SentientSystems_CloseGoodbye(statement.SessionID)
 
-	-- The AI turns wait while a session is open.
-	if SentientSystems_OpenStatements[statement.SessionID] ~= nil and not player:IsTurnActive() then
+	-- The round waits while a session is open.
+	if SentientSystems_OpenStatements[statement.SessionID] ~= nil and IsAgentSeatedAfterTurn(player) then
 		SentientSystems_Print("AGENT_SESSION", toID)
 	end
 end
 
 Events.DiplomacyStatement.Add(SentientSystems_CatchErrors("OnDiplomacyStatement", OnDiplomacyStatement))
 Events.DiplomacySessionClosed.Add(SentientSystems_CatchErrors("OnDiplomacySessionClosed", SentientSystems_ForgetSession))
+
+local function PrintOpenSession(playerID)
+	if IsAgentID(playerID) and IsAgentSeatedAfterTurn(Players[playerID]) and SentientSystems_HasOpenStatement(playerID) then
+		SentientSystems_Print("AGENT_SESSION", playerID)
+	end
+end
+
+-- Your screen can still be open: docs/design/core/mod/lines.md#session-signal
+Events.LocalPlayerChanged.Add(SentientSystems_CatchErrors("PrintOpenSession", PrintOpenSession))
 
 -- The local player is the only player popups open for.
 local function IsLocalAgent()
@@ -257,12 +281,10 @@ end
 -- After a load the turn event may not fire, so resync.
 function SentientSystems_Resync()
 	for _, player in ipairs(PlayerManager.GetAlive()) do
-		if IsAgentPlayer(player) and player:IsTurnActive() then
-			if not IsDoneAgentID(player:GetID()) then
-				PrintAgentTurn(player:GetID())
-			end
-		elseif IsAgentPlayer(player) and SentientSystems_HasOpenStatement(player:GetID()) then
-			SentientSystems_Print("AGENT_SESSION", player:GetID())
+		if IsAgentPlayer(player) and SentientSystems_HasTurnToPlay(player:GetID()) then
+			PrintAgentTurn(player:GetID())
+		else
+			PrintOpenSession(player:GetID())
 		end
 	end
 end

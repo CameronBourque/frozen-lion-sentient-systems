@@ -91,6 +91,48 @@ describe("an end turn", function()
 	end)
 end)
 
+describe("your leader screen with an agent beside you", function()
+	local GOLD = { items = { { id = 2, type = "GOLD", from = 0, amount = 5 } } }
+
+	it("holds up none of the agent's actions, nor its end turn", function()
+		local env, held = Load({ sessions = { [0] = { id = 7 } } })
+		local ran = false
+
+		env.SentientSystems_RunAction("SetResearch", function()
+			ran = true
+		end, 1)
+
+		assert.is_true(ran)
+		assert.equal(HELD, env.SentientSystems_EndTurn(1))
+		assert.same({ { "EndTurn", 1 } }, held)
+	end)
+
+	it("isn't the agent's to read or to close", function()
+		local env = Load({ sessions = { [0] = { id = 7 } } })
+		local deal = Load({ proposals = { [0] = GOLD } })
+
+		assert.same({}, env.SentientSystems_GetSessionState(env.Players[1]))
+		assert.same({}, deal.SentientSystems_GetProposalState(deal.Players[1]))
+		assert.equal(
+			Failed("Player 0 has no leader screen open with you. The sessions section lists them."),
+			env.SentientSystems_RespondToSession(1, 0, "CHOICE_EXIT")
+		)
+		assert.same({}, env.requests)
+	end)
+
+	it("waits for the agent once it has the seat", function()
+		local env, _, world = Load({ proposals = { [0] = GOLD } })
+
+		world.localPlayer = 1
+
+		assert.equal(1, #env.SentientSystems_GetProposalState(env.Players[1]))
+		assert.equal(
+			Failed("Player 0 has a deal waiting for you. Answer it with the deal response first."),
+			env.SentientSystems_RunAction("SetResearch", function() end, 1)
+		)
+	end)
+end)
+
 describe("a request", function()
 	it("is held once until it is sent, and once more after that", function()
 		local env, held = Load()

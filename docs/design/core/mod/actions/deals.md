@@ -28,6 +28,17 @@ Its reasons, in order, name a session that holds a deal, no session, a queued se
 
 On the bridge, the `respond_to_session` spec in `src/actions/diplomacy.ts` declares the call.
 
+## Close sessions
+
+`SentientSystems_CloseSessions(playerID)` in the same file closes each session open with the player, a deal's too, and adds no response. It returns the other players in `closed`.
+
+It closes nothing, and returns an empty list, in two cases:
+
+- **The player has a turn to play.** It can answer in that turn. `SentientSystems_HasTurnToPlay` checks this, as it does for the [session signal](../lines.md#session-signal).
+- **The player isn't the local player.** Only the local player's sessions can be read.
+
+It is no tool of the agent's. The bridge calls it for a screen that [gets no answer](../../../agents/turn-loop/answer-turns.md#with-no-answer).
+
 ## Declare war
 
 `SentientSystems_DeclareWar(playerID, otherPlayerID)` in the same file declares a surprise war. See [declaring war](../../../../findings/actions/diplomacy/war-and-peace.md#declaring-war).

@@ -54,6 +54,8 @@ An `AgentRunner` plays one turn's tool calls. Each runner has its own file in `s
 
 `runTurn({ agent, message, context }, signal)` takes the agent's system prompt and MCP tools, the turn message, and the turn limits. It returns how the turn ended.
 
+An optional `canAnswer: false` marks a runner with no model, so the loop asks it for no [answer turns](answer-turns.md#with-no-answer).
+
 The runner only reports the end: an `end_turn` that went through, a turn limit, a session spending limit, a failed model call, or an aborted signal. `playTurn` acts on it, so each runner shares the forced end turn, the logs, and the cancel.
 
 [run-modes/runners.md](../../core/run-modes/runners.md) says which run mode uses which runner.

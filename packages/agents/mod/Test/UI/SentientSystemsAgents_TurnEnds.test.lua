@@ -15,6 +15,10 @@ local viewers
 local camera
 local onEndTurn
 local units
+local isClaimed
+local requests
+local session
+local log
 
 setup(function()
 	Game.addMod("packages/agents/mod/SentientSystemsAgents.modinfo")
@@ -68,6 +72,7 @@ before_each(function()
 	playing = { [YOU] = true, [AGENT_1] = true, [AGENT_2] = true }
 	onEndTurn = function() end
 	units = {}
+	isClaimed, requests, session, log = true, {}, nil, {}
 	camera = "your units"
 	env.UI = {
 		GetMapLookAtWorldTarget = function()
@@ -118,6 +123,20 @@ before_each(function()
 			return {}
 		end,
 	}
+	env.NotificationManager = {
+		GetList = function(playerID)
+			local ids = {}
+
+			for id in ipairs(requests[playerID] or {}) do
+				ids[#ids + 1] = id
+			end
+
+			return ids
+		end,
+		Find = function(playerID, id)
+			return requests[playerID][id]
+		end,
+	}
 	env.SlotStatus = { SS_TAKEN = "taken" }
 	env.Players = {}
 	env.PlayerConfigurations = {}
@@ -126,7 +145,19 @@ before_each(function()
 	AddPlayer(AGENT_2, "SENTIENT_SYSTEMS_AGENT")
 	AddPlayer(3)
 	env.ExposedMembers = {
-		SentientSystems = { sendHeldRequest = SendHeldRequest },
+		SentientSystems = {
+			sendHeldRequest = SendHeldRequest,
+			isSeatClaimed = function()
+				return isClaimed
+			end,
+			findSessionFromOther = function(playerID)
+				return playerID == seat and session or nil
+			end,
+			closeSessions = function(playerID)
+				log[#log + 1] = "closed for " .. playerID
+				session = nil
+			end,
+		},
 		SentientSystemsAgents = {
 			moveSeat = function(id, viewerID)
 				assert.is_nil(pendingSeat)
@@ -250,6 +281,147 @@ describe("simultaneous turns", function()
 
 		assert.equal(3, #switches)
 		assert.is_false(env.ExposedMembers.SentientSystems.isTurnDone(AGENT_1))
+	end)
+end)
+
+describe("the requests that wait for an agent", function()
+	-- A request opens a session with player 4, unless it opens nothing.
+	local function AddRequest(playerID, name, change)
+		local request = {
+			GetTypeName = function()
+				return "NOTIFICATION_DIPLOMACY_SESSION"
+			end,
+			IsDismissed = function(self)
+				return self.isDismissed == true
+			end,
+			Activate = function(self, isLocal)
+				assert.is_true(isLocal)
+				assert.equal(playerID, seat)
+				log[#log + 1] = "opened " .. name
+
+				if not self.opensNothing then
+					self.isDismissed = true
+					session = 4
+				end
+			end,
+		}
+
+		for key, value in pairs(change or {}) do
+			request[key] = value
+		end
+
+		requests[playerID] = requests[playerID] or {}
+		table.insert(requests[playerID], request)
+	end
+
+	-- Enough for the game to open or skip each request.
+	local function RunBatches()
+		for _ = 1, 25 do
+			RunGame()
+		end
+	end
+
+	local function Answer()
+		session = nil
+		RunBatches()
+	end
+
+	before_each(function()
+		env.SentientSystems_HoldForAgent("ProposePeace", AGENT_1, 4)
+		EndAgentTurn(AGENT_1)
+		EndAgentTurn(AGENT_2)
+	end)
+
+	it("open one at a time at its switch, before anything it sends", function()
+		AddRequest(AGENT_1, "warning")
+		AddRequest(AGENT_1, "deal")
+		EndYourTurn()
+		RunBatches()
+
+		assert.same({ "opened warning" }, log)
+
+		Answer()
+
+		assert.same({ "opened warning", "opened deal" }, log)
+		assert.same({}, sent)
+		assert.same({ AGENT_1 }, switches)
+
+		Answer()
+
+		assert.same({ { "ProposePeace", AGENT_1, 4 }, { "EndTurn", AGENT_1 }, { "EndTurn", AGENT_2 } }, sent)
+		assert.same({ AGENT_1, AGENT_2, YOU }, switches)
+	end)
+
+	it("are tried once when they open nothing, also on the next turn", function()
+		AddRequest(AGENT_1, "withdrawn deal", { opensNothing = true })
+		EndYourTurn()
+
+		assert.same({}, sent)
+
+		RunBatches()
+
+		assert.equal(3, #sent)
+
+		turn = 6
+		playing = { [AGENT_1] = true, [AGENT_2] = true }
+		EndAgentTurn(AGENT_1)
+		EndAgentTurn(AGENT_2)
+		RunGame()
+
+		assert.equal(5, #sent)
+		assert.same({ "opened withdrawn deal" }, log)
+	end)
+
+	it("leave out other notifications and those that opened before", function()
+		AddRequest(AGENT_1, "old", { isDismissed = true })
+		AddRequest(AGENT_1, "city", {
+			GetTypeName = function()
+				return "NOTIFICATION_CITY_GROWTH"
+			end,
+		})
+		EndYourTurn()
+
+		assert.same({}, log)
+		assert.equal(3, #sent)
+	end)
+
+	it("stay closed for a later turn while nothing plays the agents", function()
+		isClaimed = false
+		AddRequest(AGENT_1, "deal")
+		EndYourTurn()
+
+		assert.same({}, log)
+		assert.equal(3, #sent)
+	end)
+
+	it("close with no answer when the run stops while one is open, and leave the next one", function()
+		AddRequest(AGENT_1, "warning")
+		AddRequest(AGENT_1, "deal")
+		EndYourTurn()
+		isClaimed = false
+		RunBatches()
+
+		assert.same({ "opened warning", "closed for 1" }, log)
+		assert.same({ AGENT_1, AGENT_2, YOU }, switches)
+		assert.equal(YOU, seat)
+	end)
+
+	it("hold back the end turn when the agent's turn begins again meanwhile", function()
+		AddRequest(AGENT_1, "deal")
+		EndYourTurn()
+		BeginTurn(AGENT_1, false)
+
+		assert.same({}, sent)
+	end)
+
+	it("let the round go on when the agent is defeated while one is open", function()
+		AddRequest(AGENT_1, "deal")
+		EndYourTurn()
+		defeated[AGENT_1], session = true, nil
+		RunBatches()
+
+		assert.same({ AGENT_1, AGENT_2, YOU }, switches)
+		assert.same({ { "EndTurn", AGENT_2 } }, sent)
 	end)
 end)
 
