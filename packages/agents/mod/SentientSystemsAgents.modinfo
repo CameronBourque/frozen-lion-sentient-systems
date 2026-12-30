@@ -128,6 +128,13 @@
 				<LuaReplace>UI/SentientSystemsAgents_ActionPanel.lua</LuaReplace>
 			</Properties>
 		</ReplaceUIScript>
+		<ReplaceUIScript id="SentientSystemsAgents_DiplomacyActionView" criteria="SentientSystemsAgents_FromLobby">
+			<Properties>
+				<LoadOrder>1000</LoadOrder>
+				<LuaContext>DiplomacyActionView</LuaContext>
+				<LuaReplace>UI/SentientSystemsAgents_DiplomacyActionView.lua</LuaReplace>
+			</Properties>
+		</ReplaceUIScript>
 		<ReplaceUIScript id="SentientSystemsAgents_DiplomacyRibbon" criteria="SentientSystemsAgents_FromLobby">
 			<Properties>
 				<LoadOrder>1000</LoadOrder>
@@ -211,6 +218,7 @@
 		<File>UI/SentientSystemsAgents_AutosaveSwitch.xml</File>
 		<File>UI/SentientSystemsAgents_Camera.lua</File>
 		<File>UI/SentientSystemsAgents_Connection.lua</File>
+		<File>UI/SentientSystemsAgents_DiplomacyActionView.lua</File>
 		<File>UI/SentientSystemsAgents_DiplomacyRibbon.lua</File>
 		<File>UI/SentientSystemsAgents_GameStart.lua</File>
 		<File>UI/SentientSystemsAgents_HeldRequests.lua</File>

@@ -26,9 +26,22 @@ Each of the game's panels asks who the local player is. So during a switch, it w
 
 - **The turn button sends nothing during a switch.** It shows your turn, but a request would act for the agent in the seat.
 - **The notification panel stays the game's.** With the same change there, late games [crashed or froze](../../findings/lua/computer-slots/stall-cause.md#which-fix-it-comes-with). The next step is in [tech-debt/notifications-at-a-switch.md](../../tech-debt/notifications-at-a-switch.md).
-- **Other screens stay the game's too.** One that you open during a switch can show the agent's values until your seat is back.
+- **Other screens stay the game's too,** but for [the leader screen](#leader-screen). One that you open during a switch can show the agent's values until your seat is back.
 
 Only a game from the lobby loads them.
+
+### Leader screen
+
+The game opens the leader screen for each statement to or from the local player. So during a switch, it would open for the agent's deals and the requests that it answers.
+
+`UI/SentientSystemsAgents_DiplomacyActionView.lua` starts from the same file as your panels, so the screen reads the viewer. It also ignores three of the game's events while an agent has the seat:
+
+- **A statement.** The screen stays closed, also for a deal that the agent sends to you. Without this, that deal [froze the game](../../findings/actions/diplomacy/between-human-seats.md#between-two-agents). It waits for you as a notification.
+- **The start and the end of a turn.** They are the agent's, and would turn your screen's buttons on or off.
+
+It still hears that a session closed, so it can forget one of yours. The deal screen needs no change, because only the leader screen opens it.
+
+The game's script loads no extra files, so the mod replaces it, as it does the panels.
 
 ### Unit flags
 
@@ -99,6 +112,7 @@ See [findings/state/tile-visibility.md](../../findings/state/tile-visibility.md#
 | Your own screen stays up when you are the only person | A card on every round would interrupt a single-player game |
 | A switch names the viewer apart from the player who gets the seat | The game's UI states can't tell whose screen it is: [`Game.GetLocalObserver()` returns the agent there](../../findings/lua/computer-slots/kept-view.md#what-we-know-now) |
 | Only the four panels that are always up read the viewer | You see them at every switch. Each panel more is a script that can clash with another mod's |
+| The leader screen skips an agent's events, and reads the viewer | Reading no player during a switch also keeps it closed, but the game's script reads that player's data with no check, and would raise an error |
 | The notifications show the agent's for some seconds late in a game | The change that keeps the panels yours comes with crashes and freezes there |
 | An agent's Great Wall shows through your fog | It is a bug in the game's renderer, out of reach of our DLL. Changing the view again to put it right came with a crash late in a game, and a wall drawn wrong is better than a crash |
 | Every player's flags follow the viewer, not only the agents' | At its switch, an agent also brings up the flags of the neighbors and barbarians that it sees |

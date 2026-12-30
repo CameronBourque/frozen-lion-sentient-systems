@@ -6,6 +6,7 @@ local YOU, FRIEND, AGENT = 0, 1, 2
 -- By UI context, the game's script with no expansion, then with each.
 local PANELS = {
 	ActionPanel = { "ActionPanel", "ActionPanel_Expansion1", "ActionPanel_Expansion2" },
+	DiplomacyActionView = { "DiplomacyActionView", "DiplomacyActionView_Expansion1", "DiplomacyActionView_Expansion2" },
 	DiplomacyRibbon = { "DiplomacyRibbon", "DiplomacyRibbon_Expansion1", "DiplomacyRibbon_Expansion2" },
 	TopPanel = { "TopPanel", "TopPanel_Expansion1", "TopPanel_Expansion2" },
 	WorldTracker = { "WorldTracker", "WorldTracker_Expansion1", "WorldTracker_Expansion1" },
