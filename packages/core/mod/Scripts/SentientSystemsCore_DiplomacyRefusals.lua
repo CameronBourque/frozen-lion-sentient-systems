@@ -1,4 +1,4 @@
--- What a refused war is missing: docs/design/core/mod/actions/deals.md
+-- Refused wars and denouncements: docs/design/core/mod/actions/deals.md
 
 SentientSystems_Include("SentientSystemsCore_Wars")
 
@@ -7,6 +7,8 @@ local CIVILIZATION_BAN_EFFECT = BAN_EFFECT .. "_SPECIFIC_CIVILIZATION"
 
 -- The one kind with no conditions of its own.
 local PLAIN_WAR = "SURPRISE_WAR"
+
+local DENOUNCE = "DIPLOACTION_DENOUNCE"
 
 -- Each reason starts with a line that only names the action.
 local function GetGameReasons(playerID, otherID, name)
@@ -79,10 +81,10 @@ local function GetDealBlock(playerID, otherID)
 	if answerer == nil then
 		return nil
 	elseif answerer == playerID then
-		return "A deal from player " .. otherID .. " waits for your answer, and blocks war between you until then."
+		return "A deal from player " .. otherID .. " waits for your answer, and blocks wars and denouncements between you until then."
 	end
 
-	return "Your deal waits for player " .. otherID .. " to answer it, and blocks war between you until then."
+	return "Your deal waits for player " .. otherID .. " to answer it, and blocks wars and denouncements between you until then."
 end
 
 -- An effect type for a modifier that is active for the player, or nil.
@@ -101,7 +103,7 @@ local function GetActiveEffect(modifierID, definition, playerID)
 end
 
 -- Read from the game's modifiers, so any mod's ban counts.
-local function GetBan(playerID, otherID, actionType)
+local function GetBan(playerID, otherID, actionType, what)
 	local otherType = PlayerConfigurations[otherID]:GetCivilizationTypeName()
 
 	for _, modifierID in ipairs(GameEffects.GetModifiers()) do
@@ -111,9 +113,9 @@ local function GetBan(playerID, otherID, actionType)
 
 		if arguments and arguments.DiplomaticActionType == actionType then
 			if effect == BAN_EFFECT and arguments.Banned == "1" then
-				return "Your civilization is banned from this kind of war."
+				return "Your civilization is banned from " .. what .. "."
 			elseif effect == CIVILIZATION_BAN_EFFECT and arguments.CivilizationType == otherType then
-				return "This kind of war is banned against player " .. otherID .. "'s civilization."
+				return "A ban protects player " .. otherID .. "'s civilization from " .. what .. "."
 			end
 		end
 	end
@@ -146,7 +148,7 @@ function SentientSystems_GetWarRefusal(playerID, otherID, name)
 	end
 
 	reasons[#reasons + 1] = GetDealBlock(playerID, otherID)
-	reasons[#reasons + 1] = GetBan(playerID, otherID, actionType)
+	reasons[#reasons + 1] = GetBan(playerID, otherID, actionType, "this kind of war")
 
 	if #reasons == 0 then
 		reasons[1] = "The game refuses a " .. name .. " on player " .. otherID .. " now, and gives no reason."
@@ -155,6 +157,48 @@ function SentientSystems_GetWarRefusal(playerID, otherID, name)
 	-- The game checks the condition last, so it hasn't answered for it.
 	if not hasOwnReason or denouncement ~= nil then
 		reasons[#reasons + 1] = GetCondition(name)
+	end
+
+	return table.concat(reasons, " ")
+end
+
+local function IsFriendOrAlly(playerID, otherID)
+	local diplomacy = Players[playerID]:GetDiplomacy()
+	local turn = diplomacy:GetDeclaredFriendshipTurn(otherID)
+	local limit = Game.GetGameDiplomacy():GetDenounceTimeLimit()
+	local isFriend = turn ~= -1 and turn + limit >= Game.GetCurrentGameTurn()
+
+	-- Alliance types need Rise and Fall.
+	return isFriend or diplomacy.GetAllianceType ~= nil and diplomacy:GetAllianceType(otherID) ~= -1
+end
+
+-- The game gives no reasons: docs/findings/actions/diplomacy/denouncements.md
+function SentientSystems_GetDenounceRefusal(playerID, otherID)
+	if Players[playerID]:GetDiplomacy():IsDiplomaticActionValid(DENOUNCE, otherID, true) then
+		return nil
+	end
+
+	local reasons = {}
+
+	if ExposedMembers.SentientSystems.isAtWar(playerID, otherID) then
+		reasons[#reasons + 1] = "You are at war with player " .. otherID .. "."
+	end
+
+	if IsFriendOrAlly(playerID, otherID) then
+		reasons[#reasons + 1] = "Player " .. otherID .. " is your friend or ally."
+	end
+
+	if SentientSystems_GetDenounceTurn(playerID, otherID) ~= nil then
+		reasons[#reasons + 1] = "You have already denounced player " .. otherID .. "."
+	elseif SentientSystems_GetDenounceTurn(otherID, playerID) ~= nil then
+		reasons[#reasons + 1] = "Player " .. otherID .. " has already denounced you, which counts for your wars too."
+	end
+
+	reasons[#reasons + 1] = GetDealBlock(playerID, otherID)
+	reasons[#reasons + 1] = GetBan(playerID, otherID, DENOUNCE, "denouncements")
+
+	if #reasons == 0 then
+		return "The game refuses a denouncement of player " .. otherID .. " now, and gives no reason."
 	end
 
 	return table.concat(reasons, " ")

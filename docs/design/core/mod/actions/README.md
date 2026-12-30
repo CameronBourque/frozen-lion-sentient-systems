@@ -24,6 +24,7 @@ The game's UI Lua files ship as plain text and show which call each screen makes
 | [world-congress.md](world-congress.md) | Voting in a World Congress session, and making a proposal |
 | [dedications.md](dedications.md) | Making an era's dedications |
 | [deals.md](deals.md) | Accepting or rejecting a deal another player proposes, declaring war, and proposing peace |
+| [denounce.md](denounce.md) | Denouncing a player, when it is held, and what a refusal says |
 | [turn.md](turn.md) | Ending the turn, with the blockers as the reason |
 | [changes.md](changes.md) | The records an action changed, in its result, and the watch that waits for the game to show them |
 

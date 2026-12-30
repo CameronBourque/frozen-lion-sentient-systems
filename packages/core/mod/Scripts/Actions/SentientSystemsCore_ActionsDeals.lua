@@ -1,9 +1,9 @@
--- Deals, sessions, and war: docs/design/core/mod/actions/deals.md
+-- Deals, sessions, and wars: docs/design/core/mod/actions/deals.md
 
 SentientSystems_Include("SentientSystemsCore_Game")
 SentientSystems_Include("SentientSystemsCore_StateProposals")
 SentientSystems_Include("SentientSystemsCore_StateSessions")
-SentientSystems_Include("SentientSystemsCore_WarRefusals")
+SentientSystems_Include("SentientSystemsCore_DiplomacyRefusals")
 
 local CITY_STATE_WAR = "SURPRISE_WAR"
 
@@ -258,6 +258,53 @@ end
 
 function SentientSystems_DeclareWar(playerID, otherPlayerID, warName)
 	return SentientSystems_RunAction("DeclareWar", DeclareWar, playerID, otherPlayerID, warName)
+end
+
+-- The game's check would allow a city-state, which no screen offers.
+local function GetDenounceFailure(playerID, otherPlayerID)
+	if not Players[playerID]:GetDiplomacy():HasMet(otherPlayerID) then
+		return "You haven't met player " .. otherPlayerID .. "."
+	end
+
+	if IsCityState(otherPlayerID) then
+		return "Player " .. otherPlayerID .. " is a city-state, which you can't denounce."
+	end
+
+	return SentientSystems_GetDenounceRefusal(playerID, otherPlayerID)
+end
+
+-- The game sends it only from or to the local player.
+local function Denounce(playerID, otherPlayerID)
+	SentientSystems_GetPlayer(playerID)
+	SentientSystems_GetPlayer(otherPlayerID)
+
+	local failure = GetDenounceFailure(playerID, otherPlayerID)
+
+	if failure ~= nil then
+		return failure
+	end
+
+	if otherPlayerID ~= Game.GetLocalPlayer() and SentientSystems_HoldRequest("Denounce", playerID, otherPlayerID) then
+		return nil, { held = true }
+	end
+
+	DiplomacyManager.SendAction(playerID, otherPlayerID, DiplomacyActionTypes.DENOUNCE, {})
+
+	local noteDenouncement = ExposedMembers.SentientSystems.noteDenouncement
+
+	if noteDenouncement ~= nil then
+		noteDenouncement(playerID, otherPlayerID)
+	end
+
+	return nil
+end
+
+SentientSystems_AddHeldAction("Denounce", Denounce, function(otherPlayerID)
+	return "denouncement of player " .. otherPlayerID
+end)
+
+function SentientSystems_Denounce(playerID, otherPlayerID)
+	return SentientSystems_RunAction("Denounce", Denounce, playerID, otherPlayerID)
 end
 
 -- The city-state screen checks CanMakePeaceWith, with no game reason.

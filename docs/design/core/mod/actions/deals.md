@@ -1,6 +1,6 @@
 # Deal actions
 
-How the core mod answers a deal another player proposes, as the deal screen does, answers a leader screen, declares war, and proposes peace, as the leader screen does. Part of the [action API](README.md).
+How the core mod answers a deal another player proposes, as the deal screen does, answers a leader screen, declares war, and proposes peace, as the leader screen does. Part of the [action API](README.md). Denouncements are in [denounce.md](denounce.md).
 
 ## Respond to a deal
 
@@ -52,7 +52,7 @@ The call [checks no rules](../../../../findings/actions/diplomacy/kinds-of-war.m
 3. A city-state takes only a surprise war.
 4. The game refuses the war.
 
-For a war that the game refuses, `SentientSystems_GetWarRefusal` in `Scripts/SentientSystemsCore_WarRefusals.lua` names everything that is missing. The game [stops at the first cause](../../../../findings/actions/diplomacy/war-check-order.md#the-order), and gives none for some. So the action adds the rest:
+For a war that the game refuses, `SentientSystems_GetWarRefusal` in `Scripts/SentientSystemsCore_DiplomacyRefusals.lua` names everything that is missing. The game [stops at the first cause](../../../../findings/actions/diplomacy/war-check-order.md#the-order), and gives none for some. So the action adds the rest:
 
 - **The civic** that the kind needs.
 - **The denouncement**, or the turns left of its wait.

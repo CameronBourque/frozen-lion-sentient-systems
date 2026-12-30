@@ -506,6 +506,21 @@ Moves and attacks never declare war on their own, so declare it first. The war b
 | `player` | integer | yes | The other player's id. |
 | `type` | string | yes | The kind of war, such as SURPRISE_WAR or FORMAL_WAR. |
 
+## `denounce`
+
+Denounce a major civilization you have met. It gives that player 25 grievances against you with Gathering Storm, and opens the wars that need a denouncement.
+
+Most of them open after a wait, and a PROTECTORATE_WAR or a GOLDEN_AGE_WAR at once. The length of the wait can vary, so read the turns left from turnsUntilWars in get_state's diplomacy, under denounced.
+
+When the result says it is held, it goes out at the end of the round, and the wait starts then. Your next turn's state shows it.
+
+You can't denounce a player at war with you, a friend, or an ally. When that player has denounced you, you need no denouncement of your own.
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `reason` | string | yes | One sentence, in your own voice, on why you take this action. The narrator panel shows it, and the log keeps it. |
+| `player` | integer | yes | The other player's id. |
+
 ## `propose_peace`
 
 Propose peace to a major civilization or a city-state you are at war with, then wait up to 5 seconds for the answer. Ok means peace is in place, unless the result says the proposal is held.

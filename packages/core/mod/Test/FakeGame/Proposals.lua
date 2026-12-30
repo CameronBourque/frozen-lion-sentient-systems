@@ -60,7 +60,7 @@ return function(env, world, ctx)
 		return HasDealFrom(otherID, playerID) or (not world.noDealNotices and HasDealFrom(playerID, otherID))
 	end
 
-	env.DiplomacyActionTypes = { MAKE_DEAL = -2065048438 }
+	env.DiplomacyActionTypes = { DENOUNCE = 1284509143, MAKE_DEAL = -2065048438 }
 
 	function env.NotificationManager.GetList(playerID)
 		local list = {}
@@ -254,6 +254,14 @@ return function(env, world, ctx)
 	local sessions, requested = {}, {}
 
 	env.DiplomacyManager = {
+		-- Drops any other: docs/findings/actions/diplomacy/denouncements.md
+		SendAction = function(playerID, otherID, action)
+			local localID = env.Game.GetLocalPlayer()
+
+			if playerID == localID or otherID == localID then
+				env.requests[#env.requests + 1] = { action = { playerID, otherID, action } }
+			end
+		end,
 		FindOpenSessionID = function(playerID, otherID)
 			local proposal = (world.players[playerID] or {}).proposals
 			proposal = (proposal or {})[otherID] or requested[otherID]

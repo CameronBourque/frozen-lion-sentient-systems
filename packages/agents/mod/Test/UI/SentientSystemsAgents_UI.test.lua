@@ -135,12 +135,13 @@ describe("the agents' names", function()
 end)
 
 describe("the turn ends", function()
-	it("give core the hold, the done check, and the note of an action, with or without marks", function()
+	it("give core the hold, the done check, and the notes of an action and a denouncement, with or without marks", function()
 		Game.run(env, "UI/SentientSystemsAgents_UI.lua")
 
 		assert.equal(env.SentientSystems_HoldForAgent, env.ExposedMembers.SentientSystems.holdRequest)
 		assert.equal(env.SentientSystems_IsTurnDone, env.ExposedMembers.SentientSystems.isTurnDone)
 		assert.equal(env.SentientSystems_NoteAction, env.ExposedMembers.SentientSystems.noteAction)
+		assert.equal(env.SentientSystems_NoteDenouncement, env.ExposedMembers.SentientSystems.noteDenouncement)
 	end)
 
 	it("do nothing in a game with no marks", function()

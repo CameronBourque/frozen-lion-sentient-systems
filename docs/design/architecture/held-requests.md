@@ -2,7 +2,7 @@
 
 The requests of an agent that wait until the switch to it, and how the two mods share them. Part of the [architecture](README.md).
 
-Most of an agent's orders act while you're the local player. Some act only while the agent is: its end turn, a rock band's concert, and a deal or a peace with a major civ. The agent players mod holds those until its switch to the agent.
+Most of an agent's orders act while you're the local player. Some act only while the agent is: its end turn, a rock band's concert, a deal or a peace with a major civ, and a denouncement of anyone but you. The agent players mod holds those until its switch to the agent.
 
 A war isn't held. It [begins at once](../agents/deals-and-wars.md#wars).
 

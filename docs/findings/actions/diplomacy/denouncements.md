@@ -25,9 +25,18 @@ DiplomacyManager.SendAction(a, b, DiplomacyActionTypes.DENOUNCE, {})
 - **It cost the usual 25 grievances.** The denouncement counts for wars as any other does. A formal war then asked for the 5 turns of waiting.
 - **For any other target, nothing happens.** An agent's denouncement of an AI or of another agent returned true, and `DiplomacyManager.csv` had no line for it.
 - **It checks no rules.** A second denouncement of the same player on the same turn added 25 grievances again. `IsDiplomaticActionValid("DIPLOACTION_DENOUNCE", b, true)` was false for it, with no reason.
+- **The game refuses it with no reason.** `IsDiplomaticActionValid` was false with no reason in a war, between friends, and while a denouncement from either side counted. So the other side can't answer with one of its own.
+- **A city-state can be denounced.** The check allowed it, also in a war, and the call cost 25 grievances. The leader screen never offers it.
 - **`TestAction` doesn't help.** It returned false for denouncements that the game allowed and that then worked.
-- **You aren't told.** When an agent denounced you, no notification came up. `DiplomacySummary.csv` logged it.
+- **You aren't told.** When an agent denounced you, no notification came up. The mod can [send its own](denouncement-notices.md). `DiplomacySummary.csv` logged it.
 - **At a switch, it works for every target.** With agent 2 as the local player, it denounced two AIs, and the leader screen stayed hidden. A `DENOUNCE` session there left that screen open.
+
+### Game speed
+
+- **The wait for wars doesn't change with the speed.** After a denouncement on turn 1, the game refused a formal war on turns 2 to 5 and allowed it on turn 6, on Marathon and on Online speed. On Standard, its reason named 5 turns too.
+- **The time that a denouncement lasts does.** `GetDenounceTimeLimit` returned 60 on Marathon, 30 on Standard, and 20 on Online.
+
+`DenouncementTurnsRequired` in `DiplomaticActions` sets the wait, so a mod can change it.
 
 ### Why the game drops it
 
@@ -49,7 +58,8 @@ An action between two AIs is carried out at once, with no send.
 2. In `SentientSystemsCore_UI`, send the call from an agent to you, to an AI, and to another agent. After 2 s, read `GetDenounceTurn`, `GetGrievancesAgainst`, `FindOpenSessionID`, your notifications, and whether `/InGame/DiplomacyActionView` is hidden.
 3. Read the lines of `DENOUNCE` in `DiplomacyManager.csv`. A call that went out has "Sending Action" and "Processing Action".
 4. For the switch, call `PlayerManager.SetLocalPlayerAndObserver` with the agent in `GameCore_Tuner`. Set the slots of the other human players back to `SS_TAKEN`, send the call, and switch back.
-5. For the check, find the function in the DLL through the text "Sending Action", and disassemble it with `dumpbin`. In the running game, check the bytes at both jumps, replace them with `nop`, repeat step 2, and put the bytes back.
+5. For the game speed, host a new game with `GameConfiguration.SetGameSpeedType`, let you and an AI meet, and denounce it on turn 1. End each turn, and read the check for a formal war.
+6. For the check, find the function in the DLL through the text "Sending Action", and disassemble it with `dumpbin`. In the running game, check the bytes at both jumps, replace them with `nop`, repeat step 2, and put the bytes back.
 
 ## Results
 

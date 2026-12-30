@@ -333,3 +333,35 @@ describe("a peace offer", function()
 		assert.same({}, open.requests)
 	end)
 end)
+
+describe("a denouncement", function()
+	it("isn't held when it is of the local player", function()
+		local env, held = Load({ met = { 0 } })
+
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_Denounce(1, 0)))
+		assert.same({}, held)
+		assert.same({ { action = { 1, 0, env.DiplomacyActionTypes.DENOUNCE } } }, env.requests)
+	end)
+
+	it("is held for any other player, and goes out after the switch", function()
+		local env, held, world = Load({ met = { 4 } })
+
+		assert.equal(HELD, env.SentientSystems_Denounce(1, 4))
+		assert.same({ { "Denounce", 1, 4 } }, held)
+		assert.same({}, env.requests)
+
+		world.localPlayer = 1
+
+		assert.is_nil(env.SentientSystems_SendHeldRequest("Denounce", 1, 4))
+		assert.same({ { action = { 1, 4, env.DiplomacyActionTypes.DENOUNCE } } }, env.requests)
+	end)
+
+	it("adds an event when the game no longer allows it", function()
+		local env, _, world = Load({ met = { 4 }, newWars = { 4 }, diplomacy = { [4] = { invalid = { DIPLOACTION_DENOUNCE = false } } } })
+
+		world.localPlayer = 1
+
+		assert.equal("You are at war with player 4.", env.SentientSystems_SendHeldRequest("Denounce", 1, 4))
+		assert.equal("Your held denouncement of player 4 didn't go out: You are at war with player 4.", env.SentientSystems_GetEventMessages(1)[1].text)
+	end)
+end)

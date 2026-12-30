@@ -72,6 +72,7 @@ local function LoadWar(diplomacy, proposals, more)
 	FakeGame.Install(env, {
 		bans = world.bans,
 		text = world.text,
+		era = world.era,
 		turn = 85,
 		players = {
 			[0] = player,
@@ -432,11 +433,11 @@ describe("SentientSystems_DeclareWar", function()
 		local refused = { [4] = { noWar = {} } }
 
 		assert.equal(
-			Failed("A deal from player 4 waits for your answer, and blocks war between you until then."),
+			Failed("A deal from player 4 waits for your answer, and blocks wars and denouncements between you until then."),
 			LoadWar(refused, nil, { player = { waitingDeals = { 4 } } }).SentientSystems_DeclareWar(0, 4, "SURPRISE_WAR")
 		)
 		assert.equal(
-			Failed("Your deal waits for player 4 to answer it, and blocks war between you until then."),
+			Failed("Your deal waits for player 4 to answer it, and blocks wars and denouncements between you until then."),
 			LoadWar(refused, nil, { dealsToOther = { 0 } }).SentientSystems_DeclareWar(0, 4, "SURPRISE_WAR")
 		)
 	end)
@@ -453,7 +454,7 @@ describe("SentientSystems_DeclareWar", function()
 
 		assert.equal(Failed(own), Refusal({ player = 0, effect = OWN, arguments = { DiplomaticActionType = SURPRISE, Banned = "1" } }))
 		assert.equal(
-			Failed("This kind of war is banned against player 4's civilization."),
+			Failed("A ban protects player 4's civilization from this kind of war."),
 			Refusal({ player = 0, effect = AGAINST, arguments = { DiplomaticActionType = SURPRISE, CivilizationType = "CIVILIZATION_CANADA" } })
 		)
 
@@ -472,6 +473,76 @@ describe("SentientSystems_DeclareWar", function()
 
 	it("fails for an ID with no player", function()
 		assert.equal(Failed("DeclareWar failed: no player 7"), LoadWar().SentientSystems_DeclareWar(0, 7, "SURPRISE_WAR"))
+	end)
+end)
+
+describe("SentientSystems_Denounce", function()
+	local DENOUNCE = "DIPLOACTION_DENOUNCE"
+
+	-- The game gives no reason when it refuses a denouncement.
+	local function Refusal(entry, more)
+		entry.invalid = { [DENOUNCE] = false }
+
+		return LoadWar({ [4] = entry }, nil, more).SentientSystems_Denounce(0, 4)
+	end
+
+	it("denounces a player with no session", function()
+		local env = LoadWar()
+
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_Denounce(0, 4)))
+		assert.same({ { action = { 0, 4, env.DiplomacyActionTypes.DENOUNCE } } }, env.requests)
+	end)
+
+	it("fails for a player not met, and for a city-state, which the game would allow", function()
+		local env = LoadWar()
+
+		assert.equal(Failed("You haven't met player 9."), env.SentientSystems_Denounce(0, 9))
+		assert.equal(Failed("Player 12 is a city-state, which you can't denounce."), env.SentientSystems_Denounce(0, 12))
+		assert.same({}, env.requests)
+	end)
+
+	it("names a war, on the turn it began too", function()
+		assert.equal(Failed("You are at war with player 4."), Refusal({}, { player = { newWars = { 4 } } }))
+	end)
+
+	it("names a friend or an ally", function()
+		local friend = Failed("Player 4 is your friend or ally.")
+		local none = Failed("The game refuses a denouncement of player 4 now, and gives no reason.")
+
+		assert.equal(friend, Refusal({ friendship = 65 }))
+		assert.equal(none, Refusal({ friendship = 64 }))
+		assert.equal(friend, Refusal({ alliance = { type = "ALLIANCE_MILITARY" } }, { era = { type = "ERA_MEDIEVAL" } }))
+		assert.equal(none, Refusal({}, { era = { type = "ERA_MEDIEVAL" } }))
+	end)
+
+	it("names a denouncement that still counts, from either side", function()
+		assert.equal(Failed("You have already denounced player 4."), Refusal({ denounce = 65 }))
+		assert.equal(
+			Failed("Player 4 has already denounced you, which counts for your wars too."),
+			Refusal({}, { otherDiplomacy = { [0] = { denounce = 65 } } })
+		)
+	end)
+
+	it("names a deal that waits and a ban, all at once", function()
+		local ban = { player = 0, effect = "EFFECT_ADJUST_BANNED_DIPLOMATIC_ACTIONS", arguments = { DiplomaticActionType = DENOUNCE, Banned = "1" } }
+
+		assert.equal(
+			Failed("You have already denounced player 4. A deal from player 4 waits for your answer, and blocks wars and denouncements between you until then. Your civilization is banned from denouncements."),
+			Refusal({ denounce = 80 }, { player = { waitingDeals = { 4 } }, bans = { ban } })
+		)
+	end)
+
+	it("tells the agent players mod, only when it went out", function()
+		local env = LoadWar({ [5] = { invalid = { [DENOUNCE] = false } } })
+		local noted = {}
+
+		env.ExposedMembers.SentientSystems.noteDenouncement = function(...)
+			noted[#noted + 1] = { ... }
+		end
+		env.SentientSystems_Denounce(0, 5)
+		env.SentientSystems_Denounce(0, 4)
+
+		assert.same({ { 0, 4 } }, noted)
 	end)
 end)
 

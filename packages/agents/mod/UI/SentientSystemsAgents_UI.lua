@@ -1,6 +1,7 @@
 -- UI script of the agent players mod: docs/design/agents/README.md
 
 include("SentientSystemsCore_Common")
+SentientSystems_Include("SentientSystemsAgents_Notices")
 SentientSystems_Include("SentientSystemsAgents_SeatNames")
 SentientSystems_Include("SentientSystemsAgents_Seats")
 SentientSystems_Include("SentientSystemsAgents_TurnEnds")
@@ -35,6 +36,7 @@ local function ShareWithCore()
 	ExposedMembers.SentientSystems.holdRequest = SentientSystems_HoldForAgent
 	ExposedMembers.SentientSystems.isTurnDone = SentientSystems_IsTurnDone
 	ExposedMembers.SentientSystems.noteAction = SentientSystems_NoteAction
+	ExposedMembers.SentientSystems.noteDenouncement = SentientSystems_NoteDenouncement
 	ExposedMembers.SentientSystems.agentPlayers = GetAgentPlayers()
 end
 
