@@ -1,12 +1,14 @@
 # Your screen in a local game
 
-Status: open. In a local game on Windows, the four fixes kept your camera, panels, and fog of war while two agents took their turns, except for a trader's flag and a Great Wall. Both games with the fixes failed within four rounds: one crashed, and one froze. The panels override is the likely cause.
+Status: open. In a local game on Windows, the four fixes kept your camera, panels, and fog of war while two agents took their turns, except for a trader's flag and a Great Wall.
+
+Both games with the fixes failed within four rounds: one crashed, and one froze. The panels override in the notification panel is the likely cause.
 
 Whether the [four fixes](your-screen-switch.md#the-fixes) for a hosted game keep your screen in a local one, and whether an agent's orders disturb your turn. How long the turn ends pause the game is in [late-turn-ends.md](turns/late-turn-ends.md#in-a-local-game).
 
 ## Questions
 
-- How can your panels stay yours without the override? Without it, the agents' top panel and turn button [show for about 5 s](../lua/computer-slots/switch-pause.md#whole-rounds-with-the-first-pause-gone) a round. Every late local game with it crashed or froze, and none without it did, as [stall-cause.md](../lua/computer-slots/stall-cause.md#which-fix-it-comes-with) says.
+- Does the panels override hold in a late local game with the notification panel left out? It [did in two hosted ones](../lua/computer-slots/stall-cause.md#which-fix-it-comes-with).
 
 ## What we know now
 

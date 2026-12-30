@@ -2,9 +2,9 @@
 
 What could stop, slow, or expose a game that you play beside agents. See the [risks index](README.md).
 
-- **Switching the human player pauses late games.** Impact: Each agent's turn end needs a switch to its seat. Scripted late rounds paused 14 s for two agents and 23 s for four, in a hosted and in a local game. All three local games with the panels override crashed or froze.
+- **Switching the human player pauses late games.** Impact: Each agent's turn end needs a switch to its seat. Scripted late rounds paused 14 s for two agents and 23 s for four, in a hosted and in a local game. All four late games with the panels override in every state crashed or froze.
 
-  Fallback or mitigation: Leave out the override. The agent players mod [skips one script's color calls](../findings/lua/computer-slots/switch-pause.md) at a switch, which cut 14 s to 8 s in a test. Tracked in: [stall-cause.md](../findings/lua/computer-slots/stall-cause.md#questions), [late-turn-ends.md](../findings/tuner/turns/late-turn-ends.md#questions).
+  Fallback or mitigation: Keep the override out of the notification panel. The agent players mod [skips one script's color calls](../findings/lua/computer-slots/switch-pause.md) at a switch, which cut 14 s to 8 s in a test. Tracked in: [stall-cause.md](../findings/lua/computer-slots/stall-cause.md#questions), [late-turn-ends.md](../findings/tuner/turns/late-turn-ends.md#questions).
 - **You wait for the agents.** Impact: One at a time, you wait for every agent's turn, about 18 s for two agents early in a game. No late game with real agents was timed.
 
   Fallback or mitigation: Simultaneous turns, the default, let agents think during your turn. Handle trivial actions in plain code, run fewer deep reviews, and use smaller models where tests allow. Tracked in: [beside-you.md](../findings/agent-runs/beside-you.md#questions), [turn-loop/](../design/agents/turn-loop/README.md).

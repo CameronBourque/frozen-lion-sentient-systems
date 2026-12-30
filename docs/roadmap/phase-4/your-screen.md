@@ -27,9 +27,9 @@ Every fix asks one question: who is the [viewer](../../design/agents/cover-and-s
 5. **Great Wall.** Find a call that hides an agent's Great Wall under your fog. None did safely, so it is a [known gap](../../design/agents/cover-and-spectator.md#an-agents-great-wall).
 
    Commit: `docs: record that an agent's Great Wall shows through your fog`.
-6. **Panels.** Without the panels override, your panels show the agent's for about 5 s late in a game. With it, every late local game [crashed or froze](../../findings/lua/computer-slots/stall-cause.md#which-fix-it-comes-with).
+6. **Panels.** Without the panels override, your panels show the agent's for about 5 s late in a game. Play 15 late rounds of a hosted game with it, and record whether it is safe.
 
-   Play 15 late rounds of a hosted game with it. Add it only if none crashes or freezes, and otherwise record what still shows. Commit: `docs: test the panels override in long hosted games`.
+   It is, [with the notification panel left out](../../findings/lua/computer-slots/stall-cause.md#which-fix-it-comes-with). Commit: `docs: test the panels override in long hosted games`.
 7. **Game over screen.** The game shows it when the local player is defeated, so an agent defeated at its switch [shows it to you](../../findings/state/victories/game-end.md#what-we-know-now), and your own defeat during a switch doesn't.
 
    Show it only when the last person is defeated, or when a person or an agent wins. Show a win from the viewer's side, whoever is the local player. Ask first whether an AI civ's win shows it too, as it does now.

@@ -1,14 +1,14 @@
 # What runs during a stall
 
-Status: open. During one freeze at a late switch in a running game on Windows, the main thread was in an endless loop in the notification panel's call to `RegisterCallback`. The control's table of callbacks held text from other parts of the game.
+Status: open. In two freezes at a late switch in running games on Windows, the main thread was in the same endless loop, called from the notification panel. In the first, the control's table of callbacks held text from other parts of the game.
 
-All three late local games with the panels override failed within four rounds, and 18 rounds with the other fixes didn't.
+All four late games with the panels override in every state failed within six rounds. With the notification panel left out, two games played 15 late rounds each.
 
 What the game does when a [late switch stalls it](switch-stalls.md), read from the frozen process. It also covers two crashes at a switch, and which of the fixes for your screen they come with.
 
 ## Questions
 
-1. In which UI state does the [override](own-panels.md#method) do the damage? It replaces two functions in about 110 states.
+1. What does the [override](own-panels.md#method) damage in the notification panel? The table was already wrong when the loop read it.
 2. Are the stalls of 9 to 21 minutes in [switch-stalls.md](switch-stalls.md#results) this loop? Nothing read those processes.
 3. Do the crashes and the freeze have one cause? Each was in a different part of the game, which fits memory damaged earlier. That isn't shown.
 4. Does the override fail alone without DeDesync? The one game with the override alone had that mod.
@@ -25,6 +25,11 @@ The offsets are from the start of `CivilizationVI.exe`, the DirectX 11 build, in
 - **The notification panel made the call.** The stack named the `NotificationPanel` state and `GameCoreEvent::NotificationAdded`.
 - **Our DLL isn't in the loop.** The panel's call reached it with no frame of our DLL in between. That doesn't rule out an effect of its hooks.
 
+### The second freeze
+
+- **It was the same loop.** In a hosted game with the override in every state, five late rounds passed. The game froze about 2 s after player 0's turn ended on turn 101. Confirmed, 2026-12-30.
+- **The place was the same.** Five samples were between `0x89ec00` and `0x89ec70`, and the stack named `NotificationPanel`. DeDesync was off and our DLL wasn't there, so neither causes the loop.
+
 ### The first crash
 
 - **It was at a switch too.** The dump was written about 5 s after the switch to player 1 on turn 99, with an access violation in `HavokScript_FinalRelease.dll` at `0x375fa`.
@@ -40,12 +45,13 @@ The offsets are from the start of `CivilizationVI.exe`, the DirectX 11 build, in
 
 The four fixes are in [your-screen-switch.md](../../tuner/your-screen-switch.md#the-fixes):
 
-- **Every game with the override failed.** Two had all four fixes, and one had the override alone. They failed in their third or fourth round.
+- **Every game with the override in all states failed.** Three had all four fixes, and one had the override alone. They failed in rounds 3 to 6.
+- **Without it in the notification panel, none failed.** Two hosted games played turns 96 to 110 with it in 107 other states, each through a World Congress session. Confirmed, 2026-12-30.
 - **No game without it failed.** With the other three fixes and the same orders, one game played 10 full rounds and another played 8.
 - **DeDesync alone doesn't explain the second crash.** Steam installed that mod between the runs, so the second crash and the 8 rounds had it, and the others didn't.
 - **The override isn't the only cause of stalls.** One of the stalled games in [switch-stalls.md](switch-stalls.md#results) had none of the fixes.
 - **Without the fixes, neither happened.** The 23 rounds in [late-turn-ends.md](../../tuner/turns/late-turn-ends.md#local-game-1) used the plain switch on the same save, with the same DLL.
-- **A few late rounds can pass with it.** A hosted game played turns 97 and 98 with all four fixes.
+- **A few late rounds can pass with it.** So a test needs more than five rounds to say anything.
 
 ## Method
 
@@ -65,5 +71,9 @@ The four fixes are in [your-screen-switch.md](../../tuner/your-screen-switch.md#
 | 3 | All but the override | No | Turns 96 to 105 played, no failure |
 | 4 | The override alone | Yes | Crash on turn 98, at the switch to player 2 |
 | 5 | All but the override | Yes | Turns 96 to 103 played, no failure |
+| 6, hosted | All four | No | Freeze on turn 101, after five full rounds |
+| 7 and 8, hosted | All four, with no override in the notification panel | No | Turns 96 to 110 played in each, no failure |
 
-Date checked: running game on Windows and the game files on 2026-12-23.
+In games 6 to 8, Civ6DllLoader was in the game's folder. Its log shows that it loaded no plugin.
+
+Date checked: running game on Windows on 2026-12-23 and 2026-12-30, and the game files on 2026-12-23.

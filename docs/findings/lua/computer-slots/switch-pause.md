@@ -9,7 +9,7 @@ What the game does during the pause when the human player changes late in a game
 ## Questions
 
 1. Can the second pause be shortened? It would take a DLL, or a way to keep your fog of war with fewer events.
-2. Does the fix also end the stalls of minutes, or the failures with the [panels override](own-panels.md#method)?
+2. Does the fix also end the stalls of minutes, or the crashes with the [panels override](own-panels.md#method)? A [freeze](stall-cause.md#the-second-freeze) still came with it.
 
 ## What we know now
 

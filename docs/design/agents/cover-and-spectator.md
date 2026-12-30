@@ -8,7 +8,7 @@ When you are the only person in the game, your screen stays yours while an agent
 
 The local observer, the camera, and the unit flags stay with you. The top panel, the notifications, and the turn button become the agent's for some seconds late in a game.
 
-The fix that kept those panels isn't used, because every late local game with it [crashed or froze](../../findings/lua/computer-slots/stall-cause.md#which-fix-it-comes-with). What each fix does is in [findings/tuner/your-screen-switch.md](../../findings/tuner/your-screen-switch.md#the-fixes).
+The mod doesn't have the fix that keeps those panels. It is safe only [with the notification panel left out](../../findings/lua/computer-slots/stall-cause.md#which-fix-it-comes-with). What each fix does is in [findings/tuner/your-screen-switch.md](../../findings/tuner/your-screen-switch.md#the-fixes).
 
 The fixes hold at the end of the round. An agent's deals and peace offers use the same switches, as [deals-and-wars.md](deals-and-wars.md) says, so none interrupts your turn. Its wars need no switch.
 
@@ -77,7 +77,7 @@ See [findings/state/tile-visibility.md](../../findings/state/tile-visibility.md#
 | --- | --- |
 | Your own screen stays up when you are the only person | A card on every round would interrupt a single-player game |
 | A switch names the viewer apart from the player who gets the seat | The game's UI states can't tell whose screen it is: [`Game.GetLocalObserver()` returns the agent there](../../findings/lua/computer-slots/kept-view.md#what-we-know-now) |
-| The panels show the agent's values for some seconds late in a game | The fix that keeps them comes with crashes and freezes |
+| The panels show the agent's values for some seconds late in a game | The fix that keeps them isn't in the mod. In the notification panel, it comes with crashes and freezes |
 | An agent's Great Wall shows through your fog | It is a bug in the game's renderer, out of reach of our DLL. Changing the view again to put it right came with a crash late in a game, and a wall drawn wrong is better than a crash |
 | Every player's flags follow the viewer, not only the agents' | At its switch, an agent also brings up the flags of the neighbors and barbarians that it sees |
 | The mod replaces the unit flag script | The script loads no extra files. Another mod that replaces the same script may not work beside it |
