@@ -47,8 +47,8 @@ before_each(function()
 	}
 	env.ExposedMembers = {
 		SentientSystemsAgents = {
-			setLocalPlayer = function(id)
-				calls[#calls + 1] = { "switch", id }
+			moveSeat = function(id, viewerID)
+				calls[#calls + 1] = { "switch", id, viewerID }
 			end,
 		},
 	}
@@ -77,10 +77,10 @@ end)
 
 describe("SentientSystems_SwitchSeat", function()
 	it("sets every other human seat back right after the switch to an agent", function()
-		env.SentientSystems_SwitchSeat(1)
+		env.SentientSystems_SwitchSeat(1, 0)
 
 		assert.same({
-			{ "switch", 1 },
+			{ "switch", 1, 0 },
 			{ "slot", 2, "taken" },
 			{ "broadcast", 2 },
 			{ "slot", 0, "taken" },
@@ -89,10 +89,10 @@ describe("SentientSystems_SwitchSeat", function()
 	end)
 
 	it("sets the agents' seats back after the switch to you", function()
-		env.SentientSystems_SwitchSeat(0)
+		env.SentientSystems_SwitchSeat(0, 0)
 
 		assert.same({
-			{ "switch", 0 },
+			{ "switch", 0, 0 },
 			{ "slot", 1, "taken" },
 			{ "broadcast", 1 },
 			{ "slot", 2, "taken" },
@@ -103,8 +103,8 @@ describe("SentientSystems_SwitchSeat", function()
 	it("leaves the seat of a defeated player alone", function()
 		defeated[1] = true
 
-		env.SentientSystems_SwitchSeat(2)
+		env.SentientSystems_SwitchSeat(2, 0)
 
-		assert.same({ { "switch", 2 }, { "slot", 0, "taken" }, { "broadcast", 0 } }, calls)
+		assert.same({ { "switch", 2, 0 }, { "slot", 0, "taken" }, { "broadcast", 0 } }, calls)
 	end)
 end)

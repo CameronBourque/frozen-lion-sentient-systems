@@ -11,6 +11,7 @@ local playing
 local defeated
 local sent
 local switches
+local viewers
 local onEndTurn
 local units
 
@@ -62,7 +63,7 @@ end
 before_each(function()
 	env = Game.new()
 	seat, pendingSeat, turn = YOU, nil, 5
-	defeated, sent, switches = {}, {}, {}
+	defeated, sent, switches, viewers = {}, {}, {}, {}
 	playing = { [YOU] = true, [AGENT_1] = true, [AGENT_2] = true }
 	onEndTurn = function() end
 	units = {}
@@ -117,10 +118,11 @@ before_each(function()
 	env.ExposedMembers = {
 		SentientSystems = { sendHeldRequest = SendHeldRequest },
 		SentientSystemsAgents = {
-			setLocalPlayer = function(id)
+			moveSeat = function(id, viewerID)
 				assert.is_nil(pendingSeat)
 				pendingSeat = id
 				switches[#switches + 1] = id
+				viewers[#viewers + 1] = viewerID
 			end,
 		},
 	}
@@ -174,6 +176,7 @@ describe("simultaneous turns", function()
 		EndYourTurn()
 
 		assert.same({ AGENT_1, AGENT_2, YOU }, switches)
+		assert.same({ YOU, YOU, YOU }, viewers)
 		assert.same({ { "EndTurn", AGENT_1 }, { "EndTurn", AGENT_2 } }, sent)
 		assert.equal(YOU, seat)
 	end)

@@ -79,7 +79,7 @@ end
 local function StartSwitch(playerID)
 	seatID = playerID
 	isSwitching = true
-	SentientSystems_SwitchSeat(playerID)
+	SentientSystems_SwitchSeat(playerID, yourID)
 end
 
 function SentientSystems_EndAgentTurns()

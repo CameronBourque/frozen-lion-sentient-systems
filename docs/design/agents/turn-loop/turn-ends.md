@@ -54,10 +54,11 @@ So the mod counts rounds, not game turns. `SentientSystems_GetRound()` in `UI/Se
 
 ## The local seat
 
-`SentientSystems_SwitchSeat(playerID)` in `UI/SentientSystemsAgents_Seats.lua` makes a switch:
+`SentientSystems_SwitchSeat(playerID, viewerID)` in `UI/SentientSystemsAgents_Seats.lua` makes a switch:
 
-1. It calls `setLocalPlayer`, which `Scripts/SentientSystemsAgents_Gameplay.lua` shares in `ExposedMembers.SentientSystemsAgents`. Only a gameplay script [can move the seat](../../../findings/lua/computer-slots/kept-view.md#what-we-know-now).
-2. In the same call, it sets every other seat that the lobby marked back to a human one. The game [gives the seat that a switch leaves to the native AI](../../../findings/tuner/human-seats.md#what-we-know-now), which would play that turn at once.
+1. It calls `moveSeat`, which `Scripts/SentientSystemsAgents_Gameplay.lua` shares in `ExposedMembers.SentientSystemsAgents`. Only a gameplay script [can move the seat](../../../findings/lua/computer-slots/kept-view.md#what-we-know-now).
+2. `moveSeat` makes the player the local one, then sets the local observer back to the [viewer](../cover-and-spectator.md#the-viewer), so your fog of war and minimap stay up. It shares the viewer as `viewerID` in the same table. Before the first switch there is none, and the local player is the viewer.
+3. In the same call, `SentientSystems_SwitchSeat` sets every other seat that the lobby marked back to a human one. The game [gives the seat that a switch leaves to the native AI](../../../findings/tuner/human-seats.md#what-we-know-now), which would play that turn at once.
 
 It leaves a defeated player's seat alone.
 
