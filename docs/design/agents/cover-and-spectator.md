@@ -6,9 +6,17 @@ What a human sees while agents play. When one person plays, their own screen sta
 
 When you are the only person in the game, your screen stays yours while an agent is the local player. A card on every round would interrupt a single-player game.
 
-Four fixes keep it: the local observer, the panels, the camera, and the unit flags all stay with you. See [findings/tuner/your-screen-switch.md](../../findings/tuner/your-screen-switch.md#the-fixes) for what each one does and what still changes.
+The local observer, the camera, and the unit flags stay with you. The top panel, the notifications, and the turn button become the agent's for some seconds late in a game.
 
-They hold at the end of the round. An agent's deals and peace offers use the same switches, as [deals-and-wars.md](deals-and-wars.md) says, so none interrupts your turn. Its wars need no switch.
+The fix that kept those panels isn't used, because every late local game with it [crashed or froze](../../findings/lua/computer-slots/stall-cause.md#which-fix-it-comes-with). What each fix does is in [findings/tuner/your-screen-switch.md](../../findings/tuner/your-screen-switch.md#the-fixes).
+
+The fixes hold at the end of the round. An agent's deals and peace offers use the same switches, as [deals-and-wars.md](deals-and-wars.md) says, so none interrupts your turn. Its wars need no switch.
+
+### The viewer
+
+The viewer is the person whose screen it is. A switch to an agent keeps the viewer, and a switch to a person makes that person the viewer. So a switch names two players: the one who gets the seat, and the viewer.
+
+Each fix reads the viewer, not the local player, which is the agent during a switch. Anything the viewer can't see stays hidden, such as an agent's unit flags and its Great Wall. The viewer is built in phase 4, in [your-screen.md](../../roadmap/phase-4/your-screen.md).
 
 ## Cover card
 
@@ -42,6 +50,8 @@ See [findings/state/tile-visibility.md](../../findings/state/tile-visibility.md#
 | Decision | Reason |
 | --- | --- |
 | Your own screen stays up when you are the only person | A card on every round would interrupt a single-player game |
+| A switch names the viewer apart from the player who gets the seat | The game's UI states can't tell whose screen it is: [`Game.GetLocalObserver()` returns the agent there](../../findings/lua/computer-slots/kept-view.md#what-we-know-now) |
+| The panels show the agent's values for some seconds late in a game | The fix that keeps them comes with crashes and freezes |
 | Cover card between two people, and while an agent is the local player, when several people play | Each view would show a player's positions to someone else |
 | No status line on the card | It is up for a few seconds at each switch, and the bridge would need a way to write to it |
 | No cover card while agents in human seats act with no switch | Nothing of theirs shows on your screen |

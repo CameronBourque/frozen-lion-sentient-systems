@@ -1,13 +1,13 @@
 # Your screen in a local game
 
-Status: open. In a local game on Windows, the four fixes kept your camera, panels, and fog of war while two agents took their turns, except for a trader's flag and a wonder. Both games with the fixes failed within four rounds: one crashed, and one froze. The panels override is the likely cause.
+Status: open. In a local game on Windows, the four fixes kept your camera, panels, and fog of war while two agents took their turns, except for a trader's flag and a Great Wall. Both games with the fixes failed within four rounds: one crashed, and one froze. The panels override is the likely cause.
 
 Whether the [four fixes](your-screen-switch.md#the-fixes) for a hosted game keep your screen in a local one, and whether an agent's orders disturb your turn. How long the turn ends pause the game is in [late-turn-ends.md](turns/late-turn-ends.md#in-a-local-game).
 
 ## Questions
 
 1. How can your panels stay yours without the override? Without it, the agents' top panel and turn button [show for about 5 s](../lua/computer-slots/switch-pause.md#whole-rounds-with-the-first-pause-gone) a round. Every late local game with it crashed or froze, and none without it did, as [stall-cause.md](../lua/computer-slots/stall-cause.md#which-fix-it-comes-with) says.
-2. How can a fix hide an agent's wonder that shows through your fog?
+2. Why did an agent's Great Wall show through your fog, and which call hides it? It was seen once, with all four fixes on.
 
 ## What we know now
 
@@ -20,6 +20,10 @@ Confirmed on Windows from recordings of the game window and the logs, 2026-12-23
 - **A trader's flag can stay on fogged land.** Traders move when their player's turn ends. The game sets a flag's fog state only on a visibility event, so the flag of a trader that walks out of your sight stayed up until the next switch, for about 8 to 10 s.
 - **A second check hides it.** With the flag checked again on `Events.UnitMoved` and `Events.UnitMoveComplete`, both flags on turn 96 went away as soon as the units moved, and none stayed up on turn 98.
 - **An agent's Great Wall can show through your fog.** About 1 s after the switch back to you on turn 96, player 2's wall was drawn in full color near its capital. Part of it stood on land you hadn't explored.
+- **The Great Wall has an update step of its own.** It is China's own improvement, not a wonder. `CivilizationVI.exe` names `GreatWallSystem_Update` apart from `FOWContext_Update`, whose name fits the fog of war. From game files, 2026-12-30.
+- **Lua can show a tile you can't see.** `NaturalWonderPopup.lua` does it with `UI.AddTemporaryPlotVisibility(name, plots, RevealedState.VISIBLE)`, and undoes it with `UI.ClearTemporaryPlotVisibility(name)`.
+
+  No script in the game passes `RevealedState.HIDDEN`. From game files, 2026-12-30.
 - **A black frame isn't the switch.** The window went black for about 0.1 s once, at the moment the game logged that its window was no longer in front.
 
 ## Method
@@ -55,4 +59,4 @@ Confirmed on Windows from recordings of the game window and the logs, 2026-12-23
 
 In game 1, a check in another UI state read the flags on each game event. Game 2 didn't have it.
 
-Date checked: running game on Windows on 2026-12-23.
+Date checked: running game on Windows on 2026-12-23, and the game files on 2026-12-30.
