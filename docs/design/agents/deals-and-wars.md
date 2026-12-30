@@ -35,6 +35,8 @@ Peace is a deal too, but no test has sent a peace offer through the hook. If it 
 
 You propose a deal on the leader screen at any time in your turn, and it goes out at once. The agent can read it only as the local player, so it answers after you end your turn, at its own switch.
 
+The agent [keeps playing](../core/mod/actions/README.md#answer-a-leader-screen-first) while your leader screen is open with it. It can also declare war on you then, and your screen stays open until you close it.
+
 The agent decides then, so its thinking time adds to the wait for your next turn.
 
 ## Between agents

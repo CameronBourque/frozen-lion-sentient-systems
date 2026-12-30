@@ -49,6 +49,10 @@ The reason names the player and points to the session response or the deal respo
 
 A session that the player opened doesn't count, unless the other player's statement waits in it. A peace offer's session [stays open for a moment](../../../../findings/actions/held-requests.md#what-we-know-now) after the action closes it, and the agent's next action can go out in that time. The [end turn](turn.md) is stricter, and refuses for any open session.
 
+Only the player in the seat has a session to answer. An AI's request to an agent beside you [waits as a notification](../../../../findings/actions/diplomacy/human-seat-requests.md#what-we-know-now), so a session open with that agent is your own leader screen.
+
+`SentientSystems_FindSession` in `SentientSystemsCore_Sessions.lua` finds none for a player outside the seat, and every check, state section, and answer reads sessions through it. So the agent keeps playing while you write it a deal, and can't close your screen.
+
 The answers, `RespondToSession` and `RespondToDeal`, still run, and so do `GetPeaceResult`, which only reads, and `EndTurn`, which first fails for a turn already ended.
 
 When the core mod saw the statement of one session, the reason names that one. A session queued behind it waits, so answering it would fail. A session the core mod didn't see, as after a load, can still be closed with `CHOICE_EXIT`.
@@ -86,6 +90,7 @@ A new action is its Lua function in the core mod, a spec in its area's file, and
 | Decision | Reason |
 | --- | --- |
 | Every action but the answers refuses while a leader screen waits on the player | The AI turns wait for the answer. A first meeting opens in the middle of a move, and an agent that keeps acting can forget it. One check in `RunAction` covers every action, now and later |
+| Your open leader screen holds up nothing of an agent beside you | The game [takes the agent's orders](../../../../findings/actions/diplomacy/opening-requests.md#your-leader-screen-beside-an-agent) meanwhile, so nothing needs to wait until you close it. The agent can't read what you write until its switch |
 | Every failed action returns a reason | The agent can decide again instead of repeating a mistake |
 | Each action is a named local function, and its public function is a written-out one-line wrapper | A search for the global finds its definition, its parameters, and its comment. A helper that defines the global by name would hide all three |
 | An action calls one named function per major step, and each step returns the reason or nil | A step can be read alone, and a later action can reuse it. A step that several action files call moves to `SentientSystemsCore_Actions.lua` |

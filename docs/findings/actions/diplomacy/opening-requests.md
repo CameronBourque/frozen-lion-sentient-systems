@@ -40,14 +40,15 @@ The core mod printed no `AGENT_SESSION` for any of these sessions. The agent's t
 ### Your leader screen beside an agent
 
 - **The overview opens no session.** With your leader screen on player 1's overview, player 1's state and actions were as usual.
-- **A deal that you write blocks the agent.** From the moment that the deal screen opened, core refused player 1's other actions and its end turn. The reason was "Player 0 has a leader screen open with you. Answer it with the session response first."
-- **The agent can't see what blocks it.** Its `sessions` and `proposals` were both empty, before and after you sent the deal.
+- **The game takes the agent's orders while you write a deal.** With your deal screen open, player 1 founded a city, moved a unit, and set its research and production. Each took effect, and the event that core waits for fired.
+- **The agent can declare war on you then.** The war began at once. Your deal screen and its session stayed open until you closed them, and the round went on.
+- **The game reports your session as the agent's too.** `FindOpenSessionID(0, 1)` finds it, but player 1's incoming deal is empty until it has the seat, also after you send the deal.
 
 ## Method
 
 1. Load a save with agents in human seats, as [human-seat-saves.md](../../tuner/human-seat-saves.md#method) says. Set `ExposedMembers.SentientSystems.agentPlayers` to the agents, and add the override in [between-human-seats.md](between-human-seats.md#method).
 2. In `SentientSystemsCore_UI`, log `DiplomacyStatement`, `DiplomacySessionClosed`, and `NotificationDismissed`. At each `GameCoreEventPublishComplete`, count the batch and log each change of `FindOpenSessionID`.
-3. For your leader screen, fire `LuaEvents.DiplomacyRibbon_OpenDiplomacyActionView(1)`, then call `DiplomacyManager.RequestSession(0, 1, "MAKE_DEAL")`, then send a deal. After each, read player 1's `SentientSystems_GetSessionState` and `SentientSystems_GetWaitingSessionFailure`.
+3. For your leader screen, fire `LuaEvents.DiplomacyRibbon_OpenDiplomacyActionView(1)`, then call `DiplomacyManager.RequestSession(0, 1, "MAKE_DEAL")`, then have player 1 act through core. Read its units, cities, and research, and the `ACTION_DONE` lines.
 4. End your turn, and switch to an agent with the one-call switch in [tuner/human-seats.md](../../tuner/human-seats.md#method). Call `Activate(true)` on one notification, and read `FindOpenSessionID` in the same call.
 5. For a withdrawn deal, call `GetTreasury():SetGoldBalance(0)` for the sender in `GameCore_Tuner` before you open it.
 6. For troop warnings, create six crossbowmen for player 1 next to the borders of three AIs, and end the round.
