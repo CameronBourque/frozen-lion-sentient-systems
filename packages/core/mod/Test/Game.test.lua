@@ -65,9 +65,23 @@ describe("the .modinfo file lists", function()
 		assert.same({}, Missing(lists.imports, lists.files))
 	end)
 
-	it("has every script in Files in ImportFiles", function()
+	it("has every AddGameplayScripts file in Files", function()
 		local lists = Game.fileLists()
+
+		assert.is_true(#lists.gameplay > 0)
+		assert.same({}, Missing(lists.gameplay, lists.files))
+	end)
+
+	it("has every script in Files in ImportFiles or AddGameplayScripts", function()
+		local lists = Game.fileLists()
+		local loaded = {}
 		local scripts = {}
+
+		for _, list in ipairs({ lists.imports, lists.gameplay }) do
+			for _, path in ipairs(list) do
+				loaded[#loaded + 1] = path
+			end
+		end
 
 		for _, path in ipairs(lists.files) do
 			if path:find("^Scripts/") then
@@ -76,7 +90,7 @@ describe("the .modinfo file lists", function()
 		end
 
 		assert.is_true(#scripts > 0)
-		assert.same({}, Missing(scripts, lists.imports))
+		assert.same({}, Missing(scripts, loaded))
 	end)
 end)
 

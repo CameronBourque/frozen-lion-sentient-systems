@@ -13,9 +13,17 @@ The core mod is core's in-game Lua. It signals turns, builds each player's view 
 | [actions/](actions/README.md) | The action API |
 | [civilopedia.md](civilopedia.md) | The Civilopedia lookup: its index, search, and pages |
 
+## Gameplay script
+
+`Scripts/SentientSystemsCore_Gameplay.lua` is the core mod's only script in a gameplay state. The rest runs in the UI state, which has the game's request functions.
+
+On each load, the script makes the table that core [shares with the agent players mod](../../architecture.md#player-list). It adds `isVisible` and `isRevealed`, which take a player ID and a tile, as a plot index or as `x` and `y`.
+
+The UI state [keeps an agent's old tiles](../../../findings/tuner/agent-reads.md#visibility) while you're the local player. The gameplay state has the right ones.
+
 ## Checkpoint ID
 
-A gameplay script writes the checkpoint ID described in [memory.md](../../memory.md#checkpoint-ids).
+The gameplay script will write the checkpoint ID described in [memory.md](../../memory.md#checkpoint-ids).
 
 ## Popups
 
@@ -74,7 +82,8 @@ The zod schemas in `packages/core/bridge/src/` are the only home of the JSON sha
 
 | Decision | Reason |
 | --- | --- |
-| The core mod has no gameplay script until checkpoint IDs need one | Nothing else needs a gameplay state yet |
+| The core mod has a gameplay script, only for what a UI state can't do | A UI state has stale tiles for an agent beside you, and it can't write the checkpoint ID into the save. Everything else stays in one state, where the bridge calls it |
+| Nothing replaces the gameplay script when it's missing | It ships with the mod, so a missing one means a broken install. A fallback to the UI state's tiles would give an agent a wrong state with no error |
 | Each mod file name starts with the mod's prefix, such as `SentientSystemsCore_` | `include` finds a file by name among every enabled mod's imported files, so a generic name can load another mod's file |
 | The zod schemas are the only home of the JSON shapes, and no reference is generated from them | The shapes were once in up to five places, and a copy that drifted misled the next reader. Each schema file is 13 to 85 lines, so an agent reads the one it needs. A generated file would be large |
 | Game text goes through the helpers in `SentientSystemsCore_Text.lua` | The game's text carries font icons and color tags that tell an agent nothing. The helpers name or drop each icon, drop the color tags, and turn `[NEWLINE]` into a new line, so every section reads the same |

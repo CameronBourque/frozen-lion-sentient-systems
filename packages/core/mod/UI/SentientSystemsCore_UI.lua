@@ -36,8 +36,8 @@ function SentientSystems_GetVersion()
 	return version
 end
 
--- New on each load, so no old list stays: docs/design/architecture.md
-ExposedMembers.SentientSystems = { sendHeldRequest = SentientSystems_SendHeldRequest }
+-- The gameplay script made the table: docs/design/architecture.md#player-list
+ExposedMembers.SentientSystems.sendHeldRequest = SentientSystems_SendHeldRequest
 
 -- Off on each load: docs/design/architecture.md#seat-claim
 local isSeatClaimed = false

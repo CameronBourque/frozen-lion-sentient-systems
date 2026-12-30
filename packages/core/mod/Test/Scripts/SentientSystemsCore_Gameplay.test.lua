@@ -1,0 +1,56 @@
+local Game = require("Game")
+
+local env
+local calls
+
+local function Visibility(playerID)
+	local function Answer(name, value)
+		return function(_, ...)
+			calls[#calls + 1] = { name, playerID, ... }
+
+			return value
+		end
+	end
+
+	return { IsRevealed = Answer("IsRevealed", true), IsVisible = Answer("IsVisible", playerID == 1) }
+end
+
+before_each(function()
+	env = Game.new()
+	calls = {}
+	env.ExposedMembers = {}
+	env.PlayersVisibility = { [1] = Visibility(1), [2] = Visibility(2) }
+end)
+
+describe("SentientSystemsCore_Gameplay", function()
+	it("shares whether a player sees a tile now", function()
+		Game.run(env, "Scripts/SentientSystemsCore_Gameplay.lua")
+
+		local shared = env.ExposedMembers.SentientSystems
+
+		assert.is_true(shared.isVisible(1, 7, 3))
+		assert.is_false(shared.isVisible(2, 40))
+		assert.same({ { "IsVisible", 1, 7, 3 }, { "IsVisible", 2, 40 } }, calls)
+	end)
+
+	it("shares whether a player has revealed a tile", function()
+		Game.run(env, "Scripts/SentientSystemsCore_Gameplay.lua")
+
+		local shared = env.ExposedMembers.SentientSystems
+
+		assert.is_true(shared.isRevealed(1, 7, 3))
+		assert.is_true(shared.isRevealed(2, 40))
+		assert.same({ { "IsRevealed", 1, 7, 3 }, { "IsRevealed", 2, 40 } }, calls)
+	end)
+
+	it("replaces the table of an earlier game, and leaves another mod's alone", function()
+		local agents = {}
+
+		env.ExposedMembers = { SentientSystems = { agentPlayers = { 1 } }, SentientSystemsAgents = agents }
+
+		Game.run(env, "Scripts/SentientSystemsCore_Gameplay.lua")
+
+		assert.is_nil(env.ExposedMembers.SentientSystems.agentPlayers)
+		assert.equal(agents, env.ExposedMembers.SentientSystemsAgents)
+	end)
+end)

@@ -74,5 +74,5 @@ It leaves a defeated player's seat alone.
 | The mod replaces the turn panel's script | Only the panel's request [tells your cancel from an agent's order](../../../findings/tuner/turns/reopened-turns.md#your-cancel-and-an-agents-order). Another mod that replaces the same script may not work beside it |
 | An agent is done with a round, not with a game turn | By turn number alone, the mod ended every turn of a session before anyone could vote, yours too |
 | Your seat comes back while an agent still plays | You see your own screen while you wait. Late in a game, the extra switch costs [a pause of some seconds](../../../findings/tuner/turns/late-turn-ends.md#what-we-know-now) |
-| The gameplay script has a table of its own, not core's shared one | Core makes its table again each time its UI script loads, which would erase the function |
+| The gameplay script has a table of its own, not core's shared one | Core's gameplay script makes the shared table on each load. If it loaded after this mod's gameplay script, it would erase the function |
 | A switch sets back every marked seat, not only the one it leaves | A seat that was lost in an earlier switch comes back too |
