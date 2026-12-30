@@ -35,7 +35,7 @@ A comment and a denouncement have the same notification type as a request, `NOTI
 
 ### The session signal
 
-The agent's turn is still active at its switch, though the agent is [done](../../../design/architecture.md#agents-that-are-done). So a session signal that waits for the turn to be over never comes.
+The agent's turn is still active at its switch, though the agent is [done](../../../design/architecture/held-requests.md#agents-that-are-done). So a session signal that waits for the turn to be over never comes.
 
 Your deal to an agent that is done fires `DiplomacyStatement` twice: once as you send it, and once as it opens at the agent's switch. Only the second one is the agent's to answer.
 

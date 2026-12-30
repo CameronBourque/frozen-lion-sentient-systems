@@ -1,4 +1,4 @@
--- Held requests: docs/design/architecture.md#held-requests
+-- Held requests: docs/design/architecture/held-requests.md
 
 -- By player ID, each in the order they came.
 local heldRequests = {}

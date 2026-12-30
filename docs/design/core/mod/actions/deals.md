@@ -55,7 +55,7 @@ On the bridge, the `declare_war` spec in `src/actions/diplomacy.ts` declares the
 
 `SentientSystems_ProposePeace(playerID, otherPlayerID)` in the same file proposes peace. See [proposing peace](../../../../findings/actions/diplomacy/war-and-peace.md#proposing-peace).
 
-For an agent that isn't the local player, peace with a major civ is a [held request](../../../architecture.md#held-requests), and the steps below run after the switch.
+For an agent that isn't the local player, peace with a major civ is a [held request](../../../architecture/held-requests.md), and the steps below run after the switch.
 
 For a major civ, it sets the outgoing deal to the leader screen's peace item, asks for a `MAKE_DEAL` session, proposes the deal, and closes the session.
 
@@ -67,7 +67,7 @@ An AI answers after the call. The agent's own offers in one call [don't cancel e
 
 On the bridge, the `proposePeace` spec in `src/actions/diplomacy.ts` runs `waitForPeace` in `src/actions/deals.ts`, which sends the call, then reads `SentientSystems_GetPeaceResult` every 250 ms for up to 5 s. It returns ok once the war has ended, and the last result, a failure, when it hasn't.
 
-`waitForPeace` returns a [held](../../../architecture.md#held-requests) proposal's result at once, because no answer can come before the switch.
+`waitForPeace` returns a [held](../../../architecture/held-requests.md) proposal's result at once, because no answer can come before the switch.
 
 ## Decisions
 

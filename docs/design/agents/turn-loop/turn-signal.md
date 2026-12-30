@@ -30,7 +30,7 @@ The agents play in any run mode with a [runner](README.md#runners).
 
 With the MCP [connection](../../core/bridge-window/control/session.md#connection), the bridge logs `connection` with "An MCP client plays the turns", walks no [picker](../../core/picker/README.md), starts no run, and plays no turns, because the MCP client plays them. A model playing too would act on the same turn and cost model calls.
 
-An agent beside you gets no signal for a turn that it is [done](../../architecture.md#agents-that-are-done) with. How that turn ends is in [turn-ends.md](turn-ends.md).
+An agent beside you gets no signal for a turn that it is [done](../../architecture/held-requests.md#agents-that-are-done) with. How that turn ends is in [turn-ends.md](turn-ends.md).
 
 ## Decisions
 

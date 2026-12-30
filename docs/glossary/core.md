@@ -14,7 +14,7 @@ The names for the core mod, the bridge, the tuner, and the bridge window. Part o
 | Connection help | The console's screen that shows the MCP configuration to paste into an MCP client. The window's frame for it is **MCP connection help** | [console/mcp-screens.md](../design/core/bridge-window/console/mcp-screens.md#connection-help-screen) |
 | Control layer | The bridge code in `src/control/` that the bridge window and the console both call to set up, start, and stop runs | [control/README.md](../design/core/bridge-window/control/README.md) |
 | Core | The core mod and the bridge together. They are one package, `packages/core`, with one version. A model reads the game and acts in it only through core | [core/](../design/core/README.md) |
-| Core API | What core offers the feature mods: game state, actions, turn events, the player list, and held requests | [architecture.md](../design/architecture.md#core-boundary) |
+| Core API | What core offers the feature mods: game state, actions, turn events, the player list, and held requests | [architecture/README.md](../design/architecture/README.md#core-boundary) |
 | Core mod | The in-game Lua and `.modinfo` in `packages/core/mod`. It does not include the bridge | [design/core/mod/](../design/core/mod/README.md) |
 | Data folder | The installed bridge window's own folder in the user's profile, from Tauri's `app_data_dir`. The installed bridge keeps its config file, logs, cache, memory, and sign-in there, apart from the install folder | [bridge-window/](../design/core/bridge-window/README.md#parts) |
 | Exit line | The tagged line `GAME_EXIT <turn>` that the core mod prints when the player exits to the main menu | [design/core/mod/lines.md](../design/core/mod/lines.md#exit-line) |
@@ -38,5 +38,5 @@ The names for the core mod, the bridge, the tuner, and the bridge window. Part o
 | Single executable application (SEA) | Node's way to build one executable that holds the Node runtime and a bundled program. The bridge ships as one | [build-tooling.md](../findings/build-tooling.md) |
 | Status summary | The parts of the status that every front end shows: the agents, the phase, the turn, and the count toward each session limit. Each front end lays them out its own way | [control/status-summary.md](../design/core/bridge-window/control/status-summary.md) |
 | Tuner | The debug server inside the game. FireTuner and the bridge connect to it over TCP | [tuner/setup.md](../findings/tuner/setup.md) |
-| Turn signal | The tagged line that the core mod prints when an agent player's turn starts, such as `[SENTIENTSYSTEMS] AGENT_TURN 0 54` | [architecture.md](../design/architecture.md#turn-signal) |
+| Turn signal | The tagged line that the core mod prints when an agent player's turn starts, such as `[SENTIENTSYSTEMS] AGENT_TURN 0 54` | [architecture/README.md](../design/architecture/README.md#turn-signal) |
 | Windows Sandbox | A clean, throwaway copy of Windows built into Windows 10 and 11 Pro, Enterprise, and Education. It tests the executable on a machine with no Node | [build-tooling.md](../findings/build-tooling.md#method) |

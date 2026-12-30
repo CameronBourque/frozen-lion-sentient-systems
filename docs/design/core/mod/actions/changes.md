@@ -80,7 +80,7 @@ The events below fired for each action in the [event runs](../../../../findings/
 
 `registerAction` in `src/mcp/action.ts` returns `changed` as compact JSON, through `describeChanges` in `src/actions/changes.ts`, in place of "The game took the request.", with `shown` when it is `false`. A failure still returns its reason, marked `isError`.
 
-A [held request](../../../architecture.md#held-requests) returns `HOLDS_REQUEST` instead, with no records. It says that nothing has changed yet, when the request goes out, and not to send it again.
+A [held request](../../../architecture/held-requests.md) returns `HOLDS_REQUEST` instead, with no records. It says that nothing has changed yet, when the request goes out, and not to send it again. It also says that the next turn's events have the reason if the request fails by then.
 
 ## Open questions
 

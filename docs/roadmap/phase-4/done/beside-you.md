@@ -19,7 +19,7 @@ The checks ran on Windows on 2026-12-29, with the switches made through the tune
 
 Where the results live:
 
-- The rules are in [design/architecture.md](../../../design/architecture.md#held-requests).
+- The rules are in [design/architecture/held-requests.md](../../../design/architecture/held-requests.md).
 - How an action is held is in [design/core/mod/actions/README.md](../../../design/core/mod/actions/README.md#results), and the held end turn and peace are in [turn.md](../../../design/core/mod/actions/turn.md) and [deals.md](../../../design/core/mod/actions/deals.md#propose-peace).
 - What happens when the requests go out is in [findings/actions/held-requests.md](../../../findings/actions/held-requests.md), and the war operation is in [human-seat-wars.md](../../../findings/actions/diplomacy/human-seat-wars.md#war).
 
@@ -39,7 +39,7 @@ The checks ran on Windows on 2026-12-29, in new hosted games of the installed mo
 
 Where the results live:
 
-- The rules are in [turn-ends.md](../../../design/agents/turn-loop/turn-ends.md), and the turn signal is in [design/architecture.md](../../../design/architecture.md#agents-that-are-done).
+- The rules are in [turn-ends.md](../../../design/agents/turn-loop/turn-ends.md), and the turn signal is in [design/architecture/held-requests.md](../../../design/architecture/held-requests.md#agents-that-are-done).
 - The rounds are in [findings/tuner/human-seats.md](../../../findings/tuner/human-seats.md#what-we-know-now), and the turns that begin again in [early-turn-end.md](../../../findings/tuner/turns/early-turn-end.md#orders-after-the-end).
 - The session is in [findings/actions/human-seat-choices.md](../../../findings/actions/human-seat-choices.md#votes-in-a-session).
 

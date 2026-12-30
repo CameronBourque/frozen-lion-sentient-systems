@@ -17,7 +17,7 @@ The core mod is core's in-game Lua. It signals turns, builds each player's view 
 
 `Scripts/SentientSystemsCore_Gameplay.lua` is the core mod's only script in a gameplay state. The rest runs in the UI state, which has the game's request functions.
 
-On each load, the script makes the table that core [shares with the agent players mod](../../architecture.md#player-list). It adds `isVisible` and `isRevealed`, which take a player ID and a tile, as a plot index or as `x` and `y`.
+On each load, the script makes the table that core [shares with the agent players mod](../../architecture/agent-players.md#player-list). It adds `isVisible` and `isRevealed`, which take a player ID and a tile, as a plot index or as `x` and `y`.
 
 The UI state [keeps an agent's old tiles](../../../findings/tuner/agent-reads.md#visibility) while you're the local player. The gameplay state has the right ones.
 
@@ -29,7 +29,7 @@ The gameplay script will write the checkpoint ID described in [memory.md](../../
 
 An agent player can't see the screen, so the core mod closes each popup that waits for a click when it opens for an agent player. The popups of a person who isn't an agent player stay open, as yours do in single player while no agent plays your seat.
 
-When the bridge sets the [seat claim](../../architecture.md#seat-claim), the core mod closes the goodbyes and popups that are already open for you.
+When the bridge sets the [seat claim](../../architecture/agent-players.md#seat-claim), the core mod closes the goodbyes and popups that are already open for you.
 
 `SENTIENTSYSTEMS_POPUPS` in `SentientSystemsCore_Popups.lua` lists each popup by its context's name, with how it closes.
 

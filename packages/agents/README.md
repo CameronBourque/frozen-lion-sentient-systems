@@ -28,6 +28,6 @@ In a game from the lobby, **Save Game** in the pause menu saves to `Saves/Sentie
 
 Other games keep the game's own folders. See [game-modes.md](../../docs/design/agents/slot-type/game-modes.md#saves).
 
-When a game from the lobby loads, the mod tells core [which seats are agents](../../docs/design/architecture.md#player-list), so an agent never plays your seat.
+When a game from the lobby loads, the mod tells core [which seats are agents](../../docs/design/architecture/agent-players.md#player-list), so an agent never plays your seat.
 
 When a game loads with the mod on, `Lua.log` has the line `SentientSystemsAgents_UI loaded, version <version>`. The log's folder is in [local paths](../../docs/findings/README.md#local-paths).

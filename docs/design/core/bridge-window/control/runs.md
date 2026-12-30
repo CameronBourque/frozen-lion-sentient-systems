@@ -8,7 +8,7 @@ How **Start**, **Stop**, and **Quit** start, end, and resume runs, while the bri
 
 A run is one press of **Start**, from start to stop. No run starts at launch, as the [launch order](../launch.md#order) says, except where nobody can press **Start**. When a run stops, the bridge stays open, still connected to the game.
 
-**Start** builds a new turn signal for the chosen model, sets the [seat claim](../../../architecture.md#seat-claim), and calls `SentientSystems_Resync()`. It keeps the session's counts, so the [session limits](limits.md#session-count) go on from the last run. The `stopped` line names what the run itself spent.
+**Start** builds a new turn signal for the chosen model, sets the [seat claim](../../../architecture/agent-players.md#seat-claim), and calls `SentientSystems_Resync()`. It keeps the session's counts, so the [session limits](limits.md#session-count) go on from the last run. The `stopped` line names what the run itself spent.
 
 A start plays the [applied setup](setup.md#applied-setup) and asks nothing, so a start after a stop plays the same model. With none, a start refuses, as the [actions](actions.md) say. To play another model, apply another setup between runs, with the console's `e` key.
 

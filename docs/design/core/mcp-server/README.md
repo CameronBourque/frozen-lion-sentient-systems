@@ -19,7 +19,7 @@ How the bridge serves its tools over MCP: one server, reached in process by the 
   When every agent has ended its turn, the tools return an error until the next turn.
 
   In single player the agent plays the human slot, as [game-modes.md](../../agents/slot-type/game-modes.md) says. For agents in computer slots, the agent loop builds one in-process server per agent, each with a source that returns that agent's player.
-- **Seat claim.** Over HTTP, each action sets the [seat claim](../../architecture.md#seat-claim) before it runs, through the context's `claimSeat`. State tools and memory tools don't, so a client that only advises leaves your popups open.
+- **Seat claim.** Over HTTP, each action sets the [seat claim](../../architecture/agent-players.md#seat-claim) before it runs, through the context's `claimSeat`. State tools and memory tools don't, so a client that only advises leaves your popups open.
 
   A claim that fails logs a `seat_claim_failed` warning, and the action still runs. The server clears the claim when it [closes](transports.md), if an action set it. The in-process servers have no `claimSeat`, because the [run](../bridge-window/control/runs.md#start-and-stop) sets the claim.
 

@@ -5,7 +5,7 @@ import { explainFailure, type GameClient, isCoreMissing } from "./game/client.js
 import type { LuaValue } from "./game/lua.js";
 import type { Logger } from "./log.js";
 
-// The seat claim: docs/design/architecture.md#seat-claim
+// The seat claim: docs/design/architecture/agent-players.md#seat-claim
 const SET_SEAT_CLAIM = "SentientSystems_SetSeatClaim";
 
 // Each printed event goes to the handlers, so a resync starts a turn.

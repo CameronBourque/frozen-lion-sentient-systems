@@ -9,5 +9,5 @@ local function IsRevealed(playerID, ...)
 	return PlayersVisibility[playerID]:IsRevealed(...)
 end
 
--- New on each load, so no old list stays: docs/design/architecture.md
+-- New on each load, so no list stays: docs/design/architecture/agent-players.md
 ExposedMembers.SentientSystems = { isRevealed = IsRevealed, isVisible = IsVisible }

@@ -1,4 +1,4 @@
--- Held requests: docs/design/architecture.md#held-requests
+-- Held requests: docs/design/architecture/held-requests.md
 
 -- Globals, since the state and the actions each include this file.
 SentientSystems_HeldActions = SentientSystems_HeldActions or {}

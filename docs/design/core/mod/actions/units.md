@@ -60,7 +60,7 @@ A unit with no moves left can't launch, though the game's check allows it, becau
 
 `concert` starts a rock band's concert on its tile, in Gathering Storm. `UnitOperationTypes` has no entry for it, so the request uses the operation's hash from `GameInfo.UnitOperations`. With no reason from the game, the core mod says what a concert needs. See [findings/actions/popups.md](../../../../findings/actions/popups.md#rock-band-popups).
 
-For an agent that isn't the local player, a concert is a [held request](../../../architecture.md#held-requests), because the game [spends the band's moves and plays nothing](../../../../findings/tuner/agent-reads.md#what-we-know-now). The order sets `needsSeat` for `SentientSystems_DoOperation`, which holds it after the game's check.
+For an agent that isn't the local player, a concert is a [held request](../../../architecture/held-requests.md), because the game [spends the band's moves and plays nothing](../../../../findings/tuner/agent-reads.md#what-we-know-now). The order sets `needsSeat` for `SentientSystems_DoOperation`, which holds it after the game's check.
 
 The band keeps its moves until then, so `blockers.units` leaves it out. An order that moves it first still counts, and the concert is checked again where the band then stands.
 

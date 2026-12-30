@@ -1,6 +1,6 @@
 # Agent players mod
 
-This mod turns a player slot into an agent. It depends on the core mod, declares that dependency in its `.modinfo` file, and its agents read the game and act only through the [core API](../architecture.md#core-boundary).
+This mod turns a player slot into an agent. It depends on the core mod, declares that dependency in its `.modinfo` file, and its agents read the game and act only through the [core API](../architecture/README.md#core-boundary).
 
 | File | Covers |
 | --- | --- |

@@ -17,7 +17,7 @@ local function PrintAgentsVersion()
 	end
 end
 
--- No list when the lobby marked no seat: docs/design/architecture.md
+-- No list when no seat is marked: docs/design/architecture/agent-players.md
 local function GetAgentPlayers()
 	local agents, people = SentientSystems_GetMarkedSeats()
 
@@ -30,7 +30,7 @@ local function NameAgentSeats()
 	SentientSystems_NameAgents(agents)
 end
 
--- Core made the table: docs/design/architecture.md#player-list
+-- Core made the table: docs/design/architecture/agent-players.md#player-list
 local function ShareWithCore()
 	ExposedMembers.SentientSystems.holdRequest = SentientSystems_HoldForAgent
 	ExposedMembers.SentientSystems.isTurnDone = SentientSystems_IsTurnDone
