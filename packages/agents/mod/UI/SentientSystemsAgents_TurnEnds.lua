@@ -4,6 +4,7 @@ SentientSystems_Include("SentientSystemsAgents_Camera")
 SentientSystems_Include("SentientSystemsAgents_HeldRequests")
 SentientSystems_Include("SentientSystemsAgents_QueuedMoves")
 SentientSystems_Include("SentientSystemsAgents_Seats")
+SentientSystems_Include("SentientSystemsAgents_WaitingRequests")
 
 -- Your seat, only while the switches go on.
 local yourID = nil
@@ -13,6 +14,9 @@ local seatID = nil
 
 -- The game changes the local player later: docs/findings/tuner/human-seats.md
 local isSwitching = false
+
+-- The end turn of the agent in the seat.
+local isEndTurnSent = false
 
 -- Your turn, begun again while the switches go on.
 local hasYourTurnBegunAgain = false
@@ -80,13 +84,30 @@ end
 local function StartSwitch(playerID)
 	seatID = playerID
 	isSwitching = true
+	isEndTurnSent = false
 	SentientSystems_HoldCamera()
 	SentientSystems_SwitchSeat(playerID, yourID)
 end
 
+-- What waits for the agent comes before what it sends.
+local function EndSeatedTurn()
+	if isEndTurnSent or SentientSystems_AnswerRequests(seatID) then
+		return
+	end
+
+	isEndTurnSent = true
+	SentientSystems_SendHeldRequests(seatID)
+	SentientSystems_SendEndTurn(seatID)
+end
+
 function SentientSystems_EndAgentTurns()
-	-- The agent in the seat has its end turn on the way.
-	if isSwitching or (seatID ~= nil and IsEnding(seatID)) then
+	if isSwitching then
+		return
+	end
+
+	if seatID ~= nil and IsEnding(seatID) then
+		EndSeatedTurn()
+
 		return
 	end
 
@@ -123,9 +144,6 @@ function SentientSystems_FinishSwitch(playerID)
 		end
 
 		yourID, seatID, hasYourTurnBegunAgain = nil, nil, false
-	elseif IsEnding(playerID) then
-		SentientSystems_SendHeldRequests(playerID)
-		SentientSystems_SendEndTurn(playerID)
 	end
 
 	SentientSystems_EndAgentTurns()
@@ -156,7 +174,7 @@ function SentientSystems_EndTurnAgain(playerID, isFirstTime)
 
 	if IsYou(playerID) then
 		HandleYourTurn(playerID, hasBegunAgain)
-	elseif playerID == seatID and not isSwitching and isFirstTime == false and SentientSystems_IsTurnDone(playerID) then
+	elseif playerID == seatID and isEndTurnSent and isFirstTime == false and SentientSystems_IsTurnDone(playerID) then
 		SentientSystems_SendEndTurn(playerID)
 	end
 end

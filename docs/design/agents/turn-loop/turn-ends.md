@@ -10,11 +10,30 @@ The game ends the turn of the local player only, and in your own game that is yo
 
 1. While a person's turn is active, or that of an agent that isn't [done](../../architecture.md#agents-that-are-done), it switches to no agent.
 2. Otherwise, it switches to the first active agent that is done. It remembers the local player as the seat to go back to.
-3. When the agent is the local player, the mod sends its other [held requests](../../architecture.md#held-requests), then its end turn.
+3. When the agent is the local player, the mod opens the [requests that wait for it](#waiting-requests), one at a time. Then it sends the agent's other [held requests](../../architecture.md#held-requests), and its end turn last.
 4. When the agent's turn is over or the agent is defeated, it starts again from the first rule.
 5. With no agent to switch to, it switches back to your seat.
 
 The rules cover every [turn style](../slot-type/game-modes.md#turn-styles). One at a time, an agent's turn begins only when the last one ends, so your seat comes back while that agent thinks. An agent at war with you in a dynamic game plays after the others, in the same way.
+
+## Waiting requests
+
+An AI's request, or a deal from you or another agent, waits as a `NOTIFICATION_DIPLOMACY_SESSION` in the agent's list.
+
+`SentientSystems_AnswerRequests(playerID)` in `UI/SentientSystemsAgents_WaitingRequests.lua` runs on each batch of game events while the agent has the seat. It returns true while the end turn must wait:
+
+1. While a session from another player is open, it waits. The [answer turn](answer-turns.md) closes it.
+2. If not, `FindNextRequest` picks the next request in the list, and `Activate(true)` opens it. A dismissed one has already opened.
+3. It waits up to 10 batches for the session, which [opens within two](../../../findings/actions/diplomacy/opening-requests.md#when-a-session-opens). Then it goes on to the next request.
+
+It tries each request once until the game loads again, since a withdrawn deal [opens nothing and stays on the list](../../../findings/actions/diplomacy/opening-requests.md#when-nothing-waits-for-an-answer).
+
+An open request needs someone to answer it, so the mod opens one only while a run or an MCP client [claims the seat](../../architecture.md#seat-claim):
+
+- **With no claim,** the requests stay on the list for a later turn, and the round goes on.
+- **When the claim ends while one is open,** the mod closes it with no answer, through core's [`closeSessions`](../../core/mod/actions/deals.md#close-sessions). The others stay on the list.
+
+Core adds `isSeatClaimed`, `findSessionFromOther`, and `closeSessions` to the [shared table](../../architecture.md#player-list) for this.
 
 ## What starts them
 
@@ -69,6 +88,10 @@ The game moves the camera to the new local player's capital at each switch. So `
 | Decision | Reason |
 | --- | --- |
 | The next switch comes from the game's state, not from a list made when you end your turn | A list is wrong once a turn begins after it was made, begins again, or ends by a defeat |
+| An agent's requests open before anything of its own goes out | Its own deal would [hide one that waits](../deals-and-wars.md#offers-that-cross), and its end turn would end its time in the seat |
+| Which request to open next is a function of its own | Phase 6 lets the agent [leave one for a later turn](../../../roadmap/phase-6/README.md#game-support), which only changes that choice |
+| No request opens with no run or MCP client | The round would wait for good. A request that waits [costs the agent nothing](../../../findings/dll/ai-requests/waiting.md#what-a-waiting-request-costs) in the tests |
+| The mod closes an open request itself when the claim ends | One that it opened just before a run stops shows its session only after the bridge has closed the others |
 | One handler runs on each batch of game events, not one for each kind of event | In two tests, [the event for a turn's end never came](../../../findings/tuner/turns/turn-styles.md#results), and the round stopped. Any later batch now moves the round on |
 | A second end turn goes out only on `Events.PlayerTurnActivated`, not after a wait | A second end turn in the same turn [can skip a turn](../../../findings/actions/end-turn.md#ending-the-turn) |
 | The mod asks whether an agent acted since your end turn, not how long ago | Requests reach the game in the order they were sent, so an earlier action can't begin your turn again. A time limit would end a turn that you cancelled, or miss a slow order |

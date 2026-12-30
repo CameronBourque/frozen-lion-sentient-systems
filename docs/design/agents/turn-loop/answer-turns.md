@@ -1,8 +1,10 @@
 # Answer turns
 
-How an agent answers a leader screen that another player opens outside the agent's turn, such as a request for a delegation during the AI turns. Part of the [turn loop](README.md).
+How an agent answers a leader screen that another player opens outside the agent's turn, such as a request for a delegation during the AI turns, or one that [waited for its switch](turn-ends.md#waiting-requests). Part of the [turn loop](README.md).
 
 The AI turns wait until a leader screen with a choice, or a deal, is answered, as [findings/actions/diplomacy/sessions.md](../../../findings/actions/diplomacy/sessions.md#comments) shows. The agent's turn can't start until they finish, so the bridge wakes the agent to answer.
+
+At an agent's switch, its requests open one after another, so it can play several answer turns in a row. An answer turn also takes the next request when that opens before it returns.
 
 ## The signal
 

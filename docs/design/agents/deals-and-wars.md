@@ -54,7 +54,7 @@ If you send an agent a deal while one of its own waits for you, yours hides it. 
 An AI's request to an agent waits as a notification in the agent's list, because the agent can read it only as the local player. In a local game, the DLL makes the game send that notification.
 
 - **The game's list is the queue.** The game saves it, so requests survive a reload. In the DLL, one hook keeps requests of different types from the same AI, and another holds a request that the game refuses until it can go out. See [keeping.md](../../findings/dll/ai-requests/keeping.md).
-- **The agent answers at its switch.** The agent players mod opens the waiting requests one at a time, and the agent answers each through its tools.
+- **The agent answers at its switch.** The agent players mod [opens the waiting requests](turn-loop/turn-ends.md#waiting-requests) one at a time while a run or an MCP client plays the agents, and the agent answers each through its tools.
 - **No one says no for the agent.** The agent players mod sends no answer of its own. A request that the agent leaves unanswered [cost it nothing](../../findings/dll/ai-requests/waiting.md#what-a-waiting-request-costs) in the tests.
 - **An answer has a limit.** At a [turn limit](turn-loop/answer-turns.md#with-no-answer), or when the run stops, the bridge closes the request with no answer, and the round goes on. A deal closed this way is lost, and its sender gets no notice.
 

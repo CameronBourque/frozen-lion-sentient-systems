@@ -4,7 +4,7 @@ Let each agent answer the AI requests and deals that wait for it, at its switch.
 
 What waits is in [human-seat-requests.md](../../findings/actions/diplomacy/human-seat-requests.md), and how it opens is in [opening-requests.md](../../findings/actions/diplomacy/opening-requests.md). The rules are in [deals-and-wars.md](../../design/agents/deals-and-wars.md#what-an-ai-sends-an-agent).
 
-The mod opens nothing until the last task, because an open request stops the round until something answers it.
+The last task opens the requests, because an open request stops the round until something answers it.
 
 ## Tasks
 
@@ -12,9 +12,9 @@ The mod opens nothing until the last task, because an open request stops the rou
 2. **Your open screen.** Done. An agent [keeps playing](../../design/core/mod/actions/README.md#answer-a-leader-screen-first) while you write it a deal. Commit: `fix(core): let an agent play while your deal screen is open`.
 3. **Signal.** Done. Core [signals a session](../../design/core/mod/lines.md#session-signal) that opens at an agent's switch. Commit: `fix(core): signal a session at an agent's switch`.
 4. **Answer.** Done. The bridge keeps a session signal that comes while a turn is ending, and [closes what gets no answer](../../design/agents/turn-loop/answer-turns.md#with-no-answer). Commit: `feat(core): answer waiting requests before the turn ends`.
-5. **Open.** In `SentientSystems_EndAgentTurns()`, open the next waiting request of the agent in the seat, one at a time. Send its held requests and its end turn only when no session is open and no request waits.
-
-   Remember each notification that it tried, because [a withdrawn deal](../../findings/actions/diplomacy/opening-requests.md#when-nothing-waits-for-an-answer) opens nothing and stays on the list. Commit: `feat(agents): open an agent's waiting requests at its switch`.
+5. **MCP client's player.** Done. An MCP client [plays the agent](../../design/core/mod/game.md#player) whose request is open at its switch. Commit: `feat(core): let an MCP client answer at an agent's switch`.
+6. **Claim.** Done. Core tells the agent players mod [whether anything plays the agents](../../design/architecture.md#seat-claim), and signals a session already open at a switch. Commit: `feat(core): share the seat claim with the agent players mod`.
+7. **Open.** Done. The agent players mod [opens each waiting request](../../design/agents/turn-loop/turn-ends.md#waiting-requests) at its agent's switch. Commit: `feat(agents): open an agent's waiting requests at its switch`.
 
 ## Done when
 

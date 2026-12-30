@@ -43,12 +43,13 @@ The player list holds the IDs of the players that the bridge plays. Core reads i
 The two mods share the list, and the functions for held requests, in one table, `ExposedMembers.SentientSystems`. Its `agentPlayers` is the list, an array of player IDs. The game [keeps `ExposedMembers`](../findings/lua/contexts.md#what-two-mods-share) from one game to the next, even after a mod is turned off, so these rules keep an old list out:
 
 - **Core's gameplay script makes a new table on each load.** A list from an earlier game is then gone. The script [loads before core's UI script](../findings/lua/script-load-order.md#what-we-know-now), which adds to the table.
-- **The agent players mod's UI script loads after core's.** A `LoadOrder` in its `.modinfo` sets this. Its core range allows versions of core whose UI script makes the table, which would erase the list.
+- **The agent players mod's UI script loads after core's.** A `LoadOrder` in its `.modinfo` sets this.
 
 ## Seat claim
 
 In single player no mod sets a player list, so the bridge tells core that it plays your seat. One agent in single player then needs only core. Core counts the local player as an agent player while the claim is set and there is no list.
 
+- **The agent players mod reads it.** It [opens requests](agents/turn-loop/turn-ends.md#waiting-requests) only during a claim.
 - **The claim is not on the list.** Core's UI script keeps it, set by `SentientSystems_SetSeatClaim()`, and a list always wins over it. So the bridge can't change what the lobby set.
 - **A run claims the seat from its start to its stop.** Each connect sets the claim if a run goes on, and clears it if none does. A claim left by a bridge that crashed ends there.
 - **An MCP client claims the seat with each action.** The claim ends when the connection leaves MCP or the bridge exits. A read claims nothing, because an advisor reads too.
