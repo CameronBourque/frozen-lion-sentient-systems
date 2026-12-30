@@ -54,7 +54,6 @@ export function turnSignal(context: SignalContext): TurnSignal {
 	// A bridge that stops at the main menu writes no final metrics.
 	let playedSinceLoad = false;
 	let ending: GameEnding | undefined;
-	const defeated = new Set<number>();
 
 	// A waiting signal belongs to the game or the run that is ending.
 	const cancelAll = (reason: CancelReason): void => {
@@ -140,7 +139,6 @@ export function turnSignal(context: SignalContext): TurnSignal {
 			playedSinceLoad = false;
 			signalled.clear();
 			ending = undefined;
-			defeated.clear();
 			cancelAll("load");
 
 			return;
@@ -155,12 +153,8 @@ export function turnSignal(context: SignalContext): TurnSignal {
 		}
 
 		// With no agent left, no turn would ever come.
-		if (event.type === "agent_defeated") {
-			defeated.add(event.playerId);
-
-			if ([...agents.keys()].every((playerId) => defeated.has(playerId))) {
-				context.onGameOver?.("Every agent was defeated");
-			}
+		if (event.type === "no_agents_left") {
+			context.onGameOver?.("Every agent was defeated");
 
 			return;
 		}

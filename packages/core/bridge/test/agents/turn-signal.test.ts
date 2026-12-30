@@ -549,16 +549,18 @@ test("a game load forgets how the last game ended", async () => {
 	expect(finalEndings(file)).toEqual([undefined, undefined]);
 });
 
-test("the bridge stops once every agent is defeated, and not while one is left", async () => {
+// Player 5 is an agent too, but has played no turn in this run.
+test("the bridge stops once no agent is left, and not on the defeat of the only one that has played", async () => {
 	const reasons: string[] = [];
 	const signal = turnSignal({ ...context(scripted([endTurn()])), onGameOver: (reason) => reasons.push(reason) });
 
 	await signal.onEvent(TURN_3);
-	await signal.onEvent({ type: "agent_defeated", playerId: 5, turn: 2, defeat: "DEFEAT_DEFAULT" });
+	await signal.onEvent({ type: "agent_defeated", playerId: 3, turn: 2, defeat: "DEFEAT_DEFAULT" });
 
 	expect(reasons).toEqual([]);
 
-	await signal.onEvent({ type: "agent_defeated", playerId: 3, turn: 2, defeat: "DEFEAT_DEFAULT" });
+	await signal.onEvent({ type: "agent_defeated", playerId: 5, turn: 2, defeat: "DEFEAT_DEFAULT" });
+	await signal.onEvent({ type: "no_agents_left", turn: 2 });
 
 	expect(reasons).toEqual(["Every agent was defeated"]);
 });

@@ -303,6 +303,17 @@ test("a run stops when the game is over", async () => {
 	expect(warn).toHaveBeenCalledWith("stopped", expect.stringContaining("The game ended with VICTORY_CULTURE"), expect.anything());
 });
 
+test("a run that starts after every agent was defeated stops at once", async () => {
+	const warn = vi.spyOn(logger, "warn");
+	const { control: runs } = control({ exitAfterStop: false });
+
+	answerWithResync({}, { output: ["[SENTIENTSYSTEMS] NO_AGENTS_LEFT 40"] });
+	await ended(runs.call("start", {}));
+	await idle(runs);
+
+	expect(warn).toHaveBeenCalledWith("stopped", expect.stringContaining("Every agent was defeated"), expect.anything());
+});
+
 const GAME_EXIT: CoreEvent = { type: "game_exit", turn: 1 };
 
 test("a bridge that exits after its stop stops the run and exits when the player exits to the main menu", async () => {
