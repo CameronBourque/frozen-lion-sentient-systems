@@ -8,7 +8,7 @@ The cause, the fix, and the rule for hidden units are in [agent-reads.md](../../
 
 1. **Gameplay script.** Add the core mod's first gameplay script, which shares `IsVisible` and `IsRevealed` for each player. Commit: `feat(core): add the core mod's gameplay script`.
 2. **Reads and checks.** Replace each `PlayersVisibility` read in the state, the choices, and the actions with one helper that asks the gameplay script. For units, use the finding's rule, with its own check for spies. Commit: `fix(core): give agents beside you their own visible tiles`.
-3. **Continents.** Do the task in [continents-per-player.md](../../tech-debt/continents-per-player.md), then delete the debt. Commit: `fix(core): list each agent's own continents`.
+3. **Continents.** Build each agent's `continents` list from its own tiles, because the lens's call [answers for the local player](../../findings/state/continents.md#the-state). Commit: `fix(core): list each agent's own continents`.
 
 ## Done when
 

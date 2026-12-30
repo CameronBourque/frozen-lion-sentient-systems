@@ -135,4 +135,4 @@ Where the results live:
 
 - The state, the visibility, and the events are in [findings/tuner/agent-reads.md](../../../findings/tuner/agent-reads.md).
 - The order of the turn ends is in [findings/tuner/turns/early-turn-end.md](../../../findings/tuner/turns/early-turn-end.md).
-- The `continents` fix is in [tech-debt/continents-per-player.md](../../../tech-debt/continents-per-player.md).
+- The `continents` list is in [findings/state/continents.md](../../../findings/state/continents.md#the-state).

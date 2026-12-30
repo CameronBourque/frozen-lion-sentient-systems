@@ -2,7 +2,7 @@
 
 Status: open. While you're the local player, the UI states don't see the tiles that an agent's units uncover until the next switch to that agent. The core mod's gameplay script has the right tiles. An agent's concert spends its moves and does nothing.
 
-The agent's other events arrive, and its other reads match those of the same agent as the local player, except the `continents` list.
+The agent's other events arrive, and its other reads match those of the same agent as the local player.
 
 What the core mod reads for an agent in a human seat while you're the local player. Which orders act for the agent then is in [human-seats.md](human-seats.md#what-we-know-now).
 
@@ -17,10 +17,10 @@ Players 0, 1, and 2 were human. Confirmed on Windows, 2026-12-22, except where a
 
 ### Reads
 
-- **The state and the choices match while nothing moves.** For players 1 and 2, `SentientSystems_GetState` and `SentientSystems_GetChoices` returned the same JSON with player 0 as the local player and with the agent as it, except `continents`.
+- **The state and the choices match while nothing moves.** For players 1 and 2, `SentientSystems_GetState` and `SentientSystems_GetChoices` returned the same JSON with player 0 as the local player and with the agent as it. Only `continents` differed.
 
   That includes the tiles, rivals, units that need orders, and blockers.
-- **The `continents` list is the local player's.** The cause is in [continents.md](../state/continents.md#the-state).
+- **The lens's continents are the local player's.** The `continents` list came from them then. It comes from the player's own tiles now, as [continents.md](../state/continents.md#the-state) says.
 - **The trees and the per-city reads match.** So did the tech, civic, and governor trees, the tiles for each district and wonder, each city's trade routes, and each great work's moves.
 - **The blockers of a new turn are there with no switch.** Player 1 and player 2 each completed a tech as turn 97 began. With player 0 as the local player and no switch since the turn began, each had the research blocker.
 - **A choice clears its blocker with no switch.** The civic blocker of player 1 was gone 1.5 s after `SentientSystems_SetCivic`, and the research blockers of players 1 and 2 were gone 1.5 s after `SentientSystems_SetResearch`.

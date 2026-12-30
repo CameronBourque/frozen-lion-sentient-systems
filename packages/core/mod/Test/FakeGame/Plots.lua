@@ -64,7 +64,6 @@ return function(env, world, ctx)
 		end,
 	}
 
-	-- Hidden when the player has revealed none of their plots.
 	env.GameInfo.Continents = {}
 
 	local inUse = {}
@@ -79,18 +78,6 @@ return function(env, world, ctx)
 
 	function env.Map.GetContinentsInUse()
 		return inUse
-	end
-
-	function env.Map.GetVisibleContinentPlots(index)
-		local visible = {}
-
-		for _, continent in ipairs(world.continents or {}) do
-			if continent.index == index and not continent.hidden then
-				visible[1] = 0
-			end
-		end
-
-		return visible
 	end
 
 	for _, data in ipairs(world.plots or {}) do

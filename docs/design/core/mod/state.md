@@ -81,6 +81,7 @@ The UI state may be late to learn of a stealthy unit that an agent beside you un
 | Decision | Reason |
 | --- | --- |
 | State comes from the player's visibility data, not the screen | A map reveal that changes only the view can never leak to an agent |
+| The `continents` list comes from the tiles that the state already holds | The game's own list follows the local player, so an agent would learn of continents that only you have found |
 | One file answers what a player sees, and no other script in the UI state reads `PlayersVisibility` | The UI state's own tiles are old for an agent beside you. With one file, a new section or action can't read them by mistake |
 | Tile contents come from the live plot, as the tooltip shows them | A player learns a tile's contents by hovering over it. The map's resource icons come from the `RESOURCES` layer, which is empty on tiles revealed without being seen, such as near a rival's city. The tooltip still shows them |
 | The state includes the scoreboard and victory progress | A human sees it, and sweat levels measure against it |

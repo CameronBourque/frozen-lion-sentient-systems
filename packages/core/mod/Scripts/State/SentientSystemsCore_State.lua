@@ -32,14 +32,15 @@ SentientSystems_Include("SentientSystemsCore_StateVictories")
 -- Raises an error for an ID with no player.
 function SentientSystems_GetState(playerID)
 	local player = SentientSystems_GetPlayer(playerID)
+	local tiles = SentientSystems_GetTileStates(playerID)
 
 	return SentientSystems_EncodeJson({
 		blockers = SentientSystems_GetBlockerState(playerID),
 		cities = SentientSystems_GetCityStates(player),
 		diplomacy = SentientSystems_GetDiplomacyState(player),
 		units = SentientSystems_GetUnitStates(player),
-		tiles = SentientSystems_GetTileStates(playerID),
-		continents = SentientSystems_GetContinentStates(),
+		tiles = tiles,
+		continents = SentientSystems_GetContinentStates(tiles),
 		rivals = {
 			cities = SentientSystems_GetRivalCityStates(playerID),
 			units = SentientSystems_GetRivalUnitStates(playerID),
