@@ -89,16 +89,23 @@ const MEASURE_COLUMNS: { heading: string; name: MeasureName; format: (value: num
 	{ heading: "Population ratio", name: "populationRatio", format: ratio },
 ];
 
-const RELIABILITY_ROWS: { heading: string; value: (reliability: Reliability) => string }[] = [
+// A summary row is also a column of the table that compares the agents.
+const RELIABILITY_ROWS: { heading: string; value: (reliability: Reliability) => string; summary?: true }[] = [
 	{ heading: "Turns ended", value: (r) => count(r.turnsEnded) },
 	{ heading: "Actions", value: (r) => count(r.actions) },
 	{ heading: "Failed actions", value: (r) => count(r.failedActions) },
-	{ heading: "Failed action rate", value: (r) => cell(r.failedActionRate, percent) },
-	{ heading: "Forced turns", value: (r) => forcedTurns(r) },
+	{ heading: "Failed action rate", value: (r) => cell(r.failedActionRate, percent), summary: true },
+	{ heading: "Forced turns", value: (r) => forcedTurns(r), summary: true },
 	{ heading: "Stopped turns", value: (r) => count(r.stoppedTurns) },
-	{ heading: "Input tokens per turn", value: (r) => cell(r.inputTokensPerTurn, count) },
-	{ heading: "Output tokens per turn", value: (r) => cell(r.outputTokensPerTurn, count) },
-	{ heading: "Cost per turn", value: (r) => cell(r.costPerTurn, dollars) },
+	{ heading: "Input tokens per turn", value: (r) => cell(r.inputTokensPerTurn, count), summary: true },
+	{ heading: "Output tokens per turn", value: (r) => cell(r.outputTokensPerTurn, count), summary: true },
+	{ heading: "Cost per turn", value: (r) => cell(r.costPerTurn, dollars), summary: true },
+];
+
+const SUMMARY_COLUMNS: { heading: string; value: (agent: AgentReport) => string }[] = [
+	{ heading: "Player", value: ({ player }) => String(player) },
+	{ heading: "Last score rank", value: (agent) => lastScoreRank(agent) },
+	...RELIABILITY_ROWS.filter(({ summary }) => summary).map(({ heading, value }) => ({ heading, value: ({ reliability }: AgentReport) => value(reliability) })),
 ];
 
 const MODEL_COLUMNS: { heading: string; value: (use: ModelUse) => string }[] = [
@@ -129,6 +136,13 @@ const LOG_COLUMNS: { heading: string; value: (log: LogFile) => string }[] = [
 	{ heading: "Started", value: (log) => log.start ?? "missing" },
 	{ heading: "Turns", value: (log) => log.firstTurn === null ? "none" : `${String(log.firstTurn)} to ${String(log.lastTurn)}` },
 ];
+
+// A defeated agent keeps its last rank, so the row names the turn.
+function lastScoreRank({ snapshots }: AgentReport): string {
+	const ranked = snapshots.findLast(({ measures }) => measures.scoreRank !== null);
+
+	return ranked === undefined ? "missing" : `${String(ranked.measures.scoreRank)} (turn ${String(ranked.turn)})`;
+}
 
 function forcedTurns({ forcedTurns: total, forcedByLimit }: Reliability): string {
 	const limits = Object.entries(forcedByLimit).map(([limit, limitCount]) => `${limit} ${String(limitCount)}`);
@@ -193,10 +207,10 @@ function reportMarkdown({ game, logs, lastTurn, agents }: Report): string {
 	return [
 		`# Evaluation of ${game}`,
 		"",
-		...(several ? [`- Players: ${agents.map(({ player }) => String(player)).join(", ")}`] : [`- Player: ${String(agents[0].player)}`, modelsLine(agents[0])]),
+		...(several ? [] : [`- Player: ${String(agents[0].player)}`, modelsLine(agents[0])]),
 		`- Last turn: ${lastTurn === null ? "none" : String(lastTurn)}`,
 		"",
-		...(several ? agents.flatMap((agent) => agentSection(agent, lastTurn)) : agentTables(agents[0], lastTurn, "##")),
+		...(several ? ["## Agents", "", ...columnTable(SUMMARY_COLUMNS, agents), "", ...agents.flatMap((agent) => agentSection(agent, lastTurn))] : agentTables(agents[0], lastTurn, "##")),
 		"## Log files",
 		"",
 		...columnTable(LOG_COLUMNS, logs),

@@ -80,7 +80,9 @@ The state size section follows, with a table of each model's line and a table of
 
 That table has the same turns as the measures table.
 
-In a game with several agents, the file starts with the game, the players, and the last turn. Each agent then has a section with its models and these tables.
+In a game with several agents, the file starts with the game, the last turn, and a table that compares the agents. Each agent then has a section with its models and the tables above.
+
+The table has a row for each agent: its last score rank, its failed action rate, its forced turns, and its tokens and cost per turn. The rank comes from the last snapshot that has one, and the row names that snapshot's turn.
 
 A table of the log files ends the report, with each file's start and turns, so a gap between runs shows there. A missing number shows as `missing`.
 
@@ -99,6 +101,7 @@ Only the Markdown rounds. The ratios have 2 decimals, the failed action rate is 
 | The agents come from the `turn_ended` records | The metrics lines list every player the same way, and only an agent ends turns through the bridge |
 | One report covers every agent, and `agents` is a list even with one | Each agent is compared with the others on the same turn, and code that reads the JSON handles one shape |
 | The snapshot turns come from the game, not from each agent | The agents' numbers line up turn for turn, even after one is defeated |
+| The table of agents shows the last score rank that each one had, with its turn | A defeated agent has no rank at the last turn, and the turn shows how old its rank is |
 | `readGame` picks out each agent's records, not each measure | A measure with a check of its own can miss an event, and then counts another agent's records |
 | A missing number is `null` with a reason, and the report is still written | One missing number or file doesn't hide the rest of the game |
 | A bad line in the log or the metrics file is skipped with a warning | A game that crashes mid-write can leave a cut-off last line, and one bad line shouldn't stop the report |

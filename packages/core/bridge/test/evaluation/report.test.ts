@@ -194,11 +194,39 @@ describe("writeReport", () => {
 
 		expect(json.agents.map(({ player, models, snapshots, reliability }) => [player, models, snapshots[0].measures.scoreRank, reliability.models[0].calls])).toEqual([[3, ["claude-x"], 2, 2], [4, ["gpt-y"], 1, 1]]);
 		expect(json.warnings).toEqual([]);
-		expect(markdown).toContain("# Evaluation of game.log\n\n- Players: 3, 4\n- Last turn: 1\n\n## Player 3\n\n- Models: claude-x\n\n### Measures\n");
+		expect(markdown).toContain("# Evaluation of game.log\n\n- Last turn: 1\n\n## Agents\n");
+		expect(markdown).toContain("## Player 3\n\n- Models: claude-x\n\n### Measures\n");
 		expect(markdown.split("\n").filter((line) => line.startsWith("#")).slice(1)).toEqual([
+			"## Agents",
 			...["3", "4"].flatMap((player) => [`## Player ${player}`, "### Measures", "### Reliability", "### Models", "### State size"]),
 			"## Log files",
 		]);
+	});
+
+	test("compares the agents in a table, with the last score rank that a defeated agent had", () => {
+		const usage = { provider: "anthropic", id: "claude-x", inputTokens: 1000, cacheReadTokens: 0, cacheWriteTokens: 0, outputTokens: 100 };
+
+		// Player 3 is defeated by turn 20, and player 5 has no metrics lines.
+		writeGame([
+			{ event: "model_call", player: 3, ...usage, cost: 0.5 },
+			{ event: "action", tool: "move_unit", player: 3, reason: "Scout", args: {}, ok: false },
+			{ event: "action", tool: "end_turn", player: 3, reason: "Done", args: {}, ok: true },
+			ended(10),
+			{ event: "turn_forced", player: 4, reason: "Slow", limit: "turnMinutes" },
+			{ event: "turn_ended", player: 4, turn: 20 },
+			{ event: "turn_ended", player: 5, turn: 20 },
+		], [metricsLine(10, 3, 12), metricsLine(10, 4, 24), metricsLine(20, 4, 30), metricsLine(20, 0, 40)]);
+
+		expect(report().markdown).toContain(`## Agents
+
+| Player | Last score rank | Failed action rate | Forced turns | Input tokens per turn | Output tokens per turn | Cost per turn |
+| --- | --- | --- | --- | --- | --- | --- |
+| 3 | 2 (turn 10) | 50.0% | 0 | 1000 | 100 | $0.500 |
+| 4 | 2 (turn 20) | missing | 1 (turnMinutes 1) | missing | missing | missing |
+| 5 | missing | missing | 0 | missing | missing | missing |
+
+## Player 3
+`);
 	});
 
 	test("marks a log file with no start or turns", () => {
