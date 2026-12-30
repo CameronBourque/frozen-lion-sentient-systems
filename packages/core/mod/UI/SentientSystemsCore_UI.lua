@@ -50,19 +50,15 @@ function shared.isSeatClaimed()
 	return isSeatClaimed
 end
 
-local function IsClaimedSeat(player)
-	return isSeatClaimed and player:GetID() == Game.GetLocalPlayer()
-end
-
 -- Every agent check uses this: docs/design/architecture/agent-players.md
-local function IsAgentPlayer(player)
+local function GetAgentIDs()
 	local agentPlayers = ExposedMembers.SentientSystems.agentPlayers
 
-	if agentPlayers == nil then
-		return IsClaimedSeat(player)
-	end
+	return agentPlayers or (isSeatClaimed and { Game.GetLocalPlayer() }) or {}
+end
 
-	for _, playerID in ipairs(agentPlayers) do
+local function IsAgentPlayer(player)
+	for _, playerID in ipairs(GetAgentIDs()) do
 		if playerID == player:GetID() then
 			return true
 		end
@@ -278,6 +274,27 @@ function SentientSystems_SetSeatClaim(isClaimed)
 	end
 end
 
+-- A game with no agent player at all prints nothing.
+local function PrintNoAgentsLeft(defeatedID)
+	local hasAgent = false
+
+	for _, playerID in ipairs(GetAgentIDs()) do
+		local player = Players[playerID]
+
+		if player ~= nil then
+			if playerID ~= defeatedID and player:IsAlive() then
+				return
+			end
+
+			hasAgent = true
+		end
+	end
+
+	if hasAgent then
+		SentientSystems_Print("NO_AGENTS_LEFT", Game.GetCurrentGameTurn())
+	end
+end
+
 -- After a load the turn event may not fire, so resync.
 function SentientSystems_Resync()
 	for _, player in ipairs(PlayerManager.GetAlive()) do
@@ -287,6 +304,8 @@ function SentientSystems_Resync()
 			PrintOpenSession(player:GetID())
 		end
 	end
+
+	PrintNoAgentsLeft()
 end
 
 -- The tuner doesn't run commands until the click.
@@ -347,6 +366,7 @@ local function OnPlayerDefeat(playerID, defeat)
 		local defeatType = row and row.DefeatType or "DEFEAT_DEFAULT"
 
 		SentientSystems_Print("AGENT_DEFEATED", playerID, Game.GetCurrentGameTurn(), defeatType)
+		PrintNoAgentsLeft(playerID)
 	end
 end
 

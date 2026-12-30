@@ -9,7 +9,7 @@ What the bridge does with the core mod's lines, on each connect, and on each loa
   The bridge undoes the core mod's escapes, a backslash, a newline, and a percent sign, splits the text at the `stack traceback:` line, and cuts each path to start at `Sid Meier's Civilization VI\`.
 
   The cut covers both the `My Games` folder and the game's install folder. The core version line comes back in the lines of the game client's `lines()` call, not as an `output` event.
-- **Resync on connect.** When the bridge starts or reconnects, it asks the game whose turn it is. After the version call, `src/connect.ts` calls `SentientSystems_Resync()`, which prints the [turn and session signals](../mod/lines/turns.md#resync) that are due.
+- **Resync on connect.** When the bridge starts or reconnects, it asks the game whose turn it is. After the version call, `src/connect.ts` calls `SentientSystems_Resync()`, which prints the [turn and session signals](../mod/lines/turns.md#resync) that are due, or that no agent player is left.
 
   Before the resync, the bridge calls `SentientSystems_SetSeatClaim()`. It sets the [seat claim](../../architecture/agent-players.md#seat-claim) if a run goes on and clears it if none does. The resync names only agent players, so core must know about your seat first.
 

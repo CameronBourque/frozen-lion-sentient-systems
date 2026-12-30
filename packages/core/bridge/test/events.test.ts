@@ -94,6 +94,10 @@ describe("what readLine logs for each event", () => {
 		]);
 	});
 
+	test("says that no agent player is left", () => {
+		expect(logged("[SENTIENTSYSTEMS] NO_AGENTS_LEFT 40")).toEqual(["info", "no_agents_left", "No agent player is left alive on turn 40", { turn: 40 }]);
+	});
+
 	test("warns about a game option that's off", () => {
 		expect(logged("[SENTIENTSYSTEMS] OPTION_OFF QuickCombat")).toEqual([
 			"warn",
@@ -161,6 +165,10 @@ describe("parseLine", () => {
 
 	test("reads the player, the turn, and the defeat of a defeat line", () => {
 		expect(parseLine("[SENTIENTSYSTEMS] AGENT_DEFEATED 3 40 DEFEAT_DEFAULT")).toEqual({ result: "event", event: { type: "agent_defeated", playerId: 3, turn: 40, defeat: "DEFEAT_DEFAULT" } });
+	});
+
+	test("reads the turn of a line for no agent left", () => {
+		expect(parseLine("[SENTIENTSYSTEMS] NO_AGENTS_LEFT 40")).toEqual({ result: "event", event: { type: "no_agents_left", turn: 40 } });
 	});
 
 	test("reads the turn of an exit line", () => {
@@ -285,6 +293,7 @@ describe("parseLine", () => {
 		{ name: "an empty game over line", line: "[SENTIENTSYSTEMS] GAME_OVER", reason: "GAME_OVER needs the turn, the victory, and the winners' player IDs, and got \"\"" },
 		{ name: "a defeat line with no defeat", line: "[SENTIENTSYSTEMS] AGENT_DEFEATED 0 40", reason: "AGENT_DEFEATED needs a player ID, the turn, and the defeat, and got \"0 40\"" },
 		{ name: "a defeat line with a bad player", line: "[SENTIENTSYSTEMS] AGENT_DEFEATED x 40 DEFEAT_DEFAULT", reason: "AGENT_DEFEATED needs a player ID, the turn, and the defeat, and got \"x 40 DEFEAT_DEFAULT\"" },
+		{ name: "a line for no agent left with no turn", line: "[SENTIENTSYSTEMS] NO_AGENTS_LEFT", reason: "NO_AGENTS_LEFT needs one turn, and got \"\"" },
 		{ name: "an option line with no option", line: "[SENTIENTSYSTEMS] OPTION_OFF", reason: "OPTION_OFF needs one option, and got \"\"" },
 		{ name: "an option with a dot", line: "[SENTIENTSYSTEMS] OPTION_OFF Quick.Combat", reason: "OPTION_OFF needs one option, and got \"Quick.Combat\"" },
 		{ name: "two options", line: "[SENTIENTSYSTEMS] OPTION_OFF QuickCombat QuickMovement", reason: "OPTION_OFF needs one option, and got \"QuickCombat QuickMovement\"" },

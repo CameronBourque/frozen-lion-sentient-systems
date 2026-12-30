@@ -25,13 +25,25 @@ local function Player(id, isHuman, isTurnActive, team)
 	}
 end
 
+local function DeadPlayer(id)
+	local player = Player(id, true, false)
+
+	player.IsAlive = function()
+		return false
+	end
+
+	return player
+end
+
 local function SetPlayers(players)
 	env.Players = players
 	env.PlayerManager.GetAlive = function()
 		local alive = {}
 
 		for _, player in pairs(players) do
-			alive[#alive + 1] = player
+			if player:IsAlive() then
+				alive[#alive + 1] = player
+			end
 		end
 
 		-- In ID order, so a test that lists several players has a fixed order.
@@ -1030,15 +1042,82 @@ describe("the game over signal", function()
 	end)
 
 	it("prints AGENT_DEFEATED with the defeat when an agent player is defeated", function()
+		SetAgents({ 0, 1 })
+
 		Helpers.Fire(env.Events, "PlayerDefeat", 0, 1, 7)
 
 		assert.same({ "[SENTIENTSYSTEMS] AGENT_DEFEATED 0 12 DEFEAT_ELIMINATED" }, env.printed)
 	end)
 
 	it("prints the default defeat for one the game has no row for", function()
+		SetAgents({ 0, 1 })
+
 		Helpers.Fire(env.Events, "PlayerDefeat", 0, 99, 7)
 
 		assert.same({ "[SENTIENTSYSTEMS] AGENT_DEFEATED 0 12 DEFEAT_DEFAULT" }, env.printed)
+	end)
+
+	it("prints NO_AGENTS_LEFT after the defeat of the last agent player", function()
+		SetAgents({ 0, 1 })
+		SetPlayers({ [0] = Player(0, true, false), [1] = DeadPlayer(1), [2] = Player(2, true, false) })
+
+		Helpers.Fire(env.Events, "PlayerDefeat", 0, 1, 7)
+
+		assert.same({
+			"[SENTIENTSYSTEMS] AGENT_DEFEATED 0 12 DEFEAT_ELIMINATED",
+			"[SENTIENTSYSTEMS] NO_AGENTS_LEFT 12",
+		}, env.printed)
+	end)
+
+	it("prints NO_AGENTS_LEFT after the defeat of the claimed seat", function()
+		SetAgents(nil)
+		SetSeat(0)
+		env.SentientSystems_CloseGoodbyes = function() end
+		env.SentientSystems_ClosePopups = function() end
+		env.LuaEvents.TutorialUIRoot_DisableTechAndCivicPopups = function() end
+		env.SentientSystems_SetSeatClaim(true)
+
+		Helpers.Fire(env.Events, "PlayerDefeat", 0, 1, 7)
+
+		assert.same({
+			"[SENTIENTSYSTEMS] AGENT_DEFEATED 0 12 DEFEAT_ELIMINATED",
+			"[SENTIENTSYSTEMS] NO_AGENTS_LEFT 12",
+		}, env.printed)
+	end)
+
+	it("prints NO_AGENTS_LEFT on a resync once every agent player is defeated", function()
+		SetPlayers({ [0] = DeadPlayer(0), [2] = Player(2, true, true) })
+
+		env.SentientSystems_Resync()
+
+		assert.same({ "[SENTIENTSYSTEMS] NO_AGENTS_LEFT 12" }, env.printed)
+	end)
+
+	it("prints nothing on a resync while an agent player lives", function()
+		SetAgents({ 0, 1 })
+		SetPlayers({ [0] = DeadPlayer(0), [1] = Player(1, true, false) })
+
+		env.SentientSystems_Resync()
+
+		assert.same({}, env.printed)
+	end)
+
+	it("prints nothing on a resync in a game with no agent player", function()
+		SetAgents({})
+
+		env.SentientSystems_Resync()
+
+		assert.same({}, env.printed)
+	end)
+
+	it("prints nothing on a resync when the claimed seat holds no player", function()
+		SetAgents(nil)
+		SetSeat(-1)
+		env.SentientSystems_SetSeatClaim(true)
+
+		env.SentientSystems_Resync()
+
+		assert.same({}, env.printed)
 	end)
 
 	it("prints nothing when an AI player is defeated", function()

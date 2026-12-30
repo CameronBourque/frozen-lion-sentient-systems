@@ -31,7 +31,9 @@ No mod Lua runs in the front end, so this line is the bridge's only sign of the 
 
 `Events.PlayerDefeat` prints `AGENT_DEFEATED <playerID> <turn> <defeat>` when an agent player is out of the game, such as `AGENT_DEFEATED 0 40 DEFEAT_DEFAULT`. It prints nothing for an AI player.
 
-Both read the type as the end-of-game screen does, as [game-end.md](../../../../findings/state/victories/game-end.md) says. The bridge stops on them, as [stopping.md](../../../agents/turn-loop/stopping.md) says.
+`NO_AGENTS_LEFT <turn>` follows it when no other agent player is alive. The [resync](turns.md#resync) prints it too, because a run that starts after the last defeat gets no turn line. A game with no agent player prints none.
+
+The first two read the type as the end-of-game screen does, as [game-end.md](../../../../findings/state/victories/game-end.md) says. What the bridge does with the lines is in [stopping.md](../../../agents/turn-loop/stopping.md).
 
 ## Decisions
 
@@ -40,4 +42,5 @@ Both read the type as the end-of-game screen does, as [game-end.md](../../../../
 | The load signal is tagged lines from the loading screen's events | The bridge reads only tagged lines. `LOAD_READY` comes before the click, so the new log file starts there. `GAME_READY` arrives before the socket resets, so it needs no resync |
 | The core mod turns off auto-start on every `LoadScreenClose`, not only after a test preset | The flag stays on through a load, and the mod can't tell a preset's load from the player's. Turning it off after each load costs one call, and the player never has a load skip its button |
 | The game over line names the winning team's players, not the team | The bridge knows players, not teams, and a final metrics line says whether its player won |
+| The core mod says when no agent player is left, not the bridge | The core mod can ask the game who is alive at any time. The bridge would have to count defeats, and it misses the ones from before it connected |
 | The exit line comes from `Events.ExitToMainMenu` in game, not from the front end or a poll of the state list | A mod's front-end UI context doesn't load. A poll would send a tuner request every few seconds and can't run during a load, and the in-game event fires on each exit button |

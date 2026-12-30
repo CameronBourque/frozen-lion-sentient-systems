@@ -38,7 +38,7 @@ It prints none while the agent plays its turn, which answers the screen itself, 
 
 `SentientSystems_Resync()` in the UI script prints the turn line for each living agent player whose turn is active and who isn't done, after the same `OPTION_OFF` lines, as the turn event does.
 
-It prints [session signals](#session-signal) by the event's rule.
+It prints [session signals](#session-signal) by the event's rule, and `NO_AGENTS_LEFT` by the rule of the [game over lines](load-and-end.md#game-over-lines).
 
 After a load, the turn event can fire during the socket reset or not at all, so the resync's may be the only one. See [end-turn.md](../../../../findings/actions/end-turn.md#with-a-queued-move-that-stops-short).
 
