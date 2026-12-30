@@ -100,3 +100,25 @@ Where the results live:
 
 - The report's fields, its sections, and the players it measures are in [report.md](../../../design/evaluation/skill-measure/report.md).
 - How the records are split between agents is in [reliability.md](../../../design/evaluation/skill-measure/reliability.md#records-and-turns).
+
+## Player names
+
+Pull request: feat: name every player.
+
+Every person and every agent has a name, in the lobby, the game, and the feed. An agent has the name that you type in the lobby, or else its leader's.
+
+The checks ran on Windows on 2026-12-29, in hosted games. A scripted model played the agents, so no provider was called.
+
+- **Game.** With you, another person, and two agents, each of the four had a name on turn 1, and the same one after a save and a load.
+- **Lobby.** Each row has a name box. A name typed for an agent reached the UI and the gameplay side. Two agents with none got their leaders' names, and an AI got no name.
+- **Feed.** Each action and note of two agents named its agent.
+- **Retry notice.** One agent's model call failed. Its notice stayed for the whole 30 s wait while the other agent played its turn, then went.
+- **Not tested.** The feed and the notice in the window and the console during a game. The check read them from the bridge's shared views, and sample records showed the layout of both.
+
+Where the results live:
+
+- The names in the lobby and of each agent's seat are in [design/agents/slot-type/agent-option.md](../../../design/agents/slot-type/agent-option.md#names).
+- How the game holds and shows a name is in [findings/tuner/player-names.md](../../../findings/tuner/player-names.md).
+- The function that returns an agent's name is in [design/core/mod/game.md](../../../design/core/mod/game.md), and the name on each record is in [design/core/bridge/logs.md](../../../design/core/bridge/logs.md).
+- The name in the feed is in [design/core/bridge-window/control/views.md](../../../design/core/bridge-window/control/views.md#feed-view), and one wait for each agent is in [session.md](../../../design/core/bridge-window/control/session.md#model-link).
+- What the notifications say is in [design/agents/deals-and-wars.md](../../../design/agents/deals-and-wars.md#what-agents-send).
