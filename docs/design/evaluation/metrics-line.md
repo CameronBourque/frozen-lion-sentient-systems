@@ -86,6 +86,8 @@ With turns one at a time, a later agent's line shows its numbers when the first 
 
 A turn that the game starts again, after it cancels the end turn, writes none, as the agent has already played part of it. So does the turn a load lands on, as a save can come from the middle of a turn.
 
+When the loaded turn's own write failed before the load, such as when the load came as the turn began, the turn has no `start` lines.
+
 The turns after a load replay the game, so they write their `start` lines again. The review keeps the latest write for each turn and point, so a player who left the game drops out of a replayed turn.
 
 A load starts new files, so the replay is often in a later file, and the evaluator [joins a game's files](skill-measure.md#report) in the order they started.

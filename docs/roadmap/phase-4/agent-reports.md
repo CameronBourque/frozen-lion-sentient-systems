@@ -15,7 +15,7 @@ The [metrics file](../../design/evaluation/metrics-line.md) already has a line f
 
 ## Done when
 
-The report on the 10 turns of [two agents in one game](two-agents.md) has a section for each agent. The two agents' model calls add up to the log's `model_call` records on turns that ended. A log with one agent gives the same numbers as before.
+The report on the 10 turns of [two agents in one game](../../findings/agent-runs/beside-you.md#a-game-from-the-lobby) has a section for each agent. The two agents' model calls add up to the log's `model_call` records on turns that ended. A log with one agent gives the same numbers as before.
 
 ## Record
 
