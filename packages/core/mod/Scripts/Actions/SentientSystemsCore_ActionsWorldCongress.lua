@@ -5,8 +5,9 @@ SentientSystems_Include("SentientSystemsCore_WorldCongress")
 -- A second submit breaks the votes and their Favor.
 local votedTurns = {}
 
+-- By its type alone with no target, or one that the player hasn't met.
 local function NameProposal(type, target)
-	return tostring(type) .. " with target " .. tostring(target)
+	return tostring(type) .. (target ~= nil and " with target " .. tostring(target) or "")
 end
 
 local function FindResolution(session, type)
@@ -69,12 +70,26 @@ local function GetResolutionVoteFailure(session, resolution, vote)
 	return GetCountFailure(session, vote, name)
 end
 
+-- WC_VOTING_BLOCKER_HAVENT_MET_TARGET blocks a vote for or against.
+local function GetVotableProposals(session)
+	local votable = {}
+
+	for _, proposal in ipairs(session.proposals) do
+		if not proposal.unmet then
+			votable[#votable + 1] = proposal
+		end
+	end
+
+	return votable
+end
+
 -- As OnVoteProposal.
 local function GetProposalVoteFailure(session, vote)
 	local name = NameProposal(vote.type, vote.target)
+	local votable = GetVotableProposals(session)
 
-	if FindProposal(session.proposals, vote.type, vote.target) == nil then
-		return name .. " isn't a resolution or a proposal on the floor. Use one of " .. ListProposals(session.proposals) .. "."
+	if FindProposal(votable, vote.type, vote.target) == nil then
+		return name .. " isn't a resolution or a proposal you can vote on. Use one of " .. ListProposals(votable) .. "."
 	end
 
 	local failure = GetCountFailure(session, vote, name)
@@ -153,7 +168,7 @@ local function RequestProposalVote(playerID, proposal, vote)
 
 	UI.RequestPlayerOperation(playerID, P.WORLD_CONGRESS_DISCUSSION_VOTE, {
 		[P.PARAM_PLAYER_ONE] = proposal.sender,
-		[P.PARAM_PLAYER_TWO] = proposal.target,
+		[P.PARAM_PLAYER_TWO] = proposal.targetID,
 		[P.PARAM_WORLD_CONGRESS_VOTES] = vote.votes * direction,
 	})
 end
@@ -273,7 +288,7 @@ local function ProposeInCongress(playerID, proposals)
 	-- Each ticked proposal sends its target and type, as OnAccept.
 	for _, proposal in ipairs(proposals) do
 		UI.RequestPlayerOperation(playerID, P.WORLD_CONGRESS_DISCUSSION_SELECTION, {
-			[P.PARAM_OTHER_PLAYER] = proposal.target,
+			[P.PARAM_OTHER_PLAYER] = FindProposal(available, proposal.type, proposal.target).targetID,
 			[P.PARAM_DISCUSSION_TYPE] = GameInfo.Discussions[proposal.type].Hash,
 		})
 	end

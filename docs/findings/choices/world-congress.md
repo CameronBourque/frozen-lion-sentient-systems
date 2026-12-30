@@ -8,7 +8,8 @@ The calls the congress choice uses, as the congress screen shows them. The emerg
 
 ## Questions
 
-1. What do the review's `Discussions` hold, the results of the proposals that were voted on in a session? They were empty in the results checked, so the choice leaves them out.
+1. Does the game leave an unmet target's name out of a proposal's `Name` and `Description`? The choice passes both on as they are.
+2. What do the review's `Discussions` hold, the results of the proposals that were voted on in a session? They were empty in the results checked, so the choice leaves them out.
 
 ## What we know now
 
@@ -25,6 +26,12 @@ Stage 1 is a regular session, 2 a Special Session, and 4 the screen out of a ses
   Each also has `PossibleTargets`, a numbered list of text keys or player IDs, and `FavoredPlayerIDs` and `DisfavoredPlayerIDs`.
 
   The row has `Name`, `Effect1Description`, and `Effect2Description`, the outcomes A and B. The calls need the player's ID: without it the game returned empty lists. Confirmed in files and on Windows on 2026-10-29.
+- **Unmet players.** The screen names a player through `GetVisiblePlayerName`, which gives **Unmet Player** for one the local player hasn't met. It does so for a resolution's targets, the players who favor or oppose it, and each voter in the results.
+
+  A proposal on an unmet target has the icon `ICON_LEADER_DEFAULT`. The screen never shows a proposal's sender. Confirmed in files on 2026-12-30.
+- **Competitions.** Seven rows of `GameInfo.Discussions`, such as `WC_EMERGENCY_WORLD_GAMES`, have an emergency type with `NoTarget` in `Emergencies_XP2`.
+
+  The screen shows one with its own icon when `PlayerConfigurations[Target]` is `nil`, and the emergency popup when `TargetID` is below 0. Confirmed in files on 2026-12-30. The value itself, most likely -1, hasn't been read in a running game.
 - **Votes.** `GetVotesandFavorCost(playerID)` is the cumulative Favor by number of votes, and `MaxVotes`. A player can cast `n` votes for `kCostData[n - 1]` Favor, so the first vote is free.
 
   The most votes were 8, then 10 with Diplomatic Service, then 13 with more Favor. For each resolution the player picks one outcome, a target, and a number of votes, with the other outcome's votes at 0. Confirmed in files and on Windows on 2026-10-29.
@@ -65,4 +72,4 @@ A single-player game with Gathering Storm, in `SentientSystemsCore_UI`:
 
   The expanded Patronage result listed 12 voters, such as player 0 for A with 1 vote on Great General and player 1 for B with 8 on Great Writer, which the player selections matched. The blocker clears once the screen opens, so the choice was run with its gate bypassed, as the emergency choice was.
 
-Date checked: game files on 2026-10-29. Running game on Windows on 2026-10-29.
+Date checked: game files on 2026-10-29 and 2026-12-30. Running game on Windows on 2026-10-29.

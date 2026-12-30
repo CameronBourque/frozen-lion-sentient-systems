@@ -17,7 +17,7 @@ local TEXT = {
 
 local function ChoicesWith(congress, blockers, extra)
 	local env = Game.new()
-	local player = { favor = 196, met = { 1 }, playerName = "LOC_LEADER_TRAJAN_NAME", blockers = blockers }
+	local player = { favor = 196, met = { 1, 10 }, playerName = "LOC_LEADER_TRAJAN_NAME", blockers = blockers }
 
 	for key, value in pairs(extra or {}) do
 		player[key] = value
@@ -40,7 +40,7 @@ local FLOOR_PROPOSAL = { TypeName = "WC_EMERGENCY_BACKSTAB", Name = "Betrayal Em
 describe("SentientSystems_GetWorldCongressChoices", function()
 	it("offers a Special Session's proposals and the vote costs", function()
 		assert.equal(
-			"{\"favor\":196,\"proposals\":[{\"description\":\"Punish them.\",\"name\":\"Betrayal Emergency\",\"sender\":0,\"target\":10,"
+			"{\"favor\":196,\"proposals\":[{\"description\":\"Punish them.\",\"name\":\"Betrayal Emergency\",\"target\":10,"
 				.. "\"type\":\"WC_EMERGENCY_BACKSTAB\"}],\"resolutions\":[],\"session\":\"special\",\"voteCosts\":[0,4]}",
 			ChoicesWith({ inSession = true, maxVotes = 2, costs = COSTS, proposals = { FLOOR_PROPOSAL } }, { "ENDTURN_BLOCKING_WORLD_CONGRESS_SESSION" })
 		)
@@ -62,9 +62,25 @@ describe("SentientSystems_GetWorldCongressChoices", function()
 		assert.truthy(choice:find("\"name\":\"Luxury Policy\"", 1, true))
 		assert.truthy(choice:find("\"options\":{\"A\":\"Improve luxury\",\"B\":\"Ban luxury\"}", 1, true))
 		assert.truthy(choice:find("\"targets\":[{\"index\":1,\"name\":\"Marble\"},{\"index\":2,\"name\":\"Silk\"}]", 1, true))
-		assert.truthy(choice:find("\"favored\":[1,2]", 1, true))
-		assert.truthy(choice:find("{\"index\":1,\"name\":\"Trajan\",\"player\":0},{\"index\":2,\"name\":\"Qin\",\"player\":1},{\"index\":3,\"name\":\"Unmet\",\"player\":2}", 1, true))
-		assert.truthy(choice:find("\"disfavored\":[1]", 1, true))
+		assert.truthy(choice:find("\"favored\":[{\"player\":1},{\"unmet\":true}]", 1, true))
+		assert.truthy(choice:find("{\"index\":1,\"name\":\"Trajan\",\"player\":0},{\"index\":2,\"name\":\"Qin\",\"player\":1},{\"index\":3,\"name\":\"Unmet\",\"unmet\":true}", 1, true))
+		assert.truthy(choice:find("\"disfavored\":[{\"player\":1}]", 1, true))
+	end)
+
+	it("gives no target ID for a proposal on a player that this one hasn't met", function()
+		local proposal = { TypeName = "WC_EMERGENCY_BACKSTAB", Name = "Betrayal Emergency", Sender = 2, Target = 2, cost = 30 }
+		local session = ChoicesWith({ inSession = true, maxVotes = 2, costs = COSTS, proposals = { proposal } }, { "ENDTURN_BLOCKING_WORLD_CONGRESS_SESSION" })
+		local available = ChoicesWith({ available = { proposal } }, {})
+
+		assert.truthy(session:find("\"proposals\":[{\"name\":\"Betrayal Emergency\",\"type\":\"WC_EMERGENCY_BACKSTAB\",\"unmet\":true}]", 1, true))
+		assert.truthy(available:find("\"available\":[{\"cost\":30,\"disabled\":false,\"name\":\"Betrayal Emergency\",\"type\":\"WC_EMERGENCY_BACKSTAB\",\"unmet\":true}]", 1, true))
+	end)
+
+	it("gives a competition with no target, and doesn't call it unmet", function()
+		local proposal = { TypeName = "WC_EMERGENCY_WORLD_GAMES", Name = "World Games", Sender = -1, Target = -1 }
+		local choice = ChoicesWith({ inSession = true, maxVotes = 2, costs = COSTS, proposals = { proposal } }, { "ENDTURN_BLOCKING_WORLD_CONGRESS_SESSION" })
+
+		assert.truthy(choice:find("\"proposals\":[{\"name\":\"World Games\",\"type\":\"WC_EMERGENCY_WORLD_GAMES\"}]", 1, true))
 	end)
 
 	it("cleans the icons and colors from a proposal's description", function()
@@ -107,7 +123,7 @@ describe("SentientSystems_GetWorldCongressChoices", function()
 		assert.truthy(choice:find("\"session\":\"review\"", 1, true))
 		assert.truthy(choice:find("\"effects\":[{\"elected\":\"B\",\"name\":\"Luxury Policy\",\"target\":\"Marble\",\"text\":\"Ban luxury\",\"turnsLeft\":18}]", 1, true))
 		assert.truthy(choice:find("{\"elected\":\"A\",\"name\":\"Border Control Treaty\",\"target\":\"Qin\",\"text\":\"Culture bombs\",\"voters\":[{\"name\":\"Trajan\",\"option\":\"A\",\"player\":0,\"target\":\"Trajan\",\"votes\":10},"
-			.. "{\"name\":\"Qin\",\"option\":\"A\",\"player\":1,\"target\":\"Qin\",\"votes\":12},{\"name\":\"Unmet\",\"option\":\"B\",\"player\":2,\"target\":\"\",\"votes\":1}],\"votes\":{\"A\":22,\"B\":1}}", 1, true))
+			.. "{\"name\":\"Qin\",\"option\":\"A\",\"player\":1,\"target\":\"Qin\",\"votes\":12},{\"name\":\"Unmet\",\"option\":\"B\",\"target\":\"\",\"unmet\":true,\"votes\":1}],\"votes\":{\"A\":22,\"B\":1}}", 1, true))
 		assert.truthy(choice:find("\"target\":\"\"", 1, true))
 	end)
 

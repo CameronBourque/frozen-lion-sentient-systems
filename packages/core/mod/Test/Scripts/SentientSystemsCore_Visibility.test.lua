@@ -30,6 +30,18 @@ local function SeesUnit(rivals, own)
 	return env.SentientSystems_IsUnitVisible(0, env.Players[1]:GetUnits():FindID(rivals[1].id))
 end
 
+describe("SentientSystems_GetShownPlayer", function()
+	it("gives the player itself and a met one by ID, an unmet one as unmet, and nothing for no player", function()
+		env = Game.new()
+		FakeGame.Install(env, { players = { [0] = { met = { 1 } }, [1] = {}, [2] = {} } })
+		Game.run(env, "Scripts/State/SentientSystemsCore_State.lua")
+
+		for otherID, shown in pairs({ [0] = { 0 }, [1] = { 1 }, [2] = { nil, true }, [-1] = {} }) do
+			assert.same(shown, { env.SentientSystems_GetShownPlayer(0, otherID) })
+		end
+	end)
+end)
+
 describe("the tile checks", function()
 	before_each(function()
 		Load()

@@ -2,6 +2,40 @@
 
 SentientSystems_Include("SentientSystemsCore_WorldCongress")
 
+-- Without the sender and targetID, which only the requests need.
+local function GetShownProposals(proposals)
+	local shown = {}
+
+	for i, proposal in ipairs(proposals) do
+		shown[i] = {
+			type = proposal.type,
+			name = proposal.name,
+			description = proposal.description,
+			target = proposal.target,
+			unmet = proposal.unmet,
+			cost = proposal.cost,
+			disabled = proposal.disabled,
+		}
+	end
+
+	return shown
+end
+
+-- By player ID, before the IDs of unmet voters are hidden.
+local function GetSortedSelections(selections)
+	local sorted = {}
+
+	for _, selection in pairs(selections) do
+		sorted[#sorted + 1] = selection
+	end
+
+	table.sort(sorted, function(a, b)
+		return tonumber(a.PlayerID) < tonumber(b.PlayerID)
+	end)
+
+	return sorted
+end
+
 local function GetChosenTarget(data, localPlayerID)
 	if data.TargetType == "PlayerType" then
 		local playerID = tonumber(data.ChosenThing)
@@ -34,24 +68,22 @@ local function GetOutcomes(data, localPlayerID, turnsLeft)
 
 				outcome.voters = {}
 
-				for _, selection in pairs(resolution.PlayerSelections) do
+				for _, selection in ipairs(GetSortedSelections(resolution.PlayerSelections)) do
 					local side = SentientSystems_FindResolutionOption(selection.OptionChosen).key
 					local playerID = tonumber(selection.PlayerID)
+					local shownID, unmet = SentientSystems_GetShownPlayer(localPlayerID, playerID)
 					local chosen = { TargetType = resolution.TargetType, ChosenThing = selection.ResolutionTarget }
 
 					outcome.votes[side] = outcome.votes[side] + selection.Votes
 					outcome.voters[#outcome.voters + 1] = {
-						player = playerID,
+						player = shownID,
+						unmet = unmet,
 						name = SentientSystems_GetCongressPlayerName(playerID, localPlayerID),
 						option = side,
 						target = GetChosenTarget(chosen, localPlayerID),
 						votes = selection.Votes,
 					}
 				end
-
-				table.sort(outcome.voters, function(a, b)
-					return a.player < b.player
-				end)
 			end
 
 			outcomes[#outcomes + 1] = outcome
@@ -79,13 +111,13 @@ function SentientSystems_GetWorldCongressChoices(player)
 		end
 
 		choice.resolutions = session.resolutions
-		choice.proposals = session.proposals
+		choice.proposals = GetShownProposals(session.proposals)
 		choice.session = #session.resolutions > 0 and "regular" or "special"
 		choice.voteCosts = session.voteCosts
 	else
 		local available = SentientSystems_GetCongressAvailable(player)
 
-		choice.available = #available > 0 and available or nil
+		choice.available = #available > 0 and GetShownProposals(available) or nil
 
 		if SentientSystems_HasBlocker(playerID, "ENDTURN_BLOCKING_WORLD_CONGRESS_LOOK") then
 			local turnsLeft = congress:GetMeetingStatus().TurnsLeft + 1

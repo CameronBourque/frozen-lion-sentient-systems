@@ -18,6 +18,19 @@ function SentientSystems_IsKnownPlayer(playerID, otherID)
 	return otherID == playerID or SentientSystems_HasMet(playerID, otherID)
 end
 
+-- The ID, or nil and true for an unmet player. Below 0 is no player.
+function SentientSystems_GetShownPlayer(playerID, otherID)
+	if otherID < 0 then
+		return nil, nil
+	end
+
+	if SentientSystems_IsKnownPlayer(playerID, otherID) then
+		return otherID, nil
+	end
+
+	return nil, true
+end
+
 -- A spy and a trader find nothing, so this asks each city and unit.
 local function HasFoundStealthyUnit(playerID, unit)
 	local player = Players[playerID]

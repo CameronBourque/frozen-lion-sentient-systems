@@ -20,6 +20,12 @@ export const POSITION = z.object({ x: z.number(), y: z.number() });
 
 export type Position = z.infer<typeof POSITION>;
 
+// Built from SentientSystems_GetShownPlayer in the mod.
+export const PLAYER_ENTRY = z.object({
+	player: z.number().optional(),
+	unmet: z.literal(true).optional().describe("There in place of player for one that the player hasn't met."),
+});
+
 export const AGE = z.enum(["dark", "normal", "golden", "heroic"]);
 
 // SENTIENTSYSTEMS_RESOLUTION_OPTIONS in the mod lists the same two.
