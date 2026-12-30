@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.14.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/agents-v0.13.0...agents-v0.14.0) (2026-12-30)
+
+
+### Features
+
+* **agents:** hide agents' unit flags under your fog ([a6e0e99](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/a6e0e99acd58e3bc99404ee7300c8de7531b07b9))
+* **agents:** keep your camera while agents end their turns ([a6e0e99](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/a6e0e99acd58e3bc99404ee7300c8de7531b07b9))
+* **agents:** keep your panels while agents end their turns ([a6e0e99](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/a6e0e99acd58e3bc99404ee7300c8de7531b07b9))
+* **agents:** keep your view while agents end their turns ([a6e0e99](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/a6e0e99acd58e3bc99404ee7300c8de7531b07b9))
+
+
+### Bug Fixes
+
+* **agents:** shorten the pause at each switch ([a6e0e99](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/a6e0e99acd58e3bc99404ee7300c8de7531b07b9))
+* **agents:** show the game over screen only when the game is over ([a6e0e99](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/a6e0e99acd58e3bc99404ee7300c8de7531b07b9))
+
 ## [0.13.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/agents-v0.12.0...agents-v0.13.0) (2026-12-30)
 
 

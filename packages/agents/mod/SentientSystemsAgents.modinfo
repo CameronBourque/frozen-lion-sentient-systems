@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<Mod id="A650D0FD-3418-4B54-8FC1-9B1DD42ECC89" version="0.13.0"> <!-- x-release-please-version -->
+<Mod id="A650D0FD-3418-4B54-8FC1-9B1DD42ECC89" version="0.14.0"> <!-- x-release-please-version -->
 	<Properties>
 		<Name>Sentient Systems Agents</Name>
 		<Teaser>Adds LLM agents as players.</Teaser>
 		<Description>Adds LLM agents as players. Needs Sentient Systems Core.</Description>
 		<CompatibleVersions>1.2,2.0</CompatibleVersions>
-		<Version>0.13.0</Version> <!-- x-release-please-version -->
+		<Version>0.14.0</Version> <!-- x-release-please-version -->
 		<CoreRange>core &gt;=0.95 &lt;1</CoreRange>
 	</Properties>
 	<Dependencies>
