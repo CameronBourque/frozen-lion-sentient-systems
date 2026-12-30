@@ -84,19 +84,20 @@ The `#` column sets the order, and a step's file has no number. A step is one pu
 | 54 | [Memory snapshots](memory-snapshots.md) | A copy of the memory for each checkpoint ID, and the right copy back after a load | `feat(core): restore agent memory from the save's checkpoint` | |
 | 55 | [Checkpoint ID in metrics](checkpoint-in-metrics.md) | The checkpoint ID on each metrics line, and a report on the finished branch only | `feat(core): evaluate only the branch that finished` | |
 | 56 | [DLL build](dll-build.md) | Our DLL built in the repo and in CI, and loaded by the game with no hooks | `feat(agents): load a DLL of the mod's own` | |
-| 57 | [AI requests in the DLL](dll-ai-requests.md) | Hooks that turn an AI's request to an agent into a notification, and keep each one | `feat(agents): let a local round go on after an AI's request` | |
-| 58 | [Deals in the DLL](dll-deals.md) | Hooks that deliver deals between human seats, and a test of peace offers | `feat(agents): deliver deals between human seats in a local game` | |
-| 59 | [DLL switch and plugin](dll-status.md) | Hooks that act only in a local game with agents, their status, and Civ6DllLoader | `feat(agents): turn the DLL's hooks on only for local games` | |
-| 60 | [Local game](local-game.md) | A local game when hosting fails, its human seats, and a message when it can't run | `feat(agents): start a local game when hosting fails` | |
-| 61 | [Deals in a local game](local-game-deals.md) | An agent's deals on the game's own screens, and a notice of its wars | `feat(agents): answer agents' deals in a local game` | |
-| 62 | [Long local rounds](local-game-rounds.md) | Late rounds beside two real agents, a World Congress, and other DLL mods | `docs: play long local rounds beside two agents` | |
-| 63 | [A second person at the keyboard](second-person.md) | The seat passed from person to person, and 10 turns played by hand in two seats | `feat(agents): pass the seat to the next person` | |
-| 64 | [Cover card](cover-card.md) | A card between two people and over each agent's view, in games with several people | `feat(agents): cover the screen between players` | |
-| 65 | [Bridge window in the game](in-game-bridge-window.md) | Whether the bridge window's controls could live in a panel in the game | `docs: test bridge controls in the game` | |
-| 66 | [Logs command](logs-command.md) | A `logs` command that filters a log file by level, event, and player | `feat(core): filter log files with a logs command` | |
-| 67 | [State ordered for the cache](cache-ordered-state.md) | The parts of the state that rarely change first, and the measured saving | `feat(core): order the state for the prompt cache` | |
-| 68 | [Phase 4 gate](gate.md) | You play against two agents in a hosted and a local game, each with a reload | `docs: record the phase 4 gate` | |
-| 69 | [Close out phase 4](close-out.md) | Update the docs, and release core and the agent players mod | `docs: close phase 4` | |
+| 57 | [Diplomacy DLL](dll-diplomacy.md) | A small DLL of its own that sends an agent's denouncement at once, in every game | `feat(agents): send an agent's denouncements at once` | |
+| 58 | [AI requests in the DLL](dll-ai-requests.md) | Hooks that turn an AI's request to an agent into a notification, and keep each one | `feat(agents): let a local round go on after an AI's request` | |
+| 59 | [Deals in the DLL](dll-deals.md) | Hooks that deliver deals between human seats, and a test of peace offers | `feat(agents): deliver deals between human seats in a local game` | |
+| 60 | [DLL switch and plugin](dll-status.md) | Hooks that act only in a local game with agents, their status, and Civ6DllLoader | `feat(agents): turn the DLL's hooks on only for local games` | |
+| 61 | [Local game](local-game.md) | A local game when hosting fails, its human seats, and a message when it can't run | `feat(agents): start a local game when hosting fails` | |
+| 62 | [Deals in a local game](local-game-deals.md) | An agent's deals on the game's own screens, and a notice of its wars | `feat(agents): answer agents' deals in a local game` | |
+| 63 | [Long local rounds](local-game-rounds.md) | Late rounds beside two real agents, a World Congress, and other DLL mods | `docs: play long local rounds beside two agents` | |
+| 64 | [A second person at the keyboard](second-person.md) | The seat passed from person to person, and 10 turns played by hand in two seats | `feat(agents): pass the seat to the next person` | |
+| 65 | [Cover card](cover-card.md) | A card between two people and over each agent's view, in games with several people | `feat(agents): cover the screen between players` | |
+| 66 | [Bridge window in the game](in-game-bridge-window.md) | Whether the bridge window's controls could live in a panel in the game | `docs: test bridge controls in the game` | |
+| 67 | [Logs command](logs-command.md) | A `logs` command that filters a log file by level, event, and player | `feat(core): filter log files with a logs command` | |
+| 68 | [State ordered for the cache](cache-ordered-state.md) | The parts of the state that rarely change first, and the measured saving | `feat(core): order the state for the prompt cache` | |
+| 69 | [Phase 4 gate](gate.md) | You play against two agents in a hosted and a local game, each with a reload | `docs: record the phase 4 gate` | |
+| 70 | [Close out phase 4](close-out.md) | Update the docs, and release core and the agent players mod | `docs: close phase 4` | |
 
 These steps depend on others:
 
