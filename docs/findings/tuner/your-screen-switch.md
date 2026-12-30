@@ -36,6 +36,9 @@ Each fix was added to the ones before it:
 - **The agent players mod holds the camera by itself.** In three rounds of a new hosted game, the position and the zoom were the same after each of the nine switches, and no recorded frame showed another place.
 
   In one of them, the camera moved after your end turn, while the agents still played. It stayed at the new place. Confirmed, 2026-12-30.
+- **All of the mod's fixes together hold late in a game.** In 15 hosted rounds from turn 97, no recorded frame showed another place, and the fog of war and the [mod's four panels](../../design/agents/cover-and-spectator.md#your-panels) stayed player 0's.
+
+  The recording had 5 frames a second, so a shorter jump could be missed. Confirmed, 2026-12-30.
 - **Without `true`, the camera still jumps.** It was over each agent's land for about 0.12 s on turn 3, and over player 0's capital for about 0.13 s on turn 99.
 
   In the handler, `UI.GetMapLookAtWorldTarget()` still returned player 0's position, so the game moves the camera after it.

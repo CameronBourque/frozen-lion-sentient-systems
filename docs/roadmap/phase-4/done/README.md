@@ -12,3 +12,4 @@ The steps of [phase 4](../README.md) that are done, each with the pull request i
 | [human-seats.md](human-seats.md) | The player apart from the view, saves in human seats, long games in human seats, deals in human seats, war and AI requests in human seats, empire choices in human seats, your screen in human seats, and an agent's turn beside yours |
 | [local-game.md](local-game.md) | Deals, wars, and notices in a local game, and a long local game |
 | [setup.md](setup.md) | The setup screen game mode, the **Agent** option test, the front-end screen hook, the game hosted by the bridge, the lobby of the mod's own, and private and offline hosting |
+| [your-screen.md](your-screen.md) | Your own screen, which stays yours while the agents' turns end |

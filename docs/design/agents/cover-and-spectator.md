@@ -16,7 +16,7 @@ The fixes hold at the end of the round. An agent's deals and peace offers use th
 
 The viewer is the person whose screen it is. A switch to an agent keeps the viewer, and a switch to a person makes that person the viewer. So a switch names two players: the one who gets the seat, and the viewer.
 
-Each fix reads the viewer, not the local player, which is the agent during a switch. Anything the viewer can't see stays hidden, such as an agent's unit flags. The viewer is built in phase 4, in [your-screen.md](../../roadmap/phase-4/your-screen.md).
+Each fix reads the viewer, not the local player, which is the agent during a switch. Anything the viewer can't see stays hidden, such as an agent's unit flags.
 
 ### Your panels
 
