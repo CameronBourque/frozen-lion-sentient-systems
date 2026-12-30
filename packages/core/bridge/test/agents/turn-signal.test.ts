@@ -76,6 +76,43 @@ test("a turn signal plays that player's turn, with tools that act for it", async
 	expect(info).toHaveBeenCalledWith("turn_ended", "Player 3 ended turn 1", { player: 3, turn: 1 });
 });
 
+// The game names player 3, or its core mod is too old to.
+function answerName(name?: string): void {
+	answerStash(game, {
+		"SentientSystems_GetState(3)": MINIMAL_STATE,
+		"SentientSystems_EndTurn(3, false)": { ok: true },
+		...(name === undefined ? {} : { "SentientSystems_GetGame(3)": { turn: 1, player: 3, name } }),
+	});
+}
+
+test("each turn reads the agent's name again, for its action records", async () => {
+	const decision = vi.spyOn(logger, "decision");
+	const { onEvent: onTurn } = turnSignal(context(scripted([endTurn(), endTurn()])));
+
+	answerName("Dido");
+	await onTurn(TURN_3);
+	answerName("Ada");
+	await onTurn({ ...TURN_3, again: 1 });
+
+	const names = decision.mock.calls.filter(([event]) => event === "action").map(([, , fields]) => fields?.playerName);
+
+	expect(names).toEqual(["Dido", "Ada"]);
+});
+
+test("a name that can't be read warns, and the turn goes on with the last one", async () => {
+	const decision = vi.spyOn(logger, "decision");
+	const warn = vi.spyOn(logger, "warn");
+	const { onEvent: onTurn } = turnSignal(context(scripted([endTurn(), endTurn()])));
+
+	answerName("Dido");
+	await onTurn(TURN_3);
+	answerName();
+	await onTurn({ ...TURN_3, again: 1 });
+
+	expect(warn).toHaveBeenCalledWith("name_unread", expect.stringContaining("Player 3's name couldn't be read: "), expect.objectContaining({ player: 3 }));
+	expect(decision).toHaveBeenLastCalledWith("action", "end_turn: Done.", expect.objectContaining({ player: 3, playerName: "Dido" }));
+});
+
 test("other events start no turn", async () => {
 	const model = scripted([]);
 

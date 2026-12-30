@@ -3,8 +3,14 @@
 import type { GameClient } from "../game/client.js";
 import { readGame } from "../game/game.js";
 
+// No name when the game couldn't be asked for it.
+export interface ActingPlayer {
+	playerID: number;
+	name?: string;
+}
+
 export type PlayerResult =
-	| { ok: true; playerID: number }
+	| ({ ok: true } & ActingPlayer)
 	| { ok: false; error: string };
 
 export type PlayerSource = () => Promise<PlayerResult>;
@@ -20,8 +26,8 @@ export function currentPlayer(client: GameClient): PlayerSource {
 			return read;
 		}
 
-		const { player } = read.value;
+		const { player, name } = read.value;
 
-		return player === undefined ? { ok: false, error: NO_PLAYER } : { ok: true, playerID: player };
+		return player === undefined ? { ok: false, error: NO_PLAYER } : { ok: true, playerID: player, name };
 	};
 }

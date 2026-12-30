@@ -106,6 +106,12 @@ return function(env, world, ctx)
 			GetPlayerName = function()
 				return data.playerName or ("LOC_LEADER_" .. id .. "_NAME")
 			end,
+			GetNickName = function()
+				return data.nickName or ""
+			end,
+			GetLeaderName = function()
+				return "LOC_LEADER_" .. id .. "_NAME"
+			end,
 		}
 
 		if minor.leader ~= nil then

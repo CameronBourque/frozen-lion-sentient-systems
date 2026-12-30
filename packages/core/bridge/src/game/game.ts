@@ -6,10 +6,12 @@ import type { GameClient, StashResult } from "./client.js";
 export const GAME = z.object({
 	turn: z.int().min(0),
 	player: z.int().min(0).optional().describe("The player that an MCP client acts for now. Left out when no agent has a turn to play."),
+	name: z.string().optional().describe("The player's name. Left out with the player."),
 });
 
 export type GameFacts = z.infer<typeof GAME>;
 
-export function readGame(client: GameClient): Promise<StashResult<GameFacts>> {
-	return client.call("SentientSystems_GetGame", [], GAME, "game");
+// With a player ID, the facts are that player's.
+export function readGame(client: GameClient, playerID?: number): Promise<StashResult<GameFacts>> {
+	return client.call("SentientSystems_GetGame", playerID === undefined ? [] : [playerID], GAME, "game");
 }

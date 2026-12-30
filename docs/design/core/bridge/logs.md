@@ -8,6 +8,8 @@ How the bridge logs: one record for each line, log levels, the home folder hidde
 
 Every record about one agent holds its player ID in `player`, since several agents write to one log. A record without it is about the game or the bridge, except `action_done`, which holds only the token of the action's watch.
 
+Each `action` record and each [note](#notes) also holds the agent's [name](../mod/game.md#name) in `playerName`, for the [feed](../bridge-window/page/feed/README.md). The bridge reads it at the start of each turn. When it can't, it logs a `name_unread` warning and keeps the last name.
+
 The console prints the local time and `msg`, with `warning: ` or `error: ` in front, and sends warnings and errors to stderr. It prints through the console output, which holds the lines while a menu asks, as [console/limits-menu.md](../bridge-window/console/limits-menu.md#held-output) says.
 
 - **Levels.** From quietest to noisiest, the levels are `error`, `warn`, `info`, `decisions`, and `debug`. `logLevel` in the config file names the noisiest level the logger writes, to the console and to the file alike.
@@ -40,7 +42,7 @@ The console prints the local time and `msg`, with `warning: ` or `error: ` in fr
 
 ## Notes
 
-Each call to a [memory tool](../mcp-server/tools.md) logs a note at `decisions`, with the tool's name in `tool` and the player in `player`. A tool that fails before it writes, such as one with no turn from the game, logs none.
+Each call to a [memory tool](../mcp-server/tools.md) logs a note at `decisions`, with the tool's name in `tool`, the player in `player`, and its name in `playerName`. A tool that fails before it writes, such as one with no turn from the game, logs none.
 
 | Event | Tool | Fields |
 | --- | --- | --- |
@@ -65,6 +67,7 @@ A record's place is where the logger wrote its line: the log file's path and the
 | Structured log records, each with a fixed event name | A filter, such as the `logs` command planned in [logs-command.md](../../../roadmap/phase-4/logs-command.md), reads fields instead of matching message text. The console still shows one plain line per record |
 | A `decisions` level between `info` and `debug`, and `decisions` as the default | `debug` logs every tool call and every confirmation from the game, which repeat the `action` records. `decisions` shows each agent's actions and reasons without them, and those reasons are what a player watches for |
 | One field, `player`, names the agent on every record | One filter then finds everything an agent did, where a second name for the field would hide records from it |
+| The agent's name is in the record, not looked up when the feed shows it | An old log shows its names with no game running, and an agent that changes its name keeps the old one on its old records |
 | A small logger class of our own, with no logging library | The bridge needs one console format and one file. pino sends output through worker threads, which a single executable has to bundle |
 | A new log file starts on `LOAD_READY`, not on a reconnect or on `GAME_READY` | A quit to the main menu keeps the socket open, so a reconnect doesn't mark a new game. `LOAD_READY` comes before the click, so the new game's file holds its loading screen and the reconnect at the click |
 | A line's log file is chosen before the line is logged, and the bridge acts on the line after | The line that starts a game's file belongs in that file. A reaction logged before its cause reads backwards, such as a run stopping before the exit line that stopped it |

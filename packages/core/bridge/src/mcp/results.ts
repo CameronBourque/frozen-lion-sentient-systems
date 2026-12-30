@@ -2,7 +2,7 @@
 
 import type { CallToolResult } from "@modelcontextprotocol/server";
 import type { GameClient, StashResult } from "../game/client.js";
-import type { PlayerResult, PlayerSource } from "./player.js";
+import type { ActingPlayer, PlayerResult, PlayerSource } from "./player.js";
 
 export type ReadResult = StashResult<unknown> | { ok: false; error: string };
 
@@ -30,8 +30,8 @@ export async function findPlayer(client: GameClient, player: PlayerSource): Prom
 	return client.isConnected ? await player() : { ok: false, error: NOT_CONNECTED };
 }
 
-export async function forPlayer(client: GameClient, player: PlayerSource, run: (playerID: number) => Promise<CallToolResult>): Promise<CallToolResult> {
+export async function forPlayer(client: GameClient, player: PlayerSource, run: (player: ActingPlayer) => Promise<CallToolResult>): Promise<CallToolResult> {
 	const found = await findPlayer(client, player);
 
-	return found.ok ? run(found.playerID) : errorResult(found.error);
+	return found.ok ? run(found) : errorResult(found.error);
 }

@@ -14,9 +14,15 @@ const OUTCOME = {
 	failure: z.string().optional().describe("Why it failed. Left out when it went through."),
 };
 
+// The name is in each record, so an old log needs no game to give it.
+const NAMED_PLAYER = {
+	player: z.number(),
+	playerName: z.string().optional().describe("The player's name then. Left out when it couldn't be read, and in logs from before it was logged."),
+};
+
 const noteOf = <Tool extends string, Fields extends z.ZodRawShape>(tool: Tool, fields: Fields) => ({
 	level: ACTION_LEVEL,
-	fields: z.object({ tool: z.literal(tool), player: z.number(), ...fields, ...OUTCOME }),
+	fields: z.object({ tool: z.literal(tool), ...NAMED_PLAYER, ...fields, ...OUTCOME }),
 });
 
 export const LOG_EVENTS = {
@@ -40,7 +46,7 @@ export const LOG_EVENTS = {
 		level: ACTION_LEVEL,
 		fields: z.object({
 			tool: z.string(),
-			player: z.number(),
+			...NAMED_PLAYER,
 			reason: z.string(),
 			args: z.record(z.string(), z.unknown()).describe("The action's own fields, without the reason."),
 			order: z.string().optional().describe("The specific action, for a tool that takes many, such as found_city for unit_action. Left out for other tools."),
