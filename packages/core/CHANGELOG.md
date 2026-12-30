@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.102.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.101.1...core-v0.102.0) (2026-12-30)
+
+
+### Features
+
+* **agents:** keep an agent's leader screens off your screen ([85ada29](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/85ada293238e71d70fc072173c62d166abcacceb))
+* **agents:** open an agent's waiting requests at its switch ([85ada29](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/85ada293238e71d70fc072173c62d166abcacceb))
+* **core:** answer waiting requests before the turn ends ([85ada29](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/85ada293238e71d70fc072173c62d166abcacceb))
+* **core:** let an MCP client answer at an agent's switch ([85ada29](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/85ada293238e71d70fc072173c62d166abcacceb))
+* **core:** share the seat claim with the agent players mod ([85ada29](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/85ada293238e71d70fc072173c62d166abcacceb))
+
+
+### Bug Fixes
+
+* **core:** let an agent play while your deal screen is open ([85ada29](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/85ada293238e71d70fc072173c62d166abcacceb))
+* **core:** signal a session at an agent's switch ([85ada29](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/85ada293238e71d70fc072173c62d166abcacceb))
+
 ## [0.101.1](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.101.0...core-v0.101.1) (2026-12-30)
 
 
