@@ -73,7 +73,7 @@ return function(env, world, ctx)
 		end
 	end
 
-	env.WarTypes = { NO_WAR = -1, SURPRISE_WAR = 1133958949, FORMAL_WAR = 1941490022 }
+	env.WarTypes = { NO_WAR = -1, SURPRISE_WAR = 1133958949, FORMAL_WAR = 1941490022, HOLY_WAR = 166064814 }
 
 	-- wars maps each kind that a player can declare to its grievances.
 	for _, data in pairs(world.players or {}) do
@@ -144,7 +144,13 @@ return function(env, world, ctx)
 				local war = action:match("^DIPLOACTION_DECLARE_(.+)$")
 
 				if check == nil and war ~= nil then
-					return (With(data, otherID).wars or {})[war] ~= nil, { FailureReasons = { "LOC_NO_DENOUNCEMENT" } }
+					local reasons = (With(data, otherID).invalid or {})[action]
+
+					if reasons == nil then
+						reasons = { "LOC_NO_DENOUNCEMENT" }
+					end
+
+					return (With(data, otherID).wars or {})[war] ~= nil, { FailureReasons = reasons or nil }
 				end
 
 				if check == nil then

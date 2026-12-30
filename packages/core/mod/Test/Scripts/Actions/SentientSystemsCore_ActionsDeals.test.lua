@@ -59,13 +59,23 @@ describe("SentientSystems_RespondToDeal", function()
 	end)
 end)
 
-local function LoadWar(diplomacy, proposals)
+-- More has fields of the world, and of player 0 in its player.
+local function LoadWar(diplomacy, proposals, more)
 	local env = Game.new()
+	local world = more or {}
+	local player = { met = { 4, 5, 12 }, atWar = { 5 }, diplomacy = diplomacy, proposals = proposals }
+
+	for key, value in pairs(world.player or {}) do
+		player[key] = value
+	end
 
 	FakeGame.Install(env, {
+		bans = world.bans,
+		text = world.text,
+		turn = 85,
 		players = {
-			[0] = { met = { 4, 5, 12 }, atWar = { 5 }, diplomacy = diplomacy, proposals = proposals },
-			[4] = {},
+			[0] = player,
+			[4] = { civilization = "CIVILIZATION_CANADA", waitingDeals = world.dealsToOther, diplomacy = world.otherDiplomacy },
 			[5] = {},
 			[9] = {},
 			[12] = { minor = { name = "LOC_CIVILIZATION_HATTUSA_NAME", leader = "LEADER_MINOR_CIV_SCIENTIFIC" } },
@@ -312,43 +322,156 @@ describe("an action while a leader screen waits", function()
 end)
 
 describe("SentientSystems_DeclareWar", function()
-	it("sends the war operation for a major civ and a city-state, with no session", function()
-		for _, otherID in ipairs({ 4, 12 }) do
-			local env = LoadWar()
-			local P = env.PlayerOperations
+	it("declares the kind of war through the gameplay script, on a city-state too", function()
+		local env = LoadWar({ [4] = { wars = { FORMAL_WAR = 100 } } })
 
-			assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_DeclareWar(0, otherID)))
-			assert.same({ { player = 0, operation = P.DIPLOMACY_DECLARE_WAR, parameters = { [P.PARAM_PLAYER_ONE] = 0, [P.PARAM_PLAYER_TWO] = otherID } } }, env.requests)
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_DeclareWar(0, 4, "FORMAL_WAR")))
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_DeclareWar(0, 12, "SURPRISE_WAR")))
+		assert.same({ { war = { 0, 4, env.WarTypes.FORMAL_WAR } }, { war = { 0, 12, env.WarTypes.SURPRISE_WAR } } }, env.requests)
+	end)
+
+	it("fails when a war just began and the UI state doesn't show it yet", function()
+		local env = LoadWar(nil, nil, { player = { newWars = { 4 } } })
+
+		assert.equal(Failed("You are already at war with player 4."), env.SentientSystems_DeclareWar(0, 4, "SURPRISE_WAR"))
+	end)
+
+	it("fails for a name that is no kind of war, with the kinds", function()
+		local env = LoadWar()
+
+		for _, name in ipairs({ "NO_WAR", "COLD_WAR" }) do
+			assert.equal(Failed(name .. " isn't a kind of war. Use FORMAL_WAR, HOLY_WAR, SURPRISE_WAR."), env.SentientSystems_DeclareWar(0, 4, name))
 		end
+	end)
+
+	it("fails for any war but a surprise war on a city-state", function()
+		local env = LoadWar()
+
+		assert.equal(Failed("Player 12 is a city-state, which takes only a SURPRISE_WAR."), env.SentientSystems_DeclareWar(0, 12, "FORMAL_WAR"))
+		assert.same({}, env.requests)
 	end)
 
 	it("fails while a deal waits on the player, for a city-state too", function()
 		local env = LoadWar(nil, { [5] = OPEN_BORDERS })
 		local waiting = Failed("Player 5 has a deal waiting for you. Answer it with the deal response first.")
 
-		assert.equal(waiting, env.SentientSystems_DeclareWar(0, 4))
-		assert.equal(waiting, env.SentientSystems_DeclareWar(0, 12))
+		assert.equal(waiting, env.SentientSystems_DeclareWar(0, 4, "SURPRISE_WAR"))
+		assert.equal(waiting, env.SentientSystems_DeclareWar(0, 12, "SURPRISE_WAR"))
 		assert.same({}, env.requests)
 	end)
 
 	it("fails for a player not met, or one already at war", function()
 		local env = LoadWar()
 
-		assert.equal(Failed("You haven't met player 9."), env.SentientSystems_DeclareWar(0, 9))
-		assert.equal(Failed("You are already at war with player 5."), env.SentientSystems_DeclareWar(0, 5))
+		assert.equal(Failed("You haven't met player 9."), env.SentientSystems_DeclareWar(0, 9, "SURPRISE_WAR"))
+		assert.equal(Failed("You are already at war with player 5."), env.SentientSystems_DeclareWar(0, 5, "SURPRISE_WAR"))
 		assert.same({}, env.requests)
 	end)
 
-	it("fails with the game's reasons, or its own when the game gives none", function()
+	it("fails with the game's reasons, or says that it gives none", function()
 		local env = LoadWar({ [4] = { noWar = { "LOC_A", "LOC_B" } }, [12] = { noWar = {} } })
 
-		assert.equal(Failed("LOC_A LOC_B"), env.SentientSystems_DeclareWar(0, 4))
-		assert.equal(Failed("The game doesn't allow a war with player 12 now."), env.SentientSystems_DeclareWar(0, 12))
+		assert.equal(Failed("LOC_A LOC_B"), env.SentientSystems_DeclareWar(0, 4, "SURPRISE_WAR"))
+		assert.equal(
+			Failed("The game refuses a SURPRISE_WAR on player 12 now, and gives no reason."),
+			env.SentientSystems_DeclareWar(0, 12, "SURPRISE_WAR")
+		)
 		assert.same({}, env.requests)
+	end)
+
+	-- Player 4's denouncement turn is theirs, and reasons are the game's.
+	local function HolyWar(options)
+		local env = LoadWar({
+			[4] = { denounce = options.mine, noWar = options.general, invalid = { DIPLOACTION_DECLARE_HOLY_WAR = options.reasons or false } },
+		}, nil, {
+			text = { LOC_CASUS_BELLI_HOLY_WAR_DESCRIPTION = "They converted a city." },
+			otherDiplomacy = { [0] = { denounce = options.theirs } },
+			player = { civics = { options = { { type = "CIVIC_DIPLOMATIC_SERVICE", name = "Diplomatic Service", researched = options.civic } } } },
+		})
+
+		return env.SentientSystems_DeclareWar(0, 4, "HOLY_WAR")
+	end
+
+	local CIVIC = "It needs the civic Diplomatic Service, which you don't have."
+	local CONDITION = "This kind of war needs this: They converted a city."
+
+	it("names everything a kind needs when the game stops at a missing civic", function()
+		assert.equal(Failed(CIVIC .. " It needs a denouncement between you and player 4. " .. CONDITION), HolyWar({}))
+		assert.equal(Failed(CIVIC .. " Your denouncement needs 4 more turns. " .. CONDITION), HolyWar({ mine = 84 }))
+		assert.equal(Failed(CIVIC .. " Your denouncement needs 1 more turn. " .. CONDITION), HolyWar({ mine = 81 }))
+		assert.equal(Failed(CIVIC .. " " .. CONDITION), HolyWar({ mine = 80 }))
+		assert.equal(Failed(CIVIC .. " " .. CONDITION), HolyWar({ theirs = 85 }))
+	end)
+
+	it("adds the condition when the game stops at the denouncement, and not when it checked it", function()
+		assert.equal(Failed("Denounce first. " .. CONDITION), HolyWar({ civic = true, reasons = { "Unable\nDenounce first." } }))
+		assert.equal(Failed("Condition not met."), HolyWar({ civic = true, theirs = 85, reasons = { "Unable\nCondition not met." } }))
+	end)
+
+	it("adds what stops any war, once", function()
+		local friends = { "Unable to surprise\nYou are friends." }
+
+		assert.equal(
+			Failed("It needs a denouncement between you and player 4. You are friends. " .. CONDITION),
+			HolyWar({ civic = true, general = friends, reasons = { "Unable to holy\nYou are friends." } })
+		)
+		assert.equal(
+			Failed("Condition not met. You are friends."),
+			HolyWar({ civic = true, theirs = 85, general = friends, reasons = { "Condition not met." } })
+		)
+	end)
+
+	it("says that the game gives no reason when all it needs is there", function()
+		assert.equal(
+			Failed("The game refuses a HOLY_WAR on player 4 now, and gives no reason. " .. CONDITION),
+			HolyWar({ civic = true, theirs = 85 })
+		)
+	end)
+
+	it("names a deal that waits between the two, and who answers it", function()
+		local refused = { [4] = { noWar = {} } }
+
+		assert.equal(
+			Failed("A deal from player 4 waits for your answer, and blocks war between you until then."),
+			LoadWar(refused, nil, { player = { waitingDeals = { 4 } } }).SentientSystems_DeclareWar(0, 4, "SURPRISE_WAR")
+		)
+		assert.equal(
+			Failed("Your deal waits for player 4 to answer it, and blocks war between you until then."),
+			LoadWar(refused, nil, { dealsToOther = { 0 } }).SentientSystems_DeclareWar(0, 4, "SURPRISE_WAR")
+		)
+	end)
+
+	it("names a ban on the kind of war, from any modifier in the game", function()
+		local SURPRISE = "DIPLOACTION_DECLARE_SURPRISE_WAR"
+		local OWN, AGAINST = "EFFECT_ADJUST_BANNED_DIPLOMATIC_ACTIONS", "EFFECT_ADJUST_BANNED_DIPLOMATIC_ACTIONS_SPECIFIC_CIVILIZATION"
+		local none = "The game refuses a SURPRISE_WAR on player 4 now, and gives no reason."
+		local own = "Your civilization is banned from this kind of war."
+
+		local function Refusal(ban)
+			return LoadWar({ [4] = { noWar = {} } }, nil, { bans = { ban } }).SentientSystems_DeclareWar(0, 4, "SURPRISE_WAR")
+		end
+
+		assert.equal(Failed(own), Refusal({ player = 0, effect = OWN, arguments = { DiplomaticActionType = SURPRISE, Banned = "1" } }))
+		assert.equal(
+			Failed("This kind of war is banned against player 4's civilization."),
+			Refusal({ player = 0, effect = AGAINST, arguments = { DiplomaticActionType = SURPRISE, CivilizationType = "CIVILIZATION_CANADA" } })
+		)
+
+		-- Another player's, an inactive one, and other kinds don't count.
+		for _, ban in ipairs({
+			{ player = 5, effect = OWN, arguments = { DiplomaticActionType = SURPRISE, Banned = "1" } },
+			{ player = 0, effect = OWN, inactive = true, arguments = { DiplomaticActionType = SURPRISE, Banned = "1" } },
+			{ player = 0, effect = OWN, arguments = { DiplomaticActionType = SURPRISE, Banned = "0" } },
+			{ player = 0, effect = OWN, arguments = { DiplomaticActionType = "DIPLOACTION_DECLARE_FORMAL_WAR", Banned = "1" } },
+			{ player = 0, effect = AGAINST, arguments = { DiplomaticActionType = SURPRISE, CivilizationType = "CIVILIZATION_ROME" } },
+			{ player = 0, effect = "EFFECT_OTHER", arguments = {} },
+		}) do
+			assert.equal(Failed(none), Refusal(ban))
+		end
 	end)
 
 	it("fails for an ID with no player", function()
-		assert.equal(Failed("DeclareWar failed: no player 7"), LoadWar().SentientSystems_DeclareWar(0, 7))
+		assert.equal(Failed("DeclareWar failed: no player 7"), LoadWar().SentientSystems_DeclareWar(0, 7, "SURPRISE_WAR"))
 	end)
 end)
 

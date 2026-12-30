@@ -18,6 +18,7 @@ return function(env, world, ctx)
 				local row = env.GameInfo[kind[2]][indexes[option.type]]
 
 				row.Hash = ctx.NextHash(4000000, option.type)
+				row.Name = option.name or row.Name
 				row.Description = option.description
 				row.EraType = option.era or "ERA_ANCIENT"
 				unlocksByType[option.type] = option.unlocks

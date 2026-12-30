@@ -21,6 +21,7 @@ Players 0, 1, and 2 were human, and you were player 0, with your turn active. Co
 - **The agent can attack right after it.** `SentientSystems_UnitAction` refused player 2's attack on player 8, because it would start a war. The same attack went out 68 ms later, after the call, and did 10 damage.
 - **It disturbs nothing of yours.** No session or leader screen opened, and your turn stayed active.
 - **The wars hold.** Every war was still on at the start of turn 97, with every seat human.
+- **A second call right after the first needs the gameplay state's answer.** The UI state's `IsAtWarWith` was still false then, and `IsDiplomaticActionValid` refused the war with no reason. The gameplay state's `IsAtWarWith` was true.
 - **Others join in.** City-states declared war on the agent, and so did player 9, the ally of a target.
 - **You get the usual notifications.** `NOTIFICATION_DECLARE_WAR` and `NOTIFICATION_DECLARE_WAR_CITY_STATE` came for the wars. They left out the names of the agents, which had none in this save.
 
@@ -38,11 +39,11 @@ Players 0, 1, and 2 were human, and you were player 0, with your turn active. Co
 
 ### Refusals with no reason
 
-`IsDiplomaticActionValid` gives a reason such as "Unable to Declare Reconquest War / You have not denounced this player." For a player at peace, it returned false with no reason in these cases:
+`IsDiplomaticActionValid` gives a reason such as "Unable to Declare Reconquest War / You have not denounced this player." It [stops at the first cause](war-check-order.md). For a player at peace, it returned false with no reason in these cases:
 
 - **The civic is missing.** `InitiatorPrereqCivic` in `DiplomaticActions` names it. Players 1 and 2 lacked those of an ideological and a territorial war, and the game gave no reason for these two kinds only.
 - **A deal waits between the two.** Player 6's deal waited for you, and the game refused a surprise war both ways, and your denouncement. All were allowed again once the deal was open, and after you refused it. `DealManager.HasPendingDeal` tells of it.
-- **A modifier bans the war.** Canada can't declare a surprise war, and no one can declare one on Canada. Whether the game gives a reason wasn't tested. Confirmed in files.
+- **A modifier bans the war.** Canada can't declare a surprise war, and no one can declare one on Canada. In a game with Canada, `IsDiplomaticActionValid` gave no reason for either, or for Canada's war on a city-state. `CanDeclareWarOn` was still true for a city-state.
 
 `HasPendingDeal` doesn't tell who has to answer. It was true from both sides for player 10's deal to you. The deal's `NOTIFICATION_DIPLOMACY_SESSION` is only in the list of the player who has to answer. Its `FromPlayer` is the sender, and its `StatementType` is `MAKE_DEAL`.
 
@@ -93,7 +94,8 @@ Canada's bans are modifiers with general effects, which another mod's civ can us
 7. For the refusals, read `IsDiplomaticActionValid` for each kind and pair of players, with `HasCivic` for its civic and `HasPendingDeal`. Open the deal from its notification with `Activate(true)`, refuse it, and read them again.
 8. For a waiting deal, read `HasPendingDeal` from both sides, and print `GetValue` of each `NOTIFICATION_DIPLOMACY_SESSION` in `NotificationManager.GetList` of both players.
 9. For the bans, list the modifiers in `SentientSystemsCore_UI` whose `EffectType` in `DynamicModifiers` is one of the two effects.
-10. End the round with the chain in [tuner/human-seats.md](../../tuner/human-seats.md#method), and read the wars again.
+10. For Canada's bans, host a game with `LEADER_LAURIER` as player 1, and let everyone meet with `SetHasMet` in `GameCore_Tuner`. In a game without Canada, `AttachModifierByID("TRAIT_NO_SUPRISE_WAR_FOR_CANADA")` there gives a player its ban.
+11. End the round with the chain in [tuner/human-seats.md](../../tuner/human-seats.md#method), and read the wars again.
 
 ## Results
 

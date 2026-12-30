@@ -206,18 +206,10 @@ local function GetOthers(other, playerID)
 	return list
 end
 
--- The turn of a denouncement that still counts, or nil.
-local function GetActiveDenounceTurn(fromID, toID)
-	local turn = Players[fromID]:GetDiplomacy():GetDenounceTurn(toID)
-	local limit = Game.GetGameDiplomacy():GetDenounceTimeLimit()
-
-	return turn ~= -1 and turn + limit >= Game.GetCurrentGameTurn() and turn or nil
-end
-
 -- A denouncement by the other side opens the wars with no wait.
 local function GetDenounced(playerID, otherID)
-	local mine = GetActiveDenounceTurn(playerID, otherID)
-	local theirs = GetActiveDenounceTurn(otherID, playerID)
+	local mine = SentientSystems_GetDenounceTurn(playerID, otherID)
+	local theirs = SentientSystems_GetDenounceTurn(otherID, playerID)
 
 	if mine == nil and theirs == nil then
 		return nil

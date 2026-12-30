@@ -43,6 +43,33 @@ describe("SentientSystemsCore_Gameplay", function()
 		assert.same({ { "IsRevealed", 1, 7, 3 }, { "IsRevealed", 2, 40 } }, calls)
 	end)
 
+	it("declares a war of the given kind, and says whether one is on", function()
+		local wars = {}
+
+		env.Players = {
+			[2] = {
+				GetDiplomacy = function()
+					return {
+						IsAtWarWith = function(_, otherID)
+							return wars[otherID] ~= nil
+						end,
+						DeclareWarOn = function(_, otherID, ...)
+							wars[otherID] = { ... }
+						end,
+					}
+				end,
+			},
+		}
+		Game.run(env, "Scripts/SentientSystemsCore_Gameplay.lua")
+
+		local shared = env.ExposedMembers.SentientSystems
+
+		assert.is_false(shared.isAtWar(2, 5))
+		shared.declareWar(2, 5, 77)
+		assert.is_true(shared.isAtWar(2, 5))
+		assert.same({ [5] = { 77, true } }, wars)
+	end)
+
 	it("replaces the table of an earlier game, and leaves another mod's alone", function()
 		local agents = {}
 

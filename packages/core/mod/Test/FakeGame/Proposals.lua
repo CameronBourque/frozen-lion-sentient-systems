@@ -30,11 +30,17 @@ return function(env, world, ctx)
 	-- Any other kind waits 5 turns after a denouncement.
 	local WAITS = { SURPRISE_WAR = -1, PROTECTORATE_WAR = 0 }
 
+	local CIVICS = { HOLY_WAR = "CIVIC_DIPLOMATIC_SERVICE" }
+
 	for name in pairs(env.WarTypes) do
 		if name ~= "NO_WAR" then
 			local action = "DIPLOACTION_DECLARE_" .. name
 
-			env.GameInfo.DiplomaticActions[action] = { DiplomaticActionType = action, DenouncementTurnsRequired = WAITS[name] or 5 }
+			env.GameInfo.DiplomaticActions[action] = {
+				DiplomaticActionType = action,
+				DenouncementTurnsRequired = WAITS[name] or 5,
+				InitiatorPrereqCivic = CIVICS[name],
+			}
 		end
 	end
 

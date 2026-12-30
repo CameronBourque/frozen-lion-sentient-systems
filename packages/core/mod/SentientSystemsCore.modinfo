@@ -37,6 +37,7 @@
 			<File>Scripts/SentientSystemsCore_GreatWorks.lua</File>
 			<File>Scripts/SentientSystemsCore_CityFate.lua</File>
 			<File>Scripts/SentientSystemsCore_Espionage.lua</File>
+			<File>Scripts/SentientSystemsCore_WarRefusals.lua</File>
 			<File>Scripts/SentientSystemsCore_Wars.lua</File>
 			<File>Scripts/SentientSystemsCore_Wmds.lua</File>
 			<File>Scripts/SentientSystemsCore_WorldCongress.lua</File>
@@ -156,6 +157,7 @@
 		<File>Scripts/SentientSystemsCore_GreatWorks.lua</File>
 		<File>Scripts/SentientSystemsCore_CityFate.lua</File>
 		<File>Scripts/SentientSystemsCore_Espionage.lua</File>
+		<File>Scripts/SentientSystemsCore_WarRefusals.lua</File>
 		<File>Scripts/SentientSystemsCore_Wars.lua</File>
 		<File>Scripts/SentientSystemsCore_Wmds.lua</File>
 		<File>Scripts/SentientSystemsCore_WorldCongress.lua</File>

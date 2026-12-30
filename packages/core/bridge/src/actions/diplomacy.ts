@@ -16,7 +16,9 @@ const RESPOND_TO_SESSION = `Answer a leader screen another player has open with 
 
 The session may go on with another statement, which the next get_state lists. An open session stops end_turn, so answer each one.`;
 
-const DECLARE_WAR = `Declare a surprise war on a major civilization or a city-state you have met. A refusal gives the game's reasons when it doesn't allow the war.
+const DECLARE_WAR = `Declare a war on a major civilization or a city-state you have met. get_state's diplomacy lists the kinds of war you can declare on each player now in wars, with the grievances each one costs. A city-state takes only a SURPRISE_WAR, while its canDeclareWar is there.
+
+A refusal says everything the war is missing, such as a civic, a denouncement, or the answer to a deal that waits. It also gives the kind's special condition when the game hasn't checked it yet, so compare that with your state before you denounce anyone.
 
 Moves and attacks never declare war on their own, so declare it first. The war begins at once, so you can attack in the same turn.`;
 
@@ -64,9 +66,12 @@ export const respondToSession = action({
 export const declareWar = action({
 	tool: "declare_war",
 	description: DECLARE_WAR,
-	input: z.object({ player: OTHER_PLAYER }),
+	input: z.object({
+		player: OTHER_PLAYER,
+		type: z.string().describe("The kind of war, such as SURPRISE_WAR or FORMAL_WAR."),
+	}),
 	lua: "SentientSystems_DeclareWar",
-	args: ({ player }) => [player],
+	args: ({ player, type }) => [player, type],
 });
 
 export const proposePeace = action({
