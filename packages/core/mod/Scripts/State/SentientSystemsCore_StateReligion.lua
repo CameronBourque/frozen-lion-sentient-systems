@@ -1,7 +1,8 @@
 -- Religion, as ReligionScreen.lua: docs/design/core/mod/state.md
 
--- As ViewReligion in ReligionScreen.lua.
-local function GetFounded(religion)
+-- As ViewReligion in ReligionScreen.lua, with no IDs for an unmet city.
+local function GetFounded(player)
+	local religion = player:GetReligion()
 	local religionType = religion:GetReligionTypeCreated()
 
 	if religionType < 0 then
@@ -29,6 +30,9 @@ local function GetFounded(religion)
 	founded.holyCity = holyCity and holyCity:GetID()
 
 	for _, owner in ipairs(PlayerManager.GetAlive()) do
+		local ownerID = owner:GetID()
+		local known = SentientSystems_IsKnownPlayer(player:GetID(), ownerID)
+
 		for _, city in owner:GetCities():Members() do
 			local cityReligion = city:GetReligion()
 
@@ -38,7 +42,12 @@ local function GetFounded(religion)
 
 			for _, present in ipairs(cityReligion:GetReligionsInCity()) do
 				if present.Religion == religionType and present.Followers > 0 then
-					founded.cities[#founded.cities + 1] = { owner = owner:GetID(), city = city:GetID(), followers = present.Followers }
+					founded.cities[#founded.cities + 1] = {
+						owner = known and ownerID or nil,
+						city = known and city:GetID() or nil,
+						unmet = (not known) or nil,
+						followers = present.Followers,
+					}
 				end
 			end
 		end
@@ -51,7 +60,7 @@ end
 function SentientSystems_GetReligionState(player)
 	local religion = player:GetReligion()
 	local pantheon = religion:GetPantheon()
-	local state = { founded = GetFounded(religion) }
+	local state = { founded = GetFounded(player) }
 
 	if pantheon < 0 then
 		state.pantheonFaith = Game.GetReligion():GetMinimumFaithNextPantheon()

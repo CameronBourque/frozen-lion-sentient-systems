@@ -56,6 +56,8 @@ None open.
 
   Before any religion, Rome's one entry had `Religion` -1 with 3 followers. Confirmed in files and on Windows on 2026-10-26.
 
+  The panel names a city **Unknown City** when the local player hasn't met its owner, and still shows its followers. It names a met player's city, whether or not its tile is revealed. Confirmed in files on 2026-12-30.
+
 ## Method
 
 1. To read a choice that the `.modinfo` doesn't load yet, send the code as in [choices/production.md](production.md#method), step 4, then read `SentientSystems_GetChoices(Game.GetLocalPlayer())`.
@@ -91,4 +93,4 @@ A single-player game with Gathering Storm, on Rome's save, in `SentientSystemsCo
 
   The 9 founder and 9 enhancer beliefs, 3,248 bytes. The screen's **Choose a belief** list showed the same 18.
 
-Date checked: game files on 2026-10-26. Running game on Windows on 2026-10-26.
+Date checked: game files on 2026-10-26 and 2026-12-30. Running game on Windows on 2026-10-26.

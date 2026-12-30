@@ -18,7 +18,12 @@ export const RELIGION = z.object({
 		beliefs: z.array(z.string()).describe("By type."),
 		holyCity: z.number().optional().describe("A city ID. Left out once no city holds it."),
 		majority: z.number().describe("The count of cities where it is the majority religion."),
-		cities: z.array(z.object({ owner: z.number(), city: z.number(), followers: z.number() })).describe(
+		cities: z.array(z.object({
+			owner: z.number().optional(),
+			city: z.number().optional(),
+			unmet: z.literal(true).optional().describe("There in place of owner and city for a city of a player they haven't met."),
+			followers: z.number(),
+		})).describe(
 			"Each city of any player with followers of it.",
 		),
 	}).optional().describe("The religion the player founded. Left out before they found one."),
