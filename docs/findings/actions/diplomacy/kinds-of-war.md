@@ -7,7 +7,6 @@ The game call that declares a chosen kind of war, when the war begins, and what 
 ## Questions
 
 1. Does the call work in a local game, on the agent's turn?
-2. What happens to a deal that waits for an answer when its receiver declares war on the sender with this call?
 
 ## What we know now
 
@@ -39,9 +38,19 @@ Players 0, 1, and 2 were human, and you were player 0, with your turn active. Co
 
 - **The civic is missing.** `InitiatorPrereqCivic` in `DiplomaticActions` names it. Players 1 and 2 lacked those of an ideological and a territorial war, and the game gave no reason for these two kinds only.
 - **A deal waits between the two.** Player 6's deal waited for you, and the game refused a surprise war both ways, and your denouncement. All were allowed again once the deal was open, and after you refused it. `DealManager.HasPendingDeal` tells of it.
-- **Canada can't be in a surprise war.** The traits `TRAIT_NO_SUPRISE_WAR_FOR_CANADA` and `TRAIT_NO_SUPRISE_WAR_ON_CANADA` ban it, from and against Canada. Whether the game gives a reason wasn't tested. Confirmed in files.
+- **A modifier bans the war.** Canada can't declare a surprise war, and no one can declare one on Canada. Whether the game gives a reason wasn't tested. Confirmed in files.
 
 The leader screen leaves out an option that is refused with no reason. See [the check](war-and-peace.md#declaring-war).
+
+### Bans on a kind of war
+
+Canada's bans are modifiers with general effects, which another mod's civ can use too:
+
+- **A ban on declaring.** `EFFECT_ADJUST_BANNED_DIPLOMATIC_ACTIONS` stops its owner. Its arguments are `DiplomaticActionType` and `Banned`.
+- **A ban against one civ.** `EFFECT_ADJUST_BANNED_DIPLOMATIC_ACTIONS_SPECIFIC_CIVILIZATION` stops its owner against the civ in `CivilizationType`. Canada's comes from `TRAIT_LEADER_MAJOR_CIV`, so every major civ has it.
+- **The UI state can list the bans in force.** `GameEffects.GetModifiers()` has every modifier in the game, whatever added it. `GetModifierDefinition`, `GetModifierActive`, and `GetObjectsPlayerId(GetModifierOwner(id))` give its arguments, whether it is active, and its player.
+
+  In a game without Canada, it found the ban against Canada for each of the 12 major civs, among 5,674 modifiers, in 12 ms.
 
 ### City-states
 
@@ -73,7 +82,8 @@ The leader screen leaves out an option that is refused with no reason. See [the 
 5. In `GameCore_Tuner`, create a crossbowman for the agent next to a unit of a player at peace with it. Attack with `SentientSystems_UnitAction`, declare the war, and attack again.
 6. For the city-states, declare war on ones with no suzerain, an AI suzerain, and you as the suzerain, with the call and with `DIPLOMACY_DECLARE_WAR`. Read the envoys and the suzerain before and after.
 7. For the refusals, read `IsDiplomaticActionValid` for each kind and pair of players, with `HasCivic` for its civic and `HasPendingDeal`. Open the deal from its notification with `Activate(true)`, refuse it, and read them again.
-8. End the round with the chain in [tuner/human-seats.md](../../tuner/human-seats.md#method), and read the wars again.
+8. For the bans, list the modifiers in `SentientSystemsCore_UI` whose `EffectType` in `DynamicModifiers` is one of the two effects.
+9. End the round with the chain in [tuner/human-seats.md](../../tuner/human-seats.md#method), and read the wars again.
 
 ## Results
 
