@@ -121,6 +121,17 @@ test("keeps a turn's first start write and its last final write on the branch", 
 	expect(measureStateSize(game, game.agents[0]).snapshots.get(1)?.bytes).toBe(100);
 });
 
+test("reads a loaded turn's new lines when its save came before the first ones", () => {
+	writeFile(
+		[checkpoint("a1"), ...played(1), checkpoint("a2", "a1"), ...played(2)],
+		[metricsLine(1, PLAYER, 1, { checkpoint: "a1" }), metricsLine(2, PLAYER, 2, { checkpoint: "a2" })],
+	);
+	// A load of turn 2's autosave, which has the ID a1.
+	writeFile([checkpoint("b1", "a1"), ...played(2)], [metricsLine(2, PLAYER, 12, { checkpoint: "b1" })]);
+
+	expect(startScores(read())).toEqual([[1, 1], [2, 12]]);
+});
+
 test("reads the turns from before the IDs by their latest write, and warns", () => {
 	writeFile([...played(1), ...played(2), ...played(3)], [metricsLine(1, PLAYER, 1), metricsLine(2, PLAYER, 2), metricsLine(3, PLAYER, 3)]);
 	writeFile([...played(2)], [metricsLine(2, PLAYER, 12)]);

@@ -59,7 +59,7 @@ export interface LoopContext {
 	onModelWait?: (player: number, wait: ModelWait | undefined) => void;
 	now: () => Date;
 	pause: RunPause;
-	// One set for the game, so the agents write each turn's metrics once.
+	// One set for each load, so the agents write each turn's metrics once.
 	metricsTurns: Set<number>;
 	gameWaitMs?: number;
 	retryWaitMs?: number;

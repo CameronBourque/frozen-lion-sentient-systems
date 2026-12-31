@@ -463,7 +463,7 @@ test("an agent that starts a game turn after the other ended it writes no start 
 	expect(startLines()).toEqual(linesOf(1));
 });
 
-test("a load onto a turn with start lines keeps them, and the turns after it write again", async () => {
+test("a load writes the start lines of its turn again, and of the turns after it", async () => {
 	const signal = turnSignal(context(scripted([1, 2, 3, 4, 5, 6, 7, 8].map(endTurn))));
 
 	const play = async (turn: number): Promise<void> => {
@@ -478,7 +478,7 @@ test("a load onto a turn with start lines keeps them, and the turns after it wri
 	await play(1);
 	await play(2);
 
-	expect(startLines()).toEqual([...linesOf(1), ...linesOf(2), ...linesOf(2)]);
+	expect(startLines()).toEqual([...linesOf(1), ...linesOf(2), ...linesOf(1), ...linesOf(2)]);
 });
 
 test("a load onto a turn with no start lines writes them", async () => {

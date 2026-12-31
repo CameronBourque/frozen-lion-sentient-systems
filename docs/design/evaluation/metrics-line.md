@@ -88,11 +88,11 @@ A game turn writes its `start` lines once in a [run](../agents/turn-loop/stoppin
 
 With turns one at a time, a later agent's line shows its numbers when the first agent started, not when its own turn began.
 
-A turn that the game starts again, after it cancels the end turn, writes none, as the agent has already played part of it. So does the turn a load lands on, as a save can come from the middle of a turn.
+A turn that the game starts again, after it cancels the end turn, writes none, as the agent has already played part of it.
 
-When the loaded turn's own write failed before the load, such as when the load came as the turn began, the turn has no `start` lines.
+A load starts the set over, so the loaded turn and the turns after it write their `start` lines again. An autosave can finish before its own turn's lines are written, and those lines then aren't on the loaded save's branch.
 
-The turns after a load replay the game, so they write their `start` lines again. The review reads one whole write for each turn and point, so a player who left the game drops out of a replayed turn. [branch.md](branch.md#what-counts) says which write.
+A save can also come from the middle of a turn, and the loaded turn's new lines then show the game as it was there. The review reads one whole write for each turn and point, so a player who left the game drops out of a replayed turn. [branch.md](branch.md#what-counts) says which write.
 
 A load starts new files, so the replay is often in a later file, and the evaluator [joins a game's files](skill-measure/report.md#files-read) in the order they started.
 
@@ -117,7 +117,8 @@ When the metrics can't be read or written, or there is no log file to put them n
 | One write for each game turn, not one for each agent | A write already has a line for every player, so a second agent's write would repeat it. One write also compares the players at the same moment |
 | Each line carries its point and the time of its write | A turn can have a start write, a replay after a load, and a final write, and the evaluator needs to keep them apart |
 | The review reads one whole write of each turn and point, and orders the writes by their place in the file | A player who left drops out of a replayed turn. The file's order can't move with the clock, as a `time` can |
-| A turn started again, or loaded onto, keeps the `start` lines it already has | The agent may have played part of it, so a second write would label a mid-turn reading as the start. Lines tied to a save would replace this, as memory and journals will be |
+| A turn started again keeps the `start` lines it already has | The agent has played part of it, so a second write would label a mid-turn reading as the start |
+| A loaded turn always writes its `start` lines again | The bridge can't tell whether the save has the first ones on its branch. The review can, and it reads the first ones when they are |
 | The metrics include players the agent has not met | The agent never reads the file during the game, and the review needs every player to rank the agent |
 | Each line carries a checkpoint ID | After a reload, the review follows the branch that finished the game |
 | The ID comes from the metrics call, not from a read of its own | A save between two reads would give the numbers the ID of the save after it |
