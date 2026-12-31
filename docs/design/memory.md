@@ -44,7 +44,7 @@ A reload can give an agent memories of turns that no longer exist. Branching sav
 
 The checkpoint ID fixes both cases:
 
-1. The bridge makes a new UUID and copies every agent's memory under it, to `memory/checkpoints/<UUID>/player-<ID>/`.
+1. The bridge makes a new UUID and copies every agent's memory under it, as a [snapshot](#snapshots).
 2. It then sends the UUID to the core mod, whose gameplay script writes it into a property of the game.
 3. Every save made after that carries the UUID inside it. This covers manual saves, autosaves, and renamed files.
 4. When a game loads, the bridge reads the UUID and copies that snapshot back.
@@ -52,10 +52,14 @@ The checkpoint ID fixes both cases:
 The bridge makes a new ID at three times:
 
 - **Before each end turn goes out,** forced or held. The agent has finished with its memory by then, and an autosave can follow the end turn at once. A held end turn counts, because you can save before it goes out.
-- **After an agent answers a leader screen outside its turn.**
+
+  A World Congress vote [ends the turn too](core/mod/actions/world-congress.md), so it counts as an end turn.
+- **After an agent answers a leader screen or a deal.** An answer can come outside the agent's turn, with no end turn after it. An answer during a turn makes an ID too, so the bridge needs no check of whose turn it is.
 - **At the first agent turn of a game with no ID.** The agents start with empty memory.
 
-Agents can play at the same time, so a save can come while one is in its turn. That save has the agent's orders so far, and its memory from the last checkpoint. After a load, the agent gets its turn again.
+Agents can play at the same time, so a save can come while one is in its turn. That save has the agent's orders so far, and its memory from the last checkpoint of any agent, which can hold notes from the unfinished turn. After a load, the agent gets its turn again.
+
+When the bridge can't write an ID, it warns, and the end turn still goes out. A save then names the checkpoint before it.
 
 These rules apply to a restore:
 
@@ -63,9 +67,16 @@ These rules apply to a restore:
 - **A bridge that restarts keeps the memory it has,** when the save's ID is the memory's own. Your edits to a plan then stay. A load always restores.
 - **A game with no ID, or an ID with no snapshot, starts with empty memory,** and the bridge warns. Memory that no snapshot holds moves aside first.
 
-The save holds only the UUID, one short string. The memory itself stays in files the bridge manages, so you can read it while you tune agents. Snapshots are small text files, so the bridge keeps all of them and needs no pruning.
+The save holds only the UUID, one short string, in a [property of the game](../findings/game-api.md#game-properties-for-checkpoint-ids). Saves keep it in single player and in a hosted game.
 
-Saves keep a [property of the game](../findings/game-api.md#game-properties-for-checkpoint-ids), in single player and in a hosted game.
+### Snapshots
+
+The snapshots go beside the saves, in `Saves/Sentient Systems/Memory/<UUID>/player-<ID>/`. The memory that the agents play with stays [next to the config file](#files-on-disk).
+
+- **Every kind of game uses the one folder.** Single-player saves stay in the game's own folder, and the [mod's games](agents/slot-type/game-modes.md#saves) have theirs. The UUID inside a save finds its snapshot from either one, also after you rename or move the save.
+- **The core mod gives the bridge the path.** The game knows where its saves are, and one agent in single player needs only core.
+- **With no such folder, the snapshots go next to the config file,** in `memory/checkpoints/`, and the bridge warns. That happens when the game gives no path, or when the bridge can't write there.
+- **The bridge keeps all of them.** They are small text files. The game doesn't tell the bridge which saves you delete, and an uninstall of the app leaves them, as it leaves the saves.
 
 ## Decisions
 
@@ -73,6 +84,9 @@ Saves keep a [property of the game](../findings/game-api.md#game-properties-for-
 | --- | --- |
 | The bridge owns memory, and the agent edits it through tools | The model keeps nothing between turns |
 | Checkpoint UUID in the save, memory in bridge files | Handles reloads and branches without size limits |
+| The snapshots sit beside the saves, not next to the config file | A copy or a backup of the saves takes the memory with it, and the installed bridge and a developer's read the same snapshots |
+| One folder of snapshots, not one for each save or each kind of game | Several saves can hold one UUID, and the bridge doesn't see a save that you rename or delete |
+| The memory that the agents play with stays next to the config file | Agents write to it all through a turn, and the saves can be in a folder that OneDrive syncs, which can hold a file open. A snapshot is written once |
 | All of an agent's memory in one folder | A snapshot is a copy of the folder, and a restore copies it back |
 | The bridge makes the ID, and copies the memory before the game gets it | No save can then name a snapshot that doesn't exist, and the core mod needs no line for it |
 | One ID for the game, not one for each agent | The metrics and the review need one path through the game's branches |
