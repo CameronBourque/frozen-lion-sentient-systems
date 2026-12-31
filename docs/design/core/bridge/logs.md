@@ -44,6 +44,8 @@ The console prints the local time and `msg`, with `warning: ` or `error: ` in fr
 
   A config file that fails to load has no folder for logs, so its error goes to the console only. Each write is synchronous. If the folder or the file can't be written, the logger warns once and logs to the console only.
 
+  Which files hold only play that no save or win kept is in [log-cleanup.md](log-cleanup.md).
+
 ## Notes
 
 Each call to a [memory tool](../mcp-server/tools.md) logs a note at `decisions`, with the tool's name in `tool`, the player in `player`, and its name in `playerName`. A tool that fails before it writes, such as one with no turn from the game, logs none.

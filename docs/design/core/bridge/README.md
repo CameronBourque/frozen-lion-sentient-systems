@@ -10,6 +10,7 @@ The bridge is one TypeScript program that connects to the game over FireTuner, r
 | [reads.md](reads.md) | The stash reader, and the readers of the state, the choices, the trees, and placement |
 | [model-client.md](model-client.md) | How the bridge calls a model through one interface over every provider |
 | [logs.md](logs.md) | The bridge's log records, levels, and log files |
+| [log-cleanup.md](log-cleanup.md) | Which log files hold only unsaved play, and which ones always stay |
 | [settings.md](settings.md) | The bridge's config file |
 | [files.md](files.md) | How the bridge handles files themselves: YAML parsing and whole-file writes |
 | [toolchain.md](toolchain.md) | How the bridge is built, checked, and released, and the tool reference workflow |
