@@ -38,5 +38,8 @@ function SentientSystems_GetMetrics()
 		return a.player < b.player
 	end)
 
-	return SentientSystems_EncodeJson({ players = players })
+	return SentientSystems_EncodeJson({
+		checkpoint = ExposedMembers.SentientSystems.getCheckpoint(),
+		players = players,
+	})
 end

@@ -20,7 +20,9 @@ Each line is a few hundred bytes, so a full game with eight players stays a few 
 
 The scoreboard gives the leader panel's numbers only for players the agent has met, so the metrics line needs a core mod call of its own that reads them for every player.
 
-That call is `SentientSystems_GetMetrics()` in `Scripts/Metrics/SentientSystemsCore_Metrics.lua`. It lists every living major player in ID order, with the score and its categories by type. The bridge reads it with `readMetrics(client)` in `src/metrics/metrics.ts`, through the [stash](../core/mod/json.md#stash).
+That call is `SentientSystems_GetMetrics()` in `Scripts/Metrics/SentientSystemsCore_Metrics.lua`. It lists every living major player in ID order, with the score and its categories by type, beside the game's [checkpoint ID](../core/mod/game.md#checkpoint-id).
+
+The bridge reads it with `readMetrics(client)` in `src/metrics/metrics.ts`, through the [stash](../core/mod/json.md#stash).
 
 `GetScore` and `GetCategoryScore` give a player the agent hasn't met the same numbers that the Score tab shows, as [scoreboard.md](../../findings/state/scoreboard.md#score-tab) confirms.
 
@@ -72,7 +74,9 @@ Numbers the line already holds, such as techs and military strength, aren't repe
 
 The checkpoint ID is the one that the game's next save will take. Turns repeat after a reload, but each load gives the game a new ID, so the review can follow only the lines of the branch that finished the game.
 
-Phase 2 has no checkpoint IDs, so its lines carry the turn only, and the lines of turns that a load to an earlier save undid stay in the review.
+The review doesn't read the ID yet, so the lines of turns that a load to an earlier save undid stay in it. [checkpoint-in-metrics.md](../../roadmap/phase-4/checkpoint-in-metrics.md) plans it.
+
+A line has no ID when the core mod couldn't write one, or when it is from before the IDs.
 
 Each line's `point` says when it was written. `start` lines come when the first agent starts a game turn, so a game's lines begin at its first turn, and a log that starts after a load begins at the loaded turn.
 
@@ -117,4 +121,5 @@ When the metrics can't be read or written, or there is no log file to put them n
 | The review keeps the latest write of each turn and point, by its place in the file | A replayed turn's whole write replaces the old one, so a player who left drops out. The file's order can't move with the clock, as a `time` can |
 | A turn started again, or loaded onto, keeps the `start` lines it already has | The agent may have played part of it, so a second write would label a mid-turn reading as the start. Lines tied to a save would replace this, as memory and journals will be |
 | The metrics include players the agent has not met | The agent never reads the file during the game, and the review needs every player to rank the agent |
-| Each line carries a checkpoint ID | After a reload, the review follows the branch that finished the game |
+| Each line carries a checkpoint ID | After a reload, the review can follow the branch that finished the game |
+| The ID comes from the metrics call, not from a read of its own | A save between two reads would give the numbers the ID of the save after it |

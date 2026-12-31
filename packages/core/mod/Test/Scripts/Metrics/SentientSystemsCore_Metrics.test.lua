@@ -50,6 +50,12 @@ describe("SentientSystems_GetMetrics", function()
 		)
 	end)
 
+	it("gives the checkpoint ID that the game's next save takes", function()
+		local json = MetricsOf({ checkpoint = "id-2", players = { [0] = { score = 5 } } })
+
+		assert.equal("id-2", json:match("^{\"checkpoint\":\"([^\"]+)\",\"players\":"))
+	end)
+
 	it("leaves out city-states", function()
 		local json = MetricsOf({ players = { [0] = { score = 5 }, [1] = { score = 5, minor = {} } } })
 
