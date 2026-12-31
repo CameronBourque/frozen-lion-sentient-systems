@@ -6,6 +6,9 @@ SentientSystems_Include("SentientSystemsCore_Json")
 -- Events.SaveComplete: docs/findings/lua/save-ids.md#after-a-save
 local SAVED = 0
 
+-- Beside the game's own Single folder: docs/design/memory.md#snapshots
+local SNAPSHOTS = "/Sentient Systems/Memory"
+
 local function RandomBits(count)
 	return math.random(0, 2 ^ count - 1)
 end
@@ -52,10 +55,19 @@ function SentientSystems_RenewCheckpointAfterSave(result)
 	end
 end
 
+-- None when the game gives no path, so the bridge uses a folder of its own.
+local function GetSnapshotFolder()
+	local single = UI.GetSaveLocationPath(SaveLocations.LOCAL_STORAGE, SaveTypes.SINGLE_PLAYER, SaveLocationOptions.NO_OPTIONS)
+	local saves = single and single:match("^(.+)/[^/]+/?$")
+
+	return saves and saves .. SNAPSHOTS
+end
+
 function SentientSystems_GetCheckpoints()
 	return SentientSystems_EncodeJson({
 		loaded = loadedID,
 		saves = savedIDs,
 		next = ExposedMembers.SentientSystems.getCheckpoint(),
+		folder = GetSnapshotFolder(),
 	})
 end

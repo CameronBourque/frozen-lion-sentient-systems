@@ -46,8 +46,11 @@ After each save that worked, the core mod prints the [save line](lines/README.md
 - `loaded`, the ID of the save that was loaded. It is left out in a new game, and for a save with none.
 - `saves`, the IDs of the saves since the load, oldest first.
 - `next`, the ID that the next save takes, the same as `checkpoint`.
+- `folder`, the full path of the folder for the [memory snapshots](../../memory.md#snapshots). It is left out when the game gives no path for its saves.
 
 The list is in the UI script's Lua state, so each load starts it again.
+
+The game gives [the path of `Saves/Single`](../../../findings/lua/save-screens.md#the-folders-path), and the snapshots' folder is beside it. A game of the agent players mod gives the same path, so every kind of game shares the folder.
 
 ## Decisions
 
@@ -60,5 +63,6 @@ The list is in the UI script's Lua state, so each load starts it again.
 | One function returns every fact | They are small, and a reader that needs one takes it from the JSON, so each new fact needs no new call |
 | An ID starts with the time | The game's random numbers [can repeat after a load](../../../findings/lua/save-ids.md#what-an-id-can-be-made-from), so random numbers alone could give two saves one ID |
 | A line for each save, and a call for the list | The line comes as the save is done. A bridge that connects later has missed the lines, and the list can grow too long for one |
+| Core works out the snapshots' folder itself, though the agent players mod has a like function for its saves | That mod needs its own at the main menu, where core isn't loaded |
 | The gameplay script reads the ID too, though a UI state can | A UI state [reads the old value](../../../findings/game-api.md#game-properties-for-checkpoint-ids) right after a write |
 | The name comes from `GetNickName()`, not `GetPlayerName()` | In a single-player game, `GetPlayerName()` [gives the leader's name](../../../findings/tuner/player-names.md#in-a-single-player-game) even for a seat with a name of its own |

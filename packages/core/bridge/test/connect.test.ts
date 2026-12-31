@@ -1,8 +1,11 @@
 // Tests: docs/design/core/bridge/connect-and-load.md
 
 import { once } from "node:events";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { afterEach, beforeEach, describe, expect, type MockInstance, test, vi } from "vitest";
-import { onConnect } from "../src/connect.js";
+import { type ConnectOptions, onConnect } from "../src/connect.js";
 import type { GameClient } from "../src/game/client.js";
 import { Logger } from "../src/log.js";
 import { Tag } from "../src/tuner/framing.js";
@@ -14,9 +17,14 @@ describe("onConnect", () => {
 	let logged: MockInstance<typeof console.log>;
 	let warned: MockInstance<typeof console.warn>;
 	const logger = new Logger("debug");
-	const noRun = (): boolean => false;
+	let folder: string;
+	let snapshots: string;
+	let noRun: ConnectOptions;
 
 	beforeEach(async () => {
+		folder = fs.mkdtempSync(path.join(os.tmpdir(), "connect-"));
+		snapshots = path.join(folder, "Saves", "Memory");
+		noRun = { isRunOn: () => false, configFile: path.join(folder, "sentient-systems.yaml") };
 		({ game, client } = await startGame());
 		logged = vi.spyOn(console, "log").mockImplementation(() => {});
 		warned = vi.spyOn(console, "warn").mockImplementation(() => {});
@@ -24,6 +32,7 @@ describe("onConnect", () => {
 
 	afterEach(() => {
 		vi.restoreAllMocks();
+		fs.rmSync(folder, { recursive: true, force: true });
 	});
 
 	// The text of the only warning, without the time in front.
@@ -34,11 +43,11 @@ describe("onConnect", () => {
 	}
 
 	const READ_CHECKPOINTS = "SentientSystems_Stash(SentientSystems_GetCheckpoints())";
-	const NO_CHECKPOINT = "{\"saves\":[]}";
 
 	// Other Lua prints nothing.
-	function answer(lines: Record<string, string[]>, checkpoints = NO_CHECKPOINT): void {
-		const all: Record<string, string[]> = { [READ_CHECKPOINTS]: ["1"], "SentientSystems_PrintPiece(1)": [checkpoints], ...lines };
+	function answer(lines: Record<string, string[]>, checkpoints: object = { saves: [] }): void {
+		const json = JSON.stringify({ folder: snapshots, ...checkpoints });
+		const all: Record<string, string[]> = { [READ_CHECKPOINTS]: ["1"], "SentientSystems_PrintPiece(1)": [json], ...lines };
 
 		game.onCommand = (_stateIndex, lua) => ({ output: all[lua] ?? [] });
 	}
@@ -89,7 +98,7 @@ describe("onConnect", () => {
 			return answered(stateIndex, lua);
 		};
 
-		await onConnect(client, logger, () => isRunOn);
+		await onConnect(client, logger, { ...noRun, isRunOn: () => isRunOn });
 
 		expect(calls()).toEqual(["SentientSystems_GetVersion()", READ_CHECKPOINTS, "SentientSystems_SetSeatClaim(true)", "SentientSystems_Resync()"]);
 	});
@@ -101,17 +110,33 @@ describe("onConnect", () => {
 	])("logs the next checkpoint ID and those before it, in $name", async ({ json, before }) => {
 		const log = vi.spyOn(logger, "log");
 
-		answer({}, JSON.stringify(json));
+		answer({}, json);
 		await onConnect(client, logger, noRun);
 
 		expect(log.mock.calls).toEqual([["info", "checkpoint", "The game's next save takes checkpoint ID c", { id: "c", before }]]);
 	});
 
 	test("warns when the checkpoint IDs can't be read, and still resyncs", async () => {
-		answer({}, "{}");
+		answer({}, { saves: undefined });
 		await onConnect(client, logger, noRun);
 
 		expect(warning()).toMatch(/^Couldn't read the game's checkpoint IDs: The core mod's checkpoints JSON doesn't match the schema/);
+		expect(calls().at(-1)).toBe("SentientSystems_Resync()");
+	});
+
+	test("makes the folder for memory snapshots that the core mod names", async () => {
+		answer({});
+		await onConnect(client, logger, noRun);
+
+		expect(fs.readdirSync(snapshots)).toEqual([]);
+		expect(warned).not.toHaveBeenCalled();
+	});
+
+	test("warns when the game gives no path for its saves, and still resyncs", async () => {
+		answer({}, { saves: [], folder: undefined });
+		await onConnect(client, logger, noRun);
+
+		expect(warning()).toMatch(/^The game gave no path for its saves, so memory snapshots go to /);
 		expect(calls().at(-1)).toBe("SentientSystems_Resync()");
 	});
 
