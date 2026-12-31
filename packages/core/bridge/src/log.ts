@@ -66,6 +66,11 @@ export function logFilePath(configPath: string, time: Date): string {
 	return path.join(path.dirname(configPath), "logs", `${date}-${clock}.log`);
 }
 
+// Shares the log file's name, so a game's files pair up.
+export function fileBesideLog(logFile: string, ending: string): string {
+	return logFile.replace(/\.log$/, "") + ending;
+}
+
 type RecordListener = (record: LogRecord, place?: RecordPlace) => void;
 
 export class Logger {

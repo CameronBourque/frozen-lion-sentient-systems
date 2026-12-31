@@ -3,150 +3,150 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { afterEach, beforeEach, describe, expect, test } from "vitest";
-import { findUnsavedLogs } from "../src/log-cleanup.js";
-import { lines, logLine, metricsLine } from "./evaluation/game-lines.js";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { readLine } from "../src/events.js";
+import { Logger } from "../src/log.js";
+import { createLogCleanup, type LogCleanup } from "../src/log-cleanup.js";
+import { lines, logLine } from "./evaluation/game-lines.js";
 
-const LOADED = JSON.stringify({ time: new Date(0).toISOString(), level: "info", event: "load_ready", msg: "A game has loaded" });
 const TURN = logLine("turn_ended", { player: 0, turn: 1 });
+const UNSAVED = lines(logLine("checkpoint", { id: "a", before: [] }), TURN);
+const SAVED = lines(logLine("checkpoint", { id: "b", before: [] }), TURN, logLine("checkpoint", { id: "c", before: ["b"] }));
 
-let folder: string;
+describe("createLogCleanup", () => {
+	let folder: string;
+	let logger: Logger;
+	let cleanup: LogCleanup;
 
-beforeEach(() => {
-	folder = fs.mkdtempSync(path.join(os.tmpdir(), "log-cleanup-"));
-});
+	beforeEach(() => {
+		folder = fs.mkdtempSync(path.join(os.tmpdir(), "log-cleanup-"));
+		logger = new Logger("debug", "", { print: () => {} });
+		cleanup = createLogCleanup(logger);
+		write("saved.log", SAVED);
+		write("unsaved.log", UNSAVED);
+		logger.openFile(path.join(folder, "open.log"));
+	});
 
-afterEach(() => {
-	fs.rmSync(folder, { recursive: true, force: true, maxRetries: 3 });
-});
+	afterEach(() => {
+		vi.restoreAllMocks();
+		logger.closeFile();
+		fs.rmSync(folder, { recursive: true, force: true, maxRetries: 3 });
+	});
 
-function write(name: string, ...log: string[]): void {
-	fs.writeFileSync(path.join(folder, `${name}.log`), lines(...log));
-}
-
-function checkpoint(id: string, ...before: string[]): string {
-	return logLine("checkpoint", { id, before });
-}
-
-function unsaved(): string[] {
-	const found = findUnsavedLogs(folder);
-
-	if (!found.ok) {
-		throw new Error(found.error);
+	function write(name: string, text = ""): void {
+		fs.writeFileSync(path.join(folder, name), text);
 	}
 
-	return found.files.map((file) => path.basename(file, ".log"));
-}
+	function read(line: string): void {
+		readLine(`[SENTIENTSYSTEMS] ${line}`, logger, { onEvent: cleanup.onEvent });
+	}
 
-describe("a log with checkpoint IDs of its own", () => {
-	test("is unsaved when no save or win used them", () => {
-		write("1", LOADED, checkpoint("a"), TURN);
+	function startGame(): void {
+		read("LOAD_READY new");
+		read("GAME_READY 1");
+		cleanup.onConnect();
+	}
 
-		expect(unsaved()).toEqual(["1"]);
+	function records(): Record<string, unknown>[] {
+		return fs.readFileSync(path.join(folder, "open.log"), "utf8").trim().split("\n").map((line) => JSON.parse(line) as Record<string, unknown>);
+	}
+
+	test("deletes nothing before the connect after the load, so no line is lost", () => {
+		read("LOAD_READY new");
+		read("GAME_READY 1");
+
+		expect(fs.existsSync(path.join(folder, "unsaved.log"))).toBe(true);
 	});
 
-	test("stays when a save used one, with unsaved turns after it", () => {
-		write("1", LOADED, checkpoint("a"), TURN, checkpoint("b", "a"), TURN);
+	test("deletes only once for each new game", () => {
+		startGame();
+		write("unsaved.log", UNSAVED);
+		cleanup.onConnect();
 
-		expect(unsaved()).toEqual([]);
+		expect(fs.existsSync(path.join(folder, "unsaved.log"))).toBe(true);
 	});
 
-	test("stays when a save used one before any turn ended", () => {
-		write("1", LOADED, checkpoint("a"), checkpoint("b", "a"));
+	test("deletes nothing when a save loads before the connect", () => {
+		read("LOAD_READY new");
+		read("LOAD_READY saved");
+		cleanup.onConnect();
 
-		expect(unsaved()).toEqual([]);
+		expect(fs.existsSync(path.join(folder, "unsaved.log"))).toBe(true);
 	});
 
-	test("stays when the save is in the next file, after a restart of the bridge", () => {
-		write("1", LOADED, checkpoint("a"), TURN);
-		write("2", LOADED, checkpoint("a"), checkpoint("b", "a"));
+	test("deletes nothing on a connect with no load, as in the middle of a game", () => {
+		cleanup.onConnect();
 
-		expect(unsaved()).toEqual([]);
+		expect(fs.existsSync(path.join(folder, "unsaved.log"))).toBe(true);
 	});
 
-	test("is unsaved after a load, though it names the loaded save", () => {
-		write("1", LOADED, checkpoint("a"), TURN, checkpoint("b", "a"));
-		write("2", LOADED, checkpoint("c", "a"), TURN);
+	test("deletes the logs of unsaved play when a new game starts, and says how many", () => {
+		write("menu.log", lines(JSON.stringify({ level: "info", event: "started" })));
+		startGame();
 
-		expect(unsaved()).toEqual(["2"]);
+		expect(fs.readdirSync(folder).sort()).toEqual(["open.log", "saved.log"]);
+		expect(records()).toEqual([
+			expect.objectContaining({ event: "load_ready" }),
+			expect.objectContaining({ event: "game_ready" }),
+			expect.objectContaining({ level: "info", event: "logs_deleted", msg: "Deleted 2 log files with no play that a save or a win kept", files: 2 }),
+		]);
 	});
 
-	test("is unsaved when it ends with the next game's first autosave", () => {
-		write("1", LOADED, checkpoint("a"), TURN, checkpoint("next2", "next1"));
+	test("deletes a log's metrics and replay files, and keeps its reports", () => {
+		["unsaved", "saved"].forEach((name) => ["metrics.jsonl", "replay.json", "evaluation.json", "evaluation.md"].forEach((ending) => write(`${name}.${ending}`)));
+		startGame();
 
-		expect(unsaved()).toEqual(["1"]);
-	});
-});
-
-describe("a log that shows a save made while the bridge was off", () => {
-	test("stays with the saved play, so the next cleanup keeps both", () => {
-		write("1", LOADED, checkpoint("a"), TURN);
-		write("2", LOADED, checkpoint("b", "a"), TURN);
-
-		expect(unsaved()).toEqual([]);
+		expect(fs.readdirSync(folder).filter((name) => name.startsWith("unsaved"))).toEqual(["unsaved.evaluation.json", "unsaved.evaluation.md"]);
+		expect(fs.readdirSync(folder).filter((name) => name.startsWith("saved"))).toHaveLength(5);
+		expect(records().at(-1)).toMatchObject({ msg: "Deleted 1 log file with no play that a save or a win kept" });
 	});
 
-	test("is unsaved when an earlier log shows the same save", () => {
-		write("1", LOADED, checkpoint("a"), TURN);
-		write("2", LOADED, checkpoint("b", "a"), TURN);
-		write("3", LOADED, checkpoint("c", "a"), TURN);
+	test.each(["LOAD_READY saved", "LOAD_READY", "GAME_READY 1", "GAME_EXIT 3"])("deletes nothing after %s", (line) => {
+		read(line);
+		cleanup.onConnect();
 
-		expect(unsaved()).toEqual(["3"]);
-	});
-});
-
-describe("a log with no checkpoint ID", () => {
-	test("is unsaved with no play in it, as the main menu's is", () => {
-		write("1", LOADED);
-		write("2", LOADED, logLine("metrics_failed", { reason: "no game" }));
-
-		expect(unsaved()).toEqual(["1", "2"]);
+		expect(fs.existsSync(path.join(folder, "unsaved.log"))).toBe(true);
 	});
 
-	test.each([
-		{ name: "a finished turn", record: TURN },
-		{ name: "an action", record: logLine("action", { tool: "end_turn", player: 0, reason: "Done", args: {}, ok: true }) },
-		{ name: "a model call", record: logLine("model_call", { provider: "anthropic", id: "claude-x", inputTokens: 1, cacheReadTokens: 0, cacheWriteTokens: 0, outputTokens: 1 }) },
-	])("stays with $name in it", ({ record }) => {
-		write("1", LOADED, record);
+	test("deletes nothing when the bridge has no log file open", () => {
+		logger.closeFile();
+		startGame();
 
-		expect(unsaved()).toEqual([]);
+		expect(fs.existsSync(path.join(folder, "unsaved.log"))).toBe(true);
 	});
 
-	test("stays with a metrics file beside it", () => {
-		write("1", LOADED);
-		fs.writeFileSync(path.join(folder, "1.metrics.jsonl"), lines(metricsLine(1, 0, 5)));
+	test("logs nothing when it has nothing to delete", () => {
+		fs.rmSync(path.join(folder, "unsaved.log"));
+		startGame();
 
-		expect(unsaved()).toEqual([]);
-	});
-});
-
-describe("a log that may not show a save", () => {
-	test("stays when its level was too quiet for one", () => {
-		write("1", JSON.stringify({ time: new Date(0).toISOString(), level: "warn", event: "option_off", msg: "It holds \"level\":\"info\" as text" }));
-		write("2");
-
-		expect(unsaved()).toEqual([]);
+		expect(records().map(({ event }) => event)).toEqual(["load_ready", "game_ready"]);
 	});
 
-	test("stays with a line that can't be read", () => {
-		write("1", LOADED, checkpoint("a"), TURN, "{\"event\":\"check");
+	test("warns and deletes nothing when a log can't be read", () => {
+		fs.mkdirSync(path.join(folder, "folder.log"));
+		startGame();
 
-		expect(unsaved()).toEqual([]);
+		expect(fs.existsSync(path.join(folder, "unsaved.log"))).toBe(true);
+		expect(records().at(-1)).toMatchObject({ level: "warn", event: "log_cleanup_failed", msg: expect.stringMatching(/^Deleted no logs: Can't tell/) as unknown });
 	});
-});
 
-test("names only log files", () => {
-	write("1", LOADED);
-	fs.writeFileSync(path.join(folder, "1.evaluation.json"), "{}");
-	fs.writeFileSync(path.join(folder, "1.replay.json"), "{}");
+	test("warns about a log that can't be deleted, and deletes the others", () => {
+		const remove = fs.rmSync;
 
-	expect(unsaved()).toEqual(["1"]);
-});
+		write("locked.log", lines(logLine("checkpoint", { id: "d", before: [] }), TURN));
+		vi.spyOn(fs, "rmSync").mockImplementation((file, options) => {
+			if (String(file).endsWith("locked.log")) {
+				throw new Error("EBUSY");
+			}
 
-test("names no file when one can't be read, since it may show a save", () => {
-	write("1", LOADED, checkpoint("a"), TURN);
-	fs.mkdirSync(path.join(folder, "2.log"));
+			remove(file, options);
+		});
+		startGame();
 
-	expect(findUnsavedLogs(folder)).toEqual({ ok: false, error: expect.stringContaining(`Can't tell which logs in ${folder} hold unsaved play: `) as unknown });
+		expect(fs.readdirSync(folder).sort()).toEqual(["locked.log", "open.log", "saved.log"]);
+		expect(records().slice(2)).toEqual([
+			expect.objectContaining({ level: "warn", event: "log_cleanup_failed", reason: "EBUSY" }),
+			expect.objectContaining({ event: "logs_deleted", files: 1 }),
+		]);
+	});
 });

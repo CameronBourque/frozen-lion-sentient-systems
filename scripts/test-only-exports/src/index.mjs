@@ -9,8 +9,6 @@ const SRC = "packages/core/bridge/src";
 const ALLOWED = {
 	// The agent loop will call these.
 	[`${SRC}/agents/prompt.ts`]: ["*"],
-	// The log cleanup on a new game will call it.
-	[`${SRC}/log-cleanup.ts`]: ["findUnsavedLogs"],
 	// askMenu needs a terminal, so its tests call the parts that don't.
 	[`${SRC}/model/menu.ts`]: ["*"],
 };

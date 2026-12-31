@@ -4,7 +4,7 @@ import fs from "node:fs";
 import { z } from "zod";
 import type { GameClient } from "../game/client.js";
 import { readGame } from "../game/game.js";
-import type { Logger } from "../log.js";
+import { fileBesideLog, type Logger } from "../log.js";
 import { logEvent } from "../log-events.js";
 import { METRICS, type Metrics, PLAYER_METRICS, readMetrics } from "./metrics.js";
 
@@ -40,9 +40,8 @@ export interface MetricsWrite {
 	ending?: GameEnding;
 }
 
-// Shares the log file's name, so a game's two files pair up.
 export function metricsFilePath(logFile: string): string {
-	return logFile.replace(/\.log$/, "") + ".metrics.jsonl";
+	return fileBesideLog(logFile, ".metrics.jsonl");
 }
 
 function metricsLines({ turn, point, time, ending }: MetricsWrite, metrics: Metrics): string {

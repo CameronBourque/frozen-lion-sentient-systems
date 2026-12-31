@@ -44,7 +44,7 @@ The console prints the local time and `msg`, with `warning: ` or `error: ` in fr
 
   A config file that fails to load has no folder for logs, so its error goes to the console only. Each write is synchronous. If the folder or the file can't be written, the logger warns once and logs to the console only.
 
-  Which files hold only play that no save or win kept is in [log-cleanup.md](log-cleanup.md).
+  When a new game starts, the bridge deletes the files of play that no save or win kept, as [log-cleanup.md](log-cleanup.md) says.
 
 ## Notes
 

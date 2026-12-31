@@ -22,6 +22,7 @@ None open.
 - **The click.** `Events.LoadScreenClose` fires first. Its print reached the bridge 14 to 27 ms before the socket reset. The bridge reconnected 0.6 s after the reset, and its first command answered 0.1 s after that.
 
   FireTuner reconnects too, and goes back to `Main State`. `Lua.log` has the two events in this order in every load. Confirmed, two loads, 2026-10-23.
+- **The reset drops lines that the client hasn't read.** In two restarts with auto-start on, the bridge was busy for 0.1 to 0.2 s from `LOAD_READY`, and `GAME_READY` never reached it. In two more restarts, it wasn't busy then, and the line came. Confirmed, 2026-12-31.
 - **Auto-click.** `OnLoadGameViewStateDone` in `<game>\Base\Assets\UI\FrontEnd\LoadScreen.lua` clicks the button for the player in a resync load, in any multiplayer game, hotseat included, in World Builder, and when `Automation.IsAutoStartEnabled()` is true.
 
   Then both events fire one after the other. From game files, 2026-10-23. A launch from the main menu turns on that flag, as [front-end/auto-start.md](front-end/auto-start.md) describes.
@@ -120,4 +121,4 @@ The main menu's 32 states are `Main State`, `DebugHotloadCache`, `Options`, `Cre
 
 The rest are `HostGame`, `ConfirmKick`, `EditHotseatPlayer`, `StagingRoom`, `FrontEndPopup`, `CivRoyaleIntro`, `PiratesIntro`, `CrossPlayLogin`, `MainMenu`, `StateTransition`, `JoiningRoom`, `UserSetupWarning`, `SwitchLayoutPopup`, `Test`, `FrontEnd`, and `InvitePopup`.
 
-Date checked: running game on Windows on 2026-10-19, 2026-10-21, and 2026-10-23, and `LoadScreen.lua` in the game files on 2026-10-23.
+Date checked: running game on Windows on 2026-10-19, 2026-10-21, 2026-10-23, and 2026-12-31, and `LoadScreen.lua` in the game files on 2026-10-23.
