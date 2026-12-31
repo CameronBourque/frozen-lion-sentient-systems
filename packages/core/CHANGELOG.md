@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.104.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.103.2...core-v0.104.0) (2026-12-31)
+
+
+### Features
+
+* **core:** give each save its own checkpoint ID ([1f2afee](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/1f2afee78294c8435ca9e84df68d828fac97c4a8))
+* **core:** keep a checkpoint ID in the game ([1f2afee](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/1f2afee78294c8435ca9e84df68d828fac97c4a8))
+* **core:** log each save's checkpoint ID ([1f2afee](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/1f2afee78294c8435ca9e84df68d828fac97c4a8))
+
 ## [0.103.2](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.103.1...core-v0.103.2) (2026-12-31)
 
 
