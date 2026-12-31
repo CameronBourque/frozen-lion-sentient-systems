@@ -64,12 +64,15 @@ function SentientSystems_GetEmergencyChoices(player)
 
 	local hostile = GameInfo.Emergencies_XP2[entry.EmergencyType].Hostile == true
 	local ongoing = entry.TurnsLeft >= 0
+	local target, targetUnmet = SentientSystems_GetShownPlayer(playerID, entry.TargetID)
 	local members = {}
 	local buffs = ongoing and Lines(entry.BuffsText) or {}
 
 	for _, memberID in ipairs(entry.MemberIDs) do
 		if memberID ~= -1 then
-			members[#members + 1] = memberID
+			local member, unmet = SentientSystems_GetShownPlayer(playerID, memberID)
+
+			members[#members + 1] = { player = member, unmet = unmet }
 		end
 	end
 
@@ -89,7 +92,8 @@ function SentientSystems_GetEmergencyChoices(player)
 			name = Locale.Lookup(entry.NameText),
 			description = SentientSystems_CleanText(entry.ShortDescriptionText),
 			goal = SentientSystems_CleanText(entry.GoalDescription),
-			target = entry.TargetID,
+			target = target,
+			targetUnmet = targetUnmet,
 			targetCity = entry.TargetCityName ~= "" and Locale.Lookup(entry.TargetCityName) or nil,
 			hostile = hostile,
 			turnsLeft = entry.TurnsLeft,

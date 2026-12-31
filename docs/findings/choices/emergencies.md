@@ -33,6 +33,11 @@ The calls the emergency choice uses, as the emergency popup shows them. The othe
   It also has `MemberIDs`, `ScoresTables`, `MemberTiers`, and `GoalsTable` and `TargetGoalsTable`, each a list of `Name` and `Completed`. The rest are `ScoreSourcesTable`, `BuffsText`, `ExtraBuffs`, `MemberRewardsTextFirst`, `Top`, `Bottom`, and `Extra`, `TargetRewardsText`, and `ExtraRewards`.
 
   Confirmed in files.
+- **Unmet players.** The popup's title names the target through `GetVisiblePlayerName`, which gives **Unmet Player** for one the local player hasn't met. A member they haven't met has the icon `ICON_LEADER_DEFAULT`.
+
+  The target's own icon has no such check, so it shows the leader. The choice follows the title. `TargetCityName` shows for any target.
+
+  A competition, such as the World Games, has a `TargetID` below 0, and the popup then shows the emergency's name and icon. Confirmed in files on 2026-12-30.
 - **Buttons.** `ShowEmergency`, lines 70 to 165, shows **Join** and **Reject** when the emergency hasn't begun, `HasBegun` false, and **OK** otherwise.
 
   **Join** sends `PlayerOperations.ACCEPT_EMERGENCY` and **Reject** sends `REJECT_EMERGENCY`, each with `PARAM_OTHER_PLAYER` set to the target and `PARAM_EMERGENCY_TYPE` to the type's index. **OK** also sends `ACCEPT_EMERGENCY`, to mark it seen. Confirmed in files.
@@ -92,4 +97,4 @@ A single-player game with Gathering Storm, in `SentientSystemsCore_UI`:
 
   The choice's code, with its gate bypassed, built `type`, `name`, `description`, `goal`, `goals`, `hostile`, `members`, `options` `acknowledge`, `rewards`, `scoring`, `target`, `targetCity`, `turnsLeft`, and `buffs`, the same texts as the popup.
 
-Date checked: game files on 2026-10-28. Running game on Windows on 2026-10-28.
+Date checked: game files on 2026-10-28 and 2026-12-30. Running game on Windows on 2026-10-28.
