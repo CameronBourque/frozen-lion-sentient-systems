@@ -19,7 +19,7 @@ What the bridge does with the core mod's lines, on each connect, and on each loa
   The same read gives the folder for the [memory snapshots](../../memory.md#snapshots). `src/memory/snapshots.ts` makes it, and checks that the bridge can write there.
 
   When the read fails, the bridge warns and goes on with the resync.
-- **Snapshot on a save.** On the [save line](../mod/lines/README.md#save-line), the bridge copies the agents' memory as [memory.md](../../memory.md#snapshots) says, before it reads another line. A copy that fails logs a `snapshot_failed` warning, and the game goes on.
+- **Snapshot on a save.** On the [save line](../mod/lines/README.md#save-line), `takeSnapshot` in `src/memory/agent-memory.ts` copies the agents' memory as [memory.md](../../memory.md#snapshots) says, before the bridge reads another line. A copy that fails logs a `snapshot_failed` warning, and the game goes on.
 - **Load reset.** `src/game-load.ts` handles the [load signal](../mod/lines/load-and-end.md#load-signal). On `LOAD_READY` and the [exit line](../mod/lines/load-and-end.md#exit-line), the bridge starts a new log file, as [logs.md](logs.md) describes. On `GAME_READY` and the exit line, it drops the client's state list with `forgetStates()`, so the next command lists the states again.
 
   On `LOAD_READY`, it also empties the bridge window's [feed](../bridge-window/page/feed/README.md), so the feed starts where the game's log file does.

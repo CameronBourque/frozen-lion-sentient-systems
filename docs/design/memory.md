@@ -16,7 +16,7 @@ Each agent's files are private. No agent can read another agent's memory.
 
 ## Files on disk
 
-`src/memory/store.ts` in the bridge reads and writes the files in `memory/player-<ID>/`, next to the config file. The caller passes the folder.
+`src/memory/store.ts` in the bridge reads and writes the files in `memory/player-<ID>/`, next to the config file. Each call takes the agent's folder, which the [owner](#restore) in `src/memory/agent-memory.ts` gives.
 
 | File | Format | Tools |
 | --- | --- | --- |
@@ -30,7 +30,7 @@ Beside those folders, `memory/checkpoint.json` holds the [ID of the next save](#
 
 A missing file reads as empty. A file with no front matter, a line that doesn't parse, or another schema version moves to `<name>.unreadable-<time>` with a warning, and reads as empty. A later write then can't replace it.
 
-The [MCP server](core/mcp-server/tools.md) gets the folder from its context's `memory` function, and the [prompt](agents/prompt.md#public-calls) shows the files' contents each turn.
+The [MCP server](core/mcp-server/tools.md) writes the files through its context's `memory`, and the [prompt](agents/prompt.md#public-calls) shows the files' contents each turn.
 
 ## Stale memory
 
@@ -63,7 +63,7 @@ The save holds only two UUIDs, short strings, each in a [property of the game](.
 
 ### Restore
 
-One part of the bridge owns the memory that the agents play with, and the ID it is for. The turns and the memory tools reach the files only through it, so an outside MCP client follows the same rules as an agent.
+One part of the bridge owns the memory that the agents play with, and the ID it is for. The turns and the memory tools reach the files only through its `use` call, so an outside MCP client follows the same rules as an agent.
 
 When the bridge connects, and when a game loads, the owner compares the memory's ID with the game's. It works in this order:
 

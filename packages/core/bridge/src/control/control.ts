@@ -5,7 +5,7 @@ import type { GameClient } from "../game/client.js";
 import type { Knowledge } from "../knowledge.js";
 import type { StartResult } from "../load-config.js";
 import type { Logger } from "../log.js";
-import type { MemorySource } from "../mcp/context.js";
+import type { MemorySource } from "../memory/agent-memory.js";
 import { currentPlayer } from "../mcp/player.js";
 import type { FactsResult } from "../model/model-facts.js";
 import type { ProviderDef } from "../model/providers/provider.js";

@@ -10,7 +10,7 @@ import type { CoreEvent } from "../events.js";
 import type { GameClient } from "../game/client.js";
 import type { Knowledge } from "../knowledge.js";
 import type { Logger } from "../log.js";
-import type { MemorySource } from "../mcp/context.js";
+import type { MemorySource } from "../memory/agent-memory.js";
 import type { SessionLimits } from "./limits.js";
 import type { McpServer } from "./mcp-server.js";
 import type { AppliedSetup } from "./setup.js";

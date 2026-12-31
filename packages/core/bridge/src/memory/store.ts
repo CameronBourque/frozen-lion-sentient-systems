@@ -47,7 +47,6 @@ type ReadResult<T> =
 const FRONT_MATTER = /^---\r?\n(?<yaml>[\s\S]*?)\r?\n---(?:\r?\n|$)/;
 const ENTRY_HEADINGS = /^## Turn (?<turn>\d+)[ \t]*$/gm;
 
-// Callers pass the folder, so phase 4 can point them at a snapshot.
 export function memoryFolder(configFile: string, playerID: number): string {
 	return path.join(memoryRoot(configFile), `player-${playerID}`);
 }

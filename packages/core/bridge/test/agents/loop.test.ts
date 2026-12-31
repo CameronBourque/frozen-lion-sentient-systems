@@ -740,14 +740,14 @@ test("the first turn moves memory from another game aside, and later turns read 
 	const warn = vi.spyOn(logger, "warn");
 	const player = await agent(true);
 
-	addJournalEntry(player.memoryFolder, { turn: 40, text: "From another game." });
+	addJournalEntry(folder, { turn: 40, text: "From another game." });
 	await playTurn(player, context(scripted([reply([endTurn("call-1", true)])])));
 
 	expect(player.first).toBe(false);
 	expect(warn).toHaveBeenCalledWith("memory_warning", expect.stringContaining("another game"), { player: 3 });
-	expect(fs.existsSync(player.memoryFolder)).toBe(false);
+	expect(fs.existsSync(folder)).toBe(false);
 
-	addJournalEntry(player.memoryFolder, { turn: 40, text: "Kept." });
+	addJournalEntry(folder, { turn: 40, text: "Kept." });
 	nextTurn();
 
 	const model = scripted([reply([endTurn("call-1", true)])]);
@@ -755,7 +755,7 @@ test("the first turn moves memory from another game aside, and later turns read 
 	await playTurn(player, context(model));
 
 	expect(JSON.stringify(model.doStreamCalls[0].prompt)).toContain("Kept.");
-	expect(fs.existsSync(player.memoryFolder)).toBe(true);
+	expect(fs.existsSync(folder)).toBe(true);
 });
 
 test("each model call's log record names the agent's player", async () => {

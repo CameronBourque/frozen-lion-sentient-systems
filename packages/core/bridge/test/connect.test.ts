@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, type MockInstance, test, vi } 
 import { type ConnectOptions, onConnect } from "../src/connect.js";
 import type { GameClient } from "../src/game/client.js";
 import { Logger } from "../src/log.js";
-import { createSnapshots } from "../src/memory/snapshots.js";
+import { createAgentMemory } from "../src/memory/agent-memory.js";
 import { Tag } from "../src/tuner/framing.js";
 import { type FakeGame, startGame } from "./tuner/fake-game.js";
 
@@ -26,7 +26,7 @@ describe("onConnect", () => {
 		folder = fs.mkdtempSync(path.join(os.tmpdir(), "connect-"));
 		snapshotFolder = path.join(folder, "Saves", "Memory");
 		({ game, client } = await startGame());
-		noRun = { isRunOn: () => false, snapshots: createSnapshots(client, logger, path.join(folder, "sentient-systems.yaml")) };
+		noRun = { isRunOn: () => false, memory: createAgentMemory(client, logger, path.join(folder, "sentient-systems.yaml")) };
 		logged = vi.spyOn(console, "log").mockImplementation(() => {});
 		warned = vi.spyOn(console, "warn").mockImplementation(() => {});
 	});

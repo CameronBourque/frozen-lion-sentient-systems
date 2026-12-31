@@ -8,7 +8,7 @@ import type { GameClient } from "../game/client.js";
 import type { Logger } from "../log.js";
 import { type LogEventFields, logEvent } from "../log-events.js";
 import type { ToolContext } from "../mcp/context.js";
-import { readMemory, startMemory } from "../memory/store.js";
+import { type Memory, readMemory, startMemory } from "../memory/store.js";
 import { writeMetrics } from "../metrics/metrics-file.js";
 import type { ToolDefinition } from "../model/client.js";
 import { sectionSizes } from "../state/sizes.js";
@@ -31,7 +31,6 @@ export interface Agent {
 	system: string;
 	tools: Client;
 	definitions: ToolDefinition[];
-	memoryFolder: string;
 	toolContext: ToolContext;
 	first: boolean;
 	endedTurn?: TurnStart;
@@ -125,12 +124,8 @@ export async function playTurn(agent: Agent, context: LoopContext, { again = 0, 
 		await writeMetrics(client, logger, { turn, point: "start", time: now() });
 	}
 
-	const read = agent.first ? startMemory(agent.memoryFolder, turn, now()) : readMemory(agent.memoryFolder, now());
-
-	agent.first = false;
-	read.warnings.forEach((warning) => logger.warn("memory_warning", warning, { player: agent.playerID }));
-
-	const message = turnMessage({ state: state.value, memory: read.memory, journalEntries: context.journalEntries, again: isAgain });
+	const memory = await readAgentMemory(agent, context, turn);
+	const message = turnMessage({ state: state.value, memory, journalEntries: context.journalEntries, again: isAgain });
 
 	logStateSize(logger, agent.playerID, state.value, message, isAgain ? { again: true } : {});
 
@@ -143,6 +138,15 @@ export async function playTurn(agent: Agent, context: LoopContext, { again = 0, 
 	}
 
 	return result;
+}
+
+async function readAgentMemory(agent: Agent, { logger, now }: LoopContext, turn: number): Promise<Memory> {
+	const { memory, warnings } = await agent.toolContext.memory.use(agent.playerID, (folder) => (agent.first ? startMemory(folder, turn, now()) : readMemory(folder, now())));
+
+	agent.first = false;
+	warnings.forEach((warning) => logger.warn("memory_warning", warning, { player: agent.playerID }));
+
+	return memory;
 }
 
 type TurnKind = Pick<LogEventFields<"state_size">, "again" | "answer">;
@@ -164,7 +168,7 @@ function isWaiting(state: State): boolean {
 
 // Answer turns: docs/design/agents/turn-loop/answer-turns.md
 export async function answerSessions(agent: Agent, context: LoopContext, { signal }: TurnOptions = {}): Promise<TurnResult> {
-	const { client, logger, now } = context;
+	const { client, logger } = context;
 	const player = agent.playerID;
 	const state = await readState(client, player);
 
@@ -187,10 +191,7 @@ export async function answerSessions(agent: Agent, context: LoopContext, { signa
 	}
 
 	// After a restart between turns, this is the agent's first call.
-	const read = agent.first ? startMemory(agent.memoryFolder, state.value.turn, now()) : readMemory(agent.memoryFolder, now());
-
-	agent.first = false;
-	read.warnings.forEach((warning) => logger.warn("memory_warning", warning, { player }));
+	const memory = await readAgentMemory(agent, context, state.value.turn);
 
 	// A failed read keeps the turn going, so the agent can answer again.
 	const answered = async (): Promise<boolean> => {
@@ -199,7 +200,7 @@ export async function answerSessions(agent: Agent, context: LoopContext, { signa
 		return after.ok && !isWaiting(after.value);
 	};
 
-	const message = turnMessage({ state: state.value, memory: read.memory, journalEntries: context.journalEntries, again: false, answer: true });
+	const message = turnMessage({ state: state.value, memory, journalEntries: context.journalEntries, again: false, answer: true });
 
 	logStateSize(logger, player, state.value, message, { answer: true });
 

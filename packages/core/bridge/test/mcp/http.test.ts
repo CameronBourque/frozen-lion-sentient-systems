@@ -9,10 +9,11 @@ import { Logger } from "../../src/log.js";
 import { type McpHttp, type McpHttpResult, startMcpHttp } from "../../src/mcp/http.js";
 import { SERVER_NAME } from "../../src/mcp/server.js";
 import type { ToolContext } from "../../src/mcp/context.js";
+import { memoryAt } from "../memory/memory-at.js";
 
 const logger = new Logger("debug");
 // No test here calls a tool, so the context needs no game.
-const context: ToolContext = { client: {} as GameClient, player: () => Promise.resolve({ ok: false, error: "No game" }), memory: () => "", logger };
+const context: ToolContext = { client: {} as GameClient, player: () => Promise.resolve({ ok: false, error: "No game" }), memory: memoryAt(() => ""), logger };
 
 beforeEach(() => {
 	vi.spyOn(console, "log").mockImplementation(() => {});

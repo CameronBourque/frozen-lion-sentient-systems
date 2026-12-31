@@ -46,19 +46,19 @@ export function registerMemoryTools(server: McpServer, context: ToolContext): vo
 	server.registerTool("update_plan", {
 		description: UPDATE_PLAN,
 		inputSchema: z.object({ plan: z.string().min(1).max(PLAN_MAX_LENGTH).describe("Your whole plan.") }),
-	}, ({ plan }) => forPlayer(client, player, ({ playerID, name }) => {
-		const written = tryWrite(() => writePlan(memory(playerID), plan), "plan");
+	}, ({ plan }) => forPlayer(client, player, async ({ playerID, name }) => {
+		const written = await tryWrite(memory.use(playerID, (folder) => writePlan(folder, plan)), "plan");
 
 		logEvent(logger, "plan", `update_plan: ${plan}`, { tool: "update_plan", player: playerID, playerName: name, plan, ...outcomeOf(written) });
 
-		return Promise.resolve(replyTo(written, () => "Saved your plan."));
+		return replyTo(written, () => "Saved your plan.");
 	}));
 
 	server.registerTool("add_journal_entry", {
 		description: ADD_JOURNAL_ENTRY,
 		inputSchema: z.object({ entry: z.string().min(1).max(ENTRY_MAX_LENGTH).describe("The entry's text.") }),
-	}, ({ entry }) => forPlayer(client, player, ({ playerID, name }) => withTurn(client, (turn) => {
-		const written = tryWrite(() => addJournalEntry(memory(playerID), { turn, text: entry }), "journal");
+	}, ({ entry }) => forPlayer(client, player, ({ playerID, name }) => withTurn(client, async (turn) => {
+		const written = await tryWrite(memory.use(playerID, (folder) => addJournalEntry(folder, { turn, text: entry })), "journal");
 
 		logEvent(logger, "journal", `add_journal_entry: ${entry}`, { tool: "add_journal_entry", player: playerID, playerName: name, turn, entry, ...outcomeOf(written) });
 
@@ -71,9 +71,8 @@ export function registerMemoryTools(server: McpServer, context: ToolContext): vo
 			decision: DECISION_TEXT.describe("What you decided, in one sentence."),
 			reason: DECISION_TEXT.describe("Why, in one sentence."),
 		}),
-	}, ({ decision, reason }) => forPlayer(client, player, ({ playerID, name }) => withTurn(client, (turn) => {
-		const folder = memory(playerID);
-		const written = tryWrite(() => addDecision(folder, decisionsFor(folder, playerID, logger), { turn, decision, reason }), "decision");
+	}, ({ decision, reason }) => forPlayer(client, player, ({ playerID, name }) => withTurn(client, async (turn) => {
+		const written = await tryWrite(memory.use(playerID, (folder) => addDecision(folder, decisionsFor(folder, playerID, logger), { turn, decision, reason })), "decision");
 
 		logEvent(logger, "decision", `record_decision: ${decision}`, { tool: "record_decision", player: playerID, playerName: name, turn, decision, reason, ...(written.ok ? { id: written.value } : {}), ...outcomeOf(written) });
 
@@ -86,17 +85,17 @@ export function registerMemoryTools(server: McpServer, context: ToolContext): vo
 			id: z.int().min(1).describe("The decision's id."),
 			result: DECISION_TEXT.describe("What happened, and whether the decision worked."),
 		}),
-	}, ({ id, result }) => forPlayer(client, player, ({ playerID, name }) => {
-		const folder = memory(playerID);
-		const written = foundOrFailure(tryWrite(() => setDecisionResult(folder, decisionsFor(folder, playerID, logger), id, result), "result"), `No decision has the id ${id}.`);
+	}, ({ id, result }) => forPlayer(client, player, async ({ playerID, name }) => {
+		const write = memory.use(playerID, (folder) => setDecisionResult(folder, decisionsFor(folder, playerID, logger), id, result));
+		const written = foundOrFailure(await tryWrite(write, "result"), `No decision has the id ${id}.`);
 
 		logEvent(logger, "decision_result", `record_result: ${result}`, { tool: "record_result", player: playerID, playerName: name, id, result, ...outcomeOf(written) });
 
-		return Promise.resolve(replyTo(written, () => `Recorded the result of decision ${id}.`));
+		return replyTo(written, () => `Recorded the result of decision ${id}.`);
 	}));
 }
 
-async function withTurn(client: GameClient, run: (turn: number) => CallToolResult): Promise<CallToolResult> {
+async function withTurn(client: GameClient, run: (turn: number) => Promise<CallToolResult>): Promise<CallToolResult> {
 	const game = await readGame(client);
 
 	return game.ok ? run(game.value.turn) : errorResult(game.error);
@@ -114,9 +113,9 @@ function decisionsFor(folder: string, player: number, logger: Logger): DecisionR
 }
 
 // A file the bridge can't write fails the tool, not the bridge.
-function tryWrite<T>(write: () => T, what: string): Written<T> {
+async function tryWrite<T>(write: Promise<T>, what: string): Promise<Written<T>> {
 	try {
-		return { ok: true, value: write() };
+		return { ok: true, value: await write };
 	} catch (error) {
 		return { ok: false, failure: `Couldn't save your ${what}: ${(error as Error).message}` };
 	}

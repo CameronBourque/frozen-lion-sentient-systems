@@ -22,6 +22,7 @@ import { playerMetrics } from "../metrics/player-metrics.js";
 import { type StreamResult, reply, replying, scripted, waitingForAbort } from "../model/mock-model.js";
 import { MINIMAL_STATE } from "../state/minimal-state.js";
 import { type FakeGame, startGame } from "../tuner/fake-game.js";
+import { memoryAt } from "../memory/memory-at.js";
 
 const TURN_3: CoreEvent = { type: "turn", playerId: 3, turn: 1, again: 0 };
 
@@ -61,7 +62,7 @@ function context(model: MockLanguageModelV4, memory = (playerID: number) => path
 		pause: runPause(),
 		now: () => new Date("2026-11-26T12:00:00Z"),
 		knowledge: new Map(),
-		memory,
+		memory: memoryAt(memory),
 	};
 }
 

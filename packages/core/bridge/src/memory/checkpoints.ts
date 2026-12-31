@@ -4,7 +4,7 @@ import { z } from "zod";
 import type { GameClient } from "../game/client.js";
 import type { Logger } from "../log.js";
 import { logEvent } from "../log-events.js";
-import type { Snapshots } from "./snapshots.js";
+import type { AgentMemory } from "./agent-memory.js";
 
 export const CHECKPOINTS = z.object({
 	loaded: z.string().optional().describe("The ID of the save that was loaded. Left out in a new game, and for a save with none."),
@@ -15,7 +15,7 @@ export const CHECKPOINTS = z.object({
 });
 
 // A load resets the socket, so each connect may follow one.
-export async function readCheckpoints(client: GameClient, logger: Logger, snapshots: Snapshots): Promise<void> {
+export async function readCheckpoints(client: GameClient, logger: Logger, memory: AgentMemory): Promise<void> {
 	const read = await client.call("SentientSystems_GetCheckpoints", [], CHECKPOINTS, "checkpoints");
 
 	if (!read.ok) {
@@ -26,7 +26,7 @@ export async function readCheckpoints(client: GameClient, logger: Logger, snapsh
 
 	const { loaded, saves, next, folder } = read.value;
 
-	snapshots.open(folder);
+	memory.openSnapshots(folder);
 
 	if (next !== undefined) {
 		logEvent(logger, "checkpoint", `The game's next save takes checkpoint ID ${next}`, { id: next, before: loaded === undefined ? saves : [loaded, ...saves] });

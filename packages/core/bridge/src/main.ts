@@ -27,8 +27,7 @@ import { GameClient } from "./game/client.js";
 import { KNOWLEDGE_FOLDER, knowledgeFromAssets, knowledgeFromFolder } from "./knowledge.js";
 import { startConfig } from "./load-config.js";
 import { logFilePath, Logger } from "./log.js";
-import { createSnapshots } from "./memory/snapshots.js";
-import { memoryFolder } from "./memory/store.js";
+import { createAgentMemory } from "./memory/agent-memory.js";
 import { closeKeys, processLineDrawing, processTerminal, terminalAsk, terminalAskText } from "./model/menu.js";
 import { cachedFacts, factsCachePath } from "./model/model-facts.js";
 import { providers } from "./model/providers/index.js";
@@ -64,8 +63,7 @@ const knowledge = isSea() ? knowledgeFromAssets(getAssetKeys(), (key) => getAsse
 logger.info("knowledge_loaded", `Read ${knowledge.size} knowledge files`, { count: knowledge.size });
 
 const client = new GameClient();
-const snapshots = createSnapshots(client, logger, settings.path);
-const memory = (playerID: number): string => memoryFolder(settings.path, playerID);
+const memory = createAgentMemory(client, logger, settings.path);
 let controlHttp: ControlHttp | undefined;
 let closedLogPath: string | undefined;
 
@@ -141,7 +139,7 @@ const lineHandlers: LineHandlers = {
 	chooseLogFile: (event) => onLoadEvent(event, { client, logger, feed, newLogFile: () => logFilePath(settings.path, new Date()) }),
 	onEvent: (event) => {
 		if (event.type === "game_saved") {
-			void snapshots.take(event.checkpoint);
+			void memory.takeSnapshot(event.checkpoint);
 		}
 
 		control.onEvent(event);
@@ -151,7 +149,7 @@ const lineHandlers: LineHandlers = {
 client.on("connected", () => {
 	logger.info("connected", "Connected to the game's tuner");
 	// onConnect warns about its own failures, so nothing waits on it.
-	void onConnect(client, logger, { isRunOn: control.isRunOn, snapshots }, lineHandlers);
+	void onConnect(client, logger, { isRunOn: control.isRunOn, memory }, lineHandlers);
 });
 client.on("disconnected", () => logger.info("disconnected", "Disconnected from the game's tuner"));
 client.on("output", (line) => readLine(line, logger, lineHandlers));

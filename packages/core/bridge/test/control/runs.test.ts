@@ -26,6 +26,7 @@ import { type CommandResult, type FakeGame, startGame } from "../tuner/fake-game
 import { ended } from "../../src/control/commands/command.js";
 import { fakeMcp } from "./fake-mcp.js";
 import { CHOICE, NO_FACTS, pickedConfig, readyOpenAi } from "./fake-setup.js";
+import { memoryAt } from "../memory/memory-at.js";
 
 const TURN_3: CoreEvent = { type: "turn", playerId: 3, turn: 1, again: 0 };
 const FORCED_END = "SentientSystems_EndTurn(3, true)";
@@ -86,7 +87,7 @@ function control(options: Options = {}): { control: ReturnType<typeof createCont
 		client,
 		logger,
 		knowledge: new Map(),
-		memory: (playerID) => path.join(root, `player-${playerID}`),
+		memory: memoryAt((playerID) => path.join(root, `player-${playerID}`)),
 		providers,
 		facts,
 		exit,
