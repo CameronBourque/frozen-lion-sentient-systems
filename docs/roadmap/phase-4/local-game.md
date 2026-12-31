@@ -25,7 +25,7 @@ With Steam in offline mode, **Start** and **Load** bring you into a game with tw
 
 **Load Game** in the pause menu works offline, from a local game and from a hosted game whose connection dropped.
 
-With another mod's DLL in the row, the message names that mod.
+With another mod's DLL in the row, the message names that mod. With Civ6 Performance (Full) on, it says to turn off the mod with the plugin. With Steam online, the hosted game starts in both cases.
 
 ## Record
 

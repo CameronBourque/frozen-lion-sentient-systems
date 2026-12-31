@@ -10,7 +10,7 @@ The source is C++ in `packages/agents/dll/`. It uses [MinHook](https://github.co
 
 MinHook's source is in the repo at [a pinned version](../../../rules/code/cpp.md), and the build copies its license next to the DLLs, as `MinHook-LICENSE.txt`.
 
-Only the diplomacy DLL holds the code that passes the exports on and loads other DLLs. The code that checks the game's bytes, adds hooks, and writes the log is shared by both DLLs and their plugins, which add only their own hooks.
+Only the diplomacy DLL holds the code that passes the exports on and loads other DLLs. The code that checks the game's bytes, adds hooks, and writes the log is shared by both DLLs, which add only their own hooks.
 
 The repo holds the names and ordinals of the game DLL's exports in `exports.txt`, and CMake generates the rest from it. It holds no bytes of the game's code, only [the hashes](loading.md#hook-check).
 

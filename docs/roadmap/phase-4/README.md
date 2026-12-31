@@ -89,7 +89,7 @@ The `#` column sets the order, and a step's file has no number. A step is one pu
 | 59 | [Diplomacy DLL](dll-diplomacy.md) | Hooks in the DLL that always loads, which send an agent's denouncement at once in every game | `feat: send an agent's denouncements at once` | |
 | 60 | [AI requests in the DLL](dll-ai-requests.md) | A second, optional DLL for local games, whose hooks turn an AI's request to an agent into a notification, and keep each one | `feat(agents): let a local round go on after an AI's request` | |
 | 61 | [Deals in the DLL](dll-deals.md) | Hooks that deliver deals between human seats, and a test of peace offers | `feat(agents): deliver deals between human seats in a local game` | |
-| 62 | [DLL switch and plugin](dll-status.md) | The local game hooks on only in a local game with agents, their status, Civ6DllLoader, and both DLLs in one game | `feat(agents): turn the local game hooks on only for local games` | |
+| 62 | [DLL switch](dll-status.md) | The local game hooks on only in a local game with agents, their status, and both DLLs in one game | `feat(agents): turn the local game hooks on only for local games` | |
 | 63 | [Local game](local-game.md) | A local game when hosting fails, its human seats, and a message when it can't run | `feat(agents): start a local game when hosting fails` | |
 | 64 | [Deals in a local game](local-game-deals.md) | An agent's deals on the game's own screens, and a notice of its wars | `feat(agents): answer agents' deals in a local game` | |
 | 65 | [Long local rounds](local-game-rounds.md) | Late rounds beside two real agents, a World Congress, and other DLL mods | `docs: play long local rounds beside two agents` | |

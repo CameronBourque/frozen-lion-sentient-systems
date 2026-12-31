@@ -1,4 +1,4 @@
-// The game's own files: docs/design/agents/dll/loading.md#two-ways-in
+// The game's own files: docs/design/agents/dll/loading.md#the-way-in
 #pragma once
 
 #include <filesystem>

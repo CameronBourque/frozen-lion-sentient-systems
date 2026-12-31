@@ -1,4 +1,4 @@
-// Reads the game's databases: docs/design/agents/dll/loading.md#two-ways-in
+// Reads the game's databases: docs/design/agents/dll/loading.md#the-way-in
 #include "sqlite.h"
 
 #include <windows.h>

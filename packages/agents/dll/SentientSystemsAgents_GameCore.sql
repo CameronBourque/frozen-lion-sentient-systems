@@ -1,4 +1,4 @@
--- Names our DLL for the game: docs/design/agents/dll/loading.md#two-ways-in
+-- Names our DLL for the game: docs/design/agents/dll/loading.md#the-way-in
 
 CREATE TABLE IF NOT EXISTS SentientSystemsNextDll (DllPrefix TEXT, PackageId TEXT);
 

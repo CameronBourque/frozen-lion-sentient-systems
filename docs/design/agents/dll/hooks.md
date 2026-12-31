@@ -44,7 +44,9 @@ When the diplomacy hooks are off, the denounce tool [holds the denouncement](../
 
 ## When the hooks aren't on
 
-A local game can't run without the hooks of the local game DLL. Lua can read the status only in game, because the game loads the DLL as a game starts. So there are two checks:
+A local game can't run without the hooks of the local game DLL. The mod starts one only when it [can't host a game](../slot-type/game-modes.md#local), so a player who is online never needs them. The message below is for a player who is offline.
+
+Lua can read the status only in game, because the game loads the DLL as a game starts. So there are two checks:
 
 - **In the lobby.** Before a local game, it checks that the game's version is one that the local game DLL knows. If not, it doesn't start the game, and says that the mod needs an update.
 - **In game.** After each start and load of a local game with agents, the agent players mod reads the status before your first turn. If the hooks aren't on, a message says why, and its only button exits to the main menu.
@@ -52,8 +54,10 @@ A local game can't run without the hooks of the local game DLL. Lua can read the
 | What Lua finds | What the message says |
 | --- | --- |
 | The row names another mod's DLL | The name of that mod, and to turn it off |
-| Our row, and a `DllLoader` table | A plugin of Civ6DllLoader blocked ours. Its log, `Civ6DllLoader_Loader.log`, names the plugin |
+| Our row, and a `DllLoader` table | Another mod's plugin for Civ6DllLoader may have kept our DLL out, and to turn that mod off. The loader's log, `Civ6DllLoader_Loader.log`, names the plugin |
 | Our row, and no `DllLoader` table | The game's files aren't a version that the mod knows |
+
+Each message also says that a hosted game works without the DLL, once Steam and the 2K account are connected.
 
 ## Open questions
 
@@ -63,8 +67,8 @@ A local game can't run without the hooks of the local game DLL. Lua can read the
 
 | Decision | Reason |
 | --- | --- |
-| Two DLLs, not one | The diplomacy hooks have to work in every game. The local game hooks are more likely to conflict with another mod, so they can be disabled alone. Under Civ6DllLoader, a plugin that gives up loses only its own hooks |
-| The DLLs hook no function in common, and each has its own status | Civ6DllLoader lets only one plugin hook a function. A shared status hook would turn both off |
+| Two DLLs, not one | The diplomacy hooks have to work in every game. The local game hooks are more likely to conflict with another mod, so they can be disabled alone. |
+| The DLLs hook no function in common, and each has its own status | A function that a game update or another mod changed then stops only one of them. A shared status couldn't say which |
 | The DLLs are in the agent players mod | Only agents in human seats need them |
 | The local game hooks do nothing until the mod turns them on | That DLL loads in ordinary games too, and a bug there would hurt a player who isn't using agents |
 | One status for all the local game hooks | A local game needs every one of them |

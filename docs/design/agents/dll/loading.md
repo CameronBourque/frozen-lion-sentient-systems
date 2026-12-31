@@ -2,18 +2,21 @@
 
 How the game loads our DLLs, how the hooks go in and come out, and what happens when a DLL can't load. Part of [our DLLs](README.md).
 
-## Two ways in
+## The way in
 
-The mod holds each DLL's hooks twice:
+The mod's data names the diplomacy DLL in [the `GameCores` row](../../../findings/dll/loading.md#how-the-game-picks-the-dll). The SQL [saves the old row](../../../findings/dll/chaining.md#finding-the-old-row) first, so our DLL can load the DLL that another mod named there.
 
-- **Through the DLL that the game loads.** The mod's data names the diplomacy DLL in [the `GameCores` row](../../../findings/dll/loading.md#how-the-game-picks-the-dll). The SQL [saves the old row](../../../findings/dll/chaining.md#finding-the-old-row) first, so our DLL can load the DLL that another mod named there.
+The game's DLL loads first, then the other mod's. Each export goes to the other mod's DLL when it has one, and to the game's otherwise.
 
-  The game's DLL loads first, then the other mod's. Each export goes to the other mod's DLL when it has one, and to the game's otherwise.
-
-  Our hooks go in after `DllCreateGameContext` returns, because another mod may add its own inside that call. The diplomacy hooks go in first. Then the diplomacy DLL loads the local game DLL, which adds its hooks last.
-- **As two plugins of Civ6DllLoader.** That loader [ignores the row](../../../findings/dll/loader-plugin.md#both-ways-in-one-mod) while a gameplay plugin is on. It refuses a second hook on a function, so a plugin that can't add a hook gives up all of its own. The other plugin stays on.
+Our hooks go in after `DllCreateGameContext` returns, because another mod may add its own inside that call. The diplomacy hooks go in first. Then the diplomacy DLL loads the local game DLL, which adds its hooks last.
 
 The two DLLs hook no function in common, so a conflict on one function can stop only one of them.
+
+### Beside Civ6DllLoader
+
+That loader stays in the game's folder after the mod that installed it is off. With no gameplay plugin on, it leaves the row alone, and our DLLs load as usual.
+
+With one on, it [ignores the row](../../../findings/dll/loader-plugin.md#both-ways-in-one-mod), so neither of our DLLs loads. Agents' denouncements then [wait for the switch](../../core/mod/actions/denounce.md#when-it-goes-out), and a [local game](../slot-type/game-modes.md#local) can't run, while a hosted one can.
 
 ## Hook check
 
@@ -40,6 +43,7 @@ Both DLLs add lines to `SentientSystemsDll.log`, in the game's `Logs` folder, wh
 | Decision | Reason |
 | --- | --- |
 | The game loads the diplomacy DLL, which loads the local game DLL | The row names one DLL, so it names the one that always works. The local game DLL then needs no SQL or exports of its own |
+| No plugin of ours for Civ6DllLoader | A plugin of ours alone would make the loader ignore the row, and [shut out DeDesync](../../../findings/dll/loader-plugin.md#a-plugin-shuts-out-the-row) or any other mod in it. Without one, a held denouncement and a hosted game still work |
 | All the hooks come out at once, never one alone | MinHook 1.3.4 has [a bug](https://github.com/TsudaKageyu/minhook/commit/3fc9809) that can crash a thread inside a hook that is turned off alone |
 | The hash is FNV-1a | It finds a changed function in a few lines of code. It can't stop a forgery, but no one gains from one here |
 | Without another mod's DLL, the game plays on | The player may not need that mod's DLL, and a stop would name neither mod |

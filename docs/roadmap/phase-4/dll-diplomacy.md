@@ -16,17 +16,17 @@ This DLL works in every game. The hooks of a local game go in [a second, optiona
 4. **The denouncement.** Hook [the send function](../../findings/actions/diplomacy/denouncements.md#the-send-function) to note that Lua sends a denouncement, and the check on `GAME_MODE` to pass only then. Answer the status with an action type that doesn't exist.
 
    Core's denounce action holds the request only when the status is off. Commit: `feat: send an agent's denouncement at once`.
-5. **The plugin.** Build the same hooks as [a plugin](../../findings/dll/loader-plugin.md#the-plugin) of Civ6DllLoader, which ignores the `GameCores` row while a gameplay plugin is on. Commit: `feat(agents): run the diplomacy hooks under Civ6DllLoader`.
-6. **The test.** Denounce from an agent in a hosted game with the hooks on, with one wrong hash, beside DeDesync, and as a plugin. Do it once in a local game too. Commit: `docs: test denouncements through the DLL`.
+5. **No plugin.** Say why our hooks don't run under Civ6DllLoader: [a plugin of ours would shut out](../../findings/dll/loader-plugin.md#a-plugin-shuts-out-the-row) the mods in the `GameCores` row. Commit: `docs: leave our hooks out of Civ6DllLoader`.
+6. **The test.** Denounce from an agent in a hosted game with the hooks on, with one wrong hash, beside DeDesync, and beside Civ6 Performance (Full), whose plugins keep our DLL out. Do it once in a local game too. Commit: `docs: test denouncements through the DLL`.
 
 ## Done when
 
-In a hosted game, during your turn, an agent denounces an AI and another agent. Each denouncement is on within a second, with 25 grievances, no leader screen, and no switch. It works the same beside DeDesync and as a plugin.
+In a hosted game, during your turn, an agent denounces an AI and another agent. Each denouncement is on within a second, with 25 grievances, no leader screen, and no switch. It works the same beside DeDesync.
 
-With the hooks off, the same tool holds the denouncement until the agent's switch.
+With the hooks off, or beside another mod's plugin for Civ6DllLoader, the same tool holds the denouncement until the agent's switch.
 
 ## Record
 
 - [findings/actions/diplomacy/denouncements.md](../../findings/actions/diplomacy/denouncements.md): the hooks' results.
-- [design/agents/dll/](../../design/agents/dll/README.md): the hooks, the status, and the plugin as built.
+- [design/agents/dll/](../../design/agents/dll/README.md): the hooks and the status as built.
 - [design/core/mod/actions/denounce.md](../../design/core/mod/actions/denounce.md#when-it-goes-out), [design/agents/deals-and-wars.md](../../design/agents/deals-and-wars.md#denouncements), and [design/architecture/held-requests.md](../../design/architecture/held-requests.md): when a denouncement goes out.

@@ -25,6 +25,15 @@ Confirmed on Windows with Civ VI 1.0.12.74, DirectX 11, on 2026-12-23, except wh
 - **The core mod can hold both DLLs.** With the loader's gameplay plugins on, the plugin loaded and the row's DLL didn't. With them off, the row's DLL loaded and the plugin didn't. Each time, the five functions were hooked once.
 - **The loader can switch over between two games.** `ENABLE_GAMECORE` in its `config.ini` was changed at the main menu, and the next load followed it.
 
+### A plugin shuts out the row
+
+From the loader's source, version 1.5.5, 2026-12-31. No test has run it beside a mod in the row.
+
+- **One gameplay plugin is enough.** Before the game loads its DLL, the loader looks for plugins in the mods that are on. If it finds one with a file version, it loads the game's own DLL in place of the row's.
+- **A plugin can't give the row back.** The loader runs `OnLoad` only after that, so a 0 from it leaves the game with neither DLL.
+- **So a plugin of ours would shut out DeDesync.** The loader stays in the game's folder after its mod is off. With no other plugin on, DeDesync [works beside our DLL](chaining.md#beside-dedesync) through the row, and our plugin would end that.
+- **With no plugin on, the loader steps aside.** Its log says "no GameCore plugin candidate, passthrough", and our DLL loaded and added its hooks. Confirmed in a running game, 2026-12-31.
+
 ### Two plugins on one function
 
 - **The loader refuses the second hook.** A copy of our plugin under another name asked for the same functions, and `InstallHook` returned false.
@@ -47,7 +56,8 @@ The source is in `tmp/dll-loader/`, which isn't committed.
 4. Play three rounds of the turn 96 save, as [hook.md](ai-requests/hook.md#method) says, and save. Compare our log with the "Requesting Session (B)" rows of `DiplomacyManager.csv`. Compare the real DLL's code in memory with its file.
 5. At the main menu, add a copy of the plugin under another name. Start a new game, and read `Civ6DllLoader_Loader.log`.
 6. At the main menu, set `ENABLE_GAMECORE=false` in `Civ6DllLoader/config.ini` in the game's folder. Load the save, play a round, and compare again.
-7. Turn the mod off and close the game. Delete `winmm.dll` and the `Civ6DllLoader` folder beside the game's `.exe`, and compare the files with the list.
+7. For what makes the loader ignore the row, read `LoadDllDetour` in `DllLoaderRuntime/LoaderHooks.cpp` and `FindSubdirPluginCandidates` in `common/ModScan.cpp`, at [the commit](other-mods.md#civ6dllloader) that the test used.
+8. Turn the mod off and close the game. Delete `winmm.dll` and the `Civ6DllLoader` folder beside the game's `.exe`, and compare the files with the list.
 
 ## Results
 
@@ -56,4 +66,4 @@ The source is in `tmp/dll-loader/`, which isn't committed.
 | On | The plugin | 3 | 14 and 14 | 7, five of them ours |
 | Off | The row's | 1 | 4 and 4 | 5, all ours |
 
-Date checked: running game on Windows and the loader's source on 2026-12-23.
+Date checked: running game on Windows and the loader's source on 2026-12-23, and `LoaderHooks.cpp` and `ModScan.cpp` in the source on 2026-12-31.

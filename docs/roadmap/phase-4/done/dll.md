@@ -92,5 +92,5 @@ The checks ran in a running game on Windows on 2026-12-31, on DirectX 11 and 12.
 
 Where the results live:
 
-- How the game loads the DLL, and why, is in [design/agents/dll/loading.md](../../../design/agents/dll/loading.md#two-ways-in).
+- How the game loads the DLL, and why, is in [design/agents/dll/loading.md](../../../design/agents/dll/loading.md#the-way-in).
 - The starts and DeDesync are in [findings/dll/chaining.md](../../../findings/dll/chaining.md#results). Our DLL alone is in [loading.md](../../../findings/dll/loading.md#results).

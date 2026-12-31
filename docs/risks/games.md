@@ -14,13 +14,13 @@ What could stop, slow, or expose a game that you play beside agents. See the [ri
 
   Each DLL checks its functions' bytes in the game's file, and hooks nothing when they differ. Both add their hooks after another mod's, because [a hook on top of ours can stop the round](../findings/dll/other-mods.md#hooks-on-the-same-functions).
 
-  The diplomacy DLL [loads the DLL](../findings/dll/chaining.md) that another mod named before ours. Under Civ6DllLoader, [each DLL's hooks run as a plugin](../findings/dll/loader-plugin.md), unless another plugin hooks one of our functions first.
+  The diplomacy DLL [loads the DLL](../findings/dll/chaining.md) that another mod named before ours. When another mod's gameplay plugin for Civ6DllLoader is on, [neither of our DLLs loads](../design/agents/dll/loading.md#beside-civ6dllloader). A hosted game still works then.
 
   The agent players mod [can read](../findings/dll/status.md) whether our hooks are on, and which mod's DLL the game was told to load. Tracked in: [dll/status.md](../findings/dll/status.md#questions), [dll/other-mods.md](../findings/dll/other-mods.md#questions).
 - **Neither kind of Local game can start.** Impact: A hosted game needs Steam online and the 2K account signed in, and a local game needs the local game DLL. With neither, you can't play beside agents.
 
   Fallback or mitigation: A message says what is missing. A hosted game that is running goes on when the network drops. Tracked in: [offline-hosting.md](../findings/tuner/offline-hosting.md#what-we-know-now), [dll/status.md](../findings/dll/status.md#questions).
-- **The local game is tested less than the hosted one.** Impact: No real agent has played simultaneous turns in it. The turn style's data hasn't run through a World Congress there, or beside DeDesync and Civ6 Performance (Full).
+- **The local game is tested less than the hosted one.** Impact: No real agent has played simultaneous turns in it. The turn style's data hasn't run through a World Congress there, or beside DeDesync.
 
   Fallback or mitigation: One at a time needs no data. Tracked in: [turn-style-data.md](../findings/tuner/turns/turn-style-data.md#questions).
 - **Someone else joins your hosted game.** Impact: They may take an agent's seat or an AI's. `PRIVATE_GAME` doesn't hide the game on your own network, and no one who owns Civ VI has looked for it from another network or tried to join it.

@@ -1,4 +1,4 @@
-// Passes on every export: docs/design/agents/dll/loading.md#two-ways-in
+// Passes on every export: docs/design/agents/dll/loading.md#the-way-in
 #include <windows.h>
 
 #include <filesystem>

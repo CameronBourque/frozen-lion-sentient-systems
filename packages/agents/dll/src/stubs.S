@@ -1,4 +1,4 @@
-// stubs.asm for GCC and Clang: docs/design/agents/dll/loading.md#two-ways-in
+// stubs.asm for GCC and Clang: docs/design/agents/dll/loading.md#the-way-in
 
 	.intel_syntax noprefix
 
