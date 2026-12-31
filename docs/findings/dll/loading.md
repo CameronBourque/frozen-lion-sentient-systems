@@ -39,6 +39,11 @@ Confirmed on Windows with Civ VI 1.0.12.74, DirectX 11, on 2026-12-23, except wh
 
 ### When the DLL can't work
 
+- **A missing DLL stops each game that uses the mod.** The row named a DLL that wasn't in the mod's folder. A new game, and a save made with the mod, went back to the main menu after about 3 s. A save made without the mod loaded on the game's own DLL. Confirmed, 2026-12-31.
+
+  The game's message was "Error - One or more Mods failed to load content." It names no mod and no file, and no crash dump was written.
+- **With the SQL missing too, the game plays on its own DLL.** The `.modinfo` listed both files, and neither was there. The mod stayed on, the row kept the game's own DLL, and a new game reached turn 1 with no message. Confirmed, 2026-12-31.
+- **Both files can be added at the main menu.** The next game loaded the mod's DLL, with no restart. Confirmed, 2026-12-31.
 - **Bytes that don't match leave the game alone.** The DLL expected one wrong byte in the function it hooks. It logged that the code isn't the build it knows, and hooked nothing. The game played to turn 5.
 - **The mod whose SQL runs first wins.** A test mod changed the row first, with a `LoadOrder` of 10. Its DLL loaded, and the core mod's didn't. Both mods' SQL changed the row only while `DllPrefix` was `GameCore_XP2`, so the later one did nothing. The game gave no message.
 
@@ -64,7 +69,9 @@ The source is in `tmp/dll-loader/`, which isn't committed.
 6. Host a game as [game-setup.md](../lua/front-end/game-setup.md#what-we-know-now) says. List the game process's modules whose names start with `GameCore`, and read the DLL's log.
 7. Play five turns, save, exit to the main menu, load the save, and play a turn. Then load a save made without the mod, and list the modules again.
 8. To test a mismatch, change one byte that the DLL expects, and play four turns. Read its log.
-9. To test another DLL mod, add a second test mod with a DLL name of its own and a `LoadOrder` of 10. Start a game with both on, list the modules, and read the row in `SentientSystemsCore_UI`.
+9. To test a missing DLL, list the DLL and the SQL in the `.modinfo` of a copy of the agent players mod, and leave the DLL out. Start a new game, load a save made with the mod, and load one made without it.
+10. Delete the SQL from the copy, restart the game, and start a new game. Exit to the main menu, add both files, and start another.
+11. To test another DLL mod, add a second test mod with a DLL name of its own and a `LoadOrder` of 10. Start a game with both on, list the modules, and read the row in `SentientSystemsCore_UI`.
 
 ## Results
 
@@ -77,8 +84,14 @@ The source is in `tmp/dll-loader/`, which isn't committed.
 | The same, on the turn 96 save made without the mod | The mod's | The game's own |
 | A copy of the core mod with the DLL, on the turn 96 save | The mod's | The mod's, and the real one through it |
 | The same, with one wrong byte expected | The mod's | The mod's with no hook, and the real one through it |
-| The same, with a second DLL mod that runs first | The second mod's | The second mod's, and the real one through it |
+| A copy of the agent players mod, with the SQL and no DLL | The mod's | None. The game goes back to the main menu |
+| The same, on a save made without the mod | The mod's | The game's own |
+| The same, with no SQL and no DLL | `GameCore_XP2` | The game's own |
+| The same, with both added at the main menu | The mod's | The mod's, and the real one through it |
+| A copy of the core mod with the DLL, and a second DLL mod that runs first | The second mod's | The second mod's, and the real one through it |
 
 A new game reached turn 1 in 26 s with the mod's DLL, in one run. With the game's own, it took 26 s and 27 s.
 
-Date checked: running game on Windows and the game files on 2026-12-23.
+Civ6DllLoader was in the game's folder in the runs of 2026-12-31, with no plugin on. Its log covers the starts after the last restart, one with a missing DLL among them, and says that it passed each one on to the game.
+
+Date checked: running game on Windows and the game files on 2026-12-23, and the missing DLL in a running game on 2026-12-31.

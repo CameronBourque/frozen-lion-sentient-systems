@@ -7,6 +7,7 @@ How the core mod can tell from Lua that our DLL works, that it hooked nothing, o
 ## Questions
 
 1. How can the core mod tell that another mod added a hook after ours? Our hooks still count as on, and [such a hook can stop the round](other-mods.md#hooks-on-the-same-functions).
+2. How can the core mod tell that Civ6DllLoader refused our plugin, when the `DllLoader` table is there with no plugin on?
 
 ## What we know now
 
@@ -23,7 +24,8 @@ Confirmed on Windows with Civ VI 1.0.12.74, DirectX 11, on 2026-12-23, except wh
 
 - **The row names the DLL that the game was told to load.** `DB.ConfigurationQuery` on `GameCores` gives the mod's ID, and `Modding.GetInstalledMods()` gives its name.
 - **Our row with no hooks has two causes.** The game's code isn't the build that our DLL knows, or a loader ignored the row and refused our plugin.
-- **A `DllLoader` table in Lua tells the two apart.** Civ6DllLoader adds it to `SentientSystemsCore_UI`. It was there in both runs with the loader, and in none of the others.
+- **With no `DllLoader` table in Lua, it's the first cause.** Civ6DllLoader adds the table to `SentientSystemsCore_UI`. It was there in both runs with the loader, and in none of the others.
+- **The table doesn't mean that a plugin is on.** The loader stays in the game's folder after the mod that installed it is turned off. The table was there in a game with no plugin on, where our DLL loaded through the row and its hooks were on. Confirmed, 2026-12-31.
 - **Lua can't name the plugin that blocked ours.** The loader writes the reason to `Civ6DllLoader_Loader.log`, which Lua can't read.
 
 ## Method
@@ -49,4 +51,4 @@ The control was false in every run.
 | Our plugin in the loader | true | Ours | table |
 | Our plugin refused by the loader | false | Ours | table |
 
-Date checked: running game on Windows and the game files on 2026-12-23.
+Date checked: running game on Windows and the game files on 2026-12-23, and the table with no plugin on in a running game on 2026-12-31.
