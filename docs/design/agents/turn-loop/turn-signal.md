@@ -4,7 +4,7 @@ How the bridge starts each agent's turn from the core mod's signal. Part of the 
 
 `turnSignal(context)` in `src/agents/turn-signal.ts` starts a turn on each `AGENT_TURN` line, from the game's turn event or from the [resync on connect](../../core/bridge/connect-and-load.md). The core mod prints the line only for agent players, so the bridge plays every player it names, and keeps no list of its own.
 
-The first signal for a player builds its agent: the system prompt, an in-process MCP server whose tools act for that player, and the player's memory folder. Later turns reuse it. Each turn starts with a read of the agent's [name](../../core/mod/game.md#name), which its [records](../../core/bridge/logs.md) hold.
+The first signal for a player builds its agent: the system prompt, an in-process MCP server whose tools act for that player, and the player's [memory](../../memory.md#restore). Later turns reuse it. Each turn starts with a read of the agent's [name](../../core/mod/game.md#name), which its [records](../../core/bridge/logs.md) hold.
 
 One turn runs at a time for each agent. A signal on a [start of a turn](../../core/mod/lines/turns.md#turn-events) the agent already ended logs `turn_skipped`, as [one turn](README.md#one-turn) says.
 

@@ -35,7 +35,6 @@ let logger: Logger;
 beforeEach(async () => {
 	({ game, client } = await startGame());
 	root = fs.mkdtempSync(path.join(os.tmpdir(), "loop-"));
-	// startMemory moves the folder aside next to itself, inside root.
 	folder = path.join(root, "player-3");
 	logger = new Logger("error");
 	answerStash(game, {
@@ -49,8 +48,8 @@ afterEach(() => {
 	fs.rmSync(root, { recursive: true, force: true, maxRetries: 3 });
 });
 
-function agent(first = false): Promise<Agent> {
-	return testAgent(client, logger, folder, first);
+function agent(): Promise<Agent> {
+	return testAgent(client, logger, folder);
 }
 
 // Cache options that show the key the runner sent.
@@ -736,26 +735,35 @@ test("a failed call waits for the game, and the turn goes on once it answers", a
 	expect(info).toHaveBeenCalledWith("game_answers", expect.anything(), { player: 3 });
 });
 
-test("the first turn moves memory from another game aside, and later turns read it as it is", async () => {
+test("each turn reads the memory as it is, and warns about a file it can't read", async () => {
 	const warn = vi.spyOn(logger, "warn");
-	const player = await agent(true);
-
-	addJournalEntry(folder, { turn: 40, text: "From another game." });
-	await playTurn(player, context(scripted([reply([endTurn("call-1", true)])])));
-
-	expect(player.first).toBe(false);
-	expect(warn).toHaveBeenCalledWith("memory_warning", expect.stringContaining("another game"), { player: 3 });
-	expect(fs.existsSync(folder)).toBe(false);
-
-	addJournalEntry(folder, { turn: 40, text: "Kept." });
-	nextTurn();
-
+	const player = await agent();
 	const model = scripted([reply([endTurn("call-1", true)])]);
 
+	addJournalEntry(folder, { turn: 40, text: "Kept." });
+	fs.writeFileSync(path.join(folder, "plan.md"), "No front matter");
 	await playTurn(player, context(model));
 
 	expect(JSON.stringify(model.doStreamCalls[0].prompt)).toContain("Kept.");
-	expect(fs.existsSync(folder)).toBe(true);
+	expect(warn).toHaveBeenCalledWith("memory_warning", expect.stringContaining("no front matter"), { player: 3 });
+});
+
+test.each([["a turn", playTurn], ["an answer turn", answerSessions]] as const)("%s that is cancelled while it waits for the memory calls no model", async (_, play) => {
+	answerStash(game, { "SentientSystems_GetState(3)": { ...MINIMAL_STATE, sessions: [{ from: 4, statement: "DIPLOMATIC_DELEGATION" }] } });
+
+	const cancel = new AbortController();
+	const player = await agent();
+	const model = scripted([]);
+	const { start } = player.memory;
+
+	player.memory.start = (playerID, action) => {
+		cancel.abort("load");
+
+		return start(playerID, action);
+	};
+
+	expect(await play(player, context(model), { signal: cancel.signal })).toEqual({ ended: false, cancelled: true });
+	expect(model.doStreamCalls).toHaveLength(0);
 });
 
 test("each model call's log record names the agent's player", async () => {

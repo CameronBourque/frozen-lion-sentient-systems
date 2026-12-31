@@ -1,6 +1,7 @@
 // Agent SDK runner: docs/design/core/run-modes/anthropic-agent-sdk-runner.md
 
 import fs from "node:fs";
+import path from "node:path";
 import type { ApiKeySource, EffortLevel, HookCallback, HookInput, HookJSONOutput, Options, PostToolUseFailureHookInput, PostToolUseHookInput, PreToolUseHookInput, SDKAssistantMessage, SDKMessage, SDKResultMessage, SDKSystemMessage, SDKUserMessage } from "@anthropic-ai/claude-agent-sdk";
 import { query as sdkQuery } from "@anthropic-ai/claude-agent-sdk";
 import type { ModelSetting } from "../../config.js";
@@ -92,8 +93,7 @@ async function runQuery(query: QueryFunction, model: AgentSdkModel, sdkRun: SdkR
 	};
 
 	try {
-		// The memory folder holds no AGENTS.md, which the SDK would load.
-		const cwd = await agent.toolContext.memory.use(agent.playerID, makeFolder);
+		const cwd = await agent.memory.use(agent.playerID, makeMemoryRoot);
 
 		return await readMessages(query({ prompt: sdkRun.prompt.messages, options: queryOptions(sdkRun, model, { url: http.url, cwd, abortController }) }), sdkRun);
 	} catch (error) {
@@ -107,10 +107,13 @@ async function runQuery(query: QueryFunction, model: AgentSdkModel, sdkRun: SdkR
 	}
 }
 
-function makeFolder(folder: string): string {
-	fs.mkdirSync(folder, { recursive: true });
+// Windows can't replace an agent's own folder while the SDK runs in it.
+function makeMemoryRoot(agentFolder: string): string {
+	const root = path.dirname(agentFolder);
 
-	return folder;
+	fs.mkdirSync(root, { recursive: true });
+
+	return root;
 }
 
 interface QueryPlace {

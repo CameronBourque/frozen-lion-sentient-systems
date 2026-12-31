@@ -45,8 +45,11 @@ describe("onConnect", () => {
 
 	const READ_CHECKPOINTS = "SentientSystems_Stash(SentientSystems_GetCheckpoints())";
 
+	const NEXT = "6b360495-c891-8959-a557-9dcf383a6d16";
+	const NEXT_LINE = `The game's next save takes checkpoint ID ${NEXT}`;
+
 	// Other Lua prints nothing.
-	function answer(lines: Record<string, string[]>, checkpoints: object = { saves: [] }): void {
+	function answer(lines: Record<string, string[]>, checkpoints: object = { saves: [], next: NEXT }): void {
 		const json = JSON.stringify({ folder: snapshotFolder, ...checkpoints });
 		const all: Record<string, string[]> = { [READ_CHECKPOINTS]: ["1"], "SentientSystems_PrintPiece(1)": [json], ...lines };
 
@@ -68,7 +71,7 @@ describe("onConnect", () => {
 
 		expect(calls()).toEqual(["SentientSystems_GetVersion()", READ_CHECKPOINTS, "SentientSystems_SetSeatClaim(false)", "SentientSystems_Resync()"]);
 		expect(game.commands.every(({ stateIndex }) => stateIndex === 130)).toBe(true);
-		expect(logged.mock.calls.map(([line]) => String(line).replace(/^.*? {2}/, ""))).toEqual(["Core mod version is 0.1.0", "Player 0's turn started"]);
+		expect(logged.mock.calls.map(([line]) => String(line).replace(/^.*? {2}/, ""))).toEqual(["Core mod version is 0.1.0", NEXT_LINE, "Player 0's turn started"]);
 		expect(warned).not.toHaveBeenCalled();
 	});
 
@@ -114,14 +117,28 @@ describe("onConnect", () => {
 		answer({}, json);
 		await onConnect(client, logger, noRun);
 
-		expect(log.mock.calls).toEqual([["info", "checkpoint", "The game's next save takes checkpoint ID c", { id: "c", before }]]);
+		expect(log).toHaveBeenCalledWith("info", "checkpoint", "The game's next save takes checkpoint ID c", { id: "c", before });
+	});
+
+	test("holds the memory back until the resync, so its turn reads the restored one", async () => {
+		const { memory } = noRun;
+		const seen: string[] = [];
+
+		answer({ "SentientSystems_Resync()": ["[SENTIENTSYSTEMS] AGENT_TURN 0"] });
+
+		const connected = onConnect(client, logger, noRun, { onEvent: () => seen.push("turn") });
+		const used = memory.use(0, () => seen.push("memory"));
+
+		expect(seen).toEqual([]);
+		await Promise.all([connected, used]);
+		expect(seen).toEqual(["memory", "turn"]);
 	});
 
 	test("warns when the checkpoint IDs can't be read, and still resyncs", async () => {
 		answer({}, { saves: undefined });
 		await onConnect(client, logger, noRun);
 
-		expect(warning()).toMatch(/^Couldn't read the game's checkpoint IDs: The core mod's checkpoints JSON doesn't match the schema/);
+		expect(warning()).toMatch(/^Couldn't read the game's checkpoint IDs, so the agents keep the memory they have, .*: The core mod's checkpoints JSON doesn't match the schema/);
 		expect(calls().at(-1)).toBe("SentientSystems_Resync()");
 	});
 
@@ -134,7 +151,7 @@ describe("onConnect", () => {
 	});
 
 	test("warns when the game gives no path for its saves, and still resyncs", async () => {
-		answer({}, { saves: [], folder: undefined });
+		answer({}, { saves: [], next: NEXT, folder: undefined });
 		await onConnect(client, logger, noRun);
 
 		expect(warning()).toMatch(/^The game gave no path for its saves, so memory snapshots go to /);
@@ -146,7 +163,7 @@ describe("onConnect", () => {
 
 		await onConnect(client, logger, noRun);
 
-		expect(logged).toHaveBeenCalledOnce();
+		expect(logged).toHaveBeenCalledTimes(2);
 		expect(warned).not.toHaveBeenCalled();
 	});
 

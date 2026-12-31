@@ -96,7 +96,7 @@ function endTurnGoesThrough(): void {
 	});
 }
 
-test("the query keeps to the bridge's prompt and tools, and runs in the memory folder", async () => {
+test("the query keeps to the bridge's prompt and tools, and runs in the folder above the agent's memory", async () => {
 	endTurnGoesThrough();
 
 	const fake = fakeQuery({ calls: [END_TURN] });
@@ -108,8 +108,7 @@ test("the query keeps to the bridge's prompt and tools, and runs in the memory f
 	const [prompt] = fake.prompts;
 
 	expect(prompt).toContain("turn");
-	expect(options).toMatchObject({ systemPrompt: SYSTEM, tools: [], strictMcpConfig: true, settingSources: [], cwd: folder, persistSession: false, permissionMode: "dontAsk", env: ENV, model: "claude-opus-5-5", effort: "high" });
-	expect(fs.existsSync(folder)).toBe(true);
+	expect(options).toMatchObject({ systemPrompt: SYSTEM, tools: [], strictMcpConfig: true, settingSources: [], cwd: root, persistSession: false, permissionMode: "dontAsk", env: ENV, model: "claude-opus-5-5", effort: "high" });
 });
 
 test("a blank model and the provider's default effort leave the SDK's defaults", async () => {

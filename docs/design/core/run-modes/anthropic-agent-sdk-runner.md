@@ -8,7 +8,7 @@ How Anthropic's Claude agents play through `@anthropic-ai/claude-agent-sdk`, in 
 
 - `systemPrompt` set to the system prompt, and a prompt stream that starts with the turn message, as [nudge](#nudge) says,
 - `tools: []`, the SDK MCP server in `mcpServers`, `strictMcpConfig: true`, and `settingSources: []`,
-- `cwd` set to the agent's memory folder, which holds no `AGENTS.md` or `CLAUDE.md`. The SDK's built-in `cc-plugin-agents-md` plugin still loads with `settingSources: []`, as [plan-access/anthropic.md](../../../findings/plan-access/anthropic.md#question-1) shows,
+- `cwd` set to the `memory/` folder above the agents' own, which holds no `AGENTS.md` or `CLAUDE.md`. The SDK's built-in `cc-plugin-agents-md` plugin still loads with `settingSources: []`, as [plan-access/anthropic.md](../../../findings/plan-access/anthropic.md#question-1) shows,
 - `persistSession: false`, so each turn starts fresh and writes no session to disk,
 - `permissionMode: "dontAsk"`, so a call no hook allows is denied, and no prompt waits on a user,
 - an `env` that holds only the sign-in the user picked, as [sign-in](#sign-in) says,
@@ -113,7 +113,7 @@ Anthropic's terms bar a third-party app from offering claude.ai login without ap
 | Decision | Reason |
 | --- | --- |
 | A pause waits in the `PreToolUse` hook | The SDK makes its model calls itself, and the hook is the only step the bridge runs between them. Holding a tool call there also holds the next model call |
-| `cwd` is the agent's memory folder | The SDK's `cc-plugin-agents-md` plugin loads even with `settingSources: []`. A folder the bridge owns holds no `AGENTS.md`, wherever the user starts the bridge |
+| `cwd` is the `memory/` folder, not the agent's own in it | The SDK's `cc-plugin-agents-md` plugin loads even with `settingSources: []`. A folder the bridge owns holds no `AGENTS.md`, wherever the user starts the bridge. Windows can't replace a folder that a process runs in |
 | A **Sign-in** menu when both the key and the login are ready | The binary picks the key over the login on its own, so the user would pay API prices with no sign of it. The menu makes it the user's choice |
 | The tools reach the SDK over HTTP, not as an in-process server | The in-process server needs MCP SDK version 1. HTTP uses the bridge's own server, which the tools check proved |
 | A new HTTP server for each turn | No port stays open between turns, and a turn needs no cleanup when the bridge stops |

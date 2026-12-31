@@ -26,19 +26,11 @@ Each agent's files are private. No agent can read another agent's memory.
 
 Phase 2 has no relationships file. Each file carries `schemaVersion`, as [versioning.md](versioning.md#bump-rules) requires: the front matter holds it for the Markdown files, and each line holds it for `decisions.jsonl`.
 
-Beside those folders, `memory/checkpoint.json` holds the [ID of the next save](#checkpoint-ids), which will take this memory, and a `schemaVersion`. One file covers every agent, because a save holds them all.
+Beside those folders, `memory/checkpoint.json` holds the [ID of the next save](#checkpoint-ids), which will take this memory. It also holds the ID of the memory's last snapshot, and a `schemaVersion`. One file covers every agent, because a save holds them all.
 
 A missing file reads as empty. A file with no front matter, a line that doesn't parse, or another schema version moves to `<name>.unreadable-<time>` with a warning, and reads as empty. A later write then can't replace it.
 
 The [MCP server](core/mcp-server/tools.md) writes the files through its context's `memory`, and the [prompt](agents/prompt.md#public-calls) shows the files' contents each turn.
-
-## Stale memory
-
-Until the bridge [restores memory](#restore), `startMemory` checks the memory on the agent's first turn after the bridge starts or a game loads. Memory with an entry or record from a later turn, or any memory on turn 1, belongs to another game or a later save.
-
-The bridge then moves the folder to `player-<ID>.old-<time>`, warns, and starts the agent with empty memory. Nothing is deleted.
-
-A restart of the bridge during turn 1 also moves that turn's memory aside. The check runs only in an agent's turn, so an outside MCP client can still write to another game's memory. The [memory snapshots](../roadmap/phase-4/memory-snapshots.md) step replaces the check with the restore.
 
 ## Checkpoint IDs
 
@@ -67,15 +59,15 @@ One part of the bridge owns the memory that the agents play with, and the ID it 
 
 When the bridge connects, and when a game loads, the owner compares the memory's ID with the game's. It works in this order:
 
-1. It waits for each cancelled turn to end, so that turn can't write to the loaded game's memory.
-2. If the memory doesn't fit the game, it restores the loaded save's snapshot.
-3. It makes a snapshot for each save it missed. After a restore, that is every save since the load. If the memory fit, it is the save with the memory's ID and every one after it.
-4. It writes the ID that the next save takes to `memory/checkpoint.json`.
+1. If the memory doesn't fit the game, it restores the loaded save's snapshot.
+2. It makes a snapshot for each save it missed. After a restore, that is every save since the load. If the memory fit, it is the save with the memory's ID and every one after it.
+3. It writes the ID that the next save takes to `memory/checkpoint.json`.
 
-Turns, memory tools, and the snapshots of new saves wait until it is done.
+Turns, memory tools, and the snapshots of new saves wait until it is done. A load drops the connection, so they also wait for the reconnect and its check, for 30 seconds at most.
 
 These rules apply:
 
+- **A turn that a load cancelled can't write to the loaded game's memory.** After a restore, the owner refuses that agent's reads and writes until its next turn starts.
 - **The agents play in a copy.** The snapshot itself never changes, so you can load the same save twice.
 - **A bridge that restarts in the same game keeps the memory it has.** Your edits to a plan then stay.
 
@@ -83,9 +75,11 @@ These rules apply:
 - **A save made while the bridge was off gets its snapshot when the bridge connects again,** because the memory didn't change meanwhile. The core mod lists the saves since the load for this.
 - **The restore comes before those snapshots.** You can load another game while the bridge is off, and a load of an autosave [can autosave again at once](../findings/lua/save-ids.md#at-a-load). Either save would otherwise get the memory of the game before the load.
 - **A save with no snapshot of its own uses the last one before it,** and the bridge warns. After each snapshot, the bridge has the core mod keep its ID in the game too, so the save names both. This covers a game that closed before the bridge was back.
-- **A save with no snapshot at all starts with empty memory,** and the bridge warns. Memory that no snapshot holds moves aside first.
+- **A save with no snapshot at all starts with empty memory,** and the bridge warns.
+- **Memory that no snapshot holds moves aside before a restore,** to `player-<ID>.old-<time>`. Nothing deletes it.
 - **A new game starts with empty memory too.** A save with no ID looks the same to the bridge, so for both it warns only when it moves memory aside.
-- **When the bridge can't read the game's IDs, the agents play on with the memory they have,** and the bridge warns. It makes no snapshots until a later check works, because the memory may be another game's. A save made meanwhile uses the last snapshot before it.
+- **When the bridge can't read the game's IDs, the agents play on with the memory they have,** and the bridge warns. A save gets a snapshot only when it takes the memory's own ID, so another game's save never gets this memory. The next check that works makes up for the rest.
+- **When a restore fails, such as on a full disk, the memory stays as it was,** and the bridge warns. It tries again at the next connect or load.
 
 ### Snapshots
 
@@ -117,4 +111,3 @@ The snapshots go beside the saves, in `Saves/Sentient Systems/Memory/<UUID>/play
 | The plan and journal are Markdown with YAML front matter | You read and edit them while you tune agents, and the front matter holds the schema version |
 | A file the store can't read moves aside instead of being replaced | A hand edit or a newer bridge's file isn't lost, and the agent still plays |
 | The decision tools read only `decisions.jsonl`, through the same function `readMemory` uses | A record costs the same however long the journal grows, and the two reads can't drift apart |
-| Stale memory moves aside on turn 1 or an earlier turn, until the restore exists | A new game or an older save otherwise hands the agent memories of turns that no longer exist |

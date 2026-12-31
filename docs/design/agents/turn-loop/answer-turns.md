@@ -20,7 +20,7 @@ The core mod prints `AGENT_SESSION <playerID>` when a screen waits for the agent
 `answerSessions(agent, context, { signal })` in `src/agents/loop.ts` plays it:
 
 1. It reads the state. With nothing in `sessions` or `proposals`, it logs `answer_skipped` and calls no model. A state it can't read stops the turn.
-2. It reads the agent's memory as a turn does, with `startMemory` when it is the agent's first call since the bridge started or a game loaded.
+2. It reads the agent's memory as a turn does, once a [restore](../../memory.md#restore) under way is done.
 3. It hands the runner the turn message with `answer` set. The message says it isn't the agent's turn, names `respond_to_session` and `respond_to_deal`, and says there is no `end_turn`. It leaves out the blockers and last turn's decisions.
 4. After each answer that goes through, `afterCall` reads the state again. Once nothing waits, the turn ends. A screen still waiting, such as the AI's next statement in the same session, keeps it going.
 5. It logs `sessions_answered` with the game turn.

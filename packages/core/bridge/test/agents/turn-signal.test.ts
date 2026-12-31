@@ -16,7 +16,6 @@ import type { GameClient } from "../../src/game/client.js";
 import { NO_MODEL } from "../no-model.js";
 import type { CoreEvent } from "../../src/events.js";
 import { Logger } from "../../src/log.js";
-import { addJournalEntry } from "../../src/memory/store.js";
 import { answerStash } from "../mcp/tools.js";
 import { playerMetrics } from "../metrics/player-metrics.js";
 import { type StreamResult, reply, replying, scripted, waitingForAbort } from "../model/mock-model.js";
@@ -250,19 +249,15 @@ test("an exit to the main menu cancels the running turn", async () => {
 	expect(sent().some((lua) => lua.includes("SentientSystems_EndTurn"))).toBe(false);
 });
 
-test("after a game load, the agent plays a turn it already ended, and checks its memory again", async () => {
-	const warn = vi.spyOn(logger, "warn");
+test("after a game load, the agent plays a turn it already ended", async () => {
 	const model = scripted([endTurn(), endTurn()]);
 	const { onEvent: onTurn } = turnSignal(context(model));
 
 	await onTurn(TURN_3);
-	addJournalEntry(path.join(root, "player-3"), { turn: 1, text: "Before the load." });
 	await onTurn({ type: "game_ready", turn: 1 });
 	await onTurn(TURN_3);
 
 	expect(model.doStreamCalls).toHaveLength(2);
-	// Memory on turn 1 belongs to another game, so the load moves it aside.
-	expect(warn).toHaveBeenCalledWith("memory_warning", expect.stringContaining("another game"), { player: 3 });
 });
 
 test("two signals after a cancelled turn play the loaded turn once, as the waiting one finds it ended", async () => {

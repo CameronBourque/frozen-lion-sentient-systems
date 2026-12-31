@@ -55,12 +55,16 @@ function SentientSystems_RenewCheckpointAfterSave(result)
 	end
 end
 
--- Only a save of this game: a load can come before the bridge's call.
+-- Only the loaded save or one since: a load can come before the bridge's call.
 function SentientSystems_KeepSnapshot(id)
+	local isOwn = id == loadedID
+
 	for _, saved in ipairs(savedIDs) do
-		if saved == id then
-			ExposedMembers.SentientSystems.setSnapshot(id)
-		end
+		isOwn = isOwn or saved == id
+	end
+
+	if isOwn then
+		ExposedMembers.SentientSystems.setSnapshot(id)
 	end
 end
 

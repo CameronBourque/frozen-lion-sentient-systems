@@ -14,12 +14,14 @@ What the bridge does with the core mod's lines, on each connect, and on each loa
   Before the resync, the bridge calls `SentientSystems_SetSeatClaim()`. It sets the [seat claim](../../architecture/agent-players.md#seat-claim) if a run goes on and clears it if none does. The resync names only agent players, so core must know about your seat first.
 
   If the version call fails, the seat claim and the resync are skipped, since they would fail the same way. Events cover everything after that. Without this step, a bridge restart in the middle of a turn misses the turn-start event.
-- **Checkpoint IDs on connect.** After the version call, `readCheckpoints` in `src/memory/checkpoints.ts` reads the game's [checkpoint IDs](../mod/game.md#checkpoint-id) and logs them, as [logs.md](logs.md) says. A load resets the socket, so this covers each load, and the saves that the bridge missed.
+- **Memory on connect.** After the version call, `readCheckpoints` in `src/memory/checkpoints.ts` reads the game's [checkpoint IDs](../mod/game.md#checkpoint-id) and logs them, as [logs.md](logs.md) says. A load resets the socket, so this covers each load, and the saves that the bridge missed.
 
   The same read gives the folder for the [memory snapshots](../../memory.md#snapshots). `src/memory/snapshots.ts` makes it, and checks that the bridge can write there.
 
-  When the read fails, the bridge warns and goes on with the resync.
-- **Snapshot on a save.** On the [save line](../mod/lines/README.md#save-line), `takeSnapshot` in `src/memory/agent-memory.ts` copies the agents' memory as [memory.md](../../memory.md#snapshots) says, before the bridge reads another line. A copy that fails logs a `snapshot_failed` warning, and the game goes on.
+  With the IDs, `check` in `src/memory/agent-memory.ts` [restores the agents' memory](../../memory.md#restore) if it doesn't fit the game, and makes the missed snapshots. It runs before the resync, and again on each `GAME_READY`.
+
+  When the read fails, the bridge warns, keeps the memory, and goes on with the resync.
+- **Snapshot on a save.** On the [save line](../mod/lines/README.md#save-line), the same file copies the agents' memory as [memory.md](../../memory.md#snapshots) says, before the bridge reads another line. A copy that fails logs a `snapshot_failed` warning, and the game goes on.
 - **Load reset.** `src/game-load.ts` handles the [load signal](../mod/lines/load-and-end.md#load-signal). On `LOAD_READY` and the [exit line](../mod/lines/load-and-end.md#exit-line), the bridge starts a new log file, as [logs.md](logs.md) describes. On `GAME_READY` and the exit line, it drops the client's state list with `forgetStates()`, so the next command lists the states again.
 
   On `LOAD_READY`, it also empties the bridge window's [feed](../bridge-window/page/feed/README.md), so the feed starts where the game's log file does.

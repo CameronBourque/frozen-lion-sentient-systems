@@ -138,10 +138,8 @@ if (screen !== undefined) {
 const lineHandlers: LineHandlers = {
 	chooseLogFile: (event) => onLoadEvent(event, { client, logger, feed, newLogFile: () => logFilePath(settings.path, new Date()) }),
 	onEvent: (event) => {
-		if (event.type === "game_saved") {
-			void memory.takeSnapshot(event.checkpoint);
-		}
-
+		// First, so a turn that the event starts waits for the restore.
+		void memory.onEvent(event);
 		control.onEvent(event);
 	},
 };

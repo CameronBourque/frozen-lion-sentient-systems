@@ -51,7 +51,7 @@ After each save that worked, the core mod prints the [save line](lines/README.md
 
 The list is in the UI script's Lua state, so each load starts it again.
 
-After each snapshot, the bridge calls `SentientSystems_KeepSnapshot(<ID>)`. It keeps the ID in the game property `SENTIENT_SYSTEMS_SNAPSHOT`, which goes into the next save. It ignores an ID that isn't in the list, because a load can come between the snapshot and the call.
+After each snapshot or restore, the bridge calls `SentientSystems_KeepSnapshot(<ID>)`. It keeps the ID in the game property `SENTIENT_SYSTEMS_SNAPSHOT`, which goes into the next save. It ignores an ID that is neither `loaded` nor in `saves`, because a load can come between the snapshot and the call.
 
 The game gives [the path of `Saves/Single`](../../../findings/lua/save-screens.md#the-folders-path), and the snapshots' folder is beside it. A game of the agent players mod gives the same path, so every kind of game shares the folder.
 

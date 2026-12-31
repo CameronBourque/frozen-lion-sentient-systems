@@ -11,9 +11,10 @@ import { memoryAt } from "../memory/memory-at.js";
 
 export const SYSTEM = "You play Civilization VI.";
 
-export async function testAgent(client: GameClient, logger: Logger, folder: string, first = false): Promise<Agent> {
-	const toolContext: ToolContext = { client, player: PLAYER_3, memory: memoryAt(() => folder), logger };
+export async function testAgent(client: GameClient, logger: Logger, folder: string): Promise<Agent> {
+	const memory = memoryAt(() => folder).forTurns();
+	const toolContext: ToolContext = { client, player: PLAYER_3, memory, logger };
 	const tools = await connectClient(createServer(toolContext));
 
-	return { playerID: 3, system: SYSTEM, tools, definitions: await toolDefinitions(tools), toolContext, first };
+	return { playerID: 3, system: SYSTEM, tools, definitions: await toolDefinitions(tools), toolContext, memory };
 }

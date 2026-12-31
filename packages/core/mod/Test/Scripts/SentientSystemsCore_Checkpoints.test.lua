@@ -122,6 +122,16 @@ describe("the checkpoint ID", function()
 		assert.equal(string.format("{\"next\":\"%s\",\"saves\":[\"%s\"],\"snapshot\":\"%s\"}", checkpoint, saved, saved), env.SentientSystems_GetCheckpoints())
 	end)
 
+	it("comes with the loaded save's snapshot, once the bridge has restored it", function()
+		checkpoint = "loaded"
+		snapshot = "older"
+		LoadScript()
+
+		env.SentientSystems_KeepSnapshot("loaded")
+
+		assert.equal("loaded", snapshot)
+	end)
+
 	it("keeps the last snapshot's when the bridge names a save from before a load", function()
 		snapshot = "loaded"
 		LoadScript()

@@ -5,7 +5,6 @@ import { explainFailure, type GameClient, isCoreMissing } from "./game/client.js
 import type { LuaValue } from "./game/lua.js";
 import type { Logger } from "./log.js";
 import type { AgentMemory } from "./memory/agent-memory.js";
-import { readCheckpoints } from "./memory/checkpoints.js";
 
 // The seat claim: docs/design/architecture/agent-players.md#seat-claim
 const SET_SEAT_CLAIM = "SentientSystems_SetSeatClaim";
@@ -18,9 +17,8 @@ export interface ConnectOptions {
 // Each printed event goes to the handlers, so a resync starts a turn.
 export async function onConnect(client: GameClient, logger: Logger, { isRunOn, memory }: ConnectOptions, handlers: LineHandlers = {}): Promise<void> {
 	try {
-		await callCore(client, logger, "SentientSystems_GetVersion", [], handlers);
-		// A failed version call skips these, which would fail the same way.
-		await readCheckpoints(client, logger, memory);
+		// A failed version call skips the rest, which would fail the same way.
+		await memory.check(() => callCore(client, logger, "SentientSystems_GetVersion", [], handlers));
 		await claimAndResync(client, logger, isRunOn(), handlers);
 	} catch (error) {
 		logger.warn("core_check_failed", explainFailure(error, "core mod check", ". The bridge checks again when it reconnects"));

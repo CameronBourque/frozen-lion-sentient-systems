@@ -27,7 +27,7 @@ A file the store can't read moves aside with a warning. Until checkpoint IDs exi
 
 A test runs two fake turns through the tools and checks all three files. The agent loop calls `startMemory` in the [agent loop](turn-loop.md#agent-loop) step.
 
-- The files, their formats, unreadable files, and stale memory are in [design/memory.md](../../../design/memory.md#files-on-disk).
+- The files, their formats, and unreadable files are in [design/memory.md](../../../design/memory.md#files-on-disk).
 - The decision records and their results are in [design/agents/turn-loop/decision-records.md](../../../design/agents/turn-loop/decision-records.md).
 - The memory tools and the `memory` source are in [design/core/mcp-server/tools.md](../../../design/core/mcp-server/tools.md).
 - The plan, journal, and decision parts of the turn message are in [design/agents/prompt.md](../../../design/agents/prompt.md#public-calls).
