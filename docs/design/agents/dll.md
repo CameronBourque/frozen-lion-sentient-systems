@@ -49,11 +49,21 @@ The source is C++ in `packages/agents/dll/`. It uses [MinHook](https://github.co
 
 The code that passes the exports on and loads another mod's DLL is shared, so [the diplomacy DLL](../../roadmap/phase-4/dll-diplomacy.md) and the plugin add only their own hooks.
 
-The repo holds the names and ordinals of the game DLL's exports in a list, and the build generates the rest from it. For each function that a hook needs, it holds the size and a hash of the bytes, not the bytes.
+The repo holds the names and ordinals of the game DLL's exports in `exports.txt`, and CMake generates the rest from it. For each function that a hook needs, it holds the size and a hash of the bytes, not the bytes.
 
 The build writes both DLLs to `Binaries/Win64/` in the mod's folder. It writes the SQL that names our DLL to `Data/` last, and git ignores all of them. A checkout that wasn't built has neither, and [plays on the game's own DLL](../../findings/dll/loading.md#when-the-dll-cant-work).
 
 CI builds the DLLs on Windows with warnings as errors, and runs the tests that need no game. The game's own DLL can't be in CI, because the repo holds none of Firaxis's files. The tests use a small DLL with the same exports in its place.
+
+## Failures
+
+- **The game's DLL isn't where it should be.** Ours refuses to load, and the game [goes back to the main menu](../../findings/dll/loading.md#when-the-dll-cant-work).
+- **The game's DLL is there and doesn't load.** By then the game is already calling ours, so nothing can go back. A message says so, and the game closes.
+- **The game's DLL lacks an export.** The game shouldn't call an export that an update dropped. If it does, the call returns 0.
+
+## Log
+
+The DLL adds a line to `SentientSystemsDll.log`, in the game's `Logs` folder, when it loads the game's DLL and at each failure. If the file can't be opened, the game plays on with no log.
 
 ## Decisions
 

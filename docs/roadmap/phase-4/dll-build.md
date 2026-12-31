@@ -8,9 +8,9 @@ The missing DLL is tested, on 2026-12-31. See [loading.md](../../findings/dll/lo
 
 ## Tasks
 
-1. **Build.** Add `packages/agents/dll/` with a CMake build of a DLL that passes every export to the game's own. Commit the list of exports, and generate the assembly from it with a Node script. Commit: `feat(agents): build a DLL that passes every call on`.
+1. **Build.** Add `packages/agents/dll/` with a CMake build of a DLL that passes every export to the game's own. Commit the list of exports, and generate the rest from it. Commit: `feat(agents): build a DLL that passes every call on`.
 
-   Test it with a small DLL that stands in for the game's. Add a page with the C++ rules beside [rust.md](../../rules/code/rust.md), and the C++ files to `scripts/slash-comments/`.
+   Test it with a small DLL that stands in for the game's. Add a page with the C++ rules beside [rust.md](../../rules/code/rust.md), and the C++ files to the comment lint.
 2. **CI.** Add a job on Windows that builds the DLL and runs its tests. Commit: `ci: build the DLL on Windows`.
 3. **Load.** Add the SQL that saves the old `GameCores` row and names our DLL. The build copies it to the mod's folder after the DLL. Commit: `feat(agents): load the mod's DLL with the game`.
 4. **Another mod's DLL.** Load the DLL of the old row first. See [chaining.md](../../findings/dll/chaining.md#method). Commit: `feat(agents): load another mod's DLL before ours`.

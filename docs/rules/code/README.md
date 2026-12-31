@@ -10,3 +10,4 @@ Rules for code in every package, one file per topic. The tests and coverage are 
 | [lint.md](lint.md) | What `npm run lint` checks, and the scripts it runs |
 | [typescript.md](typescript.md) | The bridge's TypeScript setup |
 | [rust.md](rust.md) | The bridge window app's Rust setup |
+| [cpp.md](cpp.md) | The C++ setup of the mod's DLL |
