@@ -1,6 +1,6 @@
 # Our DLLs
 
-The two DLLs of the agent players mod: the diplomacy DLL, which works in every game, and the local game DLL, which a [local game](../slot-type/game-modes.md#local) needs. How each hook was found is in the [DLL findings](../../../findings/dll/README.md).
+The two DLLs of the agent players mod: the diplomacy DLL, which works in every game, and the local game DLL, which loads only in a [local game](../slot-type/game-modes.md#local) with agents. How each hook was found is in the [DLL findings](../../../findings/dll/README.md).
 
 The diplomacy DLL sends an agent's denouncements at once. The local game DLL isn't built yet. The [roadmap](../../../roadmap/phase-4/README.md#steps) has the steps.
 

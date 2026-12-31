@@ -6,7 +6,7 @@ How a mod gets the game to load a DLL of its own, and how that DLL uses the game
 
 ## Questions
 
-None open.
+1. Can our DLL add hooks from a Lua call, once a game is loaded? Every test added them as the game's DLL loaded. The thread that runs the game's rules may be inside a function that gets a hook.
 
 ## What we know now
 
