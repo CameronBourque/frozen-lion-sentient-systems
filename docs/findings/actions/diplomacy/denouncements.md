@@ -8,6 +8,7 @@ How an agent in a human seat can denounce a player with no session and no switch
 
 1. Does `SendAction` work for an agent in a local game?
 2. Do the other actions of `DiplomacyActionTypes`, such as `DECLARE_FRIEND`, `ALLY`, and `SET_EMBASSY`, go out the same way, and do they ask the other player first?
+3. In a running game, does `SendAction` return false for a type that doesn't exist, with nothing in the logs?
 
 ## What we know now
 
@@ -48,9 +49,19 @@ The function at `0x180187D30` in `GameCore_XP2_FinalRelease.dll` sends every dip
 
 An action between two AIs is carried out at once, with no send.
 
+The function at `0x1801659F0` makes the check on `GAME_MODE`. It has two callers, and both are in this function. From game files, 2026-12-31.
+
 - **Skipping the check is enough.** With the two jumps at `0x180187DEF` and `0x180187E4B` replaced in the running game's memory, agents denounced two AIs and another agent in about 70 ms each. The game sent and handled each action itself.
 - **Lua can't pass the check.** `GameConfiguration.SetGameMode` in the UI state changes a copy that the gameplay DLL doesn't read, even when held for 1 s. `SetSlotStatus` didn't make the agent an AI there either. The gameplay state can only read both.
 - **No other call denounces.** `PlayerOperations` has none, and neither has the gameplay state's diplomacy object. Confirmed in the lists of both states.
+
+### The send function
+
+From game files, 2026-12-31. No hook has used these yet.
+
+- **`SendAction` goes through `0x180187ED0`.** Its arguments are the sender, the target, the action's type, and the table. It makes the action, and calls `0x180187D30` with it.
+- **One other function goes through it,** at `0x180596530`. It passes the same arguments on. What calls it wasn't found.
+- **A type that doesn't exist returns false.** The function looks up the type first, and returns before it uses either player. So a hook there can answer Lua whether it is on, and the call is safe without the hook.
 
 ## Method
 
@@ -60,6 +71,7 @@ An action between two AIs is carried out at once, with no send.
 4. For the switch, call `PlayerManager.SetLocalPlayerAndObserver` with the agent in `GameCore_Tuner`. Set the slots of the other human players back to `SS_TAKEN`, send the call, and switch back.
 5. For the game speed, host a new game with `GameConfiguration.SetGameSpeedType`, let you and an AI meet, and denounce it on turn 1. End each turn, and read the check for a formal war.
 6. For the check, find the function in the DLL through the text "Sending Action", and disassemble it with `dumpbin`. In the running game, check the bytes at both jumps, replace them with `nop`, repeat step 2, and put the bytes back.
+7. For the send function, find the code that registers the name `SendAction` for Lua, and follow its calls to `0x180187D30`. List every direct call and jump to `0x180187ED0`, and every direct call to `0x1801659F0`.
 
 ## Results
 
@@ -79,4 +91,4 @@ Turn 97, with you as player 0. The time is from the call to the UI state seeing 
 | 1 to AI 4 | 0 | Yes | Denounced | 70 ms |
 | 2 to agent 1 | 0 | Yes | Denounced | 70 ms |
 
-Date checked: 2026-12-30.
+Date checked: running game on 2026-12-30, and the send function in the game files on 2026-12-31.
