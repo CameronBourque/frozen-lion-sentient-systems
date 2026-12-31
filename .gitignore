@@ -12,3 +12,4 @@ packages/core/app/src-tauri/target/
 packages/core/app/src-tauri/gen/
 packages/core/app/src-tauri/binaries/
 packages/agents/mod/Binaries/
+packages/agents/mod/Data/SentientSystemsAgents_GameCore.sql

@@ -20,6 +20,10 @@ How the tests run, where they go, and the coverage they need, in every package. 
   The tests need no game. `test/stand-in.cpp` becomes a DLL with the exports of the game's own, which records the arguments of its last call. The build puts it in folders laid out as the game's are, and leaves it out for the test of a missing DLL.
 
   It lacks the last export, for the test of one that the game drops.
+
+  `test/other-mod.cpp` stands in for another mod's DLL. `next-dll.test.cpp` writes the game's two databases with the mod's own SQL, so that our DLL finds it there.
+
+  `game-core-sql.test.mjs` runs with Vitest instead. It runs the SQL that names the DLL on an SQLite database in memory.
 - `npm run coverage` runs the tests and measures coverage. Statements, branches, functions, and lines must each stay at 98% or more, or the run fails.
 
   To leave a file out, add it to the coverage `exclude` list in `vitest.config.js` with a comment that gives the reason.
@@ -33,7 +37,10 @@ How the tests run, where they go, and the coverage they need, in every package. 
   The `app` job runs on Windows. It installs the Rust that `rust-toolchain.toml` names, runs `npm run app:prepare`, which builds the bridge executable and the page, and runs `npm run smoke:exe`, which starts the executable, since the tests run the source with Node.
 
   Then it runs the app's `npm run check`, which runs rustfmt, clippy, and the Rust tests, and `cargo build --release`, which builds the app that ships.
-  The `dll` job runs `npm run build:dll` on Windows, macOS, and Linux. The tests run only on Windows, so the job builds there with MinGW-w64 too. That build is the one that tests `src/stubs.S`.
+  The `dll` job runs `npm run build:dll` on Windows with MSVC, which builds the DLL that ships and runs its tests.
+- The `DLL` workflow in `.github/workflows/dll.yml` builds the DLL with MinGW-w64 on Windows, macOS, and Linux. The tests run only on Windows, so that build is the one that tests `src/stubs.S`.
+
+  It runs only on a pull request that changes `packages/agents/dll/` or the workflow. GitHub is short of macOS machines, so a job can wait for one, and GitHub cancelled two after 15 minutes on 2026-12-31. To run it by hand, choose **Run workflow** on its page.
 - CI runs on each pull request and on each push to `main`. A pull request restores caches only from its own ref and from `main`, so the runs on `main` save the caches that every pull request restores.
 - Each job that runs `npm ci` caches the npm downloads. The `test-lua` job also caches the Lua build and the `.luarocks/` folder that holds the rocks. The `ROCKS` value in the job's `env` pins the rock versions, and the rocks cache key includes it. To change a rock version, edit `ROCKS`.
 

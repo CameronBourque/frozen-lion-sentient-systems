@@ -1,11 +1,14 @@
 // DLL build and its tests: packages/agents/README.md
 
 import { execFileSync, spawnSync } from "node:child_process";
+import { copyFileSync, rmSync } from "node:fs";
 import path from "node:path";
 
 const onWindows = process.platform === "win32";
 const source = path.resolve(import.meta.dirname, "..");
 const build = path.join(source, "build");
+const sql = "SentientSystemsAgents_GameCore.sql";
+const modSql = path.join(source, "..", "mod", "Data", sql);
 
 // Visual Studio has a CMake of its own that isn't on the PATH.
 function findCmake() {
@@ -28,11 +31,21 @@ if (!cmake) {
 const ctest = cmake === "cmake" ? "ctest" : path.join(path.dirname(cmake), "ctest.exe");
 
 try {
+	// SQL with no DLL stops every game: docs/design/agents/dll.md#code
+	rmSync(modSql, { force: true });
+
 	execFileSync(cmake, ["-S", source, "-B", build, ...process.argv.slice(2)], { stdio: "inherit" });
 	execFileSync(cmake, ["--build", build, "--config", "Release"], { stdio: "inherit" });
 
-	if (onWindows) execFileSync(ctest, ["--test-dir", build, "-C", "Release", "--output-on-failure"], { stdio: "inherit" });
-	else console.log("Built the DLL. Its tests are Windows programs, so CI runs them.");
+	if (onWindows) {
+		execFileSync(ctest, ["--test-dir", build, "-C", "Release", "--output-on-failure"], { stdio: "inherit" });
+		copyFileSync(path.join(source, sql), modSql);
+	} else {
+		console.log("Built the DLL. Its tests are Windows programs, so CI runs them. Only a build on Windows writes the SQL that names it.");
+	}
 } catch (error) {
+	// A program that failed has shown its own errors.
+	if (error.status === undefined) console.error(error.message);
+
 	process.exit(error.status ?? 1);
 }

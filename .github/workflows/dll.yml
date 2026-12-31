@@ -1,0 +1,48 @@
+name: DLL
+
+# Only for changes to the DLL, since Macs are scarce: docs/rules/testing.md
+on:
+  pull_request:
+    paths:
+      - packages/agents/dll/**
+      - .github/workflows/dll.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push makes the older run's builds stale.
+concurrency:
+  group: dll-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Two of these can't run the tests: docs/rules/testing.md
+  mingw:
+    name: MinGW-w64 (${{ matrix.name }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows
+            os: windows-latest
+            options: --toolchain mingw.cmake -G Ninja
+          - name: macOS
+            os: macos-latest
+            install: brew install mingw-w64
+          - name: Linux
+            os: ubuntu-latest
+            install: sudo apt-get update && sudo apt-get install -y g++-mingw-w64-x86-64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - if: matrix.install
+        run: ${{ matrix.install }}
+      # PowerShell drops the -- that npm needs.
+      - run: npm run build:dll -- ${{ matrix.options }}
+        shell: bash

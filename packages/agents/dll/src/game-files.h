@@ -4,3 +4,6 @@
 #include <filesystem>
 
 std::filesystem::path GameDllPath();
+
+// The game writes its logs and databases there.
+std::filesystem::path LocalDataPath();

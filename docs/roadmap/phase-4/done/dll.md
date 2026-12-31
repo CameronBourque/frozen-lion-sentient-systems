@@ -63,7 +63,7 @@ Pull request: feat(agents): build a DLL of the mod's own.
 
 The checks ran on Windows on 2026-12-31.
 
-- **A missing DLL.** In a running game, SQL that names a missing DLL stopped each game that uses the mod. With the SQL missing too, the game played on its own DLL. So the build is to write the SQL together with the DLL, in the [DLL load](../dll-load.md).
+- **A missing DLL.** In a running game, SQL that names a missing DLL stopped each game that uses the mod. With the SQL missing too, the game played on its own DLL. So the build is to write the SQL together with the DLL, in the [DLL load](#dll-load).
 - **The exports.** All 157 have the names and ordinals of the installed game's DLL.
 - **The tests.** They passed for the builds of MSVC and of MinGW-w64, beside a small DLL that stands in for the game's. Three deliberate mistakes, tried with MSVC, each failed the test meant for them.
 - **CI.** The `dll` job builds on Windows, macOS, and Linux, and runs the tests on Windows for both compilers. It first runs on this step's pull request.
@@ -75,3 +75,22 @@ Where the results live:
 - The missing DLL is in [findings/dll/loading.md](../../../findings/dll/loading.md#when-the-dll-cant-work).
 - What each system needs, and the rules for the code, are in [rules/code/cpp.md](../../../rules/code/cpp.md). The tests are in [rules/testing.md](../../../rules/testing.md#tests-and-coverage).
 - What macOS and Linux players need first is in [tech-debt/macos-linux-releases.md](../../../tech-debt/macos-linux-releases.md).
+
+## DLL load
+
+Pull request: feat(agents): load a DLL of the mod's own.
+
+The game loads our DLL in every Gathering Storm game with the mod on, and our DLL loads the DLL that another mod named. It still hooks nothing.
+
+The checks ran in a running game on Windows on 2026-12-31, on DirectX 11 and 12.
+
+- **Alone.** New games ran on our DLL with DirectX 11, and so did a load of its own save. With DirectX 12, only the test DLL ran alone.
+- **Beside DeDesync.** New games and loads ran with both DLLs, and DeDesync's changes were in the game's code.
+- **Starts from the menus.** **Create Game**, **Play Now**, and loads from the main menu and the pause menu each gave our DLL a fresh database to read. The test DLL showed this.
+- **No build, or a failed one.** The game played on its own DLL. A build with the DLL locked failed, and left no SQL.
+- **Not tested.** Another published mod's DLL than DeDesync's, and a game with agents beside it.
+
+Where the results live:
+
+- How the game loads the DLL, and why, is in [design/agents/dll.md](../../../design/agents/dll.md#two-ways-in).
+- The starts and DeDesync are in [findings/dll/chaining.md](../../../findings/dll/chaining.md#results). Our DLL alone is in [loading.md](../../../findings/dll/loading.md#results).

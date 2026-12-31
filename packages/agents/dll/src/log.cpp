@@ -4,17 +4,11 @@
 #include <windows.h>
 
 #include <cwchar>
+#include <filesystem>
 #include <iterator>
 #include <string>
 
-static std::wstring LogPath() {
-	static constexpr wchar_t path[] = L"%LOCALAPPDATA%\\Firaxis Games\\Sid Meier's Civilization VI\\Logs\\SentientSystemsDll.log";
-	std::wstring expanded(ExpandEnvironmentStringsW(path, nullptr, 0), L'\0');
-
-	ExpandEnvironmentStringsW(path, expanded.data(), static_cast<DWORD>(expanded.size()));
-
-	return expanded;
-}
+#include "game-files.h"
 
 static std::string Utf8(std::wstring_view text) {
 	const int length = static_cast<int>(text.size());
@@ -26,7 +20,8 @@ static std::string Utf8(std::wstring_view text) {
 }
 
 void Log(std::wstring_view message) {
-	const HANDLE file = CreateFileW(LogPath().c_str(), FILE_APPEND_DATA, FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr, OPEN_ALWAYS, 0, nullptr);
+	const std::filesystem::path path = LocalDataPath() / L"Logs" / L"SentientSystemsDll.log";
+	const HANDLE file = CreateFileW(path.c_str(), FILE_APPEND_DATA, FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr, OPEN_ALWAYS, 0, nullptr);
 
 	// With no log file, the game still has to play.
 	if (file == INVALID_HANDLE_VALUE) return;

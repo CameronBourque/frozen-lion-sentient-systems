@@ -7,6 +7,7 @@
 
 #include "game-files.h"
 #include "log.h"
+#include "next-dll.h"
 
 extern "C" void* g_targets[EXPORT_COUNT];
 
@@ -15,12 +16,17 @@ static constexpr const char* EXPORT_NAMES[EXPORT_COUNT] = {
 };
 
 static HMODULE g_gameDll;
+static HMODULE g_nextDll;
 static INIT_ONCE g_once = INIT_ONCE_STATIC_INIT;
 
 static void* MissingExport() {
 	Log(L"The game called an export that its own DLL doesn't have.");
 
 	return nullptr;
+}
+
+static void* FindExport(HMODULE dll, const char* name) {
+	return dll ? reinterpret_cast<void*>(GetProcAddress(dll, name)) : nullptr;
 }
 
 static BOOL CALLBACK LoadGameDll(PINIT_ONCE, void*, void**) {
@@ -34,10 +40,20 @@ static BOOL CALLBACK LoadGameDll(PINIT_ONCE, void*, void**) {
 		return FALSE;
 	}
 
+	// Other mods' DLLs need the game's first: docs/findings/dll/chaining.md
+	g_nextDll = LoadNextDll();
+
 	int missing = 0;
+	int replaced = 0;
 
 	for (int i = 0; i < EXPORT_COUNT; ++i) {
-		void* target = reinterpret_cast<void*>(GetProcAddress(g_gameDll, EXPORT_NAMES[i]));
+		void* target = FindExport(g_gameDll, EXPORT_NAMES[i]);
+		void* next = FindExport(g_nextDll, EXPORT_NAMES[i]);
+
+		if (next && next != target) {
+			++replaced;
+			target = next;
+		}
 
 		if (!target) {
 			++missing;
@@ -47,7 +63,7 @@ static BOOL CALLBACK LoadGameDll(PINIT_ONCE, void*, void**) {
 		g_targets[i] = target;
 	}
 
-	Log(L"Loaded the game's DLL. Exports: " + std::to_wstring(EXPORT_COUNT) + L", missing: " + std::to_wstring(missing) + L".");
+	Log(L"Loaded the game's DLL. Exports: " + std::to_wstring(EXPORT_COUNT) + L", missing: " + std::to_wstring(missing) + L", from another mod's DLL: " + std::to_wstring(replaced) + L".");
 
 	return TRUE;
 }
@@ -76,7 +92,10 @@ BOOL APIENTRY DllMain(HMODULE, DWORD reason, void* processIsEnding) {
 	if (reason == DLL_PROCESS_ATTACH) return CanLoad();
 
 	// Each game needs a fresh copy: docs/findings/dll/loading.md
-	if (reason == DLL_PROCESS_DETACH && !processIsEnding && g_gameDll) FreeLibrary(g_gameDll);
+	if (reason == DLL_PROCESS_DETACH && !processIsEnding) {
+		if (g_nextDll) FreeLibrary(g_nextDll);
+		if (g_gameDll) FreeLibrary(g_gameDll);
+	}
 
 	return TRUE;
 }

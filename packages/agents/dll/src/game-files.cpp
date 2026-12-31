@@ -17,3 +17,13 @@ std::filesystem::path GameDllPath() {
 
 	return game / L"DLC" / L"Expansion2" / L"Binaries" / L"Win64" / L"GameCore_XP2_FinalRelease.dll";
 }
+
+std::filesystem::path LocalDataPath() {
+	static constexpr wchar_t path[] = L"%LOCALAPPDATA%\\Firaxis Games\\Sid Meier's Civilization VI";
+	std::wstring expanded(ExpandEnvironmentStringsW(path, nullptr, 0), L'\0');
+
+	ExpandEnvironmentStringsW(path, expanded.data(), static_cast<DWORD>(expanded.size()));
+
+	// The size counts the null at the end.
+	return expanded.c_str();
+}
