@@ -81,7 +81,7 @@ The `#` column sets the order, and a step's file has no number. A step is one pu
 | 51 | Game over for every agent | Game over once every agent player in the game is defeated, and nothing sent to an agent after its own defeat | `fix(core): end the run only when every agent player is defeated` | Done. See [runs.md](done/runs.md#game-over-for-every-agent) |
 | 52 | Fog of war check | Each agent's state and choices hold only what its player's own screens would show | `fix(core): hide unmet players from an agent's state` | Done. See [fog-of-war.md](done/fog-of-war.md#fog-of-war-check) |
 | 53 | Checkpoint IDs | An ID of its own in every save, which names the agents' memory of that moment | `feat(core): give each save its own checkpoint ID` | Done. See [memory.md](done/memory.md#checkpoint-ids) |
-| 54 | [Memory snapshots](memory-snapshots.md) | A copy of the memory for each save, and the right copy back after a load | `feat(core): restore agent memory from the save's checkpoint` | |
+| 54 | Memory snapshots | A copy of the memory for each save, and the right copy back after a load | `feat(core): restore agent memory from the save's checkpoint` | Done. See [memory.md](done/memory.md#memory-snapshots) |
 | 55 | [Checkpoint ID in metrics](checkpoint-in-metrics.md) | The checkpoint ID on each metrics line, and a report on the finished branch only | `feat(core): evaluate only the branch that finished` | |
 | 56 | [DLL build](dll-build.md) | Our DLL built in the repo and in CI, and loaded by the game with no hooks | `feat(agents): load a DLL of the mod's own` | |
 | 57 | [Diplomacy DLL](dll-diplomacy.md) | A small DLL of its own that sends an agent's denouncement at once, in every game | `feat(agents): send an agent's denouncements at once` | |

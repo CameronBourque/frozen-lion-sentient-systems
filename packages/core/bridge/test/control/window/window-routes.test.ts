@@ -12,6 +12,7 @@ import { settingsStore } from "../../../src/settings.js";
 import { configWithKeys, providersListing } from "../../model/fake-providers.js";
 import { startGame } from "../../tuner/fake-game.js";
 import { callControl } from "./control-client.js";
+import { memoryAt } from "../../memory/memory-at.js";
 
 const TOKEN = "0123456789abcdef0123456789abcdef";
 const KEY = "sk-test-0123456789";
@@ -55,7 +56,7 @@ async function serveWindow(): Promise<{ file: string; call: (method: string, rou
 		client,
 		logger: new Logger("error"),
 		knowledge: new Map(),
-		memory: (playerID) => path.join(root, `player-${playerID}`),
+		memory: memoryAt((playerID) => path.join(root, `player-${playerID}`)),
 		providers: providersListing(() => Promise.resolve({ ok: true, models: [{ id: "model-a", name: "model-a", efforts: ["provider-default", "low"] }] })),
 		facts: () => Promise.resolve({ ok: true, facts: {} }),
 		exit: () => undefined,

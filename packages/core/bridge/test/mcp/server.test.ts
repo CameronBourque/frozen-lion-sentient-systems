@@ -6,10 +6,11 @@ import packageJson from "../../package.json" with { type: "json" };
 import type { GameClient } from "../../src/game/client.js";
 import { SERVER_NAME, createServer } from "../../src/mcp/server.js";
 import { QUIET, connectTools } from "./tools.js";
+import { memoryAt } from "../memory/memory-at.js";
 
 test("an in-process client connects and reads the bridge's name and version", async () => {
 	const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
-	const server = createServer({ client: {} as GameClient, player: () => Promise.resolve({ ok: false, error: "No game" }), memory: () => "", logger: QUIET });
+	const server = createServer({ client: {} as GameClient, player: () => Promise.resolve({ ok: false, error: "No game" }), memory: memoryAt(() => ""), logger: QUIET });
 	const client = new Client({ name: "test", version: "1.0.0" });
 
 	await server.connect(serverSide);

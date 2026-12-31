@@ -10,7 +10,7 @@ A `GAME_EXIT` line from the [exit line](../core/mod/lines/load-and-end.md#exit-l
 
 A signal that comes while a cancelled turn still waits on a call waits for it to finish, so the new turn never shares the agent with the old one.
 
-The load also resets every agent. Its next turn plays even on a turn number it already ended, because the loaded save may be an earlier copy of that turn. It calls `startMemory` again, as on a restart, because the loaded game may be another game or an earlier save.
+The load also resets every agent. Its next turn plays even on a turn number it already ended, because the loaded save may be an earlier copy of that turn. The turn waits until the bridge has [restored the memory](../memory.md#restore) of the loaded save, and a cancelled turn can no longer write to it.
 
 The turns after the loaded one write their [metrics lines](../evaluation/metrics-line.md#turns-and-failures) again, and the loaded turn keeps the ones it has.
 

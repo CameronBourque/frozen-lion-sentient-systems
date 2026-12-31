@@ -3,8 +3,9 @@
 import { type CoreEvent, turnField, turnName } from "../events.js";
 import { readGame } from "../game/game.js";
 import type { Knowledge } from "../knowledge.js";
-import type { MemorySource, ToolContext } from "../mcp/context.js";
+import type { ToolContext } from "../mcp/context.js";
 import { connectClient, toolDefinitions } from "../mcp/in-process.js";
+import type { SharedMemory } from "../memory/agent-memory.js";
 import { type GameEnding, writeFinalMetrics } from "../metrics/metrics-file.js";
 import { createServer } from "../mcp/server.js";
 import { writeReplay } from "../metrics/replay.js";
@@ -16,7 +17,7 @@ type Signal = Extract<CoreEvent, { type: "turn" | "session" }>;
 
 export interface SignalContext extends Omit<LoopContext, "metricsTurns"> {
 	knowledge: Knowledge;
-	memory: MemorySource;
+	memory: SharedMemory;
 	onTurnEnded?: (ended: number) => void;
 	onStopRun?: (reason: string) => void;
 	onGameOver?: (reason: string) => void;
@@ -87,7 +88,6 @@ export function turnSignal(context: SignalContext): TurnSignal {
 
 			// The loaded game may be an earlier save, so the agent starts over.
 			if (loaded.delete(playerId)) {
-				agent.first = true;
 				agent.endedTurn = undefined;
 			}
 
@@ -239,7 +239,8 @@ export function turnSignal(context: SignalContext): TurnSignal {
 
 // Each agent gets its own MCP server, whose tools act for its player.
 async function buildAgent(context: SignalContext, playerID: number): Promise<SignalAgent> {
-	const { client, logger, memory } = context;
+	const { client, logger } = context;
+	const memory = context.memory.forTurns();
 	const system = systemPrompt(context.knowledge, DEFAULT_PROFILE);
 
 	system.warnings.forEach((warning) => logger.warn("prompt_warning", warning, { player: playerID }));
@@ -259,5 +260,5 @@ async function buildAgent(context: SignalContext, playerID: number): Promise<Sig
 	const toolContext: ToolContext = { client, player: () => Promise.resolve({ ok: true, playerID, name }), memory, logger };
 	const tools = await connectClient(createServer(toolContext));
 
-	return { playerID, system: system.text, tools, definitions: await toolDefinitions(tools), memoryFolder: memory(playerID), toolContext, first: true, readName };
+	return { playerID, system: system.text, tools, definitions: await toolDefinitions(tools), toolContext, memory, readName };
 }

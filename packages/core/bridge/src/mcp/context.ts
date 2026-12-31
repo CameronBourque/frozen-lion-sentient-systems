@@ -2,10 +2,8 @@
 
 import type { GameClient } from "../game/client.js";
 import type { Logger } from "../log.js";
+import type { MemorySource } from "../memory/agent-memory.js";
 import type { PlayerSource } from "./player.js";
-
-// Phase 4 can return a restored snapshot.
-export type MemorySource = (playerID: number) => string;
 
 export interface ToolContext {
 	client: GameClient;

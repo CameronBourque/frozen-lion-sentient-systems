@@ -27,7 +27,7 @@ import { GameClient } from "./game/client.js";
 import { KNOWLEDGE_FOLDER, knowledgeFromAssets, knowledgeFromFolder } from "./knowledge.js";
 import { startConfig } from "./load-config.js";
 import { logFilePath, Logger } from "./log.js";
-import { memoryFolder } from "./memory/store.js";
+import { createAgentMemory } from "./memory/agent-memory.js";
 import { closeKeys, processLineDrawing, processTerminal, terminalAsk, terminalAskText } from "./model/menu.js";
 import { cachedFacts, factsCachePath } from "./model/model-facts.js";
 import { providers } from "./model/providers/index.js";
@@ -63,7 +63,7 @@ const knowledge = isSea() ? knowledgeFromAssets(getAssetKeys(), (key) => getAsse
 logger.info("knowledge_loaded", `Read ${knowledge.size} knowledge files`, { count: knowledge.size });
 
 const client = new GameClient();
-const memory = (playerID: number): string => memoryFolder(settings.path, playerID);
+const memory = createAgentMemory(client, logger, settings.path);
 let controlHttp: ControlHttp | undefined;
 let closedLogPath: string | undefined;
 
@@ -137,13 +137,17 @@ if (screen !== undefined) {
 // A load's line goes in the new file, before what the control layer does.
 const lineHandlers: LineHandlers = {
 	chooseLogFile: (event) => onLoadEvent(event, { client, logger, feed, newLogFile: () => logFilePath(settings.path, new Date()) }),
-	onEvent: control.onEvent,
+	onEvent: (event) => {
+		// First, so a turn that the event starts waits for the restore.
+		void memory.onEvent(event);
+		control.onEvent(event);
+	},
 };
 
 client.on("connected", () => {
 	logger.info("connected", "Connected to the game's tuner");
 	// onConnect warns about its own failures, so nothing waits on it.
-	void onConnect(client, logger, control.isRunOn, lineHandlers);
+	void onConnect(client, logger, { isRunOn: control.isRunOn, memory }, lineHandlers);
 });
 client.on("disconnected", () => logger.info("disconnected", "Disconnected from the game's tuner"));
 client.on("output", (line) => readLine(line, logger, lineHandlers));

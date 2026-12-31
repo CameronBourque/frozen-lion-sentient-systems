@@ -5,11 +5,11 @@ import path from "node:path";
 import type { Client } from "@modelcontextprotocol/client";
 import type { GameClient } from "../../src/game/client.js";
 import { Logger } from "../../src/log.js";
-import type { MemorySource } from "../../src/mcp/context.js";
 import { type ToolOutput, callTool as callServerTool, connectClient } from "../../src/mcp/in-process.js";
 import type { PlayerSource } from "../../src/mcp/player.js";
 import { createServer } from "../../src/mcp/server.js";
 import type { FakeGame } from "../tuner/fake-game.js";
+import { memoryAt } from "../memory/memory-at.js";
 
 export const PLAYER_3: PlayerSource = () => Promise.resolve({ ok: true, playerID: 3 });
 
@@ -20,11 +20,11 @@ export const NOT_CONNECTED = { text: "The bridge isn't connected to the game. Lo
 export const QUIET = new Logger("error");
 
 // A memory folder no test writes to. Tests of the memory tools pass their own.
-const NO_MEMORY: MemorySource = () => path.join(os.tmpdir(), "no-memory");
+const NO_MEMORY = (): string => path.join(os.tmpdir(), "no-memory");
 
 // Connects an in-process client to a server for the player.
-export function connectTools(tuner: GameClient, player = PLAYER_3, logger = QUIET, memory = NO_MEMORY): Promise<Client> {
-	return connectClient(createServer({ client: tuner, player, memory, logger }));
+export function connectTools(tuner: GameClient, player = PLAYER_3, logger = QUIET, memory: (playerID: number) => string = NO_MEMORY): Promise<Client> {
+	return connectClient(createServer({ client: tuner, player, memory: memoryAt(memory), logger }));
 }
 
 // Other Lua prints nothing.

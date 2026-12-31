@@ -9,6 +9,7 @@ import { connectClient } from "../../src/mcp/in-process.js";
 import { HOLDS_REQUEST, TOOK_REQUEST } from "../../src/actions/changes.js";
 import { type FakeGame, startGame } from "../tuner/fake-game.js";
 import { NOT_CONNECTED, PLAYER_3, QUIET, answerStash, callTool, connectTools } from "./tools.js";
+import { memoryAt } from "../memory/memory-at.js";
 
 const OK = { ok: true };
 const REASON = "Testing the tool.";
@@ -75,7 +76,7 @@ describe("the seat claim", () => {
 	// Notes each claim among the commands the game got.
 	async function claiming(): Promise<{ outside: Client; order: string[] }> {
 		const order: string[] = [];
-		const outside = await connectClient(createServer({ client, player: PLAYER_3, memory: () => "", logger: QUIET, claimSeat: () => {
+		const outside = await connectClient(createServer({ client, player: PLAYER_3, memory: memoryAt(() => ""), logger: QUIET, claimSeat: () => {
 			order.push(CLAIMED);
 
 			return Promise.resolve();

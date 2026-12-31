@@ -8,10 +8,11 @@ import type { GameClient } from "../../src/game/client.js";
 import { callTool, connectClient, toolDefinitions } from "../../src/mcp/in-process.js";
 import { createServer } from "../../src/mcp/server.js";
 import { PLAYER_3, QUIET } from "./tools.js";
+import { memoryAt } from "../memory/memory-at.js";
 
 // Listing the tools calls none of them, so the tuner is never used.
 function bridgeServer(): McpServer {
-	return createServer({ client: {} as GameClient, player: PLAYER_3, memory: () => "", logger: QUIET });
+	return createServer({ client: {} as GameClient, player: PLAYER_3, memory: memoryAt(() => ""), logger: QUIET });
 }
 
 test("the server sees the agent client's name and the bridge's version", async () => {

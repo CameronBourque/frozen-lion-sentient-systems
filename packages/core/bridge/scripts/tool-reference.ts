@@ -12,7 +12,7 @@ const OUTPUT = new URL("../../../../docs/reference/tools.md", import.meta.url);
 const client = await connectClient(createServer({
 	client: {} as GameClient,
 	player: () => Promise.resolve({ ok: false, error: "The tool reference reads no game." }),
-	memory: () => "",
+	memory: { use: () => Promise.reject(new Error("The tool reference reads no memory.")) },
 	logger: new Logger("error"),
 }));
 

@@ -3,6 +3,7 @@
 import type { LogFields, Logger } from "./log.js";
 import { LOG_EVENTS, type LogEventFields } from "./log-events.js";
 import type { LogLevel } from "./log-levels.js";
+import { CHECKPOINT_ID } from "./memory/checkpoints.js";
 
 const TAG = "[SENTIENTSYSTEMS]";
 
@@ -45,7 +46,6 @@ const TOKEN = /^\d+$/;
 const HANDLER = /^\w+$/;
 const END_TYPE = /^[A-Z_]+$/;
 const OPTION = /^\w+$/;
-const CHECKPOINT = /^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/;
 // \p is a percent sign, which the game's log reads as a printf code.
 const ESCAPE = /\\([\\np])/g;
 const ESCAPED = { n: "\n", p: "%", "\\": "\\" } as const;
@@ -150,7 +150,7 @@ const KINDS: Kind[] = [
 	{
 		name: "GAME_SAVED",
 		example: "[SENTIENTSYSTEMS] GAME_SAVED 6b360493-ce51-8f99-ac08-86d7a9590c5c 6b360495-c891-8959-a557-9dcf383a6d16",
-		parse: (args) => args.length === 2 && args.every((id) => CHECKPOINT.test(id))
+		parse: (args) => args.length === 2 && args.every((id) => CHECKPOINT_ID.test(id))
 			? { type: "game_saved", checkpoint: args[0], next: args[1] }
 			: `GAME_SAVED needs the save's checkpoint ID and the next one, and got "${args.join(" ")}"`,
 	},

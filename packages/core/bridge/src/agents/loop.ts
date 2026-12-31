@@ -8,7 +8,8 @@ import type { GameClient } from "../game/client.js";
 import type { Logger } from "../log.js";
 import { type LogEventFields, logEvent } from "../log-events.js";
 import type { ToolContext } from "../mcp/context.js";
-import { readMemory, startMemory } from "../memory/store.js";
+import type { TurnMemory } from "../memory/agent-memory.js";
+import { type Memory, readMemory } from "../memory/store.js";
 import { writeMetrics } from "../metrics/metrics-file.js";
 import type { ToolDefinition } from "../model/client.js";
 import { sectionSizes } from "../state/sizes.js";
@@ -31,9 +32,9 @@ export interface Agent {
 	system: string;
 	tools: Client;
 	definitions: ToolDefinition[];
-	memoryFolder: string;
 	toolContext: ToolContext;
-	first: boolean;
+	// The same one that the tools write through.
+	memory: TurnMemory;
 	endedTurn?: TurnStart;
 }
 
@@ -101,7 +102,7 @@ export async function playTurn(agent: Agent, context: LoopContext, { again = 0, 
 	const isAgain = again > 0;
 	const state = await readState(client, agent.playerID);
 
-	if (signal?.aborted === true) {
+	if (isAborted(signal)) {
 		return cancelTurn(logger, agent, signal);
 	}
 
@@ -125,12 +126,14 @@ export async function playTurn(agent: Agent, context: LoopContext, { again = 0, 
 		await writeMetrics(client, logger, { turn, point: "start", time: now() });
 	}
 
-	const read = agent.first ? startMemory(agent.memoryFolder, turn, now()) : readMemory(agent.memoryFolder, now());
+	const memory = await readAgentMemory(agent, context);
 
-	agent.first = false;
-	read.warnings.forEach((warning) => logger.warn("memory_warning", warning, { player: agent.playerID }));
+	// The wait for a restore can take seconds.
+	if (isAborted(signal)) {
+		return cancelTurn(logger, agent, signal);
+	}
 
-	const message = turnMessage({ state: state.value, memory: read.memory, journalEntries: context.journalEntries, again: isAgain });
+	const message = turnMessage({ state: state.value, memory, journalEntries: context.journalEntries, again: isAgain });
 
 	logStateSize(logger, agent.playerID, state.value, message, isAgain ? { again: true } : {});
 
@@ -143,6 +146,19 @@ export async function playTurn(agent: Agent, context: LoopContext, { again = 0, 
 	}
 
 	return result;
+}
+
+// A call, since the types take a signal checked once as settled.
+function isAborted(signal: AbortSignal | undefined): boolean {
+	return signal?.aborted === true;
+}
+
+async function readAgentMemory(agent: Agent, { logger, now }: LoopContext): Promise<Memory> {
+	const { memory, warnings } = await agent.memory.start(agent.playerID, (folder) => readMemory(folder, now()));
+
+	warnings.forEach((warning) => logger.warn("memory_warning", warning, { player: agent.playerID }));
+
+	return memory;
 }
 
 type TurnKind = Pick<LogEventFields<"state_size">, "again" | "answer">;
@@ -164,11 +180,11 @@ function isWaiting(state: State): boolean {
 
 // Answer turns: docs/design/agents/turn-loop/answer-turns.md
 export async function answerSessions(agent: Agent, context: LoopContext, { signal }: TurnOptions = {}): Promise<TurnResult> {
-	const { client, logger, now } = context;
+	const { client, logger } = context;
 	const player = agent.playerID;
 	const state = await readState(client, player);
 
-	if (signal?.aborted === true) {
+	if (isAborted(signal)) {
 		return cancelTurn(logger, agent, signal);
 	}
 
@@ -186,11 +202,12 @@ export async function answerSessions(agent: Agent, context: LoopContext, { signa
 		return leaveUnanswered(agent, context, "The run has no model to answer with");
 	}
 
-	// After a restart between turns, this is the agent's first call.
-	const read = agent.first ? startMemory(agent.memoryFolder, state.value.turn, now()) : readMemory(agent.memoryFolder, now());
+	const memory = await readAgentMemory(agent, context);
 
-	agent.first = false;
-	read.warnings.forEach((warning) => logger.warn("memory_warning", warning, { player }));
+	// The wait for a restore can take seconds.
+	if (isAborted(signal)) {
+		return cancelTurn(logger, agent, signal);
+	}
 
 	// A failed read keeps the turn going, so the agent can answer again.
 	const answered = async (): Promise<boolean> => {
@@ -199,7 +216,7 @@ export async function answerSessions(agent: Agent, context: LoopContext, { signa
 		return after.ok && !isWaiting(after.value);
 	};
 
-	const message = turnMessage({ state: state.value, memory: read.memory, journalEntries: context.journalEntries, again: false, answer: true });
+	const message = turnMessage({ state: state.value, memory, journalEntries: context.journalEntries, again: false, answer: true });
 
 	logStateSize(logger, player, state.value, message, { answer: true });
 
@@ -303,8 +320,8 @@ function isCancelReason(reason: unknown): reason is CancelReason {
 	return typeof reason === "string" && Object.hasOwn(CANCEL_TEXT, reason);
 }
 
-function cancelTurn(logger: Logger, agent: Agent, signal: AbortSignal): TurnResult {
-	const why = isCancelReason(signal.reason) ? CANCEL_TEXT[signal.reason] : CANCEL_TEXT.load;
+function cancelTurn(logger: Logger, agent: Agent, signal: AbortSignal | undefined): TurnResult {
+	const why = isCancelReason(signal?.reason) ? CANCEL_TEXT[signal.reason] : CANCEL_TEXT.load;
 
 	logger.info("turn_cancelled", `Player ${agent.playerID}'s turn was cancelled, because ${why}`, { player: agent.playerID });
 

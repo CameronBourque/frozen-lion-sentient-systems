@@ -1,6 +1,7 @@
 // Agent SDK runner: docs/design/core/run-modes/anthropic-agent-sdk-runner.md
 
 import fs from "node:fs";
+import path from "node:path";
 import type { ApiKeySource, EffortLevel, HookCallback, HookInput, HookJSONOutput, Options, PostToolUseFailureHookInput, PostToolUseHookInput, PreToolUseHookInput, SDKAssistantMessage, SDKMessage, SDKResultMessage, SDKSystemMessage, SDKUserMessage } from "@anthropic-ai/claude-agent-sdk";
 import { query as sdkQuery } from "@anthropic-ai/claude-agent-sdk";
 import type { ModelSetting } from "../../config.js";
@@ -92,7 +93,9 @@ async function runQuery(query: QueryFunction, model: AgentSdkModel, sdkRun: SdkR
 	};
 
 	try {
-		return await readMessages(query({ prompt: sdkRun.prompt.messages, options: queryOptions(sdkRun, model, http.url, abortController) }), sdkRun);
+		const cwd = await agent.memory.use(agent.playerID, makeMemoryRoot);
+
+		return await readMessages(query({ prompt: sdkRun.prompt.messages, options: queryOptions(sdkRun, model, { url: http.url, cwd, abortController }) }), sdkRun);
 	} catch (error) {
 		return signal.aborted ? { aborted: true } : { failed: `The Agent SDK failed: ${String(error)}`, stopRun: false };
 	} finally {
@@ -104,12 +107,24 @@ async function runQuery(query: QueryFunction, model: AgentSdkModel, sdkRun: SdkR
 	}
 }
 
-// Parity: docs/design/core/run-modes/runners.md#parity-check
-function queryOptions(sdkRun: SdkRun, { id, effort, env }: AgentSdkModel, url: string, abortController: AbortController): Options {
-	const { agent } = sdkRun.run;
+// Windows can't replace an agent's own folder while the SDK runs in it.
+function makeMemoryRoot(agentFolder: string): string {
+	const root = path.dirname(agentFolder);
 
-	// The memory folder holds no AGENTS.md, which the SDK would load.
-	fs.mkdirSync(agent.memoryFolder, { recursive: true });
+	fs.mkdirSync(root, { recursive: true });
+
+	return root;
+}
+
+interface QueryPlace {
+	url: string;
+	cwd: string;
+	abortController: AbortController;
+}
+
+// Parity: docs/design/core/run-modes/runners.md#parity-check
+function queryOptions(sdkRun: SdkRun, { id, effort, env }: AgentSdkModel, { url, cwd, abortController }: QueryPlace): Options {
+	const { agent } = sdkRun.run;
 
 	return {
 		systemPrompt: agent.system,
@@ -117,7 +132,7 @@ function queryOptions(sdkRun: SdkRun, { id, effort, env }: AgentSdkModel, url: s
 		mcpServers: { [SERVER_NAME]: { type: "http", url } },
 		strictMcpConfig: true,
 		settingSources: [],
-		cwd: agent.memoryFolder,
+		cwd,
 		persistSession: false,
 		permissionMode: "dontAsk",
 		env,

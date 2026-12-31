@@ -47,9 +47,12 @@ type ReadResult<T> =
 const FRONT_MATTER = /^---\r?\n(?<yaml>[\s\S]*?)\r?\n---(?:\r?\n|$)/;
 const ENTRY_HEADINGS = /^## Turn (?<turn>\d+)[ \t]*$/gm;
 
-// Callers pass the folder, so phase 4 can point them at a snapshot.
 export function memoryFolder(configFile: string, playerID: number): string {
-	return path.join(path.dirname(configFile), "memory", `player-${playerID}`);
+	return path.join(memoryRoot(configFile), `player-${playerID}`);
+}
+
+export function memoryRoot(configFile: string): string {
+	return path.join(path.dirname(configFile), "memory");
 }
 
 // Call before a write, so a file it can't read is already aside.
@@ -69,22 +72,6 @@ export function readDecisions(folder: string, now: Date): { decisions: DecisionR
 	const decisions = readFile(folder, DECISIONS_FILE, parseDecisions, now, warnings) ?? EMPTY.decisions;
 
 	return { decisions, warnings };
-}
-
-// Checkpoint IDs replace this: docs/roadmap/phase-4/README.md
-export function startMemory(folder: string, turn: number, now: Date): { memory: Memory; warnings: string[] } {
-	const read = readMemory(folder, now);
-
-	if (!isStale(read.memory, turn)) {
-		return read;
-	}
-
-	const aside = `${folder}.old-${timeStamp(now)}`;
-
-	fs.renameSync(folder, aside);
-	read.warnings.push(`The memory in ${folder} is from another game or a later turn than ${turn}, so the agent starts with empty memory. The old memory is at ${aside}`);
-
-	return { memory: EMPTY, warnings: read.warnings };
 }
 
 export function writePlan(folder: string, plan: string): void {
@@ -146,13 +133,6 @@ function readFile<T>(folder: string, name: string, parse: (text: string) => Read
 	warnings.push(`Couldn't read ${file}, because ${result.reason}. The agent starts with an empty ${name}, and the old file is at ${aside}`);
 
 	return undefined;
-}
-
-function isStale(memory: Memory, turn: number): boolean {
-	const empty = memory.plan === "" && memory.journal.length === 0 && memory.decisions.length === 0;
-	const turns = [...memory.journal, ...memory.decisions].map((item) => item.turn);
-
-	return (turn === 1 && !empty) || turns.some((itemTurn) => itemTurn > turn);
 }
 
 // toISOString gives colons, which Windows forbids in file names.

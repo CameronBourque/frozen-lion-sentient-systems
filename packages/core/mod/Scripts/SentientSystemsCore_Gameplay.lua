@@ -30,12 +30,24 @@ local function SetCheckpoint(id)
 	Game:SetProperty(CHECKPOINT_KEY, id)
 end
 
+local SNAPSHOT_KEY = "SENTIENT_SYSTEMS_SNAPSHOT"
+
+local function GetSnapshot()
+	return Game:GetProperty(SNAPSHOT_KEY)
+end
+
+local function SetSnapshot(id)
+	Game:SetProperty(SNAPSHOT_KEY, id)
+end
+
 -- New on each load, so no list stays: docs/design/architecture/agent-players.md
 ExposedMembers.SentientSystems = {
 	declareWar = DeclareWar,
 	getCheckpoint = GetCheckpoint,
+	getSnapshot = GetSnapshot,
 	isAtWar = IsAtWar,
 	isRevealed = IsRevealed,
 	isVisible = IsVisible,
 	setCheckpoint = SetCheckpoint,
+	setSnapshot = SetSnapshot,
 }
