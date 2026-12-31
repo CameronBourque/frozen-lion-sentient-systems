@@ -65,7 +65,7 @@ These rules apply to a restore:
 
 The save holds only the UUID, one short string. The memory itself stays in files the bridge manages, so you can read it while you tune agents. Snapshots are small text files, so the bridge keeps all of them and needs no pruning.
 
-Whether saves keep a property of the game is still open. They [keep one of a player](../findings/lua/setup-screen/player-marks.md#what-we-know-now), which is the fallback. See [findings/game-api.md](../findings/game-api.md#game-properties-for-checkpoint-ids).
+Saves keep a [property of the game](../findings/game-api.md#game-properties-for-checkpoint-ids), in single player and in a hosted game.
 
 ## Decisions
 
