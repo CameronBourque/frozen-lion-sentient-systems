@@ -7,6 +7,7 @@ export const GAME = z.object({
 	turn: z.int().min(0),
 	player: z.int().min(0).optional().describe("The player that an MCP client acts for now. Left out when no agent has a turn to play."),
 	name: z.string().optional().describe("The player's name. Left out with the player."),
+	checkpoint: z.string().optional().describe("The checkpoint ID in the game. Left out until the bridge writes the first one."),
 });
 
 export type GameFacts = z.infer<typeof GAME>;

@@ -1,15 +1,18 @@
 local FakeGame = require("FakeGame")
 local Game = require("Game")
 
--- Returns the game JSON of a world, for one player if the call names it.
-local function GameOf(world, playerID)
+local function Load(world)
 	local env = Game.new()
 
 	FakeGame.Install(env, world)
-	env.ExposedMembers.SentientSystems = {}
 	Game.run(env, "Scripts/SentientSystemsCore_Game.lua")
 
-	return env.SentientSystems_GetGame(playerID)
+	return env
+end
+
+-- Returns the game JSON of a world, for one player if the call names it.
+local function GameOf(world, playerID)
+	return Load(world).SentientSystems_GetGame(playerID)
 end
 
 describe("SentientSystems_GetGame", function()
@@ -33,6 +36,21 @@ describe("SentientSystems_GetGame", function()
 
 	it("gives no player with no list while the game has no local player", function()
 		assert.equal("{\"turn\":40}", GameOf({ turn = 40, localPlayer = -1 }))
+	end)
+
+	it("gives the checkpoint ID once the game has one", function()
+		assert.equal("{\"checkpoint\":\"b\",\"turn\":40}", GameOf({ turn = 40, localPlayer = -1, checkpoint = "b" }))
+	end)
+end)
+
+describe("SentientSystems_SetCheckpoint", function()
+	it("writes the ID, and gives it with the one before it", function()
+		local world = { turn = 40, localPlayer = -1 }
+		local env = Load(world)
+
+		assert.equal("{\"checkpoint\":\"a\"}", env.SentientSystems_SetCheckpoint("a"))
+		assert.equal("{\"checkpoint\":\"b\",\"previous\":\"a\"}", env.SentientSystems_SetCheckpoint("b"))
+		assert.equal("b", world.checkpoint)
 	end)
 end)
 
@@ -78,6 +96,7 @@ describe("the player to act for with a player list", function()
 		env.ExposedMembers = {
 			SentientSystems = {
 				agentPlayers = agents,
+				getCheckpoint = function() end,
 				isTurnDone = done and function(id)
 					return done[id] == true
 				end,

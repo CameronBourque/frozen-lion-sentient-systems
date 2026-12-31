@@ -56,5 +56,12 @@ function SentientSystems_GetGame(playerID)
 		turn = Game.GetCurrentGameTurn(),
 		player = playerID,
 		name = playerID and GetName(playerID),
+		checkpoint = ExposedMembers.SentientSystems.getCheckpoint(),
 	})
+end
+
+function SentientSystems_SetCheckpoint(id)
+	local previous = ExposedMembers.SentientSystems.setCheckpoint(id)
+
+	return SentientSystems_EncodeJson({ checkpoint = id, previous = previous })
 end

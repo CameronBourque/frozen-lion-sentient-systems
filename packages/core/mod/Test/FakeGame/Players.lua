@@ -68,6 +68,16 @@ return function(env, world, ctx)
 			declareWar = function(playerID, otherID, warType)
 				env.requests[#env.requests + 1] = { war = { playerID, otherID, warType } }
 			end,
+			getCheckpoint = function()
+				return world.checkpoint
+			end,
+			setCheckpoint = function(id)
+				local previous = world.checkpoint
+
+				world.checkpoint = id
+
+				return previous
+			end,
 			-- newWars lists wars that the UI state doesn't see yet.
 			isAtWar = function(playerID, otherID)
 				local data = world.players[playerID]
