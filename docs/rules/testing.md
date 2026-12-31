@@ -25,6 +25,8 @@ How the tests run, where they go, and the coverage they need, in every package. 
 
   `test/hooked-functions.cpp` replaces the list of the game's functions with one of the stand-in's. The build links it with the rest of the DLL's source into a second DLL, for `hooks.test.cpp`.
 
+  `test/hooked-local-game.cpp` does the same for the local game DLL. `local-game-dll.test.cpp` puts that DLL beside the second one, which exports a function that asks for it, as Lua does in the game.
+
   `diplomacy-hooks.test.cpp` compiles `src/diplomacy.cpp` in, and calls its hooks with functions of its own in place of the game's.
 
   `game-core-sql.test.mjs` runs with Vitest instead. It runs the SQL that names the DLL on an SQLite database in memory.

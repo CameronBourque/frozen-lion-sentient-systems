@@ -84,6 +84,8 @@ function(add_game_dll name hooks)
 		${hooks}
 		src/game-files.cpp
 		src/hooks.cpp
+		src/load-dll.cpp
+		src/local-game-dll.cpp
 		src/log.cpp
 		src/next-dll.cpp
 		src/pass-through.cpp
@@ -96,10 +98,29 @@ function(add_game_dll name hooks)
 	target_compile_definitions(${name} PRIVATE EXPORT_COUNT=${export_count})
 endfunction()
 
+# The DLL that the one above loads for a local game, with the hooks it adds.
+function(add_local_game_dll name hooks)
+	add_library(${name} SHARED
+		${hooks}
+		src/game-files.cpp
+		src/hooks.cpp
+		src/local-game-main.cpp
+		src/log.cpp
+	)
+	target_link_libraries(${name} PRIVATE minhook)
+endfunction()
+
+set(mod_binaries "$<1:${CMAKE_SOURCE_DIR}/../mod/Binaries/Win64>")
+
 add_game_dll(diplomacy src/diplomacy.cpp)
 set_target_properties(diplomacy PROPERTIES
 	OUTPUT_NAME GameCore_XP2_SentientSystems_FinalRelease
-	RUNTIME_OUTPUT_DIRECTORY "$<1:${CMAKE_SOURCE_DIR}/../mod/Binaries/Win64>"
+	RUNTIME_OUTPUT_DIRECTORY "${mod_binaries}"
+)
+add_local_game_dll(local_game src/local-game.cpp)
+set_target_properties(local_game PROPERTIES
+	OUTPUT_NAME SentientSystemsLocalGame
+	RUNTIME_OUTPUT_DIRECTORY "${mod_binaries}"
 )
 # MinHook's license has to go with each DLL that holds its code.
 add_custom_command(TARGET diplomacy POST_BUILD
@@ -124,6 +145,7 @@ set_target_properties(stand_in PROPERTIES
 add_library(other_mod SHARED test/other-mod.cpp test/other-mod.def)
 
 add_game_dll(hooked test/hooked-functions.cpp)
+add_local_game_dll(hooked_local_game test/hooked-local-game.cpp)
 
 function(add_dll_test name folder)
 	add_executable(${name} test/${name}.test.cpp)
@@ -140,5 +162,7 @@ add_dll_test(diplomacy-hooks "${game}")
 target_sources(diplomacy-hooks PRIVATE src/diplomacy.cpp)
 add_dll_test(hooks "${game}" "$<TARGET_FILE:hooked>")
 add_dependencies(hooks hooked)
+add_dll_test(local-game-dll "${game}" "$<TARGET_FILE:hooked>" "$<TARGET_FILE:local_game>" "$<TARGET_FILE:hooked_local_game>")
+add_dependencies(local-game-dll hooked local_game hooked_local_game)
 add_dll_test(next-dll "${game}" "$<TARGET_FILE:other_mod>" "${CMAKE_SOURCE_DIR}/SentientSystemsAgents_GameCore.sql")
 add_dependencies(next-dll other_mod)

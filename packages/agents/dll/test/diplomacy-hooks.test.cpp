@@ -1,5 +1,6 @@
 // Tests of the diplomacy hooks with no game: docs/rules/testing.md
 #include "../src/diplomacy.h"
+#include "../src/local-game-dll.h"
 #include "check.h"
 
 static constexpr std::uint32_t OTHER_ACTION = 0x84e9dc8a;
@@ -8,6 +9,12 @@ static bool (*g_isSentForAnyone)(void*);
 static bool g_gameSends = false;
 static int g_calls = 0;
 static int g_values = 0;
+static bool g_localGameHooked = false;
+
+// In place of the one that loads the DLL.
+bool LoadLocalGameDll() {
+	return g_localGameHooked;
+}
 
 static bool GameSendsForAnyone(void*) {
 	return g_gameSends;
@@ -37,7 +44,11 @@ int wmain(int, wchar_t**) {
 	Check(send(1, 4, OTHER_ACTION, &g_values), "in hotseat, the game still sends every action");
 
 	Check(send(-1, -1, STATUS_ACTION, nullptr), "the status is true");
-	Check(g_calls == 3, "the status doesn't reach the game");
+	Check(!send(-1, -1, LOCAL_GAME_ACTION, nullptr), "the local game hooks are off when they can't go in");
+
+	g_localGameHooked = true;
+	Check(send(-1, -1, LOCAL_GAME_ACTION, nullptr), "the local game hooks are on once they are in");
+	Check(g_calls == 3, "neither status reaches the game");
 
 	return g_failures;
 }

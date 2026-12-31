@@ -27,7 +27,7 @@ Its hooks are the ones likely to conflict with another mod, such as [one that bl
 The game loads the diplomacy DLL in every Gathering Storm game while the mod is on, ordinary games included.
 
 - **The diplomacy hooks are always on.** They change the game's answer only while Lua sends a denouncement. Every other call passes through.
-- **The local game hooks are only in a local game with agents.** The agent players mod asks for them after each start and load of one, before the first turn event. They come out when the game ends, with the DLL. No test has [added hooks at that moment](../../../findings/dll/loading.md#questions) yet.
+- **The local game hooks are only in a local game with agents.** The agent players mod will ask for them after each start and load of one, before the first turn event. They come out when the game ends, with the DLL. No test has [added hooks at that moment](../../../findings/dll/loading.md#questions) yet.
 
 ## Status
 
@@ -40,7 +40,9 @@ Each DLL has an action type of its own:
 | Diplomacy | Answers true |
 | Local game | Loads the local game DLL, and answers whether its hooks are on. A repeated call only answers |
 
-`UI/SentientSystemsAgents_DllStatus.lua` in the agent players mod reads the diplomacy status before each denouncement. The action's number there has to match `src/diplomacy.h` in the DLL.
+`UI/SentientSystemsAgents_DllStatus.lua` in the agent players mod reads the diplomacy status before each denouncement.
+
+`SentientSystems_AddLocalGameHooks()` there asks for the local game DLL, and nothing in the mod calls it yet. The action types in that file have to match `src/diplomacy.h` in the DLL.
 
 When the diplomacy hooks are off, the denounce tool [holds the denouncement](../../core/mod/actions/denounce.md#when-it-goes-out) until the agent's switch. No message comes up, because the game plays on without them.
 

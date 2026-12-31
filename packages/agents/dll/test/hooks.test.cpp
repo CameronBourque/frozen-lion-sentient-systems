@@ -6,8 +6,6 @@
 #include "check.h"
 #include "hooked.h"
 
-using Call = uint64_t (*)(uint64_t, uint64_t, uint64_t, uint64_t, uint64_t);
-
 static constexpr wchar_t GAME_DLL[] = L"GameCore_XP2_FinalRelease.dll";
 
 static uint64_t CallExport(HMODULE dll) {

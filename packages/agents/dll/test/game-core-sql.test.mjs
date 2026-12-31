@@ -68,6 +68,14 @@ test("changes nothing without Gathering Storm", () => {
 	expect(saved(db)).toEqual([]);
 });
 
+test("lists the local game DLL that the build writes and our DLL loads", () => {
+	const source = readFileSync(path.join(dll, "src/local-game.h"), "utf8");
+
+	expect(cmake).toContain("OUTPUT_NAME SentientSystemsLocalGame\n");
+	expect(source).toContain('L"SentientSystemsLocalGame.dll"');
+	expect(modinfo).toContain("<File>Binaries/Win64/SentientSystemsLocalGame.dll</File>");
+});
+
 test("names the DLL that the build writes and the mod that holds it", () => {
 	expect(cmake).toContain(`OUTPUT_NAME ${ourRow.DllPrefix}_FinalRelease\n`);
 	expect(modinfo).toContain(`<Mod id="${ourRow.PackageId}"`);

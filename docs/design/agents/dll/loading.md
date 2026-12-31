@@ -12,7 +12,7 @@ The diplomacy hooks go in after `DllCreateGameContext` returns, because another 
 
 ### The local game DLL
 
-The diplomacy DLL loads it from the mod's folder when [Lua asks for it](hooks.md#status), and has it add its hooks to the game's DLL. The answer goes back to Lua in the same call. In any other game, it isn't loaded.
+The diplomacy DLL loads it from the mod's folder when [Lua asks for it](hooks.md#status), and has it add its hooks to the game's DLL. The answer goes back to Lua in the same call. A later call in the same game gets the same answer, also after a failure. In any other game, it isn't loaded.
 
 The two DLLs hook no function in common, so a conflict on a function of the local game DLL leaves the diplomacy hooks on.
 
@@ -40,7 +40,7 @@ Each DLL has one list of the functions that its hooks replace or depend on. Each
 
 ## Log
 
-Both DLLs add lines to `SentientSystemsDll.log`, in the game's `Logs` folder, when they load a DLL, when their hooks go in, and at each failure. If the file can't be opened, the game plays on with no log.
+Both DLLs add lines to `SentientSystemsDll.log`, in the game's `Logs` folder, when a DLL loads, when their hooks go in, and at each failure. The lines of the local game DLL's hooks come right after the line that says it loaded. If the file can't be opened, the game plays on with no log.
 
 ## Decisions
 

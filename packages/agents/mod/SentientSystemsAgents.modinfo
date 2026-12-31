@@ -213,6 +213,7 @@
 	</InGameActions>
 	<Files>
 		<File>Binaries/Win64/GameCore_XP2_SentientSystems_FinalRelease.dll</File>
+		<File>Binaries/Win64/SentientSystemsLocalGame.dll</File>
 		<File>Data/SentientSystemsAgents_GameCore.sql</File>
 		<File>Data/SentientSystemsAgents_Setup.sql</File>
 		<File>Data/SentientSystemsAgents_TurnStyleDynamic.sql</File>

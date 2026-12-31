@@ -1,6 +1,8 @@
 // The diplomacy hooks: docs/design/agents/dll/hooks.md#diplomacy-dll
 #include "diplomacy.h"
 
+#include "local-game-dll.h"
+
 static bool (*g_sendAction)(int, int, std::uint32_t, void*);
 static bool (*g_sendsForAnyone)(void*);
 
@@ -9,6 +11,7 @@ static thread_local bool g_denouncing = false;
 
 static bool SendAction(int fromID, int toID, std::uint32_t type, void* values) {
 	if (type == STATUS_ACTION) return true;
+	if (type == LOCAL_GAME_ACTION) return LoadLocalGameDll();
 
 	g_denouncing = type == DENOUNCE_ACTION;
 
