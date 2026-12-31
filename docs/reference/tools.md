@@ -574,7 +574,7 @@ Ok means the game took the route, not that the spy got away. A route with blocke
 Cast every vote of a World Congress session from get_choices' worldCongress, submit them, and end your turn, as the congress screen's accept does. Call it last in the turn, because it ends the turn.
 
 - A resolution from resolutions needs a vote: its type, option A or B, target, the index of one of its targets, and votes.
-- A proposal from proposals is voted on by its type and target, with votes, and against true to oppose it. A proposal left out is an abstention.
+- A proposal from proposals is voted on by its type and target, or its type alone when it has no target, with votes, and against true to oppose it. One with an unmet target can't be voted on. A proposal left out is an abstention.
 
 votes is from 1 to the most the session allows, and voteCosts gives the total Favor for each count. Votes that cost more than your favor are refused.
 
@@ -584,13 +584,13 @@ votes is from 1 to the most the session allows, and voteCosts gives the total Fa
 | `votes` | object[] | yes |  |
 | `votes[].type` | string | yes | The resolution's or proposal's type. |
 | `votes[].option` | `"A"` \| `"B"` | no | For a resolution: A or B. |
-| `votes[].target` | integer | yes | For a resolution, a target's index. For a proposal, its target. |
+| `votes[].target` | integer | no | For a resolution, a target's index. For a proposal, its target. Leave it out for a proposal with none. |
 | `votes[].votes` | integer | yes | How many votes. |
 | `votes[].against` | boolean | no | For a proposal: true to oppose it. |
 
 ## `propose_in_congress`
 
-Call a Special Session for proposals from get_choices' worldCongress.available, each by its type and target, as the congress screen does out of a session. Each costs Favor, and a disabled one is refused.
+Call a Special Session for proposals from get_choices' worldCongress.available, each by its type and target, or its type alone when it lists no target, as the congress screen does out of a session. Each costs Favor, and a disabled one is refused.
 
 Give an empty list to only mark the congress as looked at, which clears the blocker to look at the congress.
 
@@ -599,7 +599,7 @@ Give an empty list to only mark the congress as looked at, which clears the bloc
 | `reason` | string | yes | One sentence, in your own voice, on why you take this action. The narrator panel shows it, and the log keeps it. |
 | `proposals` | object[] | yes |  |
 | `proposals[].type` | string | yes | The proposal's type. |
-| `proposals[].target` | integer | yes | The proposal's target. |
+| `proposals[].target` | integer | no | The proposal's target. Leave it out when the proposal lists none. |
 
 ## `end_turn`
 
