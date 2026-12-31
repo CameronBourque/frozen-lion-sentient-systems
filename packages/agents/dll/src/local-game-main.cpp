@@ -5,7 +5,7 @@
 #include "local-game.h"
 
 extern "C" __declspec(dllexport) bool AddLocalGameHooks(HMODULE gameDll) {
-	return AddHooks(gameDll, LocalGameFunctions());
+	return AddHooks(gameDll, LocalGameFunctions(gameDll));
 }
 
 BOOL APIENTRY DllMain(HMODULE, DWORD reason, void* processIsEnding) {

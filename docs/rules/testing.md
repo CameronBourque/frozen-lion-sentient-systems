@@ -29,6 +29,8 @@ How the tests run, where they go, and the coverage they need, in every package. 
 
   `diplomacy-hooks.test.cpp` compiles `src/diplomacy.cpp` in, and calls its hooks with functions of its own in place of the game's.
 
+  `local-game-hooks.test.cpp` does the same with `src/local-game.cpp`. That hook tells its callers apart by where they are in the game's DLL, so the test writes small callers at those places in memory of its own.
+
   `game-core-sql.test.mjs` runs with Vitest instead. It runs the SQL that names the DLL on an SQLite database in memory.
 - `npm run coverage` runs the tests and measures coverage. Statements, branches, functions, and lines must each stay at 98% or more, or the run fails.
 

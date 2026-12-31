@@ -12,7 +12,7 @@ It is also the DLL that the game loads. It passes every call on to the game's ow
 
 ## Local game DLL
 
-In a local game, the game delivers no request or deal to a player who isn't the local player, and [the round stops](../../../findings/dll/ai-requests/hook.md#why-the-round-stops). The hooks make it send a notification, as a hosted game does.
+In a local game, the game delivers no request or deal to a player who isn't the local player, and [the round stops](../../../findings/dll/ai-requests/hook.md#why-the-round-stops). The hooks make it send a notification, as a hosted game does. The first row is built, and the [roadmap](../../../roadmap/phase-4/README.md#steps) has the others.
 
 | Hooks | Finding |
 | --- | --- |
@@ -27,7 +27,7 @@ Its hooks are the ones likely to conflict with another mod, such as [one that bl
 The game loads the diplomacy DLL in every Gathering Storm game while the mod is on, ordinary games included.
 
 - **The diplomacy hooks are always on.** They change the game's answer only while Lua sends a denouncement. Every other call passes through.
-- **The local game hooks are only in a local game with agents.** The agent players mod will ask for them after each start and load of one, before the first turn event. They come out when the game ends, with the DLL. No test has [added hooks at that moment](../../../findings/dll/loading.md#questions) yet.
+- **The local game hooks are only in a local game with agents.** The agent players mod will ask for them after each start and load of one, before the first turn event. They come out when the game ends, with the DLL.
 
 ## Status
 
