@@ -66,6 +66,7 @@ int wmain(int, wchar_t** arguments) {
 	Check(CountWrongExports(dll) == 0, "each export calls the one with its name");
 	Check(Export<Integers>(dll, EXPORT_NAMES[EXPORT_COUNT - 1])(0, 0, 0, 0, 0) == 0, "an export that the game lacks returns 0");
 	Check(LogHas(log, "missing: 1,"), "the log counts the missing export");
+	Check(LogHas(log, "Hooked nothing, because the game isn't a version that this DLL knows."), "a DLL that isn't the game's gets no hooks");
 
 	FreeLibrary(dll);
 	Check(!GetModuleHandleW(GAME_DLL), "the game's DLL unloads with ours");

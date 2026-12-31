@@ -23,6 +23,8 @@ How the tests run, where they go, and the coverage they need, in every package. 
 
   `test/other-mod.cpp` stands in for another mod's DLL. `next-dll.test.cpp` writes the game's two databases with the mod's own SQL, so that our DLL finds it there.
 
+  `test/hooked-functions.cpp` replaces the list of the game's functions with one of the stand-in's. The build links it with the rest of the DLL's source into a second DLL, for `hooks.test.cpp`.
+
   `game-core-sql.test.mjs` runs with Vitest instead. It runs the SQL that names the DLL on an SQLite database in memory.
 - `npm run coverage` runs the tests and measures coverage. Statements, branches, functions, and lines must each stay at 98% or more, or the run fails.
 

@@ -78,18 +78,25 @@ add_library(minhook STATIC
 )
 target_include_directories(minhook SYSTEM PUBLIC minhook/include)
 
-add_library(diplomacy SHARED
-	src/game-files.cpp
-	src/log.cpp
-	src/next-dll.cpp
-	src/pass-through.cpp
-	src/sqlite.cpp
-	"${stubs}"
-	"${generated}/stubs.def"
-)
-target_include_directories(diplomacy PRIVATE "${generated}")
-target_link_libraries(diplomacy PRIVATE minhook)
-target_compile_definitions(diplomacy PRIVATE EXPORT_COUNT=${export_count})
+# A DLL that the game can load in place of its own, with the hooks it adds.
+function(add_game_dll name hooks)
+	add_library(${name} SHARED
+		${hooks}
+		src/game-files.cpp
+		src/hooks.cpp
+		src/log.cpp
+		src/next-dll.cpp
+		src/pass-through.cpp
+		src/sqlite.cpp
+		"${stubs}"
+		"${generated}/stubs.def"
+	)
+	target_include_directories(${name} PRIVATE "${generated}")
+	target_link_libraries(${name} PRIVATE minhook)
+	target_compile_definitions(${name} PRIVATE EXPORT_COUNT=${export_count})
+endfunction()
+
+add_game_dll(diplomacy src/diplomacy.cpp)
 set_target_properties(diplomacy PROPERTIES
 	OUTPUT_NAME GameCore_XP2_SentientSystems_FinalRelease
 	RUNTIME_OUTPUT_DIRECTORY "$<1:${CMAKE_SOURCE_DIR}/../mod/Binaries/Win64>"
@@ -116,6 +123,8 @@ set_target_properties(stand_in PROPERTIES
 # Another mod's DLL has one export of its own and forwards one to the game's.
 add_library(other_mod SHARED test/other-mod.cpp test/other-mod.def)
 
+add_game_dll(hooked test/hooked-functions.cpp)
+
 function(add_dll_test name folder)
 	add_executable(${name} test/${name}.test.cpp)
 	target_include_directories(${name} PRIVATE "${generated}")
@@ -127,5 +136,7 @@ endfunction()
 
 add_dll_test(pass-through "${game}")
 add_dll_test(missing-game-dll "${empty_game}")
+add_dll_test(hooks "${game}" "$<TARGET_FILE:hooked>")
+add_dependencies(hooks hooked)
 add_dll_test(next-dll "${game}" "$<TARGET_FILE:other_mod>" "${CMAKE_SOURCE_DIR}/SentientSystemsAgents_GameCore.sql")
 add_dependencies(next-dll other_mod)

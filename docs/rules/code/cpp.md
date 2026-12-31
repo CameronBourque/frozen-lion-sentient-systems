@@ -25,6 +25,7 @@ The C++ setup of the mod's DLL, in `packages/agents/dll/`. Why the DLL is C++ is
 - **Do little in `DllMain`.** Windows holds a lock while it runs. Load the game's DLL on the first call to an export, not there.
 - **Errors.** When something fails that the game can play on without, write a line with `Log` and go on. When the DLL can't work at all, return `FALSE` from `DllMain`, so that the game shows its own message and goes back to the main menu.
 - **No bytes of the game's code in the repo.** `exports.txt` holds only names and ordinals. To make it again after a game update, run `dumpbin /exports` on the game's DLL.
+- **Hook a function through `AddHooks`.** Add it to the DLL's list, with every function that the hook depends on. Take the size from the function's entry in the game DLL's `.pdata`. For the hash, build with a wrong one and read the right one in [the log](../../design/agents/dll.md#log).
 - **Assembly only where C++ can't do the job.** `src/stubs.asm` repeats one macro for each export, so a new export needs no new code. `src/stubs.S` is the same code for GCC and Clang, so change both.
 - **Names.** Files are in kebab case, functions and types in Pascal case, and variables in camel case. A global starts with `g_`, and a constant is in capitals.
 - **Comments.** The [comment rules](comments.md) apply. [Lint](lint.md) checks them in C++ and in `CMakeLists.txt`. It reads `stubs.S` too, but not the `;` comments of `stubs.asm`, so review checks those.

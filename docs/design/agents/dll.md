@@ -2,7 +2,7 @@
 
 The two DLLs of the agent players mod: the diplomacy DLL, which works in every game, and the local game DLL, which a [local game](slot-type/game-modes.md#local) needs. How each hook was found is in the [DLL findings](../../findings/dll/README.md).
 
-The diplomacy DLL loads and has no hooks yet, and the local game DLL isn't built. The [roadmap](../../roadmap/phase-4/README.md#steps) has the steps.
+The diplomacy DLL loads and checks the game's code, but has no hooks yet, and the local game DLL isn't built. The [roadmap](../../roadmap/phase-4/README.md#steps) has the steps.
 
 ## What it does
 
@@ -53,7 +53,15 @@ The mod holds each DLL's hooks twice:
   Our hooks go in after `DllCreateGameContext` returns, because another mod may add its own inside that call. The diplomacy hooks go in first. Then the diplomacy DLL loads the local game DLL, which adds its hooks last.
 - **As two plugins of Civ6DllLoader.** That loader [ignores the row](../../findings/dll/loader-plugin.md#both-ways-in-one-mod) while a gameplay plugin is on. It refuses a second hook on a function, so a plugin that can't add a hook gives up all of its own. The other plugin stays on.
 
-The two DLLs hook no function in common, so a conflict on one function can stop only one of them. Before it adds a hook, each DLL compares the bytes of every function it uses with the game's file. When one differs, that DLL hooks nothing.
+The two DLLs hook no function in common, so a conflict on one function can stop only one of them.
+
+## Hooks
+
+Each DLL has one list of the functions that its hooks replace or depend on. Each entry holds the function's place, its size, and a hash of its code.
+
+- **It checks the whole list first.** It reads each function from the game's file, because another mod may have changed the code in memory. When one hash differs, the DLL hooks nothing, and the log gives the hash that it found.
+- **All the hooks go in, or none.** When MinHook fails on one, the DLL takes out the others.
+- **They come out when the DLL unloads,** all at once. The game loads the DLL again for the next game. Another mod can [keep the game's DLL loaded](../../findings/dll/chaining.md#beside-dedesync) in between, and a hook left there would call code that is gone.
 
 ## When the hooks aren't on
 
@@ -78,7 +86,7 @@ MinHook's source is in the repo at [a pinned version](../../rules/code/cpp.md), 
 
 Only the diplomacy DLL holds the code that passes the exports on and loads other DLLs. The code that checks the game's bytes, adds hooks, and writes the log is shared by both DLLs and their plugins, which add only their own hooks.
 
-The repo holds the names and ordinals of the game DLL's exports in `exports.txt`, and CMake generates the rest from it. For each function that a hook needs, it holds the size and a hash of the bytes, not the bytes.
+The repo holds the names and ordinals of the game DLL's exports in `exports.txt`, and CMake generates the rest from it. It holds no bytes of the game's code, only [the hashes](#hooks).
 
 The build writes the DLLs to `Binaries/Win64/` in the mod's folder, and git ignores them.
 
@@ -113,6 +121,8 @@ Both DLLs add lines to `SentientSystemsDll.log`, in the game's `Logs` folder, wh
 | Two DLLs, not one | The diplomacy hooks have to work in every game. The local game hooks are more likely to conflict with another mod, so they can be disabled alone. Under Civ6DllLoader, a plugin that gives up loses only its own hooks |
 | The game loads the diplomacy DLL, which loads the local game DLL | The row names one DLL, so it names the one that always works. The local game DLL then needs no SQL or exports of its own |
 | The DLLs hook no function in common, and each has its own status | Civ6DllLoader lets only one plugin hook a function. A shared status hook would turn both off |
+| All the hooks come out at once, never one alone | MinHook 1.3.4 has [a bug](https://github.com/TsudaKageyu/minhook/commit/3fc9809) that can crash a thread inside a hook that is turned off alone |
+| The hash is FNV-1a | It finds a changed function in a few lines of code. It can't stop a forgery, but no one gains from one here |
 | C++, not Rust | The hooks that the tests proved are C++, and so is MinHook. A rewrite would need every test again |
 | MinHook, not another library or our own code | It is small, its license allows it, and [the tests in the game](../../findings/dll/README.md) used it. Another library would need them again, and our own code would have to move the game's instructions safely |
 | A build on macOS and Linux too, with MinGW-w64 | People can work on the DLL from any system. MinGW-w64 is in Homebrew and in the Linux package managers, while Microsoft's compiler runs only on Windows |
