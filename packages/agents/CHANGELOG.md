@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.18.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/agents-v0.17.0...agents-v0.18.0) (2026-12-31)
+
+
+### Features
+
+* **agents:** load another mod's DLL before ours ([bbe9072](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/bbe907228b951eadb73c1ea801ad9e69f6969f3b))
+* **agents:** load the mod's DLL with the game ([bbe9072](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/bbe907228b951eadb73c1ea801ad9e69f6969f3b))
+
 ## [0.17.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/agents-v0.16.0...agents-v0.17.0) (2026-12-31)
 
 
