@@ -21,6 +21,11 @@ function checkpointChains(records: GameRecord[]): string[][] {
 	return records.flatMap((record) => record.event === "checkpoint" ? [[...record.before, record.id]] : []);
 }
 
+// The IDs that a save or a win took.
+export function usedCheckpoints(records: GameRecord[]): Set<string> {
+	return new Set(checkpointChains(records).flatMap((chain) => chain.slice(0, -1)));
+}
+
 function earlierIDs(records: GameRecord[]): Map<string, string> {
 	return new Map(checkpointChains(records).flatMap((chain) => chain.slice(1).map((id, index) => [id, chain[index]] as const)));
 }
@@ -54,7 +59,7 @@ export function lastWin(writes: MetricsWritten[]): MetricsWritten | undefined {
 export function gameCheckpoints(records: GameRecord[], writes: MetricsWritten[]): Checkpoint[] {
 	const chains = checkpointChains(records);
 	const earlier = earlierIDs(records);
-	const used = new Set(chains.flatMap((chain) => chain.slice(0, -1)));
+	const used = usedCheckpoints(records);
 	const played = new Set(writes.flatMap(({ checkpoint }) => checkpoint ?? []));
 	const won = new Set(writes.filter(isWin).map(({ checkpoint }) => checkpoint));
 

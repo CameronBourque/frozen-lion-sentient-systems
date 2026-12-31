@@ -14,5 +14,6 @@ The Lua states in the running game, what each one can call, and how the list cha
 | [save-ids.md](save-ids.md) | Whether a mod can give each save an ID of its own, and what it can make one from |
 | [save-screens.md](save-screens.md) | How the mod can point the game's save screen, quicksaves, and load screen at a folder of its own, and leave other games alone |
 | [in-game-load.md](in-game-load.md) | Whether a hosted game can load a save as a hosted game, and how the main menu can finish that load |
+| [new-or-loaded.md](new-or-loaded.md) | Whether the core mod can tell a new game from a loaded save at the loading screen, and what the game saves before that |
 | [patterns.md](patterns.md) | How the game's Lua matches the character classes of a pattern against UTF-8 text |
 | [state-list.md](state-list.md) | The Lua state list, and how it changes over a session and during a load |

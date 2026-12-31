@@ -9,6 +9,8 @@ You can play to turn 20, load turn 10, and play to turn 15. The report then has 
 A report ends at one checkpoint and goes back from there to the start of the game. `npm run evaluate` takes these options:
 
 - **`--at <ID>`** ends at that checkpoint. It can be a save, a win, or turns that nobody saved. The report gets the ID in its file names, so it doesn't replace the others.
+
+  The logs of turns that nobody saved are there [until the next new game](../core/bridge/log-cleanup.md), unless their file also holds a save or a win.
 - **`--at latest`** ends at the last turn played.
 - **`--list`** writes no report. It lists the checkpoints that one can end at, each with its last turn, its kind, and the time of its last metrics lines.
 

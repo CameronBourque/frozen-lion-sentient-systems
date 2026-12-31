@@ -27,6 +27,7 @@ import { GameClient } from "./game/client.js";
 import { KNOWLEDGE_FOLDER, knowledgeFromAssets, knowledgeFromFolder } from "./knowledge.js";
 import { startConfig } from "./load-config.js";
 import { logFilePath, Logger } from "./log.js";
+import { createLogCleanup } from "./log-cleanup.js";
 import { createAgentMemory } from "./memory/agent-memory.js";
 import { closeKeys, processLineDrawing, processTerminal, terminalAsk, terminalAskText } from "./model/menu.js";
 import { cachedFacts, factsCachePath } from "./model/model-facts.js";
@@ -134,6 +135,8 @@ if (screen !== undefined) {
 	});
 }
 
+const logCleanup = createLogCleanup(logger);
+
 // A load's line goes in the new file, before what the control layer does.
 const lineHandlers: LineHandlers = {
 	chooseLogFile: (event) => onLoadEvent(event, { client, logger, feed, newLogFile: () => logFilePath(settings.path, new Date()) }),
@@ -141,11 +144,13 @@ const lineHandlers: LineHandlers = {
 		// First, so a turn that the event starts waits for the restore.
 		void memory.onEvent(event);
 		control.onEvent(event);
+		logCleanup.onEvent(event);
 	},
 };
 
 client.on("connected", () => {
 	logger.info("connected", "Connected to the game's tuner");
+	logCleanup.onConnect();
 	// onConnect warns about its own failures, so nothing waits on it.
 	void onConnect(client, logger, { isRunOn: control.isRunOn, memory }, lineHandlers);
 });

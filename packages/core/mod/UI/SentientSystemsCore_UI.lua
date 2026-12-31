@@ -311,7 +311,7 @@ end
 
 -- The tuner doesn't run commands until the click.
 local function OnLoadGameViewStateDone()
-	SentientSystems_Print("LOAD_READY")
+	SentientSystems_Print("LOAD_READY", GameConfiguration.IsSavedGame() and "saved" or "new")
 end
 
 Events.LoadGameViewStateDone.Add(SentientSystems_CatchErrors("OnLoadGameViewStateDone", OnLoadGameViewStateDone))

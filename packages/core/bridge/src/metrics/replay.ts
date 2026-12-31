@@ -3,7 +3,7 @@
 import fs from "node:fs";
 import { z } from "zod";
 import type { GameClient } from "../game/client.js";
-import type { Logger } from "../log.js";
+import { fileBesideLog, type Logger } from "../log.js";
 
 const TURN_VALUE = z.tuple([z.number(), z.number()]);
 
@@ -24,8 +24,8 @@ export const REPLAY = z.object({
 
 export type Replay = z.infer<typeof REPLAY>;
 
-function replayFilePath(logFile: string): string {
-	return logFile.replace(/\.log$/, "") + ".replay.json";
+export function replayFilePath(logFile: string): string {
+	return fileBesideLog(logFile, ".replay.json");
 }
 
 // Each write holds the whole game, so it replaces the last one.

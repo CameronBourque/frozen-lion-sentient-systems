@@ -60,7 +60,11 @@ describe("what readLine logs for each event", () => {
 		expect(logged("[SENTIENTSYSTEMS] CORE_LOADED SentientSystemsCore_UI")).toEqual(["info", "core_loaded", "Core mod loaded in the SentientSystemsCore_UI state", { state: "SentientSystemsCore_UI" }]);
 	});
 
-	test("says the game waits for the click", () => {
+	test.each(["new", "saved"])("says that a %s game waits for the click", (start) => {
+		expect(logged(`[SENTIENTSYSTEMS] LOAD_READY ${start}`)).toEqual(["info", "load_ready", `A ${start} game has loaded, and waits for the click on the loading screen's button`, { start }]);
+	});
+
+	test("says the game waits for the click, for an older core mod", () => {
 		expect(logged("[SENTIENTSYSTEMS] LOAD_READY")).toEqual(["info", "load_ready", "The game has loaded, and waits for the click on the loading screen's button", {}]);
 	});
 
@@ -157,7 +161,11 @@ describe("parseLine", () => {
 		expect(parseLine("[SENTIENTSYSTEMS] CORE_LOADED SentientSystemsCore_UI")).toEqual({ result: "event", event: { type: "loaded", context: "SentientSystemsCore_UI" } });
 	});
 
-	test("reads a line for the loading screen's button", () => {
+	test.each(["new", "saved"])("reads a line for the loading screen's button in a %s game", (start) => {
+		expect(parseLine(`[SENTIENTSYSTEMS] LOAD_READY ${start}`)).toEqual({ result: "event", event: { type: "load_ready", start } });
+	});
+
+	test("reads a button line from an older core mod", () => {
 		expect(parseLine("[SENTIENTSYSTEMS] LOAD_READY")).toEqual({ result: "event", event: { type: "load_ready" } });
 	});
 
@@ -307,7 +315,8 @@ describe("parseLine", () => {
 		{ name: "a load line with no state name", line: "[SENTIENTSYSTEMS] CORE_LOADED", reason: "CORE_LOADED needs one state name, and got \"\"" },
 		{ name: "a state name with a colon", line: "[SENTIENTSYSTEMS] CORE_LOADED InGame:", reason: "CORE_LOADED needs one state name, and got \"InGame:\"" },
 		{ name: "two state names", line: "[SENTIENTSYSTEMS] CORE_LOADED InGame PlotInfo", reason: "CORE_LOADED needs one state name, and got \"InGame PlotInfo\"" },
-		{ name: "a button line with an argument", line: "[SENTIENTSYSTEMS] LOAD_READY 1", reason: "LOAD_READY takes nothing after it, and got \"1\"" },
+		{ name: "a button line with a turn", line: "[SENTIENTSYSTEMS] LOAD_READY 1", reason: "LOAD_READY needs \"new\" or \"saved\", and got \"1\"" },
+		{ name: "a button line with two starts", line: "[SENTIENTSYSTEMS] LOAD_READY new saved", reason: "LOAD_READY needs \"new\" or \"saved\", and got \"new saved\"" },
 		{ name: "a save with one ID", line: "[SENTIENTSYSTEMS] GAME_SAVED 6b360493-ce51-8f99-ac08-86d7a9590c5c", reason: "GAME_SAVED needs the save's checkpoint ID and the next one, and got \"6b360493-ce51-8f99-ac08-86d7a9590c5c\"" },
 		{ name: "a save with nil", line: "[SENTIENTSYSTEMS] GAME_SAVED nil 6b360495-c891-8959-a557-9dcf383a6d16", reason: "GAME_SAVED needs the save's checkpoint ID and the next one, and got \"nil 6b360495-c891-8959-a557-9dcf383a6d16\"" },
 		{ name: "a game line with no turn", line: "[SENTIENTSYSTEMS] GAME_READY", reason: "GAME_READY needs one turn, and got \"\"" },

@@ -26,7 +26,7 @@ What the bridge does with the core mod's lines, on each connect, and on each loa
 
   On `LOAD_READY`, it also empties the bridge window's [feed](../bridge-window/page/feed/README.md), so the feed starts where the game's log file does.
 
-  `src/main.ts` passes the handler to `readLine` as `chooseLogFile`, which runs before the line is logged, so the line that starts a file is its first. Both lines also cancel any agent turn.
+  `src/main.ts` passes the handler to `readLine` as `chooseLogFile`, which runs before the line is logged, so the line that starts a file is its first. Both lines also cancel any agent turn. When the line starts a new game, the bridge runs the [log cleanup](log-cleanup.md) on the next connect.
 - **Version check on connect.** The bridge and the core mod share one version and release together. When the bridge connects, `src/connect.ts` calls `SentientSystems_GetVersion()` in the core mod's state, and the bridge logs the version. For now it only logs it.
 
   A failure, such as the core mod's state missing at the main menu or the game not answering during a load, logs a warning that says what to do, and the next connect tries again.

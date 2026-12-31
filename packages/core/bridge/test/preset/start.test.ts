@@ -24,7 +24,7 @@ test("hosts with auto-start on, and waits for GAME_READY", async () => {
 
 	game.onCommand = () => {
 		setTimeout(() => {
-			void game.print(CORE, "[SENTIENTSYSTEMS] LOAD_READY");
+			void game.print(CORE, "[SENTIENTSYSTEMS] LOAD_READY new");
 			void game.print(CORE, "[SENTIENTSYSTEMS] GAME_READY 1");
 		}, 5);
 

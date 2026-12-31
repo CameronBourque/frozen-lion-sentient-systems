@@ -51,7 +51,7 @@ describe("onLoadEvent", () => {
 	test("starts a new log file on LOAD_READY, with that line first", () => {
 		logger.openFile(path.join(folder, "old.log"));
 		read("SentientSystemsCore_UI: [SENTIENTSYSTEMS] CORE_LOADED SentientSystemsCore_UI");
-		read("SentientSystemsCore_UI: [SENTIENTSYSTEMS] LOAD_READY");
+		read("SentientSystemsCore_UI: [SENTIENTSYSTEMS] LOAD_READY new");
 		read("SentientSystemsCore_UI: [SENTIENTSYSTEMS] GAME_READY 1");
 
 		expect(events("old.log")).toEqual(["core_loaded"]);
@@ -59,8 +59,8 @@ describe("onLoadEvent", () => {
 	});
 
 	test("starts a file for each load", () => {
-		read("[SENTIENTSYSTEMS] LOAD_READY");
-		read("[SENTIENTSYSTEMS] LOAD_READY");
+		read("[SENTIENTSYSTEMS] LOAD_READY new");
+		read("[SENTIENTSYSTEMS] LOAD_READY new");
 
 		expect(events("1.log")).toEqual(["load_ready"]);
 		expect(events("2.log")).toEqual(["load_ready"]);
@@ -77,7 +77,7 @@ describe("onLoadEvent", () => {
 		};
 
 		read("[SENTIENTSYSTEMS] CORE_LOADED SentientSystemsCore_UI");
-		read("[SENTIENTSYSTEMS] LOAD_READY");
+		read("[SENTIENTSYSTEMS] LOAD_READY new");
 		read("[SENTIENTSYSTEMS] GAME_READY 1");
 		read("[SENTIENTSYSTEMS] GAME_EXIT 12");
 
@@ -85,7 +85,7 @@ describe("onLoadEvent", () => {
 		// The exit line is in the main menu's file, before it the game's.
 		expect(await pageEvents()).toEqual(["load_ready", "game_ready"]);
 
-		read("[SENTIENTSYSTEMS] LOAD_READY");
+		read("[SENTIENTSYSTEMS] LOAD_READY new");
 
 		expect(feedEvents()).toEqual(["load_ready"]);
 		expect(await pageEvents()).toEqual([]);
@@ -104,10 +104,10 @@ describe("onLoadEvent", () => {
 	});
 
 	test("ends the game's log file on GAME_EXIT, and starts the main menu's file with that line", () => {
-		read("[SENTIENTSYSTEMS] LOAD_READY");
+		read("[SENTIENTSYSTEMS] LOAD_READY new");
 		read("[SENTIENTSYSTEMS] GAME_READY 1");
 		read("[SENTIENTSYSTEMS] GAME_EXIT 12");
-		read("[SENTIENTSYSTEMS] LOAD_READY");
+		read("[SENTIENTSYSTEMS] LOAD_READY new");
 
 		expect(events("1.log")).toEqual(["load_ready", "game_ready"]);
 		expect(events("2.log")).toEqual(["game_exit"]);

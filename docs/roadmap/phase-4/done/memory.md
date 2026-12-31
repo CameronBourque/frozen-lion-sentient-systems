@@ -1,6 +1,6 @@
 # Phase 4: memory
 
-The done steps of [phase 4](../README.md) about memory that follows a save. Part of the [done steps](README.md).
+The done steps of [phase 4](../README.md) about memory that follows a save, and the logs of play that no save kept. Part of the [done steps](README.md).
 
 ## Checkpoint IDs
 
@@ -70,3 +70,25 @@ Where the results live:
 - How a report picks its branch, and the options, are in [branch.md](../../../design/evaluation/branch.md).
 - The field and the loaded turn are in [metrics-line.md](../../../design/evaluation/metrics-line.md#turns-and-failures), and the report's files are in [report.md](../../../design/evaluation/skill-measure/report.md).
 - The ID that a win uses is in [game.md](../../../design/core/mod/game.md#checkpoint-id), and its line is in [load-and-end.md](../../../design/core/mod/lines/load-and-end.md#game-over-lines).
+
+## Log cleanup
+
+Pull request: feat(core): delete the logs of unsaved play.
+
+When a new game starts, the bridge deletes the logs of play that no save or win kept, with their metrics and replay files. The core mod's `LOAD_READY` line says whether the game is new.
+
+The checks ran on Windows on 2026-12-31, in single-player games with `--end-turn-only`, on a copy of a folder with 280 older logs. A script started, saved, loaded, and restarted the games through the tuner.
+
+- **The old logs.** The first cleanup deleted 187 logs, none with a finished turn, an action, or a model call. All 85 older logs with one of those stayed.
+- **Unsaved play.** Its log stayed at the main menu and after a load of another save. The next new game deleted it. In a later game, the metrics file went with the log.
+- **Play after a load.** Its log and metrics file went too, and the log of the loaded save stayed.
+- **A saved game and a game that a rival won.** Their logs stayed through every later cleanup.
+- **Restart** in the pause menu counted as a new game, also from a loaded save. A save loaded as a hosted game didn't.
+- **A bridge that connected in the middle of a new game** deleted nothing.
+- **The first live run failed.** The cleanup ran on `LOAD_READY`, and the bridge lost the `GAME_READY` line after it. It now waits for the connect after the load.
+- **Not tested.** A cleanup in a hosted game, a save made with the bridge off, a file that can't be deleted, and the buttons for **Restart** and the lobby's load. The script made the calls behind them.
+
+Where the results live:
+
+- When the cleanup runs, and which logs stay, is in [log-cleanup.md](../../../design/core/bridge/log-cleanup.md).
+- The load signal is in [load-and-end.md](../../../design/core/mod/lines/load-and-end.md#load-signal), and what the game does is in [new-or-loaded.md](../../../findings/lua/new-or-loaded.md).
