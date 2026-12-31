@@ -10,9 +10,9 @@ This debt blocks no phase 3 step. The [installer](../roadmap/phase-3/done/releas
 - The bridge's code picks the system where it differs, such as `browserCommand` in `packages/core/bridge/src/model/sign-in/browser.ts`.
 - No one has run the phase 0 gate on macOS or Linux. [findings/tuner/setup.md](../findings/tuner/setup.md#questions) asks which builds open the tuner, and [findings/tauri-window/window.md](../findings/tauri-window/window.md#questions) asks whether the app runs on Linux with WebKitGTK.
 - Tauri's `app_data_dir` already gives each system's [data folder](../glossary/core.md), such as `~/.local/share/dev.sentient-systems.window` on Linux and `~/Library/Application Support/dev.sentient-systems.window` on macOS.
-- [Our DLL](../design/agents/dll.md) is for the Windows game, and can't load in the macOS or Linux one. The [DLL load](../roadmap/phase-4/dll-load.md) adds SQL to the agent players mod that names it.
+- [Our DLL](../design/agents/dll.md) is for the Windows game, and can't load in the macOS or Linux one. Only a build on Windows adds the SQL that names it to the agent players mod, so a macOS or Linux checkout doesn't have it.
 
-  **Risk.** On Windows, SQL that names a missing DLL [stops each game that uses the mod](../findings/dll/loading.md#when-the-dll-cant-work). If macOS and Linux do the same, the mod stops every new game there. Hosted games don't need the DLL, so leaving out the SQL keeps them.
+  **Risk.** On Windows, SQL that names a missing DLL [stops each game that uses the mod](../findings/dll/loading.md#when-the-dll-cant-work). If macOS and Linux do the same, a release built on Windows stops every new game there. Hosted games don't need the DLL, so leaving out the SQL keeps them.
 
 ## Proposal
 

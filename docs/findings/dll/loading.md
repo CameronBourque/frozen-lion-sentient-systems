@@ -89,9 +89,11 @@ The source is in `tmp/dll-loader/`, which isn't committed.
 | The same, with no SQL and no DLL | `GameCore_XP2` | The game's own |
 | The same, with both added at the main menu | The mod's | The mod's, and the real one through it |
 | A copy of the core mod with the DLL, and a second DLL mod that runs first | The second mod's | The second mod's, and the real one through it |
+| The agent players mod after `npm run build:dll`, in a new game to turn 4 and on its save | The mod's | The mod's, and the real one through it |
+| The same, not built | `GameCore_XP2` | The game's own |
 
 A new game reached turn 1 in 26 s with the mod's DLL, in one run. With the game's own, it took 26 s and 27 s.
 
 Civ6DllLoader was in the game's folder in the runs of 2026-12-31, with no plugin on. Its log covers the starts after the last restart, one with a missing DLL among them, and says that it passed each one on to the game.
 
-Date checked: running game on Windows and the game files on 2026-12-23, and the missing DLL in a running game on 2026-12-31.
+Date checked: running game on Windows and the game files on 2026-12-23, and the missing DLL and the repo's build in a running game on 2026-12-31.

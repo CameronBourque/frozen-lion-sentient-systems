@@ -2,7 +2,7 @@
 
 The C++ setup of the mod's DLL, in `packages/agents/dll/`. Why the DLL is C++ is in [design/agents/dll.md](../../design/agents/dll.md#decisions). Part of the [code rules](README.md).
 
-- **Build with `npm run build:dll`.** It configures CMake and builds the DLL into the mod's folder. On Windows it runs the tests too, which are Windows programs. Close the game first, because the game [locks the DLL](../../findings/dll/loading.md#when-the-dll-cant-work).
+- **Build with `npm run build:dll`.** It configures CMake and builds the DLL into the mod's folder. On Windows it also runs the tests, which are Windows programs, and then adds [the SQL that names the DLL](../../design/agents/dll.md#code). Close the game first, because the game [locks the DLL](../../findings/dll/loading.md#when-the-dll-cant-work).
 - **Every system builds the same Windows DLL.** `CMakeLists.txt` picks the compiler by the system it runs on. Install what your system needs:
 
   | System | Compiler | Install |

@@ -20,6 +20,8 @@ How the tests run, where they go, and the coverage they need, in every package. 
   The tests need no game. `test/stand-in.cpp` becomes a DLL with the exports of the game's own, which records the arguments of its last call. The build puts it in folders laid out as the game's are, and leaves it out for the test of a missing DLL.
 
   It lacks the last export, for the test of one that the game drops.
+
+  `game-core-sql.test.mjs` runs with Vitest instead. It runs the SQL that names the DLL on an SQLite database in memory.
 - `npm run coverage` runs the tests and measures coverage. Statements, branches, functions, and lines must each stay at 98% or more, or the run fails.
 
   To leave a file out, add it to the coverage `exclude` list in `vitest.config.js` with a comment that gives the reason.

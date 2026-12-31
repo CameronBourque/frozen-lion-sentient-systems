@@ -23,7 +23,7 @@ The switch is a second pair of numbers for `HasPendingDeal`, like the one that r
 
 The mod holds the same hooks twice:
 
-- **The DLL that the game loads.** The mod's data names it in [the `GameCores` row](../../findings/dll/loading.md#how-the-game-picks-the-dll). It loads [the DLL that another mod named there](../../findings/dll/chaining.md), and adds our hooks last.
+- **The DLL that the game loads.** The mod's data names it in [the `GameCores` row](../../findings/dll/loading.md#how-the-game-picks-the-dll). The SQL [saves the old row](../../findings/dll/chaining.md#finding-the-old-row) first, so our DLL can load the DLL that another mod named there. It adds our hooks last.
 - **A plugin of Civ6DllLoader.** That loader [ignores the row](../../findings/dll/loader-plugin.md#both-ways-in-one-mod) while a gameplay plugin is on.
 
 Before it adds a hook, the DLL compares the bytes of every function it hooks with the game's file. When one differs, it hooks nothing.
@@ -51,7 +51,11 @@ The code that passes the exports on and loads another mod's DLL is shared, so [t
 
 The repo holds the names and ordinals of the game DLL's exports in `exports.txt`, and CMake generates the rest from it. For each function that a hook needs, it holds the size and a hash of the bytes, not the bytes.
 
-The build writes both DLLs to `Binaries/Win64/` in the mod's folder. It writes the SQL that names our DLL to `Data/` last, and git ignores all of them. A checkout that wasn't built has neither, and [plays on the game's own DLL](../../findings/dll/loading.md#when-the-dll-cant-work).
+The build writes both DLLs to `Binaries/Win64/` in the mod's folder, and git ignores them.
+
+The SQL that names our DLL is `SentientSystemsAgents_GameCore.sql`, beside the DLL's source. The build deletes the mod's copy in `Data/` first. It copies the SQL there again only on Windows, once the DLL is built and its tests pass. Git ignores the copy.
+
+So a checkout that wasn't built, or whose last build failed, has no SQL and [plays on the game's own DLL](../../findings/dll/loading.md#when-the-dll-cant-work).
 
 MSVC builds the DLL on Windows, and MinGW-w64 builds the same DLL on macOS and Linux. The DLL that ships is the one from MSVC.
 
@@ -75,7 +79,8 @@ The DLL adds a line to `SentientSystemsDll.log`, in the game's `Logs` folder, wh
 | MinHook, not another library or our own code | It is small, its license allows it, and [the tests in the game](../../findings/dll/README.md) used it. Another library would need them again, and our own code would have to move the game's instructions safely |
 | A build on macOS and Linux too, with MinGW-w64 | People can work on the DLL from any system. MinGW-w64 is in Homebrew and in the Linux package managers, while Microsoft's compiler runs only on Windows |
 | MSVC for the DLL that ships | The tests in the game used it. One compiler for the releases means that a bug report is about the same code |
-| The build writes the SQL with the DLL | SQL that names a missing DLL [stops every new Gathering Storm game](../../findings/dll/loading.md#when-the-dll-cant-work), with a message that doesn't name the mod |
+| The mod has the SQL only after a build that passed | SQL that names a missing DLL [stops every new Gathering Storm game](../../findings/dll/loading.md#when-the-dll-cant-work), with a message that doesn't name the mod |
+| Only a build on Windows writes the SQL | The macOS and Linux games can't load the DLL, and SQL that names it [may stop every game there](../../tech-debt/macos-linux-releases.md#now) |
 | The DLL is in the agent players mod | Only agents in human seats need it |
 | The hooks do nothing until the mod turns them on | The DLL loads in ordinary games too, and a bug there would hurt a player who isn't using agents |
 | One status for all the hooks | A local game needs every one of them |

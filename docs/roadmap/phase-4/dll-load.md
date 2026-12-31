@@ -8,7 +8,7 @@ SQL that names a missing DLL stops each game that uses the mod. That is tested, 
 
 ## Tasks
 
-1. **Load.** Add the SQL that saves the old `GameCores` row and names our DLL. The build copies it to the mod's folder after the DLL. Commit: `feat(agents): load the mod's DLL with the game`.
+1. **Load.** Add the SQL that saves the old `GameCores` row and names our DLL. A build on Windows copies it to the mod's folder once the DLL passes its tests. Commit: `feat(agents): load the mod's DLL with the game`.
 2. **Another mod's DLL.** Load the DLL of the old row first. See [chaining.md](../../findings/dll/chaining.md#method). Commit: `feat(agents): load another mod's DLL before ours`.
 3. **Starts not tested yet.** Start a game from the setup screen, load a save from the load screen, and do both with DirectX 12. Commit: `docs: test the ways a game loads our DLL`.
 

@@ -56,6 +56,13 @@
 		<UpdateDatabase id="SentientSystemsAgents_Setup">
 			<File>Data/SentientSystemsAgents_Setup.sql</File>
 		</UpdateDatabase>
+		<!-- Only a build of the DLL on Windows writes this file. -->
+		<UpdateDatabase id="SentientSystemsAgents_GameCore">
+			<Properties>
+				<LoadOrder>1000</LoadOrder>
+			</Properties>
+			<File>Data/SentientSystemsAgents_GameCore.sql</File>
+		</UpdateDatabase>
 		<ImportFiles id="SentientSystemsAgents_FrontEnd">
 			<File>UI/Test.lua</File>
 			<File>UI/Test.xml</File>
@@ -204,6 +211,8 @@
 		</AddUserInterfaces>
 	</InGameActions>
 	<Files>
+		<File>Binaries/Win64/GameCore_XP2_SentientSystems_FinalRelease.dll</File>
+		<File>Data/SentientSystemsAgents_GameCore.sql</File>
 		<File>Data/SentientSystemsAgents_Setup.sql</File>
 		<File>Data/SentientSystemsAgents_TurnStyleDynamic.sql</File>
 		<File>Data/SentientSystemsAgents_TurnStyleOneAtATime.sql</File>
