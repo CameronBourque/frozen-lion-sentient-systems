@@ -28,7 +28,7 @@ if (!cmake) {
 const ctest = cmake === "cmake" ? "ctest" : path.join(path.dirname(cmake), "ctest.exe");
 
 try {
-	execFileSync(cmake, ["-S", source, "-B", build], { stdio: "inherit" });
+	execFileSync(cmake, ["-S", source, "-B", build, ...process.argv.slice(2)], { stdio: "inherit" });
 	execFileSync(cmake, ["--build", build, "--config", "Release"], { stdio: "inherit" });
 
 	if (onWindows) execFileSync(ctest, ["--test-dir", build, "-C", "Release", "--output-on-failure"], { stdio: "inherit" });

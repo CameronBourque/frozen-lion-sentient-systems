@@ -11,7 +11,9 @@ The C++ setup of the mod's DLL, in `packages/agents/dll/`. Why the DLL is C++ is
   | macOS | MinGW-w64 | `brew install cmake mingw-w64` |
   | Linux | MinGW-w64 | CMake 3.28 or later and `x86_64-w64-mingw32-g++`. On Ubuntu, `apt install cmake g++-mingw-w64-x86-64` |
 
-  `mingw.cmake` names the MinGW-w64 compiler. To use another one, pass CMake a toolchain file of your own with `--toolchain`.
+  `mingw.cmake` names the MinGW-w64 compiler. To use another one, run `npm run build:dll -- --toolchain <file>` with a toolchain file of your own. The script passes every option on to CMake. In PowerShell, write the first `--` as `'--'`.
+
+  CMake keeps the compiler of the first build. To change it, delete `packages/agents/dll/build/`.
 - **C++20, with every warning an error.** This holds for both compilers, and in the tests too. `CMakeLists.txt` sets the flags.
 - **Only what both compilers have.** Don't use an MSVC extension, or `std::format`, which GCC lacks before version 13.
 - **Link the C++ runtime into the DLL.** `CMakeLists.txt` sets the static runtime, so a user [installs only the mod](../../design/agents/dll.md#code). Don't add a library that ships as a DLL of its own.

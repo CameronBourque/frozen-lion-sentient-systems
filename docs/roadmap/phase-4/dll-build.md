@@ -12,7 +12,7 @@ The missing DLL is tested, on 2026-12-31. See [loading.md](../../findings/dll/lo
 
    Test it with a small DLL that stands in for the game's. Add a page with the C++ rules beside [rust.md](../../rules/code/rust.md), and the C++ files to the comment lint.
 2. **macOS and Linux.** Build the same DLL there with MinGW-w64. Commit: `feat(agents): build the DLL on macOS and Linux`.
-3. **CI.** Add a job that builds the DLL on Windows, macOS, and Linux, and runs its tests on Windows. Commit: `ci: build the DLL on each system`.
+3. **CI.** Add a job that builds the DLL on Windows, macOS, and Linux, and runs its tests on Windows with both compilers. Commit: `ci: build the DLL on each system`.
 4. **Load.** Add the SQL that saves the old `GameCores` row and names our DLL. The build copies it to the mod's folder after the DLL. Commit: `feat(agents): load the mod's DLL with the game`.
 5. **Another mod's DLL.** Load the DLL of the old row first. See [chaining.md](../../findings/dll/chaining.md#method). Commit: `feat(agents): load another mod's DLL before ours`.
 6. **Starts not tested yet.** Start a game from the setup screen, load a save from the load screen, and do both with DirectX 12. Commit: `docs: test the ways a game loads our DLL`.

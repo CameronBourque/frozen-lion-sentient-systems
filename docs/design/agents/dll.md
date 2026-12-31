@@ -55,7 +55,7 @@ The build writes both DLLs to `Binaries/Win64/` in the mod's folder. It writes t
 
 MSVC builds the DLL on Windows, and MinGW-w64 builds the same DLL on macOS and Linux. The DLL that ships is the one from MSVC.
 
-CI builds the DLLs on each system with warnings as errors, and runs the tests that need no game on Windows. The game's own DLL can't be in CI, because the repo holds none of Firaxis's files. The tests use a small DLL with the same exports in its place.
+CI builds the DLLs on each system with warnings as errors, and runs the tests that need no game on Windows, for both compilers. The game's own DLL can't be in CI, because the repo holds none of Firaxis's files. The tests use a small DLL with the same exports in its place.
 
 ## Failures
 
