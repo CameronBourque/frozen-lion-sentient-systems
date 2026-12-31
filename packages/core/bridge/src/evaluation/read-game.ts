@@ -151,5 +151,9 @@ export function readGame(paths: string[]): GameResult {
 		warnings.push(`The checkpoint IDs go back only to turn ${branch.firstTurn}, so the turns before it may include some that a load undid`);
 	}
 
+	if (branch?.wonOn !== undefined) {
+		warnings.push(`The report ends at the win on turn ${branch.wonOn}, and leaves out the turns that were played after it`);
+	}
+
 	return { ok: true, game: { agents, metrics: metricsRead ? branchMetrics(writes, branch) : undefined, warnings }, logs: logs.map(logFile) };
 }

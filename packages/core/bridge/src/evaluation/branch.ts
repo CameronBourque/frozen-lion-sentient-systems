@@ -7,6 +7,8 @@ export interface Branch {
 	path: Set<string>;
 	// The turns before it have no ID to tell the branches apart.
 	firstTurn: number;
+	// The turn of the win it ends at, when the game was played on after it.
+	wonOn?: number;
 }
 
 function earlierIDs(records: GameRecord[]): Map<string, string> {
@@ -25,11 +27,17 @@ function earlierIDs(records: GameRecord[]): Map<string, string> {
 	return earlier;
 }
 
-// None when the last write has no ID, as in a game from before the IDs.
+// The last win, or the last write of a game that nobody has won.
+function finish(writes: MetricsWritten[]): MetricsWritten | undefined {
+	return writes.findLast(({ players }) => [...players.values()].some(({ ending }) => ending !== undefined)) ?? writes.at(-1);
+}
+
+// None when the finish has no ID, as in a game from before the IDs.
 export function finishedBranch(records: GameRecord[], writes: MetricsWritten[]): Branch | undefined {
 	const earlier = earlierIDs(records);
 	const path = new Set<string>();
-	let id = writes.at(-1)?.checkpoint;
+	const end = finish(writes);
+	let id = end?.checkpoint;
 
 	// An edited log could name an ID twice, so the path never loops.
 	while (id !== undefined && !path.has(id)) {
@@ -43,7 +51,7 @@ export function finishedBranch(records: GameRecord[], writes: MetricsWritten[]):
 
 	const turns = writes.flatMap(({ turn, checkpoint }) => checkpoint !== undefined && path.has(checkpoint) ? [turn] : []);
 
-	return { path, firstTurn: Math.min(...turns) };
+	return { path, firstTurn: Math.min(...turns), wonOn: end === writes.at(-1) ? undefined : end?.turn };
 }
 
 function isOnBranch(branch: Branch | undefined, turn: number, id: string | undefined): boolean {

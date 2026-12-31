@@ -132,6 +132,46 @@ test("reads a loaded turn's new lines when its save came before the first ones",
 	expect(startScores(read())).toEqual([[1, 1], [2, 12]]);
 });
 
+const WIN = { point: "final", ending: { victory: "VICTORY_CULTURE", won: true } } as const;
+
+// Turns 1 and 2, with a save after the first and a win on the second.
+function writeWin(...after: string[]): void {
+	writeFile(
+		[checkpoint("a1"), ...played(1), checkpoint("a2", "a1"), ...played(2), checkpoint("a3", "a2"), ...after],
+		[metricsLine(1, PLAYER, 1, { checkpoint: "a1" }), metricsLine(2, PLAYER, 2, { checkpoint: "a2" }), metricsLine(2, PLAYER, 50, { checkpoint: "a2", ...WIN })],
+	);
+}
+
+test("keeps a win after a load of an earlier save", () => {
+	writeWin();
+	writeFile([checkpoint("b1", "a1"), ...played(2), ...played(3)], [metricsLine(2, PLAYER, 12, { checkpoint: "b1" }), metricsLine(3, PLAYER, 13, { checkpoint: "b1" })]);
+
+	const game = read();
+
+	expect(startScores(game)).toEqual([[1, 1], [2, 2]]);
+	expect(gameSnapshotTurns(game)).toEqual([2]);
+	expect(game.metrics?.get(2)?.final?.get(PLAYER)?.score).toBe(50);
+	expect(game.warnings).toEqual(["The report ends at the win on turn 2, and leaves out the turns that were played after it"]);
+});
+
+test("leaves out the turns played on after a win", () => {
+	writeWin(...played(3));
+	writeFile([checkpoint("a3")], [metricsLine(3, PLAYER, 3, { checkpoint: "a3" })]);
+
+	expect(gameSnapshotTurns(read())).toEqual([2]);
+});
+
+test("goes back from the last win over an earlier one", () => {
+	writeWin(...played(3), checkpoint("a4", "a3"));
+	writeFile([checkpoint("a4", "a3")], [metricsLine(3, PLAYER, 3, { checkpoint: "a3" }), metricsLine(3, PLAYER, 60, { checkpoint: "a3", ...WIN })]);
+
+	const game = read();
+
+	expect(startScores(game)).toEqual([[1, 1], [2, 2], [3, 3]]);
+	expect(game.metrics?.get(3)?.final?.get(PLAYER)?.score).toBe(60);
+	expect(game.warnings).toEqual([]);
+});
+
 test("reads the turns from before the IDs by their latest write, and warns", () => {
 	writeFile([...played(1), ...played(2), ...played(3)], [metricsLine(1, PLAYER, 1), metricsLine(2, PLAYER, 2), metricsLine(3, PLAYER, 3)]);
 	writeFile([...played(2)], [metricsLine(2, PLAYER, 12)]);
