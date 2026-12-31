@@ -24,6 +24,7 @@ Civ VI replaces its own `Lua.log` at each startup, and this follows it: a log th
    - Keep a file with signs of play and no checkpoint ID, because nothing says whether the play was saved.
    - Keep a file with no `info` record. At a `logLevel` of `warn` or `error`, a saved game's file has no `checkpoint` or `turn_ended` record either.
    - Keep a file that can't be read.
+   - Test a file that ends with the next game's first `checkpoint` record. A new game can [autosave before `LOAD_READY`](../../findings/lua/new-or-loaded.md#what-we-know-now), so the main menu's file or the last game's file gets that record.
 3. **Cleanup.** On a `LOAD_READY` of a new game, open the new log file, then delete each file that task 2 names, with its `.metrics.jsonl` and `.replay.json` files. Commit: `feat(core): delete the logs of unsaved play when a new game starts`.
 
    - Never delete the open file, or a report that `npm run evaluate` wrote.

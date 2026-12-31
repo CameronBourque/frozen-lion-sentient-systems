@@ -12,7 +12,7 @@ The UI script prints these lines during a load:
 
 - **`LOAD_READY <start>`.** `Events.LoadGameViewStateDone` prints it when the loading screen shows its button. The tuner carries the line, but runs no commands until the click.
 
-  `<start>` is `new` for a new game and `saved` for a loaded save, from `GameConfiguration.IsSavedGame()`. An older core mod leaves it out, and the bridge then doesn't know which one it is.
+  `<start>` is `new` for a new game and `saved` for a loaded save, from `GameConfiguration.IsSavedGame()`. A [restart](../../../../findings/lua/new-or-loaded.md#what-we-know-now) is a new game. An older core mod leaves it out, and the bridge then doesn't know which one it is.
 - **`GAME_READY <turn>`.** `Events.LoadScreenClose` prints it, with the turn from `Game.GetCurrentGameTurn()`, when the button is clicked, by the player or by the game. Commands work from then on.
 
   In two loads the turn was one less than the state's, as [agent-loop.md](../../../../findings/agent-runs/agent-loop.md#end-turn-run) says, so the bridge reads the turn from the state.
