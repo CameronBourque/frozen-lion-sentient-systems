@@ -9,7 +9,7 @@ How the core mod denounces a player for an agent with no leader screen, when it 
 - **At once**, when the agent or the target is the local player. So an agent beside you can denounce you during your turn.
 - **At the agent's switch**, for any other target. It is a [held request](../../../architecture/held-requests.md) until then, since the game drops the call. The turns until the wars that it opens count from the switch.
 
-The [diplomacy DLL](../../../agents/dll.md#diplomacy-dll) will send those at once too. Its hooks are a [step of phase 4](../../../../roadmap/phase-4/dll-diplomacy.md).
+The [diplomacy DLL](../../../agents/dll/hooks.md#diplomacy-dll) will send those at once too. Its hooks are a [step of phase 4](../../../../roadmap/phase-4/dll-diplomacy.md).
 
 After it goes out, core calls `noteDenouncement(playerID, otherPlayerID)` in the [shared table](../../../architecture/agent-players.md#player-list), and the agent players mod [tells you](../../../agents/deals-and-wars.md#denouncements). With no such function, core only denounces.
 

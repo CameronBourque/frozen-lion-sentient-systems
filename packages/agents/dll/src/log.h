@@ -1,4 +1,4 @@
-// The DLL's own log file: docs/design/agents/dll.md#log
+// The DLL's own log file: docs/design/agents/dll/loading.md#log
 #pragma once
 
 #include <string_view>

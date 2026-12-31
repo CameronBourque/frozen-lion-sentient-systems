@@ -1,0 +1,67 @@
+# DLL hooks
+
+What the hooks of each DLL do, when they act, how Lua reads that they are on, and what you read when they aren't. Part of [our DLLs](README.md).
+
+## Diplomacy DLL
+
+It lets an agent [denounce any player during your turn](../../../findings/actions/diplomacy/denouncements.md#why-the-game-drops-it), with no switch. It holds only diplomacy actions that need a DLL: denouncements now, and any that [phase 6](../../../roadmap/phase-6/README.md) finds.
+
+It is also the DLL that the game loads. It passes every call on to the game's own DLL, and loads another mod's DLL and the local game DLL.
+
+## Local game DLL
+
+In a local game, the game delivers no request or deal to a player who isn't the local player, and [the round stops](../../../findings/dll/ai-requests/hook.md#why-the-round-stops). The hooks make it send a notification, as a hosted game does.
+
+| Hooks | Finding |
+| --- | --- |
+| An AI's request to an agent becomes a notification, and the round goes on | [hook.md](../../../findings/dll/ai-requests/hook.md#a-hook-that-lets-the-round-go-on) |
+| A request that the game would replace or refuse is kept | [keeping.md](../../../findings/dll/ai-requests/keeping.md) |
+| A deal between two human seats reaches its receiver | [human-deals.md](../../../findings/dll/human-deals.md#the-hook-that-delivers-it) |
+
+It is optional. Its hooks are the ones likely to conflict with another mod, such as [one that blocks the AIs' requests](../../../findings/dll/other-mods.md#a-mod-that-blocks-ai-diplomacy). When it is disabled, missing, or can't add its hooks, the diplomacy DLL still works.
+
+## When they act
+
+The game loads the diplomacy DLL in every Gathering Storm game while the mod is on, ordinary games included.
+
+- **The diplomacy hooks are always on.** They change the game's answer only while Lua sends a denouncement. Every other call passes through.
+- **The local game hooks wait for a switch.** They pass every call through until the agent players mod turns them on, and it does that only in a local game with agents. They turn off again when the game ends. No test has used such a switch yet.
+
+## Status
+
+Lua reads the status of each DLL with a call that the game has already, and numbers that no player has. Without our hook, the game answers false.
+
+| DLL | Call |
+| --- | --- |
+| Diplomacy | `DiplomacyManager.SendAction`, with [an action type that doesn't exist](../../../findings/actions/diplomacy/denouncements.md#the-send-function) |
+| Local game | `DealManager.HasPendingDeal`. See [status.md](../../../findings/dll/status.md#whether-our-hooks-are-on). A second pair of numbers is the switch |
+
+When the diplomacy hooks are off, the denounce tool [holds the denouncement](../../core/mod/actions/denounce.md#when-it-goes-out) until the agent's switch. No message comes up, because the game plays on without them.
+
+## When the hooks aren't on
+
+A local game can't run without the hooks of the local game DLL. Lua can read the status only in game, because the game loads the DLL as a game starts. So there are two checks:
+
+- **In the lobby.** Before a local game, it checks that the game's version is one that the local game DLL knows. If not, it doesn't start the game, and says that the mod needs an update.
+- **In game.** After each start and load of a local game with agents, the agent players mod reads the status before your first turn. If the hooks aren't on, a message says why, and its only button exits to the main menu.
+
+| What Lua finds | What the message says |
+| --- | --- |
+| The row names another mod's DLL | The name of that mod, and to turn it off |
+| Our row, and a `DllLoader` table | A plugin of Civ6DllLoader blocked ours. Its log, `Civ6DllLoader_Loader.log`, names the plugin |
+| Our row, and no `DllLoader` table | The game's files aren't a version that the mod knows |
+
+## Open questions
+
+- How is the local game DLL disabled: by itself when it finds a conflict, with a setting, or both? What does the message in game say then? Decide in [the step that builds it](../../../roadmap/phase-4/dll-ai-requests.md).
+
+## Decisions
+
+| Decision | Reason |
+| --- | --- |
+| Two DLLs, not one | The diplomacy hooks have to work in every game. The local game hooks are more likely to conflict with another mod, so they can be disabled alone. Under Civ6DllLoader, a plugin that gives up loses only its own hooks |
+| The DLLs hook no function in common, and each has its own status | Civ6DllLoader lets only one plugin hook a function. A shared status hook would turn both off |
+| The DLLs are in the agent players mod | Only agents in human seats need them |
+| The local game hooks do nothing until the mod turns them on | That DLL loads in ordinary games too, and a bug there would hurt a player who isn't using agents |
+| One status for all the local game hooks | A local game needs every one of them |
+| The message in game has no way to play on | The first AI deal to an agent would [stop the round for good](../../../findings/actions/diplomacy/local-game-wars.md#an-ais-deal-while-the-ais-play) |

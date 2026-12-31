@@ -31,7 +31,7 @@ if (!cmake) {
 const ctest = cmake === "cmake" ? "ctest" : path.join(path.dirname(cmake), "ctest.exe");
 
 try {
-	// SQL with no DLL stops every game: docs/design/agents/dll.md#code
+	// SQL with no DLL stops every game: docs/design/agents/dll/build.md#output
 	rmSync(modSql, { force: true });
 
 	execFileSync(cmake, ["-S", source, "-B", build, ...process.argv.slice(2)], { stdio: "inherit" });

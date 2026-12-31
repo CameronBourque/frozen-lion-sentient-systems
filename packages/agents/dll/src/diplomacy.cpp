@@ -1,4 +1,4 @@
-// The diplomacy hooks: docs/design/agents/dll.md#diplomacy-dll
+// The diplomacy hooks: docs/design/agents/dll/hooks.md#diplomacy-dll
 #include "diplomacy.h"
 
 // docs/findings/actions/diplomacy/denouncements.md has what each one does.

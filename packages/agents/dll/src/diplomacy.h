@@ -1,4 +1,4 @@
-// The diplomacy hooks: docs/design/agents/dll.md#diplomacy-dll
+// The diplomacy hooks: docs/design/agents/dll/hooks.md#diplomacy-dll
 #pragma once
 
 #include <vector>

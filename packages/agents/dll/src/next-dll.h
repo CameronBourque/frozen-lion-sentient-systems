@@ -1,4 +1,4 @@
-// The DLL that another mod named: docs/design/agents/dll.md#two-ways-in
+// The DLL that another mod named: docs/design/agents/dll/loading.md#two-ways-in
 #pragma once
 
 #include <windows.h>

@@ -17,4 +17,4 @@ An agent's denouncement goes out at once in each of these games, and also when a
 ## Record
 
 - [findings/dll/status.md](../../findings/dll/status.md): the switch, and both DLLs in one game.
-- [design/agents/dll.md](../../design/agents/dll.md#when-it-acts): the switch as built.
+- [design/agents/dll/hooks.md](../../design/agents/dll/hooks.md#when-they-act): the switch as built.

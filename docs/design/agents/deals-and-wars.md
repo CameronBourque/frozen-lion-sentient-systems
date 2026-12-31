@@ -30,7 +30,7 @@ In a hosted game, the notifications name the agent, because the agent players mo
 
 ### In a local game
 
-A local game makes no notification for an agent's offer, and an AI's deal to an agent stops its round for good. Hooks in [the local game DLL](dll.md#local-game-dll) fix both, so a local game needs that DLL.
+A local game makes no notification for an agent's offer, and an AI's deal to an agent stops its round for good. Hooks in [the local game DLL](dll/hooks.md#local-game-dll) fix both, so a local game needs that DLL.
 
 - **Deals go out as in a hosted game.** The game sends the notification, with the agent's leader in its text, and saves the deal with the game.
 - **The deal screen has to treat an agent as a human player.** Without that change to the screen, you can't refuse a deal or accept a gift. See [local-game-notices.md](../../findings/actions/diplomacy/local-game-notices.md#the-leader-screen).

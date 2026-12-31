@@ -1,4 +1,4 @@
-// Checks the game's code, then hooks it: docs/design/agents/dll.md#hooks
+// Checks code, then hooks it: docs/design/agents/dll/loading.md#hook-check
 #include "hooks.h"
 
 #include <MinHook.h>

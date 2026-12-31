@@ -71,7 +71,7 @@ The checks ran on Windows on 2026-12-31.
 
 Where the results live:
 
-- What the DLL does, how it is built, and why are in [design/agents/dll.md](../../../design/agents/dll.md#code).
+- What the DLL does, how it is built, and why are in [design/agents/dll/build.md](../../../design/agents/dll/build.md).
 - The missing DLL is in [findings/dll/loading.md](../../../findings/dll/loading.md#when-the-dll-cant-work).
 - What each system needs, and the rules for the code, are in [rules/code/cpp.md](../../../rules/code/cpp.md). The tests are in [rules/testing.md](../../../rules/testing.md#tests-and-coverage).
 - What macOS and Linux players need first is in [tech-debt/macos-linux-releases.md](../../../tech-debt/macos-linux-releases.md).
@@ -92,5 +92,5 @@ The checks ran in a running game on Windows on 2026-12-31, on DirectX 11 and 12.
 
 Where the results live:
 
-- How the game loads the DLL, and why, is in [design/agents/dll.md](../../../design/agents/dll.md#two-ways-in).
+- How the game loads the DLL, and why, is in [design/agents/dll/loading.md](../../../design/agents/dll/loading.md#two-ways-in).
 - The starts and DeDesync are in [findings/dll/chaining.md](../../../findings/dll/chaining.md#results). Our DLL alone is in [loading.md](../../../findings/dll/loading.md#results).

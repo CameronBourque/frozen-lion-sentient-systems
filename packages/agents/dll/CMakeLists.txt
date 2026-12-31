@@ -1,4 +1,4 @@
-# The mod's DLLs and their tests: docs/design/agents/dll.md
+# The mod's DLLs and their tests: docs/design/agents/dll/README.md
 cmake_minimum_required(VERSION 3.28)
 
 # Each game loads what the build wrote last, so there is only one kind.
@@ -20,7 +20,7 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
-# The C++ runtime goes in the DLL: docs/design/agents/dll.md#code
+# The C++ runtime goes in the DLL: docs/design/agents/dll/build.md
 set(CMAKE_MSVC_RUNTIME_LIBRARY MultiThreaded)
 
 if(MSVC)

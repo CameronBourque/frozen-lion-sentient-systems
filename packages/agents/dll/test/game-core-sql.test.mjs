@@ -1,4 +1,4 @@
-// The SQL that names the DLL: docs/design/agents/dll.md#two-ways-in
+// The SQL that names the DLL: docs/design/agents/dll/loading.md#two-ways-in
 
 import { readFileSync } from "node:fs";
 import path from "node:path";

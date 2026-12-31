@@ -20,7 +20,7 @@ From those tests they chose the [game mode](../../design/agents/slot-type/game-m
 
 Next they build what the gate needs: two agents, then the reload. The steps that no other step needs come last.
 
-Design: [agents/slot-type/](../../design/agents/slot-type/README.md), [agents/cover-and-spectator.md](../../design/agents/cover-and-spectator.md), [agents/dll.md](../../design/agents/dll.md), [memory.md](../../design/memory.md#checkpoint-ids), [agents/prompt.md](../../design/agents/prompt.md#across-turns), [core/bridge/logs.md](../../design/core/bridge/logs.md).
+Design: [agents/slot-type/](../../design/agents/slot-type/README.md), [agents/cover-and-spectator.md](../../design/agents/cover-and-spectator.md), [agents/dll/](../../design/agents/dll/README.md), [memory.md](../../design/memory.md#checkpoint-ids), [agents/prompt.md](../../design/agents/prompt.md#across-turns), [core/bridge/logs.md](../../design/core/bridge/logs.md).
 
 ## Steps
 

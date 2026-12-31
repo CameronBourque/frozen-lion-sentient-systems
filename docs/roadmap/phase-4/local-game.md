@@ -17,7 +17,7 @@ What differs from a [hosted game](done/agent-players-mod.md#hosted-game) is in [
    In a local game, the game shows its own **Load Game**, so leave out the mod's. It opens the same load screen, which hands the save to the main menu too.
 
    With several people, take the game's button out of the menu, and turn off the quickload key. With one person, check that key. Commit: `feat(agents): load a game offline from the pause menu`.
-4. **Missing hooks.** Add the check in the lobby and the message in game that [dll.md](../../design/agents/dll.md#when-the-hooks-arent-on) describes, with a Lua test for each row of its table. Commit: `feat(agents): say why a local game can't run`.
+4. **Missing hooks.** Add the check in the lobby and the message in game that [dll/hooks.md](../../design/agents/dll/hooks.md#when-the-hooks-arent-on) describes, with a Lua test for each row of its table. Commit: `feat(agents): say why a local game can't run`.
 
 ## Done when
 

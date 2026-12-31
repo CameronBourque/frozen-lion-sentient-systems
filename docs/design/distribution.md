@@ -20,7 +20,7 @@ How a nontechnical user gets and runs the project: the mods on the Steam Worksho
 
   Each platform ships once someone has run the phase 0 gate on it, and releases from before then have no build for it. macOS builds also need signing and notarization, or Gatekeeper blocks them. [tech-debt/macos-linux-releases.md](../tech-debt/macos-linux-releases.md) adds the two.
 - Gathering Storm is the first supported ruleset. Other rulesets follow.
-- The repo is under the Apache License 2.0, in `LICENSE` at its root. It covers the project's own code, mods, and knowledge files, but not the game's files, which stay under Firaxis's terms, or [MinHook's source](agents/dll.md#code), which has its own license.
+- The repo is under the Apache License 2.0, in `LICENSE` at its root. It covers the project's own code, mods, and knowledge files, but not the game's files, which stay under Firaxis's terms, or [MinHook's source](agents/dll/build.md), which has its own license.
 
 ## Updates
 

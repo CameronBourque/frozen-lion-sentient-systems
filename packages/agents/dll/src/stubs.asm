@@ -1,4 +1,4 @@
-; One jump for each export: docs/design/agents/dll.md#code
+; One jump for each export: docs/design/agents/dll/loading.md#two-ways-in
 
 EXTERN EnsureGameDll:PROC
 

@@ -1,4 +1,4 @@
-// The game's own files: docs/design/agents/dll.md#code
+// The game's own files: docs/design/agents/dll/loading.md#two-ways-in
 #include "game-files.h"
 
 #include <windows.h>

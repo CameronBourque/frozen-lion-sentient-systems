@@ -8,9 +8,9 @@ What could stop, slow, or expose a game that you play beside agents. See the [ri
 - **You wait for the agents.** Impact: One at a time, you wait for every agent's turn, about 18 s for two agents early in a game. No late game with real agents was timed.
 
   Fallback or mitigation: Simultaneous turns, the default, let agents think during your turn. Handle trivial actions in plain code, run fewer deep reviews, and use smaller models where tests allow. Tracked in: [beside-you.md](../findings/agent-runs/beside-you.md#questions), [turn-loop/](../design/agents/turn-loop/README.md).
-- **A DLL of our own breaks.** Impact: A game update can move the functions it hooks, a bug in it can crash the game, and another mod that replaces the gameplay DLL can take its place. Without [the local game DLL](../design/agents/dll.md#local-game-dll), an AI's deal to an agent [stops a local game's round](../findings/actions/diplomacy/local-game-wars.md#an-ais-deal-while-the-ais-play) for good.
+- **A DLL of our own breaks.** Impact: A game update can move the functions it hooks, a bug in it can crash the game, and another mod that replaces the gameplay DLL can take its place. Without [the local game DLL](../design/agents/dll/hooks.md#local-game-dll), an AI's deal to an agent [stops a local game's round](../findings/actions/diplomacy/local-game-wars.md#an-ais-deal-while-the-ais-play) for good.
 
-  Fallback or mitigation: Only the backup kind of [**Local** game](../design/agents/slot-type/game-modes.md#local) needs that DLL. It can be disabled alone. Without the hooks of [the diplomacy DLL](../design/agents/dll.md#diplomacy-dll), an agent's denouncements wait for its switch.
+  Fallback or mitigation: Only the backup kind of [**Local** game](../design/agents/slot-type/game-modes.md#local) needs that DLL. It can be disabled alone. Without the hooks of [the diplomacy DLL](../design/agents/dll/hooks.md#diplomacy-dll), an agent's denouncements wait for its switch.
 
   Each DLL checks its functions' bytes in the game's file, and hooks nothing when they differ. Both add their hooks after another mod's, because [a hook on top of ours can stop the round](../findings/dll/other-mods.md#hooks-on-the-same-functions).
 

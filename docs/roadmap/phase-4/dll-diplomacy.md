@@ -4,7 +4,7 @@ Let an agent denounce any player during your turn, with no switch, through hooks
 
 The game drops an agent's denouncement of an AI or another agent, because of [one check in its DLL](../../findings/actions/diplomacy/denouncements.md#why-the-game-drops-it). Without these hooks, [the denounce tool](../../design/core/mod/actions/denounce.md#when-it-goes-out) holds those until the agent's switch.
 
-This DLL works in every game. The hooks of a local game go in [a second, optional DLL](../../design/agents/dll.md#local-game-dll), which the [next step](dll-ai-requests.md) builds.
+This DLL works in every game. The hooks of a local game go in [a second, optional DLL](../../design/agents/dll/hooks.md#local-game-dll), which the [next step](dll-ai-requests.md) builds.
 
 ## Tasks
 
@@ -28,5 +28,5 @@ With the hooks off, the same tool holds the denouncement until the agent's switc
 ## Record
 
 - [findings/actions/diplomacy/denouncements.md](../../findings/actions/diplomacy/denouncements.md): the hooks' results.
-- [design/agents/dll.md](../../design/agents/dll.md): the hooks, the status, and the plugin as built.
+- [design/agents/dll/](../../design/agents/dll/README.md): the hooks, the status, and the plugin as built.
 - [design/core/mod/actions/denounce.md](../../design/core/mod/actions/denounce.md#when-it-goes-out), [design/agents/deals-and-wars.md](../../design/agents/deals-and-wars.md#denouncements), and [design/architecture/held-requests.md](../../design/architecture/held-requests.md): when a denouncement goes out.

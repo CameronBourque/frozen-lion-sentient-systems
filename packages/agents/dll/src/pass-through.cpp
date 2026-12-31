@@ -1,4 +1,4 @@
-// Passes every export to the game's DLL: docs/design/agents/dll.md#code
+// Passes on every export: docs/design/agents/dll/loading.md#two-ways-in
 #include <windows.h>
 
 #include <filesystem>
