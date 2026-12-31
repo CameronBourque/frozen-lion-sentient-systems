@@ -272,10 +272,10 @@ async function finishTurn(agent: Agent, context: LoopContext, end: TurnEnd, sign
 }
 
 async function reachLimit(agent: Agent, context: LoopContext, limit: LoopLimit): Promise<TurnResult> {
-	const { client, logger } = context;
+	const { logger } = context;
 	const player = agent.playerID;
 	const reason = LIMIT_TEXT[limit](context.limits());
-	const result = await runAction(client, endTurn, player, { force: true });
+	const result = await runAction(context, endTurn, player, { force: true });
 
 	if (!result.ok) {
 		return stopTurn(logger, agent, `${reason}, and the forced end turn failed: ${result.reason}`, { limit });

@@ -3,6 +3,8 @@
 import { z } from "zod";
 import type { GameClient } from "../game/client.js";
 import type { LuaValue } from "../game/lua.js";
+import type { Logger } from "../log.js";
+import { writeCheckpoint } from "../memory/checkpoint.js";
 
 export const ACTION_FAILURE = z.object({
 	ok: z.literal(false),
@@ -53,6 +55,8 @@ interface Declared<Input extends ActionInput> {
 	tool: string;
 	description: string;
 	input: Input;
+	// The runners stop after it, and a checkpoint comes before it.
+	endsTurn?: true;
 	order?(input: z.infer<Input>): string;
 	refuse?(input: z.infer<Input>): string | undefined;
 }
@@ -141,8 +145,13 @@ function runRow(client: GameClient, spec: OrdersSpec<ActionInput>, playerID: num
 	return sendAction(client, row.lua, [playerID, ...row.args(input, name)]);
 }
 
-export function runAction<Input extends ActionInput, Result extends ActionResult>(
-	client: GameClient,
+export interface ActionContext {
+	client: GameClient;
+	logger: Logger;
+}
+
+export async function runAction<Input extends ActionInput, Result extends ActionResult>(
+	{ client, logger }: ActionContext,
 	spec: ActionSpec<Input, Result>,
 	playerID: number,
 	input: z.infer<Input>,
@@ -151,6 +160,11 @@ export function runAction<Input extends ActionInput, Result extends ActionResult
 
 	if (refusal !== undefined) {
 		return refused(refusal);
+	}
+
+	// An autosave can follow the end turn at once.
+	if (spec.endsTurn) {
+		await writeCheckpoint(client, logger, playerID);
 	}
 
 	if ("run" in spec) {

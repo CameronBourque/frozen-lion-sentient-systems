@@ -29,6 +29,7 @@ export const voteInCongress = action({
 	input: z.object({
 		votes: z.array(VOTE),
 	}),
+	endsTurn: true,
 	lua: "SentientSystems_VoteInCongress",
 	args: ({ votes }) => [votes],
 });

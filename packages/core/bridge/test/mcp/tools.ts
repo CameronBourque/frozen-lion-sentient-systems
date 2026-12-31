@@ -27,15 +27,24 @@ export function connectTools(tuner: GameClient, player = PLAYER_3, logger = QUIE
 	return connectClient(createServer({ client: tuner, player, memory, logger }));
 }
 
-// Other Lua prints nothing.
+const SET_CHECKPOINT = /^SentientSystems_SetCheckpoint\("(.*)"\)$/;
+
+// Any checkpoint ID is written. Other Lua prints nothing.
 export function answerStash(game: FakeGame, values: Record<string, unknown>): void {
 	let next: unknown;
 
 	game.onCommand = (_stateIndex, lua) => {
 		const call = /^SentientSystems_Stash\((.*)\)$/s.exec(lua)?.[1];
+		const checkpoint = SET_CHECKPOINT.exec(call ?? "")?.[1];
 
 		if (call !== undefined && call in values) {
 			next = values[call];
+
+			return { output: ["1"] };
+		}
+
+		if (checkpoint !== undefined) {
+			next = { checkpoint };
 
 			return { output: ["1"] };
 		}

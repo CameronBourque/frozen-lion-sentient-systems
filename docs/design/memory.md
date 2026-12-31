@@ -53,13 +53,15 @@ The bridge makes a new ID at three times:
 
 - **Before each end turn goes out,** forced or held. The agent has finished with its memory by then, and an autosave can follow the end turn at once. A held end turn counts, because you can save before it goes out.
 
-  A World Congress vote [ends the turn too](core/mod/actions/world-congress.md), so it counts as an end turn.
+  A World Congress vote [ends the turn too](core/mod/actions/world-congress.md), so it counts as an end turn. `runAction` makes the ID for each action whose [spec](core/mod/actions/README.md#specs) says it ends the turn.
+
+  An end turn that the core mod then refuses, such as for a blocker, leaves an ID that no turn ended on. The next one follows it.
 - **After an agent answers a leader screen or a deal.** An answer can come outside the agent's turn, with no end turn after it. An answer during a turn makes an ID too, so the bridge needs no check of whose turn it is.
 - **At the first agent turn of a game with no ID.** The agents start with empty memory.
 
 Agents can play at the same time, so a save can come while one is in its turn. That save has the agent's orders so far, and its memory from the last checkpoint of any agent, which can hold notes from the unfinished turn. After a load, the agent gets its turn again.
 
-When the bridge can't write an ID, it warns, and the end turn still goes out. A save then names the checkpoint before it.
+`writeCheckpoint` in `src/memory/checkpoint.ts` writes the ID and [logs it](core/bridge/logs.md) with the one before it. When it can't, it warns, and the end turn still goes out. A save then names the checkpoint before it.
 
 These rules apply to a restore:
 
@@ -89,6 +91,7 @@ The snapshots go beside the saves, in `Saves/Sentient Systems/Memory/<UUID>/play
 | The memory that the agents play with stays next to the config file | Agents write to it all through a turn, and the saves can be in a folder that OneDrive syncs, which can hold a file open. A snapshot is written once |
 | All of an agent's memory in one folder | A snapshot is a copy of the folder, and a restore copies it back |
 | The bridge makes the ID, and copies the memory before the game gets it | No save can then name a snapshot that doesn't exist, and the core mod needs no line for it |
+| An ID comes before the end turn is checked, not after it goes through | The game can autosave as soon as the end turn goes out. An ID for a refused end turn costs one small snapshot |
 | One ID for the game, not one for each agent | The metrics and the review need one path through the game's branches |
 | The plan and journal are Markdown with YAML front matter | You read and edit them while you tune agents, and the front matter holds the schema version |
 | A file the store can't read moves aside instead of being replaced | A hand edit or a newer bridge's file isn't lost, and the agent still plays |

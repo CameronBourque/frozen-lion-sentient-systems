@@ -99,7 +99,10 @@ describe("the seat claim", () => {
 		await callTool(outside, "end_turn", { reason: REASON });
 		await callTool(outside, "end_turn", { reason: REASON });
 
-		expect(order.filter((step) => !step.startsWith("SentientSystems_PrintPiece"))).toEqual([CLAIMED, "SentientSystems_Stash(SentientSystems_EndTurn(3, false))", CLAIMED, "SentientSystems_Stash(SentientSystems_EndTurn(3, false))"]);
+		const checkpoint = expect.stringContaining("SentientSystems_SetCheckpoint") as unknown;
+		const ended = "SentientSystems_Stash(SentientSystems_EndTurn(3, false))";
+
+		expect(order.filter((step) => !step.startsWith("SentientSystems_PrintPiece"))).toEqual([CLAIMED, checkpoint, ended, CLAIMED, checkpoint, ended]);
 	});
 
 	test("never comes with a read", async () => {
