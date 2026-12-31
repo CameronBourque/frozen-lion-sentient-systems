@@ -1,5 +1,5 @@
 {
-  "packages/core": "0.103.1",
+  "packages/core": "0.103.2",
   "packages/agents": "0.16.0",
   "packages/advisors": "0.0.0"
 }
