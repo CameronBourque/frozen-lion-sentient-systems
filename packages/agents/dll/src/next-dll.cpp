@@ -12,6 +12,20 @@
 
 static constexpr const char8_t* GAME_PREFIX = u8"GameCore_XP2";
 
+// For a damaged DLL, Windows would hold the game with a message box.
+static HMODULE LoadQuietly(const std::filesystem::path& path, DWORD& error) {
+	DWORD mode = 0;
+
+	SetThreadErrorMode(SEM_FAILCRITICALERRORS, &mode);
+
+	const HMODULE dll = LoadLibraryExW(path.c_str(), nullptr, LOAD_WITH_ALTERED_SEARCH_PATH);
+
+	error = GetLastError();
+	SetThreadErrorMode(mode, nullptr);
+
+	return dll;
+}
+
 static HMODULE FindNextDll() {
 	const std::filesystem::path data = LocalDataPath();
 	// The live database is locked now: docs/findings/dll/chaining.md
@@ -29,7 +43,8 @@ static HMODULE FindNextDll() {
 
 		if (!std::filesystem::exists(path, error)) continue;
 
-		const HMODULE dll = LoadLibraryExW(path.make_preferred().c_str(), nullptr, LOAD_WITH_ALTERED_SEARCH_PATH);
+		DWORD loadError = 0;
+		const HMODULE dll = LoadQuietly(path.make_preferred(), loadError);
 
 		if (dll) {
 			Log(L"Loaded another mod's DLL: " + path.wstring());
@@ -37,7 +52,7 @@ static HMODULE FindNextDll() {
 			return dll;
 		}
 
-		Log(L"Another mod's DLL didn't load, error " + std::to_wstring(GetLastError()) + L": " + path.wstring());
+		Log(L"Another mod's DLL didn't load, error " + std::to_wstring(loadError) + L": " + path.wstring());
 	}
 
 	Log(L"Playing without another mod's DLL: " + file.wstring());

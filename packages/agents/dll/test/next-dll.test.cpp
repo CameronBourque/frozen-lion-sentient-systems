@@ -96,6 +96,9 @@ static std::u8string Mod(int row, const std::u8string& id, const std::filesystem
 }
 
 int wmain(int, wchar_t** arguments) {
+	// Node turns off the error boxes that would stop a game.
+	SetErrorMode(0);
+
 	const std::filesystem::path folder = std::filesystem::path(arguments[2]) / "next-dll";
 	const std::filesystem::path mod = folder / L"m\u00f6ds" / "other";
 	const std::filesystem::path empty = folder / "mods" / "empty";

@@ -67,7 +67,7 @@ CI builds the DLLs on each system with warnings as errors, and runs the tests th
 
 - **The game's DLL isn't where it should be.** Ours refuses to load, and the game [goes back to the main menu](../../findings/dll/loading.md#when-the-dll-cant-work).
 - **The game's DLL is there and doesn't load.** By then the game is already calling ours, so nothing can go back. A message says so, and the game closes.
-- **Another mod's DLL can't be found or loaded.** Ours logs why, and plays on the game's own. That mod's DLL then does nothing in the game.
+- **Another mod's DLL can't be found or loaded.** Ours logs why, and plays on the game's own. It turns off the message box that Windows shows for a damaged DLL, because the box would hold the game until a click. That mod's DLL then does nothing in the game.
 - **The game's DLL lacks an export.** The game shouldn't call an export that an update dropped. If it does, the call returns 0.
 
 ## Log
