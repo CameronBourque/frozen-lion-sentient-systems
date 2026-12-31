@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.106.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.105.0...core-v0.106.0) (2026-12-31)
+
+
+### Features
+
+* **core:** add the checkpoint ID to the metrics line ([2e41ab1](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/2e41ab1e8071e10d9d99c23edf036b6c487f97f9))
+* **core:** evaluate a game up to any checkpoint ([2e41ab1](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/2e41ab1e8071e10d9d99c23edf036b6c487f97f9))
+* **core:** evaluate only the branch that finished ([2e41ab1](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/2e41ab1e8071e10d9d99c23edf036b6c487f97f9))
+* **core:** evaluate the game up to its last win ([2e41ab1](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/2e41ab1e8071e10d9d99c23edf036b6c487f97f9))
+* **core:** give each win its own checkpoint ([2e41ab1](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/2e41ab1e8071e10d9d99c23edf036b6c487f97f9))
+
+
+### Bug Fixes
+
+* **core:** write the metrics of a loaded turn again ([2e41ab1](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/2e41ab1e8071e10d9d99c23edf036b6c487f97f9))
+
 ## [0.105.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.104.0...core-v0.105.0) (2026-12-31)
 
 
