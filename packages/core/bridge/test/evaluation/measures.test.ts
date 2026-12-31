@@ -225,7 +225,7 @@ describe("measureGame", () => {
 			[20, { start: players(line(20, 1, { score: 90 })) }],
 		]);
 		// Player 0 is defeated after turn 12.
-		const agents = [{ player: 0, records: RECORDS }, { player: 1, records: [ended(1, 10), ended(1, 20)] }];
+		const agents = [agentGame(0, RECORDS)[1], agentGame(1, [ended(1, 10), ended(1, 20)])[1]];
 		const [first, second] = agents.map((agent) => measureGame({ agents, metrics, warnings: [] }, agent));
 
 		expect(first.map(({ turn, measures }) => [turn, measures.scoreRank])).toEqual([[10, 2], [20, null]]);

@@ -1086,16 +1086,41 @@ describe("the game over signal", function()
 		SetPlayers({ [0] = Player(0, true, false), [1] = Player(1, false, false, 0), [2] = Player(2, false, false) })
 	end)
 
-	it("prints GAME_OVER with the victory and each player on the winning team", function()
+	local function CurrentCheckpoint()
+		return env.ExposedMembers.SentientSystems.getCheckpoint()
+	end
+
+	it("prints GAME_OVER with the victory, each player on the winning team, and the win's checkpoint ID and the next", function()
+		local won = CurrentCheckpoint()
+
+		Helpers.Fire(env.Events, "TeamVictory", 0, 3, 7)
+
+		assert.are_not.equal(won, CurrentCheckpoint())
+		assert.same({ "[SENTIENTSYSTEMS] GAME_OVER 12 VICTORY_CULTURE 0 1 checkpoint " .. won .. " " .. CurrentCheckpoint() }, env.printed)
+	end)
+
+	it("prints GAME_OVER with no checkpoint ID when the game has none", function()
+		env.properties.SENTIENT_SYSTEMS_CHECKPOINT = nil
+
 		Helpers.Fire(env.Events, "TeamVictory", 0, 3, 7)
 
 		assert.same({ "[SENTIENTSYSTEMS] GAME_OVER 12 VICTORY_CULTURE 0 1" }, env.printed)
 	end)
 
+	it("still prints GAME_OVER when the next ID can't be written", function()
+		env.Game.SetProperty = nil
+
+		Helpers.Fire(env.Events, "TeamVictory", 0, 3, 7)
+
+		assert.equal(2, #env.printed)
+		assert.matches("^%[SENTIENTSYSTEMS%] ERROR UseCheckpoint ", env.printed[1])
+		assert.equal("[SENTIENTSYSTEMS] GAME_OVER 12 VICTORY_CULTURE 0 1", env.printed[2])
+	end)
+
 	it("prints the default victory for one the game has no row for", function()
 		Helpers.Fire(env.Events, "TeamVictory", 2, 99, 7)
 
-		assert.same({ "[SENTIENTSYSTEMS] GAME_OVER 12 VICTORY_DEFAULT 2" }, env.printed)
+		assert.matches("^%[SENTIENTSYSTEMS%] GAME_OVER 12 VICTORY_DEFAULT 2 checkpoint ", env.printed[1])
 	end)
 
 	it("prints AGENT_DEFEATED with the defeat when an agent player is defeated", function()
@@ -1104,6 +1129,14 @@ describe("the game over signal", function()
 		Helpers.Fire(env.Events, "PlayerDefeat", 0, 1, 7)
 
 		assert.same({ "[SENTIENTSYSTEMS] AGENT_DEFEATED 0 12 DEFEAT_ELIMINATED" }, env.printed)
+	end)
+
+	it("keeps the checkpoint ID when an agent player is defeated", function()
+		local before = CurrentCheckpoint()
+
+		Helpers.Fire(env.Events, "PlayerDefeat", 0, 1, 7)
+
+		assert.equal(before, CurrentCheckpoint())
 	end)
 
 	it("prints the default defeat for one the game has no row for", function()

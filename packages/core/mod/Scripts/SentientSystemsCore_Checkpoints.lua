@@ -1,4 +1,4 @@
--- An ID for each save: docs/design/core/mod/game.md#checkpoint-id
+-- An ID for each save and win: docs/design/core/mod/game.md#checkpoint-id
 
 include("SentientSystemsCore_Common")
 SentientSystems_Include("SentientSystemsCore_Json")
@@ -21,9 +21,9 @@ local function MakeUuid()
 	)
 end
 
--- For a bridge that wasn't connected at the load or the saves.
+-- For a bridge that wasn't connected at the load, the saves, or the wins.
 local loadedID
-local savedIDs = {}
+local usedIDs = {}
 
 -- The game's next save takes the new one. Returns both.
 local function Renew()
@@ -40,27 +40,36 @@ function SentientSystems_StartCheckpoints()
 	loadedID = Renew()
 end
 
+-- Returns the used ID and the next one. None is used after a failed write.
+function SentientSystems_UseCheckpoint()
+	local used, id = Renew()
+
+	if used ~= nil then
+		usedIDs[#usedIDs + 1] = used
+	end
+
+	return used, id
+end
+
 -- A save that failed leaves its ID for the next one.
 function SentientSystems_RenewCheckpointAfterSave(result)
 	if result ~= SAVED then
 		return
 	end
 
-	local saved, id = Renew()
+	local saved, id = SentientSystems_UseCheckpoint()
 
-	-- None when the write at the load failed.
 	if saved ~= nil then
-		savedIDs[#savedIDs + 1] = saved
 		SentientSystems_Print("GAME_SAVED", saved, id)
 	end
 end
 
--- Only the loaded save or one since: a load can come before the bridge's call.
+-- Only the loaded ID or one since: a load can come before the bridge's call.
 function SentientSystems_KeepSnapshot(id)
 	local isOwn = id == loadedID
 
-	for _, saved in ipairs(savedIDs) do
-		isOwn = isOwn or saved == id
+	for _, used in ipairs(usedIDs) do
+		isOwn = isOwn or used == id
 	end
 
 	if isOwn then
@@ -79,7 +88,7 @@ end
 function SentientSystems_GetCheckpoints()
 	return SentientSystems_EncodeJson({
 		loaded = loadedID,
-		saves = savedIDs,
+		saves = usedIDs,
 		next = ExposedMembers.SentientSystems.getCheckpoint(),
 		snapshot = ExposedMembers.SentientSystems.getSnapshot(),
 		folder = GetSnapshotFolder(),

@@ -2,6 +2,7 @@
 
 import { z } from "zod";
 import type { GameClient, StashResult } from "../game/client.js";
+import { GAME } from "../game/game.js";
 import { EMPIRE } from "./empire.js";
 import { ERA } from "./era.js";
 import { VICTORY_METRICS } from "./victories.js";
@@ -20,6 +21,7 @@ export const PLAYER_METRICS = z.object({
 });
 
 export const METRICS = z.object({
+	checkpoint: GAME.shape.checkpoint,
 	players: z.array(PLAYER_METRICS).describe("One entry for each living major player, in ID order, whether the agent has met them or not."),
 });
 

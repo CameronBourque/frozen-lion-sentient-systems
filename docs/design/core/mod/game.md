@@ -32,21 +32,22 @@ The [agent players mod](../../agents/slot-type/agent-option.md#agents) names its
 
 `checkpoint` is the ID that the game's next save takes, which names the [agents' memory](../../memory.md#checkpoint-ids) of that moment. It is left out when the core mod couldn't write one.
 
-`Scripts/SentientSystemsCore_Checkpoints.lua` makes the IDs. The game gets a new one at two times:
+`Scripts/SentientSystemsCore_Checkpoints.lua` makes the IDs. The game gets a new one at these times:
 
 - **As the UI script loads,** in a new game and after a load. A loaded autosave [can autosave again at once](../../../findings/lua/save-ids.md#at-a-load), and that save then has an ID of its own.
 - **When `Events.SaveComplete` reports a save that worked.** One that failed leaves the ID for the next save.
+- **When `Events.TeamVictory` reports a win.** The win uses up the ID as a save does, so what you play after it has another. The defeat of a player uses none.
 
 An ID is a UUID of version 8, the version for a layout of one's own. It starts with the time in seconds, and the rest is random.
 
 The [gameplay script](README.md#gameplay-script) keeps the ID in the game property `SENTIENT_SYSTEMS_CHECKPOINT`, which goes into each save. When the write fails, the core mod [prints the error](lines/errors.md), and the game goes on.
 
-After each save that worked, the core mod prints the [save line](lines/README.md#save-line). `SentientSystems_GetCheckpoints()` returns JSON for a bridge that wasn't connected at the time:
+After each save that worked, the core mod prints the [save line](lines/README.md#save-line), and after a win, the [game over line](lines/load-and-end.md#game-over-lines). `SentientSystems_GetCheckpoints()` returns JSON for a bridge that wasn't connected at the time:
 
 - `loaded`, the ID of the save that was loaded. It is left out in a new game, and for a save with none.
-- `saves`, the IDs of the saves since the load, oldest first.
+- `saves`, the IDs of the saves and the wins since the load, oldest first.
 - `next`, the ID that the next save takes, the same as `checkpoint`.
-- `snapshot`, the ID of the last save with a [memory snapshot](../../memory.md#snapshots). It is left out when none has one.
+- `snapshot`, the ID of the last save or win with a [memory snapshot](../../memory.md#snapshots). It is left out when none has one.
 - `folder`, the full path of the folder for the [memory snapshots](../../memory.md#snapshots). It is left out when the game gives no path for its saves.
 
 The list is in the UI script's Lua state, so each load starts it again.

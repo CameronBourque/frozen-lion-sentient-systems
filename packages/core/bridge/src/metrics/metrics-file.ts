@@ -6,7 +6,7 @@ import type { GameClient } from "../game/client.js";
 import { readGame } from "../game/game.js";
 import type { Logger } from "../log.js";
 import { logEvent } from "../log-events.js";
-import { type Metrics, PLAYER_METRICS, readMetrics } from "./metrics.js";
+import { METRICS, type Metrics, PLAYER_METRICS, readMetrics } from "./metrics.js";
 
 const METRICS_POINT = z.enum(["start", "final"]);
 
@@ -15,12 +15,15 @@ export type MetricsPoint = z.infer<typeof METRICS_POINT>;
 export interface GameEnding {
 	victory: string;
 	winners: number[];
+	// The game has a new one by the time the bridge writes the lines.
+	checkpoint?: string;
 }
 
 export const METRICS_LINE = z.object({
 	turn: z.number(),
 	point: METRICS_POINT.describe("start when the first agent starts the game turn, and final when the bridge stops."),
 	time: z.string().describe("When the lines were written, in ISO 8601 form. Every line of one write has the same time."),
+	checkpoint: METRICS.shape.checkpoint.describe("The checkpoint ID that the game's next save takes. On the final lines after a win, the win's own. Left out when the game has none, and in files from before the IDs."),
 	...PLAYER_METRICS.shape,
 	ending: z.object({
 		victory: z.string().describe("The victory's type, from the game's Victories table, such as VICTORY_CULTURE."),
@@ -42,10 +45,12 @@ export function metricsFilePath(logFile: string): string {
 	return logFile.replace(/\.log$/, "") + ".metrics.jsonl";
 }
 
-// Phase 2 has no checkpoint IDs, so a line carries the turn only.
 function metricsLines({ turn, point, time, ending }: MetricsWrite, metrics: Metrics): string {
-	return metrics.players.map((player) => {
-		const line: MetricsLine = { turn, point, time: time.toISOString(), ...player, ...endingField(ending, player.player) };
+	const { players } = metrics;
+	const checkpoint = ending?.checkpoint ?? metrics.checkpoint;
+
+	return players.map((player) => {
+		const line: MetricsLine = { turn, point, time: time.toISOString(), checkpoint, ...player, ...endingField(ending, player.player) };
 
 		return `${JSON.stringify(line)}\n`;
 	}).join("");

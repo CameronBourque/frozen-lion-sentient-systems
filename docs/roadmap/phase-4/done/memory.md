@@ -44,3 +44,29 @@ Where the results live:
 - The rules for a restore and the snapshots' folder are in [design/memory.md](../../../design/memory.md#restore).
 - What a load does to a turn is in [game-load.md](../../../design/agents/game-load.md#cancel-and-reset).
 - What the bridge does on each connect is in [connect-and-load.md](../../../design/core/bridge/connect-and-load.md), and the core mod's part is in [game.md](../../../design/core/mod/game.md#checkpoint-id).
+
+## Checkpoint ID in metrics
+
+Pull request: feat(core): evaluate a game up to any checkpoint.
+
+Each metrics line holds the checkpoint ID of its moment, so a report covers one branch of a game. It ends at the last win, or at the last turn played when nobody has won. `--at` ends it at any other checkpoint, and `--list` shows them.
+
+A win uses up an ID too, and the bridge copies the agents' memory under it.
+
+The checks ran on Windows on 2026-12-31, in one single-player game of the `smoke` preset with `--end-turn-only`. A script saved, loaded, and founded a city through the tuner.
+
+- **An autosave.** After turns 1 to 21, a load of turn 10's autosave, and turns 10 to 15 again, the report ended at turn 15. It took turn 10 from the second branch and left out turns 16 to 21.
+- **A save in the middle of a turn.** After a load of one from turn 10, a city was founded before the bridge was back. The report had 0 cities on turn 10, its start before the save, and 1 on turn 11.
+- **A load with the bridge connected.** Turn 13 was loaded again in the middle of a run. The bridge wrote its `start` lines again under the new ID, and the run went on.
+- **A win.** The rival lost its units in its own turn 12. The game wrote the next ID with the end screen up. The `final` line held the win's ID, and the bridge had a memory snapshot under it.
+- **Play after the win.** After **Just One More Turn**, two turns, a load of turn 11, and one more turn, the report still ended at the win on turn 12, and warned about the later turns.
+- **Any other end.** With `--at latest`, that report ended at turn 11. With the first try's last ID, it ended at turn 21.
+- **Games from before the IDs.** The reports on 12 log files and on the smoke test's folder had the same content as the ones from `main`, apart from the new `checkpoint` field.
+- **A win with the bridge off.** The win used up its ID, but no `final` line says who won. `--list` shows that ID as a save, and no report ends at it by default.
+- **Not tested.** A hosted game, a win by another player, and a second win after playing on.
+
+Where the results live:
+
+- How a report picks its branch, and the options, are in [branch.md](../../../design/evaluation/branch.md).
+- The field and the loaded turn are in [metrics-line.md](../../../design/evaluation/metrics-line.md#turns-and-failures), and the report's files are in [report.md](../../../design/evaluation/skill-measure/report.md).
+- The ID that a win uses is in [game.md](../../../design/core/mod/game.md#checkpoint-id), and its line is in [load-and-end.md](../../../design/core/mod/lines/load-and-end.md#game-over-lines).

@@ -43,7 +43,7 @@ The installed mods and the bridge, with a script in your seat. The script founde
 - **The mod kept your ended turn ended.** The agents' orders began it again 16 times on those 5 turns. The mod ended it each time, 0.05 s later, and you never had to end it twice.
 - **A lost connection cost nothing.** The bridge's connection dropped on turn 4 while both agents played, and was back 0.6 s later. Both went on with the same turn, and the bridge skipped the signals that the resync repeated.
 - **A load restarts the agents' turns.** Your autosave of turn 7 was loaded from inside the game while both agents played it. The bridge cancelled both turns, and the game was ready 15 s later. Both agents then played turn 7 from its start.
-- **The metrics have one line for each player each turn.** Turn 7's lines are in the file from before the load. The loaded turn wrote no second set, as [metrics-line.md](../../design/evaluation/metrics-line.md#turns-and-failures) says.
+- **The metrics have one line for each player each turn.** Turn 7's lines are in the file from before the load. The loaded turn wrote no second set. The bridge now [writes one after each load](../../design/evaluation/metrics-line.md#turns-and-failures).
 - **The report counts each agent's calls.** It counted 44 model calls for player 1 and 37 for player 2, which add up to the log's 81. Each log record about an agent named its `player`.
 
 ## Method

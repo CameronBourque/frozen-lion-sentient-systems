@@ -7,6 +7,12 @@ import { CHECKPOINT_ID } from "./memory/checkpoints.js";
 
 const TAG = "[SENTIENTSYSTEMS]";
 
+// The checkpoint ID that a save or a win used, and the one after it.
+export interface UsedCheckpoint {
+	checkpoint: string;
+	next: string;
+}
+
 export type CoreEvent =
 	// again counts the restarts. An older core mod may send no turn.
 	| { type: "turn"; playerId: number; turn?: number; again: number }
@@ -16,8 +22,8 @@ export type CoreEvent =
 	| { type: "load_ready" }
 	| { type: "game_ready"; turn: number }
 	| { type: "game_exit"; turn: number }
-	| { type: "game_saved"; checkpoint: string; next: string }
-	| { type: "game_over"; turn: number; victory: string; winners: number[] }
+	| { type: "game_saved"; used: UsedCheckpoint }
+	| { type: "game_over"; turn: number; victory: string; winners: number[]; used?: UsedCheckpoint }
 	| { type: "agent_defeated"; playerId: number; turn: number; defeat: string }
 	| { type: "no_agents_left"; turn: number }
 	| { type: "option_off"; option: string }
@@ -89,14 +95,20 @@ function parseTurn(args: string[]): CoreEvent | string {
 	return { type: "turn", playerId: Number(player), ...(turn === undefined ? {} : { turn: Number(turn) }), again: Number(count) };
 }
 
-function parseGameOver(args: string[]): CoreEvent | string {
-	const [turn = "", victory = "", ...winners] = args;
+function parseUsed(ids: string[]): UsedCheckpoint | undefined {
+	return ids.length === 2 && ids.every((id) => CHECKPOINT_ID.test(id)) ? { checkpoint: ids[0], next: ids[1] } : undefined;
+}
 
-	if (!TURN.test(turn) || !END_TYPE.test(victory) || winners.length === 0 || !winners.every((id) => PLAYER_ID.test(id))) {
-		return `GAME_OVER needs the turn, the victory, and the winners' player IDs, and got "${args.join(" ")}"`;
+function parseGameOver(args: string[]): CoreEvent | string {
+	const at = args.indexOf("checkpoint");
+	const [turn = "", victory = "", ...winners] = at === -1 ? args : args.slice(0, at);
+	const used = at === -1 ? undefined : parseUsed(args.slice(at + 1));
+
+	if (!TURN.test(turn) || !END_TYPE.test(victory) || winners.length === 0 || !winners.every((id) => PLAYER_ID.test(id)) || (at !== -1 && used === undefined)) {
+		return `GAME_OVER needs the turn, the victory, the winners' player IDs, and an optional "checkpoint" with two IDs, and got "${args.join(" ")}"`;
 	}
 
-	return { type: "game_over", turn: Number(turn), victory, winners: winners.map(Number) };
+	return { type: "game_over", turn: Number(turn), victory, winners: winners.map(Number), ...(used === undefined ? {} : { used }) };
 }
 
 const KINDS: Kind[] = [
@@ -150,13 +162,15 @@ const KINDS: Kind[] = [
 	{
 		name: "GAME_SAVED",
 		example: "[SENTIENTSYSTEMS] GAME_SAVED 6b360493-ce51-8f99-ac08-86d7a9590c5c 6b360495-c891-8959-a557-9dcf383a6d16",
-		parse: (args) => args.length === 2 && args.every((id) => CHECKPOINT_ID.test(id))
-			? { type: "game_saved", checkpoint: args[0], next: args[1] }
-			: `GAME_SAVED needs the save's checkpoint ID and the next one, and got "${args.join(" ")}"`,
+		parse: (args) => {
+			const used = parseUsed(args);
+
+			return used === undefined ? `GAME_SAVED needs the save's checkpoint ID and the next one, and got "${args.join(" ")}"` : { type: "game_saved", used };
+		},
 	},
 	{
 		name: "GAME_OVER",
-		example: "[SENTIENTSYSTEMS] GAME_OVER 91 VICTORY_CULTURE 0",
+		example: "[SENTIENTSYSTEMS] GAME_OVER 91 VICTORY_CULTURE 0 checkpoint 6b360493-ce51-8f99-ac08-86d7a9590c5c 6b360495-c891-8959-a557-9dcf383a6d16",
 		parse: parseGameOver,
 	},
 	{
@@ -220,6 +234,15 @@ export function playersName(ids: number[]): string {
 	return ids.length === 1 ? `player ${ids[0]}` : `players ${ids.slice(0, -1).join(", ")} and ${ids.at(-1)}`;
 }
 
+function describeUsed({ checkpoint, next }: UsedCheckpoint, what: string): EventLog {
+	return {
+		level: LOG_EVENTS.checkpoint.level,
+		event: "checkpoint",
+		msg: `${what} checkpoint ID ${checkpoint}, and its next save takes ${next}`,
+		fields: { id: next, before: [checkpoint] } satisfies LogEventFields<"checkpoint">,
+	};
+}
+
 function describeEvent(event: CoreEvent): EventLog {
 	switch (event.type) {
 		case "turn":
@@ -239,12 +262,7 @@ function describeEvent(event: CoreEvent): EventLog {
 		case "game_exit":
 			return { level: "info", event: "game_exit", msg: `The player exited to the main menu on turn ${event.turn}`, fields: { turn: event.turn } };
 		case "game_saved":
-			return {
-				level: LOG_EVENTS.checkpoint.level,
-				event: "checkpoint",
-				msg: `The game saved with checkpoint ID ${event.checkpoint}, and its next save takes ${event.next}`,
-				fields: { id: event.next, before: [event.checkpoint] } satisfies LogEventFields<"checkpoint">,
-			};
+			return describeUsed(event.used, "The game saved with");
 		case "game_over":
 			return {
 				level: "info",
@@ -280,6 +298,11 @@ function describeEvent(event: CoreEvent): EventLog {
 	}
 }
 
+// A win gets a checkpoint record too, as a save does.
+function describeEvents(event: CoreEvent): EventLog[] {
+	return [describeEvent(event), ...(event.type === "game_over" && event.used !== undefined ? [describeUsed(event.used, "The game was won with")] : [])];
+}
+
 export function parseLine(line: string): ParseResult {
 	if (line !== TAG && !line.startsWith(`${TAG} `)) {
 		return { result: "untagged" };
@@ -309,9 +332,7 @@ export function readLine(line: string, logger: Logger, handlers: LineHandlers = 
 	if (parsed.result === "event") {
 		handlers.chooseLogFile?.(parsed.event);
 
-		const { level, event, msg, fields } = describeEvent(parsed.event);
-
-		logger.log(level, event, msg, fields);
+		describeEvents(parsed.event).forEach(({ level, event, msg, fields }) => logger.log(level, event, msg, fields));
 		handlers.onEvent?.(parsed.event);
 
 		return parsed.event;

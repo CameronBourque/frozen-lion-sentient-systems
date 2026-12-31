@@ -12,7 +12,7 @@ A signal that comes while a cancelled turn still waits on a call waits for it to
 
 The load also resets every agent. Its next turn plays even on a turn number it already ended, because the loaded save may be an earlier copy of that turn. The turn waits until the bridge has [restored the memory](../memory.md#restore) of the loaded save, and a cancelled turn can no longer write to it.
 
-The turns after the loaded one write their [metrics lines](../evaluation/metrics-line.md#turns-and-failures) again, and the loaded turn keeps the ones it has.
+The loaded turn and the turns after it write their [metrics lines](../evaluation/metrics-line.md#turns-and-failures) again.
 
 ## Silent game
 

@@ -11,7 +11,10 @@ import { answerStash } from "../mcp/tools.js";
 import { EMPIRE, ERA, playerMetrics, VICTORIES, YIELDS } from "./player-metrics.js";
 import { type FakeGame, startGame } from "../tuner/fake-game.js";
 
+const CHECKPOINT = "6955f1a0-0b1c-8d2e-9f30-a1b2c3d4e5f6";
+
 const METRICS = {
+	checkpoint: CHECKPOINT,
 	players: [
 		playerMetrics(0, 48, { CATEGORY_CIVICS: 3 }),
 		playerMetrics(1, 25, { CATEGORY_CIVICS: 0 }),
@@ -51,15 +54,17 @@ describe("writeMetrics", () => {
 		return path.join(folder, "game.metrics.jsonl");
 	}
 
-	test("writes one line for each player, with the turn, the point, and the time first", async () => {
+	test("writes one line for each player, with the turn, the point, the time, and the checkpoint ID first", async () => {
 		logger.openFile(path.join(folder, "game.log"));
 		answerStash(game, { "SentientSystems_GetMetrics()": METRICS });
 
 		await writeMetrics(client, logger, start(5));
 
+		const same = `"yields":${JSON.stringify(YIELDS)},"empire":${JSON.stringify(EMPIRE)},"era":${JSON.stringify(ERA)},"victories":${JSON.stringify(VICTORIES)}`;
+
 		expect(fs.readFileSync(metricsFile(), "utf8")).toBe(
-			`{"turn":5,"point":"start","time":"2026-11-28T12:00:00.000Z","player":0,"score":48,"categories":{"CATEGORY_CIVICS":3},"yields":${JSON.stringify(YIELDS)},"empire":${JSON.stringify(EMPIRE)},"era":${JSON.stringify(ERA)},"victories":${JSON.stringify(VICTORIES)}}\n`
-				+ `{"turn":5,"point":"start","time":"2026-11-28T12:00:00.000Z","player":1,"score":25,"categories":{"CATEGORY_CIVICS":0},"yields":${JSON.stringify(YIELDS)},"empire":${JSON.stringify(EMPIRE)},"era":${JSON.stringify(ERA)},"victories":${JSON.stringify(VICTORIES)}}\n`,
+			`{"turn":5,"point":"start","time":"2026-11-28T12:00:00.000Z","checkpoint":"${CHECKPOINT}","player":0,"score":48,"categories":{"CATEGORY_CIVICS":3},${same}}\n`
+				+ `{"turn":5,"point":"start","time":"2026-11-28T12:00:00.000Z","checkpoint":"${CHECKPOINT}","player":1,"score":25,"categories":{"CATEGORY_CIVICS":0},${same}}\n`,
 		);
 	});
 
@@ -73,6 +78,15 @@ describe("writeMetrics", () => {
 		const lines = fs.readFileSync(metricsFile(), "utf8").trimEnd().split("\n").map((line) => JSON.parse(line) as { turn: number });
 
 		expect(lines.map(({ turn }) => turn)).toEqual([1, 1, 2, 2]);
+	});
+
+	test("leaves the checkpoint ID out when the game has none", async () => {
+		logger.openFile(path.join(folder, "game.log"));
+		answerStash(game, { "SentientSystems_GetMetrics()": { players: METRICS.players } });
+
+		await writeMetrics(client, logger, start(1));
+
+		expect(fs.readFileSync(metricsFile(), "utf8")).not.toContain("checkpoint");
 	});
 
 	test("warns and writes nothing without a log file", async () => {
@@ -139,6 +153,17 @@ describe("writeMetrics", () => {
 				[0, { victory: "VICTORY_CULTURE", won: true }],
 				[1, { victory: "VICTORY_CULTURE", won: false }],
 			]);
+		});
+
+		test("gives the lines of a win the checkpoint ID that the win used", async () => {
+			logger.openFile(path.join(folder, "game.log"));
+			answerTurn(91);
+
+			await writeFinalMetrics(client, logger, TIME, { victory: "VICTORY_CULTURE", winners: [0], checkpoint: "won" });
+
+			const lines = fs.readFileSync(metricsFile(), "utf8").trimEnd().split("\n").map((line) => METRICS_LINE.parse(JSON.parse(line)));
+
+			expect(lines.map(({ checkpoint }) => checkpoint)).toEqual(["won", "won"]);
 		});
 
 		test("leaves the ending out when no team won", async () => {

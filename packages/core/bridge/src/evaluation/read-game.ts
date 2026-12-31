@@ -3,7 +3,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { metricsFilePath } from "../metrics/metrics-file.js";
-import { type AgentData, endedTurns, gameAgents, type GameRecord, type MetricsTurns, parseLog, parseMetrics } from "./game-data.js";
+import { branchMetrics, branchRecords, branchTo, type Checkpoint, gameCheckpoints, lastWin } from "./branch.js";
+import { type AgentData, endedTurns, gameAgents, type GameRecord, type MetricsTurns, type MetricsWritten, parseLog, parseMetrics } from "./game-data.js";
 
 // No metrics file leaves every measure missing; reliability still counts.
 export interface GameData {
@@ -19,7 +20,21 @@ export interface LogFile {
 	lastTurn: number | null;
 }
 
-export type GameResult = { ok: true; game: GameData; logs: LogFile[] } | { ok: false; error: string };
+// checkpoint is the one that the game was read up to.
+export type GameResult = { ok: true; game: GameData; logs: LogFile[]; checkpoint?: string } | { ok: false; error: string };
+
+export type CheckpointsResult = { ok: true; checkpoints: Checkpoint[] } | { ok: false; error: string };
+
+// In place of an ID, the last turn played, whatever was won before it.
+const LATEST = "latest";
+
+interface GameFiles {
+	logs: LogText[];
+	records: GameRecord[];
+	writes: MetricsWritten[];
+	metricsRead: boolean;
+	warnings: string[];
+}
 
 interface LogText {
 	file: string;
@@ -81,20 +96,13 @@ function byStart(a: LogText, b: LogText): number {
 	return a.start.localeCompare(b.start);
 }
 
-// A later file's write replaces the earlier one, as in parseMetrics.
-function mergeMetrics(into: MetricsTurns, later: MetricsTurns): void {
-	later.forEach((points, turn) => {
-		into.set(turn, { ...into.get(turn), ...points });
-	});
-}
-
-function readMetrics(logFile: string, metrics: MetricsTurns, warnings: string[]): boolean {
+function readMetrics(logFile: string, writes: MetricsWritten[], warnings: string[]): boolean {
 	const metricsFile = metricsFilePath(logFile);
 
 	try {
 		const parsed = parseMetrics(fs.readFileSync(metricsFile, "utf8"), metricsFile);
 
-		mergeMetrics(metrics, parsed.value);
+		writes.push(...parsed.value);
 		warnings.push(...parsed.warnings);
 
 		return true;
@@ -106,8 +114,7 @@ function readMetrics(logFile: string, metrics: MetricsTurns, warnings: string[])
 	}
 }
 
-// A turn replayed in a later file comes after, so it replaces the first.
-export function readGame(paths: string[]): GameResult {
+function readFiles(paths: string[]): { ok: true; files: GameFiles } | { ok: false; error: string } {
 	const expanded = expandFolders(paths);
 
 	if (!expanded.ok) {
@@ -129,29 +136,63 @@ export function readGame(paths: string[]): GameResult {
 
 	logs.sort(byStart);
 
-	const records: GameRecord[] = [];
-	const warnings: string[] = [];
-	const metrics: MetricsTurns = new Map();
-	let metricsRead = false;
+	const files: GameFiles = { logs, records: [], writes: [], metricsRead: false, warnings: [] };
 
 	for (const log of logs) {
 		const parsed = parseLog(log.text, log.file);
 
 		log.records = parsed.value;
-		records.push(...parsed.value);
-		warnings.push(...parsed.warnings);
-		metricsRead = readMetrics(log.file, metrics, warnings) || metricsRead;
+		files.records.push(...parsed.value);
+		files.warnings.push(...parsed.warnings);
+		files.metricsRead = readMetrics(log.file, files.writes, files.warnings) || files.metricsRead;
 	}
 
-	const agents = gameAgents(records);
+	return { ok: true, files };
+}
+
+export function listCheckpoints(paths: string[]): CheckpointsResult {
+	const read = readFiles(paths);
+
+	return read.ok ? { ok: true, checkpoints: gameCheckpoints(read.files.records, read.files.writes) } : read;
+}
+
+// at is a checkpoint ID or LATEST. Without it, the last win, if any.
+export function readGame(paths: string[], at?: string): GameResult {
+	const read = readFiles(paths);
+
+	if (!read.ok) {
+		return read;
+	}
+
+	const { logs, records, writes, metricsRead, warnings } = read.files;
+	const latest = writes.at(-1);
+	const win = at === undefined ? lastWin(writes) : undefined;
+	const named = at === LATEST ? undefined : at;
+	const checkpoint = named ?? (win ?? latest)?.checkpoint;
+
+	if (named !== undefined && !gameCheckpoints(records, writes).some(({ id }) => id === named)) {
+		return { ok: false, error: `The game has no checkpoint ${named} with turns to measure. Run with --list to see the ones it has` };
+	}
+
+	// None in a game from before the IDs.
+	const branch = checkpoint === undefined ? undefined : branchTo(checkpoint, records, writes);
+	const agents = gameAgents(records, branchRecords(logs.map((log) => log.records), branch));
 
 	if (agents.length === 0) {
-		return { ok: false, error: `No turn_ended record in ${expanded.files.join(", ")}, so there is no agent to measure` };
+		return { ok: false, error: `No turn_ended record in ${logs.map(({ file }) => file).join(", ")}, so there is no agent to measure` };
 	}
 
 	if (!metricsRead) {
 		warnings.push("The game has no metrics file, so every measure is missing");
 	}
 
-	return { ok: true, game: { agents, metrics: metricsRead ? metrics : undefined, warnings }, logs: logs.map(logFile) };
+	if (branch !== undefined && writes.some(({ turn }) => turn < branch.firstTurn)) {
+		warnings.push(`The checkpoint IDs go back only to turn ${branch.firstTurn}, so the turns before it may include some that a load undid`);
+	}
+
+	if (branch !== undefined && win !== undefined && win !== latest) {
+		warnings.push(`The report ends at the win on turn ${win.turn}, and leaves out the turns that were played after it. Run with --at ${LATEST} to end at the last turn played`);
+	}
+
+	return { ok: true, game: { agents, metrics: metricsRead ? branchMetrics(writes, branch) : undefined, warnings }, logs: logs.map(logFile), checkpoint };
 }

@@ -40,7 +40,7 @@ When an agent turn starts, the core mod checks both and prints an `OPTION_OFF` l
    Only an end turn that goes through counts, so a turn that stops plays again on the next start.
 3. It writes the `start` [metrics lines](../../evaluation/metrics-line.md) for the game turn, before the model plays, so a turn that stops or fails still has them. It skips this when another agent already wrote them for this game turn.
 
-   A turn started again, or the first turn after a load when it already has them, skips this too, so its lines stay the ones from its real start.
+   A turn started again skips this too, so its lines stay the ones from its real start. After a load, each turn writes them again.
 4. It reads the agent's [memory](../../memory.md) with `readMemory`, once a [restore](../../memory.md#restore) under way is done. It logs each warning as `memory_warning`. A load during the wait cancels the turn.
 5. It hands the [turn message](../prompt.md#public-calls) to the run mode's [runner](#runners), which plays the turn's tool calls.
 6. It turns how the runner's turn ended into the turn's result: it keeps the game turn and its `again` count on the agent after an `end_turn` that goes through, ends the turn with `force` at a limit, stops the turn or the run, or cancels it.

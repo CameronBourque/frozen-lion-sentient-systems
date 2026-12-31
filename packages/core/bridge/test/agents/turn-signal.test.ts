@@ -463,7 +463,7 @@ test("an agent that starts a game turn after the other ended it writes no start 
 	expect(startLines()).toEqual(linesOf(1));
 });
 
-test("a load onto a turn with start lines keeps them, and the turns after it write again", async () => {
+test("a load writes the start lines of its turn again, and of the turns after it", async () => {
 	const signal = turnSignal(context(scripted([1, 2, 3, 4, 5, 6, 7, 8].map(endTurn))));
 
 	const play = async (turn: number): Promise<void> => {
@@ -478,7 +478,7 @@ test("a load onto a turn with start lines keeps them, and the turns after it wri
 	await play(1);
 	await play(2);
 
-	expect(startLines()).toEqual([...linesOf(1), ...linesOf(2), ...linesOf(2)]);
+	expect(startLines()).toEqual([...linesOf(1), ...linesOf(2), ...linesOf(1), ...linesOf(2)]);
 });
 
 test("a load onto a turn with no start lines writes them", async () => {
@@ -531,6 +531,20 @@ test("a game over asks the bridge to stop, and the stop writes who won and how o
 	expect(reasons).toEqual(["The game ended with VICTORY_CULTURE"]);
 	expect(finalEndings(file)).toEqual([{ victory: "VICTORY_CULTURE", won: true }, { victory: "VICTORY_CULTURE", won: false }]);
 	expect(JSON.parse(fs.readFileSync(path.join(root, "game.replay.json"), "utf8"))).toEqual({ firstTurn: 1, lastTurn: 91, dataSets: [] });
+});
+
+test("the final lines of a win have the checkpoint ID that the win used", async () => {
+	const file = finalMetricsFile();
+	const signal = turnSignal(context(scripted([endTurn()])));
+
+	await signal.onEvent(TURN_3);
+	await signal.onEvent({ ...GAME_OVER, used: { checkpoint: "won", next: "next" } });
+	await signal.stop();
+	logger.closeFile();
+
+	const lines = fs.readFileSync(file, "utf8").trimEnd().split("\n").map((line) => JSON.parse(line) as { point: string; checkpoint?: string });
+
+	expect(lines.filter(({ point }) => point === "final").map(({ checkpoint }) => checkpoint)).toEqual(["won", "won"]);
 });
 
 test("a game load forgets how the last game ended", async () => {

@@ -148,12 +148,7 @@ export function turnSignal(context: SignalContext): TurnSignal {
 	const onEvent = async (event: CoreEvent): Promise<void> => {
 		if (event.type === "game_ready") {
 			agents.forEach((_, playerId) => loaded.add(playerId));
-			// The save can come from mid-turn, so its turn keeps its lines.
-			metricsTurns.forEach((turn) => {
-				if (turn !== event.turn) {
-					metricsTurns.delete(turn);
-				}
-			});
+			metricsTurns.clear();
 			playedSinceLoad = false;
 			signalled.clear();
 			ending = undefined;
@@ -164,7 +159,7 @@ export function turnSignal(context: SignalContext): TurnSignal {
 
 		// The game pauses on its end screen, so no turn comes after it.
 		if (event.type === "game_over") {
-			ending = { victory: event.victory, winners: event.winners };
+			ending = { victory: event.victory, winners: event.winners, checkpoint: event.used?.checkpoint };
 			context.onGameOver?.(`The game ended with ${event.victory}`);
 
 			return;
