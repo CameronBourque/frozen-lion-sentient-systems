@@ -16,6 +16,7 @@ The C++ setup of the mod's DLL, in `packages/agents/dll/`. Why the DLL is C++ is
   CMake keeps the compiler of the first build. To change it, delete `packages/agents/dll/build/`.
 - **C++20, with every warning an error.** This holds for both compilers, and in the tests too, but not for MinHook's C. `CMakeLists.txt` sets the flags.
 - **Only what both compilers have.** Don't use an MSVC extension, or `std::format`, which GCC lacks before version 13.
+- **A test starts with `int wmain(int, wchar_t** arguments)`.** The MinGW-w64 build doesn't link with `main`, and MSVC accepts both, so only the `DLL` workflow would show the mistake.
 - **Link the C++ runtime into the DLL.** `CMakeLists.txt` sets the static runtime, so a user [installs only the mod](../../design/agents/dll/build.md). Don't add a library that ships as a DLL of its own.
 
   Don't call `DisableThreadLibraryCalls`. The static runtime needs the thread notices that it turns off.

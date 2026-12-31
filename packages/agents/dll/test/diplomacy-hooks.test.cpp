@@ -20,7 +20,7 @@ static bool GameSendAction(int fromID, int toID, std::uint32_t, void* values) {
 	return fromID == 1 && toID == 4 && values == &g_values && g_isSentForAnyone(nullptr);
 }
 
-int main() {
+int wmain(int, wchar_t**) {
 	const std::vector<GameFunction> functions = DiplomacyFunctions();
 	const auto send = reinterpret_cast<bool (*)(int, int, std::uint32_t, void*)>(functions[0].replacement);
 
