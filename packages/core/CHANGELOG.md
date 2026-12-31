@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.108.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.107.0...core-v0.108.0) (2026-12-31)
+
+
+### Features
+
+* **agents:** check the game's code before hooking it ([896f503](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/896f5032c45fab8ead0e3739f204db23ea559ce8))
+* send an agent's denouncements at once ([896f503](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/896f5032c45fab8ead0e3739f204db23ea559ce8))
+
 ## [0.107.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.106.0...core-v0.107.0) (2026-12-31)
 
 
