@@ -12,12 +12,13 @@ It is also the DLL that the game loads. It passes every call on to the game's ow
 
 ## Local game DLL
 
-In a local game, the game delivers no request or deal to a player who isn't the local player, and [the round stops](../../../findings/dll/ai-requests/hook.md#why-the-round-stops). The hooks make it send a notification, as a hosted game does. The first row is built, and the [roadmap](../../../roadmap/phase-4/README.md#steps) has the others.
+In a local game, the game delivers no request or deal to a player who isn't the local player, and [the round stops](../../../findings/dll/ai-requests/hook.md#why-the-round-stops). The hooks make it send a notification, as a hosted game does. The first two rows are built, and the [roadmap](../../../roadmap/phase-4/README.md#steps) has the others.
 
 | Hooks | Finding |
 | --- | --- |
 | An AI's request to an agent becomes a notification, and the round goes on | [hook.md](../../../findings/dll/ai-requests/hook.md#a-hook-that-lets-the-round-go-on) |
-| A request that the game would replace or refuse is kept | [keeping.md](../../../findings/dll/ai-requests/keeping.md) |
+| A request that the game would replace with one of another type is kept | [keeping.md](../../../findings/dll/ai-requests/keeping.md#a-replaced-notification) |
+| A request that the game would refuse is kept | [keeping.md](../../../findings/dll/ai-requests/keeping.md#a-refused-request) |
 | A deal between two human seats reaches its receiver | [human-deals.md](../../../findings/dll/human-deals.md#the-hook-that-delivers-it) |
 
 Its hooks are the ones likely to conflict with another mod, such as [one that blocks the AIs' requests](../../../findings/dll/other-mods.md#a-mod-that-blocks-ai-diplomacy). No other game loads it, so it needs no setting to turn it off. When it is missing or can't add its hooks, the diplomacy DLL still works.

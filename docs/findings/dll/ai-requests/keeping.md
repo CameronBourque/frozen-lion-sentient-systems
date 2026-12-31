@@ -6,7 +6,7 @@ How the DLL keeps a request that [the game would lose](waiting.md#a-request-the-
 
 ## Questions
 
-None open.
+1. What stopped one game as turn 101 began, with the DLL that the repo builds? See [the stop](#a-stop-on-turn-101). It came in one of two runs. The one run of the build before this hook passed turn 101.
 
 ## What we know now
 
@@ -15,9 +15,19 @@ The offsets are from the start of `GameCore_XP2_FinalRelease.dll` in Civ VI 1.0.
 ### A replaced notification
 
 - **The game marks the older one.** When a diplomacy notification comes, the function at `0x653280` runs for each older one in the list. If both are from the same player, it sets the byte at `0x19c` of the older one, and the game removes it.
+
+  It acts only when the newer one is a `NOTIFICATION_DIPLOMACY_SESSION`. Each notification has a list of values at `0x140`, and the function reads `FromPlayer` and `StatementType` from it. The keys are hashes of those names, made as [the statement's type](hook.md#the-request) is.
 - **The hook clears that mark when the types differ.** So a warning stays beside a deal from the same AI. A newer request of the same type still replaces the older one.
 - **The game does the rest.** The notifications stay in its own list, and it saves them. After a load, all 11 were there, with three from player 10 to player 2.
 - **The agent can answer them in any order.** Player 1 accepted player 9's deal while two of its warnings waited. On its next turn, it answered the troop warning.
+
+### A stop on turn 101
+
+Confirmed on Windows, 2026-12-31, in one of two runs of the same rounds.
+
+- **Your turn didn't begin on the screen.** In `GameCore_Tuner`, player 0's turn was active. In `SentientSystemsCore_UI`, no player's was, and that didn't change for more than a minute, until the save was loaded again.
+- **It isn't the stop that [the hook on the game mode](hook.md) fixes.** No session was open, and no AI's turn was active.
+- **No thread was in the DLLs.** One sample of each thread found none in the game's gameplay DLL or in ours. The game still answered the tuner, and wrote no crash dump.
 
 ### A refused request
 
@@ -38,9 +48,21 @@ All the hooks ran on one thread of the game, so the list of held requests needs 
 4. Load it again, and play three rounds with the switch on. Answer some of the requests on the agents' turns. On turn 104, save.
 5. Load that save, and list the notifications. While player 5's deal to player 0 is held, call `SendWorkingDeal(DealProposalAction.REJECTED, 5, 0)`, then close the warning.
 
+For the DLL that the repo builds, do step 9 of [hook.md](hook.md#method), and play eight rounds.
+
 The switch is a file in the game's `Logs` folder. The game empties that folder when it starts, so make the file after that.
 
 ## Results
+
+With the DLL that the repo builds, eight rounds from turn 96, 2026-12-31. The AIs' requests made 13 notifications for the agents, and all 13 were listed on turn 104. These AIs had more than one:
+
+| Receiver | From | Notifications, oldest first |
+| --- | --- | --- |
+| Player 1 | Player 8 | An embassy, an agenda warning |
+| Player 1 | Player 9 | A greeting, an agenda warning, a deal |
+| Player 2 | Player 10 | An agenda warning, a deal |
+
+The rest of the results are from the test DLL.
 
 With the switch off, on turns 102 and 103:
 
@@ -61,4 +83,4 @@ With the switch on, on turns 102 to 104:
 
 No crash dump was written.
 
-Date checked: running game on Windows and the game files on 2026-12-23.
+Date checked: running game on Windows and the game files on 2026-12-23, and the DLL that the repo builds in a running game on 2026-12-31.

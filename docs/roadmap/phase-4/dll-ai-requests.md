@@ -24,3 +24,4 @@ In a game where Lua doesn't ask, the log shows no local game DLL.
 - [design/agents/dll/hooks.md](../../design/agents/dll/hooks.md#local-game-dll): the hooks as built.
 - [findings/dll/loading.md](../../findings/dll/loading.md#what-we-know-now): hooks that go in from a Lua call.
 - [findings/dll/ai-requests/hook.md](../../findings/dll/ai-requests/hook.md#results): the rounds with the DLL that the repo builds.
+- [findings/dll/ai-requests/keeping.md](../../findings/dll/ai-requests/keeping.md#questions): the requests it keeps, and whether a round stops again as it did on turn 101.
