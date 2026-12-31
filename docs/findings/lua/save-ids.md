@@ -6,7 +6,7 @@ Whether a mod can tell one save from another by an ID inside it. How a game prop
 
 ## Questions
 
-1. Do the agent players mod's own autosaves get their IDs in the same way? They are saves with a `Path`, and [the event reports them](../tuner/autosaves.md#the-mods-own-autosaves).
+1. Do the agent players mod's own autosaves get their IDs in the same way? They are saves with a `Path`, and a save with one from the tuner does.
 
 ## What we know now
 
@@ -15,7 +15,7 @@ Each point was tested on 2026-12-31, in the `smoke` preset's game.
 ### After a save
 
 - **A handler for `Events.SaveComplete` can switch the ID at once.** The game held the ID of the next save beforehand. The handler wrote a new one through the gameplay script, and the finished save kept the old one.
-- **It works for every kind of save.** Each save had its own ID after a manual save, a quicksave, and the game's autosave after an end turn.
+- **It works for every kind of save.** Each save had its own ID after a manual save, a quicksave, a save with a `Path`, and the game's autosave after an end turn.
 - **The event comes 45 to 80 ms after the call** for a save from Lua. The autosave's came 1.9 s after the end turn's request.
 - **A write after the call still goes into the file.** An ID written right after `Network.SaveGame`, in the same Lua call, was the one in the save. So the switch has to wait for the event.
 - **A save that fails has another result.** The event's first argument was 0 for a save that worked, and 3 for a `Path` on a drive that doesn't exist. `Network.SaveGame` returned true for both.

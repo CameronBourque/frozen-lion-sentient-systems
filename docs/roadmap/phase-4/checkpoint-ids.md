@@ -8,12 +8,12 @@ How an ID gets into a save is in [memory.md](../../design/memory.md#checkpoint-i
 
 1. **Property.** Test whether [saves keep a game property](../../findings/game-api.md#game-properties-for-checkpoint-ids). Commit: `docs: test a game property across a reload`.
 2. **Saves.** Test whether the core mod can [switch to a new ID after each save](../../findings/lua/save-ids.md) and at a load. Commit: `docs: test a new checkpoint ID after each save`.
-3. **Core mod.** Make the ID in the UI script: one as it loads, and a new one each time `Events.SaveComplete` reports a save that worked. Print a line with the save's ID and the next one.
+3. **Core mod.** [Make the ID in the UI script](../../design/core/mod/game.md#checkpoint-id): one as it loads, and a new one each time `Events.SaveComplete` reports a save that worked. Remove the ID that the bridge writes before each end turn.
 
-   Add `SentientSystems_GetCheckpoints()`, which returns the loaded ID, the IDs of the saves since the load, and the next one. `checkpoint` in `SentientSystems_GetGame()` is the next one.
+   Commit: `feat(core): give each save its own checkpoint ID`.
+4. **Bridge.** Print a line with each save's ID and the next one. Add `SentientSystems_GetCheckpoints()`, which returns the loaded ID, the IDs of the saves since the load, and the next one.
 
-   Remove `SentientSystems_SetCheckpoint` and the ID that the bridge writes before each end turn. Commit: `feat(core): give each save its own checkpoint ID`.
-4. **Bridge.** Log each new ID with the one before it, from the line, and from `SentientSystems_GetCheckpoints()` when the bridge connects or a game loads. Commit: `feat(core): log each save's checkpoint ID`.
+   Log each new ID with the one before it, from the line, and from `SentientSystems_GetCheckpoints()` when the bridge connects or a game loads. Commit: `feat(core): log each save's checkpoint ID`.
 
 ## Done when
 

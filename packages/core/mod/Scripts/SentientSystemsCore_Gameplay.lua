@@ -27,11 +27,7 @@ local function GetCheckpoint()
 end
 
 local function SetCheckpoint(id)
-	local previous = GetCheckpoint()
-
 	Game:SetProperty(CHECKPOINT_KEY, id)
-
-	return previous
 end
 
 -- New on each load, so no list stays: docs/design/architecture/agent-players.md

@@ -59,9 +59,3 @@ function SentientSystems_GetGame(playerID)
 		checkpoint = ExposedMembers.SentientSystems.getCheckpoint(),
 	})
 end
-
-function SentientSystems_SetCheckpoint(id)
-	local previous = ExposedMembers.SentientSystems.setCheckpoint(id)
-
-	return SentientSystems_EncodeJson({ checkpoint = id, previous = previous })
-end

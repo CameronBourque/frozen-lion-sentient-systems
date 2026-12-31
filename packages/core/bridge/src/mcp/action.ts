@@ -26,7 +26,7 @@ export function registerAction(server: McpServer, { client, player, logger, clai
 		const listener = listenForDone(client);
 
 		try {
-			const result = await runAction({ client, logger }, spec, playerID, args);
+			const result = await runAction(client, spec, playerID, args);
 
 			logEvent(logger, "action", `${tool}: ${reason}`, {
 				tool,

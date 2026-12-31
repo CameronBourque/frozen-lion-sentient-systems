@@ -89,10 +89,9 @@ describe("SentientSystemsCore_Gameplay", function()
 		local shared = env.ExposedMembers.SentientSystems
 
 		assert.is_nil((shared.getCheckpoint()))
-		assert.is_nil((shared.setCheckpoint("a")))
+		shared.setCheckpoint("a")
 		assert.equal("a", shared.getCheckpoint())
-		assert.equal("a", shared.setCheckpoint("b"))
-		assert.same({ SENTIENT_SYSTEMS_CHECKPOINT = "b" }, properties)
+		assert.same({ SENTIENT_SYSTEMS_CHECKPOINT = "a" }, properties)
 	end)
 
 	it("replaces the table of an earlier game, and leaves another mod's alone", function()

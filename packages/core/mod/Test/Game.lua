@@ -17,7 +17,6 @@ local FIXTURES = MOD_ROOT .. "../bridge/test/lua-fixtures/"
 
 local RECORDED = {
 	"GetGame",
-	"SetCheckpoint",
 	"GetState",
 	"GetChoices",
 	"GetTechTree",

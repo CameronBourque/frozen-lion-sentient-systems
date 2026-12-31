@@ -4,7 +4,6 @@ import { beforeEach, describe, expect, test } from "vitest";
 import { z } from "zod";
 import { action, runAction, sendAction } from "../../src/actions/actions.js";
 import type { GameClient } from "../../src/game/client.js";
-import { QUIET } from "../mcp/tools.js";
 import { type CommandResult, type FakeGame, startGame } from "../tuner/fake-game.js";
 
 const NAME = "SentientSystems_MoveUnit";
@@ -64,14 +63,14 @@ describe("runAction", () => {
 
 		game.onCommand = (_stateIndex, lua) => ({ [STASH]: { output: ["1"] }, "SentientSystems_PrintPiece(1)": { output: ["{\"ok\":true}"] } })[lua] ?? {};
 
-		expect(await runAction({ client, logger: QUIET }, spec, 0, { unitID: 65536 })).toEqual({ ok: true });
+		expect(await runAction(client, spec, 0, { unitID: 65536 })).toEqual({ ok: true });
 	});
 
 	test("runs a spec's own run in place of a call", async () => {
 		const { game, client } = await startGame();
 		const spec = action({ tool: "wait", description: "", input: z.object({ turns: z.int() }), calls: [], run: (_client, playerID, { turns }) => Promise.resolve({ ok: false as const, reason: `${playerID} waits ${turns}` }) });
 
-		expect(await runAction({ client, logger: QUIET }, spec, 3, { turns: 2 })).toEqual({ ok: false, reason: "3 waits 2" });
+		expect(await runAction(client, spec, 3, { turns: 2 })).toEqual({ ok: false, reason: "3 waits 2" });
 		expect(game.commands).toEqual([]);
 	});
 });

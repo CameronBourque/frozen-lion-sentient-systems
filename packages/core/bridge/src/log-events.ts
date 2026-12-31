@@ -30,14 +30,6 @@ export const LOG_EVENTS = {
 		level: "info",
 		fields: z.object({ player: z.number(), turn: z.number() }),
 	},
-	checkpoint: {
-		level: "info",
-		fields: z.object({
-			player: z.number().describe("The agent whose action made the checkpoint."),
-			id: z.string(),
-			previous: z.string().optional().describe("The ID in the game before it. Left out when the game had none."),
-		}),
-	},
 	state_size: {
 		level: "info",
 		fields: z.object({

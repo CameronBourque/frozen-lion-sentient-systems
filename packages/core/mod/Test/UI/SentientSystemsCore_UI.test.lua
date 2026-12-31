@@ -87,7 +87,14 @@ before_each(function()
 	env.Events = Helpers.EventTable()
 	env.ExposedMembers = {}
 	env.LuaEvents = Helpers.EventTable()
+	env.properties = {}
 	env.Game = {
+		GetProperty = function(_, key)
+			return env.properties[key]
+		end,
+		SetProperty = function(_, key, value)
+			env.properties[key] = value
+		end,
 		GetCurrentGameTurn = function()
 			return 12
 		end,
@@ -124,6 +131,40 @@ describe("loading the script", function()
 		Game.run(env, "UI/SentientSystemsCore_UI.lua")
 
 		assert.same({ "[SENTIENTSYSTEMS] CORE_LOADED SentientSystemsCore_UI" }, env.printed)
+	end)
+end)
+
+describe("the checkpoint ID", function()
+	local function GetCheckpoint()
+		return env.ExposedMembers.SentientSystems.getCheckpoint()
+	end
+
+	it("is new when a save loads, so the next save can't take the loaded one", function()
+		env.properties.SENTIENT_SYSTEMS_CHECKPOINT = "loaded"
+		LoadScripts()
+
+		assert.is_string(GetCheckpoint())
+		assert.are_not.equal("loaded", GetCheckpoint())
+	end)
+
+	it("is new once a save is done, and not at a turn's start", function()
+		local first = GetCheckpoint()
+
+		Helpers.Fire(env.Events, "PlayerTurnActivated", 0, true)
+		assert.equal(first, GetCheckpoint())
+
+		Helpers.Fire(env.Events, "SaveComplete", 0, 1, 0, 0)
+		assert.is_string(GetCheckpoint())
+		assert.are_not.equal(first, GetCheckpoint())
+	end)
+
+	it("prints an error when it can't be written, and the script still loads", function()
+		env.Game.SetProperty = nil
+		Game.run(env, "UI/SentientSystemsCore_UI.lua")
+
+		assert.equal(2, #env.printed)
+		assert.matches("^%[SENTIENTSYSTEMS%] ERROR RenewCheckpoint ", env.printed[1])
+		assert.equal("[SENTIENTSYSTEMS] CORE_LOADED SentientSystemsCore_UI", env.printed[2])
 	end)
 end)
 

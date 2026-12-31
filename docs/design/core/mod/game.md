@@ -30,11 +30,16 @@ The [agent players mod](../../agents/slot-type/agent-option.md#agents) names its
 
 ## Checkpoint ID
 
-`checkpoint` is the ID that names the [agents' memory](../../memory.md#checkpoint-ids) for this point in the game. It is left out until the bridge writes the first one.
+`checkpoint` is the ID that the game's next save takes, which names the [agents' memory](../../memory.md#checkpoint-ids) of that moment. It is left out when the core mod couldn't write one.
 
-The bridge writes a new one with `SentientSystems_SetCheckpoint(<ID>)`, which returns JSON with `checkpoint`, the new ID, and `previous`, the one it replaced. `previous` is left out when the game had none.
+`Scripts/SentientSystemsCore_Checkpoints.lua` makes the IDs. The game gets a new one at two times:
 
-The [gameplay script](README.md#gameplay-script) keeps the ID in the game property `SENTIENT_SYSTEMS_CHECKPOINT`, so every save made after the write holds it.
+- **As the UI script loads,** in a new game and after a load. A loaded autosave [can autosave again at once](../../../findings/lua/save-ids.md#at-a-load), and that save then has an ID of its own.
+- **When `Events.SaveComplete` reports a save that worked.** One that failed leaves the ID for the next save.
+
+An ID is a UUID of version 8, the version for a layout of one's own. It starts with the time in seconds, and the rest is random.
+
+The [gameplay script](README.md#gameplay-script) keeps the ID in the game property `SENTIENT_SYSTEMS_CHECKPOINT`, which goes into each save. When the write fails, the core mod [prints the error](lines/errors.md), and the game goes on.
 
 ## Decisions
 
@@ -45,6 +50,6 @@ The [gameplay script](README.md#gameplay-script) keeps the ID in the game proper
 | An agent that is done is skipped, though its turn is still active | Its end turn is held until you end yours. The client would otherwise never reach the next agent |
 | An agent at its switch counts while a session waits | The round waits for its answer, and a client can answer only for the player it is given |
 | One function returns every fact | They are small, and a reader that needs one takes it from the JSON, so each new fact needs no new call |
-| The write returns the ID it replaced | Two agents can end their turns at the same time. With a read before each write, both could name the same ID as the one before theirs |
+| An ID starts with the time | The game's random numbers [can repeat after a load](../../../findings/lua/save-ids.md#what-an-id-can-be-made-from), so random numbers alone could give two saves one ID |
 | The gameplay script reads the ID too, though a UI state can | A UI state [reads the old value](../../../findings/game-api.md#game-properties-for-checkpoint-ids) right after a write |
 | The name comes from `GetNickName()`, not `GetPlayerName()` | In a single-player game, `GetPlayerName()` [gives the leader's name](../../../findings/tuner/player-names.md#in-a-single-player-game) even for a seat with a name of its own |

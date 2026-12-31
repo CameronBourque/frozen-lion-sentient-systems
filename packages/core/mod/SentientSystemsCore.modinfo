@@ -23,6 +23,7 @@
 			<File>Scripts/SentientSystemsCore_Json.lua</File>
 			<File>Scripts/SentientSystemsCore_Text.lua</File>
 			<File>Scripts/SentientSystemsCore_Game.lua</File>
+			<File>Scripts/SentientSystemsCore_Checkpoints.lua</File>
 			<File>Scripts/SentientSystemsCore_Math.lua</File>
 			<File>Scripts/SentientSystemsCore_Lookups.lua</File>
 			<File>Scripts/SentientSystemsCore_Visibility.lua</File>
@@ -143,6 +144,7 @@
 		<File>Scripts/SentientSystemsCore_Json.lua</File>
 		<File>Scripts/SentientSystemsCore_Text.lua</File>
 		<File>Scripts/SentientSystemsCore_Game.lua</File>
+		<File>Scripts/SentientSystemsCore_Checkpoints.lua</File>
 		<File>Scripts/SentientSystemsCore_Math.lua</File>
 		<File>Scripts/SentientSystemsCore_Lookups.lua</File>
 		<File>Scripts/SentientSystemsCore_Visibility.lua</File>
