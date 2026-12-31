@@ -34,7 +34,7 @@ local function GetCityStateFailure(player, cityStateID)
 
 	local name = Locale.Lookup(PlayerConfigurations[cityStateID]:GetCivilizationShortDescription())
 
-	if not player:GetDiplomacy():HasMet(cityStateID) then
+	if not SentientSystems_HasMet(player:GetID(), cityStateID) then
 		return "You haven't met city-state " .. cityStateID .. ". Use an ID from the envoys choice."
 	end
 

@@ -1,4 +1,4 @@
--- What a player sees: docs/design/core/mod/state.md#visibility
+-- What a player knows: docs/design/core/mod/state.md#visibility
 
 -- Takes a plot index, or x and y, as the game's own call does.
 function SentientSystems_IsTileVisible(playerID, ...)
@@ -7,6 +7,28 @@ end
 
 function SentientSystems_IsTileRevealed(playerID, ...)
 	return ExposedMembers.SentientSystems.isRevealed(playerID, ...)
+end
+
+-- False for the player itself: docs/findings/choices/research.md
+function SentientSystems_HasMet(playerID, otherID)
+	return Players[playerID]:GetDiplomacy():HasMet(otherID)
+end
+
+function SentientSystems_IsKnownPlayer(playerID, otherID)
+	return otherID == playerID or SentientSystems_HasMet(playerID, otherID)
+end
+
+-- The ID, or nil and true for an unmet player. Below 0 is no player.
+function SentientSystems_GetShownPlayer(playerID, otherID)
+	if otherID < 0 then
+		return nil, nil
+	end
+
+	if SentientSystems_IsKnownPlayer(playerID, otherID) then
+		return otherID, nil
+	end
+
+	return nil, true
 end
 
 -- A spy and a trader find nothing, so this asks each city and unit.

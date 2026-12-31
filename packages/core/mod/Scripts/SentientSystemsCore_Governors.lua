@@ -1,6 +1,7 @@
 -- Governor rules: docs/findings/choices/governors.md
 
 include("SentientSystemsCore_Common")
+SentientSystems_Include("SentientSystemsCore_Visibility")
 SentientSystems_Include("SentientSystemsCore_Text")
 
 -- The name and description the game shows for a still-hidden promotion.
@@ -136,7 +137,7 @@ function SentientSystems_GetAssignTargets(player, governors, governor, definitio
 		for _, cityState in ipairs(PlayerManager.GetAliveMinors()) do
 			local influence = cityState:GetInfluence()
 
-			if influence ~= nil and influence:CanReceiveInfluence() and player:GetDiplomacy():HasMet(cityState:GetID()) then
+			if influence ~= nil and influence:CanReceiveInfluence() and SentientSystems_HasMet(player:GetID(), cityState:GetID()) then
 				for _, city in cityState:GetCities():Members() do
 					Add(city, GetBlockedReasons(governors, definition, city))
 				end
@@ -146,7 +147,7 @@ function SentientSystems_GetAssignTargets(player, governors, governor, definitio
 
 	if governor:CanAssignToMajorCiv() then
 		for _, major in ipairs(PlayerManager.GetAliveMajors()) do
-			local capital = player:GetDiplomacy():HasMet(major:GetID()) and major:GetCities():GetCapitalCity()
+			local capital = SentientSystems_HasMet(player:GetID(), major:GetID()) and major:GetCities():GetCapitalCity()
 
 			if capital then
 				Add(capital, GetBlockedReasons(governors, definition, capital))

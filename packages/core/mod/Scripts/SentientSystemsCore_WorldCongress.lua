@@ -1,6 +1,7 @@
 -- Congress rules: docs/findings/choices/world-congress.md
 
 include("SentientSystemsCore_Common")
+SentientSystems_Include("SentientSystemsCore_Visibility")
 
 -- As OnVoteResolution in WorldCongressPopup.lua.
 SENTIENTSYSTEMS_RESOLUTION_OPTIONS = {
@@ -21,23 +22,29 @@ end
 
 -- As GetVisiblePlayerNameAndIcons in PlayerSupport.lua.
 function SentientSystems_GetCongressPlayerName(playerID, localPlayerID)
-	if playerID ~= localPlayerID and not Players[localPlayerID]:GetDiplomacy():HasMet(playerID) then
+	if not SentientSystems_IsKnownPlayer(localPlayerID, playerID) then
 		return Locale.Lookup("LOC_DIPLOPANEL_UNMET_PLAYER")
 	end
 
 	return Locale.Lookup(PlayerConfigurations[playerID]:GetPlayerName())
 end
 
-local function Numbers(list)
-	local numbers = {}
+local function GetPlayerEntries(list, localPlayerID)
+	local playerIDs, entries = {}, {}
 
 	for _, value in pairs(list or {}) do
-		numbers[#numbers + 1] = tonumber(value)
+		playerIDs[#playerIDs + 1] = tonumber(value)
 	end
 
-	table.sort(numbers)
+	table.sort(playerIDs)
 
-	return numbers
+	for i, playerID in ipairs(playerIDs) do
+		local shownID, unmet = SentientSystems_GetShownPlayer(localPlayerID, playerID)
+
+		entries[i] = { player = shownID, unmet = unmet }
+	end
+
+	return entries
 end
 
 -- Sorted by type so the order doesn't depend on the game's hashes.
@@ -69,8 +76,14 @@ local function GetResolutions(data, localPlayerID)
 			for index, target in ipairs(resolution.PossibleTargets) do
 				if resolution.TargetType == "PlayerType" then
 					local playerID = tonumber(target)
+					local shownID, unmet = SentientSystems_GetShownPlayer(localPlayerID, playerID)
 
-					targets[index] = { index = index, player = playerID, name = SentientSystems_GetCongressPlayerName(playerID, localPlayerID) }
+					targets[index] = {
+						index = index,
+						player = shownID,
+						unmet = unmet,
+						name = SentientSystems_GetCongressPlayerName(playerID, localPlayerID),
+					}
 				else
 					targets[index] = { index = index, name = Locale.Lookup(target) }
 				end
@@ -88,8 +101,8 @@ local function GetResolutions(data, localPlayerID)
 				options = options,
 				targetType = resolution.TargetType,
 				targets = targets,
-				favored = Numbers(resolution.FavoredPlayerIDs),
-				disfavored = Numbers(resolution.DisfavoredPlayerIDs),
+				favored = GetPlayerEntries(resolution.FavoredPlayerIDs, localPlayerID),
+				disfavored = GetPlayerEntries(resolution.DisfavoredPlayerIDs, localPlayerID),
 			}
 		end
 	end
@@ -101,19 +114,22 @@ local function GetResolutions(data, localPlayerID)
 	return resolutions
 end
 
--- As PopulateProposalStack.
-local function GetFloorProposals(data)
+-- As PopulateProposalStack. A competition's targetID is below 0.
+local function GetFloorProposals(data, localPlayerID)
 	local proposals = {}
 
 	for _, entry in ipairs(GetProposalEntries(data.Proposals)) do
 		local proposal = entry.proposal
+		local target, unmet = SentientSystems_GetShownPlayer(localPlayerID, proposal.Target)
 
 		proposals[#proposals + 1] = {
 			type = proposal.TypeName,
 			name = proposal.Name,
 			description = SentientSystems_CleanText(proposal.Description),
 			sender = proposal.Sender,
-			target = proposal.Target,
+			targetID = proposal.Target,
+			target = target,
+			unmet = unmet,
 		}
 	end
 
@@ -138,7 +154,7 @@ function SentientSystems_GetCongressSession(player)
 
 	return {
 		resolutions = GetResolutions(congress:GetResolutions(playerID), playerID),
-		proposals = GetFloorProposals(congress:GetProposals(playerID)),
+		proposals = GetFloorProposals(congress:GetProposals(playerID), playerID),
 		voteCosts = voteCosts,
 	}
 end
@@ -149,12 +165,15 @@ function SentientSystems_GetCongressAvailable(player)
 
 	for _, entry in ipairs(GetProposalEntries(Game.GetWorldCongress():GetEmergencies(player:GetID()).Proposals)) do
 		local proposal = entry.proposal
+		local target, unmet = SentientSystems_GetShownPlayer(player:GetID(), proposal.Target)
 
 		available[#available + 1] = {
 			type = proposal.TypeName,
 			name = proposal.Name,
 			description = SentientSystems_CleanText(proposal.Description),
-			target = proposal.Target,
+			targetID = proposal.Target,
+			target = target,
+			unmet = unmet,
 			cost = entry.cost,
 			disabled = proposal.Disabled == true,
 		}

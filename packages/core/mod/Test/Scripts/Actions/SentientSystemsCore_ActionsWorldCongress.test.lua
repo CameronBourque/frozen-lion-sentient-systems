@@ -9,15 +9,15 @@ local AID = { TypeName = "WC_EMERGENCY_REQUEST_AID", Name = "Aid Request", Descr
 local SESSION = { "ENDTURN_BLOCKING_WORLD_CONGRESS_SESSION" }
 local NO_SESSION = "There is no World Congress session to vote in. The worldCongress choice lists one while its session is up."
 
-local function Load(favor, blockers, inSession)
+local function Load(favor, blockers, inSession, proposals)
 	local env = Game.new()
 
 	FakeGame.Install(env, {
 		players = {
-			[0] = { favor = favor or 100, blockers = blockers or SESSION },
+			[0] = { met = { 3, 10 }, favor = favor or 100, blockers = blockers or SESSION },
 			[1] = { favor = 100, blockers = SESSION },
 		},
-		congress = { inSession = inSession ~= false, maxVotes = 3, costs = { [0] = 0, 4, 12 }, proposals = { AID, BETRAYAL } },
+		congress = { inSession = inSession ~= false, maxVotes = 3, costs = { [0] = 0, 4, 12 }, proposals = proposals or { AID, BETRAYAL } },
 	})
 	Game.run(env, "Scripts/Actions/SentientSystemsCore_Actions.lua")
 
@@ -70,7 +70,7 @@ describe("SentientSystems_VoteInCongress", function()
 		local env = Load()
 
 		assert.equal(
-			Failed("WC_EMERGENCY_BACKSTAB with target 4 isn't a resolution or a proposal on the floor. Use one of WC_EMERGENCY_BACKSTAB with target 10, WC_EMERGENCY_REQUEST_AID with target 3."),
+			Failed("WC_EMERGENCY_BACKSTAB with target 4 isn't a resolution or a proposal you can vote on. Use one of WC_EMERGENCY_BACKSTAB with target 10, WC_EMERGENCY_REQUEST_AID with target 3."),
 			env.SentientSystems_VoteInCongress(0, { { type = "WC_EMERGENCY_BACKSTAB", target = 4, votes = 1 } })
 		)
 		assert.equal(
@@ -78,6 +78,25 @@ describe("SentientSystems_VoteInCongress", function()
 			env.SentientSystems_VoteInCongress(0, { { type = "WC_EMERGENCY_BACKSTAB", target = 10, votes = 1 }, { type = "WC_EMERGENCY_BACKSTAB", target = 10, votes = 2 } })
 		)
 		assert.same({}, env.requests)
+	end)
+
+	it("votes on a competition, which has no target, by its type alone", function()
+		local env = Load(100, SESSION, true, { { TypeName = "WC_EMERGENCY_WORLD_GAMES", Name = "World Games", Sender = -1, Target = -1 } })
+
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_VoteInCongress(0, { { type = "WC_EMERGENCY_WORLD_GAMES", votes = 2 } })))
+		assert.same(Requests(env, { { -1, -1, 2 } }), env.requests)
+	end)
+
+	it("fails for a proposal on a player it hasn't met, without giving the ID", function()
+		for _, target in ipairs({ 10, false }) do
+			local vote = { type = "WC_EMERGENCY_BACKSTAB", target = target or nil, votes = 1 }
+			local name = target and "WC_EMERGENCY_BACKSTAB with target 10" or "WC_EMERGENCY_BACKSTAB"
+
+			local env = Load()
+
+			assert.equal(Failed(name .. " isn't a resolution or a proposal you can vote on. Use one of none."), env.SentientSystems_VoteInCongress(1, { vote }))
+			assert.same({}, env.requests)
+		end
 	end)
 
 	it("fails for a number of votes the screen doesn't allow", function()
@@ -168,7 +187,7 @@ describe("SentientSystems_VoteInCongress in a regular session", function()
 		local env = Game.new()
 
 		FakeGame.Install(env, {
-			players = { [0] = { favor = favor or 100, blockers = SESSION } },
+			players = { [0] = { met = { 10 }, favor = favor or 100, blockers = SESSION } },
 			congress = { inSession = true, maxVotes = 3, costs = { [0] = 0, 4, 12 }, resolutions = { PATRONAGE, TRADE }, proposals = { BETRAYAL } },
 		})
 		Game.run(env, "Scripts/Actions/SentientSystemsCore_Actions.lua")
@@ -257,7 +276,7 @@ describe("SentientSystems_ProposeInCongress", function()
 		local env = Game.new()
 
 		FakeGame.Install(env, {
-			players = { [0] = { favor = favor or 100 } },
+			players = { [0] = { met = { 10 }, favor = favor or 100 } },
 			congress = { inSession = inSession == true, available = available or { AID_REQUEST, BACKSTAB } },
 		})
 		Game.run(env, "Scripts/Actions/SentientSystemsCore_Actions.lua")
@@ -288,6 +307,17 @@ describe("SentientSystems_ProposeInCongress", function()
 
 		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_ProposeInCongress(0, proposals)))
 		assert.same(Requests(env, { { 0, -789239900 }, { 10, -1 } }), env.requests)
+	end)
+
+	it("proposes one on a player it hasn't met by its type alone, and never gives the ID", function()
+		local env = LoadAvailable(100, { AID_REQUEST, { TypeName = "WC_EMERGENCY_BACKSTAB", Type = -1, Name = "Betrayal Emergency", Target = 4, cost = 40 } })
+
+		assert.equal(
+			Failed("WC_EMERGENCY_BACKSTAB with target 4 isn't a proposal you can make. Use one of WC_EMERGENCY_BACKSTAB, WC_EMERGENCY_REQUEST_AID with target 0."),
+			env.SentientSystems_ProposeInCongress(0, { { type = "WC_EMERGENCY_BACKSTAB", target = 4 } })
+		)
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_ProposeInCongress(0, { { type = "WC_EMERGENCY_BACKSTAB" } })))
+		assert.same(Requests(env, { { 4, -1 } }), env.requests)
 	end)
 
 	it("only marks the congress as looked at with no proposals", function()

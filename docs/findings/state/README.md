@@ -29,3 +29,4 @@ The game calls the state serializer uses, and what a player can know about each 
 | [village-rewards.md](village-rewards.md) | The event that reports a tribal village's reward, and the text the game has for each reward |
 | [map-coordinates.md](map-coordinates.md) | Which way x and y run on the screen, and which tiles are a tile's neighbours |
 | [tile-visibility.md](tile-visibility.md) | What a player can know about each tile and the rivals on it, the visibility layers, and the map reveal |
+| [fog-of-war.md](fog-of-war.md) | Whether an agent gets only what its player's own screens would show, checked for two players |

@@ -245,7 +245,7 @@ describe("SentientSystems_GetDiplomacyState", function()
 
 	it("lists how the players the other has met see them, and leaves out neutral ones", function()
 		local json = DiplomacyOf(0, {
-			[0] = { met = { 1 } },
+			[0] = { met = { 1, 2, 4 } },
 			[1] = { met = { 2, 3, 4 } },
 			[2] = { diplomacy = { [1] = { state = "DIPLO_STATE_FRIENDLY" } } },
 			[3] = {},
@@ -254,6 +254,17 @@ describe("SentientSystems_GetDiplomacyState", function()
 
 		assert.truthy(json:find("\"others\":[{\"player\":2,\"state\":\"DIPLO_STATE_FRIENDLY\"},{\"player\":4,\"state\":\"DIPLO_STATE_WAR\"}]", 1, true))
 		assert.falsy(DiplomacyOf(0, { [0] = { met = { 1 } }, [1] = {} }):find("others", 1, true))
+	end)
+
+	it("gives a player that this one hasn't met as unmet, with no ID", function()
+		local json = DiplomacyOf(0, {
+			[0] = { met = { 1, 2 } },
+			[1] = { met = { 2, 3 } },
+			[2] = { diplomacy = { [1] = { state = "DIPLO_STATE_FRIENDLY" } } },
+			[3] = { diplomacy = { [1] = { state = "DIPLO_STATE_WAR" } } },
+		})
+
+		assert.truthy(json:find("\"others\":[{\"player\":2,\"state\":\"DIPLO_STATE_FRIENDLY\"},{\"state\":\"DIPLO_STATE_WAR\",\"unmet\":true}]", 1, true))
 	end)
 
 	it("gives what each player said in the goodbyes the core mod closed", function()

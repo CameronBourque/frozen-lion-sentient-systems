@@ -41,6 +41,8 @@ Out of a session, `OnAccept` sends one `WORLD_CONGRESS_DISCUSSION_SELECTION` for
 
 `Type` is the hash of the proposal's row, `GameInfo.Discussions[TypeName].Hash`: -789239900 for `WC_EMERGENCY_REQUEST_AID`. Confirmed in files and on Windows on 2026-11-11.
 
+The screen lets the player tick a proposal on a target they haven't met: neither row of `GameInfo.ProposalBlockers` is about the target. Confirmed in files on 2026-12-30.
+
 `OnToggleProposal` lets the player tick a proposal only while the Favor left covers its category's `FavorCost`. Closing the screen out of session sends `WORLD_CONGRESS_LOOKED_AT_AVAILABLE` with no parameters, which the game uses to clear the congress's blocker. See `ClosePopup`. Confirmed in files.
 
 Within 3 seconds of the request, the Favor was down by the cost and the proposal read `Disabled`, with a `ProposalBlockerType` that is a hash, not a row's index. The proposal didn't show in `GetProposals` until the session.
@@ -131,4 +133,4 @@ On turn 89, `ENDTURN_BLOCKING_WORLD_CONGRESS_SESSION` was up for a Special Sessi
 
 The saves were only test saves. In the first, the player's Favor was changed by -1,000 and +6,000 before the vote.
 
-Date checked: game files on 2026-11-11. Running game on Windows on 2026-11-11.
+Date checked: game files on 2026-11-11 and 2026-12-30. Running game on Windows on 2026-11-11.

@@ -5,7 +5,7 @@ local function ChoicesWith(emergencies, blockers)
 	local env = Game.new()
 
 	FakeGame.Install(env, {
-		players = { [0] = { emergencies = emergencies, blockers = blockers or { "ENDTURN_BLOCKING_EMERGENCY_NEEDS_ATTENTION" } } },
+		players = { [0] = { met = { 4, 9 }, emergencies = emergencies, blockers = blockers or { "ENDTURN_BLOCKING_EMERGENCY_NEEDS_ATTENTION" } } },
 		text = { LOC_EMERGENCY_NAME_CITY_STATE = "Capture City-State", LOC_CITY_HUNZA = "Hunza" },
 	})
 	Game.run(env, "Scripts/Choices/SentientSystemsCore_Choices.lua")
@@ -47,11 +47,26 @@ describe("SentientSystems_GetEmergencyChoices", function()
 	it("offers join and reject for an emergency that hasn't begun", function()
 		assert.equal(
 			"[{\"buffs\":[\"+1 Movement\",\"Open borders.\"],\"description\":\"A city-state was captured.\",\"goal\":\"Liberate the city.\","
-				.. "\"goals\":[\"Liberate Hunza\"],\"hostile\":true,\"members\":[0,4],\"name\":\"Capture City-State\",\"options\":[\"join\",\"reject\"],"
+				.. "\"goals\":[\"Liberate Hunza\"],\"hostile\":true,\"members\":[{\"player\":0},{\"player\":4}],\"name\":\"Capture City-State\",\"options\":[\"join\",\"reject\"],"
 				.. "\"rewards\":{\"members\":[\"+1 Envoy\",\"Gold\",\"A relic.\"],\"target\":[\"Target gold\"]},\"scoring\":[\"+1 for each unit in the city\"],"
 				.. "\"target\":9,\"targetCity\":\"Hunza\",\"turnsLeft\":30,\"type\":\"EMERGENCY_CAPTURE_CITY_STATE\"}]",
 			ChoicesWith({ Emergency() })
 		)
+	end)
+
+	it("gives no ID for a member or a target that the player hasn't met", function()
+		local choice = ChoicesWith({ Emergency({ TargetID = 5, MemberIDs = { 0, 6 } }) })
+
+		assert.truthy(choice:find("\"members\":[{\"player\":0},{\"unmet\":true}]", 1, true))
+		assert.truthy(choice:find("\"targetCity\":\"Hunza\",\"targetUnmet\":true", 1, true))
+		assert.is_nil(choice:find("\"target\":%d"))
+	end)
+
+	it("gives a competition with no target, and doesn't call it unmet", function()
+		local choice = ChoicesWith({ Emergency({ hostile = false, TargetID = -1, TargetCityName = "" }) })
+
+		assert.is_nil(choice:find("\"target\":%-?%d"))
+		assert.is_nil(choice:find("targetUnmet", 1, true))
 	end)
 
 	it("offers only acknowledge once it has begun", function()

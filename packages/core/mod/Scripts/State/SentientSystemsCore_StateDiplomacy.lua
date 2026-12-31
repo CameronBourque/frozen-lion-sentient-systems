@@ -185,20 +185,22 @@ local function GetGrievances(player, otherID)
 	}
 end
 
--- Left out when neutral, as the Overview's Relationships row.
+-- No neutral ones and no unmet IDs, as the Overview's Relationships row.
 local function GetOthers(other, playerID)
 	local list = {}
 
-	for _, third in ipairs(PlayerManager.GetAliveMajors()) do
-		local thirdID = third:GetID()
+	for _, contact in ipairs(PlayerManager.GetAliveMajors()) do
+		local contactID = contact:GetID()
 
-		if thirdID ~= playerID and thirdID ~= other:GetID()
-			and other:GetDiplomacy():HasMet(thirdID) then
-			local index = third:GetDiplomaticAI():GetDiplomaticStateIndex(other:GetID())
+		if contactID ~= playerID and contactID ~= other:GetID()
+			and SentientSystems_HasMet(other:GetID(), contactID) then
+			local index = contact:GetDiplomaticAI():GetDiplomaticStateIndex(other:GetID())
 			local stateType = GameInfo.DiplomaticStates[index].StateType
 
 			if index < FIRST_MINOR_STATE and stateType ~= "DIPLO_STATE_NEUTRAL" then
-				list[#list + 1] = { player = thirdID, state = stateType }
+				local known = SentientSystems_IsKnownPlayer(playerID, contactID)
+
+				list[#list + 1] = { player = known and contactID or nil, unmet = (not known) or nil, state = stateType }
 			end
 		end
 	end
@@ -276,7 +278,7 @@ function SentientSystems_GetDiplomacyState(player)
 	local list = {}
 
 	for _, other in ipairs(PlayerManager.GetAliveMajors()) do
-		if other:GetID() ~= player:GetID() and player:GetDiplomacy():HasMet(other:GetID()) then
+		if other:GetID() ~= player:GetID() and SentientSystems_HasMet(player:GetID(), other:GetID()) then
 			list[#list + 1] = GetEntry(player, other)
 		end
 	end

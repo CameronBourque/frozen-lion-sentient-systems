@@ -3,6 +3,7 @@
 include("SentientSystemsCore_Common")
 SentientSystems_Include("SentientSystemsCore_Json")
 SentientSystems_Include("SentientSystemsCore_Lookups")
+SentientSystems_Include("SentientSystemsCore_Visibility")
 SentientSystems_Include("SentientSystemsCore_Research")
 SentientSystems_Include("SentientSystemsCore_ChoicesResearch")
 
@@ -116,12 +117,11 @@ end
 -- As the timeline in GetCurrentData marks it.
 local function PlayerProgress(kind, player)
 	local players = {}
-	local diplomacy = player:GetDiplomacy()
 
 	for _, other in ipairs(Game.GetPlayers({ Major = true })) do
 		local id = other:GetID()
 
-		if id == player:GetID() or diplomacy:HasMet(id) then
+		if SentientSystems_IsKnownPlayer(player:GetID(), id) then
 			local researched, era = Researched(kind, other)
 
 			players[#players + 1] = { player = id, researched = researched, era = era }

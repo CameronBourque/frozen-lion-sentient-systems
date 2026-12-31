@@ -97,7 +97,7 @@ local function GetInfluencedBy(player, influence)
 		local envoys = influence:GetTokensReceived(otherID)
 
 		if envoys > 0 then
-			local known = otherID == player:GetID() or player:GetDiplomacy():HasMet(otherID)
+			local known = SentientSystems_IsKnownPlayer(player:GetID(), otherID)
 
 			list[#list + 1] = { order = i, envoys = envoys, player = known and otherID or nil, unmet = (not known) or nil }
 		end
@@ -140,7 +140,7 @@ local function GetCityState(player, cityState)
 		canDeclareWar = SentientSystems_IsWarAllowed(player, cityStateID, "SURPRISE_WAR") or nil,
 	}
 
-	if suzerain == playerID or (suzerain >= 0 and player:GetDiplomacy():HasMet(suzerain)) then
+	if suzerain >= 0 and SentientSystems_IsKnownPlayer(playerID, suzerain) then
 		entry.suzerain = suzerain
 	elseif suzerain >= 0 then
 		entry.suzerainUnmet = true
@@ -153,7 +153,7 @@ end
 local function IsMetCityState(player, minor)
 	return minor:GetID() ~= player:GetID()
 		and minor:GetInfluence():CanReceiveInfluence()
-		and player:GetDiplomacy():HasMet(minor:GetID())
+		and SentientSystems_HasMet(player:GetID(), minor:GetID())
 end
 
 -- As DeclareWarPopup_Expansion2.lua; needs Gathering Storm.

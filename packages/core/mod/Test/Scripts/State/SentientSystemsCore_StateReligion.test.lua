@@ -35,6 +35,7 @@ describe("SentientSystems_GetReligionState", function()
 	it("gives the founded religion with its beliefs, holy city, majority, and the cities that follow it", function()
 		local players = {
 			[0] = {
+				met = { 1 },
 				pantheon = "BELIEF_GOD_OF_THE_SEA",
 				religion = BUDDHISM,
 				cities = {
@@ -51,6 +52,18 @@ describe("SentientSystems_GetReligionState", function()
 				.. "\"pantheon\":\"BELIEF_GOD_OF_THE_SEA\"}",
 			ReligionWith(players)
 		)
+	end)
+
+	it("gives a city of a player that this one hasn't met as unmet, with no IDs, and still counts it", function()
+		local follower = City(65536, { { type = "RELIGION_BUDDHISM", followers = 3 } }, "RELIGION_BUDDHISM")
+		local json = ReligionWith({
+			[0] = { met = { 1 }, pantheon = "BELIEF_GOD_OF_THE_SEA", religion = BUDDHISM },
+			[1] = { cities = { follower } },
+			[2] = { cities = { follower } },
+		})
+
+		assert.truthy(json:find("\"cities\":[{\"city\":65536,\"followers\":3,\"owner\":1},{\"followers\":3,\"unmet\":true}]", 1, true))
+		assert.truthy(json:find("\"majority\":2", 1, true))
 	end)
 
 	it("leaves out the holy city once no city holds it", function()

@@ -7,18 +7,18 @@ import { action } from "./actions.js";
 const VOTE_IN_CONGRESS = `Cast every vote of a World Congress session from get_choices' worldCongress, submit them, and end your turn, as the congress screen's accept does. Call it last in the turn, because it ends the turn.
 
 - A resolution from resolutions needs a vote: its type, option A or B, target, the index of one of its targets, and votes.
-- A proposal from proposals is voted on by its type and target, with votes, and against true to oppose it. A proposal left out is an abstention.
+- A proposal from proposals is voted on by its type and target, or its type alone when it has no target, with votes, and against true to oppose it. One with an unmet target can't be voted on. A proposal left out is an abstention.
 
 votes is from 1 to the most the session allows, and voteCosts gives the total Favor for each count. Votes that cost more than your favor are refused.`;
 
-const PROPOSE_IN_CONGRESS = `Call a Special Session for proposals from get_choices' worldCongress.available, each by its type and target, as the congress screen does out of a session. Each costs Favor, and a disabled one is refused.
+const PROPOSE_IN_CONGRESS = `Call a Special Session for proposals from get_choices' worldCongress.available, each by its type and target, or its type alone when it lists no target, as the congress screen does out of a session. Each costs Favor, and a disabled one is refused.
 
 Give an empty list to only mark the congress as looked at, which clears the blocker to look at the congress.`;
 
 const VOTE = z.object({
 	type: z.string().describe("The resolution's or proposal's type."),
 	option: RESOLUTION_OPTION.optional().describe("For a resolution: A or B."),
-	target: z.int().describe("For a resolution, a target's index. For a proposal, its target."),
+	target: z.int().optional().describe("For a resolution, a target's index. For a proposal, its target. Leave it out for a proposal with none."),
 	votes: z.int().describe("How many votes."),
 	against: z.boolean().optional().describe("For a proposal: true to oppose it."),
 });
@@ -39,7 +39,7 @@ export const proposeInCongress = action({
 	input: z.object({
 		proposals: z.array(z.object({
 			type: z.string().describe("The proposal's type."),
-			target: z.int().describe("The proposal's target."),
+			target: z.int().optional().describe("The proposal's target. Leave it out when the proposal lists none."),
 		})),
 	}),
 	lua: "SentientSystems_ProposeInCongress",

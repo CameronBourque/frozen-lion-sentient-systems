@@ -1,10 +1,5 @@
 -- Victories, as World Rankings: docs/findings/state/victories/README.md
 
--- The tabs show who a player is only then.
-function SentientSystems_IsKnownPlayer(player, id)
-	return id == player:GetID() or player:GetDiplomacy():HasMet(id)
-end
-
 SentientSystems_Include("SentientSystemsCore_StateVictoriesScience")
 SentientSystems_Include("SentientSystemsCore_StateVictoriesCulture")
 SentientSystems_Include("SentientSystemsCore_StateVictoriesDomination")
@@ -73,7 +68,7 @@ local VICTORIES = {
 -- An unmet player has unmet, no ID, and only the keys its tab shows.
 local function GetRanked(player, other, victory)
 	local id = other:GetID()
-	local met = SentientSystems_IsKnownPlayer(player, id)
+	local met = SentientSystems_IsKnownPlayer(player:GetID(), id)
 	local first, second, firstKey, secondKey = victory.values(other)
 	local ranked = {
 		id = id,

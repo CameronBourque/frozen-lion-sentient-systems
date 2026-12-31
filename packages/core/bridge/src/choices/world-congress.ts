@@ -1,7 +1,9 @@
 // Schema: docs/findings/choices/world-congress.md
 
 import { z } from "zod";
-import { RESOLUTION_OPTION } from "../schemas.js";
+import { PLAYER_ENTRY, RESOLUTION_OPTION } from "../schemas.js";
+
+const UNMET = z.literal(true).optional();
 
 const RESOLUTION = z.object({
 	type: z.string().describe("Such as RESOLUTION_LUXURY_POLICY."),
@@ -12,24 +14,26 @@ const RESOLUTION = z.object({
 		index: z.number().describe("The number a vote sends."),
 		name: z.string(),
 		player: z.number().optional().describe("The player's ID, for a player target."),
+		unmet: UNMET.describe("There in place of player for one that the player hasn't met. A vote can still choose it."),
 	})),
-	favored: z.array(z.number()).describe("The player IDs the game says favor it."),
-	disfavored: z.array(z.number()).describe("The player IDs the game says oppose it."),
+	favored: z.array(PLAYER_ENTRY).describe("The players the game says favor it."),
+	disfavored: z.array(PLAYER_ENTRY).describe("The players the game says oppose it."),
 });
 
 const FLOOR_PROPOSAL = z.object({
 	type: z.string().describe("Such as WC_EMERGENCY_BACKSTAB."),
 	name: z.string(),
 	description: z.string().optional(),
-	sender: z.number().describe("The proposing player's ID."),
-	target: z.number().describe("The target player's ID."),
+	target: z.number().optional().describe("The target player's ID. Left out for a competition, which has none."),
+	unmet: UNMET.describe("There in place of target for one that the player hasn't met. They can't vote on it."),
 });
 
 const AVAILABLE_PROPOSAL = z.object({
 	type: z.string(),
 	name: z.string(),
 	description: z.string().optional(),
-	target: z.number(),
+	target: z.number().optional().describe("The target player's ID. Left out for a competition, which has none."),
+	unmet: UNMET.describe("There in place of target for one that the player hasn't met. They can still propose it."),
 	cost: z.number().describe("In Favor."),
 	disabled: z.boolean().describe("True for one the game won't take."),
 });
@@ -43,7 +47,8 @@ const OUTCOME = z.object({
 		"In the last session's results: the votes for each outcome.",
 	),
 	voters: z.array(z.object({
-		player: z.number(),
+		player: z.number().optional(),
+		unmet: UNMET.describe("There in place of player for one that the player hasn't met."),
 		name: z.string(),
 		option: RESOLUTION_OPTION,
 		target: z.string().describe("What they chose it for."),

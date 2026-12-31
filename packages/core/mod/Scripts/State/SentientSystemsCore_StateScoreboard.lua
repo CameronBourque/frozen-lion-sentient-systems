@@ -32,13 +32,12 @@ end
 -- As ViewScore in WorldRankings.lua.
 function SentientSystems_GetScoreboardState(player)
 	local ranked = {}
-	local diplomacy = player:GetDiplomacy()
 
 	for _, other in ipairs(PlayerManager.GetAliveMajors()) do
 		local id = other:GetID()
 		local entry = { score = other:GetScore(), categories = GetCategories(other) }
 
-		if id == player:GetID() or diplomacy:HasMet(id) then
+		if SentientSystems_IsKnownPlayer(player:GetID(), id) then
 			entry.player = id
 			AddLeaderPanel(entry, other)
 		end
