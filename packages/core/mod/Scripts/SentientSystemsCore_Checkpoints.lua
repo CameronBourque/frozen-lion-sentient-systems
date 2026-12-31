@@ -55,6 +55,15 @@ function SentientSystems_RenewCheckpointAfterSave(result)
 	end
 end
 
+-- Only a save of this game: a load can come before the bridge's call.
+function SentientSystems_KeepSnapshot(id)
+	for _, saved in ipairs(savedIDs) do
+		if saved == id then
+			ExposedMembers.SentientSystems.setSnapshot(id)
+		end
+	end
+end
+
 -- None when the game gives no path, so the bridge uses a folder of its own.
 local function GetSnapshotFolder()
 	local single = UI.GetSaveLocationPath(SaveLocations.LOCAL_STORAGE, SaveTypes.SINGLE_PLAYER, SaveLocationOptions.NO_OPTIONS)
@@ -68,6 +77,7 @@ function SentientSystems_GetCheckpoints()
 		loaded = loadedID,
 		saves = savedIDs,
 		next = ExposedMembers.SentientSystems.getCheckpoint(),
+		snapshot = ExposedMembers.SentientSystems.getSnapshot(),
 		folder = GetSnapshotFolder(),
 	})
 end

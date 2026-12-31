@@ -22,6 +22,7 @@ On each load, the script makes the table that core [shares with the agent player
 - **`isVisible` and `isRevealed`.** They take a player ID and a tile, as a plot index or as `x` and `y`.
 - **`isAtWar` and `declareWar`.** They take two player IDs, and `declareWar` also takes a value of `WarTypes`. The [war action](actions/deals.md#declare-war) calls them.
 - **`getCheckpoint` and `setCheckpoint`.** They read and write the [checkpoint ID](game.md#checkpoint-id) of the game's next save.
+- **`getSnapshot` and `setSnapshot`.** They read and write the [ID of the last memory snapshot](game.md#checkpoint-id).
 
 The UI state [keeps an agent's old tiles](../../../findings/tuner/agent-reads.md#visibility) while you're the local player. The gameplay state has the right ones.
 

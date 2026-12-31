@@ -46,9 +46,12 @@ After each save that worked, the core mod prints the [save line](lines/README.md
 - `loaded`, the ID of the save that was loaded. It is left out in a new game, and for a save with none.
 - `saves`, the IDs of the saves since the load, oldest first.
 - `next`, the ID that the next save takes, the same as `checkpoint`.
+- `snapshot`, the ID of the last save with a [memory snapshot](../../memory.md#snapshots). It is left out when none has one.
 - `folder`, the full path of the folder for the [memory snapshots](../../memory.md#snapshots). It is left out when the game gives no path for its saves.
 
 The list is in the UI script's Lua state, so each load starts it again.
+
+After each snapshot, the bridge calls `SentientSystems_KeepSnapshot(<ID>)`. It keeps the ID in the game property `SENTIENT_SYSTEMS_SNAPSHOT`, which goes into the next save. It ignores an ID that isn't in the list, because a load can come between the snapshot and the call.
 
 The game gives [the path of `Saves/Single`](../../../findings/lua/save-screens.md#the-folders-path), and the snapshots' folder is beside it. A game of the agent players mod gives the same path, so every kind of game shares the folder.
 

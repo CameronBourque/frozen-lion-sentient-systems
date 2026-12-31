@@ -49,7 +49,11 @@ const ENTRY_HEADINGS = /^## Turn (?<turn>\d+)[ \t]*$/gm;
 
 // Callers pass the folder, so phase 4 can point them at a snapshot.
 export function memoryFolder(configFile: string, playerID: number): string {
-	return path.join(path.dirname(configFile), "memory", `player-${playerID}`);
+	return path.join(memoryRoot(configFile), `player-${playerID}`);
+}
+
+export function memoryRoot(configFile: string): string {
+	return path.join(path.dirname(configFile), "memory");
 }
 
 // Call before a write, so a file it can't read is already aside.

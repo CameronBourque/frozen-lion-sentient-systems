@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, type MockInstance, test, vi } 
 import { type ConnectOptions, onConnect } from "../src/connect.js";
 import type { GameClient } from "../src/game/client.js";
 import { Logger } from "../src/log.js";
+import { createSnapshots } from "../src/memory/snapshots.js";
 import { Tag } from "../src/tuner/framing.js";
 import { type FakeGame, startGame } from "./tuner/fake-game.js";
 
@@ -18,14 +19,14 @@ describe("onConnect", () => {
 	let warned: MockInstance<typeof console.warn>;
 	const logger = new Logger("debug");
 	let folder: string;
-	let snapshots: string;
+	let snapshotFolder: string;
 	let noRun: ConnectOptions;
 
 	beforeEach(async () => {
 		folder = fs.mkdtempSync(path.join(os.tmpdir(), "connect-"));
-		snapshots = path.join(folder, "Saves", "Memory");
-		noRun = { isRunOn: () => false, configFile: path.join(folder, "sentient-systems.yaml") };
+		snapshotFolder = path.join(folder, "Saves", "Memory");
 		({ game, client } = await startGame());
+		noRun = { isRunOn: () => false, snapshots: createSnapshots(client, logger, path.join(folder, "sentient-systems.yaml")) };
 		logged = vi.spyOn(console, "log").mockImplementation(() => {});
 		warned = vi.spyOn(console, "warn").mockImplementation(() => {});
 	});
@@ -46,7 +47,7 @@ describe("onConnect", () => {
 
 	// Other Lua prints nothing.
 	function answer(lines: Record<string, string[]>, checkpoints: object = { saves: [] }): void {
-		const json = JSON.stringify({ folder: snapshots, ...checkpoints });
+		const json = JSON.stringify({ folder: snapshotFolder, ...checkpoints });
 		const all: Record<string, string[]> = { [READ_CHECKPOINTS]: ["1"], "SentientSystems_PrintPiece(1)": [json], ...lines };
 
 		game.onCommand = (_stateIndex, lua) => ({ output: all[lua] ?? [] });
@@ -128,7 +129,7 @@ describe("onConnect", () => {
 		answer({});
 		await onConnect(client, logger, noRun);
 
-		expect(fs.readdirSync(snapshots)).toEqual([]);
+		expect(fs.readdirSync(snapshotFolder)).toEqual([]);
 		expect(warned).not.toHaveBeenCalled();
 	});
 

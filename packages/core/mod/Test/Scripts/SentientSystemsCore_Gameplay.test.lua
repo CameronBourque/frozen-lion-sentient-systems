@@ -70,7 +70,7 @@ describe("SentientSystemsCore_Gameplay", function()
 		assert.same({ [5] = { 77, true } }, wars)
 	end)
 
-	it("keeps a checkpoint ID in a property of the game", function()
+	it("keeps the checkpoint ID and the last snapshot's in properties of the game", function()
 		local properties = {}
 
 		env.Game = {
@@ -91,7 +91,10 @@ describe("SentientSystemsCore_Gameplay", function()
 		assert.is_nil((shared.getCheckpoint()))
 		shared.setCheckpoint("a")
 		assert.equal("a", shared.getCheckpoint())
-		assert.same({ SENTIENT_SYSTEMS_CHECKPOINT = "a" }, properties)
+		assert.is_nil((shared.getSnapshot()))
+		shared.setSnapshot("b")
+		assert.equal("b", shared.getSnapshot())
+		assert.same({ SENTIENT_SYSTEMS_CHECKPOINT = "a", SENTIENT_SYSTEMS_SNAPSHOT = "b" }, properties)
 	end)
 
 	it("replaces the table of an earlier game, and leaves another mod's alone", function()
