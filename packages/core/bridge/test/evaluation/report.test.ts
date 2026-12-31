@@ -68,6 +68,19 @@ describe("writeReport", () => {
 		expect(fs.readFileSync(path.join(folder, "game.evaluation.md"), "utf8")).toMatch(/^# Evaluation of game\.log\n/);
 	});
 
+	test("names the checkpoint it ends at, and gives one that you name files of its own", () => {
+		writeGame([{ event: "checkpoint", id: "a1", before: [] }, ended(1), { event: "checkpoint", id: "a2", before: ["a1"] }, ended(2)], [
+			metricsLine(1, 3, 12, { checkpoint: "a1" }),
+			metricsLine(2, 3, 14, { checkpoint: "a2" }),
+		]);
+
+		expect(report().json).toMatchObject({ checkpoint: "a2", lastTurn: 2 });
+		expect(report().markdown).toContain("- Checkpoint: a2\n");
+		expect(writeReport([logFile], "a1")).toMatchObject({ files: [path.join(folder, "game.a1.evaluation.json"), path.join(folder, "game.a1.evaluation.md")] });
+		expect(JSON.parse(fs.readFileSync(path.join(folder, "game.a1.evaluation.json"), "utf8"))).toMatchObject({ checkpoint: "a1", lastTurn: 1 });
+		expect(report().json.checkpoint).toBe("a2");
+	});
+
 	test("gives the game, the player, the models, the last turn, the warnings, and each snapshot with its window", () => {
 		writeGame(turns(12, (turn) => [call(turn <= 6 ? "claude-x" : "claude-y", 0.5)]), [...start(10, 30), ...start(12, 40)], ["not JSON"]);
 

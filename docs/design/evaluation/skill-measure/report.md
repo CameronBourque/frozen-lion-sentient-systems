@@ -4,7 +4,7 @@ The report that `npm run evaluate` writes for one game: how it reads the game's 
 
 ## Files read
 
-`npm run evaluate -- <log file or folder>...` reads one game's log files and the `.metrics.jsonl` file with the same name as each. A folder stands for every `.log` file in it.
+`npm run evaluate -- <log file or folder>... [--at <checkpoint ID or latest>] [--list]` reads one game's log files and the `.metrics.jsonl` file with the same name as each. A folder stands for every `.log` file in it.
 
 The bridge starts a new log file at each start and each load, so a game that spans a restart or a load has several. The files don't say which game they belong to, so you name them. Name only one game's files, or move them into a folder of their own.
 
@@ -34,7 +34,7 @@ The snapshots use the game's turn number, with no change for game speed, because
 
 Every 10 turns gives a curve that shows where the agent fell ahead or behind, and a short test run still gets a few snapshots. The report's JSON holds every snapshot. Its Markdown table shows every 50th turn and the last turn, so a full game stays about 10 rows.
 
-The game's turns are the ones with metrics lines and the ones that any agent ended, from the `turn_ended` records, so a last turn that stopped before its end still counts. Only the turns of the [branch that finished](../branch.md) count.
+The game's turns are the ones with metrics lines and the ones that any agent ended, from the `turn_ended` records, so a last turn that stopped before its end still counts. Only the turns of the [report's branch](../branch.md) count.
 
 Every agent has the same snapshot turns, so their numbers line up. An agent that is defeated has its measures missing from then on.
 
@@ -52,11 +52,12 @@ The report holds the size of each agent's state at each snapshot, in bytes and i
 
 ## Files written
 
-The report goes next to the earliest log file, as `<name>.evaluation.json` and `<name>.evaluation.md`, and a rerun replaces both.
+The report goes next to the earliest log file, as `<name>.evaluation.json` and `<name>.evaluation.md`, and a rerun replaces both. With `--at`, the names are `<name>.<checkpoint ID or latest>.evaluation.json` and the same with `.md`.
 
 The JSON file holds these fields:
 
 - `game`, the earliest log file's name,
+- `checkpoint`, the ID of the [checkpoint](../branch.md#end) that the report ends at, or `null` in a game from before the IDs,
 - `logs`, each log file in the order it was read, with its path from the report's folder, the time of its first record, and the first and last turn that an agent ended in it,
 - `lastTurn`, the game's last turn, which is the last snapshot's turn,
 - `agents`, one for each agent, in the order of their player IDs,
@@ -72,7 +73,7 @@ Each agent holds these fields:
 
 A missing number is `null`. Each snapshot and each `reliability` has a `missing` list that names each missing number and its reason, such as `median is 0` or `no metrics lines`.
 
-The Markdown file starts with the game, the player, the models, and the last turn. A table of the measures follows, with the rows that [snapshot turns](#snapshot-turns) names, and a table of the reliability numbers for the whole game.
+The Markdown file starts with the game, the player, the models, the last turn, and the checkpoint. A table of the measures follows, with the rows that [snapshot turns](#snapshot-turns) names, and a table of the reliability numbers for the whole game.
 
 A table of the models follows, with each model's calls, turns, and tokens and cost per turn.
 

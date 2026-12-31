@@ -1,43 +1,33 @@
-// The finished branch: docs/design/evaluation/branch.md
+// The branch that a report covers: docs/design/evaluation/branch.md
 
 import type { GameRecord, MetricsTurns, MetricsWritten } from "./game-data.js";
 
 export interface Branch {
-	// The checkpoint IDs from the finish back to the oldest one known.
+	// The checkpoint IDs from the report's end back to the oldest one known.
 	path: Set<string>;
 	// The turns before it have no ID to tell the branches apart.
 	firstTurn: number;
-	// The turn of the win it ends at, when the game was played on after it.
-	wonOn?: number;
+}
+
+// One that a report can end at, with the last turn and time it covers.
+export interface Checkpoint {
+	id: string;
+	kind: "save" | "win" | "unsaved";
+	turn: number;
+	time: string;
+}
+
+function checkpointChains(records: GameRecord[]): string[][] {
+	return records.flatMap((record) => record.event === "checkpoint" ? [[...record.before, record.id]] : []);
 }
 
 function earlierIDs(records: GameRecord[]): Map<string, string> {
-	const earlier = new Map<string, string>();
-
-	for (const record of records) {
-		if (record.event === "checkpoint") {
-			[...record.before, record.id].reduce((before, id) => {
-				earlier.set(id, before);
-
-				return id;
-			});
-		}
-	}
-
-	return earlier;
+	return new Map(checkpointChains(records).flatMap((chain) => chain.slice(1).map((id, index) => [id, chain[index]] as const)));
 }
 
-// The last win, or the last write of a game that nobody has won.
-function finish(writes: MetricsWritten[]): MetricsWritten | undefined {
-	return writes.findLast(({ players }) => [...players.values()].some(({ ending }) => ending !== undefined)) ?? writes.at(-1);
-}
-
-// None when the finish has no ID, as in a game from before the IDs.
-export function finishedBranch(records: GameRecord[], writes: MetricsWritten[]): Branch | undefined {
-	const earlier = earlierIDs(records);
+function pathTo(end: string, earlier: Map<string, string>): Set<string> {
 	const path = new Set<string>();
-	const end = finish(writes);
-	let id = end?.checkpoint;
+	let id: string | undefined = end;
 
 	// An edited log could name an ID twice, so the path never loops.
 	while (id !== undefined && !path.has(id)) {
@@ -45,13 +35,47 @@ export function finishedBranch(records: GameRecord[], writes: MetricsWritten[]):
 		id = earlier.get(id);
 	}
 
-	if (path.size === 0) {
-		return undefined;
-	}
+	return path;
+}
 
-	const turns = writes.flatMap(({ turn, checkpoint }) => checkpoint !== undefined && path.has(checkpoint) ? [turn] : []);
+function writesOn(path: Set<string>, writes: MetricsWritten[]): MetricsWritten[] {
+	return writes.filter(({ checkpoint }) => checkpoint !== undefined && path.has(checkpoint));
+}
 
-	return { path, firstTurn: Math.min(...turns), wonOn: end === writes.at(-1) ? undefined : end?.turn };
+function isWin({ players }: MetricsWritten): boolean {
+	return [...players.values()].some(({ ending }) => ending !== undefined);
+}
+
+export function lastWin(writes: MetricsWritten[]): MetricsWritten | undefined {
+	return writes.findLast(isWin);
+}
+
+// In the order that the game used them.
+export function gameCheckpoints(records: GameRecord[], writes: MetricsWritten[]): Checkpoint[] {
+	const chains = checkpointChains(records);
+	const earlier = earlierIDs(records);
+	const used = new Set(chains.flatMap((chain) => chain.slice(0, -1)));
+	const played = new Set(writes.flatMap(({ checkpoint }) => checkpoint ?? []));
+	const won = new Set(writes.filter(isWin).map(({ checkpoint }) => checkpoint));
+
+	return [...new Set([...chains.flat(), ...played])].flatMap((id) => {
+		const last = writesOn(pathTo(id, earlier), writes).at(-1);
+
+		// No turn leads to it, or the game was left before it played one.
+		if (last === undefined || (!used.has(id) && !played.has(id))) {
+			return [];
+		}
+
+		const kind = won.has(id) ? "win" : used.has(id) ? "save" : "unsaved";
+
+		return [{ id, kind, turn: last.turn, time: last.time }];
+	});
+}
+
+export function branchTo(end: string, records: GameRecord[], writes: MetricsWritten[]): Branch {
+	const path = pathTo(end, earlierIDs(records));
+
+	return { path, firstTurn: Math.min(...writesOn(path, writes).map(({ turn }) => turn)) };
 }
 
 function isOnBranch(branch: Branch | undefined, turn: number, id: string | undefined): boolean {

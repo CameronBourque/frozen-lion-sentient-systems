@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { gameSnapshotTurns, measureGame } from "../../src/evaluation/measures.js";
-import { type GameData, readGame } from "../../src/evaluation/read-game.js";
+import { type GameData, listCheckpoints, readGame } from "../../src/evaluation/read-game.js";
 import { measureReliability } from "../../src/evaluation/reliability.js";
 import { measureStateSize } from "../../src/evaluation/state-size.js";
 import { lines, logLine, metricsLine } from "./game-lines.js";
@@ -34,8 +34,8 @@ function writeFile(log: string[], metrics: string[]): void {
 	fs.writeFileSync(path.join(folder, `${name}.metrics.jsonl`), lines(...metrics));
 }
 
-function read(): GameData {
-	const result = readGame([folder]);
+function read(at?: string): GameData {
+	const result = readGame([folder], at);
 
 	if (!result.ok) {
 		throw new Error(result.error);
@@ -151,7 +151,7 @@ test("keeps a win after a load of an earlier save", () => {
 	expect(startScores(game)).toEqual([[1, 1], [2, 2]]);
 	expect(gameSnapshotTurns(game)).toEqual([2]);
 	expect(game.metrics?.get(2)?.final?.get(PLAYER)?.score).toBe(50);
-	expect(game.warnings).toEqual(["The report ends at the win on turn 2, and leaves out the turns that were played after it"]);
+	expect(game.warnings).toEqual(["The report ends at the win on turn 2, and leaves out the turns that were played after it. Run with --at latest to end at the last turn played"]);
 });
 
 test("leaves out the turns played on after a win", () => {
@@ -170,6 +170,47 @@ test("goes back from the last win over an earlier one", () => {
 	expect(startScores(game)).toEqual([[1, 1], [2, 2], [3, 3]]);
 	expect(game.metrics?.get(3)?.final?.get(PLAYER)?.score).toBe(60);
 	expect(game.warnings).toEqual([]);
+});
+
+// A win on turn 2, then turns 2 and 3 again from the save before it.
+function writeReplay(): void {
+	writeWin(...played(3), checkpoint("a4", "a3"));
+	writeFile([checkpoint("b1", "a1"), ...played(2), ...played(3)], [metricsLine(2, PLAYER, 12, { checkpoint: "b1" }), metricsLine(3, PLAYER, 13, { checkpoint: "b1" })]);
+	// Loaded and left before a turn.
+	writeFile([checkpoint("c1", "a1")], []);
+}
+
+test("lists each checkpoint that a report can end at, with its kind and last turn", () => {
+	writeReplay();
+
+	const result = listCheckpoints([folder]);
+
+	expect(result.ok && result.checkpoints.map(({ id, kind, turn }) => [id, kind, turn])).toEqual([["a1", "save", 1], ["a2", "win", 2], ["a3", "save", 2], ["b1", "unsaved", 3]]);
+	expect(listCheckpoints([path.join(folder, "none.log")]).ok).toBe(false);
+});
+
+test("ends at the checkpoint that is named: a save, a win, or play that nobody saved", () => {
+	writeReplay();
+
+	expect(startScores(read("a1"))).toEqual([[1, 1]]);
+	expect(gameSnapshotTurns(read("a1"))).toEqual([1]);
+	expect(startScores(read("a2"))).toEqual([[1, 1], [2, 2]]);
+	expect(startScores(read("b1"))).toEqual([[1, 1], [2, 12], [3, 13]]);
+	expect(read("b1").warnings).toEqual([]);
+});
+
+test("ends at the last turn played when latest is named, whatever was won before", () => {
+	writeReplay();
+
+	expect(startScores(read("latest"))).toEqual([[1, 1], [2, 12], [3, 13]]);
+});
+
+test("fails on a checkpoint that the game doesn't have, or that no turn leads to", () => {
+	writeReplay();
+
+	for (const id of ["other", "a4"]) {
+		expect(readGame([folder], id)).toEqual({ ok: false, error: `The game has no checkpoint ${id} with turns to measure. Run with --list to see the ones it has` });
+	}
 });
 
 test("reads the turns from before the IDs by their latest write, and warns", () => {

@@ -29,6 +29,7 @@ export interface AgentReport {
 
 export interface Report {
 	game: string;
+	checkpoint: string | null;
 	logs: LogFile[];
 	lastTurn: number | null;
 	agents: AgentReport[];
@@ -55,11 +56,12 @@ function buildAgentReport(game: GameData, agent: AgentData): AgentReport {
 	};
 }
 
-function buildReport(game: GameData, logs: LogFile[]): Report {
+function buildReport(game: GameData, logs: LogFile[], checkpoint: string | undefined): Report {
 	const folder = path.dirname(logs[0].file);
 
 	return {
 		game: path.basename(logs[0].file),
+		checkpoint: checkpoint ?? null,
 		logs: logs.map((log) => ({ ...log, file: path.relative(folder, log.file) })),
 		lastTurn: gameSnapshotTurns(game).at(-1) ?? null,
 		agents: game.agents.map((agent) => buildAgentReport(game, agent)),
@@ -201,7 +203,7 @@ function agentSection(agent: AgentReport, lastTurn: number | null): string[] {
 	return [`## Player ${String(agent.player)}`, "", modelsLine(agent), "", ...agentTables(agent, lastTurn, "###")];
 }
 
-function reportMarkdown({ game, logs, lastTurn, agents }: Report): string {
+function reportMarkdown({ game, checkpoint, logs, lastTurn, agents }: Report): string {
 	const several = agents.length > 1;
 
 	return [
@@ -209,6 +211,7 @@ function reportMarkdown({ game, logs, lastTurn, agents }: Report): string {
 		"",
 		...(several ? [] : [`- Player: ${String(agents[0].player)}`, modelsLine(agents[0])]),
 		`- Last turn: ${lastTurn === null ? "none" : String(lastTurn)}`,
+		...(checkpoint === null ? [] : [`- Checkpoint: ${checkpoint}`]),
 		"",
 		...(several ? ["## Agents", "", ...columnTable(SUMMARY_COLUMNS, agents), "", ...agents.flatMap((agent) => agentSection(agent, lastTurn))] : agentTables(agents[0], lastTurn, "##")),
 		"## Log files",
@@ -218,22 +221,23 @@ function reportMarkdown({ game, logs, lastTurn, agents }: Report): string {
 	].join("\n");
 }
 
-function reportFilePaths(logFile: string): { json: string; markdown: string } {
-	const base = logFile.replace(/\.log$/, "");
+// A checkpoint that you name gets files of its own.
+function reportFilePaths(logFile: string, at: string | undefined): { json: string; markdown: string } {
+	const base = logFile.replace(/\.log$/, "") + (at === undefined ? "" : `.${at}`);
 
 	return { json: `${base}.evaluation.json`, markdown: `${base}.evaluation.md` };
 }
 
 // A rerun replaces both files, as they come only from the game's files.
-export function writeReport(paths: string[]): WriteResult {
-	const result = readGame(paths);
+export function writeReport(paths: string[], at?: string): WriteResult {
+	const result = readGame(paths, at);
 
 	if (!result.ok) {
 		return result;
 	}
 
-	const report = buildReport(result.game, result.logs);
-	const { json, markdown } = reportFilePaths(result.logs[0].file);
+	const report = buildReport(result.game, result.logs, result.checkpoint);
+	const { json, markdown } = reportFilePaths(result.logs[0].file, at);
 
 	try {
 		fs.writeFileSync(json, `${JSON.stringify(report, null, 2)}\n`);

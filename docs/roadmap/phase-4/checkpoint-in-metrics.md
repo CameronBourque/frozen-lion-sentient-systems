@@ -23,12 +23,13 @@ Today, the review keeps [the latest write of each turn](../../design/evaluation/
 
    Send the ID with the `GAME_OVER` line, give it to the `final` metrics lines, and copy the agents' memory under it. Commit: `feat(core): give each win its own checkpoint`.
 5. **Finish.** Start the path at the last metrics line with an `ending`, or at the last line of a game that nobody has won. A load after a win then leaves the win in the report. Commit: `feat(core): evaluate the game up to its last win`.
+6. **Any checkpoint.** End a report at the checkpoint that you name with `--at`: a save, a win, or the last turn played. List them with `--list`. Commit: `feat(core): evaluate a game up to any checkpoint`.
 
 ## Done when
 
 - You play to turn 20, load turn 10's autosave, and play to turn 15. The report covers turns 1 to 15, with turns 11 to 15 from the second branch. Turn 10 has its measures.
 - You do the same with a save from the middle of turn 10. Turn 10's measures come from its start, before the save.
-- You win a game, close the end screen with **Just One More Turn**, and play a turn. Then you load a save from before the win and play a turn. The report ends at the win, and the bridge has a memory snapshot of it.
+- You win a game, close the end screen with **Just One More Turn**, and play a turn. Then you load a save from before the win and play a turn. The report ends at the win, and the bridge has a memory snapshot of it. With `--at latest`, it ends at the turn after the load.
 - The report on a game from before the checkpoint IDs is the same as before this step.
 
 ## Record
