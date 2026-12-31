@@ -533,6 +533,20 @@ test("a game over asks the bridge to stop, and the stop writes who won and how o
 	expect(JSON.parse(fs.readFileSync(path.join(root, "game.replay.json"), "utf8"))).toEqual({ firstTurn: 1, lastTurn: 91, dataSets: [] });
 });
 
+test("the final lines of a win have the checkpoint ID that the win used", async () => {
+	const file = finalMetricsFile();
+	const signal = turnSignal(context(scripted([endTurn()])));
+
+	await signal.onEvent(TURN_3);
+	await signal.onEvent({ ...GAME_OVER, used: { checkpoint: "won", next: "next" } });
+	await signal.stop();
+	logger.closeFile();
+
+	const lines = fs.readFileSync(file, "utf8").trimEnd().split("\n").map((line) => JSON.parse(line) as { point: string; checkpoint?: string });
+
+	expect(lines.filter(({ point }) => point === "final").map(({ checkpoint }) => checkpoint)).toEqual(["won", "won"]);
+});
+
 test("a game load forgets how the last game ended", async () => {
 	const file = finalMetricsFile();
 	const signal = turnSignal(context(scripted([endTurn(), endTurn()])));

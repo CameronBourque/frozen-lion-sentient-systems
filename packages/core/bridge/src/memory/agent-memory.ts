@@ -2,7 +2,7 @@
 
 import { once } from "node:events";
 import path from "node:path";
-import type { CoreEvent } from "../events.js";
+import type { CoreEvent, UsedCheckpoint } from "../events.js";
 import { explainFailure, type GameClient } from "../game/client.js";
 import type { Logger } from "../log.js";
 import { type Checkpoints, readCheckpoints } from "./checkpoints.js";
@@ -58,13 +58,13 @@ export function createAgentMemory(client: GameClient, logger: Logger, configFile
 	const copy = (id: string): boolean => {
 		try {
 			copyMemory(root, folder, id);
-			logger.debug("snapshot", `Copied the agents' memory for the save with checkpoint ID ${id}`, { id });
+			logger.debug("snapshot", `Copied the agents' memory under checkpoint ID ${id}`, { id });
 
 			return true;
 		} catch (error) {
 			const reason = (error as Error).message;
 
-			logger.warn("snapshot_failed", `The agents' memory wasn't copied for the save with checkpoint ID ${id}: ${reason}`, { id, reason });
+			logger.warn("snapshot_failed", `The agents' memory wasn't copied under checkpoint ID ${id}: ${reason}`, { id, reason });
 
 			return false;
 		}
@@ -176,12 +176,12 @@ export function createAgentMemory(client: GameClient, logger: Logger, configFile
 	};
 
 	// With no check under way, it copies before it returns.
-	const takeSnapshot = async (id: string, next: string): Promise<void> => {
+	const takeSnapshot = async ({ checkpoint: id, next }: UsedCheckpoint): Promise<void> => {
 		if (checking !== undefined) {
 			await whenOpen();
 		}
 
-		// Another game's save, or one that a check has already copied.
+		// Another game's, or one that a check has already copied.
 		if (tie?.next !== id) {
 			return;
 		}
@@ -223,8 +223,8 @@ export function createAgentMemory(client: GameClient, logger: Logger, configFile
 	};
 
 	const onEvent = async (event: CoreEvent): Promise<void> => {
-		if (event.type === "game_saved") {
-			await takeSnapshot(event.checkpoint, event.next);
+		if ((event.type === "game_saved" || event.type === "game_over") && event.used !== undefined) {
+			await takeSnapshot(event.used);
 		} else if (event.type === "game_ready") {
 			await check();
 		}

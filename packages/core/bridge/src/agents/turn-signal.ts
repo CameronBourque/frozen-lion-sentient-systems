@@ -159,7 +159,7 @@ export function turnSignal(context: SignalContext): TurnSignal {
 
 		// The game pauses on its end screen, so no turn comes after it.
 		if (event.type === "game_over") {
-			ending = { victory: event.victory, winners: event.winners };
+			ending = { victory: event.victory, winners: event.winners, checkpoint: event.used?.checkpoint };
 			context.onGameOver?.(`The game ended with ${event.victory}`);
 
 			return;

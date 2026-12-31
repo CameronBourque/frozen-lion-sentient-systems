@@ -43,7 +43,7 @@ The checkpoint ID fixes both cases. Each save holds an ID of its own, and the br
 3. The bridge copies every agent's memory under the save's ID, as a [snapshot](#snapshots), and logs the ID with the one before it.
 4. When you load that save, the bridge reads its ID and copies the snapshot back. The core mod gives the game a new ID, so the next save can't take the loaded one again.
 
-Only a save uses up an ID. An end turn makes none, and a save that fails keeps its ID for the next one. A new game gets its first ID as the core mod starts.
+Only a save and a win use up an ID. A win gets a snapshot too, which keeps the agents' last notes, though no load brings it back. An end turn makes none, and a save that fails keeps its ID for the next one. A new game gets its first ID as the core mod starts.
 
 The core mod sees [every kind of save](../findings/lua/save-ids.md#what-we-know-now), and it makes the ID itself, so a save has one with the bridge off too. The ID is a UUID made from the time and random numbers, because the game's random numbers alone [repeat after a load](../findings/lua/save-ids.md#what-an-id-can-be-made-from).
 
@@ -104,7 +104,8 @@ The snapshots go beside the saves, in `Saves/Sentient Systems/Memory/<UUID>/play
 | All of an agent's memory in one folder | A snapshot is a copy of the folder, and a restore copies it back |
 | One owner for the memory in the bridge, which turns and tools wait for | A turn can start before the IDs are read, and an outside client has no turn. A check in the turn loop would miss both |
 | The memory's ID is in a file beside it, not only in the running bridge | A bridge that restarts has to tell a game that went on from another one |
-| Each ID belongs to one save, not to an end turn | A load can only bring back a save. An ID for each end turn would leave most IDs with no save, and several saves in a turn with one ID |
+| A win uses up an ID, and the defeat of one player doesn't | You can play on after a win, and the evaluation needs to tell the won game from what came after. After a defeat, the game goes on |
+| Each ID belongs to one save or win, not to an end turn | A load can only bring back a save. An ID for each end turn would leave most IDs with no save, and several saves in a turn with one ID |
 | The game holds the ID of its next save, and gets a new one once that save is done | A mod learns of a save only after its file is written, so the ID has to be there before |
 | The core mod makes the ID, not the bridge | It can switch at once, and while the bridge is off, so two saves in a row never share one |
 | One ID for the game, not one for each agent | The metrics and the review need one path through the game's branches |

@@ -80,7 +80,7 @@ Each line's `point` says when it was written. `start` lines come when the first 
 
 `final` lines come once when the bridge stops, for the turn the game is on then, so the last turn of a run has its numbers after the agent played.
 
-When a team won the game, each `final` line also holds its `ending`: the victory's type, and whether the line's player won it. A player defeated before the end has no line, since the lines list the living players.
+When a team won the game, each `final` line also holds its `ending`: the victory's type, and whether the line's player won it. These lines hold the checkpoint ID that the win used, not the game's next one. A player defeated before the end has no line, since the lines list the living players.
 
 Every line of one write has the same `time`, so the evaluator can tell two writes of one turn apart.
 

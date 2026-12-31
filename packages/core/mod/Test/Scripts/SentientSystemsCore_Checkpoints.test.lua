@@ -113,6 +113,17 @@ describe("the checkpoint ID", function()
 		assert.equal(string.format("{\"loaded\":\"loaded\",\"next\":\"%s\",\"saves\":[\"%s\",\"%s\"]}", checkpoint, first, second), env.SentientSystems_GetCheckpoints())
 	end)
 
+	it("is a new one after a win, which is listed as a save is", function()
+		local first = LoadScript()
+		local won, nextID = env.SentientSystems_UseCheckpoint()
+
+		assert.equal(first, won)
+		assert.equal(checkpoint, nextID)
+		assert.are_not.equal(first, checkpoint)
+		assert.same({}, env.printed)
+		assert.equal(string.format("{\"next\":\"%s\",\"saves\":[\"%s\"]}", checkpoint, first), env.SentientSystems_GetCheckpoints())
+	end)
+
 	it("comes with the last snapshot's, once the bridge has made one of a save", function()
 		local saved = LoadScript()
 

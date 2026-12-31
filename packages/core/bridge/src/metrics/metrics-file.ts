@@ -15,13 +15,15 @@ export type MetricsPoint = z.infer<typeof METRICS_POINT>;
 export interface GameEnding {
 	victory: string;
 	winners: number[];
+	// The game has a new one by the time the bridge writes the lines.
+	checkpoint?: string;
 }
 
 export const METRICS_LINE = z.object({
 	turn: z.number(),
 	point: METRICS_POINT.describe("start when the first agent starts the game turn, and final when the bridge stops."),
 	time: z.string().describe("When the lines were written, in ISO 8601 form. Every line of one write has the same time."),
-	checkpoint: METRICS.shape.checkpoint,
+	checkpoint: METRICS.shape.checkpoint.describe("The checkpoint ID that the game's next save takes. On the final lines after a win, the win's own. Left out when the game has none, and in files from before the IDs."),
 	...PLAYER_METRICS.shape,
 	ending: z.object({
 		victory: z.string().describe("The victory's type, from the game's Victories table, such as VICTORY_CULTURE."),
@@ -44,7 +46,8 @@ export function metricsFilePath(logFile: string): string {
 }
 
 function metricsLines({ turn, point, time, ending }: MetricsWrite, metrics: Metrics): string {
-	const { checkpoint, players } = metrics;
+	const { players } = metrics;
+	const checkpoint = ending?.checkpoint ?? metrics.checkpoint;
 
 	return players.map((player) => {
 		const line: MetricsLine = { turn, point, time: time.toISOString(), checkpoint, ...player, ...endingField(ending, player.player) };

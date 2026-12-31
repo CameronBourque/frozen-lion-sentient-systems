@@ -62,7 +62,7 @@ const setPlan = (text: string, player = 0): void => writePlan(memoryFolder(confi
 const snapshotPlan = (n: number, player = 0): string => readMemory(path.join(folder, id(n), `player-${player}`), NOW).memory.plan;
 const snapshots = (): string[] => fs.readdirSync(folder).sort();
 const events = (): string[] => warned.mock.calls.map(([event]) => event);
-const save = (saved: number, next: number): Promise<void> => memory.onEvent({ type: "game_saved", checkpoint: id(saved), next: id(next) });
+const save = (saved: number, next: number): Promise<void> => memory.onEvent({ type: "game_saved", used: { checkpoint: id(saved), next: id(next) } });
 
 // The game as a load of a save leaves it.
 function load(loaded: number | undefined, next: number, more: Partial<Checkpoints> = {}): Promise<void> {
@@ -70,6 +70,29 @@ function load(loaded: number | undefined, next: number, more: Partial<Checkpoint
 
 	return memory.check();
 }
+
+describe("a win", () => {
+	const win = (used?: { checkpoint: string; next: string }): Promise<void> => memory.onEvent({ type: "game_over", turn: 91, victory: "VICTORY_CULTURE", winners: [0], used });
+
+	test("gets a copy of the memory as a save does, and the next save gets its own", async () => {
+		await memory.check();
+		setPlan("Won");
+		await win({ checkpoint: id(1), next: id(2) });
+		setPlan("Played on");
+		await save(2, 3);
+
+		expect([snapshotPlan(1), snapshotPlan(2)]).toEqual(["Won", "Played on"]);
+		expect(kept).toEqual([id(1), id(2)]);
+	});
+
+	test("with no ID gets no copy", async () => {
+		await memory.check();
+		setPlan("Won");
+		await win();
+
+		expect(fs.existsSync(path.join(folder, id(1)))).toBe(false);
+	});
+});
 
 describe("a save", () => {
 	test("gets a copy of every agent's memory under its ID, and the game is told", async () => {
@@ -140,7 +163,7 @@ describe("a save", () => {
 		});
 		await save(1, 2);
 
-		expect(warned.mock.calls).toEqual([["snapshot_failed", `The agents' memory wasn't copied for the save with checkpoint ID ${id(1)}: Disk full`, { id: id(1), reason: "Disk full" }]]);
+		expect(warned.mock.calls).toEqual([["snapshot_failed", `The agents' memory wasn't copied under checkpoint ID ${id(1)}: Disk full`, { id: id(1), reason: "Disk full" }]]);
 		expect(snapshots()).toEqual([]);
 		expect(kept).toEqual([]);
 

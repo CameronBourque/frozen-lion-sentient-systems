@@ -355,7 +355,20 @@ local function OnTeamVictory(team, victory)
 	local row = GameInfo.Victories[victory]
 	local victoryType = row and row.VictoryType or "VICTORY_DEFAULT"
 
-	SentientSystems_Print("GAME_OVER", Game.GetCurrentGameTurn(), victoryType, unpack(GetTeamPlayerIDs(team)))
+	local args = GetTeamPlayerIDs(team)
+
+	-- Caught here, so the line still comes and the run stops.
+	SentientSystems_CatchErrors("UseCheckpoint", function()
+		local won, nextID = SentientSystems_UseCheckpoint()
+
+		if won ~= nil then
+			args[#args + 1] = "checkpoint"
+			args[#args + 1] = won
+			args[#args + 1] = nextID
+		end
+	end)()
+
+	SentientSystems_Print("GAME_OVER", Game.GetCurrentGameTurn(), victoryType, unpack(args))
 end
 
 Events.TeamVictory.Add(SentientSystems_CatchErrors("OnTeamVictory", OnTeamVictory))

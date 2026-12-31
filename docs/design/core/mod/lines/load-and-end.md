@@ -29,6 +29,8 @@ No mod Lua runs in the front end, so this line is the bridge's only sign of the 
 
 `Events.TeamVictory` prints `GAME_OVER <turn> <victory> <playerID>...` when a team wins, such as `GAME_OVER 91 VICTORY_CULTURE 0`. It names the victory's type and each living player on the winning team.
 
+After the players, it has `checkpoint <ID> <next ID>`, with the [checkpoint ID](../game.md#checkpoint-id) that the win used and the one that the next save takes. It leaves them out when the game has no ID, or when the core mod can't write the next one, so the run still stops.
+
 `Events.PlayerDefeat` prints `AGENT_DEFEATED <playerID> <turn> <defeat>` when an agent player is out of the game, such as `AGENT_DEFEATED 0 40 DEFEAT_DEFAULT`. It prints nothing for an AI player.
 
 `NO_AGENTS_LEFT <turn>` follows it when no other agent player is alive. The [resync](turns.md#resync) prints it too, because a run that starts after the last defeat gets no turn line. A game with no agent player prints none.
@@ -42,5 +44,6 @@ The first two read the type as the end-of-game screen does, as [game-end.md](../
 | The load signal is tagged lines from the loading screen's events | The bridge reads only tagged lines. `LOAD_READY` comes before the click, so the new log file starts there. `GAME_READY` arrives before the socket resets, so it needs no resync |
 | The core mod turns off auto-start on every `LoadScreenClose`, not only after a test preset | The flag stays on through a load, and the mod can't tell a preset's load from the player's. Turning it off after each load costs one call, and the player never has a load skip its button |
 | The game over line names the winning team's players, not the team | The bridge knows players, not teams, and a final metrics line says whether its player won |
+| The checkpoint IDs of a win are in the game over line, not in a line of their own | The bridge needs the win's ID for the `final` metrics lines, which it writes on this line |
 | The core mod says when no agent player is left, not the bridge | The core mod can ask the game who is alive at any time. The bridge would have to count defeats, and it misses the ones from before it connected |
 | The exit line comes from `Events.ExitToMainMenu` in game, not from the front end or a poll of the state list | A mod's front-end UI context doesn't load. A poll would send a tuner request every few seconds and can't run during a load, and the in-game event fires on each exit button |

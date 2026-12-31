@@ -169,6 +169,27 @@ describe("parseLine", () => {
 		expect(parseLine("[SENTIENTSYSTEMS] GAME_OVER 91 VICTORY_CULTURE 0 1")).toEqual({ result: "event", event: { type: "game_over", turn: 91, victory: "VICTORY_CULTURE", winners: [0, 1] } });
 	});
 
+	test("reads the checkpoint ID that a win used, and the next one", () => {
+		const used = { checkpoint: "6b360493-ce51-8f99-ac08-86d7a9590c5c", next: "6b360495-c891-8959-a557-9dcf383a6d16" };
+
+		expect(parseLine(`[SENTIENTSYSTEMS] GAME_OVER 91 VICTORY_CULTURE 0 1 checkpoint ${used.checkpoint} ${used.next}`)).toEqual({
+			result: "event",
+			event: { type: "game_over", turn: 91, victory: "VICTORY_CULTURE", winners: [0, 1], used },
+		});
+	});
+
+	test("logs a checkpoint record after the record of a win", () => {
+		const logger = new Logger("error");
+		const log = vi.spyOn(logger, "log").mockImplementation(() => undefined);
+
+		readLine("[SENTIENTSYSTEMS] GAME_OVER 91 VICTORY_CULTURE 0 checkpoint 6b360493-ce51-8f99-ac08-86d7a9590c5c 6b360495-c891-8959-a557-9dcf383a6d16", logger);
+
+		expect(log.mock.calls.map(([, event, , fields]) => [event, fields])).toEqual([
+			["game_over", { turn: 91, victory: "VICTORY_CULTURE", winners: [0] }],
+			["checkpoint", { id: "6b360495-c891-8959-a557-9dcf383a6d16", before: ["6b360493-ce51-8f99-ac08-86d7a9590c5c"] }],
+		]);
+	});
+
 	test("reads the player, the turn, and the defeat of a defeat line", () => {
 		expect(parseLine("[SENTIENTSYSTEMS] AGENT_DEFEATED 3 40 DEFEAT_DEFAULT")).toEqual({ result: "event", event: { type: "agent_defeated", playerId: 3, turn: 40, defeat: "DEFEAT_DEFAULT" } });
 	});
@@ -294,11 +315,12 @@ describe("parseLine", () => {
 		{ name: "a negative turn", line: "[SENTIENTSYSTEMS] GAME_READY -1", reason: "GAME_READY needs one turn, and got \"-1\"" },
 		{ name: "two turns", line: "[SENTIENTSYSTEMS] GAME_READY 1 2", reason: "GAME_READY needs one turn, and got \"1 2\"" },
 		{ name: "an exit line with no turn", line: "[SENTIENTSYSTEMS] GAME_EXIT", reason: "GAME_EXIT needs one turn, and got \"\"" },
-		{ name: "a game over line with no winner", line: "[SENTIENTSYSTEMS] GAME_OVER 91 VICTORY_CULTURE", reason: "GAME_OVER needs the turn, the victory, and the winners' player IDs, and got \"91 VICTORY_CULTURE\"" },
-		{ name: "a game over line with no turn", line: "[SENTIENTSYSTEMS] GAME_OVER VICTORY_CULTURE 0", reason: "GAME_OVER needs the turn, the victory, and the winners' player IDs, and got \"VICTORY_CULTURE 0\"" },
-		{ name: "a victory in lowercase", line: "[SENTIENTSYSTEMS] GAME_OVER 91 culture 0", reason: "GAME_OVER needs the turn, the victory, and the winners' player IDs, and got \"91 culture 0\"" },
-		{ name: "a winner that isn't an ID", line: "[SENTIENTSYSTEMS] GAME_OVER 91 VICTORY_CULTURE 0 nil", reason: "GAME_OVER needs the turn, the victory, and the winners' player IDs, and got \"91 VICTORY_CULTURE 0 nil\"" },
-		{ name: "an empty game over line", line: "[SENTIENTSYSTEMS] GAME_OVER", reason: "GAME_OVER needs the turn, the victory, and the winners' player IDs, and got \"\"" },
+		{ name: "a game over line with no winner", line: "[SENTIENTSYSTEMS] GAME_OVER 91 VICTORY_CULTURE", reason: "GAME_OVER needs the turn, the victory, the winners' player IDs, and an optional \"checkpoint\" with two IDs, and got \"91 VICTORY_CULTURE\"" },
+		{ name: "a game over line with no turn", line: "[SENTIENTSYSTEMS] GAME_OVER VICTORY_CULTURE 0", reason: "GAME_OVER needs the turn, the victory, the winners' player IDs, and an optional \"checkpoint\" with two IDs, and got \"VICTORY_CULTURE 0\"" },
+		{ name: "a victory in lowercase", line: "[SENTIENTSYSTEMS] GAME_OVER 91 culture 0", reason: "GAME_OVER needs the turn, the victory, the winners' player IDs, and an optional \"checkpoint\" with two IDs, and got \"91 culture 0\"" },
+		{ name: "a winner that isn't an ID", line: "[SENTIENTSYSTEMS] GAME_OVER 91 VICTORY_CULTURE 0 nil", reason: "GAME_OVER needs the turn, the victory, the winners' player IDs, and an optional \"checkpoint\" with two IDs, and got \"91 VICTORY_CULTURE 0 nil\"" },
+		{ name: "a game over line with one checkpoint ID", line: "[SENTIENTSYSTEMS] GAME_OVER 91 VICTORY_CULTURE 0 checkpoint x", reason: "GAME_OVER needs the turn, the victory, the winners' player IDs, and an optional \"checkpoint\" with two IDs, and got \"91 VICTORY_CULTURE 0 checkpoint x\"" },
+		{ name: "an empty game over line", line: "[SENTIENTSYSTEMS] GAME_OVER", reason: "GAME_OVER needs the turn, the victory, the winners' player IDs, and an optional \"checkpoint\" with two IDs, and got \"\"" },
 		{ name: "a defeat line with no defeat", line: "[SENTIENTSYSTEMS] AGENT_DEFEATED 0 40", reason: "AGENT_DEFEATED needs a player ID, the turn, and the defeat, and got \"0 40\"" },
 		{ name: "a defeat line with a bad player", line: "[SENTIENTSYSTEMS] AGENT_DEFEATED x 40 DEFEAT_DEFAULT", reason: "AGENT_DEFEATED needs a player ID, the turn, and the defeat, and got \"x 40 DEFEAT_DEFAULT\"" },
 		{ name: "a line for no agent left with no turn", line: "[SENTIENTSYSTEMS] NO_AGENTS_LEFT", reason: "NO_AGENTS_LEFT needs one turn, and got \"\"" },

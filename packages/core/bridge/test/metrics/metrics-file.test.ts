@@ -155,6 +155,17 @@ describe("writeMetrics", () => {
 			]);
 		});
 
+		test("gives the lines of a win the checkpoint ID that the win used", async () => {
+			logger.openFile(path.join(folder, "game.log"));
+			answerTurn(91);
+
+			await writeFinalMetrics(client, logger, TIME, { victory: "VICTORY_CULTURE", winners: [0], checkpoint: "won" });
+
+			const lines = fs.readFileSync(metricsFile(), "utf8").trimEnd().split("\n").map((line) => METRICS_LINE.parse(JSON.parse(line)));
+
+			expect(lines.map(({ checkpoint }) => checkpoint)).toEqual(["won", "won"]);
+		});
+
 		test("leaves the ending out when no team won", async () => {
 			logger.openFile(path.join(folder, "game.log"));
 			answerTurn(42);
