@@ -14,11 +14,14 @@ The C++ setup of the mod's DLL, in `packages/agents/dll/`. Why the DLL is C++ is
   `mingw.cmake` names the MinGW-w64 compiler. To use another one, run `npm run build:dll -- --toolchain <file>` with a toolchain file of your own. The script passes every option on to CMake. In PowerShell, write the first `--` as `'--'`.
 
   CMake keeps the compiler of the first build. To change it, delete `packages/agents/dll/build/`.
-- **C++20, with every warning an error.** This holds for both compilers, and in the tests too. `CMakeLists.txt` sets the flags.
+- **C++20, with every warning an error.** This holds for both compilers, and in the tests too, but not for MinHook's C. `CMakeLists.txt` sets the flags.
 - **Only what both compilers have.** Don't use an MSVC extension, or `std::format`, which GCC lacks before version 13.
 - **Link the C++ runtime into the DLL.** `CMakeLists.txt` sets the static runtime, so a user [installs only the mod](../../design/agents/dll.md#code). Don't add a library that ships as a DLL of its own.
 
   Don't call `DisableThreadLibraryCalls`. The static runtime needs the thread notices that it turns off.
+- **Leave MinHook's source as it is.** `minhook/` holds the files that a 64-bit build needs from [MinHook 1.3.4](https://github.com/TsudaKageyu/minhook/tree/c3fcafdc10146beb5919319d0683e44e3c30d537), commit `c3fcafd`. They are byte for byte the same, and lint skips them.
+
+  To update it, copy the same files from a [newer release](https://github.com/TsudaKageyu/minhook/releases), and change the version here. Then run `npm run build:dll`, and test the hooks in the game.
 - **Do little in `DllMain`.** Windows holds a lock while it runs. Load the game's DLL on the first call to an export, not there.
 - **Errors.** When something fails that the game can play on without, write a line with `Log` and go on. When the DLL can't work at all, return `FALSE` from `DllMain`, so that the game shows its own message and goes back to the main menu.
 - **No bytes of the game's code in the repo.** `exports.txt` holds only names and ordinals. To make it again after a game update, run `dumpbin /exports` on the game's DLL.

@@ -72,7 +72,9 @@ A local game can't run without the hooks of the local game DLL. Lua can read the
 
 The source is C++ in `packages/agents/dll/`. It uses [MinHook](https://github.com/TsudaKageyu/minhook) to add the hooks, and no code from another Civ VI mod.
 
-**The mod is all that a user installs.** The build compiles MinHook and Microsoft's C++ runtime into each DLL, and the diplomacy DLL reads databases with the SQLite that Windows has. MinHook's source is in the repo at a pinned version, and its license ships in the mod's folder.
+**The mod is all that a user installs.** The build compiles MinHook and Microsoft's C++ runtime into each DLL, and the diplomacy DLL reads databases with the SQLite that Windows has.
+
+MinHook's source is in the repo at [a pinned version](../../rules/code/cpp.md), and the build copies its license next to the DLLs, as `MinHook-LICENSE.txt`.
 
 Only the diplomacy DLL holds the code that passes the exports on and loads other DLLs. The code that checks the game's bytes, adds hooks, and writes the log is shared by both DLLs and their plugins, which add only their own hooks.
 

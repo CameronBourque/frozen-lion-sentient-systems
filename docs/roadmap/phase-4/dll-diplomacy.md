@@ -9,7 +9,7 @@ This DLL works in every game. The hooks of a local game go in [a second, optiona
 ## Tasks
 
 1. **The plan.** Say what each DLL is for, how they load, and why there are two. Commit: `docs: plan the diplomacy DLL as the one that always loads`.
-2. **MinHook.** Add its source at the version that [hook.md](../../findings/dll/ai-requests/hook.md#method) names, build it into the DLL with both compilers, and ship its license in the mod's folder. Rename the CMake target `local_game` to `diplomacy`. Commit: `build(agents): add MinHook to the DLL`.
+2. **MinHook.** Add its source at the version that [hook.md](../../findings/dll/ai-requests/hook.md#method) names, build it into the DLL with both compilers, and ship its license in the mod's folder. Rename the CMake target `local_game` to `diplomacy`. Commit: `chore(agents): add MinHook to the DLL`.
 3. **The check before a hook.** Compare a hash of each function's bytes in the game's file, and hook nothing when one differs. Add the hooks after `DllCreateGameContext` returns, and remove them when the DLL unloads.
 
    Test a matching hash and a wrong one with the stand-in for the game's DLL. Commit: `feat(agents): check the game's code before hooking it`.
