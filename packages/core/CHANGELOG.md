@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.103.2](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.103.1...core-v0.103.2) (2026-12-31)
+
+
+### Bug Fixes
+
+* **core:** hide unmet players in other players' relationships ([d8ffa9b](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/d8ffa9b41b0669a5a2c123fe3963da00524a5975))
+* **core:** hide unmet players' cities in the religion section ([d8ffa9b](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/d8ffa9b41b0669a5a2c123fe3963da00524a5975))
+* **core:** hide unmet players' IDs in emergencies ([d8ffa9b](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/d8ffa9b41b0669a5a2c123fe3963da00524a5975))
+* **core:** hide unmet players' IDs in the World Congress ([d8ffa9b](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/d8ffa9b41b0669a5a2c123fe3963da00524a5975))
+* **deps:** bump @ai-sdk/google from 4.0.133 to 4.0.149 ([#452](https://github.com/CameronBourque/frozen-lion-sentient-systems/issues/452)) ([cb4e9a5](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/cb4e9a51ef895c69bac28d7e5da795d59634b8b2))
+* **deps:** bump @anthropic-ai/claude-agent-sdk from 0.3.332 to 0.3.358 ([#449](https://github.com/CameronBourque/frozen-lion-sentient-systems/issues/449)) ([469ae54](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/469ae543578850be6656c10abef0e3c1fba71449))
+
 ## [0.103.1](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.103.0...core-v0.103.1) (2026-12-30)
 
 
