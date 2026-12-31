@@ -43,15 +43,25 @@ Lua can read the status only in game, because the game loads the DLL as a game s
 
 ## Code
 
-The source is C++ in `packages/agents/dll/`. It uses [MinHook](https://github.com/TsudaKageyu/minhook), whose BSD license ships with it, and no code from another Civ VI mod.
+The source is C++ in `packages/agents/dll/`. It uses [MinHook](https://github.com/TsudaKageyu/minhook) to add the hooks, and no code from another Civ VI mod.
 
-The build writes both DLLs to `Binaries/Win64/` in the mod's folder, which git ignores. CI builds them on Windows with warnings as errors, and runs the tests of the code that needs no game. The game's own DLL can't be in CI, because the repo holds none of Firaxis's files.
+**The mod is all that a user installs.** The build compiles MinHook and Microsoft's C++ runtime into the DLL, and the DLL reads databases with the SQLite that Windows has. MinHook's source is in the repo at a pinned version, and its license ships in the mod's folder.
+
+The code that passes the exports on and loads another mod's DLL is shared, so [the diplomacy DLL](../../roadmap/phase-4/dll-diplomacy.md) and the plugin add only their own hooks.
+
+The repo holds the names and ordinals of the game DLL's exports in a list, and the build generates the rest from it. For each function that a hook needs, it holds the size and a hash of the bytes, not the bytes.
+
+The build writes both DLLs to `Binaries/Win64/` in the mod's folder. It writes the SQL that names our DLL to `Data/` last, and git ignores all of them. A checkout that wasn't built has neither, and [plays on the game's own DLL](../../findings/dll/loading.md#when-the-dll-cant-work).
+
+CI builds the DLLs on Windows with warnings as errors, and runs the tests that need no game. The game's own DLL can't be in CI, because the repo holds none of Firaxis's files. The tests use a small DLL with the same exports in its place.
 
 ## Decisions
 
 | Decision | Reason |
 | --- | --- |
 | C++, not Rust | The hooks that the tests proved are C++, and so is MinHook. A rewrite would need every test again |
+| MinHook, not another library or our own code | It is small, its license allows it, and [the tests in the game](../../findings/dll/README.md) used it. Another library would need them again, and our own code would have to move the game's instructions safely |
+| The build writes the SQL with the DLL | SQL that names a missing DLL [stops every new Gathering Storm game](../../findings/dll/loading.md#when-the-dll-cant-work), with a message that doesn't name the mod |
 | The DLL is in the agent players mod | Only agents in human seats need it |
 | The hooks do nothing until the mod turns them on | The DLL loads in ordinary games too, and a bug there would hurt a player who isn't using agents |
 | One status for all the hooks | A local game needs every one of them |
