@@ -3,6 +3,7 @@
 
 #include <cstdint>
 
+#include "held-requests.h"
 #include "return-address.h"
 
 // docs/findings/dll/ai-requests/hook.md has what each place does.
@@ -73,7 +74,7 @@ static void MarkReplaced(char* older, char* newer) {
 std::vector<GameFunction> LocalGameFunctions(HMODULE gameDll) {
 	g_game = reinterpret_cast<char*>(gameDll);
 
-	return {
+	std::vector<GameFunction> functions = {
 		{ 0x1657e0, 0x54, 0xa5a0bdcb4785b2f3, reinterpret_cast<void*>(&IsMultiplayer), reinterpret_cast<void**>(&g_isMultiplayer) },
 		// The callers, in the order of the places above.
 		{ 0x187020, 0x323, 0xea985e21ff48d1ea },
@@ -84,4 +85,9 @@ std::vector<GameFunction> LocalGameFunctions(HMODULE gameDll) {
 		{ GET_PLAYERS, 0x8, 0x2a16fae69470251c },
 		{ 0x653280, 0x1b0, 0x6cd90fc953e7c511, reinterpret_cast<void*>(&MarkReplaced), reinterpret_cast<void**>(&g_markReplaced) },
 	};
+	const std::vector<GameFunction> heldRequests = HeldRequestFunctions(gameDll);
+
+	functions.insert(functions.end(), heldRequests.begin(), heldRequests.end());
+
+	return functions;
 }

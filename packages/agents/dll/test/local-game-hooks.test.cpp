@@ -8,6 +8,7 @@
 
 #include "../src/local-game.h"
 #include "check.h"
+#include "write-jump.h"
 
 static constexpr std::uint32_t GAME_SIZE = 0x400000;
 // Each is the place right after a call to the game mode check.
@@ -116,22 +117,6 @@ static void TestReplacedRequests(const GameFunction& function) {
 	Check(!newerDeal.replaced, "a request that the game keeps stays");
 }
 
-// mov rax, target; jmp rax
-static void WriteJump(std::uint32_t place, void* target) {
-	std::memcpy(g_game + place, "\x48\xb8", 2);
-	std::memcpy(g_game + place + 2, &target, sizeof(target));
-	std::memcpy(g_game + place + 10, "\xff\xe0", 2);
-}
-
-// sub rsp, 28h; call the jump; add rsp, 28h; ret
-static void WriteCaller(std::uint32_t after) {
-	const std::int32_t distance = static_cast<std::int32_t>(FREE_SPACE) - static_cast<std::int32_t>(after);
-
-	std::memcpy(g_game + after - 9, "\x48\x83\xec\x28\xe8", 5);
-	std::memcpy(g_game + after - 4, &distance, sizeof(distance));
-	std::memcpy(g_game + after, "\x48\x83\xc4\x28\xc3", 5);
-}
-
 static bool AskFrom(std::uint32_t after) {
 	return reinterpret_cast<bool (*)(void*)>(g_game + after - 9)(&g_setup);
 }
@@ -152,11 +137,11 @@ int wmain(int, wchar_t**) {
 	const GameFunction& isMultiplayer = Find(functions, IS_MULTIPLAYER);
 
 	*isMultiplayer.original = reinterpret_cast<void*>(&GameIsMultiplayer);
-	WriteJump(FREE_SPACE, isMultiplayer.replacement);
-	WriteJump(HAS_SESSION, reinterpret_cast<void*>(&GameHasSession));
-	WriteJump(GET_PLAYERS, reinterpret_cast<void*>(&GameGetPlayers));
+	WriteJump(g_game + FREE_SPACE, isMultiplayer.replacement);
+	WriteJump(g_game + HAS_SESSION, reinterpret_cast<void*>(&GameHasSession));
+	WriteJump(g_game + GET_PLAYERS, reinterpret_cast<void*>(&GameGetPlayers));
 
-	for (const std::uint32_t after : { STATEMENT, TURN_ENDS[0], TURN_ENDS[1], TURN_ENDS[2], OTHER_CALLER }) WriteCaller(after);
+	for (const std::uint32_t after : { STATEMENT, TURN_ENDS[0], TURN_ENDS[1], TURN_ENDS[2], OTHER_CALLER }) WriteCaller(g_game + after, g_game + FREE_SPACE);
 
 	Check(AskFrom(STATEMENT), "a request between two other players becomes a notification");
 	Check(AllTurnsEnd(true), "a turn ends when no one has a session");

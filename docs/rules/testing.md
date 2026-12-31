@@ -31,6 +31,8 @@ How the tests run, where they go, and the coverage they need, in every package. 
 
   `local-game-hooks.test.cpp` does the same with `src/local-game.cpp`. That hook tells its callers apart by where they are in the game's DLL, so the test writes small callers at those places in memory of its own.
 
+  `held-requests.test.cpp` does this for `src/held-requests.cpp`, with a stand-in for the game's sessions. Both use `test/write-jump.h` to put a function or a caller at a place.
+
   `game-core-sql.test.mjs` runs with Vitest instead. It runs the SQL that names the DLL on an SQLite database in memory.
 - `npm run coverage` runs the tests and measures coverage. Statements, branches, functions, and lines must each stay at 98% or more, or the run fails.
 

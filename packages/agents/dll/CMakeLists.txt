@@ -117,7 +117,7 @@ set_target_properties(diplomacy PROPERTIES
 	OUTPUT_NAME GameCore_XP2_SentientSystems_FinalRelease
 	RUNTIME_OUTPUT_DIRECTORY "${mod_binaries}"
 )
-add_local_game_dll(local_game src/local-game.cpp)
+add_local_game_dll(local_game "src/local-game.cpp;src/held-requests.cpp")
 set_target_properties(local_game PROPERTIES
 	OUTPUT_NAME SentientSystemsLocalGame
 	RUNTIME_OUTPUT_DIRECTORY "${mod_binaries}"
@@ -161,7 +161,9 @@ add_dll_test(missing-game-dll "${empty_game}")
 add_dll_test(diplomacy-hooks "${game}")
 target_sources(diplomacy-hooks PRIVATE src/diplomacy.cpp)
 add_dll_test(local-game-hooks "${game}")
-target_sources(local-game-hooks PRIVATE src/local-game.cpp)
+target_sources(local-game-hooks PRIVATE src/local-game.cpp src/held-requests.cpp)
+add_dll_test(held-requests "${game}")
+target_sources(held-requests PRIVATE src/held-requests.cpp)
 add_dll_test(hooks "${game}" "$<TARGET_FILE:hooked>")
 add_dependencies(hooks hooked)
 add_dll_test(local-game-dll "${game}" "$<TARGET_FILE:hooked>" "$<TARGET_FILE:local_game>" "$<TARGET_FILE:hooked_local_game>")
