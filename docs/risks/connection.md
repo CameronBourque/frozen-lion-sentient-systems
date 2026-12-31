@@ -15,4 +15,3 @@ What could cut the bridge off from the game, or make it act in the wrong place. 
   Fallback or mitigation: Agents play in **Local** games, and advisors start in single player. A game that the mod hosts [keeps the tuner open](../findings/tuner/multiplayer.md#hosted-from-the-tuner-with-two-humans), but no person on another computer has joined one.
 
   Backups: `Lua.log` as a [read-only channel](../design/advisors.md#open-questions) for advisors, then a hook DLL. Tracked in: [tuner/multiplayer.md](../findings/tuner/multiplayer.md#online).
-- **The game property API may not be writable from the needed Lua state.** Impact: Checkpoint IDs depend on it. Fallback or mitigation: A player property. Tracked in: [game-api.md](../findings/game-api.md#game-properties-for-checkpoint-ids), question 1.

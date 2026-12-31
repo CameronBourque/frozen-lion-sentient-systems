@@ -2,6 +2,7 @@
 
 include("SentientSystemsCore_Common")
 SentientSystems_Include("SentientSystemsCore_Game")
+SentientSystems_Include("SentientSystemsCore_Checkpoints")
 SentientSystems_Include("SentientSystemsCore_State")
 SentientSystems_Include("SentientSystemsCore_Sessions")
 SentientSystems_Include("SentientSystemsCore_Popups")
@@ -371,6 +372,10 @@ local function OnPlayerDefeat(playerID, defeat)
 end
 
 Events.PlayerDefeat.Add(SentientSystems_CatchErrors("OnPlayerDefeat", OnPlayerDefeat))
+
+-- As the script loads, before a loaded autosave can autosave again.
+SentientSystems_CatchErrors("StartCheckpoints", SentientSystems_StartCheckpoints)()
+Events.SaveComplete.Add(SentientSystems_CatchErrors("RenewCheckpointAfterSave", SentientSystems_RenewCheckpointAfterSave))
 
 -- Also after a live reload, so the log shows where the core mod started.
 SentientSystems_Print("CORE_LOADED", ContextPtr:GetID())

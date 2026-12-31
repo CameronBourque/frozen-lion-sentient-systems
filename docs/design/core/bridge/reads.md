@@ -3,7 +3,8 @@
 How the bridge reads the core mod's JSON: the stash reader, and the readers of the game facts, the state, the choices, the trees, and placement. Part of the [bridge](README.md).
 
 - **Stash reader.** `call(name, args, schema, what)` on the [game client](game-client.md) reads JSON that the core mod keeps in its [stash](../mod/json.md#stash), and returns every failure as `{ ok: false, error }`.
-- **Game facts.** `readGame(client, playerID?)` in `src/game/game.ts` reads the turn, the player that an MCP client acts for, and its name through the stash reader, with the call `SentientSystems_GetGame([<playerID>])`. With a player ID, the facts are that player's. See [game.md](../mod/game.md).
+- **Game facts.** `readGame(client, playerID?)` in `src/game/game.ts` reads the turn, the player that an MCP client acts for, its name, and the checkpoint ID through the stash reader, with the call `SentientSystems_GetGame([<playerID>])`. With a player ID, the facts are that player's. See [game.md](../mod/game.md).
+- **Checkpoint IDs.** `src/memory/checkpoints.ts` reads the game's [checkpoint IDs](../mod/game.md#checkpoint-id) on each connect, with the call `SentientSystems_GetCheckpoints()`.
 - **State.** `readState(client, playerID)` in `src/state/state.ts` reads one player's [state](../mod/state.md) through the stash reader, with the call `SentientSystems_GetState(<playerID>)`.
 
   The schema isn't strict, so a field from a newer core mod is dropped instead of failing the whole state. Each section's schema has its own file in `src/state/`, such as `cities.ts`, to match the core mod's file for that section in `Scripts/State/`.

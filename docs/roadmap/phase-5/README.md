@@ -25,7 +25,7 @@ It comes before the [release](../phase-6/README.md), because it changes the conf
 - An assignment of a setup to each agent. An agent with none plays the default, so a game with one agent works as it does in phase 4
 - A new assignment during a run, which starts at that agent's next turn. The agent keeps its civ's [memory](../../design/memory.md)
 - An edit of a setup reaches every agent that uses it
-- Assignments kept for each game. A load of an earlier save keeps the current ones. The bridge has to recognize the game, which can build on phase 4's [checkpoint IDs](../phase-4/checkpoint-ids.md)
+- Assignments kept for each game. A load of an earlier save keeps the current ones. The bridge has to recognize the game, which can build on phase 4's [checkpoint IDs](../../design/memory.md#checkpoint-ids)
 - An agent whose model fails waits for a retry or another setup, while the others play on. Today, [a stopped turn](../../design/agents/turn-loop/stopping.md) stops the run
 - The tokens and cost of each agent, at its own model's price
 - The turn limit counted in game turns, not in every agent's turns

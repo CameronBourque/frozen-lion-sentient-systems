@@ -4,12 +4,12 @@ The core mod is core's in-game Lua. It signals turns, builds each player's view 
 
 | File | Covers |
 | --- | --- |
-| [lines/](lines/README.md) | The lines the core mod prints for the bridge: turns, sessions, the resync, loads, the exit, the end of the game, actions, errors, and the version report |
+| [lines/](lines/README.md) | The lines the core mod prints for the bridge: turns, sessions, the resync, loads, the exit, the end of the game, actions, saves, errors, and the version report |
 | [json.md](json.md) | The JSON encoder and the stash |
 | [state.md](state.md) | The state serializer and `SentientSystems_GetState` |
 | [choices.md](choices.md) | The choices and the placement tiles |
 | [trees.md](trees.md) | The tech, civic, and governor trees |
-| [game.md](game.md) | The current turn, the player that an MCP client acts for, and a player's name, from `SentientSystems_GetGame` |
+| [game.md](game.md) | The current turn, the player that an MCP client acts for, a player's name, and the checkpoint ID, from `SentientSystems_GetGame` |
 | [actions/](actions/README.md) | The action API |
 | [civilopedia.md](civilopedia.md) | The Civilopedia lookup: its index, search, and pages |
 
@@ -21,14 +21,13 @@ On each load, the script makes the table that core [shares with the agent player
 
 - **`isVisible` and `isRevealed`.** They take a player ID and a tile, as a plot index or as `x` and `y`.
 - **`isAtWar` and `declareWar`.** They take two player IDs, and `declareWar` also takes a value of `WarTypes`. The [war action](actions/deals.md#declare-war) calls them.
+- **`getCheckpoint` and `setCheckpoint`.** They read and write the [checkpoint ID](game.md#checkpoint-id) of the game's next save.
 
 The UI state [keeps an agent's old tiles](../../../findings/tuner/agent-reads.md#visibility) while you're the local player. The gameplay state has the right ones.
 
 Only a gameplay state [can declare a chosen kind of war](../../../findings/actions/diplomacy/kinds-of-war.md#the-call). It also sees a new war at once, and the UI state sees it later.
 
-## Checkpoint ID
-
-The gameplay script will write the checkpoint ID described in [memory.md](../../memory.md#checkpoint-ids).
+A UI state [can't write a property of the game](../../../findings/game-api.md#game-properties-for-checkpoint-ids), which is where a save keeps the checkpoint ID.
 
 ## Popups
 

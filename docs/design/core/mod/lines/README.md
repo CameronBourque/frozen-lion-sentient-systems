@@ -1,6 +1,6 @@
 # Core mod lines
 
-The lines the core mod prints for the bridge, their format, and the short ones: action lines and the version report. Part of the [core mod](../README.md).
+The lines the core mod prints for the bridge, their format, and the short ones: action lines, the save line, and the version report. Part of the [core mod](../README.md).
 
 | File | Covers |
 | --- | --- |
@@ -17,6 +17,10 @@ The tuner adds the state's name in front, so the bridge receives lines such as `
 ## Action lines
 
 When a game event ends an open [watch](../actions/changes.md#watches), the UI script prints `ACTION_DONE <token>`, with the token the action's result gave. The bridge waits for the line, then reads the changed records. The game's own events, with no watch open, print nothing.
+
+## Save line
+
+After each save that worked, the UI script prints `GAME_SAVED <ID> <next ID>`, with the save's [checkpoint ID](../game.md#checkpoint-id) and the one that the next save takes.
 
 ## Version report
 

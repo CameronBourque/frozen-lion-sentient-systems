@@ -1,12 +1,13 @@
 # Game facts
 
-How the bridge reads the current turn, the player that an MCP client acts for, and a player's name, through `SentientSystems_GetGame()`. Part of the [core mod](README.md).
+How the bridge reads the current turn, the player that an MCP client acts for, a player's name, and the checkpoint ID, through `SentientSystems_GetGame()`. Part of the [core mod](README.md).
 
-`SentientSystems_GetGame()` in `Scripts/SentientSystemsCore_Game.lua` returns JSON with three facts:
+`SentientSystems_GetGame()` in `Scripts/SentientSystemsCore_Game.lua` returns JSON with these facts:
 
 - `turn`, from `Game.GetCurrentGameTurn()`.
 - `player`, the ID of the [player to act for](#player). A call with a player ID, `SentientSystems_GetGame(<playerID>)`, gives that player instead.
 - `name`, that player's [name](#name).
+- `checkpoint`, the [checkpoint ID](#checkpoint-id).
 
 The bridge reads it with `readGame(client)` in `src/game/game.ts`, through the [stash](json.md#stash), as it reads every other JSON.
 
@@ -27,6 +28,27 @@ The memory tools file each entry under the turn, the final metrics take the turn
 
 The [agent players mod](../../agents/slot-type/agent-option.md#agents) names its agents, so theirs is never empty. An agent that plays your seat in a single-player game has the leader's name, because your seat has no name there.
 
+## Checkpoint ID
+
+`checkpoint` is the ID that the game's next save takes, which names the [agents' memory](../../memory.md#checkpoint-ids) of that moment. It is left out when the core mod couldn't write one.
+
+`Scripts/SentientSystemsCore_Checkpoints.lua` makes the IDs. The game gets a new one at two times:
+
+- **As the UI script loads,** in a new game and after a load. A loaded autosave [can autosave again at once](../../../findings/lua/save-ids.md#at-a-load), and that save then has an ID of its own.
+- **When `Events.SaveComplete` reports a save that worked.** One that failed leaves the ID for the next save.
+
+An ID is a UUID of version 8, the version for a layout of one's own. It starts with the time in seconds, and the rest is random.
+
+The [gameplay script](README.md#gameplay-script) keeps the ID in the game property `SENTIENT_SYSTEMS_CHECKPOINT`, which goes into each save. When the write fails, the core mod [prints the error](lines/errors.md), and the game goes on.
+
+After each save that worked, the core mod prints the [save line](lines/README.md#save-line). `SentientSystems_GetCheckpoints()` returns JSON for a bridge that wasn't connected at the time:
+
+- `loaded`, the ID of the save that was loaded. It is left out in a new game, and for a save with none.
+- `saves`, the IDs of the saves since the load, oldest first.
+- `next`, the ID that the next save takes, the same as `checkpoint`.
+
+The list is in the UI script's Lua state, so each load starts it again.
+
 ## Decisions
 
 | Decision | Reason |
@@ -36,4 +58,7 @@ The [agent players mod](../../agents/slot-type/agent-option.md#agents) names its
 | An agent that is done is skipped, though its turn is still active | Its end turn is held until you end yours. The client would otherwise never reach the next agent |
 | An agent at its switch counts while a session waits | The round waits for its answer, and a client can answer only for the player it is given |
 | One function returns every fact | They are small, and a reader that needs one takes it from the JSON, so each new fact needs no new call |
+| An ID starts with the time | The game's random numbers [can repeat after a load](../../../findings/lua/save-ids.md#what-an-id-can-be-made-from), so random numbers alone could give two saves one ID |
+| A line for each save, and a call for the list | The line comes as the save is done. A bridge that connects later has missed the lines, and the list can grow too long for one |
+| The gameplay script reads the ID too, though a UI state can | A UI state [reads the old value](../../../findings/game-api.md#game-properties-for-checkpoint-ids) right after a write |
 | The name comes from `GetNickName()`, not `GetPlayerName()` | In a single-player game, `GetPlayerName()` [gives the leader's name](../../../findings/tuner/player-names.md#in-a-single-player-game) even for a seat with a name of its own |

@@ -6,7 +6,6 @@ local function GameOf(world, playerID)
 	local env = Game.new()
 
 	FakeGame.Install(env, world)
-	env.ExposedMembers.SentientSystems = {}
 	Game.run(env, "Scripts/SentientSystemsCore_Game.lua")
 
 	return env.SentientSystems_GetGame(playerID)
@@ -33,6 +32,10 @@ describe("SentientSystems_GetGame", function()
 
 	it("gives no player with no list while the game has no local player", function()
 		assert.equal("{\"turn\":40}", GameOf({ turn = 40, localPlayer = -1 }))
+	end)
+
+	it("gives the checkpoint ID once the game has one", function()
+		assert.equal("{\"checkpoint\":\"b\",\"turn\":40}", GameOf({ turn = 40, localPlayer = -1, checkpoint = "b" }))
 	end)
 end)
 
@@ -78,6 +81,7 @@ describe("the player to act for with a player list", function()
 		env.ExposedMembers = {
 			SentientSystems = {
 				agentPlayers = agents,
+				getCheckpoint = function() end,
 				isTurnDone = done and function(id)
 					return done[id] == true
 				end,

@@ -8,7 +8,7 @@ This file lists the game calls the bridge needs, apart from the actions, which a
 
 ## Questions
 
-1. Can a script write a game property that saves keep, for checkpoint IDs?
+None open.
 
 ## What we know now
 
@@ -58,7 +58,11 @@ See [lua/contexts.md](lua/contexts.md). The gameplay event is `GameEvents.Player
 - `Game:SetProperty(key, value)` and `Game:GetProperty(key)` appear in `DLC/CivRoyaleScenario/Scripts/CivRoyaleScenario_StartScript.lua`, lines 158 and 173. That file is a gameplay script. Confirmed in files.
 - Players have the same methods. `pPlayer:SetProperty` appears in `DLC/BlackDeathScenario/Scripts/BlackDeathScenario.lua`, line 373.
 - A player property survives a save and reload, and a UI script has `GetProperty` but no `SetProperty` on a player. See [lua/setup-screen/player-marks.md](lua/setup-screen/player-marks.md). Confirmed on Windows on 2026-12-20.
-- Unconfirmed: whether a game property survives a save and reload. [Checkpoint IDs](../roadmap/phase-4/checkpoint-ids.md) test it, with a player property as the fallback.
+- **A save keeps a game property.** A 36-character string read back in `GameCore_Tuner` and `SentientSystemsCore_UI` after a reload. It held after a load as a single-player game and as a hosted one. Confirmed on Windows on 2026-12-31.
+- **A write counts at once.** A save asked for right after the write, in the same Lua call, had the new value. So did the autosave of the turn that an end turn in the same call began. Confirmed on Windows on 2026-12-31.
+- **Only gameplay Lua writes one.** `Game.SetProperty` is `nil` in `SentientSystemsCore_UI`. A function that a gameplay state shares through `ExposedMembers` wrote it when that state called it. Confirmed on Windows on 2026-12-31.
+- **A UI state reads it late.** Right after the write, `Game:GetProperty(key)` in `SentientSystemsCore_UI` gave the old value, and a shared gameplay function gave the new one. The next tuner command read the new value in both. Confirmed on Windows on 2026-12-31.
+- **An unset property returns no value, not `nil`.** `tostring(Game:GetProperty(key))` then raises an error. Put the result in a local first. Confirmed on Windows on 2026-12-31.
 
 ### Mod metadata
 
@@ -76,6 +80,10 @@ Run each step through the tuner, and record the Lua state you ran it in.
 
 1. **List cities.** Use the [city loop](#cities) for `Game.GetLocalPlayer()`, and print `name, x, y, population` for each city. Run the loop in a gameplay state first, then in a UI state. Compare what each state sees.
 2. **List units.** Loop over `Players[id]:GetUnits():Members()` and print `id, type, x, y, moves left`. You need a unit ID for the next step.
+3. **Write a game property.** In `GameCore_Tuner`, add functions to `ExposedMembers.SentientSystems` that set and get a test key. From `SentientSystemsCore_UI`, set it to one ID and call `Network.SaveGame` in the same command.
+
+   Set a second ID and call `SentientSystems_EndTurn(0, true)` in the same command. Load the save and the new turn's autosave as in [game-mode.md](lua/setup-screen/game-mode.md#method), step 9, and read the key in both states.
+
 ## Results
 
 The bridge ran steps 1 and 2 in a single-player game, with one city and one unit.
@@ -87,5 +95,13 @@ The bridge ran steps 1 and 2 in a single-player game, with one city and one unit
 | City loop | `SentientSystemsCore_UI` | The same city, with the same values | 2026-10-23 |
 | Unit loop | `SentientSystemsCore_UI` | One unit: ID `131073`, `UNIT_GAUL_GAESATAE`, at (41, 49), 2 moves left | 2026-10-23 |
 
-Date checked: game files on 2026-10-16 and 2026-10-23. Running game on Windows: mod metadata and the active player on 2026-10-22, and cities and units on 2026-10-23.
+The game property, in the `smoke` preset's game. Each save was loaded after an exit to the main menu:
+
+| Save | Written just before it | Loaded as | Read after the load |
+| --- | --- | --- | --- |
+| A manual save, with another ID written after it | `33333333-…` | Single player | `33333333-…` |
+| The same save | `33333333-…` | Hosted | `33333333-…` |
+| The autosave of turn 2 | `22222222-…`, before turn 1's end turn | Single player | `22222222-…` |
+
+Date checked: game files on 2026-10-16 and 2026-10-23. Running game on Windows: mod metadata and the active player on 2026-10-22, cities and units on 2026-10-23, and the game property on 2026-12-31.
 

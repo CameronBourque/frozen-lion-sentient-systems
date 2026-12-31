@@ -53,6 +53,8 @@ interface Declared<Input extends ActionInput> {
 	tool: string;
 	description: string;
 	input: Input;
+	// The runners stop after it.
+	endsTurn?: true;
 	order?(input: z.infer<Input>): string;
 	refuse?(input: z.infer<Input>): string | undefined;
 }

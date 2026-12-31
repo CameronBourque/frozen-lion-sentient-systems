@@ -12,6 +12,7 @@ import { CHOICES } from "../src/choices/choices.js";
 import { CLOSED_SESSIONS } from "../src/agents/unanswered.js";
 import { GAME } from "../src/game/game.js";
 import { PAGE_REPLY, SEARCH, SECTION_REPLY, SECTIONS } from "../src/lookup/lookup.js";
+import { CHECKPOINTS } from "../src/memory/checkpoints.js";
 import { METRICS } from "../src/metrics/metrics.js";
 import { REPLAY } from "../src/metrics/replay.js";
 import { PLACEMENT } from "../src/placement/placement.js";
@@ -61,6 +62,7 @@ const SPEC_CALLS = ACTION_SPECS.flatMap(callsOf);
 
 const READS: Record<string, z.ZodType> = {
 	GetGame: GAME,
+	GetCheckpoints: CHECKPOINTS,
 	GetState: STATE,
 	GetChoices: CHOICES,
 	GetTechTree: TREE,

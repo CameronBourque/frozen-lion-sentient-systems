@@ -80,8 +80,8 @@ The `#` column sets the order, and a step's file has no number. A step is one pu
 | 50 | Wars and peace from an agent | The kinds of war, denouncements, and an event for a held request that failed | `feat: let agents choose their kind of war` | Done. See [diplomacy.md](done/diplomacy.md#wars-and-peace-from-an-agent) |
 | 51 | Game over for every agent | Game over once every agent player in the game is defeated, and nothing sent to an agent after its own defeat | `fix(core): end the run only when every agent player is defeated` | Done. See [runs.md](done/runs.md#game-over-for-every-agent) |
 | 52 | Fog of war check | Each agent's state and choices hold only what its player's own screens would show | `fix(core): hide unmet players from an agent's state` | Done. See [fog-of-war.md](done/fog-of-war.md#fog-of-war-check) |
-| 53 | [Checkpoint IDs](checkpoint-ids.md) | An ID in every save that names the agents' memory, made before each agent's end turn | `feat(core): keep a checkpoint ID in the game` | |
-| 54 | [Memory snapshots](memory-snapshots.md) | A copy of the memory for each checkpoint ID, and the right copy back after a load | `feat(core): restore agent memory from the save's checkpoint` | |
+| 53 | Checkpoint IDs | An ID of its own in every save, which names the agents' memory of that moment | `feat(core): give each save its own checkpoint ID` | Done. See [memory.md](done/memory.md#checkpoint-ids) |
+| 54 | [Memory snapshots](memory-snapshots.md) | A copy of the memory for each save, and the right copy back after a load | `feat(core): restore agent memory from the save's checkpoint` | |
 | 55 | [Checkpoint ID in metrics](checkpoint-in-metrics.md) | The checkpoint ID on each metrics line, and a report on the finished branch only | `feat(core): evaluate only the branch that finished` | |
 | 56 | [DLL build](dll-build.md) | Our DLL built in the repo and in CI, and loaded by the game with no hooks | `feat(agents): load a DLL of the mod's own` | |
 | 57 | [Diplomacy DLL](dll-diplomacy.md) | A small DLL of its own that sends an agent's denouncement at once, in every game | `feat(agents): send an agent's denouncements at once` | |
@@ -119,7 +119,7 @@ These steps depend on others:
 - The agent visibility needs only the player list, so it can run beside the steps before it.
 - Your own screen needs the agents' turn ends. So do the requests that wait for an agent, and the wars and peace come after them, because an agent answers before its own requests go out.
 - Game over for every agent needs the player list. The fog of war check needs two agents in one game and the agent visibility.
-- Checkpoint IDs need the held requests, and the gameplay script of the agent visibility. Memory snapshots follow them. The checkpoint ID in metrics needs checkpoint IDs and two agents in one game.
+- Checkpoint IDs need the autosaves, and the gameplay script of the agent visibility. Memory snapshots follow them. The checkpoint ID in metrics needs checkpoint IDs and two agents in one game.
 - The DLL steps go in order. The DLL build needs only the agent players mod, so they can run beside the steps before them, with the seats set from the tuner.
 - The local game needs the DLL switch and the saves in the lobby. The deals in a local game need it and the wars and peace from an agent. The long local rounds need every step that the hosted game's own rounds need, and the deals in a local game.
 - A second person at the keyboard needs the agents' turn ends and the turn styles, and the cover card follows it. The gate's own game has one person.

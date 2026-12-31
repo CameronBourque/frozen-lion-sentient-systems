@@ -63,7 +63,7 @@ The runner only reports the end: an `end_turn` that went through, a turn limit, 
 Every runner plays each tool call through the same steps in `src/agents/runners/shared.ts`:
 
 - `beforeStep` runs before each model call and each tool call. It waits while the run is [paused](stopping.md#pause), and ends the turn after an abort, so no step acts in a new game or a stopped run.
-- `afterCall` logs the call as `tool_call`, ends the turn after an `end_turn` or a `vote_in_congress` that goes through, since the vote ends the game turn too, counts an action against the turn limits, and waits for a [silent game](../game-load.md#silent-game) after a failed call.
+- `afterCall` logs the call as `tool_call`, ends the turn after an action whose [spec](../../core/mod/actions/README.md#specs) says it ends the turn, once it goes through, counts an action against the turn limits, and waits for a [silent game](../game-load.md#silent-game) after a failed call.
 
 They also share the steps around the model's replies. `spendCall` adds a call to the turn's and the run's spend, and ends the turn at a spending limit. `countNoToolCall` counts a reply with no tool call as a failure, which gets `NUDGE`.
 

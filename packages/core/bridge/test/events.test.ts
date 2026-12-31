@@ -72,6 +72,12 @@ describe("what readLine logs for each event", () => {
 		expect(logged("[SENTIENTSYSTEMS] GAME_EXIT 12")).toEqual(["info", "game_exit", "The player exited to the main menu on turn 12", { turn: 12 }]);
 	});
 
+	test("gives a save's checkpoint ID and the next one", () => {
+		const [saved, next] = ["6b360493-ce51-8f99-ac08-86d7a9590c5c", "6b360495-c891-8959-a557-9dcf383a6d16"];
+
+		expect(logged(`[SENTIENTSYSTEMS] GAME_SAVED ${saved} ${next}`)).toEqual(["info", "checkpoint", `The game saved with checkpoint ID ${saved}, and its next save takes ${next}`, { id: next, before: [saved] }]);
+	});
+
 	test("names the victory and the winners of a game that ended", () => {
 		expect(logged("[SENTIENTSYSTEMS] GAME_OVER 91 VICTORY_CULTURE 0")).toEqual([
 			"info",
@@ -281,6 +287,8 @@ describe("parseLine", () => {
 		{ name: "a state name with a colon", line: "[SENTIENTSYSTEMS] CORE_LOADED InGame:", reason: "CORE_LOADED needs one state name, and got \"InGame:\"" },
 		{ name: "two state names", line: "[SENTIENTSYSTEMS] CORE_LOADED InGame PlotInfo", reason: "CORE_LOADED needs one state name, and got \"InGame PlotInfo\"" },
 		{ name: "a button line with an argument", line: "[SENTIENTSYSTEMS] LOAD_READY 1", reason: "LOAD_READY takes nothing after it, and got \"1\"" },
+		{ name: "a save with one ID", line: "[SENTIENTSYSTEMS] GAME_SAVED 6b360493-ce51-8f99-ac08-86d7a9590c5c", reason: "GAME_SAVED needs the save's checkpoint ID and the next one, and got \"6b360493-ce51-8f99-ac08-86d7a9590c5c\"" },
+		{ name: "a save with nil", line: "[SENTIENTSYSTEMS] GAME_SAVED nil 6b360495-c891-8959-a557-9dcf383a6d16", reason: "GAME_SAVED needs the save's checkpoint ID and the next one, and got \"nil 6b360495-c891-8959-a557-9dcf383a6d16\"" },
 		{ name: "a game line with no turn", line: "[SENTIENTSYSTEMS] GAME_READY", reason: "GAME_READY needs one turn, and got \"\"" },
 		{ name: "a game line with nil", line: "[SENTIENTSYSTEMS] GAME_READY nil", reason: "GAME_READY needs one turn, and got \"nil\"" },
 		{ name: "a negative turn", line: "[SENTIENTSYSTEMS] GAME_READY -1", reason: "GAME_READY needs one turn, and got \"-1\"" },

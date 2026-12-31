@@ -56,5 +56,6 @@ function SentientSystems_GetGame(playerID)
 		turn = Game.GetCurrentGameTurn(),
 		player = playerID,
 		name = playerID and GetName(playerID),
+		checkpoint = ExposedMembers.SentientSystems.getCheckpoint(),
 	})
 end

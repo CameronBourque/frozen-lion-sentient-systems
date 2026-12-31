@@ -25,6 +25,7 @@ export const endTurn = action({
 	input: z.object({
 		force: z.boolean().optional().describe("End the turn anyway, skipping the blockers and the units that need orders. Use it only when a blocker has no tool."),
 	}),
+	endsTurn: true,
 	lua: "SentientSystems_EndTurn",
 	args: ({ force }) => [force ?? false],
 	result: END_TURN_RESULT,

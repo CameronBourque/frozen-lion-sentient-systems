@@ -21,6 +21,10 @@ The console prints the local time and `msg`, with `warning: ` or `error: ` in fr
   `debug` adds each tool call with its input and outcome, as a `tool_call` record, and the game's confirmation of each action, as an `action_done` record.
 - **Event table.** The events that the [evaluator](../../evaluation/skill-measure/reliability.md) reads back are `turn_ended`, `state_size`, `action`, `model_call`, `turn_forced`, `turn_stopped`, and `metrics_failed`. The bridge window's [feed](../bridge-window/page/feed/README.md) reads back `action` and the [notes](#notes).
 
+  `checkpoint` holds the [checkpoint ID](../../memory.md#checkpoint-ids) that the game's next save takes in `id`, and the ones before it on its branch in `before`, oldest first. The bridge logs one after each save, with that save's ID in `before`.
+
+  It logs one on each [connect](connect-and-load.md) too, with the IDs of the loaded save and the saves since. The [evaluation](../../../roadmap/phase-4/checkpoint-in-metrics.md) will follow these IDs back through a game's branches.
+
   `state_size` comes before the model's first call on each turn the agent plays, answer turns and turns started again included.
 
   It holds the state's bytes as the model reads it, with the [tiles as rows](../../agents/prompt.md#tile-rows), the turn message's bytes, and each section's bytes, largest first, as [state size](../../testing.md#state-size) measures them. `again` or `answer` marks a turn of those kinds, so a report can keep one record for each turn.

@@ -70,6 +70,30 @@ describe("SentientSystemsCore_Gameplay", function()
 		assert.same({ [5] = { 77, true } }, wars)
 	end)
 
+	it("keeps a checkpoint ID in a property of the game", function()
+		local properties = {}
+
+		env.Game = {
+			-- An unset property gives no value: docs/findings/game-api.md
+			GetProperty = function(_, key)
+				if properties[key] ~= nil then
+					return properties[key]
+				end
+			end,
+			SetProperty = function(_, key, value)
+				properties[key] = value
+			end,
+		}
+		Game.run(env, "Scripts/SentientSystemsCore_Gameplay.lua")
+
+		local shared = env.ExposedMembers.SentientSystems
+
+		assert.is_nil((shared.getCheckpoint()))
+		shared.setCheckpoint("a")
+		assert.equal("a", shared.getCheckpoint())
+		assert.same({ SENTIENT_SYSTEMS_CHECKPOINT = "a" }, properties)
+	end)
+
 	it("replaces the table of an earlier game, and leaves another mod's alone", function()
 		local agents = {}
 

@@ -19,10 +19,23 @@ local function DeclareWar(playerID, otherID, warType)
 	Players[playerID]:GetDiplomacy():DeclareWarOn(otherID, warType, true)
 end
 
+-- Checkpoint ID: docs/design/core/mod/game.md#checkpoint-id
+local CHECKPOINT_KEY = "SENTIENT_SYSTEMS_CHECKPOINT"
+
+local function GetCheckpoint()
+	return Game:GetProperty(CHECKPOINT_KEY)
+end
+
+local function SetCheckpoint(id)
+	Game:SetProperty(CHECKPOINT_KEY, id)
+end
+
 -- New on each load, so no list stays: docs/design/architecture/agent-players.md
 ExposedMembers.SentientSystems = {
 	declareWar = DeclareWar,
+	getCheckpoint = GetCheckpoint,
 	isAtWar = IsAtWar,
 	isRevealed = IsRevealed,
 	isVisible = IsVisible,
+	setCheckpoint = SetCheckpoint,
 }

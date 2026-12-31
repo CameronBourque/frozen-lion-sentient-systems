@@ -33,12 +33,22 @@ describe("onConnect", () => {
 		return String(warned.mock.calls[0][0]).replace(/^.*? {2}warning: /, "");
 	}
 
+	const READ_CHECKPOINTS = "SentientSystems_Stash(SentientSystems_GetCheckpoints())";
+	const NO_CHECKPOINT = "{\"saves\":[]}";
+
 	// Other Lua prints nothing.
-	function answer(lines: Record<string, string[]>): void {
-		game.onCommand = (_stateIndex, lua) => ({ output: lines[lua] ?? [] });
+	function answer(lines: Record<string, string[]>, checkpoints = NO_CHECKPOINT): void {
+		const all: Record<string, string[]> = { [READ_CHECKPOINTS]: ["1"], "SentientSystems_PrintPiece(1)": [checkpoints], ...lines };
+
+		game.onCommand = (_stateIndex, lua) => ({ output: all[lua] ?? [] });
 	}
 
-	test("calls for the version, the seat claim, and then the resync in the core mod's state, and logs both", async () => {
+	// The calls the game got, without the read of the stashed JSON.
+	function calls(): string[] {
+		return game.commands.map(({ lua }) => lua).filter((lua) => !lua.startsWith("SentientSystems_PrintPiece"));
+	}
+
+	test("calls for the version, the checkpoint IDs, the seat claim, and then the resync in the core mod's state", async () => {
 		answer({
 			"SentientSystems_GetVersion()": ["[SENTIENTSYSTEMS] CORE_VERSION 0.1.0"],
 			"SentientSystems_Resync()": ["[SENTIENTSYSTEMS] AGENT_TURN 0"],
@@ -46,11 +56,8 @@ describe("onConnect", () => {
 
 		await onConnect(client, logger, noRun);
 
-		expect(game.commands.map(({ stateIndex, lua }) => ({ stateIndex, lua }))).toEqual([
-			{ stateIndex: 130, lua: "SentientSystems_GetVersion()" },
-			{ stateIndex: 130, lua: "SentientSystems_SetSeatClaim(false)" },
-			{ stateIndex: 130, lua: "SentientSystems_Resync()" },
-		]);
+		expect(calls()).toEqual(["SentientSystems_GetVersion()", READ_CHECKPOINTS, "SentientSystems_SetSeatClaim(false)", "SentientSystems_Resync()"]);
+		expect(game.commands.every(({ stateIndex }) => stateIndex === 130)).toBe(true);
 		expect(logged.mock.calls.map(([line]) => String(line).replace(/^.*? {2}/, ""))).toEqual(["Core mod version is 0.1.0", "Player 0's turn started"]);
 		expect(warned).not.toHaveBeenCalled();
 	});
@@ -72,15 +79,40 @@ describe("onConnect", () => {
 	test("claims the seat for a run that goes on when the claim is sent", async () => {
 		let isRunOn = false;
 
-		game.onCommand = (_stateIndex, lua) => {
+		answer({});
+
+		const answered = game.onCommand;
+
+		game.onCommand = (stateIndex, lua) => {
 			isRunOn ||= lua === "SentientSystems_GetVersion()";
 
-			return {};
+			return answered(stateIndex, lua);
 		};
 
 		await onConnect(client, logger, () => isRunOn);
 
-		expect(game.commands.map(({ lua }) => lua)).toEqual(["SentientSystems_GetVersion()", "SentientSystems_SetSeatClaim(true)", "SentientSystems_Resync()"]);
+		expect(calls()).toEqual(["SentientSystems_GetVersion()", READ_CHECKPOINTS, "SentientSystems_SetSeatClaim(true)", "SentientSystems_Resync()"]);
+	});
+
+	test.each([
+		{ name: "a new game", json: { saves: [], next: "c" }, before: [] },
+		{ name: "a loaded save", json: { loaded: "a", saves: [], next: "c" }, before: ["a"] },
+		{ name: "saves that the bridge missed", json: { loaded: "a", saves: ["b1", "b2"], next: "c" }, before: ["a", "b1", "b2"] },
+	])("logs the next checkpoint ID and those before it, in $name", async ({ json, before }) => {
+		const log = vi.spyOn(logger, "log");
+
+		answer({}, JSON.stringify(json));
+		await onConnect(client, logger, noRun);
+
+		expect(log.mock.calls).toEqual([["info", "checkpoint", "The game's next save takes checkpoint ID c", { id: "c", before }]]);
+	});
+
+	test("warns when the checkpoint IDs can't be read, and still resyncs", async () => {
+		answer({}, "{}");
+		await onConnect(client, logger, noRun);
+
+		expect(warning()).toMatch(/^Couldn't read the game's checkpoint IDs: The core mod's checkpoints JSON doesn't match the schema/);
+		expect(calls().at(-1)).toBe("SentientSystems_Resync()");
 	});
 
 	test("logs only the version between turns, when the resync prints nothing", async () => {
@@ -126,9 +158,11 @@ describe("onConnect", () => {
 	});
 
 	test("warns when the resync fails after the version call works", async () => {
-		game.onCommand = (_stateIndex, lua) => lua === "SentientSystems_Resync()"
-			? { luaError: "attempt to index a nil value" }
-			: { output: ["[SENTIENTSYSTEMS] CORE_VERSION 0.1.0"] };
+		answer({ "SentientSystems_GetVersion()": ["[SENTIENTSYSTEMS] CORE_VERSION 0.1.0"] });
+
+		const answered = game.onCommand;
+
+		game.onCommand = (stateIndex, lua) => lua === "SentientSystems_Resync()" ? { luaError: "attempt to index a nil value" } : answered(stateIndex, lua);
 
 		await onConnect(client, logger, noRun);
 
