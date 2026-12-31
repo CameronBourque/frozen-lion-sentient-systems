@@ -2,15 +2,17 @@
 
 After an exit from a game to the main menu, the agent players mod's menu script can stop partway with an error.
 
-This debt blocks no phase or step. It was seen on two of three exits, and a restart of the game loads the script again.
+This debt blocks no phase or step. It was seen on four of five exits, and a restart of the game loads the script again.
 
 ## Now
 
 - `packages/agents/mod/UI/Test.lua` runs again each time the main menu loads. On 2026-12-30, after an exit from a hosted game, `Lua.log` had `Test.lua:90: function expected instead of nil`.
 - Line 90 calls `SentientSystems_ListenForStarts()`, from `SentientSystemsAgents_GameStart.lua`. So that `include` probably loaded nothing. A front-end `include` [can do that after a game](../findings/lua/front-end/mod-lua.md#what-we-know-now), with no error.
-- The script adds the menu entry before line 90, so the entry should still show. Nothing listens for the lobby's starts and loads, so they should do nothing until a restart. Neither was checked.
+- The script adds the menu entry before line 90, so the entry should still show. That was not checked.
+- Nothing listens for the lobby's starts and loads. On 2026-12-31, after the error, `SentientSystems_ListenForStarts` was nil in the `Test` state, and `LuaEvents.SentientSystemsAgents_HostGame()` opened no session, with the internet lobby available.
 - The pause menu's load finishes in the same file, so it should fail too.
-- It happened on two of three exits that day. One of the two games had no mods but ours, so another mod isn't the cause. DeDesync was on in the game whose exit worked.
+- It happened on two of three exits on 2026-12-30. One of the two games had no mods but ours, so another mod isn't the cause. DeDesync was on in the game whose exit worked.
+- It happened on both exits on 2026-12-31, one from a single-player game and one from a hosted game. Both were started from the tuner, with DeDesync off. So every exit with DeDesync off has failed.
 
 ## Proposal
 
