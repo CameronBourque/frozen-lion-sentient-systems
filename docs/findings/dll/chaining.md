@@ -36,6 +36,7 @@ Confirmed on Windows with Civ VI 1.0.12.74, DirectX 11, on 2026-12-23, except wh
 - **DeDesync shows a warning at the start of a game.** It reads the row, finds our DLL there, and says that it needs its own to apply its fixes. Its fixes were applied all the same. From mod files, and the popup was open in the game.
 - **Late switches are much faster with it.** The numbers are in [late-turn-ends.md](../tuner/turns/late-turn-ends.md#in-a-local-game).
 - **The repo's DLL loads it too.** With no hooks of ours yet, new games and loads ran beside DeDesync with DirectX 11 and 12, and DeDesync's changes were in the game's code. Confirmed, 2026-12-31.
+- **The diplomacy hooks work beside it.** Agents' denouncements [went out at once](../actions/diplomacy/denouncements.md#with-hooks-on-both-functions). Confirmed, one hosted game, 2026-12-31.
 - **DeDesync keeps the real DLL loaded.** After our DLL unloaded, the real one stayed. Our DLL removed its hooks from it and added them again in the next game.
 
 ## Method

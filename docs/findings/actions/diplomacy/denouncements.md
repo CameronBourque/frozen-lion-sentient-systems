@@ -67,10 +67,18 @@ From game files, except where a line says otherwise, 2026-12-31.
 
 ### With hooks on both functions
 
-One hook on `0x180187ED0` notes that a denouncement is being sent, and one on `0x1801659F0` answers true only then. Confirmed in two hosted games in a row, with only the mod's DLL, 2026-12-31:
+One hook on `0x180187ED0` notes that a denouncement is being sent, and one on `0x1801659F0` answers true only then. Confirmed in new games on turn 1, 2026-12-31:
 
 - **An agent denounced an AI, another agent, and you, all during your turn.** Each took under 50 ms and cost 25 grievances. No leader screen opened, and your turn stayed active.
+- **It works in a local game too.** The agents' seats were human, and `DiplomacyManager.csv` had "Sending Action" for each denouncement. `Players[id]:IsHuman()` was still false for them in the UI state, and true in `GameCore_Tuner`.
+- **It works beside DeDesync.** Our DLL loaded DeDesync's, and then added its hooks.
 - **The hook can tell Lua that it is on.** It answers true to type 7331, which the game doesn't have.
+
+### With the hooks off
+
+- **One wrong hash turns off both hooks.** The log named the function and the hash that it found, and type 7331 gave false.
+- **Beside Civ6 Performance (Full), our DLL doesn't load.** Civ6DllLoader found that mod's two plugins and ignored the row.
+- **The denounce tool then holds.** The denouncements of the AI and the other agent went out after your turn ended, each while its agent was the local player. The one of you still went out at once.
 
 ## Method
 
@@ -81,7 +89,12 @@ One hook on `0x180187ED0` notes that a denouncement is being sent, and one on `0
 5. For the game speed, host a new game with `GameConfiguration.SetGameSpeedType`, let you and an AI meet, and denounce it on turn 1. End each turn, and read the check for a formal war.
 6. For the check, find the function in the DLL through the text "Sending Action", and disassemble it with `dumpbin`. In the running game, check the bytes at both jumps, replace them with `nop`, repeat step 2, and put the bytes back.
 7. For the hooks, build the DLL with `npm run build:dll` and host a new game with two agents. Let everyone meet with `SetHasMet` in `GameCore_Tuner`, and call `SentientSystems_Denounce` in `SentientSystemsCore_UI` for each target.
-8. For the send function, find the code that registers the name `SendAction` for Lua, and follow its calls to `0x180187D30`. List every direct call and jump to `0x180187ED0`, and every direct call to `0x1801659F0`.
+
+	Do the same in a [local game](../../tuner/local-human-seats.md#method), beside DeDesync, and beside Civ6 Performance (Full), with a restart after each change to the mods.
+8. To turn the hooks off, change one hash in `src/diplomacy.cpp`, and build. The game keeps the DLL locked until it closes.
+
+	Call `SentientSystems_EndTurn` with `true` for each agent, and end your turn. Read `GetDenounceTurn` and the local player on each `GameCoreEventPublishComplete`.
+9. For the send function, find the code that registers the name `SendAction` for Lua, and follow its calls to `0x180187D30`. List every direct call and jump to `0x180187ED0`, and every direct call to `0x1801659F0`.
 
 ## Results
 
@@ -101,12 +114,15 @@ Turn 97, with you as player 0. The time is from the call to the UI state seeing 
 | 1 to AI 4 | 0 | Yes | Denounced | 70 ms |
 | 2 to agent 1 | 0 | Yes | Denounced | 70 ms |
 
-Turn 1 of two new games, with the hooks on and you as the local player:
+Turn 1 of new games, with the DLL and you as the local player. A held denouncement has the player at the seat when it went out:
 
-| From and to | First game | Second game |
-| --- | --- | --- |
-| 1 to AI 3 | 33 ms | 49 ms |
-| 2 to agent 1 | 32 ms | 49 ms |
-| 2 to you | 32 ms | 49 ms |
+| Game | Hooks | 1 to AI 3 | 2 to agent 1 | 2 to you |
+| --- | --- | --- | --- | --- |
+| Hosted | On | 33 ms | 32 ms | 32 ms |
+| Hosted, right after the first | On | 49 ms | 49 ms | 49 ms |
+| Local | On | 33 ms | 33 ms | 32 ms |
+| Hosted, beside DeDesync | On | 33 ms | 32 ms | 32 ms |
+| Hosted, with one wrong hash | Off | Held, 1 | Held, 2 | 33 ms |
+| Hosted, beside Civ6 Performance (Full) | Off | Held, 1 | Held, 2 | 33 ms |
 
 Date checked: running game on 2026-12-30, and the send function in the game files and the hooks in a running game on 2026-12-31.

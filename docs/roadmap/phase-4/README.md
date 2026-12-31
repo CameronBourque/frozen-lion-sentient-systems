@@ -86,7 +86,7 @@ The `#` column sets the order, and a step's file has no number. A step is one pu
 | 56 | Log cleanup | The logs of play that no save or win kept, deleted when a new game starts | `feat(core): delete the logs of unsaved play` | Done. See [memory.md](done/memory.md#log-cleanup) |
 | 57 | DLL build | Our DLL built in the repo, on Windows, macOS, and Linux, and in CI | `feat(agents): build a DLL of the mod's own` | Done. See [dll.md](done/dll.md#dll-build) |
 | 58 | DLL load | Our DLL loaded by the game with no hooks, alone and beside another mod's DLL | `feat(agents): load a DLL of the mod's own` | Done. See [dll.md](done/dll.md#dll-load) |
-| 59 | [Diplomacy DLL](dll-diplomacy.md) | Hooks in the DLL that always loads, which send an agent's denouncement at once in every game | `feat: send an agent's denouncements at once` | |
+| 59 | Diplomacy DLL | Hooks in the DLL that always loads, which send an agent's denouncement at once in every game | `feat: send an agent's denouncements at once` | Done. See [dll.md](done/dll.md#diplomacy-dll) |
 | 60 | [AI requests in the DLL](dll-ai-requests.md) | A second, optional DLL for local games, whose hooks turn an AI's request to an agent into a notification, and keep each one | `feat(agents): let a local round go on after an AI's request` | |
 | 61 | [Deals in the DLL](dll-deals.md) | Hooks that deliver deals between human seats, and a test of peace offers | `feat(agents): deliver deals between human seats in a local game` | |
 | 62 | [DLL switch](dll-status.md) | The local game hooks on only in a local game with agents, their status, and both DLLs in one game | `feat(agents): turn the local game hooks on only for local games` | |

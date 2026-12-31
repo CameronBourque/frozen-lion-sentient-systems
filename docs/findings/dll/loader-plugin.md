@@ -27,9 +27,10 @@ Confirmed on Windows with Civ VI 1.0.12.74, DirectX 11, on 2026-12-23, except wh
 
 ### A plugin shuts out the row
 
-From the loader's source, version 1.5.5, 2026-12-31. No test has run it beside a mod in the row.
+From the loader's source, version 1.5.5, except where a line says otherwise, 2026-12-31. No test has run a plugin beside DeDesync.
 
 - **One gameplay plugin is enough.** Before the game loads its DLL, the loader looks for plugins in the mods that are on. If it finds one with a file version, it loads the game's own DLL in place of the row's.
+- **It ignored our row in a running game.** With the two gameplay plugins of Civ6 Performance (Full) on, its log says "2 GameCore plugin candidate(s), taking over", and our DLL never loaded. Confirmed, 2026-12-31.
 - **A plugin can't give the row back.** The loader runs `OnLoad` only after that, so a 0 from it leaves the game with neither DLL.
 - **So a plugin of ours would shut out DeDesync.** The loader stays in the game's folder after its mod is off. With no other plugin on, DeDesync [works beside our DLL](chaining.md#beside-dedesync) through the row, and our plugin would end that.
 - **With no plugin on, the loader steps aside.** Its log says "no GameCore plugin candidate, passthrough", and our DLL loaded and added its hooks. Confirmed in a running game, 2026-12-31.
