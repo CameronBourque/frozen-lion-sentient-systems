@@ -11,3 +11,4 @@ packages/core/bridge/test/lua-fixtures/
 packages/core/app/src-tauri/target/
 packages/core/app/src-tauri/gen/
 packages/core/app/src-tauri/binaries/
+packages/agents/mod/Binaries/

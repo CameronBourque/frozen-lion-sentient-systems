@@ -15,8 +15,8 @@ What `npm run lint` checks, and the scripts it runs. Part of the [code rules](RE
   ESLint reads only JavaScript and TypeScript, so lint runs a comment script for each comment syntax, named for it rather than for a language. Each entry file lists its file patterns, so a new language with the same syntax only adds a pattern:
 
   - `scripts/dash-comments/` reads `--` comments, in Lua and SQL. The CI `lint` job has no Lua tool.
-  - `scripts/hash-comments/` reads `#` comments, in YAML. It runs only the block and doc path rules below.
-  - `scripts/slash-comments/` reads `//` and `/* */` comments, in Rust and CSS. It reads a `/* */` comment only when nothing follows it on its last line.
+  - `scripts/hash-comments/` reads `#` comments, in YAML and CMake files. It runs only the block and doc path rules below.
+  - `scripts/slash-comments/` reads `//` and `/* */` comments, in Rust, CSS, C++, and `.S` assembly. It reads a `/* */` comment only when nothing follows it on its last line.
 
   A comment line over 80 columns fails, counting a tab as 4 and a character as 1, the same as ESLint's `max-len`.
 - It also runs `scripts/lua-patterns/`, which fails on a class such as `%a` in a pattern in the mods' Lua, outside their tests. It reads a string as a pattern when its line calls `find`, `match`, `gmatch`, or `gsub`, or sets a name with `pattern` in it.

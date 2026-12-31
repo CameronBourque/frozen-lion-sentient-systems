@@ -10,6 +10,10 @@ The personality and sweat level files live in the bridge, in `packages/core/brid
 
 The Lua tests are in `mod/Test/`. From the repo root, run `npm run test:lua`, which runs the core mod's tests too. See [testing.md](../../docs/rules/testing.md#tests-and-coverage).
 
+## Build the DLL
+
+From the repo root, run `npm run build:dll`, on Windows, macOS, or Linux. It builds the DLL in `dll/` into `mod/Binaries/Win64/`, which git ignores. On Windows it runs the tests too. What it needs is in [cpp.md](../../docs/rules/code/cpp.md), and what the DLL is for is in [dll.md](../../docs/design/agents/dll.md).
+
 ## Install for testing
 
 Follow the [core mod's steps](../core/mod/README.md#install-for-testing). `npm run link-mod` links both mods. In **Additional Content**, turn on **Sentient Systems Agents** as well as **Sentient Systems Core**.

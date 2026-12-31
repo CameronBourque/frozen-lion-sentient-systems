@@ -7,4 +7,4 @@ import { checkComments } from "./check.mjs";
 
 const root = path.resolve(import.meta.dirname, "../../..");
 
-report(checkComments(readRepoFiles(["*.rs", "*.css"]), repoDocs(root)));
+report(checkComments(readRepoFiles(["*.rs", "*.css", "*.cpp", "*.h", "*.S"]), repoDocs(root)));

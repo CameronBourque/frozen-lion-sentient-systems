@@ -1,6 +1,6 @@
 # Phase 4: DLL steps
 
-The done steps of [phase 4](../README.md) that test a DLL of our own, for what Lua can't fix.
+The done steps of [phase 4](../README.md) that test and build a DLL of our own, for what Lua can't fix.
 
 ## DLL loader test
 
@@ -54,3 +54,24 @@ Where the results live:
 - Our hooks as a plugin are in [findings/dll/loader-plugin.md](../../../findings/dll/loader-plugin.md).
 - How the core mod sees our hooks is in [findings/dll/status.md](../../../findings/dll/status.md).
 - Each mod, and hooks on the same functions, are in [findings/dll/other-mods.md](../../../findings/dll/other-mods.md).
+
+## DLL build
+
+Pull request: feat(agents): build a DLL of the mod's own.
+
+`npm run build:dll` builds a DLL that passes every call on to the game's own. It hooks nothing, and the game doesn't load it yet.
+
+The checks ran on Windows on 2026-12-31.
+
+- **A missing DLL.** In a running game, SQL that names a missing DLL stopped each game that uses the mod. With the SQL missing too, the game played on its own DLL. So the build is to write the SQL together with the DLL, in the [DLL load](../dll-load.md).
+- **The exports.** All 157 have the names and ordinals of the installed game's DLL.
+- **The tests.** They passed for the builds of MSVC and of MinGW-w64, beside a small DLL that stands in for the game's. Three deliberate mistakes, tried with MSVC, each failed the test meant for them.
+- **CI.** The `dll` job builds on Windows, macOS, and Linux, and runs the tests on Windows for both compilers. It first runs on this step's pull request.
+- **Not tested.** This DLL in the game, which is the next step, and a build on a macOS or Linux machine other than CI's.
+
+Where the results live:
+
+- What the DLL does, how it is built, and why are in [design/agents/dll.md](../../../design/agents/dll.md#code).
+- The missing DLL is in [findings/dll/loading.md](../../../findings/dll/loading.md#when-the-dll-cant-work).
+- What each system needs, and the rules for the code, are in [rules/code/cpp.md](../../../rules/code/cpp.md). The tests are in [rules/testing.md](../../../rules/testing.md#tests-and-coverage).
+- What macOS and Linux players need first is in [tech-debt/macos-linux-releases.md](../../../tech-debt/macos-linux-releases.md).

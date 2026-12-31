@@ -7,4 +7,4 @@ import { checkComments } from "./check.mjs";
 
 const root = path.resolve(import.meta.dirname, "../../..");
 
-report(checkComments(readRepoFiles(["*.yml", "*.yaml"]), repoDocs(root)));
+report(checkComments(readRepoFiles(["*.yml", "*.yaml", "*CMakeLists.txt", "*.cmake"]), repoDocs(root)));

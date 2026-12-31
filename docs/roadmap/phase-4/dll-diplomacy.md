@@ -8,8 +8,8 @@ Keep it apart from [the local game's DLL](../../design/agents/dll.md), with its 
 
 ## Tasks
 
-1. **The build.** Build the DLL beside the local game's, with the checks and CI of the [DLL build](dll-build.md). Commit: `feat(agents): build a diplomacy DLL`.
-2. **The hook.** Let the send function pass its check for an agent's action that Lua sends on your PC. Compare the function's bytes with the game's file first, and hook nothing when they differ. Commit: `feat(agents): send an agent's denouncement at once`.
+1. **The build.** Build the DLL beside the local game's, as a second target in `packages/agents/dll/CMakeLists.txt` with the same shared code, tests, and CI job. Add MinHook's source at a pinned version, and ship its license in the mod's folder. Commit: `feat(agents): build a diplomacy DLL`.
+2. **The hook.** Let the send function pass its check for an agent's action that Lua sends on your PC. Compare a hash of the function's bytes in the game's file first, and hook nothing when it differs. Commit: `feat(agents): send an agent's denouncement at once`.
 3. **The status.** Let Lua read whether the hook is on, apart from [the local game's status](../../findings/dll/status.md). When it's off, such as after a game update, the tool holds the denouncement as before. Commit: `feat(agents): hold a denouncement when the diplomacy DLL is off`.
 4. **Both DLLs in one game.** The `GameCores` row names one DLL, and both load in every game. Test them together in a hosted game and a local one, as [chaining.md](../../findings/dll/chaining.md) does with another mod's DLL, and as [plugins](../../findings/dll/loader-plugin.md) of Civ6DllLoader. Commit: `docs: test both DLLs in one game`.
 
