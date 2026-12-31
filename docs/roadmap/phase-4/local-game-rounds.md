@@ -6,7 +6,7 @@ No real agent has played simultaneous turns in a local game. See the [risk](../.
 
 ## Tasks
 
-1. **Rounds.** Play 15 late rounds with simultaneous turns, through a World Congress. Then play 5 beside DeDesync, and 5 beside Civ6 Performance (Full). Commit: `docs: play long local rounds beside two agents`.
+1. **Rounds.** Play 15 late rounds with simultaneous turns, through a World Congress. Then play 5 beside DeDesync. Commit: `docs: play long local rounds beside two agents`.
 
 ## Done when
 
@@ -14,6 +14,6 @@ No round stops, crashes, or loses a seat, and each agent plays each turn once.
 
 ## Record
 
-- [findings/tuner/turns/turn-style-data.md](../../findings/tuner/turns/turn-style-data.md#questions): the World Congress, and the two mods.
+- [findings/tuner/turns/turn-style-data.md](../../findings/tuner/turns/turn-style-data.md#questions): the World Congress, and DeDesync.
 - [findings/tuner/local-screen.md](../../findings/tuner/local-screen.md): what your screen shows.
 - [risks/games.md](../../risks/games.md): the local game's risk.

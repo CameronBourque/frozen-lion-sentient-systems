@@ -40,7 +40,7 @@ Where the results live:
 
 - The boundary, the player list, and held requests are in [design/architecture/README.md](../../../design/architecture/README.md#core-boundary).
 - The **Agent** option and the lobby are in [design/agents/slot-type/agent-option.md](../../../design/agents/slot-type/agent-option.md).
-- The checkpoints are in [design/memory.md](../../../design/memory.md#checkpoint-ids), and the DLL is in [design/agents/dll.md](../../../design/agents/dll.md).
+- The checkpoints are in [design/memory.md](../../../design/memory.md#checkpoint-ids), and the DLL is in [design/agents/dll/](../../../design/agents/dll/README.md).
 - The steps are in the [step table](../README.md#steps), and the release is in [design/versioning.md](../../../design/versioning.md#bump-rules).
 
 ## Turn styles

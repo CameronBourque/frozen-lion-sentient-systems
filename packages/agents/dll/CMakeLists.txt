@@ -1,4 +1,4 @@
-# The mod's DLL and its tests: docs/design/agents/dll.md
+# The mod's DLLs and their tests: docs/design/agents/dll/README.md
 cmake_minimum_required(VERSION 3.28)
 
 # Each game loads what the build wrote last, so there is only one kind.
@@ -10,7 +10,7 @@ if(NOT CMAKE_HOST_WIN32 AND NOT CMAKE_TOOLCHAIN_FILE)
 	set(CMAKE_TOOLCHAIN_FILE "${CMAKE_CURRENT_SOURCE_DIR}/mingw.cmake")
 endif()
 
-project(SentientSystemsDll LANGUAGES CXX)
+project(SentientSystemsDll LANGUAGES C CXX)
 
 if(NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
 	message(FATAL_ERROR "The game is 64-bit, so its DLL has to be too.")
@@ -20,7 +20,7 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
-# The C++ runtime goes in the DLL: docs/design/agents/dll.md#code
+# The C++ runtime goes in the DLL: docs/design/agents/dll/build.md
 set(CMAKE_MSVC_RUNTIME_LIBRARY MultiThreaded)
 
 if(MSVC)
@@ -69,20 +69,42 @@ file(GENERATE OUTPUT "${generated}/stubs.def" CONTENT "EXPORTS\n${stub_exports}"
 file(GENERATE OUTPUT "${generated}/stand-in.def" CONTENT "EXPORTS\n${stand_in_exports}\tGetLastCall\n")
 set_source_files_properties("${generated}/stubs.def" "${generated}/stand-in.def" PROPERTIES GENERATED TRUE)
 
-add_library(local_game SHARED
-	src/game-files.cpp
-	src/log.cpp
-	src/next-dll.cpp
-	src/pass-through.cpp
-	src/sqlite.cpp
-	"${stubs}"
-	"${generated}/stubs.def"
+# Another project's code, with its own warnings: docs/rules/code/cpp.md
+add_library(minhook STATIC
+	minhook/src/buffer.c
+	minhook/src/hde/hde64.c
+	minhook/src/hook.c
+	minhook/src/trampoline.c
 )
-target_include_directories(local_game PRIVATE "${generated}")
-target_compile_definitions(local_game PRIVATE EXPORT_COUNT=${export_count})
-set_target_properties(local_game PROPERTIES
+target_include_directories(minhook SYSTEM PUBLIC minhook/include)
+
+# A DLL that the game can load in place of its own, with the hooks it adds.
+function(add_game_dll name hooks)
+	add_library(${name} SHARED
+		${hooks}
+		src/game-files.cpp
+		src/hooks.cpp
+		src/log.cpp
+		src/next-dll.cpp
+		src/pass-through.cpp
+		src/sqlite.cpp
+		"${stubs}"
+		"${generated}/stubs.def"
+	)
+	target_include_directories(${name} PRIVATE "${generated}")
+	target_link_libraries(${name} PRIVATE minhook)
+	target_compile_definitions(${name} PRIVATE EXPORT_COUNT=${export_count})
+endfunction()
+
+add_game_dll(diplomacy src/diplomacy.cpp)
+set_target_properties(diplomacy PROPERTIES
 	OUTPUT_NAME GameCore_XP2_SentientSystems_FinalRelease
 	RUNTIME_OUTPUT_DIRECTORY "$<1:${CMAKE_SOURCE_DIR}/../mod/Binaries/Win64>"
+)
+# MinHook's license has to go with each DLL that holds its code.
+add_custom_command(TARGET diplomacy POST_BUILD
+	COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${CMAKE_SOURCE_DIR}/minhook/LICENSE.txt" "$<TARGET_FILE_DIR:diplomacy>/MinHook-LICENSE.txt"
+	VERBATIM
 )
 
 enable_testing()
@@ -101,16 +123,22 @@ set_target_properties(stand_in PROPERTIES
 # Another mod's DLL has one export of its own and forwards one to the game's.
 add_library(other_mod SHARED test/other-mod.cpp test/other-mod.def)
 
+add_game_dll(hooked test/hooked-functions.cpp)
+
 function(add_dll_test name folder)
 	add_executable(${name} test/${name}.test.cpp)
 	target_include_directories(${name} PRIVATE "${generated}")
 	set_target_properties(${name} PROPERTIES RUNTIME_OUTPUT_DIRECTORY "$<1:${folder}/Base/Binaries/Win64Steam>")
-	add_dependencies(${name} local_game stand_in)
-	add_test(NAME ${name} COMMAND ${name} "$<TARGET_FILE:local_game>" "${folder}" ${ARGN})
+	add_dependencies(${name} diplomacy stand_in)
+	add_test(NAME ${name} COMMAND ${name} "$<TARGET_FILE:diplomacy>" "${folder}" ${ARGN})
 	set_tests_properties(${name} PROPERTIES TIMEOUT 30)
 endfunction()
 
 add_dll_test(pass-through "${game}")
 add_dll_test(missing-game-dll "${empty_game}")
+add_dll_test(diplomacy-hooks "${game}")
+target_sources(diplomacy-hooks PRIVATE src/diplomacy.cpp)
+add_dll_test(hooks "${game}" "$<TARGET_FILE:hooked>")
+add_dependencies(hooks hooked)
 add_dll_test(next-dll "${game}" "$<TARGET_FILE:other_mod>" "${CMAKE_SOURCE_DIR}/SentientSystemsAgents_GameCore.sql")
 add_dependencies(next-dll other_mod)

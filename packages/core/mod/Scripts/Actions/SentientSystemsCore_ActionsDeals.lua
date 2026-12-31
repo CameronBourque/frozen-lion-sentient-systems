@@ -273,7 +273,13 @@ local function GetDenounceFailure(playerID, otherPlayerID)
 	return SentientSystems_GetDenounceRefusal(playerID, otherPlayerID)
 end
 
--- The game sends it only from or to the local player.
+-- Or else the game drops it: docs/design/core/mod/actions/denounce.md
+local function CanDenounceNow(otherPlayerID)
+	local canDenounceAnyone = ExposedMembers.SentientSystems.canDenounceAnyone
+
+	return otherPlayerID == Game.GetLocalPlayer() or canDenounceAnyone ~= nil and canDenounceAnyone()
+end
+
 local function Denounce(playerID, otherPlayerID)
 	SentientSystems_GetPlayer(playerID)
 	SentientSystems_GetPlayer(otherPlayerID)
@@ -284,7 +290,7 @@ local function Denounce(playerID, otherPlayerID)
 		return failure
 	end
 
-	if otherPlayerID ~= Game.GetLocalPlayer() and SentientSystems_HoldRequest("Denounce", playerID, otherPlayerID) then
+	if not CanDenounceNow(otherPlayerID) and SentientSystems_HoldRequest("Denounce", playerID, otherPlayerID) then
 		return nil, { held = true }
 	end
 

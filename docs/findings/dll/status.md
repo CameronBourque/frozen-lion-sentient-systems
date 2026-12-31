@@ -7,7 +7,7 @@ How the core mod can tell from Lua that our DLL works, that it hooked nothing, o
 ## Questions
 
 1. How can the core mod tell that another mod added a hook after ours? Our hooks still count as on, and [such a hook can stop the round](other-mods.md#hooks-on-the-same-functions).
-2. How can the core mod tell that Civ6DllLoader refused our plugin, when the `DllLoader` table is there with no plugin on?
+2. How can the core mod tell that Civ6DllLoader ignored our row, when the `DllLoader` table is there with no plugin on?
 
 ## What we know now
 

@@ -16,10 +16,10 @@ Hotseat holds no agents, because the game [closes the tuner](../../../findings/t
 
 **Local** is the lobby's only choice for now. The mod starts one of two kinds of game for it:
 
-1. **A hosted game,** when the 2K account is connected. It is private, and it needs no DLL.
-2. **A local game with our DLL,** when the hosted game can't start. It is a single-player game whose [seats the agent players mod makes human](../../../findings/tuner/local-human-seats.md). It needs no connection to 2K, but the agents' models still need one to their provider.
+1. **A hosted game,** when the 2K account is connected. It is private, and it needs no DLL of ours.
+2. **A local game with [our DLL for it](../dll/hooks.md#local-game-dll),** when the hosted game can't start. It is a single-player game whose [seats the agent players mod makes human](../../../findings/tuner/local-human-seats.md). It needs no connection to 2K, but the agents' models still need one to their provider.
 
-Without the DLL, an AI's request to an agent [stops a local game's round](../../../findings/tuner/turns/turn-style-data.md#what-still-needs-the-dll). So when neither kind can run, a message [says what is missing](../dll.md#when-the-hooks-arent-on), in the lobby where it can and otherwise as the game opens.
+Without that DLL, an AI's request to an agent [stops a local game's round](../../../findings/tuner/turns/turn-style-data.md#what-still-needs-the-dll). So when neither kind can run, a message [says what is missing](../dll/hooks.md#when-the-hooks-arent-on), in the lobby where it can and otherwise as the game opens.
 
 A hosted game that is running [goes on when the network drops](../../../findings/tuner/offline-hosting.md#what-we-know-now). A save loads as either kind, so you can go on with a hosted game while 2K is out of reach.
 
@@ -31,7 +31,7 @@ Both kinds share the lobby, the agents' marks, the orders, the turn ends, the tu
 | --- | --- | --- |
 | Start and load | `INTERNET` defaults and `SERVER_TYPE_STEAM` | Single-player defaults and `SERVER_TYPE_NONE` |
 | Human seats | Set before the host | Set by the agent players mod after each load |
-| Deals, wars, and AI requests | The game delivers them | Our DLL and the agent players mod [deliver them](../deals-and-wars.md#in-a-local-game) |
+| Deals, wars, and AI requests | The game delivers them | The local game DLL and the agent players mod [deliver them](../deals-and-wars.md#in-a-local-game) |
 
 ## Starts and loads
 
@@ -100,7 +100,7 @@ In an online game, each computer has one person, so a seat can't go to a second 
 | Decision | Reason |
 | --- | --- |
 | One agent against the native AI runs in single player, with the agent in the human slot | The tuner stays open in single player |
-| **Local** starts a hosted game first, and a local game with our DLL as the backup | A hosted game needs no DLL, which a game update or [another DLL mod](../../../findings/dll/other-mods.md) can break. The backup keeps the mod playable with no 2K account |
+| **Local** starts a hosted game first, and a local game with a DLL of ours as the backup | A hosted game needs no DLL of ours, which a game update or [another DLL mod](../../../findings/dll/other-mods.md) can break. The backup keeps the mod playable with no 2K account |
 | The mod's data sets the turn style, not the game's own setting | The game's setting does nothing in a local game, and a load of a hosted game loses it |
 | The turn style is a row in the setup database, not a dropdown that the lobby builds | The game's setup scripts draw it, set its default, and move it to an allowed style, as they do for every other setting |
 | No game mode supports that row | With one, the game's own screens would write its default into ordinary games and change their turns |

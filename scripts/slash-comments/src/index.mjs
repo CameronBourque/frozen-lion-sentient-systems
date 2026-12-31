@@ -6,5 +6,7 @@ import { readRepoFiles, report } from "../../repo-files/src/repo-files.mjs";
 import { checkComments } from "./check.mjs";
 
 const root = path.resolve(import.meta.dirname, "../../..");
+// Another project's code keeps its own comments.
+const keep = (p) => !p.startsWith("packages/agents/dll/minhook/");
 
-report(checkComments(readRepoFiles(["*.rs", "*.css", "*.cpp", "*.h", "*.S"]), repoDocs(root)));
+report(checkComments(readRepoFiles(["*.rs", "*.css", "*.cpp", "*.h", "*.S"], { keep }), repoDocs(root)));

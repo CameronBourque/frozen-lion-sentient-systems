@@ -26,7 +26,7 @@ Only one mod's DLL can be in the row, so two of these mods exclude each other, u
 
 ### Civ6DllLoader
 
-From [its source](https://github.com/sociometry/Civ6DllLoader/tree/f93ce3431e45ff1ebf46c48b0b9d08500c642c41), version 1.5.5, commit `f93ce34`. Our hooks run under it as [a plugin](loader-plugin.md).
+From [its source](https://github.com/sociometry/Civ6DllLoader/tree/f93ce3431e45ff1ebf46c48b0b9d08500c642c41), version 1.5.5, commit `f93ce34`. Our hooks can run under it as [a plugin](loader-plugin.md).
 
 - **It installs itself in the game's folder.** It is a `winmm.dll` beside the game's `.exe`, which the game loads at startup.
 - **It ignores the row when a gameplay plugin is on.** It then loads the game's own DLL, and any DLL that the row names isn't loaded.

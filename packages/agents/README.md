@@ -16,7 +16,7 @@ From the repo root, run `npm run build:dll`, on Windows, macOS, or Linux. It bui
 
 On Windows it runs the tests too, and then adds the SQL that makes the game load the DLL. Without that build, the mod plays on the game's own DLL.
 
-Close the game before you build. What the build needs is in [cpp.md](../../docs/rules/code/cpp.md), and what the DLL is for is in [dll.md](../../docs/design/agents/dll.md).
+Close the game before you build. What the build needs is in [cpp.md](../../docs/rules/code/cpp.md), and what the DLL is for is in [dll/](../../docs/design/agents/dll/README.md).
 
 ## Install for testing
 

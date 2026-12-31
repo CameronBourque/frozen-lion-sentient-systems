@@ -20,9 +20,9 @@ A war begins as soon as the agent declares it, which can be during your turn. It
 
 ### Denouncements
 
-An agent's denouncement of you goes out at once, also during your turn, and no leader screen opens. One of an AI or another agent [waits for that agent's switch](../core/mod/actions/denounce.md#when-it-goes-out).
+An agent's denouncement goes out at once, also during your turn, and no leader screen opens. When [the diplomacy DLL](dll/hooks.md#diplomacy-dll) can't add its hooks, one of an AI or another agent [waits for that agent's switch](../core/mod/actions/denounce.md#when-it-goes-out).
 
-The game doesn't tell you about it, so `UI/SentientSystemsAgents_Notices.lua` in the agent players mod sends you a notification that names the agent, in the game's own words. It goes only to players whom the lobby marked as people.
+The game doesn't tell you when an agent denounces you, so `UI/SentientSystemsAgents_Notices.lua` in the agent players mod sends you a notification that names the agent, in the game's own words. It goes only to players whom the lobby marked as people.
 
 ### Names
 
@@ -30,7 +30,7 @@ In a hosted game, the notifications name the agent, because the agent players mo
 
 ### In a local game
 
-A local game makes no notification for an agent's offer, and an AI's deal to an agent stops its round for good. Hooks in [our DLL](../../findings/dll/README.md) fix both, so a local game needs the DLL.
+A local game makes no notification for an agent's offer, and an AI's deal to an agent stops its round for good. Hooks in [the local game DLL](dll/hooks.md#local-game-dll) fix both, so a local game needs that DLL.
 
 - **Deals go out as in a hosted game.** The game sends the notification, with the agent's leader in its text, and saves the deal with the game.
 - **The deal screen has to treat an agent as a human player.** Without that change to the screen, you can't refuse a deal or accept a gift. See [local-game-notices.md](../../findings/actions/diplomacy/local-game-notices.md#the-leader-screen).
@@ -59,7 +59,7 @@ If you send an agent a deal while one of its own waits for you, yours hides it. 
 
 ## What an AI sends an agent
 
-An AI's request to an agent waits as a notification in the agent's list, because the agent can read it only as the local player. In a local game, the DLL makes the game send that notification.
+An AI's request to an agent waits as a notification in the agent's list, because the agent can read it only as the local player. In a local game, the local game DLL makes the game send that notification.
 
 - **The game's list is the queue.** The game saves it, so requests survive a reload. In the DLL, one hook keeps requests of different types from the same AI, and another holds a request that the game refuses until it can go out. See [keeping.md](../../findings/dll/ai-requests/keeping.md).
 - **The agent answers at its switch.** The agent players mod [opens the waiting requests](turn-loop/turn-ends.md#waiting-requests) one at a time while a run or an MCP client plays the agents, and the agent answers each through its tools.
@@ -74,7 +74,7 @@ A newer request of the same type from the same AI still replaces the older one.
 | --- | --- |
 | An agent's deals and peace offers wait until you end your turn | Each needs a switch to the agent, which [deselects your unit and interrupts you](../../findings/tuner/your-screen-switch.md#a-switch-during-your-turn) late in a game |
 | Offers reach you as the game's own notifications | They show up with the rest at the start of your turn, and you open them when you want |
-| In a local game, a hook makes the game deliver deals, in place of notices from the agent players mod | An AI's deal already makes the DLL necessary there. With the hook, that mod needn't store offers, send them again, or open the leader screen, and both kinds of game work the same way |
+| In a local game, a hook makes the game deliver deals, in place of notices from the agent players mod | An AI's deal already makes the local game DLL necessary there. With the hook, that mod needn't store offers, send them again, or open the leader screen, and both kinds of game work the same way |
 | The agent players mod's notice of a war is a `DIPLOMACY_SESSION` notification | It has the diplomacy icon that a hosted game shows. A `USER_DEFINED_` type has an exclamation mark |
 | The notice of a denouncement is a `NOTIFICATION_DIPLO_FRIENDSHIP_EXPIRED` notification | You can dismiss it, and it [lasts into your next turn](../../findings/actions/diplomacy/denouncement-notices.md), so you also see one that came after you ended yours. A `DIPLOMACY_SESSION` one does neither |
 | An agent answers the deals that wait for it before its own go out | A newer deal between the same two players hides the older one |

@@ -1,11 +1,14 @@
-// Passes every export to the game's DLL: docs/design/agents/dll.md#code
+// Passes on every export: docs/design/agents/dll/loading.md#the-way-in
 #include <windows.h>
 
 #include <filesystem>
 #include <string>
+#include <string_view>
 #include <system_error>
 
+#include "diplomacy.h"
 #include "game-files.h"
+#include "hooks.h"
 #include "log.h"
 #include "next-dll.h"
 
@@ -15,8 +18,11 @@ static constexpr const char* EXPORT_NAMES[EXPORT_COUNT] = {
 #include "export-names.inc"
 };
 
+static constexpr std::string_view CREATE_CONTEXT = "DllCreateGameContext";
+
 static HMODULE g_gameDll;
 static HMODULE g_nextDll;
+static void* (*g_createContext)();
 static INIT_ONCE g_once = INIT_ONCE_STATIC_INIT;
 
 static void* MissingExport() {
@@ -27,6 +33,14 @@ static void* MissingExport() {
 
 static void* FindExport(HMODULE dll, const char* name) {
 	return dll ? reinterpret_cast<void*>(GetProcAddress(dll, name)) : nullptr;
+}
+
+// Another mod can add its hooks in this call, and ours go in after them.
+static void* CreateContextAndHook() {
+	void* context = g_createContext();
+	[[maybe_unused]] static const bool hooked = AddHooks(g_gameDll, DiplomacyFunctions());
+
+	return context;
 }
 
 static BOOL CALLBACK LoadGameDll(PINIT_ONCE, void*, void**) {
@@ -58,6 +72,11 @@ static BOOL CALLBACK LoadGameDll(PINIT_ONCE, void*, void**) {
 		if (!target) {
 			++missing;
 			target = reinterpret_cast<void*>(&MissingExport);
+		}
+
+		if (EXPORT_NAMES[i] == CREATE_CONTEXT) {
+			g_createContext = reinterpret_cast<void* (*)()>(target);
+			target = reinterpret_cast<void*>(&CreateContextAndHook);
 		}
 
 		g_targets[i] = target;
@@ -93,6 +112,8 @@ BOOL APIENTRY DllMain(HMODULE, DWORD reason, void* processIsEnding) {
 
 	// Each game needs a fresh copy: docs/findings/dll/loading.md
 	if (reason == DLL_PROCESS_DETACH && !processIsEnding) {
+		RemoveHooks();
+
 		if (g_nextDll) FreeLibrary(g_nextDll);
 		if (g_gameDll) FreeLibrary(g_gameDll);
 	}

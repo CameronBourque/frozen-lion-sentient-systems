@@ -71,7 +71,7 @@ The checks ran on Windows on 2026-12-31.
 
 Where the results live:
 
-- What the DLL does, how it is built, and why are in [design/agents/dll.md](../../../design/agents/dll.md#code).
+- What the DLL does, how it is built, and why are in [design/agents/dll/build.md](../../../design/agents/dll/build.md).
 - The missing DLL is in [findings/dll/loading.md](../../../findings/dll/loading.md#when-the-dll-cant-work).
 - What each system needs, and the rules for the code, are in [rules/code/cpp.md](../../../rules/code/cpp.md). The tests are in [rules/testing.md](../../../rules/testing.md#tests-and-coverage).
 - What macOS and Linux players need first is in [tech-debt/macos-linux-releases.md](../../../tech-debt/macos-linux-releases.md).
@@ -92,5 +92,25 @@ The checks ran in a running game on Windows on 2026-12-31, on DirectX 11 and 12.
 
 Where the results live:
 
-- How the game loads the DLL, and why, is in [design/agents/dll.md](../../../design/agents/dll.md#two-ways-in).
+- How the game loads the DLL, and why, is in [design/agents/dll/loading.md](../../../design/agents/dll/loading.md#the-way-in).
 - The starts and DeDesync are in [findings/dll/chaining.md](../../../findings/dll/chaining.md#results). Our DLL alone is in [loading.md](../../../findings/dll/loading.md#results).
+
+## Diplomacy DLL
+
+Pull request: feat: send an agent's denouncements at once.
+
+An agent denounces any player during your turn, with no switch, through two hooks in the DLL that the game loads. The DLL checks the game's code first, and hooks nothing when it differs.
+
+The checks ran in a running game on Windows on 2026-12-31, on DirectX 11. Scripts called the denounce tool's function, so no model played.
+
+- **Hooks on.** In a hosted game, a local game, and beside DeDesync, denouncements of an AI, another agent, and you each took under 50 ms. Each cost 25 grievances, and no leader screen opened.
+- **Hooks off.** With one wrong hash, and beside Civ6 Performance (Full), the ones of the AI and the other agent went out at the agents' switches.
+- **No plugin.** Our hooks don't run under Civ6DllLoader, because a plugin of ours would shut out DeDesync.
+- **Not tested.** DirectX 12, a late game, a game with a real agent, and a plugin beside DeDesync.
+
+Where the results live:
+
+- What the DLL does, how it loads, and why there are two are in [design/agents/dll/](../../../design/agents/dll/README.md).
+- When a denouncement goes out is in [denounce.md](../../../design/core/mod/actions/denounce.md#when-it-goes-out) and [held-requests.md](../../../design/architecture/held-requests.md).
+- The game's functions and each run are in [denouncements.md](../../../findings/actions/diplomacy/denouncements.md#results).
+- Why there is no plugin is in [loader-plugin.md](../../../findings/dll/loader-plugin.md#a-plugin-shuts-out-the-row).
