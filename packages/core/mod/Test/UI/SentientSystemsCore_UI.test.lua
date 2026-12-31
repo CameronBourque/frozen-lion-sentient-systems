@@ -102,6 +102,12 @@ before_each(function()
 			return -1
 		end,
 	}
+	env.isSavedGame = false
+	env.GameConfiguration = {
+		IsSavedGame = function()
+			return env.isSavedGame
+		end,
+	}
 	env.Modding = {
 		GetActiveMods = function()
 			return {}
@@ -1051,10 +1057,17 @@ describe("SentientSystems_Resync", function()
 end)
 
 describe("the load signal", function()
-	it("prints LOAD_READY when the loading screen shows its button", function()
+	it("prints LOAD_READY for a new game when the loading screen shows its button", function()
 		Helpers.Fire(env.Events, "LoadGameViewStateDone")
 
-		assert.same({ "[SENTIENTSYSTEMS] LOAD_READY" }, env.printed)
+		assert.same({ "[SENTIENTSYSTEMS] LOAD_READY new" }, env.printed)
+	end)
+
+	it("says that a loaded game is a saved one", function()
+		env.isSavedGame = true
+		Helpers.Fire(env.Events, "LoadGameViewStateDone")
+
+		assert.same({ "[SENTIENTSYSTEMS] LOAD_READY saved" }, env.printed)
 	end)
 
 	it("prints GAME_READY with the turn when the loading screen closes", function()

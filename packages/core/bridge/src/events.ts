@@ -1,5 +1,6 @@
 // Line format: docs/design/core/mod/lines/README.md
 
+import { z } from "zod";
 import type { LogFields, Logger } from "./log.js";
 import { LOG_EVENTS, type LogEventFields } from "./log-events.js";
 import type { LogLevel } from "./log-levels.js";
@@ -13,13 +14,18 @@ export interface UsedCheckpoint {
 	next: string;
 }
 
+const GAME_START = z.enum(["new", "saved"]);
+
+type GameStart = z.infer<typeof GAME_START>;
+
 export type CoreEvent =
 	// again counts the restarts. An older core mod may send no turn.
 	| { type: "turn"; playerId: number; turn?: number; again: number }
 	| { type: "session"; playerId: number }
 	| { type: "version"; version: string }
 	| { type: "loaded"; context: string }
-	| { type: "load_ready" }
+	// An older core mod sends no start.
+	| { type: "load_ready"; start?: GameStart }
 	| { type: "game_ready"; turn: number }
 	| { type: "game_exit"; turn: number }
 	| { type: "game_saved"; used: UsedCheckpoint }
@@ -111,6 +117,16 @@ function parseGameOver(args: string[]): CoreEvent | string {
 	return { type: "game_over", turn: Number(turn), victory, winners: winners.map(Number), ...(used === undefined ? {} : { used }) };
 }
 
+function parseLoadReady(args: string[]): CoreEvent | string {
+	const start = GAME_START.optional().safeParse(args[0]);
+
+	if (args.length > 1 || !start.success) {
+		return `LOAD_READY needs "new" or "saved", and got "${args.join(" ")}"`;
+	}
+
+	return { type: "load_ready", ...startField(start.data) };
+}
+
 const KINDS: Kind[] = [
 	{
 		name: "AGENT_TURN",
@@ -140,10 +156,8 @@ const KINDS: Kind[] = [
 	},
 	{
 		name: "LOAD_READY",
-		example: "[SENTIENTSYSTEMS] LOAD_READY",
-		parse: (args) => args.length === 0
-			? { type: "load_ready" }
-			: `LOAD_READY takes nothing after it, and got "${args.join(" ")}"`,
+		example: "[SENTIENTSYSTEMS] LOAD_READY new",
+		parse: parseLoadReady,
 	},
 	{
 		name: "GAME_READY",
@@ -222,6 +236,10 @@ export interface EventLog {
 	fields: LogFields;
 }
 
+function startField(start: GameStart | undefined): { start?: GameStart } {
+	return start === undefined ? {} : { start };
+}
+
 export function turnField(turn: number | undefined): { turn?: number } {
 	return turn === undefined ? {} : { turn };
 }
@@ -256,7 +274,7 @@ function describeEvent(event: CoreEvent): EventLog {
 		case "loaded":
 			return { level: "info", event: "core_loaded", msg: `Core mod loaded in the ${event.context} state`, fields: { state: event.context } };
 		case "load_ready":
-			return { level: "info", event: "load_ready", msg: "The game has loaded, and waits for the click on the loading screen's button", fields: {} };
+			return { level: "info", event: "load_ready", msg: `${event.start === undefined ? "The" : `A ${event.start}`} game has loaded, and waits for the click on the loading screen's button`, fields: startField(event.start) };
 		case "game_ready":
 			return { level: "info", event: "game_ready", msg: `The game is ready on turn ${event.turn}`, fields: { turn: event.turn } };
 		case "game_exit":
