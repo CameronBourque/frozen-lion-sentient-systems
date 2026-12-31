@@ -9,7 +9,7 @@ The names for the agents, the feature mods, and what the agents meet in the game
 | **Agent** slot | A player slot that an agent plays. The lobby shows it as **Agent**. In the game, it is a human seat | [agent-option.md](../design/agents/slot-type/agent-option.md) |
 | Agent loop | The bridge code that runs an agent's turn. It sends the model a prompt and passes the model's tool calls to the MCP server | [turn-loop/](../design/agents/turn-loop/README.md) |
 | Agent players mod | The feature mod that adds the lobby, agents, the turn loop, spectator mode, the narrator panel, and messaging | [agents/](../design/agents/README.md) |
-| Checkpoint ID | A UUID that a gameplay script writes into the save after each agent turn, so the bridge can restore the matching memory | [memory.md](../design/memory.md#checkpoint-ids) |
+| Checkpoint ID | A UUID that belongs to one save and is stored inside it, so the bridge can restore the memory of that moment | [memory.md](../design/memory.md#checkpoint-ids) |
 | Cover card | The full-screen card that hides the map during agent turns when a human plays | [cover-and-spectator.md](../design/agents/cover-and-spectator.md#cover-card) |
 | Deep strategic review | A mode of the agent loop that uses a stronger model and compacts the journal | [knowledge-files.md](../design/knowledge-files.md#file-layout) |
 | Diplomacy session | A conversation between two players on the leader screen, under one session ID. It holds one or more statements, and it stays open until a player closes it | [findings/actions/diplomacy/sessions.md](../findings/actions/diplomacy/sessions.md#what-a-session-holds) |

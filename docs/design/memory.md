@@ -42,34 +42,33 @@ A restart of the bridge during turn 1 also moves that turn's memory aside. [Phas
 
 A reload can give an agent memories of turns that no longer exist. Branching saves make this worse. You can reload turn 50, play to turn 80 again, and then want the first turn 80 back. Two saves then share a turn number but hold different games.
 
-The checkpoint ID fixes both cases:
+The checkpoint ID fixes both cases. Each save holds an ID of its own, and the bridge keeps the agents' memory of that moment under it:
 
-1. The bridge makes a new UUID and copies every agent's memory under it, as a [snapshot](#snapshots).
-2. It then sends the UUID to the core mod, whose gameplay script writes it into a property of the game.
-3. Every save made after that carries the UUID inside it. This covers manual saves, autosaves, and renamed files.
-4. When a game loads, the bridge reads the UUID and copies that snapshot back.
+1. The core mod keeps the ID for the next save in a property of the game. The next save takes it into its file, whichever way you or the game saves.
+2. When the save is done, the core mod gives the game a new ID, and tells the bridge which one the save took.
+3. The bridge copies every agent's memory under the save's ID, as a [snapshot](#snapshots), and logs the ID with the one before it.
+4. When you load that save, the bridge reads its ID and copies the snapshot back. The core mod gives the game a new ID, so the next save can't take the loaded one again.
 
-The bridge makes a new ID at three times:
+Only a save uses up an ID. An end turn makes none, and a save that fails keeps its ID for the next one. A new game gets its first ID as the core mod starts.
 
-- **Before each end turn goes out,** forced or held. The agent has finished with its memory by then, and an autosave can follow the end turn at once. A held end turn counts, because you can save before it goes out.
+The core mod sees [every kind of save](../findings/lua/save-ids.md#what-we-know-now), and it makes the ID itself, so a save has one with the bridge off too. The ID is a UUID made from the time and random numbers, because the game's random numbers alone [repeat after a load](../findings/lua/save-ids.md#what-an-id-can-be-made-from).
 
-  A World Congress vote [ends the turn too](core/mod/actions/world-congress.md), so it counts as an end turn. `runAction` makes the ID for each action whose [spec](core/mod/actions/README.md#specs) says it ends the turn.
+A mod can write a second file as a save is done, as the agent players mod does for a [quicksave](agents/slot-type/game-modes.md#saves). The two can share an ID or have one each, and both hold the same moment.
 
-  An end turn that the core mod then refuses, such as for a blocker, leaves an ID that no turn ended on. The next one follows it.
-- **After an agent answers a leader screen or a deal.** An answer can come outside the agent's turn, with no end turn after it. An answer during a turn makes an ID too, so the bridge needs no check of whose turn it is.
-- **At the first agent turn of a game with no ID.** The agents start with empty memory.
-
-Agents can play at the same time, so a save can come while one is in its turn. That save has the agent's orders so far, and its memory from the last checkpoint of any agent, which can hold notes from the unfinished turn. After a load, the agent gets its turn again.
-
-`writeCheckpoint` in `src/memory/checkpoint.ts` writes the ID and [logs it](core/bridge/logs.md) with the one before it. When it can't, it warns, and the end turn still goes out. A save then names the checkpoint before it.
+Agents can play at the same time, so a save can come while one is in its turn. The save and its snapshot both hold that agent's work so far, and after a load, the agent gets its turn again.
 
 These rules apply to a restore:
 
 - **The agents play in a copy.** The snapshot itself never changes, so you can load the same save twice.
-- **A bridge that restarts keeps the memory it has,** when the save's ID is the memory's own. Your edits to a plan then stay. A load always restores.
-- **A game with no ID, or an ID with no snapshot, starts with empty memory,** and the bridge warns. Memory that no snapshot holds moves aside first.
+- **A bridge that restarts in the same game keeps the memory it has.** Your edits to a plan then stay.
 
-The save holds only the UUID, one short string, in a [property of the game](../findings/game-api.md#game-properties-for-checkpoint-ids). Saves keep it in single player and in a hosted game.
+  The memory keeps the ID that the next save was to take when the bridge last saw the game. It still fits when that ID is the game's loaded one, one of its saves since the load, or its next one.
+- **A save made while the bridge was off gets its snapshot when the bridge connects again,** because the memory didn't change meanwhile. The core mod lists the saves since the load for this.
+- **The restore comes before those snapshots.** A load of an autosave [can autosave again at once](../findings/lua/save-ids.md#at-a-load), before the bridge has put the loaded memory back.
+- **A save with no snapshot of its own uses the last one before it,** and the bridge warns. After each snapshot, the bridge has the core mod keep its ID in the game too, so the save names both. This covers a game that closed before the bridge was back.
+- **A save with no snapshot at all starts with empty memory,** and the bridge warns. Memory that no snapshot holds moves aside first.
+
+The save holds only these two UUIDs, short strings, each in a [property of the game](../findings/game-api.md#game-properties-for-checkpoint-ids). Saves keep it in single player and in a hosted game.
 
 ### Snapshots
 
@@ -87,11 +86,12 @@ The snapshots go beside the saves, in `Saves/Sentient Systems/Memory/<UUID>/play
 | The bridge owns memory, and the agent edits it through tools | The model keeps nothing between turns |
 | Checkpoint UUID in the save, memory in bridge files | Handles reloads and branches without size limits |
 | The snapshots sit beside the saves, not next to the config file | A copy or a backup of the saves takes the memory with it, and the installed bridge and a developer's read the same snapshots |
-| One folder of snapshots, not one for each save or each kind of game | Several saves can hold one UUID, and the bridge doesn't see a save that you rename or delete |
+| One folder of snapshots for every kind of game | The bridge doesn't see a save that you move or rename, and the UUID inside it still finds its snapshot |
 | The memory that the agents play with stays next to the config file | Agents write to it all through a turn, and the saves can be in a folder that OneDrive syncs, which can hold a file open. A snapshot is written once |
 | All of an agent's memory in one folder | A snapshot is a copy of the folder, and a restore copies it back |
-| The bridge makes the ID, and copies the memory before the game gets it | No save can then name a snapshot that doesn't exist, and the core mod needs no line for it |
-| An ID comes before the end turn is checked, not after it goes through | The game can autosave as soon as the end turn goes out. An ID for a refused end turn costs one small snapshot |
+| Each ID belongs to one save, not to an end turn | A load can only bring back a save. An ID for each end turn would leave most IDs with no save, and several saves in a turn with one ID |
+| The game holds the ID of its next save, and gets a new one once that save is done | A mod learns of a save only after its file is written, so the ID has to be there before |
+| The core mod makes the ID, not the bridge | It can switch at once, and while the bridge is off, so two saves in a row never share one |
 | One ID for the game, not one for each agent | The metrics and the review need one path through the game's branches |
 | The plan and journal are Markdown with YAML front matter | You read and edit them while you tune agents, and the front matter holds the schema version |
 | A file the store can't read moves aside instead of being replaced | A hand edit or a newer bridge's file isn't lost, and the agent still plays |

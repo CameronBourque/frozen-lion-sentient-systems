@@ -72,7 +72,7 @@ Whenever the model runs, it sees every active order with its progress in the sta
 
 A unit or city takes one order at a time. A new order for the same unit or city replaces the old one, and the result says so.
 
-Orders are part of agent memory, so the bridge snapshots them under each [checkpoint ID](../memory.md#checkpoint-ids). After a reload, the agent's orders match the save.
+Orders are part of agent memory, so the bridge snapshots them under each save's [checkpoint ID](../memory.md#checkpoint-ids). After a reload, the agent's orders match the save.
 
 ## State diff
 
