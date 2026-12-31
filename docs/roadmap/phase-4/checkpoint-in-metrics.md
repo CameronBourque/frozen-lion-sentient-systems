@@ -19,11 +19,16 @@ Today, the review keeps [the latest write of each turn](../../design/evaluation/
 3. **Loaded turn.** In `src/agents/turn-signal.ts`, write the `start` lines of the turn that a load lands on again. An autosave can finish before its turn's lines are written, and those lines are then off the branch. Commit: `fix(core): write the metrics of a loaded turn again`.
 
    This task comes after the branch, because the review would otherwise keep a write from the middle of the turn over the one from its start.
+4. **Win.** When a team wins, use up the game's checkpoint ID as a save does, so what you play after the win has another ID. An agent's defeat uses none, because the game goes on.
+
+   Send the ID with the `GAME_OVER` line, give it to the `final` metrics lines, and copy the agents' memory under it. Commit: `feat(core): give each win its own checkpoint`.
+5. **Finish.** Start the path at the last metrics line with an `ending`, or at the last line of a game that nobody has won. A load after a win then leaves the win in the report. Commit: `feat(core): evaluate the game up to its last win`.
 
 ## Done when
 
 - You play to turn 20, load turn 10's autosave, and play to turn 15. The report covers turns 1 to 15, with turns 11 to 15 from the second branch. Turn 10 has its measures.
 - You do the same with a save from the middle of turn 10. Turn 10's measures come from its start, before the save.
+- You win a game, close the end screen with **Just One More Turn**, and play a turn. Then you load a save from before the win and play a turn. The report ends at the win, and the bridge has a memory snapshot of it.
 - The report on a game from before the checkpoint IDs is the same as before this step.
 
 ## Record
@@ -32,4 +37,5 @@ Today, the review keeps [the latest write of each turn](../../design/evaluation/
 - [design/evaluation/skill-measure/report.md](../../design/evaluation/skill-measure/report.md#snapshot-turns): the snapshot turns of the branch.
 - [design/evaluation/skill-measure/reliability.md](../../design/evaluation/skill-measure/reliability.md#windows): the undone turns after the last snapshot, which count only in the whole game's numbers.
 - [design/evaluation/skill-measure/state-size.md](../../design/evaluation/skill-measure/state-size.md#tokens-per-byte): the state size of the branch.
+- [design/memory.md](../../design/memory.md#checkpoint-ids), [design/core/mod/game.md](../../design/core/mod/game.md#checkpoint-id), and [design/core/mod/lines/load-and-end.md](../../design/core/mod/lines/load-and-end.md#game-over-lines): the ID that a win uses.
 - [design/core/bridge/logs.md](../../design/core/bridge/logs.md): `checkpoint` as an event that the evaluator reads back.
