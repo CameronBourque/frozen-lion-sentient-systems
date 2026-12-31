@@ -37,6 +37,7 @@ A win uses up an ID too. What you play after it, with **Just One More Turn** or 
 - **When the lines that the report ends at have no ID,** as in a game from before the IDs, every line and record counts. The latest write of each turn and point replaces the earlier ones.
 - **When the path stops partway,** the turns before its first turn count in that same way, and the report warns. This happens when a game began before the IDs, or when the bridge was off for a load and a save, so no record joins the two parts.
 - **A log record before its file's first `checkpoint` record has no ID,** so it doesn't count from the path's first turn on. A file can start with a load, and the ID of the file before it would then be wrong.
+- **When the bridge was off for a win,** no `final` line says who won. The win still used up an ID, so `--list` shows it as a save, and a report ends there only with `--at`.
 
 ## Decisions
 
