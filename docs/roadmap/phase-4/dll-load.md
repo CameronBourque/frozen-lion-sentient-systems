@@ -2,7 +2,7 @@
 
 Get the game to load our DLL. It hooks nothing yet. Part of [phase 4](README.md).
 
-The [DLL build](dll-build.md) makes the DLL. The code of the tests is in `tmp/dll-loader/`, which git ignores, so bring over what this step needs.
+`npm run build:dll` builds the DLL into the mod's folder, as [dll.md](../../design/agents/dll.md#code) says. The code of the tests is in `tmp/dll-loader/`, which git ignores, so bring over what this step needs.
 
 SQL that names a missing DLL stops each game that uses the mod. That is tested, on 2026-12-31. See [loading.md](../../findings/dll/loading.md#when-the-dll-cant-work).
 

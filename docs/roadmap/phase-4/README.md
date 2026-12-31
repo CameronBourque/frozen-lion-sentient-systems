@@ -84,7 +84,7 @@ The `#` column sets the order, and a step's file has no number. A step is one pu
 | 54 | Memory snapshots | A copy of the memory for each save, and the right copy back after a load | `feat(core): restore agent memory from the save's checkpoint` | Done. See [memory.md](done/memory.md#memory-snapshots) |
 | 55 | Checkpoint ID in metrics | The checkpoint ID on each metrics line, one for each win, and a report that ends at any of them | `feat(core): evaluate a game up to any checkpoint` | Done. See [memory.md](done/memory.md#checkpoint-id-in-metrics) |
 | 56 | Log cleanup | The logs of play that no save or win kept, deleted when a new game starts | `feat(core): delete the logs of unsaved play` | Done. See [memory.md](done/memory.md#log-cleanup) |
-| 57 | [DLL build](dll-build.md) | Our DLL built in the repo, on Windows, macOS, and Linux, and in CI | `feat(agents): build a DLL of the mod's own` | |
+| 57 | DLL build | Our DLL built in the repo, on Windows, macOS, and Linux, and in CI | `feat(agents): build a DLL of the mod's own` | Done. See [dll.md](done/dll.md#dll-build) |
 | 58 | [DLL load](dll-load.md) | Our DLL loaded by the game with no hooks, alone and beside another mod's DLL | `feat(agents): load a DLL of the mod's own` | |
 | 59 | [Diplomacy DLL](dll-diplomacy.md) | A small DLL of its own that sends an agent's denouncement at once, in every game | `feat(agents): send an agent's denouncements at once` | |
 | 60 | [AI requests in the DLL](dll-ai-requests.md) | Hooks that turn an AI's request to an agent into a notification, and keep each one | `feat(agents): let a local round go on after an AI's request` | |
