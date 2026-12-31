@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.17.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/agents-v0.16.0...agents-v0.17.0) (2026-12-31)
+
+
+### Features
+
+* **agents:** build a DLL that passes every call on ([1094fb6](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/1094fb6226d48cf390e1789bec57ce47132cb76c))
+* **agents:** build the DLL on macOS and Linux ([1094fb6](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/1094fb6226d48cf390e1789bec57ce47132cb76c))
+
 ## [0.16.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/agents-v0.15.0...agents-v0.16.0) (2026-12-30)
 
 
