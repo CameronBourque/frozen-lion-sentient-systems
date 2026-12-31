@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.105.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.104.0...core-v0.105.0) (2026-12-31)
+
+
+### Features
+
+* **core:** find the folder for memory snapshots ([73978a0](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/73978a0853846d336340a816482a24a33e0f6cc9))
+* **core:** restore agent memory from the save's checkpoint ([73978a0](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/73978a0853846d336340a816482a24a33e0f6cc9))
+* **core:** snapshot agent memory at each save ([73978a0](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/73978a0853846d336340a816482a24a33e0f6cc9))
+
 ## [0.104.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.103.2...core-v0.104.0) (2026-12-31)
 
 
