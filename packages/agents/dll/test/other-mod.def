@@ -1,0 +1,3 @@
+EXPORTS
+	DllCreateGameContext=CreateGameContext
+	??4HksFixedHeapSettings@@QEAAAEAV0@AEBV0@@Z=GameCore_XP2_FinalRelease.??4HksFixedHeapSettings@@QEAAAEAV0@AEBV0@@Z

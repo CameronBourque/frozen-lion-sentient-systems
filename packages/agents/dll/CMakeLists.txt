@@ -72,7 +72,9 @@ set_source_files_properties("${generated}/stubs.def" "${generated}/stand-in.def"
 add_library(local_game SHARED
 	src/game-files.cpp
 	src/log.cpp
+	src/next-dll.cpp
 	src/pass-through.cpp
+	src/sqlite.cpp
 	"${stubs}"
 	"${generated}/stubs.def"
 )
@@ -96,14 +98,19 @@ set_target_properties(stand_in PROPERTIES
 	RUNTIME_OUTPUT_DIRECTORY "$<1:${game}/DLC/Expansion2/Binaries/Win64>"
 )
 
+# Another mod's DLL has one export of its own and forwards one to the game's.
+add_library(other_mod SHARED test/other-mod.cpp test/other-mod.def)
+
 function(add_dll_test name folder)
 	add_executable(${name} test/${name}.test.cpp)
 	target_include_directories(${name} PRIVATE "${generated}")
 	set_target_properties(${name} PROPERTIES RUNTIME_OUTPUT_DIRECTORY "$<1:${folder}/Base/Binaries/Win64Steam>")
 	add_dependencies(${name} local_game stand_in)
-	add_test(NAME ${name} COMMAND ${name} "$<TARGET_FILE:local_game>" "${folder}")
+	add_test(NAME ${name} COMMAND ${name} "$<TARGET_FILE:local_game>" "${folder}" ${ARGN})
 	set_tests_properties(${name} PROPERTIES TIMEOUT 30)
 endfunction()
 
 add_dll_test(pass-through "${game}")
 add_dll_test(missing-game-dll "${empty_game}")
+add_dll_test(next-dll "${game}" "$<TARGET_FILE:other_mod>" "${CMAKE_SOURCE_DIR}/SentientSystemsAgents_GameCore.sql")
+add_dependencies(next-dll other_mod)
