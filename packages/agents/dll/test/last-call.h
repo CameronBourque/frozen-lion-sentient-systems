@@ -8,3 +8,6 @@ struct LastCall {
 	double floats[4];
 	uint64_t fifth;
 };
+
+inline constexpr int INTEGERS_EXPORT = 3;
+inline constexpr int FLOATS_EXPORT = 5;

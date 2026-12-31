@@ -2,7 +2,6 @@
 #include <windows.h>
 
 #include <filesystem>
-#include <format>
 #include <string>
 #include <system_error>
 
@@ -30,7 +29,7 @@ static BOOL CALLBACK LoadGameDll(PINIT_ONCE, void*, void**) {
 	g_gameDll = LoadLibraryW(path.c_str());
 
 	if (!g_gameDll) {
-		Log(std::format(L"The game's DLL didn't load, error {}: {}", GetLastError(), path.wstring()));
+		Log(L"The game's DLL didn't load, error " + std::to_wstring(GetLastError()) + L": " + path.wstring());
 
 		return FALSE;
 	}
@@ -48,7 +47,7 @@ static BOOL CALLBACK LoadGameDll(PINIT_ONCE, void*, void**) {
 		g_targets[i] = target;
 	}
 
-	Log(std::format(L"Loaded the game's DLL. Exports: {}, missing: {}.", EXPORT_COUNT, missing));
+	Log(L"Loaded the game's DLL. Exports: " + std::to_wstring(EXPORT_COUNT) + L", missing: " + std::to_wstring(missing) + L".");
 
 	return TRUE;
 }
@@ -68,7 +67,7 @@ static BOOL CanLoad() {
 	if (std::filesystem::exists(path, error)) return TRUE;
 
 	// The game then shows its own message and goes back to the main menu.
-	Log(std::format(L"The game's DLL isn't there: {}", path.wstring()));
+	Log(L"The game's DLL isn't there: " + path.wstring());
 
 	return FALSE;
 }

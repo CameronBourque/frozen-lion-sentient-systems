@@ -3,7 +3,8 @@
 
 #include <windows.h>
 
-#include <format>
+#include <cwchar>
+#include <iterator>
 #include <string>
 
 static std::wstring LogPath() {
@@ -33,10 +34,14 @@ void Log(std::wstring_view message) {
 	SYSTEMTIME now;
 	GetLocalTime(&now);
 
-	const std::string line = Utf8(std::format(
-		L"{:04}-{:02}-{:02} {:02}:{:02}:{:02}.{:03} [{}] {}\r\n",
-		now.wYear, now.wMonth, now.wDay, now.wHour, now.wMinute, now.wSecond, now.wMilliseconds, GetCurrentProcessId(), message
-	));
+	wchar_t start[64];
+
+	std::swprintf(
+		start, std::size(start), L"%04d-%02d-%02d %02d:%02d:%02d.%03d [%lu] ",
+		now.wYear, now.wMonth, now.wDay, now.wHour, now.wMinute, now.wSecond, now.wMilliseconds, GetCurrentProcessId()
+	);
+
+	const std::string line = Utf8(start) + Utf8(message) + "\r\n";
 	DWORD written = 0;
 
 	WriteFile(file, line.data(), static_cast<DWORD>(line.size()), &written, nullptr);

@@ -3,7 +3,14 @@ cmake_minimum_required(VERSION 3.28)
 
 # Each game loads what the build wrote last, so there is only one kind.
 set(CMAKE_CONFIGURATION_TYPES Release)
-project(SentientSystemsDll LANGUAGES CXX ASM_MASM)
+set(CMAKE_BUILD_TYPE Release)
+
+# macOS and Linux build the same Windows DLL: docs/rules/code/cpp.md
+if(NOT CMAKE_HOST_WIN32 AND NOT CMAKE_TOOLCHAIN_FILE)
+	set(CMAKE_TOOLCHAIN_FILE "${CMAKE_CURRENT_SOURCE_DIR}/mingw.cmake")
+endif()
+
+project(SentientSystemsDll LANGUAGES CXX)
 
 if(NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
 	message(FATAL_ERROR "The game is 64-bit, so its DLL has to be too.")
@@ -15,8 +22,20 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
 # The C++ runtime goes in the DLL: docs/design/agents/dll.md#code
 set(CMAKE_MSVC_RUNTIME_LIBRARY MultiThreaded)
-add_compile_options("$<$<COMPILE_LANGUAGE:CXX>:/W4;/WX;/utf-8;/permissive->")
-add_link_options(/WX)
+
+if(MSVC)
+	enable_language(ASM_MASM)
+	set(stubs src/stubs.asm)
+	add_compile_options("$<$<COMPILE_LANGUAGE:CXX>:/W4;/WX;/utf-8;/permissive->")
+	add_link_options(/WX)
+else()
+	enable_language(ASM)
+	set(stubs src/stubs.S)
+	add_compile_definitions(UNICODE _UNICODE)
+	add_compile_options("$<$<COMPILE_LANGUAGE:CXX>:-Wall;-Wextra;-Werror>")
+	add_link_options(-static -municode -s)
+	set(CMAKE_SHARED_LIBRARY_PREFIX "")
+endif()
 
 set(generated "${CMAKE_BINARY_DIR}/generated")
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS exports.txt)
@@ -38,12 +57,14 @@ foreach(line IN LISTS exports)
 	# The stand-in lacks the last export, for the test of a missing one.
 	if(NOT index EQUAL last_export)
 		string(APPEND stand_in_exports "\t${name}=stand_in_${index} @${ordinal}\n")
+		string(APPEND stand_ins "STAND_IN(${index})\n")
 	endif()
 
 	math(EXPR index "${index} + 1")
 endforeach()
 
 file(GENERATE OUTPUT "${generated}/export-names.inc" CONTENT "${names}")
+file(GENERATE OUTPUT "${generated}/stand-ins.inc" CONTENT "${stand_ins}")
 file(GENERATE OUTPUT "${generated}/stubs.def" CONTENT "EXPORTS\n${stub_exports}")
 file(GENERATE OUTPUT "${generated}/stand-in.def" CONTENT "EXPORTS\n${stand_in_exports}\tGetLastCall\n")
 set_source_files_properties("${generated}/stubs.def" "${generated}/stand-in.def" PROPERTIES GENERATED TRUE)
@@ -52,7 +73,7 @@ add_library(local_game SHARED
 	src/game-files.cpp
 	src/log.cpp
 	src/pass-through.cpp
-	src/stubs.asm
+	"${stubs}"
 	"${generated}/stubs.def"
 )
 target_include_directories(local_game PRIVATE "${generated}")
@@ -68,8 +89,8 @@ enable_testing()
 set(game "${CMAKE_BINARY_DIR}/game")
 set(empty_game "${CMAKE_BINARY_DIR}/empty-game")
 
-add_library(stand_in SHARED test/last-call.cpp test/stand-in.asm "${generated}/stand-in.def")
-target_compile_definitions(stand_in PRIVATE EXPORT_COUNT=${export_count})
+add_library(stand_in SHARED test/stand-in.cpp "${generated}/stand-in.def")
+target_include_directories(stand_in PRIVATE "${generated}")
 set_target_properties(stand_in PROPERTIES
 	OUTPUT_NAME GameCore_XP2_FinalRelease
 	RUNTIME_OUTPUT_DIRECTORY "$<1:${game}/DLC/Expansion2/Binaries/Win64>"

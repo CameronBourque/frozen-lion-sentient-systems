@@ -15,9 +15,9 @@ How the tests run, where they go, and the coverage they need, in every package. 
   The module loads its tests at its end with `#[cfg(test)]`, `#[path = "../test/bridge.test.rs"]`, and `mod tests;`. The tests are a child module, so they reach private functions, and the test file starts with `use super::*;`.
 
   The folder is `test/`, not Cargo's `tests/`, because Cargo builds each file in `tests/` as its own crate. Run the tests with `cargo test` in `src-tauri/`, after `npm run app:prepare`.
-- The DLL's tests go in `packages/agents/dll/test/`, and `npm run build:dll` runs them after the build. Each `.test.cpp` file is a program that loads the built DLL and fails with an exit code. Add it to `CMakeLists.txt` with `add_dll_test`.
+- The DLL's tests go in `packages/agents/dll/test/`, and `npm run build:dll` runs them after the build on Windows. Each `.test.cpp` file is a program that loads the built DLL and fails with an exit code. Add it to `CMakeLists.txt` with `add_dll_test`.
 
-  The tests need no game. `test/stand-in.asm` becomes a DLL with the exports of the game's own, which records the arguments of its last call. The build puts it in folders laid out as the game's are, and leaves it out for the test of a missing DLL.
+  The tests need no game. `test/stand-in.cpp` becomes a DLL with the exports of the game's own, which records the arguments of its last call. The build puts it in folders laid out as the game's are, and leaves it out for the test of a missing DLL.
 
   It lacks the last export, for the test of one that the game drops.
 - `npm run coverage` runs the tests and measures coverage. Statements, branches, functions, and lines must each stay at 98% or more, or the run fails.

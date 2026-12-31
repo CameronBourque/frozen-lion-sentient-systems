@@ -53,7 +53,9 @@ The repo holds the names and ordinals of the game DLL's exports in `exports.txt`
 
 The build writes both DLLs to `Binaries/Win64/` in the mod's folder. It writes the SQL that names our DLL to `Data/` last, and git ignores all of them. A checkout that wasn't built has neither, and [plays on the game's own DLL](../../findings/dll/loading.md#when-the-dll-cant-work).
 
-CI builds the DLLs on Windows with warnings as errors, and runs the tests that need no game. The game's own DLL can't be in CI, because the repo holds none of Firaxis's files. The tests use a small DLL with the same exports in its place.
+MSVC builds the DLL on Windows, and MinGW-w64 builds the same DLL on macOS and Linux. The DLL that ships is the one from MSVC.
+
+CI builds the DLLs on each system with warnings as errors, and runs the tests that need no game on Windows. The game's own DLL can't be in CI, because the repo holds none of Firaxis's files. The tests use a small DLL with the same exports in its place.
 
 ## Failures
 
@@ -71,6 +73,8 @@ The DLL adds a line to `SentientSystemsDll.log`, in the game's `Logs` folder, wh
 | --- | --- |
 | C++, not Rust | The hooks that the tests proved are C++, and so is MinHook. A rewrite would need every test again |
 | MinHook, not another library or our own code | It is small, its license allows it, and [the tests in the game](../../findings/dll/README.md) used it. Another library would need them again, and our own code would have to move the game's instructions safely |
+| A build on macOS and Linux too, with MinGW-w64 | People can work on the DLL from any system. MinGW-w64 is in Homebrew and in the Linux package managers, while Microsoft's compiler runs only on Windows |
+| MSVC for the DLL that ships | The tests in the game used it. One compiler for the releases means that a bug report is about the same code |
 | The build writes the SQL with the DLL | SQL that names a missing DLL [stops every new Gathering Storm game](../../findings/dll/loading.md#when-the-dll-cant-work), with a message that doesn't name the mod |
 | The DLL is in the agent players mod | Only agents in human seats need it |
 | The hooks do nothing until the mod turns them on | The DLL loads in ordinary games too, and a bug there would hurt a player who isn't using agents |

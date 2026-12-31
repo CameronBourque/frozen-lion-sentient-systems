@@ -12,7 +12,7 @@ The Lua tests are in `mod/Test/`. From the repo root, run `npm run test:lua`, wh
 
 ## Build the DLL
 
-From the repo root, run `npm run build:dll` on Windows. It builds the DLL in `dll/` into `mod/Binaries/Win64/`, which git ignores, and runs its tests. What it needs is in [cpp.md](../../docs/rules/code/cpp.md), and what the DLL is for is in [dll.md](../../docs/design/agents/dll.md).
+From the repo root, run `npm run build:dll`, on Windows, macOS, or Linux. It builds the DLL in `dll/` into `mod/Binaries/Win64/`, which git ignores. On Windows it runs the tests too. What it needs is in [cpp.md](../../docs/rules/code/cpp.md), and what the DLL is for is in [dll.md](../../docs/design/agents/dll.md).
 
 ## Install for testing
 
