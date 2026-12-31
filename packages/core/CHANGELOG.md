@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.107.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.106.0...core-v0.107.0) (2026-12-31)
+
+
+### Features
+
+* **core:** delete the logs of unsaved play when a new game starts ([2b6b84c](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/2b6b84c4313444da913de7e51996627b2251c027))
+* **core:** find the logs of unsaved play ([2b6b84c](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/2b6b84c4313444da913de7e51996627b2251c027))
+* **core:** tell a new game from a loaded one ([2b6b84c](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/2b6b84c4313444da913de7e51996627b2251c027))
+
 ## [0.106.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/core-v0.105.0...core-v0.106.0) (2026-12-31)
 
 
