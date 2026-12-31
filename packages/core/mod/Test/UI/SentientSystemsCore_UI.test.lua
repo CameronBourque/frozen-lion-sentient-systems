@@ -163,7 +163,7 @@ describe("the checkpoint ID", function()
 		Game.run(env, "UI/SentientSystemsCore_UI.lua")
 
 		assert.equal(2, #env.printed)
-		assert.matches("^%[SENTIENTSYSTEMS%] ERROR RenewCheckpoint ", env.printed[1])
+		assert.matches("^%[SENTIENTSYSTEMS%] ERROR StartCheckpoints ", env.printed[1])
 		assert.equal("[SENTIENTSYSTEMS] CORE_LOADED SentientSystemsCore_UI", env.printed[2])
 	end)
 end)

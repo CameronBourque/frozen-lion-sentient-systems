@@ -1,6 +1,7 @@
 -- An ID for each save: docs/design/core/mod/game.md#checkpoint-id
 
 include("SentientSystemsCore_Common")
+SentientSystems_Include("SentientSystemsCore_Json")
 
 -- Events.SaveComplete: docs/findings/lua/save-ids.md#after-a-save
 local SAVED = 0
@@ -17,14 +18,44 @@ local function MakeUuid()
 	)
 end
 
--- The game's next save takes it into its file.
-function SentientSystems_RenewCheckpoint()
-	ExposedMembers.SentientSystems.setCheckpoint(MakeUuid())
+-- For a bridge that wasn't connected at the load or the saves.
+local loadedID
+local savedIDs = {}
+
+-- The game's next save takes the new one. Returns both.
+local function Renew()
+	local shared = ExposedMembers.SentientSystems
+	local previous = shared.getCheckpoint()
+	local id = MakeUuid()
+
+	shared.setCheckpoint(id)
+
+	return previous, id
+end
+
+function SentientSystems_StartCheckpoints()
+	loadedID = Renew()
 end
 
 -- A save that failed leaves its ID for the next one.
 function SentientSystems_RenewCheckpointAfterSave(result)
-	if result == SAVED then
-		SentientSystems_RenewCheckpoint()
+	if result ~= SAVED then
+		return
 	end
+
+	local saved, id = Renew()
+
+	-- None when the write at the load failed.
+	if saved ~= nil then
+		savedIDs[#savedIDs + 1] = saved
+		SentientSystems_Print("GAME_SAVED", saved, id)
+	end
+end
+
+function SentientSystems_GetCheckpoints()
+	return SentientSystems_EncodeJson({
+		loaded = loadedID,
+		saves = savedIDs,
+		next = ExposedMembers.SentientSystems.getCheckpoint(),
+	})
 end

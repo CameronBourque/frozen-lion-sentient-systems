@@ -374,7 +374,7 @@ end
 Events.PlayerDefeat.Add(SentientSystems_CatchErrors("OnPlayerDefeat", OnPlayerDefeat))
 
 -- As the script loads, before a loaded autosave can autosave again.
-SentientSystems_CatchErrors("RenewCheckpoint", SentientSystems_RenewCheckpoint)()
+SentientSystems_CatchErrors("StartCheckpoints", SentientSystems_StartCheckpoints)()
 Events.SaveComplete.Add(SentientSystems_CatchErrors("RenewCheckpointAfterSave", SentientSystems_RenewCheckpointAfterSave))
 
 -- Also after a live reload, so the log shows where the core mod started.

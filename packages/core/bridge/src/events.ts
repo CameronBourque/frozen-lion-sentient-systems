@@ -1,6 +1,7 @@
 // Line format: docs/design/core/mod/lines/README.md
 
 import type { LogFields, Logger } from "./log.js";
+import { LOG_EVENTS, type LogEventFields } from "./log-events.js";
 import type { LogLevel } from "./log-levels.js";
 
 const TAG = "[SENTIENTSYSTEMS]";
@@ -14,6 +15,7 @@ export type CoreEvent =
 	| { type: "load_ready" }
 	| { type: "game_ready"; turn: number }
 	| { type: "game_exit"; turn: number }
+	| { type: "game_saved"; checkpoint: string; next: string }
 	| { type: "game_over"; turn: number; victory: string; winners: number[] }
 	| { type: "agent_defeated"; playerId: number; turn: number; defeat: string }
 	| { type: "no_agents_left"; turn: number }
@@ -43,6 +45,7 @@ const TOKEN = /^\d+$/;
 const HANDLER = /^\w+$/;
 const END_TYPE = /^[A-Z_]+$/;
 const OPTION = /^\w+$/;
+const CHECKPOINT = /^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/;
 // \p is a percent sign, which the game's log reads as a printf code.
 const ESCAPE = /\\([\\np])/g;
 const ESCAPED = { n: "\n", p: "%", "\\": "\\" } as const;
@@ -145,6 +148,13 @@ const KINDS: Kind[] = [
 			: `GAME_EXIT needs one turn, and got "${args.join(" ")}"`,
 	},
 	{
+		name: "GAME_SAVED",
+		example: "[SENTIENTSYSTEMS] GAME_SAVED 6b360493-ce51-8f99-ac08-86d7a9590c5c 6b360495-c891-8959-a557-9dcf383a6d16",
+		parse: (args) => args.length === 2 && args.every((id) => CHECKPOINT.test(id))
+			? { type: "game_saved", checkpoint: args[0], next: args[1] }
+			: `GAME_SAVED needs the save's checkpoint ID and the next one, and got "${args.join(" ")}"`,
+	},
+	{
 		name: "GAME_OVER",
 		example: "[SENTIENTSYSTEMS] GAME_OVER 91 VICTORY_CULTURE 0",
 		parse: parseGameOver,
@@ -228,6 +238,13 @@ function describeEvent(event: CoreEvent): EventLog {
 			return { level: "info", event: "game_ready", msg: `The game is ready on turn ${event.turn}`, fields: { turn: event.turn } };
 		case "game_exit":
 			return { level: "info", event: "game_exit", msg: `The player exited to the main menu on turn ${event.turn}`, fields: { turn: event.turn } };
+		case "game_saved":
+			return {
+				level: LOG_EVENTS.checkpoint.level,
+				event: "checkpoint",
+				msg: `The game saved with checkpoint ID ${event.checkpoint}, and its next save takes ${event.next}`,
+				fields: { id: event.next, before: [event.checkpoint] } satisfies LogEventFields<"checkpoint">,
+			};
 		case "game_over":
 			return {
 				level: "info",

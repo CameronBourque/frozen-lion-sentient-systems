@@ -30,6 +30,13 @@ export const LOG_EVENTS = {
 		level: "info",
 		fields: z.object({ player: z.number(), turn: z.number() }),
 	},
+	checkpoint: {
+		level: "info",
+		fields: z.object({
+			id: z.string().describe("The checkpoint ID that the game's next save takes."),
+			before: z.array(z.string()).describe("The IDs before it on its branch, oldest first. After a save, only that save's. On a connect, the loaded save's and those of the saves since."),
+		}),
+	},
 	state_size: {
 		level: "info",
 		fields: z.object({

@@ -11,7 +11,7 @@ describe("the checkpoint ID", function()
 	local function LoadScript()
 		math.randomseed(7)
 		Game.run(env, "Scripts/SentientSystemsCore_Checkpoints.lua")
-		env.SentientSystems_RenewCheckpoint()
+		env.SentientSystems_StartCheckpoints()
 
 		return checkpoint
 	end
@@ -27,6 +27,9 @@ describe("the checkpoint ID", function()
 		}
 		env.ExposedMembers = {
 			SentientSystems = {
+				getCheckpoint = function()
+					return checkpoint
+				end,
 				setCheckpoint = function(id)
 					checkpoint = id
 				end,
@@ -64,5 +67,40 @@ describe("the checkpoint ID", function()
 		env.SentientSystems_RenewCheckpointAfterSave(3)
 
 		assert.equal(before, checkpoint)
+		assert.same({}, env.printed)
+		assert.equal("{\"next\":\"" .. before .. "\",\"saves\":[]}", env.SentientSystems_GetCheckpoints())
+	end)
+
+	it("is printed after a save, with the next one", function()
+		local saved = LoadScript()
+
+		env.SentientSystems_RenewCheckpointAfterSave(0)
+
+		assert.same({ "[SENTIENTSYSTEMS] GAME_SAVED " .. saved .. " " .. checkpoint }, env.printed)
+	end)
+
+	it("is listed with the loaded one and those of the saves since the load, oldest first", function()
+		checkpoint = "loaded"
+
+		local first = LoadScript()
+
+		env.SentientSystems_RenewCheckpointAfterSave(0)
+
+		local second = checkpoint
+
+		env.SentientSystems_RenewCheckpointAfterSave(0)
+
+		assert.equal(string.format("{\"loaded\":\"loaded\",\"next\":\"%s\",\"saves\":[\"%s\",\"%s\"]}", checkpoint, first, second), env.SentientSystems_GetCheckpoints())
+	end)
+
+	it("comes back after a save when the write at the load failed", function()
+		Game.run(env, "Scripts/SentientSystemsCore_Checkpoints.lua")
+		assert.equal("{\"saves\":[]}", env.SentientSystems_GetCheckpoints())
+
+		env.SentientSystems_RenewCheckpointAfterSave(0)
+
+		assert.matches(UUID, checkpoint)
+		assert.same({}, env.printed)
+		assert.equal("{\"next\":\"" .. checkpoint .. "\",\"saves\":[]}", env.SentientSystems_GetCheckpoints())
 	end)
 end)
