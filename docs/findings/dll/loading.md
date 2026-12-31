@@ -1,12 +1,12 @@
 # DLL loading
 
-Status: open. In a running game on Windows, a mod's DLL loaded in place of the Gathering Storm gameplay DLL and passed every export to it, through six turns, a save, and a reload. With one hook added, it still loaded, played, and loaded again.
+Status: confirmed. In a running game on Windows, a mod's DLL loaded in place of the Gathering Storm gameplay DLL and passed every export to it, through six turns, a save, and a reload. With one hook added, it still loaded, played, and loaded again.
 
 How a mod gets the game to load a DLL of its own, and how that DLL uses the game's real one.
 
 ## Questions
 
-1. Does the DLL load with `CivilizationVI_DX12.exe`? Only DirectX 11 was tested.
+None open.
 
 ## What we know now
 
@@ -35,6 +35,7 @@ Confirmed on Windows with Civ VI 1.0.12.74, DirectX 11, on 2026-12-23, except wh
 - **The game plays on it.** A new game reached turn 6, with cities for the AIs, then saved. The tuner stayed open, and the core mod printed its lines.
 - **It unloads and loads again.** On the load of the save, the game freed the DLL, and the DLL freed the real one. Both then loaded again, and the game played on to turn 7. No crash dump was written.
 - **It can hook the real DLL.** One hook ran through three rounds of the turn 96 save, an exit to the main menu, and a new game, with no crash. See [ai-requests/hook.md](ai-requests/hook.md).
+- **It loads with DirectX 12 too.** In `CivilizationVI_DX12.exe`, new games and loads ran on it, with its hooks on. One save went on for two turns. See [chaining.md](chaining.md#results). Confirmed, 2026-12-31.
 - **It adds nothing to the game's folder.** The DLL stays in the mod's folder.
 
 ### When the DLL can't work
@@ -96,4 +97,4 @@ A new game reached turn 1 in 26 s with the mod's DLL, in one run. With the game'
 
 Civ6DllLoader was in the game's folder in the runs of 2026-12-31, with no plugin on. Its log covers the starts after the last restart, one with a missing DLL among them, and says that it passed each one on to the game.
 
-Date checked: running game on Windows and the game files on 2026-12-23, and the missing DLL and the repo's build in a running game on 2026-12-31.
+Date checked: running game on Windows and the game files on 2026-12-23, and the missing DLL, the repo's build, and DirectX 12 in a running game on 2026-12-31.
