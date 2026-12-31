@@ -8,7 +8,7 @@ The report that `npm run evaluate` writes for one game: how it reads the game's 
 
 The bridge starts a new log file at each start and each load, so a game that spans a restart or a load has several. The files don't say which game they belong to, so you name them. Name only one game's files, or move them into a folder of their own.
 
-The evaluator joins the files in the order of each file's first record. A file with no timed record goes last. A turn replayed in a later file then replaces the earlier try, as it does within one file.
+The evaluator joins the files in the order of each file's first record. A file with no timed record goes last. A turn replayed after a load can be in a later file, and [branch.md](../branch.md) says which try counts.
 
 A relative path is read from the folder `npm` was started in, so a path from the repo root works.
 
@@ -34,13 +34,13 @@ The snapshots use the game's turn number, with no change for game speed, because
 
 Every 10 turns gives a curve that shows where the agent fell ahead or behind, and a short test run still gets a few snapshots. The report's JSON holds every snapshot. Its Markdown table shows every 50th turn and the last turn, so a full game stays about 10 rows.
 
-The game's turns are the ones with metrics lines and the ones that any agent ended, from the `turn_ended` records, so a last turn that stopped before its end still counts.
+The game's turns are the ones with metrics lines and the ones that any agent ended, from the `turn_ended` records, so a last turn that stopped before its end still counts. Only the turns of the [branch that finished](../branch.md) count.
 
 Every agent has the same snapshot turns, so their numbers line up. An agent that is defeated has its measures missing from then on.
 
 The snapshots start at the first multiple of 10 at or after the log's first turn, so a log that starts after a load still lines up with other runs.
 
-For each turn and point, the evaluator reads the latest write, as [metrics-line.md](../metrics-line.md#turns-and-failures) says. The last snapshot reads the `final` lines, so it holds the numbers after the agent played. A last turn with no `final` lines, and every other snapshot, reads the `start` lines.
+For each turn and point, the evaluator reads the write that [branch.md](../branch.md#what-counts) says. The last snapshot reads the `final` lines, so it holds the numbers after the agent played. A last turn with no `final` lines, and every other snapshot, reads the `start` lines.
 
 ## Reliability
 
@@ -96,7 +96,7 @@ Only the Markdown rounds. The ratios have 2 decimals, the failed action rate is 
 | The last snapshot reads the `final` lines, and the others the `start` lines | The last turn's numbers after the agent played are the ones the bridge stops on. The others compare at the same point of each turn |
 | The Markdown table shows every 50th turn, and the JSON every snapshot | The table stays short enough to read, and the JSON keeps the curve |
 | The report goes next to the game's earliest log file, as JSON and as Markdown | The game's files stay in one place, and a game with one log file gets the same name as before. The JSON is for code that compares runs, and the Markdown is for a person |
-| You name a game's log files, and the evaluator joins them in the order they started | No file says which game it belongs to, and a replayed turn has to come after its first try |
+| You name a game's log files, and the evaluator joins them in the order they started | No file says which game it belongs to, and the last metrics line has to be the one that the game finished on |
 | A gap between log files gets no note of its own | The log files table shows each file's start and turns, so a gap already shows |
 | The agents come from the `turn_ended` records | The metrics lines list every player the same way, and only an agent ends turns through the bridge |
 | One report covers every agent, and `agents` is a list even with one | Each agent is compared with the others on the same turn, and code that reads the JSON handles one shape |

@@ -10,10 +10,17 @@ export type MetricsTurn = Partial<Record<MetricsPoint, Map<number, MetricsLine>>
 
 export type MetricsTurns = Map<number, MetricsTurn>;
 
+// The lines of one write, by player.
+export interface MetricsWritten extends Pick<MetricsLine, "turn" | "point" | "time" | "checkpoint"> {
+	players: Map<number, MetricsLine>;
+}
+
 // The agent's own records, so a measure never checks whose a record is.
 export interface AgentData {
 	player: number;
 	records: GameRecord[];
+	// Those that name a turn of the branch that finished.
+	branch: GameRecord[];
 }
 
 export interface Parsed<T> {
@@ -82,9 +89,8 @@ export function parseLog(text: string, file: string): Parsed<GameRecord[]> {
 	return { value: records, warnings };
 }
 
-// A write with a new time replaces the earlier write of that turn.
-export function parseMetrics(text: string, file: string): Parsed<MetricsTurns> {
-	const turns: MetricsTurns = new Map();
+export function parseMetrics(text: string, file: string): Parsed<MetricsWritten[]> {
+	const writes: MetricsWritten[] = [];
 	const warnings = readJsonLines(text, file, (value) => {
 		const parsed = METRICS_LINE.safeParse(value);
 
@@ -93,18 +99,19 @@ export function parseMetrics(text: string, file: string): Parsed<MetricsTurns> {
 		}
 
 		const line = parsed.data;
-		const turn = turns.get(line.turn) ?? {};
-		const kept = turn[line.point];
-		const players = kept !== undefined && [...kept.values()][0].time === line.time ? kept : new Map<number, MetricsLine>();
+		const { turn, point, time, checkpoint, player } = line;
+		const last = writes.at(-1);
 
-		players.set(line.player, line);
-		turn[line.point] = players;
-		turns.set(line.turn, turn);
+		if (last?.turn === turn && last.point === point && last.time === time) {
+			last.players.set(player, line);
+		} else {
+			writes.push({ turn, point, time, checkpoint, players: new Map([[player, line]]) });
+		}
 
 		return undefined;
 	});
 
-	return { value: turns, warnings };
+	return { value: writes, warnings };
 }
 
 // A record that names no player belongs to the game, or to an older log.
@@ -116,8 +123,8 @@ export function endedTurns(records: GameRecord[]): number[] {
 	return records.flatMap((record) => record.event === "turn_ended" ? [record.turn] : []);
 }
 
-export function gameAgents(records: GameRecord[]): AgentData[] {
+export function gameAgents(records: GameRecord[], branch: GameRecord[]): AgentData[] {
 	const players = new Set(records.flatMap((record) => record.event === "turn_ended" ? [record.player] : []));
 
-	return [...players].sort((a, b) => a - b).map((player) => ({ player, records: agentRecords(records, player) }));
+	return [...players].sort((a, b) => a - b).map((player) => ({ player, records: agentRecords(records, player), branch: agentRecords(branch, player) }));
 }

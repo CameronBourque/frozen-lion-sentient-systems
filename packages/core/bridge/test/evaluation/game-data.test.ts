@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { gameAgents, parseLog, parseMetrics } from "../../src/evaluation/game-data.js";
+import { gameAgents, type MetricsWritten, parseLog, parseMetrics } from "../../src/evaluation/game-data.js";
 import { lines, logLine, metricsLine } from "./game-lines.js";
 
 describe("parseLog", () => {
@@ -54,42 +54,39 @@ describe("parseLog", () => {
 describe("parseMetrics", () => {
 	const REPLAY = "2026-11-28T13:00:00.000Z";
 
-	test("keeps every player of a write, by turn and point", () => {
+	function scores(writes: MetricsWritten[]): unknown[] {
+		return writes.map(({ turn, point, players }) => [turn, point, [...players].map(([player, { score }]) => [player, score])]);
+	}
+
+	test("keeps every player of a write together, in the order of the writes", () => {
 		const text = lines(
 			metricsLine(10, 0, 40),
 			metricsLine(10, 1, 55),
 			metricsLine(20, 0, 70),
 		);
-		const { value: turns, warnings } = parseMetrics(text, "game.metrics.jsonl");
+		const { value: writes, warnings } = parseMetrics(text, "game.metrics.jsonl");
 
 		expect(warnings).toEqual([]);
-		expect([...turns.keys()]).toEqual([10, 20]);
-		expect(turns.get(10)?.start?.get(0)?.score).toBe(40);
-		expect(turns.get(10)?.start?.get(1)?.score).toBe(55);
-		expect([...(turns.get(20)?.start?.keys() ?? [])]).toEqual([0]);
+		expect(scores(writes)).toEqual([[10, "start", [[0, 40], [1, 55]]], [20, "start", [[0, 70]]]]);
 	});
 
-	test("replaces a turn's whole write with a later one, so a player who left drops out", () => {
+	test("keeps two writes of one turn apart by their time", () => {
 		const text = lines(
 			metricsLine(10, 0, 40),
 			metricsLine(10, 1, 55),
 			metricsLine(10, 0, 42, { time: REPLAY }),
 		);
-		const players = parseMetrics(text, "game.metrics.jsonl").value.get(10)?.start;
 
-		expect([...(players?.keys() ?? [])]).toEqual([0]);
-		expect(players?.get(0)?.score).toBe(42);
+		expect(scores(parseMetrics(text, "game.metrics.jsonl").value)).toEqual([[10, "start", [[0, 40], [1, 55]]], [10, "start", [[0, 42]]]]);
 	});
 
 	test("keeps a turn's start and final writes apart", () => {
 		const text = lines(
 			metricsLine(10, 0, 40),
-			metricsLine(10, 0, 45, { point: "final", time: REPLAY }),
+			metricsLine(10, 0, 45, { point: "final" }),
 		);
-		const turn = parseMetrics(text, "game.metrics.jsonl").value.get(10);
 
-		expect(turn?.start?.get(0)?.score).toBe(40);
-		expect(turn?.final?.get(0)?.score).toBe(45);
+		expect(scores(parseMetrics(text, "game.metrics.jsonl").value)).toEqual([[10, "start", [[0, 40]]], [10, "final", [[0, 45]]]]);
 	});
 
 	test("skips a line that doesn't match the schema, and keeps the good lines", () => {
@@ -98,9 +95,9 @@ describe("parseMetrics", () => {
 			JSON.stringify({ turn: 10, player: 1, score: 55 }),
 			"not json",
 		);
-		const { value: turns, warnings } = parseMetrics(text, "game.metrics.jsonl");
+		const { value: writes, warnings } = parseMetrics(text, "game.metrics.jsonl");
 
-		expect([...(turns.get(10)?.start?.keys() ?? [])]).toEqual([0]);
+		expect(scores(writes)).toEqual([[10, "start", [[0, 40]]]]);
 		expect(warnings).toEqual([
 			"Skipped line 2 of game.metrics.jsonl, because it doesn't match the metrics line schema",
 			"Skipped line 3 of game.metrics.jsonl, because it isn't valid JSON",
@@ -117,10 +114,10 @@ describe("gameAgents", () => {
 			logLine("turn_ended", { player: 3, turn: 2 }),
 		), "game.log");
 
-		expect(gameAgents(records).map(({ player }) => player)).toEqual([1, 3]);
+		expect(gameAgents(records, records).map(({ player }) => player)).toEqual([1, 3]);
 	});
 
 	test("is empty with no turn_ended record", () => {
-		expect(gameAgents([])).toEqual([]);
+		expect(gameAgents([], [])).toEqual([]);
 	});
 });

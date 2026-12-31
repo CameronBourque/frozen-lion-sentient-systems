@@ -60,7 +60,7 @@ test("holds each agent's own records when two agents play at once", () => {
 
 	const result = readGame([logFile]);
 
-	expect(result.ok && result.game.agents).toEqual([
+	expect(result.ok && result.game.agents.map(({ player, records }) => ({ player, records }))).toEqual([
 		{
 			player: 3,
 			records: [
@@ -164,7 +164,8 @@ test("joins a game's files in the order they started, and a replayed turn keeps 
 	expect(result.game.agents[0].records.map((record) => record.event === "action" ? record.reason : record.event)).toEqual(["turn_ended", "First try", "Replay", "turn_ended"]);
 	expect(result.game.metrics?.get(1)?.start?.get(3)?.score).toBe(10);
 	expect(result.game.metrics?.get(2)?.start?.get(3)?.score).toBe(20);
-	expect(result.game.warnings).toEqual([]);	expect(result.logs).toEqual([
+	expect(result.game.warnings).toEqual([]);
+	expect(result.logs).toEqual([
 		{ file: earlierLog, start: EARLIER, firstTurn: 1, lastTurn: 1 },
 		{ file: laterLog, start: LATER, firstTurn: 2, lastTurn: 2 },
 	]);

@@ -141,7 +141,7 @@ function snapshotLines(turn: MetricsTurn | undefined, last: boolean): Map<number
 
 // The game's turns, so every agent has the same snapshots.
 export function gameSnapshotTurns(game: GameData): number[] {
-	const ended = game.agents.flatMap(({ records }) => endedTurns(records));
+	const ended = game.agents.flatMap(({ branch }) => endedTurns(branch));
 
 	return snapshotTurns([...ended, ...(game.metrics?.keys() ?? [])]);
 }

@@ -3,7 +3,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { metricsFilePath } from "../metrics/metrics-file.js";
-import { type AgentData, endedTurns, gameAgents, type GameRecord, type MetricsTurns, parseLog, parseMetrics } from "./game-data.js";
+import { branchMetrics, branchRecords, finishedBranch } from "./branch.js";
+import { type AgentData, endedTurns, gameAgents, type GameRecord, type MetricsTurns, type MetricsWritten, parseLog, parseMetrics } from "./game-data.js";
 
 // No metrics file leaves every measure missing; reliability still counts.
 export interface GameData {
@@ -81,20 +82,13 @@ function byStart(a: LogText, b: LogText): number {
 	return a.start.localeCompare(b.start);
 }
 
-// A later file's write replaces the earlier one, as in parseMetrics.
-function mergeMetrics(into: MetricsTurns, later: MetricsTurns): void {
-	later.forEach((points, turn) => {
-		into.set(turn, { ...into.get(turn), ...points });
-	});
-}
-
-function readMetrics(logFile: string, metrics: MetricsTurns, warnings: string[]): boolean {
+function readMetrics(logFile: string, writes: MetricsWritten[], warnings: string[]): boolean {
 	const metricsFile = metricsFilePath(logFile);
 
 	try {
 		const parsed = parseMetrics(fs.readFileSync(metricsFile, "utf8"), metricsFile);
 
-		mergeMetrics(metrics, parsed.value);
+		writes.push(...parsed.value);
 		warnings.push(...parsed.warnings);
 
 		return true;
@@ -106,7 +100,6 @@ function readMetrics(logFile: string, metrics: MetricsTurns, warnings: string[])
 	}
 }
 
-// A turn replayed in a later file comes after, so it replaces the first.
 export function readGame(paths: string[]): GameResult {
 	const expanded = expandFolders(paths);
 
@@ -131,7 +124,7 @@ export function readGame(paths: string[]): GameResult {
 
 	const records: GameRecord[] = [];
 	const warnings: string[] = [];
-	const metrics: MetricsTurns = new Map();
+	const writes: MetricsWritten[] = [];
 	let metricsRead = false;
 
 	for (const log of logs) {
@@ -140,10 +133,11 @@ export function readGame(paths: string[]): GameResult {
 		log.records = parsed.value;
 		records.push(...parsed.value);
 		warnings.push(...parsed.warnings);
-		metricsRead = readMetrics(log.file, metrics, warnings) || metricsRead;
+		metricsRead = readMetrics(log.file, writes, warnings) || metricsRead;
 	}
 
-	const agents = gameAgents(records);
+	const branch = finishedBranch(records, writes);
+	const agents = gameAgents(records, branchRecords(logs.map((log) => log.records), branch));
 
 	if (agents.length === 0) {
 		return { ok: false, error: `No turn_ended record in ${expanded.files.join(", ")}, so there is no agent to measure` };
@@ -153,5 +147,9 @@ export function readGame(paths: string[]): GameResult {
 		warnings.push("The game has no metrics file, so every measure is missing");
 	}
 
-	return { ok: true, game: { agents, metrics: metricsRead ? metrics : undefined, warnings }, logs: logs.map(logFile) };
+	if (branch !== undefined && writes.some(({ turn }) => turn < branch.firstTurn)) {
+		warnings.push(`The checkpoint IDs go back only to turn ${branch.firstTurn}, so the turns before it may include some that a load undid`);
+	}
+
+	return { ok: true, game: { agents, metrics: metricsRead ? branchMetrics(writes, branch) : undefined, warnings }, logs: logs.map(logFile) };
 }

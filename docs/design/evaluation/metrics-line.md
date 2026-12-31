@@ -72,9 +72,7 @@ Numbers the line already holds, such as techs and military strength, aren't repe
 
 ## Turns and failures
 
-The checkpoint ID is the one that the game's next save will take. Turns repeat after a reload, but each load gives the game a new ID, so the review can follow only the lines of the branch that finished the game.
-
-The review doesn't read the ID yet, so the lines of turns that a load to an earlier save undid stay in it. [checkpoint-in-metrics.md](../../roadmap/phase-4/checkpoint-in-metrics.md) plans it.
+The checkpoint ID is the one that the game's next save will take. Turns repeat after a reload, but each load gives the game a new ID, so the review follows only the lines of the [branch that finished](branch.md) the game.
 
 A line has no ID when the core mod couldn't write one, or when it is from before the IDs.
 
@@ -94,11 +92,11 @@ A turn that the game starts again, after it cancels the end turn, writes none, a
 
 When the loaded turn's own write failed before the load, such as when the load came as the turn began, the turn has no `start` lines.
 
-The turns after a load replay the game, so they write their `start` lines again. The review keeps the latest write for each turn and point, so a player who left the game drops out of a replayed turn.
+The turns after a load replay the game, so they write their `start` lines again. The review reads one whole write for each turn and point, so a player who left the game drops out of a replayed turn. [branch.md](branch.md#what-counts) says which write.
 
 A load starts new files, so the replay is often in a later file, and the evaluator [joins a game's files](skill-measure/report.md#files-read) in the order they started.
 
-The file holds the writes in the order they were made, so the latest is the last one in the file, whatever its `time`.
+The file holds the writes in the order they were made, so the evaluator goes by their place in the file, whatever their `time`.
 
 The game updates the score categories at once and the score only when it processes the turn, as [scoreboard.md](../../findings/state/scoreboard.md#score-tab) says.
 
@@ -118,8 +116,8 @@ When the metrics can't be read or written, or there is no log file to put them n
 | The lines are written when the first agent starts a game turn, and once more when the bridge stops | Every game starts from its first turn, and the score and its categories agree. The stop keeps the last turn's numbers after the agent played |
 | One write for each game turn, not one for each agent | A write already has a line for every player, so a second agent's write would repeat it. One write also compares the players at the same moment |
 | Each line carries its point and the time of its write | A turn can have a start write, a replay after a load, and a final write, and the evaluator needs to keep them apart |
-| The review keeps the latest write of each turn and point, by its place in the file | A replayed turn's whole write replaces the old one, so a player who left drops out. The file's order can't move with the clock, as a `time` can |
+| The review reads one whole write of each turn and point, and orders the writes by their place in the file | A player who left drops out of a replayed turn. The file's order can't move with the clock, as a `time` can |
 | A turn started again, or loaded onto, keeps the `start` lines it already has | The agent may have played part of it, so a second write would label a mid-turn reading as the start. Lines tied to a save would replace this, as memory and journals will be |
 | The metrics include players the agent has not met | The agent never reads the file during the game, and the review needs every player to rank the agent |
-| Each line carries a checkpoint ID | After a reload, the review can follow the branch that finished the game |
+| Each line carries a checkpoint ID | After a reload, the review follows the branch that finished the game |
 | The ID comes from the metrics call, not from a read of its own | A save between two reads would give the numbers the ID of the save after it |

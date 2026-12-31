@@ -132,7 +132,7 @@ export function measureStateSize(game: GameData, agent: AgentData): GameStateSiz
 	const pairs = pairCalls(agent.records);
 	const fits = fitModels(pairs);
 	const fitsByModel = new Map(fits.map((fit) => [modelKey(fit), fit]));
-	const records = agent.records.filter((record): record is StateSizeRecord => record.event === "state_size" && record.answer !== true);
+	const records = agent.branch.filter((record): record is StateSizeRecord => record.event === "state_size" && record.answer !== true);
 	const snapshots = new Map(gameSnapshotTurns(game).map((turn) => [turn, stateSnapshot(records.find((record) => record.turn === turn), pairs, fitsByModel)]));
 
 	return { fits, snapshots };

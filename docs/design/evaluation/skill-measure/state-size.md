@@ -14,7 +14,7 @@ A `model_call` with no `mode`, from an older log, fits in a line of its own, and
 - A `state_size` with no `model_call` before the next one is skipped, as its turn stopped before it called the model.
 - A line needs at least 2 turn messages with different sizes. With fewer, its fixed part and tokens per byte are missing.
 
-Each snapshot reads the first `state_size` of its turn outside an answer turn, the state as the turn began. Its tokens, and each section's, are its bytes times the tokens per byte of the model that read it.
+Each snapshot reads the first `state_size` of its turn on the [branch that finished](../branch.md), outside an answer turn. It is the state as the turn began. Its tokens, and each section's, are its bytes times the tokens per byte of the model that read it.
 
 A snapshot with no `state_size`, as in a log from before the record, has its bytes and tokens missing. One whose turn message no model call read, or whose model has no line, has only its tokens missing.
 

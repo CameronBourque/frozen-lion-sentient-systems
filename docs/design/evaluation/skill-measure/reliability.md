@@ -31,6 +31,8 @@ Each `model_call` record names its `player`, so the calls of an agent that plays
 
 The evaluator gives each number for the whole game, and for the window of each [snapshot turn](report.md#snapshot-turns): the sum of the turns after the snapshot turn before it, up to its own. So the reliability numbers line up with the measures. The records of a turn that never ended go to the last window.
 
+A turn that a load undid can be later than the last snapshot, such as turn 20 of a game that finished on turn 15. It counts only in the whole game's numbers. An undone turn that the agent played again counts in its window, with both tries.
+
 ## Missing numbers
 
 The `action` and `model_call` records are at the `decisions` level, which is the default [log level](../../core/bridge/logs.md). A log with neither, such as one at `info` or quieter, marks the failed action rate and the tokens and cost per turn missing, as missing data would be in a production service's logs.
