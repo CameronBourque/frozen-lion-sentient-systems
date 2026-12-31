@@ -343,8 +343,25 @@ describe("a denouncement", function()
 		assert.same({ { action = { 1, 0, env.DiplomacyActionTypes.DENOUNCE } } }, env.requests)
 	end)
 
-	it("is held for any other player, and goes out after the switch", function()
+	it("isn't held when the game can send it for any player", function()
 		local env, held, world = Load({ met = { 4 } })
+
+		world.sendsAnyAction = true
+		env.ExposedMembers.SentientSystems.canDenounceAnyone = function()
+			return true
+		end
+
+		assert.equal("{\"ok\":true}", Helpers.Unwatched(env.SentientSystems_Denounce(1, 4)))
+		assert.same({}, held)
+		assert.same({ { action = { 1, 4, env.DiplomacyActionTypes.DENOUNCE } } }, env.requests)
+	end)
+
+	it("is held for any other player when the game can't, and goes out after the switch", function()
+		local env, held, world = Load({ met = { 4 } })
+
+		env.ExposedMembers.SentientSystems.canDenounceAnyone = function()
+			return false
+		end
 
 		assert.equal(HELD, env.SentientSystems_Denounce(1, 4))
 		assert.same({ { "Denounce", 1, 4 } }, held)

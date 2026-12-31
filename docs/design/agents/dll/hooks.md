@@ -4,7 +4,9 @@ What the hooks of each DLL do, when they act, how Lua reads that they are on, an
 
 ## Diplomacy DLL
 
-It lets an agent [denounce any player during your turn](../../../findings/actions/diplomacy/denouncements.md#why-the-game-drops-it), with no switch. It holds only diplomacy actions that need a DLL: denouncements now, and any that [phase 6](../../../roadmap/phase-6/README.md) finds.
+It lets an agent [denounce any player during your turn](../../../findings/actions/diplomacy/denouncements.md#why-the-game-drops-it), with no switch. One hook notes that Lua sends a denouncement, and another passes the game's check on `GAME_MODE` only then.
+
+It holds only diplomacy actions that need a DLL: denouncements now, and any that [phase 6](../../../roadmap/phase-6/README.md) finds.
 
 It is also the DLL that the game loads. It passes every call on to the game's own DLL, and loads another mod's DLL and the local game DLL.
 
@@ -30,6 +32,8 @@ The game loads the diplomacy DLL in every Gathering Storm game while the mod is 
 ## Status
 
 Lua reads the status of each DLL with a call that the game has already, and numbers that no player has. Without our hook, the game answers false.
+
+`UI/SentientSystemsAgents_DllStatus.lua` in the agent players mod reads the diplomacy status before each denouncement. The action's number there has to match `src/diplomacy.h` in the DLL.
 
 | DLL | Call |
 | --- | --- |

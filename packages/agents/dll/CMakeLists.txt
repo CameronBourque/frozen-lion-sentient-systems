@@ -136,6 +136,8 @@ endfunction()
 
 add_dll_test(pass-through "${game}")
 add_dll_test(missing-game-dll "${empty_game}")
+add_dll_test(diplomacy-hooks "${game}")
+target_sources(diplomacy-hooks PRIVATE src/diplomacy.cpp)
 add_dll_test(hooks "${game}" "$<TARGET_FILE:hooked>")
 add_dependencies(hooks hooked)
 add_dll_test(next-dll "${game}" "$<TARGET_FILE:other_mod>" "${CMAKE_SOURCE_DIR}/SentientSystemsAgents_GameCore.sql")

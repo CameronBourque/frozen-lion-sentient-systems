@@ -1,6 +1,8 @@
 # Denouncements
 
-Status: confirmed. In a running game with Gathering Storm, `DiplomacyManager.SendAction` denounced a player with no session, when the local player was the sender or the target. For any other target, the game's DLL drops the call. With that one check skipped in memory, it worked for every target.
+Status: confirmed. In a running game with Gathering Storm, `DiplomacyManager.SendAction` denounced a player with no session, when the local player was the sender or the target.
+
+For any other target, the game's DLL drops the call. With that one check skipped, by a change in memory or by our DLL's hooks, it worked for every target.
 
 How an agent in a human seat can denounce a player with no session and no switch, and what stops it. The wars that need a denouncement are in [kinds-of-war.md](kinds-of-war.md).
 
@@ -8,7 +10,6 @@ How an agent in a human seat can denounce a player with no session and no switch
 
 1. Does `SendAction` work for an agent in a local game?
 2. Do the other actions of `DiplomacyActionTypes`, such as `DECLARE_FRIEND`, `ALLY`, and `SET_EMBASSY`, go out the same way, and do they ask the other player first?
-3. In a running game, does `SendAction` return false for a type that doesn't exist, with nothing in the logs?
 
 ## What we know now
 
@@ -57,11 +58,19 @@ The function at `0x1801659F0` makes the check on `GAME_MODE`. It has two callers
 
 ### The send function
 
-From game files, 2026-12-31. No hook has used these yet.
+From game files, except where a line says otherwise, 2026-12-31.
 
 - **`SendAction` goes through `0x180187ED0`.** Its arguments are the sender, the target, the action's type, and the table. It makes the action, and calls `0x180187D30` with it.
 - **One other function goes through it,** at `0x180596530`. It passes the same arguments on. What calls it wasn't found.
-- **A type that doesn't exist returns false.** The function looks up the type first, and returns before it uses either player. So a hook there can answer Lua whether it is on, and the call is safe without the hook.
+- **A type that doesn't exist returns false.** The function looks up the type first, and returns before it uses either player. In a running game, a call with type 7332 and player -1 on both sides returned false.
+- **An AI's own denouncement never reaches the `GAME_MODE` check.** `0x180187D30` asks it only when the sender is human. An action from an AI has its own branches.
+
+### With hooks on both functions
+
+One hook on `0x180187ED0` notes that a denouncement is being sent, and one on `0x1801659F0` answers true only then. Confirmed in two hosted games in a row, with only the mod's DLL, 2026-12-31:
+
+- **An agent denounced an AI, another agent, and you, all during your turn.** Each took under 50 ms and cost 25 grievances. No leader screen opened, and your turn stayed active.
+- **The hook can tell Lua that it is on.** It answers true to type 7331, which the game doesn't have.
 
 ## Method
 
@@ -71,7 +80,8 @@ From game files, 2026-12-31. No hook has used these yet.
 4. For the switch, call `PlayerManager.SetLocalPlayerAndObserver` with the agent in `GameCore_Tuner`. Set the slots of the other human players back to `SS_TAKEN`, send the call, and switch back.
 5. For the game speed, host a new game with `GameConfiguration.SetGameSpeedType`, let you and an AI meet, and denounce it on turn 1. End each turn, and read the check for a formal war.
 6. For the check, find the function in the DLL through the text "Sending Action", and disassemble it with `dumpbin`. In the running game, check the bytes at both jumps, replace them with `nop`, repeat step 2, and put the bytes back.
-7. For the send function, find the code that registers the name `SendAction` for Lua, and follow its calls to `0x180187D30`. List every direct call and jump to `0x180187ED0`, and every direct call to `0x1801659F0`.
+7. For the hooks, build the DLL with `npm run build:dll` and host a new game with two agents. Let everyone meet with `SetHasMet` in `GameCore_Tuner`, and call `SentientSystems_Denounce` in `SentientSystemsCore_UI` for each target.
+8. For the send function, find the code that registers the name `SendAction` for Lua, and follow its calls to `0x180187D30`. List every direct call and jump to `0x180187ED0`, and every direct call to `0x1801659F0`.
 
 ## Results
 
@@ -91,4 +101,12 @@ Turn 97, with you as player 0. The time is from the call to the UI state seeing 
 | 1 to AI 4 | 0 | Yes | Denounced | 70 ms |
 | 2 to agent 1 | 0 | Yes | Denounced | 70 ms |
 
-Date checked: running game on 2026-12-30, and the send function in the game files on 2026-12-31.
+Turn 1 of two new games, with the hooks on and you as the local player:
+
+| From and to | First game | Second game |
+| --- | --- | --- |
+| 1 to AI 3 | 33 ms | 49 ms |
+| 2 to agent 1 | 32 ms | 49 ms |
+| 2 to you | 32 ms | 49 ms |
+
+Date checked: running game on 2026-12-30, and the send function in the game files and the hooks in a running game on 2026-12-31.

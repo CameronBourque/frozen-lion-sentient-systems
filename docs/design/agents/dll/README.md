@@ -2,7 +2,7 @@
 
 The two DLLs of the agent players mod: the diplomacy DLL, which works in every game, and the local game DLL, which a [local game](../slot-type/game-modes.md#local) needs. How each hook was found is in the [DLL findings](../../../findings/dll/README.md).
 
-The diplomacy DLL loads and checks the game's code, but has no hooks yet, and the local game DLL isn't built. The [roadmap](../../../roadmap/phase-4/README.md#steps) has the steps.
+The diplomacy DLL sends an agent's denouncements at once. It has no plugin for Civ6DllLoader yet, and the local game DLL isn't built. The [roadmap](../../../roadmap/phase-4/README.md#steps) has the steps.
 
 | File | Covers |
 | --- | --- |

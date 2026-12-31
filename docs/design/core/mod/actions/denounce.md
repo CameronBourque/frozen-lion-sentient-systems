@@ -6,10 +6,10 @@ How the core mod denounces a player for an agent with no leader screen, when it 
 
 ## When it goes out
 
-- **At once**, when the agent or the target is the local player. So an agent beside you can denounce you during your turn.
-- **At the agent's switch**, for any other target. It is a [held request](../../../architecture/held-requests.md) until then, since the game drops the call. The turns until the wars that it opens count from the switch.
+- **At once**, when the agent or the target is the local player, or when the hooks of the [diplomacy DLL](../../../agents/dll/hooks.md#diplomacy-dll) are on. So an agent beside you can denounce anyone during your turn.
+- **At the agent's switch**, for any other target while the hooks are off. It is a [held request](../../../architecture/held-requests.md) until then, since the game drops the call. The turns until the wars that it opens count from the switch.
 
-The [diplomacy DLL](../../../agents/dll/hooks.md#diplomacy-dll) will send those at once too. Its hooks are a [step of phase 4](../../../../roadmap/phase-4/dll-diplomacy.md).
+Core asks `canDenounceAnyone()` in the [shared table](../../../architecture/agent-players.md#player-list), where the agent players mod answers with [the DLL's status](../../../agents/dll/hooks.md#status). With no such function, core holds as if the hooks were off.
 
 After it goes out, core calls `noteDenouncement(playerID, otherPlayerID)` in the [shared table](../../../architecture/agent-players.md#player-list), and the agent players mod [tells you](../../../agents/deals-and-wars.md#denouncements). With no such function, core only denounces.
 
@@ -36,4 +36,5 @@ On the bridge, the `denounce` spec in `src/actions/diplomacy.ts` declares the ca
 | The action refuses a second denouncement | The game carries it out, with 25 more grievances and no gain |
 | The refusal says when the other side's denouncement counts | The agent wants a war, and it can already declare one |
 | The tool gives no number of turns for the wait, and points to the state | The number is the game's data, which a mod can change, and the state counts it down |
+| Core asks the agent players mod, not the DLL | The DLL is that mod's, and core has no idea of it. The hold is also that mod's, so core needs the answer only when it is there |
 | Core tells the agent players mod, and sends no notice itself | Core doesn't know which players are people |

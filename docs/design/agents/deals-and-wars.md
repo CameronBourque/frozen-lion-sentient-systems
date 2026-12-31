@@ -20,9 +20,9 @@ A war begins as soon as the agent declares it, which can be during your turn. It
 
 ### Denouncements
 
-An agent's denouncement of you goes out at once, also during your turn, and no leader screen opens. One of an AI or another agent [waits for that agent's switch](../core/mod/actions/denounce.md#when-it-goes-out).
+An agent's denouncement goes out at once, also during your turn, and no leader screen opens. When [the diplomacy DLL](dll/hooks.md#diplomacy-dll) can't add its hooks, one of an AI or another agent [waits for that agent's switch](../core/mod/actions/denounce.md#when-it-goes-out).
 
-The game doesn't tell you about it, so `UI/SentientSystemsAgents_Notices.lua` in the agent players mod sends you a notification that names the agent, in the game's own words. It goes only to players whom the lobby marked as people.
+The game doesn't tell you when an agent denounces you, so `UI/SentientSystemsAgents_Notices.lua` in the agent players mod sends you a notification that names the agent, in the game's own words. It goes only to players whom the lobby marked as people.
 
 ### Names
 

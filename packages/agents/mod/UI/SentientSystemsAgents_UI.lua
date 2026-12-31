@@ -1,6 +1,7 @@
 -- UI script of the agent players mod: docs/design/agents/README.md
 
 include("SentientSystemsCore_Common")
+SentientSystems_Include("SentientSystemsAgents_DllStatus")
 SentientSystems_Include("SentientSystemsAgents_Notices")
 SentientSystems_Include("SentientSystemsAgents_SeatNames")
 SentientSystems_Include("SentientSystemsAgents_Seats")
@@ -33,6 +34,7 @@ end
 
 -- Core made the table: docs/design/architecture/agent-players.md#player-list
 local function ShareWithCore()
+	ExposedMembers.SentientSystems.canDenounceAnyone = SentientSystems_CanDenounceAnyone
 	ExposedMembers.SentientSystems.holdRequest = SentientSystems_HoldForAgent
 	ExposedMembers.SentientSystems.isTurnDone = SentientSystems_IsTurnDone
 	ExposedMembers.SentientSystems.noteAction = SentientSystems_NoteAction
