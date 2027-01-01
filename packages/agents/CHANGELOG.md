@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.20.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/agents-v0.19.0...agents-v0.20.0) (2027-01-01)
+
+
+### Features
+
+* **agents:** hold an AI request that the game refuses ([512213e](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/512213ea433c78af0f85c63a202f9f1d6b04c1f9))
+* **agents:** keep each type of AI request ([512213e](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/512213ea433c78af0f85c63a202f9f1d6b04c1f9))
+* **agents:** let a local round go on after an AI's request ([512213e](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/512213ea433c78af0f85c63a202f9f1d6b04c1f9))
+* **agents:** load a DLL for local games ([512213e](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/512213ea433c78af0f85c63a202f9f1d6b04c1f9))
+
 ## [0.19.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/agents-v0.18.0...agents-v0.19.0) (2026-12-31)
 
 
