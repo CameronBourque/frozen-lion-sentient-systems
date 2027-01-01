@@ -19,7 +19,7 @@ What differs from a [hosted game](done/agent-players-mod.md#hosted-game) is in [
    For a new local game, [change only the game mode](../../findings/tuner/local-human-seats.md#from-a-hosted-games-setup), so the lobby's choices stay. Host it with `SERVER_TYPE_NONE`. With Steam offline, check that the refused host changes none of them.
 
    Keep **Start Game** and **Load Game** on with no connection, in place of the [gray buttons](done/agent-players-mod.md#hosted-game). Say in the lobby which kind starts. Commit: `feat(agents): start a local game when hosting fails`.
-6. **Version check in the lobby.** Before a local game with a second human seat, check the game's version, as [dll/hooks.md](../../design/agents/dll/hooks.md#when-the-hooks-arent-on) describes. Commit: `feat(agents): check the game's version before a local game`.
+6. **Version check in the lobby.** Before a new local game with a second human seat, check the game's version and the ruleset, as [dll/hooks.md](../../design/agents/dll/hooks.md#when-the-hooks-arent-on) describes. Commit: `feat(agents): check the game's version before a local game`.
 7. **Message in game.** Show the message that [dll/hooks.md](../../design/agents/dll/hooks.md#when-the-hooks-arent-on) describes, with a Lua test for each row of its table. With only you and the native AI, show none. Commit: `feat(agents): say why a local game can't run`.
 8. **Load in the pause menu.** Turn on the mod's **Load Game** in a hosted game with no connection, which the [pause menu step](done/game-mode.md#load-in-the-pause-menu) leaves gray. The main menu then loads the save as a local game.
 

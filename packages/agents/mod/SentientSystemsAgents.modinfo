@@ -75,8 +75,10 @@
 			<File>UI/SentientSystemsAgents_AutosaveSetting.lua</File>
 			<File>UI/SentientSystemsAgents_Connection.lua</File>
 			<File>UI/SentientSystemsAgents_GameStart.lua</File>
+			<File>UI/SentientSystemsAgents_LocalGameCheck.lua</File>
 			<File>UI/SentientSystemsAgents_PendingLoad.lua</File>
 			<File>UI/SentientSystemsAgents_SeatNames.lua</File>
+			<File>UI/SentientSystemsAgents_Seats.lua</File>
 		</ImportFiles>
 	</FrontEndActions>
 	<InGameActions>
@@ -103,8 +105,9 @@
 			<File>UI/SentientSystemsAgents_AutosaveSetting.lua</File>
 			<File>UI/SentientSystemsAgents_Camera.lua</File>
 			<File>UI/SentientSystemsAgents_Connection.lua</File>
-			<!-- For the main menu, which finds only the files in this list after a game. -->
+			<!-- These two are for the main menu, which finds only this list's files after a game. -->
 			<File>UI/SentientSystemsAgents_GameStart.lua</File>
+			<File>UI/SentientSystemsAgents_LocalGameCheck.lua</File>
 			<File>UI/SentientSystemsAgents_HeldRequests.lua</File>
 			<File>UI/SentientSystemsAgents_DllStatus.lua</File>
 			<File>UI/SentientSystemsAgents_Notices.lua</File>
@@ -241,6 +244,7 @@
 		<File>UI/SentientSystemsAgents_InGameLoad.xml</File>
 		<File>UI/SentientSystemsAgents_LoadGameMenu.lua</File>
 		<File>UI/SentientSystemsAgents_LoadGameMenu.xml</File>
+		<File>UI/SentientSystemsAgents_LocalGameCheck.lua</File>
 		<File>UI/SentientSystemsAgents_Lobby.lua</File>
 		<File>UI/SentientSystemsAgents_Lobby.xml</File>
 		<File>UI/SentientSystemsAgents_DllStatus.lua</File>

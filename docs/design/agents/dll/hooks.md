@@ -57,8 +57,12 @@ The mod starts a local game only when it [can't host a game](../slot-type/game-m
 
 Lua can read the status only in game, because the game loads the DLL as a game starts. So there are two checks:
 
-- **In the lobby.** Before a local game with a second human seat, it checks that the game's version is one that the local game DLL knows. If not, it doesn't start the game, and says that the mod needs an update.
+- **In the lobby.** When Civ VI refuses to host a new game with a second human seat, `SentientSystemsAgents_LocalGameCheck.lua` checks the version and the ruleset. If one is wrong, no game starts, and a message says what to do. The setup stays.
+  - **The version** has to be the one that the [DLL's hashes](loading.md#hook-check) match. If not, the mod needs an update.
+  - **The ruleset** has to be Gathering Storm, because the game loads our DLL [with no other](../../../findings/dll/loading.md#what-we-know-now).
 - **In game.** After each start and load of a local game, the agent players mod asks for the hooks before your first turn. If the answer is false and the game has a second human seat, a message says why, and its only button exits to the main menu.
+
+The lobby checks no load, because only the loaded game shows its seats. The check in game covers it.
 
 | What Lua finds | What the message says |
 | --- | --- |
@@ -79,6 +83,8 @@ Each message also says that a hosted game works without the DLL, once Steam and 
 | No setting turns off the local game DLL | It loads only in a local game, and one with a second human seat can't run without it |
 | Every local game asks for it, whatever its seats | One rule covers agents and a second person. A local game runs only when a hosted one can't, so few games ask |
 | The local game DLL loads through a diplomacy hook, not one of its own | It isn't loaded yet when Lua asks. So a local game can't run when the diplomacy hooks are off, but a game update is the likely cause, and it would probably stop both DLLs |
+| The lobby checks after a refused host, not as you change a setting | A hosted game runs with any version and ruleset, and Civ VI [can still host after a drop](../../../findings/tuner/multiplayer.md#hosted-from-the-tuner-with-two-humans). Only the refusal says that a local game is next |
+| The lobby compares the version's text, not the game's files | Lua can't read the files. The DLL still checks its hashes in game |
 | One status for all the local game hooks | A local game with a second human seat needs every one of them |
 | With only you and the native AI, a local game plays on without the hooks | You are always the local player there, so the game delivers every request to you |
 | The message in game has no way to play on | The first AI deal to an agent would [stop the round for good](../../../findings/actions/diplomacy/local-game-wars.md#an-ais-deal-while-the-ais-play) |

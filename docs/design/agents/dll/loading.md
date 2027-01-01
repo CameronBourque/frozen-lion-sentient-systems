@@ -27,6 +27,7 @@ With one on, it [ignores the row](../../../findings/dll/loader-plugin.md#both-wa
 Each DLL has one list of the functions that its hooks replace or depend on. Each entry holds the function's place, its size, and a hash of its code.
 
 - **It checks the whole list first.** It reads each function from the game's file, because another mod may have changed the code in memory. When one hash differs, the DLL hooks nothing, and the log gives the hash that it found.
+- **The mod holds the version that the hashes match.** It is `KNOWN_VERSION` in `SentientSystemsAgents_LocalGameCheck.lua`, for the [check in the lobby](hooks.md#when-the-hooks-arent-on). Change it with the hashes.
 - **All the hooks go in, or none.** When MinHook fails on one, the DLL takes out the others.
 - **They come out when the DLL unloads,** all at once. The diplomacy DLL unloads the local game DLL before the game's. The game loads the DLL again for the next game. Another mod can [keep the game's DLL loaded](../../../findings/dll/chaining.md#beside-dedesync) in between, and a hook left there would call code that is gone.
 

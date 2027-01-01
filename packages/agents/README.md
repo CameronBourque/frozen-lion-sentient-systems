@@ -26,7 +26,9 @@ After a restart with the mod on, the main menu has a **Sentient Systems** entry 
 
 Beside the seats are the settings of the game's **Host Game** screen, and the map size sets how many seats there are. **Turn Style** sets whether people and agents play at the same time or one at a time.
 
-**Start Game** starts a private hosted game with those seats and settings, where an agent's seat is a human seat. That needs a connection to the 2K account. When Civ VI can't host, a local game starts instead, with the same seats and settings. A line beside the button says which kind to expect.
+**Start Game** starts a private hosted game with those seats and settings, where an agent's seat is a human seat. That needs a connection to the 2K account.
+
+When Civ VI can't host, a local game starts instead, with the same seats and settings. With agents or other people, it needs Windows and the Gathering Storm rules. A line beside the button says which kind to expect.
 
 How the mod adds the lobby is in [agent-option.md](../../docs/design/agents/slot-type/agent-option.md).
 
