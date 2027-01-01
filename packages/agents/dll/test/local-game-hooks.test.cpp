@@ -7,6 +7,7 @@
 #include <cstring>
 
 #include "../src/local-game.h"
+#include "../src/statements.h"
 #include "check.h"
 #include "write-jump.h"
 
@@ -14,13 +15,18 @@ static constexpr std::uint32_t GAME_SIZE = 0x400000;
 // Each is the place right after a call to the game mode check.
 static constexpr std::uint32_t STATEMENT = 0x187063;
 static constexpr std::uint32_t TURN_ENDS[] = { 0x49cc1, 0x5c866, 0x4b754 };
-static constexpr std::uint32_t OTHER_CALLER = 0x1870c7;
+static constexpr std::uint32_t LOCAL_PLAYER_STATEMENT = 0x1870c7;
+static constexpr std::uint32_t OTHER_CALLER = 0x15ccbb;
 static constexpr std::uint32_t HAS_SESSION = 0x186070;
 static constexpr std::uint32_t GET_PLAYERS = 0x305dc0;
 static constexpr std::uint32_t FREE_SPACE = 0x1000;
 static constexpr int LOCAL_PLAYER = 4;
+static constexpr int AGENT = 5;
+static constexpr int AI = 6;
+static constexpr int NO_PLAYER = 7;
 
 static constexpr std::uint32_t IS_MULTIPLAYER = 0x1657e0;
+static constexpr std::uint32_t HANDLE_STATEMENT = 0x187020;
 static constexpr std::uint32_t MARK_REPLACED = 0x653280;
 static constexpr std::uint32_t STATEMENT_TYPE = 0xbaef29be;
 static constexpr int DEAL = 7;
@@ -121,6 +127,49 @@ static bool AskFrom(std::uint32_t after) {
 	return reinterpret_cast<bool (*)(void*)>(g_game + after - 9)(&g_setup);
 }
 
+static void* GameGetPlayer(int id) {
+	static int players[NO_PLAYER];
+
+	return id < NO_PLAYER ? &(players[id] = id) : nullptr;
+}
+
+static bool GameIsHuman(void* player) {
+	return *static_cast<int*>(player) != AI;
+}
+
+static bool GameHandleStatement(Statement* statement) {
+	const bool delivers = AskFrom(LOCAL_PLAYER_STATEMENT);
+
+	// As the game does, so the hook can't read it after the call.
+	if (statement) statement->from = statement->to = NO_PLAYER;
+
+	return delivers;
+}
+
+static void TestDeals(const GameFunction& function) {
+	const auto handle = reinterpret_cast<bool (*)(Statement*)>(function.replacement);
+	const auto delivers = [handle](int from, int to) {
+		Statement deal = { nullptr, DEAL, {}, from, to };
+
+		return handle(&deal);
+	};
+
+	*function.original = reinterpret_cast<void*>(&GameHandleStatement);
+
+	Check(delivers(LOCAL_PLAYER, AGENT), "a deal from the local player reaches another human player");
+	Check(delivers(AGENT, LOCAL_PLAYER), "a deal from another human player reaches the local player");
+	Check(!delivers(AI, LOCAL_PLAYER), "an AI's deal gets the game's own answer");
+	Check(!delivers(LOCAL_PLAYER, AI), "a deal to an AI gets the game's own answer");
+	Check(!delivers(LOCAL_PLAYER, NO_PLAYER), "a deal to no player gets the game's own answer");
+
+	delivers(LOCAL_PLAYER, AGENT);
+	Check(!handle(nullptr), "no statement gets the game's own answer");
+
+	g_multiplayer = true;
+	Check(delivers(AI, LOCAL_PLAYER), "in multiplayer, the game's own answer stays for an AI's deal");
+	g_multiplayer = false;
+}
+
 static bool AllTurnsEnd(bool expected) {
 	for (const std::uint32_t after : TURN_ENDS) {
 		if (AskFrom(after) != expected) return false;
@@ -140,14 +189,18 @@ int wmain(int, wchar_t**) {
 	WriteJump(g_game + FREE_SPACE, isMultiplayer.replacement);
 	WriteJump(g_game + HAS_SESSION, reinterpret_cast<void*>(&GameHasSession));
 	WriteJump(g_game + GET_PLAYERS, reinterpret_cast<void*>(&GameGetPlayers));
+	WriteJump(g_game + 0x44f00, reinterpret_cast<void*>(&GameGetPlayer));
+	WriteJump(g_game + 0x2f9830, reinterpret_cast<void*>(&GameIsHuman));
 
-	for (const std::uint32_t after : { STATEMENT, TURN_ENDS[0], TURN_ENDS[1], TURN_ENDS[2], OTHER_CALLER }) WriteCaller(g_game + after, g_game + FREE_SPACE);
+	for (const std::uint32_t after : { STATEMENT, LOCAL_PLAYER_STATEMENT, TURN_ENDS[0], TURN_ENDS[1], TURN_ENDS[2], OTHER_CALLER }) WriteCaller(g_game + after, g_game + FREE_SPACE);
 
 	Check(AskFrom(STATEMENT), "a request between two other players becomes a notification");
 	Check(AllTurnsEnd(true), "a turn ends when no one has a session");
 	Check(!AskFrom(OTHER_CALLER), "any other caller gets the game's own answer");
 
-	g_playerWithSession = LOCAL_PLAYER + 1;
+	TestDeals(Find(functions, HANDLE_STATEMENT));
+
+	g_playerWithSession = AGENT;
 	Check(AllTurnsEnd(true), "a turn ends when another player has a session");
 
 	g_playerWithSession = LOCAL_PLAYER;

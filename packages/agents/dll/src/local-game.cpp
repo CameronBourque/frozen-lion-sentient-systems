@@ -5,6 +5,7 @@
 
 #include "held-requests.h"
 #include "return-address.h"
+#include "statements.h"
 
 // docs/findings/dll/ai-requests/hook.md has what each place does.
 static constexpr std::uint32_t HAS_SESSION = 0x186070;
@@ -14,6 +15,8 @@ static constexpr int ANY_STATEMENT = 2;
 
 // Where the game mode check returns to in each caller.
 static constexpr std::uintptr_t AFTER_STATEMENT = 0x187063;
+// docs/findings/dll/human-deals.md
+static constexpr std::uintptr_t AFTER_LOCAL_PLAYER_STATEMENT = 0x1870c7;
 static constexpr std::uintptr_t AFTER_AI_TURN = 0x49cc1;
 static constexpr std::uintptr_t AFTER_PLAYER_TURN = 0x5c866;
 static constexpr std::uintptr_t AFTER_GAME_TURN = 0x4b754;
@@ -26,7 +29,10 @@ static constexpr int FIND_VALUE = 12;
 
 static char* g_game;
 static bool (*g_isMultiplayer)(void*);
+static bool (*g_handleStatement)(Statement*);
 static void (*g_markReplaced)(char*, char*);
+
+static bool g_isBetweenHumans = false;
 
 static bool HasLocalPlayerSession() {
 	const char* players = reinterpret_cast<const char* (*)()>(g_game + GET_PLAYERS)();
@@ -43,6 +49,8 @@ static bool IsMultiplayer(void* setup) {
 	switch (caller) {
 		case AFTER_STATEMENT:
 			return true;
+		case AFTER_LOCAL_PLAYER_STATEMENT:
+			return answer || g_isBetweenHumans;
 		case AFTER_AI_TURN:
 		case AFTER_PLAYER_TURN:
 		case AFTER_GAME_TURN:
@@ -50,6 +58,13 @@ static bool IsMultiplayer(void* setup) {
 		default:
 			return answer;
 	}
+}
+
+// The game asks for the mode in this call, and may delete the statement.
+static bool HandleStatement(Statement* statement) {
+	g_isBetweenHumans = statement && IsHuman(statement->from) && IsHuman(statement->to);
+
+	return g_handleStatement(statement);
 }
 
 static int StatementType(char* notification) {
@@ -77,7 +92,7 @@ std::vector<GameFunction> LocalGameFunctions(HMODULE gameDll) {
 	std::vector<GameFunction> functions = {
 		{ 0x1657e0, 0x54, 0xa5a0bdcb4785b2f3, reinterpret_cast<void*>(&IsMultiplayer), reinterpret_cast<void**>(&g_isMultiplayer) },
 		// The callers, in the order of the places above.
-		{ 0x187020, 0x323, 0xea985e21ff48d1ea },
+		{ 0x187020, 0x323, 0xea985e21ff48d1ea, reinterpret_cast<void*>(&HandleStatement), reinterpret_cast<void**>(&g_handleStatement) },
 		{ 0x49bb0, 0x19b, 0x877addf557c6ed21 },
 		{ 0x5c4a0, 0x570, 0x3a81e4a5d1ae36bd },
 		{ 0x4afd0, 0x8bb, 0x712232421f4e4abd },

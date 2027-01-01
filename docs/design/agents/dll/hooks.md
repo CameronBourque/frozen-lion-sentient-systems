@@ -12,7 +12,7 @@ It is also the DLL that the game loads. It passes every call on to the game's ow
 
 ## Local game DLL
 
-In a local game, the game delivers no request or deal to a player who isn't the local player, and [the round stops](../../../findings/dll/ai-requests/hook.md#why-the-round-stops). The hooks make it send a notification, as a hosted game does. All but the last are built, and the [roadmap](../../../roadmap/phase-4/README.md#steps) has that one.
+In a local game, the game delivers no request or deal to a player who isn't the local player, and [the round stops](../../../findings/dll/ai-requests/hook.md#why-the-round-stops). The hooks make it send a notification, as a hosted game does.
 
 | Hooks | Finding |
 | --- | --- |
