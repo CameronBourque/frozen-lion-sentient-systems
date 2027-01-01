@@ -97,6 +97,8 @@ The agent players mod replaces `Test.lua`, an empty screen that the game always 
 
 `Test.lua` adds the entry, opens the lobby, and [starts the games](game-modes.md#starts-and-loads). The lobby's own script sets up the game.
 
+Each file of the mod's that a front-end script includes is also in the modinfo's in-game `SentientSystemsAgents_SharedScripts`. Otherwise, `include` [finds nothing after a game](../../../findings/lua/front-end/mod-lua.md#what-we-know-now), and the lobby can't start another one. A Lua test checks the list.
+
 ## Personality and sweat level
 
 Each **Agent** seat also gets a dropdown for personality and one for [sweat level](../sweat-level.md).

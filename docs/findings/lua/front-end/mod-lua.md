@@ -21,9 +21,9 @@ None open.
   Its **Close** button and Esc both closed it with `UIManager:DequeuePopup(ContextPtr)`, and it opened again.
 - **The game's own entries still work.** With the button added, **Single Player**, its submenus, and the other entries opened their screens and backed out to the menu. Confirmed, 2026-12-21.
 - **New front-end files need a restart.** After the button and the screen's files were added, the button showed with no restart, and a click opened a blank screen. After a restart, it opened the panel. Why the menu changed with no restart is not known. Confirmed, one boot each, 2026-12-21.
-- **`include` doesn't find a new file after a game.** The replaced `MainMenu.lua` included a file with a name that the game doesn't have. It loaded at the boot. After a game and an exit to the main menu, `include` raised no error and loaded nothing, by name or by path.
+- **After a game, `include` finds only files that an in-game action imports too.** A file that only `<FrontEndActions>` imported loaded at the first start. After an exit to the main menu, `include` raised no error and returned an empty list for it. A path found nothing either, on 2026-12-22.
 
-  A file in a front-end `ImportFiles` action [was found](../save-screens.md#the-load-screen).
+  In the same state, three files that an `ImportFiles` action in `<InGameActions>` also listed were found. Trying again 2 s and 6 s later changed nothing. Once the missing file was in the in-game action too, `include` found it after every exit. Confirmed, 2026-12-31.
 
   The replaced `MainMenu.lua` still ran, and `ContextPtr:LoadNewContext` still loaded the mod's screen. With the code moved into `MainMenu.lua`, the button worked after an exit. Confirmed, one exit each, 2026-12-22.
 - **An edit to the replaced file reloads it.** `MainMenu.lua` ran again with the edit while the main menu was open, with no restart. Confirmed, 2026-12-22.
@@ -47,13 +47,26 @@ None open.
 5. Click the button, close the screen with its button and with Esc, and open the game's own entries. Check `Lua.log` and the state list.
 6. To check the exit, start a game, and listen to the tuner's output with a script under `packages/core/bridge/scripts/` that logs each line with its time. Exit to the main menu from the pause menu.
 7. Check that the core mod's `GAME_EXIT` line comes before the front-end output. Delete the script after the check.
+8. For `include` after a game, print the length of the list that it returns in the `Test` state for each file, at the start and after an exit. Add the file that is missing to an `ImportFiles` action in `<InGameActions>`, restart, and exit from ten games in a row.
 
 ## Results
 
 On 2026-11-29, the front-end UI context made no state and printed nothing, after one boot with the mod on. On the exit from the pause menu, the core mod's print reached the tuner client 0.27 s before the first front-end output.
 
+On 2026-12-31, with the agent players mod, `include` after an exit returned:
+
+| File | In `<InGameActions>` too | Files found |
+| --- | --- | --- |
+| `SentientSystemsAgents_GameStart` | No | 0 |
+| `SentientSystemsAgents_AutosaveSetting`, `SentientSystemsAgents_PendingLoad`, and `SentientSystemsAgents_SeatNames` | Yes | 1 each |
+| `SentientSystemsAgents_GameStart`, after the change | Yes | 1, after ten of ten exits |
+
+The ten games were three local ones, five hosted ones, and two ordinary ones. None of the exits logged an error, and the mod's menu script started the hosted ones.
+
+After a restart, a hosted game's save loaded from the lobby's event after an exit, and then from the pause menu's event. Both came back with the agents in human seats.
+
 On 2026-12-21, the replaced `MainMenu.lua` printed `SENTIENT_HOOK_TEST MainMenu.lua from the test mod loaded` from `MainMenu` on the first boot. Its global read `true` from the tuner, and the mod read as enabled.
 
 After the button was added and the game restarted, `Lua.log` showed the click in `MainMenu`, the screen's load in `SentientSystemsTestScreen`, and a show for each of two opens. The state list grew from 32 states to 38: `SentientSystemsTestScreen`, and the screens the game's own entries load.
 
-Date checked: running game on Windows on 2026-11-29 and 2026-12-21, and the game files on 2026-11-29.
+Date checked: running game on Windows on 2026-11-29, 2026-12-21, and 2026-12-31, and the game files on 2026-11-29.

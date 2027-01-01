@@ -13,7 +13,7 @@ What differs from a [hosted game](done/agent-players-mod.md#hosted-game) is in [
 3. **Old end turns.** Keep [no note in core](../../design/architecture/held-requests.md) of a held end turn, with a Lua test. One from a seat that isn't human yet never goes out, and core then skips the agent's next one, so [the round stops](../../findings/dll/status.md#results).
 
    Commit: `fix(core): hold an agent's end turn after one that never went out`.
-4. **Menu script.** Fix the [menu script that fails after a game](../../tech-debt/menu-script-after-exit.md). Until then, nothing starts or loads a game after an exit, so the load in the pause menu can't work. Commit: `fix(agents): start games from the lobby after an exit`.
+4. **Menu script.** Import every file that the menu script includes [in every game too](../../design/agents/slot-type/agent-option.md#menu-entry), with a Lua test. Otherwise nothing starts or loads a game after an exit, and the load in the pause menu can't work. Commit: `fix(agents): start games from the lobby after an exit`.
 5. **Start and load.** In `SentientSystemsAgents_GameStart.lua`, try a hosted game, and start a local one when the host is refused. One function picks the kind for a new game, a load from the lobby, and a load that the main menu finishes.
 
    For a new local game, set your slot to `SS_TAKEN` and [change only the game mode](../../findings/tuner/local-human-seats.md#from-a-hosted-games-setup), so the lobby's choices stay. Host it with `SERVER_TYPE_NONE`. With Steam offline, check that the refused host changes none of them.
