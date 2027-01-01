@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.21.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/agents-v0.20.0...agents-v0.21.0) (2027-01-01)
+
+
+### Features
+
+* **agents:** deliver deals between human seats in a local game ([55c5893](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/55c5893377d2ac16e338fba5861e4fe9b6d00fc2))
+
 ## [0.20.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/agents-v0.19.0...agents-v0.20.0) (2027-01-01)
 
 
