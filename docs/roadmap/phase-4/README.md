@@ -88,7 +88,7 @@ The `#` column sets the order, and a step's file has no number. A step is one pu
 | 58 | DLL load | Our DLL loaded by the game with no hooks, alone and beside another mod's DLL | `feat(agents): load a DLL of the mod's own` | Done. See [dll.md](done/dll.md#dll-load) |
 | 59 | Diplomacy DLL | Hooks in the DLL that always loads, which send an agent's denouncement at once in every game | `feat: send an agent's denouncements at once` | Done. See [dll.md](done/dll.md#diplomacy-dll) |
 | 60 | AI requests in the DLL | A second DLL, loaded only when Lua asks, whose hooks turn an AI's request to an agent into a notification, and keep each one | `feat(agents): let a local round go on after an AI's request` | Done. See [dll.md](done/dll.md#ai-requests-in-the-dll) |
-| 61 | [Deals in the DLL](dll-deals.md) | Hooks that deliver deals between human seats, and a test of peace offers | `feat(agents): deliver deals between human seats in a local game` | |
+| 61 | Deals in the DLL | Hooks that deliver deals between human seats, and a test of peace offers | `feat(agents): deliver deals between human seats in a local game` | Done. See [dll.md](done/dll.md#deals-in-the-dll) |
 | 62 | [DLL in local games](dll-in-local-games.md) | The local game DLL asked for in each local game with agents, and both DLLs in one game | `feat(agents): load the local game DLL in local games` | |
 | 63 | [Local game](local-game.md) | A local game when hosting fails, its human seats, and a message when it can't run | `feat(agents): start a local game when hosting fails` | |
 | 64 | [Deals in a local game](local-game-deals.md) | An agent's deals on the game's own screens, and a notice of its wars | `feat(agents): answer agents' deals in a local game` | |

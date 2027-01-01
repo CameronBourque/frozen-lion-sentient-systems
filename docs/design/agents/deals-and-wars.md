@@ -35,9 +35,8 @@ A local game makes no notification for an agent's offer, and an AI's deal to an 
 - **Deals go out as in a hosted game.** The game sends the notification, with the agent's leader in its text, and saves the deal with the game.
 - **The deal screen has to treat an agent as a human player.** Without that change to the screen, you can't refuse a deal or accept a gift. See [local-game-notices.md](../../findings/actions/diplomacy/local-game-notices.md#the-leader-screen).
 - **The agent players mod sends the notice of a war.** The game sent none in a local game. The agent players mod ignores a click on its own notice.
-- **A peace offer waits until the game allows peace.** Accepted earlier, it does nothing.
-
-Peace is a deal too, but no test has sent a peace offer through the hook. If it doesn't arrive, the agent players mod [writes it on your turn](../../findings/actions/diplomacy/local-game-deals.md#a-deal-written-on-the-receivers-turn) instead.
+- **A peace offer goes out as a deal does.** The same hook [delivers it](../../findings/dll/human-deals.md#peace-offers). It waits until the game allows peace, because accepted earlier, it does nothing.
+- **Your war or denouncement reaches the agent as a notification.** The same hook [delivers it](../../findings/dll/human-deals.md#a-war-or-a-denouncement-from-you), and it takes effect at once.
 
 ## What you send
 
