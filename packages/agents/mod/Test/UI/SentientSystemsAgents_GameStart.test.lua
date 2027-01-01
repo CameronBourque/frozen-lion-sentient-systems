@@ -4,9 +4,6 @@ local env
 local calls
 local inSession
 local refused
-local seats
-local version
-local gameCore
 local handlers
 local cache
 
@@ -53,41 +50,11 @@ before_each(function()
 	calls = {}
 	inSession = false
 	refused = {}
-	seats = { [0] = "SENTIENT_SYSTEMS_HUMAN", "SENTIENT_SYSTEMS_AGENT" }
-	version = "1.0.12.74 (1331792)"
-	gameCore = "Expansion2"
 	handlers = {}
 	cache = {}
 	env = Game.new()
 	env.GameModeTypes = { INTERNET = "internet", SINGLEPLAYER = "single" }
-	env.UI = {
-		GetAppVersion = function()
-			return version
-		end,
-	}
-	env.DB = {
-		ConfigurationQuery = function(_, ruleset)
-			assert.equal("the ruleset", ruleset)
-
-			return gameCore and { { GameCore = gameCore } }
-		end,
-	}
-	env.PlayerConfigurations = setmetatable({}, {
-		__index = function(_, playerID)
-			return {
-				GetValue = function(_, mark)
-					return seats[playerID] == mark
-				end,
-			}
-		end,
-	})
 	env.GameConfiguration = {
-		GetValue = function(name)
-			return name == "RULESET" and "the ruleset"
-		end,
-		GetParticipatingPlayerIDs = function()
-			return { 0, 1, 2 }
-		end,
 		SetGameMode = function(mode)
 			calls[#calls + 1] = { "SetGameMode", mode }
 		end,
@@ -120,9 +87,6 @@ before_each(function()
 		SentientSystemsAgents_HostGame = Event("host"),
 		SentientSystemsAgents_LoadGame = Event("load"),
 		UpdateFiraxisLiveState = Event("menu shown"),
-		MultiplayerPopup = function(text, title)
-			calls[#calls + 1] = { "MultiplayerPopup", text, title }
-		end,
 		GameDebug_Return = Event("cache read"),
 		-- As in the game's DebugHotloadCache.lua.
 		GameDebug_AddValue = function(name, key, value)
@@ -172,69 +136,6 @@ describe("a game start", function()
 		env.LuaEvents.SentientSystemsAgents_LoadGame(file)
 
 		assert.same({ { "LoadGame", file, "steam" }, { "LeaveGame" }, { "SetGameMode", "single" }, { "LoadGame", file, "none" } }, calls)
-	end)
-
-	describe("that can't run as a local game", function()
-		local function StartRefused()
-			refused = { steam = true }
-			env.LuaEvents.SentientSystemsAgents_HostGame()
-		end
-
-		local function AssertMessage(text)
-			assert.equal(3, #calls)
-			assert.equal("MultiplayerPopup", calls[3][1])
-			assert.truthy(calls[3][2]:find(text, 1, true))
-			assert.equal("LOC_GAME_START_ERROR_TITLE", calls[3][3])
-		end
-
-		it("says to update the mod when the game's version is new, and keeps the setup", function()
-			version = "1.0.13.1 (1400000)"
-			StartRefused()
-
-			AssertMessage("doesn't know Civ VI 1.0.13.1 (1400000) yet. Update the mod")
-		end)
-
-		for _, core in ipairs({ "Base", "Expansion1", false }) do
-			it("asks for Gathering Storm with the rules of " .. tostring(core), function()
-				gameCore = core
-				StartRefused()
-
-				AssertMessage("Gathering Storm")
-			end)
-		end
-
-		it("says so for a second person too", function()
-			version = "another"
-			seats[1] = "SENTIENT_SYSTEMS_HUMAN"
-			StartRefused()
-
-			AssertMessage("Update the mod")
-		end)
-
-		it("starts anyway with only you and the native AI", function()
-			version = "another"
-			gameCore = "Base"
-			seats[1] = nil
-			StartRefused()
-
-			assert.same({ "HostGame", "none" }, calls[#calls])
-		end)
-
-		it("still starts as a hosted game", function()
-			version = "another"
-			gameCore = "Base"
-			env.LuaEvents.SentientSystemsAgents_HostGame()
-
-			assert.same({ { "HostGame", "steam" } }, calls)
-		end)
-
-		it("still loads a save, whose seats only the game can read", function()
-			version = "another"
-			refused = { steam = true }
-			env.LuaEvents.SentientSystemsAgents_LoadGame({})
-
-			assert.same({ "LoadGame", {}, "none" }, calls[#calls])
-		end)
 	end)
 
 	it("doesn't launch a local game, which launches by itself", function()

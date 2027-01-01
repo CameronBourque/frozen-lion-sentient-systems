@@ -16,10 +16,10 @@ Hotseat holds no agents, because the game [closes the tuner](../../../findings/t
 
 **Local** is the lobby's only choice for now. The mod starts one of two kinds of game for it:
 
-1. **A hosted game,** when the 2K account is connected. It is private, and it needs no DLL of ours.
-2. **A local game with [our DLL for it](../dll/hooks.md#local-game-dll),** when the hosted game can't start. It is a single-player game whose [seats the agent players mod makes human](../../../findings/tuner/local-human-seats.md). It needs no connection to 2K, but the agents' models still need one to their provider.
+1. **A hosted game,** when the 2K account is connected. It is private.
+2. **A local game,** when the hosted game can't start. It is a single-player game whose [seats the agent players mod makes human](../../../findings/tuner/local-human-seats.md). It needs no connection to 2K, but the agents' models still need one to their provider.
 
-Without that DLL, an AI's request to an agent [stops a local game's round](../../../findings/tuner/turns/turn-style-data.md#what-still-needs-the-dll). So when neither kind can run, a message [says what is missing](../dll/hooks.md#when-the-hooks-arent-on), in the lobby where it can and otherwise as the game opens.
+A local game [takes a hosted game's mode](../../../findings/tuner/local-game-mode.md) once it has loaded, or an AI's deal to an agent would stop its round for good. It then plays as a hosted game does, with any rules and no DLL of ours.
 
 A hosted game that is running [goes on when the network drops](../../../findings/tuner/offline-hosting.md#what-we-know-now). A save loads as either kind, so you can go on with a hosted game while 2K is out of reach.
 
@@ -31,7 +31,7 @@ Both kinds share the lobby, the agents' marks, the orders, the turn ends, the tu
 | --- | --- | --- |
 | Start and load | The `INTERNET` game mode and `SERVER_TYPE_STEAM` | The `SINGLEPLAYER` game mode and `SERVER_TYPE_NONE` |
 | Human seats | Set before the host | [Set by the mod](../turn-loop/turn-ends.md) at each load |
-| Deals, wars, and AI requests | The game delivers them | The local game DLL and the agent players mod [deliver them](../deals-and-wars.md#in-a-local-game) |
+| Game mode in the running game | `INTERNET` | `INTERNET` too, set by the mod once the loading screen closes |
 
 ## Starts and loads
 
@@ -39,7 +39,7 @@ The main menu entry starts every game of the mod's, new or loaded. The lobby and
 
 - **It launches only its own games.** The [event that a launch waits for](../../../findings/lua/front-end/own-lobby.md#what-we-know-now) also fires for games from the game's own screens.
 - **A load in a game goes through the main menu.** A hosted game [can't load another in place](../../../findings/lua/in-game-load.md#a-load-in-the-game). `SentientSystemsAgents_InGameLoad.lua` stores the save and exits, and the main menu entry loads it once.
-- **The pause menu gets a Load Game button.** Only a hosted game with one person has it. The game shows its own in a local game, and none in hotseat.
+- **The pause menu gets a Load Game button.** Only a game with one person has it. The game hides its own in multiplayer, which a local game counts as.
 - **A refused host becomes a local start.** The mod leaves the game, or [the next one hangs](../../../findings/lua/in-game-load.md#a-save-that-cant-be-opened). It then changes only the game mode, which [keeps the lobby's choices](../../../findings/tuner/local-human-seats.md#from-a-hosted-games-setup).
 
 ## Turn styles
@@ -100,7 +100,9 @@ In an online game, each computer has one person, so a seat can't go to a second 
 | Decision | Reason |
 | --- | --- |
 | One agent against the native AI runs in single player, with the agent in the human slot | The tuner stays open in single player |
-| **Local** starts a hosted game first, and a local game with a DLL of ours as the backup | A hosted game needs no DLL of ours, which a game update or [another DLL mod](../../../findings/dll/other-mods.md) can break. The backup keeps the mod playable with no 2K account |
+| **Local** starts a hosted game first, and a local game as the backup | The hosted game is the one tested most. The backup keeps the mod playable with no 2K account |
+| A local game gets a hosted game's mode, not hooks in a DLL | It works with any rules, game version, and other DLL mod, so nothing can keep a local game from starting |
+| The mode goes out once the loading screen closes | [Any earlier, it closes the tuner](../../../findings/tuner/local-game-mode.md#what-we-know-now) |
 | The mod's data sets the turn style, not the game's own setting | The game's setting does nothing in a local game, and a load of a hosted game loses it |
 | The turn style is a row in the setup database, not a dropdown that the lobby builds | The game's setup scripts draw it, set its default, and move it to an allowed style, as they do for every other setting |
 | No game mode supports that row | With one, the game's own screens would write its default into ordinary games and change their turns |

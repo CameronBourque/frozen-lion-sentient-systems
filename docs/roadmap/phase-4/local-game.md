@@ -19,13 +19,10 @@ What differs from a [hosted game](done/agent-players-mod.md#hosted-game) is in [
    For a new local game, [change only the game mode](../../findings/tuner/local-human-seats.md#from-a-hosted-games-setup), so the lobby's choices stay. Host it with `SERVER_TYPE_NONE`. With Steam offline, check that the refused host changes none of them.
 
    Keep **Start Game** and **Load Game** on with no connection, in place of the [gray buttons](done/agent-players-mod.md#hosted-game). Say in the lobby which kind starts. Commit: `feat(agents): start a local game when hosting fails`.
-6. **Version check in the lobby.** Before a new local game with a second human seat, check the game's version and the ruleset, as [dll/hooks.md](../../design/agents/dll/hooks.md#when-the-hooks-arent-on) describes. Commit: `feat(agents): check the game's version before a local game`.
-7. **Message in game.** Show the message that [dll/hooks.md](../../design/agents/dll/hooks.md#when-the-hooks-arent-on) describes, with a Lua test for each row of its table. With only you and the native AI, show none. Commit: `feat(agents): say why a local game can't run`.
-8. **Load in the pause menu.** Turn on the mod's **Load Game** in a hosted game with no connection, which the [pause menu step](done/game-mode.md#load-in-the-pause-menu) leaves gray. The main menu then loads the save as a local game.
+6. **Hosted mode.** Give a local game [a hosted game's mode](../../findings/tuner/local-game-mode.md), so that it needs no DLL and plays with any rules. Name your seat too, and keep **Load Game** in the pause menu on with no connection.
 
-   In a local game, the game shows its own **Load Game**, so leave out the mod's. It opens the same load screen, which hands the save to the main menu too.
-
-   With several people, take the game's button out of the menu, and turn off the quickload key. With one person, check that key. Commit: `feat(agents): load a game offline from the pause menu`.
+   Commit: `feat(agents): play a local game without a DLL`.
+7. **Local game DLL.** Take it out, with its tests, its build, and its docs. No game loads it after the task before. Commit: `refactor(agents): remove the local game DLL`.
 
 ## Done when
 
@@ -33,7 +30,7 @@ With Steam in offline mode, **Start** and **Load** bring you into a game with tw
 
 **Load Game** in the pause menu works offline, from a local game and from a hosted game whose connection dropped.
 
-With another mod's DLL in the row, the message names that mod. With Civ6 Performance (Full) on, it says to turn off the mod with the plugin. With Steam online, the hosted game starts in both cases. A local game with only you and the native AI starts in both too, with no message.
+A local game plays with the standard rules, with another mod's DLL in the row, and with Civ6 Performance (Full) on.
 
 ## Record
 

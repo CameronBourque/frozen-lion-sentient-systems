@@ -13,8 +13,6 @@ local button
 local controls
 local opened
 local sounds
-local online
-local hosted
 local marks
 
 local function Event(name)
@@ -50,10 +48,6 @@ local function Button()
 
 	function control:RegisterCallback(event, callback)
 		self.callbacks[event] = callback
-	end
-
-	function control:SetDisabled(disabled)
-		self.disabled = disabled
 	end
 
 	function control:SetToolTipString(tooltip)
@@ -120,8 +114,6 @@ before_each(function()
 	button = nil
 	opened = {}
 	sounds = {}
-	online = true
-	hosted = true
 	marks = { [0] = "SENTIENT_SYSTEMS_HUMAN", [1] = "SENTIENT_SYSTEMS_AGENT", [2] = "SENTIENT_SYSTEMS_AGENT" }
 	stack = Stack("ReturnButton", "SaveGameButton", "LoadGameButton", "OptionsButton")
 	controls = {
@@ -147,15 +139,7 @@ before_each(function()
 			opened[#opened + 1] = { screen:GetID(), priority }
 		end,
 	}
-	env.Network = {
-		IsInternetLobbyServiceAvailable = function()
-			return online
-		end,
-	}
 	env.GameConfiguration = {
-		IsNetworkMultiplayer = function()
-			return hosted
-		end,
 		GetParticipatingPlayerIDs = function()
 			return { 0, 1, 2, 3 }
 		end,
@@ -174,8 +158,6 @@ before_each(function()
 		ExitToMainMenu = function()
 			exits = exits + 1
 		end,
-		SteamServersConnected = Event("connected"),
-		SteamServersDisconnected = Event("disconnected"),
 	}
 	env.LuaEvents = {
 		GameDebug_AddValue = function(name, key, value)
@@ -241,44 +223,14 @@ describe("the pause menu's load button", function()
 		assert.same({ "Main_Menu_Mouse_Over" }, sounds)
 	end)
 
-	it("is on with a connection, with the game's tooltip", function()
+	it("has the game's tooltip", function()
 		OpenMenu()
 
-		assert.is_false(button.disabled)
 		assert.equal(TOOLTIP, button.tooltip)
-	end)
-
-	it("follows the connection as it drops and comes back", function()
-		OpenMenu()
-
-		online = false
-		handlers.disconnected()
-		assert.is_true(button.disabled)
-		assert.truthy(button.tooltip:find("Go online in Steam", 1, true))
-
-		online = true
-		handlers.connected()
-		assert.is_false(button.disabled)
-		assert.equal(TOOLTIP, button.tooltip)
-	end)
-
-	it("checks the connection each time the menu shows", function()
-		OpenMenu()
-		online = false
-		handlers.shown()
-
-		assert.is_true(button.disabled)
 	end)
 
 	it("isn't there with several people", function()
 		marks[2] = "SENTIENT_SYSTEMS_HUMAN"
-		OpenMenu()
-
-		assert.is_nil(button)
-	end)
-
-	it("isn't there in a game that isn't hosted, which has the game's own", function()
-		hosted = false
 		OpenMenu()
 
 		assert.is_nil(button)

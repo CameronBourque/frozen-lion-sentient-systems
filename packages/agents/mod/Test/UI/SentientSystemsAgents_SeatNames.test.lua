@@ -43,11 +43,11 @@ before_each(function()
 	Game.run(env, "UI/SentientSystemsAgents_SeatNames.lua")
 end)
 
-describe("SentientSystems_NameAgents", function()
-	it("names each agent after its leader, then sends the name to the gameplay side", function()
+describe("SentientSystems_NameSeats", function()
+	it("names each seat after its leader, then sends the name to the gameplay side", function()
 		names[2] = ""
 
-		env.SentientSystems_NameAgents({ 1, 2 })
+		env.SentientSystems_NameSeats({ 1, 2 })
 
 		assert.same({ "text of LOC_LEADER_1", "text of LOC_LEADER_2" }, names)
 		assert.same({ { 1, "text of LOC_LEADER_1" }, { 2, "text of LOC_LEADER_2" } }, broadcasts)
@@ -56,7 +56,7 @@ describe("SentientSystems_NameAgents", function()
 	it("keeps a name that a seat already has", function()
 		names[1] = "Ada"
 
-		env.SentientSystems_NameAgents({ 1 })
+		env.SentientSystems_NameSeats({ 1 })
 
 		assert.equal("Ada", names[1])
 		assert.same({}, broadcasts)

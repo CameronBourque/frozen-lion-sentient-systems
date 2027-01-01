@@ -23,7 +23,7 @@ function SentientSystems_GetMarkedSeats()
 	return agents, people
 end
 
--- Ordinary games have no marks: docs/design/agents/dll/hooks.md#when-they-act
+-- Only until the mod sets its game mode, at each start and load.
 function SentientSystems_IsLocalGame()
 	local agents, people = SentientSystems_GetMarkedSeats()
 

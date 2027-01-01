@@ -18,7 +18,7 @@ The names for the agents, the feature mods, and what the agents meet in the game
 | First meeting | The diplomacy session an AI opens when it and the player meet. Its statements depend on who found whom and where | [findings/actions/diplomacy/first-meetings.md](../findings/actions/diplomacy/first-meetings.md) |
 | Held request | A request of an agent that acts only while the agent is the local player. The agent players mod keeps it until the switch to that agent | [held-requests.md](../design/architecture/held-requests.md) |
 | Knowledge files | The concept guides, civ notes, opening books, personalities, and sweat level files that teach agents the game | [knowledge-files.md](../design/knowledge-files.md) |
-| Local game DLL | The DLL of the agent players mod that loads only in a local game. It turns an AI's request to an agent into a notification, and delivers the deals that the game doesn't | [dll/hooks.md](../design/agents/dll/hooks.md#local-game-dll) |
+| Local game DLL | A DLL of the agent players mod that no game loads now. Its hooks deliver an AI's requests and the deals to agents in a game in single-player mode | [dll/hooks.md](../design/agents/dll/hooks.md#local-game-dll) |
 | Native AI | The game's built-in computer players | [game-modes.md](../design/agents/slot-type/game-modes.md) |
 | Opening book | A tree of plans for the first turns of a game. The agent picks an opening that fits its personality and start, and the opening branches as it learns more | [opening-books.md](../design/decision-support/opening-books.md) |
 | Personality | A file that sets an agent's priorities, behavior rules, and narrator voice | [knowledge-files.md](../design/knowledge-files.md#layers) |

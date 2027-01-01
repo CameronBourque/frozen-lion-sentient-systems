@@ -33,7 +33,7 @@ function SentientSystems_NumberDefaultNames(configs)
 end
 
 -- Only in game, since the lobby can't tell who a random leader will be.
-function SentientSystems_NameAgents(playerIDs)
+function SentientSystems_NameSeats(playerIDs)
 	for _, playerID in ipairs(playerIDs) do
 		local config = PlayerConfigurations[playerID]
 

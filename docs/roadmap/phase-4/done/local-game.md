@@ -34,7 +34,7 @@ Where the results live:
 
 - Notifications and the leader screen are in [findings/actions/diplomacy/local-game-notices.md](../../../findings/actions/diplomacy/local-game-notices.md).
 - AI requests and deals are in [findings/actions/diplomacy/local-game-wars.md](../../../findings/actions/diplomacy/local-game-wars.md#ai-requests-while-the-ais-play).
-- What the core mod does with an offer is in [design/agents/deals-and-wars.md](../../../design/agents/deals-and-wars.md#in-a-local-game).
+- What the core mod does with an offer is in [design/agents/deals-and-wars.md](../../../design/agents/deals-and-wars.md).
 
 ## Long local game
 

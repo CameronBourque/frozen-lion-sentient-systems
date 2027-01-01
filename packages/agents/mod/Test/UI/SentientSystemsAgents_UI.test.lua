@@ -7,6 +7,7 @@ local env
 local names
 local humanSeats
 local isMultiplayer
+local modes
 
 -- The marks of each player ID. An unmarked seat returns no value at all.
 local function SetMarks(marks)
@@ -16,6 +17,9 @@ local function SetMarks(marks)
 		end,
 		IsAnyMultiplayer = function()
 			return isMultiplayer
+		end,
+		SetGameMode = function(mode)
+			modes[#modes + 1] = mode
 		end,
 	}
 	env.PlayerConfigurations = {}
@@ -52,7 +56,13 @@ before_each(function()
 	env.Events = Helpers.EventTable()
 	env.LuaEvents = Helpers.EventTable()
 	env.ExposedMembers = { SentientSystems = {} }
-	env.Network = { BroadcastPlayerInfo = function() end }
+	env.GameModeTypes = { INTERNET = "internet" }
+	env.Network = {
+		BroadcastPlayerInfo = function() end,
+		BroadcastGameConfig = function()
+			modes[#modes + 1] = "sent"
+		end,
+	}
 	env.Locale = {
 		Lookup = function(key)
 			return "text of " .. key
@@ -76,6 +86,7 @@ before_each(function()
 
 	names = {}
 	humanSeats = {}
+	modes = {}
 	isMultiplayer = true
 	SetMarks({})
 	env.Modding = {
@@ -150,104 +161,56 @@ describe("the player list", function()
 	end)
 end)
 
-describe("the agents' names", function()
-	it("go to the seats that the lobby marked as agents", function()
+describe("the names", function()
+	it("go to the seats that the lobby marked and that have none", function()
+		names[3] = "Ada"
 		SetMarks({ [0] = "SENTIENT_SYSTEMS_HUMAN", [1] = "SENTIENT_SYSTEMS_AGENT", [3] = "SENTIENT_SYSTEMS_AGENT" })
 
 		Game.run(env, "UI/SentientSystemsAgents_UI.lua")
 
-		assert.same({ [1] = "text of LOC_LEADER_1", [3] = "text of LOC_LEADER_3" }, names)
+		assert.same({ [0] = "text of LOC_LEADER_0", [1] = "text of LOC_LEADER_1", [3] = "Ada" }, names)
 	end)
 end)
 
-describe("the human seats", function()
+describe("a local game", function()
 	local MARKS = { [0] = "SENTIENT_SYSTEMS_HUMAN", [1] = "SENTIENT_SYSTEMS_AGENT", [3] = "SENTIENT_SYSTEMS_HUMAN" }
 
-	before_each(function()
-		env.DiplomacyManager = {
-			SendAction = function()
-				return true
-			end,
-		}
-	end)
-
-	it("are set as the script loads in a local game", function()
-		isMultiplayer = false
-		SetMarks(MARKS)
-
+	local function LoadScript(marks)
+		SetMarks(marks)
 		Game.run(env, "UI/SentientSystemsAgents_UI.lua")
+	end
+
+	it("gets its human seats as the script loads", function()
+		isMultiplayer = false
+		LoadScript(MARKS)
 
 		assert.same({ [1] = true, [3] = true }, humanSeats)
 	end)
 
-	it("stay as the host set them in a hosted game", function()
-		SetMarks(MARKS)
+	it("gets a hosted game's mode only once the loading screen closes", function()
+		isMultiplayer = false
+		LoadScript(MARKS)
+		assert.same({}, modes)
 
-		Game.run(env, "UI/SentientSystemsAgents_UI.lua")
+		Helpers.Fire(env.Events, "LoadScreenClose")
+		assert.same({ "internet", "sent" }, modes)
+	end)
+
+	it("keeps a hosted game's seats and mode as the host set them", function()
+		LoadScript(MARKS)
+		Helpers.Fire(env.Events, "LoadScreenClose")
 
 		assert.same({}, humanSeats)
+		assert.same({}, modes)
 	end)
 
-	it("stay as they are in a game with no marks", function()
+	it("leaves a game with no marks alone", function()
 		isMultiplayer = false
-
-		Game.run(env, "UI/SentientSystemsAgents_UI.lua")
+		LoadScript({})
+		Helpers.Fire(env.Events, "LoadScreenClose")
 
 		assert.same({}, humanSeats)
-	end)
-end)
-
-describe("the local game hooks", function()
-	local PERSON_AND_AGENT = { [0] = "SENTIENT_SYSTEMS_HUMAN", [1] = "SENTIENT_SYSTEMS_AGENT" }
-
-	local answer, asked
-
-	before_each(function()
-		answer, asked = true, {}
-		isMultiplayer = false
-		env.DiplomacyManager = {
-			SendAction = function(_, _, actionType)
-				asked[#asked + 1] = actionType
-
-				return answer
-			end,
-		}
-	end)
-
-	it("go in as the script loads in a local game, whoever has the seats", function()
-		for _, marks in ipairs({ PERSON_AND_AGENT, { [0] = "SENTIENT_SYSTEMS_HUMAN" }, { [0] = "SENTIENT_SYSTEMS_AGENT" } }) do
-			asked, env.printed = {}, {}
-			SetMarks(marks)
-
-			Game.run(env, "UI/SentientSystemsAgents_UI.lua")
-
-			assert.same({ 7332 }, asked)
-			assert.equal("Local game hooks on: true", env.printed[2])
-		end
-	end)
-
-	it("print that they are off when the DLL can't add them", function()
-		answer = false
-		SetMarks(PERSON_AND_AGENT)
-
-		Game.run(env, "UI/SentientSystemsAgents_UI.lua")
-
-		assert.equal("Local game hooks on: false", env.printed[2])
-	end)
-
-	it("stay out of a hosted game", function()
-		isMultiplayer = true
-		SetMarks(PERSON_AND_AGENT)
-
-		Game.run(env, "UI/SentientSystemsAgents_UI.lua")
-
-		assert.same({}, asked)
-	end)
-
-	it("stay out of a game with no marks", function()
-		Game.run(env, "UI/SentientSystemsAgents_UI.lua")
-
-		assert.same({}, asked)
+		assert.same({}, modes)
 	end)
 end)
 

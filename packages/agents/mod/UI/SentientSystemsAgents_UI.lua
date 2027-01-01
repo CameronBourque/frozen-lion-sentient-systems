@@ -26,10 +26,12 @@ local function GetAgentPlayers()
 	return #agents + #people > 0 and agents or nil
 end
 
-local function NameAgentSeats()
-	local agents = SentientSystems_GetMarkedSeats()
+-- Yours too, which has a name only in a hosted game.
+local function NameSeats()
+	local agents, people = SentientSystems_GetMarkedSeats()
 
-	SentientSystems_NameAgents(agents)
+	SentientSystems_NameSeats(agents)
+	SentientSystems_NameSeats(people)
 end
 
 local function MakeLocalSeatsHuman()
@@ -38,10 +40,11 @@ local function MakeLocalSeatsHuman()
 	end
 end
 
--- Before the first turn event: docs/design/agents/dll/hooks.md#when-they-act
-local function AddLocalGameHooks()
+-- Or an AI's deal stops the round: docs/findings/tuner/local-game-mode.md
+local function PlayAsHosted()
 	if SentientSystems_IsLocalGame() then
-		print("Local game hooks on: " .. tostring(SentientSystems_AddLocalGameHooks()))
+		GameConfiguration.SetGameMode(GameModeTypes.INTERNET)
+		Network.BroadcastGameConfig()
 	end
 end
 
@@ -57,9 +60,11 @@ end
 
 SentientSystems_CatchErrors("PrintAgentsVersion", PrintAgentsVersion)()
 SentientSystems_CatchErrors("ShareWithCore", ShareWithCore)()
-SentientSystems_CatchErrors("NameAgentSeats", NameAgentSeats)()
+SentientSystems_CatchErrors("NameSeats", NameSeats)()
 SentientSystems_CatchErrors("MakeLocalSeatsHuman", MakeLocalSeatsHuman)()
-SentientSystems_CatchErrors("AddLocalGameHooks", AddLocalGameHooks)()
+
+-- While the game loads, the change would close the tuner.
+Events.LoadScreenClose.Add(SentientSystems_CatchErrors("PlayAsHosted", PlayAsHosted))
 
 -- Each batch of game events, since a turn can end or begin again in any.
 Events.GameCoreEventPublishComplete.Add(SentientSystems_CatchErrors("EndAgentTurns", SentientSystems_EndAgentTurns))

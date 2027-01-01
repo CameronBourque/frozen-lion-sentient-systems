@@ -149,4 +149,4 @@ The checks ran in a running game on Windows on 2026-12-31, on DirectX 11, from a
 - **Your war and denouncement.** Each reached the agent as a notification.
 - **Not tested.** A click on the notification of an agent's deal, DirectX 12, and a game with a real agent.
 
-Where the results live: [human-deals.md](../../../findings/dll/human-deals.md#results) and [deals-and-wars.md](../../../design/agents/deals-and-wars.md#in-a-local-game).
+Where the results live: [human-deals.md](../../../findings/dll/human-deals.md#results) and [deals-and-wars.md](../../../design/agents/deals-and-wars.md).

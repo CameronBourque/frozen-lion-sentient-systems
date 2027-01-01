@@ -90,8 +90,8 @@ The `#` column sets the order, and a step's file has no number. A step is one pu
 | 60 | AI requests in the DLL | A second DLL, loaded only when Lua asks, whose hooks turn an AI's request to an agent into a notification, and keep each one | `feat(agents): let a local round go on after an AI's request` | Done. See [dll.md](done/dll.md#ai-requests-in-the-dll) |
 | 61 | Deals in the DLL | Hooks that deliver deals between human seats, and a test of peace offers | `feat(agents): deliver deals between human seats in a local game` | Done. See [dll.md](done/dll.md#deals-in-the-dll) |
 | 62 | DLL in local games | The local game DLL asked for in each local game, and both DLLs in one game | `feat(agents): load the local game DLL in local games` | Done. See [local-game.md](done/local-game.md#dll-in-local-games) |
-| 63 | [Local game](local-game.md) | A local game when hosting fails, its human seats, and a message when it can't run | `feat(agents): start a local game when hosting fails` | |
-| 64 | [Deals in a local game](local-game-deals.md) | An agent's deals on the game's own screens, and a notice of its wars | `feat(agents): answer agents' deals in a local game` | |
+| 63 | [Local game](local-game.md) | A local game when hosting fails, its human seats, and a hosted game's mode in place of the DLL | `feat(agents): start a local game when hosting fails` | |
+| 64 | [Deals in a local game](local-game-deals.md) | A check of an agent's deals and wars on the game's own screens | `docs: test agents' deals in a local game` | |
 | 65 | [Long local rounds](local-game-rounds.md) | Late rounds beside two real agents, a World Congress, and other DLL mods | `docs: play long local rounds beside two agents` | |
 | 66 | [A second person at the keyboard](second-person.md) | The seat passed from person to person, and 10 turns played by hand in two seats | `feat(agents): pass the seat to the next person` | |
 | 67 | [Cover card](cover-card.md) | A card between two people and over each agent's view, in games with several people | `feat(agents): cover the screen between players` | |
@@ -124,7 +124,7 @@ These steps depend on others:
 - Checkpoint IDs need the autosaves, and the gameplay script of the agent visibility. Memory snapshots follow them. The checkpoint ID in metrics needs checkpoint IDs and two agents in one game.
 - The log cleanup needs the checkpoint ID in metrics, for the ID that a win uses. No other step needs it.
 - The DLL steps go in order. The DLL build needs only the agent players mod, so they can run beside the steps before them, with the seats set from the tuner.
-- The local game needs the DLL in local games and the saves in the lobby. The deals in a local game need it and the wars and peace from an agent. The long local rounds need every step that the hosted game's own rounds need, and the deals in a local game.
+- The local game needs the saves in the lobby. The deals in a local game need it and the wars and peace from an agent. The long local rounds need every step that the hosted game's own rounds need, and the deals in a local game.
 - A second person at the keyboard needs the agents' turn ends and the turn styles, and the cover card follows it. The gate's own game has one person.
 - The bridge window in the game, the logs command, and the state ordered for the cache need no other step, so they can run beside any step.
 - The gate needs every step before it.

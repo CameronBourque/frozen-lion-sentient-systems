@@ -1,6 +1,5 @@
 -- Game starts: docs/design/agents/slot-type/game-modes.md#starts-and-loads
 
-include("SentientSystemsAgents_LocalGameCheck")
 include("SentientSystemsAgents_PendingLoad")
 
 local launching = false
@@ -32,34 +31,21 @@ local function TryLocalStart(start)
 	return false
 end
 
--- Only a hosted game needs a launch.
-local function TryHostedStart(start)
+-- A local game launches by itself.
+local function StartGame(start)
 	launching = TryStart(start, ServerType.SERVER_TYPE_STEAM)
 
-	return launching
+	return launching or TryLocalStart(start)
 end
 
-local function StartNewGame()
-	if TryHostedStart(Network.HostGame) then
-		return
-	end
-
-	local problem = SentientSystems_GetLocalGameProblem()
-
-	if problem then
-		LuaEvents.MultiplayerPopup(problem, "LOC_GAME_START_ERROR_TITLE")
-	else
-		TryLocalStart(Network.HostGame)
-	end
+local function HostNewGame()
+	StartGame(Network.HostGame)
 end
 
--- Only the loaded game shows its seats, so it checks them itself.
 local function LoadSavedGame(file)
-	local function Load(serverType)
+	return StartGame(function(serverType)
 		Network.LoadGame(file, serverType)
-	end
-
-	return TryHostedStart(Load) or TryLocalStart(Load)
+	end)
 end
 
 -- The menu resets the setup first: docs/findings/lua/in-game-load.md
@@ -86,14 +72,14 @@ local function LaunchStartedGame(event)
 end
 
 function SentientSystems_ListenForStarts()
-	LuaEvents.SentientSystemsAgents_HostGame.Add(StartNewGame)
+	LuaEvents.SentientSystemsAgents_HostGame.Add(HostNewGame)
 	LuaEvents.SentientSystemsAgents_LoadGame.Add(LoadSavedGame)
 	LuaEvents.UpdateFiraxisLiveState.Add(FinishPendingLoad)
 	Events.FinishedGameplayContentConfigure.Add(LaunchStartedGame)
 end
 
 function SentientSystems_StopListeningForStarts()
-	LuaEvents.SentientSystemsAgents_HostGame.Remove(StartNewGame)
+	LuaEvents.SentientSystemsAgents_HostGame.Remove(HostNewGame)
 	LuaEvents.SentientSystemsAgents_LoadGame.Remove(LoadSavedGame)
 	LuaEvents.UpdateFiraxisLiveState.Remove(FinishPendingLoad)
 	Events.FinishedGameplayContentConfigure.Remove(LaunchStartedGame)
