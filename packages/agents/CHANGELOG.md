@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.23.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/agents-v0.22.0...agents-v0.23.0) (2027-01-01)
+
+
+### Features
+
+* **agents:** give agents human seats in a local game ([35d2304](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/35d2304e7c2a5cbd8996bd43945d2bf9985f0dd2))
+* **agents:** play a local game without a DLL ([35d2304](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/35d2304e7c2a5cbd8996bd43945d2bf9985f0dd2))
+* **agents:** start a local game when hosting fails ([35d2304](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/35d2304e7c2a5cbd8996bd43945d2bf9985f0dd2))
+
+
+### Bug Fixes
+
+* **agents:** start games from the lobby after an exit ([35d2304](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/35d2304e7c2a5cbd8996bd43945d2bf9985f0dd2))
+* **core:** hold an agent's end turn after one that never went out ([35d2304](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/35d2304e7c2a5cbd8996bd43945d2bf9985f0dd2))
+
 ## [0.22.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/agents-v0.21.0...agents-v0.22.0) (2027-01-01)
 
 
