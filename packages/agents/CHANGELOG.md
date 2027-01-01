@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.22.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/agents-v0.21.0...agents-v0.22.0) (2027-01-01)
+
+
+### Features
+
+* **agents:** load the local game DLL in local games ([fb2cee8](https://github.com/CameronBourque/frozen-lion-sentient-systems/commit/fb2cee8e6329878151e0c51ad0a6bf029889e9c3))
+
 ## [0.21.0](https://github.com/CameronBourque/frozen-lion-sentient-systems/compare/agents-v0.20.0...agents-v0.21.0) (2027-01-01)
 
 
