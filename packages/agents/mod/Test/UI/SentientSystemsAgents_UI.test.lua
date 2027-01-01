@@ -5,6 +5,7 @@ local MOD_ID = "A650D0FD-3418-4B54-8FC1-9B1DD42ECC89"
 
 local env
 local names
+local humanSeats
 local isMultiplayer
 
 -- The marks of each player ID. An unmarked seat returns no value at all.
@@ -35,6 +36,9 @@ local function SetMarks(marks)
 			SetValue = function(_, _, name)
 				names[id] = name
 			end,
+			SetSlotStatus = function(_, status)
+				humanSeats[id] = status == "taken"
+			end,
 		}
 	end
 end
@@ -54,7 +58,24 @@ before_each(function()
 			return "text of " .. key
 		end,
 	}
+	env.Game = {
+		GetLocalPlayer = function()
+			return 0
+		end,
+	}
+	env.SlotStatus = { SS_TAKEN = "taken" }
+	env.Players = {}
+
+	for id = 0, 3 do
+		env.Players[id] = {
+			IsAlive = function()
+				return true
+			end,
+		}
+	end
+
 	names = {}
+	humanSeats = {}
 	isMultiplayer = true
 	SetMarks({})
 	env.Modding = {
@@ -136,6 +157,43 @@ describe("the agents' names", function()
 		Game.run(env, "UI/SentientSystemsAgents_UI.lua")
 
 		assert.same({ [1] = "text of LOC_LEADER_1", [3] = "text of LOC_LEADER_3" }, names)
+	end)
+end)
+
+describe("the human seats", function()
+	local MARKS = { [0] = "SENTIENT_SYSTEMS_HUMAN", [1] = "SENTIENT_SYSTEMS_AGENT", [3] = "SENTIENT_SYSTEMS_HUMAN" }
+
+	before_each(function()
+		env.DiplomacyManager = {
+			SendAction = function()
+				return true
+			end,
+		}
+	end)
+
+	it("are set as the script loads in a local game", function()
+		isMultiplayer = false
+		SetMarks(MARKS)
+
+		Game.run(env, "UI/SentientSystemsAgents_UI.lua")
+
+		assert.same({ [1] = true, [3] = true }, humanSeats)
+	end)
+
+	it("stay as the host set them in a hosted game", function()
+		SetMarks(MARKS)
+
+		Game.run(env, "UI/SentientSystemsAgents_UI.lua")
+
+		assert.same({}, humanSeats)
+	end)
+
+	it("stay as they are in a game with no marks", function()
+		isMultiplayer = false
+
+		Game.run(env, "UI/SentientSystemsAgents_UI.lua")
+
+		assert.same({}, humanSeats)
 	end)
 end)
 

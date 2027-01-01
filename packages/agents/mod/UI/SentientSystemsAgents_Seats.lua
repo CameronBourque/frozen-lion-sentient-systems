@@ -40,6 +40,15 @@ local function KeepHumanSeats(playerIDs, localPlayerID)
 	end
 end
 
+-- At each load: docs/design/agents/turn-loop/turn-ends.md
+function SentientSystems_MakeSeatsHuman()
+	local agents, people = SentientSystems_GetMarkedSeats()
+	local localPlayerID = Game.GetLocalPlayer()
+
+	KeepHumanSeats(agents, localPlayerID)
+	KeepHumanSeats(people, localPlayerID)
+end
+
 function SentientSystems_SwitchSeat(playerID, viewerID)
 	-- Read first, so an error can't come between the switch and the seats.
 	local agents, people = SentientSystems_GetMarkedSeats()

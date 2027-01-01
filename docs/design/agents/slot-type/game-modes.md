@@ -30,7 +30,7 @@ Both kinds share the lobby, the agents' marks, the orders, the turn ends, the tu
 | Part | Hosted game | Local game |
 | --- | --- | --- |
 | Start and load | The `INTERNET` game mode and `SERVER_TYPE_STEAM` | The `SINGLEPLAYER` game mode and `SERVER_TYPE_NONE` |
-| Human seats | Set before the host | Set by the agent players mod after each load |
+| Human seats | Set before the host | [Set by the mod](../turn-loop/turn-ends.md) at each load |
 | Deals, wars, and AI requests | The game delivers them | The local game DLL and the agent players mod [deliver them](../deals-and-wars.md#in-a-local-game) |
 
 ## Starts and loads

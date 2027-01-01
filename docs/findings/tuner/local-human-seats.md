@@ -88,6 +88,8 @@ The games from a hosted game's setup, 2026-12-31:
 | `SS_TAKEN` | `LoadScreenClose` | 0 | Not moved |
 | `SS_TAKEN`, loaded from a save | Script load | 0 | Not moved |
 
+With the agent players mod's own code at script load, the seats were human on turn 1 with simultaneous and with sequential turns, and after a load on turn 4. Simultaneous rounds ran from turn 1 to 5, and one sequential round ended.
+
 In games 1 and 3, each agent's turn ended within 0.25 s of the end turn request.
 
 Date checked: running game on Windows on 2026-12-22 and 2026-12-31.

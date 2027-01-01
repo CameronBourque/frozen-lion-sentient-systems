@@ -32,6 +32,12 @@ local function NameAgentSeats()
 	SentientSystems_NameAgents(agents)
 end
 
+local function MakeLocalSeatsHuman()
+	if SentientSystems_IsLocalGame() then
+		SentientSystems_MakeSeatsHuman()
+	end
+end
+
 -- Before the first turn event: docs/design/agents/dll/hooks.md#when-they-act
 local function AddLocalGameHooks()
 	if SentientSystems_IsLocalGame() then
@@ -52,6 +58,7 @@ end
 SentientSystems_CatchErrors("PrintAgentsVersion", PrintAgentsVersion)()
 SentientSystems_CatchErrors("ShareWithCore", ShareWithCore)()
 SentientSystems_CatchErrors("NameAgentSeats", NameAgentSeats)()
+SentientSystems_CatchErrors("MakeLocalSeatsHuman", MakeLocalSeatsHuman)()
 SentientSystems_CatchErrors("AddLocalGameHooks", AddLocalGameHooks)()
 
 -- Each batch of game events, since a turn can end or begin again in any.

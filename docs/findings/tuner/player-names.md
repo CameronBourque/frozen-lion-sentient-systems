@@ -31,6 +31,7 @@ Confirmed on Windows, 2026-12-29:
 - **A name set in the running game is only in `GetNickName()`.** Both sides read it there after a broadcast, and `GetPlayerName()` still gave the leader's name.
 - **Your name from before the host is lost.** The local player's `NICK_NAME` was empty on turn 1.
 - **The other seats keep theirs.** In a [local game](local-human-seats.md#from-a-hosted-games-setup), two agents had the names set before the host on turn 1, and after a save and a load. Confirmed, 2026-12-31.
+- **A war notification uses the leader's name.** In a local game, an agent named "Typed 1" declared war, and the notification said "Gilgamesh has declared war on Gandhi." Confirmed, 2026-12-31.
 
 ### Where the game shows it
 

@@ -34,6 +34,8 @@ Every person and every agent has a name, a single agent too. An AI's seat has no
 
 The name is the game's own: [`NICK_NAME`](../../../findings/tuner/player-names.md#what-we-know-now) in the seat's configuration, so the game's screens show it and it saves with the game.
 
+In a [local game](game-modes.md#local), those screens [show the leader's name](../../../findings/tuner/player-names.md#in-a-single-player-game) instead. The state that an agent reads still has the name you typed.
+
 ### Name boxes
 
 Each seat has a name box under its player dropdown, as every row of the game's staging room has a name.
