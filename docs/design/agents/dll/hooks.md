@@ -51,12 +51,14 @@ When the diplomacy hooks are off, the denounce tool [holds the denouncement](../
 
 ## When the hooks aren't on
 
-A local game can't run without the hooks of the local game DLL. The mod starts one only when it [can't host a game](../slot-type/game-modes.md#local), so a player who is online never needs them. The message below is for a player who is offline.
+A local game with a second human seat, an agent's or a person's, can't run without the hooks of the local game DLL. With only you and the native AI, it plays on without them, and no message comes up.
+
+The mod starts a local game only when it [can't host a game](../slot-type/game-modes.md#local), so a player who is online never needs them. The message below is for a player who is offline.
 
 Lua can read the status only in game, because the game loads the DLL as a game starts. So there are two checks:
 
-- **In the lobby.** Before a local game, it checks that the game's version is one that the local game DLL knows. If not, it doesn't start the game, and says that the mod needs an update.
-- **In game.** After each start and load of a local game, the agent players mod asks for the hooks before your first turn. If the answer is false, a message says why, and its only button exits to the main menu.
+- **In the lobby.** Before a local game with a second human seat, it checks that the game's version is one that the local game DLL knows. If not, it doesn't start the game, and says that the mod needs an update.
+- **In game.** After each start and load of a local game, the agent players mod asks for the hooks before your first turn. If the answer is false and the game has a second human seat, a message says why, and its only button exits to the main menu.
 
 | What Lua finds | What the message says |
 | --- | --- |
@@ -74,8 +76,9 @@ Each message also says that a hosted game works without the DLL, once Steam and 
 | The DLLs hook no function in common, and each has its own status | A function that a game update or another mod changed then stops only one of them. A shared status couldn't say which |
 | The DLLs are in the agent players mod | Only agents in human seats need them |
 | The local game DLL loads when Lua asks, not in every game with its hooks off | A bug or a conflict in it can't hurt a player who isn't in a local game. Its hooks also go in after those of most other mods, and [a hook on top of ours can stop the round](../../../findings/dll/other-mods.md#hooks-on-the-same-functions) |
-| No setting turns off the local game DLL | It loads only in a local game, and one with agents can't run without it |
+| No setting turns off the local game DLL | It loads only in a local game, and one with a second human seat can't run without it |
 | Every local game asks for it, whatever its seats | One rule covers agents and a second person. A local game runs only when a hosted one can't, so few games ask |
 | The local game DLL loads through a diplomacy hook, not one of its own | It isn't loaded yet when Lua asks. So a local game can't run when the diplomacy hooks are off, but a game update is the likely cause, and it would probably stop both DLLs |
-| One status for all the local game hooks | A local game needs every one of them |
+| One status for all the local game hooks | A local game with a second human seat needs every one of them |
+| With only you and the native AI, a local game plays on without the hooks | You are always the local player there, so the game delivers every request to you |
 | The message in game has no way to play on | The first AI deal to an agent would [stop the round for good](../../../findings/actions/diplomacy/local-game-wars.md#an-ais-deal-while-the-ais-play) |

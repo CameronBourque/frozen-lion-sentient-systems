@@ -17,7 +17,7 @@ What differs from a [hosted game](done/agent-players-mod.md#hosted-game) is in [
    In a local game, the game shows its own **Load Game**, so leave out the mod's. It opens the same load screen, which hands the save to the main menu too.
 
    With several people, take the game's button out of the menu, and turn off the quickload key. With one person, check that key. Commit: `feat(agents): load a game offline from the pause menu`.
-4. **Missing hooks.** Add the check in the lobby and the message in game that [dll/hooks.md](../../design/agents/dll/hooks.md#when-the-hooks-arent-on) describes, with a Lua test for each row of its table. Commit: `feat(agents): say why a local game can't run`.
+4. **Missing hooks.** Add the check in the lobby and the message in game that [dll/hooks.md](../../design/agents/dll/hooks.md#when-the-hooks-arent-on) describes, with a Lua test for each row of its table. With only you and the native AI, show neither. Commit: `feat(agents): say why a local game can't run`.
 
 ## Done when
 
@@ -25,7 +25,7 @@ With Steam in offline mode, **Start** and **Load** bring you into a game with tw
 
 **Load Game** in the pause menu works offline, from a local game and from a hosted game whose connection dropped.
 
-With another mod's DLL in the row, the message names that mod. With Civ6 Performance (Full) on, it says to turn off the mod with the plugin. With Steam online, the hosted game starts in both cases.
+With another mod's DLL in the row, the message names that mod. With Civ6 Performance (Full) on, it says to turn off the mod with the plugin. With Steam online, the hosted game starts in both cases. A local game with only you and the native AI starts in both too, with no message.
 
 ## Record
 
