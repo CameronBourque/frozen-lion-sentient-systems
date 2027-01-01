@@ -8,14 +8,27 @@
 // Windows allows no longer path.
 static constexpr DWORD MAX_LONG_PATH = 32'768;
 
-std::filesystem::path GameDllPath() {
+// With no module, the folder of the game's program.
+static std::filesystem::path FolderOf(HMODULE module) {
 	std::wstring file(MAX_LONG_PATH, L'\0');
-	file.resize(GetModuleFileNameW(nullptr, file.data(), MAX_LONG_PATH));
+	file.resize(GetModuleFileNameW(module, file.data(), MAX_LONG_PATH));
 
-	const std::filesystem::path binaries = std::filesystem::path(file).parent_path().parent_path();
+	return std::filesystem::path(file).parent_path();
+}
+
+std::filesystem::path GameDllPath() {
+	const std::filesystem::path binaries = FolderOf(nullptr).parent_path();
 	const std::filesystem::path game = binaries.parent_path().parent_path();
 
 	return game / L"DLC" / L"Expansion2" / L"Binaries" / L"Win64" / L"GameCore_XP2_FinalRelease.dll";
+}
+
+std::filesystem::path OurFolder() {
+	HMODULE ours = nullptr;
+
+	GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, reinterpret_cast<const wchar_t*>(&OurFolder), &ours);
+
+	return FolderOf(ours);
 }
 
 std::filesystem::path LocalDataPath() {

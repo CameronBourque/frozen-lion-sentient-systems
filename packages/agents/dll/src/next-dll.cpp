@@ -7,24 +7,11 @@
 #include <system_error>
 
 #include "game-files.h"
+#include "load-dll.h"
 #include "log.h"
 #include "sqlite.h"
 
 static constexpr const char8_t* GAME_PREFIX = u8"GameCore_XP2";
-
-// For a damaged DLL, Windows would hold the game with a message box.
-static HMODULE LoadQuietly(const std::filesystem::path& path, DWORD& error) {
-	DWORD mode = 0;
-
-	SetThreadErrorMode(SEM_FAILCRITICALERRORS, &mode);
-
-	const HMODULE dll = LoadLibraryExW(path.c_str(), nullptr, LOAD_WITH_ALTERED_SEARCH_PATH);
-
-	error = GetLastError();
-	SetThreadErrorMode(mode, nullptr);
-
-	return dll;
-}
 
 static HMODULE FindNextDll() {
 	const std::filesystem::path data = LocalDataPath();

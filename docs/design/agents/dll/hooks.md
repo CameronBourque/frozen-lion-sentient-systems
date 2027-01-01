@@ -8,37 +8,42 @@ It lets an agent [denounce any player during your turn](../../../findings/action
 
 It holds only diplomacy actions that need a DLL: denouncements now, and any that [phase 6](../../../roadmap/phase-6/README.md) finds.
 
-It is also the DLL that the game loads. It passes every call on to the game's own DLL, and loads another mod's DLL and the local game DLL.
+It is also the DLL that the game loads. It passes every call on to the game's own DLL, and loads another mod's DLL. When Lua asks for it, it [loads the local game DLL](loading.md#the-local-game-dll) too.
 
 ## Local game DLL
 
-In a local game, the game delivers no request or deal to a player who isn't the local player, and [the round stops](../../../findings/dll/ai-requests/hook.md#why-the-round-stops). The hooks make it send a notification, as a hosted game does.
+In a local game, the game delivers no request or deal to a player who isn't the local player, and [the round stops](../../../findings/dll/ai-requests/hook.md#why-the-round-stops). The hooks make it send a notification, as a hosted game does. All but the last are built, and the [roadmap](../../../roadmap/phase-4/README.md#steps) has that one.
 
 | Hooks | Finding |
 | --- | --- |
 | An AI's request to an agent becomes a notification, and the round goes on | [hook.md](../../../findings/dll/ai-requests/hook.md#a-hook-that-lets-the-round-go-on) |
-| A request that the game would replace or refuse is kept | [keeping.md](../../../findings/dll/ai-requests/keeping.md) |
+| A request that the game would replace with one of another type is kept | [keeping.md](../../../findings/dll/ai-requests/keeping.md#a-replaced-notification) |
+| A request from an AI that the game would refuse is held until the open session closes | [keeping.md](../../../findings/dll/ai-requests/keeping.md#a-refused-request) |
 | A deal between two human seats reaches its receiver | [human-deals.md](../../../findings/dll/human-deals.md#the-hook-that-delivers-it) |
 
-It is optional. Its hooks are the ones likely to conflict with another mod, such as [one that blocks the AIs' requests](../../../findings/dll/other-mods.md#a-mod-that-blocks-ai-diplomacy). When it is disabled, missing, or can't add its hooks, the diplomacy DLL still works.
+Its hooks are the ones likely to conflict with another mod, such as [one that blocks the AIs' requests](../../../findings/dll/other-mods.md#a-mod-that-blocks-ai-diplomacy). No other game loads it, so it needs no setting to turn it off. When it is missing or can't add its hooks, the diplomacy DLL still works.
 
 ## When they act
 
 The game loads the diplomacy DLL in every Gathering Storm game while the mod is on, ordinary games included.
 
 - **The diplomacy hooks are always on.** They change the game's answer only while Lua sends a denouncement. Every other call passes through.
-- **The local game hooks wait for a switch.** They pass every call through until the agent players mod turns them on, and it does that only in a local game with agents. They turn off again when the game ends. No test has used such a switch yet.
+- **The local game hooks are only in a local game with agents.** The agent players mod will ask for them after each start and load of one, before the first turn event. They come out when the game ends, with the DLL.
 
 ## Status
 
-Lua reads the status of each DLL with a call that the game has already, and numbers that no player has. Without our hook, the game answers false.
+Lua reads the status of each DLL with `DiplomacyManager.SendAction`, a call that the game has already, and [an action type that doesn't exist](../../../findings/actions/diplomacy/denouncements.md#the-send-function). Without our hook on it, the game answers false.
 
-`UI/SentientSystemsAgents_DllStatus.lua` in the agent players mod reads the diplomacy status before each denouncement. The action's number there has to match `src/diplomacy.h` in the DLL.
+Each DLL has an action type of its own:
 
-| DLL | Call |
+| DLL | What its action type does |
 | --- | --- |
-| Diplomacy | `DiplomacyManager.SendAction`, with [an action type that doesn't exist](../../../findings/actions/diplomacy/denouncements.md#the-send-function) |
-| Local game | `DealManager.HasPendingDeal`. See [status.md](../../../findings/dll/status.md#whether-our-hooks-are-on). A second pair of numbers is the switch |
+| Diplomacy | Answers true |
+| Local game | Loads the local game DLL, and answers whether its hooks are on. A repeated call only answers |
+
+`UI/SentientSystemsAgents_DllStatus.lua` in the agent players mod reads the diplomacy status before each denouncement.
+
+`SentientSystems_AddLocalGameHooks()` there asks for the local game DLL, and nothing in the mod calls it yet. The action types in that file have to match `src/diplomacy.h` in the DLL.
 
 When the diplomacy hooks are off, the denounce tool [holds the denouncement](../../core/mod/actions/denounce.md#when-it-goes-out) until the agent's switch. No message comes up, because the game plays on without them.
 
@@ -49,7 +54,7 @@ A local game can't run without the hooks of the local game DLL. The mod starts o
 Lua can read the status only in game, because the game loads the DLL as a game starts. So there are two checks:
 
 - **In the lobby.** Before a local game, it checks that the game's version is one that the local game DLL knows. If not, it doesn't start the game, and says that the mod needs an update.
-- **In game.** After each start and load of a local game with agents, the agent players mod reads the status before your first turn. If the hooks aren't on, a message says why, and its only button exits to the main menu.
+- **In game.** After each start and load of a local game with agents, the agent players mod asks for the hooks before your first turn. If the answer is false, a message says why, and its only button exits to the main menu.
 
 | What Lua finds | What the message says |
 | --- | --- |
@@ -59,17 +64,15 @@ Lua can read the status only in game, because the game loads the DLL as a game s
 
 Each message also says that a hosted game works without the DLL, once Steam and the 2K account are connected.
 
-## Open questions
-
-- How is the local game DLL disabled: by itself when it finds a conflict, with a setting, or both? What does the message in game say then? Decide in [the step that builds it](../../../roadmap/phase-4/dll-ai-requests.md).
-
 ## Decisions
 
 | Decision | Reason |
 | --- | --- |
-| Two DLLs, not one | The diplomacy hooks have to work in every game. The local game hooks are more likely to conflict with another mod, so they can be disabled alone. |
+| Two DLLs, not one | The diplomacy hooks have to work in every game. The local game hooks are more likely to conflict with another mod, so only the games that need them load them. |
 | The DLLs hook no function in common, and each has its own status | A function that a game update or another mod changed then stops only one of them. A shared status couldn't say which |
 | The DLLs are in the agent players mod | Only agents in human seats need them |
-| The local game hooks do nothing until the mod turns them on | That DLL loads in ordinary games too, and a bug there would hurt a player who isn't using agents |
+| The local game DLL loads when Lua asks, not in every game with its hooks off | A bug or a conflict in it can't hurt a player who isn't in a local game with agents. Its hooks also go in after those of most other mods, and [a hook on top of ours can stop the round](../../../findings/dll/other-mods.md#hooks-on-the-same-functions) |
+| No setting turns off the local game DLL | It loads only in a local game with agents, which can't run without it |
+| The local game DLL loads through a diplomacy hook, not one of its own | It isn't loaded yet when Lua asks. So a local game can't run when the diplomacy hooks are off, but a game update is the likely cause, and it would probably stop both DLLs |
 | One status for all the local game hooks | A local game needs every one of them |
 | The message in game has no way to play on | The first AI deal to an agent would [stop the round for good](../../../findings/actions/diplomacy/local-game-wars.md#an-ais-deal-while-the-ais-play) |

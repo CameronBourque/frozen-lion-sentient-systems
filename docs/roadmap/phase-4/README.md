@@ -87,9 +87,9 @@ The `#` column sets the order, and a step's file has no number. A step is one pu
 | 57 | DLL build | Our DLL built in the repo, on Windows, macOS, and Linux, and in CI | `feat(agents): build a DLL of the mod's own` | Done. See [dll.md](done/dll.md#dll-build) |
 | 58 | DLL load | Our DLL loaded by the game with no hooks, alone and beside another mod's DLL | `feat(agents): load a DLL of the mod's own` | Done. See [dll.md](done/dll.md#dll-load) |
 | 59 | Diplomacy DLL | Hooks in the DLL that always loads, which send an agent's denouncement at once in every game | `feat: send an agent's denouncements at once` | Done. See [dll.md](done/dll.md#diplomacy-dll) |
-| 60 | [AI requests in the DLL](dll-ai-requests.md) | A second, optional DLL for local games, whose hooks turn an AI's request to an agent into a notification, and keep each one | `feat(agents): let a local round go on after an AI's request` | |
+| 60 | AI requests in the DLL | A second DLL, loaded only when Lua asks, whose hooks turn an AI's request to an agent into a notification, and keep each one | `feat(agents): let a local round go on after an AI's request` | Done. See [dll.md](done/dll.md#ai-requests-in-the-dll) |
 | 61 | [Deals in the DLL](dll-deals.md) | Hooks that deliver deals between human seats, and a test of peace offers | `feat(agents): deliver deals between human seats in a local game` | |
-| 62 | [DLL switch](dll-status.md) | The local game hooks on only in a local game with agents, their status, and both DLLs in one game | `feat(agents): turn the local game hooks on only for local games` | |
+| 62 | [DLL in local games](dll-in-local-games.md) | The local game DLL asked for in each local game with agents, and both DLLs in one game | `feat(agents): load the local game DLL in local games` | |
 | 63 | [Local game](local-game.md) | A local game when hosting fails, its human seats, and a message when it can't run | `feat(agents): start a local game when hosting fails` | |
 | 64 | [Deals in a local game](local-game-deals.md) | An agent's deals on the game's own screens, and a notice of its wars | `feat(agents): answer agents' deals in a local game` | |
 | 65 | [Long local rounds](local-game-rounds.md) | Late rounds beside two real agents, a World Congress, and other DLL mods | `docs: play long local rounds beside two agents` | |
@@ -124,7 +124,7 @@ These steps depend on others:
 - Checkpoint IDs need the autosaves, and the gameplay script of the agent visibility. Memory snapshots follow them. The checkpoint ID in metrics needs checkpoint IDs and two agents in one game.
 - The log cleanup needs the checkpoint ID in metrics, for the ID that a win uses. No other step needs it.
 - The DLL steps go in order. The DLL build needs only the agent players mod, so they can run beside the steps before them, with the seats set from the tuner.
-- The local game needs the DLL switch and the saves in the lobby. The deals in a local game need it and the wars and peace from an agent. The long local rounds need every step that the hosted game's own rounds need, and the deals in a local game.
+- The local game needs the DLL in local games and the saves in the lobby. The deals in a local game need it and the wars and peace from an agent. The long local rounds need every step that the hosted game's own rounds need, and the deals in a local game.
 - A second person at the keyboard needs the agents' turn ends and the turn styles, and the cover card follows it. The gate's own game has one person.
 - The bridge window in the game, the logs command, and the state ordered for the cache need no other step, so they can run beside any step.
 - The gate needs every step before it.

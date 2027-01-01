@@ -25,7 +25,13 @@ How the tests run, where they go, and the coverage they need, in every package. 
 
   `test/hooked-functions.cpp` replaces the list of the game's functions with one of the stand-in's. The build links it with the rest of the DLL's source into a second DLL, for `hooks.test.cpp`.
 
+  `test/hooked-local-game.cpp` does the same for the local game DLL. `local-game-dll.test.cpp` puts that DLL beside the second one, which exports a function that asks for it, as Lua does in the game.
+
   `diplomacy-hooks.test.cpp` compiles `src/diplomacy.cpp` in, and calls its hooks with functions of its own in place of the game's.
+
+  `local-game-hooks.test.cpp` does the same with `src/local-game.cpp`. That hook tells its callers apart by where they are in the game's DLL, so the test writes small callers at those places in memory of its own.
+
+  `held-requests.test.cpp` does this for `src/held-requests.cpp`, with a stand-in for the game's sessions. Both use `test/write-jump.h` to put a function or a caller at a place.
 
   `game-core-sql.test.mjs` runs with Vitest instead. It runs the SQL that names the DLL on an SQLite database in memory.
 - `npm run coverage` runs the tests and measures coverage. Statements, branches, functions, and lines must each stay at 98% or more, or the run fails.
