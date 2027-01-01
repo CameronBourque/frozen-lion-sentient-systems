@@ -61,13 +61,13 @@ Confirmed on Windows, 2026-12-31. The calls were the leader screen's own, `Reque
 4. On each receiver's turn, call `ViewPendingDeal(receiver, sender)`. After 2 s, call `SentientSystems_RespondToDeal`, and read the gold of both.
 5. Save on turn 104 with a deal waiting, start the game again, and answer it.
 6. For the crossed offers, send a deal back before you answer.
-7. For the DLL that the repo builds, do step 9 of [ai-requests/hook.md](ai-requests/hook.md#method), and send the deals of the first table below. Save on turn 97 with three of them waiting, load that save, and call type 7332 again.
+7. For the DLL that the repo built, do step 9 of [ai-requests/hook.md](ai-requests/hook.md#method), and send the deals of the first table below. Save on turn 97 with three of them waiting, load that save, and call type 7332 again.
 8. Declare the wars between players 0 to 2 on turns 97 and 98, and play to turn 107. Check that `IsDiplomaticActionValid("DIPLOACTION_MAKE_PEACE", other, true)` is true for each pair.
 9. Send the peace offers on each sender's turn. Save on turn 108, load that save, and answer the rest.
 
 ## Results
 
-With the DLL that the repo builds, 2026-12-31:
+With the DLL that the repo built, 2026-12-31:
 
 | Turn | Deal | Answer | Result |
 | --- | --- | --- | --- |
@@ -106,4 +106,4 @@ With the test DLL, 2026-12-23:
 
 Player 2's turn began again once, at the end of turn 102. It did in earlier rounds with no such deals too. No crash dump was written.
 
-Date checked: running game on Windows and the game files on 2026-12-23, and the DLL that the repo builds in a running game on 2026-12-31.
+Date checked: running game on Windows and the game files on 2026-12-23, and the DLL that the repo built in a running game on 2026-12-31.

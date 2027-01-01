@@ -40,8 +40,8 @@ Confirmed on Windows with Civ VI 1.0.12.74, 2027-01-01, in games started or load
 | Standard | Simultaneous | The game's own | Turns 1 to 8, with a save and a load |
 | Standard | Dynamic | The game's own | Turns 1 to 6 |
 | Rise and Fall | Dynamic, then simultaneous | The game's own | Turns 1 to 4, and 1 to 6 |
-| Gathering Storm | One at a time | Ours, without the local game hooks | Turns 1 to 4 |
-| Gathering Storm, Steam offline | Simultaneous | Ours, without the local game hooks | Turns 1 to 8, with a save and a load |
+| Gathering Storm | One at a time | Ours, which has no hook for local games | Turns 1 to 4 |
+| Gathering Storm, Steam offline | Simultaneous | Ours, which has no hook for local games | Turns 1 to 8, with a save and a load |
 | Gathering Storm, a late save | One at a time | The game's own, because the agent players mod was off and the tuner made the calls | Turn 96 to 97, with Steam online and offline |
 
 Date checked: running game on Windows on 2027-01-01.

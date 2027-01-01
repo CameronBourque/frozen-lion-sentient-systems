@@ -2,6 +2,8 @@
 
 A DLL of our own that loads with the game's gameplay DLL, and what its hooks can do. See the [findings index](../README.md).
 
+The hooks for AI requests and for deals between human players are in no DLL of ours now, because [Lua does their job](../tuner/local-game-mode.md). Their last source is in the repo at [commit `d66b468`](https://github.com/CameronBourque/frozen-lion-sentient-systems/tree/d66b4684/packages/agents/dll).
+
 | File | Topic |
 | --- | --- |
 | [loading.md](loading.md) | How a mod gets the game to load its own DLL in place of the gameplay DLL, and how that DLL passes every call to the real one |

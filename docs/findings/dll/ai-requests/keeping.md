@@ -6,7 +6,7 @@ How the DLL keeps a request that [the game would lose](waiting.md#a-request-the-
 
 ## Questions
 
-1. What stopped one game as turn 101 began, with the DLL that the repo builds? See [the stop](#a-stop-on-turn-101). It came in one of three runs with the hook that keeps replaced notifications. The one run of the build before that hook passed turn 101.
+1. What stopped one game as turn 101 began, with the DLL that the repo built? See [the stop](#a-stop-on-turn-101). It came in one of three runs with the hook that keeps replaced notifications. The one run of the build before that hook passed turn 101.
 
 ## What we know now
 
@@ -52,13 +52,13 @@ All the hooks ran on one thread of the game, so the list of held requests needs 
 4. Load it again, and play three rounds with the switch on. Answer some of the requests on the agents' turns. On turn 104, save.
 5. Load that save, and list the notifications. While player 5's deal to player 0 is held, call `SendWorkingDeal(DealProposalAction.REJECTED, 5, 0)`, then close the warning.
 
-For the DLL that the repo builds, do step 9 of [hook.md](hook.md#method), and play eight rounds. To test the refusals, add the switch of step 2 to a copy of its source, and log each request that is held, sent, or dropped. Play turn 96 with the switch on, and withdraw player 10's deal to player 0 while it is held.
+For the DLL that the repo built, do step 9 of [hook.md](hook.md#method), and play eight rounds. To test the refusals, add the switch of step 2 to a copy of its source, and log each request that is held, sent, or dropped. Play turn 96 with the switch on, and withdraw player 10's deal to player 0 while it is held.
 
 The switch is a file in the game's `Logs` folder. The game empties that folder when it starts, so make the file after that.
 
 ## Results
 
-With the DLL that the repo builds, eight rounds from turn 96, 2026-12-31. The AIs' requests made 13 notifications for the agents, and all 13 were listed on turn 104. These AIs had more than one:
+With the DLL that the repo built, eight rounds from turn 96, 2026-12-31. The AIs' requests made 13 notifications for the agents, and all 13 were listed on turn 104. These AIs had more than one:
 
 | Receiver | From | Notifications, oldest first |
 | --- | --- | --- |
@@ -97,4 +97,4 @@ With the switch on, on turns 102 to 104:
 
 No crash dump was written.
 
-Date checked: running game on Windows and the game files on 2026-12-23, and the DLL that the repo builds in a running game on 2026-12-31.
+Date checked: running game on Windows and the game files on 2026-12-23, and the DLL that the repo built in a running game on 2026-12-31.

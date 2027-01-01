@@ -119,7 +119,9 @@ Where the results live:
 
 Pull request: feat(agents): let a local round go on after an AI's request.
 
-A second DLL, which loads only when Lua asks, turns an AI's request to an agent into a notification, so a local game's round goes on. It keeps the requests that the game would replace or refuse.
+A second DLL, the local game DLL, loaded only when Lua asked. It turned an AI's request to an agent into a notification, so a local game's round went on, and kept the requests that the game would replace or refuse.
+
+That DLL is gone, because a local game now [takes a hosted game's mode](../../../findings/tuner/local-game-mode.md).
 
 The checks ran in a running game on Windows on 2026-12-31, on DirectX 11, from a save on turn 96. Scripts played the seats and asked for the DLL, so no model played.
 
@@ -132,7 +134,6 @@ The checks ran in a running game on Windows on 2026-12-31, on DirectX 11, from a
 
 Where the results live:
 
-- What the hooks do, and when the DLL loads, are in [design/agents/dll/hooks.md](../../../design/agents/dll/hooks.md#local-game-dll).
 - The rounds, and the DLL with its hooks out, are in [hook.md](../../../findings/dll/ai-requests/hook.md#results).
 - The kept requests and the stop on turn 101 are in [keeping.md](../../../findings/dll/ai-requests/keeping.md#results).
 
@@ -140,7 +141,7 @@ Where the results live:
 
 Pull request: feat(agents): deliver deals between human seats in a local game.
 
-One more hook in the local game DLL delivers what two human seats send each other, so deals and peace offers wait for their receivers as in a hosted game.
+One more hook in the local game DLL delivered what two human seats send each other, so deals and peace offers waited for their receivers as in a hosted game. That DLL is gone too.
 
 The checks ran in a running game on Windows on 2026-12-31, on DirectX 11, from a save on turn 96. Scripts played the seats, so no model played.
 

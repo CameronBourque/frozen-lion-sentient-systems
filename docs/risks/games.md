@@ -10,11 +10,11 @@ What could stop, slow, or expose a game that you play beside agents. See the [ri
   Fallback or mitigation: Simultaneous turns, the default, let agents think during your turn. Handle trivial actions in plain code, run fewer deep reviews, and use smaller models where tests allow. Tracked in: [beside-you.md](../findings/agent-runs/beside-you.md#questions), [turn-loop/](../design/agents/turn-loop/README.md).
 - **A DLL of our own breaks.** Impact: A game update can move the functions it hooks, a bug in it can crash the game, and another mod that replaces the gameplay DLL can take its place. Without it, an agent's denouncement [waits for its switch](../design/core/mod/actions/denounce.md#when-it-goes-out), and the game plays on.
 
-  Fallback or mitigation: Only the backup kind of [**Local** game](../design/agents/slot-type/game-modes.md#local) needs that DLL, and no other game loads it. Without the hooks of [the diplomacy DLL](../design/agents/dll/hooks.md#diplomacy-dll), an agent's denouncements wait for its switch.
+  Fallback or mitigation: [No game needs it](../design/agents/dll/hooks.md#decisions).
 
-  Each DLL checks its functions' bytes in the game's file, and hooks nothing when they differ. Both add their hooks after another mod's, because [a hook on top of ours can stop the round](../findings/dll/other-mods.md#hooks-on-the-same-functions).
+  It checks its functions' bytes in the game's file, and hooks nothing when they differ. It adds its hooks after another mod's.
 
-  The diplomacy DLL [loads the DLL](../findings/dll/chaining.md) that another mod named before ours. When another mod's gameplay plugin for Civ6DllLoader is on, [neither of our DLLs loads](../design/agents/dll/loading.md#beside-civ6dllloader). A hosted game still works then.
+  It [loads the DLL](../findings/dll/chaining.md) that another mod named before ours. When another mod's gameplay plugin for Civ6DllLoader is on, [ours doesn't load](../design/agents/dll/loading.md#beside-civ6dllloader).
 
   The agent players mod [can read](../findings/dll/status.md) whether our hooks are on, and which mod's DLL the game was told to load. Tracked in: [dll/status.md](../findings/dll/status.md#questions), [dll/other-mods.md](../findings/dll/other-mods.md#questions).
 - **A local game stops taking a hosted game's mode.** Impact: A game update could drop [the broadcast that sets it](../findings/tuner/local-game-mode.md). An AI's deal to an agent would then stop the round for good.

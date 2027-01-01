@@ -22,7 +22,7 @@ Confirmed on Windows with Civ VI 1.0.12.74, DirectX 11, on 2026-12-23, except wh
 
 ### Both DLLs in one game
 
-Confirmed on Windows with DirectX 11, on 2026-12-31. The DLLs are the ones that the repo builds, and Lua asks each with [an action type of its own](../../design/agents/dll/hooks.md#status).
+Confirmed on Windows with DirectX 11, on 2026-12-31. The DLLs are the diplomacy DLL and a second one for local games, both from [commit `d66b468`](https://github.com/CameronBourque/frozen-lion-sentient-systems/tree/d66b4684/packages/agents/dll). Lua asks each with an action type of its own.
 
 - **Lua can ask for the local game DLL while the game loads.** The agent players mod's UI script asked as it loaded, and got true. That came before `LOAD_READY`, in a new game and after a load.
 - **Only a local game loads it.** In a hosted game with two agents and in an ordinary one, the log named only the diplomacy DLL.
@@ -48,7 +48,7 @@ The source is in `tmp/dll-loader/`, which isn't committed.
 4. Run it in a new game with a DLL that expects one wrong byte in each function.
 5. Run it with a test mod that changes the row with a `LoadOrder` of 2000, after ours. Its DLL must load the real one itself. The first version didn't, and the game crashed at the start.
 6. Turn Civ6 Performance (Full) on, let it install the loader, and run it with our plugin on. Then add a plugin that hooks `0x187660` and loads before ours, and run it in another new game. Remove the loader as [loader-plugin.md](loader-plugin.md#method) says.
-7. For both DLLs, set up a new game in `MainMenu` as [game-setup.md](../lua/front-end/game-setup.md#what-we-know-now) says, and give the seats the [lobby's marks](../../design/agents/slot-type/agent-option.md). Host it with `SERVER_TYPE_NONE`, and again with `SERVER_TYPE_STEAM`.
+7. For both DLLs, build that commit, and set up a new game in `MainMenu` as [game-setup.md](../lua/front-end/game-setup.md#what-we-know-now) says, and give the seats the [lobby's marks](../../design/agents/slot-type/agent-option.md). Host it with `SERVER_TYPE_NONE`, and again with `SERVER_TYPE_STEAM`.
 
    In each game, send the denouncements of [denouncements.md](../actions/diplomacy/denouncements.md#method), step 7, and time them with `Automation.GetTime()`. Play rounds with `SentientSystems_EndTurn` for each agent. Save the local game, and load it with `SERVER_TYPE_NONE`.
 8. For the wrong hash, close the game and change one byte of the hash for `0x653280` in the built `SentientSystemsLocalGame.dll`. Put the file back after the run.

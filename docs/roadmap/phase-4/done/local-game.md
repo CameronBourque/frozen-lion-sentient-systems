@@ -60,7 +60,7 @@ Where the results live:
 
 Pull request: feat(agents): load the local game DLL in local games.
 
-The agent players mod asks for the local game DLL at each start and load of a local game, whatever its seats. With only you and the native AI, such a game plays on when the DLL can't add its hooks.
+The agent players mod asked for a second DLL, the local game DLL, at each start and load of a local game. That DLL is gone, because a local game now [takes a hosted game's mode](../../../findings/tuner/local-game-mode.md).
 
 The checks ran in a running game on Windows on 2026-12-31, on DirectX 11, in new games. Scripts played the seats, so no model played.
 
@@ -71,5 +71,5 @@ The checks ran in a running game on Windows on 2026-12-31, on DirectX 11, in new
 
 Where the results live:
 
-- When the mod asks, and why in every local game, is in [design/agents/dll/hooks.md](../../../design/agents/dll/hooks.md#when-they-act).
+- Why no local game needs a DLL now is in [design/agents/dll/hooks.md](../../../design/agents/dll/hooks.md#decisions).
 - The games are in [findings/dll/status.md](../../../findings/dll/status.md#both-dlls-in-one-game).

@@ -73,7 +73,7 @@ Confirmed on Windows, 2026-12-23. The hook is on the function at `0x1657e0`. It 
 7. Play five rounds with a script that ends each turn and closes only player 0's sessions. Then load the save again, and leave player 6's deal to player 0 open for 20 s.
 8. To check the request hook, compare each logged call with the "Requesting Session (B)" rows of `DiplomacyManager.csv`, in order. Exit to the main menu, start another game, and play two turns.
 
-9. For the DLL that the repo builds, run `npm run build:dll` and make a copy of the core mod again. Add both DLLs to it, and the SQL that names ours with the core mod's ID, because the turn 96 save doesn't have the agent players mod.
+9. For the DLL that the repo built, check out [commit `d66b468`](https://github.com/CameronBourque/frozen-lion-sentient-systems/tree/d66b4684/packages/agents/dll), run `npm run build:dll`, and make a copy of the core mod again. Add both DLLs to it, and the SQL that names ours with the core mod's ID, because the turn 96 save doesn't have the agent players mod.
 
    Load the save and set the seats. Then call `DiplomacyManager.SendAction(-1, -1, 7332, {})` in `SentientSystemsCore_UI`, and play five rounds. Load it again without the call, and once more with it.
 10. For the hooks out, change one hash in a copy of `src/local-game.cpp`, and put that build in the copy of the core mod. Make the call, and call `SentientSystems_Denounce` for players 1 and 2.
@@ -82,7 +82,7 @@ Confirmed on Windows, 2026-12-23. The hook is on the function at `0x1657e0`. It 
 
 ## Results
 
-The DLL that the repo builds, in three loads of the turn 96 save, with players 0 to 2 as human players, 2026-12-31:
+The DLL that the repo built, in three loads of the turn 96 save, with players 0 to 2 as human players, 2026-12-31:
 
 | Load | Result |
 | --- | --- |
@@ -119,4 +119,4 @@ The 17 requests of turns 96 to 98, with player 0 as the only human player:
 
 After an exit to the main menu, the DLL and its hook loaded again in a new game, which played to turn 3. No crash dump was written.
 
-Date checked: running game on Windows and the game files on 2026-12-23, and the DLL that the repo builds in a running game on 2026-12-31.
+Date checked: running game on Windows and the game files on 2026-12-23, and the DLL that the repo built in a running game on 2026-12-31.
