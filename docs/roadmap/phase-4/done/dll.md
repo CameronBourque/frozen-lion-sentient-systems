@@ -135,3 +135,18 @@ Where the results live:
 - What the hooks do, and when the DLL loads, are in [design/agents/dll/hooks.md](../../../design/agents/dll/hooks.md#local-game-dll).
 - The rounds, and the DLL with its hooks out, are in [hook.md](../../../findings/dll/ai-requests/hook.md#results).
 - The kept requests and the stop on turn 101 are in [keeping.md](../../../findings/dll/ai-requests/keeping.md#results).
+
+## Deals in the DLL
+
+Pull request: feat(agents): deliver deals between human seats in a local game.
+
+One more hook in the local game DLL delivers what two human seats send each other, so deals and peace offers wait for their receivers as in a hosted game.
+
+The checks ran in a running game on Windows on 2026-12-31, on DirectX 11, from a save on turn 96. Scripts played the seats, so no model played.
+
+- **Deals.** Six arrived, in each direction between you and two agents. Three of them were answered after a load.
+- **Peace.** Six offers arrived, and three were answered after a load. Accepting ended the war, and refusing left it on.
+- **Your war and denouncement.** Each reached the agent as a notification.
+- **Not tested.** A click on the notification of an agent's deal, DirectX 12, and a game with a real agent.
+
+Where the results live: [human-deals.md](../../../findings/dll/human-deals.md#results) and [deals-and-wars.md](../../../design/agents/deals-and-wars.md#in-a-local-game).

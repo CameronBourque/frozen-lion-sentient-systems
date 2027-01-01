@@ -1,13 +1,12 @@
 # Deals between human players through the DLL
 
-Status: open. In a running local game on Windows, one more hook in our DLL delivered deals sent the normal way between you and the agents, and between the agents. Each receiver opened and answered them on its own turn.
+Status: open. In a running local game on Windows, one more hook in our DLL delivered deals and peace offers sent the normal way between you and the agents, and between the agents. Each receiver opened and answered them on its own turn.
 
 Why a local game keeps such a deal with its sender, and the hook that delivers it. What happens without the DLL is in [local-game-deals.md](../actions/diplomacy/local-game-deals.md). The hook on the AIs' requests is in [ai-requests/hook.md](ai-requests/hook.md).
 
 ## Questions
 
-1. Does a peace offer between two human players arrive the same way? It is a deal too, but none was sent.
-2. Do two offers that cross hide each other in a hosted game too?
+1. Do two offers that cross hide each other in a hosted game too?
 
 ## What we know now
 
@@ -33,6 +32,21 @@ Confirmed on Windows, 2026-12-23.
 - **A waiting deal survives a save and a reload.** Player 2 accepted your deal of turn 103 on turn 104, after a load.
 - **Open borders work.** They held after the deal, with `SetDuration(20)` on the item. Without a duration, they ended at once.
 
+### Peace offers
+
+Confirmed on Windows, 2026-12-31.
+
+- **A peace offer arrives as any deal does.** `SentientSystems_ProposePeace` sent one each way between you and each agent, and between the two agents. Each receiver got "Ambiorix has proposed a deal." or the same text with the sender's leader.
+- **Accepting ends the war within 2 s, and refusing leaves it on.** The first item of each opened deal was `MAKE_PEACE`.
+- **A waiting peace offer survives a save and a reload.** Three offers of turn 107 were answered on turn 108, after a load.
+
+### A war or a denouncement from you
+
+Confirmed on Windows, 2026-12-31. The calls were the leader screen's own, `RequestSession` with `DENOUNCE` and with `DECLARE_SURPRISE_WAR`.
+
+- **Each takes effect at once.** You were at war with player 1 within 4 s, and player 2 was denounced on that turn.
+- **The agent gets a notification.** The texts were "Ambiorix has declared war on your civilization." and "Ambiorix has denounced your civilization." No session stayed open.
+
 ### Two offers that cross
 
 - **The newer offer hides the older one.** You sent player 1 a deal, and it sent you one before it answered. `ViewPendingDeal(1, 0)` then opened player 1's own deal, and its incoming deal had no items. It happened in both tries.
@@ -47,8 +61,32 @@ Confirmed on Windows, 2026-12-23.
 4. On each receiver's turn, call `ViewPendingDeal(receiver, sender)`. After 2 s, call `SentientSystems_RespondToDeal`, and read the gold of both.
 5. Save on turn 104 with a deal waiting, start the game again, and answer it.
 6. For the crossed offers, send a deal back before you answer.
+7. For the DLL that the repo builds, do step 9 of [ai-requests/hook.md](ai-requests/hook.md#method), and send the deals of the first table below. Save on turn 97 with three of them waiting, load that save, and call type 7332 again.
+8. Declare the wars between players 0 to 2 on turns 97 and 98, and play to turn 107. Check that `IsDiplomaticActionValid("DIPLOACTION_MAKE_PEACE", other, true)` is true for each pair.
+9. Send the peace offers on each sender's turn. Save on turn 108, load that save, and answer the rest.
 
 ## Results
+
+With the DLL that the repo builds, 2026-12-31:
+
+| Turn | Deal | Answer | Result |
+| --- | --- | --- | --- |
+| 96 | 0 to 1, 60 gold | Accepted | Moved |
+| 96 | 0 to 2, 50 gold | Refused | No change |
+| 96 | 1 to 2, 31 gold | Accepted | Moved |
+| 96 | 1 to 0, 40 gold | Accepted on turn 97, after a reload | Moved |
+| 96 | 2 to 0, 35 gold | Refused on turn 97, after a reload | No change |
+| 96 | 2 to 1, 30 gold | Accepted on turn 97, after a reload | Moved |
+| 107 | 0 to 1, peace | Refused | Still at war |
+| 107 | 1 to 2, peace | Refused | Still at war |
+| 107 | 1 to 0, peace | Accepted on turn 108, after a reload | At peace |
+| 107 | 2 to 0, peace | Refused on turn 108, after a reload | Still at war |
+| 107 | 2 to 1, peace | Accepted on turn 108, after a reload | At peace |
+| 108 | 0 to 2, peace | Accepted | At peace |
+
+Every round from turn 96 to 109 ended. The one on turn 102 waited for a leader screen that the script had left open, with [no session behind it](ai-requests/keeping.md#a-stop-on-turn-101), and went on once the screen closed. No crash dump was written.
+
+With the test DLL, 2026-12-23:
 
 | Turn | Deal | Answer | Result |
 | --- | --- | --- | --- |
@@ -68,4 +106,4 @@ Confirmed on Windows, 2026-12-23.
 
 Player 2's turn began again once, at the end of turn 102. It did in earlier rounds with no such deals too. No crash dump was written.
 
-Date checked: running game on Windows and the game files on 2026-12-23.
+Date checked: running game on Windows and the game files on 2026-12-23, and the DLL that the repo builds in a running game on 2026-12-31.

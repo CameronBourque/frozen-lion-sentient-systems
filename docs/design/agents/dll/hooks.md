@@ -19,7 +19,7 @@ In a local game, the game delivers no request or deal to a player who isn't the 
 | An AI's request to an agent becomes a notification, and the round goes on | [hook.md](../../../findings/dll/ai-requests/hook.md#a-hook-that-lets-the-round-go-on) |
 | A request that the game would replace with one of another type is kept | [keeping.md](../../../findings/dll/ai-requests/keeping.md#a-replaced-notification) |
 | A request from an AI that the game would refuse is held until the open session closes | [keeping.md](../../../findings/dll/ai-requests/keeping.md#a-refused-request) |
-| A deal between two human seats reaches its receiver | [human-deals.md](../../../findings/dll/human-deals.md#the-hook-that-delivers-it) |
+| A deal, a peace offer, a war, or a denouncement between two human seats reaches its receiver | [human-deals.md](../../../findings/dll/human-deals.md#the-hook-that-delivers-it) |
 
 Its hooks are the ones likely to conflict with another mod, such as [one that blocks the AIs' requests](../../../findings/dll/other-mods.md#a-mod-that-blocks-ai-diplomacy). No other game loads it, so it needs no setting to turn it off. When it is missing or can't add its hooks, the diplomacy DLL still works.
 

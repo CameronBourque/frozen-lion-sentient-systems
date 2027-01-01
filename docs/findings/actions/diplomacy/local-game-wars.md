@@ -10,7 +10,7 @@ How the game gets its human seats is in [local-human-seats.md](../../tuner/local
 
 ## Questions
 
-1. Does an agent's war on a major civ begin with no switch in a local game? The action now sends the player operation, which [needs none in a hosted game](human-seat-wars.md#war).
+None open.
 
 ## What we know now
 
@@ -19,10 +19,11 @@ Players 0, 1, and 2 were human, and you were player 0. Confirmed on Windows, 202
 ### War and peace
 
 - **An agent's war begins on its own turn.** With player 1 as the local player, its wars on an AI, on player 2, and on you each began within 2 s. Player 2's on an AI and on you did too.
+- **It also begins with no switch.** With you as the local player, `SentientSystems_DeclareWar(1, 2, "SURPRISE_WAR")` and the same call from player 2 on you each began a war within 3 s. The action now sends the player operation, as [in a hosted game](human-seat-wars.md#war). Confirmed on Windows, 2026-12-31.
 - **A war sent as a session needs the switch.** On player 1's turn, with you as the local player, `SentientSystems_DeclareWar(1, 5)` sent a session, returned `ok`, and no war began. A war on a city-state, sent as a player operation, began.
 - **The wars hold.** They were still on 9 turns later, with every seat human on your turns.
 - **An AI and a city-state answer a peace within 2 s.** Player 4 and city-state 12 made peace with player 1, and player 5 with player 2.
-- **Peace with a human player gets stuck, as a deal does.** `SentientSystems_ProposePeace(1, 0)` returned `ok`, and the offer stayed pending with player 1. See [local-game-deals.md](local-game-deals.md#a-deal-sent-the-normal-way).
+- **Peace with a human player gets stuck, as a deal does.** `SentientSystems_ProposePeace(1, 0)` returned `ok`, and the offer stayed pending with player 1. See [local-game-deals.md](local-game-deals.md#a-deal-sent-the-normal-way). With our DLL, [it arrives](../../dll/human-deals.md#peace-offers).
 - **Peace written on the receiver's turn works.** Accepting ended the war within 2 s, between the two agents and between player 1 and you. Refusing left it on, for player 2 and for you.
 - **No notification of the wars reached you.** Your list had none with `DIPLO` in its type on turn 97.
 
