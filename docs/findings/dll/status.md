@@ -20,6 +20,16 @@ Confirmed on Windows with Civ VI 1.0.12.74, DirectX 11, on 2026-12-23, except wh
 - **It is the last hook to go in.** It answers true only when all the others are on. When one is refused, the DLL doesn't add it.
 - **Real deals still work.** One round of the turn 96 save went on with the hook, and our DLL logged the same 7 AI requests as the game.
 
+### Both DLLs in one game
+
+Confirmed on Windows with DirectX 11, on 2026-12-31. The DLLs are the ones that the repo builds, and Lua asks each with [an action type of its own](../../design/agents/dll/hooks.md#status).
+
+- **Lua can ask for the local game DLL while the game loads.** The agent players mod's UI script asked as it loaded, and got true. That came before `LOAD_READY`, in a new game and after a load.
+- **Only a local game loads it.** In a hosted game with two agents and in an ordinary one, the log named only the diplomacy DLL.
+- **Denouncements go out at once beside it.** Three in a local game each took 32 ms.
+- **One wrong hash stops only its own hooks.** Lua got false for the local game DLL and true for the diplomacy DLL, and three denouncements still took 32 ms each.
+- **The files stay locked at the main menu.** After an exit from a game, Windows refused to write the local game DLL until the program closed.
+
 ### What took our place
 
 - **The row names the DLL that the game was told to load.** `DB.ConfigurationQuery` on `GameCores` gives the mod's ID, and `Modding.GetInstalledMods()` gives its name.
@@ -38,6 +48,10 @@ The source is in `tmp/dll-loader/`, which isn't committed.
 4. Run it in a new game with a DLL that expects one wrong byte in each function.
 5. Run it with a test mod that changes the row with a `LoadOrder` of 2000, after ours. Its DLL must load the real one itself. The first version didn't, and the game crashed at the start.
 6. Turn Civ6 Performance (Full) on, let it install the loader, and run it with our plugin on. Then add a plugin that hooks `0x187660` and loads before ours, and run it in another new game. Remove the loader as [loader-plugin.md](loader-plugin.md#method) says.
+7. For both DLLs, set up a new game in `MainMenu` as [game-setup.md](../lua/front-end/game-setup.md#what-we-know-now) says, and give the seats the [lobby's marks](../../design/agents/slot-type/agent-option.md). Host it with `SERVER_TYPE_NONE`, and again with `SERVER_TYPE_STEAM`.
+
+   In each game, send the denouncements of [denouncements.md](../actions/diplomacy/denouncements.md#method), step 7, and time them with `Automation.GetTime()`. Play rounds with `SentientSystems_EndTurn` for each agent. Save the local game, and load it with `SERVER_TYPE_NONE`.
+8. For the wrong hash, close the game and change one byte of the hash for `0x653280` in the built `SentientSystemsLocalGame.dll`. Put the file back after the run.
 
 ## Results
 
@@ -51,4 +65,16 @@ The control was false in every run.
 | Our plugin in the loader | true | Ours | table |
 | Our plugin refused by the loader | false | Ours | table |
 
-Date checked: running game on Windows and the game files on 2026-12-23, and the table with no plugin on in a running game on 2026-12-31.
+Both DLLs, with a person and two agents, 2026-12-31:
+
+| Game | `Local game hooks on` in `Lua.log` | Denouncements | Rounds |
+| --- | --- | --- | --- |
+| Local, new | true | 1 to AI 3, 2 to 1, and 2 to you, 32 ms each | Turns 1 to 6 |
+| Local, loaded | true | Not sent | Not played |
+| Hosted | No line | 1 to AI 3, 2 to 1, and 2 to you, not timed. 2 to AI 3 in 43 ms, and 1 to you in 40 ms | Turns 1 to 4 |
+| Ordinary | No line | Not sent | Not played |
+| Local, one wrong hash | false | As in the new local game, 32 ms each | Not played |
+
+The new local game stopped once, on turn 2, and not because of a DLL. The test ended the agents' turns on turn 1, before their seats were human, so core still held those end turns and skipped the next ones. With the old ones cleared, the rounds went on.
+
+Date checked: running game on Windows and the game files on 2026-12-23, both DLLs in a running game on 2026-12-31, and the table with no plugin on in a running game on 2026-12-31.
