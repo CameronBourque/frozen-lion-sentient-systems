@@ -20,6 +20,9 @@ local DEFAULT_PLAYER = PLAYERS[3]
 local YOUR_NAME_HINT = "You"
 local LOCKED_NAME_ALPHA = 0.7
 
+local HOSTED_KIND = "Starts a hosted game."
+local LOCAL_KIND = "Offline. If Civ VI can't host the game, it starts a local one."
+
 -- The game stays private, and the mod sets the turn style.
 local HIDDEN_SETTINGS = { GameName = true, KickVote = true, PrivateGame = true, TurnPhaseType = true }
 
@@ -522,24 +525,27 @@ local function GetSetupProblem()
 	return nil
 end
 
-local function ShowProblem(button, problem)
-	button:SetDisabled(problem ~= nil)
-	button:SetToolTipString(problem)
+local function UpdateStartButton()
+	local problem = GetSetupProblem()
+
+	Controls.StartButton:SetDisabled(problem ~= nil)
+	Controls.StartButton:SetToolTipString(problem)
 end
 
--- A load brings its own setup, so the lobby's can be wrong.
-local function UpdateGameButtons()
+-- The game can still host after a drop: docs/findings/tuner/multiplayer.md
+local function ShowGameKind()
 	local offline = SentientSystems_GetOfflineProblem()
 
-	ShowProblem(Controls.LoadButton, offline)
-	ShowProblem(Controls.StartButton, offline or GetSetupProblem())
+	Controls.GameKind:SetText(offline and LOCAL_KIND or HOSTED_KIND)
+	Controls.GameKind:SetToolTipString(offline)
 end
 
 -- The game's setup scripts call it after each change to a setting.
 function UI_PostRefreshParameters()
 	UpdateSeats()
 	ResizeSettings()
-	UpdateGameButtons()
+	UpdateStartButton()
+	ShowGameKind()
 end
 
 local function ShowLobby()
@@ -597,8 +603,8 @@ ContextPtr:SetInputHandler(HandleInput, true)
 ContextPtr:SetShowHandler(ShowLobby)
 ContextPtr:SetHideHandler(ReleaseSetup)
 Events.SystemUpdateUI.Add(HandleSystemUpdate)
-Events.SteamServersConnected.Add(UpdateGameButtons)
-Events.SteamServersDisconnected.Add(UpdateGameButtons)
+Events.SteamServersConnected.Add(ShowGameKind)
+Events.SteamServersDisconnected.Add(ShowGameKind)
 
 for _, window in ipairs(PICKER_WINDOWS) do
 	LuaEvents[window .. "_SetParameterValues"].Add(SetPicked)
@@ -608,8 +614,8 @@ end
 LuaEvents.CityStatePicker_SetParameterValue.Add(SetSetting)
 ContextPtr:SetShutdown(function()
 	Events.SystemUpdateUI.Remove(HandleSystemUpdate)
-	Events.SteamServersConnected.Remove(UpdateGameButtons)
-	Events.SteamServersDisconnected.Remove(UpdateGameButtons)
+	Events.SteamServersConnected.Remove(ShowGameKind)
+	Events.SteamServersDisconnected.Remove(ShowGameKind)
 	LuaEvents.CityStatePicker_SetParameterValue.Remove(SetSetting)
 
 	for _, window in ipairs(PICKER_WINDOWS) do

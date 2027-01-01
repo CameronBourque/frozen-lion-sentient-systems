@@ -4,25 +4,48 @@ include("SentientSystemsAgents_PendingLoad")
 
 local launching = false
 
--- A refused host or load opens no session, so nothing launches.
-local function ExpectLaunch()
-	launching = Network.IsInSession()
+-- A refused start opens no session.
+local function TryStart(start, serverType)
+	start(serverType)
+
+	if Network.IsInSession() then
+		return true
+	end
+
+	-- Else the next game hangs: docs/findings/lua/in-game-load.md
+	Network.LeaveGame()
+
+	return false
+end
+
+-- Keeps the lobby's choices: docs/findings/tuner/local-human-seats.md
+local function TryLocalStart(start)
+	GameConfiguration.SetGameMode(GameModeTypes.SINGLEPLAYER)
+
+	if TryStart(start, ServerType.SERVER_TYPE_NONE) then
+		return true
+	end
+
+	GameConfiguration.SetGameMode(GameModeTypes.INTERNET)
+
+	return false
+end
+
+-- A local game launches by itself.
+local function StartGame(start)
+	launching = TryStart(start, ServerType.SERVER_TYPE_STEAM)
+
+	return launching or TryLocalStart(start)
 end
 
 local function HostNewGame()
-	Network.HostGame(ServerType.SERVER_TYPE_STEAM)
-	ExpectLaunch()
+	StartGame(Network.HostGame)
 end
 
--- Hosted as a new game is, so the agents keep their human seats.
 local function LoadSavedGame(file)
-	Network.LoadGame(file, ServerType.SERVER_TYPE_STEAM)
-	ExpectLaunch()
-
-	-- Or the next game hangs on it: docs/findings/lua/in-game-load.md
-	if not launching then
-		Network.LeaveGame()
-	end
+	return StartGame(function(serverType)
+		Network.LoadGame(file, serverType)
+	end)
 end
 
 -- The menu resets the setup first: docs/findings/lua/in-game-load.md
@@ -32,10 +55,9 @@ local function FinishPendingLoad()
 	if file then
 		-- Without it, the agents' seats load as computer players.
 		GameConfiguration.SetToDefaults(GameModeTypes.INTERNET)
-		LoadSavedGame(file)
 
 		-- The lobby would take the setup for its own, and skip its changes.
-		if not launching then
+		if not LoadSavedGame(file) then
 			GameConfiguration.SetToDefaults()
 		end
 	end

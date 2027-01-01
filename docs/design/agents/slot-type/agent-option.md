@@ -13,7 +13,8 @@ You set **Agent** in a [lobby of the mod's own](../../../findings/lua/front-end/
 
 The lobby works on the game's own setup, as the game's **Host Game** screen does. It keeps no copy of your choices.
 
-- **It sets up the game when it opens.** The setup starts from the game's defaults for a hosted game. **Start Game** hosts it as it is.
+- **It sets up the game when it opens.** The setup starts from the game's defaults for a hosted game. **Start Game** [hosts it as it is, or starts it as a local game](game-modes.md#starts-and-loads).
+- **A line beside the buttons says which kind starts.** Offline, it says that a local game starts if Civ VI can't host, because the game [can still host after a drop](../../../findings/tuner/multiplayer.md#hosted-from-the-tuner-with-two-humans). Its tooltip says how to go online.
 - **Each choice goes into the game's configuration at once.** The lobby reads its rows back from there, the seats too.
 - **The choices reset when you close the lobby.** The main menu [sets up a single-player game](../../../findings/lua/front-end/joining-screen.md#what-we-know-now) each time it shows. The lobby starts from the defaults only when it finds a game that isn't a hosted one.
 - **The setup stays as it is during a launch.** A lobby that shows again while the game is in a session changes nothing.

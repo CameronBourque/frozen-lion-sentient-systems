@@ -40,7 +40,7 @@ The main menu entry starts every game of the mod's, new or loaded. The lobby and
 - **It launches only its own games.** The [event that a launch waits for](../../../findings/lua/front-end/own-lobby.md#what-we-know-now) also fires for games from the game's own screens.
 - **A load in a game goes through the main menu.** A hosted game [can't load another in place](../../../findings/lua/in-game-load.md#a-load-in-the-game). `SentientSystemsAgents_InGameLoad.lua` stores the save and exits, and the main menu entry loads it once.
 - **The pause menu gets a Load Game button.** Only a hosted game with one person has it. The game shows its own in a local game, and none in hotseat.
-- **A refused start launches nothing.** It opens no session, so you can try again. After a refused load, the mod also leaves the game, or [the next one hangs](../../../findings/lua/in-game-load.md#a-save-that-cant-be-opened).
+- **A refused host becomes a local start.** The mod leaves the game, or [the next one hangs](../../../findings/lua/in-game-load.md#a-save-that-cant-be-opened). It then changes only the game mode, which [keeps the lobby's choices](../../../findings/tuner/local-human-seats.md#from-a-hosted-games-setup).
 
 ## Turn styles
 
@@ -68,7 +68,7 @@ A game with no value keeps its own turns, so an ordinary game doesn't change.
 
 - **Each menu has its own folder.** Saves go to `Saves/Sentient Systems/Local/`, whichever kind of game made them. The load menu lists that folder. **Online** gets its own beside it, so the two never mix. See [shared-saves.md](../../../findings/tuner/shared-saves.md#a-folder-of-the-mods-own).
 - **The game's own screens do the saving and loading.** In the mod's games, the pause menu's save and load screens open on that folder. The lobby's **Load Game** opens the same load screen.
-- **A loaded game is hosted, as a new one is.** So **Load Game** is gray with no connection, as **Start Game** is. It stays on while a setting in the lobby is wrong, because the save brings its own.
+- **Load Game is always on in the lobby.** A wrong setting there doesn't matter, because the save brings its own.
 - **The Cloud box is off in both screens.** A save to the cloud goes to no folder, so the lobby wouldn't list it.
 - **Only the mod's games change.** A game with a [turn style](#turn-styles) gets the changed screens each time it loads, and an ordinary game gets the game's. No option of the player's changes, so a crash leaves nothing to put back.
 - **A quicksave is written twice.** The game writes its own, and the agent players mod then saves `quicksave` in the mod's folder. A new quicksave writes over the last one, as in the game. The load screen leaves out the game's, because it can be from an ordinary game.

@@ -36,6 +36,7 @@ Confirmed on Windows, 2026-12-29, unless a line says otherwise:
 - **No session opens.** `Network.IsInSession()` was false right after `Network.LoadGame` with a path that doesn't exist, and the main menu stayed up.
 - **The engine keeps the file for the next game.** The next hosted game stayed on the joining screen for more than 20 s, and didn't launch. `net_connection_debug.log` had `Multiplayer Load Game Failed` with the old file's name.
 - **`Network.LeaveGame()` clears it.** With that call right after the refused load, the next hosted game started as usual.
+- **A refused local load goes back to a fresh main menu.** With `SERVER_TYPE_NONE` and a missing file, `Network.LoadGame` returned true with no session. The menu then loaded again, with the lobby closed and the setup at its defaults. A refused hosted load keeps the setup. Confirmed, 2027-01-01.
 - **The game mode stays after a refused load.** The lobby then took the setup for its own, and the next game had `PRIVATE_GAME` false. With `SetToDefaults()` after the refused load, the next game was private.
 
 ### The pause menu

@@ -54,6 +54,7 @@
 					</ScrollPanel>
 				</Grid>
 			</Grid>
+			<Label ID="GameKind" Style="ShellOptionText" Anchor="L,B" Offset="24,14" WrapWidth="270"/>
 			<Stack Anchor="C,B" Offset="0,8" Padding="20" StackGrowth="Right">
 				<GridButton ID="LoadButton" Style="MainButton" Size="260,45" Anchor="C,B" String="LOC_LOAD_GAME"/>
 				<GridButton ID="StartButton" Style="ButtonConfirm" Size="340,45" Anchor="C,B" String="LOC_START_GAME"/>

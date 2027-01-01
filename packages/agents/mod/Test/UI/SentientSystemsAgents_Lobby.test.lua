@@ -170,6 +170,9 @@ end
 
 local function Label()
 	return {
+		SetToolTipString = function(self, text)
+			self.tooltip = text
+		end,
 		SetText = function(self, text)
 			self.text = text
 		end,
@@ -480,6 +483,7 @@ before_each(function()
 		BackButton = Button(),
 		LoadButton = Button(),
 		StartButton = Button(),
+		GameKind = Label(),
 		SentientSystemsAgents_LoadGameMenu = "load screen",
 		SeatStack = {
 			CalculateSize = function(self)
@@ -1436,17 +1440,12 @@ describe("loading a game", function()
 		assert.same({}, calls)
 	end)
 
-	it("is off only while the game is offline", function()
-		local load = env.Controls.LoadButton
-
+	it("stays on offline, and while a setting is wrong", function()
+		online = false
 		setupError = "error"
 		env.GameSetup_RefreshParameters()
-		assert.is_false(load.disabled)
 
-		online = false
-		events.disconnected()
-		assert.is_true(load.disabled)
-		assert.truthy(load.tooltip:find("sign in to your 2K account", 1, true))
+		assert.is_falsy(env.Controls.LoadButton.disabled)
 	end)
 end)
 
@@ -1457,32 +1456,15 @@ describe("the start button", function()
 		start = env.Controls.StartButton
 	end)
 
-	it("works while the game is online, with no tooltip", function()
-		onShow()
+	for _, isOnline in ipairs({ true, false }) do
+		it("works " .. (isOnline and "online" or "offline") .. ", with no tooltip", function()
+			online = isOnline
+			onShow()
 
-		assert.is_false(start.disabled)
-		assert.is_nil(start.tooltip)
-	end)
-
-	it("is off when the lobby opens offline, and says what to do", function()
-		online = false
-		onShow()
-
-		assert.is_true(start.disabled)
-		assert.truthy(start.tooltip:find("sign in to your 2K account", 1, true))
-	end)
-
-	it("follows Steam while the lobby is open", function()
-		onShow()
-		online = false
-		events.disconnected()
-		assert.is_true(start.disabled)
-
-		online = true
-		events.connected()
-		assert.is_false(start.disabled)
-		assert.is_nil(start.tooltip)
-	end)
+			assert.is_false(start.disabled)
+			assert.is_nil(start.tooltip)
+		end)
+	end
 
 	it("is off while a setting is wrong, and says so", function()
 		onShow()
@@ -1545,5 +1527,40 @@ describe("closing the lobby", function()
 		assert.is_false(Press("up", "return"))
 		assert.is_false(Press("down", "escape"))
 		assert.same({}, closed)
+	end)
+end)
+
+describe("the kind of game", function()
+	local kind
+
+	before_each(function()
+		kind = env.Controls.GameKind
+	end)
+
+	it("is hosted online, with no tooltip", function()
+		onShow()
+
+		assert.equal("Starts a hosted game.", kind.text)
+		assert.is_nil(kind.tooltip)
+	end)
+
+	it("can be local offline, and says how to host", function()
+		online = false
+		onShow()
+
+		assert.truthy(kind.text:find("starts a local one", 1, true))
+		assert.truthy(kind.tooltip:find("sign in to your 2K account", 1, true))
+	end)
+
+	it("follows Steam while the lobby is open", function()
+		onShow()
+		online = false
+		events.disconnected()
+		assert.truthy(kind.text:find("starts a local one", 1, true))
+
+		online = true
+		events.connected()
+		assert.equal("Starts a hosted game.", kind.text)
+		assert.is_nil(kind.tooltip)
 	end)
 end)

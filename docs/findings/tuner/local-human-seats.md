@@ -7,7 +7,6 @@ Whether agents can play human seats in a game that needs no connection. A hosted
 ## Questions
 
 1. Can a second person play one of the human seats?
-2. Does the setup also stay as it was after a hosted game is refused?
 
 ## What we know now
 
@@ -38,6 +37,9 @@ Confirmed on Windows, 2026-12-22, with the 2K account signed out:
 Confirmed on Windows, 2026-12-31, with Steam online and simultaneous turns:
 
 - **`SetGameMode` keeps the setup.** After `GameConfiguration.SetGameMode(GameModeTypes.SINGLEPLAYER)`, an `INTERNET` setup still had its map, seeds, speed, city-states, leaders, difficulties, slots, marks, names, and turn style. `SERVER_TYPE_NONE` then started it as a single-player game.
+- **A refused host changes nothing in the setup.** With Steam in offline mode, `Network.HostGame` with `SERVER_TYPE_STEAM` returned 4. The map, seed, leaders, slots, and marks were the same right after it, 3 s later, and after `Network.LeaveGame()`. Confirmed, 2027-01-01.
+- **The mod's lobby starts and loads local games offline.** With Steam in offline mode, **Start Game** and **Load Game** brought two agents into human seats. One round ended with dynamic turns, and one with sequential turns. Confirmed, 2027-01-01.
+- **A save goes on as either kind.** A local game's save loaded as a hosted game with Steam online, and that game's save then loaded as a local one. Both agents stayed human. For the second load, a script stood in for the refused host. Confirmed, 2027-01-01.
 - **The first slot with `SS_TAKEN` is yours.** With players 1 and 2 taken and player 0 `SS_COMPUTER`, you were player 1, and the native AI founded player 0's city. With player 0 taken too, you were player 0.
 - **The mod can set the seats as its UI script loads.** In a new game and after a load, both agents were human in `GameCore_Tuner` on the first turn, and their units hadn't moved.
 - **`LoadScreenClose` is early enough in a new game.** The agents' units hadn't moved there either. Player 3, a native AI, had its turn first and moved.
@@ -71,6 +73,8 @@ Confirmed on Windows, 2026-12-31, with Steam online and simultaneous turns:
 8. For a hosted game's setup, run the calls of step 2 with `SetToDefaults(GameModeTypes.INTERNET)`. Set each seat's leader and difficulty, `SS_TAKEN` and `NICK_NAME` for players 1 and 2, and the marks and turn style of the lobby. Print them, call `SetGameMode`, and print them again.
 9. Host with `SERVER_TYPE_NONE`, once with player 0 left as it is and once with it `SS_TAKEN`. Set the seats at the top level of a UI script, and in another game on `LoadScreenClose`. At each moment, print the seats, units, and names. Save, and load as step 7 says.
 
+10. Put Steam in offline mode, and start Civ VI. Print the setup, host with `SERVER_TYPE_STEAM`, and print it again. Then start and load games from the mod's lobby.
+
 ## Results
 
 | Game | Seats set by | Agents' seats on turn 1 | After the round | After a load |
@@ -92,4 +96,4 @@ With the agent players mod's own code at script load, the seats were human on tu
 
 In games 1 and 3, each agent's turn ended within 0.25 s of the end turn request.
 
-Date checked: running game on Windows on 2026-12-22 and 2026-12-31.
+Date checked: running game on Windows on 2026-12-22, 2026-12-31, and 2027-01-01.
