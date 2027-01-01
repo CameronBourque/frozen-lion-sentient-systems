@@ -1,6 +1,6 @@
 # Phase 4: local game steps
 
-The done steps of [phase 4](../README.md) that test a local game, where you and the agents take your turns one at a time.
+The done steps of [phase 4](../README.md) that test and build a local game, which needs no connection.
 
 ## Deals and wars in a local game
 
@@ -55,3 +55,21 @@ Where the results live:
 - The pause is in [findings/lua/computer-slots/switch-pause.md](../../../findings/lua/computer-slots/switch-pause.md).
 - The crashes and the freeze are in [findings/lua/computer-slots/stall-cause.md](../../../findings/lua/computer-slots/stall-cause.md).
 - The stall risk is in [risks/games.md](../../../risks/games.md).
+
+## DLL in local games
+
+Pull request: feat(agents): load the local game DLL in local games.
+
+The agent players mod asks for the local game DLL at each start and load of a local game, whatever its seats. With only you and the native AI, such a game plays on when the DLL can't add its hooks.
+
+The checks ran in a running game on Windows on 2026-12-31, on DirectX 11, in new games. Scripts played the seats, so no model played.
+
+- **The request.** The hooks were on before the loading screen's button, in a new local game and after a load. A hosted game and an ordinary one never loaded the DLL.
+- **Both DLLs.** Denouncements went out at once in a hosted game and in a local one. The local game played from turn 1 to 6, and the hosted one from turn 1 to 4.
+- **One wrong hash.** Only the local game hooks stayed out, and denouncements still went out at once.
+- **Not tested.** An AI's request in these games, a local game with only you and the native AI, DirectX 12, and a game with a real agent.
+
+Where the results live:
+
+- When the mod asks, and why in every local game, is in [design/agents/dll/hooks.md](../../../design/agents/dll/hooks.md#when-they-act).
+- The games are in [findings/dll/status.md](../../../findings/dll/status.md#both-dlls-in-one-game).

@@ -23,6 +23,13 @@ function SentientSystems_GetMarkedSeats()
 	return agents, people
 end
 
+-- Ordinary games have no marks: docs/design/agents/dll/hooks.md#when-they-act
+function SentientSystems_IsLocalGame()
+	local agents, people = SentientSystems_GetMarkedSeats()
+
+	return #agents + #people > 0 and not GameConfiguration.IsAnyMultiplayer()
+end
+
 -- A lost seat goes to the native AI: docs/findings/tuner/human-seats.md
 local function KeepHumanSeats(playerIDs, localPlayerID)
 	for _, playerID in ipairs(playerIDs) do

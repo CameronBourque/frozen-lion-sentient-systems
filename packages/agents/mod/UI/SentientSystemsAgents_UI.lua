@@ -32,6 +32,13 @@ local function NameAgentSeats()
 	SentientSystems_NameAgents(agents)
 end
 
+-- Before the first turn event: docs/design/agents/dll/hooks.md#when-they-act
+local function AddLocalGameHooks()
+	if SentientSystems_IsLocalGame() then
+		print("Local game hooks on: " .. tostring(SentientSystems_AddLocalGameHooks()))
+	end
+end
+
 -- Core made the table: docs/design/architecture/agent-players.md#player-list
 local function ShareWithCore()
 	ExposedMembers.SentientSystems.canDenounceAnyone = SentientSystems_CanDenounceAnyone
@@ -45,6 +52,7 @@ end
 SentientSystems_CatchErrors("PrintAgentsVersion", PrintAgentsVersion)()
 SentientSystems_CatchErrors("ShareWithCore", ShareWithCore)()
 SentientSystems_CatchErrors("NameAgentSeats", NameAgentSeats)()
+SentientSystems_CatchErrors("AddLocalGameHooks", AddLocalGameHooks)()
 
 -- Each batch of game events, since a turn can end or begin again in any.
 Events.GameCoreEventPublishComplete.Add(SentientSystems_CatchErrors("EndAgentTurns", SentientSystems_EndAgentTurns))

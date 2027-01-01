@@ -35,7 +35,7 @@ Each DLL has one list of the functions that its hooks replace or depend on. Each
 - **The game's DLL isn't where it should be.** Ours refuses to load, and the game [goes back to the main menu](../../../findings/dll/loading.md#when-the-dll-cant-work).
 - **The game's DLL is there and doesn't load.** By then the game is already calling ours, so nothing can go back. A message says so, and the game closes.
 - **Another mod's DLL can't be found or loaded.** Ours logs why, and plays on the game's own. It turns off the message box that Windows shows for a damaged DLL, because the box would hold the game until a click. That mod's DLL then does nothing in the game.
-- **The local game DLL can't be found, or can't add its hooks.** The log says why, Lua gets false, and the diplomacy DLL works on. Only a local game with agents can't run.
+- **The local game DLL can't be found, or can't add its hooks.** The log says why, Lua gets false, and the diplomacy DLL works on. Only a local game with [a second human seat](hooks.md#when-the-hooks-arent-on) can't run.
 - **The game's DLL lacks an export.** The game shouldn't call an export that an update dropped. If it does, the call returns 0.
 
 ## Log
