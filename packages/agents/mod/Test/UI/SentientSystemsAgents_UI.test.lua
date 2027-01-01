@@ -5,12 +5,16 @@ local MOD_ID = "A650D0FD-3418-4B54-8FC1-9B1DD42ECC89"
 
 local env
 local names
+local isMultiplayer
 
 -- The marks of each player ID. An unmarked seat returns no value at all.
 local function SetMarks(marks)
 	env.GameConfiguration = {
 		GetParticipatingPlayerIDs = function()
 			return { 0, 1, 2, 3 }
+		end,
+		IsAnyMultiplayer = function()
+			return isMultiplayer
 		end,
 	}
 	env.PlayerConfigurations = {}
@@ -51,6 +55,7 @@ before_each(function()
 		end,
 	}
 	names = {}
+	isMultiplayer = true
 	SetMarks({})
 	env.Modding = {
 		GetActiveMods = function()
@@ -131,6 +136,60 @@ describe("the agents' names", function()
 		Game.run(env, "UI/SentientSystemsAgents_UI.lua")
 
 		assert.same({ [1] = "text of LOC_LEADER_1", [3] = "text of LOC_LEADER_3" }, names)
+	end)
+end)
+
+describe("the local game hooks", function()
+	local PERSON_AND_AGENT = { [0] = "SENTIENT_SYSTEMS_HUMAN", [1] = "SENTIENT_SYSTEMS_AGENT" }
+
+	local answer, asked
+
+	before_each(function()
+		answer, asked = true, {}
+		isMultiplayer = false
+		env.DiplomacyManager = {
+			SendAction = function(_, _, actionType)
+				asked[#asked + 1] = actionType
+
+				return answer
+			end,
+		}
+	end)
+
+	it("go in as the script loads in a local game, whoever has the seats", function()
+		for _, marks in ipairs({ PERSON_AND_AGENT, { [0] = "SENTIENT_SYSTEMS_HUMAN" }, { [0] = "SENTIENT_SYSTEMS_AGENT" } }) do
+			asked, env.printed = {}, {}
+			SetMarks(marks)
+
+			Game.run(env, "UI/SentientSystemsAgents_UI.lua")
+
+			assert.same({ 7332 }, asked)
+			assert.equal("Local game hooks on: true", env.printed[2])
+		end
+	end)
+
+	it("print that they are off when the DLL can't add them", function()
+		answer = false
+		SetMarks(PERSON_AND_AGENT)
+
+		Game.run(env, "UI/SentientSystemsAgents_UI.lua")
+
+		assert.equal("Local game hooks on: false", env.printed[2])
+	end)
+
+	it("stay out of a hosted game", function()
+		isMultiplayer = true
+		SetMarks(PERSON_AND_AGENT)
+
+		Game.run(env, "UI/SentientSystemsAgents_UI.lua")
+
+		assert.same({}, asked)
+	end)
+
+	it("stay out of a game with no marks", function()
+		Game.run(env, "UI/SentientSystemsAgents_UI.lua")
+
+		assert.same({}, asked)
 	end)
 end)
 
