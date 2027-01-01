@@ -2,7 +2,7 @@
 
 After an exit from a game to the main menu, the agent players mod's menu script can stop partway with an error.
 
-This debt blocks no phase or step. It was seen on four of five exits, and a restart of the game loads the script again.
+The [local game](../roadmap/phase-4/local-game.md) step needs the fix, because its load in the pause menu goes through this script. A restart of the game loads the script again.
 
 ## Now
 
@@ -12,7 +12,7 @@ This debt blocks no phase or step. It was seen on four of five exits, and a rest
 - Nothing listens for the lobby's starts and loads. On 2026-12-31, after the error, `SentientSystems_ListenForStarts` was nil in the `Test` state, and `LuaEvents.SentientSystemsAgents_HostGame()` opened no session, with the internet lobby available.
 - The pause menu's load finishes in the same file, so it should fail too.
 - It happened on two of three exits on 2026-12-30. One of the two games had no mods but ours, so another mod isn't the cause. DeDesync was on in the game whose exit worked.
-- It happened on both exits on 2026-12-31, one from a single-player game and one from a hosted game. Both were started from the tuner, with DeDesync off. So every exit with DeDesync off has failed.
+- It happened on every exit on 2026-12-31, five from single-player games and one from a hosted game. All were started from the tuner, with DeDesync off. So every exit with DeDesync off has failed.
 
 ## Proposal
 
