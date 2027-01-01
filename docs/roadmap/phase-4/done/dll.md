@@ -114,3 +114,24 @@ Where the results live:
 - When a denouncement goes out is in [denounce.md](../../../design/core/mod/actions/denounce.md#when-it-goes-out) and [held-requests.md](../../../design/architecture/held-requests.md).
 - The game's functions and each run are in [denouncements.md](../../../findings/actions/diplomacy/denouncements.md#results).
 - Why there is no plugin is in [loader-plugin.md](../../../findings/dll/loader-plugin.md#a-plugin-shuts-out-the-row).
+
+## AI requests in the DLL
+
+Pull request: feat(agents): let a local round go on after an AI's request.
+
+A second DLL, which loads only when Lua asks, turns an AI's request to an agent into a notification, so a local game's round goes on. It keeps the requests that the game would replace or refuse.
+
+The checks ran in a running game on Windows on 2026-12-31, on DirectX 11, from a save on turn 96. Scripts played the seats and asked for the DLL, so no model played.
+
+- **Rounds.** Eight rounds ran with no stop in each of two games with the hooks that keep requests, and one of those had them all. Each request to an agent had its notification, unless it opened on the agent's own turn.
+- **One stop, not explained.** In another game, without the hooks for refused requests, your turn 101 never began on the screen.
+- **Refused requests.** With a test switch that made the game refuse them, held requests went out once the session closed.
+- **One wrong hash.** The DLL hooked nothing, an agent's denouncements went out at once, and two turns with no agents played on.
+- **No DLL.** With its file gone, the denouncements went out at once too.
+- **Not tested.** A demand from an AI, DirectX 12, other DLL mods beside these hooks, and a game with a real agent.
+
+Where the results live:
+
+- What the hooks do, and when the DLL loads, are in [design/agents/dll/hooks.md](../../../design/agents/dll/hooks.md#local-game-dll).
+- The rounds, and the DLL with its hooks out, are in [hook.md](../../../findings/dll/ai-requests/hook.md#results).
+- The kept requests and the stop on turn 101 are in [keeping.md](../../../findings/dll/ai-requests/keeping.md#results).

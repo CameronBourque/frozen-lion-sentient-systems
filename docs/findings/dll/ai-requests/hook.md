@@ -76,6 +76,9 @@ Confirmed on Windows, 2026-12-23. The hook is on the function at `0x1657e0`. It 
 9. For the DLL that the repo builds, run `npm run build:dll` and make a copy of the core mod again. Add both DLLs to it, and the SQL that names ours with the core mod's ID, because the turn 96 save doesn't have the agent players mod.
 
    Load the save and set the seats. Then call `DiplomacyManager.SendAction(-1, -1, 7332, {})` in `SentientSystemsCore_UI`, and play five rounds. Load it again without the call, and once more with it.
+10. For the hooks out, change one hash in a copy of `src/local-game.cpp`, and put that build in the copy of the core mod. Make the call, and call `SentientSystems_Denounce` for players 1 and 2.
+
+    Load it again without setting the seats, and end two turns. Then restart the game with the DLL gone, and repeat the denouncements.
 
 ## Results
 
@@ -86,6 +89,13 @@ The DLL that the repo builds, in three loads of the turn 96 save, with players 0
 | Hooks on | Five rounds went on, with no stop. Of 10 requests to the agents, eight became notifications, and one opened on player 1's own turn. The game refused one, because a session was open |
 | Hooks not asked for | The round stopped at player 3's deal to player 2, with player 3's turn active |
 | Hooks on, and player 6's deal to you left open for 64 s | Player 6's turn stayed active, and the round went on after the answer |
+
+With the hooks out, in two more loads of that save, 2026-12-31. In both, the diplomacy hooks were on, and type 7332 gave false:
+
+| Local game DLL | Log | Result |
+| --- | --- | --- |
+| One wrong hash, at `0x653280` | "Hooked nothing", with the offset and the hash that it found | Denouncements from player 1 to 5, and from 2 to 1 and 6, went out within a second. With player 0 as the only human player, turns 96 and 97 ended |
+| File missing | Error 126, with the path | The same denouncements went out within a second |
 
 The requests that became notifications over five rounds with the fix, with players 0 to 2 as human players:
 
