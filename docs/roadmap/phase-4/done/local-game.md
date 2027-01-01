@@ -73,3 +73,24 @@ Where the results live:
 
 - Why no local game needs a DLL now is in [design/agents/dll/hooks.md](../../../design/agents/dll/hooks.md#decisions).
 - The games are in [findings/dll/status.md](../../../findings/dll/status.md#both-dlls-in-one-game).
+
+## Local game
+
+Pull request: feat(agents): start a local game when hosting fails.
+
+**Start** and **Load** in the lobby start a local game when a hosted one can't start. It takes a hosted game's mode, so it plays with any rules and needs no DLL. The local game DLL is gone, and the diplomacy DLL is an optional extra.
+
+The checks ran in a running game on Windows on 2027-01-01, on DirectX 11. Scripts played the seats, so no model played.
+
+- **With Steam offline.** New games played to turn 4 or later in each turn style, with two agents in human seats.
+- **From one kind to the other.** A hosted game's save went on as a local game, and a local game's save as a hosted one.
+- **Load Game in the pause menu.** With Steam offline, it loaded a hosted game's save from a local game, with the mouse.
+- **Rules.** Rounds ended with the standard rules, Rise and Fall, and Gathering Storm.
+- **Other DLL mods.** DeDesync and Civ6 Performance (Full) each ran beside a local game.
+- **Deals.** With the mouse, you accepted an agent's gift, refused its deal, and accepted its peace, each from its notification. Its war on you showed once, with its name.
+- **Not tested.** A load from a hosted game whose connection dropped, because Steam can't go offline while a game runs. A PC with no internet, and a game with a real agent.
+
+Where the results live:
+
+- The games are in [findings/tuner/local-game-mode.md](../../../findings/tuner/local-game-mode.md#results).
+- How a game starts and loads is in [design/agents/slot-type/game-modes.md](../../../design/agents/slot-type/game-modes.md#starts-and-loads).

@@ -20,7 +20,7 @@ What could stop, slow, or expose a game that you play beside agents. See the [ri
 - **A local game stops taking a hosted game's mode.** Impact: A game update could drop [the broadcast that sets it](../findings/tuner/local-game-mode.md). An AI's deal to an agent would then stop the round for good.
 
   Fallback or mitigation: A hosted game doesn't need it, and one that is running goes on when the network drops. Tracked in: [local-game-mode.md](../findings/tuner/local-game-mode.md#questions).
-- **The local game is tested less than the hosted one.** Impact: No real agent has played simultaneous turns in it. The turn style's data hasn't run through a World Congress there, or beside DeDesync.
+- **The local game is tested less than the hosted one.** Impact: No real agent has played simultaneous turns in it. The turn style's data hasn't run through a World Congress there, or late in a game beside DeDesync.
 
   Fallback or mitigation: One at a time needs no data. Tracked in: [turn-style-data.md](../findings/tuner/turns/turn-style-data.md#questions).
 - **Someone else joins your hosted game.** Impact: They may take an agent's seat or an AI's. `PRIVATE_GAME` doesn't hide the game on your own network, and no one who owns Civ VI has looked for it from another network or tried to join it.

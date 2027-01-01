@@ -90,16 +90,15 @@ The `#` column sets the order, and a step's file has no number. A step is one pu
 | 60 | AI requests in the DLL | A second DLL, loaded only when Lua asks, whose hooks turn an AI's request to an agent into a notification, and keep each one | `feat(agents): let a local round go on after an AI's request` | Done. See [dll.md](done/dll.md#ai-requests-in-the-dll) |
 | 61 | Deals in the DLL | Hooks that deliver deals between human seats, and a test of peace offers | `feat(agents): deliver deals between human seats in a local game` | Done. See [dll.md](done/dll.md#deals-in-the-dll) |
 | 62 | DLL in local games | The local game DLL asked for in each local game, and both DLLs in one game | `feat(agents): load the local game DLL in local games` | Done. See [local-game.md](done/local-game.md#dll-in-local-games) |
-| 63 | [Local game](local-game.md) | A local game when hosting fails, its human seats, and a hosted game's mode in place of the DLL | `feat(agents): start a local game when hosting fails` | |
-| 64 | [Deals in a local game](local-game-deals.md) | A check of an agent's deals and wars on the game's own screens | `docs: test agents' deals in a local game` | |
-| 65 | [Long local rounds](local-game-rounds.md) | Late rounds beside two real agents, a World Congress, and other DLL mods | `docs: play long local rounds beside two agents` | |
-| 66 | [A second person at the keyboard](second-person.md) | The seat passed from person to person, and 10 turns played by hand in two seats | `feat(agents): pass the seat to the next person` | |
-| 67 | [Cover card](cover-card.md) | A card between two people and over each agent's view, in games with several people | `feat(agents): cover the screen between players` | |
-| 68 | [Bridge window in the game](in-game-bridge-window.md) | Whether the bridge window's controls could live in a panel in the game | `docs: test bridge controls in the game` | |
-| 69 | [Logs command](logs-command.md) | A `logs` command that filters a log file by level, event, and player | `feat(core): filter log files with a logs command` | |
-| 70 | [State ordered for the cache](cache-ordered-state.md) | The parts of the state that rarely change first, and the measured saving | `feat(core): order the state for the prompt cache` | |
-| 71 | [Phase 4 gate](gate.md) | You play against two agents in a hosted and a local game, each with a reload | `docs: record the phase 4 gate` | |
-| 72 | [Close out phase 4](close-out.md) | Update the docs, and release core and the agent players mod | `docs: close phase 4` | |
+| 63 | Local game | A local game when hosting fails, its human seats, a hosted game's mode in place of the DLL, and an agent's deals and wars on the game's own screens | `feat(agents): start a local game when hosting fails` | Done. See [local-game.md](done/local-game.md#local-game) |
+| 64 | [Long local rounds](local-game-rounds.md) | Late rounds beside two real agents, a World Congress, and other DLL mods | `docs: play long local rounds beside two agents` | |
+| 65 | [A second person at the keyboard](second-person.md) | The seat passed from person to person, and 10 turns played by hand in two seats | `feat(agents): pass the seat to the next person` | |
+| 66 | [Cover card](cover-card.md) | A card between two people and over each agent's view, in games with several people | `feat(agents): cover the screen between players` | |
+| 67 | [Bridge window in the game](in-game-bridge-window.md) | Whether the bridge window's controls could live in a panel in the game | `docs: test bridge controls in the game` | |
+| 68 | [Logs command](logs-command.md) | A `logs` command that filters a log file by level, event, and player | `feat(core): filter log files with a logs command` | |
+| 69 | [State ordered for the cache](cache-ordered-state.md) | The parts of the state that rarely change first, and the measured saving | `feat(core): order the state for the prompt cache` | |
+| 70 | [Phase 4 gate](gate.md) | You play against two agents in a hosted and a local game, each with a reload | `docs: record the phase 4 gate` | |
+| 71 | [Close out phase 4](close-out.md) | Update the docs, and release core and the agent players mod | `docs: close phase 4` | |
 
 These steps depend on others:
 
@@ -124,7 +123,7 @@ These steps depend on others:
 - Checkpoint IDs need the autosaves, and the gameplay script of the agent visibility. Memory snapshots follow them. The checkpoint ID in metrics needs checkpoint IDs and two agents in one game.
 - The log cleanup needs the checkpoint ID in metrics, for the ID that a win uses. No other step needs it.
 - The DLL steps go in order. The DLL build needs only the agent players mod, so they can run beside the steps before them, with the seats set from the tuner.
-- The local game needs the saves in the lobby. The deals in a local game need it and the wars and peace from an agent. The long local rounds need every step that the hosted game's own rounds need, and the deals in a local game.
+- The local game needs the saves in the lobby, and the wars and peace from an agent. The long local rounds need it and every step that the hosted game's own rounds need.
 - A second person at the keyboard needs the agents' turn ends and the turn styles, and the cover card follows it. The gate's own game has one person.
 - The bridge window in the game, the logs command, and the state ordered for the cache need no other step, so they can run beside any step.
 - The gate needs every step before it.

@@ -6,7 +6,8 @@ How a local game can deliver deals and requests to agents as a hosted game does.
 
 ## Questions
 
-1. Can the same broadcast, the other way, let [Lua denounce for an agent](../actions/diplomacy/denouncements.md#why-the-game-drops-it) with no DLL?
+1. Does **Load Game** in the pause menu start a local game when a hosted game's connection has dropped? Steam did nothing when asked to go offline while a game ran.
+2. Can the same broadcast, the other way, let [Lua denounce for an agent](../actions/diplomacy/denouncements.md#why-the-game-drops-it) with no DLL?
 
 ## What we know now
 
@@ -19,6 +20,14 @@ Confirmed on Windows with Civ VI 1.0.12.74, 2027-01-01, in games started or load
 - **It works with every set of rules.** Three rounds ended with the standard rules, Rise and Fall, and Gathering Storm, each with another turn style. The first two don't load our DLL at all.
 - **A deal to an agent arrives.** With the standard rules, your gift of 7 gold waited for agent 1 over two rounds, and after a save and a load. The agent accepted it at its switch, and the gold moved.
 - **The game tells you of an agent's war.** You got one `NOTIFICATION_DECLARE_WAR`, with the agent's name in it.
+- **The game's own screens take an agent for a person.** You clicked each notification with the mouse. The leader screen had **Accept Gift** and **Refuse Gift** for a gift, and **Accept Deal** and **Refuse Deal** for a deal and a peace offer.
+
+  Each answer closed the screen. The gift's gold moved, the refused deal moved none, and the peace ended the war. In the single-player mode, these screens [need three patches](../actions/diplomacy/local-game-notices.md#the-leader-screen).
+- **An AI's message to you waits too.** One came as a notification over 11 rounds, and the rounds went on.
+- **It works beside DeDesync and Civ6 Performance (Full).** DeDesync's DLL loaded through ours. Civ6 Performance (Full) [kept ours out](../dll/loader-plugin.md#beside-civ6-performance-full), and only an agent's denouncement changed: it waited for the agent's switch.
+
+  With each mod on, your gift reached agent 1, which accepted it, and you got one notice of agent 2's war.
+- **Saves go both ways.** With Steam offline, a hosted game's save loaded from the pause menu and played on as a local game. With Steam online again, a local game's save loaded as a hosted game.
 - **The game's notifications use the seat's name.** Your seat [has none](player-names.md#in-a-single-player-game) in a local game, so your deal read " has proposed a deal." until the mod named your seat.
 - **The pause menu hides its own Load Game,** as in a hosted game.
 - **It works with Steam in offline mode.** `Network.IsInternetLobbyServiceAvailable()` was false, and the game refused the hosted game by itself. The local game then started from the lobby and loaded a save.
@@ -31,7 +40,11 @@ Confirmed on Windows with Civ VI 1.0.12.74, 2027-01-01, in games started or load
 1. Start or load a local game with two agents in human seats, as [local-human-seats.md](local-human-seats.md#method) says.
 2. On `Events.LoadScreenClose`, run the two calls above in a UI script. Check `GameConfiguration.IsAnyMultiplayer()` in `GameCore_Tuner`.
 3. For an AI's deals, load a save from late in a game and end the round. For a deal of your own, follow [dll/human-deals.md](../dll/human-deals.md#method), and close the session 2 s after you send it.
-4. For the rules, set `RULESET` in the setup before the host. `SELECT GameCore FROM Rulesets` in the configuration database names the DLL that the game loads.
+4. For an agent's deal to you, call `SentientSystems_SwitchSeat(agent, 0)` in the agent players mod's UI state. Send the deal, close the session after 2 s, and switch back with `SentientSystems_SwitchSeat(0, 0)`. Then click its notification.
+
+   Don't call `moveSeat` by itself. It leaves your seat to the native AI, which accepted the gift and ended your turn.
+5. For the other mods, turn each one on in the main menu, and read which DLLs the process holds.
+6. For the rules, set `RULESET` in the setup before the host. `SELECT GameCore FROM Rulesets` in the configuration database names the DLL that the game loads.
 
 ## Results
 
@@ -42,6 +55,12 @@ Confirmed on Windows with Civ VI 1.0.12.74, 2027-01-01, in games started or load
 | Rise and Fall | Dynamic, then simultaneous | The game's own | Turns 1 to 4, and 1 to 6 |
 | Gathering Storm | One at a time | Ours, which has no hook for local games | Turns 1 to 4 |
 | Gathering Storm, Steam offline | Simultaneous | Ours, which has no hook for local games | Turns 1 to 8, with a save and a load |
+| Gathering Storm, Steam offline | One at a time | Ours | Turns 1 to 4 |
+| Gathering Storm, Steam offline | Dynamic | Ours | Turns 1 to 4 |
+| Gathering Storm, a hosted game's save, Steam offline | Simultaneous | Ours | Turns 4 to 8 |
+| Gathering Storm, with an agent's deals and war | Simultaneous | Ours | Turns 1 to 16 |
+| Gathering Storm, beside DeDesync | Simultaneous | Ours, which loaded DeDesync's | Turns 1 to 9 |
+| Gathering Storm, beside Civ6 Performance (Full) | Simultaneous | The game's own, with that mod's plugins | Turns 1 to 7 |
 | Gathering Storm, a late save | One at a time | The game's own, because the agent players mod was off and the tuner made the calls | Turn 96 to 97, with Steam online and offline |
 
 Date checked: running game on Windows on 2027-01-01.

@@ -7,7 +7,7 @@ How the agent players mod sets the turn style in both kinds of game, and what th
 ## Questions
 
 1. Does the World Congress work with simultaneous turns in a local game? No test game reached a session.
-2. Does it work beside DeDesync and Civ6 Performance (Full)? Both were off.
+2. Does it work beside DeDesync and Civ6 Performance (Full) late in a game? Early rounds [ended beside each](../local-game-mode.md#results).
 3. Does a round of real agents work in a local game with simultaneous turns? Scripts played every seat.
 
 ## What we know now

@@ -110,4 +110,4 @@ Where the results live:
 
 - The button and the way a load goes are in [design/agents/slot-type/game-modes.md](../../../design/agents/slot-type/game-modes.md#starts-and-loads).
 - What the game does with a load, and with one that fails, is in [findings/lua/in-game-load.md](../../../findings/lua/in-game-load.md).
-- The load with no connection is part of the [local game](../local-game.md) step.
+- The load with no connection is part of the [local game](local-game.md#local-game) step.
