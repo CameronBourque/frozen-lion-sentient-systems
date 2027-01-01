@@ -9,7 +9,6 @@
 #include "diplomacy.h"
 #include "game-files.h"
 #include "hooks.h"
-#include "local-game-dll.h"
 #include "log.h"
 #include "next-dll.h"
 
@@ -114,7 +113,6 @@ BOOL APIENTRY DllMain(HMODULE, DWORD reason, void* processIsEnding) {
 	// Each game needs a fresh copy: docs/findings/dll/loading.md
 	if (reason == DLL_PROCESS_DETACH && !processIsEnding) {
 		RemoveHooks();
-		UnloadLocalGameDll();
 
 		if (g_nextDll) FreeLibrary(g_nextDll);
 		if (g_gameDll) FreeLibrary(g_gameDll);

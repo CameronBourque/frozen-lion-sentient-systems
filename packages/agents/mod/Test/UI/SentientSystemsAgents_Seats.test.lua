@@ -75,6 +75,39 @@ describe("SentientSystems_GetMarkedSeats", function()
 	end)
 end)
 
+describe("SentientSystems_MakeSeatsHuman", function()
+	before_each(function()
+		env.Game = {
+			GetLocalPlayer = function()
+				return 0
+			end,
+		}
+	end)
+
+	it("makes every marked seat but yours human", function()
+		marks[3] = "SENTIENT_SYSTEMS_HUMAN"
+
+		env.SentientSystems_MakeSeatsHuman()
+
+		assert.same({
+			{ "slot", 1, "taken" },
+			{ "broadcast", 1 },
+			{ "slot", 2, "taken" },
+			{ "broadcast", 2 },
+			{ "slot", 3, "taken" },
+			{ "broadcast", 3 },
+		}, calls)
+	end)
+
+	it("leaves the seat of a defeated player alone", function()
+		defeated[1] = true
+
+		env.SentientSystems_MakeSeatsHuman()
+
+		assert.same({ { "slot", 2, "taken" }, { "broadcast", 2 } }, calls)
+	end)
+end)
+
 describe("SentientSystems_SwitchSeat", function()
 	it("sets every other human seat back right after the switch to an agent", function()
 		env.SentientSystems_SwitchSeat(1, 0)

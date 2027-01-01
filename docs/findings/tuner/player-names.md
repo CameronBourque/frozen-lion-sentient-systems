@@ -29,9 +29,9 @@ Confirmed on Windows, 2026-12-29:
 
 - **`GetPlayerName()` always gives the leader's name.** It returned the leader's text key for your seat, as for a native AI. `Locale.Lookup` turns the key into the name.
 - **A name set in the running game is only in `GetNickName()`.** Both sides read it there after a broadcast, and `GetPlayerName()` still gave the leader's name.
-- **A name set before the host is lost.** Your seat's `NICK_NAME` was empty on turn 1.
-
-A [local game](local-human-seats.md) is a single-player game too. Its other human seats weren't tested.
+- **Your name from before the host is lost.** The local player's `NICK_NAME` was empty on turn 1.
+- **The other seats keep theirs.** In a [local game](local-human-seats.md#from-a-hosted-games-setup), two agents had the names set before the host on turn 1, and after a save and a load. Confirmed, 2026-12-31.
+- **A war notification uses the leader's name.** In a local game, an agent named "Typed 1" declared war, and the notification said "Gilgamesh has declared war on Gandhi." Confirmed, 2026-12-31.
 
 ### Where the game shows it
 
@@ -67,4 +67,4 @@ The notifications of three wars on you, on turn 1:
 
 After the load, players 1, 2, and 3 had the last names that they were given, on both sides.
 
-Date checked: running game on Windows, and the game files, on 2026-12-29.
+Date checked: running game on Windows, and the game files, on 2026-12-29, and a local game on 2026-12-31.

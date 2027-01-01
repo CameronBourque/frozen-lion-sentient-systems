@@ -10,6 +10,7 @@ How the bridge reaches the game: turning on the tuner, the wire protocol, how co
 | [setup.md](setup.md) | Turning on the tuner: the menu toggle, the SDK, and achievements |
 | [human-seats.md](human-seats.md) | Whether an agent can play a second human seat, how its turn ends, and which requests act for it |
 | [local-human-seats.md](local-human-seats.md) | Whether agents can play human seats in a single-player game that needs no connection |
+| [local-game-mode.md](local-game-mode.md) | How a local game can deliver deals and requests to agents as a hosted game does, with no DLL |
 | [turns/](turns/README.md) | How people's and agents' turns run together: the turn styles, whose turn ends first, and turns that begin again |
 | [agent-reads.md](agent-reads.md) | What the core mod reads for an agent in a human seat while you are the local player |
 | [your-screen.md](your-screen.md) | What you see of an agent in a human seat while you are the local player |

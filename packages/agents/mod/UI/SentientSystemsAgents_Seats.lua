@@ -23,7 +23,7 @@ function SentientSystems_GetMarkedSeats()
 	return agents, people
 end
 
--- Ordinary games have no marks: docs/design/agents/dll/hooks.md#when-they-act
+-- Only until the mod sets its game mode, at each start and load.
 function SentientSystems_IsLocalGame()
 	local agents, people = SentientSystems_GetMarkedSeats()
 
@@ -38,6 +38,15 @@ local function KeepHumanSeats(playerIDs, localPlayerID)
 			Network.BroadcastPlayerInfo(playerID)
 		end
 	end
+end
+
+-- At each load: docs/design/agents/turn-loop/turn-ends.md
+function SentientSystems_MakeSeatsHuman()
+	local agents, people = SentientSystems_GetMarkedSeats()
+	local localPlayerID = Game.GetLocalPlayer()
+
+	KeepHumanSeats(agents, localPlayerID)
+	KeepHumanSeats(people, localPlayerID)
 end
 
 function SentientSystems_SwitchSeat(playerID, viewerID)

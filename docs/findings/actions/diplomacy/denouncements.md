@@ -53,7 +53,7 @@ An action between two AIs is carried out at once, with no send.
 The function at `0x1801659F0` makes the check on `GAME_MODE`. It has two callers, and both are in this function. From game files, 2026-12-31.
 
 - **Skipping the check is enough.** With the two jumps at `0x180187DEF` and `0x180187E4B` replaced in the running game's memory, agents denounced two AIs and another agent in about 70 ms each. The game sent and handled each action itself.
-- **Lua can't pass the check.** `GameConfiguration.SetGameMode` in the UI state changes a copy that the gameplay DLL doesn't read, even when held for 1 s. `SetSlotStatus` didn't make the agent an AI there either. The gameplay state can only read both.
+- **`SetGameMode` alone doesn't pass the check.** In the UI state, it changes a copy that the gameplay DLL doesn't read, even when held for 1 s. [A broadcast](../../tuner/local-game-mode.md) sends the mode on, which wasn't tried here. `SetSlotStatus` didn't make the agent an AI there either. The gameplay state can only read both.
 - **No other call denounces.** `PlayerOperations` has none, and neither has the gameplay state's diplomacy object. Confirmed in the lists of both states.
 
 ### The send function

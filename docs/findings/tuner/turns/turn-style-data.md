@@ -2,12 +2,12 @@
 
 Status: confirmed. In a running game on Windows, a row of game data gave a local game simultaneous and dynamic turns, with no DLL. The same row gave a hosted game turns one at a time.
 
-How the agent players mod sets the turn style in both kinds of game, and what a local game still needs our DLL for. What each style does is in [turn-styles.md](turn-styles.md).
+How the agent players mod sets the turn style in both kinds of game, and what the data doesn't fix in a local game. What each style does is in [turn-styles.md](turn-styles.md).
 
 ## Questions
 
 1. Does the World Congress work with simultaneous turns in a local game? No test game reached a session.
-2. Does it work beside DeDesync and Civ6 Performance (Full)? Both were off.
+2. Does it work beside DeDesync and Civ6 Performance (Full) late in a game? Early rounds [ended beside each](../local-game-mode.md#results).
 3. Does a round of real agents work in a local game with simultaneous turns? Scripts played every seat.
 
 ## What we know now
@@ -41,10 +41,11 @@ From the files of the game:
 - **It does what a hosted game does.** At peace, all three turns were active. After agent 1 declared war on you, players 0 and 2 were active first, and agent 1 played after both.
 - **The game refuses a waiting player's move.** The core mod returned "The game won't start that move."
 
-### What still needs the DLL
+### What the data doesn't fix
 
-- **An AI's request to an agent still stops the round without it.** On turn 97, player 8's request to agent 1 left a session open, and player 8's turn hadn't ended when the test stopped over a minute later.
-- **With our hooks, the same round went on.** The game played turns 97 to 102 from the same save, the last two with dynamic turns and a war. Each request to an agent became a notification.
+- **An AI's request to an agent still stops the round.** On turn 97, player 8's request to agent 1 left a session open, and player 8's turn hadn't ended when the test stopped over a minute later.
+- **With a DLL's hooks, the same round went on.** The game played turns 97 to 102 from the same save, the last two with dynamic turns and a war. Each request to an agent became a notification.
+- **With [a hosted game's mode](../local-game-mode.md), it goes on with no DLL.**
 - **Your own requests still wait for you.** An AI's offer to you held the round until its screen closed.
 - **Deals between human players arrive in the same turn.** You sent agent 1 gold, and agent 1 sent agent 2 gold. Both got the notification while every turn was active. Each accepted on the next turn, and the gold moved.
 - **The sender has to close its session.** While it was open, `SentientSystems_RespondToDeal` found no deal. After the close, the receiver needed `ViewPendingDeal` first, as in [human-deals.md](../../dll/human-deals.md#method).

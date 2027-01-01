@@ -34,7 +34,7 @@ Where the results live:
 
 - Notifications and the leader screen are in [findings/actions/diplomacy/local-game-notices.md](../../../findings/actions/diplomacy/local-game-notices.md).
 - AI requests and deals are in [findings/actions/diplomacy/local-game-wars.md](../../../findings/actions/diplomacy/local-game-wars.md#ai-requests-while-the-ais-play).
-- What the core mod does with an offer is in [design/agents/deals-and-wars.md](../../../design/agents/deals-and-wars.md#in-a-local-game).
+- What the core mod does with an offer is in [design/agents/deals-and-wars.md](../../../design/agents/deals-and-wars.md).
 
 ## Long local game
 
@@ -60,7 +60,7 @@ Where the results live:
 
 Pull request: feat(agents): load the local game DLL in local games.
 
-The agent players mod asks for the local game DLL at each start and load of a local game, whatever its seats. With only you and the native AI, such a game plays on when the DLL can't add its hooks.
+The agent players mod asked for a second DLL, the local game DLL, at each start and load of a local game. That DLL is gone, because a local game now [takes a hosted game's mode](../../../findings/tuner/local-game-mode.md).
 
 The checks ran in a running game on Windows on 2026-12-31, on DirectX 11, in new games. Scripts played the seats, so no model played.
 
@@ -71,5 +71,26 @@ The checks ran in a running game on Windows on 2026-12-31, on DirectX 11, in new
 
 Where the results live:
 
-- When the mod asks, and why in every local game, is in [design/agents/dll/hooks.md](../../../design/agents/dll/hooks.md#when-they-act).
+- Why no local game needs a DLL now is in [design/agents/dll/hooks.md](../../../design/agents/dll/hooks.md#decisions).
 - The games are in [findings/dll/status.md](../../../findings/dll/status.md#both-dlls-in-one-game).
+
+## Local game
+
+Pull request: feat(agents): start a local game when hosting fails.
+
+**Start** and **Load** in the lobby start a local game when a hosted one can't start. It takes a hosted game's mode, so it plays with any rules and needs no DLL. The local game DLL is gone, and the diplomacy DLL is an optional extra.
+
+The checks ran in a running game on Windows on 2027-01-01, on DirectX 11. Scripts played the seats, so no model played.
+
+- **With Steam offline.** New games played to turn 4 or later in each turn style, with two agents in human seats.
+- **From one kind to the other.** A hosted game's save went on as a local game, and a local game's save as a hosted one.
+- **Load Game in the pause menu.** With Steam offline, it loaded a hosted game's save from a local game, with the mouse.
+- **Rules.** Rounds ended with the standard rules, Rise and Fall, and Gathering Storm.
+- **Other DLL mods.** DeDesync and Civ6 Performance (Full) each ran beside a local game.
+- **Deals.** With the mouse, you accepted an agent's gift, refused its deal, and accepted its peace, each from its notification. Its war on you showed once, with its name.
+- **Not tested.** A load from a hosted game whose connection dropped, because Steam can't go offline while a game runs. A PC with no internet, and a game with a real agent.
+
+Where the results live:
+
+- The games are in [findings/tuner/local-game-mode.md](../../../findings/tuner/local-game-mode.md#results).
+- How a game starts and loads is in [design/agents/slot-type/game-modes.md](../../../design/agents/slot-type/game-modes.md#starts-and-loads).

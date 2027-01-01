@@ -28,7 +28,24 @@ Confirmed on Windows, 2026-12-22, with the 2K account signed out:
 - **You can save and load only on your turn.** While an agent's turn is active, the pause menu disables **Save**, **Quick Save**, **Load**, and **Retire**. They came back on your turn. The checks are in `LocalPlayerActionSupport.lua`.
 - **A hosted game's save loads as a local game.** Loaded with `SERVER_TYPE_NONE`, it reached turn 105 with the tuner open, and `IsAnyMultiplayer()` was false. Confirmed, 2026-12-23.
 - **The tuner is closed at the Continue Game button.** Port 4318 doesn't listen until the click. [auto-start.md](../lua/front-end/auto-start.md) says how to skip it. Confirmed, 2026-12-23.
-- **Other server types don't replace it.** With the network connected, the game refused to host with `SERVER_TYPE_STEAM`, `SERVER_TYPE_STEAM_DEDICATED`, and `SERVER_TYPE_LAN`. `SERVER_TYPE_HOTSEAT` hosted and closed the tuner.
+- **Other server types don't replace it.** With the network connected on 2026-12-22, the game refused to host with `SERVER_TYPE_STEAM`, `SERVER_TYPE_STEAM_DEDICATED`, and `SERVER_TYPE_LAN`. `SERVER_TYPE_HOTSEAT` hosted and closed the tuner.
+
+	On 2026-12-31, from a setup with `INTERNET` defaults, `SERVER_TYPE_LAN` did open a session. It wasn't launched.
+
+### From a hosted game's setup
+
+Confirmed on Windows, 2026-12-31, with Steam online and simultaneous turns:
+
+- **`SetGameMode` keeps the setup.** After `GameConfiguration.SetGameMode(GameModeTypes.SINGLEPLAYER)`, an `INTERNET` setup still had its map, seeds, speed, city-states, leaders, difficulties, slots, marks, names, and turn style. `SERVER_TYPE_NONE` then started it as a single-player game.
+- **A refused host changes nothing in the setup.** With Steam in offline mode, `Network.HostGame` with `SERVER_TYPE_STEAM` returned 4. The map, seed, leaders, slots, and marks were the same right after it, 3 s later, and after `Network.LeaveGame()`. Confirmed, 2027-01-01.
+- **The mod's lobby starts and loads local games offline.** With Steam in offline mode, **Start Game** and **Load Game** brought two agents into human seats. One round ended with dynamic turns, and one with sequential turns. Confirmed, 2027-01-01.
+- **A save goes on as either kind.** A local game's save loaded as a hosted game with Steam online, and that game's save then loaded as a local one. Both agents stayed human. For the second load, a script stood in for the refused host. Confirmed, 2027-01-01.
+- **The first slot with `SS_TAKEN` is yours.** With players 1 and 2 taken and player 0 `SS_COMPUTER`, you were player 1, and the native AI founded player 0's city. With player 0 taken too, you were player 0.
+- **The mod can set the seats as its UI script loads.** In a new game and after a load, both agents were human in `GameCore_Tuner` on the first turn, and their units hadn't moved.
+- **`LoadScreenClose` is early enough in a new game.** The agents' units hadn't moved there either. Player 3, a native AI, had its turn first and moved.
+- **After a load, the agents' turns are active before the seats are set.** They were active as computer players while the UI script loaded.
+- **`IsHuman()` in the UI state lags.** It was still false for the agents at `LoadScreenClose`, after their slots were `SS_TAKEN`.
+- **The other seats keep their names.** [player-names.md](player-names.md#in-a-single-player-game) has what each seat keeps.
 
 ## Method
 
@@ -53,6 +70,10 @@ Confirmed on Windows, 2026-12-22, with the 2K account signed out:
 5. End player 0's turn. For each agent, wait until its turn is active, found its city, and switch to it. End its turn on `Events.LocalPlayerChanged`, and switch back to player 0.
 6. On turn 2, print each seat's `IsHuman()`, `IsTurnActive()`, and unit plots and moves.
 7. Save with `SaveTypes.SINGLE_PLAYER`, exit to the main menu, and load with `Network.LoadGame` and `SERVER_TYPE_NONE`. Print the seats, and end player 0's turn.
+8. For a hosted game's setup, run the calls of step 2 with `SetToDefaults(GameModeTypes.INTERNET)`. Set each seat's leader and difficulty, `SS_TAKEN` and `NICK_NAME` for players 1 and 2, and the marks and turn style of the lobby. Print them, call `SetGameMode`, and print them again.
+9. Host with `SERVER_TYPE_NONE`, once with player 0 left as it is and once with it `SS_TAKEN`. Set the seats at the top level of a UI script, and in another game on `LoadScreenClose`. At each moment, print the seats, units, and names. Save, and load as step 7 says.
+
+10. Put Steam in offline mode, and start Civ VI. Print the setup, host with `SERVER_TYPE_STEAM`, and print it again. Then start and load games from the mod's lobby.
 
 ## Results
 
@@ -62,6 +83,17 @@ Confirmed on Windows, 2026-12-22, with the 2K account signed out:
 | 2 | Nothing, because the script wasn't loaded | Computer | Not tested | Not tested |
 | 3 | The mod's script | Human | Human | Human, set again by the script |
 
+The games from a hosted game's setup, 2026-12-31:
+
+| Player 0's slot | Seats set at | Local player | Agents' units on turn 1 |
+| --- | --- | --- | --- |
+| `SS_COMPUTER` | Script load | 1 | Not moved |
+| `SS_TAKEN` | Script load | 0 | Not moved |
+| `SS_TAKEN` | `LoadScreenClose` | 0 | Not moved |
+| `SS_TAKEN`, loaded from a save | Script load | 0 | Not moved |
+
+With the agent players mod's own code at script load, the seats were human on turn 1 with simultaneous and with sequential turns, and after a load on turn 4. Simultaneous rounds ran from turn 1 to 5, and one sequential round ended.
+
 In games 1 and 3, each agent's turn ended within 0.25 s of the end turn request.
 
-Date checked: running game on Windows on 2026-12-22.
+Date checked: running game on Windows on 2026-12-22, 2026-12-31, and 2027-01-01.

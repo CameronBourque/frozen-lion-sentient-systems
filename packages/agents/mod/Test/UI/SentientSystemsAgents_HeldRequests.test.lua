@@ -153,6 +153,17 @@ describe("with core's actions", function()
 		assert.same({ action = core.ActionTypes.ACTION_ENDTURN }, core.requests[#core.requests])
 	end)
 
+	it("counts an agent as done again on the turn after an end turn that never went out", function()
+		core.SentientSystems_EndTurn(1)
+		turn, world.turn = 6, 6
+
+		assert.is_false(env.SentientSystems_IsTurnDone(1))
+
+		core.SentientSystems_EndTurn(1)
+
+		assert.is_true(env.SentientSystems_IsTurnDone(1))
+	end)
+
 	it("keeps them for the switch when it is asked too early", function()
 		core.SentientSystems_ProposePeace(1, 4)
 		core.SentientSystems_EndTurn(1)

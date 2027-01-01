@@ -368,3 +368,37 @@ describe("the main menu entry's animation", function()
 		assert.equal(0.2, flag.progress)
 	end)
 end)
+
+describe("the front-end scripts", function()
+	local MOD = "packages/agents/mod/"
+
+	local function Read(path)
+		local file = assert(io.open(MOD .. path))
+		local text = file:read("*a")
+
+		file:close()
+
+		return text
+	end
+
+	-- After a game: docs/findings/lua/front-end/mod-lua.md
+	it("include only the mod's files that are imported in every game too", function()
+		local modinfo = Read("SentientSystemsAgents.modinfo")
+		local frontEnd = modinfo:match("<FrontEndActions>.-</FrontEndActions>")
+		local inGame = modinfo:match("<ImportFiles id=\"SentientSystemsAgents_SharedScripts\">.-</ImportFiles>")
+		local checked, missing = 0, {}
+
+		for path in frontEnd:gmatch("<File>(UI/[%w_]+%.lua)</File>") do
+			for name in Read(path):gmatch("include%(\"(SentientSystems[%w_]+)\"%)") do
+				checked = checked + 1
+
+				if not inGame:find("<File>UI/" .. name .. ".lua</File>", 1, true) then
+					missing[#missing + 1] = name
+				end
+			end
+		end
+
+		assert.is_true(checked > 0)
+		assert.same({}, missing)
+	end)
+end)

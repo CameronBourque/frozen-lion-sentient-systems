@@ -83,6 +83,12 @@ It leaves a defeated player's seat alone.
 
 The game moves the camera to the new local player's capital at each switch. So `UI/SentientSystemsAgents_Camera.lua` reads the camera's position right before the switch, and sets it again on `Events.LocalPlayerChanged`, before the next switch starts.
 
+### Seats in a local game
+
+A [local game](../slot-type/game-modes.md#local) starts and loads with one human, and the native AI has every other seat. The [lobby's marks](../slot-type/agent-option.md) survive, so the mod sets the seats from them each time.
+
+`SentientSystemsAgents_UI.lua` calls `SentientSystems_MakeSeatsHuman()` as it loads. It makes every marked seat but yours human, and leaves a defeated player's alone.
+
 ## Decisions
 
 | Decision | Reason |
@@ -102,4 +108,5 @@ The game moves the camera to the new local player's capital at each switch. So `
 | Your seat comes back while an agent still plays | You see your own screen while you wait. Late in a game, the extra switch costs [a pause of some seconds](../../../findings/tuner/turns/late-turn-ends.md#what-we-know-now) |
 | The gameplay script has a table of its own, not core's shared one | Core's gameplay script makes the shared table on each load. If it loaded after this mod's gameplay script, it would erase the function |
 | The camera's position is read right before each switch, not when you end your turn | You can move the camera while an agent still thinks. An older position would take you back from where you look |
+| A local game's seats are set as the script loads, not when the loading screen closes | After a load, the agents' turns [are already active](../../../findings/tuner/local-human-seats.md#from-a-hosted-games-setup), and the native AI has their seats until the mod sets them |
 | A switch sets back every marked seat, not only the one it leaves | A seat that was lost in an earlier switch comes back too |

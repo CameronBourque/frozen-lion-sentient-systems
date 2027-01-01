@@ -14,7 +14,7 @@ The Lua tests are in `mod/Test/`. From the repo root, run `npm run test:lua`, wh
 
 From the repo root, run `npm run build:dll`, on Windows, macOS, or Linux. It builds the DLL in `dll/` into `mod/Binaries/Win64/`, which git ignores.
 
-On Windows it runs the tests too, and then adds the SQL that makes the game load the DLL. Without that build, the mod plays on the game's own DLL.
+On Windows it runs the tests too, and then adds the SQL that makes the game load the DLL. Without that build, the mod plays on the game's own DLL, and only an agent's denouncements [wait longer](../../docs/design/core/mod/actions/denounce.md#when-it-goes-out).
 
 Close the game before you build. What the build needs is in [cpp.md](../../docs/rules/code/cpp.md), and what the DLL is for is in [dll/](../../docs/design/agents/dll/README.md).
 
@@ -26,11 +26,11 @@ After a restart with the mod on, the main menu has a **Sentient Systems** entry 
 
 Beside the seats are the settings of the game's **Host Game** screen, and the map size sets how many seats there are. **Turn Style** sets whether people and agents play at the same time or one at a time.
 
-**Start Game** starts a private hosted game with those seats and settings, where an agent's seat is a human seat. It needs a connection to the 2K account. With no connection, the button is gray.
+**Start Game** starts a private hosted game with those seats and settings, where an agent's seat is a human seat. That needs a connection to the 2K account. When Civ VI can't host, a local game starts instead, with the same seats and settings. A line beside the button says which kind to expect.
 
 How the mod adds the lobby is in [agent-option.md](../../docs/design/agents/slot-type/agent-option.md).
 
-In a game from the lobby, **Save Game** in the pause menu saves to `Saves/Sentient Systems/Local/`, and a quicksave is saved there too. Its autosaves go to a folder in `auto` there. **Load Game** in the lobby lists that folder, and its **Autosaves** box lists the last game's.
+In a game from the lobby, **Save Game** in the pause menu saves to `Saves/Sentient Systems/Local/`, and a quicksave is saved there too. Autosaves go to a folder in `auto` there. **Load Game** in the lobby works offline too. It lists that folder, and its **Autosaves** box lists the last game's.
 
 **Load Game** in the pause menu lists the same saves. The game exits to the main menu, and the save loads from there with no click. The button is gray with no connection. A game with several people doesn't have it, so load its saves from the lobby.
 

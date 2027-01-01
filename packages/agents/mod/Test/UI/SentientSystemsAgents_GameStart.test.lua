@@ -49,28 +49,31 @@ end)
 before_each(function()
 	calls = {}
 	inSession = false
-	refused = false
+	refused = {}
 	handlers = {}
 	cache = {}
 	env = Game.new()
-	env.GameModeTypes = { INTERNET = "internet" }
+	env.GameModeTypes = { INTERNET = "internet", SINGLEPLAYER = "single" }
 	env.GameConfiguration = {
+		SetGameMode = function(mode)
+			calls[#calls + 1] = { "SetGameMode", mode }
+		end,
 		SetToDefaults = function(mode)
 			calls[#calls + 1] = { "SetToDefaults", mode }
 		end,
 	}
-	env.ServerType = { SERVER_TYPE_STEAM = "steam" }
+	env.ServerType = { SERVER_TYPE_STEAM = "steam", SERVER_TYPE_NONE = "none" }
 	env.Network = {
 		IsInSession = function()
 			return inSession
 		end,
 		HostGame = function(serverType)
 			calls[#calls + 1] = { "HostGame", serverType }
-			inSession = not refused
+			inSession = not refused[serverType]
 		end,
 		LoadGame = function(file, serverType)
 			calls[#calls + 1] = { "LoadGame", file, serverType }
-			inSession = not refused
+			inSession = not refused[serverType]
 		end,
 		LaunchGame = function()
 			calls[#calls + 1] = { "LaunchGame" }
@@ -119,11 +122,35 @@ describe("a game start", function()
 		assert.equal(1, CountLaunches())
 	end)
 
-	it("makes the game forget a save that it refused", function()
-		refused = true
+	it("starts a new local game when the host is refused", function()
+		refused = { steam = true }
+		env.LuaEvents.SentientSystemsAgents_HostGame()
+
+		assert.same({ { "HostGame", "steam" }, { "LeaveGame" }, { "SetGameMode", "single" }, { "HostGame", "none" } }, calls)
+	end)
+
+	it("loads a save as a local game when the host is refused", function()
+		local file = { Name = "turn 5" }
+
+		refused = { steam = true }
+		env.LuaEvents.SentientSystemsAgents_LoadGame(file)
+
+		assert.same({ { "LoadGame", file, "steam" }, { "LeaveGame" }, { "SetGameMode", "single" }, { "LoadGame", file, "none" } }, calls)
+	end)
+
+	it("doesn't launch a local game, which launches by itself", function()
+		refused = { steam = true }
+		env.LuaEvents.SentientSystemsAgents_HostGame()
+		Configure(true)
+
+		assert.equal(0, CountLaunches())
+	end)
+
+	it("makes the game forget a save that it refused twice, and puts the lobby's game mode back", function()
+		refused = { steam = true, none = true }
 		env.LuaEvents.SentientSystemsAgents_LoadGame({})
 
-		assert.same({ "LeaveGame" }, calls[2])
+		assert.same({ { "LeaveGame" }, { "SetGameMode", "internet" } }, { calls[5], calls[6] })
 	end)
 
 	it("launches only once", function()
@@ -158,13 +185,13 @@ describe("a game start", function()
 
 	for _, start in ipairs({ "HostGame", "LoadGame" }) do
 		it("doesn't launch another game after a refused " .. start .. ", and can start again", function()
-			refused = true
+			refused = { steam = true, none = true }
 			env.LuaEvents["SentientSystemsAgents_" .. start]({})
 			inSession = true
 			Configure(true)
 			assert.equal(0, CountLaunches())
 
-			refused = false
+			refused = {}
 			env.LuaEvents["SentientSystemsAgents_" .. start]({})
 			Configure(true)
 			assert.equal(1, CountLaunches())
@@ -186,11 +213,19 @@ describe("a game start", function()
 		end)
 
 		it("loads only once, and puts the menu's setup back when the load is refused", function()
-			refused = true
+			refused = { steam = true, none = true }
 			env.LuaEvents.UpdateFiraxisLiveState()
 			env.LuaEvents.UpdateFiraxisLiveState()
 
-			assert.same({ { "SetToDefaults", "internet" }, { "LoadGame", file, "steam" }, { "LeaveGame" }, { "SetToDefaults" } }, calls)
+			assert.same({ "SetToDefaults" }, calls[#calls])
+			assert.equal(8, #calls)
+		end)
+
+		it("keeps the setup of a local game", function()
+			refused = { steam = true }
+			env.LuaEvents.UpdateFiraxisLiveState()
+
+			assert.same({ "LoadGame", file, "none" }, calls[#calls])
 		end)
 	end)
 

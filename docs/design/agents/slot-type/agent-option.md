@@ -13,7 +13,8 @@ You set **Agent** in a [lobby of the mod's own](../../../findings/lua/front-end/
 
 The lobby works on the game's own setup, as the game's **Host Game** screen does. It keeps no copy of your choices.
 
-- **It sets up the game when it opens.** The setup starts from the game's defaults for a hosted game. **Start Game** hosts it as it is.
+- **It sets up the game when it opens.** The setup starts from the game's defaults for a hosted game. **Start Game** [hosts it as it is, or starts it as a local game](game-modes.md#starts-and-loads).
+- **A line beside the buttons says which kind starts.** Offline, it says that a local game starts if Civ VI can't host, because the game [can still host after a drop](../../../findings/tuner/multiplayer.md#hosted-from-the-tuner-with-two-humans). Its tooltip says how to go online.
 - **Each choice goes into the game's configuration at once.** The lobby reads its rows back from there, the seats too.
 - **The choices reset when you close the lobby.** The main menu [sets up a single-player game](../../../findings/lua/front-end/joining-screen.md#what-we-know-now) each time it shows. The lobby starts from the defaults only when it finds a game that isn't a hosted one.
 - **The setup stays as it is during a launch.** A lobby that shows again while the game is in a session changes nothing.
@@ -40,7 +41,7 @@ Each seat has a name box under its player dropdown, as every row of the game's s
 
 | Seat | Dropdown | Name box |
 | --- | --- | --- |
-| Yours | **Human**, off | **You**, off. The game gives you your multiplayer name when it hosts, and the lobby can't read it before that |
+| Yours | **Human**, off | **You**, off. The game gives you your multiplayer name when it hosts, and the lobby can't read it before that. In a [local game](game-modes.md#local), which has none, you get your leader's name |
 | Another person's | On | Their name, which you can edit |
 | An agent's | On | Empty, with the hint **Leader's name**, or the name that you type |
 | An AI's | On | **Computer**, off, in your game's language. It is only a label, so the AI isn't renamed |
@@ -94,6 +95,8 @@ The lobby changes the game's setup functions only in its own Lua state. The game
 The agent players mod replaces `Test.lua`, an empty screen that the game always loads, and adds the menu entry [from there](../../../findings/lua/front-end/menu-entry.md#what-we-know-now). The game's `MainMenu.lua` stays as it is.
 
 `Test.lua` adds the entry, opens the lobby, and [starts the games](game-modes.md#starts-and-loads). The lobby's own script sets up the game.
+
+Each file of the mod's that a front-end script includes is also in the modinfo's in-game `SentientSystemsAgents_SharedScripts`. Otherwise, `include` [finds nothing after a game](../../../findings/lua/front-end/mod-lua.md#what-we-know-now), and the lobby can't start another one. A Lua test checks the list.
 
 ## Personality and sweat level
 

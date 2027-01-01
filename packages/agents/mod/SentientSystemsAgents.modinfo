@@ -103,6 +103,8 @@
 			<File>UI/SentientSystemsAgents_AutosaveSetting.lua</File>
 			<File>UI/SentientSystemsAgents_Camera.lua</File>
 			<File>UI/SentientSystemsAgents_Connection.lua</File>
+			<!-- For the main menu, which finds only the files in this list after a game. -->
+			<File>UI/SentientSystemsAgents_GameStart.lua</File>
 			<File>UI/SentientSystemsAgents_HeldRequests.lua</File>
 			<File>UI/SentientSystemsAgents_DllStatus.lua</File>
 			<File>UI/SentientSystemsAgents_Notices.lua</File>
@@ -213,7 +215,6 @@
 	</InGameActions>
 	<Files>
 		<File>Binaries/Win64/GameCore_XP2_SentientSystems_FinalRelease.dll</File>
-		<File>Binaries/Win64/SentientSystemsLocalGame.dll</File>
 		<File>Data/SentientSystemsAgents_GameCore.sql</File>
 		<File>Data/SentientSystemsAgents_Setup.sql</File>
 		<File>Data/SentientSystemsAgents_TurnStyleDynamic.sql</File>

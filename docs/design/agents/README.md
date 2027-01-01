@@ -10,7 +10,7 @@ This mod turns a player slot into an agent. It depends on the core mod, declares
 | [prompt.md](prompt.md) | How the bridge builds an agent's prompt from sections |
 | [cover-and-spectator.md](cover-and-spectator.md) | The cover card during agent turns, spectator mode, and the map reveal |
 | [deals-and-wars.md](deals-and-wars.md) | When deals, wars, and peace go out between you and agents, how each side answers, and what happens to an AI's request to an agent |
-| [dll/](dll/README.md) | The diplomacy DLL for every game and the DLL for local games: what each does, when it acts, and what you read when it can't |
+| [dll/](dll/README.md) | The optional DLL that sends an agent's denouncements at once: what its hooks do, and how the game loads it |
 | [narration-and-messaging.md](narration-and-messaging.md) | The narrator panel, `reason` fields, and messages between players |
 | [sweat-level.md](sweat-level.md) | How hard each agent pushes toward victory, and how it differs from the difficulty |
 
