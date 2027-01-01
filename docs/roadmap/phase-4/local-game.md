@@ -10,9 +10,9 @@ What differs from a [hosted game](done/agent-players-mod.md#hosted-game) is in [
 2. **Seats.** As the UI script loads, make the marked seats human with the function that already [keeps them human](../../design/agents/turn-loop/turn-ends.md#the-local-seat) after a switch. Do it at each start and load of a local game.
 
    Start the game from the tuner. Check that `AGENT_TURN` prints for each agent on the first turn, and what the game's screens show for a typed name. Commit: `feat(agents): give agents human seats in a local game`.
-3. **Old end turns.** Drop a held end turn when the agent's next turn begins, with a Lua test. One sent from a seat that isn't human yet never goes out, and core then skips the agent's next one, so [the round stops](../../findings/dll/status.md#results).
+3. **Old end turns.** Keep [no note in core](../../design/architecture/held-requests.md) of a held end turn, with a Lua test. One from a seat that isn't human yet never goes out, and core then skips the agent's next one, so [the round stops](../../findings/dll/status.md#results).
 
-   Commit: `fix(agents): drop an end turn left from an earlier turn`.
+   Commit: `fix(core): hold an agent's end turn after one that never went out`.
 4. **Menu script.** Fix the [menu script that fails after a game](../../tech-debt/menu-script-after-exit.md). Until then, nothing starts or loads a game after an exit, so the load in the pause menu can't work. Commit: `fix(agents): start games from the lobby after an exit`.
 5. **Start and load.** In `SentientSystemsAgents_GameStart.lua`, try a hosted game, and start a local one when the host is refused. One function picks the kind for a new game, a load from the lobby, and a load that the main menu finishes.
 

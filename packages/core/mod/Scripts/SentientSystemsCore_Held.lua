@@ -25,8 +25,14 @@ function SentientSystems_HoldRequest(name, playerID, ...)
 		return false
 	end
 
-	if not SentientSystems_IsRequestHeld(name, playerID, ...) then
-		holdRequest(name, playerID, ...)
+	if SentientSystems_IsRequestHeld(name, playerID, ...) then
+		return true
+	end
+
+	holdRequest(name, playerID, ...)
+
+	-- An end turn counts for one round only, so a note could outlive it.
+	if name ~= "EndTurn" then
 		SentientSystems_HeldRequests[GetKey(name, playerID, ...)] = true
 	end
 

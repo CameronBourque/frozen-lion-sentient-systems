@@ -25,7 +25,8 @@ These rules apply to them:
 - **A failed end turn goes to the log.** The round can't go on without it, so no agent would read an event. `sendHeldRequest` returns the reason, and the agent players mod prints it.
 - **An end turn isn't checked again.** A blocker that came up since then would refuse it, and the round would wait for good.
 - **Core never sends for a player who isn't in the seat.** A request sent before the switch is held again, so an agent's end turn can't end yours.
-- **A repeated request is held once.** Otherwise the second peace offer to an AI would fail, because the first one ended the war. Core keeps a note of each held request until it sends it, and passes on only a new one. So the agent players mod must send every request it takes.
+- **A repeated request is held once.** Otherwise the second peace offer to an AI would fail, because the first one ended the war. Core keeps a note of each held request until it sends it, and passes on only a new one. So the agent players mod must send every request on its list.
+- **Core keeps no note of an end turn.** An end turn that never goes out would leave its note behind. Core would then pass on none of the agent's later ones, and the round would wait for good.
 - **With no agent players mod, core sends every request at once.** One agent in single player is always the local player.
 - **Held requests don't save with the game.** An agent whose turn is still active after a load gets its turn signal again, and decides again.
 - **The hold prints nothing.** A line printed inside an action [breaks its reply](../../findings/agent-runs/beside-you.md#what-we-know-now).
@@ -48,6 +49,7 @@ Core asks before it prints a turn signal, with `isTurnDone(playerID)` in the [sh
 | The agent players mod keeps the lists, not core | It makes the switches, so it knows when each agent's requests can go out. Core needs no idea of a switch |
 | The agent players mod holds an agent's requests, not core | Only agents beside you need a hold. Core would otherwise have to know about your turn and the switches |
 | The agent players mod says when an agent is done, not core or the bridge | It ends the turn, so it knows whether it will end it again. A model that played the turn again could have its late `end_turn` held for the next turn, which would then end unplayed |
+| Only the agent players mod remembers that an end turn is held | It ties the end turn to its round, so an old one expires by itself. A second note in core could disagree with it |
 | Core tells of each action, not only of those that send the game a request | Core can't tell which request will begin your turn again. A note too many changes nothing unless your turn begins again |
 | The bridge doesn't hold them | Every switch would depend on the tuner, and the seat has to be [set back in the same call](../../findings/tuner/human-seats.md#what-we-know-now) as the switch |
 | Core records a held request that failed, not the agent players mod | Core has the reason, the words for each action, and the agent's events |

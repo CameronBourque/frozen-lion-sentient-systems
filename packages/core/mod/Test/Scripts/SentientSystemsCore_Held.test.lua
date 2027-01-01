@@ -60,6 +60,16 @@ describe("an end turn", function()
 		assert.equal(1, #held)
 	end)
 
+	it("is held on the next turn too when the last one never went out", function()
+		local env, held, world = Load()
+
+		env.SentientSystems_EndTurn(1)
+		world.turn = 6
+
+		assert.equal(HELD, env.SentientSystems_EndTurn(1))
+		assert.same({ { "EndTurn", 1 }, { "EndTurn", 1 } }, held)
+	end)
+
 	it("goes out at once for the local player, or with no agent players mod", function()
 		local env, held = Load()
 		local alone = Load(nil, true)
@@ -135,28 +145,27 @@ end)
 
 describe("a request", function()
 	it("is held once until it is sent, and once more after that", function()
-		local env, held = Load()
+		local env, held = Load(AtWar())
 
-		env.SentientSystems_EndTurn(1)
-		env.SentientSystems_ForgetEndTurn(1)
+		env.SentientSystems_ProposePeace(1, 4)
 
-		assert.equal(HELD, env.SentientSystems_EndTurn(1))
+		assert.equal(HELD, env.SentientSystems_ProposePeace(1, 4))
 		assert.equal(1, #held)
 
-		env.SentientSystems_SendHeldRequest("EndTurn", 1)
+		env.SentientSystems_SendHeldRequest("ProposePeace", 1, 4)
 
 		assert.equal(2, #held)
 	end)
 
 	it("fails, and isn't kept as held, when the agent players mod can't take it", function()
-		local env = Load()
+		local env = Load(AtWar())
 
 		env.ExposedMembers.SentientSystems.holdRequest = function()
 			error("no queue", 0)
 		end
 
-		assert.equal(Failed("EndTurn failed: no queue"), env.SentientSystems_EndTurn(1))
-		assert.is_false(env.SentientSystems_IsRequestHeld("EndTurn", 1))
+		assert.equal(Failed("ProposePeace failed: no queue"), env.SentientSystems_ProposePeace(1, 4))
+		assert.is_false(env.SentientSystems_IsRequestHeld("ProposePeace", 1, 4))
 	end)
 end)
 
